@@ -73,17 +73,20 @@ import { ROOT_ATTEMPT_CRITERIA, scoreGenerationAttempt } from "./length-semantic
 import { sampleRootLengths, type RootLengthPolicy } from "./syllable-sampling.js";
 import {
   TraceCollector,
+  snapshotSyllable,
   traceStage,
+  type SyllableSnapshot,
   type SelectionTrace,
   type OrthographySource,
 } from "./trace.js";
 import { createMedialOnsetDoubler } from "./medial-onset-doubling.js";
 import {
-  BETWEEN_STAGES, createWordStreams, formatStreamKey, inStage, STAGE_STREAM_SCHEME,
+  BETWEEN_STAGES, createWordStreams, formatStreamKey, inStage, rootNucleusRedrawStream, rootSecondaryPlacementStream, STAGE_STREAM_SCHEME,
   type StreamContext, type StreamKey,
 } from "./stage-streams.js";
 import { buildCluster, buildPrefixSet, createLegacyWeightedEngine, isValidCluster, type LegacySelectionRuntime } from "./legacy-weighted.js";
-import type { SegmentEngine } from "./segment-selection.js";
+import { experimentalRootStressFor, hasCompleteStressTemplate, type ExperimentalStress } from "./experimental-root-stress.js";
+import type { SegmentEngine, SegmentSelectionInput } from "./segment-selection.js";
 
 // ---------------------------------------------------------------------------
 // Runtime: pre-computed data derived from a LanguageConfig
@@ -91,6 +94,9 @@ import type { SegmentEngine } from "./segment-selection.js";
 
 interface GeneratorRuntime extends LegacySelectionRuntime {
   segmentEngine: SegmentEngine;
+  experiment: ReturnType<typeof experimentalRootStressFor>;
+  primaryNucleusBan: ReadonlySet<string>;
+  secondaryNucleusBan: ReadonlySet<string>;
   resolvedStress: ResolvedStressRules;
   resolvedPronunciation: PronunciationRuntimeConfig;
   /** Sonority level by phoneme sound string (for quick lookup). */
@@ -244,6 +250,9 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   return {
     ...selection,
     segmentEngine: createLegacyWeightedEngine(selection),
+    experiment: experimentalRootStressFor(config),
+    primaryNucleusBan: new Set(resolvedStress.nucleus.stressedNucleusBan),
+    secondaryNucleusBan: new Set(resolvedStress.nucleus.secondaryStressBan),
     nucleusRepair,
     resolvedStress,
     resolvedPronunciation,
@@ -993,6 +1002,7 @@ function generateOneWord(
   const lengthRules = rt.config.syllableStructure;
   const rejectionTrace = enableTrace ? new RejectionTraceCollector(ROOT_ATTEMPT_CRITERIA) : undefined;
 
+  const experiment = rt.experiment;
   const selection = chooseRootAttempt(ROOT_ATTEMPT_CRITERIA, targetPhonemeCountRoot, (attempt) => {
     const streams = wordStreams.attempt(attempt);
     // Shape planning runs before the attempt has a context, so it takes its stream directly.
@@ -1027,7 +1037,10 @@ function generateOneWord(
       syllablePlans,
       trace: traceCollector,
     };
-    runPipeline(rt, context, mode, affixPlan);
+    runPipeline(rt, context, mode, affixPlan, experiment?.stress,
+      experiment?.stress.kind === "early" ? slot => rootNucleusRedrawStream(wordStreams.key, attempt, slot) : undefined,
+      experiment?.stress.kind === "early" && experiment.stress.rhythm ? rootSecondaryPlacementStream(wordStreams.key, attempt) : undefined);
+    if (traceCollector) experiment?.observeAttempt?.({ attempt, plans: syllablePlans, trace: traceCollector });
     return {
       context,
       lengths: { syllables: context.word.syllables.length, phonemes: countPhonemes(context.word.syllables) },
@@ -1064,6 +1077,9 @@ function runPipeline(
   context: AttemptContext,
   mode: GenerationMode,
   affixes?: NonBareMorphologyPlan,
+  stress?: ExperimentalStress,
+  redraw?: (slot: number) => RNG,
+  rhythmRand?: RNG,
 ): void {
   const t = context.trace;
   const word = context.word;
@@ -1073,10 +1089,37 @@ function runPipeline(
   if (plans.length !== context.syllableCount) {
     throw new Error(`Top-down syllable plan mismatch: expected ${context.syllableCount}, got ${plans.length}`);
   }
+  const raw: SyllableSnapshot[] | undefined = stress && t ? [] : undefined;
+  const sample = () => {
+    if (!stress || stress.kind === "legacy") return undefined;
+    const template = stress.sample({ mode, plans, rand: context.streams("assign_stress") });
+    if (template && !hasCompleteStressTemplate(template, plans.length)) {
+      throw new Error("Incomplete X2 stress template");
+    }
+    return template;
+  };
+  const earlyTemplate = stress?.kind === "early" ? sample() : undefined;
+  const eligibility: SegmentSelectionInput["eligibility"] = earlyTemplate && redraw && stress?.kind === "early"
+    ? (slot) => {
+      if (stress.closedOnly && !plans[slot].codaLength) return undefined;
+      const mark = earlyTemplate[slot];
+      const banned = mark === "ˈ" ? rt.primaryNucleusBan
+        : mark === "ˌ" && stress.secondary && plans.length >= (stress.minimumSecondaryLength ?? 1)
+          ? rt.secondaryNucleusBan : undefined;
+      if (!banned?.size) return undefined;
+      return {
+        banned, redraw: () => redraw(slot),
+        observe: t ? (original, result, status) => {
+          t.recordRepair("x2Eligibility/" + status, original.sound, result.sound, String(slot));
+        } : undefined,
+      };
+    } : undefined;
   traceStage(t, "generateSyllables", word, () => {
     word.syllables = rt.segmentEngine.selectSegments(plans, {
       mode, streams: context.streams, rootRepetition: context.rootRepetition, trace: t,
+      eligibility, rawSlot: raw ? syllable => raw.push(snapshotSyllable(syllable)) : undefined,
     });
+    if (raw && t) t.stages.push({ name: "rawRootSelection", before: [], after: raw });
     context.currSyllableIndex = word.syllables.length;
   });
   // The structural repairs take no random stream.
@@ -1112,7 +1155,15 @@ function runPipeline(
     repairHAfterBackVowel(word.syllables, t),
   );
   inStage(context, "assign_stress", () =>
-    traceStage(t, "applyStress", word, () => applyStress(context, stressRules)));
+    traceStage(t, "applyStress", word, () => {
+      const template = stress?.kind === "late" ? sample() : earlyTemplate;
+      if (!template) {
+        if (stress && stress.kind !== "legacy") t?.recordRepair("x2Template/unsupported", "", "", "");
+        applyStress(context, stressRules);
+      } else {
+        for (const [slot, syllable] of word.syllables.entries()) syllable.stress = template[slot];
+      }
+    }));
   inStage(context, "post_stress_repair", () => {
     traceStage(t, "repairStressedNuclei", word, () =>
       repairStressedNuclei(context, rt.nucleusRepair),
@@ -1121,12 +1172,24 @@ function runPipeline(
       repairRootNuclei(context, rt.nucleusRepair);
       clearBannedSecondaryStress(context, stressRules.nucleus);
     });
+    const rhythm = stress?.kind === "early" ? stress.rhythm : undefined;
+    const placeSecondary = () => {
+      if (!rhythm || !rhythmRand) return;
+      traceStage(t, "x2SecondaryPlacement", word, () => {
+        const slots = rhythm.place({ syllables: word.syllables, rand: rhythmRand });
+        for (const [index, syllable] of word.syllables.entries()) {
+          if (syllable.stress !== "ˈ") syllable.stress = slots.includes(index) ? "ˌ" : undefined;
+        }
+      });
+    };
+    if (rhythm?.phase === "before-alternation") placeSecondary();
     const alternations = rt.config.unstressedRootNuclei;
     if (alternations?.mode === mode && word.syllables.length > 1) {
       traceStage(t, "alternateUnstressedRootNuclei", word, () =>
         alternateUnstressedRootNuclei(context, rt.nucleusRepair, alternations, affixes),
       );
     }
+    if (rhythm?.phase === "after-alternation") placeSecondary();
   });
 }
 

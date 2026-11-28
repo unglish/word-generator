@@ -422,20 +422,22 @@ export interface WordTrace {
   summary: { totalDecisions: number; repairCount: number; morphologyApplied: boolean };
 }
 
+export function snapshotSyllable(s: Syllable): SyllableSnapshot {
+  const reducedNuclei = s.nucleus.flatMap((p, index) => p.reduced ? [index] : []);
+  const aspirated = (["onset", "nucleus", "coda"] as const).flatMap(segment =>
+    s[segment].flatMap((p, index) => p.aspirated ? [{ segment, index }] : []));
+  return {
+    onset: s.onset.map(p => p.sound),
+    nucleus: s.nucleus.map(p => p.sound),
+    coda: s.coda.map(p => p.sound),
+    stress: s.stress,
+    ...(reducedNuclei.length > 0 ? { reducedNuclei } : {}),
+    ...(aspirated.length > 0 ? { aspirated } : {}),
+  };
+}
+
 function snapshotSyllables(syllables: Syllable[]): SyllableSnapshot[] {
-  return syllables.map(s => {
-    const reducedNuclei = s.nucleus.flatMap((p, index) => p.reduced ? [index] : []);
-    const aspirated = (["onset", "nucleus", "coda"] as const).flatMap(segment =>
-      s[segment].flatMap((p, index) => p.aspirated ? [{ segment, index }] : []));
-    return {
-      onset: s.onset.map(p => p.sound),
-      nucleus: s.nucleus.map(p => p.sound),
-      coda: s.coda.map(p => p.sound),
-      stress: s.stress,
-      ...(reducedNuclei.length > 0 ? { reducedNuclei } : {}),
-      ...(aspirated.length > 0 ? { aspirated } : {}),
-    };
-  });
+  return syllables.map(snapshotSyllable);
 }
 
 /** The word whose syllables a stage snapshot records. */
