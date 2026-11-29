@@ -18,7 +18,7 @@ function isCell(value: unknown): value is Cell {
   if (typeof value !== "object" || value === null || !("probability" in value) || !("weights" in value)) return false;
   return typeof value.probability === "number" && value.probability >= 0 && value.probability <= 1
     && Array.isArray(value.weights) && value.weights.every(row =>
-      Array.isArray(row) && row.length === 2 && row.every(w => Number.isFinite(w) && w >= 0));
+    Array.isArray(row) && row.length === 2 && row.every(w => Number.isFinite(w) && w >= 0));
 }
 
 export async function rhythmStrategy(fold: number) {

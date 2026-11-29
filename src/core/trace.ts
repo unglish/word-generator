@@ -1,6 +1,6 @@
 import type { SpellingBudgetOutcome } from "./spelling-coverage-types.js";
 import type { BaseSpellingTrace } from "./base-spelling.js";
-import type { Syllable, SyllableShapePlan } from "../types.js";
+import type { GenerationMode, Syllable, SyllableShapePlan } from "../types.js";
 import type { AcceptanceCriteria, AttemptScore } from "./length-semantics.js";
 import type { MorphologyRealizationTrace } from "./morphology/realization.js";
 import type { StressWeightTrace } from "./syllable-weight.js";
@@ -319,7 +319,18 @@ export type AspirationDecisionTrace =
   | AspirationDecisionEvaluatedTrace
   | AspirationDecisionSkippedTrace;
 
+/** Lexical-root slot at the original nucleus draw, before structural repairs. */
+export interface NucleusEligibilityTrace {
+  event: "nucleusEligibility";
+  syllableIndex: number;
+  outcome: "kept" | "redrawn" | "empty";
+  original: string;
+  selected: string;
+}
+
 export type StructuralTrace =
+  | NucleusEligibilityTrace
+  | { event: "stressTemplateFallback"; mode: GenerationMode; timing: "early" | "late" }
   | BoundaryDropTrace
   | RisingCodaBoundaryDropTrace
   | SspBoundaryDropTrace

@@ -2,6 +2,10 @@
 
 The experimental generator chooses primary stress before drawing the nucleus. After unstressed vowel alternation, it can add secondary stress to a full vowel when the root has no secondary mark. The replay runner opts into this behavior on the pinned X5 generator. Normal generator calls use the production settings.
 
+The fitted presets run in lexicon mode. A call with `mode: "text"` uses the ordinary generator throughout, including stress placement. Within lexicon mode, a root shape missing from both fit tables uses ordinary stress for that attempt. Its trace records a `stressTemplateFallback` structural event with the generation mode and the timing of the requested template.
+
+At each eligible root nucleus, `trace.structural` records the zero-based syllable index, original vowel, selected vowel, and outcome. `kept` means the original vowel was eligible. `redrawn` means a banned vowel was replaced. `empty` means the draw had no eligible replacement and retained the original vowel for the normal repair stages. Only a replacement contributes to the repair count. The public trace describes the winning attempt. The replay runner also prints these events for each executed proposal.
+
 From the repository root, replay one affix-enabled development word and its proposals with Node 24 and installed dependencies.
 
 ```sh

@@ -1,7 +1,7 @@
 import type { LanguageConfig } from "../config/language.js";
 import type { GenerationMode, Phoneme, Syllable, SyllableShapePlan } from "../types.js";
 import type { RNG } from "../utils/random.js";
-import type { TraceCollector } from "./trace.js";
+import type { NucleusEligibilityTrace, TraceCollector } from "./trace.js";
 
 export type StressTemplate = readonly Syllable["stress"][];
 export interface StressTemplateInput {
@@ -16,15 +16,26 @@ export interface SecondaryPlacementInput {
 }
 export type PlaceSecondary = (input: SecondaryPlacementInput) => readonly number[];
 
-export type ExperimentalStress =
+export type ExperimentalStress = {
+  /** Restrict the entire strategy to the generation mode it was fitted on. */
+  mode?: GenerationMode;
+} & (
   | { kind: "legacy" }
   | { kind: "late"; sample: SampleStress }
-  | { kind: "early"; sample: SampleStress; secondary: boolean; minimumSecondaryLength?: number; closedOnly?: boolean; rhythm?: { phase: "before-alternation" | "after-alternation"; place: PlaceSecondary } };
+  | {
+    kind: "early";
+    sample: SampleStress;
+    secondary: boolean;
+    minimumSecondaryLength?: number;
+    closedOnly?: boolean;
+    rhythm?: { phase: "before-alternation" | "after-alternation"; place: PlaceSecondary };
+  }
+);
 
 export interface NucleusEligibility {
   banned: ReadonlySet<string>;
   redraw: () => RNG;
-  observe?: (original: Phoneme, result: Phoneme, status: "kept" | "redrawn" | "empty") => void;
+  observe?: (original: Phoneme, result: Phoneme, status: NucleusEligibilityTrace["outcome"]) => void;
 }
 
 export interface AttemptObservation {

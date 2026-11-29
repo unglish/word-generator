@@ -14,9 +14,11 @@ export async function strategies(fitDir: string, fold: number, trial: Trial = "p
   assert.equal(fit.trainingWords, fold === 5 ? 100000 : 80000);
   const sample = loadSampler(fit);
   const presets: Record<Arm, ExperimentalStress> = {
-    A: { kind: "legacy" }, B: { kind: "late", sample },
-    P: { kind: "early", sample, secondary: false },
-    C: { kind: "early", sample, secondary: false, rhythm: await rhythmStrategy(fold) }, D: { kind: "early", sample, secondary: true },
+    A: { kind: "legacy", mode: "lexicon" },
+    B: { kind: "late", mode: "lexicon", sample },
+    P: { kind: "early", mode: "lexicon", sample, secondary: false },
+    C: { kind: "early", mode: "lexicon", sample, secondary: false, rhythm: await rhythmStrategy(fold) },
+    D: { kind: "early", mode: "lexicon", sample, secondary: true },
   };
   if (trial !== "preset") {
     assert(trialArm && trialArm !== "A");

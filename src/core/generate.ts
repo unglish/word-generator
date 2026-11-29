@@ -1003,6 +1003,8 @@ function generateOneWord(
   const rejectionTrace = enableTrace ? new RejectionTraceCollector(ROOT_ATTEMPT_CRITERIA) : undefined;
 
   const experiment = rt.experiment;
+  const strategy = experiment?.stress;
+  const useStrategy = strategy && (strategy.mode === undefined || strategy.mode === mode);
   const selection = chooseRootAttempt(ROOT_ATTEMPT_CRITERIA, targetPhonemeCountRoot, (attempt) => {
     const streams = wordStreams.attempt(attempt);
     // Shape planning runs before the attempt has a context, so it takes its stream directly.
@@ -1037,9 +1039,8 @@ function generateOneWord(
       syllablePlans,
       trace: traceCollector,
     };
-    runPipeline(rt, context, mode, affixPlan, experiment?.stress,
-      experiment?.stress.kind === "early" ? slot => rootNucleusRedrawStream(wordStreams.key, attempt, slot) : undefined,
-      experiment?.stress.kind === "early" && experiment.stress.rhythm ? rootSecondaryPlacementStream(wordStreams.key, attempt) : undefined);
+    runPipeline(rt, context, mode, affixPlan,
+      useStrategy ? { strategy, key: wordStreams.key, attempt } : undefined);
     if (traceCollector) experiment?.observeAttempt?.({ attempt, plans: syllablePlans, trace: traceCollector });
     return {
       context,
@@ -1077,10 +1078,9 @@ function runPipeline(
   context: AttemptContext,
   mode: GenerationMode,
   affixes?: NonBareMorphologyPlan,
-  stress?: ExperimentalStress,
-  redraw?: (slot: number) => RNG,
-  rhythmRand?: RNG,
+  experiment?: { strategy: ExperimentalStress; key: StreamKey; attempt: number },
 ): void {
+  const stress = experiment?.strategy;
   const t = context.trace;
   const word = context.word;
   const stressRules = rt.resolvedStress;
@@ -1099,7 +1099,7 @@ function runPipeline(
     return template;
   };
   const earlyTemplate = stress?.kind === "early" ? sample() : undefined;
-  const eligibility: SegmentSelectionInput["eligibility"] = earlyTemplate && redraw && stress?.kind === "early"
+  const eligibility: SegmentSelectionInput["eligibility"] = earlyTemplate && experiment && stress?.kind === "early"
     ? (slot) => {
       if (stress.closedOnly && !plans[slot].codaLength) return undefined;
       const mark = earlyTemplate[slot];
@@ -1108,9 +1108,12 @@ function runPipeline(
           ? rt.secondaryNucleusBan : undefined;
       if (!banned?.size) return undefined;
       return {
-        banned, redraw: () => redraw(slot),
-        observe: t ? (original, result, status) => {
-          t.recordRepair("x2Eligibility/" + status, original.sound, result.sound, String(slot));
+        banned, redraw: () => rootNucleusRedrawStream(experiment.key, experiment.attempt, slot),
+        observe: t ? (original, result, outcome) => {
+          t.recordStructural({
+            event: "nucleusEligibility", syllableIndex: slot, outcome, original: original.sound, selected: result.sound,
+          });
+          if (outcome === "redrawn") t.recordRepair("x2Eligibility/redrawn", original.sound, result.sound, String(slot));
         } : undefined,
       };
     } : undefined;
@@ -1158,7 +1161,9 @@ function runPipeline(
     traceStage(t, "applyStress", word, () => {
       const template = stress?.kind === "late" ? sample() : earlyTemplate;
       if (!template) {
-        if (stress && stress.kind !== "legacy") t?.recordRepair("x2Template/unsupported", "", "", "");
+        if (stress && stress.kind !== "legacy") {
+          t?.recordStructural({ event: "stressTemplateFallback", mode, timing: stress.kind });
+        }
         applyStress(context, stressRules);
       } else {
         for (const [slot, syllable] of word.syllables.entries()) syllable.stress = template[slot];
@@ -1172,11 +1177,13 @@ function runPipeline(
       repairRootNuclei(context, rt.nucleusRepair);
       clearBannedSecondaryStress(context, stressRules.nucleus);
     });
-    const rhythm = stress?.kind === "early" ? stress.rhythm : undefined;
+    const rhythm = earlyTemplate && stress?.kind === "early" ? stress.rhythm : undefined;
     const placeSecondary = () => {
-      if (!rhythm || !rhythmRand) return;
+      if (!rhythm || !experiment) return;
       traceStage(t, "x2SecondaryPlacement", word, () => {
-        const slots = rhythm.place({ syllables: word.syllables, rand: rhythmRand });
+        const slots = rhythm.place({
+          syllables: word.syllables, rand: rootSecondaryPlacementStream(experiment.key, experiment.attempt),
+        });
         for (const [index, syllable] of word.syllables.entries()) {
           if (syllable.stress !== "ˈ") syllable.stress = slots.includes(index) ? "ˌ" : undefined;
         }

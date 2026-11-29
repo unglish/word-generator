@@ -13,9 +13,9 @@ type FittedCells = Map<string, [StressTemplate, number][]>;
 
 function sampleCells(exact: FittedCells, byLength: FittedCells) {
   return ({ mode, plans, rand }: StressTemplateInput): StressTemplate | undefined => {
-    if (plans.length === 1) return ["ˈ"];
     const options = exact.get(stressCell(mode, plans)) ?? byLength.get(`${mode}/${plans.length}`);
-    return options && getWeightedOption(options, rand);
+    if (!options) return undefined;
+    return plans.length === 1 ? ["ˈ"] : getWeightedOption(options, rand);
   };
 }
 
