@@ -1,0 +1,151 @@
+{
+  "revision": "a51eecf46ab7fdc4a9f7937069600e85dc5d0c9d",
+  "retain": "C",
+  "strongestDevelopmentArm": "O",
+  "stop": "Locked independent replication did not certify bare four-syllable non-inferiority",
+  "failedGates": {
+    "control/lexicon-bare": [],
+    "control/lexicon-default": [],
+    "production/lexicon-bare": [
+      "fourOnlyNI"
+    ],
+    "production/lexicon-default": []
+  },
+  "replicationRun": "replication/summary.json",
+  "terminalGenerated": false,
+  "bareFourPairedScore": {
+    "n": 10833,
+    "mean": -0.3412424441041843,
+    "wins": 395,
+    "ties": 9846,
+    "losses": 592,
+    "positiveBlocks": 2,
+    "interval": {
+      "blockMean": -0.3398592465285158,
+      "low": -0.5092149024222138,
+      "high": -0.17050359063481776
+    },
+    "blocks": [
+      {
+        "block": 0,
+        "n": 716,
+        "delta": -109.01893993869788,
+        "wins": 26,
+        "ties": 656,
+        "losses": 34
+      },
+      {
+        "block": 1,
+        "n": 716,
+        "delta": -618.5219929817137,
+        "wins": 29,
+        "ties": 640,
+        "losses": 47
+      },
+      {
+        "block": 2,
+        "n": 701,
+        "delta": -170.7124323361662,
+        "wins": 25,
+        "ties": 650,
+        "losses": 26
+      },
+      {
+        "block": 3,
+        "n": 680,
+        "delta": -185.6541005065599,
+        "wins": 25,
+        "ties": 618,
+        "losses": 37
+      },
+      {
+        "block": 4,
+        "n": 759,
+        "delta": 12.265606628195016,
+        "wins": 31,
+        "ties": 698,
+        "losses": 30
+      },
+      {
+        "block": 5,
+        "n": 696,
+        "delta": 133.48197697857705,
+        "wins": 31,
+        "ties": 620,
+        "losses": 45
+      },
+      {
+        "block": 6,
+        "n": 764,
+        "delta": -187.68772691299023,
+        "wins": 23,
+        "ties": 705,
+        "losses": 36
+      },
+      {
+        "block": 7,
+        "n": 716,
+        "delta": -374.45539530550445,
+        "wins": 20,
+        "ties": 658,
+        "losses": 38
+      },
+      {
+        "block": 8,
+        "n": 698,
+        "delta": -84.92358062981702,
+        "wins": 30,
+        "ties": 631,
+        "losses": 37
+      },
+      {
+        "block": 9,
+        "n": 745,
+        "delta": -80.1778304930612,
+        "wins": 32,
+        "ties": 678,
+        "losses": 35
+      },
+      {
+        "block": 10,
+        "n": 740,
+        "delta": -653.2252044342574,
+        "wins": 23,
+        "ties": 662,
+        "losses": 55
+      },
+      {
+        "block": 11,
+        "n": 731,
+        "delta": -378.7945511350164,
+        "wins": 33,
+        "ties": 655,
+        "losses": 43
+      },
+      {
+        "block": 12,
+        "n": 712,
+        "delta": -184.85708810314998,
+        "wins": 21,
+        "ties": 651,
+        "losses": 40
+      },
+      {
+        "block": 13,
+        "n": 717,
+        "delta": -364.02213598349147,
+        "wins": 26,
+        "ties": 649,
+        "losses": 42
+      },
+      {
+        "block": 14,
+        "n": 742,
+        "delta": -450.37600182697474,
+        "wins": 20,
+        "ties": 675,
+        "losses": 47
+      }
+    ]
+  }
+}

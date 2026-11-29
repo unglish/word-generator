@@ -1,0 +1,30 @@
+{
+  "roles": {
+    "originalDevelopment": {
+      "seeds": 20,
+      "keys": 200000
+    },
+    "originalValidation": {
+      "seeds": 20,
+      "keys": 200000
+    },
+    "trial02Confirmation": {
+      "seeds": 10,
+      "keys": 100000
+    },
+    "tuning-seeds.json": {
+      "seeds": 30,
+      "keys": 300000
+    },
+    "replication-seeds.json": {
+      "seeds": 30,
+      "keys": 300000
+    },
+    "terminal-seeds.json": {
+      "seeds": 30,
+      "keys": 300000
+    }
+  },
+  "distinctSeeds": 140,
+  "distinct64BitKeys": 1400000
+}

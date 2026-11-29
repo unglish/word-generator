@@ -1,0 +1,120 @@
+{"utc": "2026-11-28T23:40:04.263011+00:00", "phase": "generate", "seconds": 0.0, "task": "0", "event": "start", "pid": 97075}
+{"utc": "2026-11-28T23:40:04.265027+00:00", "phase": "generate", "seconds": 0.0, "task": "1", "event": "start", "pid": 97076}
+{"utc": "2026-11-28T23:40:04.267573+00:00", "phase": "generate", "seconds": 0.01, "task": "2", "event": "start", "pid": 97077}
+{"utc": "2026-11-28T23:40:04.270047+00:00", "phase": "generate", "seconds": 0.01, "task": "3", "event": "start", "pid": 97078}
+{"utc": "2026-11-28T23:40:04.272500+00:00", "phase": "generate", "seconds": 0.01, "task": "4", "event": "start", "pid": 97079}
+{"utc": "2026-11-28T23:40:26.374563+00:00", "phase": "generate", "seconds": 22.11, "task": "0", "event": "unit", "unit": "production-lexicon-default-0 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:40:26.374866+00:00", "phase": "generate", "seconds": 22.11, "task": "4", "event": "unit", "unit": "production-lexicon-default-4 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:40:28.385220+00:00", "phase": "generate", "seconds": 24.12, "task": "1", "event": "unit", "unit": "production-lexicon-default-1 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:40:28.385361+00:00", "phase": "generate", "seconds": 24.12, "task": "2", "event": "unit", "unit": "production-lexicon-default-2 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:40:28.385443+00:00", "phase": "generate", "seconds": 24.12, "task": "3", "event": "unit", "unit": "production-lexicon-default-3 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:40:46.471325+00:00", "phase": "generate", "seconds": 42.21, "task": "0", "event": "unit", "unit": "production-lexicon-bare-0 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:40:46.471475+00:00", "phase": "generate", "seconds": 42.21, "task": "1", "event": "unit", "unit": "production-lexicon-bare-1 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:40:46.471556+00:00", "phase": "generate", "seconds": 42.21, "task": "2", "event": "unit", "unit": "production-lexicon-bare-2 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:40:46.471624+00:00", "phase": "generate", "seconds": 42.21, "task": "3", "event": "unit", "unit": "production-lexicon-bare-3 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:40:46.471692+00:00", "phase": "generate", "seconds": 42.21, "task": "4", "event": "unit", "unit": "production-lexicon-bare-4 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:00.533467+00:00", "phase": "generate", "seconds": 56.27, "task": "0", "event": "unit", "unit": "control-lexicon-default-0 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:00.533594+00:00", "phase": "generate", "seconds": 56.27, "task": "1", "event": "unit", "unit": "control-lexicon-default-1 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:00.533672+00:00", "phase": "generate", "seconds": 56.27, "task": "2", "event": "unit", "unit": "control-lexicon-default-2 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:00.533744+00:00", "phase": "generate", "seconds": 56.27, "task": "3", "event": "unit", "unit": "control-lexicon-default-3 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:00.533812+00:00", "phase": "generate", "seconds": 56.27, "task": "4", "event": "unit", "unit": "control-lexicon-default-4 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:14.596519+00:00", "phase": "generate", "seconds": 70.34, "task": "0", "event": "unit", "unit": "control-lexicon-bare-0 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:14.596606+00:00", "phase": "generate", "seconds": 70.34, "task": "0", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:41:14.596697+00:00", "phase": "generate", "seconds": 70.34, "task": "1", "event": "unit", "unit": "control-lexicon-bare-1 paired draws 12000 replayed 34"}
+{"utc": "2026-11-28T23:41:14.596721+00:00", "phase": "generate", "seconds": 70.34, "task": "1", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:41:14.596795+00:00", "phase": "generate", "seconds": 70.34, "task": "2", "event": "unit", "unit": "control-lexicon-bare-2 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:14.596839+00:00", "phase": "generate", "seconds": 70.34, "task": "2", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:41:14.596903+00:00", "phase": "generate", "seconds": 70.34, "task": "3", "event": "unit", "unit": "control-lexicon-bare-3 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:14.596918+00:00", "phase": "generate", "seconds": 70.34, "task": "3", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:41:14.596976+00:00", "phase": "generate", "seconds": 70.34, "task": "4", "event": "unit", "unit": "control-lexicon-bare-4 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:14.596990+00:00", "phase": "generate", "seconds": 70.34, "task": "4", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:41:14.599705+00:00", "phase": "generate", "seconds": 0.0, "task": "5", "event": "start", "pid": 22939}
+{"utc": "2026-11-28T23:41:14.602192+00:00", "phase": "generate", "seconds": 0.0, "task": "6", "event": "start", "pid": 22940}
+{"utc": "2026-11-28T23:41:14.604646+00:00", "phase": "generate", "seconds": 0.01, "task": "7", "event": "start", "pid": 22941}
+{"utc": "2026-11-28T23:41:14.607099+00:00", "phase": "generate", "seconds": 0.01, "task": "8", "event": "start", "pid": 22942}
+{"utc": "2026-11-28T23:41:14.609309+00:00", "phase": "generate", "seconds": 0.01, "task": "9", "event": "start", "pid": 22943}
+{"utc": "2026-11-28T23:41:38.735540+00:00", "phase": "generate", "seconds": 24.14, "task": "5", "event": "unit", "unit": "production-lexicon-default-5 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:38.737450+00:00", "phase": "generate", "seconds": 24.14, "task": "6", "event": "unit", "unit": "production-lexicon-default-6 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:38.737567+00:00", "phase": "generate", "seconds": 24.14, "task": "7", "event": "unit", "unit": "production-lexicon-default-7 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:38.737645+00:00", "phase": "generate", "seconds": 24.14, "task": "8", "event": "unit", "unit": "production-lexicon-default-8 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:38.737716+00:00", "phase": "generate", "seconds": 24.14, "task": "9", "event": "unit", "unit": "production-lexicon-default-9 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:58.828358+00:00", "phase": "generate", "seconds": 44.23, "task": "5", "event": "unit", "unit": "production-lexicon-bare-5 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:58.828501+00:00", "phase": "generate", "seconds": 44.23, "task": "6", "event": "unit", "unit": "production-lexicon-bare-6 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:58.828573+00:00", "phase": "generate", "seconds": 44.23, "task": "7", "event": "unit", "unit": "production-lexicon-bare-7 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:58.828637+00:00", "phase": "generate", "seconds": 44.23, "task": "8", "event": "unit", "unit": "production-lexicon-bare-8 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:41:58.828698+00:00", "phase": "generate", "seconds": 44.23, "task": "9", "event": "unit", "unit": "production-lexicon-bare-9 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:42:12.873819+00:00", "phase": "generate", "seconds": 58.28, "task": "6", "event": "unit", "unit": "control-lexicon-default-6 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:42:12.873946+00:00", "phase": "generate", "seconds": 58.28, "task": "7", "event": "unit", "unit": "control-lexicon-default-7 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:42:12.874006+00:00", "phase": "generate", "seconds": 58.28, "task": "8", "event": "unit", "unit": "control-lexicon-default-8 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:42:12.874061+00:00", "phase": "generate", "seconds": 58.28, "task": "9", "event": "unit", "unit": "control-lexicon-default-9 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:42:14.877128+00:00", "phase": "generate", "seconds": 60.28, "task": "5", "event": "unit", "unit": "control-lexicon-default-5 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:42:26.935270+00:00", "phase": "generate", "seconds": 72.34, "task": "5", "event": "unit", "unit": "control-lexicon-bare-5 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:42:26.935363+00:00", "phase": "generate", "seconds": 72.34, "task": "5", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:42:26.935443+00:00", "phase": "generate", "seconds": 72.34, "task": "6", "event": "unit", "unit": "control-lexicon-bare-6 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:42:26.935470+00:00", "phase": "generate", "seconds": 72.34, "task": "6", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:42:26.935528+00:00", "phase": "generate", "seconds": 72.34, "task": "7", "event": "unit", "unit": "control-lexicon-bare-7 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:42:26.935545+00:00", "phase": "generate", "seconds": 72.34, "task": "7", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:42:26.935597+00:00", "phase": "generate", "seconds": 72.34, "task": "8", "event": "unit", "unit": "control-lexicon-bare-8 paired draws 12000 replayed 33"}
+{"utc": "2026-11-28T23:42:26.935614+00:00", "phase": "generate", "seconds": 72.34, "task": "8", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:42:26.935664+00:00", "phase": "generate", "seconds": 72.34, "task": "9", "event": "unit", "unit": "control-lexicon-bare-9 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:42:26.935679+00:00", "phase": "generate", "seconds": 72.34, "task": "9", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:42:26.938308+00:00", "phase": "generate", "seconds": 0.0, "task": "10", "event": "start", "pid": 24778}
+{"utc": "2026-11-28T23:42:26.940486+00:00", "phase": "generate", "seconds": 0.0, "task": "11", "event": "start", "pid": 24779}
+{"utc": "2026-11-28T23:42:26.942938+00:00", "phase": "generate", "seconds": 0.01, "task": "12", "event": "start", "pid": 24780}
+{"utc": "2026-11-28T23:42:26.945266+00:00", "phase": "generate", "seconds": 0.01, "task": "13", "event": "start", "pid": 24781}
+{"utc": "2026-11-28T23:42:26.947559+00:00", "phase": "generate", "seconds": 0.01, "task": "14", "event": "start", "pid": 24782}
+{"utc": "2026-11-28T23:42:53.083336+00:00", "phase": "generate", "seconds": 26.15, "task": "10", "event": "unit", "unit": "production-lexicon-default-10 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:42:53.086354+00:00", "phase": "generate", "seconds": 26.15, "task": "11", "event": "unit", "unit": "production-lexicon-default-11 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:42:53.086446+00:00", "phase": "generate", "seconds": 26.15, "task": "12", "event": "unit", "unit": "production-lexicon-default-12 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:42:53.086517+00:00", "phase": "generate", "seconds": 26.15, "task": "13", "event": "unit", "unit": "production-lexicon-default-13 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:42:53.086576+00:00", "phase": "generate", "seconds": 26.15, "task": "14", "event": "unit", "unit": "production-lexicon-default-14 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:43:13.188415+00:00", "phase": "generate", "seconds": 46.25, "task": "10", "event": "unit", "unit": "production-lexicon-bare-10 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:43:13.188585+00:00", "phase": "generate", "seconds": 46.25, "task": "11", "event": "unit", "unit": "production-lexicon-bare-11 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:43:13.188669+00:00", "phase": "generate", "seconds": 46.25, "task": "12", "event": "unit", "unit": "production-lexicon-bare-12 paired draws 12000 replayed 33"}
+{"utc": "2026-11-28T23:43:13.188743+00:00", "phase": "generate", "seconds": 46.25, "task": "13", "event": "unit", "unit": "production-lexicon-bare-13 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:43:13.188815+00:00", "phase": "generate", "seconds": 46.25, "task": "14", "event": "unit", "unit": "production-lexicon-bare-14 paired draws 12000 replayed 34"}
+{"utc": "2026-11-28T23:43:27.249000+00:00", "phase": "generate", "seconds": 60.31, "task": "11", "event": "unit", "unit": "control-lexicon-default-11 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:43:29.251209+00:00", "phase": "generate", "seconds": 62.31, "task": "10", "event": "unit", "unit": "control-lexicon-default-10 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:43:29.251418+00:00", "phase": "generate", "seconds": 62.32, "task": "12", "event": "unit", "unit": "control-lexicon-default-12 paired draws 12000 replayed 34"}
+{"utc": "2026-11-28T23:43:29.251628+00:00", "phase": "generate", "seconds": 62.32, "task": "13", "event": "unit", "unit": "control-lexicon-default-13 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:43:29.251701+00:00", "phase": "generate", "seconds": 62.32, "task": "14", "event": "unit", "unit": "control-lexicon-default-14 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:43:43.307303+00:00", "phase": "generate", "seconds": 76.37, "task": "10", "event": "unit", "unit": "control-lexicon-bare-10 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:43:43.307388+00:00", "phase": "generate", "seconds": 76.37, "task": "10", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:43:43.307491+00:00", "phase": "generate", "seconds": 76.37, "task": "11", "event": "unit", "unit": "control-lexicon-bare-11 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:43:43.307513+00:00", "phase": "generate", "seconds": 76.37, "task": "11", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:43:43.307592+00:00", "phase": "generate", "seconds": 76.37, "task": "12", "event": "unit", "unit": "control-lexicon-bare-12 paired draws 12000 replayed 33"}
+{"utc": "2026-11-28T23:43:43.307611+00:00", "phase": "generate", "seconds": 76.37, "task": "12", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:43:43.307686+00:00", "phase": "generate", "seconds": 76.37, "task": "13", "event": "unit", "unit": "control-lexicon-bare-13 paired draws 12000 replayed 35"}
+{"utc": "2026-11-28T23:43:43.307703+00:00", "phase": "generate", "seconds": 76.37, "task": "13", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:43:43.307774+00:00", "phase": "generate", "seconds": 76.37, "task": "14", "event": "unit", "unit": "control-lexicon-bare-14 paired draws 12000 replayed 34"}
+{"utc": "2026-11-28T23:43:43.307795+00:00", "phase": "generate", "seconds": 76.37, "task": "14", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:43:59.459372+00:00", "phase": "timing", "seconds": 0.0, "task": "0", "event": "start", "pid": 26414}
+{"utc": "2026-11-28T23:44:09.492806+00:00", "phase": "timing", "seconds": 10.04, "task": "0", "event": "unit", "unit": "timed production-lexicon-default-0"}
+{"utc": "2026-11-28T23:44:17.530217+00:00", "phase": "timing", "seconds": 18.07, "task": "0", "event": "unit", "unit": "timed production-lexicon-bare-0"}
+{"utc": "2026-11-28T23:44:23.553420+00:00", "phase": "timing", "seconds": 24.1, "task": "0", "event": "unit", "unit": "timed control-lexicon-default-0"}
+{"utc": "2026-11-28T23:44:27.570069+00:00", "phase": "timing", "seconds": 28.11, "task": "0", "event": "unit", "unit": "timed control-lexicon-bare-0"}
+{"utc": "2026-11-28T23:44:27.570141+00:00", "phase": "timing", "seconds": 28.11, "task": "0", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:44:27.572827+00:00", "phase": "timing", "seconds": 0.0, "task": "1", "event": "start", "pid": 43960}
+{"utc": "2026-11-28T23:44:37.620896+00:00", "phase": "timing", "seconds": 10.05, "task": "1", "event": "unit", "unit": "timed production-lexicon-default-1"}
+{"utc": "2026-11-28T23:44:45.661516+00:00", "phase": "timing", "seconds": 18.09, "task": "1", "event": "unit", "unit": "timed production-lexicon-bare-1"}
+{"utc": "2026-11-28T23:44:49.682147+00:00", "phase": "timing", "seconds": 22.11, "task": "1", "event": "unit", "unit": "timed control-lexicon-default-1"}
+{"utc": "2026-11-28T23:44:55.712820+00:00", "phase": "timing", "seconds": 28.14, "task": "1", "event": "unit", "unit": "timed control-lexicon-bare-1"}
+{"utc": "2026-11-28T23:44:55.713902+00:00", "phase": "timing", "seconds": 28.14, "task": "1", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:44:55.716872+00:00", "phase": "timing", "seconds": 0.0, "task": "2", "event": "start", "pid": 63459}
+{"utc": "2026-11-28T23:45:05.743485+00:00", "phase": "timing", "seconds": 10.03, "task": "2", "event": "unit", "unit": "timed production-lexicon-default-2"}
+{"utc": "2026-11-28T23:45:13.771617+00:00", "phase": "timing", "seconds": 18.06, "task": "2", "event": "unit", "unit": "timed production-lexicon-bare-2"}
+{"utc": "2026-11-28T23:45:17.773922+00:00", "phase": "timing", "seconds": 22.06, "task": "2", "event": "unit", "unit": "timed control-lexicon-default-2"}
+{"utc": "2026-11-28T23:45:23.802216+00:00", "phase": "timing", "seconds": 28.09, "task": "2", "event": "unit", "unit": "timed control-lexicon-bare-2"}
+{"utc": "2026-11-28T23:45:23.802293+00:00", "phase": "timing", "seconds": 28.09, "task": "2", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:45:23.805205+00:00", "phase": "timing", "seconds": 0.0, "task": "3", "event": "start", "pid": 64212}
+{"utc": "2026-11-28T23:45:33.846455+00:00", "phase": "timing", "seconds": 10.04, "task": "3", "event": "unit", "unit": "timed production-lexicon-default-3"}
+{"utc": "2026-11-28T23:45:41.868070+00:00", "phase": "timing", "seconds": 18.07, "task": "3", "event": "unit", "unit": "timed production-lexicon-bare-3"}
+{"utc": "2026-11-28T23:45:45.876550+00:00", "phase": "timing", "seconds": 22.07, "task": "3", "event": "unit", "unit": "timed control-lexicon-default-3"}
+{"utc": "2026-11-28T23:45:51.897961+00:00", "phase": "timing", "seconds": 28.1, "task": "3", "event": "unit", "unit": "timed control-lexicon-bare-3"}
+{"utc": "2026-11-28T23:45:51.898051+00:00", "phase": "timing", "seconds": 28.1, "task": "3", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T23:45:51.900986+00:00", "phase": "timing", "seconds": 0.0, "task": "4", "event": "start", "pid": 64817}
+{"utc": "2026-11-28T23:46:01.950022+00:00", "phase": "timing", "seconds": 10.05, "task": "4", "event": "unit", "unit": "timed production-lexicon-default-4"}
+{"utc": "2026-11-28T23:46:09.975238+00:00", "phase": "timing", "seconds": 18.08, "task": "4", "event": "unit", "unit": "timed production-lexicon-bare-4"}
+{"utc": "2026-11-28T23:46:13.988211+00:00", "phase": "timing", "seconds": 22.09, "task": "4", "event": "unit", "unit": "timed control-lexicon-default-4"}
+{"utc": "2026-11-28T23:46:18.002619+00:00", "phase": "timing", "seconds": 26.1, "task": "4", "event": "unit", "unit": "timed control-lexicon-bare-4"}
+{"utc": "2026-11-28T23:46:18.002713+00:00", "phase": "timing", "seconds": 26.1, "task": "4", "event": "exit", "status": 0, "units": 4}

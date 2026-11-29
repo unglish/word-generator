@@ -1,0 +1,3138 @@
+{
+  "quality": {
+    "control/lexicon-bare/O": {
+      "after/0001": {
+        "n": 13,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 13,
+        "losses": 0
+      },
+      "after/0010": {
+        "n": 375,
+        "mean": 0.06340933767643865,
+        "median": 0.0,
+        "wins": 1,
+        "ties": 374,
+        "losses": 0
+      },
+      "after/0012": {
+        "n": 113,
+        "mean": -0.48598377312509317,
+        "median": 0.0,
+        "wins": 3,
+        "ties": 101,
+        "losses": 9
+      },
+      "after/0021": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "after/0100": {
+        "n": 3230,
+        "mean": 0.09945844666239004,
+        "median": 0.0,
+        "wins": 135,
+        "ties": 3007,
+        "losses": 88
+      },
+      "after/0102": {
+        "n": 579,
+        "mean": -2.0210617612968935,
+        "median": 0.0,
+        "wins": 23,
+        "ties": 477,
+        "losses": 79
+      },
+      "after/0120": {
+        "n": 151,
+        "mean": -0.17717069243916886,
+        "median": 0.0,
+        "wins": 2,
+        "ties": 140,
+        "losses": 9
+      },
+      "after/0201": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "after/1000": {
+        "n": 835,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 835,
+        "losses": 0
+      },
+      "after/1002": {
+        "n": 520,
+        "mean": -0.7363199352990805,
+        "median": 0.0,
+        "wins": 3,
+        "ties": 490,
+        "losses": 27
+      },
+      "after/1020": {
+        "n": 1138,
+        "mean": -0.43128405059154923,
+        "median": 0.0,
+        "wins": 24,
+        "ties": 1054,
+        "losses": 60
+      },
+      "after/2001": {
+        "n": 452,
+        "mean": -0.25078103475003105,
+        "median": 0.0,
+        "wins": 3,
+        "ties": 438,
+        "losses": 11
+      },
+      "after/2010": {
+        "n": 2812,
+        "mean": -0.5073963719209968,
+        "median": 0.0,
+        "wins": 57,
+        "ties": 2620,
+        "losses": 135
+      },
+      "after/2100": {
+        "n": 613,
+        "mean": -0.6348839145888124,
+        "median": 0.0,
+        "wins": 12,
+        "ties": 544,
+        "losses": 57
+      },
+      "all": {
+        "n": 10833,
+        "mean": -0.34245892158078756,
+        "median": 0.0,
+        "wins": 263,
+        "ties": 10095,
+        "losses": 475
+      },
+      "bare": {
+        "n": 10833,
+        "mean": -0.34245892158078756,
+        "median": 0.0,
+        "wins": 263,
+        "ties": 10095,
+        "losses": 475
+      },
+      "before/0001": {
+        "n": 73,
+        "mean": -0.08678824819365655,
+        "median": 0,
+        "wins": 2,
+        "ties": 66,
+        "losses": 5
+      },
+      "before/0010": {
+        "n": 760,
+        "mean": -0.5367132387373909,
+        "median": 0.0,
+        "wins": 19,
+        "ties": 686,
+        "losses": 55
+      },
+      "before/0012": {
+        "n": 335,
+        "mean": -0.0885252878931414,
+        "median": 0.0,
+        "wins": 7,
+        "ties": 307,
+        "losses": 21
+      },
+      "before/0021": {
+        "n": 5,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 5,
+        "losses": 0
+      },
+      "before/0100": {
+        "n": 1024,
+        "mean": -0.6684665622797868,
+        "median": 0.0,
+        "wins": 11,
+        "ties": 975,
+        "losses": 38
+      },
+      "before/0102": {
+        "n": 702,
+        "mean": -0.03314949267391423,
+        "median": 0.0,
+        "wins": 4,
+        "ties": 693,
+        "losses": 5
+      },
+      "before/0120": {
+        "n": 281,
+        "mean": 0.03010598482587046,
+        "median": 0.0,
+        "wins": 14,
+        "ties": 257,
+        "losses": 10
+      },
+      "before/0201": {
+        "n": 35,
+        "mean": 0.3149289053100743,
+        "median": 0.0,
+        "wins": 3,
+        "ties": 32,
+        "losses": 0
+      },
+      "before/0210": {
+        "n": 204,
+        "mean": 0.236969227045763,
+        "median": 0.0,
+        "wins": 9,
+        "ties": 182,
+        "losses": 13
+      },
+      "before/1000": {
+        "n": 2552,
+        "mean": -0.6176842080743655,
+        "median": 0.0,
+        "wins": 65,
+        "ties": 2327,
+        "losses": 160
+      },
+      "before/1002": {
+        "n": 1747,
+        "mean": -0.5625710682084462,
+        "median": 0.0,
+        "wins": 47,
+        "ties": 1582,
+        "losses": 118
+      },
+      "before/1020": {
+        "n": 1437,
+        "mean": 0.03313963626920039,
+        "median": 0.0,
+        "wins": 17,
+        "ties": 1416,
+        "losses": 4
+      },
+      "before/1200": {
+        "n": 772,
+        "mean": 0.07984531647325423,
+        "median": 0.0,
+        "wins": 47,
+        "ties": 696,
+        "losses": 29
+      },
+      "before/2001": {
+        "n": 26,
+        "mean": -0.45654184077831766,
+        "median": 0.0,
+        "wins": 4,
+        "ties": 19,
+        "losses": 3
+      },
+      "before/2010": {
+        "n": 393,
+        "mean": -0.2728594509457274,
+        "median": 0.0,
+        "wins": 3,
+        "ties": 386,
+        "losses": 4
+      },
+      "before/2100": {
+        "n": 487,
+        "mean": -0.11709213342491408,
+        "median": 0.0,
+        "wins": 11,
+        "ties": 466,
+        "losses": 10
+      },
+      "ending/affricate-an": {
+        "n": 18,
+        "mean": -0.34194528875379937,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 17,
+        "losses": 1
+      },
+      "ending/fricative-an": {
+        "n": 3,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 3,
+        "losses": 0
+      },
+      "ending/other": {
+        "n": 10812,
+        "mean": -0.3425547985837128,
+        "median": 0.0,
+        "wins": 263,
+        "ties": 10075,
+        "losses": 474
+      },
+      "plan/CC": {
+        "n": 3188,
+        "mean": -0.4187214303384896,
+        "median": 0.0,
+        "wins": 67,
+        "ties": 2969,
+        "losses": 152
+      },
+      "plan/CO": {
+        "n": 1414,
+        "mean": -0.10877529558791944,
+        "median": 0.0,
+        "wins": 29,
+        "ties": 1332,
+        "losses": 53
+      },
+      "plan/OC": {
+        "n": 4413,
+        "mean": -0.42700204085789756,
+        "median": 0.0,
+        "wins": 117,
+        "ties": 4095,
+        "losses": 201
+      },
+      "plan/OO": {
+        "n": 1818,
+        "mean": -0.18526144295838637,
+        "median": 0.0,
+        "wins": 50,
+        "ties": 1699,
+        "losses": 69
+      },
+      "same-primary": {
+        "n": 5388,
+        "mean": -0.30804030038575525,
+        "median": 0.0,
+        "wins": 51,
+        "ties": 5196,
+        "losses": 141
+      },
+      "sameWinner": {
+        "n": 10833,
+        "mean": -0.34245892158078756,
+        "median": 0.0,
+        "wins": 263,
+        "ties": 10095,
+        "losses": 475
+      },
+      "transferred-primary": {
+        "n": 5445,
+        "mean": -0.37651723765036216,
+        "median": 0.0,
+        "wins": 212,
+        "ties": 4899,
+        "losses": 334
+      }
+    },
+    "control/lexicon-default/O": {
+      "affixed": {
+        "n": 3671,
+        "mean": -0.13112547434045857,
+        "median": 0.0,
+        "wins": 78,
+        "ties": 3459,
+        "losses": 134
+      },
+      "after/0001": {
+        "n": 11,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 11,
+        "losses": 0
+      },
+      "after/0010": {
+        "n": 367,
+        "mean": 0.021390299533906428,
+        "median": 0.0,
+        "wins": 2,
+        "ties": 364,
+        "losses": 1
+      },
+      "after/0011": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "after/0012": {
+        "n": 158,
+        "mean": -0.6480909746025632,
+        "median": 0.0,
+        "wins": 2,
+        "ties": 148,
+        "losses": 8
+      },
+      "after/0100": {
+        "n": 3274,
+        "mean": 0.10284251116679266,
+        "median": 0.0,
+        "wins": 123,
+        "ties": 3053,
+        "losses": 98
+      },
+      "after/0101": {
+        "n": 3,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 3,
+        "losses": 0
+      },
+      "after/0102": {
+        "n": 613,
+        "mean": -0.9947008827477806,
+        "median": 0.0,
+        "wins": 21,
+        "ties": 535,
+        "losses": 57
+      },
+      "after/0120": {
+        "n": 144,
+        "mean": -0.5080195219516314,
+        "median": 0.0,
+        "wins": 4,
+        "ties": 130,
+        "losses": 10
+      },
+      "after/0121": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "after/0201": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "after/1000": {
+        "n": 792,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 792,
+        "losses": 0
+      },
+      "after/1001": {
+        "n": 4,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 4,
+        "losses": 0
+      },
+      "after/1002": {
+        "n": 549,
+        "mean": -0.2993548087224685,
+        "median": 0.0,
+        "wins": 3,
+        "ties": 527,
+        "losses": 19
+      },
+      "after/1020": {
+        "n": 1125,
+        "mean": -0.4205939725713645,
+        "median": 0.0,
+        "wins": 17,
+        "ties": 1054,
+        "losses": 54
+      },
+      "after/1021": {
+        "n": 2,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 2,
+        "losses": 0
+      },
+      "after/1201": {
+        "n": 1,
+        "mean": 0,
+        "median": 0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "after/2001": {
+        "n": 473,
+        "mean": -0.240744085875632,
+        "median": 0.0,
+        "wins": 3,
+        "ties": 464,
+        "losses": 6
+      },
+      "after/2010": {
+        "n": 2824,
+        "mean": -0.33862991646697155,
+        "median": 0.0,
+        "wins": 54,
+        "ties": 2622,
+        "losses": 148
+      },
+      "after/2011": {
+        "n": 2,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 2,
+        "losses": 0
+      },
+      "after/2100": {
+        "n": 544,
+        "mean": -0.8569226137024134,
+        "median": 0.0,
+        "wins": 3,
+        "ties": 486,
+        "losses": 55
+      },
+      "after/2101": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "all": {
+        "n": 10890,
+        "mean": -0.24009099655565116,
+        "median": 0.0,
+        "wins": 232,
+        "ties": 10202,
+        "losses": 456
+      },
+      "bare": {
+        "n": 7219,
+        "mean": -0.2955020551582238,
+        "median": 0.0,
+        "wins": 154,
+        "ties": 6743,
+        "losses": 322
+      },
+      "before/0001": {
+        "n": 65,
+        "mean": -0.2744420957641337,
+        "median": 0.0,
+        "wins": 3,
+        "ties": 57,
+        "losses": 5
+      },
+      "before/0010": {
+        "n": 684,
+        "mean": -0.5479907915888829,
+        "median": 0.0,
+        "wins": 8,
+        "ties": 620,
+        "losses": 56
+      },
+      "before/0011": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "before/0012": {
+        "n": 454,
+        "mean": 0.07497136532143552,
+        "median": 0.0,
+        "wins": 9,
+        "ties": 426,
+        "losses": 19
+      },
+      "before/0021": {
+        "n": 4,
+        "mean": -0.8214824391294979,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 3,
+        "losses": 1
+      },
+      "before/0100": {
+        "n": 950,
+        "mean": -0.3773160365465757,
+        "median": 0.0,
+        "wins": 14,
+        "ties": 894,
+        "losses": 42
+      },
+      "before/0101": {
+        "n": 3,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 3,
+        "losses": 0
+      },
+      "before/0102": {
+        "n": 766,
+        "mean": 0.009283817612944216,
+        "median": 0.0,
+        "wins": 3,
+        "ties": 761,
+        "losses": 2
+      },
+      "before/0120": {
+        "n": 261,
+        "mean": -0.18842411845316973,
+        "median": 0.0,
+        "wins": 7,
+        "ties": 246,
+        "losses": 8
+      },
+      "before/0121": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "before/0201": {
+        "n": 34,
+        "mean": 0.0321039693567282,
+        "median": 0.0,
+        "wins": 1,
+        "ties": 32,
+        "losses": 1
+      },
+      "before/0210": {
+        "n": 211,
+        "mean": 0.8081800297068003,
+        "median": 0,
+        "wins": 16,
+        "ties": 185,
+        "losses": 10
+      },
+      "before/1000": {
+        "n": 2377,
+        "mean": -0.5488116476763016,
+        "median": 0.0,
+        "wins": 60,
+        "ties": 2167,
+        "losses": 150
+      },
+      "before/1001": {
+        "n": 4,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 4,
+        "losses": 0
+      },
+      "before/1002": {
+        "n": 1966,
+        "mean": -0.421341612773867,
+        "median": 0.0,
+        "wins": 43,
+        "ties": 1814,
+        "losses": 109
+      },
+      "before/1020": {
+        "n": 1408,
+        "mean": 0.04279666670899343,
+        "median": 0.0,
+        "wins": 13,
+        "ties": 1387,
+        "losses": 8
+      },
+      "before/1021": {
+        "n": 2,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 2,
+        "losses": 0
+      },
+      "before/1200": {
+        "n": 775,
+        "mean": 0.15871301809758936,
+        "median": 0.0,
+        "wins": 37,
+        "ties": 710,
+        "losses": 28
+      },
+      "before/1201": {
+        "n": 1,
+        "mean": 0,
+        "median": 0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "before/2001": {
+        "n": 25,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 25,
+        "losses": 0
+      },
+      "before/2010": {
+        "n": 396,
+        "mean": -0.11200830335580075,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 393,
+        "losses": 3
+      },
+      "before/2011": {
+        "n": 2,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 2,
+        "losses": 0
+      },
+      "before/2100": {
+        "n": 499,
+        "mean": -0.05971882000851901,
+        "median": 0.0,
+        "wins": 18,
+        "ties": 467,
+        "losses": 14
+      },
+      "before/2101": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "ending/affricate-an": {
+        "n": 14,
+        "mean": -0.3149798246120485,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 13,
+        "losses": 1
+      },
+      "ending/fricative-an": {
+        "n": 6,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 6,
+        "losses": 0
+      },
+      "ending/other": {
+        "n": 10870,
+        "mean": -0.24012706853233418,
+        "median": 0.0,
+        "wins": 232,
+        "ties": 10183,
+        "losses": 455
+      },
+      "plan/CC": {
+        "n": 3169,
+        "mean": -0.21509920875706875,
+        "median": 0.0,
+        "wins": 58,
+        "ties": 2960,
+        "losses": 151
+      },
+      "plan/CO": {
+        "n": 1349,
+        "mean": -0.1271299793263677,
+        "median": 0.0,
+        "wins": 31,
+        "ties": 1279,
+        "losses": 39
+      },
+      "plan/OC": {
+        "n": 4553,
+        "mean": -0.30958246748809115,
+        "median": 0.0,
+        "wins": 92,
+        "ties": 4268,
+        "losses": 193
+      },
+      "plan/OO": {
+        "n": 1819,
+        "mean": -0.19346577424702663,
+        "median": 0.0,
+        "wins": 51,
+        "ties": 1695,
+        "losses": 73
+      },
+      "same-primary": {
+        "n": 5390,
+        "mean": -0.19788285959240792,
+        "median": 0.0,
+        "wins": 40,
+        "ties": 5226,
+        "losses": 124
+      },
+      "sameWinner": {
+        "n": 10890,
+        "mean": -0.24009099655565116,
+        "median": 0.0,
+        "wins": 232,
+        "ties": 10202,
+        "losses": 456
+      },
+      "transferred-primary": {
+        "n": 5500,
+        "mean": -0.28145497077962955,
+        "median": 0.0,
+        "wins": 192,
+        "ties": 4976,
+        "losses": 332
+      }
+    },
+    "production/lexicon-bare/O": {
+      "after/0001": {
+        "n": 13,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 13,
+        "losses": 0
+      },
+      "after/0010": {
+        "n": 376,
+        "mean": -0.13807049700254853,
+        "median": 0.0,
+        "wins": 2,
+        "ties": 370,
+        "losses": 4
+      },
+      "after/0012": {
+        "n": 110,
+        "mean": -0.774344920970356,
+        "median": 0.0,
+        "wins": 3,
+        "ties": 97,
+        "losses": 10
+      },
+      "after/0100": {
+        "n": 3230,
+        "mean": 0.10376584260961015,
+        "median": 0.0,
+        "wins": 182,
+        "ties": 2920,
+        "losses": 128
+      },
+      "after/0102": {
+        "n": 564,
+        "mean": -2.408485648944752,
+        "median": 0.0,
+        "wins": 26,
+        "ties": 452,
+        "losses": 86
+      },
+      "after/0120": {
+        "n": 157,
+        "mean": -0.4894584669748856,
+        "median": 0.0,
+        "wins": 4,
+        "ties": 140,
+        "losses": 13
+      },
+      "after/0201": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "after/1000": {
+        "n": 834,
+        "mean": -0.005921969845939284,
+        "median": 0.0,
+        "wins": 5,
+        "ties": 822,
+        "losses": 7
+      },
+      "after/1002": {
+        "n": 535,
+        "mean": -0.6459314896305784,
+        "median": 0.0,
+        "wins": 8,
+        "ties": 498,
+        "losses": 29
+      },
+      "after/1020": {
+        "n": 1166,
+        "mean": -0.3278486998943725,
+        "median": 0.0,
+        "wins": 41,
+        "ties": 1049,
+        "losses": 76
+      },
+      "after/2001": {
+        "n": 450,
+        "mean": -0.19699543560842378,
+        "median": 0.0,
+        "wins": 12,
+        "ties": 422,
+        "losses": 16
+      },
+      "after/2010": {
+        "n": 2818,
+        "mean": -0.49405253156017104,
+        "median": 0.0,
+        "wins": 90,
+        "ties": 2563,
+        "losses": 165
+      },
+      "after/2100": {
+        "n": 579,
+        "mean": -0.4246077742124539,
+        "median": 0.0,
+        "wins": 22,
+        "ties": 499,
+        "losses": 58
+      },
+      "all": {
+        "n": 10833,
+        "mean": -0.3412424441041843,
+        "median": 0.0,
+        "wins": 395,
+        "ties": 9846,
+        "losses": 592
+      },
+      "bare": {
+        "n": 10833,
+        "mean": -0.3412424441041843,
+        "median": 0.0,
+        "wins": 395,
+        "ties": 9846,
+        "losses": 592
+      },
+      "before/0001": {
+        "n": 76,
+        "mean": 1.1642916485070236,
+        "median": 0.0,
+        "wins": 4,
+        "ties": 66,
+        "losses": 6
+      },
+      "before/0010": {
+        "n": 790,
+        "mean": -0.8990090267347131,
+        "median": 0.0,
+        "wins": 22,
+        "ties": 698,
+        "losses": 70
+      },
+      "before/0012": {
+        "n": 314,
+        "mean": -0.029306060854566204,
+        "median": 0.0,
+        "wins": 11,
+        "ties": 281,
+        "losses": 22
+      },
+      "before/0021": {
+        "n": 3,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 3,
+        "losses": 0
+      },
+      "before/0100": {
+        "n": 1038,
+        "mean": -0.7737117618473924,
+        "median": 0.0,
+        "wins": 21,
+        "ties": 969,
+        "losses": 48
+      },
+      "before/0102": {
+        "n": 669,
+        "mean": -0.056075538124823125,
+        "median": 0.0,
+        "wins": 9,
+        "ties": 652,
+        "losses": 8
+      },
+      "before/0120": {
+        "n": 275,
+        "mean": -0.5071612206163622,
+        "median": 0.0,
+        "wins": 14,
+        "ties": 248,
+        "losses": 13
+      },
+      "before/0201": {
+        "n": 35,
+        "mean": 1.6109950083984386,
+        "median": 0.0,
+        "wins": 7,
+        "ties": 27,
+        "losses": 1
+      },
+      "before/0210": {
+        "n": 205,
+        "mean": 0.4338635515110104,
+        "median": 0,
+        "wins": 13,
+        "ties": 176,
+        "losses": 16
+      },
+      "before/1000": {
+        "n": 2651,
+        "mean": -0.6637772455823363,
+        "median": 0,
+        "wins": 102,
+        "ties": 2347,
+        "losses": 202
+      },
+      "before/1002": {
+        "n": 1679,
+        "mean": -0.44393740111732644,
+        "median": 0.0,
+        "wins": 67,
+        "ties": 1485,
+        "losses": 127
+      },
+      "before/1020": {
+        "n": 1435,
+        "mean": 0.11543224626497407,
+        "median": 0.0,
+        "wins": 34,
+        "ties": 1383,
+        "losses": 18
+      },
+      "before/1200": {
+        "n": 773,
+        "mean": 0.3371278685886478,
+        "median": 0.0,
+        "wins": 60,
+        "ties": 677,
+        "losses": 36
+      },
+      "before/2001": {
+        "n": 22,
+        "mean": -1.2203851804443964,
+        "median": 0.0,
+        "wins": 3,
+        "ties": 16,
+        "losses": 3
+      },
+      "before/2010": {
+        "n": 383,
+        "mean": -0.045005721868701734,
+        "median": 0.0,
+        "wins": 7,
+        "ties": 372,
+        "losses": 4
+      },
+      "before/2100": {
+        "n": 485,
+        "mean": -0.22286923251240462,
+        "median": 0.0,
+        "wins": 21,
+        "ties": 446,
+        "losses": 18
+      },
+      "differentWinner": {
+        "n": 284,
+        "mean": 0.5958858706861772,
+        "median": 0.5800242638560054,
+        "wins": 146,
+        "ties": 0,
+        "losses": 138
+      },
+      "ending/affricate-an": {
+        "n": 14,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 14,
+        "losses": 0
+      },
+      "ending/fricative-an": {
+        "n": 3,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 3,
+        "losses": 0
+      },
+      "ending/other": {
+        "n": 10816,
+        "mean": -0.3417787904013155,
+        "median": 0.0,
+        "wins": 395,
+        "ties": 9829,
+        "losses": 592
+      },
+      "plan/CC": {
+        "n": 3123,
+        "mean": -0.33845732150132224,
+        "median": 0.0,
+        "wins": 113,
+        "ties": 2833,
+        "losses": 177
+      },
+      "plan/CO": {
+        "n": 1424,
+        "mean": -0.1485350437931851,
+        "median": 0.0,
+        "wins": 45,
+        "ties": 1313,
+        "losses": 66
+      },
+      "plan/OC": {
+        "n": 4478,
+        "mean": -0.478296236509888,
+        "median": 0.0,
+        "wins": 158,
+        "ties": 4066,
+        "losses": 254
+      },
+      "plan/OO": {
+        "n": 1808,
+        "mean": -0.15838093610576606,
+        "median": 0.0,
+        "wins": 79,
+        "ties": 1634,
+        "losses": 95
+      },
+      "same-primary": {
+        "n": 5372,
+        "mean": -0.3198193961842008,
+        "median": 0.0,
+        "wins": 79,
+        "ties": 5122,
+        "losses": 171
+      },
+      "sameWinner": {
+        "n": 10549,
+        "mean": -0.3664717967822071,
+        "median": 0.0,
+        "wins": 249,
+        "ties": 9846,
+        "losses": 454
+      },
+      "transferred-primary": {
+        "n": 5461,
+        "mean": -0.36231635244078036,
+        "median": 0.0,
+        "wins": 316,
+        "ties": 4724,
+        "losses": 421
+      }
+    },
+    "production/lexicon-default/O": {
+      "affixed": {
+        "n": 3671,
+        "mean": -0.0777252701171171,
+        "median": 0.0,
+        "wins": 133,
+        "ties": 3363,
+        "losses": 175
+      },
+      "after/0001": {
+        "n": 10,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 10,
+        "losses": 0
+      },
+      "after/0010": {
+        "n": 370,
+        "mean": 0.03644783705018875,
+        "median": 0.0,
+        "wins": 4,
+        "ties": 363,
+        "losses": 3
+      },
+      "after/0011": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "after/0012": {
+        "n": 160,
+        "mean": -0.6926811141042026,
+        "median": 0.0,
+        "wins": 6,
+        "ties": 144,
+        "losses": 10
+      },
+      "after/0100": {
+        "n": 3244,
+        "mean": 0.11977402347132916,
+        "median": 0.0,
+        "wins": 161,
+        "ties": 2952,
+        "losses": 131
+      },
+      "after/0101": {
+        "n": 3,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 3,
+        "losses": 0
+      },
+      "after/0102": {
+        "n": 608,
+        "mean": -0.8975782900171355,
+        "median": 0.0,
+        "wins": 30,
+        "ties": 517,
+        "losses": 61
+      },
+      "after/0120": {
+        "n": 145,
+        "mean": -0.25242330443333805,
+        "median": 0.0,
+        "wins": 6,
+        "ties": 126,
+        "losses": 13
+      },
+      "after/0121": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "after/0201": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "after/1000": {
+        "n": 810,
+        "mean": 0.12155315205739078,
+        "median": 0.0,
+        "wins": 7,
+        "ties": 801,
+        "losses": 2
+      },
+      "after/1001": {
+        "n": 5,
+        "mean": 0.3097463284379174,
+        "median": 0.0,
+        "wins": 1,
+        "ties": 4,
+        "losses": 0
+      },
+      "after/1002": {
+        "n": 588,
+        "mean": -0.11906758661135641,
+        "median": 0.0,
+        "wins": 15,
+        "ties": 548,
+        "losses": 25
+      },
+      "after/1020": {
+        "n": 1120,
+        "mean": -0.5227372079225896,
+        "median": 0.0,
+        "wins": 38,
+        "ties": 1000,
+        "losses": 82
+      },
+      "after/1021": {
+        "n": 2,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 2,
+        "losses": 0
+      },
+      "after/1201": {
+        "n": 1,
+        "mean": 0,
+        "median": 0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "after/2001": {
+        "n": 475,
+        "mean": 0.014903970570238801,
+        "median": 0.0,
+        "wins": 13,
+        "ties": 451,
+        "losses": 11
+      },
+      "after/2010": {
+        "n": 2783,
+        "mean": -0.333153417799474,
+        "median": 0.0,
+        "wins": 91,
+        "ties": 2502,
+        "losses": 190
+      },
+      "after/2011": {
+        "n": 2,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 2,
+        "losses": 0
+      },
+      "after/2100": {
+        "n": 560,
+        "mean": -0.7243865395388916,
+        "median": 0.0,
+        "wins": 11,
+        "ties": 492,
+        "losses": 57
+      },
+      "after/2101": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "all": {
+        "n": 10890,
+        "mean": -0.19948016462160856,
+        "median": 0.0,
+        "wins": 383,
+        "ties": 9922,
+        "losses": 585
+      },
+      "bare": {
+        "n": 7219,
+        "mean": -0.2613948644035712,
+        "median": 0.0,
+        "wins": 250,
+        "ties": 6559,
+        "losses": 410
+      },
+      "before/0001": {
+        "n": 62,
+        "mean": -1.1623010983105517,
+        "median": 0.0,
+        "wins": 2,
+        "ties": 51,
+        "losses": 9
+      },
+      "before/0010": {
+        "n": 699,
+        "mean": -0.5430553033916068,
+        "median": 0.0,
+        "wins": 15,
+        "ties": 622,
+        "losses": 62
+      },
+      "before/0011": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "before/0012": {
+        "n": 433,
+        "mean": 0.33410282745000486,
+        "median": 0.0,
+        "wins": 15,
+        "ties": 396,
+        "losses": 22
+      },
+      "before/0021": {
+        "n": 3,
+        "mean": -1.0953099188393305,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 2,
+        "losses": 1
+      },
+      "before/0100": {
+        "n": 955,
+        "mean": -0.32448155168512,
+        "median": 0.0,
+        "wins": 19,
+        "ties": 885,
+        "losses": 51
+      },
+      "before/0101": {
+        "n": 3,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 3,
+        "losses": 0
+      },
+      "before/0102": {
+        "n": 750,
+        "mean": -0.030817058380654766,
+        "median": 0.0,
+        "wins": 7,
+        "ties": 732,
+        "losses": 11
+      },
+      "before/0120": {
+        "n": 249,
+        "mean": -0.012761219420277322,
+        "median": 0.0,
+        "wins": 11,
+        "ties": 229,
+        "losses": 9
+      },
+      "before/0121": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "before/0201": {
+        "n": 35,
+        "mean": -0.6934664214464094,
+        "median": 0.0,
+        "wins": 1,
+        "ties": 33,
+        "losses": 1
+      },
+      "before/0210": {
+        "n": 209,
+        "mean": 0.6602133205367515,
+        "median": 0.0,
+        "wins": 17,
+        "ties": 181,
+        "losses": 11
+      },
+      "before/1000": {
+        "n": 2446,
+        "mean": -0.5898957207471757,
+        "median": 0.0,
+        "wins": 97,
+        "ties": 2158,
+        "losses": 191
+      },
+      "before/1001": {
+        "n": 5,
+        "mean": -2.0757825370675453,
+        "median": 0,
+        "wins": 0,
+        "ties": 4,
+        "losses": 1
+      },
+      "before/1002": {
+        "n": 1927,
+        "mean": -0.13643977324837134,
+        "median": 0.0,
+        "wins": 81,
+        "ties": 1722,
+        "losses": 124
+      },
+      "before/1020": {
+        "n": 1426,
+        "mean": 0.07057394557774876,
+        "median": 0.0,
+        "wins": 36,
+        "ties": 1360,
+        "losses": 30
+      },
+      "before/1021": {
+        "n": 2,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 2,
+        "losses": 0
+      },
+      "before/1200": {
+        "n": 773,
+        "mean": 0.14086372460431967,
+        "median": 0.0,
+        "wins": 52,
+        "ties": 685,
+        "losses": 36
+      },
+      "before/1201": {
+        "n": 1,
+        "mean": 0,
+        "median": 0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "before/2001": {
+        "n": 25,
+        "mean": 0.36281236610725914,
+        "median": 0.0,
+        "wins": 1,
+        "ties": 24,
+        "losses": 0
+      },
+      "before/2010": {
+        "n": 379,
+        "mean": -0.16741331298396175,
+        "median": 0.0,
+        "wins": 3,
+        "ties": 369,
+        "losses": 7
+      },
+      "before/2011": {
+        "n": 2,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 2,
+        "losses": 0
+      },
+      "before/2100": {
+        "n": 503,
+        "mean": -0.1561983745845304,
+        "median": 0.0,
+        "wins": 26,
+        "ties": 458,
+        "losses": 19
+      },
+      "before/2101": {
+        "n": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 1,
+        "losses": 0
+      },
+      "differentWinner": {
+        "n": 306,
+        "mean": 1.7729435579386794,
+        "median": 0.5134545557221906,
+        "wins": 157,
+        "ties": 3,
+        "losses": 146
+      },
+      "ending/affricate-an": {
+        "n": 11,
+        "mean": -0.40088341314260717,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 10,
+        "losses": 1
+      },
+      "ending/fricative-an": {
+        "n": 6,
+        "mean": 0.0,
+        "median": 0.0,
+        "wins": 0,
+        "ties": 6,
+        "losses": 0
+      },
+      "ending/other": {
+        "n": 10873,
+        "mean": -0.19938648718704574,
+        "median": 0.0,
+        "wins": 383,
+        "ties": 9906,
+        "losses": 584
+      },
+      "plan/CC": {
+        "n": 3140,
+        "mean": -0.22686962894267387,
+        "median": 0.0,
+        "wins": 105,
+        "ties": 2854,
+        "losses": 181
+      },
+      "plan/CO": {
+        "n": 1371,
+        "mean": 0.01817712985100232,
+        "median": 0.0,
+        "wins": 50,
+        "ties": 1266,
+        "losses": 55
+      },
+      "plan/OC": {
+        "n": 4582,
+        "mean": -0.2561741803223529,
+        "median": 0.0,
+        "wins": 140,
+        "ties": 4198,
+        "losses": 244
+      },
+      "plan/OO": {
+        "n": 1797,
+        "mean": -0.173121373755161,
+        "median": 0.0,
+        "wins": 88,
+        "ties": 1604,
+        "losses": 105
+      },
+      "same-primary": {
+        "n": 5379,
+        "mean": -0.23156671521848826,
+        "median": 0.0,
+        "wins": 77,
+        "ties": 5138,
+        "losses": 164
+      },
+      "sameWinner": {
+        "n": 10584,
+        "mean": -0.2565060205459706,
+        "median": 0.0,
+        "wins": 226,
+        "ties": 9919,
+        "losses": 439
+      },
+      "transferred-primary": {
+        "n": 5511,
+        "mean": -0.16816215415878583,
+        "median": 0.0,
+        "wins": 306,
+        "ties": 4784,
+        "losses": 421
+      }
+    }
+  },
+  "witnesses": {
+    "control/lexicon-bare/O/affricateEnding": {
+      "key": "ac32d464eb4263ad",
+      "outputs": {
+        "A": {
+          "r": "1020",
+          "s": "1020",
+          "i": 1.1494252873563218,
+          "w": 0,
+          "p": "OC",
+          "f": "affricate-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02c8d\u0292\u026at.u\u02cck\u02b0\u028c.t\u0283\u026an",
+          "text": "jitoocochin"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 1.1494252873563218,
+          "w": 0,
+          "p": "OC",
+          "f": "affricate-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02c8d\u0292\u026at.u.k\u0259.t\u0283\u026an",
+          "text": "jitoocochin"
+        },
+        "C": {
+          "r": "1200",
+          "s": "1200",
+          "i": 1.1494252873563218,
+          "w": 0,
+          "p": "OC",
+          "f": "affricate-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02c8d\u0292\u026at\u02ccu.k\u02b0\u0259.t\u0283\u026an",
+          "text": "jitoocochin"
+        },
+        "O": {
+          "r": "2100",
+          "s": "2100",
+          "i": 1.1494252873563218,
+          "w": 0,
+          "p": "OC",
+          "f": "affricate-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02ccd\u0292\u026at\u02c8u.k\u02b0\u0259.t\u0283\u026an",
+          "text": "jitoucochin"
+        }
+      }
+    },
+    "control/lexicon-bare/O/firstSecondaryThirdPrimary": {
+      "key": "f778b2e41451a734",
+      "outputs": {
+        "A": {
+          "r": "0100",
+          "s": "0100",
+          "i": 6.055363321799308,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "gr\u0259\u02c8k\u02b0\u026a.g\u026a.d\u025bk",
+          "text": "grackigidek"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 22.73476112026359,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8gr\u0251.k\u0259.g\u026a.d\u026ak",
+          "text": "gracagideck"
+        },
+        "C": {
+          "r": "1000",
+          "s": "1000",
+          "i": 22.73476112026359,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8gr\u0251.k\u0259.g\u026a.d\u026ak",
+          "text": "gracagideck"
+        },
+        "O": {
+          "r": "2010",
+          "s": "2010",
+          "i": 5.0359712230215825,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02ccgr\u0251.k\u0259\u02c8g\u026a.d\u025bk",
+          "text": "gracaggidek"
+        }
+      }
+    },
+    "control/lexicon-bare/O/fricativeEnding": {
+      "key": "7cc9742adee20a7f",
+      "outputs": {
+        "A": {
+          "r": "1000",
+          "s": "1000",
+          "i": 93.79310344827586,
+          "w": 0,
+          "p": "OC",
+          "f": "fricative-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02c8n\u028c.s\u0259t.\u0259.\u0283\u028cn",
+          "text": "nocitoson"
+        },
+        "B": {
+          "r": "0100",
+          "s": "0100",
+          "i": 89.87626546681665,
+          "w": 0,
+          "p": "OC",
+          "f": "fricative-an",
+          "e": 1,
+          "t": false,
+          "ipa": "n\u0259\u02c8s\u026at.\u0259.\u0283\u0259n",
+          "text": "nacittishon"
+        },
+        "C": {
+          "r": "0100",
+          "s": "0100",
+          "i": 89.87626546681665,
+          "w": 0,
+          "p": "OC",
+          "f": "fricative-an",
+          "e": 1,
+          "t": false,
+          "ipa": "n\u0259\u02c8s\u026at.\u0259.\u0283\u0259n",
+          "text": "nacittishon"
+        },
+        "O": {
+          "r": "0100",
+          "s": "0100",
+          "i": 89.87626546681665,
+          "w": 0,
+          "p": "OC",
+          "f": "fricative-an",
+          "e": 1,
+          "t": false,
+          "ipa": "n\u0259\u02c8s\u026at.\u0259.\u0283\u0259n",
+          "text": "nacittishon"
+        }
+      }
+    },
+    "control/lexicon-bare/O/gainSameWinner": {
+      "key": "81b2ea580f5f65b3",
+      "outputs": {
+        "A": {
+          "r": "2100",
+          "s": "2100",
+          "i": 9.425287356321839,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02ccm\u00e6p\u02c8\u026an.\u026a.z\u025al",
+          "text": "mapinnizurl"
+        },
+        "B": {
+          "r": "0100",
+          "s": "0100",
+          "i": 5.62429696287964,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "m\u00e6p\u02c8\u026an.\u0259.z\u025al",
+          "text": "mapinnizerl"
+        },
+        "C": {
+          "r": "0100",
+          "s": "0100",
+          "i": 5.62429696287964,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "m\u00e6p\u02c8\u026an.\u0259.z\u025al",
+          "text": "mapinnizerl"
+        },
+        "O": {
+          "r": "2010",
+          "s": "2010",
+          "i": 9.425287356321839,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02ccm\u00e6p.\u026an\u02c8\u026a.z\u025al",
+          "text": "mapinizerl"
+        }
+      }
+    },
+    "control/lexicon-bare/O/lossSameWinner": {
+      "key": "f778b2e41451a734",
+      "outputs": {
+        "A": {
+          "r": "0100",
+          "s": "0100",
+          "i": 6.055363321799308,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "gr\u0259\u02c8k\u02b0\u026a.g\u026a.d\u025bk",
+          "text": "grackigidek"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 22.73476112026359,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8gr\u0251.k\u0259.g\u026a.d\u026ak",
+          "text": "gracagideck"
+        },
+        "C": {
+          "r": "1000",
+          "s": "1000",
+          "i": 22.73476112026359,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8gr\u0251.k\u0259.g\u026a.d\u026ak",
+          "text": "gracagideck"
+        },
+        "O": {
+          "r": "2010",
+          "s": "2010",
+          "i": 5.0359712230215825,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02ccgr\u0251.k\u0259\u02c8g\u026a.d\u025bk",
+          "text": "gracaggidek"
+        }
+      }
+    },
+    "control/lexicon-bare/O/noSecondary": {
+      "key": "ea50a50649f1ddd1",
+      "outputs": {
+        "A": {
+          "r": "2100",
+          "s": "2100",
+          "i": 0.22727272727272727,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02ccn\u026a\u014b\u02c8\u026al.\u0259\u028a.fi:k",
+          "text": "ninguilowfeek"
+        },
+        "B": {
+          "r": "0100",
+          "s": "0100",
+          "i": 0.22727272727272727,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "n\u026a\u014b\u02c8\u026al.\u0259\u028a.fi:k",
+          "text": "ninguilowfeek"
+        },
+        "C": {
+          "r": "0120",
+          "s": "0120",
+          "i": 3.824521934758155,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "n\u026a\u014b\u02c8\u026al\u02cc\u0259\u028a.f\u026ak",
+          "text": "ninguilowfic"
+        },
+        "O": {
+          "r": "0100",
+          "s": "0100",
+          "i": 3.824521934758155,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "n\u026a\u014b\u02c8\u026al.\u0259\u028a.f\u026ak",
+          "text": "ninguilowfic"
+        }
+      }
+    },
+    "control/lexicon-default/O/affricateEnding": {
+      "key": "fb483b5504ff718c",
+      "outputs": {
+        "A": {
+          "r": "0100",
+          "s": "0100",
+          "i": 72.5,
+          "w": 0,
+          "p": "CC",
+          "f": "affricate-an",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "t\u0283\u0259\u02c8l\u028c\u0283.k\u0259l.t\u0283\u0259nz",
+          "text": "challochculchins"
+        },
+        "B": {
+          "r": "0100",
+          "s": "0100",
+          "i": 72.5,
+          "w": 0,
+          "p": "CC",
+          "f": "affricate-an",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "t\u0283\u0259\u02c8l\u028c\u0283.k\u0259l.t\u0283\u0259nz",
+          "text": "challochculchins"
+        },
+        "C": {
+          "r": "0100",
+          "s": "0100",
+          "i": 72.5,
+          "w": 0,
+          "p": "CC",
+          "f": "affricate-an",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "t\u0283\u0259\u02c8l\u028c\u0283.k\u0259l.t\u0283\u0259nz",
+          "text": "challochculchins"
+        },
+        "O": {
+          "r": "0100",
+          "s": "0100",
+          "i": 72.5,
+          "w": 0,
+          "p": "CC",
+          "f": "affricate-an",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "t\u0283\u0259\u02c8l\u028c\u0283.k\u0259l.t\u0283\u0259nz",
+          "text": "challochculchins"
+        }
+      }
+    },
+    "control/lexicon-default/O/firstSecondaryThirdPrimary": {
+      "key": "58cc7445e88b4f64",
+      "outputs": {
+        "A": {
+          "r": "1020",
+          "s": "1020",
+          "i": 0,
+          "w": 1,
+          "p": "CO",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8r\u0251.p\u02b0\u0254\u026a\u02ccp\u026al.p\u02b0i:",
+          "text": "rapoipilpy"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 0,
+          "w": 1,
+          "p": "CO",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8r\u0251.p\u02b0\u0254\u026a.p\u026al.p\u02b0i:",
+          "text": "rapoipilpy"
+        },
+        "C": {
+          "r": "1200",
+          "s": "1200",
+          "i": 0,
+          "w": 1,
+          "p": "CO",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8r\u0251\u02ccp\u02b0\u0254\u026a.p\u026al.p\u02b0i:",
+          "text": "rapoipilpy"
+        },
+        "O": {
+          "r": "2010",
+          "s": "2010",
+          "i": 0,
+          "w": 1,
+          "p": "CO",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02ccr\u0251.p\u02b0\u0254\u026a\u02c8p\u026al.p\u02b0i:",
+          "text": "rapoipilpy"
+        }
+      }
+    },
+    "control/lexicon-default/O/fricativeEnding": {
+      "key": "8528332916ce52da",
+      "outputs": {
+        "A": {
+          "r": "2100",
+          "s": "2100",
+          "i": 0.3663003663003663,
+          "w": 0,
+          "p": "OC",
+          "f": "fricative-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02cct\u02b0w\u0251p\u02c8i:r.\u0259.\u0283\u026an",
+          "text": "twopeereshin"
+        },
+        "B": {
+          "r": "0100",
+          "s": "0100",
+          "i": 0,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "t\u02b0w\u0259p\u02c8i:r.\u0259.\u0283i:n",
+          "text": "twapeereshene"
+        },
+        "C": {
+          "r": "0100",
+          "s": "0100",
+          "i": 0.17985611510791366,
+          "w": 0,
+          "p": "OC",
+          "f": "fricative-an",
+          "e": 1,
+          "t": false,
+          "ipa": "t\u02b0w\u0259p\u02c8\u026ar.\u0259.\u0283\u026an",
+          "text": "twapirrosin"
+        },
+        "O": {
+          "r": "0100",
+          "s": "0100",
+          "i": 0.17985611510791366,
+          "w": 0,
+          "p": "OC",
+          "f": "fricative-an",
+          "e": 1,
+          "t": false,
+          "ipa": "t\u02b0w\u0259p\u02c8\u026ar.\u0259.\u0283\u026an",
+          "text": "twapirrosin"
+        }
+      }
+    },
+    "control/lexicon-default/O/gainSameWinner": {
+      "key": "d696255895692b6b",
+      "outputs": {
+        "A": {
+          "r": "1000",
+          "s": "1000",
+          "i": 0.4672897196261682,
+          "w": 3,
+          "p": "CC",
+          "f": "other",
+          "x": "s",
+          "e": 4,
+          "t": true,
+          "ipa": "\u02c8fl\u0251\u014b.\u0259.d\u0292\u0259d.la\u028amz",
+          "text": "flanguegidloums"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 0.4672897196261682,
+          "w": 3,
+          "p": "CC",
+          "f": "other",
+          "x": "s",
+          "e": 4,
+          "t": true,
+          "ipa": "\u02c8fl\u0251\u014b.\u0259.d\u0292\u0259d.la\u028amz",
+          "text": "flanguegidloums"
+        },
+        "C": {
+          "r": "1002",
+          "s": "1002",
+          "i": 0.4672897196261682,
+          "w": 3,
+          "p": "CC",
+          "f": "other",
+          "x": "s",
+          "e": 4,
+          "t": true,
+          "ipa": "\u02c8fl\u0251\u014b.\u0259.d\u0292\u0259d\u02ccla\u028amz",
+          "text": "flanguegidloums"
+        },
+        "O": {
+          "r": "2010",
+          "s": "2010",
+          "i": 1.4018691588785046,
+          "w": 3,
+          "p": "CC",
+          "f": "other",
+          "x": "s",
+          "e": 4,
+          "t": true,
+          "ipa": "\u02ccfl\u0251\u014b.\u0259\u02c8d\u0292\u026ad.la\u028amz",
+          "text": "flanguegidloums"
+        }
+      }
+    },
+    "control/lexicon-default/O/lossSameWinner": {
+      "key": "79f4be036ba2496d",
+      "outputs": {
+        "A": {
+          "r": "1020",
+          "s": "1020",
+          "i": 1.7985611510791366,
+          "w": 0,
+          "p": "CC",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02c8\u025b.l\u0259\u02cct\u02b0r\u0251n.\u025alz",
+          "text": "eletronorls"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 1.7985611510791366,
+          "w": 0,
+          "p": "CC",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02c8\u025b.l\u0259.t\u02b0r\u0251n.\u025alz",
+          "text": "eletronorls"
+        },
+        "C": {
+          "r": "1000",
+          "s": "1000",
+          "i": 34.35251798561151,
+          "w": 0,
+          "p": "CC",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02c8\u028c.l\u0259.t\u02b0r\u0259n.\u025alz",
+          "text": "ulitranorls"
+        },
+        "O": {
+          "r": "2010",
+          "s": "2010",
+          "i": 3.41726618705036,
+          "w": 0,
+          "p": "CC",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02cc\u028c.l\u0259\u02c8t\u02b0r\u00e6n.\u025alz",
+          "text": "ulitrannerls"
+        }
+      }
+    },
+    "control/lexicon-default/O/noSecondary": {
+      "key": "a433ccab1cae3138",
+      "outputs": {
+        "A": {
+          "r": "1020",
+          "s": "1020",
+          "i": 3.41726618705036,
+          "w": 0,
+          "p": "CO",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02c8v\u0251d\u0292.i:\u02ccl\u026an.z\u0259z",
+          "text": "vageelinzas"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 23.992673992673993,
+          "w": 0,
+          "p": "CO",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02c8v\u0251d\u0292.i:.l\u0259n.z\u0259z",
+          "text": "vageelinzas"
+        },
+        "C": {
+          "r": "1200",
+          "s": "1200",
+          "i": 23.992673992673993,
+          "w": 0,
+          "p": "CO",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02c8v\u0251d\u0292\u02cci:.l\u0259n.z\u0259z",
+          "text": "vageelinzas"
+        },
+        "O": {
+          "r": "0100",
+          "s": "0100",
+          "i": 23.992673992673993,
+          "w": 0,
+          "p": "CO",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "v\u0251d\u0292\u02c8i:.l\u0259n.z\u0259z",
+          "text": "vageelinzas"
+        }
+      }
+    },
+    "control/lexicon-default/O/suffixReturned4FromShorterRoot": {
+      "key": "d960eac5ac04e6c1",
+      "outputs": {
+        "A": {
+          "r": "12",
+          "s": "2210",
+          "i": 93.49881796690308,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "x": "sion",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02cc\u028cn\u02cc\u026a\u02c8n\u026an.\u0283\u0259n",
+          "text": "uninninsion"
+        },
+        "B": {
+          "r": "12",
+          "s": "2210",
+          "i": 93.49881796690308,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "x": "sion",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02cc\u028cn\u02cc\u026a\u02c8n\u026an.\u0283\u0259n",
+          "text": "uninninsion"
+        },
+        "C": {
+          "r": "12",
+          "s": "2210",
+          "i": 93.49881796690308,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "x": "sion",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02cc\u028cn\u02cc\u026a\u02c8n\u026an.\u0283\u0259n",
+          "text": "uninninsion"
+        },
+        "O": {
+          "r": "12",
+          "s": "2210",
+          "i": 93.49881796690308,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "x": "sion",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02cc\u028cn\u02cc\u026a\u02c8n\u026an.\u0283\u0259n",
+          "text": "uninninsion"
+        }
+      }
+    },
+    "production/lexicon-bare/O/affricateEnding": {
+      "key": "ac32d464eb4263ad",
+      "outputs": {
+        "A": {
+          "r": "1020",
+          "s": "1020",
+          "i": 1.1494252873563218,
+          "w": 0,
+          "p": "OC",
+          "f": "affricate-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02c8d\u0292\u026at.u\u02cck\u02b0\u028c.t\u0283\u026an",
+          "text": "jitoocochin"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 1.1494252873563218,
+          "w": 0,
+          "p": "OC",
+          "f": "affricate-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02c8d\u0292\u026at.u.k\u0259.t\u0283\u026an",
+          "text": "jitoocochin"
+        },
+        "C": {
+          "r": "1200",
+          "s": "1200",
+          "i": 1.1494252873563218,
+          "w": 0,
+          "p": "OC",
+          "f": "affricate-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02c8d\u0292\u026at\u02ccu.k\u02b0\u0259.t\u0283\u026an",
+          "text": "jitoocochin"
+        },
+        "O": {
+          "r": "2100",
+          "s": "2100",
+          "i": 1.1494252873563218,
+          "w": 0,
+          "p": "OC",
+          "f": "affricate-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02ccd\u0292\u026at\u02c8u.k\u02b0\u0259.t\u0283\u026an",
+          "text": "jitoucochin"
+        }
+      }
+    },
+    "production/lexicon-bare/O/differentWinner": {
+      "key": "6019ce82ac8e7c74",
+      "outputs": {
+        "A": {
+          "r": "0120",
+          "s": "0120",
+          "i": 0.6589785831960461,
+          "w": 3,
+          "p": "CC",
+          "f": "other",
+          "e": 4,
+          "t": false,
+          "ipa": "p\u02b0l\u00e6\u02c8b\u0251b\u02cc\u00e6s.a\u028ak",
+          "text": "plababasouk"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 2.158273381294964,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02c8k\u02b0r\u026a.k\u02b0\u0259.t\u0283\u0259.hi:n",
+          "text": "crikichaheen"
+        },
+        "C": {
+          "r": "1002",
+          "s": "1002",
+          "i": 2.158273381294964,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02c8k\u02b0r\u026a.k\u02b0\u0259.t\u0283\u0259\u02cchi:n",
+          "text": "crikichaheen"
+        },
+        "O": {
+          "r": "2010",
+          "s": "2010",
+          "i": 2.800658978583196,
+          "w": 3,
+          "p": "CC",
+          "f": "other",
+          "e": 4,
+          "t": false,
+          "ipa": "\u02ccp\u02b0l\u00e6.b\u0259b\u02c8\u00e6s.\u0259k",
+          "text": "plabebassac"
+        }
+      }
+    },
+    "production/lexicon-bare/O/firstSecondaryThirdPrimary": {
+      "key": "f778b2e41451a734",
+      "outputs": {
+        "A": {
+          "r": "0100",
+          "s": "0100",
+          "i": 6.055363321799308,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "gr\u0259\u02c8k\u02b0\u026a.g\u026a.d\u025bk",
+          "text": "grackigidek"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 22.73476112026359,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8gr\u0251.k\u0259.g\u026a.d\u026ak",
+          "text": "gracagideck"
+        },
+        "C": {
+          "r": "1000",
+          "s": "1000",
+          "i": 22.73476112026359,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8gr\u0251.k\u0259.g\u026a.d\u026ak",
+          "text": "gracagideck"
+        },
+        "O": {
+          "r": "2010",
+          "s": "2010",
+          "i": 5.0359712230215825,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02ccgr\u0251.k\u0259\u02c8g\u026a.d\u025bk",
+          "text": "gracaggidek"
+        }
+      }
+    },
+    "production/lexicon-bare/O/fricativeEnding": {
+      "key": "7cc9742adee20a7f",
+      "outputs": {
+        "A": {
+          "r": "1000",
+          "s": "1000",
+          "i": 93.79310344827586,
+          "w": 0,
+          "p": "OC",
+          "f": "fricative-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02c8n\u028c.s\u0259t.\u0259.\u0283\u028cn",
+          "text": "nocitoson"
+        },
+        "B": {
+          "r": "0100",
+          "s": "0100",
+          "i": 89.87626546681665,
+          "w": 0,
+          "p": "OC",
+          "f": "fricative-an",
+          "e": 1,
+          "t": false,
+          "ipa": "n\u0259\u02c8s\u026at.\u0259.\u0283\u0259n",
+          "text": "nacittishon"
+        },
+        "C": {
+          "r": "0100",
+          "s": "0100",
+          "i": 89.87626546681665,
+          "w": 0,
+          "p": "OC",
+          "f": "fricative-an",
+          "e": 1,
+          "t": false,
+          "ipa": "n\u0259\u02c8s\u026at.\u0259.\u0283\u0259n",
+          "text": "nacittishon"
+        },
+        "O": {
+          "r": "0100",
+          "s": "0100",
+          "i": 89.87626546681665,
+          "w": 0,
+          "p": "OC",
+          "f": "fricative-an",
+          "e": 1,
+          "t": false,
+          "ipa": "n\u0259\u02c8s\u026at.\u0259.\u0283\u0259n",
+          "text": "nacittishon"
+        }
+      }
+    },
+    "production/lexicon-bare/O/gainSameWinner": {
+      "key": "a52a3ba45c46e2d2",
+      "outputs": {
+        "A": {
+          "r": "0010",
+          "s": "0010",
+          "i": 2.5936599423631126,
+          "w": 4,
+          "p": "CC",
+          "f": "other",
+          "e": 5,
+          "t": false,
+          "ipa": "d\u0292\u025b.k\u025b\u02c8p\u02b0r\u0251n.t\u028ad",
+          "text": "gekeprantud"
+        },
+        "B": {
+          "r": "0010",
+          "s": "0010",
+          "i": 2.5936599423631126,
+          "w": 4,
+          "p": "CC",
+          "f": "other",
+          "e": 5,
+          "t": false,
+          "ipa": "d\u0292\u025b.k\u025b\u02c8p\u02b0r\u0251n.t\u028ad",
+          "text": "gekeprantud"
+        },
+        "C": {
+          "r": "0012",
+          "s": "0012",
+          "i": 2.5936599423631126,
+          "w": 4,
+          "p": "CC",
+          "f": "other",
+          "e": 5,
+          "t": false,
+          "ipa": "d\u0292\u025b.k\u025b\u02c8p\u02b0r\u0251n\u02cct\u028ad",
+          "text": "gekeprantud"
+        },
+        "O": {
+          "r": "2010",
+          "s": "2010",
+          "i": 7.204610951008646,
+          "w": 4,
+          "p": "CC",
+          "f": "other",
+          "e": 5,
+          "t": false,
+          "ipa": "\u02ccd\u0292\u025b.k\u025b\u02c8p\u02b0r\u0251n.t\u0259d",
+          "text": "gekeprantad"
+        }
+      }
+    },
+    "production/lexicon-bare/O/lossSameWinner": {
+      "key": "f778b2e41451a734",
+      "outputs": {
+        "A": {
+          "r": "0100",
+          "s": "0100",
+          "i": 6.055363321799308,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "gr\u0259\u02c8k\u02b0\u026a.g\u026a.d\u025bk",
+          "text": "grackigidek"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 22.73476112026359,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8gr\u0251.k\u0259.g\u026a.d\u026ak",
+          "text": "gracagideck"
+        },
+        "C": {
+          "r": "1000",
+          "s": "1000",
+          "i": 22.73476112026359,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8gr\u0251.k\u0259.g\u026a.d\u026ak",
+          "text": "gracagideck"
+        },
+        "O": {
+          "r": "2010",
+          "s": "2010",
+          "i": 5.0359712230215825,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02ccgr\u0251.k\u0259\u02c8g\u026a.d\u025bk",
+          "text": "gracaggidek"
+        }
+      }
+    },
+    "production/lexicon-bare/O/noSecondary": {
+      "key": "ea50a50649f1ddd1",
+      "outputs": {
+        "A": {
+          "r": "0001",
+          "s": "0001",
+          "i": 47.682119205298015,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "s\u026ak.\u0259n.\u026a\u02c8l\u025bd\u0292",
+          "text": "sikenilledge"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 47.682119205298015,
+          "w": 1,
+          "p": "OC",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8s\u026ak.\u0259n.\u026a.l\u025bd\u0292",
+          "text": "sickiniledge"
+        },
+        "C": {
+          "r": "0120",
+          "s": "0120",
+          "i": 3.824521934758155,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "n\u026a\u014b\u02c8\u026al\u02cc\u0259\u028a.f\u026ak",
+          "text": "ninguilowfic"
+        },
+        "O": {
+          "r": "0100",
+          "s": "0100",
+          "i": 3.824521934758155,
+          "w": 0,
+          "p": "OC",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "n\u026a\u014b\u02c8\u026al.\u0259\u028a.f\u026ak",
+          "text": "ninguilowfic"
+        }
+      }
+    },
+    "production/lexicon-default/O/affricateEnding": {
+      "key": "83469fe97e318535",
+      "outputs": {
+        "A": {
+          "r": "0100",
+          "s": "0100",
+          "i": 64.1280353200883,
+          "w": 0,
+          "p": "OC",
+          "f": "affricate-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u028c\u02c8t\u02b0\u026an.r\u0254.d\u0292\u0259n",
+          "text": "otinrojan"
+        },
+        "B": {
+          "r": "0100",
+          "s": "0100",
+          "i": 64.1280353200883,
+          "w": 0,
+          "p": "OC",
+          "f": "affricate-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u028c\u02c8t\u02b0\u026an.r\u0254.d\u0292\u0259n",
+          "text": "otinrojan"
+        },
+        "C": {
+          "r": "0100",
+          "s": "0100",
+          "i": 64.1280353200883,
+          "w": 0,
+          "p": "OC",
+          "f": "affricate-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u028c\u02c8t\u02b0\u026an.r\u0254.d\u0292\u0259n",
+          "text": "otinrojan"
+        },
+        "O": {
+          "r": "2010",
+          "s": "2010",
+          "i": 64.1280353200883,
+          "w": 0,
+          "p": "OC",
+          "f": "affricate-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02cc\u028c.t\u026an\u02c8r\u0254.d\u0292\u0259n",
+          "text": "otinrojan"
+        }
+      }
+    },
+    "production/lexicon-default/O/differentWinner": {
+      "key": "7e8a47aa4d52f6c9",
+      "outputs": {
+        "A": {
+          "r": "0010",
+          "s": "0010",
+          "i": 0.3399048266485384,
+          "w": 0,
+          "p": "OO",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "\u0259.b\u026a\u02c8d\u025b.bi:",
+          "text": "abiddeaby"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 4.390243902439025,
+          "w": 1,
+          "p": "OO",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8\u0259\u028a.p\u0259.v\u0259.ki:",
+          "text": "owpivoky"
+        },
+        "C": {
+          "r": "1000",
+          "s": "1000",
+          "i": 2.7291812456263123,
+          "w": 3,
+          "p": "OO",
+          "f": "other",
+          "e": 4,
+          "t": false,
+          "ipa": "\u02c8e\u026a.l\u025bm.\u026a.g\u0259",
+          "text": "alemiga"
+        },
+        "O": {
+          "r": "0100",
+          "s": "0100",
+          "i": 6.254248810333107,
+          "w": 0,
+          "p": "OO",
+          "f": "other",
+          "e": 1,
+          "t": false,
+          "ipa": "\u00e6\u02c8b\u026a.d\u0259.bi:",
+          "text": "abbidaby"
+        }
+      }
+    },
+    "production/lexicon-default/O/firstSecondaryThirdPrimary": {
+      "key": "58cc7445e88b4f64",
+      "outputs": {
+        "A": {
+          "r": "1020",
+          "s": "1020",
+          "i": 0,
+          "w": 1,
+          "p": "CO",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8r\u0251.p\u02b0\u0254\u026a\u02ccp\u026al.p\u02b0i:",
+          "text": "rapoipilpy"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 0,
+          "w": 1,
+          "p": "CO",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8r\u0251.p\u02b0\u0254\u026a.p\u026al.p\u02b0i:",
+          "text": "rapoipilpy"
+        },
+        "C": {
+          "r": "1200",
+          "s": "1200",
+          "i": 0,
+          "w": 1,
+          "p": "CO",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02c8r\u0251\u02ccp\u02b0\u0254\u026a.p\u026al.p\u02b0i:",
+          "text": "rapoipilpy"
+        },
+        "O": {
+          "r": "2010",
+          "s": "2010",
+          "i": 0,
+          "w": 1,
+          "p": "CO",
+          "f": "other",
+          "e": 2,
+          "t": false,
+          "ipa": "\u02ccr\u0251.p\u02b0\u0254\u026a\u02c8p\u026al.p\u02b0i:",
+          "text": "rapoipilpy"
+        }
+      }
+    },
+    "production/lexicon-default/O/fricativeEnding": {
+      "key": "8528332916ce52da",
+      "outputs": {
+        "A": {
+          "r": "2100",
+          "s": "2100",
+          "i": 0.3663003663003663,
+          "w": 0,
+          "p": "OC",
+          "f": "fricative-an",
+          "e": 1,
+          "t": false,
+          "ipa": "\u02cct\u02b0w\u0251p\u02c8i:r.\u0259.\u0283\u026an",
+          "text": "twopeereshin"
+        },
+        "B": {
+          "r": "0100",
+          "s": "0100",
+          "i": 0.7326007326007326,
+          "w": 3,
+          "p": "OC",
+          "f": "other",
+          "e": 4,
+          "t": false,
+          "ipa": "sm\u0259\u02c8d\u028cp.a\u026a.k\u0259p",
+          "text": "smadupicap"
+        },
+        "C": {
+          "r": "0100",
+          "s": "0100",
+          "i": 0.17985611510791366,
+          "w": 0,
+          "p": "OC",
+          "f": "fricative-an",
+          "e": 1,
+          "t": false,
+          "ipa": "t\u02b0w\u0259p\u02c8\u026ar.\u0259.\u0283\u026an",
+          "text": "twapirrosin"
+        },
+        "O": {
+          "r": "0100",
+          "s": "0100",
+          "i": 0.17985611510791366,
+          "w": 0,
+          "p": "OC",
+          "f": "fricative-an",
+          "e": 1,
+          "t": false,
+          "ipa": "t\u02b0w\u0259p\u02c8\u026ar.\u0259.\u0283\u026an",
+          "text": "twapirrosin"
+        }
+      }
+    },
+    "production/lexicon-default/O/gainSameWinner": {
+      "key": "f1eedaeac0722621",
+      "outputs": {
+        "A": {
+          "r": "1200",
+          "s": "1200",
+          "i": 4.118616144975288,
+          "w": 5,
+          "p": "CC",
+          "f": "other",
+          "e": 6,
+          "t": false,
+          "ipa": "\u02c8a\u026a\u02ccr\u026as.l\u025bm.w\u026ad",
+          "text": "irislemwid"
+        },
+        "B": {
+          "r": "0100",
+          "s": "0100",
+          "i": 4.118616144975288,
+          "w": 5,
+          "p": "CC",
+          "f": "other",
+          "e": 6,
+          "t": false,
+          "ipa": "a\u026a\u02c8r\u026as.l\u025bm.w\u026ad",
+          "text": "irislemwid"
+        },
+        "C": {
+          "r": "2100",
+          "s": "2100",
+          "i": 4.118616144975288,
+          "w": 5,
+          "p": "CC",
+          "f": "other",
+          "e": 6,
+          "t": false,
+          "ipa": "\u02cca\u026a\u02c8r\u026as.l\u025bm.w\u026ad",
+          "text": "irislemwid"
+        },
+        "O": {
+          "r": "2010",
+          "s": "2010",
+          "i": 6.7765567765567765,
+          "w": 5,
+          "p": "CC",
+          "f": "other",
+          "e": 6,
+          "t": false,
+          "ipa": "\u02cca\u026a.r\u0259s\u02c8l\u025bm.w\u026ad",
+          "text": "irisleamwid"
+        }
+      }
+    },
+    "production/lexicon-default/O/lossSameWinner": {
+      "key": "79f4be036ba2496d",
+      "outputs": {
+        "A": {
+          "r": "1020",
+          "s": "1020",
+          "i": 1.7985611510791366,
+          "w": 0,
+          "p": "CC",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02c8\u025b.l\u0259\u02cct\u02b0r\u0251n.\u025alz",
+          "text": "eletronorls"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 1.7985611510791366,
+          "w": 0,
+          "p": "CC",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02c8\u025b.l\u0259.t\u02b0r\u0251n.\u025alz",
+          "text": "eletronorls"
+        },
+        "C": {
+          "r": "1000",
+          "s": "1000",
+          "i": 34.35251798561151,
+          "w": 0,
+          "p": "CC",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02c8\u028c.l\u0259.t\u02b0r\u0259n.\u025alz",
+          "text": "ulitranorls"
+        },
+        "O": {
+          "r": "2010",
+          "s": "2010",
+          "i": 3.41726618705036,
+          "w": 0,
+          "p": "CC",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02cc\u028c.l\u0259\u02c8t\u02b0r\u00e6n.\u025alz",
+          "text": "ulitrannerls"
+        }
+      }
+    },
+    "production/lexicon-default/O/noSecondary": {
+      "key": "a433ccab1cae3138",
+      "outputs": {
+        "A": {
+          "r": "1020",
+          "s": "1020",
+          "i": 3.41726618705036,
+          "w": 0,
+          "p": "CO",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02c8v\u0251d\u0292.i:\u02ccl\u026an.z\u0259z",
+          "text": "vageelinzas"
+        },
+        "B": {
+          "r": "1000",
+          "s": "1000",
+          "i": 23.992673992673993,
+          "w": 0,
+          "p": "CO",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02c8v\u0251d\u0292.i:.l\u0259n.z\u0259z",
+          "text": "vageelinzas"
+        },
+        "C": {
+          "r": "1200",
+          "s": "1200",
+          "i": 23.992673992673993,
+          "w": 0,
+          "p": "CO",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "\u02c8v\u0251d\u0292\u02cci:.l\u0259n.z\u0259z",
+          "text": "vageelinzas"
+        },
+        "O": {
+          "r": "0100",
+          "s": "0100",
+          "i": 23.992673992673993,
+          "w": 0,
+          "p": "CO",
+          "f": "other",
+          "x": "s",
+          "e": 1,
+          "t": true,
+          "ipa": "v\u0251d\u0292\u02c8i:.l\u0259n.z\u0259z",
+          "text": "vageelinzas"
+        }
+      }
+    },
+    "production/lexicon-default/O/suffixReturned4FromShorterRoot": {
+      "key": "d960eac5ac04e6c1",
+      "outputs": {
+        "A": {
+          "r": "12",
+          "s": "2210",
+          "i": 87.5140607424072,
+          "w": 3,
+          "p": "OC",
+          "f": "other",
+          "x": "sion",
+          "e": 4,
+          "t": true,
+          "ipa": "\u02cc\u028cn\u02cc\u00e6\u02c8ga\u026a\u03b8.\u0283\u0259n",
+          "text": "unagithsion"
+        },
+        "B": {
+          "r": "12",
+          "s": "2210",
+          "i": 87.5140607424072,
+          "w": 3,
+          "p": "OC",
+          "f": "other",
+          "x": "sion",
+          "e": 4,
+          "t": true,
+          "ipa": "\u02cc\u028cn\u02cc\u00e6\u02c8ga\u026a\u03b8.\u0283\u0259n",
+          "text": "unagithsion"
+        },
+        "C": {
+          "r": "12",
+          "s": "2210",
+          "i": 87.5140607424072,
+          "w": 3,
+          "p": "OC",
+          "f": "other",
+          "x": "sion",
+          "e": 4,
+          "t": true,
+          "ipa": "\u02cc\u028cn\u02cc\u00e6\u02c8ga\u026a\u03b8.\u0283\u0259n",
+          "text": "unagithsion"
+        },
+        "O": {
+          "r": "12",
+          "s": "2210",
+          "i": 87.5140607424072,
+          "w": 3,
+          "p": "OC",
+          "f": "other",
+          "x": "sion",
+          "e": 4,
+          "t": true,
+          "ipa": "\u02cc\u028cn\u02cc\u00e6\u02c8ga\u026a\u03b8.\u0283\u0259n",
+          "text": "unagithsion"
+        }
+      }
+    }
+  }
+}

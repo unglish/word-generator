@@ -1,0 +1,172 @@
+{"utc": "2026-11-28T21:05:18.274362+00:00", "phase": "generate", "seconds": 0.03, "task": "0", "event": "start", "pid": 53905}
+{"utc": "2026-11-28T21:05:18.281384+00:00", "phase": "generate", "seconds": 0.03, "task": "1", "event": "start", "pid": 53907}
+{"utc": "2026-11-28T21:05:18.285036+00:00", "phase": "generate", "seconds": 0.04, "task": "2", "event": "start", "pid": 53908}
+{"utc": "2026-11-28T21:05:18.305396+00:00", "phase": "generate", "seconds": 0.06, "task": "3", "event": "start", "pid": 53909}
+{"utc": "2026-11-28T21:05:18.322825+00:00", "phase": "generate", "seconds": 0.08, "task": "4", "event": "start", "pid": 53910}
+{"utc": "2026-11-28T21:05:42.428589+00:00", "phase": "generate", "seconds": 24.18, "task": "0", "event": "unit", "unit": "production-lexicon-default-69212153 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:05:42.428973+00:00", "phase": "generate", "seconds": 24.18, "task": "2", "event": "unit", "unit": "production-lexicon-default-3921817393 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:05:44.435417+00:00", "phase": "generate", "seconds": 26.19, "task": "1", "event": "unit", "unit": "production-lexicon-default-101601885 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:05:44.435794+00:00", "phase": "generate", "seconds": 26.19, "task": "3", "event": "unit", "unit": "production-lexicon-default-3948943232 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:05:44.435971+00:00", "phase": "generate", "seconds": 26.19, "task": "4", "event": "unit", "unit": "production-lexicon-default-2089697863 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:05:56.484661+00:00", "phase": "generate", "seconds": 38.24, "task": "0", "event": "unit", "unit": "production-lexicon-bare-2380207674 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:05:56.484938+00:00", "phase": "generate", "seconds": 38.24, "task": "1", "event": "unit", "unit": "production-lexicon-bare-772709128 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:05:56.485087+00:00", "phase": "generate", "seconds": 38.24, "task": "2", "event": "unit", "unit": "production-lexicon-bare-1304238451 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:05:56.485323+00:00", "phase": "generate", "seconds": 38.24, "task": "4", "event": "unit", "unit": "production-lexicon-bare-1498885173 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:05:58.489061+00:00", "phase": "generate", "seconds": 40.24, "task": "3", "event": "unit", "unit": "production-lexicon-bare-1696751198 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:06:08.529617+00:00", "phase": "generate", "seconds": 50.28, "task": "0", "event": "unit", "unit": "control-lexicon-default-69212153 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:06:08.529865+00:00", "phase": "generate", "seconds": 50.28, "task": "1", "event": "unit", "unit": "control-lexicon-default-101601885 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:06:08.530000+00:00", "phase": "generate", "seconds": 50.28, "task": "2", "event": "unit", "unit": "control-lexicon-default-3921817393 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:06:08.530471+00:00", "phase": "generate", "seconds": 50.28, "task": "3", "event": "unit", "unit": "control-lexicon-default-3948943232 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:06:08.530627+00:00", "phase": "generate", "seconds": 50.28, "task": "4", "event": "unit", "unit": "control-lexicon-default-2089697863 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:06:16.556983+00:00", "phase": "generate", "seconds": 58.31, "task": "0", "event": "unit", "unit": "control-lexicon-bare-2380207674 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:06:16.557089+00:00", "phase": "generate", "seconds": 58.31, "task": "0", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T21:06:16.557187+00:00", "phase": "generate", "seconds": 58.31, "task": "1", "event": "unit", "unit": "control-lexicon-bare-772709128 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:06:16.557213+00:00", "phase": "generate", "seconds": 58.31, "task": "1", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T21:06:16.557307+00:00", "phase": "generate", "seconds": 58.31, "task": "2", "event": "unit", "unit": "control-lexicon-bare-1304238451 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:06:16.557326+00:00", "phase": "generate", "seconds": 58.31, "task": "2", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T21:06:16.557459+00:00", "phase": "generate", "seconds": 58.31, "task": "4", "event": "unit", "unit": "control-lexicon-bare-1498885173 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:06:16.557477+00:00", "phase": "generate", "seconds": 58.31, "task": "4", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T21:06:18.568016+00:00", "phase": "generate", "seconds": 60.32, "task": "3", "event": "unit", "unit": "control-lexicon-bare-1696751198 paired draws 10000 replayed 24"}
+{"utc": "2026-11-28T21:06:18.568083+00:00", "phase": "generate", "seconds": 60.32, "task": "3", "event": "exit", "status": 0, "units": 4}
+{"utc": "2026-11-28T21:06:18.577593+00:00", "phase": "timing", "seconds": 0.01, "task": "all", "event": "start", "pid": 56360}
+{"utc": "2026-11-28T21:06:26.617404+00:00", "phase": "timing", "seconds": 8.05, "task": "all", "event": "unit", "unit": "timed production lexicon-default 0"}
+{"utc": "2026-11-28T21:06:32.642368+00:00", "phase": "timing", "seconds": 14.07, "task": "all", "event": "unit", "unit": "timed production lexicon-default 1"}
+{"utc": "2026-11-28T21:06:38.671587+00:00", "phase": "timing", "seconds": 20.1, "task": "all", "event": "unit", "unit": "timed production lexicon-default 2"}
+{"utc": "2026-11-28T21:06:44.704291+00:00", "phase": "timing", "seconds": 26.14, "task": "all", "event": "unit", "unit": "timed production lexicon-default 3"}
+{"utc": "2026-11-28T21:06:50.730277+00:00", "phase": "timing", "seconds": 32.16, "task": "all", "event": "unit", "unit": "timed production lexicon-default 4"}
+{"utc": "2026-11-28T21:06:56.756859+00:00", "phase": "timing", "seconds": 38.19, "task": "all", "event": "unit", "unit": "timed production lexicon-bare 0"}
+{"utc": "2026-11-28T21:07:02.778491+00:00", "phase": "timing", "seconds": 44.21, "task": "all", "event": "unit", "unit": "timed production lexicon-bare 1"}
+{"utc": "2026-11-28T21:07:08.806525+00:00", "phase": "timing", "seconds": 50.24, "task": "all", "event": "unit", "unit": "timed production lexicon-bare 2"}
+{"utc": "2026-11-28T21:07:14.831258+00:00", "phase": "timing", "seconds": 56.26, "task": "all", "event": "unit", "unit": "timed production lexicon-bare 3"}
+{"utc": "2026-11-28T21:07:18.847137+00:00", "phase": "timing", "seconds": 60.28, "task": "all", "event": "unit", "unit": "timed production lexicon-bare 4"}
+{"utc": "2026-11-28T21:07:22.858285+00:00", "phase": "timing", "seconds": 64.29, "task": "all", "event": "unit", "unit": "timed control lexicon-default 0"}
+{"utc": "2026-11-28T21:07:26.877814+00:00", "phase": "timing", "seconds": 68.31, "task": "all", "event": "unit", "unit": "timed control lexicon-default 1"}
+{"utc": "2026-11-28T21:07:30.897977+00:00", "phase": "timing", "seconds": 72.33, "task": "all", "event": "unit", "unit": "timed control lexicon-default 2"}
+{"utc": "2026-11-28T21:07:34.912597+00:00", "phase": "timing", "seconds": 76.34, "task": "all", "event": "unit", "unit": "timed control lexicon-default 3"}
+{"utc": "2026-11-28T21:07:38.931906+00:00", "phase": "timing", "seconds": 80.36, "task": "all", "event": "unit", "unit": "timed control lexicon-default 4"}
+{"utc": "2026-11-28T21:07:42.948380+00:00", "phase": "timing", "seconds": 84.38, "task": "all", "event": "unit", "unit": "timed control lexicon-bare 0"}
+{"utc": "2026-11-28T21:07:46.966551+00:00", "phase": "timing", "seconds": 88.4, "task": "all", "event": "unit", "unit": "timed control lexicon-bare 1"}
+{"utc": "2026-11-28T21:07:50.979472+00:00", "phase": "timing", "seconds": 92.41, "task": "all", "event": "unit", "unit": "timed control lexicon-bare 2"}
+{"utc": "2026-11-28T21:07:54.992554+00:00", "phase": "timing", "seconds": 96.42, "task": "all", "event": "unit", "unit": "timed control lexicon-bare 3"}
+{"utc": "2026-11-28T21:07:59.004029+00:00", "phase": "timing", "seconds": 100.44, "task": "all", "event": "unit", "unit": "timed control lexicon-bare 4"}
+{"utc": "2026-11-28T21:07:59.004171+00:00", "phase": "timing", "seconds": 100.44, "task": "all", "event": "exit", "status": 0, "units": 20}
+{"utc": "2026-11-28T21:07:59.010017+00:00", "phase": "score", "seconds": 0.01, "task": "paired", "event": "start", "pid": 57042}
+{"utc": "2026-11-28T21:07:59.018191+00:00", "phase": "score", "seconds": 0.01, "task": "rimes", "event": "start", "pid": 57043}
+{"utc": "2026-11-28T21:07:59.034165+00:00", "phase": "score", "seconds": 0.03, "task": "legality", "event": "start", "pid": 57044}
+{"utc": "2026-11-28T21:08:01.043269+00:00", "phase": "score", "seconds": 2.04, "task": "paired", "event": "unit", "unit": "paired score control-lexicon-bare-1304238451"}
+{"utc": "2026-11-28T21:08:01.043588+00:00", "phase": "score", "seconds": 2.04, "task": "legality", "event": "unit", "unit": "writer audit control-lexicon-bare-1304238451.jsonl.gz"}
+{"utc": "2026-11-28T21:08:01.043635+00:00", "phase": "score", "seconds": 2.04, "task": "legality", "event": "unit", "unit": "writer audit control-lexicon-bare-1498885173.jsonl.gz"}
+{"utc": "2026-11-28T21:08:01.044098+00:00", "phase": "score", "seconds": 2.04, "task": "legality", "event": "unit", "unit": "writer audit control-lexicon-bare-1696751198.jsonl.gz"}
+{"utc": "2026-11-28T21:08:01.044145+00:00", "phase": "score", "seconds": 2.04, "task": "legality", "event": "unit", "unit": "writer audit control-lexicon-bare-2380207674.jsonl.gz"}
+{"utc": "2026-11-28T21:08:03.051108+00:00", "phase": "score", "seconds": 4.05, "task": "paired", "event": "unit", "unit": "paired score control-lexicon-bare-1498885173"}
+{"utc": "2026-11-28T21:08:03.051338+00:00", "phase": "score", "seconds": 4.05, "task": "rimes", "event": "unit", "unit": "rime comparison control-lexicon-bare-1304238451.jsonl.gz"}
+{"utc": "2026-11-28T21:08:03.051495+00:00", "phase": "score", "seconds": 4.05, "task": "legality", "event": "unit", "unit": "writer audit control-lexicon-bare-772709128.jsonl.gz"}
+{"utc": "2026-11-28T21:08:03.051536+00:00", "phase": "score", "seconds": 4.05, "task": "legality", "event": "unit", "unit": "writer audit control-lexicon-default-101601885.jsonl.gz"}
+{"utc": "2026-11-28T21:08:03.051572+00:00", "phase": "score", "seconds": 4.05, "task": "legality", "event": "unit", "unit": "writer audit control-lexicon-default-2089697863.jsonl.gz"}
+{"utc": "2026-11-28T21:08:03.051608+00:00", "phase": "score", "seconds": 4.05, "task": "legality", "event": "unit", "unit": "writer audit control-lexicon-default-3921817393.jsonl.gz"}
+{"utc": "2026-11-28T21:08:03.051641+00:00", "phase": "score", "seconds": 4.05, "task": "legality", "event": "unit", "unit": "writer audit control-lexicon-default-3948943232.jsonl.gz"}
+{"utc": "2026-11-28T21:08:03.051674+00:00", "phase": "score", "seconds": 4.05, "task": "legality", "event": "unit", "unit": "writer audit control-lexicon-default-69212153.jsonl.gz"}
+{"utc": "2026-11-28T21:08:05.061360+00:00", "phase": "score", "seconds": 6.06, "task": "paired", "event": "unit", "unit": "paired score control-lexicon-bare-1696751198"}
+{"utc": "2026-11-28T21:08:05.061604+00:00", "phase": "score", "seconds": 6.06, "task": "rimes", "event": "unit", "unit": "rime comparison control-lexicon-bare-1498885173.jsonl.gz"}
+{"utc": "2026-11-28T21:08:05.061648+00:00", "phase": "score", "seconds": 6.06, "task": "rimes", "event": "unit", "unit": "rime comparison control-lexicon-bare-1696751198.jsonl.gz"}
+{"utc": "2026-11-28T21:08:05.061685+00:00", "phase": "score", "seconds": 6.06, "task": "rimes", "event": "unit", "unit": "rime comparison control-lexicon-bare-2380207674.jsonl.gz"}
+{"utc": "2026-11-28T21:08:05.061720+00:00", "phase": "score", "seconds": 6.06, "task": "rimes", "event": "unit", "unit": "rime comparison control-lexicon-bare-772709128.jsonl.gz"}
+{"utc": "2026-11-28T21:08:05.061863+00:00", "phase": "score", "seconds": 6.06, "task": "legality", "event": "unit", "unit": "writer audit production-lexicon-bare-1304238451.jsonl.gz"}
+{"utc": "2026-11-28T21:08:05.061943+00:00", "phase": "score", "seconds": 6.06, "task": "legality", "event": "unit", "unit": "writer audit production-lexicon-bare-1498885173.jsonl.gz"}
+{"utc": "2026-11-28T21:08:05.061976+00:00", "phase": "score", "seconds": 6.06, "task": "legality", "event": "unit", "unit": "writer audit production-lexicon-bare-1696751198.jsonl.gz"}
+{"utc": "2026-11-28T21:08:05.062007+00:00", "phase": "score", "seconds": 6.06, "task": "legality", "event": "unit", "unit": "writer audit production-lexicon-bare-2380207674.jsonl.gz"}
+{"utc": "2026-11-28T21:08:05.062043+00:00", "phase": "score", "seconds": 6.06, "task": "legality", "event": "unit", "unit": "writer audit production-lexicon-bare-772709128.jsonl.gz"}
+{"utc": "2026-11-28T21:08:05.062074+00:00", "phase": "score", "seconds": 6.06, "task": "legality", "event": "unit", "unit": "writer audit production-lexicon-default-101601885.jsonl.gz"}
+{"utc": "2026-11-28T21:08:07.072125+00:00", "phase": "score", "seconds": 8.07, "task": "paired", "event": "unit", "unit": "paired score control-lexicon-bare-2380207674"}
+{"utc": "2026-11-28T21:08:07.072245+00:00", "phase": "score", "seconds": 8.07, "task": "paired", "event": "unit", "unit": "paired score control-lexicon-bare-772709128"}
+{"utc": "2026-11-28T21:08:07.072388+00:00", "phase": "score", "seconds": 8.07, "task": "rimes", "event": "unit", "unit": "rime comparison control-lexicon-default-101601885.jsonl.gz"}
+{"utc": "2026-11-28T21:08:07.072426+00:00", "phase": "score", "seconds": 8.07, "task": "rimes", "event": "unit", "unit": "rime comparison control-lexicon-default-2089697863.jsonl.gz"}
+{"utc": "2026-11-28T21:08:07.072460+00:00", "phase": "score", "seconds": 8.07, "task": "rimes", "event": "unit", "unit": "rime comparison control-lexicon-default-3921817393.jsonl.gz"}
+{"utc": "2026-11-28T21:08:07.072618+00:00", "phase": "score", "seconds": 8.07, "task": "legality", "event": "unit", "unit": "writer audit production-lexicon-default-2089697863.jsonl.gz"}
+{"utc": "2026-11-28T21:08:07.072653+00:00", "phase": "score", "seconds": 8.07, "task": "legality", "event": "unit", "unit": "writer audit production-lexicon-default-3921817393.jsonl.gz"}
+{"utc": "2026-11-28T21:08:07.072690+00:00", "phase": "score", "seconds": 8.07, "task": "legality", "event": "unit", "unit": "writer audit production-lexicon-default-3948943232.jsonl.gz"}
+{"utc": "2026-11-28T21:08:07.072721+00:00", "phase": "score", "seconds": 8.07, "task": "legality", "event": "unit", "unit": "writer audit production-lexicon-default-69212153.jsonl.gz"}
+{"utc": "2026-11-28T21:08:07.072769+00:00", "phase": "score", "seconds": 8.07, "task": "legality", "event": "exit", "status": 0, "units": 20}
+{"utc": "2026-11-28T21:08:09.082219+00:00", "phase": "score", "seconds": 10.08, "task": "paired", "event": "unit", "unit": "paired score control-lexicon-default-101601885"}
+{"utc": "2026-11-28T21:08:09.082439+00:00", "phase": "score", "seconds": 10.08, "task": "rimes", "event": "unit", "unit": "rime comparison control-lexicon-default-3948943232.jsonl.gz"}
+{"utc": "2026-11-28T21:08:09.082479+00:00", "phase": "score", "seconds": 10.08, "task": "rimes", "event": "unit", "unit": "rime comparison control-lexicon-default-69212153.jsonl.gz"}
+{"utc": "2026-11-28T21:08:09.082513+00:00", "phase": "score", "seconds": 10.08, "task": "rimes", "event": "unit", "unit": "rime comparison production-lexicon-bare-1304238451.jsonl.gz"}
+{"utc": "2026-11-28T21:08:09.082545+00:00", "phase": "score", "seconds": 10.08, "task": "rimes", "event": "unit", "unit": "rime comparison production-lexicon-bare-1498885173.jsonl.gz"}
+{"utc": "2026-11-28T21:08:11.092193+00:00", "phase": "score", "seconds": 12.09, "task": "paired", "event": "unit", "unit": "paired score control-lexicon-default-2089697863"}
+{"utc": "2026-11-28T21:08:11.092441+00:00", "phase": "score", "seconds": 12.09, "task": "rimes", "event": "unit", "unit": "rime comparison production-lexicon-bare-1696751198.jsonl.gz"}
+{"utc": "2026-11-28T21:08:11.092486+00:00", "phase": "score", "seconds": 12.09, "task": "rimes", "event": "unit", "unit": "rime comparison production-lexicon-bare-2380207674.jsonl.gz"}
+{"utc": "2026-11-28T21:08:11.092550+00:00", "phase": "score", "seconds": 12.09, "task": "rimes", "event": "unit", "unit": "rime comparison production-lexicon-bare-772709128.jsonl.gz"}
+{"utc": "2026-11-28T21:08:11.092586+00:00", "phase": "score", "seconds": 12.09, "task": "rimes", "event": "unit", "unit": "rime comparison production-lexicon-default-101601885.jsonl.gz"}
+{"utc": "2026-11-28T21:08:11.092620+00:00", "phase": "score", "seconds": 12.09, "task": "rimes", "event": "unit", "unit": "rime comparison production-lexicon-default-2089697863.jsonl.gz"}
+{"utc": "2026-11-28T21:08:13.096203+00:00", "phase": "score", "seconds": 14.09, "task": "paired", "event": "unit", "unit": "paired score control-lexicon-default-3921817393"}
+{"utc": "2026-11-28T21:08:13.096320+00:00", "phase": "score", "seconds": 14.09, "task": "paired", "event": "unit", "unit": "paired score control-lexicon-default-3948943232"}
+{"utc": "2026-11-28T21:08:13.096486+00:00", "phase": "score", "seconds": 14.09, "task": "rimes", "event": "unit", "unit": "rime comparison production-lexicon-default-3921817393.jsonl.gz"}
+{"utc": "2026-11-28T21:08:13.096530+00:00", "phase": "score", "seconds": 14.09, "task": "rimes", "event": "unit", "unit": "rime comparison production-lexicon-default-3948943232.jsonl.gz"}
+{"utc": "2026-11-28T21:08:13.096562+00:00", "phase": "score", "seconds": 14.09, "task": "rimes", "event": "unit", "unit": "rime comparison production-lexicon-default-69212153.jsonl.gz"}
+{"utc": "2026-11-28T21:08:13.096604+00:00", "phase": "score", "seconds": 14.09, "task": "rimes", "event": "exit", "status": 0, "units": 20}
+{"utc": "2026-11-28T21:08:15.099070+00:00", "phase": "score", "seconds": 16.09, "task": "paired", "event": "unit", "unit": "paired score control-lexicon-default-69212153"}
+{"utc": "2026-11-28T21:08:17.108482+00:00", "phase": "score", "seconds": 18.1, "task": "paired", "event": "unit", "unit": "paired score production-lexicon-bare-1304238451"}
+{"utc": "2026-11-28T21:08:19.120100+00:00", "phase": "score", "seconds": 20.12, "task": "paired", "event": "unit", "unit": "paired score production-lexicon-bare-1498885173"}
+{"utc": "2026-11-28T21:08:19.120233+00:00", "phase": "score", "seconds": 20.12, "task": "paired", "event": "unit", "unit": "paired score production-lexicon-bare-1696751198"}
+{"utc": "2026-11-28T21:08:21.130307+00:00", "phase": "score", "seconds": 22.13, "task": "paired", "event": "unit", "unit": "paired score production-lexicon-bare-2380207674"}
+{"utc": "2026-11-28T21:08:25.142931+00:00", "phase": "score", "seconds": 26.14, "task": "paired", "event": "unit", "unit": "paired score production-lexicon-bare-772709128"}
+{"utc": "2026-11-28T21:08:27.151937+00:00", "phase": "score", "seconds": 28.15, "task": "paired", "event": "unit", "unit": "paired score production-lexicon-default-101601885"}
+{"utc": "2026-11-28T21:08:29.162455+00:00", "phase": "score", "seconds": 30.16, "task": "paired", "event": "unit", "unit": "paired score production-lexicon-default-2089697863"}
+{"utc": "2026-11-28T21:08:31.169705+00:00", "phase": "score", "seconds": 32.16, "task": "paired", "event": "unit", "unit": "paired score production-lexicon-default-3921817393"}
+{"utc": "2026-11-28T21:08:33.174759+00:00", "phase": "score", "seconds": 34.17, "task": "paired", "event": "unit", "unit": "paired score production-lexicon-default-3948943232"}
+{"utc": "2026-11-28T21:08:37.194797+00:00", "phase": "score", "seconds": 38.19, "task": "paired", "event": "unit", "unit": "paired score production-lexicon-default-69212153"}
+{"utc": "2026-11-28T21:08:53.269136+00:00", "phase": "score", "seconds": 54.26, "task": "paired", "event": "exit", "status": 0, "units": 20}
+{"utc": "2026-11-28T21:08:53.282955+00:00", "phase": "surface", "seconds": 0.01, "task": "coverage", "event": "start", "pid": 58081}
+{"utc": "2026-11-28T21:08:57.292824+00:00", "phase": "surface", "seconds": 4.02, "task": "coverage", "event": "unit", "unit": "surface coverage verified control-lexicon-default-101601885.jsonl.gz"}
+{"utc": "2026-11-28T21:09:01.305467+00:00", "phase": "surface", "seconds": 8.04, "task": "coverage", "event": "unit", "unit": "surface coverage verified control-lexicon-default-2089697863.jsonl.gz"}
+{"utc": "2026-11-28T21:09:01.323978+00:00", "phase": "measure", "seconds": 0.02, "task": "all", "event": "start", "pid": 58184}
+{"utc": "2026-11-28T21:09:03.317693+00:00", "phase": "surface", "seconds": 10.05, "task": "coverage", "event": "unit", "unit": "surface coverage verified control-lexicon-default-3921817393.jsonl.gz"}
+{"utc": "2026-11-28T21:09:07.336509+00:00", "phase": "surface", "seconds": 14.07, "task": "coverage", "event": "unit", "unit": "surface coverage verified control-lexicon-default-3948943232.jsonl.gz"}
+{"utc": "2026-11-28T21:09:11.360714+00:00", "phase": "surface", "seconds": 18.09, "task": "coverage", "event": "unit", "unit": "surface coverage verified control-lexicon-default-69212153.jsonl.gz"}
+{"utc": "2026-11-28T21:09:13.376829+00:00", "phase": "surface", "seconds": 20.11, "task": "coverage", "event": "unit", "unit": "surface coverage verified production-lexicon-default-101601885.jsonl.gz"}
+{"utc": "2026-11-28T21:09:17.395324+00:00", "phase": "measure", "seconds": 16.09, "task": "all", "event": "unit", "unit": "stress transitions control-lexicon-bare-1304238451"}
+{"utc": "2026-11-28T21:09:17.395803+00:00", "phase": "surface", "seconds": 24.13, "task": "coverage", "event": "unit", "unit": "surface coverage verified production-lexicon-default-2089697863.jsonl.gz"}
+{"utc": "2026-11-28T21:09:19.406404+00:00", "phase": "measure", "seconds": 18.1, "task": "all", "event": "unit", "unit": "stress transitions control-lexicon-bare-1498885173"}
+{"utc": "2026-11-28T21:09:19.406612+00:00", "phase": "measure", "seconds": 18.1, "task": "all", "event": "unit", "unit": "stress transitions control-lexicon-bare-1696751198"}
+{"utc": "2026-11-28T21:09:19.406665+00:00", "phase": "measure", "seconds": 18.1, "task": "all", "event": "unit", "unit": "stress transitions control-lexicon-bare-2380207674"}
+{"utc": "2026-11-28T21:09:21.413196+00:00", "phase": "measure", "seconds": 20.11, "task": "all", "event": "unit", "unit": "stress transitions control-lexicon-bare-772709128"}
+{"utc": "2026-11-28T21:09:21.413383+00:00", "phase": "measure", "seconds": 20.11, "task": "all", "event": "unit", "unit": "stress transitions control-lexicon-default-101601885"}
+{"utc": "2026-11-28T21:09:21.413411+00:00", "phase": "measure", "seconds": 20.11, "task": "all", "event": "unit", "unit": "stress transitions control-lexicon-default-2089697863"}
+{"utc": "2026-11-28T21:09:21.417605+00:00", "phase": "surface", "seconds": 28.15, "task": "coverage", "event": "unit", "unit": "surface coverage verified production-lexicon-default-3921817393.jsonl.gz"}
+{"utc": "2026-11-28T21:09:23.419805+00:00", "phase": "measure", "seconds": 22.12, "task": "all", "event": "unit", "unit": "stress transitions control-lexicon-default-3921817393"}
+{"utc": "2026-11-28T21:09:23.420201+00:00", "phase": "measure", "seconds": 22.12, "task": "all", "event": "unit", "unit": "stress transitions control-lexicon-default-3948943232"}
+{"utc": "2026-11-28T21:09:23.420360+00:00", "phase": "measure", "seconds": 22.12, "task": "all", "event": "unit", "unit": "stress transitions control-lexicon-default-69212153"}
+{"utc": "2026-11-28T21:09:23.427041+00:00", "phase": "surface", "seconds": 30.16, "task": "coverage", "event": "unit", "unit": "surface coverage verified production-lexicon-default-3948943232.jsonl.gz"}
+{"utc": "2026-11-28T21:09:25.423474+00:00", "phase": "measure", "seconds": 24.12, "task": "all", "event": "unit", "unit": "stress transitions production-lexicon-bare-1304238451"}
+{"utc": "2026-11-28T21:09:25.423735+00:00", "phase": "measure", "seconds": 24.12, "task": "all", "event": "unit", "unit": "stress transitions production-lexicon-bare-1498885173"}
+{"utc": "2026-11-28T21:09:27.431528+00:00", "phase": "measure", "seconds": 26.13, "task": "all", "event": "unit", "unit": "stress transitions production-lexicon-bare-1696751198"}
+{"utc": "2026-11-28T21:09:27.436710+00:00", "phase": "measure", "seconds": 26.13, "task": "all", "event": "unit", "unit": "stress transitions production-lexicon-bare-2380207674"}
+{"utc": "2026-11-28T21:09:27.439473+00:00", "phase": "measure", "seconds": 26.14, "task": "all", "event": "unit", "unit": "stress transitions production-lexicon-bare-772709128"}
+{"utc": "2026-11-28T21:09:27.439795+00:00", "phase": "surface", "seconds": 34.17, "task": "coverage", "event": "unit", "unit": "surface coverage verified production-lexicon-default-69212153.jsonl.gz"}
+{"utc": "2026-11-28T21:09:27.440007+00:00", "phase": "surface", "seconds": 34.17, "task": "coverage", "event": "exit", "status": 0, "units": 10}
+{"utc": "2026-11-28T21:09:29.441053+00:00", "phase": "measure", "seconds": 28.14, "task": "all", "event": "unit", "unit": "stress transitions production-lexicon-default-101601885"}
+{"utc": "2026-11-28T21:09:29.441119+00:00", "phase": "measure", "seconds": 28.14, "task": "all", "event": "unit", "unit": "stress transitions production-lexicon-default-2089697863"}
+{"utc": "2026-11-28T21:09:29.441144+00:00", "phase": "measure", "seconds": 28.14, "task": "all", "event": "unit", "unit": "stress transitions production-lexicon-default-3921817393"}
+{"utc": "2026-11-28T21:09:31.448144+00:00", "phase": "measure", "seconds": 30.15, "task": "all", "event": "unit", "unit": "stress transitions production-lexicon-default-3948943232"}
+{"utc": "2026-11-28T21:09:31.448211+00:00", "phase": "measure", "seconds": 30.15, "task": "all", "event": "unit", "unit": "stress transitions production-lexicon-default-69212153"}
+{"utc": "2026-11-28T21:09:33.456288+00:00", "phase": "measure", "seconds": 32.15, "task": "all", "event": "unit", "unit": "operation pairs control-lexicon-bare-1304238451"}
+{"utc": "2026-11-28T21:09:35.469774+00:00", "phase": "measure", "seconds": 34.17, "task": "all", "event": "unit", "unit": "operation pairs control-lexicon-bare-1498885173"}
+{"utc": "2026-11-28T21:09:37.480311+00:00", "phase": "measure", "seconds": 36.18, "task": "all", "event": "unit", "unit": "operation pairs control-lexicon-bare-1696751198"}
+{"utc": "2026-11-28T21:09:39.490874+00:00", "phase": "measure", "seconds": 38.19, "task": "all", "event": "unit", "unit": "operation pairs control-lexicon-bare-2380207674"}
+{"utc": "2026-11-28T21:09:41.495706+00:00", "phase": "measure", "seconds": 40.19, "task": "all", "event": "unit", "unit": "operation pairs control-lexicon-bare-772709128"}
+{"utc": "2026-11-28T21:09:41.495858+00:00", "phase": "measure", "seconds": 40.19, "task": "all", "event": "unit", "unit": "operation pairs control-lexicon-default-101601885"}
+{"utc": "2026-11-28T21:09:43.501938+00:00", "phase": "measure", "seconds": 42.2, "task": "all", "event": "unit", "unit": "operation pairs control-lexicon-default-2089697863"}
+{"utc": "2026-11-28T21:09:45.512723+00:00", "phase": "measure", "seconds": 44.21, "task": "all", "event": "unit", "unit": "operation pairs control-lexicon-default-3921817393"}
+{"utc": "2026-11-28T21:09:47.520103+00:00", "phase": "measure", "seconds": 46.22, "task": "all", "event": "unit", "unit": "operation pairs control-lexicon-default-3948943232"}
+{"utc": "2026-11-28T21:09:47.520242+00:00", "phase": "measure", "seconds": 46.22, "task": "all", "event": "unit", "unit": "operation pairs control-lexicon-default-69212153"}
+{"utc": "2026-11-28T21:09:49.526263+00:00", "phase": "measure", "seconds": 48.22, "task": "all", "event": "unit", "unit": "operation pairs production-lexicon-bare-1304238451"}
+{"utc": "2026-11-28T21:09:51.532691+00:00", "phase": "measure", "seconds": 50.23, "task": "all", "event": "unit", "unit": "operation pairs production-lexicon-bare-1498885173"}
+{"utc": "2026-11-28T21:09:51.532766+00:00", "phase": "measure", "seconds": 50.23, "task": "all", "event": "unit", "unit": "operation pairs production-lexicon-bare-1696751198"}
+{"utc": "2026-11-28T21:09:53.543282+00:00", "phase": "measure", "seconds": 52.24, "task": "all", "event": "unit", "unit": "operation pairs production-lexicon-bare-2380207674"}
+{"utc": "2026-11-28T21:09:55.550228+00:00", "phase": "measure", "seconds": 54.25, "task": "all", "event": "unit", "unit": "operation pairs production-lexicon-bare-772709128"}
+{"utc": "2026-11-28T21:09:55.550379+00:00", "phase": "measure", "seconds": 54.25, "task": "all", "event": "unit", "unit": "operation pairs production-lexicon-default-101601885"}
+{"utc": "2026-11-28T21:09:57.554497+00:00", "phase": "measure", "seconds": 56.25, "task": "all", "event": "unit", "unit": "operation pairs production-lexicon-default-2089697863"}
+{"utc": "2026-11-28T21:09:59.566021+00:00", "phase": "measure", "seconds": 58.26, "task": "all", "event": "unit", "unit": "operation pairs production-lexicon-default-3921817393"}
+{"utc": "2026-11-28T21:09:59.566109+00:00", "phase": "measure", "seconds": 58.26, "task": "all", "event": "unit", "unit": "operation pairs production-lexicon-default-3948943232"}
+{"utc": "2026-11-28T21:10:01.576934+00:00", "phase": "measure", "seconds": 60.27, "task": "all", "event": "unit", "unit": "operation pairs production-lexicon-default-69212153"}
+{"utc": "2026-11-28T21:10:01.577282+00:00", "phase": "measure", "seconds": 60.27, "task": "all", "event": "exit", "status": 0, "units": 40}

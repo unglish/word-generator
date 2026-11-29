@@ -1,0 +1,7078 @@
+{
+  "strata": {
+    "control/lexicon-bare/A": {
+      "words": 150000,
+      "slots": 322413
+    },
+    "control/lexicon-bare/B": {
+      "words": 150000,
+      "slots": 322413
+    },
+    "control/lexicon-bare/P": {
+      "words": 150000,
+      "slots": 322413
+    },
+    "control/lexicon-bare/C": {
+      "words": 150000,
+      "slots": 322413
+    },
+    "control/lexicon-default/A": {
+      "words": 150000,
+      "slots": 321916,
+      "flag/edge": 22,
+      "edge/assembled-provenance": 22
+    },
+    "control/lexicon-default/B": {
+      "words": 150000,
+      "slots": 321916,
+      "flag/edge": 23,
+      "edge/assembled-provenance": 23
+    },
+    "control/lexicon-default/P": {
+      "words": 150000,
+      "slots": 321916,
+      "flag/edge": 23,
+      "edge/assembled-provenance": 23
+    },
+    "control/lexicon-default/C": {
+      "words": 150000,
+      "slots": 321916,
+      "flag/edge": 23,
+      "edge/assembled-provenance": 23
+    },
+    "production/lexicon-bare/A": {
+      "words": 150000,
+      "slots": 322413
+    },
+    "production/lexicon-bare/B": {
+      "words": 150000,
+      "slots": 322413
+    },
+    "production/lexicon-bare/P": {
+      "words": 150000,
+      "slots": 322413
+    },
+    "production/lexicon-bare/C": {
+      "words": 150000,
+      "slots": 322413
+    },
+    "production/lexicon-default/A": {
+      "words": 150000,
+      "slots": 321916,
+      "flag/edge": 23,
+      "edge/assembled-provenance": 23
+    },
+    "production/lexicon-default/B": {
+      "words": 150000,
+      "slots": 321916,
+      "flag/edge": 26,
+      "edge/assembled-provenance": 26
+    },
+    "production/lexicon-default/P": {
+      "words": 150000,
+      "slots": 321916,
+      "flag/edge": 22,
+      "edge/assembled-provenance": 22
+    },
+    "production/lexicon-default/C": {
+      "words": 150000,
+      "slots": 321916,
+      "flag/edge": 22,
+      "edge/assembled-provenance": 22
+    }
+  },
+  "witnesses": [
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 7056,
+      "key": "638954eb0b795269",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "gloketoity"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 7262,
+      "key": "65e31408582133b7",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "repal"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 5402,
+      "key": "bb50f5c29788d1e6",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "ateafial"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 5402,
+      "key": "bb50f5c29788d1e6",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "otefial"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 5402,
+      "key": "bb50f5c29788d1e6",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "etefial"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 5402,
+      "key": "bb50f5c29788d1e6",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "etefial"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 6467,
+      "key": "bae93f07d84fd51b",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "tobeatuhal"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 6467,
+      "key": "bae93f07d84fd51b",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "tobeatuhal"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 6467,
+      "key": "bae93f07d84fd51b",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "tabbeatoal"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 6467,
+      "key": "bae93f07d84fd51b",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "tabbeatoal"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 9153,
+      "key": "24555deb597ebb60",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yonchiity"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 9153,
+      "key": "24555deb597ebb60",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yonchiity"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 9153,
+      "key": "24555deb597ebb60",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yanchiity"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 9153,
+      "key": "24555deb597ebb60",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yanchiity"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 8086,
+      "key": "b5da6dfd7a6ce830",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "wapal"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 8086,
+      "key": "b5da6dfd7a6ce830",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "wapal"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 8086,
+      "key": "b5da6dfd7a6ce830",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "wapal"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 8086,
+      "key": "b5da6dfd7a6ce830",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "wapal"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 9680,
+      "key": "5c852bd46484d8e2",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "lerscaal"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 9680,
+      "key": "5c852bd46484d8e2",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "lerscaal"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 9680,
+      "key": "5c852bd46484d8e2",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "lairscaal"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 9680,
+      "key": "5c852bd46484d8e2",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "lairscaal"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 2998,
+      "key": "a6c7cde54b3bf103",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "phraraal"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 2998,
+      "key": "a6c7cde54b3bf103",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "phraraal"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 2998,
+      "key": "a6c7cde54b3bf103",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "phraraal"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 2998,
+      "key": "a6c7cde54b3bf103",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "phraraal"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 9505,
+      "key": "e603aee2585f8cf3",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "nillishity"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 9505,
+      "key": "e603aee2585f8cf3",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "nillishity"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 9505,
+      "key": "e603aee2585f8cf3",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "nillishity"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 9505,
+      "key": "e603aee2585f8cf3",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "nillishity"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 4438,
+      "key": "b432560bc5865e83",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "prefoive"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 4438,
+      "key": "b432560bc5865e83",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "prefoive"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 4438,
+      "key": "b432560bc5865e83",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "profoive"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 4438,
+      "key": "b432560bc5865e83",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "profoive"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 2964,
+      "key": "1d926c462b039f70",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "cigguity"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 2964,
+      "key": "1d926c462b039f70",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "cigguity"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 2964,
+      "key": "1d926c462b039f70",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "saguity"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 2964,
+      "key": "1d926c462b039f70",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "saguity"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 8749,
+      "key": "8fa419cb2fc0e216",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yippation"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 8749,
+      "key": "8fa419cb2fc0e216",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yippation"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 8749,
+      "key": "8fa419cb2fc0e216",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yippation"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 8749,
+      "key": "8fa419cb2fc0e216",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yippation"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 1290,
+      "key": "a253755957b28f1f",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "brufaive"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 1290,
+      "key": "a253755957b28f1f",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "brufaive"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 1290,
+      "key": "a253755957b28f1f",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "brufaive"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 1290,
+      "key": "a253755957b28f1f",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "brufaive"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 1650,
+      "key": "c11920bc76c3c768",
+      "i": 3,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 3,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "sapipopial"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 1650,
+      "key": "c11920bc76c3c768",
+      "i": 3,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 3,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "sapipopial"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 1650,
+      "key": "c11920bc76c3c768",
+      "i": 3,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 3,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "sapipopial"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 1650,
+      "key": "c11920bc76c3c768",
+      "i": 3,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 3,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "sapipopial"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 4038,
+      "key": "c614c317d7d93493",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yashial"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 4038,
+      "key": "c614c317d7d93493",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yashial"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 4038,
+      "key": "c614c317d7d93493",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yashial"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 4038,
+      "key": "c614c317d7d93493",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yashial"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 6955,
+      "key": "21ab19ae738a4147",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "cradzorous"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 6955,
+      "key": "21ab19ae738a4147",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "cradzorous"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 6955,
+      "key": "21ab19ae738a4147",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "cradzorous"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 6955,
+      "key": "21ab19ae738a4147",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "cradzorous"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 752,
+      "key": "9d0a5d7571d586bf",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "cinial"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 752,
+      "key": "9d0a5d7571d586bf",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "sanial"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 752,
+      "key": "9d0a5d7571d586bf",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "sanial"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 3440,
+      "key": "eea71b3b99029a64",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "etaous"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 3440,
+      "key": "eea71b3b99029a64",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "etaous"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 3440,
+      "key": "eea71b3b99029a64",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "etaous"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 3440,
+      "key": "eea71b3b99029a64",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "etaous"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 5950,
+      "key": "bd48c3c18d3c3409",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "kertal"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 5950,
+      "key": "bd48c3c18d3c3409",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "kertal"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 5950,
+      "key": "bd48c3c18d3c3409",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "kertal"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 9955,
+      "key": "0a6572bfd350af5e",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "heeltiity"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 9955,
+      "key": "0a6572bfd350af5e",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "heeltiity"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 9955,
+      "key": "0a6572bfd350af5e",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "haltyity"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 9955,
+      "key": "0a6572bfd350af5e",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "haltyity"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 3020,
+      "key": "41483602bf6d89bb",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "netwyive"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 3020,
+      "key": "41483602bf6d89bb",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "netwyive"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 3020,
+      "key": "41483602bf6d89bb",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "netwyive"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 3020,
+      "key": "41483602bf6d89bb",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "netwyive"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 6454,
+      "key": "6d14c9f98a82e356",
+      "i": 2,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "erucaal"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 6454,
+      "key": "6d14c9f98a82e356",
+      "i": 2,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "erecaal"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 6454,
+      "key": "6d14c9f98a82e356",
+      "i": 2,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "erricaal"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 6454,
+      "key": "6d14c9f98a82e356",
+      "i": 2,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "erricaal"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 4019,
+      "key": "d22544864893f390",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "boscaive"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 4019,
+      "key": "d22544864893f390",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "boscaive"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 4019,
+      "key": "d22544864893f390",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "boscaive"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 4019,
+      "key": "d22544864893f390",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "boscaive"
+    },
+    {
+      "label": "control/lexicon-default/A",
+      "draw": 1797,
+      "key": "7ccb1b1fd4def1e4",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "bodive"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 1797,
+      "key": "7ccb1b1fd4def1e4",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "bodive"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 1797,
+      "key": "7ccb1b1fd4def1e4",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "bodive"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 1797,
+      "key": "7ccb1b1fd4def1e4",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "bodive"
+    },
+    {
+      "label": "control/lexicon-default/B",
+      "draw": 9746,
+      "key": "d0d6d36e8b1b6190",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "ratial"
+    },
+    {
+      "label": "control/lexicon-default/P",
+      "draw": 9746,
+      "key": "d0d6d36e8b1b6190",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "retial"
+    },
+    {
+      "label": "control/lexicon-default/C",
+      "draw": 9746,
+      "key": "d0d6d36e8b1b6190",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "retial"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 3926,
+      "key": "75ba6d2cd6507ced",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "emmaniary"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 3926,
+      "key": "75ba6d2cd6507ced",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "emmaniary"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 3926,
+      "key": "75ba6d2cd6507ced",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "emmaniary"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 4354,
+      "key": "599132a463e4eea6",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "disakickious"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 4354,
+      "key": "599132a463e4eea6",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "disakickious"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 4354,
+      "key": "599132a463e4eea6",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "disakickious"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 4354,
+      "key": "599132a463e4eea6",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "disakickious"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 5408,
+      "key": "09e52f32c2dea92e",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʊ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʊ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "phudgeuous"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 5408,
+      "key": "09e52f32c2dea92e",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʊ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʊ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "phudgeuous"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 5408,
+      "key": "09e52f32c2dea92e",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʊ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʊ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "phudgeuous"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 5408,
+      "key": "09e52f32c2dea92e",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʊ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʊ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "phudgeuous"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 7056,
+      "key": "638954eb0b795269",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "gloketoity"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 6467,
+      "key": "bae93f07d84fd51b",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "tobeatuhal"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 6467,
+      "key": "bae93f07d84fd51b",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "tobeatuhal"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 6467,
+      "key": "bae93f07d84fd51b",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "tabbeatoal"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 6467,
+      "key": "bae93f07d84fd51b",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "tabbeatoal"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 9153,
+      "key": "24555deb597ebb60",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yonchiity"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 9153,
+      "key": "24555deb597ebb60",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yonchiity"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 9153,
+      "key": "24555deb597ebb60",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yanchiity"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 9153,
+      "key": "24555deb597ebb60",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "yanchiity"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 9680,
+      "key": "5c852bd46484d8e2",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "lerscaal"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 9680,
+      "key": "5c852bd46484d8e2",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "lerscaal"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 9680,
+      "key": "5c852bd46484d8e2",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "lairscaal"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 9680,
+      "key": "5c852bd46484d8e2",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "lairscaal"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 9924,
+      "key": "36e664247c302832",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "athackoive"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 2998,
+      "key": "a6c7cde54b3bf103",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "phraraal"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 2998,
+      "key": "a6c7cde54b3bf103",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "phraraal"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 2998,
+      "key": "a6c7cde54b3bf103",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "phraraal"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 2998,
+      "key": "a6c7cde54b3bf103",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "phraraal"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 4948,
+      "key": "3bcdfc9027f8f7cc",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "thupal"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 4948,
+      "key": "3bcdfc9027f8f7cc",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "thupal"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 4948,
+      "key": "3bcdfc9027f8f7cc",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "thupal"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 4948,
+      "key": "3bcdfc9027f8f7cc",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "thupal"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 9041,
+      "key": "1a7107328a883fd0",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "sogguity"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 9505,
+      "key": "e603aee2585f8cf3",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "nillishity"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 9505,
+      "key": "e603aee2585f8cf3",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "nillishity"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 9505,
+      "key": "e603aee2585f8cf3",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "nillishity"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 9505,
+      "key": "e603aee2585f8cf3",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "nillishity"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 2964,
+      "key": "1d926c462b039f70",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "cigguity"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 2964,
+      "key": "1d926c462b039f70",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "cigguity"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 1290,
+      "key": "a253755957b28f1f",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "brufaive"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 1290,
+      "key": "a253755957b28f1f",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "brufaive"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 1290,
+      "key": "a253755957b28f1f",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "brufaive"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 1290,
+      "key": "a253755957b28f1f",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "brufaive"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 1650,
+      "key": "c11920bc76c3c768",
+      "i": 3,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 3,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "sapipopial"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 1650,
+      "key": "c11920bc76c3c768",
+      "i": 3,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 3,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "sapipopial"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 1650,
+      "key": "c11920bc76c3c768",
+      "i": 3,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 3,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "sapipopial"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 1650,
+      "key": "c11920bc76c3c768",
+      "i": 3,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 3,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "sapipopial"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 6955,
+      "key": "21ab19ae738a4147",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "cradzorous"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 6955,
+      "key": "21ab19ae738a4147",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "cradzorous"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 6955,
+      "key": "21ab19ae738a4147",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "cradzorous"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 6955,
+      "key": "21ab19ae738a4147",
+      "i": 2,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "cradzorous"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 5239,
+      "key": "f350b761e19f19eb",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "unessiloous"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 5239,
+      "key": "f350b761e19f19eb",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "unessiloous"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 5239,
+      "key": "f350b761e19f19eb",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "unessiloous"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 9955,
+      "key": "0a6572bfd350af5e",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "heeltiity"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 9955,
+      "key": "0a6572bfd350af5e",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "heeltiity"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 3020,
+      "key": "41483602bf6d89bb",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "phakecyive"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 3020,
+      "key": "41483602bf6d89bb",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "phakecyive"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 3020,
+      "key": "41483602bf6d89bb",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "phakecyive"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 3020,
+      "key": "41483602bf6d89bb",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "phakecyive"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 3419,
+      "key": "f323c733182c1ad2",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "thelgyity"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 3419,
+      "key": "f323c733182c1ad2",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "thelgyity"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 3419,
+      "key": "f323c733182c1ad2",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "thilegyity"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 3419,
+      "key": "f323c733182c1ad2",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "thilegyity"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 4075,
+      "key": "3c869ce598722e5f",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "fippaal"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 4075,
+      "key": "3c869ce598722e5f",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "fippaal"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 5030,
+      "key": "1f09d3d78b49b3b8",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "taiddal"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 5030,
+      "key": "1f09d3d78b49b3b8",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "taiddal"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 5030,
+      "key": "1f09d3d78b49b3b8",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "taiddal"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 8512,
+      "key": "1be51bf41f915b88",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "begeoal"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 8512,
+      "key": "1be51bf41f915b88",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "begeoal"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 8512,
+      "key": "1be51bf41f915b88",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "begeoal"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 8512,
+      "key": "1be51bf41f915b88",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "begeoal"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 6305,
+      "key": "68eea616874890b9",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "rackial"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 6305,
+      "key": "68eea616874890b9",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "rackial"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 6305,
+      "key": "68eea616874890b9",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɪ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɪ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "rackial"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 7609,
+      "key": "f8199c98d0968c12",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "faultaity"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 7609,
+      "key": "f8199c98d0968c12",
+      "i": 1,
+      "j": 0,
+      "vowel": "æ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "æ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "faultaity"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 3541,
+      "key": "09768d3d8a79e6b1",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "haruhory"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 3541,
+      "key": "09768d3d8a79e6b1",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "haruhory"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 3541,
+      "key": "09768d3d8a79e6b1",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "haruhory"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 3541,
+      "key": "09768d3d8a79e6b1",
+      "i": 1,
+      "j": 0,
+      "vowel": "ʌ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʌ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 15,
+          "positivePairExclusions": 1,
+          "totalWeight": 1913
+        }
+      },
+      "explained": true,
+      "spelling": "haruhory"
+    },
+    {
+      "label": "production/lexicon-default/A",
+      "draw": 3587,
+      "key": "d3e885a9436b5ee0",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "bullary"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 3587,
+      "key": "d3e885a9436b5ee0",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "bullary"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 3587,
+      "key": "d3e885a9436b5ee0",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "bullary"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 3587,
+      "key": "d3e885a9436b5ee0",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "bullary"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 5122,
+      "key": "2a06325649317e3e",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʊ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʊ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "urewlooive"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 5122,
+      "key": "2a06325649317e3e",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʊ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʊ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "urealooive"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 5122,
+      "key": "2a06325649317e3e",
+      "i": 2,
+      "j": 0,
+      "vowel": "ʊ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ʊ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 2,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "urealooive"
+    },
+    {
+      "label": "production/lexicon-default/B",
+      "draw": 9507,
+      "key": "08e7cfa5f78dcd02",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "whakive"
+    },
+    {
+      "label": "production/lexicon-default/P",
+      "draw": 9507,
+      "key": "08e7cfa5f78dcd02",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "whekive"
+    },
+    {
+      "label": "production/lexicon-default/C",
+      "draw": 9507,
+      "key": "08e7cfa5f78dcd02",
+      "i": 1,
+      "j": 0,
+      "vowel": "ɛ",
+      "rootEdges": {
+        "initial": false,
+        "final": true
+      },
+      "edges": {
+        "initial": false,
+        "final": false
+      },
+      "repair": {
+        "rule": "repairFinalStressedNuclei",
+        "before": "ə",
+        "after": "ɛ",
+        "detail": "replaced banned stressed nucleus /ə/",
+        "nucleusReplacement": {
+          "domain": "lexical-root",
+          "syllableIndex": 1,
+          "nucleusIndex": 0,
+          "coda": [],
+          "edges": {
+            "initial": false,
+            "final": false
+          },
+          "weighting": "nucleus-only",
+          "eligibleCandidateEntries": 16,
+          "positivePairExclusions": 0,
+          "totalWeight": 2044
+        }
+      },
+      "explained": true,
+      "spelling": "whekive"
+    }
+  ]
+}

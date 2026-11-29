@@ -1,0 +1,347 @@
+--- /dev/null
++++ b/src/core/experimental-root-stress.ts
+@@ -0,0 +1,45 @@
++import type { LanguageConfig } from "../config/language.js";
++import type { GenerationMode, Phoneme, Syllable, SyllableShapePlan } from "../types.js";
++import type { RNG } from "../utils/random.js";
++import type { TraceCollector } from "./trace.js";
++
++export type StressTemplate = readonly Syllable["stress"][];
++export interface StressTemplateInput {
++  mode: GenerationMode;
++  plans: readonly SyllableShapePlan[];
++  rand: RNG;
++}
++export type SampleStress = (input: StressTemplateInput) => StressTemplate | undefined;
++export type ExperimentalStress =
++  | { kind: "legacy" }
++  | { kind: "late"; sample: SampleStress }
++  | { kind: "early"; sample: SampleStress; secondary: boolean; minimumSecondaryLength?: number; closedOnly?: boolean };
++
++export interface NucleusEligibility {
++  banned: ReadonlySet<string>;
++  redraw: () => RNG;
++  observe?: (original: Phoneme, result: Phoneme, status: "kept" | "redrawn" | "empty") => void;
++}
++
++export interface AttemptObservation {
++  attempt: number;
++  plans: readonly SyllableShapePlan[];
++  trace: TraceCollector;
++}
++export interface Experiment {
++  stress: ExperimentalStress;
++  observeAttempt?: (proposal: AttemptObservation) => void;
++}
++
++export function hasCompleteStressTemplate(template: StressTemplate, length: number): boolean {
++  const first = template.indexOf("ˈ");
++  return template.length === length && first >= 0 && first === template.lastIndexOf("ˈ");
++}
++
++const experiments = new WeakMap<LanguageConfig, Experiment>();
++export function withExperimentalRootStress(config: LanguageConfig, experiment: Experiment): LanguageConfig {
++  const copy = { ...config };
++  experiments.set(copy, experiment);
++  return copy;
++}
++export const experimentalRootStressFor = (config: LanguageConfig) => experiments.get(config);
+--- a/src/core/generate.ts
++++ b/src/core/generate.ts
+@@ -73,17 +73,20 @@
+ import { sampleRootLengths, type RootLengthPolicy } from "./syllable-sampling.js";
+ import {
+   TraceCollector,
++  snapshotSyllable,
+   traceStage,
++  type SyllableSnapshot,
+   type SelectionTrace,
+   type OrthographySource,
+ } from "./trace.js";
+ import { createMedialOnsetDoubler } from "./medial-onset-doubling.js";
+ import {
+-  BETWEEN_STAGES, createWordStreams, formatStreamKey, inStage, STAGE_STREAM_SCHEME,
++  BETWEEN_STAGES, createWordStreams, formatStreamKey, inStage, rootNucleusRedrawStream, STAGE_STREAM_SCHEME,
+   type StreamContext, type StreamKey,
+ } from "./stage-streams.js";
+ import { buildCluster, buildPrefixSet, createLegacyWeightedEngine, isValidCluster, type LegacySelectionRuntime } from "./legacy-weighted.js";
+-import type { SegmentEngine } from "./segment-selection.js";
++import { experimentalRootStressFor, hasCompleteStressTemplate, type ExperimentalStress } from "./experimental-root-stress.js";
++import type { SegmentEngine, SegmentSelectionInput } from "./segment-selection.js";
+ 
+ // ---------------------------------------------------------------------------
+ // Runtime: pre-computed data derived from a LanguageConfig
+@@ -91,6 +94,9 @@
+ 
+ interface GeneratorRuntime extends LegacySelectionRuntime {
+   segmentEngine: SegmentEngine;
++  experiment: ReturnType<typeof experimentalRootStressFor>;
++  primaryNucleusBan: ReadonlySet<string>;
++  secondaryNucleusBan: ReadonlySet<string>;
+   resolvedStress: ResolvedStressRules;
+   resolvedPronunciation: PronunciationRuntimeConfig;
+   /** Sonority level by phoneme sound string (for quick lookup). */
+@@ -244,6 +250,9 @@
+   return {
+     ...selection,
+     segmentEngine: createLegacyWeightedEngine(selection),
++    experiment: experimentalRootStressFor(config),
++    primaryNucleusBan: new Set(resolvedStress.nucleus.stressedNucleusBan),
++    secondaryNucleusBan: new Set(resolvedStress.nucleus.secondaryStressBan),
+     nucleusRepair,
+     resolvedStress,
+     resolvedPronunciation,
+@@ -993,6 +1002,7 @@
+   const lengthRules = rt.config.syllableStructure;
+   const rejectionTrace = enableTrace ? new RejectionTraceCollector(ROOT_ATTEMPT_CRITERIA) : undefined;
+ 
++  const experiment = rt.experiment;
+   const selection = chooseRootAttempt(ROOT_ATTEMPT_CRITERIA, targetPhonemeCountRoot, (attempt) => {
+     const streams = wordStreams.attempt(attempt);
+     // Shape planning runs before the attempt has a context, so it takes its stream directly.
+@@ -1027,7 +1037,9 @@
+       syllablePlans,
+       trace: traceCollector,
+     };
+-    runPipeline(rt, context, mode, affixPlan);
++    runPipeline(rt, context, mode, affixPlan, experiment?.stress,
++      experiment?.stress.kind === "early" ? slot => rootNucleusRedrawStream(wordStreams.key, attempt, slot) : undefined);
++    if (traceCollector) experiment?.observeAttempt?.({ attempt, plans: syllablePlans, trace: traceCollector });
+     return {
+       context,
+       lengths: { syllables: context.word.syllables.length, phonemes: countPhonemes(context.word.syllables) },
+@@ -1064,6 +1076,8 @@
+   context: AttemptContext,
+   mode: GenerationMode,
+   affixes?: NonBareMorphologyPlan,
++  stress?: ExperimentalStress,
++  redraw?: (slot: number) => RNG,
+ ): void {
+   const t = context.trace;
+   const word = context.word;
+@@ -1073,10 +1087,37 @@
+   if (plans.length !== context.syllableCount) {
+     throw new Error(`Top-down syllable plan mismatch: expected ${context.syllableCount}, got ${plans.length}`);
+   }
++  const raw: SyllableSnapshot[] | undefined = stress && t ? [] : undefined;
++  const sample = () => {
++    if (!stress || stress.kind === "legacy") return undefined;
++    const template = stress.sample({ mode, plans, rand: context.streams("assign_stress") });
++    if (template && !hasCompleteStressTemplate(template, plans.length)) {
++      throw new Error("Incomplete X2 stress template");
++    }
++    return template;
++  };
++  const earlyTemplate = stress?.kind === "early" ? sample() : undefined;
++  const eligibility: SegmentSelectionInput["eligibility"] = earlyTemplate && redraw && stress?.kind === "early"
++    ? (slot) => {
++      if (stress.closedOnly && !plans[slot].codaLength) return undefined;
++      const mark = earlyTemplate[slot];
++      const banned = mark === "ˈ" ? rt.primaryNucleusBan
++        : mark === "ˌ" && stress.secondary && plans.length >= (stress.minimumSecondaryLength ?? 1)
++          ? rt.secondaryNucleusBan : undefined;
++      if (!banned?.size) return undefined;
++      return {
++        banned, redraw: () => redraw(slot),
++        observe: t ? (original, result, status) => {
++          t.recordRepair("x2Eligibility/" + status, original.sound, result.sound, String(slot));
++        } : undefined,
++      };
++    } : undefined;
+   traceStage(t, "generateSyllables", word, () => {
+     word.syllables = rt.segmentEngine.selectSegments(plans, {
+       mode, streams: context.streams, rootRepetition: context.rootRepetition, trace: t,
++      eligibility, rawSlot: raw ? syllable => raw.push(snapshotSyllable(syllable)) : undefined,
+     });
++    if (raw && t) t.stages.push({ name: "rawRootSelection", before: [], after: raw });
+     context.currSyllableIndex = word.syllables.length;
+   });
+   // The structural repairs take no random stream.
+@@ -1112,7 +1153,15 @@
+     repairHAfterBackVowel(word.syllables, t),
+   );
+   inStage(context, "assign_stress", () =>
+-    traceStage(t, "applyStress", word, () => applyStress(context, stressRules)));
++    traceStage(t, "applyStress", word, () => {
++      const template = stress?.kind === "late" ? sample() : earlyTemplate;
++      if (!template) {
++        if (stress && stress.kind !== "legacy") t?.recordRepair("x2Template/unsupported", "", "", "");
++        applyStress(context, stressRules);
++      } else {
++        for (const [slot, syllable] of word.syllables.entries()) syllable.stress = template[slot];
++      }
++    }));
+   inStage(context, "post_stress_repair", () => {
+     traceStage(t, "repairStressedNuclei", word, () =>
+       repairStressedNuclei(context, rt.nucleusRepair),
+--- a/src/core/legacy-weighted.ts
++++ b/src/core/legacy-weighted.ts
+@@ -10,6 +10,7 @@
+ import { adjustBoundary, repairVowelHiatus } from "./segment-boundaries.js";
+ import type { SegmentEngine, SegmentSelectionInput } from "./segment-selection.js";
+ import type { RNG } from "../utils/random.js";
++import type { NucleusEligibility } from "./experimental-root-stress.js";
+ import { noDraws } from "./stage-streams.js";
+ import type { CodaExtensionRejectionReason } from "./trace.js";
+ 
+@@ -52,7 +53,7 @@
+ type FinalCodasByNucleus = Map<string, Map<number, [Phoneme[], number][]>>;
+ const DEFAULT_POST_VOWEL_GLIDE_MULTIPLIER = 0.08;
+ 
+-interface SelectionCursor extends Pick<SegmentSelectionInput, "rootRepetition" | "trace"> {
++interface SelectionCursor extends Pick<SegmentSelectionInput, "rootRepetition" | "trace" | "eligibility"> {
+   rand: RNG;
+   syllables: Syllable[];
+   syllableCount: number;
+@@ -152,6 +153,7 @@
+ export function buildCluster(
+   rt: LegacySelectionRuntime,
+   context: ClusterContext,
++  eligibility?: NucleusEligibility,
+ ): Phoneme[] {
+   const allPositionPhonemes = rt.positionPhonemes[context.position];
+   // Reusable buffer for valid candidates — avoids allocating a new array each iteration.
+@@ -166,7 +168,7 @@
+     }
+     if (validBuf.length === 0) break;
+ 
+-    const newPhoneme = selectPhoneme(validBuf, context, rt);
++    const newPhoneme = selectPhoneme(validBuf, context, rt, eligibility);
+     if (!newPhoneme) break;
+ 
+     context.cluster.push(newPhoneme);
+@@ -429,6 +431,7 @@
+   validCandidates: Phoneme[],
+   context: ClusterContext,
+   rt?: LegacySelectionRuntime,
++  eligibility?: NucleusEligibility,
+ ): Phoneme | null {
+   const { position, isStartOfWord, isEndOfWord, rand, clusterSounds } = context;
+   const isMedialCoda = position === "coda" && !isEndOfWord;
+@@ -505,7 +508,20 @@
+   const options = position === "coda" && repetition
+     ? weightMatchingCoda(weightedCandidates, (phoneme) => phoneme.sound, repetition, rt?.preservedCodaInitials)
+     : weightedCandidates;
+-  return getWeightedOption(options, rand);
++  const original = getWeightedOption(options, rand);
++  if (!eligibility) return original;
++  if (!eligibility.banned.has(original.sound)) {
++    eligibility.observe?.(original, original, "kept");
++    return original;
++  }
++  const legal = options.filter(([phoneme, weight]) => weight > 0 && !eligibility.banned.has(phoneme.sound));
++  if (!legal.length) {
++    eligibility.observe?.(original, original, "empty");
++    return original;
++  }
++  const replacement = getWeightedOption(legal, eligibility.redraw());
++  eligibility.observe?.(original, replacement, "redrawn");
++  return replacement;
+ }
+ 
+ function shouldStopClusterGrowth(
+@@ -657,7 +673,7 @@
+     maxLength: 1,
+     syllableCount: context.syllableCount,
+     repetitionPenalty: tripleNucleusPenalty(context),
+-  });
++  }, context.eligibility?.(context.currSyllableIndex));
+ }
+ 
+ function codaExtensionRejection(
+@@ -981,16 +997,17 @@
+   }
+ 
+   return {
+-    selectSegments(plans, { mode, streams, rootRepetition, trace }) {
++    selectSegments(plans, { mode, streams, rootRepetition, trace, rawSlot, eligibility }) {
+       const rand = streams("select_segments");
+       const syllables: Syllable[] = new Array(plans.length);
+       const cursor: SelectionCursor = {
+-        syllables, syllableCount: plans.length, currSyllableIndex: 0, rand, rootRepetition, trace,
++        syllables, syllableCount: plans.length, currSyllableIndex: 0, rand, rootRepetition, trace, eligibility,
+       };
+       const finalCodas = rootFinalCodas[mode];
+       for (let i = 0; i < plans.length; i++) {
+         cursor.currSyllableIndex = i;
+         const syllable = generateSyllable(rt, cursor, plans[i], finalCodas);
++        rawSlot?.(syllable);
+         if (i > 0) adjustBoundary(rt, syllables[i - 1], syllable, streams("adjust_boundary"), i, trace);
+         syllables[i] = syllable;
+       }
+--- a/src/core/segment-selection.ts
++++ b/src/core/segment-selection.ts
+@@ -2,6 +2,7 @@
+ import type { GenerationMode, Syllable, SyllableShapePlan } from "../types.js";
+ import type { RNG } from "../utils/random.js";
+ import type { TraceCollector } from "./trace.js";
++import type { NucleusEligibility } from "./experimental-root-stress.js";
+ 
+ export type StructuralRecorder = Pick<TraceCollector, "recordStructural">;
+ 
+@@ -11,6 +12,8 @@
+   /** Only streams belonging to segment selection on this attempt. */
+   streams(stage: "select_segments" | "adjust_boundary" | "repair_vowel_hiatus"): RNG;
+   trace?: StructuralRecorder;
++  rawSlot?: (syllable: Syllable) => void;
++  eligibility?: (slot: number) => NucleusEligibility | undefined;
+ }
+ 
+ /** A generator's prepared engine for selecting one attempt's lexical root. */
+--- a/src/core/stage-streams.ts
++++ b/src/core/stage-streams.ts
+@@ -104,7 +104,15 @@
+  * repeat in the others.
+  */
+ export function deriveStreamSeed(key: StreamKey, stage: Stage, index: number): number {
+-  return fold(fold(fold(fold(0x811c9dc5, hashStage(stage)), index), key.hi), key.lo);
++  return seedForAddress(key, stage, index);
++}
++
++function seedForAddress(key: StreamKey, address: string, index: number): number {
++  return fold(fold(fold(fold(0x811c9dc5, hashStage(address)), index), key.hi), key.lo);
++}
++
++export function rootNucleusRedrawStream(key: StreamKey, attempt: number, slot: number): RNG {
++  return createSeededRng(seedForAddress(key, `x2_nucleus_redraw/${slot}`, attempt + 1));
+ }
+ 
+ /** An RNG for code that must not draw; a draw throws with `message`. */
+--- a/src/core/trace.ts
++++ b/src/core/trace.ts
+@@ -422,20 +422,22 @@
+   summary: { totalDecisions: number; repairCount: number; morphologyApplied: boolean };
+ }
+ 
++export function snapshotSyllable(s: Syllable): SyllableSnapshot {
++  const reducedNuclei = s.nucleus.flatMap((p, index) => p.reduced ? [index] : []);
++  const aspirated = (["onset", "nucleus", "coda"] as const).flatMap(segment =>
++    s[segment].flatMap((p, index) => p.aspirated ? [{ segment, index }] : []));
++  return {
++    onset: s.onset.map(p => p.sound),
++    nucleus: s.nucleus.map(p => p.sound),
++    coda: s.coda.map(p => p.sound),
++    stress: s.stress,
++    ...(reducedNuclei.length > 0 ? { reducedNuclei } : {}),
++    ...(aspirated.length > 0 ? { aspirated } : {}),
++  };
++}
++
+ function snapshotSyllables(syllables: Syllable[]): SyllableSnapshot[] {
+-  return syllables.map(s => {
+-    const reducedNuclei = s.nucleus.flatMap((p, index) => p.reduced ? [index] : []);
+-    const aspirated = (["onset", "nucleus", "coda"] as const).flatMap(segment =>
+-      s[segment].flatMap((p, index) => p.aspirated ? [{ segment, index }] : []));
+-    return {
+-      onset: s.onset.map(p => p.sound),
+-      nucleus: s.nucleus.map(p => p.sound),
+-      coda: s.coda.map(p => p.sound),
+-      stress: s.stress,
+-      ...(reducedNuclei.length > 0 ? { reducedNuclei } : {}),
+-      ...(aspirated.length > 0 ? { aspirated } : {}),
+-    };
+-  });
++  return syllables.map(snapshotSyllable);
+ }
+ 
+ /** The word whose syllables a stage snapshot records. */

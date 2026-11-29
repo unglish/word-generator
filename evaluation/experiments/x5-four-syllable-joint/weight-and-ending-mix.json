@@ -1,0 +1,1821 @@
+{
+  "dictionary": {
+    "secondaryWeights": {
+      "light": 594,
+      "heavy": 1012,
+      "unknown": 319
+    },
+    "secondaryBySlot": {
+      "1/light": 431,
+      "4/heavy": 274,
+      "1/heavy": 496,
+      "4/unknown": 26,
+      "3/heavy": 221,
+      "3/light": 151,
+      "2/unknown": 22,
+      "3/unknown": 84,
+      "4/light": 2,
+      "2/heavy": 21,
+      "2/light": 10,
+      "1/unknown": 187
+    },
+    "weightDenominator": 1925,
+    "alignedEnding": {
+      "other": 2555,
+      "other/2010": 507,
+      "fricative-an": 397,
+      "fricative-an/2010": 360,
+      "affricate-an": 5,
+      "affricate-an/2010": 3
+    },
+    "inferredCodaPair": {
+      "OO": 794,
+      "OC": 1833,
+      "CO": 130,
+      "CC": 200
+    },
+    "rootDenominator": 2957
+  },
+  "production/lexicon-bare/A": {
+    "secondaryWeights": {
+      "light": 2654,
+      "unknown": 590,
+      "heavy": 837
+    },
+    "secondaryBySlot": {
+      "3/light": 1526,
+      "2/light": 785,
+      "3/unknown": 233,
+      "1/heavy": 150,
+      "1/unknown": 237,
+      "3/heavy": 482,
+      "1/light": 343,
+      "2/unknown": 120,
+      "2/heavy": 205
+    },
+    "weightDenominator": 4081,
+    "alignedEnding": {
+      "other": 10894,
+      "other/2010": 303,
+      "fricative-an": 10,
+      "affricate-an": 15
+    },
+    "inferredCodaPair": {
+      "OO": 2641,
+      "OC": 6571,
+      "CC": 1163,
+      "CO": 544
+    },
+    "rootDenominator": 10919
+  },
+  "production/lexicon-default/A": {
+    "secondaryWeights": {
+      "light": 2673,
+      "unknown": 555,
+      "heavy": 874
+    },
+    "secondaryBySlot": {
+      "3/light": 1569,
+      "2/light": 750,
+      "1/unknown": 196,
+      "3/heavy": 477,
+      "1/light": 354,
+      "2/unknown": 116,
+      "1/heavy": 166,
+      "2/heavy": 231,
+      "3/unknown": 243
+    },
+    "weightDenominator": 4102,
+    "alignedEnding": {
+      "other": 10844,
+      "other/2010": 280,
+      "fricative-an": 6,
+      "affricate-an": 14,
+      "affricate-an/2010": 2
+    },
+    "inferredCodaPair": {
+      "OC": 6584,
+      "CC": 1181,
+      "OO": 2575,
+      "CO": 524
+    },
+    "rootDenominator": 10864
+  },
+  "control/lexicon-bare/A": {
+    "secondaryWeights": {
+      "light": 2626,
+      "heavy": 878,
+      "unknown": 593
+    },
+    "secondaryBySlot": {
+      "3/light": 1496,
+      "3/heavy": 507,
+      "2/light": 785,
+      "3/unknown": 232,
+      "1/heavy": 160,
+      "1/unknown": 239,
+      "1/light": 345,
+      "2/unknown": 122,
+      "2/heavy": 211
+    },
+    "weightDenominator": 4097,
+    "alignedEnding": {
+      "other": 10894,
+      "other/2010": 301,
+      "fricative-an": 10,
+      "affricate-an": 15
+    },
+    "inferredCodaPair": {
+      "OO": 2646,
+      "OC": 6562,
+      "CC": 1172,
+      "CO": 539
+    },
+    "rootDenominator": 10919
+  },
+  "control/lexicon-default/A": {
+    "secondaryWeights": {
+      "light": 2654,
+      "unknown": 552,
+      "heavy": 901
+    },
+    "secondaryBySlot": {
+      "3/light": 1563,
+      "2/light": 745,
+      "1/unknown": 195,
+      "3/heavy": 505,
+      "1/light": 346,
+      "1/heavy": 165,
+      "2/unknown": 117,
+      "2/heavy": 231,
+      "3/unknown": 240
+    },
+    "weightDenominator": 4107,
+    "alignedEnding": {
+      "other": 10845,
+      "other/2010": 285,
+      "fricative-an": 6,
+      "affricate-an": 13,
+      "affricate-an/2010": 1
+    },
+    "inferredCodaPair": {
+      "OC": 6564,
+      "CC": 1201,
+      "OO": 2569,
+      "CO": 530
+    },
+    "rootDenominator": 10864
+  },
+  "production/lexicon-bare/B": {
+    "secondaryWeights": {
+      "light": 1585,
+      "heavy": 560,
+      "unknown": 370
+    },
+    "secondaryBySlot": {
+      "3/light": 909,
+      "1/heavy": 138,
+      "3/heavy": 311,
+      "2/unknown": 73,
+      "1/light": 244,
+      "2/light": 432,
+      "2/heavy": 111,
+      "1/unknown": 166,
+      "3/unknown": 131
+    },
+    "weightDenominator": 2515,
+    "alignedEnding": {
+      "other": 10894,
+      "other/2010": 219,
+      "affricate-an": 16,
+      "affricate-an/2010": 1,
+      "fricative-an": 9
+    },
+    "inferredCodaPair": {
+      "OO": 2649,
+      "OC": 6569,
+      "CC": 1165,
+      "CO": 536
+    },
+    "rootDenominator": 10919
+  },
+  "production/lexicon-default/B": {
+    "secondaryWeights": {
+      "light": 1655,
+      "unknown": 370,
+      "heavy": 509
+    },
+    "secondaryBySlot": {
+      "3/light": 939,
+      "1/unknown": 153,
+      "2/light": 444,
+      "1/heavy": 123,
+      "2/heavy": 121,
+      "3/heavy": 265,
+      "1/light": 272,
+      "2/unknown": 65,
+      "3/unknown": 152
+    },
+    "weightDenominator": 2534,
+    "alignedEnding": {
+      "other": 10844,
+      "other/2010": 237,
+      "fricative-an": 7,
+      "affricate-an": 13,
+      "affricate-an/2010": 1
+    },
+    "inferredCodaPair": {
+      "OC": 6595,
+      "CC": 1170,
+      "OO": 2575,
+      "CO": 524
+    },
+    "rootDenominator": 10864
+  },
+  "control/lexicon-bare/B": {
+    "secondaryWeights": {
+      "light": 1578,
+      "heavy": 565,
+      "unknown": 358
+    },
+    "secondaryBySlot": {
+      "3/light": 892,
+      "3/heavy": 316,
+      "2/unknown": 71,
+      "1/light": 253,
+      "2/light": 433,
+      "2/heavy": 117,
+      "1/heavy": 132,
+      "3/unknown": 135,
+      "1/unknown": 152
+    },
+    "weightDenominator": 2501,
+    "alignedEnding": {
+      "other": 10892,
+      "other/2010": 211,
+      "affricate-an": 18,
+      "affricate-an/2010": 1,
+      "fricative-an": 9
+    },
+    "inferredCodaPair": {
+      "OO": 2646,
+      "OC": 6562,
+      "CC": 1172,
+      "CO": 539
+    },
+    "rootDenominator": 10919
+  },
+  "control/lexicon-default/B": {
+    "secondaryWeights": {
+      "light": 1640,
+      "unknown": 381,
+      "heavy": 524
+    },
+    "secondaryBySlot": {
+      "3/light": 940,
+      "1/unknown": 158,
+      "2/light": 430,
+      "1/heavy": 124,
+      "2/heavy": 133,
+      "1/light": 270,
+      "2/unknown": 63,
+      "3/unknown": 160,
+      "3/heavy": 267
+    },
+    "weightDenominator": 2545,
+    "alignedEnding": {
+      "other": 10844,
+      "other/2010": 238,
+      "fricative-an": 7,
+      "affricate-an": 13,
+      "affricate-an/2010": 1
+    },
+    "inferredCodaPair": {
+      "OC": 6564,
+      "CC": 1201,
+      "OO": 2569,
+      "CO": 530
+    },
+    "rootDenominator": 10864
+  },
+  "production/lexicon-bare/C": {
+    "secondaryWeights": {
+      "unknown": 1389,
+      "heavy": 3278,
+      "light": 1620
+    },
+    "secondaryBySlot": {
+      "4/unknown": 692,
+      "2/heavy": 324,
+      "3/light": 903,
+      "3/heavy": 576,
+      "2/unknown": 154,
+      "1/light": 263,
+      "4/heavy": 2008,
+      "1/heavy": 370,
+      "2/light": 454,
+      "3/unknown": 234,
+      "1/unknown": 309
+    },
+    "weightDenominator": 6287,
+    "alignedEnding": {
+      "other": 10891,
+      "other/2010": 415,
+      "affricate-an": 19,
+      "affricate-an/2010": 1,
+      "fricative-an": 9
+    },
+    "inferredCodaPair": {
+      "OO": 2651,
+      "OC": 6566,
+      "CC": 1168,
+      "CO": 534
+    },
+    "rootDenominator": 10919
+  },
+  "production/lexicon-default/C": {
+    "secondaryWeights": {
+      "light": 1663,
+      "heavy": 3728,
+      "unknown": 1295
+    },
+    "secondaryBySlot": {
+      "3/light": 908,
+      "4/heavy": 2517,
+      "1/unknown": 295,
+      "4/unknown": 642,
+      "1/heavy": 386,
+      "2/light": 474,
+      "2/heavy": 323,
+      "2/unknown": 132,
+      "3/unknown": 226,
+      "3/heavy": 502,
+      "1/light": 281
+    },
+    "weightDenominator": 6686,
+    "alignedEnding": {
+      "other": 10844,
+      "other/2010": 428,
+      "affricate-an": 13,
+      "fricative-an": 7,
+      "affricate-an/2010": 1,
+      "fricative-an/2010": 1
+    },
+    "inferredCodaPair": {
+      "OC": 6589,
+      "CC": 1176,
+      "OO": 2572,
+      "CO": 527
+    },
+    "rootDenominator": 10864
+  },
+  "control/lexicon-bare/C": {
+    "secondaryWeights": {
+      "unknown": 1388,
+      "heavy": 3421,
+      "light": 1625
+    },
+    "secondaryBySlot": {
+      "4/unknown": 703,
+      "2/heavy": 340,
+      "3/light": 892,
+      "3/heavy": 588,
+      "2/unknown": 153,
+      "1/light": 273,
+      "4/heavy": 2107,
+      "1/heavy": 386,
+      "2/light": 460,
+      "3/unknown": 236,
+      "1/unknown": 296
+    },
+    "weightDenominator": 6434,
+    "alignedEnding": {
+      "other": 10889,
+      "other/2010": 415,
+      "affricate-an": 21,
+      "affricate-an/2010": 1,
+      "fricative-an": 9
+    },
+    "inferredCodaPair": {
+      "OO": 2646,
+      "OC": 6563,
+      "CC": 1171,
+      "CO": 539
+    },
+    "rootDenominator": 10919
+  },
+  "control/lexicon-default/C": {
+    "secondaryWeights": {
+      "light": 1658,
+      "heavy": 3853,
+      "unknown": 1318
+    },
+    "secondaryBySlot": {
+      "3/light": 913,
+      "4/heavy": 2574,
+      "1/unknown": 300,
+      "4/unknown": 647,
+      "1/heavy": 417,
+      "3/unknown": 238,
+      "2/light": 463,
+      "2/heavy": 345,
+      "2/unknown": 133,
+      "3/heavy": 517,
+      "1/light": 282
+    },
+    "weightDenominator": 6829,
+    "alignedEnding": {
+      "other": 10843,
+      "other/2010": 447,
+      "affricate-an": 14,
+      "fricative-an": 7,
+      "affricate-an/2010": 1,
+      "fricative-an/2010": 1
+    },
+    "inferredCodaPair": {
+      "OC": 6565,
+      "CC": 1200,
+      "OO": 2569,
+      "CO": 530
+    },
+    "rootDenominator": 10864
+  },
+  "production/lexicon-bare/J": {
+    "secondaryWeights": {
+      "light": 2926,
+      "heavy": 2241,
+      "unknown": 1479
+    },
+    "secondaryBySlot": {
+      "1/light": 1773,
+      "1/heavy": 1053,
+      "1/unknown": 1123,
+      "3/light": 1089,
+      "3/heavy": 380,
+      "3/unknown": 199,
+      "4/unknown": 150,
+      "4/heavy": 781,
+      "2/light": 64,
+      "2/heavy": 27,
+      "2/unknown": 7
+    },
+    "weightDenominator": 6646,
+    "alignedEnding": {
+      "other": 10891,
+      "other/2010": 3413,
+      "affricate-an": 21,
+      "affricate-an/2010": 13,
+      "fricative-an": 7,
+      "fricative-an/2010": 1
+    },
+    "inferredCodaPair": {
+      "OO": 2655,
+      "OC": 6586,
+      "CC": 1148,
+      "CO": 530
+    },
+    "rootDenominator": 10919
+  },
+  "production/lexicon-default/J": {
+    "secondaryWeights": {
+      "heavy": 2210,
+      "unknown": 1475,
+      "light": 2924
+    },
+    "secondaryBySlot": {
+      "3/heavy": 382,
+      "4/heavy": 730,
+      "1/unknown": 1135,
+      "4/unknown": 145,
+      "1/light": 1739,
+      "3/light": 1129,
+      "1/heavy": 1082,
+      "3/unknown": 188,
+      "2/light": 56,
+      "2/heavy": 16,
+      "2/unknown": 7
+    },
+    "weightDenominator": 6609,
+    "alignedEnding": {
+      "other": 10844,
+      "other/2010": 3389,
+      "affricate-an": 14,
+      "affricate-an/2010": 7,
+      "fricative-an": 6,
+      "fricative-an/2010": 3
+    },
+    "inferredCodaPair": {
+      "OC": 6604,
+      "CC": 1161,
+      "OO": 2569,
+      "CO": 530
+    },
+    "rootDenominator": 10864
+  },
+  "control/lexicon-bare/J": {
+    "secondaryWeights": {
+      "light": 2887,
+      "heavy": 2296,
+      "unknown": 1469
+    },
+    "secondaryBySlot": {
+      "1/light": 1768,
+      "1/heavy": 1069,
+      "1/unknown": 1111,
+      "3/light": 1060,
+      "3/heavy": 391,
+      "3/unknown": 205,
+      "4/unknown": 146,
+      "4/heavy": 806,
+      "2/heavy": 30,
+      "2/light": 59,
+      "2/unknown": 7
+    },
+    "weightDenominator": 6652,
+    "alignedEnding": {
+      "other": 10891,
+      "other/2010": 3415,
+      "affricate-an": 21,
+      "affricate-an/2010": 13,
+      "fricative-an": 7,
+      "fricative-an/2010": 1
+    },
+    "inferredCodaPair": {
+      "OO": 2648,
+      "OC": 6563,
+      "CC": 1171,
+      "CO": 537
+    },
+    "rootDenominator": 10919
+  },
+  "control/lexicon-default/J": {
+    "secondaryWeights": {
+      "heavy": 2271,
+      "unknown": 1450,
+      "light": 2901
+    },
+    "secondaryBySlot": {
+      "3/heavy": 391,
+      "4/heavy": 733,
+      "1/unknown": 1118,
+      "4/unknown": 144,
+      "1/light": 1729,
+      "3/light": 1120,
+      "1/heavy": 1129,
+      "3/unknown": 179,
+      "2/light": 52,
+      "2/heavy": 18,
+      "2/unknown": 9
+    },
+    "weightDenominator": 6622,
+    "alignedEnding": {
+      "other": 10844,
+      "other/2010": 3412,
+      "affricate-an": 15,
+      "affricate-an/2010": 8,
+      "fricative-an": 5,
+      "fricative-an/2010": 2
+    },
+    "inferredCodaPair": {
+      "OC": 6564,
+      "CC": 1201,
+      "OO": 2570,
+      "CO": 529
+    },
+    "rootDenominator": 10864
+  },
+  "production/lexicon-bare/E": {
+    "secondaryWeights": {
+      "light": 3242,
+      "heavy": 2361,
+      "unknown": 1557
+    },
+    "secondaryBySlot": {
+      "1/light": 2052,
+      "1/heavy": 1174,
+      "1/unknown": 1296,
+      "3/light": 1143,
+      "3/heavy": 456,
+      "4/heavy": 716,
+      "2/heavy": 15,
+      "3/unknown": 177,
+      "4/unknown": 74,
+      "2/light": 47,
+      "2/unknown": 10
+    },
+    "weightDenominator": 7160,
+    "alignedEnding": {
+      "other": 10888,
+      "other/2010": 4066,
+      "affricate-an": 22,
+      "affricate-an/2010": 17,
+      "fricative-an": 9,
+      "fricative-an/2010": 5
+    },
+    "inferredCodaPair": {
+      "OO": 2655,
+      "OC": 6578,
+      "CC": 1156,
+      "CO": 530
+    },
+    "rootDenominator": 10919
+  },
+  "production/lexicon-default/E": {
+    "secondaryWeights": {
+      "light": 3203,
+      "unknown": 1563,
+      "heavy": 2374
+    },
+    "secondaryBySlot": {
+      "1/light": 2035,
+      "1/unknown": 1325,
+      "4/unknown": 60,
+      "3/light": 1109,
+      "4/heavy": 718,
+      "1/heavy": 1242,
+      "3/heavy": 401,
+      "2/unknown": 8,
+      "3/unknown": 170,
+      "2/light": 59,
+      "2/heavy": 13
+    },
+    "weightDenominator": 7140,
+    "alignedEnding": {
+      "other": 10841,
+      "other/2010": 4133,
+      "affricate-an": 16,
+      "affricate-an/2010": 10,
+      "fricative-an": 7,
+      "fricative-an/2010": 6
+    },
+    "inferredCodaPair": {
+      "OC": 6601,
+      "CC": 1164,
+      "OO": 2571,
+      "CO": 528
+    },
+    "rootDenominator": 10864
+  },
+  "control/lexicon-bare/E": {
+    "secondaryWeights": {
+      "light": 3214,
+      "heavy": 2438,
+      "unknown": 1526
+    },
+    "secondaryBySlot": {
+      "1/light": 2031,
+      "1/heavy": 1225,
+      "1/unknown": 1268,
+      "3/light": 1136,
+      "3/heavy": 455,
+      "4/heavy": 740,
+      "2/heavy": 18,
+      "3/unknown": 176,
+      "4/unknown": 72,
+      "2/light": 47,
+      "2/unknown": 10
+    },
+    "weightDenominator": 7178,
+    "alignedEnding": {
+      "other": 10888,
+      "other/2010": 4073,
+      "affricate-an": 22,
+      "affricate-an/2010": 17,
+      "fricative-an": 9,
+      "fricative-an/2010": 5
+    },
+    "inferredCodaPair": {
+      "OO": 2648,
+      "OC": 6562,
+      "CC": 1172,
+      "CO": 537
+    },
+    "rootDenominator": 10919
+  },
+  "control/lexicon-default/E": {
+    "secondaryWeights": {
+      "light": 3194,
+      "unknown": 1529,
+      "heavy": 2433
+    },
+    "secondaryBySlot": {
+      "1/light": 2022,
+      "1/unknown": 1300,
+      "4/unknown": 57,
+      "3/light": 1109,
+      "4/heavy": 716,
+      "1/heavy": 1306,
+      "3/heavy": 398,
+      "3/unknown": 166,
+      "2/light": 63,
+      "2/heavy": 13,
+      "2/unknown": 6
+    },
+    "weightDenominator": 7156,
+    "alignedEnding": {
+      "other": 10840,
+      "other/2010": 4155,
+      "affricate-an": 17,
+      "affricate-an/2010": 11,
+      "fricative-an": 7,
+      "fricative-an/2010": 5
+    },
+    "inferredCodaPair": {
+      "OC": 6568,
+      "CC": 1197,
+      "OO": 2570,
+      "CO": 529
+    },
+    "rootDenominator": 10864
+  },
+  "production/lexicon-bare/L": {
+    "secondaryWeights": {
+      "light": 2856,
+      "heavy": 2375,
+      "unknown": 1386
+    },
+    "secondaryBySlot": {
+      "3/light": 964,
+      "1/heavy": 1115,
+      "1/light": 1889,
+      "3/heavy": 349,
+      "1/unknown": 1184,
+      "4/heavy": 911,
+      "3/unknown": 150,
+      "4/unknown": 52,
+      "2/light": 3
+    },
+    "weightDenominator": 6617,
+    "alignedEnding": {
+      "other": 10890,
+      "other/2010": 3207,
+      "affricate-an": 20,
+      "affricate-an/2010": 8,
+      "fricative-an": 9,
+      "fricative-an/2010": 5
+    },
+    "inferredCodaPair": {
+      "OO": 2652,
+      "OC": 6580,
+      "CC": 1154,
+      "CO": 533
+    },
+    "rootDenominator": 10919
+  },
+  "production/lexicon-default/L": {
+    "secondaryWeights": {
+      "light": 2785,
+      "heavy": 2376,
+      "unknown": 1391
+    },
+    "secondaryBySlot": {
+      "3/light": 935,
+      "1/light": 1847,
+      "4/heavy": 926,
+      "1/unknown": 1184,
+      "1/heavy": 1109,
+      "3/heavy": 341,
+      "3/unknown": 156,
+      "4/unknown": 50,
+      "2/unknown": 1,
+      "2/light": 3
+    },
+    "weightDenominator": 6552,
+    "alignedEnding": {
+      "other": 10846,
+      "other/2010": 3208,
+      "affricate-an": 13,
+      "affricate-an/2010": 10,
+      "fricative-an": 5,
+      "fricative-an/2010": 4
+    },
+    "inferredCodaPair": {
+      "OC": 6580,
+      "CC": 1185,
+      "OO": 2568,
+      "CO": 531
+    },
+    "rootDenominator": 10864
+  },
+  "control/lexicon-bare/L": {
+    "secondaryWeights": {
+      "light": 2814,
+      "heavy": 2402,
+      "unknown": 1385
+    },
+    "secondaryBySlot": {
+      "3/light": 945,
+      "1/heavy": 1148,
+      "1/light": 1867,
+      "3/heavy": 347,
+      "1/unknown": 1179,
+      "4/heavy": 907,
+      "3/unknown": 151,
+      "4/unknown": 55,
+      "2/light": 2
+    },
+    "weightDenominator": 6601,
+    "alignedEnding": {
+      "other": 10891,
+      "other/2010": 3210,
+      "affricate-an": 19,
+      "affricate-an/2010": 8,
+      "fricative-an": 9,
+      "fricative-an/2010": 5
+    },
+    "inferredCodaPair": {
+      "OO": 2646,
+      "OC": 6563,
+      "CC": 1171,
+      "CO": 539
+    },
+    "rootDenominator": 10919
+  },
+  "control/lexicon-default/L": {
+    "secondaryWeights": {
+      "light": 2780,
+      "heavy": 2412,
+      "unknown": 1402
+    },
+    "secondaryBySlot": {
+      "3/light": 931,
+      "1/light": 1846,
+      "4/heavy": 916,
+      "1/unknown": 1184,
+      "1/heavy": 1164,
+      "3/heavy": 332,
+      "3/unknown": 164,
+      "4/unknown": 53,
+      "2/unknown": 1,
+      "2/light": 3
+    },
+    "weightDenominator": 6594,
+    "alignedEnding": {
+      "other": 10846,
+      "other/2010": 3241,
+      "affricate-an": 13,
+      "affricate-an/2010": 10,
+      "fricative-an": 5,
+      "fricative-an/2010": 4
+    },
+    "inferredCodaPair": {
+      "OC": 6565,
+      "CC": 1200,
+      "OO": 2569,
+      "CO": 530
+    },
+    "rootDenominator": 10864
+  },
+  "production/lexicon-bare/M": {
+    "secondaryWeights": {
+      "unknown": 1400,
+      "light": 2801,
+      "heavy": 2457
+    },
+    "secondaryBySlot": {
+      "4/unknown": 110,
+      "3/light": 960,
+      "1/heavy": 1056,
+      "1/light": 1815,
+      "3/heavy": 352,
+      "1/unknown": 1141,
+      "3/unknown": 145,
+      "4/heavy": 1038,
+      "2/heavy": 11,
+      "2/light": 26,
+      "2/unknown": 4
+    },
+    "weightDenominator": 6658,
+    "alignedEnding": {
+      "other": 10890,
+      "other/2010": 3080,
+      "affricate-an": 21,
+      "affricate-an/2010": 9,
+      "fricative-an": 8,
+      "fricative-an/2010": 5
+    },
+    "inferredCodaPair": {
+      "OO": 2652,
+      "OC": 6565,
+      "CC": 1169,
+      "CO": 533
+    },
+    "rootDenominator": 10919
+  },
+  "production/lexicon-default/M": {
+    "secondaryWeights": {
+      "unknown": 1381,
+      "light": 2732,
+      "heavy": 2557
+    },
+    "secondaryBySlot": {
+      "1/unknown": 1125,
+      "1/light": 1736,
+      "1/heavy": 1031,
+      "3/light": 958,
+      "4/heavy": 1175,
+      "3/unknown": 149,
+      "2/light": 38,
+      "3/heavy": 341,
+      "4/unknown": 104,
+      "2/heavy": 10,
+      "2/unknown": 3
+    },
+    "weightDenominator": 6670,
+    "alignedEnding": {
+      "other": 10846,
+      "other/2010": 3057,
+      "affricate-an": 12,
+      "affricate-an/2010": 7,
+      "fricative-an": 6,
+      "fricative-an/2010": 4
+    },
+    "inferredCodaPair": {
+      "OC": 6576,
+      "CC": 1189,
+      "OO": 2569,
+      "CO": 530
+    },
+    "rootDenominator": 10864
+  },
+  "control/lexicon-bare/M": {
+    "secondaryWeights": {
+      "unknown": 1394,
+      "light": 2776,
+      "heavy": 2501
+    },
+    "secondaryBySlot": {
+      "4/unknown": 116,
+      "3/light": 950,
+      "1/heavy": 1089,
+      "1/light": 1798,
+      "3/heavy": 365,
+      "1/unknown": 1127,
+      "3/unknown": 147,
+      "4/heavy": 1036,
+      "2/heavy": 11,
+      "2/light": 28,
+      "2/unknown": 4
+    },
+    "weightDenominator": 6671,
+    "alignedEnding": {
+      "other": 10891,
+      "other/2010": 3092,
+      "affricate-an": 20,
+      "affricate-an/2010": 9,
+      "fricative-an": 8,
+      "fricative-an/2010": 5
+    },
+    "inferredCodaPair": {
+      "OO": 2646,
+      "OC": 6563,
+      "CC": 1171,
+      "CO": 539
+    },
+    "rootDenominator": 10919
+  },
+  "control/lexicon-default/M": {
+    "secondaryWeights": {
+      "unknown": 1388,
+      "light": 2725,
+      "heavy": 2594
+    },
+    "secondaryBySlot": {
+      "1/unknown": 1120,
+      "1/light": 1735,
+      "1/heavy": 1084,
+      "3/light": 956,
+      "4/heavy": 1173,
+      "3/unknown": 158,
+      "2/light": 34,
+      "3/heavy": 328,
+      "4/unknown": 106,
+      "2/unknown": 4,
+      "2/heavy": 9
+    },
+    "weightDenominator": 6707,
+    "alignedEnding": {
+      "other": 10845,
+      "other/2010": 3094,
+      "affricate-an": 13,
+      "affricate-an/2010": 7,
+      "fricative-an": 6,
+      "fricative-an/2010": 4
+    },
+    "inferredCodaPair": {
+      "OC": 6565,
+      "CC": 1200,
+      "OO": 2569,
+      "CO": 530
+    },
+    "rootDenominator": 10864
+  },
+  "production/lexicon-bare/N": {
+    "secondaryWeights": {
+      "unknown": 1345,
+      "light": 2478,
+      "heavy": 2485
+    },
+    "secondaryBySlot": {
+      "1/unknown": 1116,
+      "3/light": 815,
+      "1/light": 1662,
+      "3/heavy": 319,
+      "4/heavy": 1138,
+      "1/heavy": 1028,
+      "4/unknown": 104,
+      "3/unknown": 125,
+      "2/light": 1
+    },
+    "weightDenominator": 6308,
+    "alignedEnding": {
+      "other": 10889,
+      "other/2010": 2649,
+      "affricate-an": 21,
+      "affricate-an/2010": 7,
+      "fricative-an": 9,
+      "fricative-an/2010": 4
+    },
+    "inferredCodaPair": {
+      "OO": 2651,
+      "OC": 6565,
+      "CC": 1169,
+      "CO": 534
+    },
+    "rootDenominator": 10919
+  },
+  "production/lexicon-default/N": {
+    "secondaryWeights": {
+      "light": 2518,
+      "heavy": 2596,
+      "unknown": 1332
+    },
+    "secondaryBySlot": {
+      "3/light": 824,
+      "1/light": 1692,
+      "1/heavy": 1014,
+      "3/heavy": 283,
+      "1/unknown": 1089,
+      "4/heavy": 1298,
+      "4/unknown": 108,
+      "3/unknown": 135,
+      "2/light": 2,
+      "2/heavy": 1
+    },
+    "weightDenominator": 6446,
+    "alignedEnding": {
+      "other": 10844,
+      "other/2010": 2688,
+      "affricate-an": 13,
+      "affricate-an/2010": 6,
+      "fricative-an": 7,
+      "fricative-an/2010": 4
+    },
+    "inferredCodaPair": {
+      "OC": 6579,
+      "CC": 1186,
+      "OO": 2571,
+      "CO": 528
+    },
+    "rootDenominator": 10864
+  },
+  "control/lexicon-bare/N": {
+    "secondaryWeights": {
+      "unknown": 1336,
+      "light": 2465,
+      "heavy": 2521
+    },
+    "secondaryBySlot": {
+      "1/unknown": 1110,
+      "3/light": 798,
+      "1/light": 1666,
+      "3/heavy": 327,
+      "4/heavy": 1160,
+      "1/heavy": 1034,
+      "4/unknown": 97,
+      "3/unknown": 129,
+      "2/light": 1
+    },
+    "weightDenominator": 6322,
+    "alignedEnding": {
+      "other": 10889,
+      "other/2010": 2651,
+      "affricate-an": 21,
+      "affricate-an/2010": 7,
+      "fricative-an": 9,
+      "fricative-an/2010": 4
+    },
+    "inferredCodaPair": {
+      "OO": 2646,
+      "OC": 6563,
+      "CC": 1171,
+      "CO": 539
+    },
+    "rootDenominator": 10919
+  },
+  "control/lexicon-default/N": {
+    "secondaryWeights": {
+      "light": 2517,
+      "heavy": 2612,
+      "unknown": 1347
+    },
+    "secondaryBySlot": {
+      "3/light": 829,
+      "1/light": 1686,
+      "1/heavy": 1067,
+      "3/heavy": 284,
+      "1/unknown": 1094,
+      "4/heavy": 1260,
+      "4/unknown": 111,
+      "3/unknown": 142,
+      "2/light": 2,
+      "2/heavy": 1
+    },
+    "weightDenominator": 6476,
+    "alignedEnding": {
+      "other": 10843,
+      "other/2010": 2722,
+      "affricate-an": 14,
+      "affricate-an/2010": 6,
+      "fricative-an": 7,
+      "fricative-an/2010": 3
+    },
+    "inferredCodaPair": {
+      "OC": 6565,
+      "CC": 1200,
+      "OO": 2569,
+      "CO": 530
+    },
+    "rootDenominator": 10864
+  },
+  "production/lexicon-bare/O": {
+    "secondaryWeights": {
+      "unknown": 1348,
+      "light": 2505,
+      "heavy": 2499
+    },
+    "secondaryBySlot": {
+      "1/unknown": 1103,
+      "3/light": 834,
+      "1/light": 1670,
+      "3/heavy": 326,
+      "4/heavy": 1161,
+      "1/heavy": 1012,
+      "4/unknown": 107,
+      "3/unknown": 138,
+      "2/light": 1
+    },
+    "weightDenominator": 6352,
+    "alignedEnding": {
+      "other": 10889,
+      "other/2010": 2706,
+      "affricate-an": 21,
+      "affricate-an/2010": 7,
+      "fricative-an": 9,
+      "fricative-an/2010": 4
+    },
+    "inferredCodaPair": {
+      "OO": 2651,
+      "OC": 6568,
+      "CC": 1166,
+      "CO": 534
+    },
+    "rootDenominator": 10919
+  },
+  "production/lexicon-default/O": {
+    "secondaryWeights": {
+      "light": 2554,
+      "heavy": 2607,
+      "unknown": 1321
+    },
+    "secondaryBySlot": {
+      "3/light": 855,
+      "1/light": 1697,
+      "1/heavy": 990,
+      "3/heavy": 290,
+      "1/unknown": 1085,
+      "4/heavy": 1326,
+      "3/unknown": 136,
+      "4/unknown": 100,
+      "2/light": 2,
+      "2/heavy": 1
+    },
+    "weightDenominator": 6482,
+    "alignedEnding": {
+      "other": 10844,
+      "other/2010": 2738,
+      "affricate-an": 13,
+      "affricate-an/2010": 6,
+      "fricative-an": 7,
+      "fricative-an/2010": 4
+    },
+    "inferredCodaPair": {
+      "OC": 6580,
+      "CC": 1185,
+      "OO": 2572,
+      "CO": 527
+    },
+    "rootDenominator": 10864
+  },
+  "control/lexicon-bare/O": {
+    "secondaryWeights": {
+      "unknown": 1339,
+      "light": 2489,
+      "heavy": 2529
+    },
+    "secondaryBySlot": {
+      "1/unknown": 1098,
+      "3/light": 811,
+      "1/light": 1677,
+      "3/heavy": 331,
+      "4/heavy": 1175,
+      "1/heavy": 1023,
+      "4/unknown": 100,
+      "3/unknown": 141,
+      "2/light": 1
+    },
+    "weightDenominator": 6357,
+    "alignedEnding": {
+      "other": 10889,
+      "other/2010": 2715,
+      "affricate-an": 21,
+      "affricate-an/2010": 7,
+      "fricative-an": 9,
+      "fricative-an/2010": 4
+    },
+    "inferredCodaPair": {
+      "OO": 2646,
+      "OC": 6563,
+      "CC": 1171,
+      "CO": 539
+    },
+    "rootDenominator": 10919
+  },
+  "control/lexicon-default/O": {
+    "secondaryWeights": {
+      "light": 2560,
+      "heavy": 2619,
+      "unknown": 1337
+    },
+    "secondaryBySlot": {
+      "3/light": 866,
+      "1/light": 1692,
+      "1/heavy": 1046,
+      "3/heavy": 291,
+      "1/unknown": 1097,
+      "4/heavy": 1281,
+      "3/unknown": 143,
+      "4/unknown": 97,
+      "2/light": 2,
+      "2/heavy": 1
+    },
+    "weightDenominator": 6516,
+    "alignedEnding": {
+      "other": 10843,
+      "other/2010": 2780,
+      "affricate-an": 14,
+      "affricate-an/2010": 6,
+      "fricative-an": 7,
+      "fricative-an/2010": 3
+    },
+    "inferredCodaPair": {
+      "OC": 6565,
+      "CC": 1200,
+      "OO": 2569,
+      "CO": 530
+    },
+    "rootDenominator": 10864
+  },
+  "replication/production/lexicon-bare/A": {
+    "secondaryWeights": {
+      "light": 2708,
+      "unknown": 566,
+      "heavy": 899
+    },
+    "secondaryBySlot": {
+      "3/light": 1583,
+      "1/unknown": 218,
+      "2/light": 757,
+      "2/heavy": 211,
+      "3/heavy": 504,
+      "2/unknown": 129,
+      "1/light": 368,
+      "3/unknown": 219,
+      "1/heavy": 184
+    },
+    "weightDenominator": 4173,
+    "alignedEnding": {
+      "other": 10816,
+      "other/2010": 322,
+      "affricate-an": 13,
+      "fricative-an": 4
+    },
+    "inferredCodaPair": {
+      "OC": 6429,
+      "CC": 1172,
+      "OO": 2711,
+      "CO": 521
+    },
+    "rootDenominator": 10833
+  },
+  "replication/production/lexicon-default/A": {
+    "secondaryWeights": {
+      "heavy": 934,
+      "unknown": 583,
+      "light": 2582
+    },
+    "secondaryBySlot": {
+      "3/heavy": 517,
+      "3/unknown": 234,
+      "3/light": 1525,
+      "1/heavy": 171,
+      "2/light": 707,
+      "2/heavy": 246,
+      "1/unknown": 244,
+      "1/light": 350,
+      "2/unknown": 105
+    },
+    "weightDenominator": 4099,
+    "alignedEnding": {
+      "other": 10872,
+      "other/2010": 313,
+      "affricate-an": 13,
+      "fricative-an": 6
+    },
+    "inferredCodaPair": {
+      "CO": 520,
+      "OC": 6609,
+      "OO": 2648,
+      "CC": 1114
+    },
+    "rootDenominator": 10891
+  },
+  "replication/control/lexicon-bare/A": {
+    "secondaryWeights": {
+      "heavy": 925,
+      "light": 2680,
+      "unknown": 567
+    },
+    "secondaryBySlot": {
+      "1/heavy": 182,
+      "3/light": 1570,
+      "1/unknown": 223,
+      "2/light": 750,
+      "3/heavy": 522,
+      "2/unknown": 127,
+      "1/light": 360,
+      "2/heavy": 221,
+      "3/unknown": 217
+    },
+    "weightDenominator": 4172,
+    "alignedEnding": {
+      "other": 10813,
+      "other/2010": 321,
+      "affricate-an": 17,
+      "fricative-an": 3
+    },
+    "inferredCodaPair": {
+      "OC": 6387,
+      "CC": 1214,
+      "OO": 2705,
+      "CO": 527
+    },
+    "rootDenominator": 10833
+  },
+  "replication/control/lexicon-default/A": {
+    "secondaryWeights": {
+      "heavy": 951,
+      "unknown": 581,
+      "light": 2564
+    },
+    "secondaryBySlot": {
+      "3/heavy": 527,
+      "3/unknown": 241,
+      "3/light": 1515,
+      "1/heavy": 171,
+      "2/light": 693,
+      "1/unknown": 233,
+      "1/light": 356,
+      "2/unknown": 107,
+      "2/heavy": 253
+    },
+    "weightDenominator": 4096,
+    "alignedEnding": {
+      "other": 10870,
+      "other/2010": 310,
+      "affricate-an": 15,
+      "fricative-an": 6
+    },
+    "inferredCodaPair": {
+      "CO": 528,
+      "OC": 6599,
+      "OO": 2640,
+      "CC": 1124
+    },
+    "rootDenominator": 10891
+  },
+  "replication/production/lexicon-bare/B": {
+    "secondaryWeights": {
+      "light": 1626,
+      "heavy": 562,
+      "unknown": 343
+    },
+    "secondaryBySlot": {
+      "3/light": 924,
+      "1/heavy": 113,
+      "1/light": 244,
+      "2/light": 458,
+      "1/unknown": 131,
+      "3/heavy": 324,
+      "2/unknown": 65,
+      "3/unknown": 147,
+      "2/heavy": 125
+    },
+    "weightDenominator": 2531,
+    "alignedEnding": {
+      "other": 10813,
+      "other/2010": 212,
+      "affricate-an": 17,
+      "fricative-an": 3
+    },
+    "inferredCodaPair": {
+      "OC": 6428,
+      "CC": 1173,
+      "OO": 2710,
+      "CO": 522
+    },
+    "rootDenominator": 10833
+  },
+  "replication/production/lexicon-default/B": {
+    "secondaryWeights": {
+      "light": 1659,
+      "heavy": 563,
+      "unknown": 337
+    },
+    "secondaryBySlot": {
+      "3/light": 930,
+      "3/heavy": 289,
+      "1/unknown": 126,
+      "3/unknown": 140,
+      "1/heavy": 128,
+      "2/light": 486,
+      "2/heavy": 146,
+      "1/light": 243,
+      "2/unknown": 71
+    },
+    "weightDenominator": 2559,
+    "alignedEnding": {
+      "other": 10874,
+      "other/2010": 199,
+      "affricate-an": 11,
+      "fricative-an": 6,
+      "fricative-an/2010": 1
+    },
+    "inferredCodaPair": {
+      "CO": 522,
+      "OC": 6615,
+      "OO": 2646,
+      "CC": 1108
+    },
+    "rootDenominator": 10891
+  },
+  "replication/control/lexicon-bare/B": {
+    "secondaryWeights": {
+      "light": 1631,
+      "heavy": 571,
+      "unknown": 341
+    },
+    "secondaryBySlot": {
+      "3/light": 911,
+      "1/heavy": 119,
+      "1/light": 246,
+      "2/light": 474,
+      "3/heavy": 331,
+      "2/unknown": 61,
+      "3/unknown": 148,
+      "2/heavy": 121,
+      "1/unknown": 132
+    },
+    "weightDenominator": 2543,
+    "alignedEnding": {
+      "other": 10811,
+      "other/2010": 214,
+      "affricate-an": 19,
+      "fricative-an": 3,
+      "affricate-an/2010": 1
+    },
+    "inferredCodaPair": {
+      "OC": 6387,
+      "CC": 1214,
+      "OO": 2705,
+      "CO": 527
+    },
+    "rootDenominator": 10833
+  },
+  "replication/control/lexicon-default/B": {
+    "secondaryWeights": {
+      "light": 1637,
+      "heavy": 582,
+      "unknown": 335
+    },
+    "secondaryBySlot": {
+      "3/light": 922,
+      "3/heavy": 298,
+      "1/heavy": 133,
+      "1/unknown": 130,
+      "3/unknown": 132,
+      "2/light": 475,
+      "2/heavy": 151,
+      "1/light": 240,
+      "2/unknown": 73
+    },
+    "weightDenominator": 2554,
+    "alignedEnding": {
+      "other": 10871,
+      "other/2010": 206,
+      "affricate-an": 14,
+      "fricative-an": 6,
+      "fricative-an/2010": 1
+    },
+    "inferredCodaPair": {
+      "CO": 528,
+      "OC": 6599,
+      "OO": 2640,
+      "CC": 1124
+    },
+    "rootDenominator": 10891
+  },
+  "replication/production/lexicon-bare/C": {
+    "secondaryWeights": {
+      "light": 1653,
+      "heavy": 3305,
+      "unknown": 1320
+    },
+    "secondaryBySlot": {
+      "3/light": 900,
+      "3/heavy": 570,
+      "4/heavy": 1997,
+      "2/heavy": 363,
+      "1/light": 255,
+      "4/unknown": 665,
+      "1/heavy": 375,
+      "2/light": 498,
+      "3/unknown": 243,
+      "1/unknown": 260,
+      "2/unknown": 152
+    },
+    "weightDenominator": 6278,
+    "alignedEnding": {
+      "other": 10814,
+      "other/2010": 383,
+      "affricate-an": 16,
+      "fricative-an": 3
+    },
+    "inferredCodaPair": {
+      "OC": 6422,
+      "CC": 1179,
+      "OO": 2710,
+      "CO": 522
+    },
+    "rootDenominator": 10833
+  },
+  "replication/production/lexicon-default/C": {
+    "secondaryWeights": {
+      "unknown": 1342,
+      "heavy": 3669,
+      "light": 1709
+    },
+    "secondaryBySlot": {
+      "2/unknown": 133,
+      "4/heavy": 2423,
+      "4/unknown": 687,
+      "2/heavy": 367,
+      "3/light": 926,
+      "3/heavy": 514,
+      "1/heavy": 365,
+      "1/unknown": 281,
+      "3/unknown": 241,
+      "2/light": 518,
+      "1/light": 265
+    },
+    "weightDenominator": 6720,
+    "alignedEnding": {
+      "other": 10873,
+      "other/2010": 380,
+      "affricate-an": 12,
+      "fricative-an": 6
+    },
+    "inferredCodaPair": {
+      "CO": 525,
+      "OC": 6607,
+      "OO": 2643,
+      "CC": 1116
+    },
+    "rootDenominator": 10891
+  },
+  "replication/control/lexicon-bare/C": {
+    "secondaryWeights": {
+      "heavy": 3434,
+      "light": 1656,
+      "unknown": 1334
+    },
+    "secondaryBySlot": {
+      "4/heavy": 2102,
+      "3/heavy": 588,
+      "2/heavy": 356,
+      "3/light": 887,
+      "1/light": 259,
+      "4/unknown": 682,
+      "1/heavy": 388,
+      "2/light": 510,
+      "3/unknown": 248,
+      "1/unknown": 259,
+      "2/unknown": 145
+    },
+    "weightDenominator": 6424,
+    "alignedEnding": {
+      "other": 10812,
+      "other/2010": 392,
+      "affricate-an": 18,
+      "fricative-an": 3,
+      "affricate-an/2010": 1
+    },
+    "inferredCodaPair": {
+      "OC": 6385,
+      "CC": 1216,
+      "OO": 2704,
+      "CO": 528
+    },
+    "rootDenominator": 10833
+  },
+  "replication/control/lexicon-default/C": {
+    "secondaryWeights": {
+      "unknown": 1348,
+      "heavy": 3790,
+      "light": 1669
+    },
+    "secondaryBySlot": {
+      "2/unknown": 140,
+      "4/heavy": 2495,
+      "4/unknown": 691,
+      "2/heavy": 381,
+      "3/light": 911,
+      "3/heavy": 529,
+      "1/heavy": 385,
+      "1/unknown": 281,
+      "3/unknown": 236,
+      "2/light": 500,
+      "1/light": 258
+    },
+    "weightDenominator": 6807,
+    "alignedEnding": {
+      "other": 10870,
+      "other/2010": 397,
+      "affricate-an": 15,
+      "fricative-an": 6
+    },
+    "inferredCodaPair": {
+      "CO": 528,
+      "OC": 6599,
+      "OO": 2640,
+      "CC": 1124
+    },
+    "rootDenominator": 10891
+  },
+  "replication/production/lexicon-bare/O": {
+    "secondaryWeights": {
+      "light": 2594,
+      "unknown": 1312,
+      "heavy": 2474
+    },
+    "secondaryBySlot": {
+      "3/light": 872,
+      "1/unknown": 1082,
+      "4/heavy": 1122,
+      "1/heavy": 1044,
+      "1/light": 1721,
+      "3/heavy": 308,
+      "4/unknown": 87,
+      "3/unknown": 143,
+      "2/light": 1
+    },
+    "weightDenominator": 6380,
+    "alignedEnding": {
+      "other": 10816,
+      "other/2010": 2813,
+      "affricate-an": 14,
+      "fricative-an": 3,
+      "affricate-an/2010": 5
+    },
+    "inferredCodaPair": {
+      "OC": 6422,
+      "CC": 1179,
+      "OO": 2710,
+      "CO": 522
+    },
+    "rootDenominator": 10833
+  },
+  "replication/production/lexicon-default/O": {
+    "secondaryWeights": {
+      "heavy": 2544,
+      "light": 2545,
+      "unknown": 1359
+    },
+    "secondaryBySlot": {
+      "4/heavy": 1246,
+      "3/light": 860,
+      "1/unknown": 1122,
+      "1/heavy": 1016,
+      "1/light": 1684,
+      "3/heavy": 281,
+      "4/unknown": 110,
+      "3/unknown": 127,
+      "2/light": 1,
+      "2/heavy": 1
+    },
+    "weightDenominator": 6448,
+    "alignedEnding": {
+      "other": 10874,
+      "other/2010": 2777,
+      "affricate-an": 11,
+      "affricate-an/2010": 6,
+      "fricative-an": 6,
+      "fricative-an/2010": 1
+    },
+    "inferredCodaPair": {
+      "CO": 526,
+      "OC": 6609,
+      "OO": 2642,
+      "CC": 1114
+    },
+    "rootDenominator": 10891
+  },
+  "replication/control/lexicon-bare/O": {
+    "secondaryWeights": {
+      "heavy": 2497,
+      "unknown": 1328,
+      "light": 2555
+    },
+    "secondaryBySlot": {
+      "4/heavy": 1121,
+      "1/unknown": 1092,
+      "1/heavy": 1071,
+      "1/light": 1714,
+      "3/heavy": 305,
+      "3/light": 840,
+      "4/unknown": 91,
+      "3/unknown": 145,
+      "2/light": 1
+    },
+    "weightDenominator": 6380,
+    "alignedEnding": {
+      "other": 10812,
+      "other/2010": 2804,
+      "affricate-an": 18,
+      "affricate-an/2010": 8,
+      "fricative-an": 3
+    },
+    "inferredCodaPair": {
+      "OC": 6385,
+      "CC": 1216,
+      "OO": 2704,
+      "CO": 528
+    },
+    "rootDenominator": 10833
+  },
+  "replication/control/lexicon-default/O": {
+    "secondaryWeights": {
+      "heavy": 2553,
+      "light": 2549,
+      "unknown": 1337
+    },
+    "secondaryBySlot": {
+      "4/heavy": 1217,
+      "3/light": 851,
+      "1/unknown": 1104,
+      "1/heavy": 1044,
+      "1/light": 1697,
+      "3/heavy": 291,
+      "3/unknown": 130,
+      "4/unknown": 103,
+      "2/light": 1,
+      "2/heavy": 1
+    },
+    "weightDenominator": 6439,
+    "alignedEnding": {
+      "other": 10871,
+      "other/2010": 2816,
+      "affricate-an": 14,
+      "affricate-an/2010": 8,
+      "fricative-an": 6,
+      "fricative-an/2010": 1
+    },
+    "inferredCodaPair": {
+      "CO": 528,
+      "OC": 6599,
+      "OO": 2640,
+      "CC": 1124
+    },
+    "rootDenominator": 10891
+  }
+}

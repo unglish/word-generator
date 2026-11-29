@@ -1,0 +1,342 @@
+{
+  "control-lexicon-bare-1304238451": {
+    "C": {
+      "first": {
+        "slots": 21455,
+        "survived": 17905
+      },
+      "selected": {
+        "slots": 21455,
+        "survived": 18813
+      },
+      "all": {
+        "slots": 27007,
+        "survived": 22612
+      },
+      "affixedFirstWordsReplayed": 0
+    }
+  },
+  "control-lexicon-bare-1498885173": {
+    "C": {
+      "first": {
+        "slots": 21403,
+        "survived": 17812
+      },
+      "selected": {
+        "slots": 21403,
+        "survived": 18742
+      },
+      "all": {
+        "slots": 26844,
+        "survived": 22461
+      },
+      "affixedFirstWordsReplayed": 0
+    }
+  },
+  "control-lexicon-bare-1696751198": {
+    "C": {
+      "first": {
+        "slots": 21711,
+        "survived": 18052
+      },
+      "selected": {
+        "slots": 21711,
+        "survived": 19004
+      },
+      "all": {
+        "slots": 27175,
+        "survived": 22650
+      },
+      "affixedFirstWordsReplayed": 0
+    }
+  },
+  "control-lexicon-bare-2380207674": {
+    "C": {
+      "first": {
+        "slots": 21472,
+        "survived": 17865
+      },
+      "selected": {
+        "slots": 21472,
+        "survived": 18888
+      },
+      "all": {
+        "slots": 26939,
+        "survived": 22561
+      },
+      "affixedFirstWordsReplayed": 0
+    }
+  },
+  "control-lexicon-bare-772709128": {
+    "C": {
+      "first": {
+        "slots": 21520,
+        "survived": 17810
+      },
+      "selected": {
+        "slots": 21520,
+        "survived": 18740
+      },
+      "all": {
+        "slots": 27023,
+        "survived": 22437
+      },
+      "affixedFirstWordsReplayed": 0
+    }
+  },
+  "control-lexicon-default-101601885": {
+    "C": {
+      "first": {
+        "slots": 19060,
+        "survived": 16710
+      },
+      "selected": {
+        "slots": 21342,
+        "survived": 19314
+      },
+      "all": {
+        "slots": 24086,
+        "survived": 21162
+      },
+      "affixedFirstWordsReplayed": 4085
+    }
+  },
+  "control-lexicon-default-2089697863": {
+    "C": {
+      "first": {
+        "slots": 18979,
+        "survived": 16668
+      },
+      "selected": {
+        "slots": 21348,
+        "survived": 19370
+      },
+      "all": {
+        "slots": 24090,
+        "survived": 21217
+      },
+      "affixedFirstWordsReplayed": 4023
+    }
+  },
+  "control-lexicon-default-3921817393": {
+    "C": {
+      "first": {
+        "slots": 19208,
+        "survived": 16786
+      },
+      "selected": {
+        "slots": 21541,
+        "survived": 19470
+      },
+      "all": {
+        "slots": 24479,
+        "survived": 21443
+      },
+      "affixedFirstWordsReplayed": 4041
+    }
+  },
+  "control-lexicon-default-3948943232": {
+    "C": {
+      "first": {
+        "slots": 19154,
+        "survived": 16705
+      },
+      "selected": {
+        "slots": 21502,
+        "survived": 19419
+      },
+      "all": {
+        "slots": 24434,
+        "survived": 21370
+      },
+      "affixedFirstWordsReplayed": 3935
+    }
+  },
+  "control-lexicon-default-69212153": {
+    "C": {
+      "first": {
+        "slots": 19091,
+        "survived": 16726
+      },
+      "selected": {
+        "slots": 21485,
+        "survived": 19478
+      },
+      "all": {
+        "slots": 24347,
+        "survived": 21388
+      },
+      "affixedFirstWordsReplayed": 4019
+    }
+  },
+  "production-lexicon-bare-1304238451": {
+    "C": {
+      "first": {
+        "slots": 21455,
+        "survived": 17905
+      },
+      "selected": {
+        "slots": 21455,
+        "survived": 18914
+      },
+      "all": {
+        "slots": 42754,
+        "survived": 36411
+      },
+      "affixedFirstWordsReplayed": 0
+    }
+  },
+  "production-lexicon-bare-1498885173": {
+    "C": {
+      "first": {
+        "slots": 21403,
+        "survived": 17812
+      },
+      "selected": {
+        "slots": 21403,
+        "survived": 18846
+      },
+      "all": {
+        "slots": 43255,
+        "survived": 36858
+      },
+      "affixedFirstWordsReplayed": 0
+    }
+  },
+  "production-lexicon-bare-1696751198": {
+    "C": {
+      "first": {
+        "slots": 21711,
+        "survived": 18052
+      },
+      "selected": {
+        "slots": 21711,
+        "survived": 19099
+      },
+      "all": {
+        "slots": 44782,
+        "survived": 38067
+      },
+      "affixedFirstWordsReplayed": 0
+    }
+  },
+  "production-lexicon-bare-2380207674": {
+    "C": {
+      "first": {
+        "slots": 21472,
+        "survived": 17865
+      },
+      "selected": {
+        "slots": 21472,
+        "survived": 18991
+      },
+      "all": {
+        "slots": 43910,
+        "survived": 37506
+      },
+      "affixedFirstWordsReplayed": 0
+    }
+  },
+  "production-lexicon-bare-772709128": {
+    "C": {
+      "first": {
+        "slots": 21520,
+        "survived": 17810
+      },
+      "selected": {
+        "slots": 21520,
+        "survived": 18841
+      },
+      "all": {
+        "slots": 43135,
+        "survived": 36572
+      },
+      "affixedFirstWordsReplayed": 0
+    }
+  },
+  "production-lexicon-default-101601885": {
+    "C": {
+      "first": {
+        "slots": 16722,
+        "survived": 14463
+      },
+      "selected": {
+        "slots": 21342,
+        "survived": 19343
+      },
+      "all": {
+        "slots": 32310,
+        "survived": 28250
+      },
+      "affixedFirstWordsReplayed": 2757
+    }
+  },
+  "production-lexicon-default-2089697863": {
+    "C": {
+      "first": {
+        "slots": 16655,
+        "survived": 14447
+      },
+      "selected": {
+        "slots": 21348,
+        "survived": 19417
+      },
+      "all": {
+        "slots": 32426,
+        "survived": 28505
+      },
+      "affixedFirstWordsReplayed": 2727
+    }
+  },
+  "production-lexicon-default-3921817393": {
+    "C": {
+      "first": {
+        "slots": 16999,
+        "survived": 14665
+      },
+      "selected": {
+        "slots": 21541,
+        "survived": 19517
+      },
+      "all": {
+        "slots": 32801,
+        "survived": 28692
+      },
+      "affixedFirstWordsReplayed": 2796
+    }
+  },
+  "production-lexicon-default-3948943232": {
+    "C": {
+      "first": {
+        "slots": 17062,
+        "survived": 14705
+      },
+      "selected": {
+        "slots": 21502,
+        "survived": 19496
+      },
+      "all": {
+        "slots": 33249,
+        "survived": 29067
+      },
+      "affixedFirstWordsReplayed": 2763
+    }
+  },
+  "production-lexicon-default-69212153": {
+    "C": {
+      "first": {
+        "slots": 16777,
+        "survived": 14508
+      },
+      "selected": {
+        "slots": 21485,
+        "survived": 19564
+      },
+      "all": {
+        "slots": 33143,
+        "survived": 29088
+      },
+      "affixedFirstWordsReplayed": 2736
+    }
+  }
+}

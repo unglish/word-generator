@@ -1,0 +1,12 @@
+dfda695bcf1136eea73f3db3594550d8365df9d7605ff6428b43e38330cbffd4  PROTOCOL.md
+0076eeb0b3a0d421f31de7d332df683d69b61113cbc4be9120c503e6a0f42545  register-seeds.py
+17cd3fbb05b1552bb9afb615b972194f98e379750173d4e0ecd6282fcd809715  seed-digests.json
+47449323972b4b3bf550a94c8716a3d74a1eb60eaaf30c3b4077b254370ac4b5  ../x5-rhythm/topup-fit.json
+5f1b903c0cbfc7120599c8a6d0c56bfc0b927e88290e0b7dbd2b238e0ec63094  ../x5-rhythm/implementation.patch
+ab080bf9b2cd4abec8fc1cff9463aebcec417af32811e2bd493916cd563e675c  ../x5-local/inputs/mapped-roots.jsonl.gz
+aced3167055cb601ddee0ca6e90c268e18742e5e698f940c0cecdaa1d9783972  ../x5-local/results/fits/fold-0.json
+537988e17c19fe6fb1f94c226f4534056b5e5f712670fe1d9d1163f9838ddf13  ../x5-local/results/fits/fold-1.json
+cf26d2b25648205b38095c3c0555791be9da9b0747b752295b027b7bfc14e5c6  ../x5-local/results/fits/fold-2.json
+b061fdba1797e0be70e3167cf43de4a3fb8a353dc42d448347f6ed359e3f8f65  ../x5-local/results/fits/fold-3.json
+66cba5e4f8e4fb601d311325ee16c4c50fbb461efdf6fb90a935e7deedce9e49  ../x5-local/results/fits/fold-4.json
+3722012e9fdbef005722beb5805f7f2c2ebf297a780368f51576444b6c01dd32  ../x5-local/results/fits/fold-5.json

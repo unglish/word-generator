@@ -1,0 +1,87 @@
+{
+  "ranking": [
+    "O"
+  ],
+  "arms": {
+    "J": {
+      "passes": false,
+      "failedGates": {
+        "control/lexicon-bare": [],
+        "control/lexicon-default": [],
+        "production/lexicon-bare": [
+          "fourOnlyNI",
+          "rhythm"
+        ],
+        "production/lexicon-default": [
+          "quality",
+          "fourOnlyNI"
+        ]
+      }
+    },
+    "E": {
+      "passes": false,
+      "failedGates": {
+        "control/lexicon-bare": [],
+        "control/lexicon-default": [],
+        "production/lexicon-bare": [
+          "fourOnlyNI",
+          "rhythm"
+        ],
+        "production/lexicon-default": [
+          "quality",
+          "fourOnlyNI"
+        ]
+      }
+    },
+    "L": {
+      "passes": false,
+      "failedGates": {
+        "control/lexicon-bare": [],
+        "control/lexicon-default": [
+          "scoreCoverage"
+        ],
+        "production/lexicon-bare": [
+          "fourOnlyNI",
+          "rhythm"
+        ],
+        "production/lexicon-default": [
+          "quality",
+          "fourOnlyNI"
+        ]
+      }
+    },
+    "M": {
+      "passes": false,
+      "failedGates": {
+        "control/lexicon-bare": [],
+        "control/lexicon-default": [],
+        "production/lexicon-bare": [
+          "fourOnlyNI"
+        ],
+        "production/lexicon-default": [
+          "fourOnlyNI"
+        ]
+      }
+    },
+    "N": {
+      "passes": false,
+      "failedGates": {
+        "control/lexicon-bare": [],
+        "control/lexicon-default": [],
+        "production/lexicon-bare": [
+          "rhythm"
+        ],
+        "production/lexicon-default": []
+      }
+    },
+    "O": {
+      "passes": true,
+      "failedGates": {
+        "control/lexicon-bare": [],
+        "control/lexicon-default": [],
+        "production/lexicon-bare": [],
+        "production/lexicon-default": []
+      }
+    }
+  }
+}

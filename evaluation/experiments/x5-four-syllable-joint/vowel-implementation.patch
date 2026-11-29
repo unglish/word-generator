@@ -1,0 +1,1129 @@
+diff --git a/src/core/experimental-root-stress.ts b/src/core/experimental-root-stress.ts
+index 58472446..59b43f94 100644
+--- a/src/core/experimental-root-stress.ts
++++ b/src/core/experimental-root-stress.ts
+@@ -1,6 +1,7 @@
+ import type { LanguageConfig } from "../config/language.js";
+ import type { GenerationMode, Phoneme, Syllable, SyllableShapePlan } from "../types.js";
+ import type { RNG } from "../utils/random.js";
++import type { NonBareMorphologyPlan } from "./morphology/plan.js";
+ import type { TraceCollector } from "./trace.js";
+ 
+ export type StressTemplate = readonly Syllable["stress"][];
+@@ -14,12 +15,17 @@ export interface SecondaryPlacementInput {
+   syllables: readonly Syllable[];
+   rand: RNG;
+ }
++export interface ContourPlacementInput extends SecondaryPlacementInput {
++  previous: StressTemplate | undefined;
++  affixes: NonBareMorphologyPlan | undefined;
++}
++export type PlaceContour = (input: ContourPlacementInput) => StressTemplate | undefined;
+ export type PlaceSecondary = (input: SecondaryPlacementInput) => readonly number[];
+ 
+ export type ExperimentalStress =
+   | { kind: "legacy" }
+   | { kind: "late"; sample: SampleStress }
+-  | { kind: "early"; sample: SampleStress; secondary: boolean; minimumSecondaryLength?: number; closedOnly?: boolean; rhythm?: { phase: "before-alternation" | "after-alternation"; place: PlaceSecondary } };
++  | { kind: "early"; sample: SampleStress; secondary: boolean; minimumSecondaryLength?: number; closedOnly?: boolean; jointFour?: SampleStress; lateFour?: PlaceContour; rhythm?: { phase: "before-alternation" | "after-alternation"; place: PlaceSecondary } };
+ 
+ export interface NucleusEligibility {
+   banned: ReadonlySet<string>;
+diff --git a/src/core/generate.ts b/src/core/generate.ts
+index 39200f8c..5f21d669 100644
+--- a/src/core/generate.ts
++++ b/src/core/generate.ts
+@@ -1090,9 +1090,13 @@ function runPipeline(
+     throw new Error(`Top-down syllable plan mismatch: expected ${context.syllableCount}, got ${plans.length}`);
+   }
+   const raw: SyllableSnapshot[] | undefined = stress && t ? [] : undefined;
++  const fourSyllableLexiconRoot = stress?.kind === "early" && mode === "lexicon" && plans.length === 4;
++  const jointFour = fourSyllableLexiconRoot ? stress.jointFour : undefined;
++  const lateFour = fourSyllableLexiconRoot ? stress.lateFour : undefined;
++  let placedLateContour = false;
+   const sample = () => {
+     if (!stress || stress.kind === "legacy") return undefined;
+-    const template = stress.sample({ mode, plans, rand: context.streams("assign_stress") });
++    const template = (jointFour ?? stress.sample)({ mode, plans, rand: context.streams("assign_stress") });
+     if (template && !hasCompleteStressTemplate(template, plans.length)) {
+       throw new Error("Incomplete X2 stress template");
+     }
+@@ -1104,7 +1108,7 @@ function runPipeline(
+       if (stress.closedOnly && !plans[slot].codaLength) return undefined;
+       const mark = earlyTemplate[slot];
+       const banned = mark === "ˈ" ? rt.primaryNucleusBan
+-        : mark === "ˌ" && stress.secondary && plans.length >= (stress.minimumSecondaryLength ?? 1)
++        : mark === "ˌ" && (jointFour || (stress.secondary && plans.length >= (stress.minimumSecondaryLength ?? 1)))
+           ? rt.secondaryNucleusBan : undefined;
+       if (!banned?.size) return undefined;
+       return {
+@@ -1156,7 +1160,13 @@ function runPipeline(
+   );
+   inStage(context, "assign_stress", () =>
+     traceStage(t, "applyStress", word, () => {
+-      const template = stress?.kind === "late" ? sample() : earlyTemplate;
++      const contour = lateFour?.({ syllables: word.syllables, rand: context.rand, previous: earlyTemplate, affixes });
++      if (contour && !hasCompleteStressTemplate(contour, plans.length)) {
++        throw new Error("Incomplete X2 late stress contour");
++      }
++      placedLateContour = contour !== undefined;
++      const template = contour ?? (stress?.kind === "late" ? sample() : earlyTemplate);
++      if (lateFour && !contour) t?.recordRepair("x2LateContour/unsupported", "", "", "");
+       if (!template) {
+         if (stress && stress.kind !== "legacy") t?.recordRepair("x2Template/unsupported", "", "", "");
+         applyStress(context, stressRules);
+@@ -1172,7 +1182,7 @@ function runPipeline(
+       repairRootNuclei(context, rt.nucleusRepair);
+       clearBannedSecondaryStress(context, stressRules.nucleus);
+     });
+-    const rhythm = stress?.kind === "early" ? stress.rhythm : undefined;
++    const rhythm = stress?.kind === "early" && !jointFour && !placedLateContour ? stress.rhythm : undefined;
+     const placeSecondary = () => {
+       if (!rhythm || !rhythmRand) return;
+       traceStage(t, "x2SecondaryPlacement", word, () => {
+diff --git a/evaluation/x2/attempt-audit.ts b/evaluation/x2/attempt-audit.ts
+new file mode 100644
+index 00000000..fef37be7
+--- /dev/null
++++ b/evaluation/x2/attempt-audit.ts
+@@ -0,0 +1,41 @@
++import assert from "node:assert/strict";
++import type { AttemptObservation } from "../../src/core/experimental-root-stress.js";
++import type { SyllableSnapshot } from "../../src/core/trace.js";
++import type { LanguageConfig } from "../../src/config/language.js";
++import { add, createRootPolicyAudit } from "./rime-audit.js";
++
++const equal = (a: string[], b: string[]) => a.length === b.length && a.every((value, i) => value === b[i]);
++export const wholeRimeEqual = (a: SyllableSnapshot, b: SyllableSnapshot) =>
++  equal(a.nucleus, b.nucleus) && equal(a.coda, b.coda);
++export const phonologicalStress = (s: SyllableSnapshot[]) => s.map(slot => slot.stress ?? ".").join("");
++
++export function inspect(proposal: AttemptObservation) {
++  const stages = new Map(proposal.trace.stages.map(stage => [stage.name, stage]));
++  const raw = stages.get("rawRootSelection")?.after;
++  const stressed = stages.get("applyStress")?.after;
++  assert(raw && stressed);
++  return { stages, raw, stressed, template: phonologicalStress(stressed), ...proposal };
++}
++
++export function createAttemptAudit(config: LanguageConfig) {
++  const violations = createRootPolicyAudit(config);
++  return (proposal: ReturnType<typeof inspect>, counts: Record<string, number>, scope: string) => {
++    const { stages, raw, trace } = proposal;
++    add(counts, `${scope}/attempts`);
++    const retained = new Set(raw.map((_, i) => i));
++    for (const [name, stage] of stages) {
++      if (name === "assembleMorphology" || name === "repairFinalStressedNuclei") continue;
++      if (name === "generatePronunciation" && stages.has("assembleMorphology")) continue;
++      const root = name === "generatePronunciation" ? stage.after : name === "generateWrittenForm" ? stage.before : stage.after;
++      if (root.length !== raw.length) continue; // Affixed surface belongs to the selected retained projection.
++      add(counts, `${scope}/${name}/slots`, raw.length);
++      for (const [i, slot] of root.entries()) {
++        if (wholeRimeEqual(raw[i], slot)) add(counts, `${scope}/${name}/survived`);
++        else if (retained.delete(i)) add(counts, `${scope}/first-change/${name}`);
++        for (const violation of violations(root, i)) add(counts, `${scope}/${name}/${violation}`);
++      }
++    }
++    for (const { rule } of trace.repairs) add(counts, `${scope}/repair/${rule}`);
++    for (const { event } of trace.structural) add(counts, `${scope}/structural/${event}`);
++  };
++}
+diff --git a/evaluation/x2/joint-fit.ts b/evaluation/x2/joint-fit.ts
+new file mode 100644
+index 00000000..1e973369
+--- /dev/null
++++ b/evaluation/x2/joint-fit.ts
+@@ -0,0 +1,43 @@
++import assert from "node:assert/strict";
++import { writeFile } from "node:fs/promises";
++import { inferSyllables } from "../corpus/syllabified-reference.js";
++import { alignedEnding, contourOf, countContour, dictionary, endingShape, foldOf } from "./joint-reference.js";
++import { add } from "./rime-audit.js";
++
++const [, , input, out] = process.argv;
++assert(input && out);
++const { roots, digest, inventory } = await dictionary(input);
++const distributions: Record<string, Record<string, number>> = {};
++const counts: Record<string, number> = {};
++const counterexamples: Record<string, unknown> = {};
++const support: Record<string, number> = {};
++for (const row of roots) {
++  const { phones } = row;
++  const split = inferSyllables(phones, "audited-min3", inventory);
++  assert.deepEqual(split, row.splits["audited-min3"]);
++  const fold = foldOf(phones);
++  const spelling = row.source.spelling;
++  const tion = spelling.endsWith("tion") ? "tion" : "other-spelling";
++  countContour(counts, "all", split, phones);
++  countContour(counts, "fold" + fold, split, phones);
++  if (split.status === "unavailable" || split.syllables.length !== 4) continue;
++  countContour(counts, tion, split, phones);
++  const contour = contourOf(split, phones);
++  const ordinary = contour.split("1").length === 2 && contour.split("2").length <= 2;
++  const ending = alignedEnding(split, phones);
++  const shape = endingShape(split.syllables.map(s => ({ codaLength: s.coda.length })));
++  add(support, [fold, tion, ending, shape, contour].join("/"));
++  if ((tion === "tion") !== (ending === "fricative-an") || !ordinary) {
++    const key = `${tion}/${ending}/${ordinary}`;
++    counterexamples[key] ??= { spelling, phones, split, contour };
++  }
++  if (fold === 0 || !ordinary) continue;
++  for (const key of ["pooled", shape]) add(distributions[key] ??= {}, contour);
++}
++assert.equal(Object.keys(distributions.pooled).length, 14);
++const pooledN = Object.values(distributions.pooled).reduce((a,b) => a+b, 0);
++const tables = Object.fromEntries(Object.entries(distributions).map(([name, distribution]) =>
++  [name, Object.entries(distributions.pooled).sort().map(([contour, pooled]) =>
++    [contour, name === "pooled" ? pooled : (distribution[contour] ?? 0) + 32 * pooled / pooledN])]));
++await writeFile(out, JSON.stringify({ revision: "a51eecf46ab7fdc4a9f7937069600e85dc5d0c9d",
++  referenceSHA256: digest, excludedDictionaryFold: 0, distributions, tables, counts, support, counterexamples }, null, 2) + "\n", { flag: "wx" });
+diff --git a/evaluation/x2/joint-reference.ts b/evaluation/x2/joint-reference.ts
+new file mode 100644
+index 00000000..e92f6721
+--- /dev/null
++++ b/evaluation/x2/joint-reference.ts
+@@ -0,0 +1,89 @@
++import assert from "node:assert/strict";
++import { readFile } from "node:fs/promises";
++import { gunzipSync } from "node:zlib";
++import { cmuLegacyEnglishAdapter, type MappedPhone } from "../corpus/variety-adapter.js";
++import { inferSyllables, onsetInventories, type Syllabification } from "../corpus/syllabified-reference.js";
++import { foldFor } from "../quality/uci/scorer.js";
++import { sha256 } from "../quality/uci/reference.js";
++import { englishConfig } from "../../src/index.js";
++import { add } from "./rime-audit.js";
++
++interface DictionaryRow {
++  source: { spelling: string };
++  surfaces: { spelling: string }[];
++  phones: MappedPhone[];
++  splits: { "audited-min3": Syllabification };
++}
++
++type EndingSlot = { codaLength: number };
++export const endingShape = (slots: readonly EndingSlot[]) =>
++  slots.slice(-2).map(s => s.codaLength ? "C" : "O").join("");
++
++export async function dictionary(path: string) {
++  const mapped = gunzipSync(await readFile(path + "/mapped-roots.jsonl.gz"));
++  const manifest = JSON.parse(await readFile(path + "/x5-manifest.json", "utf8"));
++  const digest = sha256(mapped);
++  assert.equal(digest, manifest.files["mapped-roots.jsonl"]);
++  const roots: DictionaryRow[] = mapped.toString().trimEnd().split("\n").map(line => JSON.parse(line));
++  assert.equal(roots.length, 20851);
++  assert.equal(new Set(roots.map(row => row.source.spelling)).size, roots.length);
++  assert.equal(roots.reduce((n, row) => n + row.surfaces.length, 0), 42670);
++  const inventory = onsetInventories([], roots.map(row => row.phones), () => {
++    throw new Error("Expected audited-min3 inventory");
++  });
++  return { roots, digest, inventory };
++}
++
++export const foldOf = (phones: MappedPhone[]) => foldFor(phones.map(p => p.comparison ?? p.raw), {
++  algorithm: "sha256-first-u64be-mod", encoding: "json-string-array-v1", count: 5,
++});
++
++export const contourOf = (split: Extract<Syllabification, {status: "inferred" | "supplied"}>, phones: MappedPhone[]) =>
++  split.syllables.map(s => {
++    const marks = new Set(s.nucleus.map(i => phones[i].stress));
++    return marks.has(1) ? "1" : marks.has(2) ? "2" : "0";
++  }).join("");
++
++export function alignedEnding(split: Syllabification, phones: MappedPhone[]) {
++  if (split.status === "unavailable") return "unavailable";
++  const tail = split.syllables.at(-1);
++  if (!tail) return "unavailable";
++  const { onset, nucleus, coda } = tail;
++  if (onset.length !== 1 || nucleus.length !== 1 || coda.length !== 1) return "other";
++  const [head, vowel, end] = [onset[0], nucleus[0], coda[0]].map(i => phones[i].comparison);
++  if (end !== "N" || (vowel !== "AH" && vowel !== "IH")) return "other";
++  if (head === "SH" || head === "ZH") return "fricative-an";
++  if (head === "CH" || head === "JH") return "affricate-an";
++  return "other";
++}
++
++const quantities = new Map(englishConfig.phonemes.map(phone => [phone.sound, phone.nuclearQuantity?.moras]));
++export function countContour(counts: Record<string, number>, label: string, split: Syllabification, phones: MappedPhone[]) {
++  if (split.status === "unavailable") {
++    add(counts, label + "/unavailable/" + split.reason);
++    return;
++  }
++  const contour = contourOf(split, phones);
++  const prefix = label + "/" + contour.length;
++  add(counts, prefix + "/contour/" + contour);
++  if (contour.length !== 4) return;
++  const ending = alignedEnding(split, phones);
++  add(counts, prefix + "/ending/" + ending + "/" + contour);
++  const shape = endingShape(split.syllables.map(s => ({ codaLength: s.coda.length })));
++  add(counts, prefix + "/shape/" + shape + "/" + contour);
++  for (const [i, syllable] of split.syllables.entries()) {
++    if (contour[i] !== "2") continue;
++    const moras = syllable.nucleus.map(index => {
++      const fit = phones[index].fit;
++      return fit.status === "permitted" ? quantities.get(fit.sound) : undefined;
++    });
++    const weight = syllable.coda.length || moras.reduce<number>((n, q) => n + (q ?? 0), 0) >= 2
++      ? "heavy" : moras.every(m => m !== undefined) ? "light" : "unknown";
++    add(counts, prefix + "/secondaryWeight/" + (i + 1) + "/" + weight);
++  }
++}
++
++export const inferRoot = (word: Parameters<typeof cmuLegacyEnglishAdapter.mapGenerated>[0], inventory: Awaited<ReturnType<typeof dictionary>>["inventory"]) => {
++  const phones = cmuLegacyEnglishAdapter.mapGenerated(word);
++  return { phones, inferred: inferSyllables(phones, "audited-min3", inventory) };
++};
+diff --git a/evaluation/x2/joint-run.ts b/evaluation/x2/joint-run.ts
+new file mode 100644
+index 00000000..9cc34055
+--- /dev/null
++++ b/evaluation/x2/joint-run.ts
+@@ -0,0 +1,281 @@
++import assert from "node:assert/strict";
++import { readFile, writeFile } from "node:fs/promises";
++import { gzipSync } from "node:zlib";
++import { isDeepStrictEqual } from "node:util";
++import { createGenerator, createSeededRng } from "../../src/index.js";
++import { withExperimentalRootStress, type AttemptObservation } from "../../src/core/experimental-root-stress.js";
++import { snapshotSyllable } from "../../src/core/trace.js";
++import type { Word, WordGenerationOptions } from "../../src/types.js";
++import { suppliedSyllables } from "../corpus/syllabified-reference.js";
++import { loadSurfaceScorer, projectSurface } from "../quality/uci/reference.js";
++import { profiles, targets } from "./config.js";
++import { add, createRootPolicyAudit } from "./rime-audit.js";
++import { inspect, wholeRimeEqual } from "./attempt-audit.js";
++import { alignedEnding, countContour, contourOf, dictionary, endingShape, inferRoot } from "./joint-reference.js";
++import { jointStrategies, labels as registered } from "./joint-strategies.js";
++
++const [, , input, fit, seedPath, blockArg, out, command, profileArg, targetArg] = process.argv;
++assert(input && fit && seedPath && blockArg && out);
++const block = Number(blockArg);
++const count = command === "benchmark" ? 10000 : 12000;
++const seeds: Record<string, number[]> = JSON.parse(await readFile(seedPath, "utf8"));
++const variants = await jointStrategies(fit);
++const requested = process.env.X2_JOINT_ARMS;
++const labels = registered.filter(arm => "ABC".includes(arm) || (requested ?? "JE").includes(arm));
++const { inventory } = await dictionary(input);
++const reference = await loadSurfaceScorer();
++
++function byKey(key: string, trace: boolean): WordGenerationOptions {
++  assert(/^[a-f0-9]{16}$/.test(key));
++  const rolls = [key.slice(0, 8), key.slice(8)].map(v => Number.parseInt(v, 16) / 2 ** 32);
++  return { trace, rand: () => {
++    const next = rolls.shift();
++    assert(next !== undefined);
++    return next;
++  } };
++}
++
++const phonological = (slots: readonly {stress?: "ˈ" | "ˌ"}[]) =>
++  slots.map(s => s.stress === "ˈ" ? "1" : s.stress === "ˌ" ? "2" : "0").join("");
++
++function recordChecksum(hash: number, word: Word) {
++  const value = word.written.clean + "/" + word.pronunciation;
++  for (let i = 0; i < value.length; i++) hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
++  return Math.imul(hash ^ 255, 16777619);
++}
++
++const benchmark = [];
++for (const [target, config] of Object.entries(targets).filter(([cell]) => !targetArg || cell === targetArg)) {
++  const audit = createRootPolicyAudit(config);
++  for (const profile of profiles.filter(p => !profileArg || p.id === profileArg)) {
++    const seed = seeds[profile.id][block];
++    assert(Number.isInteger(seed));
++    const id = `${target}-${profile.id}-${block}`;
++    const arms = labels.map(arm => {
++      const attempts: AttemptObservation[] = [];
++      const gen = createGenerator(withExperimentalRootStress(config, {
++        stress: variants[arm], observeAttempt: attempt => attempts.push(attempt),
++      }));
++      return { arm, gen, rand: createSeededRng(seed), attempts,
++        counts: {} as Record<string, number>, written: new Set<string>(), ipa: new Set<string>(),
++        checksum: 2166136261, benchmarkChecksum: 2166136261 };
++    });
++    if (command === "benchmark") {
++      for (const { gen } of arms) {
++        const warm = { ...profile.options, rand: createSeededRng(seed ^ 0xfa7e490d) };
++        for (let i = 0; i < 1000; i++) gen.generateWord(warm);
++      }
++      for (let position = 0; position < arms.length; position++) {
++        const { arm, gen, rand } = arms[(position + block) % arms.length];
++        const options = { ...profile.options, rand };
++        let checksum = 2166136261;
++        const started = performance.now();
++        for (let draw = 0; draw < count; draw++) checksum = recordChecksum(checksum, gen.generateWord(options));
++        const duration = performance.now() - started;
++        benchmark.push({ target, profile: profile.id, arm, position, seed, block, checksum, wps: count * 1000 / duration });
++      }
++      console.log("timed", id);
++      continue;
++    }
++    const pairs: Record<string, {n: number; delta: number; wins: number; ties: number; losses: number}> = {};
++    const witnesses: Record<string, unknown> = {};
++    const rows: string[] = [];
++    for (let draw = 0; draw < count; draw++) {
++      const records = arms.map(arm => {
++        const { gen, rand, counts, attempts } = arm;
++        const word = gen.generateWord({ ...profile.options, trace: true, rand });
++        const { trace, lexical } = word;
++        assert(trace?.selection && trace.random && lexical);
++        const { selection } = trace;
++        const selected = selection.selectedAttempt;
++        assert.equal(attempts.length, selection.attemptsExecuted);
++        const winner = inspect(attempts[selected]);
++        const writer = winner.stages.get("generateWrittenForm")?.before;
++        const surface = winner.stages.get("generatePronunciation")?.after;
++        assert(writer && surface);
++        assert.equal(phonological(writer), phonological(lexical.root));
++        const length = writer.length;
++        const suffixResolution = trace.morphology?.realization?.suffix?.resolved;
++        const suffixPart = trace.morphology?.realization?.emittedParts?.find(p => p.role === "suffix");
++        const attached = trace.summary.morphologyApplied;
++        const scope = attached ? "affixed" : "bare";
++        const suffix = suffixPart?.text ?? suffixResolution?.written;
++        assert(writer.every((slot, index) => !slot.stress ||
++          !audit(writer, index).some(v => v === "secondary" || v === "primary")), trace.random.key);
++        add(counts, "length/" + length);
++        add(counts, "returnedLength/" + surface.length);
++        add(counts, "length/" + length + "/letters", word.written.clean.length);
++        add(counts, "length/" + length + "/rootLetters", selection.selected.letters);
++        add(counts, "length/" + length + "/phonemes", selection.selected.phonemes);
++        add(counts, "length/" + length + "/executed", attempts.length);
++        add(counts, "length/" + length + "/winner/" + selected);
++        add(counts, "length/" + length + "/accepted/" + (selection.acceptedBy ?? "fallback"));
++        add(counts, "attempts/executed", attempts.length);
++        let spelled = 0;
++        for (const attempt of attempts) {
++          const written = attempt.trace.stages.find(stage => stage.name === "generateWrittenForm");
++          if (written) {
++            spelled++;
++            add(counts, "attempt/writer");
++            for (const [slot, s] of written.before.entries()) for (const rule of audit(written.before, slot)) {
++              if (rule !== "edge") add(counts, "writer/unaccounted/" + rule);
++              else {
++                const assembled = attempt.trace.stages.find(stage => stage.name === "repairFinalStressedNuclei");
++                const explanation = attempt.trace.repairs.some(r => r.rule === "repairFinalStressedNuclei"
++                  && r.nucleusReplacement?.syllableIndex === slot && s.nucleus.includes(r.after));
++                add(counts, assembled && explanation ? "writer/assembled-edge" : "writer/unaccounted/edge");
++              }
++            }
++          }
++          if (attempt.trace.stages.some(stage => stage.name === "generatePronunciation")) add(counts, "attempt/surface");
++          for (const { rule } of attempt.trace.repairs) add(counts, "attempt/repair/" + rule);
++        }
++        assert.equal(spelled, selection.proposedLengths.reduce((n, x) => n + x.count, 0));
++        const pruned = selection.prunedLengths.reduce((n, x) => n + x.count, 0);
++        assert.equal(attempts.length, spelled + pruned);
++        add(counts, "attempts/pruned", pruned);
++        const rawAttempts = length === 4 ? attempts.map(attempt =>
++          attempt.trace.stages.find(stage => stage.name === "rawRootSelection")?.after) : undefined;
++        attempts.length = 0;
++        const start = lexical.rootSyllableStart;
++        const strict = surface.slice(start, start + length);
++        const trim = (side: "prefix" | "suffix") => {
++          const resolved = trace.morphology?.realization?.[side]?.resolved;
++          return resolved?.syllableCount === 0
++            ? resolved.syllables?.length
++              ? resolved.syllables.reduce((n, s) => n + s.onset.length + s.nucleus.length + s.coda.length, 0)
++              : resolved.phonemes.length
++            : 0;
++        };
++        const prefixPhones = trim("prefix");
++        const suffixPhones = trim("suffix");
++        const retained = strict.map((s, i) => i === length - 1 && suffixPhones
++          ? { ...s, coda: s.coda.slice(0, -suffixPhones) } : s);
++        add(counts, "rime/slots", length);
++        add(counts, "rime/" + length + "/slots", length);
++        for (const [stage, slots] of [["writer", writer], ["surface", retained], ["surfaceStrict", strict]] as const) {
++          const same = slots.filter((s, i) => wholeRimeEqual(s, winner.raw[i])).length;
++          add(counts, "rime/" + stage + "/same", same);
++          add(counts, "rime/" + length + "/" + stage + "/same", same);
++        }
++        const rootWord = { syllables: lexical.root };
++        const root = inferRoot(rootWord, inventory);
++        countContour(counts, "inferred", root.inferred, root.phones);
++        countContour(counts, "inferred-" + scope, root.inferred, root.phones);
++        const rootSupplied = suppliedSyllables(rootWord);
++        countContour(counts, "supplied", rootSupplied, root.phones);
++        const contour = phonological(writer);
++        const stressStage = winner.stages.get("applyStress")?.after;
++        assert(stressStage);
++        const plan = endingShape(winner.plans);
++        const actual = alignedEnding(root.inferred, root.phones);
++        const withTion = word.written.clean.endsWith("tion");
++        if (length === 4) {
++          for (const name of ["applyStress", "repairStressedNuclei", "repairNucleusWordPositions",
++            "alternateUnstressedRootNuclei", "x2SecondaryPlacement", "generateWrittenForm"]) {
++            const stage = winner.stages.get(name);
++            if (stage) add(counts, `rootStage/${name}/${phonological(stage.after)}`);
++          }
++          const pre = endingShape(stressStage.map(s => ({ codaLength: s.coda.length })));
++          const end = endingShape(writer.map(s => ({ codaLength: s.coda.length })));
++          add(counts, `shapeTransition/${plan}/${pre}/${end}`);
++          add(counts, `fourRootEnding/${scope}/${withTion ? "tion" : "other-spelling"}/${actual}/${contour}`);
++        }
++        const surfaceContour = phonological(surface);
++        if (surface.length === 4) {
++          const surfaceProjection = inferRoot(word, inventory);
++          countContour(counts, "returned-" + scope, suppliedSyllables(word), surfaceProjection.phones);
++          countContour(counts, "returned-inferred-" + scope, surfaceProjection.inferred, surfaceProjection.phones);
++          add(counts, `fourReturned/${suffix ?? (attached ? "prefix-only" : "bare")}/${length}/${surfaceContour}`);
++        }
++        if (draw === 9999) arm.benchmarkChecksum = recordChecksum(arm.checksum, word);
++        arm.checksum = recordChecksum(arm.checksum, word);
++        arm.written.add(word.written.clean);
++        arm.ipa.add(word.pronunciation);
++        const projected = projectSurface(word);
++        const bi = projected.kind === "projected" ? reference.scorer.score(projected.phones)?.bigram.percentile ?? null : null;
++        add(counts, "projection/" + (projected.kind === "projected" ? "yes" : projected.reason));
++        return { word, winner, contour, surfaceContour, length, bi, attached, suffix,
++          key: trace.random.key, selected, plan, actual, prefixPhones, suffixPhones, rawAttempts };
++      });
++      const [a, b, stable, firstCandidate] = records;
++      assert(records.every(r => r.key === a.key && r.length === a.length &&
++        r.word.trace?.morphology?.template === a.word.trace?.morphology?.template));
++      if (a.length !== 4) {
++        assert(records.slice(3).every(candidate => isDeepStrictEqual(candidate.word, stable.word)), a.key);
++        add(arms[0].counts, "outOfScope/exact");
++      }
++      const late = records[labels.findIndex(arm => arm === "L" || arm === "M")];
++      if (late?.rawAttempts) {
++        const common = Math.min(late.rawAttempts.length, stable.rawAttempts?.length ?? 0);
++        assert(common > 0);
++        for (let index = 0; index < common; index++) {
++          assert.deepEqual(late.rawAttempts[index], stable.rawAttempts?.[index], a.key);
++          add(arms[0].counts, "late/rawAttemptParity");
++        }
++      }
++      const compare = (name: string, x: typeof a, y: typeof a, scope: string) => {
++        if (x.bi === null || y.bi === null) {
++          add(arms[0].counts, `coverage/${name}/${scope}/${x.bi === null}/${y.bi === null}`);
++          return;
++        }
++        const p = pairs[name + "/" + scope] ??= { n: 0, delta: 0, wins: 0, ties: 0, losses: 0 };
++        const delta = x.bi - y.bi;
++        p.n++;
++        p.delta += delta;
++        p[delta > 0 ? "wins" : delta === 0 ? "ties" : "losses"]++;
++      };
++      const comparisons: [string, typeof a, typeof a][] = [["C-A", stable, a], ["B-A", b, a], ["C-B", stable, b]];
++      for (const [index, label] of labels.entries()) {
++        if (index < 3) continue;
++        for (const [earlier, comparator] of [["A", a], ["B", b], ["C", stable]] as const) {
++          comparisons.push([`${label}-${earlier}`, records[index], comparator]);
++        }
++      }
++      if (labels.includes("J") && labels.includes("E")) comparisons.push(["E-J", records[labels.indexOf("E")], records[labels.indexOf("J")]]);
++      for (const [name, x, y] of comparisons) {
++        if (a.length >= 2) compare(name, x, y, "poly");
++        compare(name, x, y, "root" + a.length);
++        if (a.length === 4) {
++          compare(name, x, y, x.selected === y.selected ? "sameWinner4" : "switch4");
++          compare(name, x, y, x.attached ? "affixedRoot4" : "bareRoot4");
++        }
++        if (x.surfaceContour.length === 4 && y.surfaceContour.length === 4)
++          compare(name, x, y, x.attached ? "affixedReturned4" : "bareReturned4");
++      }
++      if (a.length === 4 || records.some(r => r.surfaceContour.length === 4)) {
++        rows.push(JSON.stringify([a.key, ...records.map(r => ({
++          r: r.contour, s: r.surfaceContour, i: r.bi, w: r.selected, p: r.plan,
++          f: r.actual, x: r.suffix, e: r.word.trace?.selection?.attemptsExecuted, t: r.attached,
++          ipa: r.word.pronunciation, text: r.word.written.clean,
++        }))]));
++      }
++      if (a.length === 4 && (draw % 11 === 0 || records.some(r => r.actual !== "other"))) {
++        const group = [stable.contour === firstCandidate.contour ? "same" : "changed",
++          stable.selected === firstCandidate.selected ? "same" : "switch",
++          stable.bi === firstCandidate.bi ? "same" : (firstCandidate.bi ?? 0) > (stable.bi ?? 0) ? "gain" : "loss",
++          firstCandidate.contour, firstCandidate.actual, firstCandidate.attached, firstCandidate.plan].join("/");
++        if (!Object.hasOwn(witnesses, group) && Object.keys(witnesses).length < 35) {
++          for (const [i, item] of records.entries()) {
++            const gen = arms[i].gen;
++            const replay = gen.generateWord({ ...profile.options, ...byKey(a.key, true) });
++            assert.deepEqual(replay, item.word);
++            const untraced = gen.generateWord({ ...profile.options, ...byKey(a.key, false) });
++            const { trace: _trace, ...traced } = replay;
++            assert.deepEqual(untraced, traced);
++            arms[i].attempts.length = 0;
++          }
++          witnesses[group] = { draw, key: a.key, words: records.map(r => r.word) };
++        }
++      }
++    }
++    const body = { seed, block, target, profile: profile.id, count, reference: reference.descriptorSha256, labels, pairs,
++      arms: Object.fromEntries(arms.map(({ arm, counts, written, ipa, checksum, benchmarkChecksum }) =>
++        [arm, { counts, uniqueWritten: written.size, uniqueIpa: ipa.size, checksum, benchmarkChecksum }])) };
++    await writeFile(out + "/" + id + ".pairs.gz", gzipSync(rows.join("\n")), { flag: "wx" });
++    await writeFile(out + "/" + id + ".witnesses.gz", gzipSync(JSON.stringify(witnesses)), { flag: "wx" });
++    await writeFile(out + "/" + id + ".json", JSON.stringify(body) + "\n", { flag: "wx" });
++    console.log(id, "paired draws", count, "replayed", Object.keys(witnesses).length);
++  }
++}
++if (command === "benchmark") await writeFile(out, JSON.stringify(benchmark) + "\n", { flag: "wx" });
+diff --git a/evaluation/x2/joint-strategies.ts b/evaluation/x2/joint-strategies.ts
+new file mode 100644
+index 00000000..bd544175
+--- /dev/null
++++ b/evaluation/x2/joint-strategies.ts
+@@ -0,0 +1,53 @@
++import assert from "node:assert/strict";
++import { readFile } from "node:fs/promises";
++import type { ExperimentalStress, PlaceContour, SampleStress, StressTemplate } from "../../src/core/experimental-root-stress.js";
++import { resolveStressRules } from "../../src/config/language.js";
++import { englishConfig } from "../../src/index.js";
++import getWeightedOption from "../../src/utils/getWeightedOption.js";
++import { strategies } from "./strategies.js";
++import { vowelSensitiveSlots } from "./vowel-compatibility.js";
++import { endingShape } from "./joint-reference.js";
++
++export const labels = ["A", "B", "C", "J", "E", "L", "M"] as const;
++export type JointArm = typeof labels[number];
++
++function parseCell(input: unknown): [StressTemplate, number][] {
++  assert(Array.isArray(input) && input.length === 14);
++  return input.map((entry: unknown) => {
++    assert(Array.isArray(entry) && entry.length === 2);
++    const [key, weight] = entry;
++    assert(typeof key === "string" && /^[012]{4}$/.test(key) && key.split("1").length === 2 && key.split("2").length <= 2);
++    assert(typeof weight === "number" && Number.isFinite(weight) && weight > 0);
++    const template: StressTemplate = [...key].map(mark => mark === "1" ? "ˈ" : mark === "2" ? "ˌ" : undefined);
++    return [template, weight];
++  });
++}
++
++export async function jointStrategies(path: string): Promise<Record<JointArm, ExperimentalStress>> {
++  const { A, B, C } = await strategies("evaluation/x2/fits", 5);
++  assert(C.kind === "early" && C.rhythm);
++  const model: unknown = JSON.parse(await readFile(path, "utf8"));
++  assert(model && typeof model === "object" && "tables" in model && model.tables && typeof model.tables === "object");
++  const tables = new Map(Object.entries(model.tables).map(([name, data]) => [name, parseCell(data)]));
++  const pooled = tables.get("pooled");
++  assert(pooled);
++  const J: SampleStress = ({ rand }) => getWeightedOption(pooled, rand);
++  const E: SampleStress = ({ plans, rand }) => getWeightedOption(tables.get(endingShape(plans)) ?? pooled, rand);
++  const { stressedNucleusBan, secondaryStressBan } = resolveStressRules(englishConfig.pronunciation.stress).nucleus;
++  const placement = (vowelCompatibility: boolean): PlaceContour => ({ syllables, rand, previous, affixes }) => {
++    const shape = endingShape(syllables.map(slot => ({ codaLength: slot.coda.length })));
++    const weights = tables.get(shape) ?? pooled;
++    const primary = syllables.map(slot => !stressedNucleusBan?.includes(slot.nucleus[0].sound));
++    const secondary = syllables.map(slot => !slot.nucleus.some(vowel => secondaryStressBan?.includes(vowel.sound)));
++    const eligible = weights.filter(([template]) => template.every((mark, i) =>
++      mark === "ˈ" ? primary[i] : mark === "ˌ" ? secondary[i] : true));
++    if (!eligible.length) return undefined;
++    if (!previous || !vowelCompatibility) return getWeightedOption(eligible, rand);
++    const sensitive = vowelSensitiveSlots(syllables, {prefix: !!affixes?.prefix, suffix: !!affixes?.suffix});
++    return getWeightedOption(eligible.map(([template, weight]) => {
++      const changes = template.filter((mark, i) => sensitive[i] && Boolean(mark) !== Boolean(previous[i])).length;
++      return [template, weight * 0.25 ** changes];
++    }), rand);
++  };
++  return { A, B, C, L: { ...C, lateFour: placement(false) }, M: { ...C, lateFour: placement(true) }, J: { ...C, jointFour: J }, E: { ...C, jointFour: E } };
++}
+diff --git a/evaluation/x2/rime-audit.ts b/evaluation/x2/rime-audit.ts
+new file mode 100644
+index 00000000..2e17af6a
+--- /dev/null
++++ b/evaluation/x2/rime-audit.ts
+@@ -0,0 +1,253 @@
++import { resolveStressRules, type LanguageConfig } from "../../src/config/language.js";
++import { isCheckedOpenFinalAllowed, isNucleusWordPositionAllowed } from "../../src/core/nucleus-position.js";
++import { buildRootRimePolicy, isNucleusCodaPairAllowed } from "../../src/core/rime-compatibility.js";
++import type { SyllableSnapshot } from "../../src/core/trace.js";
++import type { AffixForm } from "../../src/core/morphology/realization.js";
++import type { Word } from "../../src/types.js";
++
++export const add = (counts: Record<string, number>, key: string, count = 1) => {
++  counts[key] = (counts[key] ?? 0) + count;
++};
++
++const equal = <T>(left: readonly T[], right: readonly T[]) =>
++  left.length === right.length && left.every((value, index) => value === right[index]);
++
++const rimeChange = (before: SyllableSnapshot, after: SyllableSnapshot) => {
++  const nucleus = !equal(before.nucleus, after.nucleus);
++  const coda = !equal(before.coda, after.coda);
++  return nucleus ? coda ? "both" : "nucleus" : coda ? "coda" : "same";
++};
++
++function attachingPhones(affix: AffixForm | undefined) {
++  if (!affix || affix.syllableCount !== 0) return [];
++  return affix.syllables?.length
++    ? affix.syllables.flatMap(syllable => [...syllable.onset, ...syllable.nucleus, ...syllable.coda])
++    : affix.phonemes;
++}
++
++function verifyRawSelection(structural: NonNullable<Word["trace"]>["structural"], raw: readonly SyllableSnapshot[], generated: readonly SyllableSnapshot[]) {
++  const recovered = generated.map(({ coda, onset, ...s }) => ({ ...s, coda: [...coda], onset: [...onset] }));
++  for (const event of [...structural].reverse()) {
++    switch (event.event) {
++      case "vowelHiatusFallback": {
++        const onset = recovered[event.rightSyllableIndex].onset;
++        if (!equal(onset, [event.inserted])) throw new Error("Cannot reverse vowel hiatus bridge.");
++        onset.pop();
++        break;
++      }
++      case "risingCodaBoundaryDrop":
++      case "sspBoundaryDrop":
++      case "junctionBoundaryDrop": {
++        const coda = recovered[event.leftSyllableIndex].coda;
++        if (!equal(coda, event.remainingCoda)) throw new Error("Typed coda-drop trace does not match its resulting coda.");
++        coda.push(event.dropped);
++        if (!equal(coda, event.preDropCoda)) throw new Error("Typed coda-drop trace does not match its input coda.");
++        break;
++      }
++      case "boundaryDrop":
++        recovered[event.leftSyllableIndex].coda.push(event.dropped);
++        break;
++    }
++  }
++  if (
++    recovered.length !== raw.length ||
++    recovered.some((s, i) => rimeChange(s, raw[i]) !== "same" || !equal(s.onset, raw[i].onset))
++  ) throw new Error("Typed reversal disagrees with the captured pre-boundary selection.");
++}
++
++export function createRootPolicyAudit(config: LanguageConfig) {
++  const rimes = buildRootRimePolicy(config.codaConstraints);
++  const stress = resolveStressRules(config.pronunciation.stress).nucleus;
++  const phonemes = new Map(config.phonemes.map(phone => [phone.sound, phone]));
++  return function violations(root: readonly SyllableSnapshot[], syllableIndex: number) {
++    const syllable = root[syllableIndex];
++    const rules = new Set<string>();
++    const lastOnset = syllable.onset.at(-1) ?? "";
++    if (syllable.coda.some(sound => rimes.onsetRime?.coda?.get(lastOnset)?.has(sound))) rules.add("onset-coda");
++    for (const [index, sound] of syllable.nucleus.entries()) {
++      const phoneme = phonemes.get(sound);
++      const edges = {
++        initial: syllableIndex === 0 && syllable.onset.length === 0 && index === 0,
++        final: syllableIndex === root.length - 1 && syllable.coda.length === 0 && index === syllable.nucleus.length - 1,
++      };
++      if (!phoneme) rules.add("unknown-nucleus");
++      else if (
++        !isNucleusWordPositionAllowed(phoneme, edges) ||
++        (config.forbidOpenCheckedFinal && !isCheckedOpenFinalAllowed(phoneme, edges))
++      ) rules.add("edge");
++      if (rimes.onsetRime?.nucleus?.get(lastOnset)?.has(sound)) rules.add("onset-nucleus");
++      if (syllable.coda.some(coda => !isNucleusCodaPairAllowed(sound, coda, rimes.nucleusCoda))) rules.add("nucleus-coda");
++      const nextOnset = root[syllableIndex + 1]?.onset[0];
++      if (nextOnset && !syllable.coda.length && index === syllable.nucleus.length - 1 &&
++        !isNucleusCodaPairAllowed(sound, nextOnset, rimes.followingOnset)) rules.add("following-onset");
++      if (syllable.stress === "ˈ" && index === 0 && stress.stressedNucleusBan?.includes(sound)) rules.add("primary");
++      if (syllable.stress === "ˌ" && stress.secondaryStressBan?.includes(sound)) rules.add("secondary");
++    }
++    return [...rules];
++  };
++}
++
++export function createRimeAudit(config: LanguageConfig) {
++  const violations = createRootPolicyAudit(config);
++  return function audit(
++    word: Word,
++    counts: Record<string, number>,
++    detail = false,
++    witnesses?: Record<string, unknown>,
++  ) {
++    const trace = word.trace;
++    const lexical = word.lexical;
++    if (!trace || !lexical) throw new Error("X2 requires a traced generator and lexical result.");
++    const stages = new Map(trace.stages.map(stage => [stage.name, stage]));
++    const raw = stages.get("rawRootSelection")?.after;
++    const generated = stages.get("generateSyllables")?.after;
++    if (!raw || !generated) throw new Error("Missing raw or generated root stage.");
++    verifyRawSelection(trace.structural, raw, generated);
++    const length = raw.length;
++    const lengthBand = length < 4 ? String(length) : "4+";
++    const dimensions = ["overall", `length=${lengthBand}`, `morph=${trace.morphology?.template ?? "disabled"}`];
++    const marked = stages.get("applyStress")?.after;
++    const seen = new Set<number>();
++    const firstChanges = new Map<number, string>();
++    const evidence = [];
++    let previous = raw;
++    const start = lexical.rootSyllableStart;
++    const affixed = trace.summary.morphologyApplied;
++    const assembly = stages.get("assembleMorphology");
++    const prefix = attachingPhones(trace.morphology?.realization?.prefix?.resolved);
++    const suffix = attachingPhones(trace.morphology?.realization?.suffix?.resolved);
++    if (assembly && (
++      (prefix.length && !equal(assembly.after[start].onset.slice(0, prefix.length), prefix)) ||
++      (suffix.length && !equal(assembly.after[start + length - 1].coda.slice(-suffix.length), suffix))
++    )) throw new Error("Affix realization disagrees with the assembled root span.");
++
++    const record = (name: string, before: readonly SyllableSnapshot[], after: readonly SyllableSnapshot[], sequential: boolean) => {
++      if (before.length !== length || after.length !== length) throw new Error(`Unexpected root span at ${name}.`);
++      let changedSlots = 0;
++      let netChangedSlots = 0;
++      for (let index = 0; index < length; index++) {
++        const source = before[index];
++        const current = after[index];
++        const change = rimeChange(source, current);
++        const net = rimeChange(raw[index], current);
++        const position = length === 1 ? "isolated" : index === 0 ? "initial" : index === length - 1 ? "final" : "medial";
++        const mark = marked?.[index]?.stress ?? "unstressed";
++        const shape = raw[index].coda.length === 0 ? "open" : "closed";
++        const slotDimensions = [...dimensions, `mark=${mark}`, `position=${position}`, `shape=${shape}`, `stratum=${lengthBand}/${mark}/${position}/${shape}`];
++        const illegal = violations(after, index);
++        if (change !== "same") {
++          changedSlots++;
++          if (sequential && !seen.has(index)) {
++            seen.add(index);
++            firstChanges.set(index, name);
++          }
++        }
++        if (net !== "same") netChangedSlots++;
++        if (witnesses) for (const rule of illegal) {
++          witnesses[`${name}/${rule}`] ??= {
++            key: trace.random?.key, written: word.written.clean, index, source, current,
++            raw: raw[index], change, net, rootSyllableStart: start,
++          };
++        }
++        for (const dimension of slotDimensions) {
++          const key = `${name}/${dimension}`;
++          add(counts, key + "/slots");
++          add(counts, key + "/delta/" + change);
++          add(counts, key + "/net/" + net);
++          if (change === "same" && source.stress !== current.stress) add(counts, key + "/stress-only");
++          if (change === "same" && current.reducedNuclei?.length) add(counts, key + "/reduction-without-phone-change");
++          if (seen.has(index)) {
++            add(counts, key + "/ever-changed");
++            if (net === "same") add(counts, key + "/restored");
++          }
++          if (change !== "same" && illegal.length) add(counts, key + "/changed-then-illegal");
++          if (net !== "same" && illegal.length) add(counts, key + "/net-changed-and-illegal");
++          add(counts, key + (illegal.length ? "/illegal" : "/legal"));
++          for (const rule of illegal) add(counts, key + "/violations/" + rule);
++        }
++        if (detail && (change !== "same" || source.stress !== current.stress || illegal.length)) {
++          evidence.push({ name, index, before: source, after: current, change, net, illegal });
++        }
++      }
++      for (const dimension of dimensions) {
++        const key = `${name}/${dimension}`;
++        add(counts, key + "/words");
++        if (changedSlots > 0) add(counts, key + "/words-any");
++        if (changedSlots === length) add(counts, key + "/words-all");
++        if (netChangedSlots > 0) add(counts, key + "/net-words-any");
++        if (netChangedSlots === length) add(counts, key + "/net-words-all");
++      }
++    };
++
++    const rootStages = [
++      "generateSyllables", "repairClusters", "repairFinalCoda", "repairClusterShape",
++      "repairHAfterBackVowel", "applyStress", "repairStressedNuclei",
++      "repairNucleusWordPositions", "alternateUnstressedRootNuclei",
++    ];
++    record("rawRootSelection", raw, raw, true);
++    for (const name of rootStages) {
++      const stage = stages.get(name);
++      if (!stage) {
++        const expected = name !== "alternateUnstressedRootNuclei";
++        add(counts, `stage-${expected ? "missing" : "skipped"}/${name}`);
++        continue;
++      }
++      record(name, previous, stage.after, true);
++      previous = stage.after;
++    }
++    const preAssembly = previous;
++    const writer = stages.get("generateWrittenForm")?.before;
++    if (!writer) throw new Error("Missing input to the root writer.");
++    for (const repair of trace.repairs) {
++      if (repair.nucleusReplacement) {
++        add(counts, `indexed-repair/${repair.rule}`);
++        add(counts, `indexed-repair/${repair.rule}/slot${repair.nucleusReplacement.syllableIndex}`);
++      }
++    }
++
++    // Affixed domains branch at assembly. The strict projection keeps appended suffix phones.
++    const strict = (syllables: readonly SyllableSnapshot[]) => syllables.slice(start, start + length);
++    const assembled = (syllables: readonly SyllableSnapshot[]) =>
++      strict(syllables).map((s, i) => ({
++        ...s,
++        onset: i === 0 ? s.onset.slice(prefix.length) : s.onset,
++        coda: i === length - 1 && suffix.length ? s.coda.slice(0, -suffix.length) : s.coda,
++      }));
++    if (assembly) {
++      if (suffix.length) {
++        add(counts, "affix/suffix-added-coda-slots");
++        add(counts, "affix/suffix-added-coda-phones", suffix.length);
++        if (detail) evidence.push({ name: "suffixAddedCoda", index: length - 1, phones: suffix });
++      }
++      const affixedRoot = assembled(assembly.after);
++      record("assembleMorphology", assembly.before, affixedRoot, true);
++      record("assembleMorphologyStrict", assembly.before, strict(assembly.after), false);
++      const finalRepair = stages.get("repairFinalStressedNuclei");
++      if (finalRepair) {
++        record("assembledFinalStressRepair", affixedRoot, assembled(finalRepair.after), true);
++        add(counts, "affix/final-repaired-affix-only-slots", finalRepair.after.filter((s, i) =>
++          (i < start || i >= start + length) && rimeChange(s, finalRepair.before[i]) !== "same").length);
++      } else add(counts, "stage-missing/repairFinalStressedNuclei");
++    } else add(counts, affixed ? "stage-missing/assembleMorphology" : "stage-skipped/assembleMorphology");
++    if (affixed) record("copiedBackFinalRepair", preAssembly, writer, true);
++    else add(counts, "stage-skipped/repairFinalStressedNuclei");
++    record("deliveredWriter", raw, writer, false);
++    const surface = stages.get("generatePronunciation");
++    if (surface) {
++      record("generatePronunciation", assembled(surface.before), assembled(surface.after), true);
++      record("deliveredSurface", raw, assembled(surface.after), false);
++      record("deliveredSurfaceStrict", raw, strict(surface.after), false);
++    } else add(counts, "stage-missing/generatePronunciation");
++
++    add(counts, "raw-boundary-reversal-verified");
++    add(counts, "ever/words");
++    add(counts, "ever/all-slots", length);
++    add(counts, "ever/slots", seen.size);
++    if (seen.size) add(counts, "ever/words-any");
++    if (seen.size === length) add(counts, "ever/words-all");
++    for (const stage of firstChanges.values()) add(counts, `first-change/${stage}`);
++    const first = firstChanges.values().next().value;
++    if (first) add(counts, `word-first-change/${first}`);
++    return detail ? { raw, writer, rootSyllableStart: start, evidence, repairs: trace.repairs, structural: trace.structural, morphology: trace.morphology } : undefined;
++  };
++}
+diff --git a/evaluation/x2/surface-coverage.ts b/evaluation/x2/surface-coverage.ts
+new file mode 100644
+index 00000000..574149ca
+--- /dev/null
++++ b/evaluation/x2/surface-coverage.ts
+@@ -0,0 +1,106 @@
++import assert from "node:assert/strict";
++import { createReadStream } from "node:fs";
++import { readFile, readdir, writeFile } from "node:fs/promises";
++import { createInterface } from "node:readline";
++import { join } from "node:path";
++import { createGunzip } from "node:zlib";
++import { createGenerator, type WordGenerator } from "../../src/index.js";
++import { withExperimentalRootStress, type ExperimentalStress } from "../../src/core/experimental-root-stress.js";
++import type { Word } from "../../src/types.js";
++import { arms, profiles, targets, type Arm } from "./config.js";
++import { wholeRimeEqual } from "./attempt-audit.js";
++import { strategies } from "./strategies.js";
++
++const [, , dir, fits, out, requestedTrial, requestedArm] = process.argv;
++assert(dir && fits && out);
++const trial = (["preset", "length-only", "support32", "secondary-min3", "closed-only"] as const)
++  .find(t => t === (requestedTrial ?? "preset"));
++const trialArm = arms.find(a => a === requestedArm && a !== "A");
++assert(trial);
++type Counts = Record<string, number>;
++interface FileMeta {
++  cell: keyof typeof targets;
++  fold: number;
++  cohort: "development" | "validation";
++  arms: Record<string, { counts: Counts }>;
++}
++interface Sample {
++  draw: number;
++  key: string;
++  arms: Record<string, { selected: number; morphology: string; spelling: string; ipa: string }>;
++}
++interface Tally { slots: number; survived: number }
++const result: Record<string, Record<string, { first: Tally; all: Tally; selected: Tally; affixedFirstWordsReplayed: number }>> = {};
++for (const name of (await readdir(dir)).filter(n => n.endsWith(".jsonl.gz")).sort()) {
++  const id = name.replace(".jsonl.gz", "");
++  const meta: FileMeta = JSON.parse(await readFile(join(dir, id + ".json"), "utf8"));
++  const armResults: typeof result[string] = {};
++  result[id] = armResults;
++  for (const [arm, { counts }] of Object.entries(meta.arms)) {
++    const bare = (scope: string): Tally => ({
++      slots: counts[`${scope}/generatePronunciation/slots`] ?? 0,
++      survived: counts[`${scope}/generatePronunciation/survived`] ?? 0,
++    });
++    const selected = {
++      slots: counts["deliveredSurface/overall/slots"],
++      survived: counts["deliveredSurface/overall/net/same"],
++    };
++    const bareAll = bare("all");
++    const bareSelected = bare("selected");
++    armResults[arm] = {
++      first: bare("first"), selected,
++      all: { slots: bareAll.slots + selected.slots - bareSelected.slots,
++        survived: bareAll.survived + selected.survived - bareSelected.survived },
++      affixedFirstWordsReplayed: 0,
++    };
++  }
++  const profile = profiles.find(p => id.includes(p.id));
++  assert(profile);
++  if (profile.id !== "lexicon-default") continue;
++  const config = targets[meta.cell];
++  const variants: Record<Arm, ExperimentalStress> = await strategies(fits, meta.cohort === "validation" ? 5 : meta.fold, trial, trialArm);
++  const factories: Map<string, WordGenerator> = new Map(arms.map(arm =>
++    [arm, createGenerator(withExperimentalRootStress(config, { stress: variants[arm] }))]));
++  const input = createReadStream(join(dir, name)).pipe(createGunzip());
++  for await (const line of createInterface({ input })) {
++    const { key, arms }: Sample = JSON.parse(line);
++    for (const [arm, row] of Object.entries(arms)) {
++      if (row.selected !== 0 || row.morphology === "bare") continue;
++      const rand = key.match(/.{8}/g)!.map(part => Number.parseInt(part, 16) / 2 ** 32);
++      const word: Word = factories.get(arm)!.generateWord({ ...profile.options, trace: true, rand: () => {
++        const roll = rand.shift();
++        assert(roll !== undefined);
++        return roll;
++      } });
++      assert.equal(rand.length, 0);
++      assert.equal(word.trace?.random?.key, key);
++      assert.equal(word.trace?.selection?.selectedAttempt, 0);
++      assert.equal(word.written.clean, row.spelling);
++      assert.equal(word.pronunciation, row.ipa);
++      const { trace, lexical } = word;
++      assert(trace?.summary.morphologyApplied && lexical);
++      const raw = trace.stages.find(stage => stage.name === "rawRootSelection")?.after;
++      const surface = trace.stages.find(stage => stage.name === "generatePronunciation")?.after;
++      assert(raw && surface);
++      const suffix = trace.morphology?.realization?.suffix?.resolved;
++      const suffixCoda = suffix?.syllableCount === 0
++        ? suffix.syllables?.length
++          ? suffix.syllables.flatMap(s => [...s.onset, ...s.nucleus, ...s.coda])
++          : suffix.phonemes
++        : [];
++      const output = surface.slice(lexical.rootSyllableStart, lexical.rootSyllableStart + raw.length);
++      assert.equal(output.length, raw.length);
++      if (suffixCoda.length) {
++        const last = output.at(-1)!;
++        assert.deepEqual(last.coda.slice(-suffixCoda.length), suffixCoda);
++        output[output.length - 1] = { ...last, coda: last.coda.slice(0, -suffixCoda.length) };
++      }
++      const summary = armResults[arm];
++      summary.affixedFirstWordsReplayed++;
++      summary.first.slots += raw.length;
++      summary.first.survived += raw.filter((s, i) => wholeRimeEqual(s, output[i])).length;
++    }
++  }
++  console.log("surface coverage verified", name);
++}
++await writeFile(out, JSON.stringify(result, null, 2) + "\n");
+diff --git a/evaluation/x2/vowel-compatibility.ts b/evaluation/x2/vowel-compatibility.ts
+new file mode 100644
+index 00000000..7e8a5619
+--- /dev/null
++++ b/evaluation/x2/vowel-compatibility.ts
+@@ -0,0 +1,37 @@
++import type { Syllable } from "../../src/types.js";
++import { englishConfig } from "../../src/index.js";
++import { nucleusWordEdges, isNucleusWordPositionAllowed, isCheckedOpenFinalAllowed } from "../../src/core/nucleus-position.js";
++import { buildRootRimePolicy, permitsRootNucleus } from "../../src/core/rime-compatibility.js";
++import { matchesPhoneme } from "../../src/utils/phonemes.js";
++
++const alternation = englishConfig.unstressedRootNuclei;
++const reduction = englishConfig.pronunciation.vowelReduction;
++const rime = buildRootRimePolicy(englishConfig.codaConstraints);
++const phones = new Map(englishConfig.phonemes.map(v => [v.sound,v]));
++const reductions = new Map(reduction?.rules.map(rule => [rule.source, rule]));
++
++export function vowelSensitiveSlots(syllables: readonly Syllable[], edges: {prefix: boolean; suffix: boolean}) {
++  return syllables.map((slot, i) => {
++    const initial = i === 0;
++    const final = i === syllables.length - 1;
++    const edgeRules = initial && !edges.prefix ? alternation?.initial : final && !edges.suffix ? alternation?.final : undefined;
++    const following = syllables[i+1]?.onset;
++    if (slot.nucleus.length === 1 && !alternation?.preserveCodaInitials?.includes(slot.coda[0]?.sound)) {
++      const rule = edgeRules?.find(r => r.source === slot.nucleus[0].sound && r.probability > 0);
++      const next = rule && phones.get(rule.target);
++      const neighbor = syllables[initial ? i + 1 : i - 1]?.nucleus[0]?.sound;
++      const position = nucleusWordEdges(slot, i, syllables.length, 0);
++      if (next && next.sound !== neighbor && isNucleusWordPositionAllowed(next, position)
++          && isCheckedOpenFinalAllowed(next, position) && permitsRootNucleus(next.sound, slot, following, rime)) return true;
++    }
++    return slot.nucleus.some(vowel => {
++      const rule = reductions.get(vowel.sound);
++      if (!rule || !reduction?.enabled || rule.source === rule.target) return false;
++      const finalProbability = final ? rule.finalProbability : undefined;
++      if (vowel.tense && finalProbability === undefined) return false;
++      const coda = slot.coda[0];
++      const modifier = coda && rule.codaModifiers?.find(value => matchesPhoneme(coda,value));
++      return (finalProbability ?? rule.probability) * (modifier?.multiplier ?? 1) > 0;
++    });
++  });
++}
+diff --git a/evaluation/x2/writer-legality.ts b/evaluation/x2/writer-legality.ts
+new file mode 100644
+index 00000000..7e521ae0
+--- /dev/null
++++ b/evaluation/x2/writer-legality.ts
+@@ -0,0 +1,89 @@
++import assert from "node:assert/strict";
++import { createReadStream } from "node:fs";
++import { readFile, readdir, writeFile } from "node:fs/promises";
++import { createInterface } from "node:readline";
++import { join } from "node:path";
++import { createGunzip } from "node:zlib";
++import { createGenerator, type WordGenerator } from "../../src/index.js";
++import { withExperimentalRootStress, type ExperimentalStress } from "../../src/core/experimental-root-stress.js";
++import type { SyllableSnapshot } from "../../src/core/trace.js";
++import type { Syllable } from "../../src/types.js";
++import { isCheckedOpenFinalAllowed, isNucleusWordPositionAllowed, nucleusWordEdges } from "../../src/core/nucleus-position.js";
++import { profiles, targets, type Arm } from "./config.js";
++import { add, createRootPolicyAudit } from "./rime-audit.js";
++import { strategies } from "./strategies.js";
++
++const [, , dir, fits, out, requestedTrial, requestedArm] = process.argv;
++assert(dir && fits && out);
++const trial = (["preset", "length-only", "support32", "secondary-min3", "closed-only"] as const).find(t => t === (requestedTrial ?? "preset"));
++const trialArm = (["B", "C", "D"] as const).find(a => a === requestedArm);
++assert(trial);
++const phones = new Map(targets.production.phonemes.map(p => [p.sound, p]));
++const phone = (sound: string) => {
++  const value = phones.get(sound);
++  assert(value, sound);
++  return value;
++};
++const typed = (s: SyllableSnapshot): Syllable => ({
++  onset: s.onset.map(phone), nucleus: s.nucleus.map(phone), coda: s.coda.map(phone), stress: s.stress,
++});
++interface ArmRow { root: SyllableSnapshot[]; spelling: string; selected: number }
++interface Draw { draw: number; key: string; arms: Record<Arm, ArmRow> }
++const strata: Record<string, Record<string, number>> = {};
++const witnesses: unknown[] = [];
++for (const name of (await readdir(dir)).filter(n => n.endsWith(".jsonl.gz")).sort()) {
++  const meta: { cell: "production" | "control"; profile: string; cohort: "development" | "validation"; fold: number } = JSON.parse(await readFile(join(dir, name.replace(".jsonl.gz", ".json")), "utf8"));
++  const profile = profiles.find(p => p.id === meta.profile);
++  assert(profile);
++  const config = meta.cell === "production" ? targets.production : targets.control;
++  const variants: Record<Arm, ExperimentalStress> = await strategies(fits, meta.cohort === "validation" ? 5 : meta.fold, trial, trialArm);
++  const factories = new Map<string, WordGenerator>(Object.entries(variants).map(([arm, stress]) =>
++    [arm, createGenerator(withExperimentalRootStress(config, { stress }))]));
++  const audit = createRootPolicyAudit(config);
++  const input = createReadStream(join(dir, name)).pipe(createGunzip());
++  for await (const line of createInterface({ input })) {
++    const { draw, key, arms }: Draw = JSON.parse(line);
++    for (const [arm, record] of Object.entries(arms)) {
++      const label = `${meta.cell}/${meta.profile}/${arm}`;
++      const counts = strata[label] ??= {};
++      add(counts, "words");
++      const writer = record.root;
++      for (const [i, slot] of writer.entries()) {
++        add(counts, "slots");
++        for (const rule of audit(writer, i)) {
++          add(counts, `flag/${rule}`);
++          if (rule !== "edge") continue;
++          const generator = factories.get(arm)!;
++          const rand = key.match(/.{8}/g)!.map(part => Number.parseInt(part, 16) / 2 ** 32);
++          const word = generator.generateWord({ ...profile.options, trace: true, rand: () => {
++            const next = rand.shift();
++            assert(next !== undefined);
++            return next;
++          } });
++          assert.equal(rand.length, 0);
++          assert.equal(word.written.clean, record.spelling);
++          assert.equal(word.trace?.selection?.selectedAttempt, record.selected);
++          assert(word.lexical && word.trace);
++          const assembled = word.trace.stages.find(stage => stage.name === "repairFinalStressedNuclei");
++          const pos = word.lexical.rootSyllableStart + i;
++          for (const [j, vowel] of slot.nucleus.entries()) {
++            const v = phone(vowel);
++            const allows = (edges: ReturnType<typeof nucleusWordEdges>) => isNucleusWordPositionAllowed(v, edges)
++              && (!config.forbidOpenCheckedFinal || isCheckedOpenFinalAllowed(v, edges));
++            const rootEdges = nucleusWordEdges(typed(slot), i, writer.length, j);
++            if (allows(rootEdges)) continue;
++            const repair = word.trace.repairs.find(r => r.rule === "repairFinalStressedNuclei"
++              && r.nucleusReplacement?.syllableIndex === i && r.nucleusReplacement.nucleusIndex === j && r.after === vowel);
++            const edges = assembled && nucleusWordEdges(typed(assembled.after[pos]), pos, assembled.after.length, j);
++            const explained = Boolean(edges && repair?.nucleusReplacement
++              && allows(edges) && JSON.stringify(edges) === JSON.stringify(repair.nucleusReplacement.edges));
++            add(counts, explained ? "edge/assembled-provenance" : "edge/unaccounted");
++            witnesses.push({ label, draw, key, i, j, vowel, rootEdges, edges, repair, explained, spelling: record.spelling });
++          }
++        }
++      }
++    }
++  }
++  console.log("writer audit", name);
++}
++await writeFile(out, JSON.stringify({ strata, witnesses }, null, 2) + "\n");

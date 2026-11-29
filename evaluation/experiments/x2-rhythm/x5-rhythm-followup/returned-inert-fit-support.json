@@ -1,0 +1,398 @@
+{
+  "0/2": {
+    "total": 21264,
+    "retained": 4454,
+    "support": {
+      "0": {
+        "retained": 3789,
+        "eligible": 3832,
+        "roots": 17347
+      },
+      "1": {
+        "retained": 665,
+        "eligible": 662,
+        "roots": 3917
+      }
+    },
+    "predicted": 0.2721877884748852
+  },
+  "0/3": {
+    "total": 6989,
+    "retained": 1599,
+    "support": {
+      "0": {
+        "retained": 866,
+        "eligible": 1354,
+        "roots": 3827
+      },
+      "1": {
+        "retained": 722,
+        "eligible": 1020,
+        "roots": 3044
+      },
+      "2": {
+        "retained": 11,
+        "eligible": 39,
+        "roots": 118
+      }
+    },
+    "predicted": 0.40733807562755003
+  },
+  "0/4": {
+    "total": 2361,
+    "retained": 468,
+    "support": {
+      "0": {
+        "retained": 290,
+        "eligible": 612,
+        "roots": 1400
+      },
+      "1": {
+        "retained": 93,
+        "eligible": 269,
+        "roots": 560
+      },
+      "2": {
+        "retained": 76,
+        "eligible": 177,
+        "roots": 364
+      },
+      "3": {
+        "retained": 9,
+        "eligible": 14,
+        "roots": 37
+      }
+    },
+    "predicted": 0.6158268515387626
+  },
+  "1/2": {
+    "total": 21180,
+    "retained": 4507,
+    "support": {
+      "0": {
+        "retained": 3834,
+        "eligible": 3816,
+        "roots": 17288
+      },
+      "1": {
+        "retained": 673,
+        "eligible": 692,
+        "roots": 3892
+      }
+    },
+    "predicted": 0.2721877884747656
+  },
+  "1/3": {
+    "total": 6962,
+    "retained": 1608,
+    "support": {
+      "0": {
+        "retained": 874,
+        "eligible": 1375,
+        "roots": 3833
+      },
+      "1": {
+        "retained": 720,
+        "eligible": 1026,
+        "roots": 3009
+      },
+      "2": {
+        "retained": 14,
+        "eligible": 39,
+        "roots": 120
+      }
+    },
+    "predicted": 0.4073380756271838
+  },
+  "1/4": {
+    "total": 2400,
+    "retained": 496,
+    "support": {
+      "0": {
+        "retained": 305,
+        "eligible": 604,
+        "roots": 1406
+      },
+      "1": {
+        "retained": 101,
+        "eligible": 270,
+        "roots": 576
+      },
+      "2": {
+        "retained": 78,
+        "eligible": 182,
+        "roots": 378
+      },
+      "3": {
+        "retained": 12,
+        "eligible": 14,
+        "roots": 40
+      }
+    },
+    "predicted": 0.6158268515387909
+  },
+  "2/2": {
+    "total": 21340,
+    "retained": 4561,
+    "support": {
+      "0": {
+        "retained": 3891,
+        "eligible": 3831,
+        "roots": 17426
+      },
+      "1": {
+        "retained": 670,
+        "eligible": 682,
+        "roots": 3914
+      }
+    },
+    "predicted": 0.2721877884755073
+  },
+  "2/3": {
+    "total": 6925,
+    "retained": 1588,
+    "support": {
+      "0": {
+        "retained": 861,
+        "eligible": 1353,
+        "roots": 3791
+      },
+      "1": {
+        "retained": 712,
+        "eligible": 987,
+        "roots": 3011
+      },
+      "2": {
+        "retained": 15,
+        "eligible": 33,
+        "roots": 123
+      }
+    },
+    "predicted": 0.407338075627703
+  },
+  "2/4": {
+    "total": 2379,
+    "retained": 486,
+    "support": {
+      "0": {
+        "retained": 302,
+        "eligible": 605,
+        "roots": 1405
+      },
+      "1": {
+        "retained": 93,
+        "eligible": 260,
+        "roots": 553
+      },
+      "2": {
+        "retained": 80,
+        "eligible": 179,
+        "roots": 381
+      },
+      "3": {
+        "retained": 11,
+        "eligible": 13,
+        "roots": 40
+      }
+    },
+    "predicted": 0.6158268515387639
+  },
+  "3/2": {
+    "total": 21242,
+    "retained": 4501,
+    "support": {
+      "0": {
+        "retained": 3799,
+        "eligible": 3848,
+        "roots": 17267
+      },
+      "1": {
+        "retained": 702,
+        "eligible": 682,
+        "roots": 3975
+      }
+    },
+    "predicted": 0.27218778847511294
+  },
+  "3/3": {
+    "total": 6953,
+    "retained": 1593,
+    "support": {
+      "0": {
+        "retained": 864,
+        "eligible": 1357,
+        "roots": 3801
+      },
+      "1": {
+        "retained": 716,
+        "eligible": 1023,
+        "roots": 3032
+      },
+      "2": {
+        "retained": 13,
+        "eligible": 40,
+        "roots": 120
+      }
+    },
+    "predicted": 0.407338075627287
+  },
+  "3/4": {
+    "total": 2359,
+    "retained": 464,
+    "support": {
+      "0": {
+        "retained": 305,
+        "eligible": 624,
+        "roots": 1427
+      },
+      "1": {
+        "retained": 90,
+        "eligible": 269,
+        "roots": 547
+      },
+      "2": {
+        "retained": 58,
+        "eligible": 166,
+        "roots": 340
+      },
+      "3": {
+        "retained": 11,
+        "eligible": 17,
+        "roots": 45
+      }
+    },
+    "predicted": 0.6158268515389336
+  },
+  "4/2": {
+    "total": 21318,
+    "retained": 4541,
+    "support": {
+      "0": {
+        "retained": 3859,
+        "eligible": 3765,
+        "roots": 17372
+      },
+      "1": {
+        "retained": 682,
+        "eligible": 694,
+        "roots": 3946
+      }
+    },
+    "predicted": 0.2721877884749117
+  },
+  "4/3": {
+    "total": 6967,
+    "retained": 1584,
+    "support": {
+      "0": {
+        "retained": 867,
+        "eligible": 1353,
+        "roots": 3844
+      },
+      "1": {
+        "retained": 702,
+        "eligible": 1016,
+        "roots": 3008
+      },
+      "2": {
+        "retained": 15,
+        "eligible": 41,
+        "roots": 115
+      }
+    },
+    "predicted": 0.4073380756279251
+  },
+  "4/4": {
+    "total": 2377,
+    "retained": 470,
+    "support": {
+      "0": {
+        "retained": 298,
+        "eligible": 631,
+        "roots": 1414
+      },
+      "1": {
+        "retained": 87,
+        "eligible": 256,
+        "roots": 548
+      },
+      "2": {
+        "retained": 72,
+        "eligible": 180,
+        "roots": 369
+      },
+      "3": {
+        "retained": 13,
+        "eligible": 14,
+        "roots": 46
+      }
+    },
+    "predicted": 0.6158268515388243
+  },
+  "5/2": {
+    "total": 26586,
+    "retained": 5641,
+    "support": {
+      "0": {
+        "retained": 4793,
+        "eligible": 4773,
+        "roots": 21675
+      },
+      "1": {
+        "retained": 848,
+        "eligible": 853,
+        "roots": 4911
+      }
+    },
+    "predicted": 0.27218778847544184
+  },
+  "5/3": {
+    "total": 8699,
+    "retained": 1993,
+    "support": {
+      "0": {
+        "retained": 1083,
+        "eligible": 1698,
+        "roots": 4774
+      },
+      "1": {
+        "retained": 893,
+        "eligible": 1268,
+        "roots": 3776
+      },
+      "2": {
+        "retained": 17,
+        "eligible": 48,
+        "roots": 149
+      }
+    },
+    "predicted": 0.4073380756274558
+  },
+  "5/4": {
+    "total": 2969,
+    "retained": 596,
+    "support": {
+      "0": {
+        "retained": 375,
+        "eligible": 769,
+        "roots": 1763
+      },
+      "1": {
+        "retained": 116,
+        "eligible": 331,
+        "roots": 696
+      },
+      "2": {
+        "retained": 91,
+        "eligible": 221,
+        "roots": 458
+      },
+      "3": {
+        "retained": 14,
+        "eligible": 18,
+        "roots": 52
+      }
+    },
+    "predicted": 0.6158268515390247
+  }
+}

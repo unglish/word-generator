@@ -1,0 +1,4 @@
+{
+  "extends": "./engine/tsconfig.quality.json",
+  "include": ["*.mts"]
+}

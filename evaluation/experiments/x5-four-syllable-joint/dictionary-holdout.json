@@ -1,0 +1,52 @@
+{
+  "all": {
+    "n": 540,
+    "pooledBitsPerRoot": 2.473901475257649,
+    "shapeBitsPerRoot": 2.347093792915536
+  },
+  "other-spelling": {
+    "n": 473,
+    "pooledBitsPerRoot": 2.5779729286070436,
+    "shapeBitsPerRoot": 2.47308584104524
+  },
+  "other": {
+    "n": 471,
+    "pooledBitsPerRoot": 2.5730479915914426,
+    "shapeBitsPerRoot": 2.469479536005831
+  },
+  "OC": {
+    "n": 334,
+    "pooledBitsPerRoot": 2.4484651383352647,
+    "shapeBitsPerRoot": 2.413078952191784
+  },
+  "tion": {
+    "n": 67,
+    "pooledBitsPerRoot": 1.7391880807163957,
+    "shapeBitsPerRoot": 1.4576275426864365
+  },
+  "fricative-an": {
+    "n": 68,
+    "pooledBitsPerRoot": 1.7988750019807733,
+    "shapeBitsPerRoot": 1.5234220436594985
+  },
+  "OO": {
+    "n": 162,
+    "pooledBitsPerRoot": 2.4820393226708672,
+    "shapeBitsPerRoot": 2.1966476179566072
+  },
+  "CO": {
+    "n": 25,
+    "pooledBitsPerRoot": 2.480143246264958,
+    "shapeBitsPerRoot": 2.232063215916086
+  },
+  "CC": {
+    "n": 19,
+    "pooledBitsPerRoot": 2.8434467897814546,
+    "shapeBitsPerRoot": 2.621251770287445
+  },
+  "affricate-an": {
+    "n": 1,
+    "pooledBitsPerRoot": 1.6776924648682494,
+    "shapeBitsPerRoot": 0.7130877467974407
+  }
+}

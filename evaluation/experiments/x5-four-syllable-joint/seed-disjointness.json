@@ -1,0 +1,42 @@
+{
+  "roles": {
+    "originalDevelopment": {
+      "seeds": 20,
+      "keys": 200000
+    },
+    "originalValidation": {
+      "seeds": 20,
+      "keys": 200000
+    },
+    "trial02Confirmation": {
+      "seeds": 10,
+      "keys": 100000
+    },
+    "stable-tuning": {
+      "seeds": 30,
+      "keys": 300000
+    },
+    "stable-replication": {
+      "seeds": 30,
+      "keys": 300000
+    },
+    "stable-terminal": {
+      "seeds": 30,
+      "keys": 300000
+    },
+    "development-seeds.json": {
+      "seeds": 30,
+      "keys": 360000
+    },
+    "replication-seeds.json": {
+      "seeds": 30,
+      "keys": 360000
+    },
+    "terminal-seeds.json": {
+      "seeds": 30,
+      "keys": 360000
+    }
+  },
+  "distinctSeeds": 230,
+  "distinct64BitKeys": 2480000
+}

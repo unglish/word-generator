@@ -1,0 +1,831 @@
+[
+  {
+    "row": 1,
+    "profile": "lexicon-bare",
+    "block": 6,
+    "key": "75fb217cc9959abe",
+    "mechanism": "one vowel",
+    "vowel": {
+      "syllable": 1,
+      "before": "ɑ",
+      "after": "ə"
+    },
+    "delta": 8.72904577691812,
+    "C": {
+      "r": "1200",
+      "s": "1200",
+      "i": 26.022727272727273,
+      "w": 0,
+      "p": "OO",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ˈbɑˌnaɪ.tɪ.klə",
+      "text": "baniticla"
+    },
+    "O": {
+      "r": "0100",
+      "s": "0100",
+      "i": 34.751773049645394,
+      "w": 0,
+      "p": "OO",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "bəˈnaɪ.tɪ.klə",
+      "text": "baniticla"
+    },
+    "options": [
+      "O",
+      "C"
+    ]
+  },
+  {
+    "row": 2,
+    "profile": "lexicon-bare",
+    "block": 0,
+    "key": "2b2541b53af2f059",
+    "mechanism": "one vowel",
+    "vowel": {
+      "syllable": 2,
+      "before": "ə",
+      "after": "ʌ"
+    },
+    "delta": 0,
+    "C": {
+      "r": "0012",
+      "s": "0012",
+      "i": 0.3448275862068966,
+      "w": 1,
+      "p": "CC",
+      "f": "other",
+      "e": 2,
+      "t": false,
+      "ipa": "ə.tʰəˈdʒɪdˌsʊv",
+      "text": "atojidsuve"
+    },
+    "O": {
+      "r": "0120",
+      "s": "0120",
+      "i": 0.3448275862068966,
+      "w": 1,
+      "p": "CC",
+      "f": "other",
+      "e": 2,
+      "t": false,
+      "ipa": "əˈtʰʌˌdʒɪd.sʊv",
+      "text": "attogidsuve"
+    },
+    "options": [
+      "O",
+      "C"
+    ]
+  },
+  {
+    "row": 3,
+    "profile": "lexicon-default",
+    "block": 4,
+    "key": "6ddefba527649ed8",
+    "mechanism": "one vowel",
+    "vowel": {
+      "syllable": 1,
+      "before": "ɛ",
+      "after": "ɪ"
+    },
+    "delta": 7.0043630175425875,
+    "C": {
+      "r": "2100",
+      "s": "21000",
+      "i": 45.05494505494506,
+      "w": 0,
+      "p": "OO",
+      "f": "other",
+      "x": "ing",
+      "e": 1,
+      "t": true,
+      "ipa": "ˌbɛˈtɪk.ə.ti:.ɪŋ",
+      "text": "betticatying"
+    },
+    "O": {
+      "r": "0100",
+      "s": "01000",
+      "i": 52.059308072487646,
+      "w": 0,
+      "p": "OO",
+      "f": "other",
+      "x": "ing",
+      "e": 1,
+      "t": true,
+      "ipa": "bɪˈtɪk.ə.ti:.ɪŋ",
+      "text": "betticatying"
+    },
+    "options": [
+      "O",
+      "C"
+    ]
+  },
+  {
+    "row": 4,
+    "profile": "lexicon-default",
+    "block": 14,
+    "key": "7509b6d2f9f98ef8",
+    "mechanism": "winner switch",
+    "vowel": null,
+    "delta": -11.958942184223785,
+    "C": {
+      "r": "1002",
+      "s": "1002",
+      "i": 12.566844919786096,
+      "w": 1,
+      "p": "CC",
+      "f": "other",
+      "x": "s",
+      "e": 2,
+      "t": true,
+      "ipa": "ˈhɪ.vʌk.əksˌɔɪnz",
+      "text": "hivockicsoins"
+    },
+    "O": {
+      "r": "2010",
+      "s": "2010",
+      "i": 0.60790273556231,
+      "w": 0,
+      "p": "CC",
+      "f": "other",
+      "x": "s",
+      "e": 1,
+      "t": true,
+      "ipa": "ˌsɛ.mɪʃˈnɪl.əʊps",
+      "text": "cemichnilopes"
+    },
+    "options": [
+      "O",
+      "C"
+    ]
+  },
+  {
+    "row": 5,
+    "profile": "lexicon-default",
+    "block": 10,
+    "key": "a943b14057289ede",
+    "mechanism": "one vowel",
+    "vowel": {
+      "syllable": 1,
+      "before": "æ",
+      "after": "ə"
+    },
+    "delta": 2.3489012097587736,
+    "C": {
+      "r": "1000",
+      "s": "1000",
+      "i": 9.870550161812298,
+      "w": 0,
+      "p": "OC",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ˈæ.sɪ.hə.təp",
+      "text": "asihatap"
+    },
+    "O": {
+      "r": "0100",
+      "s": "0100",
+      "i": 12.219451371571072,
+      "w": 0,
+      "p": "OC",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "əˈsɪ.hə.təp",
+      "text": "assihitap"
+    },
+    "options": [
+      "C",
+      "O"
+    ]
+  },
+  {
+    "row": 6,
+    "profile": "lexicon-default",
+    "block": 1,
+    "key": "534f475f082db3e4",
+    "mechanism": "stress contour",
+    "vowel": null,
+    "delta": 0,
+    "C": {
+      "r": "0120",
+      "s": "0120",
+      "i": 6.550522648083624,
+      "w": 0,
+      "p": "OO",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ɛˈpʰeɪʃˌu.tʰə",
+      "text": "epaishuta"
+    },
+    "O": {
+      "r": "0100",
+      "s": "0100",
+      "i": 6.550522648083624,
+      "w": 0,
+      "p": "OO",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ɛˈpʰeɪʃ.u.tə",
+      "text": "epaishuta"
+    },
+    "options": [
+      "C",
+      "O"
+    ]
+  },
+  {
+    "row": 7,
+    "profile": "lexicon-bare",
+    "block": 6,
+    "key": "b487e9641d26c407",
+    "mechanism": "winner switch",
+    "vowel": null,
+    "delta": 10.501996065017021,
+    "C": {
+      "r": "2100",
+      "s": "2100",
+      "i": 7.36543909348442,
+      "w": 1,
+      "p": "OC",
+      "f": "other",
+      "e": 2,
+      "t": false,
+      "ipa": "ˌri:mˈrɪm.lɪ.dɛs",
+      "text": "reemrimledes"
+    },
+    "O": {
+      "r": "1002",
+      "s": "1002",
+      "i": 17.86743515850144,
+      "w": 3,
+      "p": "CC",
+      "f": "other",
+      "e": 4,
+      "t": false,
+      "ipa": "ˈreɪ.tən.rəlˌpi:m",
+      "text": "ratinrilpeme"
+    },
+    "options": [
+      "C",
+      "O"
+    ]
+  },
+  {
+    "row": 8,
+    "profile": "lexicon-bare",
+    "block": 6,
+    "key": "31a48a3ec988eef0",
+    "mechanism": "one vowel",
+    "vowel": {
+      "syllable": 1,
+      "before": "ə",
+      "after": "ɔ"
+    },
+    "delta": -5.207543140364962,
+    "C": {
+      "r": "0210",
+      "s": "0210",
+      "i": 56.85785536159601,
+      "w": 0,
+      "p": "OC",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "əˌsi:ˈrɑ.vən",
+      "text": "aceravan"
+    },
+    "O": {
+      "r": "2010",
+      "s": "2010",
+      "i": 51.65031222123105,
+      "w": 0,
+      "p": "OC",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ˌɔ.si:ˈrɑ.vən",
+      "text": "oserovan"
+    },
+    "options": [
+      "C",
+      "O"
+    ]
+  },
+  {
+    "row": 9,
+    "profile": "lexicon-default",
+    "block": 2,
+    "key": "6d52561265cc848d",
+    "mechanism": "winner switch",
+    "vowel": null,
+    "delta": 0,
+    "C": {
+      "r": "0012",
+      "s": "00120",
+      "i": 0,
+      "w": 1,
+      "p": "CC",
+      "f": "other",
+      "x": "less",
+      "e": 2,
+      "t": true,
+      "ipa": "lə.pʰɪnˈbɛmˌhəʊt.ləs",
+      "text": "lapinbemhoteless"
+    },
+    "O": {
+      "r": "0100",
+      "s": "01000",
+      "i": 0,
+      "w": 4,
+      "p": "OC",
+      "f": "other",
+      "x": "less",
+      "e": 5,
+      "t": true,
+      "ipa": "həlˈtʰaɪr.bə.tæz.ləs",
+      "text": "hiltirebitasless"
+    },
+    "options": [
+      "O",
+      "C"
+    ]
+  },
+  {
+    "row": 10,
+    "profile": "lexicon-default",
+    "block": 10,
+    "key": "a9799706629fcab7",
+    "mechanism": "one vowel",
+    "vowel": {
+      "syllable": 2,
+      "before": "ə",
+      "after": "ɪ"
+    },
+    "delta": -4.560172044560984,
+    "C": {
+      "r": "1002",
+      "s": "1002",
+      "i": 10.26936026936027,
+      "w": 0,
+      "p": "OO",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ˈɛl.nə.kəˌpʰəʊ",
+      "text": "elnickipo"
+    },
+    "O": {
+      "r": "2100",
+      "s": "2100",
+      "i": 5.709188224799286,
+      "w": 0,
+      "p": "OO",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ˌɛlˈnɪ.kə.pəʊ",
+      "text": "elnickipo"
+    },
+    "options": [
+      "O",
+      "C"
+    ]
+  },
+  {
+    "row": 11,
+    "profile": "lexicon-bare",
+    "block": 14,
+    "key": "20c79ee365595045",
+    "mechanism": "same pronunciation",
+    "vowel": null,
+    "delta": 0,
+    "C": {
+      "r": "0100",
+      "s": "0100",
+      "i": 16.28721541155867,
+      "w": 0,
+      "p": "OC",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "səsˈɪl.nɪ.pəs",
+      "text": "sacilnipas"
+    },
+    "O": {
+      "r": "0100",
+      "s": "0100",
+      "i": 16.28721541155867,
+      "w": 0,
+      "p": "OC",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "səsˈɪl.nɪ.pəs",
+      "text": "sacilnipas"
+    },
+    "options": [
+      "C",
+      "O"
+    ]
+  },
+  {
+    "row": 12,
+    "profile": "lexicon-bare",
+    "block": 7,
+    "key": "6fe9da17f0ad20de",
+    "mechanism": "stress contour",
+    "vowel": null,
+    "delta": 0,
+    "C": {
+      "r": "0010",
+      "s": "0010",
+      "i": 3.1161473087818696,
+      "w": 8,
+      "p": "OC",
+      "f": "other",
+      "e": 9,
+      "t": false,
+      "ipa": "ɪp.tʰɪkˈnɪ.trət",
+      "text": "epticknitrat"
+    },
+    "O": {
+      "r": "0120",
+      "s": "0120",
+      "i": 3.1161473087818696,
+      "w": 8,
+      "p": "OC",
+      "f": "other",
+      "e": 9,
+      "t": false,
+      "ipa": "ɪpˈtʰɪkˌnɪ.trət",
+      "text": "epticknitrat"
+    },
+    "options": [
+      "C",
+      "O"
+    ]
+  },
+  {
+    "row": 13,
+    "profile": "lexicon-bare",
+    "block": 8,
+    "key": "67f3f19d2ab1392f",
+    "mechanism": "one vowel",
+    "vowel": {
+      "syllable": 1,
+      "before": "ɔ",
+      "after": "ə"
+    },
+    "delta": 2.5078270769425384,
+    "C": {
+      "r": "1000",
+      "s": "1000",
+      "i": 12.54071661237785,
+      "w": 0,
+      "p": "OO",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ˈbɔtʃ.ɑ.rə.kə",
+      "text": "bochorocke"
+    },
+    "O": {
+      "r": "0100",
+      "s": "0100",
+      "i": 15.048543689320388,
+      "w": 0,
+      "p": "OO",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "bətʃˈɑ.rə.kə",
+      "text": "batchoraca"
+    },
+    "options": [
+      "C",
+      "O"
+    ]
+  },
+  {
+    "row": 14,
+    "profile": "lexicon-default",
+    "block": 13,
+    "key": "bf2e8d39cc56acb6",
+    "mechanism": "one vowel",
+    "vowel": {
+      "syllable": 4,
+      "before": "ɪ",
+      "after": "ɛ"
+    },
+    "delta": -11.355311355311356,
+    "C": {
+      "r": "0010",
+      "s": "0010",
+      "i": 26.923076923076923,
+      "w": 0,
+      "p": "CC",
+      "f": "other",
+      "x": "ed",
+      "e": 1,
+      "t": true,
+      "ipa": "lə.dəˈlɪm.ɪzd",
+      "text": "ladilimmesed"
+    },
+    "O": {
+      "r": "0012",
+      "s": "0012",
+      "i": 15.567765567765568,
+      "w": 0,
+      "p": "CC",
+      "f": "other",
+      "x": "ed",
+      "e": 1,
+      "t": true,
+      "ipa": "lə.dəˈlɪmˌɛzd",
+      "text": "ladilimmezzed"
+    },
+    "options": [
+      "C",
+      "O"
+    ]
+  },
+  {
+    "row": 15,
+    "profile": "lexicon-default",
+    "block": 11,
+    "key": "e1b3756aa5b14b4f",
+    "mechanism": "same pronunciation",
+    "vowel": null,
+    "delta": 0,
+    "C": {
+      "r": "1000",
+      "s": "1000",
+      "i": 78.02197802197803,
+      "w": 0,
+      "p": "CC",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ˈdʒeɪb.əp.ən.vən",
+      "text": "jabepunvon"
+    },
+    "O": {
+      "r": "1000",
+      "s": "1000",
+      "i": 78.02197802197803,
+      "w": 0,
+      "p": "CC",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ˈdʒeɪb.əp.ən.vən",
+      "text": "jabepunvon"
+    },
+    "options": [
+      "O",
+      "C"
+    ]
+  },
+  {
+    "row": 16,
+    "profile": "lexicon-default",
+    "block": 4,
+    "key": "ccfb261c1db97978",
+    "mechanism": "stress contour",
+    "vowel": null,
+    "delta": 0,
+    "C": {
+      "r": "1020",
+      "s": "10200",
+      "i": 4.676258992805756,
+      "w": 0,
+      "p": "OC",
+      "f": "other",
+      "x": "ly",
+      "e": 1,
+      "t": true,
+      "ipa": "ˈʌ.tʰəˌbi:.kʰɚʃ.li:",
+      "text": "otabechorshly"
+    },
+    "O": {
+      "r": "2010",
+      "s": "20100",
+      "i": 4.676258992805756,
+      "w": 0,
+      "p": "OC",
+      "f": "other",
+      "x": "ly",
+      "e": 1,
+      "t": true,
+      "ipa": "ˌʌ.tʰəˈbi:.kʰɚʃ.li:",
+      "text": "otabeechorshly"
+    },
+    "options": [
+      "O",
+      "C"
+    ]
+  },
+  {
+    "row": 17,
+    "profile": "lexicon-default",
+    "block": 2,
+    "key": "5982e9ffbacfe1d6",
+    "mechanism": "one vowel",
+    "vowel": {
+      "syllable": 1,
+      "before": "ʌ",
+      "after": "ə"
+    },
+    "delta": 0,
+    "C": {
+      "r": "1002",
+      "s": "1002",
+      "i": 3.236245954692557,
+      "w": 0,
+      "p": "CO",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ˈlʌp.ɚm.ɪbˌi:",
+      "text": "luppermiby"
+    },
+    "O": {
+      "r": "0100",
+      "s": "0100",
+      "i": 3.236245954692557,
+      "w": 0,
+      "p": "CO",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ləpˈɚm.ɪb.i:",
+      "text": "lupurmiby"
+    },
+    "options": [
+      "C",
+      "O"
+    ]
+  },
+  {
+    "row": 18,
+    "profile": "lexicon-bare",
+    "block": 2,
+    "key": "5e4a2639353872c3",
+    "mechanism": "stress contour",
+    "vowel": null,
+    "delta": 0,
+    "C": {
+      "r": "0100",
+      "s": "0100",
+      "i": 7.092198581560283,
+      "w": 0,
+      "p": "OC",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ɑˈtʰɪg.jɔ.tʰəs",
+      "text": "atiguyotas"
+    },
+    "O": {
+      "r": "2010",
+      "s": "2010",
+      "i": 7.092198581560283,
+      "w": 0,
+      "p": "OC",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ˌɑ.tɪgˈjɔ.tʰəs",
+      "text": "atiguyotas"
+    },
+    "options": [
+      "O",
+      "C"
+    ]
+  },
+  {
+    "row": 19,
+    "profile": "lexicon-bare",
+    "block": 10,
+    "key": "d540f4b73cecc258",
+    "mechanism": "one vowel",
+    "vowel": {
+      "syllable": 3,
+      "before": "ə",
+      "after": "ɪ"
+    },
+    "delta": -19.50139074894406,
+    "C": {
+      "r": "1000",
+      "s": "1000",
+      "i": 23.529411764705884,
+      "w": 2,
+      "p": "CC",
+      "f": "other",
+      "e": 3,
+      "t": false,
+      "ipa": "ˈweɪ.sɪ.dʒəl.nəb",
+      "text": "wasijilnab"
+    },
+    "O": {
+      "r": "0100",
+      "s": "0100",
+      "i": 4.028021015761821,
+      "w": 2,
+      "p": "CC",
+      "f": "other",
+      "e": 3,
+      "t": false,
+      "ipa": "weɪˈsɪ.dʒɪl.nəb",
+      "text": "wasijilnab"
+    },
+    "options": [
+      "O",
+      "C"
+    ]
+  },
+  {
+    "row": 20,
+    "profile": "lexicon-bare",
+    "block": 13,
+    "key": "8a9c7c9e983d7d80",
+    "mechanism": "winner switch",
+    "vowel": null,
+    "delta": -11.476908593877292,
+    "C": {
+      "r": "0012",
+      "s": "0012",
+      "i": 12.026359143327841,
+      "w": 3,
+      "p": "CC",
+      "f": "other",
+      "e": 4,
+      "t": false,
+      "ipa": "hʌnd.əˈkʰɪmˌi:r",
+      "text": "hundeckimere"
+    },
+    "O": {
+      "r": "2001",
+      "s": "2001",
+      "i": 0.5494505494505495,
+      "w": 0,
+      "p": "CC",
+      "f": "other",
+      "e": 1,
+      "t": false,
+      "ipa": "ˌfi:.gəbz.əkˈɚt",
+      "text": "fegabsekert"
+    },
+    "options": [
+      "C",
+      "O"
+    ]
+  },
+  {
+    "row": 21,
+    "profile": "lexicon-default",
+    "block": 10,
+    "key": "a6b3264a6a01b401",
+    "mechanism": "winner switch",
+    "vowel": null,
+    "delta": 12,
+    "C": {
+      "r": "1020",
+      "s": "10200",
+      "i": 3,
+      "w": 0,
+      "p": "CC",
+      "f": "other",
+      "x": "ing",
+      "e": 1,
+      "t": true,
+      "ipa": "ˈhi:k.nɪˌlɑn.wəʊn.ɪŋ",
+      "text": "heeknilonwoning"
+    },
+    "O": {
+      "r": "2010",
+      "s": "20100",
+      "i": 15,
+      "w": 4,
+      "p": "OC",
+      "f": "other",
+      "x": "ing",
+      "e": 5,
+      "t": true,
+      "ipa": "ˌnɪl.ri:nˈlɪ.li:n.ɪŋ",
+      "text": "nilreanlileening"
+    },
+    "options": [
+      "O",
+      "C"
+    ]
+  }
+]

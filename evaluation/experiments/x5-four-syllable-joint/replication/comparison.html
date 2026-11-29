@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Four-syllable rhythm and pronunciation</title>
+<style>
+body {color:var(--foreground);font:14px var(--font-sans,system-ui);}
+h2 {font-size:18px;margin:16px 0 8px;}
+p {color:var(--muted-foreground);margin:5px 0 12px;line-height:1.45;}
+h3 {font-size:13px;font-weight:600;margin:10px 0 5px;display:flex;justify-content:space-between;gap:8px;}
+small {font-size:12px;color:var(--muted-foreground);font-weight:400;}
+.legend {display:flex;gap:15px;flex-wrap:wrap;margin:8px 0 13px;}
+.legend span {display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.legend i {width:8px;height:8px;border-radius:2px;}
+.bars {display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;gap:4px 10px;}
+.track {position:relative;height:12px;background:var(--muted);border-radius:3px;}
+.bar,.band,.target {display:block;position:absolute;height:100%;}
+.band {left:var(--lo);width:var(--span);background:var(--success-surface,var(--accent-surface));}
+.bar {z-index:1;left:0;width:var(--value);height:65%;top:17%;background:var(--series);border-radius:2px;}
+.target {z-index:2;left:var(--reference);border-left:1px solid var(--foreground);}
+.num {font-variant-numeric:tabular-nums;text-align:right;font-size:12px;white-space:nowrap;}
+.qrow {display:grid;grid-template-columns:77px minmax(0,1fr) auto;align-items:center;gap:9px;margin:10px 0;}
+.qtrack {position:relative;height:15px;background:var(--muted);border-radius:3px;}
+.qtrack:before {content:"";position:absolute;left:var(--floor);height:100%;border-left:1px dashed var(--foreground);}
+.qtrack i {position:absolute;left:var(--lo);width:var(--span);top:7px;border-top:2px solid var(--series);}
+.qtrack b {position:absolute;left:var(--value);top:4px;width:8px;height:8px;transform:translateX(-50%);border-radius:50%;background:var(--series);}
+@media(max-width:420px) {.qrow {grid-template-columns:62px minmax(0,1fr) auto;gap:6px;}}
+</style>
+<main><h2>Placement in bare four-syllable roots</h2>
+<div class="legend"><span><i style="background:var(--chart-3)"></i>Stable</span><span><i style="background:var(--accent)"></i>Wider preview</span></div>
+<p>The marker is the dictionary rate. Shading spans the registered ±5 percentage-point band.</p>
+<section><h3>Secondary 1, primary 3 <small>Dictionary 29.4%</small></h3><div class="bars"><div class="track"><span class="band" style="--lo:24.422%;--span:10.000%"></span><span class="bar" style="--value:3.535%;--series:var(--chart-3)"></span><span class="target" style="--reference:29.422%"></span></div><span class="num">3.5%</span><div class="track"><span class="band" style="--lo:24.422%;--span:10.000%"></span><span class="bar" style="--value:26.013%;--series:var(--accent)"></span><span class="target" style="--reference:29.422%"></span></div><span class="num">26.0%</span></div></section><section><h3>Primary on slot 3 <small>Dictionary 33.4%</small></h3><div class="bars"><div class="track"><span class="band" style="--lo:28.446%;--span:10.000%"></span><span class="bar" style="--value:15.619%;--series:var(--chart-3)"></span><span class="target" style="--reference:33.446%"></span></div><span class="num">15.6%</span><div class="track"><span class="band" style="--lo:28.446%;--span:10.000%"></span><span class="bar" style="--value:30.499%;--series:var(--accent)"></span><span class="target" style="--reference:33.446%"></span></div><span class="num">30.5%</span></div></section><section><h3>Secondary on slot 1 <small>Dictionary 57.9%</small></h3><div class="bars"><div class="track"><span class="band" style="--lo:52.870%;--span:10.000%"></span><span class="bar" style="--value:14.176%;--series:var(--chart-3)"></span><span class="target" style="--reference:57.870%"></span></div><span class="num">14.2%</span><div class="track"><span class="band" style="--lo:52.870%;--span:10.000%"></span><span class="bar" style="--value:60.298%;--series:var(--accent)"></span><span class="target" style="--reference:57.870%"></span></div><span class="num">60.3%</span></div></section><section><h3>Adjacent stress <small>Dictionary 14.6%</small></h3><div class="bars"><div class="track"><span class="band" style="--lo:9.552%;--span:10.000%"></span><span class="bar" style="--value:32.733%;--series:var(--chart-3)"></span><span class="target" style="--reference:14.552%"></span></div><span class="num">32.7%</span><div class="track"><span class="band" style="--lo:9.552%;--span:10.000%"></span><span class="bar" style="--value:13.260%;--series:var(--accent)"></span><span class="target" style="--reference:14.552%"></span></div><span class="num">13.3%</span></div></section><section><h3>Any secondary <small>Dictionary 61.6%</small></h3><div class="bars"><div class="track"><span class="band" style="--lo:56.583%;--span:10.000%"></span><span class="bar" style="--value:57.953%;--series:var(--chart-3)"></span><span class="target" style="--reference:61.583%"></span></div><span class="num">58.0%</span><div class="track"><span class="band" style="--lo:56.583%;--span:10.000%"></span><span class="bar" style="--value:58.894%;--series:var(--accent)"></span><span class="target" style="--reference:61.583%"></span></div><span class="num">58.9%</span></div></section>
+<h2>Pronunciation score versus stable</h2>
+<p>Paired four-syllable UCI deltas and 95% block intervals. The dashed line marks −0.50.</p>
+<div class="qrow"><span>Bare O</span><span class="qtrack" style="--floor:33.3333%;--lo:32.7190%;--span:22.5808%;--value:43.9172%;--series:var(--accent)"><i></i><b></b></span><span class="num">-0.34 [-0.51, -0.17]</span></div><div class="qrow"><span>Default O</span><span class="qtrack" style="--floor:33.3333%;--lo:45.8858%;--span:15.1501%;--value:53.3680%;--series:var(--accent)"><i></i><b></b></span><span class="num">-0.20 [-0.31, -0.08]</span></div></main></html>

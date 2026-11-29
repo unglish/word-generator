@@ -1,0 +1,21 @@
+{
+  "defaultParity": 10000,
+  "controlParity": 10000,
+  "traceUntracedParity": 10000,
+  "alignedRolls": 58465,
+  "testedRedraws": 1609,
+  "parityDigest": "479f233b86ca9a4bceccee2203b12d7b687afea828bf06744ce41aef881aabd1",
+  "redraws": [
+    0.04907782142981887,
+    0.7489284295588732,
+    0.7952392508741468,
+    0.3131589072290808,
+    0.788399267476052,
+    0.33410040102899075,
+    0.9727817878592759,
+    0.13629768136888742,
+    0.053862332133576274
+  ],
+  "rhythmPlacementChecks": 2000,
+  "baselinePrimaryChecks": 5125
+}

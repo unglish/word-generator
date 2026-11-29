@@ -1,0 +1,146 @@
+{
+  "1": {
+    "key": "64ef65bb6bfb2e2c",
+    "profile": "lexicon-bare",
+    "stratum": [
+      "bare root",
+      "secondary 1 and primary 3"
+    ],
+    "arms": [
+      "C",
+      "O"
+    ]
+  },
+  "2": {
+    "key": "c96ce0d008fac101",
+    "profile": "lexicon-default",
+    "stratum": [
+      "bare root",
+      "other contour"
+    ],
+    "arms": [
+      "C",
+      "O"
+    ]
+  },
+  "3": {
+    "key": "cbfa5d935e3cc6ff",
+    "profile": "lexicon-default",
+    "stratum": [
+      "affixed root",
+      "other contour"
+    ],
+    "arms": [
+      "C",
+      "O"
+    ]
+  },
+  "4": {
+    "key": "fc49dae18b0dbbb3",
+    "profile": "lexicon-bare",
+    "stratum": [
+      "bare root",
+      "other contour"
+    ],
+    "arms": [
+      "C",
+      "O"
+    ]
+  },
+  "5": {
+    "key": "7543975a87af0684",
+    "profile": "lexicon-bare",
+    "stratum": [
+      "bare root",
+      "other contour"
+    ],
+    "arms": [
+      "C",
+      "O"
+    ]
+  },
+  "6": {
+    "key": "274453259571d7d1",
+    "profile": "lexicon-default",
+    "stratum": [
+      "affixed root",
+      "other contour"
+    ],
+    "arms": [
+      "C",
+      "O"
+    ]
+  },
+  "7": {
+    "key": "51dfbdc01c785a2c",
+    "profile": "lexicon-bare",
+    "stratum": [
+      "bare root",
+      "secondary 1 and primary 3"
+    ],
+    "arms": [
+      "C",
+      "O"
+    ]
+  },
+  "8": {
+    "key": "e5e7b690cd531fbf",
+    "profile": "lexicon-default",
+    "stratum": [
+      "bare root",
+      "secondary 1 and primary 3"
+    ],
+    "arms": [
+      "C",
+      "O"
+    ]
+  },
+  "9": {
+    "key": "b878d864ce66b19e",
+    "profile": "lexicon-default",
+    "stratum": [
+      "bare root",
+      "secondary 1 and primary 3"
+    ],
+    "arms": [
+      "C",
+      "O"
+    ]
+  },
+  "10": {
+    "key": "ebc9086f5b0be1ee",
+    "profile": "lexicon-default",
+    "stratum": [
+      "bare root",
+      "other contour"
+    ],
+    "arms": [
+      "C",
+      "O"
+    ]
+  },
+  "11": {
+    "key": "ad369214c51f8351",
+    "profile": "lexicon-default",
+    "stratum": [
+      "affixed root",
+      "secondary 1 and primary 3"
+    ],
+    "arms": [
+      "C",
+      "O"
+    ]
+  },
+  "12": {
+    "key": "9a4aa2b0eafcae9b",
+    "profile": "lexicon-default",
+    "stratum": [
+      "affixed root",
+      "secondary 1 and primary 3"
+    ],
+    "arms": [
+      "C",
+      "O"
+    ]
+  }
+}

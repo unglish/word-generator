@@ -1,0 +1,7825 @@
+{
+  "arm": "O",
+  "key": "f778b2e41451a734",
+  "targetName": "production",
+  "profileName": "lexicon-bare",
+  "word": {
+    "syllables": [
+      {
+        "onset": [
+          {
+            "sound": "g",
+            "voiced": true,
+            "placeOfArticulation": "velar",
+            "mannerOfArticulation": "stop",
+            "onset": 119,
+            "coda": 70,
+            "startWord": 5,
+            "midWord": 4,
+            "endWord": 4
+          },
+          {
+            "sound": "r",
+            "mannerOfArticulation": "liquid",
+            "onset": 330,
+            "coda": 155,
+            "startWord": 5,
+            "midWord": 3,
+            "endWord": 10,
+            "voiced": true,
+            "placeOfArticulation": "postalveolar"
+          }
+        ],
+        "nucleus": [
+          {
+            "sound": "ɑ",
+            "mannerOfArticulation": "lowVowel",
+            "tense": true,
+            "nucleus": 187,
+            "startWord": 7,
+            "midWord": 3,
+            "endWord": 1,
+            "voiced": true,
+            "placeOfArticulation": "back"
+          }
+        ],
+        "coda": [],
+        "stress": "ˌ"
+      },
+      {
+        "onset": [
+          {
+            "sound": "k",
+            "voiced": false,
+            "placeOfArticulation": "velar",
+            "mannerOfArticulation": "stop",
+            "onset": 152,
+            "coda": 95,
+            "startWord": 4,
+            "midWord": 10,
+            "endWord": 10
+          }
+        ],
+        "nucleus": [
+          {
+            "sound": "ə",
+            "nuclearQuantity": {
+              "analysis": "english-legacy-partial-quantity-v1",
+              "moras": 1
+            },
+            "mannerOfArticulation": "midVowel",
+            "tense": false,
+            "nucleus": 560,
+            "startWord": 5,
+            "midWord": 11,
+            "endWord": 1,
+            "voiced": true,
+            "placeOfArticulation": "central"
+          }
+        ],
+        "coda": []
+      },
+      {
+        "onset": [
+          {
+            "sound": "g",
+            "voiced": true,
+            "placeOfArticulation": "velar",
+            "mannerOfArticulation": "stop",
+            "onset": 119,
+            "coda": 70,
+            "startWord": 5,
+            "midWord": 4,
+            "endWord": 4
+          }
+        ],
+        "nucleus": [
+          {
+            "sound": "ɪ",
+            "nuclearQuantity": {
+              "analysis": "english-legacy-partial-quantity-v1",
+              "moras": 1
+            },
+            "mannerOfArticulation": "highVowel",
+            "tense": false,
+            "nucleus": 330,
+            "startWord": 3,
+            "midWord": 15,
+            "endWord": 1,
+            "voiced": true,
+            "placeOfArticulation": "front"
+          }
+        ],
+        "coda": [],
+        "stress": "ˈ"
+      },
+      {
+        "onset": [
+          {
+            "sound": "d",
+            "voiced": true,
+            "placeOfArticulation": "alveolar",
+            "mannerOfArticulation": "stop",
+            "onset": 221,
+            "coda": 145,
+            "startWord": 5,
+            "midWord": 3,
+            "endWord": 8
+          }
+        ],
+        "nucleus": [
+          {
+            "sound": "ɛ",
+            "nuclearQuantity": {
+              "analysis": "english-legacy-partial-quantity-v1",
+              "moras": 1
+            },
+            "mannerOfArticulation": "midVowel",
+            "tense": false,
+            "nucleus": 331,
+            "startWord": 4,
+            "midWord": 3,
+            "endWord": 1,
+            "voiced": true,
+            "placeOfArticulation": "front"
+          }
+        ],
+        "coda": [
+          {
+            "sound": "k",
+            "voiced": false,
+            "placeOfArticulation": "velar",
+            "mannerOfArticulation": "stop",
+            "onset": 152,
+            "coda": 95,
+            "startWord": 4,
+            "midWord": 10,
+            "endWord": 10
+          }
+        ]
+      }
+    ],
+    "pronunciation": "ˌgrɑ.kəˈgɪ.dɛk",
+    "written": {
+      "clean": "gracaggidek",
+      "hyphenated": "gra&shy;ca&shy;ggi&shy;dek"
+    },
+    "lexical": {
+      "root": [
+        {
+          "onset": [
+            {
+              "sound": "g",
+              "voiced": true,
+              "placeOfArticulation": "velar",
+              "mannerOfArticulation": "stop",
+              "onset": 119,
+              "coda": 70,
+              "startWord": 5,
+              "midWord": 4,
+              "endWord": 4
+            },
+            {
+              "sound": "r",
+              "mannerOfArticulation": "liquid",
+              "onset": 330,
+              "coda": 155,
+              "startWord": 5,
+              "midWord": 3,
+              "endWord": 10,
+              "voiced": true,
+              "placeOfArticulation": "postalveolar"
+            }
+          ],
+          "nucleus": [
+            {
+              "sound": "ɑ",
+              "mannerOfArticulation": "lowVowel",
+              "tense": true,
+              "nucleus": 187,
+              "startWord": 7,
+              "midWord": 3,
+              "endWord": 1,
+              "voiced": true,
+              "placeOfArticulation": "back"
+            }
+          ],
+          "coda": [],
+          "stress": "ˌ"
+        },
+        {
+          "onset": [
+            {
+              "sound": "k",
+              "voiced": false,
+              "placeOfArticulation": "velar",
+              "mannerOfArticulation": "stop",
+              "onset": 152,
+              "coda": 95,
+              "startWord": 4,
+              "midWord": 10,
+              "endWord": 10
+            }
+          ],
+          "nucleus": [
+            {
+              "sound": "ə",
+              "nuclearQuantity": {
+                "analysis": "english-legacy-partial-quantity-v1",
+                "moras": 1
+              },
+              "mannerOfArticulation": "midVowel",
+              "tense": false,
+              "nucleus": 560,
+              "startWord": 5,
+              "midWord": 11,
+              "endWord": 1,
+              "voiced": true,
+              "placeOfArticulation": "central"
+            }
+          ],
+          "coda": []
+        },
+        {
+          "onset": [
+            {
+              "sound": "g",
+              "voiced": true,
+              "placeOfArticulation": "velar",
+              "mannerOfArticulation": "stop",
+              "onset": 119,
+              "coda": 70,
+              "startWord": 5,
+              "midWord": 4,
+              "endWord": 4
+            }
+          ],
+          "nucleus": [
+            {
+              "sound": "ɪ",
+              "nuclearQuantity": {
+                "analysis": "english-legacy-partial-quantity-v1",
+                "moras": 1
+              },
+              "mannerOfArticulation": "highVowel",
+              "tense": false,
+              "nucleus": 330,
+              "startWord": 3,
+              "midWord": 15,
+              "endWord": 1,
+              "voiced": true,
+              "placeOfArticulation": "front"
+            }
+          ],
+          "coda": [],
+          "stress": "ˈ"
+        },
+        {
+          "onset": [
+            {
+              "sound": "d",
+              "voiced": true,
+              "placeOfArticulation": "alveolar",
+              "mannerOfArticulation": "stop",
+              "onset": 221,
+              "coda": 145,
+              "startWord": 5,
+              "midWord": 3,
+              "endWord": 8
+            }
+          ],
+          "nucleus": [
+            {
+              "sound": "ɛ",
+              "nuclearQuantity": {
+                "analysis": "english-legacy-partial-quantity-v1",
+                "moras": 1
+              },
+              "mannerOfArticulation": "midVowel",
+              "tense": false,
+              "nucleus": 331,
+              "startWord": 4,
+              "midWord": 3,
+              "endWord": 1,
+              "voiced": true,
+              "placeOfArticulation": "front"
+            }
+          ],
+          "coda": [
+            {
+              "sound": "k",
+              "voiced": false,
+              "placeOfArticulation": "velar",
+              "mannerOfArticulation": "stop",
+              "onset": 152,
+              "coda": 95,
+              "startWord": 4,
+              "midWord": 10,
+              "endWord": 10
+            }
+          ]
+        }
+      ],
+      "syllables": [
+        {
+          "onset": [
+            {
+              "sound": "g",
+              "voiced": true,
+              "placeOfArticulation": "velar",
+              "mannerOfArticulation": "stop",
+              "onset": 119,
+              "coda": 70,
+              "startWord": 5,
+              "midWord": 4,
+              "endWord": 4
+            },
+            {
+              "sound": "r",
+              "mannerOfArticulation": "liquid",
+              "onset": 330,
+              "coda": 155,
+              "startWord": 5,
+              "midWord": 3,
+              "endWord": 10,
+              "voiced": true,
+              "placeOfArticulation": "postalveolar"
+            }
+          ],
+          "nucleus": [
+            {
+              "sound": "ɑ",
+              "mannerOfArticulation": "lowVowel",
+              "tense": true,
+              "nucleus": 187,
+              "startWord": 7,
+              "midWord": 3,
+              "endWord": 1,
+              "voiced": true,
+              "placeOfArticulation": "back"
+            }
+          ],
+          "coda": [],
+          "stress": "ˌ"
+        },
+        {
+          "onset": [
+            {
+              "sound": "k",
+              "voiced": false,
+              "placeOfArticulation": "velar",
+              "mannerOfArticulation": "stop",
+              "onset": 152,
+              "coda": 95,
+              "startWord": 4,
+              "midWord": 10,
+              "endWord": 10
+            }
+          ],
+          "nucleus": [
+            {
+              "sound": "ə",
+              "nuclearQuantity": {
+                "analysis": "english-legacy-partial-quantity-v1",
+                "moras": 1
+              },
+              "mannerOfArticulation": "midVowel",
+              "tense": false,
+              "nucleus": 560,
+              "startWord": 5,
+              "midWord": 11,
+              "endWord": 1,
+              "voiced": true,
+              "placeOfArticulation": "central"
+            }
+          ],
+          "coda": []
+        },
+        {
+          "onset": [
+            {
+              "sound": "g",
+              "voiced": true,
+              "placeOfArticulation": "velar",
+              "mannerOfArticulation": "stop",
+              "onset": 119,
+              "coda": 70,
+              "startWord": 5,
+              "midWord": 4,
+              "endWord": 4
+            }
+          ],
+          "nucleus": [
+            {
+              "sound": "ɪ",
+              "nuclearQuantity": {
+                "analysis": "english-legacy-partial-quantity-v1",
+                "moras": 1
+              },
+              "mannerOfArticulation": "highVowel",
+              "tense": false,
+              "nucleus": 330,
+              "startWord": 3,
+              "midWord": 15,
+              "endWord": 1,
+              "voiced": true,
+              "placeOfArticulation": "front"
+            }
+          ],
+          "coda": [],
+          "stress": "ˈ"
+        },
+        {
+          "onset": [
+            {
+              "sound": "d",
+              "voiced": true,
+              "placeOfArticulation": "alveolar",
+              "mannerOfArticulation": "stop",
+              "onset": 221,
+              "coda": 145,
+              "startWord": 5,
+              "midWord": 3,
+              "endWord": 8
+            }
+          ],
+          "nucleus": [
+            {
+              "sound": "ɛ",
+              "nuclearQuantity": {
+                "analysis": "english-legacy-partial-quantity-v1",
+                "moras": 1
+              },
+              "mannerOfArticulation": "midVowel",
+              "tense": false,
+              "nucleus": 331,
+              "startWord": 4,
+              "midWord": 3,
+              "endWord": 1,
+              "voiced": true,
+              "placeOfArticulation": "front"
+            }
+          ],
+          "coda": [
+            {
+              "sound": "k",
+              "voiced": false,
+              "placeOfArticulation": "velar",
+              "mannerOfArticulation": "stop",
+              "onset": 152,
+              "coda": 95,
+              "startWord": 4,
+              "midWord": 10,
+              "endWord": 10
+            }
+          ]
+        }
+      ],
+      "rootSyllableStart": 0
+    },
+    "trace": {
+      "random": {
+        "scheme": "stage-streams/1",
+        "key": "f778b2e41451a734"
+      },
+      "contourPreview": {
+        "checked": 2,
+        "applied": true
+      },
+      "syllableCount": 4,
+      "targetPhonemeCount": 10,
+      "syllablePlans": [
+        {
+          "onsetLength": 2,
+          "codaLength": 0
+        },
+        {
+          "onsetLength": 1,
+          "codaLength": 0
+        },
+        {
+          "onsetLength": 1,
+          "codaLength": 0
+        },
+        {
+          "onsetLength": 1,
+          "codaLength": 1
+        }
+      ],
+      "attempts": 1,
+      "selection": {
+        "status": "accepted",
+        "acceptedBy": "exact",
+        "attemptsExecuted": 2,
+        "selectedAttempt": 1,
+        "rejectedAttempts": 1,
+        "rejectionReasons": {
+          "phonemeTarget": 1,
+          "letterLength": 0,
+          "warmup": 0
+        },
+        "criteria": {
+          "maxAttempts": 20,
+          "warmupAttempts": 3,
+          "relaxedLetterPenalty": 0.5
+        },
+        "selected": {
+          "syllables": 4,
+          "phonemes": 10,
+          "letters": 11,
+          "score": {
+            "phonemeDistance": 0,
+            "letterPenalty": 0,
+            "total": 0
+          }
+        },
+        "proposedLengths": [
+          {
+            "syllables": 4,
+            "phonemes": 9,
+            "letters": 10,
+            "count": 1
+          },
+          {
+            "syllables": 4,
+            "phonemes": 10,
+            "letters": 11,
+            "count": 1
+          }
+        ],
+        "prunedLengths": []
+      },
+      "structural": [
+        {
+          "event": "aspirationDecision",
+          "evaluated": false,
+          "syllableIndex": 0,
+          "ruleId": null,
+          "probability": null,
+          "roll": null,
+          "eligible": false,
+          "applied": false,
+          "targetSegment": null,
+          "targetIndex": null,
+          "targetPhoneme": null
+        },
+        {
+          "event": "aspirationDecision",
+          "evaluated": true,
+          "syllableIndex": 1,
+          "ruleId": "post-stressed",
+          "probability": 50,
+          "roll": 65.81209,
+          "eligible": true,
+          "applied": false,
+          "targetSegment": "onset",
+          "targetIndex": 0,
+          "targetPhoneme": "k"
+        },
+        {
+          "event": "aspirationDecision",
+          "evaluated": false,
+          "syllableIndex": 2,
+          "ruleId": null,
+          "probability": null,
+          "roll": null,
+          "eligible": false,
+          "applied": false,
+          "targetSegment": null,
+          "targetIndex": null,
+          "targetPhoneme": null
+        },
+        {
+          "event": "aspirationDecision",
+          "evaluated": false,
+          "syllableIndex": 3,
+          "ruleId": null,
+          "probability": null,
+          "roll": null,
+          "eligible": false,
+          "applied": false,
+          "targetSegment": null,
+          "targetIndex": null,
+          "targetPhoneme": null
+        }
+      ],
+      "stages": [
+        {
+          "name": "rawRootSelection",
+          "before": [],
+          "after": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "generateSyllables",
+          "before": [],
+          "after": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "repairClusters",
+          "before": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "repairFinalCoda",
+          "before": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "repairClusterShape",
+          "before": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "repairHAfterBackVowel",
+          "before": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "applyStress",
+          "before": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": [],
+              "stress": "ˌ"
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "repairStressedNuclei",
+          "before": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": [],
+              "stress": "ˌ"
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": [],
+              "stress": "ˌ"
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "repairNucleusWordPositions",
+          "before": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": [],
+              "stress": "ˌ"
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": [],
+              "stress": "ˌ"
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "alternateUnstressedRootNuclei",
+          "before": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": [],
+              "stress": "ˌ"
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": [],
+              "stress": "ˌ"
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "generateWrittenForm",
+          "before": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": [],
+              "stress": "ˌ"
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": [],
+              "stress": "ˌ"
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "generatePronunciation",
+          "before": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": [],
+              "stress": "ˌ"
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "g",
+                "r"
+              ],
+              "nucleus": [
+                "ɑ"
+              ],
+              "coda": [],
+              "stress": "ˌ"
+            },
+            {
+              "onset": [
+                "k"
+              ],
+              "nucleus": [
+                "ə"
+              ],
+              "coda": []
+            },
+            {
+              "onset": [
+                "g"
+              ],
+              "nucleus": [
+                "ɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            },
+            {
+              "onset": [
+                "d"
+              ],
+              "nucleus": [
+                "ɛ"
+              ],
+              "coda": [
+                "k"
+              ]
+            }
+          ]
+        }
+      ],
+      "graphemeSelections": [
+        {
+          "index": 0,
+          "phoneme": "g",
+          "position": "onset",
+          "syllableIndex": 0,
+          "candidates": [
+            "g",
+            "gh",
+            "gu"
+          ],
+          "afterCondition": [
+            "g",
+            "gh"
+          ],
+          "afterPosition": [
+            "g"
+          ],
+          "weights": [
+            [
+              "g",
+              100
+            ]
+          ],
+          "roll": 0,
+          "selected": "g",
+          "emitted": "g",
+          "doubled": false,
+          "selection": {
+            "version": 1,
+            "positionScope": "segment",
+            "segmentPosition": "initial",
+            "syllablePosition": "initial",
+            "ordinaryCandidates": 3,
+            "afterCondition": 2,
+            "afterPosition": 1,
+            "positiveCandidates": 1
+          },
+          "doubling": {
+            "attempted": false,
+            "reason": "no-prev-phoneme"
+          }
+        },
+        {
+          "index": 1,
+          "phoneme": "r",
+          "position": "onset",
+          "syllableIndex": 0,
+          "candidates": [
+            "r",
+            "wr",
+            "rh"
+          ],
+          "afterCondition": [
+            "r",
+            "rh"
+          ],
+          "afterPosition": [
+            "r"
+          ],
+          "weights": [
+            [
+              "r",
+              1000
+            ]
+          ],
+          "roll": 0,
+          "selected": "r",
+          "emitted": "r",
+          "doubled": false,
+          "selection": {
+            "version": 1,
+            "positionScope": "segment",
+            "segmentPosition": "medial",
+            "syllablePosition": "initial",
+            "ordinaryCandidates": 3,
+            "afterCondition": 2,
+            "afterPosition": 1,
+            "positiveCandidates": 1
+          },
+          "doubling": {
+            "attempted": false,
+            "reason": "in-cluster"
+          }
+        },
+        {
+          "index": 2,
+          "phoneme": "ɑ",
+          "position": "nucleus",
+          "syllableIndex": 0,
+          "candidates": [
+            "a",
+            "o",
+            "ah",
+            "aa",
+            "au",
+            "aue"
+          ],
+          "afterCondition": [
+            "a",
+            "o",
+            "ah",
+            "aa",
+            "au",
+            "aue"
+          ],
+          "afterPosition": [
+            "a",
+            "o",
+            "aa",
+            "au",
+            "aue"
+          ],
+          "weights": [
+            [
+              "a",
+              6000
+            ],
+            [
+              "o",
+              3000
+            ],
+            [
+              "aa",
+              0.0375
+            ],
+            [
+              "au",
+              1.5
+            ],
+            [
+              "aue",
+              1.5
+            ]
+          ],
+          "roll": 3462.1175262949023,
+          "selected": "a",
+          "emitted": "a",
+          "doubled": false,
+          "selection": {
+            "version": 1,
+            "positionScope": "syllable",
+            "segmentPosition": "medial",
+            "syllablePosition": "initial",
+            "ordinaryCandidates": 6,
+            "afterCondition": 6,
+            "afterPosition": 5,
+            "positiveCandidates": 5
+          },
+          "doubling": {
+            "attempted": false,
+            "reason": "nucleus-position"
+          }
+        },
+        {
+          "index": 3,
+          "phoneme": "k",
+          "position": "onset",
+          "syllableIndex": 1,
+          "candidates": [
+            "k",
+            "c",
+            "k",
+            "k",
+            "c",
+            "ch"
+          ],
+          "afterCondition": [
+            "c",
+            "ch"
+          ],
+          "afterPosition": [
+            "c",
+            "ch"
+          ],
+          "weights": [
+            [
+              "c",
+              24000
+            ],
+            [
+              "ch",
+              0.15
+            ]
+          ],
+          "roll": 19008.442167843474,
+          "selected": "c",
+          "emitted": "c",
+          "doubled": false,
+          "selection": {
+            "version": 1,
+            "positionScope": "segment",
+            "segmentPosition": "medial",
+            "syllablePosition": "medial",
+            "ordinaryCandidates": 6,
+            "afterCondition": 2,
+            "afterPosition": 2,
+            "positiveCandidates": 2
+          },
+          "doubling": {
+            "attempted": false,
+            "reason": "trigger:not-after-lax-vowel"
+          }
+        },
+        {
+          "index": 4,
+          "phoneme": "ə",
+          "position": "nucleus",
+          "syllableIndex": 1,
+          "candidates": [
+            "e",
+            "a",
+            "o",
+            "ou",
+            "u",
+            "i"
+          ],
+          "afterCondition": [
+            "e",
+            "a",
+            "o",
+            "ou",
+            "u",
+            "i"
+          ],
+          "afterPosition": [
+            "e",
+            "a",
+            "o",
+            "ou",
+            "u",
+            "i"
+          ],
+          "weights": [
+            [
+              "e",
+              1500
+            ],
+            [
+              "a",
+              1500
+            ],
+            [
+              "o",
+              1000
+            ],
+            [
+              "ou",
+              0.0375
+            ],
+            [
+              "u",
+              500
+            ],
+            [
+              "i",
+              2200
+            ]
+          ],
+          "roll": 1893.2811163418373,
+          "selected": "a",
+          "emitted": "a",
+          "doubled": false,
+          "selection": {
+            "version": 1,
+            "positionScope": "syllable",
+            "segmentPosition": "medial",
+            "syllablePosition": "medial",
+            "ordinaryCandidates": 6,
+            "afterCondition": 6,
+            "afterPosition": 6,
+            "positiveCandidates": 6
+          },
+          "doubling": {
+            "attempted": false,
+            "reason": "nucleus-position"
+          }
+        },
+        {
+          "index": 5,
+          "phoneme": "g",
+          "position": "onset",
+          "syllableIndex": 2,
+          "candidates": [
+            "g",
+            "gh",
+            "gu"
+          ],
+          "afterCondition": [
+            "g",
+            "gh",
+            "gu"
+          ],
+          "afterPosition": [
+            "g",
+            "gu"
+          ],
+          "weights": [
+            [
+              "g",
+              100
+            ],
+            [
+              "gu",
+              2
+            ]
+          ],
+          "roll": 0.3376894472166896,
+          "selected": "g",
+          "emitted": "gg",
+          "doubled": true,
+          "selection": {
+            "version": 1,
+            "positionScope": "segment",
+            "segmentPosition": "medial",
+            "syllablePosition": "medial",
+            "ordinaryCandidates": 3,
+            "afterCondition": 3,
+            "afterPosition": 2,
+            "positiveCandidates": 2
+          },
+          "doubling": {
+            "attempted": true,
+            "probability": 80,
+            "result": "gg"
+          }
+        },
+        {
+          "index": 6,
+          "phoneme": "ɪ",
+          "position": "nucleus",
+          "syllableIndex": 2,
+          "candidates": [
+            "i",
+            "y",
+            "ui"
+          ],
+          "afterCondition": [
+            "i",
+            "y",
+            "ui"
+          ],
+          "afterPosition": [
+            "i",
+            "y",
+            "ui"
+          ],
+          "weights": [
+            [
+              "i",
+              10000
+            ],
+            [
+              "y",
+              2
+            ],
+            [
+              "ui",
+              1
+            ]
+          ],
+          "roll": 2000.412160628708,
+          "selected": "i",
+          "emitted": "i",
+          "doubled": false,
+          "selection": {
+            "version": 1,
+            "positionScope": "syllable",
+            "segmentPosition": "medial",
+            "syllablePosition": "medial",
+            "ordinaryCandidates": 3,
+            "afterCondition": 3,
+            "afterPosition": 3,
+            "positiveCandidates": 3
+          },
+          "doubling": {
+            "attempted": false,
+            "reason": "nucleus-position"
+          }
+        },
+        {
+          "index": 7,
+          "phoneme": "d",
+          "position": "onset",
+          "syllableIndex": 3,
+          "candidates": [
+            "d"
+          ],
+          "afterCondition": [
+            "d"
+          ],
+          "afterPosition": [
+            "d"
+          ],
+          "weights": [
+            [
+              "d",
+              300
+            ]
+          ],
+          "roll": 0,
+          "selected": "d",
+          "emitted": "d",
+          "doubled": false,
+          "selection": {
+            "version": 1,
+            "positionScope": "segment",
+            "segmentPosition": "medial",
+            "syllablePosition": "final",
+            "ordinaryCandidates": 1,
+            "afterCondition": 1,
+            "afterPosition": 1,
+            "positiveCandidates": 1
+          },
+          "doubling": {
+            "attempted": false,
+            "reason": "max-per-word"
+          }
+        },
+        {
+          "index": 8,
+          "phoneme": "ɛ",
+          "position": "nucleus",
+          "syllableIndex": 3,
+          "candidates": [
+            "e",
+            "ea"
+          ],
+          "afterCondition": [
+            "e",
+            "ea"
+          ],
+          "afterPosition": [
+            "e",
+            "ea"
+          ],
+          "weights": [
+            [
+              "e",
+              500
+            ],
+            [
+              "ea",
+              26.25
+            ]
+          ],
+          "roll": 38.61904935067287,
+          "selected": "e",
+          "emitted": "e",
+          "doubled": false,
+          "selection": {
+            "version": 1,
+            "positionScope": "syllable",
+            "segmentPosition": "medial",
+            "syllablePosition": "final",
+            "ordinaryCandidates": 2,
+            "afterCondition": 2,
+            "afterPosition": 2,
+            "positiveCandidates": 2
+          },
+          "doubling": {
+            "attempted": false,
+            "reason": "nucleus-position"
+          }
+        },
+        {
+          "index": 9,
+          "phoneme": "k",
+          "position": "coda",
+          "syllableIndex": 3,
+          "candidates": [
+            "k",
+            "c",
+            "k",
+            "k",
+            "c",
+            "ck",
+            "ck",
+            "k",
+            "k",
+            "ck",
+            "k",
+            "k",
+            "ck",
+            "k",
+            "k",
+            "ck",
+            "k",
+            "k",
+            "ch",
+            "lk",
+            "q"
+          ],
+          "afterCondition": [
+            "k",
+            "c",
+            "ck",
+            "q"
+          ],
+          "afterPosition": [
+            "k",
+            "c",
+            "ck",
+            "q"
+          ],
+          "weights": [
+            [
+              "k",
+              4
+            ],
+            [
+              "c",
+              3000
+            ],
+            [
+              "q",
+              1
+            ]
+          ],
+          "roll": 550.3446586837526,
+          "selected": "c",
+          "emitted": "c",
+          "doubled": false,
+          "selection": {
+            "version": 1,
+            "positionScope": "segment",
+            "segmentPosition": "final",
+            "syllablePosition": "final",
+            "ordinaryCandidates": 21,
+            "afterCondition": 4,
+            "afterPosition": 4,
+            "positiveCandidates": 4
+          },
+          "doubling": {
+            "attempted": false,
+            "reason": "max-per-word"
+          },
+          "letterRespelled": {
+            "form": "k",
+            "rule": "hardLetter:hard-c"
+          }
+        }
+      ],
+      "orthography": {
+        "surface": "gracaggidek",
+        "chars": [
+          {
+            "index": 0,
+            "char": "g",
+            "unitId": 0,
+            "graphemeSelectionIndex": 0
+          },
+          {
+            "index": 1,
+            "char": "r",
+            "unitId": 1,
+            "graphemeSelectionIndex": 1
+          },
+          {
+            "index": 2,
+            "char": "a",
+            "unitId": 2,
+            "graphemeSelectionIndex": 2
+          },
+          {
+            "index": 3,
+            "char": "c",
+            "unitId": 3,
+            "graphemeSelectionIndex": 3
+          },
+          {
+            "index": 4,
+            "char": "a",
+            "unitId": 4,
+            "graphemeSelectionIndex": 4
+          },
+          {
+            "index": 5,
+            "char": "g",
+            "unitId": 5,
+            "graphemeSelectionIndex": 5
+          },
+          {
+            "index": 6,
+            "char": "g",
+            "unitId": 5,
+            "graphemeSelectionIndex": 5
+          },
+          {
+            "index": 7,
+            "char": "i",
+            "unitId": 6,
+            "graphemeSelectionIndex": 6
+          },
+          {
+            "index": 8,
+            "char": "d",
+            "unitId": 7,
+            "graphemeSelectionIndex": 7
+          },
+          {
+            "index": 9,
+            "char": "e",
+            "unitId": 8,
+            "graphemeSelectionIndex": 8
+          },
+          {
+            "index": 10,
+            "char": "k",
+            "unitId": 9,
+            "graphemeSelectionIndex": 9
+          }
+        ],
+        "graphemeUnits": [
+          {
+            "id": 0,
+            "graphemeSelectionIndex": 0,
+            "phoneme": "g",
+            "position": "onset",
+            "syllableIndex": 0,
+            "selected": "g",
+            "emitted": "g",
+            "present": true,
+            "start": 0,
+            "end": 0,
+            "links": [
+              {
+                "kind": "graphemeSelection",
+                "index": 0,
+                "label": "graphemeSelection:0"
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "graphemeSelectionIndex": 1,
+            "phoneme": "r",
+            "position": "onset",
+            "syllableIndex": 0,
+            "selected": "r",
+            "emitted": "r",
+            "present": true,
+            "start": 1,
+            "end": 1,
+            "links": [
+              {
+                "kind": "graphemeSelection",
+                "index": 1,
+                "label": "graphemeSelection:1"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "graphemeSelectionIndex": 2,
+            "phoneme": "ɑ",
+            "position": "nucleus",
+            "syllableIndex": 0,
+            "selected": "a",
+            "emitted": "a",
+            "present": true,
+            "start": 2,
+            "end": 2,
+            "links": [
+              {
+                "kind": "graphemeSelection",
+                "index": 2,
+                "label": "graphemeSelection:2"
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "graphemeSelectionIndex": 3,
+            "phoneme": "k",
+            "position": "onset",
+            "syllableIndex": 1,
+            "selected": "c",
+            "emitted": "c",
+            "present": true,
+            "start": 3,
+            "end": 3,
+            "links": [
+              {
+                "kind": "graphemeSelection",
+                "index": 3,
+                "label": "graphemeSelection:3"
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "graphemeSelectionIndex": 4,
+            "phoneme": "ə",
+            "position": "nucleus",
+            "syllableIndex": 1,
+            "selected": "a",
+            "emitted": "a",
+            "present": true,
+            "start": 4,
+            "end": 4,
+            "links": [
+              {
+                "kind": "graphemeSelection",
+                "index": 4,
+                "label": "graphemeSelection:4"
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "graphemeSelectionIndex": 5,
+            "phoneme": "g",
+            "position": "onset",
+            "syllableIndex": 2,
+            "selected": "g",
+            "emitted": "gg",
+            "present": true,
+            "start": 5,
+            "end": 6,
+            "links": [
+              {
+                "kind": "graphemeSelection",
+                "index": 5,
+                "label": "graphemeSelection:5"
+              }
+            ]
+          },
+          {
+            "id": 6,
+            "graphemeSelectionIndex": 6,
+            "phoneme": "ɪ",
+            "position": "nucleus",
+            "syllableIndex": 2,
+            "selected": "i",
+            "emitted": "i",
+            "present": true,
+            "start": 7,
+            "end": 7,
+            "links": [
+              {
+                "kind": "graphemeSelection",
+                "index": 6,
+                "label": "graphemeSelection:6"
+              }
+            ]
+          },
+          {
+            "id": 7,
+            "graphemeSelectionIndex": 7,
+            "phoneme": "d",
+            "position": "onset",
+            "syllableIndex": 3,
+            "selected": "d",
+            "emitted": "d",
+            "present": true,
+            "start": 8,
+            "end": 8,
+            "links": [
+              {
+                "kind": "graphemeSelection",
+                "index": 7,
+                "label": "graphemeSelection:7"
+              }
+            ]
+          },
+          {
+            "id": 8,
+            "graphemeSelectionIndex": 8,
+            "phoneme": "ɛ",
+            "position": "nucleus",
+            "syllableIndex": 3,
+            "selected": "e",
+            "emitted": "e",
+            "present": true,
+            "start": 9,
+            "end": 9,
+            "links": [
+              {
+                "kind": "graphemeSelection",
+                "index": 8,
+                "label": "graphemeSelection:8"
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "graphemeSelectionIndex": 9,
+            "phoneme": "k",
+            "position": "coda",
+            "syllableIndex": 3,
+            "selected": "c",
+            "emitted": "c",
+            "present": true,
+            "start": 10,
+            "end": 10,
+            "links": [
+              {
+                "kind": "graphemeSelection",
+                "index": 9,
+                "label": "graphemeSelection:9"
+              }
+            ]
+          }
+        ],
+        "alignment": "inferred",
+        "source": {
+          "kind": "lexical-root",
+          "wordSyllableStart": 0
+        }
+      },
+      "repairs": [
+        {
+          "rule": "hardLetter:hard-c",
+          "before": "gracaggidec",
+          "after": "gracaggidek",
+          "detail": "root-final: c → k before \"\" (selection 9)"
+        }
+      ],
+      "baseSpelling": {
+        "version": 2,
+        "capabilities": {
+          "exactParts": 1,
+          "licensedOrigins": 1,
+          "writerBoundary": 1
+        },
+        "certificates": [],
+        "scope": "root-before-morphology",
+        "surface": "gracaggidek",
+        "phones": [
+          {
+            "id": 0,
+            "part": "root",
+            "syllableIndex": 0,
+            "segment": "onset",
+            "segmentIndex": 0,
+            "soundAtSpelling": "g",
+            "boundary": {
+              "phoneme": {
+                "sound": "g",
+                "voiced": true,
+                "placeOfArticulation": "velar",
+                "mannerOfArticulation": "stop",
+                "onset": 119,
+                "coda": 70,
+                "startWord": 5,
+                "midWord": 4,
+                "endWord": 4
+              },
+              "stress": "ˌ"
+            }
+          },
+          {
+            "id": 1,
+            "part": "root",
+            "syllableIndex": 0,
+            "segment": "onset",
+            "segmentIndex": 1,
+            "soundAtSpelling": "r",
+            "boundary": {
+              "phoneme": {
+                "sound": "r",
+                "mannerOfArticulation": "liquid",
+                "onset": 330,
+                "coda": 155,
+                "startWord": 5,
+                "midWord": 3,
+                "endWord": 10,
+                "voiced": true,
+                "placeOfArticulation": "postalveolar"
+              },
+              "stress": "ˌ"
+            }
+          },
+          {
+            "id": 2,
+            "part": "root",
+            "syllableIndex": 0,
+            "segment": "nucleus",
+            "segmentIndex": 0,
+            "soundAtSpelling": "ɑ",
+            "boundary": {
+              "phoneme": {
+                "sound": "ɑ",
+                "mannerOfArticulation": "lowVowel",
+                "tense": true,
+                "nucleus": 187,
+                "startWord": 7,
+                "midWord": 3,
+                "endWord": 1,
+                "voiced": true,
+                "placeOfArticulation": "back"
+              },
+              "stress": "ˌ"
+            }
+          },
+          {
+            "id": 3,
+            "part": "root",
+            "syllableIndex": 1,
+            "segment": "onset",
+            "segmentIndex": 0,
+            "soundAtSpelling": "k",
+            "boundary": {
+              "phoneme": {
+                "sound": "k",
+                "voiced": false,
+                "placeOfArticulation": "velar",
+                "mannerOfArticulation": "stop",
+                "onset": 152,
+                "coda": 95,
+                "startWord": 4,
+                "midWord": 10,
+                "endWord": 10
+              }
+            }
+          },
+          {
+            "id": 4,
+            "part": "root",
+            "syllableIndex": 1,
+            "segment": "nucleus",
+            "segmentIndex": 0,
+            "soundAtSpelling": "ə",
+            "boundary": {
+              "phoneme": {
+                "sound": "ə",
+                "nuclearQuantity": {
+                  "analysis": "english-legacy-partial-quantity-v1",
+                  "moras": 1
+                },
+                "mannerOfArticulation": "midVowel",
+                "tense": false,
+                "nucleus": 560,
+                "startWord": 5,
+                "midWord": 11,
+                "endWord": 1,
+                "voiced": true,
+                "placeOfArticulation": "central"
+              }
+            }
+          },
+          {
+            "id": 5,
+            "part": "root",
+            "syllableIndex": 2,
+            "segment": "onset",
+            "segmentIndex": 0,
+            "soundAtSpelling": "g",
+            "boundary": {
+              "phoneme": {
+                "sound": "g",
+                "voiced": true,
+                "placeOfArticulation": "velar",
+                "mannerOfArticulation": "stop",
+                "onset": 119,
+                "coda": 70,
+                "startWord": 5,
+                "midWord": 4,
+                "endWord": 4
+              },
+              "stress": "ˈ"
+            }
+          },
+          {
+            "id": 6,
+            "part": "root",
+            "syllableIndex": 2,
+            "segment": "nucleus",
+            "segmentIndex": 0,
+            "soundAtSpelling": "ɪ",
+            "boundary": {
+              "phoneme": {
+                "sound": "ɪ",
+                "nuclearQuantity": {
+                  "analysis": "english-legacy-partial-quantity-v1",
+                  "moras": 1
+                },
+                "mannerOfArticulation": "highVowel",
+                "tense": false,
+                "nucleus": 330,
+                "startWord": 3,
+                "midWord": 15,
+                "endWord": 1,
+                "voiced": true,
+                "placeOfArticulation": "front"
+              },
+              "stress": "ˈ"
+            }
+          },
+          {
+            "id": 7,
+            "part": "root",
+            "syllableIndex": 3,
+            "segment": "onset",
+            "segmentIndex": 0,
+            "soundAtSpelling": "d",
+            "boundary": {
+              "phoneme": {
+                "sound": "d",
+                "voiced": true,
+                "placeOfArticulation": "alveolar",
+                "mannerOfArticulation": "stop",
+                "onset": 221,
+                "coda": 145,
+                "startWord": 5,
+                "midWord": 3,
+                "endWord": 8
+              }
+            }
+          },
+          {
+            "id": 8,
+            "part": "root",
+            "syllableIndex": 3,
+            "segment": "nucleus",
+            "segmentIndex": 0,
+            "soundAtSpelling": "ɛ",
+            "boundary": {
+              "phoneme": {
+                "sound": "ɛ",
+                "nuclearQuantity": {
+                  "analysis": "english-legacy-partial-quantity-v1",
+                  "moras": 1
+                },
+                "mannerOfArticulation": "midVowel",
+                "tense": false,
+                "nucleus": 331,
+                "startWord": 4,
+                "midWord": 3,
+                "endWord": 1,
+                "voiced": true,
+                "placeOfArticulation": "front"
+              }
+            }
+          },
+          {
+            "id": 9,
+            "part": "root",
+            "syllableIndex": 3,
+            "segment": "coda",
+            "segmentIndex": 0,
+            "soundAtSpelling": "k",
+            "boundary": {
+              "phoneme": {
+                "sound": "k",
+                "voiced": false,
+                "placeOfArticulation": "velar",
+                "mannerOfArticulation": "stop",
+                "onset": 152,
+                "coda": 95,
+                "startWord": 4,
+                "midWord": 10,
+                "endWord": 10
+              }
+            }
+          }
+        ],
+        "units": [
+          {
+            "id": 0,
+            "choiceId": 0,
+            "phoneIds": [
+              0
+            ],
+            "selected": "g",
+            "afterDoubling": "g",
+            "inventoryIndex": 201,
+            "sourceCellIds": [
+              0
+            ]
+          },
+          {
+            "id": 1,
+            "choiceId": 1,
+            "phoneIds": [
+              1
+            ],
+            "selected": "r",
+            "afterDoubling": "r",
+            "inventoryIndex": 94,
+            "sourceCellIds": [
+              1
+            ]
+          },
+          {
+            "id": 2,
+            "choiceId": 2,
+            "phoneIds": [
+              2
+            ],
+            "selected": "a",
+            "afterDoubling": "a",
+            "inventoryIndex": 16,
+            "sourceCellIds": [
+              2
+            ]
+          },
+          {
+            "id": 3,
+            "choiceId": 3,
+            "phoneIds": [
+              3
+            ],
+            "selected": "c",
+            "afterDoubling": "c",
+            "inventoryIndex": 184,
+            "sourceCellIds": [
+              3
+            ]
+          },
+          {
+            "id": 4,
+            "choiceId": 4,
+            "phoneIds": [
+              4
+            ],
+            "selected": "a",
+            "afterDoubling": "a",
+            "inventoryIndex": 44,
+            "sourceCellIds": [
+              4
+            ]
+          },
+          {
+            "id": 5,
+            "choiceId": 5,
+            "phoneIds": [
+              5
+            ],
+            "selected": "g",
+            "afterDoubling": "gg",
+            "inventoryIndex": 201,
+            "sourceCellIds": [
+              5,
+              6
+            ]
+          },
+          {
+            "id": 6,
+            "choiceId": 6,
+            "phoneIds": [
+              6
+            ],
+            "selected": "i",
+            "afterDoubling": "i",
+            "inventoryIndex": 10,
+            "sourceCellIds": [
+              7
+            ]
+          },
+          {
+            "id": 7,
+            "choiceId": 7,
+            "phoneIds": [
+              7
+            ],
+            "selected": "d",
+            "afterDoubling": "d",
+            "inventoryIndex": 178,
+            "sourceCellIds": [
+              8
+            ]
+          },
+          {
+            "id": 8,
+            "choiceId": 8,
+            "phoneIds": [
+              8
+            ],
+            "selected": "e",
+            "afterDoubling": "e",
+            "inventoryIndex": 13,
+            "sourceCellIds": [
+              9
+            ]
+          },
+          {
+            "id": 9,
+            "choiceId": 9,
+            "phoneIds": [
+              9
+            ],
+            "selected": "c",
+            "afterDoubling": "c",
+            "inventoryIndex": 184,
+            "sourceCellIds": [
+              10
+            ]
+          }
+        ],
+        "cells": [
+          {
+            "id": 0,
+            "text": "g",
+            "origin": {
+              "kind": "selection",
+              "unitId": 0,
+              "offset": 0
+            },
+            "partId": 0
+          },
+          {
+            "id": 1,
+            "text": "r",
+            "origin": {
+              "kind": "selection",
+              "unitId": 1,
+              "offset": 0
+            },
+            "partId": 0
+          },
+          {
+            "id": 2,
+            "text": "a",
+            "origin": {
+              "kind": "selection",
+              "unitId": 2,
+              "offset": 0
+            },
+            "partId": 0
+          },
+          {
+            "id": 3,
+            "text": "c",
+            "origin": {
+              "kind": "selection",
+              "unitId": 3,
+              "offset": 0
+            },
+            "partId": 1
+          },
+          {
+            "id": 4,
+            "text": "a",
+            "origin": {
+              "kind": "selection",
+              "unitId": 4,
+              "offset": 0
+            },
+            "partId": 1
+          },
+          {
+            "id": 5,
+            "text": "g",
+            "origin": {
+              "kind": "selection",
+              "unitId": 5,
+              "offset": 0
+            },
+            "partId": 2
+          },
+          {
+            "id": 6,
+            "text": "g",
+            "origin": {
+              "kind": "selection",
+              "unitId": 5,
+              "offset": 1
+            },
+            "partId": 2
+          },
+          {
+            "id": 7,
+            "text": "i",
+            "origin": {
+              "kind": "selection",
+              "unitId": 6,
+              "offset": 0
+            },
+            "partId": 2
+          },
+          {
+            "id": 8,
+            "text": "d",
+            "origin": {
+              "kind": "selection",
+              "unitId": 7,
+              "offset": 0
+            },
+            "partId": 3
+          },
+          {
+            "id": 9,
+            "text": "e",
+            "origin": {
+              "kind": "selection",
+              "unitId": 8,
+              "offset": 0
+            },
+            "partId": 3
+          },
+          {
+            "id": 11,
+            "text": "k",
+            "partId": 3,
+            "origin": {
+              "kind": "rewrite",
+              "editId": 0,
+              "sourceUnitIds": [
+                9
+              ],
+              "ownership": "unresolved"
+            }
+          }
+        ],
+        "edits": [
+          {
+            "id": 0,
+            "phase": "word",
+            "rule": "hardLetter:hard-c",
+            "start": 10,
+            "input": [
+              {
+                "id": 10,
+                "text": "c",
+                "origin": {
+                  "kind": "selection",
+                  "unitId": 9,
+                  "offset": 0
+                },
+                "partId": 3
+              }
+            ],
+            "output": [
+              {
+                "id": 11,
+                "text": "k",
+                "partId": 3,
+                "origin": {
+                  "kind": "rewrite",
+                  "editId": 0,
+                  "sourceUnitIds": [
+                    9
+                  ],
+                  "ownership": "unresolved"
+                }
+              }
+            ],
+            "before": "c",
+            "after": "k",
+            "partId": 3
+          }
+        ],
+        "unresolvedCells": 1
+      },
+      "spellingBudgets": [
+        {
+          "version": 1,
+          "scope": "base-before-word-rules",
+          "before": {
+            "values": {
+              "consonantGraphemes": 2,
+              "consonantLetters": 2,
+              "finalConsonantLetters": 1,
+              "vowelLetters": 1
+            },
+            "limits": {
+              "consonantGraphemes": 4,
+              "consonantLetters": 4,
+              "finalConsonantLetters": 3,
+              "vowelLetters": 2
+            },
+            "exceeded": []
+          },
+          "after": {
+            "values": {
+              "consonantGraphemes": 2,
+              "consonantLetters": 2,
+              "finalConsonantLetters": 1,
+              "vowelLetters": 1
+            },
+            "limits": {
+              "consonantGraphemes": 4,
+              "consonantLetters": 4,
+              "finalConsonantLetters": 3,
+              "vowelLetters": 2
+            },
+            "exceeded": []
+          },
+          "visitedAssignments": 0,
+          "legalOptions": 0,
+          "unresolvedCells": 1,
+          "changedUnits": [],
+          "status": "satisfied"
+        },
+        {
+          "version": 1,
+          "scope": "base-after-word-rules",
+          "before": {
+            "values": {
+              "consonantGraphemes": 2,
+              "consonantLetters": 2,
+              "finalConsonantLetters": 1,
+              "vowelLetters": 1
+            },
+            "limits": {
+              "consonantGraphemes": 4,
+              "consonantLetters": 4,
+              "finalConsonantLetters": 3,
+              "vowelLetters": 2
+            },
+            "exceeded": []
+          },
+          "after": {
+            "values": {
+              "consonantGraphemes": 2,
+              "consonantLetters": 2,
+              "finalConsonantLetters": 1,
+              "vowelLetters": 1
+            },
+            "limits": {
+              "consonantGraphemes": 4,
+              "consonantLetters": 4,
+              "finalConsonantLetters": 3,
+              "vowelLetters": 2
+            },
+            "exceeded": []
+          },
+          "visitedAssignments": 0,
+          "legalOptions": 0,
+          "unresolvedCells": 1,
+          "changedUnits": [],
+          "status": "satisfied"
+        }
+      ],
+      "summary": {
+        "totalDecisions": 10,
+        "repairCount": 1,
+        "morphologyApplied": false
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 0,
+      "plans": [
+        {
+          "onsetLength": 2,
+          "codaLength": 0
+        },
+        {
+          "onsetLength": 1,
+          "codaLength": 0
+        },
+        {
+          "onsetLength": 1,
+          "codaLength": 1
+        },
+        {
+          "onsetLength": 0,
+          "codaLength": 1
+        }
+      ],
+      "trace": {
+        "baseSpelling": {
+          "version": 2,
+          "capabilities": {
+            "exactParts": 1,
+            "licensedOrigins": 1,
+            "writerBoundary": 1
+          },
+          "certificates": [],
+          "scope": "root-before-morphology",
+          "surface": "hetarrilat",
+          "phones": [
+            {
+              "id": 0,
+              "part": "root",
+              "syllableIndex": 0,
+              "segment": "onset",
+              "segmentIndex": 0,
+              "soundAtSpelling": "h",
+              "boundary": {
+                "phoneme": {
+                  "sound": "h",
+                  "mannerOfArticulation": "fricative",
+                  "onset": 188,
+                  "coda": 0,
+                  "startWord": 9,
+                  "midWord": 1,
+                  "endWord": 0,
+                  "voiced": false,
+                  "placeOfArticulation": "glottal"
+                },
+                "stress": "ˌ"
+              }
+            },
+            {
+              "id": 1,
+              "part": "root",
+              "syllableIndex": 0,
+              "segment": "nucleus",
+              "segmentIndex": 0,
+              "soundAtSpelling": "i:",
+              "boundary": {
+                "phoneme": {
+                  "sound": "i:",
+                  "mannerOfArticulation": "highVowel",
+                  "tense": true,
+                  "nucleus": 133,
+                  "startWord": 3,
+                  "midWord": 1,
+                  "endWord": 9,
+                  "voiced": true,
+                  "placeOfArticulation": "front"
+                },
+                "stress": "ˌ"
+              }
+            },
+            {
+              "id": 2,
+              "part": "root",
+              "syllableIndex": 1,
+              "segment": "onset",
+              "segmentIndex": 0,
+              "soundAtSpelling": "t",
+              "boundary": {
+                "phoneme": {
+                  "sound": "t",
+                  "voiced": false,
+                  "placeOfArticulation": "alveolar",
+                  "mannerOfArticulation": "stop",
+                  "onset": 220,
+                  "coda": 75,
+                  "startWord": 4,
+                  "midWord": 8,
+                  "endWord": 8
+                }
+              }
+            },
+            {
+              "id": 3,
+              "part": "root",
+              "syllableIndex": 1,
+              "segment": "nucleus",
+              "segmentIndex": 0,
+              "soundAtSpelling": "ə",
+              "boundary": {
+                "phoneme": {
+                  "sound": "ə",
+                  "nuclearQuantity": {
+                    "analysis": "english-legacy-partial-quantity-v1",
+                    "moras": 1
+                  },
+                  "mannerOfArticulation": "midVowel",
+                  "tense": false,
+                  "nucleus": 560,
+                  "startWord": 5,
+                  "midWord": 11,
+                  "endWord": 1,
+                  "voiced": true,
+                  "placeOfArticulation": "central"
+                }
+              }
+            },
+            {
+              "id": 4,
+              "part": "root",
+              "syllableIndex": 2,
+              "segment": "onset",
+              "segmentIndex": 0,
+              "soundAtSpelling": "r",
+              "boundary": {
+                "phoneme": {
+                  "sound": "r",
+                  "mannerOfArticulation": "liquid",
+                  "onset": 330,
+                  "coda": 155,
+                  "startWord": 5,
+                  "midWord": 3,
+                  "endWord": 10,
+                  "voiced": true,
+                  "placeOfArticulation": "postalveolar"
+                },
+                "stress": "ˈ"
+              }
+            },
+            {
+              "id": 5,
+              "part": "root",
+              "syllableIndex": 2,
+              "segment": "nucleus",
+              "segmentIndex": 0,
+              "soundAtSpelling": "ɪ",
+              "boundary": {
+                "phoneme": {
+                  "sound": "ɪ",
+                  "nuclearQuantity": {
+                    "analysis": "english-legacy-partial-quantity-v1",
+                    "moras": 1
+                  },
+                  "mannerOfArticulation": "highVowel",
+                  "tense": false,
+                  "nucleus": 330,
+                  "startWord": 3,
+                  "midWord": 15,
+                  "endWord": 1,
+                  "voiced": true,
+                  "placeOfArticulation": "front"
+                },
+                "stress": "ˈ"
+              }
+            },
+            {
+              "id": 6,
+              "part": "root",
+              "syllableIndex": 2,
+              "segment": "coda",
+              "segmentIndex": 0,
+              "soundAtSpelling": "l",
+              "boundary": {
+                "phoneme": {
+                  "sound": "l",
+                  "mannerOfArticulation": "liquid",
+                  "onset": 200,
+                  "coda": 200,
+                  "startWord": 5,
+                  "midWord": 5,
+                  "endWord": 8,
+                  "voiced": true,
+                  "placeOfArticulation": "alveolar"
+                },
+                "stress": "ˈ"
+              }
+            },
+            {
+              "id": 7,
+              "part": "root",
+              "syllableIndex": 3,
+              "segment": "nucleus",
+              "segmentIndex": 0,
+              "soundAtSpelling": "ə",
+              "boundary": {
+                "phoneme": {
+                  "sound": "ə",
+                  "nuclearQuantity": {
+                    "analysis": "english-legacy-partial-quantity-v1",
+                    "moras": 1
+                  },
+                  "mannerOfArticulation": "midVowel",
+                  "tense": false,
+                  "nucleus": 560,
+                  "startWord": 5,
+                  "midWord": 11,
+                  "endWord": 1,
+                  "voiced": true,
+                  "placeOfArticulation": "central"
+                }
+              }
+            },
+            {
+              "id": 8,
+              "part": "root",
+              "syllableIndex": 3,
+              "segment": "coda",
+              "segmentIndex": 0,
+              "soundAtSpelling": "t",
+              "boundary": {
+                "phoneme": {
+                  "sound": "t",
+                  "voiced": false,
+                  "placeOfArticulation": "alveolar",
+                  "mannerOfArticulation": "stop",
+                  "onset": 220,
+                  "coda": 75,
+                  "startWord": 4,
+                  "midWord": 8,
+                  "endWord": 8
+                }
+              }
+            }
+          ],
+          "units": [
+            {
+              "id": 0,
+              "choiceId": 0,
+              "phoneIds": [
+                0
+              ],
+              "selected": "h",
+              "afterDoubling": "h",
+              "inventoryIndex": 155,
+              "sourceCellIds": [
+                0
+              ]
+            },
+            {
+              "id": 1,
+              "choiceId": 1,
+              "phoneIds": [
+                1
+              ],
+              "selected": "e",
+              "afterDoubling": "e",
+              "inventoryIndex": 2,
+              "sourceCellIds": [
+                1
+              ]
+            },
+            {
+              "id": 2,
+              "choiceId": 2,
+              "phoneIds": [
+                2
+              ],
+              "selected": "t",
+              "afterDoubling": "t",
+              "inventoryIndex": 174,
+              "sourceCellIds": [
+                2
+              ]
+            },
+            {
+              "id": 3,
+              "choiceId": 3,
+              "phoneIds": [
+                3
+              ],
+              "selected": "a",
+              "afterDoubling": "a",
+              "inventoryIndex": 44,
+              "sourceCellIds": [
+                3
+              ]
+            },
+            {
+              "id": 4,
+              "choiceId": 4,
+              "phoneIds": [
+                4
+              ],
+              "selected": "r",
+              "afterDoubling": "rr",
+              "inventoryIndex": 94,
+              "sourceCellIds": [
+                4,
+                5
+              ]
+            },
+            {
+              "id": 5,
+              "choiceId": 5,
+              "phoneIds": [
+                5
+              ],
+              "selected": "i",
+              "afterDoubling": "i",
+              "inventoryIndex": 10,
+              "sourceCellIds": [
+                6
+              ]
+            },
+            {
+              "id": 6,
+              "choiceId": 6,
+              "phoneIds": [
+                6
+              ],
+              "selected": "l",
+              "afterDoubling": "l",
+              "inventoryIndex": 93,
+              "sourceCellIds": [
+                7
+              ]
+            },
+            {
+              "id": 7,
+              "choiceId": 7,
+              "phoneIds": [
+                7
+              ],
+              "selected": "a",
+              "afterDoubling": "a",
+              "inventoryIndex": 44,
+              "sourceCellIds": [
+                8
+              ]
+            },
+            {
+              "id": 8,
+              "choiceId": 8,
+              "phoneIds": [
+                8
+              ],
+              "selected": "t",
+              "afterDoubling": "t",
+              "inventoryIndex": 174,
+              "sourceCellIds": [
+                9
+              ]
+            }
+          ],
+          "cells": [
+            {
+              "id": 0,
+              "text": "h",
+              "origin": {
+                "kind": "selection",
+                "unitId": 0,
+                "offset": 0
+              },
+              "partId": 0
+            },
+            {
+              "id": 1,
+              "text": "e",
+              "origin": {
+                "kind": "selection",
+                "unitId": 1,
+                "offset": 0
+              },
+              "partId": 0
+            },
+            {
+              "id": 2,
+              "text": "t",
+              "origin": {
+                "kind": "selection",
+                "unitId": 2,
+                "offset": 0
+              },
+              "partId": 1
+            },
+            {
+              "id": 3,
+              "text": "a",
+              "origin": {
+                "kind": "selection",
+                "unitId": 3,
+                "offset": 0
+              },
+              "partId": 1
+            },
+            {
+              "id": 4,
+              "text": "r",
+              "origin": {
+                "kind": "selection",
+                "unitId": 4,
+                "offset": 0
+              },
+              "partId": 2
+            },
+            {
+              "id": 5,
+              "text": "r",
+              "origin": {
+                "kind": "selection",
+                "unitId": 4,
+                "offset": 1
+              },
+              "partId": 2
+            },
+            {
+              "id": 6,
+              "text": "i",
+              "origin": {
+                "kind": "selection",
+                "unitId": 5,
+                "offset": 0
+              },
+              "partId": 2
+            },
+            {
+              "id": 7,
+              "text": "l",
+              "origin": {
+                "kind": "selection",
+                "unitId": 6,
+                "offset": 0
+              },
+              "partId": 2
+            },
+            {
+              "id": 8,
+              "text": "a",
+              "origin": {
+                "kind": "selection",
+                "unitId": 7,
+                "offset": 0
+              },
+              "partId": 3
+            },
+            {
+              "id": 9,
+              "text": "t",
+              "origin": {
+                "kind": "selection",
+                "unitId": 8,
+                "offset": 0
+              },
+              "partId": 3
+            }
+          ],
+          "edits": [],
+          "unresolvedCells": 0
+        },
+        "spellingBudgets": [
+          {
+            "version": 1,
+            "scope": "base-before-word-rules",
+            "before": {
+              "values": {
+                "consonantGraphemes": 2,
+                "consonantLetters": 2,
+                "finalConsonantLetters": 1,
+                "vowelLetters": 1
+              },
+              "limits": {
+                "consonantGraphemes": 4,
+                "consonantLetters": 4,
+                "finalConsonantLetters": 3,
+                "vowelLetters": 2
+              },
+              "exceeded": []
+            },
+            "after": {
+              "values": {
+                "consonantGraphemes": 2,
+                "consonantLetters": 2,
+                "finalConsonantLetters": 1,
+                "vowelLetters": 1
+              },
+              "limits": {
+                "consonantGraphemes": 4,
+                "consonantLetters": 4,
+                "finalConsonantLetters": 3,
+                "vowelLetters": 2
+              },
+              "exceeded": []
+            },
+            "visitedAssignments": 0,
+            "legalOptions": 0,
+            "unresolvedCells": 0,
+            "changedUnits": [],
+            "status": "satisfied"
+          },
+          {
+            "version": 1,
+            "scope": "base-after-word-rules",
+            "before": {
+              "values": {
+                "consonantGraphemes": 2,
+                "consonantLetters": 2,
+                "finalConsonantLetters": 1,
+                "vowelLetters": 1
+              },
+              "limits": {
+                "consonantGraphemes": 4,
+                "consonantLetters": 4,
+                "finalConsonantLetters": 3,
+                "vowelLetters": 2
+              },
+              "exceeded": []
+            },
+            "after": {
+              "values": {
+                "consonantGraphemes": 2,
+                "consonantLetters": 2,
+                "finalConsonantLetters": 1,
+                "vowelLetters": 1
+              },
+              "limits": {
+                "consonantGraphemes": 4,
+                "consonantLetters": 4,
+                "finalConsonantLetters": 3,
+                "vowelLetters": 2
+              },
+              "exceeded": []
+            },
+            "visitedAssignments": 0,
+            "legalOptions": 0,
+            "unresolvedCells": 0,
+            "changedUnits": [],
+            "status": "satisfied"
+          }
+        ],
+        "stages": [
+          {
+            "name": "rawRootSelection",
+            "before": [],
+            "after": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ]
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "generateSyllables",
+            "before": [],
+            "after": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ]
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "repairClusters",
+            "before": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ]
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ]
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "repairFinalCoda",
+            "before": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ]
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ]
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "repairClusterShape",
+            "before": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ]
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ]
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "repairHAfterBackVowel",
+            "before": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ]
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ]
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "applyStress",
+            "before": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ]
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "repairStressedNuclei",
+            "before": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "repairNucleusWordPositions",
+            "before": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "alternateUnstressedRootNuclei",
+            "before": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ʊ"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "generateWrittenForm",
+            "before": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "generatePronunciation",
+            "before": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "h"
+                ],
+                "nucleus": [
+                  "i:"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "t"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "r"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [
+                  "l"
+                ],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": [
+                  "t"
+                ]
+              }
+            ]
+          }
+        ],
+        "graphemeSelections": [
+          {
+            "index": 0,
+            "phoneme": "h",
+            "position": "onset",
+            "syllableIndex": 0,
+            "candidates": [
+              "h",
+              "wh"
+            ],
+            "afterCondition": [
+              "h"
+            ],
+            "afterPosition": [
+              "h"
+            ],
+            "weights": [
+              [
+                "h",
+                50
+              ]
+            ],
+            "roll": 0,
+            "selected": "h",
+            "emitted": "h",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "segment",
+              "segmentPosition": "initial",
+              "syllablePosition": "initial",
+              "ordinaryCandidates": 2,
+              "afterCondition": 1,
+              "afterPosition": 1,
+              "positiveCandidates": 1
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "no-prev-phoneme"
+            }
+          },
+          {
+            "index": 1,
+            "phoneme": "i:",
+            "position": "nucleus",
+            "syllableIndex": 0,
+            "candidates": [
+              "ee",
+              "ea",
+              "e",
+              "ee",
+              "y",
+              "ie",
+              "ie",
+              "ie",
+              "ei",
+              "eo",
+              "ee"
+            ],
+            "afterCondition": [
+              "ee",
+              "ea",
+              "e",
+              "ie",
+              "ei",
+              "eo"
+            ],
+            "afterPosition": [
+              "ea",
+              "e",
+              "ei"
+            ],
+            "weights": [
+              [
+                "ea",
+                1.5
+              ],
+              [
+                "e",
+                500
+              ],
+              [
+                "ei",
+                0.75
+              ]
+            ],
+            "roll": 452.529591275088,
+            "selected": "e",
+            "emitted": "e",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "syllable",
+              "segmentPosition": "medial",
+              "syllablePosition": "initial",
+              "ordinaryCandidates": 10,
+              "afterCondition": 6,
+              "afterPosition": 3,
+              "positiveCandidates": 3
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "nucleus-position"
+            }
+          },
+          {
+            "index": 2,
+            "phoneme": "t",
+            "position": "onset",
+            "syllableIndex": 1,
+            "candidates": [
+              "t",
+              "th"
+            ],
+            "afterCondition": [
+              "t",
+              "th"
+            ],
+            "afterPosition": [
+              "t",
+              "th"
+            ],
+            "weights": [
+              [
+                "t",
+                2500
+              ],
+              [
+                "th",
+                0.15
+              ]
+            ],
+            "roll": 1632.3771613308345,
+            "selected": "t",
+            "emitted": "t",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "segment",
+              "segmentPosition": "medial",
+              "syllablePosition": "medial",
+              "ordinaryCandidates": 2,
+              "afterCondition": 2,
+              "afterPosition": 2,
+              "positiveCandidates": 2
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "trigger:not-after-lax-vowel"
+            }
+          },
+          {
+            "index": 3,
+            "phoneme": "ə",
+            "position": "nucleus",
+            "syllableIndex": 1,
+            "candidates": [
+              "e",
+              "a",
+              "o",
+              "ou",
+              "u",
+              "i"
+            ],
+            "afterCondition": [
+              "e",
+              "a",
+              "o",
+              "ou",
+              "u",
+              "i"
+            ],
+            "afterPosition": [
+              "e",
+              "a",
+              "o",
+              "ou",
+              "u",
+              "i"
+            ],
+            "weights": [
+              [
+                "e",
+                1500
+              ],
+              [
+                "a",
+                1500
+              ],
+              [
+                "o",
+                1000
+              ],
+              [
+                "ou",
+                0.0375
+              ],
+              [
+                "u",
+                500
+              ],
+              [
+                "i",
+                2200
+              ]
+            ],
+            "roll": 1573.1576728679793,
+            "selected": "a",
+            "emitted": "a",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "syllable",
+              "segmentPosition": "medial",
+              "syllablePosition": "medial",
+              "ordinaryCandidates": 6,
+              "afterCondition": 6,
+              "afterPosition": 6,
+              "positiveCandidates": 6
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "nucleus-position"
+            }
+          },
+          {
+            "index": 4,
+            "phoneme": "r",
+            "position": "onset",
+            "syllableIndex": 2,
+            "candidates": [
+              "r",
+              "wr",
+              "rh"
+            ],
+            "afterCondition": [
+              "r",
+              "rh"
+            ],
+            "afterPosition": [
+              "r",
+              "rh"
+            ],
+            "weights": [
+              [
+                "r",
+                1000
+              ],
+              [
+                "rh",
+                1
+              ]
+            ],
+            "roll": 985.7461820580065,
+            "selected": "r",
+            "emitted": "rr",
+            "doubled": true,
+            "selection": {
+              "version": 1,
+              "positionScope": "segment",
+              "segmentPosition": "medial",
+              "syllablePosition": "medial",
+              "ordinaryCandidates": 3,
+              "afterCondition": 2,
+              "afterPosition": 2,
+              "positiveCandidates": 2
+            },
+            "doubling": {
+              "attempted": true,
+              "probability": 80,
+              "result": "rr"
+            }
+          },
+          {
+            "index": 5,
+            "phoneme": "ɪ",
+            "position": "nucleus",
+            "syllableIndex": 2,
+            "candidates": [
+              "i",
+              "y",
+              "ui"
+            ],
+            "afterCondition": [
+              "i",
+              "y",
+              "ui"
+            ],
+            "afterPosition": [
+              "i",
+              "y",
+              "ui"
+            ],
+            "weights": [
+              [
+                "i",
+                10000
+              ],
+              [
+                "y",
+                2
+              ],
+              [
+                "ui",
+                1
+              ]
+            ],
+            "roll": 5394.459949837066,
+            "selected": "i",
+            "emitted": "i",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "syllable",
+              "segmentPosition": "medial",
+              "syllablePosition": "medial",
+              "ordinaryCandidates": 3,
+              "afterCondition": 3,
+              "afterPosition": 3,
+              "positiveCandidates": 3
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "nucleus-position"
+            }
+          },
+          {
+            "index": 6,
+            "phoneme": "l",
+            "position": "coda",
+            "syllableIndex": 2,
+            "candidates": [
+              "l"
+            ],
+            "afterCondition": [
+              "l"
+            ],
+            "afterPosition": [
+              "l"
+            ],
+            "weights": [
+              [
+                "l",
+                10
+              ]
+            ],
+            "roll": 0,
+            "selected": "l",
+            "emitted": "l",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "segment",
+              "segmentPosition": "medial",
+              "syllablePosition": "medial",
+              "ordinaryCandidates": 1,
+              "afterCondition": 1,
+              "afterPosition": 1,
+              "positiveCandidates": 1
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "max-per-word"
+            }
+          },
+          {
+            "index": 7,
+            "phoneme": "ə",
+            "position": "nucleus",
+            "syllableIndex": 3,
+            "candidates": [
+              "e",
+              "a",
+              "o",
+              "ou",
+              "u",
+              "i"
+            ],
+            "afterCondition": [
+              "e",
+              "a",
+              "o",
+              "ou",
+              "u",
+              "i"
+            ],
+            "afterPosition": [
+              "e",
+              "a",
+              "o",
+              "ou"
+            ],
+            "weights": [
+              [
+                "e",
+                150
+              ],
+              [
+                "a",
+                2700
+              ],
+              [
+                "o",
+                200
+              ],
+              [
+                "ou",
+                0.0375
+              ]
+            ],
+            "roll": 821.3920173105754,
+            "selected": "a",
+            "emitted": "a",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "syllable",
+              "segmentPosition": "medial",
+              "syllablePosition": "final",
+              "ordinaryCandidates": 6,
+              "afterCondition": 6,
+              "afterPosition": 4,
+              "positiveCandidates": 4
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "nucleus-position"
+            }
+          },
+          {
+            "index": 8,
+            "phoneme": "t",
+            "position": "coda",
+            "syllableIndex": 3,
+            "candidates": [
+              "t",
+              "bt",
+              "ed"
+            ],
+            "afterCondition": [
+              "t",
+              "bt",
+              "ed"
+            ],
+            "afterPosition": [
+              "t",
+              "bt",
+              "ed"
+            ],
+            "weights": [
+              [
+                "t",
+                2500
+              ],
+              [
+                "bt",
+                0.15
+              ],
+              [
+                "ed",
+                0.3
+              ]
+            ],
+            "roll": 562.9458591123229,
+            "selected": "t",
+            "emitted": "t",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "segment",
+              "segmentPosition": "final",
+              "syllablePosition": "final",
+              "ordinaryCandidates": 3,
+              "afterCondition": 3,
+              "afterPosition": 3,
+              "positiveCandidates": 3
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "max-per-word"
+            }
+          }
+        ],
+        "orthographyTrace": {
+          "surface": "hetarrilat",
+          "chars": [
+            {
+              "index": 0,
+              "char": "h",
+              "unitId": 0,
+              "graphemeSelectionIndex": 0
+            },
+            {
+              "index": 1,
+              "char": "e",
+              "unitId": 1,
+              "graphemeSelectionIndex": 1
+            },
+            {
+              "index": 2,
+              "char": "t",
+              "unitId": 2,
+              "graphemeSelectionIndex": 2
+            },
+            {
+              "index": 3,
+              "char": "a",
+              "unitId": 3,
+              "graphemeSelectionIndex": 3
+            },
+            {
+              "index": 4,
+              "char": "r",
+              "unitId": 4,
+              "graphemeSelectionIndex": 4
+            },
+            {
+              "index": 5,
+              "char": "r",
+              "unitId": 4,
+              "graphemeSelectionIndex": 4
+            },
+            {
+              "index": 6,
+              "char": "i",
+              "unitId": 5,
+              "graphemeSelectionIndex": 5
+            },
+            {
+              "index": 7,
+              "char": "l",
+              "unitId": 6,
+              "graphemeSelectionIndex": 6
+            },
+            {
+              "index": 8,
+              "char": "a",
+              "unitId": 7,
+              "graphemeSelectionIndex": 7
+            },
+            {
+              "index": 9,
+              "char": "t",
+              "unitId": 8,
+              "graphemeSelectionIndex": 8
+            }
+          ],
+          "graphemeUnits": [
+            {
+              "id": 0,
+              "graphemeSelectionIndex": 0,
+              "phoneme": "h",
+              "position": "onset",
+              "syllableIndex": 0,
+              "selected": "h",
+              "emitted": "h",
+              "present": true,
+              "start": 0,
+              "end": 0,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 0,
+                  "label": "graphemeSelection:0"
+                }
+              ]
+            },
+            {
+              "id": 1,
+              "graphemeSelectionIndex": 1,
+              "phoneme": "i:",
+              "position": "nucleus",
+              "syllableIndex": 0,
+              "selected": "e",
+              "emitted": "e",
+              "present": true,
+              "start": 1,
+              "end": 1,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 1,
+                  "label": "graphemeSelection:1"
+                }
+              ]
+            },
+            {
+              "id": 2,
+              "graphemeSelectionIndex": 2,
+              "phoneme": "t",
+              "position": "onset",
+              "syllableIndex": 1,
+              "selected": "t",
+              "emitted": "t",
+              "present": true,
+              "start": 2,
+              "end": 2,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 2,
+                  "label": "graphemeSelection:2"
+                }
+              ]
+            },
+            {
+              "id": 3,
+              "graphemeSelectionIndex": 3,
+              "phoneme": "ə",
+              "position": "nucleus",
+              "syllableIndex": 1,
+              "selected": "a",
+              "emitted": "a",
+              "present": true,
+              "start": 3,
+              "end": 3,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 3,
+                  "label": "graphemeSelection:3"
+                }
+              ]
+            },
+            {
+              "id": 4,
+              "graphemeSelectionIndex": 4,
+              "phoneme": "r",
+              "position": "onset",
+              "syllableIndex": 2,
+              "selected": "r",
+              "emitted": "rr",
+              "present": true,
+              "start": 4,
+              "end": 5,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 4,
+                  "label": "graphemeSelection:4"
+                }
+              ]
+            },
+            {
+              "id": 5,
+              "graphemeSelectionIndex": 5,
+              "phoneme": "ɪ",
+              "position": "nucleus",
+              "syllableIndex": 2,
+              "selected": "i",
+              "emitted": "i",
+              "present": true,
+              "start": 6,
+              "end": 6,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 5,
+                  "label": "graphemeSelection:5"
+                }
+              ]
+            },
+            {
+              "id": 6,
+              "graphemeSelectionIndex": 6,
+              "phoneme": "l",
+              "position": "coda",
+              "syllableIndex": 2,
+              "selected": "l",
+              "emitted": "l",
+              "present": true,
+              "start": 7,
+              "end": 7,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 6,
+                  "label": "graphemeSelection:6"
+                }
+              ]
+            },
+            {
+              "id": 7,
+              "graphemeSelectionIndex": 7,
+              "phoneme": "ə",
+              "position": "nucleus",
+              "syllableIndex": 3,
+              "selected": "a",
+              "emitted": "a",
+              "present": true,
+              "start": 8,
+              "end": 8,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 7,
+                  "label": "graphemeSelection:7"
+                }
+              ]
+            },
+            {
+              "id": 8,
+              "graphemeSelectionIndex": 8,
+              "phoneme": "t",
+              "position": "coda",
+              "syllableIndex": 3,
+              "selected": "t",
+              "emitted": "t",
+              "present": true,
+              "start": 9,
+              "end": 9,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 8,
+                  "label": "graphemeSelection:8"
+                }
+              ]
+            }
+          ],
+          "alignment": "inferred",
+          "source": {
+            "kind": "lexical-root",
+            "wordSyllableStart": 0
+          }
+        },
+        "repairs": [
+          {
+            "rule": "alternateUnstressedRootNucleus",
+            "before": "ʊ",
+            "after": "ə",
+            "detail": "root syllable 3"
+          }
+        ],
+        "structural": [
+          {
+            "event": "aspirationDecision",
+            "evaluated": false,
+            "syllableIndex": 0,
+            "ruleId": null,
+            "probability": null,
+            "roll": null,
+            "eligible": false,
+            "applied": false,
+            "targetSegment": null,
+            "targetIndex": null,
+            "targetPhoneme": null
+          },
+          {
+            "event": "aspirationDecision",
+            "evaluated": true,
+            "syllableIndex": 1,
+            "ruleId": "post-stressed",
+            "probability": 50,
+            "roll": 87.13399,
+            "eligible": true,
+            "applied": false,
+            "targetSegment": "onset",
+            "targetIndex": 0,
+            "targetPhoneme": "t"
+          },
+          {
+            "event": "aspirationDecision",
+            "evaluated": false,
+            "syllableIndex": 2,
+            "ruleId": null,
+            "probability": null,
+            "roll": null,
+            "eligible": false,
+            "applied": false,
+            "targetSegment": null,
+            "targetIndex": null,
+            "targetPhoneme": null
+          },
+          {
+            "event": "aspirationDecision",
+            "evaluated": false,
+            "syllableIndex": 3,
+            "ruleId": null,
+            "probability": null,
+            "roll": null,
+            "eligible": false,
+            "applied": false,
+            "targetSegment": null,
+            "targetIndex": null,
+            "targetPhoneme": null
+          }
+        ],
+        "syllableCount": 0,
+        "attempts": 0,
+        "contourPreview": {
+          "checked": 2,
+          "applied": true
+        }
+      }
+    },
+    {
+      "attempt": 1,
+      "plans": [
+        {
+          "onsetLength": 2,
+          "codaLength": 0
+        },
+        {
+          "onsetLength": 1,
+          "codaLength": 0
+        },
+        {
+          "onsetLength": 1,
+          "codaLength": 0
+        },
+        {
+          "onsetLength": 1,
+          "codaLength": 1
+        }
+      ],
+      "trace": {
+        "baseSpelling": {
+          "version": 2,
+          "capabilities": {
+            "exactParts": 1,
+            "licensedOrigins": 1,
+            "writerBoundary": 1
+          },
+          "certificates": [],
+          "scope": "root-before-morphology",
+          "surface": "gracaggidek",
+          "phones": [
+            {
+              "id": 0,
+              "part": "root",
+              "syllableIndex": 0,
+              "segment": "onset",
+              "segmentIndex": 0,
+              "soundAtSpelling": "g",
+              "boundary": {
+                "phoneme": {
+                  "sound": "g",
+                  "voiced": true,
+                  "placeOfArticulation": "velar",
+                  "mannerOfArticulation": "stop",
+                  "onset": 119,
+                  "coda": 70,
+                  "startWord": 5,
+                  "midWord": 4,
+                  "endWord": 4
+                },
+                "stress": "ˌ"
+              }
+            },
+            {
+              "id": 1,
+              "part": "root",
+              "syllableIndex": 0,
+              "segment": "onset",
+              "segmentIndex": 1,
+              "soundAtSpelling": "r",
+              "boundary": {
+                "phoneme": {
+                  "sound": "r",
+                  "mannerOfArticulation": "liquid",
+                  "onset": 330,
+                  "coda": 155,
+                  "startWord": 5,
+                  "midWord": 3,
+                  "endWord": 10,
+                  "voiced": true,
+                  "placeOfArticulation": "postalveolar"
+                },
+                "stress": "ˌ"
+              }
+            },
+            {
+              "id": 2,
+              "part": "root",
+              "syllableIndex": 0,
+              "segment": "nucleus",
+              "segmentIndex": 0,
+              "soundAtSpelling": "ɑ",
+              "boundary": {
+                "phoneme": {
+                  "sound": "ɑ",
+                  "mannerOfArticulation": "lowVowel",
+                  "tense": true,
+                  "nucleus": 187,
+                  "startWord": 7,
+                  "midWord": 3,
+                  "endWord": 1,
+                  "voiced": true,
+                  "placeOfArticulation": "back"
+                },
+                "stress": "ˌ"
+              }
+            },
+            {
+              "id": 3,
+              "part": "root",
+              "syllableIndex": 1,
+              "segment": "onset",
+              "segmentIndex": 0,
+              "soundAtSpelling": "k",
+              "boundary": {
+                "phoneme": {
+                  "sound": "k",
+                  "voiced": false,
+                  "placeOfArticulation": "velar",
+                  "mannerOfArticulation": "stop",
+                  "onset": 152,
+                  "coda": 95,
+                  "startWord": 4,
+                  "midWord": 10,
+                  "endWord": 10
+                }
+              }
+            },
+            {
+              "id": 4,
+              "part": "root",
+              "syllableIndex": 1,
+              "segment": "nucleus",
+              "segmentIndex": 0,
+              "soundAtSpelling": "ə",
+              "boundary": {
+                "phoneme": {
+                  "sound": "ə",
+                  "nuclearQuantity": {
+                    "analysis": "english-legacy-partial-quantity-v1",
+                    "moras": 1
+                  },
+                  "mannerOfArticulation": "midVowel",
+                  "tense": false,
+                  "nucleus": 560,
+                  "startWord": 5,
+                  "midWord": 11,
+                  "endWord": 1,
+                  "voiced": true,
+                  "placeOfArticulation": "central"
+                }
+              }
+            },
+            {
+              "id": 5,
+              "part": "root",
+              "syllableIndex": 2,
+              "segment": "onset",
+              "segmentIndex": 0,
+              "soundAtSpelling": "g",
+              "boundary": {
+                "phoneme": {
+                  "sound": "g",
+                  "voiced": true,
+                  "placeOfArticulation": "velar",
+                  "mannerOfArticulation": "stop",
+                  "onset": 119,
+                  "coda": 70,
+                  "startWord": 5,
+                  "midWord": 4,
+                  "endWord": 4
+                },
+                "stress": "ˈ"
+              }
+            },
+            {
+              "id": 6,
+              "part": "root",
+              "syllableIndex": 2,
+              "segment": "nucleus",
+              "segmentIndex": 0,
+              "soundAtSpelling": "ɪ",
+              "boundary": {
+                "phoneme": {
+                  "sound": "ɪ",
+                  "nuclearQuantity": {
+                    "analysis": "english-legacy-partial-quantity-v1",
+                    "moras": 1
+                  },
+                  "mannerOfArticulation": "highVowel",
+                  "tense": false,
+                  "nucleus": 330,
+                  "startWord": 3,
+                  "midWord": 15,
+                  "endWord": 1,
+                  "voiced": true,
+                  "placeOfArticulation": "front"
+                },
+                "stress": "ˈ"
+              }
+            },
+            {
+              "id": 7,
+              "part": "root",
+              "syllableIndex": 3,
+              "segment": "onset",
+              "segmentIndex": 0,
+              "soundAtSpelling": "d",
+              "boundary": {
+                "phoneme": {
+                  "sound": "d",
+                  "voiced": true,
+                  "placeOfArticulation": "alveolar",
+                  "mannerOfArticulation": "stop",
+                  "onset": 221,
+                  "coda": 145,
+                  "startWord": 5,
+                  "midWord": 3,
+                  "endWord": 8
+                }
+              }
+            },
+            {
+              "id": 8,
+              "part": "root",
+              "syllableIndex": 3,
+              "segment": "nucleus",
+              "segmentIndex": 0,
+              "soundAtSpelling": "ɛ",
+              "boundary": {
+                "phoneme": {
+                  "sound": "ɛ",
+                  "nuclearQuantity": {
+                    "analysis": "english-legacy-partial-quantity-v1",
+                    "moras": 1
+                  },
+                  "mannerOfArticulation": "midVowel",
+                  "tense": false,
+                  "nucleus": 331,
+                  "startWord": 4,
+                  "midWord": 3,
+                  "endWord": 1,
+                  "voiced": true,
+                  "placeOfArticulation": "front"
+                }
+              }
+            },
+            {
+              "id": 9,
+              "part": "root",
+              "syllableIndex": 3,
+              "segment": "coda",
+              "segmentIndex": 0,
+              "soundAtSpelling": "k",
+              "boundary": {
+                "phoneme": {
+                  "sound": "k",
+                  "voiced": false,
+                  "placeOfArticulation": "velar",
+                  "mannerOfArticulation": "stop",
+                  "onset": 152,
+                  "coda": 95,
+                  "startWord": 4,
+                  "midWord": 10,
+                  "endWord": 10
+                }
+              }
+            }
+          ],
+          "units": [
+            {
+              "id": 0,
+              "choiceId": 0,
+              "phoneIds": [
+                0
+              ],
+              "selected": "g",
+              "afterDoubling": "g",
+              "inventoryIndex": 201,
+              "sourceCellIds": [
+                0
+              ]
+            },
+            {
+              "id": 1,
+              "choiceId": 1,
+              "phoneIds": [
+                1
+              ],
+              "selected": "r",
+              "afterDoubling": "r",
+              "inventoryIndex": 94,
+              "sourceCellIds": [
+                1
+              ]
+            },
+            {
+              "id": 2,
+              "choiceId": 2,
+              "phoneIds": [
+                2
+              ],
+              "selected": "a",
+              "afterDoubling": "a",
+              "inventoryIndex": 16,
+              "sourceCellIds": [
+                2
+              ]
+            },
+            {
+              "id": 3,
+              "choiceId": 3,
+              "phoneIds": [
+                3
+              ],
+              "selected": "c",
+              "afterDoubling": "c",
+              "inventoryIndex": 184,
+              "sourceCellIds": [
+                3
+              ]
+            },
+            {
+              "id": 4,
+              "choiceId": 4,
+              "phoneIds": [
+                4
+              ],
+              "selected": "a",
+              "afterDoubling": "a",
+              "inventoryIndex": 44,
+              "sourceCellIds": [
+                4
+              ]
+            },
+            {
+              "id": 5,
+              "choiceId": 5,
+              "phoneIds": [
+                5
+              ],
+              "selected": "g",
+              "afterDoubling": "gg",
+              "inventoryIndex": 201,
+              "sourceCellIds": [
+                5,
+                6
+              ]
+            },
+            {
+              "id": 6,
+              "choiceId": 6,
+              "phoneIds": [
+                6
+              ],
+              "selected": "i",
+              "afterDoubling": "i",
+              "inventoryIndex": 10,
+              "sourceCellIds": [
+                7
+              ]
+            },
+            {
+              "id": 7,
+              "choiceId": 7,
+              "phoneIds": [
+                7
+              ],
+              "selected": "d",
+              "afterDoubling": "d",
+              "inventoryIndex": 178,
+              "sourceCellIds": [
+                8
+              ]
+            },
+            {
+              "id": 8,
+              "choiceId": 8,
+              "phoneIds": [
+                8
+              ],
+              "selected": "e",
+              "afterDoubling": "e",
+              "inventoryIndex": 13,
+              "sourceCellIds": [
+                9
+              ]
+            },
+            {
+              "id": 9,
+              "choiceId": 9,
+              "phoneIds": [
+                9
+              ],
+              "selected": "c",
+              "afterDoubling": "c",
+              "inventoryIndex": 184,
+              "sourceCellIds": [
+                10
+              ]
+            }
+          ],
+          "cells": [
+            {
+              "id": 0,
+              "text": "g",
+              "origin": {
+                "kind": "selection",
+                "unitId": 0,
+                "offset": 0
+              },
+              "partId": 0
+            },
+            {
+              "id": 1,
+              "text": "r",
+              "origin": {
+                "kind": "selection",
+                "unitId": 1,
+                "offset": 0
+              },
+              "partId": 0
+            },
+            {
+              "id": 2,
+              "text": "a",
+              "origin": {
+                "kind": "selection",
+                "unitId": 2,
+                "offset": 0
+              },
+              "partId": 0
+            },
+            {
+              "id": 3,
+              "text": "c",
+              "origin": {
+                "kind": "selection",
+                "unitId": 3,
+                "offset": 0
+              },
+              "partId": 1
+            },
+            {
+              "id": 4,
+              "text": "a",
+              "origin": {
+                "kind": "selection",
+                "unitId": 4,
+                "offset": 0
+              },
+              "partId": 1
+            },
+            {
+              "id": 5,
+              "text": "g",
+              "origin": {
+                "kind": "selection",
+                "unitId": 5,
+                "offset": 0
+              },
+              "partId": 2
+            },
+            {
+              "id": 6,
+              "text": "g",
+              "origin": {
+                "kind": "selection",
+                "unitId": 5,
+                "offset": 1
+              },
+              "partId": 2
+            },
+            {
+              "id": 7,
+              "text": "i",
+              "origin": {
+                "kind": "selection",
+                "unitId": 6,
+                "offset": 0
+              },
+              "partId": 2
+            },
+            {
+              "id": 8,
+              "text": "d",
+              "origin": {
+                "kind": "selection",
+                "unitId": 7,
+                "offset": 0
+              },
+              "partId": 3
+            },
+            {
+              "id": 9,
+              "text": "e",
+              "origin": {
+                "kind": "selection",
+                "unitId": 8,
+                "offset": 0
+              },
+              "partId": 3
+            },
+            {
+              "id": 11,
+              "text": "k",
+              "partId": 3,
+              "origin": {
+                "kind": "rewrite",
+                "editId": 0,
+                "sourceUnitIds": [
+                  9
+                ],
+                "ownership": "unresolved"
+              }
+            }
+          ],
+          "edits": [
+            {
+              "id": 0,
+              "phase": "word",
+              "rule": "hardLetter:hard-c",
+              "start": 10,
+              "input": [
+                {
+                  "id": 10,
+                  "text": "c",
+                  "origin": {
+                    "kind": "selection",
+                    "unitId": 9,
+                    "offset": 0
+                  },
+                  "partId": 3
+                }
+              ],
+              "output": [
+                {
+                  "id": 11,
+                  "text": "k",
+                  "partId": 3,
+                  "origin": {
+                    "kind": "rewrite",
+                    "editId": 0,
+                    "sourceUnitIds": [
+                      9
+                    ],
+                    "ownership": "unresolved"
+                  }
+                }
+              ],
+              "before": "c",
+              "after": "k",
+              "partId": 3
+            }
+          ],
+          "unresolvedCells": 1
+        },
+        "spellingBudgets": [
+          {
+            "version": 1,
+            "scope": "base-before-word-rules",
+            "before": {
+              "values": {
+                "consonantGraphemes": 2,
+                "consonantLetters": 2,
+                "finalConsonantLetters": 1,
+                "vowelLetters": 1
+              },
+              "limits": {
+                "consonantGraphemes": 4,
+                "consonantLetters": 4,
+                "finalConsonantLetters": 3,
+                "vowelLetters": 2
+              },
+              "exceeded": []
+            },
+            "after": {
+              "values": {
+                "consonantGraphemes": 2,
+                "consonantLetters": 2,
+                "finalConsonantLetters": 1,
+                "vowelLetters": 1
+              },
+              "limits": {
+                "consonantGraphemes": 4,
+                "consonantLetters": 4,
+                "finalConsonantLetters": 3,
+                "vowelLetters": 2
+              },
+              "exceeded": []
+            },
+            "visitedAssignments": 0,
+            "legalOptions": 0,
+            "unresolvedCells": 1,
+            "changedUnits": [],
+            "status": "satisfied"
+          },
+          {
+            "version": 1,
+            "scope": "base-after-word-rules",
+            "before": {
+              "values": {
+                "consonantGraphemes": 2,
+                "consonantLetters": 2,
+                "finalConsonantLetters": 1,
+                "vowelLetters": 1
+              },
+              "limits": {
+                "consonantGraphemes": 4,
+                "consonantLetters": 4,
+                "finalConsonantLetters": 3,
+                "vowelLetters": 2
+              },
+              "exceeded": []
+            },
+            "after": {
+              "values": {
+                "consonantGraphemes": 2,
+                "consonantLetters": 2,
+                "finalConsonantLetters": 1,
+                "vowelLetters": 1
+              },
+              "limits": {
+                "consonantGraphemes": 4,
+                "consonantLetters": 4,
+                "finalConsonantLetters": 3,
+                "vowelLetters": 2
+              },
+              "exceeded": []
+            },
+            "visitedAssignments": 0,
+            "legalOptions": 0,
+            "unresolvedCells": 1,
+            "changedUnits": [],
+            "status": "satisfied"
+          }
+        ],
+        "stages": [
+          {
+            "name": "rawRootSelection",
+            "before": [],
+            "after": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "generateSyllables",
+            "before": [],
+            "after": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "repairClusters",
+            "before": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "repairFinalCoda",
+            "before": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "repairClusterShape",
+            "before": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "repairHAfterBackVowel",
+            "before": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "applyStress",
+            "before": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "repairStressedNuclei",
+            "before": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "repairNucleusWordPositions",
+            "before": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "alternateUnstressedRootNuclei",
+            "before": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "generateWrittenForm",
+            "before": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "generatePronunciation",
+            "before": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "onset": [
+                  "g",
+                  "r"
+                ],
+                "nucleus": [
+                  "ɑ"
+                ],
+                "coda": [],
+                "stress": "ˌ"
+              },
+              {
+                "onset": [
+                  "k"
+                ],
+                "nucleus": [
+                  "ə"
+                ],
+                "coda": []
+              },
+              {
+                "onset": [
+                  "g"
+                ],
+                "nucleus": [
+                  "ɪ"
+                ],
+                "coda": [],
+                "stress": "ˈ"
+              },
+              {
+                "onset": [
+                  "d"
+                ],
+                "nucleus": [
+                  "ɛ"
+                ],
+                "coda": [
+                  "k"
+                ]
+              }
+            ]
+          }
+        ],
+        "graphemeSelections": [
+          {
+            "index": 0,
+            "phoneme": "g",
+            "position": "onset",
+            "syllableIndex": 0,
+            "candidates": [
+              "g",
+              "gh",
+              "gu"
+            ],
+            "afterCondition": [
+              "g",
+              "gh"
+            ],
+            "afterPosition": [
+              "g"
+            ],
+            "weights": [
+              [
+                "g",
+                100
+              ]
+            ],
+            "roll": 0,
+            "selected": "g",
+            "emitted": "g",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "segment",
+              "segmentPosition": "initial",
+              "syllablePosition": "initial",
+              "ordinaryCandidates": 3,
+              "afterCondition": 2,
+              "afterPosition": 1,
+              "positiveCandidates": 1
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "no-prev-phoneme"
+            }
+          },
+          {
+            "index": 1,
+            "phoneme": "r",
+            "position": "onset",
+            "syllableIndex": 0,
+            "candidates": [
+              "r",
+              "wr",
+              "rh"
+            ],
+            "afterCondition": [
+              "r",
+              "rh"
+            ],
+            "afterPosition": [
+              "r"
+            ],
+            "weights": [
+              [
+                "r",
+                1000
+              ]
+            ],
+            "roll": 0,
+            "selected": "r",
+            "emitted": "r",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "segment",
+              "segmentPosition": "medial",
+              "syllablePosition": "initial",
+              "ordinaryCandidates": 3,
+              "afterCondition": 2,
+              "afterPosition": 1,
+              "positiveCandidates": 1
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "in-cluster"
+            }
+          },
+          {
+            "index": 2,
+            "phoneme": "ɑ",
+            "position": "nucleus",
+            "syllableIndex": 0,
+            "candidates": [
+              "a",
+              "o",
+              "ah",
+              "aa",
+              "au",
+              "aue"
+            ],
+            "afterCondition": [
+              "a",
+              "o",
+              "ah",
+              "aa",
+              "au",
+              "aue"
+            ],
+            "afterPosition": [
+              "a",
+              "o",
+              "aa",
+              "au",
+              "aue"
+            ],
+            "weights": [
+              [
+                "a",
+                6000
+              ],
+              [
+                "o",
+                3000
+              ],
+              [
+                "aa",
+                0.0375
+              ],
+              [
+                "au",
+                1.5
+              ],
+              [
+                "aue",
+                1.5
+              ]
+            ],
+            "roll": 3462.1175262949023,
+            "selected": "a",
+            "emitted": "a",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "syllable",
+              "segmentPosition": "medial",
+              "syllablePosition": "initial",
+              "ordinaryCandidates": 6,
+              "afterCondition": 6,
+              "afterPosition": 5,
+              "positiveCandidates": 5
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "nucleus-position"
+            }
+          },
+          {
+            "index": 3,
+            "phoneme": "k",
+            "position": "onset",
+            "syllableIndex": 1,
+            "candidates": [
+              "k",
+              "c",
+              "k",
+              "k",
+              "c",
+              "ch"
+            ],
+            "afterCondition": [
+              "c",
+              "ch"
+            ],
+            "afterPosition": [
+              "c",
+              "ch"
+            ],
+            "weights": [
+              [
+                "c",
+                24000
+              ],
+              [
+                "ch",
+                0.15
+              ]
+            ],
+            "roll": 19008.442167843474,
+            "selected": "c",
+            "emitted": "c",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "segment",
+              "segmentPosition": "medial",
+              "syllablePosition": "medial",
+              "ordinaryCandidates": 6,
+              "afterCondition": 2,
+              "afterPosition": 2,
+              "positiveCandidates": 2
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "trigger:not-after-lax-vowel"
+            }
+          },
+          {
+            "index": 4,
+            "phoneme": "ə",
+            "position": "nucleus",
+            "syllableIndex": 1,
+            "candidates": [
+              "e",
+              "a",
+              "o",
+              "ou",
+              "u",
+              "i"
+            ],
+            "afterCondition": [
+              "e",
+              "a",
+              "o",
+              "ou",
+              "u",
+              "i"
+            ],
+            "afterPosition": [
+              "e",
+              "a",
+              "o",
+              "ou",
+              "u",
+              "i"
+            ],
+            "weights": [
+              [
+                "e",
+                1500
+              ],
+              [
+                "a",
+                1500
+              ],
+              [
+                "o",
+                1000
+              ],
+              [
+                "ou",
+                0.0375
+              ],
+              [
+                "u",
+                500
+              ],
+              [
+                "i",
+                2200
+              ]
+            ],
+            "roll": 1893.2811163418373,
+            "selected": "a",
+            "emitted": "a",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "syllable",
+              "segmentPosition": "medial",
+              "syllablePosition": "medial",
+              "ordinaryCandidates": 6,
+              "afterCondition": 6,
+              "afterPosition": 6,
+              "positiveCandidates": 6
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "nucleus-position"
+            }
+          },
+          {
+            "index": 5,
+            "phoneme": "g",
+            "position": "onset",
+            "syllableIndex": 2,
+            "candidates": [
+              "g",
+              "gh",
+              "gu"
+            ],
+            "afterCondition": [
+              "g",
+              "gh",
+              "gu"
+            ],
+            "afterPosition": [
+              "g",
+              "gu"
+            ],
+            "weights": [
+              [
+                "g",
+                100
+              ],
+              [
+                "gu",
+                2
+              ]
+            ],
+            "roll": 0.3376894472166896,
+            "selected": "g",
+            "emitted": "gg",
+            "doubled": true,
+            "selection": {
+              "version": 1,
+              "positionScope": "segment",
+              "segmentPosition": "medial",
+              "syllablePosition": "medial",
+              "ordinaryCandidates": 3,
+              "afterCondition": 3,
+              "afterPosition": 2,
+              "positiveCandidates": 2
+            },
+            "doubling": {
+              "attempted": true,
+              "probability": 80,
+              "result": "gg"
+            }
+          },
+          {
+            "index": 6,
+            "phoneme": "ɪ",
+            "position": "nucleus",
+            "syllableIndex": 2,
+            "candidates": [
+              "i",
+              "y",
+              "ui"
+            ],
+            "afterCondition": [
+              "i",
+              "y",
+              "ui"
+            ],
+            "afterPosition": [
+              "i",
+              "y",
+              "ui"
+            ],
+            "weights": [
+              [
+                "i",
+                10000
+              ],
+              [
+                "y",
+                2
+              ],
+              [
+                "ui",
+                1
+              ]
+            ],
+            "roll": 2000.412160628708,
+            "selected": "i",
+            "emitted": "i",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "syllable",
+              "segmentPosition": "medial",
+              "syllablePosition": "medial",
+              "ordinaryCandidates": 3,
+              "afterCondition": 3,
+              "afterPosition": 3,
+              "positiveCandidates": 3
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "nucleus-position"
+            }
+          },
+          {
+            "index": 7,
+            "phoneme": "d",
+            "position": "onset",
+            "syllableIndex": 3,
+            "candidates": [
+              "d"
+            ],
+            "afterCondition": [
+              "d"
+            ],
+            "afterPosition": [
+              "d"
+            ],
+            "weights": [
+              [
+                "d",
+                300
+              ]
+            ],
+            "roll": 0,
+            "selected": "d",
+            "emitted": "d",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "segment",
+              "segmentPosition": "medial",
+              "syllablePosition": "final",
+              "ordinaryCandidates": 1,
+              "afterCondition": 1,
+              "afterPosition": 1,
+              "positiveCandidates": 1
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "max-per-word"
+            }
+          },
+          {
+            "index": 8,
+            "phoneme": "ɛ",
+            "position": "nucleus",
+            "syllableIndex": 3,
+            "candidates": [
+              "e",
+              "ea"
+            ],
+            "afterCondition": [
+              "e",
+              "ea"
+            ],
+            "afterPosition": [
+              "e",
+              "ea"
+            ],
+            "weights": [
+              [
+                "e",
+                500
+              ],
+              [
+                "ea",
+                26.25
+              ]
+            ],
+            "roll": 38.61904935067287,
+            "selected": "e",
+            "emitted": "e",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "syllable",
+              "segmentPosition": "medial",
+              "syllablePosition": "final",
+              "ordinaryCandidates": 2,
+              "afterCondition": 2,
+              "afterPosition": 2,
+              "positiveCandidates": 2
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "nucleus-position"
+            }
+          },
+          {
+            "index": 9,
+            "phoneme": "k",
+            "position": "coda",
+            "syllableIndex": 3,
+            "candidates": [
+              "k",
+              "c",
+              "k",
+              "k",
+              "c",
+              "ck",
+              "ck",
+              "k",
+              "k",
+              "ck",
+              "k",
+              "k",
+              "ck",
+              "k",
+              "k",
+              "ck",
+              "k",
+              "k",
+              "ch",
+              "lk",
+              "q"
+            ],
+            "afterCondition": [
+              "k",
+              "c",
+              "ck",
+              "q"
+            ],
+            "afterPosition": [
+              "k",
+              "c",
+              "ck",
+              "q"
+            ],
+            "weights": [
+              [
+                "k",
+                4
+              ],
+              [
+                "c",
+                3000
+              ],
+              [
+                "q",
+                1
+              ]
+            ],
+            "roll": 550.3446586837526,
+            "selected": "c",
+            "emitted": "c",
+            "doubled": false,
+            "selection": {
+              "version": 1,
+              "positionScope": "segment",
+              "segmentPosition": "final",
+              "syllablePosition": "final",
+              "ordinaryCandidates": 21,
+              "afterCondition": 4,
+              "afterPosition": 4,
+              "positiveCandidates": 4
+            },
+            "doubling": {
+              "attempted": false,
+              "reason": "max-per-word"
+            },
+            "letterRespelled": {
+              "form": "k",
+              "rule": "hardLetter:hard-c"
+            }
+          }
+        ],
+        "orthographyTrace": {
+          "surface": "gracaggidek",
+          "chars": [
+            {
+              "index": 0,
+              "char": "g",
+              "unitId": 0,
+              "graphemeSelectionIndex": 0
+            },
+            {
+              "index": 1,
+              "char": "r",
+              "unitId": 1,
+              "graphemeSelectionIndex": 1
+            },
+            {
+              "index": 2,
+              "char": "a",
+              "unitId": 2,
+              "graphemeSelectionIndex": 2
+            },
+            {
+              "index": 3,
+              "char": "c",
+              "unitId": 3,
+              "graphemeSelectionIndex": 3
+            },
+            {
+              "index": 4,
+              "char": "a",
+              "unitId": 4,
+              "graphemeSelectionIndex": 4
+            },
+            {
+              "index": 5,
+              "char": "g",
+              "unitId": 5,
+              "graphemeSelectionIndex": 5
+            },
+            {
+              "index": 6,
+              "char": "g",
+              "unitId": 5,
+              "graphemeSelectionIndex": 5
+            },
+            {
+              "index": 7,
+              "char": "i",
+              "unitId": 6,
+              "graphemeSelectionIndex": 6
+            },
+            {
+              "index": 8,
+              "char": "d",
+              "unitId": 7,
+              "graphemeSelectionIndex": 7
+            },
+            {
+              "index": 9,
+              "char": "e",
+              "unitId": 8,
+              "graphemeSelectionIndex": 8
+            },
+            {
+              "index": 10,
+              "char": "k",
+              "unitId": 9,
+              "graphemeSelectionIndex": 9
+            }
+          ],
+          "graphemeUnits": [
+            {
+              "id": 0,
+              "graphemeSelectionIndex": 0,
+              "phoneme": "g",
+              "position": "onset",
+              "syllableIndex": 0,
+              "selected": "g",
+              "emitted": "g",
+              "present": true,
+              "start": 0,
+              "end": 0,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 0,
+                  "label": "graphemeSelection:0"
+                }
+              ]
+            },
+            {
+              "id": 1,
+              "graphemeSelectionIndex": 1,
+              "phoneme": "r",
+              "position": "onset",
+              "syllableIndex": 0,
+              "selected": "r",
+              "emitted": "r",
+              "present": true,
+              "start": 1,
+              "end": 1,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 1,
+                  "label": "graphemeSelection:1"
+                }
+              ]
+            },
+            {
+              "id": 2,
+              "graphemeSelectionIndex": 2,
+              "phoneme": "ɑ",
+              "position": "nucleus",
+              "syllableIndex": 0,
+              "selected": "a",
+              "emitted": "a",
+              "present": true,
+              "start": 2,
+              "end": 2,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 2,
+                  "label": "graphemeSelection:2"
+                }
+              ]
+            },
+            {
+              "id": 3,
+              "graphemeSelectionIndex": 3,
+              "phoneme": "k",
+              "position": "onset",
+              "syllableIndex": 1,
+              "selected": "c",
+              "emitted": "c",
+              "present": true,
+              "start": 3,
+              "end": 3,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 3,
+                  "label": "graphemeSelection:3"
+                }
+              ]
+            },
+            {
+              "id": 4,
+              "graphemeSelectionIndex": 4,
+              "phoneme": "ə",
+              "position": "nucleus",
+              "syllableIndex": 1,
+              "selected": "a",
+              "emitted": "a",
+              "present": true,
+              "start": 4,
+              "end": 4,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 4,
+                  "label": "graphemeSelection:4"
+                }
+              ]
+            },
+            {
+              "id": 5,
+              "graphemeSelectionIndex": 5,
+              "phoneme": "g",
+              "position": "onset",
+              "syllableIndex": 2,
+              "selected": "g",
+              "emitted": "gg",
+              "present": true,
+              "start": 5,
+              "end": 6,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 5,
+                  "label": "graphemeSelection:5"
+                }
+              ]
+            },
+            {
+              "id": 6,
+              "graphemeSelectionIndex": 6,
+              "phoneme": "ɪ",
+              "position": "nucleus",
+              "syllableIndex": 2,
+              "selected": "i",
+              "emitted": "i",
+              "present": true,
+              "start": 7,
+              "end": 7,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 6,
+                  "label": "graphemeSelection:6"
+                }
+              ]
+            },
+            {
+              "id": 7,
+              "graphemeSelectionIndex": 7,
+              "phoneme": "d",
+              "position": "onset",
+              "syllableIndex": 3,
+              "selected": "d",
+              "emitted": "d",
+              "present": true,
+              "start": 8,
+              "end": 8,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 7,
+                  "label": "graphemeSelection:7"
+                }
+              ]
+            },
+            {
+              "id": 8,
+              "graphemeSelectionIndex": 8,
+              "phoneme": "ɛ",
+              "position": "nucleus",
+              "syllableIndex": 3,
+              "selected": "e",
+              "emitted": "e",
+              "present": true,
+              "start": 9,
+              "end": 9,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 8,
+                  "label": "graphemeSelection:8"
+                }
+              ]
+            },
+            {
+              "id": 9,
+              "graphemeSelectionIndex": 9,
+              "phoneme": "k",
+              "position": "coda",
+              "syllableIndex": 3,
+              "selected": "c",
+              "emitted": "c",
+              "present": true,
+              "start": 10,
+              "end": 10,
+              "links": [
+                {
+                  "kind": "graphemeSelection",
+                  "index": 9,
+                  "label": "graphemeSelection:9"
+                }
+              ]
+            }
+          ],
+          "alignment": "inferred",
+          "source": {
+            "kind": "lexical-root",
+            "wordSyllableStart": 0
+          }
+        },
+        "repairs": [
+          {
+            "rule": "hardLetter:hard-c",
+            "before": "gracaggidec",
+            "after": "gracaggidek",
+            "detail": "root-final: c → k before \"\" (selection 9)"
+          }
+        ],
+        "structural": [
+          {
+            "event": "aspirationDecision",
+            "evaluated": false,
+            "syllableIndex": 0,
+            "ruleId": null,
+            "probability": null,
+            "roll": null,
+            "eligible": false,
+            "applied": false,
+            "targetSegment": null,
+            "targetIndex": null,
+            "targetPhoneme": null
+          },
+          {
+            "event": "aspirationDecision",
+            "evaluated": true,
+            "syllableIndex": 1,
+            "ruleId": "post-stressed",
+            "probability": 50,
+            "roll": 65.81209,
+            "eligible": true,
+            "applied": false,
+            "targetSegment": "onset",
+            "targetIndex": 0,
+            "targetPhoneme": "k"
+          },
+          {
+            "event": "aspirationDecision",
+            "evaluated": false,
+            "syllableIndex": 2,
+            "ruleId": null,
+            "probability": null,
+            "roll": null,
+            "eligible": false,
+            "applied": false,
+            "targetSegment": null,
+            "targetIndex": null,
+            "targetPhoneme": null
+          },
+          {
+            "event": "aspirationDecision",
+            "evaluated": false,
+            "syllableIndex": 3,
+            "ruleId": null,
+            "probability": null,
+            "roll": null,
+            "eligible": false,
+            "applied": false,
+            "targetSegment": null,
+            "targetIndex": null,
+            "targetPhoneme": null
+          }
+        ],
+        "random": {
+          "scheme": "stage-streams/1",
+          "key": "f778b2e41451a734"
+        },
+        "syllableCount": 4,
+        "targetPhonemeCount": 10,
+        "syllablePlans": [
+          {
+            "onsetLength": 2,
+            "codaLength": 0
+          },
+          {
+            "onsetLength": 1,
+            "codaLength": 0
+          },
+          {
+            "onsetLength": 1,
+            "codaLength": 0
+          },
+          {
+            "onsetLength": 1,
+            "codaLength": 1
+          }
+        ],
+        "attempts": 0,
+        "selection": {
+          "status": "accepted",
+          "acceptedBy": "exact",
+          "attemptsExecuted": 2,
+          "selectedAttempt": 1,
+          "rejectedAttempts": 1,
+          "rejectionReasons": {
+            "phonemeTarget": 1,
+            "letterLength": 0,
+            "warmup": 0
+          },
+          "criteria": {
+            "maxAttempts": 20,
+            "warmupAttempts": 3,
+            "relaxedLetterPenalty": 0.5
+          },
+          "selected": {
+            "syllables": 4,
+            "phonemes": 10,
+            "letters": 11,
+            "score": {
+              "phonemeDistance": 0,
+              "letterPenalty": 0,
+              "total": 0
+            }
+          },
+          "proposedLengths": [
+            {
+              "syllables": 4,
+              "phonemes": 9,
+              "letters": 10,
+              "count": 1
+            },
+            {
+              "syllables": 4,
+              "phonemes": 10,
+              "letters": 11,
+              "count": 1
+            }
+          ],
+          "prunedLengths": []
+        },
+        "contourPreview": {
+          "checked": 2,
+          "applied": true
+        }
+      }
+    }
+  ]
+}
