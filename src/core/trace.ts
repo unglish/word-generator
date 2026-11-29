@@ -1,6 +1,6 @@
 import type { SpellingBudgetOutcome } from "./spelling-coverage-types.js";
 import type { BaseSpellingTrace } from "./base-spelling.js";
-import type { GenerationMode, Syllable, SyllableShapePlan } from "../types.js";
+import type { Syllable, SyllableShapePlan } from "../types.js";
 import type { AcceptanceCriteria, AttemptScore } from "./length-semantics.js";
 import type { MorphologyRealizationTrace } from "./morphology/realization.js";
 import type { StressWeightTrace } from "./syllable-weight.js";
@@ -319,18 +319,7 @@ export type AspirationDecisionTrace =
   | AspirationDecisionEvaluatedTrace
   | AspirationDecisionSkippedTrace;
 
-/** Lexical-root slot at the original nucleus draw, before structural repairs. */
-export interface NucleusEligibilityTrace {
-  event: "nucleusEligibility";
-  syllableIndex: number;
-  outcome: "kept" | "redrawn" | "empty";
-  original: string;
-  selected: string;
-}
-
 export type StructuralTrace =
-  | NucleusEligibilityTrace
-  | { event: "stressTemplateFallback"; mode: GenerationMode; timing: "early" | "late" }
   | BoundaryDropTrace
   | RisingCodaBoundaryDropTrace
   | SspBoundaryDropTrace
@@ -433,22 +422,20 @@ export interface WordTrace {
   summary: { totalDecisions: number; repairCount: number; morphologyApplied: boolean };
 }
 
-export function snapshotSyllable(s: Syllable): SyllableSnapshot {
-  const reducedNuclei = s.nucleus.flatMap((p, index) => p.reduced ? [index] : []);
-  const aspirated = (["onset", "nucleus", "coda"] as const).flatMap(segment =>
-    s[segment].flatMap((p, index) => p.aspirated ? [{ segment, index }] : []));
-  return {
-    onset: s.onset.map(p => p.sound),
-    nucleus: s.nucleus.map(p => p.sound),
-    coda: s.coda.map(p => p.sound),
-    stress: s.stress,
-    ...(reducedNuclei.length > 0 ? { reducedNuclei } : {}),
-    ...(aspirated.length > 0 ? { aspirated } : {}),
-  };
-}
-
 function snapshotSyllables(syllables: Syllable[]): SyllableSnapshot[] {
-  return syllables.map(snapshotSyllable);
+  return syllables.map(s => {
+    const reducedNuclei = s.nucleus.flatMap((p, index) => p.reduced ? [index] : []);
+    const aspirated = (["onset", "nucleus", "coda"] as const).flatMap(segment =>
+      s[segment].flatMap((p, index) => p.aspirated ? [{ segment, index }] : []));
+    return {
+      onset: s.onset.map(p => p.sound),
+      nucleus: s.nucleus.map(p => p.sound),
+      coda: s.coda.map(p => p.sound),
+      stress: s.stress,
+      ...(reducedNuclei.length > 0 ? { reducedNuclei } : {}),
+      ...(aspirated.length > 0 ? { aspirated } : {}),
+    };
+  });
 }
 
 /** The word whose syllables a stage snapshot records. */

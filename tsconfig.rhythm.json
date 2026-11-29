@@ -1,1 +1,0 @@
-{"extends":"./tsconfig.quality.json","include":["evaluation/x2/**/*.ts"]}

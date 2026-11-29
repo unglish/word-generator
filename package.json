@@ -8,7 +8,7 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "check": "npm run lint && npm run typecheck && npm run test:root-attempts:model && npm run test:review:model && npm test && npm run test:review",
-    "typecheck": "tsc --noEmit && npm run review:typecheck && npm run quality:typecheck && npm run corpus:typecheck && tsc -p tsconfig.rhythm.json",
+    "typecheck": "tsc --noEmit && npm run review:typecheck && npm run quality:typecheck && npm run corpus:typecheck",
     "test": "vitest run",
     "test:root-attempts:model": "node --import tsx evaluation/quality/verification/check-root-attempts.ts",
     "test:perf": "vitest run --config vitest.perf.config.ts --reporter=verbose",
@@ -28,7 +28,7 @@
     "demo:check-cmu-baselines": "node scripts/sync-demo-cmu-baselines.mjs --check",
     "demo:check-worker-sync": "node scripts/check-demo-worker-sync.mjs",
     "prepublishOnly": "npm run build && npm run demo:check-worker-sync",
-    "lint": "node scripts/check-tracked-files.mjs && eslint \"src/**/*.ts\" \"evaluation/review/**/*.ts\" \"evaluation/quality/**/*.ts\" \"evaluation/x2/**/*.ts\" \"demo/review/**/*.ts\"",
+    "lint": "node scripts/check-tracked-files.mjs && eslint \"src/**/*.ts\" \"evaluation/review/**/*.ts\" \"evaluation/quality/**/*.ts\" \"demo/review/**/*.ts\"",
     "format": "prettier --write \"src/**/*.ts\"",
     "dev": "concurrently \"vite\" \"tsc --watch\"",
     "build": "npm run review:typecheck && tsc && vite build && node scripts/inject-build-info.js && npm run copy-worker && npm run copy-demo-assets",
