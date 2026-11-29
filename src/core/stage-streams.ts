@@ -104,19 +104,7 @@ function fold(h: number, input: number): number {
  * repeat in the others.
  */
 export function deriveStreamSeed(key: StreamKey, stage: Stage, index: number): number {
-  return seedForAddress(key, stage, index);
-}
-
-function seedForAddress(key: StreamKey, address: string, index: number): number {
-  return fold(fold(fold(fold(0x811c9dc5, hashStage(address)), index), key.hi), key.lo);
-}
-
-export function rootNucleusRedrawStream(key: StreamKey, attempt: number, slot: number): RNG {
-  return createSeededRng(seedForAddress(key, `x2_nucleus_redraw/${slot}`, attempt + 1));
-}
-
-export function rootSecondaryPlacementStream(key: StreamKey, attempt: number): RNG {
-  return createSeededRng(seedForAddress(key, "x2_secondary_placement", attempt + 1));
+  return fold(fold(fold(fold(0x811c9dc5, hashStage(stage)), index), key.hi), key.lo);
 }
 
 /** An RNG for code that must not draw; a draw throws with `message`. */

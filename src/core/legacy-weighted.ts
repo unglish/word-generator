@@ -10,7 +10,6 @@ import { weightMatchingCoda } from "./root-repetition.js";
 import { adjustBoundary, repairVowelHiatus } from "./segment-boundaries.js";
 import type { SegmentEngine, SegmentSelectionInput } from "./segment-selection.js";
 import type { RNG } from "../utils/random.js";
-import type { NucleusEligibility } from "./experimental-root-stress.js";
 import { noDraws } from "./stage-streams.js";
 import type { CodaExtensionRejectionReason } from "./trace.js";
 
@@ -53,7 +52,7 @@ export interface LegacySelectionRuntime {
 type FinalCodasByNucleus = Map<string, Map<number, [Phoneme[], number][]>>;
 const DEFAULT_POST_VOWEL_GLIDE_MULTIPLIER = 0.08;
 
-interface SelectionCursor extends Pick<SegmentSelectionInput, "rootRepetition" | "trace" | "eligibility"> {
+interface SelectionCursor extends Pick<SegmentSelectionInput, "rootRepetition" | "trace"> {
   rand: RNG;
   syllables: Syllable[];
   syllableCount: number;
@@ -153,7 +152,6 @@ function findClusterWeightMultiplier(
 export function buildCluster(
   rt: LegacySelectionRuntime,
   context: ClusterContext,
-  eligibility?: NucleusEligibility,
 ): Phoneme[] {
   const allPositionPhonemes = rt.positionPhonemes[context.position];
   // Reusable buffer for valid candidates — avoids allocating a new array each iteration.
@@ -168,7 +166,7 @@ export function buildCluster(
     }
     if (validBuf.length === 0) break;
 
-    const newPhoneme = selectPhoneme(validBuf, context, rt, eligibility);
+    const newPhoneme = selectPhoneme(validBuf, context, rt);
     if (!newPhoneme) break;
 
     context.cluster.push(newPhoneme);
@@ -431,7 +429,6 @@ function selectPhoneme(
   validCandidates: Phoneme[],
   context: ClusterContext,
   rt?: LegacySelectionRuntime,
-  eligibility?: NucleusEligibility,
 ): Phoneme | null {
   const { position, isStartOfWord, isEndOfWord, rand, clusterSounds } = context;
   const isMedialCoda = position === "coda" && !isEndOfWord;
@@ -508,20 +505,7 @@ function selectPhoneme(
   const options = position === "coda" && repetition
     ? weightMatchingCoda(weightedCandidates, (phoneme) => phoneme.sound, repetition, rt?.preservedCodaInitials)
     : weightedCandidates;
-  const original = getWeightedOption(options, rand);
-  if (!eligibility) return original;
-  if (!eligibility.banned.has(original.sound)) {
-    eligibility.observe?.(original, original, "kept");
-    return original;
-  }
-  const legal = options.filter(([phoneme, weight]) => weight > 0 && !eligibility.banned.has(phoneme.sound));
-  if (!legal.length) {
-    eligibility.observe?.(original, original, "empty");
-    return original;
-  }
-  const replacement = getWeightedOption(legal, eligibility.redraw());
-  eligibility.observe?.(original, replacement, "redrawn");
-  return replacement;
+  return getWeightedOption(options, rand);
 }
 
 function shouldStopClusterGrowth(
@@ -673,7 +657,7 @@ function pickNucleus(
     maxLength: 1,
     syllableCount: context.syllableCount,
     repetitionPenalty: tripleNucleusPenalty(context),
-  }, context.eligibility?.(context.currSyllableIndex));
+  });
 }
 
 function codaExtensionRejection(
@@ -997,17 +981,16 @@ export function createLegacyWeightedEngine(rt: LegacySelectionRuntime): SegmentE
   }
 
   return {
-    selectSegments(plans, { mode, streams, rootRepetition, trace, rawSlot, eligibility }) {
+    selectSegments(plans, { mode, streams, rootRepetition, trace }) {
       const rand = streams("select_segments");
       const syllables: Syllable[] = new Array(plans.length);
       const cursor: SelectionCursor = {
-        syllables, syllableCount: plans.length, currSyllableIndex: 0, rand, rootRepetition, trace, eligibility,
+        syllables, syllableCount: plans.length, currSyllableIndex: 0, rand, rootRepetition, trace,
       };
       const finalCodas = rootFinalCodas[mode];
       for (let i = 0; i < plans.length; i++) {
         cursor.currSyllableIndex = i;
         const syllable = generateSyllable(rt, cursor, plans[i], finalCodas);
-        rawSlot?.(syllable);
         if (i > 0) adjustBoundary(rt, syllables[i - 1], syllable, streams("adjust_boundary"), i, trace);
         syllables[i] = syllable;
       }

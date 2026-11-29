@@ -13,7 +13,6 @@ export default defineConfig({
       "src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
       "scripts/lib/phoneme-calibration.test.ts",
       "evaluation/quality/**/*.test.ts",
-      "evaluation/x2/**/*.test.ts",
     ],
     exclude: ["src/**/*.perf.test.ts", "**/node_modules/**"],
     environment: "node",
