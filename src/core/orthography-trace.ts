@@ -241,6 +241,8 @@ function structuralEventReferencesUnit(
         unit.phoneme === event.inserted
     );
   case "codaExtensionRejected":
+  case "nucleusEligibility":
+  case "stressTemplateFallback":
     return false;
   case "aspirationDecision":
     if (!event.targetPhoneme) return false;
