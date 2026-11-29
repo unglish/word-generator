@@ -1,0 +1,1526 @@
+{
+ "probe": "x5b-syllable-convention-v1",
+ "seeds": [
+  2380207674,
+  772709128,
+  1304238451,
+  1696751198,
+  1498885173
+ ],
+ "trialSeeds": [
+  2380207674,
+  772709128,
+  1304238451
+ ],
+ "wordsPerSeed": 10000,
+ "generatedFingerprint": "e16c04f26c19b99efce3ec2f482cc1f12478eee4153f0d8d6eab4ef45e4b5707",
+ "inventories": {
+  "onsets": 65,
+  "codas": 74,
+  "codaList": [
+   "",
+   "B",
+   "CH",
+   "D",
+   "D TH",
+   "D Z",
+   "DH",
+   "F",
+   "F T",
+   "G",
+   "JH",
+   "K",
+   "K S",
+   "K S T",
+   "K T",
+   "L",
+   "L CH",
+   "L D",
+   "L F",
+   "L JH",
+   "L K",
+   "L M",
+   "L P",
+   "L S",
+   "L T",
+   "L TH",
+   "L V",
+   "L Z",
+   "M",
+   "M F",
+   "M P",
+   "M P S",
+   "M P T",
+   "M Z",
+   "N",
+   "N CH",
+   "N D",
+   "N JH",
+   "N S",
+   "N T",
+   "N TH",
+   "N Z",
+   "NG",
+   "NG K",
+   "NG K S",
+   "NG K T",
+   "P",
+   "P S",
+   "P T",
+   "R",
+   "R B",
+   "R CH",
+   "R D",
+   "R F",
+   "R JH",
+   "R K",
+   "R M",
+   "R N",
+   "R P",
+   "R S",
+   "R T",
+   "R TH",
+   "R Z",
+   "S",
+   "S K",
+   "S P",
+   "S T",
+   "SH",
+   "T",
+   "T S",
+   "TH",
+   "V",
+   "Z",
+   "ZH"
+  ]
+ },
+ "agreement": {
+  "all": {
+   "m3 (X5 default)": {
+    "match": 40450,
+    "total": 57561,
+    "rate": 0.7027327530793419
+   },
+   "A1 close stressed checked": {
+    "match": 38995,
+    "total": 57561,
+    "rate": 0.6774552214172791
+   },
+   "A2 close checked (any stress)": {
+    "match": 35712,
+    "total": 57561,
+    "rate": 0.620420076093188
+   },
+   "A3 Wells stress-attraction": {
+    "match": 34128,
+    "total": 57561,
+    "rate": 0.592901443685829
+   },
+   "A4 Wells after checked only": {
+    "match": 37508,
+    "total": 57561,
+    "rate": 0.6516217577873907
+   },
+   "A5 lone C after stress -> coda": {
+    "match": 36496,
+    "total": 57561,
+    "rate": 0.6340404093049113
+   },
+   "bound: max coda": {
+    "match": 24727,
+    "total": 57561,
+    "rate": 0.4295790552631122
+   }
+  },
+  "lone": {
+   "m3 (X5 default)": {
+    "match": 24801,
+    "total": 37424,
+    "rate": 0.6627030782385634
+   },
+   "A1 close stressed checked": {
+    "match": 23203,
+    "total": 37424,
+    "rate": 0.6200032064985036
+   },
+   "A2 close checked (any stress)": {
+    "match": 20060,
+    "total": 37424,
+    "rate": 0.5360196665241557
+   },
+   "A3 Wells stress-attraction": {
+    "match": 21449,
+    "total": 37424,
+    "rate": 0.5731348867037196
+   },
+   "A4 Wells after checked only": {
+    "match": 23553,
+    "total": 37424,
+    "rate": 0.6293554938007696
+   },
+   "A5 lone C after stress -> coda": {
+    "match": 20847,
+    "total": 37424,
+    "rate": 0.5570489525438221
+   },
+   "bound: max coda": {
+    "match": 13310,
+    "total": 37424,
+    "rate": 0.35565412569474136
+   }
+  },
+  "cluster2plus": {
+   "m3 (X5 default)": {
+    "match": 15619,
+    "total": 20107,
+    "rate": 0.7767941512905954
+   },
+   "A1 close stressed checked": {
+    "match": 15762,
+    "total": 20107,
+    "rate": 0.7839061023524145
+   },
+   "A2 close checked (any stress)": {
+    "match": 15622,
+    "total": 20107,
+    "rate": 0.7769433530611229
+   },
+   "A3 Wells stress-attraction": {
+    "match": 12649,
+    "total": 20107,
+    "rate": 0.6290843984681952
+   },
+   "A4 Wells after checked only": {
+    "match": 13925,
+    "total": 20107,
+    "rate": 0.6925448848659671
+   },
+   "A5 lone C after stress -> coda": {
+    "match": 15619,
+    "total": 20107,
+    "rate": 0.7767941512905954
+   },
+   "bound: max coda": {
+    "match": 11387,
+    "total": 20107,
+    "rate": 0.5663201869995524
+   }
+  },
+  "confirmation": {
+   "m3 (X5 default)": {
+    "match": 16219,
+    "total": 23114,
+    "rate": 0.7016959418534222
+   },
+   "A1 close stressed checked": {
+    "match": 15714,
+    "total": 23114,
+    "rate": 0.6798477113437743
+   },
+   "A2 close checked (any stress)": {
+    "match": 14419,
+    "total": 23114,
+    "rate": 0.6238210608289348
+   },
+   "A3 Wells stress-attraction": {
+    "match": 13766,
+    "total": 23114,
+    "rate": 0.5955697845461625
+   },
+   "A4 Wells after checked only": {
+    "match": 15147,
+    "total": 23114,
+    "rate": 0.6553171238210608
+   },
+   "A5 lone C after stress -> coda": {
+    "match": 14634,
+    "total": 23114,
+    "rate": 0.633122782729082
+   },
+   "bound: max coda": {
+    "match": 9973,
+    "total": 23114,
+    "rate": 0.43147010469845115
+   }
+  }
+ },
+ "wordsWithAnyMismatch": {
+  "m3 (X5 default)": 15041,
+  "A1 close stressed checked": 16034,
+  "A2 close checked (any stress)": 17801,
+  "A3 Wells stress-attraction": 20473,
+  "A4 Wells after checked only": 17425,
+  "A5 lone C after stress -> coda": 18152,
+  "bound: max coda": 24953
+ },
+ "oracle": {
+  "F1 length+vowelClass+stress": {
+   "keys": 81,
+   "heldOut": {
+    "match": 15862,
+    "total": 23114
+   },
+   "inSampleCeiling": {
+    "match": 39464,
+    "total": 57561
+   }
+  },
+  "F2 cluster+vowel+stress": {
+   "keys": 7298,
+   "heldOut": {
+    "match": 16606,
+    "total": 23114
+   },
+   "inSampleCeiling": {
+    "match": 44155,
+    "total": 57561
+   }
+  }
+ },
+ "generatorSplits": {
+  "lone": {
+   "free|1>unmarked|supplied:0": 3769,
+   "schwa|unmarked>unmarked|supplied:0": 2334,
+   "checked|1>unmarked|supplied:1": 4341,
+   "checked|1>2|supplied:1": 1054,
+   "checked|1>unmarked|supplied:0": 4590,
+   "checked|1>2|supplied:0": 1428,
+   "free|1>2|supplied:0": 1144,
+   "free|1>unmarked|supplied:1": 2343,
+   "checked|unmarked>unmarked|supplied:1": 746,
+   "schwa|unmarked>unmarked|supplied:1": 762,
+   "free|unmarked>unmarked|supplied:0": 509,
+   "checked|unmarked>unmarked|supplied:0": 2168,
+   "checked|unmarked>1|supplied:0": 1912,
+   "schwa|unmarked>1|supplied:0": 1949,
+   "rhotic|1>unmarked|supplied:0": 374,
+   "rhotic|1>unmarked|supplied:1": 231,
+   "checked|unmarked>2|supplied:0": 487,
+   "schwa|unmarked>2|supplied:0": 645,
+   "schwa|unmarked>1|supplied:1": 473,
+   "checked|2>unmarked|supplied:1": 356,
+   "free|unmarked>1|supplied:0": 742,
+   "free|unmarked>1|supplied:1": 212,
+   "checked|unmarked>1|supplied:1": 489,
+   "checked|2>1|supplied:0": 528,
+   "free|2>1|supplied:0": 361,
+   "free|1>2|supplied:1": 765,
+   "checked|2>1|supplied:1": 174,
+   "rhotic|unmarked>1|supplied:0": 84,
+   "checked|2>unmarked|supplied:0": 983,
+   "free|2>unmarked|supplied:0": 243,
+   "checked|unmarked>2|supplied:1": 129,
+   "free|unmarked>2|supplied:0": 112,
+   "rhotic|1>2|supplied:0": 113,
+   "free|unmarked>unmarked|supplied:1": 181,
+   "rhotic|1>2|supplied:1": 62,
+   "free|2>1|supplied:1": 108,
+   "schwa|unmarked>2|supplied:1": 220,
+   "free|2>unmarked|supplied:1": 94,
+   "free|unmarked>2|supplied:1": 36,
+   "rhotic|unmarked>unmarked|supplied:0": 85,
+   "rhotic|unmarked>1|supplied:1": 25,
+   "rhotic|unmarked>2|supplied:1": 7,
+   "rhotic|unmarked>unmarked|supplied:1": 34,
+   "rhotic|unmarked>2|supplied:0": 22
+  },
+  "splitByPlan": {
+   "supplied:0+1|plan:0+1": 24549,
+   "supplied:1+0|plan:1+0": 12842,
+   "supplied:1+1|plan:1+1": 13020,
+   "supplied:1+2|plan:1+2": 1271,
+   "supplied:2+1|plan:2+1": 1175,
+   "supplied:2+0|plan:2+0": 1751,
+   "supplied:0+2|plan:0+2": 2216,
+   "supplied:1+1|plan:2+1": 133,
+   "supplied:2+2|plan:2+2": 272,
+   "supplied:1+3|plan:1+3": 20,
+   "supplied:0+3|plan:0+3": 33,
+   "supplied:3+0|plan:3+0": 22,
+   "supplied:0+2|plan:0+3": 7,
+   "supplied:0+2|plan:1+2": 14,
+   "supplied:0+0|plan:0+0": 26,
+   "supplied:1+2|plan:2+2": 79,
+   "supplied:0+1|plan:1+1": 10,
+   "supplied:0+1|plan:0+0": 21,
+   "supplied:1+1|plan:1+2": 33,
+   "supplied:2+1|plan:3+1": 27,
+   "supplied:0+0|plan:0+1": 4,
+   "supplied:3+1|plan:3+1": 4,
+   "supplied:2+1|plan:2+2": 4,
+   "supplied:1+2|plan:1+3": 17,
+   "supplied:2+0|plan:3+0": 1,
+   "supplied:2+2|plan:2+3": 1,
+   "supplied:0+1|plan:0+2": 2,
+   "supplied:0+2|plan:2+2": 2,
+   "supplied:2+2|plan:3+2": 1,
+   "supplied:1+2|plan:3+2": 2,
+   "supplied:1+1|plan:2+2": 2
+  },
+  "missesM3": {
+   "len1|supplied:1|m3:0|checked|stress:1>2": 1015,
+   "len1|supplied:1|m3:0|checked|stress:1>unmarked": 4248,
+   "len1|supplied:1|m3:0|free|stress:1>unmarked": 2273,
+   "len1|supplied:1|m3:0|checked|stress:unmarked>unmarked": 717,
+   "len1|supplied:1|m3:0|schwa|stress:unmarked>unmarked": 756,
+   "len2|supplied:2|m3:1|free|stress:1>unmarked": 367,
+   "len1|supplied:1|m3:0|rhotic|stress:1>unmarked": 231,
+   "len2|supplied:2|m3:0|checked|stress:1>unmarked": 69,
+   "len2|supplied:1|m3:0|free|stress:1>unmarked": 504,
+   "len2|supplied:2|m3:1|checked|stress:2>1": 23,
+   "len2|supplied:1|m3:0|checked|stress:1>unmarked": 664,
+   "len1|supplied:1|m3:0|schwa|stress:unmarked>1": 465,
+   "len1|supplied:1|m3:0|checked|stress:2>unmarked": 351,
+   "len1|supplied:1|m3:0|free|stress:unmarked>1": 203,
+   "len2|supplied:2|m3:0|free|stress:1>unmarked": 34,
+   "len2|supplied:2|m3:1|checked|stress:1>unmarked": 442,
+   "len3|supplied:2|m3:1|checked|stress:1>unmarked": 150,
+   "len1|supplied:1|m3:0|checked|stress:unmarked>1": 484,
+   "len2|supplied:2|m3:1|rhotic|stress:1>unmarked": 17,
+   "len2|supplied:2|m3:1|checked|stress:unmarked>1": 80,
+   "len2|supplied:2|m3:0|checked|stress:1>2": 11,
+   "len1|supplied:1|m3:0|free|stress:1>2": 748,
+   "len3|supplied:2|m3:1|checked|stress:unmarked>1": 18,
+   "len2|supplied:1|m3:0|checked|stress:unmarked>unmarked": 97,
+   "len2|supplied:2|m3:1|free|stress:unmarked>unmarked": 24,
+   "len3|supplied:2|m3:1|free|stress:1>unmarked": 114,
+   "len2|supplied:1|m3:0|free|stress:1>2": 183,
+   "len1|supplied:1|m3:0|checked|stress:2>1": 171,
+   "len2|supplied:2|m3:1|checked|stress:1>2": 120,
+   "len3|supplied:2|m3:1|checked|stress:1>2": 64,
+   "len2|supplied:2|m3:1|free|stress:unmarked>1": 29,
+   "len2|supplied:1|m3:0|checked|stress:1>2": 222,
+   "len1|supplied:1|m3:0|checked|stress:unmarked>2": 128,
+   "len1|supplied:1|m3:0|free|stress:unmarked>unmarked": 178,
+   "len1|supplied:1|m3:0|rhotic|stress:1>2": 62,
+   "len2|supplied:2|m3:1|checked|stress:unmarked>2": 10,
+   "len2|supplied:1|m3:0|schwa|stress:unmarked>1": 88,
+   "len2|supplied:2|m3:0|checked|stress:unmarked>1": 11,
+   "len3|supplied:3|m3:1|free|stress:1>unmarked": 5,
+   "len2|supplied:2|m3:1|rhotic|stress:unmarked>unmarked": 1,
+   "len1|supplied:1|m3:0|free|stress:2>1": 105,
+   "len1|supplied:1|m3:0|schwa|stress:unmarked>2": 218,
+   "len1|supplied:1|m3:0|free|stress:2>unmarked": 94,
+   "len2|supplied:2|m3:1|checked|stress:unmarked>unmarked": 87,
+   "len3|supplied:2|m3:1|free|stress:1>2": 30,
+   "len3|supplied:2|m3:1|free|stress:unmarked>1": 10,
+   "len2|supplied:1|m3:0|checked|stress:unmarked>1": 86,
+   "len3|supplied:2|m3:1|schwa|stress:unmarked>1": 9,
+   "len2|supplied:1|m3:0|checked|stress:2>1": 37,
+   "len1|supplied:1|m3:0|free|stress:unmarked>2": 35,
+   "len2|supplied:1|m3:0|schwa|stress:unmarked>2": 25,
+   "len2|supplied:2|m3:0|checked|stress:unmarked>unmarked": 11,
+   "len2|supplied:2|m3:1|schwa|stress:unmarked>unmarked": 83,
+   "len2|supplied:1|m3:0|schwa|stress:unmarked>unmarked": 87,
+   "len2|supplied:1|m3:0|checked|stress:2>unmarked": 37,
+   "len2|supplied:1|m3:0|rhotic|stress:1>unmarked": 23,
+   "len2|supplied:1|m3:0|free|stress:unmarked>1": 42,
+   "len2|supplied:2|m3:1|schwa|stress:unmarked>1": 64,
+   "len1|supplied:1|m3:0|rhotic|stress:unmarked>1": 25,
+   "len2|supplied:1|m3:0|free|stress:unmarked>unmarked": 22,
+   "len2|supplied:2|m3:1|checked|stress:2>unmarked": 47,
+   "len2|supplied:2|m3:1|free|stress:1>2": 81,
+   "len2|supplied:2|m3:1|rhotic|stress:unmarked>1": 2,
+   "len1|supplied:1|m3:0|rhotic|stress:unmarked>2": 7,
+   "len2|supplied:2|m3:0|checked|stress:2>unmarked": 7,
+   "len1|supplied:0|m3:1|checked|stress:1>unmarked": 12,
+   "len1|supplied:0|m3:1|free|stress:1>unmarked": 13,
+   "len3|supplied:3|m3:1|checked|stress:1>2": 2,
+   "len2|supplied:2|m3:0|free|stress:1>2": 12,
+   "len1|supplied:1|m3:0|rhotic|stress:unmarked>unmarked": 34,
+   "len3|supplied:2|m3:1|checked|stress:unmarked>2": 3,
+   "len4|supplied:2|m3:1|free|stress:1>unmarked": 9,
+   "len2|supplied:1|m3:0|free|stress:2>1": 21,
+   "len1|supplied:0|m3:1|free|stress:unmarked>unmarked": 1,
+   "len1|supplied:0|m3:1|checked|stress:1>2": 5,
+   "len2|supplied:2|m3:1|schwa|stress:unmarked>2": 34,
+   "len1|supplied:0|m3:1|checked|stress:unmarked>1": 2,
+   "len2|supplied:2|m3:0|schwa|stress:unmarked>1": 8,
+   "len2|supplied:1|m3:0|free|stress:2>unmarked": 11,
+   "len2|supplied:1|m3:0|rhotic|stress:unmarked>1": 4,
+   "len2|supplied:2|m3:1|free|stress:2>unmarked": 12,
+   "len1|supplied:0|m3:1|schwa|stress:unmarked>1": 11,
+   "len2|supplied:2|m3:0|schwa|stress:unmarked>2": 1,
+   "len1|supplied:0|m3:1|checked|stress:unmarked>unmarked": 8,
+   "len2|supplied:2|m3:0|schwa|stress:unmarked>unmarked": 11,
+   "len3|supplied:2|m3:1|checked|stress:unmarked>unmarked": 7,
+   "len2|supplied:2|m3:0|free|stress:2>1": 4,
+   "len4|supplied:2|m3:1|checked|stress:1>2": 10,
+   "len2|supplied:2|m3:0|rhotic|stress:1>2": 2,
+   "len4|supplied:2|m3:1|free|stress:1>2": 9,
+   "len3|supplied:2|m3:1|rhotic|stress:1>2": 2,
+   "len1|supplied:0|m3:1|rhotic|stress:1>unmarked": 1,
+   "len3|supplied:2|m3:1|schwa|stress:unmarked>unmarked": 8,
+   "len1|supplied:0|m3:1|checked|stress:2>unmarked": 1,
+   "len2|supplied:2|m3:1|free|stress:2>1": 17,
+   "len2|supplied:1|m3:0|rhotic|stress:unmarked>unmarked": 4,
+   "len2|supplied:2|m3:0|free|stress:unmarked>unmarked": 3,
+   "len4|supplied:2|m3:1|checked|stress:1>unmarked": 15,
+   "len3|supplied:1|m3:0|free|stress:1>unmarked": 8,
+   "len4|supplied:2|m3:1|schwa|stress:unmarked>1": 1,
+   "len2|supplied:1|m3:0|checked|stress:unmarked>2": 12,
+   "len3|supplied:2|m3:1|schwa|stress:unmarked>2": 2,
+   "len3|supplied:2|m3:1|rhotic|stress:1>unmarked": 7,
+   "len4|supplied:3|m3:2|free|stress:unmarked>1": 1,
+   "len3|supplied:3|m3:2|checked|stress:1>unmarked": 4,
+   "len2|supplied:1|m3:0|rhotic|stress:1>2": 13,
+   "len3|supplied:1|m3:0|free|stress:2>1": 1,
+   "len2|supplied:2|m3:0|rhotic|stress:unmarked>1": 1,
+   "len2|supplied:2|m3:0|free|stress:unmarked>1": 4,
+   "len1|supplied:0|m3:1|schwa|stress:unmarked>unmarked": 10,
+   "len2|supplied:2|m3:0|checked|stress:2>1": 3,
+   "len1|supplied:0|m3:1|schwa|stress:unmarked>2": 3,
+   "len3|supplied:1|m3:0|free|stress:1>2": 5,
+   "len1|supplied:0|m3:1|checked|stress:unmarked>2": 2,
+   "len3|supplied:2|m3:1|checked|stress:2>1": 7,
+   "len3|supplied:3|m3:1|checked|stress:unmarked>1": 1,
+   "len3|supplied:2|m3:1|checked|stress:2>unmarked": 2,
+   "len2|supplied:1|m3:0|free|stress:unmarked>2": 5,
+   "len3|supplied:1|m3:0|checked|stress:unmarked>1": 2,
+   "len3|supplied:3|m3:1|schwa|stress:unmarked>unmarked": 1,
+   "len3|supplied:1|m3:0|checked|stress:1>2": 11,
+   "len3|supplied:3|m3:2|free|stress:2>1": 1,
+   "len3|supplied:1|m3:0|schwa|stress:unmarked>1": 4,
+   "len2|supplied:2|m3:1|rhotic|stress:unmarked>2": 2,
+   "len2|supplied:2|m3:1|free|stress:unmarked>2": 3,
+   "len3|supplied:3|m3:2|free|stress:1>2": 1,
+   "len2|supplied:2|m3:0|checked|stress:unmarked>2": 3,
+   "len3|supplied:3|m3:1|checked|stress:1>unmarked": 2,
+   "len3|supplied:3|m3:1|schwa|stress:unmarked>1": 2,
+   "len2|supplied:2|m3:0|free|stress:2>unmarked": 1,
+   "len1|supplied:0|m3:1|free|stress:2>1": 1,
+   "len2|supplied:2|m3:1|rhotic|stress:1>2": 8,
+   "len1|supplied:0|m3:1|free|stress:1>2": 3,
+   "len3|supplied:1|m3:0|checked|stress:1>unmarked": 7,
+   "len4|supplied:2|m3:1|checked|stress:unmarked>1": 2,
+   "len1|supplied:0|m3:1|free|stress:2>unmarked": 1,
+   "len2|supplied:2|m3:0|free|stress:unmarked>2": 1,
+   "len4|supplied:3|m3:2|checked|stress:1>2": 1,
+   "len3|supplied:2|m3:1|rhotic|stress:unmarked>1": 2,
+   "len3|supplied:3|m3:1|free|stress:1>2": 1,
+   "len2|supplied:2|m3:0|rhotic|stress:1>unmarked": 2,
+   "len2|supplied:1|m3:0|rhotic|stress:unmarked>2": 2,
+   "len3|supplied:3|m3:2|free|stress:1>unmarked": 1,
+   "len4|supplied:2|m3:1|checked|stress:2>1": 1,
+   "len4|supplied:2|m3:1|rhotic|stress:1>unmarked": 1,
+   "len3|supplied:1|m3:0|checked|stress:unmarked>unmarked": 2,
+   "len3|supplied:3|m3:2|checked|stress:unmarked>2": 1,
+   "len1|supplied:0|m3:1|free|stress:unmarked>2": 1
+  },
+  "m3MissLegality": {
+   "supplied:1>m3:0|config-legal:true": 14333,
+   "supplied:2>m3:1|config-legal:true": 1800,
+   "supplied:2>m3:0|config-legal:false": 142,
+   "supplied:2>m3:0|config-legal:true": 57,
+   "supplied:2>m3:1|config-legal:false": 236,
+   "supplied:1>m3:0|config-legal:false": 444,
+   "supplied:3>m3:1|config-legal:false": 12,
+   "supplied:0>m3:1|config-legal:true": 75,
+   "supplied:3>m3:1|config-legal:true": 2,
+   "supplied:3>m3:2|config-legal:false": 4,
+   "supplied:3>m3:2|config-legal:true": 6
+  },
+  "codaDoubling": {
+   "checked|stress:1|doubledOrDigraph:false": 2465,
+   "checked|stress:1|doubledOrDigraph:true": 2930,
+   "free|stress:1|doubledOrDigraph:false": 3108,
+   "checked|stress:unmarked|doubledOrDigraph:false": 1294,
+   "schwa|stress:unmarked|doubledOrDigraph:false": 1369,
+   "rhotic|stress:1|doubledOrDigraph:false": 267,
+   "schwa|stress:unmarked|doubledOrDigraph:true": 86,
+   "checked|stress:2|doubledOrDigraph:true": 204,
+   "free|stress:unmarked|doubledOrDigraph:false": 429,
+   "checked|stress:2|doubledOrDigraph:false": 326,
+   "checked|stress:unmarked|doubledOrDigraph:true": 70,
+   "free|stress:2|doubledOrDigraph:false": 202,
+   "rhotic|stress:unmarked|doubledOrDigraph:false": 62,
+   "rhotic|stress:1|doubledOrDigraph:true": 26,
+   "rhotic|stress:unmarked|doubledOrDigraph:true": 4
+  }
+ },
+ "referenceTables": {
+  "m3 (X5 default)": {
+   "distinct": {
+    "onset": {
+     "cellsA": 371,
+     "cellsB": 371,
+     "cellsChanged": 0,
+     "cellsAdded": 0,
+     "cellsRemoved": 0,
+     "events": 54038,
+     "medialEvents": 33187,
+     "massMoved": 0,
+     "massMovedShare": 0
+    },
+    "rime": {
+     "cellsA": 1589,
+     "cellsB": 1589,
+     "cellsChanged": 0,
+     "cellsAdded": 0,
+     "cellsRemoved": 0,
+     "events": 54038,
+     "medialEvents": 33187,
+     "massMoved": 0,
+     "massMovedShare": 0
+    }
+   },
+   "surface": {
+    "onset": {
+     "cellsA": 371,
+     "cellsB": 371,
+     "cellsChanged": 0,
+     "cellsAdded": 0,
+     "cellsRemoved": 0,
+     "events": 97581,
+     "medialEvents": 54911,
+     "massMoved": 0,
+     "massMovedShare": 0
+    },
+    "rime": {
+     "cellsA": 1589,
+     "cellsB": 1589,
+     "cellsChanged": 0,
+     "cellsAdded": 0,
+     "cellsRemoved": 0,
+     "events": 97581,
+     "medialEvents": 54911,
+     "massMoved": 0,
+     "massMovedShare": 0
+    }
+   },
+   "boundaryMoves": {
+    "total": 54911,
+    "counts": {
+     "same-as-m3": 54911
+    }
+   }
+  },
+  "A1 close stressed checked": {
+   "distinct": {
+    "onset": {
+     "cellsA": 371,
+     "cellsB": 368,
+     "cellsChanged": 143,
+     "cellsAdded": 0,
+     "cellsRemoved": 3,
+     "events": 54038,
+     "medialEvents": 33187,
+     "massMoved": 5345,
+     "massMovedShare": 0.09891187682741774
+    },
+    "rime": {
+     "cellsA": 1589,
+     "cellsB": 1632,
+     "cellsChanged": 172,
+     "cellsAdded": 49,
+     "cellsRemoved": 6,
+     "events": 54038,
+     "medialEvents": 33187,
+     "massMoved": 6113,
+     "massMovedShare": 0.11312409785706355
+    }
+   },
+   "surface": {
+    "onset": {
+     "cellsA": 371,
+     "cellsB": 368,
+     "cellsChanged": 144,
+     "cellsAdded": 0,
+     "cellsRemoved": 3,
+     "events": 97581,
+     "medialEvents": 54911,
+     "massMoved": 9092,
+     "massMovedShare": 0.09317387606193829
+    },
+    "rime": {
+     "cellsA": 1589,
+     "cellsB": 1632,
+     "cellsChanged": 172,
+     "cellsAdded": 49,
+     "cellsRemoved": 6,
+     "events": 97581,
+     "medialEvents": 54911,
+     "massMoved": 10329,
+     "massMovedShare": 0.10585052417991207
+    }
+   },
+   "boundaryMoves": {
+    "total": 54911,
+    "counts": {
+     "same-as-m3": 44582,
+     "moved:0>1|len1": 8742,
+     "moved:0>1|len2": 1514,
+     "moved:0>1|len3": 73
+    }
+   }
+  },
+  "A2 close checked (any stress)": {
+   "distinct": {
+    "onset": {
+     "cellsA": 371,
+     "cellsB": 365,
+     "cellsChanged": 172,
+     "cellsAdded": 0,
+     "cellsRemoved": 6,
+     "events": 54038,
+     "medialEvents": 33187,
+     "massMoved": 6900,
+     "massMovedShare": 0.12768792331322404
+    },
+    "rime": {
+     "cellsA": 1589,
+     "cellsB": 1642,
+     "cellsChanged": 224,
+     "cellsAdded": 62,
+     "cellsRemoved": 9,
+     "events": 54038,
+     "medialEvents": 33187,
+     "massMoved": 8003,
+     "massMovedShare": 0.14809948554720753
+    }
+   },
+   "surface": {
+    "onset": {
+     "cellsA": 371,
+     "cellsB": 365,
+     "cellsChanged": 173,
+     "cellsAdded": 0,
+     "cellsRemoved": 6,
+     "events": 97581,
+     "medialEvents": 54911,
+     "massMoved": 11755,
+     "massMovedShare": 0.12046402475891824
+    },
+    "rime": {
+     "cellsA": 1589,
+     "cellsB": 1642,
+     "cellsChanged": 224,
+     "cellsAdded": 62,
+     "cellsRemoved": 9,
+     "events": 97581,
+     "medialEvents": 54911,
+     "massMoved": 13585,
+     "massMovedShare": 0.13921767557208883
+    }
+   },
+   "boundaryMoves": {
+    "total": 54911,
+    "counts": {
+     "same-as-m3": 41326,
+     "moved:0>1|len1": 11274,
+     "moved:0>1|len2": 2148,
+     "moved:0>1|len3": 163
+    }
+   }
+  },
+  "A3 Wells stress-attraction": {
+   "distinct": {
+    "onset": {
+     "cellsA": 371,
+     "cellsB": 353,
+     "cellsChanged": 122,
+     "cellsAdded": 0,
+     "cellsRemoved": 18,
+     "events": 54038,
+     "medialEvents": 33187,
+     "massMoved": 14285,
+     "massMovedShare": 0.26435101225063845
+    },
+    "rime": {
+     "cellsA": 1589,
+     "cellsB": 2125,
+     "cellsChanged": 913,
+     "cellsAdded": 538,
+     "cellsRemoved": 2,
+     "events": 54038,
+     "medialEvents": 33187,
+     "massMoved": 13395,
+     "massMovedShare": 0.24788112069284576
+    }
+   },
+   "surface": {
+    "onset": {
+     "cellsA": 371,
+     "cellsB": 353,
+     "cellsChanged": 122,
+     "cellsAdded": 0,
+     "cellsRemoved": 18,
+     "events": 97581,
+     "medialEvents": 54911,
+     "massMoved": 23602,
+     "massMovedShare": 0.2418708560068046
+    },
+    "rime": {
+     "cellsA": 1589,
+     "cellsB": 2125,
+     "cellsChanged": 918,
+     "cellsAdded": 538,
+     "cellsRemoved": 2,
+     "events": 97581,
+     "medialEvents": 54911,
+     "massMoved": 22125,
+     "massMovedShare": 0.22673471270021828
+    }
+   },
+   "boundaryMoves": {
+    "total": 54911,
+    "counts": {
+     "same-as-m3": 29556,
+     "moved:0>1|len1": 17397,
+     "moved:1>2|len2": 4473,
+     "moved:0>1|len2": 1581,
+     "moved:1>2|len3": 838,
+     "moved:0>2|len2": 808,
+     "moved:1>2|len4": 50,
+     "moved:1>3|len4": 34,
+     "moved:0>2|len3": 100,
+     "moved:2>3|len3": 32,
+     "moved:1>3|len3": 37,
+     "moved:2>3|len4": 5
+    }
+   }
+  },
+  "A4 Wells after checked only": {
+   "distinct": {
+    "onset": {
+     "cellsA": 371,
+     "cellsB": 365,
+     "cellsChanged": 116,
+     "cellsAdded": 0,
+     "cellsRemoved": 6,
+     "events": 54038,
+     "medialEvents": 33187,
+     "massMoved": 7423,
+     "massMovedShare": 0.13736629779044376
+    },
+    "rime": {
+     "cellsA": 1589,
+     "cellsB": 1815,
+     "cellsChanged": 400,
+     "cellsAdded": 227,
+     "cellsRemoved": 1,
+     "events": 54038,
+     "medialEvents": 33187,
+     "massMoved": 6781,
+     "massMovedShare": 0.1254857692734742
+    }
+   },
+   "surface": {
+    "onset": {
+     "cellsA": 371,
+     "cellsB": 365,
+     "cellsChanged": 117,
+     "cellsAdded": 0,
+     "cellsRemoved": 6,
+     "events": 97581,
+     "medialEvents": 54911,
+     "massMoved": 12600,
+     "massMovedShare": 0.1291234974021582
+    },
+    "rime": {
+     "cellsA": 1589,
+     "cellsB": 1815,
+     "cellsChanged": 403,
+     "cellsAdded": 227,
+     "cellsRemoved": 1,
+     "events": 97581,
+     "medialEvents": 54911,
+     "massMoved": 11472,
+     "massMovedShare": 0.11756387001567928
+    }
+   },
+   "boundaryMoves": {
+    "total": 54911,
+    "counts": {
+     "same-as-m3": 41326,
+     "moved:0>1|len1": 8531,
+     "moved:1>2|len2": 2863,
+     "moved:0>1|len2": 812,
+     "moved:0>2|len2": 655,
+     "moved:1>2|len3": 519,
+     "moved:1>2|len4": 36,
+     "moved:1>3|len4": 33,
+     "moved:0>2|len3": 69,
+     "moved:2>3|len3": 30,
+     "moved:1>3|len3": 32,
+     "moved:2>3|len4": 5
+    }
+   }
+  },
+  "A5 lone C after stress -> coda": {
+   "distinct": {
+    "onset": {
+     "cellsA": 371,
+     "cellsB": 371,
+     "cellsChanged": 59,
+     "cellsAdded": 0,
+     "cellsRemoved": 0,
+     "events": 54038,
+     "medialEvents": 33187,
+     "massMoved": 10898,
+     "massMovedShare": 0.20167289685036455
+    },
+    "rime": {
+     "cellsA": 1589,
+     "cellsB": 1792,
+     "cellsChanged": 491,
+     "cellsAdded": 204,
+     "cellsRemoved": 1,
+     "events": 54038,
+     "medialEvents": 33187,
+     "massMoved": 10898,
+     "massMovedShare": 0.20167289685036455
+    }
+   },
+   "surface": {
+    "onset": {
+     "cellsA": 371,
+     "cellsB": 371,
+     "cellsChanged": 59,
+     "cellsAdded": 0,
+     "cellsRemoved": 0,
+     "events": 97581,
+     "medialEvents": 54911,
+     "massMoved": 17830,
+     "massMovedShare": 0.18271999672067307
+    },
+    "rime": {
+     "cellsA": 1589,
+     "cellsB": 1792,
+     "cellsChanged": 491,
+     "cellsAdded": 204,
+     "cellsRemoved": 1,
+     "events": 97581,
+     "medialEvents": 54911,
+     "massMoved": 17830,
+     "massMovedShare": 0.18271999672067307
+    }
+   },
+   "boundaryMoves": {
+    "total": 54911,
+    "counts": {
+     "same-as-m3": 37081,
+     "moved:0>1|len1": 17830
+    }
+   }
+  },
+  "bound: max coda": {
+   "distinct": {
+    "onset": {
+     "cellsA": 371,
+     "cellsB": 322,
+     "cellsChanged": 185,
+     "cellsAdded": 0,
+     "cellsRemoved": 49,
+     "events": 54038,
+     "medialEvents": 33187,
+     "massMoved": 24192,
+     "massMovedShare": 0.44768496243384287
+    },
+    "rime": {
+     "cellsA": 1589,
+     "cellsB": 2356,
+     "cellsChanged": 1277,
+     "cellsAdded": 787,
+     "cellsRemoved": 20,
+     "events": 54038,
+     "medialEvents": 33187,
+     "massMoved": 23279,
+     "massMovedShare": 0.4307894444650061
+    }
+   },
+   "surface": {
+    "onset": {
+     "cellsA": 371,
+     "cellsB": 322,
+     "cellsChanged": 185,
+     "cellsAdded": 0,
+     "cellsRemoved": 49,
+     "events": 97581,
+     "medialEvents": 54911,
+     "massMoved": 40337,
+     "massMovedShare": 0.413369405929433
+    },
+    "rime": {
+     "cellsA": 1589,
+     "cellsB": 2356,
+     "cellsChanged": 1281,
+     "cellsAdded": 787,
+     "cellsRemoved": 20,
+     "events": 97581,
+     "medialEvents": 54911,
+     "massMoved": 38676,
+     "massMovedShare": 0.39634764964491037
+    }
+   },
+   "boundaryMoves": {
+    "total": 54911,
+    "counts": {
+     "same-as-m3": 11450,
+     "moved:0>1|len1": 30662,
+     "moved:1>2|len2": 6220,
+     "moved:0>1|len2": 3299,
+     "moved:1>2|len3": 1329,
+     "moved:0>2|len2": 1293,
+     "moved:0>2|len3": 276,
+     "moved:1>2|len4": 186,
+     "moved:1>3|len4": 64,
+     "moved:2>3|len3": 36,
+     "moved:1>3|len3": 91,
+     "moved:2>3|len4": 5
+    }
+   }
+  }
+ },
+ "generatedTables": {
+  "m3 (X5 default)": {
+   "onset": {
+    "cellsA": 299,
+    "cellsB": 331,
+    "cellsChanged": 182,
+    "cellsAdded": 35,
+    "cellsRemoved": 3,
+    "events": 107561,
+    "medialEvents": 57561,
+    "massMoved": 14789,
+    "massMovedShare": 0.13749407313059567
+   },
+   "rime": {
+    "cellsA": 3810,
+    "cellsB": 3182,
+    "cellsChanged": 1509,
+    "cellsAdded": 17,
+    "cellsRemoved": 645,
+    "events": 107561,
+    "medialEvents": 57561,
+    "massMoved": 15033,
+    "massMovedShare": 0.13976255334182464
+   }
+  },
+  "A1 close stressed checked": {
+   "onset": {
+    "cellsA": 299,
+    "cellsB": 328,
+    "cellsChanged": 174,
+    "cellsAdded": 32,
+    "cellsRemoved": 3,
+    "events": 107561,
+    "medialEvents": 57561,
+    "massMoved": 2810,
+    "massMovedShare": 0.026124710629317316
+   },
+   "rime": {
+    "cellsA": 3810,
+    "cellsB": 3218,
+    "cellsChanged": 1534,
+    "cellsAdded": 37,
+    "cellsRemoved": 629,
+    "events": 107561,
+    "medialEvents": 57561,
+    "massMoved": 17371,
+    "massMovedShare": 0.16149905634942033
+   }
+  },
+  "A2 close checked (any stress)": {
+   "onset": {
+    "cellsA": 299,
+    "cellsB": 328,
+    "cellsChanged": 175,
+    "cellsAdded": 32,
+    "cellsRemoved": 3,
+    "events": 107561,
+    "medialEvents": 57561,
+    "massMoved": 5851,
+    "massMovedShare": 0.054397039819265344
+   },
+   "rime": {
+    "cellsA": 3810,
+    "cellsB": 3245,
+    "cellsChanged": 1548,
+    "cellsAdded": 47,
+    "cellsRemoved": 612,
+    "events": 107561,
+    "medialEvents": 57561,
+    "massMoved": 20867,
+    "massMovedShare": 0.19400154331030764
+   }
+  },
+  "A3 Wells stress-attraction": {
+   "onset": {
+    "cellsA": 299,
+    "cellsB": 321,
+    "cellsChanged": 171,
+    "cellsAdded": 26,
+    "cellsRemoved": 4,
+    "events": 107561,
+    "medialEvents": 57561,
+    "massMoved": 15951,
+    "massMovedShare": 0.14829724528407137
+   },
+   "rime": {
+    "cellsA": 3810,
+    "cellsB": 3767,
+    "cellsChanged": 1842,
+    "cellsAdded": 314,
+    "cellsRemoved": 357,
+    "events": 107561,
+    "medialEvents": 57561,
+    "massMoved": 18448,
+    "massMovedShare": 0.1715119792489843
+   }
+  },
+  "A4 Wells after checked only": {
+   "onset": {
+    "cellsA": 299,
+    "cellsB": 327,
+    "cellsChanged": 177,
+    "cellsAdded": 32,
+    "cellsRemoved": 4,
+    "events": 107561,
+    "medialEvents": 57561,
+    "massMoved": 5705,
+    "massMovedShare": 0.05303967051254637
+   },
+   "rime": {
+    "cellsA": 3810,
+    "cellsB": 3428,
+    "cellsChanged": 1648,
+    "cellsAdded": 138,
+    "cellsRemoved": 520,
+    "events": 107561,
+    "medialEvents": 57561,
+    "massMoved": 16282,
+    "massMovedShare": 0.15137456884930411
+   }
+  },
+  "A5 lone C after stress -> coda": {
+   "onset": {
+    "cellsA": 299,
+    "cellsB": 331,
+    "cellsChanged": 182,
+    "cellsAdded": 35,
+    "cellsRemoved": 3,
+    "events": 107561,
+    "medialEvents": 57561,
+    "massMoved": 12084,
+    "massMovedShare": 0.11234555275611048
+   },
+   "rime": {
+    "cellsA": 3810,
+    "cellsB": 3303,
+    "cellsChanged": 1558,
+    "cellsAdded": 72,
+    "cellsRemoved": 579,
+    "events": 107561,
+    "medialEvents": 57561,
+    "massMoved": 16917,
+    "massMovedShare": 0.15727819562852707
+   }
+  },
+  "bound: max coda": {
+   "onset": {
+    "cellsA": 299,
+    "cellsB": 292,
+    "cellsChanged": 148,
+    "cellsAdded": 5,
+    "cellsRemoved": 12,
+    "events": 107561,
+    "medialEvents": 57561,
+    "massMoved": 29204,
+    "massMovedShare": 0.2715110495439797
+   },
+   "rime": {
+    "cellsA": 3810,
+    "cellsB": 4255,
+    "cellsChanged": 2133,
+    "cellsAdded": 604,
+    "cellsRemoved": 159,
+    "events": 107561,
+    "medialEvents": 57561,
+    "massMoved": 27651,
+    "massMovedShare": 0.25707273082251003
+   }
+  }
+ },
+ "optionC": {
+  "anchoredCells": {
+   "vc": {
+    "cells": 1505,
+    "events": 97581
+   },
+   "cv": {
+    "cells": 1683,
+    "events": 97581
+   },
+   "interlude": {
+    "cells": 5018,
+    "events": 54911
+   }
+  },
+  "refClusterLengths": {
+   "len3": 3382,
+   "len1": 31313,
+   "len2": 15834,
+   "len0": 4382
+  }
+ },
+ "er": {
+  "vowelCensus": {
+   "AH0": 21126,
+   "AA1": 4323,
+   "AA2": 1051,
+   "AE1": 5342,
+   "AE2": 1261,
+   "OW1": 2069,
+   "IY0": 4861,
+   "EY1": 3957,
+   "IY1": 2552,
+   "EY2": 1982,
+   "IY2": 671,
+   "IH0": 6434,
+   "AE0": 516,
+   "AH1": 2821,
+   "AH2": 405,
+   "ER0": 5789,
+   "EH1": 6166,
+   "AO1": 2416,
+   "AY1": 2443,
+   "IH1": 5494,
+   "EH0": 586,
+   "UW1": 2167,
+   "AW1": 791,
+   "AO2": 631,
+   "EH2": 1367,
+   "UW2": 426,
+   "IH2": 1815,
+   "ER1": 1570,
+   "UW0": 516,
+   "EY0": 177,
+   "AY2": 1469,
+   "OW2": 821,
+   "AO0": 211,
+   "OW0": 952,
+   "OY2": 81,
+   "OY1": 328,
+   "ER2": 266,
+   "UH2": 150,
+   "AY0": 335,
+   "UH1": 511,
+   "AA0": 382,
+   "AW2": 252,
+   "UH0": 52,
+   "OY0": 21,
+   "AW0": 25
+  },
+  "erRows": {
+   "distinct": 3935,
+   "surface": 7303
+  },
+  "ahRows": {
+   "distinct": 10452,
+   "surface": 19039
+  },
+  "withheld": {
+   "distinct": {
+    "onset": {
+     "cells": 0,
+     "events": 0,
+     "permittedEvents": 54038
+    },
+    "rime": {
+     "cells": 70,
+     "events": 4123,
+     "permittedEvents": 49915
+    }
+   },
+   "surface": {
+    "onset": {
+     "cells": 0,
+     "events": 0,
+     "permittedEvents": 97581
+    },
+    "rime": {
+     "cells": 70,
+     "events": 7625,
+     "permittedEvents": 89956
+    }
+   }
+  },
+  "options": {
+   "ER* -> ɚ": {
+    "onset": {
+     "withheldEvents": 0,
+     "fittedEvents": 0,
+     "fittedCells": 0,
+     "stillWithheld": 0,
+     "byContext": {}
+    },
+    "rime": {
+     "withheldEvents": 7625,
+     "fittedEvents": 7625,
+     "fittedCells": 70,
+     "stillWithheld": 0,
+     "byContext": {
+      "final:0": {
+       "cells": 14,
+       "events": 3033
+      },
+      "medial:0": {
+       "cells": 7,
+       "events": 2756
+      },
+      "final:1": {
+       "cells": 19,
+       "events": 625
+      },
+      "medial:2": {
+       "cells": 1,
+       "events": 141
+      },
+      "medial:1": {
+       "cells": 16,
+       "events": 945
+      },
+      "final:2": {
+       "cells": 13,
+       "events": 125
+      }
+     }
+    }
+   },
+   "ER1/2 -> ɜ, ER0 -> ɚ": {
+    "onset": {
+     "withheldEvents": 0,
+     "fittedEvents": 0,
+     "fittedCells": 0,
+     "stillWithheld": 0,
+     "byContext": {}
+    },
+    "rime": {
+     "withheldEvents": 7625,
+     "fittedEvents": 7625,
+     "fittedCells": 70,
+     "stillWithheld": 0,
+     "byContext": {
+      "final:0": {
+       "cells": 14,
+       "events": 3033
+      },
+      "medial:0": {
+       "cells": 7,
+       "events": 2756
+      },
+      "final:1": {
+       "cells": 19,
+       "events": 625
+      },
+      "medial:2": {
+       "cells": 1,
+       "events": 141
+      },
+      "medial:1": {
+       "cells": 16,
+       "events": 945
+      },
+      "final:2": {
+       "cells": 13,
+       "events": 125
+      }
+     }
+    }
+   },
+   "withhold (status quo)": {
+    "onset": {
+     "withheldEvents": 0,
+     "fittedEvents": 0,
+     "fittedCells": 0,
+     "stillWithheld": 0,
+     "byContext": {}
+    },
+    "rime": {
+     "withheldEvents": 7625,
+     "fittedEvents": 0,
+     "fittedCells": 0,
+     "stillWithheld": 7625,
+     "byContext": {
+      "final:0": {
+       "cells": 14,
+       "events": 3033
+      },
+      "medial:0": {
+       "cells": 7,
+       "events": 2756
+      },
+      "final:1": {
+       "cells": 19,
+       "events": 625
+      },
+      "medial:2": {
+       "cells": 1,
+       "events": 141
+      },
+      "medial:1": {
+       "cells": 16,
+       "events": 945
+      },
+      "final:2": {
+       "cells": 13,
+       "events": 125
+      }
+     }
+    }
+   }
+  },
+  "optionsDistinct": {
+   "ER* -> ɚ": {
+    "onset": {
+     "withheldEvents": 0,
+     "fittedEvents": 0,
+     "fittedCells": 0,
+     "stillWithheld": 0,
+     "byContext": {}
+    },
+    "rime": {
+     "withheldEvents": 4123,
+     "fittedEvents": 4123,
+     "fittedCells": 70,
+     "stillWithheld": 0,
+     "byContext": {
+      "final:0": {
+       "cells": 14,
+       "events": 1549
+      },
+      "medial:0": {
+       "cells": 7,
+       "events": 1666
+      },
+      "final:1": {
+       "cells": 19,
+       "events": 195
+      },
+      "medial:2": {
+       "cells": 1,
+       "events": 96
+      },
+      "medial:1": {
+       "cells": 16,
+       "events": 535
+      },
+      "final:2": {
+       "cells": 13,
+       "events": 82
+      }
+     }
+    }
+   },
+   "ER1/2 -> ɜ, ER0 -> ɚ": {
+    "onset": {
+     "withheldEvents": 0,
+     "fittedEvents": 0,
+     "fittedCells": 0,
+     "stillWithheld": 0,
+     "byContext": {}
+    },
+    "rime": {
+     "withheldEvents": 4123,
+     "fittedEvents": 4123,
+     "fittedCells": 70,
+     "stillWithheld": 0,
+     "byContext": {
+      "final:0": {
+       "cells": 14,
+       "events": 1549
+      },
+      "medial:0": {
+       "cells": 7,
+       "events": 1666
+      },
+      "final:1": {
+       "cells": 19,
+       "events": 195
+      },
+      "medial:2": {
+       "cells": 1,
+       "events": 96
+      },
+      "medial:1": {
+       "cells": 16,
+       "events": 535
+      },
+      "final:2": {
+       "cells": 13,
+       "events": 82
+      }
+     }
+    }
+   }
+  },
+  "generatorUsage": {
+   "ɜ": {
+    "ɜ|primary|final": 45,
+    "ɜ|primary|initial": 601,
+    "ɜ|primary|medial": 56,
+    "ɜ|primary|mono": 195,
+    "ɜ|secondary|final": 72,
+    "ɜ|secondary|initial": 26,
+    "ɜ|secondary|medial": 6,
+    "ɜ|unstressed|final": 190,
+    "ɜ|unstressed|initial": 120,
+    "ɜ|unstressed|medial": 30
+   },
+   "ɚ": {
+    "ɚ|primary|final": 300,
+    "ɚ|primary|initial": 937,
+    "ɚ|primary|medial": 155,
+    "ɚ|primary|mono": 353,
+    "ɚ|unstressed|final": 4569,
+    "ɚ|unstressed|initial": 133,
+    "ɚ|unstressed|medial": 183
+   },
+   "ə": {
+    "ə|unstressed|final": 9995,
+    "ə|unstressed|initial": 3211,
+    "ə|unstressed|medial": 5134
+   },
+   "ʌ": {
+    "ʌ|primary|final": 128,
+    "ʌ|primary|initial": 2465,
+    "ʌ|primary|medial": 258,
+    "ʌ|primary|mono": 749,
+    "ʌ|secondary|final": 437,
+    "ʌ|secondary|initial": 173,
+    "ʌ|secondary|medial": 84,
+    "ʌ|unstressed|final": 372,
+    "ʌ|unstressed|initial": 494,
+    "ʌ|unstressed|medial": 211
+   }
+  },
+  "generatorByCoda": {
+   "ɜ": {
+    "ɜ|primary|coda:closed": 643,
+    "ɜ|primary|coda:open": 254,
+    "ɜ|secondary|coda:closed": 72,
+    "ɜ|secondary|coda:open": 32,
+    "ɜ|unstressed|coda:closed": 173,
+    "ɜ|unstressed|coda:open": 167
+   },
+   "ɚ": {
+    "ɚ|primary|coda:closed": 1065,
+    "ɚ|primary|coda:open": 680,
+    "ɚ|unstressed|coda:closed": 2609,
+    "ɚ|unstressed|coda:open": 2276
+   }
+  },
+  "spelling": {
+   "ɜ|e": 1264,
+   "ɚ|er": 2363,
+   "ɚ|or": 1397,
+   "ɚ|ur": 1784,
+   "ɚ|ar": 437,
+   "ɜ|ai": 77,
+   "ɚ|ir": 216,
+   "ɚ|re": 188,
+   "ɚ|ure": 245
+  }
+ }
+}
