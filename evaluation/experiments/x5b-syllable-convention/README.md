@@ -304,6 +304,7 @@ stop producing unstressed /ʌ/, which affects at most 2.2% of words (1,077 nucle
 
 ## Files
 
+- `LETTER-FILTER.md`, `probe-letter-filter.ts`, `letter-filter-results.json`: follow-up measurement of how letter-length selection reshapes the sounds.
 - `probe.ts`: the measurement. It reads the archived X5 rows, generates
   through the public API and writes `results.json` and `examples.md`.
 - `results.json`: every number above (`agreement`, `oracle`,

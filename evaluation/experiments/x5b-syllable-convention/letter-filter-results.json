@@ -1,0 +1,1058 @@
+{
+ "probe": "x5b-letter-filter-v1",
+ "seeds": [
+  2380207674,
+  772709128,
+  1304238451,
+  1696751198,
+  1498885173
+ ],
+ "wordsPerSeed": 10000,
+ "parityChecked": 1000,
+ "fingerprints": {
+  "filtered": "e16c04f26c19b99efce3ec2f482cc1f12478eee4153f0d8d6eab4ef45e4b5707",
+  "unfiltered": "6f0c4569a7d09dd3d00d92e7d84828b18b64765ebbd9efbda33695f9f2409227"
+ },
+ "pairedWords": {
+  "total": 50000,
+  "identicalOutput": 35996,
+  "sameCVShape": 49438
+ },
+ "selection": {
+  "attempts": {
+   "1": 25768,
+   "2": 8136,
+   "3": 3945,
+   "4": 4575,
+   "5": 2028,
+   "6": 1291,
+   "7": 695,
+   "8": 504,
+   "9": 344,
+   "10": 251,
+   "11": 189,
+   "12": 147,
+   "13": 127,
+   "14": 103,
+   "15": 110,
+   "16": 94,
+   "17": 71,
+   "18": 64,
+   "19": 70,
+   "20": 1488
+  },
+  "status": {
+   "accepted:exact": 42891,
+   "accepted:relaxed": 5681,
+   "fallback:null": 1428
+  },
+  "rejectionReasons": {
+   "warmup": 32026,
+   "phonemeTarget": 61993,
+   "letterLength": 23038
+  },
+  "scheduledRelaxedAfter": {
+   "5": 128
+  }
+ },
+ "tv": {
+  "phonemes": {
+   "filteredVsUnfiltered": 0.01686,
+   "filteredVsReference": 0.06561,
+   "unfilteredVsReference": 0.0716,
+   "cells": {
+    "filtered": 41,
+    "unfiltered": 41,
+    "reference": 40
+   }
+  },
+  "vc": {
+   "filteredVsUnfiltered": 0.06527,
+   "filteredVsReference": 0.40927,
+   "unfilteredVsReference": 0.42027,
+   "cells": {
+    "filtered": 1860,
+    "unfiltered": 1861,
+    "reference": 1508
+   }
+  },
+  "cv": {
+   "filteredVsUnfiltered": 0.0509,
+   "filteredVsReference": 0.35818,
+   "unfilteredVsReference": 0.36499,
+   "cells": {
+    "filtered": 1986,
+    "unfiltered": 1986,
+    "reference": 1683
+   }
+  },
+  "interlude": {
+   "filteredVsUnfiltered": 0.08436,
+   "filteredVsReference": 0.58889,
+   "unfilteredVsReference": 0.58773,
+   "cells": {
+    "filtered": 9621,
+    "unfiltered": 9728,
+    "reference": 5018
+   }
+  },
+  "stress": {
+   "filteredVsUnfiltered": 0.012,
+   "filteredVsReference": 0.25385,
+   "unfilteredVsReference": 0.25926,
+   "cells": {
+    "filtered": 90,
+    "unfiltered": 96,
+    "reference": 161
+   }
+  },
+  "syllables": {
+   "filteredVsUnfiltered": 0,
+   "filteredVsReference": 0.16509,
+   "unfilteredVsReference": 0.16509,
+   "cells": {
+    "filtered": 8,
+    "unfiltered": 8,
+    "reference": 8
+   }
+  },
+  "phonemeCount": {
+   "filteredVsUnfiltered": 0.00022,
+   "filteredVsReference": 0.10295,
+   "unfilteredVsReference": 0.10277,
+   "cells": {
+    "filtered": 18,
+    "unfiltered": 18,
+    "reference": 18
+   }
+  }
+ },
+ "movers": {
+  "phonemes": [
+   {
+    "cell": "ɚ",
+    "filtered": 0.02311,
+    "unfiltered": 0.01768,
+    "reference": 0.02989,
+    "delta": 0.00543,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "ɑ",
+    "filtered": 0.02585,
+    "unfiltered": 0.02906,
+    "reference": 0.02256,
+    "delta": -0.00321,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "ə",
+    "filtered": 0.06393,
+    "unfiltered": 0.06712,
+    "reference": 0.08281,
+    "delta": -0.0032,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "K",
+    "filtered": 0.05497,
+    "unfiltered": 0.05317,
+    "reference": 0.05416,
+    "delta": 0.0018,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "N",
+    "filtered": 0.06725,
+    "unfiltered": 0.06893,
+    "reference": 0.06868,
+    "delta": -0.00168,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "T",
+    "filtered": 0.07406,
+    "unfiltered": 0.07563,
+    "reference": 0.0743,
+    "delta": -0.00157,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "u",
+    "filtered": 0.01114,
+    "unfiltered": 0.00985,
+    "reference": 0.01219,
+    "delta": 0.00129,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "R",
+    "filtered": 0.05703,
+    "unfiltered": 0.05822,
+    "reference": 0.05582,
+    "delta": -0.00119,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "eɪ",
+    "filtered": 0.01541,
+    "unfiltered": 0.01431,
+    "reference": 0.02397,
+    "delta": 0.0011,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "ɔ",
+    "filtered": 0.01243,
+    "unfiltered": 0.01349,
+    "reference": 0.01277,
+    "delta": -0.00106,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "ɪ",
+    "filtered": 0.05816,
+    "unfiltered": 0.0592,
+    "reference": 0.05387,
+    "delta": -0.00104,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "SH",
+    "filtered": 0.00999,
+    "unfiltered": 0.00895,
+    "reference": 0.01454,
+    "delta": 0.00104,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "L",
+    "filtered": 0.06581,
+    "unfiltered": 0.06487,
+    "reference": 0.05526,
+    "delta": 0.00093,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "aɪ",
+    "filtered": 0.01253,
+    "unfiltered": 0.01167,
+    "reference": 0.01665,
+    "delta": 0.00085,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "CH",
+    "filtered": 0.00772,
+    "unfiltered": 0.00693,
+    "reference": 0.00631,
+    "delta": 0.0008,
+    "filterMovesTowardReference": false
+   }
+  ],
+  "vc": [
+   {
+    "cell": "final:0|ɚ #",
+    "filtered": 0.01926,
+    "unfiltered": 0.00996,
+    "reference": 0.0274,
+    "delta": 0.00931,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "final:0|ə #",
+    "filtered": 0.02619,
+    "unfiltered": 0.03119,
+    "reference": 0.00594,
+    "delta": -0.005,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "final:0|i: #",
+    "filtered": 0.01589,
+    "unfiltered": 0.01942,
+    "reference": 0.03228,
+    "delta": -0.00353,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "final:1|ɑ #",
+    "filtered": 0.00101,
+    "unfiltered": 0.00252,
+    "reference": 0.00034,
+    "delta": -0.00151,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "final:0|ə T",
+    "filtered": 0.00769,
+    "unfiltered": 0.00899,
+    "reference": 0.00643,
+    "delta": -0.0013,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "final:2|i: #",
+    "filtered": 0.00459,
+    "unfiltered": 0.00589,
+    "reference": 0.00148,
+    "delta": -0.00129,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "final:0|əʊ #",
+    "filtered": 0.00364,
+    "unfiltered": 0.00483,
+    "reference": 0.00365,
+    "delta": -0.00119,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "final:0|ə N",
+    "filtered": 0.01623,
+    "unfiltered": 0.01741,
+    "reference": 0.0436,
+    "delta": -0.00118,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "final:0|ə L",
+    "filtered": 0.00864,
+    "unfiltered": 0.00973,
+    "reference": 0.02699,
+    "delta": -0.0011,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "final:1|æ N",
+    "filtered": 0.00227,
+    "unfiltered": 0.00336,
+    "reference": 0.00279,
+    "delta": -0.00109,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "final:1|ɪ N",
+    "filtered": 0.00245,
+    "unfiltered": 0.0035,
+    "reference": 0.0021,
+    "delta": -0.00105,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "final:1|ɑ N",
+    "filtered": 0.00266,
+    "unfiltered": 0.00366,
+    "reference": 0.00101,
+    "delta": -0.001,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "final:1|ɪ T",
+    "filtered": 0.00088,
+    "unfiltered": 0.00189,
+    "reference": 0.00135,
+    "delta": -0.001,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "final:1|əʊ #",
+    "filtered": 0.00138,
+    "unfiltered": 0.00236,
+    "reference": 0.00165,
+    "delta": -0.00099,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "final:2|əʊ #",
+    "filtered": 0.0029,
+    "unfiltered": 0.00377,
+    "reference": 0.00206,
+    "delta": -0.00087,
+    "filterMovesTowardReference": true
+   }
+  ],
+  "cv": [
+   {
+    "cell": "medial:0|T ə",
+    "filtered": 0.01915,
+    "unfiltered": 0.02099,
+    "reference": 0.01712,
+    "delta": -0.00184,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "medial:0|K ɚ",
+    "filtered": 0.00612,
+    "unfiltered": 0.00459,
+    "reference": 0.00194,
+    "delta": 0.00152,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "medial:0|K ə",
+    "filtered": 0.01538,
+    "unfiltered": 0.01688,
+    "reference": 0.01057,
+    "delta": -0.00151,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "initial:1|# ɑ",
+    "filtered": 0.00626,
+    "unfiltered": 0.00761,
+    "reference": 0.0033,
+    "delta": -0.00136,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "medial:0|R ə",
+    "filtered": 0.01555,
+    "unfiltered": 0.01676,
+    "reference": 0.01444,
+    "delta": -0.00121,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "medial:0|T ɚ",
+    "filtered": 0.00675,
+    "unfiltered": 0.00558,
+    "reference": 0.01434,
+    "delta": 0.00117,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "initial:1|# ɚ",
+    "filtered": 0.0025,
+    "unfiltered": 0.0014,
+    "reference": 0.00056,
+    "delta": 0.0011,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "medial:0|N ɚ",
+    "filtered": 0.00415,
+    "unfiltered": 0.00317,
+    "reference": 0.00218,
+    "delta": 0.00098,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "medial:0|N ə",
+    "filtered": 0.01196,
+    "unfiltered": 0.01285,
+    "reference": 0.01084,
+    "delta": -0.00089,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "initial:1|S ɑ",
+    "filtered": 0.00435,
+    "unfiltered": 0.00521,
+    "reference": 0.0009,
+    "delta": -0.00086,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "medial:0|L ɚ",
+    "filtered": 0.0047,
+    "unfiltered": 0.00387,
+    "reference": 0.00266,
+    "delta": 0.00084,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "medial:0|R i:",
+    "filtered": 0.00481,
+    "unfiltered": 0.00562,
+    "reference": 0.00843,
+    "delta": -0.00082,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "initial:1|B ɑ",
+    "filtered": 0.00249,
+    "unfiltered": 0.00327,
+    "reference": 0.00164,
+    "delta": -0.00078,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "initial:1|R ɑ",
+    "filtered": 0.00685,
+    "unfiltered": 0.00762,
+    "reference": 0.00255,
+    "delta": -0.00077,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "medial:0|D ɚ",
+    "filtered": 0.00257,
+    "unfiltered": 0.00186,
+    "reference": 0.00455,
+    "delta": 0.00071,
+    "filterMovesTowardReference": true
+   }
+  ],
+  "interlude": [
+   {
+    "cell": "1>0|ɑ [L]",
+    "filtered": 0.00255,
+    "unfiltered": 0.00363,
+    "reference": 0.00723,
+    "delta": -0.00108,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "1>0|ɑ [T]",
+    "filtered": 0.00335,
+    "unfiltered": 0.00438,
+    "reference": 0.00193,
+    "delta": -0.00102,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "1>0|ɑ [K]",
+    "filtered": 0.00462,
+    "unfiltered": 0.0053,
+    "reference": 0.00109,
+    "delta": -0.00068,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "1>0|ɛ [T]",
+    "filtered": 0.00507,
+    "unfiltered": 0.0057,
+    "reference": 0.00331,
+    "delta": -0.00063,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "1>0|ɑ [N]",
+    "filtered": 0.00304,
+    "unfiltered": 0.00365,
+    "reference": 0.00326,
+    "delta": -0.00061,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "1>0|ɑ [R]",
+    "filtered": 0.00175,
+    "unfiltered": 0.00235,
+    "reference": 0.00062,
+    "delta": -0.00059,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "1>0|ɚ [K]",
+    "filtered": 0.00195,
+    "unfiltered": 0.00136,
+    "reference": 0.00069,
+    "delta": 0.00059,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "1>0|ɛ [R]",
+    "filtered": 0.00274,
+    "unfiltered": 0.00332,
+    "reference": 0.00945,
+    "delta": -0.00057,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "1>0|ɪ [R]",
+    "filtered": 0.00327,
+    "unfiltered": 0.0038,
+    "reference": 0.00315,
+    "delta": -0.00054,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "1>0|ɔ [K]",
+    "filtered": 0.00146,
+    "unfiltered": 0.002,
+    "reference": 0.00024,
+    "delta": -0.00054,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "1>0|ɑ [M]",
+    "filtered": 0.00129,
+    "unfiltered": 0.00179,
+    "reference": 0.00321,
+    "delta": -0.0005,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "1>0|eɪ [T]",
+    "filtered": 0.0021,
+    "unfiltered": 0.00261,
+    "reference": 0.0014,
+    "delta": -0.0005,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "0>0|ə [K]",
+    "filtered": 0.00671,
+    "unfiltered": 0.00716,
+    "reference": 0.00255,
+    "delta": -0.00045,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "0>1|ə [K]",
+    "filtered": 0.00605,
+    "unfiltered": 0.00563,
+    "reference": 0.00408,
+    "delta": 0.00042,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "1>0|ɑ [D]",
+    "filtered": 0.00188,
+    "unfiltered": 0.00229,
+    "reference": 0.00189,
+    "delta": -0.00042,
+    "filterMovesTowardReference": true
+   }
+  ],
+  "stress": [
+   {
+    "cell": "2:10",
+    "filtered": 0.3162,
+    "unfiltered": 0.32468,
+    "reference": 0.19911,
+    "delta": -0.00848,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "2:01",
+    "filtered": 0.06628,
+    "unfiltered": 0.06132,
+    "reference": 0.08345,
+    "delta": 0.00496,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "2:12",
+    "filtered": 0.12972,
+    "unfiltered": 0.12758,
+    "reference": 0.07394,
+    "delta": 0.00214,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "2:21",
+    "filtered": 0.01952,
+    "unfiltered": 0.01814,
+    "reference": 0.00719,
+    "delta": 0.00138,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "3:100",
+    "filtered": 0.06372,
+    "unfiltered": 0.06488,
+    "reference": 0.05674,
+    "delta": -0.00116,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "3:210",
+    "filtered": 0.00994,
+    "unfiltered": 0.00936,
+    "reference": 0.00806,
+    "delta": 0.00058,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "3:010",
+    "filtered": 0.05056,
+    "unfiltered": 0.05,
+    "reference": 0.05901,
+    "delta": 0.00056,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "4:1000",
+    "filtered": 0.02028,
+    "unfiltered": 0.01996,
+    "reference": 0.00387,
+    "delta": 0.00032,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "5:01000",
+    "filtered": 0.00156,
+    "unfiltered": 0.00186,
+    "reference": 0.0011,
+    "delta": -0.0003,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "5:10000",
+    "filtered": 0.00516,
+    "unfiltered": 0.00486,
+    "reference": 0.00002,
+    "delta": 0.0003,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "4:0100",
+    "filtered": 0.00966,
+    "unfiltered": 0.0099,
+    "reference": 0.02993,
+    "delta": -0.00024,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "6:100000",
+    "filtered": 0.0009,
+    "unfiltered": 0.0007,
+    "reference": 0,
+    "delta": 0.0002,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "4:1020",
+    "filtered": 0.00994,
+    "unfiltered": 0.00976,
+    "reference": 0.01434,
+    "delta": 0.00018,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "4:1200",
+    "filtered": 0.00476,
+    "unfiltered": 0.00492,
+    "reference": 0.00019,
+    "delta": -0.00016,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "3:120",
+    "filtered": 0.01148,
+    "unfiltered": 0.01136,
+    "reference": 0.01523,
+    "delta": 0.00012,
+    "filterMovesTowardReference": true
+   }
+  ],
+  "syllables": [
+   {
+    "cell": "1",
+    "filtered": 0.2129,
+    "unfiltered": 0.2129,
+    "reference": 0.27237,
+    "delta": 0,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "2",
+    "filtered": 0.53172,
+    "unfiltered": 0.53172,
+    "reference": 0.36663,
+    "delta": 0,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "3",
+    "filtered": 0.17398,
+    "unfiltered": 0.17398,
+    "reference": 0.21448,
+    "delta": 0,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "4",
+    "filtered": 0.05938,
+    "unfiltered": 0.05938,
+    "reference": 0.10429,
+    "delta": 0,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "5",
+    "filtered": 0.01742,
+    "unfiltered": 0.01742,
+    "reference": 0.03398,
+    "delta": 0,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "6",
+    "filtered": 0.00394,
+    "unfiltered": 0.00394,
+    "reference": 0.0071,
+    "delta": 0,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "7",
+    "filtered": 0.0006,
+    "unfiltered": 0.0006,
+    "reference": 0.00105,
+    "delta": 0,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "8",
+    "filtered": 0.00006,
+    "unfiltered": 0.00006,
+    "reference": 0.00009,
+    "delta": 0,
+    "filterMovesTowardReference": false
+   }
+  ],
+  "phonemeCount": [
+   {
+    "cell": "7",
+    "filtered": 0.13206,
+    "unfiltered": 0.1319,
+    "reference": 0.12794,
+    "delta": 0.00016,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "9",
+    "filtered": 0.0444,
+    "unfiltered": 0.0445,
+    "reference": 0.06487,
+    "delta": -0.0001,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "8",
+    "filtered": 0.08138,
+    "unfiltered": 0.08144,
+    "reference": 0.09773,
+    "delta": -0.00006,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "11",
+    "filtered": 0.01264,
+    "unfiltered": 0.01262,
+    "reference": 0.02306,
+    "delta": 0.00002,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "12",
+    "filtered": 0.00626,
+    "unfiltered": 0.00628,
+    "reference": 0.01247,
+    "delta": -0.00002,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "15",
+    "filtered": 0.00072,
+    "unfiltered": 0.0007,
+    "reference": 0.00091,
+    "delta": 0.00002,
+    "filterMovesTowardReference": true
+   },
+   {
+    "cell": "16",
+    "filtered": 0.00014,
+    "unfiltered": 0.00016,
+    "reference": 0.00033,
+    "delta": -0.00002,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "2",
+    "filtered": 0.01252,
+    "unfiltered": 0.01254,
+    "reference": 0.01662,
+    "delta": -0.00002,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "4",
+    "filtered": 0.16712,
+    "unfiltered": 0.1671,
+    "reference": 0.16424,
+    "delta": 0.00002,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "1",
+    "filtered": 0.0005,
+    "unfiltered": 0.0005,
+    "reference": 0.00063,
+    "delta": 0,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "10",
+    "filtered": 0.0247,
+    "unfiltered": 0.0247,
+    "reference": 0.0404,
+    "delta": 0,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "13",
+    "filtered": 0.00312,
+    "unfiltered": 0.00312,
+    "reference": 0.00584,
+    "delta": 0,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "14",
+    "filtered": 0.00114,
+    "unfiltered": 0.00114,
+    "reference": 0.00216,
+    "delta": 0,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "17",
+    "filtered": 0.00006,
+    "unfiltered": 0.00006,
+    "reference": 0.00016,
+    "delta": 0,
+    "filterMovesTowardReference": false
+   },
+   {
+    "cell": "18",
+    "filtered": 0.00004,
+    "unfiltered": 0.00004,
+    "reference": 0.00002,
+    "delta": 0,
+    "filterMovesTowardReference": false
+   }
+  ]
+ },
+ "syllableShare": {
+  "filtered": {
+   "1": 10645,
+   "2": 26586,
+   "3": 8699,
+   "4": 2969,
+   "5": 871,
+   "6": 197,
+   "7": 30,
+   "8": 3
+  },
+  "unfiltered": {
+   "1": 10645,
+   "2": 26586,
+   "3": 8699,
+   "4": 2969,
+   "5": 871,
+   "6": 197,
+   "7": 30,
+   "8": 3
+  }
+ },
+ "referenceSyllableShare": {
+  "1": 11622,
+  "2": 15644,
+  "3": 9152,
+  "4": 4450,
+  "5": 1450,
+  "6": 303,
+  "7": 45,
+  "8": 4
+ },
+ "letters": {
+  "filtered": {
+   "1": {
+    "mean": 4.284,
+    "sd": 0.735,
+    "n": 10645
+   },
+   "2": {
+    "mean": 6.533,
+    "sd": 1.036,
+    "n": 26586
+   },
+   "3": {
+    "mean": 8.493,
+    "sd": 1.205,
+    "n": 8699
+   },
+   "4": {
+    "mean": 10.298,
+    "sd": 1.322,
+    "n": 2969
+   },
+   "5": {
+    "mean": 12.161,
+    "sd": 1.175,
+    "n": 871
+   },
+   "6": {
+    "mean": 13.584,
+    "sd": 1.012,
+    "n": 197
+   },
+   "7": {
+    "mean": 15.2,
+    "sd": 1.137,
+    "n": 30
+   },
+   "8": {
+    "mean": 17.667,
+    "sd": 1.247,
+    "n": 3
+   }
+  },
+  "unfiltered": {
+   "1": {
+    "mean": 4.045,
+    "sd": 0.949,
+    "n": 10645
+   },
+   "2": {
+    "mean": 6.312,
+    "sd": 1.425,
+    "n": 26586
+   },
+   "3": {
+    "mean": 8.514,
+    "sd": 1.516,
+    "n": 8699
+   },
+   "4": {
+    "mean": 10.413,
+    "sd": 1.578,
+    "n": 2969
+   },
+   "5": {
+    "mean": 12.486,
+    "sd": 1.628,
+    "n": 871
+   },
+   "6": {
+    "mean": 14.675,
+    "sd": 1.63,
+    "n": 197
+   },
+   "7": {
+    "mean": 16.533,
+    "sd": 1.258,
+    "n": 30
+   },
+   "8": {
+    "mean": 21,
+    "sd": 1.633,
+    "n": 3
+   }
+  }
+ },
+ "medialLoneConsonant": {
+  "filtered": {
+   "lone C -> onset": 24582,
+   "lone C -> coda": 12842
+  },
+  "unfiltered": {
+   "lone C -> onset": 25625,
+   "lone C -> coda": 11783
+  }
+ }
+}
