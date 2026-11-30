@@ -1,5 +1,5 @@
 {
- "probe": "x5b-letter-filter-v1",
+ "probe": "x5b-letter-filter-v2",
  "seeds": [
   2380207674,
   772709128,
@@ -124,6 +124,342 @@
     "filtered": 18,
     "unfiltered": 18,
     "reference": 18
+   }
+  }
+ },
+ "perSeed": {
+  "phonemes": {
+   "seeds": [
+    {
+     "seed": 2380207674,
+     "filteredVsReference": 0.06769,
+     "unfilteredVsReference": 0.073,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.01693
+    },
+    {
+     "seed": 772709128,
+     "filteredVsReference": 0.06516,
+     "unfilteredVsReference": 0.06954,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.01689
+    },
+    {
+     "seed": 1304238451,
+     "filteredVsReference": 0.0657,
+     "unfilteredVsReference": 0.07307,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.02021
+    },
+    {
+     "seed": 1696751198,
+     "filteredVsReference": 0.06497,
+     "unfilteredVsReference": 0.07177,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.01687
+    },
+    {
+     "seed": 1498885173,
+     "filteredVsReference": 0.06796,
+     "unfilteredVsReference": 0.07314,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.01893
+    }
+   ],
+   "filterCloserIn": 5
+  },
+  "vc": {
+   "seeds": [
+    {
+     "seed": 2380207674,
+     "filteredVsReference": 0.41882,
+     "unfilteredVsReference": 0.43326,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.08132
+    },
+    {
+     "seed": 772709128,
+     "filteredVsReference": 0.41605,
+     "unfilteredVsReference": 0.42687,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.08216
+    },
+    {
+     "seed": 1304238451,
+     "filteredVsReference": 0.41625,
+     "unfilteredVsReference": 0.42359,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.08772
+    },
+    {
+     "seed": 1696751198,
+     "filteredVsReference": 0.41595,
+     "unfilteredVsReference": 0.42581,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.08309
+    },
+    {
+     "seed": 1498885173,
+     "filteredVsReference": 0.41402,
+     "unfilteredVsReference": 0.4269,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.08419
+    }
+   ],
+   "filterCloserIn": 5
+  },
+  "cv": {
+   "seeds": [
+    {
+     "seed": 2380207674,
+     "filteredVsReference": 0.36499,
+     "unfilteredVsReference": 0.37207,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.07223
+    },
+    {
+     "seed": 772709128,
+     "filteredVsReference": 0.37028,
+     "unfilteredVsReference": 0.37685,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.07124
+    },
+    {
+     "seed": 1304238451,
+     "filteredVsReference": 0.36676,
+     "unfilteredVsReference": 0.37376,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.07467
+    },
+    {
+     "seed": 1696751198,
+     "filteredVsReference": 0.36407,
+     "unfilteredVsReference": 0.36903,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.07139
+    },
+    {
+     "seed": 1498885173,
+     "filteredVsReference": 0.37061,
+     "unfilteredVsReference": 0.37635,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.07228
+    }
+   ],
+   "filterCloserIn": 5
+  },
+  "interlude": {
+   "seeds": [
+    {
+     "seed": 2380207674,
+     "filteredVsReference": 0.61438,
+     "unfilteredVsReference": 0.6134,
+     "filterCloser": false,
+     "filteredVsUnfiltered": 0.11933
+    },
+    {
+     "seed": 772709128,
+     "filteredVsReference": 0.61481,
+     "unfilteredVsReference": 0.61351,
+     "filterCloser": false,
+     "filteredVsUnfiltered": 0.12448
+    },
+    {
+     "seed": 1304238451,
+     "filteredVsReference": 0.61025,
+     "unfilteredVsReference": 0.60801,
+     "filterCloser": false,
+     "filteredVsUnfiltered": 0.12414
+    },
+    {
+     "seed": 1696751198,
+     "filteredVsReference": 0.61274,
+     "unfilteredVsReference": 0.61322,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.12971
+    },
+    {
+     "seed": 1498885173,
+     "filteredVsReference": 0.61069,
+     "unfilteredVsReference": 0.60989,
+     "filterCloser": false,
+     "filteredVsUnfiltered": 0.12146
+    }
+   ],
+   "filterCloserIn": 1
+  },
+  "stress": {
+   "seeds": [
+    {
+     "seed": 2380207674,
+     "filteredVsReference": 0.25529,
+     "unfilteredVsReference": 0.26195,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.0157
+    },
+    {
+     "seed": 772709128,
+     "filteredVsReference": 0.25601,
+     "unfilteredVsReference": 0.26031,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.0128
+    },
+    {
+     "seed": 1304238451,
+     "filteredVsReference": 0.24904,
+     "unfilteredVsReference": 0.25259,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.013
+    },
+    {
+     "seed": 1696751198,
+     "filteredVsReference": 0.2631,
+     "unfilteredVsReference": 0.26796,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.012
+    },
+    {
+     "seed": 1498885173,
+     "filteredVsReference": 0.24728,
+     "unfilteredVsReference": 0.25489,
+     "filterCloser": true,
+     "filteredVsUnfiltered": 0.0194
+    }
+   ],
+   "filterCloserIn": 5
+  },
+  "syllables": {
+   "seeds": [
+    {
+     "seed": 2380207674,
+     "filteredVsReference": 0.16558,
+     "unfilteredVsReference": 0.16558,
+     "filterCloser": false,
+     "filteredVsUnfiltered": 0
+    },
+    {
+     "seed": 772709128,
+     "filteredVsReference": 0.17397,
+     "unfilteredVsReference": 0.17397,
+     "filterCloser": false,
+     "filteredVsUnfiltered": 0
+    },
+    {
+     "seed": 1304238451,
+     "filteredVsReference": 0.15797,
+     "unfilteredVsReference": 0.15797,
+     "filterCloser": false,
+     "filteredVsUnfiltered": 0
+    },
+    {
+     "seed": 1696751198,
+     "filteredVsReference": 0.16788,
+     "unfilteredVsReference": 0.16788,
+     "filterCloser": false,
+     "filteredVsUnfiltered": 0
+    },
+    {
+     "seed": 1498885173,
+     "filteredVsReference": 0.16017,
+     "unfilteredVsReference": 0.16017,
+     "filterCloser": false,
+     "filteredVsUnfiltered": 0
+    }
+   ],
+   "filterCloserIn": 0
+  },
+  "phonemeCount": {
+   "seeds": [
+    {
+     "seed": 2380207674,
+     "filteredVsReference": 0.10009,
+     "unfilteredVsReference": 0.10009,
+     "filterCloser": false,
+     "filteredVsUnfiltered": 0.0003
+    },
+    {
+     "seed": 772709128,
+     "filteredVsReference": 0.10689,
+     "unfilteredVsReference": 0.10669,
+     "filterCloser": false,
+     "filteredVsUnfiltered": 0.0002
+    },
+    {
+     "seed": 1304238451,
+     "filteredVsReference": 0.10449,
+     "unfilteredVsReference": 0.10409,
+     "filterCloser": false,
+     "filteredVsUnfiltered": 0.0005
+    },
+    {
+     "seed": 1696751198,
+     "filteredVsReference": 0.10501,
+     "unfilteredVsReference": 0.10501,
+     "filterCloser": false,
+     "filteredVsUnfiltered": 0.0003
+    },
+    {
+     "seed": 1498885173,
+     "filteredVsReference": 0.10081,
+     "unfilteredVsReference": 0.10081,
+     "filterCloser": false,
+     "filteredVsUnfiltered": 0.0001
+    }
+   ],
+   "filterCloserIn": 0
+  }
+ },
+ "syllableMatched": {
+  "phonemes": {
+   "filteredVsReference": 0.06986,
+   "unfilteredVsReference": 0.07928
+  },
+  "vc": {
+   "filteredVsReference": 0.42554,
+   "unfilteredVsReference": 0.4324
+  },
+  "cv": {
+   "filteredVsReference": 0.37411,
+   "unfilteredVsReference": 0.37624
+  },
+  "interlude": {
+   "filteredVsReference": 0.5924,
+   "unfilteredVsReference": 0.59158
+  },
+  "stress": {
+   "filteredVsReference": 0.18203,
+   "unfilteredVsReference": 0.18502
+  }
+ },
+ "decomposition": {
+  "vc": {
+   "filtered": {
+    "shape": 0.04463,
+    "withinShape": 0.42435
+   },
+   "unfiltered": {
+    "shape": 0.04459,
+    "withinShape": 0.43443
+   }
+  },
+  "cv": {
+   "filtered": {
+    "shape": 0.0447,
+    "withinShape": 0.37155
+   },
+   "unfiltered": {
+    "shape": 0.04466,
+    "withinShape": 0.37784
+   }
+  },
+  "interlude": {
+   "filtered": {
+    "shape": 0.09,
+    "withinShape": 0.61297
+   },
+   "unfiltered": {
+    "shape": 0.08995,
+    "withinShape": 0.61191
    }
   }
  },

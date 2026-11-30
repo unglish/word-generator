@@ -57,11 +57,15 @@ const key = (phones: readonly MappedPhone[]) => phones.map(sound).join(" ");
 interface Tables {
   phonemes: Histogram; vc: Histogram; cv: Histogram; interlude: Histogram;
   stress: Histogram; syllables: Histogram; phonemeCount: Histogram;
+  /** Same events keyed `shape§cell`: shape is what the word plan decides (C, V or edge; cluster length). */
+  vcShaped: Histogram; cvShaped: Histogram; interludeShaped: Histogram;
 }
 const newTables = (): Tables => ({
   phonemes: histogram(), vc: histogram(), cv: histogram(), interlude: histogram(),
   stress: histogram(), syllables: histogram(), phonemeCount: histogram(),
+  vcShaped: histogram(), cvShaped: histogram(), interludeShaped: histogram(),
 });
+const kindOf = (p: MappedPhone | undefined) => p ? (p.kind === "vowel" ? "V" : "C") : "#";
 
 /** Split-free tables: identical under any syllabification (X5b option C). */
 function count(t: Tables, phones: readonly MappedPhone[], w: number) {
@@ -71,9 +75,18 @@ function count(t: Tables, phones: readonly MappedPhone[], w: number) {
     const st = stressOf(phones[v]);
     const next = phones[v + 1], prev = phones[v - 1];
     const final = n === nuclei.length - 1, initial = n === 0;
-    addCount(t.vc, `${final ? "final" : "medial"}:${st}|${sound(phones[v])} ${next ? sound(next) : "#"}`, w);
-    addCount(t.cv, `${initial ? "initial" : "medial"}:${st}|${prev ? sound(prev) : "#"} ${sound(phones[v])}`, w);
-    if (!final) addCount(t.interlude, `${st}>${stressOf(phones[nuclei[n + 1]])}|${sound(phones[v])} [${key(phones.slice(v + 1, nuclei[n + 1]))}]`, w);
+    const vc = `${final ? "final" : "medial"}:${st}|${sound(phones[v])} ${next ? sound(next) : "#"}`;
+    const cv = `${initial ? "initial" : "medial"}:${st}|${prev ? sound(prev) : "#"} ${sound(phones[v])}`;
+    addCount(t.vc, vc, w);
+    addCount(t.vcShaped, `${kindOf(next)}§${vc}`, w);
+    addCount(t.cv, cv, w);
+    addCount(t.cvShaped, `${kindOf(prev)}§${cv}`, w);
+    if (!final) {
+      const cluster = phones.slice(v + 1, nuclei[n + 1]);
+      const interlude = `${st}>${stressOf(phones[nuclei[n + 1]])}|${sound(phones[v])} [${key(cluster)}]`;
+      addCount(t.interlude, interlude, w);
+      addCount(t.interludeShaped, `${cluster.length}§${interlude}`, w);
+    }
   }
   addCount(t.stress, `${nuclei.length}:${nuclei.map(v => stressOf(phones[v])).join("")}`, w);
   addCount(t.syllables, String(nuclei.length), w);
@@ -87,6 +100,28 @@ function tv(a: Histogram, b: Histogram): number {
     sum += Math.abs((a.counts[k] ?? 0) / a.total - (b.counts[k] ?? 0) / b.total);
   }
   return round(sum / 2);
+}
+/**
+ * Splits a shaped table's distance from the reference into the shape marginal
+ * (decided by the word plan) and the reference-weighted distance between cells
+ * within each shape (what selection tables control).
+ */
+function decompose(gen: Histogram, ref: Histogram) {
+  const byShape = (h: Histogram) => {
+    const out: Record<string, Histogram> = {};
+    for (const [k, n] of Object.entries(h.counts)) addCount(out[k.split("§")[0]] ??= histogram(), k, n);
+    return out;
+  };
+  const g = byShape(gen), r = byShape(ref);
+  const marginal = (parts: Record<string, Histogram>, total: number) => {
+    const m = histogram();
+    for (const [s, h] of Object.entries(parts)) addCount(m, s, h.total);
+    m.total = total;
+    return m;
+  };
+  let within = 0;
+  for (const [s, h] of Object.entries(r)) if (g[s]) within += (h.total / ref.total) * tv(g[s], h);
+  return { shape: tv(marginal(g, gen.total), marginal(r, ref.total)), withinShape: round(within) };
 }
 const round = (x: number, d = 5) => Math.round(x * 10 ** d) / 10 ** d;
 const share = (h: Histogram, k: string) => (h.counts[k] ?? 0) / h.total;
@@ -109,6 +144,8 @@ for (const line of readFileSync(args.rows, "utf8").trim().split("\n")) {
 }
 
 const tables: Record<Arm, Tables> = { filtered: newTables(), unfiltered: newTables() };
+const perSeed: Record<number, Record<Arm, Tables>> = {};
+const bySyllables: Record<Arm, Record<string, Tables>> = { filtered: {}, unfiltered: {} };
 const letters: Record<Arm, Histogram> = { filtered: histogram(), unfiltered: histogram() };
 const split: Record<Arm, Histogram> = { filtered: histogram(), unfiltered: histogram() };
 const selection = { attempts: histogram(), status: histogram(), reasons: histogram(), relaxed: histogram() };
@@ -118,6 +155,7 @@ let identical = 0, sameShape = 0, parityChecked = 0;
 for (const seed of SEEDS) {
   const rands = { filtered: createSeededRng(seed), unfiltered: createSeededRng(seed) };
   const parity = createSeededRng(seed);
+  perSeed[seed] = { filtered: newTables(), unfiltered: newTables() };
   for (let draw = 0; draw < WORDS; draw++) {
     const out = {} as Record<Arm, { spelling: string; phones: MappedPhone[] }>;
     for (const arm of Object.keys(ARMS) as Arm[]) {
@@ -126,6 +164,8 @@ for (const seed of SEEDS) {
       const root = { syllables: word.lexical.root };
       const phones = cmuLegacyEnglishAdapter.mapGenerated(root);
       count(tables[arm], phones, 1);
+      count(perSeed[seed][arm], phones, 1);
+      count(bySyllables[arm][String(phones.filter(p => p.kind === "vowel").length)] ??= newTables(), phones, 1);
       addCount(letters[arm], `${phones.filter(p => p.kind === "vowel").length}:${word.written.clean.length}`);
       const supplied = suppliedSyllables(root).syllables;
       for (let i = 1; i < supplied.length; i++) {
@@ -154,6 +194,15 @@ for (const seed of SEEDS) {
   }
 }
 
+/** One family's generated table, each syllable count weighted by its share in the reference. */
+function reweighted(arm: Arm, family: keyof Tables): Histogram {
+  const out = histogram();
+  for (const [n, t] of Object.entries(bySyllables[arm])) {
+    const weight = share(reference.syllables, n);
+    for (const [k, c] of Object.entries(t[family].counts)) addCount(out, k, weight * c / t[family].total);
+  }
+  return out;
+}
 const families = ["phonemes", "vc", "cv", "interlude", "stress", "syllables", "phonemeCount"] as const;
 const letterStats = (h: Histogram) => {
   const bySyl: Record<string, { mean: number; sd: number; n: number }> = {};
@@ -172,7 +221,7 @@ const letterStats = (h: Histogram) => {
 };
 
 const results = {
-  probe: "x5b-letter-filter-v1",
+  probe: "x5b-letter-filter-v2",
   seeds: SEEDS, wordsPerSeed: WORDS, parityChecked,
   fingerprints: Object.fromEntries(Object.entries(fingerprints).map(([a, h]) => [a, h.digest("hex")])),
   pairedWords: { total: SEEDS.length * WORDS, identicalOutput: identical, sameCVShape: sameShape },
@@ -182,6 +231,22 @@ const results = {
     filteredVsReference: tv(tables.filtered[f], reference[f]),
     unfilteredVsReference: tv(tables.unfiltered[f], reference[f]),
     cells: { filtered: Object.keys(tables.filtered[f].counts).length, unfiltered: Object.keys(tables.unfiltered[f].counts).length, reference: Object.keys(reference[f].counts).length },
+  }])),
+  perSeed: Object.fromEntries(families.map(f => {
+    const rows = SEEDS.map(seed => {
+      const fr = tv(perSeed[seed].filtered[f], reference[f]), ur = tv(perSeed[seed].unfiltered[f], reference[f]);
+      return { seed, filteredVsReference: fr, unfilteredVsReference: ur, filterCloser: fr < ur, filteredVsUnfiltered: tv(perSeed[seed].filtered[f], perSeed[seed].unfiltered[f]) };
+    });
+    return [f, { seeds: rows, filterCloserIn: rows.filter(r => r.filterCloser).length }];
+  })),
+  // Generated tables reweighted to the reference's syllable-count mix, removing the word plan's share of the gap.
+  syllableMatched: Object.fromEntries((["phonemes", "vc", "cv", "interlude", "stress"] as const).map(f => [f, {
+    filteredVsReference: tv(reweighted("filtered", f), reference[f]),
+    unfilteredVsReference: tv(reweighted("unfiltered", f), reference[f]),
+  }])),
+  decomposition: Object.fromEntries((["vcShaped", "cvShaped", "interludeShaped"] as const).map(f => [f.replace("Shaped", ""), {
+    filtered: decompose(tables.filtered[f], reference[f]),
+    unfiltered: decompose(tables.unfiltered[f], reference[f]),
   }])),
   movers: Object.fromEntries(families.map(f => [f, movers(tables.filtered[f], tables.unfiltered[f], reference[f])])),
   syllableShare: Object.fromEntries((["filtered", "unfiltered"] as Arm[]).map(a => [a, tables[a].syllables.counts])),
