@@ -1,0 +1,271 @@
+# Stage boundaries for root engines (X1)
+
+Status: **decided 2026-11-29**; S2 implements it. Refs
+[#555](https://github.com/unglish/word-generator/issues/555).
+
+This note settles where a root engine's job starts and ends. The seam has to
+serve today's English and leave room for two later goals:
+
+- many English dialects (G4, G5);
+- languages from other families (G6, G7).
+
+It was checked against three consumers:
+
+- `legacy-weighted`, today's engine;
+- `joint-rime`, E3's main candidate;
+- a stub mora engine for G6.
+
+The X2 stress evidence is in `archive/pr-569`, file
+`evaluation/experiments/x2-rhythm/decision.md`.
+
+## Principles
+
+1. **The engine owns the order; the variety owns the rules.** An engine decides
+   in what order it plans, selects, repairs and stresses. The inventory, legality,
+   stress rules and repair list come from the variety's config. A dialect that
+   differs only in data needs no new engine.
+2. **The engine returns the lexical form.** Most dialect differences are mappings
+   applied after the engine: mergers, non-rhoticity, flapping, linking and
+   intrusive /r/, and vowel reduction. They run in `render_pronunciation`
+   (`src/core/pronounce.ts:538-556`), which already starts from `word.lexical`.
+   Spelling already reads the lexical form, so English spelling stays shared
+   across dialects. Treating non-rhoticity as a mapping also keeps the
+   underlying /r/, so it can come back before a vowel-initial suffix.
+3. **Generality waits for evidence.** Nothing here designs for tone, harmony,
+   templatic morphology or vowelless words. The contract only avoids ruling
+   them out. Each has a named hook below.
+
+## Where the seam is today
+
+`runPipeline` calls `rt.segmentEngine.selectSegments(plans, input)`
+(`src/core/generate.ts:1077`). It then runs the structural repairs
+(`:1083-1113`), `assign_stress` and `post_stress_repair` itself. The seam can't
+be swapped yet, for three reasons:
+
+1. **The engine is hard-coded.** `buildRuntime` always uses
+   `createLegacyWeightedEngine` (`generate.ts:246`).
+2. **The tables aren't separated.** `GeneratorRuntime` extends
+   `LegacySelectionRuntime` (`generate.ts:92`), so the engine's tables double as
+   the repairs' and morphology's tables. Morphology also builds weight maps from
+   `config.clusterWeights` (`morphology/morphophonemic-guard.ts:470-493`).
+3. **Shared legality code lives in the engine file.** `generate.ts:85` imports
+   `buildCluster`, `buildPrefixSet` and `isValidCluster` from
+   `legacy-weighted.ts`. `morphophonemic-guard.ts:428` keeps a second copy of
+   `buildPrefixSet`.
+
+## Contract
+
+```ts
+/** Word-level targets, drawn once per word in set_constraints and fixed across retries. */
+interface RootTargets {
+  syllables: number;
+  phonemes: number;
+  /** Root-initial onset and root-final coda lengths; undefined when the variety has no profile. */
+  edges: RootEdgeLengths;
+}
+
+interface RootEngine {
+  readonly id: string;
+  /**
+   * Optional interior planner. Default: the shared planner (today's
+   * distributePhonemes). Draws only from plan_shape and honours defined edges.
+   */
+  planShape?(targets: RootTargets, rand: RNG): readonly SyllableShapePlan[];
+  /** Returns the root's lexical form: targets.syllables syllables, stressed and repaired. */
+  buildRoot(plans: readonly SyllableShapePlan[], input: RootBuildInput): Syllable[];
+}
+
+interface RootBuildInput {
+  mode: GenerationMode;
+  targets: RootTargets;
+  affixes?: NonBareMorphologyPlan;
+  rootRepetition?: RootRepetitionPolicy;
+  /** Only this attempt's engine streams (D6). */
+  streams(stage: EngineStage): RNG;
+  trace?: EngineTrace;
+}
+
+/** What a variety hands an engine factory. */
+interface VarietyRules {
+  tables: PhonotacticTables;
+  stress: ResolvedStressRules;
+  nucleusRepair: NucleusRepairPolicy;
+  /** Repairs this variety runs, in order. An engine's duty covers only these. */
+  repairs: readonly RepairId[];
+}
+
+type RootEngineFactory = (rules: VarietyRules) => RootEngine;
+```
+
+- **Choosing an engine.** Config names it as `rootEngine: "legacy-weighted"`,
+  which is the default. Engines are plain objects in a registry, with no plugin
+  loading.
+- **The trace.** `WordTrace.engine` records the id, so `quality:uci
+  --before-engine` can check the engine instead of taking it on trust.
+- **Engine-private data.** Each factory prepares its own: legacy's cluster
+  weights, its post-vowel glide multiplier and its root-final coda tables, or
+  a fitted engine's data file.
+
+The pipeline treats a plan as opaque. It passes the plan to the engine and
+records it in the trace; the only check it makes is the plan's length. So
+widening the plan type at G6 is a mechanical change.
+
+## Decisions
+
+### D1. Shared tables and engine data
+
+**Split `LegacySelectionRuntime` into `PhonotacticTables` and legacy-private
+data.** The split must stay byte-identical, and has five parts:
+
+- **Tables the repairs need.** `PhonotacticTables` holds everything the repairs
+  and morphology read: the sonority tables, position inventories, invalid-cluster
+  patterns, attested onset and coda sets and their prefix sets, allowed and
+  banned finals, coda appendants, cluster limits, `bannedSet`, `clusterRepair`,
+  `sonorityConstraints`, `sonorityExemptSet` and `sonorityBySound`, the rime
+  policy, and the hiatus bridge options.
+- **Shared code.** Move `buildCluster`, `isValidCluster` and `buildPrefixSet` into
+  a shared legality module, and delete morphology's copy.
+- **`config` is transitional.** `PhonotacticTables.config` remains, because
+  helpers such as `adjustBoundary` read weights through it
+  (`segment-boundaries.ts:26-27`). New helpers take a `Pick<>` of what they use.
+- **Bans in disguise move now.** Morphology rejects an affix join whose cluster
+  weight is below a hard-coded 0.01 (`morphology/cluster-legality.ts:141`). In
+  English that is four word-final codas at weight 0.0001: /bs/, /bz/, /gs/ and
+  /gz/ (`src/config/english.ts:1114-1117`). They become an explicit word-final
+  coda ban list in `PhonotacticTables`. The weights stay as legacy's private
+  data. Morphology stops reading `clusterWeights` at all, which removes its last
+  dependency on engine data.
+- **A guard test.** A test fails on any cluster weight below 0.01 that isn't on
+  the ban list. E4 then can't drop a ban by retiring a weight.
+
+Legality is per variety, because the tables are built from each config. A
+non-rhotic variety simply has no coda /r/. Legality is not per engine, because
+morphology and the repairs need the same answer under every engine.
+
+### D2. Shape planning
+
+**The pipeline owns the targets, and the engine may own the interior plan.**
+
+- **Hard contract.** `set_constraints` draws the targets once per word,
+  including the root edges, and fixes them across retries
+  (`generate.ts:986`). Every engine honours them.
+- **Interior plan.** An engine may supply `planShape`; otherwise the shared
+  default planner runs. `distributePhonemes` and the edge samplers move out of
+  `generate.ts` into that planner module.
+- **The obligation is on the output.** An engine returns `targets.syllables`
+  syllables. The attempt loop measures the phoneme count and scores it, as it
+  already does (`generate.ts:1033`). The planned onset and coda lengths are
+  guidance: `adjustBoundary` already trims codas below plan.
+- **One plan type.** `SyllableShapePlan` stays the only plan type until G6.
+
+Today's plan and targets cover strict CV (Hawaiian), heavy clusters (Georgian)
+and syllabic consonants. They don't fit:
+
+- moras and geminates (Japanese);
+- vowelless words (Salishan; legacy throws on an empty nucleus at
+  `legacy-weighted.ts:961`);
+- root-and-pattern morphology (Arabic).
+
+Those wait for G6 and G7, behind the hooks below.
+
+### D3. Boundary and hiatus helpers
+
+**The engine calls the shared `adjustBoundary` and `repairVowelHiatus` helpers,
+each on its own stream (#564).** Legacy calls them between syllables, so syllable
+i+1 is drawn after syllable i's coda is trimmed (`legacy-weighted.ts:994`).
+`joint-rime` conditions its onsets on that trimmed coda.
+
+### D4. Stress belongs to the engine
+
+**The engine owns stress.** X2 recommended something narrower: keep stress after
+selection and pass engines an optional template. That template cut writer-rime
+changes from 17.7% to 6.2% but barely moved UCI. Owning stress lets an engine
+plan stress and segments in whichever order suits it, which mora and
+pitch-accent engines need anyway.
+
+- **One function builds the whole lexical root.** `buildRoot` runs selection,
+  then the structural repairs, then `assign_stress`, then `post_stress_repair`,
+  which is #555's `generate_phonological_form` without `plan_shape`. The repairs
+  move inside because today they run between selection and stress.
+- **Shared helpers do the work.** `applyStress` (`pronounce.ts:210`),
+  `repairClusters`, `repairFinalCoda`, `repairClusterShape`,
+  `repairHAfterBackVowel` (`repair.ts`), and `repairStressedNuclei`,
+  `repairRootNuclei` and `alternateUnstressedRootNuclei` (`nucleus-repair.ts`)
+  stay in their modules. `legacy-weighted` calls them in today's order on
+  today's streams. Their signatures narrow from `WordGenerationContext` to what
+  they read.
+- **An engine's repair duty.** An engine calls each repair in
+  `VarietyRules.repairs`, or shows with a test that it never produces what that
+  repair fixes. Some helpers hard-code English sounds (`junction.ts:28,118-120`,
+  `repair.ts:244,264`). Those repairs belong to English's list, not to every
+  engine's. G1 moves those sounds into config.
+- **X2's comparison runs as engine variants.** The three arms (template applied
+  late, early primary only, early primary plus secondary) become engine variants
+  in E3, not pipeline switches. Engine-specific stress code lives in engine
+  files and never in `runPipeline` (the #569 lesson).
+- **What stays outside.** The pipeline keeps affix stress, `preview_morphology`,
+  spelling and scoring, so the #393 stress–doubling–letter-length coupling is
+  unaffected. Stage snapshots keep their names, so trace diagnostics and
+  `quality:uci`'s first-differing-snapshot report keep working.
+
+### D5. Length targeting
+
+**Engines never see letter targets or the score.** The attempt loop owns
+acceptance: phoneme distance plus the letter penalty (`length-semantics.ts:107`).
+Engines don't retry internally or redraw to hit a length, which keeps the #450
+retry accounting and `test:root-attempts:model` valid. G3 later makes the
+targets sampler and `score` injectable as one pair per variety, because the unit
+of length (phonemes, moras, letters) changes in both together.
+
+### D6. Random streams
+
+**An engine draws only from `input.streams(stage)`.** A new stream is a new entry
+in the `Stage` list. It gets known-answer vectors in `stage-streams.test.ts` and
+a row in `docs/stage-random-streams.md`. String addresses outside the list, as
+#569 used, are not allowed. Engine trace events join the `StructuralTrace` union
+only through review.
+
+**Per-word engine draws.** The edges are fixed per word so that retries can't
+reweight them. A stress template, mora count, tone melody or CV pattern needs the
+same protection: a stress template drawn per attempt would be reweighted through
+the #393 coupling. S2 adds one word stage, `engine_word`, to `WORD_STAGES`, and
+passes it to the engine through a `wordStream()` accessor. Legacy doesn't draw
+from it. Because streams are seeded by stage name, adding the stage changes no
+other stream and no output. E3's stress arms decide what is drawn there.
+
+## Hooks for later
+
+These are named here so the contract doesn't close them off. None is designed
+yet.
+
+| Hook | Item | What would change |
+| --- | --- | --- |
+| Plan type parameter | G6 | `RootEngine<Plan>`, so a mora engine can use mora plans with a mora-aware default planner. |
+| Targets in other units | G3 | `RootTargets` and `score` become a variety-defined pair, for example moras for Japanese. |
+| Surface mapping rules | G4, G5 | `render_pronunciation` becomes an ordered rule list per variety: mergers, non-rhoticity, flapping, linking /r/, sandhi. |
+| Vowel table overrides | G4, G5 | A mapping can merge sounds but not split them. Today's inventory is already merged the General American way, with no /ɒ/ and no centring diphthongs. A British variety therefore needs its own vowel tables as well as mappings. |
+| Checks after mapping | G4 | Applying mappings after the repairs can create forms no repair checked, such as an open checked-final vowel once /r/ is dropped. Rerun the root checks on mapped forms, or order mappings with that in mind. |
+| Word-level constraints | G6, G7 | Harmony is legality, but it is word-level and non-adjacent, so string-set tables can't hold it. It becomes variety data checked by shared code, and morphology needs it too. |
+| Prominence type | G6, G7 | `Syllable.stress` is `"ˈ" \| "ˌ"` (`types.ts:332`). Tone and pitch accent need a wider type. |
+
+## S2 work, in order
+
+Each step is a separate commit, and golden output stays byte-identical
+throughout.
+
+1. Split the tables, move the shared legality code, and add the word-final ban
+   list and its guard test (D1).
+2. Move the default planner and edge samplers out of `generate.ts` (D2).
+3. Move the structural repairs and stress behind `buildRoot`, with
+   `legacy-weighted` calling the shared helpers in today's order (D4).
+4. Add the engine registry, the `rootEngine` config field, `WordTrace.engine`
+   and the `engine_word` stage (D6).
+5. Add stub engines in `src/test-support/`, each with a compile check and one
+   test:
+   - **`joint-rime`**, with uniform placeholder tables. It calls the D3 helpers
+     and the variety's repair list.
+   - **`mora`**, which throws with the list of what it can't express: mora plans,
+     geminates across syllables, and pitch accent. That list goes to G6.
+
+Steps 1–3 are refactors whose correctness is checked by the golden output and
+the 50,000-draw paired `quality:uci` control. Steps 4 and 5 add the new surface.
