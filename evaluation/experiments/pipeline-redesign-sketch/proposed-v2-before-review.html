@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>:root{--foreground:#1a1a1a;--muted-foreground:#5f6368;--border:#d9d9d9;--card:#fff;--ring:#3b82f6;--info:#2563eb;--warning:#b45309;--warning-surface:#fef3c7;--success:#15803d;--destructive:#b91c1c;--radius:8px;--font-sans:system-ui,sans-serif;--font-mono:ui-monospace,monospace}body{background:#f7f7f8;padding:16px;margin:0}</style>
+<style>
+  .wrap { max-width: 640px; margin: 0 auto; font-family: var(--font-sans); color: var(--foreground); font-size: 14px; line-height: 1.4; }
+  .stage { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); padding: 12px 16px; }
+  .stage h3 { margin: 0 0 2px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .stage p { margin: 0; color: var(--muted-foreground); font-size: 13px; }
+  .chip { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+  .new { color: var(--success); border: 1px solid var(--success); }
+  .moved { color: var(--warning); border: 1px solid var(--warning); }
+  .same { color: var(--muted-foreground); border: 1px solid var(--border); }
+  .arrow { text-align: center; color: var(--muted-foreground); font-size: 16px; line-height: 22px; }
+  .profile { border: 1px solid var(--info); background: color-mix(in srgb, var(--info) 10%, transparent); }
+  .profile ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted-foreground); font-size: 13px; }
+  .loop { border: 1.5px dashed var(--ring); border-radius: calc(var(--radius) + 4px); padding: 12px; }
+  .loop-label { font-size: 12px; font-weight: 600; color: var(--info); margin: 0 0 8px 4px; letter-spacing: .02em; text-transform: uppercase; }
+  .feedback { margin-top: 10px; font-size: 12px; color: var(--info); text-align: center; }
+  .veto { margin: 8px 0 0; font-size: 12px; color: var(--destructive); }
+  .boundary { margin: 10px 0 6px; display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground); }
+  .boundary::before, .boundary::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+  .legend { margin-top: 14px; font-size: 12px; color: var(--muted-foreground); display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+</style></head>
+<body><div class="wrap">
+  <div class="stage profile">
+    <h3>Language profile <span class="chip new">data, not code</span></h3>
+    <p>One declarative description that every stage below reads:</p>
+    <ul>
+      <li>Sounds as open feature bundles (any airstream, phonation, length, tone-bearing)</li>
+      <li>Prosodic units: mora, syllable, foot, and the syllabification rule</li>
+      <li>Phonotactic constraints and phonological rules</li>
+      <li>Morphological operations and the writing system</li>
+    </ul>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="stage"><h3>1 · Word plan <span class="chip moved">wider</span></h3><p>Size in sounds, calibrated so the written length lands on target. Morphology as operations, and word-level tiers: harmony class, tone melody, register.</p></div>
+  <div class="arrow">↓</div>
+  <div class="loop">
+    <div class="loop-label">Sound loop · each attempt</div>
+    <div class="stage"><h3>2 · Prosodic skeleton <span class="chip moved">replaces shape planner</span></h3><p>Abstract timing slots (C, V, mora) and how many consonants fall between vowels. No coda/onset split yet.</p></div>
+    <div class="arrow">↓</div>
+    <div class="stage"><h3>3 · Segment fill <span class="chip same">today's selection</span></h3><p>Draws sounds into slots, conditioned on neighbours and on the word-level tiers.</p></div>
+    <div class="arrow">↓</div>
+    <div class="stage"><h3>4 · Morphological realization <span class="chip new">new</span></h3><p>Applies the planned operations to the sound string: attaches, interleaves, infixes, copies.</p></div>
+    <div class="arrow">↓</div>
+    <div class="stage"><h3>5 · Syllabify <span class="chip new">new, no randomness</span></h3><p>Derives syllables, moras and weight from the actual sounds using the profile's rule.</p></div>
+    <div class="arrow">↓</div>
+    <div class="stage"><h3>6 · Prosody <span class="chip moved">wider</span></h3><p>Stress, tone or pitch accent, assigned on the derived structure.</p></div>
+    <div class="arrow">↓</div>
+    <div class="stage"><h3>7 · Phonological rules <span class="chip same">today's repairs</span></h3><p>Assimilation, harmony spreading, reduction, cluster repair.</p></div>
+    <div class="arrow">↓</div>
+    <div class="stage"><h3>8 · Score and choose <span class="chip moved">sound only</span></h3><p>Picks an attempt on sound well-formedness and sound length. Never sees spelling.</p></div>
+    <div class="feedback">↻ Next attempt</div>
+  </div>
+  <div class="boundary">Sound is final</div>
+  <div class="stage"><h3>9 · Writer <span class="chip moved">after the loop</span></h3><p>Searches over spellings for the finished sound form. Owns its spelling rules (e.g. English doubling) and the length targets it can reach.</p>
+    <div class="veto">✕ Veto: unspellable, or far outside the length band → reject the word and retry. Every veto is counted in the trace.</div></div>
+  <div class="arrow">↓</div>
+  <div class="stage"><h3>10 · Trace → word <span class="chip same">same</span></h3><p>Each tier, rule application, writer choice and veto is recorded.</p></div>
+  <div class="legend"><span class="chip new">new</span><span class="chip moved">changed role</span><span class="chip same">exists today</span></div>
+</div></body></html>
