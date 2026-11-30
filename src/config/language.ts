@@ -80,11 +80,11 @@ export interface CodaConstraints {
   homorganicNasalStop?: boolean;
   /**
    * Nucleus+coda combinations that are phonotactically illegal.
-   * Prevents generation of impossible nucleus+coda pairings (e.g., /ɚŋ/, /ɝŋ/).
+   * Prevents generation of impossible nucleus+coda pairings (e.g., /ɚŋ/).
    * Applied during coda selection to filter out banned codas before weighting.
    */
   bannedNucleusCodaCombinations?: Array<{
-    /** Nucleus phoneme sounds (IPA symbols, e.g., ["ɚ", "ɝ"]). */
+    /** Nucleus phoneme sounds (IPA symbols, e.g., ["ɚ"]). */
     nucleus: string[];
     /** Coda phoneme sounds that cannot follow these nuclei (e.g., ["ŋ"]). */
     coda: string[];

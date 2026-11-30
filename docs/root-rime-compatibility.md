@@ -11,7 +11,7 @@ A `bannedNucleusCodaCombinations` entry excludes the Cartesian product of its
 nucleus and coda sounds anywhere within a syllable. It is not an adjacency rule
 or an exact-rime template. Custom configurations supply the entire rule set.
 
-The default English configuration excludes /ɚ/ and /ɝ/ before /ŋ/ and /r/. /æ/
+The default English configuration excludes /ɚ/ before /ŋ/ and /r/. /æ/
 before /ŋ/ is permitted, so rimes such as *bang*, *hangs* and *thank* are
 available, including extended codas such as /æŋz/ and /æŋk/.
 
@@ -20,7 +20,7 @@ available, including extended codas such as /æŋz/ and /æŋk/.
 An entry with `followingOnset: true` also bans its consonants as the first onset
 phoneme of the next root syllable when the nucleus's syllable is open, so the
 nucleus is never directly followed by them inside a root. English uses it for
-/ɚ ɝ/ + /r/ (#410). The rhotic vowel already carries the r-colouring: CMU has
+/ɚ/ + /r/ (#410). The rhotic vowel already carries the r-colouring: CMU has
 ER + R only across affix and compound joins (*overrule*, *interracial*), and
 root-internally the /r/ merges into the vowel (*stirring* /ɚ ɪ ŋ/, *furry*
 /ɚ i/, *erring* /ɛ r ɪ ŋ/).

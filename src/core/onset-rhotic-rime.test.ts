@@ -14,7 +14,7 @@ import { repairRootNuclei, repairStressedNuclei } from "./nucleus-repair.js";
 // (terror, mirror, rear, roar). Before this rule the generator produced it in
 // 3.1% of words, ×17, and ×26 inside words.
 
-const RHOTIC = new Set(["ɚ", "ɝ"]);
+const RHOTIC = new Set(["ɚ"]);
 type Shape = { onset: readonly { sound: string }[]; nucleus: readonly { sound: string }[]; coda: readonly { sound: string }[] };
 type Kind = "nucleus" | "coda";
 
@@ -53,7 +53,7 @@ function repairContext(syllables: Syllable[]): WordGenerationContext {
 describe("onset /r/ before an r-coloured rime (#497)", () => {
   it("indexes the English rule by the onset's last sound", () => {
     expect(bans).toEqual({
-      nucleus: new Map([["r", new Set(["ɚ", "ɝ"])]]),
+      nucleus: new Map([["r", new Set(["ɚ"])]]),
       coda: new Map([["r", new Set(["r"])]]),
     });
     expect(buildOnsetRimeBans([{ onsetFinal: ["r"], coda: ["r"] }])).toEqual({ nucleus: undefined, coda: new Map([["r", new Set(["r"])]]) });
