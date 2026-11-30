@@ -857,14 +857,14 @@ export const englishConfig: LanguageConfig = {
     homorganicNasalStop: true,
     bannedNucleusCodaCombinations: [
       {
-        nucleus: ["ɚ", "ɝ"],
+        nucleus: ["ɚ"],
         coda: ["ŋ"],
       },
       // The rhotic vowels already carry the r-colouring. CMU has ER + R only
       // across affix and compound joins (overrule, interracial); inside a root
       // the /r/ merges into the vowel (stirring /ɚ ɪ ŋ/, furry /ɚ i/).
       {
-        nucleus: ["ɚ", "ɝ"],
+        nucleus: ["ɚ"],
         coda: ["r"],
         followingOnset: true,
       },
@@ -873,7 +873,7 @@ export const englishConfig: LanguageConfig = {
     // /brɛrt/) is rare in English roots: CMU has a few word-final cases
     // (terror, mirror, rear, roar) and almost none inside a word (#497).
     bannedOnsetRimeCombinations: [
-      { onsetFinal: ["r"], nucleus: ["ɚ", "ɝ"], coda: ["r"] },
+      { onsetFinal: ["r"], nucleus: ["ɚ"], coda: ["r"] },
     ],
   },
 

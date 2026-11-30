@@ -8,12 +8,12 @@ import {
 } from "./rime-compatibility.js";
 import { repairRootNuclei, repairStressedNuclei } from "./nucleus-repair.js";
 
-// Issue #410: English has no /ɚ/ (or /ɝ/) directly followed by /r/ inside a
+// Issue #410: English has no /ɚ/ directly followed by /r/ inside a
 // root. CMU has ER + R only across affix and compound joins (overrule,
 // interracial); root-internally the /r/ merges into the vowel (stirring
 // /ɚ ɪ ŋ/, furry /ɚ i/).
 
-const RHOTIC = new Set(["ɚ", "ɝ"]);
+const RHOTIC = new Set(["ɚ"]);
 type Shape = { onset: readonly { sound: string }[]; nucleus: readonly { sound: string }[]; coda: readonly { sound: string }[] };
 
 /** Each place a rhotic nucleus is directly followed by /r/, as its coda or as the next onset. */
@@ -61,7 +61,7 @@ function repairContext(syllables: Syllable[]): WordGenerationContext {
 
 describe("rhotic vowel + /r/ (#410)", () => {
   it("indexes only the rules flagged for the following onset", () => {
-    expect(onsetPairs).toEqual(new Map([["ɚ", new Set(["r"])], ["ɝ", new Set(["r"])]]));
+    expect(onsetPairs).toEqual(new Map([["ɚ", new Set(["r"])]]));
     expect(codaPairs!.get("ɚ")).toEqual(new Set(["ŋ", "r"]));
     expect(buildBannedNucleusPairs([{ nucleus: ["ɚ"], coda: ["ŋ"] }], true)).toBeUndefined();
   });

@@ -320,3 +320,16 @@ describe("lexical-root nucleus/coda compatibility", () => {
     }
   });
 });
+
+describe("English rime ban rules", () => {
+  it("name only sounds in the phoneme inventory", () => {
+    // A sound outside the inventory can never match, so its entry is silently dead.
+    const inventory = new Set(englishConfig.phonemes.map(p => p.sound));
+    const constraints = englishConfig.codaConstraints!;
+    const named = [
+      ...constraints.bannedNucleusCodaCombinations!.flatMap(rule => [...rule.nucleus, ...rule.coda]),
+      ...constraints.bannedOnsetRimeCombinations!.flatMap(rule => [...rule.onsetFinal, ...(rule.nucleus ?? []), ...(rule.coda ?? [])]),
+    ];
+    expect(named.filter(sound => !inventory.has(sound))).toEqual([]);
+  });
+});
