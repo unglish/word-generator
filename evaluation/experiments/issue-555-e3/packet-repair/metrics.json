@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "round": "repair-2026-12-01",
+  "tipCommit": "a76de81f48c81f7fe9f387ba1778b43649daa04b",
+  "protocol": "evaluation/experiments/issue-555-e3/protocol-lexicon-default.json",
+  "cohort": "development",
+  "note": "Prior 27.9\u219240.3 was the syllable-based joint-rime-onset arm; reproduced here. vowel-neighbor is the corrected across-boundary candidate.",
+  "engines": [
+    {
+      "engine": "legacy-weighted",
+      "pairMedian": 27.932598833441347,
+      "pairBelowP10": 0.2438746324779487,
+      "trigramMedian": 5.759539236861051,
+      "rarePairRate": 0.06982,
+      "realIpaRate": 0.05206,
+      "realSpellingRate": 0.03438,
+      "duplicateSpellingRate": 0.03425999999999996,
+      "rimeSurvivalRate": 0.6778619261691134,
+      "wordsWithRimeRewriteRate": 0.56724,
+      "byRootPairMedian": [
+        {
+          "bucket": "1",
+          "pairMedian": 54.39739413680782
+        },
+        {
+          "bucket": "2",
+          "pairMedian": 26.49868849652867
+        },
+        {
+          "bucket": "3",
+          "pairMedian": 17.00348432055749
+        },
+        {
+          "bucket": "4",
+          "pairMedian": 9.932659932659933
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 6.4171122994652405
+        }
+      ],
+      "heads": {
+        "commit": null
+      }
+    },
+    {
+      "engine": "independent",
+      "pairMedian": 32.6241134751773,
+      "pairDelta": 4.691514641735957,
+      "pairBelowP10": 0.22254225422542254,
+      "trigramMedian": 6.020278833967047,
+      "rarePairRate": 0.07324,
+      "realIpaRate": 0.05092,
+      "realSpellingRate": 0.03114,
+      "duplicateSpellingRate": 0.03086,
+      "rimeSurvivalRate": 0.6865078624857767,
+      "wordsWithRimeRewriteRate": 0.56424,
+      "byRootPairMedian": [
+        {
+          "bucket": "1",
+          "pairMedian": 53.807106598984774,
+          "delta": -0.5902875378230448
+        },
+        {
+          "bucket": "2",
+          "pairMedian": 32.699480697928635,
+          "delta": 6.200792201399967
+        },
+        {
+          "bucket": "3",
+          "pairMedian": 20,
+          "delta": 2.99651567944251
+        },
+        {
+          "bucket": "4",
+          "pairMedian": 9.770114942528735,
+          "delta": -0.16254499013119705
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 5,
+          "delta": -1.4171122994652405
+        }
+      ]
+    },
+    {
+      "engine": "vowel-neighbor",
+      "pairMedian": 34.41558441558441,
+      "pairDelta": 6.4829855821430655,
+      "pairBelowP10": 0.2134042680853617,
+      "trigramMedian": 7.205982324949014,
+      "rarePairRate": 0.04594,
+      "realIpaRate": 0.05718,
+      "realSpellingRate": 0.03342,
+      "duplicateSpellingRate": 0.0353,
+      "rimeSurvivalRate": 0.6705030871681994,
+      "wordsWithRimeRewriteRate": 0.57782,
+      "byRootPairMedian": [
+        {
+          "bucket": "1",
+          "pairMedian": 54.193548387096776,
+          "delta": -0.20384574971104286
+        },
+        {
+          "bucket": "2",
+          "pairMedian": 33.37709939190027,
+          "delta": 6.878410895371605
+        },
+        {
+          "bucket": "3",
+          "pairMedian": 21.944692239072257,
+          "delta": 4.941207918514767
+        },
+        {
+          "bucket": "4",
+          "pairMedian": 11.616161616161616,
+          "delta": 1.6835016835016834
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 7.180851063829787,
+          "delta": 0.7637387643645468
+        }
+      ]
+    },
+    {
+      "engine": "joint-rime",
+      "pairMedian": 37.23228995057661,
+      "pairDelta": 9.29969111713526,
+      "pairBelowP10": 0.18963137788267295,
+      "trigramMedian": 12.183908045977011,
+      "rarePairRate": 0.04562,
+      "realIpaRate": 0.06204,
+      "realSpellingRate": 0.03688,
+      "duplicateSpellingRate": 0.04193999999999998,
+      "rimeSurvivalRate": 0.7046018392434106,
+      "wordsWithRimeRewriteRate": 0.53476,
+      "byRootPairMedian": [
+        {
+          "bucket": "1",
+          "pairMedian": 57.67766160290073,
+          "delta": 3.2802674660929085
+        },
+        {
+          "bucket": "2",
+          "pairMedian": 36.7003367003367,
+          "delta": 10.20164820380803
+        },
+        {
+          "bucket": "3",
+          "pairMedian": 24.48051948051948,
+          "delta": 7.477035159961989
+        },
+        {
+          "bucket": "4",
+          "pairMedian": 13.80952380952381,
+          "delta": 3.8768638768638777
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 8,
+          "delta": 1.5828877005347595
+        }
+      ]
+    },
+    {
+      "engine": "joint-rime-onset",
+      "pairMedian": 40.31587697423109,
+      "pairDelta": 12.383278140789741,
+      "pairBelowP10": 0.1632032640652813,
+      "trigramMedian": 15.226063829787234,
+      "rarePairRate": 0.04314,
+      "realIpaRate": 0.06686,
+      "realSpellingRate": 0.03908,
+      "duplicateSpellingRate": 0.04349999999999998,
+      "rimeSurvivalRate": 0.7234419593724934,
+      "wordsWithRimeRewriteRate": 0.49896,
+      "byRootPairMedian": [
+        {
+          "bucket": "1",
+          "pairMedian": 55.95640073571278,
+          "delta": 1.5590065989049648
+        },
+        {
+          "bucket": "2",
+          "pairMedian": 40.90909090909091,
+          "delta": 14.410402412562238
+        },
+        {
+          "bucket": "3",
+          "pairMedian": 29.77346278317152,
+          "delta": 12.76997846261403
+        },
+        {
+          "bucket": "4",
+          "pairMedian": 17.79935275080906,
+          "delta": 7.866692818149128
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 11.214953271028037,
+          "delta": 4.797840971562796
+        }
+      ]
+    }
+  ]
+}

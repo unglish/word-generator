@@ -50,3 +50,9 @@ Validation seeds stay unused (reserved for a later default decision).
 Measurement packets and probes are archived under `archive/issue-555-e3-*`
 tags per `docs/experiments.md`. User-facing comparison:
 Project store `docs/issue-555-e3-comparison.md`.
+
+## Repair round packet
+
+Slim metrics and UCI markdown from the post-repair development rerun:
+`evaluation/experiments/issue-555-e3/packet-repair/`.
+User-facing write-up: Project store `docs/issue-555-e3-comparison.md`.
