@@ -233,6 +233,15 @@ export interface OnsetNeighborRedrawTrace {
   onsetAfter: string[];
 }
 
+/** vowel-neighbor: reserved across-boundary next sound applied or dropped. */
+export interface VowelNeighborReservationTrace {
+  event: "vowelNeighborReservation";
+  syllableIndex: number;
+  kind: "onset" | "nucleus";
+  sound: string;
+  reason: "applied" | "dropped-shape-onset" | "replaced-hiatus-bridge";
+}
+
 export interface FinalSTrace {
   event: "finalS";
   probability: number;
@@ -335,6 +344,7 @@ export type StructuralTrace =
   | SspBoundaryDropTrace
   | JunctionBoundaryDropTrace
   | OnsetNeighborRedrawTrace
+  | VowelNeighborReservationTrace
   | FinalSTrace
   | NasalStopExtensionTrace
   | CodaExtensionRejectedTrace
