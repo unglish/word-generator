@@ -6,7 +6,6 @@
  */
 import { getPhonemePositionWeight, type Phoneme, type ClusterContext } from "../types.js";
 import getWeightedOption from "../utils/getWeightedOption.js";
-import { isStop } from "../utils/phonemes.js";
 import { codaShapeRejection } from "./coda-shape.js";
 import { isCheckedOpenFinalAllowed, nucleusWordPositionWeight } from "./nucleus-position.js";
 import { isNucleusCodaPairAllowed } from "./rime-compatibility.js";

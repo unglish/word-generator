@@ -184,14 +184,16 @@ export const MORA_ENGINE_GAPS = [
 /**
  * Mora stub: throws with the G6 gap list. Compile-checks the RootEngine shape.
  */
-export function createMoraStub(_rules: VarietyRules): RootEngine {
+export function createMoraStub(rules: VarietyRules): RootEngine {
+  void rules;
+  const message = `mora engine cannot express: ${MORA_ENGINE_GAPS.join("; ")}`;
   return {
     id: "mora",
-    planShape(_targets, _rand): readonly SyllableShapePlan[] {
-      throw new Error(`mora engine cannot express: ${MORA_ENGINE_GAPS.join("; ")}`);
+    planShape(): readonly SyllableShapePlan[] {
+      throw new Error(message);
     },
-    buildRoot(_plans, _input): Syllable[] {
-      throw new Error(`mora engine cannot express: ${MORA_ENGINE_GAPS.join("; ")}`);
+    buildRoot(): Syllable[] {
+      throw new Error(message);
     },
   };
 }
