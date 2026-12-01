@@ -335,6 +335,29 @@ export function classBackoffProbability(
 }
 
 /**
+ * Position marginal for onset→nucleus class-backoff: sum of every
+ * `pos|*` exact context (matches fit-estimate `_position` aggregation).
+ * Do **not** substitute independent `nucleusByPos` / `nucleusByPosMarginal`,
+ * which mixes a different conditioning family and maps `init`→`medial`.
+ */
+export function nucleusOnsetPositionMarginal(
+  tables: FittedEngineTables,
+  pos: FittedPos,
+): FittedWeightedOutcome[] {
+  const prefix = `${pos}|`;
+  const merged = new Map<string, number>();
+  for (const [key, rows] of Object.entries(tables.nucleusByOnset)) {
+    if (!key.startsWith(prefix)) continue;
+    for (const row of rows) {
+      merged.set(row.outcome, (merged.get(row.outcome) ?? 0) + row.weight);
+    }
+  }
+  return [...merged.entries()]
+    .map(([outcome, weight]) => ({ outcome, weight }))
+    .sort((a, b) => b.weight - a.weight || a.outcome.localeCompare(b.outcome));
+}
+
+/**
  * Onset-conditioned nucleus rows from X4 class-backoff fitted probabilities.
  */
 export function pickNucleusRows(
@@ -343,16 +366,15 @@ export function pickNucleusRows(
   onsetLast: string | undefined,
   mode: "independent" | "onset-conditioned",
 ): FittedWeightedOutcome[] {
-  const marginal = tables.nucleusByPosMarginal[rimeTablePos(pos)] ?? tables.nucleusByPos[rimeTablePos(pos)];
   if (mode === "onset-conditioned" && onsetLast !== undefined) {
     const key = `${pos}|${onsetLast}`;
     return materializeClassBackoffWeights(
       tables.nucleusByOnset[key],
       tables.nucleusByOnsetClass[`${pos}|${naturalClass(onsetLast)}`],
-      marginal,
+      nucleusOnsetPositionMarginal(tables, pos),
     );
   }
-  return marginal;
+  return tables.nucleusByPosMarginal[rimeTablePos(pos)] ?? tables.nucleusByPos[rimeTablePos(pos)];
 }
 
 /** Vowel→next-sound rows via X4 class-backoff over E2 vowelNext tables. */

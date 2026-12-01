@@ -188,20 +188,34 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
           let nucleusOverride: Phoneme[] | undefined;
 
           if (reserved?.kind === "onset") {
-            onset = onsetStartingWith(
-              pickOnsetRows(fitted, pos, i > 0 ? lastPhoneSound(syllables[i - 1]!) : undefined),
-              onsetPool,
-              selectRand,
-              plan.onsetLength,
-              reserved.sound,
-            );
-            t?.recordStructural({
-              event: "vowelNeighborReservation",
-              syllableIndex: i,
-              kind: "onset",
-              sound: reserved.sound,
-              reason: "applied",
-            });
+            const reservedOnset = reserved.sound;
+            if (plan.onsetLength === 0) {
+              // Plan asked for an empty onset — do not insert a consonant lead.
+              onset = [];
+              t?.recordStructural({
+                event: "vowelNeighborReservation",
+                syllableIndex: i,
+                kind: "onset",
+                sound: reservedOnset,
+                reason: "dropped-shape-onset",
+              });
+            } else {
+              onset = onsetStartingWith(
+                pickOnsetRows(fitted, pos, i > 0 ? lastPhoneSound(syllables[i - 1]!) : undefined),
+                onsetPool,
+                selectRand,
+                plan.onsetLength,
+                reservedOnset,
+              );
+              const leadUsed = onset[0]?.sound === reservedOnset;
+              t?.recordStructural({
+                event: "vowelNeighborReservation",
+                syllableIndex: i,
+                kind: "onset",
+                sound: reservedOnset,
+                reason: leadUsed ? "applied" : "dropped-onset-lead",
+              });
+            }
             reserved = undefined;
           } else if (reserved?.kind === "nucleus") {
             const reservedNucleus = reserved.sound;

@@ -239,7 +239,11 @@ export interface VowelNeighborReservationTrace {
   syllableIndex: number;
   kind: "onset" | "nucleus";
   sound: string;
-  reason: "applied" | "dropped-shape-onset" | "replaced-hiatus-bridge";
+  reason:
+    | "applied"
+    | "dropped-shape-onset"
+    | "dropped-onset-lead"
+    | "replaced-hiatus-bridge";
 }
 
 export interface FinalSTrace {

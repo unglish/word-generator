@@ -48,7 +48,7 @@ export function createIndependentEngine(rules: VarietyRules): RootEngine {
       const nucleusPool = rules.tables.positionPhonemes.nucleus;
       const codaPool = rules.tables.positionPhonemes.coda;
 
-      traceStage(t, "generateSyllables", word, () => {
+      traceStage(t, "engineDraws", word, () => {
         const selectRand = input.streams("select_segments");
         const syllables: Syllable[] = new Array(plans.length);
         for (let i = 0; i < plans.length; i++) {
@@ -79,8 +79,10 @@ export function createIndependentEngine(rules: VarietyRules): RootEngine {
           );
           syllables[i] = { onset, nucleus, coda };
         }
-        applyBoundaryAndHiatus(rules, syllables, input);
         word.syllables = syllables;
+      });
+      traceStage(t, "generateSyllables", word, () => {
+        applyBoundaryAndHiatus(rules, word.syllables, input);
       });
 
       return finishLexicalRoot(word, plans, input, rules, INDEPENDENT_ENGINE_ID);
