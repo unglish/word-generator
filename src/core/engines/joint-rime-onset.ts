@@ -3,9 +3,9 @@
  *
  * Same as syllable-based `joint-rime` for onset|previous-phone (with D3
  * post-trim redraw), but the nucleus is also conditioned on the last onset
- * phone with X4 natural-class backoff for sparse and unseen contexts. The
- * coda is then drawn from joint rimes that begin with that nucleus.
- * Opt-in via `rootEngine: "joint-rime-onset"`.
+ * phone with X4 class-backoff probabilities (E2 full-ref α=64; no hard
+ * observation-count distribution switch). The coda is then drawn from joint
+ * rimes that begin with that nucleus. Opt-in via `rootEngine: "joint-rime-onset"`.
  */
 import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
 import type { RNG } from "../../utils/random.js";
