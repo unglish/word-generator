@@ -63,13 +63,27 @@ function parsePreviousVowel(key: string): { context: string; outcome: string; vo
   return { context: `${parts[1]}|${parts[2]}`, outcome: parts[3], vowel: parts[3] };
 }
 
-type Family = "vowelNext" | "previousVowel";
-
-function parseCell(family: Family, key: string) {
-  return family === "vowelNext" ? parseVowelNext(key) : parsePreviousVowel(key);
+/** Fitted onset→nucleus cells: `init|ʒ ɑ` (no stress tag; matches e2-engine-tables). */
+function parseNucleusOnset(key: string): { context: string; outcome: string; vowel: string } | null {
+  const parts = /^((?:init|medial|final|mono))\|(\S+) (.+)$/.exec(key);
+  if (!parts) return null;
+  return { context: `${parts[1]}|${parts[2]}`, outcome: parts[3], vowel: parts[3] };
 }
 
-function classContext(_family: Family, context: string): string {
+export type Family = "vowelNext" | "previousVowel" | "nucleusOnset";
+
+function parseCell(family: Family, key: string) {
+  if (family === "vowelNext") return parseVowelNext(key);
+  if (family === "previousVowel") return parsePreviousVowel(key);
+  return parseNucleusOnset(key);
+}
+
+function classContext(family: Family, context: string): string {
+  if (family === "nucleusOnset") {
+    const parts = /^((?:init|medial|final|mono))\|(\S+)$/.exec(context);
+    if (!parts) return `class|${context}`;
+    return `${parts[1]}|${naturalClass(parts[2])}`;
+  }
   const parts = /^((?:final|medial|initial):\d+)\|(\S+)$/.exec(context);
   if (!parts) return `class|${context}`;
   return `${parts[1]}|${naturalClass(parts[2])}`;
