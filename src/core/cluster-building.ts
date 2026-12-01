@@ -13,6 +13,7 @@ import { weightMatchingCoda } from "./root-repetition.js";
 import type { CodaExtensionRejectionReason } from "./trace.js";
 import {
   CLUSTER_WEIGHT_BAN_THRESHOLD,
+  hardAllowanceSetFor,
   hardBanSetFor,
   matchesClusterBan,
   type PhonotacticTables,
@@ -211,6 +212,7 @@ export function clusterCandidateRejection(
       clusterSounds,
       sound,
       hardBanSetFor(rt.hardBannedClusters, context.position, context.isEndOfWord),
+      hardAllowanceSetFor(rt.hardBannedClusters, context.position, context.isEndOfWord),
     )
   ) {
     return "cluster-weight";

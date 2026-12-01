@@ -429,7 +429,12 @@ function pickCoda(
     }
     if (
       !shouldSkipFinalS &&
-      isBannedWordFinalCoda(codaContext.clusterSounds, "s", rt.bannedWordFinalCodas)
+      isBannedWordFinalCoda(
+        codaContext.clusterSounds,
+        "s",
+        rt.hardBannedClusters?.codaFinal ?? rt.bannedWordFinalCodas,
+        rt.hardBannedClusters?.codaFinalAllowances,
+      )
     ) {
       shouldSkipFinalS = true;
     }

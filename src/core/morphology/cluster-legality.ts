@@ -6,6 +6,7 @@ import {
 import type { ClusterLimits, LanguageConfig } from "../../config/language.js";
 import { codaShapeRejection } from "../coda-shape.js";
 import {
+  hardAllowanceSetFor,
   hardBanSetFor,
   matchesClusterBan,
   type ClusterHardBans,
@@ -92,6 +93,7 @@ export function clusterCandidateRejection(
         ?? (context.position === "coda" && context.isEndOfWord
           ? rt.bannedWordFinalCodas
           : undefined),
+      hardAllowanceSetFor(rt.hardBannedClusters, context.position, context.isEndOfWord),
     )
   ) {
     return "cluster-weight";

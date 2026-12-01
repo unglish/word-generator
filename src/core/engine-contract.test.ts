@@ -75,6 +75,42 @@ describe("engine contract (#575)", () => {
     }
   });
 
+  it("keeps longest-match onset rules: forbid /tr/, allow /str/", () => {
+    const config: LanguageConfig = {
+      ...englishConfig,
+      clusterWeights: {
+        ...englishConfig.clusterWeights,
+        onset: {
+          ...englishConfig.clusterWeights?.onset,
+          "t,r": 0,
+          "s,t,r": 50,
+        },
+      },
+    };
+    const { generateWord } = createGenerator(config);
+    const word = generateWord({
+      seed: 284,
+      mode: "lexicon",
+      morphology: false,
+      syllableCount: 1,
+      trace: true,
+    });
+    expect(word.written.clean).toBe("string");
+    expect(word.pronunciation).toBe("strɛŋ");
+    expect(word.syllables[0]?.onset.map((p) => p.sound)).toEqual(["s", "t", "r"]);
+
+    for (let seed = 0; seed < 200; seed++) {
+      const sample = generateWord({
+        seed,
+        mode: "lexicon",
+        morphology: false,
+        syllableCount: 1,
+      });
+      const onset = sample.syllables[0]?.onset.map((p) => p.sound) ?? [];
+      expect(onset.join(","), `seed ${seed}`).not.toBe("t,r");
+    }
+  });
+
   it("keeps engine_word draws identical across root attempts", () => {
     const draws: number[] = [];
     registerRootEngine("probe-word-stream", (rules: VarietyRules): RootEngine => {

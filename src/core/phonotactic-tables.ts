@@ -63,11 +63,18 @@ export function buildPrefixSet(clusters: string[][]): Set<string> {
   return set;
 }
 
-/** Hard-banned cluster keys by slot. Morphology reads these instead of weights. */
+/**
+ * Hard-banned cluster keys by slot, plus non-ban configured keys so longest
+ * match can prefer an explicit allowance (e.g. /str/ weight 50) over a shorter
+ * ban (e.g. /tr/ weight 0). Morphology reads these instead of raw weights.
+ */
 export interface ClusterHardBans {
   onset: ReadonlySet<ClusterKey>;
   codaFinal: ReadonlySet<ClusterKey>;
   codaNonFinal: ReadonlySet<ClusterKey>;
+  onsetAllowances: ReadonlySet<ClusterKey>;
+  codaFinalAllowances: ReadonlySet<ClusterKey>;
+  codaNonFinalAllowances: ReadonlySet<ClusterKey>;
 }
 
 /** Weights at or below this are hard bans, matching pre-S2 selection. */
@@ -79,13 +86,15 @@ export function clusterKey(sounds: readonly string[]): ClusterKey {
 }
 
 /**
- * Whether adding `sound` after `clusterSounds` matches a hard-ban key.
- * Uses the same suffix walk as cluster-weight lookup so multi-phone bans match.
+ * Whether adding `sound` after `clusterSounds` is hard-banned under
+ * longest-match cluster rules (same suffix order as weight lookup: longest
+ * key first). An allowance that matches before a ban wins.
  */
 export function matchesClusterBan(
   clusterSounds: readonly string[],
   sound: string,
   bans: ReadonlySet<ClusterKey> | undefined,
+  allowances?: ReadonlySet<ClusterKey>,
 ): boolean {
   if (!bans || bans.size === 0 || clusterSounds.length === 0) return false;
   const len = clusterSounds.length;
@@ -97,6 +106,7 @@ export function matchesClusterBan(
     }
     if (suffix) suffix += ",";
     suffix += sound;
+    if (allowances?.has(suffix)) return false;
     if (bans.has(suffix)) return true;
   }
   return false;
@@ -107,21 +117,27 @@ export function isBannedWordFinalCoda(
   clusterSounds: readonly string[],
   sound: string,
   bans: ReadonlySet<ClusterKey> | undefined,
+  allowances?: ReadonlySet<ClusterKey>,
 ): boolean {
-  return matchesClusterBan(clusterSounds, sound, bans);
+  return matchesClusterBan(clusterSounds, sound, bans, allowances);
 }
 
-function collectLowWeights(weights: Record<string, number> | undefined, into: Set<ClusterKey>): void {
+function collectWeightKeys(
+  weights: Record<string, number> | undefined,
+  bans: Set<ClusterKey>,
+  allowances: Set<ClusterKey>,
+): void {
   if (!weights) return;
   for (const [key, weight] of Object.entries(weights)) {
-    if (weight < CLUSTER_WEIGHT_BAN_THRESHOLD) into.add(key);
+    if (weight < CLUSTER_WEIGHT_BAN_THRESHOLD) bans.add(key);
+    else allowances.add(key);
   }
 }
 
 /**
- * Build hard-ban sets from the explicit word-final list plus every cluster
- * weight below {@link CLUSTER_WEIGHT_BAN_THRESHOLD}. Custom zeros stay banned
- * without morphology reading engine weights.
+ * Build hard-ban and allowance sets from the explicit word-final list plus
+ * every configured cluster weight. Custom zeros stay banned; longer positive
+ * weights remain visible so longest-match can override a shorter ban.
  */
 export function buildClusterHardBans(
   config: Pick<LanguageConfig, "bannedWordFinalCodas" | "clusterWeights">,
@@ -129,13 +145,16 @@ export function buildClusterHardBans(
   const onset = new Set<ClusterKey>();
   const codaFinal = new Set<ClusterKey>();
   const codaNonFinal = new Set<ClusterKey>();
+  const onsetAllowances = new Set<ClusterKey>();
+  const codaFinalAllowances = new Set<ClusterKey>();
+  const codaNonFinalAllowances = new Set<ClusterKey>();
 
   for (const parts of config.bannedWordFinalCodas ?? []) {
     codaFinal.add(clusterKey(parts));
   }
 
   const weights = config.clusterWeights;
-  collectLowWeights(weights?.onset, onset);
+  collectWeightKeys(weights?.onset, onset, onsetAllowances);
   const coda = weights?.coda;
   if (coda) {
     const positioned =
@@ -143,15 +162,22 @@ export function buildClusterHardBans(
         ? (coda as { final?: Record<string, number>; nonFinal?: Record<string, number> })
         : undefined;
     if (positioned) {
-      collectLowWeights(positioned.final, codaFinal);
-      collectLowWeights(positioned.nonFinal, codaNonFinal);
+      collectWeightKeys(positioned.final, codaFinal, codaFinalAllowances);
+      collectWeightKeys(positioned.nonFinal, codaNonFinal, codaNonFinalAllowances);
     } else {
-      collectLowWeights(coda as Record<string, number>, codaFinal);
-      collectLowWeights(coda as Record<string, number>, codaNonFinal);
+      collectWeightKeys(coda as Record<string, number>, codaFinal, codaFinalAllowances);
+      collectWeightKeys(coda as Record<string, number>, codaNonFinal, codaNonFinalAllowances);
     }
   }
 
-  return { onset, codaFinal, codaNonFinal };
+  return {
+    onset,
+    codaFinal,
+    codaNonFinal,
+    onsetAllowances,
+    codaFinalAllowances,
+    codaNonFinalAllowances,
+  };
 }
 
 /** Compile `config.bannedWordFinalCodas` plus low final-coda weights into the runtime set. */
@@ -171,4 +197,15 @@ export function hardBanSetFor(
   if (!bans || position === "nucleus") return undefined;
   if (position === "onset") return bans.onset;
   return isEndOfWord ? bans.codaFinal : bans.codaNonFinal;
+}
+
+/** Allowance set for this cluster slot (longest-match overrides). */
+export function hardAllowanceSetFor(
+  bans: ClusterHardBans | undefined,
+  position: "onset" | "coda" | "nucleus",
+  isEndOfWord: boolean,
+): ReadonlySet<ClusterKey> | undefined {
+  if (!bans || position === "nucleus") return undefined;
+  if (position === "onset") return bans.onsetAllowances;
+  return isEndOfWord ? bans.codaFinalAllowances : bans.codaNonFinalAllowances;
 }

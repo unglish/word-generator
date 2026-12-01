@@ -363,11 +363,40 @@ describe("morphophonemic cluster legality guard", () => {
       onset: new Set(),
       codaFinal: new Set(["t,s"]),
       codaNonFinal: new Set(),
+      onsetAllowances: new Set(),
+      codaFinalAllowances: new Set(),
+      codaNonFinalAllowances: new Set(),
     };
     has(
       check([syl([], ["a"], ["k", "s"])], target("coda"), "t", codaRuntime),
       "cluster-weight",
     );
+
+    const onsetRuntimeLongest = runtime();
+    delete onsetRuntimeLongest.attestedOnsetSet;
+    delete onsetRuntimeLongest.attestedOnsetPrefixSet;
+    onsetRuntimeLongest.hardBannedClusters = {
+      onset: new Set(["t,r"]),
+      codaFinal: new Set(),
+      codaNonFinal: new Set(),
+      onsetAllowances: new Set(["s,t,r"]),
+      codaFinalAllowances: new Set(),
+      codaNonFinalAllowances: new Set(),
+    };
+    // Replacing an onset phone yields /tr/ (banned) vs /str/ (longer allowance).
+    has(
+      check([syl(["t", "k"])], target("onset", 1), "r", onsetRuntimeLongest),
+      "cluster-weight",
+    );
+    const strJoin = check(
+      [syl(["s", "t", "k"])],
+      target("onset", 2),
+      "r",
+      onsetRuntimeLongest,
+    );
+    expect(
+      strJoin.rejections.some((row) => row.reason === "cluster-weight"),
+    ).toBe(false);
   });
 
   it("banned coda sounds and configured nucleus size remain enforced", () => {

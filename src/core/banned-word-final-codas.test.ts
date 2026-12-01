@@ -5,6 +5,7 @@ import {
   buildClusterHardBans,
   CLUSTER_WEIGHT_BAN_THRESHOLD,
   clusterKey,
+  matchesClusterBan,
 } from "./phonotactic-tables.js";
 
 function codaFinalWeights(
@@ -59,5 +60,22 @@ describe("bannedWordFinalCodas guard (X1 D1)", () => {
     expect(bans.onset.has("t,r")).toBe(true);
     expect(bans.codaFinal.has("n,d")).toBe(true);
     expect(bans.codaNonFinal.has("m,p")).toBe(true);
+  });
+
+  it("records longer positive weights as allowances for longest-match", () => {
+    const config = {
+      ...englishConfig,
+      clusterWeights: {
+        ...englishConfig.clusterWeights,
+        onset: { "t,r": 0, "s,t,r": 50 },
+      },
+    };
+    const bans = buildClusterHardBans(config);
+    expect(bans.onset.has("t,r")).toBe(true);
+    expect(bans.onsetAllowances.has("s,t,r")).toBe(true);
+    expect(matchesClusterBan(["t"], "r", bans.onset, bans.onsetAllowances)).toBe(true);
+    expect(matchesClusterBan(["s", "t"], "r", bans.onset, bans.onsetAllowances)).toBe(
+      false,
+    );
   });
 });
