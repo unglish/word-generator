@@ -1103,6 +1103,13 @@ export interface LanguageConfig {
           nonFinal?: Record<string, number>;
         };
   };
+
+  /**
+   * Word-final coda clusters that are hard-banned (e.g. English /bs/, /bz/, /gs/, /gz/).
+   * Formerly disguised as near-zero `clusterWeights.coda.final` entries. The weights may
+   * remain as legacy engine data; morphology and shared legality read this list instead.
+   */
+  bannedWordFinalCodas?: readonly (readonly string[])[];
 }
 
 export interface RootFinalCodaProfile {

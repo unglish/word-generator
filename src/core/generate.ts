@@ -82,7 +82,13 @@ import {
   BETWEEN_STAGES, createWordStreams, formatStreamKey, inStage, STAGE_STREAM_SCHEME,
   type StreamContext, type StreamKey,
 } from "./stage-streams.js";
-import { buildCluster, buildPrefixSet, createLegacyWeightedEngine, isValidCluster, type LegacySelectionRuntime } from "./legacy-weighted.js";
+import { buildCluster, isValidCluster } from "./cluster-building.js";
+import { createLegacyWeightedEngine, type LegacySelectionRuntime } from "./legacy-weighted.js";
+import {
+  buildBannedWordFinalCodas,
+  buildPrefixSet,
+  type PhonotacticTables,
+} from "./phonotactic-tables.js";
 import type { SegmentEngine } from "./segment-selection.js";
 
 // ---------------------------------------------------------------------------
@@ -93,19 +99,13 @@ interface GeneratorRuntime extends LegacySelectionRuntime {
   segmentEngine: SegmentEngine;
   resolvedStress: ResolvedStressRules;
   resolvedPronunciation: PronunciationRuntimeConfig;
-  /** Sonority level by phoneme sound string (for quick lookup). */
-  sonorityBySound: Map<string, number>;
   /** Phoneme by sound string (avoids repeated config.phonemes.find). */
   phonemeBySound: Map<string, Phoneme>;
   generateWrittenForm: WrittenFormGenerator;
   applyGapSpellings: GapSpellingApplicator;
   doubleMedialOnset: ReturnType<typeof createMedialOnsetDoubler>;
-  bannedSet?: Set<string>;
-  clusterRepair?: "drop-coda" | "drop-onset";
   nucleusRepair: NucleusRepairPolicy;
-  sonorityConstraints?: LanguageConfig["sonorityConstraints"];
   onsetPrependerSet?: Set<string>;
-  sonorityExemptSet?: Set<string>;
   rootLengthPolicy: RootLengthPolicy;
 }
 
@@ -207,7 +207,7 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     rimes: buildRootRimePolicy(config.codaConstraints),
     forbidOpenCheckedFinal: config.forbidOpenCheckedFinal === true,
   };
-  const selection: LegacySelectionRuntime = {
+  const tables: PhonotacticTables = {
     config,
     sonorityLevels,
     positionPhonemes,
@@ -219,9 +219,7 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     bannedCodaSet: config.codaConstraints?.bannedCodas
       ? new Set(config.codaConstraints.bannedCodas)
       : undefined,
-    preservedCodaInitials: config.rootRepetition?.preserveCodaInitials
-      ? new Set(config.rootRepetition.preserveCodaInitials)
-      : undefined,
+    bannedWordFinalCodas: buildBannedWordFinalCodas(config),
     clusterLimits: cl,
     codaAppendantSet: cl?.codaAppendants
       ? new Set(cl.codaAppendants)
@@ -238,8 +236,19 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     attestedCodaPrefixSet: cl?.attestedCodas
       ? buildPrefixSet(cl.attestedCodas)
       : undefined,
-    clusterWeights,
     bridgePhonemeOptions,
+    bannedSet,
+    clusterRepair: config.clusterConstraint?.repair,
+    sonorityConstraints: sc,
+    sonorityExemptSet: sc?.exempt ? new Set(sc.exempt) : undefined,
+    sonorityBySound,
+  };
+  const selection: LegacySelectionRuntime = {
+    ...tables,
+    preservedCodaInitials: config.rootRepetition?.preserveCodaInitials
+      ? new Set(config.rootRepetition.preserveCodaInitials)
+      : undefined,
+    clusterWeights,
   };
   return {
     ...selection,
@@ -247,18 +256,13 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     nucleusRepair,
     resolvedStress,
     resolvedPronunciation,
-    sonorityBySound,
     phonemeBySound,
     generateWrittenForm,
     applyGapSpellings,
     doubleMedialOnset: createMedialOnsetDoubler(config),
-    bannedSet,
-    clusterRepair: config.clusterConstraint?.repair,
-    sonorityConstraints: sc,
     onsetPrependerSet: cl?.onsetPrependers
       ? new Set(cl.onsetPrependers)
       : undefined,
-    sonorityExemptSet: sc?.exempt ? new Set(sc.exempt) : undefined,
     rootLengthPolicy: {
       phonemeLengthWeights: config.phonemeLengthWeights,
       phonemeToSyllableWeights: config.phonemeToSyllableWeights,

@@ -10,6 +10,10 @@ import {
 } from "./cluster-legality.js";
 import { codaShapeRejection } from "../coda-shape.js";
 import {
+  buildBannedWordFinalCodas,
+  buildPrefixSet,
+} from "../phonotactic-tables.js";
+import {
   projectMorphologyReplacement,
   type MorphophonemicTarget,
   type MorphologyPhonePosition,
@@ -425,16 +429,6 @@ export function isMorphophonemicGuardRuntime(
   );
 }
 
-function buildPrefixSet(clusters: string[][]): Set<string> {
-  const set = new Set<string>();
-  for (const parts of clusters) {
-    for (let i = 1; i < parts.length; i++) {
-      set.add(parts.slice(0, i).join("|"));
-    }
-  }
-  return set;
-}
-
 /** Build a guard runtime from a language config (tests / morphology-local binding). */
 export function buildMorphophonemicGuardRuntime(
   config: LanguageConfig,
@@ -467,33 +461,6 @@ export function buildMorphophonemicGuardRuntime(
       return map;
     })()
     : undefined;
-  const clusterWeights = config.clusterWeights
-    ? {
-      onset: config.clusterWeights.onset
-        ? new Map(Object.entries(config.clusterWeights.onset))
-        : undefined,
-      coda: config.clusterWeights.coda
-        ? typeof config.clusterWeights.coda === "object" &&
-            ("final" in config.clusterWeights.coda ||
-              "nonFinal" in config.clusterWeights.coda)
-          ? {
-            final: config.clusterWeights.coda.final
-              ? new Map(Object.entries(config.clusterWeights.coda.final))
-              : undefined,
-            nonFinal: config.clusterWeights.coda.nonFinal
-              ? new Map(
-                Object.entries(config.clusterWeights.coda.nonFinal),
-              )
-              : undefined,
-          }
-          : new Map(
-            Object.entries(
-                  config.clusterWeights.coda as Record<string, number>,
-            ),
-          )
-        : undefined,
-    }
-    : undefined;
 
   return {
     config,
@@ -525,7 +492,7 @@ export function buildMorphophonemicGuardRuntime(
     attestedCodaPrefixSet: cl?.attestedCodas
       ? buildPrefixSet(cl.attestedCodas)
       : undefined,
-    clusterWeights,
+    bannedWordFinalCodas: buildBannedWordFinalCodas(config),
     allowedFinalSet: config.codaConstraints?.allowedFinal
       ? new Set(config.codaConstraints.allowedFinal)
       : undefined,
