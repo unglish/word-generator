@@ -76,6 +76,7 @@ import { buildCluster, isValidCluster } from "./cluster-building.js";
 import { type LegacySelectionRuntime } from "./legacy-weighted.js";
 import {
   buildBannedWordFinalCodas,
+  buildClusterHardBans,
   buildPrefixSet,
   type PhonotacticTables,
 } from "./phonotactic-tables.js";
@@ -217,6 +218,7 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
       ? new Set(config.codaConstraints.bannedCodas)
       : undefined,
     bannedWordFinalCodas: buildBannedWordFinalCodas(config),
+    hardBannedClusters: buildClusterHardBans(config),
     clusterLimits: cl,
     codaAppendantSet: cl?.codaAppendants
       ? new Set(cl.codaAppendants)
@@ -669,8 +671,6 @@ function generateOneWord(
     ? rt.config.morphology
     : undefined;
   const wordStreams = createWordStreams(rand);
-  // Touch the per-word engine stream so its seed exists; legacy does not draw.
-  const engineWordStream = wordStreams.word("engine_word");
   const constraintsRand = wordStreams.word("set_constraints");
   const { phonemes: targetPhonemeCountRoot, syllables: sampledSyllableCount } = sampleRootLengths(
     rt.rootLengthPolicy, mode, constraintsRand, syllableCount > 0 ? syllableCount : undefined,
@@ -736,7 +736,7 @@ function generateOneWord(
       syllablePlans,
       trace: traceCollector,
     };
-    runPipeline(rt, context, mode, affixPlan, () => engineWordStream, edges);
+    runPipeline(rt, context, mode, affixPlan, () => wordStreams.freshWord("engine_word"), edges);
     return {
       context,
       lengths: { syllables: context.word.syllables.length, phonemes: countPhonemes(context.word.syllables) },

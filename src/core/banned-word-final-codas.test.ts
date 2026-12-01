@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { englishConfig } from "../config/english.js";
 import {
   buildBannedWordFinalCodas,
+  buildClusterHardBans,
+  CLUSTER_WEIGHT_BAN_THRESHOLD,
   clusterKey,
 } from "./phonotactic-tables.js";
-
-const BAN_THRESHOLD = 0.01;
 
 function codaFinalWeights(
   config: typeof englishConfig,
@@ -21,11 +21,11 @@ describe("bannedWordFinalCodas guard (X1 D1)", () => {
   it("lists every word-final coda cluster weight below 0.01", () => {
     const bans = buildBannedWordFinalCodas(englishConfig) ?? new Set();
     const below = Object.entries(codaFinalWeights(englishConfig)).filter(
-      ([, weight]) => weight < BAN_THRESHOLD,
+      ([, weight]) => weight < CLUSTER_WEIGHT_BAN_THRESHOLD,
     );
     expect(below.length).toBeGreaterThan(0);
     for (const [key] of below) {
-      expect(bans.has(key), `${key} is below ${BAN_THRESHOLD} but not banned`).toBe(
+      expect(bans.has(key), `${key} is below ${CLUSTER_WEIGHT_BAN_THRESHOLD} but not banned`).toBe(
         true,
       );
     }
@@ -41,5 +41,23 @@ describe("bannedWordFinalCodas guard (X1 D1)", () => {
         clusterKey(["g", "z"]),
       ]),
     );
+  });
+
+  it("derives custom zero weights into hard bans for every slot", () => {
+    const config = {
+      ...englishConfig,
+      clusterWeights: {
+        ...englishConfig.clusterWeights,
+        onset: { "t,r": 0 },
+        coda: {
+          final: { "n,d": 0 },
+          nonFinal: { "m,p": 0 },
+        },
+      },
+    };
+    const bans = buildClusterHardBans(config);
+    expect(bans.onset.has("t,r")).toBe(true);
+    expect(bans.codaFinal.has("n,d")).toBe(true);
+    expect(bans.codaNonFinal.has("m,p")).toBe(true);
   });
 });

@@ -31,8 +31,11 @@ export interface PhonotacticTables {
   /**
    * Word-final coda clusters that are hard-banned. Formerly disguised as
    * `clusterWeights.coda.final` entries below 0.01 (English: /bs/, /bz/, /gs/, /gz/).
+   * Also includes every configured cluster weight below 0.01 so custom zeros stay banned.
    */
   bannedWordFinalCodas?: ReadonlySet<ClusterKey>;
+  /** Hard-banned onset / coda cluster keys (weight &lt; 0.01 or explicit list). */
+  hardBannedClusters?: ClusterHardBans;
   nucleusRepair: Pick<NucleusRepairPolicy, "rimes" | "forbidOpenCheckedFinal">;
   clusterLimits?: ClusterLimits;
   codaAppendantSet?: Set<string>;
@@ -60,16 +63,26 @@ export function buildPrefixSet(clusters: string[][]): Set<string> {
   return set;
 }
 
+/** Hard-banned cluster keys by slot. Morphology reads these instead of weights. */
+export interface ClusterHardBans {
+  onset: ReadonlySet<ClusterKey>;
+  codaFinal: ReadonlySet<ClusterKey>;
+  codaNonFinal: ReadonlySet<ClusterKey>;
+}
+
+/** Weights at or below this are hard bans, matching pre-S2 selection. */
+export const CLUSTER_WEIGHT_BAN_THRESHOLD = 0.01;
+
 /** Comma-join phoneme sounds into a clusterWeights-style key. */
 export function clusterKey(sounds: readonly string[]): ClusterKey {
   return sounds.join(",");
 }
 
 /**
- * Whether adding `sound` after `clusterSounds` forms a banned word-final coda.
+ * Whether adding `sound` after `clusterSounds` matches a hard-ban key.
  * Uses the same suffix walk as cluster-weight lookup so multi-phone bans match.
  */
-export function isBannedWordFinalCoda(
+export function matchesClusterBan(
   clusterSounds: readonly string[],
   sound: string,
   bans: ReadonlySet<ClusterKey> | undefined,
@@ -89,11 +102,73 @@ export function isBannedWordFinalCoda(
   return false;
 }
 
-/** Compile `config.bannedWordFinalCodas` into the runtime set. */
+/** @deprecated Prefer {@link matchesClusterBan}. */
+export function isBannedWordFinalCoda(
+  clusterSounds: readonly string[],
+  sound: string,
+  bans: ReadonlySet<ClusterKey> | undefined,
+): boolean {
+  return matchesClusterBan(clusterSounds, sound, bans);
+}
+
+function collectLowWeights(weights: Record<string, number> | undefined, into: Set<ClusterKey>): void {
+  if (!weights) return;
+  for (const [key, weight] of Object.entries(weights)) {
+    if (weight < CLUSTER_WEIGHT_BAN_THRESHOLD) into.add(key);
+  }
+}
+
+/**
+ * Build hard-ban sets from the explicit word-final list plus every cluster
+ * weight below {@link CLUSTER_WEIGHT_BAN_THRESHOLD}. Custom zeros stay banned
+ * without morphology reading engine weights.
+ */
+export function buildClusterHardBans(
+  config: Pick<LanguageConfig, "bannedWordFinalCodas" | "clusterWeights">,
+): ClusterHardBans {
+  const onset = new Set<ClusterKey>();
+  const codaFinal = new Set<ClusterKey>();
+  const codaNonFinal = new Set<ClusterKey>();
+
+  for (const parts of config.bannedWordFinalCodas ?? []) {
+    codaFinal.add(clusterKey(parts));
+  }
+
+  const weights = config.clusterWeights;
+  collectLowWeights(weights?.onset, onset);
+  const coda = weights?.coda;
+  if (coda) {
+    const positioned =
+      typeof coda === "object" && ("final" in coda || "nonFinal" in coda)
+        ? (coda as { final?: Record<string, number>; nonFinal?: Record<string, number> })
+        : undefined;
+    if (positioned) {
+      collectLowWeights(positioned.final, codaFinal);
+      collectLowWeights(positioned.nonFinal, codaNonFinal);
+    } else {
+      collectLowWeights(coda as Record<string, number>, codaFinal);
+      collectLowWeights(coda as Record<string, number>, codaNonFinal);
+    }
+  }
+
+  return { onset, codaFinal, codaNonFinal };
+}
+
+/** Compile `config.bannedWordFinalCodas` plus low final-coda weights into the runtime set. */
 export function buildBannedWordFinalCodas(
-  config: Pick<LanguageConfig, "bannedWordFinalCodas">,
+  config: Pick<LanguageConfig, "bannedWordFinalCodas" | "clusterWeights">,
 ): Set<ClusterKey> | undefined {
-  const rows = config.bannedWordFinalCodas;
-  if (!rows || rows.length === 0) return undefined;
-  return new Set(rows.map((parts) => clusterKey(parts)));
+  const bans = buildClusterHardBans(config).codaFinal;
+  return bans.size > 0 ? new Set(bans) : undefined;
+}
+
+/** Ban set for this cluster slot. */
+export function hardBanSetFor(
+  bans: ClusterHardBans | undefined,
+  position: "onset" | "coda" | "nucleus",
+  isEndOfWord: boolean,
+): ReadonlySet<ClusterKey> | undefined {
+  if (!bans || position === "nucleus") return undefined;
+  if (position === "onset") return bans.onset;
+  return isEndOfWord ? bans.codaFinal : bans.codaNonFinal;
 }

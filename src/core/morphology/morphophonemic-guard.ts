@@ -11,6 +11,7 @@ import {
 import { codaShapeRejection } from "../coda-shape.js";
 import {
   buildBannedWordFinalCodas,
+  buildClusterHardBans,
   buildPrefixSet,
 } from "../phonotactic-tables.js";
 import {
@@ -493,6 +494,7 @@ export function buildMorphophonemicGuardRuntime(
       ? buildPrefixSet(cl.attestedCodas)
       : undefined,
     bannedWordFinalCodas: buildBannedWordFinalCodas(config),
+    hardBannedClusters: buildClusterHardBans(config),
     allowedFinalSet: config.codaConstraints?.allowedFinal
       ? new Set(config.codaConstraints.allowedFinal)
       : undefined,

@@ -12,7 +12,9 @@ import { isNucleusCodaPairAllowed } from "./rime-compatibility.js";
 import { weightMatchingCoda } from "./root-repetition.js";
 import type { CodaExtensionRejectionReason } from "./trace.js";
 import {
-  isBannedWordFinalCoda,
+  CLUSTER_WEIGHT_BAN_THRESHOLD,
+  hardBanSetFor,
+  matchesClusterBan,
   type PhonotacticTables,
 } from "./phonotactic-tables.js";
 
@@ -205,11 +207,35 @@ export function clusterCandidateRejection(
   }
 
   if (
-    context.position === "coda" &&
-    context.isEndOfWord &&
-    isBannedWordFinalCoda(clusterSounds, sound, rt.bannedWordFinalCodas)
+    matchesClusterBan(
+      clusterSounds,
+      sound,
+      hardBanSetFor(rt.hardBannedClusters, context.position, context.isEndOfWord),
+    )
   ) {
     return "cluster-weight";
+  }
+
+  // Custom and legacy near-zero weights remain hard bans during selection.
+  if (clusterSounds.length > 0 && rt.clusterWeights) {
+    const weightsForPosition =
+      context.position === "onset"
+        ? rt.clusterWeights.onset
+        : rt.clusterWeights.coda;
+    if (weightsForPosition) {
+      const weightMap = getClusterWeightMap(
+        weightsForPosition,
+        context.isEndOfWord,
+      );
+      const weight = findClusterWeightMultiplier(
+        clusterSounds,
+        sound,
+        weightMap,
+      );
+      if (weight !== NO_CLUSTER_WEIGHT && weight < CLUSTER_WEIGHT_BAN_THRESHOLD) {
+        return "cluster-weight";
+      }
+    }
   }
 
   if (

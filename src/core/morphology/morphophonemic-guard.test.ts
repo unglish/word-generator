@@ -359,7 +359,11 @@ describe("morphophonemic cluster legality guard", () => {
     );
     const codaRuntime = runtime();
     codaRuntime.attestedCodaSet!.add("t|s");
-    codaRuntime.bannedWordFinalCodas = new Set(["t,s"]);
+    codaRuntime.hardBannedClusters = {
+      onset: new Set(),
+      codaFinal: new Set(["t,s"]),
+      codaNonFinal: new Set(),
+    };
     has(
       check([syl([], ["a"], ["k", "s"])], target("coda"), "t", codaRuntime),
       "cluster-weight",

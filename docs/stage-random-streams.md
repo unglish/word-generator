@@ -67,7 +67,7 @@ seeds are) keep word keys distinct, not stage streams apart.
 | --- | --- | --- |
 | `set_constraints` | 0 | root phoneme and syllable counts, root edge lengths |
 | `plan_morphology` | 0 | affix plan: template and affixes |
-| `engine_word` | 0 | per-word engine draws (stress templates later); legacy draws nothing |
+| `engine_word` | 0 | per-word engine draws (stress templates later); each `wordStream()` call starts a fresh stream at this seed so retries see the same draws; legacy draws nothing |
 | `plan_shape` | attempt | `distributePhonemes` |
 | `select_segments` | attempt | choose the onsets, nuclei and codas |
 | `adjust_boundary` | attempt | equal-sonority and rising-coda drop rolls, between adjacent syllables |

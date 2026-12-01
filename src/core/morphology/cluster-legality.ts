@@ -6,7 +6,9 @@ import {
 import type { ClusterLimits, LanguageConfig } from "../../config/language.js";
 import { codaShapeRejection } from "../coda-shape.js";
 import {
-  isBannedWordFinalCoda,
+  hardBanSetFor,
+  matchesClusterBan,
+  type ClusterHardBans,
   type ClusterKey,
 } from "../phonotactic-tables.js";
 import type { CodaExtensionRejectionReason } from "../trace.js";
@@ -24,8 +26,10 @@ export interface ClusterLegalityRuntime {
   attestedOnsetPrefixSet?: Set<string>;
   attestedCodaSet?: Set<string>;
   attestedCodaPrefixSet?: Set<string>;
-  /** Word-final coda hard bans; morphology does not read engine cluster weights. */
+  /** Word-final coda hard bans (subset of hardBannedClusters.codaFinal). */
   bannedWordFinalCodas?: ReadonlySet<ClusterKey>;
+  /** Derived hard bans; morphology does not read engine cluster weights. */
+  hardBannedClusters?: ClusterHardBans;
 }
 
 function getSonority(rt: ClusterLegalityRuntime, phoneme: Phoneme): number {
@@ -81,9 +85,14 @@ export function clusterCandidateRejection(
   }
 
   if (
-    context.position === "coda" &&
-    context.isEndOfWord &&
-    isBannedWordFinalCoda(clusterSounds, sound, rt.bannedWordFinalCodas)
+    matchesClusterBan(
+      clusterSounds,
+      sound,
+      hardBanSetFor(rt.hardBannedClusters, context.position, context.isEndOfWord)
+        ?? (context.position === "coda" && context.isEndOfWord
+          ? rt.bannedWordFinalCodas
+          : undefined),
+    )
   ) {
     return "cluster-weight";
   }

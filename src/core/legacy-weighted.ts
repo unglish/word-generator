@@ -18,6 +18,7 @@ import {
 } from "./cluster-building.js";
 import {
   buildPrefixSet,
+  CLUSTER_WEIGHT_BAN_THRESHOLD,
   isBannedWordFinalCoda,
   type PhonotacticTables,
 } from "./phonotactic-tables.js";
@@ -423,13 +424,15 @@ function pickCoda(
       );
       if (weight !== NO_CLUSTER_WEIGHT) {
         finalSProbability *= weight;
+        shouldSkipFinalS = weight < CLUSTER_WEIGHT_BAN_THRESHOLD;
       }
     }
-    shouldSkipFinalS = isBannedWordFinalCoda(
-      codaContext.clusterSounds,
-      "s",
-      rt.bannedWordFinalCodas,
-    );
+    if (
+      !shouldSkipFinalS &&
+      isBannedWordFinalCoda(codaContext.clusterSounds, "s", rt.bannedWordFinalCodas)
+    ) {
+      shouldSkipFinalS = true;
+    }
 
     if (!shouldSkipFinalS && coinFlip(rand, finalSProbability)) {
       const sPhoneme = rt.positionPhonemes.coda.find(
