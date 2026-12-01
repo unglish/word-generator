@@ -1,4 +1,5 @@
-import type { ClusterContext, Syllable } from "../types.js";
+import type { RootRepetitionPolicy } from "../config/language.js";
+import type { ClusterContext, Phoneme, Syllable } from "../types.js";
 
 /** Reweight the matching coda start and keep the protected starts' original probability. */
 export function weightMatchingCoda<T>(
@@ -45,4 +46,36 @@ export function completesRootNucleusTriple(
   return (previous && matches(syllableIndex - 2))
     || (previous && next)
     || (next && matches(syllableIndex + 2));
+}
+
+export function tripleNucleusPenalty(
+  context: {
+    syllables: readonly Syllable[];
+    currSyllableIndex: number;
+    syllableCount: number;
+    rootRepetition?: RootRepetitionPolicy;
+  },
+): ClusterContext["repetitionPenalty"] {
+  const policy = context.rootRepetition;
+  const multiplier = policy?.tripleNucleusMultiplier;
+  if (multiplier === undefined || multiplier === 1 || context.currSyllableIndex < 2
+    || context.syllableCount < (policy?.minimumNucleusSyllables ?? 3)) return;
+  const { syllables } = context;
+  const sound = syllables[context.currSyllableIndex - 1].nucleus[0]?.sound;
+  if (sound && sound === syllables[context.currSyllableIndex - 2].nucleus[0]?.sound) {
+    return { sound, multiplier };
+  }
+}
+
+export function matchingCodaPenalty(
+  policy: RootRepetitionPolicy | undefined,
+  onset: readonly Phoneme[],
+): ClusterContext["repetitionPenalty"] {
+  const sound = onset.at(-1)?.sound;
+  if (!policy || !sound) return;
+  const overrides = policy.matchingCodaOverrides;
+  const multiplier = overrides && Object.hasOwn(overrides, sound)
+    ? overrides[sound]
+    : policy.matchingCodaMultiplier;
+  if (multiplier !== undefined && multiplier !== 1) return { sound, multiplier };
 }

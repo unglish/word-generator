@@ -143,6 +143,21 @@ Legality is per variety, because the tables are built from each config. A
 non-rhotic variety simply has no coda /r/. Legality is not per engine, because
 morphology and the repairs need the same answer under every engine.
 
+### Fitted English selection rules
+
+`joint-rime-onset` draws onsets from the previous phone, vowels from the onset,
+and codas from the chosen vowel. The following variety rules still apply.
+
+| Rule | How the engine applies it |
+| --- | --- |
+| Onset-conditioned vowel and coda exclusions | Filters fitted draws and any onset redrawn after a boundary repair. |
+| Open checked final vowels | Uses the shared root nucleus repair after cluster repair and stress assignment. |
+| Attested clusters, segment bans and word edges | Checks the variety's positional inventory and progressive cluster legality. A mode with its own root-final coda profile uses its audited list at the final edge. Other coda positions use the ordinary coda inventory. |
+| Per-nucleus root-final legality | Compiles the mode's audited profile with the same per-nucleus checks as the legacy engine. Corpus weights supply a fallback when the fitted table lacks a legal coda of the target length. |
+| Repeated root sounds | Applies the mode's matching-coda multiplier and overrides to the fitted coda distribution. Applies the triple-nucleus multiplier to the fitted vowel distribution. Surface reduction retains its separate repetition policy. |
+| Post-vowel glides and cross-boundary weights | The fitted previous-phone onset distribution supplies the positive weights. An explicit zero for a glide or boundary transition still excludes that onset from selection. |
+| Coda-conditioned vowel alternation, reduction and rime repair | Runs the shared unstressed alternation, pronunciation reduction and nucleus-replacement stages. |
+
 ### D2. Shape planning
 
 **The pipeline owns the targets, and the engine may own the interior plan.**

@@ -590,6 +590,7 @@ export function adjustBoundaryThenAlignOnset(
   onsetLength: number | undefined,
   selectRand: RNG,
   isEndOfWord: boolean,
+  acceptOnset = onsetAccept(rules),
 ): void {
   const phoneBefore = lastPhoneSound(prev);
   const onsetBefore = current.onset.map((p) => p.sound);
@@ -603,9 +604,8 @@ export function adjustBoundaryThenAlignOnset(
   );
   const phoneAfter = lastPhoneSound(prev);
   if (phoneAfter === phoneBefore) return;
-  const hardOnsetOk = onsetAccept(rules);
   const compatible = (onset: Phoneme[]) =>
-    hardOnsetOk(onset) && rimeAccept(rules, onset, isEndOfWord)(current.nucleus, current.coda);
+    acceptOnset(onset) && rimeAccept(rules, onset, isEndOfWord)(current.nucleus, current.coda);
   const redrawn = drawCluster(
     pickOnsetRows(fitted, pos, phoneAfter),
     onsetPool,

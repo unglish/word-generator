@@ -7,7 +7,12 @@
  * observation-count distribution switch). The coda is then drawn from joint
  * rimes that begin with that nucleus. Opt-in via `rootEngine: "joint-rime-onset"`.
  */
-import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
+import type { GenerationMode, Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
+import type { RootRepetitionPolicy } from "../../config/language.js";
+import getWeightedOption from "../../utils/getWeightedOption.js";
+import { prepareRootFinalCodas } from "../root-final-codas.js";
+import { matchingCodaPenalty, tripleNucleusPenalty, weightMatchingCoda } from "../root-repetition.js";
+import { fittedClusterAccept } from "./fitted-cluster-legality.js";
 import type { RNG } from "../../utils/random.js";
 import { repairVowelHiatus } from "../segment-boundaries.js";
 import { distributePhonemes } from "../shape-planner.js";
@@ -16,13 +21,14 @@ import { traceStage } from "../trace.js";
 import { registerRootEngine } from "./registry.js";
 import {
   loadFittedEngineTables,
-  type FittedWeightedOutcome,
+  rimeTablePos,
+  type FittedEngineTables,
+  type FittedPos,
 } from "./fitted-data.js";
 import {
   adjustBoundaryThenAlignOnset,
   codaAccept,
   drawCluster,
-  drawOutcome,
   finishLexicalRoot,
   fittedPosition,
   lastPhoneSound,
@@ -36,45 +42,81 @@ import {
 
 export const JOINT_RIME_ONSET_ENGINE_ID = "joint-rime-onset";
 
+type CodaChoices = [Phoneme[], number][];
+type RimesByNucleus = Map<string, CodaChoices>;
+
+/** Resolve table outcomes once, using the active variety's inventory and mode-specific final profile. */
+function prepareRimes(rules: VarietyRules, fitted: FittedEngineTables, pos: FittedPos, mode: GenerationMode) {
+  const tables = rules.tables;
+  const final = pos === "final" || pos === "mono";
+  const profile = final && tables.config.generationWeights.codaLength.rootFinalByMode?.[mode];
+  const audit = profile ? prepareRootFinalCodas(tables, profile.counts) : undefined;
+  const legalCluster = fittedClusterAccept(tables, "coda", final);
+  const byNucleus: RimesByNucleus = new Map();
+  for (const row of pickRimeRows(fitted, pos)) {
+    const [nucleus, ...tail] = row.outcome.split(" ");
+    const coda = tail.length && audit
+      ? audit.get(nucleus)?.get(tail.length)
+        ?.find(([listed]) => listed.every((phone, i) => phone.sound === tail[i]))?.[0]
+      : resolveCluster(tail.join(" "), tables.positionPhonemes.coda);
+    if (!coda || (!audit && !legalCluster(coda))) continue;
+    const entries = byNucleus.get(nucleus) ?? [];
+    entries.push([coda, row.weight]);
+    byNucleus.set(nucleus, entries);
+  }
+  return { byNucleus, audit };
+}
+
 function drawCodaForNucleus(
-  nucleusSound: string,
-  rimeRows: readonly FittedWeightedOutcome[],
-  codaPool: readonly Phoneme[],
+  rimes: ReturnType<typeof prepareRimes>,
+  onset: Phoneme[],
+  nucleus: Phoneme[],
+  length: number,
+  accept: (coda: Phoneme[]) => boolean,
+  repetition: RootRepetitionPolicy | undefined,
+  preserved: ReadonlySet<string> | undefined,
   rand: RNG,
-  codaLength: number,
-  accept: (phones: Phoneme[]) => boolean,
 ): Phoneme[] {
-  const matching = rimeRows.filter((row) => {
-    const parts = row.outcome === "" ? [] : row.outcome.split(" ");
-    return parts[0] === nucleusSound;
-  });
-  const lengthMatched = matching.filter((row) => {
-    const parts = row.outcome === "" ? [] : row.outcome.split(" ");
-    return Math.max(parts.length - 1, 0) === codaLength;
-  });
-  const pool = lengthMatched.length ? lengthMatched : matching;
-  if (pool.length) {
-    for (let attempt = 0; attempt < 12; attempt++) {
-      const outcome = drawOutcome(pool, rand);
-      const coda = resolveCluster(outcome.split(" ").slice(1).join(" "), codaPool);
-      if (coda && accept(coda)) return coda;
-    }
-    for (const row of pool) {
-      const coda = resolveCluster(row.outcome.split(" ").slice(1).join(" "), codaPool);
-      if (coda && accept(coda)) return coda;
-    }
+  const vowel = nucleus[0].sound;
+  const fitted = rimes.byNucleus.get(vowel) ?? [];
+  let choices = fitted.filter(([coda]) => coda.length === length && accept(coda));
+  if (!choices.length && length === 0 && accept([])) return [];
+  if (!choices.length && rimes.audit) {
+    // A custom corpus can license codas absent from the fitted training table.
+    const listed = rimes.audit.get(vowel);
+    choices = (listed?.get(length) ?? listed?.get(1) ?? []).filter(([coda]) => accept(coda));
   }
-  // Prefer any accepting coda for this nucleus, then empty when legal.
-  for (const row of matching) {
-    const coda = resolveCluster(row.outcome.split(" ").slice(1).join(" "), codaPool);
-    if (coda && accept(coda)) return coda;
+  if (!choices.length) choices = fitted.filter(([coda]) => accept(coda));
+  if (!choices.length) {
+    if (accept([])) return [];
+    throw new Error("joint-rime-onset: no coda satisfies variety constraints.");
   }
-  if (accept([])) return [];
-  throw new Error("joint-rime-onset: no coda satisfies variety constraints.");
+  const penalty = matchingCodaPenalty(repetition, onset);
+  if (penalty) choices = weightMatchingCoda(choices, coda => coda[0]?.sound ?? "", penalty, preserved);
+  return getWeightedOption(choices, rand).slice();
 }
 
 export function createJointRimeOnsetEngine(rules: VarietyRules): RootEngine {
   const fitted = loadFittedEngineTables();
+  const rimes = new Map<string, ReturnType<typeof prepareRimes>>();
+  const hardOnset = onsetAccept(rules);
+  const initialOnset = fittedClusterAccept(rules.tables, "onset", true);
+  const medialOnset = fittedClusterAccept(rules.tables, "onset", false);
+  const acceptInitialOnset = (phones: Phoneme[]) => hardOnset(phones) && initialOnset(phones);
+  const acceptMedialOnset = (phones: Phoneme[]) => hardOnset(phones) && medialOnset(phones);
+  function acceptsAfter(previous: Syllable | undefined, phones: Phoneme[]): boolean {
+    if (!previous) return acceptInitialOnset(phones);
+    if (!acceptMedialOnset(phones)) return false;
+    const first = phones[0]?.sound;
+    if (!first) return true;
+    const left = previous.coda.at(-1)?.sound;
+    if (left) return rules.tables.config.clusterWeights?.boundary?.[left]?.[first] !== 0;
+    return rules.tables.config.hiatusPolicy?.postVowelGlideMultiplier !== 0
+      || (first !== "j" && first !== "w");
+  }
+  const bridges = rules.tables.bridgePhonemeOptions.filter(([phone]) => acceptMedialOnset([phone]));
+  const preserve = rules.tables.config.rootRepetition?.preserveCodaInitials;
+  const preserved = preserve && new Set(preserve);
   return {
     id: JOINT_RIME_ONSET_ENGINE_ID,
     planShape(targets, rand) {
@@ -95,8 +137,6 @@ export function createJointRimeOnsetEngine(rules: VarietyRules): RootEngine {
       };
       const onsetPool = rules.tables.positionPhonemes.onset;
       const nucleusPool = rules.tables.positionPhonemes.nucleus;
-      const codaPool = rules.tables.positionPhonemes.coda;
-      const acceptOnset = onsetAccept(rules);
 
       traceStage(t, "engineDraws", word, () => {
         const selectRand = input.streams("select_segments");
@@ -111,11 +151,17 @@ export function createJointRimeOnsetEngine(rules: VarietyRules): RootEngine {
             onsetPool,
             selectRand,
             plan.onsetLength,
-            acceptOnset,
+            phones => acceptsAfter(syllables[i - 1], phones),
           );
           const onsetLast = onset.at(-1)?.sound ?? "#";
+          let vowelRows = pickNucleusRows(fitted, pos, onsetLast, "onset-conditioned");
+          const repeated = tripleNucleusPenalty({
+            syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition: input.rootRepetition,
+          });
+          if (repeated) vowelRows = vowelRows.map(row => row.outcome === repeated.sound
+            ? { ...row, weight: row.weight * repeated.multiplier } : row);
           const nucleus = drawCluster(
-            pickNucleusRows(fitted, pos, onsetLast, "onset-conditioned"),
+            vowelRows,
             nucleusPool,
             selectRand,
             1,
@@ -124,13 +170,15 @@ export function createJointRimeOnsetEngine(rules: VarietyRules): RootEngine {
           if (nucleus.length === 0) {
             throw new Error("joint-rime-onset: empty nucleus");
           }
+          const key = input.mode + "/" + rimeTablePos(pos);
+          let table = rimes.get(key);
+          if (!table) {
+            table = prepareRimes(rules, fitted, pos, input.mode);
+            rimes.set(key, table);
+          }
           const coda = drawCodaForNucleus(
-            nucleus[0].sound,
-            pickRimeRows(fitted, pos),
-            codaPool,
-            selectRand,
-            plan.codaLength,
-            codaAccept(rules, onset, nucleus, isEndOfWord),
+            table, onset, nucleus, plan.codaLength,
+            codaAccept(rules, onset, nucleus, isEndOfWord), input.rootRepetition, preserved, selectRand,
           );
           syllables[i] = { onset, nucleus, coda };
         }
@@ -155,11 +203,12 @@ export function createJointRimeOnsetEngine(rules: VarietyRules): RootEngine {
             plan.onsetLength,
             selectRand,
             i === plans.length - 1,
+            phones => acceptsAfter(syllables[i - 1], phones),
           );
         }
         if (syllables.length > 1) {
           repairVowelHiatus(
-            rules.tables.bridgePhonemeOptions,
+            bridges,
             syllables,
             input.streams("repair_vowel_hiatus"),
             t,
