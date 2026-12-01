@@ -1,0 +1,42 @@
+{
+  "engine": "joint-rime-onset",
+  "words": 50000,
+  "rimes": 107218,
+  "survived": 77523,
+  "survivalRate": 0.7230409073103397,
+  "wordsWithAnyRewrite": 24979,
+  "wordsWithAnyRewriteRate": 0.49958,
+  "attributionByStage": {
+    "assembleMorphology": {
+      "syllables": 11690
+    },
+    "repairNucleusWordPositions": {
+      "syllables": 2168
+    },
+    "repairStressedNuclei": {
+      "syllables": 5687
+    },
+    "alternateUnstressedRootNuclei": {
+      "syllables": 4888
+    },
+    "generatePronunciation": {
+      "syllables": 3268
+    },
+    "repairFinalStressedNuclei": {
+      "syllables": 144
+    },
+    "generateSyllables": {
+      "syllables": 1368
+    },
+    "repairClusters": {
+      "syllables": 460
+    },
+    "repairFinalCoda": {
+      "syllables": 10
+    },
+    "repairClusterShape": {
+      "syllables": 12
+    }
+  },
+  "notes": "Root aligned via lexical.rootSyllableStart. Drawn rimes from engineDraws when present, else generateSyllables. Attribution compares the same root slot per snapshot shape."
+}
