@@ -17,13 +17,13 @@ const protocol: Protocol = {
   profiles: [{ id: "lexicon-default", options: { mode: "lexicon", morphology: true }, seeds: { development: [42, 43], validation: [44, 45] } }],
 };
 
-function manifest(protocol: Protocol): Manifest {
+function manifest(protocol: Protocol, cohort: Manifest["cohort"] = "development"): Manifest {
   return {
-    schemaVersion: 1, id: "fixture", createdAt: "", cohort: "development", protocol, protocolDigest: digest(protocol),
+    schemaVersion: 1, id: "fixture", createdAt: "", cohort, protocol, protocolDigest: digest(protocol),
     evaluatorDigest: "", referenceDigest: "",
     generator: { commit: "", dirty: false, sourceDigest: "", effectiveConfig: {}, patch: "" },
     environment: { node: "", platform: "", arch: "", packageLockDigest: "" },
-    artifacts: protocol.profiles.flatMap(profile => profile.seeds.development.map(seed => ({
+    artifacts: protocol.profiles.flatMap(profile => profile.seeds[cohort].map(seed => ({
       file: `words/${profile.id}-${seed}.jsonl.gz`, sha256: "", bytes: 0,
     }))),
   };
@@ -75,6 +75,15 @@ describe("UCI comparison packet", () => {
     expect(() => validateCaptureSchedule(short, short, protocol)).toThrow("schedule");
     expect(() => validateCaptureSchedule(good, { ...good, artifacts: [] }, protocol)).toThrow("missing");
     expect(() => validateCaptureSchedule(good, { ...good, cohort: "validation" }, protocol)).toThrow("development");
+  });
+
+  it("accepts the reserved validation schedule only when requested", () => {
+    const heldOut = manifest(protocol, "validation");
+    expect(validateCaptureSchedule(heldOut, heldOut, protocol, "validation")).toEqual({
+      profile: "lexicon-default", cohort: "validation", seeds: [44, 45], drawsPerSeed: 4,
+    });
+    expect(() => validateCaptureSchedule(heldOut, heldOut, protocol)).toThrow("development");
+    expect(() => validateCaptureSchedule(manifest(protocol), heldOut, protocol, "validation")).toThrow("validation");
   });
 
   it("matches each trace stream key and refuses identity or key mismatches", () => {
