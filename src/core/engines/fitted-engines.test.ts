@@ -3,6 +3,7 @@ import { createGenerator, createSeededRng, englishConfig } from "../../index.js"
 import { listRootEngines } from "./registry.js";
 import { INDEPENDENT_ENGINE_ID } from "./independent.js";
 import { VOWEL_NEIGHBOR_ENGINE_ID } from "./vowel-neighbor.js";
+import { JOINT_RIME_ENGINE_ID } from "./joint-rime.js";
 import {
   classBackoffProbability,
   FITTED_CLASS_BACKOFF_ALPHA,
@@ -18,7 +19,11 @@ import {
 } from "./fitted-data.js";
 import "../../test-support/stub-engines.js";
 
-const FITTED_ENGINES = [INDEPENDENT_ENGINE_ID, VOWEL_NEIGHBOR_ENGINE_ID] as const;
+const FITTED_ENGINES = [
+  INDEPENDENT_ENGINE_ID,
+  VOWEL_NEIGHBOR_ENGINE_ID,
+  JOINT_RIME_ENGINE_ID,
+] as const;
 
 function normalize(rows: readonly FittedWeightedOutcome[]): Map<string, number> {
   const total = rows.reduce((sum, row) => sum + row.weight, 0);
@@ -189,6 +194,31 @@ describe("vowel-neighbor reservation carry", () => {
     );
     expect(drop).toBeDefined();
     expect(drop && drop.event === "vowelNeighborReservation" ? drop.sound : undefined).toBe("ə");
+  });
+});
+
+
+describe("D3 onset neighbour after adjustBoundary", () => {
+  it("emits onsetNeighborRedraw when trimming changes the previous phone", () => {
+    const { generateWord } = createGenerator({
+      ...englishConfig,
+      rootEngine: JOINT_RIME_ENGINE_ID,
+    });
+    let found: {
+      previousPhoneBefore: string;
+      previousPhoneAfter: string;
+      onsetBefore: string[];
+      onsetAfter: string[];
+    } | undefined;
+    for (let seed = 555_000; seed < 560_000 && !found; seed++) {
+      const word = generateWord({ seed, morphology: false, trace: true, syllableCount: 2 });
+      const hit = word.trace?.structural.find((e) => e.event === "onsetNeighborRedraw");
+      if (hit && hit.event === "onsetNeighborRedraw") found = hit;
+    }
+    expect(found).toBeDefined();
+    expect(found!.previousPhoneBefore).not.toBe(found!.previousPhoneAfter);
+    expect(found!.onsetBefore).toBeDefined();
+    expect(found!.onsetAfter).toBeDefined();
   });
 });
 
