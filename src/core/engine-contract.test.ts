@@ -111,6 +111,38 @@ describe("engine contract (#575)", () => {
     }
   });
 
+  it("lets an explicit equal-length final-coda ban beat a positive weight", () => {
+    const config: LanguageConfig = {
+      ...englishConfig,
+      bannedWordFinalCodas: [
+        ...(englishConfig.bannedWordFinalCodas ?? []),
+        ["n", "s"],
+      ],
+    };
+    // English keeps a positive final weight for /ns/; the explicit ban must win.
+    const coda = config.clusterWeights?.coda;
+    expect(
+      coda &&
+        typeof coda === "object" &&
+        "final" in coda &&
+        (coda.final?.["n,s"] ?? 0) >= 0.01,
+    ).toBe(true);
+
+    const { generateWord } = createGenerator(config);
+    const word = generateWord({
+      seed: 19,
+      mode: "lexicon",
+      morphology: false,
+      syllableCount: 1,
+      trace: true,
+    });
+    expect(word.written.clean).not.toBe("freence");
+    expect(word.pronunciation).not.toBe("fri:ns");
+    expect(word.syllables[0]?.coda.map((p) => p.sound)).not.toEqual(["n", "s"]);
+    expect(word.written.clean).toBe("freend");
+    expect(word.pronunciation).toBe("fri:nd");
+  });
+
   it("keeps engine_word draws identical across root attempts", () => {
     const draws: number[] = [];
     registerRootEngine("probe-word-stream", (rules: VarietyRules): RootEngine => {

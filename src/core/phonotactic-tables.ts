@@ -88,7 +88,8 @@ export function clusterKey(sounds: readonly string[]): ClusterKey {
 /**
  * Whether adding `sound` after `clusterSounds` is hard-banned under
  * longest-match cluster rules (same suffix order as weight lookup: longest
- * key first). An allowance that matches before a ban wins.
+ * key first). On the same key, an explicit ban wins over a positive weight
+ * allowance; a longer allowance still overrides a shorter ban.
  */
 export function matchesClusterBan(
   clusterSounds: readonly string[],
@@ -106,8 +107,8 @@ export function matchesClusterBan(
     }
     if (suffix) suffix += ",";
     suffix += sound;
-    if (allowances?.has(suffix)) return false;
     if (bans.has(suffix)) return true;
+    if (allowances?.has(suffix)) return false;
   }
   return false;
 }
@@ -129,15 +130,22 @@ function collectWeightKeys(
 ): void {
   if (!weights) return;
   for (const [key, weight] of Object.entries(weights)) {
-    if (weight < CLUSTER_WEIGHT_BAN_THRESHOLD) bans.add(key);
-    else allowances.add(key);
+    if (weight < CLUSTER_WEIGHT_BAN_THRESHOLD) {
+      bans.add(key);
+      allowances.delete(key);
+    } else if (!bans.has(key)) {
+      // Explicit bans already in `bans` win over a positive weight for the
+      // same cluster; do not record them as allowances.
+      allowances.add(key);
+    }
   }
 }
 
 /**
  * Build hard-ban and allowance sets from the explicit word-final list plus
  * every configured cluster weight. Custom zeros stay banned; longer positive
- * weights remain visible so longest-match can override a shorter ban.
+ * weights remain visible so longest-match can override a shorter ban. When
+ * the same cluster is both banned and positively weighted, the ban wins.
  */
 export function buildClusterHardBans(
   config: Pick<LanguageConfig, "bannedWordFinalCodas" | "clusterWeights">,

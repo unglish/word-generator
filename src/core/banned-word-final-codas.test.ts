@@ -78,4 +78,31 @@ describe("bannedWordFinalCodas guard (X1 D1)", () => {
       false,
     );
   });
+
+  it("lets an explicit ban win over a positive weight for the same cluster", () => {
+    const config = {
+      ...englishConfig,
+      bannedWordFinalCodas: [
+        ...(englishConfig.bannedWordFinalCodas ?? []),
+        ["n", "s"],
+      ],
+    };
+    const bans = buildClusterHardBans(config);
+    expect(bans.codaFinal.has("n,s")).toBe(true);
+    expect(bans.codaFinalAllowances.has("n,s")).toBe(false);
+    expect(
+      matchesClusterBan(["n"], "s", bans.codaFinal, bans.codaFinalAllowances),
+    ).toBe(true);
+    // Different-length longest-match still prefers a longer allowance.
+    const onset = buildClusterHardBans({
+      ...englishConfig,
+      clusterWeights: {
+        ...englishConfig.clusterWeights,
+        onset: { "t,r": 0, "s,t,r": 50 },
+      },
+    });
+    expect(
+      matchesClusterBan(["s", "t"], "r", onset.onset, onset.onsetAllowances),
+    ).toBe(false);
+  });
 });

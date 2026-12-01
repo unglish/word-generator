@@ -397,6 +397,22 @@ describe("morphophonemic cluster legality guard", () => {
     expect(
       strJoin.rejections.some((row) => row.reason === "cluster-weight"),
     ).toBe(false);
+
+    // Equal-length: explicit ban wins even when the same key is also allowed.
+    const codaEqual = runtime();
+    codaEqual.attestedCodaSet!.add("n|s");
+    codaEqual.hardBannedClusters = {
+      onset: new Set(),
+      codaFinal: new Set(["n,s"]),
+      codaNonFinal: new Set(),
+      onsetAllowances: new Set(),
+      codaFinalAllowances: new Set(["n,s"]),
+      codaNonFinalAllowances: new Set(),
+    };
+    has(
+      check([syl([], ["a"], ["n", "t"])], target("coda", 1), "s", codaEqual),
+      "cluster-weight",
+    );
   });
 
   it("banned coda sounds and configured nucleus size remain enforced", () => {
