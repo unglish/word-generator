@@ -25,10 +25,11 @@ const { values, tokens } = parseOptions(() => parseArgs({ args, tokens: true, op
   cohort: { type: "string", default: "development" }, protocol: { type: "string" },
   "generator-root": { type: "string" }, base: { type: "string", default: "origin/main" },
   probe: { type: "string", multiple: true }, "strict-environment": { type: "boolean", default: false },
+  "root-engine": { type: "string" },
 } }));
 
 const COMMAND_OPTIONS: Record<string, readonly string[]> = {
-  capture: ["id", "out", "cohort", "protocol", "generator-root"],
+  capture: ["id", "out", "cohort", "protocol", "generator-root", "root-engine"],
   rescore: ["run", "id", "out"],
   verify: ["run"],
   compare: ["baseline", "candidate", "previous", "out", "probe", "strict-environment"],
@@ -67,7 +68,10 @@ try {
   if (command === "capture") {
     const out = resolve(required("out"));
     const generatorRoot = values["generator-root"] ? resolve(values["generator-root"]) : undefined;
-    const summary = await captureRun({ root, generatorRoot, out, id: required("id"), cohort: cohort(), protocol: await protocol(), progress: console.log });
+    const summary = await captureRun({
+      root, generatorRoot, out, id: required("id"), cohort: cohort(), protocol: await protocol(),
+      rootEngine: values["root-engine"], progress: console.log,
+    });
     console.log(`Captured ${words(summary)} traced outputs: ${out}`);
   } else if (command === "rescore") {
     const out = resolve(required("out"));

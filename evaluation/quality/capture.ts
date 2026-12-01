@@ -118,6 +118,12 @@ export interface CaptureOptions {
   cohort: Cohort;
   protocol: Protocol;
   progress?: (message: string) => void;
+  /**
+   * Opt-in root engine id (#555 E3). When set, words are generated with
+   * `createGenerator({ ...englishConfig, rootEngine })` instead of the module
+   * default. Fidelity probes against committed legacy runs are skipped.
+   */
+  rootEngine?: string;
 }
 
 function validateRunId(id: string): void {
@@ -257,7 +263,10 @@ async function evaluateCorpus(
   return { summary, files };
 }
 
-type GeneratorModule = Pick<typeof GeneratorApi, "createSeededRng" | "generateWord"> & { englishConfig: object };
+type GeneratorModule = Pick<typeof GeneratorApi, "createSeededRng" | "generateWord"> & {
+  englishConfig: object;
+  createGenerator?: typeof GeneratorApi.createGenerator;
+};
 
 /** Load the public API of the checkout being measured, which may be another revision. */
 async function loadGenerator(generatorRoot: string): Promise<GeneratorModule> {
@@ -269,13 +278,40 @@ async function loadGenerator(generatorRoot: string): Promise<GeneratorModule> {
   if (!("englishConfig" in api) || typeof api.englishConfig !== "object" || api.englishConfig === null || Array.isArray(api.englishConfig)) {
     throw invalid("an englishConfig object");
   }
-  return api as GeneratorModule;
+  const module: GeneratorModule = {
+    createSeededRng: api.createSeededRng as GeneratorModule["createSeededRng"],
+    generateWord: api.generateWord as GeneratorModule["generateWord"],
+    englishConfig: api.englishConfig as object,
+  };
+  if ("createGenerator" in api && typeof api.createGenerator === "function") {
+    module.createGenerator = api.createGenerator as typeof GeneratorApi.createGenerator;
+  }
+  return module;
 }
 
-function* generatedDraws(generator: GeneratorModule, profile: Protocol["profiles"][number], seed: number, count: number): Generator<Draw> {
+function wordGenerator(
+  module: GeneratorModule,
+  rootEngine: string | undefined,
+): { generateWord: GeneratorModule["generateWord"] } {
+  if (!rootEngine) return module;
+  if (!module.createGenerator) {
+    throw new Error("Generator checkout must export createGenerator to capture a non-default root engine.");
+  }
+  const config = { ...(module.englishConfig as object), rootEngine };
+  return module.createGenerator(config as Parameters<NonNullable<GeneratorModule["createGenerator"]>>[0]);
+}
+
+function* generatedDraws(
+  generator: GeneratorModule,
+  profile: Protocol["profiles"][number],
+  seed: number,
+  count: number,
+  rootEngine?: string,
+): Generator<Draw> {
   const rand = generator.createSeededRng(seed);
+  const { generateWord } = wordGenerator(generator, rootEngine);
   for (let drawIndex = 0; drawIndex < count; drawIndex++) {
-    yield { profile: profile.id, seed, drawIndex, word: generator.generateWord({ ...profile.options, rand, trace: true }) };
+    yield { profile: profile.id, seed, drawIndex, word: generateWord({ ...profile.options, rand, trace: true }) };
   }
 }
 
@@ -328,7 +364,7 @@ function probeFidelity(generator: GeneratorModule, protocol: Protocol, cohort: C
   const failure = `Fidelity probe failed against committed run ${run.manifest.id} (${basename(run.path)})`;
   for (const profile of protocol.profiles) {
     for (const seed of profile.seeds[cohort]) {
-      for (const draw of generatedDraws(generator, profile, seed, protocol.reviewDrawsPerReplicate)) {
+      for (const draw of generatedDraws(generator, profile, seed, protocol.reviewDrawsPerReplicate, undefined)) {
         const key = drawKey(draw);
         const expected = committed.get(key);
         if (expected === undefined) throw new Error(`${failure}: ${key} is missing from its review samples.`);
@@ -342,9 +378,12 @@ function probeFidelity(generator: GeneratorModule, protocol: Protocol, cohort: C
 }
 
 export async function captureRun(options: CaptureOptions): Promise<RunSummary> {
-  const { root, generatorRoot = root, out, id, cohort, protocol } = options;
+  const { root, generatorRoot = root, out, id, cohort, protocol, rootEngine } = options;
   validateRunId(id);
   validateProtocol(protocol);
+  if (rootEngine !== undefined && (!rootEngine.trim() || /[\r\n]/.test(rootEngine))) {
+    throw new Error("--root-engine must be a nonempty single-line id.");
+  }
   const git = (...args: string[]) => runGit(generatorRoot, ...args);
   const checkout = await realpath(generatorRoot).catch(() => { throw new Error(`The generator root does not exist: ${generatorRoot}`); });
   // Provenance below describes the enclosing repository, so it must be the generator's own checkout.
@@ -353,17 +392,23 @@ export async function captureRun(options: CaptureOptions): Promise<RunSummary> {
   }
   const sources = await captureSources(root, generatorRoot);
   const generatorApi = await loadGenerator(generatorRoot);
+  const effectiveConfig = rootEngine
+    ? { ...(generatorApi.englishConfig as object), rootEngine }
+    : generatorApi.englishConfig;
   const generator: Manifest["generator"] = {
     commit: git("rev-parse", "HEAD"),
     dirty: git("status", "--porcelain", "--", "src").length > 0,
     sourceDigest: digest(sources.generator),
-    effectiveConfig: canonical(generatorApi.englishConfig),
+    effectiveConfig: canonical(effectiveConfig),
     patch: git("diff", "HEAD", "--", "src"),
   };
-  const committedRuns = await matchingCommittedRuns(root, options.committedRuns ?? join(root, "evaluation/quality/baselines"), cohort, protocol, generator);
+  // Committed fidelity baselines describe the default engine only.
+  const committedRuns = rootEngine
+    ? []
+    : await matchingCommittedRuns(root, options.committedRuns ?? join(root, "evaluation/quality/baselines"), cohort, protocol, generator);
   const fidelityProbes = committedRuns.map(run => probeFidelity(generatorApi, protocol, cohort, run));
   const source: DrawSource = async function* (profile, seed) {
-    yield* generatedDraws(generatorApi, profile, seed, protocol.wordsPerReplicate);
+    yield* generatedDraws(generatorApi, profile, seed, protocol.wordsPerReplicate, rootEngine);
   };
   const { summary, files } = await evaluateCorpus(options, sources, source, true);
   if (digest(sources) !== digest(await captureSources(root, generatorRoot))) throw new Error("Source, evaluator, dependencies, or references changed during capture. This run is incomplete.");
