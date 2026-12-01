@@ -1,0 +1,62 @@
+{
+  "engine": "legacy-weighted",
+  "words": 50000,
+  "rimes": 107218,
+  "survived": 69338,
+  "survivalRate": 0.6467011136189819,
+  "wordsWithAnyRewrite": 29632,
+  "wordsWithAnyRewriteRate": 0.59264,
+  "byRootSyllables": {
+    "1": {
+      "rimes": 10710,
+      "survived": 4703,
+      "survivalRate": 0.4391223155929038
+    },
+    "2": {
+      "rimes": 53108,
+      "survived": 34607,
+      "survivalRate": 0.6516344053626573
+    },
+    "3": {
+      "rimes": 26307,
+      "survived": 17597,
+      "survivalRate": 0.6689094157448587
+    },
+    "4": {
+      "rimes": 11876,
+      "survived": 8488,
+      "survivalRate": 0.7147187605254295
+    },
+    "5": {
+      "rimes": 3990,
+      "survived": 2984,
+      "survivalRate": 0.7478696741854637
+    },
+    "6": {
+      "rimes": 1044,
+      "survived": 815,
+      "survivalRate": 0.7806513409961686
+    },
+    "7": {
+      "rimes": 175,
+      "survived": 138,
+      "survivalRate": 0.7885714285714286
+    },
+    "8": {
+      "rimes": 8,
+      "survived": 6,
+      "survivalRate": 0.75
+    }
+  },
+  "repairStagePresenceAmongNucleusRewrites": {
+    "stressedNucleus": {
+      "words": 21471
+    },
+    "rootNucleus": {
+      "words": 21471
+    },
+    "unstressedAlternation": {
+      "words": 17750
+    }
+  }
+}

@@ -1,0 +1,2039 @@
+{
+  "engine": "independent",
+  "overall": {
+    "before": {
+      "draws": 50000,
+      "ineligible": 0,
+      "noPeers": 3,
+      "unigram": {
+        "median": 45.501097293343086,
+        "below10": {
+          "numerator": 6310,
+          "denominator": 49997,
+          "rate": 0.12620757245434727
+        }
+      },
+      "bigram": {
+        "median": 27.932598833441347,
+        "below10": {
+          "numerator": 12193,
+          "denominator": 49997,
+          "rate": 0.2438746324779487
+        }
+      }
+    },
+    "after": {
+      "draws": 50000,
+      "ineligible": 0,
+      "noPeers": 5,
+      "unigram": {
+        "median": 49.460431654676256,
+        "below10": {
+          "numerator": 6163,
+          "denominator": 49995,
+          "rate": 0.12327232723272327
+        }
+      },
+      "bigram": {
+        "median": 32.6241134751773,
+        "below10": {
+          "numerator": 11126,
+          "denominator": 49995,
+          "rate": 0.22254225422542254
+        }
+      }
+    },
+    "delta": {
+      "unigramMedian": 3.9593343613331697,
+      "bigramMedian": 4.691514641735957,
+      "unigramBelow10Rate": -0.002935245221624,
+      "bigramBelow10Rate": -0.021332378252526152
+    }
+  },
+  "rootBuckets": [
+    {
+      "bucket": "1",
+      "before": {
+        "draws": 10710,
+        "ineligible": 0,
+        "noPeers": 0,
+        "unigram": {
+          "median": 57.48846232067709,
+          "below10": {
+            "numerator": 606,
+            "denominator": 10710,
+            "rate": 0.05658263305322129
+          }
+        },
+        "bigram": {
+          "median": 54.39739413680782,
+          "below10": {
+            "numerator": 750,
+            "denominator": 10710,
+            "rate": 0.0700280112044818
+          }
+        }
+      },
+      "after": {
+        "draws": 10710,
+        "ineligible": 0,
+        "noPeers": 0,
+        "unigram": {
+          "median": 57.2355613238157,
+          "below10": {
+            "numerator": 596,
+            "denominator": 10710,
+            "rate": 0.05564892623716153
+          }
+        },
+        "bigram": {
+          "median": 53.807106598984774,
+          "below10": {
+            "numerator": 754,
+            "denominator": 10710,
+            "rate": 0.0704014939309057
+          }
+        }
+      },
+      "delta": {
+        "unigramMedian": -0.2529009968613849,
+        "bigramMedian": -0.5902875378230448,
+        "unigramBelow10Rate": -0.0009337068160597609,
+        "bigramBelow10Rate": 0.00037348272642390157
+      }
+    },
+    {
+      "bucket": "2",
+      "before": {
+        "draws": 26554,
+        "ineligible": 0,
+        "noPeers": 0,
+        "unigram": {
+          "median": 43.805748310383464,
+          "below10": {
+            "numerator": 3579,
+            "denominator": 26554,
+            "rate": 0.13478195375461324
+          }
+        },
+        "bigram": {
+          "median": 26.49868849652867,
+          "below10": {
+            "numerator": 6180,
+            "denominator": 26554,
+            "rate": 0.2327332981848309
+          }
+        }
+      },
+      "after": {
+        "draws": 26554,
+        "ineligible": 0,
+        "noPeers": 0,
+        "unigram": {
+          "median": 51.258194558670425,
+          "below10": {
+            "numerator": 3160,
+            "denominator": 26554,
+            "rate": 0.11900278677412066
+          }
+        },
+        "bigram": {
+          "median": 32.699480697928635,
+          "below10": {
+            "numerator": 5269,
+            "denominator": 26554,
+            "rate": 0.1984258492129246
+          }
+        }
+      },
+      "delta": {
+        "unigramMedian": 7.452446248286961,
+        "bigramMedian": 6.200792201399967,
+        "unigramBelow10Rate": -0.015779166980492587,
+        "bigramBelow10Rate": -0.034307448971906296
+      }
+    },
+    {
+      "bucket": "3",
+      "before": {
+        "draws": 8769,
+        "ineligible": 0,
+        "noPeers": 0,
+        "unigram": {
+          "median": 39.60749330954505,
+          "below10": {
+            "numerator": 1376,
+            "denominator": 8769,
+            "rate": 0.15691641008096704
+          }
+        },
+        "bigram": {
+          "median": 17.00348432055749,
+          "below10": {
+            "numerator": 3173,
+            "denominator": 8769,
+            "rate": 0.36184285551374157
+          }
+        }
+      },
+      "after": {
+        "draws": 8769,
+        "ineligible": 0,
+        "noPeers": 0,
+        "unigram": {
+          "median": 40.81931236283833,
+          "below10": {
+            "numerator": 1415,
+            "denominator": 8769,
+            "rate": 0.16136389554111072
+          }
+        },
+        "bigram": {
+          "median": 20,
+          "below10": {
+            "numerator": 2991,
+            "denominator": 8769,
+            "rate": 0.34108792336640437
+          }
+        }
+      },
+      "delta": {
+        "unigramMedian": 1.2118190532932829,
+        "bigramMedian": 2.99651567944251,
+        "unigramBelow10Rate": 0.004447485460143674,
+        "bigramBelow10Rate": -0.0207549321473372
+      }
+    },
+    {
+      "bucket": "4",
+      "before": {
+        "draws": 2969,
+        "ineligible": 0,
+        "noPeers": 0,
+        "unigram": {
+          "median": 33.09982486865149,
+          "below10": {
+            "numerator": 555,
+            "denominator": 2969,
+            "rate": 0.18693162681037387
+          }
+        },
+        "bigram": {
+          "median": 9.932659932659933,
+          "below10": {
+            "numerator": 1490,
+            "denominator": 2969,
+            "rate": 0.5018524755810037
+          }
+        }
+      },
+      "after": {
+        "draws": 2969,
+        "ineligible": 0,
+        "noPeers": 0,
+        "unigram": {
+          "median": 29.260182876142977,
+          "below10": {
+            "numerator": 689,
+            "denominator": 2969,
+            "rate": 0.23206466823846414
+          }
+        },
+        "bigram": {
+          "median": 9.770114942528735,
+          "below10": {
+            "numerator": 1503,
+            "denominator": 2969,
+            "rate": 0.5062310542270124
+          }
+        }
+      },
+      "delta": {
+        "unigramMedian": -3.8396419925085112,
+        "bigramMedian": -0.16254499013119705,
+        "unigramBelow10Rate": 0.04513304142809027,
+        "bigramBelow10Rate": 0.004378578646008768
+      }
+    },
+    {
+      "bucket": "5+",
+      "before": {
+        "draws": 998,
+        "ineligible": 0,
+        "noPeers": 3,
+        "unigram": {
+          "median": 30.4029304029304,
+          "below10": {
+            "numerator": 194,
+            "denominator": 995,
+            "rate": 0.19497487437185929
+          }
+        },
+        "bigram": {
+          "median": 6.4171122994652405,
+          "below10": {
+            "numerator": 600,
+            "denominator": 995,
+            "rate": 0.6030150753768844
+          }
+        }
+      },
+      "after": {
+        "draws": 998,
+        "ineligible": 0,
+        "noPeers": 5,
+        "unigram": {
+          "median": 22.492401215805472,
+          "below10": {
+            "numerator": 303,
+            "denominator": 993,
+            "rate": 0.30513595166163143
+          }
+        },
+        "bigram": {
+          "median": 5,
+          "below10": {
+            "numerator": 609,
+            "denominator": 993,
+            "rate": 0.6132930513595166
+          }
+        }
+      },
+      "delta": {
+        "unigramMedian": -7.910529187124929,
+        "bigramMedian": -1.4171122994652405,
+        "unigramBelow10Rate": 0.11016107728977215,
+        "bigramBelow10Rate": 0.010277975982632248
+      }
+    }
+  ],
+  "guide": {
+    "before": {
+      "draws": 50000,
+      "projected": 50000,
+      "trigram": {
+        "median": 5.759539236861051,
+        "below10": {
+          "numerator": 29684,
+          "denominator": 49997,
+          "rate": 0.5937156229373762
+        }
+      },
+      "rarePair": {
+        "numerator": 3491,
+        "denominator": 50000,
+        "rate": 0.06982
+      },
+      "realPronunciation": {
+        "numerator": 2603,
+        "denominator": 50000,
+        "rate": 0.05206
+      },
+      "realSpelling": {
+        "numerator": 1719,
+        "denominator": 50000,
+        "rate": 0.03438
+      }
+    },
+    "after": {
+      "draws": 50000,
+      "projected": 50000,
+      "trigram": {
+        "median": 6.020278833967047,
+        "below10": {
+          "numerator": 29261,
+          "denominator": 49995,
+          "rate": 0.5852785278527852
+        }
+      },
+      "rarePair": {
+        "numerator": 3662,
+        "denominator": 50000,
+        "rate": 0.07324
+      },
+      "realPronunciation": {
+        "numerator": 2546,
+        "denominator": 50000,
+        "rate": 0.05092
+      },
+      "realSpelling": {
+        "numerator": 1557,
+        "denominator": 50000,
+        "rate": 0.03114
+      }
+    },
+    "delta": {
+      "trigramMedian": 0.2607395971059958,
+      "trigramBelow10Rate": -0.008437095084591006,
+      "rarePairRate": 0.0034200000000000064,
+      "realPronunciationRate": -0.0011400000000000021,
+      "realSpellingRate": -0.00324,
+      "duplicateSpellingRate": null,
+      "duplicateIpaRate": null
+    }
+  },
+  "outputChanges": {
+    "overall": {
+      "draws": 50000,
+      "any": 49989,
+      "spelling": 49980,
+      "ipa": 49976,
+      "rootSyllables": 0,
+      "selectedAttempt": 25567,
+      "projectedPhones": 49971,
+      "comparableProjections": 50000,
+      "projectionEligibility": 0
+    },
+    "byBeforeRoot": [
+      {
+        "bucket": "1",
+        "draws": 10710,
+        "any": 10701,
+        "spelling": 10694,
+        "ipa": 10689,
+        "rootSyllables": 0,
+        "selectedAttempt": 4967,
+        "projectedPhones": 10686,
+        "comparableProjections": 10710,
+        "projectionEligibility": 0
+      },
+      {
+        "bucket": "2",
+        "draws": 26554,
+        "any": 26553,
+        "spelling": 26551,
+        "ipa": 26552,
+        "rootSyllables": 0,
+        "selectedAttempt": 15421,
+        "projectedPhones": 26550,
+        "comparableProjections": 26554,
+        "projectionEligibility": 0
+      },
+      {
+        "bucket": "3",
+        "draws": 8769,
+        "any": 8768,
+        "spelling": 8768,
+        "ipa": 8768,
+        "rootSyllables": 0,
+        "selectedAttempt": 3668,
+        "projectedPhones": 8768,
+        "comparableProjections": 8769,
+        "projectionEligibility": 0
+      },
+      {
+        "bucket": "4",
+        "draws": 2969,
+        "any": 2969,
+        "spelling": 2969,
+        "ipa": 2969,
+        "rootSyllables": 0,
+        "selectedAttempt": 970,
+        "projectedPhones": 2969,
+        "comparableProjections": 2969,
+        "projectionEligibility": 0
+      },
+      {
+        "bucket": "5+",
+        "draws": 998,
+        "any": 998,
+        "spelling": 998,
+        "ipa": 998,
+        "rootSyllables": 0,
+        "selectedAttempt": 541,
+        "projectedPhones": 998,
+        "comparableProjections": 998,
+        "projectionEligibility": 0
+      }
+    ]
+  },
+  "examples": [
+    {
+      "seed": 69212153,
+      "drawIndex": 0,
+      "bigramDelta": -12.370063654903898,
+      "before": {
+        "spelling": "sontoarm",
+        "ipa": "\u02c8s\u0254n.t\u02b0\u0259\u028arm",
+        "rootSyllables": 2
+      },
+      "after": {
+        "spelling": "feenbank",
+        "ipa": "\u02c8fi:n.b\u0259\u014bk",
+        "rootSyllables": 2
+      }
+    },
+    {
+      "seed": 69212153,
+      "drawIndex": 1,
+      "bigramDelta": -7.020057306590258,
+      "before": {
+        "spelling": "icoaths",
+        "ipa": "\u02c8\u026a.k\u0259\u028a\u03b8s",
+        "rootSyllables": 2
+      },
+      "after": {
+        "spelling": "athufes",
+        "ipa": "\u02c8e\u026a.\u03b8ufs",
+        "rootSyllables": 2
+      }
+    },
+    {
+      "seed": 69212153,
+      "drawIndex": 2,
+      "bigramDelta": 15.478761699064076,
+      "before": {
+        "spelling": "vachowl",
+        "ipa": "\u02c8v\u00e6t\u0283\u02cc\u0259\u028al",
+        "rootSyllables": 2
+      },
+      "after": {
+        "spelling": "radeesh",
+        "ipa": "\u02c8r\u00e6d\u02cci:\u0283",
+        "rootSyllables": 2
+      }
+    },
+    {
+      "seed": 69212153,
+      "drawIndex": 3,
+      "bigramDelta": 2.6109678575860897,
+      "before": {
+        "spelling": "huleying",
+        "ipa": "\u02cch\u028c\u02c8le\u026a.\u026a\u014b",
+        "rootSyllables": 2
+      },
+      "after": {
+        "spelling": "pivaring",
+        "ipa": "\u02c8p\u02b0\u026a.v\u025a.\u026a\u014b",
+        "rootSyllables": 2
+      }
+    },
+    {
+      "seed": 101601885,
+      "drawIndex": 0,
+      "bigramDelta": -6.80094635206855,
+      "before": {
+        "spelling": "insmilled",
+        "ipa": "\u02cc\u026an\u02c8sm\u026ald",
+        "rootSyllables": 1
+      },
+      "after": {
+        "spelling": "insquined",
+        "ipa": "\u02cc\u026an\u02c8skw\u026and",
+        "rootSyllables": 1
+      }
+    },
+    {
+      "seed": 101601885,
+      "drawIndex": 1,
+      "bigramDelta": 27.029557915087068,
+      "before": {
+        "spelling": "cebues",
+        "ipa": "\u02c8s\u025c.buz",
+        "rootSyllables": 2
+      },
+      "after": {
+        "spelling": "gamors",
+        "ipa": "\u02c8ge\u026a.m\u025az",
+        "rootSyllables": 2
+      }
+    },
+    {
+      "seed": 101601885,
+      "drawIndex": 2,
+      "bigramDelta": -0.3323292922755221,
+      "before": {
+        "spelling": "ekerzigimarn",
+        "ipa": "\u02c8\u025b.k\u025a.z\u0259.g\u0259m.\u025an",
+        "rootSyllables": 5
+      },
+      "after": {
+        "spelling": "asieshimunad",
+        "ipa": "\u02c8e\u026a\u02ccsi:.\u0283\u026a.mun.\u0259d",
+        "rootSyllables": 5
+      }
+    },
+    {
+      "seed": 101601885,
+      "drawIndex": 3,
+      "bigramDelta": 50.88607003709312,
+      "before": {
+        "spelling": "mintroulched",
+        "ipa": "\u02c8m\u026an.t\u02b0r\u0259\u028alt\u0283t",
+        "rootSyllables": 2
+      },
+      "after": {
+        "spelling": "chastrinted",
+        "ipa": "\u02c8k\u02b0e\u026a\u02ccstr\u026ant.\u026ad",
+        "rootSyllables": 2
+      }
+    },
+    {
+      "seed": 3921817393,
+      "drawIndex": 0,
+      "bigramDelta": -46.37092949951742,
+      "before": {
+        "spelling": "dear",
+        "ipa": "d\u025br",
+        "rootSyllables": 1
+      },
+      "after": {
+        "spelling": "chede",
+        "ipa": "t\u0283i:d",
+        "rootSyllables": 1
+      }
+    },
+    {
+      "seed": 3921817393,
+      "drawIndex": 1,
+      "bigramDelta": 4.471676462601717,
+      "before": {
+        "spelling": "precepernest",
+        "ipa": "\u02ccp\u02b0ri:\u02c8s\u025c.p\u025an.\u026ast",
+        "rootSyllables": 2
+      },
+      "after": {
+        "spelling": "prebecorlest",
+        "ipa": "\u02ccp\u02b0ri:\u02c8b\u025b.k\u025al.\u026ast",
+        "rootSyllables": 2
+      }
+    },
+    {
+      "seed": 3921817393,
+      "drawIndex": 2,
+      "bigramDelta": -86.25525946704067,
+      "before": {
+        "spelling": "brack",
+        "ipa": "br\u00e6k",
+        "rootSyllables": 1
+      },
+      "after": {
+        "spelling": "fyered",
+        "ipa": "fj\u025at",
+        "rootSyllables": 1
+      }
+    },
+    {
+      "seed": 3921817393,
+      "drawIndex": 3,
+      "bigramDelta": 12.766777749782507,
+      "before": {
+        "spelling": "voardaft",
+        "ipa": "\u02c8v\u0259\u028ar\u02ccd\u00e6ft",
+        "rootSyllables": 2
+      },
+      "after": {
+        "spelling": "rungint",
+        "ipa": "\u02c8r\u028an\u02ccd\u0292a\u026ant",
+        "rootSyllables": 2
+      }
+    },
+    {
+      "seed": 3948943232,
+      "drawIndex": 0,
+      "bigramDelta": 6.702685485826208,
+      "before": {
+        "spelling": "ceddetive",
+        "ipa": "\u02ccs\u025bd\u02c8\u025bt.\u026av",
+        "rootSyllables": 2
+      },
+      "after": {
+        "spelling": "dichoinive",
+        "ipa": "\u02ccd\u026a\u02c8t\u0283\u0254\u026an.\u026av",
+        "rootSyllables": 2
+      }
+    },
+    {
+      "seed": 3948943232,
+      "drawIndex": 1,
+      "bigramDelta": 0,
+      "before": {
+        "spelling": "shrack",
+        "ipa": "\u0283r\u00e6k",
+        "rootSyllables": 1
+      },
+      "after": {
+        "spelling": "crol",
+        "ipa": "k\u02b0r\u0251l",
+        "rootSyllables": 1
+      }
+    },
+    {
+      "seed": 3948943232,
+      "drawIndex": 2,
+      "bigramDelta": -12.37373737373737,
+      "before": {
+        "spelling": "brepirin",
+        "ipa": "\u02c8bri:.p\u02b0\u0259.r\u0259n",
+        "rootSyllables": 3
+      },
+      "after": {
+        "spelling": "snudorlan",
+        "ipa": "\u02c8snu.d\u025a.l\u0259n",
+        "rootSyllables": 3
+      }
+    },
+    {
+      "seed": 3948943232,
+      "drawIndex": 3,
+      "bigramDelta": 1.8237082066869301,
+      "before": {
+        "spelling": "nalelasaisowl",
+        "ipa": "n\u00e6.li:.l\u0259\u02c8\u0292e\u026a.sa\u028al",
+        "rootSyllables": 5
+      },
+      "after": {
+        "spelling": "patimawifich",
+        "ipa": "p\u02b0\u00e6.t\u02b0\u0259.m\u0259\u02c8w\u026a.f\u026at\u0283",
+        "rootSyllables": 5
+      }
+    },
+    {
+      "seed": 2089697863,
+      "drawIndex": 0,
+      "bigramDelta": -42.28456913827656,
+      "before": {
+        "spelling": "mened",
+        "ipa": "mi:nd",
+        "rootSyllables": 1
+      },
+      "after": {
+        "spelling": "meved",
+        "ipa": "m\u025bvd",
+        "rootSyllables": 1
+      }
+    },
+    {
+      "seed": 2089697863,
+      "drawIndex": 1,
+      "bigramDelta": 11.958549222797927,
+      "before": {
+        "spelling": "soclidbeanting",
+        "ipa": "s\u0251\u02c8k\u02b0l\u026ad.bi:nt.\u026a\u014b",
+        "rootSyllables": 3
+      },
+      "after": {
+        "spelling": "hurspipwansing",
+        "ipa": "h\u025a\u02c8sp\u026ap.w\u0259ns.\u026a\u014b",
+        "rootSyllables": 3
+      }
+    },
+    {
+      "seed": 2089697863,
+      "drawIndex": 2,
+      "bigramDelta": -6.574560401918248,
+      "before": {
+        "spelling": "tensborsing",
+        "ipa": "\u02c8t\u02b0\u025bns.b\u025as.\u026a\u014b",
+        "rootSyllables": 2
+      },
+      "after": {
+        "spelling": "ponsdating",
+        "ipa": "\u02c8p\u02b0\u0254nz.d\u00e6t.\u026a\u014b",
+        "rootSyllables": 2
+      }
+    },
+    {
+      "seed": 2089697863,
+      "drawIndex": 3,
+      "bigramDelta": 2.1941489361702127,
+      "before": {
+        "spelling": "humesher",
+        "ipa": "\u02c8hu\u02ccm\u025b\u0283.\u025a",
+        "rootSyllables": 2
+      },
+      "after": {
+        "spelling": "rasouker",
+        "ipa": "\u02c8re\u026a\u02ccsa\u028ak.\u025a",
+        "rootSyllables": 2
+      }
+    }
+  ],
+  "movers": [
+    {
+      "beforeRootBucket": "1",
+      "positive": [
+        {
+          "seed": 2089697863,
+          "drawIndex": 7436,
+          "bigramDelta": 99.65174129353234,
+          "before": {
+            "spelling": "yauves",
+            "ipa": "j\u0254vz",
+            "rootSyllables": 1,
+            "selectedAttempt": 2,
+            "bigram": {
+              "raw": 1.0009638491669164,
+              "percentile": 0
+            }
+          },
+          "after": {
+            "spelling": "dills",
+            "ipa": "d\u026alz",
+            "rootSyllables": 1,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0431043738623256,
+              "percentile": 99.65174129353234
+            }
+          }
+        },
+        {
+          "seed": 3921817393,
+          "drawIndex": 9693,
+          "bigramDelta": 95.82366589327147,
+          "before": {
+            "spelling": "foon",
+            "ipa": "f\u028an",
+            "rootSyllables": 1,
+            "selectedAttempt": 1,
+            "bigram": {
+              "raw": 1.0009572568569842,
+              "percentile": 4.176334106728539
+            }
+          },
+          "after": {
+            "spelling": "riss",
+            "ipa": "r\u026as",
+            "rootSyllables": 1,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.037144099626564,
+              "percentile": 100
+            }
+          }
+        },
+        {
+          "seed": 3921817393,
+          "drawIndex": 814,
+          "bigramDelta": 94.42850486770152,
+          "before": {
+            "spelling": "fure",
+            "ipa": "fur",
+            "rootSyllables": 1,
+            "selectedAttempt": 2,
+            "bigram": {
+              "raw": 1.0007099056392883,
+              "percentile": 5.32994923857868
+            }
+          },
+          "after": {
+            "spelling": "dive",
+            "ipa": "d\u026av",
+            "rootSyllables": 1,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0331712080536137,
+              "percentile": 99.7584541062802
+            }
+          }
+        },
+        {
+          "seed": 101601885,
+          "drawIndex": 2841,
+          "bigramDelta": 91.56732117812062,
+          "before": {
+            "spelling": "twaish",
+            "ipa": "t\u02b0we\u026a\u0283",
+            "rootSyllables": 1,
+            "selectedAttempt": 1,
+            "bigram": {
+              "raw": 1.0026322284678133,
+              "percentile": 4.193548387096774
+            }
+          },
+          "after": {
+            "spelling": "pron",
+            "ipa": "p\u02b0r\u0251n",
+            "rootSyllables": 1,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.029066784539593,
+              "percentile": 95.76086956521739
+            }
+          }
+        },
+        {
+          "seed": 101601885,
+          "drawIndex": 8778,
+          "bigramDelta": 91.37055837563452,
+          "before": {
+            "spelling": "poop",
+            "ipa": "p\u028ap",
+            "rootSyllables": 1,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.000925815542438,
+              "percentile": 7.106598984771574
+            }
+          },
+          "after": {
+            "spelling": "liss",
+            "ipa": "l\u026as",
+            "rootSyllables": 1,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.027672277054165,
+              "percentile": 98.4771573604061
+            }
+          }
+        }
+      ],
+      "negative": [
+        {
+          "seed": 3948943232,
+          "drawIndex": 6851,
+          "bigramDelta": -98.79414403392872,
+          "before": {
+            "spelling": "sossed",
+            "ipa": "s\u028cst",
+            "rootSyllables": 1,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0436093959351165,
+              "percentile": 99.59016393442623
+            }
+          },
+          "after": {
+            "spelling": "choched",
+            "ipa": "t\u0283\u028ct\u0283t",
+            "rootSyllables": 1,
+            "selectedAttempt": 1,
+            "bigram": {
+              "raw": 1.001511018153526,
+              "percentile": 0.7960199004975125
+            }
+          }
+        },
+        {
+          "seed": 3948943232,
+          "drawIndex": 1088,
+          "bigramDelta": -98.60169216237962,
+          "before": {
+            "spelling": "ins",
+            "ipa": "\u026anz",
+            "rootSyllables": 1,
+            "selectedAttempt": 5,
+            "bigram": {
+              "raw": 1.03064023424372,
+              "percentile": 99.00249376558604
+            }
+          },
+          "after": {
+            "spelling": "urshes",
+            "ipa": "\u02c8\u025a\u0283.\u026az",
+            "rootSyllables": 1,
+            "selectedAttempt": 1,
+            "bigram": {
+              "raw": 1.0012336823985082,
+              "percentile": 0.40080160320641284
+            }
+          }
+        },
+        {
+          "seed": 101601885,
+          "drawIndex": 5486,
+          "bigramDelta": -98.16810344827586,
+          "before": {
+            "spelling": "lists",
+            "ipa": "l\u026asts",
+            "rootSyllables": 1,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0617089478974253,
+              "percentile": 99.60488505747126
+            }
+          },
+          "after": {
+            "spelling": "soolves",
+            "ipa": "s\u028alvz",
+            "rootSyllables": 1,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0040672917136444,
+              "percentile": 1.4367816091954022
+            }
+          }
+        },
+        {
+          "seed": 3921817393,
+          "drawIndex": 1458,
+          "bigramDelta": -96.33620689655173,
+          "before": {
+            "spelling": "dists",
+            "ipa": "d\u026asts",
+            "rootSyllables": 1,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.084749836061513,
+              "percentile": 100
+            }
+          },
+          "after": {
+            "spelling": "shilfs",
+            "ipa": "\u0283a\u026alfs",
+            "rootSyllables": 1,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.005502569623472,
+              "percentile": 3.663793103448276
+            }
+          }
+        },
+        {
+          "seed": 3948943232,
+          "drawIndex": 9345,
+          "bigramDelta": -96.29629629629629,
+          "before": {
+            "spelling": "eck",
+            "ipa": "\u025bk",
+            "rootSyllables": 1,
+            "selectedAttempt": 3,
+            "bigram": {
+              "raw": 1.005125269212944,
+              "percentile": 96.29629629629629
+            }
+          },
+          "after": {
+            "spelling": "oach",
+            "ipa": "\u0259\u028at\u0283",
+            "rootSyllables": 1,
+            "selectedAttempt": 3,
+            "bigram": {
+              "raw": 1,
+              "percentile": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "beforeRootBucket": "2",
+      "positive": [
+        {
+          "seed": 69212153,
+          "drawIndex": 1396,
+          "bigramDelta": 99.79064817140224,
+          "before": {
+            "spelling": "ilsdurch",
+            "ipa": "\u02c8\u026als.d\u028art\u0283",
+            "rootSyllables": 2,
+            "selectedAttempt": 3,
+            "bigram": {
+              "raw": 1.005229697843614,
+              "percentile": 0.06997900629811056
+            }
+          },
+          "after": {
+            "spelling": "instolk",
+            "ipa": "\u02c8\u026an\u02ccst\u028clk",
+            "rootSyllables": 2,
+            "selectedAttempt": 4,
+            "bigram": {
+              "raw": 1.1117366731723854,
+              "percentile": 99.86062717770035
+            }
+          }
+        },
+        {
+          "seed": 3948943232,
+          "drawIndex": 9681,
+          "bigramDelta": 98.73317974100281,
+          "before": {
+            "spelling": "atho",
+            "ipa": "\u00e6\u02c8\u00f0\u0259\u028a",
+            "rootSyllables": 2,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1,
+              "percentile": 0.12468827930174564
+            }
+          },
+          "after": {
+            "spelling": "innor",
+            "ipa": "\u02c8\u026an.\u025a",
+            "rootSyllables": 2,
+            "selectedAttempt": 6,
+            "bigram": {
+              "raw": 1.032805749706096,
+              "percentile": 98.85786802030456
+            }
+          }
+        },
+        {
+          "seed": 3948943232,
+          "drawIndex": 4550,
+          "bigramDelta": 98.73096446700507,
+          "before": {
+            "spelling": "oango",
+            "ipa": "\u02c8\u0259\u028a\u014b\u02cc\u0259\u028a",
+            "rootSyllables": 2,
+            "selectedAttempt": 5,
+            "bigram": {
+              "raw": 1,
+              "percentile": 0.12690355329949238
+            }
+          },
+          "after": {
+            "spelling": "innor",
+            "ipa": "\u02c8\u026an.\u025a",
+            "rootSyllables": 2,
+            "selectedAttempt": 11,
+            "bigram": {
+              "raw": 1.032805749706096,
+              "percentile": 98.85786802030456
+            }
+          }
+        },
+        {
+          "seed": 3948943232,
+          "drawIndex": 7901,
+          "bigramDelta": 98.40796019900498,
+          "before": {
+            "spelling": "muzue",
+            "ipa": "\u02c8m\u028a\u02cczu",
+            "rootSyllables": 2,
+            "selectedAttempt": 3,
+            "bigram": {
+              "raw": 1.0004529290814406,
+              "percentile": 0.09950248756218906
+            }
+          },
+          "after": {
+            "spelling": "direy",
+            "ipa": "\u02c8d\u026a\u02ccre\u026a",
+            "rootSyllables": 2,
+            "selectedAttempt": 3,
+            "bigram": {
+              "raw": 1.0371073435926301,
+              "percentile": 98.50746268656717
+            }
+          }
+        },
+        {
+          "seed": 69212153,
+          "drawIndex": 6846,
+          "bigramDelta": 98.39048285514345,
+          "before": {
+            "spelling": "mefoamps",
+            "ipa": "\u02c8mi:\u02ccf\u0259\u028amps",
+            "rootSyllables": 2,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0082201738761263,
+              "percentile": 0.7697690692792163
+            }
+          },
+          "after": {
+            "spelling": "digants",
+            "ipa": "\u02c8d\u026a.g\u0259nts",
+            "rootSyllables": 2,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0955185848802278,
+              "percentile": 99.16025192442267
+            }
+          }
+        }
+      ],
+      "negative": [
+        {
+          "seed": 3948943232,
+          "drawIndex": 2360,
+          "bigramDelta": -99.31224923049771,
+          "before": {
+            "spelling": "inna",
+            "ipa": "\u02c8\u026an.\u0259",
+            "rootSyllables": 2,
+            "selectedAttempt": 10,
+            "bigram": {
+              "raw": 1.0350593075784469,
+              "percentile": 99.77628635346755
+            }
+          },
+          "after": {
+            "spelling": "oshoy",
+            "ipa": "\u02c8\u0259\u028a\u02cc\u0283\u0254\u026a",
+            "rootSyllables": 2,
+            "selectedAttempt": 17,
+            "bigram": {
+              "raw": 1.0002187585452558,
+              "percentile": 0.46403712296983757
+            }
+          }
+        },
+        {
+          "seed": 101601885,
+          "drawIndex": 6560,
+          "bigramDelta": -98.05832152338988,
+          "before": {
+            "spelling": "connures",
+            "ipa": "\u02c8k\u02b0\u028cn.\u025az",
+            "rootSyllables": 2,
+            "selectedAttempt": 2,
+            "bigram": {
+              "raw": 1.055328948488409,
+              "percentile": 98.48812095032397
+            }
+          },
+          "after": {
+            "spelling": "gesheys",
+            "ipa": "\u02c8d\u0292i:\u02cc\u0283e\u026az",
+            "rootSyllables": 2,
+            "selectedAttempt": 3,
+            "bigram": {
+              "raw": 1.002716082419221,
+              "percentile": 0.4297994269340974
+            }
+          }
+        },
+        {
+          "seed": 69212153,
+          "drawIndex": 1837,
+          "bigramDelta": -98.05438977728227,
+          "before": {
+            "spelling": "cintoll",
+            "ipa": "\u02c8s\u026an\u02cct\u02b0\u028cl",
+            "rootSyllables": 2,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0781851947708292,
+              "percentile": 98.96171317326412
+            }
+          },
+          "after": {
+            "spelling": "hoinrat",
+            "ipa": "\u02c8h\u0254\u026an\u02ccr\u00e6t",
+            "rootSyllables": 2,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0045857940555905,
+              "percentile": 0.9073233959818535
+            }
+          }
+        },
+        {
+          "seed": 3948943232,
+          "drawIndex": 4118,
+          "bigramDelta": -97.7023213501086,
+          "before": {
+            "spelling": "rannon",
+            "ipa": "\u02c8r\u00e6n\u02cc\u028cn",
+            "rootSyllables": 2,
+            "selectedAttempt": 1,
+            "bigram": {
+              "raw": 1.0577672648853582,
+              "percentile": 98.78223495702005
+            }
+          },
+          "after": {
+            "spelling": "duguir",
+            "ipa": "\u02ccd\u028ag\u02c8\u026ar",
+            "rootSyllables": 2,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.003030253795542,
+              "percentile": 1.079913606911447
+            }
+          }
+        },
+        {
+          "seed": 3948943232,
+          "drawIndex": 1136,
+          "bigramDelta": -97.27660388567517,
+          "before": {
+            "spelling": "maroll",
+            "ipa": "\u02c8m\u0251\u02ccr\u028cl",
+            "rootSyllables": 2,
+            "selectedAttempt": 2,
+            "bigram": {
+              "raw": 1.064685048194249,
+              "percentile": 99.58041958041959
+            }
+          },
+          "after": {
+            "spelling": "camake",
+            "ipa": "\u02c8k\u02b0e\u026am\u02cce\u026ak",
+            "rootSyllables": 2,
+            "selectedAttempt": 1,
+            "bigram": {
+              "raw": 1.0044319201556267,
+              "percentile": 2.3038156947444204
+            }
+          }
+        }
+      ]
+    },
+    {
+      "beforeRootBucket": "3",
+      "positive": [
+        {
+          "seed": 3948943232,
+          "drawIndex": 6412,
+          "bigramDelta": 99.20544532303278,
+          "before": {
+            "spelling": "teafirhead",
+            "ipa": "\u02c8t\u02b0i:f.\u026ar.hi:d",
+            "rootSyllables": 3,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.007889502407457,
+              "percentile": 0.08090614886731391
+            }
+          },
+          "after": {
+            "spelling": "tockentan",
+            "ipa": "\u02c8t\u02b0\u0254k.\u0259n.t\u0259n",
+            "rootSyllables": 3,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.1235428086489088,
+              "percentile": 99.28635147190009
+            }
+          }
+        },
+        {
+          "seed": 69212153,
+          "drawIndex": 7428,
+          "bigramDelta": 98.18152456360994,
+          "before": {
+            "spelling": "yimurul",
+            "ipa": "\u02c8j\u026am.u.r\u028al",
+            "rootSyllables": 3,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.007013588172334,
+              "percentile": 0.4198740377886634
+            }
+          },
+          "after": {
+            "spelling": "kinninal",
+            "ipa": "\u02c8k\u02b0\u026an.\u0259.n\u0259l",
+            "rootSyllables": 3,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0939680490140475,
+              "percentile": 98.6013986013986
+            }
+          }
+        },
+        {
+          "seed": 3948943232,
+          "drawIndex": 607,
+          "bigramDelta": 97.09542724475297,
+          "before": {
+            "spelling": "buginlut",
+            "ipa": "b\u0259\u02c8\u0292\u026an\u02ccl\u028at",
+            "rootSyllables": 3,
+            "selectedAttempt": 3,
+            "bigram": {
+              "raw": 1.010870217508478,
+              "percentile": 0.6244424620874219
+            }
+          },
+          "after": {
+            "spelling": "dinnarlan",
+            "ipa": "\u02c8d\u026an.\u0259r.l\u0259n",
+            "rootSyllables": 3,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.112234966354132,
+              "percentile": 97.71986970684038
+            }
+          }
+        },
+        {
+          "seed": 101601885,
+          "drawIndex": 3813,
+          "bigramDelta": 96.5926912995317,
+          "before": {
+            "spelling": "geblibeage",
+            "ipa": "\u02c8g\u025b.bl\u0259.bi:d\u0292",
+            "rootSyllables": 3,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0150374839575447,
+              "percentile": 2.1043771043771042
+            }
+          },
+          "after": {
+            "spelling": "chistitol",
+            "ipa": "\u02c8t\u0283\u026a.st\u0259.t\u0259l",
+            "rootSyllables": 3,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.1183307537594454,
+              "percentile": 98.6970684039088
+            }
+          }
+        },
+        {
+          "seed": 3921817393,
+          "drawIndex": 4477,
+          "bigramDelta": 96.3704588094832,
+          "before": {
+            "spelling": "meyimed",
+            "ipa": "\u02c8m\u025b.j\u026a\u02ccm\u025bd",
+            "rootSyllables": 3,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0092039180706793,
+              "percentile": 1.6783216783216783
+            }
+          },
+          "after": {
+            "spelling": "dolitan",
+            "ipa": "\u02c8d\u028c.l\u0259.t\u0259n",
+            "rootSyllables": 3,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0888925026921659,
+              "percentile": 98.04878048780488
+            }
+          }
+        }
+      ],
+      "negative": [
+        {
+          "seed": 3948943232,
+          "drawIndex": 2169,
+          "bigramDelta": -98.59139580067496,
+          "before": {
+            "spelling": "rickilan",
+            "ipa": "\u02c8r\u026ak.s\u0259.l\u0259n",
+            "rootSyllables": 3,
+            "selectedAttempt": 1,
+            "bigram": {
+              "raw": 1.1360130666267199,
+              "percentile": 99.64317573595004
+            }
+          },
+          "after": {
+            "spelling": "dacshorlan",
+            "ipa": "\u02c8d\u0251k.\u0283\u025a\u02ccl\u00e6n",
+            "rootSyllables": 3,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0135769091616111,
+              "percentile": 1.051779935275081
+            }
+          }
+        },
+        {
+          "seed": 69212153,
+          "drawIndex": 6812,
+          "bigramDelta": -96.25585145523148,
+          "before": {
+            "spelling": "soflenton",
+            "ipa": "\u02c8s\u028cf.l\u0259n.t\u0259n",
+            "rootSyllables": 3,
+            "selectedAttempt": 4,
+            "bigram": {
+              "raw": 1.1488485377804154,
+              "percentile": 98.46335697399527
+            }
+          },
+          "after": {
+            "spelling": "henkoonlop",
+            "ipa": "h\u026a\u014bk\u02c8un.l\u0259p",
+            "rootSyllables": 3,
+            "selectedAttempt": 1,
+            "bigram": {
+              "raw": 1.0249603655099888,
+              "percentile": 2.207505518763797
+            }
+          }
+        },
+        {
+          "seed": 2089697863,
+          "drawIndex": 7236,
+          "bigramDelta": -92.89198606271778,
+          "before": {
+            "spelling": "innozans",
+            "ipa": "\u02cc\u026a\u02c8n\u028c.z\u0259nz",
+            "rootSyllables": 3,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0765538527271385,
+              "percentile": 92.89198606271778
+            }
+          },
+          "after": {
+            "spelling": "isseazoafs",
+            "ipa": "\u026a\u02c8s\u025b\u02ccz\u0259\u028afs",
+            "rootSyllables": 3,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0026865321110354,
+              "percentile": 0
+            }
+          }
+        },
+        {
+          "seed": 2089697863,
+          "drawIndex": 8619,
+          "bigramDelta": -91.20990089709267,
+          "before": {
+            "spelling": "nipnilman",
+            "ipa": "\u02c8n\u026ap.n\u0259l.m\u0259n",
+            "rootSyllables": 3,
+            "selectedAttempt": 3,
+            "bigram": {
+              "raw": 1.1306416924200442,
+              "percentile": 92.27373068432671
+            }
+          },
+          "after": {
+            "spelling": "carsfofach",
+            "ipa": "\u02c8k\u02b0\u00e6rs.f\u0254.f\u0259t\u0283",
+            "rootSyllables": 3,
+            "selectedAttempt": 1,
+            "bigram": {
+              "raw": 1.0163843960661634,
+              "percentile": 1.0638297872340425
+            }
+          }
+        },
+        {
+          "seed": 3948943232,
+          "drawIndex": 5320,
+          "bigramDelta": -90.28717596678761,
+          "before": {
+            "spelling": "sticaishan",
+            "ipa": "\u02c8st\u026a\u02cck\u02b0e\u026a\u0283.\u0259n",
+            "rootSyllables": 3,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0977284028610326,
+              "percentile": 92.47572815533981
+            }
+          },
+          "after": {
+            "spelling": "plowvurin",
+            "ipa": "\u02c8p\u02b0l\u0259\u028a.vur\u02cc\u026an",
+            "rootSyllables": 3,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0154413600331607,
+              "percentile": 2.1885521885521886
+            }
+          }
+        }
+      ]
+    },
+    {
+      "beforeRootBucket": "4",
+      "positive": [
+        {
+          "seed": 69212153,
+          "drawIndex": 6534,
+          "bigramDelta": 98.93617021276596,
+          "before": {
+            "spelling": "eanziromear",
+            "ipa": "\u02c8i:n.z\u026a.r\u0251m.i:r",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0062780052725706,
+              "percentile": 0
+            }
+          },
+          "after": {
+            "spelling": "icsuliman",
+            "ipa": "\u02c8\u026ak.s\u0259.l\u0259m.\u0259n",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.1550309029140813,
+              "percentile": 98.93617021276596
+            }
+          }
+        },
+        {
+          "seed": 101601885,
+          "drawIndex": 6,
+          "bigramDelta": 97.39952718676123,
+          "before": {
+            "spelling": "heribbipoak",
+            "ipa": "hi:\u02c8r\u026ab.\u0259p.\u0259\u028ak",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0179473811777282,
+              "percentile": 1.5366430260047281
+            }
+          },
+          "after": {
+            "spelling": "ranolonin",
+            "ipa": "r\u0259\u02c8n\u0259\u028al.\u0259n.\u0259n",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.1572195159403948,
+              "percentile": 98.93617021276596
+            }
+          }
+        },
+        {
+          "seed": 3948943232,
+          "drawIndex": 1093,
+          "bigramDelta": 97.24274801175079,
+          "before": {
+            "spelling": "azzifaikit",
+            "ipa": "\u0259\u02c8z\u026a.fe\u026a.k\u026at",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0115546590022582,
+              "percentile": 0.8028545941123997
+            }
+          },
+          "after": {
+            "spelling": "inolulol",
+            "ipa": "\u026a\u02c8n\u0254.l\u0259.l\u0259l",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.113348965980351,
+              "percentile": 98.0456026058632
+            }
+          }
+        },
+        {
+          "seed": 3921817393,
+          "drawIndex": 4843,
+          "bigramDelta": 87.08711020444821,
+          "before": {
+            "spelling": "blobersileet",
+            "ipa": "\u02c8bl\u0251b.\u025a\u02ccs\u026a.li:t",
+            "rootSyllables": 4,
+            "selectedAttempt": 2,
+            "bigram": {
+              "raw": 1.0468956768806776,
+              "percentile": 9.982486865148863
+            }
+          },
+          "after": {
+            "spelling": "stilennonan",
+            "ipa": "st\u026a.l\u026a\u02c8n\u028c.n\u0259n",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.1966668548535342,
+              "percentile": 97.06959706959707
+            }
+          }
+        },
+        {
+          "seed": 101601885,
+          "drawIndex": 2026,
+          "bigramDelta": 86.58206154087539,
+          "before": {
+            "spelling": "vaferickeels",
+            "ipa": "v\u0251.f\u0259r\u02c8\u026ak.i:lz",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.023127619375046,
+              "percentile": 0.7326007326007326
+            }
+          },
+          "after": {
+            "spelling": "reminownens",
+            "ipa": "ri:.m\u0259n\u02c8\u0259\u028an.\u0259nz",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.1631225441875743,
+              "percentile": 87.31466227347612
+            }
+          }
+        }
+      ],
+      "negative": [
+        {
+          "seed": 3921817393,
+          "drawIndex": 3706,
+          "bigramDelta": -89.7927414245633,
+          "before": {
+            "spelling": "monittilan",
+            "ipa": "\u02c8m\u028c.n\u0259\u02cct\u02b0\u026al.\u0259n",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.1438249631315898,
+              "percentile": 96.0919540229885
+            }
+          },
+          "after": {
+            "spelling": "doporterlive",
+            "ipa": "\u02c8d\u0259\u028a.p\u02b0\u025a.t\u02b0\u025al.\u026av",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0350254882495635,
+              "percentile": 6.299212598425197
+            }
+          }
+        },
+        {
+          "seed": 101601885,
+          "drawIndex": 4482,
+          "bigramDelta": -88.20797234782738,
+          "before": {
+            "spelling": "lorannital",
+            "ipa": "\u02c8l\u0254r.\u0259\u02ccn\u026a.t\u02b0\u0259l",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.1240862873214639,
+              "percentile": 89.20134983127109
+            }
+          },
+          "after": {
+            "spelling": "senishipang",
+            "ipa": "\u02c8si:n.\u0259\u02cc\u0283\u026a.p\u02b0\u0259\u014b",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0192316865377926,
+              "percentile": 0.9933774834437086
+            }
+          }
+        },
+        {
+          "seed": 3948943232,
+          "drawIndex": 6443,
+          "bigramDelta": -87.11583924349881,
+          "before": {
+            "spelling": "songanican",
+            "ipa": "\u02c8s\u0251\u014b.\u0259.n\u026a.k\u02b0\u0259n",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.1281456494884816,
+              "percentile": 91.01654846335697
+            }
+          },
+          "after": {
+            "spelling": "heeqifavip",
+            "ipa": "\u02c8hi:k.\u0259.f\u00e6.v\u026ap",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0256076154582294,
+              "percentile": 3.900709219858156
+            }
+          }
+        },
+        {
+          "seed": 69212153,
+          "drawIndex": 2936,
+          "bigramDelta": -85.83732497014032,
+          "before": {
+            "spelling": "worennodin",
+            "ipa": "w\u0254\u02c8r\u025bn.\u0259.d\u0259n",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.1171290248535288,
+              "percentile": 86.38920134983127
+            }
+          },
+          "after": {
+            "spelling": "cakimiring",
+            "ipa": "\u02c8k\u02b0e\u026a.k\u02b0\u026am.\u0259.ra\u026a\u014b",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0156967552781868,
+              "percentile": 0.5518763796909493
+            }
+          }
+        },
+        {
+          "seed": 2089697863,
+          "drawIndex": 5182,
+          "bigramDelta": -85.46099290780141,
+          "before": {
+            "spelling": "hiliteton",
+            "ipa": "\u02c8h\u026a.l\u0259t\u02cc\u025b.t\u02b0\u0259n",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.1238744636984062,
+              "percentile": 88.88888888888889
+            }
+          },
+          "after": {
+            "spelling": "mirilasude",
+            "ipa": "\u02c8m\u026a\u02ccr\u026al.\u0251.sud",
+            "rootSyllables": 4,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0251675130296136,
+              "percentile": 3.4278959810874703
+            }
+          }
+        }
+      ]
+    },
+    {
+      "beforeRootBucket": "5+",
+      "positive": [
+        {
+          "seed": 3921817393,
+          "drawIndex": 4263,
+          "bigramDelta": 90.96907216494846,
+          "before": {
+            "spelling": "yitarrecropoly",
+            "ipa": "j\u026a.t\u0259\u02c8r\u025bk.r\u0259.p\u02b0\u0259\u028a.li:",
+            "rootSyllables": 5,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0944372986497244,
+              "percentile": 8
+            }
+          },
+          "after": {
+            "spelling": "cadofamshonaly",
+            "ipa": "\u02c8k\u02b0\u0251.d\u0259.f\u0259m.\u0283\u0259.n\u0259.li:",
+            "rootSyllables": 5,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.309940753395163,
+              "percentile": 98.96907216494846
+            }
+          }
+        },
+        {
+          "seed": 3921817393,
+          "drawIndex": 1022,
+          "bigramDelta": 79.06976744186046,
+          "before": {
+            "spelling": "obitinidebekin",
+            "ipa": "\u028c.b\u026a\u02c8t\u02b0a\u026an.\u026a.d\u0259b.\u0259.k\u02b0\u026an",
+            "rootSyllables": 7,
+            "selectedAttempt": 3,
+            "bigram": {
+              "raw": 1.0527898629848242,
+              "percentile": 0
+            }
+          },
+          "after": {
+            "spelling": "ohekiredatinon",
+            "ipa": "\u0259\u028a.h\u025b\u02cck\u02b0a\u026ar.\u025b\u02c8d\u0251.t\u02b0\u0259n.\u0259n",
+            "rootSyllables": 7,
+            "selectedAttempt": 8,
+            "bigram": {
+              "raw": 1.2572897329581396,
+              "percentile": 79.06976744186046
+            }
+          }
+        },
+        {
+          "seed": 3948943232,
+          "drawIndex": 6912,
+          "bigramDelta": 79.0014164305949,
+          "before": {
+            "spelling": "irirritsitac",
+            "ipa": "\u026a.r\u0259\u02c8r\u026ats.\u026a.t\u0259k",
+            "rootSyllables": 5,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0589431622224814,
+              "percentile": 8.498583569405099
+            }
+          },
+          "after": {
+            "spelling": "alizintiben",
+            "ipa": "\u0259.l\u0259.z\u0259nt\u02c8\u026a.b\u0259n",
+            "rootSyllables": 5,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.1970117460574554,
+              "percentile": 87.5
+            }
+          }
+        },
+        {
+          "seed": 69212153,
+          "drawIndex": 4820,
+          "bigramDelta": 75,
+          "before": {
+            "spelling": "operelwinimeent",
+            "ipa": "\u02c8\u0259\u028ap.\u025br\u02cc\u025c.l\u0259.w\u026an.\u0259m.i:nt",
+            "rootSyllables": 7,
+            "selectedAttempt": 2,
+            "bigram": {
+              "raw": 1.0581876066504292,
+              "percentile": 0
+            }
+          },
+          "after": {
+            "spelling": "orabiratacibont",
+            "ipa": "\u02c8\u0254r.\u0251\u02ccb\u026a.r\u00e6.t\u0259.s\u026a.b\u0259nt",
+            "rootSyllables": 7,
+            "selectedAttempt": 17,
+            "bigram": {
+              "raw": 1.2076433468615653,
+              "percentile": 75
+            }
+          }
+        },
+        {
+          "seed": 2089697863,
+          "drawIndex": 3470,
+          "bigramDelta": 75,
+          "before": {
+            "spelling": "gapivocsapoutness",
+            "ipa": "\u02c8ge\u026a.p\u0259.v\u0259k.s\u00e6.pa\u028at.n\u0259s",
+            "rootSyllables": 5,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0435927900286717,
+              "percentile": 0
+            }
+          },
+          "after": {
+            "spelling": "dinnicanitcanness",
+            "ipa": "\u02c8d\u026a\u02ccn\u026a.k\u0259.n\u026at.k\u0259n.n\u0259s",
+            "rootSyllables": 5,
+            "selectedAttempt": 1,
+            "bigram": {
+              "raw": 1.2377756407323774,
+              "percentile": 75
+            }
+          }
+        }
+      ],
+      "negative": [
+        {
+          "seed": 3948943232,
+          "drawIndex": 590,
+          "bigramDelta": -100,
+          "before": {
+            "spelling": "saptaplisulenonsy",
+            "ipa": "\u02c8s\u0251p.t\u0259p\u02ccl\u026a.s\u028c.l\u0259n.\u0259n.si:",
+            "rootSyllables": 7,
+            "selectedAttempt": 9,
+            "bigram": {
+              "raw": 1.3236573356438948,
+              "percentile": 100
+            }
+          },
+          "after": {
+            "spelling": "mwirbegrerilbatha",
+            "ipa": "\u02c8m\u026a.w\u0259r.b\u026a.gr\u025b.r\u0259l.b\u0251.\u00f0\u0251",
+            "rootSyllables": 7,
+            "selectedAttempt": 8,
+            "bigram": {
+              "raw": 1.1238880773714353,
+              "percentile": 0
+            }
+          }
+        },
+        {
+          "seed": 69212153,
+          "drawIndex": 597,
+          "bigramDelta": -87.38140417457306,
+          "before": {
+            "spelling": "relikinenanisa",
+            "ipa": "ri:.l\u0259\u02cck\u02b0\u026an.\u0259n.\u0259n\u02c8\u026az.\u0259",
+            "rootSyllables": 7,
+            "selectedAttempt": 11,
+            "bigram": {
+              "raw": 1.276485300828247,
+              "percentile": 90.3225806451613
+            }
+          },
+          "after": {
+            "spelling": "pemmasakidetiba",
+            "ipa": "\u02c8p\u02b0\u025bm.\u0259\u02ccs\u0251k.\u026ad.\u025b.t\u02b0\u0259.b\u0259",
+            "rootSyllables": 7,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.062867568089638,
+              "percentile": 2.9411764705882355
+            }
+          }
+        },
+        {
+          "seed": 3948943232,
+          "drawIndex": 8367,
+          "bigramDelta": -77.77777777777777,
+          "before": {
+            "spelling": "brotapontenvising",
+            "ipa": "\u02c8br\u028c.t\u02b0\u0259.p\u0259n.t\u0259n.v\u026az.\u026a\u014b",
+            "rootSyllables": 5,
+            "selectedAttempt": 3,
+            "bigram": {
+              "raw": 1.2953736456332248,
+              "percentile": 77.77777777777777
+            }
+          },
+          "after": {
+            "spelling": "slipestasaltibing",
+            "ipa": "\u02ccsl\u026a.p\u026ast\u02c8\u0251.s\u0259l.ta\u026ab.\u026a\u014b",
+            "rootSyllables": 5,
+            "selectedAttempt": 2,
+            "bigram": {
+              "raw": 1.1321464262512047,
+              "percentile": 0
+            }
+          }
+        },
+        {
+          "seed": 101601885,
+          "drawIndex": 733,
+          "bigramDelta": -75,
+          "before": {
+            "spelling": "urvenitarilons",
+            "ipa": "\u02c8\u025a.v\u0259\u02ccn\u026a.t\u02b0\u00e6.r\u0259.l\u0259nz",
+            "rootSyllables": 6,
+            "selectedAttempt": 1,
+            "bigram": {
+              "raw": 1.2417457732871973,
+              "percentile": 76
+            }
+          },
+          "after": {
+            "spelling": "wufegginamics",
+            "ipa": "\u028c.wu.f\u025b\u02c8g\u026an.\u00e6m.\u026aks",
+            "rootSyllables": 6,
+            "selectedAttempt": 3,
+            "bigram": {
+              "raw": 1.033016032152019,
+              "percentile": 1
+            }
+          }
+        },
+        {
+          "seed": 101601885,
+          "drawIndex": 6302,
+          "bigramDelta": -73.93617021276596,
+          "before": {
+            "spelling": "eddofotilcan",
+            "ipa": "\u02c8\u025bd.\u0259.f\u0259.t\u026al.k\u0259n",
+            "rootSyllables": 5,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.158942709734216,
+              "percentile": 73.93617021276596
+            }
+          },
+          "after": {
+            "spelling": "ilasosharyim",
+            "ipa": "\u02c8a\u026al\u02cc\u00e6.s\u0259.\u0283\u00e6r.j\u026am",
+            "rootSyllables": 5,
+            "selectedAttempt": 0,
+            "bigram": {
+              "raw": 1.0197230786435487,
+              "percentile": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -96,6 +96,7 @@ import {
   getRootEngineFactory,
 } from "./engines/registry.js";
 import "./engines/legacy-weighted-factory.js";
+import "./engines/independent.js";
 
 // ---------------------------------------------------------------------------
 // Runtime: pre-computed data derived from a LanguageConfig
