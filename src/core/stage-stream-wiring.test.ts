@@ -163,11 +163,16 @@ describe("stage stream wiring (#556)", () => {
     expect(drew, `words whose first attempt draws from ${stage}`).toBe(40);
   });
 
-  it("resumes segment selection after a boundary roll, before the end-of-root repairs", () => {
+  it("finishes segment selection before boundary rolls, before the end-of-root repairs", () => {
+    // engineDraws batches every select_segments draw, then generateSyllables
+    // runs adjust_boundary / hiatus so pre-boundary rimes stay snapshottable.
     const witnessed = SEEDS.some(seed => {
       const { runs } = withStageRuns(() => generate({ seed, syllableCount: 4, morphology: false }));
-      return runs.some(attempt => attempt.some((stage, i) =>
-        stage === "adjust_boundary" && attempt[i - 1] === "select_segments" && attempt[i + 1] === "select_segments"));
+      return runs.some((attempt) => {
+        const firstAdjust = attempt.indexOf("adjust_boundary");
+        const lastSelect = attempt.lastIndexOf("select_segments");
+        return firstAdjust > 0 && lastSelect >= 0 && lastSelect < firstAdjust;
+      });
     });
     expect(witnessed).toBe(true);
     for (const kind of ["affixed", "bare"] as const) {
