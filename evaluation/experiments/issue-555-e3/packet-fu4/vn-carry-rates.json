@@ -1,0 +1,24 @@
+{
+  "protocol": "5 development seeds × 2000 lexicon morphology:false",
+  "tip": "34417c2c6d88e0be20e5705568c2ae5c47aaf97c",
+  "wins": 10000,
+  "openBoundaries": 7637,
+  "appliedOnset": 6457,
+  "appliedNucleus": 0,
+  "droppedShapeOnset": 9,
+  "droppedShapeVowel": 663,
+  "droppedLead": 508,
+  "replacedHiatus": 0,
+  "appliedOnsetHonesty": 1,
+  "reservedConsonantSurvivalAfterRepair": 1,
+  "reservedConsonantAtDraw": 6457,
+  "reservedConsonantSurvivedRepair": 6457,
+  "meanAttemptsPerWin": 2.6758,
+  "ratesPerOpen": {
+    "appliedOnset": 0.8454890663873249,
+    "appliedNucleus": 0,
+    "droppedShapeOnset": 0.0011784732224695562,
+    "droppedShapeVowel": 0.0868141940552573,
+    "droppedLead": 0.06651826633494828
+  }
+}
