@@ -181,22 +181,33 @@ export function drawCluster(
   length?: number,
   accept?: (phones: Phoneme[]) => boolean,
 ): Phoneme[] {
+  const ok = (phones: Phoneme[]) => !accept || accept(phones);
+
   // Retry when a table outcome is outside the inventory or fails variety bans.
   for (let attempt = 0; attempt < 16; attempt++) {
     const outcome = drawOutcome(rows, rand, length);
     const phones = resolveCluster(outcome, pool);
-    if (phones && (!accept || accept(phones))) return phones;
+    if (phones && ok(phones)) return phones;
   }
-  // Scan deterministic fallbacks so generation does not throw on rare bans.
+  // Prefer planned-length deterministic fallbacks, then any accepting non-empty
+  // row (skip empty outcomes here so a banned length-3 plan does not collapse
+  // to an empty onset before legal shorter clusters are tried).
   for (const row of filterByLength(rows, length)) {
     const phones = resolveCluster(row.outcome, pool);
-    if (phones && (!accept || accept(phones))) return phones;
+    if (phones && ok(phones)) return phones;
   }
-  if (length === 0 || length === undefined) {
-    if (!accept || accept([])) return [];
+  for (const row of rows) {
+    const phones = resolveCluster(row.outcome, pool);
+    if (!phones || phones.length === 0) continue;
+    if (ok(phones)) return phones;
   }
+  // Legal singleton from the inventory when the planned shape is unavailable.
+  for (const phone of pool) {
+    if (ok([phone])) return [phone];
+  }
+  if (ok([])) return [];
   if (pool.length === 0) throw new Error("Fitted engine: empty phoneme pool.");
-  return [pool[0]];
+  throw new Error("Fitted engine: no cluster satisfies variety constraints.");
 }
 
 /** Shared variety hard-ban filter for a fully drawn onset or coda cluster. */

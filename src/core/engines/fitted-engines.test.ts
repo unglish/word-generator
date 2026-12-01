@@ -4,6 +4,7 @@ import { listRootEngines } from "./registry.js";
 import { INDEPENDENT_ENGINE_ID } from "./independent.js";
 import { VOWEL_NEIGHBOR_ENGINE_ID } from "./vowel-neighbor.js";
 import {
+  drawCluster,
   FITTED_CLASS_BACKOFF_ALPHA,
   pickNucleusRows,
   SPARSE_CONTEXT_MIN,
@@ -159,6 +160,125 @@ describe("fitted engines share variety final-coda legality", () => {
       expect(a.written.clean).toBe(b.written.clean);
       expect(a.pronunciation).toBe(b.pronunciation);
       expect(a.trace?.engine ?? "legacy-weighted").toBe("legacy-weighted");
+    }
+  });
+
+  it("rejects /str/ when onset /st/ is hard-banned (seed 21)", () => {
+    const config = {
+      ...englishConfig,
+      clusterWeights: {
+        ...englishConfig.clusterWeights,
+        onset: { "s,t": 0 },
+      },
+    };
+    for (const engine of FITTED_ENGINES) {
+      const { generateWord } = createGenerator({ ...config, rootEngine: engine });
+      const word = generateWord({ ...mono, seed: 21 });
+      const onset = word.syllables[0]?.onset.map((p) => p.sound) ?? [];
+      expect(onset.join(","), `${engine} onset`).not.toBe("s,t,r");
+      expect(onset.slice(0, 2).join(","), `${engine} prefix`).not.toBe("s,t");
+    }
+  });
+
+  it("keeps /str/ when only /tr/ is banned and /str/ is positively weighted", () => {
+    const config = {
+      ...englishConfig,
+      clusterWeights: {
+        ...englishConfig.clusterWeights,
+        onset: {
+          ...(englishConfig.clusterWeights?.onset ?? {}),
+          "t,r": 0,
+          "s,t,r": 50,
+        },
+      },
+    };
+    // Public spot: seed 21 under stock English draws /str/ on fitted engines;
+    // with /tr/ banned but /str/ allowed, /str/ must remain legal.
+    for (const engine of FITTED_ENGINES) {
+      const { generateWord } = createGenerator({ ...config, rootEngine: engine });
+      let sawStr = false;
+      for (let seed = 1; seed <= 500 && !sawStr; seed++) {
+        const word = generateWord({ ...mono, seed });
+        const onset = word.syllables[0]?.onset.map((p) => p.sound) ?? [];
+        expect(onset.join(",")).not.toBe("t,r");
+        if (onset.join(",") === "s,t,r") sawStr = true;
+      }
+      expect(sawStr, `${engine} never drew allowed /str/`).toBe(true);
+    }
+  });
+
+  it("falls back legally when all length-3 onsets and /j/ are banned (seed 21)", () => {
+    const bannedOnsets = [
+      "s,t,r",
+      "s,k,r",
+      "s,k,w",
+      "s,p,r",
+      "s,p,l",
+      "s,p,j",
+      "s,k,j",
+      "s,k,l",
+      "j",
+    ];
+    const config = {
+      ...englishConfig,
+      clusterWeights: {
+        ...englishConfig.clusterWeights,
+        onset: {
+          ...(englishConfig.clusterWeights?.onset ?? {}),
+          ...Object.fromEntries(bannedOnsets.map((key) => [key, 0])),
+        },
+      },
+    };
+    for (const engine of FITTED_ENGINES) {
+      const { generateWord } = createGenerator({ ...config, rootEngine: engine });
+      const word = generateWord({ ...mono, seed: 21 });
+      const onset = word.syllables[0]?.onset.map((p) => p.sound) ?? [];
+      expect(onset.join(","), `${engine}`).not.toBe("j");
+      expect(bannedOnsets).not.toContain(onset.join(","));
+      expect(word.written.clean.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("fitted morphology vs bare-root coda bans", () => {
+  it("independent seed 756: plural after root /g/ realizes word-final /gz/", () => {
+    const { generateWord } = createGenerator({
+      ...englishConfig,
+      rootEngine: INDEPENDENT_ENGINE_ID,
+    });
+    const word = generateWord({
+      seed: 756,
+      morphology: true,
+      mode: "lexicon",
+      trace: true,
+    });
+    expect(word.written.clean).toBe("kergs");
+    expect(word.pronunciation).toBe("kʰɚgz");
+    expect(word.trace?.morphology?.suffix).toBe("s");
+    const draws = word.trace!.stages!.find((s) => s.name === "engineDraws")!.after;
+    expect(draws[0]?.coda).toEqual(["g"]);
+    expect(word.lexical?.root[0]?.coda.map((p) => p.sound)).toEqual(["g"]);
+    expect(word.syllables[0]?.coda.map((p) => p.sound)).toEqual(["g", "z"]);
+  });
+});
+
+describe("drawCluster respects accept on every returned cluster", () => {
+  it("never returns a cluster rejected by accept, including fallbacks", () => {
+    const tables = loadFittedEngineTables();
+    const rows = tables.onsetByPos.mono;
+    const pool = Array.from(englishConfig.phonemeMaps.onset.values()).flat();
+    // Reject every multi-phone cluster and /j/; only short non-j onsets pass.
+    const accept = (phones: { sound: string }[]) => {
+      if (phones.length === 0) return false;
+      if (phones.some((p) => p.sound === "j")) return false;
+      return phones.length === 1;
+    };
+    const rand = createSeededRng(21);
+    for (let i = 0; i < 64; i++) {
+      const phones = drawCluster(rows, pool, rand, 3, accept);
+      expect(accept(phones)).toBe(true);
+      expect(phones).toHaveLength(1);
+      expect(phones[0]?.sound).not.toBe("j");
     }
   });
 });

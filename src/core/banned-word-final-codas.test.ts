@@ -125,6 +125,20 @@ describe("bannedWordFinalCodas guard (X1 D1)", () => {
     expect(
       isHardBannedCluster(["n", "s"], withNs.codaFinal, withNs.codaFinalAllowances),
     ).toBe(true);
+    // Banned prefix /st/ also rejects longer /str/ (incremental would stop at /t/).
+    const stPrefix = buildClusterHardBans({
+      ...englishConfig,
+      clusterWeights: {
+        ...englishConfig.clusterWeights,
+        onset: { "s,t": 0 },
+      },
+    });
+    expect(isHardBannedCluster(["s", "t"], stPrefix.onset, stPrefix.onsetAllowances)).toBe(
+      true,
+    );
+    expect(
+      isHardBannedCluster(["s", "t", "r"], stPrefix.onset, stPrefix.onsetAllowances),
+    ).toBe(true);
     // Longer allowance still overrides a shorter ban.
     const onset = buildClusterHardBans({
       ...englishConfig,
