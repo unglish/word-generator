@@ -42,6 +42,7 @@ function alternationConfig(probability: number | undefined): LanguageConfig {
 const VECTORS: Array<[Stage, number, number]> = [
   ["set_constraints", 0, 0xdcfa87f7],
   ["plan_morphology", 0, 0x389f5e60],
+  ["engine_word", 0, 0x5b016426],
   ["plan_shape", 1, 0xe4552a42],
   ["select_segments", 1, 0x0282e1a7],
   ["adjust_boundary", 1, 0xcc35bfc0],

@@ -5,6 +5,13 @@ import {
 } from "../../types.js";
 import type { ClusterLimits, LanguageConfig } from "../../config/language.js";
 import { codaShapeRejection } from "../coda-shape.js";
+import {
+  hardAllowanceSetFor,
+  hardBanSetFor,
+  matchesClusterBan,
+  type ClusterHardBans,
+  type ClusterKey,
+} from "../phonotactic-tables.js";
 import type { CodaExtensionRejectionReason } from "../trace.js";
 
 /** Runtime fields needed to reuse production cluster classification. */
@@ -20,59 +27,14 @@ export interface ClusterLegalityRuntime {
   attestedOnsetPrefixSet?: Set<string>;
   attestedCodaSet?: Set<string>;
   attestedCodaPrefixSet?: Set<string>;
-  clusterWeights?: {
-    onset?: Map<string, number>;
-    coda?:
-      | Map<string, number>
-      | { final?: Map<string, number>; nonFinal?: Map<string, number> };
-  };
+  /** Word-final coda hard bans (subset of hardBannedClusters.codaFinal). */
+  bannedWordFinalCodas?: ReadonlySet<ClusterKey>;
+  /** Derived hard bans; morphology does not read engine cluster weights. */
+  hardBannedClusters?: ClusterHardBans;
 }
 
 function getSonority(rt: ClusterLegalityRuntime, phoneme: Phoneme): number {
   return rt.sonorityLevels.get(phoneme) ?? 0;
-}
-
-export function getClusterWeightMap(
-  weightsForPosition:
-    | Map<string, number>
-    | { final?: Map<string, number>; nonFinal?: Map<string, number> }
-    | undefined,
-  isEndOfWord: boolean,
-): Map<string, number> | undefined {
-  if (!weightsForPosition) return undefined;
-  if (typeof weightsForPosition === "object" && "final" in weightsForPosition) {
-    return isEndOfWord ? weightsForPosition.final : weightsForPosition.nonFinal;
-  }
-  return weightsForPosition as Map<string, number>;
-}
-
-/** Sentinel: no cluster weight found. */
-export const NO_CLUSTER_WEIGHT = -1;
-
-/**
- * Find the cluster weight multiplier for a candidate phoneme sound.
- * Returns the weight (>= 0) or NO_CLUSTER_WEIGHT (-1) if no weight applies.
- */
-export function findClusterWeightMultiplier(
-  clusterSounds: string[],
-  candidateSound: string,
-  weightMap: Map<string, number> | undefined,
-): number {
-  if (!weightMap) return NO_CLUSTER_WEIGHT;
-
-  const len = clusterSounds.length;
-  for (let i = 0; i <= len; i++) {
-    let suffix = "";
-    for (let j = i; j < len; j++) {
-      if (suffix) suffix += ",";
-      suffix += clusterSounds[j];
-    }
-    if (suffix) suffix += ",";
-    suffix += candidateSound;
-    const weight = weightMap.get(suffix);
-    if (weight !== undefined) return weight;
-  }
-  return NO_CLUSTER_WEIGHT;
 }
 
 /**
@@ -123,25 +85,18 @@ export function clusterCandidateRejection(
     }
   }
 
-  if (clusterSounds.length > 0 && rt.clusterWeights) {
-    const weightsForPosition =
-      context.position === "onset"
-        ? rt.clusterWeights.onset
-        : rt.clusterWeights.coda;
-    if (weightsForPosition) {
-      const weightMap = getClusterWeightMap(
-        weightsForPosition,
-        context.isEndOfWord,
-      );
-      const weight = findClusterWeightMultiplier(
-        clusterSounds,
-        sound,
-        weightMap,
-      );
-      if (weight !== NO_CLUSTER_WEIGHT && weight < 0.01) {
-        return "cluster-weight";
-      }
-    }
+  if (
+    matchesClusterBan(
+      clusterSounds,
+      sound,
+      hardBanSetFor(rt.hardBannedClusters, context.position, context.isEndOfWord)
+        ?? (context.position === "coda" && context.isEndOfWord
+          ? rt.bannedWordFinalCodas
+          : undefined),
+      hardAllowanceSetFor(rt.hardBannedClusters, context.position, context.isEndOfWord),
+    )
+  ) {
+    return "cluster-weight";
   }
 
   if (

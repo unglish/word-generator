@@ -82,8 +82,12 @@ describe("stage stream wiring (#556)", () => {
   // an affixed word render their pronunciation at different points, so that
   // stage is checked under both.
   const affixStages: ReadonlySet<Stage> = new Set(["plan_morphology", "preview_morphology"]);
+  // engine_word is reserved for per-word engine templates; legacy draws nothing,
+  // so shifting it cannot change a word (covered separately below).
   const stages: ReadonlyArray<[Stage, boolean]> = [
-    ...[...WORD_STAGES, ...ATTEMPT_STAGES].map((stage): [Stage, boolean] => [stage, affixStages.has(stage)]),
+    ...[...WORD_STAGES, ...ATTEMPT_STAGES]
+      .filter((stage) => stage !== "engine_word")
+      .map((stage): [Stage, boolean] => [stage, affixStages.has(stage)]),
     ["render_pronunciation", true],
   ];
 
@@ -95,6 +99,14 @@ describe("stage stream wiring (#556)", () => {
       JSON.stringify(untraced(probeStage(stage, seed, morphology)));
     const witness = Array.from({ length: 5_000 }, (_, i) => 556_000 + i).find(changes);
     expect(witness, `a word that shifting ${stage} changes`).toBeDefined();
+  });
+
+  it("shifting engine_word leaves legacy words unchanged", () => {
+    for (const seed of [556_000, 556_001, 556_002, 556_010, 556_100]) {
+      expect(untraced(probeStage("engine_word", seed, false, true))).toEqual(
+        untraced(probeStage("engine_word", seed, false)),
+      );
+    }
   });
 
   // A bare word's gap spellings match its realized syllables, so pronunciation

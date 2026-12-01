@@ -939,6 +939,11 @@ export interface LanguageConfig {
   id: string;
   /** Human-readable language name */
   name: string;
+  /**
+   * Root phoneme engine id (`legacy-weighted` by default). Engines are plain
+   * registry factories; there is no plugin loading.
+   */
+  rootEngine?: string;
 
   /**
    * Full phoneme inventory for this language.
@@ -1103,6 +1108,13 @@ export interface LanguageConfig {
           nonFinal?: Record<string, number>;
         };
   };
+
+  /**
+   * Word-final coda clusters that are hard-banned (e.g. English /bs/, /bz/, /gs/, /gz/).
+   * Formerly disguised as near-zero `clusterWeights.coda.final` entries. The weights may
+   * remain as legacy engine data; morphology and shared legality read this list instead.
+   */
+  bannedWordFinalCodas?: readonly (readonly string[])[];
 }
 
 export interface RootFinalCodaProfile {

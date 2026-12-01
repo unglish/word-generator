@@ -27,7 +27,7 @@ export const STAGE_STREAM_SCHEME = "stage-streams/1";
  * Stages that draw once per word, before the attempt loop. The affix plan has its
  * own stream so that affix changes leave the root length and edge draws alone.
  */
-export const WORD_STAGES = ["set_constraints", "plan_morphology"] as const;
+export const WORD_STAGES = ["set_constraints", "plan_morphology", "engine_word"] as const;
 
 /**
  * Stages that draw for one root attempt. The finishing stages
@@ -129,6 +129,12 @@ export type AttemptStreams = (stage: AttemptStage) => RNG;
 export interface WordStreams {
   readonly key: StreamKey;
   word(stage: WordStage): RNG;
+  /**
+   * A fresh stream at the same seed as {@link word}. Used for `engine_word` so
+   * each root attempt sees the same per-word draws (templates stay fixed across
+   * retries).
+   */
+  freshWord(stage: WordStage): RNG;
   attempt(attempt: number): AttemptStreams;
 }
 
@@ -207,6 +213,7 @@ export function createWordStreams(rand: RNG): WordStreams {
   return {
     key,
     word: memoize((stage: WordStage) => createStream(key, { stage })),
+    freshWord: (stage: WordStage) => createStream(key, { stage }),
     attempt: memoize((attempt: number) => memoize((stage: AttemptStage) => createStream(key, { stage, attempt }))),
   };
 }

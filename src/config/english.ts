@@ -1086,6 +1086,13 @@ export const englishConfig: LanguageConfig = {
     },
   },
 
+  // Hard bans for word-final /bs bz gs gz/ (also kept as near-zero legacy weights below).
+  bannedWordFinalCodas: [
+    ["b", "s"],
+    ["b", "z"],
+    ["g", "s"],
+    ["g", "z"],
+  ],
   clusterWeights: {
     boundary: {
       m: { t: 0.035, d: 0.06 },
@@ -1111,9 +1118,9 @@ export const englishConfig: LanguageConfig = {
         "n,z": 0.12,
         "d,s": 0.06,
         "d,z": 0.06,
-        "b,s": 0.0001,    // Also block after nasalStopExtension (m→mb+s)
+        "b,s": 0.0001,    // Legacy soft weight; hard ban is bannedWordFinalCodas
         "b,z": 0.0001,
-        "g,s": 0.0001,    // Also block after nasalStopExtension (ŋ→ŋg+s)
+        "g,s": 0.0001,
         "g,z": 0.0001,
       },
       nonFinal: {
