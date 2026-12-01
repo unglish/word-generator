@@ -62,9 +62,17 @@ function drawRime(
     const coda = resolveCluster(parts.slice(1).join(" "), codaPool);
     if (nucleus?.length && coda && accept(nucleus, coda)) return { nucleus, coda };
   }
-  const nucleus = [nucleusPool[0]];
-  if (!nucleus[0]) throw new Error("joint-rime: empty nucleus inventory");
-  return { nucleus, coda: [] };
+  for (const row of rows) {
+    const parts = row.outcome === "" ? [] : row.outcome.split(" ");
+    if (parts.length === 0) continue;
+    const nucleus = resolveCluster(parts[0], nucleusPool);
+    const coda = resolveCluster(parts.slice(1).join(" "), codaPool);
+    if (nucleus?.length && coda && accept(nucleus, coda)) return { nucleus, coda };
+  }
+  for (const phone of nucleusPool) {
+    if (accept([phone], [])) return { nucleus: [phone], coda: [] };
+  }
+  throw new Error("joint-rime: no rime satisfies variety constraints.");
 }
 
 export function createJointRimeEngine(rules: VarietyRules): RootEngine {
