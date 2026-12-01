@@ -187,9 +187,10 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
             });
             reserved = undefined;
           } else if (reserved?.kind === "nucleus") {
+            const reservedNucleus = reserved.sound;
             if (plan.onsetLength === 0) {
               onset = [];
-              const phone = nucleusPool.find((p) => p.sound === reserved.sound);
+              const phone = nucleusPool.find((p) => p.sound === reservedNucleus);
               if (phone && nucleusAccept(rules, onset)([phone])) {
                 nucleusOverride = [phone];
                 carriedNucleusAt.add(i);
@@ -197,7 +198,7 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
                   event: "vowelNeighborReservation",
                   syllableIndex: i,
                   kind: "nucleus",
-                  sound: reserved.sound,
+                  sound: reservedNucleus,
                   reason: "applied",
                 });
               } else {
@@ -205,7 +206,7 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
                   event: "vowelNeighborReservation",
                   syllableIndex: i,
                   kind: "nucleus",
-                  sound: reserved.sound,
+                  sound: reservedNucleus,
                   reason: "dropped-shape-onset",
                 });
               }
@@ -214,7 +215,7 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
                 event: "vowelNeighborReservation",
                 syllableIndex: i,
                 kind: "nucleus",
-                sound: reserved.sound,
+                sound: reservedNucleus,
                 reason: "dropped-shape-onset",
               });
               const prevPhone = i > 0 ? lastPhoneSound(syllables[i - 1]!) : undefined;
