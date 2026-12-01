@@ -1,9 +1,9 @@
-import type { LanguageConfig, RootRepetitionPolicy } from "../config/language.js";
+import type { RootRepetitionPolicy } from "../config/language.js";
 import type { ClusterContext, GenerationMode, Phoneme, Syllable, SyllableShapePlan } from "../types.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
 import { isStop } from "../utils/phonemes.js";
 import { excludedAfterOnset } from "./rime-compatibility.js";
-import { weightMatchingCoda } from "./root-repetition.js";
+import { matchingCodaPenalty, tripleNucleusPenalty, weightMatchingCoda } from "./root-repetition.js";
 import { adjustBoundary, repairVowelHiatus } from "./segment-boundaries.js";
 import type { RNG } from "../utils/random.js";
 import {
@@ -17,7 +17,6 @@ import {
   type LegacyClusterData,
 } from "./cluster-building.js";
 import {
-  buildPrefixSet,
   CLUSTER_WEIGHT_BAN_THRESHOLD,
   isBannedWordFinalCoda,
   type PhonotacticTables,
@@ -42,6 +41,7 @@ import {
   type RootEngine,
   type VarietyRules,
 } from "./root-engine.js";
+import { prepareRootFinalCodas, type FinalCodasByNucleus } from "./root-final-codas.js";
 import { noDraws } from "./stage-streams.js";
 import { traceStage, type TraceCollector } from "./trace.js";
 import type { CodaExtensionRejectionReason } from "./trace.js";
@@ -57,7 +57,6 @@ export {
 } from "./cluster-building.js";
 export { buildPrefixSet } from "./phonotactic-tables.js";
 
-type FinalCodasByNucleus = Map<string, Map<number, [Phoneme[], number][]>>;
 
 interface SelectionCursor {
   rand: RNG;
@@ -137,33 +136,6 @@ function pickOnset(
   });
 }
 
-function tripleNucleusPenalty(
-  context: SelectionCursor,
-): ClusterContext["repetitionPenalty"] {
-  const policy = context.rootRepetition;
-  const multiplier = policy?.tripleNucleusMultiplier;
-  if (multiplier === undefined || multiplier === 1 || context.currSyllableIndex < 2
-    || context.syllableCount < (policy?.minimumNucleusSyllables ?? 3)) return;
-  const { syllables } = context;
-  const sound = syllables[context.currSyllableIndex - 1].nucleus[0]?.sound;
-  if (sound && sound === syllables[context.currSyllableIndex - 2].nucleus[0]?.sound) {
-    return { sound, multiplier };
-  }
-}
-
-function matchingCodaPenalty(
-  policy: LanguageConfig["rootRepetition"],
-  onset: readonly Phoneme[],
-): ClusterContext["repetitionPenalty"] {
-  const sound = lastItem(onset)?.sound;
-  if (!policy || !sound) return;
-  const overrides = policy.matchingCodaOverrides;
-  const multiplier = overrides && Object.hasOwn(overrides, sound)
-    ? overrides[sound]
-    : policy.matchingCodaMultiplier;
-  if (multiplier !== undefined && multiplier !== 1) return { sound, multiplier };
-}
-
 function pickNucleus(
   rt: LegacySelectionRuntime,
   context: SelectionCursor,
@@ -238,55 +210,6 @@ function canExtendCoda(
 function appendCoda(candidate: Phoneme, context: ClusterContext): void {
   context.cluster.push(candidate);
   context.clusterSounds.push(candidate.sound);
-}
-
-/** Validate corpus choices against the audited whitelist and the root coda rules. */
-function prepareRootFinalCodas(
-  rt: LegacySelectionRuntime,
-  weights: Readonly<Record<string, number>>,
-): FinalCodasByNucleus {
-  const clusters = Object.entries(weights).map(([key, weight]) => ({
-    sounds: key.split(","), weight,
-  }));
-  const audited = clusters.map(choice => choice.sounds);
-  const codaRuntime: LegacySelectionRuntime = {
-    ...rt,
-    attestedCodaSet: new Set(audited.map(sounds => sounds.join("|"))),
-    attestedCodaPrefixSet: buildPrefixSet(audited),
-  };
-  const codaPhones = new Map(rt.positionPhonemes.coda.map(phoneme => [phoneme.sound, phoneme]));
-  const byNucleus: FinalCodasByNucleus = new Map();
-  for (const nucleus of rt.positionPhonemes.nucleus) {
-    const byLength: Map<number, [Phoneme[], number][]> = new Map();
-    for (const { sounds, weight } of clusters) {
-      const last = sounds[sounds.length - 1];
-      if (rt.allowedFinalSet && !rt.allowedFinalSet.has(last)) continue;
-      const context: ClusterContext = {
-        rand: noDraws("Root-final coda preparation must not consume RNG."),
-        position: "coda",
-        cluster: [],
-        clusterSounds: [],
-        ignoreSet: _emptySet,
-        isStartOfWord: false,
-        isEndOfWord: true,
-        syllableCount: 1,
-        maxLength: sounds.length,
-        nucleus: [nucleus],
-      };
-      for (const sound of sounds) {
-        // A known corpus phone can be unlicensed in coda position (/j/).
-        const phone = codaPhones.get(sound);
-        if (!phone || clusterCandidateRejection(phone, codaRuntime, context, "audited")) break;
-        appendCoda(phone, context);
-      }
-      if (context.cluster.length !== sounds.length) continue;
-      const choices = byLength.get(sounds.length) ?? [];
-      choices.push([context.cluster, weight]);
-      byLength.set(sounds.length, choices);
-    }
-    byNucleus.set(nucleus.sound, byLength);
-  }
-  return byNucleus;
 }
 
 function pickRootFinalCoda(
