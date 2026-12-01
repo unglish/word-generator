@@ -126,7 +126,7 @@ describe("fitted engines share variety final-coda legality", () => {
     }
   });
 
-  it("honours an explicit /ns/ ban on independent 7 and vowel-neighbor 89", () => {
+  it("honours an explicit /ns/ ban on independent 7, vowel-neighbor 89, and joint-rime 81", () => {
     const config = {
       ...englishConfig,
       bannedWordFinalCodas: [
@@ -137,6 +137,7 @@ describe("fitted engines share variety final-coda legality", () => {
     const cases = [
       { engine: INDEPENDENT_ENGINE_ID, seed: 7, before: ["n", "s"] },
       { engine: VOWEL_NEIGHBOR_ENGINE_ID, seed: 89, before: ["n", "s"] },
+      { engine: JOINT_RIME_ENGINE_ID, seed: 81, before: ["n", "s"] },
     ] as const;
     for (const { engine, seed, before } of cases) {
       const banned = createGenerator({ ...config, rootEngine: engine }).generateWord({
