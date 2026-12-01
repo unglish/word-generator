@@ -1,0 +1,23 @@
+{
+  "id": "e4a-legacy-weighted",
+  "manifestDigest": "be9d607bd87729466173b4dd58460dff0b7827d192d3ac0b8ef251483197b0c1",
+  "source": "317f5af30550846fb8033ecb02a608e77e382907cda0509ccb17c64bd65e1a56",
+  "gitRevision": "5bc9564485a5147976792cca3bb12d4e13891c4c",
+  "dirty": false,
+  "protocol": "68eb5f6dfab6c4b57ddc75234d35fb51080aeab8c19b79e51871784dd00bb741",
+  "evaluation": "b290553707b38461ae4357c15bedc38c79ef16228b5f83d79759e728baaf7bbb",
+  "reference": "2669317aea2346f807b92e83d58eba05f41f132133623a177c34538ebd86a394",
+  "environment": {
+    "node": "v24.22.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "packageLockDigest": "167dd396d8368765b137e8759a39c089aefe97e3b0e154a9dff44748e1a24427"
+  },
+  "shards": {
+    "words/lexicon-default-343148695.jsonl.gz": "d61cb0dffde96f8c97af18e6e2424576e4e20e417264fd9c86f6702cc1b40efb",
+    "words/lexicon-default-588155434.jsonl.gz": "4212368b3d839e46a807f309653075b46f94f1943528a74ca1c42fef693dfb82",
+    "words/lexicon-default-3368386746.jsonl.gz": "758f1baaa5dec8a242072bfd3dfba722aa84067b82a570ec103416867973e818",
+    "words/lexicon-default-3898123730.jsonl.gz": "f365a69ee9c43a3cd29936246d4803dbd32c2f67764388adf2d3a0fc9d7e5563",
+    "words/lexicon-default-1246218775.jsonl.gz": "57f4038832499fc62c05dbd38bf2d414284eef944d27014e968853e2a75b301a"
+  }
+}

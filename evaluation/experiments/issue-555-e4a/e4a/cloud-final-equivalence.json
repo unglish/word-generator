@@ -1,0 +1,41 @@
+{
+  "engine": "joint-rime-onset",
+  "cohort": "validation",
+  "streams": [
+    {
+      "seed": 343148695,
+      "draws": 10000,
+      "expected": "80986149ce17bcc02be8c330e2de984c98c4839bd7dade7fc7f712e1219722d5",
+      "observed": "80986149ce17bcc02be8c330e2de984c98c4839bd7dade7fc7f712e1219722d5",
+      "identical": true
+    },
+    {
+      "seed": 588155434,
+      "draws": 10000,
+      "expected": "eb68f5ec3d1a732cbefc5c6e82698bdac8b74d75baefc418602558b8949bd9fd",
+      "observed": "eb68f5ec3d1a732cbefc5c6e82698bdac8b74d75baefc418602558b8949bd9fd",
+      "identical": true
+    },
+    {
+      "seed": 3368386746,
+      "draws": 10000,
+      "expected": "0e825654021a1ca78c7ec46d38299d212b3a06edb0755c66d520e6421b017c8c",
+      "observed": "0e825654021a1ca78c7ec46d38299d212b3a06edb0755c66d520e6421b017c8c",
+      "identical": true
+    },
+    {
+      "seed": 3898123730,
+      "draws": 10000,
+      "expected": "e72660954870654f958048c185811ccb6e6e861b91340e9a9039568aad6b2842",
+      "observed": "e72660954870654f958048c185811ccb6e6e861b91340e9a9039568aad6b2842",
+      "identical": true
+    },
+    {
+      "seed": 1246218775,
+      "draws": 10000,
+      "expected": "e56035936b8e710b1ca168d5cde25f64053e9db701f225137f57c12906413418",
+      "observed": "e56035936b8e710b1ca168d5cde25f64053e9db701f225137f57c12906413418",
+      "identical": true
+    }
+  ]
+}

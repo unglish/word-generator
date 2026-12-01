@@ -1,0 +1,542 @@
+[
+  {
+    "pair": 1,
+    "seed": 69212153,
+    "draw": 0,
+    "legacy": {
+      "previous": {
+        "word": "sontoarm",
+        "ipa": "ˈsɔn.tʰəʊrm"
+      },
+      "current": {
+        "word": "sontoarm",
+        "ipa": "ˈsɔn.tʰəʊrm"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "mantald",
+        "ipa": "ˈmæn.təld"
+      },
+      "current": {
+        "word": "mantald",
+        "ipa": "ˈmæn.təld"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 2,
+    "seed": 69212153,
+    "draw": 1,
+    "legacy": {
+      "previous": {
+        "word": "icoaths",
+        "ipa": "ˈɪ.kəʊθs"
+      },
+      "current": {
+        "word": "icoaths",
+        "ipa": "ˈɪ.kəʊθs"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "iteems",
+        "ipa": "əˈtʰi:mz"
+      },
+      "current": {
+        "word": "iteems",
+        "ipa": "əˈtʰi:mz"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 3,
+    "seed": 101601885,
+    "draw": 0,
+    "legacy": {
+      "previous": {
+        "word": "insmilled",
+        "ipa": "ˌɪnˈsmɪld"
+      },
+      "current": {
+        "word": "insmilled",
+        "ipa": "ˌɪnˈsmɪld"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "insquocked",
+        "ipa": "ˌɪnˈskwɑkt"
+      },
+      "current": {
+        "word": "insquocked",
+        "ipa": "ˌɪnˈskwɑkt"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 4,
+    "seed": 101601885,
+    "draw": 1,
+    "legacy": {
+      "previous": {
+        "word": "cebues",
+        "ipa": "ˈsɜ.buz"
+      },
+      "current": {
+        "word": "cebues",
+        "ipa": "ˈsɜ.buz"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "gurnors",
+        "ipa": "ˈgɚ.nɚz"
+      },
+      "current": {
+        "word": "gurnors",
+        "ipa": "ˈgɚ.nɚz"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 5,
+    "seed": 3921817393,
+    "draw": 0,
+    "legacy": {
+      "previous": {
+        "word": "dear",
+        "ipa": "dɛr"
+      },
+      "current": {
+        "word": "dear",
+        "ipa": "dɛr"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "chip",
+        "ipa": "tʃɪp"
+      },
+      "current": {
+        "word": "chip",
+        "ipa": "tʃɪp"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 6,
+    "seed": 3921817393,
+    "draw": 1,
+    "legacy": {
+      "previous": {
+        "word": "precepernest",
+        "ipa": "ˌpʰri:ˈsɜ.pɚn.ɪst"
+      },
+      "current": {
+        "word": "precepernest",
+        "ipa": "ˌpʰri:ˈsɜ.pɚn.ɪst"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "prebocatest",
+        "ipa": "ˌpʰri:ˈbɑ.keɪt.ɪst"
+      },
+      "current": {
+        "word": "prebocatest",
+        "ipa": "ˌpʰri:ˈbɑ.keɪt.ɪst"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 7,
+    "seed": 3948943232,
+    "draw": 0,
+    "legacy": {
+      "previous": {
+        "word": "ceddetive",
+        "ipa": "ˌsɛdˈɛt.ɪv"
+      },
+      "current": {
+        "word": "ceddetive",
+        "ipa": "ˌsɛdˈɛt.ɪv"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "bashipive",
+        "ipa": "ˌbæˈʃɪp.ɪv"
+      },
+      "current": {
+        "word": "bashipive",
+        "ipa": "ˌbæˈʃɪp.ɪv"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 8,
+    "seed": 3948943232,
+    "draw": 1,
+    "legacy": {
+      "previous": {
+        "word": "shrack",
+        "ipa": "ʃræk"
+      },
+      "current": {
+        "word": "shrack",
+        "ipa": "ʃræk"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "crid",
+        "ipa": "kʰrɪd"
+      },
+      "current": {
+        "word": "crid",
+        "ipa": "kʰrɪd"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 9,
+    "seed": 2089697863,
+    "draw": 0,
+    "legacy": {
+      "previous": {
+        "word": "mened",
+        "ipa": "mi:nd"
+      },
+      "current": {
+        "word": "mened",
+        "ipa": "mi:nd"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "mosed",
+        "ipa": "məʊst"
+      },
+      "current": {
+        "word": "momed",
+        "ipa": "məʊmd"
+      },
+      "changed": true
+    }
+  },
+  {
+    "pair": 10,
+    "seed": 2089697863,
+    "draw": 1,
+    "legacy": {
+      "previous": {
+        "word": "soclidbeanting",
+        "ipa": "sɑˈkʰlɪd.bi:nt.ɪŋ"
+      },
+      "current": {
+        "word": "soclidbeanting",
+        "ipa": "sɑˈkʰlɪd.bi:nt.ɪŋ"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "tuprandanting",
+        "ipa": "ˈtʰu.pʰrən.dənt.ɪŋ"
+      },
+      "current": {
+        "word": "cabricmonting",
+        "ipa": "ˈkʰæ.brək.mənt.ɪŋ"
+      },
+      "changed": true
+    }
+  },
+  {
+    "pair": 11,
+    "seed": 2089697863,
+    "draw": 8676,
+    "legacy": {
+      "previous": {
+        "word": "doove",
+        "ipa": "dʊv"
+      },
+      "current": {
+        "word": "doove",
+        "ipa": "dʊv"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "jiss",
+        "ipa": "dʒɪs"
+      },
+      "current": {
+        "word": "jiss",
+        "ipa": "dʒɪs"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 12,
+    "seed": 3921817393,
+    "draw": 8270,
+    "legacy": {
+      "previous": {
+        "word": "bossed",
+        "ipa": "bʌst"
+      },
+      "current": {
+        "word": "bossed",
+        "ipa": "bʌst"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "vonged",
+        "ipa": "vɔŋd"
+      },
+      "current": {
+        "word": "vonged",
+        "ipa": "vɔŋd"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 13,
+    "seed": 2089697863,
+    "draw": 2668,
+    "legacy": {
+      "previous": {
+        "word": "irlgeask",
+        "ipa": "ˈɪrl.gi:sk"
+      },
+      "current": {
+        "word": "irlgeask",
+        "ipa": "ˈɪrl.gi:sk"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "instost",
+        "ipa": "ˈɪn.stəst"
+      },
+      "current": {
+        "word": "instost",
+        "ipa": "ˈɪn.stəst"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 14,
+    "seed": 69212153,
+    "draw": 7312,
+    "legacy": {
+      "previous": {
+        "word": "inna",
+        "ipa": "ˈɪn.ə"
+      },
+      "current": {
+        "word": "inna",
+        "ipa": "ˈɪn.ə"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "isia",
+        "ipa": "ˈɪʒ.ə"
+      },
+      "current": {
+        "word": "isia",
+        "ipa": "ˈɪʒ.ə"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 15,
+    "seed": 2089697863,
+    "draw": 4404,
+    "legacy": {
+      "previous": {
+        "word": "watemoaft",
+        "ipa": "ˈweɪ.tʰɛˌməʊft"
+      },
+      "current": {
+        "word": "watemoaft",
+        "ipa": "ˈweɪ.tʰɛˌməʊft"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "kennulant",
+        "ipa": "ˈkʰɛ.nə.lənt"
+      },
+      "current": {
+        "word": "kennulant",
+        "ipa": "ˈkʰɛ.nə.lənt"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 16,
+    "seed": 3921817393,
+    "draw": 7671,
+    "legacy": {
+      "previous": {
+        "word": "nugeanon",
+        "ipa": "ˈnudʒ.ənˌʌn"
+      },
+      "current": {
+        "word": "nugeanon",
+        "ipa": "ˈnudʒ.ənˌʌn"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "wishemern",
+        "ipa": "ˈwɪ.ʃi:.mɚn"
+      },
+      "current": {
+        "word": "wishemern",
+        "ipa": "ˈwɪ.ʃi:.mɚn"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 17,
+    "seed": 101601885,
+    "draw": 4230,
+    "legacy": {
+      "previous": {
+        "word": "dolivibloars",
+        "ipa": "ˈdɔl.əˌvɪ.bləʊrz"
+      },
+      "current": {
+        "word": "dolivibloars",
+        "ipa": "ˈdɔl.əˌvɪ.bləʊrz"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "purdenenshans",
+        "ipa": "ˈpʰɚ.də.nən.ʃənz"
+      },
+      "current": {
+        "word": "purdenempotes",
+        "ipa": "ˈpʰɚ.də.nəm.pʰəʊts"
+      },
+      "changed": true
+    }
+  },
+  {
+    "pair": 18,
+    "seed": 3921817393,
+    "draw": 5945,
+    "legacy": {
+      "previous": {
+        "word": "wicataton",
+        "ipa": "ˈwaɪ.kʰə.tʰə.tʰən"
+      },
+      "current": {
+        "word": "wicataton",
+        "ipa": "ˈwaɪ.kʰə.tʰə.tʰən"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "cakerbeper",
+        "ipa": "ˈkʰeɪ.kʰɚˌbi:.pʰɪr"
+      },
+      "current": {
+        "word": "cakerbeper",
+        "ipa": "ˈkʰeɪ.kʰɚˌbi:.pʰɪr"
+      },
+      "changed": false
+    }
+  },
+  {
+    "pair": 19,
+    "seed": 101601885,
+    "draw": 2248,
+    "legacy": {
+      "previous": {
+        "word": "fimopticlectiticies",
+        "ipa": "fɪˈmɔp.tək.ləkt.ɪ.tɪ.si:z"
+      },
+      "current": {
+        "word": "fimopticlectiticies",
+        "ipa": "fɪˈmɔp.tək.ləkt.ɪ.tɪ.si:z"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "cormyubilisetansos",
+        "ipa": "ˈkʰɔr.mju.bə.lɪ.sə.tən.səʊz"
+      },
+      "current": {
+        "word": "cordrilevilimensas",
+        "ipa": "ˈkʰɔr.drɪ.li:.və.lɪ.mən.səz"
+      },
+      "changed": true
+    }
+  },
+  {
+    "pair": 20,
+    "seed": 3948943232,
+    "draw": 590,
+    "legacy": {
+      "previous": {
+        "word": "saptaplisulenonsy",
+        "ipa": "ˈsɑp.təpˌlɪ.sʌ.lən.ən.si:"
+      },
+      "current": {
+        "word": "saptaplisulenonsy",
+        "ipa": "ˈsɑp.təpˌlɪ.sʌ.lən.ən.si:"
+      },
+      "changed": false
+    },
+    "joint": {
+      "previous": {
+        "word": "rilevercunstorgafy",
+        "ipa": "rɪ.lə.vɚ.kʰʌnˈstɔr.gə.faɪ"
+      },
+      "current": {
+        "word": "kesibesunximenwy",
+        "ipa": "ˈkɛ.səˌbɛ.səŋk.sɪ.mən.waɪ"
+      },
+      "changed": true
+    }
+  }
+]

@@ -1,0 +1,126 @@
+{
+  "before": {
+    "draws": 50000,
+    "ineligible": 0,
+    "noPeers": 3,
+    "unigram": {
+      "median": 45.87412587412587,
+      "below10": {
+        "numerator": 6053,
+        "denominator": 49997,
+        "rate": 0.12106726403584216
+      }
+    },
+    "bigram": {
+      "median": 27.86195286195286,
+      "below10": {
+        "numerator": 12192,
+        "denominator": 49997,
+        "rate": 0.24385463127787668
+      }
+    }
+  },
+  "after": {
+    "draws": 50000,
+    "ineligible": 0,
+    "noPeers": 3,
+    "unigram": {
+      "median": 49.881796690307326,
+      "below10": {
+        "numerator": 5737,
+        "denominator": 49997,
+        "rate": 0.11474688481308878
+      }
+    },
+    "bigram": {
+      "median": 40.58782365290413,
+      "below10": {
+        "numerator": 7885,
+        "denominator": 49997,
+        "rate": 0.15770946256775406
+      }
+    }
+  },
+  "delta": {
+    "unigramMedian": 4.007670816181452,
+    "bigramMedian": 12.725870790951266,
+    "unigramBelow10Rate": -0.006320379222753372,
+    "bigramBelow10Rate": -0.08614516871012262
+  },
+  "outputChanges": {
+    "draws": 50000,
+    "any": 49993,
+    "spelling": 49985,
+    "ipa": 49986,
+    "rootSyllables": 0,
+    "selectedAttempt": 30201,
+    "projectedPhones": 49985,
+    "comparableProjections": 50000,
+    "projectionEligibility": 0
+  },
+  "guide": {
+    "before": {
+      "draws": 50000,
+      "projected": 50000,
+      "trigram": {
+        "median": 5.64935064935065,
+        "below10": {
+          "numerator": 29841,
+          "denominator": 49997,
+          "rate": 0.5968558113486809
+        }
+      },
+      "rarePair": {
+        "numerator": 3608,
+        "denominator": 50000,
+        "rate": 0.07216
+      },
+      "realPronunciation": {
+        "numerator": 2481,
+        "denominator": 50000,
+        "rate": 0.04962
+      },
+      "realSpelling": {
+        "numerator": 1736,
+        "denominator": 50000,
+        "rate": 0.03472
+      }
+    },
+    "after": {
+      "draws": 50000,
+      "projected": 50000,
+      "trigram": {
+        "median": 15.395381385584324,
+        "below10": {
+          "numerator": 21122,
+          "denominator": 49997,
+          "rate": 0.42246534792087526
+        }
+      },
+      "rarePair": {
+        "numerator": 2302,
+        "denominator": 50000,
+        "rate": 0.04604
+      },
+      "realPronunciation": {
+        "numerator": 3371,
+        "denominator": 50000,
+        "rate": 0.06742
+      },
+      "realSpelling": {
+        "numerator": 1960,
+        "denominator": 50000,
+        "rate": 0.0392
+      }
+    },
+    "delta": {
+      "trigramMedian": 9.746030736233674,
+      "trigramBelow10Rate": -0.17439046342780568,
+      "rarePairRate": -0.026120000000000004,
+      "realPronunciationRate": 0.017799999999999996,
+      "realSpellingRate": 0.004479999999999998,
+      "duplicateSpellingRate": null,
+      "duplicateIpaRate": null
+    }
+  }
+}

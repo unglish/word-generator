@@ -25,8 +25,9 @@ The packet uses the five `lexicon-default` development streams in the
 shares its profile, seed, draw index and word-level random-stream key. Generating
 both sides with `trace: true` records the chosen root attempt and the word key.
 A changed attempt can change which root is returned even with the same key.
-The CLI accepts development captures. Reserve validation streams for the final
-review before a default changes.
+The CLI uses development captures by default. For the final review before a
+default changes, pass `--cohort validation` to both captures and to `quality:uci`
+to compare the reserved seeds.
 [Capture and regeneration](quality-baselines.md) · [Stage streams](stage-random-streams.md)
 
 Open `packet.md` for the counts, the guide metrics, the first four paired draws

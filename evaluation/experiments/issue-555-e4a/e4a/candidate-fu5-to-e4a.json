@@ -1,0 +1,128 @@
+{
+  "rows": 50000,
+  "changedTraces": 12821,
+  "changedSpellings": 10021,
+  "changedIPA": 10077,
+  "shards": [
+    {
+      "seed": 343148695,
+      "before": "f47f18126c2d978175f22ffeeaa8f43ce49afb0a167ff4bfe9391ae26010e7b1",
+      "after": "90ac2b0bf233ab1ac195ba4648040089ccb3632f71ecd809314c382f9816d4df",
+      "changedTraces": 2599,
+      "changedSpellings": 2024,
+      "changedIPA": 2034,
+      "examples": [
+        {
+          "draw": 2,
+          "beforeSpelling": "relawling",
+          "afterSpelling": "relauging",
+          "beforeIPA": "\u02ccr\u026a\u02c8l\u0254l.\u026a\u014b",
+          "afterIPA": "\u02ccr\u026a\u02c8l\u0254g.\u026a\u014b"
+        },
+        {
+          "draw": 3,
+          "beforeSpelling": "precampur",
+          "afterSpelling": "presisemee",
+          "beforeIPA": "\u02ccp\u02b0ri:\u02c8k\u02b0\u00e6m.p\u02b0\u025a",
+          "afterIPA": "\u02ccp\u02b0ri:.sa\u026az\u02c8mi:"
+        }
+      ]
+    },
+    {
+      "seed": 588155434,
+      "before": "0d2f81226220f8ff1cff5cd2ac6d6e53e2ef012670314e55450def6dbfe120e6",
+      "after": "494165fc0dd68f6960e280f6f2872699a24226f269c4da56a91b16cf13244f4d",
+      "changedTraces": 2515,
+      "changedSpellings": 1991,
+      "changedIPA": 2003,
+      "examples": [
+        {
+          "draw": 2,
+          "beforeSpelling": "icome",
+          "afterSpelling": "icome",
+          "beforeIPA": "\u02c8\u026a\u02cck\u02b0\u0259\u028am",
+          "afterIPA": "\u02c8\u026a\u02cck\u02b0\u0259\u028am"
+        },
+        {
+          "draw": 7,
+          "beforeSpelling": "enewnkalilite",
+          "afterSpelling": "enewldonilite",
+          "beforeIPA": "\u02c8i:.nun.k\u0259.l\u0259.la\u026at",
+          "afterIPA": "\u02c8i:.nul.d\u0259.n\u0259.la\u026at"
+        }
+      ]
+    },
+    {
+      "seed": 3368386746,
+      "before": "767a3f945e90a76b797974a541e064d2772432f89b3566503e94f46c290a3dac",
+      "after": "ab47e9783294d0ea497862506c711a6d8f7d639f4e8bb2585767466adc872c3f",
+      "changedTraces": 2575,
+      "changedSpellings": 2004,
+      "changedIPA": 2018,
+      "examples": [
+        {
+          "draw": 0,
+          "beforeSpelling": "faurnundal",
+          "afterSpelling": "faurnundal",
+          "beforeIPA": "\u02c8f\u0254r.n\u0259n.d\u0259l",
+          "afterIPA": "\u02c8f\u0254r.n\u0259n.d\u0259l"
+        },
+        {
+          "draw": 8,
+          "beforeSpelling": "cordelintomise",
+          "afterSpelling": "wijepromanshad",
+          "beforeIPA": "k\u02b0\u0251r.di:\u02c8l\u026an.t\u02b0\u0259.ma\u026as",
+          "afterIPA": "w\u026a.d\u0292\u0259.p\u02b0r\u0259\u02c8m\u0251n.\u0283\u0259d"
+        }
+      ]
+    },
+    {
+      "seed": 3898123730,
+      "before": "387bd36f99ee1d80c2feb78f0836acf195eb593bf9a9bdf14aee6cd31be82b76",
+      "after": "2e90f5087ab0a52031311d9aad14fcb3b9e8becc449a18fc5f2a0e6d3bc47820",
+      "changedTraces": 2564,
+      "changedSpellings": 2000,
+      "changedIPA": 2010,
+      "examples": [
+        {
+          "draw": 11,
+          "beforeSpelling": "stight",
+          "afterSpelling": "stine",
+          "beforeIPA": "sta\u026at",
+          "afterIPA": "sta\u026an"
+        },
+        {
+          "draw": 13,
+          "beforeSpelling": "ranecadeet",
+          "afterSpelling": "ranecadeet",
+          "beforeIPA": "\u02c8re\u026a.n\u026a.k\u0251.di:t",
+          "afterIPA": "\u02c8re\u026a.n\u026a.k\u0251.di:t"
+        }
+      ]
+    },
+    {
+      "seed": 1246218775,
+      "before": "5f680269c92195ab414ae3e454548b8ec0177970e0a9a5e21e4ed2218993e9db",
+      "after": "c500eb554d2dd2a4f0dbe9f0c58ed75ac856e9580478ea2c4474351ffa02226f",
+      "changedTraces": 2568,
+      "changedSpellings": 2002,
+      "changedIPA": 2012,
+      "examples": [
+        {
+          "draw": 1,
+          "beforeSpelling": "hamese",
+          "afterSpelling": "hamele",
+          "beforeIPA": "\u02c8h\u00e6\u02ccmi:z",
+          "afterIPA": "\u02c8h\u00e6\u02ccmi:l"
+        },
+        {
+          "draw": 6,
+          "beforeSpelling": "gopes",
+          "afterSpelling": "goaks",
+          "beforeIPA": "g\u0259\u028aps",
+          "afterIPA": "g\u0259\u028aks"
+        }
+      ]
+    }
+  ]
+}

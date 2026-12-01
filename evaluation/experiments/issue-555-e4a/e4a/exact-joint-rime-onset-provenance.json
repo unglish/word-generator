@@ -1,0 +1,23 @@
+{
+  "id": "e4a-exact-joint-rime-onset",
+  "manifestDigest": "a1f8874b6bf5090f9204787632e885575c83fa343dadc36c7f34bbff045b3b31",
+  "source": "68f6f3e83a87a8f730121769103e79c7455f56bf13b84b96b5c8231be002c0a2",
+  "gitRevision": "80d6a31eba0e190cadda2b7f393a98e90ed85087",
+  "dirty": false,
+  "protocol": "68eb5f6dfab6c4b57ddc75234d35fb51080aeab8c19b79e51871784dd00bb741",
+  "evaluation": "b290553707b38461ae4357c15bedc38c79ef16228b5f83d79759e728baaf7bbb",
+  "reference": "2669317aea2346f807b92e83d58eba05f41f132133623a177c34538ebd86a394",
+  "environment": {
+    "node": "v24.22.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "packageLockDigest": "167dd396d8368765b137e8759a39c089aefe97e3b0e154a9dff44748e1a24427"
+  },
+  "shards": {
+    "words/lexicon-default-343148695.jsonl.gz": "90ac2b0bf233ab1ac195ba4648040089ccb3632f71ecd809314c382f9816d4df",
+    "words/lexicon-default-588155434.jsonl.gz": "494165fc0dd68f6960e280f6f2872699a24226f269c4da56a91b16cf13244f4d",
+    "words/lexicon-default-3368386746.jsonl.gz": "ab47e9783294d0ea497862506c711a6d8f7d639f4e8bb2585767466adc872c3f",
+    "words/lexicon-default-3898123730.jsonl.gz": "2e90f5087ab0a52031311d9aad14fcb3b9e8becc449a18fc5f2a0e6d3bc47820",
+    "words/lexicon-default-1246218775.jsonl.gz": "c500eb554d2dd2a4f0dbe9f0c58ed75ac856e9580478ea2c4474351ffa02226f"
+  }
+}
