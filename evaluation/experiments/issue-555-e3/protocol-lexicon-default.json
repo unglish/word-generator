@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "issue-555-e3-lexicon-default",
+  "wordsPerReplicate": 10000,
+  "reviewDrawsPerReplicate": 40,
+  "profiles": [
+    {
+      "id": "lexicon-default",
+      "options": {
+        "mode": "lexicon",
+        "morphology": true
+      },
+      "seeds": {
+        "development": [
+          69212153,
+          101601885,
+          3921817393,
+          3948943232,
+          2089697863
+        ],
+        "validation": [
+          343148695,
+          588155434,
+          3368386746,
+          3898123730,
+          1246218775
+        ]
+      }
+    }
+  ]
+}

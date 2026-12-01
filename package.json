@@ -57,7 +57,9 @@
     "fit:tables": "node --import tsx evaluation/corpus/fit-cli.ts",
     "fit:letter-filter": "node --import tsx evaluation/corpus/fit-letter-filter.ts",
     "review:compare": "node --import tsx evaluation/review/comparison/comparison-cli.ts",
-    "perf:compare": "node scripts/perf-compare.mjs"
+    "perf:compare": "node scripts/perf-compare.mjs",
+    "fit:engine-tables": "node --import tsx evaluation/corpus/build-fitted-engine-data.ts",
+    "smoke:package-engines": "node scripts/package-engine-smoke.mjs"
   },
   "repository": {
     "type": "git",
@@ -86,7 +88,7 @@
     "prettier": "^2.0.0",
     "supabase": "^2.116.0",
     "tsx": "^4.21.0",
-    "typescript": "^4.9.5",
+    "typescript": "^5.9.3",
     "typescript-eslint": "^8.56.0",
     "vite": "^7.0.0",
     "vitest": "^3.2.4"

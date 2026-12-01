@@ -254,6 +254,25 @@ function structuralEventReferencesUnit(
   case "morphHiatusDecision":
     // Morphology follows base spelling; these coordinates have a different scope.
     return false;
+  case "onsetNeighborRedraw":
+    // Selection-time redraw; orthography links the surviving onset phones.
+    return (
+      unit.position === "onset" &&
+        unit.syllableIndex === event.syllableIndex &&
+        event.onsetAfter.includes(unit.phoneme)
+    );
+  case "vowelNeighborReservation":
+    return (
+      unit.syllableIndex === event.syllableIndex &&
+        unit.phoneme === event.sound &&
+        ((event.kind === "onset" && unit.position === "onset") ||
+          (event.kind === "nucleus" && unit.position === "nucleus"))
+    );
+  default: {
+    const _exhaustive: never = event;
+    void _exhaustive;
+    return false;
+  }
   }
 }
 

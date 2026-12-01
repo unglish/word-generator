@@ -19,7 +19,8 @@ describe("trace pipeline", () => {
 
     // stages
     expect(t.stages.length).toBeGreaterThan(0);
-    expect(t.stages[0].name).toBe("generateSyllables");
+    expect(t.stages[0].name).toBe("engineDraws");
+    expect(t.stages.some((stage) => stage.name === "generateSyllables")).toBe(true);
     for (const stage of t.stages) {
       expect(stage).toHaveProperty("name");
       expect(stage).toHaveProperty("before");
@@ -548,6 +549,7 @@ describe("trace stages", () => {
 
   it("records the pipeline stages in order", () => {
     const rootStages = [
+      "engineDraws",
       "generateSyllables",
       "repairClusters",
       "repairFinalCoda",

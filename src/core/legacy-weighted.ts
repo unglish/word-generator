@@ -516,7 +516,8 @@ function generateSyllable(
   return newSyllable;
 }
 
-function selectSegments(
+/** Draw each syllable before any boundary trim (feeds `engineDraws`). */
+function drawSegments(
   rt: LegacySelectionRuntime,
   rootFinalCodas: Partial<Record<GenerationMode, FinalCodasByNucleus>>,
   plans: readonly SyllableShapePlan[],
@@ -533,14 +534,24 @@ function selectSegments(
   const finalCodas = rootFinalCodas[mode];
   for (let i = 0; i < plans.length; i++) {
     cursor.currSyllableIndex = i;
-    const syllable = generateSyllable(rt, cursor, plans[i], finalCodas);
-    if (i > 0) adjustBoundary(rt, syllables[i - 1], syllable, streams("adjust_boundary"), i, trace);
-    syllables[i] = syllable;
+    syllables[i] = generateSyllable(rt, cursor, plans[i], finalCodas);
+  }
+  return syllables;
+}
+
+/** Boundary + hiatus after the pre-boundary snapshot (RNG streams unchanged). */
+function applySegmentBoundaries(
+  rt: LegacySelectionRuntime,
+  syllables: Syllable[],
+  streams: RootBuildInput["streams"],
+  trace: TraceCollector | undefined,
+): void {
+  for (let i = 1; i < syllables.length; i++) {
+    adjustBoundary(rt, syllables[i - 1]!, syllables[i]!, streams("adjust_boundary"), i, trace);
   }
   if (syllables.length > 1) {
     repairVowelHiatus(rt.bridgePhonemeOptions, syllables, streams("repair_vowel_hiatus"), trace);
   }
-  return syllables;
 }
 
 function runRepair(
@@ -610,10 +621,14 @@ export function createLegacyWeightedEngine(
         written: { clean: "", hyphenated: "" },
       };
 
-      traceStage(t, "generateSyllables", word, () => {
-        word.syllables = selectSegments(
+      // engineDraws: raw vowel+coda before first boundary adjustment (seed 17 /pt/→/p/).
+      traceStage(t, "engineDraws", word, () => {
+        word.syllables = drawSegments(
           rt, rootFinalCodas, plans, input.mode, input.streams, input.rootRepetition, t,
         );
+      });
+      traceStage(t, "generateSyllables", word, () => {
+        applySegmentBoundaries(rt, word.syllables, input.streams, t);
       });
 
       for (const repairId of rules.repairs) {

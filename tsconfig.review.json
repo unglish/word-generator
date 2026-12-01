@@ -1,8 +1,26 @@
 {
   "compilerOptions": {
-    "target": "ES2022", "module": "ESNext", "moduleResolution": "node",
-    "lib": ["ES2022", "DOM"], "types": ["node", "vite/client"],
-    "strict": true, "noEmit": true, "skipLibCheck": true, "esModuleInterop": true
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [
+      "node",
+      "vite/client"
+    ],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true
   },
-  "include": ["evaluation/review/**/*.ts", "demo/review/**/*.ts", "playwright.review.config.ts", "vitest.review*.config.ts"]
+  "include": [
+    "evaluation/review/**/*.ts",
+    "demo/review/**/*.ts",
+    "playwright.review.config.ts",
+    "vitest.review*.config.ts"
+  ]
 }

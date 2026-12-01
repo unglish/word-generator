@@ -123,6 +123,33 @@ export function isBannedWordFinalCoda(
   return matchesClusterBan(clusterSounds, sound, bans, allowances);
 }
 
+/**
+ * Whether a fully drawn cluster is hard-banned under the same longest-match
+ * / equal-key precedence as incremental {@link matchesClusterBan} checks.
+ *
+ * Walks every progressive extension (the path an incremental selector would
+ * take), so a banned prefix such as `/st/` also rejects `/str/`. A longer
+ * allowance still overrides a shorter ban on the step that completes that
+ * longer key. Single-phone clusters consult the ban set directly (the
+ * incremental helper requires a non-empty prefix).
+ */
+export function isHardBannedCluster(
+  phones: readonly string[],
+  bans: ReadonlySet<ClusterKey> | undefined,
+  allowances?: ReadonlySet<ClusterKey>,
+): boolean {
+  if (!bans || bans.size === 0 || phones.length === 0) return false;
+  if (phones.length === 1) {
+    return bans.has(phones[0]!);
+  }
+  for (let i = 1; i < phones.length; i++) {
+    if (matchesClusterBan(phones.slice(0, i), phones[i]!, bans, allowances)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function collectWeightKeys(
   weights: Record<string, number> | undefined,
   bans: Set<ClusterKey>,

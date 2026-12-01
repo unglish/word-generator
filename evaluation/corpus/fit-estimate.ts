@@ -63,13 +63,32 @@ function parsePreviousVowel(key: string): { context: string; outcome: string; vo
   return { context: `${parts[1]}|${parts[2]}`, outcome: parts[3], vowel: parts[3] };
 }
 
-type Family = "vowelNext" | "previousVowel";
-
-function parseCell(family: Family, key: string) {
-  return family === "vowelNext" ? parseVowelNext(key) : parsePreviousVowel(key);
+/** Fitted onset→nucleus cells: `init|ʒ ɑ` (no stress tag; matches e2-engine-tables). */
+function parseNucleusOnset(key: string): { context: string; outcome: string; vowel: string } | null {
+  const parts = /^((?:init|medial|final|mono))\|(\S+) (.+)$/.exec(key);
+  if (!parts) return null;
+  return { context: `${parts[1]}|${parts[2]}`, outcome: parts[3], vowel: parts[3] };
 }
 
-function classContext(_family: Family, context: string): string {
+/** Neighbor-table families used by compareEstimationMethods / NeighborTables. */
+export type NeighborFamily = "vowelNext" | "previousVowel";
+/** Includes fitted onset→nucleus cells for runtime/offline X4 checks. */
+export type Family = NeighborFamily | "nucleusOnset";
+
+function parseCell(family: Family, key: string) {
+  if (family === "vowelNext") return parseVowelNext(key);
+  if (family === "previousVowel") return parsePreviousVowel(key);
+  if (family === "nucleusOnset") return parseNucleusOnset(key);
+  const _exhaustive: never = family;
+  return _exhaustive;
+}
+
+function classContext(family: Family, context: string): string {
+  if (family === "nucleusOnset") {
+    const parts = /^((?:init|medial|final|mono))\|(\S+)$/.exec(context);
+    if (!parts) return `class|${context}`;
+    return `${parts[1]}|${naturalClass(parts[2])}`;
+  }
   const parts = /^((?:final|medial|initial):\d+)\|(\S+)$/.exec(context);
   if (!parts) return `class|${context}`;
   return `${parts[1]}|${naturalClass(parts[2])}`;
@@ -312,7 +331,7 @@ export function selectAlpha(dev: Histogram, family: Family, method: "add-alpha" 
 }
 
 export function compareEstimationMethods(train: NeighborTables, dev: NeighborTables, heldOut: NeighborTables) {
-  const families: Family[] = ["vowelNext", "previousVowel"];
+  const families: NeighborFamily[] = ["vowelNext", "previousVowel"];
   return Object.fromEntries(families.map(family => {
     const trainTable = train[family];
     const heldOutTable = heldOut[family];

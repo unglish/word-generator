@@ -223,6 +223,37 @@ export interface JunctionBoundaryDropTrace {
   rightSyllableIndex: number;
 }
 
+/** Fitted joint engines: onset redrawn after adjustBoundary changed the neighbour. */
+export interface OnsetNeighborRedrawTrace {
+  event: "onsetNeighborRedraw";
+  syllableIndex: number;
+  previousPhoneBefore: string;
+  previousPhoneAfter: string;
+  onsetBefore: string[];
+  onsetAfter: string[];
+}
+
+/** vowel-neighbor: reserved across-boundary next sound applied or dropped. */
+export interface VowelNeighborReservationTrace {
+  event: "vowelNeighborReservation";
+  syllableIndex: number;
+  kind: "onset" | "nucleus";
+  sound: string;
+  reason:
+    | "applied"
+    | "dropped-shape-onset"
+    | "dropped-onset-lead"
+    | "replaced-hiatus-bridge";
+  /** Shape-plan onset length when the reservation was resolved. */
+  plannedOnsetLength?: number;
+  /**
+   * Actual onset length after resolve. Present when the planned length was
+   * unavailable for the reserved lead and a shorter (or longer) cluster was
+   * kept so reviewers can see the fallback.
+   */
+  onsetLength?: number;
+}
+
 export interface FinalSTrace {
   event: "finalS";
   probability: number;
@@ -324,6 +355,8 @@ export type StructuralTrace =
   | RisingCodaBoundaryDropTrace
   | SspBoundaryDropTrace
   | JunctionBoundaryDropTrace
+  | OnsetNeighborRedrawTrace
+  | VowelNeighborReservationTrace
   | FinalSTrace
   | NasalStopExtensionTrace
   | CodaExtensionRejectedTrace
