@@ -259,7 +259,7 @@ Additional checks:
 - `npm run quality:pr` (compare against the merge base) and `npm run quality:capture` / `npm run quality:compare` (see [quality baselines](./docs/quality-baselines.md))
 - `npm run quality:uci` reviews paired pronunciations and their traces from two quality captures. [UCI review packet](./docs/uci-review-packet.md)
 - `npm run analyze:phoneme-length`
-- `npm run test:perf` (local words/sec floor) and `npm run perf:compare -- --base <other-checkout>` (paired slowdown check, what CI runs on `main`)
+- `npm run test:perf` checks the local words/sec floor. `npm run perf:compare -- --base <other-checkout>` checks paired generation speed. CI adds `--warn-only` to flag slowdowns on `main`.
 - `npm run analyze:phonemes`
 - `npm run analyze:trigrams` compares against the [ordinary English spelling reference](./data/cmu/ordinary/README.md), also used for KenLM training.
 - `npm run audit:trace`

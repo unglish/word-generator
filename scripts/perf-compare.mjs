@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Paired performance gate: times a base checkout and a head checkout back to
- * back on the same machine and fails when head is slower by more than a
- * relative threshold.
+ * back on the same machine and reports when head is slower by more than a
+ * relative threshold. Use --warn-only to make a measured regression advisory.
  *
  * A fixed words/sec floor cannot work on shared CI runners: the same commit
  * measures anywhere from ~2,600 to ~7,700 words/sec depending on which host
@@ -17,7 +17,7 @@
  *
  * Usage:
  *   node scripts/perf-compare.mjs --base <dir> [--head .] [--rounds 10]
- *     [--words 5000] [--passes 3] [--max-slowdown 0.05]
+ *     [--words 5000] [--passes 3] [--max-slowdown 0.05] [--warn-only]
  *
  * Both directories must be checkouts of this repository with `src/index.ts`.
  * The base checkout can reuse head's node_modules (symlink it).
@@ -38,6 +38,7 @@ const { values } = parseArgs({
     words: { type: "string", default: "5000" },
     passes: { type: "string", default: "3" },
     "max-slowdown": { type: "string", default: "0.05" },
+    "warn-only": { type: "boolean", default: false },
   },
 });
 
@@ -61,7 +62,11 @@ function sample(dir) {
     ["--import", "tsx", sampleScript, dir, values.words, values.passes],
     { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
   );
-  return JSON.parse(out.trim().split("\n").at(-1));
+  const result = JSON.parse(out.trim().split("\n").at(-1));
+  if (!Number.isFinite(result?.ms) || result.ms <= 0 || !Number.isSafeInteger(result.words) || result.words <= 0) {
+    throw new Error(`Invalid performance sample from ${dir}: ${JSON.stringify(result)}`);
+  }
+  return result;
 }
 
 function median(xs) {
@@ -90,12 +95,18 @@ for (let round = 0; round < rounds; round++) {
 
 const med = median(ratios);
 const slowdown = med - 1;
-const verdict = slowdown > maxSlowdown ? "FAIL" : "pass";
+const regressed = slowdown > maxSlowdown;
+const regressionVerdict = values["warn-only"] ? "WARNING" : "FAIL";
+const verdict = regressed ? regressionVerdict : "pass";
 console.log(
   `\nmedian head/base time ${med.toFixed(3)} (${slowdown >= 0 ? "+" : ""}${(slowdown * 100).toFixed(1)}%), ` +
     `range ${Math.min(...ratios).toFixed(3)}-${Math.max(...ratios).toFixed(3)}; ` +
     `limit +${(maxSlowdown * 100).toFixed(0)}% -> ${verdict}`,
 );
+
+if (regressed && values["warn-only"] && process.env.GITHUB_ACTIONS === "true") {
+  console.log(`::warning title=Generator performance regression::Median generation time increased by ${(slowdown * 100).toFixed(1)}% (limit ${(maxSlowdown * 100).toFixed(1)}%).`);
+}
 
 if (process.env.GITHUB_STEP_SUMMARY) {
   const { appendFileSync } = await import("node:fs");

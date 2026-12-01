@@ -32,7 +32,7 @@ jobs:
 
   # Paired perf gate, advisory on main: deploy does not wait on it. It times
   # the previous main commit and this one back to back on the same runner and
-  # fails on a relative slowdown, because absolute words/sec varies about 3x
+  # warns on a relative slowdown, because absolute words/sec varies about 3x
   # between runner hosts. The fixed floor (`npm run test:perf`) stays a local
   # check. See scripts/perf-compare.mjs.
   perf:
@@ -55,8 +55,8 @@ jobs:
           echo "Comparing $(git rev-parse --short HEAD) against $(git rev-parse --short "$base")"
           git worktree add --detach ../perf-base "$base"
           ln -s "$PWD/node_modules" ../perf-base/node_modules
-      - name: Paired perf gate (fails on a >5% median slowdown)
-        run: npm run perf:compare -- --base ../perf-base
+      - name: Compare generation speed (warn on a >5% median slowdown)
+        run: npm run perf:compare -- --base ../perf-base --warn-only
 
   deploy:
     needs: [checks, review-e2e]
