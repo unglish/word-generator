@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "round": "restack-2026-12-01",
+  "tipCommit": "0a5e86a1ed1c6cb194bc4da53ad8d4add766a8c4",
+  "protocol": "evaluation/experiments/issue-555-e3/protocol-lexicon-default.json",
+  "cohort": "development",
+  "bases": {
+    "pr575": "f8a8cce46c8520dd098290af865d1b0f721e157c",
+    "pr574": "9b0ed51c59eff0c63f6ba7b245c03cf29c7693a1"
+  },
+  "engines": [
+    {
+      "engine": "legacy-weighted",
+      "pairMedian": 27.932598833441347,
+      "pairBelowP10": 0.2438746324779487,
+      "trigramMedian": 5.759539236861051,
+      "rarePairRate": 0.06982,
+      "realIpaRate": 0.05206,
+      "realSpellingRate": 0.03438,
+      "rimeSurvivalRate": 0.6778619261691134,
+      "wordsWithRimeRewriteRate": 0.56724,
+      "byRootPairMedian": [
+        {
+          "bucket": "1",
+          "pairMedian": 54.39739413680782
+        },
+        {
+          "bucket": "2",
+          "pairMedian": 26.49868849652867
+        },
+        {
+          "bucket": "3",
+          "pairMedian": 17.00348432055749
+        },
+        {
+          "bucket": "4",
+          "pairMedian": 9.932659932659933
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 6.4171122994652405
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 6.486676016830295
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 6.25
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": null
+        }
+      ]
+    },
+    {
+      "engine": "independent",
+      "pairMedian": 32.6241134751773,
+      "pairDelta": 4.691514641735957,
+      "pairBelowP10": 0.22254225422542254,
+      "trigramMedian": 6.020278833967047,
+      "rarePairRate": 0.07324,
+      "realIpaRate": 0.05092,
+      "realSpellingRate": 0.03114,
+      "rimeSurvivalRate": 0.6865078624857767,
+      "wordsWithRimeRewriteRate": 0.56424,
+      "byRootPairMedian": [
+        {
+          "bucket": "1",
+          "pairMedian": 53.807106598984774,
+          "delta": -0.5902875378230448
+        },
+        {
+          "bucket": "2",
+          "pairMedian": 32.699480697928635,
+          "delta": 6.200792201399967
+        },
+        {
+          "bucket": "3",
+          "pairMedian": 20,
+          "delta": 2.99651567944251
+        },
+        {
+          "bucket": "4",
+          "pairMedian": 9.770114942528735,
+          "delta": -0.16254499013119705
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 5,
+          "delta": -1.4171122994652405
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 5.454545454545454,
+          "delta": -1.0321305622848405
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 0,
+          "delta": -6.25
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 0,
+          "delta": 0
+        }
+      ],
+      "attributionByStage": {
+        "assembleMorphology": {
+          "syllables": 11120
+        },
+        "repairNucleusWordPositions": {
+          "syllables": 2727
+        },
+        "alternateUnstressedRootNuclei": {
+          "syllables": 5308
+        },
+        "repairStressedNuclei": {
+          "syllables": 10283
+        },
+        "generatePronunciation": {
+          "syllables": 4040
+        },
+        "repairFinalStressedNuclei": {
+          "syllables": 127
+        },
+        "repairClusterShape": {
+          "syllables": 4
+        },
+        "repairFinalCoda": {
+          "syllables": 3
+        }
+      }
+    },
+    {
+      "engine": "vowel-neighbor",
+      "pairMedian": 34.159780189010746,
+      "pairDelta": 6.2271813555694,
+      "pairBelowP10": 0.21306852274090965,
+      "trigramMedian": 7.093425605536332,
+      "rarePairRate": 0.04794,
+      "realIpaRate": 0.05634,
+      "realSpellingRate": 0.0323,
+      "rimeSurvivalRate": 0.6690481075938741,
+      "wordsWithRimeRewriteRate": 0.579,
+      "byRootPairMedian": [
+        {
+          "bucket": "1",
+          "pairMedian": 54.194676291450484,
+          "delta": -0.20271784535733417
+        },
+        {
+          "bucket": "2",
+          "pairMedian": 33.217388148184,
+          "delta": 6.7186996516553315
+        },
+        {
+          "bucket": "3",
+          "pairMedian": 22.027972027972027,
+          "delta": 5.024487707414536
+        },
+        {
+          "bucket": "4",
+          "pairMedian": 11.347517730496454,
+          "delta": 1.4148577978365218
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 7.874015748031496,
+          "delta": 1.4569034485662558
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 5.629348513598988,
+          "delta": -0.857327503231307
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 0,
+          "delta": -6.25
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 0,
+          "delta": 0
+        }
+      ],
+      "attributionByStage": {
+        "assembleMorphology": {
+          "syllables": 11016
+        },
+        "repairNucleusWordPositions": {
+          "syllables": 2589
+        },
+        "repairStressedNuclei": {
+          "syllables": 10037
+        },
+        "generatePronunciation": {
+          "syllables": 3830
+        },
+        "alternateUnstressedRootNuclei": {
+          "syllables": 5166
+        },
+        "repairClusters": {
+          "syllables": 745
+        },
+        "generateSyllables": {
+          "syllables": 1862
+        },
+        "repairFinalStressedNuclei": {
+          "syllables": 124
+        },
+        "repairClusterShape": {
+          "syllables": 103
+        },
+        "repairFinalCoda": {
+          "syllables": 12
+        }
+      }
+    },
+    {
+      "engine": "joint-rime",
+      "pairMedian": 37.23228995057661,
+      "pairDelta": 9.29969111713526,
+      "pairBelowP10": 0.18963137788267295,
+      "trigramMedian": 12.183908045977011,
+      "rarePairRate": 0.04562,
+      "realIpaRate": 0.06204,
+      "realSpellingRate": 0.03688,
+      "rimeSurvivalRate": 0.7046018392434106,
+      "wordsWithRimeRewriteRate": 0.53476,
+      "byRootPairMedian": [
+        {
+          "bucket": "1",
+          "pairMedian": 57.67766160290073,
+          "delta": 3.2802674660929085
+        },
+        {
+          "bucket": "2",
+          "pairMedian": 36.7003367003367,
+          "delta": 10.20164820380803
+        },
+        {
+          "bucket": "3",
+          "pairMedian": 24.48051948051948,
+          "delta": 7.477035159961989
+        },
+        {
+          "bucket": "4",
+          "pairMedian": 13.80952380952381,
+          "delta": 3.8768638768638777
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 8.50531914893617,
+          "delta": 2.0882068494709296
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 5.454545454545454,
+          "delta": -1.0321305622848405
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 2.1739130434782608,
+          "delta": -4.076086956521739
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 0,
+          "delta": 0
+        }
+      ],
+      "attributionByStage": {
+        "assembleMorphology": {
+          "syllables": 11627
+        },
+        "repairStressedNuclei": {
+          "syllables": 9642
+        },
+        "alternateUnstressedRootNuclei": {
+          "syllables": 4676
+        },
+        "generateSyllables": {
+          "syllables": 1306
+        },
+        "generatePronunciation": {
+          "syllables": 3804
+        },
+        "repairClusters": {
+          "syllables": 429
+        },
+        "repairNucleusWordPositions": {
+          "syllables": 40
+        },
+        "repairClusterShape": {
+          "syllables": 7
+        },
+        "repairFinalStressedNuclei": {
+          "syllables": 125
+        },
+        "repairFinalCoda": {
+          "syllables": 16
+        }
+      }
+    },
+    {
+      "engine": "joint-rime-onset",
+      "pairMedian": 40.172786177105834,
+      "pairDelta": 12.240187343664488,
+      "pairBelowP10": 0.1629697781866912,
+      "trigramMedian": 14.929859719438877,
+      "rarePairRate": 0.04478,
+      "realIpaRate": 0.066,
+      "realSpellingRate": 0.03888,
+      "rimeSurvivalRate": 0.7230036001417672,
+      "wordsWithRimeRewriteRate": 0.49968,
+      "byRootPairMedian": [
+        {
+          "bucket": "1",
+          "pairMedian": 56.03896103896104,
+          "delta": 1.6415669021532224
+        },
+        {
+          "bucket": "2",
+          "pairMedian": 40.62937062937063,
+          "delta": 14.130682132841958
+        },
+        {
+          "bucket": "3",
+          "pairMedian": 29.854368932038835,
+          "delta": 12.850884611481344
+        },
+        {
+          "bucket": "4",
+          "pairMedian": 18.616144975288304,
+          "delta": 8.683485042628371
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 12.680115273775217,
+          "delta": 6.263002974309976
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 9.625943719972547,
+          "delta": 3.1392677031422522
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": 18.333333333333336,
+          "delta": 12.083333333333336
+        },
+        {
+          "bucket": "5+",
+          "pairMedian": null,
+          "delta": 0
+        }
+      ],
+      "attributionByStage": {
+        "assembleMorphology": {
+          "syllables": 11690
+        },
+        "repairNucleusWordPositions": {
+          "syllables": 2171
+        },
+        "repairStressedNuclei": {
+          "syllables": 5693
+        },
+        "alternateUnstressedRootNuclei": {
+          "syllables": 4887
+        },
+        "generatePronunciation": {
+          "syllables": 3265
+        },
+        "repairFinalStressedNuclei": {
+          "syllables": 144
+        },
+        "generateSyllables": {
+          "syllables": 1368
+        },
+        "repairClusters": {
+          "syllables": 459
+        },
+        "repairFinalCoda": {
+          "syllables": 10
+        },
+        "repairClusterShape": {
+          "syllables": 12
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "engine": "joint-rime-onset",
+  "words": 50000,
+  "rimes": 107218,
+  "survived": 77519,
+  "survivalRate": 0.7230036001417672,
+  "wordsWithAnyRewrite": 24984,
+  "wordsWithAnyRewriteRate": 0.49968,
+  "byRootSyllables": {
+    "1": {
+      "rimes": 10710,
+      "survived": 7131,
+      "survivalRate": 0.6658263305322129
+    },
+    "2": {
+      "rimes": 53108,
+      "survived": 38195,
+      "survivalRate": 0.7191948482337878
+    },
+    "3": {
+      "rimes": 26307,
+      "survived": 19018,
+      "survivalRate": 0.7229254571026723
+    },
+    "4": {
+      "rimes": 11876,
+      "survived": 9027,
+      "survivalRate": 0.7601044122600202
+    },
+    "5": {
+      "rimes": 3990,
+      "survived": 3174,
+      "survivalRate": 0.7954887218045112
+    },
+    "6": {
+      "rimes": 1044,
+      "survived": 831,
+      "survivalRate": 0.7959770114942529
+    },
+    "7": {
+      "rimes": 175,
+      "survived": 137,
+      "survivalRate": 0.7828571428571428
+    },
+    "8": {
+      "rimes": 8,
+      "survived": 6,
+      "survivalRate": 0.75
+    }
+  },
+  "attributionByStage": {
+    "assembleMorphology": {
+      "syllables": 11690
+    },
+    "repairNucleusWordPositions": {
+      "syllables": 2171
+    },
+    "repairStressedNuclei": {
+      "syllables": 5693
+    },
+    "alternateUnstressedRootNuclei": {
+      "syllables": 4887
+    },
+    "generatePronunciation": {
+      "syllables": 3265
+    },
+    "repairFinalStressedNuclei": {
+      "syllables": 144
+    },
+    "generateSyllables": {
+      "syllables": 1368
+    },
+    "repairClusters": {
+      "syllables": 459
+    },
+    "repairFinalCoda": {
+      "syllables": 10
+    },
+    "repairClusterShape": {
+      "syllables": 12
+    }
+  },
+  "onsetNeighborRedraws": {
+    "words": 1350,
+    "events": 1368
+  },
+  "notes": "Root aligned via lexical.rootSyllableStart. Drawn rimes from engineDraws when present, else generateSyllables. Attribution compares the same root slot per snapshot shape."
+}
