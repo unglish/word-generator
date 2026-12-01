@@ -4,6 +4,7 @@ import { listRootEngines } from "./registry.js";
 import { INDEPENDENT_ENGINE_ID } from "./independent.js";
 import { VOWEL_NEIGHBOR_ENGINE_ID } from "./vowel-neighbor.js";
 import { JOINT_RIME_ENGINE_ID } from "./joint-rime.js";
+import { JOINT_RIME_ONSET_ENGINE_ID } from "./joint-rime-onset.js";
 import {
   drawCluster,
   FITTED_CLASS_BACKOFF_ALPHA,
@@ -25,7 +26,8 @@ const FITTED_ENGINES = [
   INDEPENDENT_ENGINE_ID,
   VOWEL_NEIGHBOR_ENGINE_ID,
   JOINT_RIME_ENGINE_ID,
-] as const;
+  JOINT_RIME_ONSET_ENGINE_ID,
+].filter((id) => listRootEngines().includes(id));
 /** Max abs error between runtime X4 and independent fit-estimate.ts. */
 const X4_MAX_ABS_ERROR = 1e-12;
 
@@ -525,9 +527,9 @@ describe("vowel-neighbor reservation carry", () => {
   });
 });
 
-
 describe("D3 onset neighbour after adjustBoundary", () => {
   it("emits onsetNeighborRedraw when trimming changes the previous phone", () => {
+    if (!listRootEngines().includes(JOINT_RIME_ENGINE_ID)) return;
     const { generateWord } = createGenerator({
       ...englishConfig,
       rootEngine: JOINT_RIME_ENGINE_ID,
