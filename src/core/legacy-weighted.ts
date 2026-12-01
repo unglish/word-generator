@@ -1,11 +1,10 @@
-import type { LanguageConfig } from "../config/language.js";
+import type { LanguageConfig, RootRepetitionPolicy } from "../config/language.js";
 import type { ClusterContext, GenerationMode, Phoneme, Syllable, SyllableShapePlan } from "../types.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
 import { isStop } from "../utils/phonemes.js";
 import { excludedAfterOnset } from "./rime-compatibility.js";
 import { weightMatchingCoda } from "./root-repetition.js";
 import { adjustBoundary, repairVowelHiatus } from "./segment-boundaries.js";
-import type { SegmentEngine, SegmentSelectionInput } from "./segment-selection.js";
 import type { RNG } from "../utils/random.js";
 import {
   buildCluster,
@@ -22,7 +21,28 @@ import {
   isBannedWordFinalCoda,
   type PhonotacticTables,
 } from "./phonotactic-tables.js";
+import {
+  repairClusters,
+  repairFinalCoda,
+  repairClusterShape,
+  repairHAfterBackVowel,
+} from "./repair.js";
+import { clearBannedSecondaryStress } from "./stress-repair.js";
+import {
+  alternateUnstressedRootNuclei,
+  repairRootNuclei,
+  repairStressedNuclei,
+} from "./nucleus-repair.js";
+import { applyStress } from "./pronounce.js";
+import {
+  engineWordContext,
+  type RepairId,
+  type RootBuildInput,
+  type RootEngine,
+  type VarietyRules,
+} from "./root-engine.js";
 import { noDraws } from "./stage-streams.js";
+import { traceStage, type TraceCollector } from "./trace.js";
 import type { CodaExtensionRejectionReason } from "./trace.js";
 
 /** Shared tables plus legacy-private weight and repetition data. */
@@ -38,11 +58,13 @@ export { buildPrefixSet } from "./phonotactic-tables.js";
 
 type FinalCodasByNucleus = Map<string, Map<number, [Phoneme[], number][]>>;
 
-interface SelectionCursor extends Pick<SegmentSelectionInput, "rootRepetition" | "trace"> {
+interface SelectionCursor {
   rand: RNG;
   syllables: Syllable[];
   syllableCount: number;
   currSyllableIndex: number;
+  rootRepetition?: RootRepetitionPolicy;
+  trace?: Pick<TraceCollector, "recordStructural">;
 }
 
 /** Shared empty set for ClusterContext.ignoreSet when no phonemes should be ignored. */
@@ -486,7 +508,84 @@ function generateSyllable(
   return newSyllable;
 }
 
-export function createLegacyWeightedEngine(rt: LegacySelectionRuntime): SegmentEngine {
+function selectSegments(
+  rt: LegacySelectionRuntime,
+  rootFinalCodas: Partial<Record<GenerationMode, FinalCodasByNucleus>>,
+  plans: readonly SyllableShapePlan[],
+  mode: GenerationMode,
+  streams: RootBuildInput["streams"],
+  rootRepetition: RootRepetitionPolicy | undefined,
+  trace: TraceCollector | undefined,
+): Syllable[] {
+  const rand = streams("select_segments");
+  const syllables: Syllable[] = new Array(plans.length);
+  const cursor: SelectionCursor = {
+    syllables, syllableCount: plans.length, currSyllableIndex: 0, rand, rootRepetition, trace,
+  };
+  const finalCodas = rootFinalCodas[mode];
+  for (let i = 0; i < plans.length; i++) {
+    cursor.currSyllableIndex = i;
+    const syllable = generateSyllable(rt, cursor, plans[i], finalCodas);
+    if (i > 0) adjustBoundary(rt, syllables[i - 1], syllable, streams("adjust_boundary"), i, trace);
+    syllables[i] = syllable;
+  }
+  if (syllables.length > 1) {
+    repairVowelHiatus(rt.bridgePhonemeOptions, syllables, streams("repair_vowel_hiatus"), trace);
+  }
+  return syllables;
+}
+
+function runRepair(
+  id: RepairId,
+  syllables: Syllable[],
+  rt: LegacySelectionRuntime,
+  trace: TraceCollector | undefined,
+): void {
+  switch (id) {
+  case "repairClusters":
+    if (rt.bannedSet) repairClusters(syllables, rt.bannedSet, rt.clusterRepair!, trace);
+    return;
+  case "repairFinalCoda":
+    if (rt.allowedFinalSet) repairFinalCoda(syllables, rt.allowedFinalSet, trace);
+    return;
+  case "repairClusterShape":
+    if (
+      rt.clusterLimits ||
+      rt.config.codaConstraints?.voicingAgreement ||
+      rt.config.codaConstraints?.homorganicNasalStop
+    ) {
+      repairClusterShape(
+        syllables,
+        {
+          clusterLimits: rt.clusterLimits,
+          sonorityConstraints: rt.sonorityConstraints,
+          codaConstraints: rt.config.codaConstraints,
+          sonorityBySound: rt.sonorityBySound,
+          codaAppendantSet: rt.codaAppendantSet,
+          sonorityExemptSet: rt.sonorityExemptSet,
+        },
+        trace,
+      );
+    }
+    return;
+  case "repairHAfterBackVowel":
+    repairHAfterBackVowel(syllables, trace);
+    return;
+  default: {
+    const _exhaustive: never = id;
+    void _exhaustive;
+  }
+  }
+}
+
+/**
+ * Legacy-weighted root engine: today's selection order, then the variety's
+ * structural repairs, then stress and post-stress nucleus repairs.
+ */
+export function createLegacyWeightedEngine(
+  rt: LegacySelectionRuntime,
+  rules: Pick<VarietyRules, "stress" | "nucleusRepair" | "repairs">,
+): RootEngine {
   const rootFinalCodas: Partial<Record<GenerationMode, FinalCodasByNucleus>> = {};
   for (const mode of ["text", "lexicon"] as const) {
     const profile = rt.config.generationWeights.codaLength.rootFinalByMode?.[mode];
@@ -494,23 +593,49 @@ export function createLegacyWeightedEngine(rt: LegacySelectionRuntime): SegmentE
   }
 
   return {
-    selectSegments(plans, { mode, streams, rootRepetition, trace }) {
-      const rand = streams("select_segments");
-      const syllables: Syllable[] = new Array(plans.length);
-      const cursor: SelectionCursor = {
-        syllables, syllableCount: plans.length, currSyllableIndex: 0, rand, rootRepetition, trace,
+    id: "legacy-weighted",
+    buildRoot(plans, input) {
+      const t = input.trace;
+      const word = {
+        syllables: [] as Syllable[],
+        pronunciation: "",
+        written: { clean: "", hyphenated: "" },
       };
-      const finalCodas = rootFinalCodas[mode];
-      for (let i = 0; i < plans.length; i++) {
-        cursor.currSyllableIndex = i;
-        const syllable = generateSyllable(rt, cursor, plans[i], finalCodas);
-        if (i > 0) adjustBoundary(rt, syllables[i - 1], syllable, streams("adjust_boundary"), i, trace);
-        syllables[i] = syllable;
+
+      traceStage(t, "generateSyllables", word, () => {
+        word.syllables = selectSegments(
+          rt, rootFinalCodas, plans, input.mode, input.streams, input.rootRepetition, t,
+        );
+      });
+
+      for (const repairId of rules.repairs) {
+        traceStage(t, repairId, word, () => runRepair(repairId, word.syllables, rt, t));
       }
-      if (syllables.length > 1) {
-        repairVowelHiatus(rt.bridgePhonemeOptions, syllables, streams("repair_vowel_hiatus"), trace);
+
+      const context = engineWordContext(word.syllables, input, plans, noDraws(
+        "Legacy engine drew outside assign_stress / post_stress_repair.",
+      ));
+      context.word = word;
+
+      context.rand = input.streams("assign_stress");
+      traceStage(t, "applyStress", word, () => applyStress(context, rules.stress));
+
+      context.rand = input.streams("post_stress_repair");
+      traceStage(t, "repairStressedNuclei", word, () =>
+        repairStressedNuclei(context, rules.nucleusRepair),
+      );
+      traceStage(t, "repairNucleusWordPositions", word, () => {
+        repairRootNuclei(context, rules.nucleusRepair);
+        clearBannedSecondaryStress(context, rules.stress.nucleus);
+      });
+      const alternations = rt.config.unstressedRootNuclei;
+      if (alternations?.mode === input.mode && word.syllables.length > 1) {
+        traceStage(t, "alternateUnstressedRootNuclei", word, () =>
+          alternateUnstressedRootNuclei(context, rules.nucleusRepair, alternations, input.affixes),
+        );
       }
-      return syllables;
+
+      return word.syllables;
     },
   };
 }

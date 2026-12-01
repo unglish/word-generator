@@ -25,7 +25,6 @@ import {
 } from "../config/language.js";
 import { englishConfig } from "../config/english.js";
 import {
-  applyStress,
   generatePronunciation,
   PronunciationRuntimeConfig,
 } from "./pronounce.js";
@@ -40,16 +39,8 @@ import {
   type GapSpellingApplicator,
 } from "./gap-spelling.js";
 import type { BaseSpelling } from "./base-spelling.js";
-import {
-  repairClusters,
-  repairFinalCoda,
-  repairClusterShape,
-  repairHAfterBackVowel,
-} from "./repair.js";
 import { clearBannedSecondaryStress } from "./stress-repair.js";
 import {
-  alternateUnstressedRootNuclei,
-  repairRootNuclei,
   repairStressedNuclei,
   type NucleusRepairPolicy,
 } from "./nucleus-repair.js";
@@ -88,7 +79,10 @@ import {
   buildPrefixSet,
   type PhonotacticTables,
 } from "./phonotactic-tables.js";
-import type { SegmentEngine } from "./segment-selection.js";
+import {
+  ENGLISH_REPAIRS,
+  type RootEngine,
+} from "./root-engine.js";
 import {
   distributePhonemes,
   sampleRootFinalCodaLength,
@@ -100,7 +94,7 @@ import {
 // ---------------------------------------------------------------------------
 
 interface GeneratorRuntime extends LegacySelectionRuntime {
-  segmentEngine: SegmentEngine;
+  rootEngine: RootEngine;
   resolvedStress: ResolvedStressRules;
   resolvedPronunciation: PronunciationRuntimeConfig;
   /** Phoneme by sound string (avoids repeated config.phonemes.find). */
@@ -246,9 +240,14 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
       : undefined,
     clusterWeights,
   };
+  const rootEngine = createLegacyWeightedEngine(selection, {
+    stress: resolvedStress,
+    nucleusRepair,
+    repairs: ENGLISH_REPAIRS,
+  });
   return {
     ...selection,
-    segmentEngine: createLegacyWeightedEngine(selection),
+    rootEngine,
     nucleusRepair,
     resolvedStress,
     resolvedPronunciation,
@@ -748,6 +747,7 @@ function generateOneWord(
 
 /**
  * Build a lexical root; morphology, spelling and surface realization follow.
+ * Selection, structural repairs and stress run inside the root engine.
  */
 function runPipeline(
   rt: GeneratorRuntime,
@@ -755,69 +755,27 @@ function runPipeline(
   mode: GenerationMode,
   affixes?: NonBareMorphologyPlan,
 ): void {
-  const t = context.trace;
-  const word = context.word;
-  const stressRules = rt.resolvedStress;
-
   const plans = context.syllablePlans;
   if (plans.length !== context.syllableCount) {
     throw new Error(`Top-down syllable plan mismatch: expected ${context.syllableCount}, got ${plans.length}`);
   }
-  traceStage(t, "generateSyllables", word, () => {
-    word.syllables = rt.segmentEngine.selectSegments(plans, {
-      mode, streams: context.streams, rootRepetition: context.rootRepetition, trace: t,
-    });
-    context.currSyllableIndex = word.syllables.length;
+  context.word.syllables = rt.rootEngine.buildRoot(plans, {
+    mode,
+    targets: {
+      syllables: context.syllableCount,
+      phonemes: context.targetPhonemeCount,
+      edges: {
+        // Edges were fixed in set_constraints; the engine only needs the plan.
+        initialOnsetLength: undefined,
+        finalCodaLength: undefined,
+      },
+    },
+    affixes,
+    rootRepetition: context.rootRepetition,
+    streams: context.streams,
+    trace: context.trace,
   });
-  // The structural repairs take no random stream.
-  traceStage(t, "repairClusters", word, () => {
-    if (rt.bannedSet)
-      repairClusters(word.syllables, rt.bannedSet, rt.clusterRepair!, t);
-  });
-  traceStage(t, "repairFinalCoda", word, () => {
-    if (rt.allowedFinalSet)
-      repairFinalCoda(word.syllables, rt.allowedFinalSet, t);
-  });
-  traceStage(t, "repairClusterShape", word, () => {
-    if (
-      rt.clusterLimits ||
-      rt.config.codaConstraints?.voicingAgreement ||
-      rt.config.codaConstraints?.homorganicNasalStop
-    ) {
-      repairClusterShape(
-        word.syllables,
-        {
-          clusterLimits: rt.clusterLimits,
-          sonorityConstraints: rt.sonorityConstraints,
-          codaConstraints: rt.config.codaConstraints,
-          sonorityBySound: rt.sonorityBySound,
-          codaAppendantSet: rt.codaAppendantSet,
-          sonorityExemptSet: rt.sonorityExemptSet,
-        },
-        t,
-      );
-    }
-  });
-  traceStage(t, "repairHAfterBackVowel", word, () =>
-    repairHAfterBackVowel(word.syllables, t),
-  );
-  inStage(context, "assign_stress", () =>
-    traceStage(t, "applyStress", word, () => applyStress(context, stressRules)));
-  inStage(context, "post_stress_repair", () => {
-    traceStage(t, "repairStressedNuclei", word, () =>
-      repairStressedNuclei(context, rt.nucleusRepair),
-    );
-    traceStage(t, "repairNucleusWordPositions", word, () => {
-      repairRootNuclei(context, rt.nucleusRepair);
-      clearBannedSecondaryStress(context, stressRules.nucleus);
-    });
-    const alternations = rt.config.unstressedRootNuclei;
-    if (alternations?.mode === mode && word.syllables.length > 1) {
-      traceStage(t, "alternateUnstressedRootNuclei", word, () =>
-        alternateUnstressedRootNuclei(context, rt.nucleusRepair, alternations, affixes),
-      );
-    }
-  });
+  context.currSyllableIndex = context.word.syllables.length;
 }
 
 const MAX_FORCED_SYLLABLE_COUNT = 7;
