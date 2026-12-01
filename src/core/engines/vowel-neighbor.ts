@@ -110,6 +110,17 @@ function pickNucleusThenNeighbor(
   return { nucleus, coda, reserved: undefined };
 }
 
+/**
+ * English has no productive onset clusters headed by an affricate (/dʒ/, /tʃ/).
+ * Fitted onset rows can still propose them when a reserved lead is extended to
+ * the shape-plan length; those clusters then fail grapheme selection
+ * (`no-positional-candidates`). Keep the reserved lead as a singleton.
+ */
+function onsetLengthForLead(lead: string, length: number | undefined): number | undefined {
+  if (lead === "dʒ" || lead === "tʃ") return 1;
+  return length;
+}
+
 function onsetStartingWith(
   rows: readonly FittedWeightedOutcome[],
   pool: readonly Phoneme[],
@@ -117,21 +128,27 @@ function onsetStartingWith(
   length: number | undefined,
   lead: string,
 ): Phoneme[] {
+  const targetLength = onsetLengthForLead(lead, length);
   const preferred = rows.filter((row) => {
     if (row.outcome === "") return false;
-    return row.outcome.split(" ")[0] === lead;
+    const phones = row.outcome.split(" ");
+    if (phones[0] !== lead) return false;
+    if (targetLength === 1) return phones.length === 1;
+    return true;
   });
   const source = preferred.length ? preferred : rows;
   for (let attempt = 0; attempt < 16; attempt++) {
-    const phones = drawCluster(source, pool, rand, length);
-    if (phones[0]?.sound === lead) return phones;
+    const phones = drawCluster(source, pool, rand, targetLength);
+    if (phones[0]?.sound !== lead) continue;
+    if (targetLength === 1 && phones.length !== 1) continue;
+    return phones;
   }
   const leadPhone = pool.find((p) => p.sound === lead);
-  if (!leadPhone) return drawCluster(rows, pool, rand, length);
-  if (length === 0) return [];
-  if (length === 1 || length === undefined) return [leadPhone];
-  const rest = drawCluster(rows, pool, rand, length);
-  return [leadPhone, ...rest.filter((p) => p.sound !== lead).slice(0, Math.max(length - 1, 0))];
+  if (!leadPhone) return drawCluster(rows, pool, rand, targetLength);
+  if (targetLength === 0) return [];
+  if (targetLength === 1 || targetLength === undefined) return [leadPhone];
+  const rest = drawCluster(rows, pool, rand, targetLength);
+  return [leadPhone, ...rest.filter((p) => p.sound !== lead).slice(0, Math.max(targetLength - 1, 0))];
 }
 
 export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
