@@ -1,10 +1,15 @@
 /**
  * Cross-boundary vowel-neighbor engine (#555 E3).
  *
- * Draws the nucleus jointly with its following sound from E2 vowelNext
- * tables (stress-collapsed). When the shape plan asks for an open syllable,
- * that following sound is reserved as the next onset's leading phone — the
- * intended across-boundary dependency. Closed syllables place the neighbour
+ * Draws the nucleus from position marginals, then samples the following sound
+ * from E2 split-independent **vowelNext** tables (`vowelNextByVowel` /
+ * `vowelNextByVowelClass`; stress-collapsed). Does **not** use
+ * `previousVowel`, `interlude`, or dictionary syllable `rimeByPos`.
+ *
+ * Open syllables: the neighbour is reserved across the boundary —
+ * consonants become the next onset lead; vowels become the next nucleus when
+ * the shape plan permits an empty onset. Shape/hiatus changes emit
+ * `vowelNeighborReservation`. Closed syllables place a consonant neighbour
  * in the coda. Opt-in via `rootEngine: "vowel-neighbor"`.
  *
  * Distinct from `joint-rime`, which learns dictionary syllable onset/rime
@@ -38,6 +43,10 @@ import {
 
 export const VOWEL_NEIGHBOR_ENGINE_ID = "vowel-neighbor";
 
+type NeighborReservation =
+  | { kind: "onset"; sound: string }
+  | { kind: "nucleus"; sound: string };
+
 function isVowelSound(sound: string, nucleusPool: readonly Phoneme[]): boolean {
   return nucleusPool.some((p) => p.sound === sound);
 }
@@ -51,9 +60,8 @@ function pickNucleusThenNeighbor(
   rand: RNG,
   codaLength: number,
   rules: VarietyRules,
-): { nucleus: Phoneme[]; coda: Phoneme[]; reservedNext: string | undefined } {
+): { nucleus: Phoneme[]; coda: Phoneme[]; reserved: NeighborReservation | undefined } {
   const nucAccept = nucleusAccept(rules, onset);
-  // Sample a nucleus from position marginals, then the neighbour from vowelNext|V.
   const nucleus = drawCluster(
     fitted.nucleusByPos[pos === "init" ? "medial" : pos] ?? fitted.nucleusByPos.medial,
     nucleusPool,
@@ -70,20 +78,16 @@ function pickNucleusThenNeighbor(
     if (!neighborRows.length) break;
     const next = drawOutcome(neighborRows, rand);
     if (codaLength === 0) {
-      // Open syllable: neighbour is across the boundary (next onset or `#`).
-      if (next === "#") return { nucleus, coda: [], reservedNext: undefined };
+      if (next === "#") return { nucleus, coda: [], reserved: undefined };
       if (isVowelSound(next, nucleusPool)) {
-        // Hiatus path: empty next onset, next nucleus unconstrained here.
-        return { nucleus, coda: [], reservedNext: undefined };
+        return { nucleus, coda: [], reserved: { kind: "nucleus", sound: next } };
       }
-      return { nucleus, coda: [], reservedNext: next };
+      return { nucleus, coda: [], reserved: { kind: "onset", sound: next } };
     }
-    // Closed syllable: neighbour starts the coda (or `#` means empty — retry).
     if (next === "#" || isVowelSound(next, nucleusPool)) continue;
     const coda = resolveCluster(next, codaPool);
     if (!coda || !acceptCoda(coda)) continue;
     if (codaLength > 1) {
-      // Pad remaining coda slots from position coda marginals when possible.
       const rest = drawCluster(
         fitted.codaByPos[pos === "init" ? "medial" : pos] ?? fitted.codaByPos.medial,
         codaPool,
@@ -91,12 +95,11 @@ function pickNucleusThenNeighbor(
         codaLength,
         (phones) => phones[0]?.sound === next && acceptCoda(phones),
       );
-      if (rest.length === codaLength) return { nucleus, coda: rest, reservedNext: undefined };
+      if (rest.length === codaLength) return { nucleus, coda: rest, reserved: undefined };
     }
-    return { nucleus, coda, reservedNext: undefined };
+    return { nucleus, coda, reserved: undefined };
   }
 
-  // Fallback: independent coda draw for the planned length.
   const coda = drawCluster(
     fitted.codaByPos[pos === "init" ? "medial" : pos] ?? fitted.codaByPos.medial,
     codaPool,
@@ -104,7 +107,7 @@ function pickNucleusThenNeighbor(
     codaLength,
     acceptCoda,
   );
-  return { nucleus, coda, reservedNext: undefined };
+  return { nucleus, coda, reserved: undefined };
 }
 
 function onsetStartingWith(
@@ -154,24 +157,75 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
       const onsetPool = rules.tables.positionPhonemes.onset;
       const nucleusPool = rules.tables.positionPhonemes.nucleus;
       const codaPool = rules.tables.positionPhonemes.coda;
+      /** Syllable indices that received a carried nucleus (for hiatus replace tracing). */
+      const carriedNucleusAt = new Set<number>();
 
       traceStage(t, "engineDraws", word, () => {
         const selectRand = input.streams("select_segments");
         const syllables: Syllable[] = new Array(plans.length);
-        let reservedNext: string | undefined;
+        let reserved: NeighborReservation | undefined;
         for (let i = 0; i < plans.length; i++) {
           const plan = plans[i] as SyllableShapePlan;
           const pos = fittedPosition(i, plans.length);
           let onset: Phoneme[];
-          if (reservedNext !== undefined) {
+          let nucleusOverride: Phoneme[] | undefined;
+
+          if (reserved?.kind === "onset") {
             onset = onsetStartingWith(
-              pickOnsetRows(fitted, pos, lastPhoneSound(syllables[i - 1]!)),
+              pickOnsetRows(fitted, pos, i > 0 ? lastPhoneSound(syllables[i - 1]!) : undefined),
               onsetPool,
               selectRand,
               plan.onsetLength,
-              reservedNext,
+              reserved.sound,
             );
-            reservedNext = undefined;
+            t?.recordStructural({
+              event: "vowelNeighborReservation",
+              syllableIndex: i,
+              kind: "onset",
+              sound: reserved.sound,
+              reason: "applied",
+            });
+            reserved = undefined;
+          } else if (reserved?.kind === "nucleus") {
+            if (plan.onsetLength === 0) {
+              onset = [];
+              const phone = nucleusPool.find((p) => p.sound === reserved.sound);
+              if (phone && nucleusAccept(rules, onset)([phone])) {
+                nucleusOverride = [phone];
+                carriedNucleusAt.add(i);
+                t?.recordStructural({
+                  event: "vowelNeighborReservation",
+                  syllableIndex: i,
+                  kind: "nucleus",
+                  sound: reserved.sound,
+                  reason: "applied",
+                });
+              } else {
+                t?.recordStructural({
+                  event: "vowelNeighborReservation",
+                  syllableIndex: i,
+                  kind: "nucleus",
+                  sound: reserved.sound,
+                  reason: "dropped-shape-onset",
+                });
+              }
+            } else {
+              t?.recordStructural({
+                event: "vowelNeighborReservation",
+                syllableIndex: i,
+                kind: "nucleus",
+                sound: reserved.sound,
+                reason: "dropped-shape-onset",
+              });
+              const prevPhone = i > 0 ? lastPhoneSound(syllables[i - 1]!) : undefined;
+              onset = drawCluster(
+                pickOnsetRows(fitted, pos, prevPhone),
+                onsetPool,
+                selectRand,
+                plan.onsetLength,
+              );
+            }
+            reserved = undefined;
           } else {
             const prevPhone = i > 0 ? lastPhoneSound(syllables[i - 1]!) : undefined;
             onset = drawCluster(
@@ -181,18 +235,43 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
               plan.onsetLength,
             );
           }
-          const drawn = pickNucleusThenNeighbor(
-            fitted,
-            pos,
-            onset,
-            nucleusPool,
-            codaPool,
-            selectRand,
-            plan.codaLength,
-            rules,
-          );
-          syllables[i] = { onset, nucleus: drawn.nucleus, coda: drawn.coda };
-          reservedNext = drawn.reservedNext;
+
+          if (nucleusOverride) {
+            syllables[i] = {
+              onset,
+              nucleus: nucleusOverride,
+              coda: drawCluster(
+                fitted.codaByPos[pos === "init" ? "medial" : pos] ?? fitted.codaByPos.medial,
+                codaPool,
+                selectRand,
+                plan.codaLength,
+                codaAccept(rules, onset, nucleusOverride),
+              ),
+            };
+            // Still sample vowelNext from the carried nucleus for the *next* reservation.
+            const follow = pickVowelNextRows(fitted, pos, nucleusOverride[0]!.sound);
+            if (plan.codaLength === 0 && follow.length) {
+              const next = drawOutcome(follow, selectRand);
+              if (next !== "#") {
+                reserved = isVowelSound(next, nucleusPool)
+                  ? { kind: "nucleus", sound: next }
+                  : { kind: "onset", sound: next };
+              }
+            }
+          } else {
+            const drawn = pickNucleusThenNeighbor(
+              fitted,
+              pos,
+              onset,
+              nucleusPool,
+              codaPool,
+              selectRand,
+              plan.codaLength,
+              rules,
+            );
+            syllables[i] = { onset, nucleus: drawn.nucleus, coda: drawn.coda };
+            reserved = drawn.reserved;
+          }
         }
         word.syllables = syllables;
       });
@@ -217,12 +296,31 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
           );
         }
         if (syllables.length > 1) {
+          const before = syllables.map((s) => ({
+            onset: s.onset.map((p) => p.sound).join(" "),
+            nucleus: s.nucleus.map((p) => p.sound).join(" "),
+          }));
           repairVowelHiatus(
             rules.tables.bridgePhonemeOptions,
             syllables,
             input.streams("repair_vowel_hiatus"),
             t,
           );
+          for (const index of carriedNucleusAt) {
+            const afterOnset = syllables[index]?.onset.map((p) => p.sound).join(" ") ?? "";
+            const afterNucleus = syllables[index]?.nucleus.map((p) => p.sound).join(" ") ?? "";
+            const prior = before[index];
+            if (!prior) continue;
+            if (afterOnset !== prior.onset || afterNucleus !== prior.nucleus) {
+              t?.recordStructural({
+                event: "vowelNeighborReservation",
+                syllableIndex: index,
+                kind: "nucleus",
+                sound: prior.nucleus,
+                reason: "replaced-hiatus-bridge",
+              });
+            }
+          }
         }
         word.syllables = syllables;
       });

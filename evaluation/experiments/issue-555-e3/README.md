@@ -9,9 +9,14 @@ Compare `legacy-weighted` with fitted opt-in engines on the development
 | --- | --- |
 | `legacy-weighted` | Baseline (unchanged selection rules) |
 | `independent` | Control: onset / nucleus / coda by position |
-| `vowel-neighbor` | Intended arm: nucleus + following sound from E2 vowelNext (across syllable boundary when open) |
+| `vowel-neighbor` | Nucleus + E2 `vowelNext` neighbour; open vowels carry into the next nucleus when `onsetLength===0` |
 | `joint-rime` | Named syllable-based comparison: joint dictionary onset/rime; onset \| previous phone (D3 post-trim) |
-| `joint-rime-onset` | As joint-rime, plus nucleus \| onset with X4 sparse/unseen class backoff |
+| `joint-rime-onset` | As joint-rime, plus nucleus | onset with X4 class-backoff probabilities (α=64) |
+
+`vowel-neighbor` tables: `vowelNextByVowel` / `vowelNextByVowelClass` only (not
+`previousVowel`, `interlude`, or `rimeByPos`). Package smoke:
+`npm run smoke:package-engines`.
+
 
 Fitted tables ship as `src/core/engines/data/e2-engine-tables-v1.json` (static
 import — browser-safe) and mirror under `data/fitted/`. Rebuild:
@@ -50,3 +55,9 @@ Validation seeds stay unused (reserved for a later default decision).
 Measurement packets and probes are archived under `archive/issue-555-e3-*`
 tags per `docs/experiments.md`. User-facing comparison:
 Project store `docs/issue-555-e3-comparison.md`.
+
+## Repair round packet
+
+Slim metrics and UCI markdown from the post-repair development rerun:
+`evaluation/experiments/issue-555-e3/packet-repair/`.
+User-facing write-up: Project store `docs/issue-555-e3-comparison.md`.

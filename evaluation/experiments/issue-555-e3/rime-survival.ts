@@ -6,7 +6,9 @@
  * (seed 96 `preaffurnse` = pre+affurnse) are not scored against the prefix.
  * Prefers the `engineDraws` stage (pre-boundary) when present; otherwise
  * `generateSyllables`. Attributes each changed syllable to the first later
- * stage whose after-snapshot differs for that rime.
+ * stage whose after-snapshot differs for that **same root slot** (root-only
+ * snapshots use local index; full-word snapshots use rootStart+i). Unexplained
+ * changes are `unattributed`.
  *
  * Usage:
  *   node --import tsx evaluation/experiments/issue-555-e3/rime-survival.ts \
@@ -16,21 +18,22 @@ import { createReadStream } from "node:fs";
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
+import { pathToFileURL } from "node:url";
 import { createGunzip } from "node:zlib";
 import { parseArgs } from "node:util";
 
-interface SyllableSnap {
+export interface SyllableSnap {
   onset: string[];
   nucleus: string[];
   coda: string[];
 }
 
-interface StageSnap {
+export interface StageSnap {
   name: string;
   after: SyllableSnap[];
 }
 
-interface Draw {
+export interface Draw {
   profile: string;
   seed: number;
   drawIndex: number;
@@ -50,58 +53,68 @@ interface Draw {
   };
 }
 
-function rimeKey(syllable: { nucleus: string[]; coda: string[] }): string {
+export function rimeKey(syllable: { nucleus: string[]; coda: string[] }): string {
   return `${syllable.nucleus.join(" ")}|${syllable.coda.join(" ")}`;
 }
 
-function surfaceRime(syllable: Draw["word"]["syllables"][number]): string {
+export function surfaceRime(syllable: Draw["word"]["syllables"][number]): string {
   return `${syllable.nucleus.map((p) => p.sound).join(" ")}|${syllable.coda.map((p) => p.sound).join(" ")}`;
 }
 
-function rootSpan(draw: Draw, drawnCount: number): { start: number; count: number } {
+export function rootSpan(draw: Draw, drawnCount: number): { start: number; count: number } {
   const lexical = draw.word.lexical;
   if (lexical && typeof lexical.rootSyllableStart === "number" && Array.isArray(lexical.root)) {
     return { start: lexical.rootSyllableStart, count: lexical.root.length };
   }
-  // Historical captures without lexical: assume no prefix (root at 0).
   return { start: 0, count: drawnCount };
 }
 
-function pickDrawnStage(stages: StageSnap[]): StageSnap | undefined {
+export function pickDrawnStage(stages: StageSnap[]): StageSnap | undefined {
   return stages.find((s) => s.name === "engineDraws") ?? stages.find((s) => s.name === "generateSyllables");
 }
 
-function attributeStage(
+/** Root-only snapshots use local index; assembled-word snapshots use rootStart+i. */
+export function rootSlotInSnapshot(
+  snapshot: readonly SyllableSnap[],
+  drawnCount: number,
+  rootStart: number,
+  syllableIndex: number,
+): SyllableSnap | null {
+  if (snapshot.length === drawnCount) {
+    return snapshot[syllableIndex] ?? null;
+  }
+  const assembled = snapshot[rootStart + syllableIndex];
+  if (assembled) return assembled;
+  return snapshot[syllableIndex] ?? null;
+}
+
+/** Attribute a rime rewrite to the first post-draw stage that changes the same root slot. */
+export function attributeStage(
   stages: StageSnap[],
   drawnStageName: string,
   rootStart: number,
   syllableIndex: number,
   before: string,
   finalRime: string,
+  drawnCount: number,
 ): string {
   if (before === finalRime) return "survived";
   let previous = before;
   let seenDrawn = false;
   for (const stage of stages) {
+    const slot = rootSlotInSnapshot(stage.after, drawnCount, rootStart, syllableIndex);
     if (stage.name === drawnStageName) {
       seenDrawn = true;
-      // generateSyllables after may already include boundary; still attribute later diffs.
-      const atRoot = stage.after[syllableIndex];
-      if (atRoot) previous = rimeKey(atRoot);
+      if (slot) previous = rimeKey(slot);
       continue;
     }
     if (!seenDrawn) continue;
-    const snap = stage.after[rootStart + syllableIndex] ?? stage.after[syllableIndex];
-    if (!snap) continue;
-    const key = rimeKey(snap);
+    if (!slot) continue;
+    const key = rimeKey(slot);
     if (key !== previous) return stage.name;
     previous = key;
   }
-  if (before !== finalRime) {
-    const structural = ["adjustBoundary", "repair_vowel_hiatus", "morphology"];
-    return structural[0] ?? "unattributed";
-  }
-  return "unattributed";
+  return previous === finalRime ? "survived" : "unattributed";
 }
 
 async function* readDraws(path: string): AsyncGenerator<Draw> {
@@ -144,10 +157,7 @@ async function main() {
       if (!drawnStage) continue;
       const generated = drawnStage.after;
       const span = rootSpan(draw, generated.length);
-      if (span.count !== generated.length) {
-        // Engine drew a different root length than lexical.root — skip.
-        continue;
-      }
+      if (span.count !== generated.length) continue;
       const rootFinal = draw.word.syllables.slice(span.start, span.start + span.count);
       if (rootFinal.length !== span.count) continue;
 
@@ -171,7 +181,15 @@ async function main() {
           bucket.survived++;
         } else {
           wordRewrote = true;
-          const stage = attributeStage(stages, drawnStage.name, span.start, i, before, after);
+          const stage = attributeStage(
+            stages,
+            drawnStage.name,
+            span.start,
+            i,
+            before,
+            after,
+            span.count,
+          );
           const slot = byRepair[stage] ??= { syllables: 0 };
           slot.syllables++;
         }
@@ -197,7 +215,7 @@ async function main() {
     attributionByStage: byRepair,
     onsetNeighborRedraws: boundaryRedraws,
     notes:
-      "Root aligned via lexical.rootSyllableStart. Drawn rimes from engineDraws when present, else generateSyllables.",
+      "Root aligned via lexical.rootSyllableStart. Drawn rimes from engineDraws when present, else generateSyllables. Attribution compares the same root slot per snapshot shape.",
   };
 
   const out = resolve(values.out);
@@ -206,4 +224,9 @@ async function main() {
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
 }
 
-await main();
+const invokedAsCli =
+  typeof process.argv[1] === "string" &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+if (invokedAsCli) {
+  await main();
+}
