@@ -1,6 +1,7 @@
 # Stage boundaries for root engines (X1)
 
-Status: **decided 2026-11-29**; S2 implements it. Refs
+Status: **decided 2026-11-29**; S2 implements it (engine seam swappable;
+`legacy-weighted` remains the English default). Refs
 [#555](https://github.com/unglish/word-generator/issues/555).
 
 This note settles where a root engine's job starts and ends. The seam has to
