@@ -43,10 +43,14 @@ import {
 } from "./fitted-data.js";
 
 /**
- * Exact onset→nucleus contexts with fewer than this many observations use
- * X4 class-backoff / position rows instead of raw MLE (see #555 E3 / #579).
+ * Diagnostic: exact contexts with fewer than this many observations are "sparse"
+ * in tests. Runtime draws always use X4 class-backoff probabilities (not a
+ * hard switch on this threshold).
  */
 export const SPARSE_CONTEXT_MIN = 5;
+
+/** E2 full-reference class-backoff α for vowelNext / previousVowel. */
+export const FITTED_CLASS_BACKOFF_ALPHA = 64;
 
 const bySound = new Map(phonemes.map((phone) => [phone.sound, phone]));
 
@@ -252,14 +256,86 @@ export function pickRimeRows(tables: FittedEngineTables, pos: FittedPos): Fitted
   return tables.rimeByPos[rimeTablePos(pos)];
 }
 
-function rowTotal(rows: readonly FittedWeightedOutcome[] | undefined): number {
+export function rowTotal(rows: readonly FittedWeightedOutcome[] | undefined): number {
   if (!rows?.length) return 0;
   return rows.reduce((sum, row) => sum + row.weight, 0);
 }
 
+function countsOf(rows: readonly FittedWeightedOutcome[] | undefined): Map<string, number> {
+  const map = new Map<string, number>();
+  if (!rows) return map;
+  for (const row of rows) map.set(row.outcome, (map.get(row.outcome) ?? 0) + row.weight);
+  return map;
+}
+
+function logAdd(left: number, right: number): number {
+  const maximum = Math.max(left, right);
+  if (!Number.isFinite(maximum)) return -Infinity;
+  return maximum + Math.log(Math.exp(left - maximum) + Math.exp(right - maximum));
+}
+
 /**
- * Onset-conditioned nucleus rows with X4-style sparse backoff: exact MLE only
- * when the context has enough mass; otherwise class rows, then position marginal.
+ * X4 class-backoff predictive weights (mirrors evaluation/corpus/fit-estimate
+ * estimateClassBackoff / scoreBackoff). Always blends exact → class → position
+ * with add-α at the base — sparse and unseen contexts stay finite without a
+ * hard observation-count gate.
+ */
+export function materializeClassBackoffWeights(
+  exact: readonly FittedWeightedOutcome[] | undefined,
+  classRows: readonly FittedWeightedOutcome[] | undefined,
+  positionRows: readonly FittedWeightedOutcome[] | undefined,
+  alpha: number = FITTED_CLASS_BACKOFF_ALPHA,
+): FittedWeightedOutcome[] {
+  const exactCounts = countsOf(exact);
+  const classCounts = countsOf(classRows);
+  const positionCounts = countsOf(positionRows);
+  const vocabulary = new Set<string>([
+    ...exactCounts.keys(),
+    ...classCounts.keys(),
+    ...positionCounts.keys(),
+  ]);
+  if (vocabulary.size === 0) return [];
+  const vocabSize = vocabulary.size;
+  const exactTotal = rowTotal(exact);
+  const classTotal = rowTotal(classRows);
+  const positionTotal = rowTotal(positionRows);
+
+  const weights: FittedWeightedOutcome[] = [];
+  for (const outcome of vocabulary) {
+    let logProbability = Math.log(
+      ((positionCounts.get(outcome) ?? 0) + alpha) / (positionTotal + alpha * vocabSize),
+    );
+    for (const [counts, total] of [
+      [classCounts, classTotal],
+      [exactCounts, exactTotal],
+    ] as const) {
+      const count = counts.get(outcome) ?? 0;
+      logProbability =
+        logAdd(count > 0 ? Math.log(count) : -Infinity, Math.log(alpha) + logProbability) -
+        Math.log(total + alpha);
+    }
+    const probability = Number.isFinite(logProbability) ? Math.exp(logProbability) : 0;
+    if (probability > 0) weights.push({ outcome, weight: probability });
+  }
+  return weights.sort((a, b) => b.weight - a.weight || a.outcome.localeCompare(b.outcome));
+}
+
+/** Predictive probability of one outcome under the same X4 class-backoff model. */
+export function classBackoffProbability(
+  exact: readonly FittedWeightedOutcome[] | undefined,
+  classRows: readonly FittedWeightedOutcome[] | undefined,
+  positionRows: readonly FittedWeightedOutcome[] | undefined,
+  outcome: string,
+  alpha: number = FITTED_CLASS_BACKOFF_ALPHA,
+): number {
+  const rows = materializeClassBackoffWeights(exact, classRows, positionRows, alpha);
+  const hit = rows.find((row) => row.outcome === outcome);
+  const sum = rowTotal(rows);
+  return hit && sum > 0 ? hit.weight / sum : 0;
+}
+
+/**
+ * Onset-conditioned nucleus rows from X4 class-backoff fitted probabilities.
  */
 export function pickNucleusRows(
   tables: FittedEngineTables,
@@ -267,43 +343,40 @@ export function pickNucleusRows(
   onsetLast: string | undefined,
   mode: "independent" | "onset-conditioned",
 ): FittedWeightedOutcome[] {
+  const marginal = tables.nucleusByPosMarginal[rimeTablePos(pos)] ?? tables.nucleusByPos[rimeTablePos(pos)];
   if (mode === "onset-conditioned" && onsetLast !== undefined) {
     const key = `${pos}|${onsetLast}`;
-    const full = tables.nucleusByOnset[key];
-    const exactTotal = rowTotal(full);
-    if (full?.length && exactTotal >= SPARSE_CONTEXT_MIN) return full;
-    const classRows = tables.nucleusByOnsetClass[`${pos}|${naturalClass(onsetLast)}`];
-    if (classRows?.length) return classRows;
-    if (full?.length) return full;
+    return materializeClassBackoffWeights(
+      tables.nucleusByOnset[key],
+      tables.nucleusByOnsetClass[`${pos}|${naturalClass(onsetLast)}`],
+      marginal,
+    );
   }
-  return tables.nucleusByPosMarginal[rimeTablePos(pos)] ?? tables.nucleusByPos[rimeTablePos(pos)];
+  return marginal;
 }
 
-/** Vowel→next-sound rows for the cross-boundary vowel-neighbor candidate. */
+/** Vowel→next-sound rows via X4 class-backoff over E2 vowelNext tables. */
 export function pickVowelNextRows(
   tables: FittedEngineTables,
   pos: FittedPos,
   vowel: string | undefined,
 ): FittedWeightedOutcome[] {
   const slot = vowelNextTablePos(pos);
-  if (vowel !== undefined) {
-    const exact = tables.vowelNextByVowel[`${slot}|${vowel}`];
-    const exactTotal = rowTotal(exact);
-    if (exact?.length && exactTotal >= SPARSE_CONTEXT_MIN) return exact;
-    const classRows = tables.vowelNextByVowelClass[`${slot}|${naturalClass(vowel)}`];
-    if (classRows?.length) return classRows;
-    if (exact?.length) return exact;
-  }
-  // Position-wide fallback: merge all vowels at this slot.
-  const merged = new Map<string, number>();
   const prefix = `${slot}|`;
+  const positionMerged = new Map<string, number>();
   for (const [key, rows] of Object.entries(tables.vowelNextByVowel)) {
     if (!key.startsWith(prefix)) continue;
-    for (const row of rows) merged.set(row.outcome, (merged.get(row.outcome) ?? 0) + row.weight);
+    for (const row of rows) positionMerged.set(row.outcome, (positionMerged.get(row.outcome) ?? 0) + row.weight);
   }
-  return [...merged.entries()]
-    .map(([outcome, weight]) => ({ outcome, weight }))
-    .sort((a, b) => b.weight - a.weight || a.outcome.localeCompare(b.outcome));
+  const positionRows = [...positionMerged.entries()].map(([outcome, weight]) => ({ outcome, weight }));
+  if (vowel === undefined) {
+    return positionRows.sort((a, b) => b.weight - a.weight || a.outcome.localeCompare(b.outcome));
+  }
+  return materializeClassBackoffWeights(
+    tables.vowelNextByVowel[`${slot}|${vowel}`],
+    tables.vowelNextByVowelClass[`${slot}|${naturalClass(vowel)}`],
+    positionRows,
+  );
 }
 
 export function pickCodaRows(tables: FittedEngineTables, pos: FittedPos): FittedWeightedOutcome[] {

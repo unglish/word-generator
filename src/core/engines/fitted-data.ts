@@ -5,7 +5,7 @@
  * Loaded via a static JSON import so the browser / Vite worker bundle never
  * pulls in `node:fs` / `node:path` / `node:url`.
  */
-import fittedEngineTablesJson from "./data/e2-engine-tables-v1.json";
+import fittedEngineTablesJson from "./data/e2-engine-tables-v1.json" with { type: "json" };
 
 export const FITTED_ENGINE_TABLES_VERSION = "e2-engine-tables-v1" as const;
 
