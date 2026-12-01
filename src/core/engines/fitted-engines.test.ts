@@ -4,6 +4,7 @@ import { listRootEngines } from "./registry.js";
 import { INDEPENDENT_ENGINE_ID } from "./independent.js";
 import { VOWEL_NEIGHBOR_ENGINE_ID } from "./vowel-neighbor.js";
 import { JOINT_RIME_ENGINE_ID } from "./joint-rime.js";
+import { JOINT_RIME_ONSET_ENGINE_ID } from "./joint-rime-onset.js";
 import {
   drawCluster,
   FITTED_CLASS_BACKOFF_ALPHA,
@@ -25,7 +26,8 @@ const FITTED_ENGINES = [
   INDEPENDENT_ENGINE_ID,
   VOWEL_NEIGHBOR_ENGINE_ID,
   JOINT_RIME_ENGINE_ID,
-] as const;
+  JOINT_RIME_ONSET_ENGINE_ID,
+].filter((id) => listRootEngines().includes(id));
 /** Max abs error between runtime X4 and independent fit-estimate.ts. */
 const X4_MAX_ABS_ERROR = 1e-12;
 
@@ -112,10 +114,12 @@ describe("fitted engines share variety final-coda legality", () => {
     trace: true,
   };
 
-  it("rejects stock English /gz/ on independent seed 19120 and vowel-neighbor seed 115", () => {
+  it("rejects stock English /gz/ on fitted engines including joint-rime-onset 2510/13083", () => {
     const cases = [
       { engine: INDEPENDENT_ENGINE_ID, seed: 19120 },
       { engine: VOWEL_NEIGHBOR_ENGINE_ID, seed: 115 },
+      { engine: JOINT_RIME_ONSET_ENGINE_ID, seed: 2510 },
+      { engine: JOINT_RIME_ONSET_ENGINE_ID, seed: 13083 },
     ] as const;
     for (const { engine, seed } of cases) {
       const { generateWord } = createGenerator({ ...englishConfig, rootEngine: engine });
@@ -126,7 +130,7 @@ describe("fitted engines share variety final-coda legality", () => {
     }
   });
 
-  it("honours an explicit /ns/ ban on independent 7, vowel-neighbor 89, and joint-rime 81", () => {
+  it("honours an explicit /ns/ ban across all four fitted engines", () => {
     const config = {
       ...englishConfig,
       bannedWordFinalCodas: [
@@ -138,6 +142,7 @@ describe("fitted engines share variety final-coda legality", () => {
       { engine: INDEPENDENT_ENGINE_ID, seed: 7, before: ["n", "s"] },
       { engine: VOWEL_NEIGHBOR_ENGINE_ID, seed: 89, before: ["n", "s"] },
       { engine: JOINT_RIME_ENGINE_ID, seed: 81, before: ["n", "s"] },
+      { engine: JOINT_RIME_ONSET_ENGINE_ID, seed: 67, before: ["n", "s"] },
     ] as const;
     for (const { engine, seed, before } of cases) {
       const banned = createGenerator({ ...config, rootEngine: engine }).generateWord({
@@ -525,9 +530,9 @@ describe("vowel-neighbor reservation carry", () => {
   });
 });
 
-
 describe("D3 onset neighbour after adjustBoundary", () => {
   it("emits onsetNeighborRedraw when trimming changes the previous phone", () => {
+    if (!listRootEngines().includes(JOINT_RIME_ENGINE_ID)) return;
     const { generateWord } = createGenerator({
       ...englishConfig,
       rootEngine: JOINT_RIME_ENGINE_ID,

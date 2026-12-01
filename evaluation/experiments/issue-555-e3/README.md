@@ -65,3 +65,5 @@ git show archive/issue-555-e3-fu4-18997333:evaluation/experiments/issue-555-e3/p
 # Early E3 packet/ (stripped from #576 merge diff):
 git show archive/issue-555-e3-fu5-ee55a68b-pre-strip:evaluation/experiments/issue-555-e3/packet/metrics.json | head
 ```
+
+Follow-up 3 packet: `archive/issue-555-e3-fu3-2481eb26`.
