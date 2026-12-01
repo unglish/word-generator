@@ -19,11 +19,14 @@ Compare `legacy-weighted` with fitted opt-in engines on the development
 
 
 Fitted tables ship as `src/core/engines/data/e2-engine-tables-v1.json` (static
-import — browser-safe) and mirror under `data/fitted/`. Rebuild:
+import — browser-safe) and mirror under `data/fitted/`. Surface counts for
+rebuild live in tag `archive/pr-574` (removed from the #574 merge diff).
 
 ```sh
+git show archive/pr-574:evaluation/experiments/e2-vowel-neighbor-fit/counts-surface.json.gz \
+  > /tmp/counts-surface.json.gz
 node --import tsx evaluation/corpus/build-fitted-engine-data.ts \
-  --counts evaluation/experiments/e2-vowel-neighbor-fit/counts-surface.json.gz \
+  --counts /tmp/counts-surface.json.gz \
   --mapped-roots /path/mapped-roots.jsonl \
   --out src/core/engines/data/e2-engine-tables-v1.json \
   --mirror data/fitted/e2-engine-tables-v1.json
