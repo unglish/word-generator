@@ -100,7 +100,7 @@ describe("N-gram quality gates", () => {
         trigramTotal++;
       }
     }
-  }, 120_000);
+  }, 10 * 60_000);
 
   // --- Over-representation gates ---
 

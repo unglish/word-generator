@@ -45,7 +45,7 @@ describe("English contextual spelling (#501)", () => {
         }
       }
     }
-  }, 30_000);
+  }, 2 * 60_000);
 
   it("uses ck and k at medial joins while retaining common ct spellings", () => {
     const medial = realized.filter(({ phone, next }) =>

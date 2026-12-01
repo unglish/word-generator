@@ -81,8 +81,10 @@ for the corpus inputs and reproduction steps.
   once both pass. If `main` goes red, fix or revert before merging more. It
   also runs the paired performance gate (`npm run perf:compare`), which times
   the previous `main` commit and the new one back to back on the same runner
-  and fails on a median slowdown above 5%. It is advisory: a red result does
-  not block the deploy. The fixed words/sec floor (`npm run test:perf`) is
+  and adds a GitHub warning when median generation time increases by more than
+  5%. A benchmark execution error still fails the job. Local comparisons exit
+  with a failure on a regression unless you pass `--warn-only`.
+  The fixed words/sec floor (`npm run test:perf`) is
   local-only, because absolute speed varies about 3x between CI runners.
   Runs are serialised, so back-to-back merges
   may show an intermediate run as cancelled; the newest commit still deploys.

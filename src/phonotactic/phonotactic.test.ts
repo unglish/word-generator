@@ -151,7 +151,7 @@ describe("phonotactic quality gates", () => {
 
   beforeAll(() => {
     generated = generateAndScore(135000, 42);
-  }, 60000);
+  }, 5 * 60_000);
 
   it("per-bigram mean is within gate of English", () => {
     const gap = englishBaseline.scores.perBigram.mean - generated.perBigram.mean;

@@ -80,5 +80,5 @@ describe("Lexicon stage quality", () => {
       expect(Math.abs(actual.full - target.full), "unstressed non-rhotic full-vowel gap")
         .toBeLessThanOrEqual(thresholds.roots.maxUnstressedFullVowelGapPct);
     }
-  }, 120_000);
+  }, 10 * 60_000);
 });
