@@ -22,6 +22,7 @@ import {
   finishLexicalRoot,
   fittedPosition,
   lastPhoneSound,
+  onsetAccept,
   pickOnsetRows,
   pickRimeRows,
   resolveCluster,
@@ -89,6 +90,7 @@ export function createJointRimeEngine(rules: VarietyRules): RootEngine {
       const onsetPool = rules.tables.positionPhonemes.onset;
       const nucleusPool = rules.tables.positionPhonemes.nucleus;
       const codaPool = rules.tables.positionPhonemes.coda;
+      const acceptOnset = onsetAccept(rules);
 
       traceStage(t, "engineDraws", word, () => {
         const selectRand = input.streams("select_segments");
@@ -96,12 +98,14 @@ export function createJointRimeEngine(rules: VarietyRules): RootEngine {
         for (let i = 0; i < plans.length; i++) {
           const plan = plans[i] as SyllableShapePlan;
           const pos = fittedPosition(i, plans.length);
+          const isEndOfWord = i === plans.length - 1;
           const prevPhone = i > 0 ? lastPhoneSound(syllables[i - 1]!) : undefined;
           const onset = drawCluster(
             pickOnsetRows(fitted, pos, prevPhone),
             onsetPool,
             selectRand,
             plan.onsetLength,
+            acceptOnset,
           );
           const { nucleus, coda } = drawRime(
             pickRimeRows(fitted, pos),
@@ -109,7 +113,7 @@ export function createJointRimeEngine(rules: VarietyRules): RootEngine {
             codaPool,
             selectRand,
             plan.codaLength,
-            rimeAccept(rules, onset),
+            rimeAccept(rules, onset, isEndOfWord),
           );
           syllables[i] = { onset, nucleus, coda };
         }
@@ -133,6 +137,7 @@ export function createJointRimeEngine(rules: VarietyRules): RootEngine {
             onsetPool,
             plan.onsetLength,
             selectRand,
+            i === plans.length - 1,
           );
         }
         if (syllables.length > 1) {
