@@ -96,6 +96,7 @@ import {
 } from "./engines/registry.js";
 import "./engines/legacy-weighted-factory.js";
 import "./engines/independent.js";
+import "./engines/joint-rime.js";
 
 // ---------------------------------------------------------------------------
 // Runtime: pre-computed data derived from a LanguageConfig
