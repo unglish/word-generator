@@ -101,7 +101,13 @@ distinct-root fit or `surfaces.length` times for a surface-weighted fit. Surface
 weight here means the number of retained surface spellings represented by a
 root, without token frequency weighting.
 
-For E2, select `splits[row.policy]`. Each syllable gives indices for its onset,
+E2's shipping fitter consumes these mapped rows under an experimental
+vowel-neighbor assumption while the X5b maintainer decision is open: primary
+tables are keyed on each vowel and its neighbours (no medial cut), `ER` maps to
+`/ɚ/`, the `AH` convention stays, and audited-min3 is used only where a
+syllable unit is required. See [E2 vowel-neighbor fitting](e2-vowel-neighbor-fitting.md).
+
+For E2 syllable-unit cells, select `splits[row.policy]`. Each syllable gives indices for its onset,
 nucleus and coda. `fittingEvent(phones, slotIndices, conditioningIndices, requiredStressIndices)`
 returns the stable IDs for the slot and its context. Both index lists after
 `slotIndices` default to empty. List a phone in `conditioningIndices` when
