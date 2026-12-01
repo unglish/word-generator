@@ -36,10 +36,17 @@ import {
   fittedPosition,
   onsetTablePos,
   rimeTablePos,
+  vowelNextTablePos,
   type FittedEngineTables,
   type FittedPos,
   type FittedWeightedOutcome,
 } from "./fitted-data.js";
+
+/**
+ * Exact onset→nucleus contexts with fewer than this many observations use
+ * X4 class-backoff / position rows instead of raw MLE (see #555 E3 / #579).
+ */
+export const SPARSE_CONTEXT_MIN = 5;
 
 const bySound = new Map(phonemes.map((phone) => [phone.sound, phone]));
 
@@ -245,6 +252,15 @@ export function pickRimeRows(tables: FittedEngineTables, pos: FittedPos): Fitted
   return tables.rimeByPos[rimeTablePos(pos)];
 }
 
+function rowTotal(rows: readonly FittedWeightedOutcome[] | undefined): number {
+  if (!rows?.length) return 0;
+  return rows.reduce((sum, row) => sum + row.weight, 0);
+}
+
+/**
+ * Onset-conditioned nucleus rows with X4-style sparse backoff: exact MLE only
+ * when the context has enough mass; otherwise class rows, then position marginal.
+ */
 export function pickNucleusRows(
   tables: FittedEngineTables,
   pos: FittedPos,
@@ -252,12 +268,42 @@ export function pickNucleusRows(
   mode: "independent" | "onset-conditioned",
 ): FittedWeightedOutcome[] {
   if (mode === "onset-conditioned" && onsetLast !== undefined) {
-    const full = tables.nucleusByOnset[`${pos}|${onsetLast}`];
-    if (full?.length) return full;
+    const key = `${pos}|${onsetLast}`;
+    const full = tables.nucleusByOnset[key];
+    const exactTotal = rowTotal(full);
+    if (full?.length && exactTotal >= SPARSE_CONTEXT_MIN) return full;
     const classRows = tables.nucleusByOnsetClass[`${pos}|${naturalClass(onsetLast)}`];
     if (classRows?.length) return classRows;
+    if (full?.length) return full;
   }
-  return tables.nucleusByPos[rimeTablePos(pos)];
+  return tables.nucleusByPosMarginal[rimeTablePos(pos)] ?? tables.nucleusByPos[rimeTablePos(pos)];
+}
+
+/** Vowel→next-sound rows for the cross-boundary vowel-neighbor candidate. */
+export function pickVowelNextRows(
+  tables: FittedEngineTables,
+  pos: FittedPos,
+  vowel: string | undefined,
+): FittedWeightedOutcome[] {
+  const slot = vowelNextTablePos(pos);
+  if (vowel !== undefined) {
+    const exact = tables.vowelNextByVowel[`${slot}|${vowel}`];
+    const exactTotal = rowTotal(exact);
+    if (exact?.length && exactTotal >= SPARSE_CONTEXT_MIN) return exact;
+    const classRows = tables.vowelNextByVowelClass[`${slot}|${naturalClass(vowel)}`];
+    if (classRows?.length) return classRows;
+    if (exact?.length) return exact;
+  }
+  // Position-wide fallback: merge all vowels at this slot.
+  const merged = new Map<string, number>();
+  const prefix = `${slot}|`;
+  for (const [key, rows] of Object.entries(tables.vowelNextByVowel)) {
+    if (!key.startsWith(prefix)) continue;
+    for (const row of rows) merged.set(row.outcome, (merged.get(row.outcome) ?? 0) + row.weight);
+  }
+  return [...merged.entries()]
+    .map(([outcome, weight]) => ({ outcome, weight }))
+    .sort((a, b) => b.weight - a.weight || a.outcome.localeCompare(b.outcome));
 }
 
 export function pickCodaRows(tables: FittedEngineTables, pos: FittedPos): FittedWeightedOutcome[] {
@@ -331,6 +377,51 @@ export function applyBoundaryAndHiatus(
       t,
     );
   }
+}
+
+/**
+ * D3: after adjustBoundary may trim the previous coda, redraw the current
+ * onset so it is conditioned on the surviving neighbour phone.
+ */
+export function adjustBoundaryThenAlignOnset(
+  rules: VarietyRules,
+  prev: Syllable,
+  current: Syllable,
+  input: RootBuildInput,
+  rightSyllableIndex: number,
+  fitted: FittedEngineTables,
+  pos: FittedPos,
+  onsetPool: readonly Phoneme[],
+  onsetLength: number | undefined,
+  selectRand: RNG,
+): void {
+  const phoneBefore = lastPhoneSound(prev);
+  const onsetBefore = current.onset.map((p) => p.sound);
+  adjustBoundary(
+    rules.tables,
+    prev,
+    current,
+    input.streams("adjust_boundary"),
+    rightSyllableIndex,
+    input.trace,
+  );
+  const phoneAfter = lastPhoneSound(prev);
+  if (phoneAfter === phoneBefore) return;
+  const redrawn = drawCluster(
+    pickOnsetRows(fitted, pos, phoneAfter),
+    onsetPool,
+    selectRand,
+    onsetLength,
+  );
+  input.trace?.recordStructural({
+    event: "onsetNeighborRedraw",
+    syllableIndex: rightSyllableIndex,
+    previousPhoneBefore: phoneBefore,
+    previousPhoneAfter: phoneAfter,
+    onsetBefore,
+    onsetAfter: redrawn.map((p) => p.sound),
+  });
+  current.onset = redrawn;
 }
 
 export { fittedPosition };
