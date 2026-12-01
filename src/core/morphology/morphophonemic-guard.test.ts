@@ -359,9 +359,58 @@ describe("morphophonemic cluster legality guard", () => {
     );
     const codaRuntime = runtime();
     codaRuntime.attestedCodaSet!.add("t|s");
-    codaRuntime.clusterWeights = { coda: new Map([["t,s", 0]]) };
+    codaRuntime.hardBannedClusters = {
+      onset: new Set(),
+      codaFinal: new Set(["t,s"]),
+      codaNonFinal: new Set(),
+      onsetAllowances: new Set(),
+      codaFinalAllowances: new Set(),
+      codaNonFinalAllowances: new Set(),
+    };
     has(
       check([syl([], ["a"], ["k", "s"])], target("coda"), "t", codaRuntime),
+      "cluster-weight",
+    );
+
+    const onsetRuntimeLongest = runtime();
+    delete onsetRuntimeLongest.attestedOnsetSet;
+    delete onsetRuntimeLongest.attestedOnsetPrefixSet;
+    onsetRuntimeLongest.hardBannedClusters = {
+      onset: new Set(["t,r"]),
+      codaFinal: new Set(),
+      codaNonFinal: new Set(),
+      onsetAllowances: new Set(["s,t,r"]),
+      codaFinalAllowances: new Set(),
+      codaNonFinalAllowances: new Set(),
+    };
+    // Replacing an onset phone yields /tr/ (banned) vs /str/ (longer allowance).
+    has(
+      check([syl(["t", "k"])], target("onset", 1), "r", onsetRuntimeLongest),
+      "cluster-weight",
+    );
+    const strJoin = check(
+      [syl(["s", "t", "k"])],
+      target("onset", 2),
+      "r",
+      onsetRuntimeLongest,
+    );
+    expect(
+      strJoin.rejections.some((row) => row.reason === "cluster-weight"),
+    ).toBe(false);
+
+    // Equal-length: explicit ban wins even when the same key is also allowed.
+    const codaEqual = runtime();
+    codaEqual.attestedCodaSet!.add("n|s");
+    codaEqual.hardBannedClusters = {
+      onset: new Set(),
+      codaFinal: new Set(["n,s"]),
+      codaNonFinal: new Set(),
+      onsetAllowances: new Set(),
+      codaFinalAllowances: new Set(["n,s"]),
+      codaNonFinalAllowances: new Set(),
+    };
+    has(
+      check([syl([], ["a"], ["n", "t"])], target("coda", 1), "s", codaEqual),
       "cluster-weight",
     );
   });

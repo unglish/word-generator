@@ -11,8 +11,7 @@ import {
   SyllableShapePlan,
   GenerationMode,
 } from "../types.js";
-import { RNG, createSeededRng, createDefaultRng } from "../utils/random.js";
-import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
+import { type RNG, createSeededRng, createDefaultRng } from "../utils/random.js";
 import {
   LanguageConfig,
   computeSonorityLevels,
@@ -26,7 +25,6 @@ import {
 } from "../config/language.js";
 import { englishConfig } from "../config/english.js";
 import {
-  applyStress,
   generatePronunciation,
   PronunciationRuntimeConfig,
 } from "./pronounce.js";
@@ -41,16 +39,8 @@ import {
   type GapSpellingApplicator,
 } from "./gap-spelling.js";
 import type { BaseSpelling } from "./base-spelling.js";
-import {
-  repairClusters,
-  repairFinalCoda,
-  repairClusterShape,
-  repairHAfterBackVowel,
-} from "./repair.js";
 import { clearBannedSecondaryStress } from "./stress-repair.js";
 import {
-  alternateUnstressedRootNuclei,
-  repairRootNuclei,
   repairStressedNuclei,
   type NucleusRepairPolicy,
 } from "./nucleus-repair.js";
@@ -82,41 +72,49 @@ import {
   BETWEEN_STAGES, createWordStreams, formatStreamKey, inStage, STAGE_STREAM_SCHEME,
   type StreamContext, type StreamKey,
 } from "./stage-streams.js";
-import { buildCluster, buildPrefixSet, createLegacyWeightedEngine, isValidCluster, type LegacySelectionRuntime } from "./legacy-weighted.js";
-import type { SegmentEngine } from "./segment-selection.js";
+import { buildCluster, isValidCluster } from "./cluster-building.js";
+import { type LegacySelectionRuntime } from "./legacy-weighted.js";
+import {
+  buildBannedWordFinalCodas,
+  buildClusterHardBans,
+  buildPrefixSet,
+  type PhonotacticTables,
+} from "./phonotactic-tables.js";
+import {
+  ENGLISH_REPAIRS,
+  type RootEngine,
+  type VarietyRules,
+} from "./root-engine.js";
+import {
+  distributePhonemes,
+  sampleRootFinalCodaLength,
+  sampleRootInitialOnsetLength,
+  type RootEdgeLengths,
+} from "./shape-planner.js";
+import {
+  DEFAULT_ROOT_ENGINE_ID,
+  getRootEngineFactory,
+} from "./engines/registry.js";
+import "./engines/legacy-weighted-factory.js";
 
 // ---------------------------------------------------------------------------
 // Runtime: pre-computed data derived from a LanguageConfig
 // ---------------------------------------------------------------------------
 
 interface GeneratorRuntime extends LegacySelectionRuntime {
-  segmentEngine: SegmentEngine;
+  rootEngine: RootEngine;
   resolvedStress: ResolvedStressRules;
   resolvedPronunciation: PronunciationRuntimeConfig;
-  /** Sonority level by phoneme sound string (for quick lookup). */
-  sonorityBySound: Map<string, number>;
   /** Phoneme by sound string (avoids repeated config.phonemes.find). */
   phonemeBySound: Map<string, Phoneme>;
   generateWrittenForm: WrittenFormGenerator;
   applyGapSpellings: GapSpellingApplicator;
   doubleMedialOnset: ReturnType<typeof createMedialOnsetDoubler>;
-  bannedSet?: Set<string>;
-  clusterRepair?: "drop-coda" | "drop-onset";
   nucleusRepair: NucleusRepairPolicy;
-  sonorityConstraints?: LanguageConfig["sonorityConstraints"];
   onsetPrependerSet?: Set<string>;
-  sonorityExemptSet?: Set<string>;
   rootLengthPolicy: RootLengthPolicy;
 }
 
-const DEFAULT_PLAN_GUARD_PROBABILITY = 98;
-
-function getPlanGuardProbability(rt: GeneratorRuntime): number {
-  return (
-    rt.config.hiatusPolicy?.planGuardProbability ??
-    DEFAULT_PLAN_GUARD_PROBABILITY
-  );
-}
 
 export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   validateConfig(config);
@@ -207,7 +205,7 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     rimes: buildRootRimePolicy(config.codaConstraints),
     forbidOpenCheckedFinal: config.forbidOpenCheckedFinal === true,
   };
-  const selection: LegacySelectionRuntime = {
+  const tables: PhonotacticTables = {
     config,
     sonorityLevels,
     positionPhonemes,
@@ -219,9 +217,8 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     bannedCodaSet: config.codaConstraints?.bannedCodas
       ? new Set(config.codaConstraints.bannedCodas)
       : undefined,
-    preservedCodaInitials: config.rootRepetition?.preserveCodaInitials
-      ? new Set(config.rootRepetition.preserveCodaInitials)
-      : undefined,
+    bannedWordFinalCodas: buildBannedWordFinalCodas(config),
+    hardBannedClusters: buildClusterHardBans(config),
     clusterLimits: cl,
     codaAppendantSet: cl?.codaAppendants
       ? new Set(cl.codaAppendants)
@@ -238,27 +235,41 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     attestedCodaPrefixSet: cl?.attestedCodas
       ? buildPrefixSet(cl.attestedCodas)
       : undefined,
-    clusterWeights,
     bridgePhonemeOptions,
+    bannedSet,
+    clusterRepair: config.clusterConstraint?.repair,
+    sonorityConstraints: sc,
+    sonorityExemptSet: sc?.exempt ? new Set(sc.exempt) : undefined,
+    sonorityBySound,
   };
+  const selection: LegacySelectionRuntime = {
+    ...tables,
+    preservedCodaInitials: config.rootRepetition?.preserveCodaInitials
+      ? new Set(config.rootRepetition.preserveCodaInitials)
+      : undefined,
+    clusterWeights,
+  };
+  const rules: VarietyRules = {
+    tables,
+    stress: resolvedStress,
+    nucleusRepair,
+    repairs: ENGLISH_REPAIRS,
+  };
+  const engineId = config.rootEngine ?? DEFAULT_ROOT_ENGINE_ID;
+  const rootEngine = getRootEngineFactory(engineId)(rules);
   return {
     ...selection,
-    segmentEngine: createLegacyWeightedEngine(selection),
+    rootEngine,
     nucleusRepair,
     resolvedStress,
     resolvedPronunciation,
-    sonorityBySound,
     phonemeBySound,
     generateWrittenForm,
     applyGapSpellings,
     doubleMedialOnset: createMedialOnsetDoubler(config),
-    bannedSet,
-    clusterRepair: config.clusterConstraint?.repair,
-    sonorityConstraints: sc,
     onsetPrependerSet: cl?.onsetPrependers
       ? new Set(cl.onsetPrependers)
       : undefined,
-    sonorityExemptSet: sc?.exempt ? new Set(sc.exempt) : undefined,
     rootLengthPolicy: {
       phonemeLengthWeights: config.phonemeLengthWeights,
       phonemeToSyllableWeights: config.phonemeToSyllableWeights,
@@ -266,316 +277,6 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
       maxCodaLength: cl?.maxCoda ?? config.syllableStructure.maxCodaLength,
     },
   };
-}
-
-// ---------------------------------------------------------------------------
-// Syllable generation
-// ---------------------------------------------------------------------------
-
-function getOnsetLengthWeights(
-  rt: GeneratorRuntime,
-  syllableCount: number,
-  prevCodaLength: number,
-): [number, number][] {
-  const { onsetLength } = rt.config.generationWeights;
-  if (syllableCount === 1) return onsetLength.monosyllabic;
-  if (prevCodaLength === 0) return onsetLength.followingNucleus;
-  if (syllableCount >= 3 && onsetLength.long) return onsetLength.long;
-  return onsetLength.default;
-}
-
-function getCodaLengthWeights(
-  rt: GeneratorRuntime,
-  syllableCount: number,
-  onsetLen: number,
-  isEndOfWord: boolean,
-): [number, number][] {
-  const { codaLength } = rt.config.generationWeights;
-  if (syllableCount === 1) {
-    return codaLength.monosyllabic[onsetLen] ?? codaLength.monosyllabicDefault;
-  }
-  return [
-    [
-      0,
-      isEndOfWord
-        ? codaLength.zeroWeightEndOfWord
-        : codaLength.zeroWeightMidWord,
-    ],
-    ...codaLength.polysyllabicNonzero,
-  ];
-}
-
-function getLengthWeight(weights: [number, number][], length: number): number {
-  return weights.find(([len]) => len === length)?.[1] ?? 0.0001;
-}
-
-function sampleRootFinalCodaLength(
-  rt: GeneratorRuntime,
-  mode: GenerationMode,
-  phones: number,
-  syllables: number,
-  rand: RNG,
-): number | undefined {
-  const profile = rt.config.generationWeights.codaLength.rootFinalByMode?.[mode];
-  const weights = profile?.lengths[syllables]?.[phones];
-  if (!weights) return undefined;
-  const rootConsonants = phones - syllables;
-  const maxOnset = rt.clusterLimits?.maxOnset ?? rt.config.syllableStructure.maxOnsetLength;
-  const maxCoda = rt.clusterLimits?.maxCoda ?? rt.config.syllableStructure.maxCodaLength;
-  const otherSlots = maxOnset * syllables + maxCoda * (syllables - 1);
-  const options: [number, number][] = [];
-  for (const [length, weight] of weights) {
-    if (length >= rootConsonants - otherSlots && length <= maxCoda) options.push([length, weight]);
-  }
-  return options.length ? getWeightedOption(options, rand) : undefined;
-}
-
-function sampleRootInitialOnsetLength(
-  rt: GeneratorRuntime,
-  mode: GenerationMode,
-  phones: number,
-  syllables: number,
-  finalCodaLength: number | undefined,
-  rand: RNG,
-): number | undefined {
-  if (finalCodaLength === undefined || syllables === 1) return undefined;
-  const profile = rt.config.generationWeights.onsetLength.rootInitialByMode?.[mode];
-  const weights = profile?.[syllables]?.[phones]?.[finalCodaLength];
-  if (!weights) return undefined;
-
-  const maxOnset = rt.clusterLimits?.maxOnset ?? rt.config.syllableStructure.maxOnsetLength;
-  const maxCoda = rt.clusterLimits?.maxCoda ?? rt.config.syllableStructure.maxCodaLength;
-  const remainingConsonants = phones - syllables - finalCodaLength;
-  const medialBoundaries = syllables - 1;
-  const medialCapacity = medialBoundaries * (maxOnset + maxCoda);
-  // Reserve a consonant per medial boundary when the hiatus guard is enabled.
-  const medialMinimum = getPlanGuardProbability(rt) > 0 ? medialBoundaries : 0;
-  const options: [number, number][] = [];
-  for (const [length, weight] of weights) {
-    const medial = remainingConsonants - length;
-    if (length <= maxOnset && medial >= medialMinimum && medial <= medialCapacity) {
-      options.push([length, weight]);
-    }
-  }
-  return options.length ? getWeightedOption(options, rand) : undefined;
-}
-
-interface RootEdgeLengths {
-  initialOnsetLength: number | undefined;
-  finalCodaLength: number | undefined;
-}
-
-function sampleConsonantPlan(
-  rt: GeneratorRuntime,
-  syllableCount: number,
-  rand: RNG,
-  { initialOnsetLength, finalCodaLength }: RootEdgeLengths,
-): SyllableShapePlan[] {
-  const plan: SyllableShapePlan[] = [];
-  let prevCodaLength = 0;
-
-  for (let i = 0; i < syllableCount; i++) {
-    const isEndOfWord = i === syllableCount - 1;
-    const onsetWeights = getOnsetLengthWeights(
-      rt,
-      syllableCount,
-      prevCodaLength,
-    );
-    const onsetLength = i === 0 && initialOnsetLength !== undefined
-      ? initialOnsetLength
-      : getWeightedOption(onsetWeights, rand);
-    const codaWeights = getCodaLengthWeights(
-      rt,
-      syllableCount,
-      onsetLength,
-      isEndOfWord,
-    );
-    const codaLength = isEndOfWord && finalCodaLength !== undefined
-      ? finalCodaLength
-      : getWeightedOption(codaWeights, rand);
-    plan.push({ onsetLength, codaLength });
-    prevCodaLength = codaLength;
-  }
-
-  return plan;
-}
-
-function tweakConsonantPlanToBudget(
-  rt: GeneratorRuntime,
-  plan: SyllableShapePlan[],
-  targetConsonants: number,
-  rand: RNG,
-  { initialOnsetLength, finalCodaLength }: RootEdgeLengths,
-): SyllableShapePlan[] {
-  const adjusted = plan.map((s) => ({ ...s }));
-  const syllableCount = adjusted.length;
-  const canAdjustOnset = (index: number) => index !== 0 || initialOnsetLength === undefined;
-  const canAdjustCoda = (index: number) => index !== syllableCount - 1 || finalCodaLength === undefined;
-  const maxOnset =
-    rt.clusterLimits?.maxOnset ?? rt.config.syllableStructure.maxOnsetLength;
-  const maxCoda =
-    rt.clusterLimits?.maxCoda ?? rt.config.syllableStructure.maxCodaLength;
-  const createsHiatus = (
-    index: number,
-    position: "onset" | "coda",
-    nextLen: number,
-  ): boolean => {
-    if (position === "onset") {
-      if (index === 0) return false;
-      return adjusted[index - 1].codaLength === 0 && nextLen === 0;
-    }
-    if (index >= adjusted.length - 1) return false;
-    return nextLen === 0 && adjusted[index + 1].onsetLength === 0;
-  };
-  const planGuardProbability = getPlanGuardProbability(rt);
-  const shouldBlockHiatusMutation = (wouldCreateHiatus: boolean): boolean => {
-    if (!wouldCreateHiatus) return false;
-    if (initialOnsetLength !== undefined && planGuardProbability > 0) return true;
-    return coinFlip(rand, planGuardProbability);
-  };
-
-  let total = adjusted.reduce(
-    (sum, s) => sum + s.onsetLength + s.codaLength,
-    0,
-  );
-
-  while (total < targetConsonants) {
-    const candidates: Array<{
-      syllableIndex: number;
-      position: "onset" | "coda";
-      weight: number;
-    }> = [];
-
-    for (let i = 0; i < syllableCount; i++) {
-      const isEndOfWord = i === syllableCount - 1;
-      const prevCodaLength = i === 0 ? 0 : adjusted[i - 1].codaLength;
-      const onsetWeights = getOnsetLengthWeights(
-        rt,
-        syllableCount,
-        prevCodaLength,
-      );
-      const codaWeights = getCodaLengthWeights(
-        rt,
-        syllableCount,
-        adjusted[i].onsetLength,
-        isEndOfWord,
-      );
-
-      if (canAdjustOnset(i) && adjusted[i].onsetLength < maxOnset) {
-        const next = adjusted[i].onsetLength + 1;
-        candidates.push({
-          syllableIndex: i,
-          position: "onset",
-          weight: getLengthWeight(onsetWeights, next),
-        });
-      }
-      if (canAdjustCoda(i) && adjusted[i].codaLength < maxCoda) {
-        const next = adjusted[i].codaLength + 1;
-        candidates.push({
-          syllableIndex: i,
-          position: "coda",
-          weight: getLengthWeight(codaWeights, next),
-        });
-      }
-    }
-
-    if (candidates.length === 0) break;
-    const picked = getWeightedOption(
-      candidates.map((c) => [c, c.weight]),
-      rand,
-    );
-    adjusted[picked.syllableIndex][
-      picked.position === "onset" ? "onsetLength" : "codaLength"
-    ]++;
-    total++;
-  }
-
-  while (total > targetConsonants) {
-    const candidates: Array<{
-      syllableIndex: number;
-      position: "onset" | "coda";
-      weight: number;
-    }> = [];
-
-    for (let i = 0; i < syllableCount; i++) {
-      const isEndOfWord = i === syllableCount - 1;
-      const prevCodaLength = i === 0 ? 0 : adjusted[i - 1].codaLength;
-      const onsetWeights = getOnsetLengthWeights(
-        rt,
-        syllableCount,
-        prevCodaLength,
-      );
-      const codaWeights = getCodaLengthWeights(
-        rt,
-        syllableCount,
-        adjusted[i].onsetLength,
-        isEndOfWord,
-      );
-
-      if (canAdjustOnset(i) && adjusted[i].onsetLength > 0) {
-        const curr = adjusted[i].onsetLength;
-        const next = curr - 1;
-        if (!shouldBlockHiatusMutation(createsHiatus(i, "onset", next))) {
-          candidates.push({
-            syllableIndex: i,
-            position: "onset",
-            weight: 1 / getLengthWeight(onsetWeights, curr),
-          });
-        }
-      }
-      if (canAdjustCoda(i) && adjusted[i].codaLength > 0) {
-        const curr = adjusted[i].codaLength;
-        const next = curr - 1;
-        if (!shouldBlockHiatusMutation(createsHiatus(i, "coda", next))) {
-          candidates.push({
-            syllableIndex: i,
-            position: "coda",
-            weight: 1 / getLengthWeight(codaWeights, curr),
-          });
-        }
-      }
-    }
-
-    if (candidates.length === 0) break;
-    const picked = getWeightedOption(
-      candidates.map((c) => [c, c.weight]),
-      rand,
-    );
-    adjusted[picked.syllableIndex][
-      picked.position === "onset" ? "onsetLength" : "codaLength"
-    ]--;
-    total--;
-  }
-
-  return adjusted;
-}
-
-function distributePhonemes(
-  rt: GeneratorRuntime,
-  targetPhonemes: number,
-  syllableCount: number,
-  rand: RNG,
-  edges: RootEdgeLengths,
-): SyllableShapePlan[] {
-  const maxOnset =
-    rt.clusterLimits?.maxOnset ?? rt.config.syllableStructure.maxOnsetLength;
-  const maxCoda =
-    rt.clusterLimits?.maxCoda ?? rt.config.syllableStructure.maxCodaLength;
-  const maxConsonants = syllableCount * (maxOnset + maxCoda);
-
-  const rawTargetConsonants = targetPhonemes - syllableCount;
-  const targetConsonants = Math.max(
-    0,
-    Math.min(rawTargetConsonants, maxConsonants),
-  );
-
-  const plan = sampleConsonantPlan(rt, syllableCount, rand, edges);
-  const consonants = plan.reduce(
-    (sum, s) => sum + s.onsetLength + s.codaLength,
-    0,
-  );
-  if (consonants === targetConsonants) return plan;
-  return tweakConsonantPlanToBudget(rt, plan, targetConsonants, rand, edges);
 }
 
 type PlannedRootContext = WordGenerationContext & {
@@ -942,6 +643,7 @@ function finishWord(
   if (morphology) finishAffixedWord(rt, context, morphology);
   if (traceCollector && selection) {
     traceCollector.random = { scheme: STAGE_STREAM_SCHEME, key: formatStreamKey(key) };
+    traceCollector.engine = rt.rootEngine.id;
     traceCollector.syllableCount = context.syllableCount;
     traceCollector.targetPhonemeCount = context.targetPhonemeCount;
     traceCollector.syllablePlans = context.syllablePlans;
@@ -993,16 +695,23 @@ function generateOneWord(
   const lengthRules = rt.config.syllableStructure;
   const rejectionTrace = enableTrace ? new RejectionTraceCollector(ROOT_ATTEMPT_CRITERIA) : undefined;
 
+  const rootTargets = {
+    syllables: sampledSyllableCount,
+    phonemes: targetPhonemeCountRoot,
+    edges,
+  };
   const selection = chooseRootAttempt(ROOT_ATTEMPT_CRITERIA, targetPhonemeCountRoot, (attempt) => {
     const streams = wordStreams.attempt(attempt);
     // Shape planning runs before the attempt has a context, so it takes its stream directly.
-    const syllablePlans = distributePhonemes(
-      rt,
-      targetPhonemeCountRoot,
-      sampledSyllableCount,
-      streams("plan_shape"),
-      edges,
-    );
+    const syllablePlans = rt.rootEngine.planShape
+      ? [...rt.rootEngine.planShape(rootTargets, streams("plan_shape"))]
+      : distributePhonemes(
+        rt,
+        targetPhonemeCountRoot,
+        sampledSyllableCount,
+        streams("plan_shape"),
+        edges,
+      );
     const traceCollector = enableTrace ? new TraceCollector() : undefined;
     if (traceCollector && morphPlan) {
       traceCollector.morphologyTrace = {
@@ -1027,7 +736,7 @@ function generateOneWord(
       syllablePlans,
       trace: traceCollector,
     };
-    runPipeline(rt, context, mode, affixPlan);
+    runPipeline(rt, context, mode, affixPlan, () => wordStreams.freshWord("engine_word"), edges);
     return {
       context,
       lengths: { syllables: context.word.syllables.length, phonemes: countPhonemes(context.word.syllables) },
@@ -1058,76 +767,34 @@ function generateOneWord(
 
 /**
  * Build a lexical root; morphology, spelling and surface realization follow.
+ * Selection, structural repairs and stress run inside the root engine.
  */
 function runPipeline(
   rt: GeneratorRuntime,
   context: AttemptContext,
   mode: GenerationMode,
-  affixes?: NonBareMorphologyPlan,
+  affixes: NonBareMorphologyPlan | undefined,
+  wordStream: () => RNG,
+  edges: RootEdgeLengths,
 ): void {
-  const t = context.trace;
-  const word = context.word;
-  const stressRules = rt.resolvedStress;
-
   const plans = context.syllablePlans;
   if (plans.length !== context.syllableCount) {
     throw new Error(`Top-down syllable plan mismatch: expected ${context.syllableCount}, got ${plans.length}`);
   }
-  traceStage(t, "generateSyllables", word, () => {
-    word.syllables = rt.segmentEngine.selectSegments(plans, {
-      mode, streams: context.streams, rootRepetition: context.rootRepetition, trace: t,
-    });
-    context.currSyllableIndex = word.syllables.length;
+  context.word.syllables = rt.rootEngine.buildRoot(plans, {
+    mode,
+    targets: {
+      syllables: context.syllableCount,
+      phonemes: context.targetPhonemeCount,
+      edges,
+    },
+    affixes,
+    rootRepetition: context.rootRepetition,
+    streams: context.streams,
+    wordStream,
+    trace: context.trace,
   });
-  // The structural repairs take no random stream.
-  traceStage(t, "repairClusters", word, () => {
-    if (rt.bannedSet)
-      repairClusters(word.syllables, rt.bannedSet, rt.clusterRepair!, t);
-  });
-  traceStage(t, "repairFinalCoda", word, () => {
-    if (rt.allowedFinalSet)
-      repairFinalCoda(word.syllables, rt.allowedFinalSet, t);
-  });
-  traceStage(t, "repairClusterShape", word, () => {
-    if (
-      rt.clusterLimits ||
-      rt.config.codaConstraints?.voicingAgreement ||
-      rt.config.codaConstraints?.homorganicNasalStop
-    ) {
-      repairClusterShape(
-        word.syllables,
-        {
-          clusterLimits: rt.clusterLimits,
-          sonorityConstraints: rt.sonorityConstraints,
-          codaConstraints: rt.config.codaConstraints,
-          sonorityBySound: rt.sonorityBySound,
-          codaAppendantSet: rt.codaAppendantSet,
-          sonorityExemptSet: rt.sonorityExemptSet,
-        },
-        t,
-      );
-    }
-  });
-  traceStage(t, "repairHAfterBackVowel", word, () =>
-    repairHAfterBackVowel(word.syllables, t),
-  );
-  inStage(context, "assign_stress", () =>
-    traceStage(t, "applyStress", word, () => applyStress(context, stressRules)));
-  inStage(context, "post_stress_repair", () => {
-    traceStage(t, "repairStressedNuclei", word, () =>
-      repairStressedNuclei(context, rt.nucleusRepair),
-    );
-    traceStage(t, "repairNucleusWordPositions", word, () => {
-      repairRootNuclei(context, rt.nucleusRepair);
-      clearBannedSecondaryStress(context, stressRules.nucleus);
-    });
-    const alternations = rt.config.unstressedRootNuclei;
-    if (alternations?.mode === mode && word.syllables.length > 1) {
-      traceStage(t, "alternateUnstressedRootNuclei", word, () =>
-        alternateUnstressedRootNuclei(context, rt.nucleusRepair, alternations, affixes),
-      );
-    }
-  });
+  context.currSyllableIndex = context.word.syllables.length;
 }
 
 const MAX_FORCED_SYLLABLE_COUNT = 7;
