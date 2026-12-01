@@ -1,0 +1,336 @@
+/**
+ * Shared helpers for #555 E3 fitted root engines.
+ */
+import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
+import { adjustBoundary, repairVowelHiatus } from "../segment-boundaries.js";
+import {
+  repairClusters,
+  repairClusterShape,
+  repairFinalCoda,
+  repairHAfterBackVowel,
+} from "../repair.js";
+import { applyStress } from "../pronounce.js";
+import { clearBannedSecondaryStress } from "../stress-repair.js";
+import {
+  alternateUnstressedRootNuclei,
+  repairRootNuclei,
+  repairStressedNuclei,
+} from "../nucleus-repair.js";
+import {
+  engineWordContext,
+  type RepairId,
+  type RootBuildInput,
+  type VarietyRules,
+} from "../root-engine.js";
+import { noDraws } from "../stage-streams.js";
+import { traceStage } from "../trace.js";
+import getWeightedOption from "../../utils/getWeightedOption.js";
+import type { RNG } from "../../utils/random.js";
+import { phonemes } from "../../elements/phonemes.js";
+import {
+  excludedAfterOnset,
+  isNucleusCompatibleWithCoda,
+  isNucleusCompatibleWithOnset,
+} from "../rime-compatibility.js";
+import {
+  fittedPosition,
+  onsetTablePos,
+  rimeTablePos,
+  type FittedEngineTables,
+  type FittedPos,
+  type FittedWeightedOutcome,
+} from "./fitted-data.js";
+
+const bySound = new Map(phonemes.map((phone) => [phone.sound, phone]));
+
+/** Natural class used for onset→nucleus backoff (mirrors E2 X4). */
+export function naturalClass(sound: string): string {
+  if (sound === "#") return "edge";
+  const phone = bySound.get(sound);
+  if (!phone) return `unknown:${sound}`;
+  if (
+    phone.mannerOfArticulation === "highVowel" ||
+    phone.mannerOfArticulation === "midVowel" ||
+    phone.mannerOfArticulation === "lowVowel"
+  ) {
+    if (sound === "ɚ") return "vowel:rhotic";
+    if (sound === "ə") return "vowel:schwa";
+    if (phone.tense === false && ["ɪ", "ɛ", "æ", "ʌ", "ʊ", "ɜ"].includes(sound)) {
+      return "vowel:checked";
+    }
+    return "vowel:free";
+  }
+  return `consonant:${phone.mannerOfArticulation}`;
+}
+
+export function runVarietyRepairs(
+  id: RepairId,
+  syllables: Syllable[],
+  rules: VarietyRules,
+  trace: RootBuildInput["trace"],
+): void {
+  const tables = rules.tables;
+  switch (id) {
+  case "repairClusters":
+    if (tables.bannedSet) {
+      repairClusters(syllables, tables.bannedSet, tables.clusterRepair!, trace);
+    }
+    return;
+  case "repairFinalCoda":
+    if (tables.allowedFinalSet) repairFinalCoda(syllables, tables.allowedFinalSet, trace);
+    return;
+  case "repairClusterShape":
+    if (
+      tables.clusterLimits ||
+      tables.config.codaConstraints?.voicingAgreement ||
+      tables.config.codaConstraints?.homorganicNasalStop
+    ) {
+      repairClusterShape(
+        syllables,
+        {
+          clusterLimits: tables.clusterLimits,
+          sonorityConstraints: tables.sonorityConstraints,
+          codaConstraints: tables.config.codaConstraints,
+          sonorityBySound: tables.sonorityBySound,
+          codaAppendantSet: tables.codaAppendantSet,
+          sonorityExemptSet: tables.sonorityExemptSet,
+        },
+        trace,
+      );
+    }
+    return;
+  case "repairHAfterBackVowel":
+    repairHAfterBackVowel(syllables, trace);
+    return;
+  default: {
+    const _exhaustive: never = id;
+    void _exhaustive;
+  }
+  }
+}
+
+function phoneMap(pool: readonly Phoneme[]): Map<string, Phoneme> {
+  const map = new Map<string, Phoneme>();
+  for (const phone of pool) {
+    if (!map.has(phone.sound)) map.set(phone.sound, phone);
+  }
+  return map;
+}
+
+/** Resolve space-separated sounds against a position inventory; skip unknown. */
+export function resolveCluster(
+  outcome: string,
+  pool: readonly Phoneme[],
+): Phoneme[] | undefined {
+  if (outcome === "") return [];
+  const bySound = phoneMap(pool);
+  const phones: Phoneme[] = [];
+  for (const sound of outcome.split(" ")) {
+    const phone = bySound.get(sound);
+    if (!phone) return undefined;
+    phones.push(phone);
+  }
+  return phones;
+}
+
+function filterByLength(
+  rows: readonly FittedWeightedOutcome[],
+  length: number | undefined,
+): FittedWeightedOutcome[] {
+  if (length === undefined) return [...rows];
+  const matched = rows.filter((row) => {
+    const n = row.outcome === "" ? 0 : row.outcome.split(" ").length;
+    return n === length;
+  });
+  return matched.length ? matched : [...rows];
+}
+
+export function drawOutcome(
+  rows: readonly FittedWeightedOutcome[],
+  rand: RNG,
+  length?: number,
+): string {
+  const options = filterByLength(rows, length);
+  if (options.length === 0) throw new Error("Fitted engine: empty weight table.");
+  return getWeightedOption(
+    options.map((row) => [row.outcome, row.weight] as [string, number]),
+    rand,
+  );
+}
+
+export function drawCluster(
+  rows: readonly FittedWeightedOutcome[],
+  pool: readonly Phoneme[],
+  rand: RNG,
+  length?: number,
+  accept?: (phones: Phoneme[]) => boolean,
+): Phoneme[] {
+  // Retry when a table outcome is outside the inventory or fails variety bans.
+  for (let attempt = 0; attempt < 16; attempt++) {
+    const outcome = drawOutcome(rows, rand, length);
+    const phones = resolveCluster(outcome, pool);
+    if (phones && (!accept || accept(phones))) return phones;
+  }
+  // Scan deterministic fallbacks so generation does not throw on rare bans.
+  for (const row of filterByLength(rows, length)) {
+    const phones = resolveCluster(row.outcome, pool);
+    if (phones && (!accept || accept(phones))) return phones;
+  }
+  if (length === 0 || length === undefined) {
+    if (!accept || accept([])) return [];
+  }
+  if (pool.length === 0) throw new Error("Fitted engine: empty phoneme pool.");
+  return [pool[0]];
+}
+
+/** Filter nucleus draws against onset→nucleus bans from the variety. */
+export function nucleusAccept(
+  rules: VarietyRules,
+  onset: readonly Phoneme[],
+): (phones: Phoneme[]) => boolean {
+  return (phones) => {
+    const sound = phones[0]?.sound;
+    if (!sound) return false;
+    return isNucleusCompatibleWithOnset(sound, onset, rules.nucleusRepair.rimes.onsetRime);
+  };
+}
+
+/** Filter coda draws against onset→coda and nucleus→coda bans. */
+export function codaAccept(
+  rules: VarietyRules,
+  onset: readonly Phoneme[],
+  nucleus: readonly Phoneme[],
+): (phones: Phoneme[]) => boolean {
+  const banned = excludedAfterOnset(onset, "coda", rules.nucleusRepair.rimes.onsetRime);
+  return (phones) => {
+    if (banned && phones.some((p) => banned.has(p.sound))) return false;
+    const nucleusSound = nucleus[0]?.sound;
+    if (!nucleusSound) return phones.length === 0;
+    return isNucleusCompatibleWithCoda(nucleusSound, phones, rules.nucleusRepair.rimes.nucleusCoda);
+  };
+}
+
+/** Filter joint rime outcomes (nucleus + coda) against onset bans. */
+export function rimeAccept(
+  rules: VarietyRules,
+  onset: readonly Phoneme[],
+): (nucleus: Phoneme[], coda: Phoneme[]) => boolean {
+  const bannedCoda = excludedAfterOnset(onset, "coda", rules.nucleusRepair.rimes.onsetRime);
+  return (nucleus, coda) => {
+    const nucleusSound = nucleus[0]?.sound;
+    if (!nucleusSound) return false;
+    if (!isNucleusCompatibleWithOnset(nucleusSound, onset, rules.nucleusRepair.rimes.onsetRime)) {
+      return false;
+    }
+    if (bannedCoda && coda.some((p) => bannedCoda.has(p.sound))) return false;
+    return isNucleusCompatibleWithCoda(nucleusSound, coda, rules.nucleusRepair.rimes.nucleusCoda);
+  };
+}
+
+export function pickOnsetRows(
+  tables: FittedEngineTables,
+  pos: FittedPos,
+  prevPhone: string | undefined,
+): FittedWeightedOutcome[] {
+  if (prevPhone !== undefined) {
+    const key = `${pos}|${prevPhone}`;
+    const conditional = tables.onsetByPrev[key];
+    if (conditional?.length) return conditional;
+    // Fall back to position-only when the previous phone is unseen.
+  }
+  return tables.onsetByPos[onsetTablePos(pos)];
+}
+
+export function pickRimeRows(tables: FittedEngineTables, pos: FittedPos): FittedWeightedOutcome[] {
+  return tables.rimeByPos[rimeTablePos(pos)];
+}
+
+export function pickNucleusRows(
+  tables: FittedEngineTables,
+  pos: FittedPos,
+  onsetLast: string | undefined,
+  mode: "independent" | "onset-conditioned",
+): FittedWeightedOutcome[] {
+  if (mode === "onset-conditioned" && onsetLast !== undefined) {
+    const full = tables.nucleusByOnset[`${pos}|${onsetLast}`];
+    if (full?.length) return full;
+    const classRows = tables.nucleusByOnsetClass[`${pos}|${naturalClass(onsetLast)}`];
+    if (classRows?.length) return classRows;
+  }
+  return tables.nucleusByPos[rimeTablePos(pos)];
+}
+
+export function pickCodaRows(tables: FittedEngineTables, pos: FittedPos): FittedWeightedOutcome[] {
+  return tables.codaByPos[rimeTablePos(pos)];
+}
+
+export function lastPhoneSound(syllable: Syllable): string {
+  const coda = syllable.coda.at(-1);
+  if (coda) return coda.sound;
+  return syllable.nucleus.at(-1)?.sound ?? "#";
+}
+
+export function finishLexicalRoot(
+  word: { syllables: Syllable[]; pronunciation: string; written: { clean: string; hyphenated: string } },
+  plans: readonly SyllableShapePlan[],
+  input: RootBuildInput,
+  rules: VarietyRules,
+  engineLabel: string,
+): Syllable[] {
+  const t = input.trace;
+  for (const repairId of rules.repairs) {
+    traceStage(t, repairId, word, () => runVarietyRepairs(repairId, word.syllables, rules, t));
+  }
+  const context = engineWordContext(
+    word.syllables,
+    input,
+    plans,
+    noDraws(`${engineLabel} drew outside stress stages.`),
+  );
+  context.word = word;
+  context.rand = input.streams("assign_stress");
+  traceStage(t, "applyStress", word, () => applyStress(context, rules.stress));
+  context.rand = input.streams("post_stress_repair");
+  traceStage(t, "repairStressedNuclei", word, () =>
+    repairStressedNuclei(context, rules.nucleusRepair),
+  );
+  traceStage(t, "repairNucleusWordPositions", word, () => {
+    repairRootNuclei(context, rules.nucleusRepair);
+    clearBannedSecondaryStress(context, rules.stress.nucleus);
+  });
+  const alternations = rules.tables.config.unstressedRootNuclei;
+  if (alternations?.mode === input.mode && word.syllables.length > 1) {
+    traceStage(t, "alternateUnstressedRootNuclei", word, () =>
+      alternateUnstressedRootNuclei(context, rules.nucleusRepair, alternations, input.affixes),
+    );
+  }
+  return word.syllables;
+}
+
+export function applyBoundaryAndHiatus(
+  rules: VarietyRules,
+  syllables: Syllable[],
+  input: RootBuildInput,
+): void {
+  const t = input.trace;
+  for (let i = 1; i < syllables.length; i++) {
+    adjustBoundary(
+      rules.tables,
+      syllables[i - 1],
+      syllables[i],
+      input.streams("adjust_boundary"),
+      i,
+      t,
+    );
+  }
+  if (syllables.length > 1) {
+    repairVowelHiatus(
+      rules.tables.bridgePhonemeOptions,
+      syllables,
+      input.streams("repair_vowel_hiatus"),
+      t,
+    );
+  }
+}
+
+export { fittedPosition };
