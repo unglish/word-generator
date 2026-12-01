@@ -32,5 +32,11 @@ This directory contains design notes, diagnostics workflows, and tuning docs.
   `əʊ→oʊ`, `ɜ→ɝ`); projection ≠ identity resolution.
 - [`phoneme-identity.md`](./phoneme-identity.md): observational identities and
   scoring projections for the legacy inventory.
+- [`cmu-syllabified-reference.md`](./cmu-syllabified-reference.md): X5 CMU-to-legacy
+  mapping and audited-min3 syllabification for E2.
+- [`e2-vowel-neighbor-fitting.md`](./e2-vowel-neighbor-fitting.md): E2 fitting tool,
+  experimental vowel-neighbor / ER→ɚ assumption, and estimation arms.
+- [`stage-boundaries.md`](./stage-boundaries.md): X1 decided stage boundaries for
+  root engines.
 
 - [`coda-extensions.md`](./coda-extensions.md): optional root coda validation.

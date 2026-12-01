@@ -54,6 +54,8 @@
     "quality:pr": "node --import tsx evaluation/quality/cli.ts pr",
     "quality:typecheck": "tsc -p tsconfig.quality.json",
     "corpus:typecheck": "tsc -p tsconfig.corpus.json",
+    "fit:tables": "node --import tsx evaluation/corpus/fit-cli.ts",
+    "fit:letter-filter": "node --import tsx evaluation/corpus/fit-letter-filter.ts",
     "review:compare": "node --import tsx evaluation/review/comparison/comparison-cli.ts",
     "perf:compare": "node scripts/perf-compare.mjs"
   },
