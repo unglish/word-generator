@@ -3,11 +3,16 @@
   "compilerOptions": {
     "rootDir": ".",
     "incremental": false,
-    "noEmit": true
+    "noEmit": true,
+    "resolveJsonModule": true
   },
   "include": [
     "src/phonology/*.ts",
     "evaluation/quality/probes/phoneme-identity*.ts"
   ],
-  "exclude": ["node_modules", "dist", "demo"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "demo"
+  ]
 }

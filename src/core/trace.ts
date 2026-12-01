@@ -223,6 +223,16 @@ export interface JunctionBoundaryDropTrace {
   rightSyllableIndex: number;
 }
 
+/** Fitted joint engines: onset redrawn after adjustBoundary changed the neighbour. */
+export interface OnsetNeighborRedrawTrace {
+  event: "onsetNeighborRedraw";
+  syllableIndex: number;
+  previousPhoneBefore: string;
+  previousPhoneAfter: string;
+  onsetBefore: string[];
+  onsetAfter: string[];
+}
+
 export interface FinalSTrace {
   event: "finalS";
   probability: number;
@@ -324,6 +334,7 @@ export type StructuralTrace =
   | RisingCodaBoundaryDropTrace
   | SspBoundaryDropTrace
   | JunctionBoundaryDropTrace
+  | OnsetNeighborRedrawTrace
   | FinalSTrace
   | NasalStopExtensionTrace
   | CodaExtensionRejectedTrace

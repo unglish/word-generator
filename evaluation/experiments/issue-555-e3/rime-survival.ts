@@ -1,7 +1,12 @@
 /**
  * Measure how often engine-drawn nucleus+coda pairs survive post-selection
- * repairs (#555 E3). Compares the generateSyllables after-snapshot to the
- * final word syllables on a quality capture.
+ * repairs (#555 E3).
+ *
+ * Aligns the root via `word.lexical.rootSyllableStart` so prefixed words
+ * (seed 96 `preaffurnse` = pre+affurnse) are not scored against the prefix.
+ * Prefers the `engineDraws` stage (pre-boundary) when present; otherwise
+ * `generateSyllables`. Attributes each changed syllable to the first later
+ * stage whose after-snapshot differs for that rime.
  *
  * Usage:
  *   node --import tsx evaluation/experiments/issue-555-e3/rime-survival.ts \
@@ -20,16 +25,27 @@ interface SyllableSnap {
   coda: string[];
 }
 
+interface StageSnap {
+  name: string;
+  after: SyllableSnap[];
+}
+
 interface Draw {
   profile: string;
   seed: number;
   drawIndex: number;
   word: {
-    syllables: Array<{ onset: { sound: string }[]; nucleus: { sound: string }[]; coda: { sound: string }[] }>;
+    syllables: Array<{
+      onset: { sound: string }[];
+      nucleus: { sound: string }[];
+      coda: { sound: string }[];
+    }>;
+    lexical?: { rootSyllableStart: number; root: unknown[] };
     trace?: {
       engine?: string;
-      stages?: Array<{ name: string; after: SyllableSnap[] }>;
-      structural?: Array<{ event: string }>;
+      stages?: StageSnap[];
+      structural?: Array<{ event: string; syllableIndex?: number }>;
+      morphology?: { prefix?: string; suffix?: string; template?: string };
     };
   };
 }
@@ -40,6 +56,52 @@ function rimeKey(syllable: { nucleus: string[]; coda: string[] }): string {
 
 function surfaceRime(syllable: Draw["word"]["syllables"][number]): string {
   return `${syllable.nucleus.map((p) => p.sound).join(" ")}|${syllable.coda.map((p) => p.sound).join(" ")}`;
+}
+
+function rootSpan(draw: Draw, drawnCount: number): { start: number; count: number } {
+  const lexical = draw.word.lexical;
+  if (lexical && typeof lexical.rootSyllableStart === "number" && Array.isArray(lexical.root)) {
+    return { start: lexical.rootSyllableStart, count: lexical.root.length };
+  }
+  // Historical captures without lexical: assume no prefix (root at 0).
+  return { start: 0, count: drawnCount };
+}
+
+function pickDrawnStage(stages: StageSnap[]): StageSnap | undefined {
+  return stages.find((s) => s.name === "engineDraws") ?? stages.find((s) => s.name === "generateSyllables");
+}
+
+function attributeStage(
+  stages: StageSnap[],
+  drawnStageName: string,
+  rootStart: number,
+  syllableIndex: number,
+  before: string,
+  finalRime: string,
+): string {
+  if (before === finalRime) return "survived";
+  let previous = before;
+  let seenDrawn = false;
+  for (const stage of stages) {
+    if (stage.name === drawnStageName) {
+      seenDrawn = true;
+      // generateSyllables after may already include boundary; still attribute later diffs.
+      const atRoot = stage.after[syllableIndex];
+      if (atRoot) previous = rimeKey(atRoot);
+      continue;
+    }
+    if (!seenDrawn) continue;
+    const snap = stage.after[rootStart + syllableIndex] ?? stage.after[syllableIndex];
+    if (!snap) continue;
+    const key = rimeKey(snap);
+    if (key !== previous) return stage.name;
+    previous = key;
+  }
+  if (before !== finalRime) {
+    const structural = ["adjustBoundary", "repair_vowel_hiatus", "morphology"];
+    return structural[0] ?? "unattributed";
+  }
+  return "unattributed";
 }
 
 async function* readDraws(path: string): AsyncGenerator<Draw> {
@@ -69,33 +131,37 @@ async function main() {
   let survived = 0;
   let wordsWithRewrite = 0;
   let engine: string | undefined;
-  const byRepair = {
-    stressedNucleus: { words: 0 },
-    rootNucleus: { words: 0 },
-    unstressedAlternation: { words: 0 },
-  };
+  const byRepair: Record<string, { syllables: number }> = {};
   const byRootSyllables: Record<string, { rimes: number; survived: number }> = {};
+  const boundaryRedraws = { words: 0, events: 0 };
 
   for (const drawsPath of files) {
     for await (const draw of readDraws(drawsPath)) {
       words++;
       engine ??= draw.word.trace?.engine;
       const stages = draw.word.trace?.stages ?? [];
-      const generated = stages.find((s) => s.name === "generateSyllables")?.after;
-      if (!generated) continue;
-      const finalSyllables = draw.word.syllables;
-      // Morphology may add syllables; compare the root prefix of equal length.
-      const rootCount = generated.length;
-      const rootFinal = finalSyllables.slice(0, rootCount);
-      if (rootFinal.length !== rootCount) continue;
+      const drawnStage = pickDrawnStage(stages);
+      if (!drawnStage) continue;
+      const generated = drawnStage.after;
+      const span = rootSpan(draw, generated.length);
+      if (span.count !== generated.length) {
+        // Engine drew a different root length than lexical.root — skip.
+        continue;
+      }
+      const rootFinal = draw.word.syllables.slice(span.start, span.start + span.count);
+      if (rootFinal.length !== span.count) continue;
 
-      const bucket = byRootSyllables[String(rootCount)] ??= { rimes: 0, survived: 0 };
+      const bucket = byRootSyllables[String(span.count)] ??= { rimes: 0, survived: 0 };
       let wordRewrote = false;
-      let wordStressed = false;
-      let wordRoot = false;
-      let wordAlt = false;
-      const names = new Set(stages.map((s) => s.name));
-      for (let i = 0; i < rootCount; i++) {
+      const redrawEvents = (draw.word.trace?.structural ?? []).filter(
+        (e) => e.event === "onsetNeighborRedraw",
+      );
+      if (redrawEvents.length) {
+        boundaryRedraws.words++;
+        boundaryRedraws.events += redrawEvents.length;
+      }
+
+      for (let i = 0; i < span.count; i++) {
         rimes++;
         bucket.rimes++;
         const before = rimeKey(generated[i]);
@@ -105,19 +171,12 @@ async function main() {
           bucket.survived++;
         } else {
           wordRewrote = true;
-          const nucBefore = generated[i].nucleus.join(" ");
-          const nucAfter = rootFinal[i].nucleus.map((p) => p.sound).join(" ");
-          if (nucBefore !== nucAfter) {
-            if (names.has("repairStressedNuclei")) wordStressed = true;
-            if (names.has("repairNucleusWordPositions")) wordRoot = true;
-            if (names.has("alternateUnstressedRootNuclei")) wordAlt = true;
-          }
+          const stage = attributeStage(stages, drawnStage.name, span.start, i, before, after);
+          const slot = byRepair[stage] ??= { syllables: 0 };
+          slot.syllables++;
         }
       }
       if (wordRewrote) wordsWithRewrite++;
-      if (wordStressed) byRepair.stressedNucleus.words++;
-      if (wordRoot) byRepair.rootNucleus.words++;
-      if (wordAlt) byRepair.unstressedAlternation.words++;
     }
   }
 
@@ -135,7 +194,10 @@ async function main() {
         { ...v, survivalRate: v.rimes ? v.survived / v.rimes : null },
       ]),
     ),
-    repairStagePresenceAmongNucleusRewrites: byRepair,
+    attributionByStage: byRepair,
+    onsetNeighborRedraws: boundaryRedraws,
+    notes:
+      "Root aligned via lexical.rootSyllableStart. Drawn rimes from engineDraws when present, else generateSyllables.",
   };
 
   const out = resolve(values.out);
