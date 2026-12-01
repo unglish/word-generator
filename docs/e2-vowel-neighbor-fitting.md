@@ -24,7 +24,9 @@ copy: `evaluation/corpus/fit-assumption.ts`.
 5. **Keep the shipping letter-length filter.** Paired filter-on / filter-off
    runs measure its effect; they do not remove it.
 
-Evidence tags: `archive/issue-555-x5b`, `archive/issue-555-x5b-letter-filter-v2`.
+Evidence tags: `archive/issue-555-x5b`, `archive/issue-555-x5b-letter-filter-v2`,
+and the E2 measurement packet at **`archive/pr-574`** (see
+[experiments.md](./experiments.md)).
 
 ## Tooling
 
@@ -36,21 +38,28 @@ Evidence tags: `archive/issue-555-x5b`, `archive/issue-555-x5b-letter-filter-v2`
 | `evaluation/corpus/fit-estimate.ts` | Raw MLE, add-α, and class-backoff comparison |
 
 ```sh
+# Measurement packet (counts, estimation, letter-filter results, README)
+git fetch origin tag archive/pr-574
+git show archive/pr-574:evaluation/experiments/e2-vowel-neighbor-fit/README.md
+
+# Mapped roots used for the packet
+git show archive/pr-568:evaluation/experiments/x5-syllabified-root-reference/run/mapped-roots.jsonl.gz \
+  | gunzip > /tmp/mapped-roots.jsonl
+
 # Counts + estimation (fresh output directory each run)
 node --import tsx evaluation/corpus/fit-cli.ts \
-  --mapped-roots /path/mapped-roots.jsonl \
+  --mapped-roots /tmp/mapped-roots.jsonl \
   --out /tmp/e2-fit-run
 
 # Paired letter-filter measurement (shipping filter kept)
 node --import tsx evaluation/corpus/fit-letter-filter.ts \
-  --mapped-roots /path/mapped-roots.jsonl \
+  --mapped-roots /tmp/mapped-roots.jsonl \
   --out /tmp/e2-letter-filter.json \
   --words-per-seed 10000
 ```
 
-`mapped-roots.jsonl` is the X5 artifact (`archive/pr-568`, or rebuild via the
-syllabified-reference CLI). Two fit runs from the same bytes produce
-byte-identical `counts-surface.json` and `counts-distinct.json`.
+Two fit runs from the same mapped-roots bytes produce byte-identical
+`counts-surface.json` and `counts-distinct.json`.
 
 ## Reconciliation
 
@@ -89,4 +98,4 @@ No method is promoted into the generator here.
 The shipping band stays on. The letter-filter CLI regenerates the five
 `lexicon-bare` development seeds with and without `letterLengthTargets`, and
 reports total-variation distance on the vowel-neighbor tables against CMU and
-between arms. Full-packet figures live in evidence tags, not on `main`.
+between arms. Full-packet figures live in `archive/pr-574`, not on `main`.
