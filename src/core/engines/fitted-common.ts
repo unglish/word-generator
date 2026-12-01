@@ -379,6 +379,20 @@ export function classBackoffProbability(
 }
 
 /**
+ * Per-tables caches for position marginals used by X4 class-backoff. Scoped to
+ * the fitted table object so probabilities stay identical while avoiding
+ * rescanning every onset/vowel context on each draw.
+ */
+const nucleusOnsetPositionMarginalCache = new WeakMap<
+  FittedEngineTables,
+  Map<FittedPos, FittedWeightedOutcome[]>
+>();
+const vowelNextPositionMarginalCache = new WeakMap<
+  FittedEngineTables,
+  Map<FittedPos, FittedWeightedOutcome[]>
+>();
+
+/**
  * Position marginal for onset→nucleus class-backoff: sum of every
  * `pos|*` exact context (matches fit-estimate `_position` aggregation).
  * Do **not** substitute independent `nucleusByPos` / `nucleusByPosMarginal`,
@@ -388,6 +402,14 @@ export function nucleusOnsetPositionMarginal(
   tables: FittedEngineTables,
   pos: FittedPos,
 ): FittedWeightedOutcome[] {
+  let byPos = nucleusOnsetPositionMarginalCache.get(tables);
+  if (!byPos) {
+    byPos = new Map();
+    nucleusOnsetPositionMarginalCache.set(tables, byPos);
+  }
+  const cached = byPos.get(pos);
+  if (cached) return cached;
+
   const prefix = `${pos}|`;
   const merged = new Map<string, number>();
   for (const [key, rows] of Object.entries(tables.nucleusByOnset)) {
@@ -396,9 +418,38 @@ export function nucleusOnsetPositionMarginal(
       merged.set(row.outcome, (merged.get(row.outcome) ?? 0) + row.weight);
     }
   }
-  return [...merged.entries()]
+  const rows = [...merged.entries()]
     .map(([outcome, weight]) => ({ outcome, weight }))
     .sort((a, b) => b.weight - a.weight || a.outcome.localeCompare(b.outcome));
+  byPos.set(pos, rows);
+  return rows;
+}
+
+function vowelNextPositionMarginal(
+  tables: FittedEngineTables,
+  slot: FittedPos,
+): FittedWeightedOutcome[] {
+  let byPos = vowelNextPositionMarginalCache.get(tables);
+  if (!byPos) {
+    byPos = new Map();
+    vowelNextPositionMarginalCache.set(tables, byPos);
+  }
+  const cached = byPos.get(slot);
+  if (cached) return cached;
+
+  const prefix = `${slot}|`;
+  const positionMerged = new Map<string, number>();
+  for (const [key, rows] of Object.entries(tables.vowelNextByVowel)) {
+    if (!key.startsWith(prefix)) continue;
+    for (const row of rows) {
+      positionMerged.set(row.outcome, (positionMerged.get(row.outcome) ?? 0) + row.weight);
+    }
+  }
+  const rows = [...positionMerged.entries()]
+    .map(([outcome, weight]) => ({ outcome, weight }))
+    .sort((a, b) => b.weight - a.weight || a.outcome.localeCompare(b.outcome));
+  byPos.set(slot, rows);
+  return rows;
 }
 
 /**
@@ -428,16 +479,8 @@ export function pickVowelNextRows(
   vowel: string | undefined,
 ): FittedWeightedOutcome[] {
   const slot = vowelNextTablePos(pos);
-  const prefix = `${slot}|`;
-  const positionMerged = new Map<string, number>();
-  for (const [key, rows] of Object.entries(tables.vowelNextByVowel)) {
-    if (!key.startsWith(prefix)) continue;
-    for (const row of rows) positionMerged.set(row.outcome, (positionMerged.get(row.outcome) ?? 0) + row.weight);
-  }
-  const positionRows = [...positionMerged.entries()].map(([outcome, weight]) => ({ outcome, weight }));
-  if (vowel === undefined) {
-    return positionRows.sort((a, b) => b.weight - a.weight || a.outcome.localeCompare(b.outcome));
-  }
+  const positionRows = vowelNextPositionMarginal(tables, slot);
+  if (vowel === undefined) return positionRows;
   return materializeClassBackoffWeights(
     tables.vowelNextByVowel[`${slot}|${vowel}`],
     tables.vowelNextByVowelClass[`${slot}|${naturalClass(vowel)}`],
