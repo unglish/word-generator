@@ -15,15 +15,15 @@ describe("root engine swap (S2)", () => {
     expect(word.trace?.engine).toBe("legacy-weighted");
   });
 
-  it("runs the joint-rime stub through the public generator API", () => {
+  it("runs the fitted independent engine through the public generator API", () => {
     const { generateWord } = createGenerator({
       ...englishConfig,
-      rootEngine: "joint-rime",
+      rootEngine: "independent",
     });
     const word = generateWord({ seed: 555_002, morphology: false, trace: true });
     expect(word.written.clean.length).toBeGreaterThan(0);
     expect(word.syllables.length).toBeGreaterThan(0);
-    expect(word.trace?.engine).toBe("joint-rime");
+    expect(word.trace?.engine).toBe("independent");
   });
 
   it("lists the mora stub's G6 gaps when invoked", () => {
