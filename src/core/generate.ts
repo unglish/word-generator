@@ -97,6 +97,7 @@ import {
 } from "./engines/registry.js";
 import "./engines/legacy-weighted-factory.js";
 import "./engines/independent.js";
+import "./engines/vowel-neighbor.js";
 
 // ---------------------------------------------------------------------------
 // Runtime: pre-computed data derived from a LanguageConfig

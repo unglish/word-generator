@@ -2,10 +2,10 @@
  * Fitted E2 engine tables for #555 E3 bake-off engines.
  *
  * Tables are stress-collapsed: selection still runs before assign_stress.
+ * Loaded via a static JSON import so the browser / Vite worker bundle never
+ * pulls in `node:fs` / `node:path` / `node:url`.
  */
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import fittedEngineTablesJson from "./data/e2-engine-tables-v1.json";
 
 export const FITTED_ENGINE_TABLES_VERSION = "e2-engine-tables-v1" as const;
 
@@ -31,24 +31,23 @@ export interface FittedEngineTables {
   nucleusByOnset: Record<string, FittedWeightedOutcome[]>;
   nucleusByOnsetClass: Record<string, FittedWeightedOutcome[]>;
   nucleusByPosMarginal: Record<FittedPos, FittedWeightedOutcome[]>;
+  /**
+   * Stress-collapsed vowel→next-sound from E2 neighbor.vowelNext.
+   * Keys: `${pos}|${vowel}` where pos is medial/final/mono.
+   */
+  vowelNextByVowel: Record<string, FittedWeightedOutcome[]>;
+  /** Natural-class backoff for vowel→next: `${pos}|${class}`. */
+  vowelNextByVowelClass: Record<string, FittedWeightedOutcome[]>;
 }
 
-let cached: FittedEngineTables | undefined;
-
-function defaultTablesPath(): string {
-  const here = dirname(fileURLToPath(import.meta.url));
-  return join(here, "../../../data/fitted/e2-engine-tables-v1.json");
-}
+const bundledTables = fittedEngineTablesJson as FittedEngineTables;
 
 /** Load (and cache) the shipped E2 engine tables. */
-export function loadFittedEngineTables(path = defaultTablesPath()): FittedEngineTables {
-  if (cached && path === defaultTablesPath()) return cached;
-  const tables = JSON.parse(readFileSync(path, "utf8")) as FittedEngineTables;
-  if (tables.version !== FITTED_ENGINE_TABLES_VERSION) {
-    throw new Error(`Unexpected fitted engine tables version: ${tables.version}`);
+export function loadFittedEngineTables(): FittedEngineTables {
+  if (bundledTables.version !== FITTED_ENGINE_TABLES_VERSION) {
+    throw new Error(`Unexpected fitted engine tables version: ${bundledTables.version}`);
   }
-  if (path === defaultTablesPath()) cached = tables;
-  return tables;
+  return bundledTables;
 }
 
 /** Syllable-index position used by the offline bake-off selectors. */
@@ -70,5 +69,12 @@ export function onsetTablePos(pos: FittedPos): FittedPos {
 
 export function rimeTablePos(pos: FittedPos): FittedPos {
   if (pos === "init") return "medial";
+  return pos;
+}
+
+/** vowelNext uses medial/final (and mono←final); init maps to medial. */
+export function vowelNextTablePos(pos: FittedPos): FittedPos {
+  if (pos === "init") return "medial";
+  if (pos === "mono") return "mono";
   return pos;
 }

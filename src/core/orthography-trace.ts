@@ -254,6 +254,18 @@ function structuralEventReferencesUnit(
   case "morphHiatusDecision":
     // Morphology follows base spelling; these coordinates have a different scope.
     return false;
+  case "onsetNeighborRedraw":
+    // Selection-time redraw; orthography links the surviving onset phones.
+    return (
+      unit.position === "onset" &&
+        unit.syllableIndex === event.syllableIndex &&
+        event.onsetAfter.includes(unit.phoneme)
+    );
+  default: {
+    const _exhaustive: never = event;
+    void _exhaustive;
+    return false;
+  }
   }
 }
 
