@@ -9,36 +9,38 @@ Compare `legacy-weighted` with fitted opt-in engines on the development
 | --- | --- |
 | `legacy-weighted` | Baseline (unchanged selection rules) |
 | `independent` | Control: onset / nucleus / coda by position |
-| `joint-rime` | Joint nucleus+coda; onset \| previous phone |
-| `joint-rime-onset` | As joint-rime, plus nucleus \| onset with X4 class backoff |
+| `vowel-neighbor` | Intended arm: nucleus + following sound from E2 vowelNext (across syllable boundary when open) |
+| `joint-rime` | Named syllable-based comparison: joint dictionary onset/rime; onset \| previous phone (D3 post-trim) |
+| `joint-rime-onset` | As joint-rime, plus nucleus \| onset with X4 sparse/unseen class backoff |
 
-Fitted tables: `data/fitted/e2-engine-tables-v1.json` (from E2 surface counts +
-mapped-roots onset conditionals). Rebuild:
+Fitted tables ship as `src/core/engines/data/e2-engine-tables-v1.json` (static
+import — browser-safe) and mirror under `data/fitted/`. Rebuild:
 
 ```sh
 node --import tsx evaluation/corpus/build-fitted-engine-data.ts \
   --counts evaluation/experiments/e2-vowel-neighbor-fit/counts-surface.json.gz \
   --mapped-roots /path/mapped-roots.jsonl \
-  --out data/fitted/e2-engine-tables-v1.json
+  --out src/core/engines/data/e2-engine-tables-v1.json \
+  --mirror data/fitted/e2-engine-tables-v1.json
 ```
 
 ## Capture and packet
 
 ```sh
 PROTO=evaluation/experiments/issue-555-e3/protocol-lexicon-default.json
-for eng in legacy-weighted independent joint-rime joint-rime-onset; do
+for eng in legacy-weighted independent vowel-neighbor joint-rime joint-rime-onset; do
   extra=(); [ "$eng" != legacy-weighted ] && extra=(--root-engine "$eng")
   npm run quality:capture -- --id "e3-$eng" --out "memory/e3/$eng" \
     --cohort development --protocol "$PROTO" "${extra[@]}"
 done
 
 npm run quality:uci -- \
-  --before memory/e3/legacy-weighted --after memory/e3/joint-rime \
-  --before-engine legacy-weighted --after-engine joint-rime \
-  --out memory/e3/uci-joint-rime
+  --before memory/e3/legacy-weighted --after memory/e3/vowel-neighbor \
+  --before-engine legacy-weighted --after-engine vowel-neighbor \
+  --out memory/e3/uci-vowel-neighbor
 
 node --import tsx evaluation/experiments/issue-555-e3/rime-survival.ts \
-  --run memory/e3/joint-rime --out memory/e3/rime-survival-joint-rime.json
+  --run memory/e3/vowel-neighbor --out memory/e3/rime-survival-vowel-neighbor.json
 ```
 
 Validation seeds stay unused (reserved for a later default decision).

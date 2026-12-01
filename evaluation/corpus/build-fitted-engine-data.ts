@@ -8,7 +8,8 @@
  *   node --import tsx evaluation/corpus/build-fitted-engine-data.ts \
  *     --counts evaluation/experiments/e2-vowel-neighbor-fit/counts-surface.json.gz \
  *     --mapped-roots /tmp/e3-fit/mapped-roots.jsonl \
- *     --out data/fitted/e2-engine-tables-v1.json
+ *     --out src/core/engines/data/e2-engine-tables-v1.json \
+ *     --mirror data/fitted/e2-engine-tables-v1.json
  */
 import { createReadStream } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
@@ -59,6 +60,13 @@ export interface FittedEngineTables {
   nucleusByOnsetClass: Record<string, WeightedOutcome[]>;
   /** Position marginal for nucleus (same as nucleusByPos, duplicated for clarity). */
   nucleusByPosMarginal: Record<Pos, WeightedOutcome[]>;
+  /**
+   * Stress-collapsed vowel→next-sound (E2 neighbor.vowelNext). Keys:
+   * `${pos}|${vowel}` with pos in medial/final/mono.
+   */
+  vowelNextByVowel: Record<string, WeightedOutcome[]>;
+  /** Natural-class backoff for vowel→next: `${pos}|${class}`. */
+  vowelNextByVowelClass: Record<string, WeightedOutcome[]>;
 }
 
 function emptyPos(): Record<Pos, Map<string, number>> {
@@ -113,6 +121,9 @@ interface RawCounts {
   syllables: {
     onset: { counts: Record<string, number> };
     rime: { counts: Record<string, number> };
+  };
+  neighbor: {
+    vowelNext: { counts: Record<string, number> };
   };
 }
 
@@ -209,12 +220,45 @@ function accumulateConditionals(roots: readonly MappedRootRow[]) {
   return { onsetByPrev, nucleusByOnset, nucleusByOnsetClass };
 }
 
+/**
+ * Collapse E2 vowelNext keys `medial:stress|V next` into stress-free
+ * `${pos}|V` → next, plus natural-class backoff rows.
+ */
+function accumulateVowelNext(counts: RawCounts) {
+  const vowelNextByVowel: Record<string, Map<string, number>> = {};
+  const vowelNextByVowelClass: Record<string, Map<string, number>> = {};
+  const bump = (bag: Record<string, Map<string, number>>, key: string, outcome: string, weight: number) => {
+    const map = bag[key] ??= new Map();
+    add(map, outcome, weight);
+  };
+
+  for (const [key, weight] of Object.entries(counts.neighbor.vowelNext.counts)) {
+    const match = /^(final|medial):\d+\|(\S+) (.+)$/.exec(key);
+    if (!match) continue;
+    const slot = match[1] as "final" | "medial";
+    const vowel = match[2];
+    const next = match[3];
+    const pos: Pos = slot === "final" ? "final" : "medial";
+    bump(vowelNextByVowel, `${pos}|${vowel}`, next, weight);
+    bump(vowelNextByVowelClass, `${pos}|${naturalClass(vowel)}`, next, weight);
+    if (slot === "final") {
+      bump(vowelNextByVowel, `mono|${vowel}`, next, weight);
+      bump(vowelNextByVowelClass, `mono|${naturalClass(vowel)}`, next, weight);
+    }
+  }
+  return {
+    vowelNextByVowel: recordToWeighted(vowelNextByVowel),
+    vowelNextByVowelClass: recordToWeighted(vowelNextByVowelClass),
+  };
+}
+
 async function main() {
   const { values } = parseArgs({
     options: {
       counts: { type: "string" },
       "mapped-roots": { type: "string" },
       out: { type: "string" },
+      mirror: { type: "string" },
     },
   });
   if (!values.counts || !values["mapped-roots"] || !values.out) {
@@ -229,6 +273,7 @@ async function main() {
   const fromCounts = accumulateFromCounts(counts);
   const roots = await loadMappedRoots(resolve(values["mapped-roots"]));
   const conditionals = accumulateConditionals(roots);
+  const vowelNext = accumulateVowelNext(counts);
 
   const tables: FittedEngineTables = {
     version: ENGINE_TABLES_VERSION,
@@ -245,17 +290,26 @@ async function main() {
     nucleusByOnset: recordToWeighted(conditionals.nucleusByOnset),
     nucleusByOnsetClass: recordToWeighted(conditionals.nucleusByOnsetClass),
     nucleusByPosMarginal: posToWeighted(fromCounts.nucleusByPos),
+    vowelNextByVowel: vowelNext.vowelNextByVowel,
+    vowelNextByVowelClass: vowelNext.vowelNextByVowelClass,
   };
 
   const outPath = resolve(values.out);
-  await writeFile(outPath, `${JSON.stringify(tables)}\n`);
+  const payload = `${JSON.stringify(tables)}\n`;
+  await writeFile(outPath, payload);
+  const mirrorPath = values.mirror ? resolve(values.mirror) : undefined;
+  if (mirrorPath && mirrorPath !== outPath) await writeFile(mirrorPath, payload);
+
   const sizes = {
     onsetByPos: Object.fromEntries(Object.entries(tables.onsetByPos).map(([k, v]) => [k, v.length])),
     rimeByPos: Object.fromEntries(Object.entries(tables.rimeByPos).map(([k, v]) => [k, v.length])),
     onsetByPrevKeys: Object.keys(tables.onsetByPrev).length,
     nucleusByOnsetKeys: Object.keys(tables.nucleusByOnset).length,
+    vowelNextKeys: Object.keys(tables.vowelNextByVowel).length,
   };
-  process.stdout.write(`${JSON.stringify({ out: outPath, digest: jsonDigest(tables), sizes }, null, 2)}\n`);
+  process.stdout.write(
+    `${JSON.stringify({ out: outPath, mirror: mirrorPath ?? null, digest: jsonDigest(tables), sizes }, null, 2)}\n`,
+  );
 }
 
 await main();
