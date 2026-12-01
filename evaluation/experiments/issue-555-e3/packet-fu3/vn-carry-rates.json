@@ -1,0 +1,42 @@
+{
+  "tip": "b119eeed4b4129159f187cfec7600439fe070d50",
+  "engine": "vowel-neighbor",
+  "config": "default English lexicon+morphology (planGuard ~98)",
+  "seeds": [
+    69212153,
+    101601885,
+    3921817393,
+    3948943232,
+    2089697863
+  ],
+  "drawsPerSeed": 2000,
+  "denominators": {
+    "winningDraws": 10000,
+    "openBoundariesAtEngineDraws": 7263,
+    "attemptsExecutedSum": 27409,
+    "meanAttemptsPerWinningDraw": 2.7409
+  },
+  "counts": {
+    "reservationEvents": 7263,
+    "consonantCarryApplied": 6521,
+    "vowelCarryApplied": 0,
+    "droppedShapeConsonant": 8,
+    "droppedShapeVowel": 659,
+    "droppedOnsetLead": 75,
+    "replacedHiatusBridge": 0,
+    "appliedOnsetLeadMatchesDraw": 6521,
+    "appliedNucleusMatchesDraw": 0,
+    "appliedNucleusSurvivesGenerateSyllables": 0
+  },
+  "rates": {
+    "openBoundaryPerWinningDraw": 0.7263,
+    "consonantAppliedPerOpenBoundary": 0.8978383588049016,
+    "vowelAppliedPerOpenBoundary": 0,
+    "vowelDroppedShapePerOpenBoundary": 0.09073385653311304,
+    "consonantDroppedLeadPerOpenBoundary": 0.010326311441553077,
+    "honesty": {
+      "appliedOnsetLeadAccuracy": 1,
+      "appliedNucleusDrawAccuracy": null
+    }
+  }
+}

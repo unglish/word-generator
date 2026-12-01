@@ -1,0 +1,42 @@
+{
+  "engine": "vowel-neighbor",
+  "words": 50000,
+  "rimes": 107218,
+  "survived": 71727,
+  "survivalRate": 0.6689828200488724,
+  "wordsWithAnyRewrite": 28950,
+  "wordsWithAnyRewriteRate": 0.579,
+  "attributionByStage": {
+    "assembleMorphology": {
+      "syllables": 11015
+    },
+    "repairNucleusWordPositions": {
+      "syllables": 2588
+    },
+    "repairStressedNuclei": {
+      "syllables": 10034
+    },
+    "generatePronunciation": {
+      "syllables": 3839
+    },
+    "alternateUnstressedRootNuclei": {
+      "syllables": 5168
+    },
+    "repairClusters": {
+      "syllables": 745
+    },
+    "generateSyllables": {
+      "syllables": 1862
+    },
+    "repairClusterShape": {
+      "syllables": 104
+    },
+    "repairFinalStressedNuclei": {
+      "syllables": 124
+    },
+    "repairFinalCoda": {
+      "syllables": 12
+    }
+  },
+  "notes": "Root aligned via lexical.rootSyllableStart. Drawn rimes from engineDraws when present, else generateSyllables. Attribution compares the same root slot per snapshot shape."
+}
