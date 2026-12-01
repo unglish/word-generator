@@ -13,8 +13,10 @@ import {
   scoreHeldOut,
 } from "../corpus/fit-estimate.js";
 import {
+  assertNoPronunciationLeak,
   assertSyllableSlotParity,
   countNeighborEvents,
+  countPronunciationLeaks,
   fitCountsDigest,
   fitIdentity,
   fitRawTables,
@@ -22,6 +24,8 @@ import {
   parseMappedRootsJsonl,
   serializeFitCounts,
   splitMappedRoots,
+  stressedPronunciationKey,
+  subsampleMappedRoots,
   type MappedRootRow,
 } from "../corpus/fit-tables.js";
 import { histogram } from "../corpus/joint.js";
@@ -120,8 +124,35 @@ describe("E2 vowel-neighbor counts", () => {
   });
 });
 
+describe("E2 fold policy", () => {
+  it("keeps identical stressed pronunciations in one fold", () => {
+    const rows = [
+      root(["AA1", "R", "K"], "arc", 1),
+      root(["AA1", "R", "K"], "ark", 1),
+      root(["K", "AE1", "T"], "cat", 1),
+      root(["B", "AE1", "T"], "bat", 1),
+      root(["HH", "AE1", "T"], "hat", 1),
+      root(["S", "AE1", "T"], "sat", 1),
+      root(["M", "AE1", "T"], "mat", 1),
+      root(["P", "AE1", "T"], "pat", 1),
+      root(["R", "AE1", "T"], "rat", 1),
+      root(["F", "AE1", "T"], "fat", 1),
+    ];
+    expect(stressedPronunciationKey(rows[0].phones)).toBe(stressedPronunciationKey(rows[1].phones));
+    const folds = splitMappedRoots(rows, "e2-pronunciation");
+    assertNoPronunciationLeak(folds);
+    expect(countPronunciationLeaks(folds.train, folds.heldOut)).toBe(0);
+    const arcFold = (["train", "dev", "heldOut"] as const).find(name =>
+      folds[name].some(row => row.source.spelling === "arc"));
+    const arkFold = (["train", "dev", "heldOut"] as const).find(name =>
+      folds[name].some(row => row.source.spelling === "ark"));
+    expect(arcFold).toBe(arkFold);
+    expect(subsampleMappedRoots(rows, 4, "e2-pronunciation")).toHaveLength(4);
+  });
+});
+
 describe("E2 estimation methods", () => {
-  it("compares raw, add-alpha and class-backoff on held-out folds", () => {
+  it("grades every method on the same held-out population and reports zero-prob honestly", () => {
     const rows = [
       root(["HH", "AE1", "P", "IY0"], "happy", 1),
       root(["S", "IH1", "T", "IY0"], "city", 1),
@@ -133,6 +164,8 @@ describe("E2 estimation methods", () => {
       root(["B", "ER1", "D"], "bird", 1),
       root(["AH0", "B", "AW1", "T"], "about", 1),
       root(["K", "AE1", "T"], "cat", 1),
+      root(["D", "AA1", "G"], "dog", 1),
+      root(["F", "IH1", "SH"], "fish", 1),
     ];
     const folds = splitMappedRoots(rows, "e2-test");
     expect(folds.train.length + folds.dev.length + folds.heldOut.length).toBe(rows.length);
@@ -141,14 +174,38 @@ describe("E2 estimation methods", () => {
     const heldOut = fitRawTables(folds.heldOut.length ? folds.heldOut : folds.train).neighbor;
     const comparison = compareEstimationMethods(train, dev, heldOut);
     expect(ALPHA_GRID).toContain(comparison.vowelNext.selectedAlpha["add-alpha"]);
-    expect(comparison.vowelNext.heldOut.raw.method).toBe("raw");
-    expect(comparison.vowelNext.heldOut["add-alpha"].meanNats).toBeGreaterThan(0);
-    expect(comparison.vowelNext.heldOut["class-backoff"].meanNats).toBeGreaterThan(0);
+
+    const scores = comparison.vowelNext.heldOut;
+    expect(scores.raw.events).toBe(scores["add-alpha"].events);
+    expect(scores.raw.events).toBe(scores["class-backoff"].events);
+    expect(scores.raw.events).toBe(heldOut.vowelNext.total);
+    expect(scores["add-alpha"].coverage).toBe(1);
+    expect(scores["class-backoff"].coverage).toBe(1);
+    expect(scores["add-alpha"].meanNats).not.toBe("Infinity");
+    expect(scores["class-backoff"].meanNats).not.toBe("Infinity");
+    expect(scores.raw.coverage).toBeLessThanOrEqual(1);
+    if (scores.raw.zeroProbabilityEvents > 0) {
+      expect(scores.raw.meanNats).toBe("Infinity");
+      expect(scores.raw.coveredEvents + scores.raw.zeroProbabilityEvents).toBe(scores.raw.events);
+    }
+    expect(scores.raw.diagnostics.meanEffectiveSupport).toBeGreaterThanOrEqual(0);
+    expect(scores["add-alpha"].diagnostics.rareTailMass).toBeGreaterThanOrEqual(0);
 
     const model = estimateAddAlpha(train.vowelNext, "vowelNext", 1);
     expect(estimateRaw(train.vowelNext, "vowelNext").method).toBe("raw");
     expect(estimateClassBackoff(train.vowelNext, "vowelNext", 1).method).toBe("class-backoff");
-    expect(scoreHeldOut(model, heldOut.vowelNext, "vowelNext").events).toBeGreaterThanOrEqual(0);
+    expect(scoreHeldOut(model, heldOut.vowelNext, "vowelNext").events).toBe(heldOut.vowelNext.total);
+  });
+
+  it("does not skip zero-probability events when averaging raw loss", () => {
+    const train = fitRawTables([root(["K", "AE1", "T"], "cat", 1)]).neighbor;
+    const heldOut = fitRawTables([root(["K", "AE1", "P"], "cap", 1)]).neighbor;
+    const raw = estimateRaw(train.vowelNext, "vowelNext");
+    const score = scoreHeldOut(raw, heldOut.vowelNext, "vowelNext");
+    expect(score.events).toBe(heldOut.vowelNext.total);
+    expect(score.zeroProbabilityEvents).toBeGreaterThan(0);
+    expect(score.meanNats).toBe("Infinity");
+    expect(score.coverage).toBeLessThan(1);
   });
 });
 

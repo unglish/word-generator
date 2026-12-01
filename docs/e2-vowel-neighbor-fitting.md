@@ -66,17 +66,23 @@ byte-identical `counts-surface.json` and `counts-distinct.json`.
 
 ## Estimation arms (X4)
 
-Held-out folds (80/10/10 by stem-spelling hash, seed `e2-vowel-neighbor-v1`)
-compare:
+Held-out folds (80/10/10 by **stressed pronunciation** hash, seed
+`e2-vowel-neighbor-v1`) compare methods on the full audited reference and on a
+deterministic 16,000-stem subsample. Homographs that share a CMU reading
+(`arc`/`ark`) stay in the same fold.
 
-- **raw** — unsmoothed MLE; unseen outcomes score as −∞ and are counted separately;
+- **raw** — unsmoothed MLE;
 - **add-alpha** — additive smoothing over the train vocabulary; α chosen on dev
   from `{0.5,1,2,4,8,16,32,64}`;
 - **class-backoff** — position/stress marginal → natural-class context → full
   identity, with the same α grid.
 
-Reports mean held-out nats/event, unseen-event mass, singleton-context count and
-top-10 support concentration. No method is promoted into the generator here.
+Every method is graded on the **same** held-out event population. Coverage is
+`coveredEvents / events`. A zero-probability prediction (raw MLE on an unseen
+cell) makes `meanNats` the string `"Infinity"`; `finiteMeanNats` averages only
+the covered share. Diversity (`meanEffectiveSupport`) and rare-tail mass come
+from each method's fitted predictive distribution, not from raw count shares.
+No method is promoted into the generator here.
 
 ## Letter-length filter
 

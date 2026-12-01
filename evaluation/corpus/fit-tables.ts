@@ -285,18 +285,78 @@ export function assertSyllableSlotParity(counts: FitRawCounts) {
   if (onset !== rime) throw new Error(`Onset (${onset}) and rime (${rime}) slot totals disagree.`);
 }
 
-/** Fold assignment shared with estimation: identical pronunciations stay together via stem spelling. */
-export function foldOf(spelling: string, seed: string): "train" | "dev" | "heldOut" {
-  const bucket = createHash("sha256").update(JSON.stringify([seed, spelling])).digest().readUInt32BE(0) % 10_000;
+export type Fold = "train" | "dev" | "heldOut";
+
+/**
+ * Stressed pronunciation identity: native CMU tokens keep vowel stress, so
+ * homographs with the same reading (arc/ark) share a fold key.
+ */
+export function stressedPronunciationKey(phones: readonly MappedPhone[]): string {
+  return phones.map(phone => phone.raw).join(" ");
+}
+
+/** Fold assignment: identical stressed pronunciations stay together. */
+export function foldOf(key: string, seed: string): Fold {
+  const bucket = createHash("sha256").update(JSON.stringify([seed, key])).digest().readUInt32BE(0) % 10_000;
   if (bucket < 8_000) return "train";
   if (bucket < 9_000) return "dev";
   return "heldOut";
 }
 
 export function splitMappedRoots(roots: readonly MappedRootRow[], seed: string) {
+  const byPronunciation = new Map<string, MappedRootRow[]>();
+  for (const root of roots) {
+    const key = stressedPronunciationKey(root.phones);
+    const group = byPronunciation.get(key);
+    if (group) group.push(root);
+    else byPronunciation.set(key, [root]);
+  }
   const folds = { train: [] as MappedRootRow[], dev: [] as MappedRootRow[], heldOut: [] as MappedRootRow[] };
-  for (const root of roots) folds[foldOf(root.source.spelling, seed)].push(root);
+  for (const key of [...byPronunciation.keys()].sort((a, b) => a < b ? -1 : a > b ? 1 : 0)) {
+    folds[foldOf(key, seed)].push(...byPronunciation.get(key)!);
+  }
+  assertNoPronunciationLeak(folds);
   return folds;
+}
+
+function pronunciationSet(roots: readonly MappedRootRow[]) {
+  return new Set(roots.map(root => stressedPronunciationKey(root.phones)));
+}
+
+/** Fail if any stressed pronunciation appears in more than one fold. */
+export function assertNoPronunciationLeak(folds: { train: readonly MappedRootRow[]; dev: readonly MappedRootRow[]; heldOut: readonly MappedRootRow[] }) {
+  const train = pronunciationSet(folds.train);
+  const dev = pronunciationSet(folds.dev);
+  const heldOut = pronunciationSet(folds.heldOut);
+  for (const key of heldOut) {
+    if (train.has(key) || dev.has(key)) {
+      throw new Error(`Held-out pronunciation also appears in train/dev: ${key}`);
+    }
+  }
+  for (const key of dev) {
+    if (train.has(key)) throw new Error(`Dev pronunciation also appears in train: ${key}`);
+  }
+}
+
+/** Deterministic stem subsample for the X4 16k arm. */
+export function subsampleMappedRoots(roots: readonly MappedRootRow[], size: number, seed: string) {
+  if (!Number.isSafeInteger(size) || size < 1) throw new Error("Subsample size must be a positive safe integer.");
+  if (size > roots.length) throw new Error(`Cannot subsample ${size} from ${roots.length} roots.`);
+  const ranked = roots.map(root => ({
+    root,
+    rank: createHash("sha256").update(JSON.stringify([seed, "subsample", root.source.spelling])).digest("hex"),
+  })).sort((a, b) => a.rank < b.rank ? -1 : a.rank > b.rank ? 1 : a.root.source.spelling.localeCompare(b.root.source.spelling));
+  return ranked.slice(0, size).map(entry => entry.root);
+}
+
+/** Count held-out stems whose stressed pronunciation also appears in training (leak probe). */
+export function countPronunciationLeaks(train: readonly MappedRootRow[], heldOut: readonly MappedRootRow[]) {
+  const trained = pronunciationSet(train);
+  let stems = 0;
+  for (const root of heldOut) {
+    if (trained.has(stressedPronunciationKey(root.phones))) stems++;
+  }
+  return stems;
 }
 
 export function parseMappedRootsJsonl(text: string): MappedRootRow[] {
