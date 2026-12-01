@@ -53,17 +53,24 @@ function drawCodaForNucleus(
     return Math.max(parts.length - 1, 0) === codaLength;
   });
   const pool = lengthMatched.length ? lengthMatched : matching;
-  if (!pool.length) return [];
-  for (let attempt = 0; attempt < 12; attempt++) {
-    const outcome = drawOutcome(pool, rand);
-    const coda = resolveCluster(outcome.split(" ").slice(1).join(" "), codaPool);
-    if (coda && accept(coda)) return coda;
+  if (pool.length) {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const outcome = drawOutcome(pool, rand);
+      const coda = resolveCluster(outcome.split(" ").slice(1).join(" "), codaPool);
+      if (coda && accept(coda)) return coda;
+    }
+    for (const row of pool) {
+      const coda = resolveCluster(row.outcome.split(" ").slice(1).join(" "), codaPool);
+      if (coda && accept(coda)) return coda;
+    }
   }
-  for (const row of pool) {
+  // Prefer any accepting coda for this nucleus, then empty when legal.
+  for (const row of matching) {
     const coda = resolveCluster(row.outcome.split(" ").slice(1).join(" "), codaPool);
     if (coda && accept(coda)) return coda;
   }
-  return [];
+  if (accept([])) return [];
+  throw new Error("joint-rime-onset: no coda satisfies variety constraints.");
 }
 
 export function createJointRimeOnsetEngine(rules: VarietyRules): RootEngine {
