@@ -36,6 +36,8 @@ This directory contains design notes, diagnostics workflows, and tuning docs.
   mapping and audited-min3 syllabification for E2.
 - [`e2-vowel-neighbor-fitting.md`](./e2-vowel-neighbor-fitting.md): E2 fitting tool,
   experimental vowel-neighbor / ER→ɚ assumption, and estimation arms.
+- [`e3-engine-bakeoff.md`](./e3-engine-bakeoff.md): E3 opt-in fitted engines
+  (`independent`, `joint-rime`, `joint-rime-onset`); default stays legacy.
 - [`stage-boundaries.md`](./stage-boundaries.md): X1 decided stage boundaries for
   root engines.
 
