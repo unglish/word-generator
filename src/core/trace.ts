@@ -396,6 +396,8 @@ export interface RandomStreamTrace {
 export interface WordTrace {
   /** Absent in historical traces. */
   random?: RandomStreamTrace;
+  /** Root engine id that built this word's lexical form. Absent in historical traces. */
+  engine?: string;
   /** Exact base edit provenance, separate from legacy inferred ownership. */
   baseSpelling?: BaseSpellingTrace;
   /** Weight input and decisions before root nucleus repair/reduction. Absent in historical traces. */
@@ -459,6 +461,7 @@ export class TraceCollector {
   structural: StructuralTrace[] = [];
   morphologyTrace?: MorphologyTrace;
   random?: RandomStreamTrace;
+  engine?: string;
 
   /**
    * Run `run` as the stage `name`, snapshotting `word.syllables` before and
@@ -523,6 +526,7 @@ export class TraceCollector {
   toTrace(morphApplied: boolean): WordTrace {
     return {
       ...(this.random ? { random: this.random } : {}),
+      ...(this.engine ? { engine: this.engine } : {}),
       syllableCount: this.syllableCount,
       targetPhonemeCount: this.targetPhonemeCount,
       syllablePlans: this.syllablePlans,

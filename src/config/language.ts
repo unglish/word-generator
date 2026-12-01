@@ -939,6 +939,11 @@ export interface LanguageConfig {
   id: string;
   /** Human-readable language name */
   name: string;
+  /**
+   * Root phoneme engine id (`legacy-weighted` by default). Engines are plain
+   * registry factories; there is no plugin loading.
+   */
+  rootEngine?: string;
 
   /**
    * Full phoneme inventory for this language.

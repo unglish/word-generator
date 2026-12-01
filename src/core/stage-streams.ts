@@ -27,7 +27,7 @@ export const STAGE_STREAM_SCHEME = "stage-streams/1";
  * Stages that draw once per word, before the attempt loop. The affix plan has its
  * own stream so that affix changes leave the root length and edge draws alone.
  */
-export const WORD_STAGES = ["set_constraints", "plan_morphology"] as const;
+export const WORD_STAGES = ["set_constraints", "plan_morphology", "engine_word"] as const;
 
 /**
  * Stages that draw for one root attempt. The finishing stages

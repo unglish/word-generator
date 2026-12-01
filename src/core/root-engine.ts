@@ -60,6 +60,12 @@ export interface RootBuildInput {
   rootRepetition?: RootRepetitionPolicy;
   /** Only this attempt's engine streams. */
   streams(stage: EngineStage): RNG;
+  /**
+   * Per-word engine stream (`engine_word`). Fixed across retries so templates
+   * drawn here cannot be reweighted through length selection. Legacy does not
+   * draw from it.
+   */
+  wordStream(): RNG;
   trace?: TraceCollector;
 }
 

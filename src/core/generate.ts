@@ -11,7 +11,7 @@ import {
   SyllableShapePlan,
   GenerationMode,
 } from "../types.js";
-import { RNG, createSeededRng, createDefaultRng } from "../utils/random.js";
+import { type RNG, createSeededRng, createDefaultRng } from "../utils/random.js";
 import {
   LanguageConfig,
   computeSonorityLevels,
@@ -73,7 +73,7 @@ import {
   type StreamContext, type StreamKey,
 } from "./stage-streams.js";
 import { buildCluster, isValidCluster } from "./cluster-building.js";
-import { createLegacyWeightedEngine, type LegacySelectionRuntime } from "./legacy-weighted.js";
+import { type LegacySelectionRuntime } from "./legacy-weighted.js";
 import {
   buildBannedWordFinalCodas,
   buildPrefixSet,
@@ -82,12 +82,19 @@ import {
 import {
   ENGLISH_REPAIRS,
   type RootEngine,
+  type VarietyRules,
 } from "./root-engine.js";
 import {
   distributePhonemes,
   sampleRootFinalCodaLength,
   sampleRootInitialOnsetLength,
+  type RootEdgeLengths,
 } from "./shape-planner.js";
+import {
+  DEFAULT_ROOT_ENGINE_ID,
+  getRootEngineFactory,
+} from "./engines/registry.js";
+import "./engines/legacy-weighted-factory.js";
 
 // ---------------------------------------------------------------------------
 // Runtime: pre-computed data derived from a LanguageConfig
@@ -240,11 +247,14 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
       : undefined,
     clusterWeights,
   };
-  const rootEngine = createLegacyWeightedEngine(selection, {
+  const rules: VarietyRules = {
+    tables,
     stress: resolvedStress,
     nucleusRepair,
     repairs: ENGLISH_REPAIRS,
-  });
+  };
+  const engineId = config.rootEngine ?? DEFAULT_ROOT_ENGINE_ID;
+  const rootEngine = getRootEngineFactory(engineId)(rules);
   return {
     ...selection,
     rootEngine,
@@ -631,6 +641,7 @@ function finishWord(
   if (morphology) finishAffixedWord(rt, context, morphology);
   if (traceCollector && selection) {
     traceCollector.random = { scheme: STAGE_STREAM_SCHEME, key: formatStreamKey(key) };
+    traceCollector.engine = rt.rootEngine.id;
     traceCollector.syllableCount = context.syllableCount;
     traceCollector.targetPhonemeCount = context.targetPhonemeCount;
     traceCollector.syllablePlans = context.syllablePlans;
@@ -658,6 +669,8 @@ function generateOneWord(
     ? rt.config.morphology
     : undefined;
   const wordStreams = createWordStreams(rand);
+  // Touch the per-word engine stream so its seed exists; legacy does not draw.
+  const engineWordStream = wordStreams.word("engine_word");
   const constraintsRand = wordStreams.word("set_constraints");
   const { phonemes: targetPhonemeCountRoot, syllables: sampledSyllableCount } = sampleRootLengths(
     rt.rootLengthPolicy, mode, constraintsRand, syllableCount > 0 ? syllableCount : undefined,
@@ -682,16 +695,23 @@ function generateOneWord(
   const lengthRules = rt.config.syllableStructure;
   const rejectionTrace = enableTrace ? new RejectionTraceCollector(ROOT_ATTEMPT_CRITERIA) : undefined;
 
+  const rootTargets = {
+    syllables: sampledSyllableCount,
+    phonemes: targetPhonemeCountRoot,
+    edges,
+  };
   const selection = chooseRootAttempt(ROOT_ATTEMPT_CRITERIA, targetPhonemeCountRoot, (attempt) => {
     const streams = wordStreams.attempt(attempt);
     // Shape planning runs before the attempt has a context, so it takes its stream directly.
-    const syllablePlans = distributePhonemes(
-      rt,
-      targetPhonemeCountRoot,
-      sampledSyllableCount,
-      streams("plan_shape"),
-      edges,
-    );
+    const syllablePlans = rt.rootEngine.planShape
+      ? [...rt.rootEngine.planShape(rootTargets, streams("plan_shape"))]
+      : distributePhonemes(
+        rt,
+        targetPhonemeCountRoot,
+        sampledSyllableCount,
+        streams("plan_shape"),
+        edges,
+      );
     const traceCollector = enableTrace ? new TraceCollector() : undefined;
     if (traceCollector && morphPlan) {
       traceCollector.morphologyTrace = {
@@ -716,7 +736,7 @@ function generateOneWord(
       syllablePlans,
       trace: traceCollector,
     };
-    runPipeline(rt, context, mode, affixPlan);
+    runPipeline(rt, context, mode, affixPlan, () => engineWordStream, edges);
     return {
       context,
       lengths: { syllables: context.word.syllables.length, phonemes: countPhonemes(context.word.syllables) },
@@ -753,7 +773,9 @@ function runPipeline(
   rt: GeneratorRuntime,
   context: AttemptContext,
   mode: GenerationMode,
-  affixes?: NonBareMorphologyPlan,
+  affixes: NonBareMorphologyPlan | undefined,
+  wordStream: () => RNG,
+  edges: RootEdgeLengths,
 ): void {
   const plans = context.syllablePlans;
   if (plans.length !== context.syllableCount) {
@@ -764,15 +786,12 @@ function runPipeline(
     targets: {
       syllables: context.syllableCount,
       phonemes: context.targetPhonemeCount,
-      edges: {
-        // Edges were fixed in set_constraints; the engine only needs the plan.
-        initialOnsetLength: undefined,
-        finalCodaLength: undefined,
-      },
+      edges,
     },
     affixes,
     rootRepetition: context.rootRepetition,
     streams: context.streams,
+    wordStream,
     trace: context.trace,
   });
   context.currSyllableIndex = context.word.syllables.length;
