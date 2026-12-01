@@ -33,6 +33,11 @@ import {
   isNucleusCompatibleWithOnset,
 } from "../rime-compatibility.js";
 import {
+  hardAllowanceSetFor,
+  hardBanSetFor,
+  isHardBannedCluster,
+} from "../phonotactic-tables.js";
+import {
   fittedPosition,
   onsetTablePos,
   rimeTablePos,
@@ -194,6 +199,32 @@ export function drawCluster(
   return [pool[0]];
 }
 
+/** Shared variety hard-ban filter for a fully drawn onset or coda cluster. */
+export function clusterHardBanAccept(
+  rules: VarietyRules,
+  position: "onset" | "coda",
+  isEndOfWord: boolean,
+): (phones: Phoneme[]) => boolean {
+  const hard = rules.tables.hardBannedClusters;
+  const bans =
+    hardBanSetFor(hard, position, isEndOfWord) ??
+    (position === "coda" && isEndOfWord ? rules.tables.bannedWordFinalCodas : undefined);
+  const allowances = hardAllowanceSetFor(hard, position, isEndOfWord);
+  return (phones) =>
+    !isHardBannedCluster(
+      phones.map((p) => p.sound),
+      bans,
+      allowances,
+    );
+}
+
+/** Filter onset draws against variety hard bans (weights + explicit lists). */
+export function onsetAccept(
+  rules: VarietyRules,
+): (phones: Phoneme[]) => boolean {
+  return clusterHardBanAccept(rules, "onset", false);
+}
+
 /** Filter nucleus draws against onset→nucleus bans from the variety. */
 export function nucleusAccept(
   rules: VarietyRules,
@@ -206,27 +237,39 @@ export function nucleusAccept(
   };
 }
 
-/** Filter coda draws against onset→coda and nucleus→coda bans. */
+/**
+ * Filter coda draws against onset→coda / nucleus→coda bans and shared variety
+ * hard bans. Word-final coda bans (`bannedWordFinalCodas` / final weights)
+ * apply only when `isEndOfWord` is true.
+ */
 export function codaAccept(
   rules: VarietyRules,
   onset: readonly Phoneme[],
   nucleus: readonly Phoneme[],
+  isEndOfWord: boolean,
 ): (phones: Phoneme[]) => boolean {
   const banned = excludedAfterOnset(onset, "coda", rules.nucleusRepair.rimes.onsetRime);
+  const hardOk = clusterHardBanAccept(rules, "coda", isEndOfWord);
   return (phones) => {
     if (banned && phones.some((p) => banned.has(p.sound))) return false;
+    if (!hardOk(phones)) return false;
     const nucleusSound = nucleus[0]?.sound;
     if (!nucleusSound) return phones.length === 0;
     return isNucleusCompatibleWithCoda(nucleusSound, phones, rules.nucleusRepair.rimes.nucleusCoda);
   };
 }
 
-/** Filter joint rime outcomes (nucleus + coda) against onset bans. */
+/**
+ * Filter joint rime outcomes (nucleus + coda) against onset bans and shared
+ * variety coda hard bans (final-only when `isEndOfWord`).
+ */
 export function rimeAccept(
   rules: VarietyRules,
   onset: readonly Phoneme[],
+  isEndOfWord: boolean,
 ): (nucleus: Phoneme[], coda: Phoneme[]) => boolean {
   const bannedCoda = excludedAfterOnset(onset, "coda", rules.nucleusRepair.rimes.onsetRime);
+  const hardOk = clusterHardBanAccept(rules, "coda", isEndOfWord);
   return (nucleus, coda) => {
     const nucleusSound = nucleus[0]?.sound;
     if (!nucleusSound) return false;
@@ -234,6 +277,7 @@ export function rimeAccept(
       return false;
     }
     if (bannedCoda && coda.some((p) => bannedCoda.has(p.sound))) return false;
+    if (!hardOk(coda)) return false;
     return isNucleusCompatibleWithCoda(nucleusSound, coda, rules.nucleusRepair.rimes.nucleusCoda);
   };
 }
@@ -491,6 +535,7 @@ export function adjustBoundaryThenAlignOnset(
   onsetPool: readonly Phoneme[],
   onsetLength: number | undefined,
   selectRand: RNG,
+  isEndOfWord: boolean,
 ): void {
   const phoneBefore = lastPhoneSound(prev);
   const onsetBefore = current.onset.map((p) => p.sound);
@@ -504,8 +549,9 @@ export function adjustBoundaryThenAlignOnset(
   );
   const phoneAfter = lastPhoneSound(prev);
   if (phoneAfter === phoneBefore) return;
+  const hardOnsetOk = onsetAccept(rules);
   const compatible = (onset: Phoneme[]) =>
-    rimeAccept(rules, onset)(current.nucleus, current.coda);
+    hardOnsetOk(onset) && rimeAccept(rules, onset, isEndOfWord)(current.nucleus, current.coda);
   const redrawn = drawCluster(
     pickOnsetRows(fitted, pos, phoneAfter),
     onsetPool,

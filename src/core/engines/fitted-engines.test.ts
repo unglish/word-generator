@@ -98,6 +98,71 @@ describe("fitted E3 engines", () => {
   }
 });
 
+describe("fitted engines share variety final-coda legality", () => {
+  const mono = {
+    morphology: false,
+    syllableCount: 1,
+    mode: "lexicon" as const,
+    trace: true,
+  };
+
+  it("rejects stock English /gz/ on independent seed 19120 and vowel-neighbor seed 115", () => {
+    const cases = [
+      { engine: INDEPENDENT_ENGINE_ID, seed: 19120 },
+      { engine: VOWEL_NEIGHBOR_ENGINE_ID, seed: 115 },
+    ] as const;
+    for (const { engine, seed } of cases) {
+      const { generateWord } = createGenerator({ ...englishConfig, rootEngine: engine });
+      const word = generateWord({ ...mono, seed });
+      expect(word.trace?.engine).toBe(engine);
+      expect(word.syllables[0]?.coda.map((p) => p.sound).join(",")).not.toBe("g,z");
+      expect(word.pronunciation.endsWith("gz")).toBe(false);
+    }
+  });
+
+  it("honours an explicit /ns/ ban on independent 7 and vowel-neighbor 89", () => {
+    const config = {
+      ...englishConfig,
+      bannedWordFinalCodas: [
+        ...(englishConfig.bannedWordFinalCodas ?? []),
+        ["n", "s"],
+      ],
+    };
+    const cases = [
+      { engine: INDEPENDENT_ENGINE_ID, seed: 7, before: ["n", "s"] },
+      { engine: VOWEL_NEIGHBOR_ENGINE_ID, seed: 89, before: ["n", "s"] },
+    ] as const;
+    for (const { engine, seed, before } of cases) {
+      const banned = createGenerator({ ...config, rootEngine: engine }).generateWord({
+        ...mono,
+        seed,
+      });
+      expect(banned.syllables[0]?.coda.map((p) => p.sound)).not.toEqual([...before]);
+      expect(banned.pronunciation.endsWith("ns")).toBe(false);
+    }
+    // Legacy already refused /ns/ for these seeds under the custom ban.
+    const legacy = createGenerator(config).generateWord({ ...mono, seed: 67 });
+    expect(legacy.syllables[0]?.coda.map((p) => p.sound)).not.toEqual(["n", "s"]);
+  });
+
+  it("keeps default legacy-weighted outputs unchanged for spot seeds", () => {
+    for (const seed of [1, 42, 99, 2510, 13083]) {
+      const a = createGenerator(englishConfig).generateWord({
+        seed,
+        morphology: false,
+        mode: "lexicon",
+      });
+      const b = createGenerator({
+        ...englishConfig,
+        rootEngine: "legacy-weighted",
+      }).generateWord({ seed, morphology: false, mode: "lexicon" });
+      expect(a.written.clean).toBe(b.written.clean);
+      expect(a.pronunciation).toBe(b.pronunciation);
+      expect(a.trace?.engine ?? "legacy-weighted").toBe("legacy-weighted");
+    }
+  });
+});
+
 describe("X4 sparse nucleus|onset backoff", () => {
   it("matches fit-estimate.ts for sparse init|/ʒ/ (full distribution)", () => {
     const tables = loadFittedEngineTables();
@@ -224,7 +289,7 @@ describe("vowel-neighbor reservation carry", () => {
       syllableCount: 2,
       mode: "lexicon",
     });
-    expect(word.written.clean).toBe("fastron");
+    expect(word.written.clean).toBe("fastriss");
     const draws = word.trace!.stages!.find((s) => s.name === "engineDraws")!.after;
     expect(draws[1]?.onset).toEqual(["s", "t", "r"]);
     const reservation = word.trace!.structural.find(
@@ -235,6 +300,36 @@ describe("vowel-neighbor reservation carry", () => {
       kind: "onset",
       sound: "ŋ",
       reason: "dropped-onset-lead",
+      plannedOnsetLength: 3,
+      onsetLength: 3,
+    });
+  });
+
+  it("seed 15801: drops /k/ reservation when planned length-3 onset exists without that lead", () => {
+    const { generateWord } = createGenerator({
+      ...englishConfig,
+      rootEngine: VOWEL_NEIGHBOR_ENGINE_ID,
+    });
+    const word = generateWord({
+      seed: 15801,
+      morphology: false,
+      trace: true,
+      syllableCount: 2,
+      mode: "lexicon",
+    });
+    expect(word.trace!.syllablePlans?.[1]?.onsetLength).toBe(3);
+    const draws = word.trace!.stages!.find((s) => s.name === "engineDraws")!.after;
+    expect(draws[1]?.onset).toEqual(["s", "k", "r"]);
+    const reservation = word.trace!.structural.find(
+      (e) => e.event === "vowelNeighborReservation" && e.syllableIndex === 1,
+    );
+    expect(reservation).toMatchObject({
+      event: "vowelNeighborReservation",
+      kind: "onset",
+      sound: "k",
+      reason: "dropped-onset-lead",
+      plannedOnsetLength: 3,
+      onsetLength: 3,
     });
   });
 
@@ -259,6 +354,8 @@ describe("vowel-neighbor reservation carry", () => {
     expect(reservation).toMatchObject({
       sound: "f",
       reason: "dropped-shape-onset",
+      plannedOnsetLength: 0,
+      onsetLength: 0,
     });
   });
 

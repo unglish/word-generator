@@ -36,6 +36,7 @@ import {
   fittedPosition,
   lastPhoneSound,
   nucleusAccept,
+  onsetAccept,
   pickOnsetRows,
   pickVowelNextRows,
   resolveCluster,
@@ -60,6 +61,7 @@ function pickNucleusThenNeighbor(
   rand: RNG,
   codaLength: number,
   rules: VarietyRules,
+  isEndOfWord: boolean,
 ): { nucleus: Phoneme[]; coda: Phoneme[]; reserved: NeighborReservation | undefined } {
   const nucAccept = nucleusAccept(rules, onset);
   const nucleus = drawCluster(
@@ -72,7 +74,7 @@ function pickNucleusThenNeighbor(
   if (!nucleus[0]) throw new Error("vowel-neighbor: empty nucleus");
   const vowel = nucleus[0].sound;
   const neighborRows = pickVowelNextRows(fitted, pos, vowel);
-  const acceptCoda = codaAccept(rules, onset, nucleus);
+  const acceptCoda = codaAccept(rules, onset, nucleus, isEndOfWord);
 
   for (let attempt = 0; attempt < 16; attempt++) {
     if (!neighborRows.length) break;
@@ -121,34 +123,87 @@ function onsetLengthForLead(lead: string, length: number | undefined): number | 
   return length;
 }
 
+function rowLength(row: FittedWeightedOutcome): number {
+  return row.outcome === "" ? 0 : row.outcome.split(" ").length;
+}
+
+type ReservedOnsetDraw =
+  | { kind: "applied"; phones: Phoneme[] }
+  | { kind: "drop-for-plan" }
+  | { kind: "fallback"; phones: Phoneme[] };
+
+/**
+ * Honor the shape-plan onset length when any planned-length row exists.
+ * Prefer a planned-length cluster headed by the reserved lead; otherwise drop
+ * the reservation so a free planned-length draw can proceed. Only when no
+ * planned-length onset is available at all do we keep the lead at another
+ * length (caller traces the actual length).
+ */
 function onsetStartingWith(
   rows: readonly FittedWeightedOutcome[],
   pool: readonly Phoneme[],
   rand: RNG,
   length: number | undefined,
   lead: string,
-): Phoneme[] {
+  accept?: (phones: Phoneme[]) => boolean,
+): ReservedOnsetDraw {
   const targetLength = onsetLengthForLead(lead, length);
-  const preferred = rows.filter((row) => {
+  const ok = accept ?? (() => true);
+
+  if (targetLength === 0) return { kind: "drop-for-plan" };
+
+  const exactWithLead = rows.filter((row) => {
     if (row.outcome === "") return false;
     const phones = row.outcome.split(" ");
-    if (phones[0] !== lead) return false;
-    if (targetLength === 1) return phones.length === 1;
-    return true;
+    return phones.length === targetLength && phones[0] === lead;
   });
-  const source = preferred.length ? preferred : rows;
+  if (exactWithLead.length) {
+    for (let attempt = 0; attempt < 16; attempt++) {
+      const phones = drawCluster(exactWithLead, pool, rand, targetLength, ok);
+      if (phones[0]?.sound === lead && phones.length === targetLength && ok(phones)) {
+        return { kind: "applied", phones };
+      }
+    }
+    for (const row of exactWithLead) {
+      const phones = resolveCluster(row.outcome, pool);
+      if (
+        phones &&
+        phones[0]?.sound === lead &&
+        phones.length === targetLength &&
+        ok(phones)
+      ) {
+        return { kind: "applied", phones };
+      }
+    }
+  }
+
+  const exactAny = rows.some((row) => rowLength(row) === targetLength);
+  if (exactAny) {
+    // Planned length is available without this lead — drop the reservation.
+    return { kind: "drop-for-plan" };
+  }
+
+  // No planned-length onset exists; keep the reserved lead at the best length.
+  const leadRows = rows.filter((row) => {
+    if (row.outcome === "") return false;
+    return row.outcome.split(" ")[0] === lead;
+  });
+  const source = leadRows.length ? leadRows : rows;
   for (let attempt = 0; attempt < 16; attempt++) {
-    const phones = drawCluster(source, pool, rand, targetLength);
-    if (phones[0]?.sound !== lead) continue;
-    if (targetLength === 1 && phones.length !== 1) continue;
-    return phones;
+    const phones = drawCluster(source, pool, rand, undefined, (drawn) => {
+      if (drawn[0]?.sound !== lead) return false;
+      return ok(drawn);
+    });
+    if (phones[0]?.sound === lead && ok(phones)) {
+      return { kind: "fallback", phones };
+    }
   }
   const leadPhone = pool.find((p) => p.sound === lead);
-  if (!leadPhone) return drawCluster(rows, pool, rand, targetLength);
-  if (targetLength === 0) return [];
-  if (targetLength === 1 || targetLength === undefined) return [leadPhone];
-  const rest = drawCluster(rows, pool, rand, targetLength);
-  return [leadPhone, ...rest.filter((p) => p.sound !== lead).slice(0, Math.max(targetLength - 1, 0))];
+  if (!leadPhone) {
+    return { kind: "drop-for-plan" };
+  }
+  if (ok([leadPhone])) return { kind: "fallback", phones: [leadPhone] };
+  return { kind: "drop-for-plan" };
 }
 
 export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
@@ -174,6 +229,7 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
       const onsetPool = rules.tables.positionPhonemes.onset;
       const nucleusPool = rules.tables.positionPhonemes.nucleus;
       const codaPool = rules.tables.positionPhonemes.coda;
+      const acceptOnset = onsetAccept(rules);
       /** Syllable indices that received a carried nucleus (for hiatus replace tracing). */
       const carriedNucleusAt = new Set<number>();
 
@@ -184,6 +240,7 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
         for (let i = 0; i < plans.length; i++) {
           const plan = plans[i] as SyllableShapePlan;
           const pos = fittedPosition(i, plans.length);
+          const isEndOfWord = i === plans.length - 1;
           let onset: Phoneme[];
           let nucleusOverride: Phoneme[] | undefined;
 
@@ -198,23 +255,59 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
                 kind: "onset",
                 sound: reservedOnset,
                 reason: "dropped-shape-onset",
+                plannedOnsetLength: 0,
+                onsetLength: 0,
               });
             } else {
-              onset = onsetStartingWith(
+              const drawnOnset = onsetStartingWith(
                 pickOnsetRows(fitted, pos, i > 0 ? lastPhoneSound(syllables[i - 1]!) : undefined),
                 onsetPool,
                 selectRand,
                 plan.onsetLength,
                 reservedOnset,
+                acceptOnset,
               );
-              const leadUsed = onset[0]?.sound === reservedOnset;
-              t?.recordStructural({
-                event: "vowelNeighborReservation",
-                syllableIndex: i,
-                kind: "onset",
-                sound: reservedOnset,
-                reason: leadUsed ? "applied" : "dropped-onset-lead",
-              });
+              if (drawnOnset.kind === "applied") {
+                onset = drawnOnset.phones;
+                t?.recordStructural({
+                  event: "vowelNeighborReservation",
+                  syllableIndex: i,
+                  kind: "onset",
+                  sound: reservedOnset,
+                  reason: "applied",
+                  plannedOnsetLength: plan.onsetLength,
+                  onsetLength: onset.length,
+                });
+              } else if (drawnOnset.kind === "fallback") {
+                onset = drawnOnset.phones;
+                t?.recordStructural({
+                  event: "vowelNeighborReservation",
+                  syllableIndex: i,
+                  kind: "onset",
+                  sound: reservedOnset,
+                  reason: "applied",
+                  plannedOnsetLength: plan.onsetLength,
+                  onsetLength: onset.length,
+                });
+              } else {
+                // Planned-length onset exists without this lead — drop reservation.
+                onset = drawCluster(
+                  pickOnsetRows(fitted, pos, i > 0 ? lastPhoneSound(syllables[i - 1]!) : undefined),
+                  onsetPool,
+                  selectRand,
+                  plan.onsetLength,
+                  acceptOnset,
+                );
+                t?.recordStructural({
+                  event: "vowelNeighborReservation",
+                  syllableIndex: i,
+                  kind: "onset",
+                  sound: reservedOnset,
+                  reason: "dropped-onset-lead",
+                  plannedOnsetLength: plan.onsetLength,
+                  onsetLength: onset.length,
+                });
+              }
             }
             reserved = undefined;
           } else if (reserved?.kind === "nucleus") {
@@ -255,6 +348,7 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
                 onsetPool,
                 selectRand,
                 plan.onsetLength,
+                acceptOnset,
               );
             }
             reserved = undefined;
@@ -265,6 +359,7 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
               onsetPool,
               selectRand,
               plan.onsetLength,
+              acceptOnset,
             );
           }
 
@@ -277,7 +372,7 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
                 codaPool,
                 selectRand,
                 plan.codaLength,
-                codaAccept(rules, onset, nucleusOverride),
+                codaAccept(rules, onset, nucleusOverride, isEndOfWord),
               ),
             };
             // Still sample vowelNext from the carried nucleus for the *next* reservation.
@@ -300,6 +395,7 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
               selectRand,
               plan.codaLength,
               rules,
+              isEndOfWord,
             );
             syllables[i] = { onset, nucleus: drawn.nucleus, coda: drawn.coda };
             reserved = drawn.reserved;
@@ -325,6 +421,7 @@ export function createVowelNeighborEngine(rules: VarietyRules): RootEngine {
             onsetPool,
             plan.onsetLength,
             selectRand,
+            i === plans.length - 1,
           );
         }
         if (syllables.length > 1) {

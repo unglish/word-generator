@@ -5,6 +5,7 @@ import {
   buildClusterHardBans,
   CLUSTER_WEIGHT_BAN_THRESHOLD,
   clusterKey,
+  isHardBannedCluster,
   matchesClusterBan,
 } from "./phonotactic-tables.js";
 
@@ -104,5 +105,37 @@ describe("bannedWordFinalCodas guard (X1 D1)", () => {
     expect(
       matchesClusterBan(["s", "t"], "r", onset.onset, onset.onsetAllowances),
     ).toBe(false);
+  });
+
+  it("isHardBannedCluster mirrors incremental longest-match / equal-key bans", () => {
+    const bans = buildClusterHardBans(englishConfig);
+    expect(isHardBannedCluster(["g", "z"], bans.codaFinal, bans.codaFinalAllowances)).toBe(
+      true,
+    );
+    expect(isHardBannedCluster(["n", "s"], bans.codaFinal, bans.codaFinalAllowances)).toBe(
+      false,
+    );
+    const withNs = buildClusterHardBans({
+      ...englishConfig,
+      bannedWordFinalCodas: [
+        ...(englishConfig.bannedWordFinalCodas ?? []),
+        ["n", "s"],
+      ],
+    });
+    expect(
+      isHardBannedCluster(["n", "s"], withNs.codaFinal, withNs.codaFinalAllowances),
+    ).toBe(true);
+    // Longer allowance still overrides a shorter ban.
+    const onset = buildClusterHardBans({
+      ...englishConfig,
+      clusterWeights: {
+        ...englishConfig.clusterWeights,
+        onset: { "t,r": 0, "s,t,r": 50 },
+      },
+    });
+    expect(isHardBannedCluster(["t", "r"], onset.onset, onset.onsetAllowances)).toBe(true);
+    expect(isHardBannedCluster(["s", "t", "r"], onset.onset, onset.onsetAllowances)).toBe(
+      false,
+    );
   });
 });

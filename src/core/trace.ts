@@ -244,6 +244,14 @@ export interface VowelNeighborReservationTrace {
     | "dropped-shape-onset"
     | "dropped-onset-lead"
     | "replaced-hiatus-bridge";
+  /** Shape-plan onset length when the reservation was resolved. */
+  plannedOnsetLength?: number;
+  /**
+   * Actual onset length after resolve. Present when the planned length was
+   * unavailable for the reserved lead and a shorter (or longer) cluster was
+   * kept so reviewers can see the fallback.
+   */
+  onsetLength?: number;
 }
 
 export interface FinalSTrace {

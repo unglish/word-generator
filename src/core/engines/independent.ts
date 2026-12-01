@@ -16,6 +16,7 @@ import {
   finishLexicalRoot,
   fittedPosition,
   nucleusAccept,
+  onsetAccept,
   pickCodaRows,
   pickNucleusRows,
   pickOnsetRows,
@@ -47,6 +48,7 @@ export function createIndependentEngine(rules: VarietyRules): RootEngine {
       const onsetPool = rules.tables.positionPhonemes.onset;
       const nucleusPool = rules.tables.positionPhonemes.nucleus;
       const codaPool = rules.tables.positionPhonemes.coda;
+      const acceptOnset = onsetAccept(rules);
 
       traceStage(t, "engineDraws", word, () => {
         const selectRand = input.streams("select_segments");
@@ -54,11 +56,13 @@ export function createIndependentEngine(rules: VarietyRules): RootEngine {
         for (let i = 0; i < plans.length; i++) {
           const plan = plans[i] as SyllableShapePlan;
           const pos = fittedPosition(i, plans.length);
+          const isEndOfWord = i === plans.length - 1;
           const onset = drawCluster(
             pickOnsetRows(fitted, pos, undefined),
             onsetPool,
             selectRand,
             plan.onsetLength,
+            acceptOnset,
           );
           const nucleus = drawCluster(
             pickNucleusRows(fitted, pos, undefined, "independent"),
@@ -75,7 +79,7 @@ export function createIndependentEngine(rules: VarietyRules): RootEngine {
             codaPool,
             selectRand,
             plan.codaLength,
-            codaAccept(rules, onset, nucleus),
+            codaAccept(rules, onset, nucleus, isEndOfWord),
           );
           syllables[i] = { onset, nucleus, coda };
         }
