@@ -70,12 +70,17 @@ function parseNucleusOnset(key: string): { context: string; outcome: string; vow
   return { context: `${parts[1]}|${parts[2]}`, outcome: parts[3], vowel: parts[3] };
 }
 
-export type Family = "vowelNext" | "previousVowel" | "nucleusOnset";
+/** Neighbor-table families used by compareEstimationMethods / NeighborTables. */
+export type NeighborFamily = "vowelNext" | "previousVowel";
+/** Includes fitted onset→nucleus cells for runtime/offline X4 checks. */
+export type Family = NeighborFamily | "nucleusOnset";
 
 function parseCell(family: Family, key: string) {
   if (family === "vowelNext") return parseVowelNext(key);
   if (family === "previousVowel") return parsePreviousVowel(key);
-  return parseNucleusOnset(key);
+  if (family === "nucleusOnset") return parseNucleusOnset(key);
+  const _exhaustive: never = family;
+  return _exhaustive;
 }
 
 function classContext(family: Family, context: string): string {
@@ -326,7 +331,7 @@ export function selectAlpha(dev: Histogram, family: Family, method: "add-alpha" 
 }
 
 export function compareEstimationMethods(train: NeighborTables, dev: NeighborTables, heldOut: NeighborTables) {
-  const families: Family[] = ["vowelNext", "previousVowel"];
+  const families: NeighborFamily[] = ["vowelNext", "previousVowel"];
   return Object.fromEntries(families.map(family => {
     const trainTable = train[family];
     const heldOutTable = heldOut[family];
