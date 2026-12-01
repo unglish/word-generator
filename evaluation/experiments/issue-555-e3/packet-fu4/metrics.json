@@ -1,0 +1,270 @@
+{
+  "tip": "0ede7e12",
+  "protocol": "lexicon-default development 5×10k",
+  "legacy": {
+    "pairMedian": 27.932598833441347,
+    "guideTrigramMedian": 5.759539236861051,
+    "rimeSurvival": 0.676
+  },
+  "engines": [
+    {
+      "engine": "independent",
+      "pairMedian": 32.6241134751773,
+      "deltaVsLegacy": 4.691514641735957,
+      "pairBelow10": 0.2225222522252225,
+      "guideTrigramMedian": 6.020278833967047,
+      "rarePair": 0.07326,
+      "realIpa": 0.05092,
+      "realSpelling": 0.03114,
+      "rimeSurvival": 0.6864892089014905,
+      "byRoot": [
+        {
+          "syl": 1,
+          "legacy": 54.39739413680782,
+          "after": 53.807106598984774,
+          "delta": -0.5902875378230448
+        },
+        {
+          "syl": 2,
+          "legacy": 26.49868849652867,
+          "after": 32.699480697928635,
+          "delta": 6.200792201399967
+        },
+        {
+          "syl": 3,
+          "legacy": 17.00348432055749,
+          "after": 20,
+          "delta": 2.99651567944251
+        },
+        {
+          "syl": 4,
+          "legacy": 9.932659932659933,
+          "after": 9.770114942528735,
+          "delta": -0.16254499013119705
+        },
+        {
+          "syl": 5,
+          "legacy": 6.4171122994652405,
+          "after": 5,
+          "delta": -1.4171122994652405
+        },
+        {
+          "syl": 6,
+          "legacy": 6.486676016830295,
+          "after": 5.454545454545454,
+          "delta": -1.0321305622848405
+        },
+        {
+          "syl": 7,
+          "legacy": 6.25,
+          "after": 0,
+          "delta": -6.25
+        },
+        {
+          "syl": 8,
+          "legacy": null,
+          "after": 0,
+          "delta": null
+        }
+      ]
+    },
+    {
+      "engine": "vowel-neighbor",
+      "pairMedian": 34.70958712386284,
+      "deltaVsLegacy": 6.776988290421492,
+      "pairBelow10": 0.2087125227513651,
+      "guideTrigramMedian": 7.6223776223776225,
+      "rarePair": 0.0453,
+      "realIpa": 0.05654,
+      "realSpelling": 0.03234,
+      "rimeSurvival": 0.6696356954988901,
+      "byRoot": [
+        {
+          "syl": 1,
+          "legacy": 54.39739413680782,
+          "after": 54.37810945273632,
+          "delta": -0.019284684071500635
+        },
+        {
+          "syl": 2,
+          "legacy": 26.49868849652867,
+          "after": 33.83934401044667,
+          "delta": 7.340655513918005
+        },
+        {
+          "syl": 3,
+          "legacy": 17.00348432055749,
+          "after": 22.727272727272727,
+          "delta": 5.7237884067152365
+        },
+        {
+          "syl": 4,
+          "legacy": 9.932659932659933,
+          "after": 11.11111111111111,
+          "delta": 1.1784511784511782
+        },
+        {
+          "syl": 5,
+          "legacy": 6.4171122994652405,
+          "after": 7.772020725388601,
+          "delta": 1.3549084259233606
+        },
+        {
+          "syl": 6,
+          "legacy": 6.486676016830295,
+          "after": 5.882352941176471,
+          "delta": -0.6043230756538236
+        },
+        {
+          "syl": 7,
+          "legacy": 6.25,
+          "after": 6.25,
+          "delta": 0
+        },
+        {
+          "syl": 8,
+          "legacy": null,
+          "after": 0,
+          "delta": null
+        }
+      ]
+    },
+    {
+      "engine": "joint-rime",
+      "pairMedian": 37.23228995057661,
+      "deltaVsLegacy": 9.29969111713526,
+      "pairBelow10": 0.18961137668260095,
+      "guideTrigramMedian": 12.192622950819672,
+      "rarePair": 0.04562,
+      "realIpa": 0.06204,
+      "realSpelling": 0.03688,
+      "rimeSurvival": 0.7045925124512675,
+      "byRoot": [
+        {
+          "syl": 1,
+          "legacy": 54.39739413680782,
+          "after": 57.69023986765922,
+          "delta": 3.292845730851404
+        },
+        {
+          "syl": 2,
+          "legacy": 26.49868849652867,
+          "after": 36.7003367003367,
+          "delta": 10.20164820380803
+        },
+        {
+          "syl": 3,
+          "legacy": 17.00348432055749,
+          "after": 24.48051948051948,
+          "delta": 7.477035159961989
+        },
+        {
+          "syl": 4,
+          "legacy": 9.932659932659933,
+          "after": 13.80952380952381,
+          "delta": 3.8768638768638777
+        },
+        {
+          "syl": 5,
+          "legacy": 6.4171122994652405,
+          "after": 8.50531914893617,
+          "delta": 2.0882068494709296
+        },
+        {
+          "syl": 6,
+          "legacy": 6.486676016830295,
+          "after": 5.454545454545454,
+          "delta": -1.0321305622848405
+        },
+        {
+          "syl": 7,
+          "legacy": 6.25,
+          "after": 2.1739130434782608,
+          "delta": -4.076086956521739
+        },
+        {
+          "syl": 8,
+          "legacy": null,
+          "after": 0,
+          "delta": null
+        }
+      ]
+    },
+    {
+      "engine": "joint-rime-onset",
+      "pairMedian": 40.15261627906977,
+      "deltaVsLegacy": 12.220017445628422,
+      "pairBelow10": 0.16310978658719524,
+      "guideTrigramMedian": 14.929859719438877,
+      "rarePair": 0.04476,
+      "realIpa": 0.06598,
+      "realSpelling": 0.03884,
+      "rimeSurvival": 0.7230409073103397,
+      "byRoot": [
+        {
+          "syl": 1,
+          "legacy": 54.39739413680782,
+          "after": 55.92531859070465,
+          "delta": 1.52792445389683
+        },
+        {
+          "syl": 2,
+          "legacy": 26.49868849652867,
+          "after": 40.673006583760056,
+          "delta": 14.174318087231388
+        },
+        {
+          "syl": 3,
+          "legacy": 17.00348432055749,
+          "after": 29.854368932038835,
+          "delta": 12.850884611481344
+        },
+        {
+          "syl": 4,
+          "legacy": 9.932659932659933,
+          "after": 18.648208469055376,
+          "delta": 8.715548536395444
+        },
+        {
+          "syl": 5,
+          "legacy": 6.4171122994652405,
+          "after": 12.727272727272727,
+          "delta": 6.310160427807486
+        },
+        {
+          "syl": 6,
+          "legacy": 6.486676016830295,
+          "after": 9.625943719972547,
+          "delta": 3.1392677031422522
+        },
+        {
+          "syl": 7,
+          "legacy": 6.25,
+          "after": 18.333333333333336,
+          "delta": 12.083333333333336
+        },
+        {
+          "syl": 8,
+          "legacy": null,
+          "after": null,
+          "delta": null
+        }
+      ]
+    }
+  ],
+  "throughputWps": {
+    "legacy-weighted": 4833.9,
+    "independent": 4474.2,
+    "vowel-neighbor": 2037.4,
+    "joint-rime": 1878.9,
+    "joint-rime-onset": 1397.5
+  },
+  "throughputWpsCached": {
+    "legacy-weighted": 4999.1,
+    "independent": 4611.3,
+    "vowel-neighbor": 2529,
+    "joint-rime": 1932.4,
+    "joint-rime-onset": 1604.7
+  },
+  "tipAfterCache": "34417c2c6d88e0be20e5705568c2ae5c47aaf97c"
+}
