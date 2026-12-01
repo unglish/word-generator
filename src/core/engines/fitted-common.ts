@@ -381,7 +381,9 @@ export function applyBoundaryAndHiatus(
 
 /**
  * D3: after adjustBoundary may trim the previous coda, redraw the current
- * onset so it is conditioned on the surviving neighbour phone.
+ * onset so it is conditioned on the surviving neighbour phone. The redrawn
+ * onset must still be legal with the already-drawn nucleus+coda (otherwise
+ * assertRootRimeCompatibility throws, e.g. /r/+/r/).
  */
 export function adjustBoundaryThenAlignOnset(
   rules: VarietyRules,
@@ -407,12 +409,18 @@ export function adjustBoundaryThenAlignOnset(
   );
   const phoneAfter = lastPhoneSound(prev);
   if (phoneAfter === phoneBefore) return;
+  const compatible = (onset: Phoneme[]) =>
+    rimeAccept(rules, onset)(current.nucleus, current.coda);
   const redrawn = drawCluster(
     pickOnsetRows(fitted, pos, phoneAfter),
     onsetPool,
     selectRand,
     onsetLength,
+    compatible,
   );
+  // If no legal onset matches the new neighbour, keep the pre-trim onset
+  // rather than shipping an illegal root (capture would abort).
+  if (!compatible(redrawn)) return;
   input.trace?.recordStructural({
     event: "onsetNeighborRedraw",
     syllableIndex: rightSyllableIndex,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig } from "../../index.js";
+import { createGenerator, createSeededRng, englishConfig } from "../../index.js";
 import { listRootEngines } from "./registry.js";
 import { INDEPENDENT_ENGINE_ID } from "./independent.js";
 import { VOWEL_NEIGHBOR_ENGINE_ID } from "./vowel-neighbor.js";
@@ -80,5 +80,20 @@ describe("rime survival root alignment (seed 96)", () => {
     }
     expect(naive).toBe(0);
     expect(correct).toBe(generated.length);
+  });
+});
+
+describe("D3 onset redraw rime legality", () => {
+  it("keeps redrawn onsets compatible with the drawn rime on capture streams", () => {
+    const { generateWord } = createGenerator({
+      ...englishConfig,
+      rootEngine: VOWEL_NEIGHBOR_ENGINE_ID,
+    });
+    const rand = createSeededRng(69212153);
+    expect(() => {
+      for (let i = 0; i < 500; i++) {
+        generateWord({ mode: "lexicon", morphology: true, rand, trace: true });
+      }
+    }).not.toThrow();
   });
 });
