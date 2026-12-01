@@ -56,11 +56,12 @@ Validation seeds stay unused (reserved for a later default decision).
 ## Evidence
 
 Measurement packets and probes are archived under `archive/issue-555-e3-*`
-tags per `docs/experiments.md`. User-facing comparison:
-Project store `docs/issue-555-e3-comparison.md`.
+tags per `docs/experiments.md` (not kept on merge branches). User-facing
+comparison: Project store `docs/issue-555-e3-comparison.md`.
 
-## Repair round packet
-
-Slim metrics and UCI markdown from the post-repair development rerun:
-`evaluation/experiments/issue-555-e3/packet-repair/`.
-User-facing write-up: Project store `docs/issue-555-e3-comparison.md`.
+```sh
+git fetch origin 'refs/tags/archive/issue-555-e3*:refs/tags/archive/issue-555-e3*'
+git show archive/issue-555-e3-fu4-18997333:evaluation/experiments/issue-555-e3/packet-fu4/README.md
+# Early E3 packet/ (stripped from #576 merge diff):
+git show archive/issue-555-e3-fu5-ee55a68b-pre-strip:evaluation/experiments/issue-555-e3/packet/metrics.json | head
+```
