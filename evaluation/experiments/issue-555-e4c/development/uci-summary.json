@@ -1,0 +1,4144 @@
+{
+  "overall": {
+    "before": {
+      "draws": 50000,
+      "ineligible": 0,
+      "noPeers": 3,
+      "unigram": {
+        "median": 45.501097293343086,
+        "below10": {
+          "numerator": 6310,
+          "denominator": 49997,
+          "rate": 0.12620757245434727
+        }
+      },
+      "bigram": {
+        "median": 27.932598833441347,
+        "below10": {
+          "numerator": 12193,
+          "denominator": 49997,
+          "rate": 0.2438746324779487
+        }
+      }
+    },
+    "after": {
+      "draws": 50000,
+      "ineligible": 0,
+      "noPeers": 4,
+      "unigram": {
+        "median": 49.56896551724138,
+        "below10": {
+          "numerator": 5768,
+          "denominator": 49996,
+          "rate": 0.11536922953836307
+        }
+      },
+      "bigram": {
+        "median": 40.358602107651535,
+        "below10": {
+          "numerator": 7931,
+          "denominator": 49996,
+          "rate": 0.15863269061524923
+        }
+      }
+    },
+    "delta": {
+      "unigramMedian": 4.067868223898294,
+      "bigramMedian": 12.426003274210188,
+      "unigramBelow10Rate": -0.010838342915984206,
+      "bigramBelow10Rate": -0.08524194186269946
+    }
+  },
+  "secondaryMetrics": {
+    "before": {
+      "draws": 50000,
+      "projected": 50000,
+      "trigram": {
+        "median": 5.759539236861051,
+        "below10": {
+          "numerator": 29684,
+          "denominator": 49997,
+          "rate": 0.5937156229373762
+        }
+      },
+      "rarePair": {
+        "numerator": 3491,
+        "denominator": 50000,
+        "rate": 0.06982
+      },
+      "realPronunciation": {
+        "numerator": 2603,
+        "denominator": 50000,
+        "rate": 0.05206
+      },
+      "realSpelling": {
+        "numerator": 1719,
+        "denominator": 50000,
+        "rate": 0.03438
+      }
+    },
+    "after": {
+      "draws": 50000,
+      "projected": 50000,
+      "trigram": {
+        "median": 15.46134663341646,
+        "below10": {
+          "numerator": 20991,
+          "denominator": 49996,
+          "rate": 0.419853588287063
+        }
+      },
+      "rarePair": {
+        "numerator": 2141,
+        "denominator": 50000,
+        "rate": 0.04282
+      },
+      "realPronunciation": {
+        "numerator": 3364,
+        "denominator": 50000,
+        "rate": 0.06728
+      },
+      "realSpelling": {
+        "numerator": 1966,
+        "denominator": 50000,
+        "rate": 0.03932
+      }
+    },
+    "delta": {
+      "trigramMedian": 9.70180739655541,
+      "trigramBelow10Rate": -0.17386203465031325,
+      "rarePairRate": -0.026999999999999996,
+      "realPronunciationRate": 0.015220000000000004,
+      "realSpellingRate": 0.00494,
+      "duplicateSpellingRate": null,
+      "duplicateIpaRate": null
+    }
+  },
+  "perSeed": [
+    {
+      "seed": 69212153,
+      "overall": {
+        "before": {
+          "draws": 10000,
+          "ineligible": 0,
+          "noPeers": 1,
+          "unigram": {
+            "median": 45.78177727784027,
+            "below10": {
+              "numerator": 1292,
+              "denominator": 9999,
+              "rate": 0.12921292129212922
+            }
+          },
+          "bigram": {
+            "median": 28.149748020158388,
+            "below10": {
+              "numerator": 2419,
+              "denominator": 9999,
+              "rate": 0.24192419241924193
+            }
+          }
+        },
+        "after": {
+          "draws": 10000,
+          "ineligible": 0,
+          "noPeers": 1,
+          "unigram": {
+            "median": 49.734042553191486,
+            "below10": {
+              "numerator": 1111,
+              "denominator": 9999,
+              "rate": 0.1111111111111111
+            }
+          },
+          "bigram": {
+            "median": 40.54347826086956,
+            "below10": {
+              "numerator": 1585,
+              "denominator": 9999,
+              "rate": 0.15851585158515852
+            }
+          }
+        },
+        "delta": {
+          "unigramMedian": 3.952265275351216,
+          "bigramMedian": 12.393730240711175,
+          "unigramBelow10Rate": -0.018101810181018113,
+          "bigramBelow10Rate": -0.08340834083408341
+        }
+      },
+      "exactRoot": [
+        {
+          "rootSyllables": 1,
+          "before": {
+            "draws": 2120,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 57.54577658280017,
+              "below10": {
+                "numerator": 117,
+                "denominator": 2120,
+                "rate": 0.05518867924528302
+              }
+            },
+            "bigram": {
+              "median": 55.08427039295862,
+              "below10": {
+                "numerator": 136,
+                "denominator": 2120,
+                "rate": 0.06415094339622641
+              }
+            }
+          },
+          "after": {
+            "draws": 2120,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 57.29425125014315,
+              "below10": {
+                "numerator": 113,
+                "denominator": 2120,
+                "rate": 0.05330188679245283
+              }
+            },
+            "bigram": {
+              "median": 56.94585925385222,
+              "below10": {
+                "numerator": 102,
+                "denominator": 2120,
+                "rate": 0.048113207547169815
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -0.2515253326570246,
+            "bigramMedian": 1.8615888608935975,
+            "unigramBelow10Rate": -0.0018867924528301883,
+            "bigramBelow10Rate": -0.0160377358490566
+          }
+        },
+        {
+          "rootSyllables": 2,
+          "before": {
+            "draws": 5337,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 43.587174348697395,
+              "below10": {
+                "numerator": 747,
+                "denominator": 5337,
+                "rate": 0.1399662731871838
+              }
+            },
+            "bigram": {
+              "median": 27.188552188552187,
+              "below10": {
+                "numerator": 1233,
+                "denominator": 5337,
+                "rate": 0.23102866779089376
+              }
+            }
+          },
+          "after": {
+            "draws": 5337,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 51.04895104895105,
+              "below10": {
+                "numerator": 569,
+                "denominator": 5337,
+                "rate": 0.10661420273561927
+              }
+            },
+            "bigram": {
+              "median": 41.30434782608695,
+              "below10": {
+                "numerator": 784,
+                "denominator": 5337,
+                "rate": 0.14689900693273375
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 7.461776700253651,
+            "bigramMedian": 14.115795637534767,
+            "unigramBelow10Rate": -0.03335207045156453,
+            "bigramBelow10Rate": -0.08412966085816001
+          }
+        },
+        {
+          "rootSyllables": 3,
+          "before": {
+            "draws": 1729,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 40.836236933797906,
+              "below10": {
+                "numerator": 255,
+                "denominator": 1729,
+                "rate": 0.1474840948525159
+              }
+            },
+            "bigram": {
+              "median": 17.482517482517483,
+              "below10": {
+                "numerator": 624,
+                "denominator": 1729,
+                "rate": 0.3609022556390977
+              }
+            }
+          },
+          "after": {
+            "draws": 1729,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 42.5,
+              "below10": {
+                "numerator": 258,
+                "denominator": 1729,
+                "rate": 0.1492192018507808
+              }
+            },
+            "bigram": {
+              "median": 29.62962962962963,
+              "below10": {
+                "numerator": 393,
+                "denominator": 1729,
+                "rate": 0.22729901677270098
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 1.663763066202094,
+            "bigramMedian": 12.147112147112146,
+            "unigramBelow10Rate": 0.0017351069982649014,
+            "bigramBelow10Rate": -0.13360323886639675
+          }
+        },
+        {
+          "rootSyllables": 4,
+          "before": {
+            "draws": 616,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 33.84446522744395,
+              "below10": {
+                "numerator": 122,
+                "denominator": 616,
+                "rate": 0.19805194805194806
+              }
+            },
+            "bigram": {
+              "median": 10.37319403698833,
+              "below10": {
+                "numerator": 302,
+                "denominator": 616,
+                "rate": 0.4902597402597403
+              }
+            }
+          },
+          "after": {
+            "draws": 616,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 35.07655597534301,
+              "below10": {
+                "numerator": 118,
+                "denominator": 616,
+                "rate": 0.19155844155844157
+              }
+            },
+            "bigram": {
+              "median": 19.196987058860635,
+              "below10": {
+                "numerator": 212,
+                "denominator": 616,
+                "rate": 0.34415584415584416
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 1.2320907478990648,
+            "bigramMedian": 8.823793021872305,
+            "unigramBelow10Rate": -0.006493506493506496,
+            "bigramBelow10Rate": -0.14610389610389612
+          }
+        },
+        {
+          "rootSyllables": 5,
+          "before": {
+            "draws": 156,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 30.72541269472216,
+              "below10": {
+                "numerator": 42,
+                "denominator": 156,
+                "rate": 0.2692307692307692
+              }
+            },
+            "bigram": {
+              "median": 4.997090687428999,
+              "below10": {
+                "numerator": 98,
+                "denominator": 156,
+                "rate": 0.6282051282051282
+              }
+            }
+          },
+          "after": {
+            "draws": 156,
+            "ineligible": 0,
+            "noPeers": 1,
+            "unigram": {
+              "median": 23.51274787535411,
+              "below10": {
+                "numerator": 44,
+                "denominator": 155,
+                "rate": 0.2838709677419355
+              }
+            },
+            "bigram": {
+              "median": 10.638297872340425,
+              "below10": {
+                "numerator": 74,
+                "denominator": 155,
+                "rate": 0.4774193548387097
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -7.212664819368051,
+            "bigramMedian": 5.641207184911426,
+            "unigramBelow10Rate": 0.01464019851116627,
+            "bigramBelow10Rate": -0.15078577336641852
+          }
+        },
+        {
+          "rootSyllables": 6,
+          "before": {
+            "draws": 34,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 21.1875,
+              "below10": {
+                "numerator": 8,
+                "denominator": 34,
+                "rate": 0.23529411764705882
+              }
+            },
+            "bigram": {
+              "median": 4,
+              "below10": {
+                "numerator": 22,
+                "denominator": 34,
+                "rate": 0.6470588235294118
+              }
+            }
+          },
+          "after": {
+            "draws": 34,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 36.54123711340206,
+              "below10": {
+                "numerator": 5,
+                "denominator": 34,
+                "rate": 0.14705882352941177
+              }
+            },
+            "bigram": {
+              "median": 21.528704939919894,
+              "below10": {
+                "numerator": 15,
+                "denominator": 34,
+                "rate": 0.4411764705882353
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 15.353737113402062,
+            "bigramMedian": 17.528704939919894,
+            "unigramBelow10Rate": -0.08823529411764705,
+            "bigramBelow10Rate": -0.20588235294117652
+          }
+        },
+        {
+          "rootSyllables": 7,
+          "before": {
+            "draws": 8,
+            "ineligible": 0,
+            "noPeers": 1,
+            "unigram": {
+              "median": 50,
+              "below10": {
+                "numerator": 1,
+                "denominator": 7,
+                "rate": 0.14285714285714285
+              }
+            },
+            "bigram": {
+              "median": 3.8095238095238093,
+              "below10": {
+                "numerator": 4,
+                "denominator": 7,
+                "rate": 0.5714285714285714
+              }
+            }
+          },
+          "after": {
+            "draws": 8,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 9.890463917525773,
+              "below10": {
+                "numerator": 4,
+                "denominator": 8,
+                "rate": 0.5
+              }
+            },
+            "bigram": {
+              "median": 3.640463917525773,
+              "below10": {
+                "numerator": 5,
+                "denominator": 8,
+                "rate": 0.625
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -40.10953608247423,
+            "bigramMedian": -0.16905989199803617,
+            "unigramBelow10Rate": 0.35714285714285715,
+            "bigramBelow10Rate": 0.0535714285714286
+          }
+        },
+        {
+          "rootSyllables": 8,
+          "before": {
+            "draws": 0,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            },
+            "bigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            }
+          },
+          "after": {
+            "draws": 0,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            },
+            "bigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": null,
+            "bigramMedian": null,
+            "unigramBelow10Rate": null,
+            "bigramBelow10Rate": null
+          }
+        }
+      ],
+      "rootBuckets": [
+        {
+          "bucket": "1",
+          "before": {
+            "draws": 2120,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 57.54577658280017,
+              "below10": {
+                "numerator": 117,
+                "denominator": 2120,
+                "rate": 0.05518867924528302
+              }
+            },
+            "bigram": {
+              "median": 55.08427039295862,
+              "below10": {
+                "numerator": 136,
+                "denominator": 2120,
+                "rate": 0.06415094339622641
+              }
+            }
+          },
+          "after": {
+            "draws": 2120,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 57.29425125014315,
+              "below10": {
+                "numerator": 113,
+                "denominator": 2120,
+                "rate": 0.05330188679245283
+              }
+            },
+            "bigram": {
+              "median": 56.94585925385222,
+              "below10": {
+                "numerator": 102,
+                "denominator": 2120,
+                "rate": 0.048113207547169815
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -0.2515253326570246,
+            "bigramMedian": 1.8615888608935975,
+            "unigramBelow10Rate": -0.0018867924528301883,
+            "bigramBelow10Rate": -0.0160377358490566
+          }
+        },
+        {
+          "bucket": "2",
+          "before": {
+            "draws": 5337,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 43.587174348697395,
+              "below10": {
+                "numerator": 747,
+                "denominator": 5337,
+                "rate": 0.1399662731871838
+              }
+            },
+            "bigram": {
+              "median": 27.188552188552187,
+              "below10": {
+                "numerator": 1233,
+                "denominator": 5337,
+                "rate": 0.23102866779089376
+              }
+            }
+          },
+          "after": {
+            "draws": 5337,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 51.04895104895105,
+              "below10": {
+                "numerator": 569,
+                "denominator": 5337,
+                "rate": 0.10661420273561927
+              }
+            },
+            "bigram": {
+              "median": 41.30434782608695,
+              "below10": {
+                "numerator": 784,
+                "denominator": 5337,
+                "rate": 0.14689900693273375
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 7.461776700253651,
+            "bigramMedian": 14.115795637534767,
+            "unigramBelow10Rate": -0.03335207045156453,
+            "bigramBelow10Rate": -0.08412966085816001
+          }
+        },
+        {
+          "bucket": "3",
+          "before": {
+            "draws": 1729,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 40.836236933797906,
+              "below10": {
+                "numerator": 255,
+                "denominator": 1729,
+                "rate": 0.1474840948525159
+              }
+            },
+            "bigram": {
+              "median": 17.482517482517483,
+              "below10": {
+                "numerator": 624,
+                "denominator": 1729,
+                "rate": 0.3609022556390977
+              }
+            }
+          },
+          "after": {
+            "draws": 1729,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 42.5,
+              "below10": {
+                "numerator": 258,
+                "denominator": 1729,
+                "rate": 0.1492192018507808
+              }
+            },
+            "bigram": {
+              "median": 29.62962962962963,
+              "below10": {
+                "numerator": 393,
+                "denominator": 1729,
+                "rate": 0.22729901677270098
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 1.663763066202094,
+            "bigramMedian": 12.147112147112146,
+            "unigramBelow10Rate": 0.0017351069982649014,
+            "bigramBelow10Rate": -0.13360323886639675
+          }
+        },
+        {
+          "bucket": "4",
+          "before": {
+            "draws": 616,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 33.84446522744395,
+              "below10": {
+                "numerator": 122,
+                "denominator": 616,
+                "rate": 0.19805194805194806
+              }
+            },
+            "bigram": {
+              "median": 10.37319403698833,
+              "below10": {
+                "numerator": 302,
+                "denominator": 616,
+                "rate": 0.4902597402597403
+              }
+            }
+          },
+          "after": {
+            "draws": 616,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 35.07655597534301,
+              "below10": {
+                "numerator": 118,
+                "denominator": 616,
+                "rate": 0.19155844155844157
+              }
+            },
+            "bigram": {
+              "median": 19.196987058860635,
+              "below10": {
+                "numerator": 212,
+                "denominator": 616,
+                "rate": 0.34415584415584416
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 1.2320907478990648,
+            "bigramMedian": 8.823793021872305,
+            "unigramBelow10Rate": -0.006493506493506496,
+            "bigramBelow10Rate": -0.14610389610389612
+          }
+        },
+        {
+          "bucket": "5+",
+          "before": {
+            "draws": 198,
+            "ineligible": 0,
+            "noPeers": 1,
+            "unigram": {
+              "median": 31.016042780748663,
+              "below10": {
+                "numerator": 51,
+                "denominator": 197,
+                "rate": 0.25888324873096447
+              }
+            },
+            "bigram": {
+              "median": 4.7775947281713345,
+              "below10": {
+                "numerator": 124,
+                "denominator": 197,
+                "rate": 0.6294416243654822
+              }
+            }
+          },
+          "after": {
+            "draws": 198,
+            "ineligible": 0,
+            "noPeers": 1,
+            "unigram": {
+              "median": 25,
+              "below10": {
+                "numerator": 53,
+                "denominator": 197,
+                "rate": 0.26903553299492383
+              }
+            },
+            "bigram": {
+              "median": 10.638297872340425,
+              "below10": {
+                "numerator": 94,
+                "denominator": 197,
+                "rate": 0.47715736040609136
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -6.016042780748663,
+            "bigramMedian": 5.860703144169091,
+            "unigramBelow10Rate": 0.010152284263959366,
+            "bigramBelow10Rate": -0.15228426395939088
+          }
+        }
+      ],
+      "paired": {
+        "unigram": {
+          "pairs": 9998,
+          "deltaMedian": 2.2726194442129075
+        },
+        "bigram": {
+          "pairs": 9998,
+          "deltaMedian": 6.6509538623518925
+        }
+      },
+      "outputChanges": {
+        "overall": {
+          "draws": 10000,
+          "any": 10000,
+          "spelling": 9995,
+          "ipa": 9996,
+          "rootSyllables": 0,
+          "selectedAttempt": 6091,
+          "projectedPhones": 9995,
+          "comparableProjections": 10000,
+          "projectionEligibility": 0
+        },
+        "byBeforeRoot": [
+          {
+            "bucket": "1",
+            "draws": 2120,
+            "any": 2120,
+            "spelling": 2115,
+            "ipa": 2116,
+            "rootSyllables": 0,
+            "selectedAttempt": 1026,
+            "projectedPhones": 2116,
+            "comparableProjections": 2120,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "2",
+            "draws": 5337,
+            "any": 5337,
+            "spelling": 5337,
+            "ipa": 5337,
+            "rootSyllables": 0,
+            "selectedAttempt": 3398,
+            "projectedPhones": 5336,
+            "comparableProjections": 5337,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "3",
+            "draws": 1729,
+            "any": 1729,
+            "spelling": 1729,
+            "ipa": 1729,
+            "rootSyllables": 0,
+            "selectedAttempt": 1083,
+            "projectedPhones": 1729,
+            "comparableProjections": 1729,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "4",
+            "draws": 616,
+            "any": 616,
+            "spelling": 616,
+            "ipa": 616,
+            "rootSyllables": 0,
+            "selectedAttempt": 423,
+            "projectedPhones": 616,
+            "comparableProjections": 616,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "5+",
+            "draws": 198,
+            "any": 198,
+            "spelling": 198,
+            "ipa": 198,
+            "rootSyllables": 0,
+            "selectedAttempt": 161,
+            "projectedPhones": 198,
+            "comparableProjections": 198,
+            "projectionEligibility": 0
+          }
+        ]
+      }
+    },
+    {
+      "seed": 101601885,
+      "overall": {
+        "before": {
+          "draws": 10000,
+          "ineligible": 0,
+          "noPeers": 0,
+          "unigram": {
+            "median": 44.48683840392107,
+            "below10": {
+              "numerator": 1251,
+              "denominator": 10000,
+              "rate": 0.1251
+            }
+          },
+          "bigram": {
+            "median": 27.33061076687857,
+            "below10": {
+              "numerator": 2458,
+              "denominator": 10000,
+              "rate": 0.2458
+            }
+          }
+        },
+        "after": {
+          "draws": 10000,
+          "ineligible": 0,
+          "noPeers": 2,
+          "unigram": {
+            "median": 49.06742993116622,
+            "below10": {
+              "numerator": 1200,
+              "denominator": 9998,
+              "rate": 0.12002400480096019
+            }
+          },
+          "bigram": {
+            "median": 39.98354412557099,
+            "below10": {
+              "numerator": 1584,
+              "denominator": 9998,
+              "rate": 0.15843168633726745
+            }
+          }
+        },
+        "delta": {
+          "unigramMedian": 4.580591527245147,
+          "bigramMedian": 12.652933358692415,
+          "unigramBelow10Rate": -0.005075995199039798,
+          "bigramBelow10Rate": -0.08736831366273254
+        }
+      },
+      "exactRoot": [
+        {
+          "rootSyllables": 1,
+          "before": {
+            "draws": 2195,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 56.52173913043478,
+              "below10": {
+                "numerator": 124,
+                "denominator": 2195,
+                "rate": 0.05649202733485194
+              }
+            },
+            "bigram": {
+              "median": 53.191489361702125,
+              "below10": {
+                "numerator": 163,
+                "denominator": 2195,
+                "rate": 0.07425968109339408
+              }
+            }
+          },
+          "after": {
+            "draws": 2195,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 54.510058403634005,
+              "below10": {
+                "numerator": 122,
+                "denominator": 2195,
+                "rate": 0.05558086560364465
+              }
+            },
+            "bigram": {
+              "median": 56.23376623376623,
+              "below10": {
+                "numerator": 113,
+                "denominator": 2195,
+                "rate": 0.05148063781321185
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -2.011680726800776,
+            "bigramMedian": 3.0422768720641074,
+            "unigramBelow10Rate": -0.0009111617312072898,
+            "bigramBelow10Rate": -0.02277904328018223
+          }
+        },
+        {
+          "rootSyllables": 2,
+          "before": {
+            "draws": 5298,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 43.21678321678322,
+              "below10": {
+                "numerator": 705,
+                "denominator": 5298,
+                "rate": 0.13306908267270667
+              }
+            },
+            "bigram": {
+              "median": 26.176473911373243,
+              "below10": {
+                "numerator": 1263,
+                "denominator": 5298,
+                "rate": 0.23839184597961494
+              }
+            }
+          },
+          "after": {
+            "draws": 5298,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 51.05036549211306,
+              "below10": {
+                "numerator": 628,
+                "denominator": 5298,
+                "rate": 0.11853529633824085
+              }
+            },
+            "bigram": {
+              "median": 40.31628888019099,
+              "below10": {
+                "numerator": 757,
+                "denominator": 5298,
+                "rate": 0.14288410721026804
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 7.833582275329839,
+            "bigramMedian": 14.139814968817745,
+            "unigramBelow10Rate": -0.014533786334465823,
+            "bigramBelow10Rate": -0.0955077387693469
+          }
+        },
+        {
+          "rootSyllables": 3,
+          "before": {
+            "draws": 1724,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 36.90485542397403,
+              "below10": {
+                "numerator": 288,
+                "denominator": 1724,
+                "rate": 0.16705336426914152
+              }
+            },
+            "bigram": {
+              "median": 16.75084175084175,
+              "below10": {
+                "numerator": 635,
+                "denominator": 1724,
+                "rate": 0.36832946635730857
+              }
+            }
+          },
+          "after": {
+            "draws": 1724,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 41.84896200272416,
+              "below10": {
+                "numerator": 271,
+                "denominator": 1724,
+                "rate": 0.1571925754060325
+              }
+            },
+            "bigram": {
+              "median": 28.756305300587115,
+              "below10": {
+                "numerator": 412,
+                "denominator": 1724,
+                "rate": 0.23897911832946636
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 4.94410657875013,
+            "bigramMedian": 12.005463549745365,
+            "unigramBelow10Rate": -0.009860788863109038,
+            "bigramBelow10Rate": -0.1293503480278422
+          }
+        },
+        {
+          "rootSyllables": 4,
+          "before": {
+            "draws": 578,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 30.325324192348738,
+              "below10": {
+                "numerator": 99,
+                "denominator": 578,
+                "rate": 0.17128027681660898
+              }
+            },
+            "bigram": {
+              "median": 10.618768425585479,
+              "below10": {
+                "numerator": 280,
+                "denominator": 578,
+                "rate": 0.4844290657439446
+              }
+            }
+          },
+          "after": {
+            "draws": 578,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 30.89363893896472,
+              "below10": {
+                "numerator": 118,
+                "denominator": 578,
+                "rate": 0.2041522491349481
+              }
+            },
+            "bigram": {
+              "median": 19.993887431258987,
+              "below10": {
+                "numerator": 204,
+                "denominator": 578,
+                "rate": 0.35294117647058826
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 0.5683147466159824,
+            "bigramMedian": 9.375119005673508,
+            "unigramBelow10Rate": 0.032871972318339104,
+            "bigramBelow10Rate": -0.13148788927335636
+          }
+        },
+        {
+          "rootSyllables": 5,
+          "before": {
+            "draws": 167,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 29.41176470588235,
+              "below10": {
+                "numerator": 32,
+                "denominator": 167,
+                "rate": 0.19161676646706588
+              }
+            },
+            "bigram": {
+              "median": 6.4171122994652405,
+              "below10": {
+                "numerator": 99,
+                "denominator": 167,
+                "rate": 0.592814371257485
+              }
+            }
+          },
+          "after": {
+            "draws": 167,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 26.912181303116146,
+              "below10": {
+                "numerator": 47,
+                "denominator": 167,
+                "rate": 0.281437125748503
+              }
+            },
+            "bigram": {
+              "median": 13.471502590673575,
+              "below10": {
+                "numerator": 76,
+                "denominator": 167,
+                "rate": 0.4550898203592814
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -2.4995834027662056,
+            "bigramMedian": 7.0543902912083345,
+            "unigramBelow10Rate": 0.08982035928143711,
+            "bigramBelow10Rate": -0.13772455089820362
+          }
+        },
+        {
+          "rootSyllables": 6,
+          "before": {
+            "draws": 34,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 39.039095619406496,
+              "below10": {
+                "numerator": 3,
+                "denominator": 34,
+                "rate": 0.08823529411764706
+              }
+            },
+            "bigram": {
+              "median": 11.949481865284973,
+              "below10": {
+                "numerator": 15,
+                "denominator": 34,
+                "rate": 0.4411764705882353
+              }
+            }
+          },
+          "after": {
+            "draws": 34,
+            "ineligible": 0,
+            "noPeers": 1,
+            "unigram": {
+              "median": 21,
+              "below10": {
+                "numerator": 13,
+                "denominator": 33,
+                "rate": 0.3939393939393939
+              }
+            },
+            "bigram": {
+              "median": 6.25,
+              "below10": {
+                "numerator": 20,
+                "denominator": 33,
+                "rate": 0.6060606060606061
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -18.039095619406496,
+            "bigramMedian": -5.699481865284973,
+            "unigramBelow10Rate": 0.30570409982174684,
+            "bigramBelow10Rate": 0.1648841354723708
+          }
+        },
+        {
+          "rootSyllables": 7,
+          "before": {
+            "draws": 4,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 40.27777777777778,
+              "below10": {
+                "numerator": 0,
+                "denominator": 4,
+                "rate": 0
+              }
+            },
+            "bigram": {
+              "median": 3.125,
+              "below10": {
+                "numerator": 3,
+                "denominator": 4,
+                "rate": 0.75
+              }
+            }
+          },
+          "after": {
+            "draws": 4,
+            "ineligible": 0,
+            "noPeers": 1,
+            "unigram": {
+              "median": 18.75,
+              "below10": {
+                "numerator": 1,
+                "denominator": 3,
+                "rate": 0.3333333333333333
+              }
+            },
+            "bigram": {
+              "median": 0,
+              "below10": {
+                "numerator": 2,
+                "denominator": 3,
+                "rate": 0.6666666666666666
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -21.52777777777778,
+            "bigramMedian": -3.125,
+            "unigramBelow10Rate": 0.3333333333333333,
+            "bigramBelow10Rate": -0.08333333333333337
+          }
+        },
+        {
+          "rootSyllables": 8,
+          "before": {
+            "draws": 0,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            },
+            "bigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            }
+          },
+          "after": {
+            "draws": 0,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            },
+            "bigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": null,
+            "bigramMedian": null,
+            "unigramBelow10Rate": null,
+            "bigramBelow10Rate": null
+          }
+        }
+      ],
+      "rootBuckets": [
+        {
+          "bucket": "1",
+          "before": {
+            "draws": 2195,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 56.52173913043478,
+              "below10": {
+                "numerator": 124,
+                "denominator": 2195,
+                "rate": 0.05649202733485194
+              }
+            },
+            "bigram": {
+              "median": 53.191489361702125,
+              "below10": {
+                "numerator": 163,
+                "denominator": 2195,
+                "rate": 0.07425968109339408
+              }
+            }
+          },
+          "after": {
+            "draws": 2195,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 54.510058403634005,
+              "below10": {
+                "numerator": 122,
+                "denominator": 2195,
+                "rate": 0.05558086560364465
+              }
+            },
+            "bigram": {
+              "median": 56.23376623376623,
+              "below10": {
+                "numerator": 113,
+                "denominator": 2195,
+                "rate": 0.05148063781321185
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -2.011680726800776,
+            "bigramMedian": 3.0422768720641074,
+            "unigramBelow10Rate": -0.0009111617312072898,
+            "bigramBelow10Rate": -0.02277904328018223
+          }
+        },
+        {
+          "bucket": "2",
+          "before": {
+            "draws": 5298,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 43.21678321678322,
+              "below10": {
+                "numerator": 705,
+                "denominator": 5298,
+                "rate": 0.13306908267270667
+              }
+            },
+            "bigram": {
+              "median": 26.176473911373243,
+              "below10": {
+                "numerator": 1263,
+                "denominator": 5298,
+                "rate": 0.23839184597961494
+              }
+            }
+          },
+          "after": {
+            "draws": 5298,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 51.05036549211306,
+              "below10": {
+                "numerator": 628,
+                "denominator": 5298,
+                "rate": 0.11853529633824085
+              }
+            },
+            "bigram": {
+              "median": 40.31628888019099,
+              "below10": {
+                "numerator": 757,
+                "denominator": 5298,
+                "rate": 0.14288410721026804
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 7.833582275329839,
+            "bigramMedian": 14.139814968817745,
+            "unigramBelow10Rate": -0.014533786334465823,
+            "bigramBelow10Rate": -0.0955077387693469
+          }
+        },
+        {
+          "bucket": "3",
+          "before": {
+            "draws": 1724,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 36.90485542397403,
+              "below10": {
+                "numerator": 288,
+                "denominator": 1724,
+                "rate": 0.16705336426914152
+              }
+            },
+            "bigram": {
+              "median": 16.75084175084175,
+              "below10": {
+                "numerator": 635,
+                "denominator": 1724,
+                "rate": 0.36832946635730857
+              }
+            }
+          },
+          "after": {
+            "draws": 1724,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 41.84896200272416,
+              "below10": {
+                "numerator": 271,
+                "denominator": 1724,
+                "rate": 0.1571925754060325
+              }
+            },
+            "bigram": {
+              "median": 28.756305300587115,
+              "below10": {
+                "numerator": 412,
+                "denominator": 1724,
+                "rate": 0.23897911832946636
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 4.94410657875013,
+            "bigramMedian": 12.005463549745365,
+            "unigramBelow10Rate": -0.009860788863109038,
+            "bigramBelow10Rate": -0.1293503480278422
+          }
+        },
+        {
+          "bucket": "4",
+          "before": {
+            "draws": 578,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 30.325324192348738,
+              "below10": {
+                "numerator": 99,
+                "denominator": 578,
+                "rate": 0.17128027681660898
+              }
+            },
+            "bigram": {
+              "median": 10.618768425585479,
+              "below10": {
+                "numerator": 280,
+                "denominator": 578,
+                "rate": 0.4844290657439446
+              }
+            }
+          },
+          "after": {
+            "draws": 578,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 30.89363893896472,
+              "below10": {
+                "numerator": 118,
+                "denominator": 578,
+                "rate": 0.2041522491349481
+              }
+            },
+            "bigram": {
+              "median": 19.993887431258987,
+              "below10": {
+                "numerator": 204,
+                "denominator": 578,
+                "rate": 0.35294117647058826
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 0.5683147466159824,
+            "bigramMedian": 9.375119005673508,
+            "unigramBelow10Rate": 0.032871972318339104,
+            "bigramBelow10Rate": -0.13148788927335636
+          }
+        },
+        {
+          "bucket": "5+",
+          "before": {
+            "draws": 205,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 30.90909090909091,
+              "below10": {
+                "numerator": 35,
+                "denominator": 205,
+                "rate": 0.17073170731707318
+              }
+            },
+            "bigram": {
+              "median": 7.1803852889667255,
+              "below10": {
+                "numerator": 117,
+                "denominator": 205,
+                "rate": 0.5707317073170731
+              }
+            }
+          },
+          "after": {
+            "draws": 205,
+            "ineligible": 0,
+            "noPeers": 2,
+            "unigram": {
+              "median": 24.924012158054712,
+              "below10": {
+                "numerator": 61,
+                "denominator": 203,
+                "rate": 0.30049261083743845
+              }
+            },
+            "bigram": {
+              "median": 11.854103343465045,
+              "below10": {
+                "numerator": 98,
+                "denominator": 203,
+                "rate": 0.4827586206896552
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -5.985078751036198,
+            "bigramMedian": 4.67371805449832,
+            "unigramBelow10Rate": 0.12976090352036526,
+            "bigramBelow10Rate": -0.08797308662741793
+          }
+        }
+      ],
+      "paired": {
+        "unigram": {
+          "pairs": 9998,
+          "deltaMedian": 1.7258716806758319
+        },
+        "bigram": {
+          "pairs": 9998,
+          "deltaMedian": 6.2264578283995755
+        }
+      },
+      "outputChanges": {
+        "overall": {
+          "draws": 10000,
+          "any": 9999,
+          "spelling": 9997,
+          "ipa": 9997,
+          "rootSyllables": 0,
+          "selectedAttempt": 6074,
+          "projectedPhones": 9997,
+          "comparableProjections": 10000,
+          "projectionEligibility": 0
+        },
+        "byBeforeRoot": [
+          {
+            "bucket": "1",
+            "draws": 2195,
+            "any": 2194,
+            "spelling": 2192,
+            "ipa": 2192,
+            "rootSyllables": 0,
+            "selectedAttempt": 1041,
+            "projectedPhones": 2192,
+            "comparableProjections": 2195,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "2",
+            "draws": 5298,
+            "any": 5298,
+            "spelling": 5298,
+            "ipa": 5298,
+            "rootSyllables": 0,
+            "selectedAttempt": 3378,
+            "projectedPhones": 5298,
+            "comparableProjections": 5298,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "3",
+            "draws": 1724,
+            "any": 1724,
+            "spelling": 1724,
+            "ipa": 1724,
+            "rootSyllables": 0,
+            "selectedAttempt": 1096,
+            "projectedPhones": 1724,
+            "comparableProjections": 1724,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "4",
+            "draws": 578,
+            "any": 578,
+            "spelling": 578,
+            "ipa": 578,
+            "rootSyllables": 0,
+            "selectedAttempt": 391,
+            "projectedPhones": 578,
+            "comparableProjections": 578,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "5+",
+            "draws": 205,
+            "any": 205,
+            "spelling": 205,
+            "ipa": 205,
+            "rootSyllables": 0,
+            "selectedAttempt": 168,
+            "projectedPhones": 205,
+            "comparableProjections": 205,
+            "projectionEligibility": 0
+          }
+        ]
+      }
+    },
+    {
+      "seed": 3921817393,
+      "overall": {
+        "before": {
+          "draws": 10000,
+          "ineligible": 0,
+          "noPeers": 0,
+          "unigram": {
+            "median": 45.132005337399924,
+            "below10": {
+              "numerator": 1294,
+              "denominator": 10000,
+              "rate": 0.1294
+            }
+          },
+          "bigram": {
+            "median": 27.719922807321545,
+            "below10": {
+              "numerator": 2472,
+              "denominator": 10000,
+              "rate": 0.2472
+            }
+          }
+        },
+        "after": {
+          "draws": 10000,
+          "ineligible": 0,
+          "noPeers": 0,
+          "unigram": {
+            "median": 49.79718434508982,
+            "below10": {
+              "numerator": 1164,
+              "denominator": 10000,
+              "rate": 0.1164
+            }
+          },
+          "bigram": {
+            "median": 40.71040372670808,
+            "below10": {
+              "numerator": 1598,
+              "denominator": 10000,
+              "rate": 0.1598
+            }
+          }
+        },
+        "delta": {
+          "unigramMedian": 4.665179007689893,
+          "bigramMedian": 12.990480919386535,
+          "unigramBelow10Rate": -0.012999999999999984,
+          "bigramBelow10Rate": -0.0874
+        }
+      },
+      "exactRoot": [
+        {
+          "rootSyllables": 1,
+          "before": {
+            "draws": 2145,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 57.449856733524356,
+              "below10": {
+                "numerator": 131,
+                "denominator": 2145,
+                "rate": 0.061072261072261075
+              }
+            },
+            "bigram": {
+              "median": 54.130434782608695,
+              "below10": {
+                "numerator": 161,
+                "denominator": 2145,
+                "rate": 0.07505827505827506
+              }
+            }
+          },
+          "after": {
+            "draws": 2145,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 56.84782608695652,
+              "below10": {
+                "numerator": 120,
+                "denominator": 2145,
+                "rate": 0.055944055944055944
+              }
+            },
+            "bigram": {
+              "median": 56.395348837209305,
+              "below10": {
+                "numerator": 133,
+                "denominator": 2145,
+                "rate": 0.062004662004662
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -0.6020306465678331,
+            "bigramMedian": 2.2649140546006095,
+            "unigramBelow10Rate": -0.005128205128205131,
+            "bigramBelow10Rate": -0.013053613053613057
+          }
+        },
+        {
+          "rootSyllables": 2,
+          "before": {
+            "draws": 5241,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 42.648134601316755,
+              "below10": {
+                "numerator": 709,
+                "denominator": 5241,
+                "rate": 0.1352795268078611
+              }
+            },
+            "bigram": {
+              "median": 26.376614547926582,
+              "below10": {
+                "numerator": 1211,
+                "denominator": 5241,
+                "rate": 0.2310627742797176
+              }
+            }
+          },
+          "after": {
+            "draws": 5241,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 50.88996763754045,
+              "below10": {
+                "numerator": 580,
+                "denominator": 5241,
+                "rate": 0.1106659034535394
+              }
+            },
+            "bigram": {
+              "median": 40.78857919782461,
+              "below10": {
+                "numerator": 706,
+                "denominator": 5241,
+                "rate": 0.13470711696241175
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 8.241833036223696,
+            "bigramMedian": 14.411964649898028,
+            "unigramBelow10Rate": -0.024613623354321698,
+            "bigramBelow10Rate": -0.09635565731730586
+          }
+        },
+        {
+          "rootSyllables": 3,
+          "before": {
+            "draws": 1792,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 40.40771547195051,
+              "below10": {
+                "numerator": 290,
+                "denominator": 1792,
+                "rate": 0.16183035714285715
+              }
+            },
+            "bigram": {
+              "median": 16.283142589500265,
+              "below10": {
+                "numerator": 656,
+                "denominator": 1792,
+                "rate": 0.36607142857142855
+              }
+            }
+          },
+          "after": {
+            "draws": 1792,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 45.47157953785775,
+              "below10": {
+                "numerator": 270,
+                "denominator": 1792,
+                "rate": 0.15066964285714285
+              }
+            },
+            "bigram": {
+              "median": 31.86023549776516,
+              "below10": {
+                "numerator": 399,
+                "denominator": 1792,
+                "rate": 0.22265625
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 5.063864065907239,
+            "bigramMedian": 15.577092908264895,
+            "unigramBelow10Rate": -0.011160714285714302,
+            "bigramBelow10Rate": -0.14341517857142855
+          }
+        },
+        {
+          "rootSyllables": 4,
+          "before": {
+            "draws": 613,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 34.87957181088314,
+              "below10": {
+                "numerator": 121,
+                "denominator": 613,
+                "rate": 0.19738988580750408
+              }
+            },
+            "bigram": {
+              "median": 8.88638920134983,
+              "below10": {
+                "numerator": 324,
+                "denominator": 613,
+                "rate": 0.5285481239804242
+              }
+            }
+          },
+          "after": {
+            "draws": 613,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 32.01133144475921,
+              "below10": {
+                "numerator": 139,
+                "denominator": 613,
+                "rate": 0.2267536704730832
+              }
+            },
+            "bigram": {
+              "median": 15.075825156110616,
+              "below10": {
+                "numerator": 257,
+                "denominator": 613,
+                "rate": 0.4192495921696574
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -2.868240366123935,
+            "bigramMedian": 6.189435954760786,
+            "unigramBelow10Rate": 0.029363784665579123,
+            "bigramBelow10Rate": -0.10929853181076676
+          }
+        },
+        {
+          "rootSyllables": 5,
+          "before": {
+            "draws": 173,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 28.021015761821367,
+              "below10": {
+                "numerator": 39,
+                "denominator": 173,
+                "rate": 0.2254335260115607
+              }
+            },
+            "bigram": {
+              "median": 8,
+              "below10": {
+                "numerator": 99,
+                "denominator": 173,
+                "rate": 0.5722543352601156
+              }
+            }
+          },
+          "after": {
+            "draws": 173,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 29,
+              "below10": {
+                "numerator": 46,
+                "denominator": 173,
+                "rate": 0.2658959537572254
+              }
+            },
+            "bigram": {
+              "median": 9.5,
+              "below10": {
+                "numerator": 89,
+                "denominator": 173,
+                "rate": 0.5144508670520231
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 0.9789842381786329,
+            "bigramMedian": 1.5,
+            "unigramBelow10Rate": 0.04046242774566472,
+            "bigramBelow10Rate": -0.05780346820809246
+          }
+        },
+        {
+          "rootSyllables": 6,
+          "before": {
+            "draws": 31,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 35.05154639175258,
+              "below10": {
+                "numerator": 4,
+                "denominator": 31,
+                "rate": 0.12903225806451613
+              }
+            },
+            "bigram": {
+              "median": 6.521739130434782,
+              "below10": {
+                "numerator": 18,
+                "denominator": 31,
+                "rate": 0.5806451612903226
+              }
+            }
+          },
+          "after": {
+            "draws": 31,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 21,
+              "below10": {
+                "numerator": 7,
+                "denominator": 31,
+                "rate": 0.22580645161290322
+              }
+            },
+            "bigram": {
+              "median": 25,
+              "below10": {
+                "numerator": 12,
+                "denominator": 31,
+                "rate": 0.3870967741935484
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -14.05154639175258,
+            "bigramMedian": 18.47826086956522,
+            "unigramBelow10Rate": 0.0967741935483871,
+            "bigramBelow10Rate": -0.19354838709677424
+          }
+        },
+        {
+          "rootSyllables": 7,
+          "before": {
+            "draws": 5,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 35.714285714285715,
+              "below10": {
+                "numerator": 0,
+                "denominator": 5,
+                "rate": 0
+              }
+            },
+            "bigram": {
+              "median": 0,
+              "below10": {
+                "numerator": 3,
+                "denominator": 5,
+                "rate": 0.6
+              }
+            }
+          },
+          "after": {
+            "draws": 5,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 11.627906976744185,
+              "below10": {
+                "numerator": 2,
+                "denominator": 5,
+                "rate": 0.4
+              }
+            },
+            "bigram": {
+              "median": 28,
+              "below10": {
+                "numerator": 2,
+                "denominator": 5,
+                "rate": 0.4
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -24.08637873754153,
+            "bigramMedian": 28,
+            "unigramBelow10Rate": 0.4,
+            "bigramBelow10Rate": -0.19999999999999996
+          }
+        },
+        {
+          "rootSyllables": 8,
+          "before": {
+            "draws": 0,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            },
+            "bigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            }
+          },
+          "after": {
+            "draws": 0,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            },
+            "bigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": null,
+            "bigramMedian": null,
+            "unigramBelow10Rate": null,
+            "bigramBelow10Rate": null
+          }
+        }
+      ],
+      "rootBuckets": [
+        {
+          "bucket": "1",
+          "before": {
+            "draws": 2145,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 57.449856733524356,
+              "below10": {
+                "numerator": 131,
+                "denominator": 2145,
+                "rate": 0.061072261072261075
+              }
+            },
+            "bigram": {
+              "median": 54.130434782608695,
+              "below10": {
+                "numerator": 161,
+                "denominator": 2145,
+                "rate": 0.07505827505827506
+              }
+            }
+          },
+          "after": {
+            "draws": 2145,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 56.84782608695652,
+              "below10": {
+                "numerator": 120,
+                "denominator": 2145,
+                "rate": 0.055944055944055944
+              }
+            },
+            "bigram": {
+              "median": 56.395348837209305,
+              "below10": {
+                "numerator": 133,
+                "denominator": 2145,
+                "rate": 0.062004662004662
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -0.6020306465678331,
+            "bigramMedian": 2.2649140546006095,
+            "unigramBelow10Rate": -0.005128205128205131,
+            "bigramBelow10Rate": -0.013053613053613057
+          }
+        },
+        {
+          "bucket": "2",
+          "before": {
+            "draws": 5241,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 42.648134601316755,
+              "below10": {
+                "numerator": 709,
+                "denominator": 5241,
+                "rate": 0.1352795268078611
+              }
+            },
+            "bigram": {
+              "median": 26.376614547926582,
+              "below10": {
+                "numerator": 1211,
+                "denominator": 5241,
+                "rate": 0.2310627742797176
+              }
+            }
+          },
+          "after": {
+            "draws": 5241,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 50.88996763754045,
+              "below10": {
+                "numerator": 580,
+                "denominator": 5241,
+                "rate": 0.1106659034535394
+              }
+            },
+            "bigram": {
+              "median": 40.78857919782461,
+              "below10": {
+                "numerator": 706,
+                "denominator": 5241,
+                "rate": 0.13470711696241175
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 8.241833036223696,
+            "bigramMedian": 14.411964649898028,
+            "unigramBelow10Rate": -0.024613623354321698,
+            "bigramBelow10Rate": -0.09635565731730586
+          }
+        },
+        {
+          "bucket": "3",
+          "before": {
+            "draws": 1792,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 40.40771547195051,
+              "below10": {
+                "numerator": 290,
+                "denominator": 1792,
+                "rate": 0.16183035714285715
+              }
+            },
+            "bigram": {
+              "median": 16.283142589500265,
+              "below10": {
+                "numerator": 656,
+                "denominator": 1792,
+                "rate": 0.36607142857142855
+              }
+            }
+          },
+          "after": {
+            "draws": 1792,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 45.47157953785775,
+              "below10": {
+                "numerator": 270,
+                "denominator": 1792,
+                "rate": 0.15066964285714285
+              }
+            },
+            "bigram": {
+              "median": 31.86023549776516,
+              "below10": {
+                "numerator": 399,
+                "denominator": 1792,
+                "rate": 0.22265625
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 5.063864065907239,
+            "bigramMedian": 15.577092908264895,
+            "unigramBelow10Rate": -0.011160714285714302,
+            "bigramBelow10Rate": -0.14341517857142855
+          }
+        },
+        {
+          "bucket": "4",
+          "before": {
+            "draws": 613,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 34.87957181088314,
+              "below10": {
+                "numerator": 121,
+                "denominator": 613,
+                "rate": 0.19738988580750408
+              }
+            },
+            "bigram": {
+              "median": 8.88638920134983,
+              "below10": {
+                "numerator": 324,
+                "denominator": 613,
+                "rate": 0.5285481239804242
+              }
+            }
+          },
+          "after": {
+            "draws": 613,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 32.01133144475921,
+              "below10": {
+                "numerator": 139,
+                "denominator": 613,
+                "rate": 0.2267536704730832
+              }
+            },
+            "bigram": {
+              "median": 15.075825156110616,
+              "below10": {
+                "numerator": 257,
+                "denominator": 613,
+                "rate": 0.4192495921696574
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -2.868240366123935,
+            "bigramMedian": 6.189435954760786,
+            "unigramBelow10Rate": 0.029363784665579123,
+            "bigramBelow10Rate": -0.10929853181076676
+          }
+        },
+        {
+          "bucket": "5+",
+          "before": {
+            "draws": 209,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 31.25,
+              "below10": {
+                "numerator": 43,
+                "denominator": 209,
+                "rate": 0.20574162679425836
+              }
+            },
+            "bigram": {
+              "median": 8,
+              "below10": {
+                "numerator": 120,
+                "denominator": 209,
+                "rate": 0.5741626794258373
+              }
+            }
+          },
+          "after": {
+            "draws": 209,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 27.540106951871657,
+              "below10": {
+                "numerator": 55,
+                "denominator": 209,
+                "rate": 0.2631578947368421
+              }
+            },
+            "bigram": {
+              "median": 11.170212765957446,
+              "below10": {
+                "numerator": 103,
+                "denominator": 209,
+                "rate": 0.49282296650717705
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -3.709893048128343,
+            "bigramMedian": 3.170212765957446,
+            "unigramBelow10Rate": 0.057416267942583726,
+            "bigramBelow10Rate": -0.08133971291866027
+          }
+        }
+      ],
+      "paired": {
+        "unigram": {
+          "pairs": 10000,
+          "deltaMedian": 2.4748518213332993
+        },
+        "bigram": {
+          "pairs": 10000,
+          "deltaMedian": 6.597758727966347
+        }
+      },
+      "outputChanges": {
+        "overall": {
+          "draws": 10000,
+          "any": 9998,
+          "spelling": 9998,
+          "ipa": 9997,
+          "rootSyllables": 0,
+          "selectedAttempt": 6040,
+          "projectedPhones": 9997,
+          "comparableProjections": 10000,
+          "projectionEligibility": 0
+        },
+        "byBeforeRoot": [
+          {
+            "bucket": "1",
+            "draws": 2145,
+            "any": 2143,
+            "spelling": 2143,
+            "ipa": 2142,
+            "rootSyllables": 0,
+            "selectedAttempt": 983,
+            "projectedPhones": 2142,
+            "comparableProjections": 2145,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "2",
+            "draws": 5241,
+            "any": 5241,
+            "spelling": 5241,
+            "ipa": 5241,
+            "rootSyllables": 0,
+            "selectedAttempt": 3350,
+            "projectedPhones": 5241,
+            "comparableProjections": 5241,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "3",
+            "draws": 1792,
+            "any": 1792,
+            "spelling": 1792,
+            "ipa": 1792,
+            "rootSyllables": 0,
+            "selectedAttempt": 1129,
+            "projectedPhones": 1792,
+            "comparableProjections": 1792,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "4",
+            "draws": 613,
+            "any": 613,
+            "spelling": 613,
+            "ipa": 613,
+            "rootSyllables": 0,
+            "selectedAttempt": 414,
+            "projectedPhones": 613,
+            "comparableProjections": 613,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "5+",
+            "draws": 209,
+            "any": 209,
+            "spelling": 209,
+            "ipa": 209,
+            "rootSyllables": 0,
+            "selectedAttempt": 164,
+            "projectedPhones": 209,
+            "comparableProjections": 209,
+            "projectionEligibility": 0
+          }
+        ]
+      }
+    },
+    {
+      "seed": 3948943232,
+      "overall": {
+        "before": {
+          "draws": 10000,
+          "ineligible": 0,
+          "noPeers": 1,
+          "unigram": {
+            "median": 47.17391304347826,
+            "below10": {
+              "numerator": 1237,
+              "denominator": 9999,
+              "rate": 0.12371237123712371
+            }
+          },
+          "bigram": {
+            "median": 28.747566515249837,
+            "below10": {
+              "numerator": 2368,
+              "denominator": 9999,
+              "rate": 0.23682368236823684
+            }
+          }
+        },
+        "after": {
+          "draws": 10000,
+          "ineligible": 0,
+          "noPeers": 0,
+          "unigram": {
+            "median": 50,
+            "below10": {
+              "numerator": 1165,
+              "denominator": 10000,
+              "rate": 0.1165
+            }
+          },
+          "bigram": {
+            "median": 39.89246068455134,
+            "below10": {
+              "numerator": 1593,
+              "denominator": 10000,
+              "rate": 0.1593
+            }
+          }
+        },
+        "delta": {
+          "unigramMedian": 2.826086956521742,
+          "bigramMedian": 11.144894169301502,
+          "unigramBelow10Rate": -0.007212371237123705,
+          "bigramBelow10Rate": -0.07752368236823684
+        }
+      },
+      "exactRoot": [
+        {
+          "rootSyllables": 1,
+          "before": {
+            "draws": 2096,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 58.565874292154604,
+              "below10": {
+                "numerator": 105,
+                "denominator": 2096,
+                "rate": 0.050095419847328244
+              }
+            },
+            "bigram": {
+              "median": 56.30152456239412,
+              "below10": {
+                "numerator": 133,
+                "denominator": 2096,
+                "rate": 0.06345419847328244
+              }
+            }
+          },
+          "after": {
+            "draws": 2096,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 57.87293546800879,
+              "below10": {
+                "numerator": 94,
+                "denominator": 2096,
+                "rate": 0.04484732824427481
+              }
+            },
+            "bigram": {
+              "median": 57.971014492753625,
+              "below10": {
+                "numerator": 103,
+                "denominator": 2096,
+                "rate": 0.0491412213740458
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -0.6929388241458128,
+            "bigramMedian": 1.6694899303595037,
+            "unigramBelow10Rate": -0.005248091603053437,
+            "bigramBelow10Rate": -0.014312977099236644
+          }
+        },
+        {
+          "rootSyllables": 2,
+          "before": {
+            "draws": 5359,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 45.31468531468531,
+              "below10": {
+                "numerator": 729,
+                "denominator": 5359,
+                "rate": 0.13603284194812465
+              }
+            },
+            "bigram": {
+              "median": 26.73913043478261,
+              "below10": {
+                "numerator": 1212,
+                "denominator": 5359,
+                "rate": 0.2261615973129315
+              }
+            }
+          },
+          "after": {
+            "draws": 5359,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 50.681375730045424,
+              "below10": {
+                "numerator": 630,
+                "denominator": 5359,
+                "rate": 0.11755924612800896
+              }
+            },
+            "bigram": {
+              "median": 40.60475161987041,
+              "below10": {
+                "numerator": 758,
+                "denominator": 5359,
+                "rate": 0.14144429930957267
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 5.366690415360111,
+            "bigramMedian": 13.865621185087804,
+            "unigramBelow10Rate": -0.018473595820115693,
+            "bigramBelow10Rate": -0.08471729800335884
+          }
+        },
+        {
+          "rootSyllables": 3,
+          "before": {
+            "draws": 1759,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 40.311418685121104,
+              "below10": {
+                "numerator": 273,
+                "denominator": 1759,
+                "rate": 0.15520181921546333
+              }
+            },
+            "bigram": {
+              "median": 17.49475157452764,
+              "below10": {
+                "numerator": 623,
+                "denominator": 1759,
+                "rate": 0.3541785105173394
+              }
+            }
+          },
+          "after": {
+            "draws": 1759,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 43.75,
+              "below10": {
+                "numerator": 258,
+                "denominator": 1759,
+                "rate": 0.14667424673109722
+              }
+            },
+            "bigram": {
+              "median": 29.071803852889666,
+              "below10": {
+                "numerator": 403,
+                "denominator": 1759,
+                "rate": 0.22910744741330302
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 3.4385813148788955,
+            "bigramMedian": 11.577052278362025,
+            "unigramBelow10Rate": -0.008527572484366114,
+            "bigramBelow10Rate": -0.12507106310403637
+          }
+        },
+        {
+          "rootSyllables": 4,
+          "before": {
+            "draws": 568,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 34.32618335740921,
+              "below10": {
+                "numerator": 97,
+                "denominator": 568,
+                "rate": 0.17077464788732394
+              }
+            },
+            "bigram": {
+              "median": 11.879815747347983,
+              "below10": {
+                "numerator": 270,
+                "denominator": 568,
+                "rate": 0.4753521126760563
+              }
+            }
+          },
+          "after": {
+            "draws": 568,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 35.32284522058317,
+              "below10": {
+                "numerator": 120,
+                "denominator": 568,
+                "rate": 0.2112676056338028
+              }
+            },
+            "bigram": {
+              "median": 15.712102467069354,
+              "below10": {
+                "numerator": 223,
+                "denominator": 568,
+                "rate": 0.3926056338028169
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 0.9966618631739621,
+            "bigramMedian": 3.8322867197213704,
+            "unigramBelow10Rate": 0.040492957746478875,
+            "bigramBelow10Rate": -0.08274647887323944
+          }
+        },
+        {
+          "rootSyllables": 5,
+          "before": {
+            "draws": 173,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 28.021015761821367,
+              "below10": {
+                "numerator": 24,
+                "denominator": 173,
+                "rate": 0.13872832369942195
+              }
+            },
+            "bigram": {
+              "median": 6.451612903225806,
+              "below10": {
+                "numerator": 109,
+                "denominator": 173,
+                "rate": 0.630057803468208
+              }
+            }
+          },
+          "after": {
+            "draws": 173,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 21.428571428571427,
+              "below10": {
+                "numerator": 50,
+                "denominator": 173,
+                "rate": 0.28901734104046245
+              }
+            },
+            "bigram": {
+              "median": 15.236427320490368,
+              "below10": {
+                "numerator": 73,
+                "denominator": 173,
+                "rate": 0.42196531791907516
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -6.59244433324994,
+            "bigramMedian": 8.784814417264561,
+            "unigramBelow10Rate": 0.1502890173410405,
+            "bigramBelow10Rate": -0.2080924855491329
+          }
+        },
+        {
+          "rootSyllables": 6,
+          "before": {
+            "draws": 42,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 34.66403162055336,
+              "below10": {
+                "numerator": 9,
+                "denominator": 42,
+                "rate": 0.21428571428571427
+              }
+            },
+            "bigram": {
+              "median": 9.702380952380953,
+              "below10": {
+                "numerator": 21,
+                "denominator": 42,
+                "rate": 0.5
+              }
+            }
+          },
+          "after": {
+            "draws": 42,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 28.523809523809526,
+              "below10": {
+                "numerator": 11,
+                "denominator": 42,
+                "rate": 0.2619047619047619
+              }
+            },
+            "bigram": {
+              "median": 5.189141076991545,
+              "below10": {
+                "numerator": 31,
+                "denominator": 42,
+                "rate": 0.7380952380952381
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -6.140222096743834,
+            "bigramMedian": -4.513239875389408,
+            "unigramBelow10Rate": 0.047619047619047644,
+            "bigramBelow10Rate": 0.23809523809523814
+          }
+        },
+        {
+          "rootSyllables": 7,
+          "before": {
+            "draws": 2,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 84.61538461538461,
+              "below10": {
+                "numerator": 0,
+                "denominator": 2,
+                "rate": 0
+              }
+            },
+            "bigram": {
+              "median": 57.69230769230769,
+              "below10": {
+                "numerator": 0,
+                "denominator": 2,
+                "rate": 0
+              }
+            }
+          },
+          "after": {
+            "draws": 2,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 50,
+              "below10": {
+                "numerator": 1,
+                "denominator": 2,
+                "rate": 0.5
+              }
+            },
+            "bigram": {
+              "median": 38.888888888888886,
+              "below10": {
+                "numerator": 1,
+                "denominator": 2,
+                "rate": 0.5
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -34.61538461538461,
+            "bigramMedian": -18.803418803418808,
+            "unigramBelow10Rate": 0.5,
+            "bigramBelow10Rate": 0.5
+          }
+        },
+        {
+          "rootSyllables": 8,
+          "before": {
+            "draws": 1,
+            "ineligible": 0,
+            "noPeers": 1,
+            "unigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            },
+            "bigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            }
+          },
+          "after": {
+            "draws": 1,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 0,
+              "below10": {
+                "numerator": 1,
+                "denominator": 1,
+                "rate": 1
+              }
+            },
+            "bigram": {
+              "median": 0,
+              "below10": {
+                "numerator": 1,
+                "denominator": 1,
+                "rate": 1
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": null,
+            "bigramMedian": null,
+            "unigramBelow10Rate": null,
+            "bigramBelow10Rate": null
+          }
+        }
+      ],
+      "rootBuckets": [
+        {
+          "bucket": "1",
+          "before": {
+            "draws": 2096,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 58.565874292154604,
+              "below10": {
+                "numerator": 105,
+                "denominator": 2096,
+                "rate": 0.050095419847328244
+              }
+            },
+            "bigram": {
+              "median": 56.30152456239412,
+              "below10": {
+                "numerator": 133,
+                "denominator": 2096,
+                "rate": 0.06345419847328244
+              }
+            }
+          },
+          "after": {
+            "draws": 2096,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 57.87293546800879,
+              "below10": {
+                "numerator": 94,
+                "denominator": 2096,
+                "rate": 0.04484732824427481
+              }
+            },
+            "bigram": {
+              "median": 57.971014492753625,
+              "below10": {
+                "numerator": 103,
+                "denominator": 2096,
+                "rate": 0.0491412213740458
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -0.6929388241458128,
+            "bigramMedian": 1.6694899303595037,
+            "unigramBelow10Rate": -0.005248091603053437,
+            "bigramBelow10Rate": -0.014312977099236644
+          }
+        },
+        {
+          "bucket": "2",
+          "before": {
+            "draws": 5359,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 45.31468531468531,
+              "below10": {
+                "numerator": 729,
+                "denominator": 5359,
+                "rate": 0.13603284194812465
+              }
+            },
+            "bigram": {
+              "median": 26.73913043478261,
+              "below10": {
+                "numerator": 1212,
+                "denominator": 5359,
+                "rate": 0.2261615973129315
+              }
+            }
+          },
+          "after": {
+            "draws": 5359,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 50.681375730045424,
+              "below10": {
+                "numerator": 630,
+                "denominator": 5359,
+                "rate": 0.11755924612800896
+              }
+            },
+            "bigram": {
+              "median": 40.60475161987041,
+              "below10": {
+                "numerator": 758,
+                "denominator": 5359,
+                "rate": 0.14144429930957267
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 5.366690415360111,
+            "bigramMedian": 13.865621185087804,
+            "unigramBelow10Rate": -0.018473595820115693,
+            "bigramBelow10Rate": -0.08471729800335884
+          }
+        },
+        {
+          "bucket": "3",
+          "before": {
+            "draws": 1759,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 40.311418685121104,
+              "below10": {
+                "numerator": 273,
+                "denominator": 1759,
+                "rate": 0.15520181921546333
+              }
+            },
+            "bigram": {
+              "median": 17.49475157452764,
+              "below10": {
+                "numerator": 623,
+                "denominator": 1759,
+                "rate": 0.3541785105173394
+              }
+            }
+          },
+          "after": {
+            "draws": 1759,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 43.75,
+              "below10": {
+                "numerator": 258,
+                "denominator": 1759,
+                "rate": 0.14667424673109722
+              }
+            },
+            "bigram": {
+              "median": 29.071803852889666,
+              "below10": {
+                "numerator": 403,
+                "denominator": 1759,
+                "rate": 0.22910744741330302
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 3.4385813148788955,
+            "bigramMedian": 11.577052278362025,
+            "unigramBelow10Rate": -0.008527572484366114,
+            "bigramBelow10Rate": -0.12507106310403637
+          }
+        },
+        {
+          "bucket": "4",
+          "before": {
+            "draws": 568,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 34.32618335740921,
+              "below10": {
+                "numerator": 97,
+                "denominator": 568,
+                "rate": 0.17077464788732394
+              }
+            },
+            "bigram": {
+              "median": 11.879815747347983,
+              "below10": {
+                "numerator": 270,
+                "denominator": 568,
+                "rate": 0.4753521126760563
+              }
+            }
+          },
+          "after": {
+            "draws": 568,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 35.32284522058317,
+              "below10": {
+                "numerator": 120,
+                "denominator": 568,
+                "rate": 0.2112676056338028
+              }
+            },
+            "bigram": {
+              "median": 15.712102467069354,
+              "below10": {
+                "numerator": 223,
+                "denominator": 568,
+                "rate": 0.3926056338028169
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 0.9966618631739621,
+            "bigramMedian": 3.8322867197213704,
+            "unigramBelow10Rate": 0.040492957746478875,
+            "bigramBelow10Rate": -0.08274647887323944
+          }
+        },
+        {
+          "bucket": "5+",
+          "before": {
+            "draws": 218,
+            "ineligible": 0,
+            "noPeers": 1,
+            "unigram": {
+              "median": 29.523809523809526,
+              "below10": {
+                "numerator": 33,
+                "denominator": 217,
+                "rate": 0.15207373271889402
+              }
+            },
+            "bigram": {
+              "median": 6.704545454545454,
+              "below10": {
+                "numerator": 130,
+                "denominator": 217,
+                "rate": 0.5990783410138248
+              }
+            }
+          },
+          "after": {
+            "draws": 218,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 21.466973886328724,
+              "below10": {
+                "numerator": 63,
+                "denominator": 218,
+                "rate": 0.2889908256880734
+              }
+            },
+            "bigram": {
+              "median": 10.825959435275402,
+              "below10": {
+                "numerator": 106,
+                "denominator": 218,
+                "rate": 0.48623853211009177
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -8.056835637480802,
+            "bigramMedian": 4.121413980729948,
+            "unigramBelow10Rate": 0.13691709296917937,
+            "bigramBelow10Rate": -0.11283980890373307
+          }
+        }
+      ],
+      "paired": {
+        "unigram": {
+          "pairs": 9999,
+          "deltaMedian": 1.5086442143798848
+        },
+        "bigram": {
+          "pairs": 9999,
+          "deltaMedian": 5.378359473103146
+        }
+      },
+      "outputChanges": {
+        "overall": {
+          "draws": 10000,
+          "any": 9996,
+          "spelling": 9995,
+          "ipa": 9992,
+          "rootSyllables": 0,
+          "selectedAttempt": 6037,
+          "projectedPhones": 9992,
+          "comparableProjections": 10000,
+          "projectionEligibility": 0
+        },
+        "byBeforeRoot": [
+          {
+            "bucket": "1",
+            "draws": 2096,
+            "any": 2092,
+            "spelling": 2091,
+            "ipa": 2088,
+            "rootSyllables": 0,
+            "selectedAttempt": 995,
+            "projectedPhones": 2088,
+            "comparableProjections": 2096,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "2",
+            "draws": 5359,
+            "any": 5359,
+            "spelling": 5359,
+            "ipa": 5359,
+            "rootSyllables": 0,
+            "selectedAttempt": 3413,
+            "projectedPhones": 5359,
+            "comparableProjections": 5359,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "3",
+            "draws": 1759,
+            "any": 1759,
+            "spelling": 1759,
+            "ipa": 1759,
+            "rootSyllables": 0,
+            "selectedAttempt": 1089,
+            "projectedPhones": 1759,
+            "comparableProjections": 1759,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "4",
+            "draws": 568,
+            "any": 568,
+            "spelling": 568,
+            "ipa": 568,
+            "rootSyllables": 0,
+            "selectedAttempt": 365,
+            "projectedPhones": 568,
+            "comparableProjections": 568,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "5+",
+            "draws": 218,
+            "any": 218,
+            "spelling": 218,
+            "ipa": 218,
+            "rootSyllables": 0,
+            "selectedAttempt": 175,
+            "projectedPhones": 218,
+            "comparableProjections": 218,
+            "projectionEligibility": 0
+          }
+        ]
+      }
+    },
+    {
+      "seed": 2089697863,
+      "overall": {
+        "before": {
+          "draws": 10000,
+          "ineligible": 0,
+          "noPeers": 1,
+          "unigram": {
+            "median": 45.343839541547275,
+            "below10": {
+              "numerator": 1236,
+              "denominator": 9999,
+              "rate": 0.12361236123612361
+            }
+          },
+          "bigram": {
+            "median": 27.868852459016395,
+            "below10": {
+              "numerator": 2476,
+              "denominator": 9999,
+              "rate": 0.24762476247624762
+            }
+          }
+        },
+        "after": {
+          "draws": 10000,
+          "ineligible": 0,
+          "noPeers": 1,
+          "unigram": {
+            "median": 49.258649093904445,
+            "below10": {
+              "numerator": 1128,
+              "denominator": 9999,
+              "rate": 0.11281128112811281
+            }
+          },
+          "bigram": {
+            "median": 40.748740100791935,
+            "below10": {
+              "numerator": 1571,
+              "denominator": 9999,
+              "rate": 0.1571157115711571
+            }
+          }
+        },
+        "delta": {
+          "unigramMedian": 3.9148095523571698,
+          "bigramMedian": 12.87988764177554,
+          "unigramBelow10Rate": -0.0108010801080108,
+          "bigramBelow10Rate": -0.09050905090509051
+        }
+      },
+      "exactRoot": [
+        {
+          "rootSyllables": 1,
+          "before": {
+            "draws": 2154,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 57.01974787575733,
+              "below10": {
+                "numerator": 129,
+                "denominator": 2154,
+                "rate": 0.05988857938718663
+              }
+            },
+            "bigram": {
+              "median": 54.20373363137942,
+              "below10": {
+                "numerator": 157,
+                "denominator": 2154,
+                "rate": 0.07288765088207985
+              }
+            }
+          },
+          "after": {
+            "draws": 2154,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 56.208313219867435,
+              "below10": {
+                "numerator": 104,
+                "denominator": 2154,
+                "rate": 0.04828226555246054
+              }
+            },
+            "bigram": {
+              "median": 55.9117713012772,
+              "below10": {
+                "numerator": 93,
+                "denominator": 2154,
+                "rate": 0.04317548746518106
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -0.8114346558898973,
+            "bigramMedian": 1.7080376698977773,
+            "unigramBelow10Rate": -0.011606313834726087,
+            "bigramBelow10Rate": -0.029712163416898793
+          }
+        },
+        {
+          "rootSyllables": 2,
+          "before": {
+            "draws": 5319,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 44.35994930291508,
+              "below10": {
+                "numerator": 689,
+                "denominator": 5319,
+                "rate": 0.12953562699755594
+              }
+            },
+            "bigram": {
+              "median": 26.221264367816094,
+              "below10": {
+                "numerator": 1261,
+                "denominator": 5319,
+                "rate": 0.2370746380898665
+              }
+            }
+          },
+          "after": {
+            "draws": 5319,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 50.034989503149056,
+              "below10": {
+                "numerator": 632,
+                "denominator": 5319,
+                "rate": 0.11881932694115435
+              }
+            },
+            "bigram": {
+              "median": 40.76923076923077,
+              "below10": {
+                "numerator": 780,
+                "denominator": 5319,
+                "rate": 0.14664410603496897
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 5.675040200233973,
+            "bigramMedian": 14.547966401414673,
+            "unigramBelow10Rate": -0.01071630005640159,
+            "bigramBelow10Rate": -0.09043053205489754
+          }
+        },
+        {
+          "rootSyllables": 3,
+          "before": {
+            "draws": 1765,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 39.53871499176277,
+              "below10": {
+                "numerator": 270,
+                "denominator": 1765,
+                "rate": 0.1529745042492918
+              }
+            },
+            "bigram": {
+              "median": 17.00348432055749,
+              "below10": {
+                "numerator": 635,
+                "denominator": 1765,
+                "rate": 0.3597733711048159
+              }
+            }
+          },
+          "after": {
+            "draws": 1765,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 43.98200224971878,
+              "below10": {
+                "numerator": 244,
+                "denominator": 1765,
+                "rate": 0.13824362606232293
+              }
+            },
+            "bigram": {
+              "median": 29.992684711046085,
+              "below10": {
+                "numerator": 399,
+                "denominator": 1765,
+                "rate": 0.22606232294617565
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 4.443287257956015,
+            "bigramMedian": 12.989200390488595,
+            "unigramBelow10Rate": -0.01473087818696886,
+            "bigramBelow10Rate": -0.13371104815864024
+          }
+        },
+        {
+          "rootSyllables": 4,
+          "before": {
+            "draws": 594,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 31.836495247186097,
+              "below10": {
+                "numerator": 116,
+                "denominator": 594,
+                "rate": 0.19528619528619529
+              }
+            },
+            "bigram": {
+              "median": 8.260664410224766,
+              "below10": {
+                "numerator": 314,
+                "denominator": 594,
+                "rate": 0.5286195286195287
+              }
+            }
+          },
+          "after": {
+            "draws": 594,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 32.83458021612635,
+              "below10": {
+                "numerator": 113,
+                "denominator": 594,
+                "rate": 0.19023569023569023
+              }
+            },
+            "bigram": {
+              "median": 18.492418734616294,
+              "below10": {
+                "numerator": 218,
+                "denominator": 594,
+                "rate": 0.367003367003367
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 0.9980849689402511,
+            "bigramMedian": 10.231754324391527,
+            "unigramBelow10Rate": -0.005050505050505055,
+            "bigramBelow10Rate": -0.16161616161616166
+          }
+        },
+        {
+          "rootSyllables": 5,
+          "before": {
+            "draws": 129,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 29.25531914893617,
+              "below10": {
+                "numerator": 28,
+                "denominator": 129,
+                "rate": 0.21705426356589147
+              }
+            },
+            "bigram": {
+              "median": 5.238095238095238,
+              "below10": {
+                "numerator": 84,
+                "denominator": 129,
+                "rate": 0.6511627906976745
+              }
+            }
+          },
+          "after": {
+            "draws": 129,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 31.904761904761905,
+              "below10": {
+                "numerator": 24,
+                "denominator": 129,
+                "rate": 0.18604651162790697
+              }
+            },
+            "bigram": {
+              "median": 12.026359143327841,
+              "below10": {
+                "numerator": 60,
+                "denominator": 129,
+                "rate": 0.46511627906976744
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 2.649442755825735,
+            "bigramMedian": 6.788263905232603,
+            "unigramBelow10Rate": -0.031007751937984496,
+            "bigramBelow10Rate": -0.18604651162790703
+          }
+        },
+        {
+          "rootSyllables": 6,
+          "before": {
+            "draws": 33,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 28.571428571428573,
+              "below10": {
+                "numerator": 3,
+                "denominator": 33,
+                "rate": 0.09090909090909091
+              }
+            },
+            "bigram": {
+              "median": 4,
+              "below10": {
+                "numerator": 22,
+                "denominator": 33,
+                "rate": 0.6666666666666666
+              }
+            }
+          },
+          "after": {
+            "draws": 33,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 28,
+              "below10": {
+                "numerator": 10,
+                "denominator": 33,
+                "rate": 0.30303030303030304
+              }
+            },
+            "bigram": {
+              "median": 6.074766355140187,
+              "below10": {
+                "numerator": 19,
+                "denominator": 33,
+                "rate": 0.5757575757575758
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -0.571428571428573,
+            "bigramMedian": 2.074766355140187,
+            "unigramBelow10Rate": 0.21212121212121213,
+            "bigramBelow10Rate": -0.09090909090909083
+          }
+        },
+        {
+          "rootSyllables": 7,
+          "before": {
+            "draws": 6,
+            "ineligible": 0,
+            "noPeers": 1,
+            "unigram": {
+              "median": 25,
+              "below10": {
+                "numerator": 1,
+                "denominator": 5,
+                "rate": 0.2
+              }
+            },
+            "bigram": {
+              "median": 6.521739130434782,
+              "below10": {
+                "numerator": 3,
+                "denominator": 5,
+                "rate": 0.6
+              }
+            }
+          },
+          "after": {
+            "draws": 6,
+            "ineligible": 0,
+            "noPeers": 1,
+            "unigram": {
+              "median": 12.5,
+              "below10": {
+                "numerator": 1,
+                "denominator": 5,
+                "rate": 0.2
+              }
+            },
+            "bigram": {
+              "median": 12.5,
+              "below10": {
+                "numerator": 2,
+                "denominator": 5,
+                "rate": 0.4
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -12.5,
+            "bigramMedian": 5.978260869565218,
+            "unigramBelow10Rate": 0,
+            "bigramBelow10Rate": -0.19999999999999996
+          }
+        },
+        {
+          "rootSyllables": 8,
+          "before": {
+            "draws": 0,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            },
+            "bigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            }
+          },
+          "after": {
+            "draws": 0,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            },
+            "bigram": {
+              "median": null,
+              "below10": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": null,
+            "bigramMedian": null,
+            "unigramBelow10Rate": null,
+            "bigramBelow10Rate": null
+          }
+        }
+      ],
+      "rootBuckets": [
+        {
+          "bucket": "1",
+          "before": {
+            "draws": 2154,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 57.01974787575733,
+              "below10": {
+                "numerator": 129,
+                "denominator": 2154,
+                "rate": 0.05988857938718663
+              }
+            },
+            "bigram": {
+              "median": 54.20373363137942,
+              "below10": {
+                "numerator": 157,
+                "denominator": 2154,
+                "rate": 0.07288765088207985
+              }
+            }
+          },
+          "after": {
+            "draws": 2154,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 56.208313219867435,
+              "below10": {
+                "numerator": 104,
+                "denominator": 2154,
+                "rate": 0.04828226555246054
+              }
+            },
+            "bigram": {
+              "median": 55.9117713012772,
+              "below10": {
+                "numerator": 93,
+                "denominator": 2154,
+                "rate": 0.04317548746518106
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": -0.8114346558898973,
+            "bigramMedian": 1.7080376698977773,
+            "unigramBelow10Rate": -0.011606313834726087,
+            "bigramBelow10Rate": -0.029712163416898793
+          }
+        },
+        {
+          "bucket": "2",
+          "before": {
+            "draws": 5319,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 44.35994930291508,
+              "below10": {
+                "numerator": 689,
+                "denominator": 5319,
+                "rate": 0.12953562699755594
+              }
+            },
+            "bigram": {
+              "median": 26.221264367816094,
+              "below10": {
+                "numerator": 1261,
+                "denominator": 5319,
+                "rate": 0.2370746380898665
+              }
+            }
+          },
+          "after": {
+            "draws": 5319,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 50.034989503149056,
+              "below10": {
+                "numerator": 632,
+                "denominator": 5319,
+                "rate": 0.11881932694115435
+              }
+            },
+            "bigram": {
+              "median": 40.76923076923077,
+              "below10": {
+                "numerator": 780,
+                "denominator": 5319,
+                "rate": 0.14664410603496897
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 5.675040200233973,
+            "bigramMedian": 14.547966401414673,
+            "unigramBelow10Rate": -0.01071630005640159,
+            "bigramBelow10Rate": -0.09043053205489754
+          }
+        },
+        {
+          "bucket": "3",
+          "before": {
+            "draws": 1765,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 39.53871499176277,
+              "below10": {
+                "numerator": 270,
+                "denominator": 1765,
+                "rate": 0.1529745042492918
+              }
+            },
+            "bigram": {
+              "median": 17.00348432055749,
+              "below10": {
+                "numerator": 635,
+                "denominator": 1765,
+                "rate": 0.3597733711048159
+              }
+            }
+          },
+          "after": {
+            "draws": 1765,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 43.98200224971878,
+              "below10": {
+                "numerator": 244,
+                "denominator": 1765,
+                "rate": 0.13824362606232293
+              }
+            },
+            "bigram": {
+              "median": 29.992684711046085,
+              "below10": {
+                "numerator": 399,
+                "denominator": 1765,
+                "rate": 0.22606232294617565
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 4.443287257956015,
+            "bigramMedian": 12.989200390488595,
+            "unigramBelow10Rate": -0.01473087818696886,
+            "bigramBelow10Rate": -0.13371104815864024
+          }
+        },
+        {
+          "bucket": "4",
+          "before": {
+            "draws": 594,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 31.836495247186097,
+              "below10": {
+                "numerator": 116,
+                "denominator": 594,
+                "rate": 0.19528619528619529
+              }
+            },
+            "bigram": {
+              "median": 8.260664410224766,
+              "below10": {
+                "numerator": 314,
+                "denominator": 594,
+                "rate": 0.5286195286195287
+              }
+            }
+          },
+          "after": {
+            "draws": 594,
+            "ineligible": 0,
+            "noPeers": 0,
+            "unigram": {
+              "median": 32.83458021612635,
+              "below10": {
+                "numerator": 113,
+                "denominator": 594,
+                "rate": 0.19023569023569023
+              }
+            },
+            "bigram": {
+              "median": 18.492418734616294,
+              "below10": {
+                "numerator": 218,
+                "denominator": 594,
+                "rate": 0.367003367003367
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 0.9980849689402511,
+            "bigramMedian": 10.231754324391527,
+            "unigramBelow10Rate": -0.005050505050505055,
+            "bigramBelow10Rate": -0.16161616161616166
+          }
+        },
+        {
+          "bucket": "5+",
+          "before": {
+            "draws": 168,
+            "ineligible": 0,
+            "noPeers": 1,
+            "unigram": {
+              "median": 28.571428571428573,
+              "below10": {
+                "numerator": 32,
+                "denominator": 167,
+                "rate": 0.19161676646706588
+              }
+            },
+            "bigram": {
+              "median": 5.140186915887851,
+              "below10": {
+                "numerator": 109,
+                "denominator": 167,
+                "rate": 0.6526946107784432
+              }
+            }
+          },
+          "after": {
+            "draws": 168,
+            "ineligible": 0,
+            "noPeers": 1,
+            "unigram": {
+              "median": 30.259365994236312,
+              "below10": {
+                "numerator": 35,
+                "denominator": 167,
+                "rate": 0.20958083832335328
+              }
+            },
+            "bigram": {
+              "median": 10.904255319148936,
+              "below10": {
+                "numerator": 81,
+                "denominator": 167,
+                "rate": 0.48502994011976047
+              }
+            }
+          },
+          "delta": {
+            "unigramMedian": 1.6879374228077388,
+            "bigramMedian": 5.764068403261085,
+            "unigramBelow10Rate": 0.0179640718562874,
+            "bigramBelow10Rate": -0.16766467065868268
+          }
+        }
+      ],
+      "paired": {
+        "unigram": {
+          "pairs": 9999,
+          "deltaMedian": 1.8365348213256958
+        },
+        "bigram": {
+          "pairs": 9999,
+          "deltaMedian": 6.294964028776979
+        }
+      },
+      "outputChanges": {
+        "overall": {
+          "draws": 10000,
+          "any": 10000,
+          "spelling": 9996,
+          "ipa": 9997,
+          "rootSyllables": 0,
+          "selectedAttempt": 5971,
+          "projectedPhones": 9997,
+          "comparableProjections": 10000,
+          "projectionEligibility": 0
+        },
+        "byBeforeRoot": [
+          {
+            "bucket": "1",
+            "draws": 2154,
+            "any": 2154,
+            "spelling": 2150,
+            "ipa": 2151,
+            "rootSyllables": 0,
+            "selectedAttempt": 991,
+            "projectedPhones": 2151,
+            "comparableProjections": 2154,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "2",
+            "draws": 5319,
+            "any": 5319,
+            "spelling": 5319,
+            "ipa": 5319,
+            "rootSyllables": 0,
+            "selectedAttempt": 3312,
+            "projectedPhones": 5319,
+            "comparableProjections": 5319,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "3",
+            "draws": 1765,
+            "any": 1765,
+            "spelling": 1765,
+            "ipa": 1765,
+            "rootSyllables": 0,
+            "selectedAttempt": 1113,
+            "projectedPhones": 1765,
+            "comparableProjections": 1765,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "4",
+            "draws": 594,
+            "any": 594,
+            "spelling": 594,
+            "ipa": 594,
+            "rootSyllables": 0,
+            "selectedAttempt": 405,
+            "projectedPhones": 594,
+            "comparableProjections": 594,
+            "projectionEligibility": 0
+          },
+          {
+            "bucket": "5+",
+            "draws": 168,
+            "any": 168,
+            "spelling": 168,
+            "ipa": 168,
+            "rootSyllables": 0,
+            "selectedAttempt": 150,
+            "projectedPhones": 168,
+            "comparableProjections": 168,
+            "projectionEligibility": 0
+          }
+        ]
+      }
+    }
+  ]
+}

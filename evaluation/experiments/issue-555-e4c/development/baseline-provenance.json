@@ -1,0 +1,144 @@
+{
+  "id": "merge-base-4a50c9564669",
+  "manifestDigest": "ac60e1a669b1ee0bc3423fe453eb816a7ccb0bb67fe815700f80ba6526dd579c",
+  "generator": "4a50c9564669c3a81ffc33c36c8ed7288f64d86f",
+  "sourceDigest": "c541f705f69c619282315c2aa43f42a8d62054f3acd2d7419ca7fc2b77915d36",
+  "rootEngine": "legacy-weighted",
+  "cohort": "development",
+  "protocolDigest": "451f4e5fab7285cc7f61f886391d6ac21ed042eb468e262790ea9e467a6c9862",
+  "evaluatorDigest": "b290553707b38461ae4357c15bedc38c79ef16228b5f83d79759e728baaf7bbb",
+  "referenceDigest": "2669317aea2346f807b92e83d58eba05f41f132133623a177c34538ebd86a394",
+  "environment": {
+    "node": "v24.22.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "packageLockDigest": "167dd396d8368765b137e8759a39c089aefe97e3b0e154a9dff44748e1a24427"
+  },
+  "artifacts": [
+    {
+      "file": "sources.json.gz",
+      "sha256": "a9c7fb760edfc3ce8757bad837221d12147ac3d9c1b38bb995b072c1b9281be5",
+      "bytes": 370427
+    },
+    {
+      "file": "summary.json",
+      "sha256": "02df0613ac0079d71159af615a39eb44acd1032ef8cc40df50ec1d3693195f0f",
+      "bytes": 84533
+    },
+    {
+      "file": "review-samples.json.gz",
+      "sha256": "d670648893a710e5cc7b3ad97a01e7f528f58dd67053df0836e7c4ddec19cb9d",
+      "bytes": 852660
+    },
+    {
+      "file": "witnesses.json.gz",
+      "sha256": "4155ff5b16f185120bc281f2077651f805f193993d91cc1cb7b0b548f7cad6da",
+      "bytes": 19596
+    },
+    {
+      "file": "distributions.json.gz",
+      "sha256": "4891f270d09c22131c3a43dc167b6ccea52c26ff41900ec82d8aabe1cb3caa96",
+      "bytes": 72178
+    },
+    {
+      "file": "words/lexicon-default-69212153.jsonl.gz",
+      "sha256": "0a8f7de57177ed4b38bad80bf221da22f650774d918e85a0803a12d0ca7061a6",
+      "bytes": 12795882
+    },
+    {
+      "file": "words/lexicon-default-101601885.jsonl.gz",
+      "sha256": "9393bf9929bf718d58566d1e70d40fb093cde72c270e35b5e74d965084f41056",
+      "bytes": 12721680
+    },
+    {
+      "file": "words/lexicon-default-3921817393.jsonl.gz",
+      "sha256": "5d7cb4da64184604150f2ebcb759aee9abd085c08259a4ecc4370171b11e282e",
+      "bytes": 12829434
+    },
+    {
+      "file": "words/lexicon-default-3948943232.jsonl.gz",
+      "sha256": "4c001e1551f7e28b063d95ed04b427bd68c909cbb9cf2cce5f81ef07c99ab627",
+      "bytes": 12756800
+    },
+    {
+      "file": "words/lexicon-default-2089697863.jsonl.gz",
+      "sha256": "44d5418ab8e71c767f0b0e64dc8e13f3f3d14dd5864a59c3ae222bf070c964b0",
+      "bytes": 12734782
+    },
+    {
+      "file": "words/lexicon-bare-2380207674.jsonl.gz",
+      "sha256": "e7b39b32581a4871b4639b16896cb4becc6c27fb7a60db64f7769762bd4c9de8",
+      "bytes": 11503318
+    },
+    {
+      "file": "words/lexicon-bare-772709128.jsonl.gz",
+      "sha256": "13121be53db0606c6d6e5c7af126849bd2e290b8b3ebbc6deecc171634814703",
+      "bytes": 11534230
+    },
+    {
+      "file": "words/lexicon-bare-1304238451.jsonl.gz",
+      "sha256": "8b12cce853b8525e87d685e08147479990c322a8335f305c1e95a125ba881b1c",
+      "bytes": 11496222
+    },
+    {
+      "file": "words/lexicon-bare-1696751198.jsonl.gz",
+      "sha256": "55f645493400e1a798bc0f0b11e3b4fe7b74afbca4400a02b1670d4add515ae7",
+      "bytes": 11636490
+    },
+    {
+      "file": "words/lexicon-bare-1498885173.jsonl.gz",
+      "sha256": "e492547e4bda0c24a2decac42934c3b233ed8ef630245a57e58040342057a9a0",
+      "bytes": 11463785
+    },
+    {
+      "file": "words/monosyllables-bare-462530651.jsonl.gz",
+      "sha256": "1251b0c098e070251e6d203e274b5c9f55d71893e8068aa2c9e7fa151c0fa81a",
+      "bytes": 6575754
+    },
+    {
+      "file": "words/monosyllables-bare-62358955.jsonl.gz",
+      "sha256": "d2b8727f3917cf9c5daf787f7700deabf13730d9a241b227e5917cf334027881",
+      "bytes": 6571070
+    },
+    {
+      "file": "words/monosyllables-bare-3297327738.jsonl.gz",
+      "sha256": "0f6bdde8b6678df99d826b03a0f5fbffd7fbac48a2ae1dcdfcbd957aa576b2ef",
+      "bytes": 6596465
+    },
+    {
+      "file": "words/monosyllables-bare-2001884366.jsonl.gz",
+      "sha256": "5b69894dee70eae912e4a1f68c66ef172d5c142288e53061e548d2346e9e7ab6",
+      "bytes": 6598474
+    },
+    {
+      "file": "words/monosyllables-bare-2353354178.jsonl.gz",
+      "sha256": "fa1e4ad419788b11ca7d735a92c90c4faea32ec0df252eced94a329203bb5228",
+      "bytes": 6595312
+    },
+    {
+      "file": "words/text-default-4167471042.jsonl.gz",
+      "sha256": "39498a04382876f6f79a8239644e84dc9280d90d380aa81598e61adbe4853cbc",
+      "bytes": 10526227
+    },
+    {
+      "file": "words/text-default-2666001996.jsonl.gz",
+      "sha256": "e98923edc2e7799973fcbb87fff6a6a44a8f33704880dc21b0b4dd4aadc81a96",
+      "bytes": 10555449
+    },
+    {
+      "file": "words/text-default-3562318933.jsonl.gz",
+      "sha256": "381ba5a263e75336c1e641bc3e34a8586016f6f1870b49e6217776aaca296293",
+      "bytes": 10458295
+    },
+    {
+      "file": "words/text-default-1999736106.jsonl.gz",
+      "sha256": "781899e6012ab714b54af1abc906b43b23a22e70129d6951d0cef8b6d65d25fc",
+      "bytes": 10523397
+    },
+    {
+      "file": "words/text-default-1665836705.jsonl.gz",
+      "sha256": "f4f69200b1ed94fd9ee33f96016ad1d84ec8e0912a45f8479f8289509c8028ca",
+      "bytes": 10609930
+    }
+  ]
+}

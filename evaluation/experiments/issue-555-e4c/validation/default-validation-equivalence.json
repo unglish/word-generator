@@ -1,0 +1,94 @@
+{
+  "legacy-weighted": {
+    "capture": "explicit English override",
+    "reviewedArchive": "archive/pr-581:evaluation/experiments/issue-555-e4a/e4a/legacy-weighted-provenance.json",
+    "streams": [
+      {
+        "seed": 343148695,
+        "draws": 10000,
+        "archivedGzipSha256": "d61cb0dffde96f8c97af18e6e2424576e4e20e417264fd9c86f6702cc1b40efb",
+        "observedGzipSha256": "d61cb0dffde96f8c97af18e6e2424576e4e20e417264fd9c86f6702cc1b40efb",
+        "uncompressedSha256": "fbdcb7f20ab0e8fe93949ad6e08d53b7ae14fc38af4a44d20c60d0a7515e1309",
+        "identical": true
+      },
+      {
+        "seed": 588155434,
+        "draws": 10000,
+        "archivedGzipSha256": "4212368b3d839e46a807f309653075b46f94f1943528a74ca1c42fef693dfb82",
+        "observedGzipSha256": "4212368b3d839e46a807f309653075b46f94f1943528a74ca1c42fef693dfb82",
+        "uncompressedSha256": "56b501914d67762ab6986cb55b5c88390b6d849cbdfcc23ebf386f8610f10b9d",
+        "identical": true
+      },
+      {
+        "seed": 3368386746,
+        "draws": 10000,
+        "archivedGzipSha256": "758f1baaa5dec8a242072bfd3dfba722aa84067b82a570ec103416867973e818",
+        "observedGzipSha256": "758f1baaa5dec8a242072bfd3dfba722aa84067b82a570ec103416867973e818",
+        "uncompressedSha256": "85cc49f02de540cad548e4325ee9fb7366777e5481b14570872d0c8896f46e4a",
+        "identical": true
+      },
+      {
+        "seed": 3898123730,
+        "draws": 10000,
+        "archivedGzipSha256": "f365a69ee9c43a3cd29936246d4803dbd32c2f67764388adf2d3a0fc9d7e5563",
+        "observedGzipSha256": "f365a69ee9c43a3cd29936246d4803dbd32c2f67764388adf2d3a0fc9d7e5563",
+        "uncompressedSha256": "e0c0aa61173649ce5786f017b21e550e22fb557333996de809bf543f124f7d32",
+        "identical": true
+      },
+      {
+        "seed": 1246218775,
+        "draws": 10000,
+        "archivedGzipSha256": "57f4038832499fc62c05dbd38bf2d414284eef944d27014e968853e2a75b301a",
+        "observedGzipSha256": "57f4038832499fc62c05dbd38bf2d414284eef944d27014e968853e2a75b301a",
+        "uncompressedSha256": "f70491474ae0991df66bbbfb9638e52c218c1b7b78549e20989a462e24cf4206",
+        "identical": true
+      }
+    ]
+  },
+  "joint-rime-onset": {
+    "capture": "public English default",
+    "reviewedArchive": "archive/pr-581:evaluation/experiments/issue-555-e4a/e4a/exact-joint-rime-onset-provenance.json",
+    "streams": [
+      {
+        "seed": 343148695,
+        "draws": 10000,
+        "archivedGzipSha256": "90ac2b0bf233ab1ac195ba4648040089ccb3632f71ecd809314c382f9816d4df",
+        "observedGzipSha256": "90ac2b0bf233ab1ac195ba4648040089ccb3632f71ecd809314c382f9816d4df",
+        "uncompressedSha256": "80986149ce17bcc02be8c330e2de984c98c4839bd7dade7fc7f712e1219722d5",
+        "identical": true
+      },
+      {
+        "seed": 588155434,
+        "draws": 10000,
+        "archivedGzipSha256": "494165fc0dd68f6960e280f6f2872699a24226f269c4da56a91b16cf13244f4d",
+        "observedGzipSha256": "494165fc0dd68f6960e280f6f2872699a24226f269c4da56a91b16cf13244f4d",
+        "uncompressedSha256": "eb68f5ec3d1a732cbefc5c6e82698bdac8b74d75baefc418602558b8949bd9fd",
+        "identical": true
+      },
+      {
+        "seed": 3368386746,
+        "draws": 10000,
+        "archivedGzipSha256": "ab47e9783294d0ea497862506c711a6d8f7d639f4e8bb2585767466adc872c3f",
+        "observedGzipSha256": "ab47e9783294d0ea497862506c711a6d8f7d639f4e8bb2585767466adc872c3f",
+        "uncompressedSha256": "0e825654021a1ca78c7ec46d38299d212b3a06edb0755c66d520e6421b017c8c",
+        "identical": true
+      },
+      {
+        "seed": 3898123730,
+        "draws": 10000,
+        "archivedGzipSha256": "2e90f5087ab0a52031311d9aad14fcb3b9e8becc449a18fc5f2a0e6d3bc47820",
+        "observedGzipSha256": "2e90f5087ab0a52031311d9aad14fcb3b9e8becc449a18fc5f2a0e6d3bc47820",
+        "uncompressedSha256": "e72660954870654f958048c185811ccb6e6e861b91340e9a9039568aad6b2842",
+        "identical": true
+      },
+      {
+        "seed": 1246218775,
+        "draws": 10000,
+        "archivedGzipSha256": "c500eb554d2dd2a4f0dbe9f0c58ed75ac856e9580478ea2c4474351ffa02226f",
+        "observedGzipSha256": "c500eb554d2dd2a4f0dbe9f0c58ed75ac856e9580478ea2c4474351ffa02226f",
+        "uncompressedSha256": "e56035936b8e710b1ca168d5cde25f64053e9db701f225137f57c12906413418",
+        "identical": true
+      }
+    ]
+  }
+}

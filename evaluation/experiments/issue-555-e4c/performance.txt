@@ -1,0 +1,13 @@
+round  order      base w/s   head w/s   head/base time
+    1  base-head      7401       4681   1.581
+    2  head-base      7382       4693   1.573
+    3  base-head      6797       4814   1.412
+    4  head-base      7208       4560   1.581
+    5  base-head      7552       4499   1.679
+    6  head-base      7724       4841   1.595
+    7  base-head      7733       4738   1.632
+    8  head-base      7533       4811   1.566
+    9  base-head      7683       4774   1.609
+   10  head-base      7354       4630   1.588
+
+median head/base time 1.585 (+58.5%), range 1.412-1.679; limit +5% -> WARNING

@@ -1,0 +1,69 @@
+{
+  "id": "english-legacy-final",
+  "manifestDigest": "685f872bc95221beb9e1fcb1b62511cd8646356f910aabe34ec6e8021b2cff30",
+  "generator": "b48f179f79718fe64f18a611d7c4c959e275d7d6",
+  "sourceDigest": "b702185281051916df50eac228c73cd45ff8f34e65e089e81c25bc768c25389f",
+  "rootEngine": "legacy-weighted",
+  "cohort": "validation",
+  "protocolDigest": "68eb5f6dfab6c4b57ddc75234d35fb51080aeab8c19b79e51871784dd00bb741",
+  "evaluatorDigest": "b290553707b38461ae4357c15bedc38c79ef16228b5f83d79759e728baaf7bbb",
+  "referenceDigest": "2669317aea2346f807b92e83d58eba05f41f132133623a177c34538ebd86a394",
+  "environment": {
+    "node": "v24.22.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "packageLockDigest": "167dd396d8368765b137e8759a39c089aefe97e3b0e154a9dff44748e1a24427"
+  },
+  "artifacts": [
+    {
+      "file": "sources.json.gz",
+      "sha256": "87df382bbc8b13a1f8e16669f9b518cfd1abdae6577af70426af8a027479de61",
+      "bytes": 370474
+    },
+    {
+      "file": "summary.json",
+      "sha256": "adb0e99e69fa1d543bd81cdffc21dface0e39bc258d36d40b547164366a2a1dc",
+      "bytes": 34680
+    },
+    {
+      "file": "review-samples.json.gz",
+      "sha256": "69770f4f4c0db3b59facaad86c5a5691dc5c4f5170e4b3474cfd5653b8ac7d0b",
+      "bytes": 258695
+    },
+    {
+      "file": "witnesses.json.gz",
+      "sha256": "274ad0521cb924a3b68694e9e2dbf06688eb899095af837110a2a088f1c91d32",
+      "bytes": 8320
+    },
+    {
+      "file": "distributions.json.gz",
+      "sha256": "117e916e87094030a0cefffefa77100d3aff11245680404d049e95eb2d436490",
+      "bytes": 22336
+    },
+    {
+      "file": "words/lexicon-default-343148695.jsonl.gz",
+      "sha256": "d61cb0dffde96f8c97af18e6e2424576e4e20e417264fd9c86f6702cc1b40efb",
+      "bytes": 12828843
+    },
+    {
+      "file": "words/lexicon-default-588155434.jsonl.gz",
+      "sha256": "4212368b3d839e46a807f309653075b46f94f1943528a74ca1c42fef693dfb82",
+      "bytes": 12735247
+    },
+    {
+      "file": "words/lexicon-default-3368386746.jsonl.gz",
+      "sha256": "758f1baaa5dec8a242072bfd3dfba722aa84067b82a570ec103416867973e818",
+      "bytes": 12783897
+    },
+    {
+      "file": "words/lexicon-default-3898123730.jsonl.gz",
+      "sha256": "f365a69ee9c43a3cd29936246d4803dbd32c2f67764388adf2d3a0fc9d7e5563",
+      "bytes": 12817714
+    },
+    {
+      "file": "words/lexicon-default-1246218775.jsonl.gz",
+      "sha256": "57f4038832499fc62c05dbd38bf2d414284eef944d27014e968853e2a75b301a",
+      "bytes": 12812595
+    }
+  ]
+}
