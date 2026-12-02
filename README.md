@@ -33,6 +33,22 @@ console.log(batch.map(w => w.written.clean));
 `generateWords(count, { seed })` is deterministic and yields different words in
 the same seeded stream.
 
+English uses `joint-rime-onset` to draw root sounds. It uses dictionary
+pronunciations to choose vowels in the context of the preceding consonant
+and consonant endings in the context of the vowel. This changes the words
+produced by existing seeds in both text and lexicon modes. Select the previous
+engine explicitly to reproduce its seeded words.
+
+```ts
+import { createGenerator, englishConfig } from "@unglish/word-generator";
+
+const legacy = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
+const word = legacy.generateWord({ seed: 42 });
+```
+
+Custom language configs that omit `rootEngine` use `legacy-weighted`. A config
+that spreads `englishConfig` inherits its fitted English engine.
+
 By default generation includes morphology when the active config enables it.
 Pass `{ morphology: false }` for bare root forms.
 
@@ -44,11 +60,9 @@ phoneme count from the configured lengths conditioned on that count
 (`phonemeLengthWeights` × `phonemeToSyllableWeights`), so a requested
 monosyllable is as long as an automatic one.
 
-This changes the earlier whole-word budget behavior: affixes no longer consume
-the requested count or shorten the planned root. Existing morphology-enabled
-seeded outputs change. Bare generation (`morphology: false`) retains its prior
-budget behavior and seeded outputs. Seeds remain deterministic within the same
-version and configuration.
+Affixes no longer consume the requested count or shorten the planned root.
+The root-budget change affected morphology-enabled seeded words. Seeded
+generation is deterministic within the same version and configuration.
 
 The text-mode shape test in `src/core/generateWords.test.ts` accepts an average
 finished spelling length strictly below 7 characters, including affixes. This

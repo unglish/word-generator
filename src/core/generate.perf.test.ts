@@ -6,14 +6,15 @@ import { generateWord, generateWords } from "./generate.js";
  *
  * Measures wall-clock throughput and asserts a minimum words/sec floor. This
  * is a local check only: shared CI runners vary about 3x in absolute speed, so
- * CI instead runs the paired base-vs-head gate in `scripts/perf-compare.mjs`
+ * CI instead reports the paired base-vs-head comparison in `scripts/perf-compare.mjs`
  * (`npm run perf:compare`). A busy machine also skews this floor locally;
  * re-run on an idle one before trusting a failure.
  *
  * Update MIN_WORDS_PER_SEC if you intentionally accept a speed tradeoff.
  */
 
-const MIN_WORDS_PER_SEC = 4500;
+// Four paired 10k-word runs measured 0.607–0.645× the former default’s throughput.
+const MIN_WORDS_PER_SEC = 2750;
 const SAMPLE_SIZE = 10000;
 const WARMUP_COUNT = 50;
 const VARIANCE_TRIALS = 3;

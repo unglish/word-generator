@@ -1,7 +1,7 @@
 # Issue #555 E3 — phoneme engine bake-off
 
-Compare `legacy-weighted` with fitted opt-in engines on the development
-`lexicon-default` streams. Default English stays on `legacy-weighted`.
+Compare `legacy-weighted` and the fitted engines on the development
+`lexicon-default` streams. The default English engine is `joint-rime-onset`.
 
 ## Engines
 
@@ -37,9 +37,8 @@ node --import tsx evaluation/corpus/build-fitted-engine-data.ts \
 ```sh
 PROTO=evaluation/experiments/issue-555-e3/protocol-lexicon-default.json
 for eng in legacy-weighted independent vowel-neighbor joint-rime joint-rime-onset; do
-  extra=(); [ "$eng" != legacy-weighted ] && extra=(--root-engine "$eng")
   npm run quality:capture -- --id "e3-$eng" --out "memory/e3/$eng" \
-    --cohort development --protocol "$PROTO" "${extra[@]}"
+    --cohort development --protocol "$PROTO" --root-engine "$eng"
 done
 
 npm run quality:uci -- \

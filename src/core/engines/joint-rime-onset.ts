@@ -5,7 +5,7 @@
  * post-trim redraw), but the nucleus is also conditioned on the last onset
  * phone with X4 class-backoff probabilities (E2 full-ref α=64; no hard
  * observation-count distribution switch). The coda is then drawn from joint
- * rimes that begin with that nucleus. Opt-in via `rootEngine: "joint-rime-onset"`.
+ * rimes that begin with that nucleus. This is the default English root engine.
  */
 import type { GenerationMode, Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
 import type { RootRepetitionPolicy } from "../../config/language.js";

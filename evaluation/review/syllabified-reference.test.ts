@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { englishConfig } from "../../src/config/english.js";
+import { englishConfig, generateWords } from "../../src/index.js";
 import { LEGACY_ENGLISH_IDENTITIES } from "../../src/phonology/identity.js";
 import { CONSONANTS, VOWELS } from "../corpus/cmu.js";
 import { histogram } from "../corpus/joint.js";
@@ -315,10 +315,13 @@ describe("root boundary policies", () => {
   });
 
   it("keeps every supplied boundary in the agreement denominator when a policy abstains", () => {
-    const report = compareGenerated(2380207674, 12, { ...inventories, configLicense: () => false }, false);
+    const seed = 2380207674;
+    const roots = generateWords(12, { seed, mode: "lexicon", morphology: false });
+    const boundaries = roots.reduce((sum, root) => sum + root.syllables.length - 1, 0);
+    const report = compareGenerated(seed, roots.length, { ...inventories, configLicense: () => false }, false);
     const counts = report.totals.counts;
-    const boundaries = counts["304/boundary:match"] + counts["304/boundary:disagree"];
     expect(boundaries).toBeGreaterThan(0);
+    expect((counts["304/boundary:match"] ?? 0) + (counts["304/boundary:disagree"] ?? 0)).toBe(boundaries);
     expect(counts["config-legal/boundary:unavailable"]).toBe(boundaries);
     expect(report.matchedCoverage.total).toBe(0);
   });

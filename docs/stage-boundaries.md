@@ -1,7 +1,7 @@
 # Stage boundaries for root engines (X1)
 
-Status: **decided 2026-11-29**; S2 implements it (engine seam swappable;
-`legacy-weighted` remains the English default). Refs
+Status: **decided 2026-11-29**. S2 introduced swappable engines. The English
+config now selects `joint-rime-onset`. Refs
 [#555](https://github.com/unglish/word-generator/issues/555).
 
 This note settles where a root engine's job starts and ends. The seam has to
@@ -12,7 +12,7 @@ serve today's English and leave room for two later goals:
 
 It was checked against three consumers:
 
-- `legacy-weighted`, today's engine;
+- `legacy-weighted`, the English engine at the time of the design;
 - `joint-rime`, E3's main candidate;
 - a stub mora engine for G6.
 
@@ -98,9 +98,9 @@ interface VarietyRules {
 type RootEngineFactory = (rules: VarietyRules) => RootEngine;
 ```
 
-- **Choosing an engine.** Config names it as `rootEngine: "legacy-weighted"`,
-  which is the default. Engines are plain objects in a registry, with no plugin
-  loading.
+- **Choosing an engine.** A config selects its engine with `rootEngine`.
+  English selects `joint-rime-onset`. Configs that omit the field use
+  `legacy-weighted`. Factories are registered in the package.
 - **The trace.** `WordTrace.engine` records the id, so `quality:uci
   --before-engine` can check the engine instead of taking it on trust.
 - **Engine-private data.** Each factory prepares its own: legacy's cluster
