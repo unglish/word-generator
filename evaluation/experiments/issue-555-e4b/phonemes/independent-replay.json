@@ -1,0 +1,12 @@
+{
+  "roots": {
+    "seed": 42,
+    "sampleSize": 200000,
+    "identical": true
+  },
+  "fullCmu": {
+    "seed": 42,
+    "sampleSize": 200000,
+    "identical": true
+  }
+}

@@ -1,0 +1,17 @@
+const output = process.env.EVIDENCE_OUT;
+if (!output) throw new Error("Set EVIDENCE_OUT to an empty output directory.");
+import {readFileSync,writeFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {VOWELS} from '../../../evaluation/corpus/cmu.ts';
+const root=new URL('../../../',import.meta.url);
+const spell=readFileSync(new URL('data/cmu/ordinary/spellings.txt',root));
+const phones=gunzipSync(readFileSync(new URL('evaluation/quality/uci/data/ordinary-surface-phones.txt.gz',root)));
+const ref=JSON.parse(readFileSync(new URL('evaluation/quality/uci/data/reference.json',root)));
+const hash=b=>createHash('sha256').update(b).digest('hex');
+if(hash(spell)!==ref.descriptor.provenance.ordinarySpellingsSha256||hash(phones)!==ref.descriptor.provenance.rowsSha256)throw new Error('frozen reference mismatch');
+const words=spell.toString().trimEnd().split('\n'), allPhones=phones.toString().trimEnd().split('\n');if(words.length!==allPhones.length)throw new Error('unaligned pairs');
+const filtered={};for(let i=0;i<words.length;i++)if(allPhones[i].split(' ').filter(x=>VOWELS.has(x)).length===1)filtered[words[i].length]=(filtered[words[i].length]??0)+1;
+const legacy=JSON.parse(readFileSync(new URL('data/cmu/cmu-length-baseline.json',root))).bySylLen['1'];
+const result={population:ref.descriptor.id,spellingsHash:hash(spell),phonesHash:hash(phones),retained:new Set(words).size,oneNucleusHistogram:filtered,historicalBySylLen1:legacy};
+writeFileSync(`${output}/english-e4b-letter-references.json`,JSON.stringify(result,null,2));console.log(result);

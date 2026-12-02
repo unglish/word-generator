@@ -1,0 +1,145 @@
+{
+  "engine": "joint-rime-onset",
+  "words": 4000,
+  "contexts": {
+    "j": 62
+  },
+  "counts": {
+    "i": 1994,
+    "ng": 505,
+    "j": 62
+  },
+  "witnesses": {
+    "j": {
+      "index": 7,
+      "key": "327f3a3f802fcec6",
+      "word": "yoolshaled",
+      "pronunciation": "ˈjul.ʃəld",
+      "onset": [
+        "j"
+      ]
+    }
+  },
+  "affixes": {
+    "(none)": {
+      "words": 2017,
+      "i": 795,
+      "ng": 83
+    },
+    "ing": {
+      "words": 355,
+      "i": 449,
+      "ng": 361
+    },
+    "s": {
+      "words": 839,
+      "i": 391,
+      "ng": 37
+    },
+    "ed": {
+      "words": 394,
+      "i": 194,
+      "ng": 12
+    },
+    "ly": {
+      "words": 67,
+      "i": 15,
+      "ng": 4
+    },
+    "er": {
+      "words": 129,
+      "i": 37,
+      "ng": 2
+    },
+    "able": {
+      "words": 21,
+      "i": 7,
+      "ng": 1
+    },
+    "less": {
+      "words": 15,
+      "i": 4,
+      "ng": 0
+    },
+    "ness": {
+      "words": 27,
+      "i": 1,
+      "ng": 1
+    },
+    "al": {
+      "words": 27,
+      "i": 6,
+      "ng": 0
+    },
+    "ment": {
+      "words": 13,
+      "i": 5,
+      "ng": 0
+    },
+    "est": {
+      "words": 20,
+      "i": 29,
+      "ng": 0
+    },
+    "ive": {
+      "words": 13,
+      "i": 18,
+      "ng": 1
+    },
+    "ful": {
+      "words": 13,
+      "i": 3,
+      "ng": 1
+    },
+    "ous": {
+      "words": 8,
+      "i": 1,
+      "ng": 1
+    },
+    "ary": {
+      "words": 3,
+      "i": 6,
+      "ng": 0
+    },
+    "ist": {
+      "words": 6,
+      "i": 7,
+      "ng": 0
+    },
+    "ity": {
+      "words": 11,
+      "i": 12,
+      "ng": 1
+    },
+    "ize": {
+      "words": 7,
+      "i": 3,
+      "ng": 0
+    },
+    "ery": {
+      "words": 1,
+      "i": 2,
+      "ng": 0
+    },
+    "ism": {
+      "words": 7,
+      "i": 7,
+      "ng": 0
+    },
+    "ory": {
+      "words": 3,
+      "i": 1,
+      "ng": 0
+    },
+    "ian": {
+      "words": 1,
+      "i": 0,
+      "ng": 0
+    },
+    "ial": {
+      "words": 3,
+      "i": 1,
+      "ng": 0
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "population": "cmu-ordinary-surface-v1",
+  "spellingsHash": "9b61f2af444a2177d3cac89464d81e39970ef65a0fab54b3a18465a5dc6c5f3b",
+  "phonesHash": "8b19c3d1ae1de8ac6c963ab72e4cf4833941746c472d8dd47f4e70df43ae19ef",
+  "retained": 45904,
+  "oneNucleusHistogram": {
+    "1": 25,
+    "2": 61,
+    "3": 577,
+    "4": 1917,
+    "5": 2260,
+    "6": 1431,
+    "7": 496,
+    "8": 71,
+    "9": 8
+  },
+  "historicalBySylLen1": {
+    "count": 17011,
+    "stats": {
+      "mean": 4.9,
+      "median": 5,
+      "p10": 4,
+      "p90": 6
+    },
+    "byLen": {
+      "1": 26,
+      "2": 220,
+      "3": 1387,
+      "4": 4635,
+      "5": 5884,
+      "6": 3489,
+      "7": 1148,
+      "8": 201,
+      "9": 21
+    }
+  }
+}
