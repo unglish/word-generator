@@ -8,7 +8,9 @@
  */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { captureGoldenOutput, GOLDEN_FIXTURE_URL, serializeGoldenOutput } from "../src/test-support/golden-output.js";
+import { captureGoldenOutput, GOLDEN_ENGINES, serializeGoldenOutput } from "../src/test-support/golden-output.js";
 
-writeFileSync(GOLDEN_FIXTURE_URL, serializeGoldenOutput(captureGoldenOutput()));
-console.log(`Wrote ${fileURLToPath(GOLDEN_FIXTURE_URL)}`);
+for (const { id, fixture } of GOLDEN_ENGINES) {
+  writeFileSync(fixture, serializeGoldenOutput(captureGoldenOutput(id)));
+  console.log(`Wrote ${fileURLToPath(fixture)}`);
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { generateWords } from "./generate.js";
+import { createGenerator, createSeededRng, englishConfig } from "../index.js";
 import { readFileSync } from "fs";
 import { join } from "path";
 
@@ -23,6 +23,7 @@ import { join } from "path";
 //   3. Commit updated ngram-thresholds.json as part of the fix PR
 // ---------------------------------------------------------------------------
 
+const LEGACY_QUALITY = process.env.LEGACY_QUALITY === "1";
 const SEED = 42;
 const SAMPLE_SIZE = 200_000;
 const YIELD_EVERY = 10_000;
@@ -40,8 +41,10 @@ const CATASTROPHIC_MAX_BIGRAM_OVERREP = 25;
 const CATASTROPHIC_MAX_TRIGRAM_OVERREP = 25;
 
 interface Thresholds {
+  rootEngine: string;
   maxBigramOverRepresentation: number;
   maxTrigramOverRepresentation: number;
+  fittedTrigramLimits: Record<string, number>;
   minBigramRepresentation: number;
   reportOnlyUnderrepresentedBigrams?: string[];
   minTrigramRepresentation: number;
@@ -78,17 +81,19 @@ describe("N-gram quality gates", () => {
   let trigramTotal: number;
 
   it("generate sample", async () => {
-    const words = generateWords(SAMPLE_SIZE, { seed: SEED });
+    const rootEngine = LEGACY_QUALITY ? "legacy-weighted" : loadThresholds().rootEngine;
+    const { generateWord } = createGenerator({ ...englishConfig, rootEngine });
+    const rand = createSeededRng(SEED);
 
     bigramCounts = {};
     trigramCounts = {};
     bigramTotal = 0;
     trigramTotal = 0;
 
-    for (let w = 0; w < words.length; w++) {
+    for (let w = 0; w < SAMPLE_SIZE; w++) {
       if (w > 0 && w % YIELD_EVERY === 0) await yieldToEventLoop();
 
-      const text = words[w].written.clean.toLowerCase();
+      const text = generateWord({ rand }).written.clean.toLowerCase();
       for (let i = 0; i < text.length - 1; i++) {
         const bi = text.slice(i, i + 2);
         bigramCounts[bi] = (bigramCounts[bi] || 0) + 1;
@@ -139,31 +144,23 @@ describe("N-gram quality gates", () => {
     const thresholds = loadThresholds();
     const cmuFreq = loadCmuFreqs("ordinary/trigrams.json");
 
-    let worst = { ngram: "", ratio: 0 };
+    const defaultLimit = NGRAM_GATES_BLOCKING ? thresholds.maxTrigramOverRepresentation : CATASTROPHIC_MAX_TRIGRAM_OVERREP;
+    const limits: Record<string, number> = NGRAM_GATES_BLOCKING && !LEGACY_QUALITY ? thresholds.fittedTrigramLimits : {};
+    let worst = { ngram: "", ratio: 0, limit: defaultLimit };
 
     for (const [tri, count] of Object.entries(trigramCounts)) {
-      const sampleFreq = count / trigramTotal;
       const cmu = cmuFreq[tri];
       if (cmu && cmu > MIN_OVERREP_CMU_FREQ) {
-        const ratio = sampleFreq / cmu;
-        if (ratio > worst.ratio) worst = { ngram: tri, ratio };
+        const ratio = (count / trigramTotal) / cmu;
+        const limit = limits[tri] ?? defaultLimit;
+        // Each spelling must clear its own cap. The largest fraction is closest to failing.
+        if (ratio / limit > worst.ratio / worst.limit) worst = { ngram: tri, ratio, limit };
       }
     }
 
-    console.log(`Worst over-rep trigram: "${worst.ngram}" at ${worst.ratio.toFixed(3)}× (threshold: ${thresholds.maxTrigramOverRepresentation})`);
-
-    if (NGRAM_GATES_BLOCKING) {
-      expect(
-        worst.ratio,
-        `Trigram "${worst.ngram}" over-represented at ${worst.ratio.toFixed(3)}× vs CMU (threshold: ${thresholds.maxTrigramOverRepresentation}×)`
-      ).toBeLessThanOrEqual(thresholds.maxTrigramOverRepresentation);
-      return;
-    }
-
-    expect(
-      worst.ratio,
-      `Catastrophic trigram over-representation detected: "${worst.ngram}" at ${worst.ratio.toFixed(3)}×`
-    ).toBeLessThanOrEqual(CATASTROPHIC_MAX_TRIGRAM_OVERREP);
+    console.log(`Trigram closest to its cap: "${worst.ngram}" at ${worst.ratio.toFixed(3)}× (cap: ${worst.limit})`);
+    expect(worst.ratio, `Trigram "${worst.ngram}" over-representation`)
+      .toBeLessThanOrEqual(worst.limit);
   });
 
   // --- Under-representation gates ---

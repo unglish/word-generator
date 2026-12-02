@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { createSeededRng, generateWords } from "../index.js";
+import { createGenerator, createSeededRng, englishConfig } from "../index.js";
 import type { BaseSpellingTrace, SpellingPhone } from "../index.js";
 
 const CK_OR_K_NEIGHBOURS = new Set(["b", "d", "f", "g", "h", "m", "n", "p"]);
@@ -23,26 +23,29 @@ function surfaceSpellings(base: BaseSpellingTrace): Map<number, string> {
   return spellings;
 }
 
-describe("English contextual spelling (#501)", () => {
+describe.each([
+  { rootEngine: "legacy-weighted", minMedialShare: 0.2 },
+  { rootEngine: "joint-rime-onset", minMedialShare: 0.09 },
+])("English contextual spelling with $rootEngine (#501)", ({ rootEngine, minMedialShare }) => {
   const realized: Realization[] = [];
 
   beforeAll(() => {
+    const { generateWord } = createGenerator({ ...englishConfig, rootEngine });
     const rand = createSeededRng(20261123);
-    for (let batch = 0; batch < 40; batch++) {
-      for (const { trace, lexical } of generateWords(500, { rand, trace: true })) {
-        const base = trace!.baseSpelling!;
-        const surface = surfaceSpellings(base);
-        for (const unit of base.units) {
-          const phone = base.phones[unit.phoneIds[0]];
-          if (!TARGETS.has(phone.soundAtSpelling)) continue;
-          realized.push({
-            phone,
-            next: base.phones[phone.id + 1],
-            codaLength: lexical!.root[phone.syllableIndex].coda.length,
-            selected: unit.selected,
-            written: surface.get(unit.id),
-          });
-        }
+    for (let i = 0; i < 50_000; i++) {
+      const { trace, lexical } = generateWord({ rand, trace: true });
+      const base = trace!.baseSpelling!;
+      const surface = surfaceSpellings(base);
+      for (const unit of base.units) {
+        const phone = base.phones[unit.phoneIds[0]];
+        if (!TARGETS.has(phone.soundAtSpelling)) continue;
+        realized.push({
+          phone,
+          next: base.phones[phone.id + 1],
+          codaLength: lexical!.root[phone.syllableIndex].coda.length,
+          selected: unit.selected,
+          written: surface.get(unit.id),
+        });
       }
     }
   }, 2 * 60_000);
@@ -55,7 +58,8 @@ describe("English contextual spelling (#501)", () => {
       codaLength === 1 && CK_OR_K_NEIGHBOURS.has(next!.soundAtSpelling));
     const beforeT = medial.filter(({ next }) => next!.soundAtSpelling === "t");
     expect(medial.length).toBeGreaterThan(400);
-    expect(medial.filter(alternatives).length / medial.length).toBeGreaterThan(0.2);
+    // Fitted roots put fewer medial /k/ sounds before the consonants that favor ck or k.
+    expect(medial.filter(alternatives).length / medial.length).toBeGreaterThan(minMedialShare);
     expect(preferred.length).toBeGreaterThan(100);
     expect(preferred.filter(alternatives).length / preferred.length).toBeGreaterThan(0.6);
     expect(beforeT.length).toBeGreaterThan(100);

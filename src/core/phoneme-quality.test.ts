@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateWord } from "../index.js";
+import { createGenerator, englishConfig } from "../index.js";
 import { createSeededRng } from "../utils/random.js";
 import normalization from "../../data/cmu/phoneme-normalization.json";
 import references from "../../evaluation/corpus/stage-references.json";
@@ -9,6 +9,11 @@ import { computePhonemeQualityMetrics } from "./phoneme-quality.js";
 import { countNormalizedPhonemes } from "./phoneme-normalization.js";
 
 const { seed, sampleSize, minCommonBaselinePct } = thresholds;
+const legacy = process.env.LEGACY_QUALITY === "1";
+const rootEngine = legacy ? "legacy-weighted" : thresholds.rootEngine;
+const stageLimits = legacy ? thresholds.legacyWeighted : thresholds;
+// Run against the engine named by the calibration, including before a default switch.
+const { generateWord } = createGenerator({ ...englishConfig, rootEngine });
 
 function unstressedVowelShares(counts: Readonly<Record<string, number>>) {
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
@@ -51,7 +56,7 @@ describe("Lexicon stage quality", () => {
     }
     const { counts, losses } = countNormalizedPhonemes(sample(), normalization);
     const reference = references[stage];
-    const limits = thresholds[stage];
+    const limits = stageLimits[stage];
     const metrics = computePhonemeQualityMetrics(counts, reference.phonemes, minCommonBaselinePct);
     const [over] = metrics.topOverRepresented;
     const [under] = metrics.topUnderRepresented;
@@ -67,18 +72,18 @@ describe("Lexicon stage quality", () => {
 
     if (stage === "fullCmu") {
       expect(lengthTotalVariationPct(syllableCounts, references.fullCmu.syllables))
-        .toBeLessThanOrEqual(thresholds.fullCmu.maxFinishedSyllableTV);
+        .toBeLessThanOrEqual(stageLimits.fullCmu.maxFinishedSyllableTV);
       expect(meanSyllableGap(syllableCounts, references.fullCmu.syllables))
-        .toBeLessThanOrEqual(thresholds.fullCmu.maxFinishedMeanSyllableGap);
+        .toBeLessThanOrEqual(stageLimits.fullCmu.maxFinishedMeanSyllableGap);
     } else {
       expect(lengthTotalVariationPct(codaCounts, references.roots.finalCodaLengths))
-        .toBeLessThanOrEqual(thresholds.roots.maxRootFinalCodaTV);
+        .toBeLessThanOrEqual(stageLimits.roots.maxRootFinalCodaTV);
       const actual = unstressedVowelShares(unstressedNuclei);
       const target = unstressedVowelShares(cmuUnstressed);
       expect(Math.abs(actual.weak - target.weak), "unstressed schwa + KIT gap")
-        .toBeLessThanOrEqual(thresholds.roots.maxUnstressedWeakVowelGapPct);
+        .toBeLessThanOrEqual(stageLimits.roots.maxUnstressedWeakVowelGapPct);
       expect(Math.abs(actual.full - target.full), "unstressed non-rhotic full-vowel gap")
-        .toBeLessThanOrEqual(thresholds.roots.maxUnstressedFullVowelGapPct);
+        .toBeLessThanOrEqual(stageLimits.roots.maxUnstressedFullVowelGapPct);
     }
   }, 10 * 60_000);
 });

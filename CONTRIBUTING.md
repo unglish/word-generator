@@ -147,8 +147,10 @@ index to a particular word.
   every word takes exactly two.
 - **Exact output lives in one place.** `src/core/golden-output.test.ts` checks
   the first 40 words (spelling, hyphenation and pronunciation) of a
-  few seed/mode/morphology cases against `src/core/golden-output.json`, and each
-  case's `stageDraws`: every stage's draws on the words' first root attempt.
+  few seed/mode/morphology cases for each English engine. The legacy fixture is
+  `src/core/golden-output.json`, and the fitted fixture is
+  `src/core/golden-output.joint-rime-onset.json`. Each case also records every
+  stage’s draw count on the first root attempt.
   When a change is meant to alter output or how a stage draws, run
   `npm run golden:update` and review the fixture diff in the PR. A change that
   adds a draw to one stage moves only that stage's count, and the stages that

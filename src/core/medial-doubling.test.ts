@@ -5,6 +5,7 @@ import type { Word } from "../types.js";
 import type { GraphemeTrace } from "./trace.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 import { findExample, searchSeeds } from "../test-support/find-example.js";
+import { boostGraphemeForms } from "../test-support/grapheme-weights.js";
 import { stageCount, withoutStage, withStageDraws } from "../test-support/stage-stream-probe.js";
 
 const rule = "medialOnsetDoubling";
@@ -105,14 +106,18 @@ describe("root-internal consonant doubling (#517)", () => {
 
   it("leaves the slot alone after a hard-letter repair spends the doubling limit", () => {
     // With a limit of two, the same root doubles the slot after the repair.
-    const raisedLimit = createGenerator({ ...englishConfig, doubling: { ...englishDoubling(), maxPerWord: 2 } });
-    const options = { mode: "lexicon", morphology: false, trace: true } as const;
+    const policy = medialOnsetPolicy();
+    const doubling = { ...englishDoubling(), medialOnset: { ...policy, probability: { ...policy.probability, three: 100 } } };
+    const config = boostGraphemeForms({ ...englishConfig, doubling }, "k", ["c"], 50);
+    const ordinaryLimit = createGenerator(config);
+    const raisedLimit = createGenerator({ ...config, doubling: { ...doubling, maxPerWord: 2 } });
+    const options = { mode: "lexicon", syllableCount: 3, morphology: false, trace: true } as const;
     const { word, raised } = searchSeeds({
       property: "a hard-c repair before a medial onset doubled only under a raised limit", limit: 15_000,
     }, seed => {
       const raised = raisedLimit.generateWord({ ...options, seed });
       if (!hasEdit(raised, rule) || !isHardCRepair(raised)) return undefined;
-      const word = generateWord({ ...options, seed });
+      const word = ordinaryLimit.generateWord({ ...options, seed });
       return isHardCRepair(word) ? { word, raised } : undefined;
     });
 

@@ -98,8 +98,10 @@ describe("rhotic vowel + /r/ (#410)", () => {
   });
 
   it("finds an /ɚ r/ root in the unconstrained generator, and English avoids it at that seed", () => {
-    const unconstrained = createGenerator(withoutRhoticRRule());
-    const english = createGenerator(englishConfig);
+    // The weighted engine can propose an internal /ɚr/ rime with the ban removed.
+    // The fitted dictionary has no such rime to draw even without the ban.
+    const unconstrained = createGenerator({ ...withoutRhoticRRule(), rootEngine: "legacy-weighted" });
+    const english = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
     for (const kind of ["coda", "onset"] as const) {
       const example = findExample(word => rhoticR(word.syllables).includes(kind), {
         property: `a rhotic vowel followed by /r/ in the ${kind}`,
@@ -155,8 +157,9 @@ describe("rhotic vowel + /r/ (#410)", () => {
     const fixed = shares(sample(englishConfig));
     const before = shares(sample(withoutRhoticRRule()));
 
-    // Before the fix, about 1.2% of roots had the sequence.
-    expect(before.hits / count).toBeGreaterThan(0.005);
+    // This is a positive control for the configured ban. Engines propose
+    // different numbers of rhotic vowel + /r/ pairs from their source tables.
+    expect(before.hits).toBeGreaterThan(0);
     console.log(`  root /ɚ r/: ${before.hits} -> ${fixed.hits} of ${count}; rhotic share ${before.rhotic.toFixed(4)} -> ${fixed.rhotic.toFixed(4)}; r share ${before.r.toFixed(4)} -> ${fixed.r.toFixed(4)}`);
     expect(fixed.hits).toBe(0);
     // /ɚ/ is chosen before its coda and the following onset, so its rate holds.

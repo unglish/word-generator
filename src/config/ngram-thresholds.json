@@ -1,6 +1,8 @@
 {
+  "rootEngine": "joint-rime-onset",
   "maxBigramOverRepresentation": 4.01,
   "maxTrigramOverRepresentation": 2.82,
+  "fittedTrigramLimits": { "ans": 4.04, "ses": 3.16 },
   "minBigramRepresentation": 0.0112,
   "reportOnlyUnderrepresentedBigrams": ["cc", "tz"],
   "minTrigramRepresentation": 0.0062,
@@ -8,7 +10,7 @@
   "minTrigramBaselineFreq": 0.0005,
   "sampleSize": 200000,
   "reference": "cmu-scowl60-ordinary-v1",
-  "lastUpdated": "2026-11-24",
+  "lastUpdated": "2026-12-02",
   "history": [
     {
       "date": "2026-02-16",
@@ -65,6 +67,10 @@
     {
       "date": "2026-11-24",
       "note": "Moved spelling counts to CMU × SCOWL size 60. Across the five calibration seeds the largest common bigram/trigram ratios were 3.6428 and 2.5632 (rounded up), and the lowest blocking bigram ratio was 0.01253. Applied the existing ten-percent margins. The opt-in underrepresented trigram check still flags missing patterns."
+    },
+    {
+      "date": "2026-12-02",
+      "note": "The fitted English engine has individual upper limits for ans and ses. Each uses the largest ratio over the five calibration seeds plus the standard ten-percent margin. The common ceiling applies elsewhere."
     }
   ],
   "_comment": "Quality ratchet: after each tuning fix, re-run 5× analysis (seeds 42/123/456/789/1337), update thresholds to new max + 10% margin (over-rep) or new min - 10% margin (under-rep), commit as part of fix PR."

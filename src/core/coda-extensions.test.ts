@@ -3,7 +3,7 @@ import { findExample } from "../test-support/find-example.js";
 import { englishConfig } from "../config/english.js";
 import { lexiconReference } from "../config/lexicon-reference.js";
 import type { CodaConstraints, LanguageConfig } from "../config/language.js";
-import { createGenerator, generateWords } from "../index.js";
+import { createGenerator, createSeededRng, generateWords } from "../index.js";
 
 interface Fixture {
   coda: string[];
@@ -34,6 +34,8 @@ function extensionGenerator(fixture: Fixture) {
   const emptyOnset: [number, number][] = [[0, 1]];
   const config: LanguageConfig = {
     ...englishConfig,
+    // Coda extension proposals belong to the incremental weighted engine.
+    rootEngine: "legacy-weighted",
     phonemes: [...englishConfig.phonemes, ...codaPhonemes],
     phonemeMaps: {
       ...englishConfig.phonemeMaps,
@@ -106,6 +108,8 @@ describe("audited lexicon root-final codas", () => {
     const two = { 1: { 3: [[2, 1]] as const } };
     const config: LanguageConfig = {
       ...englishConfig,
+      // This fixture restricts the weighted engine’s audited draw pool.
+      rootEngine: "legacy-weighted",
       phonemeLengthWeights: { ...englishConfig.phonemeLengthWeights, lexicon: [[3, 1]] },
       phonemeToSyllableWeights: { ...englishConfig.phonemeToSyllableWeights, lexicon: { 3: [[1, 1]] } },
       invalidClusters: { ...englishConfig.invalidClusters, coda: ["nt"] },
@@ -153,7 +157,8 @@ describe("audited lexicon root-final codas", () => {
   });
 });
 
-describe("coda extensions preserve configured legality", () => {
+describe("legacy coda extensions preserve configured legality", () => {
+  const legacy = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
   it("rejects /s/ → /ss/ even with a 100% final-s probability", () => {
     const word = wordFor({ coda: ["s"], clusters: [["s", "s"]], finalS: 100 });
     expect(word.syllables[0].coda.map(phoneme => phoneme.sound)).toEqual(["s"]);
@@ -310,10 +315,11 @@ describe("coda extensions preserve configured legality", () => {
   });
 
   it("keeps root-stage codas duplicate-free with default morphology and root-only budgets", { timeout: 30_000 }, () => {
-    const words = generateWords(30_000, { seed: 1, mode: "text", trace: true });
+    const rand = createSeededRng(1);
     let affixed = 0;
     let rejections = 0;
-    for (const word of words) {
+    for (let i = 0; i < 30_000; i++) {
+      const word = legacy.generateWord({ rand, mode: "text", trace: true });
       const generated = word.trace!.stages.find(stage => stage.name === "generateSyllables")!;
       for (const syllable of generated.after) {
         for (let i = 1; i < syllable.coda.length; i++) expect(syllable.coda[i]).not.toBe(syllable.coda[i - 1]);
@@ -326,10 +332,11 @@ describe("coda extensions preserve configured legality", () => {
   });
 
   it("produces no adjacent duplicate coda phones in a 20,000-word bare text stream", { timeout: 30_000 }, () => {
-    const words = generateWords(20_000, { seed: 20260926, morphology: false, trace: true, mode: "text" });
+    const rand = createSeededRng(20260926);
     let extensions = 0;
     let rejectedRepeats = 0;
-    for (const word of words) {
+    for (let i = 0; i < 20_000; i++) {
+      const word = legacy.generateWord({ rand, morphology: false, trace: true, mode: "text" });
       for (const syllable of word.syllables) {
         for (let i = 1; i < syllable.coda.length; i++) expect(syllable.coda[i].sound).not.toBe(syllable.coda[i - 1].sound);
       }

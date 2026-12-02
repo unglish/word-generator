@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, generateWord, generateWords } from "../index.js";
 import { englishConfig } from "../config/english.js";
-import { buildGraphemeMaps } from "../elements/graphemes/index.js";
+import { boostGraphemeForms } from "../test-support/grapheme-weights.js";
 import type { Word } from "../types.js";
 import { findExample, type WordSource } from "../test-support/find-example.js";
 
@@ -89,14 +89,6 @@ describe("closed-syllable /eɪ/ ae (#459 follow-up)", () => {
     expect(hasRule(word, "ae-before-e-coda"), word.written.clean).toBe(true);
   });
 
-  // Rare codas, reached by boosting one coda spelling in a test generator.
-  function withBoostedCoda(phoneme: string, form: string) {
-    const graphemes = englishConfig.graphemes.map((g) =>
-      g.phoneme === phoneme && g.form === form ? { ...g, frequency: g.frequency * 200 } : g,
-    );
-    return createGenerator({ ...englishConfig, graphemes, graphemeMaps: buildGraphemeMaps(graphemes).graphemeMaps });
-  }
-
   function beforeCoda(form: string) {
     return (w: Word, ae: ClosedAe) => {
       const coda = w.trace!.graphemeSelections.filter(
@@ -108,10 +100,12 @@ describe("closed-syllable /eɪ/ ae (#459 follow-up)", () => {
 
   // /ʃ/ ssi ends in a vowel letter, so magic-e cannot split it: ai.
   it("spells closed ae before an ssi coda as aissi", () => {
+    // The English fitting table has no /eɪ ʃ/ rime. The weighted engine supplies it to the shared writer.
+    const config = boostGraphemeForms({ ...englishConfig, rootEngine: "legacy-weighted" }, "ʃ", ["ssi"], 200);
     const { word, syllableIndex } = findClosedAe(
       beforeCoda("ssi"),
       "a closed ae before an ssi coda",
-      withBoostedCoda("ʃ", "ssi"),
+      createGenerator(config),
       40_000,
     );
     const letters = spelledSyllable(word, syllableIndex);

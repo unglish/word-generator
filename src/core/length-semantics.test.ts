@@ -100,7 +100,8 @@ describe("letterLengthRelaxedAfter configuration", () => {
     }, {
       generator: baseline,
       property: "an exact match that follows a two-letter rejection before the schedule opens",
-      limit: 100,
+      // The fitted engine first proposes this particular four-retry path at seed 957.
+      limit: 2_000,
       options: { syllableCount: 1, morphology: false },
     });
     expect(generatorWithLengthRules({}).generateWord(options).trace!.selection).toEqual(word.trace!.selection);

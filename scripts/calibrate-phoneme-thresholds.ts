@@ -6,7 +6,7 @@
  * at the worst observed value widened by k sample standard deviations. Inventory
  * coverage remains fixed at zero; violating runs cannot produce proposals.
  *
- *   npm run calibrate:phonemes -- [--stage roots|fullCmu] [--seeds 42,7,...] [--count 30] [--k 3] [--jobs 8] [--output file.json]
+ *   npm run calibrate:phonemes -- [--stage roots|fullCmu] [--seeds 42,7,...] [--root-engine joint-rime-onset] [--count 30] [--k 3] [--jobs 8] [--output file.json]
  *
  * Default seeds are 42 plus seeds whose Mulberry32 streams start evenly spaced
  * around the 2^32 cycle, so no two runs share a stretch of the caller's stream
@@ -21,7 +21,6 @@ import { cpus } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { generateWord } from "../src/index.js";
 import { lengthTotalVariationPct, meanSyllableGap } from "../src/core/stage-quality.js";
 import { countNormalizedPhonemes, type PhonemeNormalization } from "../src/core/phoneme-normalization.js";
 import { computePhonemeQualityMetrics } from "../src/core/phoneme-quality.js";
@@ -54,8 +53,11 @@ function loadJson<T>(path: string): T {
   return JSON.parse(readFileSync(path, "utf8")) as T;
 }
 
-async function measureSeed(seed: number, thresholds: Thresholds, stage: Stage, generatorRoot: string, referencePath: string): Promise<SeedResult> {
-  const api: { generateWord: typeof generateWord } = await import(pathToFileURL(join(generatorRoot, "src/index.ts")).href);
+async function measureSeed(seed: number, thresholds: Thresholds, stage: Stage, generatorRoot: string, referencePath: string, rootEngine?: string): Promise<SeedResult> {
+  const api: typeof import("../src/index.js") = await import(pathToFileURL(join(generatorRoot, "src/index.ts")).href);
+  const { generateWord } = rootEngine
+    ? api.createGenerator({ ...api.englishConfig, rootEngine })
+    : api;
   const normalization = loadJson<PhonemeNormalization>(join(REPO_ROOT, "data", "cmu", "phoneme-normalization.json"));
   const reference = loadJson<{
     roots: { phonemes: Record<string, number>; finalCodaLengths: Record<string, number> };
@@ -76,7 +78,7 @@ async function measureSeed(seed: number, thresholds: Thresholds, stage: Stage, g
   const finalCodaLengths: Record<string, number> = {};
   function* words() {
     for (let i = 0; i < thresholds.sampleSize; i++) {
-      const word = api.generateWord({ rand, mode: "lexicon", morphology: stage === "fullCmu" });
+      const word = generateWord({ rand, mode: "lexicon", morphology: stage === "fullCmu" });
       const length = word.syllables.length;
       syllables[length] = (syllables[length] ?? 0) + 1;
       if (stage === "roots") {
@@ -150,10 +152,12 @@ function findOverlaps(runs: Array<Pick<SeedResult, "seed" | "draws">>): string[]
   return overlaps;
 }
 
-function runWorker(seed: number, stage: Stage, generatorRoot: string, referencePath: string): Promise<SeedResult> {
+function runWorker(seed: number, stage: Stage, generatorRoot: string, referencePath: string, rootEngine?: string): Promise<SeedResult> {
   return new Promise((resolve, reject) => {
     const script = fileURLToPath(import.meta.url);
-    const child = spawn(process.execPath, [...process.execArgv, script, "--worker-seed", String(seed), "--stage", stage, "--generator-root", generatorRoot, "--reference", referencePath], {
+    const args = [...process.execArgv, script, "--worker-seed", String(seed), "--stage", stage, "--generator-root", generatorRoot, "--reference", referencePath];
+    if (rootEngine) args.push("--root-engine", rootEngine);
+    const child = spawn(process.execPath, args, {
       stdio: ["ignore", "pipe", "inherit"],
     });
     let stdout = "";
@@ -228,6 +232,7 @@ async function main() {
     options: {
       stage: { type: "string", default: "roots" },
       "generator-root": { type: "string", default: REPO_ROOT },
+      "root-engine": { type: "string" },
       reference: { type: "string", default: join(REPO_ROOT, "evaluation", "corpus", "stage-references.json") },
       seeds: { type: "string" },
       count: { type: "string", default: "30" },
@@ -238,16 +243,20 @@ async function main() {
     },
   });
   const stage = values.stage;
+  const rootEngine = values["root-engine"];
+  if (rootEngine !== undefined && !rootEngine.trim()) throw new Error("--root-engine must name an engine.");
   const generatorRoot = resolve(values["generator-root"] ?? REPO_ROOT);
   const referencePath = resolve(values.reference ?? join(REPO_ROOT, "evaluation", "corpus", "stage-references.json"));
   if (stage !== "roots" && stage !== "fullCmu") throw new Error("--stage must be roots or fullCmu.");
-  const limits = loadJson<{ sampleSize: number; seed: number; minCommonBaselinePct: number } &
-    Record<Stage, Record<string, number>>>(THRESHOLDS_PATH);
-  const thresholds = { ...limits[stage], sampleSize: limits.sampleSize, seed: limits.seed,
+  type StageLimits = Record<Stage, Record<string, number>>;
+  const limits = loadJson<{ sampleSize: number; seed: number; minCommonBaselinePct: number; legacyWeighted: StageLimits } &
+    StageLimits>(THRESHOLDS_PATH);
+  const selectedLimits = rootEngine === "legacy-weighted" ? limits.legacyWeighted : limits;
+  const thresholds = { ...selectedLimits[stage], sampleSize: limits.sampleSize, seed: limits.seed,
     minCommonBaselinePct: limits.minCommonBaselinePct, maxGeneratedOnlyMassPct: 0, maxCmuOnlyKeyCount: 0 };
 
   if (values["worker-seed"] !== undefined) {
-    process.stdout.write(JSON.stringify(await measureSeed(Number(values["worker-seed"]), thresholds, stage, generatorRoot, referencePath)));
+    process.stdout.write(JSON.stringify(await measureSeed(Number(values["worker-seed"]), thresholds, stage, generatorRoot, referencePath, rootEngine)));
     return;
   }
 
@@ -265,14 +274,14 @@ async function main() {
   }
 
   process.stderr.write(`Measuring ${seeds.length} seeds × ${thresholds.sampleSize} words with ${jobs} jobs\n`);
-  const results = await mapConcurrent(seeds, jobs, seed => runWorker(seed, stage, generatorRoot, referencePath));
+  const results = await mapConcurrent(seeds, jobs, seed => runWorker(seed, stage, generatorRoot, referencePath, rootEngine));
 
   const overlaps = findOverlaps(results);
   if (overlaps.length > 0) throw new Error(`Overlapping RNG streams:\n${overlaps.join("\n")}`);
 
   const proposals = printReport(results, thresholds, k, stage);
   if (values.output) {
-    writeFileSync(values.output, `${JSON.stringify({ stage, sampleSize: thresholds.sampleSize, k, results, proposals }, null, 2)}\n`);
+    writeFileSync(values.output, `${JSON.stringify({ stage, rootEngine, sampleSize: thresholds.sampleSize, k, results, proposals }, null, 2)}\n`);
   }
 }
 

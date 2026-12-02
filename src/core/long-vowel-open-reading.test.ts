@@ -376,7 +376,7 @@ describe("long-vowel single letters read long (#470)", () => {
 
   it("never splits /i:/ ie with magic-e, and keeps closed /i:/ ie to English codas (shriek, chief, field)", () => {
     let closedIi = 0;
-    for (const w of generateWords(4_000, { seed: 4705, trace: true })) {
+    for (const w of generateWords(10_000, { seed: 4705, trace: true })) {
       for (const r of w.trace!.repairs) {
         if (r.rule !== "spellingRule:magic-e") continue;
         expect(repairedNucleusIs(w, r.detail, ["i:"]), w.written.clean).toBe(false);

@@ -27,7 +27,7 @@ const FITTED_ENGINES = [
   VOWEL_NEIGHBOR_ENGINE_ID,
   JOINT_RIME_ENGINE_ID,
   JOINT_RIME_ONSET_ENGINE_ID,
-].filter((id) => listRootEngines().includes(id));
+];
 /** Max abs error between runtime X4 and independent fit-estimate.ts. */
 const X4_MAX_ABS_ERROR = 1e-12;
 
@@ -84,12 +84,9 @@ function offlineFitEstimateDistribution(context: string): Map<string, number> {
 }
 
 describe("fitted E3 engines", () => {
-  it("registers fitted engines without changing the default", () => {
+  it("registers all fitted engines", () => {
     const registered = listRootEngines();
     for (const id of FITTED_ENGINES) expect(registered).toContain(id);
-    const { generateWord } = createGenerator(englishConfig);
-    expect(generateWord({ seed: 555_100, morphology: false, trace: true }).trace?.engine)
-      .toBe("legacy-weighted");
   });
 
   for (const engine of FITTED_ENGINES) {
@@ -153,25 +150,8 @@ describe("fitted engines share variety final-coda legality", () => {
       expect(banned.pronunciation.endsWith("ns")).toBe(false);
     }
     // Legacy already refused /ns/ for these seeds under the custom ban.
-    const legacy = createGenerator(config).generateWord({ ...mono, seed: 67 });
+    const legacy = createGenerator({ ...config, rootEngine: "legacy-weighted" }).generateWord({ ...mono, seed: 67 });
     expect(legacy.syllables[0]?.coda.map((p) => p.sound)).not.toEqual(["n", "s"]);
-  });
-
-  it("keeps default legacy-weighted outputs unchanged for spot seeds", () => {
-    for (const seed of [1, 42, 99, 2510, 13083]) {
-      const a = createGenerator(englishConfig).generateWord({
-        seed,
-        morphology: false,
-        mode: "lexicon",
-      });
-      const b = createGenerator({
-        ...englishConfig,
-        rootEngine: "legacy-weighted",
-      }).generateWord({ seed, morphology: false, mode: "lexicon" });
-      expect(a.written.clean).toBe(b.written.clean);
-      expect(a.pronunciation).toBe(b.pronunciation);
-      expect(a.trace?.engine ?? "legacy-weighted").toBe("legacy-weighted");
-    }
   });
 
   it("rejects /str/ when onset /st/ is hard-banned (seed 21)", () => {
@@ -556,8 +536,8 @@ describe("D3 onset neighbour after adjustBoundary", () => {
 });
 
 describe("rime survival root alignment (seed 96)", () => {
-  it("scores prefixed seed 96 against the root span, not the prefix", () => {
-    const { generateWord } = createGenerator(englishConfig);
+  it("scores prefixed legacy seed 96 against the root span, not the prefix", () => {
+    const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
     const word = generateWord({ seed: 96, morphology: true, trace: true, mode: "lexicon" });
     expect(word.written.clean.startsWith("pre")).toBe(true);
     expect(word.trace?.morphology?.prefix).toBe("pre");
@@ -585,8 +565,8 @@ describe("rime survival root alignment (seed 96)", () => {
 });
 
 describe("pre-boundary survival snapshot (seed 17)", () => {
-  it("engineDraws keeps /pt/ before sspBoundaryDrop shortens generateSyllables to /p/", () => {
-    const { generateWord } = createGenerator(englishConfig);
+  it("legacy engineDraws keeps /pt/ before sspBoundaryDrop shortens generateSyllables to /p/", () => {
+    const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
     const word = generateWord({ seed: 17, morphology: true, trace: true, mode: "lexicon" });
     expect(word.written.clean).toBe("frapyas");
     const draws = word.trace!.stages!.find((s) => s.name === "engineDraws")!.after;

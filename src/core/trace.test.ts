@@ -276,7 +276,8 @@ describe("trace pipeline", () => {
     expect(sawRising).toBe(true);
   });
 
-  it("traces final-s extension", () => {
+  it("traces final-s extension in the legacy engine", () => {
+    const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
     let found = false;
     for (let s = 0; s < 500; s++) {
       const w = generateWord({ seed: s, trace: true, morphology: false, mode: "text" });
@@ -293,7 +294,8 @@ describe("trace pipeline", () => {
     expect(found).toBe(true);
   });
 
-  it("traces nasal+stop extension", () => {
+  it("traces nasal+stop extension in the legacy engine", () => {
+    const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
     let found = false;
     for (let s = 0; s < 2000; s++) {
       const w = generateWord({ seed: s, trace: true, morphology: false, mode: "text" });
@@ -379,9 +381,10 @@ describe("trace pipeline", () => {
     expect(typeof payload.targetPhoneme).toBe("string");
   });
 
-  it("post-vowel glide policy controls root glide transitions deterministically", () => {
+  it.each(["legacy-weighted", "joint-rime-onset"])("%s post-vowel glide policy controls root glide transitions", (rootEngine) => {
     const zeroGlideGenerator = createGenerator({
       ...englishConfig,
+      rootEngine,
       hiatusPolicy: {
         ...englishConfig.hiatusPolicy!,
         postVowelGlideMultiplier: 0,
@@ -389,6 +392,7 @@ describe("trace pipeline", () => {
     });
     const baselineGenerator = createGenerator({
       ...englishConfig,
+      rootEngine,
       hiatusPolicy: {
         ...englishConfig.hiatusPolicy!,
         postVowelGlideMultiplier: 0.08,

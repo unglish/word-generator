@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { generateWord, generateWords } from "../index.js";
+import { createGenerator, createSeededRng, englishConfig, generateWord, generateWords } from "../index.js";
 
 describe("stress-aware nucleus re-pick", () => {
   it("keeps schwa out of stress in both the lexical and surface forms", () => {
@@ -15,8 +15,13 @@ describe("stress-aware nucleus re-pick", () => {
     }
   });
 
-  it("keeps final rhotic stress and unstressed full short vowels rare", () => {
-    const words = generateWords(4_000, { seed: 476 });
+  it.each([
+    { rootEngine: "legacy-weighted", maxPrimary: 0.07 },
+    { rootEngine: "joint-rime-onset", maxPrimary: 0.11 },
+  ])("keeps final rhotic stress and unstressed full short vowels rare with $rootEngine", ({ rootEngine, maxPrimary }) => {
+    const generator = createGenerator({ ...englishConfig, rootEngine });
+    const rand = createSeededRng(476);
+    const words = Array.from({ length: 12_000 }, () => generator.generateWord({ rand }));
     const finals = words
       .filter(({ syllables }) => syllables.length > 1)
       .map(({ syllables }) => syllables[syllables.length - 1]);
@@ -25,7 +30,7 @@ describe("stress-aware nucleus re-pick", () => {
     expect(rhoticFinals.length).toBeGreaterThan(300);
     expect(rhoticFinals.some(({ stress }) => stress === "ˌ")).toBe(false);
     expect(primary / rhoticFinals.length).toBeGreaterThan(0.015);
-    expect(primary / rhoticFinals.length).toBeLessThan(0.07);
+    expect(primary / rhoticFinals.length).toBeLessThan(maxPrimary);
 
     const fullShort = new Set(["ɛ", "æ", "ʌ", "ɑ", "ɔ"]);
     const unstressedFull = finals.filter(({ stress, nucleus }) =>

@@ -17,6 +17,8 @@ function fixedShape(nuclei: Phoneme[], onset: number, coda: number, syllables = 
   const singleton = (length: number): [number, number][] => [[length, 1]];
   return {
     ...englishConfig,
+    // This inventory uses per-position weights to force the repair input.
+    rootEngine: "legacy-weighted",
     phonemes,
     phonemeMaps: { ...englishConfig.phonemeMaps, nucleus: new Map(nuclei.map(p => [p.sound, [p]])) },
     gapSpellings: [],
@@ -40,14 +42,18 @@ describe("literal nucleus edges", () => {
     { syllableCount: 1, limit: 3000 },
     { syllableCount: 2, limit: 1000 },
   ])("generates a closed final FOOT rime in $syllableCount-syllable words", ({ syllableCount, limit }) => {
-    const generatedFinal = (word: Word) => word.trace!.stages.find(stage => stage.name === "generateSyllables")!.after.at(-1)!;
-    const { word } = findExample(word => generatedFinal(word).nucleus.join() === "ʊ" && generatedFinal(word).coda.length > 0, {
-      property: `a generated closed final FOOT rime in a ${syllableCount}-syllable word`, limit, options: { syllableCount, morphology: false },
+    const positionRepair = (word: Word) => word.trace!.stages.find(stage => stage.name === "repairNucleusWordPositions")!;
+    const { word } = findExample(word => {
+      const before = positionRepair(word).before.at(-1)!;
+      return before.nucleus.join() === "ʊ" && before.coda.length > 0;
+    }, {
+      property: `a closed final FOOT before the position repair in a ${syllableCount}-syllable word`, limit, options: { syllableCount, morphology: false },
     });
-    // A closed final FOOT is legal, so the position repair leaves it in place.
-    expect(word.syllables.at(-1)!.nucleus[0].sound).toBe("ʊ");
-    expect(word.syllables.at(-1)!.coda.length).toBeGreaterThan(0);
-    expect(word.trace!.repairs).not.toContainEqual(expect.objectContaining({ rule: "repairNucleusWordPositions", before: "ʊ" }));
+    // The position repair retains a closed FOOT. Later surface reduction can
+    // still turn an unstressed FOOT into schwa.
+    const repair = positionRepair(word);
+    expect(repair.after.at(-1)).toEqual(repair.before.at(-1));
+    expect(repair.after.at(-1)!.nucleus).toEqual(["ʊ"]);
   });
 
   it("retains legacy custom endWord restrictions when the override is absent", () => {

@@ -138,12 +138,13 @@ function expectedRoot({ base, suffix, final }: DoublingCase): string {
   return base + letter;
 }
 
-/** The English config with every word taking one suffix. */
+/** Force the final /z/ and suffix contexts that exercise the shared doubling rule. */
 function generatorWithSuffix(written: string) {
   const morphology = englishConfig.morphology!;
   const suffixed = { bare: 0, prefixed: 0, suffixed: 100, both: 0 };
   return createGenerator({
     ...englishConfig,
+    codaConstraints: { ...englishConfig.codaConstraints, allowedFinal: ["z"] },
     morphology: {
       ...morphology,
       suffixes: morphology.suffixes.filter(affix => affix.written === written),

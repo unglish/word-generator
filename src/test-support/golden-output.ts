@@ -1,8 +1,8 @@
 /**
- * The one place exact generated output is pinned.
+ * Golden outputs for the current and previous English root engines.
  *
- * `src/core/golden-output.test.ts` compares a fresh capture with the committed
- * fixture; `npm run golden:update` rewrites the fixture. Any change to how a
+ * `src/core/golden-output.test.ts` compares a fresh capture with its committed
+ * fixture; `npm run golden:update` rewrites both fixtures. Any change to how a
  * stage draws, to the stream derivation or to weighting is expected to change
  * it: review the diff and regenerate deliberately.
  *
@@ -18,12 +18,15 @@
  *
  * Not part of the published build (excluded in tsconfig.json).
  */
-import { generateWords } from "../index.js";
+import { createGenerator, createSeededRng, englishConfig, type WordGenerator } from "../index.js";
 import { ATTEMPT_STAGES, WORD_STAGES, type Stage } from "../core/stage-streams.js";
 import type { GenerationMode } from "../types.js";
 import { attemptStageCount, stageCount, withStageDraws } from "./stage-stream-probe.js";
 
-export const GOLDEN_FIXTURE_URL = new URL("../core/golden-output.json", import.meta.url);
+export const GOLDEN_ENGINES = [
+  { id: "legacy-weighted", fixture: new URL("../core/golden-output.json", import.meta.url) },
+  { id: "joint-rime-onset", fixture: new URL("../core/golden-output.joint-rime-onset.json", import.meta.url) },
+] as const;
 export const GOLDEN_UPDATE_COMMAND = "npm run golden:update";
 export const GOLDEN_WORDS_PER_CASE = 40;
 
@@ -59,9 +62,10 @@ export interface GoldenOutput {
   cases: GoldenCaseOutput[];
 }
 
-function captureCase(golden: GoldenCase): GoldenCaseOutput {
-  const { value, draws } = withStageDraws(() =>
-    generateWords(GOLDEN_WORDS_PER_CASE, { seed: golden.seed, mode: golden.mode, morphology: golden.morphology }));
+function captureCase(golden: GoldenCase, generateWord: WordGenerator["generateWord"]): GoldenCaseOutput {
+  const rand = createSeededRng(golden.seed);
+  const { value, draws } = withStageDraws(() => Array.from({ length: GOLDEN_WORDS_PER_CASE }, () =>
+    generateWord({ rand, mode: golden.mode, morphology: golden.morphology })));
   const stageDraws: Partial<Record<Stage, number>> = {};
   const counts: Array<[Stage, number]> = [
     ...WORD_STAGES.map((stage): [Stage, number] => [stage, stageCount(draws, stage)]),
@@ -72,8 +76,10 @@ function captureCase(golden: GoldenCase): GoldenCaseOutput {
   return { ...golden, stageDraws, words };
 }
 
-export function captureGoldenOutput(): GoldenOutput {
-  return { regenerate: GOLDEN_UPDATE_COMMAND, wordsPerCase: GOLDEN_WORDS_PER_CASE, cases: GOLDEN_CASES.map(captureCase) };
+export function captureGoldenOutput(rootEngine: (typeof GOLDEN_ENGINES)[number]["id"]): GoldenOutput {
+  const { generateWord } = createGenerator({ ...englishConfig, rootEngine });
+  const cases = GOLDEN_CASES.map(golden => captureCase(golden, generateWord));
+  return { regenerate: GOLDEN_UPDATE_COMMAND, wordsPerCase: GOLDEN_WORDS_PER_CASE, cases };
 }
 
 /** JSON with one word per line, so fixture diffs read word by word. */
