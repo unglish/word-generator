@@ -2,6 +2,7 @@
  * Public-API regressions for the S2 engine contract (#575 review).
  */
 import { describe, expect, it } from "vitest";
+import { findExample } from "../test-support/find-example.js";
 import {
   createGenerator,
   englishConfig,
@@ -38,17 +39,12 @@ function withFinalCodaWeight(key: string, weight: number): LanguageConfig {
 
 describe("engine contract (#575)", () => {
   it("honours a custom zero final-coda weight through the public API", () => {
-    const { generateWord } = createGenerator(withFinalCodaWeight("n,d", 0));
-    const word = generateWord({
-      seed: 51,
-      mode: "lexicon",
-      morphology: false,
-      syllableCount: 1,
-      trace: true,
+    const { options } = findExample(word => word.syllables[0].coda.map(phone => phone.sound).join(",") === "n,d", {
+      property: "a root ending in /nd/ before applying a zero weight",
+      limit: 1_000, options: { mode: "lexicon", morphology: false, syllableCount: 1 },
     });
-    expect(word.written.clean).toBe("nence");
-    expect(word.pronunciation).toBe("nɛns");
-    expect(word.syllables[0]?.coda.map((p) => p.sound)).not.toEqual(["n", "d"]);
+    const word = createGenerator(withFinalCodaWeight("n,d", 0)).generateWord(options);
+    expect(word.syllables[0].coda.map(phone => phone.sound)).not.toEqual(["n", "d"]);
   });
 
   it("honours a custom below-threshold onset weight through the public API", () => {
@@ -87,20 +83,14 @@ describe("engine contract (#575)", () => {
         },
       },
     };
-    const { generateWord } = createGenerator(config);
-    const word = generateWord({
-      seed: 284,
-      mode: "lexicon",
-      morphology: false,
-      syllableCount: 1,
-      trace: true,
+    const generator = createGenerator(config);
+    findExample(word => word.syllables[0].onset.map(phone => phone.sound).join(",") === "s,t,r", {
+      property: "the explicitly allowed /str/ onset", generator, limit: 2_000,
+      options: { mode: "lexicon", morphology: false, syllableCount: 1 },
     });
-    expect(word.written.clean).toBe("string");
-    expect(word.pronunciation).toBe("strɛŋ");
-    expect(word.syllables[0]?.onset.map((p) => p.sound)).toEqual(["s", "t", "r"]);
 
     for (let seed = 0; seed < 200; seed++) {
-      const sample = generateWord({
+      const sample = generator.generateWord({
         seed,
         mode: "lexicon",
         morphology: false,
@@ -128,19 +118,12 @@ describe("engine contract (#575)", () => {
         (coda.final?.["n,s"] ?? 0) >= 0.01,
     ).toBe(true);
 
-    const { generateWord } = createGenerator(config);
-    const word = generateWord({
-      seed: 19,
-      mode: "lexicon",
-      morphology: false,
-      syllableCount: 1,
-      trace: true,
+    const { options } = findExample(word => word.syllables[0].coda.map(phone => phone.sound).join(",") === "n,s", {
+      property: "a root ending in /ns/ before applying an equal-length ban",
+      limit: 1_000, options: { mode: "lexicon", morphology: false, syllableCount: 1 },
     });
-    expect(word.written.clean).not.toBe("freence");
-    expect(word.pronunciation).not.toBe("fri:ns");
-    expect(word.syllables[0]?.coda.map((p) => p.sound)).not.toEqual(["n", "s"]);
-    expect(word.written.clean).toBe("freend");
-    expect(word.pronunciation).toBe("fri:nd");
+    const word = createGenerator(config).generateWord(options);
+    expect(word.syllables[0].coda.map(phone => phone.sound)).not.toEqual(["n", "s"]);
   });
 
   it("keeps engine_word draws identical across root attempts", () => {

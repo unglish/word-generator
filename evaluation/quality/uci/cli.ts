@@ -17,6 +17,7 @@ try {
     print(await buildReference(resolve(values.dictionary), values.out === undefined ? undefined : resolve(values.out)));
   } else {
     const { values } = parseArgs({ args: process.argv.slice(2), options: {
+      cohort: { type: "string", default: "development" },
       before: { type: "string" }, after: { type: "string" }, out: { type: "string" },
       "before-engine": { type: "string" }, "after-engine": { type: "string" },
     } });
@@ -24,7 +25,9 @@ try {
     for (const value of [values["before-engine"], values["after-engine"]]) {
       if (value !== undefined && (!value.trim() || /[\r\n]/.test(value))) throw new Error("Engine labels must be nonempty and single-line.");
     }
+    if (values.cohort !== "development" && values.cohort !== "validation") throw new Error("--cohort must be development or validation.");
     print(await writePacket({
+      cohort: values.cohort,
       before: resolve(values.before), after: resolve(values.after),
       engineLabels: { before: values["before-engine"], after: values["after-engine"] },
     }, resolve(values.out)));

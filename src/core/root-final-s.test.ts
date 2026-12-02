@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateWord, generateWords } from "../index.js";
+import { createSeededRng, generateWord, generateWords } from "../index.js";
 import type { Word } from "../types.js";
 import type { GraphemeTrace } from "./trace.js";
 
@@ -69,7 +69,9 @@ describe("word-final /s/ after r, n, l (#389)", () => {
     let bare = 0;
     let afterVowel = 0;
     let afterVowelBare = 0;
-    for (const word of generateWords(SAMPLE, { seed: 389, morphology: false, trace: true })) {
+    const rand = createSeededRng(389);
+    for (let i = 0; i < 30_000; i++) {
+      const word = generateWord({ rand, morphology: false, trace: true });
       const found = finalSAfterSonorant(word);
       if (found) {
         targets++;

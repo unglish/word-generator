@@ -1,6 +1,6 @@
 import { mkdir, open, readFile, rmdir, unlink } from "node:fs/promises";
 import { join } from "node:path";
-import type { Draw, Manifest, Protocol } from "../model.js";
+import type { Cohort, Draw, Manifest, Protocol } from "../model.js";
 import { collectFiles, readCapturedDraws, readRun, validateProtocol } from "../capture.js";
 import { digest } from "../serialization.js";
 import { STAGE_STREAM_SCHEME } from "../../../src/core/stage-streams.js";
@@ -14,7 +14,6 @@ import { GUIDE_VERSION, RARE_PAIR_MAX_ROWS, TRIGRAM_SMOOTHING, type RarePair, ty
 import { summarizeGuide } from "./guide-summary.js";
 
 const PROFILE = "lexicon-default";
-const COHORT = "development";
 const TAIL_THRESHOLD = 10;
 const EXAMPLES_PER_SEED = 4;
 const MOVERS_PER_DIRECTION = 5;
@@ -257,18 +256,18 @@ function captureProvenance(manifest: Manifest, engineLabel: string | undefined) 
   };
 }
 
-export function validateCaptureSchedule(before: Manifest, after: Manifest, committed: Protocol) {
-  if (before.cohort !== COHORT || after.cohort !== COHORT || before.protocolDigest !== after.protocolDigest) {
-    throw new Error("UCI captures must share one development protocol.");
+export function validateCaptureSchedule(before: Manifest, after: Manifest, committed: Protocol, cohort: Cohort = "development") {
+  if (before.cohort !== cohort || after.cohort !== cohort || before.protocolDigest !== after.protocolDigest) {
+    throw new Error(`UCI captures must share one ${cohort} protocol.`);
   }
   const expected = committed.profiles.find(profile => profile.id === PROFILE);
   if (!expected) throw new Error(`Committed protocol has no ${PROFILE} profile.`);
-  for (const { protocol, artifacts, cohort } of [before, after]) {
+  for (const { protocol, artifacts } of [before, after]) {
     validateProtocol(protocol);
     const profile = protocol.profiles.find(entry => entry.id === PROFILE);
     if (protocol.wordsPerReplicate !== committed.wordsPerReplicate || !profile || digest(profile.options) !== digest(expected.options) ||
-        digest(profile.seeds[COHORT]) !== digest(expected.seeds[COHORT])) {
-      throw new Error(`Capture does not match the committed ${PROFILE}/${COHORT} schedule.`);
+        digest(profile.seeds[cohort]) !== digest(expected.seeds[cohort])) {
+      throw new Error(`Capture does not match the committed ${PROFILE}/${cohort} schedule.`);
     }
     const pinned = new Set(artifacts.map(item => item.file));
     for (const entry of protocol.profiles) {
@@ -277,7 +276,7 @@ export function validateCaptureSchedule(before: Manifest, after: Manifest, commi
       }
     }
   }
-  return { profile: PROFILE, cohort: COHORT, seeds: expected.seeds[COHORT], drawsPerSeed: committed.wordsPerReplicate };
+  return { profile: PROFILE, cohort, seeds: expected.seeds[cohort], drawsPerSeed: committed.wordsPerReplicate };
 }
 
 async function scorerSourcePin() {
@@ -293,6 +292,7 @@ async function scorerSourcePin() {
 }
 
 interface PacketInput {
+  cohort?: Cohort;
   before: string;
   after: string;
   engineLabels?: Partial<ByArm<string>>;
@@ -306,7 +306,7 @@ export async function buildPacket(input: PacketInput) {
     readFile(input.protocolPath ?? join(ROOT, "evaluation/quality/protocol.json"), "utf8"), scorerSourcePin(),
   ]);
   const defaultProtocol: Protocol = JSON.parse(committed);
-  const schedule = validateCaptureSchedule(before.manifest, after.manifest, defaultProtocol);
+  const schedule = validateCaptureSchedule(before.manifest, after.manifest, defaultProtocol, input.cohort);
   const rows: DrawEvidence[] = [];
   const examples: Example[] = [];
   const changedDraws: ChangedDraw[] = [];

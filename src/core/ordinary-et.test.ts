@@ -39,7 +39,7 @@ describe("ordinary e before /t/", () => {
 
   it("keeps e available in every /ɛ/+/t/ choice without eliminating ea", () => {
     const rand = createSeededRng(42);
-    const pairs = Array.from({ length: 10000 }, () => generateWord({ rand, morphology: false, trace: true }))
+    const pairs = Array.from({ length: 20_000 }, () => generateWord({ rand, morphology: false, trace: true }))
       .flatMap(etPairs);
     expect(pairs.length).toBeGreaterThan(150);
     for (const { vowel } of pairs) {

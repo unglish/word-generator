@@ -7,7 +7,7 @@
  * stage reads it.
  */
 import { describe, expect, it } from "vitest";
-import { createGenerator, createSeededRng, englishConfig, generateWord } from "../index.js";
+import { createGenerator, createSeededRng, englishConfig } from "../index.js";
 import type { Word, WordGenerationOptions } from "../types.js";
 import {
   attemptStageCount, stageCount, withShiftedStage, withStageDraws, withStageRuns, type StageDraws,
@@ -15,6 +15,8 @@ import {
 import { withPhonemeWeights } from "../test-support/phoneme-weights.js";
 import { FINISHING_STAGES, followsRunOrder, stagesBefore, wordKind, type WordKind } from "../test-support/stage-run-order.js";
 import { ATTEMPT_STAGES, createWordStreams, WORD_STAGES, type Stage } from "./stage-streams.js";
+
+const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "joint-rime-onset" });
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => 556_000 + i);
 
@@ -33,6 +35,7 @@ function generate(options: WordGenerationOptions, stage?: Stage, attempts?: (att
 // hiatus draw observable. Three vowels and no planned consonants force two rolls.
 const bridgeGenerator = createGenerator({
   ...englishConfig,
+  rootEngine: "legacy-weighted",
   phonemeLengthWeights: { ...englishConfig.phonemeLengthWeights, text: [[3, 1]] },
   phonemeToSyllableWeights: { ...englishConfig.phonemeToSyllableWeights, text: { 3: [[3, 1]] } },
   hiatusPolicy: {
@@ -49,6 +52,7 @@ const boundaryGenerator = createGenerator({
     onset: phone.onset && phone.sound !== "k" ? 0 : phone.onset,
     coda: phone.coda && phone.sound !== "t" ? 0 : phone.coda,
   })),
+  rootEngine: "legacy-weighted",
   rootRepetition: undefined,
   sonorityHierarchy: { ...englishConfig.sonorityHierarchy, placeOfArticulation: {}, voicedBonus: 0, tenseBonus: 0 },
   phonemeLengthWeights: { ...englishConfig.phonemeLengthWeights, text: [[12, 1]] },
@@ -101,7 +105,7 @@ describe("stage stream wiring (#556)", () => {
     expect(witness, `a word that shifting ${stage} changes`).toBeDefined();
   });
 
-  it("shifting engine_word leaves legacy words unchanged", () => {
+  it("shifting the unused engine_word stream leaves default English words unchanged", () => {
     for (const seed of [556_000, 556_001, 556_002, 556_010, 556_100]) {
       expect(untraced(probeStage("engine_word", seed, false, true))).toEqual(
         untraced(probeStage("engine_word", seed, false)),
@@ -163,15 +167,14 @@ describe("stage stream wiring (#556)", () => {
     expect(drew, `words whose first attempt draws from ${stage}`).toBe(40);
   });
 
-  it("finishes segment selection before boundary rolls, before the end-of-root repairs", () => {
-    // engineDraws batches every select_segments draw, then generateSyllables
-    // runs adjust_boundary / hiatus so pre-boundary rimes stay snapshottable.
+  it("redraws an onset after a boundary roll and before end-of-root repairs", () => {
+    // The complete root is drawn first. A boundary change can then redraw an onset.
     const witnessed = SEEDS.some(seed => {
       const { runs } = withStageRuns(() => generate({ seed, syllableCount: 4, morphology: false }));
       return runs.some((attempt) => {
         const firstAdjust = attempt.indexOf("adjust_boundary");
         const lastSelect = attempt.lastIndexOf("select_segments");
-        return firstAdjust > 0 && lastSelect >= 0 && lastSelect < firstAdjust;
+        return firstAdjust > 0 && lastSelect >= 0 && lastSelect > firstAdjust;
       });
     });
     expect(witnessed).toBe(true);
@@ -244,7 +247,7 @@ describe("stage stream wiring (#556)", () => {
   it.each([
     { stage: "finalize_root_spelling", morphology: false, words: 15, changed: 5, notLast: 0 },
     { stage: "finalize_root_spelling", morphology: true, words: 15, changed: 5, notLast: 0 },
-    { stage: "render_pronunciation", morphology: true, words: 150, changed: 50, notLast: 3 },
+    { stage: "render_pronunciation", morphology: true, words: 300, changed: 50, notLast: 3 },
   ] as const)("$stage uses the selected attempt's stream (morphology $morphology)", ({
     stage, morphology, words, changed, notLast,
   }) => {

@@ -344,7 +344,12 @@ npm run calibrate:phonemes -- --stage roots
 npm run calibrate:phonemes -- --stage fullCmu --output calibration.json
 # Apply the same stage references to another generator checkout.
 npm run calibrate:phonemes -- --stage fullCmu --generator-root /path/to/baseline
+npm run calibrate:phonemes -- --stage fullCmu --root-engine joint-rime-onset
 ```
+
+The ordinary phoneme and spelling gates exercise the fitted English engine. To check
+the retained `legacy-weighted` engine against its original limits, run
+`LEGACY_QUALITY=1 npm test -- src/core/phoneme-quality.test.ts src/core/ngram-quality.test.ts`.
 
 The script runs the selected gate’s exact measurement (sample size, lexicon mode,
 stage-specific morphology and reference, shared normalization and

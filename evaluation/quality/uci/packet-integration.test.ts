@@ -9,6 +9,7 @@ import { writePacket, type DrawEvidence, type Packet } from "./packet.js";
 import { loadReference, ROOT } from "./reference.js";
 import { renderPacket } from "./report.js";
 
+// The hand-picked draws below refer to the weighted engine’s acceptance schedule.
 async function captureFixture(protocol: Protocol, configOverrides: string) {
   const directory = await mkdtemp(join(tmpdir(), "unglish-uci-packet-"));
   const generator = join(directory, "generator");
@@ -22,14 +23,14 @@ async function captureFixture(protocol: Protocol, configOverrides: string) {
 import { englishConfig as original } from "./config/english.js";
 import { createGenerator } from "./core/generate.js";
 export { createSeededRng } from "./utils/random.js";
-export const englishConfig = { ...original, ${configOverrides} };
+export const englishConfig = { ...original, rootEngine: "legacy-weighted", ${configOverrides} };
 export const { generateWord } = createGenerator(englishConfig);
 `);
     git(generator, "init", "-q");
     git(generator, "add", "src", "package.json");
     git(generator, "-c", "user.name=Quality Test", "-c", "user.email=quality@example.invalid", "-c", "commit.gpgsign=false",
       "commit", "--no-verify", "-qm", protocol.id);
-    await captureRun({ root: ROOT, protocol, cohort: "development", out: before, id: "fixture-before" });
+    await captureRun({ root: ROOT, protocol, cohort: "development", out: before, id: "fixture-before", rootEngine: "legacy-weighted" });
     await captureRun({ root: ROOT, protocol, cohort: "development", generatorRoot: generator, out: after, id: "fixture-after" });
     await writePacket({ before, after, protocolPath, engineLabels: { before: "legacy-weighted" } }, out);
     const packet: Packet = JSON.parse(await readFile(join(out, "packet.json"), "utf8"));

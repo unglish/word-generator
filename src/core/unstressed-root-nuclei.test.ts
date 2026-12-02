@@ -46,22 +46,26 @@ describe("unstressed lexical root edges", () => {
     expect(alternationStage(word)?.after.at(-1)?.nucleus).toEqual(["ɚ"]);
   });
 
-  it("preserves the vowel in an unstressed rime ending in coda r", () => {
+  it.each([
+    { rootEngine: "legacy-weighted", source: "əʊ" },
+    { rootEngine: "joint-rime-onset", source: "ɔ" },
+  ])("preserves /$source/ before coda r in an unstressed $rootEngine rime", ({ rootEngine, source }) => {
     const generator = createGenerator({
       ...englishConfig,
+      rootEngine,
       unstressedRootNuclei: {
         mode: "lexicon",
         initial: [],
-        final: [{ source: "əʊ", target: "ə", probability: 100 }],
+        final: [{ source, target: "ə", probability: 100 }],
         preserveCodaInitials: ["r"],
       },
     });
     const { word } = findExample(word => {
       const stage = alternationStage(word);
       const last = stage?.before.at(-1);
-      return !!last && !last.stress && last.nucleus[0] === "əʊ" && last.coda[0] === "r"
+      return !!last && !last.stress && last.nucleus[0] === source && last.coda[0] === "r"
         && stage?.before.at(-2)?.nucleus[0] !== "ə";
-    }, { property: "an unstressed GOAT vowel before coda r", options: { morphology: false }, limit: 2_000, generator });
-    expect(alternationStage(word)?.after.at(-1)?.nucleus).toEqual(["əʊ"]);
+    }, { property: `unstressed /${source}/ before coda r`, options: { morphology: false }, limit: 2_000, generator });
+    expect(alternationStage(word)?.after.at(-1)?.nucleus).toEqual([source]);
   });
 });

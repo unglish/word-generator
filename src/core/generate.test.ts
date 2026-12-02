@@ -106,7 +106,7 @@ const TERMINAL_VOWEL_CAP = 1;
 function terminalVowelConfig(
   overrides: Partial<LanguageConfig> = {},
 ): LanguageConfig {
-  const boosted = withBoostedNuclei(englishConfig, ["eɪ", "ɔɪ"], 100);
+  const boosted = withBoostedNuclei({ ...englishConfig, rootEngine: "legacy-weighted" }, ["eɪ", "ɔɪ"], 100);
   return {
     ...boosted,
     writtenFormConstraints: {

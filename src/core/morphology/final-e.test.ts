@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../../index.js";
 import { findExample } from "../../test-support/find-example.js";
+import { boostGraphemeForms } from "../../test-support/grapheme-weights.js";
 
-function generatorWithSuffix(suffix: string) {
+function generatorWithSuffix(suffix: string, config = englishConfig) {
   const morphology = englishConfig.morphology!;
   const suffixed = { bare: 0, prefixed: 0, suffixed: 100, both: 0 };
   return createGenerator({
-    ...englishConfig,
+    ...config,
     morphology: {
       ...morphology,
       suffixes: morphology.suffixes.filter(affix => affix.written === suffix),
@@ -41,7 +42,7 @@ describe("final e at the root-suffix boundary", () => {
     { suffix: "ism", onsetLength: 1, phones: ["ɪ", "z", "ə", "m"] },
     { suffix: "ist", onsetLength: 0, phones: ["ɪ", "s", "t"] },
   ])("keeps the e in rhotic ure before -$suffix", ({ suffix, onsetLength, phones }) => {
-    const generator = generatorWithSuffix(suffix);
+    const generator = generatorWithSuffix(suffix, boostGraphemeForms(englishConfig, "ɚ", ["ure"], 50));
     const { word, options } = findExample(candidate => {
       const last = candidate.trace?.graphemeSelections.at(-1);
       return last?.position === "nucleus" && last.phoneme === "ɚ" && last.emitted === "ure"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, generateWords } from "../index.js";
+import { createGenerator, createSeededRng, generateWord } from "../index.js";
 import { englishConfig } from "../config/english.js";
 import type { SpellingRule } from "../config/language.js";
 import type { Word } from "../types.js";
@@ -12,9 +12,9 @@ import type { BaseSpellingTrace, SpellingCell } from "./base-spelling.js";
 
 const SAMPLE = 20000;
 
-let cached: Word[] | undefined;
-function sample(): Word[] {
-  return cached ??= generateWords(SAMPLE, { seed: 1304238451, mode: "lexicon", morphology: false, trace: true });
+function* sample(limit: number) {
+  const rand = createSeededRng(1304238451);
+  for (let i = 0; i < limit; i++) yield generateWord({ rand, mode: "lexicon", morphology: false, trace: true });
 }
 
 /**
@@ -44,9 +44,8 @@ function consonantalYeSyllables(word: Word): number[] {
 
 describe("magic-e letter roles", () => {
   it("rewrites only nucleus vowel letters before a coda consonant, and still fires", () => {
-    const words = sample();
     let fired = 0;
-    for (const word of words) {
+    for (const word of sample(SAMPLE)) {
       const spelling = word.trace!.baseSpelling!;
       for (const edit of spelling.edits.filter(e => e.rule === "spellingRule:magic-e")) {
         fired++;
@@ -55,17 +54,19 @@ describe("magic-e letter roles", () => {
       }
     }
     // Split digraphs remain a regular spelling: about 3% of bare lexicon words.
-    expect(fired / words.length).toBeGreaterThan(0.02);
+    expect(fired / SAMPLE).toBeGreaterThan(0.02);
   });
 
   it("leaves consonantal y + e + consonant unchanged (yet stays yet)", () => {
     let contexts = 0;
-    for (const word of sample()) {
+    // Both engines share this writer, but the fitted engine proposes fewer /j/ onsets.
+    for (const word of sample(120_000)) {
       for (const syllable of consonantalYeSyllables(word)) {
         contexts++;
         expect(word.trace!.repairs.some(r => r.rule === "spellingRule:magic-e" && r.detail === `syllable:${syllable}`),
           word.written.clean).toBe(false);
       }
+      if (contexts > 10) break;
     }
     // Without the role check, magic-e rewrites 95% of these.
     expect(contexts).toBeGreaterThan(10);

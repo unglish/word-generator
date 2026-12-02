@@ -20,6 +20,8 @@ function fixedRoot(nuclei: Phoneme[] = [schwa, rhotic, goose], syllables = 2): L
   const one: [number, number][] = [[1, 1]];
   return {
     ...englishConfig,
+    // Force the specified nucleus and coda weights to exercise the downstream repair.
+    rootEngine: "legacy-weighted",
     phonemes: [...englishConfig.phonemes.filter(p => p.nucleus === undefined), ...nuclei, coda],
     phonemeMaps: {
       ...englishConfig.phonemeMaps,

@@ -31,7 +31,8 @@ const AFTER_SELECTION: Readonly<Record<WordKind, readonly AttemptStage[]>> = {
 /** A boundary can draw only after both adjacent syllables have been selected. */
 function attemptRunOrder(kind: WordKind, syllables: number): AttemptStage[] {
   const order: AttemptStage[] = ["plan_shape", "select_segments"];
-  for (let i = 1; i < syllables; i++) order.push("select_segments", "adjust_boundary");
+  // The default English engine can redraw the next onset after a boundary changes.
+  for (let i = 1; i < syllables; i++) order.push("adjust_boundary", "select_segments");
   if (syllables > 1) order.push("repair_vowel_hiatus");
   return [...order, ...AFTER_SELECTION[kind]];
 }

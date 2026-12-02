@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, generateWord, generateWords, createSeededRng } from "../index.js";
+import { createGenerator, generateWord, createSeededRng } from "../index.js";
 import { englishConfig } from "../config/english.js";
 import { buildGraphemeMaps } from "../elements/graphemes/index.js";
 import type { Grapheme, Word } from "../types.js";
@@ -18,7 +18,7 @@ function withGraphemes(graphemes: Grapheme[]) {
 
 function codaAffricateGenerator(nextOnset?: string) {
   // Make the spelling contexts frequent enough to find in a short seed range.
-  return createGenerator(withPhonemeWeights(englishConfig, (phoneme) => {
+  return createGenerator(withPhonemeWeights({ ...englishConfig, rootEngine: "legacy-weighted" }, (phoneme) => {
     if (phoneme.sound === "dʒ") return { ...phoneme, coda: phoneme.coda! * 12 };
     if (phoneme.sound === nextOnset) return { ...phoneme, onset: phoneme.onset! * 20 };
     return phoneme;
@@ -190,11 +190,15 @@ describe("legal grapheme selection", () => {
   });
 
   it("writes medial coda /z/ after /g/ as z, so gz before a vowel can become x", () => {
-    const words = generateWords(20000, { seed: 310, trace: true });
+    // The dictionary engine rarely draws medial /gz/. Exercise the shared writer
+    // with the weighted root engine that produced this spelling regression.
+    const legacy = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
+    const rand = createSeededRng(310);
     const afterG: string[] = [];
     const elsewhere: string[] = [];
     let writtenX = 0;
-    for (const word of words) {
+    for (let i = 0; i < 20_000; i++) {
+      const word = legacy.generateWord({ rand, trace: true });
       const selections = word.trace!.graphemeSelections;
       selections.forEach((selection, i) => {
         if (selection.phoneme !== "z" || selection.position !== "coda") return;
