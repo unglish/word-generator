@@ -121,7 +121,12 @@ a bare plan takes fewer than a suffixed one. Sharing `set_constraints` would let
 any affix change move the root edge draws that follow it. A word whose plan
 comes out bare is therefore the same word that `morphology: false` gives.
 
-The internal `legacy-weighted` engine takes the shape plan and these three
+The default English engine draws the full root from `select_segments` before
+processing its syllable boundaries. Each `adjust_boundary` call that changes
+the previous syllable’s final sound can resume `select_segments` to redraw the
+following onset. The engine repairs hiatus after the last boundary.
+
+The `legacy-weighted` engine takes the shape plan and these three
 attempt streams directly. It selects the complete next syllable before
 adjusting its boundary with the previous syllable, then resumes selection.
 After the last boundary it repairs vowel hiatus from left to right. The

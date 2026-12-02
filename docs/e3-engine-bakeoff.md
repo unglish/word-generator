@@ -2,8 +2,8 @@
 
 Refs [#555](https://github.com/unglish/word-generator/issues/555) item E3.
 
-Opt-in fitted engines behind the S2 seam. English default stays
-`rootEngine: "legacy-weighted"`.
+English defaults to `joint-rime-onset`. Set `rootEngine: "legacy-weighted"`
+on an English config to reproduce words generated with the previous engine.
 
 | Id | Role | PR |
 | --- | --- | --- |

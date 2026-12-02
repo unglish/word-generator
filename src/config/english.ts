@@ -229,6 +229,7 @@ function withLexiconAffixFrequencies(affixes: Affix[]): Affix[] {
 export const englishConfig: LanguageConfig = {
   id: "en",
   name: "English",
+  rootEngine: "joint-rime-onset",
 
   phonemes,
   phonemeMaps,

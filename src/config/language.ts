@@ -940,7 +940,8 @@ export interface LanguageConfig {
   /** Human-readable language name */
   name: string;
   /**
-   * Root phoneme engine id (`legacy-weighted` by default). Engines are plain
+   * Root phoneme engine id. Omission selects `legacy-weighted`; the built-in
+   * English config selects `joint-rime-onset`. Engines are plain
    * registry factories; there is no plugin loading.
    */
   rootEngine?: string;

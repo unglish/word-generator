@@ -18,8 +18,8 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const nodeBin = process.env.NODE_BIN || process.execPath;
-/** Engines to try; missing ones are skipped so the same script works on #576–#579. */
-const requestedEngines = (process.env.ENGINES ?? "independent,vowel-neighbor,joint-rime,joint-rime-onset")
+/** Verify every shipped engine by default. */
+const requestedEngines = (process.env.ENGINES ?? "legacy-weighted,independent,vowel-neighbor,joint-rime,joint-rime-onset")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
@@ -64,32 +64,22 @@ try {
   const consumerScript = join(consumer, "run.mjs");
   writeFileSync(
     consumerScript,
-    `import { createGenerator, englishConfig } from "@unglish/word-generator";
-const def = createGenerator(englishConfig);
-const baseline = def.generateWord({ seed: 555_001, morphology: false, trace: true });
-if (baseline.trace?.engine !== "legacy-weighted") {
+    `import { createGenerator, englishConfig, generateWord } from "@unglish/word-generator";
+const baseline = generateWord({ seed: 555_001, morphology: false, trace: true });
+if (baseline.trace?.engine !== "joint-rime-onset") {
   throw new Error("default engine is " + baseline.trace?.engine);
 }
 const requested = ${JSON.stringify(requestedEngines)};
 const results = { default: baseline.written.clean, engines: [] };
 for (const engine of requested) {
-  try {
-    const { generateWord } = createGenerator({ ...englishConfig, rootEngine: engine });
-    const word = generateWord({ seed: 555_002, morphology: false, trace: true });
-    if (word.trace?.engine !== engine) throw new Error(engine + " trace " + word.trace?.engine);
-    if (!word.written.clean) throw new Error(engine + " empty spelling");
-    results[engine] = word.written.clean;
-    results.engines.push(engine);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (/Unknown root engine|not registered|getRootEngineFactory/i.test(message)) {
-      results["skipped:" + engine] = message;
-      continue;
-    }
-    throw error;
-  }
+  const { generateWord } = createGenerator({ ...englishConfig, rootEngine: engine });
+  const word = generateWord({ seed: 555_002, morphology: false, trace: true });
+  if (word.trace?.engine !== engine) throw new Error(engine + " trace " + word.trace?.engine);
+  if (!word.written.clean) throw new Error(engine + " empty spelling");
+  results[engine] = word.written.clean;
+  results.engines.push(engine);
 }
-if (results.engines.length === 0) throw new Error("no fitted engines ran");
+if (results.engines.length === 0) throw new Error("no requested engines ran");
 process.stdout.write(JSON.stringify(results, null, 2) + "\\n");
 `,
   );
