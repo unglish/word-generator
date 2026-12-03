@@ -1,0 +1,129 @@
+import type { RootRepetitionPolicy } from "../../config/language.js";
+import type { Phoneme } from "../../types.js";
+import getWeightedOption from "../../utils/getWeightedOption.js";
+import type { RNG } from "../../utils/random.js";
+import { validateJunction } from "../junction.js";
+import {
+  excludedAfterOnset, isNucleusCompatibleWithCoda, isNucleusCompatibleWithFollowingOnset,
+  isNucleusCompatibleWithOnset,
+} from "../rime-compatibility.js";
+import type { VarietyRules } from "../root-engine.js";
+import { matchingCodaPenalty, weightMatchingCoda } from "../root-repetition.js";
+import { fittedClusterAccept } from "./fitted-cluster-legality.js";
+import { resolveCluster } from "./fitted-common.js";
+import type { SoundFirstTransition } from "./sound-first-data.js";
+
+/** The longest suffix supported as a root onset in at least three audited roots. */
+export function canonicalCodaLength(run: readonly string[], auditedOnsets: ReadonlySet<string>): number {
+  for (let cut = 0; cut < run.length; cut++) {
+    if (auditedOnsets.has(run.slice(cut).join(" "))) return cut;
+  }
+  return run.length; // The empty onset is always supported.
+}
+
+interface Window {
+  consonants: Phoneme[];
+  rightVowel: Phoneme;
+  /** The canonical cut licenses a window; its two halves are never drawn separately. */
+  coda: Phoneme[];
+  onset: Phoneme[];
+}
+type Choices = [Window, number][];
+
+export function prepareWindows(rules: VarietyRules, transitions: readonly SoundFirstTransition[], auditedOnsets: ReadonlySet<string>) {
+  const { tables } = rules;
+  const rimes = rules.nucleusRepair.rimes;
+  const nuclei = new Map(tables.positionPhonemes.nucleus.map(phone => [phone.sound, phone]));
+  const legalOnset = fittedClusterAccept(tables, "onset", false);
+  const legalCoda = fittedClusterAccept(tables, "coda", false);
+  const maxCoda = tables.clusterLimits?.maxCoda ?? tables.config.syllableStructure.maxCodaLength;
+  const exact = new Map<string, Choices>();
+  const pooled = new Map<number, Choices>();
+  const lengthCounts = new Map<number, number>();
+  const runs = new Map<string, Omit<Window, "rightVowel"> | null>();
+  const preserve = tables.config.rootRepetition?.preserveCodaInitials;
+  const preserved = preserve && new Set(preserve);
+
+  function resolveRun(run: readonly string[]) {
+    const key = run.join(" ");
+    if (runs.has(key)) return runs.get(key);
+    const cut = canonicalCodaLength(run, auditedOnsets);
+    const coda = resolveCluster(run.slice(0, cut).join(" "), tables.positionPhonemes.coda);
+    const onset = resolveCluster(run.slice(cut).join(" "), tables.positionPhonemes.onset);
+    let resolved = null;
+    if (coda && onset && coda.length <= maxCoda && legalCoda(coda) && legalOnset(onset)) {
+      const last = coda.at(-1)?.sound;
+      const first = onset[0]?.sound;
+      const bannedJoin = last && first && (tables.bannedSet?.has(last + "|" + first)
+        || tables.config.clusterWeights?.boundary?.[last]?.[first] === 0);
+      const bannedGlide = !last && (first === "j" || first === "w")
+        && tables.config.hiatusPolicy?.postVowelGlideMultiplier === 0;
+      if (!bannedJoin && !bannedGlide && validateJunction(coda, onset, tables.config)) {
+        resolved = { consonants: [...coda, ...onset], coda, onset };
+      }
+    }
+    runs.set(key, resolved);
+    return resolved;
+  }
+
+  function allowsLeft(left: string, window: Window) {
+    return isNucleusCompatibleWithCoda(left, window.coda, rimes.nucleusCoda)
+      && isNucleusCompatibleWithFollowingOnset(left, window.coda, window.onset, rimes.followingOnset);
+  }
+
+  for (const { leftVowel, consonants, rightVowel, weight } of transitions) {
+    const next = nuclei.get(rightVowel);
+    const resolved = resolveRun(consonants);
+    if (!next || !resolved || !nuclei.has(leftVowel)
+      || !isNucleusCompatibleWithOnset(rightVowel, resolved.onset, rimes.onsetRime)) continue;
+    const window = { ...resolved, rightVowel: next };
+    if (!allowsLeft(leftVowel, window)) continue;
+    const length = consonants.length;
+    const key = leftVowel + "/" + length;
+    if (!exact.has(key)) exact.set(key, []);
+    if (!pooled.has(length)) pooled.set(length, []);
+    exact.get(key)!.push([window, weight]);
+    pooled.get(length)!.push([window, weight]);
+    lengthCounts.set(length, (lengthCounts.get(length) ?? 0) + weight);
+  }
+
+  const lengths = [...lengthCounts.keys()].sort((a, b) => a - b);
+  const available = new Map<string, Choices>();
+  function options(left: string, precedingOnset: Phoneme[], length: number): Choices {
+    const excluded = excludedAfterOnset(precedingOnset, "coda", rimes.onsetRime);
+    const key = [left, excluded ? precedingOnset.at(-1)!.sound : "", length].join("/");
+    const cached = available.get(key);
+    if (cached) return cached;
+    const lengthsByDistance = [...lengths].sort((a, b) => Math.abs(a - length) - Math.abs(b - length));
+    for (const n of lengthsByDistance) {
+      const exactRows = exact.get(left + "/" + n) ?? [];
+      let choices = excluded ? exactRows.filter(([window]) => !window.coda.some(p => excluded.has(p.sound))) : exactRows;
+      if (!choices.length) {
+        // Unseen left-vowel context: preserve the run length and the observed
+        // run + next-vowel pair, and check the actual left vowel anew.
+        choices = pooled.get(n)!.filter(([window]) => allowsLeft(left, window)
+          && !window.coda.some(p => excluded?.has(p.sound)));
+      }
+      if (choices.length) {
+        available.set(key, choices);
+        return choices;
+      }
+    }
+    throw new Error("sound-first: no legal fitted transition after /" + left + "/.");
+  }
+
+  return {
+    lengthWeights: [...lengthCounts],
+    draw(left: string, precedingOnset: Phoneme[], length: number, repeatedVowel: boolean,
+      repetition: RootRepetitionPolicy | undefined, rand: RNG): Window {
+      let choices = options(left, precedingOnset, length);
+      const penalty = matchingCodaPenalty(repetition, precedingOnset);
+      if (penalty) choices = weightMatchingCoda(choices, w => w.coda[0]?.sound ?? "", penalty, preserved);
+      if (repeatedVowel && repetition?.tripleNucleusMultiplier !== undefined) {
+        const multiplier = repetition.tripleNucleusMultiplier;
+        choices = choices.map(([w, weight]) => [w, w.rightVowel.sound === left ? weight * multiplier : weight]);
+      }
+      return getWeightedOption(choices, rand);
+    },
+  };
+}

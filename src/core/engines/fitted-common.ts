@@ -387,7 +387,7 @@ export function lastPhoneSound(syllable: Syllable): string {
 
 export function finishLexicalRoot(
   word: { syllables: Syllable[]; pronunciation: string; written: { clean: string; hyphenated: string } },
-  plans: readonly SyllableShapePlan[],
+  plans: readonly SyllableShapePlan[] | undefined,
   input: RootBuildInput,
   rules: VarietyRules,
   engineLabel: string,

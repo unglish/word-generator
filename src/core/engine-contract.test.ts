@@ -130,6 +130,7 @@ describe("engine contract (#575)", () => {
     const draws: number[] = [];
     registerRootEngine("probe-word-stream", (rules: VarietyRules): RootEngine => {
       const legacy = getRootEngineFactory(DEFAULT_ROOT_ENGINE_ID)(rules);
+      if (!("buildRoot" in legacy)) throw new Error("Expected the positional legacy engine");
       return {
         id: "probe-word-stream",
         buildRoot(plans, input) {

@@ -68,8 +68,8 @@ seeds are) keep word keys distinct, not stage streams apart.
 | `set_constraints` | 0 | root phoneme and syllable counts, root edge lengths |
 | `plan_morphology` | 0 | affix plan: template and affixes |
 | `engine_word` | 0 | per-word engine draws (stress templates later); each `wordStream()` call starts a fresh stream at this seed so retries see the same draws; legacy draws nothing |
-| `plan_shape` | attempt | `distributePhonemes` |
-| `select_segments` | attempt | choose the onsets, nuclei and codas |
+| `plan_shape` | attempt | per-syllable onset and coda lengths, or consonant counts between vowels in the sound-first experiment |
+| `select_segments` | attempt | draw the root sounds, including whole vowel-to-vowel groups in the sound-first experiment |
 | `adjust_boundary` | attempt | equal-sonority and rising-coda drop rolls, between adjacent syllables |
 | `repair_vowel_hiatus` | attempt | weighted bridge onsets for residual root hiatus |
 | `assign_stress` | attempt | `applyStress` |
@@ -86,10 +86,8 @@ Each root attempt's context carries that attempt's streams. Every stage that
 uses the ambient RNG on the context, including the finishing stages of the selected attempt,
 binds its stream with `inStage(context, stage, ...)` in `src/core/generate.ts`
 for exactly the code of the stage. Between stages the context holds an RNG that
-throws, so a new draw outside a stage fails loudly, and stages do not nest:
-`inStage` throws when called inside another stage. The stages that run before there is a
-context (`set_constraints`, `plan_morphology`, `plan_shape`) take their stream
-as an argument.
+throws, so a new draw outside a stage fails loudly. `inStage` rejects nested stages.
+The word constraints, morphology planner and per-attempt shape planner each receive their stream as an argument.
 
 The finishing stages run for the selected attempt and use that attempt's
 streams. A bare word renders its pronunciation during its attempt, before

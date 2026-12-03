@@ -46,7 +46,7 @@ type CodaChoices = [Phoneme[], number][];
 type RimesByNucleus = Map<string, CodaChoices>;
 
 /** Resolve table outcomes once, using the active variety's inventory and mode-specific final profile. */
-function prepareRimes(rules: VarietyRules, fitted: FittedEngineTables, pos: FittedPos, mode: GenerationMode) {
+export function prepareRimes(rules: VarietyRules, fitted: FittedEngineTables, pos: FittedPos, mode: GenerationMode) {
   const tables = rules.tables;
   const final = pos === "final" || pos === "mono";
   const profile = final && tables.config.generationWeights.codaLength.rootFinalByMode?.[mode];
@@ -67,7 +67,7 @@ function prepareRimes(rules: VarietyRules, fitted: FittedEngineTables, pos: Fitt
   return { byNucleus, audit };
 }
 
-function drawCodaForNucleus(
+export function drawCodaForNucleus(
   rimes: ReturnType<typeof prepareRimes>,
   onset: Phoneme[],
   nucleus: Phoneme[],

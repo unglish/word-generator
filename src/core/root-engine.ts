@@ -55,7 +55,7 @@ export interface RootBuildInput {
   trace?: TraceCollector;
 }
 
-export interface RootEngine {
+export interface SyllableRootEngine {
   readonly id: string;
   /**
    * Optional interior planner. Default: the shared planner (today's
@@ -66,13 +66,27 @@ export interface RootEngine {
   buildRoot(plans: readonly SyllableShapePlan[], input: RootBuildInput): Syllable[];
 }
 
+/** Consonant counts between successive nuclei, before any consonant belongs to a syllable. */
+export interface InterludePlan {
+  initialOnsetLength: number;
+  interludeLengths: readonly number[];
+  finalCodaLength: number;
+}
+
+export interface InterludeRootEngine {
+  readonly id: string;
+  planInterludes(targets: RootTargets, rand: RNG): InterludePlan;
+  buildFromInterludes(plan: InterludePlan, input: RootBuildInput): Syllable[];
+}
+
+export type RootEngine = SyllableRootEngine | InterludeRootEngine;
 export type RootEngineFactory = (rules: VarietyRules) => RootEngine;
 
 /** Build a WordGenerationContext the shared stress/repair helpers can mutate. */
 export function engineWordContext(
   syllables: Syllable[],
   input: RootBuildInput,
-  plans: readonly SyllableShapePlan[],
+  plans: readonly SyllableShapePlan[] | undefined,
   rand: RNG,
 ): WordGenerationContext {
   return {
@@ -86,7 +100,7 @@ export function engineWordContext(
     currSyllableIndex: syllables.length,
     rootRepetition: input.rootRepetition,
     targetPhonemeCount: input.targets.phonemes,
-    syllablePlans: [...plans],
+    syllablePlans: plans && [...plans],
     trace: input.trace,
   };
 }
