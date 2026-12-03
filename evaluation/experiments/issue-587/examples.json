@@ -1,0 +1,300 @@
+{
+  "unchanged/single": {
+    "seed": 2380207674,
+    "draw": 2,
+    "left": 0,
+    "spelling": "driteked",
+    "cluster": [
+      "t"
+    ],
+    "supplied": "drɪ.tɛ.kɛd",
+    "derived": "drɪ.tɛ.kɛd",
+    "from": 0,
+    "to": 0,
+    "guardedSplit": 0,
+    "observation": {
+      "suppliedWeight": "light",
+      "derivedWeight": "light",
+      "baselineStress": "primary",
+      "suppliedLegal": true,
+      "derivedLegal": true,
+      "stressStageSuppliedWeight": "light",
+      "stressStageDerivedWeight": "light",
+      "suppliedRepairWouldEdit": false,
+      "derivedRepairWouldEdit": false
+    },
+    "cues": [],
+    "adjacent": []
+  },
+  "unchanged/cluster": {
+    "seed": 2380207674,
+    "draw": 6,
+    "left": 0,
+    "spelling": "ransont",
+    "cluster": [
+      "n",
+      "s"
+    ],
+    "supplied": "rən.sɔnt",
+    "derived": "rən.sɔnt",
+    "from": 1,
+    "to": 1,
+    "guardedSplit": 1,
+    "observation": {
+      "suppliedWeight": "heavy",
+      "derivedWeight": "heavy",
+      "baselineStress": "unstressed",
+      "suppliedLegal": true,
+      "derivedLegal": true,
+      "stressStageSuppliedWeight": "heavy",
+      "stressStageDerivedWeight": "heavy",
+      "suppliedRepairWouldEdit": false,
+      "derivedRepairWouldEdit": false
+    },
+    "cues": [],
+    "adjacent": []
+  },
+  "plan/raw-length-change": {
+    "seed": 2380207674,
+    "draw": 17,
+    "left": 2,
+    "spelling": "capetheahifown",
+    "cluster": [
+      "h"
+    ],
+    "supplied": "kæ.pɛ.ði:.hə.fəʊn",
+    "derived": "kæ.pɛ.ði:.hə.fəʊn",
+    "from": 0,
+    "to": 0,
+    "guardedSplit": 0,
+    "observation": {
+      "suppliedWeight": "light",
+      "derivedWeight": "light",
+      "baselineStress": "secondary",
+      "suppliedLegal": true,
+      "derivedLegal": true,
+      "stressStageSuppliedWeight": "light",
+      "stressStageDerivedWeight": "light",
+      "suppliedRepairWouldEdit": false,
+      "derivedRepairWouldEdit": false
+    },
+    "cues": [],
+    "adjacent": []
+  },
+  "adjacent/ordinary": {
+    "seed": 2380207674,
+    "draw": 19,
+    "left": 0,
+    "spelling": "stellat",
+    "cluster": [
+      "l"
+    ],
+    "supplied": "stɛ.lət",
+    "derived": "stɛ.lət",
+    "from": 0,
+    "to": 0,
+    "guardedSplit": 0,
+    "observation": {
+      "suppliedWeight": "light",
+      "derivedWeight": "light",
+      "baselineStress": "primary",
+      "suppliedLegal": true,
+      "derivedLegal": true,
+      "stressStageSuppliedWeight": "light",
+      "stressStageDerivedWeight": "light",
+      "suppliedRepairWouldEdit": false,
+      "derivedRepairWouldEdit": false
+    },
+    "cues": [],
+    "adjacent": [
+      {
+        "phoneIndex": 3,
+        "sound": "l",
+        "letters": "ll",
+        "visibleCue": "ordinary",
+        "dgPlusVowelE": false,
+        "singletonContext": "ordinary",
+        "unmarkedInWriterWindow": false
+      }
+    ]
+  },
+  "adjacent/ck": {
+    "seed": 2380207674,
+    "draw": 74,
+    "left": 0,
+    "spelling": "pricke",
+    "cluster": [
+      "k"
+    ],
+    "supplied": "prɪ.kə",
+    "derived": "prɪ.kə",
+    "from": 0,
+    "to": 0,
+    "guardedSplit": 0,
+    "observation": {
+      "suppliedWeight": "light",
+      "derivedWeight": "light",
+      "baselineStress": "primary",
+      "suppliedLegal": true,
+      "derivedLegal": true,
+      "stressStageSuppliedWeight": "light",
+      "stressStageDerivedWeight": "light",
+      "suppliedRepairWouldEdit": false,
+      "derivedRepairWouldEdit": false
+    },
+    "cues": [],
+    "adjacent": [
+      {
+        "phoneIndex": 3,
+        "sound": "k",
+        "letters": "ck",
+        "visibleCue": "ck",
+        "dgPlusVowelE": false,
+        "singletonContext": "ck",
+        "unmarkedInWriterWindow": false
+      }
+    ]
+  },
+  "guard/no-split": {
+    "seed": 2380207674,
+    "draw": 140,
+    "left": 0,
+    "spelling": "cordrede",
+    "cluster": [
+      "r",
+      "d",
+      "r"
+    ],
+    "supplied": "kɔr.dri:d",
+    "derived": "kɔr.dri:d",
+    "from": 1,
+    "to": 1,
+    "guardedSplit": null,
+    "observation": {
+      "suppliedWeight": "heavy",
+      "derivedWeight": "heavy",
+      "baselineStress": "primary",
+      "suppliedLegal": false,
+      "derivedLegal": false,
+      "stressStageSuppliedWeight": "heavy",
+      "stressStageDerivedWeight": "heavy",
+      "suppliedRepairWouldEdit": false,
+      "derivedRepairWouldEdit": false
+    },
+    "cues": [],
+    "adjacent": []
+  },
+  "adjacent/tch": {
+    "seed": 2380207674,
+    "draw": 3221,
+    "left": 0,
+    "spelling": "tratchla",
+    "cluster": [
+      "tʃ",
+      "l"
+    ],
+    "supplied": "trætʃ.lə",
+    "derived": "trætʃ.lə",
+    "from": 1,
+    "to": 1,
+    "guardedSplit": 1,
+    "observation": {
+      "suppliedWeight": "heavy",
+      "derivedWeight": "heavy",
+      "baselineStress": "primary",
+      "suppliedLegal": true,
+      "derivedLegal": true,
+      "stressStageSuppliedWeight": "heavy",
+      "stressStageDerivedWeight": "heavy",
+      "suppliedRepairWouldEdit": false,
+      "derivedRepairWouldEdit": false
+    },
+    "cues": [],
+    "adjacent": [
+      {
+        "phoneIndex": 3,
+        "sound": "tʃ",
+        "letters": "tch",
+        "visibleCue": "tch",
+        "dgPlusVowelE": false,
+        "singletonContext": null,
+        "unmarkedInWriterWindow": false
+      }
+    ]
+  },
+  "adjacent/dge-shared-e": {
+    "seed": 2380207674,
+    "draw": 7810,
+    "left": 0,
+    "spelling": "drudgen",
+    "cluster": [
+      "dʒ"
+    ],
+    "supplied": "drʌ.dʒən",
+    "derived": "drʌ.dʒən",
+    "from": 0,
+    "to": 0,
+    "guardedSplit": 0,
+    "observation": {
+      "suppliedWeight": "light",
+      "derivedWeight": "light",
+      "baselineStress": "primary",
+      "suppliedLegal": true,
+      "derivedLegal": true,
+      "stressStageSuppliedWeight": "light",
+      "stressStageDerivedWeight": "light",
+      "suppliedRepairWouldEdit": false,
+      "derivedRepairWouldEdit": false
+    },
+    "cues": [],
+    "adjacent": [
+      {
+        "phoneIndex": 3,
+        "sound": "dʒ",
+        "letters": "dg",
+        "visibleCue": "dge",
+        "dgPlusVowelE": true,
+        "singletonContext": "dge",
+        "unmarkedInWriterWindow": false
+      }
+    ]
+  },
+  "adjacent/dge": {
+    "seed": 1696751198,
+    "draw": 2619,
+    "left": 0,
+    "spelling": "modgemas",
+    "cluster": [
+      "dʒ",
+      "m"
+    ],
+    "supplied": "mʌdʒ.məs",
+    "derived": "mʌdʒ.məs",
+    "from": 1,
+    "to": 1,
+    "guardedSplit": 1,
+    "observation": {
+      "suppliedWeight": "heavy",
+      "derivedWeight": "heavy",
+      "baselineStress": "primary",
+      "suppliedLegal": true,
+      "derivedLegal": true,
+      "stressStageSuppliedWeight": "heavy",
+      "stressStageDerivedWeight": "heavy",
+      "suppliedRepairWouldEdit": false,
+      "derivedRepairWouldEdit": false
+    },
+    "cues": [],
+    "adjacent": [
+      {
+        "phoneIndex": 2,
+        "sound": "dʒ",
+        "letters": "dge",
+        "visibleCue": "dge",
+        "dgPlusVowelE": false,
+        "singletonContext": null,
+        "unmarkedInWriterWindow": false
+      }
+    ]
+  }
+}

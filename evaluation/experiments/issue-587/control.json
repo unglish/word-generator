@@ -1,0 +1,885 @@
+{
+  "generator": "06c0becb2f9b72be939a542f5379353312fe0716",
+  "onsetInventorySha256": "13e7ae0617996a6dcdca562b0641db953b9eda99a9be8567232e8224a4021004",
+  "profile": "lexicon-bare",
+  "seeds": [
+    2380207674,
+    772709128,
+    1304238451,
+    1696751198,
+    1498885173
+  ],
+  "wordsPerSeed": 10000,
+  "joint-rime-onset": {
+    "totals": {
+      "words": 50000,
+      "polysyllables": 39355,
+      "changedWords": 0,
+      "boundaries": 57561,
+      "changedBoundaries": 0,
+      "empty": 0,
+      "singleton": 37599,
+      "cluster": 19962,
+      "changedEmpty": 0,
+      "changedSingleton": 0,
+      "changedCluster": 0,
+      "codaToOnset": 0,
+      "onsetToCoda": 0
+    },
+    "perSeed": {
+      "772709128": {
+        "words": 10000,
+        "polysyllables": 7931,
+        "changedWords": 0,
+        "boundaries": 11520,
+        "changedBoundaries": 0,
+        "empty": 0,
+        "singleton": 7490,
+        "cluster": 4030,
+        "changedEmpty": 0,
+        "changedSingleton": 0,
+        "changedCluster": 0,
+        "codaToOnset": 0,
+        "onsetToCoda": 0
+      },
+      "1304238451": {
+        "words": 10000,
+        "polysyllables": 7824,
+        "changedWords": 0,
+        "boundaries": 11455,
+        "changedBoundaries": 0,
+        "empty": 0,
+        "singleton": 7555,
+        "cluster": 3900,
+        "changedEmpty": 0,
+        "changedSingleton": 0,
+        "changedCluster": 0,
+        "codaToOnset": 0,
+        "onsetToCoda": 0
+      },
+      "1498885173": {
+        "words": 10000,
+        "polysyllables": 7804,
+        "changedWords": 0,
+        "boundaries": 11403,
+        "changedBoundaries": 0,
+        "empty": 0,
+        "singleton": 7480,
+        "cluster": 3923,
+        "changedEmpty": 0,
+        "changedSingleton": 0,
+        "changedCluster": 0,
+        "codaToOnset": 0,
+        "onsetToCoda": 0
+      },
+      "1696751198": {
+        "words": 10000,
+        "polysyllables": 7943,
+        "changedWords": 0,
+        "boundaries": 11711,
+        "changedBoundaries": 0,
+        "empty": 0,
+        "singleton": 7547,
+        "cluster": 4164,
+        "changedEmpty": 0,
+        "changedSingleton": 0,
+        "changedCluster": 0,
+        "codaToOnset": 0,
+        "onsetToCoda": 0
+      },
+      "2380207674": {
+        "words": 10000,
+        "polysyllables": 7853,
+        "changedWords": 0,
+        "boundaries": 11472,
+        "changedBoundaries": 0,
+        "empty": 0,
+        "singleton": 7527,
+        "cluster": 3945,
+        "changedEmpty": 0,
+        "changedSingleton": 0,
+        "changedCluster": 0,
+        "codaToOnset": 0,
+        "onsetToCoda": 0
+      }
+    },
+    "examples": {
+      "singleton/same": {
+        "seed": 2380207674,
+        "draw": 2,
+        "left": 0,
+        "spelling": "driteked",
+        "supplied": "drɪ.tɛ.kɛd",
+        "derived": "drɪ.tɛ.kɛd",
+        "cluster": [
+          "t"
+        ],
+        "suppliedCodaLength": 0,
+        "derivedCodaLength": 0,
+        "trace": {
+          "selectedAttempt": 0,
+          "attemptsExecuted": 1,
+          "plans": [
+            {
+              "onsetLength": 2,
+              "codaLength": 0
+            },
+            {
+              "onsetLength": 1,
+              "codaLength": 0
+            },
+            {
+              "onsetLength": 1,
+              "codaLength": 1
+            }
+          ],
+          "structural": [
+            {
+              "event": "aspirationDecision",
+              "evaluated": false,
+              "syllableIndex": 0,
+              "ruleId": null,
+              "probability": null,
+              "roll": null,
+              "eligible": false,
+              "applied": false,
+              "targetSegment": null,
+              "targetIndex": null,
+              "targetPhoneme": null
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": true,
+              "syllableIndex": 1,
+              "ruleId": "post-stressed",
+              "probability": 50,
+              "roll": 51.93697,
+              "eligible": true,
+              "applied": false,
+              "targetSegment": "onset",
+              "targetIndex": 0,
+              "targetPhoneme": "t"
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": true,
+              "syllableIndex": 2,
+              "ruleId": "fallback",
+              "probability": 30,
+              "roll": 28.73729,
+              "eligible": true,
+              "applied": true,
+              "targetSegment": "onset",
+              "targetIndex": 0,
+              "targetPhoneme": "k"
+            }
+          ],
+          "repairRules": [],
+          "consonants": [
+            {
+              "index": 3,
+              "sound": "t",
+              "syllable": 1,
+              "position": "onset",
+              "selected": "t",
+              "emitted": "t"
+            }
+          ]
+        }
+      },
+      "cluster/same": {
+        "seed": 2380207674,
+        "draw": 6,
+        "left": 0,
+        "spelling": "ransont",
+        "supplied": "rən.sɔnt",
+        "derived": "rən.sɔnt",
+        "cluster": [
+          "n",
+          "s"
+        ],
+        "suppliedCodaLength": 1,
+        "derivedCodaLength": 1,
+        "trace": {
+          "selectedAttempt": 0,
+          "attemptsExecuted": 1,
+          "plans": [
+            {
+              "onsetLength": 1,
+              "codaLength": 1
+            },
+            {
+              "onsetLength": 1,
+              "codaLength": 2
+            }
+          ],
+          "structural": [
+            {
+              "event": "aspirationDecision",
+              "evaluated": false,
+              "syllableIndex": 0,
+              "ruleId": null,
+              "probability": null,
+              "roll": null,
+              "eligible": false,
+              "applied": false,
+              "targetSegment": null,
+              "targetIndex": null,
+              "targetPhoneme": null
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": false,
+              "syllableIndex": 1,
+              "ruleId": null,
+              "probability": null,
+              "roll": null,
+              "eligible": false,
+              "applied": false,
+              "targetSegment": null,
+              "targetIndex": null,
+              "targetPhoneme": null
+            }
+          ],
+          "repairRules": [
+            "repairStressedNuclei"
+          ],
+          "consonants": [
+            {
+              "index": 2,
+              "sound": "n",
+              "syllable": 0,
+              "position": "coda",
+              "selected": "n",
+              "emitted": "n"
+            },
+            {
+              "index": 3,
+              "sound": "s",
+              "syllable": 1,
+              "position": "onset",
+              "selected": "s",
+              "emitted": "s"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "legacy-weighted": {
+    "totals": {
+      "words": 50000,
+      "polysyllables": 39355,
+      "changedWords": 15041,
+      "boundaries": 57561,
+      "changedBoundaries": 17111,
+      "empty": 30,
+      "singleton": 37424,
+      "cluster": 20107,
+      "changedEmpty": 0,
+      "changedSingleton": 12623,
+      "changedCluster": 4488,
+      "codaToOnset": 17036,
+      "onsetToCoda": 75
+    },
+    "perSeed": {
+      "772709128": {
+        "words": 10000,
+        "polysyllables": 7931,
+        "changedWords": 3038,
+        "boundaries": 11520,
+        "changedBoundaries": 3429,
+        "empty": 6,
+        "singleton": 7461,
+        "cluster": 4053,
+        "changedEmpty": 0,
+        "changedSingleton": 2531,
+        "changedCluster": 898,
+        "codaToOnset": 3413,
+        "onsetToCoda": 16
+      },
+      "1304238451": {
+        "words": 10000,
+        "polysyllables": 7824,
+        "changedWords": 2965,
+        "boundaries": 11455,
+        "changedBoundaries": 3360,
+        "empty": 6,
+        "singleton": 7511,
+        "cluster": 3938,
+        "changedEmpty": 0,
+        "changedSingleton": 2516,
+        "changedCluster": 844,
+        "codaToOnset": 3348,
+        "onsetToCoda": 12
+      },
+      "1498885173": {
+        "words": 10000,
+        "polysyllables": 7804,
+        "changedWords": 2940,
+        "boundaries": 11403,
+        "changedBoundaries": 3320,
+        "empty": 7,
+        "singleton": 7433,
+        "cluster": 3963,
+        "changedEmpty": 0,
+        "changedSingleton": 2436,
+        "changedCluster": 884,
+        "codaToOnset": 3306,
+        "onsetToCoda": 14
+      },
+      "1696751198": {
+        "words": 10000,
+        "polysyllables": 7943,
+        "changedWords": 3105,
+        "boundaries": 11711,
+        "changedBoundaries": 3575,
+        "empty": 8,
+        "singleton": 7512,
+        "cluster": 4191,
+        "changedEmpty": 0,
+        "changedSingleton": 2586,
+        "changedCluster": 989,
+        "codaToOnset": 3561,
+        "onsetToCoda": 14
+      },
+      "2380207674": {
+        "words": 10000,
+        "polysyllables": 7853,
+        "changedWords": 2993,
+        "boundaries": 11472,
+        "changedBoundaries": 3427,
+        "empty": 3,
+        "singleton": 7507,
+        "cluster": 3962,
+        "changedEmpty": 0,
+        "changedSingleton": 2554,
+        "changedCluster": 873,
+        "codaToOnset": 3408,
+        "onsetToCoda": 19
+      }
+    },
+    "examples": {
+      "singleton/same": {
+        "seed": 2380207674,
+        "draw": 2,
+        "left": 0,
+        "spelling": "tweipupish",
+        "supplied": "twi:.pə.paɪʃ",
+        "derived": "twi:.pə.paɪʃ",
+        "cluster": [
+          "p"
+        ],
+        "suppliedCodaLength": 0,
+        "derivedCodaLength": 0,
+        "trace": {
+          "selectedAttempt": 0,
+          "attemptsExecuted": 1,
+          "plans": [
+            {
+              "onsetLength": 2,
+              "codaLength": 0
+            },
+            {
+              "onsetLength": 1,
+              "codaLength": 0
+            },
+            {
+              "onsetLength": 1,
+              "codaLength": 1
+            }
+          ],
+          "structural": [
+            {
+              "event": "aspirationDecision",
+              "evaluated": true,
+              "syllableIndex": 0,
+              "ruleId": "word-initial",
+              "probability": 95,
+              "roll": 51.93697,
+              "eligible": true,
+              "applied": true,
+              "targetSegment": "onset",
+              "targetIndex": 0,
+              "targetPhoneme": "t"
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": true,
+              "syllableIndex": 1,
+              "ruleId": "post-stressed",
+              "probability": 50,
+              "roll": 28.73729,
+              "eligible": true,
+              "applied": true,
+              "targetSegment": "onset",
+              "targetIndex": 0,
+              "targetPhoneme": "p"
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": true,
+              "syllableIndex": 2,
+              "ruleId": "fallback",
+              "probability": 30,
+              "roll": 91.87321,
+              "eligible": true,
+              "applied": false,
+              "targetSegment": "onset",
+              "targetIndex": 0,
+              "targetPhoneme": "p"
+            }
+          ],
+          "repairRules": [],
+          "consonants": [
+            {
+              "index": 3,
+              "sound": "p",
+              "syllable": 1,
+              "position": "onset",
+              "selected": "p",
+              "emitted": "p"
+            }
+          ]
+        }
+      },
+      "singleton/codaToOnset": {
+        "seed": 2380207674,
+        "draw": 5,
+        "left": 0,
+        "spelling": "tedgess",
+        "supplied": "tɜdʒ.ɛs",
+        "derived": "tɜ.dʒɛs",
+        "cluster": [
+          "dʒ"
+        ],
+        "suppliedCodaLength": 1,
+        "derivedCodaLength": 0,
+        "trace": {
+          "selectedAttempt": 0,
+          "attemptsExecuted": 1,
+          "plans": [
+            {
+              "onsetLength": 1,
+              "codaLength": 1
+            },
+            {
+              "onsetLength": 0,
+              "codaLength": 1
+            }
+          ],
+          "structural": [
+            {
+              "event": "aspirationDecision",
+              "evaluated": true,
+              "syllableIndex": 0,
+              "ruleId": "word-initial",
+              "probability": 95,
+              "roll": 50.57303,
+              "eligible": true,
+              "applied": true,
+              "targetSegment": "onset",
+              "targetIndex": 0,
+              "targetPhoneme": "t"
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": false,
+              "syllableIndex": 1,
+              "ruleId": null,
+              "probability": null,
+              "roll": null,
+              "eligible": false,
+              "applied": false,
+              "targetSegment": null,
+              "targetIndex": null,
+              "targetPhoneme": null
+            }
+          ],
+          "repairRules": [],
+          "consonants": [
+            {
+              "index": 2,
+              "sound": "dʒ",
+              "syllable": 0,
+              "position": "coda",
+              "selected": "dge",
+              "emitted": "dge"
+            }
+          ]
+        }
+      },
+      "cluster/same": {
+        "seed": 2380207674,
+        "draw": 6,
+        "left": 0,
+        "spelling": "halpeald",
+        "supplied": "hɑl.pi:ld",
+        "derived": "hɑl.pi:ld",
+        "cluster": [
+          "l",
+          "p"
+        ],
+        "suppliedCodaLength": 1,
+        "derivedCodaLength": 1,
+        "trace": {
+          "selectedAttempt": 0,
+          "attemptsExecuted": 1,
+          "plans": [
+            {
+              "onsetLength": 1,
+              "codaLength": 1
+            },
+            {
+              "onsetLength": 1,
+              "codaLength": 2
+            }
+          ],
+          "structural": [
+            {
+              "event": "aspirationDecision",
+              "evaluated": false,
+              "syllableIndex": 0,
+              "ruleId": null,
+              "probability": null,
+              "roll": null,
+              "eligible": false,
+              "applied": false,
+              "targetSegment": null,
+              "targetIndex": null,
+              "targetPhoneme": null
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": true,
+              "syllableIndex": 1,
+              "ruleId": "stressed-onset",
+              "probability": 90,
+              "roll": 54.3581,
+              "eligible": true,
+              "applied": true,
+              "targetSegment": "onset",
+              "targetIndex": 0,
+              "targetPhoneme": "p"
+            }
+          ],
+          "repairRules": [],
+          "consonants": [
+            {
+              "index": 2,
+              "sound": "l",
+              "syllable": 0,
+              "position": "coda",
+              "selected": "l",
+              "emitted": "l"
+            },
+            {
+              "index": 3,
+              "sound": "p",
+              "syllable": 1,
+              "position": "onset",
+              "selected": "p",
+              "emitted": "p"
+            }
+          ]
+        }
+      },
+      "cluster/codaToOnset": {
+        "seed": 2380207674,
+        "draw": 23,
+        "left": 1,
+        "spelling": "fiteexibac",
+        "supplied": "fɪ.ti:gz.ɪb.ək",
+        "derived": "fɪ.ti:g.zɪ.bək",
+        "cluster": [
+          "g",
+          "z"
+        ],
+        "suppliedCodaLength": 2,
+        "derivedCodaLength": 1,
+        "trace": {
+          "selectedAttempt": 0,
+          "attemptsExecuted": 1,
+          "plans": [
+            {
+              "onsetLength": 1,
+              "codaLength": 0
+            },
+            {
+              "onsetLength": 1,
+              "codaLength": 2
+            },
+            {
+              "onsetLength": 0,
+              "codaLength": 1
+            },
+            {
+              "onsetLength": 0,
+              "codaLength": 1
+            }
+          ],
+          "structural": [
+            {
+              "event": "aspirationDecision",
+              "evaluated": false,
+              "syllableIndex": 0,
+              "ruleId": null,
+              "probability": null,
+              "roll": null,
+              "eligible": false,
+              "applied": false,
+              "targetSegment": null,
+              "targetIndex": null,
+              "targetPhoneme": null
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": true,
+              "syllableIndex": 1,
+              "ruleId": "stressed-onset",
+              "probability": 90,
+              "roll": 29.41842,
+              "eligible": true,
+              "applied": true,
+              "targetSegment": "onset",
+              "targetIndex": 0,
+              "targetPhoneme": "t"
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": false,
+              "syllableIndex": 2,
+              "ruleId": null,
+              "probability": null,
+              "roll": null,
+              "eligible": false,
+              "applied": false,
+              "targetSegment": null,
+              "targetIndex": null,
+              "targetPhoneme": null
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": false,
+              "syllableIndex": 3,
+              "ruleId": null,
+              "probability": null,
+              "roll": null,
+              "eligible": false,
+              "applied": false,
+              "targetSegment": null,
+              "targetIndex": null,
+              "targetPhoneme": null
+            }
+          ],
+          "repairRules": [
+            "repairStressedNuclei",
+            "spellingRule:gz-to-x"
+          ],
+          "consonants": [
+            {
+              "index": 4,
+              "sound": "g",
+              "syllable": 1,
+              "position": "coda",
+              "selected": "g",
+              "emitted": "g"
+            },
+            {
+              "index": 5,
+              "sound": "z",
+              "syllable": 1,
+              "position": "coda",
+              "selected": "z",
+              "emitted": "z"
+            }
+          ]
+        }
+      },
+      "empty/same": {
+        "seed": 2380207674,
+        "draw": 1409,
+        "left": 1,
+        "spelling": "epoeliliek",
+        "supplied": "i:p.ʌ.ɛl.ɪl.i:k",
+        "derived": "i:.pʌ.ɛ.lɪ.li:k",
+        "cluster": [],
+        "suppliedCodaLength": 0,
+        "derivedCodaLength": 0,
+        "trace": {
+          "selectedAttempt": 10,
+          "attemptsExecuted": 11,
+          "plans": [
+            {
+              "onsetLength": 0,
+              "codaLength": 1
+            },
+            {
+              "onsetLength": 0,
+              "codaLength": 0
+            },
+            {
+              "onsetLength": 0,
+              "codaLength": 1
+            },
+            {
+              "onsetLength": 0,
+              "codaLength": 1
+            },
+            {
+              "onsetLength": 0,
+              "codaLength": 1
+            }
+          ],
+          "structural": [
+            {
+              "event": "vowelHiatusFallback",
+              "inserted": "h",
+              "leftSyllableIndex": 1,
+              "rightSyllableIndex": 2
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": false,
+              "syllableIndex": 0,
+              "ruleId": null,
+              "probability": null,
+              "roll": null,
+              "eligible": false,
+              "applied": false,
+              "targetSegment": null,
+              "targetIndex": null,
+              "targetPhoneme": null
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": false,
+              "syllableIndex": 1,
+              "ruleId": null,
+              "probability": null,
+              "roll": null,
+              "eligible": false,
+              "applied": false,
+              "targetSegment": null,
+              "targetIndex": null,
+              "targetPhoneme": null
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": false,
+              "syllableIndex": 2,
+              "ruleId": null,
+              "probability": null,
+              "roll": null,
+              "eligible": false,
+              "applied": false,
+              "targetSegment": null,
+              "targetIndex": null,
+              "targetPhoneme": null
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": false,
+              "syllableIndex": 3,
+              "ruleId": null,
+              "probability": null,
+              "roll": null,
+              "eligible": false,
+              "applied": false,
+              "targetSegment": null,
+              "targetIndex": null,
+              "targetPhoneme": null
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": false,
+              "syllableIndex": 4,
+              "ruleId": null,
+              "probability": null,
+              "roll": null,
+              "eligible": false,
+              "applied": false,
+              "targetSegment": null,
+              "targetIndex": null,
+              "targetPhoneme": null
+            }
+          ],
+          "repairRules": [
+            "repairHAfterBackVowel",
+            "spellingRule:ie-ue-hard-c-to-k"
+          ],
+          "consonants": []
+        }
+      },
+      "singleton/onsetToCoda": {
+        "seed": 2380207674,
+        "draw": 2439,
+        "left": 0,
+        "spelling": "clagil",
+        "supplied": "klæ.ʒɪl",
+        "derived": "klæʒ.ɪl",
+        "cluster": [
+          "ʒ"
+        ],
+        "suppliedCodaLength": 0,
+        "derivedCodaLength": 1,
+        "trace": {
+          "selectedAttempt": 4,
+          "attemptsExecuted": 5,
+          "plans": [
+            {
+              "onsetLength": 2,
+              "codaLength": 0
+            },
+            {
+              "onsetLength": 1,
+              "codaLength": 1
+            }
+          ],
+          "structural": [
+            {
+              "event": "aspirationDecision",
+              "evaluated": true,
+              "syllableIndex": 0,
+              "ruleId": "word-initial",
+              "probability": 95,
+              "roll": 66.7882,
+              "eligible": true,
+              "applied": true,
+              "targetSegment": "onset",
+              "targetIndex": 0,
+              "targetPhoneme": "k"
+            },
+            {
+              "event": "aspirationDecision",
+              "evaluated": false,
+              "syllableIndex": 1,
+              "ruleId": null,
+              "probability": null,
+              "roll": null,
+              "eligible": false,
+              "applied": false,
+              "targetSegment": null,
+              "targetIndex": null,
+              "targetPhoneme": null
+            }
+          ],
+          "repairRules": [
+            "repairStressedNuclei",
+            "alternateUnstressedRootNucleus"
+          ],
+          "consonants": [
+            {
+              "index": 3,
+              "sound": "ʒ",
+              "syllable": 1,
+              "position": "onset",
+              "selected": "g",
+              "emitted": "g"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

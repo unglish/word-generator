@@ -1,0 +1,352 @@
+{
+  "input": {
+    "generator": "06c0becb2f9b72be939a542f5379353312fe0716",
+    "engine": "joint-rime-onset",
+    "profile": "lexicon-bare",
+    "seeds": [
+      2380207674,
+      772709128,
+      1304238451,
+      1696751198,
+      1498885173
+    ],
+    "wordsPerSeed": 10000,
+    "rule": {
+      "version": "root-boundaries-v1",
+      "policy": "audited-min3",
+      "onsetSupport": {
+        "unit": "distinct-audited-root-spellings",
+        "minimum": 3,
+        "emptyOnset": "always-permitted"
+      },
+      "tieBreak": "longest-licensed-onset",
+      "unsupported": "unavailable"
+    },
+    "onsetInventorySha256": "13e7ae0617996a6dcdca562b0641db953b9eda99a9be8567232e8224a4021004"
+  },
+  "totals": {
+    "words": 50000,
+    "polysyllables": 39355,
+    "changedWords": 0,
+    "boundaries": 57561,
+    "changedBoundaries": 0,
+    "codaToOnset": 0,
+    "onsetToCoda": 0,
+    "noGuardedSplitWords": 209,
+    "rawEngineBoundaries": 57561,
+    "rawEngineChangedBoundaries": 0,
+    "rawEngineChangedWords": 0,
+    "planVsRawSplitDifferences": 1937
+  },
+  "perSeed": {
+    "772709128": {
+      "words": 10000,
+      "polysyllables": 7931,
+      "changedWords": 0,
+      "boundaries": 11520,
+      "changedBoundaries": 0,
+      "codaToOnset": 0,
+      "onsetToCoda": 0,
+      "noGuardedSplitWords": 49,
+      "rawEngineBoundaries": 11520,
+      "rawEngineChangedBoundaries": 0,
+      "rawEngineChangedWords": 0,
+      "planVsRawSplitDifferences": 406
+    },
+    "1304238451": {
+      "words": 10000,
+      "polysyllables": 7824,
+      "changedWords": 0,
+      "boundaries": 11455,
+      "changedBoundaries": 0,
+      "codaToOnset": 0,
+      "onsetToCoda": 0,
+      "noGuardedSplitWords": 37,
+      "rawEngineBoundaries": 11455,
+      "rawEngineChangedBoundaries": 0,
+      "rawEngineChangedWords": 0,
+      "planVsRawSplitDifferences": 352
+    },
+    "1498885173": {
+      "words": 10000,
+      "polysyllables": 7804,
+      "changedWords": 0,
+      "boundaries": 11403,
+      "changedBoundaries": 0,
+      "codaToOnset": 0,
+      "onsetToCoda": 0,
+      "noGuardedSplitWords": 37,
+      "rawEngineBoundaries": 11403,
+      "rawEngineChangedBoundaries": 0,
+      "rawEngineChangedWords": 0,
+      "planVsRawSplitDifferences": 404
+    },
+    "1696751198": {
+      "words": 10000,
+      "polysyllables": 7943,
+      "changedWords": 0,
+      "boundaries": 11711,
+      "changedBoundaries": 0,
+      "codaToOnset": 0,
+      "onsetToCoda": 0,
+      "noGuardedSplitWords": 40,
+      "rawEngineBoundaries": 11711,
+      "rawEngineChangedBoundaries": 0,
+      "rawEngineChangedWords": 0,
+      "planVsRawSplitDifferences": 378
+    },
+    "2380207674": {
+      "words": 10000,
+      "polysyllables": 7853,
+      "changedWords": 0,
+      "boundaries": 11472,
+      "changedBoundaries": 0,
+      "codaToOnset": 0,
+      "onsetToCoda": 0,
+      "noGuardedSplitWords": 46,
+      "rawEngineBoundaries": 11472,
+      "rawEngineChangedBoundaries": 0,
+      "rawEngineChangedWords": 0,
+      "planVsRawSplitDifferences": 397
+    }
+  },
+  "byRootLength": {
+    "1": {
+      "words": 10645,
+      "changed": 0
+    },
+    "2": {
+      "words": 26586,
+      "changed": 0
+    },
+    "3": {
+      "words": 8699,
+      "changed": 0
+    },
+    "4": {
+      "words": 2969,
+      "changed": 0
+    },
+    "5": {
+      "words": 871,
+      "changed": 0
+    },
+    "6": {
+      "words": 197,
+      "changed": 0
+    },
+    "7": {
+      "words": 30,
+      "changed": 0
+    },
+    "8": {
+      "words": 3,
+      "changed": 0
+    }
+  },
+  "byCluster": {
+    "1": {
+      "boundaries": 37599,
+      "changed": 0
+    },
+    "2": {
+      "boundaries": 16719,
+      "changed": 0
+    },
+    "3": {
+      "boundaries": 2772,
+      "changed": 0
+    },
+    "4": {
+      "boundaries": 466,
+      "changed": 0
+    },
+    "5": {
+      "boundaries": 5,
+      "changed": 0
+    }
+  },
+  "moves": {
+    "1/0/0": 36293,
+    "2/1/1": 13540,
+    "3/2/2": 539,
+    "1/1/1": 1306,
+    "4/2/2": 339,
+    "2/0/0": 3179,
+    "3/0/0": 552,
+    "3/1/1": 1681,
+    "4/1/1": 127,
+    "5/2/2": 5
+  },
+  "legality": {
+    "unchanged/true/true": 57352,
+    "unchanged/false/false": 209
+  },
+  "guarded": {
+    "unchanged/same-as-audited": 57352,
+    "unchanged/no-split": 209
+  },
+  "effects": {
+    "roots": 50000,
+    "boundaries": 57561,
+    "movedBoundaries": 0,
+    "rootsWithLexicalWeightChange": 0,
+    "rootsWithStressStageWeightChange": 0,
+    "lexicalWeightAtMovedBoundaries": {},
+    "stressStageWeightAtMovedBoundaries": {},
+    "leftStressAtLexicalWeightChange": {},
+    "leftStressAtStressStageWeightChange": {},
+    "suppliedVsDerivedConfigLicense": {
+      "moved": {},
+      "unchanged": {
+        "pass->pass": 57352,
+        "fail->fail": 209
+      }
+    },
+    "structuralReplayAtMovedBoundaries": {},
+    "observedStructuralStagesAtMovedBoundaries": {},
+    "rootsWithSuppliedReplayEdit": 4,
+    "rootsWithDerivedReplayEdit": 4,
+    "syllables": 107561,
+    "incidentToMovedBoundary": 0,
+    "lexicalRimeAtIncidentSyllables": {},
+    "observedNucleusReplacementsAtIncidentSyllables": {}
+  },
+  "spelling": {
+    "comparableBoundaries": 57561,
+    "changedBoundaries": 0,
+    "adjacent": {
+      "unchanged": {
+        "boundaries": 57561,
+        "phones": 81242,
+        "ambiguousOrDiscontinuous": 2603,
+        "deleted": 153,
+        "visibleCues": {
+          "ordinary": 2127,
+          "ck": 419,
+          "tch": 46,
+          "dge": 14
+        },
+        "dgPlusVowelE": 12,
+        "shortVowelSingletons": {
+          "ordinary": 6358,
+          "ck": 543,
+          "tch": 225,
+          "dge": 240
+        },
+        "alreadyMarkedSingletons": {
+          "ordinary": 979,
+          "ck": 137,
+          "tch": 41,
+          "dge": 12
+        },
+        "unmarkedInWriterWindow": {
+          "ordinary": 1962,
+          "ck": 199,
+          "tch": 34,
+          "dge": 18
+        }
+      },
+      "changed": {
+        "boundaries": 0,
+        "phones": 0,
+        "ambiguousOrDiscontinuous": 0,
+        "deleted": 0,
+        "visibleCues": {
+          "ordinary": 0,
+          "ck": 0,
+          "tch": 0,
+          "dge": 0
+        },
+        "dgPlusVowelE": 0,
+        "shortVowelSingletons": {
+          "ordinary": 0,
+          "ck": 0,
+          "tch": 0,
+          "dge": 0
+        },
+        "alreadyMarkedSingletons": {
+          "ordinary": 0,
+          "ck": 0,
+          "tch": 0,
+          "dge": 0
+        },
+        "unmarkedInWriterWindow": {
+          "ordinary": 0,
+          "ck": 0,
+          "tch": 0,
+          "dge": 0
+        }
+      }
+    },
+    "codaToOnset": {
+      "boundaries": 0,
+      "movedPhones": 0,
+      "ambiguousOrDiscontinuous": 0,
+      "deleted": 0,
+      "visibleCues": {
+        "ordinary": 0,
+        "ck": 0,
+        "tch": 0,
+        "dge": 0
+      },
+      "dgPlusVowelE": 0,
+      "shortVowelSingletons": {
+        "ordinary": 0,
+        "ck": 0,
+        "tch": 0,
+        "dge": 0
+      },
+      "alreadyMarkedSingletons": {
+        "ordinary": 0,
+        "ck": 0,
+        "tch": 0,
+        "dge": 0
+      },
+      "unmarkedInWriterWindow": {
+        "ordinary": 0,
+        "ck": 0,
+        "tch": 0,
+        "dge": 0
+      }
+    },
+    "onsetToCoda": {
+      "boundaries": 0,
+      "movedPhones": 0,
+      "ambiguousOrDiscontinuous": 0,
+      "deleted": 0,
+      "visibleCues": {
+        "ordinary": 0,
+        "ck": 0,
+        "tch": 0,
+        "dge": 0
+      },
+      "dgPlusVowelE": 0,
+      "shortVowelSingletons": {
+        "ordinary": 0,
+        "ck": 0,
+        "tch": 0,
+        "dge": 0
+      },
+      "alreadyMarkedSingletons": {
+        "ordinary": 0,
+        "ck": 0,
+        "tch": 0,
+        "dge": 0
+      },
+      "unmarkedInWriterWindow": {
+        "ordinary": 0,
+        "ck": 0,
+        "tch": 0,
+        "dge": 0
+      }
+    }
+  },
+  "fingerprints": {
+    "772709128": "31556970bd88d82b495b2c56d6ea0a6d76a17e05741faae5aba5745c3f5aadaa",
+    "1304238451": "88527f0de5838b62bc6a131e73cd3102a2c99c9cc2b03d077546910a3ddeba2b",
+    "1498885173": "29d7a7f99595ca1abe3d7d59fced6764065b57ae5a6e69f1439f2a213c65a8b4",
+    "1696751198": "0c6eb44b69471e62cb0125cf74953478e8d908ed1f2d7dc10a5b833384ecfba0",
+    "2380207674": "fb7e01a46b665839535324005c270b4551f57f0738d6304ec2fa45044ed78325"
+  }
+}
