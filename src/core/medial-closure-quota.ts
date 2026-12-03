@@ -24,7 +24,7 @@ function projectOwners(source: string, target: string, owners: Owner[]): Owner[]
 
   // Appending the k of c → ck and the n of n → nn extends the final phone.
   // A substitution such as /z/ s → zz retains the replaced phone.
-  const owner = end > start ? owners[start] : owners[start - 1] ?? owners[start];
+  const owner = end > start || start === 0 ? owners[start] : owners[start - 1];
   if (owner === undefined || owners.slice(start, end).some(id => id !== owner)) return;
   if (start === end && start > 0 && end < source.length && owners[start] !== owner) return;
   return [...owners.slice(0, start), ...Array<Owner>(inserted).fill(owner), ...owners.slice(end)];

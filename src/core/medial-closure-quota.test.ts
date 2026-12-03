@@ -103,4 +103,11 @@ describe("sound-owned medial closure quota", () => {
   it("declines a projection whose changed letters have several possible owners", () => {
     expect(quota(spelled(["æ", "a"], ["d", "d"], ["g", "g"]), undefined, "azz")).toBe(Infinity);
   });
+
+  it("leaves an insertion between an unresolved letter and a known phone uncertified", () => {
+    const base = spelled(["k", "k"], ["s", "s"], ["d", "d"]);
+    base.edit("word", 0, 2, "c", "shared-letter");
+    expect(base.letterSource(0)).toBeUndefined();
+    expect(quota(base, undefined, "ckd")).toBe(Infinity);
+  });
 });
