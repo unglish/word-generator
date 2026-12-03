@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Removed
+
+- The experimental root engine IDs `independent`, `vowel-neighbor`, and
+  `joint-rime` are available for replay at tag `archive/issue-555-engine-bakeoff`.
+  Supported IDs are `joint-rime-onset` and `legacy-weighted`.
+
 ### Changed
 
 - English now uses `joint-rime-onset` to generate roots in text and lexicon

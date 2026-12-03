@@ -30,15 +30,10 @@ describe("root engine swap (S2)", () => {
     expect(word.trace?.engine).toBe("legacy-weighted");
   });
 
-  it("runs the fitted independent engine through the public generator API", () => {
-    const { generateWord } = createGenerator({
-      ...englishConfig,
-      rootEngine: "independent",
-    });
-    const word = generateWord({ seed: 555_002, morphology: false, trace: true });
-    expect(word.written.clean.length).toBeGreaterThan(0);
-    expect(word.syllables.length).toBeGreaterThan(0);
-    expect(word.trace?.engine).toBe("independent");
+  it.each(["independent", "vowel-neighbor", "joint-rime"])("points callers of %s to the archive", id => {
+    expect(() => createGenerator({ ...englishConfig, rootEngine: id })).toThrow(
+      /Unknown root engine .*archive\/issue-555-engine-bakeoff/,
+    );
   });
 
   it("lists the mora stub's G6 gaps when invoked", () => {

@@ -2,7 +2,7 @@
  * Shared helpers for #555 E3 fitted root engines.
  */
 import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
-import { adjustBoundary, repairVowelHiatus } from "../segment-boundaries.js";
+import { adjustBoundary } from "../segment-boundaries.js";
 import {
   repairClusters,
   repairClusterShape,
@@ -41,7 +41,6 @@ import {
   fittedPosition,
   onsetTablePos,
   rimeTablePos,
-  vowelNextTablePos,
   type FittedEngineTables,
   type FittedPos,
   type FittedWeightedOutcome,
@@ -79,7 +78,7 @@ export function naturalClass(sound: string): string {
   return `consonant:${phone.mannerOfArticulation}`;
 }
 
-export function runVarietyRepairs(
+function runVarietyRepairs(
   id: RepairId,
   syllables: Syllable[],
   rules: VarietyRules,
@@ -161,7 +160,7 @@ function filterByLength(
   return matched.length ? matched : [...rows];
 }
 
-export function drawOutcome(
+function drawOutcome(
   rows: readonly FittedWeightedOutcome[],
   rand: RNG,
   length?: number,
@@ -274,7 +273,7 @@ export function codaAccept(
  * Filter joint rime outcomes (nucleus + coda) against onset bans and shared
  * variety coda hard bans (final-only when `isEndOfWord`).
  */
-export function rimeAccept(
+function rimeAccept(
   rules: VarietyRules,
   onset: readonly Phoneme[],
   isEndOfWord: boolean,
@@ -311,7 +310,7 @@ export function pickRimeRows(tables: FittedEngineTables, pos: FittedPos): Fitted
   return tables.rimeByPos[rimeTablePos(pos)];
 }
 
-export function rowTotal(rows: readonly FittedWeightedOutcome[] | undefined): number {
+function rowTotal(rows: readonly FittedWeightedOutcome[] | undefined): number {
   if (!rows?.length) return 0;
   return rows.reduce((sum, row) => sum + row.weight, 0);
 }
@@ -375,20 +374,6 @@ export function materializeClassBackoffWeights(
   return weights.sort((a, b) => b.weight - a.weight || a.outcome.localeCompare(b.outcome));
 }
 
-/** Predictive probability of one outcome under the same X4 class-backoff model. */
-export function classBackoffProbability(
-  exact: readonly FittedWeightedOutcome[] | undefined,
-  classRows: readonly FittedWeightedOutcome[] | undefined,
-  positionRows: readonly FittedWeightedOutcome[] | undefined,
-  outcome: string,
-  alpha: number = FITTED_CLASS_BACKOFF_ALPHA,
-): number {
-  const rows = materializeClassBackoffWeights(exact, classRows, positionRows, alpha);
-  const hit = rows.find((row) => row.outcome === outcome);
-  const sum = rowTotal(rows);
-  return hit && sum > 0 ? hit.weight / sum : 0;
-}
-
 /**
  * Per-tables caches for position marginals used by X4 class-backoff. Scoped to
  * the fitted table object so probabilities stay identical while avoiding
@@ -398,18 +383,13 @@ const nucleusOnsetPositionMarginalCache = new WeakMap<
   FittedEngineTables,
   Map<FittedPos, FittedWeightedOutcome[]>
 >();
-const vowelNextPositionMarginalCache = new WeakMap<
-  FittedEngineTables,
-  Map<FittedPos, FittedWeightedOutcome[]>
->();
-
 /**
  * Position marginal for onset→nucleus class-backoff: sum of every
  * `pos|*` exact context (matches fit-estimate `_position` aggregation).
  * Do **not** substitute independent `nucleusByPos` / `nucleusByPosMarginal`,
  * which mixes a different conditioning family and maps `init`→`medial`.
  */
-export function nucleusOnsetPositionMarginal(
+function nucleusOnsetPositionMarginal(
   tables: FittedEngineTables,
   pos: FittedPos,
 ): FittedWeightedOutcome[] {
@@ -436,71 +416,19 @@ export function nucleusOnsetPositionMarginal(
   return rows;
 }
 
-function vowelNextPositionMarginal(
-  tables: FittedEngineTables,
-  slot: FittedPos,
-): FittedWeightedOutcome[] {
-  let byPos = vowelNextPositionMarginalCache.get(tables);
-  if (!byPos) {
-    byPos = new Map();
-    vowelNextPositionMarginalCache.set(tables, byPos);
-  }
-  const cached = byPos.get(slot);
-  if (cached) return cached;
-
-  const prefix = `${slot}|`;
-  const positionMerged = new Map<string, number>();
-  for (const [key, rows] of Object.entries(tables.vowelNextByVowel)) {
-    if (!key.startsWith(prefix)) continue;
-    for (const row of rows) {
-      positionMerged.set(row.outcome, (positionMerged.get(row.outcome) ?? 0) + row.weight);
-    }
-  }
-  const rows = [...positionMerged.entries()]
-    .map(([outcome, weight]) => ({ outcome, weight }))
-    .sort((a, b) => b.weight - a.weight || a.outcome.localeCompare(b.outcome));
-  byPos.set(slot, rows);
-  return rows;
-}
-
 /**
  * Onset-conditioned nucleus rows from X4 class-backoff fitted probabilities.
  */
 export function pickNucleusRows(
   tables: FittedEngineTables,
   pos: FittedPos,
-  onsetLast: string | undefined,
-  mode: "independent" | "onset-conditioned",
+  onsetLast: string,
 ): FittedWeightedOutcome[] {
-  if (mode === "onset-conditioned" && onsetLast !== undefined) {
-    const key = `${pos}|${onsetLast}`;
-    return materializeClassBackoffWeights(
-      tables.nucleusByOnset[key],
-      tables.nucleusByOnsetClass[`${pos}|${naturalClass(onsetLast)}`],
-      nucleusOnsetPositionMarginal(tables, pos),
-    );
-  }
-  return tables.nucleusByPosMarginal[rimeTablePos(pos)] ?? tables.nucleusByPos[rimeTablePos(pos)];
-}
-
-/** Vowel→next-sound rows via X4 class-backoff over E2 vowelNext tables. */
-export function pickVowelNextRows(
-  tables: FittedEngineTables,
-  pos: FittedPos,
-  vowel: string | undefined,
-): FittedWeightedOutcome[] {
-  const slot = vowelNextTablePos(pos);
-  const positionRows = vowelNextPositionMarginal(tables, slot);
-  if (vowel === undefined) return positionRows;
   return materializeClassBackoffWeights(
-    tables.vowelNextByVowel[`${slot}|${vowel}`],
-    tables.vowelNextByVowelClass[`${slot}|${naturalClass(vowel)}`],
-    positionRows,
+    tables.nucleusByOnset[`${pos}|${onsetLast}`],
+    tables.nucleusByOnsetClass[`${pos}|${naturalClass(onsetLast)}`],
+    nucleusOnsetPositionMarginal(tables, pos),
   );
-}
-
-export function pickCodaRows(tables: FittedEngineTables, pos: FittedPos): FittedWeightedOutcome[] {
-  return tables.codaByPos[rimeTablePos(pos)];
 }
 
 export function lastPhoneSound(syllable: Syllable): string {
@@ -544,32 +472,6 @@ export function finishLexicalRoot(
     );
   }
   return word.syllables;
-}
-
-export function applyBoundaryAndHiatus(
-  rules: VarietyRules,
-  syllables: Syllable[],
-  input: RootBuildInput,
-): void {
-  const t = input.trace;
-  for (let i = 1; i < syllables.length; i++) {
-    adjustBoundary(
-      rules.tables,
-      syllables[i - 1],
-      syllables[i],
-      input.streams("adjust_boundary"),
-      i,
-      t,
-    );
-  }
-  if (syllables.length > 1) {
-    repairVowelHiatus(
-      rules.tables.bridgePhonemeOptions,
-      syllables,
-      input.streams("repair_vowel_hiatus"),
-      t,
-    );
-  }
 }
 
 /**

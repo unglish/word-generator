@@ -154,7 +154,7 @@ export function createJointRimeOnsetEngine(rules: VarietyRules): RootEngine {
             phones => acceptsAfter(syllables[i - 1], phones),
           );
           const onsetLast = onset.at(-1)?.sound ?? "#";
-          let vowelRows = pickNucleusRows(fitted, pos, onsetLast, "onset-conditioned");
+          let vowelRows = pickNucleusRows(fitted, pos, onsetLast);
           const repeated = tripleNucleusPenalty({
             syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition: input.rootRepetition,
           });

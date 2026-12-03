@@ -1,9 +1,7 @@
 /**
  * Stub root engines for the S2 seam (#555 / X1 step 5).
  *
- * `mora` only records what a mora engine would need. The production
- * `joint-rime` engine lives in `src/core/engines/joint-rime.ts`. Import this
- * module to register the mora stub.
+ * `mora` only records what a mora engine would need. Import this module to register it.
  */
 import type { Syllable, SyllableShapePlan } from "../types.js";
 import type { RootEngine, VarietyRules } from "../core/root-engine.js";

@@ -71,10 +71,3 @@ export function rimeTablePos(pos: FittedPos): FittedPos {
   if (pos === "init") return "medial";
   return pos;
 }
-
-/** vowelNext uses medial/final (and mono←final); init maps to medial. */
-export function vowelNextTablePos(pos: FittedPos): FittedPos {
-  if (pos === "init") return "medial";
-  if (pos === "mono") return "mono";
-  return pos;
-}
