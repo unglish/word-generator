@@ -6,6 +6,7 @@
 import type { RootEngineFactory } from "../root-engine.js";
 
 const factories = new Map<string, RootEngineFactory>();
+const archivedEngines = new Set(["independent", "vowel-neighbor", "joint-rime"]);
 
 /** Register or replace a root engine factory under `id`. */
 export function registerRootEngine(id: string, factory: RootEngineFactory): void {
@@ -18,6 +19,9 @@ export function getRootEngineFactory(id: string): RootEngineFactory {
   const factory = factories.get(id);
   if (!factory) {
     const known = [...factories.keys()].sort().join(", ") || "(none)";
+    if (archivedEngines.has(id)) {
+      throw new Error(`Unknown root engine "${id}". Registered: ${known}. Replay the archived engine at https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff`);
+    }
     throw new Error(`Unknown root engine "${id}". Registered: ${known}.`);
   }
   return factory;

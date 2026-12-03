@@ -49,6 +49,8 @@ const word = legacy.generateWord({ seed: 42 });
 Custom language configs that omit `rootEngine` use `legacy-weighted`. A config
 that spreads `englishConfig` inherits its fitted English engine.
 
+The three experimental engine IDs from the comparison can be replayed at the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff).
+
 By default generation includes morphology when the active config enables it.
 Pass `{ morphology: false }` for bare root forms.
 

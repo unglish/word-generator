@@ -1,5 +1,6 @@
 /**
- * Fitted E2 engine tables for #555 E3 bake-off engines.
+ * Fitted E2 tables used by the English joint-rime-onset engine. The v1 schema
+ * retains the marginals used in the bake-off so the fitter reproduces the bundle.
  *
  * Tables are stress-collapsed: selection still runs before assign_stress.
  * Loaded via a static JSON import so the browser / Vite worker bundle never
@@ -69,12 +70,5 @@ export function onsetTablePos(pos: FittedPos): FittedPos {
 
 export function rimeTablePos(pos: FittedPos): FittedPos {
   if (pos === "init") return "medial";
-  return pos;
-}
-
-/** vowelNext uses medial/final (and mono←final); init maps to medial. */
-export function vowelNextTablePos(pos: FittedPos): FittedPos {
-  if (pos === "init") return "medial";
-  if (pos === "mono") return "mono";
   return pos;
 }

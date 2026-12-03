@@ -31,6 +31,7 @@
     "lint": "node scripts/check-tracked-files.mjs && eslint \"src/**/*.ts\" \"evaluation/review/**/*.ts\" \"evaluation/quality/**/*.ts\" \"demo/review/**/*.ts\"",
     "format": "prettier --write \"src/**/*.ts\"",
     "dev": "concurrently \"vite\" \"tsc --watch\"",
+    "prebuild": "node scripts/clean-package-output.mjs",
     "build": "npm run review:typecheck && tsc && vite build && node scripts/inject-build-info.js && npm run copy-worker && npm run copy-demo-assets",
     "preview": "vite preview",
     "copy-worker": "cp dist-demo/unglish-worker.js demo/",

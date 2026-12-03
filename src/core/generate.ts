@@ -96,9 +96,6 @@ import {
   getRootEngineFactory,
 } from "./engines/registry.js";
 import "./engines/legacy-weighted-factory.js";
-import "./engines/independent.js";
-import "./engines/vowel-neighbor.js";
-import "./engines/joint-rime.js";
 import "./engines/joint-rime-onset.js";
 
 // ---------------------------------------------------------------------------

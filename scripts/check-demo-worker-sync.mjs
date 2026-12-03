@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+import vm from "node:vm";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -46,6 +48,15 @@ function main() {
     const builtBuffer = readFileOrThrow(builtWorker.workerPath);
     if (!demoBuffer.equals(builtBuffer)) {
       throw new Error("demo/unglish-worker.js is stale relative to the current build output. Run `npm run build`.");
+    }
+    const worker = vm.createContext({ TextEncoder, TextDecoder, performance, structuredClone });
+    worker.self = worker;
+    vm.runInContext(demoBuffer.toString("utf8"), worker);
+    const fixture = JSON.parse(readFileOrThrow(path.join(rootDir, "src/core/golden-output.joint-rime-onset.json")));
+    for (const { seed, mode, morphology, words } of fixture.cases) {
+      const word = worker.unglish.generateWord({ seed, mode, morphology, trace: true });
+      assert.equal(word.trace.engine, "joint-rime-onset");
+      assert.deepEqual({ ...word.written, pronunciation: word.pronunciation }, words[0]);
     }
   } finally {
     builtWorker.cleanup();

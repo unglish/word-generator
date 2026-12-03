@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, createSeededRng, englishConfig } from "../../index.js";
-import { listRootEngines } from "./registry.js";
-import { INDEPENDENT_ENGINE_ID } from "./independent.js";
-import { VOWEL_NEIGHBOR_ENGINE_ID } from "./vowel-neighbor.js";
-import { JOINT_RIME_ENGINE_ID } from "./joint-rime.js";
 import { JOINT_RIME_ONSET_ENGINE_ID } from "./joint-rime-onset.js";
 import {
   drawCluster,
@@ -20,14 +16,7 @@ import {
   estimateClassBackoff,
   outcomeProbability,
 } from "../../../evaluation/corpus/fit-estimate.js";
-import "../../test-support/stub-engines.js";
 
-const FITTED_ENGINES = [
-  INDEPENDENT_ENGINE_ID,
-  VOWEL_NEIGHBOR_ENGINE_ID,
-  JOINT_RIME_ENGINE_ID,
-  JOINT_RIME_ONSET_ENGINE_ID,
-];
 /** Max abs error between runtime X4 and independent fit-estimate.ts. */
 const X4_MAX_ABS_ERROR = 1e-12;
 
@@ -83,27 +72,7 @@ function offlineFitEstimateDistribution(context: string): Map<string, number> {
   return map;
 }
 
-describe("fitted E3 engines", () => {
-  it("registers all fitted engines", () => {
-    const registered = listRootEngines();
-    for (const id of FITTED_ENGINES) expect(registered).toContain(id);
-  });
-
-  for (const engine of FITTED_ENGINES) {
-    it(`runs ${engine} through the public generator API deterministically`, () => {
-      const { generateWord } = createGenerator({ ...englishConfig, rootEngine: engine });
-      const a = generateWord({ seed: 555_200, morphology: false, trace: true });
-      const b = generateWord({ seed: 555_200, morphology: false, trace: true });
-      expect(a.trace?.engine).toBe(engine);
-      expect(a.written.clean).toBe(b.written.clean);
-      expect(a.pronunciation).toBe(b.pronunciation);
-      expect(a.syllables.length).toBeGreaterThan(0);
-      expect(a.written.clean.length).toBeGreaterThan(0);
-    });
-  }
-});
-
-describe("fitted engines share variety final-coda legality", () => {
+describe("fitted English engine honours variety cluster constraints", () => {
   const mono = {
     morphology: false,
     syllableCount: 1,
@@ -111,23 +80,13 @@ describe("fitted engines share variety final-coda legality", () => {
     trace: true,
   };
 
-  it("rejects stock English /gz/ on fitted engines including joint-rime-onset 2510/13083", () => {
-    const cases = [
-      { engine: INDEPENDENT_ENGINE_ID, seed: 19120 },
-      { engine: VOWEL_NEIGHBOR_ENGINE_ID, seed: 115 },
-      { engine: JOINT_RIME_ONSET_ENGINE_ID, seed: 2510 },
-      { engine: JOINT_RIME_ONSET_ENGINE_ID, seed: 13083 },
-    ] as const;
-    for (const { engine, seed } of cases) {
-      const { generateWord } = createGenerator({ ...englishConfig, rootEngine: engine });
-      const word = generateWord({ ...mono, seed });
-      expect(word.trace?.engine).toBe(engine);
-      expect(word.syllables[0]?.coda.map((p) => p.sound).join(",")).not.toBe("g,z");
-      expect(word.pronunciation.endsWith("gz")).toBe(false);
-    }
+  it.each([2510, 13083])("rejects bare final /gz/ at seed %i", (seed) => {
+    const word = createGenerator(englishConfig).generateWord({ ...mono, seed });
+    expect(word.syllables[0]?.coda.map(p => p.sound)).not.toEqual(["g", "z"]);
+    expect(word.pronunciation.endsWith("gz")).toBe(false);
   });
 
-  it("honours an explicit /ns/ ban across all four fitted engines", () => {
+  it("honours an explicit /ns/ ban", () => {
     const config = {
       ...englishConfig,
       bannedWordFinalCodas: [
@@ -135,20 +94,12 @@ describe("fitted engines share variety final-coda legality", () => {
         ["n", "s"],
       ],
     };
-    const cases = [
-      { engine: INDEPENDENT_ENGINE_ID, seed: 7, before: ["n", "s"] },
-      { engine: VOWEL_NEIGHBOR_ENGINE_ID, seed: 89, before: ["n", "s"] },
-      { engine: JOINT_RIME_ENGINE_ID, seed: 81, before: ["n", "s"] },
-      { engine: JOINT_RIME_ONSET_ENGINE_ID, seed: 67, before: ["n", "s"] },
-    ] as const;
-    for (const { engine, seed, before } of cases) {
-      const banned = createGenerator({ ...config, rootEngine: engine }).generateWord({
-        ...mono,
-        seed,
-      });
-      expect(banned.syllables[0]?.coda.map((p) => p.sound)).not.toEqual([...before]);
-      expect(banned.pronunciation.endsWith("ns")).toBe(false);
-    }
+    const options = { ...mono, seed: 67 };
+    const before = createGenerator(englishConfig).generateWord(options);
+    expect(before.syllables[0]?.coda.map(p => p.sound)).toEqual(["n", "s"]);
+    const banned = createGenerator(config).generateWord(options);
+    expect(banned.syllables[0]?.coda.map(p => p.sound)).not.toEqual(["n", "s"]);
+    expect(banned.pronunciation.endsWith("ns")).toBe(false);
     // Legacy already refused /ns/ for these seeds under the custom ban.
     const legacy = createGenerator({ ...config, rootEngine: "legacy-weighted" }).generateWord({ ...mono, seed: 67 });
     expect(legacy.syllables[0]?.coda.map((p) => p.sound)).not.toEqual(["n", "s"]);
@@ -162,13 +113,11 @@ describe("fitted engines share variety final-coda legality", () => {
         onset: { "s,t": 0 },
       },
     };
-    for (const engine of FITTED_ENGINES) {
-      const { generateWord } = createGenerator({ ...config, rootEngine: engine });
-      const word = generateWord({ ...mono, seed: 21 });
-      const onset = word.syllables[0]?.onset.map((p) => p.sound) ?? [];
-      expect(onset.join(","), `${engine} onset`).not.toBe("s,t,r");
-      expect(onset.slice(0, 2).join(","), `${engine} prefix`).not.toBe("s,t");
-    }
+    const { generateWord } = createGenerator(config);
+    const word = generateWord({ ...mono, seed: 21 });
+    const onset = word.syllables[0]?.onset.map((p) => p.sound) ?? [];
+    expect(onset.join(",")).not.toBe("s,t,r");
+    expect(onset.slice(0, 2).join(",")).not.toBe("s,t");
   });
 
   it("keeps /str/ when only /tr/ is banned and /str/ is positively weighted", () => {
@@ -185,17 +134,15 @@ describe("fitted engines share variety final-coda legality", () => {
     };
     // Public spot: seed 21 under stock English draws /str/ on fitted engines;
     // with /tr/ banned but /str/ allowed, /str/ must remain legal.
-    for (const engine of FITTED_ENGINES) {
-      const { generateWord } = createGenerator({ ...config, rootEngine: engine });
-      let sawStr = false;
-      for (let seed = 1; seed <= 500 && !sawStr; seed++) {
-        const word = generateWord({ ...mono, seed });
-        const onset = word.syllables[0]?.onset.map((p) => p.sound) ?? [];
-        expect(onset.join(",")).not.toBe("t,r");
-        if (onset.join(",") === "s,t,r") sawStr = true;
-      }
-      expect(sawStr, `${engine} never drew allowed /str/`).toBe(true);
+    const { generateWord } = createGenerator(config);
+    let sawStr = false;
+    for (let seed = 1; seed <= 500 && !sawStr; seed++) {
+      const word = generateWord({ ...mono, seed });
+      const onset = word.syllables[0]?.onset.map((p) => p.sound) ?? [];
+      expect(onset.join(",")).not.toBe("t,r");
+      if (onset.join(",") === "s,t,r") sawStr = true;
     }
+    expect(sawStr).toBe(true);
   });
 
   it("falls back legally when all length-3 onsets and /j/ are banned (seed 21)", () => {
@@ -220,31 +167,29 @@ describe("fitted engines share variety final-coda legality", () => {
         },
       },
     };
-    for (const engine of FITTED_ENGINES) {
-      const { generateWord } = createGenerator({ ...config, rootEngine: engine });
-      const word = generateWord({ ...mono, seed: 21 });
-      const onset = word.syllables[0]?.onset.map((p) => p.sound) ?? [];
-      expect(onset.join(","), `${engine}`).not.toBe("j");
-      expect(bannedOnsets).not.toContain(onset.join(","));
-      expect(word.written.clean.length).toBeGreaterThan(0);
-    }
+    const { generateWord } = createGenerator(config);
+    const word = generateWord({ ...mono, seed: 21 });
+    const onset = word.syllables[0]?.onset.map((p) => p.sound) ?? [];
+    expect(onset.join(",")).not.toBe("j");
+    expect(bannedOnsets).not.toContain(onset.join(","));
+    expect(word.written.clean.length).toBeGreaterThan(0);
   });
 });
 
 describe("fitted morphology vs bare-root coda bans", () => {
-  it("independent seed 756: plural after root /g/ realizes word-final /gz/", () => {
+  it("fitted seed 1726: plural after root /g/ realizes word-final /gz/", () => {
     const { generateWord } = createGenerator({
       ...englishConfig,
-      rootEngine: INDEPENDENT_ENGINE_ID,
+      rootEngine: JOINT_RIME_ONSET_ENGINE_ID,
     });
     const word = generateWord({
-      seed: 756,
+      seed: 1726,
       morphology: true,
       mode: "lexicon",
       trace: true,
     });
-    expect(word.written.clean).toBe("kergs");
-    expect(word.pronunciation).toBe("kʰɚgz");
+    expect(word.written.clean).toBe("spigs");
+    expect(word.pronunciation).toBe("spɪgz");
     expect(word.trace?.morphology?.suffix).toBe("s");
     const draws = word.trace!.stages!.find((s) => s.name === "engineDraws")!.after;
     expect(draws[0]?.coda).toEqual(["g"]);
@@ -284,7 +229,7 @@ describe("X4 sparse nucleus|onset backoff", () => {
     expect(exact!.every((row) => row.outcome === "ɑ")).toBe(true);
 
     const offline = offlineFitEstimateDistribution("init|ʒ");
-    const runtime = normalize(pickNucleusRows(tables, "init", "ʒ", "onset-conditioned"));
+    const runtime = normalize(pickNucleusRows(tables, "init", "ʒ"));
     expect(maxAbsError(runtime, offline)).toBeLessThan(X4_MAX_ABS_ERROR);
     expect(totalVariation(runtime, offline)).toBeLessThan(X4_MAX_ABS_ERROR);
     expect([...runtime.keys()].some((outcome) => outcome !== "ɑ")).toBe(true);
@@ -294,7 +239,7 @@ describe("X4 sparse nucleus|onset backoff", () => {
     const tables = loadFittedEngineTables();
     expect(tables.nucleusByOnset["init|zzz"]).toBeUndefined();
     const offline = offlineFitEstimateDistribution("init|zzz");
-    const runtime = normalize(pickNucleusRows(tables, "init", "zzz", "onset-conditioned"));
+    const runtime = normalize(pickNucleusRows(tables, "init", "zzz"));
     expect(runtime.size).toBeGreaterThan(0);
     expect(maxAbsError(runtime, offline)).toBeLessThan(X4_MAX_ABS_ERROR);
     const pSchwa = runtime.get("ə") ?? 0;
@@ -311,211 +256,18 @@ describe("X4 sparse nucleus|onset backoff", () => {
     expect(exactTotal).toBeGreaterThan(SPARSE_CONTEXT_MIN * 20);
 
     const offline = offlineFitEstimateDistribution("init|s");
-    const runtime = normalize(pickNucleusRows(tables, "init", "s", "onset-conditioned"));
+    const runtime = normalize(pickNucleusRows(tables, "init", "s"));
     const raw = normalize(exact!);
     expect(maxAbsError(runtime, offline)).toBeLessThan(X4_MAX_ABS_ERROR);
     expect(totalVariation(offline, raw)).toBeLessThan(0.05);
   });
 });
 
-const emptyOnsetVnConfig = {
-  ...englishConfig,
-  rootEngine: VOWEL_NEIGHBOR_ENGINE_ID,
-  hiatusPolicy: {
-    ...englishConfig.hiatusPolicy!,
-    planGuardProbability: 0,
-  },
-  generationWeights: {
-    ...englishConfig.generationWeights,
-    onsetLength: {
-      ...englishConfig.generationWeights.onsetLength,
-      followingNucleus: [[0, 100]],
-      default: [[0, 100]],
-    },
-  },
-} as const;
-
-describe("vowel-neighbor reservation carry", () => {
-  it("carries an open-syllable vowel neighbor into the next nucleus when the plan has empty onset", () => {
-    const { generateWord } = createGenerator(emptyOnsetVnConfig);
-
-    let applied:
-      | { syllableIndex: number; sound: string; reason: string; kind: string }
-      | undefined;
-    for (let seed = 1; seed < 5_000 && !applied; seed++) {
-      const word = generateWord({
-        seed,
-        morphology: false,
-        trace: true,
-        syllableCount: 2,
-      });
-      const hit = word.trace?.structural.find(
-        (e) =>
-          e.event === "vowelNeighborReservation" &&
-          e.kind === "nucleus" &&
-          e.reason === "applied",
-      );
-      if (hit && hit.event === "vowelNeighborReservation") {
-        applied = hit;
-        const drawn = word.trace?.stages?.find((s) => s.name === "engineDraws")?.after;
-        const atDraw = drawn?.[hit.syllableIndex];
-        expect(atDraw?.onset ?? null).toEqual([]);
-        expect(atDraw?.nucleus ?? null).toEqual([hit.sound]);
-      }
-    }
-    expect(applied).toBeDefined();
-  });
-
-  it("traces dropped-shape-onset for seed 5 under default English plans", () => {
-    const { generateWord } = createGenerator({
-      ...englishConfig,
-      rootEngine: VOWEL_NEIGHBOR_ENGINE_ID,
-    });
-    const word = generateWord({
-      seed: 5,
-      morphology: false,
-      trace: true,
-      syllableCount: 2,
-    });
-    expect(word.written.clean).toBe("fivorn");
-    const drop = word.trace?.structural.find(
-      (e) =>
-        e.event === "vowelNeighborReservation" &&
-        e.kind === "nucleus" &&
-        e.reason === "dropped-shape-onset",
-    );
-    expect(drop).toBeDefined();
-    expect(drop && drop.event === "vowelNeighborReservation" ? drop.sound : undefined).toBe("ə");
-  });
-
-  it("seed 190: does not claim /ŋ/ applied when engineDraws onset is /str/", () => {
-    const { generateWord } = createGenerator({
-      ...englishConfig,
-      rootEngine: VOWEL_NEIGHBOR_ENGINE_ID,
-    });
-    const word = generateWord({
-      seed: 190,
-      morphology: false,
-      trace: true,
-      syllableCount: 2,
-      mode: "lexicon",
-    });
-    expect(word.written.clean).toBe("fastriss");
-    const draws = word.trace!.stages!.find((s) => s.name === "engineDraws")!.after;
-    expect(draws[1]?.onset).toEqual(["s", "t", "r"]);
-    const reservation = word.trace!.structural.find(
-      (e) => e.event === "vowelNeighborReservation" && e.syllableIndex === 1,
-    );
-    expect(reservation).toMatchObject({
-      event: "vowelNeighborReservation",
-      kind: "onset",
-      sound: "ŋ",
-      reason: "dropped-onset-lead",
-      plannedOnsetLength: 3,
-      onsetLength: 3,
-    });
-  });
-
-  it("seed 15801: drops /k/ reservation when planned length-3 onset exists without that lead", () => {
-    const { generateWord } = createGenerator({
-      ...englishConfig,
-      rootEngine: VOWEL_NEIGHBOR_ENGINE_ID,
-    });
-    const word = generateWord({
-      seed: 15801,
-      morphology: false,
-      trace: true,
-      syllableCount: 2,
-      mode: "lexicon",
-    });
-    expect(word.trace!.syllablePlans?.[1]?.onsetLength).toBe(3);
-    const draws = word.trace!.stages!.find((s) => s.name === "engineDraws")!.after;
-    expect(draws[1]?.onset).toEqual(["s", "k", "r"]);
-    const reservation = word.trace!.structural.find(
-      (e) => e.event === "vowelNeighborReservation" && e.syllableIndex === 1,
-    );
-    expect(reservation).toMatchObject({
-      event: "vowelNeighborReservation",
-      kind: "onset",
-      sound: "k",
-      reason: "dropped-onset-lead",
-      plannedOnsetLength: 3,
-      onsetLength: 3,
-    });
-  });
-
-  it("seed 1061: empty-onset plan drops consonant reservation (no inserted onset)", () => {
-    const { generateWord } = createGenerator(emptyOnsetVnConfig);
-    const word = generateWord({
-      seed: 1061,
-      morphology: false,
-      trace: true,
-      syllableCount: 2,
-      mode: "lexicon",
-    });
-    const draws = word.trace!.stages!.find((s) => s.name === "engineDraws")!.after;
-    expect(word.trace!.syllablePlans?.[1]?.onsetLength).toBe(0);
-    expect(draws[1]?.onset).toEqual([]);
-    const reservation = word.trace!.structural.find(
-      (e) =>
-        e.event === "vowelNeighborReservation" &&
-        e.kind === "onset" &&
-        e.syllableIndex === 1,
-    );
-    expect(reservation).toMatchObject({
-      sound: "f",
-      reason: "dropped-shape-onset",
-      plannedOnsetLength: 0,
-      onsetLength: 0,
-    });
-  });
-
-  it("seed 2431: carries /i:/ then records replaced-hiatus-bridge after public stages", () => {
-    // Seed 1063 (“irhoin”) shifted once empty-onset plans stop applying consonant
-    // reservations mid-retry; 2431 is the stable public-trace witness for the same path.
-    const { generateWord } = createGenerator(emptyOnsetVnConfig);
-    const word = generateWord({
-      seed: 2431,
-      morphology: false,
-      trace: true,
-      syllableCount: 2,
-      mode: "lexicon",
-    });
-    expect(word.written.clean).toBe("urhear");
-    const draws = word.trace!.stages!.find((s) => s.name === "engineDraws")!.after;
-    const afterBoundary = word.trace!.stages!.find((s) => s.name === "generateSyllables")!.after;
-    expect(draws[1]?.onset).toEqual([]);
-    expect(draws[1]?.nucleus).toEqual(["i:"]);
-    expect(afterBoundary[1]?.onset).toEqual(["h"]);
-    expect(afterBoundary[1]?.nucleus).toEqual(["i:"]);
-    const events = word.trace!.structural.filter(
-      (e) => e.event === "vowelNeighborReservation" && e.syllableIndex === 1,
-    );
-    expect(events).toEqual([
-      {
-        event: "vowelNeighborReservation",
-        syllableIndex: 1,
-        kind: "nucleus",
-        sound: "i:",
-        reason: "applied",
-      },
-      {
-        event: "vowelNeighborReservation",
-        syllableIndex: 1,
-        kind: "nucleus",
-        sound: "i:",
-        reason: "replaced-hiatus-bridge",
-      },
-    ]);
-  });
-});
-
 describe("D3 onset neighbour after adjustBoundary", () => {
   it("emits onsetNeighborRedraw when trimming changes the previous phone", () => {
-    if (!listRootEngines().includes(JOINT_RIME_ENGINE_ID)) return;
     const { generateWord } = createGenerator({
       ...englishConfig,
-      rootEngine: JOINT_RIME_ENGINE_ID,
+      rootEngine: JOINT_RIME_ONSET_ENGINE_ID,
     });
     let found: {
       previousPhoneBefore: string;
@@ -583,7 +335,7 @@ describe("D3 onset redraw rime legality", () => {
   it("keeps redrawn onsets compatible with the drawn rime on capture streams", () => {
     const { generateWord } = createGenerator({
       ...englishConfig,
-      rootEngine: VOWEL_NEIGHBOR_ENGINE_ID,
+      rootEngine: JOINT_RIME_ONSET_ENGINE_ID,
     });
     const rand = createSeededRng(69212153);
     expect(() => {

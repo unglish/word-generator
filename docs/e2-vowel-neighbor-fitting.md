@@ -4,6 +4,8 @@ Refs [#555](https://github.com/unglish/word-generator/issues/555) item E2, with
 X4 estimation arms. Builds on the X5 mapped roots in
 [cmu-syllabified-reference.md](./cmu-syllabified-reference.md).
 
+The `vowel-neighbor` fitting assumption labels corpus data. To replay the retired generator of the same name, use the [engine archive](./e3-engine-bakeoff.md).
+
 ## Experimental assumption (pending maintainer)
 
 No maintainer decision on X5b was recorded on #555 when this tool landed. The

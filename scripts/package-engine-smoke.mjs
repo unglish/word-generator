@@ -1,17 +1,16 @@
 #!/usr/bin/env node
 /**
- * Package smoke for #555 E3 fitted engines (#576).
+ * Exercise the two shipped English engines through a packed consumer.
  *
  * Builds, packs, installs the tarball into a clean consumer, and imports the
- * package by name under plain Node (no tsx). Verifies default + each opt-in
- * fitted engine can generate a word.
+ * package by name under plain Node (no tsx). Replays the first word of every golden case.
  *
  * Usage:
  *   node scripts/package-engine-smoke.mjs
  *   NODE_BIN=/path/to/node24 scripts/package-engine-smoke.mjs
  */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,10 +18,22 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const nodeBin = process.env.NODE_BIN || process.execPath;
 /** Verify every shipped engine by default. */
-const requestedEngines = (process.env.ENGINES ?? "legacy-weighted,independent,vowel-neighbor,joint-rime,joint-rime-onset")
+const requestedEngines = (process.env.ENGINES ?? "legacy-weighted,joint-rime-onset")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
+
+const fixtures = {
+  "legacy-weighted": "golden-output.json",
+  "joint-rime-onset": "golden-output.joint-rime-onset.json",
+};
+const samples = Object.fromEntries(Object.entries(fixtures).map(([id, file]) => {
+  const fixture = JSON.parse(readFileSync(join(root, "src/core", file), "utf8"));
+  return [id, fixture.cases.map(({ seed, mode, morphology, words }) => ({
+    options: { seed, mode, morphology, trace: true },
+    expected: words[0],
+  }))];
+}));
 
 function run(cmd, args, opts = {}) {
   const result = spawnSync(cmd, args, {
@@ -55,6 +66,12 @@ const tarball = join(root, tarballName);
 
 const consumer = mkdtempSync(join(tmpdir(), "unglish-engine-smoke-"));
 try {
+  const archivedModules = packed[0].files.filter(({ path }) =>
+    /^dist\/core\/engines\/(independent|vowel-neighbor|joint-rime)\./.test(path),
+  );
+  if (archivedModules.length) {
+    throw new Error(`Tarball contains archived engines: ${archivedModules.map(({ path }) => path).join(", ")}`);
+  }
   writeFileSync(
     join(consumer, "package.json"),
     JSON.stringify({ name: "unglish-engine-smoke-consumer", type: "module", private: true }, null, 2),
@@ -64,23 +81,24 @@ try {
   const consumerScript = join(consumer, "run.mjs");
   writeFileSync(
     consumerScript,
-    `import { createGenerator, englishConfig, generateWord } from "@unglish/word-generator";
-const baseline = generateWord({ seed: 555_001, morphology: false, trace: true });
-if (baseline.trace?.engine !== "joint-rime-onset") {
-  throw new Error("default engine is " + baseline.trace?.engine);
+    `import assert from "node:assert/strict";
+import { createGenerator, englishConfig, generateWord } from "@unglish/word-generator";
+
+const samples = ${JSON.stringify(samples)};
+function replay(generate, engine) {
+  for (const { options, expected } of samples[engine]) {
+    const word = generate(options);
+    assert.equal(word.trace.engine, engine);
+    assert.deepEqual({ ...word.written, pronunciation: word.pronunciation }, expected);
+  }
 }
+replay(generateWord, "joint-rime-onset");
 const requested = ${JSON.stringify(requestedEngines)};
-const results = { default: baseline.written.clean, engines: [] };
-for (const engine of requested) {
-  const { generateWord } = createGenerator({ ...englishConfig, rootEngine: engine });
-  const word = generateWord({ seed: 555_002, morphology: false, trace: true });
-  if (word.trace?.engine !== engine) throw new Error(engine + " trace " + word.trace?.engine);
-  if (!word.written.clean) throw new Error(engine + " empty spelling");
-  results[engine] = word.written.clean;
-  results.engines.push(engine);
+assert.ok(requested.length, "no requested engines");
+for (const rootEngine of requested) {
+  const generator = createGenerator({ ...englishConfig, rootEngine });
+  replay(generator.generateWord, rootEngine);
 }
-if (results.engines.length === 0) throw new Error("no requested engines ran");
-process.stdout.write(JSON.stringify(results, null, 2) + "\\n");
 `,
   );
 
