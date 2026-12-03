@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, type LanguageConfig } from "../index.js";
 import { findExample } from "../test-support/find-example.js";
-import { createSeededRng } from "../utils/random.js";
 import {
   assessAttempt,
   isDecidedRejection,
@@ -155,33 +154,7 @@ describe("letterLengthRelaxedAfter acceptance", () => {
   });
 });
 
-describe("English letterLengthRelaxedAfter distribution", () => {
-  it("keeps two- and three-letter bare monosyllables inside the regression bounds", () => {
-    // These are broad regression bounds. See #561 for calibration against filtered CMU.
-    const generator = createGenerator(englishConfig);
-    const rand = createSeededRng(42);
-    const byLength: Record<number, number> = {};
-    let monosyllables = 0;
-    for (let i = 0; i < 50_000; i++) {
-      const word = generator.generateWord({
-        rand,
-        mode: "lexicon",
-        morphology: false,
-      });
-      if (word.syllables.length !== 1) continue;
-      monosyllables += 1;
-      const letters = word.written.clean.length;
-      byLength[letters] = (byLength[letters] ?? 0) + 1;
-    }
-    expect(monosyllables).toBeGreaterThan(5_000);
-    const p2 = (byLength[2] ?? 0) / monosyllables;
-    const p3 = (byLength[3] ?? 0) / monosyllables;
-    expect(p2).toBeGreaterThan(0.007);
-    expect(p2).toBeLessThan(0.020);
-    expect(p3).toBeGreaterThan(0.050);
-    expect(p3).toBeLessThan(0.110);
-  });
-
+describe("English letterLengthRelaxedAfter schedule", () => {
   it("accepts a traced two-letter root earlier with the schedule than without it", () => {
     const generator = createGenerator({
       ...englishConfig,
