@@ -1,0 +1,31 @@
+{
+  "comparison": "Both packets use main as before and the same profile/seed/draw indices.",
+  "originalChanges": 402,
+  "revisedChanges": 261,
+  "sameChangedSpelling": {
+    "words": 201,
+    "forms": {
+      "ck": 110,
+      "dg": 32,
+      "tch": 59
+    }
+  },
+  "changedInBothDifferentSpellings": {
+    "words": 0,
+    "forms": {}
+  },
+  "returnedToBaseline": {
+    "words": 201,
+    "forms": {
+      "ck": 130,
+      "tch": 71
+    }
+  },
+  "newCorrections": {
+    "words": 60,
+    "forms": {
+      "ck": 23,
+      "tch": 37
+    }
+  }
+}

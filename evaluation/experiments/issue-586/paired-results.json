@@ -1,0 +1,1976 @@
+{
+  "draws": 200000,
+  "identicalCompletePayloads": 199739,
+  "changedWords": 261,
+  "coverage": {
+    "ck": {
+      "before": {
+        "ck": 210,
+        "c": 414,
+        "k": 166,
+        "ch": 27
+      },
+      "after": {
+        "ck": 343,
+        "c": 377,
+        "ch": 27,
+        "k": 70
+      }
+    },
+    "dg": {
+      "before": {
+        "j": 109,
+        "g": 21
+      },
+      "after": {
+        "j": 82,
+        "dg": 32,
+        "g": 16
+      }
+    },
+    "tch": {
+      "before": {
+        "ch": 185
+      },
+      "after": {
+        "ch": 89,
+        "tch": 96
+      }
+    }
+  },
+  "spellings": {
+    "ck": 133,
+    "dg": 32,
+    "tch": 96
+  },
+  "templates": {
+    "prefixed": 10,
+    "bare": 195,
+    "suffixed": 53,
+    "both": 3
+  },
+  "countsByVowel": {
+    "ɪ/ck": 66,
+    "ɛ/dg": 10,
+    "æ/ck": 29,
+    "æ/tch": 42,
+    "ɛ/ck": 24,
+    "ɪ/tch": 25,
+    "ɛ/tch": 22,
+    "ɑ/ck": 8,
+    "ɑ/tch": 7,
+    "ɪ/dg": 10,
+    "æ/dg": 4,
+    "ʌ/ck": 6,
+    "ɑ/dg": 5,
+    "ʌ/dg": 3
+  },
+  "fieldsDifferingOnChangedWords": {
+    "morphology": 66,
+    "graphemeSelections": 261,
+    "orthography": 261,
+    "repairs": 261,
+    "baseSpelling": 261,
+    "spellingBudgets": 66,
+    "summary": 261
+  },
+  "profiles": [
+    {
+      "profile": "lexicon-default",
+      "options": {
+        "mode": "lexicon",
+        "morphology": true
+      },
+      "draws": 50000,
+      "identicalCompletePayloads": 49897,
+      "changes": 103,
+      "fieldsDifferingOnChangedWords": {
+        "morphology": 40,
+        "graphemeSelections": 103,
+        "orthography": 103,
+        "repairs": 103,
+        "baseSpelling": 103,
+        "spellingBudgets": 40,
+        "summary": 103
+      },
+      "templates": {
+        "prefixed": 4,
+        "bare": 63,
+        "suffixed": 34,
+        "both": 2
+      },
+      "spellings": {
+        "ck": 52,
+        "dg": 13,
+        "tch": 38
+      },
+      "countsByVowel": {
+        "ɪ/ck": 28,
+        "ɛ/dg": 5,
+        "æ/ck": 8,
+        "æ/tch": 17,
+        "ɛ/ck": 11,
+        "ɪ/tch": 9,
+        "ɛ/tch": 8,
+        "ɑ/ck": 3,
+        "ɑ/tch": 4,
+        "ɪ/dg": 5,
+        "æ/dg": 1,
+        "ʌ/ck": 2,
+        "ɑ/dg": 1,
+        "ʌ/dg": 1
+      },
+      "seeds": [
+        {
+          "seed": 69212153,
+          "draws": 10000,
+          "identical": 9982,
+          "changed": 18,
+          "keys": "976c4924034ffabf941a084f808f69b49e8a228a0acbcdaa2336d409a3148a27",
+          "baselineWords": "96578cb7035f5972433c52e3503c94fc27316569f924c93f795493b5dbd8b213",
+          "candidateWords": "930668bdb7ede8903064df583c43f032bd49137647a39aeb93f2cc660aa36dc6"
+        },
+        {
+          "seed": 101601885,
+          "draws": 10000,
+          "identical": 9979,
+          "changed": 21,
+          "keys": "0610933c56c88220cc5e1364d3d1ba80afd118d5b50a0f665eb42377a1527ac7",
+          "baselineWords": "5c83fe552af7c41b9134c523a78199f97dc8fd88dae785b2fb23f71f8e5647ac",
+          "candidateWords": "eb6572422f72fcf3010648ea4c53ee2a09d888836b91234ca7ad7b74f0d51b28"
+        },
+        {
+          "seed": 3921817393,
+          "draws": 10000,
+          "identical": 9984,
+          "changed": 16,
+          "keys": "575e396cc4fb4b786cb9d536e4347a424b6615762c66fa7f6ec942c0b421fec6",
+          "baselineWords": "aaef6cc1cdaeb57667f469d6f3350748ca0ce2eb5dc5f362be5522871f63d9fd",
+          "candidateWords": "56f96848f6e013badcef85972a9791d26eca4ea0a7ee41ab0aad4b474bb727c9"
+        },
+        {
+          "seed": 3948943232,
+          "draws": 10000,
+          "identical": 9980,
+          "changed": 20,
+          "keys": "99c9f29327ee1ea383c71f780ae6f12e0ffca5d9fbd6e478a0d97dd65ba7a2ba",
+          "baselineWords": "3d362efc8333a50a796eaedc9409ace6dc4bfc8d2f10c2b6e9c5a9124ab7a9b9",
+          "candidateWords": "e9a031a4dd8d3f0e0a10da125032619c8942d79b08b288dc453201e728b941df"
+        },
+        {
+          "seed": 2089697863,
+          "draws": 10000,
+          "identical": 9972,
+          "changed": 28,
+          "keys": "35a8883080228f14650cd52f9963fe57f2560bac2147c0cfad34730909fdfdb4",
+          "baselineWords": "0e9161baa7c0c5a9fe42ce40d2c54101a56e4bcd22cd541834beb809b3bce9aa",
+          "candidateWords": "b109109f15a89cbf03df5805ff8367c3722e15b451cac917d34db2464697ff7c"
+        }
+      ],
+      "controls": {
+        "ck/ck": [
+          {
+            "seed": 69212153,
+            "draw": 24,
+            "key": "2b8ad77a19376ffa",
+            "word": "fickivic",
+            "pronunciation": "ˈfɪ.kə.vɪk",
+            "context": {
+              "t": "ck",
+              "p": 2,
+              "form": "ck",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 69212153,
+            "draw": 383,
+            "key": "a608c8401aa73104",
+            "word": "ickask",
+            "pronunciation": "ˈɪˌkʰæsk",
+            "context": {
+              "t": "ck",
+              "p": 1,
+              "form": "ck",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "a",
+              "vowelRun": "a",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 69212153,
+            "draw": 510,
+            "key": "12db8b9eea9b1256",
+            "word": "eckewy",
+            "pronunciation": "ˈɛ.kʰə.wi:",
+            "context": {
+              "t": "ck",
+              "p": 1,
+              "form": "ck",
+              "prev": "ɛ",
+              "vowel": "e",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          }
+        ],
+        "ck/c": [
+          {
+            "seed": 69212153,
+            "draw": 25,
+            "key": "e52c285bcd711370",
+            "word": "docave",
+            "pronunciation": "ˈdɑ.kəv",
+            "context": {
+              "t": "ck",
+              "p": 2,
+              "form": "c",
+              "prev": "ɑ",
+              "vowel": "o",
+              "follower": "a",
+              "vowelRun": "a",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 69212153,
+            "draw": 375,
+            "key": "e139da1202c6f01c",
+            "word": "ecalitene",
+            "pronunciation": "ˈɛ.kʰə.lə.ti:n",
+            "context": {
+              "t": "ck",
+              "p": 1,
+              "form": "c",
+              "prev": "ɛ",
+              "vowel": "e",
+              "follower": "a",
+              "vowelRun": "a",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 69212153,
+            "draw": 630,
+            "key": "eb6cb3e2899d0c8f",
+            "word": "indicanse",
+            "pronunciation": "ˌɪnˈdɪ.kəns",
+            "context": {
+              "t": "ck",
+              "p": 2,
+              "form": "c",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "a",
+              "vowelRun": "a",
+              "tenseException": false
+            }
+          }
+        ],
+        "dg/j": [
+          {
+            "seed": 69212153,
+            "draw": 62,
+            "key": "33df29eca51101b1",
+            "word": "bijers",
+            "pronunciation": "ˈbɪ.dʒɚz",
+            "context": {
+              "t": "dg",
+              "p": 2,
+              "form": "j",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "er",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 69212153,
+            "draw": 849,
+            "key": "568ca13fb0303498",
+            "word": "prijerted",
+            "pronunciation": "ˈpʰrɪ.dʒɚt.əd",
+            "context": {
+              "t": "dg",
+              "p": 3,
+              "form": "j",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "er",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 69212153,
+            "draw": 1715,
+            "key": "b3e11a6298725546",
+            "word": "shejers",
+            "pronunciation": "ˈʃɛ.dʒɚz",
+            "context": {
+              "t": "dg",
+              "p": 2,
+              "form": "j",
+              "prev": "ɛ",
+              "vowel": "e",
+              "follower": "er",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          }
+        ],
+        "ck/ch": [
+          {
+            "seed": 69212153,
+            "draw": 444,
+            "key": "274a43bbe1fe76fc",
+            "word": "richure",
+            "pronunciation": "ˌrɪˈkʰɚ",
+            "context": {
+              "t": "ck",
+              "p": 2,
+              "form": "ch",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "ure",
+              "vowelRun": "u",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 69212153,
+            "draw": 3306,
+            "key": "450982b3bac5bea6",
+            "word": "redichy",
+            "pronunciation": "ˌrɪˈdɪ.kʰi:",
+            "context": {
+              "t": "ck",
+              "p": 2,
+              "form": "ch",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "y",
+              "vowelRun": "y",
+              "tenseException": true
+            }
+          },
+          {
+            "seed": 69212153,
+            "draw": 5573,
+            "key": "5ccbebf6da3a9174",
+            "word": "ilevachis",
+            "pronunciation": "ˈɪ.li:ˌvæ.kɪz",
+            "context": {
+              "t": "ck",
+              "p": 5,
+              "form": "ch",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          }
+        ],
+        "tch/ch": [
+          {
+            "seed": 69212153,
+            "draw": 456,
+            "key": "023a14a59eaa7c14",
+            "word": "icher",
+            "pronunciation": "ˈɪ.tʃɚ",
+            "context": {
+              "t": "tch",
+              "p": 1,
+              "form": "ch",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "er",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 69212153,
+            "draw": 1613,
+            "key": "ca73bd42d460d996",
+            "word": "disicher",
+            "pronunciation": "ˌdɪsˈɪ.tʃɚ",
+            "context": {
+              "t": "tch",
+              "p": 1,
+              "form": "ch",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "er",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 69212153,
+            "draw": 3059,
+            "key": "c69809cb32cecb47",
+            "word": "acher",
+            "pronunciation": "ˈæ.tʃɚ",
+            "context": {
+              "t": "tch",
+              "p": 1,
+              "form": "ch",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "er",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          }
+        ],
+        "dg/g": [
+          {
+            "seed": 69212153,
+            "draw": 6904,
+            "key": "49b2a243c11f0f08",
+            "word": "hagembaly",
+            "pronunciation": "ˈhæ.dʒɪm.bæ.li:",
+            "context": {
+              "t": "dg",
+              "p": 2,
+              "form": "g",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 101601885,
+            "draw": 7488,
+            "key": "4a36b09ab668dd7d",
+            "word": "degeta",
+            "pronunciation": "ˈdɛ.dʒɛ.tʰə",
+            "context": {
+              "t": "dg",
+              "p": 2,
+              "form": "g",
+              "prev": "ɛ",
+              "vowel": "e",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 101601885,
+            "draw": 7871,
+            "key": "424659b2518fe339",
+            "word": "magesthating",
+            "pronunciation": "ˌmæˈdʒɛs.θət.ɪŋ",
+            "context": {
+              "t": "dg",
+              "p": 2,
+              "form": "g",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          }
+        ],
+        "ck/k": [
+          {
+            "seed": 69212153,
+            "draw": 7732,
+            "key": "e11d061355a7ad9d",
+            "word": "akick",
+            "pronunciation": "ˈæ.kʰɪk",
+            "context": {
+              "t": "ck",
+              "p": 1,
+              "form": "k",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 69212153,
+            "draw": 8087,
+            "key": "58e82efe55e0e154",
+            "word": "cokixt",
+            "pronunciation": "ˈkʰɑ.kʰɪkst",
+            "context": {
+              "t": "ck",
+              "p": 2,
+              "form": "k",
+              "prev": "ɑ",
+              "vowel": "o",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 101601885,
+            "draw": 254,
+            "key": "161aa7c75a1a33ed",
+            "word": "cakers",
+            "pronunciation": "ˈkʰæ.kɚz",
+            "context": {
+              "t": "ck",
+              "p": 2,
+              "form": "k",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "er",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          }
+        ]
+      },
+      "coverage": {
+        "ck": {
+          "before": {
+            "ck": 91,
+            "c": 172,
+            "k": 61,
+            "ch": 13
+          },
+          "after": {
+            "ck": 143,
+            "c": 155,
+            "ch": 13,
+            "k": 26
+          }
+        },
+        "dg": {
+          "before": {
+            "j": 46,
+            "g": 9
+          },
+          "after": {
+            "j": 34,
+            "dg": 13,
+            "g": 8
+          }
+        },
+        "tch": {
+          "before": {
+            "ch": 76
+          },
+          "after": {
+            "ch": 38,
+            "tch": 38
+          }
+        }
+      },
+      "coverageByFollower": {
+        "ck": {
+          "i": {
+            "before": {
+              "ck": 29,
+              "k": 22,
+              "ch": 5
+            },
+            "after": {
+              "ck": 42,
+              "ch": 5,
+              "k": 9
+            }
+          },
+          "a": {
+            "before": {
+              "c": 143,
+              "ck": 14
+            },
+            "after": {
+              "c": 130,
+              "ck": 27
+            }
+          },
+          "u": {
+            "before": {
+              "ch": 2,
+              "c": 29,
+              "ck": 5
+            },
+            "after": {
+              "ch": 2,
+              "c": 25,
+              "ck": 9
+            }
+          },
+          "e": {
+            "before": {
+              "ck": 43,
+              "k": 30,
+              "ch": 3
+            },
+            "after": {
+              "ck": 63,
+              "k": 10,
+              "ch": 3
+            }
+          },
+          "y": {
+            "before": {
+              "ch": 3,
+              "k": 9
+            },
+            "after": {
+              "ch": 3,
+              "k": 7,
+              "ck": 2
+            }
+          }
+        },
+        "dg": {
+          "e": {
+            "before": {
+              "j": 46,
+              "g": 9
+            },
+            "after": {
+              "j": 34,
+              "dg": 13,
+              "g": 8
+            }
+          }
+        },
+        "tch": {
+          "e": {
+            "before": {
+              "ch": 51
+            },
+            "after": {
+              "ch": 26,
+              "tch": 25
+            }
+          },
+          "i": {
+            "before": {
+              "ch": 10
+            },
+            "after": {
+              "tch": 6,
+              "ch": 4
+            }
+          },
+          "u": {
+            "before": {
+              "ch": 14
+            },
+            "after": {
+              "tch": 6,
+              "ch": 8
+            }
+          },
+          "y": {
+            "before": {
+              "ch": 1
+            },
+            "after": {
+              "tch": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "profile": "lexicon-bare",
+      "options": {
+        "mode": "lexicon",
+        "morphology": false
+      },
+      "draws": 50000,
+      "identicalCompletePayloads": 49903,
+      "changes": 97,
+      "fieldsDifferingOnChangedWords": {
+        "graphemeSelections": 97,
+        "orthography": 97,
+        "repairs": 97,
+        "baseSpelling": 97,
+        "summary": 97
+      },
+      "templates": {
+        "bare": 97
+      },
+      "spellings": {
+        "ck": 44,
+        "tch": 41,
+        "dg": 12
+      },
+      "countsByVowel": {
+        "ɪ/ck": 17,
+        "ɑ/ck": 4,
+        "ɛ/ck": 6,
+        "æ/ck": 15,
+        "ɪ/tch": 10,
+        "ʌ/dg": 1,
+        "æ/tch": 17,
+        "ɪ/dg": 4,
+        "æ/dg": 2,
+        "ʌ/ck": 2,
+        "ɛ/tch": 11,
+        "ɛ/dg": 2,
+        "ɑ/dg": 3,
+        "ɑ/tch": 3
+      },
+      "seeds": [
+        {
+          "seed": 2380207674,
+          "draws": 10000,
+          "identical": 9991,
+          "changed": 9,
+          "keys": "0c4aeeb16385aceec45688575a3ae7b0c1c89a33fc0aabda9bc8dad359f68a35",
+          "baselineWords": "70b1efb4c9b92446286ca457a5c3c424da5388b138fffa200a82f0b479a1c817",
+          "candidateWords": "de22e75f470e597eb050e9caa6735e982800febd16458f7e2c6dbc322e00b271"
+        },
+        {
+          "seed": 772709128,
+          "draws": 10000,
+          "identical": 9974,
+          "changed": 26,
+          "keys": "b6a718bbdc8e2714bd43ee0dd813a23f9f5fcf0a5449f9ce0dc6f0d5952d7af5",
+          "baselineWords": "c82d7756d1bf67563ecf044e0c6f6791b94c6e8529954dc7504a3f0bba73516c",
+          "candidateWords": "3f7ba9bbf5c1083556932f75848600cc9d156416961f5a2d09c53dd1a2611b8e"
+        },
+        {
+          "seed": 1304238451,
+          "draws": 10000,
+          "identical": 9973,
+          "changed": 27,
+          "keys": "ba77ffee86eb950fbec4d19aec0001efa6c467cac302c888cc1ee71dc4ccb291",
+          "baselineWords": "b9825e4699466cdef3f0b5daaff42317c428dd3b1d4185611a100206197133fe",
+          "candidateWords": "be7ad0965810bedb1dfa8f63940855271105fee1de7385a0532039d07993aa3e"
+        },
+        {
+          "seed": 1696751198,
+          "draws": 10000,
+          "identical": 9980,
+          "changed": 20,
+          "keys": "172325dc132820edb1d50aceb7b37bf9f5f4a7de5cf860cdf96431a479cf832c",
+          "baselineWords": "7a44b17111f04fadf0806459d2ebe8bfa022a02c091d169a4d52922cb7cbf5d8",
+          "candidateWords": "c5cba1d9d6eaac5d3fa8593b83321571ca7a3cc47d4bd45c0a3f084be864b070"
+        },
+        {
+          "seed": 1498885173,
+          "draws": 10000,
+          "identical": 9985,
+          "changed": 15,
+          "keys": "e0a50a925ec1c6d44e9078a44e99045a23a264b266ef373dbe1483f6bf1ccd31",
+          "baselineWords": "f8bb20bb2817e11246e0684e81bebdb7bd7f1647f4f1c4c9b9c2269a4f323b89",
+          "candidateWords": "c9df730eb594b941e34ce460c2780eb6af87695dffa63d56da08803d5eaa3c2c"
+        }
+      ],
+      "controls": {
+        "ck/ck": [
+          {
+            "seed": 2380207674,
+            "draw": 74,
+            "key": "2b2ed70be2bc7d62",
+            "word": "pricke",
+            "pronunciation": "ˈpʰrɪ.kʰə",
+            "context": {
+              "t": "ck",
+              "p": 3,
+              "form": "ck",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 2380207674,
+            "draw": 181,
+            "key": "82f14cf7ac2b53a5",
+            "word": "ecke",
+            "pronunciation": "ˈɛ.kə",
+            "context": {
+              "t": "ck",
+              "p": 1,
+              "form": "ck",
+              "prev": "ɛ",
+              "vowel": "e",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 2380207674,
+            "draw": 223,
+            "key": "21849a2031464614",
+            "word": "kickic",
+            "pronunciation": "ˈkʰɪˌkʰɪk",
+            "context": {
+              "t": "ck",
+              "p": 2,
+              "form": "ck",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          }
+        ],
+        "tch/ch": [
+          {
+            "seed": 2380207674,
+            "draw": 163,
+            "key": "582446bfb09197ae",
+            "word": "racherce",
+            "pronunciation": "ˈræ.tʃɚs",
+            "context": {
+              "t": "tch",
+              "p": 2,
+              "form": "ch",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "er",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 2380207674,
+            "draw": 953,
+            "key": "4e1647e0e6b7d22e",
+            "word": "achill",
+            "pronunciation": "ˈæˌtʃɪl",
+            "context": {
+              "t": "tch",
+              "p": 1,
+              "form": "ch",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 2380207674,
+            "draw": 1701,
+            "key": "c404642d62f3007c",
+            "word": "annicheval",
+            "pronunciation": "ˈæˌnɪ.tʃɛ.vəl",
+            "context": {
+              "t": "tch",
+              "p": 3,
+              "form": "ch",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          }
+        ],
+        "ck/c": [
+          {
+            "seed": 2380207674,
+            "draw": 280,
+            "key": "a17e339dd5347b4c",
+            "word": "blica",
+            "pronunciation": "ˈblɪ.kʰə",
+            "context": {
+              "t": "ck",
+              "p": 3,
+              "form": "c",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "a",
+              "vowelRun": "a",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 2380207674,
+            "draw": 391,
+            "key": "d200891fd9241bf4",
+            "word": "pricad",
+            "pronunciation": "ˈpʰrɪ.kəd",
+            "context": {
+              "t": "ck",
+              "p": 3,
+              "form": "c",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "a",
+              "vowelRun": "a",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 2380207674,
+            "draw": 776,
+            "key": "b21e884a5bd3c202",
+            "word": "blecas",
+            "pronunciation": "ˈblɛ.kəs",
+            "context": {
+              "t": "ck",
+              "p": 3,
+              "form": "c",
+              "prev": "ɛ",
+              "vowel": "e",
+              "follower": "a",
+              "vowelRun": "a",
+              "tenseException": false
+            }
+          }
+        ],
+        "ck/ch": [
+          {
+            "seed": 2380207674,
+            "draw": 478,
+            "key": "e34279f2ab29adcc",
+            "word": "ichebrosas",
+            "pronunciation": "ˈɪ.kʰɪ.brə.səs",
+            "context": {
+              "t": "ck",
+              "p": 1,
+              "form": "ch",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 2380207674,
+            "draw": 5950,
+            "key": "b752310714638cfc",
+            "word": "ichurfe",
+            "pronunciation": "ˈɪ.kʰɚv",
+            "context": {
+              "t": "ck",
+              "p": 1,
+              "form": "ch",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "ur",
+              "vowelRun": "u",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 2380207674,
+            "draw": 6486,
+            "key": "4c7bc605eeb0972a",
+            "word": "rachim",
+            "pronunciation": "ˈræ.kʰɪm",
+            "context": {
+              "t": "ck",
+              "p": 2,
+              "form": "ch",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          }
+        ],
+        "ck/k": [
+          {
+            "seed": 2380207674,
+            "draw": 1343,
+            "key": "fd8bfde52813d5d5",
+            "word": "cazzikivager",
+            "pronunciation": "kʰəˈzɪ.kʰə.və.gɚ",
+            "context": {
+              "t": "ck",
+              "p": 4,
+              "form": "k",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 2380207674,
+            "draw": 2037,
+            "key": "5cf215d80201333e",
+            "word": "wiker",
+            "pronunciation": "ˈwɪ.kɚ",
+            "context": {
+              "t": "ck",
+              "p": 2,
+              "form": "k",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "er",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 2380207674,
+            "draw": 2091,
+            "key": "e6b381bed4d1d199",
+            "word": "ikigibbagervave",
+            "pronunciation": "ˈɪ.kʰə.gəˌbæ.gɚ.vəv",
+            "context": {
+              "t": "ck",
+              "p": 1,
+              "form": "k",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          }
+        ],
+        "dg/j": [
+          {
+            "seed": 2380207674,
+            "draw": 9216,
+            "key": "d999355daf85cbdb",
+            "word": "dejeluta",
+            "pronunciation": "ˈdɛ.dʒə.lə.tə",
+            "context": {
+              "t": "dg",
+              "p": 2,
+              "form": "j",
+              "prev": "ɛ",
+              "vowel": "e",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 772709128,
+            "draw": 170,
+            "key": "4ebbb31402f6ddaf",
+            "word": "tampillijejet",
+            "pronunciation": "ˈtʰɑm.pəˌlɪ.dʒə.dʒɛt",
+            "context": {
+              "t": "dg",
+              "p": 7,
+              "form": "j",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 772709128,
+            "draw": 2738,
+            "key": "fb00a757174c5975",
+            "word": "lujestaisan",
+            "pronunciation": "ˈlʌ.dʒɛˌsteɪ.ʃən",
+            "context": {
+              "t": "dg",
+              "p": 2,
+              "form": "j",
+              "prev": "ʌ",
+              "vowel": "u",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          }
+        ],
+        "dg/g": [
+          {
+            "seed": 772709128,
+            "draw": 9883,
+            "key": "fdd100a90fabb775",
+            "word": "cogeff",
+            "pronunciation": "ˈkʰɑˌdʒɛf",
+            "context": {
+              "t": "dg",
+              "p": 2,
+              "form": "g",
+              "prev": "ɑ",
+              "vowel": "o",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 1304238451,
+            "draw": 1627,
+            "key": "532b39e159245007",
+            "word": "igesderctan",
+            "pronunciation": "ˈɪˌdʒɛs.dɚk.tən",
+            "context": {
+              "t": "dg",
+              "p": 1,
+              "form": "g",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 1498885173,
+            "draw": 6588,
+            "key": "219161c2e2417be5",
+            "word": "kigeris",
+            "pronunciation": "ˈkʰɪ.dʒɛ.rəs",
+            "context": {
+              "t": "dg",
+              "p": 2,
+              "form": "g",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          }
+        ]
+      },
+      "coverage": {
+        "ck": {
+          "before": {
+            "ck": 81,
+            "c": 184,
+            "ch": 9,
+            "k": 59
+          },
+          "after": {
+            "ck": 125,
+            "c": 170,
+            "ch": 9,
+            "k": 29
+          }
+        },
+        "tch": {
+          "before": {
+            "ch": 75
+          },
+          "after": {
+            "ch": 34,
+            "tch": 41
+          }
+        },
+        "dg": {
+          "before": {
+            "j": 37,
+            "g": 7
+          },
+          "after": {
+            "dg": 12,
+            "j": 29,
+            "g": 3
+          }
+        }
+      },
+      "coverageByFollower": {
+        "ck": {
+          "e": {
+            "before": {
+              "ck": 45,
+              "ch": 2,
+              "k": 28
+            },
+            "after": {
+              "ck": 57,
+              "ch": 2,
+              "k": 16
+            }
+          },
+          "i": {
+            "before": {
+              "ck": 26,
+              "k": 25,
+              "ch": 2
+            },
+            "after": {
+              "ck": 42,
+              "k": 9,
+              "ch": 2
+            }
+          },
+          "a": {
+            "before": {
+              "c": 169,
+              "ck": 10
+            },
+            "after": {
+              "c": 159,
+              "ck": 20
+            }
+          },
+          "u": {
+            "before": {
+              "ch": 1,
+              "c": 15
+            },
+            "after": {
+              "ch": 1,
+              "c": 11,
+              "ck": 4
+            }
+          },
+          "y": {
+            "before": {
+              "k": 6,
+              "ch": 4
+            },
+            "after": {
+              "k": 4,
+              "ck": 2,
+              "ch": 4
+            }
+          }
+        },
+        "tch": {
+          "e": {
+            "before": {
+              "ch": 37
+            },
+            "after": {
+              "ch": 16,
+              "tch": 21
+            }
+          },
+          "i": {
+            "before": {
+              "ch": 13
+            },
+            "after": {
+              "ch": 6,
+              "tch": 7
+            }
+          },
+          "u": {
+            "before": {
+              "ch": 17
+            },
+            "after": {
+              "ch": 8,
+              "tch": 9
+            }
+          },
+          "y": {
+            "before": {
+              "ch": 8
+            },
+            "after": {
+              "tch": 4,
+              "ch": 4
+            }
+          }
+        },
+        "dg": {
+          "e": {
+            "before": {
+              "j": 37,
+              "g": 7
+            },
+            "after": {
+              "dg": 12,
+              "j": 29,
+              "g": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "profile": "monosyllables-bare",
+      "options": {
+        "mode": "lexicon",
+        "morphology": false,
+        "syllableCount": 1
+      },
+      "draws": 50000,
+      "identicalCompletePayloads": 50000,
+      "changes": 0,
+      "fieldsDifferingOnChangedWords": {},
+      "templates": {},
+      "spellings": {},
+      "countsByVowel": {},
+      "seeds": [
+        {
+          "seed": 462530651,
+          "draws": 10000,
+          "identical": 10000,
+          "changed": 0,
+          "keys": "b0f5e81faef069d33ec335229069de128a1ec207c6aac03acf008885d6ca4b4c",
+          "baselineWords": "374f67304ece8d1f16f7b4ebf7c23b0586653a40e8aa050a2c5b1ccf528e420c",
+          "candidateWords": "374f67304ece8d1f16f7b4ebf7c23b0586653a40e8aa050a2c5b1ccf528e420c"
+        },
+        {
+          "seed": 62358955,
+          "draws": 10000,
+          "identical": 10000,
+          "changed": 0,
+          "keys": "527a872b41d6abcb4635bb9fb2b231cf2af28b31d0ed4864e5ed44b222d458b1",
+          "baselineWords": "8db08767a9167c3ce6999de513db9c7c84fc98f719660b7cc960e160b93437df",
+          "candidateWords": "8db08767a9167c3ce6999de513db9c7c84fc98f719660b7cc960e160b93437df"
+        },
+        {
+          "seed": 3297327738,
+          "draws": 10000,
+          "identical": 10000,
+          "changed": 0,
+          "keys": "6318ace7a462ea8862d88c12a3773bbbe5614e16304af4e7e9498cd716fb373a",
+          "baselineWords": "85612ceba021a9dd79a41e038ecf09eb3aa3d809e1b2e91368c33974b8e334f2",
+          "candidateWords": "85612ceba021a9dd79a41e038ecf09eb3aa3d809e1b2e91368c33974b8e334f2"
+        },
+        {
+          "seed": 2001884366,
+          "draws": 10000,
+          "identical": 10000,
+          "changed": 0,
+          "keys": "3df60c5003a7acdf8291ccb8c0320a9dba0ec2452cf60d245a8ed8e9da11daff",
+          "baselineWords": "c187995c76ef4d048e47c22f7f1b92f9d54d8e16673663dd82bfd35bb5b3a892",
+          "candidateWords": "c187995c76ef4d048e47c22f7f1b92f9d54d8e16673663dd82bfd35bb5b3a892"
+        },
+        {
+          "seed": 2353354178,
+          "draws": 10000,
+          "identical": 10000,
+          "changed": 0,
+          "keys": "d19a557a3ba433ef2076d7987111a631d9531187d2526b86edb92e1b58e541fc",
+          "baselineWords": "fed27e72c95d082e68d385c4b0bbd90564eb1b3741650ad2a2eed5ee1dffd7f0",
+          "candidateWords": "fed27e72c95d082e68d385c4b0bbd90564eb1b3741650ad2a2eed5ee1dffd7f0"
+        }
+      ],
+      "controls": {},
+      "coverage": {},
+      "coverageByFollower": {}
+    },
+    {
+      "profile": "text-default",
+      "options": {
+        "mode": "text",
+        "morphology": true
+      },
+      "draws": 50000,
+      "identicalCompletePayloads": 49939,
+      "changes": 61,
+      "fieldsDifferingOnChangedWords": {
+        "graphemeSelections": 61,
+        "orthography": 61,
+        "repairs": 61,
+        "baseSpelling": 61,
+        "summary": 61,
+        "morphology": 26,
+        "spellingBudgets": 26
+      },
+      "templates": {
+        "bare": 35,
+        "suffixed": 19,
+        "both": 1,
+        "prefixed": 6
+      },
+      "spellings": {
+        "ck": 37,
+        "tch": 17,
+        "dg": 7
+      },
+      "countsByVowel": {
+        "ɪ/ck": 21,
+        "æ/ck": 6,
+        "ɪ/tch": 6,
+        "æ/tch": 8,
+        "ʌ/dg": 1,
+        "ɪ/dg": 1,
+        "ɛ/tch": 3,
+        "ɑ/ck": 1,
+        "ɛ/dg": 3,
+        "ɛ/ck": 7,
+        "æ/dg": 1,
+        "ʌ/ck": 2,
+        "ɑ/dg": 1
+      },
+      "seeds": [
+        {
+          "seed": 4167471042,
+          "draws": 10000,
+          "identical": 9989,
+          "changed": 11,
+          "keys": "8aa29e56da89b3e51f2af07ec07c49eee2275fe9821257c0f8e9b35a0afea3a9",
+          "baselineWords": "b3f6fd46b0705bb806d1c7c387b354f4162a63ebcb128a66b017e06fa60de3d9",
+          "candidateWords": "120880cf6ecfe07279024ea079b55b3fdc540e706636e04214742a4e89111aa1"
+        },
+        {
+          "seed": 2666001996,
+          "draws": 10000,
+          "identical": 9986,
+          "changed": 14,
+          "keys": "856b9d88ef6e2a13b16c02e7ba5e7442aedc29b0789abf8703e97cfe10140674",
+          "baselineWords": "dc296a3bd9c78dd748e6bb6841fce8a07c75279d4e2e47f09638aa25c07af4c5",
+          "candidateWords": "e5fbb8f21390006c6a3c419929febd2ca986a7d6b1b6d084a0752e4056f6d1cd"
+        },
+        {
+          "seed": 3562318933,
+          "draws": 10000,
+          "identical": 9987,
+          "changed": 13,
+          "keys": "66742e8593baafa9720da835089668c5029bfeb36f96b2f7b162527f90078442",
+          "baselineWords": "762e15543f46f8d9b1cc151bc7d039811a35190a336f9b589fe213c543dde638",
+          "candidateWords": "0aefbc6650bcc6c96dc77d96039db7457bfdbde8b5247d870645a173fe5f3aca"
+        },
+        {
+          "seed": 1999736106,
+          "draws": 10000,
+          "identical": 9988,
+          "changed": 12,
+          "keys": "ebae4a9b4635190f8a0ea63cb20557ffa30354e9350c1777fd873f4a036a290e",
+          "baselineWords": "ef1bba75c0266e2a5d3efaea3403bfbaa2063c8f50b169478b3d1423be376f6e",
+          "candidateWords": "690128a58fddb34053c5d7e9125e99a75f52d6e9e49206668a16914e0b79cdee"
+        },
+        {
+          "seed": 1665836705,
+          "draws": 10000,
+          "identical": 9989,
+          "changed": 11,
+          "keys": "c0f8d47cdb3ccb858d6e0a52aa76a2750f1aecba83957c05611f429fe1bd7927",
+          "baselineWords": "d7d8fc7456325a1798700e50fdfcbef89871db3b0ec2603ece11133cdce7cd47",
+          "candidateWords": "37dd522c28408408fa1eaa1ebf8c28b0aa7a9fbc28932f36f541281d5efb1ada"
+        }
+      ],
+      "controls": {
+        "ck/c": [
+          {
+            "seed": 4167471042,
+            "draw": 522,
+            "key": "cfa13875c6ff9926",
+            "word": "icall",
+            "pronunciation": "ˌɪˈkʰæl",
+            "context": {
+              "t": "ck",
+              "p": 1,
+              "form": "c",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "a",
+              "vowelRun": "a",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 4167471042,
+            "draw": 3066,
+            "key": "5bf82b22bdbc9706",
+            "word": "ippicansion",
+            "pronunciation": "əˌpʰɪˈkæn.ʃən",
+            "context": {
+              "t": "ck",
+              "p": 3,
+              "form": "c",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "a",
+              "vowelRun": "a",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 4167471042,
+            "draw": 4405,
+            "key": "efcfc2dcfc22a2f7",
+            "word": "geticaned",
+            "pronunciation": "ˌdʒi:ˈtɪ.kənd",
+            "context": {
+              "t": "ck",
+              "p": 4,
+              "form": "c",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "a",
+              "vowelRun": "a",
+              "tenseException": false
+            }
+          }
+        ],
+        "ck/k": [
+          {
+            "seed": 4167471042,
+            "draw": 995,
+            "key": "4042d6ebc57b2a68",
+            "word": "okish",
+            "pronunciation": "ˈɑ.kʰɪʃ",
+            "context": {
+              "t": "ck",
+              "p": 1,
+              "form": "k",
+              "prev": "ɑ",
+              "vowel": "o",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 4167471042,
+            "draw": 4548,
+            "key": "f2b9f0abd486d10a",
+            "word": "insnikershan",
+            "pronunciation": "ˌɪnˈsnɪ.kɚ.ʃən",
+            "context": {
+              "t": "ck",
+              "p": 3,
+              "form": "k",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "er",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 4167471042,
+            "draw": 8507,
+            "key": "a99998350fe93bdf",
+            "word": "ikishes",
+            "pronunciation": "ˈɪ.kʰɪʃ.ɪz",
+            "context": {
+              "t": "ck",
+              "p": 1,
+              "form": "k",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          }
+        ],
+        "ck/ck": [
+          {
+            "seed": 4167471042,
+            "draw": 1004,
+            "key": "f8fcc315871de1eb",
+            "word": "nuckic",
+            "pronunciation": "ˈnʌˌkʰɪk",
+            "context": {
+              "t": "ck",
+              "p": 2,
+              "form": "ck",
+              "prev": "ʌ",
+              "vowel": "u",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 4167471042,
+            "draw": 1600,
+            "key": "312b3abdec3a85d4",
+            "word": "ackentorpabous",
+            "pronunciation": "ˌæ.kən.tʰɚˈpʰɑb.əs",
+            "context": {
+              "t": "ck",
+              "p": 1,
+              "form": "ck",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 4167471042,
+            "draw": 2025,
+            "key": "305da4dd3369dd42",
+            "word": "unnackands",
+            "pronunciation": "ˌʌnˈnæˌkʰændz",
+            "context": {
+              "t": "ck",
+              "p": 2,
+              "form": "ck",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "a",
+              "vowelRun": "a",
+              "tenseException": false
+            }
+          }
+        ],
+        "dg/g": [
+          {
+            "seed": 4167471042,
+            "draw": 2307,
+            "key": "4994786c403a4b1f",
+            "word": "igejecsha",
+            "pronunciation": "ˈɪ.dʒɛˌdʒɛk.ʃɑ",
+            "context": {
+              "t": "dg",
+              "p": 1,
+              "form": "g",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 4167471042,
+            "draw": 3454,
+            "key": "8d3de6e04b8e1c8e",
+            "word": "illiges",
+            "pronunciation": "ɪˈlɪˌdʒɛs",
+            "context": {
+              "t": "dg",
+              "p": 3,
+              "form": "g",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 2666001996,
+            "draw": 8363,
+            "key": "bd7862a49b925ff7",
+            "word": "gregeltion",
+            "pronunciation": "ˌgrɛˈdʒɛl.ʃən",
+            "context": {
+              "t": "dg",
+              "p": 3,
+              "form": "g",
+              "prev": "ɛ",
+              "vowel": "e",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          }
+        ],
+        "dg/j": [
+          {
+            "seed": 4167471042,
+            "draw": 4514,
+            "key": "df238416514341fe",
+            "word": "capojereshon",
+            "pronunciation": "kʰɑˈpʰɑ.dʒɛ.ri:.ʃən",
+            "context": {
+              "t": "dg",
+              "p": 4,
+              "form": "j",
+              "prev": "ɑ",
+              "vowel": "o",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 4167471042,
+            "draw": 4793,
+            "key": "103168fddd95a8e9",
+            "word": "oversnujerred",
+            "pronunciation": "ˈəʊ.vɚˌsnʌ.dʒɚd",
+            "context": {
+              "t": "dg",
+              "p": 3,
+              "form": "j",
+              "prev": "ʌ",
+              "vowel": "u",
+              "follower": "er",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 4167471042,
+            "draw": 6835,
+            "key": "dd6b8afdf1a3cd83",
+            "word": "scrojelitickest",
+            "pronunciation": "ˈskrɑ.dʒɪ.lə.tɪk.əst",
+            "context": {
+              "t": "dg",
+              "p": 4,
+              "form": "j",
+              "prev": "ɑ",
+              "vowel": "o",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          }
+        ],
+        "tch/ch": [
+          {
+            "seed": 4167471042,
+            "draw": 5224,
+            "key": "b867e74606596918",
+            "word": "blachejulord",
+            "pronunciation": "ˈblæ.tʃɪ.dʒu.lɚd",
+            "context": {
+              "t": "tch",
+              "p": 3,
+              "form": "ch",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "e",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 4167471042,
+            "draw": 6555,
+            "key": "4254f08684ffba60",
+            "word": "machurem",
+            "pronunciation": "ˈmæ.tʃɚm",
+            "context": {
+              "t": "tch",
+              "p": 2,
+              "form": "ch",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "ure",
+              "vowelRun": "u",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 4167471042,
+            "draw": 6622,
+            "key": "971a329f2a45761b",
+            "word": "achidarst",
+            "pronunciation": "ˌæˈtʃɪ.dɚst",
+            "context": {
+              "t": "tch",
+              "p": 1,
+              "form": "ch",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          }
+        ],
+        "ck/ch": [
+          {
+            "seed": 3562318933,
+            "draw": 451,
+            "key": "e36640ccdac0df31",
+            "word": "dichised",
+            "pronunciation": "ˈdɪ.kʰɪzd",
+            "context": {
+              "t": "ck",
+              "p": 2,
+              "form": "ch",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 3562318933,
+            "draw": 2233,
+            "key": "0b76323d8e065a74",
+            "word": "nachistous",
+            "pronunciation": "ˌnæˈkʰɪst.əs",
+            "context": {
+              "t": "ck",
+              "p": 2,
+              "form": "ch",
+              "prev": "æ",
+              "vowel": "a",
+              "follower": "i",
+              "vowelRun": "i",
+              "tenseException": false
+            }
+          },
+          {
+            "seed": 1999736106,
+            "draw": 3616,
+            "key": "e00d366e5a311717",
+            "word": "reicherd",
+            "pronunciation": "ˌrɪˈɪ.kʰɚd",
+            "context": {
+              "t": "ck",
+              "p": 1,
+              "form": "ch",
+              "prev": "ɪ",
+              "vowel": "i",
+              "follower": "er",
+              "vowelRun": "e",
+              "tenseException": false
+            }
+          }
+        ]
+      },
+      "coverage": {
+        "ck": {
+          "before": {
+            "c": 58,
+            "k": 46,
+            "ck": 38,
+            "ch": 5
+          },
+          "after": {
+            "c": 52,
+            "k": 15,
+            "ck": 75,
+            "ch": 5
+          }
+        },
+        "dg": {
+          "before": {
+            "g": 5,
+            "j": 26
+          },
+          "after": {
+            "g": 5,
+            "j": 19,
+            "dg": 7
+          }
+        },
+        "tch": {
+          "before": {
+            "ch": 34
+          },
+          "after": {
+            "tch": 17,
+            "ch": 17
+          }
+        }
+      },
+      "coverageByFollower": {
+        "ck": {
+          "a": {
+            "before": {
+              "c": 52,
+              "ck": 8
+            },
+            "after": {
+              "c": 46,
+              "ck": 14
+            }
+          },
+          "i": {
+            "before": {
+              "k": 17,
+              "ck": 18,
+              "ch": 2
+            },
+            "after": {
+              "k": 8,
+              "ck": 27,
+              "ch": 2
+            }
+          },
+          "e": {
+            "before": {
+              "ck": 10,
+              "k": 28,
+              "ch": 2
+            },
+            "after": {
+              "ck": 32,
+              "k": 6,
+              "ch": 2
+            }
+          },
+          "y": {
+            "before": {
+              "ck": 1,
+              "k": 1
+            },
+            "after": {
+              "ck": 1,
+              "k": 1
+            }
+          },
+          "u": {
+            "before": {
+              "c": 6,
+              "ck": 1,
+              "ch": 1
+            },
+            "after": {
+              "c": 6,
+              "ck": 1,
+              "ch": 1
+            }
+          }
+        },
+        "dg": {
+          "e": {
+            "before": {
+              "g": 5,
+              "j": 26
+            },
+            "after": {
+              "g": 5,
+              "j": 19,
+              "dg": 7
+            }
+          }
+        },
+        "tch": {
+          "e": {
+            "before": {
+              "ch": 24
+            },
+            "after": {
+              "tch": 13,
+              "ch": 11
+            }
+          },
+          "u": {
+            "before": {
+              "ch": 4
+            },
+            "after": {
+              "ch": 2,
+              "tch": 2
+            }
+          },
+          "i": {
+            "before": {
+              "ch": 5
+            },
+            "after": {
+              "ch": 3,
+              "tch": 2
+            }
+          },
+          "y": {
+            "before": {
+              "ch": 1
+            },
+            "after": {
+              "ch": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}

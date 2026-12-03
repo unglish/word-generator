@@ -1,0 +1,1283 @@
+{
+  "counts": {
+    "unique:K:2+:all-stressed": {
+      "regular": 61,
+      "closure": 119
+    },
+    "unique:K:3:all-stressed": {
+      "regular": 22,
+      "closure": 31
+    },
+    "unique:K:2+:existing-four": {
+      "regular": 56,
+      "closure": 87
+    },
+    "unique:K:3:existing-four": {
+      "regular": 21,
+      "closure": 21
+    },
+    "unique:K:4:all-stressed": {
+      "regular": 33,
+      "closure": 10
+    },
+    "unique:K:4:existing-four": {
+      "regular": 29,
+      "closure": 8
+    },
+    "ordinal:K:2+:all-stressed": {
+      "regular": 39,
+      "closure": 110
+    },
+    "ordinal:K:4:all-stressed": {
+      "regular": 22,
+      "closure": 9
+    },
+    "ordinal:K:2+:existing-four": {
+      "regular": 38,
+      "closure": 81
+    },
+    "ordinal:K:4:existing-four": {
+      "regular": 21,
+      "closure": 7
+    },
+    "unique:JH:2+:all-stressed": {
+      "regular": 31,
+      "closure": 12
+    },
+    "unique:JH:4:all-stressed": {
+      "regular": 19
+    },
+    "unique:JH:2+:existing-four": {
+      "regular": 22,
+      "closure": 12
+    },
+    "unique:JH:4:existing-four": {
+      "regular": 13
+    },
+    "ordinal:JH:2+:all-stressed": {
+      "regular": 24,
+      "closure": 12
+    },
+    "ordinal:JH:4:all-stressed": {
+      "regular": 15
+    },
+    "ordinal:JH:2+:existing-four": {
+      "regular": 16,
+      "closure": 12
+    },
+    "ordinal:JH:4:existing-four": {
+      "regular": 10
+    },
+    "ordinal:K:3:all-stressed": {
+      "regular": 11,
+      "closure": 29
+    },
+    "ordinal:K:3:existing-four": {
+      "regular": 11,
+      "closure": 19
+    },
+    "unique:K:2+:additional-two": {
+      "regular": 5,
+      "closure": 32
+    },
+    "unique:K:4:additional-two": {
+      "regular": 4,
+      "closure": 2
+    },
+    "ordinal:K:2+:additional-two": {
+      "regular": 1,
+      "closure": 29
+    },
+    "ordinal:K:4:additional-two": {
+      "regular": 1,
+      "closure": 2
+    },
+    "unique:CH:2+:all-stressed": {
+      "closure": 23,
+      "regular": 7
+    },
+    "unique:CH:4:all-stressed": {
+      "closure": 1,
+      "regular": 1
+    },
+    "unique:CH:2+:existing-four": {
+      "closure": 20,
+      "regular": 7
+    },
+    "unique:CH:4:existing-four": {
+      "closure": 1,
+      "regular": 1
+    },
+    "ordinal:CH:2+:all-stressed": {
+      "closure": 21,
+      "regular": 7
+    },
+    "ordinal:CH:4:all-stressed": {
+      "closure": 1,
+      "regular": 1
+    },
+    "ordinal:CH:2+:existing-four": {
+      "closure": 18,
+      "regular": 7
+    },
+    "ordinal:CH:4:existing-four": {
+      "closure": 1,
+      "regular": 1
+    },
+    "unique:CH:3:all-stressed": {
+      "regular": 1,
+      "closure": 6
+    },
+    "unique:CH:3:existing-four": {
+      "regular": 1,
+      "closure": 4
+    },
+    "ordinal:CH:3:all-stressed": {
+      "regular": 1,
+      "closure": 4
+    },
+    "ordinal:CH:3:existing-four": {
+      "regular": 1,
+      "closure": 2
+    },
+    "unique:K:2:all-stressed": {
+      "closure": 78,
+      "regular": 6
+    },
+    "unique:K:2:existing-four": {
+      "closure": 58,
+      "regular": 6
+    },
+    "ordinal:K:2:all-stressed": {
+      "closure": 72,
+      "regular": 6
+    },
+    "ordinal:K:2:existing-four": {
+      "closure": 55,
+      "regular": 6
+    },
+    "unique:CH:2:all-stressed": {
+      "closure": 16,
+      "regular": 5
+    },
+    "unique:CH:2:existing-four": {
+      "closure": 15,
+      "regular": 5
+    },
+    "ordinal:CH:2:all-stressed": {
+      "closure": 16,
+      "regular": 5
+    },
+    "ordinal:CH:2:existing-four": {
+      "closure": 15,
+      "regular": 5
+    },
+    "unique:K:2:additional-two": {
+      "closure": 20
+    },
+    "unique:JH:2:all-stressed": {
+      "closure": 9,
+      "regular": 5
+    },
+    "unique:JH:2:existing-four": {
+      "closure": 9,
+      "regular": 3
+    },
+    "ordinal:JH:2:all-stressed": {
+      "closure": 9,
+      "regular": 5
+    },
+    "ordinal:JH:2:existing-four": {
+      "closure": 9,
+      "regular": 3
+    },
+    "unique:CH:2+:additional-two": {
+      "closure": 3
+    },
+    "unique:CH:3:additional-two": {
+      "closure": 2
+    },
+    "ordinal:CH:2+:additional-two": {
+      "closure": 3
+    },
+    "ordinal:CH:3:additional-two": {
+      "closure": 2
+    },
+    "unique:K:3:additional-two": {
+      "closure": 10,
+      "regular": 1
+    },
+    "ordinal:K:3:additional-two": {
+      "closure": 10
+    },
+    "ordinal:K:2:additional-two": {
+      "closure": 17
+    },
+    "unique:JH:3:all-stressed": {
+      "closure": 3,
+      "regular": 7
+    },
+    "unique:JH:3:existing-four": {
+      "closure": 3,
+      "regular": 6
+    },
+    "ordinal:JH:3:all-stressed": {
+      "closure": 3,
+      "regular": 4
+    },
+    "ordinal:JH:3:existing-four": {
+      "closure": 3,
+      "regular": 3
+    },
+    "unique:CH:2:additional-two": {
+      "closure": 1
+    },
+    "ordinal:CH:2:additional-two": {
+      "closure": 1
+    },
+    "unique:JH:2+:additional-two": {
+      "regular": 9
+    },
+    "unique:JH:4:additional-two": {
+      "regular": 6
+    },
+    "ordinal:JH:2+:additional-two": {
+      "regular": 8
+    },
+    "ordinal:JH:4:additional-two": {
+      "regular": 5
+    },
+    "unique:JH:3:additional-two": {
+      "regular": 1
+    },
+    "ordinal:JH:3:additional-two": {
+      "regular": 1
+    },
+    "unique:JH:2:additional-two": {
+      "regular": 2
+    },
+    "ordinal:JH:2:additional-two": {
+      "regular": 2
+    }
+  },
+  "examples": {
+    "unique:K:2+:all-stressed:regular": [
+      "academe",
+      "academia",
+      "academic",
+      "academically",
+      "academician",
+      "acolyte",
+      "alpaca",
+      "apocalypse",
+      "apocalyptic",
+      "caricatured"
+    ],
+    "unique:K:3:all-stressed:regular": [
+      "academe",
+      "acolyte",
+      "alpaca",
+      "crocodile",
+      "decadence",
+      "decadent",
+      "decorate",
+      "decorous",
+      "faculty",
+      "makeover"
+    ],
+    "unique:K:2+:existing-four:regular": [
+      "academe",
+      "academia",
+      "academic",
+      "academically",
+      "academician",
+      "acolyte",
+      "alpaca",
+      "caricatured",
+      "caricatures",
+      "decadence"
+    ],
+    "unique:K:3:existing-four:regular": [
+      "academe",
+      "acolyte",
+      "alpaca",
+      "decadence",
+      "decadent",
+      "decorate",
+      "decorous",
+      "faculty",
+      "makeover",
+      "nicotine"
+    ],
+    "unique:K:4:all-stressed:regular": [
+      "academia",
+      "academic",
+      "academically",
+      "academician",
+      "apocalypse",
+      "apocalyptic",
+      "caricatured",
+      "caricatures",
+      "decoration",
+      "decorator"
+    ],
+    "unique:K:4:existing-four:regular": [
+      "academia",
+      "academic",
+      "academically",
+      "academician",
+      "caricatured",
+      "caricatures",
+      "decoration",
+      "decorator",
+      "despicable",
+      "economic"
+    ],
+    "ordinal:K:2+:all-stressed:regular": [
+      "academic",
+      "academician",
+      "alpaca",
+      "apocalyptic",
+      "decadent",
+      "decoration",
+      "decorator",
+      "decorous",
+      "despicable",
+      "economic"
+    ],
+    "ordinal:K:4:all-stressed:regular": [
+      "academic",
+      "academician",
+      "apocalyptic",
+      "decoration",
+      "decorator",
+      "despicable",
+      "economic",
+      "explicable",
+      "extricable",
+      "implacable"
+    ],
+    "ordinal:K:2+:existing-four:regular": [
+      "academic",
+      "academician",
+      "alpaca",
+      "decadent",
+      "decoration",
+      "decorator",
+      "decorous",
+      "despicable",
+      "economic",
+      "explicable"
+    ],
+    "ordinal:K:4:existing-four:regular": [
+      "academic",
+      "academician",
+      "decoration",
+      "decorator",
+      "despicable",
+      "economic",
+      "explicable",
+      "extricable",
+      "implacable",
+      "inexplicably"
+    ],
+    "unique:JH:2+:all-stressed:regular": [
+      "allegedly",
+      "belligerence",
+      "belligerent",
+      "exigency",
+      "flagellate",
+      "homogenization",
+      "homogenize",
+      "hydrogenation",
+      "indigenous",
+      "legend"
+    ],
+    "unique:JH:4:all-stressed:regular": [
+      "allegedly",
+      "belligerence",
+      "belligerent",
+      "exigency",
+      "homogenization",
+      "homogenize",
+      "hydrogenation",
+      "indigenous",
+      "legerdemain",
+      "menagerie"
+    ],
+    "unique:JH:2+:existing-four:regular": [
+      "allegedly",
+      "belligerence",
+      "belligerent",
+      "exigency",
+      "flagellate",
+      "indigenous",
+      "legend",
+      "legerdemain",
+      "majesty",
+      "menagerie"
+    ],
+    "unique:JH:4:existing-four:regular": [
+      "allegedly",
+      "belligerence",
+      "belligerent",
+      "exigency",
+      "indigenous",
+      "legerdemain",
+      "menagerie",
+      "refrigerant",
+      "refrigerate",
+      "refrigeration"
+    ],
+    "ordinal:JH:2+:all-stressed:regular": [
+      "allegedly",
+      "belligerent",
+      "exigency",
+      "homogenization",
+      "hydrogenation",
+      "indigenous",
+      "legend",
+      "legerdemain",
+      "majesty",
+      "menagerie"
+    ],
+    "ordinal:JH:4:all-stressed:regular": [
+      "allegedly",
+      "belligerent",
+      "exigency",
+      "homogenization",
+      "hydrogenation",
+      "indigenous",
+      "legerdemain",
+      "menagerie",
+      "oncogenes",
+      "ontogeny"
+    ],
+    "ordinal:JH:2+:existing-four:regular": [
+      "allegedly",
+      "belligerent",
+      "exigency",
+      "indigenous",
+      "legend",
+      "legerdemain",
+      "majesty",
+      "menagerie",
+      "pageant",
+      "pageantry"
+    ],
+    "ordinal:JH:4:existing-four:regular": [
+      "allegedly",
+      "belligerent",
+      "exigency",
+      "indigenous",
+      "legerdemain",
+      "menagerie",
+      "refrigerant",
+      "refrigeration",
+      "refrigerator",
+      "vegetation"
+    ],
+    "ordinal:K:3:all-stressed:regular": [
+      "alpaca",
+      "decadent",
+      "decorous",
+      "faculty",
+      "makeover",
+      "picayune",
+      "raconteur",
+      "recollect",
+      "recommend",
+      "ricochet"
+    ],
+    "ordinal:K:3:existing-four:regular": [
+      "alpaca",
+      "decadent",
+      "decorous",
+      "faculty",
+      "makeover",
+      "picayune",
+      "raconteur",
+      "recollect",
+      "recommend",
+      "ricochet"
+    ],
+    "unique:K:2+:additional-two:regular": [
+      "apocalypse",
+      "apocalyptic",
+      "crocodile",
+      "evocative",
+      "provocative"
+    ],
+    "unique:K:4:additional-two:regular": [
+      "apocalypse",
+      "apocalyptic",
+      "evocative",
+      "provocative"
+    ],
+    "ordinal:K:2+:additional-two:regular": [
+      "apocalyptic"
+    ],
+    "ordinal:K:4:additional-two:regular": [
+      "apocalyptic"
+    ],
+    "unique:CH:2+:all-stressed:closure": [
+      "apparatchik",
+      "betcha",
+      "bitchy",
+      "britches",
+      "butchery",
+      "catchall",
+      "catchy",
+      "crotchety",
+      "flycatcher",
+      "gotcha"
+    ],
+    "unique:CH:4:all-stressed:closure": [
+      "apparatchik"
+    ],
+    "unique:CH:2+:existing-four:closure": [
+      "apparatchik",
+      "betcha",
+      "bitchy",
+      "britches",
+      "catchall",
+      "catchy",
+      "flycatcher",
+      "hatchery",
+      "hatchet",
+      "itchy"
+    ],
+    "unique:CH:4:existing-four:closure": [
+      "apparatchik"
+    ],
+    "ordinal:CH:2+:all-stressed:closure": [
+      "apparatchik",
+      "betcha",
+      "bitchy",
+      "britches",
+      "butchery",
+      "catchall",
+      "catchy",
+      "crotchety",
+      "flycatcher",
+      "gotcha"
+    ],
+    "ordinal:CH:4:all-stressed:closure": [
+      "apparatchik"
+    ],
+    "ordinal:CH:2+:existing-four:closure": [
+      "apparatchik",
+      "betcha",
+      "bitchy",
+      "britches",
+      "catchall",
+      "catchy",
+      "flycatcher",
+      "hatchery",
+      "hatchet",
+      "itchy"
+    ],
+    "ordinal:CH:4:existing-four:closure": [
+      "apparatchik"
+    ],
+    "unique:CH:2+:all-stressed:regular": [
+      "bachelor",
+      "duchess",
+      "duchy",
+      "fichus",
+      "lecher",
+      "nacho",
+      "pachysandra"
+    ],
+    "unique:CH:3:all-stressed:regular": [
+      "bachelor"
+    ],
+    "unique:CH:2+:existing-four:regular": [
+      "bachelor",
+      "duchess",
+      "duchy",
+      "fichus",
+      "lecher",
+      "nacho",
+      "pachysandra"
+    ],
+    "unique:CH:3:existing-four:regular": [
+      "bachelor"
+    ],
+    "ordinal:CH:2+:all-stressed:regular": [
+      "bachelor",
+      "duchess",
+      "duchy",
+      "fichus",
+      "lecher",
+      "nacho",
+      "pachysandra"
+    ],
+    "ordinal:CH:3:all-stressed:regular": [
+      "bachelor"
+    ],
+    "ordinal:CH:2+:existing-four:regular": [
+      "bachelor",
+      "duchess",
+      "duchy",
+      "fichus",
+      "lecher",
+      "nacho",
+      "pachysandra"
+    ],
+    "ordinal:CH:3:existing-four:regular": [
+      "bachelor"
+    ],
+    "unique:K:2+:all-stressed:closure": [
+      "backache",
+      "backup",
+      "beckon",
+      "bicker",
+      "blacken",
+      "blackout",
+      "blockade",
+      "blockage",
+      "bloodsucker",
+      "bloodsucking"
+    ],
+    "unique:K:2:all-stressed:closure": [
+      "backache",
+      "backup",
+      "beckon",
+      "bicker",
+      "blacken",
+      "blackout",
+      "blockade",
+      "blockage",
+      "bracken",
+      "bracket"
+    ],
+    "unique:K:2+:existing-four:closure": [
+      "backache",
+      "backup",
+      "beckon",
+      "bicker",
+      "blacken",
+      "blackout",
+      "bloodsucker",
+      "bloodsucking",
+      "bluejacket",
+      "bracken"
+    ],
+    "unique:K:2:existing-four:closure": [
+      "backache",
+      "backup",
+      "beckon",
+      "bicker",
+      "blacken",
+      "blackout",
+      "bracken",
+      "bracket",
+      "brackish",
+      "bucket"
+    ],
+    "ordinal:K:2+:all-stressed:closure": [
+      "backup",
+      "beckon",
+      "bicker",
+      "blacken",
+      "blackout",
+      "bloodsucker",
+      "bloodsucking",
+      "bluejacket",
+      "bracken",
+      "bracket"
+    ],
+    "ordinal:K:2:all-stressed:closure": [
+      "backup",
+      "beckon",
+      "bicker",
+      "blacken",
+      "blackout",
+      "bracken",
+      "bracket",
+      "brackish",
+      "bucket",
+      "buckeye"
+    ],
+    "ordinal:K:2+:existing-four:closure": [
+      "backup",
+      "beckon",
+      "bicker",
+      "blacken",
+      "blackout",
+      "bloodsucker",
+      "bloodsucking",
+      "bluejacket",
+      "bracken",
+      "bracket"
+    ],
+    "ordinal:K:2:existing-four:closure": [
+      "backup",
+      "beckon",
+      "bicker",
+      "blacken",
+      "blackout",
+      "bracken",
+      "bracket",
+      "brackish",
+      "bucket",
+      "buckeye"
+    ],
+    "unique:CH:2:all-stressed:closure": [
+      "betcha",
+      "bitchy",
+      "britches",
+      "catchall",
+      "catchy",
+      "gotcha",
+      "hatchet",
+      "itchy",
+      "ketchup",
+      "kitchen"
+    ],
+    "unique:CH:2:existing-four:closure": [
+      "betcha",
+      "bitchy",
+      "britches",
+      "catchall",
+      "catchy",
+      "hatchet",
+      "itchy",
+      "ketchup",
+      "kitchen",
+      "patchy"
+    ],
+    "ordinal:CH:2:all-stressed:closure": [
+      "betcha",
+      "bitchy",
+      "britches",
+      "catchall",
+      "catchy",
+      "gotcha",
+      "hatchet",
+      "itchy",
+      "ketchup",
+      "kitchen"
+    ],
+    "ordinal:CH:2:existing-four:closure": [
+      "betcha",
+      "bitchy",
+      "britches",
+      "catchall",
+      "catchy",
+      "hatchet",
+      "itchy",
+      "ketchup",
+      "kitchen",
+      "patchy"
+    ],
+    "unique:K:2+:additional-two:closure": [
+      "blockade",
+      "blockage",
+      "cockatoo",
+      "cockeyed",
+      "cocky",
+      "crockery",
+      "docket",
+      "glockenspiel",
+      "hockey",
+      "jockey"
+    ],
+    "unique:K:2:additional-two:closure": [
+      "blockade",
+      "blockage",
+      "cockeyed",
+      "cocky",
+      "docket",
+      "hockey",
+      "jockey",
+      "knockoff",
+      "knockout",
+      "locket"
+    ],
+    "unique:K:3:all-stressed:closure": [
+      "bloodsucker",
+      "bloodsucking",
+      "bluejacket",
+      "checkerboard",
+      "cockatoo",
+      "cocksucker",
+      "crackerjack",
+      "crockery",
+      "gimmicky",
+      "glockenspiel"
+    ],
+    "unique:K:3:existing-four:closure": [
+      "bloodsucker",
+      "bloodsucking",
+      "bluejacket",
+      "checkerboard",
+      "cocksucker",
+      "crackerjack",
+      "gimmicky",
+      "hickory",
+      "linebacker",
+      "mackerel"
+    ],
+    "ordinal:K:3:all-stressed:closure": [
+      "bloodsucker",
+      "bloodsucking",
+      "bluejacket",
+      "checkerboard",
+      "cockatoo",
+      "cocksucker",
+      "crackerjack",
+      "crockery",
+      "gimmicky",
+      "glockenspiel"
+    ],
+    "ordinal:K:3:existing-four:closure": [
+      "bloodsucker",
+      "bloodsucking",
+      "bluejacket",
+      "checkerboard",
+      "cocksucker",
+      "crackerjack",
+      "gimmicky",
+      "hickory",
+      "mackerel",
+      "mackinaw"
+    ],
+    "unique:JH:2+:all-stressed:closure": [
+      "bludgeon",
+      "budget",
+      "cudgel",
+      "curmudgeon",
+      "drudgery",
+      "dudgeon",
+      "fidget",
+      "gadget",
+      "gadgetry",
+      "midget"
+    ],
+    "unique:JH:2:all-stressed:closure": [
+      "bludgeon",
+      "budget",
+      "cudgel",
+      "dudgeon",
+      "fidget",
+      "gadget",
+      "midget",
+      "smidgen",
+      "widget"
+    ],
+    "unique:JH:2+:existing-four:closure": [
+      "bludgeon",
+      "budget",
+      "cudgel",
+      "curmudgeon",
+      "drudgery",
+      "dudgeon",
+      "fidget",
+      "gadget",
+      "gadgetry",
+      "midget"
+    ],
+    "unique:JH:2:existing-four:closure": [
+      "bludgeon",
+      "budget",
+      "cudgel",
+      "dudgeon",
+      "fidget",
+      "gadget",
+      "midget",
+      "smidgen",
+      "widget"
+    ],
+    "ordinal:JH:2+:all-stressed:closure": [
+      "bludgeon",
+      "budget",
+      "cudgel",
+      "curmudgeon",
+      "drudgery",
+      "dudgeon",
+      "fidget",
+      "gadget",
+      "gadgetry",
+      "midget"
+    ],
+    "ordinal:JH:2:all-stressed:closure": [
+      "bludgeon",
+      "budget",
+      "cudgel",
+      "dudgeon",
+      "fidget",
+      "gadget",
+      "midget",
+      "smidgen",
+      "widget"
+    ],
+    "ordinal:JH:2+:existing-four:closure": [
+      "bludgeon",
+      "budget",
+      "cudgel",
+      "curmudgeon",
+      "drudgery",
+      "dudgeon",
+      "fidget",
+      "gadget",
+      "gadgetry",
+      "midget"
+    ],
+    "ordinal:JH:2:existing-four:closure": [
+      "bludgeon",
+      "budget",
+      "cudgel",
+      "dudgeon",
+      "fidget",
+      "gadget",
+      "midget",
+      "smidgen",
+      "widget"
+    ],
+    "unique:CH:3:all-stressed:closure": [
+      "butchery",
+      "crotchety",
+      "flycatcher",
+      "hatchery",
+      "kitchenette",
+      "kitchenware"
+    ],
+    "unique:CH:2+:additional-two:closure": [
+      "butchery",
+      "crotchety",
+      "gotcha"
+    ],
+    "unique:CH:3:additional-two:closure": [
+      "butchery",
+      "crotchety"
+    ],
+    "ordinal:CH:3:all-stressed:closure": [
+      "butchery",
+      "crotchety",
+      "flycatcher",
+      "hatchery"
+    ],
+    "ordinal:CH:2+:additional-two:closure": [
+      "butchery",
+      "crotchety",
+      "gotcha"
+    ],
+    "ordinal:CH:3:additional-two:closure": [
+      "butchery",
+      "crotchety"
+    ],
+    "unique:K:3:additional-two:closure": [
+      "cockatoo",
+      "crockery",
+      "glockenspiel",
+      "mockery",
+      "mockingbird",
+      "pickpocket",
+      "pocketbook",
+      "pocketful",
+      "rocketry",
+      "skyrocket"
+    ],
+    "ordinal:K:2+:additional-two:closure": [
+      "cockatoo",
+      "cockeyed",
+      "cocky",
+      "crockery",
+      "docket",
+      "glockenspiel",
+      "hockey",
+      "jockey",
+      "knickerbockers",
+      "knockoff"
+    ],
+    "ordinal:K:3:additional-two:closure": [
+      "cockatoo",
+      "crockery",
+      "glockenspiel",
+      "mockery",
+      "mockingbird",
+      "pickpocket",
+      "pocketbook",
+      "pocketful",
+      "rocketry",
+      "skyrocket"
+    ],
+    "ordinal:K:2:additional-two:closure": [
+      "cockeyed",
+      "cocky",
+      "docket",
+      "hockey",
+      "jockey",
+      "knockoff",
+      "knockout",
+      "locket",
+      "lockout",
+      "lockup"
+    ],
+    "unique:K:3:additional-two:regular": [
+      "crocodile"
+    ],
+    "unique:JH:3:all-stressed:closure": [
+      "curmudgeon",
+      "drudgery",
+      "gadgetry"
+    ],
+    "unique:JH:3:existing-four:closure": [
+      "curmudgeon",
+      "drudgery",
+      "gadgetry"
+    ],
+    "ordinal:JH:3:all-stressed:closure": [
+      "curmudgeon",
+      "drudgery",
+      "gadgetry"
+    ],
+    "ordinal:JH:3:existing-four:closure": [
+      "curmudgeon",
+      "drudgery",
+      "gadgetry"
+    ],
+    "unique:CH:2:all-stressed:regular": [
+      "duchess",
+      "duchy",
+      "fichus",
+      "lecher",
+      "nacho"
+    ],
+    "unique:CH:2:existing-four:regular": [
+      "duchess",
+      "duchy",
+      "fichus",
+      "lecher",
+      "nacho"
+    ],
+    "ordinal:CH:2:all-stressed:regular": [
+      "duchess",
+      "duchy",
+      "fichus",
+      "lecher",
+      "nacho"
+    ],
+    "ordinal:CH:2:existing-four:regular": [
+      "duchess",
+      "duchy",
+      "fichus",
+      "lecher",
+      "nacho"
+    ],
+    "unique:K:4:all-stressed:closure": [
+      "firecracker",
+      "knickerbockers",
+      "knickerbockers",
+      "lackadaisical",
+      "motherfucker",
+      "motherfucking",
+      "nickelodeon",
+      "politicking",
+      "pumpernickel",
+      "rockabilly"
+    ],
+    "unique:K:4:existing-four:closure": [
+      "firecracker",
+      "knickerbockers",
+      "lackadaisical",
+      "motherfucker",
+      "motherfucking",
+      "nickelodeon",
+      "politicking",
+      "pumpernickel"
+    ],
+    "ordinal:K:4:all-stressed:closure": [
+      "firecracker",
+      "knickerbockers",
+      "knickerbockers",
+      "lackadaisical",
+      "motherfucker",
+      "motherfucking",
+      "politicking",
+      "pumpernickel",
+      "rockabilly"
+    ],
+    "ordinal:K:4:existing-four:closure": [
+      "firecracker",
+      "knickerbockers",
+      "lackadaisical",
+      "motherfucker",
+      "motherfucking",
+      "politicking",
+      "pumpernickel"
+    ],
+    "unique:JH:3:all-stressed:regular": [
+      "flagellate",
+      "majesty",
+      "pageantry",
+      "pigeonhole",
+      "progeny",
+      "tragedy",
+      "vegetate"
+    ],
+    "unique:JH:3:existing-four:regular": [
+      "flagellate",
+      "majesty",
+      "pageantry",
+      "pigeonhole",
+      "tragedy",
+      "vegetate"
+    ],
+    "unique:CH:3:existing-four:closure": [
+      "flycatcher",
+      "hatchery",
+      "kitchenette",
+      "kitchenware"
+    ],
+    "ordinal:CH:3:existing-four:closure": [
+      "flycatcher",
+      "hatchery"
+    ],
+    "unique:CH:2:additional-two:closure": [
+      "gotcha"
+    ],
+    "ordinal:CH:2:additional-two:closure": [
+      "gotcha"
+    ],
+    "unique:JH:2+:additional-two:regular": [
+      "homogenization",
+      "homogenize",
+      "hydrogenation",
+      "oncogenes",
+      "ontogeny",
+      "phylogeny",
+      "progeny",
+      "project",
+      "roger"
+    ],
+    "unique:JH:4:additional-two:regular": [
+      "homogenization",
+      "homogenize",
+      "hydrogenation",
+      "oncogenes",
+      "ontogeny",
+      "phylogeny"
+    ],
+    "ordinal:JH:2+:additional-two:regular": [
+      "homogenization",
+      "hydrogenation",
+      "oncogenes",
+      "ontogeny",
+      "phylogeny",
+      "progeny",
+      "project",
+      "roger"
+    ],
+    "ordinal:JH:4:additional-two:regular": [
+      "homogenization",
+      "hydrogenation",
+      "oncogenes",
+      "ontogeny",
+      "phylogeny"
+    ],
+    "unique:K:2:all-stressed:regular": [
+      "khakis",
+      "placard",
+      "second",
+      "shekel",
+      "vicar",
+      "wiki"
+    ],
+    "unique:K:2:existing-four:regular": [
+      "khakis",
+      "placard",
+      "second",
+      "shekel",
+      "vicar",
+      "wiki"
+    ],
+    "ordinal:K:2:all-stressed:regular": [
+      "khakis",
+      "placard",
+      "second",
+      "shekel",
+      "vicar",
+      "wiki"
+    ],
+    "ordinal:K:2:existing-four:regular": [
+      "khakis",
+      "placard",
+      "second",
+      "shekel",
+      "vicar",
+      "wiki"
+    ],
+    "unique:K:4:additional-two:closure": [
+      "knickerbockers",
+      "rockabilly"
+    ],
+    "ordinal:K:4:additional-two:closure": [
+      "knickerbockers",
+      "rockabilly"
+    ],
+    "unique:JH:2:all-stressed:regular": [
+      "legend",
+      "pageant",
+      "pigeon",
+      "project",
+      "roger"
+    ],
+    "unique:JH:2:existing-four:regular": [
+      "legend",
+      "pageant",
+      "pigeon"
+    ],
+    "ordinal:JH:2:all-stressed:regular": [
+      "legend",
+      "pageant",
+      "pigeon",
+      "project",
+      "roger"
+    ],
+    "ordinal:JH:2:existing-four:regular": [
+      "legend",
+      "pageant",
+      "pigeon"
+    ],
+    "ordinal:JH:3:all-stressed:regular": [
+      "majesty",
+      "pageantry",
+      "progeny",
+      "tragedy"
+    ],
+    "ordinal:JH:3:existing-four:regular": [
+      "majesty",
+      "pageantry",
+      "tragedy"
+    ],
+    "unique:CH:4:all-stressed:regular": [
+      "pachysandra"
+    ],
+    "unique:CH:4:existing-four:regular": [
+      "pachysandra"
+    ],
+    "ordinal:CH:4:all-stressed:regular": [
+      "pachysandra"
+    ],
+    "ordinal:CH:4:existing-four:regular": [
+      "pachysandra"
+    ],
+    "unique:JH:3:additional-two:regular": [
+      "progeny"
+    ],
+    "ordinal:JH:3:additional-two:regular": [
+      "progeny"
+    ],
+    "unique:JH:2:additional-two:regular": [
+      "project",
+      "roger"
+    ],
+    "ordinal:JH:2:additional-two:regular": [
+      "project",
+      "roger"
+    ]
+  }
+}

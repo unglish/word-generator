@@ -1,0 +1,6095 @@
+{
+  "rootCount": 20851,
+  "surfaceCount": 42670,
+  "cohorts": {
+    "audited_roots": {
+      "K": {
+        "original": [
+          110,
+          149
+        ],
+        "reviewed": [
+          92,
+          126
+        ],
+        "reviewed_by_length": {
+          "2": [
+            54,
+            58
+          ],
+          "3": [
+            29,
+            37
+          ],
+          "4": [
+            9,
+            31
+          ]
+        },
+        "reviewed_by_left": {
+          "AE": [
+            23,
+            31
+          ],
+          "EH": [
+            5,
+            23
+          ],
+          "IH": [
+            28,
+            35
+          ],
+          "AH": [
+            13,
+            13
+          ],
+          "AA": [
+            23,
+            24
+          ],
+          "UH": [
+            0,
+            0
+          ]
+        },
+        "reviewed_by_right_letters": {
+          "a": [
+            4,
+            20
+          ],
+          "e": [
+            57,
+            58
+          ],
+          "i": [
+            9,
+            9
+          ],
+          "ie": [
+            1,
+            1
+          ],
+          "o": [
+            3,
+            19
+          ],
+          "u": [
+            5,
+            6
+          ],
+          "y": [
+            13,
+            13
+          ]
+        },
+        "reviewed_excluding_possible_joins": [
+          55,
+          88
+        ],
+        "reviewed_excluding_joins_by_length": {
+          "2": [
+            31,
+            35
+          ],
+          "3": [
+            18,
+            26
+          ],
+          "4": [
+            6,
+            27
+          ]
+        },
+        "reviewed_without_named_joins": [
+          52,
+          86
+        ],
+        "reviewed_without_named_joins_by_length": {
+          "2": [
+            31,
+            35
+          ],
+          "3": [
+            16,
+            24
+          ],
+          "4": [
+            5,
+            27
+          ]
+        },
+        "named_joins_removed": [
+          {
+            "word": "backup",
+            "left": "AE",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "blacken",
+            "left": "AE",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "bloodsucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "bloodsucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "checkerboard",
+            "left": "EH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "checkup",
+            "left": "EH",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "cocksucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "cocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "crackerjack",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "crockery",
+            "left": "AA",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "duckies",
+            "left": "AH",
+            "right": "IH2",
+            "right_letters": "ie",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "ducky",
+            "left": "AH",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "firecracker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "gimmicky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "jackass",
+            "left": "AE",
+            "right": "AE2",
+            "right_letters": "a",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "lockup",
+            "left": "AA",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "lucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "meatpacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mockery",
+            "left": "AA",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mockingbird",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "motherfucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "motherfucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "nutcracker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "pickup",
+            "left": "IH",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "picky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "plucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "politicking",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "puckish",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "rocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sicken",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "slacken",
+            "left": "AE",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "sticky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "stocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tacky",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "thicken",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "trickery",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tricky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wacky",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "woodpecker",
+            "left": "EH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          }
+        ],
+        "original_by_left": {
+          "AE": [
+            26,
+            37
+          ],
+          "EH": [
+            8,
+            26
+          ],
+          "IH": [
+            32,
+            41
+          ],
+          "AH": [
+            15,
+            15
+          ],
+          "AA": [
+            29,
+            30
+          ],
+          "UH": [
+            0,
+            0
+          ]
+        },
+        "reviewed_possible_joins": [
+          {
+            "word": "backup",
+            "left": "AE",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "bloodsucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "bloodsucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "brackish",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "checkup",
+            "left": "EH",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "cocksucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "cocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "crockery",
+            "left": "AA",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ducky",
+            "left": "AH",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "firecracker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "gimmicky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hickory",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "o",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "implacable",
+            "left": "AE",
+            "right": "AH0",
+            "right_letters": "a",
+            "sound": "K",
+            "form": "c",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "jackass",
+            "left": "AE",
+            "right": "AE2",
+            "right_letters": "a",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "knicker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "lockup",
+            "left": "AA",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "lucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "meatpacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mockery",
+            "left": "AA",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "motherfucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "motherfucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "nutcracker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "pickup",
+            "left": "IH",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "picky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "plucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "puckish",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "rocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ruckus",
+            "left": "AH",
+            "right": "AH0",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "snicker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sticky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "stocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tacky",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "trickery",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tricky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wacky",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wicked",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "woodpecker",
+            "left": "EH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          }
+        ],
+        "reviewed_following_eo": [],
+        "original_final_y_or_ey": [
+          {
+            "word": "cocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "dickey",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "ey",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ducky",
+            "left": "AH",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "gimmicky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hickey",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "ey",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hockey",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "ey",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "jockey",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "ey",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "lackey",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "ey",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "lucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mickey",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "ey",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "picky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "plucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "rocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sticky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "stocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tacky",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tricky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wacky",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          }
+        ]
+      },
+      "CH": {
+        "original": [
+          21,
+          28
+        ],
+        "reviewed": [
+          19,
+          25
+        ],
+        "reviewed_by_length": {
+          "2": [
+            15,
+            19
+          ],
+          "3": [
+            3,
+            4
+          ],
+          "4": [
+            1,
+            2
+          ]
+        },
+        "reviewed_by_left": {
+          "AE": [
+            8,
+            10
+          ],
+          "EH": [
+            4,
+            5
+          ],
+          "IH": [
+            5,
+            6
+          ],
+          "AH": [
+            0,
+            2
+          ],
+          "AA": [
+            2,
+            2
+          ],
+          "UH": [
+            0,
+            0
+          ]
+        },
+        "reviewed_by_right_letters": {
+          "a": [
+            2,
+            2
+          ],
+          "e": [
+            8,
+            11
+          ],
+          "i": [
+            1,
+            1
+          ],
+          "u": [
+            1,
+            2
+          ],
+          "y": [
+            7,
+            9
+          ]
+        },
+        "reviewed_excluding_possible_joins": [
+          6,
+          12
+        ],
+        "reviewed_excluding_joins_by_length": {
+          "2": [
+            4,
+            8
+          ],
+          "3": [
+            1,
+            2
+          ],
+          "4": [
+            1,
+            2
+          ]
+        },
+        "reviewed_without_named_joins": [
+          7,
+          13
+        ],
+        "reviewed_without_named_joins_by_length": {
+          "2": [
+            5,
+            9
+          ],
+          "3": [
+            1,
+            2
+          ],
+          "4": [
+            1,
+            2
+          ]
+        },
+        "named_joins_removed": [
+          {
+            "word": "betcha",
+            "left": "EH",
+            "right": "AH0",
+            "right_letters": "a",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "contraction"
+          },
+          {
+            "word": "bitchy",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "catchy",
+            "left": "AE",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "flycatcher",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "gotcha",
+            "left": "AA",
+            "right": "AH0",
+            "right_letters": "a",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "contraction"
+          },
+          {
+            "word": "hatchery",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "itchy",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "patchy",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "scratchy",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sketchy",
+            "left": "EH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "twitchy",
+            "left": "IH",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wretched",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          }
+        ],
+        "original_by_left": {
+          "AE": [
+            9,
+            12
+          ],
+          "EH": [
+            4,
+            5
+          ],
+          "IH": [
+            5,
+            6
+          ],
+          "AH": [
+            0,
+            2
+          ],
+          "AA": [
+            2,
+            2
+          ],
+          "UH": [
+            1,
+            1
+          ]
+        },
+        "reviewed_possible_joins": [
+          {
+            "word": "betcha",
+            "left": "EH",
+            "right": "AH0",
+            "right_letters": "a",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "contraction"
+          },
+          {
+            "word": "bitchy",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "catchy",
+            "left": "AE",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "flycatcher",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "gotcha",
+            "left": "AA",
+            "right": "AH0",
+            "right_letters": "a",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "contraction"
+          },
+          {
+            "word": "hatchery",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "itchy",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ketchup",
+            "left": "EH",
+            "right": "AH0",
+            "right_letters": "u",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "patchy",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "scratchy",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sketchy",
+            "left": "EH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "twitchy",
+            "left": "IH",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wretched",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          }
+        ],
+        "reviewed_following_eo": [],
+        "original_final_y_or_ey": [
+          {
+            "word": "bitchy",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "catchy",
+            "left": "AE",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "duchy",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "ch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": null
+          },
+          {
+            "word": "itchy",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "patchy",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "scratchy",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sketchy",
+            "left": "EH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "twitchy",
+            "left": "IH",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          }
+        ]
+      },
+      "JH": {
+        "original": [
+          12,
+          36
+        ],
+        "reviewed": [
+          12,
+          34
+        ],
+        "reviewed_by_length": {
+          "2": [
+            9,
+            13
+          ],
+          "3": [
+            3,
+            6
+          ],
+          "4": [
+            0,
+            15
+          ]
+        },
+        "reviewed_by_left": {
+          "AE": [
+            2,
+            5
+          ],
+          "EH": [
+            0,
+            4
+          ],
+          "IH": [
+            4,
+            11
+          ],
+          "AH": [
+            6,
+            6
+          ],
+          "AA": [
+            0,
+            8
+          ],
+          "UH": [
+            0,
+            0
+          ]
+        },
+        "reviewed_by_right_letters": {
+          "e": [
+            9,
+            30
+          ],
+          "eo": [
+            3,
+            4
+          ]
+        },
+        "reviewed_excluding_possible_joins": [
+          11,
+          33
+        ],
+        "reviewed_excluding_joins_by_length": {
+          "2": [
+            9,
+            13
+          ],
+          "3": [
+            2,
+            5
+          ],
+          "4": [
+            0,
+            15
+          ]
+        },
+        "reviewed_without_named_joins": [
+          11,
+          32
+        ],
+        "reviewed_without_named_joins_by_length": {
+          "2": [
+            9,
+            13
+          ],
+          "3": [
+            2,
+            5
+          ],
+          "4": [
+            0,
+            14
+          ]
+        },
+        "named_joins_removed": [
+          {
+            "word": "allegedly",
+            "left": "EH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "g",
+            "lengths": "4",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "drudgery",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          }
+        ],
+        "original_by_left": {
+          "AE": [
+            2,
+            7
+          ],
+          "EH": [
+            0,
+            4
+          ],
+          "IH": [
+            4,
+            11
+          ],
+          "AH": [
+            6,
+            6
+          ],
+          "AA": [
+            0,
+            8
+          ],
+          "UH": [
+            0,
+            0
+          ]
+        },
+        "reviewed_possible_joins": [
+          {
+            "word": "drudgery",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          }
+        ],
+        "reviewed_following_eo": [
+          {
+            "word": "bludgeon",
+            "left": "AH",
+            "right": "AH0",
+            "right_letters": "eo",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "curmudgeon",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "eo",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "3",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "dudgeon",
+            "left": "AH",
+            "right": "AH0",
+            "right_letters": "eo",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "pigeon",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "eo",
+            "sound": "JH",
+            "form": "g",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          }
+        ],
+        "original_final_y_or_ey": []
+      }
+    },
+    "audited_surfaces": {
+      "K": {
+        "original": [
+          305,
+          384
+        ],
+        "reviewed": [
+          273,
+          345
+        ],
+        "reviewed_by_length": {
+          "2": [
+            172,
+            180
+          ],
+          "3": [
+            82,
+            96
+          ],
+          "4": [
+            19,
+            69
+          ]
+        },
+        "reviewed_by_left": {
+          "AE": [
+            83,
+            95
+          ],
+          "EH": [
+            18,
+            67
+          ],
+          "IH": [
+            77,
+            87
+          ],
+          "AH": [
+            35,
+            35
+          ],
+          "AA": [
+            60,
+            61
+          ],
+          "UH": [
+            0,
+            0
+          ]
+        },
+        "reviewed_by_right_letters": {
+          "a": [
+            11,
+            33
+          ],
+          "e": [
+            154,
+            156
+          ],
+          "i": [
+            77,
+            77
+          ],
+          "ie": [
+            1,
+            1
+          ],
+          "o": [
+            8,
+            54
+          ],
+          "u": [
+            8,
+            10
+          ],
+          "y": [
+            14,
+            14
+          ]
+        },
+        "reviewed_excluding_possible_joins": [
+          129,
+          200
+        ],
+        "reviewed_excluding_joins_by_length": {
+          "2": [
+            61,
+            69
+          ],
+          "3": [
+            56,
+            70
+          ],
+          "4": [
+            12,
+            61
+          ]
+        },
+        "reviewed_without_named_joins": [
+          233,
+          305
+        ],
+        "reviewed_without_named_joins_by_length": {
+          "2": [
+            149,
+            157
+          ],
+          "3": [
+            69,
+            83
+          ],
+          "4": [
+            15,
+            65
+          ]
+        },
+        "named_joins_removed": [
+          {
+            "word": "backup",
+            "left": "AE",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "blacken",
+            "left": "AE",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "bloodsucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "bloodsucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "checkerboard",
+            "left": "EH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "checkup",
+            "left": "EH",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "cocksucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "cocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "crackerjack",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "crockery",
+            "left": "AA",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "duckies",
+            "left": "AH",
+            "right": "IH2",
+            "right_letters": "ie",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "ducky",
+            "left": "AH",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "firecracker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "gimmicky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "jackass",
+            "left": "AE",
+            "right": "AE2",
+            "right_letters": "a",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "lockup",
+            "left": "AA",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "lucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "meatpacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mockery",
+            "left": "AA",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mockingbird",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "motherfucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "motherfucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "nutcracker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "pickup",
+            "left": "IH",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "picky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "plucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "politicking",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "puckish",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "rocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sicken",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "slacken",
+            "left": "AE",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "sticky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "stocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tacky",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "thicken",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "trickery",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tricky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wacky",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "woodpecker",
+            "left": "EH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          }
+        ],
+        "original_by_left": {
+          "AE": [
+            89,
+            105
+          ],
+          "EH": [
+            23,
+            72
+          ],
+          "IH": [
+            81,
+            94
+          ],
+          "AH": [
+            38,
+            38
+          ],
+          "AA": [
+            74,
+            75
+          ],
+          "UH": [
+            0,
+            0
+          ]
+        },
+        "reviewed_possible_joins": [
+          {
+            "word": "attacker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "attacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "backer",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "backing",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "backpacker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "backpacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "backtracking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "backup",
+            "left": "AE",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "backups",
+            "left": "AE",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "blacker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "blocker",
+            "left": "AA",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "blocking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "bloodsucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "bloodsucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "brackish",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "bucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "bushwhacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "carjacker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "carjacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "checker",
+            "left": "EH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "checking",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "checkup",
+            "left": "EH",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "checkups",
+            "left": "EH",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "chucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "clicker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "clicking",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "clocking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "clucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "cocking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "cocksucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "cocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "counterattacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "cracker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "cracking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "crockery",
+            "left": "AA",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "decking",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "dicker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "docker",
+            "left": "AA",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "docking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ducking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ducky",
+            "left": "AH",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "firecracker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "flicker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "flicking",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "flocking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "fucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "fucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "gimmicky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hacker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hickory",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "o",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hijacker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hijacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hocking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "implacable",
+            "left": "AE",
+            "right": "AH0",
+            "right_letters": "a",
+            "sound": "K",
+            "form": "c",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "interlocking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "jacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "jackass",
+            "left": "AE",
+            "right": "AE2",
+            "right_letters": "a",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "kicker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "kicking",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "knicker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "knocking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "lacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "licking",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "locker",
+            "left": "AA",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "locking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "unlocking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "lockup",
+            "left": "AA",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "lucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "lucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "meatpacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mocking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mockery",
+            "left": "AA",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "motherfucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "motherfucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "nitpicking",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "nutcracker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "packer",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "packing",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "unpacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "pecking",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "picker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "picking",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "pickup",
+            "left": "IH",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "pickups",
+            "left": "IH",
+            "right": "AH2",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "picky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "piggybacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "plucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "plucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "pucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "puckish",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "quarterbacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "racking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ransacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "rocker",
+            "left": "AA",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "rocking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "rocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ruckus",
+            "left": "AH",
+            "right": "AH0",
+            "right_letters": "u",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "sacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "shocker",
+            "left": "AA",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "shocking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "shucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sicker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "slacker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "slicker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "smacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "snacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "snicker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "socking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "stacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sticker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sticking",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sticky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "restocking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "stocking",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "stocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tacker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tacky",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "thicker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ticker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ticking",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tracker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tracking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tricking",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "trickery",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tricky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "trucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "trucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tucker",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tucking",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wacker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wacky",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "whacker",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "whacking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wicker",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wicked",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "woodpecker",
+            "left": "EH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wracking",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wrecker",
+            "left": "EH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wrecking",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          }
+        ],
+        "reviewed_following_eo": [],
+        "original_final_y_or_ey": [
+          {
+            "word": "cocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "dickey",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "ey",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ducky",
+            "left": "AH",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "gimmicky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hickey",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "ey",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hockey",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "ey",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "jockey",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "ey",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "lackey",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "ey",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "lucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "unlucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "3",
+            "at_end": true,
+            "seam": null
+          },
+          {
+            "word": "mickey",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "ey",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "picky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "plucky",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "rocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sticky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "stocky",
+            "left": "AA",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tacky",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "tricky",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wacky",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "K",
+            "form": "ck",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          }
+        ]
+      },
+      "CH": {
+        "original": [
+          89,
+          106
+        ],
+        "reviewed": [
+          85,
+          101
+        ],
+        "reviewed_by_length": {
+          "2": [
+            72,
+            80
+          ],
+          "3": [
+            11,
+            17
+          ],
+          "4": [
+            2,
+            4
+          ]
+        },
+        "reviewed_by_left": {
+          "AE": [
+            36,
+            41
+          ],
+          "EH": [
+            14,
+            16
+          ],
+          "IH": [
+            28,
+            35
+          ],
+          "AH": [
+            3,
+            5
+          ],
+          "AA": [
+            4,
+            4
+          ],
+          "UH": [
+            0,
+            0
+          ]
+        },
+        "reviewed_by_right_letters": {
+          "a": [
+            2,
+            3
+          ],
+          "e": [
+            50,
+            60
+          ],
+          "i": [
+            25,
+            27
+          ],
+          "u": [
+            1,
+            2
+          ],
+          "y": [
+            7,
+            9
+          ]
+        },
+        "reviewed_excluding_possible_joins": [
+          13,
+          21
+        ],
+        "reviewed_excluding_joins_by_length": {
+          "2": [
+            6,
+            11
+          ],
+          "3": [
+            5,
+            7
+          ],
+          "4": [
+            2,
+            3
+          ]
+        },
+        "reviewed_without_named_joins": [
+          73,
+          89
+        ],
+        "reviewed_without_named_joins_by_length": {
+          "2": [
+            62,
+            70
+          ],
+          "3": [
+            9,
+            15
+          ],
+          "4": [
+            2,
+            4
+          ]
+        },
+        "named_joins_removed": [
+          {
+            "word": "betcha",
+            "left": "EH",
+            "right": "AH0",
+            "right_letters": "a",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "contraction"
+          },
+          {
+            "word": "bitchy",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "catchy",
+            "left": "AE",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "flycatcher",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "gotcha",
+            "left": "AA",
+            "right": "AH0",
+            "right_letters": "a",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "contraction"
+          },
+          {
+            "word": "hatchery",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "itchy",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "patchy",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "scratchy",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sketchy",
+            "left": "EH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "twitchy",
+            "left": "IH",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wretched",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          }
+        ],
+        "original_by_left": {
+          "AE": [
+            37,
+            43
+          ],
+          "EH": [
+            14,
+            16
+          ],
+          "IH": [
+            29,
+            36
+          ],
+          "AH": [
+            3,
+            5
+          ],
+          "AA": [
+            4,
+            4
+          ],
+          "UH": [
+            2,
+            2
+          ]
+        },
+        "reviewed_possible_joins": [
+          {
+            "word": "attaching",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "ch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "batches",
+            "left": "AE",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "betcha",
+            "left": "EH",
+            "right": "AH0",
+            "right_letters": "a",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "contraction"
+          },
+          {
+            "word": "bitches",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "bitching",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "bitchy",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "catcher",
+            "left": "AE",
+            "right": "ER2",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "catches",
+            "left": "AE",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "catching",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "catchy",
+            "left": "AE",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "clutches",
+            "left": "AH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "clutching",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "crutches",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "detachable",
+            "left": "AE",
+            "right": "AH0",
+            "right_letters": "a",
+            "sound": "CH",
+            "form": "ch",
+            "lengths": "4",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "detaches",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "ch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ditches",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ditching",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "enriches",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "ch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "enriching",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "ch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "etches",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "etching",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "fetches",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "fetching",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "flycatcher",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "glitches",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "gotcha",
+            "left": "AA",
+            "right": "AH0",
+            "right_letters": "a",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "contraction"
+          },
+          {
+            "word": "hatches",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hatching",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hatchery",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hitches",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hitching",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "itches",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "itching",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "itchy",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ketchup",
+            "left": "EH",
+            "right": "AH0",
+            "right_letters": "u",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-compound"
+          },
+          {
+            "word": "latches",
+            "left": "AE",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "latching",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "matches",
+            "left": "AE",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "matching",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "mismatches",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "niches",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "ch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "notches",
+            "left": "AA",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "dispatcher",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "dispatches",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "dispatching",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "patches",
+            "left": "AE",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "patching",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "patchy",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "pitcher",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "pitches",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "pitching",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "richer",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "ch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "riches",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "ch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "scotches",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "scratches",
+            "left": "AE",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "scratching",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "scratchy",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sketches",
+            "left": "EH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sketching",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sketchy",
+            "left": "EH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "snatcher",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "snatches",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "snatching",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "snitching",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "stitches",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "stitching",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "stretcher",
+            "left": "EH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "stretches",
+            "left": "EH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "stretching",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "switcher",
+            "left": "IH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "switches",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "switching",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "thatcher",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "thatches",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "twitches",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "twitching",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "twitchy",
+            "left": "IH",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "witches",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "witching",
+            "left": "IH",
+            "right": "IH0",
+            "right_letters": "i",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wretched",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          }
+        ],
+        "reviewed_following_eo": [],
+        "original_final_y_or_ey": [
+          {
+            "word": "bitchy",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "catchy",
+            "left": "AE",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "duchy",
+            "left": "AH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "ch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": null
+          },
+          {
+            "word": "itchy",
+            "left": "IH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "patchy",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "scratchy",
+            "left": "AE",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "sketchy",
+            "left": "EH",
+            "right": "IY0",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "twitchy",
+            "left": "IH",
+            "right": "IY2",
+            "right_letters": "y",
+            "sound": "CH",
+            "form": "tch",
+            "lengths": "2",
+            "at_end": true,
+            "seam": "possible-suffix"
+          }
+        ]
+      },
+      "JH": {
+        "original": [
+          47,
+          86
+        ],
+        "reviewed": [
+          47,
+          83
+        ],
+        "reviewed_by_length": {
+          "2": [
+            36,
+            44
+          ],
+          "3": [
+            10,
+            15
+          ],
+          "4": [
+            1,
+            24
+          ]
+        },
+        "reviewed_by_left": {
+          "AE": [
+            5,
+            10
+          ],
+          "EH": [
+            9,
+            16
+          ],
+          "IH": [
+            12,
+            25
+          ],
+          "AH": [
+            18,
+            18
+          ],
+          "AA": [
+            3,
+            14
+          ],
+          "UH": [
+            0,
+            0
+          ]
+        },
+        "reviewed_by_right_letters": {
+          "e": [
+            42,
+            76
+          ],
+          "eo": [
+            5,
+            7
+          ]
+        },
+        "reviewed_excluding_possible_joins": [
+          22,
+          57
+        ],
+        "reviewed_excluding_joins_by_length": {
+          "2": [
+            14,
+            22
+          ],
+          "3": [
+            7,
+            11
+          ],
+          "4": [
+            1,
+            24
+          ]
+        },
+        "reviewed_without_named_joins": [
+          46,
+          81
+        ],
+        "reviewed_without_named_joins_by_length": {
+          "2": [
+            36,
+            44
+          ],
+          "3": [
+            9,
+            14
+          ],
+          "4": [
+            1,
+            23
+          ]
+        },
+        "named_joins_removed": [
+          {
+            "word": "allegedly",
+            "left": "EH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "g",
+            "lengths": "4",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "drudgery",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          }
+        ],
+        "original_by_left": {
+          "AE": [
+            5,
+            13
+          ],
+          "EH": [
+            9,
+            16
+          ],
+          "IH": [
+            12,
+            25
+          ],
+          "AH": [
+            18,
+            18
+          ],
+          "AA": [
+            3,
+            14
+          ],
+          "UH": [
+            0,
+            0
+          ]
+        },
+        "reviewed_possible_joins": [
+          {
+            "word": "abridges",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "alleges",
+            "left": "EH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "g",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "badger",
+            "left": "AE",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "badges",
+            "left": "AE",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "bridges",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "dodger",
+            "left": "AA",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "dodges",
+            "left": "AA",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "dredges",
+            "left": "EH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "drudgery",
+            "left": "AH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "edger",
+            "left": "EH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "edges",
+            "left": "EH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "fridges",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "grudges",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hedger",
+            "left": "EH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "hedges",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "judges",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "misjudges",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "3",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ledger",
+            "left": "EH",
+            "right": "ER0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ledges",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "lodges",
+            "left": "AA",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "midges",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "nudges",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "pledges",
+            "left": "EH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "ridges",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "trudges",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          },
+          {
+            "word": "wedges",
+            "left": "EH",
+            "right": "AH0",
+            "right_letters": "e",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": "possible-suffix"
+          }
+        ],
+        "reviewed_following_eo": [
+          {
+            "word": "bludgeon",
+            "left": "AH",
+            "right": "AH0",
+            "right_letters": "eo",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "bludgeoning",
+            "left": "AH",
+            "right": "AH0",
+            "right_letters": "eo",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "3",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "curmudgeon",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "eo",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "3",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "curmudgeons",
+            "left": "AH",
+            "right": "IH0",
+            "right_letters": "eo",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "3",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "dudgeon",
+            "left": "AH",
+            "right": "AH0",
+            "right_letters": "eo",
+            "sound": "JH",
+            "form": "dg",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "pigeon",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "eo",
+            "sound": "JH",
+            "form": "g",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          },
+          {
+            "word": "pigeons",
+            "left": "IH",
+            "right": "AH0",
+            "right_letters": "eo",
+            "sound": "JH",
+            "form": "g",
+            "lengths": "2",
+            "at_end": false,
+            "seam": null
+          }
+        ],
+        "original_final_y_or_ey": []
+      }
+    }
+  }
+}

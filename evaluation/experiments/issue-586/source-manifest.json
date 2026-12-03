@@ -1,0 +1,2225 @@
+{
+  "baseline": {
+    "commit": "8ca7a91c308143a5c0e0354a414d1eff5ca5be7a",
+    "tree": "90b7a0211644177a3e69b819b3cb183d46c894bf",
+    "files": [
+      {
+        "path": "data/cmu/cmu-length-baseline.json",
+        "gitBlob": "0a533ddbf9402ef09a49b515b5835883e7971ec1",
+        "sha256": "f7bd916da8bb33102c28e70cc5a2e34bf58d17c165204d607bc73f60e8754a2e"
+      },
+      {
+        "path": "data/cmu/cmu-lexicon-baseline.md",
+        "gitBlob": "d14263c128c62997dff13673bfe162a64bada1c4",
+        "sha256": "df17cc47f5a88368f19a8b209bd167b3cd7e1393ed64711bed9bf09bad9ca518"
+      },
+      {
+        "path": "data/cmu/cmu-lexicon-bigrams.json",
+        "gitBlob": "8db87357b78f7ea44e7e4d4ef52eab5975db7d7b",
+        "sha256": "c4696557ddb50390298030e8295fb0dba70b03e85c15c525ffab311a8d8f3167"
+      },
+      {
+        "path": "data/cmu/cmu-lexicon-letters.json",
+        "gitBlob": "8d30846e2d555add9713ab0a55187e137bc47902",
+        "sha256": "70a5c793cebab577585a5e4414389b38342bf3f07c146d625870f4286469240c"
+      },
+      {
+        "path": "data/cmu/cmu-lexicon-phonemes.json",
+        "gitBlob": "42cabf54200718552ef63fcb1a07daa6e231197a",
+        "sha256": "3d7cb879c6ff7edc7599c8d0b57cba72df6ee1d86bf20f723d88b83ff6863aa9"
+      },
+      {
+        "path": "data/cmu/cmu-lexicon-trigrams.json",
+        "gitBlob": "c786e6d3f84683e5735f2b82400ac45c0b1c5fd1",
+        "sha256": "acb458d762a95753bed516202812e79201ee6604adb4d94aab2ac256b5553d7b"
+      },
+      {
+        "path": "data/cmu/ordinary/CMUDICT-LICENSE.txt",
+        "gitBlob": "81a0ae8ec00962d2ccce9f93c1dcb17d3cb57abb",
+        "sha256": "bd4ce8e44170a5f9f481310ca85c51de3c4f851a65e679b40e603b143bd3542a"
+      },
+      {
+        "path": "data/cmu/ordinary/README.md",
+        "gitBlob": "f92955030621f445825fb94df1fab93ee5f5f4d3",
+        "sha256": "ee971f69eea542b016949a41a5eeb1e5b756355e5c72c1ed09bc2ef89bc4e98c"
+      },
+      {
+        "path": "data/cmu/ordinary/SCOWL-LICENSE.txt",
+        "gitBlob": "e49dc1664903f5ece9819a88ea920d65337d37ae",
+        "sha256": "283326a422e29c510e2ba6805518c418ce3c35ed1fadc3eec83d2da4f6c5a055"
+      },
+      {
+        "path": "data/cmu/ordinary/bigrams.json",
+        "gitBlob": "59ff9c27a1e4ac5cf9c16dead0163e26e299cd3f",
+        "sha256": "064441be7b35db9097cc3e2254a509c739b7992ec4af26f11a9ceaca2cf673f0"
+      },
+      {
+        "path": "data/cmu/ordinary/letters.json",
+        "gitBlob": "705dc657321c2df15544e83a746e7585d5a9202d",
+        "sha256": "026d0d78863ab11ba75bced25b00815d34dacaa323ed92909b5ac11de3cf677d"
+      },
+      {
+        "path": "data/cmu/ordinary/spellings.txt",
+        "gitBlob": "696fce1764205ea340a8049285eeebf14d91f22f",
+        "sha256": "9b61f2af444a2177d3cac89464d81e39970ef65a0fab54b3a18465a5dc6c5f3b"
+      },
+      {
+        "path": "data/cmu/ordinary/trigrams.json",
+        "gitBlob": "3854e1abd919077affa4de22ca91be739f73f9ce",
+        "sha256": "336a48924a1acbd568e5274c72b8fa89f3126d132a01ecc1f38385321d31e8ee"
+      },
+      {
+        "path": "data/cmu/phoneme-normalization.json",
+        "gitBlob": "860f2dffb2a754a01912aa47407f9a330cf844f9",
+        "sha256": "60ffe6783768e66abeaaca798f8da0c1c0d291505bd5798c0641f938e0d495ba"
+      },
+      {
+        "path": "data/fitted/e2-engine-tables-v1.json",
+        "gitBlob": "c4e8d5cf1a5fb67205d18ffa267be2bdbb456de0",
+        "sha256": "8245889b67cdd4cba7d8f4802f87d820c46c187b9117eedb9f2042ff49bc4b91"
+      },
+      {
+        "path": "data/norvig/google-books-common-words.txt",
+        "gitBlob": "07e55b703f189bd8ba05eee278db1af91612b1e3",
+        "sha256": "61753219b405c097178934e6bfc8ee7e5abca03122f1bd1438d83b7e36f4c69b"
+      },
+      {
+        "path": "data/norvig/ngrams1.tsv",
+        "gitBlob": "2f64e35b413d3b259afb1d1bf15f662b0f3639b8",
+        "sha256": "8dbc47d41fdca23ee3f7144bec73328148b32be715bd7260bf020fe3499ce77f"
+      },
+      {
+        "path": "data/norvig/ngrams2.tsv",
+        "gitBlob": "1dd4130ab6811c17f385db6161a2b14d854c7df8",
+        "sha256": "ba64684d8d0f58e7749fdaab0a772f85614d055c65720ff973ce34d460c193ff"
+      },
+      {
+        "path": "data/norvig/ngrams3.tsv",
+        "gitBlob": "629510bb8cc419fbd901ef204deba57e7fa2c1f3",
+        "sha256": "97eef40368202ad9a9a0d4637ffbc795710d9ce1b3b8a322d63e268eaa56e754"
+      },
+      {
+        "path": "evaluation/quality/protocol.json",
+        "gitBlob": "6de3e393aaebf0f86bde2702d7f12273abb8bc87",
+        "sha256": "70d661acae4605ae064d7a194f76a405b452c0124c9e2651e96c666e86b03df9"
+      },
+      {
+        "path": "package-lock.json",
+        "gitBlob": "d7c848df5e6c9d1a9fe3be665e5a2f4766053e27",
+        "sha256": "629b6d262a3cbb65eca3c6f7d8a0c71f600e94f151eeec7033fe0a5c050ed691"
+      },
+      {
+        "path": "package.json",
+        "gitBlob": "8b7b289495277663e0ee6d5cef9bd7ca1ffd1218",
+        "sha256": "3dc61e0cd07556cfb20cdf4cb9dd82834bc6f98487a02fd82834085b0cf75851"
+      },
+      {
+        "path": "src/config/english.ts",
+        "gitBlob": "19478682de86da157da78187798aa1c75c6dfe51",
+        "sha256": "c52f2b4d407aca0e744ac1f5be08d51573306e919b1a84eeb083e193b5967803"
+      },
+      {
+        "path": "src/config/language.test.ts",
+        "gitBlob": "2b8b6ae67acdf706e6335de01699e779f3581a8a",
+        "sha256": "fae57afa62dffc06b445abec688a06cadff0355949b48c55aff5da710750b7d2"
+      },
+      {
+        "path": "src/config/language.ts",
+        "gitBlob": "afa0a3da5d1417c34b7ba37ea002733cfae47358",
+        "sha256": "5b12eb8428e16fd5fa9488d468182138f1b62ec26d1b1050f415b96d9e374b5e"
+      },
+      {
+        "path": "src/config/lexicon-reference.ts",
+        "gitBlob": "499254c7f0b8cac854063c8281d656f29ad2b8f3",
+        "sha256": "7f592d1b7f78295430f4c5b91f5868e1d393eba77dde1411d76fc70992309a8b"
+      },
+      {
+        "path": "src/config/ngram-thresholds.json",
+        "gitBlob": "875d5aee397ae2a41d02b9e0a350144abf9f2e11",
+        "sha256": "6852120f64108d9be864bfbcffee28b63df4eff204b9806d526b741bd2be890f"
+      },
+      {
+        "path": "src/config/phoneme-thresholds.json",
+        "gitBlob": "7c1a50723692db8230d4bd116e50d8bc4a426750",
+        "sha256": "6f6e4f08f0e0fbd935ffc8bc80c5aca6e00214994eed33379383151b322e01f2"
+      },
+      {
+        "path": "src/config/weights.ts",
+        "gitBlob": "360aaa6e5adbde8d1c6c97b1f841f6a4a2ffc1c7",
+        "sha256": "cd9bbc1e2f40ac2a48b4df11b09bdffb66ea61962aee201d3fbfb491f4d8b4db"
+      },
+      {
+        "path": "src/core/ae-closed-final.test.ts",
+        "gitBlob": "555683ce8828d4182968a1c32c8eeedbcbfd6d50",
+        "sha256": "3a9eb051aa3c3b4d92076e2215f1c5f7da5137ddf92f4a55eb21f6cd5c443237"
+      },
+      {
+        "path": "src/core/ae-ng-rimes.test.ts",
+        "gitBlob": "4eb00af3a14a21979cef8822b1bc8835d4e8dc96",
+        "sha256": "59a3760e625727dbaa6613851eb459ea053288f4570e560cf52ff28a742d8711"
+      },
+      {
+        "path": "src/core/ai-ie-onset.test.ts",
+        "gitBlob": "1b57e04187de7247e5f95917faed751569c0a818",
+        "sha256": "a07bfc86e4eb138b855c600b5f116aa40bd931538e358e067baf8ee18da6bda6"
+      },
+      {
+        "path": "src/core/banned-word-final-codas.test.ts",
+        "gitBlob": "605bc81edf277452e75899f7f3c973205911dcf6",
+        "sha256": "bb13dd915f58aa9bb1458359a9c6f8a61f513119142d0324bc394928fcc101a4"
+      },
+      {
+        "path": "src/core/base-spelling.test.ts",
+        "gitBlob": "2e5f74cdb39e75c8563a06367e7aacf547314f00",
+        "sha256": "976622db877358cdbac67a0bd2bca0c83cd83c0533553df4fefc270de6668d43"
+      },
+      {
+        "path": "src/core/base-spelling.ts",
+        "gitBlob": "cefc89203519c9a3268653f826e246b6c09532ec",
+        "sha256": "5d94e3c7ae23bdee41af73b1368eaee153fdc1e08d347d313268da5c721d528d"
+      },
+      {
+        "path": "src/core/cluster-building.ts",
+        "gitBlob": "9a6f5071a023a51da588bacaec960572df991673",
+        "sha256": "0cace3182bb18036b0c4b29499405d323ebc34452b0c5f101c6aee454523ea04"
+      },
+      {
+        "path": "src/core/cluster-weights.test.ts",
+        "gitBlob": "26d005e22bdb88548db59e705a652b520086eab9",
+        "sha256": "1bb35d4f8765722fe156b45e3dc8aba92e8fbe567a65d4aaaec927648b16179f"
+      },
+      {
+        "path": "src/core/coda-conditioned-reduction.test.ts",
+        "gitBlob": "94775511cd696e298d9c45b898638314c5123158",
+        "sha256": "9baa5bec5991359fa3702a23c136feb8f6704c990cfe7c4e1b2af2e8c5d6596c"
+      },
+      {
+        "path": "src/core/coda-extensions.test.ts",
+        "gitBlob": "b42cebf3bb3e7b4ef6dcf2de897fdc12116e563c",
+        "sha256": "4e95da4d57800cf0b21cf22399004b1aaf1c84859c7e25af72c4ab5935095948"
+      },
+      {
+        "path": "src/core/coda-shape.ts",
+        "gitBlob": "6f3149695e2039433b918021bf5aa28b9204e389",
+        "sha256": "596af187f4b6fdf2ae9bccad7a73c77ef5531d09a555c147b9dfcd7e3801bdeb"
+      },
+      {
+        "path": "src/core/common-word-orthography.test.ts",
+        "gitBlob": "4f62df6bcac7ad82eeb60bd95b96c82a57c67bf2",
+        "sha256": "761a7f54e0816f619063cb0929e861cead52c1542a567b00cddd2b92a9277bc3"
+      },
+      {
+        "path": "src/core/contextual-spelling.test.ts",
+        "gitBlob": "9b4325de214fcd96e914d21e088a6a9efbb2724a",
+        "sha256": "7c7859ed0da3b21f73033ed5f1b37b205bf2e844991c4f534d01d18afaabaaa2"
+      },
+      {
+        "path": "src/core/distribution-quality.test.ts",
+        "gitBlob": "97daaef6c77b9dad45fda8892949eb0316082935",
+        "sha256": "e14e1f4d30f59d80006ec1d71ef302a73db1633f93b1f72891c5b3bcbf154e65"
+      },
+      {
+        "path": "src/core/distribution-quality.ts",
+        "gitBlob": "2835b29dcb4603e437b265bbcc623dff58427446",
+        "sha256": "8d51ca3964f69fa90b38a035ba0f81d7dc13fd88daaea81c3460817164e445b4"
+      },
+      {
+        "path": "src/core/ea-spelling.test.ts",
+        "gitBlob": "c76d5f36b83a040eb7e1d8c572f2dc2bb1a488b0",
+        "sha256": "f95aef60681b6d761a819d72da44738cbe0ec568d440a3dd7b43a1749a0c105d"
+      },
+      {
+        "path": "src/core/engine-contract.test.ts",
+        "gitBlob": "073c25caffdbe8eb1b54e22a9c2e6268a72c743e",
+        "sha256": "6e9264019a762a15d4ae0232b8b98deab5884a12dd8b99452e2f8482b59c344f"
+      },
+      {
+        "path": "src/core/engines/data/e2-engine-tables-v1.json",
+        "gitBlob": "c4e8d5cf1a5fb67205d18ffa267be2bdbb456de0",
+        "sha256": "8245889b67cdd4cba7d8f4802f87d820c46c187b9117eedb9f2042ff49bc4b91"
+      },
+      {
+        "path": "src/core/engines/fitted-cluster-legality.ts",
+        "gitBlob": "473ae0c85c778f157d9da2174a80da217bbeea6d",
+        "sha256": "a3426933d0e4e10a9d6798c0a750623e21e25f0480fe2a2eeb514b0d72870ffe"
+      },
+      {
+        "path": "src/core/engines/fitted-common.ts",
+        "gitBlob": "fdcb7520689fc735d50bf7eade46c5ef8869a086",
+        "sha256": "cd761c08e616a70632fae82b3606264b6a24f79b27023006a5c24a9937b312a1"
+      },
+      {
+        "path": "src/core/engines/fitted-data.ts",
+        "gitBlob": "661ea08d4c1ebaef5eddccacfaaf3ac6eccea089",
+        "sha256": "77a45fbc2ff0456f34482d472af43fe6b1d42b69f027493c12909cddd004ac78"
+      },
+      {
+        "path": "src/core/engines/fitted-engines.test.ts",
+        "gitBlob": "e99c73f60583af7be02f289111d061f813a57e97",
+        "sha256": "77b76b64427aecebd7c9fcaebc56dd003348c727b1214c5072606101befd6885"
+      },
+      {
+        "path": "src/core/engines/joint-rime-onset-policy.test.ts",
+        "gitBlob": "209d5e39cd5c5824a6f3c77c82b2e0cda61056f2",
+        "sha256": "1f2fac2536af3b1efbae74c913366cf19ddc69932b199e4e54ddee6fcf98b3df"
+      },
+      {
+        "path": "src/core/engines/joint-rime-onset.ts",
+        "gitBlob": "2437789a6a934cb0dfd00124202cee550753678c",
+        "sha256": "004df23b41bd4f81ad6f272a1edf1f84c11831b786baca04707fb3ec386f254b"
+      },
+      {
+        "path": "src/core/engines/legacy-weighted-factory.ts",
+        "gitBlob": "470d204971d07f3de8bd256bcd115967f27ff8ae",
+        "sha256": "e2c306eb3b061a6161e43d72b510a84119e28974dd1f64f07e3cc19011084b89"
+      },
+      {
+        "path": "src/core/engines/registry.ts",
+        "gitBlob": "6434d9c8c13b52df49e177890240bb220bbcea71",
+        "sha256": "2adcf2323bb4ec5ce7b9666e7a91dddfba5853ff17272eef59d5d8f2db4594b3"
+      },
+      {
+        "path": "src/core/ey-ay-open-syllable.test.ts",
+        "gitBlob": "cce744ec126ce9ca28ddf649ed6e86e016cccc90",
+        "sha256": "11e886fb42e56b721c3f9816a60a902cdc4514132d46f753190a05b118082ebd"
+      },
+      {
+        "path": "src/core/forced-syllable-length.test.ts",
+        "gitBlob": "8bf4d43559e623cc1cff974027bb497e119924e0",
+        "sha256": "62123aac8fe1d1fc7cb1abb3c8e20d80fc47926b3eb6c11a358876d70df772cf"
+      },
+      {
+        "path": "src/core/forced-syllable-reference.test.ts",
+        "gitBlob": "7f6ec16d53f0515feb7d9116d22bfbefbb2dcdf6",
+        "sha256": "44f7deb7a3fcf3b87cebb1233ea39889f36f5629cd38dea4caf089f07b485e47"
+      },
+      {
+        "path": "src/core/gap-spelling.ts",
+        "gitBlob": "56854f715eb1d7ba762d4ecfd644905ca5b180ab",
+        "sha256": "a5658d8d132b41ce53447668208765a7e3b1e9fd0c9c150a6bd1e7aeb49f1d99"
+      },
+      {
+        "path": "src/core/generate.bench.ts",
+        "gitBlob": "88eeb3425f86baffc0abd222625566fb13ca93b8",
+        "sha256": "25e4e28522a6321ef3db1793bb33ee9f5760405a85cd42b9fd77df2a9fc05f66"
+      },
+      {
+        "path": "src/core/generate.perf.test.ts",
+        "gitBlob": "b02674f0d0ab44cb8f1befb84845fe404c86444f",
+        "sha256": "d88879b126343939b3b70853824f5da28136b274eb5c187600327ca2bebd1ab2"
+      },
+      {
+        "path": "src/core/generate.test.ts",
+        "gitBlob": "887a66348ad8bd6ab509e4f79366d583f070e7c0",
+        "sha256": "2a8bf88333e6d6254e96a6abe7a36d1641df16ad26298a411eb18ee7aae2f2a1"
+      },
+      {
+        "path": "src/core/generate.ts",
+        "gitBlob": "f2cb2613a3de4ac6b958bd078830da3994c398ce",
+        "sha256": "a822dd5184af0f26efc6114c5385fe798f5b04a879fdf84fc5fe0f81b9b10bf1"
+      },
+      {
+        "path": "src/core/generateWords.test.ts",
+        "gitBlob": "3dc2eba4078dd05323d0ea78990f955e3597216e",
+        "sha256": "95903214e9b2dd5cca0bfe4ed68c9c2ee41ff3a5b0cf7975f63240ca4c289dc0"
+      },
+      {
+        "path": "src/core/golden-output.joint-rime-onset.json",
+        "gitBlob": "446cf2bcabc93c285fe03c00ec21f5ad8c969f8a",
+        "sha256": "e793594ba14d3dd36ebc401f83943936876935e640773ab23a81a2fb8b0f0f59"
+      },
+      {
+        "path": "src/core/golden-output.json",
+        "gitBlob": "3a9cd65a089271f4d0725bc769f83b5916247158",
+        "sha256": "7e689b139ad19b631cc8cb1ed41f6e1beda2df04c4f8168877b5a2fc65287db6"
+      },
+      {
+        "path": "src/core/golden-output.test.ts",
+        "gitBlob": "d0a80e87eadacf3ef5bbd708f0ffd3c7710d96df",
+        "sha256": "3e1a3f24ac4fb54bea0b290b78d2ee0d497d178566f716c93a032c4e0ae7cadd"
+      },
+      {
+        "path": "src/core/grapheme-respelling.test.ts",
+        "gitBlob": "afdda9c7b880297e1061a817c0a7b802af5642ea",
+        "sha256": "bfd439f2d1e95db1b3b2fdf499510223f40dc13b65c8b1efef1c5e2b9b9d4613"
+      },
+      {
+        "path": "src/core/grapheme-selection.test.ts",
+        "gitBlob": "3cce85a708d467584688e03e461cb914241dbaf8",
+        "sha256": "743763bb79207debe70ca0a5dd072271b204acabde135c6f79f2a10824b6b272"
+      },
+      {
+        "path": "src/core/grapheme-selection.ts",
+        "gitBlob": "55d6f9518d2efbb92879b55e8b824b15fce1f37b",
+        "sha256": "de53eedd06b2dfa88a66d485ef592c4d120c9c28a0e33006e523a4868ee4c7b4"
+      },
+      {
+        "path": "src/core/hard-c.test.ts",
+        "gitBlob": "a7999615764e8f5790c7712d9169aa96216a70af",
+        "sha256": "14457fe402d8b8c6d3e6b881272521b147e968dbde9d52d442e6c2625a313bee"
+      },
+      {
+        "path": "src/core/hard-letter.test.ts",
+        "gitBlob": "544344a74c8e4dbe05e4e9676bc5cd05bdb50529",
+        "sha256": "abfa8f3e1a570794f3f45f12ef141f86adcec62db71ae1367fc992930a950855"
+      },
+      {
+        "path": "src/core/hard-letter.ts",
+        "gitBlob": "76a081c4d0644e5809d03f62b567c70eb6ea12d0",
+        "sha256": "df176d5a2cf4a343623b395b4eb32f7b6b0dbb34a7c064535138a04b2458a516"
+      },
+      {
+        "path": "src/core/illegal-join-clusters.test.ts",
+        "gitBlob": "a93d539305790b1e996043d2cfb79da72da9b3e1",
+        "sha256": "4b3efa46c4a67bee9230bf426b24c52b1850336e27c63d4e144e191990600c54"
+      },
+      {
+        "path": "src/core/junction.ts",
+        "gitBlob": "f005275a45c4195aeb671cbbf26ac8def621586a",
+        "sha256": "ec181ba1e8085e9b3a808d472231f30dbc20dc5445c72abd786d84405ff199f7"
+      },
+      {
+        "path": "src/core/legacy-weighted.ts",
+        "gitBlob": "364d23583b786807966aab6e0e5b9cf471adba3c",
+        "sha256": "951e57af7290cf5a7a83519c6e1da231b59558a2b542d6b8ccdffd7f4a147533"
+      },
+      {
+        "path": "src/core/length-semantics.test.ts",
+        "gitBlob": "221da0c12e1c8579039d0c649ab0c26bcaca4a97",
+        "sha256": "01fadd28f149232e3d4c6e87c2627540b87f15c9fe1773b2907e0d885e897ed4"
+      },
+      {
+        "path": "src/core/length-semantics.ts",
+        "gitBlob": "525b08eca48ad29c915aabd1410c1682b1704456",
+        "sha256": "ccf53d445291ff6b259269c75f43419cf2ce6344dc0466da2d137766929998be"
+      },
+      {
+        "path": "src/core/letter-sequence-slips.test.ts",
+        "gitBlob": "0eae4027b7a17d2fb667eb0458504980bd2c0f4e",
+        "sha256": "115b61dc9a61185310078da90aedf479235154db36b798779c5c6438b7f95fd4"
+      },
+      {
+        "path": "src/core/lexical.test.ts",
+        "gitBlob": "d4d249e6a1dc2683c6b46eb4bbd0e64f9ef8a2c1",
+        "sha256": "90045d949db825424e9603101b7d74ab105488eab3a98529640cff2d4274a947"
+      },
+      {
+        "path": "src/core/lexical.ts",
+        "gitBlob": "83807c725776d5dc6f0eceb4ef31a3c696ca5c37",
+        "sha256": "42d9df92cbbe3ea4a8fdc18de00e0b0c3ab0caae509dda2ab6ff10b5a6030252"
+      },
+      {
+        "path": "src/core/long-vowel-open-reading.test.ts",
+        "gitBlob": "f3af2eb3d2213832ab6bb3b25444e0bc9bf91a9b",
+        "sha256": "41bdbc7b351f7c779b15ddd3c2f55d71e9ce105edbccc9add69abcd0a6f06829"
+      },
+      {
+        "path": "src/core/magic-e-roles.test.ts",
+        "gitBlob": "c4c94fb9b8c7ba7509a2815b736579b28352c990",
+        "sha256": "06180a4bdfe3091c67071008a1cfee7a734caf5e36bbd8dc5e01e0057e96cebe"
+      },
+      {
+        "path": "src/core/medial-doubling.test.ts",
+        "gitBlob": "f94eb3c1580d2f5560264588c11d24e257baab80",
+        "sha256": "fe2ba560b2bc8aad16d3448306a1454d2b6a7bb02ae8030c572b7fe56c45fad7"
+      },
+      {
+        "path": "src/core/medial-onset-doubling.ts",
+        "gitBlob": "9b18525b4e857ad0b18636161242b96e27d3a141",
+        "sha256": "da0ba60a98c12ef0eb5c7335553d74743996c6bbb1a850cf2d3695ba45ec6cd3"
+      },
+      {
+        "path": "src/core/mono-vowel-spelling.test.ts",
+        "gitBlob": "3d3d95957af2698ff5c1e0b25a50a01215353feb",
+        "sha256": "d909b2c73775867f6f7750d97e93248abf66d271625133b86689f5475c4fe316"
+      },
+      {
+        "path": "src/core/morphology/attach.test.ts",
+        "gitBlob": "3300a515fc740b234e85e38a4f2a26ab7ccc67d8",
+        "sha256": "e44ef5212afc0a2cd501455bf8dbe8e887ef16ec791447205d7474399d948cad"
+      },
+      {
+        "path": "src/core/morphology/attach.ts",
+        "gitBlob": "f3feeeb63eadfc722d62ae9d4ac88679d94f3f45",
+        "sha256": "315a5bfcb880ae6dd4ba9faa3063afe8b3b3691cdb533f830e5702320a7f9457"
+      },
+      {
+        "path": "src/core/morphology/cluster-legality.ts",
+        "gitBlob": "8ab5f8ff8572bb0bfffbe1b28a0eaf48012198de",
+        "sha256": "99c3df37de1167940f9302ed2704b298a3ecd7fac8a23a0e8a7c94cfcb743b05"
+      },
+      {
+        "path": "src/core/morphology/consonant-doubling.test.ts",
+        "gitBlob": "2fb5e14eea4963dfd7eae2c42056dd23d4a3934a",
+        "sha256": "06c5fe9e1f21c24c556c2da8c987b2d303124c9cae46cc450c96135c212450a3"
+      },
+      {
+        "path": "src/core/morphology/final-e.test.ts",
+        "gitBlob": "2635a12ba9daf3aa8eff263f57a2b28b555ae28a",
+        "sha256": "de3478db9680c212058fe95624961c17376fb337356cac113f54da191f1196d5"
+      },
+      {
+        "path": "src/core/morphology/hiatus.test.ts",
+        "gitBlob": "2456660e88075da6b1d340262ccbb6efc750e32e",
+        "sha256": "56f35e47b0c990df7255d63ec115be5af5199c6d509bd3b760aa42869d27b065"
+      },
+      {
+        "path": "src/core/morphology/index.ts",
+        "gitBlob": "1baebfb2f32af8e518af6ef81f54471cb15ecfa9",
+        "sha256": "91353fadfcb1e80ab6802c69f7ea3cca13d4b12692a66317c2db0edcbc9e4a6b"
+      },
+      {
+        "path": "src/core/morphology/morphology-projection.ts",
+        "gitBlob": "63625a5c5df20d944aa7efd6a4271de8b595a792",
+        "sha256": "acbe05e60003a66e7aaa5fb763aaeb216a62a498449b986318cf2d9eaa06ed3d"
+      },
+      {
+        "path": "src/core/morphology/morphology.quality.test.ts",
+        "gitBlob": "a52624c75507b8c5ca9ba9a63dd07f0ad7773e8d",
+        "sha256": "89f06d0461f2c8bbaf2e64ab20972c92fc1e2fac406b2a1c7c0f0107b0ef289f"
+      },
+      {
+        "path": "src/core/morphology/morphophonemic-guard.test.ts",
+        "gitBlob": "aeb86f02551804b089948717e3840de93804aedb",
+        "sha256": "0064e7e0821d85bf80b80e00eb3968960676d2422cf50aa3e0ad88fd5ccbc1db"
+      },
+      {
+        "path": "src/core/morphology/morphophonemic-guard.ts",
+        "gitBlob": "78b4dd17e1311f78ae4241d317c8134b3df39760",
+        "sha256": "d04dd40ecafd64a06a30099978e633c10c05ff7b765920960f3f2be87ed5f1db"
+      },
+      {
+        "path": "src/core/morphology/morphophonemic-integration.test.ts",
+        "gitBlob": "3bcb2aed1b1485083ae0ffc7ab848c87647e1352",
+        "sha256": "8a66bf2789fdbb5947446d9d337e5a1f6fd36b9f9b25f78637695c94287fa219"
+      },
+      {
+        "path": "src/core/morphology/plan.ts",
+        "gitBlob": "89eaedde90555dc173bd7d9461524ee13aced9b7",
+        "sha256": "84184661f780fce027a9e316a40a474fc756d0c6f6aabb186692fa489fefe614"
+      },
+      {
+        "path": "src/core/morphology/realization.test.ts",
+        "gitBlob": "2fafa2f8b6fc4fa759d9b8a9f494be8ee1f2cd42",
+        "sha256": "f371eb11ca60b787dd7203d1eaf5c5deaf881c0a73bb16ee29c49d847acf7fda"
+      },
+      {
+        "path": "src/core/morphology/realization.ts",
+        "gitBlob": "e527d418b21bf234082d8e31193bddb4479b131b",
+        "sha256": "22958bc36109a604312484c3eb89b9d8a256acf7f1b789795dbe35378325987a"
+      },
+      {
+        "path": "src/core/morphology/y-to-i-suffix.test.ts",
+        "gitBlob": "a1f4be5380b694acfbd590826c11628fb884f36b",
+        "sha256": "c0ed2a5a65b5e5287c0b6e56babe8823064d0eea0d7dfcebd81f76ca1d77255b"
+      },
+      {
+        "path": "src/core/ngram-quality.test.ts",
+        "gitBlob": "4b78570f11a557f36743a06b92ac52e469471596",
+        "sha256": "4cde7d16169e81fc22a71be70a1dfd49639e501e07d6bc86369963c241557b75"
+      },
+      {
+        "path": "src/core/nucleus-position.test.ts",
+        "gitBlob": "fc752c64c2ccb2b106005c52ca72a4bb2cb4c4c3",
+        "sha256": "9bdf24d5c08b08c4ce2eb7b04223e24ccdb865da4ae3ae85b49b3d7d5d0ca3e1"
+      },
+      {
+        "path": "src/core/nucleus-position.ts",
+        "gitBlob": "97cf05065db9456ecdc9d3b60355ada26520d4b8",
+        "sha256": "fc0650df70b479967d19cb692b38a89fc5dd7227fa6a24efbb042d882d8bfc4c"
+      },
+      {
+        "path": "src/core/nucleus-repair.ts",
+        "gitBlob": "cf108df33e97950cdd148498259ad0a441648167",
+        "sha256": "61f806557d0f9650baf301fcc9a116a1591a7966973811788705b496d9a8143a"
+      },
+      {
+        "path": "src/core/onset-rhotic-rime.test.ts",
+        "gitBlob": "50331bd262687c273f8f3d965cb45dfcfecd6f63",
+        "sha256": "e63ec5ed563f43c454f0143aa5970fb511067dae1c5946a8783e90e1686e122e"
+      },
+      {
+        "path": "src/core/ordinary-et.test.ts",
+        "gitBlob": "1777c4306d6b79b6de180e16edcae32d16e812c2",
+        "sha256": "b58e01075b98c01cca46a656f46e27d578000653b0d5ec256e69cbc518c0d4f1"
+      },
+      {
+        "path": "src/core/orthography-trace.ts",
+        "gitBlob": "319eca0b2d9641412f50326737f3909bf73398ad",
+        "sha256": "2aa8d0e6aa7cfe86a14859e1ab1dba580034486735af8d390beac6c04f683241"
+      },
+      {
+        "path": "src/core/ot-stress.test.ts",
+        "gitBlob": "97a2a774e789528056a797d173d8674b70e8258b",
+        "sha256": "e23abff2b7d497db626c74773d31f6c9d5f92488400764abacd1ad90fc4aab51"
+      },
+      {
+        "path": "src/core/ot-stress.ts",
+        "gitBlob": "b4b8556e69b62f2209415b82280dee374897d34f",
+        "sha256": "5d33ea00d08ee8184b114d204ebbfc691b0b20b1398a78800b2a197745bf9849"
+      },
+      {
+        "path": "src/core/oy-open-syllable.test.ts",
+        "gitBlob": "44856917e7c6835c184725bdcd542ab742dc957a",
+        "sha256": "52108df070342e41b735f213d328d99234f233704ace4603e431a08f6779b1fe"
+      },
+      {
+        "path": "src/core/phoneme-normalization.ts",
+        "gitBlob": "23503509232f0250496c66613ebef544f099afd3",
+        "sha256": "56c473fcffaa16f5c4074808731e1755b62374cc830b6b101c2fd988c8025a64"
+      },
+      {
+        "path": "src/core/phoneme-quality.metrics.test.ts",
+        "gitBlob": "3a2423702f91ce0149e9f87f2e1093a05dde095b",
+        "sha256": "8a73023d775085e6312436b6d64deb1645d561ee3ed1662bfb278eae1986e37d"
+      },
+      {
+        "path": "src/core/phoneme-quality.test.ts",
+        "gitBlob": "47243ea5cb50bf0c08008b87e083b7e885725e44",
+        "sha256": "4d98a6b78b71c26a1272bc2fe85e7408e159018e6406c9a6160418e2c90898f5"
+      },
+      {
+        "path": "src/core/phoneme-quality.ts",
+        "gitBlob": "b61d36f383ed12840a751a92fb288682f42a56e5",
+        "sha256": "8ce0fb0e36c86026ee82d49de79ac80cc2e157c2435fc01827969d076d830801"
+      },
+      {
+        "path": "src/core/phonotactic-tables.ts",
+        "gitBlob": "fdb705cdd002691a1f10d15709b11347af2067ce",
+        "sha256": "586a059c25ebcc558e935f2dcf877520f86ae2809001fc330be5c8711dc35506"
+      },
+      {
+        "path": "src/core/pronounce.test.ts",
+        "gitBlob": "8b1527a492b826b84f6248f6a7a1f77124148f07",
+        "sha256": "9f14af83db744f2b634bebff8aa88b6c4adef44fffebc3c642d2c82148c01648"
+      },
+      {
+        "path": "src/core/pronounce.ts",
+        "gitBlob": "0c9f440ef89080dc02543864f003518253beae25",
+        "sha256": "2f84a2923f25b98f38f6d6e1c65a15e38c506bf741baecef189daa7fa15ad270"
+      },
+      {
+        "path": "src/core/rejection-trace.test.ts",
+        "gitBlob": "cc0660b33b7cb84f37c0854e99a72ad4cad401aa",
+        "sha256": "610778bf544c8bf8f1b0c72e539f110aa6757f1474f75b00d221f00fd2ce2465"
+      },
+      {
+        "path": "src/core/rejection-trace.ts",
+        "gitBlob": "1ba8e4bf03959e6f1cd121882a4cf1875f58e2cb",
+        "sha256": "ad0d374678e5647c494a89319814f1c6b26659513c755bb1b6b0512801abcbf8"
+      },
+      {
+        "path": "src/core/repair.test.ts",
+        "gitBlob": "692f96cf8b1da64c7e4b2f97699545706fb9943b",
+        "sha256": "f44fcf49c7a49a653162213a1cab387baf74cac83ecbedfded670446ad3708be"
+      },
+      {
+        "path": "src/core/repair.ts",
+        "gitBlob": "e2eaf42dff3f50008e9046905e2defb3ddef650c",
+        "sha256": "08b194cc6c44824d6427546b577900d56130068fa0e6e9c530d07a2445e9f994"
+      },
+      {
+        "path": "src/core/rhotic-r.test.ts",
+        "gitBlob": "5e5072d323adf605320dc76941fe54f58278a1e8",
+        "sha256": "13802cb8f2d193fa6e051a6c5272834135e67f989c9e0dcac5dfb1b39ea21dc9"
+      },
+      {
+        "path": "src/core/rhotic-re-open-final.test.ts",
+        "gitBlob": "7eb5429b5a08ea0fbf73f9db5d6021fb972ee635",
+        "sha256": "be5214470b771d38101a45f8ceee97d129a1068d2d0ff8f1f11819abd1578378"
+      },
+      {
+        "path": "src/core/rime-compatibility.test.ts",
+        "gitBlob": "ce1cdb740740fd75dc9521c59042082d348545a6",
+        "sha256": "43055238aee98ad59388672e3da1dde8795b1836d57f245075f4d00f5238ab0d"
+      },
+      {
+        "path": "src/core/rime-compatibility.ts",
+        "gitBlob": "71fc436bda79b2bb420d54bd2ee1c17c8562e8eb",
+        "sha256": "d83f969b22cfbcbed83bd8b628cd0becc79581f5d1c4f04ca64ac851f1387a5c"
+      },
+      {
+        "path": "src/core/root-attempt-search.ts",
+        "gitBlob": "a40a947ab62526b0b6eb162b1e49ad40284d5e06",
+        "sha256": "8a0984a62000e9913451e75bfee452b3b6f79c6891c01432fe1eedbcd92a391c"
+      },
+      {
+        "path": "src/core/root-engine.test.ts",
+        "gitBlob": "91718f9c06fee35f7b2e1327e3cc43a6d8d0b84c",
+        "sha256": "f8b5484cb387c736b931f4092c67fd7e86c33ecb5a1db7065c8c1d79e92d12f0"
+      },
+      {
+        "path": "src/core/root-engine.ts",
+        "gitBlob": "378c8503fe3c32d50890873b03c08ddb15dc4018",
+        "sha256": "297d593c8fd7f5471463e4ec7595c461d5e98c5ece9c4f1d2d5df16255f8c578"
+      },
+      {
+        "path": "src/core/root-final-codas.ts",
+        "gitBlob": "d69e504ef0766db6cb14aec678061509e756541e",
+        "sha256": "0f61cfd586206d61e7b370ff90010c2294f1e4d803517b6b4ca209f63a91c70b"
+      },
+      {
+        "path": "src/core/root-final-s.test.ts",
+        "gitBlob": "a6f73801281a776a61022e654baf0d812d3dadff",
+        "sha256": "bc62c1f43e1b9bf4dd69dadb4730df5cade4682b2b97b74766bb51af8bebd829"
+      },
+      {
+        "path": "src/core/root-initial-onset.test.ts",
+        "gitBlob": "d431f6b5e0b330ba465f26d019186211637f37ad",
+        "sha256": "afad2d8bbc3f78c0f0277ef22a9196ee5f1eb107881d5d87db460ea5055df7fe"
+      },
+      {
+        "path": "src/core/root-length-proposal.test.ts",
+        "gitBlob": "1bbe548f3e14a1a976e853b2f64bd534f7f812fd",
+        "sha256": "611f6c70bec0820f6c3cd26935be1c75d753d562c6291531674b6fdf7c3e8f4f"
+      },
+      {
+        "path": "src/core/root-repairs.test.ts",
+        "gitBlob": "728050ae12e9f99329a4762c9baedb418f2bb420",
+        "sha256": "88eacc539429682a4a473e1cb03264608fc59a8f36fc6f861c9644e59ae8eadf"
+      },
+      {
+        "path": "src/core/root-repetition.test.ts",
+        "gitBlob": "4c7c6557025bab85aab20c9df37f02b7239009c4",
+        "sha256": "8d08abf82cbd9670d5584d917df8135878024b4c263d74583d21fed806d028cc"
+      },
+      {
+        "path": "src/core/root-repetition.ts",
+        "gitBlob": "2b7ef1cdfe497d39aa5dc8537027bc1ceb893b8e",
+        "sha256": "61da25a2de5b530ad0416d5d713ae36316ec632c2319630e400c1b0bda289aaa"
+      },
+      {
+        "path": "src/core/segment-boundaries.ts",
+        "gitBlob": "7fe501d9dae3a7b94d0efb9605f98152571f7ee4",
+        "sha256": "93b639c3808d1858ffc0482de61713f1ce3e3a6c059c93d236ab77ac9c13e7df"
+      },
+      {
+        "path": "src/core/segment-selection.ts",
+        "gitBlob": "d0bc0014dce346b60d792804bae55ec8d3375990",
+        "sha256": "ac70ebd05ca21416d09d7b241aac604fc0618a36e4722efc5f26365ee1ef54d3"
+      },
+      {
+        "path": "src/core/shape-planner.ts",
+        "gitBlob": "57cb2804a125d1c6de99d6219c81314c4113b36a",
+        "sha256": "e2b485d7d595f2b8c91481cbce73153f248433cf9ba3d3b79903dde8d6479b27"
+      },
+      {
+        "path": "src/core/soft-c.test.ts",
+        "gitBlob": "8bdb704f87b89c39ea7289b5c51e73480900ef93",
+        "sha256": "481c01761f38b77229ba3b4d93612b52730f4fd8470e3cee99fd5a18b0b844df"
+      },
+      {
+        "path": "src/core/spelling-budget.test.ts",
+        "gitBlob": "5215a66bbf9f06193db2745749100fc18f43ea84",
+        "sha256": "4b21c005bd770207f3638bcde64c57b8bc503fecc29094939dd4ec82482946bf"
+      },
+      {
+        "path": "src/core/spelling-budget.ts",
+        "gitBlob": "a7f2aaa42acb37716a300275f8c395d06eb3a9be",
+        "sha256": "eb341e6fe4e980e1db896e38dd0cde48c8d55721aab95317460927d4765bb198"
+      },
+      {
+        "path": "src/core/spelling-context.test.ts",
+        "gitBlob": "a4c4e439d0d5ab47be90e0a771ccd0ea010efd29",
+        "sha256": "3e2adb6f9a1b41d4bc918f243dd34b65e092e494717c46e21f7bc08bff24cb5c"
+      },
+      {
+        "path": "src/core/spelling-context.ts",
+        "gitBlob": "19fc18dc285f77b36a07e80b56df80f1c4617b72",
+        "sha256": "04a58eb3df789eade9be60b181b263bb4da2eed5b4e1c461ee1e019f9f5f0c5c"
+      },
+      {
+        "path": "src/core/spelling-coverage-types.ts",
+        "gitBlob": "01bfae91fb7b2234370bac017a93c24b15bb36f2",
+        "sha256": "32e2955b2c9391fd82161327b6549e5817bfce797053f23832a11ff038864955"
+      },
+      {
+        "path": "src/core/spelling-coverage.test.ts",
+        "gitBlob": "f88b5429fd5fdd6fba833e0300e2e0a374ef45e9",
+        "sha256": "7ed63d7d36cd4b772f207edeb5e2d9c230da8dee0d29092eb1e0d6988c4c613c"
+      },
+      {
+        "path": "src/core/spelling-coverage.ts",
+        "gitBlob": "f8ee20dbd5e197f5a0b589a9b804ad2341bf1411",
+        "sha256": "b2505611355836eafb15772108fcac68c0cc200273d76695103aa61795f6b81e"
+      },
+      {
+        "path": "src/core/spelling-doubling.test.ts",
+        "gitBlob": "f0eb133eaa7ea7a43ca553aa42378ab264b2a1b8",
+        "sha256": "03e87c2ff5ccc4ef9e6bf120b4d79dd9715d9663ca1b78fcb6dbfecfafc343cd"
+      },
+      {
+        "path": "src/core/spelling-doubling.ts",
+        "gitBlob": "2e5125d154c27dacde41263e04e9e8a016c6e0ba",
+        "sha256": "84f29837da5bbdb9165e747393bfb3838fd0b32102bcbc61688b0735901eb6d0"
+      },
+      {
+        "path": "src/core/spelling-evidence.ts",
+        "gitBlob": "51c924b97df7e8ac7fb823c984af7705f11667b8",
+        "sha256": "78d68a5fb320143b52a0ef21cccd42bb3b5f229d68fc27d53d10d515cd36600b"
+      },
+      {
+        "path": "src/core/stage-quality.ts",
+        "gitBlob": "0d0c5dbb243260d5eb609255a1e8708ea5d79aec",
+        "sha256": "c4bba042c3baae2eac6497f91330414bddc45e52247d8ab858ed2b9d8037bf89"
+      },
+      {
+        "path": "src/core/stage-stream-wiring.test.ts",
+        "gitBlob": "fccc2e743efb397fe57b469ae2d2b77e7ef0794b",
+        "sha256": "6922c04527777174c08adf5b8ba3a80b2a48821da10a4d07b484fd7fcc0640eb"
+      },
+      {
+        "path": "src/core/stage-streams.test.ts",
+        "gitBlob": "f9eed81e8358ba60e055a9f975e34f3ab97f3623",
+        "sha256": "93c1638b3d6df4918109c1113403b02a53595ccc9ca5c531048ecdb9e006a72d"
+      },
+      {
+        "path": "src/core/stage-streams.ts",
+        "gitBlob": "a5668078043eca87c71063e3881fa4b9253fce4a",
+        "sha256": "156ee2c7237ca0d87e2855f7de6be4e85122277d4fc5c0b05a1d75bd1e4a342f"
+      },
+      {
+        "path": "src/core/stress-repair.test.ts",
+        "gitBlob": "a03149534ade345400062f16eb31bf4ec3a943e1",
+        "sha256": "f59d152b17b82e5caf3456c91d0244d097a3d7d37db98e4970558d67c1b4ac10"
+      },
+      {
+        "path": "src/core/stress-repair.ts",
+        "gitBlob": "6a623b72efefb812e2340de7a9531f64fc648e92",
+        "sha256": "edf3dbac57fe0b115e6cd69620212151dee5d948add2a155ea8aae8d7c774333"
+      },
+      {
+        "path": "src/core/syllable-phone-distribution.test.ts",
+        "gitBlob": "30b518c1fd0a1c171f25bf7b0c867ecd21cb83e3",
+        "sha256": "35673308b97798240897cc4ef0823291eff3e7a0d229af4e30f6616a0f295338"
+      },
+      {
+        "path": "src/core/syllable-sampling.ts",
+        "gitBlob": "71efa7c6031247a12157cbd6527a6ec80ec38dc7",
+        "sha256": "61bd28474059265b0e0534f64a73e0994f7c71ea37c178f1a099b081f12b019e"
+      },
+      {
+        "path": "src/core/syllable-weight.test.ts",
+        "gitBlob": "ca6dc43a7695ca6525b7096c7a6ba47f10565052",
+        "sha256": "5955ffc9dce4097783ce2efeaa5797272694b018e11e13b9640b1ec6138a840f"
+      },
+      {
+        "path": "src/core/syllable-weight.ts",
+        "gitBlob": "9293f33f87552120c7721a14e3f8f990074a8a82",
+        "sha256": "09b4886b33f9c5787fe576cdda4d831eb154017353ce614249162310cfa8072d"
+      },
+      {
+        "path": "src/core/trace.test.ts",
+        "gitBlob": "2a1bfee4f1c971a7ca331887f5c89fd01d48d8c1",
+        "sha256": "30fb7f81c466bb65a3a2ea060728728261f41efcf2b4b004c3775e55c88937bd"
+      },
+      {
+        "path": "src/core/trace.ts",
+        "gitBlob": "0af7e49a94af0807b319293596f0e4713e5d8716",
+        "sha256": "64f56acc2b780a8bf7975a5d5a1496548b31c6fcd289367d72d6e23d3d622e84"
+      },
+      {
+        "path": "src/core/unstressed-root-nuclei.test.ts",
+        "gitBlob": "dfd88af9066465471d3c5032eb197e2fab814f66",
+        "sha256": "48e2090c9ee16d0076ce6ace17b7befd362c2b3d60ee566075e97e99b4998c84"
+      },
+      {
+        "path": "src/core/vowel-sounds.ts",
+        "gitBlob": "57e434aa8a4cd90234a39aea5c2058110480e542",
+        "sha256": "51d38dae7c5ca265f6dacad6ffcf1476aae941ee4fd113615780d758b9bcb533"
+      },
+      {
+        "path": "src/core/write.test.ts",
+        "gitBlob": "596677306acbb87d5a2c133415030ff678408d50",
+        "sha256": "62ea20c051a161a0b8bf1ee2d0c9eaa152e3064b532a86e303a310a9d9c4ebdd"
+      },
+      {
+        "path": "src/core/write.ts",
+        "gitBlob": "3021d6282de57e62fb2841246117228f80620f14",
+        "sha256": "8e62e74461f427902de8a41b236fe2eb4a93b833ac0339792a25a7bbf4baccba"
+      },
+      {
+        "path": "src/core/xt-and-final-au.test.ts",
+        "gitBlob": "b6bf2fdbbca68d1abcd992a9634d73ee5b53af2d",
+        "sha256": "c4dc921de443b3da3e42f7d95013f8b775f2551cdb103ed3859c688bf1463ede"
+      },
+      {
+        "path": "src/core/y-vowel.test.ts",
+        "gitBlob": "12c5f7a2c64935816a9402e5eee68a9e583befcb",
+        "sha256": "4d27bc435cab1a61214e25b11fb64a9139b51ab51e0ba79acfec98685057a13f"
+      },
+      {
+        "path": "src/elements/graphemes/affricates.ts",
+        "gitBlob": "98f22f6dbe798471455a04f4b3915ef148090296",
+        "sha256": "30bd8947dfcfaef66b8ef5af78b99864091451622c4c359f975f809129303712"
+      },
+      {
+        "path": "src/elements/graphemes/diphthongs.ts",
+        "gitBlob": "15adb5c188ece8e4bd5940cbfdb0824f60fd055e",
+        "sha256": "a0c9204c287999525b9a63dac97020c78eb5c691bb5a7858547f46951d4a571b"
+      },
+      {
+        "path": "src/elements/graphemes/doubling.ts",
+        "gitBlob": "7ead5e456cae099ad0305b80ec2f3a149d118165",
+        "sha256": "296160eab49a6fbe66f40292fc43af072b348bd11becb543958503aaf032f825"
+      },
+      {
+        "path": "src/elements/graphemes/fricatives.ts",
+        "gitBlob": "ac5638fa2c8f1b280f6adb616319646aecfef4d4",
+        "sha256": "549db4be13945cbd7fa2ab4b6c544522a5a6adec3847030b1e853bc7fa20bcf9"
+      },
+      {
+        "path": "src/elements/graphemes/glides.ts",
+        "gitBlob": "6335cb2b4b2e0bb5faedbddb8611082021119d16",
+        "sha256": "c2777fd83ee468b2bb5732c751a76c58b275724b4dab871086fe8e30b24f55a5"
+      },
+      {
+        "path": "src/elements/graphemes/index.ts",
+        "gitBlob": "d08954a1e1bdfa25c938fb419548a3c0fdedf51b",
+        "sha256": "57bca96bea31fc5e1b0f27294351e902b088b3f6b0c343d2312d563eea4371f5"
+      },
+      {
+        "path": "src/elements/graphemes/isolated-weight.test.ts",
+        "gitBlob": "985752ccf537fd66181cff8a0cc6cc6892d140d1",
+        "sha256": "2e1804e1258734b63e3389ea41f40e586bd7927ec7bc6242a4ddcd7a47cb38bc"
+      },
+      {
+        "path": "src/elements/graphemes/liquids.ts",
+        "gitBlob": "edd6e7c87d9c4583e827999b9a6b46d0477d8a51",
+        "sha256": "356165c3e5a5d987363db783c383abc881aefddb7d6dbe9869a2f1e09a30e778"
+      },
+      {
+        "path": "src/elements/graphemes/nasals.ts",
+        "gitBlob": "5c477fde354d4ad98c3f45c9dd82d115a7b38392",
+        "sha256": "3abef4b4da8e20a509c8cd3e3d8fcc45b25d2d45f2e4f9ae30b34e41f7750a69"
+      },
+      {
+        "path": "src/elements/graphemes/open-reading.ts",
+        "gitBlob": "5e605d7bd4e55f15d021025bb8ea9643c631d249",
+        "sha256": "031651f56e885e8b26d1609393bcfce0e3f5b167f76e96dc713756487f8f2dc7"
+      },
+      {
+        "path": "src/elements/graphemes/reading.test.ts",
+        "gitBlob": "93026bbcd4faf1c18de226f9f30fc8dfe5f9cbf1",
+        "sha256": "a4fc8760b29d38749b44ba05c3872c10e63b1c2f1ebb272f616f14644de959e4"
+      },
+      {
+        "path": "src/elements/graphemes/reading.ts",
+        "gitBlob": "a97f804c4e0fead717a80d2a5a8f53283ef21a11",
+        "sha256": "dfe99072282f37f0f57e36b4fbe2ae4be483441f5c6592c2f839acae884032ea"
+      },
+      {
+        "path": "src/elements/graphemes/rhotics.ts",
+        "gitBlob": "475d1d8e23480bbb9b6cca27216943ca945938e2",
+        "sha256": "093efc581292feb30b53d409c54df421ed86d62b1dd229a75c48cb43963a9913"
+      },
+      {
+        "path": "src/elements/graphemes/stops.ts",
+        "gitBlob": "d029ba5fc4b80a7e5ab956059fd71b0fc029e57d",
+        "sha256": "fbacf43866cec0bbd3a90b40fa49e9566eb991fd9b1f3d42d1b1b26007c3d1c7"
+      },
+      {
+        "path": "src/elements/graphemes/vowels.ts",
+        "gitBlob": "956193e85af33e5d0e0e60c96a0f57d5d6690923",
+        "sha256": "7cf056e65913b811232c5ace0b10840a7af457864b2dc900e04b442c402ae627"
+      },
+      {
+        "path": "src/elements/phonemes.ts",
+        "gitBlob": "43295ef33fc56c97ccff85f877e85735398e7aae",
+        "sha256": "6e5809176e4ce38dca876fefd4ebc081bcdde907704b1e99f427ab8c684f8339"
+      },
+      {
+        "path": "src/index.ts",
+        "gitBlob": "eeb597ba359d6678fbff13a7cb6985d213eabe89",
+        "sha256": "d6f876f853775a8c80b5dea72657cc452f8e6f7661332db76511a50ee96f2743"
+      },
+      {
+        "path": "src/phonology/identity.test.ts",
+        "gitBlob": "72f662272452adf4f2dd906c1d493db5bc763054",
+        "sha256": "ef9a1fb05f1ec68f0955a7d3e9a1d34ede2a3a4191dc5852fca1cc87f2783f0b"
+      },
+      {
+        "path": "src/phonology/identity.ts",
+        "gitBlob": "2cdd07c47d6ee442f3eedbf00c5b5783bd687853",
+        "sha256": "f3f9077fed9237deaadf5212e908abbd5669a8675609482d51453d1bde7d372c"
+      },
+      {
+        "path": "src/phonology/narrow-ipa.test.ts",
+        "gitBlob": "58e682a3f71fff1f7607221c41d99bc9e6a90e8f",
+        "sha256": "030536baccd12adde591ed2efc8a0777a7e70449e6e02c80c2f8854c92e78b2b"
+      },
+      {
+        "path": "src/phonology/narrow-ipa.ts",
+        "gitBlob": "4b380deff082119a77080f8a17f388c753e13128",
+        "sha256": "2b3d478cfccc7f72f44af70a6d9b345a7a8c839e8ebc706bb759b51b52910fb4"
+      },
+      {
+        "path": "src/phonotactic/arpabet-bigrams.ts",
+        "gitBlob": "009159a592a983c7ad0c27c49fec2f15d1cdfb84",
+        "sha256": "741eee7a1d331432a50c136a4801251bc8c7e3a8a3567265011fd865f203b1a7"
+      },
+      {
+        "path": "src/phonotactic/english-baseline.json",
+        "gitBlob": "268e8377678e387a061c4757803ed7cacd514049",
+        "sha256": "b09571249718792461073319d610dd634705bdac6fc9454aa9a7950a715d760b"
+      },
+      {
+        "path": "src/phonotactic/ipa-to-arpabet.ts",
+        "gitBlob": "732632381ff89b102655707c072e395fb51e8500",
+        "sha256": "e225cbe65a4820e727b8e4bf7f009089b6f3d566cfb07ccf3b13c3d127172913"
+      },
+      {
+        "path": "src/phonotactic/phonotactic.test.ts",
+        "gitBlob": "e35c1b2d46564fd6ce42ade01983ec9cf1cb685d",
+        "sha256": "3130b668ea21311f2b1d570e5e70c703427e219482c37870a424e5dd19e192c7"
+      },
+      {
+        "path": "src/phonotactic/score.ts",
+        "gitBlob": "4718b06dba91fb8e5a4210a9d3a73e2d3357d399",
+        "sha256": "c4d5ff5bd77a4a77e63a7ab3ef610f2bb31c1981e4c4666c803e210672ac551f"
+      },
+      {
+        "path": "src/test-support/expect-same-draws.ts",
+        "gitBlob": "3e258e3adc87150bfdd669c8824732a3860ce616",
+        "sha256": "38191a8cd1ffaa19542e0eb5bbc509f723472a4336eb1c243baf95b21b457238"
+      },
+      {
+        "path": "src/test-support/find-example.ts",
+        "gitBlob": "f02ec7c489562282b565d844200e7500ea143a25",
+        "sha256": "50f0073b97be2ea184b5df7dc562ddab287a292dc019bcd87993fdec1778a130"
+      },
+      {
+        "path": "src/test-support/golden-output.ts",
+        "gitBlob": "224d6d561a84413bcc9c091bd6c99f1069c2bb0d",
+        "sha256": "41b4c392c2a10b52938c9de7be08a3ea9aeedf5730c79eaf58b9af2fc887ce73"
+      },
+      {
+        "path": "src/test-support/grapheme-weights.ts",
+        "gitBlob": "536ab3ab8e4a6bd80ac2e1263d09e9483c991419",
+        "sha256": "d0e8fbeafbe68b69820a226d9acd638f245f7fe66fd0a1e4682d8a0e3a9b4dd2"
+      },
+      {
+        "path": "src/test-support/phoneme-weights.ts",
+        "gitBlob": "ffec316e4862a0d55693ffd63565fbca04199894",
+        "sha256": "e1d84ee674d7c5062f460bf9297fd17623322cb4aaf66f71ce09e459c0308da3"
+      },
+      {
+        "path": "src/test-support/spelling-budget-reference.ts",
+        "gitBlob": "398e014d60081a8e1282980c5273bfda0da36f2e",
+        "sha256": "08aff255e4d563302509a5c8b49c50390eeeef466d6c4f801e82b023e7a1350c"
+      },
+      {
+        "path": "src/test-support/stage-run-order.ts",
+        "gitBlob": "a3ad42f0c6b1cf82ae5329e773208d233f63866c",
+        "sha256": "70ef279908393f0960f7856218c8a130963b51a6ca4c0c770c0b299a2e144462"
+      },
+      {
+        "path": "src/test-support/stage-stream-probe.ts",
+        "gitBlob": "68a8b6bc27eb699faeda1dc03e50b0ff3664b489",
+        "sha256": "f574f86733d7a94a0553c143693b7b150964798feae8ae68f80e534d41aefdb0"
+      },
+      {
+        "path": "src/test-support/stub-engines.ts",
+        "gitBlob": "43bc699fc52ebec5fcaac90fc57993efffdbc5dc",
+        "sha256": "026046640b50847138ea977da9ed054dd9654c9b38d301acc88bb158645417ad"
+      },
+      {
+        "path": "src/test-support/syllable-shape.ts",
+        "gitBlob": "21406ec2caa291b14f4e18ef850e53917cfe782c",
+        "sha256": "870704363a521431ed70c2da1c695015dff1217e27a94fd12bac4d07d3d3a807"
+      },
+      {
+        "path": "src/tools/common-word-coverage-core.test.ts",
+        "gitBlob": "f23bad5f143b3715a2ece1de0d3ae54154796781",
+        "sha256": "a9198380f786eaf890cc5d85f73733543334e78e2effc98b3b0b5c3b6b9b5e45"
+      },
+      {
+        "path": "src/tools/trace-audit-core.test.ts",
+        "gitBlob": "7703967977159828113f1c7219cdb73702467eec",
+        "sha256": "920d1883fd41c90e481b2ba4f3b5e7eb1f6838a4636375fefa0479c3f101a924"
+      },
+      {
+        "path": "src/types.ts",
+        "gitBlob": "32a2dda309c259da7993c593d6b5438e94e21dc9",
+        "sha256": "f02d744a61dea8867be342c6db169db4f55aee5e0c9fb9f1b1d5d3b5c05185cd"
+      },
+      {
+        "path": "src/utils/getWeightedOption.test.ts",
+        "gitBlob": "3a901c4e89e54223730fa0e49fa1e67d39d8df72",
+        "sha256": "ed59b145f30a8a9f10f0987ecf0143f6c91ae4dc83e605bcf064b3f8a96edc6b"
+      },
+      {
+        "path": "src/utils/getWeightedOption.ts",
+        "gitBlob": "f15fc7075920f9033af0650af8f3a7c7b8ae008f",
+        "sha256": "c878ad7242968771c9abf49263d24040aa3b9136b580b38b9a21b8b61fe2d5a9"
+      },
+      {
+        "path": "src/utils/letters.test.ts",
+        "gitBlob": "f9806da835ce650292cd0a7ac0776ca5cd39d895",
+        "sha256": "cbe5a443515d395dbb5ebcc40f3b5c266a5faf87f88c186f823e9a091736659e"
+      },
+      {
+        "path": "src/utils/letters.ts",
+        "gitBlob": "195bfae32a6dafbed357d9a2dd6935a9960ed18c",
+        "sha256": "637a5fe81c0b74d5256d6c86f606bfa96c93a1a495a31a2778adfcc891dee0f7"
+      },
+      {
+        "path": "src/utils/phonemes.ts",
+        "gitBlob": "f1b6513feca51074b235c67ceed035a7dc27224f",
+        "sha256": "6b8c10d62be30d581167fb493681efd93e84f9553eacd3b25e6f3fba19afafc3"
+      },
+      {
+        "path": "src/utils/pronunciation.ts",
+        "gitBlob": "ccd2d276c21f82a7bb54d8d53479e3d3df6259ec",
+        "sha256": "3f5c620f525290a74b5c26fe696223c73944979c12d1192db23fc7c551717d69"
+      },
+      {
+        "path": "src/utils/random.test.ts",
+        "gitBlob": "ee877cb636af102568af0609fbd301f04d37ba86",
+        "sha256": "4a43d7d6771014366645443b3e3a243a6fedd996865b7da4ef29b6043d4fcd03"
+      },
+      {
+        "path": "src/utils/random.ts",
+        "gitBlob": "5f654ad6996579059e38fe4c24f6dcc2190dbe22",
+        "sha256": "eff6fc6a178253ad2e4a0492649bd5fa1aa4ebd66c0d7a2156f66403b3d79a54"
+      },
+      {
+        "path": "src/utils/sonority.ts",
+        "gitBlob": "0bbf35725db2641b6229d952b1f8c79aa0c567ac",
+        "sha256": "15b46572504fbabc42fa1ee0ed993df30a311e003dda1b53957833222d4f6022"
+      },
+      {
+        "path": "src/worker-entry.js",
+        "gitBlob": "a342cae5b5779077e518a0290c1e728fa6b2b4b9",
+        "sha256": "330d2a8904527971154ff424a8a2c853025109b821889aa25a22b3876778329b"
+      },
+      {
+        "path": "tsconfig.json",
+        "gitBlob": "7aaf59afd91f39498b24df884437e7e92f23f34c",
+        "sha256": "b4a6a0c69bd5e64bd7c7988ec7a3913cc12e02aec3d2421beb4218c379aefa6d"
+      }
+    ]
+  },
+  "candidate": {
+    "commit": "6b499f168d13342fab7c09a2db5100fb1598bb19",
+    "tree": "09dba88780ad11221593605630f78f7bad46784e",
+    "files": [
+      {
+        "path": "data/cmu/cmu-length-baseline.json",
+        "gitBlob": "0a533ddbf9402ef09a49b515b5835883e7971ec1",
+        "sha256": "f7bd916da8bb33102c28e70cc5a2e34bf58d17c165204d607bc73f60e8754a2e"
+      },
+      {
+        "path": "data/cmu/cmu-lexicon-baseline.md",
+        "gitBlob": "d14263c128c62997dff13673bfe162a64bada1c4",
+        "sha256": "df17cc47f5a88368f19a8b209bd167b3cd7e1393ed64711bed9bf09bad9ca518"
+      },
+      {
+        "path": "data/cmu/cmu-lexicon-bigrams.json",
+        "gitBlob": "8db87357b78f7ea44e7e4d4ef52eab5975db7d7b",
+        "sha256": "c4696557ddb50390298030e8295fb0dba70b03e85c15c525ffab311a8d8f3167"
+      },
+      {
+        "path": "data/cmu/cmu-lexicon-letters.json",
+        "gitBlob": "8d30846e2d555add9713ab0a55187e137bc47902",
+        "sha256": "70a5c793cebab577585a5e4414389b38342bf3f07c146d625870f4286469240c"
+      },
+      {
+        "path": "data/cmu/cmu-lexicon-phonemes.json",
+        "gitBlob": "42cabf54200718552ef63fcb1a07daa6e231197a",
+        "sha256": "3d7cb879c6ff7edc7599c8d0b57cba72df6ee1d86bf20f723d88b83ff6863aa9"
+      },
+      {
+        "path": "data/cmu/cmu-lexicon-trigrams.json",
+        "gitBlob": "c786e6d3f84683e5735f2b82400ac45c0b1c5fd1",
+        "sha256": "acb458d762a95753bed516202812e79201ee6604adb4d94aab2ac256b5553d7b"
+      },
+      {
+        "path": "data/cmu/ordinary/CMUDICT-LICENSE.txt",
+        "gitBlob": "81a0ae8ec00962d2ccce9f93c1dcb17d3cb57abb",
+        "sha256": "bd4ce8e44170a5f9f481310ca85c51de3c4f851a65e679b40e603b143bd3542a"
+      },
+      {
+        "path": "data/cmu/ordinary/README.md",
+        "gitBlob": "f92955030621f445825fb94df1fab93ee5f5f4d3",
+        "sha256": "ee971f69eea542b016949a41a5eeb1e5b756355e5c72c1ed09bc2ef89bc4e98c"
+      },
+      {
+        "path": "data/cmu/ordinary/SCOWL-LICENSE.txt",
+        "gitBlob": "e49dc1664903f5ece9819a88ea920d65337d37ae",
+        "sha256": "283326a422e29c510e2ba6805518c418ce3c35ed1fadc3eec83d2da4f6c5a055"
+      },
+      {
+        "path": "data/cmu/ordinary/bigrams.json",
+        "gitBlob": "59ff9c27a1e4ac5cf9c16dead0163e26e299cd3f",
+        "sha256": "064441be7b35db9097cc3e2254a509c739b7992ec4af26f11a9ceaca2cf673f0"
+      },
+      {
+        "path": "data/cmu/ordinary/letters.json",
+        "gitBlob": "705dc657321c2df15544e83a746e7585d5a9202d",
+        "sha256": "026d0d78863ab11ba75bced25b00815d34dacaa323ed92909b5ac11de3cf677d"
+      },
+      {
+        "path": "data/cmu/ordinary/spellings.txt",
+        "gitBlob": "696fce1764205ea340a8049285eeebf14d91f22f",
+        "sha256": "9b61f2af444a2177d3cac89464d81e39970ef65a0fab54b3a18465a5dc6c5f3b"
+      },
+      {
+        "path": "data/cmu/ordinary/trigrams.json",
+        "gitBlob": "3854e1abd919077affa4de22ca91be739f73f9ce",
+        "sha256": "336a48924a1acbd568e5274c72b8fa89f3126d132a01ecc1f38385321d31e8ee"
+      },
+      {
+        "path": "data/cmu/phoneme-normalization.json",
+        "gitBlob": "860f2dffb2a754a01912aa47407f9a330cf844f9",
+        "sha256": "60ffe6783768e66abeaaca798f8da0c1c0d291505bd5798c0641f938e0d495ba"
+      },
+      {
+        "path": "data/fitted/e2-engine-tables-v1.json",
+        "gitBlob": "c4e8d5cf1a5fb67205d18ffa267be2bdbb456de0",
+        "sha256": "8245889b67cdd4cba7d8f4802f87d820c46c187b9117eedb9f2042ff49bc4b91"
+      },
+      {
+        "path": "data/norvig/google-books-common-words.txt",
+        "gitBlob": "07e55b703f189bd8ba05eee278db1af91612b1e3",
+        "sha256": "61753219b405c097178934e6bfc8ee7e5abca03122f1bd1438d83b7e36f4c69b"
+      },
+      {
+        "path": "data/norvig/ngrams1.tsv",
+        "gitBlob": "2f64e35b413d3b259afb1d1bf15f662b0f3639b8",
+        "sha256": "8dbc47d41fdca23ee3f7144bec73328148b32be715bd7260bf020fe3499ce77f"
+      },
+      {
+        "path": "data/norvig/ngrams2.tsv",
+        "gitBlob": "1dd4130ab6811c17f385db6161a2b14d854c7df8",
+        "sha256": "ba64684d8d0f58e7749fdaab0a772f85614d055c65720ff973ce34d460c193ff"
+      },
+      {
+        "path": "data/norvig/ngrams3.tsv",
+        "gitBlob": "629510bb8cc419fbd901ef204deba57e7fa2c1f3",
+        "sha256": "97eef40368202ad9a9a0d4637ffbc795710d9ce1b3b8a322d63e268eaa56e754"
+      },
+      {
+        "path": "evaluation/quality/protocol.json",
+        "gitBlob": "6de3e393aaebf0f86bde2702d7f12273abb8bc87",
+        "sha256": "70d661acae4605ae064d7a194f76a405b452c0124c9e2651e96c666e86b03df9"
+      },
+      {
+        "path": "package-lock.json",
+        "gitBlob": "d7c848df5e6c9d1a9fe3be665e5a2f4766053e27",
+        "sha256": "629b6d262a3cbb65eca3c6f7d8a0c71f600e94f151eeec7033fe0a5c050ed691"
+      },
+      {
+        "path": "package.json",
+        "gitBlob": "8b7b289495277663e0ee6d5cef9bd7ca1ffd1218",
+        "sha256": "3dc61e0cd07556cfb20cdf4cb9dd82834bc6f98487a02fd82834085b0cf75851"
+      },
+      {
+        "path": "src/config/english.ts",
+        "gitBlob": "44b83beb1e9a77577fec1c28df6ed7e522be9989",
+        "sha256": "b61f545c628c63f330ef69d13b652789ba6fa9f8beace21b9c89fd22928bb560"
+      },
+      {
+        "path": "src/config/language.test.ts",
+        "gitBlob": "2b8b6ae67acdf706e6335de01699e779f3581a8a",
+        "sha256": "fae57afa62dffc06b445abec688a06cadff0355949b48c55aff5da710750b7d2"
+      },
+      {
+        "path": "src/config/language.ts",
+        "gitBlob": "ef16508aff7eb6d8e67aa7e6301ad0cb7e83c59a",
+        "sha256": "84e6f4eaf3a409d05673dffdda544daa807441e8c0379c5df46e8ce4d9a1ff19"
+      },
+      {
+        "path": "src/config/lexicon-reference.ts",
+        "gitBlob": "499254c7f0b8cac854063c8281d656f29ad2b8f3",
+        "sha256": "7f592d1b7f78295430f4c5b91f5868e1d393eba77dde1411d76fc70992309a8b"
+      },
+      {
+        "path": "src/config/ngram-thresholds.json",
+        "gitBlob": "875d5aee397ae2a41d02b9e0a350144abf9f2e11",
+        "sha256": "6852120f64108d9be864bfbcffee28b63df4eff204b9806d526b741bd2be890f"
+      },
+      {
+        "path": "src/config/phoneme-thresholds.json",
+        "gitBlob": "7c1a50723692db8230d4bd116e50d8bc4a426750",
+        "sha256": "6f6e4f08f0e0fbd935ffc8bc80c5aca6e00214994eed33379383151b322e01f2"
+      },
+      {
+        "path": "src/config/weights.ts",
+        "gitBlob": "360aaa6e5adbde8d1c6c97b1f841f6a4a2ffc1c7",
+        "sha256": "cd9bbc1e2f40ac2a48b4df11b09bdffb66ea61962aee201d3fbfb491f4d8b4db"
+      },
+      {
+        "path": "src/core/ae-closed-final.test.ts",
+        "gitBlob": "555683ce8828d4182968a1c32c8eeedbcbfd6d50",
+        "sha256": "3a9eb051aa3c3b4d92076e2215f1c5f7da5137ddf92f4a55eb21f6cd5c443237"
+      },
+      {
+        "path": "src/core/ae-ng-rimes.test.ts",
+        "gitBlob": "4eb00af3a14a21979cef8822b1bc8835d4e8dc96",
+        "sha256": "59a3760e625727dbaa6613851eb459ea053288f4570e560cf52ff28a742d8711"
+      },
+      {
+        "path": "src/core/ai-ie-onset.test.ts",
+        "gitBlob": "1b57e04187de7247e5f95917faed751569c0a818",
+        "sha256": "a07bfc86e4eb138b855c600b5f116aa40bd931538e358e067baf8ee18da6bda6"
+      },
+      {
+        "path": "src/core/banned-word-final-codas.test.ts",
+        "gitBlob": "605bc81edf277452e75899f7f3c973205911dcf6",
+        "sha256": "bb13dd915f58aa9bb1458359a9c6f8a61f513119142d0324bc394928fcc101a4"
+      },
+      {
+        "path": "src/core/base-spelling.test.ts",
+        "gitBlob": "e5bab1238ba2d03ae0db992b6c6dc534407fb39c",
+        "sha256": "ce6a2d667d26be700e5471c574b9002bee746a07f8e44044a1feb7d7f7303129"
+      },
+      {
+        "path": "src/core/base-spelling.ts",
+        "gitBlob": "cfa6e840e3ba4b2ac50820b2d7d2f378d908241b",
+        "sha256": "add17f0480656994c14d35f5bfe16c9bd9dfb5b7ba10c0303c1105c28fc08a8e"
+      },
+      {
+        "path": "src/core/cluster-building.ts",
+        "gitBlob": "9a6f5071a023a51da588bacaec960572df991673",
+        "sha256": "0cace3182bb18036b0c4b29499405d323ebc34452b0c5f101c6aee454523ea04"
+      },
+      {
+        "path": "src/core/cluster-weights.test.ts",
+        "gitBlob": "26d005e22bdb88548db59e705a652b520086eab9",
+        "sha256": "1bb35d4f8765722fe156b45e3dc8aba92e8fbe567a65d4aaaec927648b16179f"
+      },
+      {
+        "path": "src/core/coda-conditioned-reduction.test.ts",
+        "gitBlob": "94775511cd696e298d9c45b898638314c5123158",
+        "sha256": "9baa5bec5991359fa3702a23c136feb8f6704c990cfe7c4e1b2af2e8c5d6596c"
+      },
+      {
+        "path": "src/core/coda-extensions.test.ts",
+        "gitBlob": "b42cebf3bb3e7b4ef6dcf2de897fdc12116e563c",
+        "sha256": "4e95da4d57800cf0b21cf22399004b1aaf1c84859c7e25af72c4ab5935095948"
+      },
+      {
+        "path": "src/core/coda-shape.ts",
+        "gitBlob": "6f3149695e2039433b918021bf5aa28b9204e389",
+        "sha256": "596af187f4b6fdf2ae9bccad7a73c77ef5531d09a555c147b9dfcd7e3801bdeb"
+      },
+      {
+        "path": "src/core/common-word-orthography.test.ts",
+        "gitBlob": "4f62df6bcac7ad82eeb60bd95b96c82a57c67bf2",
+        "sha256": "761a7f54e0816f619063cb0929e861cead52c1542a567b00cddd2b92a9277bc3"
+      },
+      {
+        "path": "src/core/contextual-spelling.test.ts",
+        "gitBlob": "9b4325de214fcd96e914d21e088a6a9efbb2724a",
+        "sha256": "7c7859ed0da3b21f73033ed5f1b37b205bf2e844991c4f534d01d18afaabaaa2"
+      },
+      {
+        "path": "src/core/distribution-quality.test.ts",
+        "gitBlob": "97daaef6c77b9dad45fda8892949eb0316082935",
+        "sha256": "e14e1f4d30f59d80006ec1d71ef302a73db1633f93b1f72891c5b3bcbf154e65"
+      },
+      {
+        "path": "src/core/distribution-quality.ts",
+        "gitBlob": "2835b29dcb4603e437b265bbcc623dff58427446",
+        "sha256": "8d51ca3964f69fa90b38a035ba0f81d7dc13fd88daaea81c3460817164e445b4"
+      },
+      {
+        "path": "src/core/ea-spelling.test.ts",
+        "gitBlob": "c76d5f36b83a040eb7e1d8c572f2dc2bb1a488b0",
+        "sha256": "f95aef60681b6d761a819d72da44738cbe0ec568d440a3dd7b43a1749a0c105d"
+      },
+      {
+        "path": "src/core/engine-contract.test.ts",
+        "gitBlob": "073c25caffdbe8eb1b54e22a9c2e6268a72c743e",
+        "sha256": "6e9264019a762a15d4ae0232b8b98deab5884a12dd8b99452e2f8482b59c344f"
+      },
+      {
+        "path": "src/core/engines/data/e2-engine-tables-v1.json",
+        "gitBlob": "c4e8d5cf1a5fb67205d18ffa267be2bdbb456de0",
+        "sha256": "8245889b67cdd4cba7d8f4802f87d820c46c187b9117eedb9f2042ff49bc4b91"
+      },
+      {
+        "path": "src/core/engines/fitted-cluster-legality.ts",
+        "gitBlob": "473ae0c85c778f157d9da2174a80da217bbeea6d",
+        "sha256": "a3426933d0e4e10a9d6798c0a750623e21e25f0480fe2a2eeb514b0d72870ffe"
+      },
+      {
+        "path": "src/core/engines/fitted-common.ts",
+        "gitBlob": "fdcb7520689fc735d50bf7eade46c5ef8869a086",
+        "sha256": "cd761c08e616a70632fae82b3606264b6a24f79b27023006a5c24a9937b312a1"
+      },
+      {
+        "path": "src/core/engines/fitted-data.ts",
+        "gitBlob": "661ea08d4c1ebaef5eddccacfaaf3ac6eccea089",
+        "sha256": "77a45fbc2ff0456f34482d472af43fe6b1d42b69f027493c12909cddd004ac78"
+      },
+      {
+        "path": "src/core/engines/fitted-engines.test.ts",
+        "gitBlob": "e99c73f60583af7be02f289111d061f813a57e97",
+        "sha256": "77b76b64427aecebd7c9fcaebc56dd003348c727b1214c5072606101befd6885"
+      },
+      {
+        "path": "src/core/engines/joint-rime-onset-policy.test.ts",
+        "gitBlob": "209d5e39cd5c5824a6f3c77c82b2e0cda61056f2",
+        "sha256": "1f2fac2536af3b1efbae74c913366cf19ddc69932b199e4e54ddee6fcf98b3df"
+      },
+      {
+        "path": "src/core/engines/joint-rime-onset.ts",
+        "gitBlob": "2437789a6a934cb0dfd00124202cee550753678c",
+        "sha256": "004df23b41bd4f81ad6f272a1edf1f84c11831b786baca04707fb3ec386f254b"
+      },
+      {
+        "path": "src/core/engines/legacy-weighted-factory.ts",
+        "gitBlob": "470d204971d07f3de8bd256bcd115967f27ff8ae",
+        "sha256": "e2c306eb3b061a6161e43d72b510a84119e28974dd1f64f07e3cc19011084b89"
+      },
+      {
+        "path": "src/core/engines/registry.ts",
+        "gitBlob": "6434d9c8c13b52df49e177890240bb220bbcea71",
+        "sha256": "2adcf2323bb4ec5ce7b9666e7a91dddfba5853ff17272eef59d5d8f2db4594b3"
+      },
+      {
+        "path": "src/core/ey-ay-open-syllable.test.ts",
+        "gitBlob": "cce744ec126ce9ca28ddf649ed6e86e016cccc90",
+        "sha256": "11e886fb42e56b721c3f9816a60a902cdc4514132d46f753190a05b118082ebd"
+      },
+      {
+        "path": "src/core/forced-syllable-length.test.ts",
+        "gitBlob": "8bf4d43559e623cc1cff974027bb497e119924e0",
+        "sha256": "62123aac8fe1d1fc7cb1abb3c8e20d80fc47926b3eb6c11a358876d70df772cf"
+      },
+      {
+        "path": "src/core/forced-syllable-reference.test.ts",
+        "gitBlob": "7f6ec16d53f0515feb7d9116d22bfbefbb2dcdf6",
+        "sha256": "44f7deb7a3fcf3b87cebb1233ea39889f36f5629cd38dea4caf089f07b485e47"
+      },
+      {
+        "path": "src/core/gap-spelling.ts",
+        "gitBlob": "56854f715eb1d7ba762d4ecfd644905ca5b180ab",
+        "sha256": "a5658d8d132b41ce53447668208765a7e3b1e9fd0c9c150a6bd1e7aeb49f1d99"
+      },
+      {
+        "path": "src/core/generate.bench.ts",
+        "gitBlob": "88eeb3425f86baffc0abd222625566fb13ca93b8",
+        "sha256": "25e4e28522a6321ef3db1793bb33ee9f5760405a85cd42b9fd77df2a9fc05f66"
+      },
+      {
+        "path": "src/core/generate.perf.test.ts",
+        "gitBlob": "b02674f0d0ab44cb8f1befb84845fe404c86444f",
+        "sha256": "d88879b126343939b3b70853824f5da28136b274eb5c187600327ca2bebd1ab2"
+      },
+      {
+        "path": "src/core/generate.test.ts",
+        "gitBlob": "887a66348ad8bd6ab509e4f79366d583f070e7c0",
+        "sha256": "2a8bf88333e6d6254e96a6abe7a36d1641df16ad26298a411eb18ee7aae2f2a1"
+      },
+      {
+        "path": "src/core/generate.ts",
+        "gitBlob": "f2cb2613a3de4ac6b958bd078830da3994c398ce",
+        "sha256": "a822dd5184af0f26efc6114c5385fe798f5b04a879fdf84fc5fe0f81b9b10bf1"
+      },
+      {
+        "path": "src/core/generateWords.test.ts",
+        "gitBlob": "3dc2eba4078dd05323d0ea78990f955e3597216e",
+        "sha256": "95903214e9b2dd5cca0bfe4ed68c9c2ee41ff3a5b0cf7975f63240ca4c289dc0"
+      },
+      {
+        "path": "src/core/golden-output.joint-rime-onset.json",
+        "gitBlob": "446cf2bcabc93c285fe03c00ec21f5ad8c969f8a",
+        "sha256": "e793594ba14d3dd36ebc401f83943936876935e640773ab23a81a2fb8b0f0f59"
+      },
+      {
+        "path": "src/core/golden-output.json",
+        "gitBlob": "3a9cd65a089271f4d0725bc769f83b5916247158",
+        "sha256": "7e689b139ad19b631cc8cb1ed41f6e1beda2df04c4f8168877b5a2fc65287db6"
+      },
+      {
+        "path": "src/core/golden-output.test.ts",
+        "gitBlob": "d0a80e87eadacf3ef5bbd708f0ffd3c7710d96df",
+        "sha256": "3e1a3f24ac4fb54bea0b290b78d2ee0d497d178566f716c93a032c4e0ae7cadd"
+      },
+      {
+        "path": "src/core/grapheme-respelling.test.ts",
+        "gitBlob": "afdda9c7b880297e1061a817c0a7b802af5642ea",
+        "sha256": "bfd439f2d1e95db1b3b2fdf499510223f40dc13b65c8b1efef1c5e2b9b9d4613"
+      },
+      {
+        "path": "src/core/grapheme-selection.test.ts",
+        "gitBlob": "3cce85a708d467584688e03e461cb914241dbaf8",
+        "sha256": "743763bb79207debe70ca0a5dd072271b204acabde135c6f79f2a10824b6b272"
+      },
+      {
+        "path": "src/core/grapheme-selection.ts",
+        "gitBlob": "55d6f9518d2efbb92879b55e8b824b15fce1f37b",
+        "sha256": "de53eedd06b2dfa88a66d485ef592c4d120c9c28a0e33006e523a4868ee4c7b4"
+      },
+      {
+        "path": "src/core/hard-c.test.ts",
+        "gitBlob": "a7999615764e8f5790c7712d9169aa96216a70af",
+        "sha256": "14457fe402d8b8c6d3e6b881272521b147e968dbde9d52d442e6c2625a313bee"
+      },
+      {
+        "path": "src/core/hard-letter.test.ts",
+        "gitBlob": "544344a74c8e4dbe05e4e9676bc5cd05bdb50529",
+        "sha256": "abfa8f3e1a570794f3f45f12ef141f86adcec62db71ae1367fc992930a950855"
+      },
+      {
+        "path": "src/core/hard-letter.ts",
+        "gitBlob": "76a081c4d0644e5809d03f62b567c70eb6ea12d0",
+        "sha256": "df176d5a2cf4a343623b395b4eb32f7b6b0dbb34a7c064535138a04b2458a516"
+      },
+      {
+        "path": "src/core/illegal-join-clusters.test.ts",
+        "gitBlob": "a93d539305790b1e996043d2cfb79da72da9b3e1",
+        "sha256": "4b3efa46c4a67bee9230bf426b24c52b1850336e27c63d4e144e191990600c54"
+      },
+      {
+        "path": "src/core/junction.ts",
+        "gitBlob": "f005275a45c4195aeb671cbbf26ac8def621586a",
+        "sha256": "ec181ba1e8085e9b3a808d472231f30dbc20dc5445c72abd786d84405ff199f7"
+      },
+      {
+        "path": "src/core/legacy-weighted.ts",
+        "gitBlob": "364d23583b786807966aab6e0e5b9cf471adba3c",
+        "sha256": "951e57af7290cf5a7a83519c6e1da231b59558a2b542d6b8ccdffd7f4a147533"
+      },
+      {
+        "path": "src/core/length-semantics.test.ts",
+        "gitBlob": "221da0c12e1c8579039d0c649ab0c26bcaca4a97",
+        "sha256": "01fadd28f149232e3d4c6e87c2627540b87f15c9fe1773b2907e0d885e897ed4"
+      },
+      {
+        "path": "src/core/length-semantics.ts",
+        "gitBlob": "525b08eca48ad29c915aabd1410c1682b1704456",
+        "sha256": "ccf53d445291ff6b259269c75f43419cf2ce6344dc0466da2d137766929998be"
+      },
+      {
+        "path": "src/core/letter-sequence-slips.test.ts",
+        "gitBlob": "0eae4027b7a17d2fb667eb0458504980bd2c0f4e",
+        "sha256": "115b61dc9a61185310078da90aedf479235154db36b798779c5c6438b7f95fd4"
+      },
+      {
+        "path": "src/core/lexical.test.ts",
+        "gitBlob": "d4d249e6a1dc2683c6b46eb4bbd0e64f9ef8a2c1",
+        "sha256": "90045d949db825424e9603101b7d74ab105488eab3a98529640cff2d4274a947"
+      },
+      {
+        "path": "src/core/lexical.ts",
+        "gitBlob": "83807c725776d5dc6f0eceb4ef31a3c696ca5c37",
+        "sha256": "42d9df92cbbe3ea4a8fdc18de00e0b0c3ab0caae509dda2ab6ff10b5a6030252"
+      },
+      {
+        "path": "src/core/long-vowel-open-reading.test.ts",
+        "gitBlob": "f3af2eb3d2213832ab6bb3b25444e0bc9bf91a9b",
+        "sha256": "41bdbc7b351f7c779b15ddd3c2f55d71e9ce105edbccc9add69abcd0a6f06829"
+      },
+      {
+        "path": "src/core/magic-e-roles.test.ts",
+        "gitBlob": "c4c94fb9b8c7ba7509a2815b736579b28352c990",
+        "sha256": "06180a4bdfe3091c67071008a1cfee7a734caf5e36bbd8dc5e01e0057e96cebe"
+      },
+      {
+        "path": "src/core/medial-closure-context.test.ts",
+        "gitBlob": "70c47372aef4c5b69fceab9463c45f410875d701",
+        "sha256": "ba4b32a7ac8218162b0c390f24fa274f7857daa24ecfedde3975df5503c8ca19"
+      },
+      {
+        "path": "src/core/medial-closure-quota.test.ts",
+        "gitBlob": "f06e711eb8a5ea89dcc342c9c0de9934f9d0da9c",
+        "sha256": "38ecc8238613cad35259872adda7d2d71f081cd48dd79f830b3a03cbfed608ff"
+      },
+      {
+        "path": "src/core/medial-closure-quota.ts",
+        "gitBlob": "70c94f68f8a066de599fb3bbe18c8eb1270ed100",
+        "sha256": "38269bc108ae3213f5fe876c7398f57540e681615b52dc9ababd1f08dd5a8a5c"
+      },
+      {
+        "path": "src/core/medial-closure-spelling.test.ts",
+        "gitBlob": "9bcff8d59e662c96446d8964f5b01d5c84181249",
+        "sha256": "9c57b4d0008b2b5cda7fd7c38d9e2dadc088fe98e5e2eb6dfe3df1dbb61f4890"
+      },
+      {
+        "path": "src/core/medial-doubling.test.ts",
+        "gitBlob": "4c9db300bd2428b4ebdf8c1182391ab0e21559b1",
+        "sha256": "930d345f680d637dc9fb99a5f4a2f10ac020e29fb57146a305882d6aeb98e171"
+      },
+      {
+        "path": "src/core/medial-onset-doubling.ts",
+        "gitBlob": "6cb0d901b2de694787231cead817a4429e78c6ed",
+        "sha256": "1ef45219608f2f6993888d91dce235485ba91386a65f12c70b8c8983bc80712c"
+      },
+      {
+        "path": "src/core/mono-vowel-spelling.test.ts",
+        "gitBlob": "3d3d95957af2698ff5c1e0b25a50a01215353feb",
+        "sha256": "d909b2c73775867f6f7750d97e93248abf66d271625133b86689f5475c4fe316"
+      },
+      {
+        "path": "src/core/morphology/attach.test.ts",
+        "gitBlob": "3300a515fc740b234e85e38a4f2a26ab7ccc67d8",
+        "sha256": "e44ef5212afc0a2cd501455bf8dbe8e887ef16ec791447205d7474399d948cad"
+      },
+      {
+        "path": "src/core/morphology/attach.ts",
+        "gitBlob": "f3feeeb63eadfc722d62ae9d4ac88679d94f3f45",
+        "sha256": "315a5bfcb880ae6dd4ba9faa3063afe8b3b3691cdb533f830e5702320a7f9457"
+      },
+      {
+        "path": "src/core/morphology/cluster-legality.ts",
+        "gitBlob": "8ab5f8ff8572bb0bfffbe1b28a0eaf48012198de",
+        "sha256": "99c3df37de1167940f9302ed2704b298a3ecd7fac8a23a0e8a7c94cfcb743b05"
+      },
+      {
+        "path": "src/core/morphology/consonant-doubling.test.ts",
+        "gitBlob": "2fb5e14eea4963dfd7eae2c42056dd23d4a3934a",
+        "sha256": "06c5fe9e1f21c24c556c2da8c987b2d303124c9cae46cc450c96135c212450a3"
+      },
+      {
+        "path": "src/core/morphology/final-e.test.ts",
+        "gitBlob": "2635a12ba9daf3aa8eff263f57a2b28b555ae28a",
+        "sha256": "de3478db9680c212058fe95624961c17376fb337356cac113f54da191f1196d5"
+      },
+      {
+        "path": "src/core/morphology/hiatus.test.ts",
+        "gitBlob": "2456660e88075da6b1d340262ccbb6efc750e32e",
+        "sha256": "56f35e47b0c990df7255d63ec115be5af5199c6d509bd3b760aa42869d27b065"
+      },
+      {
+        "path": "src/core/morphology/index.ts",
+        "gitBlob": "1baebfb2f32af8e518af6ef81f54471cb15ecfa9",
+        "sha256": "91353fadfcb1e80ab6802c69f7ea3cca13d4b12692a66317c2db0edcbc9e4a6b"
+      },
+      {
+        "path": "src/core/morphology/morphology-projection.ts",
+        "gitBlob": "63625a5c5df20d944aa7efd6a4271de8b595a792",
+        "sha256": "acbe05e60003a66e7aaa5fb763aaeb216a62a498449b986318cf2d9eaa06ed3d"
+      },
+      {
+        "path": "src/core/morphology/morphology.quality.test.ts",
+        "gitBlob": "a52624c75507b8c5ca9ba9a63dd07f0ad7773e8d",
+        "sha256": "89f06d0461f2c8bbaf2e64ab20972c92fc1e2fac406b2a1c7c0f0107b0ef289f"
+      },
+      {
+        "path": "src/core/morphology/morphophonemic-guard.test.ts",
+        "gitBlob": "aeb86f02551804b089948717e3840de93804aedb",
+        "sha256": "0064e7e0821d85bf80b80e00eb3968960676d2422cf50aa3e0ad88fd5ccbc1db"
+      },
+      {
+        "path": "src/core/morphology/morphophonemic-guard.ts",
+        "gitBlob": "78b4dd17e1311f78ae4241d317c8134b3df39760",
+        "sha256": "d04dd40ecafd64a06a30099978e633c10c05ff7b765920960f3f2be87ed5f1db"
+      },
+      {
+        "path": "src/core/morphology/morphophonemic-integration.test.ts",
+        "gitBlob": "3bcb2aed1b1485083ae0ffc7ab848c87647e1352",
+        "sha256": "8a66bf2789fdbb5947446d9d337e5a1f6fd36b9f9b25f78637695c94287fa219"
+      },
+      {
+        "path": "src/core/morphology/plan.ts",
+        "gitBlob": "89eaedde90555dc173bd7d9461524ee13aced9b7",
+        "sha256": "84184661f780fce027a9e316a40a474fc756d0c6f6aabb186692fa489fefe614"
+      },
+      {
+        "path": "src/core/morphology/realization.test.ts",
+        "gitBlob": "2fafa2f8b6fc4fa759d9b8a9f494be8ee1f2cd42",
+        "sha256": "f371eb11ca60b787dd7203d1eaf5c5deaf881c0a73bb16ee29c49d847acf7fda"
+      },
+      {
+        "path": "src/core/morphology/realization.ts",
+        "gitBlob": "e527d418b21bf234082d8e31193bddb4479b131b",
+        "sha256": "22958bc36109a604312484c3eb89b9d8a256acf7f1b789795dbe35378325987a"
+      },
+      {
+        "path": "src/core/morphology/y-to-i-suffix.test.ts",
+        "gitBlob": "a1f4be5380b694acfbd590826c11628fb884f36b",
+        "sha256": "c0ed2a5a65b5e5287c0b6e56babe8823064d0eea0d7dfcebd81f76ca1d77255b"
+      },
+      {
+        "path": "src/core/ngram-quality.test.ts",
+        "gitBlob": "4b78570f11a557f36743a06b92ac52e469471596",
+        "sha256": "4cde7d16169e81fc22a71be70a1dfd49639e501e07d6bc86369963c241557b75"
+      },
+      {
+        "path": "src/core/nucleus-position.test.ts",
+        "gitBlob": "fc752c64c2ccb2b106005c52ca72a4bb2cb4c4c3",
+        "sha256": "9bdf24d5c08b08c4ce2eb7b04223e24ccdb865da4ae3ae85b49b3d7d5d0ca3e1"
+      },
+      {
+        "path": "src/core/nucleus-position.ts",
+        "gitBlob": "97cf05065db9456ecdc9d3b60355ada26520d4b8",
+        "sha256": "fc0650df70b479967d19cb692b38a89fc5dd7227fa6a24efbb042d882d8bfc4c"
+      },
+      {
+        "path": "src/core/nucleus-repair.ts",
+        "gitBlob": "cf108df33e97950cdd148498259ad0a441648167",
+        "sha256": "61f806557d0f9650baf301fcc9a116a1591a7966973811788705b496d9a8143a"
+      },
+      {
+        "path": "src/core/onset-rhotic-rime.test.ts",
+        "gitBlob": "50331bd262687c273f8f3d965cb45dfcfecd6f63",
+        "sha256": "e63ec5ed563f43c454f0143aa5970fb511067dae1c5946a8783e90e1686e122e"
+      },
+      {
+        "path": "src/core/ordinary-et.test.ts",
+        "gitBlob": "1777c4306d6b79b6de180e16edcae32d16e812c2",
+        "sha256": "b58e01075b98c01cca46a656f46e27d578000653b0d5ec256e69cbc518c0d4f1"
+      },
+      {
+        "path": "src/core/orthography-trace.ts",
+        "gitBlob": "07775f985acebec47597b22ece8af5ff827730ba",
+        "sha256": "991c53aca3b056ea13c1bd7aff4793100bbf552a67491407f9f05cd4af8c3c4c"
+      },
+      {
+        "path": "src/core/ot-stress.test.ts",
+        "gitBlob": "97a2a774e789528056a797d173d8674b70e8258b",
+        "sha256": "e23abff2b7d497db626c74773d31f6c9d5f92488400764abacd1ad90fc4aab51"
+      },
+      {
+        "path": "src/core/ot-stress.ts",
+        "gitBlob": "b4b8556e69b62f2209415b82280dee374897d34f",
+        "sha256": "5d33ea00d08ee8184b114d204ebbfc691b0b20b1398a78800b2a197745bf9849"
+      },
+      {
+        "path": "src/core/oy-open-syllable.test.ts",
+        "gitBlob": "44856917e7c6835c184725bdcd542ab742dc957a",
+        "sha256": "52108df070342e41b735f213d328d99234f233704ace4603e431a08f6779b1fe"
+      },
+      {
+        "path": "src/core/phoneme-normalization.ts",
+        "gitBlob": "23503509232f0250496c66613ebef544f099afd3",
+        "sha256": "56c473fcffaa16f5c4074808731e1755b62374cc830b6b101c2fd988c8025a64"
+      },
+      {
+        "path": "src/core/phoneme-quality.metrics.test.ts",
+        "gitBlob": "3a2423702f91ce0149e9f87f2e1093a05dde095b",
+        "sha256": "8a73023d775085e6312436b6d64deb1645d561ee3ed1662bfb278eae1986e37d"
+      },
+      {
+        "path": "src/core/phoneme-quality.test.ts",
+        "gitBlob": "47243ea5cb50bf0c08008b87e083b7e885725e44",
+        "sha256": "4d98a6b78b71c26a1272bc2fe85e7408e159018e6406c9a6160418e2c90898f5"
+      },
+      {
+        "path": "src/core/phoneme-quality.ts",
+        "gitBlob": "b61d36f383ed12840a751a92fb288682f42a56e5",
+        "sha256": "8ce0fb0e36c86026ee82d49de79ac80cc2e157c2435fc01827969d076d830801"
+      },
+      {
+        "path": "src/core/phonotactic-tables.ts",
+        "gitBlob": "fdb705cdd002691a1f10d15709b11347af2067ce",
+        "sha256": "586a059c25ebcc558e935f2dcf877520f86ae2809001fc330be5c8711dc35506"
+      },
+      {
+        "path": "src/core/pronounce.test.ts",
+        "gitBlob": "8b1527a492b826b84f6248f6a7a1f77124148f07",
+        "sha256": "9f14af83db744f2b634bebff8aa88b6c4adef44fffebc3c642d2c82148c01648"
+      },
+      {
+        "path": "src/core/pronounce.ts",
+        "gitBlob": "0c9f440ef89080dc02543864f003518253beae25",
+        "sha256": "2f84a2923f25b98f38f6d6e1c65a15e38c506bf741baecef189daa7fa15ad270"
+      },
+      {
+        "path": "src/core/rejection-trace.test.ts",
+        "gitBlob": "942fcbca61d43270d0e05d9366b4dccbfa650036",
+        "sha256": "511ca6037b6ff7bcdb150a0ef1686fb564f468cb9837389eab124899b87c6647"
+      },
+      {
+        "path": "src/core/rejection-trace.ts",
+        "gitBlob": "1ba8e4bf03959e6f1cd121882a4cf1875f58e2cb",
+        "sha256": "ad0d374678e5647c494a89319814f1c6b26659513c755bb1b6b0512801abcbf8"
+      },
+      {
+        "path": "src/core/repair.test.ts",
+        "gitBlob": "692f96cf8b1da64c7e4b2f97699545706fb9943b",
+        "sha256": "f44fcf49c7a49a653162213a1cab387baf74cac83ecbedfded670446ad3708be"
+      },
+      {
+        "path": "src/core/repair.ts",
+        "gitBlob": "e2eaf42dff3f50008e9046905e2defb3ddef650c",
+        "sha256": "08b194cc6c44824d6427546b577900d56130068fa0e6e9c530d07a2445e9f994"
+      },
+      {
+        "path": "src/core/rhotic-r.test.ts",
+        "gitBlob": "5e5072d323adf605320dc76941fe54f58278a1e8",
+        "sha256": "13802cb8f2d193fa6e051a6c5272834135e67f989c9e0dcac5dfb1b39ea21dc9"
+      },
+      {
+        "path": "src/core/rhotic-re-open-final.test.ts",
+        "gitBlob": "7eb5429b5a08ea0fbf73f9db5d6021fb972ee635",
+        "sha256": "be5214470b771d38101a45f8ceee97d129a1068d2d0ff8f1f11819abd1578378"
+      },
+      {
+        "path": "src/core/rime-compatibility.test.ts",
+        "gitBlob": "ce1cdb740740fd75dc9521c59042082d348545a6",
+        "sha256": "43055238aee98ad59388672e3da1dde8795b1836d57f245075f4d00f5238ab0d"
+      },
+      {
+        "path": "src/core/rime-compatibility.ts",
+        "gitBlob": "71fc436bda79b2bb420d54bd2ee1c17c8562e8eb",
+        "sha256": "d83f969b22cfbcbed83bd8b628cd0becc79581f5d1c4f04ca64ac851f1387a5c"
+      },
+      {
+        "path": "src/core/root-attempt-search.ts",
+        "gitBlob": "a40a947ab62526b0b6eb162b1e49ad40284d5e06",
+        "sha256": "8a0984a62000e9913451e75bfee452b3b6f79c6891c01432fe1eedbcd92a391c"
+      },
+      {
+        "path": "src/core/root-engine.test.ts",
+        "gitBlob": "91718f9c06fee35f7b2e1327e3cc43a6d8d0b84c",
+        "sha256": "f8b5484cb387c736b931f4092c67fd7e86c33ecb5a1db7065c8c1d79e92d12f0"
+      },
+      {
+        "path": "src/core/root-engine.ts",
+        "gitBlob": "378c8503fe3c32d50890873b03c08ddb15dc4018",
+        "sha256": "297d593c8fd7f5471463e4ec7595c461d5e98c5ece9c4f1d2d5df16255f8c578"
+      },
+      {
+        "path": "src/core/root-final-codas.ts",
+        "gitBlob": "d69e504ef0766db6cb14aec678061509e756541e",
+        "sha256": "0f61cfd586206d61e7b370ff90010c2294f1e4d803517b6b4ca209f63a91c70b"
+      },
+      {
+        "path": "src/core/root-final-s.test.ts",
+        "gitBlob": "a6f73801281a776a61022e654baf0d812d3dadff",
+        "sha256": "bc62c1f43e1b9bf4dd69dadb4730df5cade4682b2b97b74766bb51af8bebd829"
+      },
+      {
+        "path": "src/core/root-initial-onset.test.ts",
+        "gitBlob": "d431f6b5e0b330ba465f26d019186211637f37ad",
+        "sha256": "afad2d8bbc3f78c0f0277ef22a9196ee5f1eb107881d5d87db460ea5055df7fe"
+      },
+      {
+        "path": "src/core/root-length-proposal.test.ts",
+        "gitBlob": "1bbe548f3e14a1a976e853b2f64bd534f7f812fd",
+        "sha256": "611f6c70bec0820f6c3cd26935be1c75d753d562c6291531674b6fdf7c3e8f4f"
+      },
+      {
+        "path": "src/core/root-repairs.test.ts",
+        "gitBlob": "728050ae12e9f99329a4762c9baedb418f2bb420",
+        "sha256": "88eacc539429682a4a473e1cb03264608fc59a8f36fc6f861c9644e59ae8eadf"
+      },
+      {
+        "path": "src/core/root-repetition.test.ts",
+        "gitBlob": "4c7c6557025bab85aab20c9df37f02b7239009c4",
+        "sha256": "8d08abf82cbd9670d5584d917df8135878024b4c263d74583d21fed806d028cc"
+      },
+      {
+        "path": "src/core/root-repetition.ts",
+        "gitBlob": "2b7ef1cdfe497d39aa5dc8537027bc1ceb893b8e",
+        "sha256": "61da25a2de5b530ad0416d5d713ae36316ec632c2319630e400c1b0bda289aaa"
+      },
+      {
+        "path": "src/core/segment-boundaries.ts",
+        "gitBlob": "7fe501d9dae3a7b94d0efb9605f98152571f7ee4",
+        "sha256": "93b639c3808d1858ffc0482de61713f1ce3e3a6c059c93d236ab77ac9c13e7df"
+      },
+      {
+        "path": "src/core/segment-selection.ts",
+        "gitBlob": "d0bc0014dce346b60d792804bae55ec8d3375990",
+        "sha256": "ac70ebd05ca21416d09d7b241aac604fc0618a36e4722efc5f26365ee1ef54d3"
+      },
+      {
+        "path": "src/core/shape-planner.ts",
+        "gitBlob": "57cb2804a125d1c6de99d6219c81314c4113b36a",
+        "sha256": "e2b485d7d595f2b8c91481cbce73153f248433cf9ba3d3b79903dde8d6479b27"
+      },
+      {
+        "path": "src/core/soft-c.test.ts",
+        "gitBlob": "8bdb704f87b89c39ea7289b5c51e73480900ef93",
+        "sha256": "481c01761f38b77229ba3b4d93612b52730f4fd8470e3cee99fd5a18b0b844df"
+      },
+      {
+        "path": "src/core/spelling-budget.test.ts",
+        "gitBlob": "5215a66bbf9f06193db2745749100fc18f43ea84",
+        "sha256": "4b21c005bd770207f3638bcde64c57b8bc503fecc29094939dd4ec82482946bf"
+      },
+      {
+        "path": "src/core/spelling-budget.ts",
+        "gitBlob": "a7f2aaa42acb37716a300275f8c395d06eb3a9be",
+        "sha256": "eb341e6fe4e980e1db896e38dd0cde48c8d55721aab95317460927d4765bb198"
+      },
+      {
+        "path": "src/core/spelling-context.test.ts",
+        "gitBlob": "a4c4e439d0d5ab47be90e0a771ccd0ea010efd29",
+        "sha256": "3e2adb6f9a1b41d4bc918f243dd34b65e092e494717c46e21f7bc08bff24cb5c"
+      },
+      {
+        "path": "src/core/spelling-context.ts",
+        "gitBlob": "19fc18dc285f77b36a07e80b56df80f1c4617b72",
+        "sha256": "04a58eb3df789eade9be60b181b263bb4da2eed5b4e1c461ee1e019f9f5f0c5c"
+      },
+      {
+        "path": "src/core/spelling-coverage-types.ts",
+        "gitBlob": "01bfae91fb7b2234370bac017a93c24b15bb36f2",
+        "sha256": "32e2955b2c9391fd82161327b6549e5817bfce797053f23832a11ff038864955"
+      },
+      {
+        "path": "src/core/spelling-coverage.test.ts",
+        "gitBlob": "f88b5429fd5fdd6fba833e0300e2e0a374ef45e9",
+        "sha256": "7ed63d7d36cd4b772f207edeb5e2d9c230da8dee0d29092eb1e0d6988c4c613c"
+      },
+      {
+        "path": "src/core/spelling-coverage.ts",
+        "gitBlob": "f8ee20dbd5e197f5a0b589a9b804ad2341bf1411",
+        "sha256": "b2505611355836eafb15772108fcac68c0cc200273d76695103aa61795f6b81e"
+      },
+      {
+        "path": "src/core/spelling-doubling.test.ts",
+        "gitBlob": "4dddbca4f500b058acba5b771c94ccbddbb99e47",
+        "sha256": "a234119e7d4cd146f7b9e00c532c884f813f79003c7e5113ceab8b51e8cc067e"
+      },
+      {
+        "path": "src/core/spelling-doubling.ts",
+        "gitBlob": "9e668622e7f14dd476c041efe7f34cf6b23cef85",
+        "sha256": "5103d983ade794171e3c6b139215239c30e528d6a59576b40130fbf0bbf2e4e6"
+      },
+      {
+        "path": "src/core/spelling-evidence.ts",
+        "gitBlob": "024a099f6d3fa5b1908a324aeb17b9aec6b3f837",
+        "sha256": "30652c893f64d728677c0a3d338fb0110324965f87097156a9481eb2f5aaf3c2"
+      },
+      {
+        "path": "src/core/stage-quality.ts",
+        "gitBlob": "0d0c5dbb243260d5eb609255a1e8708ea5d79aec",
+        "sha256": "c4bba042c3baae2eac6497f91330414bddc45e52247d8ab858ed2b9d8037bf89"
+      },
+      {
+        "path": "src/core/stage-stream-wiring.test.ts",
+        "gitBlob": "fccc2e743efb397fe57b469ae2d2b77e7ef0794b",
+        "sha256": "6922c04527777174c08adf5b8ba3a80b2a48821da10a4d07b484fd7fcc0640eb"
+      },
+      {
+        "path": "src/core/stage-streams.test.ts",
+        "gitBlob": "f9eed81e8358ba60e055a9f975e34f3ab97f3623",
+        "sha256": "93c1638b3d6df4918109c1113403b02a53595ccc9ca5c531048ecdb9e006a72d"
+      },
+      {
+        "path": "src/core/stage-streams.ts",
+        "gitBlob": "a5668078043eca87c71063e3881fa4b9253fce4a",
+        "sha256": "156ee2c7237ca0d87e2855f7de6be4e85122277d4fc5c0b05a1d75bd1e4a342f"
+      },
+      {
+        "path": "src/core/stress-repair.test.ts",
+        "gitBlob": "a03149534ade345400062f16eb31bf4ec3a943e1",
+        "sha256": "f59d152b17b82e5caf3456c91d0244d097a3d7d37db98e4970558d67c1b4ac10"
+      },
+      {
+        "path": "src/core/stress-repair.ts",
+        "gitBlob": "6a623b72efefb812e2340de7a9531f64fc648e92",
+        "sha256": "edf3dbac57fe0b115e6cd69620212151dee5d948add2a155ea8aae8d7c774333"
+      },
+      {
+        "path": "src/core/syllable-phone-distribution.test.ts",
+        "gitBlob": "30b518c1fd0a1c171f25bf7b0c867ecd21cb83e3",
+        "sha256": "35673308b97798240897cc4ef0823291eff3e7a0d229af4e30f6616a0f295338"
+      },
+      {
+        "path": "src/core/syllable-sampling.ts",
+        "gitBlob": "71efa7c6031247a12157cbd6527a6ec80ec38dc7",
+        "sha256": "61bd28474059265b0e0534f64a73e0994f7c71ea37c178f1a099b081f12b019e"
+      },
+      {
+        "path": "src/core/syllable-weight.test.ts",
+        "gitBlob": "ca6dc43a7695ca6525b7096c7a6ba47f10565052",
+        "sha256": "5955ffc9dce4097783ce2efeaa5797272694b018e11e13b9640b1ec6138a840f"
+      },
+      {
+        "path": "src/core/syllable-weight.ts",
+        "gitBlob": "9293f33f87552120c7721a14e3f8f990074a8a82",
+        "sha256": "09b4886b33f9c5787fe576cdda4d831eb154017353ce614249162310cfa8072d"
+      },
+      {
+        "path": "src/core/trace.test.ts",
+        "gitBlob": "2a1bfee4f1c971a7ca331887f5c89fd01d48d8c1",
+        "sha256": "30fb7f81c466bb65a3a2ea060728728261f41efcf2b4b004c3775e55c88937bd"
+      },
+      {
+        "path": "src/core/trace.ts",
+        "gitBlob": "bea0edd4d82655fd8862af6190d5a80e0646c5f5",
+        "sha256": "359e3701562fe8229c8279862d00594233e7208b7670cf73be93202361b392e6"
+      },
+      {
+        "path": "src/core/unstressed-root-nuclei.test.ts",
+        "gitBlob": "dfd88af9066465471d3c5032eb197e2fab814f66",
+        "sha256": "48e2090c9ee16d0076ce6ace17b7befd362c2b3d60ee566075e97e99b4998c84"
+      },
+      {
+        "path": "src/core/vowel-sounds.ts",
+        "gitBlob": "57e434aa8a4cd90234a39aea5c2058110480e542",
+        "sha256": "51d38dae7c5ca265f6dacad6ffcf1476aae941ee4fd113615780d758b9bcb533"
+      },
+      {
+        "path": "src/core/write.test.ts",
+        "gitBlob": "596677306acbb87d5a2c133415030ff678408d50",
+        "sha256": "62ea20c051a161a0b8bf1ee2d0c9eaa152e3064b532a86e303a310a9d9c4ebdd"
+      },
+      {
+        "path": "src/core/write.ts",
+        "gitBlob": "128001ed613f1cd3f3ad1b3672855011a5013e8b",
+        "sha256": "1140cc3079db9e91bc73d62c918f04ab9328f8bd4fdaca8271c9c155afebdff6"
+      },
+      {
+        "path": "src/core/xt-and-final-au.test.ts",
+        "gitBlob": "b6bf2fdbbca68d1abcd992a9634d73ee5b53af2d",
+        "sha256": "c4dc921de443b3da3e42f7d95013f8b775f2551cdb103ed3859c688bf1463ede"
+      },
+      {
+        "path": "src/core/y-vowel.test.ts",
+        "gitBlob": "12c5f7a2c64935816a9402e5eee68a9e583befcb",
+        "sha256": "4d27bc435cab1a61214e25b11fb64a9139b51ab51e0ba79acfec98685057a13f"
+      },
+      {
+        "path": "src/elements/graphemes/affricates.ts",
+        "gitBlob": "98f22f6dbe798471455a04f4b3915ef148090296",
+        "sha256": "30bd8947dfcfaef66b8ef5af78b99864091451622c4c359f975f809129303712"
+      },
+      {
+        "path": "src/elements/graphemes/diphthongs.ts",
+        "gitBlob": "15adb5c188ece8e4bd5940cbfdb0824f60fd055e",
+        "sha256": "a0c9204c287999525b9a63dac97020c78eb5c691bb5a7858547f46951d4a571b"
+      },
+      {
+        "path": "src/elements/graphemes/doubling.ts",
+        "gitBlob": "336b905dfcf802385cf1af23f85953a82b3cf10f",
+        "sha256": "fb9776757cdb7fddc131fae9c2637b04e6ceb9485f759dcd61db5c00bdc92155"
+      },
+      {
+        "path": "src/elements/graphemes/fricatives.ts",
+        "gitBlob": "ac5638fa2c8f1b280f6adb616319646aecfef4d4",
+        "sha256": "549db4be13945cbd7fa2ab4b6c544522a5a6adec3847030b1e853bc7fa20bcf9"
+      },
+      {
+        "path": "src/elements/graphemes/glides.ts",
+        "gitBlob": "6335cb2b4b2e0bb5faedbddb8611082021119d16",
+        "sha256": "c2777fd83ee468b2bb5732c751a76c58b275724b4dab871086fe8e30b24f55a5"
+      },
+      {
+        "path": "src/elements/graphemes/index.ts",
+        "gitBlob": "d08954a1e1bdfa25c938fb419548a3c0fdedf51b",
+        "sha256": "57bca96bea31fc5e1b0f27294351e902b088b3f6b0c343d2312d563eea4371f5"
+      },
+      {
+        "path": "src/elements/graphemes/isolated-weight.test.ts",
+        "gitBlob": "985752ccf537fd66181cff8a0cc6cc6892d140d1",
+        "sha256": "2e1804e1258734b63e3389ea41f40e586bd7927ec7bc6242a4ddcd7a47cb38bc"
+      },
+      {
+        "path": "src/elements/graphemes/liquids.ts",
+        "gitBlob": "edd6e7c87d9c4583e827999b9a6b46d0477d8a51",
+        "sha256": "356165c3e5a5d987363db783c383abc881aefddb7d6dbe9869a2f1e09a30e778"
+      },
+      {
+        "path": "src/elements/graphemes/nasals.ts",
+        "gitBlob": "5c477fde354d4ad98c3f45c9dd82d115a7b38392",
+        "sha256": "3abef4b4da8e20a509c8cd3e3d8fcc45b25d2d45f2e4f9ae30b34e41f7750a69"
+      },
+      {
+        "path": "src/elements/graphemes/open-reading.ts",
+        "gitBlob": "5e605d7bd4e55f15d021025bb8ea9643c631d249",
+        "sha256": "031651f56e885e8b26d1609393bcfce0e3f5b167f76e96dc713756487f8f2dc7"
+      },
+      {
+        "path": "src/elements/graphemes/reading.test.ts",
+        "gitBlob": "93026bbcd4faf1c18de226f9f30fc8dfe5f9cbf1",
+        "sha256": "a4fc8760b29d38749b44ba05c3872c10e63b1c2f1ebb272f616f14644de959e4"
+      },
+      {
+        "path": "src/elements/graphemes/reading.ts",
+        "gitBlob": "a97f804c4e0fead717a80d2a5a8f53283ef21a11",
+        "sha256": "dfe99072282f37f0f57e36b4fbe2ae4be483441f5c6592c2f839acae884032ea"
+      },
+      {
+        "path": "src/elements/graphemes/rhotics.ts",
+        "gitBlob": "475d1d8e23480bbb9b6cca27216943ca945938e2",
+        "sha256": "093efc581292feb30b53d409c54df421ed86d62b1dd229a75c48cb43963a9913"
+      },
+      {
+        "path": "src/elements/graphemes/stops.ts",
+        "gitBlob": "d029ba5fc4b80a7e5ab956059fd71b0fc029e57d",
+        "sha256": "fbacf43866cec0bbd3a90b40fa49e9566eb991fd9b1f3d42d1b1b26007c3d1c7"
+      },
+      {
+        "path": "src/elements/graphemes/vowels.ts",
+        "gitBlob": "956193e85af33e5d0e0e60c96a0f57d5d6690923",
+        "sha256": "7cf056e65913b811232c5ace0b10840a7af457864b2dc900e04b442c402ae627"
+      },
+      {
+        "path": "src/elements/phonemes.ts",
+        "gitBlob": "43295ef33fc56c97ccff85f877e85735398e7aae",
+        "sha256": "6e5809176e4ce38dca876fefd4ebc081bcdde907704b1e99f427ab8c684f8339"
+      },
+      {
+        "path": "src/index.ts",
+        "gitBlob": "47d7d2d01ea3fc3dc3d8cc23ad5621c66a33e727",
+        "sha256": "0cca09251c96e6d051a00473c8483e0226d4c45bc45239482de15aa281c8a82c"
+      },
+      {
+        "path": "src/phonology/identity.test.ts",
+        "gitBlob": "72f662272452adf4f2dd906c1d493db5bc763054",
+        "sha256": "ef9a1fb05f1ec68f0955a7d3e9a1d34ede2a3a4191dc5852fca1cc87f2783f0b"
+      },
+      {
+        "path": "src/phonology/identity.ts",
+        "gitBlob": "2cdd07c47d6ee442f3eedbf00c5b5783bd687853",
+        "sha256": "f3f9077fed9237deaadf5212e908abbd5669a8675609482d51453d1bde7d372c"
+      },
+      {
+        "path": "src/phonology/narrow-ipa.test.ts",
+        "gitBlob": "58e682a3f71fff1f7607221c41d99bc9e6a90e8f",
+        "sha256": "030536baccd12adde591ed2efc8a0777a7e70449e6e02c80c2f8854c92e78b2b"
+      },
+      {
+        "path": "src/phonology/narrow-ipa.ts",
+        "gitBlob": "4b380deff082119a77080f8a17f388c753e13128",
+        "sha256": "2b3d478cfccc7f72f44af70a6d9b345a7a8c839e8ebc706bb759b51b52910fb4"
+      },
+      {
+        "path": "src/phonotactic/arpabet-bigrams.ts",
+        "gitBlob": "009159a592a983c7ad0c27c49fec2f15d1cdfb84",
+        "sha256": "741eee7a1d331432a50c136a4801251bc8c7e3a8a3567265011fd865f203b1a7"
+      },
+      {
+        "path": "src/phonotactic/english-baseline.json",
+        "gitBlob": "268e8377678e387a061c4757803ed7cacd514049",
+        "sha256": "b09571249718792461073319d610dd634705bdac6fc9454aa9a7950a715d760b"
+      },
+      {
+        "path": "src/phonotactic/ipa-to-arpabet.ts",
+        "gitBlob": "732632381ff89b102655707c072e395fb51e8500",
+        "sha256": "e225cbe65a4820e727b8e4bf7f009089b6f3d566cfb07ccf3b13c3d127172913"
+      },
+      {
+        "path": "src/phonotactic/phonotactic.test.ts",
+        "gitBlob": "e35c1b2d46564fd6ce42ade01983ec9cf1cb685d",
+        "sha256": "3130b668ea21311f2b1d570e5e70c703427e219482c37870a424e5dd19e192c7"
+      },
+      {
+        "path": "src/phonotactic/score.ts",
+        "gitBlob": "4718b06dba91fb8e5a4210a9d3a73e2d3357d399",
+        "sha256": "c4d5ff5bd77a4a77e63a7ab3ef610f2bb31c1981e4c4666c803e210672ac551f"
+      },
+      {
+        "path": "src/test-support/expect-same-draws.ts",
+        "gitBlob": "3e258e3adc87150bfdd669c8824732a3860ce616",
+        "sha256": "38191a8cd1ffaa19542e0eb5bbc509f723472a4336eb1c243baf95b21b457238"
+      },
+      {
+        "path": "src/test-support/find-example.ts",
+        "gitBlob": "f02ec7c489562282b565d844200e7500ea143a25",
+        "sha256": "50f0073b97be2ea184b5df7dc562ddab287a292dc019bcd87993fdec1778a130"
+      },
+      {
+        "path": "src/test-support/golden-output.ts",
+        "gitBlob": "224d6d561a84413bcc9c091bd6c99f1069c2bb0d",
+        "sha256": "41b4c392c2a10b52938c9de7be08a3ea9aeedf5730c79eaf58b9af2fc887ce73"
+      },
+      {
+        "path": "src/test-support/grapheme-weights.ts",
+        "gitBlob": "536ab3ab8e4a6bd80ac2e1263d09e9483c991419",
+        "sha256": "d0e8fbeafbe68b69820a226d9acd638f245f7fe66fd0a1e4682d8a0e3a9b4dd2"
+      },
+      {
+        "path": "src/test-support/phoneme-weights.ts",
+        "gitBlob": "ffec316e4862a0d55693ffd63565fbca04199894",
+        "sha256": "e1d84ee674d7c5062f460bf9297fd17623322cb4aaf66f71ce09e459c0308da3"
+      },
+      {
+        "path": "src/test-support/spelling-budget-reference.ts",
+        "gitBlob": "398e014d60081a8e1282980c5273bfda0da36f2e",
+        "sha256": "08aff255e4d563302509a5c8b49c50390eeeef466d6c4f801e82b023e7a1350c"
+      },
+      {
+        "path": "src/test-support/stage-run-order.ts",
+        "gitBlob": "a3ad42f0c6b1cf82ae5329e773208d233f63866c",
+        "sha256": "70ef279908393f0960f7856218c8a130963b51a6ca4c0c770c0b299a2e144462"
+      },
+      {
+        "path": "src/test-support/stage-stream-probe.ts",
+        "gitBlob": "68a8b6bc27eb699faeda1dc03e50b0ff3664b489",
+        "sha256": "f574f86733d7a94a0553c143693b7b150964798feae8ae68f80e534d41aefdb0"
+      },
+      {
+        "path": "src/test-support/stub-engines.ts",
+        "gitBlob": "43bc699fc52ebec5fcaac90fc57993efffdbc5dc",
+        "sha256": "026046640b50847138ea977da9ed054dd9654c9b38d301acc88bb158645417ad"
+      },
+      {
+        "path": "src/test-support/syllable-shape.ts",
+        "gitBlob": "21406ec2caa291b14f4e18ef850e53917cfe782c",
+        "sha256": "870704363a521431ed70c2da1c695015dff1217e27a94fd12bac4d07d3d3a807"
+      },
+      {
+        "path": "src/tools/common-word-coverage-core.test.ts",
+        "gitBlob": "f23bad5f143b3715a2ece1de0d3ae54154796781",
+        "sha256": "a9198380f786eaf890cc5d85f73733543334e78e2effc98b3b0b5c3b6b9b5e45"
+      },
+      {
+        "path": "src/tools/trace-audit-core.test.ts",
+        "gitBlob": "7703967977159828113f1c7219cdb73702467eec",
+        "sha256": "920d1883fd41c90e481b2ba4f3b5e7eb1f6838a4636375fefa0479c3f101a924"
+      },
+      {
+        "path": "src/types.ts",
+        "gitBlob": "32a2dda309c259da7993c593d6b5438e94e21dc9",
+        "sha256": "f02d744a61dea8867be342c6db169db4f55aee5e0c9fb9f1b1d5d3b5c05185cd"
+      },
+      {
+        "path": "src/utils/getWeightedOption.test.ts",
+        "gitBlob": "3a901c4e89e54223730fa0e49fa1e67d39d8df72",
+        "sha256": "ed59b145f30a8a9f10f0987ecf0143f6c91ae4dc83e605bcf064b3f8a96edc6b"
+      },
+      {
+        "path": "src/utils/getWeightedOption.ts",
+        "gitBlob": "f15fc7075920f9033af0650af8f3a7c7b8ae008f",
+        "sha256": "c878ad7242968771c9abf49263d24040aa3b9136b580b38b9a21b8b61fe2d5a9"
+      },
+      {
+        "path": "src/utils/letters.test.ts",
+        "gitBlob": "f9806da835ce650292cd0a7ac0776ca5cd39d895",
+        "sha256": "cbe5a443515d395dbb5ebcc40f3b5c266a5faf87f88c186f823e9a091736659e"
+      },
+      {
+        "path": "src/utils/letters.ts",
+        "gitBlob": "195bfae32a6dafbed357d9a2dd6935a9960ed18c",
+        "sha256": "637a5fe81c0b74d5256d6c86f606bfa96c93a1a495a31a2778adfcc891dee0f7"
+      },
+      {
+        "path": "src/utils/phonemes.ts",
+        "gitBlob": "f1b6513feca51074b235c67ceed035a7dc27224f",
+        "sha256": "6b8c10d62be30d581167fb493681efd93e84f9553eacd3b25e6f3fba19afafc3"
+      },
+      {
+        "path": "src/utils/pronunciation.ts",
+        "gitBlob": "ccd2d276c21f82a7bb54d8d53479e3d3df6259ec",
+        "sha256": "3f5c620f525290a74b5c26fe696223c73944979c12d1192db23fc7c551717d69"
+      },
+      {
+        "path": "src/utils/random.test.ts",
+        "gitBlob": "ee877cb636af102568af0609fbd301f04d37ba86",
+        "sha256": "4a43d7d6771014366645443b3e3a243a6fedd996865b7da4ef29b6043d4fcd03"
+      },
+      {
+        "path": "src/utils/random.ts",
+        "gitBlob": "5f654ad6996579059e38fe4c24f6dcc2190dbe22",
+        "sha256": "eff6fc6a178253ad2e4a0492649bd5fa1aa4ebd66c0d7a2156f66403b3d79a54"
+      },
+      {
+        "path": "src/utils/sonority.ts",
+        "gitBlob": "0bbf35725db2641b6229d952b1f8c79aa0c567ac",
+        "sha256": "15b46572504fbabc42fa1ee0ed993df30a311e003dda1b53957833222d4f6022"
+      },
+      {
+        "path": "src/worker-entry.js",
+        "gitBlob": "a342cae5b5779077e518a0290c1e728fa6b2b4b9",
+        "sha256": "330d2a8904527971154ff424a8a2c853025109b821889aa25a22b3876778329b"
+      },
+      {
+        "path": "tsconfig.json",
+        "gitBlob": "7aaf59afd91f39498b24df884437e7e92f23f34c",
+        "sha256": "b4a6a0c69bd5e64bd7c7988ec7a3913cc12e02aec3d2421beb4218c379aefa6d"
+      }
+    ]
+  },
+  "node": "v24.22.1"
+}

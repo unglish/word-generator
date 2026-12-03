@@ -1,0 +1,628 @@
+{
+  "developmentDrawsWithPotentialPolysyllables": 150000,
+  "alternatives": {
+    "ck": [
+      "c",
+      "ck",
+      "k"
+    ],
+    "tch": [
+      "ch",
+      "tch"
+    ]
+  },
+  "dictionary": {
+    "ck": {
+      "audited_roots": {
+        "a": {
+          "all": [
+            4,
+            20
+          ],
+          "withoutReviewedJoins": [
+            3,
+            19
+          ]
+        },
+        "e": {
+          "all": [
+            57,
+            58
+          ],
+          "withoutReviewedJoins": [
+            42,
+            43
+          ]
+        },
+        "i": {
+          "all": [
+            9,
+            9
+          ],
+          "withoutReviewedJoins": [
+            3,
+            3
+          ]
+        },
+        "ie": {
+          "all": [
+            1,
+            1
+          ],
+          "withoutReviewedJoins": [
+            0,
+            0
+          ]
+        },
+        "o": {
+          "all": [
+            3,
+            19
+          ],
+          "withoutReviewedJoins": [
+            3,
+            19
+          ]
+        },
+        "u": {
+          "all": [
+            5,
+            6
+          ],
+          "withoutReviewedJoins": [
+            1,
+            2
+          ]
+        },
+        "y": {
+          "all": [
+            13,
+            13
+          ],
+          "withoutReviewedJoins": [
+            0,
+            0
+          ]
+        }
+      },
+      "audited_surfaces": {
+        "a": {
+          "all": [
+            11,
+            33
+          ],
+          "withoutReviewedJoins": [
+            10,
+            32
+          ]
+        },
+        "e": {
+          "all": [
+            154,
+            156
+          ],
+          "withoutReviewedJoins": [
+            139,
+            141
+          ]
+        },
+        "i": {
+          "all": [
+            77,
+            77
+          ],
+          "withoutReviewedJoins": [
+            71,
+            71
+          ]
+        },
+        "ie": {
+          "all": [
+            1,
+            1
+          ],
+          "withoutReviewedJoins": [
+            0,
+            0
+          ]
+        },
+        "o": {
+          "all": [
+            8,
+            54
+          ],
+          "withoutReviewedJoins": [
+            8,
+            54
+          ]
+        },
+        "u": {
+          "all": [
+            8,
+            10
+          ],
+          "withoutReviewedJoins": [
+            4,
+            6
+          ]
+        },
+        "y": {
+          "all": [
+            14,
+            14
+          ],
+          "withoutReviewedJoins": [
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "tch": {
+      "audited_roots": {
+        "a": {
+          "all": [
+            2,
+            2
+          ],
+          "withoutReviewedJoins": [
+            0,
+            0
+          ]
+        },
+        "e": {
+          "all": [
+            8,
+            11
+          ],
+          "withoutReviewedJoins": [
+            5,
+            8
+          ]
+        },
+        "i": {
+          "all": [
+            1,
+            1
+          ],
+          "withoutReviewedJoins": [
+            1,
+            1
+          ]
+        },
+        "u": {
+          "all": [
+            1,
+            2
+          ],
+          "withoutReviewedJoins": [
+            1,
+            2
+          ]
+        },
+        "y": {
+          "all": [
+            7,
+            9
+          ],
+          "withoutReviewedJoins": [
+            0,
+            2
+          ]
+        }
+      },
+      "audited_surfaces": {
+        "a": {
+          "all": [
+            2,
+            3
+          ],
+          "withoutReviewedJoins": [
+            0,
+            1
+          ]
+        },
+        "e": {
+          "all": [
+            50,
+            60
+          ],
+          "withoutReviewedJoins": [
+            47,
+            57
+          ]
+        },
+        "i": {
+          "all": [
+            25,
+            27
+          ],
+          "withoutReviewedJoins": [
+            25,
+            27
+          ]
+        },
+        "u": {
+          "all": [
+            1,
+            2
+          ],
+          "withoutReviewedJoins": [
+            1,
+            2
+          ]
+        },
+        "y": {
+          "all": [
+            7,
+            9
+          ],
+          "withoutReviewedJoins": [
+            0,
+            2
+          ]
+        }
+      }
+    }
+  },
+  "developmentMaximum": {
+    "ck": {
+      "a": {
+        "draws": 396,
+        "baseline": 32,
+        "after": 236
+      },
+      "ay": {
+        "draws": 1,
+        "baseline": 1,
+        "after": 1
+      },
+      "e": {
+        "draws": 184,
+        "baseline": 98,
+        "after": 152
+      },
+      "ea": {
+        "draws": 12,
+        "baseline": 7,
+        "after": 9
+      },
+      "i": {
+        "draws": 137,
+        "baseline": 73,
+        "after": 111
+      },
+      "o": {
+        "draws": 155,
+        "baseline": 31,
+        "after": 71
+      },
+      "u": {
+        "draws": 56,
+        "baseline": 6,
+        "after": 14
+      },
+      "y": {
+        "draws": 17,
+        "baseline": 1,
+        "after": 5
+      }
+    },
+    "tch": {
+      "a": {
+        "draws": 133,
+        "baseline": 0,
+        "after": 77
+      },
+      "e": {
+        "draws": 112,
+        "baseline": 0,
+        "after": 68
+      },
+      "ea": {
+        "draws": 4,
+        "baseline": 0,
+        "after": 3
+      },
+      "i": {
+        "draws": 28,
+        "baseline": 0,
+        "after": 20
+      },
+      "o": {
+        "draws": 75,
+        "baseline": 0,
+        "after": 55
+      },
+      "u": {
+        "draws": 35,
+        "baseline": 0,
+        "after": 20
+      },
+      "y": {
+        "draws": 10,
+        "baseline": 0,
+        "after": 5
+      }
+    }
+  },
+  "fittedGroups": {
+    "ck before a": {
+      "reviewedRootClosureCountAndAlternatives": [
+        3,
+        19
+      ],
+      "development": {
+        "draws": 396,
+        "baseline": 32,
+        "after": 236
+      },
+      "proposalPercent": 15
+    },
+    "ck before o": {
+      "reviewedRootClosureCountAndAlternatives": [
+        3,
+        19
+      ],
+      "development": {
+        "draws": 155,
+        "baseline": 31,
+        "after": 71
+      },
+      "proposalPercent": 0
+    },
+    "ck before e,i,u,y": {
+      "reviewedRootClosureCountAndAlternatives": [
+        46,
+        48
+      ],
+      "development": {
+        "draws": 394,
+        "baseline": 178,
+        "after": 282
+      },
+      "proposalPercent": 100
+    },
+    "tch before e,i,u,y": {
+      "reviewedRootClosureCountAndAlternatives": [
+        7,
+        13
+      ],
+      "development": {
+        "draws": 185,
+        "baseline": 0,
+        "after": 113
+      },
+      "proposalPercent": 88
+    }
+  },
+  "developmentRealized": {
+    "ck": {
+      "a": {
+        "draws": 396,
+        "baseline": 32,
+        "after": 61
+      },
+      "ay": {
+        "draws": 1,
+        "baseline": 1,
+        "after": 1
+      },
+      "e": {
+        "draws": 184,
+        "baseline": 98,
+        "after": 152
+      },
+      "ea": {
+        "draws": 12,
+        "baseline": 7,
+        "after": 7
+      },
+      "i": {
+        "draws": 137,
+        "baseline": 73,
+        "after": 111
+      },
+      "o": {
+        "draws": 155,
+        "baseline": 31,
+        "after": 31
+      },
+      "u": {
+        "draws": 56,
+        "baseline": 6,
+        "after": 14
+      },
+      "y": {
+        "draws": 17,
+        "baseline": 1,
+        "after": 5
+      }
+    },
+    "tch": {
+      "a": {
+        "draws": 133,
+        "baseline": 0,
+        "after": 0
+      },
+      "e": {
+        "draws": 112,
+        "baseline": 0,
+        "after": 59
+      },
+      "ea": {
+        "draws": 4,
+        "baseline": 0,
+        "after": 0
+      },
+      "i": {
+        "draws": 28,
+        "baseline": 0,
+        "after": 15
+      },
+      "o": {
+        "draws": 75,
+        "baseline": 0,
+        "after": 0
+      },
+      "u": {
+        "draws": 35,
+        "baseline": 0,
+        "after": 17
+      },
+      "y": {
+        "draws": 10,
+        "baseline": 0,
+        "after": 5
+      }
+    }
+  },
+  "independentBareLexicon": {
+    "seedsInclusive": [
+      1000000,
+      1059999
+    ],
+    "realized": {
+      "ck": {
+        "a": {
+          "draws": 247,
+          "baseline": 14,
+          "after": 46
+        },
+        "e": {
+          "draws": 91,
+          "baseline": 50,
+          "after": 72
+        },
+        "ea": {
+          "draws": 6,
+          "baseline": 5,
+          "after": 5
+        },
+        "i": {
+          "draws": 70,
+          "baseline": 36,
+          "after": 52
+        },
+        "o": {
+          "draws": 60,
+          "baseline": 9,
+          "after": 9
+        },
+        "u": {
+          "draws": 21,
+          "baseline": 4,
+          "after": 8
+        },
+        "y": {
+          "draws": 7,
+          "baseline": 0,
+          "after": 2
+        }
+      },
+      "tch": {
+        "a": {
+          "draws": 88,
+          "baseline": 0,
+          "after": 0
+        },
+        "e": {
+          "draws": 43,
+          "baseline": 0,
+          "after": 26
+        },
+        "i": {
+          "draws": 18,
+          "baseline": 0,
+          "after": 13
+        },
+        "o": {
+          "draws": 35,
+          "baseline": 0,
+          "after": 0
+        },
+        "u": {
+          "draws": 20,
+          "baseline": 0,
+          "after": 13
+        },
+        "y": {
+          "draws": 7,
+          "baseline": 0,
+          "after": 2
+        }
+      }
+    },
+    "previous": {
+      "ck": {
+        "a": {
+          "draws": 247,
+          "baseline": 14,
+          "after": 106
+        },
+        "e": {
+          "draws": 91,
+          "baseline": 50,
+          "after": 68
+        },
+        "ea": {
+          "draws": 6,
+          "baseline": 5,
+          "after": 5
+        },
+        "i": {
+          "draws": 70,
+          "baseline": 36,
+          "after": 46
+        },
+        "o": {
+          "draws": 60,
+          "baseline": 9,
+          "after": 24
+        },
+        "u": {
+          "draws": 21,
+          "baseline": 4,
+          "after": 5
+        },
+        "y": {
+          "draws": 7,
+          "baseline": 0,
+          "after": 1
+        }
+      },
+      "tch": {
+        "a": {
+          "draws": 88,
+          "baseline": 0,
+          "after": 23
+        },
+        "e": {
+          "draws": 43,
+          "baseline": 0,
+          "after": 19
+        },
+        "i": {
+          "draws": 18,
+          "baseline": 0,
+          "after": 8
+        },
+        "o": {
+          "draws": 35,
+          "baseline": 0,
+          "after": 10
+        },
+        "u": {
+          "draws": 20,
+          "baseline": 0,
+          "after": 10
+        },
+        "y": {
+          "draws": 7,
+          "baseline": 0,
+          "after": 1
+        }
+      }
+    }
+  }
+}
