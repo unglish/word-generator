@@ -1,0 +1,36 @@
+{
+  "engines": [
+    {
+      "engineId": "legacy-weighted",
+      "draws": 160,
+      "baselineFixture": "7e689b139ad19b631cc8cb1ed41f6e1beda2df04c4f8168877b5a2fc65287db6",
+      "candidateFixture": "7e689b139ad19b631cc8cb1ed41f6e1beda2df04c4f8168877b5a2fc65287db6",
+      "changes": [],
+      "stageChanges": []
+    },
+    {
+      "engineId": "joint-rime-onset",
+      "draws": 160,
+      "baselineFixture": "e793594ba14d3dd36ebc401f83943936876935e640773ab23a81a2fb8b0f0f59",
+      "candidateFixture": "b63903b573deac48e2b2bbe0c5aee28139657ab8c3343dbfaf0da4a6cfebb23f",
+      "changes": [
+        {
+          "case": "lexicon, bare",
+          "seed": 4,
+          "draw": 19,
+          "before": {
+            "clean": "bachat",
+            "hyphenated": "ba&shy;chat",
+            "pronunciation": "ˈbæ.tʃət"
+          },
+          "after": {
+            "clean": "batchat",
+            "hyphenated": "ba&shy;tchat",
+            "pronunciation": "ˈbæ.tʃət"
+          }
+        }
+      ],
+      "stageChanges": []
+    }
+  ]
+}

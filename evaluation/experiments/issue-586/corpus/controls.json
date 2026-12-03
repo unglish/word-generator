@@ -1,0 +1,196 @@
+{
+  "counts": {
+    "unstressed-same-letter-mapping:K": {
+      "c": 140,
+      "k": 5,
+      "ck": 4
+    },
+    "short-stressed:K": {
+      "c": 35,
+      "ck": 110,
+      "k": 4
+    },
+    "short-stressed:JH": {
+      "g": 22,
+      "dg": 12,
+      "j": 2
+    },
+    "unstressed-same-letter-mapping:CH": {
+      "ch": 2
+    },
+    "short-stressed:CH": {
+      "tch": 21,
+      "ch": 7
+    },
+    "stressed-vowel-digraph:K": {
+      "k": 17,
+      "c": 9
+    },
+    "unstressed-same-letter-mapping:JH": {
+      "g": 3
+    },
+    "stressed-vowel-digraph:CH": {
+      "ch": 6
+    }
+  },
+  "examples": {
+    "unstressed-same-letter-mapping:K:c": [
+      "abdication",
+      "amicable",
+      "amicably",
+      "angelica",
+      "antithetical",
+      "apical",
+      "apolitical",
+      "applicant",
+      "astrological",
+      "astronomical",
+      "atypical",
+      "basilica"
+    ],
+    "short-stressed:K:c": [
+      "academic",
+      "academician",
+      "alpaca",
+      "apocalyptic",
+      "decadent",
+      "decoration",
+      "decorator",
+      "decorous",
+      "despicable",
+      "economic",
+      "explicable",
+      "extricable"
+    ],
+    "short-stressed:JH:g": [
+      "allegedly",
+      "belligerent",
+      "exigency",
+      "homogenization",
+      "hydrogenation",
+      "indigenous",
+      "legend",
+      "legerdemain",
+      "menagerie",
+      "oncogenes",
+      "ontogeny",
+      "pageant"
+    ],
+    "unstressed-same-letter-mapping:CH:ch": [
+      "antechamber",
+      "whichever"
+    ],
+    "short-stressed:CH:tch": [
+      "apparatchik",
+      "betcha",
+      "bitchy",
+      "britches",
+      "butchery",
+      "catchall",
+      "catchy",
+      "crotchety",
+      "flycatcher",
+      "gotcha",
+      "hatchery",
+      "hatchet"
+    ],
+    "short-stressed:CH:ch": [
+      "bachelor",
+      "duchess",
+      "duchy",
+      "fichus",
+      "lecher",
+      "nacho",
+      "pachysandra"
+    ],
+    "short-stressed:K:ck": [
+      "backup",
+      "beckon",
+      "bicker",
+      "blacken",
+      "blackout",
+      "bloodsucker",
+      "bloodsucking",
+      "bluejacket",
+      "bracken",
+      "bracket",
+      "brackish",
+      "bucket"
+    ],
+    "stressed-vowel-digraph:K:k": [
+      "bazooka",
+      "beekeeper",
+      "beekeeping",
+      "cheeky",
+      "creaky",
+      "freaky",
+      "geeky",
+      "kooky",
+      "leaky",
+      "loudspeaker",
+      "perestroika",
+      "sneaky"
+    ],
+    "stressed-vowel-digraph:K:c": [
+      "beacon",
+      "boycott",
+      "deacon",
+      "deaconess",
+      "haycock",
+      "kneecap",
+      "peacock",
+      "seacoast",
+      "teacup"
+    ],
+    "unstressed-same-letter-mapping:K:k": [
+      "bikini",
+      "identikit",
+      "mikado",
+      "moniker",
+      "swastika"
+    ],
+    "short-stressed:JH:dg": [
+      "bludgeon",
+      "budget",
+      "cudgel",
+      "curmudgeon",
+      "drudgery",
+      "dudgeon",
+      "fidget",
+      "gadget",
+      "gadgetry",
+      "midget",
+      "smidgen",
+      "widget"
+    ],
+    "unstressed-same-letter-mapping:JH:g": [
+      "diligent",
+      "exigent",
+      "indigent"
+    ],
+    "unstressed-same-letter-mapping:K:ck": [
+      "garlicky",
+      "panicky",
+      "rollicking",
+      "trafficker"
+    ],
+    "stressed-vowel-digraph:CH:ch": [
+      "grouchy",
+      "paycheck",
+      "peachy",
+      "preachy",
+      "schoolteacher",
+      "speechify"
+    ],
+    "short-stressed:K:k": [
+      "khakis",
+      "makeover",
+      "shekel",
+      "wiki"
+    ],
+    "short-stressed:JH:j": [
+      "majesty",
+      "project"
+    ]
+  }
+}

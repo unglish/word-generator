@@ -1,0 +1,13 @@
+{
+  "total": 402,
+  "counts": {
+    "k/c>ck": 162,
+    "allPassed": 402,
+    "k/k>ck": 78,
+    "affixed": 103,
+    "dʒ/j>dg": 27,
+    "tʃ/ch>tch": 130,
+    "dʒ/g>dg": 5
+  },
+  "violations": {}
+}
