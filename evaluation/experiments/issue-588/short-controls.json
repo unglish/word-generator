@@ -1,0 +1,210 @@
+{
+  "lexicon-default": {
+    "69212153": {
+      "1": {
+        "count": 2120,
+        "different": 0
+      },
+      "2": {
+        "count": 5337,
+        "different": 0
+      }
+    },
+    "101601885": {
+      "1": {
+        "count": 2195,
+        "different": 0
+      },
+      "2": {
+        "count": 5298,
+        "different": 0
+      }
+    },
+    "3921817393": {
+      "1": {
+        "count": 2145,
+        "different": 0
+      },
+      "2": {
+        "count": 5241,
+        "different": 0
+      }
+    },
+    "3948943232": {
+      "1": {
+        "count": 2096,
+        "different": 0
+      },
+      "2": {
+        "count": 5359,
+        "different": 0
+      }
+    },
+    "2089697863": {
+      "1": {
+        "count": 2154,
+        "different": 0
+      },
+      "2": {
+        "count": 5319,
+        "different": 0
+      }
+    }
+  },
+  "lexicon-bare": {
+    "2380207674": {
+      "1": {
+        "count": 2147,
+        "different": 0
+      },
+      "2": {
+        "count": 5322,
+        "different": 0
+      }
+    },
+    "772709128": {
+      "1": {
+        "count": 2069,
+        "different": 0
+      },
+      "2": {
+        "count": 5406,
+        "different": 0
+      }
+    },
+    "1304238451": {
+      "1": {
+        "count": 2176,
+        "different": 0
+      },
+      "2": {
+        "count": 5246,
+        "different": 0
+      }
+    },
+    "1696751198": {
+      "1": {
+        "count": 2057,
+        "different": 0
+      },
+      "2": {
+        "count": 5344,
+        "different": 0
+      }
+    },
+    "1498885173": {
+      "1": {
+        "count": 2196,
+        "different": 0
+      },
+      "2": {
+        "count": 5268,
+        "different": 0
+      }
+    }
+  },
+  "monosyllables-bare": {
+    "462530651": {
+      "1": {
+        "count": 10000,
+        "different": 0
+      },
+      "2": {
+        "count": 0,
+        "different": 0
+      }
+    },
+    "62358955": {
+      "1": {
+        "count": 10000,
+        "different": 0
+      },
+      "2": {
+        "count": 0,
+        "different": 0
+      }
+    },
+    "3297327738": {
+      "1": {
+        "count": 10000,
+        "different": 0
+      },
+      "2": {
+        "count": 0,
+        "different": 0
+      }
+    },
+    "2001884366": {
+      "1": {
+        "count": 10000,
+        "different": 0
+      },
+      "2": {
+        "count": 0,
+        "different": 0
+      }
+    },
+    "2353354178": {
+      "1": {
+        "count": 10000,
+        "different": 0
+      },
+      "2": {
+        "count": 0,
+        "different": 0
+      }
+    }
+  },
+  "text-default": {
+    "4167471042": {
+      "1": {
+        "count": 6534,
+        "different": 0
+      },
+      "2": {
+        "count": 1952,
+        "different": 0
+      }
+    },
+    "2666001996": {
+      "1": {
+        "count": 6543,
+        "different": 0
+      },
+      "2": {
+        "count": 1937,
+        "different": 0
+      }
+    },
+    "3562318933": {
+      "1": {
+        "count": 6547,
+        "different": 0
+      },
+      "2": {
+        "count": 1957,
+        "different": 0
+      }
+    },
+    "1999736106": {
+      "1": {
+        "count": 6500,
+        "different": 0
+      },
+      "2": {
+        "count": 1972,
+        "different": 0
+      }
+    },
+    "1665836705": {
+      "1": {
+        "count": 6458,
+        "different": 0
+      },
+      "2": {
+        "count": 2001,
+        "different": 0
+      }
+    }
+  }
+}

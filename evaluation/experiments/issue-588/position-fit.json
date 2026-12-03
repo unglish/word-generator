@@ -1,0 +1,29 @@
+{
+  "distinct_stems": 20851,
+  "surface_observations": 42670,
+  "onsets": 65,
+  "counts": {
+    "disyllable": {
+      "weighted_windows": 15644,
+      "observed_windows": 4421,
+      "left_vowel_and_run_length_contexts": 72
+    },
+    "internal": {
+      "weighted_windows": 23863,
+      "observed_windows": 3653,
+      "left_vowel_and_run_length_contexts": 66
+    },
+    "final": {
+      "weighted_windows": 15404,
+      "observed_windows": 1793,
+      "left_vowel_and_run_length_contexts": 58
+    },
+    "pooled": {
+      "weighted_windows": 54911,
+      "observed_windows": 6992,
+      "left_vowel_and_run_length_contexts": 77
+    }
+  },
+  "bundle_bytes": 109027,
+  "new_bundle_sha256": "9401382e94c3bccaf01bfd3e6d91484dfa269461f928c7f8f5b98f14b65ea76f"
+}

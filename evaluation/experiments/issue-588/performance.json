@@ -1,0 +1,606 @@
+{
+  "cpu": "Apple M1 Max",
+  "node": "v24.22.1",
+  "results": [
+    {
+      "engine": "fitted",
+      "profile": "lexicon-default",
+      "seed": 69212153,
+      "count": 6000,
+      "checksum": 106564,
+      "seconds": 1.3700851659999997,
+      "wordsPerSecond": 4379.289805404696,
+      "processCpuSeconds": 1.801735
+    },
+    {
+      "engine": "pooled",
+      "profile": "lexicon-default",
+      "seed": 69212153,
+      "count": 6000,
+      "checksum": 106452,
+      "seconds": 0.9158868340000008,
+      "wordsPerSecond": 6551.0276786007325,
+      "processCpuSeconds": 1.353563
+    },
+    {
+      "engine": "revised",
+      "profile": "lexicon-default",
+      "seed": 69212153,
+      "count": 6000,
+      "checksum": 106423,
+      "seconds": 0.8413666250000006,
+      "wordsPerSecond": 7131.2550578055025,
+      "processCpuSeconds": 1.232499
+    },
+    {
+      "engine": "revised",
+      "profile": "lexicon-bare",
+      "seed": 2380207674,
+      "count": 6000,
+      "checksum": 91399,
+      "seconds": 0.7579019579999995,
+      "wordsPerSecond": 7916.591238045072,
+      "processCpuSeconds": 0.911098
+    },
+    {
+      "engine": "fitted",
+      "profile": "lexicon-bare",
+      "seed": 2380207674,
+      "count": 6000,
+      "checksum": 91524,
+      "seconds": 1.1838599169999997,
+      "wordsPerSecond": 5068.167199379892,
+      "processCpuSeconds": 1.347843
+    },
+    {
+      "engine": "pooled",
+      "profile": "lexicon-bare",
+      "seed": 2380207674,
+      "count": 6000,
+      "checksum": 91443,
+      "seconds": 0.8274832079999996,
+      "wordsPerSecond": 7250.902425563181,
+      "processCpuSeconds": 1.092342
+    },
+    {
+      "engine": "revised",
+      "profile": "monosyllables-bare",
+      "seed": 462530651,
+      "count": 6000,
+      "checksum": 51646,
+      "seconds": 0.4214243750000005,
+      "wordsPerSecond": 14237.42990661134,
+      "processCpuSeconds": 0.495232
+    },
+    {
+      "engine": "pooled",
+      "profile": "monosyllables-bare",
+      "seed": 462530651,
+      "count": 6000,
+      "checksum": 51646,
+      "seconds": 0.3952320839999993,
+      "wordsPerSecond": 15180.953781070088,
+      "processCpuSeconds": 0.459307
+    },
+    {
+      "engine": "fitted",
+      "profile": "monosyllables-bare",
+      "seed": 462530651,
+      "count": 6000,
+      "checksum": 51646,
+      "seconds": 0.3910500000000011,
+      "wordsPerSecond": 15343.306482546945,
+      "processCpuSeconds": 0.422073
+    },
+    {
+      "engine": "fitted",
+      "profile": "text-default",
+      "seed": 4167471042,
+      "count": 6000,
+      "checksum": 89721,
+      "seconds": 0.735495167000001,
+      "wordsPerSecond": 8157.76944459513,
+      "processCpuSeconds": 0.85457
+    },
+    {
+      "engine": "pooled",
+      "profile": "text-default",
+      "seed": 4167471042,
+      "count": 6000,
+      "checksum": 89683,
+      "seconds": 0.6188111669999998,
+      "wordsPerSecond": 9696.011190438006,
+      "processCpuSeconds": 0.670671
+    },
+    {
+      "engine": "revised",
+      "profile": "text-default",
+      "seed": 4167471042,
+      "count": 6000,
+      "checksum": 89708,
+      "seconds": 0.612981667,
+      "wordsPerSecond": 9788.220958327616,
+      "processCpuSeconds": 0.757168
+    },
+    {
+      "engine": "pooled",
+      "profile": "lexicon-default",
+      "seed": 101601885,
+      "count": 6000,
+      "checksum": 105609,
+      "seconds": 0.7855902920000007,
+      "wordsPerSecond": 7637.568922503939,
+      "processCpuSeconds": 0.870971
+    },
+    {
+      "engine": "revised",
+      "profile": "lexicon-default",
+      "seed": 101601885,
+      "count": 6000,
+      "checksum": 105568,
+      "seconds": 0.8245500830000001,
+      "wordsPerSecond": 7276.695647364333,
+      "processCpuSeconds": 0.946399
+    },
+    {
+      "engine": "fitted",
+      "profile": "lexicon-default",
+      "seed": 101601885,
+      "count": 6000,
+      "checksum": 105838,
+      "seconds": 1.3780935420000004,
+      "wordsPerSecond": 4353.840880273132,
+      "processCpuSeconds": 1.481146
+    },
+    {
+      "engine": "fitted",
+      "profile": "lexicon-bare",
+      "seed": 772709128,
+      "count": 6000,
+      "checksum": 91265,
+      "seconds": 1.448279208,
+      "wordsPerSecond": 4142.847571695582,
+      "processCpuSeconds": 1.371116
+    },
+    {
+      "engine": "revised",
+      "profile": "lexicon-bare",
+      "seed": 772709128,
+      "count": 6000,
+      "checksum": 91272,
+      "seconds": 0.8494840000000003,
+      "wordsPerSecond": 7063.11125341972,
+      "processCpuSeconds": 0.881783
+    },
+    {
+      "engine": "pooled",
+      "profile": "lexicon-bare",
+      "seed": 772709128,
+      "count": 6000,
+      "checksum": 91329,
+      "seconds": 0.7441169169999994,
+      "wordsPerSecond": 8063.249017627166,
+      "processCpuSeconds": 0.782278
+    },
+    {
+      "engine": "pooled",
+      "profile": "monosyllables-bare",
+      "seed": 62358955,
+      "count": 6000,
+      "checksum": 51928,
+      "seconds": 0.3838327920000011,
+      "wordsPerSecond": 15631.806674818923,
+      "processCpuSeconds": 0.42182
+    },
+    {
+      "engine": "fitted",
+      "profile": "monosyllables-bare",
+      "seed": 62358955,
+      "count": 6000,
+      "checksum": 51928,
+      "seconds": 0.3838137080000015,
+      "wordsPerSecond": 15632.5839201136,
+      "processCpuSeconds": 0.398398
+    },
+    {
+      "engine": "revised",
+      "profile": "monosyllables-bare",
+      "seed": 62358955,
+      "count": 6000,
+      "checksum": 51928,
+      "seconds": 0.3916386660000026,
+      "wordsPerSecond": 15320.244196725867,
+      "processCpuSeconds": 0.432788
+    },
+    {
+      "engine": "pooled",
+      "profile": "text-default",
+      "seed": 2666001996,
+      "count": 6000,
+      "checksum": 89508,
+      "seconds": 0.5959356660000013,
+      "wordsPerSecond": 10068.20088529487,
+      "processCpuSeconds": 0.650369
+    },
+    {
+      "engine": "revised",
+      "profile": "text-default",
+      "seed": 2666001996,
+      "count": 6000,
+      "checksum": 89465,
+      "seconds": 0.587351917,
+      "wordsPerSecond": 10215.340797125551,
+      "processCpuSeconds": 0.63413
+    },
+    {
+      "engine": "fitted",
+      "profile": "text-default",
+      "seed": 2666001996,
+      "count": 6000,
+      "checksum": 89448,
+      "seconds": 0.7780714169999992,
+      "wordsPerSecond": 7711.374391741737,
+      "processCpuSeconds": 0.822117
+    },
+    {
+      "engine": "revised",
+      "profile": "lexicon-default",
+      "seed": 3921817393,
+      "count": 6000,
+      "checksum": 106148,
+      "seconds": 0.7807914579999997,
+      "wordsPerSecond": 7684.510298523273,
+      "processCpuSeconds": 0.817246
+    },
+    {
+      "engine": "fitted",
+      "profile": "lexicon-default",
+      "seed": 3921817393,
+      "count": 6000,
+      "checksum": 106399,
+      "seconds": 1.239844917000002,
+      "wordsPerSecond": 4839.314915705695,
+      "processCpuSeconds": 1.290516
+    },
+    {
+      "engine": "pooled",
+      "profile": "lexicon-default",
+      "seed": 3921817393,
+      "count": 6000,
+      "checksum": 106244,
+      "seconds": 0.7993153329999987,
+      "wordsPerSecond": 7506.424251216022,
+      "processCpuSeconds": 0.843775
+    },
+    {
+      "engine": "revised",
+      "profile": "lexicon-bare",
+      "seed": 1304238451,
+      "count": 6000,
+      "checksum": 91068,
+      "seconds": 0.7597894579999993,
+      "wordsPerSecond": 7896.924518792159,
+      "processCpuSeconds": 0.851677
+    },
+    {
+      "engine": "pooled",
+      "profile": "lexicon-bare",
+      "seed": 1304238451,
+      "count": 6000,
+      "checksum": 91136,
+      "seconds": 0.7836660840000004,
+      "wordsPerSecond": 7656.322153658492,
+      "processCpuSeconds": 0.81861
+    },
+    {
+      "engine": "fitted",
+      "profile": "lexicon-bare",
+      "seed": 1304238451,
+      "count": 6000,
+      "checksum": 91284,
+      "seconds": 1.230114375000001,
+      "wordsPerSecond": 4877.595223614873,
+      "processCpuSeconds": 1.314727
+    },
+    {
+      "engine": "fitted",
+      "profile": "monosyllables-bare",
+      "seed": 3297327738,
+      "count": 6000,
+      "checksum": 51995,
+      "seconds": 0.3975504170000022,
+      "wordsPerSecond": 15092.425371547193,
+      "processCpuSeconds": 0.419596
+    },
+    {
+      "engine": "pooled",
+      "profile": "monosyllables-bare",
+      "seed": 3297327738,
+      "count": 6000,
+      "checksum": 51995,
+      "seconds": 0.38317016700000023,
+      "wordsPerSecond": 15658.839118338763,
+      "processCpuSeconds": 0.391127
+    },
+    {
+      "engine": "revised",
+      "profile": "monosyllables-bare",
+      "seed": 3297327738,
+      "count": 6000,
+      "checksum": 51995,
+      "seconds": 0.3836513750000013,
+      "wordsPerSecond": 15639.198478045282,
+      "processCpuSeconds": 0.393879
+    },
+    {
+      "engine": "revised",
+      "profile": "text-default",
+      "seed": 3562318933,
+      "count": 6000,
+      "checksum": 89028,
+      "seconds": 0.5649667499999996,
+      "wordsPerSecond": 10620.09401438227,
+      "processCpuSeconds": 0.59786
+    },
+    {
+      "engine": "fitted",
+      "profile": "text-default",
+      "seed": 3562318933,
+      "count": 6000,
+      "checksum": 89030,
+      "seconds": 0.7239889159999984,
+      "wordsPerSecond": 8287.419693038524,
+      "processCpuSeconds": 0.752603
+    },
+    {
+      "engine": "pooled",
+      "profile": "text-default",
+      "seed": 3562318933,
+      "count": 6000,
+      "checksum": 89058,
+      "seconds": 0.577847084000001,
+      "wordsPerSecond": 10383.369867450936,
+      "processCpuSeconds": 0.647032
+    },
+    {
+      "engine": "fitted",
+      "profile": "lexicon-default",
+      "seed": 3948943232,
+      "count": 6000,
+      "checksum": 106065,
+      "seconds": 1.2029305829999977,
+      "wordsPerSecond": 4987.818985395279,
+      "processCpuSeconds": 1.245105
+    },
+    {
+      "engine": "revised",
+      "profile": "lexicon-default",
+      "seed": 3948943232,
+      "count": 6000,
+      "checksum": 105811,
+      "seconds": 0.7670651249999973,
+      "wordsPerSecond": 7822.021630823095,
+      "processCpuSeconds": 0.79069
+    },
+    {
+      "engine": "pooled",
+      "profile": "lexicon-default",
+      "seed": 3948943232,
+      "count": 6000,
+      "checksum": 105836,
+      "seconds": 0.8021944579999981,
+      "wordsPerSecond": 7479.483235223266,
+      "processCpuSeconds": 0.849702
+    },
+    {
+      "engine": "pooled",
+      "profile": "lexicon-bare",
+      "seed": 1696751198,
+      "count": 6000,
+      "checksum": 92462,
+      "seconds": 0.7855302089999968,
+      "wordsPerSecond": 7638.153098705367,
+      "processCpuSeconds": 0.797846
+    },
+    {
+      "engine": "fitted",
+      "profile": "lexicon-bare",
+      "seed": 1696751198,
+      "count": 6000,
+      "checksum": 92536,
+      "seconds": 1.2526400839999987,
+      "wordsPerSecond": 4789.883444285507,
+      "processCpuSeconds": 1.283177
+    },
+    {
+      "engine": "revised",
+      "profile": "lexicon-bare",
+      "seed": 1696751198,
+      "count": 6000,
+      "checksum": 92482,
+      "seconds": 0.9135425829999949,
+      "wordsPerSecond": 6567.8383379749175,
+      "processCpuSeconds": 0.871926
+    },
+    {
+      "engine": "pooled",
+      "profile": "monosyllables-bare",
+      "seed": 2001884366,
+      "count": 6000,
+      "checksum": 51710,
+      "seconds": 0.38769941700000343,
+      "wordsPerSecond": 15475.90668675147,
+      "processCpuSeconds": 0.397353
+    },
+    {
+      "engine": "revised",
+      "profile": "monosyllables-bare",
+      "seed": 2001884366,
+      "count": 6000,
+      "checksum": 51710,
+      "seconds": 0.3809352910000016,
+      "wordsPerSecond": 15750.706594417303,
+      "processCpuSeconds": 0.382125
+    },
+    {
+      "engine": "fitted",
+      "profile": "monosyllables-bare",
+      "seed": 2001884366,
+      "count": 6000,
+      "checksum": 51710,
+      "seconds": 0.3859225839999999,
+      "wordsPerSecond": 15547.159582658685,
+      "processCpuSeconds": 0.390576
+    },
+    {
+      "engine": "fitted",
+      "profile": "text-default",
+      "seed": 1999736106,
+      "count": 6000,
+      "checksum": 89735,
+      "seconds": 0.7978170000000028,
+      "wordsPerSecond": 7520.521623379772,
+      "processCpuSeconds": 0.800165
+    },
+    {
+      "engine": "revised",
+      "profile": "text-default",
+      "seed": 1999736106,
+      "count": 6000,
+      "checksum": 89666,
+      "seconds": 0.5762553329999937,
+      "wordsPerSecond": 10412.051145390556,
+      "processCpuSeconds": 0.596159
+    },
+    {
+      "engine": "pooled",
+      "profile": "text-default",
+      "seed": 1999736106,
+      "count": 6000,
+      "checksum": 89660,
+      "seconds": 0.5723817920000002,
+      "wordsPerSecond": 10482.513741457376,
+      "processCpuSeconds": 0.57994
+    },
+    {
+      "engine": "revised",
+      "profile": "lexicon-default",
+      "seed": 2089697863,
+      "count": 6000,
+      "checksum": 106033,
+      "seconds": 0.7657561249999999,
+      "wordsPerSecond": 7835.392762937418,
+      "processCpuSeconds": 0.774476
+    },
+    {
+      "engine": "pooled",
+      "profile": "lexicon-default",
+      "seed": 2089697863,
+      "count": 6000,
+      "checksum": 106051,
+      "seconds": 0.8098335000000007,
+      "wordsPerSecond": 7408.930354202432,
+      "processCpuSeconds": 0.882688
+    },
+    {
+      "engine": "fitted",
+      "profile": "lexicon-default",
+      "seed": 2089697863,
+      "count": 6000,
+      "checksum": 106354,
+      "seconds": 1.2420014999999984,
+      "wordsPerSecond": 4830.91203996131,
+      "processCpuSeconds": 1.349026
+    },
+    {
+      "engine": "fitted",
+      "profile": "lexicon-bare",
+      "seed": 1498885173,
+      "count": 6000,
+      "checksum": 91300,
+      "seconds": 1.181189542,
+      "wordsPerSecond": 5079.625061563574,
+      "processCpuSeconds": 1.193639
+    },
+    {
+      "engine": "pooled",
+      "profile": "lexicon-bare",
+      "seed": 1498885173,
+      "count": 6000,
+      "checksum": 91223,
+      "seconds": 0.7561486670000013,
+      "wordsPerSecond": 7934.947533273889,
+      "processCpuSeconds": 0.780575
+    },
+    {
+      "engine": "revised",
+      "profile": "lexicon-bare",
+      "seed": 1498885173,
+      "count": 6000,
+      "checksum": 91104,
+      "seconds": 0.759484292000001,
+      "wordsPerSecond": 7900.097557251378,
+      "processCpuSeconds": 0.816022
+    },
+    {
+      "engine": "revised",
+      "profile": "monosyllables-bare",
+      "seed": 2353354178,
+      "count": 6000,
+      "checksum": 51896,
+      "seconds": 0.4071338329999999,
+      "wordsPerSecond": 14737.168748144793,
+      "processCpuSeconds": 0.390108
+    },
+    {
+      "engine": "fitted",
+      "profile": "monosyllables-bare",
+      "seed": 2353354178,
+      "count": 6000,
+      "checksum": 51896,
+      "seconds": 0.43612774999999965,
+      "wordsPerSecond": 13757.436897789707,
+      "processCpuSeconds": 0.413596
+    },
+    {
+      "engine": "pooled",
+      "profile": "monosyllables-bare",
+      "seed": 2353354178,
+      "count": 6000,
+      "checksum": 51896,
+      "seconds": 0.3855795419999995,
+      "wordsPerSecond": 15560.991563188298,
+      "processCpuSeconds": 0.386897
+    },
+    {
+      "engine": "revised",
+      "profile": "text-default",
+      "seed": 1665836705,
+      "count": 6000,
+      "checksum": 89761,
+      "seconds": 0.5829524999999994,
+      "wordsPerSecond": 10292.433774621442,
+      "processCpuSeconds": 0.586982
+    },
+    {
+      "engine": "pooled",
+      "profile": "text-default",
+      "seed": 1665836705,
+      "count": 6000,
+      "checksum": 89793,
+      "seconds": 0.5848706250000032,
+      "wordsPerSecond": 10258.679002728111,
+      "processCpuSeconds": 0.588588
+    },
+    {
+      "engine": "fitted",
+      "profile": "text-default",
+      "seed": 1665836705,
+      "count": 6000,
+      "checksum": 89823,
+      "seconds": 0.7411149590000059,
+      "wordsPerSecond": 8095.909989586315,
+      "processCpuSeconds": 0.753475
+    }
+  ]
+}

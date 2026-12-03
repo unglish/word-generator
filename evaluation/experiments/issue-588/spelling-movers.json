@@ -1,0 +1,462 @@
+[
+  {
+    "profile": "lexicon-default",
+    "eligible": 5136,
+    "first": {
+      "profile": "lexicon-default",
+      "seed": 69212153,
+      "draw": 5,
+      "key": "57361e4dbf6ccb82",
+      "delta": 2.478551000953289,
+      "fitted": {
+        "word": "whishospid",
+        "ipa": "\u02c8w\u026a.\u0283\u0254.sp\u0259d",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8--",
+        "bigram": 1.3380909901873328,
+        "trigram": 0.26761819803746656,
+        "kenlm": [
+          1.644398766700925,
+          973
+        ]
+      },
+      "pooled": {
+        "word": "whilithmib",
+        "ipa": "\u02c8w\u026a.l\u0259\u00f0.m\u0259b",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8--",
+        "bigram": 36.48208469055375,
+        "trigram": 0,
+        "kenlm": [
+          0.0,
+          1049
+        ]
+      },
+      "revised": {
+        "word": "whilismath",
+        "ipa": "\u02c8w\u026a.l\u0259z.m\u0259\u03b8",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8--",
+        "bigram": 30.700325732899024,
+        "trigram": 1.791530944625407,
+        "kenlm": [
+          2.478551000953289,
+          1049
+        ]
+      }
+    },
+    "higher": {
+      "profile": "lexicon-default",
+      "seed": 2089697863,
+      "draw": 749,
+      "key": "d80822bc829e9159",
+      "delta": 69.07697981565403,
+      "fitted": {
+        "word": "itormy",
+        "ipa": "a\u026a\u02c8t\u025a.mi:",
+        "winner": 3,
+        "attempts": 4,
+        "rootSyl": 3,
+        "stress": "-\u02c8-",
+        "bigram": 0.5594405594405595,
+        "trigram": 8.951048951048952,
+        "kenlm": [
+          1.8584070796460177,
+          1130
+        ]
+      },
+      "pooled": {
+        "word": "ackorsy",
+        "ipa": "\u0259\u02c8k\u02b0\u025a\u02ccsa\u026a",
+        "winner": 1,
+        "attempts": 2,
+        "rootSyl": 3,
+        "stress": "-\u02c8\u02cc",
+        "bigram": 4.871060171919771,
+        "trigram": 1.5759312320916905,
+        "kenlm": [
+          0.3434065934065934,
+          1456
+        ]
+      },
+      "revised": {
+        "word": "emerger",
+        "ipa": "\u026a\u02c8m\u025a.g\u025a",
+        "winner": 2,
+        "attempts": 3,
+        "rootSyl": 3,
+        "stress": "-\u02c8-",
+        "bigram": 20.158387329013678,
+        "trigram": 4.751619870410368,
+        "kenlm": [
+          69.42038640906063,
+          1501
+        ]
+      }
+    },
+    "lower": {
+      "profile": "lexicon-default",
+      "seed": 69212153,
+      "draw": 6647,
+      "key": "e82dc628d6b8ccb8",
+      "delta": -52.69124419826015,
+      "fitted": {
+        "word": "harrolining",
+        "ipa": "h\u0259\u02c8r\u028c.l\u026an.\u026a\u014b",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "-\u02c8-",
+        "bigram": 82.6710816777042,
+        "trigram": 4.856512141280353,
+        "kenlm": [
+          6.146926536731634,
+          667
+        ]
+      },
+      "pooled": {
+        "word": "harrogating",
+        "ipa": "h\u0259\u02c8r\u028c.ge\u026at.\u026a\u014b",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "-\u02c8-",
+        "bigram": 81.20567375886525,
+        "trigram": 31.44208037825059,
+        "kenlm": [
+          54.94011976047904,
+          668
+        ]
+      },
+      "revised": {
+        "word": "harroforing",
+        "ipa": "h\u0259\u02c8r\u028c.f\u0254r.\u026a\u014b",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "-\u02c8-",
+        "bigram": 51.181102362204726,
+        "trigram": 5.061867266591676,
+        "kenlm": [
+          2.2488755622188905,
+          667
+        ]
+      }
+    }
+  },
+  {
+    "profile": "lexicon-bare",
+    "eligible": 5367,
+    "first": {
+      "profile": "lexicon-bare",
+      "seed": 2380207674,
+      "draw": 2,
+      "key": "b9974825fe78c2f3",
+      "delta": 0.8676910616097641,
+      "fitted": {
+        "word": "driteked",
+        "ipa": "\u02c8dr\u026a.t\u025b.k\u02b0\u025bd",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8--",
+        "bigram": 12.866449511400651,
+        "trigram": 0.24429967426710097,
+        "kenlm": [
+          2.575107296137339,
+          1398
+        ]
+      },
+      "pooled": {
+        "word": "dribonefe",
+        "ipa": "\u02c8dr\u026a.b\u0259.ni:v",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8--",
+        "bigram": 48.13915857605178,
+        "trigram": 5.339805825242719,
+        "kenlm": [
+          0.07942811755361398,
+          1259
+        ]
+      },
+      "revised": {
+        "word": "dribonang",
+        "ipa": "\u02c8dr\u026a.b\u0259.n\u0259\u014b",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8--",
+        "bigram": 56.22895622895623,
+        "trigram": 1.5151515151515151,
+        "kenlm": [
+          0.9471191791633781,
+          1267
+        ]
+      }
+    },
+    "higher": {
+      "profile": "lexicon-bare",
+      "seed": 1498885173,
+      "draw": 4301,
+      "key": "6fcd8d77013d986d",
+      "delta": 69.74215829640463,
+      "fitted": {
+        "word": "dobeshas",
+        "ipa": "\u02c8d\u0251.b\u0259.\u0283\u0259s",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8--",
+        "bigram": 42.477256822953116,
+        "trigram": 0.9097270818754374,
+        "kenlm": [
+          0.6378454996456414,
+          1411
+        ]
+      },
+      "pooled": {
+        "word": "dogechert",
+        "ipa": "\u02c8d\u0251.g\u0259.t\u0283\u025at",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8--",
+        "bigram": 2.3076923076923075,
+        "trigram": 2.027972027972028,
+        "kenlm": [
+          1.5285599356395816,
+          1243
+        ]
+      },
+      "revised": {
+        "word": "docketing",
+        "ipa": "\u02c8d\u0251.k\u0259.t\u026a\u014b",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8--",
+        "bigram": 95.88850174216027,
+        "trigram": 87.38675958188153,
+        "kenlm": [
+          71.2707182320442,
+          1267
+        ]
+      }
+    },
+    "lower": {
+      "profile": "lexicon-bare",
+      "seed": 1696751198,
+      "draw": 6259,
+      "key": "20b63763a3d4c8c9",
+      "delta": -80.1184290772933,
+      "fitted": {
+        "word": "divaty",
+        "ipa": "d\u026a\u02c8v\u00e6\u02cct\u02b0i:",
+        "winner": 3,
+        "attempts": 4,
+        "rootSyl": 3,
+        "stress": "-\u02c8\u02cc",
+        "bigram": 63.87832699619772,
+        "trigram": 18.8212927756654,
+        "kenlm": [
+          2.542372881355932,
+          1180
+        ]
+      },
+      "pooled": {
+        "word": "dishone",
+        "ipa": "\u02c8d\u026a.\u0283\u0259.n\u0259",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8--",
+        "bigram": 98.57420609202852,
+        "trigram": 79.84445884640311,
+        "kenlm": [
+          80.25780189959295,
+          1474
+        ]
+      },
+      "revised": {
+        "word": "zeveana",
+        "ipa": "zi:\u02c8vi:.n\u0259",
+        "winner": 1,
+        "attempts": 2,
+        "rootSyl": 3,
+        "stress": "-\u02c8-",
+        "bigram": 19.46787800129786,
+        "trigram": 0.5191434133679429,
+        "kenlm": [
+          0.13937282229965156,
+          1435
+        ]
+      }
+    }
+  },
+  {
+    "profile": "monosyllables-bare",
+    "eligible": 0,
+    "first": null,
+    "higher": null,
+    "lower": null
+  },
+  {
+    "profile": "text-default",
+    "eligible": 3029,
+    "first": {
+      "profile": "text-default",
+      "seed": 4167471042,
+      "draw": 5,
+      "key": "193a94848334bcb1",
+      "delta": 0.0,
+      "fitted": {
+        "word": "gangaimnavilog",
+        "ipa": "\u02c8g\u0251\u014b\u02ccge\u026am.n\u0259.v\u0259.l\u0254g",
+        "winner": 9,
+        "attempts": 10,
+        "rootSyl": 5,
+        "stress": "\u02c8\u02cc---",
+        "bigram": 12.371134020618557,
+        "trigram": 0,
+        "kenlm": [
+          0.0,
+          109
+        ]
+      },
+      "pooled": {
+        "word": "waboyooftanild",
+        "ipa": "w\u0251\u02c8b\u0254\u026a.juf.t\u0251.n\u0259ld",
+        "winner": 10,
+        "attempts": 11,
+        "rootSyl": 5,
+        "stress": "-\u02c8---",
+        "bigram": 12.371134020618557,
+        "trigram": 0,
+        "kenlm": [
+          0.0,
+          109
+        ]
+      },
+      "revised": {
+        "word": "jestidintigern",
+        "ipa": "\u02c8d\u0292\u025b.st\u026a.d\u026an.t\u02b0\u0259.g\u025an",
+        "winner": 4,
+        "attempts": 5,
+        "rootSyl": 5,
+        "stress": "\u02c8----",
+        "bigram": 19.35483870967742,
+        "trigram": 6.451612903225806,
+        "kenlm": [
+          0.0,
+          109
+        ]
+      }
+    },
+    "higher": {
+      "profile": "text-default",
+      "seed": 1999736106,
+      "draw": 3890,
+      "key": "5f8381e36d46c76f",
+      "delta": 37.55705119400349,
+      "fitted": {
+        "word": "ickivoalds",
+        "ipa": "\u02c8\u026a.k\u0259.v\u0259\u028aldz",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8--",
+        "bigram": 5.7356608478802995,
+        "trigram": 39.81712385702411,
+        "kenlm": [
+          0.0,
+          970
+        ]
+      },
+      "pooled": {
+        "word": "incitetes",
+        "ipa": "\u02c8\u026an.s\u0259.ti:ts",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8--",
+        "bigram": 87.37864077669903,
+        "trigram": 68.52750809061489,
+        "kenlm": [
+          7.320997586484312,
+          1243
+        ]
+      },
+      "revised": {
+        "word": "interones",
+        "ipa": "\u02c8\u026an.ti:.r\u0259\u028anz",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8--",
+        "bigram": 55.8252427184466,
+        "trigram": 27.508090614886733,
+        "kenlm": [
+          44.8780487804878,
+          1230
+        ]
+      }
+    },
+    "lower": {
+      "profile": "text-default",
+      "seed": 3562318933,
+      "draw": 5663,
+      "key": "efd2543cf75006db",
+      "delta": -82.20597613883963,
+      "fitted": {
+        "word": "iderstert",
+        "ipa": "\u02c8a\u026a.d\u025a.st\u025at",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8--",
+        "bigram": 20.139372822299652,
+        "trigram": 5.923344947735192,
+        "kenlm": [
+          0.5422153369481022,
+          1291
+        ]
+      },
+      "pooled": {
+        "word": "inacting",
+        "ipa": "\u02c8a\u026a\u02ccn\u00e6k.t\u026a\u014b",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8\u02cc-",
+        "bigram": 81.81818181818181,
+        "trigram": 11.048951048951048,
+        "kenlm": [
+          84.04864091559371,
+          1398
+        ]
+      },
+      "revised": {
+        "word": "inacshen",
+        "ipa": "\u02c8a\u026a\u02ccn\u00e6k.\u0283\u0259n",
+        "winner": 0,
+        "attempts": 1,
+        "rootSyl": 3,
+        "stress": "\u02c8\u02cc-",
+        "bigram": 72.778166550035,
+        "trigram": 7.4877536738978305,
+        "kenlm": [
+          1.8426647767540751,
+          1411
+        ]
+      }
+    }
+  }
+]
