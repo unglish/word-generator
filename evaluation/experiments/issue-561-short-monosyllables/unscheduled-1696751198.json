@@ -1,0 +1,625 @@
+{
+  "variant": "unscheduled",
+  "seed": 1696751198,
+  "drawsPerBlock": 10000,
+  "blocks": [
+    {
+      "counts": {
+        "2": 3,
+        "3": 125,
+        "4": 1154,
+        "5": 641,
+        "6": 133,
+        "7": 1
+      },
+      "outcomes": {
+        "2-null": 3,
+        "3-relaxed": 125
+      }
+    }
+  ],
+  "witnesses": {
+    "2-null": {
+      "drawIndex": 11,
+      "spelling": "ea",
+      "selection": {
+        "status": "fallback",
+        "acceptedBy": null,
+        "attemptsExecuted": 20,
+        "selectedAttempt": 2,
+        "rejectedAttempts": 20,
+        "rejectionReasons": {
+          "phonemeTarget": 0,
+          "letterLength": 20,
+          "warmup": 3
+        },
+        "criteria": {
+          "maxAttempts": 20,
+          "warmupAttempts": 3,
+          "relaxedLetterPenalty": 0.5
+        },
+        "selected": {
+          "syllables": 1,
+          "phonemes": 1,
+          "letters": 2,
+          "score": {
+            "phonemeDistance": 0,
+            "letterPenalty": 1,
+            "total": 1
+          }
+        },
+        "proposedLengths": [
+          {
+            "syllables": 1,
+            "phonemes": 1,
+            "letters": 1,
+            "count": 9
+          },
+          {
+            "syllables": 1,
+            "phonemes": 1,
+            "letters": 2,
+            "count": 11
+          }
+        ],
+        "prunedLengths": []
+      },
+      "stages": [
+        {
+          "name": "engineDraws",
+          "before": [],
+          "after": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": []
+            }
+          ]
+        },
+        {
+          "name": "generateSyllables",
+          "before": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": []
+            }
+          ],
+          "after": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": []
+            }
+          ]
+        },
+        {
+          "name": "repairClusters",
+          "before": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": []
+            }
+          ],
+          "after": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": []
+            }
+          ]
+        },
+        {
+          "name": "repairFinalCoda",
+          "before": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": []
+            }
+          ],
+          "after": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": []
+            }
+          ]
+        },
+        {
+          "name": "repairClusterShape",
+          "before": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": []
+            }
+          ],
+          "after": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": []
+            }
+          ]
+        },
+        {
+          "name": "repairHAfterBackVowel",
+          "before": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": []
+            }
+          ],
+          "after": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": []
+            }
+          ]
+        },
+        {
+          "name": "applyStress",
+          "before": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": []
+            }
+          ],
+          "after": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ]
+        },
+        {
+          "name": "repairStressedNuclei",
+          "before": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ],
+          "after": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ]
+        },
+        {
+          "name": "repairNucleusWordPositions",
+          "before": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ],
+          "after": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ]
+        },
+        {
+          "name": "generateWrittenForm",
+          "before": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ],
+          "after": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ]
+        },
+        {
+          "name": "generatePronunciation",
+          "before": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ],
+          "after": [
+            {
+              "onset": [],
+              "nucleus": [
+                "i:"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ]
+        }
+      ]
+    },
+    "3-relaxed": {
+      "drawIndex": 92,
+      "spelling": "bay",
+      "selection": {
+        "status": "accepted",
+        "acceptedBy": "relaxed",
+        "attemptsExecuted": 4,
+        "selectedAttempt": 3,
+        "rejectedAttempts": 3,
+        "rejectionReasons": {
+          "phonemeTarget": 0,
+          "letterLength": 1,
+          "warmup": 3
+        },
+        "criteria": {
+          "maxAttempts": 20,
+          "warmupAttempts": 3,
+          "relaxedLetterPenalty": 0.5
+        },
+        "selected": {
+          "syllables": 1,
+          "phonemes": 2,
+          "letters": 3,
+          "score": {
+            "phonemeDistance": 0,
+            "letterPenalty": 0.5,
+            "total": 0.5
+          }
+        },
+        "proposedLengths": [
+          {
+            "syllables": 1,
+            "phonemes": 2,
+            "letters": 3,
+            "count": 3
+          },
+          {
+            "syllables": 1,
+            "phonemes": 2,
+            "letters": 2,
+            "count": 1
+          }
+        ],
+        "prunedLengths": []
+      },
+      "stages": [
+        {
+          "name": "engineDraws",
+          "before": [],
+          "after": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": []
+            }
+          ]
+        },
+        {
+          "name": "generateSyllables",
+          "before": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": []
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": []
+            }
+          ]
+        },
+        {
+          "name": "repairClusters",
+          "before": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": []
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": []
+            }
+          ]
+        },
+        {
+          "name": "repairFinalCoda",
+          "before": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": []
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": []
+            }
+          ]
+        },
+        {
+          "name": "repairClusterShape",
+          "before": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": []
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": []
+            }
+          ]
+        },
+        {
+          "name": "repairHAfterBackVowel",
+          "before": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": []
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": []
+            }
+          ]
+        },
+        {
+          "name": "applyStress",
+          "before": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": []
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ]
+        },
+        {
+          "name": "repairStressedNuclei",
+          "before": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ]
+        },
+        {
+          "name": "repairNucleusWordPositions",
+          "before": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ]
+        },
+        {
+          "name": "generateWrittenForm",
+          "before": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ]
+        },
+        {
+          "name": "generatePronunciation",
+          "before": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ],
+          "after": [
+            {
+              "onset": [
+                "b"
+              ],
+              "nucleus": [
+                "eɪ"
+              ],
+              "coda": [],
+              "stress": "ˈ"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

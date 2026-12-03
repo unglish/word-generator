@@ -1,0 +1,39 @@
+
+ RUN  v3.2.4 <checkout>
+
+ ❯ evaluation/quality/calibration-561-raisedPeak.test.ts (1 test | 1 failed) 22229ms
+   × keeps short bare lexicon monosyllables within the fitted and ordinary CMU spelling bounds 22229ms
+     → two letters (564/10645): expected 0.05298262094880225 to be less than or equal to 0.011729501664190442
+     → three letters (0/10645): expected 0 to be greater than or equal to 0.04440006818217036
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evaluation/quality/calibration-561-raisedPeak.test.ts > keeps short bare lexicon monosyllables within the fitted and ordinary CMU spelling bounds
+AssertionError: two letters (564/10645): expected 0.05298262094880225 to be less than or equal to 0.011729501664190442
+ ❯ evaluation/quality/calibration-561-raisedPeak.test.ts:55:31
+     53|     const label = `${bin.label} (${count}/${generated.length})`;
+     54|     expect.soft(share, label).toBeGreaterThanOrEqual(bin.fitted - samp…
+     55|     expect.soft(share, label).toBeLessThanOrEqual(reference + sampling…
+       |                               ^
+     56|   }
+     57| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  evaluation/quality/calibration-561-raisedPeak.test.ts > keeps short bare lexicon monosyllables within the fitted and ordinary CMU spelling bounds
+AssertionError: three letters (0/10645): expected 0 to be greater than or equal to 0.04440006818217036
+ ❯ evaluation/quality/calibration-561-raisedPeak.test.ts:54:31
+     52|     const share = count / generated.length;
+     53|     const label = `${bin.label} (${count}/${generated.length})`;
+     54|     expect.soft(share, label).toBeGreaterThanOrEqual(bin.fitted - samp…
+       |                               ^
+     55|     expect.soft(share, label).toBeLessThanOrEqual(reference + sampling…
+     56|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  14:16:35
+   Duration  23.27s (transform 632ms, setup 0ms, collect 741ms, tests 22.23s, environment 0ms, prepare 89ms)
