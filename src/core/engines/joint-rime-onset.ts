@@ -77,7 +77,7 @@ type CodaChoices = [Phoneme[], number][];
 type RimesByNucleus = Map<string, CodaChoices>;
 
 /** Resolve table outcomes once, using the configured inventory and mode-specific final codas. */
-function prepareRimes(
+export function prepareRimes(
   rules: FittedRules,
   config: JointRimeOnsetConfig,
   pos: FittedPos,
@@ -103,7 +103,7 @@ function prepareRimes(
   return { byNucleus, audit };
 }
 
-function drawCodaForNucleus(
+export function drawCodaForNucleus(
   rimes: ReturnType<typeof prepareRimes>,
   onset: Phoneme[],
   nucleus: Phoneme[],

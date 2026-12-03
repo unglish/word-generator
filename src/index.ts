@@ -7,6 +7,7 @@ export { createGenerator, generateWord, generateWords } from "./core/generate.js
 export type { WordGenerator } from "./core/generate.js";
 export type { AffixForm, AllomorphBoundaryPhoneme, ResolvedAffix, MorphologyWrittenPart, MorphologyRealizationTrace } from "./core/morphology/realization.js";
 export type { GenerationMode, NucleusWordPositionWeights } from "./types.js";
+export type { InterludePlan } from "./core/root-engine.js";
 export type { LexicalForm } from "./types.js";
 export {
   DEFAULT_ROOT_REPAIRS,
@@ -66,6 +67,7 @@ export type {
   OrthographyTrace,
   OrthographySource,
   RandomStreamTrace,
+  DerivedBoundaries,
 } from "./core/trace.js";
 export { TraceCollector } from "./core/trace.js";
 

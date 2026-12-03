@@ -9,7 +9,7 @@ import { registerRootEngine } from "../core/engines/registry.js";
 
 /** Gaps a mora engine would need before G6 can express Japanese-like roots. */
 export const MORA_ENGINE_GAPS = [
-  "mora plans (plan type is still SyllableShapePlan)",
+  "mora-count plans",
   "geminates across syllables",
   "pitch accent (Syllable.stress is only ˈ/ˌ)",
 ] as const;

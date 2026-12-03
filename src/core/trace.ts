@@ -1,6 +1,7 @@
 import type { SpellingBudgetOutcome } from "./spelling-coverage-types.js";
 import type { BaseSpellingTrace } from "./base-spelling.js";
 import type { Syllable, SyllableShapePlan } from "../types.js";
+import type { InterludePlan } from "./root-engine.js";
 import type { AcceptanceCriteria, AttemptScore } from "./length-semantics.js";
 import type { MorphologyRealizationTrace } from "./morphology/realization.js";
 import type { StressWeightTrace } from "./syllable-weight.js";
@@ -427,6 +428,13 @@ export interface RandomStreamTrace {
   key: string;
 }
 
+export interface DerivedBoundaries {
+  /** Full sound sequence drawn before stress and structural repairs. */
+  sounds: string[];
+  /** Number of consonants kept on the left at each medial division. */
+  codaLengths: number[];
+}
+
 export interface WordTrace {
   /** Absent in historical traces. */
   random?: RandomStreamTrace;
@@ -443,6 +451,10 @@ export interface WordTrace {
   targetPhonemeCount?: number;
   /** Planned onset/coda counts for each generated root syllable. */
   syllablePlans?: SyllableShapePlan[];
+  /** Shape requested by a sound-first engine, with unsplit medial consonant counts. */
+  interludePlan?: InterludePlan;
+  /** The selected attempt's boundary decision on the original sounds. */
+  derivedBoundaries?: DerivedBoundaries;
   /** Root retries actually executed (0 = first try); use selection for outcome and selected index. */
   attempts: number;
   /** Absent in historical traces and manually assembled collector snapshots. */
@@ -485,6 +497,13 @@ export function traceStage<T>(trace: TraceCollector | undefined, name: string, w
 }
 
 export class TraceCollector {
+  interludePlan?: InterludePlan;
+  private derivedBoundaries?: DerivedBoundaries;
+
+  recordDerivedBoundaries(boundaries: DerivedBoundaries): void {
+    this.derivedBoundaries = boundaries;
+  }
+
   baseSpelling?: BaseSpellingTrace;
   stressWeight?: StressWeightTrace;
   spellingBudgets?: SpellingBudgetOutcome[];
@@ -564,6 +583,8 @@ export class TraceCollector {
       syllableCount: this.syllableCount,
       targetPhonemeCount: this.targetPhonemeCount,
       syllablePlans: this.syllablePlans,
+      ...(this.interludePlan && { interludePlan: this.interludePlan }),
+      ...(this.derivedBoundaries && { derivedBoundaries: this.derivedBoundaries }),
       attempts: this.selection ? this.selection.attemptsExecuted - 1 : this.attempts,
       selection: this.selection,
       morphology: this.morphologyTrace,

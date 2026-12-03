@@ -84,7 +84,7 @@ interface RootTargets {
   edges: RootEdgeLengths;
 }
 
-interface RootEngine {
+interface SyllableRootEngine {
   readonly id: string;
   /**
    * Optional interior planner. Default: the shared planner (today's
@@ -94,6 +94,20 @@ interface RootEngine {
   /** Returns the root's lexical form: targets.syllables syllables, stressed and repaired. */
   buildRoot(plans: readonly SyllableShapePlan[], input: RootBuildInput): Syllable[];
 }
+
+interface InterludePlan {
+  initialOnsetLength: number;
+  interludeLengths: readonly number[];
+  finalCodaLength: number;
+}
+
+interface InterludeRootEngine {
+  readonly id: string;
+  planInterludes(targets: RootTargets, rand: RNG): InterludePlan;
+  buildFromInterludes(plan: InterludePlan, input: RootBuildInput): Syllable[];
+}
+
+type RootEngine = SyllableRootEngine | InterludeRootEngine;
 
 interface RootBuildInput {
   mode: GenerationMode;
@@ -130,9 +144,9 @@ type RootEngineFactory = (rules: VarietyRules) => RootEngine;
   weights, its post-vowel glide multiplier and its root-final coda tables, or
   a fitted engine's data file.
 
-The pipeline treats a plan as opaque. It passes the plan to the engine and
-records it in the trace; the only check it makes is the plan's length. So
-widening the plan type at G6 is a mechanical change.
+The pipeline passes the plan to its corresponding builder and records it in the
+selected attempt's trace. It checks for one slot per syllable in a positional
+plan or one gap per pair of successive nuclei in an interlude plan.
 
 ## Decisions
 
@@ -195,7 +209,8 @@ and codas from the chosen vowel. The following variety rules still apply.
   syllables. The attempt loop measures the phoneme count and scores it, as it
   already does (`generate.ts:1033`). The planned onset and coda lengths are
   guidance: `adjustBoundary` already trims codas below plan.
-- **One plan type.** `SyllableShapePlan` stays the only plan type until G6.
+- **Sound-first planning.** The #588 experiment draws an `InterludePlan` and
+  derives medial boundaries from the selected sounds before stress.
 
 Today's plan and targets cover strict CV (Hawaiian), heavy clusters (Georgian)
 and syllabic consonants. They don't fit:
