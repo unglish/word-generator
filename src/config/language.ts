@@ -606,6 +606,22 @@ export interface DoublingRealization {
   to: string;
   reading: GraphemeReading;
   allowInCodaCluster?: boolean;
+  /** Restrict this correspondence to the medial closure pass after root selection. */
+  scope?: "medial-closure";
+}
+
+export interface MedialClosureSpelling {
+  phoneme: string;
+  from: readonly string[];
+  /** Explicit profile override. Omit to require a matching sound-specific realization. */
+  to?: string;
+  /** Complete run of vowel letters at the start of the following nucleus spelling. */
+  beforeVowelLetters?: readonly string[];
+  /** Require a consonant letter in the root after that vowel-letter run. */
+  requireFollowingConsonant?: boolean;
+  /** Final vowel whose complete spelling permits a closure under suppressBeforeTense. */
+  allowBeforeTenseFinal?: { phoneme: string; spellings: readonly string[] };
+  probability: MedialOnsetDoubling["probability"];
 }
 
 export interface MedialOnsetDoubling {
@@ -618,15 +634,7 @@ export interface MedialOnsetDoubling {
   /** Alternative consonant spellings that mark the preceding vowel as short. */
   closureSpellings?: {
     nucleusSpellings: Readonly<Record<string, string>>;
-    forms: readonly {
-      phoneme: string;
-      from: readonly string[];
-      /** Omit to reuse the allowed, single-phone doubling realization for this source. */
-      to?: string;
-      /** The leading letter of the following nucleus, retained by that vowel. */
-      before?: string;
-      probability: MedialOnsetDoubling["probability"];
-    }[];
+    forms: readonly MedialClosureSpelling[];
   };
 }
 
@@ -643,7 +651,7 @@ export interface DoublingConfig {
   probability: number;
   /** Max doubled consonants per word. */
   maxPerWord: number;
-  /** IPA sounds that never double. */
+  /** Sounds or source letters excluded from ordinary doubling, including a reused ordinary realization. */
   neverDouble: string[];
   /** Word-final doubling restricted to these sounds only. */
   finalDoublingOnly?: string[];
@@ -655,7 +663,9 @@ export interface DoublingConfig {
   unstressedModifier?: number;
   /** Add root-internal opportunities for explicit realizations when the left vowel supplies the stress cue. */
   medialOnset?: MedialOnsetDoubling;
-  /** Sound-specific support. An empty list permits no expansions; omission uses legacy behavior.
+  /** Sound-specific support for ordinary doubling and inherited medial closures.
+   * An empty list disables both. Explicit medial closure replacements are independent.
+   * Omission uses legacy doubling.
    * When spreading English config to use legacy overrides, set realizations: undefined.
    */
   realizations?: readonly DoublingRealization[];
@@ -1693,6 +1703,14 @@ function validateVowelSpellings(spellings: Readonly<Record<string, string>>, pat
   }
 }
 
+function isSpellingList(value: unknown, pattern: RegExp): boolean {
+  if (!Array.isArray(value) || value.length === 0) return false;
+  for (const form of value) {
+    if (typeof form !== "string" || !pattern.test(form)) return false;
+  }
+  return true;
+}
+
 function validateMedialOnset(policy: MedialOnsetDoubling): void {
   const path = "doubling.medialOnset";
   for (const length of ["two", "three", "longer"] as const) {
@@ -1711,14 +1729,17 @@ function validateMedialOnset(policy: MedialOnsetDoubling): void {
   for (const form of closure.forms) {
     if (typeof form?.phoneme !== "string" || !form.phoneme ||
         (form.to !== undefined && (typeof form.to !== "string" || !/^[a-z]+$/.test(form.to))) ||
-        !Array.isArray(form.from) || !form.from.length ||
-        (form.before !== undefined && !VOWEL_LETTERS.has(form.before))) {
+        !isSpellingList(form.from, /^[a-z]+$/) ||
+        (form.beforeVowelLetters !== undefined && !isSpellingList(form.beforeVowelLetters, /^[aeiouy]+$/)) ||
+        (form.requireFollowingConsonant !== undefined && typeof form.requireFollowingConsonant !== "boolean") ||
+        (form.allowBeforeTenseFinal !== undefined &&
+          (typeof form.allowBeforeTenseFinal?.phoneme !== "string" || !form.allowBeforeTenseFinal.phoneme ||
+           !isSpellingList(form.allowBeforeTenseFinal.spellings, /^[a-z]+$/)))) {
       throw new Error(`Invalid ${path} closure spelling`);
     }
     for (const from of form.from) {
       const key = JSON.stringify([form.phoneme, from]);
-      if (typeof from !== "string" || !/^[a-z]+$/.test(from) ||
-          (form.to !== undefined && form.to.length <= from.length) || sources.has(key)) {
+      if ((form.to !== undefined && form.to.length <= from.length) || sources.has(key)) {
         throw new Error(`Invalid or duplicate ${path} closure spelling source`);
       }
       sources.add(key);

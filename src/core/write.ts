@@ -1931,9 +1931,7 @@ export function createWrittenFormGenerator(
         position === "nucleus" ? () => nucleusRime(flattenedPhonemes, phonemeIndex, following) : undefined,
       );
       const selected = selectByFrequency(weights, rand, tracing);
-      const doublingTraceInfo: DoublingTraceInfo | undefined = context.trace
-        ? { attempted: false }
-        : undefined;
+      const doublingTraceInfo: DoublingTraceInfo | undefined = tracing ? { attempted: false } : undefined;
       const doublingSlot: DoublingSlot = {
         ...boundaryContext.doubling,
         form: selected.form,
@@ -1948,6 +1946,7 @@ export function createWrittenFormGenerator(
         rand,
         doublingTraceInfo,
       );
+      if (doublingCtx.rolled) baseSpelling.recordDoublingRoll(phonemeIndex);
       prefix = advanceGraphemePrefix(
         prefix,
         position,
@@ -2012,14 +2011,12 @@ export function createWrittenFormGenerator(
             fallback,
             preferenceRelaxed,
           },
-          doubling: doublingTraceInfo
-            ? {
-              attempted: doublingTraceInfo.attempted,
-              reason: doublingTraceInfo.reason,
-              probability: doublingTraceInfo.probability,
-              result: doublingTraceInfo.result,
-            }
-            : undefined,
+          doubling: doublingTraceInfo && {
+            attempted: doublingTraceInfo.attempted,
+            reason: doublingTraceInfo.reason,
+            probability: doublingTraceInfo.probability,
+            result: doublingTraceInfo.result,
+          },
         });
       }
       currentSyllable.push(emitted);

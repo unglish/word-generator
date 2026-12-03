@@ -199,6 +199,20 @@ describe("exact base-spelling provenance", () => {
     expect(on.edits).toHaveLength(2);
   });
 
+  it.each([false, true])("retains the owner of new closure letters with history %s", retainHistory => {
+    const phones = ["dʒ", "ɛ"].map((sound, id) => ({
+      id, part: "root" as const, syllableIndex: 1, segment: id === 0 ? "onset" as const : "nucleus" as const,
+      segmentIndex: 0, soundAtSpelling: sound,
+    }));
+    const state = new BaseSpelling(phones, retainHistory);
+    state.appendChoice(0, "j", "j");
+    state.appendChoice(1, "e", "e");
+    const unit = state.current().units[0];
+    state.respellSelection(0, unit, "dg", "medialClosureSpelling");
+    expect([0, 1, 2].map(i => state.letterSource(i)?.soundAtSpelling)).toEqual(["dʒ", "dʒ", "ɛ"]);
+    expect(() => state.respellSelection(0, unit, "dg", "medialClosureSpelling")).toThrow(/changed selection/);
+  });
+
   it("labels each edit with the phase its call site passes, in any order", () => {
     const phones = [0, 1].map(id => ({ id, part: "root" as const, syllableIndex: id, segment: "nucleus" as const, segmentIndex: 0, soundAtSpelling: "a" }));
     const state = new BaseSpelling(phones, true);

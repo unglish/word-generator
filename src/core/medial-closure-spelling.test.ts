@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../index.js";
 import { findExample, searchSeeds } from "../test-support/find-example.js";
+import { withStageDraws } from "../test-support/stage-stream-probe.js";
 import type { Word } from "../types.js";
+import { scoreLetterLength } from "./length-semantics.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 
 const options = { mode: "lexicon", syllableCount: 2, morphology: false } as const;
-const rule = "medialOnsetDoubling";
+const rule = "medialClosureSpelling";
 const doubling = englishConfig.doubling!;
 const medialOnset = doubling.medialOnset!;
 const closure = medialOnset.closureSpellings!;
@@ -66,20 +68,92 @@ describe("medial closure spelling after root selection", () => {
   });
 
   it.each([
-    { restriction: "no doubling realizations", policy: { ...doubling, realizations: [] } },
-    { restriction: "k in neverDouble", policy: { ...doubling, neverDouble: [...doubling.neverDouble, "k"] } },
-  ])("keeps medial k single when the English profile inherits closure spellings with $restriction", ({ policy }) => {
-    const english = findExample(candidate => closureSelection(candidate, "k")?.selected === "k",
-      { property: "a medial k expanded through the English ck realization", options, firstSeed: 44, limit: 1_000 });
-    const choice = closureSelection(english.word, "k")!;
-    expect(choice.letterRespelled?.form).toBe("ck");
+    { sound: "k", from: "k", to: "ck", firstSeed: 44 },
+    { sound: "tʃ", from: "ch", to: "tch", firstSeed: 2_145 },
+    { sound: "dʒ", from: "j", to: "dg", firstSeed: 20_255 },
+  ])("an empty realization list disables the inherited English $from → $to closure", ({ sound, from, to, firstSeed }) => {
+    const english = findExample(word => closureSelection(word, sound)?.selected === from,
+      { property: `a medial ${from} expanded to ${to}`, options, firstSeed, limit: 3_000 });
+    const choice = closureSelection(english.word, sound)!;
+    const disabled = { ...doubling, realizations: [] };
+    const inherited = createGenerator({ ...englishConfig, doubling: disabled });
+    const withoutClosure = createGenerator({ ...englishConfig, doubling: { ...disabled, medialOnset: ordinaryOnsets } });
+    const after = withStageDraws(() => inherited.generateWord(english.options));
+    const before = withStageDraws(() => withoutClosure.generateWord(english.options));
 
-    const restricted = createGenerator({ ...englishConfig, doubling: policy }).generateWord(english.options);
-    expect(restricted.trace!.graphemeSelections[choice.index]).toMatchObject({ phoneme: "k", selected: "k", emitted: "k" });
-    expect(restricted.trace!.graphemeSelections[choice.index].letterRespelled).toBeUndefined();
-    expect(restricted.written).toEqual(control.generateWord(english.options).written);
-    expect(restricted.lexical).toEqual(english.word.lexical);
+    expect(choice.letterRespelled?.form).toBe(to);
+    expect(after.value.trace!.graphemeSelections[choice.index]).toMatchObject({ phoneme: sound, selected: from, emitted: from });
+    expect(after.value.trace!.graphemeSelections[choice.index].letterRespelled).toBeUndefined();
+    expect(after).toEqual(before);
+  });
+
+  it("honors neverDouble for an inherited k → ck realization", () => {
+    const english = findExample(word => closureSelection(word, "k")?.selected === "k",
+      { property: "a medial k expanded to ck", options, firstSeed: 44, limit: 1_000 });
+    const choice = closureSelection(english.word, "k")!;
+    const restricted = createGenerator({ ...englishConfig, doubling: {
+      ...doubling, neverDouble: [...doubling.neverDouble, "k"],
+    } }).generateWord(english.options);
+    const retained = restricted.trace!.graphemeSelections[choice.index];
+    expect(retained).toMatchObject({ phoneme: "k", selected: "k", emitted: "k" });
+    expect(retained.letterRespelled).toBeUndefined();
     expect(restricted.pronunciation).toBe(english.word.pronunciation);
+  });
+
+  it("a failed selection-time roll for ck consumes the slot's only roll", () => {
+    const before = findExample(word => word.trace!.graphemeSelections.some(choice =>
+      choice.position === "onset" && choice.syllableIndex === 1 && choice.phoneme === "k" &&
+      choice.doubling?.reason === "roll-failed"), {
+      generator: control, property: "a medial k whose selection-time roll failed", firstSeed: 1_901, limit: 3_000,
+      options: { mode: "lexicon", morphology: false },
+    });
+    const choice = before.word.trace!.graphemeSelections.find(entry =>
+      entry.position === "onset" && entry.syllableIndex === 1 && entry.phoneme === "k")!;
+    expect(choice.doubling).toMatchObject({ attempted: true, reason: "roll-failed" });
+    const beforeDraws = withStageDraws(() => control.generateWord(before.options)).draws;
+    const after = withStageDraws(() => generateWord(before.options));
+    expect(after.value.trace!.graphemeSelections[choice.index].letterRespelled).toBeUndefined();
+    expect(after.value.written).toEqual(before.word.written);
+    expect(after.draws).toEqual(beforeDraws);
+    expect(generateWord({ ...before.options, trace: false }).written).toEqual(before.word.written);
+  });
+
+  it.each([0, 100])("a spelling across two phone owners leaves the quota available with an s → st rule at %i%%", chance => {
+    const english = findExample(word => !!closureSelection(word, "k") && word.written.clean.endsWith("st") &&
+      word.trace!.graphemeSelections.slice(-2).map(choice => choice.phoneme).join(" ") === "s t",
+    { property: "a root with a medial ck and a final /s t/ cluster", options, firstSeed: 7_336, limit: 12_000 });
+    const owners = english.word.trace!.orthography!.chars.slice(-2);
+    expect(owners.map(owner => owner.char)).toEqual(["s", "t"]);
+    expect(owners[0].unitId).not.toBe(owners[1].unitId);
+    const profile = createGenerator({ ...englishConfig, doubling: { ...doubling, medialOnset: {
+      ...medialOnset, closureSpellings: { ...closure, forms: [
+        ...closure.forms, { phoneme: "s", from: ["s"], to: "st", probability: { two: chance, three: chance, longer: chance } },
+      ] },
+    } } });
+    const changed = profile.generateWord(english.options);
+    expect(closureSelection(changed, "k")?.letterRespelled?.form).toBe("ck");
+    expect(changed).toEqual(english.word);
+  });
+
+  it("charges both written pairs when a custom closure spells one phone with two doubles", () => {
+    const policy = { ...medialOnset, consonants: [], closureSpellings: { ...closure, forms: [
+      { phoneme: "tʃ", from: ["ch"], to: "tthh", probability: { two: 100, three: 100, longer: 100 } },
+    ] } };
+    const profile = (maxPerWord: number) => createGenerator({
+      ...englishConfig,
+      syllableStructure: { ...englishConfig.syllableStructure, letterLengthTargets: undefined, letterLengthRelaxedAfter: undefined },
+      writtenFormConstraints: undefined,
+      doubling: { ...doubling, medialOnset: policy, maxPerWord },
+    });
+    const expanded = findExample(word => !!closureSelection(word, "tʃ"),
+      { generator: profile(2), options, property: "an intact ch expanded into two doubled pairs", firstSeed: 820, limit: 2_000 });
+    const edit = expanded.word.trace!.baseSpelling!.edits.find(entry => entry.rule === rule)!;
+    const single = profile(1).generateWord(expanded.options);
+    expect(edit).toMatchObject({ before: "ch", after: "tthh" });
+    expect(single.written.clean).toBe(expanded.word.written.clean.slice(0, edit.start) + "ch" +
+      expanded.word.written.clean.slice(edit.start + edit.after.length));
+    expect(closureSelection(single, "tʃ")).toBeUndefined();
+    expect(single.pronunciation).toBe(expanded.word.pronunciation);
   });
 
   it("supports a closure spelling in a profile with no ordinary doubling realizations", () => {
@@ -110,6 +184,15 @@ describe("medial closure spelling after root selection", () => {
     { problem: "a string instead of a list of source graphemes", value: {
       ...closure, forms: [{ phoneme: "tʃ", from: "ch", to: "tch", probability: { two: 75, three: 75, longer: 75 } }],
     } },
+    { problem: "a consonant in the following vowel run", value: {
+      ...closure, forms: [{ ...closure.forms[0], beforeVowelLetters: ["er"] }],
+    } },
+    { problem: "an empty list of final tense vowel spellings", value: {
+      ...closure, forms: [{ ...closure.forms[0], allowBeforeTenseFinal: { phoneme: "i:", spellings: [] } }],
+    } },
+    { problem: "a string instead of a following-consonant flag", value: {
+      ...closure, forms: [{ ...closure.forms[0], requireFollowingConsonant: "true" }],
+    } },
   ])("rejects a closure configuration with $problem at generator creation", ({ value }) => {
     const fromJson = value as unknown as typeof closure;
     expect(() => createGenerator({ ...englishConfig, doubling: {
@@ -139,6 +222,30 @@ describe("medial closure spelling after root selection", () => {
     expect(example.word.pronunciation).toBe(before.pronunciation);
   });
 
+  it("reserves the doubling introduced by attaching a vowel suffix", () => {
+    const raisedLimit = createGenerator({ ...englishConfig, doubling: { ...doubling, maxPerWord: 2 } });
+    const expanded = findExample(word => {
+      const root = word.trace!.morphology?.realization?.emittedParts?.find(part => part.role === "root");
+      return !!closureSelection(word, "tʃ") && !!root?.text.endsWith("nn") && word.trace!.baseSpelling!.surface.endsWith("n") &&
+        !word.trace!.baseSpelling!.surface.endsWith("nn");
+    }, { generator: raisedLimit, property: "a tch root whose final n doubles at the suffix join", firstSeed: 16_329,
+      limit: 12_000, options: { mode: "lexicon", morphology: true } });
+    const normal = generateWord(expanded.options);
+    const parts = expanded.word.trace!.morphology!.realization!.emittedParts!;
+    const beforeParts = normal.trace!.morphology!.realization!.emittedParts!;
+    const edit = expanded.word.trace!.baseSpelling!.edits.find(entry => entry.rule === rule)!;
+    const beforeRoot = beforeParts.find(part => part.role === "root")!.text;
+    const choice = closureSelection(expanded.word, "tʃ")!;
+
+    expect(normal.trace!.graphemeSelections[choice.index]).toMatchObject({ phoneme: "tʃ", selected: "ch", emitted: "ch" });
+    expect(normal.trace!.graphemeSelections[choice.index].letterRespelled).toBeUndefined();
+    expect(beforeRoot.slice(edit.start, edit.start + 2)).toBe("ch");
+    expect(parts.find(part => part.role === "root")!.text).toBe(beforeRoot.slice(0, edit.start) + "tch" + beforeRoot.slice(edit.start + 2));
+    expect(parts.filter(part => part.role !== "root")).toEqual(beforeParts.filter(part => part.role !== "root"));
+    expect(normal.trace!.selection).toEqual(expanded.word.trace!.selection);
+    expect(normal.pronunciation).toBe(expanded.word.pronunciation);
+  });
+
   it("keeps an existing ck for /k/ and leaves its original selection evidence intact", () => {
     const before = findExample(candidate => candidate.trace!.graphemeSelections.some(choice =>
       choice.syllableIndex === 1 && choice.position === "onset" && choice.phoneme === "k" && choice.emitted === "ck"),
@@ -153,27 +260,34 @@ describe("medial closure spelling after root selection", () => {
     { kind: "unstressed", firstSeed: 10_000 }, { kind: "long", firstSeed: 0 },
   ])("preserves the original medial spelling when the preceding vowel is $kind", ({ kind, firstSeed }) => {
     const short = closure.nucleusSpellings;
+    const always = createGenerator({ ...englishConfig, doubling: { ...doubling, medialOnset: {
+      ...medialOnset, closureSpellings: { ...closure, forms: closure.forms.filter(form => form.phoneme === "tʃ")
+        .map(form => ({ ...form, probability: { two: 100, three: 100, longer: 100 } })) },
+    } } });
     const before = findExample(candidate => {
       const root = candidate.lexical!.root;
       const left = root[0];
       const onset = candidate.trace!.graphemeSelections.find(choice => choice.position === "onset" && choice.syllableIndex === 1);
-      if (left.coda.length || root[1].onset.length !== 1 || root[1].nucleus[0].tense ||
-          onset?.phoneme !== "tʃ" || onset.emitted !== "ch" || ![6, 7].includes(candidate.written.clean.length)) return false;
+      const length = candidate.written.clean.length;
+      const targets = englishConfig.syllableStructure.letterLengthTargets;
+      if (left.coda.length || root[1].onset.length !== 1 || root[1].nucleus[0].tense || left.nucleus[0].reduced ||
+          onset?.phoneme !== "tʃ" || onset.emitted !== "ch" ||
+          scoreLetterLength(length, root.length, targets) !== scoreLetterLength(length + 1, root.length, targets)) return false;
       const vowelForm = candidate.trace!.graphemeSelections[onset.index - 1].emitted;
       return vowelForm.length === 1 && (kind === "unstressed"
         ? left.stress === undefined && short[left.nucleus[0].sound] === vowelForm
         : !!left.stress && left.nucleus[0].tense === true && !short[left.nucleus[0].sound]);
     }, { property: `medial ch after a single written ${kind} vowel`, options, generator: control, firstSeed, limit: 5_000 });
-    const after = generateWord(before.options);
-    expect(after.written).toEqual(before.word.written);
-    expect(after.trace?.baseSpelling?.edits).toEqual(before.word.trace?.baseSpelling?.edits);
+    const after = withStageDraws(() => always.generateWord(before.options));
+    const baseline = withStageDraws(() => control.generateWord(before.options));
+    expect(after).toEqual(baseline);
   });
 
   it("keeps the selected spelling of /dʒ/ before an i vowel spelling", () => {
     const beforeI = createGenerator({ ...englishConfig, doubling: { ...doubling, medialOnset: {
       ...medialOnset,
       closureSpellings: { ...closure, forms: closure.forms.map(form =>
-        form.phoneme === "dʒ" ? { ...form, before: "i" } : form) },
+        form.phoneme === "dʒ" ? { ...form, beforeVowelLetters: ["i"] } : form) },
     } } });
     const example = findExample(candidate => !!closureSelection(candidate, "dʒ"), {
       generator: beforeI, property: "a medial dg if the profile requests it before i", options, limit: 12_000,

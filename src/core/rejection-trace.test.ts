@@ -99,7 +99,7 @@ describe("complete rejection accounting", () => {
       // Selection scores the root; only words without attached affixes share its lengths.
       if (!trace.morphology || trace.morphology.template === "bare") {
         const addedLetters = trace.baseSpelling?.edits
-          .filter(edit => edit.rule === "medialOnsetDoubling")
+          .filter(edit => edit.rule === "medialOnsetDoubling" || edit.rule === "medialClosureSpelling")
           .reduce((total, edit) => total + edit.after.length - edit.before.length, 0) ?? 0;
         expect(selected).toMatchObject({
           syllables: word.syllables.length,

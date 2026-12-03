@@ -96,6 +96,8 @@ export class BaseSpelling {
   private cells: SpellingCell[] = [];
   private units: SpellingUnit[] = [];
   private readonly certificates: SpellingCoverageCertificate[] = [];
+  private doublingRolls?: Set<number>;
+  private respellingOwners?: Map<number, number>;
   private nextCellId = 0;
   private nextEditId = 0;
   private readonly edits?: SpellingEdit[];
@@ -138,6 +140,30 @@ export class BaseSpelling {
 
   get length(): number {
     return this.cells.length;
+  }
+
+  recordDoublingRoll(choiceId: number): void {
+    (this.doublingRolls ??= new Set()).add(choiceId);
+  }
+
+  hadDoublingRoll(choiceId: number): boolean {
+    return this.doublingRolls?.has(choiceId) ?? false;
+  }
+
+  /** The caller can respell a whole selection only while its original cells are intact. */
+  intactSelectionAt(index: number): SpellingUnit | undefined {
+    const origin = this.cells[index]?.origin;
+    if (origin?.kind !== "selection" || origin.offset !== 0) return;
+    const unit = this.units[origin.unitId];
+    if (unit.sourceCellIds.every((id, offset) => this.cells[index + offset]?.id === id)) return unit;
+  }
+
+  respellSelection(start: number, unit: SpellingUnit, form: string, rule: string): void {
+    if (this.intactSelectionAt(start) !== unit) throw new Error("Cannot respell a changed selection");
+    if (unit.afterDoubling === form) return;
+    const editId = this.nextEditId;
+    this.edit("word", start, unit.sourceCellIds.length, form, rule);
+    (this.respellingOwners ??= new Map()).set(editId, unit.id);
   }
 
   edit(
@@ -243,15 +269,18 @@ export class BaseSpelling {
   }
 
   /**
-   * The phone whose spelling supplied the live letter at `index`: the cell's own
-   * unit, or for a rewritten cell the only source unit whose spelling contains
-   * that letter (magic-e's `iec` → `ice` keeps `c` traceable to /k/). Undefined
-   * when no single unit can be named.
+   * A selected or explicitly respelled letter keeps its phone. For a general
+   * rewrite, look for the sole source spelling containing the letter (magic-e's
+   * `iec` → `ice` keeps `c` traceable to /k/).
    */
   letterSource(index: number): SpellingPhone | undefined {
     const cell = this.cells[index];
     if (!cell) return undefined;
     const { origin } = cell;
+    if (origin.kind === "rewrite") {
+      const known = this.respellingOwners?.get(origin.editId);
+      if (known !== undefined) return this.phones[this.units[known].choiceId];
+    }
     const unitIds = origin.kind !== "rewrite"
       ? [origin.unitId]
       : origin.sourceUnitIds.filter((id) => this.units[id].afterDoubling.includes(cell.text));

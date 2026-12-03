@@ -32,7 +32,7 @@ function hasEdit(word: Word, editRule: string): boolean {
 }
 
 function isOrdinaryMedialDouble(selection: GraphemeTrace): boolean {
-  return selection.letterRespelled?.rule === rule && medialOnsetPolicy().consonants.includes(selection.phoneme);
+  return selection.letterRespelled?.rule === rule;
 }
 
 function isHardCRepair(word: Word): boolean {
@@ -161,6 +161,9 @@ describe("root-internal consonant doubling (#517)", () => {
 
   it("preserves lexical roots, selection and other stages' draws over a continuous stream", () => {
     const legacy = createGenerator(legacyEnglishConfig());
+    const ordinary = createGenerator({ ...englishConfig, doubling: {
+      ...englishDoubling(), medialOnset: { ...medialOnsetPolicy(), closureSpellings: undefined },
+    } });
     const oldRand = createSeededRng(20261124);
     const newRand = createSeededRng(20261124);
     let visibleDoubles = 0;
@@ -168,7 +171,7 @@ describe("root-internal consonant doubling (#517)", () => {
     for (let i = 0; i < 1_000; i++) {
       const { value: before, draws: legacyDraws } = withStageDraws(() =>
         legacy.generateWord({ rand: oldRand, mode: "lexicon", trace: true }));
-      const { value: after, draws } = withStageDraws(() => generateWord({ rand: newRand, mode: "lexicon", trace: true }));
+      const { value: after, draws } = withStageDraws(() => ordinary.generateWord({ rand: newRand, mode: "lexicon", trace: true }));
       // The policy draws only from finalize_root_spelling, which the legacy config never reads.
       expect(stageCount(legacyDraws, "finalize_root_spelling"), `word ${i}`).toBe(0);
       expect(withoutStage(draws, "finalize_root_spelling"), `word ${i}`).toEqual(legacyDraws);
