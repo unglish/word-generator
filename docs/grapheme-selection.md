@@ -518,6 +518,8 @@ with one exception for /k/ and /tʃ/ before root-final /i:/ written `y` (*lucky*
 
 These are probabilities for an eligible position that has reached the late
 spelling pass. A position that already drew for doubling keeps that decision.
+If a custom closure targets the same onset as ordinary medial doubling,
+the ordinary rule's roll settles that onset.
 
 | Closure | Two-syllable root | Three-syllable root | Longer root |
 | --- | ---: | ---: | ---: |

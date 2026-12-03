@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../index.js";
 import { findExample, searchSeeds } from "../test-support/find-example.js";
-import { withStageDraws } from "../test-support/stage-stream-probe.js";
+import { stageCount, withStageDraws } from "../test-support/stage-stream-probe.js";
 import type { Word } from "../types.js";
 import { scoreLetterLength } from "./length-semantics.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
@@ -116,6 +116,23 @@ describe("medial closure spelling after root selection", () => {
     expect(after.value.written).toEqual(before.word.written);
     expect(after.draws).toEqual(beforeDraws);
     expect(generateWord({ ...before.options, trace: false }).written).toEqual(before.word.written);
+  });
+
+  it("keeps the ordinary medial roll when a custom closure targets the same onset", () => {
+    const generator = createGenerator({ ...englishConfig, doubling: { ...doubling, medialOnset: {
+      ...medialOnset, closureSpellings: { nucleusSpellings: medialOnset.nucleusSpellings, forms: [
+        { phoneme: "m", from: ["m"], to: "mm", probability: { two: 100, three: 100, longer: 100 } },
+      ] },
+    } } });
+    const input = { ...options, seed: 238, trace: true };
+    const before = withStageDraws(() => control.generateWord(input));
+    const after = withStageDraws(() => generator.generateWord(input));
+
+    expect(before.value.written.clean).toBe("fumich");
+    expect(stageCount(before.draws, "finalize_root_spelling")).toBe(1);
+    expect(after.value.written).toEqual(before.value.written);
+    expect(after.draws).toEqual(before.draws);
+    expect(generator.generateWord({ ...input, trace: false }).written).toEqual(before.value.written);
   });
 
   it.each([0, 100])("a spelling across two phone owners leaves the quota available with an s → st rule at %i%%", chance => {

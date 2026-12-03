@@ -188,6 +188,7 @@ export function createMedialOnsetDoubler(config: LanguageConfig) {
             scoreLetterLength(before.length + to.length - from.length, root.length, targets)) continue;
         used ??= Math.max(spent, closureQuota(baseSpelling));
         if (used >= doubling.maxPerWord) break;
+        baseSpelling.recordDoublingRoll(unit.choiceId);
         if (context.rand() * 100 >= form.probability[length]) continue;
 
         const after = replaceSpelling(before, start, from.length, to);
