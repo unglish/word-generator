@@ -27,8 +27,26 @@ interface Window {
   /** The canonical cut licenses a window; its two halves are never drawn separately. */
   coda: Phoneme[];
   onset: Phoneme[];
+  outcome: string;
+  internal: number;
+  final: number;
 }
 type Choices = [Window, number][];
+type Destination = "internal" | "final";
+
+/** Witten–Bell interpolation: T distinct observed outcomes give the pooled
+ * distribution T pseudo-observations alongside the N positional observations. */
+function conditionOnDestination(choices: Choices, destination: Destination): Choices {
+  const observed = new Set<string>();
+  let pooledTotal = 0;
+  for (const [window, weight] of choices) {
+    if (window[destination] > 0) observed.add(window.outcome);
+    pooledTotal += weight;
+  }
+  if (!observed.size) return choices;
+  const priorScale = observed.size / pooledTotal;
+  return choices.map(([window, weight]) => [window, window[destination] + priorScale * weight]);
+}
 
 export function prepareWindows(rules: VarietyRules, transitions: readonly SoundFirstTransition[], auditedOnsets: ReadonlySet<string>) {
   const { tables } = rules;
@@ -40,7 +58,7 @@ export function prepareWindows(rules: VarietyRules, transitions: readonly SoundF
   const exact = new Map<string, Choices>();
   const pooled = new Map<number, Choices>();
   const lengthCounts = new Map<number, number>();
-  const runs = new Map<string, Omit<Window, "rightVowel"> | null>();
+  const runs = new Map<string, Pick<Window, "consonants" | "coda" | "onset"> | null>();
   const preserve = tables.config.rootRepetition?.preserveCodaInitials;
   const preserved = preserve && new Set(preserve);
 
@@ -71,12 +89,13 @@ export function prepareWindows(rules: VarietyRules, transitions: readonly SoundF
       && isNucleusCompatibleWithFollowingOnset(left, window.coda, window.onset, rimes.followingOnset);
   }
 
-  for (const { leftVowel, consonants, rightVowel, weight } of transitions) {
+  for (const { leftVowel, consonants, rightVowel, weight, internalWeight, finalWeight } of transitions) {
     const next = nuclei.get(rightVowel);
     const resolved = resolveRun(consonants);
     if (!next || !resolved || !nuclei.has(leftVowel)
       || !isNucleusCompatibleWithOnset(rightVowel, resolved.onset, rimes.onsetRime)) continue;
-    const window = { ...resolved, rightVowel: next };
+    const window = { ...resolved, rightVowel: next, outcome: [...consonants, rightVowel].join(" "),
+      internal: internalWeight, final: finalWeight };
     if (!allowsLeft(leftVowel, window)) continue;
     const length = consonants.length;
     const key = leftVowel + "/" + length;
@@ -89,9 +108,9 @@ export function prepareWindows(rules: VarietyRules, transitions: readonly SoundF
 
   const lengths = [...lengthCounts.keys()].sort((a, b) => a - b);
   const available = new Map<string, Choices>();
-  function options(left: string, precedingOnset: Phoneme[], length: number): Choices {
+  function options(left: string, precedingOnset: Phoneme[], length: number, destination?: Destination): Choices {
     const excluded = excludedAfterOnset(precedingOnset, "coda", rimes.onsetRime);
-    const key = [left, excluded ? precedingOnset.at(-1)!.sound : "", length].join("/");
+    const key = [left, excluded ? precedingOnset.at(-1)!.sound : "", length, destination].join("/");
     const cached = available.get(key);
     if (cached) return cached;
     const lengthsByDistance = [...lengths].sort((a, b) => Math.abs(a - length) - Math.abs(b - length));
@@ -105,6 +124,7 @@ export function prepareWindows(rules: VarietyRules, transitions: readonly SoundF
           && !window.coda.some(p => excluded?.has(p.sound)));
       }
       if (choices.length) {
+        if (destination) choices = conditionOnDestination(choices, destination);
         available.set(key, choices);
         return choices;
       }
@@ -115,8 +135,8 @@ export function prepareWindows(rules: VarietyRules, transitions: readonly SoundF
   return {
     lengthWeights: [...lengthCounts],
     draw(left: string, precedingOnset: Phoneme[], length: number, repeatedVowel: boolean,
-      repetition: RootRepetitionPolicy | undefined, rand: RNG): Window {
-      let choices = options(left, precedingOnset, length);
+      repetition: RootRepetitionPolicy | undefined, rand: RNG, destination?: Destination): Window {
+      let choices = options(left, precedingOnset, length, destination);
       const penalty = matchingCodaPenalty(repetition, precedingOnset);
       if (penalty) choices = weightMatchingCoda(choices, w => w.coda[0]?.sound ?? "", penalty, preserved);
       if (repeatedVowel && repetition?.tripleNucleusMultiplier !== undefined) {

@@ -1,57 +1,69 @@
 /**
- * From the repository root, fetch archive/pr-574 and archive/issue-587, then run
- * node --import tsx evaluation/corpus/build-sound-first-data.ts [--out path]
+ * From the repository root, fetch archive/pr-568, then run
+ * node --import tsx evaluation/corpus/build-sound-first-data.ts [--out path] [--positions-out path]
  *
- * E2 counted each entire vowel-to-vowel window in the flat audited pronunciation,
- * once per retained surface. #587 froze the onset inventory observed initially in
- * at least three distinct audited stems (plus empty). The two populations have
- * different weights. Medial onset/rime counts and supplied splits are unused.
+ * Every window in the flat mapped pronunciation casts one vote per retained
+ * surface. For roots with at least three nuclei, record whether its right vowel
+ * is internal or final. Count word-initial onsets once per distinct audited stem.
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { gunzipSync } from "node:zlib";
-import { LEGACY_ENGLISH_IDENTITIES } from "../../src/phonology/identity.js";
-import type { FitRawCounts } from "./fit-tables.js";
+import { fitIdentity, type MappedRootRow } from "./fit-tables.js";
+import { CMU_ROOT_SYLLABIFICATION_V1 } from "./syllabified-reference.js";
 
-function readArchive(ref: string, sha256: string): string {
-  const bytes = execFileSync("git", ["show", ref]);
-  const text = ref.endsWith(".gz") ? gunzipSync(bytes).toString("utf8") : bytes.toString("utf8");
-  if (createHash("sha256").update(text).digest("hex") !== sha256) {
-    throw new Error(`Archived input failed its SHA-256 check: ${ref}`);
-  }
-  return text;
-}
-
-const counts: FitRawCounts = JSON.parse(readArchive(
-  "archive/pr-574:evaluation/experiments/e2-vowel-neighbor-fit/counts-surface.json.gz",
-  "26250b52492d0f6cf14920db98ff6d8e6552438c971b3c5f825ad00a690fc306",
-));
-const sourceOnsets: string[] = JSON.parse(readArchive(
-  "archive/issue-587:evaluation/experiments/issue-587/audited-onsets.json",
-  "13e7ae0617996a6dcdca562b0641db953b9eda99a9be8567232e8224a4021004",
-));
-
-const consonants = new Map(LEGACY_ENGLISH_IDENTITIES
-  .filter(phone => phone.kind === "consonant")
-  .map(phone => [phone.legacyArpabet, phone.sound]));
-const auditedOnsets = sourceOnsets.map(onset => onset && onset.split(" ").map(code => {
-  const sound = consonants.get(code);
-  if (sound === undefined) throw new Error(`Unknown onset consonant: ${code}`);
-  return sound;
-}).join(" ")).sort();
-
-const weights = new Map<string, number>();
-for (const [event, weight] of Object.entries(counts.neighbor.interlude.counts)) {
-  const match = /^[012]>[012]\|(\S+) \[([^\]]*)\] (\S+)$/.exec(event);
-  if (!match) throw new Error(`Unrecognized E2 vowel-to-vowel event: ${event}`);
-  const [, leftVowel, consonantRun, rightVowel] = match;
-  const window = [leftVowel, consonantRun, rightVowel].filter(Boolean).join(" ");
-  weights.set(window, (weights.get(window) ?? 0) + weight);
-}
-const transitions = Object.fromEntries([...weights].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
 const { values } = parseArgs({ options: {
   out: { type: "string", default: "src/core/engines/data/sound-first-v1.json" },
+  "positions-out": { type: "string" },
 } });
-await writeFile(values.out, JSON.stringify({ auditedOnsets, transitions }, null, 2) + "\n");
+const source = "archive/pr-568:evaluation/experiments/x5-syllabified-root-reference/run/mapped-roots.jsonl.gz";
+const roots = gunzipSync(execFileSync("git", ["show", source], { maxBuffer: 8 * 1024 * 1024 }));
+const sha256 = (data: Buffer | string) => createHash("sha256").update(data).digest("hex");
+if (sha256(roots) !== "11370761540835f9f9deccb7bc0d6c27903d2c1ff28e36bea2a899a8da7d0308") {
+  throw new Error(`Archived input failed its SHA-256 check: ${source}`);
+}
+const initialOnsets = new Map<string, number>();
+const pooled = new Map<string, number>();
+const internal = new Map<string, number>();
+const final = new Map<string, number>();
+function add(counts: Map<string, number>, key: string, weight: number) {
+  counts.set(key, (counts.get(key) ?? 0) + weight);
+}
+
+for (const line of roots.toString("utf8").trimEnd().split("\n")) {
+  const { phones, surfaces }: Pick<MappedRootRow, "phones" | "surfaces"> = JSON.parse(line);
+  const sounds = phones.map(phone => {
+    const id = fitIdentity(phone);
+    if (id === null) throw new Error(`Unmapped audited phone: ${phone.raw}`);
+    return id;
+  });
+  const nuclei = phones.flatMap((phone, index) => phone.kind === "vowel" ? [index] : []);
+  if (!nuclei.length) throw new Error("Expected a vowel in each audited pronunciation");
+  add(initialOnsets, sounds.slice(0, nuclei[0]).join(" "), 1);
+  for (let i = 1; i < nuclei.length; i++) {
+    const window = sounds.slice(nuclei[i - 1], nuclei[i] + 1).join(" ");
+    add(pooled, window, surfaces.length);
+    if (nuclei.length >= 3) add(i === nuclei.length - 1 ? final : internal, window, surfaces.length);
+  }
+}
+
+function sorted(counts: ReadonlyMap<string, number>) {
+  return Object.fromEntries([...counts].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+}
+const { minimum } = CMU_ROOT_SYLLABIFICATION_V1.onsetSupport;
+const auditedOnsets = [...initialOnsets].filter(([onset, count]) => !onset || count >= minimum).map(([onset]) => onset).sort();
+const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
+const original = json({ auditedOnsets, transitions: sorted(pooled) });
+// Prove the new extraction reproduces the original E2 / #587 control byte for byte.
+if (sha256(original) !== "688ceb2653287f7d8bbef453670d0121bb2de8356e298eeaa018ae1ee80b37a6") {
+  throw new Error("Audited input failed to reproduce the original pooled sound-first bundle");
+}
+const positionsOut = values["positions-out"] ?? join(dirname(values.out), "sound-first-positions-v1.json");
+if (resolve(values.out) === resolve(positionsOut)) {
+  throw new Error("The pooled and positional tables need different output paths");
+}
+await writeFile(values.out, original);
+await writeFile(positionsOut, json({ internal: sorted(internal), final: sorted(final) }));
