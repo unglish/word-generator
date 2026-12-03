@@ -68,9 +68,12 @@
 - `doubling.medialOnset.closureSpellings.forms` lists rules of the exported
   `MedialClosureSpelling` type. A `DoublingRealization` with
   `scope: "medial-closure"` supplies a spelling only after root selection (#586).
-  Omit `closureSpellings` to keep ordinary doubling alone. Remove a matching
-  realization to disable one inherited correspondence, or set `realizations: []`
-  to disable them all. A custom rule can supply its own replacement with `to`.
+  Omit `closureSpellings` to keep ordinary doubling alone, or remove a rule
+  from `closureSpellings.forms` to disable just that closure. English uses
+  the same /k/ realizations for ordinary and medial `ck`, so removing either
+  entry disables both uses for its source letter. Setting `realizations: []`
+  disables ordinary doubling and all inherited closures. A custom closure
+  can still supply its own replacement with `to`.
 - `LanguageConfig.rootRepairs` selects which structural repairs run on a root
   and in what order. Omitting it preserves the historical English sequence on
   both engines. Use `[]` to skip the pre-stress structural repairs.

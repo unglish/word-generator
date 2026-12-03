@@ -514,7 +514,7 @@ rule the following vowel-letter group must be `e` or `eo`, with another
 consonant letter in the root. This permits `er` as in *badger* and keeps
 `ea` spellings like *pageant*. The guard before tense vowels still applies,
 with one exception for /k/ and /tʃ/ before root-final /i:/ written `y` (*lucky*,
-*itchy*).
+*itchy*). A lax /ɪ/ spelled `y` can also qualify inside a root.
 
 The closure pass draws from the selected attempt's `finalize_root_spelling`
 stream at the probabilities below. A position that already drew for
@@ -525,8 +525,8 @@ the ordinary rule's roll settles that onset.
 | Closure | Following vowel letters | Two syllables | Three syllables | Four or more |
 | --- | --- | ---: | ---: | ---: |
 | `ck` | `a` | 15% | 15% | 15% |
-| `ck` | `e`, `i`, `u`, final `y` | 100% | 100% | 100% |
-| `tch` | `e`, `i`, `u`, final `y` | 88% | 88% | 88% |
+| `ck` | `e`, `i`, `u`, `y` | 100% | 100% | 100% |
+| `tch` | `e`, `i`, `u`, `y` | 88% | 88% | 88% |
 | `dg` | `e` or `eo`, then a consonant letter | 69% | 40% | 0% |
 
 The table uses the complete run of vowel letters belonging to the next
@@ -546,11 +546,14 @@ the selection that supplied its letters. The hyphenated form keeps the
 root's generated syllable boundaries, so the consonant stays in its onset.
 
 A custom profile can omit `doubling.medialOnset.closureSpellings` to keep
-ordinary medial doubling alone. English resolves each closure from its
-sound-specific `doubling.realizations` entry. An empty list therefore
-disables every inherited closure. Removing just the /tʃ/ entry disables
-`tch`; putting /k/ in `neverDouble` also disables its ordinary `ck`
-correspondence. A custom closure with an explicit `to` supplies its own
+ordinary doubling alone, or remove a rule from `closureSpellings.forms` to
+disable just that closure. English resolves each closure from a sound-specific
+`doubling.realizations` entry. Removing the /tʃ/ entry disables the `tch`
+closure. The /k/ entries serve both ordinary doubling and medial `ck`.
+Removing either disables both uses for its source letter. Adding /k/ to
+`neverDouble` prevents either source letter from expanding through these
+rules. An empty realization list disables ordinary doubling and every
+inherited closure. A custom closure with an explicit `to` supplies its own
 correspondence and can operate with an empty realization list. Use
 `beforeVowelLetters` to admit specific following vowel spellings and
 `probabilityByVowelLetters` to override the root-length rate for any
