@@ -1,0 +1,1240 @@
+{
+  "words": {
+    "lexicon-bare": 50000,
+    "lexicon-default": 50000,
+    "monosyllables-bare": 50000,
+    "text-default": 50000
+  },
+  "checksIdentical": [
+    "lexical",
+    "surface_syllables",
+    "pronunciation",
+    "root_selection",
+    "selected_attempt",
+    "stream_key",
+    "morphology_template",
+    "structural_trace_and_plan",
+    "selected_graphemes"
+  ],
+  "changedWords": 492,
+  "differences": {},
+  "coverage": [
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "ck",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "c": 75,
+        "ck": 17,
+        "k": 24,
+        "ch": 4
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "ck",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "c": 53,
+        "ck": 48,
+        "k": 15,
+        "ch": 4
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "dge",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "j": 44,
+        "g": 12
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "dge",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "j": 43,
+        "g": 11,
+        "dg": 2
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "ck",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "c": 55,
+        "k": 24,
+        "ck": 18,
+        "ch": 2
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "ck",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "c": 46,
+        "ck": 29,
+        "k": 22,
+        "ch": 2
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "ck",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "c": 184,
+        "k": 67,
+        "ck": 47,
+        "ch": 10
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "ck",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "ck": 100,
+        "c": 141,
+        "k": 57,
+        "ch": 10
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "tch",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "ch": 12
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "tch",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "ch": 11,
+        "tch": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "dge",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "j": 26,
+        "g": 5
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "dge",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "j": 23,
+        "dg": 4,
+        "g": 4
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "tch",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "ch": 98,
+        "tu": 1
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "tch",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "tch": 30,
+        "ch": 68,
+        "tu": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "tch",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "ch": 56
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "tch",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "ch": 37,
+        "tch": 19
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "tch",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "ch": 59,
+        "tu": 1
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "tch",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "ch": 38,
+        "tch": 21,
+        "tu": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "dge",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "j": 41,
+        "g": 10
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "dge",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "j": 39,
+        "g": 9,
+        "dg": 3
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "ck",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "k": 8,
+        "c": 13,
+        "ck": 4,
+        "ch": 1
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "ck",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "k": 4,
+        "c": 11,
+        "ck": 10,
+        "ch": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "dge",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "j": 11,
+        "g": 4
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "dge",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "j": 10,
+        "g": 4,
+        "dg": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "dge",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "g": 27,
+        "j": 66
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "dge",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "g": 24,
+        "j": 64,
+        "dg": 5
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "ck",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "c": 14,
+        "k": 6
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "ck",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "ck": 8,
+        "c": 9,
+        "k": 3
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "dge",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "j": 1
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "dge",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "j": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "ck",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "ck": 7,
+        "c": 13,
+        "k": 2
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "ck",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "ck": 9,
+        "c": 12,
+        "k": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "tch",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "ch": 4
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "tch",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "ch": 2,
+        "tch": 2
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-bare",
+      "target": "tch",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "ch": 3
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-bare",
+      "target": "tch",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "tch": 1,
+        "ch": 2
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "ck",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "ck": 23,
+        "c": 74,
+        "k": 31,
+        "ch": 9
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "ck",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "ck": 38,
+        "k": 30,
+        "c": 60,
+        "ch": 9
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "tch",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "ch": 63
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "tch",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "ch": 43,
+        "tch": 20
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "dge",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "j": 48,
+        "g": 12
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "dge",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "j": 48,
+        "g": 11,
+        "dg": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "dge",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "j": 79,
+        "g": 15
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "dge",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "dg": 5,
+        "j": 74,
+        "g": 15
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "tch",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "ch": 85
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "tch",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "tch": 30,
+        "ch": 55
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "ck",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "c": 189,
+        "k": 69,
+        "ck": 56,
+        "ch": 18
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "ck",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "c": 152,
+        "ck": 108,
+        "k": 54,
+        "ch": 18
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "tch",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "ch": 60
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "tch",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "tch": 18,
+        "ch": 42
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "ck",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "c": 53,
+        "k": 20,
+        "ck": 22,
+        "ch": 2
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "ck",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "c": 47,
+        "ck": 36,
+        "k": 12,
+        "ch": 2
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "dge",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "j": 19,
+        "g": 5
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "dge",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "j": 18,
+        "g": 5,
+        "dg": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "ck",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "c": 25,
+        "k": 7,
+        "ck": 3,
+        "ch": 1
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "ck",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "c": 21,
+        "k": 6,
+        "ck": 8,
+        "ch": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "tch",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "ch": 15
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "tch",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "tch": 6,
+        "ch": 9
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "dge",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "j": 7,
+        "g": 4
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "dge",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "j": 6,
+        "g": 4,
+        "dg": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "ck",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "c": 10,
+        "k": 4,
+        "ck": 1,
+        "ch": 1
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "ck",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "c": 7,
+        "k": 2,
+        "ck": 6,
+        "ch": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "dge",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "j": 45,
+        "g": 11
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "dge",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "j": 40,
+        "g": 10,
+        "dg": 6
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "tch",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "ch": 2
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "tch",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "tch": 1,
+        "ch": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "ck",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "c": 13,
+        "ch": 1,
+        "k": 7
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "ck",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "c": 7,
+        "ch": 1,
+        "k": 5,
+        "ck": 8
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "tch",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "ch": 4
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "tch",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "ch": 4
+      }
+    },
+    {
+      "side": "before",
+      "profile": "lexicon-default",
+      "target": "dge",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "j": 1
+      }
+    },
+    {
+      "side": "after",
+      "profile": "lexicon-default",
+      "target": "dge",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "j": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "tch",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "ch": 20
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "tch",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "ch": 13,
+        "tch": 7
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "tch",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "ch": 42
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "tch",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "ch": 20,
+        "tch": 22
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "ck",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "c": 35,
+        "k": 13,
+        "ch": 3,
+        "ck": 13
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "ck",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "c": 26,
+        "ck": 27,
+        "ch": 3,
+        "k": 8
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "ck",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "ck": 30,
+        "c": 86,
+        "k": 41,
+        "ch": 4
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "ck",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "ck": 62,
+        "c": 70,
+        "k": 25,
+        "ch": 4
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "dge",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "j": 29,
+        "g": 8
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "dge",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "j": 24,
+        "g": 8,
+        "dg": 5
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "dge",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "g": 15,
+        "j": 44
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "dge",
+      "phone": "ɪ",
+      "nucleusLetters": "i",
+      "forms": {
+        "g": 15,
+        "j": 43,
+        "dg": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "ck",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "k": 1,
+        "c": 4
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "ck",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "ck": 1,
+        "c": 4
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "tch",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "ch": 15
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "tch",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "tch": 6,
+        "ch": 9
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "ck",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "c": 31,
+        "k": 15,
+        "ck": 11
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "ck",
+      "phone": "ɛ",
+      "nucleusLetters": "e",
+      "forms": {
+        "c": 25,
+        "k": 12,
+        "ck": 20
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "tch",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "ch": 2
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "tch",
+      "phone": "ʊ",
+      "nucleusLetters": "u",
+      "forms": {
+        "ch": 2
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "dge",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "j": 20,
+        "g": 3
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "dge",
+      "phone": "æ",
+      "nucleusLetters": "a",
+      "forms": {
+        "j": 19,
+        "g": 3,
+        "dg": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "dge",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "j": 8,
+        "g": 1
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "dge",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "j": 7,
+        "dg": 1,
+        "g": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "tch",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "ch": 3
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "tch",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "ch": 3
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "ck",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "c": 5,
+        "k": 6,
+        "ck": 1
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "ck",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "c": 5,
+        "ck": 4,
+        "k": 3
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "dge",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "g": 2,
+        "j": 6
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "dge",
+      "phone": "ʌ",
+      "nucleusLetters": "u",
+      "forms": {
+        "g": 2,
+        "j": 5,
+        "dg": 1
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "ck",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "ch": 1,
+        "c": 4,
+        "ck": 1,
+        "k": 2
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "ck",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "ch": 1,
+        "c": 3,
+        "ck": 2,
+        "k": 2
+      }
+    },
+    {
+      "side": "before",
+      "profile": "text-default",
+      "target": "tch",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "ch": 2
+      }
+    },
+    {
+      "side": "after",
+      "profile": "text-default",
+      "target": "tch",
+      "phone": "ɑ",
+      "nucleusLetters": "o",
+      "forms": {
+        "ch": 2
+      }
+    }
+  ]
+}

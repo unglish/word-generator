@@ -1,0 +1,50 @@
+{
+  "lexicon-bare": {
+    "before": {
+      "uniqueSpellings": 43886,
+      "letters": 337584,
+      "trigramJSDbits": 0.18214432250383158
+    },
+    "after": {
+      "uniqueSpellings": 43890,
+      "letters": 337784,
+      "trigramJSDbits": 0.18182950565997377
+    }
+  },
+  "lexicon-default": {
+    "before": {
+      "uniqueSpellings": 47797,
+      "letters": 391521,
+      "trigramJSDbits": 0.13994290909398777
+    },
+    "after": {
+      "uniqueSpellings": 47796,
+      "letters": 391709,
+      "trigramJSDbits": 0.1395989561435374
+    }
+  },
+  "monosyllables-bare": {
+    "before": {
+      "uniqueSpellings": 13193,
+      "letters": 218390,
+      "trigramJSDbits": 0.3372002240156718
+    },
+    "after": {
+      "uniqueSpellings": 13193,
+      "letters": 218390,
+      "trigramJSDbits": 0.3372002240156718
+    }
+  },
+  "text-default": {
+    "before": {
+      "uniqueSpellings": 37681,
+      "letters": 335918,
+      "trigramJSDbits": 0.14566372053442853
+    },
+    "after": {
+      "uniqueSpellings": 37683,
+      "letters": 336022,
+      "trigramJSDbits": 0.14554212287795518
+    }
+  }
+}

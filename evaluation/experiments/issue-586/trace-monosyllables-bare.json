@@ -1,0 +1,9 @@
+{
+  "draws": 50000,
+  "fullPayloadMatches": 50000,
+  "changedWords": 0,
+  "fieldDifferences": {},
+  "equivalentSpellingsWithTraceDifferences": 0,
+  "examples": {},
+  "changedFieldsOutOfScope": {}
+}

@@ -1,0 +1,15 @@
+{
+  "draws": 50000,
+  "fullPayloadMatches": 49800,
+  "changedWords": 200,
+  "fieldDifferences": {
+    "graphemeSelections": 200,
+    "orthography": 200,
+    "repairs": 200,
+    "baseSpelling": 200,
+    "summary": 200
+  },
+  "equivalentSpellingsWithTraceDifferences": 0,
+  "examples": {},
+  "changedFieldsOutOfScope": {}
+}

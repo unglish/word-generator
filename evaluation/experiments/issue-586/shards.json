@@ -1,0 +1,122 @@
+[
+  {
+    "file": "lexicon-bare-1304238451.jsonl.gz",
+    "draws": 10000,
+    "before": "f5417bdfb6c8a8109410c708a34be2293842dab978c05a2a88f435e87213a878",
+    "after": "7804b882e3989acbbfa997f21e227deb87f781748e6662678acf96b093d410de"
+  },
+  {
+    "file": "lexicon-bare-1498885173.jsonl.gz",
+    "draws": 10000,
+    "before": "b7fc0f6d4d8b8a7dab163df9d2275328a12c626cd06ea510d7b82170ef6b33d0",
+    "after": "820102f2c30346d3651dd4bc4e1d0339dce9665fb7c10ab82b346b33157a2655"
+  },
+  {
+    "file": "lexicon-bare-1696751198.jsonl.gz",
+    "draws": 10000,
+    "before": "36eabcb4ad33e7bc88d12388cd65d8cf4afd748c2b6838d21e3e68c7dd2ea056",
+    "after": "627390f18d13adafb3f6be20fcd7b1cd1cf5e4acbe3183e20df776aa4a2369bf"
+  },
+  {
+    "file": "lexicon-bare-2380207674.jsonl.gz",
+    "draws": 10000,
+    "before": "ccbfd553131983ba98a2f892e282a4a657036a9ecb1c444b3cbbc85f44e011aa",
+    "after": "5aaa5a3b156e44dcba860606e819b24db3cbff0b4e83c9e657036210657321e6"
+  },
+  {
+    "file": "lexicon-bare-772709128.jsonl.gz",
+    "draws": 10000,
+    "before": "d8b7cd69c6e24000ca34d77df183e5bb71eed9365666c198018423f0d9a3cbf5",
+    "after": "7171a16f075d6b4827d3f7473b926d313e2fd6bfde3407a26cc3801a34ff41dc"
+  },
+  {
+    "file": "lexicon-default-101601885.jsonl.gz",
+    "draws": 10000,
+    "before": "43d4797caad13f9e133081f3468169921d9b3023b2c4b1c6e67eef2a1f14a26e",
+    "after": "27ee945942b61049b3451609a5bd62bdbd9d0e320d47429a59f00b9388f85a55"
+  },
+  {
+    "file": "lexicon-default-2089697863.jsonl.gz",
+    "draws": 10000,
+    "before": "e1a6d289cc1b467f9994e82dd8af2544bcde854cde2a3b2d9742673cbb12e9bd",
+    "after": "f01fd54e3f00c0d65808882364a2e797ee6aa92401cd86096a9d95f8727ceac2"
+  },
+  {
+    "file": "lexicon-default-3921817393.jsonl.gz",
+    "draws": 10000,
+    "before": "ac4c5fc2c8d605eea1aaf5d351e0d5420f21e036547c69a9c3a2c616c3e29d78",
+    "after": "19ba73636c1572401f3741fa808b8e4e3bd43c255884e9b49e9ddbb73a6f1106"
+  },
+  {
+    "file": "lexicon-default-3948943232.jsonl.gz",
+    "draws": 10000,
+    "before": "ba49565c12a3d3f35683ecd0b6e1a02ca44f70908815bb23fc6a42b2b964696e",
+    "after": "87afada1d330efc4e4e7299ce268f7850e0747439162ce230de8caa167a40b45"
+  },
+  {
+    "file": "lexicon-default-69212153.jsonl.gz",
+    "draws": 10000,
+    "before": "d5bde4a8d1c2518f6a85395709298f8210225c462ed94ddc616cc6a813ec09d7",
+    "after": "624ac2e9eaab907930747d599e165be05113a53ddfa06942b927dd99d71df151"
+  },
+  {
+    "file": "monosyllables-bare-2001884366.jsonl.gz",
+    "draws": 10000,
+    "before": "6123f6bb04180f2e08aa13259192d1bbc732f22fc9d92181a1d15ae6c85880c5",
+    "after": "6123f6bb04180f2e08aa13259192d1bbc732f22fc9d92181a1d15ae6c85880c5"
+  },
+  {
+    "file": "monosyllables-bare-2353354178.jsonl.gz",
+    "draws": 10000,
+    "before": "2b664e730bc85e4b88c610c6c76bed7e75b50b82ba89e363965b97df46716f3d",
+    "after": "2b664e730bc85e4b88c610c6c76bed7e75b50b82ba89e363965b97df46716f3d"
+  },
+  {
+    "file": "monosyllables-bare-3297327738.jsonl.gz",
+    "draws": 10000,
+    "before": "f1973d5e7d3a32b50c200fcc6c3fd3f41dac278f5c42432416e8b6bddd9a0278",
+    "after": "f1973d5e7d3a32b50c200fcc6c3fd3f41dac278f5c42432416e8b6bddd9a0278"
+  },
+  {
+    "file": "monosyllables-bare-462530651.jsonl.gz",
+    "draws": 10000,
+    "before": "2513823d8196ef0315b1f2b12c82b6090d09cfa660e9ce15c9517ea01c6d2673",
+    "after": "2513823d8196ef0315b1f2b12c82b6090d09cfa660e9ce15c9517ea01c6d2673"
+  },
+  {
+    "file": "monosyllables-bare-62358955.jsonl.gz",
+    "draws": 10000,
+    "before": "35529fd13a757f3f32aec72abe3282d4f841beec7971d4ac0de8765576550db8",
+    "after": "35529fd13a757f3f32aec72abe3282d4f841beec7971d4ac0de8765576550db8"
+  },
+  {
+    "file": "text-default-1665836705.jsonl.gz",
+    "draws": 10000,
+    "before": "64a0e92ab67e0e3978e403a16e9373838bad1bc87f167600d522027ba8af4b56",
+    "after": "06c24c6a4075c184e3c961cc82edae96baeb977d59e207424278f586dc6ef157"
+  },
+  {
+    "file": "text-default-1999736106.jsonl.gz",
+    "draws": 10000,
+    "before": "d2c859a4b7e010bade03f80ec5ada96b8201c983fd1ea7cf4c6282ec9f449f07",
+    "after": "2ef1371d3422daf26b59702ce317e7215adb84dfa1cf484f560d249055ac9796"
+  },
+  {
+    "file": "text-default-2666001996.jsonl.gz",
+    "draws": 10000,
+    "before": "574d2af757455c5105e47ce213560755e03715d4bb4c63148f7c8f37195f38f0",
+    "after": "c2a20790d11521e39dc695f8ca15fa86651fa33e438e69914a5410c891212245"
+  },
+  {
+    "file": "text-default-3562318933.jsonl.gz",
+    "draws": 10000,
+    "before": "af537057c1f9d5b54bda557e4ad6e28aff1ef9f9b003a6668bb906a4a1d6b7d2",
+    "after": "8d63ad2c23018d3a7af610888540539ad8317d228c589876c86e998868a964d6"
+  },
+  {
+    "file": "text-default-4167471042.jsonl.gz",
+    "draws": 10000,
+    "before": "90bb0312cfb0e924d884440692ec9a7c114e4e3557284a7536e708aa05783b2b",
+    "after": "88bd796043171361c7b51c08fba9397898f2f942502c0c1a6af09849de645ec0"
+  }
+]

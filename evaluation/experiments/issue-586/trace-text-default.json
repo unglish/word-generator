@@ -1,0 +1,17 @@
+{
+  "draws": 50000,
+  "fullPayloadMatches": 49896,
+  "changedWords": 104,
+  "fieldDifferences": {
+    "morphology": 51,
+    "graphemeSelections": 104,
+    "orthography": 104,
+    "repairs": 104,
+    "baseSpelling": 104,
+    "spellingBudgets": 51,
+    "summary": 104
+  },
+  "equivalentSpellingsWithTraceDifferences": 0,
+  "examples": {},
+  "changedFieldsOutOfScope": {}
+}

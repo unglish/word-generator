@@ -1,0 +1,642 @@
+{
+  "screen": "Root lexical stress (primary or secondary); open left syllable whose one vowel owns its configured single written letter; one consonant in the next onset; next nucleus owns its immediately following vowel letter. A cell with one source unit is attributed to that unit. For dge, require a nucleus-owned e immediately following the onset. Both existing and alternative forms count. Quotas, random choice, candidate length/attachment/spelling-budget checks come after this exposure screen.",
+  "coverage": [
+    {
+      "target": "ck",
+      "profile": "all",
+      "before": {
+        "positions": 1541,
+        "carryingCue": 254,
+        "forms": {
+          "c": 883,
+          "k": 347,
+          "ck": 254,
+          "ch": 57
+        }
+      },
+      "after": {
+        "positions": 1541,
+        "carryingCue": 524,
+        "forms": {
+          "c": 699,
+          "ck": 524,
+          "k": 261,
+          "ch": 57
+        }
+      }
+    },
+    {
+      "target": "ck",
+      "profile": "lexicon-bare",
+      "before": {
+        "positions": 595,
+        "carryingCue": 93,
+        "forms": {
+          "c": 354,
+          "k": 131,
+          "ck": 93,
+          "ch": 17
+        }
+      },
+      "after": {
+        "positions": 595,
+        "carryingCue": 204,
+        "forms": {
+          "c": 272,
+          "ck": 204,
+          "k": 102,
+          "ch": 17
+        }
+      }
+    },
+    {
+      "target": "ck",
+      "profile": "lexicon-default",
+      "before": {
+        "positions": 639,
+        "carryingCue": 105,
+        "forms": {
+          "ck": 105,
+          "c": 364,
+          "k": 138,
+          "ch": 32
+        }
+      },
+      "after": {
+        "positions": 639,
+        "carryingCue": 204,
+        "forms": {
+          "ck": 204,
+          "k": 109,
+          "c": 294,
+          "ch": 32
+        }
+      }
+    },
+    {
+      "target": "ck",
+      "profile": "text-default",
+      "before": {
+        "positions": 307,
+        "carryingCue": 56,
+        "forms": {
+          "c": 165,
+          "ck": 56,
+          "k": 78,
+          "ch": 8
+        }
+      },
+      "after": {
+        "positions": 307,
+        "carryingCue": 116,
+        "forms": {
+          "c": 133,
+          "ck": 116,
+          "ch": 8,
+          "k": 50
+        }
+      }
+    },
+    {
+      "target": "dge",
+      "profile": "all",
+      "before": {
+        "positions": 219,
+        "carryingCue": 0,
+        "forms": {
+          "g": 68,
+          "j": 151
+        }
+      },
+      "after": {
+        "positions": 219,
+        "carryingCue": 38,
+        "forms": {
+          "g": 60,
+          "dg": 38,
+          "j": 121
+        }
+      }
+    },
+    {
+      "target": "dge",
+      "profile": "lexicon-bare",
+      "before": {
+        "positions": 76,
+        "carryingCue": 0,
+        "forms": {
+          "g": 29,
+          "j": 47
+        }
+      },
+      "after": {
+        "positions": 76,
+        "carryingCue": 15,
+        "forms": {
+          "g": 23,
+          "dg": 15,
+          "j": 38
+        }
+      }
+    },
+    {
+      "target": "dge",
+      "profile": "lexicon-default",
+      "before": {
+        "positions": 90,
+        "carryingCue": 0,
+        "forms": {
+          "j": 68,
+          "g": 22
+        }
+      },
+      "after": {
+        "positions": 90,
+        "carryingCue": 14,
+        "forms": {
+          "dg": 14,
+          "j": 56,
+          "g": 20
+        }
+      }
+    },
+    {
+      "target": "dge",
+      "profile": "text-default",
+      "before": {
+        "positions": 53,
+        "carryingCue": 0,
+        "forms": {
+          "g": 17,
+          "j": 36
+        }
+      },
+      "after": {
+        "positions": 53,
+        "carryingCue": 9,
+        "forms": {
+          "g": 17,
+          "dg": 9,
+          "j": 27
+        }
+      }
+    },
+    {
+      "target": "tch",
+      "profile": "all",
+      "before": {
+        "positions": 547,
+        "carryingCue": 0,
+        "forms": {
+          "ch": 545,
+          "tu": 2
+        }
+      },
+      "after": {
+        "positions": 547,
+        "carryingCue": 184,
+        "forms": {
+          "ch": 361,
+          "tch": 184,
+          "tu": 2
+        }
+      }
+    },
+    {
+      "target": "tch",
+      "profile": "lexicon-bare",
+      "before": {
+        "positions": 234,
+        "carryingCue": 0,
+        "forms": {
+          "ch": 232,
+          "tu": 2
+        }
+      },
+      "after": {
+        "positions": 234,
+        "carryingCue": 74,
+        "forms": {
+          "ch": 158,
+          "tch": 74,
+          "tu": 2
+        }
+      }
+    },
+    {
+      "target": "tch",
+      "profile": "lexicon-default",
+      "before": {
+        "positions": 229,
+        "carryingCue": 0,
+        "forms": {
+          "ch": 229
+        }
+      },
+      "after": {
+        "positions": 229,
+        "carryingCue": 75,
+        "forms": {
+          "ch": 154,
+          "tch": 75
+        }
+      }
+    },
+    {
+      "target": "tch",
+      "profile": "text-default",
+      "before": {
+        "positions": 84,
+        "carryingCue": 0,
+        "forms": {
+          "ch": 84
+        }
+      },
+      "after": {
+        "positions": 84,
+        "carryingCue": 35,
+        "forms": {
+          "ch": 49,
+          "tch": 35
+        }
+      }
+    }
+  ],
+  "unchangedControls": [
+    {
+      "target": "ck",
+      "form": "c",
+      "examples": [
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 375,
+          "word": "routimbortical",
+          "ipa": "ˈraʊˌtʰɪm.bɚˌtʰɪ.kəl",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 403,
+          "word": "bicorsing",
+          "ipa": "ˈbɪ.kʰɚs.ɪŋ",
+          "template": "suffixed"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 555,
+          "word": "serrecue",
+          "ipa": "sɛˈrɛ.ku",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 751,
+          "word": "itticurdge",
+          "ipa": "ˌɪˈtɪ.kʰɚdʒ",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 812,
+          "word": "tracay",
+          "ipa": "ˈtʰræˌkʰeɪ",
+          "template": "bare"
+        }
+      ]
+    },
+    {
+      "target": "ck",
+      "form": "ch",
+      "examples": [
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 1187,
+          "word": "fichered",
+          "ipa": "ˈfɪ.kɚd",
+          "template": "suffixed"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 1790,
+          "word": "chachay",
+          "ipa": "ˈtʃæˌkʰeɪ",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 3640,
+          "word": "sichined",
+          "ipa": "ˈsɪ.kɪnd",
+          "template": "suffixed"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 4798,
+          "word": "wichayed",
+          "ipa": "ˈwɪ.kʰeɪd",
+          "template": "suffixed"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 5032,
+          "word": "puchers",
+          "ipa": "ˈpʰʌ.kɚz",
+          "template": "suffixed"
+        }
+      ]
+    },
+    {
+      "target": "ck",
+      "form": "ck",
+      "examples": [
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 6,
+          "word": "rackitorges",
+          "ipa": "ˈræ.kə.tʰɚ.dʒɪs",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 973,
+          "word": "picke",
+          "ipa": "ˈpʰɪ.kə",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 1592,
+          "word": "stickicelitan",
+          "ipa": "ˈstɪ.kə.sɛ.lɪ.tʰən",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 1729,
+          "word": "plickinnable",
+          "ipa": "ˈpʰlɪˌkʰɪn.ə.bəl",
+          "template": "suffixed"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 2741,
+          "word": "dickumbirepoy",
+          "ipa": "ˌdɪˈkʰʌm.bɪ.rɪ.pɔɪ",
+          "template": "bare"
+        }
+      ]
+    },
+    {
+      "target": "ck",
+      "form": "k",
+      "examples": [
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 254,
+          "word": "cakers",
+          "ipa": "ˈkʰæ.kɚz",
+          "template": "suffixed"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 794,
+          "word": "grakeeses",
+          "ipa": "ˈgræ.kʰi:z.ɪz",
+          "template": "suffixed"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 810,
+          "word": "ittiky",
+          "ipa": "ɪˈtʰɪ.ki:",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 1141,
+          "word": "likey",
+          "ipa": "ˈlɪ.keɪ",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 1855,
+          "word": "sarrikir",
+          "ipa": "səˈrɪ.kʰɪr",
+          "template": "bare"
+        }
+      ]
+    },
+    {
+      "target": "dge",
+      "form": "g",
+      "examples": [
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 4680,
+          "word": "flagea",
+          "ipa": "ˈflæ.dʒi:",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 5709,
+          "word": "dugeakly",
+          "ipa": "ˈdʌ.dʒi:k.li:",
+          "template": "suffixed"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 7488,
+          "word": "degeta",
+          "ipa": "ˈdɛ.dʒɛ.tʰə",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 7871,
+          "word": "magesthating",
+          "ipa": "ˌmæˈdʒɛs.θət.ɪŋ",
+          "template": "suffixed"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 2089697863,
+          "draw": 76,
+          "word": "cogeting",
+          "ipa": "ˈkʰɑ.dʒi:t.ɪŋ",
+          "template": "suffixed"
+        }
+      ]
+    },
+    {
+      "target": "dge",
+      "form": "j",
+      "examples": [
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 1418,
+          "word": "rujecizeens",
+          "ipa": "ˈrʌ.dʒɛ.sɪ.zi:nz",
+          "template": "suffixed"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 1759,
+          "word": "ajepritive",
+          "ipa": "ˈæ.dʒə.prə.tɪv",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 2126,
+          "word": "lajeles",
+          "ipa": "ˈlæ.dʒi:lz",
+          "template": "suffixed"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 2560,
+          "word": "ammejer",
+          "ipa": "əˈmɛ.dʒɚ",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 3999,
+          "word": "uncajeper",
+          "ipa": "ˌʌnˌkʰæˈdʒi:p.ɚ",
+          "template": "both"
+        }
+      ]
+    },
+    {
+      "target": "tch",
+      "form": "ch",
+      "examples": [
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 226,
+          "word": "trechupals",
+          "ipa": "ˈtʰrɛ.tʃu.pʰəlz",
+          "template": "suffixed"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 645,
+          "word": "echena",
+          "ipa": "ˈɛ.tʃə.nə",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 1183,
+          "word": "wechur",
+          "ipa": "ˈwɛ.tʃɚ",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 1186,
+          "word": "ichucaf",
+          "ipa": "ˈɪ.tʃu.kʰæf",
+          "template": "bare"
+        },
+        {
+          "profile": "lexicon-default",
+          "seed": 101601885,
+          "draw": 1362,
+          "word": "bechercated",
+          "ipa": "ˈbɛ.tʃɚˌkʰeɪt.ɪd",
+          "template": "suffixed"
+        }
+      ]
+    }
+  ],
+  "visibleEdits": [
+    {
+      "profile": "lexicon-bare",
+      "output": "ck",
+      "edits": 111
+    },
+    {
+      "profile": "lexicon-bare",
+      "output": "dg",
+      "edits": 15
+    },
+    {
+      "profile": "lexicon-bare",
+      "output": "tch",
+      "edits": 74
+    },
+    {
+      "profile": "lexicon-default",
+      "output": "ck",
+      "edits": 99
+    },
+    {
+      "profile": "lexicon-default",
+      "output": "dg",
+      "edits": 14
+    },
+    {
+      "profile": "lexicon-default",
+      "output": "tch",
+      "edits": 75
+    },
+    {
+      "profile": "text-default",
+      "output": "ck",
+      "edits": 60
+    },
+    {
+      "profile": "text-default",
+      "output": "dg",
+      "edits": 9
+    },
+    {
+      "profile": "text-default",
+      "output": "tch",
+      "edits": 35
+    }
+  ],
+  "editedWordTemplates": {
+    "bare": 365,
+    "suffixed": 101,
+    "both": 9,
+    "prefixed": 17
+  }
+}

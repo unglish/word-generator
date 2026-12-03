@@ -1,0 +1,23 @@
+{
+  "baselineCommit": "8ca7a91c308143a5c0e0354a414d1eff5ca5be7a",
+  "candidateCommit": "aace65ae4ee356076b68e335256aa8d511112124",
+  "node": "24.22.1",
+  "changedRuntimeFiles": {
+    "src/config/english.ts": {
+      "baseline": "c52f2b4d407aca0e744ac1f5be08d51573306e919b1a84eeb083e193b5967803",
+      "candidate": "e09f4f85ec69d9d44598381db28afecb84bf2de3295c26abc579db4282d17847"
+    },
+    "src/config/language.ts": {
+      "baseline": "5b12eb8428e16fd5fa9488d468182138f1b62ec26d1b1050f415b96d9e374b5e",
+      "candidate": "250bf247d7d42d4fdfcaa6e345fe75b4811786eea3d341f7bf435af401adfaf3"
+    },
+    "src/core/medial-onset-doubling.ts": {
+      "baseline": "da0ba60a98c12ef0eb5c7335553d74743996c6bbb1a850cf2d3695ba45ec6cd3",
+      "candidate": "2014be78957af11673633ec8ebce98c83c8c0e39a87f5747aa13543233e73456"
+    },
+    "src/core/orthography-trace.ts": {
+      "baseline": "2aa8d0e6aa7cfe86a14859e1ab1dba580034486735af8d390beac6c04f683241",
+      "candidate": "991c53aca3b056ea13c1bd7aff4793100bbf552a67491407f9f05cd4af8c3c4c"
+    }
+  }
+}
