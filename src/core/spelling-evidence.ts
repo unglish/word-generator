@@ -1,11 +1,35 @@
 import { spellingBoundaryContexts } from "./spelling-context.js";
 import type { LanguageConfig } from "../config/language.js";
-import type { BaseSpellingTrace, SpellingCell } from "./base-spelling.js";
+import type { BaseSpellingTrace, SpellingCell, SpellingEdit } from "./base-spelling.js";
 import { createSpellingCoveragePlanner } from "./spelling-coverage.js";
+import { createDoublingModel } from "./spelling-doubling.js";
+
+/** A closure identifies one intact selection even though it has no budget reading certificate. */
+function verifyClosureSource(
+  edit: SpellingEdit, trace: BaseSpellingTrace, declared?: (sound: string, from: string, to: string) => boolean,
+): void {
+  const source = edit.input[0]?.origin;
+  const unit = source?.kind === "selection" ? trace.units[source.unitId] : undefined;
+  const phone = unit && trace.phones[unit.choiceId];
+  if (edit.phase !== "word" || edit.rule !== "medialClosureSpelling" ||
+      !unit || phone?.segment !== "onset" || phone.syllableIndex === 0 ||
+      unit.selected !== edit.before || unit.afterDoubling !== edit.before ||
+      edit.input.length !== unit.sourceCellIds.length || edit.input.some((c, i) => c.id !== unit.sourceCellIds[i]) ||
+      edit.output.some(c => c.origin.kind !== "rewrite" || c.origin.spellingUnitId !== unit.id)) {
+    throw new Error("Invalid spelling evidence: closure must respell one complete onset selection");
+  }
+  if (declared && !declared(phone.soundAtSpelling, edit.before, edit.after)) {
+    throw new Error("Invalid spelling evidence: undeclared closure correspondence");
+  }
+}
 
 /** Exact ledger replay. V1 has no available part identity or licensed replacement capability. */
 export function createBaseSpellingEvidenceVerifier(config?: LanguageConfig) {
   const planner = config ? createSpellingCoveragePlanner(config) : undefined;
+  const model = createDoublingModel(config?.doubling);
+  const declared = config && ((sound: string, from: string, to: string) =>
+    config.doubling?.medialOnset?.closureSpellings?.forms.some(form => form.phoneme === sound &&
+      form.from.includes(from) && model.medialClosureForm(sound, from, form.to) === to) ?? false);
   return (trace: BaseSpellingTrace): { version: 1 | 2; verifiedCertificates: number } => {
     const require = (condition: unknown, message: string): void => { if (!condition) throw new Error(`Invalid spelling evidence: ${message}`); };
     const equal = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -48,6 +72,9 @@ export function createBaseSpellingEvidenceVerifier(config?: LanguageConfig) {
         require(edit.output.every(cell => cell.partId === edit.partId), "output part disagrees with edit");
       }
       const sources = [...new Set(edit.input.flatMap(cell => cell.origin.kind === "rewrite" ? cell.origin.sourceUnitIds : [cell.origin.unitId]))];
+      if (edit.output.some(cell => cell.origin.kind === "rewrite" && cell.origin.spellingUnitId !== undefined)) {
+        verifyClosureSource(edit, trace, declared);
+      }
       for (const [offset, cell] of edit.output.entries()) {
         require(!knownIds.has(cell.id) && cell.text.length === 1, "output cell identity/length"); knownIds.add(cell.id);
         if (cell.origin.kind === "licensed") {

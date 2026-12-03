@@ -86,6 +86,13 @@ Certificate-local stress, cluster flags or phone features cannot authorize a rep
 certificate checks also run without tracing; only historical edits are optional.
 Version-2 snapshots are detached from the live state.
 
+A medial closure's rewrite cells can name an exact writer source with
+`spellingUnitId`. Replay checks the complete original onset selection and,
+when a config is supplied, its declared spelling correspondence. This attribution
+carries no budget reading certificate. These cells retain
+`ownership: "unresolved"` and count toward `unresolvedCells` in both ledger
+versions.
+
 All certificate validation precedes cell mutation and ID advancement. Clean and
 hyphenated respellings project the same atomic plan. If a cross-part rewrite has
 made that projection unknown, planning refuses it. Legacy inferred orthography

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../index.js";
+import type { MedialClosureSpelling } from "../config/language.js";
 import { findExample, searchSeeds } from "../test-support/find-example.js";
 import { stageCount, withStageDraws } from "../test-support/stage-stream-probe.js";
 import type { Word } from "../types.js";
@@ -19,6 +20,15 @@ const control = createGenerator({ ...englishConfig, doubling: { ...doubling, med
 function closureSelection(word: Word, sound: string) {
   return word.trace?.graphemeSelections.find(choice =>
     choice.phoneme === sound && choice.position === "onset" && choice.letterRespelled?.rule === rule);
+}
+
+// Both quota witnesses place the target before a. Offer it every time to isolate the quota.
+function quotaFixture(sound: string, maxPerWord: number, extraForms: MedialClosureSpelling[] = []) {
+  const form = closure.forms.find(entry => entry.phoneme === sound)!;
+  const forms = [{ ...form, beforeVowelLetters: ["a"], probabilityByVowelLetters: { a: 100 } }, ...extraForms];
+  return createGenerator({ ...englishConfig, doubling: {
+    ...doubling, maxPerWord, medialOnset: { ...medialOnset, closureSpellings: { ...closure, forms } },
+  } });
 }
 
 describe("medial closure spelling after root selection", () => {
@@ -136,20 +146,17 @@ describe("medial closure spelling after root selection", () => {
   });
 
   it.each([0, 100])("a spelling across two phone owners leaves the quota available with an s → st rule at %i%%", chance => {
-    const english = findExample(word => !!closureSelection(word, "k") && word.written.clean.endsWith("st") &&
-      word.trace!.graphemeSelections.slice(-2).map(choice => choice.phoneme).join(" ") === "s t",
-    { property: "a root with a medial ck and a final /s t/ cluster", options, firstSeed: 7_336, limit: 12_000 });
-    const owners = english.word.trace!.orthography!.chars.slice(-2);
+    const input = { ...options, seed: 7_336, trace: true };
+    const before = quotaFixture("k", 1).generateWord(input);
+    const owners = before.trace!.orthography!.chars.slice(-2);
     expect(owners.map(owner => owner.char)).toEqual(["s", "t"]);
     expect(owners[0].unitId).not.toBe(owners[1].unitId);
-    const profile = createGenerator({ ...englishConfig, doubling: { ...doubling, medialOnset: {
-      ...medialOnset, closureSpellings: { ...closure, forms: [
-        ...closure.forms, { phoneme: "s", from: ["s"], to: "st", probability: { two: chance, three: chance, longer: chance } },
-      ] },
-    } } });
-    const changed = profile.generateWord(english.options);
+    const profile = quotaFixture("k", 1, [
+      { phoneme: "s", from: ["s"], to: "st", probability: { two: chance, three: chance, longer: chance } },
+    ]);
+    const changed = profile.generateWord(input);
     expect(closureSelection(changed, "k")?.letterRespelled?.form).toBe("ck");
-    expect(changed).toEqual(english.word);
+    expect(changed).toEqual(before);
   });
 
   it("charges both written pairs when a custom closure spells one phone with two doubles", () => {
@@ -204,6 +211,12 @@ describe("medial closure spelling after root selection", () => {
     { problem: "a consonant in the following vowel run", value: {
       ...closure, forms: [{ ...closure.forms[0], beforeVowelLetters: ["er"] }],
     } },
+    { problem: "a follower probability outside the percentage range", value: {
+      ...closure, forms: [{ ...closure.forms[0], probabilityByVowelLetters: { a: 101 } }],
+    } },
+    { problem: "a probability for an excluded follower", value: {
+      ...closure, forms: [{ ...closure.forms[0], beforeVowelLetters: ["e"], probabilityByVowelLetters: { a: 15 } }],
+    } },
     { problem: "an empty list of final tense vowel spellings", value: {
       ...closure, forms: [{ ...closure.forms[0], allowBeforeTenseFinal: { phoneme: "i:", spellings: [] } }],
     } },
@@ -240,27 +253,24 @@ describe("medial closure spelling after root selection", () => {
   });
 
   it("reserves the doubling introduced by attaching a vowel suffix", () => {
-    const raisedLimit = createGenerator({ ...englishConfig, doubling: { ...doubling, maxPerWord: 2 } });
-    const expanded = findExample(word => {
-      const root = word.trace!.morphology?.realization?.emittedParts?.find(part => part.role === "root");
-      return !!closureSelection(word, "tʃ") && !!root?.text.endsWith("nn") && word.trace!.baseSpelling!.surface.endsWith("n") &&
-        !word.trace!.baseSpelling!.surface.endsWith("nn");
-    }, { generator: raisedLimit, property: "a tch root whose final n doubles at the suffix join", firstSeed: 16_329,
-      limit: 12_000, options: { mode: "lexicon", morphology: true } });
-    const normal = generateWord(expanded.options);
-    const parts = expanded.word.trace!.morphology!.realization!.emittedParts!;
+    const input = { mode: "lexicon", seed: 16_329, morphology: true, trace: true } as const;
+    const expanded = quotaFixture("tʃ", 2).generateWord(input);
+    const normal = quotaFixture("tʃ", 1).generateWord(input);
+    const parts = expanded.trace!.morphology!.realization!.emittedParts!;
     const beforeParts = normal.trace!.morphology!.realization!.emittedParts!;
-    const edit = expanded.word.trace!.baseSpelling!.edits.find(entry => entry.rule === rule)!;
+    const edit = expanded.trace!.baseSpelling!.edits.find(entry => entry.rule === rule)!;
     const beforeRoot = beforeParts.find(part => part.role === "root")!.text;
-    const choice = closureSelection(expanded.word, "tʃ")!;
+    const choice = closureSelection(expanded, "tʃ")!;
 
+    expect(normal.trace!.baseSpelling!.surface).toBe("cachan");
+    expect(beforeRoot).toBe("cachann");
     expect(normal.trace!.graphemeSelections[choice.index]).toMatchObject({ phoneme: "tʃ", selected: "ch", emitted: "ch" });
     expect(normal.trace!.graphemeSelections[choice.index].letterRespelled).toBeUndefined();
     expect(beforeRoot.slice(edit.start, edit.start + 2)).toBe("ch");
     expect(parts.find(part => part.role === "root")!.text).toBe(beforeRoot.slice(0, edit.start) + "tch" + beforeRoot.slice(edit.start + 2));
     expect(parts.filter(part => part.role !== "root")).toEqual(beforeParts.filter(part => part.role !== "root"));
-    expect(normal.trace!.selection).toEqual(expanded.word.trace!.selection);
-    expect(normal.pronunciation).toBe(expanded.word.pronunciation);
+    expect(normal.trace!.selection).toEqual(expanded.trace!.selection);
+    expect(normal.pronunciation).toBe(expanded.pronunciation);
   });
 
   it("keeps an existing ck for /k/ and leaves its original selection evidence intact", () => {

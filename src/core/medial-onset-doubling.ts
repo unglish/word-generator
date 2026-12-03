@@ -3,7 +3,7 @@ import type { Syllable, WordGenerationContext } from "../types.js";
 import { isVowelChar } from "../utils/letters.js";
 import type { BaseSpelling, SpellingPhone, SpellingUnit } from "./base-spelling.js";
 import { countDoubledLetters } from "./hard-letter.js";
-import { createMedialClosureQuota } from "./medial-closure-quota.js";
+import { countOwnedDoublings } from "./medial-closure-quota.js";
 import { scoreLetterLength } from "./length-semantics.js";
 import { rewriteOrthographyTraceSurface } from "./orthography-trace.js";
 import { measureSpellingBudgets } from "./spelling-budget.js";
@@ -18,6 +18,7 @@ interface SelectedRootSpelling {
 
 type Rule = "medialOnsetDoubling" | "medialClosureSpelling";
 type ResolvedForm = MedialClosureSpelling & { to: string };
+type RootLength = keyof MedialClosureSpelling["probability"];
 
 function spellingPass(
   rule: Rule,
@@ -29,7 +30,7 @@ function spellingPass(
   for (const form of forms) {
     const sources = bySound.get(form.phoneme) ?? new Map<string, ResolvedForm>();
     for (const from of form.from) {
-      const to = form.to ?? model.medialClosureForm(form.phoneme, from);
+      const to = model.medialClosureForm(form.phoneme, from, form.to);
       if (to) sources.set(from, { ...form, to });
     }
     if (sources.size) bySound.set(form.phoneme, sources);
@@ -55,15 +56,21 @@ function replaceInHyphenated(hyphenated: string, before: string, index: number, 
 }
 
 /** A following vowel may own several letters, as in the er of badger. */
-function permitsFollower(form: ResolvedForm, written: string, start: number, owner: SpellingPhone, base: BaseSpelling): boolean {
-  if (!form.beforeVowelLetters && !form.requireFollowingConsonant) return true;
+function followerProbability(
+  form: ResolvedForm, length: RootLength, written: string, start: number, owner: SpellingPhone, base: BaseSpelling,
+): number {
+  const rate = form.probability[length];
+  const restricted = form.beforeVowelLetters || form.requireFollowingConsonant;
+  if (!restricted && !form.probabilityByVowelLetters) return rate;
   let end = start;
   while (end < written.length && isVowelChar(written[end], end, written)) {
-    if (base.letterSource(end)?.id !== owner.id) return false;
+    if (base.letterSource(end)?.id !== owner.id) return restricted ? 0 : rate;
     end++;
   }
-  return (!form.beforeVowelLetters || form.beforeVowelLetters.includes(written.slice(start, end))) &&
-    (!form.requireFollowingConsonant || end < written.length);
+  const letters = written.slice(start, end);
+  if ((form.beforeVowelLetters && !form.beforeVowelLetters.includes(letters)) ||
+      (form.requireFollowingConsonant && end === written.length)) return 0;
+  return form.probabilityByVowelLetters?.[letters] ?? rate;
 }
 
 function permitsTenseFinal(form: ResolvedForm, written: string, start: number, next: SpellingPhone, base: BaseSpelling): boolean {
@@ -73,39 +80,42 @@ function permitsTenseFinal(form: ResolvedForm, written: string, start: number, n
   return true;
 }
 
-function matchesVowelContext(
+function medialProbability(
   selected: SelectedRootSpelling, unit: SpellingUnit, start: number, form: ResolvedForm,
   pass: ReturnType<typeof spellingPass>, doubling: DoublingConfig,
-): boolean {
+): number {
   const { root, baseSpelling, context } = selected;
   const phone = baseSpelling.current().phones[unit.choiceId];
   const left = root[phone.syllableIndex - 1];
   const right = root[phone.syllableIndex];
-  if (!left.stress || left.coda.length || left.nucleus.length !== 1 || right.onset.length !== 1) return false;
+  if (!left.stress || left.coda.length || left.nucleus.length !== 1 || right.onset.length !== 1) return 0;
   const sound = left.nucleus[0];
   const vowel = pass.vowels[sound.sound];
   const written = context.word.written.clean;
   if (!vowel || written[start - 1] !== vowel || doubling.neverDoubleAfter?.includes(vowel) ||
-      (doubling.suppressAfterReduction && sound.reduced)) return false;
+      (doubling.suppressAfterReduction && sound.reduced)) return 0;
   const previous = baseSpelling.letterSource(start - 1);
-  if (previous?.id !== phone.id - 1 || baseSpelling.letterSource(start - 2)?.id === previous.id) return false;
+  if (previous?.id !== phone.id - 1 || baseSpelling.letterSource(start - 2)?.id === previous.id) return 0;
 
   const end = start + unit.selected.length;
   const next = baseSpelling.letterSource(end);
-  if (next?.id !== phone.id + 1 || next.segment !== "nucleus" || !isVowelChar(written[end], end, written) ||
-      !permitsFollower(form, written, end, next, baseSpelling)) return false;
+  if (next?.id !== phone.id + 1 || next.segment !== "nucleus" || !isVowelChar(written[end], end, written)) return 0;
   const finalIndex = (context.word.lexical?.rootSyllableStart ?? 0) + phone.syllableIndex;
   const final = context.word.syllables;
-  if (!final[finalIndex - 1]?.stress || final[finalIndex - 1].nucleus[0]?.sound !== sound.sound) return false;
+  if (!final[finalIndex - 1]?.stress || final[finalIndex - 1].nucleus[0]?.sound !== sound.sound) return 0;
   if (doubling.suppressBeforeTense && (right.nucleus[0]?.tense || final[finalIndex]?.nucleus[0]?.tense) &&
       (final[finalIndex]?.nucleus[0]?.sound !== next.soundAtSpelling ||
-       !permitsTenseFinal(form, written, end, next, baseSpelling))) return false;
+       !permitsTenseFinal(form, written, end, next, baseSpelling))) return 0;
 
-  if (pass.rule === "medialClosureSpelling") return true;
-  if (doubling.trigger === "lax-vowel" && sound.tense !== false) return false;
-  const finalOnly = doubling.finalDoublingOnly;
-  return !!(phone.syllableIndex === root.length - 1 && finalOnly?.length && !finalOnly.includes(phone.soundAtSpelling)) ||
-    (!right.stress && doubling.unstressedModifier === 0);
+  if (pass.rule === "medialOnsetDoubling") {
+    if (doubling.trigger === "lax-vowel" && sound.tense !== false) return 0;
+    const finalOnly = doubling.finalDoublingOnly;
+    const blockedByFinal = phone.syllableIndex === root.length - 1 && finalOnly?.length && !finalOnly.includes(phone.soundAtSpelling);
+    const blockedByStress = !right.stress && doubling.unstressedModifier === 0;
+    if (!blockedByFinal && !blockedByStress) return 0;
+  }
+  const length = root.length === 2 ? "two" : root.length === 3 ? "three" : "longer";
+  return followerProbability(form, length, written, end, next, baseSpelling);
 }
 
 function recordExpansion(
@@ -146,9 +156,6 @@ export function createMedialOnsetDoubler(config: LanguageConfig) {
   const active = passes.filter(p => p.bySound.size);
   if (!active.length) return;
 
-  const closurePass = active.find(p => p.rule === "medialClosureSpelling");
-  const closureForms = [...closurePass?.bySound.values() ?? []].flatMap(sources => [...sources.values()]);
-  const closureQuota = createMedialClosureQuota(model.isDirectForm, closureForms);
   const targets = config.syllableStructure.letterLengthTargets;
   const budgets = config.writtenFormConstraints;
   function staysWithinBudgets(before: string, after: string): boolean {
@@ -162,16 +169,13 @@ export function createMedialOnsetDoubler(config: LanguageConfig) {
   return (selected: SelectedRootSpelling): void => {
     const { context, baseSpelling, root, projectAttachment } = selected;
     if (root.length < 2) return;
-    const length = root.length === 2 ? "two" : root.length === 3 ? "three" : "longer";
     const { cells, units, phones } = baseSpelling.current();
     const written = context.word.written;
-    let spent = units.filter(u => model.isDirectForm(phones[u.choiceId].soundAtSpelling, u.afterDoubling)).length;
-
     for (const pass of active) {
-      if (spent >= doubling.maxPerWord) return;
       const isClosure = pass.rule === "medialClosureSpelling";
-      // Most roots have no eligible closure. Measure its owned spellings once the first slot qualifies.
-      let used = isClosure ? undefined : Math.max(spent, countDoubledLetters(written.clean, doubledForms));
+      // Adding a closure policy must not change an existing ordinary doubling decision.
+      let used = isClosure ? undefined : Math.max(countDoubledLetters(written.clean, doubledForms),
+        units.filter(unit => model.isDirectForm(phones[unit.choiceId].soundAtSpelling, unit.afterDoubling)).length);
       if (used !== undefined && used >= doubling.maxPerWord) continue;
       for (let start = 1; start + 1 < cells.length; start++) {
         const unit = baseSpelling.intactSelectionAt(start);
@@ -180,28 +184,29 @@ export function createMedialOnsetDoubler(config: LanguageConfig) {
         if (phone.segment !== "onset" || phone.syllableIndex === 0 || baseSpelling.hadDoublingRoll(unit.choiceId)) continue;
         const from = unit.selected;
         const form = pass.bySound.get(phone.soundAtSpelling)?.get(from);
-        if (!form || form.probability[length] <= 0 || unit.afterDoubling !== from) continue;
-        if (!matchesVowelContext(selected, unit, start, form, pass, doubling)) continue;
+        if (!form || unit.afterDoubling !== from) continue;
+        const probability = medialProbability(selected, unit, start, form, pass, doubling);
+        if (probability <= 0) continue;
         const before = written.clean;
         const to = form.to;
         if (scoreLetterLength(before.length, root.length, targets) !==
             scoreLetterLength(before.length + to.length - from.length, root.length, targets)) continue;
-        used ??= Math.max(spent, closureQuota(baseSpelling));
+        used ??= countOwnedDoublings(baseSpelling, model.isDirectForm);
         if (used >= doubling.maxPerWord) break;
         baseSpelling.recordDoublingRoll(unit.choiceId);
-        if (context.rand() * 100 >= form.probability[length]) continue;
+        if (context.rand() * 100 >= probability) continue;
 
         const after = replaceSpelling(before, start, from.length, to);
         const edit = { start, unit, to };
-        const cost = Math.max(1, countDoubledLetters(to, []));
-        if (used + cost > doubling.maxPerWord || (isClosure && closureQuota(baseSpelling, edit) > doubling.maxPerWord)) continue;
+        const nextUsed: number = isClosure ? countOwnedDoublings(baseSpelling, model.isDirectForm, edit) : used + 1;
+        if (nextUsed > doubling.maxPerWord) continue;
         const hyphenated = replaceInHyphenated(written.hyphenated, before, start, from.length, to);
         if (hyphenated === undefined || !staysWithinBudgets(before, after)) continue;
         if (projectAttachment) {
           const oldParts = projectAttachment(before);
           const newParts = projectAttachment(after);
           const end = start + from.length;
-          const projectedQuota = isClosure ? closureQuota(baseSpelling, edit, newParts.root) :
+          const projectedQuota = isClosure ? countOwnedDoublings(baseSpelling, model.isDirectForm, edit, newParts.root) :
             countDoubledLetters(newParts.root, doubledForms);
           if (oldParts.root.slice(0, end + 1) !== before.slice(0, end + 1) ||
               newParts.root !== replaceSpelling(oldParts.root, start, from.length, to) ||
@@ -211,8 +216,7 @@ export function createMedialOnsetDoubler(config: LanguageConfig) {
                 newParts.prefix + newParts.root + newParts.suffix)) continue;
         }
         recordExpansion(selected, unit, start, to, after, hyphenated, pass.rule);
-        spent += cost;
-        used += cost;
+        used = nextUsed;
         if (used >= doubling.maxPerWord) break;
         start += to.length - 1;
       }

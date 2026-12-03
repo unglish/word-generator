@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { LanguageConfig, MedialClosureSpelling } from "../config/language.js";
 import { buildGraphemeMaps } from "../elements/graphemes/index.js";
-import { createGenerator, englishConfig } from "../index.js";
+import { createGenerator, englishConfig, generateWord } from "../index.js";
 import { findExample } from "../test-support/find-example.js";
 import type { Word } from "../types.js";
+import { withStageDrawHook } from "./stage-streams.js";
 
 const closureRule = "medialClosureSpelling";
 const doubling = englishConfig.doubling!;
@@ -22,7 +23,8 @@ function profile(
     ...doubling, medialOnset: {
       ...medialOnset, closureSpellings: {
         nucleusSpellings,
-        forms: [{ ...inherited, probability: { two: 100, three: 100, longer: 100 }, ...form }],
+        forms: [{ ...inherited, probability: { two: 100, three: 100, longer: 100 },
+          probabilityByVowelLetters: undefined, ...form }],
       },
     },
   } });
@@ -39,6 +41,36 @@ function withNucleusSpelling(sound: string, from: string, to: string): LanguageC
 }
 
 describe("English vowel cues for medial closure spellings", () => {
+  it("allows ck less often before a than before e", () => {
+    const generate = (seed: number, roll: number) => withStageDrawHook(
+      (stream, draw) => stream.stage === "finalize_root_spelling" ? roll : draw,
+      () => generateWord({ ...options, trace: true, seed }),
+    );
+    const single = generate(1_713, 0.5);
+    const beforeA = generate(1_713, 0.1);
+    const beforeE = generate(1_203, 0.5);
+
+    expect(single.written.clean).toBe("thical");
+    expect(beforeA.written.clean).toBe("thickal");
+    expect(closureEdit(beforeA)?.letterRespelled?.form).toBe("ck");
+    expect(beforeE.written.clean).toBe("dickern");
+    expect(closureEdit(beforeE)?.letterRespelled?.form).toBe("ck");
+  });
+
+  it.each([
+    { sound: "k", follower: "o", seed: 2_134 },
+    { sound: "tʃ", follower: "a", seed: 2_145 },
+    { sound: "tʃ", follower: "o", seed: 3_639 },
+  ])("keeps the existing spelling of /$sound/ before $follower", ({ sound, follower, seed }) => {
+    const input = { ...options, trace: true, seed };
+    const enabled = profile(sound, { beforeVowelLetters: [follower] }).generateWord(input);
+    const choice = closureEdit(enabled)!;
+    const english = generateWord(input);
+    expect(choice.phoneme).toBe(sound);
+    expect(english.trace!.graphemeSelections[choice.index].letterRespelled).toBeUndefined();
+    expect(english.pronunciation).toBe(enabled.pronunciation);
+  });
+
   it.each([
     { sound: "k", spelling: "ck", firstSeed: 14_127 },
     { sound: "tʃ", spelling: "tch", firstSeed: 8_673 },
@@ -57,12 +89,12 @@ describe("English vowel cues for medial closure spellings", () => {
 
   it("requires the complete owned tense-vowel spelling for a profile that writes final ey", () => {
     const base = withNucleusSpelling("i:", "y", "ey");
-    const enabled = profile("tʃ", { allowBeforeTenseFinal: { phoneme: "i:", spellings: ["ey"] } }, base);
+    const enabled = profile("tʃ", { beforeVowelLetters: ["ey"], allowBeforeTenseFinal: { phoneme: "i:", spellings: ["ey"] } }, base);
     const example = findExample(word => !!closureEdit(word) && word.written.clean.endsWith("tchey"), {
       generator: enabled, options, property: "a tense final ey after a licensed tch", firstSeed: 8_650, limit: 20_000,
     });
     const choice = closureEdit(example.word)!;
-    const restricted = profile("tʃ", {}, base).generateWord(example.options);
+    const restricted = profile("tʃ", { beforeVowelLetters: ["ey"] }, base).generateWord(example.options);
     expect(example.word.trace!.orthography!.chars.slice(-2).map(c => c.graphemeSelectionIndex))
       .toEqual([choice.index + 1, choice.index + 1]);
     expect(restricted.trace!.graphemeSelections[choice.index].letterRespelled).toBeUndefined();

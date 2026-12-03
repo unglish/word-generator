@@ -521,18 +521,28 @@ spelling pass. A position that already drew for doubling keeps that decision.
 If a custom closure targets the same onset as ordinary medial doubling,
 the ordinary rule's roll settles that onset.
 
-| Closure | Two-syllable root | Three-syllable root | Longer root |
-| --- | ---: | ---: | ---: |
-| `ck` | 89% | 67% | 19% |
-| `tch` | 54% | 54% | 54% |
-| `dg` before the following vowel | 69% | 40% | 0% |
+| Closure | Following vowel letters | Two syllables | Three syllables | Four or more |
+| --- | --- | ---: | ---: | ---: |
+| `ck` | `a` | 15% | 15% | 15% |
+| `ck` | `e`, `i`, `u`, final `y` | 100% | 100% | 100% |
+| `tch` | `e`, `i`, `u`, final `y` | 88% | 88% | 88% |
+| `dg` | `e` or `eo`, then a consonant letter | 69% | 40% | 0% |
 
-Ordinary doubling has first use of the root's quota. The closure pass
-counts spellings by the sound that owns them and also checks the root as
-it will be written at affix attachment. Suffix-driven doubling can use the
-last slot (*cachann* + *ing*). The root's length score and the spelling
-budgets for the root and the assembled word must still allow the edit.
-The trace records the edit as `medialClosureSpelling`.
+The table uses the complete run of vowel letters belonging to the next
+nucleus. Other spellings keep the earlier decision. For example, the
+dictionary favors a single consonant before `o`, and the English writer
+already supplies the observed share of `ck` there before this pass.
+
+Ordinary doubling runs first and keeps its existing decisions when a
+profile adds a closure rule. Before adding a closure, the writer charges
+ordinary doubled forms, doubled consonant letters, and earlier closure
+edits to the sounds that own them. Selecting an affricate grapheme such
+as `tch` or `dge` spends no slot by itself. Doubling at a suffix boundary can use the last slot
+(*cachan* becomes *cachann* before *-ing*). The root's length score and
+the spelling budgets for the root and assembled word must allow the edit.
+The trace records the closure as `medialClosureSpelling` and identifies
+the selection that supplied its letters. The hyphenated form keeps the
+root's generated syllable boundaries, so the consonant stays in its onset.
 
 A custom profile can omit `doubling.medialOnset.closureSpellings` to keep
 ordinary medial doubling alone. English resolves each closure from its
@@ -540,7 +550,10 @@ sound-specific `doubling.realizations` entry. An empty list therefore
 disables every inherited closure. Removing just the /tʃ/ entry disables
 `tch`; putting /k/ in `neverDouble` also disables its ordinary `ck`
 correspondence. A custom closure with an explicit `to` supplies its own
-correspondence and can operate with an empty realization list.
+correspondence and can operate with an empty realization list. Use
+`beforeVowelLetters` to admit specific following vowel spellings and
+`probabilityByVowelLetters` to override the root-length rate for any
+admitted spelling.
 
 ## Consonant doubling before vowel suffixes (#513)
 

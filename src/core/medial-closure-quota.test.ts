@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BaseSpelling, type SpellingPhone } from "./base-spelling.js";
-import { createMedialClosureQuota } from "./medial-closure-quota.js";
+import { createGenerator, englishConfig } from "../index.js";
+import { countOwnedDoublings } from "./medial-closure-quota.js";
 
 function spelled(...choices: [string, string][]): BaseSpelling {
   const phones = choices.map(([sound], id): SpellingPhone => ({
@@ -11,16 +12,52 @@ function spelled(...choices: [string, string][]): BaseSpelling {
   return base;
 }
 
-const quota = createMedialClosureQuota((sound, form) => sound === "k" && form === "ck", [
-  { phoneme: "tʃ", to: "tch" }, { phoneme: "dʒ", to: "dg" }, { phoneme: "tʃ", to: "tthh" },
-]);
+const isDirect = (sound: string, form: string) => sound === "k" && form === "ck";
+function quota(base: BaseSpelling, edit?: Parameters<typeof countOwnedDoublings>[2], attached?: string) {
+  return countOwnedDoublings(base, isDirect, edit, attached);
+}
 
 describe("sound-owned medial closure quota", () => {
-  it("counts each whole spelling and each pair of doubled consonants within one phone", () => {
-    expect(quota(spelled(["k", "ck"], ["tʃ", "tch"], ["dʒ", "dg"], ["n", "nn"]))).toBe(4);
+  it("reserves quota for direct doubles and written consonant pairs, including after a medial edit", () => {
+    const base = spelled(["k", "ck"], ["tʃ", "tch"], ["dʒ", "dg"], ["dʒ", "dge"], ["n", "nn"]);
+    expect(quota(base)).toBe(2);
     expect(quota(spelled(["s", "ck"], ["d", "dg"], ["æ", "aa"]))).toBe(0);
     expect(quota(spelled(["s", "c"], ["k", "k"], ["t", "t"], ["tʃ", "ch"], ["d", "d"],
       ["g", "g"], ["s", "s"], ["s", "s"]))).toBe(0);
+  });
+
+  it.each([
+    { seed: 26_284, final: "tch", sound: "tʃ", word: "dickalitch" },
+    { seed: 18_532, final: "dge", sound: "dʒ", word: "ickadge" },
+  ])("leaves the medial slot available after a directly selected final $final", ({ seed, final, sound, word }) => {
+    const doubling = englishConfig.doubling!;
+    const medialOnset = doubling.medialOnset!;
+    const profile = createGenerator({ ...englishConfig, doubling: { ...doubling, maxPerWord: 1, medialOnset: {
+      ...medialOnset, closureSpellings: { nucleusSpellings: medialOnset.closureSpellings!.nucleusSpellings, forms: [
+        { phoneme: "k", from: ["c", "k"], probability: { two: 0, three: 0, longer: 0 }, probabilityByVowelLetters: { a: 100 } },
+        { phoneme: "tʃ", from: ["ch"], probability: { two: 100, three: 100, longer: 100 } },
+      ] },
+    } } });
+    const result = profile.generateWord({ seed, mode: "lexicon", morphology: false, trace: true });
+    expect(result.trace!.graphemeSelections.at(-1)).toMatchObject({ phoneme: sound, selected: final, emitted: final });
+    expect(result.trace!.graphemeSelections.find(choice => choice.phoneme === "k")?.letterRespelled)
+      .toEqual({ form: "ck", rule: "medialClosureSpelling" });
+    expect(result.written.clean).toBe(word);
+  });
+
+  it.each([0, 100])("keeps ordinary quota behavior with an unrelated closure at %i%%", chance => {
+    const doubling = englishConfig.doubling!;
+    const policy = doubling.medialOnset!;
+    const ordinary = { ...policy, probability: { two: 100, three: 100, longer: 100 }, closureSpellings: undefined };
+    const forms = [...doubling.realizations!, { phoneme: "ʃ", from: "s", to: "st", reading: { kind: "single-phone" as const } }];
+    const generators = [ordinary, { ...ordinary, closureSpellings: { nucleusSpellings: policy.nucleusSpellings,
+      forms: [{ phoneme: "m", from: ["m"], to: "mn", probability: { two: chance, three: chance, longer: chance },
+        beforeVowelLetters: ["e"] }],
+    } }].map(medialOnset => createGenerator({ ...englishConfig, doubling: { ...doubling, realizations: forms, medialOnset } }));
+    const input = { mode: "lexicon", morphology: false, syllableCount: 2, seed: 149, trace: true } as const;
+    const [control, withClosure] = generators.map(generator => generator.generateWord(input));
+    expect(control.written.clean).toBe("stemur");
+    expect(withClosure).toEqual(control);
   });
 
   it("counts hard-letter expansions from their sole source phone", () => {
@@ -35,6 +72,16 @@ describe("sound-owned medial closure quota", () => {
     const unit = base.current().units[0];
     expect(quota(base, { start: 0, unit, to: "tthh" })).toBe(2);
     expect(quota(base)).toBe(0);
+  });
+
+  it("charges a previously applied closure and its projection toward the same quota", () => {
+    const base = spelled(["tʃ", "ch"], ["æ", "a"], ["dʒ", "j"], ["ɚ", "er"]);
+    base.respellSelection(0, base.current().units[0], "tch", "medialClosureSpelling");
+    expect(quota(base)).toBe(1);
+    const edit = { unit: base.current().units[2], start: 4, to: "dg" };
+    expect(quota(base, edit)).toBe(2);
+    base.respellSelection(4, edit.unit, edit.to, "medialClosureSpelling");
+    expect(quota(base)).toBe(2);
   });
 
   it.each([

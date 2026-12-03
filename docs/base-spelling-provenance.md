@@ -31,8 +31,12 @@ generated words or rejected attempts. The chosen attempt carries the trace.
 - A cell contains one JavaScript UTF-16 code unit. A direct selection cell has
   exact unit ownership. A replacement cell records the exact edit ID and the
   transitive source units consumed by that edit, but its phoneme ownership is
-  **unresolved**. Source lineage does not license a pronunciation.
-  `BaseSpelling.letterSource` infers which phone supplied a replacement cell's
+  **unresolved**. Source lineage does not license a pronunciation. A medial
+  closure explicitly respells one intact selection. Its rewrite cells also carry
+  `spellingUnitId` for that selection. For example, the consonant supplies both
+  letters of `dg` in *budget* and the vowel supplies `e`. The reading of the
+  rewrite still counts toward `unresolvedCells`. Older traces omit this field.
+  For other rewrites, `BaseSpelling.letterSource` infers which phone supplied a replacement cell's
   letter from that lineage: the only source unit whose spelling contains the
   letter (magic-e's `iec` → `ice` keeps `c` with /k/). It returns nothing when
   the lineage is ambiguous. The hard-letter respell uses it to tell /k/ `c` from

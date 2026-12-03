@@ -161,17 +161,15 @@ describe("root-internal consonant doubling (#517)", () => {
 
   it("preserves lexical roots, selection and other stages' draws over a continuous stream", () => {
     const legacy = createGenerator(legacyEnglishConfig());
-    const ordinary = createGenerator({ ...englishConfig, doubling: {
-      ...englishDoubling(), medialOnset: { ...medialOnsetPolicy(), closureSpellings: undefined },
-    } });
     const oldRand = createSeededRng(20261124);
     const newRand = createSeededRng(20261124);
-    let visibleDoubles = 0;
+    const observed = new Set<string>();
+    let changedSpellings = 0;
     let doublerDraws = 0;
     for (let i = 0; i < 1_000; i++) {
       const { value: before, draws: legacyDraws } = withStageDraws(() =>
         legacy.generateWord({ rand: oldRand, mode: "lexicon", trace: true }));
-      const { value: after, draws } = withStageDraws(() => ordinary.generateWord({ rand: newRand, mode: "lexicon", trace: true }));
+      const { value: after, draws } = withStageDraws(() => generateWord({ rand: newRand, mode: "lexicon", trace: true }));
       // The policy draws only from finalize_root_spelling, which the legacy config never reads.
       expect(stageCount(legacyDraws, "finalize_root_spelling"), `word ${i}`).toBe(0);
       expect(withoutStage(draws, "finalize_root_spelling"), `word ${i}`).toEqual(legacyDraws);
@@ -180,14 +178,15 @@ describe("root-internal consonant doubling (#517)", () => {
       expect(after.pronunciation).toBe(before.pronunciation);
       expect(after.trace?.selection).toEqual(before.trace?.selection);
       if (after.written.clean !== before.written.clean) {
-        visibleDoubles++;
-        expect(after.trace?.baseSpelling?.edits).toContainEqual(expect.objectContaining({
-          rule: "medialOnsetDoubling",
-        }));
+        changedSpellings++;
+        const edits = after.trace!.baseSpelling!.edits.filter(edit =>
+          edit.rule === rule || edit.rule === "medialClosureSpelling");
+        expect(edits.length, `word ${i}`).toBeGreaterThan(0);
+        for (const edit of edits) observed.add(edit.rule);
       }
     }
-    expect(visibleDoubles).toBeGreaterThan(0);
-    expect(doublerDraws).toBeGreaterThan(visibleDoubles);
+    expect(observed).toEqual(new Set([rule, "medialClosureSpelling"]));
+    expect(doublerDraws).toBeGreaterThan(changedSpellings);
   });
 
   it("preserves the version 1 certificate context for custom configs without the new policy", () => {

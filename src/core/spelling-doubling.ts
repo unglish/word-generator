@@ -130,7 +130,8 @@ export function createDoublingModel(config: DoublingConfig | undefined) {
   const neverDoubleSet = new Set(config?.neverDouble ?? []);
 
   /** Resolve the late writer's form without offering closure-only letters to initial selection. */
-  function medialClosureForm(sound: string, from: string): string | undefined {
+  function medialClosureForm(sound: string, from: string, override?: string): string | undefined {
+    if (override !== undefined) return override;
     const rule = realizations?.get(sound)?.get(from);
     if (rule?.reading.kind !== "single-phone") return;
     if (rule.scope === "medial-closure" || !(neverDoubleSet.has(sound) || neverDoubleSet.has(from))) {

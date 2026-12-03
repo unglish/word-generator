@@ -37,6 +37,8 @@ export type SpellingCellOrigin =
       editId: number;
       sourceUnitIds: number[];
       ownership: "unresolved";
+      /** The intact selection explicitly respelled by the writer. Its reading remains uncertified. */
+      spellingUnitId?: number;
     };
 
 export interface SpellingCell {
@@ -73,7 +75,7 @@ export interface BaseSpellingTrace {
   units: SpellingUnit[];
   cells: SpellingCell[];
   edits: SpellingEdit[];
-  /** Inserted/replaced cells have exact edit provenance but unresolved phoneme ownership. */
+  /** Rewrite cells without a licensed reading, including explicit writer respellings. */
   unresolvedCells: number;
 }
 
@@ -97,7 +99,6 @@ export class BaseSpelling {
   private units: SpellingUnit[] = [];
   private readonly certificates: SpellingCoverageCertificate[] = [];
   private doublingRolls?: Set<number>;
-  private respellingOwners?: Map<number, number>;
   private nextCellId = 0;
   private nextEditId = 0;
   private readonly edits?: SpellingEdit[];
@@ -160,10 +161,9 @@ export class BaseSpelling {
 
   respellSelection(start: number, unit: SpellingUnit, form: string, rule: string): void {
     if (this.intactSelectionAt(start) !== unit) throw new Error("Cannot respell a changed selection");
-    if (unit.afterDoubling === form) return;
-    const editId = this.nextEditId;
-    this.edit("word", start, unit.sourceCellIds.length, form, rule);
-    (this.respellingOwners ??= new Map()).set(editId, unit.id);
+    // Ordinary doubling repeats the source letter and retains its existing trace format.
+    this.rewrite("word", start, unit.sourceCellIds.length, form, rule, undefined,
+      rule === "medialClosureSpelling" ? unit.id : undefined);
   }
 
   edit(
@@ -173,6 +173,18 @@ export class BaseSpelling {
     insert: string,
     rule: string,
     partId?: number,
+  ): void {
+    this.rewrite(phase, start, deleteCount, insert, rule, partId);
+  }
+
+  private rewrite(
+    phase: SpellingPhase,
+    start: number,
+    deleteCount: number,
+    insert: string,
+    rule: string,
+    partId?: number,
+    spellingUnitId?: number,
   ): void {
     if (
       !Number.isInteger(start) ||
@@ -209,6 +221,7 @@ export class BaseSpelling {
           editId: id,
           sourceUnitIds,
           ownership: "unresolved",
+          ...(spellingUnitId === undefined ? {} : { spellingUnitId }),
         },
       }),
     );
@@ -277,9 +290,8 @@ export class BaseSpelling {
     const cell = this.cells[index];
     if (!cell) return undefined;
     const { origin } = cell;
-    if (origin.kind === "rewrite") {
-      const known = this.respellingOwners?.get(origin.editId);
-      if (known !== undefined) return this.phones[this.units[known].choiceId];
+    if (origin.kind === "rewrite" && origin.spellingUnitId !== undefined) {
+      return this.phones[this.units[origin.spellingUnitId].choiceId];
     }
     const unitIds = origin.kind !== "rewrite"
       ? [origin.unitId]

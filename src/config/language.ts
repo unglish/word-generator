@@ -617,6 +617,8 @@ export interface MedialClosureSpelling {
   to?: string;
   /** Complete run of vowel letters at the start of the following nucleus spelling. */
   beforeVowelLetters?: readonly string[];
+  /** Override the root-length percentage for a complete vowel-letter run owned by the following nucleus. */
+  probabilityByVowelLetters?: Readonly<Record<string, number>>;
   /** Require a consonant letter in the root after that vowel-letter run. */
   requireFollowingConsonant?: boolean;
   /** Final vowel whose complete spelling permits a closure under suppressBeforeTense. */
@@ -1690,8 +1692,8 @@ function validateRepetitionMultiplier(key: string, weight: number | undefined): 
   }
 }
 
-function assertProbability(value: number, label: string): void {
-  if (!Number.isFinite(value) || value < 0 || value > 100) {
+function assertProbability(value: unknown, label: string): void {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 100) {
     throw new Error(`${label} is ${String(value)}, must be in [0, 100]`);
   }
 }
@@ -1746,6 +1748,18 @@ function validateMedialOnset(policy: MedialOnsetDoubling): void {
     }
     for (const length of ["two", "three", "longer"] as const) {
       assertProbability(form.probability?.[length], `${path}.closureSpellings.probability.${length}`);
+    }
+    const byVowel = form.probabilityByVowelLetters;
+    if (byVowel !== undefined) {
+      if (!byVowel || typeof byVowel !== "object" || Array.isArray(byVowel)) {
+        throw new Error(`${path}.closureSpellings.probabilityByVowelLetters must map vowel letters to percentages`);
+      }
+      for (const [letters, probability] of Object.entries(byVowel)) {
+        if (!/^[aeiouy]+$/.test(letters) || (form.beforeVowelLetters && !form.beforeVowelLetters.includes(letters))) {
+          throw new Error(`${path}.closureSpellings.probabilityByVowelLetters has an invalid or excluded vowel spelling "${letters}"`);
+        }
+        assertProbability(probability, `${path}.closureSpellings.probabilityByVowelLetters.${letters}`);
+      }
     }
   }
 }

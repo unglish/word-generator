@@ -499,10 +499,11 @@ export const englishConfig: LanguageConfig = {
       closureSpellings: {
         nucleusSpellings: { "æ": "a", "ɛ": "e", "ɪ": "i", "ʌ": "u", "ɑ": "o" },
         forms: [
-          { phoneme: "k", from: ["c", "k"], allowBeforeTenseFinal: FINAL_Y_VOWEL,
-            probability: { two: 89, three: 67, longer: 19 } },
-          { phoneme: "tʃ", from: ["ch"], allowBeforeTenseFinal: FINAL_Y_VOWEL,
-            probability: { two: 54, three: 54, longer: 54 } },
+          { phoneme: "k", from: ["c", "k"], beforeVowelLetters: ["a", "e", "i", "u", "y"],
+            probability: { two: 100, three: 100, longer: 100 }, probabilityByVowelLetters: { a: 15 },
+            allowBeforeTenseFinal: FINAL_Y_VOWEL },
+          { phoneme: "tʃ", from: ["ch"], beforeVowelLetters: ["e", "i", "u", "y"],
+            probability: { two: 88, three: 88, longer: 88 }, allowBeforeTenseFinal: FINAL_Y_VOWEL },
           // In budget the e following dg belongs to the vowel.
           { phoneme: "dʒ", from: ["g", "j"], beforeVowelLetters: ["e", "eo"], requireFollowingConsonant: true,
             probability: { two: 69, three: 40, longer: 0 } },
