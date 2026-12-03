@@ -1,0 +1,1251 @@
+{
+  "reference": "2c6d44fcb8e6aa3e31733bf10db2d60b2d80634f099c542f2fbdbc226f661597",
+  "profiles": {
+    "lexicon-default/2": {
+      "fitted": {
+        "n": 26554,
+        "matched": 26554,
+        "medianPercentile": 40.76655052264808,
+        "meanRawMinusOne": 0.03681151654873825,
+        "meanLength": 6.352790540031633,
+        "meanTargetPhones": 5.488626948858929,
+        "meanInitialOnset": 1.0172855313700384,
+        "meanFinalCoda": 0.9127438427355578,
+        "meanRawInterlude": 1.5938088423589667,
+        "emptyRawInterlude": 0.000037659109738645776,
+        "rawNucleus": {
+          "first/æ": 3288,
+          "last/əʊ": 995,
+          "first/ə": 2532,
+          "last/ɪ": 2960,
+          "first/i:": 1063,
+          "last/ə": 7176,
+          "first/ɑ": 2496,
+          "last/i:": 3636,
+          "first/aɪ": 1360,
+          "first/ɚ": 1669,
+          "first/ɪ": 4566,
+          "last/ɔ": 538,
+          "last/ɚ": 3604,
+          "last/ɛ": 1100,
+          "first/ɛ": 3301,
+          "first/ɔ": 1232,
+          "last/aʊ": 351,
+          "last/ɑ": 543,
+          "first/ɔɪ": 116,
+          "last/eɪ": 2203,
+          "last/æ": 704,
+          "first/eɪ": 981,
+          "first/u": 741,
+          "last/ʌ": 259,
+          "first/əʊ": 1080,
+          "first/ʌ": 1407,
+          "last/aɪ": 1388,
+          "last/ʊ": 145,
+          "last/u": 752,
+          "first/aʊ": 425,
+          "last/ɔɪ": 200,
+          "first/ʊ": 297
+        },
+        "rawInterludeLengths": {
+          "lastInterlude/2": 9453,
+          "lastInterlude/1": 14141,
+          "lastInterlude/3": 2564,
+          "lastInterlude/4": 392,
+          "lastInterlude/0": 1,
+          "lastInterlude/5": 3
+        }
+      },
+      "soundFirst": {
+        "n": 26554,
+        "matched": 26554,
+        "medianPercentile": 42.33918789888939,
+        "meanRawMinusOne": 0.037477680169811345,
+        "meanLength": 6.349363561045417,
+        "meanTargetPhones": 5.488626948858929,
+        "meanInitialOnset": 1.0172855313700384,
+        "meanFinalCoda": 0.9127438427355578,
+        "meanRawInterlude": 1.558597574753333,
+        "emptyRawInterlude": 0.00338931987647812,
+        "rawNucleus": {
+          "first/aɪ": 1425,
+          "last/eɪ": 1703,
+          "first/ə": 2745,
+          "last/æ": 941,
+          "first/ʌ": 1514,
+          "last/aʊ": 256,
+          "last/ɚ": 4145,
+          "first/ɚ": 1729,
+          "last/aɪ": 907,
+          "first/ɪ": 4572,
+          "first/u": 743,
+          "last/ə": 7293,
+          "first/əʊ": 1074,
+          "last/ɪ": 3316,
+          "first/ɛ": 3307,
+          "last/əʊ": 954,
+          "first/i:": 1087,
+          "first/ʊ": 304,
+          "last/i:": 3160,
+          "first/aʊ": 457,
+          "first/æ": 3057,
+          "last/ɑ": 696,
+          "first/ɑ": 2177,
+          "last/u": 588,
+          "last/ɛ": 1487,
+          "last/ʊ": 102,
+          "first/eɪ": 1056,
+          "first/ɔ": 1179,
+          "last/ɔ": 533,
+          "first/ɔɪ": 128,
+          "last/ʌ": 326,
+          "last/ɔɪ": 147
+        },
+        "rawInterludeLengths": {
+          "lastInterlude/2": 9467,
+          "lastInterlude/1": 14459,
+          "lastInterlude/3": 2161,
+          "lastInterlude/4": 374,
+          "lastInterlude/0": 90,
+          "lastInterlude/5": 3
+        }
+      },
+      "fixedLengths": {
+        "rows": {
+          "fitted": 26542,
+          "soundFirst": 26542
+        },
+        "means": {
+          "fittedRaw": 0.03673000526031943,
+          "soundFirstRaw": 0.03744353464540385,
+          "fittedPercentile": 43.971104049235386,
+          "soundFirstPercentile": 45.13207551300563
+        },
+        "deltas": {
+          "positions": {
+            "1": 0.00006783510580637842,
+            "2": 0.00022471448653694256,
+            "3": 0.0003278011911778638,
+            "4": 0.00011278209969897514,
+            "5": 0.000011330705676465924,
+            "6": -0.0000013367920963378605,
+            "7": -0.0000036463666745129305,
+            "8": -0.000026887739645768998,
+            "9": 0.000004929061741059935,
+            "10": -4.870416999670392e-7,
+            "11": -0.0000035053254367414597
+          },
+          "families": {
+            "CV": 0.0003642690406064113,
+            "VC": 0.000031267980373114494,
+            "CC": 0.0003117312029640774,
+            "VV": 0.0000062611611408483115
+          },
+          "junctions": {
+            "first/within": -0.00022776138981485118,
+            "first/across": 0.000324874970284324,
+            "last/within": 0.00046860969830967873,
+            "middle/within": 0.00014824911343412303,
+            "middle/across": -4.430071288394777e-7
+          },
+          "slotPairs": {
+            "first/CV": 0.00004720543138299051,
+            "first/VC": 0.0001586067557439946,
+            "first/CC": -0.0001086957597068756,
+            "last/CV": 0.0002543427041824916,
+            "last/VC": -0.00008539371291261222,
+            "last/CC": 0.00029966070703972916,
+            "middle/CV": 0.00006272090504091925,
+            "middle/VV": 0.000006264008091474522,
+            "middle/VC": -0.00004194506245833972,
+            "middle/CC": 0.00012076625563122116,
+            "first/VV": -2.8469506262045828e-9
+          },
+          "vcontext": {
+            "CV/AE": -0.00001924708609758116,
+            "VC/AE": -0.00003446154267503529,
+            "CC/-": 0.0003117312029640774,
+            "CV/AH": 0.00021666008562599675,
+            "VC/AH": -0.00012214492254090424,
+            "CV/AW": 0.0000010974257302674814,
+            "VC/AW": 0.000001651745336012328,
+            "CV/IH": 0.00009121035253129048,
+            "VC/IH": 0.0001815923432571673,
+            "CV/IY": 0.000010366432646014165,
+            "VC/IY": -0.0000033682615860531977,
+            "VV/AH": -1.7084550422110744e-9,
+            "CV/AA": -0.00006854849925194989,
+            "VC/AA": -0.00007976431578119764,
+            "CV/AY": -0.000012027199739714853,
+            "VC/AY": -0.00002495989902353626,
+            "CV/ER": 0.00013355266841459564,
+            "VC/ER": 0.00008768227785063649,
+            "CV/AO": -0.0000031814463868147822,
+            "VC/AO": 9.914350773009252e-7,
+            "CV/OW": 0.000008836078869779429,
+            "VV/OW": -1.0108547674768426e-7,
+            "CV/EH": 0.00003461453625811466,
+            "VC/EH": 0.00006043933305267506,
+            "VC/OW": 0.0000030371096905254585,
+            "VV/ER": 0.000007935349854716897,
+            "CV/OY": 1.642699644781967e-7,
+            "VC/OY": 2.87400262378307e-7,
+            "CV/EY": -0.000015837694571817044,
+            "VV/EY": -4.286715891109423e-7,
+            "VC/EY": -0.00004167212600397023,
+            "CV/UW": -0.00001329424407734599,
+            "VC/UW": 0.0000017480867804853826,
+            "VV/AY": 1.5520841259688287e-8,
+            "VV/AA": 0,
+            "VV/IY": -0.0000014618941270330992,
+            "CV/UH": -9.663930891165706e-8,
+            "VC/UH": 2.0931667657255355e-7,
+            "VV/UW": 2.830717331380383e-7,
+            "VV/OY": -4.9935193329459045e-9,
+            "VV/IH": -1.012389977404612e-8,
+            "VV/AW": 2.6182925554277955e-8,
+            "VV/AO": 9.512853220333941e-9,
+            "VV/UH": 0,
+            "VV/EH": 0,
+            "VV/AE": 0
+          },
+          "familyCounts": {
+            "CV": -0.0024144815864477775,
+            "VC": -0.0024462606357054063,
+            "CC": 0.0032438040230489394,
+            "VV": 0.0016169381991041727
+          },
+          "majorGrams": {
+            "R AH": {
+              "rawDelta": 0.00015689357462228388,
+              "occurrencesDeltaPerWord": 0.0154757853797847
+            },
+            "AH L": {
+              "rawDelta": -0.00014879627044424244,
+              "occurrencesDeltaPerWord": -0.0024238397574228862
+            },
+            "S T": {
+              "rawDelta": 0.0001443132636809594,
+              "occurrencesDeltaPerWord": 0.008915046091125988
+            },
+            "N T": {
+              "rawDelta": 0.00012967476064982544,
+              "occurrencesDeltaPerWord": 0.008434530107577333
+            },
+            "N D": {
+              "rawDelta": -0.00011128886239093532,
+              "occurrencesDeltaPerWord": -0.009879551852003269
+            },
+            "AA R": {
+              "rawDelta": -0.00008681630710956993,
+              "occurrencesDeltaPerWord": -0.0059146975564351905
+            },
+            "IH S": {
+              "rawDelta": 0.00008569623889940253,
+              "occurrencesDeltaPerWord": 0.005917486224703722
+            },
+            "SH AH": {
+              "rawDelta": -0.00007127399506573106,
+              "occurrencesDeltaPerWord": -0.01782629004334309
+            },
+            "T IH": {
+              "rawDelta": -0.00007014041089753986,
+              "occurrencesDeltaPerWord": -0.004651206333651492
+            },
+            "T AH": {
+              "rawDelta": 0.00006995077686396352,
+              "occurrencesDeltaPerWord": 0.006182012065873928
+            },
+            "R IY": {
+              "rawDelta": 0.00006448384368232639,
+              "occurrencesDeltaPerWord": 0.008964368150982708
+            },
+            "D IH": {
+              "rawDelta": 0.00006166191273245492,
+              "occurrencesDeltaPerWord": 0.0017713411947778666
+            },
+            "L IH": {
+              "rawDelta": 0.00005938211406133658,
+              "occurrencesDeltaPerWord": 0.007855659847386127
+            },
+            "T R": {
+              "rawDelta": 0.00005936479757919056,
+              "occurrencesDeltaPerWord": 0.008103919352026178
+            },
+            "AH N": {
+              "rawDelta": 0.000058821367298761506,
+              "occurrencesDeltaPerWord": 0.0018960024076707571
+            },
+            "K S": {
+              "rawDelta": 0.000057697509374625175,
+              "occurrencesDeltaPerWord": 0.006195489317224295
+            },
+            "T ER": {
+              "rawDelta": 0.000056396865015769266,
+              "occurrencesDeltaPerWord": 0.0040199819386471875
+            },
+            "AH S": {
+              "rawDelta": -0.00005300760620302555,
+              "occurrencesDeltaPerWord": -0.0028153017220372382
+            },
+            "P R": {
+              "rawDelta": 0.00004392167935881718,
+              "occurrencesDeltaPerWord": 0.009868359659391444
+            },
+            "K AH": {
+              "rawDelta": 0.000043780147402537026,
+              "occurrencesDeltaPerWord": 0.0020027021362704865
+            }
+          }
+        }
+      }
+    },
+    "lexicon-default/3+": {
+      "fitted": {
+        "n": 12736,
+        "matched": 12732,
+        "medianPercentile": 24.944812362030905,
+        "meanRawMinusOne": 0.05657025387524007,
+        "meanLength": 8.75769472361809,
+        "meanTargetPhones": 8.114949748743719,
+        "meanInitialOnset": 0.8352701005025126,
+        "meanFinalCoda": 0.8154836683417085,
+        "meanRawInterlude": 1.3184189929559091,
+        "emptyRawInterlude": 0.0005870075658752935,
+        "rawNucleus": {
+          "first/ɪ": 2549,
+          "middle/ɔ": 373,
+          "last/i:": 1657,
+          "first/i:": 458,
+          "middle/ɚ": 1862,
+          "last/ə": 3872,
+          "first/ɛ": 1683,
+          "middle/ə": 5766,
+          "last/æ": 389,
+          "last/ɑ": 298,
+          "first/ə": 1500,
+          "middle/eɪ": 1049,
+          "last/ʌ": 141,
+          "first/əʊ": 406,
+          "middle/ɪ": 2565,
+          "first/ʌ": 674,
+          "last/ɚ": 1352,
+          "first/æ": 1709,
+          "middle/i:": 1454,
+          "middle/ɛ": 1587,
+          "first/aʊ": 118,
+          "last/ɪ": 1458,
+          "first/ɑ": 1163,
+          "last/əʊ": 505,
+          "middle/ɑ": 883,
+          "first/ʊ": 133,
+          "first/u": 314,
+          "last/ɔ": 335,
+          "last/ɛ": 575,
+          "first/ɔ": 605,
+          "last/eɪ": 861,
+          "first/aɪ": 505,
+          "last/aʊ": 142,
+          "middle/u": 374,
+          "middle/æ": 879,
+          "middle/əʊ": 457,
+          "first/eɪ": 423,
+          "last/u": 263,
+          "middle/ʌ": 284,
+          "last/ɔɪ": 58,
+          "first/ɚ": 462,
+          "last/aɪ": 750,
+          "middle/ɔɪ": 32,
+          "middle/aɪ": 298,
+          "last/ʊ": 80,
+          "middle/ʊ": 31,
+          "middle/aʊ": 34,
+          "first/ɔɪ": 34
+        },
+        "rawInterludeLengths": {
+          "earlierInterlude/1": 13146,
+          "lastInterlude/2": 3077,
+          "lastInterlude/1": 9106,
+          "earlierInterlude/2": 4037,
+          "lastInterlude/3": 501,
+          "earlierInterlude/3": 671,
+          "earlierInterlude/4": 63,
+          "lastInterlude/4": 45,
+          "earlierInterlude/0": 11,
+          "lastInterlude/0": 7
+        }
+      },
+      "soundFirst": {
+        "n": 12736,
+        "matched": 12734,
+        "medianPercentile": 23.28830778342179,
+        "meanRawMinusOne": 0.0551395587776607,
+        "meanLength": 8.754318467336683,
+        "meanTargetPhones": 8.114949748743719,
+        "meanInitialOnset": 0.8357412060301508,
+        "meanFinalCoda": 0.8154836683417085,
+        "meanRawInterlude": 1.2693060266110097,
+        "emptyRawInterlude": 0.010957474563005479,
+        "rawNucleus": {
+          "first/ɪ": 2452,
+          "middle/ɪ": 2355,
+          "last/ɪ": 1444,
+          "first/i:": 441,
+          "middle/i:": 2142,
+          "first/ə": 1535,
+          "last/eɪ": 1108,
+          "first/æ": 1776,
+          "middle/ə": 6164,
+          "last/ə": 3599,
+          "first/ɛ": 1625,
+          "last/i:": 1503,
+          "last/æ": 513,
+          "first/əʊ": 425,
+          "middle/ɑ": 569,
+          "first/ʌ": 760,
+          "middle/ɚ": 1751,
+          "last/aɪ": 604,
+          "last/ɛ": 896,
+          "first/eɪ": 401,
+          "last/ɔ": 333,
+          "first/aʊ": 116,
+          "middle/ɛ": 1016,
+          "last/ɚ": 1129,
+          "last/u": 250,
+          "first/ɑ": 1178,
+          "last/ʌ": 182,
+          "first/ɔɪ": 38,
+          "middle/u": 356,
+          "last/aʊ": 101,
+          "first/ʊ": 136,
+          "first/aɪ": 518,
+          "middle/ɔ": 432,
+          "last/ɑ": 484,
+          "first/ɔ": 580,
+          "middle/eɪ": 915,
+          "last/əʊ": 493,
+          "first/u": 312,
+          "middle/əʊ": 541,
+          "middle/aɪ": 651,
+          "middle/aʊ": 98,
+          "first/ɚ": 443,
+          "middle/æ": 597,
+          "middle/ʊ": 68,
+          "middle/ʌ": 229,
+          "middle/ɔɪ": 44,
+          "last/ʊ": 54,
+          "last/ɔɪ": 43
+        },
+        "rawInterludeLengths": {
+          "earlierInterlude/1": 13444,
+          "lastInterlude/2": 3002,
+          "lastInterlude/1": 9264,
+          "earlierInterlude/2": 3765,
+          "lastInterlude/3": 314,
+          "earlierInterlude/3": 418,
+          "lastInterlude/0": 111,
+          "earlierInterlude/0": 225,
+          "earlierInterlude/4": 76,
+          "lastInterlude/4": 45
+        }
+      },
+      "fixedLengths": {
+        "rows": {
+          "fitted": 12690,
+          "soundFirst": 12687
+        },
+        "means": {
+          "fittedRaw": 0.056211393361842485,
+          "soundFirstRaw": 0.05492864360062462,
+          "fittedPercentile": 32.02389285625923,
+          "soundFirstPercentile": 30.896991486151578
+        },
+        "deltas": {
+          "positions": {
+            "1": -0.00012835226577161417,
+            "2": -0.00022209944882637688,
+            "3": -0.00008851389278403948,
+            "4": 0.00008788708235271244,
+            "5": -0.0003687222918814439,
+            "6": -0.00043155180202944683,
+            "7": -0.00009042961024345491,
+            "8": -0.00004050667457727473,
+            "9": -0.00016595505001073188,
+            "10": -0.000011890358637635961,
+            "11": 0.0001934686599724947,
+            "12": 0.00001698044544319563,
+            "13": -0.000029580284765123894,
+            "14": -0.0000034842694591676267
+          },
+          "families": {
+            "CV": -0.00043191833296975457,
+            "VC": -0.0005980128172263615,
+            "CC": -0.000253715579910255,
+            "VV": 8.969688884367577e-7
+          },
+          "junctions": {
+            "first/within": -0.00016994069493728213,
+            "first/across": -0.00035624789886043993,
+            "middle/within": -0.0008337477734593936,
+            "middle/across": 0.00022196860236199943,
+            "last/within": -0.00014478199632279577
+          },
+          "slotPairs": {
+            "first/CV": 0.000012388477117544316,
+            "first/VC": -0.0003270860566881118,
+            "middle/CV": -0.00005417189047858748,
+            "middle/VC": -0.00042800935501771556,
+            "last/CC": 0.00008827032880642352,
+            "last/CV": -0.0003901349196087143,
+            "last/VC": 0.00015708259447948074,
+            "first/CC": -0.00021150611109664068,
+            "middle/CC": -0.00013047979762002994,
+            "middle/VV": 8.818720189426988e-7,
+            "first/VV": 1.5096869494059416e-8
+          },
+          "vcontext": {
+            "CV/IH": -0.00025385355961622924,
+            "VC/IH": -0.0005014236616654414,
+            "CV/AO": 0.0000021356521479978543,
+            "VC/AO": -0.0000017625404232650896,
+            "CC/-": -0.000253715579910255,
+            "CV/AH": -0.00030261429718885316,
+            "VC/AH": -0.0002061577587473435,
+            "CV/IY": 0.00020322773407575347,
+            "VC/IY": 0.000058646364339683756,
+            "CV/ER": -0.00014212032477772365,
+            "VC/ER": -0.000005623990685703727,
+            "CV/EH": -0.00004753593240641246,
+            "VC/EH": -0.000057822075887619725,
+            "CV/AE": 0.000019280424776196597,
+            "VC/AE": -0.000037283568188558386,
+            "CV/AA": -0.0000013956492033629247,
+            "VC/AA": -0.000015152613507822112,
+            "CV/EY": 0.00004823208658103173,
+            "VC/EY": 0.00013296063786328614,
+            "CV/OW": 0.000016362126536132016,
+            "VC/OW": 0.0000034891322156999934,
+            "VV/ER": -2.3178912827068963e-7,
+            "CV/AW": 5.282564839143847e-7,
+            "VC/AW": 0.0000026994480732214146,
+            "CV/UH": 8.901527625289313e-7,
+            "VC/UH": -0.0000012116755686021012,
+            "VV/OW": 2.253218864384262e-8,
+            "CV/UW": -0.000007575463374685591,
+            "VC/UW": 0.000004778050773256585,
+            "CV/AY": 0.00003215405285066074,
+            "VC/AY": 0.000026286110603660493,
+            "CV/OY": 3.664073832980959e-7,
+            "VV/OY": 1.645538186577068e-8,
+            "VV/AH": -4.8710873386744505e-8,
+            "VC/OY": -4.3467642079396883e-7,
+            "VV/IY": 0.0000012174803697932726,
+            "VV/EY": 4.8912664590533724e-8,
+            "VV/IH": 1.0671818038926085e-8,
+            "VV/UW": -2.9365806328690945e-7,
+            "VV/AO": 8.265559808484815e-9,
+            "VV/AY": 1.2363133926213588e-7,
+            "VV/AW": 2.317763137813911e-8,
+            "VV/AA": 0,
+            "VV/UH": 0,
+            "VV/EH": 0
+          },
+          "familyCounts": {
+            "CV": -0.005988579977896044,
+            "VC": -0.006378998755387689,
+            "CC": 0.002828155115944012,
+            "VV": 0.009539423617339757
+          },
+          "majorGrams": {
+            "AH N": {
+              "rawDelta": -0.00046244578413338097,
+              "occurrencesDeltaPerWord": -0.01583151870628585
+            },
+            "SH AH": {
+              "rawDelta": -0.00027343293378304356,
+              "occurrencesDeltaPerWord": 0.0028863691991647448
+            },
+            "AH L": {
+              "rawDelta": 0.00021654063220920291,
+              "occurrencesDeltaPerWord": 0.004736555078782778
+            },
+            "IH NG": {
+              "rawDelta": -0.0002135888422807709,
+              "occurrencesDeltaPerWord": -0.013421304404363288
+            },
+            "N T": {
+              "rawDelta": -0.0001802565998750263,
+              "occurrencesDeltaPerWord": -0.014015742542163027
+            },
+            "IH N": {
+              "rawDelta": -0.0001431257679148767,
+              "occurrencesDeltaPerWord": -0.012996062233264735
+            },
+            "N D": {
+              "rawDelta": -0.00013736731518137452,
+              "occurrencesDeltaPerWord": -0.013392362279784336
+            },
+            "EY T": {
+              "rawDelta": 0.0001312650778398669,
+              "occurrencesDeltaPerWord": 0.009170303132244793
+            },
+            "T ER": {
+              "rawDelta": -0.00012251649953421426,
+              "occurrencesDeltaPerWord": -0.011922406067282393
+            },
+            "T IH": {
+              "rawDelta": -0.00011755061932409556,
+              "occurrencesDeltaPerWord": -0.004777054931190543
+            },
+            "S T": {
+              "rawDelta": 0.00011242530019970508,
+              "occurrencesDeltaPerWord": 0.008804126367805922
+            },
+            "R IY": {
+              "rawDelta": 0.00010139635023047678,
+              "occurrencesDeltaPerWord": 0.01427531258736791
+            },
+            "R AH": {
+              "rawDelta": 0.0000873194626928775,
+              "occurrencesDeltaPerWord": 0.01608416647707758
+            },
+            "AH K": {
+              "rawDelta": 0.00006609857958757374,
+              "occurrencesDeltaPerWord": 0.014288045752035957
+            },
+            "IH K": {
+              "rawDelta": -0.00006018599285683804,
+              "occurrencesDeltaPerWord": -0.004442119613414784
+            },
+            "T AH": {
+              "rawDelta": -0.000054663224683213314,
+              "occurrencesDeltaPerWord": -0.004582919231606355
+            },
+            "S AH": {
+              "rawDelta": -0.00005349107492935323,
+              "occurrencesDeltaPerWord": -0.009877836343056856
+            },
+            "N S": {
+              "rawDelta": -0.00005316696792099517,
+              "occurrencesDeltaPerWord": -0.0056143517701762085
+            },
+            "S IH": {
+              "rawDelta": -0.0000514879283427145,
+              "occurrencesDeltaPerWord": -0.008000458770659104
+            },
+            "L IY": {
+              "rawDelta": 0.000051152564484081454,
+              "occurrencesDeltaPerWord": 0.004720306119358516
+            }
+          }
+        }
+      }
+    },
+    "lexicon-bare/3+": {
+      "fitted": {
+        "n": 12769,
+        "matched": 12768,
+        "medianPercentile": 26.55112339300733,
+        "meanRawMinusOne": 0.049063319011337016,
+        "meanLength": 8.165400579528546,
+        "meanTargetPhones": 8.143707416399092,
+        "meanInitialOnset": 0.8235570522358838,
+        "meanFinalCoda": 0.8215991855274493,
+        "meanRawInterlude": 1.3171267150928168,
+        "emptyRawInterlude": 0.000645682001614205,
+        "rawNucleus": {
+          "first/ɪ": 2646,
+          "middle/ɛ": 1594,
+          "last/ɛ": 561,
+          "first/aɪ": 534,
+          "last/ə": 3917,
+          "first/ə": 1449,
+          "middle/ə": 5851,
+          "last/ɚ": 1406,
+          "middle/eɪ": 1089,
+          "first/æ": 1669,
+          "middle/ɔ": 358,
+          "last/ɪ": 1443,
+          "first/ɛ": 1690,
+          "middle/ɚ": 1838,
+          "first/eɪ": 364,
+          "middle/æ": 831,
+          "first/ɔ": 582,
+          "middle/i:": 1478,
+          "last/æ": 354,
+          "first/i:": 430,
+          "last/aɪ": 758,
+          "last/əʊ": 487,
+          "first/əʊ": 437,
+          "last/ɔ": 317,
+          "last/i:": 1680,
+          "middle/ɑ": 911,
+          "first/ɑ": 1221,
+          "middle/ʌ": 292,
+          "last/ɑ": 310,
+          "middle/ɪ": 2617,
+          "first/ʌ": 675,
+          "last/eɪ": 828,
+          "middle/u": 422,
+          "middle/əʊ": 512,
+          "last/u": 278,
+          "middle/ʊ": 30,
+          "last/ʌ": 131,
+          "first/ʊ": 146,
+          "last/ɔɪ": 72,
+          "first/u": 307,
+          "first/aʊ": 125,
+          "first/ɚ": 468,
+          "middle/aɪ": 310,
+          "last/aʊ": 161,
+          "last/ʊ": 66,
+          "first/ɔɪ": 26,
+          "middle/aʊ": 41,
+          "middle/ɔɪ": 32
+        },
+        "rawInterludeLengths": {
+          "earlierInterlude/1": 13506,
+          "lastInterlude/1": 9022,
+          "lastInterlude/2": 3178,
+          "earlierInterlude/2": 3933,
+          "earlierInterlude/3": 711,
+          "lastInterlude/3": 506,
+          "earlierInterlude/4": 46,
+          "lastInterlude/4": 52,
+          "earlierInterlude/0": 9,
+          "lastInterlude/0": 11,
+          "earlierInterlude/5": 1
+        }
+      },
+      "soundFirst": {
+        "n": 12769,
+        "matched": 12767,
+        "medianPercentile": 23.636363636363637,
+        "meanRawMinusOne": 0.0468766974939288,
+        "meanLength": 8.160310126086616,
+        "meanTargetPhones": 8.143707416399092,
+        "meanInitialOnset": 0.8239486255775706,
+        "meanFinalCoda": 0.8215991855274493,
+        "meanRawInterlude": 1.2665375302663437,
+        "emptyRawInterlude": 0.011073446327683615,
+        "rawNucleus": {
+          "first/ɪ": 2559,
+          "middle/ʌ": 238,
+          "last/i:": 1403,
+          "first/aɪ": 528,
+          "middle/ə": 6258,
+          "last/ɪ": 1517,
+          "first/ə": 1470,
+          "first/ɑ": 1257,
+          "middle/ɪ": 2321,
+          "middle/ɛ": 1048,
+          "last/ə": 3479,
+          "first/æ": 1720,
+          "middle/ɚ": 1792,
+          "last/eɪ": 1159,
+          "first/ɛ": 1625,
+          "first/eɪ": 395,
+          "middle/i:": 2171,
+          "last/ɛ": 981,
+          "last/æ": 550,
+          "middle/æ": 587,
+          "first/u": 291,
+          "last/ɚ": 1155,
+          "first/ɚ": 418,
+          "first/əʊ": 460,
+          "middle/ʊ": 67,
+          "last/aɪ": 592,
+          "first/aʊ": 124,
+          "last/ʊ": 61,
+          "first/i:": 457,
+          "first/ʌ": 740,
+          "last/ɔ": 329,
+          "middle/ɑ": 623,
+          "first/ɔ": 534,
+          "middle/aɪ": 675,
+          "last/ɑ": 499,
+          "last/ʌ": 167,
+          "middle/eɪ": 952,
+          "last/əʊ": 482,
+          "middle/ɔ": 384,
+          "middle/u": 342,
+          "middle/əʊ": 595,
+          "last/aʊ": 99,
+          "last/u": 251,
+          "first/ʊ": 163,
+          "middle/aʊ": 109,
+          "last/ɔɪ": 45,
+          "middle/ɔɪ": 44,
+          "first/ɔɪ": 28
+        },
+        "rawInterludeLengths": {
+          "earlierInterlude/1": 13736,
+          "lastInterlude/1": 9329,
+          "lastInterlude/2": 2926,
+          "earlierInterlude/2": 3734,
+          "earlierInterlude/3": 428,
+          "lastInterlude/3": 354,
+          "lastInterlude/0": 113,
+          "earlierInterlude/0": 230,
+          "earlierInterlude/4": 78,
+          "lastInterlude/4": 47
+        }
+      },
+      "fixedLengths": {
+        "rows": {
+          "fitted": 12737,
+          "soundFirst": 12728
+        },
+        "means": {
+          "fittedRaw": 0.048867412859490755,
+          "soundFirstRaw": 0.04670822471080056,
+          "fittedPercentile": 33.716293631517956,
+          "soundFirstPercentile": 31.48833783744003
+        },
+        "deltas": {
+          "positions": {
+            "1": -0.00011760908981460475,
+            "2": -0.00027525582776307246,
+            "3": 0.00003721952024484505,
+            "4": 0.00002408977965284725,
+            "5": -0.00037176353927584436,
+            "6": -0.00041114610055073206,
+            "7": -0.000456439715334777,
+            "8": -0.00026360652036208073,
+            "9": -0.0002824122852355202,
+            "10": -0.000015819490075798772,
+            "11": -0.00007282601174944756,
+            "12": 0.000021767986313348442,
+            "13": -0.000028913943336872347,
+            "14": 0.0000535270885975095
+          },
+          "families": {
+            "CC": -0.00004398489881932506,
+            "CV": -0.00033337472789102637,
+            "VC": -0.0017818285219798594,
+            "VV": 0
+          },
+          "junctions": {
+            "first/within": -0.0001680413301067652,
+            "first/across": -0.00035424218231964143,
+            "middle/within": -0.0005428817294250944,
+            "middle/across": -0.000025047929211145497,
+            "last/within": -0.0010689749776275454
+          },
+          "slotPairs": {
+            "first/CC": -0.0001785978287665795,
+            "first/CV": 0.00003194355250220169,
+            "first/VC": -0.0003756292361620283,
+            "middle/CV": 0.00001922684804322175,
+            "middle/VC": -0.0005441877076511189,
+            "last/CV": -0.0003845451284364652,
+            "last/VC": -0.000862011578166694,
+            "last/CC": 0.0001775817289755983,
+            "middle/CC": -0.00004296879902834781,
+            "middle/VV": 0,
+            "first/VV": 0
+          },
+          "vcontext": {
+            "CC/-": -0.00004398489881932506,
+            "CV/IH": -0.0002413577163079408,
+            "VC/IH": -0.00023146578156325377,
+            "CV/EH": -0.00006065440929590644,
+            "VC/EH": -0.00007754635175419903,
+            "CV/AY": 0.000042043509570574095,
+            "VC/AY": 0.00003523790557466858,
+            "CV/AH": -0.000306380521081909,
+            "VC/AH": -0.001616378987402602,
+            "CV/IY": 0.00025192200863429366,
+            "VC/IY": 0.00005851452871400502,
+            "CV/EY": 0.00006075634779204976,
+            "VC/EY": 0.00011348822180704542,
+            "VC/AE": -0.00001737912073138183,
+            "CV/AO": -0.0000015822953431411826,
+            "VC/AO": 4.049590017805402e-7,
+            "CV/ER": -0.00007439622812687921,
+            "VC/ER": -0.000002133479684529215,
+            "CV/AE": 0.00002272050954533516,
+            "CV/OW": 0.000011982252707296596,
+            "VC/OW": 0.000004807983935592065,
+            "CV/AA": -0.00002264498276051907,
+            "VC/AA": -0.00005082847321317226,
+            "VC/UW": 0.0000013138382393904927,
+            "CV/UW": -0.000016464489811654727,
+            "CV/UH": 4.464534645506293e-7,
+            "VC/UH": 0.0000027429907553721323,
+            "CV/OY": 2.8322923869046893e-7,
+            "VC/OY": -6.860567555946091e-7,
+            "CV/AW": -4.8396115879463747e-8,
+            "VC/AW": -0.000001920698902966754,
+            "VV/UH": 0,
+            "VV/AH": 0
+          },
+          "familyCounts": {
+            "CC": 0.005531376736689218,
+            "CV": -0.007384495566858196,
+            "VC": -0.007478614491642814,
+            "VV": 0.009331733321811812
+          },
+          "majorGrams": {
+            "AH N": {
+              "rawDelta": -0.0014199078898193822,
+              "occurrencesDeltaPerWord": -0.03738061689530551
+            },
+            "AH L": {
+              "rawDelta": -0.0003664478982814717,
+              "occurrencesDeltaPerWord": -0.009678243422033236
+            },
+            "SH AH": {
+              "rawDelta": -0.00023853635980381266,
+              "occurrencesDeltaPerWord": 0.0036648948395470587
+            },
+            "S T": {
+              "rawDelta": 0.00022692831827264646,
+              "occurrencesDeltaPerWord": 0.013156569607725918
+            },
+            "N T": {
+              "rawDelta": -0.00021447375717621817,
+              "occurrencesDeltaPerWord": -0.013693068139469263
+            },
+            "T IH": {
+              "rawDelta": -0.00018490284992330675,
+              "occurrencesDeltaPerWord": -0.006895491944938027
+            },
+            "IH N": {
+              "rawDelta": -0.0001433113125830178,
+              "occurrencesDeltaPerWord": -0.01270285173820759
+            },
+            "N D": {
+              "rawDelta": -0.00014105590930448813,
+              "occurrencesDeltaPerWord": -0.014025747491201224
+            },
+            "L IY": {
+              "rawDelta": 0.00011231711843309298,
+              "occurrencesDeltaPerWord": 0.010142726963087267
+            },
+            "EY T": {
+              "rawDelta": 0.00010051467903937466,
+              "occurrencesDeltaPerWord": 0.006333922491310967
+            },
+            "R IY": {
+              "rawDelta": 0.00008071030159731169,
+              "occurrencesDeltaPerWord": 0.011052221467361905
+            },
+            "S AH": {
+              "rawDelta": -0.00007595151528383973,
+              "occurrencesDeltaPerWord": -0.011465061184148754
+            },
+            "AH K": {
+              "rawDelta": 0.00007032687319905437,
+              "occurrencesDeltaPerWord": 0.014870683024863137
+            },
+            "K AH": {
+              "rawDelta": 0.00006534797339548642,
+              "occurrencesDeltaPerWord": 0.010004582740828527
+            },
+            "R AH": {
+              "rawDelta": 0.00006405303399514995,
+              "occurrencesDeltaPerWord": 0.011149911701514893
+            },
+            "T AH": {
+              "rawDelta": -0.00006314255045523636,
+              "occurrencesDeltaPerWord": -0.006201947511828628
+            },
+            "T R": {
+              "rawDelta": 0.000059912706537578584,
+              "occurrencesDeltaPerWord": 0.008972744212972268
+            },
+            "IH L": {
+              "rawDelta": -0.00005847870735063418,
+              "occurrencesDeltaPerWord": -0.008724745403414478
+            },
+            "T ER": {
+              "rawDelta": -0.00005375770810518589,
+              "occurrencesDeltaPerWord": -0.006354044928127124
+            },
+            "B AH": {
+              "rawDelta": -0.00005037080135055987,
+              "occurrencesDeltaPerWord": -0.0031756878669941904
+            }
+          }
+        }
+      }
+    },
+    "lexicon-bare/2": {
+      "fitted": {
+        "n": 26586,
+        "matched": 26586,
+        "medianPercentile": 41.283214517174336,
+        "meanRawMinusOne": 0.027227653663059972,
+        "meanLength": 5.494583615436696,
+        "meanTargetPhones": 5.49029564432408,
+        "meanInitialOnset": 1.0136161889716393,
+        "meanFinalCoda": 0.9113819303392763,
+        "meanRawInterlude": 1.6010682313999849,
+        "emptyRawInterlude": 0.00003761378168961107,
+        "rawNucleus": {
+          "first/i:": 1022,
+          "last/ə": 7374,
+          "first/ə": 2604,
+          "last/i:": 3734,
+          "first/ɛ": 3175,
+          "last/eɪ": 2109,
+          "first/ɪ": 4605,
+          "first/ɑ": 2440,
+          "first/ʌ": 1452,
+          "first/ɔ": 1183,
+          "last/əʊ": 1023,
+          "last/u": 719,
+          "first/u": 779,
+          "last/aɪ": 1332,
+          "first/æ": 3497,
+          "last/ɪ": 2999,
+          "last/ɚ": 3335,
+          "first/eɪ": 1009,
+          "last/ɑ": 554,
+          "last/ɛ": 1157,
+          "last/æ": 748,
+          "first/aɪ": 1266,
+          "first/ɚ": 1675,
+          "first/əʊ": 1135,
+          "last/ɔ": 520,
+          "first/ʊ": 260,
+          "last/ʊ": 166,
+          "last/ɔɪ": 236,
+          "last/ʌ": 273,
+          "first/aʊ": 376,
+          "last/aʊ": 307,
+          "first/ɔɪ": 108
+        },
+        "rawInterludeLengths": {
+          "lastInterlude/1": 14035,
+          "lastInterlude/2": 9537,
+          "lastInterlude/3": 2599,
+          "lastInterlude/4": 410,
+          "lastInterlude/0": 1,
+          "lastInterlude/5": 4
+        }
+      },
+      "soundFirst": {
+        "n": 26586,
+        "matched": 26586,
+        "medianPercentile": 42.51453488372093,
+        "meanRawMinusOne": 0.027839295214068447,
+        "meanLength": 5.492627698788836,
+        "meanTargetPhones": 5.49029564432408,
+        "meanInitialOnset": 1.0136161889716393,
+        "meanFinalCoda": 0.9113819303392763,
+        "meanRawInterlude": 1.5652975250131649,
+        "emptyRawInterlude": 0.0043255848943052734,
+        "rawNucleus": {
+          "first/aɪ": 1440,
+          "last/ə": 7399,
+          "first/ə": 2698,
+          "last/ɪ": 3342,
+          "last/aɪ": 863,
+          "first/æ": 3245,
+          "last/əʊ": 1084,
+          "last/æ": 930,
+          "first/ɪ": 4613,
+          "last/ɔɪ": 157,
+          "first/ʌ": 1487,
+          "first/ɛ": 3085,
+          "first/ɑ": 2264,
+          "first/ɔ": 1082,
+          "last/eɪ": 1736,
+          "first/u": 753,
+          "last/ɑ": 705,
+          "first/eɪ": 1039,
+          "last/i:": 3133,
+          "last/ɛ": 1507,
+          "last/ɔ": 536,
+          "last/u": 579,
+          "first/i:": 1094,
+          "last/ɚ": 3920,
+          "first/əʊ": 1169,
+          "last/aʊ": 250,
+          "first/ɚ": 1809,
+          "last/ʌ": 334,
+          "first/ʊ": 258,
+          "first/aʊ": 426,
+          "last/ʊ": 111,
+          "first/ɔɪ": 124
+        },
+        "rawInterludeLengths": {
+          "lastInterlude/1": 14334,
+          "lastInterlude/2": 9535,
+          "lastInterlude/3": 2201,
+          "lastInterlude/4": 397,
+          "lastInterlude/0": 115,
+          "lastInterlude/5": 4
+        }
+      },
+      "fixedLengths": {
+        "rows": {
+          "fitted": 26577,
+          "soundFirst": 26573
+        },
+        "means": {
+          "fittedRaw": 0.02720434602716208,
+          "soundFirstRaw": 0.02783176058555011,
+          "fittedPercentile": 44.83258854740707,
+          "soundFirstPercentile": 45.96034776486905
+        },
+        "deltas": {
+          "positions": {
+            "1": 0.0000022082515223935864,
+            "2": 0.00010625866874473621,
+            "3": 0.0004566488678917519,
+            "4": 0.00016335535517682335,
+            "5": -0.000014245661828504811,
+            "6": -0.00009366457210651828,
+            "7": 0.00002870286671156141,
+            "8": -0.000021849217724240486
+          },
+          "families": {
+            "CC": 0.0003143038016087308,
+            "CV": 0.00038747749148387265,
+            "VC": -0.00007436673470459122,
+            "VV": 0
+          },
+          "junctions": {
+            "first/within": -0.00043389557837261554,
+            "first/across": 0.00036703948930456024,
+            "last/within": 0.0006942706474561649
+          },
+          "slotPairs": {
+            "first/CC": -0.00014099597712221142,
+            "first/CV": 0.000023824887068519088,
+            "first/VC": 0.00005031500098563092,
+            "last/CV": 0.0003636526044153488,
+            "last/VC": -0.00012468173569020837,
+            "last/CC": 0.00045529977873095216,
+            "first/VV": 0
+          },
+          "vcontext": {
+            "CC/-": 0.0003143038016087308,
+            "CV/IY": 0.000008600488858698867,
+            "VC/IY": -0.000002782444826571998,
+            "CV/AH": 0.0002002381041715706,
+            "VC/AH": -0.00018085964421015195,
+            "CV/AO": -0.000004811713869211416,
+            "VC/AO": -0.00003832059377584526,
+            "CV/ER": 0.00014383006556351882,
+            "VC/ER": 0.0000662791437369403,
+            "CV/IH": 0.00008427968655559003,
+            "VC/IH": 0.00015746676316362988,
+            "CV/EH": 0.000008325165070659577,
+            "VC/EH": 0.000022378599053847873,
+            "CV/EY": -0.0000039373362419620025,
+            "VC/EY": -0.000019140054368232843,
+            "CV/AA": -0.000028392344508516484,
+            "VC/AA": -0.00005435979256994856,
+            "CV/UW": -0.000005843940415678834,
+            "VC/UW": 0.000003964020157043158,
+            "CV/AY": 0.0000027125096585912823,
+            "VC/AY": -0.000006027949075039819,
+            "CV/AE": -0.000025635969531665015,
+            "VC/AE": -0.000026136401044492844,
+            "VC/UH": -3.7457670287136996e-7,
+            "CV/OW": 0.00000819650357757958,
+            "VC/OW": 0.000005264410212101806,
+            "CV/UH": -9.485253145682804e-7,
+            "CV/OY": -1.9542577240837614e-7,
+            "VC/OY": 3.7938520516173665e-8,
+            "CV/AW": 0.0000010602236816707858,
+            "VC/AW": -0.0000017561529755085383,
+            "VV/AH": 0
+          },
+          "familyCounts": {
+            "CC": 0.0003724329994071248,
+            "CV": -0.0010524513745407776,
+            "VC": -0.0011439913026672188,
+            "VV": 0.0018240096778009542
+          },
+          "majorGrams": {
+            "S T": {
+              "rawDelta": 0.00019647095787501446,
+              "occurrencesDeltaPerWord": 0.009693073150511489
+            },
+            "R AH": {
+              "rawDelta": 0.00015937433777932528,
+              "occurrencesDeltaPerWord": 0.015072090957019968
+            },
+            "AH L": {
+              "rawDelta": -0.0001141873348709435,
+              "occurrencesDeltaPerWord": -0.001843868385345234
+            },
+            "IH S": {
+              "rawDelta": 0.00010300112859757635,
+              "occurrencesDeltaPerWord": 0.007125770682547207
+            },
+            "T AH": {
+              "rawDelta": 0.0000900391573818124,
+              "occurrencesDeltaPerWord": 0.007428642920977644
+            },
+            "N D": {
+              "rawDelta": -0.00008883884938727523,
+              "occurrencesDeltaPerWord": -0.008305076618139633
+            },
+            "AA R": {
+              "rawDelta": -0.00007926651063958197,
+              "occurrencesDeltaPerWord": -0.003981801676781092
+            },
+            "SH AH": {
+              "rawDelta": -0.00007579988471738965,
+              "occurrencesDeltaPerWord": -0.02035833554158489
+            },
+            "D IH": {
+              "rawDelta": 0.000074049773497403,
+              "occurrencesDeltaPerWord": 0.003982485971503561
+            },
+            "T IH": {
+              "rawDelta": -0.0000623973620447258,
+              "occurrencesDeltaPerWord": -0.004454450637455576
+            },
+            "N T": {
+              "rawDelta": 0.00006226581219807163,
+              "occurrencesDeltaPerWord": 0.004691163132232708
+            },
+            "T R": {
+              "rawDelta": 0.00006112274837155604,
+              "occurrencesDeltaPerWord": 0.009189459834328565
+            },
+            "T ER": {
+              "rawDelta": 0.00005593745762658312,
+              "occurrencesDeltaPerWord": 0.003943955438522797
+            },
+            "K S": {
+              "rawDelta": 0.000055762423499112575,
+              "occurrencesDeltaPerWord": 0.00485146997644948
+            },
+            "R IY": {
+              "rawDelta": 0.00005136472504983832,
+              "occurrencesDeltaPerWord": 0.00796714023670618
+            },
+            "L AH": {
+              "rawDelta": 0.00004746406923530416,
+              "occurrencesDeltaPerWord": 0.004383293627467831
+            },
+            "P R": {
+              "rawDelta": 0.00004426748489601717,
+              "occurrencesDeltaPerWord": 0.011263573502515075
+            },
+            "S P": {
+              "rawDelta": 0.000042359711582555255,
+              "occurrencesDeltaPerWord": 0.007419404244257113
+            },
+            "AH T": {
+              "rawDelta": -0.00004154458379550546,
+              "occurrencesDeltaPerWord": -0.0026879024496492105
+            },
+            "B AH": {
+              "rawDelta": -0.000040556470107713746,
+              "occurrencesDeltaPerWord": -0.008114899139616912
+            }
+          }
+        }
+      }
+    }
+  }
+}

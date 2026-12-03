@@ -1,0 +1,410 @@
+{
+  "node": "v24.22.1",
+  "cpu": "Apple M1 Max",
+  "engines": [
+    "joint-rime-onset",
+    "sound-first"
+  ],
+  "results": [
+    {
+      "profile": "lexicon-default",
+      "seed": 69212153,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 52967,
+      "seconds": 0.6956244580000001,
+      "wordsPerSecond": 4312.671823853554,
+      "processCpuSeconds": 0.912816
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 69212153,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 53019,
+      "seconds": 0.44587020800000027,
+      "wordsPerSecond": 6728.415458518363,
+      "processCpuSeconds": 0.545153
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 2380207674,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 45713,
+      "seconds": 0.4117600830000001,
+      "wordsPerSecond": 7285.7960833469115,
+      "processCpuSeconds": 0.521753
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 2380207674,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 45735,
+      "seconds": 0.6526390830000001,
+      "wordsPerSecond": 4596.721339779157,
+      "processCpuSeconds": 0.707977
+    },
+    {
+      "profile": "monosyllables-bare",
+      "seed": 462530651,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 25697,
+      "seconds": 0.2065640000000003,
+      "wordsPerSecond": 14523.343854689083,
+      "processCpuSeconds": 0.243
+    },
+    {
+      "profile": "monosyllables-bare",
+      "seed": 462530651,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 25697,
+      "seconds": 0.21316508299999987,
+      "wordsPerSecond": 14073.599474075227,
+      "processCpuSeconds": 0.214446
+    },
+    {
+      "profile": "text-default",
+      "seed": 4167471042,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 45026,
+      "seconds": 0.3450368330000001,
+      "wordsPerSecond": 8694.723905027262,
+      "processCpuSeconds": 0.385382
+    },
+    {
+      "profile": "text-default",
+      "seed": 4167471042,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 45044,
+      "seconds": 0.40988866699999926,
+      "wordsPerSecond": 7319.060617013853,
+      "processCpuSeconds": 0.468365
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 101601885,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 52856,
+      "seconds": 0.5550639169999995,
+      "wordsPerSecond": 5404.782959437089,
+      "processCpuSeconds": 0.554028
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 101601885,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 52909,
+      "seconds": 0.6469814160000006,
+      "wordsPerSecond": 4636.918350062774,
+      "processCpuSeconds": 0.71421
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 772709128,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 45838,
+      "seconds": 0.6275638339999996,
+      "wordsPerSecond": 4780.390196927763,
+      "processCpuSeconds": 0.641338
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 772709128,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 45943,
+      "seconds": 0.3867473749999999,
+      "wordsPerSecond": 7757.001582751533,
+      "processCpuSeconds": 0.401932
+    },
+    {
+      "profile": "monosyllables-bare",
+      "seed": 62358955,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 25967,
+      "seconds": 0.1944894170000007,
+      "wordsPerSecond": 15425.00381910235,
+      "processCpuSeconds": 0.196403
+    },
+    {
+      "profile": "monosyllables-bare",
+      "seed": 62358955,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 25967,
+      "seconds": 0.20233699999999954,
+      "wordsPerSecond": 14826.749432876868,
+      "processCpuSeconds": 0.218048
+    },
+    {
+      "profile": "text-default",
+      "seed": 2666001996,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 44453,
+      "seconds": 0.3965407500000001,
+      "wordsPerSecond": 7565.426756266535,
+      "processCpuSeconds": 0.413127
+    },
+    {
+      "profile": "text-default",
+      "seed": 2666001996,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 44519,
+      "seconds": 0.32152887499999905,
+      "wordsPerSecond": 9330.421723398898,
+      "processCpuSeconds": 0.359668
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 3921817393,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 53347,
+      "seconds": 0.6588499169999995,
+      "wordsPerSecond": 4553.389053549812,
+      "processCpuSeconds": 0.699549
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 3921817393,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 53337,
+      "seconds": 0.4185881250000002,
+      "wordsPerSecond": 7166.949611864881,
+      "processCpuSeconds": 0.421197
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 1304238451,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 45813,
+      "seconds": 0.41359595900000024,
+      "wordsPerSecond": 7253.455781467145,
+      "processCpuSeconds": 0.425225
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 1304238451,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 45864,
+      "seconds": 0.6538255840000001,
+      "wordsPerSecond": 4588.379643461611,
+      "processCpuSeconds": 0.652378
+    },
+    {
+      "profile": "monosyllables-bare",
+      "seed": 3297327738,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 25985,
+      "seconds": 0.20264187500000116,
+      "wordsPerSecond": 14804.442566473404,
+      "processCpuSeconds": 0.202149
+    },
+    {
+      "profile": "monosyllables-bare",
+      "seed": 3297327738,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 25985,
+      "seconds": 0.200576916,
+      "wordsPerSecond": 14956.855753031921,
+      "processCpuSeconds": 0.200617
+    },
+    {
+      "profile": "text-default",
+      "seed": 3562318933,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 44841,
+      "seconds": 0.32487104199999883,
+      "wordsPerSecond": 9234.433397113955,
+      "processCpuSeconds": 0.34413
+    },
+    {
+      "profile": "text-default",
+      "seed": 3562318933,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 44798,
+      "seconds": 0.3954856250000012,
+      "wordsPerSecond": 7585.610728582084,
+      "processCpuSeconds": 0.402791
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 3948943232,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 53094,
+      "seconds": 0.45873320799999967,
+      "wordsPerSecond": 6539.748916542363,
+      "processCpuSeconds": 0.490136
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 3948943232,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 53230,
+      "seconds": 0.6796917499999999,
+      "wordsPerSecond": 4413.765504730637,
+      "processCpuSeconds": 0.691101
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 1696751198,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 46158,
+      "seconds": 0.6624575409999998,
+      "wordsPerSecond": 4528.592119989168,
+      "processCpuSeconds": 0.648131
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 1696751198,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 46142,
+      "seconds": 0.39873899999999957,
+      "wordsPerSecond": 7523.718522642639,
+      "processCpuSeconds": 0.391876
+    },
+    {
+      "profile": "monosyllables-bare",
+      "seed": 2001884366,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 25846,
+      "seconds": 0.20679320800000095,
+      "wordsPerSecond": 14507.246292150881,
+      "processCpuSeconds": 0.204718
+    },
+    {
+      "profile": "monosyllables-bare",
+      "seed": 2001884366,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 25846,
+      "seconds": 0.1908382079999992,
+      "wordsPerSecond": 15720.122461011646,
+      "processCpuSeconds": 0.191343
+    },
+    {
+      "profile": "text-default",
+      "seed": 1999736106,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 44914,
+      "seconds": 0.3696365409999999,
+      "wordsPerSecond": 8116.080709672048,
+      "processCpuSeconds": 0.374062
+    },
+    {
+      "profile": "text-default",
+      "seed": 1999736106,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 44867,
+      "seconds": 0.2698104579999999,
+      "wordsPerSecond": 11118.91667297789,
+      "processCpuSeconds": 0.270102
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 2089697863,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 53077,
+      "seconds": 0.5924161249999997,
+      "wordsPerSecond": 5064.00800619666,
+      "processCpuSeconds": 0.604609
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 2089697863,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 52916,
+      "seconds": 0.3718250410000001,
+      "wordsPerSecond": 8068.310816107728,
+      "processCpuSeconds": 0.400864
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 1498885173,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 45513,
+      "seconds": 0.3559726250000003,
+      "wordsPerSecond": 8427.61434253546,
+      "processCpuSeconds": 0.356384
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 1498885173,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 45573,
+      "seconds": 0.5891179999999986,
+      "wordsPerSecond": 5092.358406974507,
+      "processCpuSeconds": 0.598822
+    },
+    {
+      "profile": "monosyllables-bare",
+      "seed": 2353354178,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 25977,
+      "seconds": 0.1949405000000006,
+      "wordsPerSecond": 15389.311097488673,
+      "processCpuSeconds": 0.195605
+    },
+    {
+      "profile": "monosyllables-bare",
+      "seed": 2353354178,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 25977,
+      "seconds": 0.18995224999999846,
+      "wordsPerSecond": 15793.442825762919,
+      "processCpuSeconds": 0.190237
+    },
+    {
+      "profile": "text-default",
+      "seed": 1665836705,
+      "engine": "sound-first",
+      "count": 3000,
+      "sum": 45163,
+      "seconds": 0.29023941600000036,
+      "wordsPerSecond": 10336.294226832362,
+      "processCpuSeconds": 0.29045
+    },
+    {
+      "profile": "text-default",
+      "seed": 1665836705,
+      "engine": "joint-rime-onset",
+      "count": 3000,
+      "sum": 45140,
+      "seconds": 0.3705326669999995,
+      "wordsPerSecond": 8096.452127390981,
+      "processCpuSeconds": 0.381136
+    }
+  ]
+}

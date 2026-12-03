@@ -1,0 +1,12 @@
+{
+  "reference": 45904,
+  "generated": 215656,
+  "matched": 215625,
+  "models": {
+    "fold0.arpa": "e4c66f74dd91cf87e3853003201a7e7267b908acedc8a90e57cef198a7ff5282",
+    "fold1.arpa": "c25982f1e62ea24683fc8d2a7b48a79a2d69dbb7dffcbef3d8f1d173e716397c",
+    "fold2.arpa": "f71e01935ebd23f9ace4f9393f9c9045ec9cf0b6ab0e851d35e89c0eede14499",
+    "fold3.arpa": "8330ffae2b70b80279145b21a53ce5efa02eb34686b7187f6d8627ceb3578c7f",
+    "fold4.arpa": "d583d3d53be9b522f2515d568866f94e636d09116a6a3287b782bdef7a6ab8a1"
+  }
+}

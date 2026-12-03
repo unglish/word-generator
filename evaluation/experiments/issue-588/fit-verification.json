@@ -1,0 +1,17 @@
+{
+  "distinct_stems": 20851,
+  "surface_observations": 42670,
+  "windows": 54911,
+  "distinct_windows": 6992,
+  "audited_min3_onsets": 65,
+  "run_length_histogram": {
+    "0": 4382,
+    "1": 31313,
+    "2": 15834,
+    "3": 2931,
+    "4": 449,
+    "5": 2
+  },
+  "bundle_bytes": 144537,
+  "bundle_sha256": "688ceb2653287f7d8bbef453670d0121bb2de8356e298eeaa018ae1ee80b37a6"
+}

@@ -1,0 +1,1424 @@
+[
+  {
+    "profile": "lexicon-default",
+    "seed": 69212153,
+    "drawIndex": 0,
+    "key": "7a98900fe5ec8374",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "mantald",
+      "ipa": "\u02c8m\u00e6n.t\u0259ld",
+      "rootSyl": 2,
+      "winner": 1,
+      "attempts": 2,
+      "shape": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [],
+      "bigram": 96.87287559483345,
+      "trigram": 89.12304554724678,
+      "kenlm": [
+        3.597601598934044,
+        1501
+      ]
+    },
+    "soundFirst": {
+      "word": "fiegrant",
+      "ipa": "\u02c8fa\u026a.gr\u0259nt",
+      "rootSyl": 2,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [],
+      "bigram": 78.04214819850442,
+      "trigram": 13.868116927260367,
+      "kenlm": [
+        4.792560801144492,
+        1398
+      ]
+    }
+  },
+  {
+    "profile": "lexicon-default",
+    "seed": 101601885,
+    "drawIndex": 0,
+    "key": "9da8aec17e9ed9d1",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "insquocked",
+      "ipa": "\u02cc\u026an\u02c8skw\u0251kt",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          3,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 56.59609120521173,
+      "trigram": 38.843648208469055,
+      "kenlm": [
+        2.1649484536082473,
+        970
+      ]
+    },
+    "soundFirst": {
+      "word": "insquocked",
+      "ipa": "\u02cc\u026an\u02c8skw\u0251kt",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          3,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 56.59609120521173,
+      "trigram": 38.843648208469055,
+      "kenlm": [
+        2.1649484536082473,
+        970
+      ]
+    }
+  },
+  {
+    "profile": "lexicon-default",
+    "seed": 3921817393,
+    "drawIndex": 0,
+    "key": "877834e49ec3a584",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "chip",
+      "ipa": "t\u0283\u026ap",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 74.5939675174014,
+      "trigram": 39.559164733178655,
+      "kenlm": [
+        51.8640350877193,
+        456
+      ]
+    },
+    "soundFirst": {
+      "word": "chip",
+      "ipa": "t\u0283\u026ap",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 74.5939675174014,
+      "trigram": 39.559164733178655,
+      "kenlm": [
+        51.8640350877193,
+        456
+      ]
+    }
+  },
+  {
+    "profile": "lexicon-default",
+    "seed": 3948943232,
+    "drawIndex": 0,
+    "key": "8e4568a40f7c8159",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "bashipive",
+      "ipa": "\u02ccb\u00e6\u02c8\u0283\u026ap.\u026av",
+      "rootSyl": 2,
+      "winner": 1,
+      "attempts": 2,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [],
+      "bigram": 12.728602779809803,
+      "trigram": 25.16459400146306,
+      "kenlm": [
+        1.3417521704814523,
+        1267
+      ]
+    },
+    "soundFirst": {
+      "word": "bisheedive",
+      "ipa": "b\u0259\u02c8\u0283i:d.\u026av",
+      "rootSyl": 2,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "-\u02c8",
+      "stageRepairs": [],
+      "bigram": 10.98670398880336,
+      "trigram": 0.27991602519244224,
+      "kenlm": [
+        1.0891089108910892,
+        1010
+      ]
+    }
+  },
+  {
+    "profile": "lexicon-default",
+    "seed": 2089697863,
+    "drawIndex": 0,
+    "key": "72b14002b0420db2",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "momed",
+      "ipa": "m\u0259\u028amd",
+      "rootSyl": 1,
+      "winner": 1,
+      "attempts": 2,
+      "shape": [
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 23.18407960199005,
+      "trigram": 23.18407960199005,
+      "kenlm": [
+        47.165259348612786,
+        829
+      ]
+    },
+    "soundFirst": {
+      "word": "momed",
+      "ipa": "m\u0259\u028amd",
+      "rootSyl": 1,
+      "winner": 1,
+      "attempts": 2,
+      "shape": [
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 23.18407960199005,
+      "trigram": 23.18407960199005,
+      "kenlm": [
+        47.165259348612786,
+        829
+      ]
+    }
+  },
+  {
+    "profile": "lexicon-default",
+    "seed": 101601885,
+    "drawIndex": 4235,
+    "key": "2483bc7bf12544c0",
+    "reason": "largest matched KenLM loss",
+    "fitted": {
+      "word": "distry",
+      "ipa": "\u02c8d\u026a.stri:",
+      "rootSyl": 2,
+      "winner": 4,
+      "attempts": 5,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [],
+      "bigram": 99.93519118600129,
+      "trigram": 98.63901490602721,
+      "kenlm": [
+        97.86392405063292,
+        1264
+      ]
+    },
+    "soundFirst": {
+      "word": "ristwe",
+      "ipa": "\u02c8r\u026as.tw\u0259",
+      "rootSyl": 2,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [],
+      "bigram": 96.38783269961978,
+      "trigram": 0.7604562737642585,
+      "kenlm": [
+        1.271186440677966,
+        1180
+      ]
+    }
+  },
+  {
+    "profile": "lexicon-default",
+    "seed": 2089697863,
+    "drawIndex": 9244,
+    "key": "8b8249a842060e67",
+    "reason": "largest matched KenLM gain",
+    "fitted": {
+      "word": "doudaf",
+      "ipa": "\u02c8da\u028a.d\u0259f",
+      "rootSyl": 2,
+      "winner": 3,
+      "attempts": 4,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [],
+      "bigram": 31.80515759312321,
+      "trigram": 2.9369627507163325,
+      "kenlm": [
+        0.08561643835616438,
+        1168
+      ]
+    },
+    "soundFirst": {
+      "word": "dering",
+      "ipa": "di:\u02c8r\u026a\u014b",
+      "rootSyl": 2,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "-\u02c8",
+      "stageRepairs": [],
+      "bigram": 80.56155507559396,
+      "trigram": 44.70842332613391,
+      "kenlm": [
+        99.92088607594937,
+        1264
+      ]
+    }
+  },
+  {
+    "profile": "lexicon-bare",
+    "seed": 2380207674,
+    "drawIndex": 0,
+    "key": "368789cc907e5860",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "ount",
+      "ipa": "\u0259\u028ant",
+      "rootSyl": 1,
+      "winner": 2,
+      "attempts": 3,
+      "shape": [
+        [
+          0,
+          2
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 88.02992518703242,
+      "trigram": 4.987531172069826,
+      "kenlm": [
+        5.856832971800434,
+        461
+      ]
+    },
+    "soundFirst": {
+      "word": "ount",
+      "ipa": "\u0259\u028ant",
+      "rootSyl": 1,
+      "winner": 2,
+      "attempts": 3,
+      "shape": [
+        [
+          0,
+          2
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 88.02992518703242,
+      "trigram": 4.987531172069826,
+      "kenlm": [
+        5.856832971800434,
+        461
+      ]
+    }
+  },
+  {
+    "profile": "lexicon-bare",
+    "seed": 772709128,
+    "drawIndex": 0,
+    "key": "6e39a6fd70502308",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "ilemorler",
+      "ipa": "\u026a\u02ccli:\u02c8m\u025a.l\u025br",
+      "rootSyl": 4,
+      "winner": 3,
+      "attempts": 4,
+      "shape": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "-\u02cc\u02c8-",
+      "stageRepairs": [],
+      "bigram": 2.6872964169381106,
+      "trigram": 0.7328990228013029,
+      "kenlm": [
+        0.0,
+        1267
+      ]
+    },
+    "soundFirst": {
+      "word": "ichicachoon",
+      "ipa": "\u026a\u02c8k\u02b0\u026a.k\u00e6.t\u0283un",
+      "rootSyl": 4,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "-\u02c8--",
+      "stageRepairs": [
+        "repairStressedNuclei"
+      ],
+      "bigram": 0.41562759767248547,
+      "trigram": 0.1662510390689942,
+      "kenlm": [
+        0.0,
+        678
+      ]
+    }
+  },
+  {
+    "profile": "lexicon-bare",
+    "seed": 1304238451,
+    "drawIndex": 0,
+    "key": "fbf4d1e4a5d7e97d",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "thist",
+      "ipa": "\u03b8\u026ast",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          2
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 99.45652173913044,
+      "trigram": 41.630434782608695,
+      "kenlm": [
+        43.78769601930036,
+        829
+      ]
+    },
+    "soundFirst": {
+      "word": "thist",
+      "ipa": "\u03b8\u026ast",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          2
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 99.45652173913044,
+      "trigram": 41.630434782608695,
+      "kenlm": [
+        43.78769601930036,
+        829
+      ]
+    }
+  },
+  {
+    "profile": "lexicon-bare",
+    "seed": 1696751198,
+    "drawIndex": 0,
+    "key": "afe3669a6aa966c3",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "atick",
+      "ipa": "\u02c8\u00e6.t\u02b0\u026ak",
+      "rootSyl": 2,
+      "winner": 4,
+      "attempts": 5,
+      "shape": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [
+        "repairStressedNuclei"
+      ],
+      "bigram": 20.845771144278608,
+      "trigram": 57.960199004975124,
+      "kenlm": [
+        3.3374536464771323,
+        809
+      ]
+    },
+    "soundFirst": {
+      "word": "angoke",
+      "ipa": "\u02c8\u00e6\u014b\u02cc\u0259\u028ak",
+      "rootSyl": 2,
+      "winner": 2,
+      "attempts": 3,
+      "shape": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "stress": "\u02c8\u02cc",
+      "stageRepairs": [],
+      "bigram": 4.021739130434782,
+      "trigram": 2.8260869565217392,
+      "kenlm": [
+        6.027164685908319,
+        1178
+      ]
+    }
+  },
+  {
+    "profile": "lexicon-bare",
+    "seed": 1498885173,
+    "drawIndex": 0,
+    "key": "6483acd85d4fe2a7",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "prequend",
+      "ipa": "\u02c8p\u02b0ri:\u02cck\u02b0w\u025bnd",
+      "rootSyl": 2,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "stress": "\u02c8\u02cc",
+      "stageRepairs": [],
+      "bigram": 38.23773898586866,
+      "trigram": 70.57356608478803,
+      "kenlm": [
+        14.17434443656981,
+        1411
+      ]
+    },
+    "soundFirst": {
+      "word": "bronjast",
+      "ipa": "\u02c8br\u028cn.d\u0292\u0259st",
+      "rootSyl": 2,
+      "winner": 3,
+      "attempts": 4,
+      "shape": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [
+        "repairStressedNuclei"
+      ],
+      "bigram": 67.52899197145406,
+      "trigram": 56.46743978590544,
+      "kenlm": [
+        2.217453505007153,
+        1398
+      ]
+    }
+  },
+  {
+    "profile": "lexicon-bare",
+    "seed": 1304238451,
+    "drawIndex": 3568,
+    "key": "850908fda05c7ea4",
+    "reason": "largest matched KenLM loss",
+    "fitted": {
+      "word": "assing",
+      "ipa": "\u0259\u02c8s\u026a\u014b",
+      "rootSyl": 2,
+      "winner": 6,
+      "attempts": 7,
+      "shape": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "-\u02c8",
+      "stageRepairs": [],
+      "bigram": 38.42213114754098,
+      "trigram": 91.18852459016394,
+      "kenlm": [
+        99.73451327433628,
+        1130
+      ]
+    },
+    "soundFirst": {
+      "word": "icheam",
+      "ipa": "\u02c8\u026a.k\u02b0i:m",
+      "rootSyl": 2,
+      "winner": 3,
+      "attempts": 4,
+      "shape": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [],
+      "bigram": 36.372950819672134,
+      "trigram": 11.475409836065573,
+      "kenlm": [
+        0.2546689303904924,
+        1178
+      ]
+    }
+  },
+  {
+    "profile": "lexicon-bare",
+    "seed": 772709128,
+    "drawIndex": 7311,
+    "key": "3a1b7d038c85dd29",
+    "reason": "largest matched KenLM gain",
+    "fitted": {
+      "word": "mizerd",
+      "ipa": "\u02c8m\u026a.z\u025ad",
+      "rootSyl": 2,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [],
+      "bigram": 50.50143266475645,
+      "trigram": 35.10028653295129,
+      "kenlm": [
+        0.5309734513274337,
+        1130
+      ]
+    },
+    "soundFirst": {
+      "word": "deling",
+      "ipa": "\u02c8d\u025b.l\u026a\u014b",
+      "rootSyl": 2,
+      "winner": 1,
+      "attempts": 2,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [],
+      "bigram": 94.61206896551724,
+      "trigram": 96.6235632183908,
+      "kenlm": [
+        100.0,
+        1130
+      ]
+    }
+  },
+  {
+    "profile": "monosyllables-bare",
+    "seed": 462530651,
+    "drawIndex": 0,
+    "key": "de14099f60405ab2",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "mose",
+      "ipa": "m\u0259\u028az",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 32.66219239373602,
+      "trigram": 72.25950782997762,
+      "kenlm": [
+        59.1792656587473,
+        463
+      ]
+    },
+    "soundFirst": {
+      "word": "mose",
+      "ipa": "m\u0259\u028az",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 32.66219239373602,
+      "trigram": 72.25950782997762,
+      "kenlm": [
+        59.1792656587473,
+        463
+      ]
+    }
+  },
+  {
+    "profile": "monosyllables-bare",
+    "seed": 62358955,
+    "drawIndex": 0,
+    "key": "34425a2670a7caf6",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "rhife",
+      "ipa": "r\u026av",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 92.61744966442953,
+      "trigram": 96.42058165548099,
+      "kenlm": [
+        3.6188178528347406,
+        829
+      ]
+    },
+    "soundFirst": {
+      "word": "rhife",
+      "ipa": "r\u026av",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 92.61744966442953,
+      "trigram": 96.42058165548099,
+      "kenlm": [
+        3.6188178528347406,
+        829
+      ]
+    }
+  },
+  {
+    "profile": "monosyllables-bare",
+    "seed": 3297327738,
+    "drawIndex": 0,
+    "key": "6c012545a27bf732",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "trese",
+      "ipa": "t\u02b0ri:z",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          2,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 86.21890547263682,
+      "trigram": 95.57213930348259,
+      "kenlm": [
+        3.7323037323037322,
+        777
+      ]
+    },
+    "soundFirst": {
+      "word": "trese",
+      "ipa": "t\u02b0ri:z",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          2,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 86.21890547263682,
+      "trigram": 95.57213930348259,
+      "kenlm": [
+        3.7323037323037322,
+        777
+      ]
+    }
+  },
+  {
+    "profile": "monosyllables-bare",
+    "seed": 2001884366,
+    "drawIndex": 0,
+    "key": "d81d43051d5b2b6f",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "fatch",
+      "ipa": "f\u00e6t\u0283",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 51.04408352668214,
+      "trigram": 36.42691415313225,
+      "kenlm": [
+        26.85185185185185,
+        756
+      ]
+    },
+    "soundFirst": {
+      "word": "fatch",
+      "ipa": "f\u00e6t\u0283",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 51.04408352668214,
+      "trigram": 36.42691415313225,
+      "kenlm": [
+        26.85185185185185,
+        756
+      ]
+    }
+  },
+  {
+    "profile": "monosyllables-bare",
+    "seed": 2353354178,
+    "drawIndex": 0,
+    "key": "9b64475ecb0ec003",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "nepe",
+      "ipa": "ni:p",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 47.20357941834452,
+      "trigram": 1.1185682326621924,
+      "kenlm": [
+        7.017543859649122,
+        456
+      ]
+    },
+    "soundFirst": {
+      "word": "nepe",
+      "ipa": "ni:p",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 47.20357941834452,
+      "trigram": 1.1185682326621924,
+      "kenlm": [
+        7.017543859649122,
+        456
+      ]
+    }
+  },
+  {
+    "profile": "text-default",
+    "seed": 4167471042,
+    "drawIndex": 0,
+    "key": "ae5007fd88ffccb4",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "kiequerkly",
+      "ipa": "\u02c8k\u02b0a\u026a.k\u02b0w\u025ak.li:",
+      "rootSyl": 2,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [
+        "repairStressedNuclei"
+      ],
+      "bigram": 5.985037406483791,
+      "trigram": 2.57689110556941,
+      "kenlm": [
+        0.30832476875642345,
+        973
+      ]
+    },
+    "soundFirst": {
+      "word": "prevosly",
+      "ipa": "\u02c8p\u02b0r\u025b.v\u0259s.li:",
+      "rootSyl": 2,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [],
+      "bigram": 61.19536128456735,
+      "trigram": 90.90098126672613,
+      "kenlm": [
+        1.5151515151515151,
+        1452
+      ]
+    }
+  },
+  {
+    "profile": "text-default",
+    "seed": 2666001996,
+    "drawIndex": 0,
+    "key": "279897a3d2faca51",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "mislashal",
+      "ipa": "\u02ccm\u026as\u02c8le\u026a.\u0283\u0259l",
+      "rootSyl": 2,
+      "winner": 2,
+      "attempts": 3,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [],
+      "bigram": 87.69742310889443,
+      "trigram": 73.64921030756442,
+      "kenlm": [
+        4.3443282381335475,
+        1243
+      ]
+    },
+    "soundFirst": {
+      "word": "mishatherd",
+      "ipa": "\u02ccm\u026as.h\u0251\u02c8\u00f0\u025ad",
+      "rootSyl": 2,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "-\u02c8",
+      "stageRepairs": [],
+      "bigram": 23.705501618122977,
+      "trigram": 4.935275080906149,
+      "kenlm": [
+        1.644398766700925,
+        973
+      ]
+    }
+  },
+  {
+    "profile": "text-default",
+    "seed": 3562318933,
+    "drawIndex": 0,
+    "key": "6ef6161fd12f26dc",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "teradmal",
+      "ipa": "t\u02b0\u026a\u02c8r\u0251d.m\u0259l",
+      "rootSyl": 3,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "-\u02c8-",
+      "stageRepairs": [],
+      "bigram": 38.10679611650485,
+      "trigram": 4.53074433656958,
+      "kenlm": [
+        0.14174344436569808,
+        1411
+      ]
+    },
+    "soundFirst": {
+      "word": "teloogerks",
+      "ipa": "\u02c8t\u02b0\u025b.l\u028a.g\u025aks",
+      "rootSyl": 3,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "stress": "\u02c8--",
+      "stageRepairs": [],
+      "bigram": 5.618892508143323,
+      "trigram": 0.6514657980456026,
+      "kenlm": [
+        0.30927835051546393,
+        970
+      ]
+    }
+  },
+  {
+    "profile": "text-default",
+    "seed": 1999736106,
+    "drawIndex": 0,
+    "key": "820818948aa5fbf2",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "squished",
+      "ipa": "skw\u026a\u0283t",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          3,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 30.978613091380428,
+      "trigram": 84.8347375243033,
+      "kenlm": [
+        67.52503576537912,
+        1398
+      ]
+    },
+    "soundFirst": {
+      "word": "squished",
+      "ipa": "skw\u026a\u0283t",
+      "rootSyl": 1,
+      "winner": 0,
+      "attempts": 1,
+      "shape": [
+        [
+          3,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 30.978613091380428,
+      "trigram": 84.8347375243033,
+      "kenlm": [
+        67.52503576537912,
+        1398
+      ]
+    }
+  },
+  {
+    "profile": "text-default",
+    "seed": 1665836705,
+    "drawIndex": 0,
+    "key": "8b901e432591110d",
+    "reason": "first scheduled draw",
+    "fitted": {
+      "word": "aff",
+      "ipa": "\u00e6f",
+      "rootSyl": 1,
+      "winner": 3,
+      "attempts": 4,
+      "shape": [
+        [
+          0,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 44.52054794520548,
+      "trigram": 78.08219178082192,
+      "kenlm": [
+        86.5546218487395,
+        119
+      ]
+    },
+    "soundFirst": {
+      "word": "aff",
+      "ipa": "\u00e6f",
+      "rootSyl": 1,
+      "winner": 3,
+      "attempts": 4,
+      "shape": [
+        [
+          0,
+          1
+        ]
+      ],
+      "stress": "\u02c8",
+      "stageRepairs": [],
+      "bigram": 44.52054794520548,
+      "trigram": 78.08219178082192,
+      "kenlm": [
+        86.5546218487395,
+        119
+      ]
+    }
+  },
+  {
+    "profile": "text-default",
+    "seed": 3562318933,
+    "drawIndex": 6051,
+    "key": "63d617ee2a229b24",
+    "reason": "largest matched KenLM loss",
+    "fitted": {
+      "word": "intered",
+      "ipa": "\u02c8\u026an.t\u025ad",
+      "rootSyl": 2,
+      "winner": 3,
+      "attempts": 4,
+      "shape": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [
+        "repairNucleusWordPositions"
+      ],
+      "bigram": 99.46120689655173,
+      "trigram": 98.45545977011494,
+      "kenlm": [
+        100.0,
+        1435
+      ]
+    },
+    "soundFirst": {
+      "word": "telured",
+      "ipa": "\u02c8t\u02b0\u025b.l\u025ad",
+      "rootSyl": 2,
+      "winner": 3,
+      "attempts": 4,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [
+        "repairNucleusWordPositions"
+      ],
+      "bigram": 50.145348837209305,
+      "trigram": 52.979651162790695,
+      "kenlm": [
+        6.799450549450549,
+        1456
+      ]
+    }
+  },
+  {
+    "profile": "text-default",
+    "seed": 2666001996,
+    "drawIndex": 9486,
+    "key": "24faf4c80461b59b",
+    "reason": "largest matched KenLM gain",
+    "fitted": {
+      "word": "yewnay",
+      "ipa": "\u02c8ju.ne\u026a",
+      "rootSyl": 2,
+      "winner": 5,
+      "attempts": 6,
+      "shape": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "stress": "\u02c8-",
+      "stageRepairs": [],
+      "bigram": 19.739478957915832,
+      "trigram": 0.9018036072144289,
+      "kenlm": [
+        0.4424778761061947,
+        1130
+      ]
+    },
+    "soundFirst": {
+      "word": "assing",
+      "ipa": "\u0259\u02c8s\u026a\u014b",
+      "rootSyl": 2,
+      "winner": 3,
+      "attempts": 4,
+      "shape": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "stress": "-\u02c8",
+      "stageRepairs": [],
+      "bigram": 38.42213114754098,
+      "trigram": 91.18852459016394,
+      "kenlm": [
+        99.73451327433628,
+        1130
+      ]
+    }
+  }
+]

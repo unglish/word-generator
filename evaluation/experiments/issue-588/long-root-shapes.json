@@ -1,0 +1,822 @@
+{
+  "groups": {
+    "lexicon-default/2": {
+      "all": {
+        "n": 26554,
+        "share": 1.0,
+        "meanFittedRank": 43.986038206774076,
+        "meanSoundFirstRank": 45.11559339779107,
+        "meanPairedDelta": 1.1295551910170052,
+        "cohortContribution": 1.1295551910170052
+      },
+      "withoutCandidateHiatus": {
+        "n": 26464,
+        "share": 0.9966106801235218,
+        "meanFittedRank": 44.059560914261,
+        "meanSoundFirstRank": 45.16059155700617,
+        "meanPairedDelta": 1.1010306427451768,
+        "cohortContribution": 1.097298897703109
+      },
+      "sameCoarseShape": {
+        "n": 25704,
+        "share": 0.967989756722151,
+        "meanFittedRank": 44.227924147292306,
+        "meanSoundFirstRank": 45.2055137100366,
+        "meanPairedDelta": 0.9775895627442979,
+        "cohortContribution": 0.9462966830149669
+      },
+      "sameEdges": {
+        "n": 26554,
+        "share": 1.0,
+        "meanFittedRank": 43.986038206774076,
+        "meanSoundFirstRank": 45.11559339779107,
+        "meanPairedDelta": 1.1295551910170052,
+        "cohortContribution": 1.1295551910170052
+      },
+      "differentWinningAttempt": {
+        "n": 12978,
+        "share": 0.48873992618814494,
+        "meanFittedRank": 42.2237697745003,
+        "meanSoundFirstRank": 43.77740746467035,
+        "meanPairedDelta": 1.5536376901700477,
+        "cohortContribution": 0.7593247700168291
+      },
+      "withoutCandidateHiatus/differentWinner": {
+        "n": 12903,
+        "share": 0.4859154929577465,
+        "meanFittedRank": 42.34588052605134,
+        "meanSoundFirstRank": 43.82918164514889,
+        "meanPairedDelta": 1.4833011190975465,
+        "cohortContribution": 0.7207589944910614
+      },
+      "sameWinningAttempt": {
+        "n": 13576,
+        "share": 0.5112600738118551,
+        "meanFittedRank": 45.670681674220226,
+        "meanSoundFirstRank": 46.39483448795319,
+        "meanPairedDelta": 0.7241528137329609,
+        "cohortContribution": 0.37023042100017617
+      },
+      "withoutCandidateHiatus/sameWinner": {
+        "n": 13561,
+        "share": 0.5106951871657754,
+        "meanFittedRank": 45.69009096728578,
+        "meanSoundFirstRank": 46.42739946886329,
+        "meanPairedDelta": 0.7373085015775174,
+        "cohortContribution": 0.37653990321204767
+      },
+      "noHiatusSameWinnerSameShape": {
+        "n": 13131,
+        "share": 0.4945017699781577,
+        "meanFittedRank": 45.836489233724464,
+        "meanSoundFirstRank": 46.52835495973886,
+        "meanPairedDelta": 0.6918657260144029,
+        "cohortContribution": 0.3421288261013453
+      },
+      "differentCoarseShape": {
+        "n": 850,
+        "share": 0.03201024327784891,
+        "meanFittedRank": 36.671407365502844,
+        "meanSoundFirstRank": 42.39640315548652,
+        "meanPairedDelta": 5.724995789983675,
+        "cohortContribution": 0.18325850800203825
+      },
+      "withCandidateHiatus": {
+        "n": 90,
+        "share": 0.00338931987647812,
+        "meanFittedRank": 22.367094529730608,
+        "meanSoundFirstRank": 31.884134670366187,
+        "meanPairedDelta": 9.51704014063558,
+        "cohortContribution": 0.03225629331389629
+      },
+      "withCandidateHiatus/differentWinner": {
+        "n": 75,
+        "share": 0.0028244332303984333,
+        "meanFittedRank": 21.21583607765837,
+        "meanSoundFirstRank": 34.870177455141544,
+        "meanPairedDelta": 13.65434137748318,
+        "cohortContribution": 0.03856577552576781
+      },
+      "withCandidateHiatus/sameWinner": {
+        "n": 15,
+        "share": 0.0005648866460796867,
+        "meanFittedRank": 28.123386790091782,
+        "meanSoundFirstRank": 16.953920746489356,
+        "meanPairedDelta": -11.169466043602426,
+        "cohortContribution": -0.006309482211871522
+      }
+    },
+    "lexicon-default/3+": {
+      "all": {
+        "n": 12731,
+        "share": 1.0,
+        "meanFittedRank": 32.03069945995773,
+        "meanSoundFirstRank": 30.822323398717483,
+        "meanPairedDelta": -1.2083760612402468,
+        "cohortContribution": -1.2083760612402468
+      },
+      "withoutCandidateHiatus": {
+        "n": 12405,
+        "share": 0.974393213416071,
+        "meanFittedRank": 32.14240631793624,
+        "meanSoundFirstRank": 31.03264464539775,
+        "meanPairedDelta": -1.109761672538496,
+        "cohortContribution": -1.0813442422307789
+      },
+      "sameCoarseShape": {
+        "n": 8690,
+        "share": 0.6825858141544262,
+        "meanFittedRank": 32.885211047817734,
+        "meanSoundFirstRank": 32.24604373361054,
+        "meanPairedDelta": -0.6391673142071923,
+        "cohortContribution": -0.4362865415490143
+      },
+      "sameEdges": {
+        "n": 12725,
+        "share": 0.9995287094493756,
+        "meanFittedRank": 32.03261902772378,
+        "meanSoundFirstRank": 30.822880489931666,
+        "meanPairedDelta": -1.2097385377921164,
+        "cohortContribution": -1.2091683994505287
+      },
+      "sameWinningAttempt": {
+        "n": 5233,
+        "share": 0.4110439085696332,
+        "meanFittedRank": 33.64190265619692,
+        "meanSoundFirstRank": 31.657498775193623,
+        "meanPairedDelta": -1.984403881003299,
+        "cohortContribution": -0.8156771274283452
+      },
+      "withoutCandidateHiatus/sameWinner": {
+        "n": 5170,
+        "share": 0.40609535778807637,
+        "meanFittedRank": 33.66623020255309,
+        "meanSoundFirstRank": 31.716337582651008,
+        "meanPairedDelta": -1.9498926199020812,
+        "cohortContribution": -0.7918423411274652
+      },
+      "noHiatusSameWinnerSameShape": {
+        "n": 3674,
+        "share": 0.28858691383237767,
+        "meanFittedRank": 34.16399243594139,
+        "meanSoundFirstRank": 32.963727012357076,
+        "meanPairedDelta": -1.2002654235843213,
+        "cohortContribution": -0.3463808943719108
+      },
+      "differentWinningAttempt": {
+        "n": 7498,
+        "share": 0.5889560914303669,
+        "meanFittedRank": 30.906209419157566,
+        "meanSoundFirstRank": 30.23943826333477,
+        "meanPairedDelta": -0.6667711558227953,
+        "cohortContribution": -0.3926989338119016
+      },
+      "withoutCandidateHiatus/differentWinner": {
+        "n": 7235,
+        "share": 0.5682978556279946,
+        "meanFittedRank": 31.05350936099512,
+        "meanSoundFirstRank": 30.544090051672892,
+        "meanPairedDelta": -0.5094193093222232,
+        "cohortContribution": -0.2895019011033136
+      },
+      "differentCoarseShape": {
+        "n": 4041,
+        "share": 0.3174141858455738,
+        "meanFittedRank": 30.193108344267696,
+        "meanSoundFirstRank": 27.760672888888067,
+        "meanPairedDelta": -2.432435455379629,
+        "cohortContribution": -0.7720895196912325
+      },
+      "withCandidateHiatus": {
+        "n": 326,
+        "share": 0.02560678658392899,
+        "meanFittedRank": 27.780013652523778,
+        "meanSoundFirstRank": 22.81914835249452,
+        "meanPairedDelta": -4.960865300029257,
+        "cohortContribution": -0.12703181900946806
+      },
+      "withCandidateHiatus/differentWinner": {
+        "n": 263,
+        "share": 0.020658235802372162,
+        "meanFittedRank": 26.85406082906363,
+        "meanSoundFirstRank": 21.858618154489356,
+        "meanPairedDelta": -4.995442674574274,
+        "cohortContribution": -0.10319703270858803
+      },
+      "differentEdges": {
+        "n": 6,
+        "share": 0.00047129055062446,
+        "meanFittedRank": 27.959616156125133,
+        "meanSoundFirstRank": 29.640825781974808,
+        "meanPairedDelta": 1.6812096258496723,
+        "cohortContribution": 0.0007923382102818343
+      },
+      "withCandidateHiatus/sameWinner": {
+        "n": 63,
+        "share": 0.00494855078155683,
+        "meanFittedRank": 31.645499248873268,
+        "meanSoundFirstRank": 26.828980766389083,
+        "meanPairedDelta": -4.8165184824841845,
+        "cohortContribution": -0.023834786300880026
+      }
+    },
+    "lexicon-bare/3+": {
+      "all": {
+        "n": 12766,
+        "share": 1.0,
+        "meanFittedRank": 33.68878542896937,
+        "meanSoundFirstRank": 31.43627799752982,
+        "meanPairedDelta": -2.252507431439552,
+        "cohortContribution": -2.252507431439552
+      },
+      "withoutCandidateHiatus": {
+        "n": 12429,
+        "share": 0.9736017546608178,
+        "meanFittedRank": 33.793702425571894,
+        "meanSoundFirstRank": 31.658146243328193,
+        "meanPairedDelta": -2.1355561822436995,
+        "cohortContribution": -2.079181246209223
+      },
+      "sameCoarseShape": {
+        "n": 8670,
+        "share": 0.6791477361742128,
+        "meanFittedRank": 34.911895129476044,
+        "meanSoundFirstRank": 32.87034589446468,
+        "meanPairedDelta": -2.0415492350113658,
+        "cohortContribution": -1.3865135412461649
+      },
+      "sameEdges": {
+        "n": 12761,
+        "share": 0.9996083346388845,
+        "meanFittedRank": 33.692272614062794,
+        "meanSoundFirstRank": 31.44208796962441,
+        "meanPairedDelta": -2.2501846444383853,
+        "cohortContribution": -2.249303325057045
+      },
+      "sameWinningAttempt": {
+        "n": 5392,
+        "share": 0.42237192542691526,
+        "meanFittedRank": 35.2718416897655,
+        "meanSoundFirstRank": 32.919459629424125,
+        "meanPairedDelta": -2.3523820603413763,
+        "cohortContribution": -0.9935801401661211
+      },
+      "withoutCandidateHiatus/sameWinner": {
+        "n": 5317,
+        "share": 0.4164969450101833,
+        "meanFittedRank": 35.20717370872311,
+        "meanSoundFirstRank": 33.074113283690636,
+        "meanPairedDelta": -2.133060425032474,
+        "cohortContribution": -0.8884131505481485
+      },
+      "noHiatusSameWinnerSameShape": {
+        "n": 3772,
+        "share": 0.29547234842550524,
+        "meanFittedRank": 35.79762824383532,
+        "meanSoundFirstRank": 34.16129252122766,
+        "meanPairedDelta": -1.6363357226076611,
+        "cohortContribution": -0.48349195877143175
+      },
+      "differentCoarseShape": {
+        "n": 4096,
+        "share": 0.32085226382578724,
+        "meanFittedRank": 31.099830081461352,
+        "meanSoundFirstRank": 28.40078760045335,
+        "meanPairedDelta": -2.6990424810080036,
+        "cohortContribution": -0.8659938901933874
+      },
+      "differentWinningAttempt": {
+        "n": 7374,
+        "share": 0.5776280745730847,
+        "meanFittedRank": 32.53122652495354,
+        "meanSoundFirstRank": 30.35174919916067,
+        "meanPairedDelta": -2.1794773257928695,
+        "cohortContribution": -1.258927291273431
+      },
+      "withoutCandidateHiatus/differentWinner": {
+        "n": 7112,
+        "share": 0.5571048096506345,
+        "meanFittedRank": 32.736977620662586,
+        "meanSoundFirstRank": 30.59955558618434,
+        "meanPairedDelta": -2.1374220344782446,
+        "cohortContribution": -1.1907680956610744
+      },
+      "withCandidateHiatus": {
+        "n": 337,
+        "share": 0.026398245339182204,
+        "meanFittedRank": 29.819309610652503,
+        "meanSoundFirstRank": 23.25348741287689,
+        "meanPairedDelta": -6.565822197775615,
+        "cohortContribution": -0.1733261852303292
+      },
+      "withCandidateHiatus/sameWinner": {
+        "n": 75,
+        "share": 0.005874980416731944,
+        "meanFittedRank": 39.85637042579746,
+        "meanSoundFirstRank": 21.95554656629028,
+        "meanPairedDelta": -17.900823859507174,
+        "cohortContribution": -0.10516698961797258
+      },
+      "withCandidateHiatus/differentWinner": {
+        "n": 262,
+        "share": 0.020523264922450258,
+        "meanFittedRank": 26.946105178836206,
+        "meanSoundFirstRank": 23.62503536514405,
+        "meanPairedDelta": -3.3210698136921537,
+        "cohortContribution": -0.06815919561235659
+      },
+      "differentEdges": {
+        "n": 5,
+        "share": 0.00039166536111546297,
+        "meanFittedRank": 24.788791633530955,
+        "meanSoundFirstRank": 16.608067217713838,
+        "meanPairedDelta": -8.180724415817116,
+        "cohortContribution": -0.0032041063825070954
+      }
+    },
+    "lexicon-bare/2": {
+      "all": {
+        "n": 26586,
+        "share": 1.0,
+        "meanFittedRank": 44.83874520985557,
+        "meanSoundFirstRank": 45.940338729441336,
+        "meanPairedDelta": 1.1015935195857627,
+        "cohortContribution": 1.1015935195857627
+      },
+      "withoutCandidateHiatus": {
+        "n": 26471,
+        "share": 0.9956744151056948,
+        "meanFittedRank": 44.95688666149416,
+        "meanSoundFirstRank": 46.01665402687455,
+        "meanPairedDelta": 1.0597673653803918,
+        "cohortContribution": 1.0551832516732247
+      },
+      "sameCoarseShape": {
+        "n": 25719,
+        "share": 0.9673888512751072,
+        "meanFittedRank": 45.13287784470039,
+        "meanSoundFirstRank": 46.06777409597679,
+        "meanPairedDelta": 0.9348962512764001,
+        "cohortContribution": 0.9044082105836806
+      },
+      "sameEdges": {
+        "n": 26586,
+        "share": 1.0,
+        "meanFittedRank": 44.83874520985557,
+        "meanSoundFirstRank": 45.940338729441336,
+        "meanPairedDelta": 1.1015935195857627,
+        "cohortContribution": 1.1015935195857627
+      },
+      "differentWinningAttempt": {
+        "n": 12868,
+        "share": 0.4840141427819153,
+        "meanFittedRank": 43.28041527677056,
+        "meanSoundFirstRank": 44.00774766548202,
+        "meanPairedDelta": 0.7273323887114583,
+        "cohortContribution": 0.3520391626396993
+      },
+      "withoutCandidateHiatus/differentWinner": {
+        "n": 12770,
+        "share": 0.48032799217633343,
+        "meanFittedRank": 43.48380482398505,
+        "meanSoundFirstRank": 44.11218247269693,
+        "meanPairedDelta": 0.6283776487118893,
+        "cohortContribution": 0.30182737433426715
+      },
+      "sameWinningAttempt": {
+        "n": 13718,
+        "share": 0.5159858572180847,
+        "meanFittedRank": 46.30051730337779,
+        "meanSoundFirstRank": 47.75318184148597,
+        "meanPairedDelta": 1.452664538108182,
+        "cohortContribution": 0.7495543569460633
+      },
+      "withoutCandidateHiatus/sameWinner": {
+        "n": 13701,
+        "share": 0.5153464229293613,
+        "meanFittedRank": 46.32987075499036,
+        "meanSoundFirstRank": 47.79171436895529,
+        "meanPairedDelta": 1.4618436139649316,
+        "cohortContribution": 0.7533558773389576
+      },
+      "noHiatusSameWinnerSameShape": {
+        "n": 13267,
+        "share": 0.4990220416760701,
+        "meanFittedRank": 46.45086457211133,
+        "meanSoundFirstRank": 47.89724545345868,
+        "meanPairedDelta": 1.4463808813473602,
+        "cohortContribution": 0.7217759404511934
+      },
+      "differentCoarseShape": {
+        "n": 867,
+        "share": 0.0326111487248928,
+        "meanFittedRank": 36.113488882780636,
+        "meanSoundFirstRank": 42.16005015743963,
+        "meanPairedDelta": 6.046561274658994,
+        "cohortContribution": 0.19718530900208184
+      },
+      "withCandidateHiatus": {
+        "n": 115,
+        "share": 0.0043255848943052734,
+        "meanFittedRank": 17.644637676593874,
+        "meanSoundFirstRank": 28.37388448287848,
+        "meanPairedDelta": 10.729246806284605,
+        "cohortContribution": 0.046410267912537786
+      },
+      "withCandidateHiatus/sameWinner": {
+        "n": 17,
+        "share": 0.0006394342887233882,
+        "meanFittedRank": 22.64336197727302,
+        "meanSoundFirstRank": 16.69823132047949,
+        "meanPairedDelta": -5.945130656793533,
+        "cohortContribution": -0.003801520392894383
+      },
+      "withCandidateHiatus/differentWinner": {
+        "n": 98,
+        "share": 0.003686150605581885,
+        "meanFittedRank": 16.777512032598512,
+        "meanSoundFirstRank": 30.399252888600753,
+        "meanPairedDelta": 13.62174085600224,
+        "cohortContribution": 0.050211788305432166
+      }
+    }
+  },
+  "examples": {
+    "lexicon-default/3+": {
+      "0": {
+        "fitted": {
+          "seed": 69212153,
+          "drawIndex": 789,
+          "word": "ursurmonal",
+          "ipa": "\u025a\u02c8s\u025a.m\u0259.n\u0259l",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "stress": "-\u02c8--",
+          "bigram": 77.6092774308653
+        },
+        "soundFirst": {
+          "seed": 69212153,
+          "drawIndex": 789,
+          "word": "iharocate",
+          "ipa": "\u02c8\u026a\u02cch\u00e6.r\u0259.ke\u026at",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "stress": "\u02c8\u02cc--",
+          "bigram": 34.17508417508417
+        }
+      },
+      "1": {
+        "fitted": {
+          "seed": 69212153,
+          "drawIndex": 1128,
+          "word": "oterhurpatone",
+          "ipa": "\u02c8\u0254.t\u02b0\u025a.h\u025a.p\u02b0\u00e6.t\u0259\u028an",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "stress": "\u02c8----",
+          "bigram": 0
+        },
+        "soundFirst": {
+          "seed": 69212153,
+          "drawIndex": 1128,
+          "word": "duulihacken",
+          "ipa": "d\u028a\u02c8\u028a.l\u0259.h\u00e6.k\u02b0\u0259n",
+          "shape": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "stress": "-\u02c8---",
+          "bigram": 50.69204152249135
+        }
+      }
+    },
+    "lexicon-default/2": {
+      "0": {
+        "fitted": {
+          "seed": 69212153,
+          "drawIndex": 1458,
+          "word": "edierding",
+          "ipa": "\u02c8i:\u02ccdi:rd.\u026a\u014b",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "stress": "\u02c8\u02cc",
+          "bigram": 51.93855157278713
+        },
+        "soundFirst": {
+          "seed": 69212153,
+          "drawIndex": 1458,
+          "word": "ouhorsting",
+          "ipa": "\u02c8a\u028a.h\u025ast.\u026a\u014b",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "stress": "\u02c8-",
+          "bigram": 84.43235893949694
+        }
+      },
+      "1": {
+        "fitted": {
+          "seed": 69212153,
+          "drawIndex": 1521,
+          "word": "ereanths",
+          "ipa": "\u02c8\u025b.ri:n\u03b8s",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "stress": "\u02c8-",
+          "bigram": 13.82219338092148
+        },
+        "soundFirst": {
+          "seed": 69212153,
+          "drawIndex": 1521,
+          "word": "uects",
+          "ipa": "\u02c8\u028c.\u025bkts",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "stress": "\u02c8-",
+          "bigram": 41.03671706263499
+        }
+      }
+    },
+    "lexicon-bare/3+": {
+      "0": {
+        "fitted": {
+          "seed": 2380207674,
+          "drawIndex": 734,
+          "word": "ineatinth",
+          "ipa": "\u026a\u02c8ni:.t\u0259n\u03b8",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "stress": "-\u02c8-",
+          "bigram": 93.56193142057383
+        },
+        "soundFirst": {
+          "seed": 2380207674,
+          "drawIndex": 734,
+          "word": "ireehank",
+          "ipa": "\u026a\u02c8ri:.h\u00e6\u014bk",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "stress": "-\u02c8-",
+          "bigram": 6.2020905923344944
+        }
+      },
+      "1": {
+        "fitted": {
+          "seed": 2380207674,
+          "drawIndex": 981,
+          "word": "ittitursafe",
+          "ipa": "\u02cc\u026a\u02c8t\u02b0\u026a.t\u025a.s\u0259v",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "stress": "\u02cc\u02c8--",
+          "bigram": 10.016835016835017
+        },
+        "soundFirst": {
+          "seed": 2380207674,
+          "drawIndex": 981,
+          "word": "erokehan",
+          "ipa": "\u02c8\u025b.r\u0259\u02cck\u02b0i:.h\u0259n",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "stress": "\u02c8-\u02cc-",
+          "bigram": 71.66123778501628
+        }
+      }
+    },
+    "lexicon-bare/2": {
+      "0": {
+        "fitted": {
+          "seed": 2380207674,
+          "drawIndex": 1162,
+          "word": "ishoon",
+          "ipa": "\u02cc\u026a\u02c8\u0283\u028an",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "stress": "\u02cc\u02c8",
+          "bigram": 0
+        },
+        "soundFirst": {
+          "seed": 2380207674,
+          "drawIndex": 1162,
+          "word": "uam",
+          "ipa": "\u02c8\u028c.\u0259m",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "stress": "\u02c8-",
+          "bigram": 80.31319910514542
+        }
+      },
+      "1": {
+        "fitted": {
+          "seed": 2380207674,
+          "drawIndex": 3145,
+          "word": "abange",
+          "ipa": "\u02c8\u00e6.b\u0259nd\u0292",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "stress": "\u02c8-",
+          "bigram": 13.793103448275861
+        },
+        "soundFirst": {
+          "seed": 2380207674,
+          "drawIndex": 3145,
+          "word": "oact",
+          "ipa": "\u02c8\u028c.\u0259kt",
+          "shape": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "stress": "\u02c8-",
+          "bigram": 44.26229508196721
+        }
+      }
+    }
+  }
+}
