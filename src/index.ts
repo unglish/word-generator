@@ -9,12 +9,14 @@ export type { AffixForm, AllomorphBoundaryPhoneme, ResolvedAffix, MorphologyWrit
 export type { GenerationMode, NucleusWordPositionWeights } from "./types.js";
 export type { LexicalForm } from "./types.js";
 export {
+  DEFAULT_ROOT_REPAIRS,
   resolveStressRules,
   resolveAspirationRules,
   validateConfig,
 } from "./config/language.js";
 export type {
   LanguageConfig,
+  RootRepairId,
   DoublingConfig,
   DoublingRealization,
   MedialOnsetDoubling,

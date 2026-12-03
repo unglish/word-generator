@@ -3,12 +3,7 @@
  */
 import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
 import { adjustBoundary } from "../segment-boundaries.js";
-import {
-  repairClusters,
-  repairClusterShape,
-  repairFinalCoda,
-  repairHAfterBackVowel,
-} from "../repair.js";
+import { runRootRepairs } from "../repair.js";
 import { applyStress } from "../pronounce.js";
 import { clearBannedSecondaryStress } from "../stress-repair.js";
 import {
@@ -18,7 +13,6 @@ import {
 } from "../nucleus-repair.js";
 import {
   engineWordContext,
-  type RepairId,
   type RootBuildInput,
   type VarietyRules,
 } from "../root-engine.js";
@@ -76,52 +70,6 @@ export function naturalClass(sound: string): string {
     return "vowel:free";
   }
   return `consonant:${phone.mannerOfArticulation}`;
-}
-
-function runVarietyRepairs(
-  id: RepairId,
-  syllables: Syllable[],
-  rules: VarietyRules,
-  trace: RootBuildInput["trace"],
-): void {
-  const tables = rules.tables;
-  switch (id) {
-  case "repairClusters":
-    if (tables.bannedSet) {
-      repairClusters(syllables, tables.bannedSet, tables.clusterRepair!, trace);
-    }
-    return;
-  case "repairFinalCoda":
-    if (tables.allowedFinalSet) repairFinalCoda(syllables, tables.allowedFinalSet, trace);
-    return;
-  case "repairClusterShape":
-    if (
-      tables.clusterLimits ||
-      tables.config.codaConstraints?.voicingAgreement ||
-      tables.config.codaConstraints?.homorganicNasalStop
-    ) {
-      repairClusterShape(
-        syllables,
-        {
-          clusterLimits: tables.clusterLimits,
-          sonorityConstraints: tables.sonorityConstraints,
-          codaConstraints: tables.config.codaConstraints,
-          sonorityBySound: tables.sonorityBySound,
-          codaAppendantSet: tables.codaAppendantSet,
-          sonorityExemptSet: tables.sonorityExemptSet,
-        },
-        trace,
-      );
-    }
-    return;
-  case "repairHAfterBackVowel":
-    repairHAfterBackVowel(syllables, trace);
-    return;
-  default: {
-    const _exhaustive: never = id;
-    void _exhaustive;
-  }
-  }
 }
 
 function phoneMap(pool: readonly Phoneme[]): Map<string, Phoneme> {
@@ -445,9 +393,7 @@ export function finishLexicalRoot(
   engineLabel: string,
 ): Syllable[] {
   const t = input.trace;
-  for (const repairId of rules.repairs) {
-    traceStage(t, repairId, word, () => runVarietyRepairs(repairId, word.syllables, rules, t));
-  }
+  runRootRepairs(word, rules.repairs, rules.tables, t);
   const context = engineWordContext(
     word.syllables,
     input,

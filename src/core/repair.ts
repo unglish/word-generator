@@ -8,8 +8,65 @@ import type {
   ClusterLimits,
   SonorityConstraints,
   CodaConstraints,
+  RootRepairId,
 } from "../config/language.js";
-import type { TraceCollector } from "./trace.js";
+import type { PhonotacticTables } from "./phonotactic-tables.js";
+import { traceStage, type StageSubject, type TraceCollector } from "./trace.js";
+
+/** Apply the configured structural repairs to the root before either engine assigns stress. */
+export function runRootRepairs(
+  word: StageSubject,
+  repairs: readonly RootRepairId[],
+  tables: PhonotacticTables,
+  trace?: TraceCollector,
+): void {
+  for (const id of repairs) {
+    traceStage(trace, id, word, () => applyRootRepair(id, word.syllables, tables, trace));
+  }
+}
+
+function applyRootRepair(
+  id: RootRepairId,
+  syllables: Syllable[],
+  tables: PhonotacticTables,
+  trace?: TraceCollector,
+): void {
+  switch (id) {
+  case "repairClusters":
+    if (tables.bannedSet) {
+      repairClusters(syllables, tables.bannedSet, tables.clusterRepair!, trace);
+    }
+    return;
+  case "repairFinalCoda":
+    if (tables.allowedFinalSet) repairFinalCoda(syllables, tables.allowedFinalSet, trace);
+    return;
+  case "repairClusterShape": {
+    const { codaConstraints } = tables.config;
+    if (tables.clusterLimits || codaConstraints?.voicingAgreement || codaConstraints?.homorganicNasalStop) {
+      repairClusterShape(
+        syllables,
+        {
+          clusterLimits: tables.clusterLimits,
+          sonorityConstraints: tables.sonorityConstraints,
+          codaConstraints,
+          sonorityBySound: tables.sonorityBySound,
+          codaAppendantSet: tables.codaAppendantSet,
+          sonorityExemptSet: tables.sonorityExemptSet,
+        },
+        trace,
+      );
+    }
+    return;
+  }
+  case "repairHAfterBackVowel":
+    repairHAfterBackVowel(syllables, trace);
+    return;
+  default: {
+    const _exhaustive: never = id;
+    void _exhaustive;
+  }
+  }
+}
 
 /**
  * Repair cross-syllable consonant cluster violations.

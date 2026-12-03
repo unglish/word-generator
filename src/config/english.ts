@@ -2,7 +2,15 @@ import { lexiconReference } from "./lexicon-reference.js";
 import { englishDoublingRealizations } from "../elements/graphemes/doubling.js";
 import { shortVowelsBeforeK } from "../elements/graphemes/stops.js";
 import { FULL_SHORT_NUCLEI } from "../elements/phonemes.js";
-import { Affix, BoundaryClusterConstraintRule, BoundaryTransform, LanguageConfig, defaultFallbackBridgeOnsets, type BoundarySyllableCondition } from "./language.js";
+import {
+  DEFAULT_ROOT_REPAIRS,
+  defaultFallbackBridgeOnsets,
+  type Affix,
+  type BoundaryClusterConstraintRule,
+  type BoundarySyllableCondition,
+  type BoundaryTransform,
+  type LanguageConfig,
+} from "./language.js";
 
 // ---------------------------------------------------------------------------
 // Shared boundary transforms
@@ -230,6 +238,7 @@ export const englishConfig: LanguageConfig = {
   id: "en",
   name: "English",
   rootEngine: "joint-rime-onset",
+  rootRepairs: DEFAULT_ROOT_REPAIRS,
 
   phonemes,
   phonemeMaps,

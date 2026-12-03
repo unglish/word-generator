@@ -92,7 +92,7 @@ interface VarietyRules {
   stress: ResolvedStressRules;
   nucleusRepair: NucleusRepairPolicy;
   /** Repairs this variety runs, in order. An engine's duty covers only these. */
-  repairs: readonly RepairId[];
+  repairs: readonly RootRepairId[];
 }
 
 type RootEngineFactory = (rules: VarietyRules) => RootEngine;
@@ -101,6 +101,10 @@ type RootEngineFactory = (rules: VarietyRules) => RootEngine;
 - **Choosing an engine.** A config selects its engine with `rootEngine`.
   English selects `joint-rime-onset`. Configs that omit the field use
   `legacy-weighted`. Factories are registered in the package.
+- **Choosing structural repairs.** `LanguageConfig.rootRepairs` supplies the
+  ordered list in `VarietyRules.repairs`. Both shipped engines execute it
+  between `generateSyllables` and `applyStress`. Omission uses
+  `DEFAULT_ROOT_REPAIRS`. An empty list runs zero structural repair stages.
 - **The trace.** `WordTrace.engine` records the id, so `quality:uci
   --before-engine` can check the engine instead of taking it on trust.
 - **Engine-private data.** Each factory prepares its own: legacy's cluster
