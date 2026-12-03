@@ -1,7 +1,6 @@
-import { RNG } from "./utils/random";
+import type { RNG } from "./utils/random.js";
 import type { NuclearQuantity } from "./core/syllable-weight.js";
-import type { WordTrace } from "./core/trace";
-import type { TraceCollector } from "./core/trace";
+import type { TraceCollector, WordTrace } from "./core/trace.js";
 import type { RootRepetitionPolicy } from "./config/language.js";
 
 /**
