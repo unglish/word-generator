@@ -10,10 +10,6 @@
 
 ### Changed
 
-- English now uses `joint-rime-onset` to generate roots in text and lexicon
-  modes. Existing seeds produce different words. Set `rootEngine` to
-  `legacy-weighted` on a copy of `englishConfig` to replay the previous engine.
-
 - Root boundary drops and vowel-hiatus bridges now draw from separate random
   streams on each root attempt (#555). This changes some seeded polysyllables.
   Replay a trace with the same generator version, config and options.
@@ -48,6 +44,9 @@
 
 ### Breaking Changes
 
+- English now uses `joint-rime-onset` to generate roots in text and lexicon
+  modes. Existing seeds produce different words. Set `rootEngine` to
+  `legacy-weighted` on a copy of `englishConfig` to replay the previous engine.
 - Custom configurations derived from `englishConfig` must clear or revise
   `syllableStructure.letterLengthRelaxedAfter` when removing the letter-length
   band or moving a scheduled shape outside it (#449).

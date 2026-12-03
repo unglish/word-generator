@@ -66,6 +66,12 @@ const tarball = join(root, tarballName);
 
 const consumer = mkdtempSync(join(tmpdir(), "unglish-engine-smoke-"));
 try {
+  const archivedModules = packed[0].files.filter(({ path }) =>
+    /^dist\/core\/engines\/(independent|vowel-neighbor|joint-rime)\./.test(path),
+  );
+  if (archivedModules.length) {
+    throw new Error(`Tarball contains archived engines: ${archivedModules.map(({ path }) => path).join(", ")}`);
+  }
   writeFileSync(
     join(consumer, "package.json"),
     JSON.stringify({ name: "unglish-engine-smoke-consumer", type: "module", private: true }, null, 2),
