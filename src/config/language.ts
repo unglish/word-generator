@@ -606,6 +606,24 @@ export interface DoublingRealization {
   to: string;
   reading: GraphemeReading;
   allowInCodaCluster?: boolean;
+  /** Restrict this correspondence to the medial closure pass after root selection. */
+  scope?: "medial-closure";
+}
+
+export interface MedialClosureSpelling {
+  phoneme: string;
+  from: readonly string[];
+  /** Explicit profile override. Omit to require a matching sound-specific realization. */
+  to?: string;
+  /** Complete run of vowel letters at the start of the following nucleus spelling. */
+  beforeVowelLetters?: readonly string[];
+  /** Override the root-length percentage for a complete vowel-letter run owned by the following nucleus. */
+  probabilityByVowelLetters?: Readonly<Record<string, number>>;
+  /** Require a consonant letter in the root after that vowel-letter run. */
+  requireFollowingConsonant?: boolean;
+  /** Final vowel whose complete spelling permits a closure under suppressBeforeTense. */
+  allowBeforeTenseFinal?: { phoneme: string; spellings: readonly string[] };
+  probability: MedialOnsetDoubling["probability"];
 }
 
 export interface MedialOnsetDoubling {
@@ -615,6 +633,11 @@ export interface MedialOnsetDoubling {
   consonants: readonly string[];
   /** Percentages for new opportunities in two-, three-, and longer-syllable roots. */
   probability: { two: number; three: number; longer: number };
+  /** Alternative consonant spellings that mark the preceding vowel as short. */
+  closureSpellings?: {
+    nucleusSpellings: Readonly<Record<string, string>>;
+    forms: readonly MedialClosureSpelling[];
+  };
 }
 
 /**
@@ -630,7 +653,7 @@ export interface DoublingConfig {
   probability: number;
   /** Max doubled consonants per word. */
   maxPerWord: number;
-  /** IPA sounds that never double. */
+  /** Sounds or source letters excluded from ordinary doubling, including a reused ordinary realization. */
   neverDouble: string[];
   /** Word-final doubling restricted to these sounds only. */
   finalDoublingOnly?: string[];
@@ -642,7 +665,9 @@ export interface DoublingConfig {
   unstressedModifier?: number;
   /** Add root-internal opportunities for explicit realizations when the left vowel supplies the stress cue. */
   medialOnset?: MedialOnsetDoubling;
-  /** Sound-specific support. An empty list permits no expansions; omission uses legacy behavior.
+  /** Sound-specific support for ordinary doubling and inherited medial closures.
+   * An empty list disables both. Explicit medial closure replacements are independent.
+   * Omission uses legacy doubling.
    * When spreading English config to use legacy overrides, set realizations: undefined.
    */
   realizations?: readonly DoublingRealization[];
@@ -1667,9 +1692,75 @@ function validateRepetitionMultiplier(key: string, weight: number | undefined): 
   }
 }
 
-function assertProbability(value: number, label: string): void {
-  if (!Number.isFinite(value) || value < 0 || value > 100) {
+function assertProbability(value: unknown, label: string): void {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 100) {
     throw new Error(`${label} is ${String(value)}, must be in [0, 100]`);
+  }
+}
+
+function validateVowelSpellings(spellings: Readonly<Record<string, string>>, path: string): void {
+  if (!spellings || typeof spellings !== "object" || Array.isArray(spellings) ||
+      Object.entries(spellings).some(([sound, letter]) => !sound || !VOWEL_LETTERS.has(letter))) {
+    throw new Error(`${path}.nucleusSpellings must map sounds to single vowel letters`);
+  }
+}
+
+function isSpellingList(value: unknown, pattern: RegExp): boolean {
+  if (!Array.isArray(value) || value.length === 0) return false;
+  for (const form of value) {
+    if (typeof form !== "string" || !pattern.test(form)) return false;
+  }
+  return true;
+}
+
+function validateMedialOnset(policy: MedialOnsetDoubling): void {
+  const path = "doubling.medialOnset";
+  for (const length of ["two", "three", "longer"] as const) {
+    assertProbability(policy.probability[length], `${path}.probability.${length}`);
+  }
+  validateVowelSpellings(policy.nucleusSpellings, path);
+  if (policy.consonants.some(letter => !/^[a-z]$/.test(letter) || VOWEL_LETTERS.has(letter))) {
+    throw new Error(`${path}.consonants must contain single consonant letters`);
+  }
+
+  const closure = policy.closureSpellings;
+  if (closure === undefined) return;
+  validateVowelSpellings(closure?.nucleusSpellings, `${path}.closureSpellings`);
+  if (!Array.isArray(closure.forms)) throw new Error(`${path}.closureSpellings.forms must be an array`);
+  const sources = new Set<string>();
+  for (const form of closure.forms) {
+    if (typeof form?.phoneme !== "string" || !form.phoneme ||
+        (form.to !== undefined && (typeof form.to !== "string" || !/^[a-z]+$/.test(form.to))) ||
+        !isSpellingList(form.from, /^[a-z]+$/) ||
+        (form.beforeVowelLetters !== undefined && !isSpellingList(form.beforeVowelLetters, /^[aeiouy]+$/)) ||
+        (form.requireFollowingConsonant !== undefined && typeof form.requireFollowingConsonant !== "boolean") ||
+        (form.allowBeforeTenseFinal !== undefined &&
+          (typeof form.allowBeforeTenseFinal?.phoneme !== "string" || !form.allowBeforeTenseFinal.phoneme ||
+           !isSpellingList(form.allowBeforeTenseFinal.spellings, /^[a-z]+$/)))) {
+      throw new Error(`Invalid ${path} closure spelling`);
+    }
+    for (const from of form.from) {
+      const key = JSON.stringify([form.phoneme, from]);
+      if ((form.to !== undefined && form.to.length <= from.length) || sources.has(key)) {
+        throw new Error(`Invalid or duplicate ${path} closure spelling source`);
+      }
+      sources.add(key);
+    }
+    for (const length of ["two", "three", "longer"] as const) {
+      assertProbability(form.probability?.[length], `${path}.closureSpellings.probability.${length}`);
+    }
+    const byVowel = form.probabilityByVowelLetters;
+    if (byVowel !== undefined) {
+      if (!byVowel || typeof byVowel !== "object" || Array.isArray(byVowel)) {
+        throw new Error(`${path}.closureSpellings.probabilityByVowelLetters must map vowel letters to percentages`);
+      }
+      for (const [letters, probability] of Object.entries(byVowel)) {
+        if (!/^[aeiouy]+$/.test(letters) || (form.beforeVowelLetters && !form.beforeVowelLetters.includes(letters))) {
+          throw new Error(`${path}.closureSpellings.probabilityByVowelLetters has an invalid or excluded vowel spelling "${letters}"`);
+        }
+        assertProbability(probability, `${path}.closureSpellings.probabilityByVowelLetters.${letters}`);
+      }
+    }
   }
 }
 
@@ -1706,19 +1797,7 @@ function validateUnstressedRootNuclei(config: LanguageConfig): void {
 export function validateConfig(config: LanguageConfig): void {
   validateRootRepairs(config.rootRepairs);
 
-  const medialOnset = config.doubling?.medialOnset;
-  if (medialOnset) {
-    for (const length of ["two", "three", "longer"] as const) {
-      assertProbability(medialOnset.probability[length], `doubling.medialOnset.probability.${length}`);
-    }
-    if (Object.entries(medialOnset.nucleusSpellings).some(([sound, form]) =>
-      !sound || form.length !== 1 || !VOWEL_LETTERS.has(form))) {
-      throw new Error("doubling.medialOnset.nucleusSpellings must map sounds to single vowel letters");
-    }
-    if (medialOnset.consonants.some(letter => !/^[a-z]$/.test(letter) || VOWEL_LETTERS.has(letter))) {
-      throw new Error("doubling.medialOnset.consonants must contain single consonant letters");
-    }
-  }
+  if (config.doubling?.medialOnset) validateMedialOnset(config.doubling.medialOnset);
 
   for (const phoneme of config.phonemes) {
     const multiplier = phoneme.medialCodaMultiplier;

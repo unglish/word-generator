@@ -10,6 +10,9 @@
 
 ### Changed
 
+- English can write medial /k/, /tʃ/, and /dʒ/ as `ck`, `tch`, and `dg`
+  after a stressed short vowel, as in *pocket*, *hatchet*, and *badger* (#586).
+  Some seeded spellings change. Each word keeps its selected root and pronunciation.
 - Root boundary drops and vowel-hiatus bridges now draw from separate random
   streams on each root attempt (#555). This changes some seeded polysyllables.
   Replay a trace with the same generator version, config and options.
@@ -62,6 +65,15 @@
 
 ### Added
 
+- `doubling.medialOnset.closureSpellings.forms` lists rules of the exported
+  `MedialClosureSpelling` type. A `DoublingRealization` with
+  `scope: "medial-closure"` supplies a spelling only after root selection (#586).
+  Omit `closureSpellings` to keep ordinary doubling alone, or remove a rule
+  from `closureSpellings.forms` to disable just that closure. English uses
+  the same /k/ realizations for ordinary and medial `ck`, so removing either
+  entry disables both uses for its source letter. Setting `realizations: []`
+  disables ordinary doubling and all inherited closures. A custom closure
+  can still supply its own replacement with `to`.
 - `LanguageConfig.rootRepairs` selects which structural repairs run on a root
   and in what order. Omitting it preserves the historical English sequence on
   both engines. Use `[]` to skip the pre-stress structural repairs.

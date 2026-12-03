@@ -2,11 +2,14 @@ import { expect, it } from "vitest";
 import { validateSelection } from "../../scripts/audit-rejection-trace.js";
 import { findExample } from "../../src/test-support/find-example.js";
 
-it("audits the selected root length before medial-onset doubling", () => {
+it.each([
+  { rule: "medialOnsetDoubling", firstSeed: 0, limit: 500 },
+  { rule: "medialClosureSpelling", firstSeed: 2_145, limit: 3_000 },
+])("audits the selected root length before $rule", ({ rule, firstSeed, limit }) => {
   const { word } = findExample(candidate =>
-    candidate.trace?.baseSpelling?.edits.some(edit => edit.rule === "medialOnsetDoubling") ?? false, {
-    property: "a bare disyllable with a doubled medial onset",
-    options: { mode: "lexicon", syllableCount: 2, morphology: false }, limit: 500,
+    candidate.trace?.baseSpelling?.edits.some(edit => edit.rule === rule) ?? false, {
+    property: `a bare disyllable with an edit from ${rule}`,
+    options: { mode: "lexicon", syllableCount: 2, morphology: false }, firstSeed, limit,
   });
   const selection = word.trace!.selection!;
   expect(selection.selected.letters).toBe(word.written.clean.length - 1);

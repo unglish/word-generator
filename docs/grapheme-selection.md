@@ -505,6 +505,60 @@ Custom configs opt in through
 `doubling.medialOnset` and supply a sound-specific entry in
 `doubling.realizations` for each onset spelling they want to double.
 
+English can also mark a stressed short vowel by changing medial /k/ written
+`c` or `k` to `ck` (*pocket*), /tʃ/ written `ch` to `tch` (*hatchet*),
+or /dʒ/ written `g` or `j` to `dg` (*budget*). The preceding vowel must be
+/æ ɛ ɪ ʌ ɑ/ written with the matching single letter `a e i u o`. The
+consonant in *budget* owns `dg` and the next vowel owns `e`. For this
+rule the following vowel-letter group must be `e` or `eo`, with another
+consonant letter in the root. This permits `er` as in *badger* and keeps
+`ea` spellings like *pageant*. The guard before tense vowels still applies,
+with one exception for /k/ and /tʃ/ before root-final /i:/ written `y` (*lucky*,
+*itchy*). A lax /ɪ/ spelled `y` can also qualify inside a root.
+
+The closure pass draws from the selected attempt's `finalize_root_spelling`
+stream at the probabilities below. A position that already drew for
+doubling keeps that decision.
+If a custom closure targets the same onset as ordinary medial doubling,
+the ordinary rule's roll settles that onset.
+
+| Closure | Following vowel letters | Two syllables | Three syllables | Four or more |
+| --- | --- | ---: | ---: | ---: |
+| `ck` | `a` | 15% | 15% | 15% |
+| `ck` | `e`, `i`, `u`, `y` | 100% | 100% | 100% |
+| `tch` | `e`, `i`, `u`, `y` | 88% | 88% | 88% |
+| `dg` | `e` or `eo`, then a consonant letter | 69% | 40% | 0% |
+
+The table uses the complete run of vowel letters belonging to the next
+nucleus. Other spellings keep the earlier decision. For example, the
+dictionary favors a single consonant before `o`, and the English writer
+already supplies the observed share of `ck` there before this pass.
+
+Ordinary doubling runs first and keeps its existing decisions when a
+profile adds a closure rule. Before adding a closure, the writer charges
+ordinary doubled forms, doubled consonant letters, and earlier closure
+edits to the sounds that own them. Selecting an affricate grapheme such
+as `tch` or `dge` spends no slot by itself. Doubling at a suffix boundary can use the last slot
+(*cachan* becomes *cachann* before *-ing*). The root's length score and
+the spelling budgets for the root and assembled word must allow the edit.
+The trace records the closure as `medialClosureSpelling` and identifies
+the selection that supplied its letters. The hyphenated form keeps the
+root's generated syllable boundaries, so the consonant stays in its onset.
+
+A custom profile can omit `doubling.medialOnset.closureSpellings` to keep
+ordinary doubling alone, or remove a rule from `closureSpellings.forms` to
+disable just that closure. English resolves each closure from a sound-specific
+`doubling.realizations` entry. Removing the /tʃ/ entry disables the `tch`
+closure. The /k/ entries serve both ordinary doubling and medial `ck`.
+Removing either disables both uses for its source letter. Adding /k/ to
+`neverDouble` prevents either source letter from expanding through these
+rules. An empty realization list disables ordinary doubling and every
+inherited closure. A custom closure with an explicit `to` supplies its own
+correspondence and can operate with an empty realization list. Use
+`beforeVowelLetters` to admit specific following vowel spellings and
+`probabilityByVowelLetters` to override the root-length rate for any
+admitted spelling.
+
 ## Consonant doubling before vowel suffixes (#513)
 
 The `double-consonant` boundary transform on `-ing`, `-ed`, `-er`, `-est` and

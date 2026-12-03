@@ -112,6 +112,7 @@ const BT_S: BoundaryTransform[] = [Y_TO_I_ES, DROP_SILENT_E, VOICED_S_TO_ZZ];
  * /aɪ/ (vutice → vutiek, as in shriek; urlifeful → urliefful, as in chief).
  */
 const SPLIT_VOWELS = ["aɪ", "u", "eɪ", "əʊ", "ɑ"];
+const FINAL_Y_VOWEL = { phoneme: "i:", spellings: ["y"] };
 const GOAT_SPLIT_CODAS = ["b", "d", "k", "l", "m", "n", "p", "s", "t", "v", "z"];
 
 /**
@@ -495,6 +496,19 @@ export const englishConfig: LanguageConfig = {
       nucleusSpellings: { "æ": "a", "ɛ": "e", "ɪ": "i", "ʌ": "u" },
       consonants: ["b", "d", "f", "g", "l", "m", "n", "p", "s", "t"],
       probability: { two: 45, three: 28, longer: 0 },
+      closureSpellings: {
+        nucleusSpellings: { "æ": "a", "ɛ": "e", "ɪ": "i", "ʌ": "u", "ɑ": "o" },
+        forms: [
+          { phoneme: "k", from: ["c", "k"], beforeVowelLetters: ["a", "e", "i", "u", "y"],
+            probability: { two: 100, three: 100, longer: 100 }, probabilityByVowelLetters: { a: 15 },
+            allowBeforeTenseFinal: FINAL_Y_VOWEL },
+          { phoneme: "tʃ", from: ["ch"], beforeVowelLetters: ["e", "i", "u", "y"],
+            probability: { two: 88, three: 88, longer: 88 }, allowBeforeTenseFinal: FINAL_Y_VOWEL },
+          // In budget the e following dg belongs to the vowel.
+          { phoneme: "dʒ", from: ["g", "j"], beforeVowelLetters: ["e", "eo"], requireFollowingConsonant: true,
+            probability: { two: 69, three: 40, longer: 0 } },
+        ],
+      },
     },
     doubledForms: { k: "ck", c: "ck" },
     realizations: englishDoublingRealizations,

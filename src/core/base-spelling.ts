@@ -37,6 +37,8 @@ export type SpellingCellOrigin =
       editId: number;
       sourceUnitIds: number[];
       ownership: "unresolved";
+      /** The intact selection explicitly respelled by the writer. Its reading remains uncertified. */
+      spellingUnitId?: number;
     };
 
 export interface SpellingCell {
@@ -73,7 +75,7 @@ export interface BaseSpellingTrace {
   units: SpellingUnit[];
   cells: SpellingCell[];
   edits: SpellingEdit[];
-  /** Inserted/replaced cells have exact edit provenance but unresolved phoneme ownership. */
+  /** Rewrite cells without a licensed reading, including explicit writer respellings. */
   unresolvedCells: number;
 }
 
@@ -96,6 +98,7 @@ export class BaseSpelling {
   private cells: SpellingCell[] = [];
   private units: SpellingUnit[] = [];
   private readonly certificates: SpellingCoverageCertificate[] = [];
+  private doublingRolls?: Set<number>;
   private nextCellId = 0;
   private nextEditId = 0;
   private readonly edits?: SpellingEdit[];
@@ -140,6 +143,29 @@ export class BaseSpelling {
     return this.cells.length;
   }
 
+  recordDoublingRoll(choiceId: number): void {
+    (this.doublingRolls ??= new Set()).add(choiceId);
+  }
+
+  hadDoublingRoll(choiceId: number): boolean {
+    return this.doublingRolls?.has(choiceId) ?? false;
+  }
+
+  /** The caller can respell a whole selection only while its original cells are intact. */
+  intactSelectionAt(index: number): SpellingUnit | undefined {
+    const origin = this.cells[index]?.origin;
+    if (origin?.kind !== "selection" || origin.offset !== 0) return;
+    const unit = this.units[origin.unitId];
+    if (unit.sourceCellIds.every((id, offset) => this.cells[index + offset]?.id === id)) return unit;
+  }
+
+  respellSelection(start: number, unit: SpellingUnit, form: string, rule: string): void {
+    if (this.intactSelectionAt(start) !== unit) throw new Error("Cannot respell a changed selection");
+    // Ordinary doubling repeats the source letter and retains its existing trace format.
+    this.rewrite("word", start, unit.sourceCellIds.length, form, rule, undefined,
+      rule === "medialClosureSpelling" ? unit.id : undefined);
+  }
+
   edit(
     phase: SpellingPhase,
     start: number,
@@ -147,6 +173,18 @@ export class BaseSpelling {
     insert: string,
     rule: string,
     partId?: number,
+  ): void {
+    this.rewrite(phase, start, deleteCount, insert, rule, partId);
+  }
+
+  private rewrite(
+    phase: SpellingPhase,
+    start: number,
+    deleteCount: number,
+    insert: string,
+    rule: string,
+    partId?: number,
+    spellingUnitId?: number,
   ): void {
     if (
       !Number.isInteger(start) ||
@@ -183,6 +221,7 @@ export class BaseSpelling {
           editId: id,
           sourceUnitIds,
           ownership: "unresolved",
+          ...(spellingUnitId === undefined ? {} : { spellingUnitId }),
         },
       }),
     );
@@ -243,15 +282,17 @@ export class BaseSpelling {
   }
 
   /**
-   * The phone whose spelling supplied the live letter at `index`: the cell's own
-   * unit, or for a rewritten cell the only source unit whose spelling contains
-   * that letter (magic-e's `iec` → `ice` keeps `c` traceable to /k/). Undefined
-   * when no single unit can be named.
+   * A selected or explicitly respelled letter keeps its phone. For a general
+   * rewrite, look for the sole source spelling containing the letter (magic-e's
+   * `iec` → `ice` keeps `c` traceable to /k/).
    */
   letterSource(index: number): SpellingPhone | undefined {
     const cell = this.cells[index];
     if (!cell) return undefined;
     const { origin } = cell;
+    if (origin.kind === "rewrite" && origin.spellingUnitId !== undefined) {
+      return this.phones[this.units[origin.spellingUnitId].choiceId];
+    }
     const unitIds = origin.kind !== "rewrite"
       ? [origin.unitId]
       : origin.sourceUnitIds.filter((id) => this.units[id].afterDoubling.includes(cell.text));

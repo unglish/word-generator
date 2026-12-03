@@ -9,6 +9,8 @@ import { copyGraphemeReading } from "../elements/graphemes/reading.js";
 
 export interface DoublingState {
   doublingCount: number;
+  /** Whether sampling the current slot consumed a probability roll. */
+  rolled?: boolean;
 }
 
 export interface DoublingTraceInfo {
@@ -72,15 +74,18 @@ function realizationLookup(rules: readonly DoublingRealization[] | undefined) {
   if (rules === undefined) return undefined;
   const lookup = new Map<string, Map<string, DoublingRealization>>();
   for (const rule of rules) {
+    const medialOnly = rule.scope === "medial-closure";
     if (
+      (rule.scope !== undefined && !medialOnly) ||
       typeof rule.phoneme !== "string" ||
       !rule.phoneme ||
       typeof rule.from !== "string" ||
-      rule.from.length !== 1 ||
+      (medialOnly ? !/^[a-z]+$/.test(rule.from) : rule.from.length !== 1) ||
       typeof rule.to !== "string" ||
-      rule.to.length < 2 ||
+      rule.to.length <= rule.from.length ||
       lookup.get(rule.phoneme)?.has(rule.from) ||
       !validReading(rule.reading) ||
+      (medialOnly && (rule.reading.kind !== "single-phone" || !/^[a-z]+$/.test(rule.to) || rule.allowInCodaCluster)) ||
       (rule.allowInCodaCluster !== undefined &&
         typeof rule.allowInCodaCluster !== "boolean")
     ) {
@@ -102,7 +107,13 @@ export function createDoublingModel(config: DoublingConfig | undefined) {
   const realizations = realizationLookup(config?.realizations);
   const directForms = new Map<string, Set<string>>();
   for (const [sound, forms] of realizations ?? []) {
-    directForms.set(sound, new Set([...forms.values()].map((rule) => rule.to)));
+    const ordinary = [...forms.values()].filter(rule => rule.scope !== "medial-closure");
+    if (ordinary.length) directForms.set(sound, new Set(ordinary.map(rule => rule.to)));
+  }
+
+  function selectionRealization(sound: string, from: string): DoublingRealization | undefined {
+    const rule = realizations?.get(sound)?.get(from);
+    return rule?.scope === "medial-closure" ? undefined : rule;
   }
 
   /** Reading of the realized unit, independently of the selected spelling's obligation. */
@@ -111,12 +122,23 @@ export function createDoublingModel(config: DoublingConfig | undefined) {
     realized: string,
   ): GraphemeReading | undefined {
     if (!realizations || realized === grapheme.form) return grapheme.reading;
-    const rule = realizations.get(grapheme.phoneme)?.get(grapheme.form);
+    const rule = selectionRealization(grapheme.phoneme, grapheme.form);
     return rule?.to === realized
       ? copyGraphemeReading(rule.reading)
       : undefined;
   }
   const neverDoubleSet = new Set(config?.neverDouble ?? []);
+
+  /** Resolve the late writer's form without offering closure-only letters to initial selection. */
+  function medialClosureForm(sound: string, from: string, override?: string): string | undefined {
+    if (override !== undefined) return override;
+    const rule = realizations?.get(sound)?.get(from);
+    if (rule?.reading.kind !== "single-phone") return;
+    if (rule.scope === "medial-closure" || !(neverDoubleSet.has(sound) || neverDoubleSet.has(from))) {
+      return rule.to;
+    }
+  }
+
   const doubledFormSet = new Set(Object.values(config?.doubledForms ?? {}));
   const neverDoubleAfterSet = new Set<string>(
     enabled ? config?.neverDoubleAfter ?? [] : [],
@@ -166,7 +188,7 @@ export function createDoublingModel(config: DoublingConfig | undefined) {
     });
 
     if (!prevPhoneme) return skip("no-prev-phoneme");
-    const realization = realizations?.get(phoneme.sound)?.get(form);
+    const realization = selectionRealization(phoneme.sound, form);
     const clusterAllowed = realizations
       ? realization?.allowInCodaCluster
       : !!doubledFormLookup[form];
@@ -263,6 +285,7 @@ export function createDoublingModel(config: DoublingConfig | undefined) {
     trace?: DoublingTraceInfo,
   ): string {
     const decision = describe(slot, state.doublingCount);
+    state.rolled = decision.kind === "probabilistic";
     if (decision.kind === "fixed") {
       state.doublingCount += decision.countIncrement;
       if (trace) {
@@ -289,5 +312,5 @@ export function createDoublingModel(config: DoublingConfig | undefined) {
     }
     return decision.form;
   }
-  return { describe, sample, readingFor, isDirectForm, hasDirectForms };
+  return { describe, sample, readingFor, isDirectForm, hasDirectForms, medialClosureForm };
 }

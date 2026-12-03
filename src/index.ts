@@ -19,6 +19,7 @@ export type {
   RootRepairId,
   DoublingConfig,
   DoublingRealization,
+  MedialClosureSpelling,
   MedialOnsetDoubling,
   BySyllablePosition,
   SonorityHierarchy,

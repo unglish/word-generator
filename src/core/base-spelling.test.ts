@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig } from "../index.js";
 import { BaseSpelling, expandReplacement, parseReplaceCallbackArgs } from "./base-spelling.js";
 import type { BaseSpellingTrace, SpellingCell, SpellingEdit } from "./base-spelling.js";
+import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 import type { Word } from "../types.js";
 import { findExample, searchSeeds } from "../test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
@@ -197,6 +198,71 @@ describe("exact base-spelling provenance", () => {
     expect(off.units).toEqual(on.units);
     expect(off.edits).toEqual([]);
     expect(on.edits).toHaveLength(2);
+  });
+
+  it.each([false, true])("retains the owner of new closure letters with history %s", retainHistory => {
+    const phones = ["dʒ", "ɛ"].map((sound, id) => ({
+      id, part: "root" as const, syllableIndex: 1, segment: id === 0 ? "onset" as const : "nucleus" as const,
+      segmentIndex: 0, soundAtSpelling: sound,
+    }));
+    const state = new BaseSpelling(phones, retainHistory);
+    state.appendChoice(0, "j", "j");
+    state.appendChoice(1, "e", "e");
+    const unit = state.current().units[0];
+    state.respellSelection(0, unit, "dg", "medialClosureSpelling");
+    expect([0, 1, 2].map(i => state.letterSource(i)?.soundAtSpelling)).toEqual(["dʒ", "dʒ", "ɛ"]);
+    const trace = state.snapshot();
+    expect(trace.cells.slice(0, 2).map(cell => cell.origin)).toEqual(Array(2).fill({
+      kind: "rewrite", editId: 0, sourceUnitIds: [unit.id], ownership: "unresolved", spellingUnitId: unit.id,
+    }));
+    expect(trace.unresolvedCells).toBe(2);
+    expect(() => state.respellSelection(0, unit, "dg", "medialClosureSpelling")).toThrow(/changed selection/);
+  });
+
+  it("replays closure attribution while accepting historical snapshots without it", () => {
+    const generator = createGenerator(englishConfig);
+    const input = { mode: "lexicon" as const, syllableCount: 2, morphology: false };
+    const { word } = findExample(word => editsFor(word, "medialClosureSpelling").some(edit => edit.after === "dg"), {
+      generator, options: input, property: "a recorded dg closure", firstSeed: 20_255, limit: 4_000,
+    });
+    const trace = word.trace!.baseSpelling!;
+    const edit = editsFor(word, "medialClosureSpelling")[0];
+    const source = selectionOrigin(edit.input[0])!;
+    expect(edit.output.map(c => c.origin)).toEqual(Array(2).fill({
+      kind: "rewrite", editId: edit.id, sourceUnitIds: [source.unitId], ownership: "unresolved", spellingUnitId: source.unitId,
+    }));
+    expect(verifyBaseSpellingEvidence(trace, englishConfig).version).toBe(2);
+
+    const archived = structuredClone(trace);
+    for (const c of [...archived.cells, ...archived.edits.flatMap(e => [...e.input, ...e.output])]) {
+      if (c.origin.kind === "rewrite") delete c.origin.spellingUnitId;
+    }
+    expect(verifyBaseSpellingEvidence(archived, englishConfig).version).toBe(2);
+
+    const forged = structuredClone(trace);
+    const attributed = forged.edits[edit.id].output[0].origin;
+    if (attributed.kind !== "rewrite") throw new Error("Expected a rewritten cell");
+    attributed.spellingUnitId = source.unitId + 1;
+    expect(() => verifyBaseSpellingEvidence(forged, englishConfig)).toThrow(/one complete onset selection/);
+    const doubling = englishConfig.doubling!;
+    const withoutClosures = { ...englishConfig, doubling: {
+      ...doubling, medialOnset: { ...doubling.medialOnset!, closureSpellings: undefined },
+    } };
+    expect(() => verifyBaseSpellingEvidence(trace, withoutClosures)).toThrow(/undeclared closure correspondence/);
+  });
+
+  it("rejects a closure source claimed from a partial selection in a version-1 ledger", () => {
+    const phone = { id: 0, part: "root" as const, syllableIndex: 1, segment: "onset" as const, segmentIndex: 0, soundAtSpelling: "tʃ" };
+    const state = new BaseSpelling([phone], true);
+    state.appendChoice(0, "ch", "ch");
+    state.edit("word", 0, 1, "tc", "medialClosureSpelling");
+    const trace = state.snapshot();
+    expect(verifyBaseSpellingEvidence(trace).version).toBe(1);
+    for (const cell of trace.edits[0].output) {
+      if (cell.origin.kind !== "rewrite") throw new Error("Expected a rewritten cell");
+      cell.origin.spellingUnitId = 0;
+    }
+    expect(() => verifyBaseSpellingEvidence(trace)).toThrow(/one complete onset selection/);
   });
 
   it("labels each edit with the phase its call site passes, in any order", () => {

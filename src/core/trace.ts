@@ -109,7 +109,8 @@ export interface GraphemeTrace {
   respelled?: GraphemeRespelling;
   /**
    * Set when a letter rule respelled this unit after selection because of
-   * its written neighbours (hard `c` → `k`/`ck` or soft `c`/`sc` → `s`).
+   * its written neighbours (for example hard `c` → `k`, ordinary medial
+   * doubling, or `medialClosureSpelling` changing `ch` to `tch`).
    */
   letterRespelled?: GraphemeLetterRespelling;
 }

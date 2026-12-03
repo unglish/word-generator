@@ -18,7 +18,7 @@ function glyph(sound: string, form: string): Grapheme {
 }
 
 describe("sound-specific doubling support", () => {
-  it.each(englishDoublingRealizations)("supports $phoneme / $from → $to without a pure-planner draw", rule => {
+  it.each(englishDoublingRealizations.filter(rule => !rule.scope))("supports $phoneme / $from → $to without a pure-planner draw", rule => {
     const model = createDoublingModel(config); const input = slot(rule.phoneme, rule.from);
     expect(model.describe(input, 0)).toEqual({ kind: "probabilistic", form: rule.from, probability: 100, doubledForm: rule.to });
     let draws = 0; const state = { doublingCount: 0 };
@@ -86,6 +86,7 @@ describe("sound-specific doubling support", () => {
   it("retains legacy form overrides and equal-text success when policy is omitted", () => {
     const model = createDoublingModel({ ...config, realizations: undefined, doubledForms: { c: "ck", s: "s" } });
     expect(model.describe(slot("s", "c"), 0)).toMatchObject({ doubledForm: "ck" });
+    expect(model.medialClosureForm("k", "c")).toBeUndefined();
     const state = { doublingCount: 0 }; let draws = 0;
     expect(model.sample(slot("z", "s"), state, () => { draws++; return 0; })).toBe("s");
     expect(state.doublingCount).toBe(1); expect(draws).toBe(1);
@@ -93,6 +94,25 @@ describe("sound-specific doubling support", () => {
   it("treats an empty structured policy as no expansion, without legacy fallback", () => {
     expect(createDoublingModel({ ...config, realizations: [] }).describe(slot("k", "c"), 0))
       .toMatchObject({ reason: "unsupported-realization" });
+  });
+  it("reserves a closure-only correspondence for the selected root", () => {
+    const model = createDoublingModel({ ...config, realizations: [
+      { phoneme: "b", from: "b", to: "bb", scope: "medial-closure", reading: { kind: "single-phone" } },
+    ] });
+    expect(model.medialClosureForm("b", "b")).toBe("bb");
+    expect(model.medialClosureForm("d", "b")).toBeUndefined();
+    expect(model.describe(slot("b", "b"), 0)).toMatchObject({ kind: "fixed", reason: "unsupported-realization" });
+    expect(model.hasDirectForms).toBe(false);
+    expect(model.isDirectForm("b", "bb")).toBe(false);
+    expect(model.readingFor(glyph("b", "b"), "bb")).toBeUndefined();
+  });
+  it("only resolves retained sound-and-source entries for inherited closures", () => {
+    const model = createDoublingModel({ ...config, realizations: englishDoublingRealizations.filter(
+      rule => rule.phoneme !== "dʒ" || rule.from === "g",
+    ) });
+    expect(model.medialClosureForm("dʒ", "g")).toBe("dg");
+    expect(model.medialClosureForm("dʒ", "j")).toBeUndefined();
+    expect(model.medialClosureForm("g", "g")).toBe("gg");
   });
   it("uses the resulting reading rather than the selected hard-c obligation", () => {
     const model = createDoublingModel(config); const g = glyph("k", "c");
@@ -114,6 +134,15 @@ describe("sound-specific doubling support", () => {
     const rule = englishDoublingRealizations[0];
     for (const rules of [[rule, rule], [{ ...rule, from: "bb" }], [{ ...rule, to: "b" }], [{ ...rule, phoneme: "" }]]) {
       expect(() => createDoublingModel({ ...config, realizations: rules })).toThrow(/doubling realization/);
+    }
+  });
+  it("validates the scope and sources of medial-only correspondences", () => {
+    const rule = englishDoublingRealizations.find(r => r.scope === "medial-closure")!;
+    for (const invalid of [
+      { ...rule, scope: "typo" }, { ...rule, from: "" }, { ...rule, to: rule.from },
+      { ...rule, allowInCodaCluster: true }, { ...rule, reading: { kind: "open-vowel-or-split-marker" } },
+    ]) {
+      expect(() => createDoublingModel({ ...config, realizations: [invalid as typeof rule] })).toThrow(/doubling realization/);
     }
   });
 });

@@ -337,6 +337,7 @@ export function buildOrthographyTrace(
 export function rewriteOrthographyTraceSurface(
   trace: TraceCollector,
   surface: string,
+  knownOwners?: readonly number[],
 ): void {
   const orthography = trace.orthographyTrace;
   if (!orthography) return;
@@ -344,10 +345,9 @@ export function rewriteOrthographyTraceSurface(
   const unitById = new Map<number, OrthographyUnitTrace>(
     orthography.graphemeUnits.map((unit) => [unit.id, unit]),
   );
-  const sourceOwners = orthography.chars.map((char) => char.unitId);
-  const remappedOwners = remapOwnersThroughRewrite(
+  const remappedOwners = knownOwners ?? remapOwnersThroughRewrite(
     orthography.surface,
-    sourceOwners,
+    orthography.chars.map((char) => char.unitId),
     surface,
   );
   const spans = new Map<number, { start: number; end: number }>();
