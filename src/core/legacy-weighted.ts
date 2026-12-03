@@ -21,12 +21,7 @@ import {
   isBannedWordFinalCoda,
   type PhonotacticTables,
 } from "./phonotactic-tables.js";
-import {
-  repairClusters,
-  repairFinalCoda,
-  repairClusterShape,
-  repairHAfterBackVowel,
-} from "./repair.js";
+import { runRootRepairs } from "./repair.js";
 import { clearBannedSecondaryStress } from "./stress-repair.js";
 import {
   alternateUnstressedRootNuclei,
@@ -36,7 +31,6 @@ import {
 import { applyStress } from "./pronounce.js";
 import {
   engineWordContext,
-  type RepairId,
   type RootBuildInput,
   type RootEngine,
   type VarietyRules,
@@ -477,49 +471,6 @@ function applySegmentBoundaries(
   }
 }
 
-function runRepair(
-  id: RepairId,
-  syllables: Syllable[],
-  rt: LegacySelectionRuntime,
-  trace: TraceCollector | undefined,
-): void {
-  switch (id) {
-  case "repairClusters":
-    if (rt.bannedSet) repairClusters(syllables, rt.bannedSet, rt.clusterRepair!, trace);
-    return;
-  case "repairFinalCoda":
-    if (rt.allowedFinalSet) repairFinalCoda(syllables, rt.allowedFinalSet, trace);
-    return;
-  case "repairClusterShape":
-    if (
-      rt.clusterLimits ||
-      rt.config.codaConstraints?.voicingAgreement ||
-      rt.config.codaConstraints?.homorganicNasalStop
-    ) {
-      repairClusterShape(
-        syllables,
-        {
-          clusterLimits: rt.clusterLimits,
-          sonorityConstraints: rt.sonorityConstraints,
-          codaConstraints: rt.config.codaConstraints,
-          sonorityBySound: rt.sonorityBySound,
-          codaAppendantSet: rt.codaAppendantSet,
-          sonorityExemptSet: rt.sonorityExemptSet,
-        },
-        trace,
-      );
-    }
-    return;
-  case "repairHAfterBackVowel":
-    repairHAfterBackVowel(syllables, trace);
-    return;
-  default: {
-    const _exhaustive: never = id;
-    void _exhaustive;
-  }
-  }
-}
-
 /**
  * Legacy-weighted root engine: today's selection order, then the variety's
  * structural repairs, then stress and post-stress nucleus repairs.
@@ -554,9 +505,7 @@ export function createLegacyWeightedEngine(
         applySegmentBoundaries(rt, word.syllables, input.streams, t);
       });
 
-      for (const repairId of rules.repairs) {
-        traceStage(t, repairId, word, () => runRepair(repairId, word.syllables, rt, t));
-      }
+      runRootRepairs(word, rules.repairs, rt, t);
 
       const context = engineWordContext(word.syllables, input, plans, noDraws(
         "Legacy engine drew outside assign_stress / post_stress_repair.",

@@ -3,14 +3,15 @@
  * Exercise the two shipped English engines through a packed consumer.
  *
  * Builds, packs, installs the tarball into a clean consumer, and imports the
- * package by name under plain Node (no tsx). Replays the first word of every golden case.
+ * package by name under plain Node (no tsx). Replays the first word of every golden case
+ * and compiles and runs a TypeScript consumer that configures structural repairs.
  *
  * Usage:
  *   node scripts/package-engine-smoke.mjs
  *   NODE_BIN=/path/to/node24 scripts/package-engine-smoke.mjs
  */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -105,6 +106,12 @@ for (const rootEngine of requested) {
   process.stdout.write("importing packaged module under plain Node…\n");
   const gen = run(nodeBin, [consumerScript], { cwd: consumer });
   process.stdout.write(gen.stdout);
+  process.stdout.write("checking configured repairs from a strict TypeScript consumer…\n");
+  const fixture = "packed-root-repairs.mts";
+  copyFileSync(join(root, "scripts/fixtures", fixture), join(consumer, fixture));
+  const tsc = join(root, "node_modules/typescript/bin/tsc");
+  run(nodeBin, [tsc, "--strict", "--module", "NodeNext", "--target", "ESNext", fixture], { cwd: consumer });
+  run(nodeBin, ["packed-root-repairs.mjs"], { cwd: consumer });
   process.stdout.write("package smoke OK\n");
 } finally {
   rmSync(consumer, { recursive: true, force: true });

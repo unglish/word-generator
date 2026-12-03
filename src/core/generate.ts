@@ -14,6 +14,7 @@ import {
 import { type RNG, createSeededRng, createDefaultRng } from "../utils/random.js";
 import {
   LanguageConfig,
+  DEFAULT_ROOT_REPAIRS,
   computeSonorityLevels,
   defaultFallbackBridgeOnsets,
   validateConfig,
@@ -80,11 +81,7 @@ import {
   buildPrefixSet,
   type PhonotacticTables,
 } from "./phonotactic-tables.js";
-import {
-  ENGLISH_REPAIRS,
-  type RootEngine,
-  type VarietyRules,
-} from "./root-engine.js";
+import type { RootEngine, VarietyRules } from "./root-engine.js";
 import {
   distributePhonemes,
   sampleRootFinalCodaLength,
@@ -254,7 +251,7 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     tables,
     stress: resolvedStress,
     nucleusRepair,
-    repairs: ENGLISH_REPAIRS,
+    repairs: [...(config.rootRepairs ?? DEFAULT_ROOT_REPAIRS)],
   };
   const engineId = config.rootEngine ?? DEFAULT_ROOT_ENGINE_ID;
   const rootEngine = getRootEngineFactory(engineId)(rules);

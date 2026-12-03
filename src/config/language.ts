@@ -19,6 +19,26 @@ import type { SyllableWeightPolicy } from "../core/syllable-weight.js";
 // Repair constraint types
 // ---------------------------------------------------------------------------
 
+/** Pre-stress root repairs applied by English and by configs that omit `rootRepairs`. */
+export const DEFAULT_ROOT_REPAIRS = Object.freeze([
+  "repairClusters",
+  "repairFinalCoda",
+  "repairClusterShape",
+  "repairHAfterBackVowel",
+] as const);
+
+export type RootRepairId = (typeof DEFAULT_ROOT_REPAIRS)[number];
+
+function validateRootRepairs(repairs: readonly RootRepairId[] | undefined): void {
+  if (repairs === undefined) return;
+  if (!Array.isArray(repairs)) throw new Error("rootRepairs must be an array of repair IDs");
+  for (const [index, id] of repairs.entries()) {
+    if (!DEFAULT_ROOT_REPAIRS.includes(id)) {
+      throw new Error(`rootRepairs[${index}] has unknown repair "${String(id)}". Expected one of ${DEFAULT_ROOT_REPAIRS.join(", ")}.`);
+    }
+  }
+}
+
 export interface ClusterConstraint {
   /** [coda sound, onset sound] pairs that are illegal across syllable boundaries. */
   banned?: [string, string][];
@@ -945,6 +965,8 @@ export interface LanguageConfig {
    * registry factories; there is no plugin loading.
    */
   rootEngine?: string;
+  /** Structural repairs to run before root stress, in order. Omission uses DEFAULT_ROOT_REPAIRS. An empty list skips them. */
+  rootRepairs?: readonly RootRepairId[];
 
   /**
    * Full phoneme inventory for this language.
@@ -1682,6 +1704,8 @@ function validateUnstressedRootNuclei(config: LanguageConfig): void {
  * Call this during development or at startup to catch config errors early.
  */
 export function validateConfig(config: LanguageConfig): void {
+  validateRootRepairs(config.rootRepairs);
+
   const medialOnset = config.doubling?.medialOnset;
   if (medialOnset) {
     for (const length of ["two", "three", "longer"] as const) {

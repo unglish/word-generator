@@ -62,6 +62,9 @@
 
 ### Added
 
+- `LanguageConfig.rootRepairs` selects which structural repairs run on a root
+  and in what order. Omitting it preserves the historical English sequence on
+  both engines. Use `[]` to skip the pre-stress structural repairs.
 - `syllableStructure.letterLengthRelaxedAfter` adds an acceptance path for
   in-band, phoneme-exact roots by syllable count and spelling length.
   `SelectionTrace.scheduledRelaxedAfter` records the zero-based opening index

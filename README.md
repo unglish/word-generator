@@ -208,6 +208,35 @@ English reserves /r/ to avoid increasing the probability of rhotic rimes.
 It also reserves commonly generated sibilant and velar nasal starts when
 redistributing weight from other consonants.
 
+### Structural root repairs
+
+Both root engines apply `rootRepairs` in the order listed, after drawing the
+root syllables and before assigning stress. Omitting the field uses
+`DEFAULT_ROOT_REPAIRS`, the historical English sequence. Use `[]` to go
+directly from root generation to stress. With `trace: true`, the snapshots
+in `word.trace.stages` show when each configured repair ran.
+
+| English repair (`RootRepairId`), in order | What it does |
+| --- | --- |
+| `repairClusters` | Drops sounds from a coda or onset to resolve a banned syllable boundary. |
+| `repairFinalCoda` | Trims a root-final coda until its last sound is allowed. |
+| `repairClusterShape` | Enforces cluster lengths, coda voicing agreement and nasal place constraints. |
+| `repairHAfterBackVowel` | Drops a lone /h/ onset after an open syllable ending in /ʌ/ or /ʊ/. |
+
+For example, this config keeps the /h/ that English drops in the last
+syllable of the legacy word `enuggiro`.
+
+```ts
+import { createGenerator, DEFAULT_ROOT_REPAIRS, englishConfig } from "@unglish/word-generator";
+
+const keepH = createGenerator({
+  ...englishConfig,
+  rootEngine: "legacy-weighted",
+  rootRepairs: DEFAULT_ROOT_REPAIRS.filter(id => id !== "repairHAfterBackVowel"),
+});
+keepH.generateWord({ seed: 914390, mode: "lexicon", morphology: false }).written.clean; // "enuggiroho"
+```
+
 ## Boundary Policy Config (0.6.0)
 
 Boundary adjustment probabilities moved to a dedicated
