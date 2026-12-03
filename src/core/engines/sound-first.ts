@@ -63,7 +63,8 @@ function createSoundFirstEngine(rules: VarietyRules): InterludeRootEngine {
           const prior = nuclei.at(-2);
           const repeated = count >= (rootRepetition?.minimumNucleusSyllables ?? 3)
             && prior !== undefined && phones[prior].sound === vowel.sound;
-          const window = windows.draw(vowel.sound, previousOnset, length, repeated, rootRepetition, rand);
+          const destination = count < 3 ? undefined : nuclei.length === count - 1 ? "final" : "internal";
+          const window = windows.draw(vowel.sound, previousOnset, length, repeated, rootRepetition, rand, destination);
           phones.push(...window.consonants);
           nuclei.push(phones.length);
           phones.push(window.rightVowel);
