@@ -31,6 +31,10 @@ function hasEdit(word: Word, editRule: string): boolean {
   return word.trace?.baseSpelling?.edits.some(edit => edit.rule === editRule) ?? false;
 }
 
+function isOrdinaryMedialDouble(selection: GraphemeTrace): boolean {
+  return selection.letterRespelled?.rule === rule && medialOnsetPolicy().consonants.includes(selection.phoneme);
+}
+
 function isHardCRepair(word: Word): boolean {
   return word.trace?.baseSpelling?.edits.some(edit =>
     edit.rule === "hardLetter:hard-c" && edit.before === "c" && edit.after === "ck") ?? false;
@@ -45,7 +49,7 @@ describe("root-internal consonant doubling (#517)", () => {
     ({ syllableCount, limit }) => {
       const options = { syllableCount, mode: "lexicon", morphology: false } as const;
       const isDoubled = (selection: GraphemeTrace) =>
-        selection.position === "onset" && selection.syllableIndex === 1 && selection.letterRespelled?.rule === rule;
+        selection.position === "onset" && selection.syllableIndex === 1 && isOrdinaryMedialDouble(selection);
       const { seed, word } = findExample(candidate => candidate.trace!.graphemeSelections.some(isDoubled), {
         property: `a doubled second-syllable onset in a ${syllableCount}-syllable root`, options, limit,
       });
@@ -83,25 +87,24 @@ describe("root-internal consonant doubling (#517)", () => {
     },
   );
 
-  it("keeps the legacy spelling of a four-syllable root that the policy would otherwise double", () => {
+  it("keeps ordinary onset letters single in four-syllable roots", () => {
     const policy = medialOnsetPolicy();
     const longerRoots = createGenerator({
       ...englishConfig,
       doubling: { ...englishDoubling(), medialOnset: { ...policy, probability: { ...policy.probability, longer: 100 } } },
     });
-    const { seed, word: doubled } = findExample(candidate => hasEdit(candidate, rule), {
+    const { seed, word: doubled } = findExample(candidate => candidate.trace!.graphemeSelections.some(isOrdinaryMedialDouble), {
       property: "a four-syllable root doubled when longer roots are enabled",
       generator: longerRoots, options: { syllableCount: 4, mode: "lexicon", morphology: false }, limit: 200,
     });
     const options = { seed, syllableCount: 4, mode: "lexicon", morphology: false } as const;
-    const legacy = createGenerator(legacyEnglishConfig()).generateWord(options);
-    const word = generateWord(options);
+    const word = generateWord({ ...options, trace: true });
+    const choice = doubled.trace!.graphemeSelections.find(isOrdinaryMedialDouble)!;
 
     expect(word.syllables).toHaveLength(4);
     expect(word.pronunciation).toBe(doubled.pronunciation);
-    expect(word.written.clean).not.toBe(doubled.written.clean);
-    expect(word.written).toEqual(legacy.written);
-    expect(word.pronunciation).toBe(legacy.pronunciation);
+    expect(word.trace!.graphemeSelections[choice.index].selected).toBe(choice.selected);
+    expect(word.trace!.graphemeSelections[choice.index].letterRespelled).toBeUndefined();
   });
 
   it("leaves the slot alone after a hard-letter repair spends the doubling limit", () => {
@@ -127,7 +130,7 @@ describe("root-internal consonant doubling (#517)", () => {
     expect(word.pronunciation).toBe(raised.pronunciation);
     const edit = raised.trace!.baseSpelling!.edits.find(entry => entry.rule === rule)!;
     const written = raised.written.clean;
-    expect(word.written.clean).toBe(written.slice(0, edit.start) + written.slice(edit.start + 1));
+    expect(word.written.clean).toBe(written.slice(0, edit.start) + edit.before + written.slice(edit.start + edit.after.length));
   });
 
   it("keeps a medial onset single before a tense vowel", () => {
@@ -153,7 +156,7 @@ describe("root-internal consonant doubling (#517)", () => {
     expect(hasEdit(word, rule)).toBe(false);
     const edit = doubled.trace!.baseSpelling!.edits.find(entry => entry.rule === rule)!;
     const written = doubled.written.clean;
-    expect(word.written.clean).toBe(written.slice(0, edit.start) + written.slice(edit.start + 1));
+    expect(word.written.clean).toBe(written.slice(0, edit.start) + edit.before + written.slice(edit.start + edit.after.length));
   });
 
   it("preserves lexical roots, selection and other stages' draws over a continuous stream", () => {

@@ -615,6 +615,19 @@ export interface MedialOnsetDoubling {
   consonants: readonly string[];
   /** Percentages for new opportunities in two-, three-, and longer-syllable roots. */
   probability: { two: number; three: number; longer: number };
+  /** Alternative consonant spellings that mark the preceding vowel as short. */
+  closureSpellings?: {
+    nucleusSpellings: Readonly<Record<string, string>>;
+    forms: readonly {
+      phoneme: string;
+      from: readonly string[];
+      /** Omit to reuse the allowed, single-phone doubling realization for this source. */
+      to?: string;
+      /** The leading letter of the following nucleus, retained by that vowel. */
+      before?: string;
+      probability: MedialOnsetDoubling["probability"];
+    }[];
+  };
 }
 
 /**
@@ -1673,6 +1686,49 @@ function assertProbability(value: number, label: string): void {
   }
 }
 
+function validateVowelSpellings(spellings: Readonly<Record<string, string>>, path: string): void {
+  if (!spellings || typeof spellings !== "object" || Array.isArray(spellings) ||
+      Object.entries(spellings).some(([sound, letter]) => !sound || !VOWEL_LETTERS.has(letter))) {
+    throw new Error(`${path}.nucleusSpellings must map sounds to single vowel letters`);
+  }
+}
+
+function validateMedialOnset(policy: MedialOnsetDoubling): void {
+  const path = "doubling.medialOnset";
+  for (const length of ["two", "three", "longer"] as const) {
+    assertProbability(policy.probability[length], `${path}.probability.${length}`);
+  }
+  validateVowelSpellings(policy.nucleusSpellings, path);
+  if (policy.consonants.some(letter => !/^[a-z]$/.test(letter) || VOWEL_LETTERS.has(letter))) {
+    throw new Error(`${path}.consonants must contain single consonant letters`);
+  }
+
+  const closure = policy.closureSpellings;
+  if (closure === undefined) return;
+  validateVowelSpellings(closure?.nucleusSpellings, `${path}.closureSpellings`);
+  if (!Array.isArray(closure.forms)) throw new Error(`${path}.closureSpellings.forms must be an array`);
+  const sources = new Set<string>();
+  for (const form of closure.forms) {
+    if (typeof form?.phoneme !== "string" || !form.phoneme ||
+        (form.to !== undefined && (typeof form.to !== "string" || !/^[a-z]+$/.test(form.to))) ||
+        !Array.isArray(form.from) || !form.from.length ||
+        (form.before !== undefined && !VOWEL_LETTERS.has(form.before))) {
+      throw new Error(`Invalid ${path} closure spelling`);
+    }
+    for (const from of form.from) {
+      const key = JSON.stringify([form.phoneme, from]);
+      if (typeof from !== "string" || !/^[a-z]+$/.test(from) ||
+          (form.to !== undefined && form.to.length <= from.length) || sources.has(key)) {
+        throw new Error(`Invalid or duplicate ${path} closure spelling source`);
+      }
+      sources.add(key);
+    }
+    for (const length of ["two", "three", "longer"] as const) {
+      assertProbability(form.probability?.[length], `${path}.closureSpellings.probability.${length}`);
+    }
+  }
+}
+
 function validateUnstressedRootNuclei(config: LanguageConfig): void {
   const policy = config.unstressedRootNuclei;
   if (!policy) return;
@@ -1706,19 +1762,7 @@ function validateUnstressedRootNuclei(config: LanguageConfig): void {
 export function validateConfig(config: LanguageConfig): void {
   validateRootRepairs(config.rootRepairs);
 
-  const medialOnset = config.doubling?.medialOnset;
-  if (medialOnset) {
-    for (const length of ["two", "three", "longer"] as const) {
-      assertProbability(medialOnset.probability[length], `doubling.medialOnset.probability.${length}`);
-    }
-    if (Object.entries(medialOnset.nucleusSpellings).some(([sound, form]) =>
-      !sound || form.length !== 1 || !VOWEL_LETTERS.has(form))) {
-      throw new Error("doubling.medialOnset.nucleusSpellings must map sounds to single vowel letters");
-    }
-    if (medialOnset.consonants.some(letter => !/^[a-z]$/.test(letter) || VOWEL_LETTERS.has(letter))) {
-      throw new Error("doubling.medialOnset.consonants must contain single consonant letters");
-    }
-  }
+  if (config.doubling?.medialOnset) validateMedialOnset(config.doubling.medialOnset);
 
   for (const phoneme of config.phonemes) {
     const multiplier = phoneme.medialCodaMultiplier;

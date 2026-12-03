@@ -495,6 +495,15 @@ export const englishConfig: LanguageConfig = {
       nucleusSpellings: { "æ": "a", "ɛ": "e", "ɪ": "i", "ʌ": "u" },
       consonants: ["b", "d", "f", "g", "l", "m", "n", "p", "s", "t"],
       probability: { two: 45, three: 28, longer: 0 },
+      closureSpellings: {
+        nucleusSpellings: { "æ": "a", "ɛ": "e", "ɪ": "i", "ʌ": "u", "ɑ": "o", "ʊ": "u" },
+        forms: [
+          { phoneme: "k", from: ["c", "k"], probability: { two: 92, three: 73, longer: 29 } },
+          { phoneme: "tʃ", from: ["ch"], to: "tch", probability: { two: 75, three: 75, longer: 75 } },
+          // In budget the e following dg belongs to the vowel.
+          { phoneme: "dʒ", from: ["g", "j"], to: "dg", before: "e", probability: { two: 64, three: 43, longer: 0 } },
+        ],
+      },
     },
     doubledForms: { k: "ck", c: "ck" },
     realizations: englishDoublingRealizations,

@@ -505,6 +505,24 @@ Custom configs opt in through
 `doubling.medialOnset` and supply a sound-specific entry in
 `doubling.realizations` for each onset spelling they want to double.
 
+English also uses `doubling.medialOnset.closureSpellings` for three
+ways to signal a short vowel inside a root. The writer can change /k/
+written `c` or `k` to `ck` as in *pocket*, and /tʃ/ written `ch` to
+`tch` as in *hatchet*. For /dʒ/ written `g` or `j`, it can write
+`dg` before a vowel already beginning with `e`. In *budget*, the
+consonant owns `dg` and the next vowel owns the `e`. The English `ck` entry omits its
+replacement (`to`) to reuse the matching sound-specific doubling
+realization. Removing that realization or disabling it through
+`neverDouble` suppresses the corresponding `ck` expansion.
+
+These choices have their own probabilities by sound and root length.
+Their preceding stressed vowels include /ɑ/ spelled `o` and /ʊ/
+spelled `u`, alongside the four sound–letter pairs above. Ordinary
+doubling gets the first use of the per-word quota. A closure spelling
+must fit the remaining quota, preserve the root's length score and fit
+the spelling budgets before and after suffix attachment. Omitting
+`closureSpellings` replays the previous medial spelling behavior.
+
 ## Consonant doubling before vowel suffixes (#513)
 
 The `double-consonant` boundary transform on `-ing`, `-ed`, `-er`, `-est` and
