@@ -10,8 +10,7 @@ import {
 import type { SoundFirstConfig } from "./sound-first.js";
 import type { RootRules } from "../root-engine.js";
 import { matchingCodaPenalty, weightMatchingCoda } from "../root-repetition.js";
-import { fittedClusterAccept } from "./fitted-cluster-legality.js";
-import { resolveCluster } from "./fitted-common.js";
+import { fittedClusterAllowed, resolveCluster } from "./fitted-common.js";
 import type { SoundFirstTransition } from "./sound-first-data.js";
 
 /** The longest suffix supported as a root onset in at least three audited roots. */
@@ -55,8 +54,8 @@ export function prepareWindows(rules: RootRules, config: Pick<SoundFirstConfig, 
   const { tables } = rules;
   const rimes = rules.nucleusRepair.rimes;
   const nuclei = new Map(tables.positionPhonemes.nucleus.map(phone => [phone.sound, phone]));
-  const legalOnset = fittedClusterAccept(tables, "onset", false);
-  const legalCoda = fittedClusterAccept(tables, "coda", false);
+  const legalOnset = fittedClusterAllowed(rules, "onset", false);
+  const legalCoda = fittedClusterAllowed(rules, "coda", false);
   const maxCoda = tables.clusterLimits?.maxCoda ?? tables.maxCodaLength;
   const exact = new Map<string, Choices>();
   const pooled = new Map<number, Choices>();

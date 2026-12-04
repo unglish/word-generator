@@ -40,7 +40,7 @@ import {
   fittedPosition,
   lastPhoneSound,
   nucleusAccept,
-  onsetAccept,
+  fittedClusterAllowed,
   pickNucleusRows,
   pickOnsetRows,
   pickRimeRows,
@@ -140,11 +140,8 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
   const classes = rules.tables.phonemeBySound;
   const planner = { shape: config.shape, limits: rules.tables };
   const rimes = new Map<string, ReturnType<typeof prepareRimes>>();
-  const hardOnset = onsetAccept(rules);
-  const initialOnset = fittedClusterAccept(rules.tables, "onset", true);
-  const medialOnset = fittedClusterAccept(rules.tables, "onset", false);
-  const acceptInitialOnset = (phones: Phoneme[]) => hardOnset(phones) && initialOnset(phones);
-  const acceptMedialOnset = (phones: Phoneme[]) => hardOnset(phones) && medialOnset(phones);
+  const acceptInitialOnset = fittedClusterAllowed(rules, "onset", true);
+  const acceptMedialOnset = fittedClusterAllowed(rules, "onset", false);
   function acceptsAfter(previous: Syllable | undefined, phones: Phoneme[]): boolean {
     if (!previous) return acceptInitialOnset(phones);
     if (!acceptMedialOnset(phones)) return false;

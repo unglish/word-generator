@@ -7,6 +7,28 @@ const config = { ...englishConfig, rootEngine: "sound-first" };
 const generator = createGenerator(config);
 
 describe("sound-first lexical roots", () => {
+  it.each(["onset", "coda"] as const)("honors a single-phone medial %s ban at draw time", position => {
+    const phone = position === "onset" ? "t" : "n";
+    function withWeight(weight: number) {
+      const weights = position === "onset" ? { onset: { t: weight } } : { coda: { nonFinal: { n: weight } } };
+      return createGenerator({ ...config, clusterWeights: { ...config.clusterWeights, ...weights } });
+    }
+
+    function countDraws(engine: typeof generator) {
+      let matches = 0;
+      for (let seed = 0; seed < 128; seed++) {
+        const word = engine.generateWord({ seed, syllableCount: 3, morphology: false, trace: true });
+        const drawn = word.trace!.stages.find(stage => stage.name === "engineDraws")!.after;
+        const medial = position === "onset" ? drawn.slice(1) : drawn.slice(0, -1);
+        matches += medial.filter(s => s[position].length === 1 && s[position][0] === phone).length;
+      }
+      return matches;
+    }
+
+    expect(countDraws(withWeight(1))).toBeGreaterThan(0);
+    expect(countDraws(withWeight(0))).toBe(0);
+  });
+
   it("divides the selected sound sequence at the longest audited onset before stress", () => {
     const { auditedOnsets } = loadSoundFirstTables();
     const observedCodaLengths = new Set<number>();

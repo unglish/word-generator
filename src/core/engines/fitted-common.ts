@@ -1,6 +1,7 @@
 /**
  * Shared helpers for #555 E3 fitted root engines.
  */
+import { fittedClusterAccept } from "./fitted-cluster-legality.js";
 import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
 import { adjustBoundary, type BoundaryDropPolicy } from "../segment-boundaries.js";
 import { runRootRepairs } from "../repair.js";
@@ -180,6 +181,13 @@ export function clusterHardBanAccept(
       bans,
       allowances,
     );
+}
+
+/** Apply whole-cluster bans as well as the progressive fitted cluster checks. */
+export function fittedClusterAllowed(rules: RootRules, position: "onset" | "coda", atEdge: boolean) {
+  const hardAllowed = clusterHardBanAccept(rules, position, position === "coda" && atEdge);
+  const shapeAllowed = fittedClusterAccept(rules.tables, position, atEdge);
+  return (phones: Phoneme[]) => hardAllowed(phones) && shapeAllowed(phones);
 }
 
 /** Filter onset draws against variety hard bans (weights + explicit lists). */

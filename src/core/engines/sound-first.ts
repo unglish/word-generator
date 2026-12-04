@@ -2,9 +2,8 @@ import type { Phoneme, Syllable } from "../../types.js";
 import { rootRules, repetitionForMode, type RootRulesConfig, type RootPhonology, type InterludeRootEngine } from "../root-engine.js";
 import { repairVowelHiatus } from "../segment-boundaries.js";
 import { traceStage } from "../trace.js";
-import { fittedClusterAccept } from "./fitted-cluster-legality.js";
 import {
-  codaAccept, drawCluster, finishLexicalRoot, nucleusAccept, onsetAccept, pickNucleusRows, pickOnsetRows,
+  codaAccept, drawCluster, finishLexicalRoot, nucleusAccept, fittedClusterAllowed, pickNucleusRows, pickOnsetRows,
 } from "./fitted-common.js";
 import type { FittedEngineTables } from "./fitted-data.js";
 import type { RootShapeWeights } from "../shape-planner.js";
@@ -48,11 +47,10 @@ export function createSoundFirstEngine(config: SoundFirstConfig, phonology: Root
   const { auditedOnsets, transitions } = config.windows;
   const fitted = config.model;
   const windows = prepareWindows(rules, config, transitions, auditedOnsets);
-  const hardOnset = onsetAccept(rules);
-  const edgeOnset = fittedClusterAccept(tables, "onset", true);
-  const medialOnset = fittedClusterAccept(tables, "onset", false);
-  const acceptInitial = (phones: Phoneme[]) => hardOnset(phones) && edgeOnset(phones);
-  const bridges = resolveWeightedPhonemes(config.hiatusBridges, tables.phonemeBySound).filter(([phone]) => hardOnset([phone]) && medialOnset([phone]));
+  const acceptInitial = fittedClusterAllowed(rules, "onset", true);
+  const acceptMedial = fittedClusterAllowed(rules, "onset", false);
+  const bridges = resolveWeightedPhonemes(config.hiatusBridges, tables.phonemeBySound)
+    .filter(([phone]) => acceptMedial([phone]));
   const rimes = new Map<string, ReturnType<typeof prepareRimes>>();
   const preserve = config.rootRepetition?.preserveCodaInitials;
   const preserved = preserve && new Set(preserve);
