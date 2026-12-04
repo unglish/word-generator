@@ -9,6 +9,7 @@
  * Usage:
  *   node scripts/package-engine-smoke.mjs
  *   NODE_BIN=/path/to/node24 scripts/package-engine-smoke.mjs
+ *   npm run smoke:package-engines -- --probe ./consumer-probe.mjs scenario [scenario ...]
  */
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -18,6 +19,10 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const nodeBin = process.env.NODE_BIN || process.execPath;
+const [flag, probe, ...scenarios] = process.argv.slice(2);
+if (flag !== undefined && (flag !== "--probe" || !probe || !scenarios.length)) {
+  throw new Error("Usage: package-engine-smoke.mjs [--probe script.mjs scenario [scenario ...]]");
+}
 /** Verify every shipped engine by default. */
 const requestedEngines = (process.env.ENGINES ?? "legacy-weighted,joint-rime-onset")
   .split(",")
@@ -58,16 +63,14 @@ process.stdout.write(`node version: ${version.stdout.trim()}\n`);
 process.stdout.write("building package (tsc + vite)…\n");
 run("npm", ["run", "build"]);
 
-process.stdout.write("packing…\n");
-const pack = run("npm", ["pack", "--json"]);
-const packed = JSON.parse(pack.stdout);
-const tarballName = packed[0]?.filename;
-if (!tarballName) throw new Error(`npm pack did not report a filename: ${pack.stdout}`);
-const tarball = join(root, tarballName);
-
 const consumer = mkdtempSync(join(tmpdir(), "unglish-engine-smoke-"));
+process.stdout.write(`consumer: ${consumer}\n`);
 try {
-  const archivedModules = packed[0].files.filter(({ path }) =>
+  const pack = run("npm", ["pack", "--json", "--pack-destination", consumer]);
+  const [packed] = JSON.parse(pack.stdout);
+  const tarball = join(consumer, packed.filename);
+  process.stdout.write(`packed: ${packed.filename} ${packed.integrity}\n`);
+  const archivedModules = packed.files.filter(({ path }) =>
     /^dist\/core\/engines\/(independent|vowel-neighbor|joint-rime)\./.test(path),
   );
   if (archivedModules.length) {
@@ -78,6 +81,14 @@ try {
     JSON.stringify({ name: "unglish-engine-smoke-consumer", type: "module", private: true }, null, 2),
   );
   run("npm", ["install", tarball], { cwd: consumer });
+  if (probe) {
+    const installedProbe = join(consumer, "consumer-probe.mjs");
+    copyFileSync(resolve(probe), installedProbe);
+    for (const scenario of scenarios) {
+      process.stdout.write(`running consumer probe: ${scenario}\n`);
+      run(nodeBin, [installedProbe, scenario], { cwd: consumer, stdio: "inherit" });
+    }
+  }
 
   const consumerScript = join(consumer, "run.mjs");
   writeFileSync(
@@ -115,5 +126,5 @@ for (const rootEngine of requested) {
   process.stdout.write("package smoke OK\n");
 } finally {
   rmSync(consumer, { recursive: true, force: true });
-  rmSync(tarball, { force: true });
+  process.stdout.write(`removed consumer: ${consumer}\n`);
 }
