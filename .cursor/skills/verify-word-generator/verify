@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/../../.."
+skill=.cursor/skills/verify-word-generator
+if [[ $# -eq 0 ]]; then
+  set -- replay morphology trace engines
+fi
+scenarios=(doctor)
+for feature in "$@"; do
+  case "$feature" in
+    doctor) ;;
+    replay|morphology|trace|engines) scenarios+=("$feature") ;;
+    *) echo "Unknown feature '$feature'. Choose doctor, replay, morphology, trace, or engines." >&2; exit 2 ;;
+  esac
+done
+
+mkdir -p tmp/verify-word-generator
+proof=$(mktemp -d "$PWD/tmp/verify-word-generator/run.XXXXXX")
+echo "Evidence: $proof"
+command=(node scripts/package-engine-smoke.mjs --probe "$skill/drive.mjs" "${scenarios[@]}")
+{
+  git rev-parse HEAD
+  changes=$(git status --porcelain=v1 --untracked-files=all)
+  printf 'Working tree (git status --porcelain):\n%s\n' "${changes:-clean}"
+  printf 'Command:'
+  printf ' %q' "${command[@]}"
+  printf '\n'
+} > "$proof/run.log"
+
+smoke_pid=
+interrupted=0
+interrupt() {
+  interrupted=$1
+  if [[ -n $smoke_pid ]]; then
+    kill -TERM "$smoke_pid" 2>/dev/null || :
+  fi
+}
+trap 'interrupt 130' INT
+trap 'interrupt 143' TERM
+
+"${command[@]}" >> "$proof/run.log" 2>&1 &
+smoke_pid=$!
+if (( interrupted )); then
+  interrupt "$interrupted"
+fi
+status=0
+wait "$smoke_pid" || status=$?
+if (( interrupted )); then
+  # A trapped signal can wake wait before the smoke test finishes its cleanup.
+  trap '' INT TERM
+  wait "$smoke_pid" || :
+  status=$interrupted
+fi
+echo "$status" > "$proof/exit-code"
+cat "$proof/run.log"
+exit "$status"
