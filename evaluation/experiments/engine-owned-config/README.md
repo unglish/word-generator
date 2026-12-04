@@ -39,7 +39,7 @@ engine's English preset on this PR.
 `scripts/perf-compare.mjs --base ../base --head . --rounds 10` ran on an M1 Max.
 
 - `perf-first-commit.txt` (first commit): median head/base time 1.004
-- `perf-head.txt` (head): median 0.998, range 0.984–1.014
+- `perf-head.txt` (head): median 1.002, range 0.974–1.026; a second head run had median 0.998, range 0.984–1.014
 
 `construct.mts` times module import and `createGenerator`:
 
