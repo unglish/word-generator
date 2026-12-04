@@ -11,9 +11,10 @@
  *   NODE_BIN=/path/to/node24 scripts/package-engine-smoke.mjs
  *   npm run smoke:package-engines -- --probe ./consumer-probe.mjs scenario [scenario ...]
  */
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { constants, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -41,33 +42,82 @@ const samples = Object.fromEntries(Object.entries(fixtures).map(([id, file]) => 
   }))];
 }));
 
-function run(cmd, args, opts = {}) {
-  const result = spawnSync(cmd, args, {
-    cwd: opts.cwd ?? root,
-    encoding: "utf8",
-    env: { ...process.env, ...(opts.env ?? {}) },
-    stdio: opts.stdio ?? ["ignore", "pipe", "pipe"],
+const shutdown = new AbortController();
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    if (shutdown.signal.aborted) return;
+    process.exitCode = 128 + constants.signals[signal];
+    shutdown.abort(signal);
   });
-  if (result.status !== 0) {
-    process.stderr.write(result.stdout ?? "");
-    process.stderr.write(result.stderr ?? "");
-    throw new Error(`${cmd} ${args.join(" ")} failed with ${result.status}`);
-  }
-  return result;
 }
 
-process.stdout.write(`smoke node: ${nodeBin}\n`);
-const version = run(nodeBin, ["-v"]);
-process.stdout.write(`node version: ${version.stdout.trim()}\n`);
+async function run(cmd, args, { cwd = root, stdio = ["ignore", "pipe", "pipe"] } = {}) {
+  shutdown.signal.throwIfAborted();
+  // npm and probes can launch children of their own. On POSIX, signal the entire command group.
+  const processGroup = process.platform !== "win32";
+  const child = spawn(cmd, args, { cwd, stdio, detached: processGroup });
+  let stdout = "";
+  let stderr = "";
+  child.stdout?.setEncoding("utf8").on("data", (chunk) => { stdout += chunk; });
+  child.stderr?.setEncoding("utf8").on("data", (chunk) => { stderr += chunk; });
 
-process.stdout.write("building package (tsc + vite)…\n");
-run("npm", ["run", "build"]);
+  function sendSignal(signal) {
+    if (!child.pid) return;
+    if (!processGroup) {
+      child.kill(signal);
+      return;
+    }
+    try {
+      process.kill(-child.pid, signal);
+    } catch (error) {
+      if (error.code !== "ESRCH") {
+        process.stderr.write(`could not signal ${cmd}: ${error.message}\n`);
+        child.kill(signal);
+      }
+    }
+  }
 
-const consumer = mkdtempSync(join(tmpdir(), "unglish-engine-smoke-"));
-process.stdout.write(`consumer: ${consumer}\n`);
+  let escalation;
+  const stop = () => {
+    sendSignal(shutdown.signal.reason);
+    escalation = setTimeout(() => {
+      escalation = undefined;
+      sendSignal("SIGKILL");
+    }, 1000);
+  };
+  shutdown.signal.addEventListener("abort", stop, { once: true });
+  try {
+    const [status, signal] = await once(child, "close");
+    shutdown.signal.throwIfAborted();
+    if (status !== 0) {
+      process.stderr.write(stdout);
+      process.stderr.write(stderr);
+      throw new Error(`${cmd} ${args.join(" ")} failed with ${status ?? signal}`);
+    }
+    return stdout;
+  } finally {
+    shutdown.signal.removeEventListener("abort", stop);
+    if (escalation) {
+      clearTimeout(escalation);
+      // A command can close while descendants with independent stdio are still running.
+      sendSignal("SIGKILL");
+    }
+  }
+}
+
+let consumer;
 try {
-  const pack = run("npm", ["pack", "--json", "--pack-destination", consumer]);
-  const [packed] = JSON.parse(pack.stdout);
+  process.stdout.write(`smoke node: ${nodeBin}\n`);
+  const version = await run(nodeBin, ["-v"]);
+  process.stdout.write(`node version: ${version.trim()}\n`);
+
+  process.stdout.write("building package (tsc + vite)…\n");
+  await run("npm", ["run", "build"]);
+
+  consumer = mkdtempSync(join(tmpdir(), "unglish-engine-smoke-"));
+  process.stdout.write(`consumer: ${consumer}\n`);
+  const pack = await run("npm", ["pack", "--json", "--pack-destination", consumer]);
+  const [packed] = JSON.parse(pack);
   const tarball = join(consumer, packed.filename);
   process.stdout.write(`packed: ${packed.filename} ${packed.integrity}\n`);
   const archivedModules = packed.files.filter(({ path }) =>
@@ -80,13 +130,13 @@ try {
     join(consumer, "package.json"),
     JSON.stringify({ name: "unglish-engine-smoke-consumer", type: "module", private: true }, null, 2),
   );
-  run("npm", ["install", tarball], { cwd: consumer });
+  await run("npm", ["install", tarball], { cwd: consumer });
   if (probe) {
     const installedProbe = join(consumer, "consumer-probe.mjs");
     copyFileSync(resolve(probe), installedProbe);
     for (const scenario of scenarios) {
       process.stdout.write(`running consumer probe: ${scenario}\n`);
-      run(nodeBin, [installedProbe, scenario], { cwd: consumer, stdio: "inherit" });
+      await run(nodeBin, [installedProbe, scenario], { cwd: consumer, stdio: "inherit" });
     }
   }
 
@@ -115,16 +165,20 @@ for (const rootEngine of requested) {
   );
 
   process.stdout.write("importing packaged module under plain Node…\n");
-  const gen = run(nodeBin, [consumerScript], { cwd: consumer });
-  process.stdout.write(gen.stdout);
+  const gen = await run(nodeBin, [consumerScript], { cwd: consumer });
+  process.stdout.write(gen);
   process.stdout.write("checking configured repairs from a strict TypeScript consumer…\n");
   const fixture = "packed-root-repairs.mts";
   copyFileSync(join(root, "scripts/fixtures", fixture), join(consumer, fixture));
   const tsc = join(root, "node_modules/typescript/bin/tsc");
-  run(nodeBin, [tsc, "--strict", "--module", "NodeNext", "--target", "ESNext", fixture], { cwd: consumer });
-  run(nodeBin, ["packed-root-repairs.mjs"], { cwd: consumer });
+  await run(nodeBin, [tsc, "--strict", "--module", "NodeNext", "--target", "ESNext", fixture], { cwd: consumer });
+  await run(nodeBin, ["packed-root-repairs.mjs"], { cwd: consumer });
   process.stdout.write("package smoke OK\n");
+} catch (error) {
+  if (!shutdown.signal.aborted || error !== shutdown.signal.reason) throw error;
 } finally {
-  rmSync(consumer, { recursive: true, force: true });
-  process.stdout.write(`removed consumer: ${consumer}\n`);
+  if (consumer) {
+    rmSync(consumer, { recursive: true, force: true });
+    process.stdout.write(`removed consumer: ${consumer}\n`);
+  }
 }

@@ -13,9 +13,9 @@ Call `generateWord` with `syllableCount: 1`, `mode: "lexicon"`, and `trace: true
 
 ## Driving it with Node
 
-Precondition: seed 42 must produce a syllabic suffix in the morphology-enabled arm.
+Run `.cursor/skills/verify-word-generator/verify morphology`. The probe searches seeds 0 through 127 in order for a suffix whose resolved form adds syllables to its planned form. It fails with the range and options if the search finds no match.
 
-Run `.cursor/skills/verify-word-generator/verify morphology`. The bare call must return one syllable. The affixed call must keep a one-syllable lexical root and add the resolved affix syllables. The emitted spelling parts must join to the visible word. Inspect the chosen and resolved suffix in the morphology record.
+Read the selected seed in the transcript. The bare call must return one syllable. The affixed call must keep a one-syllable lexical root and add the resolved affix syllables. The emitted spelling parts must join to the visible word. Inspect the planned and resolved suffix in the morphology record.
 
 ## Gotchas
 

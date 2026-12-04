@@ -2,13 +2,30 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import wordGenerator, {
-  createGenerator,
-  createSeededRng,
-  englishConfig,
-  generateWord,
-  generateWords,
-} from "@unglish/word-generator";
+
+const packageName = "@unglish/word-generator";
+const seedRange = { first: 0, last: 127 };
+
+function reportInputs(inputs) {
+  process.stderr.write(`${JSON.stringify({ feature, record: "inputs", inputs })}\n`);
+}
+
+function findWitness(generateWord, options, description, inspectTrace) {
+  const { first, last } = seedRange;
+  for (let seed = first; seed <= last; seed++) {
+    const candidateOptions = { ...options, seed };
+    try {
+      const word = generateWord(candidateOptions);
+      assert.ok(word.trace, "trace must be present when requested");
+      const witness = inspectTrace(word.trace);
+      if (witness) return { seed, word, witness };
+    } catch (error) {
+      reportInputs({ options: candidateOptions });
+      throw error;
+    }
+  }
+  assert.fail(`No ${description} found in seeds ${first} through ${last} with options ${JSON.stringify(options)}`);
+}
 
 function observeWord(word) {
   return {
@@ -18,8 +35,10 @@ function observeWord(word) {
   };
 }
 
-function doctor() {
-  const packageName = "@unglish/word-generator";
+async function doctor() {
+  const options = { seed: 42 };
+  const inputs = { packageName, options };
+  reportInputs(inputs);
   const manifest = new URL(`./node_modules/${packageName}/package.json`, import.meta.url);
   const { name, main, version } = JSON.parse(readFileSync(manifest, "utf8"));
   const entry = fileURLToPath(import.meta.resolve(packageName));
@@ -27,21 +46,24 @@ function doctor() {
   assert.equal(entry, fileURLToPath(new URL(main, manifest)), "package must resolve to the installed consumer");
   assert.match(version, /\S/);
 
-  const options = { seed: 42 };
+  const { generateWord } = await import(packageName);
   const word = observeWord(generateWord(options));
   assert.match(word.spelling, /\S/);
   assert.match(word.pronunciation, /\S/);
   return {
-    inputs: { packageName, options },
+    inputs,
     observations: { entry, packageVersion: version, nodeVersion: process.version, word },
   };
 }
 
-function replay() {
+async function replay() {
   const count = 4;
   const seed = 42;
   const settings = { mode: "lexicon", morphology: false, trace: true };
   const options = { ...settings, seed };
+  const inputs = { count, options, stream: { factory: "createSeededRng", seed } };
+  reportInputs(inputs);
+  const { default: wordGenerator, createSeededRng, generateWord, generateWords } = await import(packageName);
   const one = generateWord(options);
   assert.deepEqual(generateWord(options), one, "single seeded calls must replay");
   assert.deepEqual(wordGenerator.generateWord(options), one, "the default export must replay the same word");
@@ -56,19 +78,38 @@ function replay() {
   assert.ok(new Set(batch.map(word => word.written.clean)).size > 1, "the batch must advance its stream");
 
   return {
-    inputs: { count, options, stream: { factory: "createSeededRng", seed } },
+    inputs,
     observations: { batch: batch.map(word => ({ ...observeWord(word), streamKey: word.trace.random.key })) },
   };
 }
 
-function morphology() {
-  const rootOptions = { seed: 42, mode: "lexicon", syllableCount: 1, trace: true };
+function inspectSyllabicSuffix(trace) {
+  const plan = trace.morphology;
+  assert.ok(plan, "enabling morphology must produce a plan");
+  if (plan.template === "bare" || plan.template === "prefixed") return;
+  const realization = plan.realization;
+  const suffix = realization?.suffix;
+  assert.ok(suffix, "a suffix template must produce a realized suffix");
+  assert.equal(plan.suffix, suffix.planned.written, "the realized suffix must refer to the planned spelling");
+  for (const form of [suffix.planned, suffix.resolved]) {
+    assert.ok(Number.isInteger(form.syllableCount) && form.syllableCount >= 0, "suffix syllable counts must be nonnegative integers");
+  }
+  if (suffix.resolved.syllableCount > suffix.planned.syllableCount) return realization;
+}
+
+async function morphology() {
+  const settings = { mode: "lexicon", syllableCount: 1, trace: true };
+  const morphology = [false, true];
+  reportInputs({ rootOptions: settings, morphology, seedRange });
+  const { generateWord } = await import(packageName);
+  const { seed, word: affixed, witness } = findWitness(
+    generateWord, { ...settings, morphology: true }, "syllabic suffix", inspectSyllabicSuffix,
+  );
+  const rootOptions = { ...settings, seed };
+  const inputs = { rootOptions, morphology };
+  reportInputs(inputs);
   const bare = generateWord({ ...rootOptions, morphology: false });
-  const affixed = generateWord({ ...rootOptions, morphology: true });
-  const plan = affixed.trace.morphology;
-  const realization = plan?.realization;
-  assert.ok(realization?.suffix, "the seed must witness a resolved suffix");
-  const { suffix, emittedParts } = realization;
+  const { prefix, suffix, emittedParts } = witness;
 
   assert.equal(bare.trace.morphology, undefined, "disabling morphology must skip the plan");
   assert.equal(bare.trace.summary.morphologyApplied, false);
@@ -76,26 +117,39 @@ function morphology() {
   assert.equal(bare.syllables.length, rootOptions.syllableCount, "a bare word must have the requested root count");
   assert.equal(affixed.trace.syllableCount, rootOptions.syllableCount, "the affix must leave the root target intact");
   assert.equal(affixed.lexical.root.length, rootOptions.syllableCount, "the affix must leave the realized root count intact");
-  assert.equal(plan.suffix, suffix.planned.written);
-  assert.ok(suffix.resolved.syllableCount > suffix.planned.syllableCount, "the seed must witness a syllabic allomorph");
-  const affixSyllables = (realization.prefix?.resolved.syllableCount ?? 0) + suffix.resolved.syllableCount;
+  const affixSyllables = (prefix?.resolved.syllableCount ?? 0) + suffix.resolved.syllableCount;
   assert.equal(affixed.syllables.length, rootOptions.syllableCount + affixSyllables);
   assert.equal(emittedParts.map(part => part.text).join(""), affixed.written.clean);
 
   return {
-    inputs: { rootOptions, morphology: [false, true] },
+    inputs,
     observations: {
       bare: observeWord(bare),
       affixed: { ...observeWord(affixed), rootSyllableCount: affixed.lexical.root.length },
-      morphology: plan,
+      morphology: affixed.trace.morphology,
     },
   };
 }
 
-function trace() {
-  const options = { seed: 1, mode: "lexicon", syllableCount: 2, morphology: false };
-  const { trace, ...word } = generateWord({ ...options, trace: true });
-  assert.ok(trace, "trace must be present when requested");
+function inspectSpellingAndAspiration({ repairs, structural }) {
+  const spellingRepair = repairs.find(repair => repair.rule.startsWith("spellingRule:"));
+  const aspiration = structural.find(entry => entry.event === "aspirationDecision" && entry.evaluated === true);
+  if (spellingRepair && aspiration) return { spellingRepair, aspiration };
+}
+
+async function trace() {
+  const settings = { mode: "lexicon", syllableCount: 2, morphology: false };
+  const traceSettings = [false, true];
+  reportInputs({ options: settings, trace: traceSettings, seedRange });
+  const { generateWord } = await import(packageName);
+  const { seed, word: traced, witness } = findWitness(
+    generateWord, { ...settings, trace: true }, "spelling repair with an evaluated aspiration decision", inspectSpellingAndAspiration,
+  );
+  const options = { ...settings, seed };
+  const inputs = { options, trace: traceSettings };
+  reportInputs(inputs);
+  const { trace, ...word } = traced;
+  const { spellingRepair, aspiration } = witness;
   assert.deepEqual(generateWord({ ...options, trace: false }), word, "tracing must only add diagnostics");
 
   const { stages, graphemeSelections, structural, repairs, summary, selection, baseSpelling } = trace;
@@ -104,9 +158,11 @@ function trace() {
   assert.equal(stageNames[0], "engineDraws");
   assert.ok(writing > 0 && stageNames.indexOf("generatePronunciation") > writing, "trace must show writing before pronunciation");
   assert.ok(graphemeSelections.length > 0, "trace must explain the grapheme choices");
-  assert.ok(structural.some(entry => entry.event === "aspirationDecision"), "trace must include pronunciation decisions");
-  const spellingRepair = repairs.find(repair => repair.rule.startsWith("spellingRule:"));
-  assert.ok(spellingRepair, "the seed must witness a spelling repair");
+  assert.equal(aspiration.eligible, true, "an evaluated aspiration decision must have an eligible target");
+  assert.match(aspiration.ruleId, /\S/);
+  assert.match(aspiration.targetPhoneme, /\S/);
+  assert.ok(Number.isFinite(aspiration.probability), "an evaluated aspiration decision must report a probability");
+  assert.ok(Number.isFinite(aspiration.roll), "an evaluated aspiration decision must report a roll");
   assert.notEqual(spellingRepair.before, spellingRepair.after);
   assert.ok(baseSpelling.edits.some(edit => edit.rule === spellingRepair.rule), "the repair must have spelling provenance");
   assert.equal(baseSpelling.cells.map(cell => cell.text).join(""), word.written.clean);
@@ -115,7 +171,7 @@ function trace() {
   assert.equal(trace.attempts, selection.attemptsExecuted - 1, "trace must account for executed retries");
 
   return {
-    inputs: { options, trace: [false, true] },
+    inputs,
     observations: {
       word: observeWord(word),
       stageNames,
@@ -136,6 +192,10 @@ async function engines() {
   const fittedId = "joint-rime-onset";
   const legacyId = "legacy-weighted";
   const soundFirstId = "sound-first";
+  const registration = "@unglish/word-generator/dist/core/engines/sound-first.js";
+  const inputs = { options, rootEngines: [fittedId, legacyId, soundFirstId], registration };
+  reportInputs(inputs);
+  const { createGenerator, englishConfig, generateWord } = await import(packageName);
   const fitted = createGenerator({ ...englishConfig, rootEngine: fittedId }).generateWord(options);
   const legacy = createGenerator({ ...englishConfig, rootEngine: legacyId }).generateWord(options);
   assert.deepEqual(generateWord(options), fitted, "default English must match the explicit fitted engine");
@@ -145,7 +205,6 @@ async function engines() {
 
   const config = { ...englishConfig, rootEngine: soundFirstId };
   assert.throws(() => createGenerator(config), /Unknown root engine "sound-first"/);
-  const registration = "@unglish/word-generator/dist/core/engines/sound-first.js";
   await import(registration);
   assert.deepEqual(generateWord(options), fitted, "registering sound-first must preserve the default output");
   const generator = createGenerator(config);
@@ -169,7 +228,7 @@ async function engines() {
   assert.equal(soundFirst.syllables.length, options.syllableCount);
 
   return {
-    inputs: { options, rootEngines: [fittedId, legacyId, soundFirstId], registration },
+    inputs,
     observations: {
       fitted: { engine: fitted.trace.engine, ...observeWord(fitted) },
       legacy: { engine: legacy.trace.engine, ...observeWord(legacy) },

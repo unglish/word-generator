@@ -9,4 +9,4 @@ Use these recipes to check what a consumer can do with the installed Node packag
 | Explain how a spelling arose | [Generation trace](trace.md) | Stage order, grapheme choices, spelling repairs, and attempt counts |
 | Choose a root engine for the same request | [Engine selection](engines.md) | Engine IDs, words, and sound-first boundary evidence |
 
-Use the successful feature records to identify the entry points exercised. If a fixture stops producing the event under investigation, report the missing witness and its options. Retain the failed transcript.
+Use the observations to identify which entry points passed. If the witness search exhausts its seed range, report the missing event, range, and options from the failed transcript.

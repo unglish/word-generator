@@ -31,18 +31,20 @@ Run `.cursor/skills/verify-word-generator/verify doctor` to diagnose packaging. 
 .cursor/skills/verify-word-generator/verify trace engines
 ```
 
-With no arguments, the helper exercises every mapped feature. Arguments select specific features in one build. The repository's [package smoke test](../../../scripts/package-engine-smoke.mjs) also replays shipped-engine goldens and compiles and runs a strict TypeScript consumer.
+With no arguments, the helper exercises every mapped feature. Arguments select specific features in one build. The [post-merge test workflow](../../../.github/workflows/tests.yml) runs the full helper. In the same consumer, the [package smoke test](../../../scripts/package-engine-smoke.mjs) replays shipped-engine goldens and compiles and runs a strict TypeScript consumer.
 
 ## Evidence
 
-The first output line names a fresh directory under `tmp/verify-word-generator/`. Keep its `run.log` and `exit-code` together. The transcript records the checkout commit, invocation, tarball integrity, resolved install, input options, and observed results. A passing run has a JSON record for each requested feature, `package smoke OK`, and exit code `0`. A failed run retains the attempted scenario and error.
+The first output line names a fresh directory under `tmp/verify-word-generator/`. Keep its `run.log` and `exit-code` together. The header records HEAD and lists staged, unstaged, and untracked paths, or says `clean`. For a dirty run, the tarball hash identifies the package you tested. Reproducing it requires the local changes too.
+
+Each probe logs its inputs before its checks and its observations on success. For a witness search, read the seed range and the selected seed. A passing run has observations for every requested feature, `package smoke OK`, and exit code `0`. The first failure stops the run. Rerun any later features by name.
 
 The observable effect of generation is the returned word or batch. Check its spelling, pronunciation, and any trace fields named in the feature recipe. For installation, check the resolved entry inside the temporary consumer. Both paths use the real package. Use the [quality baselines](../../../docs/quality-baselines.md) for distribution claims and the [attempt model](../../../.agents/skills/verify-root-attempts/SKILL.md) for bounded retry accounting.
 
 ## Cleanup
 
-The smoke test removes its consumer and tarball on success and on an assertion failure. The transcript names the removed directory. Use `test ! -e` on that exact path to confirm removal, then reopen `run.log`. No server stays running. The checkout keeps its npm dependencies and build outputs for the next run. If a process was forcibly killed, identify its scratch directory from that run's `consumer:` line before removing it.
+The smoke test removes its consumer and tarball on success, on an assertion failure, or after an interrupt. Read `exit-code` for the result, including 130 for SIGINT and 143 for SIGTERM sent to the helper. The transcript names the removed directory. Use `test ! -e` on that exact path to confirm removal, then reopen `run.log`. The checkout keeps its npm dependencies and build outputs for the next run. SIGKILL can prevent cleanup. In that case, identify the scratch directory from the run's `consumer:` line before removing it.
 
 ## Helpers
 
-Run [verify](verify) from the checkout. It captures stdout, stderr, and the exit status. It passes [drive.mjs](drive.mjs) to the package smoke test, which copies it into the installed consumer. The equivalent read-only doctor command there is `node consumer-probe.mjs doctor`. Each feature accepts the same form, such as `node consumer-probe.mjs engines`.
+Run [verify](verify) from the checkout. It captures stdout, stderr, and the exit status. It passes [drive.mjs](drive.mjs) to the package smoke test, which copies the probe into the installed consumer. Use `.cursor/skills/verify-word-generator/verify engines` to run just the doctor and the engine checks before the standard package smoke checks.
