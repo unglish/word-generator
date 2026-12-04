@@ -13,6 +13,7 @@ import {
   type LegacySelectionRuntime,
 } from "../legacy-weighted.js";
 import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
+import { validateBoundaryDrops } from "../segment-boundaries.js";
 import { buildRootRules, type RootEngine, type RootRulesConfig } from "../root-engine.js";
 
 export const LEGACY_WEIGHTED_ENGINE_ID = "legacy-weighted";
@@ -34,8 +35,6 @@ export interface LegacyWeightedConfig extends RootRulesConfig {
    * Omitted: guard 98, multiplier 0.08 and the default bridges.
    */
   hiatusPolicy?: HiatusPolicy;
-  /** Coda-initial sounds exempt from the repeated-coda penalty. */
-  preserveCodaInitials?: readonly string[];
 }
 
 type WeightMap = Map<string, number>;
@@ -77,9 +76,11 @@ export function buildLegacySelectionRuntime(
   return {
     ...rules.tables,
     generationWeights: config.generationWeights,
-    bridgePhonemeOptions: resolveWeightedPhonemes(bridges, config.phonotactics.phonemes),
-    preservedCodaInitials: config.preserveCodaInitials
-      ? new Set(config.preserveCodaInitials)
+    bridgePhonemeOptions: resolveWeightedPhonemes(
+      bridges, config.phonotactics.phonemes, "hiatusPolicy.fallbackBridgeOnsets",
+    ),
+    preservedCodaInitials: config.rootRepetition?.preserveCodaInitials
+      ? new Set(config.rootRepetition.preserveCodaInitials)
       : undefined,
     postVowelGlideMultiplier: config.hiatusPolicy?.postVowelGlideMultiplier,
     clusterWeights: buildClusterWeightMaps(config.clusterWeights),
@@ -88,6 +89,7 @@ export function buildLegacySelectionRuntime(
 
 /** Build a legacy-weighted root engine from its config. */
 export function createLegacyWeightedEngine(config: LegacyWeightedConfig): RootEngine {
+  validateBoundaryDrops(config.generationWeights.boundaryPolicy, "generationWeights.boundaryPolicy");
   const rules = buildRootRules(config);
   const runtime = buildLegacySelectionRuntime(config, rules);
   const { onsetLength, codaLength } = config.generationWeights;

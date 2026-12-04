@@ -11,6 +11,8 @@ config now selects `joint-rime-onset`. Refs
 > `LanguageConfig`. A config names the phonotactics module, stress rules and
 > repairs it uses alongside its engine-specific data; presets import shared
 > modules such as `englishPhonotactics` explicitly, and carry only a `name`.
+> Repetition penalties during root drawing come from the engine config's
+> `rootRepetition`; the pipeline's copy guides only vowel reduction.
 > `planShape` is required, so the pipeline no longer plans shapes from
 > language-config weights. The pipeline keeps its own settings for root
 > targets, morphology and spelling and never reads an engine config. A

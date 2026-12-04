@@ -11,7 +11,7 @@ export { createLegacyWeightedEngine } from "./core/engines/legacy-weighted-facto
 export type { LegacyWeightedConfig } from "./core/engines/legacy-weighted-factory.js";
 export type { LegacyGenerationWeights } from "./core/legacy-weighted.js";
 export type { FittedEngineTables, FittedPos, FittedWeightedOutcome } from "./core/engines/fitted-data.js";
-export type { RootEngine, RootTargets, RootBuildInput, RootRulesConfig, EngineStage } from "./core/root-engine.js";
+export type { RootEngine, RootRulesConfig } from "./core/root-engine.js";
 export { buildClusterHardBans } from "./core/phonotactic-tables.js";
 export type { RootPhonotactics, ClusterHardBans, ClusterKey } from "./core/phonotactic-tables.js";
 export type { RootShapeWeights, RootEdgeLengths } from "./core/shape-planner.js";

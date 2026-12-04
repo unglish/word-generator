@@ -51,6 +51,11 @@ export interface RootRulesConfig {
   repairs: readonly RootRepairId[];
   /** Weak-vowel alternation in unstressed root syllables. */
   unstressedRootNuclei?: UnstressedRootNuclei;
+  /**
+   * Penalties for repeated nuclei and codas while drawing a root, and the
+   * coda-initial sounds they spare. A policy with a `mode` applies only there.
+   */
+  rootRepetition?: RootRepetitionPolicy;
 }
 
 /** Tables and policies an engine derives from its own config. */
@@ -61,6 +66,15 @@ export interface RootRules {
   /** Repairs this engine runs, in order. */
   repairs: readonly RootRepairId[];
   unstressedRootNuclei?: UnstressedRootNuclei;
+  rootRepetition?: RootRepetitionPolicy;
+}
+
+/** The repetition policy that applies in `mode`, if any. */
+export function repetitionForMode(
+  policy: RootRepetitionPolicy | undefined,
+  mode: GenerationMode,
+): RootRepetitionPolicy | undefined {
+  return policy?.mode === undefined || policy.mode === mode ? policy : undefined;
 }
 
 /** Build the shared root tables and policies from an engine config. */
@@ -78,6 +92,7 @@ export function buildRootRules(config: RootRulesConfig): RootRules {
     },
     repairs: [...config.repairs],
     unstressedRootNuclei: config.unstressedRootNuclei,
+    rootRepetition: config.rootRepetition,
   };
 }
 
@@ -85,7 +100,6 @@ export interface RootBuildInput {
   mode: GenerationMode;
   targets: RootTargets;
   affixes?: NonBareMorphologyPlan;
-  rootRepetition?: RootRepetitionPolicy;
   /** Only this attempt's engine streams. */
   streams(stage: EngineStage): RNG;
   /**
@@ -97,6 +111,11 @@ export interface RootBuildInput {
   trace?: TraceCollector;
 }
 
+/**
+ * A root engine. Build one with `createJointRimeOnsetEngine` or
+ * `createLegacyWeightedEngine`; the planning and build contract is internal
+ * and may change as new engines arrive.
+ */
 export interface RootEngine {
   /** Algorithm id, recorded in traces. */
   readonly id: string;
@@ -117,6 +136,7 @@ export function engineWordContext(
   input: RootBuildInput,
   plans: readonly SyllableShapePlan[],
   rand: RNG,
+  rootRepetition: RootRepetitionPolicy | undefined,
 ): WordGenerationContext {
   return {
     rand,
@@ -127,7 +147,7 @@ export function engineWordContext(
     },
     syllableCount: syllables.length,
     currSyllableIndex: syllables.length,
-    rootRepetition: input.rootRepetition,
+    rootRepetition,
     targetPhonemeCount: input.targets.phonemes,
     syllablePlans: [...plans],
     trace: input.trace,

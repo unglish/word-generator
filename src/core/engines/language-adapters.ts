@@ -24,6 +24,7 @@ function rootRulesFromLanguage(config: LanguageConfig): RootRulesConfig {
     stress: config.pronunciation.stress,
     repairs: config.rootRepairs ?? DEFAULT_ROOT_REPAIRS,
     unstressedRootNuclei: config.unstressedRootNuclei,
+    rootRepetition: config.rootRepetition,
   };
 }
 
@@ -36,7 +37,6 @@ export function legacyWeightedConfigFromLanguage(config: LanguageConfig): Legacy
     generationWeights: { onsetLength, codaLength, probability, boundaryPolicy },
     clusterWeights: config.clusterWeights,
     hiatusPolicy: config.hiatusPolicy,
-    preserveCodaInitials: config.rootRepetition?.preserveCodaInitials,
   };
 }
 
@@ -65,6 +65,5 @@ export function jointRimeOnsetConfigFromLanguage(config: LanguageConfig): JointR
     boundaryDrops: boundaryPolicy,
     glideAfterOpenSyllable: config.hiatusPolicy?.postVowelGlideMultiplier !== 0,
     hiatusBridges: config.hiatusPolicy?.fallbackBridgeOnsets ?? defaultFallbackBridgeOnsets(),
-    preserveCodaInitials: config.rootRepetition?.preserveCodaInitials,
   };
 }

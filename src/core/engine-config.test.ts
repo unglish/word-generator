@@ -103,6 +103,41 @@ describe("engine-owned configuration", () => {
     });
   });
 
+  it("reads repetition penalties from the engine config", () => {
+    const options = { mode: "lexicon", morphology: false, trace: true } as const;
+    const roots = (generator: ReturnType<typeof createGenerator>, seed: number) =>
+      generator.generateWord({ ...options, seed }).lexical?.root;
+    const preset = createGenerator(englishConfig, { rootEngine: engines[0].create() });
+    // The language config's policy guides only vowel reduction, never the engine's roots.
+    const languageWithout = createGenerator(
+      { ...englishConfig, rootRepetition: undefined },
+      { rootEngine: engines[0].create() },
+    );
+    const engineWithout = createGenerator(englishConfig, {
+      rootEngine: createJointRimeOnsetEngine({ ...englishJointRimeOnset, rootRepetition: undefined }),
+    });
+    let changed = 0;
+    for (let seed = 0; seed < 200; seed++) {
+      const expected = roots(preset, seed);
+      expect(roots(languageWithout, seed), `seed ${seed}`).toEqual(expected);
+      if (JSON.stringify(roots(engineWithout, seed)) !== JSON.stringify(expected)) changed++;
+    }
+    expect(changed).toBeGreaterThan(0);
+  });
+
+  it("validates hiatus bridges and boundary drops in a directly built config", () => {
+    expect(() => createJointRimeOnsetEngine({ ...englishJointRimeOnset, hiatusBridges: [["zz", 1]] }))
+      .toThrow("hiatusBridges contains unknown phoneme \"zz\"");
+    expect(() => createLegacyWeightedEngine({
+      ...englishLegacyWeighted,
+      hiatusPolicy: { ...englishLegacyWeighted.hiatusPolicy!, fallbackBridgeOnsets: [["h", 0]] },
+    })).toThrow("hiatusPolicy.fallbackBridgeOnsets has invalid weight 0");
+    expect(() => createJointRimeOnsetEngine({
+      ...englishJointRimeOnset,
+      boundaryDrops: { equalSonorityDrop: 120, risingCodaDrop: 0 },
+    })).toThrow("boundaryDrops.equalSonorityDrop is 120, must be in [0, 100]");
+  });
+
   it("prefers an engine passed to createGenerator over config.rootEngine", () => {
     const legacy = createGenerator(englishConfig, { rootEngine: engines[1].create() });
     expect(englishConfig.rootEngine).toBe("joint-rime-onset");

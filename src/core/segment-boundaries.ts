@@ -13,6 +13,15 @@ import type { StructuralRecorder } from "./segment-selection.js";
 /** Chances of dropping a coda consonant at a syllable boundary. */
 export type BoundaryDropPolicy = GenerationWeights["boundaryPolicy"];
 
+/** Throw unless each drop chance is a percentage in [0, 100]. */
+export function validateBoundaryDrops(drops: BoundaryDropPolicy, label: string): void {
+  for (const [key, value] of Object.entries(drops)) {
+    if (!(value >= 0 && value <= 100)) {
+      throw new Error(`${label}.${key} is ${value}, must be in [0, 100]`);
+    }
+  }
+}
+
 /** Sonority data a boundary adjustment reads. */
 export interface BoundarySonority extends JunctionSonority {
   sonorityLevels: ReadonlyMap<Phoneme, number>;

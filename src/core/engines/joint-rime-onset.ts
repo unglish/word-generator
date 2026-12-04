@@ -16,9 +16,14 @@ import { fittedClusterAccept } from "./fitted-cluster-legality.js";
 import type { RNG } from "../../utils/random.js";
 import { repairVowelHiatus } from "../segment-boundaries.js";
 import { distributePhonemes, type RootShapeWeights } from "../shape-planner.js";
-import { buildRootRules, type RootEngine, type RootRulesConfig } from "../root-engine.js";
+import {
+  buildRootRules,
+  repetitionForMode,
+  type RootEngine,
+  type RootRulesConfig,
+} from "../root-engine.js";
 import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
-import type { BoundaryDropPolicy } from "../segment-boundaries.js";
+import { validateBoundaryDrops, type BoundaryDropPolicy } from "../segment-boundaries.js";
 import { traceStage } from "../trace.js";
 import {
   rimeTablePos,
@@ -66,8 +71,6 @@ export interface JointRimeOnsetConfig extends RootRulesConfig {
   glideAfterOpenSyllable: boolean;
   /** Onsets that may bridge a vowel hiatus, with weights. */
   hiatusBridges: readonly (readonly [string, number])[];
-  /** Coda-initial sounds exempt from the repeated-coda penalty. */
-  preserveCodaInitials?: readonly string[];
 }
 
 type CodaChoices = [Phoneme[], number][];
@@ -131,6 +134,7 @@ function drawCodaForNucleus(
 
 /** Build a joint-rime-onset root engine from its config. */
 export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig): RootEngine {
+  validateBoundaryDrops(config.boundaryDrops, "boundaryDrops");
   const rules: FittedRules = { ...buildRootRules(config), boundaryDrops: config.boundaryDrops };
   const fitted = config.model;
   const classes = phonemeClassMap(config.onsetClassInventory);
@@ -153,9 +157,9 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig): RootEn
     if (!first || previous.coda.length) return true;
     return config.glideAfterOpenSyllable || (first !== "j" && first !== "w");
   }
-  const bridges = resolveWeightedPhonemes(config.hiatusBridges, config.phonotactics.phonemes)
+  const bridges = resolveWeightedPhonemes(config.hiatusBridges, config.phonotactics.phonemes, "hiatusBridges")
     .filter(([phone]) => acceptMedialOnset([phone]));
-  const preserve = config.preserveCodaInitials;
+  const preserve = config.rootRepetition?.preserveCodaInitials;
   const preserved = preserve && new Set(preserve);
   return {
     id: JOINT_RIME_ONSET_ENGINE_ID,
@@ -181,6 +185,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig): RootEn
 
       traceStage(t, "engineDraws", word, () => {
         const selectRand = input.streams("select_segments");
+        const rootRepetition = repetitionForMode(rules.rootRepetition, input.mode);
         const syllables: Syllable[] = new Array(plans.length);
         for (let i = 0; i < plans.length; i++) {
           const plan = plans[i] as SyllableShapePlan;
@@ -197,7 +202,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig): RootEn
           const onsetLast = onset.at(-1)?.sound ?? "#";
           let vowelRows = pickNucleusRows(fitted, pos, onsetLast, classes);
           const repeated = tripleNucleusPenalty({
-            syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition: input.rootRepetition,
+            syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition,
           });
           if (repeated) vowelRows = vowelRows.map(row => row.outcome === repeated.sound
             ? { ...row, weight: row.weight * repeated.multiplier } : row);
@@ -219,7 +224,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig): RootEn
           }
           const coda = drawCodaForNucleus(
             table, onset, nucleus, plan.codaLength,
-            codaAccept(rules, onset, nucleus, isEndOfWord), input.rootRepetition, preserved, selectRand,
+            codaAccept(rules, onset, nucleus, isEndOfWord), rootRepetition, preserved, selectRand,
           );
           syllables[i] = { onset, nucleus, coda };
         }

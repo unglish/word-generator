@@ -31,6 +31,7 @@ import {
 import { applyStress } from "./pronounce.js";
 import {
   engineWordContext,
+  repetitionForMode,
   type RootBuildInput,
   type RootEngine,
   type RootRules,
@@ -508,6 +509,7 @@ export function legacyWeightedEngine(
     },
     buildRoot(plans, input) {
       const t = input.trace;
+      const rootRepetition = repetitionForMode(rules.rootRepetition, input.mode);
       const word = {
         syllables: [] as Syllable[],
         pronunciation: "",
@@ -517,7 +519,7 @@ export function legacyWeightedEngine(
       // engineDraws: raw vowel+coda before first boundary adjustment (seed 17 /pt/→/p/).
       traceStage(t, "engineDraws", word, () => {
         word.syllables = drawSegments(
-          rt, rootFinalCodas, plans, input.mode, input.streams, input.rootRepetition, t,
+          rt, rootFinalCodas, plans, input.mode, input.streams, rootRepetition, t,
         );
       });
       traceStage(t, "generateSyllables", word, () => {
@@ -528,7 +530,7 @@ export function legacyWeightedEngine(
 
       const context = engineWordContext(word.syllables, input, plans, noDraws(
         "Legacy engine drew outside assign_stress / post_stress_repair.",
-      ));
+      ), rootRepetition);
       context.word = word;
 
       context.rand = input.streams("assign_stress");

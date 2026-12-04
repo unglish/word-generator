@@ -30,6 +30,7 @@ export const englishJointRimeOnset: JointRimeOnsetConfig = {
   stress: englishStress,
   repairs: DEFAULT_ROOT_REPAIRS,
   unstressedRootNuclei: englishUnstressedRootNuclei,
+  rootRepetition: englishRootRepetition,
   model: loadFittedEngineTables(),
   onsetClassInventory: phonemes,
   shape: {
@@ -41,7 +42,6 @@ export const englishJointRimeOnset: JointRimeOnsetConfig = {
   boundaryDrops: boundaryPolicy,
   glideAfterOpenSyllable: true,
   hiatusBridges: englishHiatusPolicy.fallbackBridgeOnsets,
-  preserveCodaInitials: englishRootRepetition.preserveCodaInitials,
 };
 
 /** English for the legacy-weighted engine. */
@@ -51,8 +51,8 @@ export const englishLegacyWeighted: LegacyWeightedConfig = {
   stress: englishStress,
   repairs: DEFAULT_ROOT_REPAIRS,
   unstressedRootNuclei: englishUnstressedRootNuclei,
+  rootRepetition: englishRootRepetition,
   generationWeights: englishGenerationWeights,
   clusterWeights: englishClusterWeights,
   hiatusPolicy: englishHiatusPolicy,
-  preserveCodaInitials: englishRootRepetition.preserveCodaInitials,
 };

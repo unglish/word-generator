@@ -13,6 +13,7 @@ import {
 } from "../nucleus-repair.js";
 import {
   engineWordContext,
+  repetitionForMode,
   type RootBuildInput,
   type RootRules,
 } from "../root-engine.js";
@@ -410,6 +411,7 @@ export function finishLexicalRoot(
     input,
     plans,
     noDraws(`${engineLabel} drew outside stress stages.`),
+    repetitionForMode(rules.rootRepetition, input.mode),
   );
   context.word = word;
   context.rand = input.streams("assign_stress");

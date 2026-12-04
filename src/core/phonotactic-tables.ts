@@ -358,17 +358,26 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
   };
 }
 
-/** Resolve weighted sounds against an inventory, keeping positive weights in order. */
+/**
+ * Resolve weighted sounds against an inventory, in order. The last phoneme
+ * listed for a sound wins. Throws on an unknown sound or a weight that is not
+ * a finite number above zero.
+ */
 export function resolveWeightedPhonemes(
   pairs: readonly (readonly [string, number])[],
   phonemes: readonly Phoneme[],
+  label: string,
 ): [Phoneme, number][] {
   const bySound = new Map<string, Phoneme>();
   for (const phoneme of phonemes) bySound.set(phoneme.sound, phoneme);
   const options: [Phoneme, number][] = [];
   for (const [sound, weight] of pairs) {
     const phoneme = bySound.get(sound);
-    if (phoneme && weight > 0) options.push([phoneme, weight]);
+    if (!phoneme) throw new Error(`${label} contains unknown phoneme "${sound}"`);
+    if (!Number.isFinite(weight) || weight <= 0) {
+      throw new Error(`${label} has invalid weight ${String(weight)} for "${sound}" (must be > 0)`);
+    }
+    options.push([phoneme, weight]);
   }
   return options;
 }

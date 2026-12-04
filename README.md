@@ -82,7 +82,8 @@ const generator = createGenerator(englishConfig, { rootEngine: engine });
 The engine reads only its own config. The language config's `rootRepairs`,
 `hiatusPolicy` and other root settings do not reach an engine passed this way.
 Morphology, spelling, pronunciation and root length targets still come from
-the language config. With the English presets, a generator reproduces the
+the language config, and its graphemes must spell every phoneme the engine
+draws. Its `rootRepetition` still guides vowel reduction. With the English presets, a generator reproduces the
 words, traces and random draws of the matching `rootEngine` id.
 
 The three experimental engine IDs from the comparison can be replayed at the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff).

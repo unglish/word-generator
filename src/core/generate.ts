@@ -72,7 +72,7 @@ import {
   rootPhonotacticsFromLanguage,
   type PhonotacticTables,
 } from "./phonotactic-tables.js";
-import type { RootEngine } from "./root-engine.js";
+import { repetitionForMode, type RootEngine } from "./root-engine.js";
 import {
   sampleRootFinalCodaLength,
   sampleRootInitialOnsetLength,
@@ -115,7 +115,11 @@ export interface GeneratorOptions {
   /**
    * A root engine built from its own config, for example with
    * `createJointRimeOnsetEngine(englishJointRimeOnset)`. Takes precedence
-   * over `config.rootEngine`.
+   * over `config.rootEngine`, and reads none of the language config.
+   *
+   * The language config still sets root targets (length weights and
+   * root-edge profiles), morphology, spelling and pronunciation. Its
+   * graphemes must spell every phoneme the engine can draw.
    */
   rootEngine?: RootEngine;
 }
@@ -553,10 +557,8 @@ function generateOneWord(
   rt: GeneratorRuntime,
   { rand, mode, syllableCount, options }: ResolvedGenerationOptions,
 ): Word {
-  const repetition = rt.config.rootRepetition;
-  const rootRepetition = repetition?.mode === undefined || repetition.mode === mode
-    ? repetition
-    : undefined;
+  // Vowel reduction reads the pipeline's own repetition policy.
+  const rootRepetition = repetitionForMode(rt.config.rootRepetition, mode);
   const applyMorph = options.morphology ?? true;
   const enableTrace = options.trace ?? false;
   const morphConfig = applyMorph && rt.config.morphology?.enabled
@@ -673,7 +675,6 @@ function runPipeline(
       edges,
     },
     affixes,
-    rootRepetition: context.rootRepetition,
     streams: context.streams,
     wordStream,
     trace: context.trace,
@@ -824,5 +825,5 @@ export function _isValidCluster(
   cluster: Phoneme[],
   position: "onset" | "coda" | "nucleus",
 ): boolean {
-  return isValidCluster(defaultRuntime, cluster, position);
+  return isValidCluster(englishLegacySelection(), cluster, position);
 }
