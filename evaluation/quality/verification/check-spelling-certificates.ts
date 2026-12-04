@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
-import { englishConfig, generateWord } from "../../../src/index.js";
+import { englishConfig } from "../../../src/index.js";
 import type { Grapheme } from "../../../src/types.js";
 import type { LanguageConfig } from "../../../src/config/language.js";
 import { buildGraphemeMaps } from "../../../src/elements/graphemes/index.js";
@@ -8,12 +8,15 @@ import { BaseSpelling, type BaseSpellingTrace, type SpellingCell, type SpellingE
 import { spellingBoundaryContexts } from "../../../src/core/spelling-context.js";
 import { createSpellingCoveragePlanner } from "../../../src/core/spelling-coverage.js";
 import { createBaseSpellingEvidenceVerifier } from "../../../src/core/spelling-evidence.js";
+import { verifyLiveSpellingCertificates } from "./live-spelling-certificates.js";
+import { historicalSpellingRecords } from "./spelling-certificate-records.js";
 
 function glyph(phoneme: string, form: string): Grapheme {
   return { phoneme, form, frequency: 1, startWord: 1, midWord: 1, endWord: 1, reading: { kind: "single-phone" } };
 }
 
-function plannerFixture(graphemes: Grapheme[], choices: number[], parts: number[], limit: number) {
+function plannerFixture(graphemes: Grapheme[], choices: number[], parts: number[], limit: number,
+  afterChoice?: (base: BaseSpelling, id: number) => void) {
   const config: LanguageConfig = { ...englishConfig, graphemes, ...buildGraphemeMaps(graphemes), doubling: undefined,
     writtenFormConstraints: { policy: "preserve-phones", maxConsonantLetters: limit } };
   const phones: SpellingPhone[] = [];
@@ -28,6 +31,7 @@ function plannerFixture(graphemes: Grapheme[], choices: number[], parts: number[
   const state = spellingBoundaryContexts(phones).map((context, id) => {
     const grapheme = graphemes[choices[id]];
     base.appendChoice(id, grapheme.form, grapheme.form, choices[id]);
+    afterChoice?.(base, id);
     return { ...context, grapheme, form: grapheme.form };
   });
   const planner = createSpellingCoveragePlanner(config);
@@ -67,15 +71,16 @@ function completeBlocks(trace: BaseSpellingTrace, history: Event[]): boolean {
 function materialize(trace: BaseSpellingTrace, history: Event[]): BaseSpellingTrace {
   const cells = trace.cells.slice();
   for (const edit of trace.edits.slice().reverse()) cells.splice(edit.start, edit.output.length, ...edit.input);
-  const ids = new Map(cells.map(cell => [cell.id, cell.id]));
-  const mappedId = (id: number) => ids.get(id) ?? -1 - id;
-  let nextId = Math.max(...ids.values()) + 1;
+  // The writer can edit between selections. Keep original IDs, even when a
+  // later selection has a higher ID. Only invented cells need new identities.
+  let nextId = 1 + Math.max(...cells.map(cell => cell.id), ...trace.edits.flatMap(edit => edit.output.map(cell => cell.id)));
   const edits: SpellingEdit[] = [];
+  const emitted = new Set<number>();
   function emit(edit: SpellingEdit): void {
     cells.splice(edit.start, edit.input.length, ...edit.output);
     edits.push(edit);
   }
-  for (const event of history) {
+  for (const [index, event] of history.entries()) {
     if (event === "append" || event === "interrupt") {
       const start = cells.length;
       const id = edits.length;
@@ -90,21 +95,20 @@ function materialize(trace: BaseSpellingTrace, history: Event[]): BaseSpellingTr
     }
     const source = trace.edits[event];
     const id = edits.length;
-    const first = cells.findIndex(cell => cell.id === mappedId(source.input[0].id));
-    // A repeated replacement tries to consume its already-used input.
+    // Repeating a same-form change can consume its own still-live output.
+    const repeatSameForm = history[index - 1] === event && source.before === source.after;
+    const inputs = repeatSameForm ? edits.at(-1)!.output : source.input;
+    const first = cells.findIndex(cell => cell.id === inputs[0]?.id);
     const start = first < 0 ? source.start : first;
-    const input = source.input.map(cell => cells.find(live => live.id === mappedId(cell.id)) ?? cell);
+    const input = inputs.map(cell => cells.find(live => live.id === cell.id) ?? cell);
     const output = source.output.map(cell => {
       assert.notEqual(cell.origin.kind, "selection");
-      const fresh = nextId++;
-      ids.set(cell.id, fresh);
-      return { ...cell, id: fresh, origin: { ...cell.origin, editId: id } };
+      return { ...cell, id: emitted.has(event) ? nextId++ : cell.id, origin: { ...cell.origin, editId: id } };
     });
     emit({ ...source, id, start, input, output });
+    emitted.add(event);
   }
-  const certificates = trace.certificates!.map(cert => ({ ...cert, inputCellIds: cert.inputCellIds.map(mappedId),
-    replacements: cert.replacements.map(replacement => ({ ...replacement, inputCellIds: replacement.inputCellIds.map(mappedId) })) }));
-  return { ...trace, edits, cells, surface: cells.map(cell => cell.text).join(""), certificates,
+  return { ...trace, edits, cells, surface: cells.map(cell => cell.text).join(""),
     unresolvedCells: cells.filter(cell => cell.origin.kind === "rewrite").length };
 }
 
@@ -171,52 +175,68 @@ function check(name: string, trace: BaseSpellingTrace, config: LanguageConfig, s
   if (witness) console.error(witness);
 }
 
-const real = generateWord({ seed: 156, morphology: false, trace: true }).trace!.baseSpelling!;
-check("English seed 156", real, englishConfig, [2]);
-
-// Keep the genuine spelling and cell IDs while removing just one piece of
-// evidence. These histories differ from the missing/reordered edits above.
-const badPhase = structuredClone(real);
-badPhase.edits[0].phase = "syllable";
-const badRule = structuredClone(real);
-badRule.edits[0].rule = "wordRule";
-const corruptions: Array<[string, BaseSpellingTrace]> = [["wrong writer phase", badPhase], ["wrong writer rule", badRule]];
-assert.equal(real.edits[0].output.length, 2, "requires a two-cell licensed edit");
-for (const offset of real.edits[0].output.keys()) {
-  const mixed = structuredClone(real);
-  const edit = mixed.edits[0];
-  const cell = edit.output[offset];
-  assert.ok(cell.origin.kind === "licensed" && mixed.cells.some(live => live.id === cell.id));
-  const rewrite: SpellingCell = { ...cell,
-    origin: { kind: "rewrite", editId: edit.id, sourceUnitIds: cell.origin.sourceUnitIds, ownership: "unresolved" } };
-  edit.output[offset] = rewrite;
-  mixed.cells = mixed.cells.map(live => live.id === cell.id ? rewrite : live);
-  mixed.unresolvedCells = mixed.cells.filter(live => live.origin.kind === "rewrite").length;
-  corruptions.push([`missing license on cell ${offset + 1}`, mixed]);
-}
-const wrongCertificate = structuredClone(real);
-const secondCell = wrongCertificate.edits[0].output[1];
-const finalCell = wrongCertificate.cells.find(cell => cell.id === secondCell.id);
-assert.ok(secondCell.origin.kind === "licensed" && finalCell);
-assert.deepEqual(finalCell, secondCell);
-assert.equal(wrongCertificate.certificates!.length, 1);
-assert.equal(secondCell.origin.certificateId, 0);
-secondCell.origin = { ...secondCell.origin, certificateId: 1 };
-finalCell.origin = secondCell.origin;
-corruptions.push(["nonexistent certificate on cell 2", wrongCertificate]);
-
-const verifyEnglish = createBaseSpellingEvidenceVerifier(englishConfig);
-for (const [label, candidate] of corruptions) {
+function checkVerdict(label: string, trace: BaseSpellingTrace, expected: "accept" | "reject", config: LanguageConfig): void {
+  const actual = verdict(createBaseSpellingEvidenceVerifier(config), trace);
   checked++;
-  if (verdict(verifyEnglish, candidate) === "accept") {
+  if (expected === "accept") accepted++;
+  if ((actual === "accept") !== (expected === "accept")) {
     mismatches++;
-    console.error(`English seed 156: accepted ${label} at "${candidate.surface}"`);
+    console.error(`${label} at "${trace.surface}": expected ${expected}, observed ${actual}`);
   }
 }
+
+// Change one claim at a time. Preserve text, IDs and the matching final cell
+// so a rejection cannot be explained by unrelated damage to the ledger.
+function corruptCell(trace: BaseSpellingTrace, index: number, offset: number, fault: "missing license" | "nonexistent certificate") {
+  const candidate = structuredClone(trace);
+  const edit = candidate.edits[index];
+  const cell = edit.output[offset];
+  const final = candidate.cells.find(live => live.id === cell.id);
+  assert.deepEqual(final, cell, "the corrupted cell must survive to the end of this fixture");
+  const origin = cell.origin;
+  assert.ok(origin.kind === "licensed");
+  const replacement: SpellingCell = { ...cell, origin: fault === "missing license"
+    ? { kind: "rewrite", editId: edit.id, sourceUnitIds: origin.sourceUnitIds, ownership: "unresolved" }
+    : { ...origin, certificateId: candidate.certificates!.length } };
+  edit.output[offset] = replacement;
+  candidate.cells = candidate.cells.map(live => live.id === cell.id ? replacement : live);
+  candidate.unresolvedCells = candidate.cells.filter(live => live.origin.kind === "rewrite").length;
+  return candidate;
+}
+
+const { twoReplacements, beforeWordRule, laterWordRule } = historicalSpellingRecords();
+check("two-replacement English record", twoReplacements, englishConfig, [2]);
+assert.deepEqual(twoReplacements.edits.map(edit => edit.output.length), [2, 2]);
+for (const [index, edit] of twoReplacements.edits.entries()) {
+  const label = `replacement ${index + 1} (${edit.before}→${edit.after})`;
+  const badPhase = structuredClone(twoReplacements);
+  badPhase.edits[index].phase = "syllable";
+  checkVerdict(`${label}, wrong writer phase`, badPhase, "reject", englishConfig);
+
+  const badRule = structuredClone(twoReplacements);
+  badRule.edits[index].rule = "wordRule";
+  checkVerdict(`${label}, wrong writer rule`, badRule, "reject", englishConfig);
+
+  for (const offset of edit.output.keys()) {
+    for (const fault of ["missing license", "nonexistent certificate"] as const) {
+      checkVerdict(`${label}, ${fault} on cell ${offset + 1}`, corruptCell(twoReplacements, index, offset, fault), "reject", englishConfig);
+    }
+  }
+}
+
+assert.equal(beforeWordRule.surface, beforeWordRule.certificates![0].after);
+assert.equal(laterWordRule.edits.at(-1)!.input[0].origin.kind, "licensed", "the ordinary rule must consume a certified letter");
+checkVerdict("completed certificate before the word rule", beforeWordRule, "accept", englishConfig);
+checkVerdict("ordinary word rule rewrites a certified letter", laterWordRule, "accept", englishConfig);
 
 const ph = glyph("f", "ph");
 const f = glyph("f", "f");
 const a = glyph("æ", "a");
+const inserted = plannerFixture([a, ph, f], [0, 1], [0, 1], 1, (base, id) => {
+  if (id === 0) base.edit("word", base.length, 0, "u", "insert-u", 0);
+});
+check("insertion before a later selection", inserted.base.snapshot(), inserted.config, [1]);
+
 for (const count of [1, 2, 3]) {
   const fixture = plannerFixture([ph, f], Array(count).fill(0), Array(count).fill(0), count);
   check(`one certificate, ${count} replacement(s)`, fixture.base.snapshot(), fixture.config, [count]);
@@ -229,12 +249,25 @@ const equalForms = sameCertificate.replacements.find(entry => entry.before === e
 assert.ok(equalForms, "requires a change of inventory with identical spelling");
 assert.notEqual(sameCertificate.contexts[equalForms.unitId].inventoryIndex, sameCertificate.choices[equalForms.unitId].inventoryIndex);
 assert.equal(materialize(sameTrace, [0]).surface, sameCertificate.after, "a truncated trace already has the promised spelling");
+const duplicate = materialize(sameTrace, [0, 1, 1]);
+assert.equal(duplicate.surface, sameCertificate.after);
+assert.deepEqual(duplicate.edits[2].input, duplicate.edits[1].output, "duplicate must consume the live licensed output");
+assert.notEqual(duplicate.edits[2].output[0].id, duplicate.edits[2].input[0].id);
 check("same spelling, different inventory", sameTrace, same.config, [2]);
 
 const two = plannerFixture([ph, a, glyph("r", "rh"), f, glyph("r", "r")], [0, 0, 1, 2, 1], [0, 0, 1, 1, 2], 2);
 two.base.edit("word", two.base.length - 1, 1, "s", "wordRule", 2);
 two.apply("base-after-word-rules");
 check("two certificates across a word rule", two.base.snapshot(), two.config, [2, 1]);
+
+const twoPairs = plannerFixture([ph, a, glyph("r", "rh"), f, glyph("r", "r")], [0, 0, 1, 2, 1, 2], [0, 0, 1, 1, 2, 2], 2);
+twoPairs.base.edit("word", 5, 1, "", "wordRule", 2);
+twoPairs.apply("base-after-word-rules");
+check("two certificates with two replacements each", twoPairs.base.snapshot(), twoPairs.config, [2, 2]);
+
+for (const sample of verifyLiveSpellingCertificates()) {
+  console.log(`Live ${sample.engine}: verified ${sample.certificates} certificate(s) at seed ${sample.seed}.`);
+}
 
 console.log(`Spelling-certificate replay: ${checked} histories, ${accepted} expected accepts, ${checked - accepted} expected rejections, ${mismatches} mismatches.`);
 if (mismatches) process.exitCode = 1;
