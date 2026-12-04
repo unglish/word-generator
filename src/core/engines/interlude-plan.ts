@@ -35,7 +35,9 @@ function suffixWeights(slots: LengthWeights[]): Map<number, number>[] {
 }
 
 /** Condition whole interlude and edge lengths on the word's consonant budget. */
-export function makeInterludePlanner(rules: VarietyRules, fitted: FittedEngineTables, interludes: LengthWeights) {
+export function makeInterludePlanner(rules: VarietyRules, fitted: FittedEngineTables,
+  interludes: { pooled: LengthWeights; internal: LengthWeights; final: LengthWeights },
+) {
   const { tables } = rules;
   const limits = tables.config.syllableStructure;
   const initial = edgeLengths(fitted.onsetByPos.init, tables.clusterLimits?.maxOnset ?? limits.maxOnsetLength);
@@ -53,10 +55,11 @@ export function makeInterludePlanner(rules: VarietyRules, fitted: FittedEngineTa
     const key = [targets.syllables, initialOnsetLength, finalCodaLength].join("/");
     let distribution = cache.get(key);
     if (!distribution) {
-      if (!interludes.length) throw new Error("sound-first: no legal interludes in this inventory.");
+      if (!interludes.pooled.length) throw new Error("sound-first: no legal interludes in this inventory.");
       const slots: LengthWeights[] = [
         initialOnsetLength === undefined ? initial : [[initialOnsetLength, 1]],
-        ...Array<LengthWeights>(targets.syllables - 1).fill(interludes),
+        ...(targets.syllables === 2 ? [interludes.pooled]
+          : [...Array<LengthWeights>(targets.syllables - 2).fill(interludes.internal), interludes.final]),
         finalCodaLength === undefined ? final : [[finalCodaLength, 1]],
       ];
       distribution = { slots, suffix: suffixWeights(slots) };

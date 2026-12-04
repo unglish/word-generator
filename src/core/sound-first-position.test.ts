@@ -39,3 +39,33 @@ it.each([
     // Four binomial standard errors at the maximum variance (p = 0.5).
     shares.forEach((share, i) => expect(Math.abs(share - expectedShares[i])).toBeLessThan(4 * 0.5 / Math.sqrt(512)));
   });
+
+it("allocates the longer consonant group to the position supported by the corpus", () => {
+  function plans(longGroupIsFinal: boolean) {
+    const transitions = [["b"], ["n", "d"]].map((consonants, i) => {
+      const final = (i === 1) === longGroupIsFinal;
+      return { leftVowel: "ɪ", consonants, rightVowel: "ɪ", weight: 100,
+        internalWeight: final ? 0 : 100, finalWeight: final ? 100 : 0 };
+    });
+    vi.spyOn(data, "loadSoundFirstTables").mockReturnValue({ auditedOnsets: new Set(["", "b", "d"]), transitions });
+    const engine = createGenerator({ ...englishConfig, rootEngine: "sound-first" });
+    return Array.from({ length: 512 }, (_, seed) => engine.generateWord({
+      seed, mode: "lexicon", morphology: false, syllableCount: 3, trace: true,
+    }).trace!.interludePlan!.interludeLengths);
+  }
+  const final = plans(true);
+  const internal = plans(false);
+  let movable = 0;
+  let directed = 0;
+  final.forEach(([a, b], i) => {
+    const [c, d] = internal[i];
+    expect(a + b).toBe(c + d);
+    if (a !== b) {
+      movable++;
+      if (a < b && c > d) directed++;
+    }
+  });
+  expect(movable).toBeGreaterThan(0);
+  // For a mixed budget the two permutations have odds (100.5 / 0.5)^2.
+  expect(directed / movable).toBeGreaterThan(0.99);
+});
