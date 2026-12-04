@@ -7,7 +7,6 @@ import {
   excludedAfterOnset, isNucleusCompatibleWithCoda, isNucleusCompatibleWithFollowingOnset,
   isNucleusCompatibleWithOnset,
 } from "../rime-compatibility.js";
-import type { SoundFirstConfig } from "./sound-first.js";
 import type { RootRules } from "../root-engine.js";
 import { matchingCodaPenalty, weightMatchingCoda } from "../root-repetition.js";
 import { fittedClusterAllowed, resolveCluster } from "./fitted-common.js";
@@ -22,7 +21,6 @@ export function canonicalCodaLength(run: readonly string[], auditedOnsets: Reado
 }
 
 interface Window {
-  consonants: Phoneme[];
   rightVowel: Phoneme;
   /** The canonical cut licenses a window; its two halves are never drawn separately. */
   coda: Phoneme[];
@@ -50,7 +48,7 @@ function conditionOnDestination<T extends { outcome: string | number; internal: 
   return choices.map(([window, weight]) => [window, window[destination] + priorScale * weight]);
 }
 
-export function prepareWindows(rules: RootRules, config: Pick<SoundFirstConfig, "bannedJoins" | "glideAfterOpenSyllable">, transitions: readonly SoundFirstTransition[], auditedOnsets: ReadonlySet<string>) {
+export function prepareWindows(rules: RootRules, glideAfterOpenSyllable: boolean, transitions: readonly SoundFirstTransition[], auditedOnsets: ReadonlySet<string>) {
   const { tables } = rules;
   const rimes = rules.nucleusRepair.rimes;
   const nuclei = new Map(tables.positionPhonemes.nucleus.map(phone => [phone.sound, phone]));
@@ -59,7 +57,7 @@ export function prepareWindows(rules: RootRules, config: Pick<SoundFirstConfig, 
   const maxCoda = tables.clusterLimits?.maxCoda ?? tables.maxCodaLength;
   const exact = new Map<string, Choices>();
   const pooled = new Map<number, Choices>();
-  const runs = new Map<string, Pick<Window, "consonants" | "coda" | "onset"> | null>();
+  const runs = new Map<string, Pick<Window, "coda" | "onset"> | null>();
   const preserve = rules.rootRepetition?.preserveCodaInitials;
   const preserved = preserve && new Set(preserve);
 
@@ -73,12 +71,11 @@ export function prepareWindows(rules: RootRules, config: Pick<SoundFirstConfig, 
     if (coda && onset && coda.length <= maxCoda && legalCoda(coda) && legalOnset(onset)) {
       const last = coda.at(-1)?.sound;
       const first = onset[0]?.sound;
-      const bannedJoin = last && first && (tables.bannedSet?.has(last + "|" + first)
-        || config.bannedJoins.has(last + "|" + first));
+      const bannedJoin = last && first && tables.bannedSet?.has(last + "|" + first);
       const bannedGlide = !last && (first === "j" || first === "w")
-        && !config.glideAfterOpenSyllable;
+        && !glideAfterOpenSyllable;
       if (!bannedJoin && !bannedGlide && validateJunction(coda, onset, tables)) {
-        resolved = { consonants: [...coda, ...onset], coda, onset };
+        resolved = { coda, onset };
       }
     }
     runs.set(key, resolved);

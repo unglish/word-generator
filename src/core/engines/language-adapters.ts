@@ -6,6 +6,9 @@
  * when a generator is created. The engines themselves never see the language
  * config, and the pipeline never reads an engine config.
  */
+import type { SoundFirstConfig } from "./sound-first-engine.js";
+import type { SoundFirstTables } from "./sound-first-data.js";
+import type { FittedEdgeConfig } from "./fitted-common.js";
 import {
   DEFAULT_ROOT_REPAIRS,
   defaultFallbackBridgeOnsets,
@@ -61,7 +64,7 @@ export function legacyWeightedConfigFromLanguage(config: LanguageConfig): Legacy
 }
 
 /** Root rules and fitted English edge distributions used by both English sampling strategies. */
-export function fittedEdgeConfigFromLanguage(config: LanguageConfig) {
+function fittedEdgeConfigFromLanguage(config: LanguageConfig): FittedEdgeConfig {
   const { onsetLength, codaLength } = config.generationWeights;
   const rootFinalCodas: Partial<Record<GenerationMode, Readonly<Record<string, number>>>> = {};
   for (const [mode, profile] of Object.entries(codaLength.rootFinalByMode ?? {})) {
@@ -83,4 +86,8 @@ export function fittedEdgeConfigFromLanguage(config: LanguageConfig) {
 
 export function jointRimeOnsetConfigFromLanguage(config: LanguageConfig): JointRimeOnsetConfig {
   return { ...fittedEdgeConfigFromLanguage(config), boundaryDrops: config.generationWeights.boundaryPolicy };
+}
+
+export function soundFirstConfigFromLanguage(config: LanguageConfig, windows: SoundFirstTables): SoundFirstConfig {
+  return { ...fittedEdgeConfigFromLanguage(config), windows };
 }

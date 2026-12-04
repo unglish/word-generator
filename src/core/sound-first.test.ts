@@ -29,6 +29,21 @@ describe("sound-first lexical roots", () => {
     expect(countDraws(withWeight(0))).toBe(0);
   });
 
+  it("excludes an explicitly banned coda-onset pair from medial draws", () => {
+    const constraint = englishConfig.clusterConstraint!;
+    const banned = createGenerator({ ...config, clusterConstraint: {
+      ...constraint, banned: [...(constraint.banned ?? []), ["n", "t"]],
+    } });
+    function hasJoin(engine: typeof generator, seed: number) {
+      const word = engine.generateWord({ seed, syllableCount: 3, morphology: false, trace: true });
+      const drawn = word.trace!.stages.find(stage => stage.name === "engineDraws")!.after;
+      return drawn.some((s, i) => s.coda.at(-1) === "n" && drawn[i + 1]?.onset[0] === "t");
+    }
+    const seeds = Array.from({ length: 128 }, (_, seed) => seed);
+    expect(seeds.some(seed => hasJoin(generator, seed))).toBe(true);
+    expect(seeds.some(seed => hasJoin(banned, seed))).toBe(false);
+  });
+
   it("divides the selected sound sequence at the longest audited onset before stress", () => {
     const { auditedOnsets } = loadSoundFirstTables();
     const observedCodaLengths = new Set<number>();

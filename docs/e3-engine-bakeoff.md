@@ -4,6 +4,8 @@ English selects `joint-rime-onset`. Select `legacy-weighted` explicitly to repla
 
 ## Replaying the sound-first experiment
 
+The npm tarball includes the experimental module and its English tables. Its deep import and the trace fields `interludePlan` and `derivedBoundaries` are experimental and may change between releases.
+
 In a source checkout, import the experimental module once to register its factory and English data. Then select it through the public generator.
 
 ```ts
