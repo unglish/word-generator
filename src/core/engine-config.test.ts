@@ -4,11 +4,24 @@
  * takes its other settings from its own config, translated once from that
  * language config.
  */
-import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig, type Word } from "../index.js";
+import { describe, expect, it, vi } from "vitest";
+import { createGenerator, englishConfig } from "../index.js";
 import { DEFAULT_ROOT_REPAIRS, type LanguageConfig } from "../config/language.js";
-import type { Phoneme } from "../types.js";
+import type { Phoneme, Word } from "../types.js";
 import { rootPhonologyFromLanguage } from "./engines/language-adapters.js";
+
+const tableBuilds = vi.hoisted(() => ({ count: 0 }));
+
+vi.mock("./phonotactic-tables.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./phonotactic-tables.js")>();
+  return {
+    ...actual,
+    buildPhonotacticTables: (...args: Parameters<typeof actual.buildPhonotacticTables>) => {
+      tableBuilds.count++;
+      return actual.buildPhonotacticTables(...args);
+    },
+  };
+});
 
 const engineIds = ["joint-rime-onset", "legacy-weighted"] as const;
 
@@ -53,22 +66,30 @@ function pronunciations(config: LanguageConfig): string[] {
 
 /**
  * English with /h/ relabelled as a glide. The glottal place weight absorbs the
- * manner change, so every sonority level, and with it all legality, is unchanged.
+ * manner change, so every sonority level is unchanged. The manner-only
+ * sonority class used at junctions does change, so the test compares against
+ * the legacy engine, which reads no onset classes.
  */
 function hRelabelledAsGlide(id: string): LanguageConfig {
   const { mannerOfArticulation, placeOfArticulation } = englishConfig.sonorityHierarchy;
-  const shift = mannerOfArticulation.fricative - mannerOfArticulation.glide;
+  const shift = (mannerOfArticulation.fricative ?? 0) - (mannerOfArticulation.glide ?? 0);
   return withEngine(id, {
     ...inventory(englishConfig.phonemes.map(phone =>
       phone.sound === "h" ? { ...phone, mannerOfArticulation: "glide" as const } : phone)),
     sonorityHierarchy: {
       ...englishConfig.sonorityHierarchy,
-      placeOfArticulation: { ...placeOfArticulation, glottal: placeOfArticulation.glottal + shift },
+      placeOfArticulation: { ...placeOfArticulation, glottal: (placeOfArticulation.glottal ?? 0) + shift },
     },
   });
 }
 
 describe("engine-owned configuration", () => {
+  it.each(engineIds)("builds the legality tables once for a %s generator", (id) => {
+    const before = tableBuilds.count;
+    createGenerator(withEngine(id));
+    expect(tableBuilds.count - before).toBe(1);
+  });
+
   it.each(engineIds)("records the %s engine's id in traces", (id) => {
     expect(createGenerator(withEngine(id)).generateWord({ seed: 7, trace: true }).trace?.engine).toBe(id);
   });
@@ -95,7 +116,7 @@ describe("engine-owned configuration", () => {
       gapSpellings: englishConfig.gapSpellings?.filter(gap => !gap.phonemes.includes("h")),
       clusterConstraint: {
         ...englishConfig.clusterConstraint!,
-        rules: englishConfig.clusterConstraint!.rules.filter(rule => !rule.onset.sounds?.includes("h")),
+        rules: (englishConfig.clusterConstraint!.rules ?? []).filter(rule => !rule.onset?.sounds?.includes("h")),
       },
       codaConstraints: {
         ...englishConfig.codaConstraints,

@@ -198,11 +198,11 @@ export function clusterCandidateRejection(
   if (
     context.position === "coda" &&
     context.nucleus &&
-    rt.nucleusRepair.rimes.nucleusCoda
+    rt.rimePolicy.rimes.nucleusCoda
   ) {
     for (const nuc of context.nucleus) {
       if (
-        !isNucleusCodaPairAllowed(nuc.sound, sound, rt.nucleusRepair.rimes.nucleusCoda)
+        !isNucleusCodaPairAllowed(nuc.sound, sound, rt.rimePolicy.rimes.nucleusCoda)
       ) {
         return "nucleus-coda";
       }

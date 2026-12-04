@@ -71,6 +71,10 @@ be swapped yet, for three reasons:
 
 ## Contract
 
+> **Superseded 2026-12-03.** `VarietyRules` and `RootEngineFactory` are gone and
+> `planShape` is required; see the amendment at the top. Kept as the original
+> decision record.
+
 ```ts
 /** Word-level targets, drawn once per word in set_constraints and fixed across retries. */
 interface RootTargets {
@@ -230,7 +234,7 @@ pitch-accent engines need anyway.
   today's streams. Their signatures narrow from `WordGenerationContext` to what
   they read.
 - **An engine's repair duty.** An engine calls each repair in
-  `VarietyRules.repairs`, or shows with a test that it never produces what that
+  the engine config's `repairs` (formerly `VarietyRules.repairs`), or shows with a test that it never produces what that
   repair fixes. Some helpers hard-code English sounds (`junction.ts:28,118-120`,
   `repair.ts:244,264`). Those repairs belong to English's list, not to every
   engine's. G1 moves those sounds into config.

@@ -25,6 +25,7 @@ export default tseslint.config(
   {
     // Root engines are built from their own configs. Only the registry's
     // language adapters translate a LanguageConfig into an engine config.
+    // Inline import("…").LanguageConfig types are not caught here.
     files: [
       "src/core/engines/**/*.ts",
       "src/core/legacy-weighted.ts",
@@ -50,8 +51,12 @@ export default tseslint.config(
             message: "Root engines take their own config. Translate a LanguageConfig in src/core/engines/language-adapters.ts.",
           },
           {
-            group: ["**/config/english.js"],
-            message: "Root engines import English data modules, not the English language config.",
+            group: ["**/config/english.js", "**/config/english-roots.js", "**/elements/phonemes.js"],
+            message: "Root engines take English data only through their engine config. Read it in src/core/engines/language-adapters.ts.",
+          },
+          {
+            group: ["**/index.js", "**/index"],
+            message: "Engine modules import from the defining module, not the package entry point, so the LanguageConfig boundary stays visible.",
           },
         ],
       }],

@@ -63,7 +63,7 @@ export function buildRootPhonology(phonotactics: RootPhonotactics, stressRules: 
     nucleusRepair: {
       phonemes: tables.positionPhonemes.nucleus,
       stress,
-      ...tables.nucleusRepair,
+      ...tables.rimePolicy,
     },
   };
 }
@@ -98,8 +98,8 @@ export function repetitionForMode(
 }
 
 /**
- * Combine the shared phonology with an engine config's repair settings. The
- * repair list is copied, so a caller's later edits do not reach the engine.
+ * Combine the shared phonology with an engine config's repair settings. Only
+ * the repair list is copied; the other settings are shared references.
  */
 export function rootRules(config: RootRulesConfig, phonology: RootPhonology): RootRules {
   return {

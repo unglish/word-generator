@@ -2,8 +2,8 @@
  * Phonotactic tables (#555 S2 / X1 D1).
  *
  * A {@link RootPhonotactics} module describes a segment inventory and its
- * cluster legality. A generator builds tables from it once; the root engine,
- * morphology and spelling all read that one copy. Engine-private data
+ * cluster legality. A generator builds tables from it once; the root engine
+ * and the pipeline's root and morphology checks read that one copy. Engine-private data
  * (legacy cluster weights, glide multiplier, root-final coda tables) stays out.
  */
 import {
@@ -80,7 +80,8 @@ export interface PhonotacticTables {
   bannedWordFinalCodas?: ReadonlySet<ClusterKey>;
   /** Hard-banned onset / coda cluster keys (weight &lt; 0.01 or explicit list). */
   hardBannedClusters?: ClusterHardBans;
-  nucleusRepair: Pick<NucleusRepairPolicy, "rimes" | "forbidOpenCheckedFinal">;
+  /** Rime and open-syllable rules; the full nucleus-repair policy adds the nucleus pool and stress. */
+  rimePolicy: Pick<NucleusRepairPolicy, "rimes" | "forbidOpenCheckedFinal">;
   clusterLimits?: ClusterLimits;
   codaAppendantSet?: Set<string>;
   attestedOnsetSet?: Set<string>;
@@ -320,7 +321,7 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
       coda: makeClusterRegex(phonotactics.invalidClusters.coda),
       nucleus: makeClusterRegex(phonotactics.invalidClusters.boundary),
     },
-    nucleusRepair: {
+    rimePolicy: {
       rimes: buildRootRimePolicy(codaConstraints),
       forbidOpenCheckedFinal: phonotactics.forbidOpenCheckedFinal === true,
     },

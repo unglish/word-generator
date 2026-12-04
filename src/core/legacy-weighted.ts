@@ -123,7 +123,7 @@ function pickOnset(
     ? prevSyllable.nucleus.at(-1)
     : undefined;
   const bannedFirstOnset = prevNucleus
-    ? rt.nucleusRepair.rimes.followingOnset?.get(prevNucleus.sound)
+    ? rt.rimePolicy.rimes.followingOnset?.get(prevNucleus.sound)
     : undefined;
   const boundaryWeights = rt.clusterWeights?.boundary;
   const previousCoda = boundaryWeights && prevSyllable && lastItem(prevSyllable.coda);
@@ -164,8 +164,8 @@ function pickNucleus(
       initial: isStartOfWord && onset.length === 0,
       final: isEndOfWord && plannedCodaLength === 0,
     },
-    forbidOpenCheckedFinal: rt.nucleusRepair.forbidOpenCheckedFinal,
-    excludedAfterOnset: excludedAfterOnset(onset, "nucleus", rt.nucleusRepair.rimes.onsetRime),
+    forbidOpenCheckedFinal: rt.rimePolicy.forbidOpenCheckedFinal,
+    excludedAfterOnset: excludedAfterOnset(onset, "nucleus", rt.rimePolicy.rimes.onsetRime),
     maxLength: 1,
     syllableCount: context.syllableCount,
     repetitionPenalty: tripleNucleusPenalty(context),
@@ -228,7 +228,7 @@ function pickRootFinalCoda(
   context: SelectionCursor,
 ): Phoneme[] {
   const byLength = choices.get(syllable.nucleus[0].sound);
-  const excluded = excludedAfterOnset(syllable.onset, "coda", rt.nucleusRepair.rimes.onsetRime);
+  const excluded = excludedAfterOnset(syllable.onset, "coda", rt.rimePolicy.rimes.onsetRime);
   const listed = byLength?.get(length) ?? byLength?.get(1);
   let options = excluded
     ? listed?.filter(([coda]) => !coda.some((phoneme) => excluded.has(phoneme.sound)))
@@ -289,7 +289,7 @@ function pickCoda(
     excludedAfterOnset: excludedAfterOnset(
       newSyllable.onset,
       "coda",
-      rt.nucleusRepair.rimes.onsetRime,
+      rt.rimePolicy.rimes.onsetRime,
     ),
   };
   const coda = buildCluster(rt, codaContext);
