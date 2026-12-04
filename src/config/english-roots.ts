@@ -1,10 +1,8 @@
 /**
  * English root data modules.
  *
- * Each export is one reusable piece of English: an inventory's legality, its
- * length weights, its stress rules. The English language config and each
- * English root engine preset import the pieces they use. Sharing a module is
- * the preset author's choice; nothing requires two presets to agree.
+ * Each export is one piece of English: an inventory's legality, its length
+ * weights, its stress rules. The English language config assembles them.
  */
 import { lexiconReference } from "./lexicon-reference.js";
 import {
@@ -47,12 +45,9 @@ import {
 } from "./weights.js";
 import {
   ENGLISH_PARTIAL_QUANTITY_ANALYSIS,
-  phonemes,
-  phonemeMaps,
   sonorityToMannerOfArticulation,
   sonorityToPlaceOfArticulation,
 } from "../elements/phonemes.js";
-import { buildClusterHardBans, type RootPhonotactics } from "../core/phonotactic-tables.js";
 
 /** Longest English onset and coda before cluster limits apply. */
 export const ENGLISH_MAX_ONSET_LENGTH = 3;
@@ -395,23 +390,4 @@ export const englishStress: StressRules = {
     stressedNucleusBan: ["ə"],
     secondaryStressBan: ["ə", "ɚ"],
   },
-};
-
-/** English segment inventory and cluster legality. */
-export const englishPhonotactics: RootPhonotactics = {
-  phonemes,
-  phonemeMaps,
-  sonorityHierarchy: englishSonorityHierarchy,
-  invalidClusters: englishInvalidClusters,
-  maxOnsetLength: ENGLISH_MAX_ONSET_LENGTH,
-  maxCodaLength: ENGLISH_MAX_CODA_LENGTH,
-  clusterLimits: englishClusterLimits,
-  sonorityConstraints: englishSonorityConstraints,
-  codaConstraints: englishCodaConstraints,
-  clusterConstraint: englishClusterConstraint,
-  forbidOpenCheckedFinal: true,
-  clusterBans: buildClusterHardBans({
-    bannedWordFinalCodas: englishBannedWordFinalCodas,
-    clusterWeights: englishClusterWeights,
-  }),
 };

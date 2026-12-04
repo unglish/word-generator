@@ -34,7 +34,6 @@ export default tseslint.config(
       "src/core/cluster-building.ts",
       "src/core/root-final-codas.ts",
       "src/core/repair.ts",
-      "src/config/english-root-engines.ts",
     ],
     ignores: [
       "src/core/engines/language-adapters.ts",
@@ -52,7 +51,7 @@ export default tseslint.config(
           },
           {
             group: ["**/config/english.js"],
-            message: "Root engines and presets import English data modules, not the English language config.",
+            message: "Root engines import English data modules, not the English language config.",
           },
         ],
       }],

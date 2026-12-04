@@ -27,8 +27,8 @@ export type ClusterKey = string;
 
 /**
  * A reusable description of a segment inventory and its cluster legality.
- * Engine configs and the pipeline each name the module they use; English
- * presets import the same module explicitly.
+ * The pipeline and each engine config build their tables from one, translated
+ * from the same language config.
  */
 export interface RootPhonotactics {
   /** Segment inventory; sonority levels are computed for these phonemes. */

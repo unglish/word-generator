@@ -91,8 +91,9 @@ import "./engines/builtin.js";
 
 /**
  * The pipeline's own tables and settings. Morphology, spelling and root
- * targets read these; the root engine was built from its own config and the
- * pipeline never reads that config.
+ * targets read these. The root engine is built from the same language config,
+ * translated once into the engine's own config; the pipeline never reads that
+ * engine config.
  */
 interface GeneratorRuntime extends PhonotacticTables {
   config: LanguageConfig;
@@ -110,21 +111,7 @@ interface GeneratorRuntime extends PhonotacticTables {
   rootEdgePolicy: RootEdgePolicy;
 }
 
-/** Options for {@link createGenerator}. */
-export interface GeneratorOptions {
-  /**
-   * A root engine built from its own config, for example with
-   * `createJointRimeOnsetEngine(englishJointRimeOnset)`. Takes precedence
-   * over `config.rootEngine`, and reads none of the language config.
-   *
-   * The language config still sets root targets (length weights and
-   * root-edge profiles), morphology, spelling and pronunciation. Its
-   * graphemes must spell every phoneme the engine can draw.
-   */
-  rootEngine?: RootEngine;
-}
-
-export function buildRuntime(config: LanguageConfig, options: GeneratorOptions = {}): GeneratorRuntime {
+export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   validateConfig(config);
   const tables = buildPhonotacticTables(rootPhonotacticsFromLanguage(config));
   const resolvedStress = resolveStressRules(config.pronunciation.stress);
@@ -149,7 +136,7 @@ export function buildRuntime(config: LanguageConfig, options: GeneratorOptions =
   return {
     ...tables,
     config,
-    rootEngine: options.rootEngine ?? createRootEngineFromLanguage(config),
+    rootEngine: createRootEngineFromLanguage(config),
     nucleusRepair,
     resolvedStress,
     resolvedPronunciation,
@@ -736,8 +723,8 @@ function resolveBatchCount(count: number): number {
  * console.log(word.written.clean);
  * ```
  */
-export function createGenerator(config: LanguageConfig, options: GeneratorOptions = {}): WordGenerator {
-  const rt = buildRuntime(config, options);
+export function createGenerator(config: LanguageConfig): WordGenerator {
+  const rt = buildRuntime(config);
 
   return {
     generateWord: (options: WordGenerationOptions = {}): Word => {

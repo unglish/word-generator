@@ -5,7 +5,6 @@
  * when a generator is created. The engines themselves never see the language
  * config, and the pipeline never reads an engine config.
  */
-import { phonemes as englishPhonemes } from "../../elements/phonemes.js";
 import {
   DEFAULT_ROOT_REPAIRS,
   defaultFallbackBridgeOnsets,
@@ -42,8 +41,8 @@ export function legacyWeightedConfigFromLanguage(config: LanguageConfig): Legacy
 
 /**
  * The joint-rime-onset config a language config describes. The fitted model
- * and its onset classes are the bundled English ones, whatever the language
- * config's inventory.
+ * is the bundled English one; its onset classes come from the language
+ * config's own inventory.
  */
 export function jointRimeOnsetConfigFromLanguage(config: LanguageConfig): JointRimeOnsetConfig {
   const { onsetLength, codaLength, boundaryPolicy } = config.generationWeights;
@@ -55,7 +54,7 @@ export function jointRimeOnsetConfigFromLanguage(config: LanguageConfig): JointR
     name: config.name,
     ...rootRulesFromLanguage(config),
     model: loadFittedEngineTables(),
-    onsetClassInventory: englishPhonemes,
+    onsetClassInventory: config.phonemes,
     shape: {
       onsetLength,
       codaLength,

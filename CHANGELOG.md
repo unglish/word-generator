@@ -2,15 +2,15 @@
 
 ## Unreleased
 
-### Added
+### Changed
 
-- Each shipped root engine accepts its own complete config:
-  `createJointRimeOnsetEngine(JointRimeOnsetConfig)` and
-  `createLegacyWeightedEngine(LegacyWeightedConfig)`. The English presets
-  `englishJointRimeOnset` and `englishLegacyWeighted` import shared data from
-  `englishRoots`. `createGenerator(config, { rootEngine })` uses a configured
-  engine in place of `config.rootEngine`. Existing `createGenerator(config)`
-  calls produce the same words, traces and random draws.
+- Each shipped root engine is built from its own engine config, translated
+  once from the generator's language config. A generator has one config:
+  `createGenerator(config)` is unchanged, and engines still read root settings
+  such as `rootRepairs` and `hiatusPolicy` from it. The fitted engine's onset
+  classes now come from the config's own phoneme inventory instead of the
+  bundled English list. English output, traces and random draws are
+  unchanged. Next steps are tracked in #594.
 
 ### Removed
 

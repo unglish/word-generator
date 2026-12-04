@@ -10,7 +10,6 @@ import {
   englishGenerationWeights,
   englishHiatusPolicy,
   englishInvalidClusters,
-  englishPhonotactics,
   englishRootRepetition,
   englishSonorityConstraints,
   englishSonorityHierarchy,
@@ -676,7 +675,7 @@ export const englishConfig: LanguageConfig = {
   ],
 
   clusterConstraint: englishClusterConstraint,
-  forbidOpenCheckedFinal: englishPhonotactics.forbidOpenCheckedFinal,
+  forbidOpenCheckedFinal: true,
   codaConstraints: englishCodaConstraints,
 
   clusterLimits: englishClusterLimits,
