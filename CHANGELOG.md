@@ -13,7 +13,9 @@
 - The fitted `joint-rime-onset` engine now takes its onset classes from the
   config's own phoneme features instead of the bundled English list. A config
   that changes a phoneme's manner of articulation can now get different words
-  from this engine.
+  from this engine. So can a config that leaves none of the engine's fitted
+  onsets usable, where it falls back to an onset outside the bundled list.
+  Adding a sound to the English inventory does not change output.
 
 ### Removed
 
