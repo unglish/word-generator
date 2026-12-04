@@ -1,0 +1,547 @@
+[
+  {
+    "seed": 2380207674,
+    "counts": {
+      "draw internal": {
+        "n": 3619,
+        "lengths": {
+          "0": 32,
+          "1": 2622,
+          "2": 803,
+          "3": 136,
+          "4": 25,
+          "5": 1
+        },
+        "unseen": 19,
+        "echo": 237
+      },
+      "draw final": {
+        "n": 2531,
+        "lengths": {
+          "0": 41,
+          "1": 2005,
+          "2": 446,
+          "3": 37,
+          "4": 2
+        },
+        "unseen": 15,
+        "echo": 254
+      },
+      "lex internal": {
+        "n": 3619,
+        "lengths": {
+          "0": 17,
+          "1": 2637,
+          "2": 803,
+          "3": 136,
+          "4": 25,
+          "5": 1
+        },
+        "unseen": 235,
+        "echo": 261
+      },
+      "lex final": {
+        "n": 2531,
+        "lengths": {
+          "0": 13,
+          "1": 2033,
+          "2": 446,
+          "3": 37,
+          "4": 2
+        },
+        "unseen": 188,
+        "echo": 196
+      },
+      "surface internal": {
+        "n": 3619,
+        "lengths": {
+          "0": 17,
+          "1": 2637,
+          "2": 803,
+          "3": 136,
+          "4": 25,
+          "5": 1
+        },
+        "unseen": 268,
+        "echo": 290
+      },
+      "surface final": {
+        "n": 2531,
+        "lengths": {
+          "0": 13,
+          "1": 2033,
+          "2": 446,
+          "3": 37,
+          "4": 2
+        },
+        "unseen": 211,
+        "echo": 270
+      }
+    },
+    "examples": {
+      "internal": {
+        "seed": 2380207674,
+        "i": 22,
+        "window": "\u025b k s t r \u0254",
+        "lengths": {
+          "initialOnsetLength": 1,
+          "interludeLengths": [
+            4,
+            1
+          ],
+          "finalCodaLength": 1
+        },
+        "word": "rextroreen"
+      },
+      "final": {
+        "seed": 2380207674,
+        "i": 116,
+        "window": "\u026a \u014b k w \u026a",
+        "lengths": {
+          "initialOnsetLength": 2,
+          "interludeLengths": [
+            1,
+            3
+          ],
+          "finalCodaLength": 2
+        },
+        "word": "tratinkwint"
+      }
+    },
+    "controls": "f0df4059b6ee6d3d023f3df35c781f5b663f0ee17f98f6955a9f57393ceb1b42"
+  },
+  {
+    "seed": 772709128,
+    "counts": {
+      "draw internal": {
+        "n": 3589,
+        "lengths": {
+          "0": 29,
+          "1": 2553,
+          "2": 843,
+          "3": 142,
+          "4": 22
+        },
+        "unseen": 15,
+        "echo": 223
+      },
+      "draw final": {
+        "n": 2525,
+        "lengths": {
+          "0": 33,
+          "1": 1990,
+          "2": 467,
+          "3": 33,
+          "4": 2
+        },
+        "unseen": 11,
+        "echo": 251
+      },
+      "lex internal": {
+        "n": 3589,
+        "lengths": {
+          "0": 13,
+          "1": 2569,
+          "2": 843,
+          "3": 142,
+          "4": 22
+        },
+        "unseen": 214,
+        "echo": 243
+      },
+      "lex final": {
+        "n": 2525,
+        "lengths": {
+          "0": 10,
+          "1": 2013,
+          "2": 467,
+          "3": 33,
+          "4": 2
+        },
+        "unseen": 176,
+        "echo": 195
+      },
+      "surface internal": {
+        "n": 3589,
+        "lengths": {
+          "0": 13,
+          "1": 2569,
+          "2": 843,
+          "3": 142,
+          "4": 22
+        },
+        "unseen": 247,
+        "echo": 272
+      },
+      "surface final": {
+        "n": 2525,
+        "lengths": {
+          "0": 10,
+          "1": 2013,
+          "2": 467,
+          "3": 33,
+          "4": 2
+        },
+        "unseen": 194,
+        "echo": 265
+      }
+    },
+    "examples": {
+      "internal": {
+        "seed": 772709128,
+        "i": 8,
+        "window": "\u028c n f l a\u028a",
+        "lengths": {
+          "initialOnsetLength": 2,
+          "interludeLengths": [
+            3,
+            1
+          ],
+          "finalCodaLength": 1
+        },
+        "word": "flunflouzan"
+      },
+      "final": {
+        "seed": 772709128,
+        "i": 495,
+        "window": "\u0251 m p l \u026a",
+        "lengths": {
+          "initialOnsetLength": 1,
+          "interludeLengths": [
+            1,
+            3
+          ],
+          "finalCodaLength": 1
+        },
+        "word": "hersamplit"
+      }
+    },
+    "controls": "cfea17ff6ecbf8fe6c6dcc27a4eff4fd5a85c4cdee651b0d85ff45edae54cf32"
+  },
+  {
+    "seed": 1304238451,
+    "counts": {
+      "draw internal": {
+        "n": 3631,
+        "lengths": {
+          "0": 31,
+          "1": 2612,
+          "2": 841,
+          "3": 121,
+          "4": 25,
+          "5": 1
+        },
+        "unseen": 20,
+        "echo": 254
+      },
+      "draw final": {
+        "n": 2578,
+        "lengths": {
+          "0": 36,
+          "1": 2022,
+          "2": 485,
+          "3": 32,
+          "4": 3
+        },
+        "unseen": 13,
+        "echo": 282
+      },
+      "lex internal": {
+        "n": 3631,
+        "lengths": {
+          "0": 14,
+          "1": 2629,
+          "2": 841,
+          "3": 121,
+          "4": 25,
+          "5": 1
+        },
+        "unseen": 257,
+        "echo": 277
+      },
+      "lex final": {
+        "n": 2578,
+        "lengths": {
+          "0": 13,
+          "1": 2045,
+          "2": 485,
+          "3": 32,
+          "4": 3
+        },
+        "unseen": 187,
+        "echo": 200
+      },
+      "surface internal": {
+        "n": 3631,
+        "lengths": {
+          "0": 14,
+          "1": 2629,
+          "2": 841,
+          "3": 121,
+          "4": 25,
+          "5": 1
+        },
+        "unseen": 277,
+        "echo": 292
+      },
+      "surface final": {
+        "n": 2578,
+        "lengths": {
+          "0": 13,
+          "1": 2045,
+          "2": 485,
+          "3": 32,
+          "4": 3
+        },
+        "unseen": 222,
+        "echo": 296
+      }
+    },
+    "examples": {
+      "internal": {
+        "seed": 1304238451,
+        "i": 39,
+        "window": "\u0251 m p l \u0259",
+        "lengths": {
+          "initialOnsetLength": 1,
+          "interludeLengths": [
+            3,
+            1
+          ],
+          "finalCodaLength": 1
+        },
+        "word": "momplesal"
+      },
+      "final": {
+        "seed": 1304238451,
+        "i": 96,
+        "window": "\u026a m p l \u0259",
+        "lengths": {
+          "initialOnsetLength": 1,
+          "interludeLengths": [
+            1,
+            3
+          ],
+          "finalCodaLength": 1
+        },
+        "word": "pursimplan"
+      }
+    },
+    "controls": "28ffb871d6f2db8d155eb36361354d2cd13bf8002e4f0a3c8a1d6071a2f67909"
+  },
+  {
+    "seed": 1696751198,
+    "counts": {
+      "draw internal": {
+        "n": 3768,
+        "lengths": {
+          "0": 29,
+          "1": 2707,
+          "2": 877,
+          "3": 126,
+          "4": 29
+        },
+        "unseen": 16,
+        "echo": 236
+      },
+      "draw final": {
+        "n": 2599,
+        "lengths": {
+          "0": 31,
+          "1": 2059,
+          "2": 480,
+          "3": 27,
+          "4": 2
+        },
+        "unseen": 9,
+        "echo": 260
+      },
+      "lex internal": {
+        "n": 3768,
+        "lengths": {
+          "0": 15,
+          "1": 2721,
+          "2": 877,
+          "3": 126,
+          "4": 29
+        },
+        "unseen": 253,
+        "echo": 276
+      },
+      "lex final": {
+        "n": 2599,
+        "lengths": {
+          "0": 7,
+          "1": 2083,
+          "2": 480,
+          "3": 27,
+          "4": 2
+        },
+        "unseen": 179,
+        "echo": 199
+      },
+      "surface internal": {
+        "n": 3768,
+        "lengths": {
+          "0": 15,
+          "1": 2721,
+          "2": 877,
+          "3": 126,
+          "4": 29
+        },
+        "unseen": 275,
+        "echo": 278
+      },
+      "surface final": {
+        "n": 2599,
+        "lengths": {
+          "0": 7,
+          "1": 2083,
+          "2": 480,
+          "3": 27,
+          "4": 2
+        },
+        "unseen": 210,
+        "echo": 269
+      }
+    },
+    "examples": {
+      "internal": {
+        "seed": 1696751198,
+        "i": 6,
+        "window": "\u028a t s t \u025b",
+        "lengths": {
+          "initialOnsetLength": 1,
+          "interludeLengths": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "finalCodaLength": 1
+        },
+        "word": "butsterubisal"
+      },
+      "final": {
+        "seed": 1696751198,
+        "i": 70,
+        "window": "\u0259 m p l e\u026a",
+        "lengths": {
+          "initialOnsetLength": 1,
+          "interludeLengths": [
+            1,
+            3
+          ],
+          "finalCodaLength": 1
+        },
+        "word": "lulimplat"
+      }
+    },
+    "controls": "01f6e978e5defbca030e39f2274eec9b97196c9231be8a0c01f80ae9643e2fa3"
+  },
+  {
+    "seed": 1498885173,
+    "counts": {
+      "draw internal": {
+        "n": 3599,
+        "lengths": {
+          "0": 42,
+          "1": 2551,
+          "2": 865,
+          "3": 121,
+          "4": 20
+        },
+        "unseen": 22,
+        "echo": 264
+      },
+      "draw final": {
+        "n": 2536,
+        "lengths": {
+          "0": 30,
+          "1": 1998,
+          "2": 484,
+          "3": 24
+        },
+        "unseen": 6,
+        "echo": 274
+      },
+      "lex internal": {
+        "n": 3599,
+        "lengths": {
+          "0": 15,
+          "1": 2578,
+          "2": 865,
+          "3": 121,
+          "4": 20
+        },
+        "unseen": 240,
+        "echo": 281
+      },
+      "lex final": {
+        "n": 2536,
+        "lengths": {
+          "0": 6,
+          "1": 2022,
+          "2": 484,
+          "3": 24
+        },
+        "unseen": 176,
+        "echo": 204
+      },
+      "surface internal": {
+        "n": 3599,
+        "lengths": {
+          "0": 15,
+          "1": 2578,
+          "2": 865,
+          "3": 121,
+          "4": 20
+        },
+        "unseen": 278,
+        "echo": 284
+      },
+      "surface final": {
+        "n": 2536,
+        "lengths": {
+          "0": 6,
+          "1": 2022,
+          "2": 484,
+          "3": 24
+        },
+        "unseen": 193,
+        "echo": 274
+      }
+    },
+    "examples": {
+      "internal": {
+        "seed": 1498885173,
+        "i": 39,
+        "window": "\u00e6 \u014b g l i:",
+        "lengths": {
+          "initialOnsetLength": 0,
+          "interludeLengths": [
+            3,
+            2
+          ],
+          "finalCodaLength": 1
+        },
+        "word": "angleeplit"
+      },
+      "final": {
+        "seed": 1498885173,
+        "i": 901,
+        "window": "\u0251 m p l \u026a",
+        "lengths": {
+          "initialOnsetLength": 1,
+          "interludeLengths": [
+            2,
+            3
+          ],
+          "finalCodaLength": 0
+        },
+        "word": "saspahmply"
+      }
+    },
+    "controls": "36d9cc40b64748f6f2cc9c426c149bc1a939e1250ab1137c5bf6fa21a9708638"
+  }
+]

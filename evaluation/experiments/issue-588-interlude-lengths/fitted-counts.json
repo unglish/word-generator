@@ -1,0 +1,443 @@
+[
+  {
+    "seed": 2380207674,
+    "counts": {
+      "draw internal": {
+        "n": 3619,
+        "lengths": {
+          "0": 1,
+          "1": 2697,
+          "2": 774,
+          "3": 134,
+          "4": 13
+        },
+        "unseen": 796,
+        "echo": 397
+      },
+      "draw final": {
+        "n": 2531,
+        "lengths": {
+          "0": 1,
+          "1": 1795,
+          "2": 623,
+          "3": 103,
+          "4": 9
+        },
+        "unseen": 614,
+        "echo": 346
+      },
+      "lex internal": {
+        "n": 3619,
+        "lengths": {
+          "1": 2766,
+          "2": 788,
+          "3": 60,
+          "4": 5
+        },
+        "unseen": 804,
+        "echo": 302
+      },
+      "lex final": {
+        "n": 2531,
+        "lengths": {
+          "1": 1857,
+          "2": 614,
+          "3": 51,
+          "4": 9
+        },
+        "unseen": 539,
+        "echo": 257
+      },
+      "surface internal": {
+        "n": 3619,
+        "lengths": {
+          "1": 2766,
+          "2": 788,
+          "3": 60,
+          "4": 5
+        },
+        "unseen": 722,
+        "echo": 311
+      },
+      "surface final": {
+        "n": 2531,
+        "lengths": {
+          "1": 1857,
+          "2": 614,
+          "3": 51,
+          "4": 9
+        },
+        "unseen": 534,
+        "echo": 335
+      }
+    },
+    "examples": {
+      "internal": {
+        "seed": 2380207674,
+        "i": 22,
+        "window": "\u00e6 n z g r \u0259",
+        "word": "lansgreleap"
+      },
+      "final": {
+        "seed": 2380207674,
+        "i": 23,
+        "window": "\u0259 \u014b k m \u0259",
+        "word": "rindeizingon"
+      }
+    },
+    "controls": "0202fd22a2efd13ca7e562c5b57ae3956be8554d2734953722b564798a883031"
+  },
+  {
+    "seed": 772709128,
+    "counts": {
+      "draw internal": {
+        "n": 3589,
+        "lengths": {
+          "0": 4,
+          "1": 2649,
+          "2": 773,
+          "3": 149,
+          "4": 13,
+          "5": 1
+        },
+        "unseen": 827,
+        "echo": 391
+      },
+      "draw final": {
+        "n": 2525,
+        "lengths": {
+          "0": 2,
+          "1": 1764,
+          "2": 649,
+          "3": 99,
+          "4": 11
+        },
+        "unseen": 659,
+        "echo": 323
+      },
+      "lex internal": {
+        "n": 3589,
+        "lengths": {
+          "1": 2704,
+          "2": 803,
+          "3": 75,
+          "4": 6,
+          "5": 1
+        },
+        "unseen": 857,
+        "echo": 324
+      },
+      "lex final": {
+        "n": 2525,
+        "lengths": {
+          "1": 1829,
+          "2": 649,
+          "3": 39,
+          "4": 8
+        },
+        "unseen": 536,
+        "echo": 222
+      },
+      "surface internal": {
+        "n": 3589,
+        "lengths": {
+          "1": 2704,
+          "2": 803,
+          "3": 75,
+          "4": 6,
+          "5": 1
+        },
+        "unseen": 775,
+        "echo": 335
+      },
+      "surface final": {
+        "n": 2525,
+        "lengths": {
+          "1": 1829,
+          "2": 649,
+          "3": 39,
+          "4": 8
+        },
+        "unseen": 533,
+        "echo": 283
+      }
+    },
+    "examples": {
+      "internal": {
+        "seed": 772709128,
+        "i": 55,
+        "window": "\u0259 n t p \u026a",
+        "word": "panfigher"
+      },
+      "final": {
+        "seed": 772709128,
+        "i": 73,
+        "window": "e\u026a p f r e\u026a",
+        "word": "ranaihan"
+      }
+    },
+    "controls": "2bc2d348ee5c6ff3999704ee2842e27b2129501ea738f1c8266a663f42cf5adb"
+  },
+  {
+    "seed": 1304238451,
+    "counts": {
+      "draw internal": {
+        "n": 3631,
+        "lengths": {
+          "1": 2695,
+          "2": 793,
+          "3": 135,
+          "4": 8
+        },
+        "unseen": 776,
+        "echo": 388
+      },
+      "draw final": {
+        "n": 2578,
+        "lengths": {
+          "1": 1833,
+          "2": 641,
+          "3": 96,
+          "4": 8
+        },
+        "unseen": 632,
+        "echo": 310
+      },
+      "lex internal": {
+        "n": 3631,
+        "lengths": {
+          "1": 2751,
+          "2": 802,
+          "3": 72,
+          "4": 6
+        },
+        "unseen": 841,
+        "echo": 337
+      },
+      "lex final": {
+        "n": 2578,
+        "lengths": {
+          "1": 1896,
+          "2": 630,
+          "3": 44,
+          "4": 8
+        },
+        "unseen": 541,
+        "echo": 227
+      },
+      "surface internal": {
+        "n": 3631,
+        "lengths": {
+          "1": 2751,
+          "2": 802,
+          "3": 72,
+          "4": 6
+        },
+        "unseen": 766,
+        "echo": 337
+      },
+      "surface final": {
+        "n": 2578,
+        "lengths": {
+          "1": 1896,
+          "2": 630,
+          "3": 44,
+          "4": 8
+        },
+        "unseen": 533,
+        "echo": 316
+      }
+    },
+    "examples": {
+      "internal": {
+        "seed": 1304238451,
+        "i": 39,
+        "window": "\u026a n d l \u00e6",
+        "word": "bintampin"
+      },
+      "final": {
+        "seed": 1304238451,
+        "i": 94,
+        "window": "u z b l a\u026a",
+        "word": "calousblad"
+      }
+    },
+    "controls": "ddcf04f74bd926afb0e06ddc90bd1b9d1adf955d0a029a29637e4749c71b1247"
+  },
+  {
+    "seed": 1696751198,
+    "counts": {
+      "draw internal": {
+        "n": 3768,
+        "lengths": {
+          "0": 2,
+          "1": 2801,
+          "2": 810,
+          "3": 149,
+          "4": 6
+        },
+        "unseen": 820,
+        "echo": 428
+      },
+      "draw final": {
+        "n": 2599,
+        "lengths": {
+          "0": 3,
+          "1": 1841,
+          "2": 650,
+          "3": 94,
+          "4": 11
+        },
+        "unseen": 602,
+        "echo": 283
+      },
+      "lex internal": {
+        "n": 3768,
+        "lengths": {
+          "1": 2866,
+          "2": 824,
+          "3": 73,
+          "4": 5
+        },
+        "unseen": 855,
+        "echo": 344
+      },
+      "lex final": {
+        "n": 2599,
+        "lengths": {
+          "1": 1895,
+          "2": 656,
+          "3": 38,
+          "4": 10
+        },
+        "unseen": 515,
+        "echo": 198
+      },
+      "surface internal": {
+        "n": 3768,
+        "lengths": {
+          "1": 2866,
+          "2": 824,
+          "3": 73,
+          "4": 5
+        },
+        "unseen": 794,
+        "echo": 355
+      },
+      "surface final": {
+        "n": 2599,
+        "lengths": {
+          "1": 1895,
+          "2": 656,
+          "3": 38,
+          "4": 10
+        },
+        "unseen": 512,
+        "echo": 281
+      }
+    },
+    "examples": {
+      "internal": {
+        "seed": 1696751198,
+        "i": 6,
+        "window": "\u0259 n t f a\u026a",
+        "word": "kinkicanolyas"
+      },
+      "final": {
+        "seed": 1696751198,
+        "i": 365,
+        "window": "\u0259 n d l e\u026a",
+        "word": "antailutontas"
+      }
+    },
+    "controls": "8f8a8ebaf1f0af4297781e71638118a023feb00b2ce8facd75ce8b81cd1a9534"
+  },
+  {
+    "seed": 1498885173,
+    "counts": {
+      "draw internal": {
+        "n": 3599,
+        "lengths": {
+          "0": 2,
+          "1": 2664,
+          "2": 783,
+          "3": 144,
+          "4": 6
+        },
+        "unseen": 787,
+        "echo": 443
+      },
+      "draw final": {
+        "n": 2536,
+        "lengths": {
+          "0": 5,
+          "1": 1789,
+          "2": 615,
+          "3": 114,
+          "4": 13
+        },
+        "unseen": 618,
+        "echo": 285
+      },
+      "lex internal": {
+        "n": 3599,
+        "lengths": {
+          "1": 2727,
+          "2": 805,
+          "3": 63,
+          "4": 4
+        },
+        "unseen": 814,
+        "echo": 353
+      },
+      "lex final": {
+        "n": 2536,
+        "lengths": {
+          "1": 1859,
+          "2": 612,
+          "3": 57,
+          "4": 8
+        },
+        "unseen": 531,
+        "echo": 192
+      },
+      "surface internal": {
+        "n": 3599,
+        "lengths": {
+          "1": 2727,
+          "2": 805,
+          "3": 63,
+          "4": 4
+        },
+        "unseen": 741,
+        "echo": 359
+      },
+      "surface final": {
+        "n": 2536,
+        "lengths": {
+          "1": 1859,
+          "2": 612,
+          "3": 57,
+          "4": 8
+        },
+        "unseen": 511,
+        "echo": 268
+      }
+    },
+    "examples": {
+      "internal": {
+        "seed": 1498885173,
+        "i": 39,
+        "window": "\u0259 n t r \u0259",
+        "word": "eantrantill"
+      },
+      "final": {
+        "seed": 1498885173,
+        "i": 71,
+        "window": "\u026a n z m \u025b",
+        "word": "irincen"
+      }
+    },
+    "controls": "cb833b6cff74b84b462110a6474eb6837789050b5d98ede59dd7d22ff8a3f9bd"
+  }
+]
