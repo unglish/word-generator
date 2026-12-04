@@ -195,10 +195,8 @@ function tweakConsonantPlanToBudget(
   const syllableCount = adjusted.length;
   const canAdjustOnset = (index: number) => index !== 0 || initialOnsetLength === undefined;
   const canAdjustCoda = (index: number) => index !== syllableCount - 1 || finalCodaLength === undefined;
-  const maxOnset =
-    maxOnsetOf(rt.limits);
-  const maxCoda =
-    maxCodaOf(rt.limits);
+  const maxOnset = maxOnsetOf(rt.limits);
+  const maxCoda = maxCodaOf(rt.limits);
   const createsHiatus = (
     index: number,
     position: "onset" | "coda",
@@ -341,10 +339,8 @@ export function distributePhonemes(
   rand: RNG,
   edges: RootEdgeLengths,
 ): SyllableShapePlan[] {
-  const maxOnset =
-    maxOnsetOf(rt.limits);
-  const maxCoda =
-    maxCodaOf(rt.limits);
+  const maxOnset = maxOnsetOf(rt.limits);
+  const maxCoda = maxCodaOf(rt.limits);
   const maxConsonants = syllableCount * (maxOnset + maxCoda);
 
   const rawTargetConsonants = targetPhonemes - syllableCount;

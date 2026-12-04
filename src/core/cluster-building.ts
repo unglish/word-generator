@@ -2,8 +2,9 @@
  * Shared cluster building and legality (#555 S2 / X1 D1).
  *
  * Used by the legacy-weighted engine, the fitted engines' cluster legality and
- * root-final coda checks. Morphology uses {@link isBannedWordFinalCoda} instead
- * of reading engine cluster weights.
+ * root-final coda checks. Morphology checks hard bans through
+ * {@link matchesClusterBan} and {@link hardBanSetFor}; it does not read engine
+ * cluster weights.
  */
 import { getPhonemePositionWeight, type Phoneme, type ClusterContext } from "../types.js";
 import getWeightedOption from "../utils/getWeightedOption.js";

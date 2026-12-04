@@ -26,6 +26,8 @@ export default tseslint.config(
     // Root engines are built from their own configs. Only the registry's
     // language adapters translate a LanguageConfig into an engine config.
     // Inline import("…").LanguageConfig types are not caught here.
+    // pronounce.ts and phonotactic-tables.ts are also imported by engines but
+    // still read English phonemes and LanguageConfig; #594 step 2 moves them.
     files: [
       "src/core/engines/**/*.ts",
       "src/core/legacy-weighted.ts",
@@ -35,6 +37,16 @@ export default tseslint.config(
       "src/core/cluster-building.ts",
       "src/core/root-final-codas.ts",
       "src/core/repair.ts",
+      "src/core/junction.ts",
+      "src/core/nucleus-repair.ts",
+      "src/core/stress-repair.ts",
+      "src/core/segment-selection.ts",
+      "src/core/coda-shape.ts",
+      "src/core/nucleus-position.ts",
+      "src/core/rime-compatibility.ts",
+      "src/core/root-repetition.ts",
+      "src/core/stage-streams.ts",
+      "src/core/trace.ts",
     ],
     ignores: [
       "src/core/engines/language-adapters.ts",

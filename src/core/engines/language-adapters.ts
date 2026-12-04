@@ -19,7 +19,7 @@ import type { JointRimeOnsetConfig } from "./joint-rime-onset.js";
 import type { LegacyWeightedConfig } from "./legacy-weighted-factory.js";
 
 /** The phonotactics a language config describes. */
-export function rootPhonotacticsFromLanguage(config: LanguageConfig): RootPhonotactics {
+function rootPhonotacticsFromLanguage(config: LanguageConfig): RootPhonotactics {
   return {
     phonemes: config.phonemes,
     phonemeMaps: config.phonemeMaps,

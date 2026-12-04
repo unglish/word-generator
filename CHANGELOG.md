@@ -15,7 +15,8 @@
   that changes a phoneme's manner of articulation can now get different words
   from this engine. So can a config that leaves none of the engine's fitted
   onsets usable, where it falls back to an onset outside the bundled list.
-  Adding a sound to the English inventory does not change output.
+  Adding a sound to the English inventory gives the same words as it did
+  before this change.
 
 ### Removed
 
