@@ -19,9 +19,10 @@ import { distributePhonemes, type RootShapeWeights } from "../shape-planner.js";
 import {
   repetitionForMode,
   rootRules,
-  type RootEngine,
+  type SyllableRootEngine,
   type RootPhonology,
   type RootRulesConfig,
+  type RootRules,
 } from "../root-engine.js";
 import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
 import type { BoundaryDropPolicy } from "../segment-boundaries.js";
@@ -78,8 +79,8 @@ type RimesByNucleus = Map<string, CodaChoices>;
 
 /** Resolve table outcomes once, using the configured inventory and mode-specific final codas. */
 export function prepareRimes(
-  rules: FittedRules,
-  config: JointRimeOnsetConfig,
+  rules: RootRules,
+  config: Pick<JointRimeOnsetConfig, "model" | "rootFinalCodas">,
   pos: FittedPos,
   mode: GenerationMode,
 ) {
@@ -133,7 +134,7 @@ export function drawCodaForNucleus(
 }
 
 /** Build a joint-rime-onset root engine from its config and the shared phonology. */
-export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonology: RootPhonology): RootEngine {
+export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonology: RootPhonology): SyllableRootEngine {
   const rules: FittedRules = { ...rootRules(config, phonology), boundaryDrops: config.boundaryDrops };
   const fitted = config.model;
   const classes = rules.tables.phonemeBySound;

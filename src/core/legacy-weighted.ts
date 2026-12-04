@@ -33,7 +33,7 @@ import {
   engineWordContext,
   repetitionForMode,
   type RootBuildInput,
-  type RootEngine,
+  type SyllableRootEngine,
   type RootRules,
 } from "./root-engine.js";
 import { distributePhonemes, type ShapePlannerRuntime } from "./shape-planner.js";
@@ -495,7 +495,7 @@ export function legacyWeightedEngine(
   rt: LegacySelectionRuntime,
   planner: ShapePlannerRuntime,
   rules: RootRules,
-): RootEngine {
+): SyllableRootEngine {
   const rootFinalCodas: Partial<Record<GenerationMode, FinalCodasByNucleus>> = {};
   for (const mode of ["text", "lexicon"] as const) {
     const profile = rt.generationWeights.codaLength.rootFinalByMode?.[mode];

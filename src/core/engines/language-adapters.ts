@@ -60,9 +60,9 @@ export function legacyWeightedConfigFromLanguage(config: LanguageConfig): Legacy
   };
 }
 
-/** The joint-rime-onset config a language config describes. The fitted model is the bundled English one. */
-export function jointRimeOnsetConfigFromLanguage(config: LanguageConfig): JointRimeOnsetConfig {
-  const { onsetLength, codaLength, boundaryPolicy } = config.generationWeights;
+/** Root rules and fitted English edge distributions used by both English sampling strategies. */
+export function fittedEdgeConfigFromLanguage(config: LanguageConfig) {
+  const { onsetLength, codaLength } = config.generationWeights;
   const rootFinalCodas: Partial<Record<GenerationMode, Readonly<Record<string, number>>>> = {};
   for (const [mode, profile] of Object.entries(codaLength.rootFinalByMode ?? {})) {
     if (profile) rootFinalCodas[mode as GenerationMode] = profile.counts;
@@ -76,8 +76,11 @@ export function jointRimeOnsetConfigFromLanguage(config: LanguageConfig): JointR
       planGuardProbability: config.hiatusPolicy?.planGuardProbability,
     },
     rootFinalCodas,
-    boundaryDrops: boundaryPolicy,
     glideAfterOpenSyllable: config.hiatusPolicy?.postVowelGlideMultiplier !== 0,
     hiatusBridges: config.hiatusPolicy?.fallbackBridgeOnsets ?? defaultFallbackBridgeOnsets(),
   };
+}
+
+export function jointRimeOnsetConfigFromLanguage(config: LanguageConfig): JointRimeOnsetConfig {
+  return { ...fittedEdgeConfigFromLanguage(config), boundaryDrops: config.generationWeights.boundaryPolicy };
 }

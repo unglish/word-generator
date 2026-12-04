@@ -7,7 +7,8 @@ import {
   excludedAfterOnset, isNucleusCompatibleWithCoda, isNucleusCompatibleWithFollowingOnset,
   isNucleusCompatibleWithOnset,
 } from "../rime-compatibility.js";
-import type { VarietyRules } from "../root-engine.js";
+import type { SoundFirstConfig } from "./sound-first.js";
+import type { RootRules } from "../root-engine.js";
 import { matchingCodaPenalty, weightMatchingCoda } from "../root-repetition.js";
 import { fittedClusterAccept } from "./fitted-cluster-legality.js";
 import { resolveCluster } from "./fitted-common.js";
@@ -50,17 +51,17 @@ function conditionOnDestination<T extends { outcome: string | number; internal: 
   return choices.map(([window, weight]) => [window, window[destination] + priorScale * weight]);
 }
 
-export function prepareWindows(rules: VarietyRules, transitions: readonly SoundFirstTransition[], auditedOnsets: ReadonlySet<string>) {
+export function prepareWindows(rules: RootRules, config: Pick<SoundFirstConfig, "bannedJoins" | "glideAfterOpenSyllable">, transitions: readonly SoundFirstTransition[], auditedOnsets: ReadonlySet<string>) {
   const { tables } = rules;
   const rimes = rules.nucleusRepair.rimes;
   const nuclei = new Map(tables.positionPhonemes.nucleus.map(phone => [phone.sound, phone]));
   const legalOnset = fittedClusterAccept(tables, "onset", false);
   const legalCoda = fittedClusterAccept(tables, "coda", false);
-  const maxCoda = tables.clusterLimits?.maxCoda ?? tables.config.syllableStructure.maxCodaLength;
+  const maxCoda = tables.clusterLimits?.maxCoda ?? tables.maxCodaLength;
   const exact = new Map<string, Choices>();
   const pooled = new Map<number, Choices>();
   const runs = new Map<string, Pick<Window, "consonants" | "coda" | "onset"> | null>();
-  const preserve = tables.config.rootRepetition?.preserveCodaInitials;
+  const preserve = rules.rootRepetition?.preserveCodaInitials;
   const preserved = preserve && new Set(preserve);
 
   function resolveRun(run: readonly string[]) {
@@ -74,10 +75,10 @@ export function prepareWindows(rules: VarietyRules, transitions: readonly SoundF
       const last = coda.at(-1)?.sound;
       const first = onset[0]?.sound;
       const bannedJoin = last && first && (tables.bannedSet?.has(last + "|" + first)
-        || tables.config.clusterWeights?.boundary?.[last]?.[first] === 0);
+        || config.bannedJoins.has(last + "|" + first));
       const bannedGlide = !last && (first === "j" || first === "w")
-        && tables.config.hiatusPolicy?.postVowelGlideMultiplier === 0;
-      if (!bannedJoin && !bannedGlide && validateJunction(coda, onset, tables.config)) {
+        && !config.glideAfterOpenSyllable;
+      if (!bannedJoin && !bannedGlide && validateJunction(coda, onset, tables)) {
         resolved = { consonants: [...coda, ...onset], coda, onset };
       }
     }

@@ -16,7 +16,7 @@ import {
 import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
 import {
   rootRules,
-  type RootEngine,
+  type SyllableRootEngine,
   type RootPhonology,
   type RootRules,
   type RootRulesConfig,
@@ -90,7 +90,7 @@ export function buildLegacySelectionRuntime(
 }
 
 /** Build a legacy-weighted root engine from its config and the shared phonology. */
-export function createLegacyWeightedEngine(config: LegacyWeightedConfig, phonology: RootPhonology): RootEngine {
+export function createLegacyWeightedEngine(config: LegacyWeightedConfig, phonology: RootPhonology): SyllableRootEngine {
   const rules: RootRules = rootRules(config, phonology);
   const runtime = buildLegacySelectionRuntime(config, phonology);
   const { onsetLength, codaLength } = config.generationWeights;

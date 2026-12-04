@@ -13,7 +13,7 @@ export interface SoundFirstTransition {
   readonly finalWeight: number;
 }
 
-interface SoundFirstTables {
+export interface SoundFirstTables {
   readonly auditedOnsets: ReadonlySet<string>;
   readonly transitions: readonly SoundFirstTransition[];
 }

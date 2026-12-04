@@ -64,11 +64,10 @@ import {
   type StreamContext, type StreamKey,
 } from "./stage-streams.js";
 import type { PhonotacticTables } from "./phonotactic-tables.js";
-import { repetitionForMode, type RootEngine } from "./root-engine.js";
+import { repetitionForMode, type RootBuildInput, type RootEngine, type RootTargets } from "./root-engine.js";
 import {
   sampleRootFinalCodaLength,
   sampleRootInitialOnsetLength,
-  type RootEdgeLengths,
   type RootEdgePolicy,
 } from "./shape-planner.js";
 import { createRootEngineFromLanguage } from "./engines/registry.js";
@@ -640,9 +639,7 @@ function runPipeline(
     if (context.trace) context.trace.interludePlan = plan;
     context.word.syllables = engine.buildFromInterludes(plan, input);
   } else {
-    const plans = engine.planShape
-      ? [...engine.planShape(targets, rand)]
-      : distributePhonemes(rt, targets.phonemes, targets.syllables, rand, targets.edges);
+    const plans = [...engine.planShape(targets, rand)];
     if (plans.length !== context.syllableCount) {
       throw new Error(`Top-down syllable plan mismatch: expected ${context.syllableCount}, got ${plans.length}`);
     }

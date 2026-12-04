@@ -1,7 +1,7 @@
 import getWeightedOption from "../../utils/getWeightedOption.js";
 import type { RNG } from "../../utils/random.js";
-import type { InterludePlan, RootTargets, VarietyRules } from "../root-engine.js";
-import { distributePhonemes } from "../shape-planner.js";
+import type { InterludePlan, RootTargets } from "../root-engine.js";
+import { distributePhonemes, type ShapePlannerRuntime } from "../shape-planner.js";
 import type { FittedEngineTables, FittedWeightedOutcome } from "./fitted-data.js";
 
 type LengthWeights = [number, number][];
@@ -35,13 +35,12 @@ function suffixWeights(slots: LengthWeights[]): Map<number, number>[] {
 }
 
 /** Condition whole interlude and edge lengths on the word's consonant budget. */
-export function makeInterludePlanner(rules: VarietyRules, fitted: FittedEngineTables,
+export function makeInterludePlanner(planner: ShapePlannerRuntime, fitted: FittedEngineTables,
   interludes: { pooled: LengthWeights; internal: LengthWeights; final: LengthWeights },
 ) {
-  const { tables } = rules;
-  const limits = tables.config.syllableStructure;
-  const initial = edgeLengths(fitted.onsetByPos.init, tables.clusterLimits?.maxOnset ?? limits.maxOnsetLength);
-  const final = edgeLengths(fitted.codaByPos.final, tables.clusterLimits?.maxCoda ?? limits.maxCodaLength);
+  const { limits } = planner;
+  const initial = edgeLengths(fitted.onsetByPos.init, limits.clusterLimits?.maxOnset ?? limits.maxOnsetLength);
+  const final = edgeLengths(fitted.codaByPos.final, limits.clusterLimits?.maxCoda ?? limits.maxCodaLength);
   const cache = new Map<string, { slots: LengthWeights[]; suffix: Map<number, number>[] }>();
 
   return (targets: RootTargets, rand: RNG): InterludePlan => {
@@ -49,7 +48,7 @@ export function makeInterludePlanner(rules: VarietyRules, fitted: FittedEngineTa
     if (targets.syllables === 1) {
       // The entire monosyllable consists of root edges. Keep this control
       // identical to the fitted engine, including its staged random draws.
-      const [edge] = distributePhonemes(tables, targets.phonemes, 1, rand, targets.edges);
+      const [edge] = distributePhonemes(planner, targets.phonemes, 1, rand, targets.edges);
       return { initialOnsetLength: edge.onsetLength, interludeLengths: [], finalCodaLength: edge.codaLength };
     }
     const key = [targets.syllables, initialOnsetLength, finalCodaLength].join("/");

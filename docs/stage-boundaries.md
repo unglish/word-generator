@@ -10,11 +10,11 @@ config now selects `joint-rime-onset`. Refs
 > `RootPhonology` the engine and the pipeline share. When `createGenerator`
 > selects an engine by id, the registry definition's `configFromLanguage`
 > translates the rest once into the engine's own config
-> (`JointRimeOnsetConfig`, `LegacyWeightedConfig`): repairs, repetition,
+> (`JointRimeOnsetConfig`, `LegacyWeightedConfig`, or the opt-in `SoundFirstConfig`): repairs, repetition,
 > shape weights, bridges and drops. The engine is built as
-> `create(engineConfig, phonology)` and reads nothing else. `planShape` is
-> required, so the pipeline no longer plans shapes from language-config
-> weights. The pipeline keeps its own settings for root targets, morphology
+> `create(engineConfig, phonology)` and reads nothing else. Syllable engines implement `planShape`. Sound-first implements
+> `planInterludes` and uses its configured vowel windows and audited onsets
+> to derive boundaries. The pipeline keeps its own settings for root targets, morphology
 > and spelling and never reads an engine config. #594 tracks splitting the
 > config into sections with one owner each. Code references below are from
 > the original decision and may be out of date.
