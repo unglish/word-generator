@@ -1,7 +1,12 @@
 /**
  * Shared helpers for #555 E3 fitted root engines.
  */
-import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
+import type { RootRepetitionPolicy } from "../../config/language.js";
+import { prepareRootFinalCodas } from "../root-final-codas.js";
+import { matchingCodaPenalty, weightMatchingCoda } from "../root-repetition.js";
+import type { RootShapeWeights } from "../shape-planner.js";
+import { fittedClusterAccept } from "./fitted-cluster-legality.js";
+import type { GenerationMode, Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
 import { adjustBoundary, type BoundaryDropPolicy } from "../segment-boundaries.js";
 import { runRootRepairs } from "../repair.js";
 import { applyStress } from "../pronounce.js";
@@ -16,6 +21,7 @@ import {
   repetitionForMode,
   type RootBuildInput,
   type RootRules,
+  type RootRulesConfig,
 } from "../root-engine.js";
 import { noDraws } from "../stage-streams.js";
 import { traceStage } from "../trace.js";
@@ -39,6 +45,83 @@ import {
   type FittedPos,
   type FittedWeightedOutcome,
 } from "./fitted-data.js";
+
+/** Root rules and edge distributions shared by the fitted English samplers. */
+export interface FittedEdgeConfig extends RootRulesConfig {
+  /** Fitted onset, onset→nucleus and joint-rime distributions. */
+  model: FittedEngineTables;
+  /** Weights for the shared shape planner. */
+  shape: RootShapeWeights;
+  /**
+   * Audited root-final coda counts by mode, keyed by comma-joined sounds.
+   * A mode with counts draws final codas from them instead of checking each
+   * fitted rime against the cluster limits.
+   */
+  rootFinalCodas?: Partial<Record<GenerationMode, Readonly<Record<string, number>>>>;
+  /** Whether /j/ or /w/ may open a syllable after an open syllable. */
+  glideAfterOpenSyllable: boolean;
+  /** Onsets that may bridge a vowel hiatus, with weights. */
+  hiatusBridges: readonly (readonly [string, number])[];
+}
+
+type CodaChoices = [Phoneme[], number][];
+type RimesByNucleus = Map<string, CodaChoices>;
+
+/** Resolve table outcomes once, using the configured inventory and mode-specific final codas. */
+export function prepareRimes(
+  rules: RootRules,
+  config: Pick<FittedEdgeConfig, "model" | "rootFinalCodas">,
+  pos: FittedPos,
+  mode: GenerationMode,
+) {
+  const tables = rules.tables;
+  const final = pos === "final" || pos === "mono";
+  const counts = final && config.rootFinalCodas?.[mode];
+  const audit = counts ? prepareRootFinalCodas(tables, counts) : undefined;
+  const legalCluster = fittedClusterAccept(tables, "coda", final);
+  const byNucleus: RimesByNucleus = new Map();
+  for (const row of pickRimeRows(config.model, pos)) {
+    const [nucleus, ...tail] = row.outcome.split(" ");
+    const coda = tail.length && audit
+      ? audit.get(nucleus)?.get(tail.length)
+        ?.find(([listed]) => listed.every((phone, i) => phone.sound === tail[i]))?.[0]
+      : resolveCluster(tail.join(" "), tables.positionPhonemes.coda);
+    if (!coda || (!audit && !legalCluster(coda))) continue;
+    const entries = byNucleus.get(nucleus) ?? [];
+    entries.push([coda, row.weight]);
+    byNucleus.set(nucleus, entries);
+  }
+  return { byNucleus, audit };
+}
+
+export function drawCodaForNucleus(
+  rimes: ReturnType<typeof prepareRimes>,
+  onset: Phoneme[],
+  nucleus: Phoneme[],
+  length: number,
+  accept: (coda: Phoneme[]) => boolean,
+  repetition: RootRepetitionPolicy | undefined,
+  preserved: ReadonlySet<string> | undefined,
+  rand: RNG,
+): Phoneme[] {
+  const vowel = nucleus[0].sound;
+  const fitted = rimes.byNucleus.get(vowel) ?? [];
+  let choices = fitted.filter(([coda]) => coda.length === length && accept(coda));
+  if (!choices.length && length === 0 && accept([])) return [];
+  if (!choices.length && rimes.audit) {
+    // A custom corpus can license codas absent from the fitted training table.
+    const listed = rimes.audit.get(vowel);
+    choices = (listed?.get(length) ?? listed?.get(1) ?? []).filter(([coda]) => accept(coda));
+  }
+  if (!choices.length) choices = fitted.filter(([coda]) => accept(coda));
+  if (!choices.length) {
+    if (accept([])) return [];
+    throw new Error("Fitted engine: no coda satisfies variety constraints.");
+  }
+  const penalty = matchingCodaPenalty(repetition, onset);
+  if (penalty) choices = weightMatchingCoda(choices, coda => coda[0]?.sound ?? "", penalty, preserved);
+  return getWeightedOption(choices, rand).slice();
+}
 
 /**
  * Diagnostic: exact contexts with fewer than this many observations are "sparse"
@@ -180,6 +263,13 @@ export function clusterHardBanAccept(
       bans,
       allowances,
     );
+}
+
+/** Apply whole-cluster bans as well as the progressive fitted cluster checks. */
+export function fittedClusterAllowed(rules: RootRules, position: "onset" | "coda", atEdge: boolean) {
+  const hardAllowed = clusterHardBanAccept(rules, position, position === "coda" && atEdge);
+  const shapeAllowed = fittedClusterAccept(rules.tables, position, atEdge);
+  return (phones: Phoneme[]) => hardAllowed(phones) && shapeAllowed(phones);
 }
 
 /** Filter onset draws against variety hard bans (weights + explicit lists). */
@@ -394,7 +484,7 @@ export function lastPhoneSound(syllable: Syllable): string {
 
 export function finishLexicalRoot(
   word: { syllables: Syllable[]; pronunciation: string; written: { clean: string; hyphenated: string } },
-  plans: readonly SyllableShapePlan[],
+  plans: readonly SyllableShapePlan[] | undefined,
   input: RootBuildInput,
   rules: RootRules,
   engineLabel: string,

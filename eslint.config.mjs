@@ -74,6 +74,16 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/core/engines/**/*.ts"],
+    ignores: ["src/core/engines/builtin.ts", "src/core/engines/sound-first.ts", "**/*.test.ts"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [{
+        group: ["**/registry.js", "**/language-adapters.js"],
+        message: "Only engine registration modules connect factories to the language adapters and registry.",
+      }] }],
+    },
+  },
+  {
     files: ["**/*.test.ts", "**/*.spec.ts"],
     plugins: { local: { rules: { "no-branch-assertion": noBranchAssertion } } },
     rules: { "local/no-branch-assertion": "error" },

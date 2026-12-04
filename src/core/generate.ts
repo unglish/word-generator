@@ -7,7 +7,6 @@ import {
   Word,
   LexicalForm,
   Syllable,
-  SyllableShapePlan,
   GenerationMode,
 } from "../types.js";
 import { type RNG, createSeededRng, createDefaultRng } from "../utils/random.js";
@@ -65,11 +64,10 @@ import {
   type StreamContext, type StreamKey,
 } from "./stage-streams.js";
 import type { PhonotacticTables } from "./phonotactic-tables.js";
-import { repetitionForMode, type RootEngine } from "./root-engine.js";
+import { repetitionForMode, type RootBuildInput, type RootEngine, type RootTargets } from "./root-engine.js";
 import {
   sampleRootFinalCodaLength,
   sampleRootInitialOnsetLength,
-  type RootEdgeLengths,
   type RootEdgePolicy,
 } from "./shape-planner.js";
 import { createRootEngineFromLanguage } from "./engines/registry.js";
@@ -143,17 +141,12 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   };
 }
 
-type PlannedRootContext = WordGenerationContext & {
-  targetPhonemeCount: number;
-  syllablePlans: SyllableShapePlan[];
-};
-
 /**
  * One root attempt's context. Its stage streams travel with it, so every stage
  * of the attempt, including the finishing stages of a selected attempt, binds
  * that attempt's streams with {@link inStage}.
  */
-type AttemptContext = PlannedRootContext & StreamContext;
+type AttemptContext = WordGenerationContext & StreamContext & { targetPhonemeCount: number };
 
 // ---------------------------------------------------------------------------
 // Public API
@@ -564,8 +557,6 @@ function generateOneWord(
   };
   const selection = chooseRootAttempt(ROOT_ATTEMPT_CRITERIA, targetPhonemeCountRoot, (attempt) => {
     const streams = wordStreams.attempt(attempt);
-    // Shape planning runs before the attempt has a context, so it takes its stream directly.
-    const syllablePlans = [...rt.rootEngine.planShape(rootTargets, streams("plan_shape"))];
     const traceCollector = enableTrace ? new TraceCollector() : undefined;
     if (traceCollector && morphPlan) {
       traceCollector.morphologyTrace = {
@@ -587,10 +578,9 @@ function generateOneWord(
       currSyllableIndex: 0,
       rootRepetition,
       targetPhonemeCount: targetPhonemeCountRoot,
-      syllablePlans,
       trace: traceCollector,
     };
-    runPipeline(rt, context, mode, affixPlan, () => wordStreams.freshWord("engine_word"), edges);
+    runPipeline(rt, context, mode, affixPlan, () => wordStreams.freshWord("engine_word"), rootTargets);
     return {
       context,
       lengths: { syllables: context.word.syllables.length, phonemes: countPhonemes(context.word.syllables) },
@@ -629,24 +619,33 @@ function runPipeline(
   mode: GenerationMode,
   affixes: NonBareMorphologyPlan | undefined,
   wordStream: () => RNG,
-  edges: RootEdgeLengths,
+  targets: RootTargets,
 ): void {
-  const plans = context.syllablePlans;
-  if (plans.length !== context.syllableCount) {
-    throw new Error(`Top-down syllable plan mismatch: expected ${context.syllableCount}, got ${plans.length}`);
-  }
-  context.word.syllables = rt.rootEngine.buildRoot(plans, {
+  const input: RootBuildInput = {
     mode,
-    targets: {
-      syllables: context.syllableCount,
-      phonemes: context.targetPhonemeCount,
-      edges,
-    },
+    targets,
     affixes,
     streams: context.streams,
     wordStream,
     trace: context.trace,
-  });
+  };
+  const engine = rt.rootEngine;
+  const rand = context.streams("plan_shape");
+  if ("planInterludes" in engine) {
+    const plan = engine.planInterludes(targets, rand);
+    if (plan.interludeLengths.length !== targets.syllables - 1) {
+      throw new Error("Interlude count must match the gaps between nuclei");
+    }
+    if (context.trace) context.trace.interludePlan = plan;
+    context.word.syllables = engine.buildFromInterludes(plan, input);
+  } else {
+    const plans = [...engine.planShape(targets, rand)];
+    if (plans.length !== context.syllableCount) {
+      throw new Error(`Top-down syllable plan mismatch: expected ${context.syllableCount}, got ${plans.length}`);
+    }
+    context.syllablePlans = plans;
+    context.word.syllables = engine.buildRoot(plans, input);
+  }
   context.currSyllableIndex = context.word.syllables.length;
 }
 
