@@ -194,6 +194,17 @@ for (const offset of real.edits[0].output.keys()) {
   mixed.unresolvedCells = mixed.cells.filter(live => live.origin.kind === "rewrite").length;
   corruptions.push([`missing license on cell ${offset + 1}`, mixed]);
 }
+const wrongCertificate = structuredClone(real);
+const secondCell = wrongCertificate.edits[0].output[1];
+const finalCell = wrongCertificate.cells.find(cell => cell.id === secondCell.id);
+assert.ok(secondCell.origin.kind === "licensed" && finalCell);
+assert.deepEqual(finalCell, secondCell);
+assert.equal(wrongCertificate.certificates!.length, 1);
+assert.equal(secondCell.origin.certificateId, 0);
+secondCell.origin = { ...secondCell.origin, certificateId: 1 };
+finalCell.origin = secondCell.origin;
+corruptions.push(["nonexistent certificate on cell 2", wrongCertificate]);
+
 const verifyEnglish = createBaseSpellingEvidenceVerifier(englishConfig);
 for (const [label, candidate] of corruptions) {
   checked++;
