@@ -5,7 +5,8 @@
 ### Changed
 
 - Each shipped root engine is built from its own engine config, translated
-  once from the generator's language config. A generator has one config:
+  once from the generator's language config, plus legality tables and stress
+  rules built once and shared with the pipeline. A generator has one config:
   `createGenerator(config)` is unchanged, and engines still read root settings
   such as `rootRepairs` and `hiatusPolicy` from it. The fitted engine's onset
   classes now come from the config's own phoneme inventory instead of the

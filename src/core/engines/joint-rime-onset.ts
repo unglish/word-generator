@@ -17,13 +17,14 @@ import type { RNG } from "../../utils/random.js";
 import { repairVowelHiatus } from "../segment-boundaries.js";
 import { distributePhonemes, type RootShapeWeights } from "../shape-planner.js";
 import {
-  buildRootRules,
   repetitionForMode,
+  rootRules,
   type RootEngine,
+  type RootPhonology,
   type RootRulesConfig,
 } from "../root-engine.js";
 import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
-import { validateBoundaryDrops, type BoundaryDropPolicy } from "../segment-boundaries.js";
+import type { BoundaryDropPolicy } from "../segment-boundaries.js";
 import { traceStage } from "../trace.js";
 import {
   rimeTablePos,
@@ -42,21 +43,20 @@ import {
   pickNucleusRows,
   pickOnsetRows,
   pickRimeRows,
-  phonemeClassMap,
   resolveCluster,
   type FittedRules,
 } from "./fitted-common.js";
 
 export const JOINT_RIME_ONSET_ENGINE_ID = "joint-rime-onset";
 
-/** Complete config for the joint-rime-onset root engine. */
+/**
+ * The joint-rime-onset root engine's own settings. Legality, stress and the
+ * inventory that defines the model's onset classes come from the shared
+ * {@link RootPhonology}.
+ */
 export interface JointRimeOnsetConfig extends RootRulesConfig {
-  /** Name of this config. Metadata only. */
-  readonly name: string;
   /** Fitted onset, onset→nucleus and joint-rime distributions. */
   model: FittedEngineTables;
-  /** Inventory whose features define the model's onset classes for nucleus backoff. */
-  onsetClassInventory: readonly Phoneme[];
   /** Weights for the shared shape planner. */
   shape: RootShapeWeights;
   /**
@@ -132,12 +132,11 @@ function drawCodaForNucleus(
   return getWeightedOption(choices, rand).slice();
 }
 
-/** Build a joint-rime-onset root engine from its config. */
-export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig): RootEngine {
-  validateBoundaryDrops(config.boundaryDrops, "boundaryDrops");
-  const rules: FittedRules = { ...buildRootRules(config), boundaryDrops: config.boundaryDrops };
+/** Build a joint-rime-onset root engine from its config and the shared phonology. */
+export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonology: RootPhonology): RootEngine {
+  const rules: FittedRules = { ...rootRules(config, phonology), boundaryDrops: config.boundaryDrops };
   const fitted = config.model;
-  const classes = phonemeClassMap(config.onsetClassInventory);
+  const classes = rules.tables.phonemeBySound;
   const planner = {
     shape: config.shape,
     clusterLimits: rules.tables.clusterLimits,
@@ -157,13 +156,12 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig): RootEn
     if (!first || previous.coda.length) return true;
     return config.glideAfterOpenSyllable || (first !== "j" && first !== "w");
   }
-  const bridges = resolveWeightedPhonemes(config.hiatusBridges, config.phonotactics.phonemes, "hiatusBridges")
+  const bridges = resolveWeightedPhonemes(config.hiatusBridges, rules.tables.phonemeBySound)
     .filter(([phone]) => acceptMedialOnset([phone]));
   const preserve = config.rootRepetition?.preserveCodaInitials;
   const preserved = preserve && new Set(preserve);
   return {
     id: JOINT_RIME_ONSET_ENGINE_ID,
-    name: config.name,
     planShape(targets, rand) {
       return distributePhonemes(
         planner,

@@ -55,13 +55,8 @@ export interface FittedRules extends RootRules {
   boundaryDrops: BoundaryDropPolicy;
 }
 
-/** Phonemes by sound, for natural-class lookup. */
+/** Phonemes by sound whose features define a fitted model's natural classes. */
 export type PhonemeClassMap = ReadonlyMap<string, Phoneme>;
-
-/** Index the inventory whose features define a fitted model's natural classes. The last entry for a sound wins. */
-export function phonemeClassMap(inventory: readonly Phoneme[]): PhonemeClassMap {
-  return new Map(inventory.map((phone) => [phone.sound, phone]));
-}
 
 /** Natural class used for onset→nucleus backoff (mirrors E2 X4). */
 export function naturalClass(sound: string, classes: PhonemeClassMap): string {

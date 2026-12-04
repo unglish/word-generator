@@ -7,15 +7,16 @@
  * receives the language config.
  */
 import type { LanguageConfig } from "../../config/language.js";
-import type { RootEngine } from "../root-engine.js";
+import { LEGACY_WEIGHTED_ENGINE_ID } from "../legacy-weighted.js";
+import type { RootEngine, RootPhonology } from "../root-engine.js";
 
 /** How `createGenerator` builds an engine that a language config selects by id. */
 export interface RootEngineDefinition<Config = unknown> {
   readonly id: string;
   /** Translate a language config that selects this engine into the engine's own config. */
   configFromLanguage(config: LanguageConfig): Config;
-  /** Build the engine from its own config. */
-  create(config: Config): RootEngine;
+  /** Build the engine from its own config and the generator's shared phonology. */
+  create(config: Config, phonology: RootPhonology): RootEngine;
 }
 
 const definitions = new Map<string, RootEngineDefinition>();
@@ -40,10 +41,10 @@ export function getRootEngineDefinition(id: string): RootEngineDefinition {
   return definition;
 }
 
-/** Build the engine a language config selects. */
-export function createRootEngineFromLanguage(config: LanguageConfig): RootEngine {
+/** Build the engine a language config selects, on the phonology built from that config. */
+export function createRootEngineFromLanguage(config: LanguageConfig, phonology: RootPhonology): RootEngine {
   const definition = getRootEngineDefinition(config.rootEngine ?? DEFAULT_ROOT_ENGINE_ID);
-  return definition.create(definition.configFromLanguage(config));
+  return definition.create(definition.configFromLanguage(config), phonology);
 }
 
 /** Registered engine ids, sorted. */
@@ -52,4 +53,4 @@ export function listRootEngines(): string[] {
 }
 
 /** Engine for a language config that omits `rootEngine`. */
-export const DEFAULT_ROOT_ENGINE_ID = "legacy-weighted";
+export const DEFAULT_ROOT_ENGINE_ID = LEGACY_WEIGHTED_ENGINE_ID;

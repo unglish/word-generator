@@ -11,7 +11,7 @@ import {
 import { registerRootEngine } from "./engines/registry.js";
 import { legacyWeightedConfigFromLanguage } from "./engines/language-adapters.js";
 import { createLegacyWeightedEngine, type LegacyWeightedConfig } from "./engines/legacy-weighted-factory.js";
-import type { RootEngine } from "./root-engine.js";
+import type { RootEngine, RootPhonology } from "./root-engine.js";
 
 function withFinalCodaWeight(key: string, weight: number): LanguageConfig {
   const coda = englishConfig.clusterWeights?.coda;
@@ -128,8 +128,8 @@ describe("engine contract (#575)", () => {
     registerRootEngine({
       id: "probe-word-stream",
       configFromLanguage: legacyWeightedConfigFromLanguage,
-      create: (config: LegacyWeightedConfig): RootEngine => {
-        const legacy = createLegacyWeightedEngine(config);
+      create: (config: LegacyWeightedConfig, phonology: RootPhonology): RootEngine => {
+        const legacy = createLegacyWeightedEngine(config, phonology);
         return {
           id: "probe-word-stream",
           planShape: (targets, rand) => legacy.planShape(targets, rand),

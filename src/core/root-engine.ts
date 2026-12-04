@@ -3,12 +3,12 @@
  *
  * An engine builds the lexical root: shape plan, segments, structural repairs,
  * stress and post-stress nucleus repairs. Each shipped engine is built from
- * its own named config; it never sees the pipeline's language config. The
- * pipeline owns root targets, morphology, spelling and scoring.
+ * its own config plus the generator's {@link RootPhonology}, which is built
+ * once and shared with the pipeline. An engine never sees the language
+ * config. The pipeline owns root targets, morphology, spelling and scoring.
  */
 import {
   resolveStressRules,
-  validateRootRepairs,
   type RootRepairId,
   type RootRepetitionPolicy,
   type ResolvedStressRules,
@@ -43,10 +43,33 @@ export type EngineStage =
   | "assign_stress"
   | "post_stress_repair";
 
-/** Config fields that both shipped engines name for legality, stress and repairs. */
+/**
+ * Legality tables and stress rules, built once per generator from its one
+ * config. The engine and the pipeline read the same copy.
+ */
+export interface RootPhonology {
+  tables: PhonotacticTables;
+  stress: ResolvedStressRules;
+  nucleusRepair: NucleusRepairPolicy;
+}
+
+/** Build the shared phonology from a phonotactics module and stress rules. */
+export function buildRootPhonology(phonotactics: RootPhonotactics, stressRules: StressRules): RootPhonology {
+  const tables = buildPhonotacticTables(phonotactics);
+  const stress = resolveStressRules(stressRules);
+  return {
+    tables,
+    stress,
+    nucleusRepair: {
+      phonemes: tables.positionPhonemes.nucleus,
+      stress,
+      ...tables.nucleusRepair,
+    },
+  };
+}
+
+/** Root repair and repetition settings both shipped engines' configs name. */
 export interface RootRulesConfig {
-  phonotactics: RootPhonotactics;
-  stress: StressRules;
   /** Structural repairs to run before stress, in order. */
   repairs: readonly RootRepairId[];
   /** Weak-vowel alternation in unstressed root syllables. */
@@ -58,11 +81,8 @@ export interface RootRulesConfig {
   rootRepetition?: RootRepetitionPolicy;
 }
 
-/** Tables and policies an engine derives from its own config. */
-export interface RootRules {
-  tables: PhonotacticTables;
-  stress: ResolvedStressRules;
-  nucleusRepair: NucleusRepairPolicy;
+/** The shared phonology plus an engine's repair and repetition settings. */
+export interface RootRules extends RootPhonology {
   /** Repairs this engine runs, in order. */
   repairs: readonly RootRepairId[];
   unstressedRootNuclei?: UnstressedRootNuclei;
@@ -77,19 +97,13 @@ export function repetitionForMode(
   return policy?.mode === undefined || policy.mode === mode ? policy : undefined;
 }
 
-/** Build the shared root tables and policies from an engine config. */
-export function buildRootRules(config: RootRulesConfig): RootRules {
-  validateRootRepairs(config.repairs);
-  const tables = buildPhonotacticTables(config.phonotactics);
-  const stress = resolveStressRules(config.stress);
+/**
+ * Combine the shared phonology with an engine config's repair settings. The
+ * repair list is copied, so a caller's later edits do not reach the engine.
+ */
+export function rootRules(config: RootRulesConfig, phonology: RootPhonology): RootRules {
   return {
-    tables,
-    stress,
-    nucleusRepair: {
-      phonemes: tables.positionPhonemes.nucleus,
-      stress,
-      ...tables.nucleusRepair,
-    },
+    ...phonology,
     repairs: [...config.repairs],
     unstressedRootNuclei: config.unstressedRootNuclei,
     rootRepetition: config.rootRepetition,
@@ -112,15 +126,13 @@ export interface RootBuildInput {
 }
 
 /**
- * A root engine. Build one with `createJointRimeOnsetEngine` or
- * `createLegacyWeightedEngine`; the planning and build contract is internal
- * and may change as new engines arrive.
+ * A root engine. `createGenerator` builds the one its config selects; the
+ * planning and build contract is internal and may change as new engines
+ * arrive.
  */
 export interface RootEngine {
   /** Algorithm id, recorded in traces. */
   readonly id: string;
-  /** Name of the config this engine was built from. Metadata only. */
-  readonly name?: string;
   /**
    * Interior shape planner. Draws only from plan_shape and honours defined
    * edges. Shipped engines use the shared planner with their own weights.

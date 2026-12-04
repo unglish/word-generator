@@ -4,16 +4,20 @@ Status: **decided 2026-11-29**. S2 introduced swappable engines. The English
 config now selects `joint-rime-onset`. Refs
 [#555](https://github.com/unglish/word-generator/issues/555).
 
-> **Amended 2026-12-03: engines own their configs.** Principle 1 and the
-> `VarietyRules` contract below are superseded. A generator still has one
-> config. When `createGenerator` selects an engine by id, the registry
-> definition's `configFromLanguage` translates that config once into the
-> engine's own config (`JointRimeOnsetConfig`, `LegacyWeightedConfig`), and
-> the engine reads nothing else. `planShape` is required, so the pipeline no
-> longer plans shapes from language-config weights. The pipeline keeps its
-> own settings for root targets, morphology and spelling and never reads an
-> engine config. #594 tracks splitting the config into sections with one
-> owner each.
+> **Amended 2026-12-03: engines own their configs.** The `VarietyRules`
+> contract below is superseded. A generator still has one config.
+> `buildRuntime` builds the legality tables and stress rules from it once, as a
+> `RootPhonology` the engine and the pipeline share. When `createGenerator`
+> selects an engine by id, the registry definition's `configFromLanguage`
+> translates the rest once into the engine's own config
+> (`JointRimeOnsetConfig`, `LegacyWeightedConfig`): repairs, repetition,
+> shape weights, bridges and drops. The engine is built as
+> `create(engineConfig, phonology)` and reads nothing else. `planShape` is
+> required, so the pipeline no longer plans shapes from language-config
+> weights. The pipeline keeps its own settings for root targets, morphology
+> and spelling and never reads an engine config. #594 tracks splitting the
+> config into sections with one owner each. Code references below are from
+> the original decision and may be out of date.
 
 This note settles where a root engine's job starts and ends. The seam has to
 serve today's English and leave room for two later goals:

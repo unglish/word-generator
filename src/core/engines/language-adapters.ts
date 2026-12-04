@@ -1,5 +1,6 @@
 /**
- * Translate a `LanguageConfig` into each shipped engine's own config.
+ * Translate a `LanguageConfig` into the shared root phonology and each
+ * shipped engine's own config.
  *
  * These adapters keep `createGenerator(languageConfig)` working. They run once,
  * when a generator is created. The engines themselves never see the language
@@ -11,16 +12,37 @@ import {
   type LanguageConfig,
 } from "../../config/language.js";
 import type { GenerationMode } from "../../types.js";
-import { rootPhonotacticsFromLanguage } from "../phonotactic-tables.js";
-import type { RootRulesConfig } from "../root-engine.js";
+import { buildClusterHardBans, type RootPhonotactics } from "../phonotactic-tables.js";
+import { buildRootPhonology, type RootPhonology, type RootRulesConfig } from "../root-engine.js";
 import { loadFittedEngineTables } from "./fitted-data.js";
 import type { JointRimeOnsetConfig } from "./joint-rime-onset.js";
 import type { LegacyWeightedConfig } from "./legacy-weighted-factory.js";
 
+/** The phonotactics a language config describes. */
+export function rootPhonotacticsFromLanguage(config: LanguageConfig): RootPhonotactics {
+  return {
+    phonemes: config.phonemes,
+    phonemeMaps: config.phonemeMaps,
+    sonorityHierarchy: config.sonorityHierarchy,
+    invalidClusters: config.invalidClusters,
+    maxOnsetLength: config.syllableStructure.maxOnsetLength,
+    maxCodaLength: config.syllableStructure.maxCodaLength,
+    clusterLimits: config.clusterLimits,
+    sonorityConstraints: config.sonorityConstraints,
+    codaConstraints: config.codaConstraints,
+    clusterConstraint: config.clusterConstraint,
+    forbidOpenCheckedFinal: config.forbidOpenCheckedFinal,
+    clusterBans: buildClusterHardBans(config),
+  };
+}
+
+/** Legality tables and stress rules a language config describes, built once. */
+export function rootPhonologyFromLanguage(config: LanguageConfig): RootPhonology {
+  return buildRootPhonology(rootPhonotacticsFromLanguage(config), config.pronunciation.stress);
+}
+
 function rootRulesFromLanguage(config: LanguageConfig): RootRulesConfig {
   return {
-    phonotactics: rootPhonotacticsFromLanguage(config),
-    stress: config.pronunciation.stress,
     repairs: config.rootRepairs ?? DEFAULT_ROOT_REPAIRS,
     unstressedRootNuclei: config.unstressedRootNuclei,
     rootRepetition: config.rootRepetition,
@@ -31,7 +53,6 @@ function rootRulesFromLanguage(config: LanguageConfig): RootRulesConfig {
 export function legacyWeightedConfigFromLanguage(config: LanguageConfig): LegacyWeightedConfig {
   const { onsetLength, codaLength, probability, boundaryPolicy } = config.generationWeights;
   return {
-    name: config.name,
     ...rootRulesFromLanguage(config),
     generationWeights: { onsetLength, codaLength, probability, boundaryPolicy },
     clusterWeights: config.clusterWeights,
@@ -39,11 +60,7 @@ export function legacyWeightedConfigFromLanguage(config: LanguageConfig): Legacy
   };
 }
 
-/**
- * The joint-rime-onset config a language config describes. The fitted model
- * is the bundled English one; its onset classes come from the language
- * config's own inventory.
- */
+/** The joint-rime-onset config a language config describes. The fitted model is the bundled English one. */
 export function jointRimeOnsetConfigFromLanguage(config: LanguageConfig): JointRimeOnsetConfig {
   const { onsetLength, codaLength, boundaryPolicy } = config.generationWeights;
   const rootFinalCodas: Partial<Record<GenerationMode, Readonly<Record<string, number>>>> = {};
@@ -51,10 +68,8 @@ export function jointRimeOnsetConfigFromLanguage(config: LanguageConfig): JointR
     if (profile) rootFinalCodas[mode as GenerationMode] = profile.counts;
   }
   return {
-    name: config.name,
     ...rootRulesFromLanguage(config),
     model: loadFittedEngineTables(),
-    onsetClassInventory: config.phonemes,
     shape: {
       onsetLength,
       codaLength,

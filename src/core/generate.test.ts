@@ -3,8 +3,8 @@ import {
   createGenerator,
   generateWord,
   generateWords,
-  _buildCluster as buildCluster,
 } from "./generate";
+import { buildEnglishCluster as buildCluster } from "../test-support/english-legacy-selection";
 import { ClusterContext, Phoneme, Word } from "../types";
 import type { LanguageConfig } from "../config/language";
 import { englishConfig } from "../config/english";

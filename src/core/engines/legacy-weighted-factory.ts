@@ -1,5 +1,6 @@
 /**
- * The legacy-weighted root engine, built from its own named config.
+ * The legacy-weighted root engine, built from its own config and the shared
+ * root phonology.
  *
  * The config speaks the legacy engine's vocabulary: per-position length
  * weights, cluster weight multipliers, extension chances and a hiatus policy.
@@ -13,15 +14,18 @@ import {
   type LegacySelectionRuntime,
 } from "../legacy-weighted.js";
 import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
-import { validateBoundaryDrops } from "../segment-boundaries.js";
-import { buildRootRules, type RootEngine, type RootRulesConfig } from "../root-engine.js";
+import {
+  rootRules,
+  type RootEngine,
+  type RootPhonology,
+  type RootRules,
+  type RootRulesConfig,
+} from "../root-engine.js";
 
-export const LEGACY_WEIGHTED_ENGINE_ID = "legacy-weighted";
+export { LEGACY_WEIGHTED_ENGINE_ID } from "../legacy-weighted.js";
 
-/** Complete config for the legacy-weighted root engine. */
+/** The legacy-weighted root engine's own settings. Legality and stress come from the shared phonology. */
 export interface LegacyWeightedConfig extends RootRulesConfig {
-  /** Name of this config. Metadata only. */
-  readonly name: string;
   /**
    * Onset/coda length weights for the shape planner, final-s and nasal+stop
    * extension chances, boundary drop chances, and audited root-final codas
@@ -70,15 +74,13 @@ function buildClusterWeightMaps(
 /** Selection tables for a legacy config: shared legality plus legacy weights. */
 export function buildLegacySelectionRuntime(
   config: LegacyWeightedConfig,
-  rules = buildRootRules(config),
+  phonology: RootPhonology,
 ): LegacySelectionRuntime {
   const bridges = config.hiatusPolicy?.fallbackBridgeOnsets ?? defaultFallbackBridgeOnsets();
   return {
-    ...rules.tables,
+    ...phonology.tables,
     generationWeights: config.generationWeights,
-    bridgePhonemeOptions: resolveWeightedPhonemes(
-      bridges, config.phonotactics.phonemes, "hiatusPolicy.fallbackBridgeOnsets",
-    ),
+    bridgePhonemeOptions: resolveWeightedPhonemes(bridges, phonology.tables.phonemeBySound),
     preservedCodaInitials: config.rootRepetition?.preserveCodaInitials
       ? new Set(config.rootRepetition.preserveCodaInitials)
       : undefined,
@@ -87,13 +89,12 @@ export function buildLegacySelectionRuntime(
   };
 }
 
-/** Build a legacy-weighted root engine from its config. */
-export function createLegacyWeightedEngine(config: LegacyWeightedConfig): RootEngine {
-  validateBoundaryDrops(config.generationWeights.boundaryPolicy, "generationWeights.boundaryPolicy");
-  const rules = buildRootRules(config);
-  const runtime = buildLegacySelectionRuntime(config, rules);
+/** Build a legacy-weighted root engine from its config and the shared phonology. */
+export function createLegacyWeightedEngine(config: LegacyWeightedConfig, phonology: RootPhonology): RootEngine {
+  const rules: RootRules = rootRules(config, phonology);
+  const runtime = buildLegacySelectionRuntime(config, phonology);
   const { onsetLength, codaLength } = config.generationWeights;
-  return legacyWeightedEngine(config.name, runtime, {
+  return legacyWeightedEngine(runtime, {
     shape: {
       onsetLength,
       codaLength,

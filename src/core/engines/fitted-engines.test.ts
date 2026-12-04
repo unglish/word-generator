@@ -4,7 +4,6 @@ import { JOINT_RIME_ONSET_ENGINE_ID } from "./joint-rime-onset.js";
 import {
   drawCluster,
   FITTED_CLASS_BACKOFF_ALPHA,
-  phonemeClassMap,
   pickNucleusRows,
   SPARSE_CONTEXT_MIN,
 } from "./fitted-common.js";
@@ -19,7 +18,7 @@ import {
   outcomeProbability,
 } from "../../../evaluation/corpus/fit-estimate.js";
 
-const englishClasses = phonemeClassMap(phonemes);
+const englishClasses = new Map(phonemes.map(phone => [phone.sound, phone]));
 
 /** Max abs error between runtime X4 and independent fit-estimate.ts. */
 const X4_MAX_ABS_ERROR = 1e-12;

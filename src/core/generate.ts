@@ -1,7 +1,6 @@
 import type { NonBareMorphologyPlan } from "./morphology/plan.js";
 import { measureSpellingBudgets } from "./spelling-budget.js";
 import {
-  ClusterContext,
   Phoneme,
   WordGenerationContext,
   WordGenerationOptions,
@@ -17,7 +16,6 @@ import {
   validateConfig,
   resolveLetterLengthRelaxedAfter,
   ResolvedStressRules,
-  resolveStressRules,
   resolveAspirationRules,
 } from "../config/language.js";
 import { englishConfig } from "../config/english.js";
@@ -66,12 +64,7 @@ import {
   BETWEEN_STAGES, createWordStreams, formatStreamKey, inStage, STAGE_STREAM_SCHEME,
   type StreamContext, type StreamKey,
 } from "./stage-streams.js";
-import { buildCluster, isValidCluster } from "./cluster-building.js";
-import {
-  buildPhonotacticTables,
-  rootPhonotacticsFromLanguage,
-  type PhonotacticTables,
-} from "./phonotactic-tables.js";
+import type { PhonotacticTables } from "./phonotactic-tables.js";
 import { repetitionForMode, type RootEngine } from "./root-engine.js";
 import {
   sampleRootFinalCodaLength,
@@ -80,9 +73,7 @@ import {
   type RootEdgePolicy,
 } from "./shape-planner.js";
 import { createRootEngineFromLanguage } from "./engines/registry.js";
-import { legacyWeightedConfigFromLanguage } from "./engines/language-adapters.js";
-import { buildLegacySelectionRuntime } from "./engines/legacy-weighted-factory.js";
-import type { LegacySelectionRuntime } from "./legacy-weighted.js";
+import { rootPhonologyFromLanguage } from "./engines/language-adapters.js";
 import "./engines/builtin.js";
 
 // ---------------------------------------------------------------------------
@@ -90,18 +81,16 @@ import "./engines/builtin.js";
 // ---------------------------------------------------------------------------
 
 /**
- * The pipeline's own tables and settings. Morphology, spelling and root
- * targets read these. The root engine is built from the same language config,
- * translated once into the engine's own config; the pipeline never reads that
- * engine config.
+ * The pipeline's own tables and settings. Legality tables and stress rules
+ * are built once and shared with the root engine. The engine's other
+ * settings are translated once into its own config, which the pipeline
+ * never reads.
  */
 interface GeneratorRuntime extends PhonotacticTables {
   config: LanguageConfig;
   rootEngine: RootEngine;
   resolvedStress: ResolvedStressRules;
   resolvedPronunciation: PronunciationRuntimeConfig;
-  /** Phoneme by sound string (avoids repeated config.phonemes.find). */
-  phonemeBySound: Map<string, Phoneme>;
   generateWrittenForm: WrittenFormGenerator;
   applyGapSpellings: GapSpellingApplicator;
   doubleMedialOnset: ReturnType<typeof createMedialOnsetDoubler>;
@@ -113,19 +102,12 @@ interface GeneratorRuntime extends PhonotacticTables {
 
 export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   validateConfig(config);
-  const tables = buildPhonotacticTables(rootPhonotacticsFromLanguage(config));
-  const resolvedStress = resolveStressRules(config.pronunciation.stress);
+  const phonology = rootPhonologyFromLanguage(config);
+  const { tables, stress: resolvedStress, nucleusRepair } = phonology;
   const resolvedPronunciation: PronunciationRuntimeConfig = {
     aspiration: resolveAspirationRules(config.pronunciation.aspiration),
     vowelReduction: config.pronunciation.vowelReduction,
     secondaryStressBan: resolvedStress.nucleus.secondaryStressBan,
-  };
-  const phonemeBySound = new Map<string, Phoneme>();
-  for (const phoneme of tables.sonorityLevels.keys()) phonemeBySound.set(phoneme.sound, phoneme);
-  const nucleusRepair: NucleusRepairPolicy = {
-    phonemes: tables.positionPhonemes.nucleus,
-    stress: resolvedStress,
-    ...tables.nucleusRepair,
   };
   const cl = config.clusterLimits;
   const lengthLimits = {
@@ -136,11 +118,10 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   return {
     ...tables,
     config,
-    rootEngine: createRootEngineFromLanguage(config),
+    rootEngine: createRootEngineFromLanguage(config, phonology),
     nucleusRepair,
     resolvedStress,
     resolvedPronunciation,
-    phonemeBySound,
     generateWrittenForm: createWrittenFormGenerator(config),
     applyGapSpellings: createGapSpellingApplicator(config),
     doubleMedialOnset: createMedialOnsetDoubler(config),
@@ -787,30 +768,3 @@ export const generateWords = (
 };
 
 export default generateWord;
-
-// ---------------------------------------------------------------------------
-// Test helpers — exported for unit tests, not part of the public API
-// ---------------------------------------------------------------------------
-
-let englishLegacySelectionRuntime: LegacySelectionRuntime | undefined;
-
-/** Legacy selection tables for the English language config, built on first use. */
-function englishLegacySelection(): LegacySelectionRuntime {
-  englishLegacySelectionRuntime ??= buildLegacySelectionRuntime(
-    legacyWeightedConfigFromLanguage(englishConfig),
-  );
-  return englishLegacySelectionRuntime;
-}
-
-/** @internal Build a cluster with the English legacy-weighted selection tables. For tests only. */
-export function _buildCluster(context: ClusterContext): Phoneme[] {
-  return buildCluster(englishLegacySelection(), context);
-}
-
-/** @internal Check cluster validity using the default English runtime. For tests only. */
-export function _isValidCluster(
-  cluster: Phoneme[],
-  position: "onset" | "coda" | "nucleus",
-): boolean {
-  return isValidCluster(englishLegacySelection(), cluster, position);
-}

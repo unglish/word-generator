@@ -29,7 +29,7 @@ export const DEFAULT_ROOT_REPAIRS = Object.freeze([
 
 export type RootRepairId = (typeof DEFAULT_ROOT_REPAIRS)[number];
 
-export function validateRootRepairs(repairs: readonly RootRepairId[] | undefined): void {
+function validateRootRepairs(repairs: readonly RootRepairId[] | undefined): void {
   if (repairs === undefined) return;
   if (!Array.isArray(repairs)) throw new Error("rootRepairs must be an array of repair IDs");
   for (const [index, id] of repairs.entries()) {
@@ -971,14 +971,6 @@ export interface OrthographicRepair {
 // Main interface
 // ---------------------------------------------------------------------------
 
-/**
- * Complete language configuration capturing the phonological system
- * needed to generate words in a given language.
- *
- * `sonorityLevels` is intentionally excluded — it is derived data that
- * should be computed from the `sonorityHierarchy` and `phonemes` using
- * {@link computeSonorityLevels} to guarantee consistency.
- */
 /** Cluster weight multipliers; weights below 0.01 are hard bans. */
 export interface ClusterWeights {
   /** Weights for onset clusters. */
@@ -996,6 +988,14 @@ export interface ClusterWeights {
     };
 }
 
+/**
+ * Complete language configuration capturing the phonological system
+ * needed to generate words in a given language.
+ *
+ * `sonorityLevels` is intentionally excluded — it is derived data that
+ * should be computed from the `sonorityHierarchy` and `phonemes` using
+ * {@link computeSonorityLevels} to guarantee consistency.
+ */
 export interface LanguageConfig {
   /** Language identifier (e.g., "en", "es", "fr") */
   id: string;
@@ -1003,8 +1003,8 @@ export interface LanguageConfig {
   name: string;
   /**
    * Root phoneme engine id. Omission selects `legacy-weighted`; the built-in
-   * English config selects `joint-rime-onset`. Engines are plain
-   * registry factories; there is no plugin loading.
+   * English config selects `joint-rime-onset`. The generator builds that
+   * engine from this config; there is no plugin loading.
    */
   rootEngine?: string;
   /** Structural repairs to run before root stress, in order. Omission uses DEFAULT_ROOT_REPAIRS. An empty list skips them. */

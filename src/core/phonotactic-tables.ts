@@ -2,10 +2,9 @@
  * Phonotactic tables (#555 S2 / X1 D1).
  *
  * A {@link RootPhonotactics} module describes a segment inventory and its
- * cluster legality. Each root engine builds tables from the module its own
- * config names; the pipeline builds its own for morphology and spelling.
- * Engine-private data (legacy cluster weights, glide multiplier, root-final
- * coda tables) stays out.
+ * cluster legality. A generator builds tables from it once; the root engine,
+ * morphology and spelling all read that one copy. Engine-private data
+ * (legacy cluster weights, glide multiplier, root-final coda tables) stays out.
  */
 import {
   expandClusterConstraintBans,
@@ -25,11 +24,7 @@ import { buildRootRimePolicy } from "./rime-compatibility.js";
 /** Comma-joined cluster key, matching `clusterWeights` suffix keys (e.g. `"b,s"`). */
 export type ClusterKey = string;
 
-/**
- * A reusable description of a segment inventory and its cluster legality.
- * The pipeline and each engine config build their tables from one, translated
- * from the same language config.
- */
+/** A reusable description of a segment inventory and its cluster legality. */
 export interface RootPhonotactics {
   /** Segment inventory; sonority levels are computed for these phonemes. */
   phonemes: Phoneme[];
@@ -53,24 +48,6 @@ export interface RootPhonotactics {
   clusterBans: ClusterHardBans;
 }
 
-/** The phonotactics a {@link LanguageConfig} describes. */
-export function rootPhonotacticsFromLanguage(config: LanguageConfig): RootPhonotactics {
-  return {
-    phonemes: config.phonemes,
-    phonemeMaps: config.phonemeMaps,
-    sonorityHierarchy: config.sonorityHierarchy,
-    invalidClusters: config.invalidClusters,
-    maxOnsetLength: config.syllableStructure.maxOnsetLength,
-    maxCodaLength: config.syllableStructure.maxCodaLength,
-    clusterLimits: config.clusterLimits,
-    sonorityConstraints: config.sonorityConstraints,
-    codaConstraints: config.codaConstraints,
-    clusterConstraint: config.clusterConstraint,
-    forbidOpenCheckedFinal: config.forbidOpenCheckedFinal,
-    clusterBans: buildClusterHardBans(config),
-  };
-}
-
 /**
  * Tables built once from a {@link RootPhonotactics} module. Legality comes
  * from the module, not the engine: engines and morphology that name the same
@@ -84,6 +61,8 @@ export interface PhonotacticTables {
   maxCodaLength: number;
   codaConstraints?: CodaConstraints;
   sonorityLevels: Map<Phoneme, number>;
+  /** Phoneme by sound; the last inventory entry for a sound wins. */
+  phonemeBySound: ReadonlyMap<string, Phoneme>;
   positionPhonemes: { onset: Phoneme[]; coda: Phoneme[]; nucleus: Phoneme[] };
   invalidClusterRegexes: {
     onset: RegExp | null;
@@ -317,7 +296,11 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
   const { clusterLimits: cl, sonorityConstraints: sc, codaConstraints, phonemeMaps } = phonotactics;
   const sonorityLevels = inventorySonorityLevels(phonotactics.phonemes, phonotactics.sonorityHierarchy);
   const sonorityBySound = new Map<string, number>();
-  for (const [phoneme, level] of sonorityLevels) sonorityBySound.set(phoneme.sound, level);
+  const phonemeBySound = new Map<string, Phoneme>();
+  for (const [phoneme, level] of sonorityLevels) {
+    sonorityBySound.set(phoneme.sound, level);
+    phonemeBySound.set(phoneme.sound, phoneme);
+  }
   const bannedPairs = expandClusterConstraintBans(phonotactics);
   const codaFinalBans = phonotactics.clusterBans.codaFinal;
   return {
@@ -326,6 +309,7 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
     maxCodaLength: phonotactics.maxCodaLength,
     codaConstraints,
     sonorityLevels,
+    phonemeBySound,
     positionPhonemes: {
       onset: Array.from(phonemeMaps.onset.values()).flat(),
       coda: Array.from(phonemeMaps.coda.values()).flat(),
@@ -359,25 +343,19 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
 }
 
 /**
- * Resolve weighted sounds against an inventory, in order. The last phoneme
- * listed for a sound wins. Throws on an unknown sound or a weight that is not
- * a finite number above zero.
+ * Resolve weighted sounds against an inventory, in order. Skips a sound the
+ * inventory lacks and a weight that is not above zero: `validateConfig`
+ * rejects both in a configured list, so only a default list reaches here
+ * with them.
  */
 export function resolveWeightedPhonemes(
   pairs: readonly (readonly [string, number])[],
-  phonemes: readonly Phoneme[],
-  label: string,
+  phonemeBySound: ReadonlyMap<string, Phoneme>,
 ): [Phoneme, number][] {
-  const bySound = new Map<string, Phoneme>();
-  for (const phoneme of phonemes) bySound.set(phoneme.sound, phoneme);
   const options: [Phoneme, number][] = [];
   for (const [sound, weight] of pairs) {
-    const phoneme = bySound.get(sound);
-    if (!phoneme) throw new Error(`${label} contains unknown phoneme "${sound}"`);
-    if (!Number.isFinite(weight) || weight <= 0) {
-      throw new Error(`${label} has invalid weight ${String(weight)} for "${sound}" (must be > 0)`);
-    }
-    options.push([phoneme, weight]);
+    const phoneme = phonemeBySound.get(sound);
+    if (phoneme && weight > 0) options.push([phoneme, weight]);
   }
   return options;
 }

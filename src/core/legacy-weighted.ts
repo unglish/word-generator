@@ -42,6 +42,8 @@ import { noDraws } from "./stage-streams.js";
 import { traceStage, type TraceCollector } from "./trace.js";
 import type { CodaExtensionRejectionReason } from "./trace.js";
 
+export const LEGACY_WEIGHTED_ENGINE_ID = "legacy-weighted";
+
 /** Generation weights in the legacy engine's vocabulary. */
 export type LegacyGenerationWeights = Pick<
   GenerationWeights,
@@ -490,7 +492,6 @@ function applySegmentBoundaries(
  * structural repairs, then stress and post-stress nucleus repairs.
  */
 export function legacyWeightedEngine(
-  name: string,
   rt: LegacySelectionRuntime,
   planner: ShapePlannerRuntime,
   rules: RootRules,
@@ -502,8 +503,7 @@ export function legacyWeightedEngine(
   }
 
   return {
-    id: "legacy-weighted",
-    name,
+    id: LEGACY_WEIGHTED_ENGINE_ID,
     planShape(targets, rand) {
       return distributePhonemes(planner, targets.phonemes, targets.syllables, rand, targets.edges);
     },
