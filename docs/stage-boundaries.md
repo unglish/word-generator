@@ -4,6 +4,19 @@ Status: **decided 2026-11-29**. S2 introduced swappable engines. The English
 config now selects `joint-rime-onset`. Refs
 [#555](https://github.com/unglish/word-generator/issues/555).
 
+> **Amended 2026-12-03: engines own their configs.** Principle 1 and the
+> `VarietyRules` contract below are superseded. Each shipped engine is now
+> built from its own complete config (`JointRimeOnsetConfig`,
+> `LegacyWeightedConfig`) instead of receiving tables that expose the whole
+> `LanguageConfig`. A config names the phonotactics module, stress rules and
+> repairs it uses alongside its engine-specific data; presets import shared
+> modules such as `englishPhonotactics` explicitly, and carry only a `name`.
+> `planShape` is required, so the pipeline no longer plans shapes from
+> language-config weights. The pipeline keeps its own settings for root
+> targets, morphology and spelling and never reads an engine config. A
+> registry definition's `configFromLanguage` translates a language config
+> once, when `createGenerator` selects an engine by id.
+
 This note settles where a root engine's job starts and ends. The seam has to
 serve today's English and leave room for two later goals:
 

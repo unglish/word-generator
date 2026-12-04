@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- Each shipped root engine accepts its own complete config:
+  `createJointRimeOnsetEngine(JointRimeOnsetConfig)` and
+  `createLegacyWeightedEngine(LegacyWeightedConfig)`. The English presets
+  `englishJointRimeOnset` and `englishLegacyWeighted` import shared data from
+  `englishRoots`. `createGenerator(config, { rootEngine })` uses a configured
+  engine in place of `config.rootEngine`. Existing `createGenerator(config)`
+  calls produce the same words, traces and random draws.
+
 ### Removed
 
 - The experimental root engine IDs `independent`, `vowel-neighbor`, and

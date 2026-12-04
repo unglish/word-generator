@@ -14,7 +14,7 @@ export function fittedClusterAccept(
 ): (phones: Phoneme[]) => boolean {
   const known = new Map<string | Phoneme, boolean>();
   const attested = position === "onset" ? tables.attestedOnsetSet : tables.attestedCodaSet;
-  const maxOnset = tables.clusterLimits?.maxOnset ?? tables.config.syllableStructure.maxOnsetLength;
+  const maxOnset = tables.clusterLimits?.maxOnset ?? tables.maxOnsetLength;
   return (phones) => {
     const key = phones.map(phone => phone.sound).join("|");
     // Fitted multi-phone outcomes are resolved by sound. Singleton fallbacks

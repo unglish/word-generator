@@ -4,9 +4,11 @@ import { JOINT_RIME_ONSET_ENGINE_ID } from "./joint-rime-onset.js";
 import {
   drawCluster,
   FITTED_CLASS_BACKOFF_ALPHA,
+  phonemeClassMap,
   pickNucleusRows,
   SPARSE_CONTEXT_MIN,
 } from "./fitted-common.js";
+import { phonemes } from "../../elements/phonemes.js";
 import {
   loadFittedEngineTables,
   type FittedWeightedOutcome,
@@ -16,6 +18,8 @@ import {
   estimateClassBackoff,
   outcomeProbability,
 } from "../../../evaluation/corpus/fit-estimate.js";
+
+const englishClasses = phonemeClassMap(phonemes);
 
 /** Max abs error between runtime X4 and independent fit-estimate.ts. */
 const X4_MAX_ABS_ERROR = 1e-12;
@@ -229,7 +233,7 @@ describe("X4 sparse nucleus|onset backoff", () => {
     expect(exact!.every((row) => row.outcome === "ɑ")).toBe(true);
 
     const offline = offlineFitEstimateDistribution("init|ʒ");
-    const runtime = normalize(pickNucleusRows(tables, "init", "ʒ"));
+    const runtime = normalize(pickNucleusRows(tables, "init", "ʒ", englishClasses));
     expect(maxAbsError(runtime, offline)).toBeLessThan(X4_MAX_ABS_ERROR);
     expect(totalVariation(runtime, offline)).toBeLessThan(X4_MAX_ABS_ERROR);
     expect([...runtime.keys()].some((outcome) => outcome !== "ɑ")).toBe(true);
@@ -239,7 +243,7 @@ describe("X4 sparse nucleus|onset backoff", () => {
     const tables = loadFittedEngineTables();
     expect(tables.nucleusByOnset["init|zzz"]).toBeUndefined();
     const offline = offlineFitEstimateDistribution("init|zzz");
-    const runtime = normalize(pickNucleusRows(tables, "init", "zzz"));
+    const runtime = normalize(pickNucleusRows(tables, "init", "zzz", englishClasses));
     expect(runtime.size).toBeGreaterThan(0);
     expect(maxAbsError(runtime, offline)).toBeLessThan(X4_MAX_ABS_ERROR);
     const pSchwa = runtime.get("ə") ?? 0;
@@ -256,7 +260,7 @@ describe("X4 sparse nucleus|onset backoff", () => {
     expect(exactTotal).toBeGreaterThan(SPARSE_CONTEXT_MIN * 20);
 
     const offline = offlineFitEstimateDistribution("init|s");
-    const runtime = normalize(pickNucleusRows(tables, "init", "s"));
+    const runtime = normalize(pickNucleusRows(tables, "init", "s", englishClasses));
     const raw = normalize(exact!);
     expect(maxAbsError(runtime, offline)).toBeLessThan(X4_MAX_ABS_ERROR);
     expect(totalVariation(offline, raw)).toBeLessThan(0.05);

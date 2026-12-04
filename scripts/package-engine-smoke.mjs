@@ -3,8 +3,9 @@
  * Exercise the two shipped English engines through a packed consumer.
  *
  * Builds, packs, installs the tarball into a clean consumer, and imports the
- * package by name under plain Node (no tsx). Replays the first word of every golden case
- * and compiles and runs a TypeScript consumer that configures structural repairs.
+ * package by name under plain Node (no tsx). Replays the first word of every golden case,
+ * by engine id and from each engine's English preset, and compiles and runs a
+ * TypeScript consumer that configures structural repairs.
  *
  * Usage:
  *   node scripts/package-engine-smoke.mjs
@@ -83,7 +84,15 @@ try {
   writeFileSync(
     consumerScript,
     `import assert from "node:assert/strict";
-import { createGenerator, englishConfig, generateWord } from "@unglish/word-generator";
+import {
+  createGenerator,
+  createJointRimeOnsetEngine,
+  createLegacyWeightedEngine,
+  englishConfig,
+  englishJointRimeOnset,
+  englishLegacyWeighted,
+  generateWord,
+} from "@unglish/word-generator";
 
 const samples = ${JSON.stringify(samples)};
 function replay(generate, engine) {
@@ -96,9 +105,15 @@ function replay(generate, engine) {
 replay(generateWord, "joint-rime-onset");
 const requested = ${JSON.stringify(requestedEngines)};
 assert.ok(requested.length, "no requested engines");
+const presets = {
+  "joint-rime-onset": () => createJointRimeOnsetEngine(englishJointRimeOnset),
+  "legacy-weighted": () => createLegacyWeightedEngine(englishLegacyWeighted),
+};
 for (const rootEngine of requested) {
   const generator = createGenerator({ ...englishConfig, rootEngine });
   replay(generator.generateWord, rootEngine);
+  // The engine's own English preset replays the same words.
+  replay(createGenerator(englishConfig, { rootEngine: presets[rootEngine]() }).generateWord, rootEngine);
 }
 `,
   );

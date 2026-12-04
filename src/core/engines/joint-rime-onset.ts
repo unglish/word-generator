@@ -15,12 +15,12 @@ import { matchingCodaPenalty, tripleNucleusPenalty, weightMatchingCoda } from ".
 import { fittedClusterAccept } from "./fitted-cluster-legality.js";
 import type { RNG } from "../../utils/random.js";
 import { repairVowelHiatus } from "../segment-boundaries.js";
-import { distributePhonemes } from "../shape-planner.js";
-import type { RootEngine, VarietyRules } from "../root-engine.js";
+import { distributePhonemes, type RootShapeWeights } from "../shape-planner.js";
+import { buildRootRules, type RootEngine, type RootRulesConfig } from "../root-engine.js";
+import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
+import type { BoundaryDropPolicy } from "../segment-boundaries.js";
 import { traceStage } from "../trace.js";
-import { registerRootEngine } from "./registry.js";
 import {
-  loadFittedEngineTables,
   rimeTablePos,
   type FittedEngineTables,
   type FittedPos,
@@ -37,23 +37,56 @@ import {
   pickNucleusRows,
   pickOnsetRows,
   pickRimeRows,
+  phonemeClassMap,
   resolveCluster,
+  type FittedRules,
 } from "./fitted-common.js";
 
 export const JOINT_RIME_ONSET_ENGINE_ID = "joint-rime-onset";
 
+/** Complete config for the joint-rime-onset root engine. */
+export interface JointRimeOnsetConfig extends RootRulesConfig {
+  /** Name of this config. Metadata only. */
+  readonly name: string;
+  /** Fitted onset, onset→nucleus and joint-rime distributions. */
+  model: FittedEngineTables;
+  /** Inventory whose features define the model's onset classes for nucleus backoff. */
+  onsetClassInventory: readonly Phoneme[];
+  /** Weights for the shared shape planner. */
+  shape: RootShapeWeights;
+  /**
+   * Audited root-final coda counts by mode, keyed by comma-joined sounds.
+   * A mode with counts draws final codas from them instead of checking each
+   * fitted rime against the cluster limits.
+   */
+  rootFinalCodas?: Partial<Record<GenerationMode, Readonly<Record<string, number>>>>;
+  /** Chances of dropping a coda consonant at a syllable boundary. */
+  boundaryDrops: BoundaryDropPolicy;
+  /** Whether /j/ or /w/ may open a syllable after an open syllable. */
+  glideAfterOpenSyllable: boolean;
+  /** Onsets that may bridge a vowel hiatus, with weights. */
+  hiatusBridges: readonly (readonly [string, number])[];
+  /** Coda-initial sounds exempt from the repeated-coda penalty. */
+  preserveCodaInitials?: readonly string[];
+}
+
 type CodaChoices = [Phoneme[], number][];
 type RimesByNucleus = Map<string, CodaChoices>;
 
-/** Resolve table outcomes once, using the active variety's inventory and mode-specific final profile. */
-function prepareRimes(rules: VarietyRules, fitted: FittedEngineTables, pos: FittedPos, mode: GenerationMode) {
+/** Resolve table outcomes once, using the configured inventory and mode-specific final codas. */
+function prepareRimes(
+  rules: FittedRules,
+  config: JointRimeOnsetConfig,
+  pos: FittedPos,
+  mode: GenerationMode,
+) {
   const tables = rules.tables;
   const final = pos === "final" || pos === "mono";
-  const profile = final && tables.config.generationWeights.codaLength.rootFinalByMode?.[mode];
-  const audit = profile ? prepareRootFinalCodas(tables, profile.counts) : undefined;
+  const counts = final && config.rootFinalCodas?.[mode];
+  const audit = counts ? prepareRootFinalCodas(tables, counts) : undefined;
   const legalCluster = fittedClusterAccept(tables, "coda", final);
   const byNucleus: RimesByNucleus = new Map();
-  for (const row of pickRimeRows(fitted, pos)) {
+  for (const row of pickRimeRows(config.model, pos)) {
     const [nucleus, ...tail] = row.outcome.split(" ");
     const coda = tail.length && audit
       ? audit.get(nucleus)?.get(tail.length)
@@ -96,8 +129,17 @@ function drawCodaForNucleus(
   return getWeightedOption(choices, rand).slice();
 }
 
-export function createJointRimeOnsetEngine(rules: VarietyRules): RootEngine {
-  const fitted = loadFittedEngineTables();
+/** Build a joint-rime-onset root engine from its config. */
+export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig): RootEngine {
+  const rules: FittedRules = { ...buildRootRules(config), boundaryDrops: config.boundaryDrops };
+  const fitted = config.model;
+  const classes = phonemeClassMap(config.onsetClassInventory);
+  const planner = {
+    shape: config.shape,
+    clusterLimits: rules.tables.clusterLimits,
+    maxOnsetLength: rules.tables.maxOnsetLength,
+    maxCodaLength: rules.tables.maxCodaLength,
+  };
   const rimes = new Map<string, ReturnType<typeof prepareRimes>>();
   const hardOnset = onsetAccept(rules);
   const initialOnset = fittedClusterAccept(rules.tables, "onset", true);
@@ -108,20 +150,19 @@ export function createJointRimeOnsetEngine(rules: VarietyRules): RootEngine {
     if (!previous) return acceptInitialOnset(phones);
     if (!acceptMedialOnset(phones)) return false;
     const first = phones[0]?.sound;
-    if (!first) return true;
-    const left = previous.coda.at(-1)?.sound;
-    if (left) return rules.tables.config.clusterWeights?.boundary?.[left]?.[first] !== 0;
-    return rules.tables.config.hiatusPolicy?.postVowelGlideMultiplier !== 0
-      || (first !== "j" && first !== "w");
+    if (!first || previous.coda.length) return true;
+    return config.glideAfterOpenSyllable || (first !== "j" && first !== "w");
   }
-  const bridges = rules.tables.bridgePhonemeOptions.filter(([phone]) => acceptMedialOnset([phone]));
-  const preserve = rules.tables.config.rootRepetition?.preserveCodaInitials;
+  const bridges = resolveWeightedPhonemes(config.hiatusBridges, config.phonotactics.phonemes)
+    .filter(([phone]) => acceptMedialOnset([phone]));
+  const preserve = config.preserveCodaInitials;
   const preserved = preserve && new Set(preserve);
   return {
     id: JOINT_RIME_ONSET_ENGINE_ID,
+    name: config.name,
     planShape(targets, rand) {
       return distributePhonemes(
-        rules.tables,
+        planner,
         targets.phonemes,
         targets.syllables,
         rand,
@@ -154,7 +195,7 @@ export function createJointRimeOnsetEngine(rules: VarietyRules): RootEngine {
             phones => acceptsAfter(syllables[i - 1], phones),
           );
           const onsetLast = onset.at(-1)?.sound ?? "#";
-          let vowelRows = pickNucleusRows(fitted, pos, onsetLast);
+          let vowelRows = pickNucleusRows(fitted, pos, onsetLast, classes);
           const repeated = tripleNucleusPenalty({
             syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition: input.rootRepetition,
           });
@@ -173,7 +214,7 @@ export function createJointRimeOnsetEngine(rules: VarietyRules): RootEngine {
           const key = input.mode + "/" + rimeTablePos(pos);
           let table = rimes.get(key);
           if (!table) {
-            table = prepareRimes(rules, fitted, pos, input.mode);
+            table = prepareRimes(rules, config, pos, input.mode);
             rimes.set(key, table);
           }
           const coda = drawCodaForNucleus(
@@ -222,4 +263,3 @@ export function createJointRimeOnsetEngine(rules: VarietyRules): RootEngine {
   };
 }
 
-registerRootEngine(JOINT_RIME_ONSET_ENGINE_ID, createJointRimeOnsetEngine);

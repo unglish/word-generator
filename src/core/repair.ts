@@ -41,7 +41,7 @@ function applyRootRepair(
     if (tables.allowedFinalSet) repairFinalCoda(syllables, tables.allowedFinalSet, trace);
     return;
   case "repairClusterShape": {
-    const { codaConstraints } = tables.config;
+    const { codaConstraints } = tables;
     if (tables.clusterLimits || codaConstraints?.voicingAgreement || codaConstraints?.homorganicNasalStop) {
       repairClusterShape(
         syllables,

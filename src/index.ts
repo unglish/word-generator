@@ -4,7 +4,20 @@ import * as graphemes from "./elements/graphemes/index.js";
 import * as random from "./utils/random.js";
 
 export { createGenerator, generateWord, generateWords } from "./core/generate.js";
-export type { WordGenerator } from "./core/generate.js";
+export type { WordGenerator, GeneratorOptions } from "./core/generate.js";
+export { createJointRimeOnsetEngine } from "./core/engines/joint-rime-onset.js";
+export type { JointRimeOnsetConfig } from "./core/engines/joint-rime-onset.js";
+export { createLegacyWeightedEngine } from "./core/engines/legacy-weighted-factory.js";
+export type { LegacyWeightedConfig } from "./core/engines/legacy-weighted-factory.js";
+export type { LegacyGenerationWeights } from "./core/legacy-weighted.js";
+export type { FittedEngineTables, FittedPos, FittedWeightedOutcome } from "./core/engines/fitted-data.js";
+export type { RootEngine, RootTargets, RootBuildInput, RootRulesConfig, EngineStage } from "./core/root-engine.js";
+export { buildClusterHardBans } from "./core/phonotactic-tables.js";
+export type { RootPhonotactics, ClusterHardBans, ClusterKey } from "./core/phonotactic-tables.js";
+export type { RootShapeWeights, RootEdgeLengths } from "./core/shape-planner.js";
+export type { BoundaryDropPolicy } from "./core/segment-boundaries.js";
+export { englishJointRimeOnset, englishLegacyWeighted } from "./config/english-root-engines.js";
+export * as englishRoots from "./config/english-roots.js";
 export type { AffixForm, AllomorphBoundaryPhoneme, ResolvedAffix, MorphologyWrittenPart, MorphologyRealizationTrace } from "./core/morphology/realization.js";
 export type { GenerationMode, NucleusWordPositionWeights } from "./types.js";
 export type { LexicalForm } from "./types.js";
@@ -22,6 +35,12 @@ export type {
   MedialClosureSpelling,
   MedialOnsetDoubling,
   BySyllablePosition,
+  ClusterConstraint,
+  ClusterLimits,
+  ClusterWeights,
+  CodaConstraints,
+  HiatusPolicy,
+  SonorityConstraints,
   SonorityHierarchy,
   SyllableStructureRules,
   StressRules,

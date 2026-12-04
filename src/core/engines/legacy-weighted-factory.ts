@@ -1,58 +1,104 @@
 /**
- * Registry factory for the legacy-weighted root engine.
+ * The legacy-weighted root engine, built from its own named config.
+ *
+ * The config speaks the legacy engine's vocabulary: per-position length
+ * weights, cluster weight multipliers, extension chances and a hiatus policy.
+ * It never receives the pipeline's language config.
  */
-import type { LanguageConfig } from "../../config/language.js";
-import { createLegacyWeightedEngine, type LegacySelectionRuntime } from "../legacy-weighted.js";
-import type { RootEngine, RootEngineFactory, VarietyRules } from "../root-engine.js";
-import { DEFAULT_ROOT_ENGINE_ID, registerRootEngine } from "./registry.js";
+import type { ClusterWeights, HiatusPolicy } from "../../config/language.js";
+import { defaultFallbackBridgeOnsets } from "../../config/language.js";
+import {
+  legacyWeightedEngine,
+  type LegacyGenerationWeights,
+  type LegacySelectionRuntime,
+} from "../legacy-weighted.js";
+import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
+import { buildRootRules, type RootEngine, type RootRulesConfig } from "../root-engine.js";
+
+export const LEGACY_WEIGHTED_ENGINE_ID = "legacy-weighted";
+
+/** Complete config for the legacy-weighted root engine. */
+export interface LegacyWeightedConfig extends RootRulesConfig {
+  /** Name of this config. Metadata only. */
+  readonly name: string;
+  /**
+   * Onset/coda length weights for the shape planner, final-s and nasal+stop
+   * extension chances, boundary drop chances, and audited root-final codas
+   * (`codaLength.rootFinalByMode`).
+   */
+  generationWeights: LegacyGenerationWeights;
+  /** Cluster weight multipliers used while selecting segments. */
+  clusterWeights?: ClusterWeights;
+  /**
+   * Plan guard, post-vowel glide multiplier and hiatus bridge onsets.
+   * Omitted: guard 98, multiplier 0.08 and the default bridges.
+   */
+  hiatusPolicy?: HiatusPolicy;
+  /** Coda-initial sounds exempt from the repeated-coda penalty. */
+  preserveCodaInitials?: readonly string[];
+}
+
+type WeightMap = Map<string, number>;
+
+function weightMap(weights: Readonly<Record<string, number>>): WeightMap {
+  return new Map(Object.entries(weights));
+}
 
 function buildClusterWeightMaps(
-  config: LanguageConfig,
+  weights: ClusterWeights | undefined,
 ): LegacySelectionRuntime["clusterWeights"] {
-  if (!config.clusterWeights) return undefined;
+  if (!weights) return undefined;
+  const coda = weights.coda;
+  const positioned = coda && typeof coda === "object" && ("final" in coda || "nonFinal" in coda)
+    ? coda as { final?: Record<string, number>; nonFinal?: Record<string, number> }
+    : undefined;
   return {
-    onset: config.clusterWeights.onset
-      ? new Map(Object.entries(config.clusterWeights.onset))
+    onset: weights.onset ? weightMap(weights.onset) : undefined,
+    boundary: weights.boundary
+      ? new Map(Object.entries(weights.boundary).map(([left, onsets]) => [left, weightMap(onsets)]))
       : undefined,
-    boundary: config.clusterWeights.boundary
-      ? new Map(
-        Object.entries(config.clusterWeights.boundary).map(([coda, onsets]) => [
-          coda,
-          new Map(Object.entries(onsets)),
-        ]),
-      )
-      : undefined,
-    coda: config.clusterWeights.coda
-      ? typeof config.clusterWeights.coda === "object" &&
-          ("final" in config.clusterWeights.coda ||
-            "nonFinal" in config.clusterWeights.coda)
+    coda: !coda
+      ? undefined
+      : positioned
         ? {
-          final: config.clusterWeights.coda.final
-            ? new Map(Object.entries(config.clusterWeights.coda.final))
-            : undefined,
-          nonFinal: config.clusterWeights.coda.nonFinal
-            ? new Map(Object.entries(config.clusterWeights.coda.nonFinal))
-            : undefined,
+          final: positioned.final ? weightMap(positioned.final) : undefined,
+          nonFinal: positioned.nonFinal ? weightMap(positioned.nonFinal) : undefined,
         }
-        : new Map(
-          Object.entries(config.clusterWeights.coda as Record<string, number>),
-        )
-      : undefined,
+        : weightMap(coda as Record<string, number>),
   };
 }
 
-export function createLegacyWeightedFromRules(rules: VarietyRules): RootEngine {
-  const config = rules.tables.config;
-  const selection: LegacySelectionRuntime = {
+/** Selection tables for a legacy config: shared legality plus legacy weights. */
+export function buildLegacySelectionRuntime(
+  config: LegacyWeightedConfig,
+  rules = buildRootRules(config),
+): LegacySelectionRuntime {
+  const bridges = config.hiatusPolicy?.fallbackBridgeOnsets ?? defaultFallbackBridgeOnsets();
+  return {
     ...rules.tables,
-    preservedCodaInitials: config.rootRepetition?.preserveCodaInitials
-      ? new Set(config.rootRepetition.preserveCodaInitials)
+    generationWeights: config.generationWeights,
+    bridgePhonemeOptions: resolveWeightedPhonemes(bridges, config.phonotactics.phonemes),
+    preservedCodaInitials: config.preserveCodaInitials
+      ? new Set(config.preserveCodaInitials)
       : undefined,
-    clusterWeights: buildClusterWeightMaps(config),
+    postVowelGlideMultiplier: config.hiatusPolicy?.postVowelGlideMultiplier,
+    clusterWeights: buildClusterWeightMaps(config.clusterWeights),
   };
-  return createLegacyWeightedEngine(selection, rules);
 }
 
-export const legacyWeightedFactory: RootEngineFactory = createLegacyWeightedFromRules;
-
-registerRootEngine(DEFAULT_ROOT_ENGINE_ID, legacyWeightedFactory);
+/** Build a legacy-weighted root engine from its config. */
+export function createLegacyWeightedEngine(config: LegacyWeightedConfig): RootEngine {
+  const rules = buildRootRules(config);
+  const runtime = buildLegacySelectionRuntime(config, rules);
+  const { onsetLength, codaLength } = config.generationWeights;
+  return legacyWeightedEngine(config.name, runtime, {
+    shape: {
+      onsetLength,
+      codaLength,
+      planGuardProbability: config.hiatusPolicy?.planGuardProbability,
+    },
+    clusterLimits: rules.tables.clusterLimits,
+    maxOnsetLength: rules.tables.maxOnsetLength,
+    maxCodaLength: rules.tables.maxCodaLength,
+  }, rules);
+}

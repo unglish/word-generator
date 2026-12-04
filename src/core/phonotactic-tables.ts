@@ -1,23 +1,88 @@
 /**
- * Variety-shared phonotactic tables (#555 S2 / X1 D1).
+ * Phonotactic tables (#555 S2 / X1 D1).
  *
- * Repairs and morphology read these; engine-private data (legacy cluster
- * weights, glide multiplier, root-final coda tables) stays out.
+ * A {@link RootPhonotactics} module describes a segment inventory and its
+ * cluster legality. Each root engine builds tables from the module its own
+ * config names; the pipeline builds its own for morphology and spelling.
+ * Engine-private data (legacy cluster weights, glide multiplier, root-final
+ * coda tables) stays out.
  */
-import type { ClusterLimits, LanguageConfig, SonorityConstraints } from "../config/language.js";
+import {
+  expandClusterConstraintBans,
+  type BySyllablePosition,
+  type ClusterConstraint,
+  type ClusterLimits,
+  type CodaConstraints,
+  type LanguageConfig,
+  type SonorityConstraints,
+  type SonorityHierarchy,
+} from "../config/language.js";
 import type { Phoneme } from "../types.js";
+import { inventorySonorityLevels } from "../utils/sonority.js";
 import type { NucleusRepairPolicy } from "./nucleus-repair.js";
+import { buildRootRimePolicy } from "./rime-compatibility.js";
 
 /** Comma-joined cluster key, matching `clusterWeights` suffix keys (e.g. `"b,s"`). */
 export type ClusterKey = string;
 
 /**
- * Tables built once from a variety's config. Legality is per variety, not per
- * engine: morphology and the repairs need the same answer under every engine.
+ * A reusable description of a segment inventory and its cluster legality.
+ * Engine configs and the pipeline each name the module they use; English
+ * presets import the same module explicitly.
+ */
+export interface RootPhonotactics {
+  /** Segment inventory; sonority levels are computed for these phonemes. */
+  phonemes: Phoneme[];
+  /** The inventory grouped by syllable position. */
+  phonemeMaps: BySyllablePosition<Map<string, Phoneme[]>>;
+  sonorityHierarchy: SonorityHierarchy;
+  /** Regex fragments for illegal clusters. `boundary` applies to nuclei. */
+  invalidClusters: { onset: string[]; coda: string[]; boundary: string[] };
+  /** Longest onset when {@link clusterLimits} is absent. */
+  maxOnsetLength: number;
+  /** Longest coda when {@link clusterLimits} is absent. */
+  maxCodaLength: number;
+  clusterLimits?: ClusterLimits;
+  sonorityConstraints?: SonorityConstraints;
+  codaConstraints?: CodaConstraints;
+  /** Coda→onset bans across a syllable boundary, and how to repair them. */
+  clusterConstraint?: ClusterConstraint;
+  /** Ban checked vowels in an open final syllable. */
+  forbidOpenCheckedFinal?: boolean;
+  /** Hard cluster bans; build them from weights with {@link buildClusterHardBans}. */
+  clusterBans: ClusterHardBans;
+}
+
+/** The phonotactics a {@link LanguageConfig} describes. */
+export function rootPhonotacticsFromLanguage(config: LanguageConfig): RootPhonotactics {
+  return {
+    phonemes: config.phonemes,
+    phonemeMaps: config.phonemeMaps,
+    sonorityHierarchy: config.sonorityHierarchy,
+    invalidClusters: config.invalidClusters,
+    maxOnsetLength: config.syllableStructure.maxOnsetLength,
+    maxCodaLength: config.syllableStructure.maxCodaLength,
+    clusterLimits: config.clusterLimits,
+    sonorityConstraints: config.sonorityConstraints,
+    codaConstraints: config.codaConstraints,
+    clusterConstraint: config.clusterConstraint,
+    forbidOpenCheckedFinal: config.forbidOpenCheckedFinal,
+    clusterBans: buildClusterHardBans(config),
+  };
+}
+
+/**
+ * Tables built once from a {@link RootPhonotactics} module. Legality comes
+ * from the module, not the engine: engines and morphology that name the same
+ * module get the same answer.
  */
 export interface PhonotacticTables {
-  /** Transitional: helpers such as `adjustBoundary` still read weights through it. */
-  config: LanguageConfig;
+  sonorityHierarchy: SonorityHierarchy;
+  /** Longest onset when {@link clusterLimits} is absent. */
+  maxOnsetLength: number;
+  /** Longest coda when {@link clusterLimits} is absent. */
+  maxCodaLength: number;
+  codaConstraints?: CodaConstraints;
   sonorityLevels: Map<Phoneme, number>;
   positionPhonemes: { onset: Phoneme[]; coda: Phoneme[]; nucleus: Phoneme[] };
   invalidClusterRegexes: {
@@ -43,8 +108,6 @@ export interface PhonotacticTables {
   attestedCodaSet?: Set<string>;
   attestedOnsetPrefixSet?: Set<string>;
   attestedCodaPrefixSet?: Set<string>;
-  /** Pre-resolved bridge phoneme options for vowel hiatus repair. */
-  bridgePhonemeOptions: [Phoneme, number][];
   bannedSet?: Set<string>;
   clusterRepair?: "drop-coda" | "drop-onset";
   sonorityConstraints?: SonorityConstraints;
@@ -243,4 +306,69 @@ export function hardAllowanceSetFor(
   if (!bans || position === "nucleus") return undefined;
   if (position === "onset") return bans.onsetAllowances;
   return isEndOfWord ? bans.codaFinalAllowances : bans.codaNonFinalAllowances;
+}
+
+function makeClusterRegex(patterns: string[]): RegExp | null {
+  return patterns.length > 0 ? new RegExp(patterns.join("|"), "i") : null;
+}
+
+/** Build lookup tables for a phonotactics module. */
+export function buildPhonotacticTables(phonotactics: RootPhonotactics): PhonotacticTables {
+  const { clusterLimits: cl, sonorityConstraints: sc, codaConstraints, phonemeMaps } = phonotactics;
+  const sonorityLevels = inventorySonorityLevels(phonotactics.phonemes, phonotactics.sonorityHierarchy);
+  const sonorityBySound = new Map<string, number>();
+  for (const [phoneme, level] of sonorityLevels) sonorityBySound.set(phoneme.sound, level);
+  const bannedPairs = expandClusterConstraintBans(phonotactics);
+  const codaFinalBans = phonotactics.clusterBans.codaFinal;
+  return {
+    sonorityHierarchy: phonotactics.sonorityHierarchy,
+    maxOnsetLength: phonotactics.maxOnsetLength,
+    maxCodaLength: phonotactics.maxCodaLength,
+    codaConstraints,
+    sonorityLevels,
+    positionPhonemes: {
+      onset: Array.from(phonemeMaps.onset.values()).flat(),
+      coda: Array.from(phonemeMaps.coda.values()).flat(),
+      nucleus: Array.from(phonemeMaps.nucleus.values()).flat(),
+    },
+    invalidClusterRegexes: {
+      onset: makeClusterRegex(phonotactics.invalidClusters.onset),
+      coda: makeClusterRegex(phonotactics.invalidClusters.coda),
+      nucleus: makeClusterRegex(phonotactics.invalidClusters.boundary),
+    },
+    nucleusRepair: {
+      rimes: buildRootRimePolicy(codaConstraints),
+      forbidOpenCheckedFinal: phonotactics.forbidOpenCheckedFinal === true,
+    },
+    allowedFinalSet: codaConstraints?.allowedFinal ? new Set(codaConstraints.allowedFinal) : undefined,
+    bannedCodaSet: codaConstraints?.bannedCodas ? new Set(codaConstraints.bannedCodas) : undefined,
+    bannedWordFinalCodas: codaFinalBans.size > 0 ? new Set(codaFinalBans) : undefined,
+    hardBannedClusters: phonotactics.clusterBans,
+    clusterLimits: cl,
+    codaAppendantSet: cl?.codaAppendants ? new Set(cl.codaAppendants) : undefined,
+    attestedOnsetSet: cl?.attestedOnsets ? new Set(cl.attestedOnsets.map((a) => a.join("|"))) : undefined,
+    attestedCodaSet: cl?.attestedCodas ? new Set(cl.attestedCodas.map((a) => a.join("|"))) : undefined,
+    attestedOnsetPrefixSet: cl?.attestedOnsets ? buildPrefixSet(cl.attestedOnsets) : undefined,
+    attestedCodaPrefixSet: cl?.attestedCodas ? buildPrefixSet(cl.attestedCodas) : undefined,
+    bannedSet: bannedPairs.length > 0 ? new Set(bannedPairs.map(([a, b]) => `${a}|${b}`)) : undefined,
+    clusterRepair: phonotactics.clusterConstraint?.repair,
+    sonorityConstraints: sc,
+    sonorityExemptSet: sc?.exempt ? new Set(sc.exempt) : undefined,
+    sonorityBySound,
+  };
+}
+
+/** Resolve weighted sounds against an inventory, keeping positive weights in order. */
+export function resolveWeightedPhonemes(
+  pairs: readonly (readonly [string, number])[],
+  phonemes: readonly Phoneme[],
+): [Phoneme, number][] {
+  const bySound = new Map<string, Phoneme>();
+  for (const phoneme of phonemes) bySound.set(phoneme.sound, phoneme);
+  const options: [Phoneme, number][] = [];
+  for (const [sound, weight] of pairs) {
+    const phoneme = bySound.get(sound);
+    if (phoneme && weight > 0) options.push([phoneme, weight]);
+  }
+  return options;
 }

@@ -49,6 +49,42 @@ const word = legacy.generateWord({ seed: 42 });
 Custom language configs that omit `rootEngine` use `legacy-weighted`. A config
 that spreads `englishConfig` inherits its fitted English engine.
 
+#### Configuring a root engine directly
+
+Each shipped engine also accepts its own complete config, written in that
+engine's terms. `createJointRimeOnsetEngine` takes a `JointRimeOnsetConfig`:
+a fitted model, shape weights, audited final codas and hiatus bridges.
+`createLegacyWeightedEngine` takes a `LegacyWeightedConfig`: generation
+weights, cluster weights and a hiatus policy. Both also name a phonotactics
+module, stress rules and structural repairs. The only metadata a config
+carries is its `name`.
+
+The English presets `englishJointRimeOnset` and `englishLegacyWeighted` import
+the data modules they use from `englishRoots`. Neither reads `englishConfig`.
+Pass an engine to `createGenerator` to use it in place of `config.rootEngine`:
+
+```ts
+import {
+  createGenerator,
+  createJointRimeOnsetEngine,
+  englishConfig,
+  englishJointRimeOnset,
+} from "@unglish/word-generator";
+
+const engine = createJointRimeOnsetEngine({
+  ...englishJointRimeOnset,
+  name: "english-h-bridges",
+  hiatusBridges: [["h", 1]],
+});
+const generator = createGenerator(englishConfig, { rootEngine: engine });
+```
+
+The engine reads only its own config. The language config's `rootRepairs`,
+`hiatusPolicy` and other root settings do not reach an engine passed this way.
+Morphology, spelling, pronunciation and root length targets still come from
+the language config. With the English presets, a generator reproduces the
+words, traces and random draws of the matching `rootEngine` id.
+
 The three experimental engine IDs from the comparison can be replayed at the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff).
 
 By default generation includes morphology when the active config enables it.

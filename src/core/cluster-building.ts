@@ -22,6 +22,8 @@ import {
 /** Legacy-private fields needed while building clusters (weights and repetition). */
 export interface LegacyClusterData {
   preservedCodaInitials?: ReadonlySet<string>;
+  /** Weight multiplier for a glide onset after an open syllable. */
+  postVowelGlideMultiplier?: number;
   clusterWeights?: {
     onset?: Map<string, number>;
     boundary?: ReadonlyMap<string, ReadonlyMap<string, number>>;
@@ -49,7 +51,7 @@ function lastItem<T>(items: readonly T[]): T | undefined {
 
 function getPostVowelGlideMultiplier(rt: ClusterBuildingRuntime): number {
   return (
-    rt.config.hiatusPolicy?.postVowelGlideMultiplier ??
+    rt.postVowelGlideMultiplier ??
     DEFAULT_POST_VOWEL_GLIDE_MULTIPLIER
   );
 }
@@ -174,7 +176,7 @@ export function clusterCandidateRejection(
       p,
       rt.clusterLimits,
       rt.codaAppendantSet,
-      rt.config.codaConstraints,
+      rt.codaConstraints,
     );
     if (shapeReason) return shapeReason;
   }
