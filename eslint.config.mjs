@@ -39,23 +39,22 @@ export default tseslint.config(
     ignores: [
       "src/core/engines/language-adapters.ts",
       "src/core/engines/registry.ts",
-      "src/core/engines/builtin.ts",
       "**/*.test.ts",
     ],
     rules: {
       "@typescript-eslint/no-restricted-imports": ["error", {
         patterns: [
           {
-            group: ["**/config/language.js"],
+            regex: "(^|/)config/language(\\.js)?$",
             importNames: ["LanguageConfig"],
             message: "Root engines take their own config. Translate a LanguageConfig in src/core/engines/language-adapters.ts.",
           },
           {
-            group: ["**/config/english.js", "**/config/english-roots.js", "**/elements/phonemes.js"],
+            regex: "(^|/)(config/english(-roots)?|elements/phonemes)(\\.js)?$",
             message: "Root engines take English data only through their engine config. Read it in src/core/engines/language-adapters.ts.",
           },
           {
-            group: ["**/index.js", "**/index"],
+            regex: "^(\\.\\.?/)*\\.\\.(/(index(\\.js)?)?)?$",
             message: "Engine modules import from the defining module, not the package entry point, so the LanguageConfig boundary stays visible.",
           },
         ],

@@ -137,12 +137,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
   const rules: FittedRules = { ...rootRules(config, phonology), boundaryDrops: config.boundaryDrops };
   const fitted = config.model;
   const classes = rules.tables.phonemeBySound;
-  const planner = {
-    shape: config.shape,
-    clusterLimits: rules.tables.clusterLimits,
-    maxOnsetLength: rules.tables.maxOnsetLength,
-    maxCodaLength: rules.tables.maxCodaLength,
-  };
+  const planner = { shape: config.shape, limits: rules.tables };
   const rimes = new Map<string, ReturnType<typeof prepareRimes>>();
   const hardOnset = onsetAccept(rules);
   const initialOnset = fittedClusterAccept(rules.tables, "onset", true);

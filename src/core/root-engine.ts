@@ -82,12 +82,7 @@ export interface RootRulesConfig {
 }
 
 /** The shared phonology plus an engine's repair and repetition settings. */
-export interface RootRules extends RootPhonology {
-  /** Repairs this engine runs, in order. */
-  repairs: readonly RootRepairId[];
-  unstressedRootNuclei?: UnstressedRootNuclei;
-  rootRepetition?: RootRepetitionPolicy;
-}
+export interface RootRules extends RootPhonology, RootRulesConfig {}
 
 /** The repetition policy that applies in `mode`, if any. */
 export function repetitionForMode(
@@ -98,8 +93,10 @@ export function repetitionForMode(
 }
 
 /**
- * Combine the shared phonology with an engine config's repair settings. Only
- * the repair list is copied; the other settings are shared references.
+ * Combine the shared phonology with an engine config's repair settings. The
+ * repair list is copied so that a caller who mutates its array after
+ * `createGenerator` cannot reorder repairs; the other settings are shared
+ * references.
  */
 export function rootRules(config: RootRulesConfig, phonology: RootPhonology): RootRules {
   return {

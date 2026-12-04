@@ -1,9 +1,8 @@
-import type { LanguageConfig } from "../config/language.js";
-import { sonorityClass } from "../config/language.js";
+import { sonorityClass, type SonorityHierarchy } from "../config/language.js";
 import type { Phoneme } from "../types.js";
 
 /** The only config a junction check reads: the sonority hierarchy's manner ranks. */
-export type JunctionSonority = Pick<LanguageConfig, "sonorityHierarchy">;
+export type JunctionSonority = { sonorityHierarchy: SonorityHierarchy };
 
 export type SspViolation = "rule1" | "rule2" | "rule3" | "multi";
 

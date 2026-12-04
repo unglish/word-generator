@@ -30,9 +30,10 @@ export interface RootShapeWeights {
   planGuardProbability?: number;
 }
 
-/** What the shared planner reads. */
-export interface ShapePlannerRuntime extends ShapeLengthLimits {
+/** What the shared planner reads: an engine's shape weights and the shared length limits. */
+export interface ShapePlannerRuntime {
   shape: RootShapeWeights;
+  limits: ShapeLengthLimits;
 }
 
 /** Root-edge length profiles sampled once per word in set_constraints. */
@@ -195,9 +196,9 @@ function tweakConsonantPlanToBudget(
   const canAdjustOnset = (index: number) => index !== 0 || initialOnsetLength === undefined;
   const canAdjustCoda = (index: number) => index !== syllableCount - 1 || finalCodaLength === undefined;
   const maxOnset =
-    maxOnsetOf(rt);
+    maxOnsetOf(rt.limits);
   const maxCoda =
-    maxCodaOf(rt);
+    maxCodaOf(rt.limits);
   const createsHiatus = (
     index: number,
     position: "onset" | "coda",
@@ -341,9 +342,9 @@ export function distributePhonemes(
   edges: RootEdgeLengths,
 ): SyllableShapePlan[] {
   const maxOnset =
-    maxOnsetOf(rt);
+    maxOnsetOf(rt.limits);
   const maxCoda =
-    maxCodaOf(rt);
+    maxCodaOf(rt.limits);
   const maxConsonants = syllableCount * (maxOnset + maxCoda);
 
   const rawTargetConsonants = targetPhonemes - syllableCount;

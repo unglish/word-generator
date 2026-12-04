@@ -1,8 +1,9 @@
 /**
  * Shared cluster building and legality (#555 S2 / X1 D1).
  *
- * Used by the legacy-weighted engine and by generate.ts test hooks. Morphology
- * uses {@link isBannedWordFinalCoda} instead of reading engine cluster weights.
+ * Used by the legacy-weighted engine, the fitted engines' cluster legality and
+ * root-final coda checks. Morphology uses {@link isBannedWordFinalCoda} instead
+ * of reading engine cluster weights.
  */
 import { getPhonemePositionWeight, type Phoneme, type ClusterContext } from "../types.js";
 import getWeightedOption from "../utils/getWeightedOption.js";

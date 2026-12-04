@@ -100,8 +100,6 @@ export function createLegacyWeightedEngine(config: LegacyWeightedConfig, phonolo
       codaLength,
       planGuardProbability: config.hiatusPolicy?.planGuardProbability,
     },
-    clusterLimits: rules.tables.clusterLimits,
-    maxOnsetLength: rules.tables.maxOnsetLength,
-    maxCodaLength: rules.tables.maxCodaLength,
+    limits: rules.tables,
   }, rules);
 }
