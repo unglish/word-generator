@@ -1,4 +1,4 @@
-import type { RootRepetitionPolicy } from "../config/language.js";
+import type { GenerationWeights, RootRepetitionPolicy } from "../config/language.js";
 import type { ClusterContext, GenerationMode, Phoneme, Syllable, SyllableShapePlan } from "../types.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
 import { isStop } from "../utils/phonemes.js";
@@ -31,17 +31,31 @@ import {
 import { applyStress } from "./pronounce.js";
 import {
   engineWordContext,
+  repetitionForMode,
   type RootBuildInput,
   type RootEngine,
-  type VarietyRules,
+  type RootRules,
 } from "./root-engine.js";
+import { distributePhonemes, type ShapePlannerRuntime } from "./shape-planner.js";
 import { prepareRootFinalCodas, type FinalCodasByNucleus } from "./root-final-codas.js";
 import { noDraws } from "./stage-streams.js";
 import { traceStage, type TraceCollector } from "./trace.js";
 import type { CodaExtensionRejectionReason } from "./trace.js";
 
-/** Shared tables plus legacy-private weight and repetition data. */
-export type LegacySelectionRuntime = ClusterBuildingRuntime;
+export const LEGACY_WEIGHTED_ENGINE_ID = "legacy-weighted";
+
+/** Generation weights in the legacy engine's vocabulary. */
+export type LegacyGenerationWeights = Pick<
+  GenerationWeights,
+  "onsetLength" | "codaLength" | "probability" | "boundaryPolicy"
+>;
+
+/** Shared tables plus legacy-private weight, extension and repetition data. */
+export interface LegacySelectionRuntime extends ClusterBuildingRuntime {
+  generationWeights: LegacyGenerationWeights;
+  /** Onsets that may bridge a vowel hiatus, with weights. */
+  bridgePhonemeOptions: [Phoneme, number][];
+}
 
 export type { LegacyClusterData, PhonotacticTables };
 export {
@@ -86,7 +100,7 @@ function pickOnset(
   const prevSyllable = context.syllables[context.currSyllableIndex - 1];
   const isFollowingNucleus = prevSyllable && prevSyllable.coda.length === 0;
   const syllableCount = context.syllableCount;
-  const { onsetLength } = rt.config.generationWeights;
+  const { onsetLength } = rt.generationWeights;
 
   const rand = context.rand;
   const polysyllabicWeights = isFollowingNucleus
@@ -109,7 +123,7 @@ function pickOnset(
     ? prevSyllable.nucleus.at(-1)
     : undefined;
   const bannedFirstOnset = prevNucleus
-    ? rt.nucleusRepair.rimes.followingOnset?.get(prevNucleus.sound)
+    ? rt.rimePolicy.rimes.followingOnset?.get(prevNucleus.sound)
     : undefined;
   const boundaryWeights = rt.clusterWeights?.boundary;
   const previousCoda = boundaryWeights && prevSyllable && lastItem(prevSyllable.coda);
@@ -150,8 +164,8 @@ function pickNucleus(
       initial: isStartOfWord && onset.length === 0,
       final: isEndOfWord && plannedCodaLength === 0,
     },
-    forbidOpenCheckedFinal: rt.nucleusRepair.forbidOpenCheckedFinal,
-    excludedAfterOnset: excludedAfterOnset(onset, "nucleus", rt.nucleusRepair.rimes.onsetRime),
+    forbidOpenCheckedFinal: rt.rimePolicy.forbidOpenCheckedFinal,
+    excludedAfterOnset: excludedAfterOnset(onset, "nucleus", rt.rimePolicy.rimes.onsetRime),
     maxLength: 1,
     syllableCount: context.syllableCount,
     repetitionPenalty: tripleNucleusPenalty(context),
@@ -167,7 +181,7 @@ function codaExtensionRejection(
   if (reason) return reason;
   if (
     !rt.clusterLimits &&
-    context.cluster.length + 1 > rt.config.syllableStructure.maxCodaLength
+    context.cluster.length + 1 > rt.maxCodaLength
   )
     return "length";
   if (rt.allowedFinalSet && !rt.allowedFinalSet.has(candidate.sound))
@@ -214,7 +228,7 @@ function pickRootFinalCoda(
   context: SelectionCursor,
 ): Phoneme[] {
   const byLength = choices.get(syllable.nucleus[0].sound);
-  const excluded = excludedAfterOnset(syllable.onset, "coda", rt.nucleusRepair.rimes.onsetRime);
+  const excluded = excludedAfterOnset(syllable.onset, "coda", rt.rimePolicy.rimes.onsetRime);
   const listed = byLength?.get(length) ?? byLength?.get(1);
   let options = excluded
     ? listed?.filter(([coda]) => !coda.some((phoneme) => excluded.has(phoneme.sound)))
@@ -242,7 +256,7 @@ function pickCoda(
   const planDriven = targetLength !== undefined;
   const syllableCount = context.syllableCount;
   const onsetLen = newSyllable.onset.length;
-  const { codaLength, probability } = rt.config.generationWeights;
+  const { codaLength, probability } = rt.generationWeights;
 
   const weights: [number, number][] = monosyllabic
     ? codaLength.monosyllabic[onsetLen] ?? codaLength.monosyllabicDefault
@@ -275,7 +289,7 @@ function pickCoda(
     excludedAfterOnset: excludedAfterOnset(
       newSyllable.onset,
       "coda",
-      rt.nucleusRepair.rimes.onsetRime,
+      rt.rimePolicy.rimes.onsetRime,
     ),
   };
   const coda = buildCluster(rt, codaContext);
@@ -464,7 +478,9 @@ function applySegmentBoundaries(
   trace: TraceCollector | undefined,
 ): void {
   for (let i = 1; i < syllables.length; i++) {
-    adjustBoundary(rt, syllables[i - 1]!, syllables[i]!, streams("adjust_boundary"), i, trace);
+    adjustBoundary(
+      rt, rt.generationWeights.boundaryPolicy, syllables[i - 1]!, syllables[i]!, streams("adjust_boundary"), i, trace,
+    );
   }
   if (syllables.length > 1) {
     repairVowelHiatus(rt.bridgePhonemeOptions, syllables, streams("repair_vowel_hiatus"), trace);
@@ -472,23 +488,28 @@ function applySegmentBoundaries(
 }
 
 /**
- * Legacy-weighted root engine: today's selection order, then the variety's
+ * Legacy-weighted root engine: today's selection order, then the configured
  * structural repairs, then stress and post-stress nucleus repairs.
  */
-export function createLegacyWeightedEngine(
+export function legacyWeightedEngine(
   rt: LegacySelectionRuntime,
-  rules: Pick<VarietyRules, "stress" | "nucleusRepair" | "repairs">,
+  planner: ShapePlannerRuntime,
+  rules: RootRules,
 ): RootEngine {
   const rootFinalCodas: Partial<Record<GenerationMode, FinalCodasByNucleus>> = {};
   for (const mode of ["text", "lexicon"] as const) {
-    const profile = rt.config.generationWeights.codaLength.rootFinalByMode?.[mode];
+    const profile = rt.generationWeights.codaLength.rootFinalByMode?.[mode];
     if (profile) rootFinalCodas[mode] = prepareRootFinalCodas(rt, profile.counts);
   }
 
   return {
-    id: "legacy-weighted",
+    id: LEGACY_WEIGHTED_ENGINE_ID,
+    planShape(targets, rand) {
+      return distributePhonemes(planner, targets.phonemes, targets.syllables, rand, targets.edges);
+    },
     buildRoot(plans, input) {
       const t = input.trace;
+      const rootRepetition = repetitionForMode(rules.rootRepetition, input.mode);
       const word = {
         syllables: [] as Syllable[],
         pronunciation: "",
@@ -498,7 +519,7 @@ export function createLegacyWeightedEngine(
       // engineDraws: raw vowel+coda before first boundary adjustment (seed 17 /pt/→/p/).
       traceStage(t, "engineDraws", word, () => {
         word.syllables = drawSegments(
-          rt, rootFinalCodas, plans, input.mode, input.streams, input.rootRepetition, t,
+          rt, rootFinalCodas, plans, input.mode, input.streams, rootRepetition, t,
         );
       });
       traceStage(t, "generateSyllables", word, () => {
@@ -509,7 +530,7 @@ export function createLegacyWeightedEngine(
 
       const context = engineWordContext(word.syllables, input, plans, noDraws(
         "Legacy engine drew outside assign_stress / post_stress_repair.",
-      ));
+      ), rootRepetition);
       context.word = word;
 
       context.rand = input.streams("assign_stress");
@@ -523,7 +544,7 @@ export function createLegacyWeightedEngine(
         repairRootNuclei(context, rules.nucleusRepair);
         clearBannedSecondaryStress(context, rules.stress.nucleus);
       });
-      const alternations = rt.config.unstressedRootNuclei;
+      const alternations = rules.unstressedRootNuclei;
       if (alternations?.mode === input.mode && word.syllables.length > 1) {
         traceStage(t, "alternateUnstressedRootNuclei", word, () =>
           alternateUnstressedRootNuclei(context, rules.nucleusRepair, alternations, input.affixes),

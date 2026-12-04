@@ -971,6 +971,23 @@ export interface OrthographicRepair {
 // Main interface
 // ---------------------------------------------------------------------------
 
+/** Cluster weight multipliers; weights below 0.01 are hard bans. */
+export interface ClusterWeights {
+  /** Weights for onset clusters. */
+  onset?: Record<string, number>;
+  /** First-onset weight multipliers, keyed by preceding root coda sound and then onset sound. */
+  boundary?: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  /** Weights for coda clusters. */
+  coda?:
+    | Record<string, number>
+    | {
+      /** Weights for word-final syllable codas. */
+      final?: Record<string, number>;
+      /** Weights for non-final syllable codas. */
+      nonFinal?: Record<string, number>;
+    };
+}
+
 /**
  * Complete language configuration capturing the phonological system
  * needed to generate words in a given language.
@@ -986,8 +1003,8 @@ export interface LanguageConfig {
   name: string;
   /**
    * Root phoneme engine id. Omission selects `legacy-weighted`; the built-in
-   * English config selects `joint-rime-onset`. Engines are plain
-   * registry factories; there is no plugin loading.
+   * English config selects `joint-rime-onset`. The generator builds that
+   * engine from this config; there is no plugin loading.
    */
   rootEngine?: string;
   /** Structural repairs to run before root stress, in order. Omission uses DEFAULT_ROOT_REPAIRS. An empty list skips them. */
@@ -1141,21 +1158,7 @@ export interface LanguageConfig {
    * If a cluster is not found in the position-specific map, it falls back to the uniform
    * weight (if defined), or 1.0 (no reduction).
    */
-  clusterWeights?: {
-    /** Weights for onset clusters. */
-    onset?: Record<string, number>;
-    /** First-onset weight multipliers, keyed by preceding root coda sound and then onset sound. */
-    boundary?: Readonly<Record<string, Readonly<Record<string, number>>>>;
-    /** Weights for coda clusters. */
-    coda?:
-      | Record<string, number>
-      | {
-          /** Weights for word-final syllable codas. */
-          final?: Record<string, number>;
-          /** Weights for non-final syllable codas. */
-          nonFinal?: Record<string, number>;
-        };
-  };
+  clusterWeights?: ClusterWeights;
 
   /**
    * Word-final coda clusters that are hard-banned (e.g. English /bs/, /bz/, /gs/, /gz/).
@@ -2893,7 +2896,7 @@ export function computeSonorityLevels(
  * more than fine-grained place distinctions. (All stops are equally bad in a
  * three-stop cluster like /kt.p/, regardless of which places are involved.)
  */
-export function sonorityClass(p: Phoneme, config: LanguageConfig): number {
+export function sonorityClass(p: Phoneme, config: Pick<LanguageConfig, "sonorityHierarchy">): number {
   return (
     config.sonorityHierarchy.mannerOfArticulation[p.mannerOfArticulation] ?? 0
   );

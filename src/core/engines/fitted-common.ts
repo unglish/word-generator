@@ -2,7 +2,7 @@
  * Shared helpers for #555 E3 fitted root engines.
  */
 import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
-import { adjustBoundary } from "../segment-boundaries.js";
+import { adjustBoundary, type BoundaryDropPolicy } from "../segment-boundaries.js";
 import { runRootRepairs } from "../repair.js";
 import { applyStress } from "../pronounce.js";
 import { clearBannedSecondaryStress } from "../stress-repair.js";
@@ -13,14 +13,14 @@ import {
 } from "../nucleus-repair.js";
 import {
   engineWordContext,
+  repetitionForMode,
   type RootBuildInput,
-  type VarietyRules,
+  type RootRules,
 } from "../root-engine.js";
 import { noDraws } from "../stage-streams.js";
 import { traceStage } from "../trace.js";
 import getWeightedOption from "../../utils/getWeightedOption.js";
 import type { RNG } from "../../utils/random.js";
-import { phonemes } from "../../elements/phonemes.js";
 import {
   excludedAfterOnset,
   isNucleusCompatibleWithCoda,
@@ -50,12 +50,18 @@ export const SPARSE_CONTEXT_MIN = 5;
 /** E2 full-reference class-backoff α for vowelNext / previousVowel. */
 export const FITTED_CLASS_BACKOFF_ALPHA = 64;
 
-const bySound = new Map(phonemes.map((phone) => [phone.sound, phone]));
+/** Root rules plus the fitted engines' boundary drop chances. */
+export interface FittedRules extends RootRules {
+  boundaryDrops: BoundaryDropPolicy;
+}
+
+/** Phonemes by sound whose features define a fitted model's natural classes. */
+export type PhonemeClassMap = ReadonlyMap<string, Phoneme>;
 
 /** Natural class used for onset→nucleus backoff (mirrors E2 X4). */
-export function naturalClass(sound: string): string {
+export function naturalClass(sound: string, classes: PhonemeClassMap): string {
   if (sound === "#") return "edge";
-  const phone = bySound.get(sound);
+  const phone = classes.get(sound);
   if (!phone) return `unknown:${sound}`;
   if (
     phone.mannerOfArticulation === "highVowel" ||
@@ -159,7 +165,7 @@ export function drawCluster(
 
 /** Shared variety hard-ban filter for a fully drawn onset or coda cluster. */
 export function clusterHardBanAccept(
-  rules: VarietyRules,
+  rules: RootRules,
   position: "onset" | "coda",
   isEndOfWord: boolean,
 ): (phones: Phoneme[]) => boolean {
@@ -178,14 +184,14 @@ export function clusterHardBanAccept(
 
 /** Filter onset draws against variety hard bans (weights + explicit lists). */
 export function onsetAccept(
-  rules: VarietyRules,
+  rules: RootRules,
 ): (phones: Phoneme[]) => boolean {
   return clusterHardBanAccept(rules, "onset", false);
 }
 
 /** Filter nucleus draws against onset→nucleus bans from the variety. */
 export function nucleusAccept(
-  rules: VarietyRules,
+  rules: RootRules,
   onset: readonly Phoneme[],
 ): (phones: Phoneme[]) => boolean {
   return (phones) => {
@@ -201,7 +207,7 @@ export function nucleusAccept(
  * apply only when `isEndOfWord` is true.
  */
 export function codaAccept(
-  rules: VarietyRules,
+  rules: RootRules,
   onset: readonly Phoneme[],
   nucleus: readonly Phoneme[],
   isEndOfWord: boolean,
@@ -222,7 +228,7 @@ export function codaAccept(
  * variety coda hard bans (final-only when `isEndOfWord`).
  */
 function rimeAccept(
-  rules: VarietyRules,
+  rules: RootRules,
   onset: readonly Phoneme[],
   isEndOfWord: boolean,
 ): (nucleus: Phoneme[], coda: Phoneme[]) => boolean {
@@ -371,10 +377,11 @@ export function pickNucleusRows(
   tables: FittedEngineTables,
   pos: FittedPos,
   onsetLast: string,
+  classes: PhonemeClassMap,
 ): FittedWeightedOutcome[] {
   return materializeClassBackoffWeights(
     tables.nucleusByOnset[`${pos}|${onsetLast}`],
-    tables.nucleusByOnsetClass[`${pos}|${naturalClass(onsetLast)}`],
+    tables.nucleusByOnsetClass[`${pos}|${naturalClass(onsetLast, classes)}`],
     nucleusOnsetPositionMarginal(tables, pos),
   );
 }
@@ -389,7 +396,7 @@ export function finishLexicalRoot(
   word: { syllables: Syllable[]; pronunciation: string; written: { clean: string; hyphenated: string } },
   plans: readonly SyllableShapePlan[],
   input: RootBuildInput,
-  rules: VarietyRules,
+  rules: RootRules,
   engineLabel: string,
 ): Syllable[] {
   const t = input.trace;
@@ -399,6 +406,7 @@ export function finishLexicalRoot(
     input,
     plans,
     noDraws(`${engineLabel} drew outside stress stages.`),
+    repetitionForMode(rules.rootRepetition, input.mode),
   );
   context.word = word;
   context.rand = input.streams("assign_stress");
@@ -411,7 +419,7 @@ export function finishLexicalRoot(
     repairRootNuclei(context, rules.nucleusRepair);
     clearBannedSecondaryStress(context, rules.stress.nucleus);
   });
-  const alternations = rules.tables.config.unstressedRootNuclei;
+  const alternations = rules.unstressedRootNuclei;
   if (alternations?.mode === input.mode && word.syllables.length > 1) {
     traceStage(t, "alternateUnstressedRootNuclei", word, () =>
       alternateUnstressedRootNuclei(context, rules.nucleusRepair, alternations, input.affixes),
@@ -427,7 +435,7 @@ export function finishLexicalRoot(
  * assertRootRimeCompatibility throws, e.g. /r/+/r/).
  */
 export function adjustBoundaryThenAlignOnset(
-  rules: VarietyRules,
+  rules: FittedRules,
   prev: Syllable,
   current: Syllable,
   input: RootBuildInput,
@@ -444,6 +452,7 @@ export function adjustBoundaryThenAlignOnset(
   const onsetBefore = current.onset.map((p) => p.sound);
   adjustBoundary(
     rules.tables,
+    rules.boundaryDrops,
     prev,
     current,
     input.streams("adjust_boundary"),

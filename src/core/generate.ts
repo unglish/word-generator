@@ -1,7 +1,6 @@
 import type { NonBareMorphologyPlan } from "./morphology/plan.js";
 import { measureSpellingBudgets } from "./spelling-budget.js";
 import {
-  ClusterContext,
   Phoneme,
   WordGenerationContext,
   WordGenerationOptions,
@@ -14,14 +13,9 @@ import {
 import { type RNG, createSeededRng, createDefaultRng } from "../utils/random.js";
 import {
   LanguageConfig,
-  DEFAULT_ROOT_REPAIRS,
-  computeSonorityLevels,
-  defaultFallbackBridgeOnsets,
   validateConfig,
   resolveLetterLengthRelaxedAfter,
-  expandClusterConstraintBans,
   ResolvedStressRules,
-  resolveStressRules,
   resolveAspirationRules,
 } from "../config/language.js";
 import { englishConfig } from "../config/english.js";
@@ -47,10 +41,7 @@ import {
 } from "./nucleus-repair.js";
 import { RejectionTraceCollector } from "./rejection-trace.js";
 import { chooseRootAttempt } from "./root-attempt-search.js";
-import {
-  assertRootRimeCompatibility,
-  buildRootRimePolicy,
-} from "./rime-compatibility.js";
+import { assertRootRimeCompatibility } from "./rime-compatibility.js";
 import {
   attachRootWritten,
   planMorphology,
@@ -73,197 +64,66 @@ import {
   BETWEEN_STAGES, createWordStreams, formatStreamKey, inStage, STAGE_STREAM_SCHEME,
   type StreamContext, type StreamKey,
 } from "./stage-streams.js";
-import { buildCluster, isValidCluster } from "./cluster-building.js";
-import { type LegacySelectionRuntime } from "./legacy-weighted.js";
+import type { PhonotacticTables } from "./phonotactic-tables.js";
+import { repetitionForMode, type RootEngine } from "./root-engine.js";
 import {
-  buildBannedWordFinalCodas,
-  buildClusterHardBans,
-  buildPrefixSet,
-  type PhonotacticTables,
-} from "./phonotactic-tables.js";
-import type { RootEngine, VarietyRules } from "./root-engine.js";
-import {
-  distributePhonemes,
   sampleRootFinalCodaLength,
   sampleRootInitialOnsetLength,
   type RootEdgeLengths,
+  type RootEdgePolicy,
 } from "./shape-planner.js";
-import {
-  DEFAULT_ROOT_ENGINE_ID,
-  getRootEngineFactory,
-} from "./engines/registry.js";
-import "./engines/legacy-weighted-factory.js";
-import "./engines/joint-rime-onset.js";
+import { createRootEngineFromLanguage } from "./engines/registry.js";
+import { rootPhonologyFromLanguage } from "./engines/language-adapters.js";
+import "./engines/builtin.js";
 
 // ---------------------------------------------------------------------------
 // Runtime: pre-computed data derived from a LanguageConfig
 // ---------------------------------------------------------------------------
 
-interface GeneratorRuntime extends LegacySelectionRuntime {
+/**
+ * The pipeline's own tables and settings. Legality tables and stress rules
+ * are built once and shared with the root engine. The engine's other
+ * settings are translated once into its own config, which the pipeline
+ * never reads.
+ */
+interface GeneratorRuntime extends PhonotacticTables {
+  config: LanguageConfig;
   rootEngine: RootEngine;
   resolvedStress: ResolvedStressRules;
   resolvedPronunciation: PronunciationRuntimeConfig;
-  /** Phoneme by sound string (avoids repeated config.phonemes.find). */
-  phonemeBySound: Map<string, Phoneme>;
   generateWrittenForm: WrittenFormGenerator;
   applyGapSpellings: GapSpellingApplicator;
   doubleMedialOnset: ReturnType<typeof createMedialOnsetDoubler>;
   nucleusRepair: NucleusRepairPolicy;
   onsetPrependerSet?: Set<string>;
   rootLengthPolicy: RootLengthPolicy;
+  rootEdgePolicy: RootEdgePolicy;
 }
-
 
 export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   validateConfig(config);
-  const sonorityLevels = computeSonorityLevels(config);
-  const resolvedStress = resolveStressRules(config.pronunciation.stress);
+  const phonology = rootPhonologyFromLanguage(config);
+  const { tables, stress: resolvedStress, nucleusRepair } = phonology;
   const resolvedPronunciation: PronunciationRuntimeConfig = {
     aspiration: resolveAspirationRules(config.pronunciation.aspiration),
     vowelReduction: config.pronunciation.vowelReduction,
     secondaryStressBan: resolvedStress.nucleus.secondaryStressBan,
   };
-
-  const positionPhonemes = {
-    onset: Array.from(config.phonemeMaps.onset.values()).flat(),
-    coda: Array.from(config.phonemeMaps.coda.values()).flat(),
-    nucleus: Array.from(config.phonemeMaps.nucleus.values()).flat(),
-  };
-
-  const makeRegex = (patterns: string[]) =>
-    patterns.length > 0 ? new RegExp(patterns.join("|"), "i") : null;
-
-  const invalidClusterRegexes = {
-    onset: makeRegex(config.invalidClusters.onset),
-    coda: makeRegex(config.invalidClusters.coda),
-    nucleus: makeRegex(config.invalidClusters.boundary),
-  };
-
-  const generateWrittenForm = createWrittenFormGenerator(config);
-  const applyGapSpellings = createGapSpellingApplicator(config);
-
-  const bannedPairs = expandClusterConstraintBans(config);
-  const bannedSet =
-    bannedPairs.length > 0
-      ? new Set(bannedPairs.map(([a, b]) => `${a}|${b}`))
-      : undefined;
-
-  const sonorityBySound = new Map<string, number>();
-  const phonemeBySound = new Map<string, Phoneme>();
-  for (const [phoneme, level] of sonorityLevels) {
-    sonorityBySound.set(phoneme.sound, level);
-    phonemeBySound.set(phoneme.sound, phoneme);
-  }
-
   const cl = config.clusterLimits;
-  const sc = config.sonorityConstraints;
-
-  const clusterWeights = config.clusterWeights
-    ? {
-      onset: config.clusterWeights.onset
-        ? new Map(Object.entries(config.clusterWeights.onset))
-        : undefined,
-      boundary: config.clusterWeights.boundary
-        ? new Map(Object.entries(config.clusterWeights.boundary).map(([coda, onsets]) =>
-          [coda, new Map(Object.entries(onsets))],
-        ))
-        : undefined,
-      coda: config.clusterWeights.coda
-        ? // Check if position-based format (has 'final' or 'nonFinal' keys)
-        typeof config.clusterWeights.coda === "object" &&
-            ("final" in config.clusterWeights.coda ||
-              "nonFinal" in config.clusterWeights.coda)
-          ? {
-            final: config.clusterWeights.coda.final
-              ? new Map(Object.entries(config.clusterWeights.coda.final))
-              : undefined,
-            nonFinal: config.clusterWeights.coda.nonFinal
-              ? new Map(Object.entries(config.clusterWeights.coda.nonFinal))
-              : undefined,
-          }
-          : new Map(
-            Object.entries(
-                  config.clusterWeights.coda as Record<string, number>,
-            ),
-          )
-        : undefined,
-    }
-    : undefined;
-
-  const bridgePairs =
-    config.hiatusPolicy?.fallbackBridgeOnsets ?? defaultFallbackBridgeOnsets();
-  const bridgePhonemeOptions: [Phoneme, number][] = [];
-  for (const [sound, weight] of bridgePairs) {
-    const p = phonemeBySound.get(sound);
-    if (p && weight > 0) bridgePhonemeOptions.push([p, weight]);
-  }
-  const nucleusRepair: NucleusRepairPolicy = {
-    phonemes: positionPhonemes.nucleus,
-    stress: resolvedStress,
-    rimes: buildRootRimePolicy(config.codaConstraints),
-    forbidOpenCheckedFinal: config.forbidOpenCheckedFinal === true,
-  };
-  const tables: PhonotacticTables = {
-    config,
-    sonorityLevels,
-    positionPhonemes,
-    invalidClusterRegexes,
-    nucleusRepair,
-    allowedFinalSet: config.codaConstraints?.allowedFinal
-      ? new Set(config.codaConstraints.allowedFinal)
-      : undefined,
-    bannedCodaSet: config.codaConstraints?.bannedCodas
-      ? new Set(config.codaConstraints.bannedCodas)
-      : undefined,
-    bannedWordFinalCodas: buildBannedWordFinalCodas(config),
-    hardBannedClusters: buildClusterHardBans(config),
+  const lengthLimits = {
     clusterLimits: cl,
-    codaAppendantSet: cl?.codaAppendants
-      ? new Set(cl.codaAppendants)
-      : undefined,
-    attestedOnsetSet: cl?.attestedOnsets
-      ? new Set(cl.attestedOnsets.map((a) => a.join("|")))
-      : undefined,
-    attestedCodaSet: cl?.attestedCodas
-      ? new Set(cl.attestedCodas.map((a) => a.join("|")))
-      : undefined,
-    attestedOnsetPrefixSet: cl?.attestedOnsets
-      ? buildPrefixSet(cl.attestedOnsets)
-      : undefined,
-    attestedCodaPrefixSet: cl?.attestedCodas
-      ? buildPrefixSet(cl.attestedCodas)
-      : undefined,
-    bridgePhonemeOptions,
-    bannedSet,
-    clusterRepair: config.clusterConstraint?.repair,
-    sonorityConstraints: sc,
-    sonorityExemptSet: sc?.exempt ? new Set(sc.exempt) : undefined,
-    sonorityBySound,
+    maxOnsetLength: config.syllableStructure.maxOnsetLength,
+    maxCodaLength: config.syllableStructure.maxCodaLength,
   };
-  const selection: LegacySelectionRuntime = {
-    ...tables,
-    preservedCodaInitials: config.rootRepetition?.preserveCodaInitials
-      ? new Set(config.rootRepetition.preserveCodaInitials)
-      : undefined,
-    clusterWeights,
-  };
-  const rules: VarietyRules = {
-    tables,
-    stress: resolvedStress,
-    nucleusRepair,
-    repairs: [...(config.rootRepairs ?? DEFAULT_ROOT_REPAIRS)],
-  };
-  const engineId = config.rootEngine ?? DEFAULT_ROOT_ENGINE_ID;
-  const rootEngine = getRootEngineFactory(engineId)(rules);
   return {
-    ...selection,
-    rootEngine,
+    ...tables,
+    config,
+    rootEngine: createRootEngineFromLanguage(config, phonology),
     nucleusRepair,
     resolvedStress,
     resolvedPronunciation,
-    phonemeBySound,
-    generateWrittenForm,
-    applyGapSpellings,
+    generateWrittenForm: createWrittenFormGenerator(config),
+    applyGapSpellings: createGapSpellingApplicator(config),
     doubleMedialOnset: createMedialOnsetDoubler(config),
     onsetPrependerSet: cl?.onsetPrependers
       ? new Set(cl.onsetPrependers)
@@ -273,6 +133,12 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
       phonemeToSyllableWeights: config.phonemeToSyllableWeights,
       maxOnsetLength: cl?.maxOnset ?? config.syllableStructure.maxOnsetLength,
       maxCodaLength: cl?.maxCoda ?? config.syllableStructure.maxCodaLength,
+    },
+    rootEdgePolicy: {
+      ...lengthLimits,
+      rootInitialByMode: config.generationWeights.onsetLength.rootInitialByMode,
+      rootFinalByMode: config.generationWeights.codaLength.rootFinalByMode,
+      planGuardProbability: config.hiatusPolicy?.planGuardProbability,
     },
   };
 }
@@ -659,10 +525,8 @@ function generateOneWord(
   rt: GeneratorRuntime,
   { rand, mode, syllableCount, options }: ResolvedGenerationOptions,
 ): Word {
-  const repetition = rt.config.rootRepetition;
-  const rootRepetition = repetition?.mode === undefined || repetition.mode === mode
-    ? repetition
-    : undefined;
+  // Vowel reduction reads the pipeline's own repetition policy.
+  const rootRepetition = repetitionForMode(rt.config.rootRepetition, mode);
   const applyMorph = options.morphology ?? true;
   const enableTrace = options.trace ?? false;
   const morphConfig = applyMorph && rt.config.morphology?.enabled
@@ -681,13 +545,13 @@ function generateOneWord(
     ? morphPlan.plan
     : undefined;
   const finalCodaLength = sampleRootFinalCodaLength(
-    rt, mode, targetPhonemeCountRoot, sampledSyllableCount, constraintsRand,
+    rt.rootEdgePolicy, mode, targetPhonemeCountRoot, sampledSyllableCount, constraintsRand,
   );
   // Keep root edges fixed through retries so acceptance cannot reweight these draws.
   const edges = {
     finalCodaLength,
     initialOnsetLength: sampleRootInitialOnsetLength(
-      rt, mode, targetPhonemeCountRoot, sampledSyllableCount, finalCodaLength, constraintsRand,
+      rt.rootEdgePolicy, mode, targetPhonemeCountRoot, sampledSyllableCount, finalCodaLength, constraintsRand,
     ),
   };
   const lengthRules = rt.config.syllableStructure;
@@ -701,15 +565,7 @@ function generateOneWord(
   const selection = chooseRootAttempt(ROOT_ATTEMPT_CRITERIA, targetPhonemeCountRoot, (attempt) => {
     const streams = wordStreams.attempt(attempt);
     // Shape planning runs before the attempt has a context, so it takes its stream directly.
-    const syllablePlans = rt.rootEngine.planShape
-      ? [...rt.rootEngine.planShape(rootTargets, streams("plan_shape"))]
-      : distributePhonemes(
-        rt,
-        targetPhonemeCountRoot,
-        sampledSyllableCount,
-        streams("plan_shape"),
-        edges,
-      );
+    const syllablePlans = [...rt.rootEngine.planShape(rootTargets, streams("plan_shape"))];
     const traceCollector = enableTrace ? new TraceCollector() : undefined;
     if (traceCollector && morphPlan) {
       traceCollector.morphologyTrace = {
@@ -787,7 +643,6 @@ function runPipeline(
       edges,
     },
     affixes,
-    rootRepetition: context.rootRepetition,
     streams: context.streams,
     wordStream,
     trace: context.trace,
@@ -913,20 +768,3 @@ export const generateWords = (
 };
 
 export default generateWord;
-
-// ---------------------------------------------------------------------------
-// Test helpers — exported for unit tests, not part of the public API
-// ---------------------------------------------------------------------------
-
-/** @internal Build a cluster using the default English runtime. For tests only. */
-export function _buildCluster(context: ClusterContext): Phoneme[] {
-  return buildCluster(defaultRuntime, context);
-}
-
-/** @internal Check cluster validity using the default English runtime. For tests only. */
-export function _isValidCluster(
-  cluster: Phoneme[],
-  position: "onset" | "coda" | "nucleus",
-): boolean {
-  return isValidCluster(defaultRuntime, cluster, position);
-}

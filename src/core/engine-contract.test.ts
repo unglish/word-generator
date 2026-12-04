@@ -8,13 +8,10 @@ import {
   englishConfig,
   type LanguageConfig,
 } from "../index.js";
-import {
-  DEFAULT_ROOT_ENGINE_ID,
-  getRootEngineFactory,
-  registerRootEngine,
-} from "./engines/registry.js";
-import "./engines/legacy-weighted-factory.js";
-import type { RootEngine, VarietyRules } from "./root-engine.js";
+import { registerRootEngine } from "./engines/registry.js";
+import { legacyWeightedConfigFromLanguage } from "./engines/language-adapters.js";
+import { createLegacyWeightedEngine, type LegacyWeightedConfig } from "./engines/legacy-weighted-factory.js";
+import type { RootEngine, RootPhonology } from "./root-engine.js";
 
 function withFinalCodaWeight(key: string, weight: number): LanguageConfig {
   const coda = englishConfig.clusterWeights?.coda;
@@ -128,15 +125,20 @@ describe("engine contract (#575)", () => {
 
   it("keeps engine_word draws identical across root attempts", () => {
     const draws: number[] = [];
-    registerRootEngine("probe-word-stream", (rules: VarietyRules): RootEngine => {
-      const legacy = getRootEngineFactory(DEFAULT_ROOT_ENGINE_ID)(rules);
-      return {
-        id: "probe-word-stream",
-        buildRoot(plans, input) {
-          draws.push(input.wordStream()());
-          return legacy.buildRoot(plans, input);
-        },
-      };
+    registerRootEngine({
+      id: "probe-word-stream",
+      configFromLanguage: legacyWeightedConfigFromLanguage,
+      create: (config: LegacyWeightedConfig, phonology: RootPhonology): RootEngine => {
+        const legacy = createLegacyWeightedEngine(config, phonology);
+        return {
+          id: "probe-word-stream",
+          planShape: (targets, rand) => legacy.planShape(targets, rand),
+          buildRoot(plans, input) {
+            draws.push(input.wordStream()());
+            return legacy.buildRoot(plans, input);
+          },
+        };
+      },
     });
 
     const { generateWord } = createGenerator({

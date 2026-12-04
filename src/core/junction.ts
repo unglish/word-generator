@@ -1,6 +1,8 @@
-import type { LanguageConfig } from "../config/language.js";
-import { sonorityClass } from "../config/language.js";
+import { sonorityClass, type SonorityHierarchy } from "../config/language.js";
 import type { Phoneme } from "../types.js";
+
+/** The only config a junction check reads: the sonority hierarchy's manner ranks. */
+export type JunctionSonority = { sonorityHierarchy: SonorityHierarchy };
 
 export type SspViolation = "rule1" | "rule2" | "rule3" | "multi";
 
@@ -28,7 +30,7 @@ function isSspExceptionSound(sound: string): boolean {
   return sound === "s";
 }
 
-export function hasRisingCodaTowardBoundary(coda: Phoneme[], config: LanguageConfig): boolean {
+export function hasRisingCodaTowardBoundary(coda: Phoneme[], config: JunctionSonority): boolean {
   if (coda.length < 2) return false;
   for (let i = 0; i < coda.length - 1; i++) {
     if (sonorityClass(coda[i], config) < sonorityClass(coda[i + 1], config)) {
@@ -41,7 +43,7 @@ export function hasRisingCodaTowardBoundary(coda: Phoneme[], config: LanguageCon
 function getSspViolations(
   coda: Phoneme[],
   onset: Phoneme[],
-  config: LanguageConfig,
+  config: JunctionSonority,
 ): { rule1: boolean; rule2: boolean; rule3: boolean } {
   if (coda.length === 0 || onset.length === 0) {
     return { rule1: false, rule2: false, rule3: false };
@@ -67,7 +69,7 @@ function getSspViolations(
 export function classifySspViolation(
   coda: Phoneme[],
   onset: Phoneme[],
-  config: LanguageConfig,
+  config: JunctionSonority,
 ): SspViolation | null {
   const { rule1, rule2, rule3 } = getSspViolations(coda, onset, config);
   const count = (rule1 ? 1 : 0) + (rule2 ? 1 : 0) + (rule3 ? 1 : 0);
@@ -81,7 +83,7 @@ export function classifySspViolation(
 function isJunctionSonorityValid(
   coda: Phoneme[],
   onset: Phoneme[],
-  config: LanguageConfig,
+  config: JunctionSonority,
 ): boolean {
   if (coda.length === 0 || onset.length === 0) return true;
 
@@ -137,7 +139,7 @@ function isJunctionValid(C1: Phoneme, C2: Phoneme, onsetCluster: Phoneme[]): boo
 export function validateJunction(
   coda: Phoneme[],
   onset: Phoneme[],
-  config: LanguageConfig,
+  config: JunctionSonority,
 ): boolean {
   if (coda.length === 0 || onset.length === 0) return true;
 

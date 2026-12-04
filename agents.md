@@ -65,6 +65,7 @@ Operational guidance for human contributors and coding agents working in
 | An early fallback still reports every executed retry. | One selection result drives the output and trace. `npm run test:root-attempts:model` checks the retry count and selected attempt. |
 | Root proposals use phonological weights. | The root length sampler receives phoneme and syllable weights and cluster limits. `src/core/root-length-proposal.test.ts` checks the public trace under different letter targets. |
 | A branch cannot serve as its own test witness. | ESLint rejects conditional boolean assertions whose branch already proves the result. `findExample` fails when a required witness is absent. |
+| A generator has one config, and a root engine reads only the engine config translated from it and the legality tables built from it once. | Engine factories take their own config type and the shared `RootPhonology`. In the engine modules listed in `eslint.config.mjs`, ESLint rejects `LanguageConfig` imports from `config/language.js`, imports from `config/english.js`, `config/english-roots.js`, `elements/phonemes.js` and the package `index`; inline `import()` types are not checked. Only `src/core/engines/language-adapters.ts` translates a language config. `src/core/engine-config.test.ts` checks that the tables are built once per generator and that engines take repairs, hiatus bridges and onset classes from that one config. |
 | Dependencies and local task notes stay out of the Git index. | `npm run lint` checks the tracked paths, including symlinks. |
 
 ## Pull Request Checklist

@@ -4,6 +4,21 @@ Status: **decided 2026-11-29**. S2 introduced swappable engines. The English
 config now selects `joint-rime-onset`. Refs
 [#555](https://github.com/unglish/word-generator/issues/555).
 
+> **Amended 2026-12-03: engines own their configs.** The `VarietyRules`
+> contract below is superseded. A generator still has one config.
+> `buildRuntime` builds the legality tables and stress rules from it once, as a
+> `RootPhonology` the engine and the pipeline share. When `createGenerator`
+> selects an engine by id, the registry definition's `configFromLanguage`
+> translates the rest once into the engine's own config
+> (`JointRimeOnsetConfig`, `LegacyWeightedConfig`): repairs, repetition,
+> shape weights, bridges and drops. The engine is built as
+> `create(engineConfig, phonology)` and reads nothing else. `planShape` is
+> required, so the pipeline no longer plans shapes from language-config
+> weights. The pipeline keeps its own settings for root targets, morphology
+> and spelling and never reads an engine config. #594 tracks splitting the
+> config into sections with one owner each. Code references below are from
+> the original decision and may be out of date.
+
 This note settles where a root engine's job starts and ends. The seam has to
 serve today's English and leave room for two later goals:
 
@@ -55,6 +70,10 @@ be swapped yet, for three reasons:
    `buildPrefixSet`.
 
 ## Contract
+
+> **Superseded 2026-12-03.** `VarietyRules` and `RootEngineFactory` are gone and
+> `planShape` is required; see the amendment at the top. Kept as the original
+> decision record.
 
 ```ts
 /** Word-level targets, drawn once per word in set_constraints and fixed across retries. */
@@ -215,7 +234,7 @@ pitch-accent engines need anyway.
   today's streams. Their signatures narrow from `WordGenerationContext` to what
   they read.
 - **An engine's repair duty.** An engine calls each repair in
-  `VarietyRules.repairs`, or shows with a test that it never produces what that
+  the engine config's `repairs` (formerly `VarietyRules.repairs`), or shows with a test that it never produces what that
   repair fixes. Some helpers hard-code English sounds (`junction.ts:28,118-120`,
   `repair.ts:244,264`). Those repairs belong to English's list, not to every
   engine's. G1 moves those sounds into config.

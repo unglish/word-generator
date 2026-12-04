@@ -1,16 +1,29 @@
 /**
  * Root engine contract (#555 S2 / X1).
  *
- * An engine builds the lexical root: segments, structural repairs, stress and
- * post-stress nucleus repairs. The pipeline owns planning targets, morphology
- * preview, spelling and scoring.
+ * An engine builds the lexical root: shape plan, segments, structural repairs,
+ * stress and post-stress nucleus repairs. Each shipped engine is built from
+ * its own config plus the generator's {@link RootPhonology}, which is built
+ * once and shared with the pipeline. An engine never sees the language
+ * config. The pipeline owns root targets, morphology, spelling and scoring.
  */
-import type { RootRepairId, RootRepetitionPolicy, ResolvedStressRules } from "../config/language.js";
+import {
+  resolveStressRules,
+  type RootRepairId,
+  type RootRepetitionPolicy,
+  type ResolvedStressRules,
+  type StressRules,
+  type UnstressedRootNuclei,
+} from "../config/language.js";
 import type { GenerationMode, Syllable, SyllableShapePlan, WordGenerationContext } from "../types.js";
 import type { RNG } from "../utils/random.js";
 import type { NonBareMorphologyPlan } from "./morphology/plan.js";
 import type { NucleusRepairPolicy } from "./nucleus-repair.js";
-import type { PhonotacticTables } from "./phonotactic-tables.js";
+import {
+  buildPhonotacticTables,
+  type PhonotacticTables,
+  type RootPhonotactics,
+} from "./phonotactic-tables.js";
 import type { RootEdgeLengths } from "./shape-planner.js";
 import type { TraceCollector } from "./trace.js";
 
@@ -30,20 +43,74 @@ export type EngineStage =
   | "assign_stress"
   | "post_stress_repair";
 
-/** What a variety hands an engine factory. */
-export interface VarietyRules {
+/**
+ * Legality tables and stress rules, built once per generator from its one
+ * config. The engine and the pipeline read the same copy.
+ */
+export interface RootPhonology {
   tables: PhonotacticTables;
   stress: ResolvedStressRules;
   nucleusRepair: NucleusRepairPolicy;
-  /** Repairs this variety runs, in order. An engine's duty covers only these. */
+}
+
+/** Build the shared phonology from a phonotactics module and stress rules. */
+export function buildRootPhonology(phonotactics: RootPhonotactics, stressRules: StressRules): RootPhonology {
+  const tables = buildPhonotacticTables(phonotactics);
+  const stress = resolveStressRules(stressRules);
+  return {
+    tables,
+    stress,
+    nucleusRepair: {
+      phonemes: tables.positionPhonemes.nucleus,
+      stress,
+      ...tables.rimePolicy,
+    },
+  };
+}
+
+/** Root repair and repetition settings both shipped engines' configs name. */
+export interface RootRulesConfig {
+  /** Structural repairs to run before stress, in order. */
   repairs: readonly RootRepairId[];
+  /** Weak-vowel alternation in unstressed root syllables. */
+  unstressedRootNuclei?: UnstressedRootNuclei;
+  /**
+   * Penalties for repeated nuclei and codas while drawing a root, and the
+   * coda-initial sounds they spare. A policy with a `mode` applies only there.
+   */
+  rootRepetition?: RootRepetitionPolicy;
+}
+
+/** The shared phonology plus an engine's repair and repetition settings. */
+export interface RootRules extends RootPhonology, RootRulesConfig {}
+
+/** The repetition policy that applies in `mode`, if any. */
+export function repetitionForMode(
+  policy: RootRepetitionPolicy | undefined,
+  mode: GenerationMode,
+): RootRepetitionPolicy | undefined {
+  return policy?.mode === undefined || policy.mode === mode ? policy : undefined;
+}
+
+/**
+ * Combine the shared phonology with an engine config's repair settings. The
+ * repair list is copied so that a caller who mutates its array after
+ * `createGenerator` cannot reorder repairs; the other settings are shared
+ * references.
+ */
+export function rootRules(config: RootRulesConfig, phonology: RootPhonology): RootRules {
+  return {
+    ...phonology,
+    repairs: [...config.repairs],
+    unstressedRootNuclei: config.unstressedRootNuclei,
+    rootRepetition: config.rootRepetition,
+  };
 }
 
 export interface RootBuildInput {
   mode: GenerationMode;
   targets: RootTargets;
   affixes?: NonBareMorphologyPlan;
-  rootRepetition?: RootRepetitionPolicy;
   /** Only this attempt's engine streams. */
   streams(stage: EngineStage): RNG;
   /**
@@ -55,18 +122,22 @@ export interface RootBuildInput {
   trace?: TraceCollector;
 }
 
+/**
+ * A root engine. `createGenerator` builds the one its config selects; the
+ * planning and build contract is internal and may change as new engines
+ * arrive.
+ */
 export interface RootEngine {
+  /** Algorithm id, recorded in traces. */
   readonly id: string;
   /**
-   * Optional interior planner. Default: the shared planner (today's
-   * distributePhonemes). Draws only from plan_shape and honours defined edges.
+   * Interior shape planner. Draws only from plan_shape and honours defined
+   * edges. Shipped engines use the shared planner with their own weights.
    */
-  planShape?(targets: RootTargets, rand: RNG): readonly SyllableShapePlan[];
+  planShape(targets: RootTargets, rand: RNG): readonly SyllableShapePlan[];
   /** Returns the root's lexical form: targets.syllables syllables, stressed and repaired. */
   buildRoot(plans: readonly SyllableShapePlan[], input: RootBuildInput): Syllable[];
 }
-
-export type RootEngineFactory = (rules: VarietyRules) => RootEngine;
 
 /** Build a WordGenerationContext the shared stress/repair helpers can mutate. */
 export function engineWordContext(
@@ -74,6 +145,7 @@ export function engineWordContext(
   input: RootBuildInput,
   plans: readonly SyllableShapePlan[],
   rand: RNG,
+  rootRepetition: RootRepetitionPolicy | undefined,
 ): WordGenerationContext {
   return {
     rand,
@@ -84,7 +156,7 @@ export function engineWordContext(
     },
     syllableCount: syllables.length,
     currSyllableIndex: syllables.length,
-    rootRepetition: input.rootRepetition,
+    rootRepetition,
     targetPhonemeCount: input.targets.phonemes,
     syllablePlans: [...plans],
     trace: input.trace,

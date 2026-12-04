@@ -4,7 +4,7 @@
  * `mora` only records what a mora engine would need. Import this module to register it.
  */
 import type { Syllable, SyllableShapePlan } from "../types.js";
-import type { RootEngine, VarietyRules } from "../core/root-engine.js";
+import type { RootEngine } from "../core/root-engine.js";
 import { registerRootEngine } from "../core/engines/registry.js";
 
 /** Gaps a mora engine would need before G6 can express Japanese-like roots. */
@@ -17,8 +17,7 @@ export const MORA_ENGINE_GAPS = [
 /**
  * Mora stub: throws with the G6 gap list. Compile-checks the RootEngine shape.
  */
-export function createMoraStub(rules: VarietyRules): RootEngine {
-  void rules;
+export function createMoraStub(): RootEngine {
   const message = `mora engine cannot express: ${MORA_ENGINE_GAPS.join("; ")}`;
   return {
     id: "mora",
@@ -31,4 +30,8 @@ export function createMoraStub(rules: VarietyRules): RootEngine {
   };
 }
 
-registerRootEngine("mora", createMoraStub);
+registerRootEngine({
+  id: "mora",
+  configFromLanguage: () => undefined,
+  create: createMoraStub,
+});

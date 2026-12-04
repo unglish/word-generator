@@ -1,13 +1,27 @@
-import type { LanguageConfig } from "../config/language.js";
+import type { GenerationWeights } from "../config/language.js";
 import type { Phoneme, Syllable } from "../types.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
 import type { RNG } from "../utils/random.js";
-import { classifySspViolation, hasRisingCodaTowardBoundary, validateJunction } from "./junction.js";
+import {
+  classifySspViolation,
+  hasRisingCodaTowardBoundary,
+  validateJunction,
+  type JunctionSonority,
+} from "./junction.js";
 import type { StructuralRecorder } from "./segment-selection.js";
+
+/** Chances of dropping a coda consonant at a syllable boundary. */
+export type BoundaryDropPolicy = GenerationWeights["boundaryPolicy"];
+
+/** Sonority data a boundary adjustment reads. */
+export interface BoundarySonority extends JunctionSonority {
+  sonorityLevels: ReadonlyMap<Phoneme, number>;
+}
 
 /** Apply the configured drops, then trim the left coda until the junction is legal. */
 export function adjustBoundary(
-  policy: { config: LanguageConfig; sonorityLevels: ReadonlyMap<Phoneme, number> },
+  sonority: BoundarySonority,
+  drops: BoundaryDropPolicy,
   prevSyllable: Syllable,
   currentSyllable: Syllable,
   rand: RNG,
@@ -21,10 +35,9 @@ export function adjustBoundary(
   if (!lastCodaPhoneme || !firstOnsetPhoneme)
     return;
 
-  const lastCodaSonority = policy.sonorityLevels.get(lastCodaPhoneme) ?? 0;
-  const firstOnsetSonority = policy.sonorityLevels.get(firstOnsetPhoneme) ?? 0;
-  const { equalSonorityDrop, risingCodaDrop } =
-    policy.config.generationWeights.boundaryPolicy;
+  const lastCodaSonority = sonority.sonorityLevels.get(lastCodaPhoneme) ?? 0;
+  const firstOnsetSonority = sonority.sonorityLevels.get(firstOnsetPhoneme) ?? 0;
+  const { equalSonorityDrop, risingCodaDrop } = drops;
   if (
     firstOnsetSonority === lastCodaSonority &&
     coinFlip(rand, equalSonorityDrop)
@@ -44,7 +57,7 @@ export function adjustBoundary(
   if (
     prevSyllable.coda.length > 0 &&
     currentSyllable.onset.length > 0 &&
-    hasRisingCodaTowardBoundary(prevSyllable.coda, policy.config) &&
+    hasRisingCodaTowardBoundary(prevSyllable.coda, sonority) &&
     coinFlip(rand, risingCodaDrop)
   ) {
     const preDropCoda = prevSyllable.coda.map((p) => p.sound);
@@ -64,12 +77,12 @@ export function adjustBoundary(
   const maxDrops = prevSyllable.coda.length;
   for (let d = 0; d < maxDrops; d++) {
     if (prevSyllable.coda.length === 0) break;
-    if (validateJunction(prevSyllable.coda, currentSyllable.onset, policy.config))
+    if (validateJunction(prevSyllable.coda, currentSyllable.onset, sonority))
       break;
     const violation = classifySspViolation(
       prevSyllable.coda,
       currentSyllable.onset,
-      policy.config,
+      sonority,
     );
     const preDropCoda = prevSyllable.coda.map((p) => p.sound);
     const dropped = prevSyllable.coda.pop()!;

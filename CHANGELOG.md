@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Changed
+
+- Each shipped root engine is built from its own engine config, translated
+  once from the generator's language config, plus legality tables and stress
+  rules built once and shared with the pipeline. A generator has one config:
+  `createGenerator(config)` is unchanged, and root settings such as
+  `rootRepairs` and `hiatusPolicy` still take effect through it. English
+  output, traces and random draws are unchanged. Next steps are tracked in #594.
+- The fitted `joint-rime-onset` engine now takes its onset classes from the
+  config's own phoneme features instead of the bundled English list. A config
+  that changes a phoneme's manner of articulation can now get different words
+  from this engine. So can a config that leaves none of the engine's fitted
+  onsets usable, where it falls back to an onset outside the bundled list.
+  Adding a sound to the English inventory gives the same words as it did
+  before this change.
+
 ### Removed
 
 - The experimental root engine IDs `independent`, `vowel-neighbor`, and

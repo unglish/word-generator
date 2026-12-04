@@ -1,8 +1,10 @@
 /**
  * Shared cluster building and legality (#555 S2 / X1 D1).
  *
- * Used by the legacy-weighted engine and by generate.ts test hooks. Morphology
- * uses {@link isBannedWordFinalCoda} instead of reading engine cluster weights.
+ * Used by the legacy-weighted engine, the fitted engines' cluster legality and
+ * root-final coda checks. Morphology checks hard bans through
+ * {@link matchesClusterBan} and {@link hardBanSetFor}; it does not read engine
+ * cluster weights.
  */
 import { getPhonemePositionWeight, type Phoneme, type ClusterContext } from "../types.js";
 import getWeightedOption from "../utils/getWeightedOption.js";
@@ -22,6 +24,8 @@ import {
 /** Legacy-private fields needed while building clusters (weights and repetition). */
 export interface LegacyClusterData {
   preservedCodaInitials?: ReadonlySet<string>;
+  /** Weight multiplier for a glide onset after an open syllable. */
+  postVowelGlideMultiplier?: number;
   clusterWeights?: {
     onset?: Map<string, number>;
     boundary?: ReadonlyMap<string, ReadonlyMap<string, number>>;
@@ -49,7 +53,7 @@ function lastItem<T>(items: readonly T[]): T | undefined {
 
 function getPostVowelGlideMultiplier(rt: ClusterBuildingRuntime): number {
   return (
-    rt.config.hiatusPolicy?.postVowelGlideMultiplier ??
+    rt.postVowelGlideMultiplier ??
     DEFAULT_POST_VOWEL_GLIDE_MULTIPLIER
   );
 }
@@ -174,7 +178,7 @@ export function clusterCandidateRejection(
       p,
       rt.clusterLimits,
       rt.codaAppendantSet,
-      rt.config.codaConstraints,
+      rt.codaConstraints,
     );
     if (shapeReason) return shapeReason;
   }
@@ -196,11 +200,11 @@ export function clusterCandidateRejection(
   if (
     context.position === "coda" &&
     context.nucleus &&
-    rt.nucleusRepair.rimes.nucleusCoda
+    rt.rimePolicy.rimes.nucleusCoda
   ) {
     for (const nuc of context.nucleus) {
       if (
-        !isNucleusCodaPairAllowed(nuc.sound, sound, rt.nucleusRepair.rimes.nucleusCoda)
+        !isNucleusCodaPairAllowed(nuc.sound, sound, rt.rimePolicy.rimes.nucleusCoda)
       ) {
         return "nucleus-coda";
       }

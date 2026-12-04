@@ -2,27 +2,58 @@
  * Default root shape planner (#555 S2 / X1 D2).
  *
  * Draws onset/coda lengths for each syllable from plan_shape, honouring fixed
- * root-edge lengths from set_constraints. Engines may replace this via
- * `RootEngine.planShape`.
+ * root-edge lengths from set_constraints. Engines call it from
+ * `RootEngine.planShape` with weights from their own config.
  */
-import type { ClusterLimits, LanguageConfig } from "../config/language.js";
+import type { ClusterLimits, GenerationWeights } from "../config/language.js";
 import type { GenerationMode, SyllableShapePlan } from "../types.js";
 import type { RNG } from "../utils/random.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
 
-/** Fields the shared planner reads from the generator runtime. */
-export interface ShapePlannerRuntime {
-  config: LanguageConfig;
-  clusterLimits?: ClusterLimits;
-}
-
 const DEFAULT_PLAN_GUARD_PROBABILITY = 98;
 
-function getPlanGuardProbability(rt: ShapePlannerRuntime): number {
-  return (
-    rt.config.hiatusPolicy?.planGuardProbability ??
-    DEFAULT_PLAN_GUARD_PROBABILITY
-  );
+/** Length limits shared by the planner and the root-edge samplers. */
+export interface ShapeLengthLimits {
+  clusterLimits?: ClusterLimits;
+  maxOnsetLength: number;
+  maxCodaLength: number;
+}
+
+/** Per-syllable onset and coda length weights for the shared planner. */
+export interface RootShapeWeights {
+  onsetLength: Pick<GenerationWeights["onsetLength"], "monosyllabic" | "followingNucleus" | "default" | "long">;
+  codaLength: Pick<
+    GenerationWeights["codaLength"],
+    "monosyllabic" | "monosyllabicDefault" | "polysyllabicNonzero" | "zeroWeightEndOfWord" | "zeroWeightMidWord"
+  >;
+  /** Percent chance of steering an open boundary toward a consonant. Default 98. */
+  planGuardProbability?: number;
+}
+
+/** What the shared planner reads: an engine's shape weights and the shared length limits. */
+export interface ShapePlannerRuntime {
+  shape: RootShapeWeights;
+  limits: ShapeLengthLimits;
+}
+
+/** Root-edge length profiles sampled once per word in set_constraints. */
+export interface RootEdgePolicy extends ShapeLengthLimits {
+  rootInitialByMode?: GenerationWeights["onsetLength"]["rootInitialByMode"];
+  rootFinalByMode?: GenerationWeights["codaLength"]["rootFinalByMode"];
+  /** Reserve a consonant per medial boundary when positive. Default 98. */
+  planGuardProbability?: number;
+}
+
+function maxOnsetOf(limits: ShapeLengthLimits): number {
+  return limits.clusterLimits?.maxOnset ?? limits.maxOnsetLength;
+}
+
+function maxCodaOf(limits: ShapeLengthLimits): number {
+  return limits.clusterLimits?.maxCoda ?? limits.maxCodaLength;
+}
+
+function getPlanGuardProbability(rt: { planGuardProbability?: number }): number {
+  return rt.planGuardProbability ?? DEFAULT_PLAN_GUARD_PROBABILITY;
 }
 
 function getOnsetLengthWeights(
@@ -30,7 +61,7 @@ function getOnsetLengthWeights(
   syllableCount: number,
   prevCodaLength: number,
 ): [number, number][] {
-  const { onsetLength } = rt.config.generationWeights;
+  const { onsetLength } = rt.shape;
   if (syllableCount === 1) return onsetLength.monosyllabic;
   if (prevCodaLength === 0) return onsetLength.followingNucleus;
   if (syllableCount >= 3 && onsetLength.long) return onsetLength.long;
@@ -43,7 +74,7 @@ function getCodaLengthWeights(
   onsetLen: number,
   isEndOfWord: boolean,
 ): [number, number][] {
-  const { codaLength } = rt.config.generationWeights;
+  const { codaLength } = rt.shape;
   if (syllableCount === 1) {
     return codaLength.monosyllabic[onsetLen] ?? codaLength.monosyllabicDefault;
   }
@@ -63,18 +94,18 @@ function getLengthWeight(weights: [number, number][], length: number): number {
 }
 
 export function sampleRootFinalCodaLength(
-  rt: ShapePlannerRuntime,
+  rt: RootEdgePolicy,
   mode: GenerationMode,
   phones: number,
   syllables: number,
   rand: RNG,
 ): number | undefined {
-  const profile = rt.config.generationWeights.codaLength.rootFinalByMode?.[mode];
+  const profile = rt.rootFinalByMode?.[mode];
   const weights = profile?.lengths[syllables]?.[phones];
   if (!weights) return undefined;
   const rootConsonants = phones - syllables;
-  const maxOnset = rt.clusterLimits?.maxOnset ?? rt.config.syllableStructure.maxOnsetLength;
-  const maxCoda = rt.clusterLimits?.maxCoda ?? rt.config.syllableStructure.maxCodaLength;
+  const maxOnset = maxOnsetOf(rt);
+  const maxCoda = maxCodaOf(rt);
   const otherSlots = maxOnset * syllables + maxCoda * (syllables - 1);
   const options: [number, number][] = [];
   for (const [length, weight] of weights) {
@@ -84,7 +115,7 @@ export function sampleRootFinalCodaLength(
 }
 
 export function sampleRootInitialOnsetLength(
-  rt: ShapePlannerRuntime,
+  rt: RootEdgePolicy,
   mode: GenerationMode,
   phones: number,
   syllables: number,
@@ -92,12 +123,12 @@ export function sampleRootInitialOnsetLength(
   rand: RNG,
 ): number | undefined {
   if (finalCodaLength === undefined || syllables === 1) return undefined;
-  const profile = rt.config.generationWeights.onsetLength.rootInitialByMode?.[mode];
+  const profile = rt.rootInitialByMode?.[mode];
   const weights = profile?.[syllables]?.[phones]?.[finalCodaLength];
   if (!weights) return undefined;
 
-  const maxOnset = rt.clusterLimits?.maxOnset ?? rt.config.syllableStructure.maxOnsetLength;
-  const maxCoda = rt.clusterLimits?.maxCoda ?? rt.config.syllableStructure.maxCodaLength;
+  const maxOnset = maxOnsetOf(rt);
+  const maxCoda = maxCodaOf(rt);
   const remainingConsonants = phones - syllables - finalCodaLength;
   const medialBoundaries = syllables - 1;
   const medialCapacity = medialBoundaries * (maxOnset + maxCoda);
@@ -164,10 +195,8 @@ function tweakConsonantPlanToBudget(
   const syllableCount = adjusted.length;
   const canAdjustOnset = (index: number) => index !== 0 || initialOnsetLength === undefined;
   const canAdjustCoda = (index: number) => index !== syllableCount - 1 || finalCodaLength === undefined;
-  const maxOnset =
-    rt.clusterLimits?.maxOnset ?? rt.config.syllableStructure.maxOnsetLength;
-  const maxCoda =
-    rt.clusterLimits?.maxCoda ?? rt.config.syllableStructure.maxCodaLength;
+  const maxOnset = maxOnsetOf(rt.limits);
+  const maxCoda = maxCodaOf(rt.limits);
   const createsHiatus = (
     index: number,
     position: "onset" | "coda",
@@ -180,7 +209,7 @@ function tweakConsonantPlanToBudget(
     if (index >= adjusted.length - 1) return false;
     return nextLen === 0 && adjusted[index + 1].onsetLength === 0;
   };
-  const planGuardProbability = getPlanGuardProbability(rt);
+  const planGuardProbability = getPlanGuardProbability(rt.shape);
   const shouldBlockHiatusMutation = (wouldCreateHiatus: boolean): boolean => {
     if (!wouldCreateHiatus) return false;
     if (initialOnsetLength !== undefined && planGuardProbability > 0) return true;
@@ -310,10 +339,8 @@ export function distributePhonemes(
   rand: RNG,
   edges: RootEdgeLengths,
 ): SyllableShapePlan[] {
-  const maxOnset =
-    rt.clusterLimits?.maxOnset ?? rt.config.syllableStructure.maxOnsetLength;
-  const maxCoda =
-    rt.clusterLimits?.maxCoda ?? rt.config.syllableStructure.maxCodaLength;
+  const maxOnset = maxOnsetOf(rt.limits);
+  const maxCoda = maxCodaOf(rt.limits);
   const maxConsonants = syllableCount * (maxOnset + maxCoda);
 
   const rawTargetConsonants = targetPhonemes - syllableCount;

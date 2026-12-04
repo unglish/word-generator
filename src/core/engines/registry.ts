@@ -1,35 +1,54 @@
 /**
  * Root engine registry (#555 S2 / X1 D6).
  *
- * Engines are plain factory functions. There is no plugin loading.
+ * Maps a `LanguageConfig.rootEngine` id to an engine definition. There is no
+ * plugin loading. A definition translates the language config into the
+ * engine's own config once, when a generator is created; the engine never
+ * receives the language config.
  */
-import type { RootEngineFactory } from "../root-engine.js";
+import type { LanguageConfig } from "../../config/language.js";
+import { LEGACY_WEIGHTED_ENGINE_ID } from "../legacy-weighted.js";
+import type { RootEngine, RootPhonology } from "../root-engine.js";
 
-const factories = new Map<string, RootEngineFactory>();
-const archivedEngines = new Set(["independent", "vowel-neighbor", "joint-rime"]);
-
-/** Register or replace a root engine factory under `id`. */
-export function registerRootEngine(id: string, factory: RootEngineFactory): void {
-  if (!id.trim()) throw new Error("Root engine id must be nonempty.");
-  factories.set(id, factory);
+/** How `createGenerator` builds an engine that a language config selects by id. */
+export interface RootEngineDefinition<Config = unknown> {
+  readonly id: string;
+  /** Translate a language config that selects this engine into the engine's own config. */
+  configFromLanguage(config: LanguageConfig): Config;
+  /** Build the engine from its own config and the generator's shared phonology. */
+  create(config: Config, phonology: RootPhonology): RootEngine;
 }
 
-/** Look up a registered factory; throws when missing. */
-export function getRootEngineFactory(id: string): RootEngineFactory {
-  const factory = factories.get(id);
-  if (!factory) {
-    const known = [...factories.keys()].sort().join(", ") || "(none)";
+type EngineBuilder = (config: LanguageConfig, phonology: RootPhonology) => RootEngine;
+
+const builders = new Map<string, EngineBuilder>();
+const archivedEngines = new Set(["independent", "vowel-neighbor", "joint-rime"]);
+
+/** Register or replace a root engine definition under its id. */
+export function registerRootEngine<Config>(definition: RootEngineDefinition<Config>): void {
+  if (!definition.id.trim()) throw new Error("Root engine id must be nonempty.");
+  builders.set(definition.id, (config, phonology) =>
+    definition.create(definition.configFromLanguage(config), phonology));
+}
+
+/** Build the engine a language config selects, on the phonology built from that config. */
+export function createRootEngineFromLanguage(config: LanguageConfig, phonology: RootPhonology): RootEngine {
+  const id = config.rootEngine ?? DEFAULT_ROOT_ENGINE_ID;
+  const build = builders.get(id);
+  if (!build) {
+    const known = listRootEngines().join(", ") || "(none)";
     if (archivedEngines.has(id)) {
       throw new Error(`Unknown root engine "${id}". Registered: ${known}. Replay the archived engine at https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff`);
     }
     throw new Error(`Unknown root engine "${id}". Registered: ${known}.`);
   }
-  return factory;
+  return build(config, phonology);
 }
 
 /** Registered engine ids, sorted. */
 export function listRootEngines(): string[] {
-  return [...factories.keys()].sort();
+  return [...builders.keys()].sort();
 }
 
-export const DEFAULT_ROOT_ENGINE_ID = "legacy-weighted";
+/** Engine for a language config that omits `rootEngine`. */
+export const DEFAULT_ROOT_ENGINE_ID = LEGACY_WEIGHTED_ENGINE_ID;
