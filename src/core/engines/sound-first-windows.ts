@@ -36,8 +36,10 @@ type Destination = "internal" | "final";
 
 /** Witten–Bell interpolation: T distinct observed outcomes give the pooled
  * distribution T pseudo-observations alongside the N positional observations. */
-function conditionOnDestination(choices: Choices, destination: Destination): Choices {
-  const observed = new Set<string>();
+function conditionOnDestination<T extends { outcome: string | number; internal: number; final: number }>(
+  choices: [T, number][], destination: Destination,
+): [T, number][] {
+  const observed = new Set<T["outcome"]>();
   let pooledTotal = 0;
   for (const [window, weight] of choices) {
     if (window[destination] > 0) observed.add(window.outcome);
@@ -57,7 +59,6 @@ export function prepareWindows(rules: VarietyRules, transitions: readonly SoundF
   const maxCoda = tables.clusterLimits?.maxCoda ?? tables.config.syllableStructure.maxCodaLength;
   const exact = new Map<string, Choices>();
   const pooled = new Map<number, Choices>();
-  const lengthCounts = new Map<number, number>();
   const runs = new Map<string, Pick<Window, "consonants" | "coda" | "onset"> | null>();
   const preserve = tables.config.rootRepetition?.preserveCodaInitials;
   const preserved = preserve && new Set(preserve);
@@ -103,10 +104,9 @@ export function prepareWindows(rules: VarietyRules, transitions: readonly SoundF
     if (!pooled.has(length)) pooled.set(length, []);
     exact.get(key)!.push([window, weight]);
     pooled.get(length)!.push([window, weight]);
-    lengthCounts.set(length, (lengthCounts.get(length) ?? 0) + weight);
   }
 
-  const lengths = [...lengthCounts.keys()].sort((a, b) => a - b);
+  const lengths = [...pooled.keys()].sort((a, b) => a - b);
   const available = new Map<string, Choices>();
   function options(left: string, precedingOnset: Phoneme[], length: number, destination?: Destination): Choices {
     const excluded = excludedAfterOnset(precedingOnset, "coda", rimes.onsetRime);
@@ -132,8 +132,22 @@ export function prepareWindows(rules: VarietyRules, transitions: readonly SoundF
     throw new Error("sound-first: no legal fitted transition after /" + left + "/.");
   }
 
+  const lengthRows = Array.from(pooled, ([length, choices]) => {
+    const counts = { outcome: length, internal: 0, final: 0 };
+    let total = 0;
+    for (const [window, weight] of choices) {
+      counts.internal += window.internal;
+      counts.final += window.final;
+      total += weight;
+    }
+    return [counts, total] as [typeof counts, number];
+  });
+  const lengthWeights = (destination?: Destination): [number, number][] => {
+    const rows = destination ? conditionOnDestination(lengthRows, destination) : lengthRows;
+    return rows.map(([row, weight]) => [row.outcome, weight]);
+  };
   return {
-    lengthWeights: [...lengthCounts],
+    lengthWeights: { pooled: lengthWeights(), internal: lengthWeights("internal"), final: lengthWeights("final") },
     draw(left: string, precedingOnset: Phoneme[], length: number, repeatedVowel: boolean,
       repetition: RootRepetitionPolicy | undefined, rand: RNG, destination?: Destination): Window {
       let choices = options(left, precedingOnset, length, destination);
