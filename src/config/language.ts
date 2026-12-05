@@ -203,6 +203,8 @@ export interface SyllableStructureRules {
    * letter penalty exceeds the global relaxed cap. The schedule adds an
    * acceptance path alongside the global rule. Indices must fall within
    * the root retry budget. Band scoring still determines fallback ranking.
+   * With a schedule enabled, sound-first opens in-band lengths one letter
+   * outside the preferred range on the first attempt unless listed here.
    */
   letterLengthRelaxedAfter?: Record<number, Record<number, number>>;
 }
@@ -2822,14 +2824,20 @@ export function resolveLetterLengthRelaxedAfter(
   { letterLengthRelaxedAfter: schedule, letterLengthTargets }: SyllableStructureRules,
   syllableCount: number,
   letterLength: number,
+  allowOneLetterMiss = false,
 ): number | undefined {
-  if (!isScheduleRecord(schedule) || !Object.prototype.propertyIsEnumerable.call(schedule, syllableCount)) return undefined;
-  const row = schedule[syllableCount];
-  if (!isScheduleRecord(row) || !Object.prototype.propertyIsEnumerable.call(row, letterLength)) return undefined;
-  const index = row[letterLength];
-  if (!isRootAttemptIndex(index)) return undefined;
+  if (!isScheduleRecord(schedule)) return undefined;
+  const row = Object.prototype.propertyIsEnumerable.call(schedule, syllableCount) ? schedule[syllableCount] : undefined;
+  const listed = isScheduleRecord(row) && Object.prototype.propertyIsEnumerable.call(row, letterLength);
+  if (!listed && !allowOneLetterMiss) return undefined;
   const band = resolveLetterLengthBounds(letterLengthTargets, syllableCount);
-  return band && isWithinLetterLengthBand(letterLength, band) ? index : undefined;
+  if (!band || !isWithinLetterLengthBand(letterLength, band)) return undefined;
+  if (listed) {
+    const index = row[letterLength];
+    return isRootAttemptIndex(index) ? index : undefined;
+  }
+  const [, preferredMin, preferredMax] = band;
+  return letterLength === preferredMin - 1 || letterLength === preferredMax + 1 ? 0 : undefined;
 }
 
 function validateLetterLengthRelaxedAfter(

@@ -192,6 +192,14 @@ and checks them against the current band. When creating a custom generator,
 clear or revise the schedule if you remove the English letter band or move
 scheduled shapes outside it. Fallback ranking still uses the band score.
 
+With the [opt-in sound-first engine](./docs/e3-engine-bakeoff.md#replaying-the-sound-first-experiment),
+the chooser can keep a root on the first try when its spelling misses the
+preferred range by one letter and stays inside the outer band. For example,
+a one-syllable English root such as *rat* can pass at three letters in both
+text and lexicon mode. A listed length uses its configured opening index,
+including the sixth try for two-letter monosyllables. Omit the schedule to
+use only the global acceptance rules.
+
 ### Root repetition
 
 In lexicon mode, English lowers the chance of three consecutive identical vowel nuclei in

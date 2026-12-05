@@ -548,6 +548,7 @@ function generateOneWord(
     ),
   };
   const lengthRules = rt.config.syllableStructure;
+  const allowOneLetterMiss = rt.rootEngine.id === "sound-first";
   const rejectionTrace = enableTrace ? new RejectionTraceCollector(ROOT_ATTEMPT_CRITERIA) : undefined;
 
   const rootTargets = {
@@ -602,7 +603,7 @@ function generateOneWord(
       value: { context, spelled },
       score: attemptScore,
       lengths: { syllables: root.length, phonemes: rootPhonemeCount, letters: letterLength },
-      relaxedAfter: resolveLetterLengthRelaxedAfter(lengthRules, root.length, letterLength),
+      relaxedAfter: resolveLetterLengthRelaxedAfter(lengthRules, root.length, letterLength, allowOneLetterMiss),
     };
   }, rejectionTrace);
   const { context, spelled } = selection.selected.value;
