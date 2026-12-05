@@ -4,7 +4,7 @@
  * Canonical phoneme analysis against CMU lexicon baseline.
  *
  * Defaults to 2,000,000 generated words:
- *   5 seeds × 400,000 words (lexicon mode, morphology off)
+ *   5 seeds × 400,000 words with morphology off
  *
  * Outputs:
  *   - memory/phoneme-2m-analysis.json
@@ -17,11 +17,11 @@ import { pathToFileURL } from 'node:url';
 import { computePhonemeQualityMetrics, partitionPhonemeKeys } from '../dist/core/phoneme-quality.js';
 import { normalizeGeneratedPhoneme } from '../dist/core/phoneme-normalization.js';
 import { SAMPLING_METHOD, parseSeeds, sampleWords, traceWitnesses, validateSampleCount } from './lib/analyzer-sampling.mjs';
+import { rejectRemovedGenerationMode } from './lib/generation-args.mjs';
 import { loadPhonemeNormalization, sortByValueDesc, toPercentMap } from './lib/phoneme-normalization.mjs';
 
 const DEFAULT_SEEDS = [42, 123, 456, 789, 1337];
 const DEFAULT_COUNT_PER_SEED = 400_000;
-const DEFAULT_MODE = 'lexicon';
 const DEFAULT_MORPHOLOGY = false;
 const DEFAULT_MIN_COMMON_BASELINE_PCT = 0.5;
 const DEFAULT_OUTPUT = 'phoneme-2m-analysis';
@@ -36,13 +36,13 @@ function loadCmuPhonemeCounts() {
   return JSON.parse(readFileSync(join(process.cwd(), 'data', 'cmu', 'cmu-lexicon-phonemes.json'), 'utf8'));
 }
 
-function countSamplePhonemes({ seed, count, mode, morphology, normalization }) {
+function countSamplePhonemes({ seed, count, morphology, normalization }) {
   const phonemeCounts = {};
   const normalizationLosses = {};
   const firstOccurrences = {};
   let totalPhonemes = 0;
 
-  for (const { word, ...location } of sampleWords({ seed, count, mode, morphology })) {
+  for (const { word, ...location } of sampleWords({ seed, count, morphology })) {
     for (const syllable of word.syllables) {
       for (const p of [...syllable.onset, ...syllable.nucleus, ...syllable.coda]) {
         const normalized = normalizeGeneratedPhoneme(p.sound, normalization);
@@ -96,7 +96,6 @@ function toMarkdown(report) {
   lines.push(`- Sampling: ${report.config.sampling}`);
   lines.push(`- Words per seed: ${report.config.countPerSeed.toLocaleString()}`);
   lines.push(`- Total generated words: ${report.config.totalWords.toLocaleString()}`);
-  lines.push(`- Mode: ${report.config.mode}`);
   lines.push(`- Morphology: ${String(report.config.morphology)}`);
   lines.push(`- Min common baseline %: ${report.config.minCommonBaselinePct}`);
   lines.push(`- Generated-only escalation threshold %: ${report.config.generatedOnlyEscalationThresholdPct}`);
@@ -154,11 +153,11 @@ function toMarkdown(report) {
 }
 
 function main() {
+  rejectRemovedGenerationMode(process.argv.slice(2));
   const normalization = loadPhonemeNormalization();
 
   const seeds = parseSeeds(getArg('seeds', DEFAULT_SEEDS.join(',')));
   const countPerSeed = Number(getArg('count-per-seed', String(DEFAULT_COUNT_PER_SEED)));
-  const mode = getArg('mode', DEFAULT_MODE);
   const morphology = getArg('morphology', String(DEFAULT_MORPHOLOGY)) === 'true';
   const minCommonBaselinePct = Number(getArg('min-common-baseline-pct', String(DEFAULT_MIN_COMMON_BASELINE_PCT)));
   const reportBasename = getArg('output', DEFAULT_OUTPUT);
@@ -175,7 +174,7 @@ function main() {
 
   for (const seed of seeds) {
     console.log(`Analyzing seed ${seed} (${countPerSeed.toLocaleString()} words)...`);
-    const sample = countSamplePhonemes({ seed, count: countPerSeed, mode, morphology, normalization });
+    const sample = countSamplePhonemes({ seed, count: countPerSeed, morphology, normalization });
     for (const [phoneme, count] of Object.entries(sample.phonemeCounts)) {
       aggregateCounts[phoneme] = (aggregateCounts[phoneme] || 0) + count;
     }
@@ -209,7 +208,6 @@ function main() {
       seeds,
       countPerSeed,
       totalWords: seeds.length * countPerSeed,
-      mode,
       morphology,
       minCommonBaselinePct,
       generatedOnlyEscalationThresholdPct: normalization.generatedOnlyEscalationThresholdPct,
@@ -220,7 +218,7 @@ function main() {
     traceWitnesses: traceWitnesses(Object.fromEntries(
       [...aggregate.topOverRepresented, ...aggregate.topUnderRepresented, ...aggregate.topAbsoluteGap, ...aggregate.generatedOnlyPhonemes]
         .map(row => [row.phoneme, firstOccurrences[row.phoneme]])
-    ), { mode, morphology }),
+    ), { morphology }),
     artifacts: {
       cmuBaseline: 'data/cmu/cmu-lexicon-phonemes.json',
       normalization: 'data/cmu/phoneme-normalization.json',

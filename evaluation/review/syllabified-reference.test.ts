@@ -316,7 +316,7 @@ describe("root boundary policies", () => {
 
   it("keeps every supplied boundary in the agreement denominator when a policy abstains", () => {
     const seed = 2380207674;
-    const roots = generateWords(12, { seed, mode: "lexicon", morphology: false });
+    const roots = generateWords(12, { seed, morphology: false });
     const boundaries = roots.reduce((sum, root) => sum + root.syllables.length - 1, 0);
     const report = compareGenerated(seed, roots.length, { ...inventories, configLicense: () => false }, false);
     const counts = report.totals.counts;

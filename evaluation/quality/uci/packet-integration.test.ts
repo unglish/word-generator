@@ -44,7 +44,7 @@ export const { generateWord } = createGenerator(englishConfig);
 it("carries an aspiration-only change from public generator captures through both packet formats", async () => {
   const protocol: Protocol = {
     schemaVersion: 1, id: "aspiration-fixture", wordsPerReplicate: 12, reviewDrawsPerReplicate: 1,
-    profiles: [{ id: "lexicon-default", options: { mode: "lexicon", morphology: true },
+    profiles: [{ id: "lexicon-default", options: { morphology: true },
       seeds: { development: [69212153, 43], validation: [44, 45] } }],
   };
   const { packet, markdown } = await captureFixture(protocol, `
@@ -88,7 +88,7 @@ it("distinguishes different winning attempts and explains scored movers through 
   const seeds = [8672, 10, 230];
   const protocol: Protocol = {
     schemaVersion: 1, id: "acceptance-fixture", wordsPerReplicate: 1, reviewDrawsPerReplicate: 1,
-    profiles: [{ id: "lexicon-default", options: { mode: "lexicon", morphology: false, syllableCount: 1 },
+    profiles: [{ id: "lexicon-default", options: { morphology: false, syllableCount: 1 },
       seeds: { development: seeds, validation: [44, 45] } }],
   };
   const { packet, markdown } = await captureFixture(protocol,

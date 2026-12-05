@@ -36,7 +36,6 @@ function findCommonWords() {
   while (foundWords.size < commonWords.length) {
     iterations++;
     const newWord = self.unglish.generateWord({
-      mode: 'lexicon',
       morphology: true,
     });
     const generatedWord = newWord.written.clean.toLowerCase();

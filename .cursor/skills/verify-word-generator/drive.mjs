@@ -59,7 +59,7 @@ async function doctor() {
 async function replay() {
   const count = 4;
   const seed = 42;
-  const settings = { mode: "lexicon", morphology: false, trace: true };
+  const settings = { morphology: false, trace: true };
   const options = { ...settings, seed };
   const inputs = { count, options, stream: { factory: "createSeededRng", seed } };
   reportInputs(inputs);
@@ -98,7 +98,7 @@ function inspectSyllabicSuffix(trace) {
 }
 
 async function morphology() {
-  const settings = { mode: "lexicon", syllableCount: 1, trace: true };
+  const settings = { syllableCount: 1, trace: true };
   const morphology = [false, true];
   reportInputs({ rootOptions: settings, morphology, seedRange });
   const { generateWord } = await import(packageName);
@@ -138,7 +138,7 @@ function inspectSpellingAndAspiration({ repairs, structural }) {
 }
 
 async function trace() {
-  const settings = { mode: "lexicon", syllableCount: 2, morphology: false };
+  const settings = { syllableCount: 2, morphology: false };
   const traceSettings = [false, true];
   reportInputs({ options: settings, trace: traceSettings, seedRange });
   const { generateWord } = await import(packageName);
@@ -188,7 +188,7 @@ async function trace() {
 }
 
 async function engines() {
-  const options = { seed: 0, mode: "lexicon", syllableCount: 3, morphology: false, trace: true };
+  const options = { seed: 0, syllableCount: 3, morphology: false, trace: true };
   const fittedId = "joint-rime-onset";
   const legacyId = "legacy-weighted";
   const soundFirstId = "sound-first";

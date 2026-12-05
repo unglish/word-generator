@@ -17,7 +17,7 @@ describe("forced syllable lengths", () => {
 
       const observed: Record<string, number> = {};
       let heavyMonoCodas = 0;
-      const words = generateWords(SAMPLE, { seed, syllableCount, mode: "lexicon", morphology: false });
+      const words = generateWords(SAMPLE, { seed, syllableCount, morphology: false });
       for (const word of words) {
         expect(word.syllables).toHaveLength(syllableCount);
         const phones = word.syllables.reduce((total, s) =>

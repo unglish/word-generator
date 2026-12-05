@@ -1,8 +1,9 @@
+import { rejectRemovedGenerationMode } from "./generation-args.mjs";
+
 const DEFAULTS = {
   seed: 85,
   minCount: 2_000_000,
   maxCount: 10_000_000,
-  mode: "lexicon",
   morphology: true,
   traceMisses: 0,
   trackUnique: false,
@@ -120,18 +121,14 @@ function parseTraceMissesFlag(argv) {
 }
 
 export function parseCommonWordCoverageArgs(argv) {
+  rejectRemovedGenerationMode(argv);
   const seed = parseIntegerFlag(argv, "seed", DEFAULTS.seed);
   const minCount = parseIntegerFlag(argv, "min-count", DEFAULTS.minCount);
   const maxCount = parseIntegerFlag(argv, "max-count", DEFAULTS.maxCount);
-  const mode = readFlagValue(argv, "mode");
   const morphology = parseBooleanFlag(argv, "morphology", DEFAULTS.morphology);
   const traceMisses = parseTraceMissesFlag(argv);
   const trackUnique = parseBooleanFlag(argv, "track-unique", DEFAULTS.trackUnique);
 
-  const resolvedMode = mode === undefined || mode === true ? DEFAULTS.mode : mode;
-  if (resolvedMode !== "lexicon" && resolvedMode !== "text") {
-    throw new Error(`Invalid --mode value: ${String(resolvedMode)} (expected lexicon|text)`);
-  }
   if (minCount > maxCount) {
     throw new Error(`--min-count (${minCount}) must be <= --max-count (${maxCount})`);
   }
@@ -140,7 +137,6 @@ export function parseCommonWordCoverageArgs(argv) {
     seed,
     minCount,
     maxCount,
-    mode: resolvedMode,
     morphology,
     traceMisses,
     trackUnique,
@@ -596,7 +592,6 @@ export function renderCoverageMarkdown(report) {
     "## Run",
     "",
     `- Target source: \`${report.targetSource}\``,
-    `- Mode: \`${report.config.mode}\``,
     `- Morphology: \`${String(report.config.morphology)}\``,
     `- Seed: \`${report.config.seed}\``,
     `- Minimum iterations: \`${report.config.minCount.toLocaleString()}\``,

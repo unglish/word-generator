@@ -210,10 +210,7 @@ describe("Word Generator", () => {
           ...englishConfig.morphology!,
           prefixes: [],
           suffixes: [suffix],
-          templateWeights: {
-            text: { bare: 0, suffixed: 1, prefixed: 0, both: 0 },
-            lexicon: { bare: 0, suffixed: 1, prefixed: 0, both: 0 },
-          },
+          templateWeights: { bare: 0, suffixed: 1, prefixed: 0, both: 0 },
         },
       });
     const shortGenerator = make(short);
@@ -299,10 +296,7 @@ describe("Word Generator", () => {
         ...englishConfig.morphology!,
         prefixes: [],
         suffixes: [ly],
-        templateWeights: {
-          text: { bare: 0, suffixed: 1, prefixed: 0, both: 0 },
-          lexicon: { bare: 0, suffixed: 1, prefixed: 0, both: 0 },
-        },
+        templateWeights: { bare: 0, suffixed: 1, prefixed: 0, both: 0 },
       },
     });
     const rootText = (word: Word) =>
@@ -317,7 +311,7 @@ describe("Word Generator", () => {
         property: `a one-syllable root ending in ${maxFinalConsonantLetters} consonant letters before -ly`,
         limit: 300,
         generator,
-        options: { mode: "text", syllableCount: 1 },
+        options: { syllableCount: 1 },
       },
     );
     const root = rootText(word);
@@ -359,7 +353,7 @@ describe("Word Generator", () => {
     const { word } = findExample((word) => finalIRewrite(word) !== undefined, {
       property: `a final-i rewrite after ${maxFinalConsonantLetters} consonant letters`,
       limit: 3000,
-      options: { mode: "text", morphology: false },
+      options: { morphology: false },
     });
     expect(word.trace!.repairs).not.toContainEqual(
       expect.objectContaining({ rule: "postSpellingBackstop" }),
@@ -369,71 +363,38 @@ describe("Word Generator", () => {
 
   it.each([
     {
-      mode: "lexicon",
       phoneme: "eɪ",
       selected: "ey",
       surface: "ey",
       sameSyllable: true,
     },
     {
-      mode: "text",
-      phoneme: "eɪ",
-      selected: "ey",
-      surface: "ey",
-      sameSyllable: true,
-    },
-    {
-      mode: "lexicon",
       phoneme: "ɔɪ",
       selected: "oy",
       surface: "oy",
       sameSyllable: true,
     },
     {
-      mode: "text",
-      phoneme: "ɔɪ",
-      selected: "oy",
-      surface: "oy",
-      sameSyllable: true,
-    },
-    {
-      mode: "lexicon",
       phoneme: "ɔɪ",
       selected: "oi",
       surface: "oy",
       sameSyllable: true,
     },
     {
-      mode: "text",
-      phoneme: "ɔɪ",
-      selected: "oi",
-      surface: "oy",
-      sameSyllable: true,
-    },
-    {
-      mode: "lexicon",
       phoneme: "eɪ",
       selected: "ey",
       surface: "ey",
       sameSyllable: false,
     },
     {
-      mode: "lexicon",
-      phoneme: "ɔɪ",
-      selected: "oi",
-      surface: "oy",
-      sameSyllable: false,
-    },
-    {
-      mode: "text",
       phoneme: "ɔɪ",
       selected: "oi",
       surface: "oy",
       sameSyllable: false,
     },
   ] as const)(
-    "preserves selected $selected after a vowel letter ($mode, same syllable: $sameSyllable)",
-    ({ mode, phoneme, selected, surface, sameSyllable }) => {
+    "preserves selected $selected after a vowel letter (same syllable: $sameSyllable)",
+    ({ phoneme, selected, surface, sameSyllable }) => {
       // Concentrate the search on the selected vowel and its preceding vowel letter.
       const graphemes = englishConfig.graphemes.map((g) => {
         if (g.phoneme === phoneme) return { ...g, form: selected };
@@ -464,7 +425,6 @@ describe("Word Generator", () => {
           limit: 5000,
           generator,
           options: {
-            mode,
             morphology: false,
             syllableCount: sameSyllable ? undefined : 2,
           },
@@ -694,7 +654,7 @@ describe("Word Generator", () => {
           }`,
           limit: 1000,
           generator,
-          options: { mode: "text", morphology: false },
+          options: { morphology: false },
         },
       );
       const plain = generator.generateWord({ ...options, trace: false });
@@ -806,14 +766,12 @@ describe("Word Generator", () => {
 
     const first = policyGenerator.generateWord({
       seed: 4242,
-      mode: "lexicon",
       morphology: false,
       trace: true,
       syllableCount: 4,
     });
     const second = policyGenerator.generateWord({
       seed: 4242,
-      mode: "lexicon",
       morphology: false,
       trace: true,
       syllableCount: 4,
@@ -846,20 +804,17 @@ describe("Word Generator", () => {
       },
     });
 
-    // Text retains the legacy shape sampler and supplies a stable boundary-policy exercise.
     let alwaysCount = 0;
     let neverCount = 0;
     for (let s = 0; s < 4000; s++) {
       const onWord = alwaysDrop.generateWord({
         seed: s,
-        mode: "text",
         morphology: false,
         trace: true,
         syllableCount: 4,
       });
       const offWord = neverDrop.generateWord({
         seed: s,
-        mode: "text",
         morphology: false,
         trace: true,
         syllableCount: 4,

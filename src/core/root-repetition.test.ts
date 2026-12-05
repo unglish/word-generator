@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { createGenerator, createSeededRng, englishConfig, generateWord, generateWords } from "../index.js";
 import type { Syllable } from "../types.js";
 import { weightMatchingCoda } from "./root-repetition.js";
-import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
 import { withStageDraws } from "../test-support/stage-stream-probe.js";
 
 function hasNucleusTriple(syllables: readonly Syllable[]): boolean {
@@ -37,26 +36,13 @@ describe("root repetition weights", () => {
       .toThrow(/rootRepetition.preserveCodaInitials/);
   });
 
-  it("does not apply the lexicon policy to text mode output or stage draws", () => {
-    const withoutPolicy = createGenerator({ ...englishConfig, rootRepetition: undefined });
-    const rand = createSeededRng(503);
-    const withoutPolicyRand = createSeededRng(503);
-    for (let index = 0; index < 100; index++) {
-      expectSameWordsAndDraws(
-        () => generateWord({ mode: "text", rand, trace: true }),
-        () => withoutPolicy.generateWord({ mode: "text", rand: withoutPolicyRand, trace: true }),
-        `word ${index}`,
-      );
-    }
-  });
-
   it("keeps seeded root consonant matches rare while retaining attested patterns", () => {
     const count = 8_000;
     const rand = createSeededRng(22_503);
     const matches = new Map<string, number>();
     let total = 0;
     for (let index = 0; index < count; index++) {
-      const word = generateWord({ mode: "lexicon", rand });
+      const word = generateWord({ rand });
       for (const { onset, coda } of word.lexical!.root) {
         const sound = onset.at(-1)?.sound;
         if (sound && sound === coda[0]?.sound) {
@@ -75,7 +61,7 @@ describe("root repetition weights", () => {
 
   it.each([4, 5])("keeps surface vowel triples rare in %i-syllable bare roots", (syllableCount) => {
     const count = 2_000;
-    const words = generateWords(count, { mode: "lexicon", syllableCount, seed: 11_823, morphology: false });
+    const words = generateWords(count, { syllableCount, seed: 11_823, morphology: false });
     const triples = words.filter((word) => hasNucleusTriple(word.syllables)).length;
     expect(triples).toBeGreaterThan(0);
     expect(triples / count).toBeLessThan(syllableCount === 4 ? 0.035 : 0.06);
@@ -86,7 +72,7 @@ describe("root repetition weights", () => {
       ...englishConfig,
       rootRepetition: { ...englishConfig.rootRepetition, tripleReductionMultiplier: 1 },
     });
-    const options = { syllableCount: 5, morphology: false, mode: "lexicon" as const };
+    const options = { syllableCount: 5, morphology: false };
     const ordinaryRand = createSeededRng(497);
     const weightedRand = createSeededRng(497);
     let triplesBroken = 0;

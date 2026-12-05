@@ -14,7 +14,7 @@ const SAMPLE = 20000;
 
 function* sample(limit: number) {
   const rand = createSeededRng(1304238451);
-  for (let i = 0; i < limit; i++) yield generateWord({ rand, mode: "lexicon", morphology: false, trace: true });
+  for (let i = 0; i < limit; i++) yield generateWord({ rand, morphology: false, trace: true });
 }
 
 /**

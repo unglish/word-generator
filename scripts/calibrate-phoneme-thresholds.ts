@@ -2,7 +2,7 @@
  * Calibrate phoneme gate limits from multi-seed spread.
  *
  * Runs the exact measurement of `src/core/phoneme-quality.test.ts` (same sample
- * size, mode, normalization and metric code) on many seeds, then proposes limits
+ * size, normalization and metric code) on many seeds, then proposes limits
  * at the worst observed value widened by k sample standard deviations. Inventory
  * coverage remains fixed at zero; violating runs cannot produce proposals.
  *
@@ -19,8 +19,9 @@ import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { checkoutOptions, loadGenerator } from "../evaluation/quality/generator-checkout.js";
 import { lengthTotalVariationPct, meanSyllableGap } from "../src/core/stage-quality.js";
 import { countNormalizedPhonemes, type PhonemeNormalization } from "../src/core/phoneme-normalization.js";
 import { computePhonemeQualityMetrics } from "../src/core/phoneme-quality.js";
@@ -54,10 +55,11 @@ function loadJson<T>(path: string): T {
 }
 
 async function measureSeed(seed: number, thresholds: Thresholds, stage: Stage, generatorRoot: string, referencePath: string, rootEngine?: string): Promise<SeedResult> {
-  const api: typeof import("../src/index.js") = await import(pathToFileURL(join(generatorRoot, "src/index.ts")).href);
-  const { generateWord } = rootEngine
-    ? api.createGenerator({ ...api.englishConfig, rootEngine })
+  const api = await loadGenerator(generatorRoot);
+  const generator = rootEngine
+    ? api.createGenerator?.({ ...api.englishConfig, rootEngine })
     : api;
+  if (!generator) throw new Error(`Generator checkout ${generatorRoot} cannot select a root engine.`);
   const normalization = loadJson<PhonemeNormalization>(join(REPO_ROOT, "data", "cmu", "phoneme-normalization.json"));
   const reference = loadJson<{
     roots: { phonemes: Record<string, number>; finalCodaLengths: Record<string, number> };
@@ -72,13 +74,14 @@ async function measureSeed(seed: number, thresholds: Thresholds, stage: Stage, g
     draws++;
     return stream();
   };
+  const options = checkoutOptions(api, { rand, morphology: stage === "fullCmu" });
   // Same words as the gate's `generateWords(n, { seed })`, which loops over one shared stream;
   // streaming avoids holding every word in memory.
   const syllables: Record<string, number> = {};
   const finalCodaLengths: Record<string, number> = {};
   function* words() {
     for (let i = 0; i < thresholds.sampleSize; i++) {
-      const word = generateWord({ rand, mode: "lexicon", morphology: stage === "fullCmu" });
+      const word = generator.generateWord(options);
       const length = word.syllables.length;
       syllables[length] = (syllables[length] ?? 0) + 1;
       if (stage === "roots") {

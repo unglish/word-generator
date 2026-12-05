@@ -31,10 +31,10 @@ describe("/k s t/ written xt", () => {
 
   // Word rules run on the root before a suffix is attached, so a root ending in
   // cs before a t-initial suffix (snocs + tion) is not rewritten; that is rare
-  // (1 in 20k text words) and outside this rule.
+  // and outside this rule.
   it("leaves no cst in bare words", () => {
-    for (const options of [{ mode: "lexicon", syllableCount: 1 }, { mode: "text" }] as const) {
-      const words = generateWords(SAMPLE, { seed: 4021, morphology: false, ...options });
+    for (const syllableCount of [1, undefined]) {
+      const words = generateWords(SAMPLE, { seed: 4021, morphology: false, syllableCount });
       expect(words.filter(word => word.written.clean.includes("cst"))).toEqual([]);
     }
   });

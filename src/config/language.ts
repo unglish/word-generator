@@ -9,7 +9,6 @@ import {
   Phoneme,
   Grapheme,
   GraphemeCondition,
-  GenerationMode,
   MorphologyTemplate,
   GraphemeReading,
 } from "../types.js";
@@ -217,8 +216,8 @@ export interface SyllableStructureRules {
 export interface GenerationWeights {
   /** Onset length distributions: [lengthValue, weight][] */
   onsetLength: {
-    /** Optional polysyllabic profile used with the mode's root-final coda profile. */
-    rootInitialByMode?: Partial<Record<GenerationMode, RootInitialOnsetLengths>>;
+    /** Optional polysyllabic profile used with the root-final coda profile. */
+    rootInitial?: RootInitialOnsetLengths;
     /** Weights when the word is monosyllabic. */
     monosyllabic: [number, number][];
     /** Weights when the previous syllable had no coda (hiatus avoidance). */
@@ -232,7 +231,7 @@ export interface GenerationWeights {
   /** Coda length distributions */
   codaLength: {
     /** Audited final coda counts and lengths. Replacing the coda plan can omit this profile. */
-    rootFinalByMode?: Partial<Record<GenerationMode, RootFinalCodaProfile>>;
+    rootFinal?: RootFinalCodaProfile;
     /** Monosyllabic coda weights keyed by onset length. */
     monosyllabic: Record<number, [number, number][]>;
     /** Fallback for monosyllabic codas when onset length isn't in the map. */
@@ -294,8 +293,6 @@ export interface HiatusPolicy {
 
 /** Relative weights for repeated sounds in lexical roots. */
 export interface RootRepetitionPolicy {
-  /** Apply this policy in one mode. Omit to apply it in both. */
-  mode?: GenerationMode;
   /** Minimum root syllable count for the two nucleus multipliers. Defaults to three. */
   minimumNucleusSyllables?: number;
   /** Weight multiplier for a nucleus that would extend two equal nuclei in a row. */
@@ -319,7 +316,6 @@ export interface UnstressedNucleusAlternation {
 
 /** Lexical vowel choices at unattached edges of a polysyllabic root. */
 export interface UnstressedRootNuclei {
-  readonly mode: GenerationMode;
   readonly initial: readonly UnstressedNucleusAlternation[];
   readonly final: readonly UnstressedNucleusAlternation[];
   /** Keep the existing vowel before these coda-initial sounds. */
@@ -332,22 +328,17 @@ export function defaultFallbackBridgeOnsets(): [string, number][] {
 }
 
 /**
- * Target root phoneme-length distributions by generation mode (affixes excluded).
+ * Target root phoneme-length distribution (affixes excluded).
  *
  * Each tuple is `[phonemeCount, weight]`. Weights are relative and do not need
  * to sum to 100.
  *
  * **Required** on {@link LanguageConfig}. Generation samples a target phoneme
- * count from these distributions before building syllables.
+ * count from this distribution before building syllables.
  *
  * @since 0.6.0
  */
-export interface PhonemeLengthWeights {
-  /** Distribution for text mode generation. */
-  text: [number, number][];
-  /** Distribution for lexicon mode generation. */
-  lexicon: [number, number][];
-}
+export type PhonemeLengthWeights = [number, number][];
 
 /**
  * Mapping from target root phoneme length to root syllable-count distribution.
@@ -359,23 +350,14 @@ export interface PhonemeLengthWeights {
  * Example:
  * ```ts
  * {
- *   text: {
- *     4: [[1, 88], [2, 12]]
- *   },
- *   lexicon: {
- *     6: [[2, 68], [3, 30], [4, 2]]
- *   }
+ *   4: [[1, 88], [2, 12]],
+ *   6: [[2, 68], [3, 30], [4, 2]]
  * }
  * ```
  *
  * @since 0.6.0
  */
-export interface PhonemeToSyllableWeights {
-  /** Mapping used in text mode. */
-  text: Record<number, [number, number][]>;
-  /** Mapping used in lexicon mode. */
-  lexicon: Record<number, [number, number][]>;
-}
+export type PhonemeToSyllableWeights = Record<number, [number, number][]>;
 
 export interface FixedPrimaryStressRules {
   type: "fixed";
@@ -1073,13 +1055,13 @@ export interface LanguageConfig {
   /**
    * Required top-down targets for root generation, excluding affixes.
    *
-   * Generation first samples a target phoneme count from these distributions,
+   * Generation first samples a target phoneme count from this distribution,
    * then samples a compatible syllable count via {@link phonemeToSyllableWeights}.
    */
   phonemeLengthWeights: PhonemeLengthWeights;
 
   /**
-   * Required mode-specific mapping from target root phoneme count to root syllable-count
+   * Required mapping from target root phoneme count to root syllable-count
    * probabilities.
    */
   phonemeToSyllableWeights: PhonemeToSyllableWeights;
@@ -1296,8 +1278,6 @@ export interface Affix {
   stressEffect: "none" | "attract-preceding" | "primary" | "secondary";
   /** Relative frequency weight for selection. */
   frequency: number;
-  /** Optional frequency overrides for individual generation modes. */
-  frequencyByMode?: Partial<Record<GenerationMode, number>>;
   /** Config-driven boundary transforms applied at affix\u2194root junctions. */
   boundaryTransforms?: BoundaryTransform[];
   /** Allomorphic variants selected by root-final context. If present, overrides base phonemes/syllableCount. */
@@ -1329,10 +1309,10 @@ export interface MorphologyConfig {
   morphophonemicPolicy?: {
     preserveClusterLegality?: boolean;
   };
-  templateWeights: Record<GenerationMode, TemplateWeights & {
+  templateWeights: TemplateWeights & {
     /** Template weights indexed by the planned root syllable count. */
     byRootSyllables?: Record<number, TemplateWeights>;
-  }>;
+  };
 }
 
 function validateTemplateWeights(
@@ -1657,9 +1637,6 @@ function validateRootRepetition(config: LanguageConfig): void {
   const policy = config.rootRepetition;
   if (!policy) return;
 
-  if (policy.mode !== undefined && policy.mode !== "lexicon" && policy.mode !== "text") {
-    throw new Error("rootRepetition.mode must be lexicon or text");
-  }
   const minimum = policy.minimumNucleusSyllables ?? 3;
   if (!Number.isInteger(minimum) || minimum < 3) {
     throw new Error("rootRepetition.minimumNucleusSyllables must be an integer >= 3");
@@ -1772,9 +1749,6 @@ function validateMedialOnset(policy: MedialOnsetDoubling): void {
 function validateUnstressedRootNuclei(config: LanguageConfig): void {
   const policy = config.unstressedRootNuclei;
   if (!policy) return;
-  if (policy.mode !== "lexicon" && policy.mode !== "text") {
-    throw new Error("unstressedRootNuclei.mode must be lexicon or text");
-  }
   for (const edge of ["initial", "final"] as const) {
     const seen = new Set<string>();
     for (const [index, { source, target, probability }] of policy[edge].entries()) {
@@ -2337,10 +2311,10 @@ export function validateConfig(config: LanguageConfig): void {
     }
   };
 
-  for (const [mode, profile] of Object.entries(config.generationWeights.codaLength.rootFinalByMode ?? {})) {
-    const label = `generationWeights.codaLength.rootFinalByMode.${mode}`;
-    if (mode !== "lexicon" && mode !== "text") throw new Error(`${label} is an unknown mode`);
-    for (const [cluster, count] of Object.entries(profile.counts)) {
+  const finalCodaProfile = config.generationWeights.codaLength.rootFinal;
+  if (finalCodaProfile) {
+    const label = "generationWeights.codaLength.rootFinal";
+    for (const [cluster, count] of Object.entries(finalCodaProfile.counts)) {
       const sounds = cluster.split(",");
       if (new Set(sounds).size !== sounds.length || !Number.isFinite(count) || count <= 0) {
         throw new Error(`${label}.counts has an invalid count or repeated phoneme for "${cluster}"`);
@@ -2349,7 +2323,7 @@ export function validateConfig(config: LanguageConfig): void {
         if (!phonemeSounds.has(sound)) throw new Error(`${label}.counts contains unknown phoneme "${sound}"`);
       }
     }
-    for (const [syllables, byPhones] of Object.entries(profile.lengths)) {
+    for (const [syllables, byPhones] of Object.entries(finalCodaProfile.lengths)) {
       for (const [phones, lengths] of Object.entries(byPhones)) {
         const location = `${label}.lengths.${syllables}.${phones}`;
         if (!/^[1-9]\d*$/.test(syllables) || !/^[1-9]\d*$/.test(phones) ||
@@ -2368,10 +2342,10 @@ export function validateConfig(config: LanguageConfig): void {
     }
   }
 
-  for (const [mode, profile] of Object.entries(config.generationWeights.onsetLength.rootInitialByMode ?? {})) {
-    const label = `generationWeights.onsetLength.rootInitialByMode.${mode}`;
-    if (mode !== "lexicon" && mode !== "text") throw new Error(`${label} is an unknown mode`);
-    for (const [syllables, byPhones] of Object.entries(profile)) {
+  const initialOnsetProfile = config.generationWeights.onsetLength.rootInitial;
+  if (initialOnsetProfile) {
+    const label = "generationWeights.onsetLength.rootInitial";
+    for (const [syllables, byPhones] of Object.entries(initialOnsetProfile)) {
       for (const [phones, byCoda] of Object.entries(byPhones)) {
         for (const [coda, weights] of Object.entries(byCoda)) {
           const location = `${label}.${syllables}.${phones}.${coda}`;
@@ -2607,25 +2581,20 @@ export function validateConfig(config: LanguageConfig): void {
   if (config.morphology) {
     if (config.morphology.enabled) {
       const { prefixes, suffixes, templateWeights } = config.morphology;
-      for (const mode of ["text", "lexicon"] as const) {
-        for (const affix of [...prefixes, ...suffixes]) {
-          const override = affix.frequencyByMode?.[mode];
-          if (override !== undefined && (!Number.isFinite(override) || override < 0)) {
-            throw new Error(`morphology ${affix.type} "${affix.written}" frequencyByMode.${mode} must be a finite number >= 0`);
-          }
+      for (const affix of [...prefixes, ...suffixes]) {
+        if (!Number.isFinite(affix.frequency) || affix.frequency < 0) {
+          throw new Error(`morphology ${affix.type} "${affix.written}" frequency must be a finite number >= 0`);
         }
-        const hasWeightedAffix = (affixes: Affix[]) =>
-          affixes.some(affix => (affix.frequencyByMode?.[mode] ?? affix.frequency) > 0);
-        const weights = templateWeights[mode];
-        const label = `morphology.templateWeights.${mode}`;
-        validateTemplateWeights(weights, label, hasWeightedAffix(prefixes), hasWeightedAffix(suffixes));
-        for (const [count, conditional] of Object.entries(weights.byRootSyllables ?? {})) {
-          if (!/^[1-9]\d*$/.test(count)) {
-            throw new Error(`${label}.byRootSyllables requires positive integer keys`);
-          }
-          validateTemplateWeights(conditional, `${label}.byRootSyllables.${count}`,
-            hasWeightedAffix(prefixes), hasWeightedAffix(suffixes));
+      }
+      const hasPrefix = prefixes.some(affix => affix.frequency > 0);
+      const hasSuffix = suffixes.some(affix => affix.frequency > 0);
+      const label = "morphology.templateWeights";
+      validateTemplateWeights(templateWeights, label, hasPrefix, hasSuffix);
+      for (const [count, conditional] of Object.entries(templateWeights.byRootSyllables ?? {})) {
+        if (!/^[1-9]\d*$/.test(count)) {
+          throw new Error(`${label}.byRootSyllables requires positive integer keys`);
         }
+        validateTemplateWeights(conditional, `${label}.byRootSyllables.${count}`, hasPrefix, hasSuffix);
       }
     }
 
@@ -2712,31 +2681,11 @@ export function validateConfig(config: LanguageConfig): void {
     });
   }
 
-  if (!config.phonemeLengthWeights?.text?.length) {
-    throw new Error(
-      "phonemeLengthWeights.text is required and must be non-empty",
-    );
+  if (!config.phonemeLengthWeights?.length) {
+    throw new Error("phonemeLengthWeights is required and must be non-empty");
   }
-  if (!config.phonemeLengthWeights?.lexicon?.length) {
-    throw new Error(
-      "phonemeLengthWeights.lexicon is required and must be non-empty",
-    );
-  }
-  if (
-    !config.phonemeToSyllableWeights?.text ||
-    Object.keys(config.phonemeToSyllableWeights.text).length === 0
-  ) {
-    throw new Error(
-      "phonemeToSyllableWeights.text is required and must be non-empty",
-    );
-  }
-  if (
-    !config.phonemeToSyllableWeights?.lexicon ||
-    Object.keys(config.phonemeToSyllableWeights.lexicon).length === 0
-  ) {
-    throw new Error(
-      "phonemeToSyllableWeights.lexicon is required and must be non-empty",
-    );
+  if (!config.phonemeToSyllableWeights || Object.keys(config.phonemeToSyllableWeights).length === 0) {
+    throw new Error("phonemeToSyllableWeights is required and must be non-empty");
   }
 
   const validateWeightedPairs = (
@@ -2763,47 +2712,38 @@ export function validateConfig(config: LanguageConfig): void {
     }
   };
 
-  validateWeightedPairs(
-    config.phonemeLengthWeights.text,
-    "phonemeLengthWeights.text",
-  );
-  validateWeightedPairs(
-    config.phonemeLengthWeights.lexicon,
-    "phonemeLengthWeights.lexicon",
+  validateWeightedPairs(config.phonemeLengthWeights, "phonemeLengthWeights");
+
+  const phonemeLengthSet = new Set(
+    config.phonemeLengthWeights.map(([phonemeCount]) => phonemeCount),
   );
 
-  for (const mode of ["text", "lexicon"] as const) {
-    const phonemeLengthSet = new Set(
-      config.phonemeLengthWeights[mode].map(([phonemeCount]) => phonemeCount),
-    );
-
-    for (const [phonemeCountStr, weights] of Object.entries(
-      config.phonemeToSyllableWeights[mode],
-    )) {
-      const phonemeCount = Number(phonemeCountStr);
-      if (!Number.isInteger(phonemeCount) || phonemeCount < 1) {
-        throw new Error(
-          `phonemeToSyllableWeights.${mode} has invalid phoneme length key "${phonemeCountStr}"`,
-        );
-      }
-      if (!Array.isArray(weights) || weights.length === 0) {
-        throw new Error(
-          `phonemeToSyllableWeights.${mode}.${phonemeCount} must be a non-empty array`,
-        );
-      }
-      validateWeightedPairs(
-        weights,
-        `phonemeToSyllableWeights.${mode}.${phonemeCount}`,
-        "syllable",
+  for (const [phonemeCountStr, weights] of Object.entries(
+    config.phonemeToSyllableWeights,
+  )) {
+    const phonemeCount = Number(phonemeCountStr);
+    if (!Number.isInteger(phonemeCount) || phonemeCount < 1) {
+      throw new Error(
+        `phonemeToSyllableWeights has invalid phoneme length key "${phonemeCountStr}"`,
       );
     }
+    if (!Array.isArray(weights) || weights.length === 0) {
+      throw new Error(
+        `phonemeToSyllableWeights.${phonemeCount} must be a non-empty array`,
+      );
+    }
+    validateWeightedPairs(
+      weights,
+      `phonemeToSyllableWeights.${phonemeCount}`,
+      "syllable",
+    );
+  }
 
-    for (const phonemeCount of phonemeLengthSet) {
-      if (!config.phonemeToSyllableWeights[mode][phonemeCount]) {
-        throw new Error(
-          `phonemeToSyllableWeights.${mode}.${phonemeCount} is required because phonemeLengthWeights.${mode} includes ${phonemeCount}`,
-        );
-      }
+  for (const phonemeCount of phonemeLengthSet) {
+    if (!config.phonemeToSyllableWeights[phonemeCount]) {
+      throw new Error(
+        `phonemeToSyllableWeights.${phonemeCount} is required because phonemeLengthWeights includes ${phonemeCount}`,
+      );
     }
   }
 

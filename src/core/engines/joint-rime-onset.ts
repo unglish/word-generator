@@ -12,7 +12,6 @@ import { tripleNucleusPenalty } from "../root-repetition.js";
 import { repairVowelHiatus } from "../segment-boundaries.js";
 import { distributePhonemes } from "../shape-planner.js";
 import {
-  repetitionForMode,
   rootRules,
   type SyllableRootEngine,
   type RootPhonology,
@@ -93,7 +92,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
 
       traceStage(t, "engineDraws", word, () => {
         const selectRand = input.streams("select_segments");
-        const rootRepetition = repetitionForMode(rules.rootRepetition, input.mode);
+        const rootRepetition = rules.rootRepetition;
         const syllables: Syllable[] = new Array(plans.length);
         for (let i = 0; i < plans.length; i++) {
           const plan = plans[i] as SyllableShapePlan;
@@ -124,10 +123,10 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
           if (nucleus.length === 0) {
             throw new Error("joint-rime-onset: empty nucleus");
           }
-          const key = input.mode + "/" + rimeTablePos(pos);
+          const key = rimeTablePos(pos);
           let table = rimes.get(key);
           if (!table) {
-            table = prepareRimes(rules, config, pos, input.mode);
+            table = prepareRimes(rules, config, pos);
             rimes.set(key, table);
           }
           const coda = drawCodaForNucleus(

@@ -1,5 +1,4 @@
 import type { LanguageConfig } from "../config/language.js";
-import type { GenerationMode } from "../types.js";
 import type { RNG } from "../utils/random.js";
 import getWeightedOption from "../utils/getWeightedOption.js";
 import { computePhonemeTargetBounds, resolveRootPhonemeTarget } from "./length-semantics.js";
@@ -32,21 +31,20 @@ function weightsForRequestedSyllables(
 
 export function sampleRootLengths(
   policy: RootLengthPolicy,
-  mode: GenerationMode,
   rand: RNG,
   requestedSyllables?: number,
 ): { phonemes: number; syllables: number } {
   const { maxOnsetLength, maxCodaLength } = policy;
   const bounds = computePhonemeTargetBounds(requestedSyllables, maxOnsetLength, maxCodaLength);
-  const phonemeWeights = policy.phonemeLengthWeights[mode];
-  const table = policy.phonemeToSyllableWeights[mode];
-  if (!phonemeWeights?.length) throw new Error(`Missing phonemeLengthWeights.${mode} in language config`);
+  const phonemeWeights = policy.phonemeLengthWeights;
+  const table = policy.phonemeToSyllableWeights;
+  if (!phonemeWeights?.length) throw new Error("Missing phonemeLengthWeights in language config");
   const candidates = requestedSyllables
     ? weightsForRequestedSyllables(phonemeWeights, table, bounds)
     : phonemeWeights;
   const phonemes = resolveRootPhonemeTarget(getWeightedOption(candidates, rand), bounds);
   if (requestedSyllables) return { phonemes, syllables: requestedSyllables };
-  if (!table) throw new Error(`Missing phonemeToSyllableWeights.${mode} in language config`);
+  if (!table) throw new Error("Missing phonemeToSyllableWeights in language config");
   const syllableWeights = table[phonemes];
   if (!syllableWeights?.length) throw new Error(`Missing phonemeToSyllableWeights entry for phoneme count ${phonemes}`);
   const feasible = syllableWeights.filter(([count]) =>

@@ -4,7 +4,7 @@
  * Canonical trigram analysis against CMU lexicon baseline.
  *
  * Defaults to 2,000,000 generated words:
- *   5 seeds × 400,000 words (lexicon mode, morphology off)
+ *   5 seeds × 400,000 words with morphology off
  *
  * Outputs:
  *   - memory/trigram-2m-analysis.json
@@ -16,10 +16,10 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { compareDistributions, pearson } from "../dist/core/distribution-quality.js";
 import { SAMPLING_METHOD, parseSeeds, sampleWords, traceWitnesses, validateSampleCount } from "./lib/analyzer-sampling.mjs";
+import { rejectRemovedGenerationMode } from "./lib/generation-args.mjs";
 
 const DEFAULT_SEEDS = [42, 123, 456, 789, 1337];
 const DEFAULT_COUNT_PER_SEED = 400_000;
-const DEFAULT_MODE = "lexicon";
 const DEFAULT_MORPHOLOGY = false;
 const DEFAULT_MIN_OVERREP_BASELINE_FREQ = 0.001;
 const DEFAULT_MIN_UNDERREP_BASELINE_FREQ = 0.0005;
@@ -44,12 +44,12 @@ function isAlphaTrigram(s) {
   return /^[a-z]{3}$/.test(s);
 }
 
-function countSampleTrigrams({ seed, count, mode, morphology }) {
+function countSampleTrigrams({ seed, count, morphology }) {
   const trigramCounts = {};
   const firstOccurrences = {};
   let totalTrigrams = 0;
 
-  for (const { word: generated, ...location } of sampleWords({ seed, count, mode, morphology })) {
+  for (const { word: generated, ...location } of sampleWords({ seed, count, morphology })) {
     const word = generated.written.clean.toLowerCase();
     for (let j = 0; j < word.length - 2; j++) {
       const tri = word.slice(j, j + 3);
@@ -141,7 +141,6 @@ function toMarkdown(report) {
   lines.push(`- Sampling: ${report.config.sampling}`);
   lines.push(`- Words per seed: ${report.config.countPerSeed.toLocaleString()}`);
   lines.push(`- Total generated words: ${report.config.totalWords.toLocaleString()}`);
-  lines.push(`- Mode: ${report.config.mode}`);
   lines.push(`- Morphology: ${String(report.config.morphology)}`);
   lines.push(`- Min over-rep CMU frequency: ${report.config.minOverrepBaselineFreq}`);
   lines.push(`- Min under-rep CMU frequency: ${report.config.minUnderrepBaselineFreq}`);
@@ -189,9 +188,9 @@ function toMarkdown(report) {
 }
 
 function main() {
+  rejectRemovedGenerationMode(process.argv.slice(2));
   const seeds = parseSeeds(getArg("seeds", DEFAULT_SEEDS.join(",")));
   const countPerSeed = Number(getArg("count-per-seed", String(DEFAULT_COUNT_PER_SEED)));
-  const mode = getArg("mode", DEFAULT_MODE);
   const morphology = getArg("morphology", String(DEFAULT_MORPHOLOGY)) === "true";
   const minOverrepBaselineFreq = Number(getArg("min-overrep-freq", String(DEFAULT_MIN_OVERREP_BASELINE_FREQ)));
   const minUnderrepBaselineFreq = Number(getArg("min-underrep-freq", String(DEFAULT_MIN_UNDERREP_BASELINE_FREQ)));
@@ -208,7 +207,7 @@ function main() {
 
   for (const seed of seeds) {
     console.log(`Analyzing seed ${seed} (${countPerSeed.toLocaleString()} words)...`);
-    const sample = countSampleTrigrams({ seed, count: countPerSeed, mode, morphology });
+    const sample = countSampleTrigrams({ seed, count: countPerSeed, morphology });
     for (const [tri, count] of Object.entries(sample.trigramCounts)) {
       aggregateCounts[tri] = (aggregateCounts[tri] || 0) + count;
     }
@@ -247,7 +246,6 @@ function main() {
       seeds,
       countPerSeed,
       totalWords: countPerSeed * seeds.length,
-      mode,
       morphology,
       minOverrepBaselineFreq,
       minUnderrepBaselineFreq,
@@ -258,7 +256,7 @@ function main() {
     traceWitnesses: traceWitnesses(Object.fromEntries(
       [...aggregate.topOverRepresented, ...aggregate.topUnderRepresented, ...aggregate.topAbsoluteGap]
         .map(row => [row.trigram, firstOccurrences[row.trigram]])
-    ), { mode, morphology }),
+    ), { morphology }),
     artifacts: {
       storage: "memory",
       json: `memory/${reportBasename}.json`,

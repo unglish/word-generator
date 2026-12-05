@@ -10,7 +10,7 @@ import { parseSeeds, sampleWords, traceWitnesses, validateSampleCount } from './
 import { normalizeGeneratedPhoneme } from '../../dist/core/phoneme-normalization.js';
 import { loadPhonemeNormalization } from './phoneme-normalization.mjs';
 
-const options = { seed: 42, count: 25, mode: 'lexicon', morphology: false };
+const options = { seed: 42, count: 25, morphology: false };
 
 test('ordinary spelling targets count every within-word window from the KenLM vocabulary', () => {
   const directory = 'data/cmu/ordinary';
@@ -34,7 +34,7 @@ test('each replicate consumes a continuous public-API RNG stream, reproducibly',
   const first = [...sampleWords(options)];
   assert.deepEqual([...sampleWords(options)], first);
   const rand = createSeededRng(options.seed);
-  for (const draw of first) assert.deepEqual(draw.word, generateWord({ mode: options.mode, morphology: false, rand, trace: false }));
+  for (const draw of first) assert.deepEqual(draw.word, generateWord({ morphology: false, rand, trace: false }));
   const nextSeed = [...sampleWords({ ...options, seed: 43 })];
   assert.notDeepEqual(first.slice(1).map(draw => draw.word), nextSeed.slice(0, -1).map(draw => draw.word));
   assert.deepEqual(first.map(draw => draw.drawIndex), Array.from({ length: options.count }, (_, i) => i));
@@ -91,6 +91,7 @@ test('both CLIs persist truthful sample sizes and category-matching full witness
       const markdown = readFileSync(`memory/${output}.md`, 'utf8');
       assert.equal(report.config.totalWords, 6);
       assert.equal(report.config.sampling, 'continuous-seeded-stream-v1');
+      assert.equal(Object.hasOwn(report.config, 'mode'), false);
       assert.match(markdown, /Analysis — 6 words/);
       assert.doesNotMatch(markdown, /2M Analysis/);
       assert.ok(Object.keys(report.traceWitnesses).length > 0);
@@ -104,6 +105,22 @@ test('both CLIs persist truthful sample sizes and category-matching full witness
       }
     } finally {
       for (const suffix of ['json', 'md']) rmSync(`memory/${output}.${suffix}`, { force: true });
+    }
+  }
+});
+
+test('analysis CLIs reject stale generation-mode arguments before sampling', () => {
+  const commands = [
+    ['scripts/analyze-cmu-phonemes.mjs', '--count-per-seed', '0'],
+    ['scripts/analyze-cmu-trigrams.mjs', '--count-per-seed', '0'],
+    ['scripts/trace-audit.mjs', '--count', '0'],
+  ];
+  for (const command of commands) {
+    for (const flags of [['--mode', 'lexicon'], ['--mode=text']]) {
+      assert.throws(
+        () => execFileSync(process.execPath, [...command, ...flags], { stdio: 'pipe' }),
+        /The --mode option was removed/,
+      );
     }
   }
 });

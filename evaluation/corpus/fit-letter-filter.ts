@@ -92,7 +92,7 @@ for (const seed of SEEDS) {
   for (let draw = 0; draw < WORDS; draw++) {
     const out = {} as Record<Arm, { spelling: string; phones: MappedPhone[] }>;
     for (const arm of Object.keys(ARMS) as Arm[]) {
-      const word = ARMS[arm].generateWord({ mode: "lexicon", morphology: false, rand: rands[arm], trace: true });
+      const word = ARMS[arm].generateWord({ morphology: false, rand: rands[arm], trace: true });
       if (!word.lexical) throw new Error("Missing lexical root.");
       const phones = cmuLegacyEnglishAdapter.mapGenerated({ syllables: word.lexical.root });
       countNeighborEvents(tables[arm], phones, 1);
@@ -101,7 +101,7 @@ for (const seed of SEEDS) {
       out[arm] = { spelling: word.written.clean, phones };
       if (arm === "filtered" && draw < 200) {
         parityChecked++;
-        const direct = generateWord({ mode: "lexicon", morphology: false, rand: parity });
+        const direct = generateWord({ morphology: false, rand: parity });
         if (direct.written.clean !== word.written.clean) {
           throw new Error(`Parity failure at ${seed}:${draw}`);
         }

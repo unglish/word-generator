@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { captureRun, readRun, rescoreRun } from "./capture.js";
 import { compareRuns } from "./compare.js";
-import type { Cohort, Protocol } from "./model.js";
+import type { ArchivedProtocol, Cohort } from "./model.js";
 import { compareWithMergeBase, writeComparison } from "./regenerate.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -55,9 +55,9 @@ function cohort(): Cohort {
   return values.cohort;
 }
 
-async function protocol(): Promise<Protocol> {
+async function protocol(): Promise<ArchivedProtocol> {
   const path = resolve(values.protocol ?? resolve(root, "evaluation/quality/protocol.json"));
-  return JSON.parse(await readFile(path, "utf8")) as Protocol;
+  return JSON.parse(await readFile(path, "utf8")) as ArchivedProtocol;
 }
 
 const words = (summary: { profiles: Array<{ words: number }> }): string =>

@@ -27,7 +27,7 @@ function untraced(word: Word): Omit<Word, "trace"> {
 }
 
 function generate(options: WordGenerationOptions, stage?: Stage, attempts?: (attempt: number) => boolean): Word {
-  const run = () => generateWord({ ...options, mode: "lexicon", trace: true });
+  const run = () => generateWord({ ...options, trace: true });
   return stage ? withShiftedStage(stage, run, attempts) : run();
 }
 
@@ -36,8 +36,8 @@ function generate(options: WordGenerationOptions, stage?: Stage, attempts?: (att
 const bridgeGenerator = createGenerator({
   ...englishConfig,
   rootEngine: "legacy-weighted",
-  phonemeLengthWeights: { ...englishConfig.phonemeLengthWeights, text: [[3, 1]] },
-  phonemeToSyllableWeights: { ...englishConfig.phonemeToSyllableWeights, text: { 3: [[3, 1]] } },
+  phonemeLengthWeights: [[3, 1]],
+  phonemeToSyllableWeights: { 3: [[3, 1]] },
   hiatusPolicy: {
     ...englishConfig.hiatusPolicy!, planGuardProbability: 0, fallbackBridgeOnsets: [["h", 1], ["j", 1]],
   },
@@ -55,8 +55,8 @@ const boundaryGenerator = createGenerator({
   rootEngine: "legacy-weighted",
   rootRepetition: undefined,
   sonorityHierarchy: { ...englishConfig.sonorityHierarchy, placeOfArticulation: {}, voicedBonus: 0, tenseBonus: 0 },
-  phonemeLengthWeights: { ...englishConfig.phonemeLengthWeights, text: [[12, 1]] },
-  phonemeToSyllableWeights: { ...englishConfig.phonemeToSyllableWeights, text: { 12: [[4, 1]] } },
+  phonemeLengthWeights: [[12, 1]],
+  phonemeToSyllableWeights: { 12: [[4, 1]] },
   generationWeights: {
     ...englishConfig.generationWeights,
     onsetLength: { monosyllabic: one, followingNucleus: one, default: one },
@@ -70,7 +70,7 @@ const boundaryGenerator = createGenerator({
 
 function probeStage(stage: Stage, seed: number, morphology: boolean, shifted = false): Word {
   const run = () => {
-    const options = { seed, morphology, mode: "text", trace: true } as const;
+    const options = { seed, morphology, trace: true } as const;
     if (stage === "repair_vowel_hiatus") return bridgeGenerator.generateWord({ ...options, syllableCount: 3 });
     if (stage === "adjust_boundary") return boundaryGenerator.generateWord({ ...options, syllableCount: 4 });
     return generate({ seed, morphology });
@@ -218,26 +218,24 @@ describe("stage stream wiring (#556)", () => {
   });
 
   it("draws a bare word's gap spelling choice from its spell stream", () => {
-    // A weighted pair of overrides for a common monosyllable, so the choice draws.
     const generator = createGenerator({
       ...englishConfig,
+      phonemeLengthWeights: [[3, 1]],
+      phonemeToSyllableWeights: { 3: [[1, 1]] },
       gapSpellings: ["braw", "brau"].map(replacement => ({
         name: replacement, phonemes: ["b", "r", "ɔ"], replacement, weight: 50, targetLayer: "grapheme" as const,
       })),
     });
-    const options = { mode: "text", morphology: false, syllableCount: 1, trace: true } as const;
-    let gapWords = 0, flipped = 0;
-    for (let seed = 0; seed < 20_000 && gapWords < 12; seed++) {
-      const run = () => generator.generateWord({ ...options, seed });
-      const base = run();
-      if (!gapSpelled(base)) continue;
-      gapWords++;
-      expect(withShiftedStage("render_pronunciation", run).written, `seed ${seed}`).toEqual(base.written);
-      const spelled = withShiftedStage("spell", run);
-      if (selected(spelled) === selected(base) && spelled.written.clean !== base.written.clean) flipped++;
-    }
-    expect(gapWords).toBe(12);
-    expect(flipped).toBeGreaterThan(0);
+    const run = () => generator.generateWord({ morphology: false, syllableCount: 1, trace: true, seed: 709 });
+    const base = run();
+    expect(base.trace!.repairs).toContainEqual(expect.objectContaining({ rule: "gapSpelling:braw" }));
+    expect(withShiftedStage("render_pronunciation", run).written).toEqual(base.written);
+    const spelled = withShiftedStage("spell", run);
+    expect(spelled.trace!.repairs).toContainEqual(expect.objectContaining({ rule: "gapSpelling:brau" }));
+    expect(selected(spelled)).toBe(selected(base));
+    expect(spelled.lexical).toEqual(base.lexical);
+    expect(base.written.clean).toBe("braw");
+    expect(spelled.written.clean).toBe("brau");
   });
 
   // A finishing stage runs once, for the selected attempt, after every attempt

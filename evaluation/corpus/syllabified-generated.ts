@@ -34,7 +34,7 @@ export function compareGenerated(seed: number, words: number, inventories: Onset
   };
 
   for (let draw = 0; draw < words; draw++) {
-    const word = generateWord({ mode: "lexicon", morphology, rand, trace: true });
+    const word = generateWord({ morphology, rand, trace: true });
     if (!word.lexical || !word.trace) throw new Error("Public generator did not return a lexical root and trace.");
     const root = { syllables: word.lexical.root };
     const phones = cmuLegacyEnglishAdapter.mapGenerated(root);

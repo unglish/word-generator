@@ -293,7 +293,7 @@ describe("root-final /k/ (#469)", () => {
       morphology: {
         ...morphology,
         suffixes: morphology.suffixes.filter(affix => /^[aou]/.test(affix.written)),
-        templateWeights: { lexicon: forcedSuffix, text: forcedSuffix },
+        templateWeights: forcedSuffix,
       },
     });
     const { word } = findExample((w) => {

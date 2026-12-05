@@ -174,6 +174,14 @@ describe("generateWord RNG priority", () => {
     );
   });
 
+  it("rejects the retired text option before drawing from a JavaScript caller's RNG", () => {
+    const { generateWord: configured } = createGenerator(englishConfig);
+    const options = { mode: "text", rand: () => { throw new Error("RNG consumed"); } };
+    expect(() => Reflect.apply(generateWord, undefined, [options])).toThrow(RangeError);
+    expect(() => Reflect.apply(configured, undefined, [options])).toThrow(RangeError);
+    expect(() => Reflect.apply(generateWords, undefined, [5, options])).toThrow(/Text mode was removed/);
+  });
+
   it("keeps 0 syllableCount as auto mode for compatibility", () => {
     const word = generateWord({ syllableCount: 0, seed: 42, morphology: false });
     expect(word.syllables.length).toBeGreaterThan(0);
@@ -188,7 +196,6 @@ describe("top-down phoneme targeting", () => {
   beforeAll(() => {
     const sample = generateWords(SAMPLE_SIZE, {
       seed: SAMPLE_SEED,
-      mode: "lexicon",
       morphology: false,
     });
 
@@ -200,62 +207,41 @@ describe("top-down phoneme targeting", () => {
   }, 15_000);
 
   it("throws when top-down phoneme length config is missing", () => {
-    const badConfig = {
-      ...englishConfig,
-      phonemeLengthWeights: undefined,
-    };
-    expect(() => createGenerator(badConfig as typeof englishConfig)).toThrow("phonemeLengthWeights.text is required");
+    const badConfig = { ...englishConfig };
+    Reflect.deleteProperty(badConfig, "phonemeLengthWeights");
+    expect(() => createGenerator(badConfig)).toThrow("phonemeLengthWeights is required");
   });
 
   it("keeps the lexicon 6-phoneme bucket near the fitted root target", () => {
     const sixPct = ((phonemeLengthCounts.get(6) ?? 0) / SAMPLE_SIZE) * 100;
-    const weights = englishConfig.phonemeLengthWeights.lexicon;
+    const weights = englishConfig.phonemeLengthWeights;
     const target = weights.find(([length]) => length === 6)![1] / weights.reduce((sum, [, weight]) => sum + weight, 0);
     expect(Math.abs(sixPct - target * 100)).toBeLessThan(1.75);
   }, 15_000);
 });
 
-// Coarse mode-shape bounds on a fixed-seed 10k sample: text mode should skew
-// short, lexicon mode longer. Deterministic, so these only move when generation does.
-describe("generation mode shape", () => {
-  const SAMPLE_SIZE = 10_000;
-  const SAMPLE_SEED = 1;
+describe("lexicon word distribution", () => {
+  const sampleSize = 10_000;
+  const syllableCounts = new Map<number, number>();
+  let totalLetters = 0;
 
-  interface ModeShape {
-    syllablePct: Record<number, number>;
-    avgLetters: number;
-  }
-
-  function measureMode(mode: "text" | "lexicon"): ModeShape {
-    const words = generateWords(SAMPLE_SIZE, { seed: SAMPLE_SEED, mode });
-    const counts: Record<number, number> = {};
-    let totalLetters = 0;
-    for (const w of words) {
-      counts[w.syllables.length] = (counts[w.syllables.length] ?? 0) + 1;
-      totalLetters += w.written.clean.length;
+  beforeAll(() => {
+    for (const word of generateWords(sampleSize, { seed: 1 })) {
+      const count = word.syllables.length;
+      syllableCounts.set(count, (syllableCounts.get(count) ?? 0) + 1);
+      totalLetters += word.written.clean.length;
     }
-    const syllablePct: Record<number, number> = {};
-    for (const [count, n] of Object.entries(counts)) syllablePct[+count] = (n / SAMPLE_SIZE) * 100;
-    return { syllablePct, avgLetters: totalLetters / words.length };
-  }
+  }, 15_000);
 
-  describe("text mode resembles running prose", () => {
-    let shape: ModeShape;
-    beforeAll(() => { shape = measureMode("text"); }, 15_000);
-
-    it("monosyllables dominate (> 35%)", () => expect(shape.syllablePct[1]).toBeGreaterThan(35));
-    it("3-syllable words are rare (< 20%)", () => expect(shape.syllablePct[3] ?? 0).toBeLessThan(20));
-    // Owner-accepted guardrail for root-only budgets: affixes may lengthen the
-    // finished spelling. This ceiling is not an empirical English mean.
-    it("average finished spelling stays below the accepted 7-character ceiling", () => expect(shape.avgLetters).toBeLessThan(7));
+  it("generates two-syllable words more than a quarter of the time", () => {
+    expect(syllableCounts.get(2)).toBeGreaterThan(sampleSize * 0.25);
   });
 
-  describe("lexicon mode resembles a dictionary word list", () => {
-    let shape: ModeShape;
-    beforeAll(() => { shape = measureMode("lexicon"); }, 15_000);
+  it("generates monosyllables more than 5% of the time", () => {
+    expect(syllableCounts.get(1)).toBeGreaterThan(sampleSize * 0.05);
+  });
 
-    it("2-syllable words are common (> 25%)", () => expect(shape.syllablePct[2]).toBeGreaterThan(25));
-    it("monosyllables are present (> 5%)", () => expect(shape.syllablePct[1]).toBeGreaterThan(5));
-    it("average word length is moderate (> 6.0 letters)", () => expect(shape.avgLetters).toBeGreaterThan(6.0));
+  it("averages more than six letters per word", () => {
+    expect(totalLetters / sampleSize).toBeGreaterThan(6);
   });
 });

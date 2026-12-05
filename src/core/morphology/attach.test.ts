@@ -292,10 +292,7 @@ function makeConfig(
     enabled: true,
     prefixes: [simplePrefix],
     suffixes: [simpleSuffix],
-    templateWeights: {
-      text: { bare: 0, suffixed: 100, prefixed: 0, both: 0 },
-      lexicon: { bare: 0, suffixed: 100, prefixed: 0, both: 0 },
-    },
+    templateWeights: { bare: 0, suffixed: 100, prefixed: 0, both: 0 },
     ...overrides,
   };
 }
@@ -308,25 +305,19 @@ describe("morphology", () => {
   describe("planMorphology", () => {
     it("template selection respects weights (bare=100)", () => {
       const config = makeConfig({
-        templateWeights: {
-          text: { bare: 100, suffixed: 0, prefixed: 0, both: 0 },
-          lexicon: { bare: 100, suffixed: 0, prefixed: 0, both: 0 },
-        },
+        templateWeights: { bare: 100, suffixed: 0, prefixed: 0, both: 0 },
       });
       const rand = createSeededRng(42);
-      const { plan } = planMorphology(config, "text", rand);
+      const { plan } = planMorphology(config, rand);
       expect(plan.template).toBe("bare");
     });
 
     it("template selection respects weights (suffixed=100)", () => {
       const config = makeConfig({
-        templateWeights: {
-          text: { bare: 0, suffixed: 100, prefixed: 0, both: 0 },
-          lexicon: { bare: 0, suffixed: 100, prefixed: 0, both: 0 },
-        },
+        templateWeights: { bare: 0, suffixed: 100, prefixed: 0, both: 0 },
       });
       const rand = createSeededRng(42);
-      const { plan } = planMorphology(config, "text", rand);
+      const { plan } = planMorphology(config, rand);
       expect(plan.template).toBe("suffixed");
       expect(plan.suffix).toBeDefined();
     });
@@ -334,7 +325,7 @@ describe("morphology", () => {
     it("syllable count adjustment for suffixed", () => {
       const config = makeConfig({ suffixes: [simpleSuffix] });
       const rand = createSeededRng(42);
-      const { syllableReduction } = planMorphology(config, "text", rand);
+      const { syllableReduction } = planMorphology(config, rand);
       expect(syllableReduction).toBe(1);
     });
   });
@@ -588,10 +579,7 @@ describe("morphology", () => {
       enabled: true,
       prefixes: [],
       suffixes: [],
-      templateWeights: {
-        text: { bare: 100, suffixed: 0, prefixed: 0, both: 0 },
-        lexicon: { bare: 100, suffixed: 0, prefixed: 0, both: 0 },
-      },
+      templateWeights: { bare: 100, suffixed: 0, prefixed: 0, both: 0 },
       boundaryPolicy: {
         enablePrefixRootFallback: true,
         enableRootSuffixFallback: true,
@@ -692,7 +680,7 @@ describe("morphology", () => {
         suffixes: [{ ...simpleSuffix, syllableCount: 2 }],
       });
       const rand = createSeededRng(42);
-      const { syllableReduction } = planMorphology(config, "text", rand);
+      const { syllableReduction } = planMorphology(config, rand);
       expect(syllableReduction).toBe(2);
     });
 
@@ -700,13 +688,10 @@ describe("morphology", () => {
       const config = makeConfig({
         prefixes: [simplePrefix],
         suffixes: [simpleSuffix],
-        templateWeights: {
-          text: { bare: 0, suffixed: 0, prefixed: 0, both: 100 },
-          lexicon: { bare: 0, suffixed: 0, prefixed: 0, both: 100 },
-        },
+        templateWeights: { bare: 0, suffixed: 0, prefixed: 0, both: 100 },
       });
       const rand = createSeededRng(42);
-      const { syllableReduction } = planMorphology(config, "text", rand);
+      const { syllableReduction } = planMorphology(config, rand);
       expect(syllableReduction).toBe(2);
     });
   });

@@ -13,7 +13,7 @@ import { digest } from "./serialization.js";
 const root = resolve(import.meta.dirname, "../..");
 const protocol: Protocol = {
   schemaVersion: 1, id: "rescore-test", wordsPerReplicate: 8, reviewDrawsPerReplicate: 2,
-  profiles: [{ id: "lexicon", options: { mode: "lexicon", morphology: true }, seeds: { development: [42, 123], validation: [456, 789] } }],
+  profiles: [{ id: "lexicon", options: { morphology: true }, seeds: { development: [42, 123], validation: [456, 789] } }],
 };
 const rawFile = "words/lexicon-42.jsonl.gz";
 

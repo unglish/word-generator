@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Breaking changes
+
+- Word generation now uses the previous lexicon profile. Remove the `mode`
+  option and imports of `GenerationMode`. Existing lexicon seeds and RNG
+  streams reproduce their words and traces. Replay text seeds with the
+  original generator version.
+- Custom language configs take one set of length, root-edge, and morphology
+  weights. The demo and command-line diagnostics use that same profile.
+  See the [config migration table](./README.md#migrating-from-generation-modes).
+
 ### Changed
 
 - Each shipped root engine is built from its own engine config, translated

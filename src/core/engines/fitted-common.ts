@@ -6,7 +6,7 @@ import { prepareRootFinalCodas } from "../root-final-codas.js";
 import { matchingCodaPenalty, weightMatchingCoda } from "../root-repetition.js";
 import type { RootShapeWeights } from "../shape-planner.js";
 import { fittedClusterAccept } from "./fitted-cluster-legality.js";
-import type { GenerationMode, Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
+import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
 import { adjustBoundary, type BoundaryDropPolicy } from "../segment-boundaries.js";
 import { runRootRepairs } from "../repair.js";
 import { applyStress } from "../pronounce.js";
@@ -18,7 +18,6 @@ import {
 } from "../nucleus-repair.js";
 import {
   engineWordContext,
-  repetitionForMode,
   type RootBuildInput,
   type RootRules,
   type RootRulesConfig,
@@ -53,11 +52,10 @@ export interface FittedEdgeConfig extends RootRulesConfig {
   /** Weights for the shared shape planner. */
   shape: RootShapeWeights;
   /**
-   * Audited root-final coda counts by mode, keyed by comma-joined sounds.
-   * A mode with counts draws final codas from them instead of checking each
-   * fitted rime against the cluster limits.
+   * Audited root-final coda counts, keyed by comma-joined sounds.
+   * When supplied, draw final codas from these counts.
    */
-  rootFinalCodas?: Partial<Record<GenerationMode, Readonly<Record<string, number>>>>;
+  rootFinalCodas?: Readonly<Record<string, number>>;
   /** Whether /j/ or /w/ may open a syllable after an open syllable. */
   glideAfterOpenSyllable: boolean;
   /** Onsets that may bridge a vowel hiatus, with weights. */
@@ -67,16 +65,15 @@ export interface FittedEdgeConfig extends RootRulesConfig {
 type CodaChoices = [Phoneme[], number][];
 type RimesByNucleus = Map<string, CodaChoices>;
 
-/** Resolve table outcomes once, using the configured inventory and mode-specific final codas. */
+/** Resolve table outcomes once, using the configured inventory and audited final codas. */
 export function prepareRimes(
   rules: RootRules,
   config: Pick<FittedEdgeConfig, "model" | "rootFinalCodas">,
   pos: FittedPos,
-  mode: GenerationMode,
 ) {
   const tables = rules.tables;
   const final = pos === "final" || pos === "mono";
-  const counts = final && config.rootFinalCodas?.[mode];
+  const counts = final && config.rootFinalCodas;
   const audit = counts ? prepareRootFinalCodas(tables, counts) : undefined;
   const legalCluster = fittedClusterAccept(tables, "coda", final);
   const byNucleus: RimesByNucleus = new Map();
@@ -496,7 +493,7 @@ export function finishLexicalRoot(
     input,
     plans,
     noDraws(`${engineLabel} drew outside stress stages.`),
-    repetitionForMode(rules.rootRepetition, input.mode),
+    rules.rootRepetition,
   );
   context.word = word;
   context.rand = input.streams("assign_stress");
@@ -510,7 +507,7 @@ export function finishLexicalRoot(
     clearBannedSecondaryStress(context, rules.stress.nucleus);
   });
   const alternations = rules.unstressedRootNuclei;
-  if (alternations?.mode === input.mode && word.syllables.length > 1) {
+  if (alternations && word.syllables.length > 1) {
     traceStage(t, "alternateUnstressedRootNuclei", word, () =>
       alternateUnstressedRootNuclei(context, rules.nucleusRepair, alternations, input.affixes),
     );

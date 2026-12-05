@@ -15,7 +15,7 @@ import {
   type StressRules,
   type UnstressedRootNuclei,
 } from "../config/language.js";
-import type { GenerationMode, Syllable, SyllableShapePlan, WordGenerationContext } from "../types.js";
+import type { Syllable, SyllableShapePlan, WordGenerationContext } from "../types.js";
 import type { RNG } from "../utils/random.js";
 import type { NonBareMorphologyPlan } from "./morphology/plan.js";
 import type { NucleusRepairPolicy } from "./nucleus-repair.js";
@@ -76,21 +76,13 @@ export interface RootRulesConfig {
   unstressedRootNuclei?: UnstressedRootNuclei;
   /**
    * Penalties for repeated nuclei and codas while drawing a root, and the
-   * coda-initial sounds they spare. A policy with a `mode` applies only there.
+   * coda-initial sounds they spare.
    */
   rootRepetition?: RootRepetitionPolicy;
 }
 
 /** The shared phonology plus an engine's repair and repetition settings. */
 export interface RootRules extends RootPhonology, RootRulesConfig {}
-
-/** The repetition policy that applies in `mode`, if any. */
-export function repetitionForMode(
-  policy: RootRepetitionPolicy | undefined,
-  mode: GenerationMode,
-): RootRepetitionPolicy | undefined {
-  return policy?.mode === undefined || policy.mode === mode ? policy : undefined;
-}
 
 /**
  * Combine the shared phonology with an engine config's repair settings. The
@@ -108,7 +100,6 @@ export function rootRules(config: RootRulesConfig, phonology: RootPhonology): Ro
 }
 
 export interface RootBuildInput {
-  mode: GenerationMode;
   targets: RootTargets;
   affixes?: NonBareMorphologyPlan;
   /** Only this attempt's engine streams. */

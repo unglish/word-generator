@@ -5,7 +5,7 @@ import { captureRun, readRun } from "./capture.js";
 import { compareRuns, comparisonMarkdown } from "./compare.js";
 import { git as runGit } from "./git.js";
 import type { ComparisonReport } from "./compare.js";
-import type { Cohort, Protocol } from "./model.js";
+import type { ArchivedProtocol, Cohort } from "./model.js";
 
 /** Write both report formats into an existing directory without replacing earlier reports. */
 export async function writeComparison(directory: string, report: ComparisonReport): Promise<void> {
@@ -20,7 +20,7 @@ export interface MergeBaseComparisonOptions {
   base: string;
   out: string;
   cohort: Cohort;
-  protocol: Protocol;
+  protocol: ArchivedProtocol;
   progress?: (message: string) => void;
 }
 

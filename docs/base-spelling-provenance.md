@@ -105,6 +105,7 @@ Subsequent independent changes must address sound coverage and licensed spelling
    boundaries by slicing planned affix lengths or infer ownership across root
    transformations.
 
-Known witnesses remain unchanged: seed 1104 `cack` /sæk/, seed 661 `spam` /speɪm/,
-and seed 2643 `bunhtreern` with clipped `/θ/`. All three require
-`{ mode: "lexicon", morphology: true, trace: true }`, with no forced syllable count.
+The archived generator produced `cack` /sæk/ at seed 1104, `spam` /speɪm/ at
+seed 661, and `bunhtreern` with clipped `/θ/` at seed 2643. To replay these
+witnesses on that revision, use `{ mode: "lexicon", morphology: true, trace: true }`
+and leave the syllable count unset.

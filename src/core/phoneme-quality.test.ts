@@ -38,7 +38,7 @@ describe("Lexicon stage quality", () => {
     const unstressedNuclei: Record<string, number> = {};
     function* sample() {
       for (let i = 0; i < sampleSize; i++) {
-        const word = generateWord({ mode: "lexicon", rand, morphology });
+        const word = generateWord({ rand, morphology });
         const length = word.syllables.length;
         syllableCounts[length] = (syllableCounts[length] ?? 0) + 1;
         const finalCoda = word.syllables.at(-1)!.coda.length;

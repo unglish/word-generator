@@ -41,11 +41,10 @@ function countPhonemes(word: ReturnType<typeof generateWords>[number]): number {
 
 const sampleSize = getArg("sample", DEFAULT_SAMPLE);
 const seed = getArg("seed", DEFAULT_SEED);
-const targetWeights = englishConfig.phonemeLengthWeights.lexicon;
+const targetWeights = englishConfig.phonemeLengthWeights;
 
 const words = generateWords(sampleSize, {
   seed,
-  mode: "lexicon",
   morphology: false,
 });
 
@@ -81,7 +80,7 @@ for (const row of rows.filter(row => row.phonemes <= 16)) {
 }
 
 console.log("");
-console.log(`Generated: ${sampleSize.toLocaleString()} words (seed ${seed}, mode=lexicon, morphology=false)`);
+console.log(`Generated: ${sampleSize.toLocaleString()} words (seed ${seed}, morphology=false)`);
 console.log(`Worst bucket: ${worstBucket.phonemes} phonemes at ${worstBucket.absGapPct.toFixed(3)}pp`);
 if (sixBucket) {
   console.log(`6-phoneme bucket: ${sixBucket.generatedPct.toFixed(2)}% vs ${sixBucket.targetPct.toFixed(2)}% (${sixBucket.deltaPct >= 0 ? "+" : ""}${sixBucket.deltaPct.toFixed(2)}pp)`);

@@ -167,7 +167,7 @@ describe("English letterLengthRelaxedAfter schedule", () => {
     }, {
       property: "a two-letter root accepted before the retry limit",
       limit: 2_000,
-      options: { mode: "lexicon", syllableCount: 1, morphology: false },
+      options: { syllableCount: 1, morphology: false },
     });
     const selection = word.trace!.selection!;
     expect(selection.criteria).toMatchObject({ warmupAttempts: 3, relaxedLetterPenalty: 0.5 });

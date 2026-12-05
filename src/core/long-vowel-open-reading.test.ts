@@ -238,7 +238,7 @@ describe("long-vowel single letters read long (#470)", () => {
   });
 
   it("keeps initial ie, oo, and ee below the original 15 in 4,000 ceiling", () => {
-    const words = generateWords(4000, { seed: 470, mode: "lexicon" });
+    const words = generateWords(4000, { seed: 470 });
     const initialDigraphs = words.filter(word => /^(?:ie|oo|ee)/.test(word.written.clean));
     expect(initialDigraphs.length).toBeLessThan(15);
   });

@@ -1,5 +1,5 @@
 /**
- * Analyze syllable count distribution: CMU dictionary vs generated (lexicon mode).
+ * Compare syllable counts in the CMU dictionary with generated words.
  * Uses pre-computed baseline from data/cmu/cmu-length-baseline.json.
  *
  * Usage: npx tsx scripts/analyze-syllable-distribution.ts [--sample N]
@@ -19,7 +19,7 @@ const genSylCounts: Record<number, number> = {};
 const genLenBySyl: Record<number, number[]> = {};
 
 for (let i = 0; i < SAMPLE; i++) {
-  const w = generateWord({ seed: i, mode: "lexicon" });
+  const w = generateWord({ seed: i });
   const sylCount = w.syllables.length;
   const len = w.written.clean.length;
   genSylCounts[sylCount] = (genSylCounts[sylCount] || 0) + 1;

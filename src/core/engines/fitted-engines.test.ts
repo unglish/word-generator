@@ -79,7 +79,6 @@ describe("fitted English engine honours variety cluster constraints", () => {
   const mono = {
     morphology: false,
     syllableCount: 1,
-    mode: "lexicon" as const,
     trace: true,
   };
 
@@ -188,7 +187,6 @@ describe("fitted morphology vs bare-root coda bans", () => {
     const word = generateWord({
       seed: 1726,
       morphology: true,
-      mode: "lexicon",
       trace: true,
     });
     expect(word.written.clean).toBe("spigs");
@@ -293,7 +291,7 @@ describe("D3 onset neighbour after adjustBoundary", () => {
 describe("rime survival root alignment (seed 96)", () => {
   it("scores prefixed legacy seed 96 against the root span, not the prefix", () => {
     const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
-    const word = generateWord({ seed: 96, morphology: true, trace: true, mode: "lexicon" });
+    const word = generateWord({ seed: 96, morphology: true, trace: true });
     expect(word.written.clean.startsWith("pre")).toBe(true);
     expect(word.trace?.morphology?.prefix).toBe("pre");
     expect(word.lexical?.rootSyllableStart).toBeGreaterThan(0);
@@ -322,7 +320,7 @@ describe("rime survival root alignment (seed 96)", () => {
 describe("pre-boundary survival snapshot (seed 17)", () => {
   it("legacy engineDraws keeps /pt/ before sspBoundaryDrop shortens generateSyllables to /p/", () => {
     const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
-    const word = generateWord({ seed: 17, morphology: true, trace: true, mode: "lexicon" });
+    const word = generateWord({ seed: 17, morphology: true, trace: true });
     expect(word.written.clean).toBe("frapyas");
     const draws = word.trace!.stages!.find((s) => s.name === "engineDraws")!.after;
     const generated = word.trace!.stages!.find((s) => s.name === "generateSyllables")!.after;
@@ -343,7 +341,7 @@ describe("D3 onset redraw rime legality", () => {
     const rand = createSeededRng(69212153);
     expect(() => {
       for (let i = 0; i < 500; i++) {
-        generateWord({ mode: "lexicon", morphology: true, rand, trace: true });
+        generateWord({ morphology: true, rand, trace: true });
       }
     }).not.toThrow();
   });

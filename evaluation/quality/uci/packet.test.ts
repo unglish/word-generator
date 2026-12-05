@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { generateWord } from "../../../src/index.js";
 import type { StageSnapshot } from "../../../src/core/trace.js";
 import { STAGE_STREAM_SCHEME } from "../../../src/core/stage-streams.js";
-import type { Draw, Manifest, Protocol } from "../model.js";
+import type { ArchivedProtocol, Draw, Manifest, Protocol } from "../model.js";
 import { digest } from "../serialization.js";
 import { insertMover, pairIdentity, summarizeDraws, validateCaptureSchedule, writePacket, type DrawEvidence } from "./packet.js";
 import { changedFields, countOutputChanges, generatedPairCounts } from "./output-changes.js";
@@ -14,10 +14,10 @@ import { formatStageDifference } from "./report.js";
 
 const protocol: Protocol = {
   schemaVersion: 1, id: "fixture", wordsPerReplicate: 4, reviewDrawsPerReplicate: 1,
-  profiles: [{ id: "lexicon-default", options: { mode: "lexicon", morphology: true }, seeds: { development: [42, 43], validation: [44, 45] } }],
+  profiles: [{ id: "lexicon-default", options: { morphology: true }, seeds: { development: [42, 43], validation: [44, 45] } }],
 };
 
-function manifest(protocol: Protocol, cohort: Manifest["cohort"] = "development"): Manifest {
+function manifest(protocol: ArchivedProtocol, cohort: Manifest["cohort"] = "development"): Manifest {
   return {
     schemaVersion: 1, id: "fixture", createdAt: "", cohort, protocol, protocolDigest: digest(protocol),
     evaluatorDigest: "", referenceDigest: "",
@@ -75,6 +75,28 @@ describe("UCI comparison packet", () => {
     expect(() => validateCaptureSchedule(short, short, protocol)).toThrow("schedule");
     expect(() => validateCaptureSchedule(good, { ...good, artifacts: [] }, protocol)).toThrow("missing");
     expect(() => validateCaptureSchedule(good, { ...good, cohort: "validation" }, protocol)).toThrow("development");
+  });
+
+  it("validates paired v1 captures by their lexicon schedule while retaining the archived protocol", () => {
+    const historical: ArchivedProtocol = {
+      ...protocol, id: "linguistic-quality-v1", profiles: [
+        { ...protocol.profiles[0], options: { morphology: true, mode: "lexicon" } },
+        { id: "text-default", options: { morphology: true, mode: "text" }, seeds: { development: [46, 47], validation: [48, 49] } },
+      ],
+    };
+    const before = manifest(historical);
+    const after = structuredClone(before);
+    const original = structuredClone(before);
+    expect(validateCaptureSchedule(before, after, protocol)).toEqual({
+      profile: "lexicon-default", cohort: "development", seeds: [42, 43], drawsPerSeed: 4,
+    });
+    expect([before, after]).toEqual([original, original]);
+    expect(() => validateCaptureSchedule(before, manifest(protocol), protocol)).toThrow("share one development protocol");
+
+    const changed = structuredClone(historical);
+    changed.profiles[0].options.mode = "text";
+    const wrongMode = manifest(changed);
+    expect(() => validateCaptureSchedule(wrongMode, wrongMode, protocol)).toThrow("schedule");
   });
 
   it("accepts the reserved validation schedule only when requested", () => {

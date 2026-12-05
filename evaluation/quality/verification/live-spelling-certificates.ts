@@ -19,7 +19,7 @@ export function verifyLiveSpellingCertificates() {
     };
     const { word, seed } = findExample(candidate => (candidate.trace?.baseSpelling?.certificates?.length ?? 0) > 0, {
       generator: createGenerator(config),
-      options: { mode: "lexicon", morphology: false },
+      options: { morphology: false },
       property: `a spelling certificate from ${engine}`,
       limit: 256,
     });

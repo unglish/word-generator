@@ -9,7 +9,6 @@
 import { generateWord } from '../dist/index.js';
 
 const SAMPLE_SIZE = 200_000;
-const MODE = 'lexicon';
 
 // Target bigrams to trace (top outliers from Step 1)
 const TARGET_BIGRAMS = new Set([
@@ -32,7 +31,7 @@ const bigramCounts = {};
 let totalBigrams = 0;
 
 for (let i = 0; i < SAMPLE_SIZE; i++) {
-  const word = generateWord({ mode: MODE });
+  const word = generateWord();
   const written = word.written.clean.toLowerCase();
   const syllables = word.syllables;
   
@@ -126,7 +125,7 @@ for (const bg of TARGET_BIGRAMS) detailedSources[bg] = new Map();
 console.log(`Tracing ${TRACE_SIZE} words with phoneme detail...\n`);
 
 for (let i = 0; i < TRACE_SIZE; i++) {
-  const word = generateWord({ mode: MODE });
+  const word = generateWord();
   const written = word.written.clean.toLowerCase();
   const pron = word.pronunciation;
   

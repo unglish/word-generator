@@ -39,7 +39,7 @@ const protocolText = await readFile(join(root, "evaluation/quality/protocol.json
 const protocol: Protocol = JSON.parse(protocolText);
 validateProtocol(protocol);
 const settings = protocol.profiles.find(({ id }) => id === profile);
-if (!settings || settings.seeds.development.length !== 5 || settings.options.mode !== "lexicon" ||
+if (!settings || settings.seeds.development.length !== 5 ||
   settings.options.syllableCount !== undefined || settings.options.morphology !== (profile === "lexicon-default")) {
   throw new Error("The selected profile must specify five development seeds and the expected lexicon options.");
 }

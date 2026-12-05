@@ -47,7 +47,7 @@ describe("root-internal consonant doubling (#517)", () => {
   ])(
     "doubles a one-phone medial onset after the stressed short vowel of a $syllableCount-syllable root",
     ({ syllableCount, limit }) => {
-      const options = { syllableCount, mode: "lexicon", morphology: false } as const;
+      const options = { syllableCount, morphology: false } as const;
       const isDoubled = (selection: GraphemeTrace) =>
         selection.position === "onset" && selection.syllableIndex === 1 && isOrdinaryMedialDouble(selection);
       const { seed, word } = findExample(candidate => candidate.trace!.graphemeSelections.some(isDoubled), {
@@ -95,9 +95,9 @@ describe("root-internal consonant doubling (#517)", () => {
     });
     const { seed, word: doubled } = findExample(candidate => candidate.trace!.graphemeSelections.some(isOrdinaryMedialDouble), {
       property: "a four-syllable root doubled when longer roots are enabled",
-      generator: longerRoots, options: { syllableCount: 4, mode: "lexicon", morphology: false }, limit: 200,
+      generator: longerRoots, options: { syllableCount: 4, morphology: false }, limit: 200,
     });
-    const options = { seed, syllableCount: 4, mode: "lexicon", morphology: false } as const;
+    const options = { seed, syllableCount: 4, morphology: false } as const;
     const word = generateWord({ ...options, trace: true });
     const choice = doubled.trace!.graphemeSelections.find(isOrdinaryMedialDouble)!;
 
@@ -114,7 +114,7 @@ describe("root-internal consonant doubling (#517)", () => {
     const config = boostGraphemeForms({ ...englishConfig, doubling }, "k", ["c"], 50);
     const ordinaryLimit = createGenerator(config);
     const raisedLimit = createGenerator({ ...config, doubling: { ...doubling, maxPerWord: 2 } });
-    const options = { mode: "lexicon", syllableCount: 3, morphology: false, trace: true } as const;
+    const options = { syllableCount: 3, morphology: false, trace: true } as const;
     const { word, raised } = searchSeeds({
       property: "a hard-c repair before a medial onset doubled only under a raised limit", limit: 15_000,
     }, seed => {
@@ -142,7 +142,7 @@ describe("root-internal consonant doubling (#517)", () => {
       doubling: { ...englishDoubling(), suppressBeforeTense, medialOnset: { ...policy, probability: { ...policy.probability, two: 100 } } },
     });
     const guarded = always(true), unguarded = always(false);
-    const options = { syllableCount: 2, mode: "lexicon", morphology: false, trace: true } as const;
+    const options = { syllableCount: 2, morphology: false, trace: true } as const;
     const { word, doubled } = searchSeeds({
       property: "a root doubled before a tense vowel only without the guard", limit: 2_000,
     }, seed => {
@@ -168,8 +168,8 @@ describe("root-internal consonant doubling (#517)", () => {
     let doublerDraws = 0;
     for (let i = 0; i < 1_000; i++) {
       const { value: before, draws: legacyDraws } = withStageDraws(() =>
-        legacy.generateWord({ rand: oldRand, mode: "lexicon", trace: true }));
-      const { value: after, draws } = withStageDraws(() => generateWord({ rand: newRand, mode: "lexicon", trace: true }));
+        legacy.generateWord({ rand: oldRand, trace: true }));
+      const { value: after, draws } = withStageDraws(() => generateWord({ rand: newRand, trace: true }));
       // The policy draws only from finalize_root_spelling, which the legacy config never reads.
       expect(stageCount(legacyDraws, "finalize_root_spelling"), `word ${i}`).toBe(0);
       expect(withoutStage(draws, "finalize_root_spelling"), `word ${i}`).toEqual(legacyDraws);
@@ -196,7 +196,7 @@ describe("root-internal consonant doubling (#517)", () => {
     const { word } = findExample(
       candidate => candidate.trace?.baseSpelling?.certificates?.[0]?.contexts.some(isUnstressedMedialOnset) ?? false,
       { property: "a certificate context for an unstressed medial onset", generator: createGenerator(config),
-        options: { mode: "lexicon" }, limit: 8_000 },
+        limit: 8_000 },
     );
     assert.ok(word.trace?.baseSpelling?.certificates);
     const base = word.trace.baseSpelling;

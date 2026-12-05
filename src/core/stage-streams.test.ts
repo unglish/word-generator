@@ -111,9 +111,9 @@ describe("per-stage random streams (#556)", () => {
 
   it("regenerates a traced word from its key through the public API", () => {
     const generator = createGenerator(englishConfig);
-    for (const options of [{ mode: "lexicon" as const }, { mode: "text" as const, morphology: false }]) {
-      for (const word of generateWords(30, { ...options, seed: 556, trace: true })) {
-        expect(generator.generateWord({ ...options, rand: replayKey(word.trace!.random!.key), trace: true })).toEqual(word);
+    for (const morphology of [true, false]) {
+      for (const word of generateWords(30, { morphology, seed: 556, trace: true })) {
+        expect(generator.generateWord({ morphology, rand: replayKey(word.trace!.random!.key), trace: true })).toEqual(word);
       }
     }
   });
@@ -155,10 +155,10 @@ describe("per-stage random streams (#556)", () => {
       .toEqual(first(fresh.word("plan_morphology")).slice(0, 2));
   });
 
-  it.each(["text", "lexicon"] as const)("gives the same words and stage draws with tracing on or off (%s)", mode => {
+  it("gives the same words and stage draws with tracing on or off", () => {
     for (const morphology of [false, true]) {
       for (let seed = 0; seed < 200; seed++) {
-        const options = { seed, mode, morphology };
+        const options = { seed, morphology };
         expectSameWordsAndDraws(() => generateWord({ ...options, trace: true }), () => generateWord(options), `seed ${seed}`);
       }
     }
@@ -169,7 +169,7 @@ describe("per-stage random streams (#556)", () => {
     // length and edge draws. With one shared stream, affix draws sat between them.
     let bare = 0;
     for (let seed = 0; seed < 300; seed++) {
-      const options = { seed, mode: "lexicon" as const };
+      const options = { seed };
       const affixed = generateWord({ ...options, morphology: true, trace: true });
       if ((affixed.trace!.morphology?.template ?? "bare") !== "bare") continue;
       bare++;
@@ -186,7 +186,7 @@ describe("per-stage random streams (#556)", () => {
     const noDraws = createGenerator(alternationConfig(undefined));
     let drewMore = 0;
     for (let seed = 0; seed < 400; seed++) {
-      const options = { seed, mode: "lexicon" as const };
+      const options = { seed };
       const drawn = withStageDraws(() => drawsWithoutFiring.generateWord(options));
       const notDrawn = withStageDraws(() => noDraws.generateWord(options));
       expect(drawn.value, `seed ${seed}`).toEqual(notDrawn.value);

@@ -54,17 +54,17 @@ describe("Morphology quality benchmarks", () => {
   it.each(["ian", "ial", "sion"])("realizes the measured suffix -%s", (written) => {
     const morphology = englishConfig.morphology!;
     const suffix = morphology.suffixes.find(affix => affix.written === written)!;
-    expect(suffix.frequencyByMode?.lexicon).toBeGreaterThan(0);
+    expect(suffix.frequency).toBeGreaterThan(0);
     const suffixed = { bare: 0, suffixed: 1, prefixed: 0, both: 0 };
     const generator = createGenerator({
       ...englishConfig,
       morphology: {
         ...morphology,
         suffixes: [suffix],
-        templateWeights: { lexicon: suffixed, text: suffixed },
+        templateWeights: suffixed,
       },
     });
-    const word = generator.generateWord({ seed: 491, trace: true, mode: "lexicon" });
+    const word = generator.generateWord({ seed: 491, trace: true });
     expect(word.trace?.morphology?.realization?.suffix?.resolved.written).toBe(written);
     expect(word.written.clean.endsWith(written)).toBe(true);
   });
@@ -77,7 +77,7 @@ describe("Morphology quality benchmarks", () => {
     let bigrams = 0;
     let trigrams = 0;
     for (let draw = 0; draw < 30_000; draw++) {
-      const word = generateWord({ rand, mode: "lexicon", trace: true });
+      const word = generateWord({ rand, trace: true });
       const surface = word.written.clean;
       const root = word.trace?.morphology?.realization?.emittedParts.find(part => part.role === "root")?.text ?? surface;
       rootIa += root.split("ia").length - 1;
@@ -93,7 +93,7 @@ describe("Morphology quality benchmarks", () => {
   });
 
   it("enb trigram is reachable in traced lexicon samples", () => {
-    const sample = generateWords(20000, { seed: 4242, morphology: true, mode: "lexicon" });
+    const sample = generateWords(20000, { seed: 4242, morphology: true });
     const count = sample.reduce((acc, w) => {
       const clean = w.written.clean.toLowerCase();
       let local = 0;

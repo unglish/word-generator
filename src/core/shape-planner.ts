@@ -6,7 +6,7 @@
  * `RootEngine.planShape` with weights from their own config.
  */
 import type { ClusterLimits, GenerationWeights } from "../config/language.js";
-import type { GenerationMode, SyllableShapePlan } from "../types.js";
+import type { SyllableShapePlan } from "../types.js";
 import type { RNG } from "../utils/random.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
 
@@ -38,8 +38,8 @@ export interface ShapePlannerRuntime {
 
 /** Root-edge length profiles sampled once per word in set_constraints. */
 export interface RootEdgePolicy extends ShapeLengthLimits {
-  rootInitialByMode?: GenerationWeights["onsetLength"]["rootInitialByMode"];
-  rootFinalByMode?: GenerationWeights["codaLength"]["rootFinalByMode"];
+  rootInitial?: GenerationWeights["onsetLength"]["rootInitial"];
+  rootFinal?: GenerationWeights["codaLength"]["rootFinal"];
   /** Reserve a consonant per medial boundary when positive. Default 98. */
   planGuardProbability?: number;
 }
@@ -95,12 +95,11 @@ function getLengthWeight(weights: [number, number][], length: number): number {
 
 export function sampleRootFinalCodaLength(
   rt: RootEdgePolicy,
-  mode: GenerationMode,
   phones: number,
   syllables: number,
   rand: RNG,
 ): number | undefined {
-  const profile = rt.rootFinalByMode?.[mode];
+  const profile = rt.rootFinal;
   const weights = profile?.lengths[syllables]?.[phones];
   if (!weights) return undefined;
   const rootConsonants = phones - syllables;
@@ -116,14 +115,13 @@ export function sampleRootFinalCodaLength(
 
 export function sampleRootInitialOnsetLength(
   rt: RootEdgePolicy,
-  mode: GenerationMode,
   phones: number,
   syllables: number,
   finalCodaLength: number | undefined,
   rand: RNG,
 ): number | undefined {
   if (finalCodaLength === undefined || syllables === 1) return undefined;
-  const profile = rt.rootInitialByMode?.[mode];
+  const profile = rt.rootInitial;
   const weights = profile?.[syllables]?.[phones]?.[finalCodaLength];
   if (!weights) return undefined;
 

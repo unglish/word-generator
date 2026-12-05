@@ -35,7 +35,6 @@ function main() {
     nextWord: () =>
       generateWord({
         rand: coverageRand,
-        mode: options.mode,
         morphology: options.morphology,
       }),
   });
@@ -53,7 +52,6 @@ function main() {
       nextWord: () =>
         generateWord({
           rand: traceRand,
-          mode: options.mode,
           morphology: options.morphology,
           trace: true,
         }),
@@ -77,7 +75,6 @@ function main() {
       seed: options.seed,
       minCount: options.minCount,
       maxCount: options.maxCount,
-      mode: options.mode,
       morphology: options.morphology,
       trackUnique: options.trackUnique,
     },

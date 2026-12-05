@@ -30,6 +30,7 @@ describe("frozen study provenance", () => {
       25,
     );
     expect(first).toEqual(second);
+    expect(first.manifest.options).toEqual({ seed: 42, morphology: true, trace: true });
     expect(
       first.manifest.generator.source_files.some(
         (file) => file.path === "src/core/generate.ts",
@@ -166,6 +167,8 @@ it("keeps the original and revised studies independently verifiable with identic
   );
   validateSnapshot(old);
   validateSnapshot(current);
+  expect(old.manifest.options.mode).toBe("lexicon");
+  expect(current.manifest.options.mode).toBe("lexicon");
   expect(current.manifest.rubric.version).toBe("written-v2");
   expect(old.manifest.rubric.version).toBe("written-v1");
   expect(current.samples.map((s: { word: unknown }) => s.word)).toEqual(

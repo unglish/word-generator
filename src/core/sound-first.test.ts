@@ -6,18 +6,15 @@ import { loadSoundFirstTables } from "./engines/sound-first-data.js";
 const config = { ...englishConfig, rootEngine: "sound-first" };
 const generator = createGenerator(config);
 
-const monosyllable = { mode: "text", syllableCount: 1, morphology: false, trace: true } as const;
+const monosyllable = { syllableCount: 1, morphology: false, trace: true } as const;
 
 describe("sound-first root letter-length acceptance", () => {
   it.each([
-    ["text", 1, 4, 3],
-    ["text", 1, 267, 7],
-    ["lexicon", 1, 2, 3],
-    ["lexicon", 1, 180, 7],
-    ["text", 6, 1, 14],
-    ["lexicon", 7, 4, 14],
-  ] as const)("accepts a %s root with %i syllables at seed %i on the first proposal", (mode, syllableCount, seed, letters) => {
-    const { trace } = generator.generateWord({ ...monosyllable, mode, syllableCount, seed });
+    [1, 2, 3],
+    [1, 180, 7],
+    [7, 4, 14],
+  ] as const)("accepts a root with %i syllables at seed %i on the first proposal", (syllableCount, seed, letters) => {
+    const { trace } = generator.generateWord({ ...monosyllable, syllableCount, seed });
     expect(trace?.selection).toMatchObject({
       acceptedBy: "relaxed",
       attemptsExecuted: 1,
@@ -26,17 +23,38 @@ describe("sound-first root letter-length acceptance", () => {
     });
   });
 
-  it.each([
-    ["a spelling two letters above the preferred range", 107, 8, 5, "letterLength"],
-    ["a short spelling that misses the target phoneme count", 259, 3, 2, "phonemeTarget"],
-  ] as const)("passes over %s", (_, seed, letters, phonemes, reason) => {
-    const selection = generator.generateWord({ ...monosyllable, seed }).trace?.selection;
-    expect(selection?.proposedLengths).toContainEqual({ syllables: 1, letters, phonemes, count: 1 });
-    expect(selection?.rejectionReasons[reason]).toBeGreaterThan(0);
-    expect(selection?.attemptsExecuted).toBeGreaterThan(1);
+  it("passes over a spelling two letters above the preferred range", () => {
+    const selection = generator.generateWord({ ...monosyllable, seed: 4837 }).trace!.selection!;
+    expect(selection.proposedLengths).toContainEqual({ syllables: 1, letters: 8, phonemes: 5, count: 1 });
+    expect(selection.rejectionReasons.letterLength).toBe(1);
+    expect(selection.selected).toMatchObject({ letters: 6, phonemes: 5 });
+    expect(selection.attemptsExecuted).toBe(2);
   });
 
-  it.each([["joint-rime-onset", 4], ["legacy-weighted", 2]] as const)(
+  it("passes over a short spelling that misses the target phoneme count", () => {
+    // Plan a two-phone coda but license only the shorter /m/ fallback.
+    const constrained = createGenerator({
+      ...config,
+      phonemeLengthWeights: [[3, 1]],
+      phonemeToSyllableWeights: { 3: [[1, 1]] },
+      codaConstraints: { ...config.codaConstraints, bannedCodas: ["n"] },
+      generationWeights: {
+        ...config.generationWeights,
+        codaLength: {
+          ...config.generationWeights.codaLength,
+          rootFinal: { counts: { "n,t": 100, m: 1 }, lengths: { 1: { 3: [[2, 1]] } } },
+        },
+      },
+    });
+    const { trace } = constrained.generateWord({ ...monosyllable, seed: 0 });
+    expect(trace!.targetPhonemeCount).toBe(3);
+    const selection = trace!.selection!;
+    expect(selection.proposedLengths).toContainEqual(expect.objectContaining({ syllables: 1, letters: 3, phonemes: 2 }));
+    expect(selection.rejectionReasons.phonemeTarget).toBe(selection.attemptsExecuted);
+    expect(selection.status).toBe("fallback");
+  });
+
+  it.each([["joint-rime-onset", 4], ["legacy-weighted", 0]] as const)(
     "preserves the letter-length warmup for %s", (rootEngine, seed) => {
       const other = createGenerator({ ...englishConfig, rootEngine });
       const selection = other.generateWord({ ...monosyllable, seed }).trace?.selection;
@@ -46,7 +64,7 @@ describe("sound-first root letter-length acceptance", () => {
   );
 
   it("still opens the two-letter monosyllable exception on the sixth proposal", () => {
-    const selection = generator.generateWord({ ...monosyllable, seed: 1135 }).trace?.selection;
+    const selection = generator.generateWord({ ...monosyllable, seed: 1146 }).trace?.selection;
     expect(selection).toMatchObject({
       acceptedBy: "relaxed",
       attemptsExecuted: 6,
@@ -64,7 +82,7 @@ describe("sound-first root letter-length acceptance", () => {
         ...config,
         syllableStructure: { ...config.syllableStructure, letterLengthRelaxedAfter },
       });
-      const selection = customized.generateWord({ ...monosyllable, seed: 6 }).trace?.selection;
+      const selection = customized.generateWord({ ...monosyllable, seed: 4 }).trace?.selection;
       expect(selection?.attemptsExecuted).toBeGreaterThan(1);
       expect(selection?.scheduledRelaxedAfter).toBe(opening);
     },
@@ -78,7 +96,7 @@ describe("sound-first root letter-length acceptance", () => {
     const short = customized.generateWord({ ...monosyllable, seed: 4 }).trace?.selection;
     expect(short?.rejectionReasons.letterLength).toBeGreaterThan(0);
     expect(short?.attemptsExecuted).toBeGreaterThan(1);
-    const close = customized.generateWord({ ...monosyllable, seed: 2 }).trace?.selection;
+    const close = customized.generateWord({ ...monosyllable, seed: 0 }).trace?.selection;
     expect(close).toMatchObject({ attemptsExecuted: 1, scheduledRelaxedAfter: 0, selected: { letters: 4 } });
   });
 });
@@ -156,13 +174,13 @@ describe("sound-first lexical roots", () => {
     expect([...observedCodaLengths].some(length => length > 0)).toBe(true);
   });
 
-  it.each(["text", "lexicon"] as const)("replays a continuous %s stream through the public generator", mode => {
+  it("replays a continuous stream through the public generator", () => {
     const tracedRand = createSeededRng(588);
     const untracedRand = createSeededRng(588);
     const replayRand = createSeededRng(588);
     const replay = createGenerator(config);
     for (let i = 0; i < 64; i++) {
-      const options = { mode, morphology: true, trace: true };
+      const options = { morphology: true, trace: true };
       const word = generator.generateWord({ ...options, rand: tracedRand });
       expect(replay.generateWord({ ...options, rand: replayRand })).toEqual(word);
       const { trace, ...output } = word;
@@ -180,7 +198,7 @@ describe("sound-first lexical roots", () => {
     const fitted = createGenerator({ ...englishConfig, syllableStructure });
     const soundFirst = createGenerator({ ...config, syllableStructure });
     for (let seed = 0; seed < 64; seed++) {
-      const options = { seed, mode: "lexicon" as const, syllableCount: 1, morphology: false, trace: true };
+      const options = { seed, syllableCount: 1, morphology: false, trace: true };
       const baseline = fitted.generateWord(options);
       const candidate = soundFirst.generateWord(options);
       expect(candidate.trace!.interludePlan!.interludeLengths).toEqual([]);

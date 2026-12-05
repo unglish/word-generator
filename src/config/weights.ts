@@ -135,36 +135,6 @@ export const HAS_CODA_MID_WORD = 55;
 // Top-down phoneme-length targets
 // ---------------------------------------------------------------------------
 
-/**
- * Phoneme-length weights for text mode.
- *
- * Derived from a 300k deterministic sample of the pre-top-down generator's
- * text mode to preserve existing text-mode behavior while moving to a single
- * top-down generation architecture.
- */
-export const PHONEME_LENGTH_WEIGHTS_TEXT: [number, number][] = [
-  [1, 0.0287],
-  [2, 4.2780],
-  [3, 23.6590],
-  [4, 33.6380],
-  [5, 16.4103],
-  [6, 7.5700],
-  [7, 5.1717],
-  [8, 3.7183],
-  [9, 2.4230],
-  [10, 1.5167],
-  [11, 0.8323],
-  [12, 0.4240],
-  [13, 0.1887],
-  [14, 0.0767],
-  [15, 0.0367],
-  [16, 0.0173],
-  [17, 0.0067],
-  [18, 0.0027],
-  [19, 0.0010],
-  [20, 0.0003],
-];
-
 /** Joint root weights calibrated to the full-CMU finished syllable distribution. */
 export const PHONEME_TO_SYLLABLE_WEIGHTS_LEXICON: Record<number, [number, number][]> =
   Object.fromEntries(Object.entries(lexiconReference.rootLengths).map(([phones, syllables]) => [
@@ -177,34 +147,6 @@ export const PHONEME_LENGTH_WEIGHTS_LEXICON: [number, number][] =
     Number(phones),
     syllables.reduce((total, [, weight]) => total + weight, 0),
   ]);
-
-/**
- * Text-mode mapping from phoneme length to syllable-count weights.
- *
- * Also derived from a 300k deterministic sample of pre-top-down text mode.
- */
-export const PHONEME_TO_SYLLABLE_WEIGHTS_TEXT: Record<number, [number, number][]> = {
-  1: [[1, 100.00]],
-  2: [[1, 100.00]],
-  3: [[1, 98.97], [2, 1.03]],
-  4: [[1, 88.09], [2, 11.91]],
-  5: [[1, 45.10], [2, 53.43], [3, 1.47]],
-  6: [[1, 4.41], [2, 70.16], [3, 25.42]],
-  7: [[1, 0.21], [2, 25.23], [3, 72.48], [4, 2.08]],
-  8: [[1, 0.01], [2, 6.12], [3, 74.96], [4, 18.91]],
-  9: [[2, 1.18], [3, 42.01], [4, 55.67], [5, 1.13]],
-  10: [[2, 0.11], [3, 15.67], [4, 74.26], [5, 9.96]],
-  11: [[3, 3.72], [4, 62.96], [5, 33.16], [6, 0.16]],
-  12: [[3, 0.55], [4, 40.41], [5, 57.00], [6, 2.04]],
-  13: [[4, 18.73], [5, 70.14], [6, 11.13]],
-  14: [[4, 7.83], [5, 54.35], [6, 37.83]],
-  15: [[4, 0.91], [5, 36.36], [6, 62.73]],
-  16: [[5, 7.69], [6, 92.31]],
-  17: [[6, 100.00]],
-  18: [[6, 100.00]],
-  19: [[6, 100.00]],
-  20: [[6, 100.00]],
-};
 
 // ---------------------------------------------------------------------------
 // Letter-length targets per syllable count

@@ -14,7 +14,7 @@ export function fixtureSnapshot(
     rubric: RUBRIC,
     session_length: sessionLength,
     sample_count: spellings.length,
-    options: { seed: 42, mode: "lexicon", morphology: true, trace: true },
+    options: { seed: 42, morphology: true, trace: true },
     effective_config: {},
     generator: {
       package_version: "test",

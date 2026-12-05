@@ -4,17 +4,20 @@ import type { MetricDefinition, MetricId } from "./metrics.js";
 import type { DistributionScore } from "./distribution.js";
 
 export type Cohort = "development" | "validation";
-export interface Protocol {
+type ProfileOptions = Required<Pick<WordGenerationOptions, "morphology">> & Pick<WordGenerationOptions, "syllableCount">;
+export interface Protocol<Options extends ProfileOptions = ProfileOptions> {
   schemaVersion: 1;
   id: string;
   wordsPerReplicate: number;
   reviewDrawsPerReplicate: number;
   profiles: Array<{
     id: string;
-    options: Pick<WordGenerationOptions, "mode" | "morphology" | "syllableCount">;
+    options: Options;
     seeds: Record<Cohort, number[]>;
   }>;
 }
+/** Vintage manifests and explicit replay protocols may record the retired option. */
+export type ArchivedProtocol = Protocol<ProfileOptions & { mode?: "lexicon" | "text" }>;
 export interface MetricCount { hits: number; eligible: number; rate: number | null }
 export type MetricCounts = Record<MetricId, MetricCount>;
 export interface StratumSummary { id: string; words: number; metrics: MetricCounts }
@@ -53,7 +56,7 @@ export interface Manifest {
   id: string;
   createdAt: string;
   cohort: Cohort;
-  protocol: Protocol;
+  protocol: ArchivedProtocol;
   protocolDigest: string;
   evaluatorDigest: string;
   referenceDigest: string;

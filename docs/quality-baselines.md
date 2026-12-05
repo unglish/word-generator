@@ -15,11 +15,12 @@ New captures compare spelling trigrams with the [ordinary spelling corpus](../da
 
 ## Fixed protocol
 
-`evaluation/quality/protocol.json` defines four profiles: default lexicon, bare
-lexicon, forced bare monosyllables, and default text. Each uses five distinct
-32-bit seeds and a continuous RNG stream of 10,000 draws: **200,000 words per
-cohort**, with `trace: true` throughout. Development and validation seeds are
-separate and globally unique. Seeds were fixed before collecting this baseline.
+`linguistic-quality-v2` runs default lexicon, bare lexicon, and forced bare
+monosyllables. Each uses five distinct 32-bit seeds and a continuous RNG stream
+of 10,000 draws. A cohort contains **150,000 words**, all with `trace: true`.
+Development and validation seeds are separate and globally unique. The three
+profiles retain their seeds from `linguistic-quality-v1`.
+[Quality protocol](../evaluation/quality/protocol.json)
 
 The first 40 draws of every stream form an unfiltered review sample (200 words per
 profile). Duplicate spellings retain their draw multiplicity. Curated defect
@@ -44,10 +45,9 @@ writes `comparison.json` and `comparison.md` beside them. Both reports identify
 each generator's commit, clean or dirty state, and source digest, so an uncommitted
 candidate is distinguishable from its commit. The default output is a new
 timestamped directory under `memory/quality-pr/`. The base is your local
-`origin/main`, so run `git fetch` first. A full development cohort takes about
-three minutes and writes about 80 MB of archives per side, which can be deleted
-afterwards. The temporary worktree is deleted afterwards, including when capture
-fails. If the command is interrupted, use `git worktree list` to identify its
+`origin/main`, so run `git fetch` first. The command removes the temporary
+worktree after capture, including when capture fails. If the command is
+interrupted, use `git worktree list` to identify its
 leftover `unglish-quality-merge-base-*` checkout, confirm that its capture is no
 longer running, and remove it with `git worktree remove --force <checkout-path>`.
 `git worktree prune` only removes stale registrations after their directories are
@@ -63,7 +63,10 @@ request checks stay fast and deterministic (see `CONTRIBUTING.md`).
 
 For selection changes, pass the same `baseline/` and `candidate/` directories
 to `npm run quality:uci` to compare surface pronunciations by realized root
-length and inspect the largest changes with their traces. [UCI review packet](uci-review-packet.md)
+length and inspect the largest changes with their traces. The scorer also
+accepts paired v1 captures when their lexicon-default schedule matches the
+current protocol and their traces record word-level stream keys.
+[UCI review packet](uci-review-packet.md)
 
 ## Capture another revision
 
@@ -73,11 +76,19 @@ To capture the current checkout as a single step, omit `--generator-root`:
 npm run quality:capture -- --id step-01 --cohort development --out memory/quality-runs/step-01
 ```
 
-To capture another revision, point `--generator-root` at a checkout of it:
+Point `--generator-root` at another revision to capture its generator with the
+current protocol. For an older revision, the three current profiles use that
+revision's explicit lexicon mode.
+
+To regenerate the original four-profile baseline, extract its protocol from
+the committed manifest and capture the recorded generator revision with it.
 
 ```sh
+node -p 'JSON.stringify(require("./evaluation/quality/baselines/2026-09-26-development-standalone/manifest.json").manifest.protocol)' \
+  > /tmp/unglish-quality-v1.json
 git worktree add --detach /tmp/unglish-3fd474d 3fd474d
 npm run quality:capture -- --generator-root /tmp/unglish-3fd474d \
+  --protocol /tmp/unglish-quality-v1.json \
   --id regen-original --cohort development --out memory/quality-runs/regen-original
 npm run quality:verify -- --run memory/quality-runs/regen-original
 git worktree remove /tmp/unglish-3fd474d
@@ -91,6 +102,10 @@ to capture the harness checkout itself. The other checkout's `src/index.ts` is
 imported without installing its dependencies, which works because the generator
 has no npm runtime imports; a revision that adds one would need its own
 `node_modules`.
+
+Historical text profiles require a revision that supports text generation.
+Verification and rescoring preserve the archived protocol, profile IDs, and
+draws.
 
 ### Fidelity probe
 
@@ -114,9 +129,8 @@ regenerated archives had the committed SHA-256, although every word was identica
 Compare runs by their summaries, review samples, or decompressed content, not by
 archive hashes from another environment.
 
-The probe is strong evidence, **not proof**, that every archived word regenerates
-identically: it checks 800 draws per cohort, not all 200,000. A dirty generator,
-or a revision with no matching committed run, is not probed.
+The probe checked 800 of the original 200,000 draws per cohort. It skips a
+dirty generator or a revision without a matching committed run.
 
 Regeneration cannot add evidence a revision never recorded. A metric that needs a
 trace field added after a revision cannot be measured on that revision. The

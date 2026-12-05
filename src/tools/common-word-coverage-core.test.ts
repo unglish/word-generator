@@ -20,7 +20,6 @@ describe("common-word-coverage-core", () => {
       seed: 85,
       minCount: 2_000_000,
       maxCount: 10_000_000,
-      mode: "lexicon",
       morphology: true,
       traceMisses: 0,
       trackUnique: false,
@@ -30,7 +29,6 @@ describe("common-word-coverage-core", () => {
       "--seed", "42",
       "--min-count", "10",
       "--max-count", "25",
-      "--mode", "text",
       "--morphology", "false",
       "--trace-misses",
       "--track-unique",
@@ -38,11 +36,14 @@ describe("common-word-coverage-core", () => {
       seed: 42,
       minCount: 10,
       maxCount: 25,
-      mode: "text",
       morphology: false,
       traceMisses: 2,
       trackUnique: true,
     });
+  });
+
+  it.each([["--mode", "lexicon"], ["--mode=text"]])("rejects retired generation flag %s", (...args) => {
+    expect(() => parseCommonWordCoverageArgs(args)).toThrow("The --mode option was removed");
   });
 
   it("tracks hits and first-seen generations deterministically", () => {
@@ -62,7 +63,6 @@ describe("common-word-coverage-core", () => {
         seed: 1,
         minCount: 10,
         maxCount: 12,
-        mode: "lexicon",
         morphology: true,
         trackUnique: false,
       },
@@ -108,7 +108,6 @@ describe("common-word-coverage-core", () => {
         nextWord: () =>
           generateWord({
             rand,
-            mode: "lexicon",
             morphology: true,
           }),
       });
@@ -124,7 +123,6 @@ describe("common-word-coverage-core", () => {
           seed: 85,
           minCount: 200,
           maxCount: 500,
-          mode: "lexicon",
           morphology: true,
           trackUnique: true,
         },

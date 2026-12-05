@@ -81,7 +81,6 @@ describe("monosyllable vowel spelling distribution (#450)", () => {
         draws++;
         const word = gen.generateWord({
           rand,
-          mode: "lexicon",
           morphology: false,
           trace: true,
         });

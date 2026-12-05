@@ -1,5 +1,5 @@
 import { MorphologyConfig, Affix } from "../../config/language.js";
-import { GenerationMode, MorphologyTemplate } from "../../types.js";
+import { MorphologyTemplate } from "../../types.js";
 import getWeightedOption from "../../utils/getWeightedOption.js";
 import type { RNG } from "../../utils/random.js";
 
@@ -32,22 +32,16 @@ export interface PlannedMorphologySelection {
 // Helpers
 // ---------------------------------------------------------------------------
 
-function pickWeighted<T>(
-  items: T[],
-  getWeight: (item: T) => number,
-  rand: RNG,
-): T {
-  const options: [T, number][] = items.map((item) => [item, getWeight(item)]);
-  return getWeightedOption(options, rand);
+function pickAffix(affixes: Affix[], rand: RNG): Affix {
+  return getWeightedOption(affixes.map(affix => [affix, affix.frequency]), rand);
 }
 
 function pickTemplate(
   config: MorphologyConfig,
-  mode: GenerationMode,
   rand: RNG,
   rootSyllables?: number,
 ): MorphologyTemplate {
-  const weights = config.templateWeights[mode];
+  const weights = config.templateWeights;
   const w = rootSyllables === undefined
     ? weights
     : weights.byRootSyllables?.[rootSyllables] ?? weights;
@@ -73,12 +67,10 @@ function pickTemplate(
  */
 export function planMorphology(
   config: MorphologyConfig,
-  mode: GenerationMode,
   rand: RNG,
   rootSyllables?: number,
 ): PlannedMorphologySelection & { plan: GeneratedMorphologyPlan } {
-  const template = pickTemplate(config, mode, rand, rootSyllables);
-  const frequency = (affix: Affix) => affix.frequencyByMode?.[mode] ?? affix.frequency;
+  const template = pickTemplate(config, rand, rootSyllables);
 
   if (template === "bare") {
     return { plan: { template }, syllableReduction: 0 };
@@ -87,21 +79,21 @@ export function planMorphology(
   // Keep the former zero-initialized accumulator arithmetic, including coercion
   // for untyped custom affix counts, rather than changing deep-import behavior.
   if (template === "prefixed") {
-    const prefix = pickWeighted(config.prefixes, frequency, rand);
+    const prefix = pickAffix(config.prefixes, rand);
     return {
       plan: { template, prefix },
       syllableReduction: 0 + prefix.syllableCount,
     };
   }
   if (template === "suffixed") {
-    const suffix = pickWeighted(config.suffixes, frequency, rand);
+    const suffix = pickAffix(config.suffixes, rand);
     return {
       plan: { template, suffix },
       syllableReduction: 0 + suffix.syllableCount,
     };
   }
-  const prefix = pickWeighted(config.prefixes, frequency, rand);
-  const suffix = pickWeighted(config.suffixes, frequency, rand);
+  const prefix = pickAffix(config.prefixes, rand);
+  const suffix = pickAffix(config.suffixes, rand);
   return {
     plan: { template, prefix, suffix },
     syllableReduction: 0 + prefix.syllableCount + suffix.syllableCount,

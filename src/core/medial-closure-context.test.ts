@@ -10,7 +10,7 @@ const closureRule = "medialClosureSpelling";
 const doubling = englishConfig.doubling!;
 const medialOnset = doubling.medialOnset!;
 const closure = medialOnset.closureSpellings!;
-const options = { mode: "lexicon", syllableCount: 2, morphology: false } as const;
+const options = { syllableCount: 2, morphology: false } as const;
 
 function profile(
   sound: string,
@@ -155,7 +155,7 @@ describe("English vowel cues for medial closure spellings", () => {
     const permissive = profile("dʒ", { requireFollowingConsonant: false });
     const example = findExample(word => !!closureEdit(word) && word.trace!.baseSpelling!.surface.endsWith("dge") &&
       word.trace!.morphology?.realization?.emittedParts?.some(part => part.role === "suffix" && !!part.text) === true,
-    { generator: permissive, options: { mode: "lexicon", morphology: true },
+    { generator: permissive, options: { morphology: true },
       property: "a suffix attached after an open root ending in written e after dg", firstSeed: 1_921_345_895, limit: 3_000 });
     const choice = closureEdit(example.word)!;
     const guarded = profile("dʒ").generateWord(example.options);

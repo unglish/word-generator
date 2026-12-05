@@ -16,7 +16,7 @@ describe("lexicon root length distribution", () => {
     }
 
     const observed: Record<string, number> = {};
-    for (const word of generateWords(SAMPLE, { seed, mode: "lexicon", morphology: false })) {
+    for (const word of generateWords(SAMPLE, { seed, morphology: false })) {
       const phones = word.syllables.reduce((total, s) =>
         total + s.onset.length + s.nucleus.length + s.coda.length, 0);
       const key = `${phones},${word.syllables.length}`;

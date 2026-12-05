@@ -10,7 +10,7 @@ A caller can replay a word with diagnostics and follow a spelling choice through
 
 ## How to get to it (user POV)
 
-Call `generateWord` in lexicon mode with a seed, two root syllables, and morphology disabled. Repeat the request with `trace: true`.
+Call `generateWord` with a seed, two root syllables, and morphology disabled. Repeat the request with `trace: true`.
 
 ## Driving it with Node
 

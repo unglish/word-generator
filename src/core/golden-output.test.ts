@@ -4,7 +4,6 @@ import {
   captureGoldenOutput, GOLDEN_ENGINES, GOLDEN_UPDATE_COMMAND, serializeGoldenOutput, type GoldenOutput,
 } from "../test-support/golden-output.js";
 
-// Compare the registered engines against the same four public-API cases.
 describe.each(GOLDEN_ENGINES)("golden output for $id", ({ id, fixture }) => {
   const serialized = readFileSync(fixture, "utf8");
   const recorded = JSON.parse(serialized) as GoldenOutput;

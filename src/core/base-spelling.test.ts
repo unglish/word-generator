@@ -221,7 +221,7 @@ describe("exact base-spelling provenance", () => {
 
   it("replays closure attribution while accepting historical snapshots without it", () => {
     const generator = createGenerator(englishConfig);
-    const input = { mode: "lexicon" as const, syllableCount: 2, morphology: false };
+    const input = { syllableCount: 2, morphology: false };
     const { word } = findExample(word => editsFor(word, "medialClosureSpelling").some(edit => edit.after === "dg"), {
       generator, options: input, property: "a recorded dg closure", firstSeed: 20_255, limit: 4_000,
     });

@@ -1,13 +1,12 @@
 {
   "schemaVersion": 1,
-  "id": "linguistic-quality-v1",
+  "id": "linguistic-quality-v2",
   "wordsPerReplicate": 10000,
   "reviewDrawsPerReplicate": 40,
   "profiles": [
     {
       "id": "lexicon-default",
       "options": {
-        "mode": "lexicon",
         "morphology": true
       },
       "seeds": {
@@ -30,7 +29,6 @@
     {
       "id": "lexicon-bare",
       "options": {
-        "mode": "lexicon",
         "morphology": false
       },
       "seeds": {
@@ -53,7 +51,6 @@
     {
       "id": "monosyllables-bare",
       "options": {
-        "mode": "lexicon",
         "morphology": false,
         "syllableCount": 1
       },
@@ -71,29 +68,6 @@
           3012376298,
           3657383406,
           2724299545
-        ]
-      }
-    },
-    {
-      "id": "text-default",
-      "options": {
-        "mode": "text",
-        "morphology": true
-      },
-      "seeds": {
-        "development": [
-          4167471042,
-          2666001996,
-          3562318933,
-          1999736106,
-          1665836705
-        ],
-        "validation": [
-          1233637419,
-          3612082221,
-          2738163729,
-          2933603771,
-          1320168908
         ]
       }
     }

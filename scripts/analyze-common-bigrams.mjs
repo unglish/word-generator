@@ -18,7 +18,7 @@ const englishFreq = {
 };
 
 console.log('Generating 200k words...');
-const words = generateWords(200000, { mode: 'text' });
+const words = generateWords(200000);
 console.log('✓ Generated');
 
 // Count bigrams

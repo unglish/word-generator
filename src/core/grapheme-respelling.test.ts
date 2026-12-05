@@ -44,13 +44,14 @@ describe("respelled grapheme selections (#454)", () => {
   });
 
   it("explains a respelled word-final ce/se from graphemeSelections alone", () => {
-    const generator = createGenerator(boostGraphemeForms(englishConfig, "s", ["ce", "se"], 50));
+    const finalS = boostGraphemeForms(englishConfig, "s", ["ce", "se"], 50);
+    const generator = createGenerator(boostGraphemeForms(finalS, "ɑ", ["aue"], 50));
     const { word } = findExample(candidate => {
       const last = candidate.trace!.graphemeSelections.at(-1)!;
       return last.phoneme === "s" && ["ce", "se"].includes(last.selected)
         && certifiedReplacements(candidate).has(last.index);
-    }, { property: "a certificate replacing final ce or se", generator, limit: 22_000,
-      options: { mode: "text", syllableCount: 1, morphology: false } });
+    }, { property: "a certificate replacing final ce or se", generator, limit: 10_000,
+      options: { syllableCount: 1, morphology: false } });
     const last = word.trace!.graphemeSelections.at(-1)!;
     expect(last.respelled?.form).toBe(certifiedReplacements(word).get(last.index)!.form);
     expect(word.written.clean.endsWith(last.emitted)).toBe(false);

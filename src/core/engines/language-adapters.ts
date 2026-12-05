@@ -14,7 +14,6 @@ import {
   defaultFallbackBridgeOnsets,
   type LanguageConfig,
 } from "../../config/language.js";
-import type { GenerationMode } from "../../types.js";
 import { buildClusterHardBans, type RootPhonotactics } from "../phonotactic-tables.js";
 import { buildRootPhonology, type RootPhonology, type RootRulesConfig } from "../root-engine.js";
 import { loadFittedEngineTables } from "./fitted-data.js";
@@ -66,10 +65,6 @@ export function legacyWeightedConfigFromLanguage(config: LanguageConfig): Legacy
 /** Root rules and fitted English edge distributions used by both English sampling strategies. */
 function fittedEdgeConfigFromLanguage(config: LanguageConfig): FittedEdgeConfig {
   const { onsetLength, codaLength } = config.generationWeights;
-  const rootFinalCodas: Partial<Record<GenerationMode, Readonly<Record<string, number>>>> = {};
-  for (const [mode, profile] of Object.entries(codaLength.rootFinalByMode ?? {})) {
-    if (profile) rootFinalCodas[mode as GenerationMode] = profile.counts;
-  }
   return {
     ...rootRulesFromLanguage(config),
     model: loadFittedEngineTables(),
@@ -78,7 +73,7 @@ function fittedEdgeConfigFromLanguage(config: LanguageConfig): FittedEdgeConfig 
       codaLength,
       planGuardProbability: config.hiatusPolicy?.planGuardProbability,
     },
-    rootFinalCodas,
+    rootFinalCodas: codaLength.rootFinal?.counts,
     glideAfterOpenSyllable: config.hiatusPolicy?.postVowelGlideMultiplier !== 0,
     hiatusBridges: config.hiatusPolicy?.fallbackBridgeOnsets ?? defaultFallbackBridgeOnsets(),
   };

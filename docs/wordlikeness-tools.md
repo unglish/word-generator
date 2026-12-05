@@ -2,7 +2,7 @@
 
 The spelling and pronunciation pilots support three uses in generator evaluation. Lingua can flag shifts in the kinds of spellings a batch contains. KenLM can select unusual spellings for trace review. The UCI Phonotactic Calculator can show whether generated pronunciations contain unusual sounds or sound pairs for their positions. None of the pilots established a threshold for perceived quality.
 
-Use the 45,904 filtered CMU/SCOWL entries as the English reference, with one vote per spelling and its selected CMU pronunciation. Retain repeated draws in generated batches. For each run, record the generator revision, seeds, mode, morphology setting, scorer version, training population and coverage of matched reference groups. [Corpus definition](cmu-root-reference.md#population-and-exclusions)
+Use the 45,904 filtered CMU/SCOWL entries as the English reference, with one vote per spelling and its selected CMU pronunciation. Retain repeated draws in generated batches. For each run, record the generator revision, seeds, morphology setting, scorer version, training population and coverage of matched reference groups. [Corpus definition](cmu-root-reference.md#population-and-exclusions)
 
 ## Lingua for batch composition
 

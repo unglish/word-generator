@@ -27,7 +27,7 @@ function configFor(options: { policy?: SyllableWeightPolicy; primary?: PrimarySt
     clusterConstraint: undefined, clusterWeights: undefined, codaConstraints: undefined,
     clusterLimits: { maxOnset: 1, maxCoda: 0 },
     syllableStructure: { ...englishConfig.syllableStructure, maxOnsetLength: 1, maxCodaLength: 0, letterLengthTargets: undefined, letterLengthRelaxedAfter: undefined },
-    phonemeLengthWeights: { text: [[6, 1]], lexicon: [[6, 1]] },
+    phonemeLengthWeights: [[6, 1]],
     generationWeights: {
       ...englishConfig.generationWeights,
       onsetLength: { monosyllabic: fixedOnset, followingNucleus: fixedOnset, default: fixedOnset, long: fixedOnset },
