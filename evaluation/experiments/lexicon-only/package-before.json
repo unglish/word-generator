@@ -1,0 +1,182 @@
+[
+  {
+    "api": "createGenerator",
+    "engine": "legacy-weighted",
+    "name": "auto",
+    "words": 256,
+    "digest": "b80d44b8aec6a6ea3cb8c0823abfd20f605598e1ad4728ea6e38c26285b45620"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "legacy-weighted",
+    "name": "bare",
+    "words": 256,
+    "digest": "efde4c06361e6d87b5bd9c7e94cff82f67c6c9f1dae31993f994aadddfbed0cc"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "legacy-weighted",
+    "name": "one syllable",
+    "words": 256,
+    "digest": "f5d695fecfce1fbf1d52b4b4724aeeafb1a99fc32d2cdc4a9e93fc46cfa84a03"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "legacy-weighted",
+    "name": "two syllables",
+    "words": 256,
+    "digest": "c455dbae1c658cbffc83fcf1e87dbedfec9a901f220d5f3215d9d89a14632699"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "legacy-weighted",
+    "name": "three syllables",
+    "words": 256,
+    "digest": "91131c03b16e244b3ec9327498268e77a6471fb0241f688aaa3ff01d91631b29"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "legacy-weighted",
+    "name": "seven syllables",
+    "words": 256,
+    "digest": "732feee0bfb074b864042018161ca6f69d72bc29689454393269b746d837f58b"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "legacy-weighted",
+    "name": "no trace",
+    "words": 256,
+    "digest": "1fa7274eff05eb50f85eeb267d966092f6bce829620030bb6c842775e9645556"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "legacy-weighted",
+    "name": "shared stream",
+    "words": 256,
+    "digest": "13f9bf336f8d3d8ed7da53dad164d3d24c14512f0016bf727fd402d96d755e75"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "joint-rime-onset",
+    "name": "auto",
+    "words": 256,
+    "digest": "34f7c567f75c19005e4f4af1c3360a38cb021761ea3dd48dd41fce7944cdb0c8"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "joint-rime-onset",
+    "name": "bare",
+    "words": 256,
+    "digest": "a2c778ea17d0af1c8993ccf179d222c3713a416ea2a18b986c6cc9c0e6dda74f"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "joint-rime-onset",
+    "name": "one syllable",
+    "words": 256,
+    "digest": "1e770a224e98494567ef59f8095ea0a1688c80af339ab7f5528ef32db07914b4"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "joint-rime-onset",
+    "name": "two syllables",
+    "words": 256,
+    "digest": "b7810cec4629d2eae51b243f4637b3105e4ef494951e283d9952d787a5c9aecb"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "joint-rime-onset",
+    "name": "three syllables",
+    "words": 256,
+    "digest": "be3f65f4cd85e8e51c5a92494a16bcebce63c921f55f0c36ee6532321c661b05"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "joint-rime-onset",
+    "name": "seven syllables",
+    "words": 256,
+    "digest": "7d5333099ccd8e21e74bcbba9a681dce89a95a2f84eb93f799f4f0fd87b2c41b"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "joint-rime-onset",
+    "name": "no trace",
+    "words": 256,
+    "digest": "dc912428f0300c36e7ba99b5632e137c5c7bd88cbdb6b171b9fb8cfd3958e8cb"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "joint-rime-onset",
+    "name": "shared stream",
+    "words": 256,
+    "digest": "57b4a2ccc5567fca17e440a40c18d9c1488d832eb8f7c27db7f9e64998b71765"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "sound-first",
+    "name": "auto",
+    "words": 256,
+    "digest": "f50be9ded528f2b00697472df0d4dca8382ab31dc9d061f3454cda4871ff3c3c"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "sound-first",
+    "name": "bare",
+    "words": 256,
+    "digest": "6a4ceeec26c5fd9a0768c4c8fca2eb32a9f5b408681ef1a44a3310ce1a42f858"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "sound-first",
+    "name": "one syllable",
+    "words": 256,
+    "digest": "acf123dbb24aa6f5ede3c253294244e10654f50d31eae9a5d9e5254dbe74a385"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "sound-first",
+    "name": "two syllables",
+    "words": 256,
+    "digest": "7cd3a582eb1b107b450d8ca6c6102a0d23ae4f929868461eeb26b4a1eaeccb78"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "sound-first",
+    "name": "three syllables",
+    "words": 256,
+    "digest": "f5a52e7bcac5c67532190e093041e5e504b8268cc232f05bddf83ed131436ef4"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "sound-first",
+    "name": "seven syllables",
+    "words": 256,
+    "digest": "92fc669658c71eb20077c12acc504d673182fa8f4886829a9c90cf2a0fec2758"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "sound-first",
+    "name": "no trace",
+    "words": 256,
+    "digest": "c4eb66b7e45d8d2b71aaf57468bef0c7c100d452f41e1a53c1e881ca99a7c82a"
+  },
+  {
+    "api": "createGenerator",
+    "engine": "sound-first",
+    "name": "shared stream",
+    "words": 256,
+    "digest": "4dd80b6e3330f6845f692d6e3c734f0932f14ffd52273443f75f63b83e127403"
+  },
+  {
+    "api": "generateWord",
+    "name": "implicit defaults",
+    "words": 256,
+    "digest": "34f7c567f75c19005e4f4af1c3360a38cb021761ea3dd48dd41fce7944cdb0c8"
+  },
+  {
+    "api": "generateWords",
+    "name": "seeded batch",
+    "words": 512,
+    "digest": "1c9c0a97559703547267961cdf0117fba54175b7f0e13b68976ebf6831efa4e7"
+  }
+]
