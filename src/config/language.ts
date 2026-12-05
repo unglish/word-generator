@@ -1007,6 +1007,8 @@ export interface LanguageConfig {
    * engine from this config; there is no plugin loading.
    */
   rootEngine?: string;
+  /** Archive-only sound-first comparison; omission uses the original selector. */
+  experimentalWrittenTargeting?: "off" | "respell";
   /** Structural repairs to run before root stress, in order. Omission uses DEFAULT_ROOT_REPAIRS. An empty list skips them. */
   rootRepairs?: readonly RootRepairId[];
 
@@ -1798,6 +1800,13 @@ function validateUnstressedRootNuclei(config: LanguageConfig): void {
  * Call this during development or at startup to catch config errors early.
  */
 export function validateConfig(config: LanguageConfig): void {
+  const writtenTargeting = config.experimentalWrittenTargeting;
+  if (writtenTargeting !== undefined && writtenTargeting !== "off" && writtenTargeting !== "respell") {
+    throw new Error("experimentalWrittenTargeting must be off or respell");
+  }
+  if (writtenTargeting !== undefined && config.rootEngine !== "sound-first") {
+    throw new Error("experimentalWrittenTargeting requires the sound-first root engine");
+  }
   validateRootRepairs(config.rootRepairs);
 
   if (config.doubling?.medialOnset) validateMedialOnset(config.doubling.medialOnset);

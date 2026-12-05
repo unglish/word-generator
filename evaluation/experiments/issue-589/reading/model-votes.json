@@ -1,0 +1,5 @@
+{
+  "reader": "One independent GPT-6.2 Astra model reader. Its fresh context received only the anonymous reader sheet and the two questions. No human chooser votes were collected in this run.",
+  "readability": "A A A T A B T B A A B A B B B B A B T B A B A A",
+  "plausibility": "A T A B A B T B A A B T B A B A A B T B A B A T"
+}

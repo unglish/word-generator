@@ -2,8 +2,8 @@ import type { SpellingBudgetOutcome } from "./spelling-coverage-types.js";
 import type { BaseSpellingTrace } from "./base-spelling.js";
 import type { Syllable, SyllableShapePlan } from "../types.js";
 import type { InterludePlan } from "./root-engine.js";
-import type { AcceptanceCriteria, AttemptScore } from "./length-semantics.js";
-import type { MorphologyRealizationTrace } from "./morphology/realization.js";
+import type { AcceptanceCriteria, AttemptAssessment, AttemptScore } from "./length-semantics.js";
+import type { MorphologyRealizationTrace, ResolvedAffix } from "./morphology/realization.js";
 import type { StressWeightTrace } from "./syllable-weight.js";
 
 /** Lengths at the root scoring stage, before late spelling edits and affix attachment. */
@@ -435,6 +435,46 @@ export interface DerivedBoundaries {
   codaLengths: number[];
 }
 
+/** The inputs shared by the writer replays for one retained root. */
+export interface WrittenTargetIdentity {
+  root: SyllableSnapshot[];
+  assembled: SyllableSnapshot[];
+  affixes: {
+    template: string;
+    rootSyllableStart: number;
+    prefix?: ResolvedAffix;
+    suffix?: ResolvedAffix;
+  };
+}
+
+export interface WrittenTargetCandidate extends WrittenTargetIdentity {
+  index: number;
+  entropyIndex: number;
+  phase: "selection" | "exhaustion";
+  /** Scored spelling, including matched bare overrides and before affix transforms. */
+  written: string;
+  score: AttemptScore;
+  acceptedBy: AttemptAssessment["acceptedBy"];
+  scheduledRelaxedAfter?: number;
+}
+
+export interface WrittenTargetAttempt extends WrittenTargetIdentity {
+  index: number;
+  proposalRoot: SyllableSnapshot[];
+  outcome: "sound-rejection" | "writer-veto" | "accepted";
+  candidates: WrittenTargetCandidate[];
+}
+
+export interface WrittenTargetTrace {
+  mode: "off" | "respell";
+  soundRejections: number;
+  writerVetoes: number;
+  writerCalls: number;
+  /** Zero-based writer candidate of selection.selectedAttempt. */
+  selectedSpelling: number;
+  attempts: WrittenTargetAttempt[];
+}
+
 export interface WordTrace {
   /** Absent in historical traces. */
   random?: RandomStreamTrace;
@@ -459,6 +499,7 @@ export interface WordTrace {
   attempts: number;
   /** Absent in historical traces and manually assembled collector snapshots. */
   selection?: SelectionTrace;
+  writtenTargeting?: WrittenTargetTrace;
   /** Morphology plan selected for this generation, independent of root length. */
   morphology?: MorphologyTrace;
   /** Structural decisions during syllable generation (boundary adjustments, extensions). */
@@ -470,7 +511,7 @@ export interface WordTrace {
   summary: { totalDecisions: number; repairCount: number; morphologyApplied: boolean };
 }
 
-function snapshotSyllables(syllables: Syllable[]): SyllableSnapshot[] {
+export function snapshotSyllables(syllables: Syllable[]): SyllableSnapshot[] {
   return syllables.map(s => {
     const reducedNuclei = s.nucleus.flatMap((p, index) => p.reduced ? [index] : []);
     const aspirated = (["onset", "nucleus", "coda"] as const).flatMap(segment =>
@@ -575,6 +616,17 @@ export class TraceCollector {
   syllablePlans?: SyllableShapePlan[];
   attempts: number = 0;
   selection?: SelectionTrace;
+
+  forkBeforeSpelling(): TraceCollector {
+    return Object.assign(new TraceCollector(), this, {
+      stages: [...this.stages],
+      graphemeSelections: [...this.graphemeSelections],
+      spellingBudgets: this.spellingBudgets && [...this.spellingBudgets],
+      repairs: [...this.repairs],
+      structural: [...this.structural],
+      morphologyTrace: this.morphologyTrace && { ...this.morphologyTrace },
+    });
+  }
 
   toTrace(morphApplied: boolean): WordTrace {
     return {

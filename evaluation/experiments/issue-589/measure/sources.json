@@ -1,0 +1,12 @@
+{
+  "baselineRevision": "413d69c3f0764da4ed902553be8bff8316aa3944",
+  "digestScheme": "SHA-256 of sorted src-relative UTF-8 path, NUL, and raw SHA-256 per file",
+  "baseline": {
+    "files": 214,
+    "sha256": "892f7ee8263eb354876aa8ad8b467136d3a1d7c07eddbdd637507e2642324e04"
+  },
+  "prototype": {
+    "files": 214,
+    "sha256": "178683b9c8cd3e06334b33aa3917e37657d8da3af84b49a838731f26a325c9d7"
+  }
+}

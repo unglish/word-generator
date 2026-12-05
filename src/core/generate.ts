@@ -39,7 +39,7 @@ import {
   type NucleusRepairPolicy,
 } from "./nucleus-repair.js";
 import { RejectionTraceCollector } from "./rejection-trace.js";
-import { chooseRootAttempt } from "./root-attempt-search.js";
+import { chooseRootAttempt, type RootSelection } from "./root-attempt-search.js";
 import { assertRootRimeCompatibility } from "./rime-compatibility.js";
 import {
   attachRootWritten,
@@ -50,18 +50,27 @@ import {
 } from "./morphology/index.js";
 import type { PreparedMorphology } from "./morphology/index.js";
 import { clonePhoneme, cloneSyllables } from "./lexical.js";
-import { ROOT_ATTEMPT_CRITERIA, scoreGenerationAttempt } from "./length-semantics.js";
+import {
+  ROOT_ATTEMPT_CRITERIA, assessAttempt, scoreGenerationAttempt, type AttemptAssessment, type AttemptScore,
+} from "./length-semantics.js";
 import { sampleRootLengths, type RootLengthPolicy } from "./syllable-sampling.js";
 import {
   TraceCollector,
   traceStage,
+  snapshotSyllables,
   type SelectionTrace,
   type OrthographySource,
+  type AttemptLengths,
+  type PrunedAttemptLengths,
+  type WrittenTargetAttempt,
+  type WrittenTargetCandidate,
+  type WrittenTargetIdentity,
+  type WrittenTargetTrace,
 } from "./trace.js";
 import { createMedialOnsetDoubler } from "./medial-onset-doubling.js";
 import {
   BETWEEN_STAGES, createWordStreams, formatStreamKey, inStage, STAGE_STREAM_SCHEME,
-  type StreamContext, type StreamKey,
+  type StreamContext, type StreamKey, type WordStreams,
 } from "./stage-streams.js";
 import type { PhonotacticTables } from "./phonotactic-tables.js";
 import { repetitionForMode, type RootBuildInput, type RootEngine, type RootTargets } from "./root-engine.js";
@@ -98,8 +107,20 @@ interface GeneratorRuntime extends PhonotacticTables {
   rootEdgePolicy: RootEdgePolicy;
 }
 
-export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
-  validateConfig(config);
+export function buildRuntime(input: LanguageConfig): GeneratorRuntime {
+  validateConfig(input);
+  // The no-target comparator removes both uses of the written length policy:
+  // root acceptance and the score-neutral guard in the late medial writer.
+  const config = input.experimentalWrittenTargeting === "off"
+    ? {
+      ...input,
+      syllableStructure: {
+        ...input.syllableStructure,
+        letterLengthTargets: undefined,
+        letterLengthRelaxedAfter: undefined,
+      },
+    }
+    : input;
   const phonology = rootPhonologyFromLanguage(config);
   const { tables, stress: resolvedStress, nucleusRepair } = phonology;
   const resolvedPronunciation: PronunciationRuntimeConfig = {
@@ -510,6 +531,228 @@ function finishWord(
   return context.word;
 }
 
+type WrittenTargetMode = NonNullable<LanguageConfig["experimentalWrittenTargeting"]>;
+
+interface RetainedSounds {
+  index: number;
+  context: AttemptContext;
+  root: Syllable[];
+  affixed?: AffixedRoot;
+  lengths: PrunedAttemptLengths;
+  trace?: WrittenTargetAttempt;
+}
+
+interface WriterCandidate {
+  attemptIndex: number;
+  index: number;
+  value: { context: AttemptContext; spelled: SpelledRoot };
+  score: AttemptScore;
+  assessment: AttemptAssessment;
+  lengths: AttemptLengths;
+}
+
+const MAX_WRITER_CANDIDATES = 3;
+
+function snapshotWriterInput(
+  root: Syllable[],
+  assembled: Syllable[],
+  prepared: PreparedMorphology | undefined,
+): WrittenTargetIdentity {
+  return {
+    root: snapshotSyllables(root),
+    assembled: snapshotSyllables(assembled),
+    affixes: prepared
+      ? {
+        template: prepared.plan.template,
+        rootSyllableStart: prepared.rootSyllableStart,
+        prefix: prepared.prefix,
+        suffix: prepared.suffix,
+      }
+      : { template: "bare", rootSyllableStart: 0 },
+  };
+}
+
+function prepareWriterInput(
+  rt: GeneratorRuntime,
+  index: number,
+  context: AttemptContext,
+  affixPlan: NonBareMorphologyPlan | undefined,
+): RetainedSounds {
+  const proposalRoot = context.trace ? snapshotSyllables(context.word.syllables) : undefined;
+  const affixed = affixPlan ? resolveAffixedRoot(rt, context, affixPlan) : undefined;
+  const root = affixed?.root ?? context.word.syllables;
+  const trace: WrittenTargetAttempt | undefined = proposalRoot && {
+    ...snapshotWriterInput(root, context.word.syllables, affixed?.morphology),
+    index,
+    proposalRoot,
+    outcome: "sound-rejection",
+    candidates: [],
+  };
+  return { index, context, affixed, root, trace, lengths: { syllables: root.length, phonemes: countPhonemes(root) } };
+}
+
+function betterWriterCandidate(candidate: WriterCandidate, best: WriterCandidate | undefined): boolean {
+  if (!best) return true;
+  if (candidate.score.phonemeDistance !== best.score.phonemeDistance) {
+    return candidate.score.phonemeDistance < best.score.phonemeDistance;
+  }
+  // In iteration order, a tie keeps the earlier root, then its earlier spelling.
+  return candidate.score.letterPenalty < best.score.letterPenalty;
+}
+
+function writeExperimentalCandidates(
+  rt: GeneratorRuntime,
+  retained: RetainedSounds,
+  wordStreams: WordStreams,
+  phase: WrittenTargetCandidate["phase"],
+): WriterCandidate {
+  const { context, root, affixed, trace, lengths } = retained;
+  const { targetPhonemeCount } = context;
+  const rules = rt.config.syllableStructure;
+  const { letterLengthTargets: letterTargets } = rules;
+  const maxCandidates = letterTargets ? MAX_WRITER_CANDIDATES : 1;
+
+  // Bare overrides match the realized phones. Realize the shared bare surface
+  // once on its own stream; each writer candidate runs the override on that same surface.
+  const assembled = context.word.syllables;
+  if (!affixed) {
+    context.word.lexical = {
+      root: cloneSyllables(root),
+      syllables: cloneSyllables(root),
+      rootSyllableStart: 0,
+    };
+    inStage(context, "render_pronunciation", () => realizeSurface(rt, context));
+  }
+
+  let best: WriterCandidate | undefined;
+  for (let index = 0; index < maxCandidates; index++) {
+    // The original spell stream supplies candidate zero. Alternates use disjoint
+    // indices in that namespace and leave sound, affix, surface and finalizer draws alone.
+    const entropyIndex = retained.index + index * ROOT_ATTEMPT_CRITERIA.maxAttempts;
+    const replay = index > 0 ? wordStreams.experimentalSpelling(entropyIndex) : undefined;
+    const candidateContext: AttemptContext = {
+      ...context,
+      streams: replay
+        ? (stage) => stage === "spell" ? replay : context.streams(stage)
+        : context.streams,
+      trace: context.trace?.forkBeforeSpelling(),
+      word: { ...context.word, syllables: cloneSyllables(context.word.syllables), written: { clean: "", hyphenated: "" } },
+    };
+    const candidateRoot = cloneSyllables(root);
+    const identity = trace && snapshotWriterInput(
+      candidateRoot,
+      affixed ? candidateContext.word.syllables : assembled,
+      affixed?.morphology,
+    );
+    let spelled: SpelledRoot;
+    if (affixed) {
+      spelled = spellAttempt(rt, candidateContext, { root: candidateRoot, morphology: affixed.morphology });
+    } else {
+      const baseSpelling = inStage(candidateContext, "spell", () =>
+        spellLexicalRoot(rt, candidateContext, candidateRoot, 0));
+      inStage(candidateContext, "spell", () => rt.applyGapSpellings(candidateContext, baseSpelling));
+      spelled = { root: candidateRoot, baseSpelling };
+    }
+
+    // Score the spelling before written attachment, retaining the full root
+    // writer (including its licensed repairs) and any bare-only exact override.
+    const written = candidateContext.word.written.clean;
+    const candidateLengths = { ...lengths, letters: written.length };
+    const score = scoreGenerationAttempt(
+      lengths.phonemes, targetPhonemeCount, candidateLengths.letters, lengths.syllables, letterTargets,
+    );
+    const relaxedAfter = letterTargets
+      ? resolveLetterLengthRelaxedAfter(rules, lengths.syllables, candidateLengths.letters)
+      : undefined;
+    const assessment = assessAttempt(score, retained.index, ROOT_ATTEMPT_CRITERIA, relaxedAfter);
+    if (trace && identity) {
+      trace.candidates.push({
+        ...identity, index, entropyIndex, phase, written, score,
+        acceptedBy: assessment.acceptedBy,
+        scheduledRelaxedAfter: assessment.scheduledRelaxedAfter,
+      });
+    }
+    const candidate = {
+      attemptIndex: retained.index, index, value: { context: candidateContext, spelled },
+      score, assessment, lengths: candidateLengths,
+    };
+    if (assessment.acceptedBy) return candidate;
+    if (betterWriterCandidate(candidate, best)) best = candidate;
+  }
+  if (!best) throw new Error("The retained root must receive at least one spelling");
+  return best;
+}
+
+function chooseExperimentalWrittenTarget({
+  rt, mode, propose, affixPlan, wordStreams, targetPhonemes, observer,
+}: {
+  rt: GeneratorRuntime;
+  mode: WrittenTargetMode;
+  propose: (index: number) => { context: AttemptContext };
+  affixPlan: NonBareMorphologyPlan | undefined;
+  wordStreams: WordStreams;
+  targetPhonemes: number;
+  observer: RejectionTraceCollector | undefined;
+}): {
+  selection: RootSelection<WriterCandidate["value"]>;
+  trace?: WrittenTargetTrace;
+} {
+  const soundsRejected: RetainedSounds[] = [];
+  const attempts: WrittenTargetAttempt[] = [];
+  let best: WriterCandidate | undefined;
+  let attemptsExecuted = 0;
+  const { maxAttempts } = ROOT_ATTEMPT_CRITERIA;
+  for (let index = 0; index < maxAttempts; index++) {
+    const retained = prepareWriterInput(rt, index, propose(index).context, affixPlan);
+    attemptsExecuted++;
+    if (retained.trace) attempts.push(retained.trace);
+    if (retained.lengths.phonemes !== targetPhonemes) {
+      soundsRejected.push(retained);
+      continue;
+    }
+    const candidate = writeExperimentalCandidates(rt, retained, wordStreams, "selection");
+    observer?.record(candidate.lengths, candidate.assessment);
+    if (retained.trace) retained.trace.outcome = candidate.assessment.acceptedBy ? "accepted" : "writer-veto";
+    if (candidate.assessment.acceptedBy) {
+      best = candidate;
+      break;
+    }
+    if (betterWriterCandidate(candidate, best)) best = candidate;
+  }
+
+  // There is no sound match to re-use only if every root misses. Spelling any
+  // closest ties here can affect fallback ranking, but cannot accept a root.
+  const closestMiss = best ? Infinity : Math.min(
+    ...soundsRejected.map(({ lengths }) => Math.abs(lengths.phonemes - targetPhonemes)),
+  );
+  const useLetterTieBreak = Boolean(rt.config.syllableStructure.letterLengthTargets);
+  for (const retained of soundsRejected) {
+    const distance = Math.abs(retained.lengths.phonemes - targetPhonemes);
+    if (distance !== closestMiss || (!useLetterTieBreak && best)) {
+      observer?.recordPruned(retained.lengths);
+      continue;
+    }
+    const candidate = writeExperimentalCandidates(rt, retained, wordStreams, "exhaustion");
+    observer?.record(candidate.lengths, candidate.assessment);
+    if (betterWriterCandidate(candidate, best)) best = candidate;
+  }
+  if (!best) throw new Error("Failed to generate word");
+  const { acceptedBy, scheduledRelaxedAfter } = best.assessment;
+  return {
+    selection: {
+      selected: best, selectedAttempt: best.attemptIndex, attemptsExecuted, acceptedBy, scheduledRelaxedAfter,
+    },
+    trace: observer && {
+      mode,
+      soundRejections: soundsRejected.length,
+      writerVetoes: attempts.filter((attempt) => attempt.outcome === "writer-veto").length,
+      writerCalls: attempts.reduce((total, attempt) => total + attempt.candidates.length, 0),
+      selectedSpelling: best.index,
+      attempts,
+    },
+  };
+}
+
 /** Select a root by phoneme/letter targets, then finish its planned morphology.
  * Each attempt resolves the planned affixes' sound effects before spelling the
  * root. Optional medial doubling preserves the selected spelling's length score.
@@ -555,7 +798,7 @@ function generateOneWord(
     phonemes: targetPhonemeCountRoot,
     edges,
   };
-  const selection = chooseRootAttempt(ROOT_ATTEMPT_CRITERIA, targetPhonemeCountRoot, (attempt) => {
+  const proposeRoot = (attempt: number) => {
     const streams = wordStreams.attempt(attempt);
     const traceCollector = enableTrace ? new TraceCollector() : undefined;
     if (traceCollector && morphPlan) {
@@ -585,28 +828,39 @@ function generateOneWord(
       context,
       lengths: { syllables: context.word.syllables.length, phonemes: countPhonemes(context.word.syllables) },
     };
-  }, ({ context }) => {
-    const affixed = affixPlan ? resolveAffixedRoot(rt, context, affixPlan) : undefined;
-    const spelled = spellAttempt(rt, context, affixed);
-    const root = spelled.root;
-    const rootPhonemeCount = countPhonemes(root);
-    const letterLength = context.word.written.clean.length;
-    const attemptScore = scoreGenerationAttempt(
-      rootPhonemeCount,
-      targetPhonemeCountRoot,
-      letterLength,
-      root.length,
-      lengthRules.letterLengthTargets,
-    );
-    return {
-      value: { context, spelled },
-      score: attemptScore,
-      lengths: { syllables: root.length, phonemes: rootPhonemeCount, letters: letterLength },
-      relaxedAfter: resolveLetterLengthRelaxedAfter(lengthRules, root.length, letterLength),
-    };
-  }, rejectionTrace);
+  };
+
+  const writtenTargetMode = rt.config.experimentalWrittenTargeting;
+  const experiment = writtenTargetMode && chooseExperimentalWrittenTarget({
+    rt, mode: writtenTargetMode, propose: proposeRoot, affixPlan, wordStreams,
+    targetPhonemes: targetPhonemeCountRoot, observer: rejectionTrace,
+  });
+  const selection = experiment?.selection ?? chooseRootAttempt(
+    ROOT_ATTEMPT_CRITERIA, targetPhonemeCountRoot, proposeRoot, ({ context }) => {
+      const affixed = affixPlan ? resolveAffixedRoot(rt, context, affixPlan) : undefined;
+      const spelled = spellAttempt(rt, context, affixed);
+      const root = spelled.root;
+      const rootPhonemeCount = countPhonemes(root);
+      const letterLength = context.word.written.clean.length;
+      const attemptScore = scoreGenerationAttempt(
+        rootPhonemeCount,
+        targetPhonemeCountRoot,
+        letterLength,
+        root.length,
+        lengthRules.letterLengthTargets,
+      );
+      return {
+        value: { context, spelled },
+        score: attemptScore,
+        lengths: { syllables: root.length, phonemes: rootPhonemeCount, letters: letterLength },
+        relaxedAfter: resolveLetterLengthRelaxedAfter(lengthRules, root.length, letterLength),
+      };
+    }, rejectionTrace,
+  );
   const { context, spelled } = selection.selected.value;
-  return finishWord(rt, selectAttempt(context, spelled), wordStreams.key, rejectionTrace?.finish(selection));
+  const word = finishWord(rt, selectAttempt(context, spelled), wordStreams.key, rejectionTrace?.finish(selection));
+  if (word.trace && experiment?.trace) word.trace.writtenTargeting = experiment.trace;
+  return word;
 }
 
 /**

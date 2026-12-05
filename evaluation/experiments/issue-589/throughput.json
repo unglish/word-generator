@@ -1,0 +1,642 @@
+{
+  "node": "v24.22.1",
+  "cpu": "Apple M1 Max",
+  "drawsPerArmPerBlock": 1500,
+  "warmupPerArmPerProfile": 250,
+  "summary": {
+    "lexicon-default": {
+      "control": {
+        "medianWordsPerSecond": 5067.247608823502,
+        "medianRatioToControl": 1
+      },
+      "noTarget": {
+        "medianWordsPerSecond": 8582.732380028008,
+        "medianRatioToControl": 1.76422352729881
+      },
+      "respell": {
+        "medianWordsPerSecond": 4011.067379877264,
+        "medianRatioToControl": 0.8132711053631836
+      }
+    },
+    "lexicon-bare": {
+      "control": {
+        "medianWordsPerSecond": 4873.191573730275,
+        "medianRatioToControl": 1
+      },
+      "noTarget": {
+        "medianWordsPerSecond": 9258.706052571779,
+        "medianRatioToControl": 1.5376062790220906
+      },
+      "respell": {
+        "medianWordsPerSecond": 3506.636036299744,
+        "medianRatioToControl": 0.714904917430901
+      }
+    },
+    "text-default": {
+      "control": {
+        "medianWordsPerSecond": 6026.875806880309,
+        "medianRatioToControl": 1
+      },
+      "noTarget": {
+        "medianWordsPerSecond": 9456.882806193778,
+        "medianRatioToControl": 1.3834652689966962
+      },
+      "respell": {
+        "medianWordsPerSecond": 5564.735435473597,
+        "medianRatioToControl": 0.9072455424629942
+      }
+    },
+    "text-bare": {
+      "control": {
+        "medianWordsPerSecond": 7572.372791377366,
+        "medianRatioToControl": 1
+      },
+      "noTarget": {
+        "medianWordsPerSecond": 12624.232493090725,
+        "medianRatioToControl": 1.66011001246481
+      },
+      "respell": {
+        "medianWordsPerSecond": 5092.814678631589,
+        "medianRatioToControl": 0.8228355632745135
+      }
+    }
+  },
+  "blocks": [
+    {
+      "profile": "lexicon-default",
+      "seed": 69212153,
+      "runs": [
+        {
+          "arm": "control",
+          "ms": 358.1115419999999,
+          "wordsPerSecond": 4188.639080501908,
+          "totalLetters": 11627
+        },
+        {
+          "arm": "noTarget",
+          "ms": 168.2573749999999,
+          "wordsPerSecond": 8914.913833643255,
+          "totalLetters": 11474
+        },
+        {
+          "arm": "respell",
+          "ms": 359.3750829999999,
+          "wordsPerSecond": 4173.912079486046,
+          "totalLetters": 11641
+        }
+      ]
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 2380207674,
+      "runs": [
+        {
+          "arm": "control",
+          "ms": 522.4872089999999,
+          "wordsPerSecond": 2870.8836774605143,
+          "totalLetters": 10147
+        },
+        {
+          "arm": "noTarget",
+          "ms": 147.58474999999999,
+          "wordsPerSecond": 10163.651732309741,
+          "totalLetters": 9998
+        },
+        {
+          "arm": "respell",
+          "ms": 499.0697500000001,
+          "wordsPerSecond": 3005.5919037369017,
+          "totalLetters": 10157
+        }
+      ]
+    },
+    {
+      "profile": "text-default",
+      "seed": 4167471042,
+      "runs": [
+        {
+          "arm": "control",
+          "ms": 233.11425000000008,
+          "wordsPerSecond": 6434.613070629528,
+          "totalLetters": 10207
+        },
+        {
+          "arm": "noTarget",
+          "ms": 191.07933400000002,
+          "wordsPerSecond": 7850.142496309935,
+          "totalLetters": 10032
+        },
+        {
+          "arm": "respell",
+          "ms": 304.0047089999998,
+          "wordsPerSecond": 4934.134095929418,
+          "totalLetters": 10237
+        }
+      ]
+    },
+    {
+      "profile": "text-bare",
+      "seed": 4167471042,
+      "runs": [
+        {
+          "arm": "control",
+          "ms": 326.2119160000002,
+          "wordsPerSecond": 4598.237913540838,
+          "totalLetters": 8468
+        },
+        {
+          "arm": "noTarget",
+          "ms": 230.67354199999954,
+          "wordsPerSecond": 6502.696351712512,
+          "totalLetters": 8277
+        },
+        {
+          "arm": "respell",
+          "ms": 348.88837499999954,
+          "wordsPerSecond": 4299.369389994728,
+          "totalLetters": 8503
+        }
+      ]
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 772709128,
+      "runs": [
+        {
+          "arm": "respell",
+          "ms": 440.45579200000066,
+          "wordsPerSecond": 3405.563117217443,
+          "totalLetters": 10149
+        },
+        {
+          "arm": "control",
+          "ms": 392.9647500000001,
+          "wordsPerSecond": 3817.136269856265,
+          "totalLetters": 10136
+        },
+        {
+          "arm": "noTarget",
+          "ms": 137.50912499999959,
+          "wordsPerSecond": 10908.366990190683,
+          "totalLetters": 9951
+        }
+      ]
+    },
+    {
+      "profile": "text-default",
+      "seed": 2666001996,
+      "runs": [
+        {
+          "arm": "respell",
+          "ms": 337.9850000000006,
+          "wordsPerSecond": 4438.066778111447,
+          "totalLetters": 10055
+        },
+        {
+          "arm": "control",
+          "ms": 199.9420829999999,
+          "wordsPerSecond": 7502.172516628231,
+          "totalLetters": 10037
+        },
+        {
+          "arm": "noTarget",
+          "ms": 113.67033300000003,
+          "wordsPerSecond": 13196.05529791137,
+          "totalLetters": 9824
+        }
+      ]
+    },
+    {
+      "profile": "text-bare",
+      "seed": 2666001996,
+      "runs": [
+        {
+          "arm": "respell",
+          "ms": 268.60008300000027,
+          "wordsPerSecond": 5584.510560259203,
+          "totalLetters": 8400
+        },
+        {
+          "arm": "control",
+          "ms": 190.8853340000005,
+          "wordsPerSecond": 7858.120729170299,
+          "totalLetters": 8380
+        },
+        {
+          "arm": "noTarget",
+          "ms": 101.4366659999996,
+          "wordsPerSecond": 14787.552264385404,
+          "totalLetters": 8149
+        }
+      ]
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 101601885,
+      "runs": [
+        {
+          "arm": "respell",
+          "ms": 525.0035829999997,
+          "wordsPerSecond": 2857.123357956208,
+          "totalLetters": 11535
+        },
+        {
+          "arm": "control",
+          "ms": 258.69533299999875,
+          "wordsPerSecond": 5798.326481599137,
+          "totalLetters": 11522
+        },
+        {
+          "arm": "noTarget",
+          "ms": 207.50395800000115,
+          "wordsPerSecond": 7228.77777589183,
+          "totalLetters": 11357
+        }
+      ]
+    },
+    {
+      "profile": "text-default",
+      "seed": 3562318933,
+      "runs": [
+        {
+          "arm": "noTarget",
+          "ms": 140.15029099999992,
+          "wordsPerSecond": 10702.796186131363,
+          "totalLetters": 9845
+        },
+        {
+          "arm": "respell",
+          "ms": 260.60941699999967,
+          "wordsPerSecond": 5755.739824244348,
+          "totalLetters": 10056
+        },
+        {
+          "arm": "control",
+          "ms": 275.7812090000007,
+          "wordsPerSecond": 5439.09429304154,
+          "totalLetters": 10039
+        }
+      ]
+    },
+    {
+      "profile": "text-bare",
+      "seed": 3562318933,
+      "runs": [
+        {
+          "arm": "noTarget",
+          "ms": 153.07395800000086,
+          "wordsPerSecond": 9799.184783606312,
+          "totalLetters": 8088
+        },
+        {
+          "arm": "respell",
+          "ms": 211.97295799999847,
+          "wordsPerSecond": 7076.374336390639,
+          "totalLetters": 8323
+        },
+        {
+          "arm": "control",
+          "ms": 205.85662499999853,
+          "wordsPerSecond": 7286.624853584434,
+          "totalLetters": 8305
+        }
+      ]
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 3921817393,
+      "runs": [
+        {
+          "arm": "noTarget",
+          "ms": 181.80604100000164,
+          "wordsPerSecond": 8250.550926412761,
+          "totalLetters": 11539
+        },
+        {
+          "arm": "respell",
+          "ms": 499.17204200000015,
+          "wordsPerSecond": 3004.9759878178425,
+          "totalLetters": 11699
+        },
+        {
+          "arm": "control",
+          "ms": 346.8902500000004,
+          "wordsPerSecond": 4324.134218243374,
+          "totalLetters": 11689
+        }
+      ]
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 1304238451,
+      "runs": [
+        {
+          "arm": "noTarget",
+          "ms": 166.40466600000036,
+          "wordsPerSecond": 9014.170311786791,
+          "totalLetters": 9926
+        },
+        {
+          "arm": "respell",
+          "ms": 382.28820799999994,
+          "wordsPerSecond": 3923.7412209167596,
+          "totalLetters": 10132
+        },
+        {
+          "arm": "control",
+          "ms": 260.31175000000076,
+          "wordsPerSecond": 5762.321524095611,
+          "totalLetters": 10106
+        }
+      ]
+    },
+    {
+      "profile": "text-bare",
+      "seed": 1999736106,
+      "runs": [
+        {
+          "arm": "control",
+          "ms": 169.94704199999978,
+          "wordsPerSecond": 8826.27895341657,
+          "totalLetters": 8374
+        },
+        {
+          "arm": "respell",
+          "ms": 376.86041599999953,
+          "wordsPerSecond": 3980.2535270777867,
+          "totalLetters": 8403
+        },
+        {
+          "arm": "noTarget",
+          "ms": 97.07245900000089,
+          "wordsPerSecond": 15452.374601945401,
+          "totalLetters": 8154
+        }
+      ]
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 3948943232,
+      "runs": [
+        {
+          "arm": "control",
+          "ms": 329.89158399999906,
+          "wordsPerSecond": 4546.948369558904,
+          "totalLetters": 11695
+        },
+        {
+          "arm": "respell",
+          "ms": 389.790332999999,
+          "wordsPerSecond": 3848.2226802684813,
+          "totalLetters": 11692
+        },
+        {
+          "arm": "noTarget",
+          "ms": 196.97499999999854,
+          "wordsPerSecond": 7615.179591318752,
+          "totalLetters": 11537
+        }
+      ]
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 1696751198,
+      "runs": [
+        {
+          "arm": "control",
+          "ms": 304.3272079999988,
+          "wordsPerSecond": 4928.905337967698,
+          "totalLetters": 10148
+        },
+        {
+          "arm": "respell",
+          "ms": 578.1842080000006,
+          "wordsPerSecond": 2594.328899415389,
+          "totalLetters": 10167
+        },
+        {
+          "arm": "noTarget",
+          "ms": 244.44862499999908,
+          "wordsPerSecond": 6136.258692393977,
+          "totalLetters": 10012
+        }
+      ]
+    },
+    {
+      "profile": "text-default",
+      "seed": 1999736106,
+      "runs": [
+        {
+          "arm": "control",
+          "ms": 180.89983399999983,
+          "wordsPerSecond": 8291.881572428649,
+          "totalLetters": 10039
+        },
+        {
+          "arm": "respell",
+          "ms": 251.88395800000035,
+          "wordsPerSecond": 5955.123192085134,
+          "totalLetters": 10068
+        },
+        {
+          "arm": "noTarget",
+          "ms": 143.64195800000016,
+          "wordsPerSecond": 10442.631254023969,
+          "totalLetters": 9847
+        }
+      ]
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 2089697863,
+      "runs": [
+        {
+          "arm": "noTarget",
+          "ms": 161.52166699999907,
+          "wordsPerSecond": 9286.679786433908,
+          "totalLetters": 11412
+        },
+        {
+          "arm": "control",
+          "ms": 268.4541250000002,
+          "wordsPerSecond": 5587.5468480881,
+          "totalLetters": 11525
+        },
+        {
+          "arm": "respell",
+          "ms": 275.7371669999993,
+          "wordsPerSecond": 5439.963050030189,
+          "totalLetters": 11549
+        }
+      ]
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 1498885173,
+      "runs": [
+        {
+          "arm": "noTarget",
+          "ms": 157.84087499999987,
+          "wordsPerSecond": 9503.241793356767,
+          "totalLetters": 9824
+        },
+        {
+          "arm": "control",
+          "ms": 238.47908300000017,
+          "wordsPerSecond": 6289.859811310994,
+          "totalLetters": 10013
+        },
+        {
+          "arm": "respell",
+          "ms": 386.40320900000006,
+          "wordsPerSecond": 3881.955338523081,
+          "totalLetters": 10027
+        }
+      ]
+    },
+    {
+      "profile": "text-default",
+      "seed": 1665836705,
+      "runs": [
+        {
+          "arm": "noTarget",
+          "ms": 177.0719169999993,
+          "wordsPerSecond": 8471.13435836359,
+          "totalLetters": 9885
+        },
+        {
+          "arm": "control",
+          "ms": 266.9448330000014,
+          "wordsPerSecond": 5619.13854313109,
+          "totalLetters": 10073
+        },
+        {
+          "arm": "respell",
+          "ms": 246.79587500000343,
+          "wordsPerSecond": 6077.897371663847,
+          "totalLetters": 10105
+        }
+      ]
+    },
+    {
+      "profile": "text-bare",
+      "seed": 1665836705,
+      "runs": [
+        {
+          "arm": "noTarget",
+          "ms": 102.21025000000009,
+          "wordsPerSecond": 14675.631847099472,
+          "totalLetters": 8234
+        },
+        {
+          "arm": "control",
+          "ms": 160.41862499999843,
+          "wordsPerSecond": 9350.535201258674,
+          "totalLetters": 8446
+        },
+        {
+          "arm": "respell",
+          "ms": 246.1708749999998,
+          "wordsPerSecond": 6093.328465440931,
+          "totalLetters": 8473
+        }
+      ]
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 2380207674,
+      "runs": [
+        {
+          "arm": "respell",
+          "ms": 415.776332999998,
+          "wordsPerSecond": 3607.708955382045,
+          "totalLetters": 10157
+        },
+        {
+          "arm": "noTarget",
+          "ms": 220.96491700000115,
+          "wordsPerSecond": 6788.4079534670755,
+          "totalLetters": 9998
+        },
+        {
+          "arm": "control",
+          "ms": 311.3662499999991,
+          "wordsPerSecond": 4817.477809492853,
+          "totalLetters": 10147
+        }
+      ]
+    },
+    {
+      "profile": "text-default",
+      "seed": 4167471042,
+      "runs": [
+        {
+          "arm": "respell",
+          "ms": 279.13566699999865,
+          "wordsPerSecond": 5373.7310467028465,
+          "totalLetters": 10237
+        },
+        {
+          "arm": "noTarget",
+          "ms": 303.08379200000127,
+          "wordsPerSecond": 4949.126411880164,
+          "totalLetters": 10032
+        },
+        {
+          "arm": "control",
+          "ms": 292.44479200000205,
+          "wordsPerSecond": 5129.173235541803,
+          "totalLetters": 10207
+        }
+      ]
+    },
+    {
+      "profile": "text-bare",
+      "seed": 4167471042,
+      "runs": [
+        {
+          "arm": "respell",
+          "ms": 326.00766600000134,
+          "wordsPerSecond": 4601.1187970039755,
+          "totalLetters": 8503
+        },
+        {
+          "arm": "noTarget",
+          "ms": 141.8730420000029,
+          "wordsPerSecond": 10572.833139081979,
+          "totalLetters": 8277
+        },
+        {
+          "arm": "control",
+          "ms": 305.95458399999916,
+          "wordsPerSecond": 4902.688432999599,
+          "totalLetters": 8468
+        }
+      ]
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 69212153,
+      "runs": [
+        {
+          "arm": "respell",
+          "ms": 326.4448749999974,
+          "wordsPerSecond": 4594.956499163945,
+          "totalLetters": 11641
+        },
+        {
+          "arm": "noTarget",
+          "ms": 137.4018329999999,
+          "wordsPerSecond": 10916.884929766557,
+          "totalLetters": 11474
+        },
+        {
+          "arm": "control",
+          "ms": 254.6959999999999,
+          "wordsPerSecond": 5889.373998806423,
+          "totalLetters": 11627
+        }
+      ]
+    }
+  ]
+}

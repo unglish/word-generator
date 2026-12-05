@@ -136,6 +136,8 @@ export interface WordStreams {
    */
   freshWord(stage: WordStage): RNG;
   attempt(attempt: number): AttemptStreams;
+  /** Fresh spell-only entropy in a reserved index range of the spell stage. */
+  experimentalSpelling(entropyIndex: number): RNG;
 }
 
 /** A context whose random streams travel with it: one root attempt's. */
@@ -215,6 +217,7 @@ export function createWordStreams(rand: RNG): WordStreams {
     word: memoize((stage: WordStage) => createStream(key, { stage })),
     freshWord: (stage: WordStage) => createStream(key, { stage }),
     attempt: memoize((attempt: number) => memoize((stage: AttemptStage) => createStream(key, { stage, attempt }))),
+    experimentalSpelling: (entropyIndex) => createSeededRng(deriveStreamSeed(key, "spell", entropyIndex + 1)),
   };
 }
 

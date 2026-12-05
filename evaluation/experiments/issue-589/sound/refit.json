@@ -1,0 +1,726 @@
+{
+  "version": 1,
+  "phone": "aɪ",
+  "scope": "init|* exact and class onset-to-nucleus rows; one multiplier",
+  "size": 10000,
+  "estimates": {
+    "772709128": {
+      "control": {
+        "multi": 7931,
+        "eligible": 7931,
+        "count": 414,
+        "expected": 377.00430877013366,
+        "share": 0.05220022695750851,
+        "expectedShare": 0.0475355325646367,
+        "difference": 0.004664694392871812
+      },
+      "first": {
+        "multi": 7931,
+        "eligible": 7931,
+        "count": 372,
+        "expected": 378.54002978733376,
+        "share": 0.04690455175892069,
+        "expectedShare": 0.04772916779565424,
+        "difference": -0.0008246160367335474
+      },
+      "off": {
+        "multi": 7931,
+        "eligible": 7931,
+        "count": 379,
+        "expected": 377.9373579280987,
+        "share": 0.04778716429201866,
+        "expectedShare": 0.04765317840475334,
+        "difference": 0.0001339858872653234
+      },
+      "respell": {
+        "multi": 7931,
+        "eligible": 7931,
+        "count": 446,
+        "expected": 376.9132517832627,
+        "share": 0.056235027108813514,
+        "expectedShare": 0.047524051416374065,
+        "difference": 0.008710975692439454
+      }
+    },
+    "1304238451": {
+      "control": {
+        "multi": 7824,
+        "eligible": 7824,
+        "count": 410,
+        "expected": 370.81719423797705,
+        "share": 0.05240286298568507,
+        "expectedShare": 0.047394835664363116,
+        "difference": 0.005008027321321952
+      },
+      "first": {
+        "multi": 7824,
+        "eligible": 7824,
+        "count": 384,
+        "expected": 371.94237991923893,
+        "share": 0.049079754601226995,
+        "expectedShare": 0.047538647740189025,
+        "difference": 0.001541106861037969
+      },
+      "off": {
+        "multi": 7824,
+        "eligible": 7824,
+        "count": 379,
+        "expected": 371.3863604452022,
+        "share": 0.04844069529652352,
+        "expectedShare": 0.04746758185649312,
+        "difference": 0.0009731134400303973
+      },
+      "respell": {
+        "multi": 7824,
+        "eligible": 7824,
+        "count": 464,
+        "expected": 370.04891455012546,
+        "share": 0.05930470347648262,
+        "expectedShare": 0.047296640407735874,
+        "difference": 0.012008063068746746
+      }
+    },
+    "2380207674": {
+      "control": {
+        "multi": 7853,
+        "eligible": 7853,
+        "count": 429,
+        "expected": 373.5995963715398,
+        "share": 0.05462880427861964,
+        "expectedShare": 0.04757412407634532,
+        "difference": 0.007054680202274315
+      },
+      "first": {
+        "multi": 7853,
+        "eligible": 7853,
+        "count": 399,
+        "expected": 374.45743252767227,
+        "share": 0.05080860817521966,
+        "expectedShare": 0.047683360821045746,
+        "difference": 0.0031252473541739123
+      },
+      "off": {
+        "multi": 7853,
+        "eligible": 7853,
+        "count": 394,
+        "expected": 374.7367048968531,
+        "share": 0.050171908824653,
+        "expectedShare": 0.047718923328263475,
+        "difference": 0.00245298549638952
+      },
+      "respell": {
+        "multi": 7853,
+        "eligible": 7853,
+        "count": 472,
+        "expected": 373.65217347977,
+        "share": 0.06010441869349293,
+        "expectedShare": 0.04758081923847829,
+        "difference": 0.012523599455014644
+      }
+    }
+  },
+  "calibration": {
+    "control": {
+      "multi": 23608,
+      "eligible": 23608,
+      "count": 1253,
+      "expected": 1121.4210993796505,
+      "share": 0.05307522873602169,
+      "expectedShare": 0.04750174090899909,
+      "difference": 0.005573487827022597
+    },
+    "first": {
+      "multi": 23608,
+      "eligible": 23608,
+      "count": 1155,
+      "expected": 1124.939842234245,
+      "share": 0.04892409352761776,
+      "expectedShare": 0.04765078965749936,
+      "difference": 0.001273303870118396
+    },
+    "off": {
+      "multi": 23608,
+      "eligible": 23608,
+      "count": 1152,
+      "expected": 1124.060423270154,
+      "share": 0.04879701796001355,
+      "expectedShare": 0.04761353876949144,
+      "difference": 0.001183479190522114
+    },
+    "respell": {
+      "multi": 23608,
+      "eligible": 23608,
+      "count": 1382,
+      "expected": 1120.614339813158,
+      "share": 0.05853947814300237,
+      "expectedShare": 0.047467567765721703,
+      "difference": 0.011071910377280666
+    }
+  },
+  "firstExcessOnEverySeed": false,
+  "chooserExcessOnEverySeed": true,
+  "ratio": 0.8014390036005724,
+  "multiplier": 0.8014390036005724,
+  "confirmation": {
+    "lexicon-default": {
+      "2089697863": {
+        "before": {
+          "cell": {
+            "multi": 7846,
+            "eligible": 7846,
+            "count": 461,
+            "expected": 370.5562719156091,
+            "share": 0.0587560540402753,
+            "expectedShare": 0.047228686198777604,
+            "difference": 0.011527367841497693
+          },
+          "first": {
+            "multi": 7846,
+            "eligible": 7846,
+            "count": 391,
+            "expected": 370.66558254913974,
+            "share": 0.04983431047667601,
+            "expectedShare": 0.04724261821936525,
+            "difference": 0.0025916922573107643
+          },
+          "tables": {
+            "phonemes": 0.03675998637702267,
+            "vowelNext": 0.3215136274662729,
+            "previousVowel": 0.2463042848486699,
+            "interlude": 0.6074868741414093
+          },
+          "projected": 10000,
+          "ranked": 9999,
+          "pairPercentileMean": 44.91113719294369,
+          "rare": 275,
+          "rareRate": 0.0275
+        },
+        "after": {
+          "cell": {
+            "multi": 7846,
+            "eligible": 7846,
+            "count": 404,
+            "expected": 369.6538713732958,
+            "share": 0.05149120570991588,
+            "expectedShare": 0.04711367210977514,
+            "difference": 0.004377533600140738
+          },
+          "first": {
+            "multi": 7846,
+            "eligible": 7846,
+            "count": 336,
+            "expected": 370.66558254913974,
+            "share": 0.04282436910527657,
+            "expectedShare": 0.04724261821936525,
+            "difference": -0.004418249114088675
+          },
+          "tables": {
+            "phonemes": 0.03665941907529656,
+            "vowelNext": 0.31994164197939007,
+            "previousVowel": 0.24447858361558963,
+            "interlude": 0.6042191570292732
+          },
+          "projected": 10000,
+          "ranked": 9999,
+          "pairPercentileMean": 44.95808765051948,
+          "rare": 268,
+          "rareRate": 0.0268
+        },
+        "changed": 1121,
+        "fingerprints": [
+          "0e24d32359ef49e9d6750eac3b8913b35f72c975e08f47b6d8956ede9c87997d",
+          "86100605763f171d5070f31fdd01094d38f7649fdd390a34a95245ac9374c57e"
+        ]
+      },
+      "3948943232": {
+        "before": {
+          "cell": {
+            "multi": 7904,
+            "eligible": 7904,
+            "count": 473,
+            "expected": 375.07237530178367,
+            "share": 0.05984311740890688,
+            "expectedShare": 0.047453488778059674,
+            "difference": 0.012389628630847208
+          },
+          "first": {
+            "multi": 7904,
+            "eligible": 7904,
+            "count": 419,
+            "expected": 376.8426990995308,
+            "share": 0.053011133603238864,
+            "expectedShare": 0.0476774669913374,
+            "difference": 0.005333666611901465
+          },
+          "tables": {
+            "phonemes": 0.034096655627604486,
+            "vowelNext": 0.3201990061419257,
+            "previousVowel": 0.25253765801616845,
+            "interlude": 0.6125902400276332
+          },
+          "projected": 10000,
+          "ranked": 10000,
+          "pairPercentileMean": 44.392351561180426,
+          "rare": 223,
+          "rareRate": 0.0223
+        },
+        "after": {
+          "cell": {
+            "multi": 7904,
+            "eligible": 7904,
+            "count": 411,
+            "expected": 374.77177088057664,
+            "share": 0.051998987854251014,
+            "expectedShare": 0.04741545684217822,
+            "difference": 0.004583531012072793
+          },
+          "first": {
+            "multi": 7904,
+            "eligible": 7904,
+            "count": 360,
+            "expected": 376.8426990995308,
+            "share": 0.04554655870445344,
+            "expectedShare": 0.0476774669913374,
+            "difference": -0.0021309082868839597
+          },
+          "tables": {
+            "phonemes": 0.0332740112285316,
+            "vowelNext": 0.320351902173568,
+            "previousVowel": 0.2524515476989699,
+            "interlude": 0.6112901119829254
+          },
+          "projected": 10000,
+          "ranked": 10000,
+          "pairPercentileMean": 44.58172821907339,
+          "rare": 239,
+          "rareRate": 0.0239
+        },
+        "changed": 1086,
+        "fingerprints": [
+          "efec5189b9df3e96cde51456f0f233d0702534a31ccfe23bc0c764e349ffe903",
+          "0934a6032cc01fc8d4516f7cab465fc252e9c9321000509d23b1492a2896e0e3"
+        ]
+      }
+    },
+    "lexicon-bare": {
+      "1498885173": {
+        "before": {
+          "cell": {
+            "multi": 7804,
+            "eligible": 7804,
+            "count": 451,
+            "expected": 370.1139997966931,
+            "share": 0.05779087647360328,
+            "expectedShare": 0.04742619167051424,
+            "difference": 0.01036468480308904
+          },
+          "first": {
+            "multi": 7804,
+            "eligible": 7804,
+            "count": 395,
+            "expected": 371.9167295698297,
+            "share": 0.05061506919528447,
+            "expectedShare": 0.04765719241028059,
+            "difference": 0.002957876785003879
+          },
+          "tables": {
+            "phonemes": 0.031645064012530026,
+            "vowelNext": 0.3152422223692183,
+            "previousVowel": 0.24443367951695089,
+            "interlude": 0.6058732273352152
+          },
+          "projected": 10000,
+          "ranked": 10000,
+          "pairPercentileMean": 46.86017127282638,
+          "rare": 140,
+          "rareRate": 0.014
+        },
+        "after": {
+          "cell": {
+            "multi": 7804,
+            "eligible": 7804,
+            "count": 360,
+            "expected": 370.8967593664404,
+            "share": 0.04613018964633521,
+            "expectedShare": 0.04752649402440292,
+            "difference": -0.001396304378067708
+          },
+          "first": {
+            "multi": 7804,
+            "eligible": 7804,
+            "count": 319,
+            "expected": 371.9167295698297,
+            "share": 0.04087647360328037,
+            "expectedShare": 0.04765719241028059,
+            "difference": -0.006780718807000222
+          },
+          "tables": {
+            "phonemes": 0.03321296395177171,
+            "vowelNext": 0.31473606807913196,
+            "previousVowel": 0.24437931342143399,
+            "interlude": 0.6063641642100052
+          },
+          "projected": 10000,
+          "ranked": 10000,
+          "pairPercentileMean": 46.8792880390066,
+          "rare": 133,
+          "rareRate": 0.0133
+        },
+        "changed": 1031,
+        "fingerprints": [
+          "91babeaeae885ff979f22e36e12c7ec04abf342aa44cb7c351d9880857393010",
+          "c0b414205c115f93bc19d7d4c8992f9d99c6af4ab7b4b0ad911c9546656e05f5"
+        ]
+      },
+      "1696751198": {
+        "before": {
+          "cell": {
+            "multi": 7943,
+            "eligible": 7943,
+            "count": 468,
+            "expected": 378.55654727622044,
+            "share": 0.058919803600654665,
+            "expectedShare": 0.04765913978046336,
+            "difference": 0.011260663820191308
+          },
+          "first": {
+            "multi": 7943,
+            "eligible": 7943,
+            "count": 417,
+            "expected": 378.64711395804056,
+            "share": 0.05249905577237819,
+            "expectedShare": 0.04767054185547533,
+            "difference": 0.004828513916902862
+          },
+          "tables": {
+            "phonemes": 0.03212351729833626,
+            "vowelNext": 0.31978645235959074,
+            "previousVowel": 0.2486088903298494,
+            "interlude": 0.6037713397119618
+          },
+          "projected": 10000,
+          "ranked": 10000,
+          "pairPercentileMean": 46.078767150723564,
+          "rare": 126,
+          "rareRate": 0.0126
+        },
+        "after": {
+          "cell": {
+            "multi": 7943,
+            "eligible": 7943,
+            "count": 359,
+            "expected": 377.07600354035407,
+            "share": 0.04519702883041672,
+            "expectedShare": 0.0474727437417039,
+            "difference": -0.0022757149112871793
+          },
+          "first": {
+            "multi": 7943,
+            "eligible": 7943,
+            "count": 316,
+            "expected": 378.64711395804056,
+            "share": 0.03978345713206597,
+            "expectedShare": 0.04767054185547533,
+            "difference": -0.007887084723409363
+          },
+          "tables": {
+            "phonemes": 0.03242280243940808,
+            "vowelNext": 0.3175165846903217,
+            "previousVowel": 0.24625642642144413,
+            "interlude": 0.6020955661789046
+          },
+          "projected": 10000,
+          "ranked": 10000,
+          "pairPercentileMean": 46.25492959582318,
+          "rare": 129,
+          "rareRate": 0.0129
+        },
+        "changed": 1103,
+        "fingerprints": [
+          "725139c5a247df1e541ef2c175730de6b28c172418fd3bf8ba9243267349da78",
+          "5eb6fc3a4875138de6a9ddb2fe768fa3b2078036c2f807317cd53746342c946b"
+        ]
+      }
+    },
+    "text-default": {
+      "1665836705": {
+        "before": {
+          "cell": {
+            "multi": 3542,
+            "eligible": 3542,
+            "count": 229,
+            "expected": 173.2259660515898,
+            "share": 0.06465273856578205,
+            "expectedShare": 0.04890625806086669,
+            "difference": 0.015746480504915356
+          },
+          "first": {
+            "multi": 3542,
+            "eligible": 3542,
+            "count": 206,
+            "expected": 176.00301666683532,
+            "share": 0.05815923207227555,
+            "expectedShare": 0.04969029267838377,
+            "difference": 0.008468939393891779
+          },
+          "tables": {
+            "phonemes": 0.11239638783337019,
+            "vowelNext": 0.4407922390525975,
+            "previousVowel": 0.38518215722357374,
+            "interlude": 0.668780831668139
+          },
+          "projected": 10000,
+          "ranked": 9996,
+          "pairPercentileMean": 52.70799045215454,
+          "rare": 265,
+          "rareRate": 0.0265
+        },
+        "after": {
+          "cell": {
+            "multi": 3542,
+            "eligible": 3542,
+            "count": 170,
+            "expected": 173.37489622339297,
+            "share": 0.04799548277809147,
+            "expectedShare": 0.04894830497554855,
+            "difference": -0.0009528221974570768
+          },
+          "first": {
+            "multi": 3542,
+            "eligible": 3542,
+            "count": 163,
+            "expected": 176.00301666683532,
+            "share": 0.04601919819311124,
+            "expectedShare": 0.04969029267838377,
+            "difference": -0.003671094485272536
+          },
+          "tables": {
+            "phonemes": 0.1107797412349305,
+            "vowelNext": 0.44059974652387424,
+            "previousVowel": 0.38325921262223805,
+            "interlude": 0.6612062567228241
+          },
+          "projected": 10000,
+          "ranked": 9998,
+          "pairPercentileMean": 52.67853497470446,
+          "rare": 268,
+          "rareRate": 0.0268
+        },
+        "changed": 496,
+        "fingerprints": [
+          "8992a6a46fb17fffabff2b8f7133a26216b4bcd65b4515a014272b251ddc3683",
+          "2e1536d77ac0d7ea047a4497ee1be5bed0d0d6f274d4a173161f8ecbc8e84294"
+        ]
+      },
+      "1999736106": {
+        "before": {
+          "cell": {
+            "multi": 3500,
+            "eligible": 3500,
+            "count": 188,
+            "expected": 164.3856729435429,
+            "share": 0.053714285714285714,
+            "expectedShare": 0.04696733512672654,
+            "difference": 0.006746950587559176
+          },
+          "first": {
+            "multi": 3500,
+            "eligible": 3500,
+            "count": 179,
+            "expected": 168.64026252509308,
+            "share": 0.05114285714285714,
+            "expectedShare": 0.04818293215002659,
+            "difference": 0.002959924992830549
+          },
+          "tables": {
+            "phonemes": 0.11351567857040963,
+            "vowelNext": 0.43828500691095507,
+            "previousVowel": 0.3903515813478659,
+            "interlude": 0.6583640192226016
+          },
+          "projected": 10000,
+          "ranked": 9998,
+          "pairPercentileMean": 53.396406553428044,
+          "rare": 271,
+          "rareRate": 0.0271
+        },
+        "after": {
+          "cell": {
+            "multi": 3500,
+            "eligible": 3500,
+            "count": 155,
+            "expected": 164.30366958268115,
+            "share": 0.04428571428571428,
+            "expectedShare": 0.04694390559505176,
+            "difference": -0.002658191309337472
+          },
+          "first": {
+            "multi": 3500,
+            "eligible": 3500,
+            "count": 137,
+            "expected": 168.64026252509308,
+            "share": 0.039142857142857146,
+            "expectedShare": 0.04818293215002659,
+            "difference": -0.00904007500716945
+          },
+          "tables": {
+            "phonemes": 0.11327081159657944,
+            "vowelNext": 0.4373567594533754,
+            "previousVowel": 0.3888632533783106,
+            "interlude": 0.6591338724723284
+          },
+          "projected": 10000,
+          "ranked": 9998,
+          "pairPercentileMean": 53.44420323282182,
+          "rare": 271,
+          "rareRate": 0.0271
+        },
+        "changed": 466,
+        "fingerprints": [
+          "1de4a3af368307555efc2c2ac6617886fa69864bb77167b5d84bbbc4e2ac9487",
+          "8d1625c3da4a7f8023c9fde4d4e3443bccf16d8827414f45a191078796886823"
+        ]
+      }
+    },
+    "text-bare": {
+      "1665836705": {
+        "before": {
+          "cell": {
+            "multi": 3542,
+            "eligible": 3542,
+            "count": 230,
+            "expected": 173.26427964637855,
+            "share": 0.06493506493506493,
+            "expectedShare": 0.04891707499897757,
+            "difference": 0.016017989936087364
+          },
+          "first": {
+            "multi": 3542,
+            "eligible": 3542,
+            "count": 206,
+            "expected": 176.00301666683532,
+            "share": 0.05815923207227555,
+            "expectedShare": 0.04969029267838377,
+            "difference": 0.008468939393891779
+          },
+          "tables": {
+            "phonemes": 0.11109660922620196,
+            "vowelNext": 0.43709800967705464,
+            "previousVowel": 0.383044924780604,
+            "interlude": 0.662594371968015
+          },
+          "projected": 10000,
+          "ranked": 10000,
+          "pairPercentileMean": 55.203049587055645,
+          "rare": 75,
+          "rareRate": 0.0075
+        },
+        "after": {
+          "cell": {
+            "multi": 3542,
+            "eligible": 3542,
+            "count": 172,
+            "expected": 173.41753287959315,
+            "share": 0.048560135516657256,
+            "expectedShare": 0.04896034242789191,
+            "difference": -0.00040020691123465653
+          },
+          "first": {
+            "multi": 3542,
+            "eligible": 3542,
+            "count": 163,
+            "expected": 176.00301666683532,
+            "share": 0.04601919819311124,
+            "expectedShare": 0.04969029267838377,
+            "difference": -0.003671094485272536
+          },
+          "tables": {
+            "phonemes": 0.10972548426101572,
+            "vowelNext": 0.43670438254681315,
+            "previousVowel": 0.38129287107560295,
+            "interlude": 0.6553936631061713
+          },
+          "projected": 10000,
+          "ranked": 10000,
+          "pairPercentileMean": 55.195240924380265,
+          "rare": 76,
+          "rareRate": 0.0076
+        },
+        "changed": 498,
+        "fingerprints": [
+          "94e2e1bbfdd7f166ba31da1de665fb49e06533076b89176c7b8d696ec4d9c99a",
+          "97822f5d53f378b43e89a20d3f188d997a807d4c49c4a93b34b277783da2e6ae"
+        ]
+      },
+      "1999736106": {
+        "before": {
+          "cell": {
+            "multi": 3500,
+            "eligible": 3500,
+            "count": 190,
+            "expected": 164.44683358487129,
+            "share": 0.054285714285714284,
+            "expectedShare": 0.04698480959567751,
+            "difference": 0.0073009046900367755
+          },
+          "first": {
+            "multi": 3500,
+            "eligible": 3500,
+            "count": 179,
+            "expected": 168.64026252509308,
+            "share": 0.05114285714285714,
+            "expectedShare": 0.04818293215002659,
+            "difference": 0.002959924992830549
+          },
+          "tables": {
+            "phonemes": 0.11273185587718132,
+            "vowelNext": 0.4341460278039979,
+            "previousVowel": 0.38774806185398303,
+            "interlude": 0.6534605185040615
+          },
+          "projected": 10000,
+          "ranked": 9999,
+          "pairPercentileMean": 55.68903590129241,
+          "rare": 72,
+          "rareRate": 0.0072
+        },
+        "after": {
+          "cell": {
+            "multi": 3500,
+            "eligible": 3500,
+            "count": 158,
+            "expected": 164.31740266261627,
+            "share": 0.045142857142857144,
+            "expectedShare": 0.04694782933217608,
+            "difference": -0.0018049721893189355
+          },
+          "first": {
+            "multi": 3500,
+            "eligible": 3500,
+            "count": 137,
+            "expected": 168.64026252509308,
+            "share": 0.039142857142857146,
+            "expectedShare": 0.04818293215002659,
+            "difference": -0.00904007500716945
+          },
+          "tables": {
+            "phonemes": 0.11242236135698863,
+            "vowelNext": 0.4325847915279218,
+            "previousVowel": 0.386218714425263,
+            "interlude": 0.6528692629859788
+          },
+          "projected": 10000,
+          "ranked": 9999,
+          "pairPercentileMean": 55.71255395929174,
+          "rare": 73,
+          "rareRate": 0.0073
+        },
+        "changed": 468,
+        "fingerprints": [
+          "9fdeaa85b51899e02d5de0299f215b8b735644d8ca27415f2c2ac60a0737e43f",
+          "a4de9746b978196c0b69e353f515ea9d02ceeebda33feff8cff39d781636b4c6"
+        ]
+      }
+    }
+  }
+}

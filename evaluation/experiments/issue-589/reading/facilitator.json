@@ -1,0 +1,554 @@
+[
+  {
+    "profile": "text-bare",
+    "key": "dba2b14aa221b16a",
+    "seed": 1999736106,
+    "draw": 9968,
+    "pair": [
+      "respell",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "respell",
+        "word": "grye",
+        "ipa": "gra\u026a"
+      },
+      {
+        "arm": "noTarget",
+        "word": "gry",
+        "ipa": "gra\u026a"
+      }
+    ],
+    "row": 1
+  },
+  {
+    "profile": "lexicon-default",
+    "key": "eb9c3537daf980b7",
+    "seed": 101601885,
+    "draw": 4685,
+    "pair": [
+      "control",
+      "respell"
+    ],
+    "sides": [
+      {
+        "arm": "control",
+        "word": "cans",
+        "ipa": "k\u02b0\u0251nz"
+      },
+      {
+        "arm": "respell",
+        "word": "chens",
+        "ipa": "k\u02b0\u025bnz"
+      }
+    ],
+    "row": 2
+  },
+  {
+    "profile": "lexicon-bare",
+    "key": "4c62281bf203c795",
+    "seed": 772709128,
+    "draw": 9235,
+    "pair": [
+      "control",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "control",
+        "word": "fidrozing",
+        "ipa": "\u02c8fa\u026a.dr\u0251.z\u026a\u014b"
+      },
+      {
+        "arm": "noTarget",
+        "word": "fouternshic",
+        "ipa": "\u02c8fa\u028a.t\u025an\u02cc\u0283\u026ak"
+      }
+    ],
+    "row": 3
+  },
+  {
+    "profile": "text-bare",
+    "key": "8a418d6dfe1d9e23",
+    "seed": 3562318933,
+    "draw": 6698,
+    "pair": [
+      "control",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "control",
+        "word": "aswor",
+        "ipa": "\u02c8\u00e6.sw\u025a"
+      },
+      {
+        "arm": "noTarget",
+        "word": "ecurt",
+        "ipa": "\u02c8\u025b.k\u025at"
+      }
+    ],
+    "row": 4
+  },
+  {
+    "profile": "text-default",
+    "key": "cd9c94f190d3257e",
+    "seed": 1999736106,
+    "draw": 801,
+    "pair": [
+      "control",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "noTarget",
+        "word": "cas",
+        "ipa": "k\u02b0e\u026az"
+      },
+      {
+        "arm": "control",
+        "word": "owds",
+        "ipa": "a\u028adz"
+      }
+    ],
+    "row": 5
+  },
+  {
+    "profile": "text-default",
+    "key": "614ce2913785d486",
+    "seed": 1665836705,
+    "draw": 3187,
+    "pair": [
+      "respell",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "respell",
+        "word": "releadying",
+        "ipa": "\u02ccr\u026a\u02c8li:.di:.\u026a\u014b"
+      },
+      {
+        "arm": "noTarget",
+        "word": "recatering",
+        "ipa": "\u02ccr\u026a\u02c8k\u02b0\u0251.t\u02b0\u025a.\u026a\u014b"
+      }
+    ],
+    "row": 6
+  },
+  {
+    "profile": "text-bare",
+    "key": "1c60ae24a4d8edd8",
+    "seed": 1665836705,
+    "draw": 7159,
+    "pair": [
+      "control",
+      "respell"
+    ],
+    "sides": [
+      {
+        "arm": "respell",
+        "word": "gray",
+        "ipa": "gre\u026a"
+      },
+      {
+        "arm": "control",
+        "word": "fess",
+        "ipa": "f\u025bs"
+      }
+    ],
+    "row": 7
+  },
+  {
+    "profile": "lexicon-default",
+    "key": "a9d946e07d888383",
+    "seed": 101601885,
+    "draw": 3774,
+    "pair": [
+      "control",
+      "respell"
+    ],
+    "sides": [
+      {
+        "arm": "respell",
+        "word": "sneserldness",
+        "ipa": "\u02c8sn\u025b.\u0283\u025ald.n\u0259s"
+      },
+      {
+        "arm": "control",
+        "word": "scotorstness",
+        "ipa": "\u02c8sk\u0254.t\u025ast.n\u0259s"
+      }
+    ],
+    "row": 8
+  },
+  {
+    "profile": "text-default",
+    "key": "3dbbc8177ae28dc1",
+    "seed": 1999736106,
+    "draw": 7746,
+    "pair": [
+      "respell",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "noTarget",
+        "word": "fers",
+        "ipa": "f\u025brz"
+      },
+      {
+        "arm": "respell",
+        "word": "phrus",
+        "ipa": "fruz"
+      }
+    ],
+    "row": 9
+  },
+  {
+    "profile": "text-default",
+    "key": "f674eaf88f9b8b79",
+    "seed": 1665836705,
+    "draw": 457,
+    "pair": [
+      "control",
+      "respell"
+    ],
+    "sides": [
+      {
+        "arm": "respell",
+        "word": "mislaiter",
+        "ipa": "\u02ccm\u026as\u02c8le\u026at.\u025a"
+      },
+      {
+        "arm": "control",
+        "word": "miskwuer",
+        "ipa": "\u02ccm\u026as\u02c8kwu.\u025a"
+      }
+    ],
+    "row": 10
+  },
+  {
+    "profile": "lexicon-default",
+    "key": "28a004bd3bc3238f",
+    "seed": 101601885,
+    "draw": 3498,
+    "pair": [
+      "respell",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "respell",
+        "word": "amitorths",
+        "ipa": "\u02c8\u0251.m\u0259.t\u025a\u03b8s"
+      },
+      {
+        "arm": "noTarget",
+        "word": "ickunips",
+        "ipa": "\u02c8\u026a.k\u02b0\u0259\u02ccn\u026aps"
+      }
+    ],
+    "row": 11
+  },
+  {
+    "profile": "text-bare",
+    "key": "3e19b184c10a2ad6",
+    "seed": 1665836705,
+    "draw": 2938,
+    "pair": [
+      "respell",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "noTarget",
+        "word": "bro",
+        "ipa": "br\u0251"
+      },
+      {
+        "arm": "respell",
+        "word": "frue",
+        "ipa": "fru"
+      }
+    ],
+    "row": 12
+  },
+  {
+    "profile": "text-bare",
+    "key": "f734cffc086e8b03",
+    "seed": 3562318933,
+    "draw": 3834,
+    "pair": [
+      "control",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "noTarget",
+        "word": "walestrubowl",
+        "ipa": "\u02c8we\u026al.str\u0259\u02ccba\u028al"
+      },
+      {
+        "arm": "control",
+        "word": "pamfitracs",
+        "ipa": "p\u02b0\u00e6m\u02c8fa\u026a\u02cct\u02b0r\u0251ks"
+      }
+    ],
+    "row": 13
+  },
+  {
+    "profile": "lexicon-default",
+    "key": "70a85e824ce5ba75",
+    "seed": 3921817393,
+    "draw": 1039,
+    "pair": [
+      "respell",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "noTarget",
+        "word": "dibans",
+        "ipa": "\u02c8d\u026a.b\u0259nz"
+      },
+      {
+        "arm": "respell",
+        "word": "purmesses",
+        "ipa": "\u02c8p\u02b0\u025a\u02ccm\u025bs.\u0259z"
+      }
+    ],
+    "row": 14
+  },
+  {
+    "profile": "text-bare",
+    "key": "acf3524d8f6bea40",
+    "seed": 3562318933,
+    "draw": 899,
+    "pair": [
+      "control",
+      "respell"
+    ],
+    "sides": [
+      {
+        "arm": "control",
+        "word": "threa",
+        "ipa": "\u03b8ri:"
+      },
+      {
+        "arm": "respell",
+        "word": "maun",
+        "ipa": "m\u0251n"
+      }
+    ],
+    "row": 15
+  },
+  {
+    "profile": "lexicon-bare",
+    "key": "f8e2c4d2969ad209",
+    "seed": 1696751198,
+    "draw": 1542,
+    "pair": [
+      "control",
+      "respell"
+    ],
+    "sides": [
+      {
+        "arm": "control",
+        "word": "cleshey",
+        "ipa": "\u02cck\u02b0li:\u02c8\u0283e\u026a"
+      },
+      {
+        "arm": "respell",
+        "word": "drasha",
+        "ipa": "\u02c8dre\u026a.\u0283\u0259"
+      }
+    ],
+    "row": 16
+  },
+  {
+    "profile": "lexicon-bare",
+    "key": "94d49a5d41ca1608",
+    "seed": 1498885173,
+    "draw": 3333,
+    "pair": [
+      "control",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "noTarget",
+        "word": "otha",
+        "ipa": "\u02c8\u028c.\u00f0\u0259"
+      },
+      {
+        "arm": "control",
+        "word": "eyety",
+        "ipa": "\u02c8a\u026a\u02cct\u02b0i:"
+      }
+    ],
+    "row": 17
+  },
+  {
+    "profile": "lexicon-default",
+    "key": "97697769d1999bc5",
+    "seed": 69212153,
+    "draw": 9694,
+    "pair": [
+      "control",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "control",
+        "word": "lotheeves",
+        "ipa": "\u02c8l\u0254.\u03b8i:vz"
+      },
+      {
+        "arm": "noTarget",
+        "word": "mapals",
+        "ipa": "\u02c8m\u0251.p\u0259lz"
+      }
+    ],
+    "row": 18
+  },
+  {
+    "profile": "lexicon-bare",
+    "key": "87136db6e4fa5e69",
+    "seed": 1696751198,
+    "draw": 4286,
+    "pair": [
+      "control",
+      "respell"
+    ],
+    "sides": [
+      {
+        "arm": "respell",
+        "word": "cow",
+        "ipa": "k\u02b0\u0259\u028a"
+      },
+      {
+        "arm": "control",
+        "word": "pee",
+        "ipa": "p\u02b0i:"
+      }
+    ],
+    "row": 19
+  },
+  {
+    "profile": "lexicon-default",
+    "key": "97cb1e9a3fb4a0bb",
+    "seed": 3948943232,
+    "draw": 1831,
+    "pair": [
+      "control",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "noTarget",
+        "word": "capiled",
+        "ipa": "k\u02b0\u0259\u02c8p\u02b0a\u026ald"
+      },
+      {
+        "arm": "control",
+        "word": "rechatted",
+        "ipa": "r\u025b\u02c8t\u0283\u00e6t.\u026ad"
+      }
+    ],
+    "row": 20
+  },
+  {
+    "profile": "text-default",
+    "key": "3adb60355874c2da",
+    "seed": 2666001996,
+    "draw": 3433,
+    "pair": [
+      "control",
+      "respell"
+    ],
+    "sides": [
+      {
+        "arm": "control",
+        "word": "nument",
+        "ipa": "\u02c8nu.m\u0259nt"
+      },
+      {
+        "arm": "respell",
+        "word": "zyement",
+        "ipa": "\u02c8za\u026a.m\u0259nt"
+      }
+    ],
+    "row": 21
+  },
+  {
+    "profile": "text-default",
+    "key": "ad0aab88f95b1560",
+    "seed": 4167471042,
+    "draw": 3012,
+    "pair": [
+      "control",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "control",
+        "word": "overhulshay",
+        "ipa": "\u02c8\u0259\u028a.v\u025a\u02cch\u028al.\u0283e\u026a"
+      },
+      {
+        "arm": "noTarget",
+        "word": "overamant",
+        "ipa": "\u02c8\u0259\u028a.v\u025a\u02cc\u00e6.m\u0259nt"
+      }
+    ],
+    "row": 22
+  },
+  {
+    "profile": "lexicon-bare",
+    "key": "f12d6672256648bd",
+    "seed": 1304238451,
+    "draw": 8688,
+    "pair": [
+      "respell",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "respell",
+        "word": "souter",
+        "ipa": "\u02c8sa\u028a.t\u025a"
+      },
+      {
+        "arm": "noTarget",
+        "word": "matur",
+        "ipa": "\u02c8m\u00e6.t\u02b0\u025a"
+      }
+    ],
+    "row": 23
+  },
+  {
+    "profile": "lexicon-bare",
+    "key": "3c569f438f4153e2",
+    "seed": 1696751198,
+    "draw": 9435,
+    "pair": [
+      "respell",
+      "noTarget"
+    ],
+    "sides": [
+      {
+        "arm": "noTarget",
+        "word": "izol",
+        "ipa": "\u02c8\u026a.z\u0259l"
+      },
+      {
+        "arm": "respell",
+        "word": "ethich",
+        "ipa": "\u02c8\u025b.\u03b8\u026at\u0283"
+      }
+    ],
+    "row": 24
+  }
+]

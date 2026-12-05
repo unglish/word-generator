@@ -1,0 +1,17 @@
+[
+  {
+    "variant": "fallback reports the winning index as work done",
+    "status": 1,
+    "witness": "text-default respell draw 10 key 2012870264b1cc6f"
+  },
+  {
+    "variant": "a veto stops after one spelling",
+    "status": 1,
+    "witness": "lexicon-default respell draw 1 key 3af246b906060881"
+  },
+  {
+    "variant": "the latest tied fallback wins",
+    "status": 1,
+    "witness": "text-default respell draw 10 key 2012870264b1cc6f"
+  }
+]

@@ -1,0 +1,161 @@
+[
+  {
+    "profile": "lexicon-bare",
+    "mode": "lexicon",
+    "morphology": false,
+    "seed": 2380207674,
+    "draw": 147,
+    "key": "afacae7034c7f07a",
+    "control": {
+      "spelling": "shishat",
+      "ipa": "ˈʃɪ.ʃət",
+      "selectedAttempt": 1,
+      "attemptsExecuted": 2,
+      "selectedScore": {
+        "phonemeDistance": 0,
+        "letterPenalty": 0,
+        "total": 0
+      }
+    },
+    "respell": {
+      "spelling": "michean",
+      "ipa": "ˌmaɪˈkɛn",
+      "selectedAttempt": 0,
+      "attemptsExecuted": 1,
+      "selectedScore": {
+        "phonemeDistance": 0,
+        "letterPenalty": 0,
+        "total": 0
+      }
+    },
+    "selectedSpelling": 1,
+    "sameRootCandidates": [
+      {
+        "index": 0,
+        "written": "miken",
+        "score": {
+          "phonemeDistance": 0,
+          "letterPenalty": 0.5,
+          "total": 0.5
+        },
+        "acceptedBy": null
+      },
+      {
+        "index": 1,
+        "written": "michean",
+        "score": {
+          "phonemeDistance": 0,
+          "letterPenalty": 0,
+          "total": 0
+        },
+        "acceptedBy": "exact"
+      }
+    ],
+    "selectedRoot": [
+      {
+        "onset": [
+          "m"
+        ],
+        "nucleus": [
+          "aɪ"
+        ],
+        "coda": [],
+        "stress": "ˌ"
+      },
+      {
+        "onset": [
+          "k"
+        ],
+        "nucleus": [
+          "ɛ"
+        ],
+        "coda": [
+          "n"
+        ],
+        "stress": "ˈ"
+      }
+    ],
+    "resolvedAffixes": {
+      "template": "bare",
+      "rootSyllableStart": 0
+    }
+  },
+  {
+    "profile": "text-default",
+    "mode": "text",
+    "morphology": true,
+    "seed": 4167471042,
+    "draw": 3,
+    "key": "379e2efbed03b3a8",
+    "control": {
+      "spelling": "ester",
+      "ipa": "ˈɛ.stɚ",
+      "selectedAttempt": 10,
+      "attemptsExecuted": 11,
+      "selectedScore": {
+        "phonemeDistance": 0,
+        "letterPenalty": 0.5,
+        "total": 0.5
+      }
+    },
+    "respell": {
+      "spelling": "hiefa",
+      "ipa": "ˈhaɪ.fə",
+      "selectedAttempt": 9,
+      "attemptsExecuted": 10,
+      "selectedScore": {
+        "phonemeDistance": 0,
+        "letterPenalty": 0.5,
+        "total": 0.5
+      }
+    },
+    "selectedSpelling": 1,
+    "sameRootCandidates": [
+      {
+        "index": 0,
+        "written": "hifa",
+        "score": {
+          "phonemeDistance": 0,
+          "letterPenalty": 1,
+          "total": 1
+        },
+        "acceptedBy": null
+      },
+      {
+        "index": 1,
+        "written": "hiefa",
+        "score": {
+          "phonemeDistance": 0,
+          "letterPenalty": 0.5,
+          "total": 0.5
+        },
+        "acceptedBy": "relaxed"
+      }
+    ],
+    "selectedRoot": [
+      {
+        "onset": [
+          "h"
+        ],
+        "nucleus": [
+          "aɪ"
+        ],
+        "coda": [],
+        "stress": "ˈ"
+      },
+      {
+        "onset": [
+          "f"
+        ],
+        "nucleus": [
+          "ə"
+        ],
+        "coda": []
+      }
+    ],
+    "resolvedAffixes": {
+      "template": "bare",
+      "rootSyllableStart": 0
+    }
+  }
+]

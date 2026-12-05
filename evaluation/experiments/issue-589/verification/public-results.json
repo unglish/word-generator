@@ -1,0 +1,55 @@
+{
+  "verified": 6000,
+  "untracedReplays": 800,
+  "witnesses": {
+    "scoreExcludesWrittenSuffix": {
+      "key": "3af246b906060881",
+      "mode": "off",
+      "root": 0,
+      "spelling": 0,
+      "word": "izels"
+    },
+    "writtenAffixAlternation": {
+      "key": "b13f4f7743b6a099",
+      "mode": "off",
+      "root": 0,
+      "spelling": 0,
+      "word": "series"
+    },
+    "earlyFallbackWinner": {
+      "key": "1f7b61e433c28ce9",
+      "mode": "off",
+      "root": 0,
+      "spelling": 0,
+      "word": "inohicsal"
+    },
+    "allSoundMisses": {
+      "key": "1f7b61e433c28ce9",
+      "mode": "off",
+      "root": 0,
+      "spelling": 0,
+      "word": "inohicsal"
+    },
+    "acceptedRespelling": {
+      "key": "faf5f2a40ca4e4a0",
+      "mode": "respell",
+      "root": 0,
+      "spelling": 1,
+      "word": "imprench"
+    },
+    "respellingWithResolvedSuffix": {
+      "key": "154f74ea55ea9bdc",
+      "mode": "respell",
+      "root": 0,
+      "spelling": 1,
+      "word": "spyed"
+    },
+    "bothRejectionsOnOneBudget": {
+      "key": "4b49fd9a5b4abd7b",
+      "mode": "respell",
+      "root": 2,
+      "spelling": 1,
+      "word": "misebolitodge"
+    }
+  }
+}

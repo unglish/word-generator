@@ -1,0 +1,104 @@
+{
+  "readability": {
+    "all": {
+      "respell/noTarget": {
+        "respell": 3,
+        "noTarget": 5
+      },
+      "control/respell": {
+        "control": 3,
+        "tie": 2,
+        "respell": 3
+      },
+      "control/noTarget": {
+        "control": 3,
+        "tie": 1,
+        "noTarget": 4
+      }
+    },
+    "byMode": {
+      "text": {
+        "respell/noTarget": {
+          "respell": 1,
+          "noTarget": 3
+        },
+        "control/noTarget": {
+          "tie": 1,
+          "noTarget": 2,
+          "control": 1
+        },
+        "control/respell": {
+          "tie": 1,
+          "respell": 2,
+          "control": 1
+        }
+      },
+      "lexicon": {
+        "control/respell": {
+          "control": 2,
+          "respell": 1,
+          "tie": 1
+        },
+        "control/noTarget": {
+          "control": 2,
+          "noTarget": 2
+        },
+        "respell/noTarget": {
+          "noTarget": 2,
+          "respell": 2
+        }
+      }
+    }
+  },
+  "plausibility": {
+    "all": {
+      "respell/noTarget": {
+        "respell": 2,
+        "noTarget": 4,
+        "tie": 2
+      },
+      "control/respell": {
+        "tie": 3,
+        "control": 3,
+        "respell": 2
+      },
+      "control/noTarget": {
+        "control": 3,
+        "noTarget": 5
+      }
+    },
+    "byMode": {
+      "text": {
+        "respell/noTarget": {
+          "respell": 1,
+          "noTarget": 2,
+          "tie": 1
+        },
+        "control/noTarget": {
+          "noTarget": 3,
+          "control": 1
+        },
+        "control/respell": {
+          "tie": 1,
+          "respell": 2,
+          "control": 1
+        }
+      },
+      "lexicon": {
+        "control/respell": {
+          "tie": 2,
+          "control": 2
+        },
+        "control/noTarget": {
+          "control": 2,
+          "noTarget": 2
+        },
+        "respell/noTarget": {
+          "noTarget": 2,
+          "respell": 1,
+          "tie": 1
+        }
+      }
+    }
+  }
+}
