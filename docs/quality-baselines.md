@@ -76,24 +76,6 @@ To capture the current checkout as a single step, omit `--generator-root`:
 npm run quality:capture -- --id step-01 --cohort development --out memory/quality-runs/step-01
 ```
 
-Point `--generator-root` at another revision to capture its generator with the
-current protocol. For an older revision, the three current profiles use that
-revision's explicit lexicon mode.
-
-To regenerate the original four-profile baseline, extract its protocol from
-the committed manifest and capture the recorded generator revision with it.
-
-```sh
-node -p 'JSON.stringify(require("./evaluation/quality/baselines/2026-09-26-development-standalone/manifest.json").manifest.protocol)' \
-  > /tmp/unglish-quality-v1.json
-git worktree add --detach /tmp/unglish-3fd474d 3fd474d
-npm run quality:capture -- --generator-root /tmp/unglish-3fd474d \
-  --protocol /tmp/unglish-quality-v1.json \
-  --id regen-original --cohort development --out memory/quality-runs/regen-original
-npm run quality:verify -- --run memory/quality-runs/regen-original
-git worktree remove /tmp/unglish-3fd474d
-```
-
 `--generator-root` captures words from the generator in another checkout through
 its public API, while the evaluator, CMU reference tables, and dependency lock
 come from the harness checkout. The manifest's generator commit, dirty flag,
@@ -103,9 +85,41 @@ imported without installing its dependencies, which works because the generator
 has no npm runtime imports; a revision that adds one would need its own
 `node_modules`.
 
-Historical text profiles require a revision that supports text generation.
-Verification and rescoring preserve the archived protocol, profile IDs, and
-draws.
+### Capture a baseline for v2 comparisons
+
+To compare `3fd474d` with later revisions, capture it with the default v2
+protocol from the same harness checkout you use for the candidate. The three v2
+profiles use the older generator's lexicon mode.
+
+```sh
+quality_v2_checkout=$(mktemp -d)
+git worktree add --detach "$quality_v2_checkout" 3fd474d
+npm run quality:capture -- --generator-root "$quality_v2_checkout" \
+  --id baseline-3fd474d-v2 --cohort development \
+  --out memory/quality-runs/baseline-3fd474d-v2
+git worktree remove "$quality_v2_checkout"
+```
+
+### Replay the original v1 baseline
+
+To reproduce the original 200,000 development draws, extract the four-profile
+v1 protocol from the committed development manifest. Use `3fd474d`, which
+generated the original draws and supports the text profile. Verification and
+rescoring preserve the archived protocol, profile IDs, and draws.
+
+```sh
+quality_v1_replay=$(mktemp -d)
+node -p 'JSON.stringify(require("./evaluation/quality/baselines/2026-09-26-development-standalone/manifest.json").manifest.protocol)' \
+  > "$quality_v1_replay/protocol.json"
+git worktree add --detach "$quality_v1_replay/generator" 3fd474d
+npm run quality:capture -- --generator-root "$quality_v1_replay/generator" \
+  --protocol "$quality_v1_replay/protocol.json" \
+  --id regen-original-v1 --cohort development --out memory/quality-runs/regen-original-v1
+npm run quality:verify -- --run memory/quality-runs/regen-original-v1
+git worktree remove "$quality_v1_replay/generator"
+rm "$quality_v1_replay/protocol.json"
+rmdir "$quality_v1_replay"
+```
 
 ### Fidelity probe
 
@@ -119,10 +133,11 @@ draw 3 differs from its committed review sample`. A passing probe is recorded in
 the manifest's `fidelityProbes`. Incomplete local directories without a manifest
 are skipped. A missing Git-tracked manifest, an invalid completed run, or damaged
 matching review samples still stops capture and names the run directory.
-The original baseline revision `3fd474d` passes this probe against both committed
-cohorts, and its regenerated summaries equal the
-committed ones metric for metric. A development regeneration on linux/x64 with a
-newer Node patch release also passed and matched.
+The historical regeneration of `3fd474d` passed this probe against both
+committed cohorts and reproduced their summaries. A development regeneration on
+linux/x64 with a newer Node patch release also passed and matched. The v1 replay
+above uses the current reference tables, which yield different distribution
+scores for the same words.
 
 Compressed `words/` bytes are not portable: on that Linux machine none of the 20
 regenerated archives had the committed SHA-256, although every word was identical.
@@ -188,18 +203,19 @@ expected hash.
 
 ## Compare captured runs
 
-`quality:pr` covers the usual case. To compare runs captured separately, for
-example a regenerated original baseline, a previous step, and a candidate:
+`quality:pr` covers the usual case. To compare the two v2 captures above,
+use the capture of `3fd474d` as the baseline and `step-01` as the candidate.
 
 ```sh
 npm run quality:compare -- \
-  --baseline memory/quality-runs/regen-original \
-  --previous memory/quality-runs/step-01 \
-  --candidate memory/quality-runs/step-02 \
-  --out memory/quality-comparisons/step-02
+  --baseline memory/quality-runs/baseline-3fd474d-v2 \
+  --candidate memory/quality-runs/step-01 \
+  --out memory/quality-comparisons/step-01
 ```
 
-Omit `--previous` for the first change. Reports contain exact counts and rates,
+For a later candidate such as `step-02`, add
+`--previous memory/quality-runs/step-01` to measure changes since `step-01`
+alongside changes since the baseline. Reports contain exact counts and rates,
 percentage-point changes against both references, eligible-denominator changes,
 and descriptive per-stream delta ranges. JSON also retains all morphology/length
 strata and distribution bins so improvements caused by a changed output mixture

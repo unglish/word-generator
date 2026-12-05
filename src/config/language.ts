@@ -1763,10 +1763,61 @@ function validateUnstressedRootNuclei(config: LanguageConfig): void {
   }
 }
 
+function rejectModeProfiles(weights: unknown, path: string): void {
+  if (weights === null || typeof weights !== "object") return;
+  if ("lexicon" in weights) {
+    throw new Error(`${path}.lexicon was removed. Move its value to ${path}.`);
+  }
+  if ("text" in weights) {
+    throw new Error(`${path}.text was removed. Remove it and use flat lexicon weights in ${path}.`);
+  }
+}
+
+function rejectRemovedModeKeys(config: LanguageConfig): void {
+  rejectModeProfiles(config.phonemeLengthWeights, "phonemeLengthWeights");
+  rejectModeProfiles(config.phonemeToSyllableWeights, "phonemeToSyllableWeights");
+
+  const onsetLength = config.generationWeights.onsetLength;
+  if ("rootInitialByMode" in onsetLength) {
+    throw new Error(
+      "generationWeights.onsetLength.rootInitialByMode was removed. Move rootInitialByMode.lexicon to rootInitial, or omit rootInitial if there was no lexicon entry.",
+    );
+  }
+  const codaLength = config.generationWeights.codaLength;
+  if ("rootFinalByMode" in codaLength) {
+    throw new Error(
+      "generationWeights.codaLength.rootFinalByMode was removed. Move rootFinalByMode.lexicon to rootFinal, or omit rootFinal if there was no lexicon entry.",
+    );
+  }
+
+  for (const key of ["rootRepetition", "unstressedRootNuclei"] as const) {
+    const policy = config[key];
+    if (!policy || typeof policy !== "object" || !("mode" in policy)) continue;
+    const migration = policy.mode === "text"
+      ? `Remove the text-only ${key} policy.`
+      : `Remove the mode field from ${key}.`;
+    throw new Error(`${key}.mode was removed. ${migration}`);
+  }
+
+  const { morphology } = config;
+  if (!morphology) return;
+  rejectModeProfiles(morphology.templateWeights, "morphology.templateWeights");
+  for (const affixes of ["prefixes", "suffixes"] as const) {
+    for (const [index, affix] of morphology[affixes].entries()) {
+      if ("frequencyByMode" in affix) {
+        throw new Error(
+          `morphology.${affixes}[${index}].frequencyByMode was removed. Set frequency to frequencyByMode?.lexicon ?? frequency, then remove frequencyByMode.`,
+        );
+      }
+    }
+  }
+}
+
 /**
  * Validate a LanguageConfig, throwing on any detected inconsistency.
  *
  * Checks:
+ * - Config uses the single-profile keys for generation weights and policies
  * - `phonemes[]` contains every phoneme reachable through `phonemeMaps`
  * - `graphemes[]` contains every grapheme reachable through `graphemeMaps`
  * - All probability values in `generationWeights` are in [0, 100]
@@ -1774,6 +1825,7 @@ function validateUnstressedRootNuclei(config: LanguageConfig): void {
  * Call this during development or at startup to catch config errors early.
  */
 export function validateConfig(config: LanguageConfig): void {
+  rejectRemovedModeKeys(config);
   validateRootRepairs(config.rootRepairs);
 
   if (config.doubling?.medialOnset) validateMedialOnset(config.doubling.medialOnset);

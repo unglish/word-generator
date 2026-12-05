@@ -33,6 +33,7 @@ test('ordinary spelling targets count every within-word window from the KenLM vo
 test('each replicate consumes a continuous public-API RNG stream, reproducibly', () => {
   const first = [...sampleWords(options)];
   assert.deepEqual([...sampleWords(options)], first);
+  assert.deepEqual([...sampleWords({ ...options, mode: 'lexicon' })], first);
   const rand = createSeededRng(options.seed);
   for (const draw of first) assert.deepEqual(draw.word, generateWord({ morphology: false, rand, trace: false }));
   const nextSeed = [...sampleWords({ ...options, seed: 43 })];
@@ -42,7 +43,9 @@ test('each replicate consumes a continuous public-API RNG stream, reproducibly',
 
 test('replayed outliers retain their exact stream locations and full trace', () => {
   const words = [...sampleWords(options)];
-  const traced = traceWitnesses({ earlier: words[3], later: words[21], absent: undefined }, options);
+  const locations = { earlier: words[3], later: words[21], absent: undefined };
+  const traced = traceWitnesses(locations, options);
+  assert.deepEqual(traceWitnesses(locations, { ...options, mode: 'lexicon' }), traced);
   for (const key of ['earlier', 'later']) {
     const { trace, ...word } = traced[key].word;
     const { trace: untraced, ...expected } = words[traced[key].drawIndex].word;
@@ -51,6 +54,34 @@ test('replayed outliers retain their exact stream locations and full trace', () 
     assert.equal(untraced, undefined);
   }
   assert.equal(traced.absent, undefined);
+});
+
+test('sampling rejects explicit text mode before reading the sample options', () => {
+  const error = { name: 'RangeError', message: /Text mode was removed/ };
+  assert.throws(() => sampleWords({ ...options, mode: 'text' }), error);
+  assert.throws(() => sampleWords({
+    get mode() { return 'text'; },
+    get count() { assert.fail('Read the count for text mode'); },
+  }), error);
+});
+
+test('trace replay rejects explicit text mode before looking up witnesses', () => {
+  const error = { name: 'RangeError', message: /Text mode was removed/ };
+  const [earlier] = sampleWords(options);
+  assert.throws(() => traceWitnesses({ earlier }, { ...options, mode: 'text' }), error);
+  const textOptions = new Proxy(options, {
+    get(target, key, receiver) {
+      if (key === 'mode') return 'text';
+      return Reflect.get(target, key, receiver);
+    },
+  });
+  for (const locations of [
+    {},
+    { absent: undefined },
+    { get earlier() { assert.fail('Read a witness location for text mode'); } },
+  ]) {
+    assert.throws(() => traceWitnesses(locations, textOptions), error);
+  }
 });
 
 test('reject duplicate, aliased or invalid seed schedules and fractional sample sizes', () => {

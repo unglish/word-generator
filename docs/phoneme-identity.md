@@ -131,9 +131,8 @@ SHA-256 of each of its 20 decompressed word archives. The probe accepts a run on
 if its protocol, generator commit and generator source digest equal that
 manifest's and every archive decompresses to the pinned content. Pinning content
 rather than compressed bytes keeps the pin independent of the zlib build. The
-input can be the original archive or a regeneration of revision `3fd474d` under a
-later quality harness (see [quality baselines](quality-baselines.md)). The
-original observation was made with the [PR
+input can be the original archive or a capture of `3fd474d` with the archived
+`linguistic-quality-v1` protocol. The original observation was made with the [PR
 #307](https://github.com/unglish/word-generator/pull/307) evaluator
 (`ad7bf7980d18a9e4ed8084c5b3ea0b6f43ae24722db44b99f38a5da15c404007`). Earlier
 versions of the probe also required the current tree's quality harness to equal
@@ -141,13 +140,14 @@ that evaluator, which any harness change broke. Pinning the words makes that
 requirement unnecessary, because the observer reads words and none of the
 evaluator's metrics.
 
+Capture all 20 development streams, including the five text streams, then run
+the observer against that capture.
+[Replay the original v1 baseline](quality-baselines.md#replay-the-original-v1-baseline)
+
 ```sh
-git worktree add --detach /tmp/unglish-3fd474d 3fd474d
-npm run quality:capture -- --generator-root /tmp/unglish-3fd474d \
-  --id regen-original --cohort development --out /path/to/regen-original
 node --import tsx evaluation/quality/probes/phoneme-identity.ts \
-  --run /path/to/regen-original \
-  --out /new/path/identity-original.json
+  --run memory/quality-runs/regen-original-v1 \
+  --out memory/quality-runs/identity-original.json
 ```
 
 The committed `phoneme-identity-protocol.json` preregisters the measures. The

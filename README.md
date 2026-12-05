@@ -85,8 +85,11 @@ and traces. To replay an old text seed, run the version that generated it.
 To request a short root, use `syllableCount`. A prose application can store
 generated entries and decide how frequently to use each one.
 
-For a custom language config, move the values in the following table. A config
-built by spreading the current `englishConfig` already has the new shape.
+For a custom language config, move the lexicon values in the following table and
+remove the old mode-specific keys, including any `text` entries. Check custom
+overrides carried forward into a spread of the current `englishConfig`.
+`createGenerator` and `validateConfig` report a retired key even when its
+replacement is already present.
 
 | Previous setting | Setting for a single profile |
 | --- | --- |
@@ -97,9 +100,13 @@ built by spreading the current `englishConfig` already has the new shape.
 | `morphology.templateWeights.lexicon` | `morphology.templateWeights`, including `byRootSyllables` |
 | Each affix's `frequencyByMode?.lexicon ?? frequency` | `frequency` |
 
-Remove the `mode` field from `rootRepetition` and `unstressedRootNuclei`.
-Omit any policy that previously applied only to text. The public
-`GenerationMode` type has been removed.
+When an affix has no lexicon override, keep its existing `frequency`. If an
+onset or coda profile applied only to text, omit the corresponding
+`rootInitial` or `rootFinal` setting from the migrated config.
+
+For `rootRepetition` and `unstressedRootNuclei`, omit any policy that applied
+only to text. Keep policies that applied to lexicon generation and remove
+their `mode` field. The public `GenerationMode` type has been removed.
 
 ## RNG Control
 

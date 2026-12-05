@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { createGenerator } from "../index.js";
 import { englishConfig } from "./english.js";
 import {
   LanguageConfig,
@@ -385,6 +386,139 @@ describe("morphology config", () => {
 describe("validateConfig", () => {
   it("should pass for the English config", () => {
     expect(() => validateConfig(englishConfig)).not.toThrow();
+  });
+
+  describe("migration from generation modes", () => {
+    const morphology = englishConfig.morphology!;
+    const templateWeights = morphology.templateWeights;
+    const generationWeights = englishConfig.generationWeights;
+
+    it.each([
+      ["lexicon", "Move its value to morphology.templateWeights."],
+      ["text", "Remove it and use flat lexicon weights in morphology.templateWeights."],
+    ])("rejects stale %s template weights beside flat weights", (mode, migration) => {
+      const config = {
+        ...englishConfig,
+        morphology: {
+          ...morphology,
+          templateWeights: { ...templateWeights, [mode]: templateWeights },
+        },
+      };
+      expect(() => createGenerator(config)).toThrow(`morphology.templateWeights.${mode} was removed. ${migration}`);
+    });
+
+    it.each([
+      {
+        path: "morphology.templateWeights",
+        overrides: { morphology: { ...morphology, templateWeights: { lexicon: templateWeights } } },
+      },
+      {
+        path: "phonemeLengthWeights",
+        overrides: { phonemeLengthWeights: { lexicon: englishConfig.phonemeLengthWeights } },
+      },
+      {
+        path: "phonemeToSyllableWeights",
+        overrides: { phonemeToSyllableWeights: { lexicon: englishConfig.phonemeToSyllableWeights } },
+      },
+    ])("points JavaScript callers to the flat shape for $path", ({ path, overrides }) => {
+      const config = { ...englishConfig, ...overrides };
+      expect(() => Reflect.apply(createGenerator, undefined, [config])).toThrow(
+        `${path}.lexicon was removed. Move its value to ${path}.`,
+      );
+    });
+
+    it("rejects legacy prefix overrides until they are moved to frequency", () => {
+      const prefixes = morphology.prefixes.map((prefix) => ({
+        ...prefix,
+        frequencyByMode: { lexicon: prefix.written === "un" ? 100 : 0 },
+      }));
+      const config = {
+        ...englishConfig,
+        morphology: {
+          ...morphology,
+          prefixes,
+          templateWeights: { bare: 0, prefixed: 100, suffixed: 0, both: 0 },
+        },
+      };
+      expect(() => createGenerator(config)).toThrow(
+        "morphology.prefixes[0].frequencyByMode was removed. Set frequency to frequencyByMode?.lexicon ?? frequency, then remove frequencyByMode.",
+      );
+      const migrated = {
+        ...config,
+        morphology: {
+          ...config.morphology,
+          prefixes: prefixes.map(({ frequencyByMode, ...prefix }) => ({
+            ...prefix,
+            frequency: frequencyByMode.lexicon ?? prefix.frequency,
+          })),
+        },
+      };
+      const word = createGenerator(migrated).generateWord({ seed: 0, morphology: true });
+      expect(word.written.clean).toBe("untrenuse");
+    });
+
+    it("rejects a legacy suffix override even when morphology is disabled", () => {
+      const config = {
+        ...englishConfig,
+        morphology: {
+          ...morphology,
+          enabled: false,
+          suffixes: morphology.suffixes.map((suffix) => ({
+            ...suffix,
+            frequencyByMode: { text: 50 },
+          })),
+        },
+      };
+      expect(() => validateConfig(config)).toThrow("morphology.suffixes[0].frequencyByMode was removed");
+    });
+
+    it("rejects the old initial onset profile key beside the flat profile", () => {
+      const config = {
+        ...englishConfig,
+        generationWeights: {
+          ...generationWeights,
+          onsetLength: {
+            ...generationWeights.onsetLength,
+            rootInitialByMode: { lexicon: generationWeights.onsetLength.rootInitial },
+          },
+        },
+      };
+      expect(() => validateConfig(config)).toThrow(
+        "generationWeights.onsetLength.rootInitialByMode was removed. Move rootInitialByMode.lexicon to rootInitial",
+      );
+    });
+
+    it("rejects the old final coda profile key beside the flat profile", () => {
+      const config = {
+        ...englishConfig,
+        generationWeights: {
+          ...generationWeights,
+          codaLength: {
+            ...generationWeights.codaLength,
+            rootFinalByMode: { lexicon: generationWeights.codaLength.rootFinal },
+          },
+        },
+      };
+      expect(() => validateConfig(config)).toThrow(
+        "generationWeights.codaLength.rootFinalByMode was removed. Move rootFinalByMode.lexicon to rootFinal",
+      );
+    });
+
+    it.each(["rootRepetition", "unstressedRootNuclei"] as const)(
+      "gives separate migration directions for lexical and text-only %s policies",
+      (key) => {
+        const policy = englishConfig[key]!;
+        const lexical = { ...englishConfig, [key]: { ...policy, mode: "lexicon" } };
+        const text = { ...englishConfig, [key]: { ...policy, mode: "text" } };
+        expect(() => validateConfig(lexical)).toThrow(
+          `${key}.mode was removed. Remove the mode field from ${key}.`,
+        );
+        expect(() => validateConfig(text)).toThrow(
+          `${key}.mode was removed. Remove the text-only ${key} policy.`,
+        );
+        expect(() => validateConfig({ ...englishConfig, [key]: undefined })).not.toThrow();
+      },
+    );
   });
 
   it("should reject whole-word anchored spelling rules", () => {

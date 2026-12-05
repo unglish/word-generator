@@ -184,12 +184,16 @@ interface ResolvedGenerationOptions {
   options: WordGenerationOptions;
 }
 
+export function rejectTextMode(options: WordGenerationOptions & { mode?: unknown }): void {
+  if (options.mode === "text") {
+    throw new RangeError("Text mode was removed. Omit mode to generate lexicon words, or use the original generator version to replay text seeds.");
+  }
+}
+
 function resolveGenerationOptions(
   options: WordGenerationOptions,
 ): ResolvedGenerationOptions {
-  if ("mode" in options && options.mode === "text") {
-    throw new RangeError("Text mode was removed. Omit mode to generate lexicon words, or use the original generator version to replay text seeds.");
-  }
+  rejectTextMode(options);
   return {
     rand: resolveRng(options),
     syllableCount: resolveForcedSyllableCount(options),
