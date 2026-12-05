@@ -472,6 +472,15 @@ describe("validateConfig", () => {
       expect(() => validateConfig(config)).toThrow("morphology.suffixes[0].frequencyByMode was removed");
     });
 
+    it.each(["prefixes", "suffixes"] as const)("rejects retired %s weights supplied by a proxy", (key) => {
+      const [first, ...rest] = morphology[key];
+      const affix = new Proxy(first, {
+        get: (target, field, receiver) => field === "frequencyByMode" ? { lexicon: 0 } : Reflect.get(target, field, receiver),
+      });
+      const config = { ...englishConfig, morphology: { ...morphology, [key]: [affix, ...rest] } };
+      expect(() => createGenerator(config)).toThrow(`morphology.${key}[0].frequencyByMode was removed`);
+    });
+
     it("rejects the old initial onset profile key beside the flat profile", () => {
       const config = {
         ...englishConfig,

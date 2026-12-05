@@ -3,7 +3,7 @@ import { englishConfig, generateWords } from "../../src/index.js";
 import { LEGACY_ENGLISH_IDENTITIES } from "../../src/phonology/identity.js";
 import { CONSONANTS, VOWELS } from "../corpus/cmu.js";
 import { histogram } from "../corpus/joint.js";
-import { compareGenerated, countBoundaryChanges } from "../corpus/syllabified-generated.js";
+import { compareGenerated, countBoundaryChanges, selectReferenceProfile } from "../corpus/syllabified-generated.js";
 import { checkTextPin, phaseOneRows, verifyMappedRootPairs, X5_POPULATION } from "../corpus/syllabified-population.js";
 import {
   CMU_ROOT_SYLLABIFICATION_V1, configClusterLicense, inferSyllables, mapReferencePronunciation, nativePairs, onsetInventories, suppliedSyllables,
@@ -18,6 +18,20 @@ const inventories = onsetInventories(["", "R", "P R", "S T R"], [
   ["R", "IH1"], ["R", "OW1"], ["R", "IY1"],
 ].map(mapCmuTokens), license);
 const vowel = (sound: string, stress?: string) => ({ onset: [], nucleus: [{ sound }], coda: [], stress });
+
+describe("syllabified reference generation profiles", () => {
+  it.each([
+    { id: "lexicon-bare", morphology: false },
+    { id: "lexicon-default", morphology: true },
+  ])("accepts current and historical lexicon options and rejects text for $id", ({ id, morphology }) => {
+    const profile = { id, options: { morphology }, seeds: { development: [1, 2, 3, 4, 5], validation: [6, 7] } };
+    const historical = { ...profile, options: { morphology, mode: "lexicon" as const } };
+    expect(selectReferenceProfile([profile], id)).toEqual(profile);
+    expect(selectReferenceProfile([historical], id)).toEqual(historical);
+    expect(() => selectReferenceProfile([{ ...profile, options: { morphology, mode: "text" } }], id))
+      .toThrow(/Text mode was removed/);
+  });
+});
 
 describe("audited UCI root-pair parity", () => {
   const roots = [

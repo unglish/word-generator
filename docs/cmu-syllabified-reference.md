@@ -158,6 +158,9 @@ node --import tsx evaluation/corpus/syllabified-reference-cli.ts \
   --out /tmp/x5-trial --cohort trial
 ```
 
+The selected protocol profile must use lexicon generation. Omit `mode` in
+current protocols. Historical profiles may specify `mode: "lexicon"`.
+
 Use `--cohort confirmation` for the last two development streams or omit it
 for all five. `--words-per-seed 0` produces the mapped rows and constituent
 counts alone. Use a fresh output directory for each run. A completed directory
