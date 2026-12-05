@@ -1,0 +1,263 @@
+{
+  "equivalentControls": [
+    {
+      "profile": "lexicon-default",
+      "seed": 69212153,
+      "pairedKeys": 512,
+      "observedScheduled": 1
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 101601885,
+      "pairedKeys": 512,
+      "observedScheduled": 1
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 3921817393,
+      "pairedKeys": 512,
+      "observedScheduled": 1
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 3948943232,
+      "pairedKeys": 512,
+      "observedScheduled": 2
+    },
+    {
+      "profile": "lexicon-default",
+      "seed": 2089697863,
+      "pairedKeys": 512,
+      "observedScheduled": 1
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 2380207674,
+      "pairedKeys": 512,
+      "observedScheduled": 1
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 772709128,
+      "pairedKeys": 512,
+      "observedScheduled": 0
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 1304238451,
+      "pairedKeys": 512,
+      "observedScheduled": 0
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 1696751198,
+      "pairedKeys": 512,
+      "observedScheduled": 1
+    },
+    {
+      "profile": "lexicon-bare",
+      "seed": 1498885173,
+      "pairedKeys": 512,
+      "observedScheduled": 0
+    },
+    {
+      "profile": "text-default",
+      "seed": 4167471042,
+      "pairedKeys": 512,
+      "observedScheduled": 1
+    },
+    {
+      "profile": "text-default",
+      "seed": 2666001996,
+      "pairedKeys": 512,
+      "observedScheduled": 0
+    },
+    {
+      "profile": "text-default",
+      "seed": 3562318933,
+      "pairedKeys": 512,
+      "observedScheduled": 3
+    },
+    {
+      "profile": "text-default",
+      "seed": 1999736106,
+      "pairedKeys": 512,
+      "observedScheduled": 3
+    },
+    {
+      "profile": "text-default",
+      "seed": 1665836705,
+      "pairedKeys": 512,
+      "observedScheduled": 2
+    },
+    {
+      "profile": "text-bare",
+      "seed": 4167471042,
+      "pairedKeys": 512,
+      "observedScheduled": 2
+    },
+    {
+      "profile": "text-bare",
+      "seed": 2666001996,
+      "pairedKeys": 512,
+      "observedScheduled": 0
+    },
+    {
+      "profile": "text-bare",
+      "seed": 3562318933,
+      "pairedKeys": 512,
+      "observedScheduled": 4
+    },
+    {
+      "profile": "text-bare",
+      "seed": 1999736106,
+      "pairedKeys": 512,
+      "observedScheduled": 3
+    },
+    {
+      "profile": "text-bare",
+      "seed": 1665836705,
+      "pairedKeys": 512,
+      "observedScheduled": 2
+    }
+  ],
+  "combinedEquivalentTraceHash": "d848bcac1fc25c68428dd4e9db2d037b0bcfc68705d471dd8b9b03f03e793077",
+  "preopening": {
+    "status": "accepted",
+    "acceptedBy": "exact",
+    "attemptsExecuted": 5,
+    "selectedAttempt": 4,
+    "rejectedAttempts": 4,
+    "rejectionReasons": {
+      "phonemeTarget": 0,
+      "letterLength": 2,
+      "warmup": 3
+    },
+    "criteria": {
+      "maxAttempts": 20,
+      "warmupAttempts": 3,
+      "relaxedLetterPenalty": 0.5
+    },
+    "selected": {
+      "syllables": 1,
+      "phonemes": 2,
+      "letters": 4,
+      "score": {
+        "phonemeDistance": 0,
+        "letterPenalty": 0,
+        "total": 0
+      }
+    },
+    "proposedLengths": [
+      {
+        "syllables": 1,
+        "phonemes": 2,
+        "letters": 3,
+        "count": 2
+      },
+      {
+        "syllables": 1,
+        "phonemes": 2,
+        "letters": 2,
+        "count": 2
+      },
+      {
+        "syllables": 1,
+        "phonemes": 2,
+        "letters": 4,
+        "count": 1
+      }
+    ],
+    "prunedLengths": []
+  },
+  "scheduledProbe": {
+    "seed": 10,
+    "with": {
+      "status": "accepted",
+      "acceptedBy": "relaxed",
+      "attemptsExecuted": 6,
+      "selectedAttempt": 5,
+      "rejectedAttempts": 5,
+      "rejectionReasons": {
+        "phonemeTarget": 0,
+        "letterLength": 3,
+        "warmup": 3
+      },
+      "criteria": {
+        "maxAttempts": 20,
+        "warmupAttempts": 3,
+        "relaxedLetterPenalty": 0.5
+      },
+      "scheduledRelaxedAfter": 5,
+      "selected": {
+        "syllables": 1,
+        "phonemes": 2,
+        "letters": 2,
+        "score": {
+          "phonemeDistance": 0,
+          "letterPenalty": 1,
+          "total": 1
+        }
+      },
+      "proposedLengths": [
+        {
+          "syllables": 1,
+          "phonemes": 2,
+          "letters": 3,
+          "count": 2
+        },
+        {
+          "syllables": 1,
+          "phonemes": 2,
+          "letters": 2,
+          "count": 4
+        }
+      ],
+      "prunedLengths": []
+    },
+    "without": {
+      "status": "accepted",
+      "acceptedBy": "relaxed",
+      "attemptsExecuted": 7,
+      "selectedAttempt": 6,
+      "rejectedAttempts": 6,
+      "rejectionReasons": {
+        "phonemeTarget": 0,
+        "letterLength": 4,
+        "warmup": 3
+      },
+      "criteria": {
+        "maxAttempts": 20,
+        "warmupAttempts": 3,
+        "relaxedLetterPenalty": 0.5
+      },
+      "selected": {
+        "syllables": 1,
+        "phonemes": 2,
+        "letters": 3,
+        "score": {
+          "phonemeDistance": 0,
+          "letterPenalty": 0.5,
+          "total": 0.5
+        }
+      },
+      "proposedLengths": [
+        {
+          "syllables": 1,
+          "phonemes": 2,
+          "letters": 3,
+          "count": 3
+        },
+        {
+          "syllables": 1,
+          "phonemes": 2,
+          "letters": 2,
+          "count": 4
+        }
+      ],
+      "prunedLengths": []
+    },
+    "withWord": "la",
+    "withoutWord": "hai"
+  }
+}
