@@ -6,6 +6,83 @@ import { loadSoundFirstTables } from "./engines/sound-first-data.js";
 const config = { ...englishConfig, rootEngine: "sound-first" };
 const generator = createGenerator(config);
 
+const monosyllable = { mode: "text", syllableCount: 1, morphology: false, trace: true } as const;
+
+describe("sound-first root letter-length acceptance", () => {
+  it.each([
+    ["text", 1, 4, 3],
+    ["text", 1, 267, 7],
+    ["lexicon", 1, 2, 3],
+    ["lexicon", 1, 180, 7],
+    ["text", 6, 1, 14],
+    ["lexicon", 7, 4, 14],
+  ] as const)("accepts a %s root with %i syllables at seed %i on the first proposal", (mode, syllableCount, seed, letters) => {
+    const { trace } = generator.generateWord({ ...monosyllable, mode, syllableCount, seed });
+    expect(trace?.selection).toMatchObject({
+      acceptedBy: "relaxed",
+      attemptsExecuted: 1,
+      scheduledRelaxedAfter: 0,
+      selected: { syllables: syllableCount, letters, score: { phonemeDistance: 0, letterPenalty: 0.5 } },
+    });
+  });
+
+  it.each([
+    ["a spelling two letters above the preferred range", 107, 8, 5, "letterLength"],
+    ["a short spelling that misses the target phoneme count", 259, 3, 2, "phonemeTarget"],
+  ] as const)("passes over %s", (_, seed, letters, phonemes, reason) => {
+    const selection = generator.generateWord({ ...monosyllable, seed }).trace?.selection;
+    expect(selection?.proposedLengths).toContainEqual({ syllables: 1, letters, phonemes, count: 1 });
+    expect(selection?.rejectionReasons[reason]).toBeGreaterThan(0);
+    expect(selection?.attemptsExecuted).toBeGreaterThan(1);
+  });
+
+  it.each([["joint-rime-onset", 4], ["legacy-weighted", 2]] as const)(
+    "preserves the letter-length warmup for %s", (rootEngine, seed) => {
+      const other = createGenerator({ ...englishConfig, rootEngine });
+      const selection = other.generateWord({ ...monosyllable, seed }).trace?.selection;
+      expect(selection?.rejectionReasons.warmup).toBeGreaterThan(0);
+      expect(selection?.attemptsExecuted).toBeGreaterThan(1);
+    },
+  );
+
+  it("still opens the two-letter monosyllable exception on the sixth proposal", () => {
+    const selection = generator.generateWord({ ...monosyllable, seed: 1135 }).trace?.selection;
+    expect(selection).toMatchObject({
+      acceptedBy: "relaxed",
+      attemptsExecuted: 6,
+      scheduledRelaxedAfter: 5,
+      selected: { letters: 2, score: { phonemeDistance: 0, letterPenalty: 1 } },
+    });
+  });
+
+  it.each([
+    ["delays a length", { 1: { 3: 1 } }, 1],
+    ["clears the schedule", undefined, undefined],
+  ] as const)(
+    "passes over the first three-letter root when the caller %s", (_, letterLengthRelaxedAfter, opening) => {
+      const customized = createGenerator({
+        ...config,
+        syllableStructure: { ...config.syllableStructure, letterLengthRelaxedAfter },
+      });
+      const selection = customized.generateWord({ ...monosyllable, seed: 6 }).trace?.selection;
+      expect(selection?.attemptsExecuted).toBeGreaterThan(1);
+      expect(selection?.scheduledRelaxedAfter).toBe(opening);
+    },
+  );
+
+  it("uses a caller's preferred range for early acceptance", () => {
+    const customized = createGenerator({
+      ...config,
+      syllableStructure: { ...config.syllableStructure, letterLengthTargets: { 1: [2, 5, 6, 8] } },
+    });
+    const short = customized.generateWord({ ...monosyllable, seed: 4 }).trace?.selection;
+    expect(short?.rejectionReasons.letterLength).toBeGreaterThan(0);
+    expect(short?.attemptsExecuted).toBeGreaterThan(1);
+    const close = customized.generateWord({ ...monosyllable, seed: 2 }).trace?.selection;
+    expect(close).toMatchObject({ attemptsExecuted: 1, scheduledRelaxedAfter: 0, selected: { letters: 4 } });
+  });
+});
+
 describe("sound-first lexical roots", () => {
   it.each(["onset", "coda"] as const)("honors a single-phone medial %s ban at draw time", position => {
     const phone = position === "onset" ? "t" : "n";
@@ -95,11 +172,17 @@ describe("sound-first lexical roots", () => {
   });
 
   it("uses the fitted edge draws when a root has no medial boundary", () => {
-    const fitted = createGenerator(englishConfig);
+    const syllableStructure = {
+      ...englishConfig.syllableStructure,
+      letterLengthTargets: undefined,
+      letterLengthRelaxedAfter: undefined,
+    };
+    const fitted = createGenerator({ ...englishConfig, syllableStructure });
+    const soundFirst = createGenerator({ ...config, syllableStructure });
     for (let seed = 0; seed < 64; seed++) {
       const options = { seed, mode: "lexicon" as const, syllableCount: 1, morphology: false, trace: true };
       const baseline = fitted.generateWord(options);
-      const candidate = generator.generateWord(options);
+      const candidate = soundFirst.generateWord(options);
       expect(candidate.trace!.interludePlan!.interludeLengths).toEqual([]);
       expect(candidate.trace!.derivedBoundaries!.codaLengths).toEqual([]);
       expect(candidate.lexical).toEqual(baseline.lexical);
