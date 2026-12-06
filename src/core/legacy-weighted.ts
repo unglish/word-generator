@@ -1,4 +1,5 @@
 import type { GenerationWeights, RootRepetitionPolicy } from "../config/language.js";
+import { optionalSetting } from "../config/optional-setting.js";
 import type { ClusterContext, Phoneme, Syllable, SyllableShapePlan } from "../types.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
 import { isStop } from "../utils/phonemes.js";
@@ -493,7 +494,7 @@ export function legacyWeightedEngine(
   planner: ShapePlannerRuntime,
   rules: RootRules,
 ): SyllableRootEngine {
-  const profile = rt.generationWeights.codaLength.rootFinal;
+  const profile = optionalSetting(rt.generationWeights.codaLength, "rootFinal");
   const rootFinalCodas = profile && prepareRootFinalCodas(rt, profile.counts);
 
   return {

@@ -9,6 +9,7 @@ import {
   Syllable,
 } from "../types.js";
 import { type RNG, createSeededRng, createDefaultRng } from "../utils/random.js";
+import { optionalSetting } from "../config/optional-setting.js";
 import {
   LanguageConfig,
   validateConfig,
@@ -133,8 +134,8 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     },
     rootEdgePolicy: {
       ...lengthLimits,
-      rootInitial: config.generationWeights.onsetLength.rootInitial,
-      rootFinal: config.generationWeights.codaLength.rootFinal,
+      rootInitial: optionalSetting(config.generationWeights.onsetLength, "rootInitial"),
+      rootFinal: optionalSetting(config.generationWeights.codaLength, "rootFinal"),
       planGuardProbability: config.hiatusPolicy?.planGuardProbability,
     },
   };
@@ -516,7 +517,7 @@ function generateOneWord(
   { rand, syllableCount, options }: ResolvedGenerationOptions,
 ): Word {
   // Vowel reduction reads the pipeline's own repetition policy.
-  const rootRepetition = rt.config.rootRepetition;
+  const rootRepetition = optionalSetting(rt.config, "rootRepetition");
   const applyMorph = options.morphology ?? true;
   const enableTrace = options.trace ?? false;
   const morphConfig = applyMorph && rt.config.morphology?.enabled

@@ -7,6 +7,7 @@
  * config, and the pipeline never reads an engine config.
  */
 import type { SoundFirstConfig } from "./sound-first-engine.js";
+import { optionalSetting } from "../../config/optional-setting.js";
 import type { SoundFirstTables } from "./sound-first-data.js";
 import type { FittedEdgeConfig } from "./fitted-common.js";
 import {
@@ -46,8 +47,8 @@ export function rootPhonologyFromLanguage(config: LanguageConfig): RootPhonology
 function rootRulesFromLanguage(config: LanguageConfig): RootRulesConfig {
   return {
     repairs: config.rootRepairs ?? DEFAULT_ROOT_REPAIRS,
-    unstressedRootNuclei: config.unstressedRootNuclei,
-    rootRepetition: config.rootRepetition,
+    unstressedRootNuclei: optionalSetting(config, "unstressedRootNuclei"),
+    rootRepetition: optionalSetting(config, "rootRepetition"),
   };
 }
 
@@ -73,7 +74,7 @@ function fittedEdgeConfigFromLanguage(config: LanguageConfig): FittedEdgeConfig 
       codaLength,
       planGuardProbability: config.hiatusPolicy?.planGuardProbability,
     },
-    rootFinalCodas: codaLength.rootFinal?.counts,
+    rootFinalCodas: optionalSetting(codaLength, "rootFinal")?.counts,
     glideAfterOpenSyllable: config.hiatusPolicy?.postVowelGlideMultiplier !== 0,
     hiatusBridges: config.hiatusPolicy?.fallbackBridgeOnsets ?? defaultFallbackBridgeOnsets(),
   };

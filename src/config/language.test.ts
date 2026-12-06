@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { createGenerator } from "../index.js";
+import "../core/engines/sound-first.js";
 import { englishConfig } from "./english.js";
 import {
   LanguageConfig,
@@ -14,10 +15,10 @@ import { sonorityLevels } from "../elements/phonemes.js";
 import { withPhonemeWeights } from "../test-support/phoneme-weights.js";
 import { Phoneme } from "../types.js";
 
-function strictWeights<T extends object>(weights: T): T {
-  return new Proxy(weights, {
+function rejectUnknownReads<T extends object>(settings: T): T {
+  return new Proxy(settings, {
     get(target, property, receiver) {
-      if (!Reflect.has(target, property)) throw new Error(`Unknown weight key ${String(property)}`);
+      if (!Reflect.has(target, property)) throw new Error(`Unknown setting ${String(property)}`);
       return Reflect.get(target, property, receiver);
     },
   });
@@ -316,7 +317,7 @@ describe("LanguageConfig", () => {
           phonemeLengthWeights: [[7, 1]],
           phonemeToSyllableWeights: { 7: [[2, 1]] },
         };
-        const generator = createGenerator({ ...config, [key]: strictWeights(config[key]) });
+        const generator = createGenerator({ ...config, [key]: rejectUnknownReads(config[key]) });
         const word = generator.generateWord({ seed: 42, morphology: false, trace: true });
 
         expect(word.trace?.targetPhonemeCount).toBe(7);
@@ -385,7 +386,7 @@ describe("morphology config", () => {
   });
 
   it("generates with template weights that reject reads of unknown keys", () => {
-    const weights = strictWeights({ bare: 0, prefixed: 1, suffixed: 0, both: 0, byRootSyllables: {} });
+    const weights = rejectUnknownReads({ bare: 0, prefixed: 1, suffixed: 0, both: 0, byRootSyllables: {} });
     const generator = createGenerator({
       ...englishConfig,
       morphology: { ...englishConfig.morphology!, templateWeights: weights },
@@ -422,6 +423,31 @@ describe("validateConfig", () => {
   it("should pass for the English config", () => {
     expect(() => validateConfig(englishConfig)).not.toThrow();
   });
+
+  it.each(["legacy-weighted", "joint-rime-onset", "sound-first"])(
+    "generates with omitted root settings on %s when the config rejects unknown reads",
+    (rootEngine) => {
+      const onsetLength = { ...englishConfig.generationWeights.onsetLength };
+      const codaLength = { ...englishConfig.generationWeights.codaLength };
+      delete onsetLength.rootInitial;
+      delete codaLength.rootFinal;
+      const generationWeights = { ...englishConfig.generationWeights, onsetLength, codaLength };
+      const config = { ...englishConfig, rootEngine, generationWeights };
+      delete config.rootRepetition;
+      delete config.unstressedRootNuclei;
+
+      const strictConfig = rejectUnknownReads({
+        ...config,
+        generationWeights: {
+          ...generationWeights,
+          onsetLength: rejectUnknownReads(onsetLength),
+          codaLength: rejectUnknownReads(codaLength),
+        },
+      });
+      const options = { seed: 42, morphology: true, trace: true };
+      expect(createGenerator(strictConfig).generateWord(options)).toEqual(createGenerator(config).generateWord(options));
+    },
+  );
 
   describe("migration from generation modes", () => {
     const morphology = englishConfig.morphology!;

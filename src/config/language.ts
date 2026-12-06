@@ -4,6 +4,7 @@ import {
 } from "../utils/sonority.js";
 import { matchesPhoneme, type PhonemeSelector } from "../utils/phonemes.js";
 import { VOWEL_LETTERS } from "../utils/letters.js";
+import { optionalSetting } from "./optional-setting.js";
 import { isWithinLetterLengthBand, resolveLetterLengthBounds, ROOT_ATTEMPT_CRITERIA } from "../core/length-semantics.js";
 import {
   Phoneme,
@@ -1634,7 +1635,7 @@ export function expandClusterConstraintBans(
 }
 
 function validateRootRepetition(config: LanguageConfig): void {
-  const policy = config.rootRepetition;
+  const policy = optionalSetting(config, "rootRepetition");
   if (!policy) return;
 
   const minimum = policy.minimumNucleusSyllables ?? 3;
@@ -1747,7 +1748,7 @@ function validateMedialOnset(policy: MedialOnsetDoubling): void {
 }
 
 function validateUnstressedRootNuclei(config: LanguageConfig): void {
-  const policy = config.unstressedRootNuclei;
+  const policy = optionalSetting(config, "unstressedRootNuclei");
   if (!policy) return;
   for (const edge of ["initial", "final"] as const) {
     const seen = new Set<string>();
@@ -1788,7 +1789,7 @@ function rejectRemovedModeKeys(config: LanguageConfig): void {
   }
 
   for (const key of ["rootRepetition", "unstressedRootNuclei"] as const) {
-    const policy = config[key];
+    const policy = optionalSetting(config, key);
     if (!policy || typeof policy !== "object" || !("mode" in policy)) continue;
     const migration = policy.mode === "text"
       ? `Remove the text-only ${key} policy.`
@@ -2360,7 +2361,7 @@ export function validateConfig(config: LanguageConfig): void {
     }
   };
 
-  const finalCodaProfile = config.generationWeights.codaLength.rootFinal;
+  const finalCodaProfile = optionalSetting(config.generationWeights.codaLength, "rootFinal");
   if (finalCodaProfile) {
     const label = "generationWeights.codaLength.rootFinal";
     for (const [cluster, count] of Object.entries(finalCodaProfile.counts)) {
@@ -2391,7 +2392,7 @@ export function validateConfig(config: LanguageConfig): void {
     }
   }
 
-  const initialOnsetProfile = config.generationWeights.onsetLength.rootInitial;
+  const initialOnsetProfile = optionalSetting(config.generationWeights.onsetLength, "rootInitial");
   if (initialOnsetProfile) {
     const label = "generationWeights.onsetLength.rootInitial";
     for (const [syllables, byPhones] of Object.entries(initialOnsetProfile)) {
