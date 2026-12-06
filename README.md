@@ -99,9 +99,10 @@ overrides carried forward into a spread of the current `englishConfig`.
 | `morphology.templateWeights.lexicon` | `morphology.templateWeights`, including `byRootSyllables` |
 | Each affix's `frequencyByMode?.lexicon ?? frequency` | `frequency` |
 
-When an affix has no lexicon override, keep its existing `frequency`. If an
-onset or coda profile applied only to text, omit the corresponding
-`rootInitial` or `rootFinal` setting from the migrated config.
+Each prefix and suffix must have a finite `frequency` of zero or greater.
+When an affix has no lexicon override, keep its existing frequency if it meets
+that requirement. If an onset or coda profile applied only to text, omit the
+corresponding `rootInitial` or `rootFinal` setting from the migrated config.
 
 For `rootRepetition` and `unstressedRootNuclei`, omit any policy that applied
 only to text. Keep policies that applied to lexicon generation and remove
