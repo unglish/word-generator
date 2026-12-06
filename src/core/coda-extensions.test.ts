@@ -324,7 +324,7 @@ describe("legacy coda extensions preserve configured legality", () => {
     expect(generator.generateWord({ ...options, trace: true })).toEqual(traced);
   });
 
-  it("keeps root-stage codas duplicate-free with default morphology and root-only budgets", { timeout: 30_000 }, () => {
+  it("keeps root-stage codas duplicate-free with default morphology and root-only budgets", () => {
     const rand = createSeededRng(1);
     let affixed = 0;
     let rejections = 0;
