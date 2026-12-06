@@ -449,6 +449,47 @@ describe("validateConfig", () => {
     },
   );
 
+  it.each([[null], [false], [0], ["x"], [[]]])("rejects %j for an optional root setting before generating", (value) => {
+    const { onsetLength, codaLength } = englishConfig.generationWeights;
+    const malformed = [
+      { ...englishConfig, generationWeights: { ...englishConfig.generationWeights, onsetLength: { ...onsetLength, rootInitial: value } } },
+      { ...englishConfig, generationWeights: { ...englishConfig.generationWeights, codaLength: { ...codaLength, rootFinal: value } } },
+      { ...englishConfig, rootRepetition: value },
+      { ...englishConfig, unstressedRootNuclei: value },
+    ] as unknown as LanguageConfig[];
+    for (const config of malformed) {
+      expect(() => createGenerator(config)).toThrow(/must be an object or omitted/);
+    }
+  });
+
+  it.each(["legacy-weighted", "joint-rime-onset", "sound-first"])(
+    "uses root settings a config supplies through a get trap on %s",
+    (rootEngine) => {
+      const config = { ...englishConfig, rootEngine };
+      const { onsetLength, codaLength } = config.generationWeights;
+      const hideRootSettings = <T extends object>(settings: T, hidden: string[]): T => {
+        const target = { ...settings } as Record<string, unknown>;
+        for (const key of hidden) delete target[key];
+        return new Proxy(target, {
+          get: (t, key) => (hidden.includes(String(key)) ? Reflect.get(settings, key) : Reflect.get(t, key)),
+        }) as T;
+      };
+      const proxied = hideRootSettings({
+        ...config,
+        generationWeights: {
+          ...config.generationWeights,
+          onsetLength: hideRootSettings(onsetLength, ["rootInitial"]),
+          codaLength: hideRootSettings(codaLength, ["rootFinal"]),
+        },
+      }, ["rootRepetition", "unstressedRootNuclei"]);
+      expect("rootRepetition" in proxied).toBe(false);
+      for (const seed of [4, 42]) {
+        const options = { seed, morphology: true, trace: true };
+        expect(createGenerator(proxied).generateWord(options)).toEqual(createGenerator(config).generateWord(options));
+      }
+    },
+  );
+
   describe("migration from generation modes", () => {
     const morphology = englishConfig.morphology!;
     const templateWeights = morphology.templateWeights;

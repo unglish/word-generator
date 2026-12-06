@@ -4,7 +4,7 @@ import {
 } from "../utils/sonority.js";
 import { matchesPhoneme, type PhonemeSelector } from "../utils/phonemes.js";
 import { VOWEL_LETTERS } from "../utils/letters.js";
-import { optionalSetting } from "./optional-setting.js";
+import { assertOptionalObjectSetting, optionalSetting } from "./optional-setting.js";
 import { isWithinLetterLengthBand, resolveLetterLengthBounds, ROOT_ATTEMPT_CRITERIA } from "../core/length-semantics.js";
 import {
   Phoneme,
@@ -1822,8 +1822,17 @@ function rejectRemovedModeKeys(config: LanguageConfig): void {
  *
  * Call this during development or at startup to catch config errors early.
  */
+function validateOptionalRootSettings(config: LanguageConfig): void {
+  const { onsetLength, codaLength } = config.generationWeights;
+  assertOptionalObjectSetting(onsetLength, "rootInitial", "generationWeights.onsetLength.rootInitial");
+  assertOptionalObjectSetting(codaLength, "rootFinal", "generationWeights.codaLength.rootFinal");
+  assertOptionalObjectSetting(config, "rootRepetition", "rootRepetition");
+  assertOptionalObjectSetting(config, "unstressedRootNuclei", "unstressedRootNuclei");
+}
+
 export function validateConfig(config: LanguageConfig): void {
   rejectRemovedModeKeys(config);
+  validateOptionalRootSettings(config);
   validateRootRepairs(config.rootRepairs);
 
   if (config.doubling?.medialOnset) validateMedialOnset(config.doubling.medialOnset);
