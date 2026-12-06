@@ -4,16 +4,15 @@ import { copyFile, lstat, mkdir, readFile, readdir, realpath, stat, writeFile } 
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { pathToFileURL } from "node:url";
 import { createGunzip, createGzip, gunzipSync, gzipSync } from "node:zlib";
-import type * as GeneratorApi from "../../src/index.js";
+import { checkoutOptions, loadGenerator } from "./generator-checkout.js";
 import { git as runGit } from "./git.js";
 import { canonical, digest } from "./serialization.js";
 import type { SourceFile } from "./serialization.js";
 import { classifyWord, METRIC_DEFINITIONS, wordStrata } from "./metrics.js";
 import type { WordObservations, WordStrata } from "./metrics.js";
 import { distributionDistance } from "./distribution.js";
-import type { ArchivedProvenance, Artifact, Cohort, Draw, FidelityProbe, Manifest, MetricCounts, ProfileSummary, Protocol, RunEnvironment, RunSummary, SourceArchive, StratumSummary } from "./model.js";
+import type { ArchivedProtocol, ArchivedProvenance, Artifact, Cohort, Draw, FidelityProbe, Manifest, MetricCounts, ProfileSummary, RunEnvironment, RunSummary, SourceArchive, StratumSummary } from "./model.js";
 
 export async function collectFiles(root: string, directory: string, recursive = true): Promise<SourceFile[]> {
   const files: SourceFile[] = [];
@@ -39,7 +38,7 @@ async function captureSources(root: string, generatorRoot = root): Promise<Sourc
   };
 }
 
-export function validateProtocol(protocol: Protocol): void {
+export function validateProtocol(protocol: ArchivedProtocol): void {
   if (protocol.schemaVersion !== 1 || !protocol.id || !Number.isSafeInteger(protocol.wordsPerReplicate) || protocol.wordsPerReplicate < 1) {
     throw new Error("Invalid quality protocol version, ID, or sample size.");
   }
@@ -52,8 +51,12 @@ export function validateProtocol(protocol: Protocol): void {
   for (const profile of protocol.profiles) {
     if (!/^[a-z0-9-]+$/.test(profile.id) || ids.has(profile.id)) throw new Error("Profile IDs must be unique lowercase slugs.");
     ids.add(profile.id);
-    if (!["text", "lexicon"].includes(profile.options.mode ?? "") || typeof profile.options.morphology !== "boolean") {
-      throw new Error("Every profile must specify mode and morphology explicitly.");
+    if (typeof profile.options.morphology !== "boolean") {
+      throw new Error("Every profile must specify morphology explicitly.");
+    }
+    const mode = profile.options.mode;
+    if (mode !== undefined && mode !== "lexicon" && mode !== "text") {
+      throw new Error("Historical profile mode must be lexicon or text.");
     }
     const syllables = profile.options.syllableCount;
     if (syllables !== undefined && (!Number.isInteger(syllables) || syllables < 1 || syllables > 7)) {
@@ -116,7 +119,7 @@ export interface CaptureOptions {
   out: string;
   id: string;
   cohort: Cohort;
-  protocol: Protocol;
+  protocol: ArchivedProtocol;
   progress?: (message: string) => void;
   /**
    * Opt-in root engine id (#555 E3). When set, words are generated with
@@ -139,7 +142,8 @@ function currentEnvironment(packageFiles: SourceFile[]): RunEnvironment {
   };
 }
 
-type DrawSource = (profile: Protocol["profiles"][number], seed: number, file: string) => AsyncIterable<Draw>;
+type Profile = ArchivedProtocol["profiles"][number];
+type DrawSource = (profile: Profile, seed: number, file: string) => AsyncIterable<Draw>;
 
 /** Both live capture and archived rescoring pass every draw through this accumulator. */
 async function evaluateCorpus(
@@ -263,31 +267,7 @@ async function evaluateCorpus(
   return { summary, files };
 }
 
-type GeneratorModule = Pick<typeof GeneratorApi, "createSeededRng" | "generateWord"> & {
-  englishConfig: object;
-  createGenerator?: typeof GeneratorApi.createGenerator;
-};
-
-/** Load the public API of the checkout being measured, which may be another revision. */
-async function loadGenerator(generatorRoot: string): Promise<GeneratorModule> {
-  const api: unknown = await import(pathToFileURL(join(generatorRoot, "src/index.ts")).href);
-  const invalid = (name: string) => new Error(`Generator checkout ${generatorRoot} must export ${name} from src/index.ts.`);
-  if (typeof api !== "object" || api === null) throw invalid("a generator API");
-  if (!("createSeededRng" in api) || typeof api.createSeededRng !== "function") throw invalid("a createSeededRng function");
-  if (!("generateWord" in api) || typeof api.generateWord !== "function") throw invalid("a generateWord function");
-  if (!("englishConfig" in api) || typeof api.englishConfig !== "object" || api.englishConfig === null || Array.isArray(api.englishConfig)) {
-    throw invalid("an englishConfig object");
-  }
-  const module: GeneratorModule = {
-    createSeededRng: api.createSeededRng as GeneratorModule["createSeededRng"],
-    generateWord: api.generateWord as GeneratorModule["generateWord"],
-    englishConfig: api.englishConfig as object,
-  };
-  if ("createGenerator" in api && typeof api.createGenerator === "function") {
-    module.createGenerator = api.createGenerator as typeof GeneratorApi.createGenerator;
-  }
-  return module;
-}
+type GeneratorModule = Awaited<ReturnType<typeof loadGenerator>>;
 
 function wordGenerator(
   module: GeneratorModule,
@@ -297,21 +277,21 @@ function wordGenerator(
   if (!module.createGenerator) {
     throw new Error("Generator checkout must export createGenerator to capture a non-default root engine.");
   }
-  const config = { ...(module.englishConfig as object), rootEngine };
-  return module.createGenerator(config as Parameters<NonNullable<GeneratorModule["createGenerator"]>>[0]);
+  return module.createGenerator({ ...module.englishConfig, rootEngine });
 }
 
 function* generatedDraws(
   generator: GeneratorModule,
-  profile: Protocol["profiles"][number],
+  profile: Profile,
   seed: number,
   count: number,
   rootEngine?: string,
 ): Generator<Draw> {
   const rand = generator.createSeededRng(seed);
   const { generateWord } = wordGenerator(generator, rootEngine);
+  const options = checkoutOptions(generator, { ...profile.options, rand, trace: true });
   for (let drawIndex = 0; drawIndex < count; drawIndex++) {
-    yield { profile: profile.id, seed, drawIndex, word: generateWord({ ...profile.options, rand, trace: true }) };
+    yield { profile: profile.id, seed, drawIndex, word: generateWord(options) };
   }
 }
 
@@ -330,7 +310,7 @@ function trackedRunDirectories(root: string, directory: string): Set<string> {
 }
 
 /** Committed runs of the same protocol, cohort, and clean generator revision. */
-async function matchingCommittedRuns(root: string, directory: string, cohort: Cohort, protocol: Protocol, generator: Manifest["generator"]): Promise<CommittedRun[]> {
+async function matchingCommittedRuns(root: string, directory: string, cohort: Cohort, protocol: ArchivedProtocol, generator: Manifest["generator"]): Promise<CommittedRun[]> {
   if (generator.dirty) return [];
   const entries = await readdir(directory, { withFileTypes: true });
   const tracked = trackedRunDirectories(root, directory);
@@ -359,7 +339,7 @@ async function matchingCommittedRuns(root: string, directory: string, cohort: Co
  * Regenerate every stream's fixed review draws and require them to serialize exactly as
  * a committed run of the same revision recorded them. Refuses at the first divergence.
  */
-function probeFidelity(generator: GeneratorModule, protocol: Protocol, cohort: Cohort, run: CommittedRun): FidelityProbe {
+function probeFidelity(generator: GeneratorModule, protocol: ArchivedProtocol, cohort: Cohort, run: CommittedRun): FidelityProbe {
   const committed = new Map(run.reviewSamples.map(draw => [drawKey(draw), JSON.stringify(draw)]));
   const failure = `Fidelity probe failed against committed run ${run.manifest.id} (${basename(run.path)})`;
   for (const profile of protocol.profiles) {
@@ -392,8 +372,9 @@ export async function captureRun(options: CaptureOptions): Promise<RunSummary> {
   }
   const sources = await captureSources(root, generatorRoot);
   const generatorApi = await loadGenerator(generatorRoot);
+  for (const profile of protocol.profiles) checkoutOptions(generatorApi, profile.options);
   const effectiveConfig = rootEngine
-    ? { ...(generatorApi.englishConfig as object), rootEngine }
+    ? { ...generatorApi.englishConfig, rootEngine }
     : generatorApi.englishConfig;
   const generator: Manifest["generator"] = {
     commit: git("rev-parse", "HEAD"),

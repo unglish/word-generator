@@ -6,7 +6,6 @@
 import { generateWord } from '../dist/index.js';
 
 const SAMPLE_SIZE = 200_000;
-const MODE = 'lexicon';
 
 console.log(`Generating ${SAMPLE_SIZE} words for trigram + structural analysis...\n`);
 const start = Date.now();
@@ -46,7 +45,7 @@ let finalSWords = 0;
 let finalSTAfterT = 0;
 
 for (let i = 0; i < SAMPLE_SIZE; i++) {
-  const word = generateWord({ mode: MODE });
+  const word = generateWord();
   const written = word.written.clean.toLowerCase();
   const syllables = word.syllables;
   totalWords++;

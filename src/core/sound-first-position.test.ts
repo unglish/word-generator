@@ -20,7 +20,7 @@ function sampleBShare(syllableCount: number, hasInternalObservation: boolean) {
   const samples = 512;
   const counts = Array<number>(syllableCount - 1).fill(0);
   for (let seed = 0; seed < samples; seed++) {
-    const word = engine.generateWord({ seed, syllableCount, mode: "text", morphology: false, trace: true });
+    const word = engine.generateWord({ seed, syllableCount, morphology: false, trace: true });
     const drawn = word.trace!.stages.find(stage => stage.name === "engineDraws")!.after;
     counts.forEach((_, i) => {
       if (drawn[i + 1].onset[0] === "b") counts[i]++;
@@ -50,7 +50,7 @@ it("allocates the longer consonant group to the position supported by the corpus
     vi.spyOn(data, "loadSoundFirstTables").mockReturnValue({ auditedOnsets: new Set(["", "b", "d"]), transitions });
     const engine = createGenerator({ ...englishConfig, rootEngine: "sound-first" });
     return Array.from({ length: 512 }, (_, seed) => engine.generateWord({
-      seed, mode: "lexicon", morphology: false, syllableCount: 3, trace: true,
+      seed, morphology: false, syllableCount: 3, trace: true,
     }).trace!.interludePlan!.interludeLengths);
   }
   const final = plans(true);

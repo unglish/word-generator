@@ -39,7 +39,7 @@ function fixedRoot(options: { prefix?: Affix; suffix?: Affix; onset?: string; co
     clusterLimits: { maxOnset: 1, maxCoda: 1 },
     codaConstraints: { allowedFinal: [coda] },
     syllableStructure: { ...englishConfig.syllableStructure, maxOnsetLength: 1, maxCodaLength: 1, letterLengthTargets: undefined, letterLengthRelaxedAfter: undefined },
-    phonemeLengthWeights: { text: [[target, 1]], lexicon: [[target, 1]] },
+    phonemeLengthWeights: [[target, 1]],
     generationWeights: {
       ...englishConfig.generationWeights,
       onsetLength: { monosyllabic: one, followingNucleus: one, default: one, long: one },
@@ -58,7 +58,7 @@ function fixedRoot(options: { prefix?: Affix; suffix?: Affix; onset?: string; co
       morphophonemicPolicy: { preserveClusterLegality: false },
       prefixes: prefix ? [prefix] : [],
       suffixes: suffix ? [suffix] : [],
-      templateWeights: { text: weights, lexicon: weights },
+      templateWeights: weights,
     },
     doubling: undefined, silentE: undefined, spellingRules: [], gapSpellings: [],
     writtenFormConstraints: { ...englishConfig.writtenFormConstraints, policy: undefined, maxConsonantLetters: maxConsonants },

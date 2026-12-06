@@ -29,7 +29,7 @@ export interface LegacyWeightedConfig extends RootRulesConfig {
   /**
    * Onset/coda length weights for the shape planner, final-s and nasal+stop
    * extension chances, boundary drop chances, and audited root-final codas
-   * (`codaLength.rootFinalByMode`).
+   * (`codaLength.rootFinal`).
    */
   generationWeights: LegacyGenerationWeights;
   /** Cluster weight multipliers used while selecting segments. */

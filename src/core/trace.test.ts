@@ -96,13 +96,11 @@ describe("trace pipeline", () => {
       seed: 85,
       trace: true,
       morphology: true,
-      mode: "lexicon",
     });
     const second = generateWord({
       seed: 85,
       trace: true,
       morphology: true,
-      mode: "lexicon",
     });
 
     expect(first.trace?.targetPhonemeCount).toBe(
@@ -207,7 +205,6 @@ describe("trace pipeline", () => {
       const word = generator.generateWord({
         seed,
         syllableCount: 4,
-        mode: "text",
         trace: true,
         morphology: false,
       });
@@ -246,7 +243,6 @@ describe("trace pipeline", () => {
         seed: s,
         trace: true,
         morphology: false,
-        mode: "text",
         syllableCount: 4,
       });
       for (const event of w.trace!.structural) {
@@ -274,41 +270,6 @@ describe("trace pipeline", () => {
 
     expect(sawSsp).toBe(true);
     expect(sawRising).toBe(true);
-  });
-
-  it("traces final-s extension in the legacy engine", () => {
-    const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
-    let found = false;
-    for (let s = 0; s < 500; s++) {
-      const w = generateWord({ seed: s, trace: true, morphology: false, mode: "text" });
-      const finalS = w.trace!.structural.filter(byEvent("finalS"));
-      if (finalS.length > 0) {
-        expect(finalS[0].probability).toBeGreaterThanOrEqual(0);
-        if (finalS[0].clusterWeightApplied) {
-          expect(typeof finalS[0].clusterWeight).toBe("number");
-        }
-        found = true;
-        break;
-      }
-    }
-    expect(found).toBe(true);
-  });
-
-  it("traces nasal+stop extension in the legacy engine", () => {
-    const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
-    let found = false;
-    for (let s = 0; s < 2000; s++) {
-      const w = generateWord({ seed: s, trace: true, morphology: false, mode: "text" });
-      const ext = w.trace!.structural.filter(byEvent("nasalStopExtension"));
-      if (ext.length > 0) {
-        expect(typeof ext[0].nasal).toBe("string");
-        expect(typeof ext[0].appendedStop).toBe("string");
-        expect(typeof ext[0].probability).toBe("number");
-        found = true;
-        break;
-      }
-    }
-    expect(found).toBe(true);
   });
 
   it("vowel-hiatus fallback trace entries use typed payload", () => {
@@ -429,7 +390,6 @@ describe("trace pipeline", () => {
         seed,
         trace: true,
         morphology: false,
-        mode: "lexicon",
       }),
     );
     const baselineTransitions = countGlideTransitions((seed) =>
@@ -437,7 +397,6 @@ describe("trace pipeline", () => {
         seed,
         trace: true,
         morphology: false,
-        mode: "lexicon",
       }),
     );
 
@@ -462,7 +421,6 @@ describe("trace pipeline", () => {
         seed: s,
         trace: true,
         morphology: false,
-        mode: "lexicon",
         syllableCount: 3,
       });
       const events = w.trace!.structural.filter(byEvent("vowelHiatusFallback"));
@@ -485,7 +443,6 @@ describe("trace pipeline", () => {
         seed: s,
         trace: true,
         morphology: true,
-        mode: "lexicon",
       });
       const stage = w.trace!.stages.find(
         (st) => st.name === "generateSyllables",
@@ -563,7 +520,6 @@ describe("trace stages", () => {
       "repairStressedNuclei",
       "repairNucleusWordPositions",
     ];
-    // Default lexicon mode alternates unstressed nuclei only in a polysyllabic root.
     const alternation = ["alternateUnstressedRootNuclei"];
     const affixStages = ["assembleMorphology", "repairFinalStressedNuclei"];
     const surfaceStages = ["generateWrittenForm", "generatePronunciation"];

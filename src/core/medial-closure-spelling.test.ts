@@ -8,7 +8,7 @@ import type { Word } from "../types.js";
 import { scoreLetterLength } from "./length-semantics.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 
-const options = { mode: "lexicon", syllableCount: 2, morphology: false } as const;
+const options = { syllableCount: 2, morphology: false } as const;
 const rule = "medialClosureSpelling";
 const doubling = englishConfig.doubling!;
 const medialOnset = doubling.medialOnset!;
@@ -115,7 +115,7 @@ describe("medial closure spelling after root selection", () => {
       choice.position === "onset" && choice.syllableIndex === 1 && choice.phoneme === "k" &&
       choice.doubling?.reason === "roll-failed"), {
       generator: control, property: "a medial k whose selection-time roll failed", firstSeed: 1_901, limit: 3_000,
-      options: { mode: "lexicon", morphology: false },
+      options: { morphology: false },
     });
     const choice = before.word.trace!.graphemeSelections.find(entry =>
       entry.position === "onset" && entry.syllableIndex === 1 && entry.phoneme === "k")!;
@@ -253,7 +253,7 @@ describe("medial closure spelling after root selection", () => {
   });
 
   it("reserves the doubling introduced by attaching a vowel suffix", () => {
-    const input = { mode: "lexicon", seed: 16_329, morphology: true, trace: true } as const;
+    const input = { seed: 16_329, morphology: true, trace: true } as const;
     const expanded = quotaFixture("tʃ", 2).generateWord(input);
     const normal = quotaFixture("tʃ", 1).generateWord(input);
     const parts = expanded.trace!.morphology!.realization!.emittedParts!;

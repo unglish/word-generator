@@ -19,8 +19,8 @@ export const rootConfig = {
   })),
   features: Object.fromEntries(phonemes.map(({ sound, voiced, mannerOfArticulation, placeOfArticulation }) =>
     [sound, { voiced, manner: mannerOfArticulation, place: placeOfArticulation }])),
-  templateWeights: morphology.templateWeights.lexicon,
-  phoneWeights: phonemeLengthWeights.lexicon,
-  syllableWeightsByPhones: phonemeToSyllableWeights.lexicon,
+  templateWeights: morphology.templateWeights,
+  phoneWeights: phonemeLengthWeights,
+  syllableWeightsByPhones: phonemeToSyllableWeights,
   attestedCodas: clusterLimits?.attestedCodas ?? [],
 };

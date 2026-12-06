@@ -590,8 +590,19 @@ python3 evaluation/corpus/stage-reference-test.py
 
 The review tests check the generated files and their inputs against the
 [pinned digests](../evaluation/corpus/stage-reference-pins.json). To reproduce
-the empirical transitions, clone the archived `transition-generator.bundle`
-and pass its checkout to `node --import tsx evaluation/corpus/sample-stage-transitions.ts`.
+the empirical transitions, extract the generator bundle from `archive/pr-502`.
+
+```sh
+git show archive/pr-502:evaluation/experiments/491-stage-reference/review-fixes/transition-generator.bundle \
+  > /tmp/transition-generator.bundle
+git clone --branch transition-snapshot /tmp/transition-generator.bundle /tmp/transition-generator
+node --import tsx evaluation/corpus/sample-stage-transitions.ts /tmp/transition-generator \
+  > /tmp/stage-transitions.json
+cmp evaluation/corpus/stage-transitions.json /tmp/stage-transitions.json
+```
+
+The sampler uses the checkout's lexicon length weights and requests lexicon
+mode when the checkout's config still has separate mode tables.
 
 ### Nuclei by stress
 

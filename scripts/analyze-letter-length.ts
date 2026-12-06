@@ -1,5 +1,5 @@
 /**
- * Analyze letter-length distribution: CMU dictionary vs generated (lexicon mode).
+ * Compare letter lengths in the CMU dictionary with generated words.
  * Uses pre-computed baseline from data/cmu/cmu-length-baseline.json.
  * Shows overall distribution and per-syllable-count breakdown with current
  * letterLengthTargets overlaid.
@@ -22,7 +22,7 @@ const genByLen: Record<number, number> = {};
 const genBySylLen: Record<number, Record<number, number>> = {};
 
 for (let i = 0; i < SAMPLE; i++) {
-  const w = generateWord({ seed: i, mode: "lexicon" });
+  const w = generateWord({ seed: i });
   const sylCount = w.syllables.length;
   const len = w.written.clean.length;
 

@@ -38,7 +38,7 @@ describe("sound-owned medial closure quota", () => {
         { phoneme: "tʃ", from: ["ch"], probability: { two: 100, three: 100, longer: 100 } },
       ] },
     } } });
-    const result = profile.generateWord({ seed, mode: "lexicon", morphology: false, trace: true });
+    const result = profile.generateWord({ seed, morphology: false, trace: true });
     expect(result.trace!.graphemeSelections.at(-1)).toMatchObject({ phoneme: sound, selected: final, emitted: final });
     expect(result.trace!.graphemeSelections.find(choice => choice.phoneme === "k")?.letterRespelled)
       .toEqual({ form: "ck", rule: "medialClosureSpelling" });
@@ -54,7 +54,7 @@ describe("sound-owned medial closure quota", () => {
       forms: [{ phoneme: "m", from: ["m"], to: "mn", probability: { two: chance, three: chance, longer: chance },
         beforeVowelLetters: ["e"] }],
     } }].map(medialOnset => createGenerator({ ...englishConfig, doubling: { ...doubling, realizations: forms, medialOnset } }));
-    const input = { mode: "lexicon", morphology: false, syllableCount: 2, seed: 149, trace: true } as const;
+    const input = { morphology: false, syllableCount: 2, seed: 149, trace: true } as const;
     const [control, withClosure] = generators.map(generator => generator.generateWord(input));
     expect(control.written.clean).toBe("stemur");
     expect(withClosure).toEqual(control);

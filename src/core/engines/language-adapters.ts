@@ -7,6 +7,7 @@
  * config, and the pipeline never reads an engine config.
  */
 import type { SoundFirstConfig } from "./sound-first-engine.js";
+import { optionalSetting } from "../../config/optional-setting.js";
 import type { SoundFirstTables } from "./sound-first-data.js";
 import type { FittedEdgeConfig } from "./fitted-common.js";
 import {
@@ -14,7 +15,6 @@ import {
   defaultFallbackBridgeOnsets,
   type LanguageConfig,
 } from "../../config/language.js";
-import type { GenerationMode } from "../../types.js";
 import { buildClusterHardBans, type RootPhonotactics } from "../phonotactic-tables.js";
 import { buildRootPhonology, type RootPhonology, type RootRulesConfig } from "../root-engine.js";
 import { loadFittedEngineTables } from "./fitted-data.js";
@@ -47,8 +47,8 @@ export function rootPhonologyFromLanguage(config: LanguageConfig): RootPhonology
 function rootRulesFromLanguage(config: LanguageConfig): RootRulesConfig {
   return {
     repairs: config.rootRepairs ?? DEFAULT_ROOT_REPAIRS,
-    unstressedRootNuclei: config.unstressedRootNuclei,
-    rootRepetition: config.rootRepetition,
+    unstressedRootNuclei: optionalSetting(config, "unstressedRootNuclei"),
+    rootRepetition: optionalSetting(config, "rootRepetition"),
   };
 }
 
@@ -66,10 +66,6 @@ export function legacyWeightedConfigFromLanguage(config: LanguageConfig): Legacy
 /** Root rules and fitted English edge distributions used by both English sampling strategies. */
 function fittedEdgeConfigFromLanguage(config: LanguageConfig): FittedEdgeConfig {
   const { onsetLength, codaLength } = config.generationWeights;
-  const rootFinalCodas: Partial<Record<GenerationMode, Readonly<Record<string, number>>>> = {};
-  for (const [mode, profile] of Object.entries(codaLength.rootFinalByMode ?? {})) {
-    if (profile) rootFinalCodas[mode as GenerationMode] = profile.counts;
-  }
   return {
     ...rootRulesFromLanguage(config),
     model: loadFittedEngineTables(),
@@ -78,7 +74,7 @@ function fittedEdgeConfigFromLanguage(config: LanguageConfig): FittedEdgeConfig 
       codaLength,
       planGuardProbability: config.hiatusPolicy?.planGuardProbability,
     },
-    rootFinalCodas,
+    rootFinalCodas: optionalSetting(codaLength, "rootFinal")?.counts,
     glideAfterOpenSyllable: config.hiatusPolicy?.postVowelGlideMultiplier !== 0,
     hiatusBridges: config.hiatusPolicy?.fallbackBridgeOnsets ?? defaultFallbackBridgeOnsets(),
   };

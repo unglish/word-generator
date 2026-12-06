@@ -37,7 +37,7 @@ let totalTrigrams = 0;
 
 // Also track k-adjacent for comparison
 for (let i = 0; i < SAMPLE_SIZE; i++) {
-  const w = generateWord({ mode: 'lexicon' }).written.clean.toLowerCase();
+  const w = generateWord().written.clean.toLowerCase();
   for (let j = 0; j < w.length - 1; j++) {
     const bg = w.slice(j, j + 2);
     if (bg.includes('c') || bg.includes('k')) {

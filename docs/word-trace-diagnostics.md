@@ -12,7 +12,7 @@ Without trace evidence, root-cause claims are guesswork.
 ```ts
 import { generateWord } from "@unglish/word-generator";
 
-const word = generateWord({ mode: "lexicon", trace: true, seed: 42 });
+const word = generateWord({ trace: true, seed: 42 });
 console.log(word.trace);
 ```
 

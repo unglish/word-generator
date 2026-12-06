@@ -9,14 +9,14 @@ const { generationWeights } = englishConfig;
 function generator(onsetLength: GenerationWeights["onsetLength"]) {
   return createGenerator({
     ...englishConfig,
-    phonemeLengthWeights: { ...englishConfig.phonemeLengthWeights, lexicon: [[7, 1]] },
-    phonemeToSyllableWeights: { ...englishConfig.phonemeToSyllableWeights, lexicon: { 7: [[2, 1]] } },
+    phonemeLengthWeights: [[7, 1]],
+    phonemeToSyllableWeights: { 7: [[2, 1]] },
     generationWeights: {
       ...generationWeights,
       onsetLength,
       codaLength: {
         ...generationWeights.codaLength,
-        rootFinalByMode: { lexicon: { counts: { "n,t": 1 }, lengths: { 2: { 7: [[0, 1], [2, 1]] } } } },
+        rootFinal: { counts: { "n,t": 1 }, lengths: { 2: { 7: [[0, 1], [2, 1]] } } },
       },
     },
   });
@@ -26,12 +26,12 @@ describe("root-initial onset lengths", () => {
   it("locks eligible root edges and reserves a consonant for the medial boundary", () => {
     const gen = generator({
       ...generationWeights.onsetLength,
-      rootInitialByMode: { lexicon: { 2: { 7: { 0: [[0, 1]], 2: [[2, 1], [3, 1000]] } } } },
+      rootInitial: { 2: { 7: { 0: [[0, 1]], 2: [[2, 1], [3, 1000]] } } },
     });
 
     const edges = new Set<string>();
     for (let seed = 0; seed < 30; seed++) {
-      const word = gen.generateWord({ seed, mode: "lexicon", morphology: false, trace: true });
+      const word = gen.generateWord({ seed, morphology: false, trace: true });
       const plans = word.trace!.syllablePlans!;
       expect(plans).toHaveLength(2);
       expect(plans.reduce((phones, { onsetLength, codaLength }) => phones + onsetLength + codaLength + 1, 0))
@@ -44,7 +44,7 @@ describe("root-initial onset lengths", () => {
   it("rejects an onset weight that exceeds its joint consonant budget", () => {
     expect(() => generator({
       ...generationWeights.onsetLength,
-      rootInitialByMode: { lexicon: { 2: { 7: { 2: [[4, 1]] } } } },
+      rootInitial: { 2: { 7: { 2: [[4, 1]] } } },
     })).toThrow(/invalid onset length or count/);
   });
 
@@ -53,7 +53,7 @@ describe("root-initial onset lengths", () => {
     const counts: Record<number, Record<string, number>> = { 2: {}, 3: {} };
     const rand = createSeededRng(101601885);
     for (let i = 0; i < 10_000; i++) {
-      const { lexical } = generateWord({ rand, mode: "lexicon" });
+      const { lexical } = generateWord({ rand });
       const root = lexical!.root;
       const row = counts[root.length];
       if (!row) continue;

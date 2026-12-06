@@ -56,7 +56,7 @@ function extensionGenerator(fixture: Fixture) {
       },
     },
     syllableStructure: { ...englishConfig.syllableStructure, maxOnsetLength: 0, maxCodaLength: maxCoda, letterLengthTargets: undefined, letterLengthRelaxedAfter: undefined },
-    phonemeLengthWeights: { text: [[target, 1]], lexicon: [[target, 1]] },
+    phonemeLengthWeights: [[target, 1]],
     generationWeights: {
       ...englishConfig.generationWeights,
       onsetLength: { monosyllabic: emptyOnset, followingNucleus: emptyOnset, default: emptyOnset, long: emptyOnset },
@@ -98,7 +98,7 @@ describe("audited lexicon root-final codas", () => {
         ...englishConfig.generationWeights,
         codaLength: {
           ...englishConfig.generationWeights.codaLength,
-          rootFinalByMode: { lexicon: { counts: { "not-a-phone": 1 }, lengths: {} } },
+          rootFinal: { counts: { "not-a-phone": 1 }, lengths: {} },
         },
       },
     })).toThrow("contains unknown phoneme \"not-a-phone\"");
@@ -110,29 +110,27 @@ describe("audited lexicon root-final codas", () => {
       ...englishConfig,
       // This fixture restricts the weighted engine’s audited draw pool.
       rootEngine: "legacy-weighted",
-      phonemeLengthWeights: { ...englishConfig.phonemeLengthWeights, lexicon: [[3, 1]] },
-      phonemeToSyllableWeights: { ...englishConfig.phonemeToSyllableWeights, lexicon: { 3: [[1, 1]] } },
+      phonemeLengthWeights: [[3, 1]],
+      phonemeToSyllableWeights: { 3: [[1, 1]] },
       invalidClusters: { ...englishConfig.invalidClusters, coda: ["nt"] },
       generationWeights: {
         ...englishConfig.generationWeights,
         codaLength: {
           ...englishConfig.generationWeights.codaLength,
-          rootFinalByMode: {
-            lexicon: { counts: { "b,z": 100, "g,z": 100, "n,t": 100, "m,l": 100, "k,t": 1 }, lengths: two },
-          },
+          rootFinal: { counts: { "b,z": 100, "g,z": 100, "n,t": 100, "m,l": 100, "k,t": 1 }, lengths: two },
         },
       },
     };
     const generator = createGenerator(config);
     for (let seed = 0; seed < 60; seed++) {
-      const word = generator.generateWord({ seed, mode: "lexicon", morphology: false });
+      const word = generator.generateWord({ seed, morphology: false });
       expect(word.syllables[0].coda.map(phone => phone.sound)).toEqual(["k", "t"]);
     }
   });
 
   it.each([false, true])("uses only audited multi-codas with morphology=%s", morphology => {
     const attested = new Set(Object.keys(lexiconReference.finalCodaCounts));
-    const words = generateWords(10_000, { seed: 491, morphology, trace: true, mode: "lexicon" });
+    const words = generateWords(10_000, { seed: 491, morphology, trace: true });
     let clusters = 0;
     let consonantSibilants = 0;
     for (const word of words) {
@@ -158,7 +156,14 @@ describe("audited lexicon root-final codas", () => {
 });
 
 describe("legacy coda extensions preserve configured legality", () => {
-  const legacy = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
+  const legacy = createGenerator({
+    ...englishConfig,
+    rootEngine: "legacy-weighted",
+    generationWeights: {
+      ...englishConfig.generationWeights,
+      codaLength: { ...englishConfig.generationWeights.codaLength, rootFinal: undefined },
+    },
+  });
   it("rejects /s/ → /ss/ even with a 100% final-s probability", () => {
     const word = wordFor({ coda: ["s"], clusters: [["s", "s"]], finalS: 100 });
     expect(word.syllables[0].coda.map(phoneme => phoneme.sound)).toEqual(["s"]);
@@ -216,9 +221,14 @@ describe("legacy coda extensions preserve configured legality", () => {
   });
 
   it("preserves separated /s/ repetitions in attested /kst/ → /ksts/", () => {
-    const word = wordFor({ coda: ["k", "s", "t"], clusters: [["k", "s", "t"], ["k", "s", "t", "s"]], finalS: 100 });
+    const word = wordFor({
+      coda: ["k", "s", "t"], clusters: [["k", "s", "t"], ["k", "s", "t", "s"]],
+      finalS: 50, clusterWeights: { "k,s,t,s": 2 },
+    });
     expect(word.syllables[0].coda.map(phoneme => phoneme.sound)).toEqual(["k", "s", "t", "s"]);
-    expect(word.trace!.structural.some(event => event.event === "finalS")).toBe(true);
+    expect(word.trace!.structural).toContainEqual({
+      event: "finalS", syllableIndex: 0, probability: 100, clusterWeightApplied: true, clusterWeight: 2,
+    });
   });
 
 
@@ -285,7 +295,7 @@ describe("legacy coda extensions preserve configured legality", () => {
     const word = wordFor({ coda: ["n"], clusters: [["n", "d"]], extraSounds: ["d"], maxCoda: 2, targetPhonemes: 2, nasalStopExtension: 100 });
     expect(word.syllables[0].coda.map(phoneme => phoneme.sound)).toEqual(["n", "d"]);
     expect(word.trace!.structural).toContainEqual(expect.objectContaining({
-      event: "nasalStopExtension", nasal: "n", appendedStop: "d",
+      event: "nasalStopExtension", syllableIndex: 0, nasal: "n", appendedStop: "d", probability: 100,
     }));
   });
 
@@ -314,12 +324,12 @@ describe("legacy coda extensions preserve configured legality", () => {
     expect(generator.generateWord({ ...options, trace: true })).toEqual(traced);
   });
 
-  it("keeps root-stage codas duplicate-free with default morphology and root-only budgets", { timeout: 30_000 }, () => {
+  it("keeps root-stage codas duplicate-free with default morphology and root-only budgets", () => {
     const rand = createSeededRng(1);
     let affixed = 0;
     let rejections = 0;
     for (let i = 0; i < 30_000; i++) {
-      const word = legacy.generateWord({ rand, mode: "text", trace: true });
+      const word = legacy.generateWord({ rand, trace: true });
       const generated = word.trace!.stages.find(stage => stage.name === "generateSyllables")!;
       for (const syllable of generated.after) {
         for (let i = 1; i < syllable.coda.length; i++) expect(syllable.coda[i]).not.toBe(syllable.coda[i - 1]);
@@ -331,12 +341,12 @@ describe("legacy coda extensions preserve configured legality", () => {
     expect(rejections).toBeGreaterThan(0);
   });
 
-  it("produces no adjacent duplicate coda phones in a 20,000-word bare text stream", { timeout: 30_000 }, () => {
+  it("produces no adjacent duplicate coda phones in a 20,000-word bare stream", { timeout: 30_000 }, () => {
     const rand = createSeededRng(20260926);
     let extensions = 0;
     let rejectedRepeats = 0;
     for (let i = 0; i < 20_000; i++) {
-      const word = legacy.generateWord({ rand, morphology: false, trace: true, mode: "text" });
+      const word = legacy.generateWord({ rand, morphology: false, trace: true });
       for (const syllable of word.syllables) {
         for (let i = 1; i < syllable.coda.length; i++) expect(syllable.coda[i].sound).not.toBe(syllable.coda[i - 1].sound);
       }

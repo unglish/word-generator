@@ -1,15 +1,14 @@
 # Base-spelling provenance (Q02a / Q13 foundation)
 
-`generateWord({ seed: 2643, morphology: true, trace: true })` still produces
-`bunhtreern`. Its `/θ/` selected `th`, and the raw consonant-letter cap deleted the
-`t`. `trace.baseSpelling` now identifies that exact source cell and edit. This is
-an additive diagnostic and representation change: it does not repair the clipped
-spelling or change the generated words, probabilities, or RNG calls.
+At commit `2dc31a68`, seed 2643 produces `bunhtreern` with morphology and
+tracing enabled. Its `/θ/` selected `th`, and the raw consonant-letter cap deleted
+the `t`. `trace.baseSpelling` identifies that exact source cell and edit. The
+ledger adds diagnostics while preserving the generated words, probabilities,
+and RNG calls.
 
 This document describes the version-1 ledger written by the legacy repairs
-(`writtenFormConstraints.policy` omitted). English now uses `preserve-phones`,
-whose version-2 contract is documented in [spelling-coverage-policy.md](./spelling-coverage-policy.md),
-so the example above reproduces only with the policy unset.
+(`writtenFormConstraints.policy` omitted). Current English uses
+`preserve-phones`. [Version-2 spelling coverage policy](./spelling-coverage-policy.md)
 
 ## Contract and boundary
 
@@ -105,6 +104,8 @@ Subsequent independent changes must address sound coverage and licensed spelling
    boundaries by slicing planned affix lengths or infer ownership across root
    transformations.
 
-Known witnesses remain unchanged: seed 1104 `cack` /sæk/, seed 661 `spam` /speɪm/,
-and seed 2643 `bunhtreern` with clipped `/θ/`. All three require
-`{ mode: "lexicon", morphology: true, trace: true }`, with no forced syllable count.
+Commit `2dc31a68` produces `cack` /sæk/ at seed 1104, `spam` /speɪm/ at
+seed 661, and `bunhtreern` with clipped `/θ/` at seed 2643. To replay these
+witnesses, check out that commit and call `generateWord` with the seed and
+`{ mode: "lexicon", morphology: true, trace: true }`. Leave the syllable count
+unset.

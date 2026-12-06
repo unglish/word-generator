@@ -28,8 +28,8 @@ function fixedRime(nucleus: string, codas: string[], banned: NonNullable<Languag
     gapSpellings: [],
     codaConstraints: { ...englishConfig.codaConstraints, bannedNucleusCodaCombinations: banned },
     syllableStructure: { ...englishConfig.syllableStructure, letterLengthTargets: undefined, letterLengthRelaxedAfter: undefined },
-    phonemeLengthWeights: { text: singleton(3), lexicon: singleton(3) },
-    phonemeToSyllableWeights: { text: { 3: singleton(1) }, lexicon: { 3: singleton(1) } },
+    phonemeLengthWeights: singleton(3),
+    phonemeToSyllableWeights: { 3: singleton(1) },
     generationWeights: {
       ...weights,
       onsetLength: { monosyllabic: singleton(1), followingNucleus: singleton(1), default: singleton(1), long: singleton(1) },

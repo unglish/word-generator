@@ -16,7 +16,7 @@ describe("rime survival attribution (exported helpers)", () => {
       ...englishConfig,
       rootEngine: JOINT_RIME_ONSET_ENGINE_ID,
     });
-    const word = generateWord({ seed: 51, morphology: true, trace: true, mode: "lexicon" });
+    const word = generateWord({ seed: 51, morphology: true, trace: true });
     expect(word.written.clean).toBe("inacishigige");
     expect(word.lexical?.rootSyllableStart).toBe(1);
 
@@ -59,7 +59,7 @@ describe("rime survival attribution (exported helpers)", () => {
 
   it("keeps seed 96 prefixed survival aligned to the root span", () => {
     const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
-    const word = generateWord({ seed: 96, morphology: true, trace: true, mode: "lexicon" });
+    const word = generateWord({ seed: 96, morphology: true, trace: true });
     expect(word.written.clean.startsWith("pre")).toBe(true);
     expect(word.lexical?.rootSyllableStart).toBeGreaterThan(0);
 

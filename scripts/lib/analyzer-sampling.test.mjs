@@ -10,7 +10,7 @@ import { parseSeeds, sampleWords, traceWitnesses, validateSampleCount } from './
 import { normalizeGeneratedPhoneme } from '../../dist/core/phoneme-normalization.js';
 import { loadPhonemeNormalization } from './phoneme-normalization.mjs';
 
-const options = { seed: 42, count: 25, mode: 'lexicon', morphology: false };
+const options = { seed: 42, count: 25, morphology: false };
 
 test('ordinary spelling targets count every within-word window from the KenLM vocabulary', () => {
   const directory = 'data/cmu/ordinary';
@@ -34,7 +34,7 @@ test('each replicate consumes a continuous public-API RNG stream, reproducibly',
   const first = [...sampleWords(options)];
   assert.deepEqual([...sampleWords(options)], first);
   const rand = createSeededRng(options.seed);
-  for (const draw of first) assert.deepEqual(draw.word, generateWord({ mode: options.mode, morphology: false, rand, trace: false }));
+  for (const draw of first) assert.deepEqual(draw.word, generateWord({ morphology: false, rand, trace: false }));
   const nextSeed = [...sampleWords({ ...options, seed: 43 })];
   assert.notDeepEqual(first.slice(1).map(draw => draw.word), nextSeed.slice(0, -1).map(draw => draw.word));
   assert.deepEqual(first.map(draw => draw.drawIndex), Array.from({ length: options.count }, (_, i) => i));
@@ -42,7 +42,8 @@ test('each replicate consumes a continuous public-API RNG stream, reproducibly',
 
 test('replayed outliers retain their exact stream locations and full trace', () => {
   const words = [...sampleWords(options)];
-  const traced = traceWitnesses({ earlier: words[3], later: words[21], absent: undefined }, options);
+  const locations = { earlier: words[3], later: words[21], absent: undefined };
+  const traced = traceWitnesses(locations, options);
   for (const key of ['earlier', 'later']) {
     const { trace, ...word } = traced[key].word;
     const { trace: untraced, ...expected } = words[traced[key].drawIndex].word;

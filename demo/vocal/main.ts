@@ -86,7 +86,7 @@ function showWord(word: GeneratedWord): void {
 }
 
 function generate(): void {
-  const word = generateWord({ mode: "text", morphology: morphChk.checked });
+  const word = generateWord({ morphology: morphChk.checked });
   showWord(word);
   setStatus(ready ? "Ready." : "Voice still loading…");
 }

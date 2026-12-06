@@ -1,10 +1,21 @@
 import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { createSeededRng, generateWord } from "../../src/index.js";
+import type { Protocol } from "../quality/model.js";
 import { addCount, histogram, type Histogram } from "./joint.js";
 import { BASELINE_POLICY, inferSyllables, POLICIES, suppliedSyllables, type OnsetInventories, type Policy } from "./syllabified-reference.js";
 import { cmuLegacyEnglishAdapter } from "./variety-adapter.js";
 
 const uniqueSorted = (values: string[]) => [...new Set(values)].sort();
+
+export function selectReferenceProfile(profiles: Protocol["profiles"], id: string) {
+  const selected = profiles.find(profile => profile.id === id);
+  if (!selected || selected.seeds.development.length !== 5 ||
+    !isDeepStrictEqual(selected.options, { morphology: id === "lexicon-default" })) {
+    throw new Error("The selected profile must specify five development seeds and the expected morphology setting as its only option.");
+  }
+  return selected;
+}
 
 interface BoundaryDecision {
   policy: Policy;
@@ -34,7 +45,7 @@ export function compareGenerated(seed: number, words: number, inventories: Onset
   };
 
   for (let draw = 0; draw < words; draw++) {
-    const word = generateWord({ mode: "lexicon", morphology, rand, trace: true });
+    const word = generateWord({ morphology, rand, trace: true });
     if (!word.lexical || !word.trace) throw new Error("Public generator did not return a lexical root and trace.");
     const root = { syllables: word.lexical.root };
     const phones = cmuLegacyEnglishAdapter.mapGenerated(root);

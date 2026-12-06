@@ -145,7 +145,7 @@ describe("illegal syllable-join clusters (#418)", () => {
       {
         property: "a generateSyllables proposal of an illegal join",
         generator: english,
-        options: { morphology: false, mode: "text" },
+        options: { morphology: false },
         limit: 80_000,
       },
     );
@@ -238,75 +238,66 @@ describe("root boundary voicing restrictions (#485, #496)", () => {
     ...expandClusterConstraintBans(englishConfig).map(([coda, onset]) => `${coda}|${onset}`),
   ]);
 
-  it.each(["lexicon", "text"] as const)("keeps the split /s.p/ junction available to legacy %s", (mode) => {
+  it("keeps the split /s.p/ junction available in the legacy engine", () => {
     const legacy = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
     const rand = createSeededRng(20261121);
     const sp = new Set(["s|p"]);
     let witness = false;
     for (let draw = 0; draw < 20_000 && !witness; draw++) {
-      const word = legacy.generateWord({ mode, rand });
+      const word = legacy.generateWord({ rand });
       witness = matchingJoins(word.lexical!.root, sp).length > 0;
     }
     expect(witness).toBe(true);
   });
 
-  it.each(["lexicon", "text"] as const)(
-    "clears banned root junctions and retains English exceptions in %s mode",
-    (mode) => {
-      const count = 20_000;
-      const rand = createSeededRng(20261121);
-      const reached = new Set<string>();
-      let medialSp = false;
-      const sibilants = ["S", "Z"] as const;
-      const actual = { S: 0, Z: 0 };
-      const expected = { S: 0, Z: 0 };
-      let attempts = 0;
+  it("clears banned root junctions and retains English exceptions", () => {
+    const count = 20_000;
+    const rand = createSeededRng(20261121);
+    const reached = new Set<string>();
+    let medialSp = false;
+    const sibilants = ["S", "Z"] as const;
+    const actual = { S: 0, Z: 0 };
+    const expected = { S: 0, Z: 0 };
+    let attempts = 0;
 
-      for (let i = 0; i < count; i++) {
-        const word = generateWord({ mode, rand, trace: true });
-        const root = word.lexical!.root;
-        expect(matchingJoins(root, banned), word.written.clean).toEqual([]);
-        for (const { coda } of root) {
-          for (let j = 1; j < coda.length; j++) {
-            expect(coda[j].sound, word.written.clean).not.toBe(coda[j - 1].sound);
-          }
-        }
-        for (const pair of matchingJoins(root, licensedJunctions)) reached.add(pair);
-        // The maximal-onset corpus parses medial /sp/ as one onset. Record the
-        // attested phone sequence in either parse and still check each root
-        // boundary above against the complete banned set.
-        if (!medialSp) {
-          const first = word.lexical!.rootSyllableStart;
-          const surfaceRoot = word.syllables.slice(first, first + root.length);
-          medialSp = surfaceRoot.some((syllable, i) => i > 0 && (
-            (syllable.onset[0]?.sound === "s" && syllable.onset[1]?.sound === "p") ||
-            (surfaceRoot[i - 1].coda.at(-1)?.sound === "s" && syllable.onset[0]?.sound === "p")
-          ));
-        }
-        if (mode === "lexicon") {
-          const parsed = parseReferenceSyllables(root);
-          const rates = rootSibilantJunctionRates[Math.min(parsed.length, rootSibilantJunctionRates.length) - 1];
-          for (const sound of sibilants) {
-            actual[sound] += Number(hasCodaBeforeOnset(parsed, sound));
-            expected[sound] += rates[sound];
-          }
-        }
-        attempts += word.trace!.selection!.attemptsExecuted;
-      }
-
-      expect(banned.has("s|p")).toBe(false);
-      expect(medialSp).toBe(true);
-      expect(reached).toEqual(licensedJunctions);
-      expect(attempts / count).toBeLessThan(3);
-      if (mode === "lexicon") {
-        for (const sound of sibilants) {
-          const ratio = actual[sound] / expected[sound];
-          expect(ratio, `/${sound.toLowerCase()}/ to root reference ratio`).toBeGreaterThanOrEqual(0.5);
-          expect(ratio, `/${sound.toLowerCase()}/ to root reference ratio`).toBeLessThanOrEqual(2);
+    for (let i = 0; i < count; i++) {
+      const word = generateWord({ rand, trace: true });
+      const root = word.lexical!.root;
+      expect(matchingJoins(root, banned), word.written.clean).toEqual([]);
+      for (const { coda } of root) {
+        for (let j = 1; j < coda.length; j++) {
+          expect(coda[j].sound, word.written.clean).not.toBe(coda[j - 1].sound);
         }
       }
-    },
-  );
+      for (const pair of matchingJoins(root, licensedJunctions)) reached.add(pair);
+      // The reference parses medial /sp/ as a single onset.
+      if (!medialSp) {
+        const first = word.lexical!.rootSyllableStart;
+        const surfaceRoot = word.syllables.slice(first, first + root.length);
+        medialSp = surfaceRoot.some((syllable, i) => i > 0 && (
+          (syllable.onset[0]?.sound === "s" && syllable.onset[1]?.sound === "p") ||
+          (surfaceRoot[i - 1].coda.at(-1)?.sound === "s" && syllable.onset[0]?.sound === "p")
+        ));
+      }
+      const parsed = parseReferenceSyllables(root);
+      const rates = rootSibilantJunctionRates[Math.min(parsed.length, rootSibilantJunctionRates.length) - 1];
+      for (const sound of sibilants) {
+        actual[sound] += Number(hasCodaBeforeOnset(parsed, sound));
+        expected[sound] += rates[sound];
+      }
+      attempts += word.trace!.selection!.attemptsExecuted;
+    }
+
+    expect(banned.has("s|p")).toBe(false);
+    expect(medialSp).toBe(true);
+    expect(reached).toEqual(licensedJunctions);
+    expect(attempts / count).toBeLessThan(3);
+    for (const sound of sibilants) {
+      const ratio = actual[sound] / expected[sound];
+      expect(ratio, `/${sound.toLowerCase()}/ to root reference ratio`).toBeGreaterThanOrEqual(0.5);
+      expect(ratio, `/${sound.toLowerCase()}/ to root reference ratio`).toBeLessThanOrEqual(2);
+    }
+  });
 });
 
 // Audited CMU root ledger, counting one hit per entry for each single-phone
@@ -344,7 +335,7 @@ it("samples root stop junctions near the audited English rates (#499, #540)", ()
   const rand = createSeededRng(20261123);
 
   for (let i = 0; i < 40_000; i++) {
-    const { lexical } = generateWord({ mode: "lexicon", rand, trace: true });
+    const { lexical } = generateWord({ rand, trace: true });
     const parsed = parseReferenceSyllables(lexical!.root);
     lengths[Math.min(parsed.length, lengths.length) - 1]++;
 
@@ -383,7 +374,7 @@ it("keeps /n.k/ across the un- prefix boundary (#540)", () => {
   {
     property: "a monosyllabic root starting with /k/ after un-",
     generator: control,
-    options: { syllableCount: 1, mode: "lexicon" },
+    options: { syllableCount: 1 },
     limit: 5_000,
   });
 

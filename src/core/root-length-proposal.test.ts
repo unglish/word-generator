@@ -5,11 +5,11 @@ import type { LanguageConfig } from "../config/language.js";
 function generator(letterLengthTargets: LanguageConfig["syllableStructure"]["letterLengthTargets"]) {
   return createGenerator({
     ...englishConfig,
-    phonemeLengthWeights: { ...englishConfig.phonemeLengthWeights, text: [[4, 1], [8, 1]] },
-    phonemeToSyllableWeights: { ...englishConfig.phonemeToSyllableWeights, text: {
+    phonemeLengthWeights: [[4, 1], [8, 1]],
+    phonemeToSyllableWeights: {
       4: [[1, 1], [2, 1]],
       8: [[1, 1], [2, 1]],
-    } },
+    },
     syllableStructure: { ...englishConfig.syllableStructure, letterLengthTargets, letterLengthRelaxedAfter: undefined },
   });
 }
@@ -20,7 +20,7 @@ describe("root length proposals", () => {
     const scored = generator({ 1: [4, 4, 5, 5], 2: [9, 9, 10, 10] });
     const seen = new Set<number>();
     for (let seed = 0; seed < 16; seed++) {
-      const options = { seed, syllableCount, mode: "text", morphology: false, trace: true } as const;
+      const options = { seed, syllableCount, morphology: false, trace: true } as const;
       const first = unscored.generateWord(options).trace!;
       const second = scored.generateWord(options).trace!;
       expect(second.targetPhonemeCount, `seed ${seed}`).toBe(first.targetPhonemeCount);

@@ -11,7 +11,7 @@ function generatorWithSuffix(suffix: string, config = englishConfig) {
     morphology: {
       ...morphology,
       suffixes: morphology.suffixes.filter(affix => affix.written === suffix),
-      templateWeights: { lexicon: suffixed, text: suffixed },
+      templateWeights: suffixed,
     },
   });
 }

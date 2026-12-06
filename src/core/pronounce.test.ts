@@ -549,7 +549,7 @@ describe("applyAspiration", () => {
 
   it("keeps canonical phoneme sounds free of aspiration diacritics across deterministic sweep", () => {
     for (let seed = 0; seed < 5000; seed++) {
-      const word = generateWord({ seed, morphology: false, mode: "lexicon" });
+      const word = generateWord({ seed, morphology: false });
       for (const syllable of word.syllables) {
         for (const phoneme of [...syllable.onset, ...syllable.nucleus, ...syllable.coda]) {
           expect(phoneme.sound.includes("ʰ")).toBe(false);
@@ -562,7 +562,7 @@ describe("applyAspiration", () => {
     let foundAspiratedWord = false;
 
     for (let seed = 0; seed < 3000; seed++) {
-      const word = generateWord({ seed, morphology: false, mode: "lexicon" });
+      const word = generateWord({ seed, morphology: false });
       word.syllables.forEach((syllable) => {
         for (const phoneme of syllable.nucleus) {
           expect(phoneme.aspirated).toBeUndefined();
@@ -585,7 +585,7 @@ describe("applyAspiration", () => {
   it("encodes aspiration with `aspirated: true` while pronunciation still renders ʰ", () => {
     let foundAspiratedWord = false;
     for (let seed = 0; seed < 3000; seed++) {
-      const word = generateWord({ seed, morphology: false, mode: "lexicon" });
+      const word = generateWord({ seed, morphology: false });
       const aspirated = word.syllables
         .flatMap(s => [...s.onset, ...s.nucleus, ...s.coda])
         .filter(p => p.aspirated);

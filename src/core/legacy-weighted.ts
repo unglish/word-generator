@@ -1,5 +1,6 @@
 import type { GenerationWeights, RootRepetitionPolicy } from "../config/language.js";
-import type { ClusterContext, GenerationMode, Phoneme, Syllable, SyllableShapePlan } from "../types.js";
+import { optionalSetting } from "../config/optional-setting.js";
+import type { ClusterContext, Phoneme, Syllable, SyllableShapePlan } from "../types.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
 import { isStop } from "../utils/phonemes.js";
 import { excludedAfterOnset } from "./rime-compatibility.js";
@@ -31,7 +32,6 @@ import {
 import { applyStress } from "./pronounce.js";
 import {
   engineWordContext,
-  repetitionForMode,
   type RootBuildInput,
   type SyllableRootEngine,
   type RootRules,
@@ -450,9 +450,8 @@ function generateSyllable(
 /** Draw each syllable before any boundary trim (feeds `engineDraws`). */
 function drawSegments(
   rt: LegacySelectionRuntime,
-  rootFinalCodas: Partial<Record<GenerationMode, FinalCodasByNucleus>>,
+  finalCodas: FinalCodasByNucleus | undefined,
   plans: readonly SyllableShapePlan[],
-  mode: GenerationMode,
   streams: RootBuildInput["streams"],
   rootRepetition: RootRepetitionPolicy | undefined,
   trace: TraceCollector | undefined,
@@ -462,7 +461,6 @@ function drawSegments(
   const cursor: SelectionCursor = {
     syllables, syllableCount: plans.length, currSyllableIndex: 0, rand, rootRepetition, trace,
   };
-  const finalCodas = rootFinalCodas[mode];
   for (let i = 0; i < plans.length; i++) {
     cursor.currSyllableIndex = i;
     syllables[i] = generateSyllable(rt, cursor, plans[i], finalCodas);
@@ -496,11 +494,8 @@ export function legacyWeightedEngine(
   planner: ShapePlannerRuntime,
   rules: RootRules,
 ): SyllableRootEngine {
-  const rootFinalCodas: Partial<Record<GenerationMode, FinalCodasByNucleus>> = {};
-  for (const mode of ["text", "lexicon"] as const) {
-    const profile = rt.generationWeights.codaLength.rootFinalByMode?.[mode];
-    if (profile) rootFinalCodas[mode] = prepareRootFinalCodas(rt, profile.counts);
-  }
+  const profile = optionalSetting(rt.generationWeights.codaLength, "rootFinal");
+  const rootFinalCodas = profile && prepareRootFinalCodas(rt, profile.counts);
 
   return {
     id: LEGACY_WEIGHTED_ENGINE_ID,
@@ -509,7 +504,7 @@ export function legacyWeightedEngine(
     },
     buildRoot(plans, input) {
       const t = input.trace;
-      const rootRepetition = repetitionForMode(rules.rootRepetition, input.mode);
+      const rootRepetition = rules.rootRepetition;
       const word = {
         syllables: [] as Syllable[],
         pronunciation: "",
@@ -519,7 +514,7 @@ export function legacyWeightedEngine(
       // engineDraws: raw vowel+coda before first boundary adjustment (seed 17 /pt/→/p/).
       traceStage(t, "engineDraws", word, () => {
         word.syllables = drawSegments(
-          rt, rootFinalCodas, plans, input.mode, input.streams, rootRepetition, t,
+          rt, rootFinalCodas, plans, input.streams, rootRepetition, t,
         );
       });
       traceStage(t, "generateSyllables", word, () => {
@@ -545,7 +540,7 @@ export function legacyWeightedEngine(
         clearBannedSecondaryStress(context, rules.stress.nucleus);
       });
       const alternations = rules.unstressedRootNuclei;
-      if (alternations?.mode === input.mode && word.syllables.length > 1) {
+      if (alternations && word.syllables.length > 1) {
         traceStage(t, "alternateUnstressedRootNuclei", word, () =>
           alternateUnstressedRootNuclei(context, rules.nucleusRepair, alternations, input.affixes),
         );

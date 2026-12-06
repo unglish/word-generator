@@ -9,7 +9,7 @@ A caller can constrain the root to one syllable and still receive a longer finis
 
 ## How to get to it (user POV)
 
-Call `generateWord` with `syllableCount: 1`, `mode: "lexicon"`, and `trace: true`. Set `morphology` explicitly for each arm.
+Call `generateWord` with `syllableCount: 1` and `trace: true`. Set `morphology` explicitly for each arm.
 
 ## Driving it with Node
 

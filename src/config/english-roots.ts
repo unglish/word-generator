@@ -114,16 +114,14 @@ export const englishSonorityHierarchy: SonorityHierarchy = {
 
 export const englishGenerationWeights: GenerationWeights = {
   onsetLength: {
-    rootInitialByMode: { lexicon: lexiconReference.initialOnsetLengths },
+    rootInitial: lexiconReference.initialOnsetLengths,
     monosyllabic: ONSET_LENGTH_MONOSYLLABIC,
     followingNucleus: ONSET_LENGTH_FOLLOWING_NUCLEUS,
     default: ONSET_LENGTH_DEFAULT,
     long: ONSET_LENGTH_LONG,
   },
   codaLength: {
-    rootFinalByMode: {
-      lexicon: { counts: lexiconReference.finalCodaCounts, lengths: lexiconReference.finalCodaLengths },
-    },
+    rootFinal: { counts: lexiconReference.finalCodaCounts, lengths: lexiconReference.finalCodaLengths },
     monosyllabic: CODA_LENGTH_MONOSYLLABIC,
     monosyllabicDefault: CODA_LENGTH_MONOSYLLABIC_DEFAULT,
     polysyllabicNonzero: CODA_LENGTH_POLYSYLLABIC_NONZERO,
@@ -155,7 +153,6 @@ export const englishHiatusPolicy: HiatusPolicy = {
 };
 
 export const englishRootRepetition: RootRepetitionPolicy = {
-  mode: "lexicon",
   minimumNucleusSyllables: 3,
   tripleNucleusMultiplier: 0.2,
   tripleReductionMultiplier: 0.2,
@@ -178,7 +175,6 @@ export const englishRootRepetition: RootRepetitionPolicy = {
 // The audited CMU roots favor /ə/ and /ɪ/ at unstressed edges. Keep separate
 // rates by position: medial syllables already have ample weak vowels.
 export const englishUnstressedRootNuclei: UnstressedRootNuclei = {
-  mode: "lexicon",
   preserveCodaInitials: ["r"],
   initial: [
     { source: "ɑ", target: "ə", probability: 57 },

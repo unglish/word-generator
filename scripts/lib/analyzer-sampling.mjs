@@ -16,7 +16,7 @@ export function validateSampleCount(count) {
   if (!Number.isSafeInteger(count) || count < 1) throw new Error('count-per-seed must be a positive integer.');
 }
 
-export function* sampleWords({ seed, count, mode, morphology, trace = false }) {
+export function* sampleWords({ seed, count, morphology, trace = false }) {
   validateSampleCount(count);
   const stream = createSeededRng(seed);
   let rngOffset = 0;
@@ -26,18 +26,18 @@ export function* sampleWords({ seed, count, mode, morphology, trace = false }) {
   };
   for (let drawIndex = 0; drawIndex < count; drawIndex++) {
     const location = { seed, drawIndex, rngOffset };
-    yield { ...location, word: generateWord({ mode, morphology, rand, trace }) };
+    yield { ...location, word: generateWord({ morphology, rand, trace }) };
   }
 }
 
 /** Regenerates each located draw with a full trace by fast-forwarding its seed's stream. */
-export function traceWitnesses(locations, { mode, morphology }) {
+export function traceWitnesses(locations, { morphology }) {
   const witnesses = {};
   for (const [category, location] of Object.entries(locations)) {
     if (!location) continue;
     const rand = createSeededRng(location.seed);
     for (let i = 0; i < location.rngOffset; i++) rand();
-    witnesses[category] = { seed: location.seed, drawIndex: location.drawIndex, word: generateWord({ mode, morphology, rand, trace: true }) };
+    witnesses[category] = { seed: location.seed, drawIndex: location.drawIndex, word: generateWord({ morphology, rand, trace: true }) };
   }
   return witnesses;
 }

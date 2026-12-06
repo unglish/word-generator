@@ -26,7 +26,7 @@ console.log(one.written.clean);
 const deterministic = generateWord({ seed: 42 });
 console.log(deterministic.written.clean);
 
-const batch = generateWords(5, { seed: 42, mode: "lexicon" });
+const batch = generateWords(5, { seed: 42 });
 console.log(batch.map(w => w.written.clean));
 ```
 
@@ -35,9 +35,8 @@ the same seeded stream.
 
 English uses `joint-rime-onset` to draw root sounds. It uses dictionary
 pronunciations to choose vowels in the context of the preceding consonant
-and consonant endings in the context of the vowel. This changes the words
-produced by existing seeds in both text and lexicon modes. Select the previous
-engine explicitly to reproduce its seeded words.
+and consonant endings in the context of the vowel. Select the previous
+engine explicitly to reproduce its seeded lexicon words.
 
 ```ts
 import { createGenerator, englishConfig } from "@unglish/word-generator";
@@ -66,11 +65,6 @@ Affixes no longer consume the requested count or shorten the planned root.
 The root-budget change affected morphology-enabled seeded words. Seeded
 generation is deterministic within the same version and configuration.
 
-The text-mode shape test in `src/core/generateWords.test.ts` accepts an average
-finished spelling length strictly below 7 characters, including affixes. This
-owner-accepted guardrail accommodates longer finished words under root-only
-budgets; it is neither a per-word limit nor an empirical English mean.
-
 The English writer caps ordinary vowel-letter runs at two. It preserves a
 generator-selected vowel spelling ending in terminal `y`, such as `ey` or
 `oi` rewritten to `oy`, even when adjacent letters make the run longer.
@@ -81,6 +75,38 @@ vowel remains consonantal (`yet`, `yawn`), and `w` remains consonantal.
 English stress uses a [partial vowel quantity model](./docs/english-partial-quantity.md)
 that recognizes open diphthongs as heavy. Unspecified quantities retain an
 explicit legacy fallback; the guide also documents the legacy stress opt-out.
+
+## Migrating from generation modes
+
+The generator coins vocabulary entries using the previous lexicon distribution.
+Remove `mode` from calls to `generateWord`, `generateWords`, and generators
+created with `createGenerator`. JavaScript ignores the old option. With the
+built-in English configuration, lexicon seeds reproduce the same words and
+traces. To replay an old text seed, run the version that generated it.
+To request a short root, use `syllableCount`. A prose application can store
+generated entries and decide how frequently to use each one.
+
+For a custom language config, move the lexicon values in the following table and
+remove the old mode-specific keys, including any `text` entries. Check custom
+overrides carried forward into a spread of the current `englishConfig`.
+
+| Previous setting | Setting for a single profile |
+| --- | --- |
+| `phonemeLengthWeights.lexicon` | `phonemeLengthWeights` |
+| `phonemeToSyllableWeights.lexicon` | `phonemeToSyllableWeights` |
+| `generationWeights.onsetLength.rootInitialByMode.lexicon` | `generationWeights.onsetLength.rootInitial` |
+| `generationWeights.codaLength.rootFinalByMode.lexicon` | `generationWeights.codaLength.rootFinal` |
+| `morphology.templateWeights.lexicon` | `morphology.templateWeights`, including `byRootSyllables` |
+| Each affix's `frequencyByMode?.lexicon ?? frequency` | `frequency` |
+
+Each prefix and suffix must have a finite `frequency` of zero or greater.
+When an affix has no lexicon override, keep its existing frequency if it meets
+that requirement. If an onset or coda profile applied only to text, omit the
+corresponding `rootInitial` or `rootFinal` setting from the migrated config.
+
+For `rootRepetition` and `unstressedRootNuclei`, omit any policy that applied
+only to text. Keep policies that applied to lexicon generation and remove
+their `mode` field. The public `GenerationMode` type has been removed.
 
 ## RNG Control
 
@@ -109,7 +135,7 @@ instead of only checking surface strings.
 ```ts
 import { generateWord } from "@unglish/word-generator";
 
-const word = generateWord({ seed: 42, mode: "lexicon", trace: true });
+const word = generateWord({ seed: 42, trace: true });
 
 console.log(word.written.clean);
 console.log(word.trace?.summary);
@@ -137,17 +163,16 @@ Generation plans roots top-down, then attaches the selected affixes:
 
 1. sample a target root phoneme count,
 2. sample a compatible root syllable count,
-3. select lexicon morphology using the root syllable count,
+3. select morphology using the root syllable count,
 4. distribute onset and coda budgets and select the root,
 5. realize the affixes, including their context-dependent forms, and finish
    pronunciation and spelling.
 
-English lexicon mode uses [audited CMU roots](./docs/cmu-root-reference.md#lexicon-stage-references-phase-2)
+English uses [audited CMU roots](./docs/cmu-root-reference.md#lexicon-stage-references-phase-2)
 for its root shapes and affix rates. For roots with two or more syllables,
 initial onset lengths are sampled with the root's phone budget and final coda
 length. Root length weights are fitted to the full-CMU finished syllable
-distribution. Text mode uses the running-prose profile for root lengths,
-affixes, and final codas.
+distribution.
 
 The built-in English config ships with this wired through:
 
@@ -166,9 +191,9 @@ root syllable. See [medial root codas](./docs/phoneme-edge-contexts.md#medial-ro
 Use `clusterWeights.boundary` to weight the following onset according to the
 [root syllable join](./docs/phoneme-edge-contexts.md#root-syllable-joins).
 
-English lexicon mode also favors weak vowels in unstressed root-edge syllables
+English favors weak vowels in unstressed root-edge syllables
 before spelling. The optional `unstressedRootNuclei` policy sets those choices
-by mode and edge. See [the stress-conditioned CMU reference](./docs/cmu-root-reference.md#nuclei-by-stress).
+at the initial and final edges. See [the stress-conditioned CMU reference](./docs/cmu-root-reference.md#nuclei-by-stress).
 
 After retuning those tables, run:
 
@@ -195,14 +220,13 @@ scheduled shapes outside it. Fallback ranking still uses the band score.
 With the [opt-in sound-first engine](./docs/e3-engine-bakeoff.md#replaying-the-sound-first-experiment),
 the chooser can keep a root on the first try when its spelling misses the
 preferred range by one letter and stays inside the outer band. For example,
-a one-syllable English root such as *rat* can pass at three letters in both
-text and lexicon mode. A listed length uses its configured opening index,
+a one-syllable English root such as *rat* can pass at three letters. A listed length uses its configured opening index,
 including the sixth try for two-letter monosyllables. Omit the schedule to
 use only the global acceptance rules.
 
 ### Root repetition
 
-In lexicon mode, English lowers the chance of three consecutive identical vowel nuclei in
+English lowers the chance of three consecutive identical vowel nuclei in
 roots of three syllables or more. It also lowers the chance of
 the same consonant immediately before and after a syllable's vowel. Both
 patterns remain possible. During pronunciation, a separate multiplier lowers the chance of a
@@ -211,14 +235,13 @@ vowel reduction that would complete a run of three in the root.
 Custom languages can omit `rootRepetition` or set its multipliers in `(0, 1]`,
 where `1` keeps the original weight. `matchingCodaOverrides` sets per-phoneme
 weights and `preserveCodaInitials` reserves coda starts from redistribution.
-The optional `mode` restricts the policy to one generation profile.
 English reserves /r/ to avoid increasing the probability of rhotic rimes.
 It also reserves commonly generated sibilant and velar nasal starts when
 redistributing weight from other consonants.
 
 ### Structural root repairs
 
-Both root engines apply `rootRepairs` in the order listed, after drawing the
+The English root engines apply `rootRepairs` in the order listed, after drawing the
 root syllables and before assigning stress. Omitting the field uses
 `DEFAULT_ROOT_REPAIRS`, the historical English sequence. Use `[]` to go
 directly from root generation to stress. With `trace: true`, the snapshots
@@ -242,7 +265,7 @@ const keepH = createGenerator({
   rootEngine: "legacy-weighted",
   rootRepairs: DEFAULT_ROOT_REPAIRS.filter(id => id !== "repairHAfterBackVowel"),
 });
-keepH.generateWord({ seed: 914390, mode: "lexicon", morphology: false }).written.clean; // "enuggiroho"
+keepH.generateWord({ seed: 914390, morphology: false }).written.clean; // "enuggiroho"
 ```
 
 ## Boundary Policy Config (0.6.0)

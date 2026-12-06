@@ -31,7 +31,6 @@ describe("unstressed lexical root edges", () => {
     const generator = createGenerator({
       ...englishConfig,
       unstressedRootNuclei: {
-        mode: "lexicon",
         initial: [],
         final: [{ source: "ɚ", target: "ə", probability: 100 }],
       },
@@ -54,7 +53,6 @@ describe("unstressed lexical root edges", () => {
       ...englishConfig,
       rootEngine,
       unstressedRootNuclei: {
-        mode: "lexicon",
         initial: [],
         final: [{ source, target: "ə", probability: 100 }],
         preserveCodaInitials: ["r"],

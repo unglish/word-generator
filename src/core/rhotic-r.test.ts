@@ -121,7 +121,7 @@ describe("rhotic vowel + /r/ (#410)", () => {
       ...englishConfig,
       morphology: { ...englishConfig.morphology!,
         prefixes: englishConfig.morphology!.prefixes.filter(affix => affix.written === "over"),
-        templateWeights: { text: templates, lexicon: templates },
+        templateWeights: templates,
       },
     });
     const word = searchSeeds({ property: "over- before an /r/-initial root", limit: 1000 }, seed => {

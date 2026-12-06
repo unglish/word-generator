@@ -3,7 +3,7 @@ import { englishConfig, generateWords } from "../../src/index.js";
 import { LEGACY_ENGLISH_IDENTITIES } from "../../src/phonology/identity.js";
 import { CONSONANTS, VOWELS } from "../corpus/cmu.js";
 import { histogram } from "../corpus/joint.js";
-import { compareGenerated, countBoundaryChanges } from "../corpus/syllabified-generated.js";
+import { compareGenerated, countBoundaryChanges, selectReferenceProfile } from "../corpus/syllabified-generated.js";
 import { checkTextPin, phaseOneRows, verifyMappedRootPairs, X5_POPULATION } from "../corpus/syllabified-population.js";
 import {
   CMU_ROOT_SYLLABIFICATION_V1, configClusterLicense, inferSyllables, mapReferencePronunciation, nativePairs, onsetInventories, suppliedSyllables,
@@ -18,6 +18,19 @@ const inventories = onsetInventories(["", "R", "P R", "S T R"], [
   ["R", "IH1"], ["R", "OW1"], ["R", "IY1"],
 ].map(mapCmuTokens), license);
 const vowel = (sound: string, stress?: string) => ({ onset: [], nucleus: [{ sound }], coda: [], stress });
+
+describe("syllabified reference generation profiles", () => {
+  it.each([
+    { id: "lexicon-bare", morphology: false },
+    { id: "lexicon-default", morphology: true },
+  ])("uses the declared morphology setting and automatic root length for $id", ({ id, morphology }) => {
+    const profile = { id, options: { morphology }, seeds: { development: [1, 2, 3, 4, 5], validation: [6, 7] } };
+    expect(selectReferenceProfile([profile], id)).toEqual(profile);
+    for (const options of [{ morphology: !morphology }, { morphology, syllableCount: 1 }]) {
+      expect(() => selectReferenceProfile([{ ...profile, options }], id)).toThrow(/morphology setting/);
+    }
+  });
+});
 
 describe("audited UCI root-pair parity", () => {
   const roots = [
@@ -316,7 +329,7 @@ describe("root boundary policies", () => {
 
   it("keeps every supplied boundary in the agreement denominator when a policy abstains", () => {
     const seed = 2380207674;
-    const roots = generateWords(12, { seed, mode: "lexicon", morphology: false });
+    const roots = generateWords(12, { seed, morphology: false });
     const boundaries = roots.reduce((sum, root) => sum + root.syllables.length - 1, 0);
     const report = compareGenerated(seed, roots.length, { ...inventories, configLicense: () => false }, false);
     const counts = report.totals.counts;

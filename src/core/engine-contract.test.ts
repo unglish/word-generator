@@ -38,7 +38,7 @@ describe("engine contract (#575)", () => {
   it("honours a custom zero final-coda weight through the public API", () => {
     const { options } = findExample(word => word.syllables[0].coda.map(phone => phone.sound).join(",") === "n,d", {
       property: "a root ending in /nd/ before applying a zero weight",
-      limit: 1_000, options: { mode: "lexicon", morphology: false, syllableCount: 1 },
+      limit: 1_000, options: { morphology: false, syllableCount: 1 },
     });
     const word = createGenerator(withFinalCodaWeight("n,d", 0)).generateWord(options);
     expect(word.syllables[0].coda.map(phone => phone.sound)).not.toEqual(["n", "d"]);
@@ -59,7 +59,6 @@ describe("engine contract (#575)", () => {
     for (let seed = 0; seed < 200; seed++) {
       const word = generateWord({
         seed,
-        mode: "lexicon",
         morphology: false,
         syllableCount: 1,
       });
@@ -83,13 +82,12 @@ describe("engine contract (#575)", () => {
     const generator = createGenerator(config);
     findExample(word => word.syllables[0].onset.map(phone => phone.sound).join(",") === "s,t,r", {
       property: "the explicitly allowed /str/ onset", generator, limit: 2_000,
-      options: { mode: "lexicon", morphology: false, syllableCount: 1 },
+      options: { morphology: false, syllableCount: 1 },
     });
 
     for (let seed = 0; seed < 200; seed++) {
       const sample = generator.generateWord({
         seed,
-        mode: "lexicon",
         morphology: false,
         syllableCount: 1,
       });
@@ -117,7 +115,7 @@ describe("engine contract (#575)", () => {
 
     const { options } = findExample(word => word.syllables[0].coda.map(phone => phone.sound).join(",") === "n,s", {
       property: "a root ending in /ns/ before applying an equal-length ban",
-      limit: 1_000, options: { mode: "lexicon", morphology: false, syllableCount: 1 },
+      limit: 1_000, options: { morphology: false, syllableCount: 1 },
     });
     const word = createGenerator(config).generateWord(options);
     expect(word.syllables[0].coda.map(phone => phone.sound)).not.toEqual(["n", "s"]);

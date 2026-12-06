@@ -36,7 +36,7 @@ function fixedBoundary(options: {
     clusterConstraint: undefined, clusterWeights: undefined,
     clusterLimits: { maxOnset: 1, maxCoda: 1 }, codaConstraints: { allowedFinal: coda ? [coda] : [] },
     syllableStructure: { ...englishConfig.syllableStructure, maxOnsetLength: 1, maxCodaLength: 1, letterLengthTargets: undefined, letterLengthRelaxedAfter: undefined },
-    phonemeLengthWeights: { text: [[target, 1]], lexicon: [[target, 1]] },
+    phonemeLengthWeights: [[target, 1]],
     generationWeights: {
       ...englishConfig.generationWeights,
       onsetLength: { monosyllabic: onsets, followingNucleus: onsets, default: onsets, long: onsets },
@@ -48,7 +48,7 @@ function fixedBoundary(options: {
       aspiration: { enabled: false, targets: [{ segment: "onset" }], rules: [{ id: "disabled", when: {}, probability: 0 }], fallbackProbability: 0 },
       vowelReduction: { enabled: false, rules: [], reduceSecondaryStress: false },
     },
-    morphology: { ...englishConfig.morphology!, boundaryPolicy: policy, prefixes: prefix ? [neutral(prefix)] : [], suffixes: suffix ? [neutral(suffix)] : [], templateWeights: { text: weights, lexicon: weights } },
+    morphology: { ...englishConfig.morphology!, boundaryPolicy: policy, prefixes: prefix ? [neutral(prefix)] : [], suffixes: suffix ? [neutral(suffix)] : [], templateWeights: weights },
     doubling: undefined, silentE: undefined, spellingRules: [], gapSpellings: [],
   };
   const generator = createGenerator(config);

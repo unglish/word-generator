@@ -4,7 +4,7 @@
  *
  * Builds, packs, installs the tarball into a clean consumer, and imports the
  * package by name under plain Node (no tsx). Replays the first word of every golden case
- * and compiles and runs a TypeScript consumer that configures structural repairs.
+ * and compiles and runs a TypeScript consumer that configures repairs and root length weights.
  *
  * Usage:
  *   node scripts/package-engine-smoke.mjs
@@ -36,8 +36,8 @@ const fixtures = {
 };
 const samples = Object.fromEntries(Object.entries(fixtures).map(([id, file]) => {
   const fixture = JSON.parse(readFileSync(join(root, "src/core", file), "utf8"));
-  return [id, fixture.cases.map(({ seed, mode, morphology, words }) => ({
-    options: { seed, mode, morphology, trace: true },
+  return [id, fixture.cases.map(({ seed, morphology, words }) => ({
+    options: { seed, morphology, trace: true },
     expected: words[0],
   }))];
 }));
@@ -167,7 +167,7 @@ for (const rootEngine of requested) {
   process.stdout.write("importing packaged module under plain Node…\n");
   const gen = await run(nodeBin, [consumerScript], { cwd: consumer });
   process.stdout.write(gen);
-  process.stdout.write("checking configured repairs from a strict TypeScript consumer…\n");
+  process.stdout.write("checking root configuration from a strict TypeScript consumer…\n");
   const fixture = "packed-root-repairs.mts";
   copyFileSync(join(root, "scripts/fixtures", fixture), join(consumer, fixture));
   const tsc = join(root, "node_modules/typescript/bin/tsc");

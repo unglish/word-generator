@@ -55,7 +55,7 @@ function lexicalGenerator(options: { prefix?: string; suffix?: string; vowels?: 
       morphophonemicPolicy: { preserveClusterLegality: false },
       prefixes: prefix ? [affix(prefix, "prefix")] : englishConfig.morphology!.prefixes,
       suffixes: suffix ? [affix(suffix, "suffix")] : englishConfig.morphology!.suffixes,
-      templateWeights: { text: templateWeights, lexicon: templateWeights },
+      templateWeights: templateWeights,
     },
   });
 }
@@ -248,7 +248,7 @@ describe("lexical composition before surface realization", () => {
         // English preserves boundary vowels; opt into the custom bridge policy.
         boundaryPolicy: { ...englishConfig.morphology!.boundaryPolicy, enablePrefixRootFallback: true },
         prefixes: [prefix],
-        templateWeights: { text: templateWeights, lexicon: templateWeights },
+        templateWeights: templateWeights,
       },
     });
     // Witness: a bridge /h/ before a vowel-initial root whose second syllable also

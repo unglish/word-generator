@@ -17,7 +17,7 @@ const shard = "words/fixture-1.jsonl.gz";
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const protocol: Protocol = {
   schemaVersion: 1, id: "identity-fixture", wordsPerReplicate: 2, reviewDrawsPerReplicate: 1,
-  profiles: [{ id: "fixture", options: { mode: "lexicon", morphology: false }, seeds: { development: [1, 2], validation: [3, 4] } }],
+  profiles: [{ id: "fixture", options: { morphology: false }, seeds: { development: [1, 2], validation: [3, 4] } }],
 };
 
 beforeAll(async () => {

@@ -3,13 +3,6 @@ import type { NuclearQuantity } from "./core/syllable-weight.js";
 import type { TraceCollector, WordTrace } from "./core/trace.js";
 import type { RootRepetitionPolicy } from "./config/language.js";
 
-/**
- * Generation mode controlling syllable-count distribution and letter-length targeting.
- *
- * - `"text"` — simulates natural running text (heavy monosyllable bias).
- * - `"lexicon"` — simulates a dictionary/lexicon (balanced syllable distribution).
- */
-export type GenerationMode = "text" | "lexicon";
 export type MorphologyTemplate = "bare" | "suffixed" | "prefixed" | "both";
 
 /** Literal segment positions within a generated base word, before affix assembly. */
@@ -355,12 +348,6 @@ export interface WordGenerationOptions {
    */
   rand?: RNG;
   /**
-   * Generation mode controlling the root syllable-count distribution.
-   * - `"text"` — monosyllable-heavy, mimics running text.
-   * - `"lexicon"` (default) — balanced distribution, mimics a dictionary.
-   */
-  mode?: GenerationMode;
-  /**
    * Whether to apply morphological affixation (prefixes/suffixes) to the
    * generated root word. Requires `morphology.enabled` in the language config.
    * Defaults to `true` when the active config enables morphology.
@@ -389,7 +376,6 @@ export interface WordGenerationContext {
   syllableCount: number;
   /** Index of the syllable currently being generated. */
   currSyllableIndex: number;
-  /** Repetition weights for this generation mode. */
   rootRepetition?: RootRepetitionPolicy;
   /** Target total phoneme count for top-down generation. */
   targetPhonemeCount?: number;

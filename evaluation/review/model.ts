@@ -9,7 +9,7 @@ export interface Manifest {
   rubric: Rubric;
   session_length: number;
   sample_count: number;
-  options: { seed: number; mode: "lexicon"; morphology: true; trace: true };
+  options: { seed: number; morphology: true; trace: true; mode?: "lexicon" };
   effective_config: Json;
   generator: { package_version: string; commit: string; dirty: boolean; source_digest: string; source_files: SourceFile[]; patch: string };
 }

@@ -16,12 +16,12 @@ const phonemeCount = (word: Word): number =>
 const mean = (values: number[]): number => values.reduce((sum, value) => sum + value, 0) / values.length;
 
 function automaticWithSyllables(syllables: number, seed: number): Word[] {
-  return generateWords(SAMPLE, { seed, mode: "lexicon", morphology: false }).filter(word => word.syllables.length === syllables);
+  return generateWords(SAMPLE, { seed, morphology: false }).filter(word => word.syllables.length === syllables);
 }
 
 describe("requested syllable counts", () => {
   it("gives requested monosyllables automatic-monosyllable lengths and codas", () => {
-    const requested = generateWords(SAMPLE / 4, { seed: 1301, mode: "lexicon", morphology: false, syllableCount: 1 });
+    const requested = generateWords(SAMPLE / 4, { seed: 1301, morphology: false, syllableCount: 1 });
     const automatic = automaticWithSyllables(1, 1302);
     expect(automatic.length).toBeGreaterThan(1000);
     expect(requested.every(word => word.syllables.length === 1)).toBe(true);
@@ -32,7 +32,7 @@ describe("requested syllable counts", () => {
   });
 
   it("gives requested disyllables automatic-disyllable lengths", () => {
-    const requested = generateWords(SAMPLE / 4, { seed: 1303, mode: "lexicon", morphology: false, syllableCount: 2 });
+    const requested = generateWords(SAMPLE / 4, { seed: 1303, morphology: false, syllableCount: 2 });
     const automatic = automaticWithSyllables(2, 1304);
     expect(requested.every(word => word.syllables.length === 2)).toBe(true);
     expect(Math.abs(mean(requested.map(phonemeCount)) - mean(automatic.map(phonemeCount)))).toBeLessThan(0.25);

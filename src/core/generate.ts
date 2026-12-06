@@ -7,9 +7,9 @@ import {
   Word,
   LexicalForm,
   Syllable,
-  GenerationMode,
 } from "../types.js";
 import { type RNG, createSeededRng, createDefaultRng } from "../utils/random.js";
+import { optionalSetting } from "../config/optional-setting.js";
 import {
   LanguageConfig,
   validateConfig,
@@ -64,7 +64,7 @@ import {
   type StreamContext, type StreamKey,
 } from "./stage-streams.js";
 import type { PhonotacticTables } from "./phonotactic-tables.js";
-import { repetitionForMode, type RootBuildInput, type RootEngine, type RootTargets } from "./root-engine.js";
+import type { RootBuildInput, RootEngine, RootTargets } from "./root-engine.js";
 import {
   sampleRootFinalCodaLength,
   sampleRootInitialOnsetLength,
@@ -134,8 +134,8 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     },
     rootEdgePolicy: {
       ...lengthLimits,
-      rootInitialByMode: config.generationWeights.onsetLength.rootInitialByMode,
-      rootFinalByMode: config.generationWeights.codaLength.rootFinalByMode,
+      rootInitial: optionalSetting(config.generationWeights.onsetLength, "rootInitial"),
+      rootFinal: optionalSetting(config.generationWeights.codaLength, "rootFinal"),
       planGuardProbability: config.hiatusPolicy?.planGuardProbability,
     },
   };
@@ -181,7 +181,6 @@ function resolveRng(options: WordGenerationOptions): RNG {
 
 interface ResolvedGenerationOptions {
   rand: RNG;
-  mode: GenerationMode;
   syllableCount: number;
   options: WordGenerationOptions;
 }
@@ -191,7 +190,6 @@ function resolveGenerationOptions(
 ): ResolvedGenerationOptions {
   return {
     rand: resolveRng(options),
-    mode: options.mode ?? "lexicon",
     syllableCount: resolveForcedSyllableCount(options),
     options,
   };
@@ -516,10 +514,10 @@ function finishWord(
  * After the retry limit, finish the best root seen rather than reject an affix. */
 function generateOneWord(
   rt: GeneratorRuntime,
-  { rand, mode, syllableCount, options }: ResolvedGenerationOptions,
+  { rand, syllableCount, options }: ResolvedGenerationOptions,
 ): Word {
   // Vowel reduction reads the pipeline's own repetition policy.
-  const rootRepetition = repetitionForMode(rt.config.rootRepetition, mode);
+  const rootRepetition = optionalSetting(rt.config, "rootRepetition");
   const applyMorph = options.morphology ?? true;
   const enableTrace = options.trace ?? false;
   const morphConfig = applyMorph && rt.config.morphology?.enabled
@@ -528,23 +526,23 @@ function generateOneWord(
   const wordStreams = createWordStreams(rand);
   const constraintsRand = wordStreams.word("set_constraints");
   const { phonemes: targetPhonemeCountRoot, syllables: sampledSyllableCount } = sampleRootLengths(
-    rt.rootLengthPolicy, mode, constraintsRand, syllableCount > 0 ? syllableCount : undefined,
+    rt.rootLengthPolicy, constraintsRand, syllableCount > 0 ? syllableCount : undefined,
   );
   // The affix plan has its own stream, so affix changes leave root shapes alone.
   const morphPlan = morphConfig
-    ? planMorphology(morphConfig, mode, wordStreams.word("plan_morphology"), sampledSyllableCount)
+    ? planMorphology(morphConfig, wordStreams.word("plan_morphology"), sampledSyllableCount)
     : undefined;
   const affixPlan = morphPlan && morphPlan.plan.template !== "bare"
     ? morphPlan.plan
     : undefined;
   const finalCodaLength = sampleRootFinalCodaLength(
-    rt.rootEdgePolicy, mode, targetPhonemeCountRoot, sampledSyllableCount, constraintsRand,
+    rt.rootEdgePolicy, targetPhonemeCountRoot, sampledSyllableCount, constraintsRand,
   );
   // Keep root edges fixed through retries so acceptance cannot reweight these draws.
   const edges = {
     finalCodaLength,
     initialOnsetLength: sampleRootInitialOnsetLength(
-      rt.rootEdgePolicy, mode, targetPhonemeCountRoot, sampledSyllableCount, finalCodaLength, constraintsRand,
+      rt.rootEdgePolicy, targetPhonemeCountRoot, sampledSyllableCount, finalCodaLength, constraintsRand,
     ),
   };
   const lengthRules = rt.config.syllableStructure;
@@ -581,7 +579,7 @@ function generateOneWord(
       targetPhonemeCount: targetPhonemeCountRoot,
       trace: traceCollector,
     };
-    runPipeline(rt, context, mode, affixPlan, () => wordStreams.freshWord("engine_word"), rootTargets);
+    runPipeline(rt, context, affixPlan, () => wordStreams.freshWord("engine_word"), rootTargets);
     return {
       context,
       lengths: { syllables: context.word.syllables.length, phonemes: countPhonemes(context.word.syllables) },
@@ -617,13 +615,11 @@ function generateOneWord(
 function runPipeline(
   rt: GeneratorRuntime,
   context: AttemptContext,
-  mode: GenerationMode,
   affixes: NonBareMorphologyPlan | undefined,
   wordStream: () => RNG,
   targets: RootTargets,
 ): void {
   const input: RootBuildInput = {
-    mode,
     targets,
     affixes,
     streams: context.streams,

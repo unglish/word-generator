@@ -10,8 +10,8 @@ import "../test-support/stub-engines.js";
 import { MORA_ENGINE_GAPS } from "../test-support/stub-engines.js";
 
 describe("root engine swap (S2)", () => {
-  it.each(["text", "lexicon"] as const)("uses joint-rime-onset in the public %s generators", mode => {
-    const options = { seed: 555_001, mode, morphology: false, trace: true };
+  it("uses joint-rime-onset in the public generators", () => {
+    const options = { seed: 555_001, morphology: false, trace: true };
     const word = generateWord(options);
     expect(word.trace?.engine).toBe("joint-rime-onset");
     expect(word.trace?.engine).toBe(phonemeThresholds.rootEngine);

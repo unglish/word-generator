@@ -64,7 +64,7 @@ describe("soft c and sc before written vowels (#495)", () => {
       property: "a letter-context repair in a root rewritten across a syllable join",
       limit: 3_000,
       generator,
-      options: { mode: "lexicon", syllableCount: 3, morphology: false },
+      options: { syllableCount: 3, morphology: false },
     });
     const parts = word.written.hyphenated.split("&shy;");
     expect(parts).toHaveLength(word.syllables.length);
@@ -88,7 +88,7 @@ describe("soft c and sc before written vowels (#495)", () => {
       const kept = exceededWith(word, site, "k");
       return exceededWith(word, site, "e").some(key => !kept.includes(key));
     };
-    const search = { limit: 300, generator, options: { mode: "lexicon", morphology: false } as const };
+    const search = { limit: 300, generator, options: { morphology: false } as const };
 
     const blocked = findExample(word => sites(word).some(site => raisesBudget(word, site)), {
       ...search, property: "a k before a vowel letter whose e respelling would exceed a budget",
@@ -114,7 +114,6 @@ describe("soft c and sc before written vowels (#495)", () => {
     const { word, options } = findExample(candidate => sitesBefore(candidate, "s", source, letters).length > 0, {
       property: `/s/ selected as ${source} before a written ${letters}`,
       limit,
-      options: { mode: "lexicon" },
     });
     const base = word.trace!.baseSpelling!;
     const [site] = sitesBefore(word, "s", source, letters);
@@ -139,7 +138,7 @@ describe("soft c and sc before written vowels (#495)", () => {
       morphology: {
         ...morphology,
         suffixes: morphology.suffixes.filter(affix => "aou".includes(affix.written[0])),
-        templateWeights: { lexicon: suffixed, text: suffixed },
+        templateWeights: suffixed,
       },
     });
     const rootPart = (word: Word) => word.trace?.morphology?.realization?.emittedParts.find(part => part.role === "root");
@@ -153,7 +152,6 @@ describe("soft c and sc before written vowels (#495)", () => {
       property: "a root-final /s/ spelled ce whose e a back-vowel suffix drops",
       limit: 3_000,
       generator,
-      options: { mode: "lexicon" },
     });
     expect(finalCe(word)!.letterRespelled).toMatchObject({ form: "s", rule: "letterContext:soft-c" });
     expect(rootPart(word)!.text.endsWith("s")).toBe(true);
@@ -169,7 +167,6 @@ describe("soft c and sc before written vowels (#495)", () => {
     const { word } = findExample(candidate => sitesBefore(candidate, phoneme, source, letters).length > 0, {
       property: `/${phoneme}/ selected as ${source} before a written ${letters}`,
       limit,
-      options: { mode: "lexicon" },
     });
     const [site] = sitesBefore(word, phoneme, source, letters);
     expect(site.text).toBe(source);
@@ -182,7 +179,7 @@ describe("soft c and sc before written vowels (#495)", () => {
     const hardCs = { "eɪ": 0, "ɚ": 0 };
     let ksBeforeSoftLetters = 0;
     const falseSoftCs: string[] = [];
-    for (const word of generateWords(6_000, { seed: 4950, mode: "lexicon", trace: true })) {
+    for (const word of generateWords(6_000, { seed: 4950, trace: true })) {
       const base = word.trace!.baseSpelling!;
       const root = word.trace?.morphology?.realization?.emittedParts.find(part => part.role === "root")?.text
         ?? base.surface;

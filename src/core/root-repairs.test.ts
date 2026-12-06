@@ -3,7 +3,7 @@ import {
   createGenerator, DEFAULT_ROOT_REPAIRS, englishConfig, type RootRepairId, type WordTrace,
 } from "../index.js";
 
-const options = { mode: "lexicon", morphology: false, trace: true } as const;
+const options = { morphology: false, trace: true } as const;
 const legacy = { ...englishConfig, rootEngine: "legacy-weighted" };
 
 function stagesThroughStress(trace: WordTrace): string[] {

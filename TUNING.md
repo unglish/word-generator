@@ -55,7 +55,6 @@ Use this default profile unless a specific experiment needs otherwise:
 
 - **Total sample size:** 2,000,000 words
 - **Seed policy:** `42, 123, 456, 789, 1337` (400k words per seed)
-- **Mode:** `lexicon`
 - **Morphology:** `false`
 - **Primary analyzer:** `node scripts/analyze-cmu-trigrams.mjs`
 - **Canonical outputs:** `memory/trigram-2m-analysis.json` and `memory/trigram-2m-analysis.md`
@@ -233,7 +232,6 @@ Acceptance thresholds for `scripts/phoneme-length-dist.ts`:
 
 - all phoneme-length buckets within `1.0pp` of the configured lexicon target
 - 6-phoneme bucket within `1.5pp`
-- `mode=lexicon`
 - `morphology=false`
 
 ### Improvement opportunities
@@ -351,7 +349,7 @@ The ordinary phoneme and spelling gates exercise the fitted English engine. To c
 the retained `legacy-weighted` engine against its original limits, run
 `LEGACY_QUALITY=1 npm test -- src/core/phoneme-quality.test.ts src/core/ngram-quality.test.ts`.
 
-The script runs the selected gate’s exact measurement (sample size, lexicon mode,
+The script runs the selected gate’s exact measurement (sample size,
 stage-specific morphology and reference, shared normalization and
 `computePhonemeQualityMetrics`) on seed 42 plus 29
 seeds whose Mulberry32 streams start evenly spaced around the RNG cycle, so no two

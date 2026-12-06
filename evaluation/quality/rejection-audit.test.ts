@@ -9,7 +9,7 @@ it.each([
   const { word } = findExample(candidate =>
     candidate.trace?.baseSpelling?.edits.some(edit => edit.rule === rule) ?? false, {
     property: `a bare disyllable with an edit from ${rule}`,
-    options: { mode: "lexicon", syllableCount: 2, morphology: false }, firstSeed, limit,
+    options: { syllableCount: 2, morphology: false }, firstSeed, limit,
   });
   const selection = word.trace!.selection!;
   expect(selection.selected.letters).toBe(word.written.clean.length - 1);

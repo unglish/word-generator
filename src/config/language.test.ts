@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { createGenerator } from "../index.js";
+import "../core/engines/sound-first.js";
 import { englishConfig } from "./english.js";
 import {
   LanguageConfig,
@@ -12,6 +14,15 @@ import { VOICED_BONUS, TENSE_BONUS } from "./weights.js";
 import { sonorityLevels } from "../elements/phonemes.js";
 import { withPhonemeWeights } from "../test-support/phoneme-weights.js";
 import { Phoneme } from "../types.js";
+
+function rejectUnknownReads<T extends object>(settings: T): T {
+  return new Proxy(settings, {
+    get(target, property, receiver) {
+      if (!Reflect.has(target, property)) throw new Error(`Unknown setting ${String(property)}`);
+      return Reflect.get(target, property, receiver);
+    },
+  });
+}
 
 describe("LanguageConfig", () => {
   it("should construct a valid English config", () => {
@@ -288,21 +299,31 @@ describe("LanguageConfig", () => {
   });
 
   describe("top-down phoneme targeting", () => {
-    it("should define phoneme length weights for text and lexicon modes", () => {
-      expect(englishConfig.phonemeLengthWeights.text.length).toBeGreaterThan(0);
-      expect(englishConfig.phonemeLengthWeights.lexicon.length).toBeGreaterThan(
-        0,
-      );
+    it("defines a nonempty phoneme length distribution", () => {
+      expect(englishConfig.phonemeLengthWeights.length).toBeGreaterThan(0);
     });
 
-    it("should define phoneme-to-syllable maps for text and lexicon modes", () => {
-      expect(
-        Object.keys(englishConfig.phonemeToSyllableWeights.text).length,
-      ).toBeGreaterThan(0);
-      expect(
-        Object.keys(englishConfig.phonemeToSyllableWeights.lexicon).length,
-      ).toBeGreaterThan(0);
+    it("defines syllable weights for every fitted root phoneme length", () => {
+      for (const [count] of englishConfig.phonemeLengthWeights) {
+        expect(englishConfig.phonemeToSyllableWeights[count].length).toBeGreaterThan(0);
+      }
     });
+
+    it.each(["phonemeLengthWeights", "phonemeToSyllableWeights"] as const)(
+      "generates with %s that rejects reads of unknown keys",
+      (key) => {
+        const config: LanguageConfig = {
+          ...englishConfig,
+          phonemeLengthWeights: [[7, 1]],
+          phonemeToSyllableWeights: { 7: [[2, 1]] },
+        };
+        const generator = createGenerator({ ...config, [key]: rejectUnknownReads(config[key]) });
+        const word = generator.generateWord({ seed: 42, morphology: false, trace: true });
+
+        expect(word.trace?.targetPhonemeCount).toBe(7);
+        expect(word.syllables).toHaveLength(2);
+      },
+    );
   });
 
   describe("stress", () => {
@@ -355,14 +376,23 @@ describe("morphology config", () => {
     expect(englishConfig.morphology!.prefixes).toHaveLength(8);
   });
 
-  it("keeps text template weights at 100 and uses counted lexicon templates", () => {
-    const { text, lexicon } = englishConfig.morphology!.templateWeights;
-    expect(text.bare + text.suffixed + text.prefixed + text.both).toBe(100);
-    const conditionals = Object.values(lexicon.byRootSyllables ?? {});
+  it("uses counted templates across root syllable counts", () => {
+    const weights = englishConfig.morphology!.templateWeights;
+    const conditionals = Object.values(weights.byRootSyllables ?? {});
     expect(conditionals).toHaveLength(8);
     for (const template of ["bare", "suffixed", "prefixed", "both"] as const) {
-      expect(lexicon[template]).toBe(conditionals.reduce((total, weights) => total + weights[template], 0));
+      expect(weights[template]).toBe(conditionals.reduce((total, weights) => total + weights[template], 0));
     }
+  });
+
+  it("generates with template weights that reject reads of unknown keys", () => {
+    const weights = rejectUnknownReads({ bare: 0, prefixed: 1, suffixed: 0, both: 0, byRootSyllables: {} });
+    const generator = createGenerator({
+      ...englishConfig,
+      morphology: { ...englishConfig.morphology!, templateWeights: weights },
+    });
+    const word = generator.generateWord({ seed: 42, morphology: true, trace: true });
+    expect(word.trace?.morphology?.template).toBe("prefixed");
   });
 
   it("all affixes should have syllables defined", () => {
@@ -392,6 +422,190 @@ describe("morphology config", () => {
 describe("validateConfig", () => {
   it("should pass for the English config", () => {
     expect(() => validateConfig(englishConfig)).not.toThrow();
+  });
+
+  it.each(["legacy-weighted", "joint-rime-onset", "sound-first"])(
+    "generates with omitted root settings on %s when the config rejects unknown reads",
+    (rootEngine) => {
+      const onsetLength = { ...englishConfig.generationWeights.onsetLength };
+      const codaLength = { ...englishConfig.generationWeights.codaLength };
+      delete onsetLength.rootInitial;
+      delete codaLength.rootFinal;
+      const generationWeights = { ...englishConfig.generationWeights, onsetLength, codaLength };
+      const config = { ...englishConfig, rootEngine, generationWeights };
+      delete config.rootRepetition;
+      delete config.unstressedRootNuclei;
+
+      const strictConfig = rejectUnknownReads({
+        ...config,
+        generationWeights: {
+          ...generationWeights,
+          onsetLength: rejectUnknownReads(onsetLength),
+          codaLength: rejectUnknownReads(codaLength),
+        },
+      });
+      const options = { seed: 42, morphology: true, trace: true };
+      expect(createGenerator(strictConfig).generateWord(options)).toEqual(createGenerator(config).generateWord(options));
+    },
+  );
+
+  it.each([[null], [false], [0], ["x"], [[]]])("rejects %j for an optional root setting before generating", (value) => {
+    const { onsetLength, codaLength } = englishConfig.generationWeights;
+    const malformed = [
+      { ...englishConfig, generationWeights: { ...englishConfig.generationWeights, onsetLength: { ...onsetLength, rootInitial: value } } },
+      { ...englishConfig, generationWeights: { ...englishConfig.generationWeights, codaLength: { ...codaLength, rootFinal: value } } },
+      { ...englishConfig, rootRepetition: value },
+      { ...englishConfig, unstressedRootNuclei: value },
+    ] as unknown as LanguageConfig[];
+    for (const config of malformed) {
+      expect(() => createGenerator(config)).toThrow(/must be an object or omitted/);
+    }
+  });
+
+  it.each(["legacy-weighted", "joint-rime-onset", "sound-first"])(
+    "uses root settings a config supplies through a get trap on %s",
+    (rootEngine) => {
+      const config = { ...englishConfig, rootEngine };
+      const { onsetLength, codaLength } = config.generationWeights;
+      const hideRootSettings = <T extends object>(settings: T, hidden: string[]): T => {
+        const target = { ...settings } as Record<string, unknown>;
+        for (const key of hidden) delete target[key];
+        return new Proxy(target, {
+          get: (t, key) => (hidden.includes(String(key)) ? Reflect.get(settings, key) : Reflect.get(t, key)),
+        }) as T;
+      };
+      const proxied = hideRootSettings({
+        ...config,
+        generationWeights: {
+          ...config.generationWeights,
+          onsetLength: hideRootSettings(onsetLength, ["rootInitial"]),
+          codaLength: hideRootSettings(codaLength, ["rootFinal"]),
+        },
+      }, ["rootRepetition", "unstressedRootNuclei"]);
+      expect("rootRepetition" in proxied).toBe(false);
+      for (const seed of [4, 42]) {
+        const options = { seed, morphology: true, trace: true };
+        expect(createGenerator(proxied).generateWord(options)).toEqual(createGenerator(config).generateWord(options));
+      }
+    },
+  );
+
+  describe("migration from generation modes", () => {
+    const morphology = englishConfig.morphology!;
+    const templateWeights = morphology.templateWeights;
+    const generationWeights = englishConfig.generationWeights;
+
+    it("rejects stale lexicon template weights beside flat weights", () => {
+      const config = {
+        ...englishConfig,
+        morphology: {
+          ...morphology,
+          templateWeights: { ...templateWeights, lexicon: templateWeights },
+        },
+      };
+      expect(() => createGenerator(config)).toThrow(
+        "morphology.templateWeights.lexicon was removed. Move its value to morphology.templateWeights.",
+      );
+    });
+
+    it("points JavaScript callers to the flat template weights", () => {
+      const config = {
+        ...englishConfig,
+        morphology: { ...morphology, templateWeights: { lexicon: templateWeights } },
+      };
+      expect(() => Reflect.apply(createGenerator, undefined, [config])).toThrow(
+        "morphology.templateWeights.lexicon was removed. Move its value to morphology.templateWeights.",
+      );
+    });
+
+    it("rejects legacy prefix overrides until they are moved to frequency", () => {
+      const prefixes = morphology.prefixes.map((prefix) => ({
+        ...prefix,
+        frequencyByMode: { lexicon: prefix.written === "un" ? 100 : 0 },
+      }));
+      const config = {
+        ...englishConfig,
+        morphology: {
+          ...morphology,
+          prefixes,
+          templateWeights: { bare: 0, prefixed: 100, suffixed: 0, both: 0 },
+        },
+      };
+      expect(() => createGenerator(config)).toThrow(
+        "morphology.prefixes[0].frequencyByMode was removed. Set frequency to frequencyByMode?.lexicon ?? frequency, then remove frequencyByMode.",
+      );
+      const migrated = {
+        ...config,
+        morphology: {
+          ...config.morphology,
+          prefixes: prefixes.map(({ frequencyByMode, ...prefix }) => ({
+            ...prefix,
+            frequency: frequencyByMode.lexicon ?? prefix.frequency,
+          })),
+        },
+      };
+      const word = createGenerator(migrated).generateWord({ seed: 0, morphology: true });
+      expect(word.written.clean).toBe("untrenuse");
+    });
+
+    it("rejects a legacy suffix override even when morphology is disabled", () => {
+      const config = {
+        ...englishConfig,
+        morphology: {
+          ...morphology,
+          enabled: false,
+          suffixes: morphology.suffixes.map((suffix) => ({
+            ...suffix,
+            frequencyByMode: { lexicon: 50 },
+          })),
+        },
+      };
+      expect(() => validateConfig(config)).toThrow("morphology.suffixes[0].frequencyByMode was removed");
+    });
+
+    it("rejects the old initial onset profile key beside the flat profile", () => {
+      const config = {
+        ...englishConfig,
+        generationWeights: {
+          ...generationWeights,
+          onsetLength: {
+            ...generationWeights.onsetLength,
+            rootInitialByMode: { lexicon: generationWeights.onsetLength.rootInitial },
+          },
+        },
+      };
+      expect(() => validateConfig(config)).toThrow(
+        "generationWeights.onsetLength.rootInitialByMode was removed. Move rootInitialByMode.lexicon to rootInitial",
+      );
+    });
+
+    it("rejects the old final coda profile key beside the flat profile", () => {
+      const config = {
+        ...englishConfig,
+        generationWeights: {
+          ...generationWeights,
+          codaLength: {
+            ...generationWeights.codaLength,
+            rootFinalByMode: { lexicon: generationWeights.codaLength.rootFinal },
+          },
+        },
+      };
+      expect(() => validateConfig(config)).toThrow(
+        "generationWeights.codaLength.rootFinalByMode was removed. Move rootFinalByMode.lexicon to rootFinal",
+      );
+    });
+
+    it.each(["rootRepetition", "unstressedRootNuclei"] as const)(
+      "points callers to the unscoped %s policy and accepts omitting it",
+      (key) => {
+        const policy = englishConfig[key]!;
+        const lexical = { ...englishConfig, [key]: { ...policy, mode: "lexicon" } };
+        expect(() => validateConfig(lexical)).toThrow(
+          `${key}.mode was removed. Remove the mode field from ${key}.`,
+        );
+        expect(() => validateConfig({ ...englishConfig, [key]: undefined })).not.toThrow();
+      },
+    );
   });
 
   it("should reject whole-word anchored spelling rules", () => {
@@ -917,47 +1131,38 @@ describe("validateConfig", () => {
       morphology: {
         ...englishConfig.morphology!,
         suffixes: [],
-        templateWeights: {
-          text: { bare: 100, suffixed: 0, prefixed: 0, both: 0 },
-          lexicon: { bare: 0, suffixed: 100, prefixed: 0, both: 0 },
-        },
+        templateWeights: { bare: 0, suffixed: 100, prefixed: 0, both: 0 },
       },
     };
     expect(() => validateConfig(bad)).toThrow(
-      "morphology.templateWeights.lexicon.suffixed requires at least one morphology.suffixes entry",
+      "morphology.templateWeights.suffixed requires at least one morphology.suffixes entry",
     );
   });
 
-  it("should throw when both template weight is enabled without prefixes", () => {
+  it("should throw when prefixed template weight is enabled without prefixes", () => {
     const bad = {
       ...englishConfig,
       morphology: {
         ...englishConfig.morphology!,
         prefixes: [],
-        templateWeights: {
-          text: { bare: 100, suffixed: 0, prefixed: 0, both: 0 },
-          lexicon: { bare: 0, suffixed: 0, prefixed: 100, both: 0 },
-        },
+        templateWeights: { bare: 0, suffixed: 0, prefixed: 100, both: 0 },
       },
     };
     expect(() => validateConfig(bad)).toThrow(
-      "morphology.templateWeights.lexicon.prefixed requires at least one morphology.prefixes entry",
+      "morphology.templateWeights.prefixed requires at least one morphology.prefixes entry",
     );
   });
 
-  it("should throw when enabled morphology has zero total template weight for a mode", () => {
+  it("should throw when enabled morphology has zero total template weight", () => {
     const bad = {
       ...englishConfig,
       morphology: {
         ...englishConfig.morphology!,
-        templateWeights: {
-          text: { bare: 0, suffixed: 0, prefixed: 0, both: 0 },
-          lexicon: { ...englishConfig.morphology!.templateWeights.lexicon },
-        },
+        templateWeights: { bare: 0, suffixed: 0, prefixed: 0, both: 0 },
       },
     };
     expect(() => validateConfig(bad)).toThrow(
-      "morphology.templateWeights.text must have positive total weight",
+      "morphology.templateWeights must have positive total weight",
     );
   });
 
@@ -966,14 +1171,11 @@ describe("validateConfig", () => {
       ...englishConfig,
       morphology: {
         ...englishConfig.morphology!,
-        templateWeights: {
-          text: { bare: 100, suffixed: 0, prefixed: -1, both: 0 },
-          lexicon: { ...englishConfig.morphology!.templateWeights.lexicon },
-        },
+        templateWeights: { bare: 100, suffixed: 0, prefixed: -1, both: 0 },
       },
     };
     expect(() => validateConfig(bad)).toThrow(
-      "morphology.templateWeights.text.prefixed must be a finite number >= 0",
+      "morphology.templateWeights.prefixed must be a finite number >= 0",
     );
   });
 
@@ -983,47 +1185,36 @@ describe("validateConfig", () => {
       morphology: {
         ...englishConfig.morphology!,
         templateWeights: {
-          text: {
-            bare: 100,
-            suffixed: 0,
-            prefixed: Number.POSITIVE_INFINITY,
-            both: 0,
-          },
-          lexicon: { ...englishConfig.morphology!.templateWeights.lexicon },
+          bare: 100,
+          suffixed: 0,
+          prefixed: Number.POSITIVE_INFINITY,
+          both: 0,
         },
       },
     };
     expect(() => validateConfig(bad)).toThrow(
-      "morphology.templateWeights.text.prefixed must be a finite number >= 0",
+      "morphology.templateWeights.prefixed must be a finite number >= 0",
     );
   });
 
-  it("should throw when phonemeLengthWeights.text is missing", () => {
+  it("should throw when phonemeLengthWeights is empty", () => {
     const bad = {
       ...englishConfig,
-      phonemeLengthWeights: {
-        ...englishConfig.phonemeLengthWeights,
-        text: [],
-      },
+      phonemeLengthWeights: [],
     };
     expect(() => validateConfig(bad)).toThrow(
-      "phonemeLengthWeights.text is required",
+      "phonemeLengthWeights is required",
     );
   });
 
   it("should throw when phonemeToSyllableWeights entry is missing for a configured phoneme length", () => {
     const bad = {
       ...englishConfig,
-      phonemeToSyllableWeights: {
-        ...englishConfig.phonemeToSyllableWeights,
-        lexicon: {
-          ...englishConfig.phonemeToSyllableWeights.lexicon,
-          6: undefined as number[] | undefined,
-        },
-      },
+      phonemeToSyllableWeights: { ...englishConfig.phonemeToSyllableWeights },
     };
+    delete bad.phonemeToSyllableWeights[6];
     expect(() => validateConfig(bad)).toThrow(
-      "phonemeToSyllableWeights.lexicon.6 must be a non-empty array",
+      "phonemeToSyllableWeights.6 is required because phonemeLengthWeights includes 6",
     );
   });
 });

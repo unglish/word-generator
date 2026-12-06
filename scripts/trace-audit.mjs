@@ -4,7 +4,7 @@
  * Reusable trace-first audit for structural debugging and quality tracking.
  *
  * Usage:
- *   node scripts/trace-audit.mjs --count 50000 --seed 42 --mode lexicon --morphology true
+ *   node scripts/trace-audit.mjs --count 50000 --seed 42 --morphology true
  *
  * Optional metric selection:
  *   --metrics trigrams,hiatus,glide,morphology,structural
@@ -17,7 +17,7 @@ import { ENGLISH_VOWEL_SOUND_SET } from "../dist/core/vowel-sounds.js";
 import { parseMetrics, parseFailOn, evaluateFailOn } from "./lib/trace-audit-core.mjs";
 
 const DEFAULT_TARGET_TRIGRAMS = ["iin", "iow", "aow", "eae", "eai", "eao", "eoe", "oou"];
-const SCHEMA_VERSION = "1.0.0";
+const SCHEMA_VERSION = "2.0.0";
 const METRIC_KEYS = ["trigrams", "hiatus", "glide", "morphology", "structural"];
 
 function getArg(name, fallback) {
@@ -81,7 +81,6 @@ Usage: node scripts/trace-audit.mjs [options]
 Options:
   --count <n>           Number of words to generate (default: 50000)
   --seed <n>            RNG seed (default: 42)
-  --mode <text|lexicon> Generation mode (default: lexicon)
   --morphology <bool>   Enable morphology (default: true)
   --targets <csv>       Trigram targets (default built-in set)
   --metrics <csv>       Metrics to run: ${METRIC_KEYS.join(",")}
@@ -91,7 +90,7 @@ Options:
   --out <path>          Write JSON report to file
   --help, -h            Show this help
 Examples:
-  node scripts/trace-audit.mjs --count 200000 --mode lexicon --morphology true
+  node scripts/trace-audit.mjs --count 200000 --morphology true
   node scripts/trace-audit.mjs --metrics hiatus,glide --fail-on 'final.hiatusRate<=0.001'`);
 }
 function createMetricProcessors(targets) {
@@ -271,7 +270,6 @@ function main() {
 
   const count = Number.parseInt(getArg("count", "50000"), 10);
   const seed = Number.parseInt(getArg("seed", "42"), 10);
-  const mode = getArg("mode", "lexicon");
   const morphology = parseBool(getArg("morphology", "true"), true);
   const targets = (getArg("targets", DEFAULT_TARGET_TRIGRAMS.join(",")) || "")
     .split(",")
@@ -286,11 +284,7 @@ function main() {
   if (!Number.isFinite(count) || count <= 0) {
     throw new Error(`Invalid --count: ${String(count)}`);
   }
-  if (mode !== "text" && mode !== "lexicon") {
-    throw new Error(`Invalid --mode: ${String(mode)} (expected text|lexicon)`);
-  }
-
-  const words = generateWords(count, { seed, mode, morphology, trace: true });
+  const words = generateWords(count, { seed, morphology, trace: true });
 
   const processors = createMetricProcessors(targets);
   const active = selectedMetrics.map(name => ({
@@ -312,7 +306,6 @@ function main() {
     config: {
       count,
       seed,
-      mode,
       morphology,
       targets,
       metrics: selectedMetrics,

@@ -53,8 +53,8 @@ function main() {
     worker.self = worker;
     vm.runInContext(demoBuffer.toString("utf8"), worker);
     const fixture = JSON.parse(readFileOrThrow(path.join(rootDir, "src/core/golden-output.joint-rime-onset.json")));
-    for (const { seed, mode, morphology, words } of fixture.cases) {
-      const word = worker.unglish.generateWord({ seed, mode, morphology, trace: true });
+    for (const { seed, morphology, words } of fixture.cases) {
+      const word = worker.unglish.generateWord({ seed, morphology, trace: true });
       assert.equal(word.trace.engine, "joint-rime-onset");
       assert.deepEqual({ ...word.written, pronunciation: word.pronunciation }, words[0]);
     }

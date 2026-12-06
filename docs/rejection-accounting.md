@@ -100,8 +100,10 @@ npm run audit:rejections -- --generator-root /path/to/unchanged-checkout --out m
 npm run audit:rejections -- --out memory/rejection-after.json --compare memory/rejection-before.json
 ```
 
-The fixed development probe uses the four baseline profiles, their five fixed
-development seeds, and 1,000 continuous draws per stream: 20,000 words total.
+The `rejection-accounting-v2` probe draws 15,000 words. It runs five fixed
+seeds for each of three profiles (ordinary words, bare roots, and bare
+monosyllables), with 1,000 consecutive draws per seed. When measuring a
+generator that supports both modes, the probe requests lexicon explicitly.
 Before inspecting these results, acceptance requires matching per-stream output
 hashes (excluding traces), RNG call counts, and the next RNG value. For historical
 traces the old attempt index must match the new selected index. New captures must
@@ -130,8 +132,9 @@ tracing is enabled. No complete rejected-word payload is stored.
 
 ## Measured evidence
 
-The [2026-10-04 evidence report](./rejection-accounting-evidence.json) records all
-20 stream hashes, RNG counts and next values, source/evaluator fingerprints,
+The [2026-10-04 evidence report](./rejection-accounting-evidence.json) used the
+v1 protocol, which included a fourth profile for text. It records all 20
+stream hashes, RNG counts and next values, source/evaluator fingerprints,
 search summaries, morphology/length strata, and traced witnesses. It compares
 this branch with the unchanged generator at its base commit, after root-only
 length selection (#305). Every output hash, selected-index hash, RNG call count,

@@ -10,7 +10,7 @@ import { sha256 } from "../review/wordlikeness/model.js";
 import { LEGACY_ENGLISH_IDENTITIES } from "../../src/phonology/identity.js";
 import { CONSONANTS, VOWELS } from "./cmu.js";
 import { jsonDigest } from "./identity.js";
-import { compareGenerated } from "./syllabified-generated.js";
+import { compareGenerated, selectReferenceProfile } from "./syllabified-generated.js";
 import { loadAuditedPopulation, X5_POPULATION } from "./syllabified-population.js";
 import { CMU_ROOT_SYLLABIFICATION_V1, CONFIG_MEDIAL_CHECK } from "./syllabified-reference.js";
 import { buildSyllabifiedReference } from "./syllabified-reference-builder.js";
@@ -38,11 +38,7 @@ if (frozen.digest !== frozenDigest || jsonDigest(frozen.model) !== frozenDigest)
 const protocolText = await readFile(join(root, "evaluation/quality/protocol.json"), "utf8");
 const protocol: Protocol = JSON.parse(protocolText);
 validateProtocol(protocol);
-const settings = protocol.profiles.find(({ id }) => id === profile);
-if (!settings || settings.seeds.development.length !== 5 || settings.options.mode !== "lexicon" ||
-  settings.options.syllableCount !== undefined || settings.options.morphology !== (profile === "lexicon-default")) {
-  throw new Error("The selected profile must specify five development seeds and the expected lexicon options.");
-}
+const settings = selectReferenceProfile(protocol.profiles, profile);
 const developmentSeeds = settings.seeds.development;
 const seeds = cohort === "trial" ? developmentSeeds.slice(0, 3) : cohort === "confirmation" ? developmentSeeds.slice(3) : developmentSeeds;
 const words = Number(limit ?? protocol.wordsPerReplicate);
@@ -120,7 +116,7 @@ async function writeOutput() {
   };
   await writeJson("reference.json", report);
   for (const seed of words > 0 ? seeds : []) {
-    const result = compareGenerated(seed, words, inventories, profile === "lexicon-default");
+    const result = compareGenerated(seed, words, inventories, settings.options.morphology);
     await writeJson(`generated-${seed}.json`, { profile, cohort: developmentSeeds.indexOf(seed) < 3 ? "trial" : "confirmation", ...result });
   }
 

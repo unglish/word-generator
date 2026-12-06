@@ -3,7 +3,7 @@ import { createGenerator, englishConfig } from "../../index.js";
 import { JOINT_RIME_ONSET_ENGINE_ID } from "./joint-rime-onset.js";
 
 const candidate = { ...englishConfig, rootEngine: JOINT_RIME_ONSET_ENGINE_ID };
-const bare = { mode: "lexicon", morphology: false, trace: true } as const;
+const bare = { morphology: false, trace: true } as const;
 
 describe("joint-rime-onset variety rules", () => {
   it("honors a coda phoneme ban and restricts initial and medial onset draws", () => {
@@ -26,47 +26,39 @@ describe("joint-rime-onset variety rules", () => {
     }
   });
 
-  it("uses each mode's audited final inventory and filters it by hard constraints", () => {
+  it("uses the audited final inventory and filters it by hard constraints", () => {
     const two = { 1: { 3: [[2, 1]] as const } };
     const { generateWord } = createGenerator({
       ...candidate,
-      phonemeLengthWeights: { lexicon: [[3, 1]], text: [[3, 1]] },
-      phonemeToSyllableWeights: { lexicon: { 3: [[1, 1]] }, text: { 3: [[1, 1]] } },
+      phonemeLengthWeights: [[3, 1]],
+      phonemeToSyllableWeights: { 3: [[1, 1]] },
       invalidClusters: { ...candidate.invalidClusters, coda: ["nt"] },
       clusterLimits: { ...candidate.clusterLimits!, attestedCodas: [["s", "k"]] },
       generationWeights: {
         ...candidate.generationWeights,
         codaLength: {
           ...candidate.generationWeights.codaLength,
-          rootFinalByMode: {
-            lexicon: { counts: { "n,t": 100, "g,z": 100, "k,t": 1 }, lengths: two },
-            text: { counts: { "b,z": 100, "n,d": 1 }, lengths: two },
-          },
+          rootFinal: { counts: { "n,t": 100, "g,z": 100, "k,t": 1 }, lengths: two },
         },
       },
     });
-    for (const mode of ["lexicon", "text"] as const) {
-      const expected = mode === "text" ? ["n", "d"] : ["k", "t"];
-      for (let seed = 0; seed < 25; seed++) {
-        const word = generateWord({ ...bare, mode, seed });
-        expect(word.lexical!.root[0].coda.map(phone => phone.sound)).toEqual(expected);
-      }
+    for (let seed = 0; seed < 25; seed++) {
+      const word = generateWord({ ...bare, seed });
+      expect(word.lexical!.root[0].coda.map(phone => phone.sound)).toEqual(["k", "t"]);
     }
   });
 
   it("uses a legal shorter final coda when every planned-length coda is prohibited", () => {
     const { generateWord } = createGenerator({
       ...candidate,
-      phonemeLengthWeights: { ...candidate.phonemeLengthWeights, lexicon: [[3, 1]] },
-      phonemeToSyllableWeights: { ...candidate.phonemeToSyllableWeights, lexicon: { 3: [[1, 1]] } },
+      phonemeLengthWeights: [[3, 1]],
+      phonemeToSyllableWeights: { 3: [[1, 1]] },
       codaConstraints: { ...candidate.codaConstraints, bannedCodas: ["n"] },
       generationWeights: {
         ...candidate.generationWeights,
         codaLength: {
           ...candidate.generationWeights.codaLength,
-          rootFinalByMode: {
-            lexicon: { counts: { "n,t": 100, m: 1 }, lengths: { 1: { 3: [[2, 1]] } } },
-          },
+          rootFinal: { counts: { "n,t": 100, m: 1 }, lengths: { 1: { 3: [[2, 1]] } } },
         },
       },
     });
@@ -88,12 +80,16 @@ describe("joint-rime-onset variety rules", () => {
     expect(firstDraw(weighted)).toMatchObject({ onset: ["b", "l"], nucleus: ["ʌ"], coda: ["m", "p"] });
   });
 
-  it("respects a generic coda inventory when the mode has no audited final profile", () => {
+  it("respects a generic coda inventory when no audited final profile is configured", () => {
     const { generateWord } = createGenerator({
       ...candidate,
       clusterLimits: { ...candidate.clusterLimits!, attestedCodas: [["k", "s"]] },
+      generationWeights: {
+        ...candidate.generationWeights,
+        codaLength: { ...candidate.generationWeights.codaLength, rootFinal: undefined },
+      },
     });
-    const words = Array.from({ length: 100 }, (_, seed) => generateWord({ ...bare, mode: "text", seed }));
+    const words = Array.from({ length: 100 }, (_, seed) => generateWord({ ...bare, seed }));
     const multiCodas = words.flatMap(word => word.lexical!.root.map(s => s.coda.map(phone => phone.sound)))
       .filter(coda => coda.length > 1);
     expect(multiCodas.length).toBeGreaterThan(0);

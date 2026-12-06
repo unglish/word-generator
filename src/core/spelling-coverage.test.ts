@@ -52,7 +52,7 @@ function fixedRoot(finals: Grapheme[], policy: "preserve-phones" | false = "pres
     clusterConstraint: undefined, clusterWeights: undefined, clusterLimits: { maxOnset: 1, maxCoda: 1 },
     codaConstraints: { allowedFinal: [finals[0].phoneme] },
     syllableStructure: { ...englishConfig.syllableStructure, maxOnsetLength: 1, maxCodaLength: 1, letterLengthTargets: undefined, letterLengthRelaxedAfter: undefined },
-    phonemeLengthWeights: { text: [[3, 1]], lexicon: [[3, 1]] },
+    phonemeLengthWeights: [[3, 1]],
     generationWeights: { ...englishConfig.generationWeights,
       onsetLength: { monosyllabic: one, followingNucleus: one, default: one, long: one },
       codaLength: { monosyllabic: { 1: one }, monosyllabicDefault: one, polysyllabicNonzero: one, zeroWeightEndOfWord: 0, zeroWeightMidWord: 0 },
@@ -331,7 +331,7 @@ describe("whole-unit spelling budgets", () => {
   it("replays the same floating-point accumulation order for every respelled lexicon word", () => {
     let respelled = 0;
     for (let seed = 0; respelled < 20 && seed < 20_000; seed++) {
-      const word = generateWord({ seed, mode: "lexicon", trace: true });
+      const word = generateWord({ seed, trace: true });
       if (!word.trace!.spellingBudgets?.some(outcome => outcome.status === "respell")) continue;
       respelled++;
       expect(() => verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig)).not.toThrow();

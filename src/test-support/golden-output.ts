@@ -20,7 +20,6 @@
  */
 import { createGenerator, createSeededRng, englishConfig, type WordGenerator } from "../index.js";
 import { ATTEMPT_STAGES, WORD_STAGES, type Stage } from "../core/stage-streams.js";
-import type { GenerationMode } from "../types.js";
 import { attemptStageCount, stageCount, withStageDraws } from "./stage-stream-probe.js";
 
 export const GOLDEN_ENGINES = [
@@ -33,15 +32,12 @@ export const GOLDEN_WORDS_PER_CASE = 40;
 export interface GoldenCase {
   name: string;
   seed: number;
-  mode: GenerationMode;
   morphology: boolean;
 }
 
 export const GOLDEN_CASES: readonly GoldenCase[] = [
-  { name: "text, morphology", seed: 1, mode: "text", morphology: true },
-  { name: "text, bare", seed: 2, mode: "text", morphology: false },
-  { name: "lexicon, morphology", seed: 3, mode: "lexicon", morphology: true },
-  { name: "lexicon, bare", seed: 4, mode: "lexicon", morphology: false },
+  { name: "lexicon, morphology", seed: 3, morphology: true },
+  { name: "lexicon, bare", seed: 4, morphology: false },
 ];
 
 export interface GoldenWord {
@@ -65,7 +61,7 @@ export interface GoldenOutput {
 function captureCase(golden: GoldenCase, generateWord: WordGenerator["generateWord"]): GoldenCaseOutput {
   const rand = createSeededRng(golden.seed);
   const { value, draws } = withStageDraws(() => Array.from({ length: GOLDEN_WORDS_PER_CASE }, () =>
-    generateWord({ rand, mode: golden.mode, morphology: golden.morphology })));
+    generateWord({ rand, morphology: golden.morphology })));
   const stageDraws: Partial<Record<Stage, number>> = {};
   const counts: Array<[Stage, number]> = [
     ...WORD_STAGES.map((stage): [Stage, number] => [stage, stageCount(draws, stage)]),

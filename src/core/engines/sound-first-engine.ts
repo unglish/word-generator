@@ -1,5 +1,5 @@
 import type { Syllable } from "../../types.js";
-import { rootRules, repetitionForMode, type RootPhonology, type InterludeRootEngine } from "../root-engine.js";
+import { rootRules, type RootPhonology, type InterludeRootEngine } from "../root-engine.js";
 import { repairVowelHiatus } from "../segment-boundaries.js";
 import { traceStage } from "../trace.js";
 import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
@@ -35,7 +35,7 @@ export function createSoundFirstEngine(config: SoundFirstConfig, phonology: Root
     planInterludes: makeInterludePlanner({ shape: config.shape, limits: tables }, fitted, windows.lengthWeights),
     buildFromInterludes(plan, input) {
       const { trace } = input;
-      const rootRepetition = repetitionForMode(config.rootRepetition, input.mode);
+      const rootRepetition = config.rootRepetition;
       const word = { syllables: [] as Syllable[], pronunciation: "", written: { clean: "", hyphenated: "" } };
       const count = plan.interludeLengths.length + 1;
       traceStage(trace, "engineDraws", word, () => {
@@ -59,11 +59,10 @@ export function createSoundFirstEngine(config: SoundFirstConfig, phonology: Root
           word.syllables.push(current);
         }
         const edge = count === 1 ? "mono" : "final";
-        const key = input.mode + "/" + edge;
-        let table = rimes.get(key);
+        let table = rimes.get(edge);
         if (!table) {
-          table = prepareRimes(rules, config, edge, input.mode);
-          rimes.set(key, table);
+          table = prepareRimes(rules, config, edge);
+          rimes.set(edge, table);
         }
         current.coda = drawCodaForNucleus(table, current.onset, current.nucleus, plan.finalCodaLength,
           codaAccept(rules, current.onset, current.nucleus, true), rootRepetition, preserved, rand);

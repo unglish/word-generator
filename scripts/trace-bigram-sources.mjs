@@ -17,7 +17,7 @@ for (const bigram of targetBigrams) {
 }
 
 for (let i = 0; i < 20000; i++) {
-  const word = generateWord({ mode: 'text', trace: true });
+  const word = generateWord({ trace: true });
   const text = word.written.clean.toLowerCase();
   
   for (let pos = 0; pos < text.length - 1; pos++) {

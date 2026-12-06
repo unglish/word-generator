@@ -39,14 +39,13 @@ function pearson(x, y) {
 }
 
 const SAMPLE_SIZE = 200_000;
-const MODE = 'lexicon';
 
-console.log(`Generating ${SAMPLE_SIZE} ${MODE} words...`);
+console.log(`Generating ${SAMPLE_SIZE} words...`);
 const startTime = Date.now();
 
 const words = [];
 for (let i = 0; i < SAMPLE_SIZE; i++) {
-  const w = generateWord({ mode: MODE });
+  const w = generateWord();
   words.push(w.written.clean.toLowerCase());
 }
 

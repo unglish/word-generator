@@ -15,11 +15,12 @@ New captures compare spelling trigrams with the [ordinary spelling corpus](../da
 
 ## Fixed protocol
 
-`evaluation/quality/protocol.json` defines four profiles: default lexicon, bare
-lexicon, forced bare monosyllables, and default text. Each uses five distinct
-32-bit seeds and a continuous RNG stream of 10,000 draws: **200,000 words per
-cohort**, with `trace: true` throughout. Development and validation seeds are
-separate and globally unique. Seeds were fixed before collecting this baseline.
+`linguistic-quality-v2` runs default lexicon, bare lexicon, and forced bare
+monosyllables. Each uses five distinct 32-bit seeds and a continuous RNG stream
+of 10,000 draws. A cohort contains **150,000 words**, all with `trace: true`.
+Development and validation seeds are separate and globally unique. The three
+profiles retain their seeds from `linguistic-quality-v1`.
+[Quality protocol](../evaluation/quality/protocol.json)
 
 The first 40 draws of every stream form an unfiltered review sample (200 words per
 profile). Duplicate spellings retain their draw multiplicity. Curated defect
@@ -44,10 +45,9 @@ writes `comparison.json` and `comparison.md` beside them. Both reports identify
 each generator's commit, clean or dirty state, and source digest, so an uncommitted
 candidate is distinguishable from its commit. The default output is a new
 timestamped directory under `memory/quality-pr/`. The base is your local
-`origin/main`, so run `git fetch` first. A full development cohort takes about
-three minutes and writes about 80 MB of archives per side, which can be deleted
-afterwards. The temporary worktree is deleted afterwards, including when capture
-fails. If the command is interrupted, use `git worktree list` to identify its
+`origin/main`, so run `git fetch` first. The command removes the temporary
+worktree after capture, including when capture fails. If the command is
+interrupted, use `git worktree list` to identify its
 leftover `unglish-quality-merge-base-*` checkout, confirm that its capture is no
 longer running, and remove it with `git worktree remove --force <checkout-path>`.
 `git worktree prune` only removes stale registrations after their directories are
@@ -63,7 +63,10 @@ request checks stay fast and deterministic (see `CONTRIBUTING.md`).
 
 For selection changes, pass the same `baseline/` and `candidate/` directories
 to `npm run quality:uci` to compare surface pronunciations by realized root
-length and inspect the largest changes with their traces. [UCI review packet](uci-review-packet.md)
+length and inspect the largest changes with their traces. The scorer also
+accepts paired v1 captures when their lexicon-default schedule matches the
+current protocol and their traces record word-level stream keys.
+[UCI review packet](uci-review-packet.md)
 
 ## Capture another revision
 
@@ -71,16 +74,6 @@ To capture the current checkout as a single step, omit `--generator-root`:
 
 ```sh
 npm run quality:capture -- --id step-01 --cohort development --out memory/quality-runs/step-01
-```
-
-To capture another revision, point `--generator-root` at a checkout of it:
-
-```sh
-git worktree add --detach /tmp/unglish-3fd474d 3fd474d
-npm run quality:capture -- --generator-root /tmp/unglish-3fd474d \
-  --id regen-original --cohort development --out memory/quality-runs/regen-original
-npm run quality:verify -- --run memory/quality-runs/regen-original
-git worktree remove /tmp/unglish-3fd474d
 ```
 
 `--generator-root` captures words from the generator in another checkout through
@@ -91,6 +84,42 @@ to capture the harness checkout itself. The other checkout's `src/index.ts` is
 imported without installing its dependencies, which works because the generator
 has no npm runtime imports; a revision that adds one would need its own
 `node_modules`.
+
+### Capture a baseline for v2 comparisons
+
+To compare `3fd474d` with later revisions, capture it with the default v2
+protocol from the same harness checkout you use for the candidate. The three v2
+profiles use the older generator's lexicon mode.
+
+```sh
+quality_v2_checkout=$(mktemp -d)
+git worktree add --detach "$quality_v2_checkout" 3fd474d
+npm run quality:capture -- --generator-root "$quality_v2_checkout" \
+  --id baseline-3fd474d-v2 --cohort development \
+  --out memory/quality-runs/baseline-3fd474d-v2
+git worktree remove "$quality_v2_checkout"
+```
+
+### Replay the original v1 baseline
+
+To reproduce the original 200,000 development draws, extract the four-profile
+v1 protocol from the committed development manifest. Use `3fd474d`, which
+generated the original draws and supports the text profile. Verification and
+rescoring preserve the archived protocol, profile IDs, and draws.
+
+```sh
+quality_v1_replay=$(mktemp -d)
+node -p 'JSON.stringify(require("./evaluation/quality/baselines/2026-09-26-development-standalone/manifest.json").manifest.protocol)' \
+  > "$quality_v1_replay/protocol.json"
+git worktree add --detach "$quality_v1_replay/generator" 3fd474d
+npm run quality:capture -- --generator-root "$quality_v1_replay/generator" \
+  --protocol "$quality_v1_replay/protocol.json" \
+  --id regen-original-v1 --cohort development --out memory/quality-runs/regen-original-v1
+npm run quality:verify -- --run memory/quality-runs/regen-original-v1
+git worktree remove "$quality_v1_replay/generator"
+rm "$quality_v1_replay/protocol.json"
+rmdir "$quality_v1_replay"
+```
 
 ### Fidelity probe
 
@@ -104,19 +133,19 @@ draw 3 differs from its committed review sample`. A passing probe is recorded in
 the manifest's `fidelityProbes`. Incomplete local directories without a manifest
 are skipped. A missing Git-tracked manifest, an invalid completed run, or damaged
 matching review samples still stops capture and names the run directory.
-The original baseline revision `3fd474d` passes this probe against both committed
-cohorts, and its regenerated summaries equal the
-committed ones metric for metric. A development regeneration on linux/x64 with a
-newer Node patch release also passed and matched.
+The historical regeneration of `3fd474d` passed this probe against both
+committed cohorts and reproduced their summaries. A development regeneration on
+linux/x64 with a newer Node patch release also passed and matched. The v1 replay
+above uses the current reference tables, which yield different distribution
+scores for the same words.
 
 Compressed `words/` bytes are not portable: on that Linux machine none of the 20
 regenerated archives had the committed SHA-256, although every word was identical.
 Compare runs by their summaries, review samples, or decompressed content, not by
 archive hashes from another environment.
 
-The probe is strong evidence, **not proof**, that every archived word regenerates
-identically: it checks 800 draws per cohort, not all 200,000. A dirty generator,
-or a revision with no matching committed run, is not probed.
+The probe checked 800 of the original 200,000 draws per cohort. It skips a
+dirty generator or a revision without a matching committed run.
 
 Regeneration cannot add evidence a revision never recorded. A metric that needs a
 trace field added after a revision cannot be measured on that revision. The
@@ -174,18 +203,19 @@ expected hash.
 
 ## Compare captured runs
 
-`quality:pr` covers the usual case. To compare runs captured separately, for
-example a regenerated original baseline, a previous step, and a candidate:
+`quality:pr` covers the usual case. To compare the two v2 captures above,
+use the capture of `3fd474d` as the baseline and `step-01` as the candidate.
 
 ```sh
 npm run quality:compare -- \
-  --baseline memory/quality-runs/regen-original \
-  --previous memory/quality-runs/step-01 \
-  --candidate memory/quality-runs/step-02 \
-  --out memory/quality-comparisons/step-02
+  --baseline memory/quality-runs/baseline-3fd474d-v2 \
+  --candidate memory/quality-runs/step-01 \
+  --out memory/quality-comparisons/step-01
 ```
 
-Omit `--previous` for the first change. Reports contain exact counts and rates,
+For a later candidate such as `step-02`, add
+`--previous memory/quality-runs/step-01` to measure changes since `step-01`
+alongside changes since the baseline. Reports contain exact counts and rates,
 percentage-point changes against both references, eligible-denominator changes,
 and descriptive per-stream delta ranges. JSON also retains all morphology/length
 strata and distribution bins so improvements caused by a changed output mixture

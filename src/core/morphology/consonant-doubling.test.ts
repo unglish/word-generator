@@ -148,7 +148,7 @@ function generatorWithSuffix(written: string) {
     morphology: {
       ...morphology,
       suffixes: morphology.suffixes.filter(affix => affix.written === written),
-      templateWeights: { lexicon: suffixed, text: suffixed },
+      templateWeights: suffixed,
     },
   });
 }
@@ -191,7 +191,7 @@ describe("consonant doubling over a seed sample", () => {
       morphology: {
         ...morphology,
         suffixes: morphology.suffixes.filter(affix => affix.written === suffix),
-        templateWeights: { lexicon: suffixed, text: suffixed },
+        templateWeights: suffixed,
       },
     });
     const { word } = findExample((candidate) => {

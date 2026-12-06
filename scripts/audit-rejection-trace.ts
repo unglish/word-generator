@@ -8,13 +8,12 @@ import type { Word, WordGenerationOptions } from "../src/types.js";
 import type { SelectionTrace } from "../src/core/trace.js";
 
 type GeneratorApi = Pick<typeof import("../src/index.js"), "generateWord" | "createSeededRng" | "englishConfig">;
-const profiles: Array<{ id: string; options: Pick<WordGenerationOptions, "mode" | "morphology" | "syllableCount">; seeds: number[] }> = [
-  { id: "lexicon-default", options: { mode: "lexicon", morphology: true }, seeds: [69212153, 101601885, 3921817393, 3948943232, 2089697863] },
-  { id: "lexicon-bare", options: { mode: "lexicon", morphology: false }, seeds: [2380207674, 772709128, 1304238451, 1696751198, 1498885173] },
-  { id: "monosyllables-bare", options: { mode: "lexicon", morphology: false, syllableCount: 1 }, seeds: [462530651, 62358955, 3297327738, 2001884366, 2353354178] },
-  { id: "text-default", options: { mode: "text", morphology: true }, seeds: [4167471042, 2666001996, 3562318933, 1999736106, 1665836705] },
+const profiles: Array<{ id: string; options: Pick<WordGenerationOptions, "morphology" | "syllableCount">; seeds: number[] }> = [
+  { id: "lexicon-default", options: { morphology: true }, seeds: [69212153, 101601885, 3921817393, 3948943232, 2089697863] },
+  { id: "lexicon-bare", options: { morphology: false }, seeds: [2380207674, 772709128, 1304238451, 1696751198, 1498885173] },
+  { id: "monosyllables-bare", options: { morphology: false, syllableCount: 1 }, seeds: [462530651, 62358955, 3297327738, 2001884366, 2353354178] },
 ];
-const protocol = { id: "rejection-accounting-v1", wordsPerStream: 1000, profiles };
+const protocol = { id: "rejection-accounting-v2", wordsPerStream: 1000, profiles };
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const add = (counts: Record<string, number>, key: string, count = 1) => { counts[key] = (counts[key] ?? 0) + count; };
 
@@ -71,6 +70,11 @@ function collectStream(api: GeneratorApi, profile: typeof profiles[number], seed
   const rng = api.createSeededRng(seed);
   let rngCalls = 0;
   const rand = () => { rngCalls++; return rng(); };
+  const options: WordGenerationOptions & { mode?: "lexicon" } = { ...profile.options, rand, trace: true };
+  // A historical checkout may still default to text generation.
+  if (!Array.isArray(api.englishConfig.phonemeLengthWeights)) {
+    options.mode = "lexicon";
+  }
   const outputHash = createHash("sha256");
   const selectedIndexHash = createHash("sha256");
   const outcomes: Record<string, number> = { exact: 0, relaxed: 0, fallback: 0, unknown: 0 };
@@ -80,7 +84,7 @@ function collectStream(api: GeneratorApi, profile: typeof profiles[number], seed
   const strata: Record<string, Stratum> = {};
   const witnesses: Record<string, { drawIndex: number; word: Word }> = {};
   for (let drawIndex = 0; drawIndex < protocol.wordsPerStream; drawIndex++) {
-    const word = api.generateWord({ ...profile.options, rand, trace: true });
+    const word = api.generateWord(options);
     const { trace, ...output } = word;
     if (!trace) throw new Error("Probe requires traces.");
     outputHash.update(`${JSON.stringify(output)}\n`);

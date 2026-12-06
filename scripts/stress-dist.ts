@@ -11,7 +11,7 @@ const dist: Record<number, Record<number, number>> = {};
 const sylCounts: Record<number, number> = {};
 
 for (let i = 0; i < N; i++) {
-  const word = generateWord({ seed: i, mode: "lexicon" });
+  const word = generateWord({ seed: i });
   const syls = word.syllables;
   const sylCount = syls.length;
 

@@ -1,5 +1,5 @@
 /**
- * Compare lexicon-mode length metrics with morphology on/off.
+ * Compare length metrics with morphology on/off.
  *
  * Usage:
  *   npx tsx scripts/length-semantics-check.ts --sample 30000 --seed 1000
@@ -30,7 +30,6 @@ function measure(sample: number, seedStart: number, morphology: boolean): Metric
   for (let i = 0; i < sample; i++) {
     const word = generateWord({
       seed: seedStart + i,
-      mode: "lexicon",
       morphology,
     });
     const letters = word.written.clean.length;

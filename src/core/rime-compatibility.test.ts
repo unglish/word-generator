@@ -37,8 +37,8 @@ function fixedRoot(nuclei: Phoneme[] = [schwa, rhotic, goose], syllables = 2): L
     // The English hard-c rule names short vowels this reduced inventory lacks.
     writtenFormConstraints: { ...englishConfig.writtenFormConstraints, hardLetters: undefined },
     syllableStructure: { maxOnsetLength: 1, maxNucleusLength: 1, maxCodaLength: 1 },
-    phonemeLengthWeights: { text: [[target, 1]], lexicon: [[target, 1]] },
-    phonemeToSyllableWeights: { text: { [target]: [[syllables, 1]] }, lexicon: { [target]: [[syllables, 1]] } },
+    phonemeLengthWeights: [[target, 1]],
+    phonemeToSyllableWeights: { [target]: [[syllables, 1]] },
     generationWeights: {
       ...englishConfig.generationWeights,
       onsetLength: { monosyllabic: one, followingNucleus: one, default: one, long: one },
@@ -96,7 +96,7 @@ describe("lexical-root nucleus/coda compatibility", () => {
         && word.syllables[0].nucleus[0].sound === "ɚ";
     }, {
       property: "an open /ɚ/ before /r/ exposed by a cluster repair", limit: 8, generator: before,
-      options: { syllableCount: 2, morphology: false, mode: "text" },
+      options: { syllableCount: 2, morphology: false },
     });
     const word = fixed.generateWord(example.options);
     const repairs = word.trace!.repairs;
@@ -113,7 +113,7 @@ describe("lexical-root nucleus/coda compatibility", () => {
     config.morphology = { ...englishConfig.morphology!,
       prefixes: englishConfig.morphology!.prefixes.filter(affix => affix.written === "un"),
       suffixes: englishConfig.morphology!.suffixes.filter(affix => affix.written === "tion"),
-      templateWeights: { text: templates, lexicon: templates },
+      templateWeights: templates,
     };
     let repaired = 0;
     const generator = createGenerator(config);

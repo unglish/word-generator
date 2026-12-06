@@ -68,13 +68,14 @@ export async function freezeStudy(
   const packageJson = JSON.parse(
     await readFile(join(root, "package.json"), "utf8"),
   );
+  const options = { seed, morphology: true, trace: true } as const;
   const manifest: Manifest = {
     schema_version: 1,
     study_id: studyId,
     rubric: RUBRIC,
     session_length: sessionLength,
     sample_count: count,
-    options: { seed, mode: "lexicon", morphology: true, trace: true },
+    options,
     effective_config: canonical(englishConfig),
     generator: {
       package_version: packageJson.version,
@@ -85,7 +86,7 @@ export async function freezeStudy(
       patch: git("diff", "HEAD", "--", "src"),
     },
   };
-  const words = generateWords(count, manifest.options);
+  const words = generateWords(count, options);
   if (
     digest(await sourceFiles(root)) !== manifest.generator.source_digest ||
     git("rev-parse", "HEAD").trim() !== manifest.generator.commit

@@ -12,7 +12,7 @@ function sampleBareMonosyllableLengths(): number[] {
   for (const seed of profile.seeds.development) {
     const rand = createSeededRng(seed);
     for (let draw = 0; draw < protocol.wordsPerReplicate; draw++) {
-      const word = generateWord({ mode: "lexicon", morphology: false, rand });
+      const word = generateWord({ morphology: false, rand });
       if (word.syllables.length === 1) lengths.push(word.written.clean.length);
     }
   }

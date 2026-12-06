@@ -32,7 +32,7 @@ const ousOnly = createGenerator({
   morphology: {
     ...morphology,
     suffixes: morphology.suffixes.filter(affix => affix.written === "ous"),
-    templateWeights: { lexicon: suffixed, text: suffixed },
+    templateWeights: suffixed,
   },
 });
 
