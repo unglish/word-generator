@@ -14,6 +14,15 @@ import { sonorityLevels } from "../elements/phonemes.js";
 import { withPhonemeWeights } from "../test-support/phoneme-weights.js";
 import { Phoneme } from "../types.js";
 
+function strictWeights<T extends object>(weights: T): T {
+  return new Proxy(weights, {
+    get(target, property, receiver) {
+      if (!Reflect.has(target, property)) throw new Error(`Unknown weight key ${String(property)}`);
+      return Reflect.get(target, property, receiver);
+    },
+  });
+}
+
 describe("LanguageConfig", () => {
   it("should construct a valid English config", () => {
     const config: LanguageConfig = englishConfig;
@@ -307,15 +316,7 @@ describe("LanguageConfig", () => {
           phonemeLengthWeights: [[7, 1]],
           phonemeToSyllableWeights: { 7: [[2, 1]] },
         };
-        const weights = new Proxy(config[key], {
-          get(target, property, receiver) {
-            if (!Reflect.has(target, property)) {
-              throw new Error(`Unknown weight key ${String(property)}`);
-            }
-            return Reflect.get(target, property, receiver);
-          },
-        });
-        const generator = createGenerator({ ...config, [key]: weights });
+        const generator = createGenerator({ ...config, [key]: strictWeights(config[key]) });
         const word = generator.generateWord({ seed: 42, morphology: false, trace: true });
 
         expect(word.trace?.targetPhonemeCount).toBe(7);
@@ -381,6 +382,16 @@ describe("morphology config", () => {
     for (const template of ["bare", "suffixed", "prefixed", "both"] as const) {
       expect(weights[template]).toBe(conditionals.reduce((total, weights) => total + weights[template], 0));
     }
+  });
+
+  it("generates with template weights that reject reads of unknown keys", () => {
+    const weights = strictWeights({ bare: 0, prefixed: 1, suffixed: 0, both: 0, byRootSyllables: {} });
+    const generator = createGenerator({
+      ...englishConfig,
+      morphology: { ...englishConfig.morphology!, templateWeights: weights },
+    });
+    const word = generator.generateWord({ seed: 42, morphology: true, trace: true });
+    expect(word.trace?.morphology?.template).toBe("prefixed");
   });
 
   it("all affixes should have syllables defined", () => {
@@ -483,15 +494,6 @@ describe("validateConfig", () => {
         },
       };
       expect(() => validateConfig(config)).toThrow("morphology.suffixes[0].frequencyByMode was removed");
-    });
-
-    it.each(["prefixes", "suffixes"] as const)("rejects retired %s weights supplied by a proxy", (key) => {
-      const [first, ...rest] = morphology[key];
-      const affix = new Proxy(first, {
-        get: (target, field, receiver) => field === "frequencyByMode" ? { lexicon: 0 } : Reflect.get(target, field, receiver),
-      });
-      const config = { ...englishConfig, morphology: { ...morphology, [key]: [affix, ...rest] } };
-      expect(() => createGenerator(config)).toThrow(`morphology.${key}[0].frequencyByMode was removed`);
     });
 
     it("rejects the old initial onset profile key beside the flat profile", () => {

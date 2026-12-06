@@ -1763,30 +1763,25 @@ function validateUnstressedRootNuclei(config: LanguageConfig): void {
   }
 }
 
-function hasRetiredKey<K extends string>(target: object, key: K): target is Record<K, unknown> {
-  // A proxy can supply a value on read without reporting the key as present.
-  return key in target || Reflect.get(target, key) !== undefined;
-}
-
 function rejectModeProfiles(weights: unknown, path: string): void {
   if (weights === null || typeof weights !== "object") return;
-  if (hasRetiredKey(weights, "lexicon")) {
+  if ("lexicon" in weights) {
     throw new Error(`${path}.lexicon was removed. Move its value to ${path}.`);
   }
-  if (hasRetiredKey(weights, "text")) {
+  if ("text" in weights) {
     throw new Error(`${path}.text was removed. Remove it and use flat lexicon weights in ${path}.`);
   }
 }
 
 function rejectRemovedModeKeys(config: LanguageConfig): void {
   const onsetLength = config.generationWeights.onsetLength;
-  if (hasRetiredKey(onsetLength, "rootInitialByMode")) {
+  if ("rootInitialByMode" in onsetLength) {
     throw new Error(
       "generationWeights.onsetLength.rootInitialByMode was removed. Move rootInitialByMode.lexicon to rootInitial, or omit rootInitial if there was no lexicon entry.",
     );
   }
   const codaLength = config.generationWeights.codaLength;
-  if (hasRetiredKey(codaLength, "rootFinalByMode")) {
+  if ("rootFinalByMode" in codaLength) {
     throw new Error(
       "generationWeights.codaLength.rootFinalByMode was removed. Move rootFinalByMode.lexicon to rootFinal, or omit rootFinal if there was no lexicon entry.",
     );
@@ -1794,7 +1789,7 @@ function rejectRemovedModeKeys(config: LanguageConfig): void {
 
   for (const key of ["rootRepetition", "unstressedRootNuclei"] as const) {
     const policy = config[key];
-    if (!policy || typeof policy !== "object" || !hasRetiredKey(policy, "mode")) continue;
+    if (!policy || typeof policy !== "object" || !("mode" in policy)) continue;
     const migration = policy.mode === "text"
       ? `Remove the text-only ${key} policy.`
       : `Remove the mode field from ${key}.`;
@@ -1806,7 +1801,7 @@ function rejectRemovedModeKeys(config: LanguageConfig): void {
   rejectModeProfiles(morphology.templateWeights, "morphology.templateWeights");
   for (const affixes of ["prefixes", "suffixes"] as const) {
     for (const [index, affix] of morphology[affixes].entries()) {
-      if (hasRetiredKey(affix, "frequencyByMode")) {
+      if ("frequencyByMode" in affix) {
         throw new Error(
           `morphology.${affixes}[${index}].frequencyByMode was removed. Set frequency to frequencyByMode?.lexicon ?? frequency, then remove frequencyByMode.`,
         );
