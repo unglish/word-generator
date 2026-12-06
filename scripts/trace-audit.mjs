@@ -14,7 +14,6 @@ import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { generateWords } from "../dist/core/generate.js";
 import { ENGLISH_VOWEL_SOUND_SET } from "../dist/core/vowel-sounds.js";
-import { rejectRemovedGenerationMode } from "./lib/generation-args.mjs";
 import { parseMetrics, parseFailOn, evaluateFailOn } from "./lib/trace-audit-core.mjs";
 
 const DEFAULT_TARGET_TRIGRAMS = ["iin", "iow", "aow", "eae", "eai", "eao", "eoe", "oou"];
@@ -264,7 +263,6 @@ function createMetricProcessors(targets) {
 }
 
 function main() {
-  rejectRemovedGenerationMode(process.argv.slice(2));
   if (process.argv.includes("--help") || process.argv.includes("-h")) {
     printHelp();
     return;

@@ -1,20 +1,19 @@
 import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { createSeededRng, generateWord } from "../../src/index.js";
-import { rejectTextMode } from "../../src/core/generate.js";
-import type { ArchivedProtocol } from "../quality/model.js";
+import type { Protocol } from "../quality/model.js";
 import { addCount, histogram, type Histogram } from "./joint.js";
 import { BASELINE_POLICY, inferSyllables, POLICIES, suppliedSyllables, type OnsetInventories, type Policy } from "./syllabified-reference.js";
 import { cmuLegacyEnglishAdapter } from "./variety-adapter.js";
 
 const uniqueSorted = (values: string[]) => [...new Set(values)].sort();
 
-export function selectReferenceProfile(profiles: ArchivedProtocol["profiles"], id: string) {
+export function selectReferenceProfile(profiles: Protocol["profiles"], id: string) {
   const selected = profiles.find(profile => profile.id === id);
   if (!selected || selected.seeds.development.length !== 5 ||
-    selected.options.syllableCount !== undefined || selected.options.morphology !== (id === "lexicon-default")) {
-    throw new Error("The selected profile must specify five development seeds and the expected lexicon options.");
+    !isDeepStrictEqual(selected.options, { morphology: id === "lexicon-default" })) {
+    throw new Error("The selected profile must specify five development seeds and the expected morphology setting as its only option.");
   }
-  rejectTextMode(selected.options);
   return selected;
 }
 

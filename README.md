@@ -80,16 +80,15 @@ explicit legacy fallback; the guide also documents the legacy stress opt-out.
 
 The generator coins vocabulary entries using the previous lexicon distribution.
 Remove `mode` from calls to `generateWord`, `generateWords`, and generators
-created with `createGenerator`. Existing lexicon seeds reproduce the same words
-and traces. To replay an old text seed, run the version that generated it.
+created with `createGenerator`. JavaScript ignores the old option. With the
+built-in English configuration, lexicon seeds reproduce the same words and
+traces. To replay an old text seed, run the version that generated it.
 To request a short root, use `syllableCount`. A prose application can store
 generated entries and decide how frequently to use each one.
 
 For a custom language config, move the lexicon values in the following table and
 remove the old mode-specific keys, including any `text` entries. Check custom
 overrides carried forward into a spread of the current `englishConfig`.
-`createGenerator` and `validateConfig` report a retired key even when its
-replacement is already present.
 
 | Previous setting | Setting for a single profile |
 | --- | --- |

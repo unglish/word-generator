@@ -16,7 +16,6 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { compareDistributions, pearson } from "../dist/core/distribution-quality.js";
 import { SAMPLING_METHOD, parseSeeds, sampleWords, traceWitnesses, validateSampleCount } from "./lib/analyzer-sampling.mjs";
-import { rejectRemovedGenerationMode } from "./lib/generation-args.mjs";
 
 const DEFAULT_SEEDS = [42, 123, 456, 789, 1337];
 const DEFAULT_COUNT_PER_SEED = 400_000;
@@ -188,7 +187,6 @@ function toMarkdown(report) {
 }
 
 function main() {
-  rejectRemovedGenerationMode(process.argv.slice(2));
   const seeds = parseSeeds(getArg("seeds", DEFAULT_SEEDS.join(",")));
   const countPerSeed = Number(getArg("count-per-seed", String(DEFAULT_COUNT_PER_SEED)));
   const morphology = getArg("morphology", String(DEFAULT_MORPHOLOGY)) === "true";

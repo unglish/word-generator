@@ -174,19 +174,6 @@ describe("generateWord RNG priority", () => {
     );
   });
 
-  it("rejects the retired text option before drawing from a JavaScript caller's RNG", () => {
-    const { generateWord: configured } = createGenerator(englishConfig);
-    const rand = () => { throw new Error("RNG consumed"); };
-    const proxy = new Proxy({ rand }, {
-      get: (target, key) => key === "mode" ? "text" : Reflect.get(target, key),
-    });
-    for (const options of [{ mode: "text", rand }, proxy]) {
-      expect(() => generateWord(options)).toThrow(RangeError);
-      expect(() => configured(options)).toThrow(RangeError);
-      expect(() => generateWords(5, options)).toThrow(/Text mode was removed/);
-    }
-  });
-
   it("still generates words when used as a JavaScript array callback", () => {
     const words = Reflect.apply(Array.prototype.map, [1, 2, 3], [generateWord]);
     const word = { written: { clean: expect.stringMatching(/\S/) } };

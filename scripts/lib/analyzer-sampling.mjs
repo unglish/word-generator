@@ -1,5 +1,4 @@
 import { createSeededRng, generateWord } from '../../dist/index.js';
-import { rejectTextMode } from '../../dist/core/generate.js';
 
 export const SAMPLING_METHOD = 'continuous-seeded-stream-v1';
 
@@ -17,12 +16,7 @@ export function validateSampleCount(count) {
   if (!Number.isSafeInteger(count) || count < 1) throw new Error('count-per-seed must be a positive integer.');
 }
 
-export function sampleWords(options) {
-  rejectTextMode(options);
-  return sampleWordStream(options);
-}
-
-function* sampleWordStream({ seed, count, morphology, trace = false }) {
+export function* sampleWords({ seed, count, morphology, trace = false }) {
   validateSampleCount(count);
   const stream = createSeededRng(seed);
   let rngOffset = 0;
@@ -37,9 +31,7 @@ function* sampleWordStream({ seed, count, morphology, trace = false }) {
 }
 
 /** Regenerates each located draw with a full trace by fast-forwarding its seed's stream. */
-export function traceWitnesses(locations, options) {
-  rejectTextMode(options);
-  const { morphology } = options;
+export function traceWitnesses(locations, { morphology }) {
   const witnesses = {};
   for (const [category, location] of Object.entries(locations)) {
     if (!location) continue;

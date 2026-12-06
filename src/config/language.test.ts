@@ -298,6 +298,30 @@ describe("LanguageConfig", () => {
         expect(englishConfig.phonemeToSyllableWeights[count].length).toBeGreaterThan(0);
       }
     });
+
+    it.each(["phonemeLengthWeights", "phonemeToSyllableWeights"] as const)(
+      "generates with %s that rejects reads of unknown keys",
+      (key) => {
+        const config: LanguageConfig = {
+          ...englishConfig,
+          phonemeLengthWeights: [[7, 1]],
+          phonemeToSyllableWeights: { 7: [[2, 1]] },
+        };
+        const weights = new Proxy(config[key], {
+          get(target, property, receiver) {
+            if (!Reflect.has(target, property)) {
+              throw new Error(`Unknown weight key ${String(property)}`);
+            }
+            return Reflect.get(target, property, receiver);
+          },
+        });
+        const generator = createGenerator({ ...config, [key]: weights });
+        const word = generator.generateWord({ seed: 42, morphology: false, trace: true });
+
+        expect(word.trace?.targetPhonemeCount).toBe(7);
+        expect(word.syllables).toHaveLength(2);
+      },
+    );
   });
 
   describe("stress", () => {
@@ -393,37 +417,26 @@ describe("validateConfig", () => {
     const templateWeights = morphology.templateWeights;
     const generationWeights = englishConfig.generationWeights;
 
-    it.each([
-      ["lexicon", "Move its value to morphology.templateWeights."],
-      ["text", "Remove it and use flat lexicon weights in morphology.templateWeights."],
-    ])("rejects stale %s template weights beside flat weights", (mode, migration) => {
+    it("rejects stale lexicon template weights beside flat weights", () => {
       const config = {
         ...englishConfig,
         morphology: {
           ...morphology,
-          templateWeights: { ...templateWeights, [mode]: templateWeights },
+          templateWeights: { ...templateWeights, lexicon: templateWeights },
         },
       };
-      expect(() => createGenerator(config)).toThrow(`morphology.templateWeights.${mode} was removed. ${migration}`);
+      expect(() => createGenerator(config)).toThrow(
+        "morphology.templateWeights.lexicon was removed. Move its value to morphology.templateWeights.",
+      );
     });
 
-    it.each([
-      {
-        path: "morphology.templateWeights",
-        overrides: { morphology: { ...morphology, templateWeights: { lexicon: templateWeights } } },
-      },
-      {
-        path: "phonemeLengthWeights",
-        overrides: { phonemeLengthWeights: { lexicon: englishConfig.phonemeLengthWeights } },
-      },
-      {
-        path: "phonemeToSyllableWeights",
-        overrides: { phonemeToSyllableWeights: { lexicon: englishConfig.phonemeToSyllableWeights } },
-      },
-    ])("points JavaScript callers to the flat shape for $path", ({ path, overrides }) => {
-      const config = { ...englishConfig, ...overrides };
+    it("points JavaScript callers to the flat template weights", () => {
+      const config = {
+        ...englishConfig,
+        morphology: { ...morphology, templateWeights: { lexicon: templateWeights } },
+      };
       expect(() => Reflect.apply(createGenerator, undefined, [config])).toThrow(
-        `${path}.lexicon was removed. Move its value to ${path}.`,
+        "morphology.templateWeights.lexicon was removed. Move its value to morphology.templateWeights.",
       );
     });
 
@@ -465,7 +478,7 @@ describe("validateConfig", () => {
           enabled: false,
           suffixes: morphology.suffixes.map((suffix) => ({
             ...suffix,
-            frequencyByMode: { text: 50 },
+            frequencyByMode: { lexicon: 50 },
           })),
         },
       };
@@ -514,16 +527,12 @@ describe("validateConfig", () => {
     });
 
     it.each(["rootRepetition", "unstressedRootNuclei"] as const)(
-      "gives separate migration directions for lexical and text-only %s policies",
+      "points callers to the unscoped %s policy and accepts omitting it",
       (key) => {
         const policy = englishConfig[key]!;
         const lexical = { ...englishConfig, [key]: { ...policy, mode: "lexicon" } };
-        const text = { ...englishConfig, [key]: { ...policy, mode: "text" } };
         expect(() => validateConfig(lexical)).toThrow(
           `${key}.mode was removed. Remove the mode field from ${key}.`,
-        );
-        expect(() => validateConfig(text)).toThrow(
-          `${key}.mode was removed. Remove the text-only ${key} policy.`,
         );
         expect(() => validateConfig({ ...englishConfig, [key]: undefined })).not.toThrow();
       },

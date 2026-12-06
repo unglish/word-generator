@@ -1779,9 +1779,6 @@ function rejectModeProfiles(weights: unknown, path: string): void {
 }
 
 function rejectRemovedModeKeys(config: LanguageConfig): void {
-  rejectModeProfiles(config.phonemeLengthWeights, "phonemeLengthWeights");
-  rejectModeProfiles(config.phonemeToSyllableWeights, "phonemeToSyllableWeights");
-
   const onsetLength = config.generationWeights.onsetLength;
   if (hasRetiredKey(onsetLength, "rootInitialByMode")) {
     throw new Error(

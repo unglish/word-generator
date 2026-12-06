@@ -23,13 +23,12 @@ describe("syllabified reference generation profiles", () => {
   it.each([
     { id: "lexicon-bare", morphology: false },
     { id: "lexicon-default", morphology: true },
-  ])("accepts current and historical lexicon options and rejects text for $id", ({ id, morphology }) => {
+  ])("uses the declared morphology setting and automatic root length for $id", ({ id, morphology }) => {
     const profile = { id, options: { morphology }, seeds: { development: [1, 2, 3, 4, 5], validation: [6, 7] } };
-    const historical = { ...profile, options: { morphology, mode: "lexicon" as const } };
     expect(selectReferenceProfile([profile], id)).toEqual(profile);
-    expect(selectReferenceProfile([historical], id)).toEqual(historical);
-    expect(() => selectReferenceProfile([{ ...profile, options: { morphology, mode: "text" } }], id))
-      .toThrow(/Text mode was removed/);
+    for (const options of [{ morphology: !morphology }, { morphology, syllableCount: 1 }]) {
+      expect(() => selectReferenceProfile([{ ...profile, options }], id)).toThrow(/morphology setting/);
+    }
   });
 });
 

@@ -1,5 +1,3 @@
-import { rejectRemovedGenerationMode } from "./generation-args.mjs";
-
 const DEFAULTS = {
   seed: 85,
   minCount: 2_000_000,
@@ -121,7 +119,6 @@ function parseTraceMissesFlag(argv) {
 }
 
 export function parseCommonWordCoverageArgs(argv) {
-  rejectRemovedGenerationMode(argv);
   const seed = parseIntegerFlag(argv, "seed", DEFAULTS.seed);
   const minCount = parseIntegerFlag(argv, "min-count", DEFAULTS.minCount);
   const maxCount = parseIntegerFlag(argv, "max-count", DEFAULTS.maxCount);

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { git } from "../quality/git.js";
 import { validateProtocol } from "../quality/capture.js";
-import type { ArchivedProtocol } from "../quality/model.js";
+import type { Protocol } from "../quality/model.js";
 import { sha256 } from "../review/wordlikeness/model.js";
 import { LEGACY_ENGLISH_IDENTITIES } from "../../src/phonology/identity.js";
 import { CONSONANTS, VOWELS } from "./cmu.js";
@@ -36,7 +36,7 @@ if (frozen.digest !== frozenDigest || jsonDigest(frozen.model) !== frozenDigest)
   throw new Error("Unexpected frozen #304 model.");
 }
 const protocolText = await readFile(join(root, "evaluation/quality/protocol.json"), "utf8");
-const protocol: ArchivedProtocol = JSON.parse(protocolText);
+const protocol: Protocol = JSON.parse(protocolText);
 validateProtocol(protocol);
 const settings = selectReferenceProfile(protocol.profiles, profile);
 const developmentSeeds = settings.seeds.development;

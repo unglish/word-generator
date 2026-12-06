@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, resolve, join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -86,7 +86,7 @@ describe("frozen quality capture", () => {
     expect(() => validateProtocol({ ...protocol, reviewDrawsPerReplicate: 9 })).toThrow("Review sample size");
   });
 
-  it("replays archived text and lexicon draws and preserves the v1 protocol during rescoring", async () => {
+  it("replays archived lexicon draws with both protocol formats and preserves v1 options during rescoring", async () => {
     const baseline = join(root, "evaluation/quality/baselines/2026-09-26-development-standalone");
     const { manifest } = await readRun(baseline);
     const sources = JSON.parse(gunzipSync(await readFile(join(baseline, "sources.json.gz"))).toString()) as SourceArchive;
@@ -103,9 +103,10 @@ describe("frozen quality capture", () => {
     git(generatorRoot, "-c", "user.name=Quality Test", "-c", "user.email=quality@example.invalid",
       "-c", "commit.gpgsign=false", "commit", "--no-verify", "-qm", "Restore archived generator");
     const capture = { root, generatorRoot, cohort: "development" } as const;
+    const lexiconProfiles = manifest.protocol.profiles.filter(profile => profile.options.mode === "lexicon");
     const historical: ArchivedProtocol = {
       ...manifest.protocol, wordsPerReplicate: 2, reviewDrawsPerReplicate: 2,
-      profiles: manifest.protocol.profiles.map(profile => ({
+      profiles: lexiconProfiles.map(profile => ({
         ...profile, seeds: { development: profile.seeds.development.slice(0, 2), validation: profile.seeds.validation.slice(0, 2) },
       })),
     };
@@ -117,7 +118,6 @@ describe("frozen quality capture", () => {
     const readReviewDraws = async (run: string) =>
       JSON.parse(gunzipSync(await readFile(join(run, "review-samples.json.gz"))).toString()) as Draw[];
     expect(await readReviewDraws(original)).toEqual(expectedDraws(historical));
-    expect(historical.profiles.map(profile => profile.id)).toContain("text-default");
 
     const rescored = join(directory, "v1-rescore");
     await rescoreRun({ root, input: original, out: rescored, id: "v1-rescore" });
@@ -125,13 +125,11 @@ describe("frozen quality capture", () => {
     expect(await readReviewDraws(rescored)).toEqual(await readReviewDraws(original));
 
     const current: Protocol = JSON.parse(await readFile(join(root, "evaluation/quality/protocol.json"), "utf8"));
-    const lexiconProfiles = manifest.protocol.profiles.filter(profile => profile.options.mode === "lexicon")
-      .map(profile => {
-        const options = { ...profile.options };
-        delete options.mode;
-        return { ...profile, options };
-      });
-    expect(current.profiles).toEqual(lexiconProfiles);
+    expect(current.profiles).toEqual(lexiconProfiles.map(profile => {
+      const options = { ...profile.options };
+      delete options.mode;
+      return { ...profile, options };
+    }));
     const modeFree: Protocol = {
       ...current, wordsPerReplicate: 2, reviewDrawsPerReplicate: 2,
       profiles: current.profiles.map(profile => ({
@@ -141,11 +139,6 @@ describe("frozen quality capture", () => {
     const adapted = join(directory, "v2-capture");
     await captureRun({ ...capture, out: adapted, id: "v2-capture", protocol: modeFree });
     expect(await readReviewDraws(adapted)).toEqual(expectedDraws(modeFree));
-
-    const unsupported = join(directory, "unsupported-text");
-    await expect(captureRun({ root, out: unsupported, id: "unsupported-text", cohort: "development", protocol: historical }))
-      .rejects.toThrow("Historical text profiles require a generator checkout that supports text generation.");
-    await expect(stat(unsupported)).rejects.toMatchObject({ code: "ENOENT" });
   });
 
   it("passes lexicon explicitly to historical checkouts that lack phoneme length weights", async () => {
@@ -154,7 +147,7 @@ describe("frozen quality capture", () => {
     await writeFile(join(root, "src/index.ts"), [
       "export const englishConfig = {};",
       "export const createSeededRng = () => () => 0;",
-      "export const generateWord = ({ mode = 'text' }) => ({ mode });",
+      "export const generateWord = ({ mode }) => ({ mode });",
     ].join("\n"));
     const checkout = await loadGenerator(root);
     expect(checkout.generateWord(checkoutOptions(checkout, { morphology: true }))).toEqual({ mode: "lexicon" });

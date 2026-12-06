@@ -17,7 +17,6 @@ import { pathToFileURL } from 'node:url';
 import { computePhonemeQualityMetrics, partitionPhonemeKeys } from '../dist/core/phoneme-quality.js';
 import { normalizeGeneratedPhoneme } from '../dist/core/phoneme-normalization.js';
 import { SAMPLING_METHOD, parseSeeds, sampleWords, traceWitnesses, validateSampleCount } from './lib/analyzer-sampling.mjs';
-import { rejectRemovedGenerationMode } from './lib/generation-args.mjs';
 import { loadPhonemeNormalization, sortByValueDesc, toPercentMap } from './lib/phoneme-normalization.mjs';
 
 const DEFAULT_SEEDS = [42, 123, 456, 789, 1337];
@@ -153,7 +152,6 @@ function toMarkdown(report) {
 }
 
 function main() {
-  rejectRemovedGenerationMode(process.argv.slice(2));
   const normalization = loadPhonemeNormalization();
 
   const seeds = parseSeeds(getArg('seeds', DEFAULT_SEEDS.join(',')));

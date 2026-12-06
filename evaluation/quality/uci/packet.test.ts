@@ -81,7 +81,7 @@ describe("UCI comparison packet", () => {
     const historical: ArchivedProtocol = {
       ...protocol, id: "linguistic-quality-v1", profiles: [
         { ...protocol.profiles[0], options: { morphology: true, mode: "lexicon" } },
-        { id: "text-default", options: { morphology: true, mode: "text" }, seeds: { development: [46, 47], validation: [48, 49] } },
+        { id: "lexicon-bare", options: { morphology: false }, seeds: { development: [46, 47], validation: [48, 49] } },
       ],
     };
     const before = manifest(historical);
@@ -94,9 +94,9 @@ describe("UCI comparison packet", () => {
     expect(() => validateCaptureSchedule(before, manifest(protocol), protocol)).toThrow("share one development protocol");
 
     const changed = structuredClone(historical);
-    changed.profiles[0].options.mode = "text";
-    const wrongMode = manifest(changed);
-    expect(() => validateCaptureSchedule(wrongMode, wrongMode, protocol)).toThrow("schedule");
+    changed.profiles[0].options.morphology = false;
+    const wrongOptions = manifest(changed);
+    expect(() => validateCaptureSchedule(wrongOptions, wrongOptions, protocol)).toThrow("schedule");
   });
 
   it("accepts the reserved validation schedule only when requested", () => {

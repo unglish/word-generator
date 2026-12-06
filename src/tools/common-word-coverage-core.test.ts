@@ -42,10 +42,6 @@ describe("common-word-coverage-core", () => {
     });
   });
 
-  it.each([["--mode", "lexicon"], ["--mode=text"]])("rejects retired generation flag %s", (...args) => {
-    expect(() => parseCommonWordCoverageArgs(args)).toThrow("The --mode option was removed");
-  });
-
   it("tracks hits and first-seen generations deterministically", () => {
     const tracker = createCoverageTracker(["be", "to", "be"]);
     tracker.consume("to", 2);
