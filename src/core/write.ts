@@ -35,8 +35,9 @@ import {
 import type {
   PartEditObserver,
   SpellingEditObserver,
+  SpellingPhone,
 } from "./base-spelling.js";
-import { Phoneme, Grapheme, WordGenerationContext } from "../types.js";
+import { Phoneme, Grapheme, Syllable, WordGenerationContext } from "../types.js";
 import {
   LanguageConfig,
   SpellingRule,
@@ -160,22 +161,49 @@ type SpellingEdit = (
   replacement: string,
 ) => void;
 
+interface CompiledRuleSet {
+  readonly rules: readonly CompiledSpellingRule[];
+  readonly prefilter?: RegExp;
+}
+
+function buildRuleSet(rules: readonly CompiledSpellingRule[]): CompiledRuleSet {
+  if (rules.length === 0) return { rules };
+  const baseFlags = rules[0].regex.flags.replace(/[gy]/g, "");
+  for (const { regex } of rules) {
+    if (regex.flags.replace(/[gy]/g, "") !== baseFlags || /\\(?:[1-9]|k<)/.test(regex.source)) {
+      return { rules };
+    }
+  }
+  try {
+    return {
+      rules,
+      prefilter: new RegExp(rules.map((r) => `(?:${r.regex.source})`).join("|"), baseFlags),
+    };
+  } catch {
+    return { rules };
+  }
+}
+
 /**
  * Apply a list of compiled spelling rules to a string, handling probabilistic replacements.
  * Rules with letter roles need `owners`, aligned with the string as rules rewrite it.
  */
 function applySpellingRules(
   str: string,
-  rules: CompiledSpellingRule[],
+  ruleSet: CompiledRuleSet,
   rand: RNG,
   trace?: TraceCollector,
   scope?: string,
   observe?: SpellingEditObserver,
   owners?: LetterOwners,
 ): string {
+  const { rules, prefilter } = ruleSet;
+  if (rules.length === 0 || (prefilter && !prefilter.test(str))) return str;
   let result = str;
   for (const { name, regex, replacement, probability, letterRoles, skipBeforeVowel } of rules) {
     if (skipBeforeVowel && owners?.nextSyllableStartsWithVowel) continue;
+    regex.lastIndex = 0;
+    if (!regex.test(result)) continue;
     regex.lastIndex = 0;
     const source = result;
     let delta = 0;
@@ -442,10 +470,34 @@ function editWrittenParts(
   if (first !== last) parts[last] = suffix;
 }
 
-interface FrequencyResult extends Grapheme {
-  _weights?: [string, number][];
-  _roll: number;
-  _source: Grapheme;
+interface FrequencyResult {
+  grapheme: Grapheme;
+  weights?: [string, number][];
+  roll: number;
+}
+
+interface SpellingEntry {
+  phoneme: Phoneme;
+  syllableIndex: number;
+  position: SpellingPhone["segment"];
+  positionIndex: number;
+  stress: string | undefined;
+}
+
+const SPELLING_SEGMENTS = ["onset", "nucleus", "coda"] as const;
+
+function flattenSpellingPhones(syllables: readonly Syllable[]): SpellingEntry[] {
+  const entries: SpellingEntry[] = [];
+  for (let syllableIndex = 0; syllableIndex < syllables.length; syllableIndex++) {
+    const syllable = syllables[syllableIndex];
+    for (const position of SPELLING_SEGMENTS) {
+      const segment = syllable[position];
+      for (let positionIndex = 0; positionIndex < segment.length; positionIndex++) {
+        entries.push({ phoneme: segment[positionIndex], syllableIndex, position, positionIndex, stress: syllable.stress });
+      }
+    }
+  }
+  return entries;
 }
 
 function selectByFrequency(
@@ -468,10 +520,9 @@ function selectByFrequency(
     cumulative += weight;
     if (roll < cumulative) {
       return {
-        ...grapheme,
-        _source: grapheme,
-        _weights: tracing ? weights.map(([g, w]) => [g.form, w]) : undefined,
-        _roll: roll,
+        grapheme,
+        weights: tracing ? weights.map(([g, w]) => [g.form, w]) : undefined,
+        roll,
       };
     }
   }
@@ -1375,15 +1426,19 @@ export function createWrittenFormGenerator(
 ): WrittenFormGenerator {
   const resolveGraphemes = createGraphemeResolver(config);
   const allCompiledRules = compileSpellingRules(config.spellingRules ?? []);
-  const syllableRules = allCompiledRules.filter(
-    (r) => r.scope === "syllable" || r.scope === "both",
+  const syllableRules = buildRuleSet(
+    allCompiledRules.filter((r) => r.scope === "syllable" || r.scope === "both"),
   );
-  const wordRules = allCompiledRules.filter(
-    (r) => r.scope === "word" || r.scope === "both",
+  const wordRules = buildRuleSet(
+    allCompiledRules.filter((r) => r.scope === "word" || r.scope === "both"),
   );
+  const graphemeIndex = new Map<Grapheme, number>();
+  for (let i = 0; i < config.graphemes.length; i++) {
+    if (!graphemeIndex.has(config.graphemes[i])) graphemeIndex.set(config.graphemes[i], i);
+  }
   // Defer clipping a selected final-i unit until this probabilistic rule decides
   // whether it becomes terminal y. If it remains i, the post-join cap still applies.
-  const canWriteFinalIAsY = wordRules.some(
+  const canWriteFinalIAsY = wordRules.rules.some(
     (r) =>
       r.regex.source === "i$" && r.replacement === "y" && r.probability > 0,
   );
@@ -1456,12 +1511,13 @@ export function createWrittenFormGenerator(
   /** Link each unit a certificate replaced back to its grapheme selection in the trace. */
   function recordRespellings(
     word: WordSpelling,
-    choices: SpellingChoiceState[],
+    getChoices: () => SpellingChoiceState[],
     changedUnits: number[],
     certificateId: number,
   ): void {
     const trace = word.context.trace;
     if (!trace) return;
+    const choices = getChoices();
     const { units } = word.baseSpelling.current();
     for (const unitId of changedUnits) {
       trace.recordRespelling(units[unitId].choiceId, {
@@ -1475,19 +1531,19 @@ export function createWrittenFormGenerator(
   function planCoverageAt(
     word: WordSpelling,
     planner: SpellingCoveragePlanner,
-    choices: SpellingChoiceState[],
+    getChoices: () => SpellingChoiceState[],
     scope: SpellingCoverageScope,
     invalidJunction: boolean,
   ): string[] | undefined {
     const outcome = planner.apply(
       word.baseSpelling,
-      choices,
+      getChoices,
       scope,
       invalidJunction,
     );
     word.context.trace?.recordSpellingBudget(outcome);
     if (outcome.status === "respell")
-      recordRespellings(word, choices, outcome.changedUnits, outcome.certificateId);
+      recordRespellings(word, getChoices, outcome.changedUnits, outcome.certificateId);
     return outcome.status === "respell"
       ? word.baseSpelling.projectParts(word.context.word.syllables.length)!
       : undefined;
@@ -1500,7 +1556,7 @@ export function createWrittenFormGenerator(
   function writeCoverageSpelling(
     word: WordSpelling,
     planner: SpellingCoveragePlanner,
-    choices: SpellingChoiceState[],
+    getChoices: () => SpellingChoiceState[],
   ): RepairedSpelling {
     const invalidJunction = hasInvalidSyllableJunction(
       word.context.word.syllables,
@@ -1509,7 +1565,7 @@ export function createWrittenFormGenerator(
     const respelledParts = planCoverageAt(
       word,
       planner,
-      choices,
+      getChoices,
       "base-before-word-rules",
       invalidJunction,
     );
@@ -1522,7 +1578,7 @@ export function createWrittenFormGenerator(
     const respelled = planCoverageAt(
       word,
       planner,
-      choices,
+      getChoices,
       "base-after-word-rules",
       invalidJunction,
     );
@@ -1844,17 +1900,7 @@ export function createWrittenFormGenerator(
     const traceUnits: TraceUnitSeed[] = [];
     let preRepairSurface = "";
     let preRepairOwners: number[] = [];
-    const flattenedPhonemes = syllables.flatMap((syllable, syllableIndex) =>
-      (["onset", "nucleus", "coda"] as const).flatMap((position) =>
-        syllable[position].map((phoneme, positionIndex) => ({
-          phoneme,
-          syllableIndex,
-          position,
-          positionIndex,
-          stress: syllable.stress,
-        })),
-      ),
-    );
+    const flattenedPhonemes = flattenSpellingPhones(syllables);
 
     const syllableShapes = syllables.map((syllable) => ({
       onset: syllable.onset.length,
@@ -1872,7 +1918,7 @@ export function createWrittenFormGenerator(
         ...(preservePhones
           ? {
             boundary: {
-              phoneme: clonePhoneme(entry.phoneme),
+              phoneme: tracing ? clonePhoneme(entry.phoneme) : entry.phoneme,
               stress: entry.stress,
               ...(id === flattenedPhonemes.length - 1 && following
                 ? { nextWritten: following }
@@ -1884,10 +1930,7 @@ export function createWrittenFormGenerator(
       tracing,
       preservePhones,
     );
-    const boundaryContexts = preservePhones
-      ? spellingBoundaryContexts(baseSpelling.current().phones)
-      : undefined;
-    const spellingChoices: SpellingChoiceState[] = [];
+    const coverageGraphemes: Grapheme[] = [];
     const cleanParts: string[] = [];
     const hyphenatedParts: string[] = [];
     const observeParts = baseSpelling.observeParts("word", cleanParts);
@@ -1929,8 +1972,10 @@ export function createWrittenFormGenerator(
         boundaryContext.slot,
         prefix,
         position === "nucleus" ? () => nucleusRime(flattenedPhonemes, phonemeIndex, following) : undefined,
+        tracing,
       );
-      const selected = selectByFrequency(weights, rand, tracing);
+      const selection = selectByFrequency(weights, rand, tracing);
+      const selected = selection.grapheme;
       const doublingTraceInfo: DoublingTraceInfo | undefined = tracing ? { attempted: false } : undefined;
       const doublingSlot: DoublingSlot = {
         ...boundaryContext.doubling,
@@ -1954,20 +1999,14 @@ export function createWrittenFormGenerator(
         form,
         doublingCtx.doublingCount - prefix.doublingCount,
       );
-      if (preservePhones) {
-        spellingChoices.push({
-          ...boundaryContexts![phonemeIndex],
-          grapheme: selected._source,
-          form,
-        });
-      }
+      if (preservePhones) coverageGraphemes.push(selected);
 
       const choiceStart = baseSpelling.length;
       baseSpelling.appendChoice(
         phonemeIndex,
         selected.form,
         form,
-        preservePhones ? config.graphemes.indexOf(selected._source) : undefined,
+        preservePhones ? graphemeIndex.get(selected) ?? -1 : undefined,
       );
       let emitted = form;
       if (
@@ -1994,8 +2033,8 @@ export function createWrittenFormGenerator(
           candidates: candidates.map((g) => g.form),
           afterCondition: conditioned.map((g) => g.form),
           afterPosition: positional.map((g) => g.form),
-          weights: selected._weights ?? [],
-          roll: selected._roll ?? 0,
+          weights: selection.weights ?? [],
+          roll: selection.roll,
           selected: selected.form,
           emitted,
           doubled: form !== selected.form,
@@ -2197,8 +2236,16 @@ export function createWrittenFormGenerator(
       finalVowel,
     };
     if (planHardLetters) respellHardLetters(word, planHardLetters, following, attachment);
+    let coverageChoices: SpellingChoiceState[] | undefined;
     const repaired = planCoverage
-      ? writeCoverageSpelling(word, planCoverage, spellingChoices)
+      ? writeCoverageSpelling(word, planCoverage, () => {
+        const { phones, units } = baseSpelling.current();
+        return coverageChoices ??= spellingBoundaryContexts(phones).map((boundary, i) => ({
+          ...boundary,
+          grapheme: coverageGraphemes[i],
+          form: units[i].afterDoubling,
+        }));
+      })
       : writeLegacySpelling(word);
     const { clean, overflow } = repaired;
     const finalClean = wfc && letterContextRules?.length

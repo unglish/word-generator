@@ -294,20 +294,15 @@ function getGraphemeCandidates(
 
 function meetsPreExpandedCondition(
   condition: PreExpandedCondition | undefined,
-  prevPhoneme: Phoneme | undefined,
-  nextPhoneme: Phoneme | undefined,
+  slot: GraphemeSlot,
   isStartOfWord: boolean,
   isEndOfWord: boolean,
-  totalPhonemes: number,
-  phonemeIndex: number,
+  segment: SegmentPosition,
   prevGraphemeForm: string | undefined,
-  onsetLength: number,
-  nucleusLength: number,
-  codaLength: number,
-  nextWritten: string | undefined,
   rimeSource: NucleusRimeSource | undefined,
 ): boolean {
   if (!condition) return true;
+  const { prevPhoneme, nextPhoneme, nextWritten } = slot;
 
   if (condition.wordPosition) {
     let positionMatch = false;
@@ -324,8 +319,7 @@ function meetsPreExpandedCondition(
   }
 
   if (condition.segmentPosition) {
-    const initial = phonemeIndex === 0;
-    const final = phonemeIndex === totalPhonemes - 1;
+    const { initial, final } = segment;
     if (!condition.segmentPosition.some(position =>
       (position === "initial" && initial) ||
       (position === "final" && final) ||
@@ -373,55 +367,19 @@ function meetsPreExpandedCondition(
   }
 
   if (condition.wordFinal !== undefined) {
-    const endsWord = phonemeIndex === totalPhonemes - 1 && !nextWritten;
+    const endsWord = segment.final && !nextWritten;
     if (endsWord !== condition.wordFinal) return false;
   }
 
   if (condition.syllableShape) {
-    if (!checkClusterShapeRequirement(onsetLength, condition.syllableShape.onset)) return false;
-    if (!checkClusterShapeRequirement(codaLength, condition.syllableShape.coda)) return false;
-    if (!checkSegmentLengthRequirement(nucleusLength, condition.syllableShape.nucleusLength)) return false;
+    if (!checkClusterShapeRequirement(slot.onsetLength, condition.syllableShape.onset)) return false;
+    if (!checkClusterShapeRequirement(slot.codaLength, condition.syllableShape.coda)) return false;
+    if (!checkSegmentLengthRequirement(slot.nucleusLength, condition.syllableShape.nucleusLength)) return false;
   }
 
-  if (condition.openReading && !readsOpen(condition.openReading, codaLength, rimeSource)) return false;
+  if (condition.openReading && !readsOpen(condition.openReading, slot.codaLength, rimeSource)) return false;
 
   return true;
-}
-
-function filterByCondition(
-  candidates: Grapheme[],
-  expandedConditions: Map<Grapheme, PreExpandedCondition>,
-  prevPhoneme: Phoneme | undefined,
-  nextPhoneme: Phoneme | undefined,
-  phonemeIndex: number,
-  totalPhonemes: number,
-  isStartOfWord: boolean,
-  isEndOfWord: boolean,
-  prevGraphemeForm: string | undefined,
-  onsetLength: number,
-  nucleusLength: number,
-  codaLength: number,
-  nextWritten: string | undefined,
-  rimeSource: NucleusRimeSource | undefined,
-): Grapheme[] {
-  const filtered = candidates.filter(g =>
-    meetsPreExpandedCondition(
-      expandedConditions.get(g),
-      prevPhoneme,
-      nextPhoneme,
-      isStartOfWord,
-      isEndOfWord,
-      totalPhonemes,
-      phonemeIndex,
-      prevGraphemeForm,
-      onsetLength,
-      nucleusLength,
-      codaLength,
-      nextWritten,
-      rimeSource,
-    )
-  );
-  return filtered;
 }
 
 // ---------------------------------------------------------------------------
@@ -465,28 +423,65 @@ export function filterByPosition(
   segment?: SegmentPosition,
 ): Grapheme[] {
   return candidates.filter(grapheme =>
-    (!isCluster || grapheme.cluster === undefined || grapheme.cluster > 0) &&
+    hasClusterWeight(grapheme, isCluster) &&
     positionWeight(grapheme, firstSyllable, lastSyllable, segment) > 0
   );
 }
 
-function frequencyWeight(
-  grapheme: Grapheme,
-  firstSyllable: boolean,
-  lastSyllable: boolean,
-  segment: SegmentPosition,
-  position: "onset" | "nucleus" | "coda",
-  stress: string | undefined,
-  syllableCount: number,
-): number {
-  let modifier = 1;
-  if (stress !== "ˈ" && syllableCount >= 2 &&
-    (grapheme.form.length > 1 || grapheme.discountAsMultigraph)) {
-    modifier = position === "nucleus"
-      ? Math.max(0.02, 0.15 / syllableCount)
-      : Math.max(0.15, 0.5 / syllableCount);
+function hasClusterWeight(grapheme: Grapheme, isCluster: boolean): boolean {
+  return !isCluster || grapheme.cluster === undefined || grapheme.cluster > 0;
+}
+
+interface CandidateDetails {
+  ordinary: Grapheme[];
+  conditioned: Grapheme[];
+  positional: Grapheme[];
+}
+
+const noCandidateDetails: readonly Grapheme[] = Object.freeze([]);
+
+function multigraphModifier(slot: GraphemeSlot): number {
+  if (slot.stress === "ˈ" || !(slot.syllableCount >= 2)) return 1;
+  return slot.position === "nucleus"
+    ? Math.max(0.02, 0.15 / slot.syllableCount)
+    : Math.max(0.15, 0.5 / slot.syllableCount);
+}
+
+function weighCandidates(
+  candidates: Grapheme[],
+  expanded: Map<Grapheme, PreExpandedCondition>,
+  slot: GraphemeSlot,
+  previousForm: string | undefined,
+  rimeSource: NucleusRimeSource | undefined,
+  fallbackOnly: boolean,
+  details?: CandidateDetails,
+) {
+  const firstSyllable = slot.syllableIndex === 0;
+  const lastSyllable = slot.syllableIndex === slot.syllableCount - 1;
+  const segment = { initial: slot.index === 0, final: slot.index === slot.total - 1 };
+  const modifier = multigraphModifier(slot);
+  const weights: [Grapheme, number][] = [];
+  let conditionedCount = 0;
+  let positionalCount = 0;
+  for (const grapheme of candidates) {
+    if (!!grapheme.fallbackOnly !== fallbackOnly) continue;
+    details?.ordinary.push(grapheme);
+    if (!meetsPreExpandedCondition(
+      expanded.get(grapheme), slot, firstSyllable, lastSyllable, segment, previousForm, rimeSource,
+    )) continue;
+    conditionedCount++;
+    details?.conditioned.push(grapheme);
+    if (!hasClusterWeight(grapheme, slot.isCluster)) continue;
+    const positionalWeight = positionWeight(grapheme, firstSyllable, lastSyllable, segment);
+    if (!(positionalWeight > 0)) continue;
+    positionalCount++;
+    details?.positional.push(grapheme);
+    const discount = modifier !== 1 && (grapheme.form.length > 1 || grapheme.discountAsMultigraph)
+      ? modifier : 1;
+    const weight = grapheme.frequency * positionalWeight * discount;
+    if (weight > 0 && Number.isFinite(weight)) weights.push([grapheme, weight]);
   }
-  return grapheme.frequency * positionWeight(grapheme, firstSyllable, lastSyllable, segment) * modifier;
+  return { weights, conditionedCount, positionalCount };
 }
 
 type GraphemeFallbackReason = "no-conditioned-candidates" | "no-positional-candidates" | "no-positive-weights";
@@ -532,34 +527,26 @@ export function createGraphemeResolver(config: LanguageConfig) {
   const expanded = preExpandConditions(config.graphemes, buildCategorySets(config.phonemes), config.graphemeConditionAliases);
   const doublingModel = createDoublingModel(doubling);
   const neverDoubleAfter = new Set<string>(doubling?.enabled ? doubling.neverDoubleAfter ?? [] : []);
-  return (slot: GraphemeSlot, prefix: GraphemePrefixState, rimeSource?: NucleusRimeSource) => {
-    const firstSyllable = slot.syllableIndex === 0;
-    const lastSyllable = slot.syllableIndex === slot.syllableCount - 1;
-    const segment = { initial: slot.index === 0, final: slot.index === slot.total - 1 };
+  return (
+    slot: GraphemeSlot,
+    prefix: GraphemePrefixState,
+    rimeSource?: NucleusRimeSource,
+    includeDetails = true,
+  ) => {
     const candidates = getGraphemeCandidates(graphemeMaps, slot.phoneme.sound, slot.position);
-    const ordinary = candidates.filter(grapheme => !grapheme.fallbackOnly);
-    const conditionCandidates = (pool: Grapheme[]): Grapheme[] => filterByCondition(
-      pool, expanded, slot.prevPhoneme, slot.nextPhoneme, slot.index, slot.total,
-      firstSyllable, lastSyllable, prefix.previousForm,
-      slot.onsetLength, slot.nucleusLength, slot.codaLength, slot.nextWritten, rimeSource,
+    const details: CandidateDetails | undefined = includeDetails
+      ? { ordinary: [], conditioned: [], positional: [] } : undefined;
+    const ordinary = weighCandidates(
+      candidates, expanded, slot, prefix.previousForm, rimeSource, false, details,
     );
-    const positionCandidates = (pool: Grapheme[]): Grapheme[] =>
-      filterByPosition(pool, slot.isCluster, firstSyllable, lastSyllable, segment);
-    const positiveWeights = (pool: Grapheme[]): [Grapheme, number][] => pool
-      .map((grapheme): [Grapheme, number] => [grapheme, frequencyWeight(
-        grapheme, firstSyllable, lastSyllable, segment, slot.position, slot.stress, slot.syllableCount,
-      )])
-      .filter(([, weight]) => weight > 0 && Number.isFinite(weight));
-    const conditioned = conditionCandidates(ordinary);
-    const positional = positionCandidates(conditioned);
-    let weights = positiveWeights(positional);
+    let weights = ordinary.weights;
     const positiveCount = weights.length;
     let fallback: GraphemeFallbackReason | undefined;
     if (weights.length === 0) {
-      fallback = fallbackReason(conditioned.length, positional.length);
-      weights = positiveWeights(positionCandidates(conditionCandidates(
-        candidates.filter(grapheme => grapheme.fallbackOnly),
-      )));
+      fallback = fallbackReason(ordinary.conditionedCount, ordinary.positionalCount);
+      weights = weighCandidates(
+        candidates, expanded, slot, prefix.previousForm, rimeSource, true,
+      ).weights;
       if (weights.length === 0) {
         throw new NoLegalGraphemeError(`No legal grapheme for /${slot.phoneme.sound}/ at segment ${slot.index} ` +
           `(${slot.position}, syllable ${slot.syllableIndex}; ${fallback})`);
@@ -580,7 +567,11 @@ export function createGraphemeResolver(config: LanguageConfig) {
       if (kept) preferred = kept; else preferenceRelaxed ??= "never-double-after";
     }
     return {
-      candidates, ordinary, conditioned, positional, positiveCount, fallback, preferenceRelaxed,
+      candidates,
+      ordinary: details?.ordinary ?? noCandidateDetails,
+      conditioned: details?.conditioned ?? noCandidateDetails,
+      positional: details?.positional ?? noCandidateDetails,
+      positiveCount, fallback, preferenceRelaxed,
       weights: preferred,
     };
   };

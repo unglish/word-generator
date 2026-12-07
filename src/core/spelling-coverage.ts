@@ -55,17 +55,21 @@ function unitSpans(
   cells: readonly SpellingCell[],
   choices: SpellingChoiceState[],
 ): Map<number, UnitSpan> {
+  const byUnit = new Map<number, number[]>();
+  cells.forEach((cell, i) => {
+    const unitId = owner(cell);
+    if (unitId === null) return;
+    const indices = byUnit.get(unitId);
+    if (indices) indices.push(i);
+    else byUnit.set(unitId, [i]);
+  });
   const spans = new Map<number, UnitSpan>();
   for (const [unitId, choice] of choices.entries()) {
-    const indices: number[] = [];
-    cells.forEach((cell, i) => {
-      if (owner(cell) === unitId) indices.push(i);
-    });
+    const indices = byUnit.get(unitId);
+    if (!indices || indices.length !== choice.form.length) continue;
     const start = indices[0];
     const selected = indices.map((i) => cells[i]);
     if (
-      selected.length !== choice.form.length ||
-      selected.length === 0 ||
       selected.some(
         (cell, i) =>
           indices[i] !== start + i ||
@@ -91,15 +95,16 @@ function project(
   spans: Map<number, UnitSpan>,
   changes: Map<number, string>,
 ): SurfaceCell[] {
-  const starts = new Map(
-    [...spans].map(([id, span]) => [span.start, { id, span }]),
-  );
+  const starts = new Map<number, { id: number; span: UnitSpan; form: string }>();
+  for (const [id, form] of changes) {
+    const span = spans.get(id);
+    if (span) starts.set(span.start, { id, span, form });
+  }
   const result: SurfaceCell[] = [];
   for (let i = 0; i < cells.length; ) {
     const entry = starts.get(i);
-    const form = entry && changes.get(entry.id);
-    if (entry && form !== undefined) {
-      for (const text of form)
+    if (entry) {
+      for (const text of entry.form)
         result.push({ text, unitId: entry.id, partId: entry.span.partId });
       i = entry.span.end;
     } else {
@@ -275,7 +280,7 @@ export function createSpellingCoveragePlanner(
     const rimeSource = choice.slot.position === "nucleus"
       ? () => nucleusRime(choices.map((c) => c.slot), unitId, choices[choices.length - 1]?.slot.nextWritten)
       : undefined;
-    const pool = resolve(choice.slot, prefix, rimeSource);
+    const pool = resolve(choice.slot, prefix, rimeSource, false);
     const total = pool.weights.reduce((sum, [, weight]) => sum + weight, 0);
     const options: Option[] = [];
     for (const [grapheme, weight] of pool.weights) {
@@ -440,12 +445,23 @@ export function createSpellingCoveragePlanner(
 
   function apply(
     base: BaseSpelling,
-    choices: SpellingChoiceState[],
+    source: SpellingChoiceState[] | (() => SpellingChoiceState[]),
     scope: SpellingBudgetOutcome["scope"],
-    invalidJunction = hasInvalidJunction(choices, config),
+    invalidJunction?: boolean,
   ): SpellingBudgetOutcome {
+    // The writer can provide the junction result without materializing contexts.
+    let checkedChoices: SpellingChoiceState[] | undefined;
+    if (invalidJunction === undefined) {
+      checkedChoices = typeof source === "function" ? source() : source;
+      invalidJunction = hasInvalidJunction(checkedChoices, config);
+    }
     const state = base.current();
-    const surface = state.cells.map((cell) => cell.text).join("");
+    let surface = "";
+    let unresolvedCells = 0;
+    for (const cell of state.cells) {
+      surface += cell.text;
+      if (cell.origin.kind === "rewrite") unresolvedCells++;
+    }
     const before = measureSpellingBudgets(surface, constraints);
     const common = {
       version: 1 as const,
@@ -454,9 +470,7 @@ export function createSpellingCoveragePlanner(
       after: before,
       visitedAssignments: 0,
       legalOptions: 0,
-      unresolvedCells: state.cells.filter(
-        (cell) => cell.origin.kind === "rewrite",
-      ).length,
+      unresolvedCells,
       changedUnits: [] as number[],
     };
     if (!invalidJunction && before.exceeded.length === 0)
@@ -472,6 +486,7 @@ export function createSpellingCoveragePlanner(
     });
     if (invalidJunction)
       return refuse("invalid-junction", { "invalid-junction": 1 });
+    const choices = checkedChoices ?? (typeof source === "function" ? source() : source);
     if (!base.projectParts(choices[0]?.slot.syllableCount ?? 0))
       return refuse("unresolved-ownership", { "unresolved-ownership": 1 });
     const spans = unitSpans(state.cells, choices);
@@ -487,6 +502,7 @@ export function createSpellingCoveragePlanner(
     };
     const selected: Option[] = [];
     const changed = new Set<number>();
+    const optionsByPrefix = choices.map(() => new Map<string, Option[]>());
     let best:
       | { plan: Omit<SpellingCoverageCertificate, "id">; options: Option[] }
       | undefined;
@@ -511,6 +527,7 @@ export function createSpellingCoveragePlanner(
         note(readingRefusal);
         return;
       }
+      if (best && !(score > best.plan.logProbability + 1e-12)) return;
       const replacements: SpellingUnitReplacement[] = [...changed]
         .sort((a, b) => a - b)
         .map((unitId) => ({
@@ -534,8 +551,7 @@ export function createSpellingCoveragePlanner(
         logProbability: score,
         budgets,
       };
-      if (!best || score > best.plan.logProbability + 1e-12)
-        best = { plan, options: selected.slice() };
+      best = { plan, options: selected.slice() };
     }
 
     function search(
@@ -579,7 +595,15 @@ export function createSpellingCoveragePlanner(
       if (remaining > choices.length - index) return;
       let options: Option[];
       try {
-        options = optionsFor(choices, index, prefix);
+        const cache = optionsByPrefix[index];
+        const key = `${prefix.previousForm ?? "\x01"}\0${prefix.doublingCount}\0${prefix.nucleusForm ?? "\x01"}\0${prefix.previousNucleusForm ?? "\x01"}`;
+        const cached = cache.get(key);
+        if (cached) {
+          options = cached;
+        } else {
+          options = optionsFor(choices, index, prefix);
+          cache.set(key, options);
+        }
       } catch (error) {
         if (error instanceof NoLegalGraphemeError) {
           note("no-licensed-plan");

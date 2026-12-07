@@ -67,6 +67,29 @@ function fixedRoot(finals: Grapheme[], policy: "preserve-phones" | false = "pres
 function certificate(base: BaseSpelling): SpellingCoverageCertificate { return base.snapshot().certificates![0]; }
 
 describe("whole-unit spelling budgets", () => {
+  it("requests deferred spelling contexts only when the surface exceeds its budget", () => {
+    const make = (maxConsonantLetters: number) => fixture(
+      [glyph("æ", "a"), glyph("f", "ph")],
+      [glyph("f", "f")],
+      { writtenFormConstraints: { maxConsonantLetters } },
+    );
+    const within = make(2);
+    const over = make(1);
+    let requests = 0;
+    const withinBudget = within.planner.apply(within.base, () => {
+      requests++;
+      return within.choices;
+    }, "base-before-word-rules", false);
+    expect(withinBudget.status).toBe("satisfied");
+    expect(requests).toBe(0);
+    const overBudget = over.planner.apply(over.base, () => {
+      requests++;
+      return over.choices;
+    }, "base-before-word-rules", false);
+    expect(overBudget.status).toBe("respell");
+    expect(requests).toBe(1);
+  });
+
   it.each(["stress", "cluster", "features", "next-features", "doubling-stress", "doubling-cluster", "prev-reduced", "first-coda", "next-consonant", "next-nucleus"])("rejects certificate-only %s context changes against the actual writer boundary", field => {
     const f = fixture([glyph("æ", "a"), glyph("f", "ph")], [glyph("f", "f")], { writtenFormConstraints: { maxConsonantLetters: 1 } });
     expect(f.planner.apply(f.base, f.choices, "base-before-word-rules").status).toBe("respell");
