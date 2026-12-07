@@ -1,12 +1,11 @@
 /**
  * Shared helpers for #555 E3 fitted root engines.
  */
-import type { RootRepetitionPolicy } from "../../config/language.js";
 import { prepareRootFinalCodas } from "../root-final-codas.js";
 import { matchingCodaPenalty, weightMatchingCoda } from "../root-repetition.js";
 import type { RootShapeWeights } from "../shape-planner.js";
 import { fittedClusterAccept } from "./fitted-cluster-legality.js";
-import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
+import type { ClusterContext, Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
 import { adjustBoundary, type BoundaryDropPolicy } from "../segment-boundaries.js";
 import { runRootRepairs } from "../repair.js";
 import { applyStress } from "../pronounce.js";
@@ -24,7 +23,6 @@ import {
 } from "../root-engine.js";
 import { noDraws } from "../stage-streams.js";
 import { traceStage } from "../trace.js";
-import getWeightedOption from "../../utils/getWeightedOption.js";
 import type { RNG } from "../../utils/random.js";
 import {
   excludedAfterOnset,
@@ -44,6 +42,10 @@ import {
   type FittedPos,
   type FittedWeightedOutcome,
 } from "./fitted-data.js";
+import {
+  createClusterResolver, createClusterSampler, prepareDistribution, sampleDistribution,
+  type ClusterSampler, type WeightedDistribution,
+} from "./fitted-sampling.js";
 
 /** Root rules and edge distributions shared by the fitted English samplers. */
 export interface FittedEdgeConfig extends RootRulesConfig {
@@ -76,48 +78,73 @@ export function prepareRimes(
   const counts = final && config.rootFinalCodas;
   const audit = counts ? prepareRootFinalCodas(tables, counts) : undefined;
   const legalCluster = fittedClusterAccept(tables, "coda", final);
+  const resolveCoda = createClusterResolver(tables.positionPhonemes.coda);
   const byNucleus: RimesByNucleus = new Map();
   for (const row of pickRimeRows(config.model, pos)) {
     const [nucleus, ...tail] = row.outcome.split(" ");
     const coda = tail.length && audit
       ? audit.get(nucleus)?.get(tail.length)
         ?.find(([listed]) => listed.every((phone, i) => phone.sound === tail[i]))?.[0]
-      : resolveCluster(tail.join(" "), tables.positionPhonemes.coda);
+      : resolveCoda(tail.join(" "));
     if (!coda || (!audit && !legalCluster(coda))) continue;
     const entries = byNucleus.get(nucleus) ?? [];
     entries.push([coda, row.weight]);
     byNucleus.set(nucleus, entries);
   }
-  return { byNucleus, audit };
-}
+  const hardOk = clusterHardBanAccept(rules, "coda", final);
+  const rimeRules = rules.nucleusRepair.rimes;
+  const repetition = rules.rootRepetition;
+  const preserve = repetition?.preserveCodaInitials;
+  const preserved = preserve && new Set(preserve);
+  const distributions = new Map<string, WeightedDistribution<CodaChoices[number]> | "empty">();
+  const weightOf = ([, weight]: CodaChoices[number]) => weight;
 
-export function drawCodaForNucleus(
-  rimes: ReturnType<typeof prepareRimes>,
-  onset: Phoneme[],
-  nucleus: Phoneme[],
-  length: number,
-  accept: (coda: Phoneme[]) => boolean,
-  repetition: RootRepetitionPolicy | undefined,
-  preserved: ReadonlySet<string> | undefined,
-  rand: RNG,
-): Phoneme[] {
-  const vowel = nucleus[0].sound;
-  const fitted = rimes.byNucleus.get(vowel) ?? [];
-  let choices = fitted.filter(([coda]) => coda.length === length && accept(coda));
-  if (!choices.length && length === 0 && accept([])) return [];
-  if (!choices.length && rimes.audit) {
-    // A custom corpus can license codas absent from the fitted training table.
-    const listed = rimes.audit.get(vowel);
-    choices = (listed?.get(length) ?? listed?.get(1) ?? []).filter(([coda]) => accept(coda));
+  function draw(
+    onset: readonly Phoneme[],
+    nucleus: readonly Phoneme[],
+    length: number,
+    rand: RNG,
+  ): Phoneme[] {
+    const vowel = nucleus[0]?.sound ?? "";
+    const onsetTail = onset.at(-1)?.sound ?? "";
+    const key = `${vowel}/${length}/${onsetTail}`;
+    let entry = distributions.get(key);
+    if (!entry) {
+      const banned = excludedAfterOnset(onset, "coda", rimeRules.onsetRime);
+      const accept = (phones: readonly Phoneme[]): boolean => {
+        if (banned && phones.some((p) => banned.has(p.sound))) return false;
+        if (!hardOk(phones)) return false;
+        if (!vowel) return phones.length === 0;
+        return isNucleusCompatibleWithCoda(vowel, phones, rimeRules.nucleusCoda);
+      };
+      const fitted = byNucleus.get(vowel) ?? [];
+      let choices = fitted.filter(([coda]) => coda.length === length && accept(coda));
+      if (!choices.length && length === 0 && accept([])) {
+        distributions.set(key, "empty");
+        return [];
+      }
+      if (!choices.length && audit) {
+        // A custom corpus can license codas absent from the fitted training table.
+        const listed = audit.get(vowel);
+        choices = (listed?.get(length) ?? listed?.get(1) ?? []).filter(([coda]) => accept(coda));
+      }
+      if (!choices.length) choices = fitted.filter(([coda]) => accept(coda));
+      if (!choices.length) {
+        if (accept([])) {
+          distributions.set(key, "empty");
+          return [];
+        }
+        throw new Error("Fitted engine: no coda satisfies variety constraints.");
+      }
+      const penalty = matchingCodaPenalty(repetition, onset);
+      if (penalty) choices = weightMatchingCoda(choices, coda => coda[0]?.sound ?? "", penalty, preserved);
+      entry = prepareDistribution(choices, weightOf);
+      distributions.set(key, entry);
+    }
+    return entry === "empty" ? [] : sampleDistribution(entry, rand)[0].slice();
   }
-  if (!choices.length) choices = fitted.filter(([coda]) => accept(coda));
-  if (!choices.length) {
-    if (accept([])) return [];
-    throw new Error("Fitted engine: no coda satisfies variety constraints.");
-  }
-  const penalty = matchingCodaPenalty(repetition, onset);
-  if (penalty) choices = weightMatchingCoda(choices, coda => coda[0]?.sound ?? "", penalty, preserved);
-  return getWeightedOption(choices, rand).slice();
+
+  return { byNucleus, audit, draw };
 }
 
 /**
@@ -158,97 +185,12 @@ export function naturalClass(sound: string, classes: PhonemeClassMap): string {
   return `consonant:${phone.mannerOfArticulation}`;
 }
 
-function phoneMap(pool: readonly Phoneme[]): Map<string, Phoneme> {
-  const map = new Map<string, Phoneme>();
-  for (const phone of pool) {
-    if (!map.has(phone.sound)) map.set(phone.sound, phone);
-  }
-  return map;
-}
-
-/** Resolve space-separated sounds against a position inventory; skip unknown. */
-export function resolveCluster(
-  outcome: string,
-  pool: readonly Phoneme[],
-): Phoneme[] | undefined {
-  if (outcome === "") return [];
-  const bySound = phoneMap(pool);
-  const phones: Phoneme[] = [];
-  for (const sound of outcome.split(" ")) {
-    const phone = bySound.get(sound);
-    if (!phone) return undefined;
-    phones.push(phone);
-  }
-  return phones;
-}
-
-function filterByLength(
-  rows: readonly FittedWeightedOutcome[],
-  length: number | undefined,
-): FittedWeightedOutcome[] {
-  if (length === undefined) return [...rows];
-  const matched = rows.filter((row) => {
-    const n = row.outcome === "" ? 0 : row.outcome.split(" ").length;
-    return n === length;
-  });
-  return matched.length ? matched : [...rows];
-}
-
-function drawOutcome(
-  rows: readonly FittedWeightedOutcome[],
-  rand: RNG,
-  length?: number,
-): string {
-  const options = filterByLength(rows, length);
-  if (options.length === 0) throw new Error("Fitted engine: empty weight table.");
-  return getWeightedOption(
-    options.map((row) => [row.outcome, row.weight] as [string, number]),
-    rand,
-  );
-}
-
-export function drawCluster(
-  rows: readonly FittedWeightedOutcome[],
-  pool: readonly Phoneme[],
-  rand: RNG,
-  length?: number,
-  accept?: (phones: Phoneme[]) => boolean,
-): Phoneme[] {
-  const ok = (phones: Phoneme[]) => !accept || accept(phones);
-
-  // Retry when a table outcome is outside the inventory or fails variety bans.
-  for (let attempt = 0; attempt < 16; attempt++) {
-    const outcome = drawOutcome(rows, rand, length);
-    const phones = resolveCluster(outcome, pool);
-    if (phones && ok(phones)) return phones;
-  }
-  // Prefer planned-length deterministic fallbacks, then any accepting non-empty
-  // row (skip empty outcomes here so a banned length-3 plan does not collapse
-  // to an empty onset before legal shorter clusters are tried).
-  for (const row of filterByLength(rows, length)) {
-    const phones = resolveCluster(row.outcome, pool);
-    if (phones && ok(phones)) return phones;
-  }
-  for (const row of rows) {
-    const phones = resolveCluster(row.outcome, pool);
-    if (!phones || phones.length === 0) continue;
-    if (ok(phones)) return phones;
-  }
-  // Legal singleton from the inventory when the planned shape is unavailable.
-  for (const phone of pool) {
-    if (ok([phone])) return [phone];
-  }
-  if (ok([])) return [];
-  if (pool.length === 0) throw new Error("Fitted engine: empty phoneme pool.");
-  throw new Error("Fitted engine: no cluster satisfies variety constraints.");
-}
-
 /** Shared variety hard-ban filter for a fully drawn onset or coda cluster. */
 export function clusterHardBanAccept(
   rules: RootRules,
   position: "onset" | "coda",
   isEndOfWord: boolean,
-): (phones: Phoneme[]) => boolean {
+): (phones: readonly Phoneme[]) => boolean {
   const hard = rules.tables.hardBannedClusters;
   const bans =
     hardBanSetFor(hard, position, isEndOfWord) ??
@@ -266,47 +208,25 @@ export function clusterHardBanAccept(
 export function fittedClusterAllowed(rules: RootRules, position: "onset" | "coda", atEdge: boolean) {
   const hardAllowed = clusterHardBanAccept(rules, position, position === "coda" && atEdge);
   const shapeAllowed = fittedClusterAccept(rules.tables, position, atEdge);
-  return (phones: Phoneme[]) => hardAllowed(phones) && shapeAllowed(phones);
+  return (phones: readonly Phoneme[]) => hardAllowed(phones) && shapeAllowed(phones);
 }
 
 /** Filter onset draws against variety hard bans (weights + explicit lists). */
 export function onsetAccept(
   rules: RootRules,
-): (phones: Phoneme[]) => boolean {
+): (phones: readonly Phoneme[]) => boolean {
   return clusterHardBanAccept(rules, "onset", false);
 }
 
 /** Filter nucleus draws against onset→nucleus bans from the variety. */
-export function nucleusAccept(
+function nucleusAccept(
   rules: RootRules,
   onset: readonly Phoneme[],
-): (phones: Phoneme[]) => boolean {
+): (phones: readonly Phoneme[]) => boolean {
   return (phones) => {
     const sound = phones[0]?.sound;
     if (!sound) return false;
     return isNucleusCompatibleWithOnset(sound, onset, rules.nucleusRepair.rimes.onsetRime);
-  };
-}
-
-/**
- * Filter coda draws against onset→coda / nucleus→coda bans and shared variety
- * hard bans. Word-final coda bans (`bannedWordFinalCodas` / final weights)
- * apply only when `isEndOfWord` is true.
- */
-export function codaAccept(
-  rules: RootRules,
-  onset: readonly Phoneme[],
-  nucleus: readonly Phoneme[],
-  isEndOfWord: boolean,
-): (phones: Phoneme[]) => boolean {
-  const banned = excludedAfterOnset(onset, "coda", rules.nucleusRepair.rimes.onsetRime);
-  const hardOk = clusterHardBanAccept(rules, "coda", isEndOfWord);
-  return (phones) => {
-    if (banned && phones.some((p) => banned.has(p.sound))) return false;
-    if (!hardOk(phones)) return false;
-    const nucleusSound = nucleus[0]?.sound;
-    if (!nucleusSound) return phones.length === 0;
-    return isNucleusCompatibleWithCoda(nucleusSound, phones, rules.nucleusRepair.rimes.nucleusCoda);
   };
 }
 
@@ -473,6 +393,32 @@ export function pickNucleusRows(
   );
 }
 
+/** Build an inventory-specific sampler for the fixed onset-conditioned backoff rows. */
+export function createNucleusSampler(model: FittedEngineTables, rules: RootRules) {
+  const { phonemeBySound, positionPhonemes } = rules.tables;
+  const sample = createClusterSampler(positionPhonemes.nucleus);
+  const prepared = new Map<string, FittedWeightedOutcome[]>();
+  return (pos: FittedPos, onset: readonly Phoneme[], rand: RNG,
+    penalty?: ClusterContext["repetitionPenalty"]): Phoneme[] => {
+    const onsetLast = onset.at(-1)?.sound ?? "#";
+    const baseKey = `${pos}|${onsetLast}`;
+    let baseRows = prepared.get(baseKey);
+    if (!baseRows) {
+      baseRows = pickNucleusRows(model, pos, onsetLast, phonemeBySound);
+      prepared.set(baseKey, baseRows);
+    }
+    if (!penalty) return sample(baseRows, rand, 1, nucleusAccept(rules, onset));
+    const penaltyKey = `${baseKey}|${penalty.sound}|${penalty.multiplier}`;
+    let penalizedRows = prepared.get(penaltyKey);
+    if (!penalizedRows) {
+      penalizedRows = baseRows.map(row => row.outcome === penalty.sound
+        ? { ...row, weight: row.weight * penalty.multiplier } : row);
+      prepared.set(penaltyKey, penalizedRows);
+    }
+    return sample(penalizedRows, rand, 1, nucleusAccept(rules, onset));
+  };
+}
+
 export function lastPhoneSound(syllable: Syllable): string {
   const coda = syllable.coda.at(-1);
   if (coda) return coda.sound;
@@ -529,7 +475,7 @@ export function adjustBoundaryThenAlignOnset(
   rightSyllableIndex: number,
   fitted: FittedEngineTables,
   pos: FittedPos,
-  onsetPool: readonly Phoneme[],
+  sampleOnset: ClusterSampler,
   onsetLength: number | undefined,
   selectRand: RNG,
   isEndOfWord: boolean,
@@ -548,11 +494,10 @@ export function adjustBoundaryThenAlignOnset(
   );
   const phoneAfter = lastPhoneSound(prev);
   if (phoneAfter === phoneBefore) return;
-  const compatible = (onset: Phoneme[]) =>
+  const compatible = (onset: readonly Phoneme[]) =>
     acceptOnset(onset) && rimeAccept(rules, onset, isEndOfWord)(current.nucleus, current.coda);
-  const redrawn = drawCluster(
+  const redrawn = sampleOnset(
     pickOnsetRows(fitted, pos, phoneAfter),
-    onsetPool,
     selectRand,
     onsetLength,
     compatible,

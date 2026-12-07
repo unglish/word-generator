@@ -1,6 +1,5 @@
 import type { RootRepetitionPolicy } from "../../config/language.js";
 import type { Phoneme } from "../../types.js";
-import getWeightedOption from "../../utils/getWeightedOption.js";
 import type { RNG } from "../../utils/random.js";
 import { validateJunction } from "../junction.js";
 import {
@@ -9,7 +8,10 @@ import {
 } from "../rime-compatibility.js";
 import type { RootRules } from "../root-engine.js";
 import { matchingCodaPenalty, weightMatchingCoda } from "../root-repetition.js";
-import { fittedClusterAllowed, resolveCluster } from "./fitted-common.js";
+import { fittedClusterAllowed } from "./fitted-common.js";
+import {
+  createClusterResolver, prepareDistribution, sampleDistribution, type WeightedDistribution,
+} from "./fitted-sampling.js";
 import type { SoundFirstTransition } from "./sound-first-data.js";
 
 /** The longest suffix supported as a root onset in at least three audited roots. */
@@ -54,6 +56,8 @@ export function prepareWindows(rules: RootRules, glideAfterOpenSyllable: boolean
   const nuclei = new Map(tables.positionPhonemes.nucleus.map(phone => [phone.sound, phone]));
   const legalOnset = fittedClusterAllowed(rules, "onset", false);
   const legalCoda = fittedClusterAllowed(rules, "coda", false);
+  const resolveOnset = createClusterResolver(tables.positionPhonemes.onset);
+  const resolveCoda = createClusterResolver(tables.positionPhonemes.coda);
   const maxCoda = tables.clusterLimits?.maxCoda ?? tables.maxCodaLength;
   const exact = new Map<string, Choices>();
   const pooled = new Map<number, Choices>();
@@ -65,8 +69,8 @@ export function prepareWindows(rules: RootRules, glideAfterOpenSyllable: boolean
     const key = run.join(" ");
     if (runs.has(key)) return runs.get(key);
     const cut = canonicalCodaLength(run, auditedOnsets);
-    const coda = resolveCluster(run.slice(0, cut).join(" "), tables.positionPhonemes.coda);
-    const onset = resolveCluster(run.slice(cut).join(" "), tables.positionPhonemes.onset);
+    const coda = resolveCoda(run.slice(0, cut).join(" "));
+    const onset = resolveOnset(run.slice(cut).join(" "));
     let resolved = null;
     if (coda && onset && coda.length <= maxCoda && legalCoda(coda) && legalOnset(onset)) {
       const last = coda.at(-1)?.sound;
@@ -105,9 +109,11 @@ export function prepareWindows(rules: RootRules, glideAfterOpenSyllable: boolean
 
   const lengths = [...pooled.keys()].sort((a, b) => a - b);
   const available = new Map<string, Choices>();
-  function options(left: string, precedingOnset: Phoneme[], length: number, destination?: Destination): Choices {
-    const excluded = excludedAfterOnset(precedingOnset, "coda", rimes.onsetRime);
-    const key = [left, excluded ? precedingOnset.at(-1)!.sound : "", length, destination].join("/");
+  const distributions = new Map<string, WeightedDistribution<Choices[number]>>();
+  const weightOf = ([, weight]: Choices[number]) => weight;
+  function options(
+    key: string, left: string, excluded: ReadonlySet<string> | undefined, length: number, destination?: Destination,
+  ): Choices {
     const cached = available.get(key);
     if (cached) return cached;
     const lengthsByDistance = [...lengths].sort((a, b) => Math.abs(a - length) - Math.abs(b - length));
@@ -147,14 +153,23 @@ export function prepareWindows(rules: RootRules, glideAfterOpenSyllable: boolean
     lengthWeights: { pooled: lengthWeights(), internal: lengthWeights("internal"), final: lengthWeights("final") },
     draw(left: string, precedingOnset: Phoneme[], length: number, repeatedVowel: boolean,
       repetition: RootRepetitionPolicy | undefined, rand: RNG, destination?: Destination): Window {
-      let choices = options(left, precedingOnset, length, destination);
+      const excluded = excludedAfterOnset(precedingOnset, "coda", rimes.onsetRime);
+      const onsetTail = precedingOnset.at(-1)?.sound ?? "";
+      const baseKey = `${left}/${excluded ? onsetTail : ""}/${length}/${destination ?? ""}`;
       const penalty = matchingCodaPenalty(repetition, precedingOnset);
-      if (penalty) choices = weightMatchingCoda(choices, w => w.coda[0]?.sound ?? "", penalty, preserved);
-      if (repeatedVowel && repetition?.tripleNucleusMultiplier !== undefined) {
-        const multiplier = repetition.tripleNucleusMultiplier;
-        choices = choices.map(([w, weight]) => [w, w.rightVowel.sound === left ? weight * multiplier : weight]);
+      const tripleMult = repeatedVowel ? repetition?.tripleNucleusMultiplier : undefined;
+      const distKey = `${baseKey}/${penalty ? `${penalty.sound}:${penalty.multiplier}` : ""}/${tripleMult ?? ""}`;
+      let dist = distributions.get(distKey);
+      if (!dist) {
+        let choices = options(baseKey, left, excluded, length, destination);
+        if (penalty) choices = weightMatchingCoda(choices, w => w.coda[0]?.sound ?? "", penalty, preserved);
+        if (tripleMult !== undefined) {
+          choices = choices.map(([w, weight]) => [w, w.rightVowel.sound === left ? weight * tripleMult : weight]);
+        }
+        dist = prepareDistribution(choices, weightOf);
+        distributions.set(distKey, dist);
       }
-      return getWeightedOption(choices, rand);
+      return sampleDistribution(dist, rand)[0];
     },
   };
 }
