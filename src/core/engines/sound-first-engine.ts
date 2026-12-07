@@ -4,9 +4,10 @@ import { repairVowelHiatus } from "../segment-boundaries.js";
 import { traceStage } from "../trace.js";
 import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
 import {
-  codaAccept, drawCluster, drawCodaForNucleus, finishLexicalRoot, fittedClusterAllowed, nucleusAccept,
-  pickNucleusRows, pickOnsetRows, prepareRimes, type FittedEdgeConfig,
+  createNucleusSampler, finishLexicalRoot, fittedClusterAllowed,
+  pickOnsetRows, prepareRimes, type FittedEdgeConfig,
 } from "./fitted-common.js";
+import { createClusterSampler } from "./fitted-sampling.js";
 import { makeInterludePlanner } from "./interlude-plan.js";
 import type { SoundFirstTables } from "./sound-first-data.js";
 import { prepareWindows } from "./sound-first-windows.js";
@@ -22,14 +23,14 @@ export function createSoundFirstEngine(config: SoundFirstConfig, phonology: Root
   const { tables } = rules;
   const { auditedOnsets, transitions } = config.windows;
   const fitted = config.model;
+  const sampleOnset = createClusterSampler(tables.positionPhonemes.onset);
+  const sampleNucleus = createNucleusSampler(fitted, rules);
   const windows = prepareWindows(rules, config.glideAfterOpenSyllable, transitions, auditedOnsets);
   const acceptInitial = fittedClusterAllowed(rules, "onset", true);
   const acceptMedial = fittedClusterAllowed(rules, "onset", false);
   const bridges = resolveWeightedPhonemes(config.hiatusBridges, tables.phonemeBySound)
     .filter(([phone]) => acceptMedial([phone]));
   const rimes = new Map<string, ReturnType<typeof prepareRimes>>();
-  const preserve = config.rootRepetition?.preserveCodaInitials;
-  const preserved = preserve && new Set(preserve);
   return {
     id: SOUND_FIRST_ENGINE_ID,
     planInterludes: makeInterludePlanner({ shape: config.shape, limits: tables }, fitted, windows.lengthWeights),
@@ -41,10 +42,9 @@ export function createSoundFirstEngine(config: SoundFirstConfig, phonology: Root
       traceStage(trace, "engineDraws", word, () => {
         const rand = input.streams("select_segments");
         const pos = count === 1 ? "mono" : "init";
-        const onset = drawCluster(pickOnsetRows(fitted, pos, undefined), tables.positionPhonemes.onset,
+        const onset = sampleOnset(pickOnsetRows(fitted, pos, undefined),
           rand, plan.initialOnsetLength, acceptInitial);
-        const firstVowel = drawCluster(pickNucleusRows(fitted, pos, onset.at(-1)?.sound ?? "#", tables.phonemeBySound),
-          tables.positionPhonemes.nucleus, rand, 1, nucleusAccept(rules, onset))[0];
+        const firstVowel = sampleNucleus(pos, onset, rand)[0];
         let current: Syllable = { onset: [...onset], nucleus: [firstVowel], coda: [] };
         word.syllables.push(current);
         for (const length of plan.interludeLengths) {
@@ -64,8 +64,7 @@ export function createSoundFirstEngine(config: SoundFirstConfig, phonology: Root
           table = prepareRimes(rules, config, edge);
           rimes.set(edge, table);
         }
-        current.coda = drawCodaForNucleus(table, current.onset, current.nucleus, plan.finalCodaLength,
-          codaAccept(rules, current.onset, current.nucleus, true), rootRepetition, preserved, rand);
+        current.coda = table.draw(current.onset, current.nucleus, plan.finalCodaLength, rand);
         trace?.recordDerivedBoundaries({
           sounds: word.syllables.flatMap(s => [...s.onset, ...s.nucleus, ...s.coda].map(p => p.sound)),
           codaLengths: word.syllables.slice(0, -1).map(s => s.coda.length),

@@ -11,7 +11,7 @@ export function fittedClusterAccept(
   tables: PhonotacticTables,
   position: "onset" | "coda",
   atEdge: boolean,
-): (phones: Phoneme[]) => boolean {
+): (phones: readonly Phoneme[]) => boolean {
   const known = new Map<string | Phoneme, boolean>();
   const attested = position === "onset" ? tables.attestedOnsetSet : tables.attestedCodaSet;
   const maxOnset = tables.clusterLimits?.maxOnset ?? tables.maxOnsetLength;

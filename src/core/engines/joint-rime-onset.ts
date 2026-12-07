@@ -22,20 +22,17 @@ import { traceStage } from "../trace.js";
 import { rimeTablePos } from "./fitted-data.js";
 import {
   adjustBoundaryThenAlignOnset,
-  codaAccept,
   prepareRimes,
-  drawCodaForNucleus,
   type FittedEdgeConfig,
-  drawCluster,
+  createNucleusSampler,
   finishLexicalRoot,
   fittedPosition,
   lastPhoneSound,
-  nucleusAccept,
   fittedClusterAllowed,
-  pickNucleusRows,
   pickOnsetRows,
   type FittedRules,
 } from "./fitted-common.js";
+import { createClusterSampler } from "./fitted-sampling.js";
 
 export const JOINT_RIME_ONSET_ENGINE_ID = "joint-rime-onset";
 
@@ -53,12 +50,13 @@ export interface JointRimeOnsetConfig extends FittedEdgeConfig {
 export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonology: RootPhonology): SyllableRootEngine {
   const rules: FittedRules = { ...rootRules(config, phonology), boundaryDrops: config.boundaryDrops };
   const fitted = config.model;
-  const classes = rules.tables.phonemeBySound;
+  const sampleOnset = createClusterSampler(rules.tables.positionPhonemes.onset);
+  const sampleNucleus = createNucleusSampler(fitted, rules);
   const planner = { shape: config.shape, limits: rules.tables };
   const rimes = new Map<string, ReturnType<typeof prepareRimes>>();
   const acceptInitialOnset = fittedClusterAllowed(rules, "onset", true);
   const acceptMedialOnset = fittedClusterAllowed(rules, "onset", false);
-  function acceptsAfter(previous: Syllable | undefined, phones: Phoneme[]): boolean {
+  function acceptsAfter(previous: Syllable | undefined, phones: readonly Phoneme[]): boolean {
     if (!previous) return acceptInitialOnset(phones);
     if (!acceptMedialOnset(phones)) return false;
     const first = phones[0]?.sound;
@@ -67,8 +65,6 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
   }
   const bridges = resolveWeightedPhonemes(config.hiatusBridges, rules.tables.phonemeBySound)
     .filter(([phone]) => acceptMedialOnset([phone]));
-  const preserve = config.rootRepetition?.preserveCodaInitials;
-  const preserved = preserve && new Set(preserve);
   return {
     id: JOINT_RIME_ONSET_ENGINE_ID,
     planShape(targets, rand) {
@@ -87,9 +83,6 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
         pronunciation: "",
         written: { clean: "", hyphenated: "" },
       };
-      const onsetPool = rules.tables.positionPhonemes.onset;
-      const nucleusPool = rules.tables.positionPhonemes.nucleus;
-
       traceStage(t, "engineDraws", word, () => {
         const selectRand = input.streams("select_segments");
         const rootRepetition = rules.rootRepetition;
@@ -97,29 +90,17 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
         for (let i = 0; i < plans.length; i++) {
           const plan = plans[i] as SyllableShapePlan;
           const pos = fittedPosition(i, plans.length);
-          const isEndOfWord = i === plans.length - 1;
           const prevPhone = i > 0 ? lastPhoneSound(syllables[i - 1]!) : undefined;
-          const onset = drawCluster(
+          const onset = sampleOnset(
             pickOnsetRows(fitted, pos, prevPhone),
-            onsetPool,
             selectRand,
             plan.onsetLength,
             phones => acceptsAfter(syllables[i - 1], phones),
           );
-          const onsetLast = onset.at(-1)?.sound ?? "#";
-          let vowelRows = pickNucleusRows(fitted, pos, onsetLast, classes);
           const repeated = tripleNucleusPenalty({
             syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition,
           });
-          if (repeated) vowelRows = vowelRows.map(row => row.outcome === repeated.sound
-            ? { ...row, weight: row.weight * repeated.multiplier } : row);
-          const nucleus = drawCluster(
-            vowelRows,
-            nucleusPool,
-            selectRand,
-            1,
-            nucleusAccept(rules, onset),
-          );
+          const nucleus = sampleNucleus(pos, onset, selectRand, repeated);
           if (nucleus.length === 0) {
             throw new Error("joint-rime-onset: empty nucleus");
           }
@@ -129,10 +110,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
             table = prepareRimes(rules, config, pos);
             rimes.set(key, table);
           }
-          const coda = drawCodaForNucleus(
-            table, onset, nucleus, plan.codaLength,
-            codaAccept(rules, onset, nucleus, isEndOfWord), rootRepetition, preserved, selectRand,
-          );
+          const coda = table.draw(onset, nucleus, plan.codaLength, selectRand);
           syllables[i] = { onset, nucleus, coda };
         }
         word.syllables = syllables;
@@ -152,7 +130,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
             i,
             fitted,
             pos,
-            onsetPool,
+            sampleOnset,
             plan.onsetLength,
             selectRand,
             i === plans.length - 1,

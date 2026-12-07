@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { createGenerator, createSeededRng, englishConfig } from "../../index.js";
 import { JOINT_RIME_ONSET_ENGINE_ID } from "./joint-rime-onset.js";
 import {
-  drawCluster,
   FITTED_CLASS_BACKOFF_ALPHA,
   pickNucleusRows,
   SPARSE_CONTEXT_MIN,
 } from "./fitted-common.js";
+import { createClusterSampler } from "./fitted-sampling.js";
 import { phonemes } from "../../elements/phonemes.js";
 import {
   loadFittedEngineTables,
@@ -199,24 +199,48 @@ describe("fitted morphology vs bare-root coda bans", () => {
   });
 });
 
-describe("drawCluster respects accept on every returned cluster", () => {
+describe("fitted cluster sampling respects accept on every returned cluster", () => {
   it("never returns a cluster rejected by accept, including fallbacks", () => {
     const tables = loadFittedEngineTables();
     const rows = tables.onsetByPos.mono;
     const pool = Array.from(englishConfig.phonemeMaps.onset.values()).flat();
+    const sample = createClusterSampler(pool);
     // Reject every multi-phone cluster and /j/; only short non-j onsets pass.
-    const accept = (phones: { sound: string }[]) => {
+    const accept = (phones: readonly { sound: string }[]) => {
       if (phones.length === 0) return false;
       if (phones.some((p) => p.sound === "j")) return false;
       return phones.length === 1;
     };
-    const rand = createSeededRng(21);
+    const source = createSeededRng(21);
+    let draws = 0;
+    const rand = () => {
+      draws++;
+      return source();
+    };
     for (let i = 0; i < 64; i++) {
-      const phones = drawCluster(rows, pool, rand, 3, accept);
+      const phones = sample(rows, rand, 3, accept);
       expect(accept(phones)).toBe(true);
       expect(phones).toHaveLength(1);
       expect(phones[0]?.sound).not.toBe("j");
     }
+    expect(draws).toBe(64 * 16);
+  });
+
+  it("keeps unresolved outcomes in the draw and detaches the returned cluster", () => {
+    const phone = phonemes[0];
+    const sample = createClusterSampler([phone]);
+    const rows = [{ outcome: phone.sound, weight: 1 }, { outcome: "unknown", weight: 1 }];
+    let draws = 0;
+    const rand = () => {
+      draws++;
+      return 0.5;
+    };
+    const first = sample(rows, rand, 1);
+    expect(first).toEqual([phone]);
+    expect(draws).toBe(16);
+    first.pop();
+    expect(sample(rows, rand, 1)).toEqual([phone]);
+    expect(draws).toBe(32);
   });
 });
 
