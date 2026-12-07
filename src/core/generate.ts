@@ -19,7 +19,7 @@ import {
 } from "../config/language.js";
 import { englishConfig } from "../config/english.js";
 import {
-  generatePronunciation,
+  realizePronunciation,
   PronunciationRuntimeConfig,
 } from "./pronounce.js";
 import {
@@ -50,6 +50,7 @@ import {
 } from "./morphology/index.js";
 import type { PreparedMorphology } from "./morphology/index.js";
 import { clonePhoneme, cloneSyllables } from "./lexical.js";
+import { renderPronunciation } from "../utils/pronunciation.js";
 import { ROOT_ATTEMPT_CRITERIA, scoreGenerationAttempt } from "./length-semantics.js";
 import { sampleRootLengths, type RootLengthPolicy } from "./syllable-sampling.js";
 import {
@@ -242,7 +243,7 @@ function realizeSurface(
   context: WordGenerationContext,
 ): void {
   traceStage(context.trace, "generatePronunciation", context.word, () =>
-    generatePronunciation(context, rt.resolvedPronunciation),
+    realizePronunciation(context, rt.resolvedPronunciation),
   );
 }
 
@@ -288,8 +289,8 @@ interface AffixedRoot {
 
 /**
  * What a spelled attempt carries to scoring and selection; both kinds expose the
- * spelled `root`. A bare word's lexical form is complete once it is spelled and
- * realized; an affixed word's waits for {@link selectAttempt}.
+ * spelled `root`. Only {@link selectAttempt} makes the detached lexical form
+ * that is returned to the caller.
  */
 type SpelledRoot = (Pick<LexicalForm, "root"> | AffixedRoot) & { baseSpelling: BaseSpelling };
 
@@ -349,24 +350,24 @@ function resolveAffixedRoot(
   });
 }
 
-/** Spell a bare root and realize its surface; its lexical form is complete here. */
+/** Spell a bare root and realize its surface segments for exact gap spellings. */
 function spellBareWord(
   rt: GeneratorRuntime,
   context: AttemptContext,
 ): SpelledRoot {
   const syllables = context.word.syllables;
   const baseSpelling = inStage(context, "spell", () => spellLexicalRoot(rt, context, syllables, 0));
-  const lexical: LexicalForm = {
-    root: cloneSyllables(syllables),
-    syllables: cloneSyllables(syllables),
+  // Pronunciation detaches the surface from these working lexical syllables.
+  context.word.lexical = {
+    root: syllables,
+    syllables,
     rootSyllableStart: 0,
   };
-  context.word.lexical = lexical;
   inStage(context, "render_pronunciation", () => realizeSurface(rt, context));
   // Exact bare-word overrides retain their existing place in root scoring. They
   // match the realized syllables, so pronunciation draws can change which applies.
   inStage(context, "spell", () => rt.applyGapSpellings(context, baseSpelling));
-  return { root: lexical.root, baseSpelling };
+  return { root: syllables, baseSpelling };
 }
 
 /** Spell an attempt's root. Affixed words defer their written morphology and surface to selection. */
@@ -392,17 +393,21 @@ function spellAttempt(
   return { ...affixed, baseSpelling };
 }
 
-/**
- * Choose an attempt for output. An affixed word's lexical form is built here,
- * with its own copy of the assembled syllables, so surface realization cannot
- * alter it; a bare word's was completed when it was spelled.
- */
+/** Detach the selected word's lexical root and assembled syllables for output. */
 function selectAttempt(
   context: AttemptContext,
   spelled: SpelledRoot,
 ): SelectedAttempt {
   const { root, baseSpelling } = spelled;
-  if (!isAffixedRoot(spelled)) return { context, root, baseSpelling };
+  if (!isAffixedRoot(spelled)) {
+    const lexicalRoot = cloneSyllables(root);
+    context.word.lexical = {
+      root: lexicalRoot,
+      syllables: cloneSyllables(root),
+      rootSyllableStart: 0,
+    };
+    return { context, root: lexicalRoot, baseSpelling };
+  }
   const { morphology } = spelled;
   context.word.lexical = {
     root,
@@ -496,6 +501,7 @@ function finishWord(
     } : undefined,
   }));
   if (morphology) finishAffixedWord(rt, context, morphology);
+  context.word.pronunciation = renderPronunciation(context.word.syllables);
   if (traceCollector && selection) {
     traceCollector.random = { scheme: STAGE_STREAM_SCHEME, key: formatStreamKey(key) };
     traceCollector.engine = rt.rootEngine.id;
