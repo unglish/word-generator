@@ -1,4 +1,3 @@
-import { renderPronunciation } from "../utils/pronunciation.js";
 import { matchesPhoneme } from "../utils/phonemes.js";
 import { Phoneme, Syllable, WordGenerationContext } from "../types.js";
 import type { RNG } from "../utils/random.js";
@@ -420,10 +419,6 @@ const applyRhythmicStress = (
   }
 };
 
-const buildPronunciationGuide = (context: WordGenerationContext): void => {
-  context.word.pronunciation = renderPronunciation(context.word.syllables);
-};
-
 /**
  * The rule's multiplier for the consonant right after the vowel in its own
  * syllable: the first matching coda modifier's, or 1 when none matches.
@@ -535,7 +530,7 @@ const reduceUnstressedVowels = (
 /** @internal exported for testing */
 export const _reduceUnstressedVowels = reduceUnstressedVowels;
 
-export const generatePronunciation = (
+export const realizePronunciation = (
   context: WordGenerationContext,
   pronunciation: PronunciationRuntimeConfig,
 ): void => {
@@ -551,5 +546,4 @@ export const generatePronunciation = (
       pronunciation.secondaryStressBan,
     );
   }
-  buildPronunciationGuide(context);
 };
