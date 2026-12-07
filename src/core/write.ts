@@ -1480,12 +1480,13 @@ export function createWrittenFormGenerator(
   /** Link each unit a certificate replaced back to its grapheme selection in the trace. */
   function recordRespellings(
     word: WordSpelling,
-    choices: SpellingChoiceState[],
+    getChoices: () => SpellingChoiceState[],
     changedUnits: number[],
     certificateId: number,
   ): void {
     const trace = word.context.trace;
     if (!trace) return;
+    const choices = getChoices();
     const { units } = word.baseSpelling.current();
     for (const unitId of changedUnits) {
       trace.recordRespelling(units[unitId].choiceId, {
@@ -1499,19 +1500,19 @@ export function createWrittenFormGenerator(
   function planCoverageAt(
     word: WordSpelling,
     planner: SpellingCoveragePlanner,
-    choices: SpellingChoiceState[],
+    getChoices: () => SpellingChoiceState[],
     scope: SpellingCoverageScope,
     invalidJunction: boolean,
   ): string[] | undefined {
     const outcome = planner.apply(
       word.baseSpelling,
-      choices,
+      getChoices,
       scope,
       invalidJunction,
     );
     word.context.trace?.recordSpellingBudget(outcome);
     if (outcome.status === "respell")
-      recordRespellings(word, choices, outcome.changedUnits, outcome.certificateId);
+      recordRespellings(word, getChoices, outcome.changedUnits, outcome.certificateId);
     return outcome.status === "respell"
       ? word.baseSpelling.projectParts(word.context.word.syllables.length)!
       : undefined;
@@ -1524,7 +1525,7 @@ export function createWrittenFormGenerator(
   function writeCoverageSpelling(
     word: WordSpelling,
     planner: SpellingCoveragePlanner,
-    choices: SpellingChoiceState[],
+    getChoices: () => SpellingChoiceState[],
   ): RepairedSpelling {
     const invalidJunction = hasInvalidSyllableJunction(
       word.context.word.syllables,
@@ -1533,7 +1534,7 @@ export function createWrittenFormGenerator(
     const respelledParts = planCoverageAt(
       word,
       planner,
-      choices,
+      getChoices,
       "base-before-word-rules",
       invalidJunction,
     );
@@ -1546,7 +1547,7 @@ export function createWrittenFormGenerator(
     const respelled = planCoverageAt(
       word,
       planner,
-      choices,
+      getChoices,
       "base-after-word-rules",
       invalidJunction,
     );
@@ -1898,10 +1899,7 @@ export function createWrittenFormGenerator(
       tracing,
       preservePhones,
     );
-    const boundaryContexts = preservePhones
-      ? spellingBoundaryContexts(baseSpelling.current().phones)
-      : undefined;
-    const spellingChoices: SpellingChoiceState[] = [];
+    const coverageGraphemes: Grapheme[] = [];
     const cleanParts: string[] = [];
     const hyphenatedParts: string[] = [];
     const observeParts = baseSpelling.observeParts("word", cleanParts);
@@ -1970,13 +1968,7 @@ export function createWrittenFormGenerator(
         form,
         doublingCtx.doublingCount - prefix.doublingCount,
       );
-      if (preservePhones) {
-        spellingChoices.push({
-          ...boundaryContexts![phonemeIndex],
-          grapheme: selected,
-          form,
-        });
-      }
+      if (preservePhones) coverageGraphemes.push(selected);
 
       const choiceStart = baseSpelling.length;
       baseSpelling.appendChoice(
@@ -2213,8 +2205,16 @@ export function createWrittenFormGenerator(
       finalVowel,
     };
     if (planHardLetters) respellHardLetters(word, planHardLetters, following, attachment);
+    let coverageChoices: SpellingChoiceState[] | undefined;
     const repaired = planCoverage
-      ? writeCoverageSpelling(word, planCoverage, spellingChoices)
+      ? writeCoverageSpelling(word, planCoverage, () => {
+        const { phones, units } = baseSpelling.current();
+        return coverageChoices ??= spellingBoundaryContexts(phones).map((boundary, i) => ({
+          ...boundary,
+          grapheme: coverageGraphemes[i],
+          form: units[i].afterDoubling,
+        }));
+      })
       : writeLegacySpelling(word);
     const { clean, overflow } = repaired;
     const finalClean = wfc && letterContextRules?.length
