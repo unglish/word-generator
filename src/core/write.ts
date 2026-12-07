@@ -35,8 +35,9 @@ import {
 import type {
   PartEditObserver,
   SpellingEditObserver,
+  SpellingPhone,
 } from "./base-spelling.js";
-import { Phoneme, Grapheme, WordGenerationContext } from "../types.js";
+import { Phoneme, Grapheme, Syllable, WordGenerationContext } from "../types.js";
 import {
   LanguageConfig,
   SpellingRule,
@@ -442,10 +443,34 @@ function editWrittenParts(
   if (first !== last) parts[last] = suffix;
 }
 
-interface FrequencyResult extends Grapheme {
-  _weights?: [string, number][];
-  _roll: number;
-  _source: Grapheme;
+interface FrequencyResult {
+  grapheme: Grapheme;
+  weights?: [string, number][];
+  roll: number;
+}
+
+interface SpellingEntry {
+  phoneme: Phoneme;
+  syllableIndex: number;
+  position: SpellingPhone["segment"];
+  positionIndex: number;
+  stress: string | undefined;
+}
+
+const SPELLING_SEGMENTS = ["onset", "nucleus", "coda"] as const;
+
+function flattenSpellingPhones(syllables: readonly Syllable[]): SpellingEntry[] {
+  const entries: SpellingEntry[] = [];
+  for (let syllableIndex = 0; syllableIndex < syllables.length; syllableIndex++) {
+    const syllable = syllables[syllableIndex];
+    for (const position of SPELLING_SEGMENTS) {
+      const segment = syllable[position];
+      for (let positionIndex = 0; positionIndex < segment.length; positionIndex++) {
+        entries.push({ phoneme: segment[positionIndex], syllableIndex, position, positionIndex, stress: syllable.stress });
+      }
+    }
+  }
+  return entries;
 }
 
 function selectByFrequency(
@@ -468,10 +493,9 @@ function selectByFrequency(
     cumulative += weight;
     if (roll < cumulative) {
       return {
-        ...grapheme,
-        _source: grapheme,
-        _weights: tracing ? weights.map(([g, w]) => [g.form, w]) : undefined,
-        _roll: roll,
+        grapheme,
+        weights: tracing ? weights.map(([g, w]) => [g.form, w]) : undefined,
+        roll,
       };
     }
   }
@@ -1844,17 +1868,7 @@ export function createWrittenFormGenerator(
     const traceUnits: TraceUnitSeed[] = [];
     let preRepairSurface = "";
     let preRepairOwners: number[] = [];
-    const flattenedPhonemes = syllables.flatMap((syllable, syllableIndex) =>
-      (["onset", "nucleus", "coda"] as const).flatMap((position) =>
-        syllable[position].map((phoneme, positionIndex) => ({
-          phoneme,
-          syllableIndex,
-          position,
-          positionIndex,
-          stress: syllable.stress,
-        })),
-      ),
-    );
+    const flattenedPhonemes = flattenSpellingPhones(syllables);
 
     const syllableShapes = syllables.map((syllable) => ({
       onset: syllable.onset.length,
@@ -1929,8 +1943,10 @@ export function createWrittenFormGenerator(
         boundaryContext.slot,
         prefix,
         position === "nucleus" ? () => nucleusRime(flattenedPhonemes, phonemeIndex, following) : undefined,
+        tracing,
       );
-      const selected = selectByFrequency(weights, rand, tracing);
+      const selection = selectByFrequency(weights, rand, tracing);
+      const selected = selection.grapheme;
       const doublingTraceInfo: DoublingTraceInfo | undefined = tracing ? { attempted: false } : undefined;
       const doublingSlot: DoublingSlot = {
         ...boundaryContext.doubling,
@@ -1957,7 +1973,7 @@ export function createWrittenFormGenerator(
       if (preservePhones) {
         spellingChoices.push({
           ...boundaryContexts![phonemeIndex],
-          grapheme: selected._source,
+          grapheme: selected,
           form,
         });
       }
@@ -1967,7 +1983,7 @@ export function createWrittenFormGenerator(
         phonemeIndex,
         selected.form,
         form,
-        preservePhones ? config.graphemes.indexOf(selected._source) : undefined,
+        preservePhones ? config.graphemes.indexOf(selected) : undefined,
       );
       let emitted = form;
       if (
@@ -1994,8 +2010,8 @@ export function createWrittenFormGenerator(
           candidates: candidates.map((g) => g.form),
           afterCondition: conditioned.map((g) => g.form),
           afterPosition: positional.map((g) => g.form),
-          weights: selected._weights ?? [],
-          roll: selected._roll ?? 0,
+          weights: selection.weights ?? [],
+          roll: selection.roll,
           selected: selected.form,
           emitted,
           doubled: form !== selected.form,

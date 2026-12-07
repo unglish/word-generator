@@ -275,7 +275,7 @@ export function createSpellingCoveragePlanner(
     const rimeSource = choice.slot.position === "nucleus"
       ? () => nucleusRime(choices.map((c) => c.slot), unitId, choices[choices.length - 1]?.slot.nextWritten)
       : undefined;
-    const pool = resolve(choice.slot, prefix, rimeSource);
+    const pool = resolve(choice.slot, prefix, rimeSource, false);
     const total = pool.weights.reduce((sum, [, weight]) => sum + weight, 0);
     const options: Option[] = [];
     for (const [grapheme, weight] of pool.weights) {
