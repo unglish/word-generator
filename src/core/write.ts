@@ -161,22 +161,49 @@ type SpellingEdit = (
   replacement: string,
 ) => void;
 
+interface CompiledRuleSet {
+  readonly rules: readonly CompiledSpellingRule[];
+  readonly prefilter?: RegExp;
+}
+
+function buildRuleSet(rules: readonly CompiledSpellingRule[]): CompiledRuleSet {
+  if (rules.length === 0) return { rules };
+  const baseFlags = rules[0].regex.flags.replace(/[gy]/g, "");
+  for (const { regex } of rules) {
+    if (regex.flags.replace(/[gy]/g, "") !== baseFlags || /\\(?:[1-9]|k<)/.test(regex.source)) {
+      return { rules };
+    }
+  }
+  try {
+    return {
+      rules,
+      prefilter: new RegExp(rules.map((r) => `(?:${r.regex.source})`).join("|"), baseFlags),
+    };
+  } catch {
+    return { rules };
+  }
+}
+
 /**
  * Apply a list of compiled spelling rules to a string, handling probabilistic replacements.
  * Rules with letter roles need `owners`, aligned with the string as rules rewrite it.
  */
 function applySpellingRules(
   str: string,
-  rules: CompiledSpellingRule[],
+  ruleSet: CompiledRuleSet,
   rand: RNG,
   trace?: TraceCollector,
   scope?: string,
   observe?: SpellingEditObserver,
   owners?: LetterOwners,
 ): string {
+  const { rules, prefilter } = ruleSet;
+  if (rules.length === 0 || (prefilter && !prefilter.test(str))) return str;
   let result = str;
   for (const { name, regex, replacement, probability, letterRoles, skipBeforeVowel } of rules) {
     if (skipBeforeVowel && owners?.nextSyllableStartsWithVowel) continue;
+    regex.lastIndex = 0;
+    if (!regex.test(result)) continue;
     regex.lastIndex = 0;
     const source = result;
     let delta = 0;
@@ -1399,15 +1426,19 @@ export function createWrittenFormGenerator(
 ): WrittenFormGenerator {
   const resolveGraphemes = createGraphemeResolver(config);
   const allCompiledRules = compileSpellingRules(config.spellingRules ?? []);
-  const syllableRules = allCompiledRules.filter(
-    (r) => r.scope === "syllable" || r.scope === "both",
+  const syllableRules = buildRuleSet(
+    allCompiledRules.filter((r) => r.scope === "syllable" || r.scope === "both"),
   );
-  const wordRules = allCompiledRules.filter(
-    (r) => r.scope === "word" || r.scope === "both",
+  const wordRules = buildRuleSet(
+    allCompiledRules.filter((r) => r.scope === "word" || r.scope === "both"),
   );
+  const graphemeIndex = new Map<Grapheme, number>();
+  for (let i = 0; i < config.graphemes.length; i++) {
+    if (!graphemeIndex.has(config.graphemes[i])) graphemeIndex.set(config.graphemes[i], i);
+  }
   // Defer clipping a selected final-i unit until this probabilistic rule decides
   // whether it becomes terminal y. If it remains i, the post-join cap still applies.
-  const canWriteFinalIAsY = wordRules.some(
+  const canWriteFinalIAsY = wordRules.rules.some(
     (r) =>
       r.regex.source === "i$" && r.replacement === "y" && r.probability > 0,
   );
@@ -1887,7 +1918,7 @@ export function createWrittenFormGenerator(
         ...(preservePhones
           ? {
             boundary: {
-              phoneme: clonePhoneme(entry.phoneme),
+              phoneme: tracing ? clonePhoneme(entry.phoneme) : entry.phoneme,
               stress: entry.stress,
               ...(id === flattenedPhonemes.length - 1 && following
                 ? { nextWritten: following }
@@ -1975,7 +2006,7 @@ export function createWrittenFormGenerator(
         phonemeIndex,
         selected.form,
         form,
-        preservePhones ? config.graphemes.indexOf(selected) : undefined,
+        preservePhones ? graphemeIndex.get(selected) ?? -1 : undefined,
       );
       let emitted = form;
       if (
