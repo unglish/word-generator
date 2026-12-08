@@ -23,10 +23,8 @@ import {
   PronunciationRuntimeConfig,
 } from "./pronounce.js";
 import {
-  createWrittenFormGenerator,
   repairConsonantLetters,
   type RootAttachment,
-  type WrittenFormGenerator,
 } from "./write.js";
 import {
   createGapSpellingApplicator,
@@ -74,6 +72,8 @@ import {
 import { createRootEngineFromLanguage } from "./engines/registry.js";
 import { rootPhonologyFromLanguage } from "./engines/language-adapters.js";
 import "./engines/builtin.js";
+import { createWriterFromLanguage, type Writer } from "./writers/registry.js";
+import "./writers/builtin.js";
 
 // ---------------------------------------------------------------------------
 // Runtime: pre-computed data derived from a LanguageConfig
@@ -90,7 +90,7 @@ interface GeneratorRuntime extends PhonotacticTables {
   rootEngine: RootEngine;
   resolvedStress: ResolvedStressRules;
   resolvedPronunciation: PronunciationRuntimeConfig;
-  generateWrittenForm: WrittenFormGenerator;
+  writer: Writer;
   applyGapSpellings: GapSpellingApplicator;
   doubleMedialOnset: ReturnType<typeof createMedialOnsetDoubler>;
   nucleusRepair: NucleusRepairPolicy;
@@ -121,7 +121,7 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     nucleusRepair,
     resolvedStress,
     resolvedPronunciation,
-    generateWrittenForm: createWrittenFormGenerator(config),
+    writer: createWriterFromLanguage(config),
     applyGapSpellings: createGapSpellingApplicator(config),
     doubleMedialOnset: createMedialOnsetDoubler(config),
     onsetPrependerSet: cl?.onsetPrependers
@@ -232,7 +232,7 @@ function spellLexicalRoot(
     context.trace,
     "generateWrittenForm",
     rootContext.word,
-    () => rt.generateWrittenForm(rootContext, source, following, attachment),
+    () => rt.writer.write(rootContext, source, following, attachment),
   );
   context.word.written = rootContext.word.written;
   return baseSpelling;
@@ -505,6 +505,7 @@ function finishWord(
   if (traceCollector && selection) {
     traceCollector.random = { scheme: STAGE_STREAM_SCHEME, key: formatStreamKey(key) };
     traceCollector.engine = rt.rootEngine.id;
+    traceCollector.writer = rt.writer.id;
     traceCollector.syllableCount = context.syllableCount;
     traceCollector.targetPhonemeCount = context.targetPhonemeCount;
     traceCollector.syllablePlans = context.syllablePlans;

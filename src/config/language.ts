@@ -992,6 +992,12 @@ export interface LanguageConfig {
    * engine from this config; there is no plugin loading.
    */
   rootEngine?: string;
+  /**
+   * Writer id: the stage that spells the root's sounds. Omission selects
+   * `legacy`, which the built-in English config also names. The generator
+   * builds that writer from this config; there is no plugin loading.
+   */
+  writer?: string;
   /** Structural repairs to run before root stress, in order. Omission uses DEFAULT_ROOT_REPAIRS. An empty list skips them. */
   rootRepairs?: readonly RootRepairId[];
 

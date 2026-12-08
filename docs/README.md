@@ -40,5 +40,7 @@ This directory contains design notes, diagnostics workflows, and tuning docs.
   (`joint-rime-onset`) and the alternatives used for comparison.
 - [`stage-boundaries.md`](./stage-boundaries.md): X1 decided stage boundaries for
   root engines.
+- [`writer-seam.md`](./writer-seam.md): the writer seam, what a writer supplies,
+  and which spelling stages stay in the pipeline.
 
 - [`coda-extensions.md`](./coda-extensions.md): optional root coda validation.
