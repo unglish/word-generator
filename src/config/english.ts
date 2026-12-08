@@ -184,6 +184,7 @@ export const englishConfig: LanguageConfig = {
   id: "en",
   name: "English",
   rootEngine: "joint-rime-onset",
+  writer: "legacy",
   rootRepairs: DEFAULT_ROOT_REPAIRS,
 
   phonemes,
