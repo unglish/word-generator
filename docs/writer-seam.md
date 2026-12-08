@@ -39,7 +39,7 @@ changes which root wins. It must draw only from `context.rand`.
 | Root spelling | Writer | This is the writer's job: grapheme choice, spelling rules, silent e and ordinary doubling. |
 | The suffix in view (`following`, `attachment`) | Writer input | The affix plan is fixed before the root is spelled. A writer may condition its last letters on it. `legacy` uses it for letter conditions at the root edge and for hard-letter and letter-context respelling. The stub ignores it. |
 | Letter repairs | Writer, except one | The writer's own repairs stay inside: spelling budgets, hard letters, letter contexts and the backstop. The final consonant-letter cap in `finishAffixedWord` stays in the pipeline, because it runs on the attached word, which exists only after selection. |
-| Medial onset doubling | Pipeline | It runs only on the selected attempt, on the `finalize_root_spelling` stream, and needs the projected attachment. Moving it would change the stream it draws from and so the output. |
+| Medial onset doubling | Pipeline | It runs only on the selected attempt, on the `finalize_root_spelling` stream, and needs the projected attachment. Moving it into the per-attempt `write` call would change the stream it draws from and so the output. A second writer method called on the selected attempt would keep the stream. |
 | Gap spellings | Pipeline | They match the realized bare word after pronunciation, which runs after the writer. |
 | Affix attachment | Pipeline | Morphology owns affix spellings and boundary transforms. They run once, on the selected attempt. |
 
@@ -48,7 +48,13 @@ changes which root wins. It must draw only from `context.rand`.
 A writer sets `word.written.clean` and `word.written.hyphenated`, with syllable
 parts joined by `&shy;`. It returns a `BaseSpelling` whose surface equals
 `written.clean`, and when tracing it sets `context.trace.baseSpelling` to the
-snapshot. Later stages refresh that snapshot only when they edit.
+snapshot. Later stages refresh that snapshot only when they edit. For an
+affixed word the pipeline overwrites `hyphenated` when it writes the morphology.
+
+Nothing at the seam checks that these agree. The medial onset doubler indexes
+`written.clean` by the base spelling's cell positions, so a writer whose cells
+and letters differ gets the wrong letters edited. `assertSurface` runs only
+when a gap spelling fires.
 
 The `BaseSpelling` needs one phone per sound, in syllable order and onset,
 nucleus, coda order, with `id` equal to its index. It needs one unit per phone
@@ -65,17 +71,38 @@ single-phone selection whose `afterDoubling` equals `selected`.
 | `snapshot` | Both | Version 2 only when the writer builds a licensed spelling. |
 | `commitLicensedPlan`, `projectParts` | Writer only | Yes. Coverage certificates belong to the `preserve-phones` policy. |
 
-The pipeline also reads `writtenFormConstraints.policy` itself. Under
-`preserve-phones` it measures the attached word's budget and skips the
-consonant-letter cap when the budget is already exceeded.
+The pipeline also reads spelling settings itself, whatever writer the config
+names. A config for a new writer has to set each one on purpose.
+
+- `writtenFormConstraints.policy`. Under `preserve-phones` the pipeline
+  measures the attached word's budget and skips the consonant-letter cap when
+  the budget is already exceeded.
+- `writtenFormConstraints.maxConsonantLetters`, the cap on the attached word.
+- `doubling`, which the medial onset doubler reads.
+- `gapSpellings`.
+- `syllableStructure.letterLengthTargets`, which score each attempt by the
+  length the writer wrote.
 
 The stub writer in `src/core/writers/stub-writer.test.ts` spells each consonant
 `x` and each vowel `o`. To run, it had to know the phone order and ids, the
-`&shy;` convention and the trace snapshot. It did not need grapheme selections
-or an orthography trace; the later stages skip them when absent. It had to
-pick letters that English's medial onset doubler cannot double, because that
-stage applies English doubling tables to any writer's output. `BaseSpelling`
-and `registerWriter` are not public exports, as `registerRootEngine` is not.
+`&shy;` convention and the trace snapshot. Its letters are ones English's
+medial onset doubler cannot double, and its config drops the gap spellings, so
+no later stage edits what it wrote. A second stub in the same file writes each
+sound's most frequent English spelling. The doubler does edit that output, and
+the traced, untraced and base spellings stay in step. `BaseSpelling` and
+`registerWriter` are not public exports, as `registerRootEngine` is not.
+
+The pipeline runs without grapheme selections or an orthography trace. The
+tools around it do not. `evaluation/quality/metrics.ts` counts a traced word
+with no orthography trace as an invariant violation, and
+`scripts/diagnose.ts` and `scripts/trace-bigram-sources.mjs` read
+`graphemeSelections`. A writer that will be compared with `quality:compare`
+owes both, until the pipeline derives the orthography trace from the returned
+`BaseSpelling`.
+
+The same seed does not give two writers the same sounds. Attempts are scored
+on written length, so a different writer selects a different root for part of
+the seeds. A paired comparison of writers has to hold the roots fixed.
 
 ## Open question: a table-driven writer
 
@@ -95,12 +122,14 @@ would then apply the same knowledge a second time.
   split, and the whole-word edit turns the writer's units into one rewrite,
   which loses their provenance.
 
-One way for a writer to decline them, not built here: the writer declares the
-stages it owns, such as `owns: ["medial-onset-doubling", "gap-spellings"]`, and
-`buildRuntime` builds only the stages it does not own. The pipeline keeps their
-timing and streams. Another way is to move their settings into the `legacy`
-writer's config when #594 step 4 publishes the `spelling` section, so a writer
-that never reads them gets empty stages.
+A config can already switch both stages off. With `gapSpellings: []` no gap
+spelling applies, and with `doubling.medialOnset` omitted the doubler is not
+built. A config that names a fitted writer sets both. That keeps the choice in
+the one config. A list of stages on the writer itself would override settings
+still present in the config, which is a second channel. When #594 step 4
+publishes the `spelling` section, these settings can move into the `legacy`
+writer's config, so a writer that never reads them gets empty stages by
+default.
 
 A separate question is the unit itself. `appendChoice` makes one unit for one
 phone. A dictionary alignment also has letter groups that cover two sounds,
@@ -118,6 +147,6 @@ alignment's unit, and the choice lands here.
 | Config | The whole `LanguageConfig` for now | Fitted tables keyed by phoneme id and context labels | None |
 | Suffix in view | Letter conditions and respellings at the root edge | A context label for the root-final letters | Ignored |
 | `BaseSpelling` | Licensed (version 2) under `preserve-phones` | One unit per phone today; a unit per aligned group is an open question above | Version 1, one unit per phone |
-| Doubling rolls | Recorded by its doubling model | Needs to decline the doubler, or record a roll per doubling choice | None; it avoids doublable letters |
-| Trace | Grapheme selections, orthography, repairs | Each choice with its candidates and weights | Base spelling only |
-| Later stages | All run | Declines doubling and gap spellings | All run, and none fire |
+| Doubling rolls | Recorded by its doubling model | Its config omits `doubling.medialOnset`, or it records a roll per doubling choice | None |
+| Trace | Grapheme selections, orthography, repairs | Each choice with its candidates and weights, plus the orthography trace the quality tools need | Base spelling only |
+| Later stages | All run | Its config switches off doubling and gap spellings | The one-letter stub's config drops gap spellings and the doubler finds nothing to double. The plain stub gets all of them. |

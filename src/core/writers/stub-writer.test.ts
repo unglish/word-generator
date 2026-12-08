@@ -1,6 +1,8 @@
 /**
- * The writer seam (#604 W1): a second writer, registered only here, runs end
- * to end through the public generator with no change to core code.
+ * The writer seam (#604 W1): second writers, registered only here, run end to
+ * end through the public generator with no change to core code. The one-letter
+ * stub shows the plumbing with a spelling no later stage edits. The plain stub
+ * writes real letters, so the pipeline's later spelling stages edit its output.
  */
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../../index.js";
@@ -10,7 +12,10 @@ import { findExample } from "../../test-support/find-example.js";
 import { DEFAULT_WRITER_ID, listWriters, registerWriter } from "./registry.js";
 
 const STUB_WRITER_ID = "stub-one-letter";
+const PLAIN_WRITER_ID = "stub-plain";
 const SEGMENTS = ["onset", "nucleus", "coda"] as const;
+/** Trace rules of the spelling stages that run after any writer. */
+const LATER_STAGE_RULE = /^(gapSpelling|medialOnsetDoubling|medialClosureSpelling)/;
 
 /** One fixed letter per phone. Neither letter is one the medial doubler can double. */
 function stubLetter(segment: SpellingPhone["segment"]): string {
@@ -41,28 +46,48 @@ function spellingPhones(syllables: readonly Syllable[]): SpellingPhone[] {
   return phones;
 }
 
-registerWriter({
-  id: STUB_WRITER_ID,
-  configFromLanguage: () => undefined,
-  create: () => ({
-    id: STUB_WRITER_ID,
-    write: (context) => {
-      const { syllables, written } = context.word;
-      const spelling = new BaseSpelling(spellingPhones(syllables), !!context.trace);
-      for (const phone of spelling.current().phones) {
-        const letter = stubLetter(phone.segment);
-        spelling.appendChoice(phone.id, letter, letter);
-      }
-      const parts = stubParts(syllables);
-      written.clean = parts.join("");
-      written.hyphenated = parts.join("&shy;");
-      if (context.trace) context.trace.baseSpelling = spelling.snapshot();
-      return spelling;
-    },
-  }),
+/** A writer that spells each phone with `formOf` and keeps the seam's contract. */
+function registerStub(id: string, formOf: (phone: SpellingPhone) => string): void {
+  registerWriter({
+    id,
+    configFromLanguage: () => undefined,
+    create: () => ({
+      id,
+      write: (context) => {
+        const { syllables, written } = context.word;
+        const spelling = new BaseSpelling(spellingPhones(syllables), !!context.trace);
+        const parts = syllables.map(() => "");
+        for (const phone of spelling.current().phones) {
+          const form = formOf(phone);
+          spelling.appendChoice(phone.id, form, form);
+          parts[phone.syllableIndex] += form;
+        }
+        written.clean = parts.join("");
+        written.hyphenated = parts.join("&shy;");
+        if (context.trace) context.trace.baseSpelling = spelling.snapshot();
+        return spelling;
+      },
+    }),
+  });
+}
+
+/** Each sound's most frequent English spelling. */
+const plainForms = new Map<string, { form: string; frequency: number }>();
+for (const { phoneme, form, frequency } of englishConfig.graphemes) {
+  if (form && (plainForms.get(phoneme)?.frequency ?? -1) < frequency) plainForms.set(phoneme, { form, frequency });
+}
+
+registerStub(STUB_WRITER_ID, (phone) => stubLetter(phone.segment));
+registerStub(PLAIN_WRITER_ID, (phone) => {
+  const plain = plainForms.get(phone.soundAtSpelling);
+  if (!plain) throw new Error(`No English spelling for /${phone.soundAtSpelling}/`);
+  return plain.form;
 });
 
-const stub = createGenerator({ ...englishConfig, writer: STUB_WRITER_ID });
+// Gap spellings replace an exact bare match whatever the writer wrote, so the
+// one-letter stub's exact assertions run without them.
+const stub = createGenerator({ ...englishConfig, writer: STUB_WRITER_ID, gapSpellings: [] });
+const plain = createGenerator({ ...englishConfig, writer: PLAIN_WRITER_ID });
 
 describe("writer seam (#604 W1)", () => {
   it("spells English with the legacy writer by default", () => {
@@ -103,5 +128,23 @@ describe("writer seam (#604 W1)", () => {
     expect(parts.find((part) => part.role === "root")?.text).toBe(stubParts(word.lexical!.root).join(""));
     expect(word.written.clean).toBe(parts.map((part) => part.text).join(""));
     expect(stub.generateWord({ ...options, trace: false }).written).toEqual(word.written);
+  });
+
+  it("lets the later spelling stages edit a second writer's real letters", () => {
+    const { word, options } = findExample(
+      (candidate) => candidate.trace?.repairs.some((repair) => LATER_STAGE_RULE.test(repair.rule)) ?? false,
+      { property: "a plain-stub word that a later spelling stage edited", limit: 600, generator: plain },
+    );
+    expect(word.trace?.writer).toBe(PLAIN_WRITER_ID);
+    expect(plain.generateWord({ ...options, trace: false }).written).toEqual(word.written);
+  });
+
+  it("keeps the plain stub's traced, untraced and base spellings in step", () => {
+    for (let seed = 0; seed < 300; seed++) {
+      const traced = plain.generateWord({ seed, trace: true });
+      expect(plain.generateWord({ seed }).written, `seed ${seed}`).toEqual(traced.written);
+      const bare = plain.generateWord({ seed, trace: true, morphology: false });
+      expect(bare.trace?.baseSpelling?.surface, `bare seed ${seed}`).toBe(bare.written.clean);
+    }
   });
 });
