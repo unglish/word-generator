@@ -95,21 +95,21 @@ would then apply the same knowledge a second time.
   split, and the whole-word edit turns the writer's units into one rewrite,
   which loses their provenance.
 
-- **Letter groups that span sounds.** `appendChoice` makes one unit for one
-  phone. A dictionary alignment also has groups that cover two sounds, such as
-  `x` for /ks/ and `qu` for /kw/. `legacy` reaches those spellings with word
-  rules that edit the letters after selection. A fitted writer needs either a
-  unit that owns several phones or the same edit route. `SpellingUnit` already
-  carries a `phoneIds` list, but nothing writes more than one id to it, and the
-  medial onset doubler reads a unit's single `choiceId`. W3 decides the
-  alignment's unit, and the choice lands here.
-
 One way for a writer to decline them, not built here: the writer declares the
 stages it owns, such as `owns: ["medial-onset-doubling", "gap-spellings"]`, and
 `buildRuntime` builds only the stages it does not own. The pipeline keeps their
 timing and streams. Another way is to move their settings into the `legacy`
 writer's config when #594 step 4 publishes the `spelling` section, so a writer
 that never reads them gets empty stages.
+
+A separate question is the unit itself. `appendChoice` makes one unit for one
+phone. A dictionary alignment also has letter groups that cover two sounds,
+such as `x` for /ks/ and `qu` for /kw/. `legacy` reaches those spellings with
+word rules that edit the letters after selection (`ks-to-x`). A fitted writer needs either
+a unit that owns several phones or the same edit route. `SpellingUnit` already
+carries a `phoneIds` list, but `appendChoice` writes one id to it, and the
+medial onset doubler reads a unit's single `choiceId`. W3 decides the
+alignment's unit, and the choice lands here.
 
 ## The interface against three writers
 
