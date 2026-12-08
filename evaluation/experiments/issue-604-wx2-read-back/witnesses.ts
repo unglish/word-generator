@@ -1,7 +1,7 @@
 /**
  * WX2 witness table: both readers on the witnesses and controls in `cases.ts`.
  *
- *   bun witnesses.ts ALIGNED_JSONL CMUDICT [OUT_JSONL] > witnesses.md
+ *   bun witnesses.ts ALIGNED_JSONL CMUDICT [OUT_JSONL] [CHAIN] [CLASSES] > witnesses.md
  *
  * Each word is read by the letter reader with its own fold held out
  * (`foldOf(spelling)`), so a dictionary control never vouches for itself.
@@ -10,20 +10,20 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { foldOf } from "../../corpus/real-word-score.js";
 import { CASES, cmuSounds, tokenTable } from "./cases.js";
 import { checkWithInventory } from "./inventory-reader.js";
-import { LetterReader, parseAligned, read, scores, soundsOf } from "./reader.js";
+import { DEFAULT_CHAIN, DEFAULT_CLASSES, LetterReader, parseAligned, read, scores, soundsOf, type Chain, type Classes } from "./reader.js";
 import { FLAG_LABELS, FLAGS, type FlagName } from "./thresholds.js";
 
-const [alignedPath, cmuPath, outPath] = process.argv.slice(2);
-if (!alignedPath || !cmuPath) throw new Error("Use: bun witnesses.ts ALIGNED_JSONL CMUDICT [OUT_JSONL]");
+const [alignedPath, cmuPath, outPath, chainArg, classesArg] = process.argv.slice(2);
+if (!alignedPath || !cmuPath) throw new Error("Use: bun witnesses.ts ALIGNED_JSONL CMUDICT [OUT_JSONL] [CHAIN] [CLASSES]");
 const alignedText = readFileSync(alignedPath, "utf8");
 const cmuText = readFileSync(cmuPath, "utf8");
 const words = parseAligned(alignedText);
 const bySpelling = new Map(words.map(word => [word.spelling, word]));
 const table = tokenTable(alignedText);
-const reader = new LetterReader(words);
+const reader = new LetterReader(words, (chainArg ?? DEFAULT_CHAIN) as Chain, (classesArg ?? DEFAULT_CLASSES) as Classes);
 
 const out: string[] = [];
-out.push(`Read-back flag: ${FLAG_LABELS.readBack}. Each word is read with its own fold held out.`, "");
+out.push(`Read-back flag: ${FLAG_LABELS.readBack}. Reader chain \`${reader.chain}\`, letter classes \`${reader.classes}\`. Each word is read with its own fold held out.`, "");
 out.push("| Issue | Kind | Spelling | Intended | Source | Best reading | Weakest consonant unit | Weakest vowel unit | Posterior | SER | **Read-back** | Inventory: units not certified | Inventory |");
 out.push("| ---: | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | :---: | --- | :---: |");
 const raw: Array<Record<string, any>> = [];
