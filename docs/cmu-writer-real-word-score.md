@@ -16,8 +16,9 @@ npm run score:writer-real-words -- \
 ledger. Build the ledger as [the root reference](cmu-root-reference.md#reproduce)
 describes. Both are checked against their pins, and the mapped roots are checked
 against the audited root-pair census before any scoring. `--replicates N`
-(odd, default 5) sets how many writer seeds each root gets. The output file must
-not exist.
+(odd, default 5) sets how many writer seeds each root gets. `--writer ID` scores
+another registered writer on the same English data; the default is the writer
+`englishConfig` names. The output file must not exist.
 
 Two runs on the same commit give byte-identical reports. Keep reports out of
 the repository; put the numbers in the PR description and archive tag
@@ -37,8 +38,11 @@ the repository; put the numbers in the PR description and archive tag
   splits roots with and without an /ə/ nucleus. What a writer should see for a
   reduced vowel is exploration WX3.
 - **Writer.** `createRootSpeller` in `evaluation/corpus/real-word-writer.ts` is
-  the tool's only call into the writer. It spells a bare lexical root, without
-  root selection, medial onset doubling, affixes or the root rime check.
+  the tool's only call into the writer. It builds the writer the config names
+  through the [writer seam](writer-seam.md) and spells a bare lexical root,
+  without root selection, medial onset doubling, gap spellings, affixes or the
+  root rime check. A writer call that throws is listed in the report with its
+  message.
 
 The report header defines each measure exactly. In short, by root syllable count
 (1, 2, 3, 4 or more) and overall:
