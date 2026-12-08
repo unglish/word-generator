@@ -50,7 +50,7 @@ Inferred design, not built:
 2. In `real-word-cli.ts`, fit the reader once from W3's aligned corpus. Either
    call `alignRoots` in-process, or take `--aligned PATH` and check it against
    a pinned hash. The W3 alignment of the pinned inputs has SHA-256
-   `521278ea…1c13` (measured, reproduced twice).
+   `521278ea…1c13` (measured, identical here and in two clean sandbox runs).
 3. For each target root and replicate, call `setFold(foldOf(root.spelling))`.
    Read the writer's spelling against the root's mapped sounds and record the
    read-back flag.
@@ -58,9 +58,10 @@ Inferred design, not built:
    `misread (vowel)` as sub-measures. Like `dictionary rare`, add
    `dictionary misread`: the real spelling read back. Report the median
    replicate and range by syllable count, as the other measures are.
-5. Cost: reading 20,849 spellings took about 27 s of user CPU locally,
-   including loading the roots (measured, one replicate on a loaded machine).
-   That is small beside the writer.
+5. Cost: one replicate of the whole baseline run, which loads the roots,
+   spells 20,849 of them with the writer and reads each spelling back, took
+   about 27 s of user CPU locally (measured, on a loaded machine). I did not
+   time the reader on its own.
 
 For W4 review packets, the same reader can read generated words against their
 traced sounds, using all folds.
@@ -425,8 +426,10 @@ bun blind-spots.ts ALIGNED_JSONL > results/blind-spots.md
 ```
 
 `node --import tsx` runs the same files. The scripts are deterministic.
-`sandbox.md` records a clean run on a throwaway machine. It rebuilt the inputs
-from their pins, then reproduced the local outputs byte for byte. The large
+`sandbox.md` records two clean runs on throwaway machines. They rebuilt the
+inputs from their pins and reproduced every committed report byte for byte.
+The one exception is `witnesses.jsonl`, where bun and node differ in the last
+digits of 11 floating-point values; the committed copy is node's. The large
 per-root outputs (`ceiling.jsonl`, 7.5 MB; `legacy.jsonl`, 44 MB) are not
 committed; `sandbox.md` gives their hashes.
 
@@ -441,4 +444,4 @@ committed; `sandbox.md` gives their hashes.
 | `summary.ts` | Report tables. |
 | `witnesses.ts`, `ceiling.ts`, `legacy.ts`, `inventory-breakdown.ts`, `blind-spots.ts` | The runs behind every number above. |
 | `results/` | Their raw output. |
-| `sandbox.md` | The clean reproduction run. |
+| `sandbox.md` | The clean reproduction runs and their hashes. |
