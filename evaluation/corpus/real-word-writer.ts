@@ -1,5 +1,6 @@
 import type { LanguageConfig } from "../../src/config/language.js";
-import { createWrittenFormGenerator } from "../../src/core/write.js";
+import "../../src/core/writers/builtin.js";
+import { createWriterFromLanguage } from "../../src/core/writers/registry.js";
 import type { Syllable } from "../../src/types.js";
 import type { RNG } from "../../src/utils/random.js";
 
@@ -7,15 +8,14 @@ import type { RNG } from "../../src/utils/random.js";
 export type RootSpeller = (syllables: Syllable[], rand: RNG) => string;
 
 /**
- * The real-word scorer's only call into the writer. It spells a root the way
- * the generator spells a bare lexical root, without root selection, medial
- * onset doubling, affixes or the root rime check.
- *
- * Once the W1 seam (#604) lands, replace `createWrittenFormGenerator(config)`
- * with `createWriterFromLanguage(config).write`. Nothing else changes.
+ * The real-word scorer's only call into the writer. It builds the writer the
+ * config names through the writer seam (`docs/writer-seam.md`) and spells a
+ * root the way the generator spells a bare lexical root, without root
+ * selection, medial onset doubling, gap spellings, affixes or the root rime
+ * check.
  */
 export function createRootSpeller(config: LanguageConfig): RootSpeller {
-  const write = createWrittenFormGenerator(config);
+  const { write } = createWriterFromLanguage(config);
   return (root, rand) => {
     // Copy the slots so a writer edit cannot leak into the next replicate.
     const syllables = root.map(syllable => ({ ...syllable, onset: [...syllable.onset], nucleus: [...syllable.nucleus], coda: [...syllable.coda] }));

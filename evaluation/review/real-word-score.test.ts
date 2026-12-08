@@ -57,7 +57,7 @@ describe("scoreRealWords", () => {
     });
     expect(result.cells.all["3"].targets).toBe(0);
     expect(result.cells.all["4+"]).toMatchObject({ targets: 1, spelled: [0] });
-    expect(result.errors).toEqual([{ spelling: "dot", replicate: 0 }]);
+    expect(result.errors).toEqual([{ spelling: "dot", replicate: 0, message: "writer failure" }]);
   });
 
   it("splits roots by reduced vowel", () => {

@@ -108,7 +108,7 @@ export type Row = typeof ROWS[number];
 export interface ScoreResult {
   replicates: number;
   cells: Record<Group, Record<Row, Cell>>;
-  errors: Array<{ spelling: string; replicate: number }>;
+  errors: Array<{ spelling: string; replicate: number; message: string }>;
 }
 
 function emptyCell(replicates: number): Cell {
@@ -121,7 +121,8 @@ const groupsOf = (target: ScoringTarget): Group[] => ["all", target.reducedVowel
 /**
  * Spell every target once per replicate and count the measures. Duplicates
  * are counted across all targets in the same replicate. A thrown writer call
- * is recorded as an error and leaves that target out of that replicate.
+ * is recorded as an error, with its message, and leaves that target out of
+ * that replicate.
  */
 export function scoreRealWords<T extends ScoringTarget>(targets: readonly T[], reference: TrigramReference,
   spell: (target: T, seed: number) => string, replicates: number): ScoreResult {
@@ -145,8 +146,8 @@ export function scoreRealWords<T extends ScoringTarget>(targets: readonly T[], r
     const outputs = targets.map(target => {
       try {
         return spell(target, writerSeed(target.spelling, replicate));
-      } catch {
-        errors.push({ spelling: target.spelling, replicate });
+      } catch (error) {
+        errors.push({ spelling: target.spelling, replicate, message: error instanceof Error ? error.message : String(error) });
         return null;
       }
     });
@@ -221,6 +222,6 @@ export function formatReport(result: ScoreResult, preamble: readonly string[]): 
   const lines = ["# Writer real-word score", "", ...preamble, "", "## Definitions", "", ...DEFINITIONS];
   for (const group of GROUPS) lines.push("", `## ${GROUP_TITLES[group]}`, "", ...table(result.cells[group]));
   lines.push("", "## Writer errors", "", `${result.errors.length} of ${result.cells.all.all.targets * result.replicates} calls threw.`);
-  for (const { spelling, replicate } of result.errors) lines.push(`- \`${spelling}\`, replicate ${replicate}`);
+  for (const { spelling, replicate, message } of result.errors) lines.push(`- \`${spelling}\`, replicate ${replicate}: ${message}`);
   return lines.join("\n") + "\n";
 }
