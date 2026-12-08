@@ -34,6 +34,8 @@ This directory contains design notes, diagnostics workflows, and tuning docs.
   scoring projections for the legacy inventory.
 - [`cmu-syllabified-reference.md`](./cmu-syllabified-reference.md): X5 CMU-to-legacy
   mapping and audited-min3 syllabification for E2.
+- [`cmu-writer-real-word-score.md`](./cmu-writer-real-word-score.md): scores the
+  writer on audited CMU roots: exact match, rare trigrams, real words, duplicates.
 - [`e2-vowel-neighbor-fitting.md`](./e2-vowel-neighbor-fitting.md): E2 fitting tool,
   experimental vowel-neighbor / ER→ɚ assumption, and estimation arms.
 - [`e3-engine-bakeoff.md`](./e3-engine-bakeoff.md): English’s default root engine

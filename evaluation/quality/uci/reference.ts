@@ -37,7 +37,7 @@ function descriptor(rowsSha256: string): ReferenceDescriptor {
   };
 }
 
-async function readSpellings(): Promise<string[]> {
+export async function readSpellings(): Promise<string[]> {
   const bytes = await readFile(spellingPath);
   if (sha256(bytes) !== spellingSha256) throw new Error("Ordinary spellings do not match the pinned SHA-256.");
   const spellings = bytes.toString("utf8").trimEnd().split("\n");
