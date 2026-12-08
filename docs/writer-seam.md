@@ -7,30 +7,41 @@ from the config, and `WordTrace.writer` records its id. Read this note before
 a second writer merges.
 
 ```ts
-interface Writer { readonly id: string; write: WrittenFormGenerator }
+interface WriterInput {
+  readonly syllables: Syllable[];          // the root; read, never changed
+  readonly rand: RNG;                      // the attempt's spell stream
+  readonly trace?: TraceCollector;         // present when tracing
+  readonly source?: OrthographySource;     // where the root sits in the word, for the trace
+  readonly following?: string;             // the planned suffix's spelling
+  readonly attachment?: RootAttachment;    // how the planned affixes will treat the root
+}
+
+interface WrittenRoot {
+  readonly written: WrittenForm;           // clean, and hyphenated with &shy;
+  readonly spelling: BaseSpelling;         // its surface equals written.clean
+}
+
+interface Writer { readonly id: string; write(input: WriterInput): WrittenRoot }
 
 interface WriterDefinition<Config> {
   readonly id: string;
   configFromLanguage(config: LanguageConfig): Config;
   create(config: Config): Writer;
 }
-
-type WrittenFormGenerator = (
-  context: WordGenerationContext,   // reads word.syllables, sets word.written
-  source?: OrthographySource,       // where the root sits in the word, for the trace
-  following?: string,               // the planned suffix's spelling
-  attachment?: RootAttachment,      // how the planned affixes will treat the root
-) => BaseSpelling;
 ```
 
-`registerWriter`, `createWriterFromLanguage` and `listWriters` live in
-`src/core/writers/registry.ts`. The `legacy` definition wraps
-`createWrittenFormGenerator` unchanged and takes the whole language config.
-Step 4 of #594 narrows that to the `spelling` section.
+`registerWriter`, `createWriterFromLanguage`, `listWriters` and `writeRoot`
+live in `src/core/writers/registry.ts`. The `legacy` definition adapts
+`createWrittenFormGenerator` to this contract and takes the whole language
+config. Step 4 of #594 narrows that to the `spelling` section.
 
 The writer runs once per root attempt, inside the retry loop, on the attempt's
 `spell` stream. The length of what it writes feeds attempt scoring, so a writer
-changes which root wins. It must draw only from `context.rand`.
+changes which root wins. It must draw only from `input.rand`.
+
+A writer sees no other engine or pipeline field. A later writer may need the
+prefix's spelling, as `following` gives the suffix's. That would be a new
+optional input; none exists yet.
 
 ## What sits inside the seam
 
@@ -45,16 +56,19 @@ changes which root wins. It must draw only from `context.rand`.
 
 ## What a writer must supply
 
-A writer sets `word.written.clean` and `word.written.hyphenated`, with syllable
-parts joined by `&shy;`. It returns a `BaseSpelling` whose surface equals
-`written.clean`, and when tracing it sets `context.trace.baseSpelling` to the
-snapshot. Later stages refresh that snapshot only when they edit. For an
-affixed word the pipeline overwrites `hyphenated` when it writes the morphology.
+A writer returns its letters and its `BaseSpelling` in one `WrittenRoot` and
+changes nothing it was handed. `written.hyphenated` joins the syllable parts
+with `&shy;`. For an affixed word the pipeline overwrites `hyphenated` when it
+writes the morphology.
 
-Nothing at the seam checks that these agree. The medial onset doubler indexes
-`written.clean` by the base spelling's cell positions, so a writer whose cells
-and letters differ gets the wrong letters edited. `assertSurface` runs only
-when a gap spelling fires.
+The seam is `writeRoot`, which `spellLexicalRoot` in `src/core/generate.ts`
+and the real-word scorer both call. It throws when the base spelling's surface
+differs from `written.clean`, naming the writer and both strings, because the
+medial onset doubler indexes `written.clean` by the base spelling's cell
+positions. When tracing it sets `trace.baseSpelling` to the snapshot. Later
+stages refresh that snapshot only when they edit. The pipeline then takes the
+returned `written` object as the word's and edits it in later stages. The seam
+does not check `hyphenated` against `clean`.
 
 The `BaseSpelling` needs one phone per sound, in syllable order and onset,
 nucleus, coda order, with `id` equal to its index. It needs one unit per phone
@@ -84,12 +98,13 @@ names. A config for a new writer has to set each one on purpose.
   length the writer wrote.
 
 The stub writer in `src/core/writers/stub-writer.test.ts` spells each consonant
-`x` and each vowel `o`. To run, it had to know the phone order and ids, the
-`&shy;` convention and the trace snapshot. Its letters are ones English's
+`x` and each vowel `o`. To run, it has to know the phone order and ids and the
+`&shy;` convention. Its letters are ones English's
 medial onset doubler cannot double, and its config drops the gap spellings, so
 no later stage edits what it wrote. A second stub in the same file writes each
 sound's most frequent English spelling. The doubler does edit that output, and
-the traced, untraced and base spellings stay in step. `BaseSpelling` and
+the traced, untraced and base spellings stay in step. A third returns letters
+its base spelling does not spell, and the seam rejects it. `BaseSpelling` and
 `registerWriter` are not public exports, as `registerRootEngine` is not.
 
 The pipeline runs without grapheme selections or an orthography trace. The

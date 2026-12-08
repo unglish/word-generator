@@ -37,7 +37,7 @@ import type {
   SpellingEditObserver,
   SpellingPhone,
 } from "./base-spelling.js";
-import { Phoneme, Grapheme, Syllable, WordGenerationContext } from "../types.js";
+import { Phoneme, Grapheme, Syllable, WordGenerationContext, WrittenForm } from "../types.js";
 import {
   LanguageConfig,
   SpellingRule,
@@ -1257,7 +1257,7 @@ type SpellingCoverageScope = Parameters<SpellingCoveragePlanner["apply"]>[2];
 
 /** One word's base spelling, handed from the shared build to a repair path. */
 interface WordSpelling {
-  context: WordGenerationContext;
+  context: WritingContext;
   baseSpelling: BaseSpelling;
   cleanParts: string[];
   hyphenatedParts: string[];
@@ -1297,14 +1297,26 @@ function hasInvalidSyllableJunction(
 }
 
 /**
+ * What the legacy writer reads from its caller: the root's syllables, the
+ * spell stream and the trace. It writes `word.written`.
+ */
+export interface WritingContext {
+  rand: RNG;
+  trace?: TraceCollector;
+  word: { syllables: Syllable[]; written: WrittenForm };
+}
+
+/**
  * Spells `context.word.syllables` into `context.word.written` and returns the
  * base-spelling state it built. `source` places those syllables in the
  * assembled word for the orthography trace; `following` is written text that
  * will directly follow them (a planned suffix). `attachment` tells letter
- * checks how the planned affixes will treat the root.
+ * checks how the planned affixes will treat the root. The caller checks that
+ * the base spelling's surface equals `written.clean` and records the trace's
+ * base-spelling snapshot (`writeRoot` in `writers/registry.ts`).
  */
 export type WrittenFormGenerator = (
-  context: WordGenerationContext,
+  context: WritingContext,
   source?: OrthographySource,
   following?: string,
   attachment?: RootAttachment,
@@ -1889,7 +1901,7 @@ export function createWrittenFormGenerator(
   }
 
   return (
-    context: WordGenerationContext,
+    context: WritingContext,
     source?: OrthographySource,
     following?: string,
     attachment?: RootAttachment,
@@ -2274,8 +2286,6 @@ export function createWrittenFormGenerator(
       );
     }
 
-    baseSpelling.assertSurface(finalClean);
-    if (context.trace) context.trace.baseSpelling = baseSpelling.snapshot();
     written.clean = finalClean;
     const hyphenated = repaired.respelledHyphenated ??
       (overflow.syncParts

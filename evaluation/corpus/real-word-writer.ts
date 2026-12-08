@@ -1,6 +1,6 @@
 import type { LanguageConfig } from "../../src/config/language.js";
 import "../../src/core/writers/builtin.js";
-import { createWriterFromLanguage } from "../../src/core/writers/registry.js";
+import { createWriterFromLanguage, writeRoot } from "../../src/core/writers/registry.js";
 import type { Syllable } from "../../src/types.js";
 import type { RNG } from "../../src/utils/random.js";
 
@@ -15,12 +15,10 @@ export type RootSpeller = (syllables: Syllable[], rand: RNG) => string;
  * check.
  */
 export function createRootSpeller(config: LanguageConfig): RootSpeller {
-  const { write } = createWriterFromLanguage(config);
+  const writer = createWriterFromLanguage(config);
   return (root, rand) => {
-    // Copy the slots so a writer edit cannot leak into the next replicate.
+    // Copy the slots so a writer that breaks the no-mutation rule cannot leak an edit into the next replicate.
     const syllables = root.map(syllable => ({ ...syllable, onset: [...syllable.onset], nucleus: [...syllable.nucleus], coda: [...syllable.coda] }));
-    const word = { syllables, written: { clean: "", hyphenated: "" }, pronunciation: "" };
-    write({ rand, word, syllableCount: syllables.length, currSyllableIndex: 0 }, { kind: "lexical-root", wordSyllableStart: 0 });
-    return word.written.clean.toLowerCase();
+    return writeRoot(writer, { syllables, rand }).written.clean.toLowerCase();
   };
 }

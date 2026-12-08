@@ -8,18 +8,64 @@
  */
 import type { LanguageConfig } from "../../config/language.js";
 import { optionalSetting } from "../../config/optional-setting.js";
-import type { WrittenFormGenerator } from "../write.js";
+import type { Syllable, WrittenForm } from "../../types.js";
+import type { RNG } from "../../utils/random.js";
+import type { BaseSpelling } from "../base-spelling.js";
+import type { OrthographySource, TraceCollector } from "../trace.js";
+import type { RootAttachment } from "../write.js";
 import { LEGACY_WRITER_ID } from "./legacy.js";
 
-/**
- * Spells a lexical root. `write` reads `context.word.syllables`, sets
- * `context.word.written`, records to `context.trace` and returns the root's
- * base spelling, which the pipeline's later spelling stages edit.
- */
+/** What a writer receives to spell one lexical root. */
+export interface WriterInput {
+  /** The root's syllables. A writer reads them and must not change them. */
+  readonly syllables: Syllable[];
+  /** The attempt's `spell` stream, the writer's only source of randomness. */
+  readonly rand: RNG;
+  /** Present when tracing. The writer records its own choices and repairs here. */
+  readonly trace?: TraceCollector;
+  /** Where the root sits in the assembled word, for the orthography trace. */
+  readonly source?: OrthographySource;
+  /** The planned suffix's spelling, which will directly follow the root. */
+  readonly following?: string;
+  /** How the planned affixes will treat the written root. */
+  readonly attachment?: RootAttachment;
+}
+
+/** A writer's answer: the root's letters and the base spelling that owns them. */
+export interface WrittenRoot {
+  /**
+   * The root's letters, with syllable parts joined by `&shy;` in
+   * `hyphenated`. The pipeline takes this object over and edits it.
+   */
+  readonly written: WrittenForm;
+  /**
+   * One phone per sound, in syllable order and onset, nucleus, coda order,
+   * with `id` equal to its index. Its surface must equal `written.clean`.
+   */
+  readonly spelling: BaseSpelling;
+}
+
+/** Spells a lexical root without changing anything it was handed. */
 export interface Writer {
   /** Writer id, recorded in traces. */
   readonly id: string;
-  write: WrittenFormGenerator;
+  write(input: WriterInput): WrittenRoot;
+}
+
+/**
+ * Run a writer at the seam: check that its base spelling spells the letters
+ * it returned, and record the base-spelling snapshot when tracing.
+ */
+export function writeRoot(writer: Writer, input: WriterInput): WrittenRoot {
+  const result = writer.write(input);
+  const surface = result.spelling.surface();
+  if (surface !== result.written.clean) {
+    throw new Error(
+      `Writer "${writer.id}" returned "${result.written.clean}", but its base spelling spells "${surface}".`,
+    );
+  }
+  if (input.trace) input.trace.baseSpelling = result.spelling.snapshot();
+  return result;
 }
 
 /** How `createGenerator` builds a writer that a language config selects by id. */
