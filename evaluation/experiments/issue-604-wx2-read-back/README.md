@@ -25,7 +25,7 @@ to `main`. Each claim is labelled **measured**, **inferred** or **guess**.
 - **Threshold: flag a word when a consonant unit's ratio is below 0.02, or a
   vowel unit's ratio is below 0.001.** Measured on held-out dictionary roots,
   this flags 1.1% of real spellings on consonants and 3.3% on either
-  (`out/ceiling.md`).
+  (`results/ceiling.md`).
 - **Accept line: not fully met.** Measured: the flag catches 31 of the 35
   witnesses and passes 25 of the 27 dictionary controls. It misses both #536
   witnesses (hard `ch` before `e` is common in English), one loosely specified
@@ -83,7 +83,7 @@ the issue names (`of`, `gaol`); either verdict is acceptable.
 
 The numbers are each unit's ratio (lower is worse). The flag is consonant <
 0.02 or vowel < 0.001. "Inventory" is the existing `reading` data's verdict.
-Measured (`out/witnesses.md`, `out/witnesses.jsonl`).
+Measured (`results/witnesses.md`, `results/witnesses.jsonl`).
 
 | Issue | Kind | Spelling | Intended | Sounds from | Reader's best reading | Weakest consonant unit | Weakest vowel unit | Read-back | Inventory |
 | ---: | --- | --- | --- | --- | --- | --- | --- | :---: | :---: |
@@ -156,7 +156,7 @@ Measured (`out/witnesses.md`, `out/witnesses.jsonl`).
 | #488 | control | `fishnet` | /f ɪ ʃ n ɛ t/ | loose | /f ɪ ʃ n ə t/ | — | `e=/ɛ/` 0.76 | pass | pass |
 | #488 | control | `mushroom` | /m ʌ ʃ r u m/ | root | /m ʌ ʃ r u m/ | — | — | pass | pass |
 
-Totals for each score form (measured, `out/witnesses.md`):
+Totals for each score form (measured, `results/witnesses.md`):
 
 | Score form | Witnesses flagged | Controls passed | Exceptions flagged |
 | --- | ---: | ---: | ---: |
@@ -179,7 +179,7 @@ Why each miss and failed control happens:
   (136 words per 20,000), not a per-word reading problem. A distribution
   measure over many words is the right tool for it (inferred). The probe
   `chandle` /kændəl/, hard `ch` before `a`, is flagged at 0.0061
-  (`out/blind-spots.md`).
+  (`results/blind-spots.md`).
 - **`eloongable`: measured, near miss.** After a consonant and before `a`,
   `g` spells /dʒ/ in 2 of the 52 training occurrences of that context
   (`margarine`, `algae`). That gives a ratio of 0.052. The witness is also
@@ -201,7 +201,7 @@ Why each miss and failed control happens:
 ### Ceiling: real dictionary spellings read back against their own sounds
 
 20,848 aligned audited roots. Each is read by a reader fitted on the other nine
-folds. Measured (`out/ceiling.md`).
+folds. Measured (`results/ceiling.md`).
 
 | Root syllables | Roots | Read-back flag | Consonant < 0.02 | Vowel < 0.001 | Best reading = intended |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -212,7 +212,7 @@ folds. Measured (`out/ceiling.md`).
 | All | 20,848 | 3.3% | 1.1% | 2.3% | 55.2% |
 
 The real-English flags are mostly lexical exceptions (measured, from the unit
-lists in `out/ceiling.md`): `s`=/z/ (`crimson`, `damsel`, `absolve`), `th`=/ð/
+lists in `results/ceiling.md`): `s`=/z/ (`crimson`, `damsel`, `absolve`), `th`=/ð/
 (`although`, `smooth`, `than`), hard `g` before a front vowel (`begin`,
 `gestapo`, `collagen`), French `ch`=/ʃ/ (`champagne`, `charade`), and `g`=/ʒ/
 (`regime`, `lingerie`). The reader gets the exact pronunciation of only 55% of
@@ -225,7 +225,7 @@ The 20,851 audited roots, spelled by `createRootSpeller(englishConfig)` with the
 W2 scorer's seeds `writerSeed(spelling, 0..4)`, and read back against the same
 sounds. The reader holds out the fold of the root's real spelling. Cells are the
 median replicate, with the range across the 5 replicates. 10 of 104,255 writer
-calls threw and are left out. Measured (`out/legacy.md`, run in the sandbox).
+calls threw and are left out. Measured (`results/legacy.md`, run in the sandbox).
 
 | Root syllables | Roots | Read-back flag | Consonant < 0.02 | Vowel < 0.001 | Best reading = intended |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -239,7 +239,7 @@ A fitted writer has to beat 12.1% overall, against a ceiling of 3.3%
 (measured). The gap grows with length on consonants and is flat on vowels.
 
 What the flag finds in legacy output, from replicate 0 (measured, with examples
-from `out/legacy.md`):
+from `results/legacy.md`):
 
 - **Consonants:** /ʃ/ written `s` in `-tion` (178 roots: `abreveaysan` for
   *abbreviation*). Dropped or swallowed /s/ after `ck` (55: `ackent` for
@@ -260,7 +260,7 @@ the tracker said. The largest read-back failures, though, are `-tion` written
 
 ## What the measure cannot see
 
-Each item comes with examples. The probes are in `out/blind-spots.md`.
+Each item comes with examples. The probes are in `results/blind-spots.md`.
 
 1. **Grouping.** The score compares readings of the same letters in the same
    place. It never asks whether a reader would group the letters differently.
@@ -316,7 +316,7 @@ or a consonant and final `e`. A word-final silent `e` is free.
   gives no best reading, only a certificate per unit (measured by
   construction).
 - **It rejects most of real English.** 57.2% of dictionary roots have a unit
-  it cannot certify (measured, `out/inventory-breakdown.md`). In 32.2% the
+  it cannot certify (measured, `results/inventory-breakdown.md`). In 32.2% the
   letter group is absent: `e`=/ɪ/ in *accented*, `-le`, `x`=/k s/, `u`=/j u/.
   In 23.5% it marks the unit lexical or unsupported: `o`=/ɔ/, `a`=/ɑ/, `ti`=/ʃ/,
   `ch`=/k/. In 17.8% an open-vowel or following-letter obligation fails.
@@ -336,7 +336,7 @@ It remains useful for what it was built for: certifying a single unit during
 spelling coverage. As a whole-word judge it is a list of the legacy writer's
 own choices.
 
-### Other score forms (measured, `out/ceiling.md`, `out/legacy.md`)
+### Other score forms (measured, `results/ceiling.md`, `results/legacy.md`)
 
 | Score form | Witnesses | Controls | Ceiling, all | Ceiling, 1 → 4+ syllables | Legacy, all |
 | --- | ---: | ---: | ---: | --- | ---: |
@@ -379,13 +379,13 @@ own choices.
   letter before the group, then narrows the right side. `left-last` keeps the
   left letter until the right side is one letter. `left-first` reads real
   roots slightly better, so I chose it on the ceiling, not on the witnesses
-  (`out/ceiling-left-last-split.md`, `out/witnesses-left-last-split.md`).
+  (`results/ceiling-left-last-split.md`, `results/witnesses-left-last-split.md`).
 - The **front/back split** came from reading a witness. With one vowel class,
   `g` before an unseen `a` context backs off to "consonant letter, `g`, any
   vowel", and soft `g` before `e`/`i` leaks in. The split leaves the ceiling
   and the accept count unchanged. It widens the margin on soft-`g` witnesses:
   `gack` goes from 0.0022 to 0.000013 and `eloongable` from 0.072 to 0.052
-  (`out/ceiling-left-first-vowel.md`, `out/witnesses-left-first-vowel.md`). It
+  (`results/ceiling-left-first-vowel.md`, `results/witnesses-left-first-vowel.md`). It
   is an English-specific fact about c and g, the one the inventory's `soft`
   and `hard` readings encode. It lives in evaluation code, not in a writer.
 - My **first context** was the letter before and two letters after. It missed
@@ -413,15 +413,15 @@ corpus with `npm run align:writer-roots` on the W3 branch
 (`docs/cmu-writer-alignment.md`). From this directory:
 
 ```sh
-bun witnesses.ts ALIGNED_JSONL CMUDICT out/witnesses.jsonl > out/witnesses.md
-bun witnesses.ts ALIGNED_JSONL CMUDICT "" left-first vowel > out/witnesses-left-first-vowel.md
-bun witnesses.ts ALIGNED_JSONL CMUDICT "" left-last split > out/witnesses-left-last-split.md
-bun ceiling.ts ALIGNED_JSONL left-first split > out/ceiling.md
-bun ceiling.ts ALIGNED_JSONL left-first vowel > out/ceiling-left-first-vowel.md
-bun ceiling.ts ALIGNED_JSONL left-last split > out/ceiling-left-last-split.md
-bun legacy.ts CMUDICT ROOT_JSON ALIGNED_JSONL 5 > out/legacy.md
-bun inventory-breakdown.ts ALIGNED_JSONL > out/inventory-breakdown.md
-bun blind-spots.ts ALIGNED_JSONL > out/blind-spots.md
+bun witnesses.ts ALIGNED_JSONL CMUDICT results/witnesses.jsonl > results/witnesses.md
+bun witnesses.ts ALIGNED_JSONL CMUDICT "" left-first vowel > results/witnesses-left-first-vowel.md
+bun witnesses.ts ALIGNED_JSONL CMUDICT "" left-last split > results/witnesses-left-last-split.md
+bun ceiling.ts ALIGNED_JSONL left-first split > results/ceiling.md
+bun ceiling.ts ALIGNED_JSONL left-first vowel > results/ceiling-left-first-vowel.md
+bun ceiling.ts ALIGNED_JSONL left-last split > results/ceiling-left-last-split.md
+bun legacy.ts CMUDICT ROOT_JSON ALIGNED_JSONL 5 > results/legacy.md
+bun inventory-breakdown.ts ALIGNED_JSONL > results/inventory-breakdown.md
+bun blind-spots.ts ALIGNED_JSONL > results/blind-spots.md
 ```
 
 `node --import tsx` runs the same files. The scripts are deterministic.
@@ -440,5 +440,5 @@ committed; `sandbox.md` gives their hashes.
 | `cases.ts` | Witnesses and controls from the four issues, and the CMU sound lookup. |
 | `summary.ts` | Report tables. |
 | `witnesses.ts`, `ceiling.ts`, `legacy.ts`, `inventory-breakdown.ts`, `blind-spots.ts` | The runs behind every number above. |
-| `out/` | Their raw output. |
+| `results/` | Their raw output. |
 | `sandbox.md` | The clean reproduction run. |
