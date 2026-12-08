@@ -1,0 +1,88 @@
+reference words 45904; dropped as regular inflections 22121; unmappable 0; kept 23783; inside the generator's onset/coda/rime repertoire 22553
+generated bare roots 40000; syllable mix {"1":8755,"2":21051,"3":6913,"4+":3281}
+
+D. dictionary spellings themselves, held out (all kept words)
+  syl 1   n=  3594  unseen-trigram 2.5% (range 2.5–2.5)
+  syl 2   n=  8307  unseen-trigram 3.5% (range 3.5–3.5)
+  syl 3   n=  6337  unseen-trigram 2.1% (range 2.1–2.1)
+  syl 4+  n=  5545  unseen-trigram 0.8% (range 0.8–0.8)
+  syl all n= 23783  unseen-trigram 2.4% (range 2.4–2.4)
+  reweighted to the generated bare-root syllable mix: 2.8%
+
+D'. dictionary spellings themselves, held out (in-repertoire words)
+  syl 1   n=  3466  unseen-trigram 2.3% (range 2.3–2.3)
+  syl 2   n=  7979  unseen-trigram 3.4% (range 3.4–3.4)
+  syl 3   n=  5949  unseen-trigram 2.1% (range 2.1–2.1)
+  syl 4+  n=  5159  unseen-trigram 0.8% (range 0.8–0.8)
+  syl all n= 22553  unseen-trigram 2.3% (range 2.3–2.3)
+  reweighted to the generated bare-root syllable mix: 2.7%
+
+A. writer on real sounds (all kept words), 5 writer seeds
+  syl 1   n=  3594  unseen-trigram 4.4% (range 4.2–4.9)  exact 41.6%  letter similarity 0.784
+  syl 2   n=  8307  unseen-trigram 13.3% (range 13.1–13.9)  exact 16.6%  letter similarity 0.748
+  syl 3   n=  6335  unseen-trigram 19.8% (range 19.7–20.1)  exact 5.5%  letter similarity 0.712
+  syl 4+  n=  5545  unseen-trigram 30.9% (range 30.1–31.5)  exact 1.8%  letter similarity 0.679
+  syl all n= 23781  unseen-trigram 17.8% (range 17.5–18.3)  exact 14.0%  letter similarity 0.728
+  reweighted to the generated bare-root syllable mix: 13.9%
+
+A'. writer on real sounds (in-repertoire words), 5 writer seeds
+  syl 1   n=  3466  unseen-trigram 3.0% (range 2.9–3.6)  exact 42.4%  letter similarity 0.788
+  syl 2   n=  7979  unseen-trigram 11.5% (range 11.3–12.1)  exact 16.9%  letter similarity 0.750
+  syl 3   n=  5949  unseen-trigram 16.8% (range 16.5–17.0)  exact 5.8%  letter similarity 0.717
+  syl 4+  n=  5159  unseen-trigram 27.3% (range 26.5–27.8)  exact 1.9%  letter similarity 0.683
+  syl all n= 22553  unseen-trigram 15.2% (range 15.0–15.7)  exact 14.5%  letter similarity 0.732
+  reweighted to the generated bare-root syllable mix: 11.9%
+
+B. control: writer on generated bare roots via this harness, 5 writer seeds
+  syl 1   n=  8755  unseen-trigram 2.7% (range 2.6–3.2)
+  syl 2   n= 21051  unseen-trigram 13.1% (range 13.0–13.2)
+  syl 3   n=  6913  unseen-trigram 21.4% (range 20.4–21.7)
+  syl 4+  n=  3281  unseen-trigram 30.5% (range 29.7–30.9)
+  syl all n= 40000  unseen-trigram 13.7% (range 13.4–13.9)
+  reweighted to the generated bare-root syllable mix: 13.7%
+
+P. the real pipeline's spelling of the same generated bare roots
+  syl 1   n=  8755  unseen-trigram 2.9% (range 2.9–2.9)
+  syl 2   n= 21051  unseen-trigram 13.1% (range 13.1–13.1)
+  syl 3   n=  6913  unseen-trigram 21.1% (range 21.1–21.1)
+  syl 4+  n=  3281  unseen-trigram 29.7% (range 29.7–29.7)
+  syl all n= 40000  unseen-trigram 13.6% (range 13.6–13.6)
+  reweighted to the generated bare-root syllable mix: 13.6%
+
+writer errors (thrown): 10
+
+D''. dictionary spellings, held out (in-repertoire, no generator affix shape)
+  syl 1   n=  3256  unseen-trigram 2.1% (range 2.1–2.1)
+  syl 2   n=  6065  unseen-trigram 3.8% (range 3.8–3.8)
+  syl 3   n=  2932  unseen-trigram 2.8% (range 2.8–2.8)
+  syl 4+  n=  1422  unseen-trigram 2.1% (range 2.1–2.1)
+  syl all n= 13675  unseen-trigram 3.0% (range 3.0–3.0)
+  reweighted to the generated bare-root syllable mix: 3.1%
+
+A''. writer on real sounds (in-repertoire, no generator affix shape)
+  syl 1   n=  3256  unseen-trigram 3.1% (range 3.0–3.8)  exact 42.3%  letter similarity 0.788
+  syl 2   n=  6065  unseen-trigram 12.2% (range 12.0–12.8)  exact 16.7%  letter similarity 0.749
+  syl 3   n=  2932  unseen-trigram 14.1% (range 13.9–14.8)  exact 6.6%  letter similarity 0.725
+  syl 4+  n=  1422  unseen-trigram 24.8% (range 22.9–25.0)  exact 1.3%  letter similarity 0.691
+  syl all n= 13675  unseen-trigram 11.8% (range 11.4–12.2)  exact 19.0%  letter similarity 0.747
+  reweighted to the generated bare-root syllable mix: 11.6%
+
+A''. …polysyllables with no schwa
+  syl 1   n=     0  unseen-trigram NaN% (range NaN–NaN)  exact –%  letter similarity NaN
+  syl 2   n=  4178  unseen-trigram 13.9% (range 13.8–14.9)  exact 19.8%  letter similarity 0.764
+  syl 3   n=   965  unseen-trigram 15.9% (range 14.4–16.5)  exact 10.2%  letter similarity 0.749
+  syl 4+  n=   260  unseen-trigram 23.8% (range 22.3–25.8)  exact 3.1%  letter similarity 0.723
+  syl all n=  5403  unseen-trigram 14.9% (range 14.4–15.3)  exact 17.3%  letter similarity 0.760
+
+A''. …polysyllables with a schwa
+  syl 1   n=     0  unseen-trigram NaN% (range NaN–NaN)  exact –%  letter similarity NaN
+  syl 2   n=  1887  unseen-trigram 8.3% (range 7.8–8.5)  exact 9.9%  letter similarity 0.717
+  syl 3   n=  1967  unseen-trigram 13.6% (range 12.9–14.3)  exact 4.8%  letter similarity 0.713
+  syl 4+  n=  1162  unseen-trigram 24.6% (range 23.0–25.6)  exact 0.9%  letter similarity 0.684
+  syl all n=  5016  unseen-trigram 14.1% (range 13.7–14.4)  exact 5.8%  letter similarity 0.708
+
+schwa share of nuclei in polysyllables: real 26.3%, generated lexical roots 22.3%
+unseen trigram tokens: generated 7042 (1215 types), real-sound writer output 4501 (1068 types)
+share of the generated words' unseen-trigram tokens whose trigram the writer also produces from real sounds: 74.6%
+top unseen, real sounds: zam×186 ysh×155 csh×123 csp×93 owv×84 jy$×72 lij×58 zai×57 ^ix×47 lej×46 jic×42 wve×42 laj×40 cse×39 eai×36 ivn×34 jis×32 eza×32 wvo×32 csc×31 anr×30 wot×30 ije×29 csa×29 vna×27
+top unseen, generated:   csh×222 ^iz×99 csa×96 eza×83 csp×73 ^ip×72 yoo×67 urj×56 owz×50 zai×49 owv×48 urz×44 cse×41 lda×41 nyu×40 rza×37 ije×36 yut×36 oza×36 hof×35 urh×35 cso×35 fim×34 wta×34 osw×33

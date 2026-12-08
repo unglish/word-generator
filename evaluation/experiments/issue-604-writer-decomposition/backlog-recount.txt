@@ -1,0 +1,86 @@
+=== joint-rime-onset
+     11  462 -tion/-sion words   
+      6  462 odd letter before -tion   icsooldtion /ˌɪkˈsuld.ʃən/ · fellittion /fɪˈlɪt.ʃən/ · bampardsion /ˌbæmˈpʰɚd.ʃən/ · sanogolltion /sæ.nəˈgʌl.ʃən/
+      8  463 tense V + ŋ (root)   jinksider /ˈdʒaɪŋk.saɪd.ɚ/ · eanksal /ˈi:ŋk.səl/ · drenkeenta /ˈdrɜŋk.si:n.tə/ · juntreinging /ˈdʒʌn.tʰri:ŋ.ɪŋ/
+      9  477 -ary as ɪr.i:   loutary /ˈlaʊt.ɪr.i:/ · adurdary /ˌɑˈdɚd.ɪr.i:/ · houndofurary /ˌhaʊn.dəˈfɚ.ɪr.i:/ · starolary /ˌstæˈrəʊl.ɪr.i:/
+     12  477 -ary/-ery words   
+    407  484 root-final C+s/z   fanripance /fænˈrɪ.pəns/ · bammivanses /ˈbæ.mə.vəns.ɪz/ · athwance /ˈæθ.wəns/ · pindismensly /ˈpʰɪn.dəz.mɛns.li:/
+     21  486 kw (surface)   binkwale /ˌbɪŋˈkʰweɪl/ · rekwurn /ˈri:.kwɚn/ · kwused /kʰwust/ · rankwat /ˈrɑŋ.kwət/
+     13  488 coda ʃ → ch   cluchta /ˈkʰlʊʃ.tʰə/ · flussach /ˈflʌ.səʃ/ · galkiches /ˈgɑl.kɪʃ.əz/ · naches /ˈnæʃ.əz/
+     66  497 final ɚl   diturls /ˈdaɪ.tʰɚlz/ · denorshipurled /ˌdɛˈnɔr.ʃə.pɚld/ · eryelecoferl /ɪˈraɪ.lə.kʰə.fɚl/ · ancherl /ənˈtʃɚl/
+     96  497 tense V + coda r   scorkire /ˈskɔr.kaɪr/ · alires /əˈlaɪrz/ · steevlired /ˈsti:v.laɪrd/ · unpairtses /ˌʌnˈpʰeɪrts.ɪz/
+      1  497 ə/ʌ + coda r   blor /blʌr/
+     38  500 initial j + non-u   yurilay /jʊ.rəˈleɪ/ · yureneys /ˈjʊ.ri:.neɪz/ · yect /jɛkt/ · yasheanest /jəˈʃi:n.ɪst/
+     35  500 initial u   utornolls /u.tɚˈnʌlz/ · unejoth /ˈun.dʒəθ/ · uting /ˈut.ɪŋ/ · oos /uz/
+     14  500 initial ʊ   ulinstevas /ˈʊ.lənˌsti:.vəz/ · unstaing /ˈʊn.stə.ɪŋ/ · untram /ˈʊn.tʰrəm/ · uldowls /ˈʊl.dəʊlz/
+     30  500 ʊ + n/m   dishunsed /dɪˈʃʊnst/ · bunsan /ˈbʊn.sən/ · stundstoses /ˈstʊndˌstəʊz.ɪz/ · innoneshoonal /ˌɪnˌnɑˌnɛˈʃʊn.əl/
+   1134  503 bare 4+ syl words   
+     15  503 same-vowel triple (bare 4+)   lebrantitrat /ˈlɛ.brən.tə.trət/ · bipisockeafip /bə.pʰə.səˈkʰɛ.fɪp/ · letowmodeno /ˈlɛ.tʰəʊˌməʊd.nəʊ/ · ijidamomipesy /ˈɪ.dʒəˌdɑ.mə.mə.pə.saɪ/
+     21  504 soft g before a/o/u   gapolled /ˈdʒæˌpʰɑld/ · gatoundinged /dʒæˈtʰəʊn.dɪŋd/ · rigack /rɪˈdʒæk/ · gashan /ˈdʒæ.ʃən/
+     56  507 v → f   tenziefed /tʰɪnˈzi:vd/ · lietife /ˈlaɪ.tɪv/ · tredorfed /ˈtʰri:.dɚvd/ · rithemnocafes /ˌrɪˈθɛm.nə.keɪvz/
+      9  507 v → ph   outtephall /ˈaʊt.tɪˌvæl/ · phargy /ˈvɚ.gi:/ · rapheak /ˌræˈvɛk/ · oruphick /ˈɔˌru.vɪk/
+     42  510 bare root-final ks   
+      3  510 …spelled x   
+     16  511 initial ð   thomly /ˈðʌm.li:/ · thorgadmitumes /ðɔr.gædˈmɪ.tumz/ · therbinstan /ðɛrˈbɪn.stən/ · thout /ðaʊt/
+     68  514 C.h false digraph exposure   eathafenas /ˈi:t.hæ.fə.nəz/ · fitehails /ˈfaɪt.heɪlz/ · eckhowed /ˈɛk.haʊd/ · fishorring /fɪsˈhɔr.ɪŋ/
+      3  535 final hard g as ge   situge /sɪˈtʰug/ · iddizege /ɪˈdɪ.zi:g/ · lege /li:g/
+    142  536 k → ch   chemfics /ˈkʰɛm.fɪks/ · chises /ˈkʰaɪz.ɪz/ · chenites /ˈkʰɛ.naɪts/ · chage /kʰeɪdʒ/
+     11  538 obstruent.j + full V   noguyet /ˈnɑgˌjɛt/ · cradeyoed /ˈkʰreɪdˌjəʊd/ · fosyagoining /ˈfʌs.jɑ.gɔɪn.ɪŋ/ · aguyoing /ˈæg.jɑ.ɪŋ/
+      3  539 long V + kt/pt/ft   irranampt /əˈræ.nəmpt/ · ileempt /əˈli:mpt/ · joisankt /ˈdʒɔɪ.səŋkt/
+    181  544 structural vowelHiatusFallback   
+    314  557 hyphenated ≠ clean   blowndy /ˌbləʊnˈdaɪ/ · boy /bɔɪ/ · squinat /ˈskwaɪ.nət/ · quigy /ˈkʰwɪˌdʒi:/
+     15  558 join n.g   
+     44  558 join n.k   
+     54  558 join ŋ.g   
+     64  558 join ŋ.k   
+  2.459  mean syllables   
+   7.82  mean letters   
+   2.57  mean attempts   
+  0.482  bare share   
+    308  fallback selections   
+  15994  ms traced   
+--- spelling edits by rule (7216 total): silentE:marker=1419, spellingRule:magic-e=1370, silentE:swap=1142, hardLetter:hard-c=668, spellingRule:oa-to-split=392, letterContext:hard-c-onset=318, spellingRule:no-final-i=280, silentE:append=255, medialOnsetDoubling=234, spellingRule:cw-to-qu=207, letterContext:soft-c=200, orthographicRepair:hard-g-silent-u=117, deduplicateSyllableJoin=90, spellingRule:ie-ue-hard-c-to-k=61, medialClosureSpelling=49, spellingRule:magic-e-ie-ue=46, spellingRule:cst-to-xt=41, spellingBudget:respell=37, spellingRule:ae-unsplit-to-ai=36, spellingRule:nc-to-nk=34, spellingRule:iw-to-w=34, spellingRule:ae-hard-c-to-k=32, spellingRule:gz-to-x=32, spellingRule:ckt-to-ct=28, spellingRule:ks-to-x=21, spellingRule:ae-before-e-coda=20, spellingRule:cw-before-u-to-kw=13, spellingRule:ow-cluster-simplify=8, spellingRule:no-final-v=8, spellingRule:uw-to-w=6, spellingRule:ie-ue-before-e-coda=5, deduplicateAdjacentLetters=4, spellingRule:cx-to-x=2, spellingRule:iy-to-y=2, gapSpelling:he=1, gapSpelling:could=1, gapSpelling:do=1, spellingRule:eng-to-ing=1, spellingRule:ae-hard-g-to-gue=1
+=== sound-first
+     11  462 -tion/-sion words   
+      7  462 odd letter before -tion   incifttion /ˌɪnˈsɪft.ʃən/ · fessiltion /fɪˈsɪl.ʃən/ · banjorlsion /ˌbænˈdʒɚl.ʃən/ · mortewsion /mɔrˈtu.ʃən/
+      3  463 tense V + ŋ (root)   owfienkt /ʌˈəʊ.fi:ŋkt/ · aloong /əˈluŋ/ · cantainxed /kʰənˈtʰeɪŋkst/
+     10  477 -ary as ɪr.i:   disdezziltary /ˌdɪsˌdɛˈzɪlt.ɪr.i:/ · loutary /ˈlaʊt.ɪr.i:/ · houturnmoary /ˌhaʊ.tʰɚnˈməʊ.ɪr.i:/ · stamervary /ˌstæˈmɚv.ɪr.i:/
+     12  477 -ary/-ery words   
+    428  484 root-final C+s/z   wequensly /ˈwi:.kʰwəns.li:/ · pagrownses /ˈpʰeɪ.graʊns.ɪz/ · gibausance /ˌgaɪˈbɑ.səns/ · cemplecaipsly /ˈsɛm.pʰlə.kʰeɪps.li:/
+     27  486 kw (surface)   blinkwined /ˈblɪn.kʰwaɪnd/ · kwuckmowtan /kwʊkˈməʊ.tʰən/ · kwused /kʰwust/ · iprakwugrate /ˈɪ.præ.kwə.greɪt/
+     17  488 coda ʃ → ch   campoch /ˈkʰɑmˌpʰʌʃ/ · atiched /əˈtʰɪʃt/ · ulwoochcals /ˈʌl.wʊʃ.kəlz/ · rowndraches /ˈraʊn.dræʃ.ɪz/
+     66  497 final ɚl   rathommagurled /ˈræ.θəˌmæ.gɚld/ · pereenerl /ˌpʰɛ.ri:ˈnɚl/ · outscrupal /ˈaʊtˌskru.pəl/ · puval /ˈpʰʌ.vəl/
+     86  497 tense V + coda r   diseres /ˌdɪsˈi:rz/ · iterpeerds /ˈɪ.tɚ.pi:rdz/ · stedeichilire /ˈsti:.di:.tʃə.laɪr/ · unpairtses /ˌʌnˈpʰeɪrts.ɪz/
+      5  497 ə/ʌ + coda r   cor /kʰʌr/ · wemners /ˈwɛm.nərz/ · sanetepshar /ˈseɪn.tɪp.ʃər/ · blor /blʌr/
+     44  500 initial j + non-u   yuceleys /ˈjʊ.si:.leɪz/ · yigamafy /ˈjɪˌdʒæ.mə.faɪ/ · yect /jɛkt/ · yulfrapick /ˈjʊl.fræˌpʰɪk/
+     20  500 initial u   utes /uts/ · ewkeying /ˈu.keɪ.ɪŋ/ · oos /uz/ · unolisenernizald /ˈu.nɑ.lə.sɛ.nɚ.nə.zəld/
+     10  500 initial ʊ   ubzre /ˈʊb.zɚ/ · utagniclies /ˈʊˌtʰæg.nə.kli:z/ · umaint /ˈʊˌmeɪnt/ · upights /ˈʊ.pʰaɪts/
+     22  500 ʊ + n/m   heshoompovorsing /hɛˈʃʊm.pə.vɚz.ɪŋ/ · cunfrying /ˈkʰʊn.fri:.ɪŋ/ · unpagrun /ˌʌn.pɑˈgrʊn/ · shoond /ʃʊnd/
+   1134  503 bare 4+ syl words   
+     11  503 same-vowel triple (bare 4+)   sleredeocang /ˈsli:.ri:.di:.kəŋ/ · nemalkija /ˈnɛ.məl.kə.dʒə/ · bakealaisha /beɪˈkʰeɪ.leɪ.ʃə/ · orevetele /ˈɔˌri:.vi:.ti:l/
+     32  504 soft g before a/o/u   yigamafy /ˈjɪˌdʒæ.mə.faɪ/ · agaitials /əˈdʒeɪ.ʃəlz/ · gastornewted /ˈdʒæ.stɚ.nut.əd/ · mangailing /mənˈdʒeɪl.ɪŋ/
+     47  507 v → f   tacagafing /ˈtʰeɪ.kʰə.geɪv.ɪŋ/ · funkeafely /ˈfʌŋˌkʰi:v.li:/ · faselfing /ˈfɑˌsɛlv.ɪŋ/ · imefes /əˈmi:vz/
+      8  507 v → ph   ivaphicheba /ɪˈvæ.və.tʃi:.bə/ · pheenbebs /ˈvi:n.bɛbz/ · phegreses /ˈvi:.grɛs.ɪz/ · phupibo /ˈvu.pʰɪ.bə/
+     38  510 bare root-final ks   
+      5  510 …spelled x   
+     10  511 initial ð   thesa /ˈðɛ.sə/ · thomly /ˈðʌm.li:/ · thasa /ˈðeɪ.sə/ · thentro /ˈðɛnˌtʰrəʊ/
+     45  514 C.h false digraph exposure   pitehamea /ˈpʰaɪt.hɑ.mi:/ · duthos /ˈdʊtˌhəʊz/ · deethac /ˈdi:tˌhɑk/ · shrasheathapa /ˈʃreɪ.ʃi:tˌhɑ.pʰə/
+      3  535 final hard g as ge   ladvorsege /ˈlæd.vɚ.si:g/ · lege /li:g/ · nextradlege /ˈnɛk.strədˌli:g/
+    118  536 k → ch   echor /ˈɛ.kɚ/ · chentecks /ˈkʰɛnˌtʰɛks/ · chezases /ˈkʰɛ.zəs.ɪz/ · chitas /ˈkʰaɪ.təz/
+      5  538 obstruent.j + full V   teachyint /tʰi:ʃˈjaɪnt/ · paguyowliped /pʰəgˈjəʊ.lɪpt/ · fosyaleyam /ˈfɔs.jeɪl.jəm/ · urchyacan /ˈɚtʃˌjɑ.kən/
+      3  539 long V + kt/pt/ft   owfienkt /ʌˈəʊ.fi:ŋkt/ · acsiempt /ˈæk.si:mpt/ · icshaimpt /ɪkˈʃeɪmpt/
+    170  544 structural vowelHiatusFallback   
+      1  547 k → lk   muprilksing /ˈmuˌpʰrɪks.ɪŋ/
+    338  557 hyphenated ≠ clean   enernoty /ɛ.nɚˈnɑ.taɪ/ · boy /bɔɪ/ · squital /ˈskwaɪ.tʰəl/ · yigamafy /ˈjɪˌdʒæ.mə.faɪ/
+      2  558 join n.g   
+     49  558 join n.k   
+     41  558 join ŋ.g   
+     48  558 join ŋ.k   
+     51  hiatus inside root   uhaiperthead /ʌˈeɪ.pɚ.ði:d/ · owcest /ʌˈəʊˌsɛst/ · elicoates /ˈɛ.lɪ.kə.eɪts/ · urning /ˈʌ.ɚn.ɪŋ/
+  2.458  mean syllables   
+   7.71  mean letters   
+   1.48  mean attempts   
+  0.482  bare share   
+    233  fallback selections   
+  16401  ms traced   
+--- spelling edits by rule (6212 total): silentE:marker=1152, spellingRule:magic-e=1134, silentE:swap=960, hardLetter:hard-c=578, spellingRule:oa-to-split=299, letterContext:hard-c-onset=286, spellingRule:no-final-i=265, spellingRule:cw-to-qu=253, silentE:append=239, medialOnsetDoubling=238, letterContext:soft-c=188, spellingRule:cst-to-xt=102, deduplicateSyllableJoin=61, spellingRule:gz-to-x=46, spellingRule:ie-ue-hard-c-to-k=43, orthographicRepair:hard-g-silent-u=42, spellingBudget:respell=36, medialClosureSpelling=36, spellingRule:magic-e-ie-ue=34, spellingRule:ae-unsplit-to-ai=33, spellingRule:ckt-to-ct=29, spellingRule:ae-hard-c-to-k=25, spellingRule:ks-to-x=17, spellingRule:iw-to-w=16, spellingRule:ae-before-e-coda=16, spellingRule:no-final-v=14, spellingRule:cw-before-u-to-kw=14, spellingRule:uw-to-w=11, deduplicateAdjacentLetters=9, spellingRule:nc-to-nk=8, spellingRule:cx-to-x=7, spellingRule:ow-cluster-simplify=7, spellingRule:ie-ue-before-e-coda=6, spellingRule:iy-to-y=4, spellingRule:ae-hard-g-to-gue=3, gapSpelling:could=1

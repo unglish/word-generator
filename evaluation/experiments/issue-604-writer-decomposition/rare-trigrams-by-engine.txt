@@ -1,0 +1,3 @@
+dictionary (held out)  unseen-trigram words: 1.3% | <3-word trigram: 5.8% | by letters: ≤4: 3.4% (n=2945)  5–7: 1.5% (n=17144)  8–10: 1.2% (n=18384)  11+: 0.5% (n=7431)
+joint-rime-onset       unseen-trigram words: 14.7% | <3-word trigram: 23.5% | by letters: ≤4: 4.2% (n=996)  5–7: 10.4% (n=8809)  8–10: 16.8% (n=7718)  11+: 27.2% (n=2477)
+sound-first            unseen-trigram words: 12.7% | <3-word trigram: 21.0% | by letters: ≤4: 3.1% (n=1143)  5–7: 9.2% (n=9135)  8–10: 14.9% (n=7096)  11+: 22.9% (n=2626)
