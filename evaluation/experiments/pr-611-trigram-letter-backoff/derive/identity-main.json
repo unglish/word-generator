@@ -1,0 +1,25 @@
+{
+ "fitted-pair-bigram": {
+  "fixedRoots": "08ed070a129bef5cc9129fa5169f036ad2d1f5b763f65937dfe51ce12d2ffcdb",
+  "roots20000": "83fc54d4d30274a90b291800cf55d030bace689b072e501e2975d44b2a747746",
+  "tracedWords": "cf46f4bc9ac20c9d3f2e06416ac358c8fd570538604e04374059b8c1d3c6265a"
+ },
+ "fitted-context-free": {
+  "fixedRoots": "91388ffb49db92f52edf9a513925f9dc1a2d478de660f81536f07f349814a2af",
+  "roots20000": "f67f988c65e91b3bd483fdad785f6f9b464ba2bce7291197d99f8c1dd75423b4",
+  "tracedWords": "4de608d2893edff10930460af9fabcbf5bf59764e21f4110ff51d06583bb3f4c"
+ },
+ "legacy": {
+  "fixedRoots": "e9b34106d25cc33f2c8f3591d513d5c265a0a1ae96cd78ec53b7fc40bb034a8b",
+  "roots20000": "94fa317c3fb97f129152ab767d364d54f2585431747e700aa951b8e3dcb627a5",
+  "tracedWords": "35d7b8d02977afa3684c6abca130f1dc5056ab4452bc6e22a1fce468a4b19c07"
+ },
+ "fitted-pair-trigram": {
+  "fixedRoots": "90d0b1d24ce8740c4d4f2449773776541adf530101baa372d4a7fefffdec67a4",
+  "roots20000": "54c9b26fa85a2d6daa87ab9427acb92b6ef638e1ffe48b7b6cd06ae5f26dee0c",
+  "tracedWords": "c8491d9de99a412ad21e4d25c9da7af77513f09a6b4570d1ad11de5fbbb8776b"
+ },
+ "defaultGenerator": {
+  "tracedWords": "35d7b8d02977afa3684c6abca130f1dc5056ab4452bc6e22a1fce468a4b19c07"
+ }
+}

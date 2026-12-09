@@ -1,0 +1,31 @@
+{
+ "deriveMs": 5.55,
+ "twoPairLevelSame": true,
+ "letterAndPair": {
+  "derivedKeys": 3022,
+  "storedKeys": 3022,
+  "derivedCounts": 134866,
+  "storedCounts": 134866,
+  "keysThatDiffer": 0,
+  "sameKeyOrder": true,
+  "identical": true
+ },
+ "lastTwoLetters": {
+  "derivedKeys": 554,
+  "storedKeys": 554,
+  "derivedCounts": 155686,
+  "storedCounts": 155686,
+  "keysThatDiffer": 0,
+  "sameKeyOrder": true,
+  "identical": true
+ },
+ "lastLetter": {
+  "derivedKeys": 27,
+  "storedKeys": 27,
+  "derivedCounts": 155686,
+  "storedCounts": 155686,
+  "keysThatDiffer": 0,
+  "sameKeyOrder": true,
+  "identical": true
+ }
+}

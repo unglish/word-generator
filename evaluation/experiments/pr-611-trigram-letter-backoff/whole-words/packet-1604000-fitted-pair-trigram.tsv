@@ -1,0 +1,49 @@
+seed	sounds	root_sounds	plan	legacy	other	diff	legacy_root_from_writer	other_root_from_writer	legacy_steps	other_steps	legacy_root_end_groups	other_root_end_groups
+1604000	ˈkʰrəʊ.di:.dɛr.ɚ	ˈk r əʊ . d i: . d ɛ r	root + -er	crodeeder·er	crodidar·er	join too	crodeeder	crodidare		drop-silent-e	d=d e=ɛ r=r	d=d a=ɛ re=r
+1604002	ˌpʰri:ˈkʰɔrnz	ˈk ɔ r n	pre- + root + -s	pre·corn·s	pre·corn·s	same	corn	corn			o=ɔ r=r n=n	o=ɔ r=r n=n
+1604003	ˈmaʊn.də.ɪŋ	ˈm aʊ n . d ə	root + -ing	mounda·ing	mounda·ing	same	mounda	mounda			n=n d=d a=ə	n=n d=d a=ə
+1604005	pʰɛˈfun.tə.naɪndz	p ɛ . ˈf u n . t ə . n aɪ n d	root + -s	pefewntinind·s	peaphoontanind·s	root only	pefewntinind	peaphoontanind			i=aɪ n=n d=d	i=aɪ n=n d=d
+1604007	ˈju.si:rz	ˈj u . s i: r	root + -s	yusear·s	useer·s	root only	yusear	useer			s=s ea=i: r=r	s=s ee=i: r=r
+1604010	dɪˈʃɚd	d ɪ . ˈʃ ɚ	root + -ed	dishirr·ed	dicier·ed	join too	dishir	dicier	double-consonant		i=ɪ sh=ʃ ir=ɚ	i=ɪ ci=ʃ er=ɚ
+1604011	ˈdɚ.θi:n.ɚ	ˈd ɚ . θ i: n	root + -er	dertheen·er	dirthin·er	root only	dertheen	dirthin			th=θ ee=i: n=n	th=θ i=i: n=n
+1604012	ˈɪn.ʃən.ɚ	ˈɪ n . ʃ ə n	root + -er	inshan·er	incian·er	root only	inshan	incian			sh=ʃ a=ə n=n	ci=ʃ a=ə n=n
+1604015	ˌdɪˈzʌst.ɪ.ti:	ˈd ɪ . ˌz ʌ s t	root + -ity	dizzost·ity	desust·ity	root only	dizzost	desust			o=ʌ s=s t=t	u=ʌ s=s t=t
+1604017	ənˈsɪn.dɚsts	ə n . ˈs ɪ n . d ɚ s t	root + -s	ancindorst·s	unsinderst·s	root only	ancindorst	unsinderst	budget-exceeded-cap-skipped	budget-exceeded-cap-skipped	or=ɚ s=s t=t	er=ɚ s=s t=t
+1604018	ˈlɛ.rɑ.li:dz	ˈl ɛ . r ɑ . l i: d	root + -s	leroleed·s	lairollyd·s	root only	leroleed	lairollyd			l=l ee=i: d=d	ll=l y=i: d=d
+1604020	ˌrɪˈbʊl.snəʊd	ˈb ʊ l . s n əʊ	re- + root + -ed	re·bulsno·ed	re·bulsnow·ed	root only	bulsno	bulsnow			s=s n=n o=əʊ	s=s n=n ow=əʊ
+1604021	ə.vəˈθeɪ.kəʊz	æ . v ə . ˈθ eɪ . k əʊ	root + -s	avothaico·s	avethakeo·s	root only	avothaico	avethakeo			ai=eɪ c=k o=əʊ	a=eɪ ke=k o=əʊ
+1604023	ˈʌ.tʰeɪg.ɪŋ	ˈʌ . t eɪ g	root + -ing	utagu·ing	utag·ing	join too	utague	utag	drop-silent-e		t=t ae=eɪ g=g	t=t a=eɪ g=g
+1604029	ˈpʰɚˌti:d.ɪŋ	ˈp ɚ . ˌt i: d	root + -ing	purtead·ing	parteed·ing	root only	purtead	parteed			t=t ea=i: d=d	t=t ee=i: d=d
+1604031	ˌneɪkˈtʰi:z.ɪz	ˌn eɪ k . ˈt i: z	root + -s (es)	naketes·es	naketies·es	join too	naketese	naketies	drop-silent-e		t=t ee=i: s=z	t=t ie=i: s=z
+1604036	ˌmɪsˈrɪdʒ.ɪz	ˈr ɪ dʒ	mis- + root + -s (es)	mis·rig·es	mis·ridg·es	root only	rige	ridge	drop-silent-e	drop-silent-e	r=r i=ɪ ge=dʒ	r=r i=ɪ dge=dʒ
+1604037	də.pi:ˈlaɪn.dʒəʊlz	d ɪ . p i: . ˈl aɪ n . dʒ əʊ l	root + -s	dipelinejowl·s	dipilingeole·s	root only	dipelinejowl	dipilingeole			j=dʒ ow=əʊ l=l	ge=dʒ o=əʊ le=l
+1604038	ˈkʰlʌtʃ.li:	ˈk l ʌ tʃ	root + -ly	cloch·ly	clutch·ly	root only	cloch	clutch			l=l o=ʌ ch=tʃ	l=l u=ʌ tch=tʃ
+1604042	ˈʃæ.tʰeɪt.ɪd	ˈʃ æ . t eɪ t	root + -ed	shatat·ed	chatat·ed	root only	shatate	chatate	drop-silent-e	drop-silent-e	t=t ae=eɪ t=t	t=t a=eɪ te=t
+1604044	ˈseɪt.nəs	ˈs eɪ t	root + -ness	sate·ness	sate·ness	same	sate	sate			s=s ai=eɪ t=t	s=s a=eɪ te=t
+1604048	ˌɪnˈkʰrɪn.tənz	ˈk r ɪ n . t ə n	in- + root + -s	in·crintan·s	in·crintan·s	same	crintan	crintan			t=t a=ə n=n	t=t a=ə n=n
+1604050	ˈpʰrɪ.dəlz	ˈp r ɪ . d ə l	root + -s	priddal·s	pridel·s	root only	pridal	pridel	medial-onset-doubler		d=d a=ə l=l	d=d e=ə l=l
+1604051	ɛlz	ˈɛ l	root + -s	ell·s	el·s	root only	ell	el			e=ɛ ll=l	e=ɛ l=l
+1604052	kʰəʊts	ˈk əʊ t	root + -s	cout·s	coat·s	root only	cout	coat			c=k ou=əʊ t=t	c=k oa=əʊ t=t
+1604053	ˈbɛs.əz	ˈb ɛ s	root + -s (es)	bec·es	bes·es	join too	bece	bes	drop-silent-e		b=b e=ɛ ce=s	b=b e=ɛ s=s
+1604056	ˈhɛˌreɪ.ɪz.əm	ˈh ɛ . ˌr eɪ	root + -ism	herey·ism	hairay·ism	root only	herey	hairay			e=ɛ r=r ey=eɪ	ai=ɛ r=r ay=eɪ
+1604057	ˌrɪˈbæ.tʰɪk.ɪŋ	ˈb æ . t ɪ k	re- + root + -ing	re·batick·ing	re·batick·ing	same	batick	batic		unstressed-ic-to-ick	t=t i=ɪ ck=k	t=t i=ɪ c=k
+1604058	ˈʃeɪˌkʰɔrz	ˈʃ eɪ . ˌk ɔ r	root + -s	shacor·s	shakeore·s	root only	shacor	shakeore			c=k o=ɔ r=r	ke=k o=ɔ re=r
+1604063	ˈfɔ.rəˌwɑz	ˈf ɔ . r ə . ˌw ɑ	root + -s	forewo·s	forijua·s	root only	forewo	forijua			e=ə w=w o=ɑ	i=ə ju=w a=ɑ
+1604064	ˈbaɪˌtʰrækts	ˈb aɪ . ˌt r æ k t	root + -s	bitract·s	bitract·s	same	bitract	bitract			a=æ c=k t=t	a=æ c=k t=t
+1604065	ˈməʊ.pʰɚ.gə.dəʊts	ˈm əʊ . p ɚ . g ə . d əʊ t	root + -s	mopergudoat·s	mopurghedote·s	root only	mopergudoat	mopurghedote			d=d oa=əʊ t=t	d=d o=əʊ te=t
+1604068	di:md	ˈd i: m	root + -ed	dem·ed	dem·ed	same	deme	deme	drop-silent-e	drop-silent-e	d=d ee=i: m=m	d=d e=i: me=m
+1604069	ˌskʌˈðɪdʒ.ɪv	ˈs k ʌ . ð ɪ dʒ	root + -ive	scuthig·ive	scuthag·ive	root only	scuthige	scuthage	drop-silent-e	drop-silent-e	th=ð i=ɪ ge=dʒ	th=ð a=ɪ ge=dʒ
+1604073	ˌsəʊˈtʰɚmz	ˌs əʊ . ˈt ɚ m	root + -s	sotorm·s	soaterm·s	root only	sotorm	soaterm			t=t or=ɚ m=m	t=t er=ɚ m=m
+1604074	ˈdɔɪ.leɪ.ɪŋ	ˈd ɔɪ . l eɪ	root + -ing	doilay·ing	doilay·ing	same	doilay	doilay			oi=ɔɪ l=l ay=eɪ	oi=ɔɪ l=l ay=eɪ
+1604076	ˈfleɪst.ɪd	ˈf l eɪ s t	root + -ed	flast·ed	flast·ed	same	flaste	flaste	drop-silent-e	drop-silent-e	ai=eɪ s=s t=t	a=eɪ s=s te=t
+1604077	ˈmaɪ.lɪnt.əd	ˈm aɪ . l ɪ n t	root + -ed	milint·ed	mylint·ed	root only	milint	mylint			i=ɪ n=n t=t	i=ɪ n=n t=t
+1604079	ˌɪnˈzuldz	ˌɪ n . ˈz u l d	root + -s	inzoold·s	innzoold·s	root only	inzoold	innzoold			oo=u l=l d=d	oo=u l=l d=d
+1604080	ʃɔɪz	ˈʃ ɔɪ	root + -s	shoy·s	shoy·s	same	shoy	shoy			sh=ʃ oi=ɔɪ	sh=ʃ oy=ɔɪ
+1604081	ˌdaɪˈzi:l.əl	ˈd aɪ . z i: l	root + -al	dizeal·al	dizeal·al	same	dizeal	dizeal			z=z ea=i: l=l	z=z ea=i: l=l
+1604084	ˈmaɪnd.nəs	ˈm aɪ n d	root + -ness	mined·ness	mind·ness	root only	mined	mind			i=aɪ n=n ed=d	i=aɪ n=n d=d
+1604085	ˈpʰrɪ.zɪk.ɪŋ	ˈp r ɪ . z ɪ k	root + -ing	prizick·ing	presick·ing	join too	prizick	presic		unstressed-ic-to-ick	z=z i=ɪ ck=k	s=z i=ɪ c=k
+1604089	ˈpʰi:t.ɪd	ˈp i: t	root + -ed	pet·ed	peat·ed	join too	pete	peat	drop-silent-e		p=p ee=i: t=t	p=p ea=i: t=t
+1604091	ˈfɚ.təˌvædz	ˈf ɚ . t ə . ˌv æ d	root + -s	furtuvad·s	fortavad·s	root only	furtuvad	fortavad			v=v a=æ d=d	v=v a=æ d=d
+1604092	ˈtʰɔf.saɪnd	ˈt ɔ f . s aɪ n	root + -ed	taufcin·ed	toffsign·ed	join too	taufcine	toffsign	drop-silent-e		c=s i=aɪ n=n	s=s ig=aɪ n=n
+1604093	ˌdɪsˈkɛntˌswɑks	ˈk ɛ n t . ˌs w ɑ k	dis- + root + -s	dis·chentswac·s	dis·kentswalk·s	root only	chentswac	kentswalk			w=w a=ɑ c=k	w=w a=ɑ lk=k
+1604097	ˈpʰreɪt.ɪŋ	ˈp r eɪ t	root + -ing	prait·ing	prait·ing	same	prait	prait			r=r ai=eɪ t=t	r=r ai=eɪ t=t

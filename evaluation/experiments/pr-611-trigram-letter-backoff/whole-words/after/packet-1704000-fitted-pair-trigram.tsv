@@ -1,0 +1,49 @@
+seed	sounds	root_sounds	plan	legacy	other	diff	legacy_root_from_writer	other_root_from_writer	legacy_steps	other_steps	legacy_root_end_groups	other_root_end_groups
+1704000	ˈkʰrɛk.tʰəl.ɪŋ	ˈk r ɛ k . t ə l	root + -ing	crectal·ing	crectal·ing	same	crectal	crectal			t=t a=ə l=l	t=t a=ə l=l
+1704002	ˈstaʊ.zi:d	ˈs t aʊ . z i:	root + -ed	stouzi·ed	stousi·ed	root only	stouzy	stousy	y-to-i	y-to-i	ou=aʊ z=z y=i:	ou=aʊ s=z y=i:
+1704003	ˈnɛ.flən.ləs	ˈn ɛ . f l ə n	root + -less	neflan·less	nephlen·less	root only	neflan	nephlen			l=l a=ə n=n	l=l e=ə n=n
+1704005	ɪnˈbɛkst	ɪ n . ˈb ɛ k s	root + -ed	inbeaks·ed	inbex·ed	root only	inbeaks	inbex			ea=ɛ c=k s=s	b=b e=ɛ x=k+s
+1704007	vɚsts	ˈv ɚ s t	root + -s	verst·s	verst·s	same	verst	verst	budget-exceeded-cap-skipped	budget-exceeded-cap-skipped	er=ɚ s=s t=t	er=ɚ s=s t=t
+1704009	ˈæ.ʃəˌkʰu.mɪs.ɚ	ˈæ . ʃ ə . ˌk u . m ɛ s	root + -er	ashicumes·er	ashacumess·er	root only	ashicumes	ashacumess			m=m e=ɛ s=s	m=m e=ɛ ss=s
+1704010	ˈɔsˌtʃi:r.ɪŋ	ˈɔ s . ˌtʃ i: r	root + -ing	oscher·ing	osther·ing	root only	oschere	osthere	drop-silent-e	drop-silent-e	ch=tʃ ea=i: r=r	th=tʃ e=i: re=r
+1704011	ˈɑ.ðɚz	ˈɑ . ð ɚ	root + -s	author·s	awether·s	root only	author	awether			au=ɑ th=ð or=ɚ	awe=ɑ th=ð er=ɚ
+1704015	ˈsu.pʰəʊl.nɪk.ɪŋ	ˈs u . p əʊ l . n ɪ k	root + -ing	supolenick·ing	supolnick·ing	join too	supolenick	supolnic		unstressed-ic-to-ick	n=n i=ɪ c=k	n=n i=ɪ c=k
+1704016	ˈɛ.reɪl.ɪŋ	ˈɛ . r eɪ l	root + -ing	eral·ing	aerail·ing	join too	erale	aerail	drop-silent-e		r=r ae=eɪ l=l	r=r ai=eɪ l=l
+1704018	ˈfeɪˌlɪ.nə.lɪvz	ˈf eɪ . ˌl ɪ . n ə . l ɪ v	root + -s	falinulive·s	failinalive·s	root only	falinulive	failinalive			l=l i=ɪ v=v	l=l i=ɪ ve=v
+1704019	ˈdrɪst.ɪd	ˈd r ɪ s t	root + -ed	drist·ed	drist·ed	same	drist	drist			i=ɪ s=s t=t	i=ɪ s=s t=t
+1704020	mɪŋz	ˈm ɪ ŋ	root + -s	ming·s	ming·s	same	ming	ming			m=m i=ɪ ng=ŋ	m=m i=ɪ ng=ŋ
+1704022	ˈfrɛ.ʃən.fəl	ˈf r ɛ . ʃ ə n	root + -ful	fresion·ful	fression·ful	root only	fresion	fression			si=ʃ o=ə n=n	ssi=ʃ o=ə n=n
+1704025	bʌmpt	ˈb ʌ m p	root + -ed	bomp·ed	bump·ed	root only	bomp	bump			o=ʌ m=m p=p	u=ʌ m=m p=p
+1704027	ˈmɛnt.ɚ	ˈm ɛ n t	root + -er	ment·er	ment·er	same	ment	ment			e=ɛ n=n t=t	e=ɛ n=n t=t
+1704028	ˌdɪsˈkɑ.fɪʃt	ˈk ɑ . f ɪ ʃ	dis- + root + -ed	dis·cafish·ed	dis·cophish·ed	root only	cafish	cophish			f=f i=ɪ sh=ʃ	ph=f i=ɪ sh=ʃ
+1704029	ənˈtʰəʊnˌdɪnt.ɚ	ə n . ˈt əʊ n . ˌd ɪ n t	root + -er	antowndint·er	anteaundent·er	join too	antowndint	anteaundent		budget-exceeded-cap-skipped	i=ɪ n=n t=t	e=ɪ n=n t=t
+1704033	ˈʌ.ʃən.ɪŋ	ˈʌ . ʃ ə n	root + -ing	ushan·ing	ussion·ing	root only	ushan	ussion			sh=ʃ a=ə n=n	ssi=ʃ o=ə n=n
+1704034	ˈkʰɚg.ɪŋ	ˈk ɚ g	root + -ing	curg·ing	curg·ing	same	curg	curg			k=k ur=ɚ g=g	c=k ur=ɚ g=g
+1704035	ˈɛ.ʃənt.ɪd	ˈɛ . ʃ ə n t	root + -ed	etiant·ed	echent·ed	root only	etiant	echent			a=ə n=n t=t	e=ə n=n t=t
+1704037	skænz	ˈs k æ n	root + -s	scan·s	scan·s	same	scan	scan			c=k a=æ n=n	c=k a=æ n=n
+1704038	ˈrɪn.si:rz	ˈr ɪ n . s i: r	root + -s	rinseer·s	rinseer·s	same	rinseer	rinseer			s=s ee=i: r=r	s=s ee=i: r=r
+1704044	ˈaɪd.həʊʒ.wəl.ɪŋ	ˈaɪ d . h əʊ ʒ . w ɔ l	root + -ing	idhoazwol·ing	eyedhosiwall·ing	root only	idhoazwol	eyedhosiwall			w=w o=ɔ l=l	w=w a=ɔ ll=l
+1704046	ˌflɛˈsɔnt.ləs	ˌf l ɛ . ˈs ɔ n t	root + -less	flesont·less	flesaunt·less	root only	flesont	flesaunt			o=ɔ n=n t=t	au=ɔ n=n t=t
+1704048	ˌɪmˈpʰaʊn.kʰeɪ.li:	ˈp aʊ n . k eɪ	in (im)- + root + -ly	im·pownkey·ly	im·pounkay·ly	root only	pownkey	pounkay			n=n k=k ey=eɪ	n=n k=k ay=eɪ
+1704051	dɑrts	ˈd ɑ r t	root + -s	dort·s	dart·s	root only	dort	dart			o=ɑ r=r t=t	a=ɑ r=r t=t
+1704052	læˈzəʊ.vɚz.ɪz	l æ . ˈz əʊ . v ɚ z	root + -s (es)	lazowvurs·es	lazovers·es	root only	lazowvurs	lazovers			v=v ur=ɚ s=z	v=v er=ɚ s=z
+1704053	ˈɚ.frət.ɪŋ	ˈɚ . f r ə t	root + -ing	urfrat·ing	erfrot·ing	root only	urfrat	erfrot			r=r a=ə t=t	r=r o=ə t=t
+1704054	li:z	ˈl i:	root + -s	lea·s	lie·s	root only	lea	lie			l=l ea=i:	l=l ie=i:
+1704056	ˌbɑ.nuˈtʰri:.tɪŋd	ˌb ɑ . n u . ˈt r i: . t ɪ ŋ	root + -ed	banutrieting·ed	bonnutreating·ed	root only	banutrieting	bonnutreating			t=t i=ɪ ng=ŋ	t=t i=ɪ ng=ŋ
+1704060	ˈfaɪˌri:.ɚ	ˈf aɪ . ˌr i:	root + -er	fieri·er	firi·er	root only	fiery	firy	y-to-i	y-to-i	ie=aɪ r=r y=i:	i=aɪ r=r y=i:
+1704062	ˈbrɑŋ.əz	ˈb r ɑ ŋ . ə	root + -s	branga·s	brona·s	root only	branga	brona			a=ɑ ng=ŋ a=ə	o=ɑ n=ŋ a=ə
+1704063	ˈsɛ.li:kt	ˈs ɛ . l i: k	root + -ed	seleak·ed	seliqu·ed	join too	seleak	selique		drop-silent-e	l=l ea=i: c=k	l=l i=i: que=k
+1704064	ˈlaɪd.nəs	ˈl aɪ d	root + -ness	lide·ness	lide·ness	same	lide	lide			l=l ie=aɪ d=d	l=l i=aɪ de=d
+1704066	ˈraɪ.ɚ	ˈr aɪ	root + -er	ry·er	ry·er	same	rye	rye	drop-silent-e	drop-silent-e	r=r ye=aɪ	r=r ye=aɪ
+1704067	hɪsts	ˈh ɪ s t	root + -s	hist·s	hist·s	same	hist	hist			i=ɪ s=s t=t	i=ɪ s=s t=t
+1704068	ˈʃʊnˌtʰæp.ɪŋ	ˈʃ ʊ n . ˌt æ p	root + -ing	shuntapp·ing	suntapp·ing	root only	shuntap	suntap	double-consonant	double-consonant	t=t a=æ p=p	t=t a=æ p=p
+1704071	vi:ldz	ˈv i: l d	root + -s	vield·s	veald·s	root only	vield	veald			ie=i: l=l d=d	ea=i: l=l d=d
+1704072	ˈməʊld.ɚ	ˈm əʊ l d	root + -er	mold·er	mold·er	same	mold	mold			o=əʊ l=l d=d	o=əʊ l=l d=d
+1704073	ˈʌn.tʰɚbz	ˈʌ n . t ɚ b	root + -s	untorb·s	untorb·s	same	untorb	untorb			t=t or=ɚ b=b	t=t or=ɚ b=b
+1704074	ˌʌn.trəˈmɛ.nənt.əd	t r ə . ˈm ɛ . n ə n t	un- + root + -ed	un·trammenant·ed	un·tramenent·ed	root only	trammenant	tramenent			a=ə n=n t=t	e=ə n=n t=t
+1704075	ˈdɛl.kʰə.geɪ.ɚ	ˈd ɛ l . k ʌ . g eɪ	root + -er	delcogey·er	delkugga·er	join too	delcogey	delkuggae		drop-silent-e	o=ʌ g=g ey=eɪ	u=ʌ gg=g ae=eɪ
+1704078	ˌʌnˈræˌstrəʊlts	ˈr æ . ˌs t r əʊ l t	un- + root + -s	un·rastrolt·s	un·rastrolt·s	same	rastrolt	rastrolt			o=əʊ l=l t=t	o=əʊ l=l t=t
+1704081	ˈɑ.li:sts	ˈɑ . l i: s t	root + -s	oleast·s	olyst·s	root only	oleast	olyst			ea=i: s=s t=t	y=i: s=s t=t
+1704082	ˌʌnˈgun.ɪst	ˈg u n	un- + root + -est	un·ghun·est	un·goon·est	join too	ghune	goon	drop-silent-e		gh=g oo=u n=n	g=g oo=u n=n
+1704083	ˈtʰɑr.kʰəst.ɚ	ˈt ɑ r . k ʌ s t	root + -er	tarcost·er	tarcust·er	root only	tarcost	tarcust			o=ʌ s=s t=t	u=ʌ s=s t=t
+1704089	ˌdɪsˈbɚ.tɚz	ˈb ɚ . t ɚ	dis- + root + -s	dis·burtor·s	dis·bertur·s	root only	burtor	bertur			ur=ɚ t=t or=ɚ	er=ɚ t=t ur=ɚ

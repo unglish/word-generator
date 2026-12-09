@@ -1,0 +1,49 @@
+seed	sounds	root_sounds	plan	legacy	other	diff	legacy_root_from_writer	other_root_from_writer	legacy_steps	other_steps	legacy_root_end_groups	other_root_end_groups
+1804000	ˈhɛkˌneɪndʒd	ˈh ɛ k . ˌn eɪ n dʒ	root + -ed	hecnang·ed	hecknang·ed	root only	hecnange	hecknange	drop-silent-e	drop-silent-e	ai=eɪ n=n ge=dʒ	a=eɪ n=n ge=dʒ
+1804001	ˌɪnˈʃɔr.dæg.ləs	ˈʃ ɔ r . d æ g	in- + root + -less	in·shaurdag·less	in·shoredag·less	root only	shaurdag	shoredag			d=d a=æ g=g	d=d a=æ g=g
+1804004	ˈtʰɚʒ.ɚ.ɪŋ	ˈt ɚ ʒ . ɚ	root + -ing	terzer·ing	tourgeur·ing	root only	terzer	tourgeur			er=ɚ z=ʒ er=ɚ	our=ɚ ge=ʒ ur=ɚ
+1804005	hɛlps	ˈh ɛ l p	root + -s	help·s	hellp·s	join too	help	hellp		budget-exceeded-cap-skipped	e=ɛ l=l p=p	e=ɛ ll=l p=p
+1804008	ˌpʰræˈʃʌn.əs	ˈp r æ . ˈʃ ʌ n	root + -ous	prashon·ous	prashun·ous	root only	prashon	prashun			sh=ʃ o=ʌ n=n	sh=ʃ u=ʌ n=n
+1804011	ˈdɑn.tʰɚd.ɪd	ˈd ɑ n . t ɚ d	root + -ed	dontured·ed	donterd·ed	root only	dontured	donterd			t=t ure=ɚ d=d	t=t er=ɚ d=d
+1804012	ˌrɪˈtɛkts	ˈt ɛ k t	re- + root + -s	re·tect·s	re·tect·s	same	tect	tect			e=ɛ ck=k t=t	e=ɛ c=k t=t
+1804013	ˈkʰi:.dɚʒ.eɪz	ˈk i: . d ɚ ʒ . eɪ	root + -s	kedursay·s	quidersier·s	root only	kedursay	quidersier			ur=ɚ s=ʒ ai=eɪ	er=ɚ si=ʒ er=eɪ
+1804016	ˈɪ.stuz	ˈɪ . s t u	root + -s	istew·s	estu·s	root only	istew	estu			s=s t=t ew=u	s=s t=t u=u
+1804017	ˈɛˌni:t.ɪd	ˈɛ . ˌn i: t	root + -ed	eneat·ed	anyt·ed	root only	eneat	anyt			n=n ea=i: t=t	n=n y=i: t=t
+1804018	ˈkʰlɚˌni:z	ˈk l ɚ . ˌn i:	root + -s (es)	clurni·es	clerni·s	join too	clurny	clerni	y-to-i,suffix-spelled-es		ur=ɚ n=n y=i:	er=ɚ n=n i=i:
+1804019	kʰəˈnɪ.kʰeɪz	k ə . ˈn ɪ . k eɪ	root + -s	cannikey·s	conique·s	root only	cannikey	conique			i=ɪ k=k ey=eɪ	i=ɪ qu=k e=eɪ
+1804020	ən.taɪmˈpʰʌ.dənts	ə n . t aɪ m . ˈp ʌ . d ə n t	root + -s	antimepodant·s	untimepuddent·s	root only	antimepodant	untimepuddent			a=ə n=n t=t	e=ə n=n t=t
+1804023	ˈbeɪ.stɛdz	ˈb eɪ . s t ɛ d	root + -s	basted·s	bastead·s	root only	basted	bastead			t=t e=ɛ d=d	t=t ea=ɛ d=d
+1804025	ˈlʌdʒ.ɪz	ˈl ʌ dʒ	root + -s (es)	log·es	ludg·es	root only	loge	ludge	drop-silent-e	drop-silent-e	l=l o=ʌ ge=dʒ	l=l u=ʌ dge=dʒ
+1804026	pʰri:dz	ˈp r i: d	root + -s	prede·s	prede·s	same	prede	prede			r=r ea=i: d=d	r=r e=i: de=d
+1804028	ˈrʌŋk.sɛr.ɪŋ	ˈr ʌ ŋ k . s ɛ r	root + -ing	runksear·ing	runkser·ing	root only	runksear	runkser			s=s ea=ɛ r=r	s=s e=ɛ r=r
+1804029	ˈglɪˌstɪŋ.i:.ɪŋ	ˈg l ɪ . ˌs t ɪ ŋ . i:	root + -ing	glistinguy·ing	glistingy·ing	root only	glistinguy	glistingy			i=ɪ ng=ŋ y=i:	i=ɪ ng=ŋ y=i:
+1804030	ˌɪmˈmɑ.ðɚd	ˈm ɑ . ð ɚ	in (im)- + root + -ed	im·mather·ed	im·mother·ed	root only	mather	mother			a=ɑ th=ð er=ɚ	o=ɑ th=ð er=ɚ
+1804031	ˈhaɪz.ɪŋ	ˈh aɪ z	root + -ing	his·ing	his·ing	same	hise	his	drop-silent-e		h=h i=aɪ s=z	h=h i=aɪ s=z
+1804032	ˈbæ.stɚmz	ˈb æ . s t ɚ m	root + -s	basturem·s	basterm·s	root only	basturem	basterm			t=t ure=ɚ m=m	t=t er=ɚ m=m
+1804034	ˌpʰri:ˈrʌn.deɪ	ˈr ʌ n . d eɪ	pre- + root	pre·rundai	pre·rundae	root only	rundai	rundae			n=n d=d ai=eɪ	n=n d=d ae=eɪ
+1804035	ˈrʌst.ɪŋ	ˈr ʌ s t	root + -ing	rost·ing	rust·ing	root only	rost	rust			o=ʌ s=s t=t	u=ʌ s=s t=t
+1804037	ˈkʰrɑ.tʰɪns.li:	ˈk r ɑ . t ɪ n s	root + -ly	crotins·ly	crotince·ly	root only	crotins	crotince			i=ɪ n=n s=s	i=ɪ n=n ce=s
+1804040	ˈkʰwɪ.kə.tʰrəz	ˈk w ɪ . k ə . t r ɔ	root + -s	quicutro·s	quicketraw·s	root only	quicutro	quicketraw			t=t r=r o=ɔ	t=t r=r aw=ɔ
+1804042	ˈkʰʌˌluts	ˈk ʌ . ˌl u t	root + -s	colute·s	colute·s	same	colute	colute			l=l ue=u t=t	l=l u=u te=t
+1804044	ˈkʰæˌskreɪdz	ˈk æ . ˌs k r eɪ d	root + -s	cascrade·s	cascrade·s	same	cascrade	cascrade			r=r ae=eɪ d=d	r=r a=eɪ de=d
+1804045	ˌfɔrˈdi:ns.ɪz	ˌf ɔ r . ˈd i: n s	root + -s (es)	fordeans·es	fordeanc·es	join too	fordeans	fordeance		drop-silent-e	ea=i: n=n s=s	ea=i: n=n ce=s
+1804047	ˈbæ.tʰəns.ɪz	ˈb æ . t ə n s	root + -s (es)	battans·es	battenc·es	join too	batans	battence	medial-onset-doubler	drop-silent-e	a=ə n=n s=s	e=ə n=n ce=s
+1804049	ˈstuld.nəs	ˈs t u l d	root + -ness	stoold·ness	stoold·ness	same	stoold	stoold			oo=u l=l d=d	oo=u l=l d=d
+1804052	ˈɪn.tɚz	ˈɪ n . t ɚ	root + -s	intre·s	inter·s	root only	intre	inter			n=n t=t re=ɚ	n=n t=t er=ɚ
+1804053	ˈəʊ.vɚˌstæk	ˈs t æ k	over- + root	over·stack	over·stack	same	stack	stack			t=t a=æ ck=k	t=t a=æ ck=k
+1804055	ˈfɛtʃ.əz	ˈf ɛ tʃ	root + -s (es)	fech·es	fetch·es	root only	fech	fetch			f=f e=ɛ ch=tʃ	f=f e=ɛ tch=tʃ
+1804057	ˈsli:t.li:	ˈs l i: t	root + -ly	sleat·ly	sleat·ly	same	sleat	sleat			l=l ea=i: t=t	l=l ea=i: t=t
+1804060	pʰi:mz	ˈp i: m	root + -s	peam·s	peam·s	same	peam	peam			p=p ea=i: m=m	p=p ea=i: m=m
+1804061	ˈəʊ.vɚ.əˌfeɪ.ʃəl	æ . ˈf eɪ . ʃ ə l	over- + root	over·afaeshal	over·affacial	root only	afaeshal	affacial			sh=ʃ a=ə l=l	ci=ʃ a=ə l=l
+1804063	ˈɑr.dɪˌtəʊdz	ˈɑ r . d ɪ . ˌt əʊ d	root + -s	orditode·s	ardetoed·s	root only	orditode	ardetoed			t=t oa=əʊ d=d	t=t oe=əʊ d=d
+1804064	ˌrɪˈsəʊ.ləz	ˈs əʊ . l ə	re- + root + -s	re·sowla·s	re·sola·s	root only	sowla	sola			ow=əʊ l=l a=ə	o=əʊ l=l a=ə
+1804065	ˈseɪnt.ə.bəl	ˈs eɪ n t	root + -able	saint·able	seint·able	root only	saint	seint			ae=eɪ n=n t=t	ei=eɪ n=n t=t
+1804068	pʰɪks	ˈp ɪ k	root + -s	pick·s	pic·s	root only	pick	pic			p=p i=ɪ ck=k	p=p i=ɪ c=k
+1804069	ˈaʊnt.ɚ	ˈaʊ n t	root + -er	ownt·er	ount·er	root only	ownt	ount			ow=aʊ n=n t=t	ou=aʊ n=n t=t
+1804072	ˈɚdˌhægd	ˈɚ d . ˌh æ g	root + -ed	urdhagg·ed	irdhagg·ed	root only	urdhag	irdhag	double-consonant	double-consonant	h=h a=æ g=g	h=h a=æ g=g
+1804074	ˈɪ.ʃeɪt.ɪd	ˈɪ . ʃ eɪ t	root + -ed	ishat·ed	issat·ed	root only	ishate	issate	drop-silent-e	drop-silent-e	sh=ʃ ae=eɪ t=t	ss=ʃ a=eɪ te=t
+1804080	ˈmɚb.məz	ˈm ɚ b . m ə	root + -s	murbma·s	morbma·s	root only	murbma	morbma			b=b m=m a=ə	b=b m=m a=ə
+1804082	məʊlz	ˈm əʊ l	root + -s	mole·s	mole·s	same	mole	mole			m=m ow=əʊ l=l	m=m o=əʊ le=l
+1804083	ˈlaɪnd.səz.əz	ˈl aɪ n d . s ə z	root + -s (es)	lindsas·es	lindses·es	root only	lindsas	lindses			s=s a=ə s=z	s=s e=ə s=z
+1804087	ˌrɪˈɛ.raɪ.pʰɪ.ni:	ˈɛ . r aɪ . p ɛ . n i:	re- + root	re·eripeny	re·aripenny	root only	eripeny	aripenny			e=ɛ n=n y=i:	e=ɛ nn=n y=i:
+1804090	ˈdɛs.ɪŋ	ˈd ɛ s	root + -ing	dess·ing	dess·ing	same	dess	des		double-voiceless-s	d=d e=ɛ ss=s	d=d e=ɛ s=s

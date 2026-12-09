@@ -1,0 +1,19 @@
+fold 0 done
+fold 1 done
+fold 2 done
+fold 3 done
+fold 4 done
+fold 5 done
+fold 6 done
+fold 7 done
+fold 8 done
+fold 9 done
+# Held out by word family, 20851 roots, 5 replicates (median, lowest–highest)
+
+| Writer | Errors | Exact | Writer rare (D1) | D2 | Real word |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| trigram as it is | 0 | 40.45 (40.32–40.55) | 5.99 (5.98–6.22) | 28.57 (28.40–28.75) | 3.15 (3.13–3.24) |
+| A letter backoff | 0 | 40.80 (40.61–41.08) | 4.16 (3.90–4.31) | 26.59 (26.49–26.72) | 3.44 (3.36–3.46) |
+| B continuation | 0 | 39.35 (39.23–39.48) | 6.93 (6.78–6.97) | 29.64 (29.50–29.89) | 3.11 (3.09–3.17) |
+| dictionary's own spellings | – | 100 | 6.15 | 28.10 | – |
+

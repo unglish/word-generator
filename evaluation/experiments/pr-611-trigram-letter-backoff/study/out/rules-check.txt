@@ -1,0 +1,107 @@
+fitted roots 20820; flagged by any rule 608 (2.92%)
+
+consonant group led by a vowel letter: 170
+  abattoir=a/æ·b/b·a/ə·tt/t·oi/w·r/ɑ r
+  alewife=a/eɪ·l/l·ew/w·i/aɪ·fe/f
+  anxious=a/æ·n/ŋ·x/k·i/ʃ·ou/ə·s/s
+  aspirin=a/æ·s/s·p/p·ir/r·i/ɪ·n/n
+  azalea=a/ə·z/z·a/eɪ·l/l·e/j·a/ə
+  bivouac=b/b·i/ɪ·v/v·ou/w·a/æ·c/k
+  bombardier=b/b·o/ɑ·m/m·b/b·ar/ɚ·d/d·i/ɪ·er/r
+  bourgeois=b/b·ou/ʊ·r/r·ge/ʒ·oi/w·s/ɑ
+
+vowel from a consonant letter: 190
+  abscess=a/æ·b/b·s/s·ce/ɛ·ss/s
+  acquiescence=a/æ·c/k·qu/w·i/i:·e/ɛ·s/s·ce/ə·n/n·ce/s
+  acquiescent=a/æ·c/k·qu/w·i/i:·e/ɛ·s/s·ce/ə·n/n·t/t
+  acquirer=a/ə·c/k·qu/w·i/aɪ·r/ɚ·er/ɚ
+  acreage=a/eɪ·c/k·r/ɚ·ea/ɪ·ge/dʒ
+  adolescence=a/æ·d/d·o/ə·l/l·e/ɛ·s/s·ce/ə·n/n·ce/s
+  adolescent=a/æ·d/d·o/ə·l/l·e/ɛ·s/s·ce/ə·n/n·t/t
+  apostle=a/ə·p/p·o/ɑ·s/s·t/ə·le/l
+
+c then qu for /w/: 15
+  acquaint=a/ə·c/k·qu/w·ai/eɪ·n/n·t/t
+  acquaintance=a/ə·c/k·qu/w·ai/eɪ·n/n·t/t·a/ə·n/n·ce/s
+  acquaintanceship=a/ə·c/k·qu/w·ai/eɪ·n/n·t/t·a/ə·n/n·ce/s·sh/ʃ·i/ɪ·p/p
+  acquiesce=a/æ·c/k·qu/w·i/i:·e/ɛ·sce/s
+  acquiescence=a/æ·c/k·qu/w·i/i:·e/ɛ·s/s·ce/ə·n/n·ce/s
+  acquiescent=a/æ·c/k·qu/w·i/i:·e/ɛ·s/s·ce/ə·n/n·t/t
+  acquire=a/ə·c/k·qu/w·i/aɪ·re/ɚ
+  acquired=a/ə·c/k·qu/w·i/aɪ·re/ɚ·d/d
+
+consonant letter takes /j/: 79
+  ague=a/eɪ·g/g j·ue/u
+  argue=a/ɑ·r/r·g/g j·ue/u
+  argued=a/ɑ·r/r·g/g j·ue/u·d/d
+  askew=a/ə·s/s·k/k j·ew/u
+  barbecue=b/b·a/ɑ·r/r·b/b·e/ɪ·c/k j·ue/u
+  barbecued=b/b·a/ɑ·r/r·b/b·e/ɪ·c/k j·ue/u·d/d
+  beautician=b/b j·eau/u·t/t·i/ɪ·ci/ʃ·a/ə·n/n
+  beautifully=b/b j·eau/u·t/t·i/ə·f/f·ull/l·y/i:
+
+silent-e group takes a digraph's e: 116
+  amateur=a/æ·m/m·a/ə·te/t·ur/ɚ
+  amateurish=a/æ·m/m·a/ə·te/tʃ·ur/ɚ·i/ɪ·sh/ʃ
+  amateurism=a/æ·m/m·a/ə·te/tʃ·ur/ɚ·i/ɪ·s/z ə·m/m
+  apartheid=a/ə·p/p·a/ɑ·r/r·the/t·i/aɪ·d/t
+  arbitrageur=a/ɑ·r/r·b/b·i/ɪ·t/t·r/r·a/ɑ·ge/ʒ·ur/ɚ
+  beefsteak=b/b·ee/i:·f/f·s/s·te/t·a/eɪ·k/k
+  caffeinated=c/k·a/æ·ffe/f·i/ɪ·n/n·a/eɪ·t/t·e/ə·d/d
+  cagey=c/k·a/eɪ·ge/dʒ·y/i:
+
+u for /g w/: 14
+  anguish=a/æ·ng/ŋ·u/g w·i/ɪ·sh/ʃ
+  bilingual=b/b·i/aɪ·l/l·i/ɪ·ng/ŋ·u/g w·a/ə·l/l
+  distinguish=d/d·i/ɪ·s/s·t/t·i/ɪ·ng/ŋ·u/g w·i/ɪ·sh/ʃ
+  extinguish=e/ɪ·x/k s·t/t·i/ɪ·ng/ŋ·u/g w·i/ɪ·sh/ʃ
+  language=l/l·a/æ·ng/ŋ·u/g w·a/ə·ge/dʒ
+  languid=l/l·a/æ·ng/ŋ·u/g w·i/ə·d/d
+  languish=l/l·a/æ·ng/ŋ·u/g w·i/ɪ·sh/ʃ
+  linguine=l/l·i/ɪ·ng/ŋ·u/g w·i/i:·n/n·e/i:
+
+ti or ci takes a sounded i: 34
+  appreciate=a/ə·pp/p·r/r·e/i:·ci/ʃ·a/i: eɪ·te/t
+  appreciation=a/ə·pp/p·r/r·e/i:·ci/ʃ·a/i: eɪ·ti/ʃ·o/ə·n/n
+  beneficiary=b/b·e/ɛ·n/n·e/ə·f/f·i/ɪ·ci/ʃ·a/i: ɛ·r/r·y/i:
+  braggadocio=b/b·r/r·a/æ·gg/g·a/ə·d/d·o/əʊ·ci/ʃ·o/i: əʊ
+  confidentiality=c/k·o/ɑ·n/n·f/f·i/ə·d/d·e/ɛ·n/n·ti/ʃ·a/i: æ·l/l·i/ə·t/t·y/i:
+  consortium=c/k·o/ə·n/n·s/s·o/ɔ·r/r·ti/ʃ·u/i: ə·m/m
+  dementia=d/d·e/ɪ·m/m·e/ɛ·n/n·ti/ʃ·a/i: ə
+  depreciate=d/d·e/ɪ·p/p·r/r·e/i:·ci/ʃ·a/i: eɪ·te/t
+
+swap that should not fire: 8
+  archdiocese=a/ɑ·r/r·ch/tʃ·d/d·i/aɪ·o/ə·ce/s·se/ə s
+  baccalaureate=b/b·a/æ·cc/k·a/ə·l/l·au/ɔ·r/r·ea/i:·te/ə t
+  inchoate=i/ɪ·n/n·ch/k·oa/əʊ·te/ə t
+  laureate=l/l·au/ɔ·r/r·ea/i:·te/ə t
+  lineage=l/l·i/ɪ·n/n·ea/i:·ge/ə dʒ
+  marveled=m/m·a/ɑ·r/r·ve/v·le/ɛ l·d/d
+  quantifiable=q/k·u/w·a/ɑ·n/n·t/t·i/ɪ·f/f·i/aɪ·a/ə·b/b·le/ɛ l
+  roseate=r/r·o/əʊ·s/z·ea/i:·te/ə t
+
+x for /g/ or h for /z/: 6
+  exhibit=e/ɪ·x/g·h/z·i/ɪ·b/b·i/ɪ·t/t
+  exhibitor=e/ɪ·x/g·h/z·i/ɪ·b/b·i/ə·t/t·or/ɚ
+  exhilarate=e/ɪ·x/g·h/z·i/ɪ·l/l·ar/ɚ·a/eɪ·te/t
+  exhilaration=e/ɪ·x/g·h/z·i/ɪ·l/l·ar/ɚ·a/eɪ·ti/ʃ·o/ə·n/n
+  exhort=e/ɪ·x/g·h/z·o/ɔ·r/r·t/t
+  exhortation=e/ɛ·x/g·h/z·o/ɔ·r/r·t/t·a/eɪ·ti/ʃ·o/ə·n/n
+
+vowel from a consonant letter pairs: ce=/ə/ 31, r=/ɚ/ 28, ce=/ɛ/ 27, t=/eɪ/ 20, t=/ə/ 18, ci=/aɪ/ 14, te=/ə/ 10, cer=/ɚ/ 6, ce=/i:/ 5, w=/u/ 4, ter=/ɚ/ 3, s=/ɑ/ 2, n=/ɑ/ 2, h=/aʊ/ 2, ce=/ɪ/ 2, h=/i:/ 2, te=/eɪ/ 1, r=/aɪ ɚ/ 1, t=/u/ 1, s=/eɪ/ 1, m=/ɪ/ 1, cee=/i:/ 1, ti=/ə/ 1, g=/ɛ/ 1, n=/ɛ/ 1
+
+consonant group led by a vowel letter pairs: er=/r/ 39, ew=/w/ 35, e=/j/ 30, u=/j/ 15, or=/r/ 8, oi=/w/ 6, i=/ʃ/ 6, age=/dʒ/ 6, ugh=/f/ 4, ewh=/w/ 3, on=/n/ 3, ou=/w/ 2, ar=/r/ 2, ie=/j/ 2, ewr=/r/ 2, ir=/r/ 1, i=/n/ 1, e=/s/ 1, ew=/j/ 1, at=/tʃ/ 1, ere=/r/ 1, ille=/j/ 1
+
+silent-e group takes a digraph's e pairs: ne=/n/ 20, ke=/k/ 18, ce=/s/ 15, te=/t/ 10, le=/l/ 9, se=/s/ 7, te=/tʃ/ 4, re=/r/ 4, de=/d/ 4, se=/z/ 3, pse=/s/ 3, rhe=/r/ 3, ffe=/f/ 2, fe=/f/ 2, ce=/ʃ/ 2, pne=/n/ 2, the=/t/ 1, ge=/ʒ/ 1, ge=/dʒ/ 1, sse=/s/ 1, ve=/v/ 1, we=/v/ 1, gne=/n/ 1, me=/m/ 1
+
+consonant letter takes /j/ pairs: g=/g j/ 20, c=/k j/ 17, n=/n j/ 12, l=/l j/ 8, b=/b j/ 6, f=/f j/ 3, h=/h j/ 3, p=/p j/ 3, k=/k j/ 2, m=/m j/ 2, d=/d j/ 1, d=/dʒ j/ 1, v=/v j/ 1
+
+ti or ci takes a sounded i pairs: ti=/ʃ/ 20, ci=/ʃ/ 14
+
+c then qu for /w/ pairs: c=/k/ 15
+
+u for /g w/ pairs: u=/g w/ 14
+
+swap that should not fire pairs: te=/ə t/ 4, le=/ɛ l/ 2, se=/ə s/ 1, ge=/ə dʒ/ 1
+
+x for /g/ or h for /z/ pairs: x=/g/ 6, h=/z/ 6

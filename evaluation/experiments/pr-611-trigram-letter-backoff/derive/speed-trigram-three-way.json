@@ -1,0 +1,89 @@
+{
+ "main": {
+  "fixedRootsDigest": "90d0b1d24ce8740c4d4f2449773776541adf530101baa372d4a7fefffdec67a4",
+  "firstBuildMs": 4.32,
+  "buildMsMedianOf20": 2.06,
+  "writerPerRoot": [
+   71.7,
+   69.8,
+   73.7,
+   74.6,
+   74.4,
+   73.4,
+   75.4
+  ],
+  "generatorPerWord": [
+   197,
+   181.8,
+   199.2,
+   202.2,
+   199.8,
+   197.6,
+   198.9
+  ],
+  "summary": {
+   "writerMedian": 73.7,
+   "writerLowest": 69.8,
+   "generatorMedian": 198.9,
+   "generatorLowest": 181.8
+  }
+ },
+ "ref": {
+  "fixedRootsDigest": "64bac1c7fe2ce3a47d4ed139dfe226f558d7f40a09e85062f7652f03f94942ea",
+  "firstBuildMs": 4.92,
+  "buildMsMedianOf20": 3.41,
+  "writerPerRoot": [
+   218.4,
+   217.3,
+   242.5,
+   237.4,
+   240.8,
+   237.1,
+   237.5
+  ],
+  "generatorPerWord": [
+   498.7,
+   486.3,
+   539.2,
+   541.9,
+   557.8,
+   537.5,
+   544.6
+  ],
+  "summary": {
+   "writerMedian": 237.4,
+   "writerLowest": 217.3,
+   "generatorMedian": 539.2,
+   "generatorLowest": 486.3
+  }
+ },
+ "after": {
+  "fixedRootsDigest": "64bac1c7fe2ce3a47d4ed139dfe226f558d7f40a09e85062f7652f03f94942ea",
+  "firstBuildMs": 9.83,
+  "buildMsMedianOf20": 6.09,
+  "writerPerRoot": [
+   219.9,
+   215,
+   234.9,
+   233.7,
+   237.5,
+   237.4,
+   237.2
+  ],
+  "generatorPerWord": [
+   488,
+   540.6,
+   547.2,
+   536.1,
+   527.6,
+   538,
+   537.8
+  ],
+  "summary": {
+   "writerMedian": 234.9,
+   "writerLowest": 215,
+   "generatorMedian": 537.8,
+   "generatorLowest": 488
+  }
+ }
+}

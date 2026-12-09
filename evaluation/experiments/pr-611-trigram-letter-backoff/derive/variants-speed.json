@@ -1,0 +1,147 @@
+{
+ "ref": {
+  "fixedRootsDigest": "64bac1c7fe2ce3a47d4ed139dfe226f558d7f40a09e85062f7652f03f94942ea",
+  "firstBuildMs": 8.3,
+  "buildMsMedianOf20": 3.5,
+  "writerPerRoot": [
+   229.9,
+   226.4,
+   230.7,
+   230.9,
+   216.1,
+   208.9,
+   210.4
+  ],
+  "generatorPerWord": [
+   524.9,
+   505.6,
+   523.7,
+   529.5,
+   487.4,
+   471.5,
+   469
+  ],
+  "summary": {
+   "writerMedian": 226.4,
+   "writerLowest": 208.9,
+   "generatorMedian": 505.6,
+   "generatorLowest": 469
+  }
+ },
+ "A": {
+  "fixedRootsDigest": "64bac1c7fe2ce3a47d4ed139dfe226f558d7f40a09e85062f7652f03f94942ea",
+  "firstBuildMs": 9.42,
+  "buildMsMedianOf20": 6.06,
+  "writerPerRoot": [
+   229.6,
+   231.7,
+   232,
+   229.9,
+   221.9,
+   208.4,
+   216.5
+  ],
+  "generatorPerWord": [
+   533.9,
+   531.2,
+   516.7,
+   525.5,
+   529.5,
+   473.3,
+   499.9
+  ],
+  "summary": {
+   "writerMedian": 229.6,
+   "writerLowest": 208.4,
+   "generatorMedian": 525.5,
+   "generatorLowest": 473.3
+  }
+ },
+ "B": {
+  "fixedRootsDigest": "64bac1c7fe2ce3a47d4ed139dfe226f558d7f40a09e85062f7652f03f94942ea",
+  "firstBuildMs": 8.8,
+  "buildMsMedianOf20": 6.09,
+  "writerPerRoot": [
+   261.9,
+   270.3,
+   260,
+   257.6,
+   263.3,
+   239.7,
+   237.2
+  ],
+  "generatorPerWord": [
+   600.8,
+   608.5,
+   588.7,
+   582.7,
+   586,
+   533.2,
+   536.9
+  ],
+  "summary": {
+   "writerMedian": 260,
+   "writerLowest": 237.2,
+   "generatorMedian": 586,
+   "generatorLowest": 533.2
+  }
+ },
+ "C": {
+  "fixedRootsDigest": "64bac1c7fe2ce3a47d4ed139dfe226f558d7f40a09e85062f7652f03f94942ea",
+  "firstBuildMs": 9.55,
+  "buildMsMedianOf20": 6.18,
+  "writerPerRoot": [
+   497.4,
+   513.5,
+   508.5,
+   487.7,
+   492,
+   461,
+   465.6
+  ],
+  "generatorPerWord": [
+   1039.2,
+   1096.6,
+   1062.6,
+   1002.5,
+   1048.4,
+   977.1,
+   1044.8
+  ],
+  "summary": {
+   "writerMedian": 492,
+   "writerLowest": 461,
+   "generatorMedian": 1044.8,
+   "generatorLowest": 977.1
+  }
+ },
+ "D": {
+  "fixedRootsDigest": "64bac1c7fe2ce3a47d4ed139dfe226f558d7f40a09e85062f7652f03f94942ea",
+  "firstBuildMs": 9.25,
+  "buildMsMedianOf20": 6.22,
+  "writerPerRoot": [
+   649.7,
+   645.1,
+   645.1,
+   647.4,
+   609.3,
+   609.1,
+   650.1
+  ],
+  "generatorPerWord": [
+   1363.8,
+   1323.3,
+   1372.6,
+   1325.3,
+   1298.6,
+   1276.5,
+   1371.9
+  ],
+  "summary": {
+   "writerMedian": 645.1,
+   "writerLowest": 609.1,
+   "generatorMedian": 1325.3,
+   "generatorLowest": 1276.5
+  }
+ }
+}
