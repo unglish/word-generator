@@ -7,10 +7,9 @@
  * as `x` spells /k s/, it first draws whether one pair spells both, at the
  * dictionary's rate. It is the baseline later fitted writers must beat.
  */
-import type { Syllable } from "../../types.js";
 import type { RNG } from "../../utils/random.js";
-import { BaseSpelling, type SpellingPhone } from "../base-spelling.js";
 import type { FittedWriterTable, LetterCounts } from "./fitted-writer-data.js";
+import { startFittedSpelling, type FittedDraw } from "./fitted-spelling.js";
 import type { Writer } from "./registry.js";
 
 export const FITTED_CONTEXT_FREE_WRITER_ID = "fitted-context-free";
@@ -39,8 +38,6 @@ interface Sequence {
   readonly jointShare: number;
 }
 
-const SEGMENTS = ["onset", "nucleus", "coda"] as const;
-
 function choiceOf(counts: LetterCounts): Choice {
   const weights = Object.entries(counts);
   let total = 0;
@@ -48,23 +45,10 @@ function choiceOf(counts: LetterCounts): Choice {
   return { letters: weights.map(([letters]) => letters), cumulative, total, weights };
 }
 
-function draw(choice: Choice, rand: RNG): { letters: string; roll: number } {
+function draw(choice: Choice, rand: RNG): { letters: string; draw: FittedDraw } {
   const roll = rand() * choice.total;
   const index = choice.cumulative.findIndex((bound) => roll < bound);
-  return { letters: choice.letters[index === -1 ? choice.letters.length - 1 : index], roll };
-}
-
-/** One phone per sound, syllable by syllable in onset, nucleus, coda order, with `id` equal to its index. */
-function spellingPhones(syllables: readonly Syllable[]): SpellingPhone[] {
-  const phones: SpellingPhone[] = [];
-  syllables.forEach((syllable, syllableIndex) => {
-    for (const segment of SEGMENTS) {
-      syllable[segment].forEach((phoneme, segmentIndex) => {
-        phones.push({ id: phones.length, part: "root", syllableIndex, segment, segmentIndex, soundAtSpelling: phoneme.sound });
-      });
-    }
-  });
-  return phones;
+  return { letters: choice.letters[index === -1 ? choice.letters.length - 1 : index], draw: { weights: choice.weights, roll } };
 }
 
 export function createFittedContextFreeWriter({ table, fallback }: FittedContextFreeConfig): Writer {
@@ -87,36 +71,23 @@ export function createFittedContextFreeWriter({ table, fallback }: FittedContext
   return {
     id: FITTED_CONTEXT_FREE_WRITER_ID,
     write: ({ syllables, rand, trace }) => {
-      const phones = spellingPhones(syllables);
-      const spelling = new BaseSpelling(phones, !!trace);
-      const parts = syllables.map(() => "");
-      const append = (phone: SpellingPhone, choice: Choice | undefined, letters: string, roll: number) => {
-        spelling.appendChoice(phone.id, letters, letters);
-        parts[phone.syllableIndex] += letters;
-        trace?.recordGraphemeSelection({
-          index: phone.id, phoneme: phone.soundAtSpelling, position: phone.segment, syllableIndex: phone.syllableIndex,
-          candidates: [...choice?.letters ?? []], afterCondition: [...choice?.letters ?? []], afterPosition: [...choice?.letters ?? []],
-          weights: (choice?.weights ?? []).map(([form, count]) => [form, count]),
-          roll, selected: letters, emitted: letters, doubled: false,
-        });
-      };
+      const spelling = startFittedSpelling(syllables, trace);
+      const { phones } = spelling;
       for (let i = 0; i < phones.length; i++) {
         const phone = phones[i];
         const next = phones[i + 1];
         const sequence = next && sequences.get(`${phone.soundAtSpelling} ${next.soundAtSpelling}`);
         if (sequence && rand() < sequence.jointShare) {
           // One letter group spells both sounds. The ledger gives it to the first phone and an empty unit to the second.
-          const { letters, roll } = draw(sequence.joint, rand);
-          append(phone, sequence.joint, letters, roll);
-          append(next, undefined, "", 0);
+          const { letters, draw: drawn } = draw(sequence.joint, rand);
+          spelling.append(phone, letters, drawn, next);
           i++;
           continue;
         }
-        const choice = soundChoice(phone.soundAtSpelling);
-        const { letters, roll } = draw(choice, rand);
-        append(phone, choice, letters, roll);
+        const { letters, draw: drawn } = draw(soundChoice(phone.soundAtSpelling), rand);
+        spelling.append(phone, letters, drawn);
       }
-      return { written: { clean: parts.join(""), hyphenated: parts.join("&shy;") }, spelling };
+      return spelling.finish();
     },
   };
 }
