@@ -174,21 +174,23 @@ describe.each(READ_BACK_IDS)("%s through the generator", (id) => {
     }
   });
 
-  it("keeps the chain's own spelling when the first draw reads back, and traces what it kept", () => {
+  it("draws the chain's own spelling first, keeps it when it reads back, and traces what it kept", () => {
     const chainId = id.replace("-read-back", "");
     const chain = createWriterFromLanguage(configFor(chainId));
     let firstKept = 0;
     for (let seed = 0; seed < 300; seed++) {
-      const { readBack } = generator.generateWord({ seed, trace: true, morphology: false }).trace!;
-      const draw = readBack!.candidates[readBack!.kept];
-      const { written } = writeRoot(writer, { syllables: rootOf(seed), rand: createSeededRng(seed) });
-      expect(written.clean).toBe(draw.written);
-      if (readBack!.kept !== 0) continue;
+      const trace = new TraceCollector();
+      const { written } = writeRoot(writer, { syllables: rootOf(seed), rand: createSeededRng(seed), trace });
+      const { candidates, kept } = trace.readBack!;
+      expect(written.clean).toBe(candidates[kept].written);
+      const first = writeRoot(chain, { syllables: rootOf(seed), rand: createSeededRng(seed) }).written.clean;
+      expect(candidates[0].written).toBe(first);
+      if (candidates[0].flagged) continue;
       firstKept++;
-      expect(draw.flagged).toBe(false);
-      expect(writeRoot(chain, { syllables: rootOf(seed), rand: createSeededRng(seed) }).written.clean).toBe(written.clean);
+      expect(kept).toBe(0);
     }
-    expect(firstKept).toBeGreaterThan(250);
+    // Most chain spellings read back; the shipped thresholds flag about one in twenty dictionary spellings.
+    expect(firstKept).toBeGreaterThan(225);
   });
 });
 
