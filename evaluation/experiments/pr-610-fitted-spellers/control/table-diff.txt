@@ -1,0 +1,146 @@
+k v1 6770 c:4549 k:837 ck:495 q:243 ch:234 ke:154 cal:98 cc:59 que:30
+k v2 6747 c:4606 k:819 ck:501 q:244 ch:237 ke:152 cc:74 que:33 lk:28
+s v1 7590 s:5406 c:803 ce:494 ss:461 se:228 sc:93 ps:29 z:26 st:25
+s v2 7576 s:5500 c:789 ce:494 ss:468 se:224 ps:29 z:27 sc:24 sce:6
+ʃ v1 2007 ti:1032 sh:638 ci:110 ssi:51 ch:44 si:20 sch:18 ss:18 c:15
+ʃ v2 2015 ti:1033 sh:638 ci:122 ssi:51 ch:40 si:20 sch:18 ss:18 che:15
+t v1 9442 t:8358 te:808 tt:241 tte:21 pt:3 ta:3 z:3 ed:2 fed:2
+t v2 9450 t:8365 te:795 tt:247 tte:25 d:5 pt:4 z:4 n:2 th:1
+d v1 4716 d:4360 de:267 dd:86 t:2 rt:1
+d v2 4715 d:4369 de:255 dd:86 t:3 nd:2
+n v1 9630 n:8995 ne:428 nn:136 kn:36 gn:14 gne:5 nne:5 nt:4 g:2
+n v2 9625 n:8995 ne:407 nn:149 kn:36 gn:17 nne:4 gne:3 on:3 g:2
+l v1 6873 l:6092 ll:577 le:193 lle:5 wled:3 all:1 ola:1 sle:1
+l v2 6883 l:5871 ll:685 le:210 all:101 lle:8 ull:4 al:3 ol:1
+r v1 7291 r:6749 re:320 rr:133 wr:48 rh:16 er:14 or:5 ir:2 rps:2
+r v2 7291 r:6699 re:281 rr:180 wr:48 er:39 rh:22 or:8 rhe:3 ar:2
+b v1 3236 b:3109 bb:84 be:37 bu:5 pbo:1
+b v2 3230 b:3108 bb:84 be:36 pb:2
+p v1 4358 p:4092 pp:165 pe:89 op:3 ppe:3 pew:2 bpo:1 pa:1 ugh:1
+p v2 4358 p:4103 pp:165 pe:80 ph:5 ppe:3 gh:1 pa:1
+m v1 4814 m:4445 me:178 mm:151 mb:29 mn:9 gm:1 thm:1
+m v2 4815 m:4413 mm:181 me:179 mb:29 mn:9 thm:3 ncm:1
+g v1 1809 g:1644 gg:93 gu:36 gue:22 gh:9 egu:2 ge:2 tga:1
+g v2 1782 g:1610 gg:94 gu:36 gue:22 gh:13 x:6 ge:1
+f v1 2466 f:1802 ph:380 ff:202 fe:38 ugh:13 lf:9 ffe:8 ful:3 pho:3
+f v2 2464 f:1808 ph:382 ff:211 fe:36 gh:10 ffe:9 ugh:4 fi:1 pf:1
+z v1 1266 s:663 z:226 se:145 ze:143 zz:43 xh:9 i:8 es:6 x:6
+z v2 1262 s:676 z:229 se:146 ze:140 zz:43 si:9 h:6 ss:6 x:6
+v v1 1603 v:1252 ve:341 f:2 vi:2 vv:2 eve:1 evil:1 we:1 zvou:1
+v v2 1601 v:1250 ve:343 f:2 vi:2 vv:2 we:1 zvou:1
+u v1 1347 u:701 oo:297 ew:89 ou:64 ue:50 o:42 e:33 ui:23 oe:12
+u v2 1292 u:658 oo:297 ew:91 ue:79 ou:66 o:32 ui:23 oe:12 eau:4
+i: v1 5115 y:2245 i:983 e:896 ee:387 ea:353 ie:194 ey:8 ley:7 ae:6
+i: v2 5105 y:2198 i:973 e:868 ee:399 ea:356 ie:194 ey:66 ae:9 ei:7
+ə v1 11303 a:3792 o:2910 i:1810 e:1778 u:622 ou:272 y:50 ai:18 ah:9
+ə v2 11313 a:3789 o:2909 i:1814 e:1735 u:598 ou:289 y:50 ce:31 ai:19
+eɪ v1 2864 a:2263 ai:258 ay:208 e:36 eigh:26 et:20 ey:19 ei:13 aigh:5
+eɪ v2 2855 a:2229 ai:258 ay:209 e:35 eigh:26 ea:21 t:20 ey:19 ei:13
+w v1 1289 w:861 u:305 wh:92 qu:15 o:6 we:4 huah:1 ju:1 ou:1
+w v2 1265 w:826 u:281 wh:94 ew:35 qu:15 oi:6 ewh:3 ou:2 ju:1
+j v1 427 u:108 y:106 i:84 e:36 m:28 li:23 c:16 f:7 n:6
+j v2 272 y:108 i:106 e:30 u:15 c:3 ie:2 j:2 n:2 ew:1
+tʃ v1 778 ch:395 t:229 tch:92 ti:24 che:11 c:5 chi:4 te:4 tsh:4
+tʃ v2 785 ch:404 t:235 tch:92 ti:24 che:6 te:5 c:4 tsh:4 cc:2
+
+aɪ ɚ | - | split=91 joint={'r': 1}
+b i: | split=135 joint={'b': 1} | split=135 joint={'b': 1}
+b j | - | split=56 joint={'b': 6}
+d i: | split=332 joint={'d': 1} | split=332 joint={'d': 1}
+d j | - | split=5 joint={'d': 1}
+dʒ eɪ | split=8 joint={'j': 1} | split=8 joint={'j': 1}
+dʒ i: | split=173 joint={'g': 1} | split=173 joint={'g': 1}
+dʒ j | split=0 joint={'d': 1} | split=0 joint={'d': 1}
+dʒ ə | split=249 joint={'d': 5} | -
+eɪ tʃ | split=6 joint={'h': 1} | split=6 joint={'h': 1}
+f j | split=55 joint={'f': 2} | split=54 joint={'f': 3}
+g j | split=55 joint={'g': 1} | split=36 joint={'g': 20}
+g w | - | split=15 joint={'u': 14}
+g z | split=3 joint={'x': 44} | split=9 joint={'x': 47}
+g ɪ | split=47 joint={'u': 1} | split=47 joint={'u': 1}
+g ʒ | split=0 joint={'x': 2} | split=0 joint={'x': 2}
+h j | split=30 joint={'h': 1} | split=28 joint={'h': 3}
+i: dʒ | split=28 joint={'d': 2} | split=28 joint={'d': 2}
+i: eɪ | split=88 joint={'a': 13} | split=78 joint={'a': 23}
+i: m | split=141 joint={'me': 1} | -
+i: n | split=249 joint={'ne': 1} | -
+i: z | split=117 joint={'s': 1} | split=117 joint={'s': 1}
+i: æ | split=48 joint={'a': 2} | split=46 joint={'a': 4}
+i: ə | split=526 joint={'a': 2, 'u': 1} | split=526 joint={'a': 2, 'u': 1}
+i: əʊ | split=83 joint={'o': 2} | split=83 joint={'o': 3}
+i: ɛ | split=32 joint={'a': 3, 'e': 1} | split=32 joint={'a': 3, 'e': 1}
+j u | split=152 joint={'u': 291} | split=44 joint={'u': 366}
+j æ | split=6 joint={'a': 1} | split=6 joint={'a': 1}
+j ɔ | split=7 joint={'o': 3} | split=7 joint={'o': 3}
+j ə | split=104 joint={'u': 180} | split=84 joint={'u': 197}
+j ɛ | split=14 joint={'t': 2} | split=14 joint={'e': 2}
+j ɪ | split=9 joint={'i': 2} | -
+j ʊ | split=8 joint={'u': 47} | split=6 joint={'u': 49}
+k eɪ | split=242 joint={'k': 1} | split=243 joint={'k': 1}
+k j | split=187 joint={'c': 3} | split=171 joint={'c': 17, 'k': 2}
+k s | split=127 joint={'x': 435} | split=111 joint={'x': 450, 's': 1}
+k ə | split=1014 joint={'k': 1} | -
+k ʃ | split=112 joint={'x': 12} | split=118 joint={'x': 6}
+l j | - | split=80 joint={'l': 8}
+m j | split=91 joint={'m': 1} | split=90 joint={'m': 2}
+m w | - | split=11 joint={'m': 2}
+n j | split=93 joint={'n': 3} | split=84 joint={'n': 12}
+p i: | split=208 joint={'p': 1} | split=208 joint={'p': 1}
+p j | split=78 joint={'p': 3} | split=78 joint={'p': 3}
+r i: | split=941 joint={'a': 1} | -
+s i: | split=358 joint={'c': 1} | split=358 joint={'c': 1}
+t i: | split=604 joint={'t': 2} | split=604 joint={'t': 2}
+t s | split=85 joint={'z': 3} | split=86 joint={'z': 2}
+t w | - | split=82 joint={'t': 1}
+t ə | split=967 joint={'t': 2} | -
+u dʒ | split=8 joint={'ge': 2} | -
+u k | split=37 joint={'k': 2} | -
+u l | split=75 joint={'le': 2} | -
+u m | split=117 joint={'me': 1} | -
+u n | split=98 joint={'ne': 1} | -
+u t | split=123 joint={'te': 3} | -
+u tʃ | split=8 joint={'t': 6} | -
+u ʒ | split=15 joint={'s': 3} | -
+v i: | split=83 joint={'v': 1} | split=83 joint={'v': 1}
+v j | - | split=15 joint={'v': 1}
+v w | - | split=2 joint={'v': 1}
+w aɪ | split=100 joint={'o': 1, 'y': 1} | split=101 joint={'y': 1}
+w ɑ | split=142 joint={'o': 3} | -
+w ə | split=79 joint={'u': 2, 'a': 1} | split=64 joint={'a': 1}
+w ɛ | split=149 joint={'e': 1} | split=149 joint={'e': 1}
+w ɪ | split=226 joint={'e': 1} | split=218 joint={'i': 1}
+w ʌ | split=12 joint={'o': 7} | split=12 joint={'o': 7}
+z i: | split=82 joint={'z': 1} | split=81 joint={'z': 1}
+z ə | split=146 joint={'s': 119} | split=146 joint={'s': 119}
+ɑ f | - | split=36 joint={'f': 1}
+ɑ n | split=581 joint={'n': 2} | split=581 joint={'n': 2}
+ɑ r | split=687 joint={'r': 1} | split=686 joint={'r': 2}
+ɑ s | split=126 joint={'s': 1} | -
+ɑ w | split=0 joint={'u': 1} | -
+ɑ z | - | split=28 joint={'s': 1}
+ə dʒ | split=274 joint={'ge': 2} | split=275 joint={'ge': 1}
+ə j | split=1 joint={'a': 1} | -
+ə l | split=1510 joint={'le': 626, 'l': 11} | split=1525 joint={'le': 608, 'l': 14}
+ə m | split=758 joint={'m': 7, 'me': 1} | split=760 joint={'m': 6}
+ə n | split=3589 joint={'i': 1, 'na': 1, 'ne': 1} | split=3585 joint={'a': 1}
+ə s | split=1079 joint={'se': 1} | split=1081 joint={'se': 1}
+ə t | split=1044 joint={'te': 5} | split=1044 joint={'te': 4}
+ə tʃ | split=23 joint={'t': 1} | -
+ə w | split=33 joint={'u': 16, 'i': 1} | split=31 joint={'u': 29}
+ɚ eɪ | split=151 joint={'e': 1} | -
+ɛ f | split=52 joint={'f': 1} | split=52 joint={'f': 1}
+ɛ g | split=89 joint={'e': 1} | -
+ɛ l | split=354 joint={'l': 2, 'le': 2} | split=354 joint={'l': 2, 'le': 2}
+ɛ m | split=256 joint={'m': 1} | split=256 joint={'m': 1}
+ɛ n | split=837 joint={'n': 2} | split=837 joint={'n': 2}
+ɛ s | split=424 joint={'s': 4} | split=424 joint={'s': 4}
+ɪ dʒ | split=143 joint={'ge': 2, 'g': 1} | -
+ɪ eɪ | split=0 joint={'a': 1} | split=0 joint={'a': 1}
+ɪ g | split=196 joint={'e': 8} | -
+ɪ l | split=517 joint={'le': 1} | -
+ɪ t | split=526 joint={'te': 2} | -
+ɪ z | split=311 joint={'s': 1} | split=311 joint={'s': 1}
+ʃ ə | split=1224 joint={'s': 2} | -
+ʌ r | split=1 joint={'r': 1} | split=1 joint={'r': 1}
+ʌ w | - | split=0 joint={'u': 1}
+ʒ ə | split=69 joint={'s': 4} | -

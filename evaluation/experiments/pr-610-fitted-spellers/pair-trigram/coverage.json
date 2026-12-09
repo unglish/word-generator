@@ -1,0 +1,24 @@
+{
+ "fallbackSpellings": {
+  "ɜ": "e"
+ },
+ "roots": 20000,
+ "rootThrows": 0,
+ "referenceMismatch": 0,
+ "drawnTransitions": 134001,
+ "seenTwoPairsBack": 93315,
+ "seenOnePairBackOnly": 38418,
+ "seenAtNeither": 2268,
+ "percent": {
+  "twoPairs": 69.64,
+  "onePair": 28.67,
+  "neither": 1.69
+ },
+ "fallbackDraws": 53,
+ "rootsWithFallback": 53,
+ "rootsEveryTransitionSeenTwoPairsBack": 0,
+ "rootsWithATransitionSeenAtNeither": 2055,
+ "words": 20000,
+ "wordThrows": 0,
+ "firstErrors": []
+}

@@ -1,0 +1,271 @@
+{
+ "N": 5000,
+ "counts": {
+  "legacy": {
+   "c for /s/ not before e, i or y": 64,
+   "consonant + silent-e group inside the root": 26,
+   "/ʃ/ as ti, ci or si": 34,
+   "(wide) /ʃ/ as ti, ci, si, ssi, ch, sc or s": 74,
+   "(info) vowel spelled from a consonant letter (ce, t, te, h …)": 12
+  },
+  "v1": {
+   "c for /s/ not before e, i or y": 124,
+   "consonant + silent-e group inside the root": 709,
+   "(info) vowel spelled from a consonant letter (ce, t, te, h …)": 171,
+   "two-sound pair from a rare sequence (<10 roots)": 32,
+   "/ʃ/ as ti, ci or si": 271,
+   "(wide) /ʃ/ as ti, ci, si, ssi, ch, sc or s": 297,
+   "(wide) root-initial ck, ke, cal, que or lk": 64,
+   "(info) two-sound pair, common sequence": 271,
+   "q without u": 42,
+   "doubled consonant at word start": 144,
+   "root-initial ck": 42
+  },
+  "v2": {
+   "(info) vowel spelled from a consonant letter (ce, t, te, h …)": 169,
+   "consonant + silent-e group inside the root": 704,
+   "c for /s/ not before e, i or y": 126,
+   "/ʃ/ as ti, ci or si": 267,
+   "(wide) /ʃ/ as ti, ci, si, ssi, ch, sc or s": 292,
+   "two-sound pair from a rare sequence (<10 roots)": 21,
+   "(info) two-sound pair, common sequence": 274,
+   "q without u": 47,
+   "doubled consonant at word start": 135,
+   "(wide) root-initial ck, ke, cal, que or lk": 48,
+   "(info) /l/ as all, al, ol or ull": 24,
+   "root-initial ck": 37
+  }
+ },
+ "examples": {
+  "legacy": {
+   "c for /s/ not before e, i or y": [
+    "ranninceke /rə.ˈnɪn.si:k/",
+    "sanarfay /ˈsæ.nɚ.ˌfeɪ/",
+    "dimmacevade /dɪ.ˌmæ.ˈsɛ.veɪd/",
+    "sach /ˈsætʃ/",
+    "ensate /ˈɛn.ˌseɪt/",
+    "gallimpecige /gə.ˈlɪm.pɛ.sɪdʒ/"
+   ],
+   "consonant + silent-e group inside the root": [
+    "vargea /ˈvɚʒ.ə/",
+    "bregeailan /ˈbri:ʒ.eɪ.lən/",
+    "anjoogewacs /ˈæn.ˌdʒuʒ.wəks/",
+    "pageir /ˈpeɪʒ.ɪr/",
+    "swurgea /ˈswɚʒ.ə/",
+    "statoogeon /stæ.ˈtuʒ.ən/"
+   ],
+   "/ʃ/ as ti, ci or si": [
+    "etian /ˈɛ.ʃən/",
+    "wajaitiam /wɑ.ˈdʒeɪ.ʃəm/",
+    "vetian /ˈvɛ.ʃən/",
+    "clonaitia /ˈklɑ.neɪ.ʃə/",
+    "ectiance /ˈɛk.ʃəns/",
+    "cloleyisian /ˈkləʊl.jə.ʃən/"
+   ],
+   "(wide) /ʃ/ as ti, ci, si, ssi, ch, sc or s": [
+    "etian /ˈɛ.ʃən/",
+    "wajaitiam /wɑ.ˈdʒeɪ.ʃəm/",
+    "vetian /ˈvɛ.ʃən/",
+    "cohesoopinkal /ˈkɔ.hi:.ʃʊ.ˌpɪŋ.kəl/",
+    "clonaitia /ˈklɑ.neɪ.ʃə/",
+    "achwic /ˈæʃ.ˌwɪk/"
+   ],
+   "(info) vowel spelled from a consonant letter (ce, t, te, h …)": [
+    "rijre /ˈrɪ.dʒɚ/",
+    "nolonvre /ˈnɑ.lən.vɚ/",
+    "ajervre /ˈæ.dʒɚ.vɚ/",
+    "ethre /ˈɛ.θɚ/",
+    "cabre /ˈkæ.bɚ/",
+    "distre /ˈdɪ.stɚ/"
+   ]
+  },
+  "v1": {
+   "c for /s/ not before e, i or y": [
+    "cnic /ˈsnɪk/",
+    "cpeici /ˈspɪʃ/",
+    "lorccpald /ˈlɚk.spəld/",
+    "ctaneeprit /ˈstɛ.nə.prɪt/",
+    "grocpic /ˈgrɑ.spɪk/",
+    "cwonep /ˈswɔ.nɪp/"
+   ],
+   "consonant + silent-e group inside the root": [
+    "ivoitea /ɪ.ˈvɔɪ.tə/",
+    "kreab /ˈkræb/",
+    "alloteangalan /æ.lɑ.ˈtæŋ.ɛ.lən/",
+    "keud /ˈkʊd/",
+    "randeene /ˈræn.ˌdɛn/",
+    "cpeici /ˈspɪʃ/"
+   ],
+   "(info) vowel spelled from a consonant letter (ce, t, te, h …)": [
+    "rornoy /ˈrɔ.rɔɪ/",
+    "crt /ˈkrutʃ/",
+    "tina /ˈʃɑ.nə/",
+    "serdllled /ˈsɚd.ləld/",
+    "vrese /ˈvɚʒ.ə/",
+    "nembrouc /ˈnɛm.bək/"
+   ],
+   "two-sound pair from a rare sequence (<10 roots)": [
+    "crt /ˈkrutʃ/",
+    "tina /ˈʃɑ.nə/",
+    "pstuing /ˈpɛs.ˌtwɪŋ/",
+    "ccormlein /ˈkɔr.mɪ.ˌlɪn/",
+    "istal /ˈjɪ.stəl/",
+    "fanrmpm /ˈfɑrm.pəm/"
+   ],
+   "/ʃ/ as ti, ci or si": [
+    "krati /ˈkræʃ/",
+    "hilintiab /ˈhaɪ.lən.ʃɑb/",
+    "tina /ˈʃɑ.nə/",
+    "didoutians /dɪ.ˈdu.ʃəns/",
+    "cpeici /ˈspɪʃ/",
+    "patiel /ˈpæ.ʃəl/"
+   ],
+   "(wide) /ʃ/ as ti, ci, si, ssi, ch, sc or s": [
+    "krati /ˈkræʃ/",
+    "hilintiab /ˈhaɪ.lən.ʃɑb/",
+    "tina /ˈʃɑ.nə/",
+    "didoutians /dɪ.ˈdu.ʃəns/",
+    "cpeici /ˈspɪʃ/",
+    "patiel /ˈpæ.ʃəl/"
+   ],
+   "(wide) root-initial ck, ke, cal, que or lk": [
+    "keud /ˈkʊd/",
+    "keergeigam /ˈkɚʒ.ɪ.gəm/",
+    "ckopat /kɑ.ˈpɑt/",
+    "ckackros /kæ.ˈkrəʊz/",
+    "ckrus /ˈkruz/",
+    "ckogi /ˈkəʊ.ˌgi:/"
+   ],
+   "(info) two-sound pair, common sequence": [
+    "serdllled /ˈsɚd.ləld/",
+    "relax /ˈrɛ.ləks/",
+    "tadalleif /ˈtɛ.dɛ.lə.lɪf/",
+    "anegeoosiwax /ˈæn.ˌdʒuʒ.wəks/",
+    "crixtreeli /ˈkrɪk.ˌstrɪ.li:/",
+    "sercalle /ˈsɛr.kəl/"
+   ],
+   "q without u": [
+    "qwivur /ˈkwɪ.vɚ/",
+    "reaqhory /ˈrɛk.hɔ.ri:/",
+    "qostaus /ˈkɑ.stɔs/",
+    "tiauq /ˈʃɔk/",
+    "eqtions /ˈɛk.ʃəns/",
+    "heqsinnlolam /ˈhɛk.si:n.lə.ləm/"
+   ],
+   "doubled consonant at word start": [
+    "bbrateel /ˈbræ.ti:l/",
+    "ssonost /ˈsɔ.ˌnəʊst/",
+    "ssitess /ˈsaɪ.təs/",
+    "ssporti /ˈspɑr.ˌti:/",
+    "ccormlein /ˈkɔr.mɪ.ˌlɪn/",
+    "ffintertil /fɪn.ˈtɚ.tɪl/"
+   ],
+   "root-initial ck": [
+    "ckopat /kɑ.ˈpɑt/",
+    "ckackros /kæ.ˈkrəʊz/",
+    "ckrus /ˈkruz/",
+    "ckogi /ˈkəʊ.ˌgi:/",
+    "ckef /ˈki:f/",
+    "ckinxyd /kəŋk.ˈsi:d/"
+   ]
+  },
+  "v2": {
+   "(info) vowel spelled from a consonant letter (ce, t, te, h …)": [
+    "pangcege /ˈpæŋ.ədʒ/",
+    "tina /ˈʃɑ.nə/",
+    "serdllled /ˈsɚd.ləld/",
+    "vregee /ˈvɚʒ.ə/",
+    "vecimpa /ˈvaɪm.pə/",
+    "nembquec /ˈnɛm.bək/"
+   ],
+   "consonant + silent-e group inside the root": [
+    "kreab /ˈkræb/",
+    "igealphyctip /ˈɪ.dʒəl.ˌfi:s.tʃəp/",
+    "alloteangalan /æ.lɑ.ˈtæŋ.ɛ.lən/",
+    "randeene /ˈræn.ˌdɛn/",
+    "cpeici /ˈspɪʃ/",
+    "saveernso /sæ.ˈvɚn.sə/"
+   ],
+   "c for /s/ not before e, i or y": [
+    "igealphyctip /ˈɪ.dʒəl.ˌfi:s.tʃəp/",
+    "cpeici /ˈspɪʃ/",
+    "ponc /ˈpʌns/",
+    "cpit /ˈspɪt/",
+    "lorccpald /ˈlɚk.spəld/",
+    "ctaneeprit /ˈstɛ.nə.prɪt/"
+   ],
+   "/ʃ/ as ti, ci or si": [
+    "krati /ˈkræʃ/",
+    "hilintiab /ˈhaɪ.lən.ʃɑb/",
+    "tina /ˈʃɑ.nə/",
+    "cpeici /ˈspɪʃ/",
+    "patioll /ˈpæ.ʃəl/",
+    "sitias /ˈsɪ.ʃəs/"
+   ],
+   "(wide) /ʃ/ as ti, ci, si, ssi, ch, sc or s": [
+    "krati /ˈkræʃ/",
+    "hilintiab /ˈhaɪ.lən.ʃɑb/",
+    "tina /ˈʃɑ.nə/",
+    "cpeici /ˈspɪʃ/",
+    "patioll /ˈpæ.ʃəl/",
+    "sitias /ˈsɪ.ʃəs/"
+   ],
+   "two-sound pair from a rare sequence (<10 roots)": [
+    "tina /ˈʃɑ.nə/",
+    "keersigm /ˈkɚʒ.ɪ.gəm/",
+    "pstwin /ˈpɛs.ˌtwɪŋ/",
+    "ralaters /ˈræl.jə.tɚz/",
+    "foughrmpm /ˈfɑrm.pəm/",
+    "bocllut /ˈbɑ.klə.ti:/"
+   ],
+   "(info) two-sound pair, common sequence": [
+    "serdllled /ˈsɚd.ləld/",
+    "reelax /ˈrɛ.ləks/",
+    "tadalleif /ˈtɛ.dɛ.lə.lɪf/",
+    "anegeuswox /ˈæn.ˌdʒuʒ.wəks/",
+    "crixtreille /ˈkrɪk.ˌstrɪ.li:/",
+    "walleleosiallern /ˌwɑ.lə.lə.ˈluʒ.æ.lɚn/"
+   ],
+   "q without u": [
+    "qwivur /ˈkwɪ.vɚ/",
+    "reaqhory /ˈrɛk.hɔ.ri:/",
+    "qostos /ˈkɑ.stɔs/",
+    "bupleqin /ˈbʌ.ˌplɪ.kən/",
+    "eqshans /ˈɛk.ʃəns/",
+    "randslaeqt /ˈrɑnd.ˌslɛkt/"
+   ],
+   "doubled consonant at word start": [
+    "bbrateel /ˈbræ.ti:l/",
+    "ssonost /ˈsɔ.ˌnəʊst/",
+    "ssitace /ˈsaɪ.təs/",
+    "ssporti /ˈspɑr.ˌti:/",
+    "ssterph /ˈstɚf/",
+    "ccormilin /ˈkɔr.mɪ.ˌlɪn/"
+   ],
+   "(wide) root-initial ck, ke, cal, que or lk": [
+    "keersigm /ˈkɚʒ.ɪ.gəm/",
+    "ckopat /kɑ.ˈpɑt/",
+    "ckakros /kæ.ˈkrəʊz/",
+    "ckrus /ˈkruz/",
+    "ckogi /ˈkəʊ.ˌgi:/",
+    "ckef /ˈki:f/"
+   ],
+   "(info) /l/ as all, al, ol or ull": [
+    "allosin /ˈləʊʒ.ən/",
+    "mexallyc /ˈmɛk.ˌsli:k/",
+    "falloasa /fləʊ.ˈsɑ/",
+    "ddegenacteall /ˌdɪ.dʒə.ˈneɪk.təl/",
+    "heqsinallelam /ˈhɛk.si:n.lə.ləm/",
+    "raallasambet /ˈræ.lə.səm.bɪt/"
+   ],
+   "root-initial ck": [
+    "ckopat /kɑ.ˈpɑt/",
+    "ckakros /kæ.ˈkrəʊz/",
+    "ckrus /ˈkruz/",
+    "ckogi /ˈkəʊ.ˌgi:/",
+    "ckef /ˈki:f/",
+    "ckoyfo /ˈkɔɪ.fə/"
+   ]
+  }
+ }
+}

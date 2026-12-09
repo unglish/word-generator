@@ -1,0 +1,97 @@
+{
+ "soundsOnly": {
+  "rootsWith5PlusSounds": 3525,
+  "withRunOf5SoundsInOneRoot": 900,
+  "share": 25.5
+ },
+ "legacy": {
+  "roots": 5000,
+  "rootsWith5PlusPairs": 3525,
+  "withRun5Plus": 255,
+  "shareOfEligible": 7.2,
+  "shareOfAll": 5.1,
+  "wholeRootCopies": 180,
+  "wholeRootCopiesAmong5Plus": 9,
+  "longestRunHistogram": {
+   "1": 36,
+   "2": 1041,
+   "3": 2391,
+   "4": 1277,
+   "5": 228,
+   "6": 26,
+   "7": 1
+  }
+ },
+ "bigram": {
+  "roots": 5000,
+  "rootsWith5PlusPairs": 3501,
+  "withRun5Plus": 303,
+  "shareOfEligible": 8.7,
+  "shareOfAll": 6.1,
+  "wholeRootCopies": 253,
+  "wholeRootCopiesAmong5Plus": 6,
+  "longestRunHistogram": {
+   "1": 4,
+   "2": 678,
+   "3": 2551,
+   "4": 1464,
+   "5": 273,
+   "6": 27,
+   "7": 3
+  }
+ },
+ "trigram": {
+  "roots": 5000,
+  "rootsWith5PlusPairs": 3504,
+  "withRun5Plus": 431,
+  "shareOfEligible": 12.3,
+  "shareOfAll": 8.6,
+  "wholeRootCopies": 383,
+  "wholeRootCopiesAmong5Plus": 25,
+  "longestRunHistogram": {
+   "1": 5,
+   "2": 420,
+   "3": 2398,
+   "4": 1746,
+   "5": 377,
+   "6": 51,
+   "7": 3
+  }
+ },
+ "bigram+stress": {
+  "roots": 5000,
+  "rootsWith5PlusPairs": 3497,
+  "withRun5Plus": 300,
+  "shareOfEligible": 8.6,
+  "shareOfAll": 6,
+  "wholeRootCopies": 276,
+  "wholeRootCopiesAmong5Plus": 8,
+  "longestRunHistogram": {
+   "1": 6,
+   "2": 702,
+   "3": 2526,
+   "4": 1466,
+   "5": 275,
+   "6": 23,
+   "7": 2
+  }
+ },
+ "trigram+stress": {
+  "roots": 5000,
+  "rootsWith5PlusPairs": 3500,
+  "withRun5Plus": 398,
+  "shareOfEligible": 11.4,
+  "shareOfAll": 8,
+  "wholeRootCopies": 386,
+  "wholeRootCopiesAmong5Plus": 22,
+  "longestRunHistogram": {
+   "1": 5,
+   "2": 473,
+   "3": 2440,
+   "4": 1684,
+   "5": 352,
+   "6": 43,
+   "7": 3
+  }
+ }
+}

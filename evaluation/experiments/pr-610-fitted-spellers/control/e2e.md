@@ -1,0 +1,22 @@
+| Seed | Word | Pronunciation | Root sounds | Affixed |
+| ---: | --- | --- | --- | --- |
+| 604500 | gaunsness | /ˈgaʊns.nəs/ | /ˈgaʊns/ | gauns+ness |
+| 604501 | dashed | /dæʃt/ | /ˈdæʃ/ | dash+ed |
+| 604502 | haveerted | /ˈhæ.vɚt.əd/ | /ˈhæ.vɚt/ | haveert+ed |
+| 604503 | noohts | /nuts/ | /ˈnut/ | nooht+s |
+| 604504 | chulbaveido | /ˈtʃʌl.bə.və.dɑ/ | /ˈtʃʌl.bə.və.dɑ/ | no |
+| 604505 | boyche | /ˈbɔɪ.kʰə/ | /ˈbɔɪ.kə/ | no |
+| 604506 | bbabon | /ˈbæ.bən/ | /ˈbæ.bən/ | no |
+| 604507 | flowt | /flaʊt/ | /ˈflaʊt/ | no |
+| 604508 | flasiecanded | /ˈflɛʒ.ə.sənd.ɪd/ | /ˈflɛʒ.ə.sənd/ | flasiecand+ed |
+| 604509 | overbating | /ˈəʊ.vɚˌbeɪt.ɪŋ/ | /ˈbeɪt/ | over+bat+ing |
+| 604510 | cetanganing | /ˈstæŋ.ən.ɪŋ/ | /ˈstæŋ.ən/ | cetangan+ing |
+| 604511 | gglirred | /glɪrd/ | /ˈglɪr/ | gglirr+ed |
+| 604512 | illimleyn | /ˌɪˈlɪ.mə.laɪn/ | /ˌɪ.ˈlɪ.mə.laɪn/ | no |
+| 604513 | draphilpandeo | /ˈdræp.haɪl.pæn.də/ | /ˈdræp.haɪl.pæn.də/ | no |
+| 604514 | frins | /frɪnz/ | /ˈfrɪn/ | frin+s |
+| 604515 | socnaps | /ˈsəʊkˌneɪps/ | /ˈsəʊk.ˌneɪps/ | no |
+| 604516 | gahemeelest | /ˈgeɪ.hɛ.məl.əst/ | /ˈgeɪ.hɛ.məl/ | gahemeel+est |
+| 604517 | kwaxeld | /ˈkʰwæg.zəld/ | /ˈkwæg.zəld/ | no |
+| 604518 | echedin | /ˌɛˈtʃɛ.dɪn/ | /ˌɛ.ˈtʃɛ.dɪn/ | no |
+| 604519 | sersens | /sɚˈsɛnz/ | /sɚ.ˈsɛn/ | sersen+s |

@@ -1,0 +1,6 @@
+{
+  plain: "182.4 KB, gzip 57.0 KB",
+  plainRespacedLikeDist: "248.6 KB, gzip 59.9 KB",
+  compact: "110.4 KB, gzip 41.6 KB",
+  compactRespaced: "116.5 KB, gzip 42.0 KB",
+}

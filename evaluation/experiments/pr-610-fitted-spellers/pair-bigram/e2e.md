@@ -1,0 +1,22 @@
+| Seed | Word | Pronunciation | Root sounds | Affixed |
+| ---: | --- | --- | --- | --- |
+| 604500 | gownsness | /ˈgaʊns.nəs/ | /ˈgaʊns/ | gowns+ness |
+| 604501 | jeased | /dʒi:zd/ | /ˈdʒi:z/ | jeas+ed |
+| 604502 | uupurled | /ˈju.pʰɚld/ | /ˈju.pɚl/ | uupurl+ed |
+| 604503 | pneutes | /nuts/ | /ˈnut/ | pneute+s |
+| 604504 | chulbavido | /ˈtʃʌl.bə.və.dɑ/ | /ˈtʃʌl.bə.və.dɑ/ | no |
+| 604505 | knupy | /ˈnʌ.pi:/ | /ˈnʌ.pi:/ | no |
+| 604506 | babbon | /ˈbæ.bən/ | /ˈbæ.bən/ | no |
+| 604507 | flowte | /flaʊt/ | /ˈflaʊt/ | no |
+| 604508 | preesananted | /ˈpʰri:ˌsæ.neɪnt.ɪd/ | /ˈpri:.ˌsæ.neɪnt/ | preesanant+ed |
+| 604509 | overbating | /ˈəʊ.vɚˌbeɪt.ɪŋ/ | /ˈbeɪt/ | over+bat+ing |
+| 604510 | stanoning | /ˈstæŋ.ən.ɪŋ/ | /ˈstæŋ.ən/ | stanon+ing |
+| 604511 | glered | /glɪrd/ | /ˈglɪr/ | gler+ed |
+| 604512 | elimaline | /ˌɪˈlɪ.mə.laɪn/ | /ˌɪ.ˈlɪ.mə.laɪn/ | no |
+| 604513 | draphilpanda | /ˈdræp.haɪl.pæn.də/ | /ˈdræp.haɪl.pæn.də/ | no |
+| 604514 | frins | /frɪnz/ | /ˈfrɪn/ | frin+s |
+| 604515 | sochnaps | /ˈsəʊkˌneɪps/ | /ˈsəʊk.ˌneɪps/ | no |
+| 604516 | pouricasest | /ˈpʰɔ.rə.kʰəs.ɪst/ | /ˈpɔ.rə.kəs/ | pouricas+est |
+| 604517 | quagsald | /ˈkʰwæg.zəld/ | /ˈkwæg.zəld/ | no |
+| 604518 | echedin | /ˌɛˈtʃɛ.dɪn/ | /ˌɛ.ˈtʃɛ.dɪn/ | no |
+| 604519 | sersens | /sɚˈsɛnz/ | /sɚ.ˈsɛn/ | sersen+s |
