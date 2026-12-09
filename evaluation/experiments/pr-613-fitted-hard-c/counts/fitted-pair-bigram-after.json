@@ -1,0 +1,64 @@
+{
+  "words": 50000,
+  "suffixed": 24886,
+  "tally": {
+    "hard-c:inside-root": 111,
+    "hard-c:inside-root:group=c": 101,
+    "out-of-scope:bare-root-final-c": 676,
+    "hard-c:inside-root:group=cc": 10,
+    "soft-c:before-a-o-u": 21,
+    "soft-c:before-a-o-u:root:c": 21,
+    "out-of-scope:soft-g-before-a-o-u": 15
+  },
+  "examples": {
+    "hard-c:inside-root": [
+      "3604073 cession·able",
+      "3604571 cemit·ed",
+      "3604645 cebident·s",
+      "3604841 cish·ly",
+      "3605368 epilacyn"
+    ],
+    "hard-c:inside-root:group=c": [
+      "3604073 cession·able",
+      "3604571 cemit·ed",
+      "3604645 cebident·s",
+      "3604841 cish·ly",
+      "3605368 epilacyn"
+    ],
+    "out-of-scope:bare-root-final-c": [
+      "3604190 pervehac",
+      "3604320 resstec",
+      "3604332 ac",
+      "3604564 swoncisc",
+      "3604663 hanaseac"
+    ],
+    "hard-c:inside-root:group=cc": [
+      "3606513 riccel",
+      "3606828 steccerlymask·ed",
+      "3615456 circoccing·s",
+      "3620780 accepp·ing",
+      "3623607 siccick·ed"
+    ],
+    "soft-c:before-a-o-u": [
+      "3608940 ursiocaphat·ism",
+      "3610069 coochall·ing",
+      "3610734 lica·s",
+      "3614298 ocord·er",
+      "3616478 dysectincancm·s"
+    ],
+    "soft-c:before-a-o-u:root:c": [
+      "3608940 ursiocaphat·ism",
+      "3610069 coochall·ing",
+      "3610734 lica·s",
+      "3614298 ocord·er",
+      "3616478 dysectincancm·s"
+    ],
+    "out-of-scope:soft-g-before-a-o-u": [
+      "3610090 agaet·est",
+      "3610261 nowlogergachine",
+      "3615345 etergone",
+      "3618974 burgo",
+      "3621808 obragaet·ed"
+    ]
+  }
+}

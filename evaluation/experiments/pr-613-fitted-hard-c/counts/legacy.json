@@ -1,0 +1,24 @@
+{
+  "words": 50000,
+  "suffixed": 24886,
+  "tally": {
+    "out-of-scope:bare-root-final-c": 286,
+    "out-of-scope:soft-g-before-a-o-u": 56
+  },
+  "examples": {
+    "out-of-scope:bare-root-final-c": [
+      "3604190 purvihac",
+      "3604320 restic",
+      "3604503 artsmac",
+      "3604788 strowlvic",
+      "3604830 haketac"
+    ],
+    "out-of-scope:soft-g-before-a-o-u": [
+      "3605696 goint·s",
+      "3607094 gagrowshal·ed",
+      "3608107 gaint·ing",
+      "3608618 goid·ing",
+      "3609446 ganshest"
+    ]
+  }
+}

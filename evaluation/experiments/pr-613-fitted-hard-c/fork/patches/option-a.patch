@@ -1,0 +1,24 @@
+--- a/src/core/writers/fitted-pair-chain.ts
++++ b/src/core/writers/fitted-pair-chain.ts
+@@ -207,7 +207,8 @@
+ 
+   return {
+     id,
+-    write: ({ syllables, rand, trace }) => {
++    write: ({ syllables, rand, trace, following }) => {
++      const after = following?.[0];
+       const spelling = startFittedSpelling(syllables, trace);
+       const { phones } = spelling;
+       const n = phones.length;
+@@ -309,7 +310,10 @@
+       const nextState = (i: number, o: number, from: number) =>
+         stateStart[optionSlot[o]] + (trigrams ? from - slotStart[i] : 0);
+ 
+-      for (let state = stateStart[slotStart[n]]; state < states; state++) finish[state] = chance(state, ROOT_EDGE);
++      for (let s = slotStart[n]; s < slotStart[n + 1]; s++) {
++        const endsMisread = after !== undefined && misreadBefore[slotPair[s]].has(after);
++        for (let state = stateStart[s]; state < stateStart[s + 1]; state++) finish[state] = endsMisread ? 0 : chance(state, ROOT_EDGE);
++      }
+       for (let i = n - 1; i >= 0; i--) {
+         const first = optionStart[i];
+         const count = optionStart[i + 1] - first;

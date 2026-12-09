@@ -1,0 +1,54 @@
+before-fitted-pair-trigram (other): 50000 words, 24886 with a suffix
+  hard-c:at-join: 77   e.g. 3606274 ejutorc·ed, 3606345 heavac·ing, 3606836 enomic·ive, 3607309 staterc·er, 3607539 dec·ed
+  hard-c:inside-root: 53   e.g. 3604292 thacceed·s, 3606937 occeterd·s, 3607732 excemple, 3608664 recessiont·s, 3610531 occert·s
+  hard-c:inside-root:group=c: 21   e.g. 3607732 excemple, 3608664 recessiont·s, 3610892 acepoders, 3611696 cossidecen, 3616453 rearametercisa
+  hard-c:inside-root:group=cc: 31   e.g. 3604292 thacceed·s, 3606937 occeterd·s, 3610531 occert·s, 3614864 over·huccen·ly, 3615902 accit
+  hard-c:inside-root:group=tsc: 1   e.g. 3613684 ostscift·ing
+  out-of-scope:bare-root-final-c: 704   e.g. 3604320 resstic, 3604332 ac, 3604663 hanasic, 3604723 blooshedic, 3604766 hagic
+  out-of-scope:soft-g-before-a-o-u: 35   e.g. 3605175 elogakeepid, 3606144 ussidgego, 3608217 hygabserse, 3608697 itchregorum, 3610041 oiteregorch
+  soft-c:before-a-o-u: 15   e.g. 3607439 insuscansig, 3608565 faucop·ous, 3610558 praratica·s, 3612561 pacarmar, 3612845 in·splicajoy·s
+  soft-c:before-a-o-u:root:c: 10   e.g. 3608565 faucop·ous, 3610558 praratica·s, 3612561 pacarmar, 3612845 in·splicajoy·s, 3623170 accool·ing
+  soft-c:before-a-o-u:root:sc: 5   e.g. 3607439 insuscansig, 3614298 oscord·er, 3616793 berfascuming, 3630003 re·revoscor, 3645165 un·boscust·s
+after-fitted-pair-trigram (other): 50000 words, 24886 with a suffix
+  out-of-scope:bare-root-final-c: 705   e.g. 3604320 resstic, 3604332 ac, 3604663 hanasic, 3604723 blooshedic, 3604766 hagic
+  out-of-scope:soft-g-before-a-o-u: 35   e.g. 3605175 elogakeepid, 3606144 ussidgego, 3608217 hygabserse, 3608697 itchregorum, 3610041 oiteregorch
+before-fitted-pair-bigram (other): 50000 words, 24886 with a suffix
+  hard-c:at-join: 105   e.g. 3606076 moc·ing, 3606764 spec·ing, 3606836 enomic·ive, 3607260 depatac·ed, 3607309 stotterc·er
+  hard-c:inside-root: 111   e.g. 3604073 cession·able, 3604571 cemit·ed, 3604645 cebident·s, 3604841 cish·ly, 3605368 epilacyn
+  hard-c:inside-root:group=c: 101   e.g. 3604073 cession·able, 3604571 cemit·ed, 3604645 cebident·s, 3604841 cish·ly, 3605368 epilacyn
+  hard-c:inside-root:group=cc: 10   e.g. 3606513 riccel, 3606828 steccerlymask·ed, 3615456 circoccing·s, 3620780 accepp·ing, 3623607 siccick·ed
+  out-of-scope:bare-root-final-c: 676   e.g. 3604190 pervehac, 3604320 resstec, 3604332 ac, 3604564 swoncisc, 3604663 hanaseac
+  out-of-scope:soft-g-before-a-o-u: 15   e.g. 3610090 agaet·est, 3610261 nowlogergachine, 3615345 etergone, 3618974 burgo, 3621808 obragaet·ed
+  soft-c:before-a-o-u: 21   e.g. 3608940 ursiocaphat·ism, 3610069 coochall·ing, 3610734 lica·s, 3614298 ocord·er, 3616478 dysectincancm·s
+  soft-c:before-a-o-u:root:c: 21   e.g. 3608940 ursiocaphat·ism, 3610069 coochall·ing, 3610734 lica·s, 3614298 ocord·er, 3616478 dysectincancm·s
+after-fitted-pair-bigram (other): 50000 words, 24886 with a suffix
+  hard-c:inside-root: 111   e.g. 3604073 cession·able, 3604571 cemit·ed, 3604645 cebident·s, 3604841 cish·ly, 3605368 epilacyn
+  hard-c:inside-root:group=c: 101   e.g. 3604073 cession·able, 3604571 cemit·ed, 3604645 cebident·s, 3604841 cish·ly, 3605368 epilacyn
+  hard-c:inside-root:group=cc: 10   e.g. 3606513 riccel, 3606828 steccerlymask·ed, 3615456 circoccing·s, 3620780 accepp·ing, 3623607 siccick·ed
+  out-of-scope:bare-root-final-c: 676   e.g. 3604190 pervehac, 3604320 resstec, 3604332 ac, 3604564 swoncisc, 3604663 hanaseac
+  out-of-scope:soft-g-before-a-o-u: 15   e.g. 3610090 agaet·est, 3610261 nowlogergachine, 3615345 etergone, 3618974 burgo, 3621808 obragaet·ed
+  soft-c:before-a-o-u: 21   e.g. 3608940 ursiocaphat·ism, 3610069 coochall·ing, 3610734 lica·s, 3614298 ocord·er, 3616478 dysectincancm·s
+  soft-c:before-a-o-u:root:c: 21   e.g. 3608940 ursiocaphat·ism, 3610069 coochall·ing, 3610734 lica·s, 3614298 ocord·er, 3616478 dysectincancm·s
+before-fitted-context-free (other): 50000 words, 24886 with a suffix
+  hard-c:at-join: 336   e.g. 3604040 foosatingc·ing, 3604535 smerc·ed, 3605342 fultrac·ed, 3605419 rilainsec·ing, 3605951 deac·ing
+  hard-c:inside-root: 1464   e.g. 3604066 vicist, 3604073 cetian·able, 3604090 ancicalinunulal, 3604199 cownci, 3604213 cid·ing
+  hard-c:inside-root:group=c: 1436   e.g. 3604066 vicist, 3604073 cetian·able, 3604090 ancicalinunulal, 3604199 cownci, 3604213 cid·ing
+  hard-c:inside-root:group=cc: 26   e.g. 3605583 hanuccit, 3607428 voccerd, 3610844 inadiccyl·s, 3613788 siccilid, 3614151 ccett·ing
+  hard-c:inside-root:group=tsc: 2   e.g. 3604853 tscyti, 3652209 raneetscyzic
+  out-of-scope:bare-root-final-c: 921   e.g. 3604190 purveihac, 3604320 repstoc, 3604332 ac, 3604564 concicc, 3604663 honasyc
+  out-of-scope:soft-g-before-a-o-u: 387   e.g. 3604200 dubgormbrle, 3604220 abagabss, 3604340 guneardeant·s, 3604780 gurt·ful, 3604855 gunnsevit·s
+  soft-c:before-a-o-u: 289   e.g. 3604060 teecune, 3604152 sperdca, 3604501 cufurt, 3604509 congue, 3604553 sstitotycoag
+  soft-c:before-a-o-u:join:c: 5   e.g. 3616300 findorc·al, 3633233 ornterapc·al, 3637301 bloclyc·al, 3638963 strac·able, 3643760 guterc·al
+  soft-c:before-a-o-u:root:c: 271   e.g. 3604060 teecune, 3604152 sperdca, 3604501 cufurt, 3604509 congue, 3604553 sstitotycoag
+  soft-c:before-a-o-u:root:sc: 13   e.g. 3605012 in·scarell·ing, 3613661 scorland·ed, 3616892 scaec·s, 3618370 sisascadittt, 3622148 plascaibo
+after-fitted-context-free (other): 50000 words, 24886 with a suffix
+  hard-c:inside-root: 1464   e.g. 3604066 vicist, 3604073 cetian·able, 3604090 ancicalinunulal, 3604199 cownci, 3604213 cid·ing
+  hard-c:inside-root:group=c: 1436   e.g. 3604066 vicist, 3604073 cetian·able, 3604090 ancicalinunulal, 3604199 cownci, 3604213 cid·ing
+  hard-c:inside-root:group=cc: 26   e.g. 3605583 hanuccit, 3607428 voccerd, 3610844 inadiccyl·s, 3613788 siccilid, 3614151 ccett·ing
+  hard-c:inside-root:group=tsc: 2   e.g. 3604853 tscyti, 3652209 raneetscyzic
+  out-of-scope:bare-root-final-c: 921   e.g. 3604190 purveihac, 3604320 repstoc, 3604332 ac, 3604564 concicc, 3604663 honasyc
+  out-of-scope:soft-g-before-a-o-u: 387   e.g. 3604200 dubgormbrle, 3604220 abagabss, 3604340 guneardeant·s, 3604780 gurt·ful, 3604855 gunnsevit·s
+  soft-c:before-a-o-u: 289   e.g. 3604060 teecune, 3604152 sperdca, 3604501 cufurt, 3604509 congue, 3604553 sstitotycoag
+  soft-c:before-a-o-u:join:c: 5   e.g. 3616300 findorc·al, 3633233 ornterapc·al, 3637301 bloclyc·al, 3638963 strac·able, 3643760 guterc·al
+  soft-c:before-a-o-u:root:c: 271   e.g. 3604060 teecune, 3604152 sperdca, 3604501 cufurt, 3604509 congue, 3604553 sstitotycoag
+  soft-c:before-a-o-u:root:sc: 13   e.g. 3605012 in·scarell·ing, 3613661 scorland·ed, 3616892 scaec·s, 3618370 sisascadittt, 3622148 plascaibo

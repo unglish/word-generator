@@ -1,0 +1,75 @@
+seed	suffix	word (inside-root rule)	word A	word B	root groups A	root groups B
+3605951	ing	dack·ing	dak·ing	dack·ing	d=d a=æ k=k	d=d a=æ c=k
+3606769	ed	plak·ed	plack·ed	plak·ed	p=p l=l a=æ ck=k	p=p l=l a=æ k=k
+3607260	ed	depatock·ed	depatoch·ed	depatock·ed	d=d e=ɪ p=p a=æ t=t o=ə ch=k	d=d e=ɪ p=p a=æ t=t o=ə ck=k
+3607459	ed	hopiqu·ed	hopeek·ed	hopiqu·ed	h=h o=ɑ p=p ee=i: k=k	h=h o=ɑ p=p i=i: que=k
+3607470	er	coutick·er	coutik·er	coutick·er	c=k ou=u t=t i=ɪ k=k	c=k ou=u t=t i=ɪ c=k
+3608748	ed	seclaimabick·ed	seclaimabik·ed	seclaimabick·ed	s=s e=i: c=k l=l ai=eɪ m=m a=ə b=b i=ɪ k=k	s=s e=i: c=k l=l ai=eɪ m=m a=ə b=b i=ɪ c=k
+3609294	ed	whick·ed	wick·ed	whick·ed	w=w i=ɪ ck=k	wh=w i=ɪ c=k
+3609574	ing	crick·ing	crych·ing	crick·ing	c=k r=r y=ɪ ch=k	c=k r=r i=ɪ c=k
+3610319	ed	phanick·ed	phanik·ed	phanick·ed	ph=f a=æ n=n i=ɪ k=k	ph=f a=æ n=n i=ɪ c=k
+3610442	ed	writick·ed	writik·ed	writick·ed	wr=r i=aɪ t=t i=ɪ k=k	wr=r i=aɪ t=t i=ɪ c=k
+3611366	ing	stondygick·ing	stondyguick·ing	stondygick·ing	s=s t=t o=ɑ n=n d=d y=i: gu=g i=ɪ ck=k	s=s t=t o=ɑ n=n d=d y=i: g=g i=ɪ c=k
+3611434	er	plindspablack·er	plindspablak·er	plindspablack·er	p=p l=l i=aɪ n=n d=d s=s p=p a=æ b=b l=l a=æ k=k	p=p l=l i=aɪ n=n d=d s=s p=p a=æ b=b l=l a=æ c=k
+3612440	ing	nack·ing	nach·ing	nack·ing	n=n a=æ ch=k	n=n a=æ ck=k
+3612945	ed	herfick·ed	arrhfick·ed	herfick·ed	arrh=ɚ f=f i=ɪ ck=k	her=ɚ f=f i=ɪ c=k
+3613477	ing	nathork·ing	nathirk·ing	nathork·ing	n=n a=ɑ th=ð ir=ɚ k=k	n=n a=ɑ th=ð or=ɚ k=k
+3616685	ing	gick·ing	guick·ing	gick·ing	gu=g i=ɪ ck=k	g=g i=ɪ c=k
+3616904	ed	achork·ed	achurk·ed	achork·ed	a=ɑ ch=tʃ ur=ɚ k=k	a=ɑ ch=tʃ or=ɚ k=k
+3617423	er	snusturk·er	snustirk·er	snusturk·er	s=s n=n u=ʌ s=s t=t ir=ɚ k=k	s=s n=n u=ʌ s=s t=t ur=ɚ ke=k
+3618229	ed	taphick·ed	taffick·ed	taphick·ed	t=t a=æ ff=f i=ɪ ck=k	t=t a=æ ph=f i=ɪ c=k
+3619078	ed	esturk·ed	estirk·ed	esturk·ed	e=ə s=s t=t ir=ɚ k=k	e=ə s=s t=t ur=ɚ ke=k
+3619136	ing	phoomick·ing	phoommick·ing	phoomick·ing	ph=f oo=u mm=m i=ɪ ck=k	ph=f oo=u m=m i=ɪ c=k
+3619378	er	bultark·er	bultirk·er	bultark·er	b=b u=ʌ l=l t=t ir=ɚ k=k	b=b u=ʌ l=l t=t ar=ɚ k=k
+3619896	ed	wik·ed	wick·ed	wik·ed	w=w i=ɪ ck=k	w=w i=ɪ k=k
+3622320	ing	mack·ing	mach·ing	mack·ing	m=m a=æ ch=k	m=m a=æ ck=k
+3622949	er	mick·er	mik·er	mick·er	m=m i=ɪ k=k	m=m i=ɪ c=k
+3623450	ed	tick·ed	tych·ed	tick·ed	t=t y=ɪ ch=k	t=t i=ɪ c=k
+3623607	ed	sechick·ed	sickick·ed	sechick·ed	s=s i=ɪ ck=k i=ɪ ck=k	s=s e=ɪ ch=k i=ɪ ck=k
+3623862	ing	un·handork·ing	un·handurk·ing	un·handork·ing	h=h a=ɑ n=n d=d ur=ɚ k=k	h=h a=ɑ n=n d=d or=ɚ k=k
+3625896	ed	obatilak·ed	obatilack·ed	obatilak·ed	o=əʊ b=b a=ə t=t i=ɪ l=l a=æ ck=k	o=əʊ b=b a=ə t=t i=ɪ l=l a=æ k=k
+3627916	ed	stastirk·ed	stastaurk·ed	stastirk·ed	s=s t=t a=æ s=s t=t aur=ɚ k=k	s=s t=t a=æ s=s t=t ir=ɚ k=k
+3628283	ed	whick·ed	wick·ed	whick·ed	w=w i=ɪ ck=k	wh=w i=ɪ c=k
+3628454	ed	sansterk·ed	sansturk·ed	sansterk·ed	s=s a=æ n=n s=s t=t ur=ɚ ke=k	s=s a=æ n=n s=s t=t er=ɚ k=k
+3628835	ed	deignenessick·ed	deignenesick·ed	deignenessick·ed	d=d eig=eɪ n=n e=ə n=n e=ɛ s=s i=ɪ ck=k	d=d eig=eɪ n=n e=ə n=n e=ɛ ss=s i=ɪ ck=k
+3629029	ed	pok·ed	pock·ed	pok·ed	p=p o=ɑ ck=k	p=p o=ɑ k=k
+3630086	ing	re·lutick·ing	re·lutik·ing	re·lutick·ing	l=l u=u t=t i=ɪ k=k	l=l u=u t=t i=ɪ c=k
+3631115	ing	ingick·ing	inick·ing	ingick·ing	i=ɪ n=ŋ i=ɪ ck=k	i=ɪ ng=ŋ i=ɪ c=k
+3631241	er	engick·er	endick·er	engick·er	e=ɛ n=n d=dʒ i=ɪ ck=k	e=ɛ n=n g=dʒ i=ɪ c=k
+3631768	ing	nick·ing	knick·ing	nick·ing	kn=n i=ɪ ck=k	n=n i=ɪ c=k
+3631802	ive	zestik·ive	zestiqu·ive	zestik·ive	z=z e=ɛ s=s t=t i=i: que=k	z=z e=ɛ s=s t=t i=i: k=k
+3632189	er	rentick·er	rentik·er	rentick·er	r=r e=ɛ n=n t=t i=ɪ k=k	r=r e=ɛ n=n t=t i=ɪ c=k
+3633178	ed	bickick·ed	bikick·ed	bickick·ed	b=b i=ɪ k=k i=ɪ ck=k	b=b i=ɪ ck=k i=ɪ c=k
+3633873	ing	re·fecksmack·ing	re·fecksmak·ing	re·fecksmack·ing	f=f e=ɛ ck=k s=s m=m a=æ ke=k	f=f e=ɛ ck=k s=s m=m a=æ ck=k
+3634256	ed	altheck·ed	altheak·ed	altheck·ed	a=ɔ l=l th=θ ea=i: k=k	a=ɔ l=l th=θ e=i: ck=k
+3634453	ed	joybick·ed	joybik·ed	joybick·ed	j=dʒ oy=ɔɪ b=b i=ɪ k=k	j=dʒ oy=ɔɪ b=b i=ɪ c=k
+3634515	er	hamick·er	hammick·er	hamick·er	h=h a=æ mm=m i=ɪ ck=k	h=h a=æ m=m i=ɪ c=k
+3635228	ed	manik·ed	manick·ed	manik·ed	m=m a=æ n=n i=ɪ ck=k	m=m a=æ n=n i=ɪ k=k
+3635445	ed	gick·ed	guick·ed	gick·ed	gu=g i=ɪ ck=k	g=g i=ɪ c=k
+3635565	ing	nick·ing	knick·ing	nick·ing	kn=n i=ɪ ck=k	n=n i=ɪ c=k
+3637439	ed	allummeak·ed	allummiek·ed	allummeak·ed	a=ə ll=l u=ʊ mm=m ie=i: k=k	a=ə ll=l u=ʊ mm=m ea=i: k=k
+3638357	er	minstork·er	minstark·er	minstork·er	m=m i=ɪ n=n s=s t=t ar=ɚ k=k	m=m i=ɪ n=n s=s t=t or=ɚ k=k
+3638364	ing	sonnick·ing	sonnik·ing	sonnick·ing	s=s o=ə nn=n i=ɪ k=k	s=s o=ə nn=n i=ɪ c=k
+3638439	ed	shogiqu·ed	showgeek·ed	shogiqu·ed	sh=ʃ ow=əʊ g=g ee=i: k=k	sh=ʃ o=əʊ g=g i=i: que=k
+3639328	ing	spotteek·ing	spoteak·ing	spotteek·ing	s=s p=p o=ɑ t=t ea=i: k=k	s=s p=p o=ɑ tt=t ee=i: k=k
+3641546	ed	mick·ed	mik·ed	mick·ed	m=m i=ɪ k=k	m=m i=ɪ c=k
+3642804	ed	aughterkimick·ed	aughterkimik·ed	aughterkimick·ed	augh=ɔ t=t er=ɚ k=k i=ɪ m=m i=ɪ k=k	augh=ɔ t=t er=ɚ k=k i=ɪ m=m i=ɪ c=k
+3643127	ing	elempanick·ing	elempanik·ing	elempanick·ing	e=ɪ l=l e=ə m=m p=p a=ə n=n i=ɪ k=k	e=ɪ l=l e=ə m=m p=p a=ə n=n i=ɪ c=k
+3643539	ing	pesick·ing	pisick·ing	pesick·ing	p=p i=ɪ s=z i=ɪ ck=k	p=p e=ɪ s=z i=ɪ c=k
+3644628	ed	whick·ed	wick·ed	whick·ed	w=w i=ɪ ck=k	wh=w i=ɪ c=k
+3644757	er	dis·nick·er	dis·knick·er	dis·nick·er	kn=n i=ɪ ck=k	n=n i=ɪ c=k
+3644834	ed	culistick·ed	culistik·ed	culistick·ed	c=k u=ʌ l=l i=ɪ s=s t=t i=ɪ k=k	c=k u=ʌ l=l i=ɪ s=s t=t i=ɪ c=k
+3645815	er	airamick·er	airamik·er	airamick·er	ai=ɛ r=r a=æ m=m i=ɪ k=k	ai=ɛ r=r a=æ m=m i=ɪ c=k
+3645920	ed	crubbitik·ed	crubbitiqu·ed	crubbitik·ed	c=k r=r u=ʌ bb=b i=ɪ t=t i=i: que=k	c=k r=r u=ʌ bb=b i=ɪ t=t i=i: k=k
+3647215	ing	numbatock·ing	numbbotalk·ing	numbatock·ing	n=n u=ʌ m=m bb=b o=ə t=t a=ɔ lk=k	n=n u=ʌ m=m b=b a=ə t=t o=ɔ c=k
+3648962	ing	kitterk·ing	kittork·ing	kitterk·ing	k=k i=ɪ tt=t or=ɚ k=k	k=k i=ɪ tt=t er=ɚ k=k
+3649193	ed	dis·fack·ed	dis·fak·ed	dis·fack·ed	f=f a=æ k=k	f=f a=æ c=k
+3649672	ed	ammaphick·ed	ammaffick·ed	ammaphick·ed	a=æ mm=m a=æ ff=f i=ɪ ck=k	a=æ mm=m a=æ ph=f i=ɪ c=k
+3650095	est	chick·est	shick·est	chick·est	sh=ʃ i=ɪ ck=k	ch=ʃ i=ɪ c=k
+3650524	ing	messbick·ing	messbik·ing	messbick·ing	m=m e=ɛ ss=s b=b i=ɪ k=k	m=m e=ɛ ss=s b=b i=ɪ c=k
+3650590	ing	re·fek·ing	re·feek·ing	re·fek·ing	f=f ee=i: k=k	f=f e=i: k=k
+3651861	ing	mick·ing	mik·ing	mick·ing	m=m i=ɪ k=k	m=m i=ɪ c=k
+3652427	ing	parik·ing	pariek·ing	parik·ing	p=p a=ɛ r=r ie=i: k=k	p=p a=ɛ r=r i=i: k=k
+3652693	ing	exegick·ing	echedick·ing	exegick·ing	e=ɪ ch=k e=ɛ d=dʒ i=ɪ ck=k	e=ɪ x=k e=ɛ g=dʒ i=ɪ c=k
+3653116	ed	eschick·ed	eskick·ed	eschick·ed	e=ɪ s=s k=k i=ɪ ck=k	e=ɪ s=s ch=k i=ɪ c=k
+3653621	er	dixtick·er	dixtik·er	dixtick·er	d=d i=ɪ x=k+s t=t i=ɪ k=k	d=d i=ɪ x=k+s t=t i=ɪ c=k

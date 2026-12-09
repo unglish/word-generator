@@ -1,0 +1,84 @@
+{
+  "words": 50000,
+  "suffixed": 24886,
+  "tally": {
+    "hard-c:inside-root": 53,
+    "hard-c:inside-root:group=cc": 31,
+    "out-of-scope:bare-root-final-c": 704,
+    "out-of-scope:soft-g-before-a-o-u": 35,
+    "hard-c:at-join": 77,
+    "soft-c:before-a-o-u": 15,
+    "soft-c:before-a-o-u:root:sc": 5,
+    "hard-c:inside-root:group=c": 21,
+    "soft-c:before-a-o-u:root:c": 10,
+    "hard-c:inside-root:group=tsc": 1
+  },
+  "examples": {
+    "hard-c:inside-root": [
+      "3604292 thacceed·s",
+      "3606937 occeterd·s",
+      "3607732 excemple",
+      "3608664 recessiont·s",
+      "3610531 occert·s"
+    ],
+    "hard-c:inside-root:group=cc": [
+      "3604292 thacceed·s",
+      "3606937 occeterd·s",
+      "3610531 occert·s",
+      "3614864 over·huccen·ly",
+      "3615902 accit"
+    ],
+    "out-of-scope:bare-root-final-c": [
+      "3604320 resstic",
+      "3604332 ac",
+      "3604663 hanasic",
+      "3604723 blooshedic",
+      "3604766 hagic"
+    ],
+    "out-of-scope:soft-g-before-a-o-u": [
+      "3605175 elogakeepid",
+      "3606144 ussidgego",
+      "3608217 hygabserse",
+      "3608697 itchregorum",
+      "3610041 oiteregorch"
+    ],
+    "hard-c:at-join": [
+      "3606274 ejutorc·ed",
+      "3606345 heavac·ing",
+      "3606836 enomic·ive",
+      "3607309 staterc·er",
+      "3607539 dec·ed"
+    ],
+    "soft-c:before-a-o-u": [
+      "3607439 insuscansig",
+      "3608565 faucop·ous",
+      "3610558 praratica·s",
+      "3612561 pacarmar",
+      "3612845 in·splicajoy·s"
+    ],
+    "soft-c:before-a-o-u:root:sc": [
+      "3607439 insuscansig",
+      "3614298 oscord·er",
+      "3616793 berfascuming",
+      "3630003 re·revoscor",
+      "3645165 un·boscust·s"
+    ],
+    "hard-c:inside-root:group=c": [
+      "3607732 excemple",
+      "3608664 recessiont·s",
+      "3610892 acepoders",
+      "3611696 cossidecen",
+      "3616453 rearametercisa"
+    ],
+    "soft-c:before-a-o-u:root:c": [
+      "3608565 faucop·ous",
+      "3610558 praratica·s",
+      "3612561 pacarmar",
+      "3612845 in·splicajoy·s",
+      "3623170 accool·ing"
+    ],
+    "hard-c:inside-root:group=tsc": [
+      "3613684 ostscift·ing"
+    ]
+  }
+}

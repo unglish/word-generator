@@ -1,0 +1,24 @@
+{
+  "words": 50000,
+  "suffixed": 24886,
+  "tally": {
+    "out-of-scope:bare-root-final-c": 705,
+    "out-of-scope:soft-g-before-a-o-u": 35
+  },
+  "examples": {
+    "out-of-scope:bare-root-final-c": [
+      "3604320 resstic",
+      "3604332 ac",
+      "3604663 hanasic",
+      "3604723 blooshedic",
+      "3604766 hagic"
+    ],
+    "out-of-scope:soft-g-before-a-o-u": [
+      "3605175 elogakeepid",
+      "3606144 ussidgego",
+      "3608217 hygabserse",
+      "3608697 itchregorum",
+      "3610041 oiteregorch"
+    ]
+  }
+}

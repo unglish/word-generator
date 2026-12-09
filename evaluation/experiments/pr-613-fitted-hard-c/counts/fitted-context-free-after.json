@@ -1,0 +1,85 @@
+{
+  "words": 50000,
+  "suffixed": 24886,
+  "tally": {
+    "soft-c:before-a-o-u": 289,
+    "soft-c:before-a-o-u:root:c": 271,
+    "hard-c:inside-root": 1464,
+    "hard-c:inside-root:group=c": 1436,
+    "out-of-scope:bare-root-final-c": 921,
+    "out-of-scope:soft-g-before-a-o-u": 387,
+    "hard-c:inside-root:group=tsc": 2,
+    "soft-c:before-a-o-u:root:sc": 13,
+    "hard-c:inside-root:group=cc": 26,
+    "soft-c:before-a-o-u:join:c": 5
+  },
+  "examples": {
+    "soft-c:before-a-o-u": [
+      "3604060 teecune",
+      "3604152 sperdca",
+      "3604501 cufurt",
+      "3604509 congue",
+      "3604553 sstitotycoag"
+    ],
+    "soft-c:before-a-o-u:root:c": [
+      "3604060 teecune",
+      "3604152 sperdca",
+      "3604501 cufurt",
+      "3604509 congue",
+      "3604553 sstitotycoag"
+    ],
+    "hard-c:inside-root": [
+      "3604066 vicist",
+      "3604073 cetian·able",
+      "3604090 ancicalinunulal",
+      "3604199 cownci",
+      "3604213 cid·ing"
+    ],
+    "hard-c:inside-root:group=c": [
+      "3604066 vicist",
+      "3604073 cetian·able",
+      "3604090 ancicalinunulal",
+      "3604199 cownci",
+      "3604213 cid·ing"
+    ],
+    "out-of-scope:bare-root-final-c": [
+      "3604190 purveihac",
+      "3604320 repstoc",
+      "3604332 ac",
+      "3604564 concicc",
+      "3604663 honasyc"
+    ],
+    "out-of-scope:soft-g-before-a-o-u": [
+      "3604200 dubgormbrle",
+      "3604220 abagabss",
+      "3604340 guneardeant·s",
+      "3604780 gurt·ful",
+      "3604855 gunnsevit·s"
+    ],
+    "hard-c:inside-root:group=tsc": [
+      "3604853 tscyti",
+      "3652209 raneetscyzic"
+    ],
+    "soft-c:before-a-o-u:root:sc": [
+      "3605012 in·scarell·ing",
+      "3613661 scorland·ed",
+      "3616892 scaec·s",
+      "3618370 sisascadittt",
+      "3622148 plascaibo"
+    ],
+    "hard-c:inside-root:group=cc": [
+      "3605583 hanuccit",
+      "3607428 voccerd",
+      "3610844 inadiccyl·s",
+      "3613788 siccilid",
+      "3614151 ccett·ing"
+    ],
+    "soft-c:before-a-o-u:join:c": [
+      "3616300 findorc·al",
+      "3633233 ornterapc·al",
+      "3637301 bloclyc·al",
+      "3638963 strac·able",
+      "3643760 guterc·al"
+    ]
+  }
+}
