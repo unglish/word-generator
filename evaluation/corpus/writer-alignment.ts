@@ -18,21 +18,35 @@
  *   allowed wherever an unstressed nucleus is followed by a coda sound of the
  *   same syllable, which covers CMU's syllabic consonants and some other rimes.
  *
- * The model spells sounds with letters, as a writer does:
- * P(letters | sounds) = Σ over alignments Π share(kind) × P(letters | sounds of the pair).
- * A `swap` takes share(group)² and the product of its two one-letter groups.
+ * The weight of an alignment is a product of three learned terms:
+ *
+ * - P(letters | sounds) for each pair, as a writer spells sounds. A `swap`
+ *   takes the product of its two one-letter groups.
+ * - The span probability of the two sounds where each pair starts: the share
+ *   of chunks starting at sound a, followed by sound b, that are one letter for
+ *   both. A group or swap half takes one minus it. /j u/ is mostly one letter,
+ *   /u tʃ/ almost never, so `u` keeps both sounds of /j u/ in `future`.
+ * - The boundary probability of every gap between two adjacent letters: the
+ *   share of gaps between letters x and y that fall between two pairs. A gap
+ *   inside a pair takes one minus it. `ll` and `ey` are mostly one group in
+ *   other roots, so `ball` keeps `ll` and `honey` keeps `ey`.
+ *
+ * The boundary term counts the letters a second time, so the weight is a
+ * score, not a probability; the fit re-estimates each term from expected counts
+ * all the same.
  *
  * Fitting runs in two stages from a fixed start, for a fixed number of
  * iterations each. Stage 1 fits `group` and `swap` pairs only, starting with
- * every pair at weight 1, so each alignment of a root starts equally likely.
- * Roots that need a `span` pair take no part in stage 1. Stage 2 adds `span`
- * pairs at a small weight and refits on every root. Fitting `span` pairs from
- * the start lets a rare sound sequence take a single letter at no cost, as
- * `p` for /s aɪ/ in psychology. The best alignment of each root is then
- * decoded; on an exact tie the first candidate in a fixed order wins.
+ * every pair at weight 1 and every boundary probability at 1/2, so each
+ * alignment of a root starts equally likely. Roots that need a `span` pair take
+ * no part in stage 1. Stage 2 adds `span` pairs at a small weight and refits on
+ * every root. Fitting `span` pairs from the start lets a rare sound sequence
+ * take a single letter at no cost, as `p` for /s aɪ/ in psychology. The best
+ * alignment of each root is then decoded; on an exact tie the first candidate
+ * in a fixed order wins.
  */
 
-export const ALIGNMENT_VERSION = "writer-alignment-v1";
+export const ALIGNMENT_VERSION = "writer-alignment-v2";
 
 export interface AlignmentLimits {
   /** Longest letter group for one sound. */
@@ -79,16 +93,20 @@ export interface Segment {
 export interface FitIteration {
   stage: 1 | 2;
   iteration: number;
-  /** Sum of log P(letters | sounds) over the roots that have an alignment. */
-  logLikelihood: number;
+  /** Sum of the log total weight over the roots that have an alignment. A score, not a likelihood. */
+  logScore: number;
   /** Roots with no alignment at this stage's pair kinds. */
   unaligned: number;
 }
 
 export interface AlignmentModel {
   limits: AlignmentLimits;
-  /** Final shares of `group` and `span` pairs. */
+  /** Expected shares of `group` and `span` chunks in the last iteration. */
   shares: { group: number; span: number };
+  /** Fitted span probability per adjacent sound pair, keyed `a b`. */
+  spanProbability: ReadonlyMap<string, number>;
+  /** Fitted boundary probability per adjacent letter pair, keyed `xy`. */
+  boundaryProbability: ReadonlyMap<string, number>;
   trace: FitIteration[];
   /** The best alignment, or null when none exists within the limits. */
   align(input: AlignmentInput): Segment[] | null;
@@ -98,6 +116,7 @@ const KINDS: readonly PairKind[] = ["group", "span", "swap"];
 const GROUP = 0;
 const SPAN = 1;
 const SWAP = 2;
+const NONE = -1;
 
 /** A swap may start at sound j: an unstressed nucleus with a coda sound of its syllable next. */
 export function swapMayStart(sounds: readonly AlignmentSound[], j: number): boolean {
@@ -105,6 +124,20 @@ export function swapMayStart(sounds: readonly AlignmentSound[], j: number): bool
   const second = sounds[j + 1];
   return first?.slot === "nucleus" && first.stress === "unstressed"
     && second?.slot === "coda" && second.syllable === first.syllable;
+}
+
+/** Numbers each distinct key in the order it is first seen. */
+class KeyIndex {
+  readonly ids = new Map<string, number>();
+
+  id(key: string): number {
+    let id = this.ids.get(key);
+    if (id === undefined) {
+      id = this.ids.size;
+      this.ids.set(key, id);
+    }
+    return id;
+  }
 }
 
 class PairIndex {
@@ -124,6 +157,14 @@ class PairIndex {
   }
 }
 
+interface Indexes {
+  pairs: PairIndex;
+  /** Adjacent sound pairs, for the span probability. */
+  soundPairs: KeyIndex;
+  /** Adjacent letter pairs, for the boundary probability. */
+  letterPairs: KeyIndex;
+}
+
 /**
  * Every candidate pair of one root, grouped by the cell (letters used, sounds
  * used) it ends at. Cells are numbered i * (m + 1) + j. Within a cell the
@@ -139,14 +180,25 @@ interface Lattice {
   sounds: Int32Array;
   kind: Int8Array;
   pair: Int32Array;
-  /** The second one-letter group of a swap, or -1. */
+  /** The second one-letter group of a swap, or NONE. */
   second: Int32Array;
+  /** The sound pair at the edge's first sound, or NONE at the last sound. */
+  start: Int32Array;
+  /** For a swap, the sound pair at its second sound, or NONE. */
+  secondStart: Int32Array;
+  /** The edge's last letter. */
+  letterEnd: Int32Array;
+  /** gap[g] is the letter pair before letter g, for g in 1 .. n - 1. */
+  gap: Int32Array;
 }
 
-function buildLattice(input: AlignmentInput, index: PairIndex, limits: AlignmentLimits): Lattice {
+function buildLattice(input: AlignmentInput, indexes: Indexes, limits: AlignmentLimits): Lattice {
   const { letters, sounds } = input;
   const n = letters.length;
   const m = sounds.length;
+  const soundPair = (j: number) => j + 1 < m ? indexes.soundPairs.id(`${sounds[j].sound} ${sounds[j + 1].sound}`) : NONE;
+  const pairId = (from: number, to: number, soundFrom: number, soundTo: number) =>
+    indexes.pairs.id(letters.slice(from, to), sounds.slice(soundFrom, soundTo));
   const edges: number[][] = [];
   const cellStart = new Int32Array((n + 1) * (m + 1) + 1);
   for (let i = 0; i <= n; i++) {
@@ -154,45 +206,68 @@ function buildLattice(input: AlignmentInput, index: PairIndex, limits: Alignment
       cellStart[i * (m + 1) + j] = edges.length;
       if (j === 0) continue;
       for (let a = 1; a <= Math.min(limits.maxLetters, i); a++) {
-        edges.push([a, 1, GROUP, index.id(letters.slice(i - a, i), sounds.slice(j - 1, j)), -1]);
+        edges.push([a, 1, GROUP, pairId(i - a, i, j - 1, j), NONE, soundPair(j - 1), NONE, i]);
       }
       if (i >= 1) {
         for (let b = 2; b <= Math.min(limits.maxSounds, j); b++) {
-          edges.push([1, b, SPAN, index.id(letters[i - 1], sounds.slice(j - b, j)), -1]);
+          edges.push([1, b, SPAN, pairId(i - 1, i, j - b, j), NONE, soundPair(j - b), NONE, i]);
         }
       }
       if (i >= 2 && j >= 2 && swapMayStart(sounds, j - 2)) {
-        edges.push([2, 2, SWAP, index.id(letters[i - 1], sounds.slice(j - 2, j - 1)), index.id(letters[i - 2], sounds.slice(j - 1, j))]);
+        edges.push([2, 2, SWAP, pairId(i - 1, i, j - 2, j - 1), pairId(i - 2, i - 1, j - 1, j), soundPair(j - 2), soundPair(j - 1), i]);
       }
     }
   }
   cellStart[(n + 1) * (m + 1)] = edges.length;
   const column = (k: number) => Int32Array.from(edges, edge => edge[k]);
+  const gap = new Int32Array(n).fill(NONE);
+  for (let g = 1; g < n; g++) gap[g] = indexes.letterPairs.id(letters.slice(g - 1, g + 1));
   return {
     n, m, cellStart,
     letters: column(0), sounds: column(1), kind: Int8Array.from(edges, edge => edge[2]), pair: column(3), second: column(4),
+    start: column(5), secondStart: column(6), letterEnd: column(7), gap,
   };
 }
 
 interface Parameters {
   /** P(letters | sounds) per pair id. */
   probability: Float64Array;
-  /** Share per kind: group, span, swap. A swap's share is group². */
-  share: [number, number, number];
+  /** Span probability per sound pair id. */
+  span: Float64Array;
+  /** Boundary probability per letter pair id. */
+  boundary: Float64Array;
 }
 
-/** A pair the fit never saw has weight 0. */
-function edgeWeight(lattice: Lattice, e: number, { probability, share }: Parameters): number {
+/** An unseen pair or sound pair has weight 0; an unseen letter pair is a boundary half the time. */
+function edgeWeight(lattice: Lattice, e: number, { probability, span, boundary }: Parameters): number {
   const kind = lattice.kind[e];
-  const weight = share[kind] * (probability[lattice.pair[e]] ?? 0);
-  return kind === SWAP ? weight * (probability[lattice.second[e]] ?? 0) : weight;
+  const spanAt = (soundPair: number) => soundPair === NONE ? 0 : span[soundPair] ?? 0;
+  const boundaryAt = (g: number) => boundary[lattice.gap[g]] ?? 0.5;
+  let weight = probability[lattice.pair[e]] ?? 0;
+  if (kind === SPAN) {
+    weight *= spanAt(lattice.start[e]);
+  } else {
+    weight *= 1 - spanAt(lattice.start[e]);
+    if (kind === SWAP) weight *= (probability[lattice.second[e]] ?? 0) * (1 - spanAt(lattice.secondStart[e]));
+  }
+  const end = lattice.letterEnd[e];
+  for (let g = end - lattice.letters[e] + 1; g < end; g++) weight *= 1 - boundaryAt(g);
+  if (end < lattice.n) weight *= boundaryAt(end);
+  return weight;
 }
+
+const ratio = (part: Float64Array, whole: Float64Array, empty: number) =>
+  part.map((value, k) => whole[k] === 0 ? empty : value / whole[k]);
 
 /** One EM iteration: expected counts under `parameters`, then the re-estimate. */
-function iterate(lattices: readonly Lattice[], index: PairIndex, parameters: Parameters) {
-  const counts = new Float64Array(index.soundKeys.length);
+function iterate(lattices: readonly Lattice[], indexes: Indexes, parameters: Parameters) {
+  const counts = new Float64Array(indexes.pairs.soundKeys.length);
   const kindCounts = [0, 0];
-  let logLikelihood = 0;
+  const spans = new Float64Array(indexes.soundPairs.ids.size);
+  const chunkStarts = new Float64Array(indexes.soundPairs.ids.size);
+  const boundaries = new Float64Array(indexes.letterPairs.ids.size);
+  const gaps = new Float64Array(indexes.letterPairs.ids.size);
+  let logScore = 0;
   let unaligned = 0;
   for (const lattice of lattices) {
     const { n, m, cellStart } = lattice;
@@ -214,7 +289,8 @@ function iterate(lattices: readonly Lattice[], index: PairIndex, parameters: Par
       unaligned++;
       continue;
     }
-    logLikelihood += Math.log(total);
+    logScore += Math.log(total);
+    for (let g = 1; g < n; g++) gaps[lattice.gap[g]]++;
     const backward = new Float64Array(cells);
     backward[cells - 1] = 1;
     for (let c = cells - 1; c > 0; c--) {
@@ -228,22 +304,33 @@ function iterate(lattices: readonly Lattice[], index: PairIndex, parameters: Par
       for (let e = cellStart[c]; e < cellStart[c + 1]; e++) {
         const posterior = forward[c - lattice.letters[e] * width - lattice.sounds[e]] * weights[e] * backward[c] / total;
         if (posterior === 0) continue;
+        const kind = lattice.kind[e];
         counts[lattice.pair[e]] += posterior;
-        if (lattice.kind[e] === SWAP) {
+        if (kind === SWAP) {
           counts[lattice.second[e]] += posterior;
           kindCounts[GROUP] += 2 * posterior;
+          if (lattice.secondStart[e] !== NONE) chunkStarts[lattice.secondStart[e]] += posterior;
         } else {
-          kindCounts[lattice.kind[e]] += posterior;
+          kindCounts[kind] += posterior;
         }
+        if (lattice.start[e] !== NONE) {
+          chunkStarts[lattice.start[e]] += posterior;
+          if (kind === SPAN) spans[lattice.start[e]] += posterior;
+        }
+        if (lattice.letterEnd[e] < n) boundaries[lattice.gap[lattice.letterEnd[e]]] += posterior;
       }
     }
   }
   const bySound = new Map<string, number>();
-  counts.forEach((count, id) => bySound.set(index.soundKeys[id], (bySound.get(index.soundKeys[id]) ?? 0) + count));
-  const probability = counts.map((count, id) => count === 0 ? 0 : count / bySound.get(index.soundKeys[id])!);
+  const { soundKeys } = indexes.pairs;
+  counts.forEach((count, id) => bySound.set(soundKeys[id], (bySound.get(soundKeys[id]) ?? 0) + count));
+  const probability = counts.map((count, id) => count === 0 ? 0 : count / bySound.get(soundKeys[id])!);
   const chunks = kindCounts[GROUP] + kindCounts[SPAN];
-  const group = kindCounts[GROUP] / chunks;
-  return { parameters: { probability, share: [group, kindCounts[SPAN] / chunks, group * group] } as Parameters, logLikelihood, unaligned };
+  return {
+    parameters: { probability, span: ratio(spans, chunkStarts, 0), boundary: ratio(boundaries, gaps, 0.5) } as Parameters,
+    shares: { group: kindCounts[GROUP] / chunks, span: kindCounts[SPAN] / chunks },
+    logScore, unaligned,
+  };
 }
 
 function decode(lattice: Lattice, parameters: Parameters): Segment[] | null {
@@ -276,33 +363,45 @@ function decode(lattice: Lattice, parameters: Parameters): Segment[] | null {
   return segments.reverse();
 }
 
+const tableOf = (index: KeyIndex, values: Float64Array) =>
+  new Map([...index.ids].map(([key, id]): [string, number] => [key, values[id]]));
+
 /** Fit the aligner on `inputs`. The same inputs in the same order give the same model. */
 export function fitAligner(inputs: readonly AlignmentInput[], limits: AlignmentLimits = ALIGNMENT_LIMITS): AlignmentModel {
-  const index = new PairIndex();
-  const lattices = inputs.map(input => buildLattice(input, index, limits));
+  const indexes: Indexes = { pairs: new PairIndex(), soundPairs: new KeyIndex(), letterPairs: new KeyIndex() };
+  const lattices = inputs.map(input => buildLattice(input, indexes, limits));
   const trace: FitIteration[] = [];
-  // Stage 1: every pair at weight 1, so each alignment of a root starts equally likely. No span pairs.
-  let parameters: Parameters = { probability: new Float64Array(index.soundKeys.length).fill(1), share: [1, 0, 1] };
+  // Stage 1: every pair at weight 1 and every boundary at 1/2, so each alignment of a root starts equally likely. No span pairs.
+  let parameters: Parameters = {
+    probability: new Float64Array(indexes.pairs.soundKeys.length).fill(1),
+    span: new Float64Array(indexes.soundPairs.ids.size),
+    boundary: new Float64Array(indexes.letterPairs.ids.size).fill(0.5),
+  };
+  let shares = { group: 1, span: 0 };
   const run = (stage: 1 | 2, iterations: number) => {
     for (let iteration = 1; iteration <= iterations; iteration++) {
-      const result = iterate(lattices, index, parameters);
+      const result = iterate(lattices, indexes, parameters);
       parameters = result.parameters;
-      trace.push({ stage, iteration, logLikelihood: result.logLikelihood, unaligned: result.unaligned });
+      shares = result.shares;
+      trace.push({ stage, iteration, logScore: result.logScore, unaligned: result.unaligned });
     }
   };
   run(1, limits.firstStageIterations);
-  // Stage 2: pairs stage 1 never used, and the span share, start at one over the number of sound tokens.
+  // Stage 2: pairs stage 1 never used, and every span probability, start at one over the number of sound tokens.
   const floor = 1 / inputs.reduce((sum, input) => sum + input.sounds.length, 0);
   parameters = {
     probability: parameters.probability.map(value => value || floor),
-    share: [parameters.share[GROUP], floor, parameters.share[SWAP]],
+    span: parameters.span.fill(floor),
+    boundary: parameters.boundary,
   };
   run(2, limits.secondStageIterations);
   const fitted = parameters;
   return {
     limits,
-    shares: { group: fitted.share[GROUP], span: fitted.share[SPAN] },
+    shares,
+    spanProbability: tableOf(indexes.soundPairs, fitted.span),
+    boundaryProbability: tableOf(indexes.letterPairs, fitted.boundary),
     trace,
-    align: input => decode(buildLattice(input, index, limits), fitted),
+    align: input => decode(buildLattice(input, indexes, limits), fitted),
   };
 }
