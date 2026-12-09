@@ -7,6 +7,9 @@
  * (`joint`), or a one-sound pair spells the first and the second follows
  * (`split`). Only sequences with at least one joint pair are kept, since the
  * others are always split.
+ *
+ * Every fit leaves out the roots CMU reads by their letters' names (see
+ * `isLeftOutOfFit`), so all three tables are fitted from the same roots.
  */
 import { ROOT_EDGE, type FittedPairBigramTable } from "../../src/core/writers/fitted-pair-bigram-data.js";
 import type { FittedPairTrigramTable } from "../../src/core/writers/fitted-pair-trigram-data.js";
@@ -18,6 +21,42 @@ export type WriterTableCounts = Pick<FittedWriterTable, "sounds" | "sequences">;
 const bump = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) ?? 0) + 1);
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 
+/** Each letter's English name, in the aligned corpus's sounds. */
+const LETTER_NAMES: Readonly<Record<string, readonly string[]>> = {
+  a: ["eɪ"], b: ["b", "i:"], c: ["s", "i:"], d: ["d", "i:"], e: ["i:"], f: ["ɛ", "f"], g: ["dʒ", "i:"],
+  h: ["eɪ", "tʃ"], i: ["aɪ"], j: ["dʒ", "eɪ"], k: ["k", "eɪ"], l: ["ɛ", "l"], m: ["ɛ", "m"], n: ["ɛ", "n"],
+  o: ["əʊ"], p: ["p", "i:"], q: ["k", "j", "u"], r: ["ɑ", "r"], s: ["ɛ", "s"], t: ["t", "i:"], u: ["j", "u"],
+  v: ["v", "i:"], w: ["d", "ʌ", "b", "ə", "l", "j", "u"], x: ["ɛ", "k", "s"], y: ["w", "aɪ"], z: ["z", "i:"],
+};
+
+/** Names the rule `isLeftOutOfFit` applies, for the tables' `source`. */
+export const LEFT_OUT_RULE = "letter-name-roots-v1";
+
+/** Whether every letter of the root is read by its name, in order, as CMU reads `r` /ɑ r/ and `ems` /i: ɛ m ɛ s/. */
+export function isReadByLetterNames(root: AlignedRoot): boolean {
+  const sounds = root.pairs.flatMap(pair => pair.sounds.map(({ sound }) => sound));
+  let at = 0;
+  for (const letter of root.spelling) {
+    const name = LETTER_NAMES[letter];
+    if (!name || name.some((sound, k) => sounds[at + k] !== sound)) return false;
+    at += name.length;
+  }
+  return at === sounds.length;
+}
+
+/** Whether a spelling has no vowel letter, as the abbreviations `nth` and `ms` have. */
+export const hasNoVowelLetter = (spelling: string): boolean => !/[aeiouy]/.test(spelling);
+
+/**
+ * Whether the fit leaves a root out. CMU lists letters and spelled-out
+ * abbreviations as words; fitted from them, a pair writer learns `r` for
+ * /ɑ r/ and spells a whole root that way.
+ */
+export const isLeftOutOfFit = (root: AlignedRoot): boolean =>
+  isReadByLetterNames(root) || hasNoVowelLetter(root.spelling);
+
+const fitted = (roots: Iterable<AlignedRoot>): AlignedRoot[] => [...roots].filter(root => !isLeftOutOfFit(root));
+
 /** Most frequent first, ties by letters. */
 const ranked = (counts: ReadonlyMap<string, number>): LetterCounts =>
   Object.fromEntries([...counts].sort(([a, x], [b, y]) => y - x || compare(a, b)));
@@ -26,7 +65,7 @@ export function fitWriterTable(roots: Iterable<AlignedRoot>): WriterTableCounts 
   const sounds = new Map<string, Map<string, number>>();
   const joint = new Map<string, Map<string, number>>();
   const split = new Map<string, number>();
-  for (const { pairs } of roots) {
+  for (const { pairs } of fitted(roots)) {
     pairs.forEach((pair, index) => {
       const [first, second] = pair.sounds;
       if (second) {
@@ -61,7 +100,7 @@ export type PairBigramCounts = Pick<FittedPairBigramTable, "pairs" | "follows">;
 export function fitPairBigramTable(roots: Iterable<AlignedRoot>): PairBigramCounts {
   const chains: string[][] = [];
   const frequency = new Map<string, number>();
-  for (const { pairs } of roots) {
+  for (const { pairs } of fitted(roots)) {
     const chain = pairs.map(pair => [pair.letters, ...pair.sounds.map(({ sound }) => sound)].join(" "));
     for (const key of chain) bump(frequency, key);
     chains.push(chain);
@@ -87,7 +126,7 @@ export type PairTrigramCounts = Pick<FittedPairTrigramTable, "pairCount" | "hist
 export function fitPairTrigramTable(roots: Iterable<AlignedRoot>, pairs: readonly string[]): PairTrigramCounts {
   const index = new Map(pairs.map((key, i) => [key, i]));
   const follows = new Map<number, Map<number, number>>();
-  for (const { pairs: chain } of roots) {
+  for (const { pairs: chain } of fitted(roots)) {
     const ids = [ROOT_EDGE, ...chain.map(pair => index.get([pair.letters, ...pair.sounds.map(({ sound }) => sound)].join(" "))!), ROOT_EDGE];
     for (let k = 2; k < ids.length; k++) {
       const history = ids[k - 2] * pairs.length + ids[k - 1];

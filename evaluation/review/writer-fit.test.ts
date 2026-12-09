@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { AlignedPair, AlignedRoot, AlignedSound } from "../corpus/writer-alignment-corpus.js";
-import { fitPairBigramTable, fitPairTrigramTable, fitWriterTable } from "../corpus/writer-fit.js";
+import {
+  fitPairBigramTable, fitPairTrigramTable, fitWriterTable, hasNoVowelLetter, isLeftOutOfFit, isReadByLetterNames,
+} from "../corpus/writer-fit.js";
 
 /** `pairs` as `letters=sound`, one pair per space, with `+` joining the two sounds of a pair. */
 function root(spelling: string, pairs: string): AlignedRoot {
@@ -98,5 +100,37 @@ describe("pair trigram table (#604 W4)", () => {
     });
     // Every pair after a root's first is counted once, and each root ends once.
     expect(follows.flat().filter((_, k) => k % 2).reduce((sum, count) => sum + count, 0)).toBe(9 - 3 + 3);
+  });
+});
+
+describe("roots left out of the fit (#604 W4)", () => {
+  // CMU's readings of the letter `r`, the abbreviation `ems` and `nth`, and of real words.
+  const letterR = root("r", "r=ɑ+r");
+  const ems = root("ems", "e=i:+ɛ m=m s=ɛ+s");
+  const nth = root("nth", "n=ɛ+n th=θ");
+  const article = root("a", "a=ə");
+  const ear = root("ear", "ea=ɪ r=r");
+  const bee = root("bee", "b=b ee=i:");
+
+  it("finds roots whose every letter is read by its name, in order", () => {
+    expect([letterR, ems, root("baa", "b=b+i: a=eɪ a=eɪ"), root("w", "w=d+ʌ+b+ə+l+j+u")]
+      .map(isReadByLetterNames)).toEqual([true, true, true, true]);
+    // `a` read /ə/ is the article, not the letter; `bee` reads only its first letter by name.
+    expect([article, bee, ear, nth].map(isReadByLetterNames)).toEqual([false, false, false, false]);
+  });
+
+  it("finds spellings with no vowel letter", () => {
+    expect(["nth", "ms", "r", "ls"].map(hasNoVowelLetter)).toEqual([true, true, true, true]);
+    expect(["a", "my", "ems", "rhythm"].map(hasNoVowelLetter)).toEqual([false, false, false, false]);
+  });
+
+  it("leaves out the same roots from all three tables", () => {
+    const kept = [root("ox", "o=ɑ x=k+s"), article];
+    const left = [letterR, ems, nth];
+    expect([...kept, ...left].map(isLeftOutOfFit)).toEqual([false, false, true, true, true]);
+    expect(fitWriterTable([...kept, ...left])).toEqual(fitWriterTable(kept));
+    const bigram = fitPairBigramTable([...left, ...kept]);
+    expect(bigram).toEqual(fitPairBigramTable(kept));
+    expect(fitPairTrigramTable([...left, ...kept], bigram.pairs)).toEqual(fitPairTrigramTable(kept, bigram.pairs));
   });
 });
