@@ -154,7 +154,9 @@ word rules that edit the letters after selection (`ks-to-x`). A fitted writer ne
 a unit that owns several phones or the same edit route. `SpellingUnit` already
 carries a `phoneIds` list, but `appendChoice` writes one id to it, and the
 medial onset doubler reads a unit's single `choiceId`. W3 decides the
-alignment's unit, and the choice lands here.
+alignment's unit, and the choice lands here. The [context-free control](fitted-writer.md#the-control-writer)
+puts a two-sound group on the first phone and an empty unit on the second, and
+its config switches off both stages above.
 
 ## The interface against three writers
 
