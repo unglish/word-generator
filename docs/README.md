@@ -39,7 +39,8 @@ This directory contains design notes, diagnostics workflows, and tuning docs.
 - [`cmu-writer-alignment.md`](./cmu-writer-alignment.md): aligns audited CMU
   roots' sounds with their letters, the corpus fitted writers learn from.
 - [`fitted-writer.md`](./fitted-writer.md): the fitted writer tables, the
-  context-free control and the pair bigram and pair trigram writers.
+  context-free control, the pair bigram and pair trigram writers, and the
+  read-back writers that wrap them.
 - [`e2-vowel-neighbor-fitting.md`](./e2-vowel-neighbor-fitting.md): E2 fitting tool,
   experimental vowel-neighbor / ER→ɚ assumption, and estimation arms.
 - [`e3-engine-bakeoff.md`](./e3-engine-bakeoff.md): English’s default root engine

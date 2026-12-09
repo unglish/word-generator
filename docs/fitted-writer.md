@@ -6,7 +6,10 @@ context-free control, `fitted-context-free`, a baseline that later fitted
 writers must beat. The second is the [pair bigram](#the-pair-bigram-writer),
 `fitted-pair-bigram`, the first that reads context. The third is the
 [pair trigram](#the-pair-trigram-writer), `fitted-pair-trigram`, which reads
-two pairs back. None is the default.
+two pairs back. The [read-back writers](#the-read-back-writers),
+`fitted-pair-bigram-read-back` and `fitted-pair-trigram-read-back`, read each
+drawn spelling back and redraw one that reads as other sounds. None is the
+default.
 
 ## Regenerate the tables
 
@@ -15,10 +18,11 @@ npm run fit:writer-tables -- --source "$CMU_SOURCE" --phase-one "$ROOT_JSON"
 ```
 
 The inputs are the ones the aligner takes. The command runs the aligner once
-and overwrites the three tables in `src/core/writers/data/`:
+and overwrites the four tables in `src/core/writers/data/`:
 `fitted-writer-v1.json` for the control, `fitted-pair-bigram-v1.json` for the
-pair bigram and `fitted-pair-trigram-v1.json` for the pair trigram
-(`--out-dir` writes them elsewhere). Two runs on the same commit give
+pair bigram, `fitted-pair-trigram-v1.json` for the pair trigram and
+`fitted-read-back-v1.json` for the read-back reader (`--out-dir` writes them
+elsewhere). Two runs on the same commit give
 byte-identical tables. Rerun it whenever the aligner changes.
 
 Each table records where it came from in `source`: the aligner version, the
@@ -120,6 +124,48 @@ two-pair sum only for histories the table has. Two-sound pairs, the fallback
 and the trace are as in the bigram. Each draw takes one number from
 `input.rand`.
 
+## The read-back writers
+
+The pair writers' commonest remaining error is a spelling that reads as other
+sounds: `herd` for /hi:rd/, `vork` for stressed /vɚk/, `contile` for
+/ˈkɑn.tʃəl/. `src/core/writers/fitted-read-back.ts` wraps the pair chain, at
+either order, and reads each draw back before keeping it.
+
+**The reader.** `src/core/writers/read-back.ts` reads the pair chain the
+other way. Its table, `src/core/writers/data/fitted-read-back-v1.json`, is the
+pair chain at order 3 fitted on the aligned roots with every vowel keyed by
+its syllable's stress: `a æ~p`, `er ɚ~u` (`p` primary, `s` secondary, `u`
+unstressed). The score of a spelling is P(sounds | letters, stresses): the
+chain's weight over every split of the letters into pairs that gives the
+intended sounds, over its weight over every split and reading of the letters
+whose vowels carry the intended stresses in order. Knowing the stress is what
+lets it tell `or` for /ɚ/ in unstressed `doctor` from `or` in stressed `vork`,
+and final unstressed `y` for /i:/ from stressed `y` in `grym`. Each unit of
+the likeliest split that gives the intended sounds has a share: the part of
+all readings' weight that reads those letters, there, as that pair. The unit
+with the lowest share is the weakest.
+
+**The threshold.** A spelling is flagged when its score is below the 5th
+percentile of the dictionary's own spellings read back, kept per vowel count
+(1, 2, 3, 4 or more). The fit command computes it with each root read by a
+reader fitted without the root's scorer fold, and stores it in the table.
+
+**The writer.** It draws a whole root from the chain and reads it back. A
+flagged draw is redrawn, up to 8 draws (`READ_BACK_DRAWS`). It keeps the first
+draw that is not flagged; when all 8 are flagged it keeps the one that read
+back best, the earliest on a tie. Each draw takes its numbers from
+`input.rand`, so a first draw that reads back is exactly the pair writer's
+spelling. Redrawing keeps the chain's own spread over the spellings that read
+back, rather than always taking the likeliest reading. With `trace: true`,
+`trace.readBack` lists every draw with its letters, score, flag and weakest
+unit, the threshold, and which draw was kept; `graphemeSelections` holds the
+kept draw's choices only.
+
+The reader shares the aligner's letter groups with the writers it judges, and
+a CMU spelling is never a misreading to it: `ar` for unstressed /ɚ/
+(*particular*) and `a` for /ɛ/ before /r/ (*Larry*) pass. Lexical exceptions
+such as *pretty*, *busy* and *sergeant* fall below the threshold.
+
 ## Config
 
 The tables already hold doubling and common-word spellings, so a fitted writer
@@ -129,7 +175,8 @@ runs without the two pipeline stages that would add them a second time:
 const doubling = { ...englishConfig.doubling };
 delete doubling.medialOnset;
 const config = { ...englishConfig, writer: "fitted-context-free", gapSpellings: [], doubling };
-// or writer: "fitted-pair-bigram" or "fitted-pair-trigram"
+// or writer: "fitted-pair-bigram", "fitted-pair-trigram",
+// "fitted-pair-bigram-read-back" or "fitted-pair-trigram-read-back"
 ```
 
 `writtenFormConstraints` and `syllableStructure.letterLengthTargets` stay as
@@ -138,8 +185,8 @@ roots are still chosen by written length.
 
 ## Score
 
-`npm run score:writer-real-words -- … --writer fitted-context-free` (or
-`fitted-pair-bigram`, `fitted-pair-trigram`) scores it on the same roots as
+`npm run score:writer-real-words -- … --writer fitted-context-free` (or any
+fitted writer id) scores it on the same roots as
 `legacy`. The tables are fitted on every fold, so these numbers are in sample:
 a root's own spelling is in the table that spells it. The more context a
 writer reads, the more it memorises, so in-sample numbers flatter the pair
