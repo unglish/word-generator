@@ -1,8 +1,8 @@
 # Writer alignment
 
 W3 in [#604](https://github.com/unglish/word-generator/issues/604) lines up
-each audited root's sounds with its letters and counts which letter groups
-spell which sounds. W4 fits candidate writers from its output.
+each audited root's sounds with its letters. W4 fits candidate writers from
+its output.
 
 ## Run
 
@@ -13,11 +13,9 @@ npm run align:writer-roots -- \
 
 The inputs are the ones the [writer real-word score](cmu-writer-real-word-score.md)
 takes, loaded and checked by the same code (`evaluation/corpus/writer-roots.ts`).
-The output directory must not exist. The tool writes three files into it:
+The output directory must not exist. The tool writes two files into it:
 
-- `aligned.jsonl`, the aligned corpus, one root per line. This is the main
-  output: W4 refits from it.
-- `counts.json`, letter-group counts by sound, kept per fold.
+- `aligned.jsonl`, the aligned corpus, one root per line. W4 fits from it.
 - `report.md`, coverage, the aligner's fit and the checks below.
 
 Two runs on the same commit give byte-identical files. Keep them out of the
@@ -44,14 +42,6 @@ Each line is one aligned root, in population order:
 - `slots` gives `onset`, `nucleus` or `coda` for each sound. A later sound sits
   in the next syllable when its slot is `onset` and the slot before it is not,
   as in `x`=/k s/ in `taxi`.
-
-## Count tables
-
-`counts.json` holds `contextFree[sounds][letters]` and
-`byContext[sounds][context][letters]`. Sounds are joined with a space. The
-context is `slots|stress|edge`, as in `nucleus+coda|unstressed|final`. Each
-count is an array with one entry per fold, so a fit that holds out fold k
-uses the sum minus entry k. Keys are sorted.
 
 ## Aligner
 

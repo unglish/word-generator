@@ -1,9 +1,9 @@
 /**
- * Align each audited root's sounds with its letters and count letter groups (#604 W3).
+ * Align each audited root's sounds with its letters (#604 W3).
  *
  *   npm run align:writer-roots -- --source PINNED_CMU --phase-one PINNED_PHASE_ONE.json --out NEW_DIRECTORY
  *
- * Writes `aligned.jsonl`, `counts.json` and `report.md` into a new directory.
+ * Writes `aligned.jsonl` and `report.md` into a new directory.
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -18,7 +18,7 @@ import { CMU_ROOT_SYLLABIFICATION_V1 } from "./syllabified-reference.js";
 import { cmuLegacyEnglishAdapter } from "./variety-adapter.js";
 import { ALIGNMENT_LIMITS, ALIGNMENT_VERSION, fitAligner } from "./writer-alignment.js";
 import {
-  alignRoots, countTables, formatAlignedCorpus, formatAlignmentReport, hasAlignment, rootSounds,
+  alignRoots, formatAlignedCorpus, formatAlignmentReport, hasAlignment, rootSounds,
 } from "./writer-alignment-corpus.js";
 import { loadWriterRoots } from "./writer-roots.js";
 
@@ -55,6 +55,5 @@ const report = formatAlignmentReport({
 
 await mkdir(values.out);
 await writeFile(join(values.out, "aligned.jsonl"), formatAlignedCorpus(aligned), { flag: "wx" });
-await writeFile(join(values.out, "counts.json"), JSON.stringify(countTables(aligned)) + "\n", { flag: "wx" });
 await writeFile(join(values.out, "report.md"), report, { flag: "wx" });
 console.log(JSON.stringify({ out: values.out, aligned: aligned.length, unaligned: roots.unusable.length + unaligned.length }));

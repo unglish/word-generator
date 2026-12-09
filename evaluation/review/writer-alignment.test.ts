@@ -5,7 +5,7 @@ import { inferSyllables, onsetInventories } from "../corpus/syllabified-referenc
 import { mapCmuTokens } from "../corpus/variety-adapter.js";
 import { ALIGNMENT_LIMITS, fitAligner, swapMayStart } from "../corpus/writer-alignment.js";
 import {
-  alignRoots, CONTEXTS, countTables, formatAlignedCorpus, formatAlignmentReport, hasAlignment, majorityShare, rootSounds,
+  alignRoots, CONTEXTS, formatAlignedCorpus, formatAlignmentReport, hasAlignment, majorityShare, rootSounds,
   showRoot, type AlignedRoot, type VowelCase,
 } from "../corpus/writer-alignment-corpus.js";
 import type { WriterRoot } from "../corpus/writer-roots.js";
@@ -100,26 +100,6 @@ describe("alignment limits", () => {
     expect(hasAlignment(box, { maxLetters: 4, maxSounds: 1 })).toBe(false);
     expect(hasAlignment(bottle, { maxLetters: 1, maxSounds: 1 })).toBe(false);
     expect(hasAlignment(bottle, { maxLetters: 2, maxSounds: 1 })).toBe(true);
-  });
-});
-
-describe("count tables", () => {
-  const tables = countTables(aligned);
-
-  it("counts letter groups per fold, with and without context", () => {
-    const ck = tables.contextFree.k.ck;
-    expect(ck).toHaveLength(10);
-    expect(ck.reduce((a, b) => a + b, 0)).toBe(7);
-    expect(ck[foldOf("tack")]).toBeGreaterThan(0);
-    expect(tables.contextFree["ə l"]).toEqual({ le: expect.any(Array) });
-    expect(tables.byContext["ə l"]["nucleus+coda|unstressed|final"].le.reduce((a, b) => a + b, 0)).toBe(4);
-    const contexts = Object.values(tables.byContext.k).flatMap(letters => Object.values(letters));
-    expect(contexts.flat().reduce((a, b) => a + b, 0)).toBe(Object.values(tables.contextFree.k).flat().reduce((a, b) => a + b, 0));
-  });
-
-  it("writes keys in a fixed order", () => {
-    expect(Object.keys(tables.contextFree)).toEqual([...Object.keys(tables.contextFree)].sort());
-    expect(JSON.stringify(countTables([...aligned].reverse()))).toBe(JSON.stringify(tables));
   });
 });
 

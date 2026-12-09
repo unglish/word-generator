@@ -1,6 +1,6 @@
 import { FOLD_COUNT, foldOf } from "./real-word-score.js";
 import {
-  ALIGNMENT_VERSION, swapMayStart, type AlignmentInput, type AlignmentLimits, type AlignmentModel, type AlignmentSound,
+  swapMayStart, type AlignmentInput, type AlignmentLimits, type AlignmentModel, type AlignmentSound,
   type PairKind, type Slot, type StressLevel,
 } from "./writer-alignment.js";
 import type { WriterRoot } from "./writer-roots.js";
@@ -100,52 +100,8 @@ export function hasAlignment(input: AlignmentInput, limits: Pick<AlignmentLimits
 }
 
 export const soundKey = (sounds: readonly string[]) => sounds.join(" ");
-export const contextKey = (pair: AlignedPair) => `${pair.slots.join("+")}|${pair.stress}|${pair.edge}`;
-
-type FoldCounts = number[];
-/** Letter-group counts per fold. A fit that holds out fold k uses the sum minus entry k. */
-export interface CountTables {
-  version: string;
-  folds: number;
-  /** sounds → letters → counts per fold. */
-  contextFree: Record<string, Record<string, FoldCounts>>;
-  /** sounds → `slots|stress|edge` → letters → counts per fold. */
-  byContext: Record<string, Record<string, Record<string, FoldCounts>>>;
-}
 
 const byKey = <T>(entries: Iterable<[string, T]>) => [...entries].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
-
-const sortedRecord = <T, U>(map: ReadonlyMap<string, T>, convert: (value: T) => U): Record<string, U> =>
-  Object.fromEntries(byKey(map).map(([key, value]) => [key, convert(value)]));
-const same = <T>(value: T) => value;
-
-export function countTables(aligned: readonly AlignedRoot[]): CountTables {
-  const contextFree = new Map<string, Map<string, FoldCounts>>();
-  const byContext = new Map<string, Map<string, Map<string, FoldCounts>>>();
-  const bump = (map: Map<string, FoldCounts>, letters: string, fold: number) => {
-    let counts = map.get(letters);
-    if (!counts) map.set(letters, counts = new Array<number>(FOLD_COUNT).fill(0));
-    counts[fold]++;
-  };
-  const child = <V>(map: Map<string, V>, key: string, make: () => V) => {
-    let value = map.get(key);
-    if (value === undefined) map.set(key, value = make());
-    return value;
-  };
-  for (const { fold, pairs } of aligned) {
-    for (const pair of pairs) {
-      const sounds = soundKey(pair.sounds);
-      bump(child(contextFree, sounds, () => new Map()), pair.letters, fold);
-      bump(child(child(byContext, sounds, () => new Map()), contextKey(pair), () => new Map()), pair.letters, fold);
-    }
-  }
-  return {
-    version: ALIGNMENT_VERSION,
-    folds: FOLD_COUNT,
-    contextFree: sortedRecord(contextFree, letters => sortedRecord(letters, same)),
-    byContext: sortedRecord(byContext, contexts => sortedRecord(contexts, letters => sortedRecord(letters, same))),
-  };
-}
 
 /* ------------------------------------------------------------------ report */
 
