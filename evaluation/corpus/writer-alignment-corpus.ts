@@ -134,6 +134,8 @@ const pairTable = (rows: ReadonlyArray<[string, Tally]>) => ["| Pair | Kind | Pa
   })];
 
 export const CHECK_SOUNDS = ["k", "s", "ʃ", "i:", "eɪ", "ə", "ɪ", "t", "ɚ", "aɪ"] as const;
+/** Sound pairs whose span probability the report shows: one-letter spellings and two that should stay apart. */
+export const CHECK_SPANS = ["k s", "g z", "j u", "j ə", "u tʃ", "g j"] as const;
 /** Letter pairs whose boundary probability the report shows: doubled letters, digraphs and a silent-e group. */
 export const CHECK_GAPS = ["ll", "rr", "ea", "ey", "ee", "ne", "st", "sc"] as const;
 const fixed = (value: number | undefined) => value === undefined ? "–" : value.toFixed(3);
@@ -250,7 +252,8 @@ export function formatAlignmentReport(input: AlignmentReportInput): string {
     `With ${limits.maxSounds - 1} sound per letter, ${newlyUnaligned(tighterLimits.maxSounds)}. ` +
     "A larger limit only adds candidates that the fit has to rule out.",
     `- **Iterations.** ${limits.firstStageIterations} in stage 1 and ${limits.secondStageIterations} in stage 2, fixed.`,
-    `- **Final shares.** group ${model.shares.group.toFixed(5)}, span ${model.shares.span.toFixed(5)}; a swap takes group².`,
+    `- **Final shares.** Expected chunks: group ${model.shares.group.toFixed(5)}, span ${model.shares.span.toFixed(5)}; a swap counts as two groups.`,
+    `- **Span probability** of ${model.spanProbability.size} adjacent sound pairs: ${CHECK_SPANS.map(key => `/${key}/ ${fixed(model.spanProbability.get(key))}`).join(", ")}.`,
     `- **Boundary probability** of ${model.boundaryProbability.size} adjacent letter pairs: ${CHECK_GAPS.map(key => `\`${key}\` ${fixed(model.boundaryProbability.get(key))}`).join(", ")}.`,
     `- **Pairs.** ${pairTotal}: ${kinds.get("group") ?? 0} group, ${kinds.get("span") ?? 0} span, ${kinds.get("swap") ?? 0} swap.`,
     "", "| Stage | Iteration | Log score | Roots with no alignment |", "| ---: | ---: | ---: | ---: |",
