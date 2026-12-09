@@ -126,18 +126,44 @@ const UNSTRESSED_IC_TO_ICK: BoundaryTransform = {
   boundarySyllable: [{ stress: ["unstressed"], nucleus: { sounds: ["ɪ"] }, coda: { sounds: ["k"] } }],
 };
 
+/**
+ * A c for /k/ that ends the root as written, and that the two rules above
+ * left before e, i or y, would read /s/ (#604 W5). As the hard-c rule does
+ * inside a root, it becomes ck after a short single vowel letter (`frolic` +
+ * ing → `frolicking`, at any stress) and k otherwise (`miereac` + ed →
+ * `miereaked`). A c that an e followed in the root is the writer's to spell,
+ * so a dropped e blocks it. An `-ity` root's c has already become s.
+ */
+const HARD_C_TO_CK_BEFORE_SOFT: BoundaryTransform = {
+  name: "hard-c-to-ck-before-soft",
+  match: /(^|[^aeiou])[aeiou]c$/i,
+  replace: "$&k",
+  blockedBy: ["drop-silent-e", "merge-vowel-e"],
+  affixMatch: /^[eiy]/i,
+  boundarySyllable: [{ nucleus: { sounds: shortVowelsBeforeK }, coda: { sounds: ["k"] } }],
+};
+const HARD_C_TO_K_BEFORE_SOFT: BoundaryTransform = {
+  ...HARD_C_TO_CK_BEFORE_SOFT,
+  name: "hard-c-to-k-before-soft",
+  match: /c$/i,
+  replace: "k",
+  boundarySyllable: [{ coda: { sounds: ["k"] } }],
+};
+const HARD_C_BEFORE_SOFT: BoundaryTransform[] = [HARD_C_TO_CK_BEFORE_SOFT, HARD_C_TO_K_BEFORE_SOFT];
+
 /** Doubling-suffix joins (`-ing`, `-ed`, `-er`, `-est`, `-able`); /z/ after a stressed short vowel takes `zz` (#529). */
 const BT_DOUBLE: BoundaryTransform[] = [DOUBLE_CONSONANT, DOUBLE_VOICELESS_S, VOICED_S_TO_ZZ, HARD_C_TO_CK];
 /** Final e and doubling — used by i-initial `-ing` (keep final y). */
-const BT_E_DOUBLE: BoundaryTransform[] = [...FINAL_E, ...BT_DOUBLE, UNSTRESSED_IC_TO_ICK];
-/** Final e only — used by `-ive`, `-ity`, and `-ize`. */
-const BT_E: BoundaryTransform[] = FINAL_E;
-/** Final e then y→i — non-i Latinate suffixes. */
-const BT_Y_E: BoundaryTransform[] = [...FINAL_E, Y_TO_I];
+const BT_E_DOUBLE: BoundaryTransform[] = [...FINAL_E, ...BT_DOUBLE, UNSTRESSED_IC_TO_ICK, ...HARD_C_BEFORE_SOFT];
+/** Final e, then hard c: `-ive`, `-ity` and `-ize`. */
+const BT_E: BoundaryTransform[] = [...FINAL_E, ...HARD_C_BEFORE_SOFT];
+/** Final e, y→i, then hard c: non-i Latinate suffixes. */
+const BT_Y_E: BoundaryTransform[] = [...FINAL_E, Y_TO_I, ...HARD_C_BEFORE_SOFT];
 /** Final e, y→i, then doubling — the `-ed`/`-er`/`-est` cluster. */
-const BT_Y_E_DOUBLE: BoundaryTransform[] = [...FINAL_E, Y_TO_I, ...BT_DOUBLE, UNSTRESSED_IC_TO_ICK];
+const BT_Y_E_DOUBLE: BoundaryTransform[] = [...FINAL_E, Y_TO_I, ...BT_DOUBLE, UNSTRESSED_IC_TO_ICK, ...HARD_C_BEFORE_SOFT];
 const BT_ABLE: BoundaryTransform[] = [...FINAL_E, Y_TO_I, ...BT_DOUBLE];
-const BT_SILENT_E: BoundaryTransform[] = [DROP_SILENT_E];
+/** A closed root's silent e, then hard c: `-ist`, `-ism`, `-ian` and `-ial`. */
+const BT_SILENT_E: BoundaryTransform[] = [DROP_SILENT_E, ...HARD_C_BEFORE_SOFT];
 /** Plural/3sg `-s`; its `-es` form also takes `zz` after a stressed short vowel (*quizzes*). */
 const BT_S: BoundaryTransform[] = [Y_TO_I_ES, DROP_SILENT_E, VOICED_S_TO_ZZ];
 

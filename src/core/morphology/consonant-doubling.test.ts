@@ -153,6 +153,23 @@ function generatorWithSuffix(written: string) {
   });
 }
 
+describe("hard c before an e, i or y suffix (#604 W5)", () => {
+  it.each([
+    { root: "tac", final: syllable(["t"], "eɪ", ["k"], "ˈ"), suffix: "ed", expected: "tak", why: "a long vowel takes k" },
+    { root: "almanac", final: syllable(["n"], "æ", ["k"]), suffix: "ed", expected: "almanack", why: "an unstressed short vowel letter takes ck" },
+    { root: "ac", final: syllable([], "æ", ["k"], "ˈ"), suffix: "ing", expected: "ack", why: "a root of one short vowel letter takes ck" },
+    { root: "miereac", final: syllable(["r"], "ɛ", ["k"]), suffix: "ed", expected: "miereak", why: "two vowel letters take k" },
+    { root: "zinc", final: syllable(["z"], "ɪ", ["ŋ", "k"], "ˈ"), suffix: "er", expected: "zink", why: "a consonant letter takes k" },
+    { root: "chic", final: syllable(["ʃ"], "i:", ["k"], "ˈ"), suffix: "ism", expected: "chik", why: "every e, i or y suffix" },
+    { root: "panic", final: syllable(["n"], "ɪ", ["k"]), suffix: "ing", expected: "panick", why: "the -ic rule already wrote ck" },
+    { root: "medic", final: syllable(["d"], "ɪ", ["k"]), suffix: "al", expected: "medic", why: "an a, o or u suffix keeps c" },
+    { root: "fac", final: syllable(["f"], "eɪ", ["s"], "ˈ"), suffix: "ing", expected: "fac", why: "a c for /s/ is left alone" },
+    { root: "moce", final: syllable(["m"], "əʊ", ["k"], "ˈ"), suffix: "ing", expected: "moc", why: "a c before e in the root is the writer's" },
+  ])("$root + $suffix → $expected ($why)", ({ root, final, suffix, expected }) => {
+    expect(applyBoundaryTransforms(root, suffixTransforms(suffix), final, suffix)).toBe(expected);
+  });
+});
+
 describe("consonant doubling over a seed sample", () => {
   it.each([
     { suffix: "ed", written: "ed" },
