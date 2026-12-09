@@ -1,0 +1,40 @@
+/**
+ * The pair bigram table (#604 W4), built from the aligned audited roots by
+ * `npm run fit:writer-tables` (`evaluation/corpus/build-fitted-writer-data.ts`).
+ * Loaded with a static JSON import so the browser bundle never pulls in
+ * `node:fs`.
+ */
+import table from "./data/fitted-pair-bigram-v1.json" with { type: "json" };
+import type { FittedTableSource } from "./fitted-writer-data.js";
+
+export const FITTED_PAIR_BIGRAM_TABLE_VERSION = "fitted-pair-bigram-v1" as const;
+
+/** The root edge's index in `pairs`. */
+export const ROOT_EDGE = 0;
+
+export interface FittedPairBigramTable {
+  readonly version: typeof FITTED_PAIR_BIGRAM_TABLE_VERSION;
+  readonly source: FittedTableSource;
+  /**
+   * Each aligned pair as its letters and the one or two sounds they spell,
+   * joined by spaces (`x k s`). Entry `ROOT_EDGE` is the empty string and
+   * marks the root's start and end. The rest are most frequent first.
+   */
+  readonly pairs: readonly string[];
+  /**
+   * For each entry of `pairs`, the pairs that follow it in an aligned root
+   * and how often, flat as `[pair, count, pair, count, …]` in pair order.
+   * What follows `ROOT_EDGE` starts a root; a root ends where `ROOT_EDGE`
+   * follows.
+   */
+  readonly follows: readonly (readonly number[])[];
+}
+
+const bundledTable = table as FittedPairBigramTable;
+
+export function loadFittedPairBigramTable(): FittedPairBigramTable {
+  if (bundledTable.version !== FITTED_PAIR_BIGRAM_TABLE_VERSION) {
+    throw new Error(`Unexpected pair bigram table version: ${bundledTable.version}`);
+  }
+  return bundledTable;
+}

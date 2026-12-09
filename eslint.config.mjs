@@ -3,6 +3,29 @@ import tseslint from "typescript-eslint";
 import globals from "globals";
 import { noBranchAssertion } from "./scripts/lib/no-branch-assertion.mjs";
 
+/** Keep a module family's own config apart from the language config that `adapters` translates. */
+function languageConfigBoundary(subject, adapters) {
+  return {
+    "@typescript-eslint/no-restricted-imports": ["error", {
+      patterns: [
+        {
+          regex: "(^|/)config/language(\\.js)?$",
+          importNames: ["LanguageConfig"],
+          message: `${subject} take their own config. Translate a LanguageConfig in ${adapters}.`,
+        },
+        {
+          regex: "(^|/)(config/english(-roots)?|elements/phonemes)(\\.js)?$",
+          message: `${subject} take English data only through their own config. Read it in ${adapters}.`,
+        },
+        {
+          regex: "^(\\.\\.?/)*\\.\\.(/(index(\\.js)?)?)?$",
+          message: `${subject} import from the defining module, not the package entry point, so the LanguageConfig boundary stays visible.`,
+        },
+      ],
+    }],
+  };
+}
+
 export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
@@ -53,25 +76,19 @@ export default tseslint.config(
       "src/core/engines/registry.ts",
       "**/*.test.ts",
     ],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": ["error", {
-        patterns: [
-          {
-            regex: "(^|/)config/language(\\.js)?$",
-            importNames: ["LanguageConfig"],
-            message: "Root engines take their own config. Translate a LanguageConfig in src/core/engines/language-adapters.ts.",
-          },
-          {
-            regex: "(^|/)(config/english(-roots)?|elements/phonemes)(\\.js)?$",
-            message: "Root engines take English data only through their engine config. Read it in src/core/engines/language-adapters.ts.",
-          },
-          {
-            regex: "^(\\.\\.?/)*\\.\\.(/(index(\\.js)?)?)?$",
-            message: "Engine modules import from the defining module, not the package entry point, so the LanguageConfig boundary stays visible.",
-          },
-        ],
-      }],
-    },
+    rules: languageConfigBoundary("Root engines", "src/core/engines/language-adapters.ts"),
+  },
+  {
+    // Writers other than legacy take their own config. Only the writers'
+    // language adapters translate a LanguageConfig into a writer config.
+    files: ["src/core/writers/**/*.ts"],
+    ignores: [
+      "src/core/writers/legacy.ts",
+      "src/core/writers/registry.ts",
+      "src/core/writers/language-adapters.ts",
+      "**/*.test.ts",
+    ],
+    rules: languageConfigBoundary("Writers", "src/core/writers/language-adapters.ts"),
   },
   {
     files: ["src/core/engines/**/*.ts"],
