@@ -1,18 +1,19 @@
 /**
- * The pair chain model behind the pair bigram and pair trigram writers (#604 W4).
+ * The pair chain writer behind the pair bigram and pair trigram writers (#604 W4).
  *
  * It reads an aligned root as a chain of pairs, each a letter group with the
  * one or two sounds it spells, between a start and an end mark. The chance of
  * a pair depends on the one pair before it (order 2) or the two before it
- * (order 3), Witten-Bell smoothed down to the pair's share of all pairs.
- * Given a root's sounds it draws a whole spelling at once, in proportion to
- * the chain's probability: a backward pass sums every way to finish the root
- * from each state, and a forward pass draws each pair with those sums, so an
- * early letter never strands a later sound.
+ * (order 3), Witten-Bell smoothed down to the pair's share of all pairs
+ * (`pair-chain-model.ts`). Given a root's sounds it draws a whole spelling
+ * at once, in proportion to the chain's probability: a backward pass sums
+ * every way to finish the root from each state, and a forward pass draws each
+ * pair with those sums, so an early letter never strands a later sound.
  */
 import { startFittedSpelling, type FittedDraw } from "./fitted-spelling.js";
 import { ROOT_EDGE, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import type { FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
+import { createPairChainModel, UNSEEN } from "./pair-chain-model.js";
 import type { Writer } from "./registry.js";
 
 export interface FittedPairChainConfig {
@@ -28,90 +29,15 @@ export interface FittedPairChainConfig {
 
 const NO_DRAW: FittedDraw = { weights: [], roll: 0 };
 const NONE: readonly number[] = [];
-/** No two-pair history: before the root edge, or one the table never saw. */
-const UNSEEN = -1;
-
-const pairKey = (sounds: readonly string[]) => sounds.join(" ");
-
-/** A smoothing level: for each history, its followers' counts, and T(h) and c(h) + T(h). */
-interface Level {
-  readonly counts: readonly ReadonlyMap<number, number>[];
-  readonly types: Float64Array;
-  readonly denominator: Float64Array;
-}
-
-function countLevel(follows: readonly (readonly number[])[], unigram?: number[]): Level {
-  const types = new Float64Array(follows.length);
-  const denominator = new Float64Array(follows.length);
-  const counts = follows.map((flat, history) => {
-    const next = new Map<number, number>();
-    let total = 0;
-    for (let k = 0; k < flat.length; k += 2) {
-      next.set(flat[k], flat[k + 1]);
-      if (unigram) unigram[flat[k]] += flat[k + 1];
-      total += flat[k + 1];
-    }
-    types[history] = next.size;
-    denominator[history] = total + next.size;
-    return next;
-  });
-  return { counts, types, denominator };
-}
 
 /**
  * Build a pair chain writer. Order 2 when `trigrams` is absent, order 3 when
  * it is present; both share every part but the two-pair level.
  */
 export function createFittedPairChainWriter(id: string, { table, trigrams, fallback }: FittedPairChainConfig): Writer {
-  const letters: string[] = [];
-  const widths: number[] = [];
-  const startingWith = new Map<string, number[]>();
-  for (const [index, entry] of table.pairs.entries()) {
-    const [group, ...sounds] = entry.split(" ");
-    letters.push(group);
-    widths.push(sounds.length);
-    if (index === ROOT_EDGE) continue;
-    const key = pairKey(sounds);
-    if (!startingWith.has(key)) startingWith.set(key, []);
-    startingWith.get(key)!.push(index);
-  }
-  // A sound no one-sound pair spells takes the fallback, as a pair with nothing seen before or after it.
-  const fallbackSounds = Object.entries(fallback).filter(([sound]) => !startingWith.has(sound));
-  const stride = table.pairs.length + fallbackSounds.length;
-
-  // Each pair's unigram count is how often it follows anything, the end mark included.
-  const unigram = new Array<number>(table.pairs.length).fill(0);
-  const pairLevel = countLevel(table.follows, unigram);
-  const tokens = unigram.reduce((sum, count) => sum + count, 0);
-  const unigramShare = unigram.map((count) => count / tokens);
-  for (const [sound, group] of fallbackSounds) {
-    startingWith.set(sound, [letters.length]);
-    letters.push(group);
-    widths.push(1);
-    unigramShare.push(1 / tokens);
-  }
-  const seenBefore = table.follows.length;
-
-  /** Witten-Bell: (c(h, w) + T(h)·P(w)) / (c(h) + T(h)); a pair never seen before anything takes P(w). */
-  const pairProbability = (history: number, next: number): number => {
-    if (history >= seenBefore) return unigramShare[next];
-    return ((pairLevel.counts[history].get(next) ?? 0) + pairLevel.types[history] * unigramShare[next])
-      / pairLevel.denominator[history];
-  };
-
-  // The two-pair level: each history numbered, keyed `before · stride + last`.
-  const historyLevel = trigrams && countLevel(trigrams.follows);
-  const historyIndex = new Map<number, number>();
-  if (trigrams) {
-    for (let k = 0; k < trigrams.histories.length; k += 2) {
-      historyIndex.set(trigrams.histories[k] * stride + trigrams.histories[k + 1], k / 2);
-    }
-  }
-  const twoPairHistory = (before: number, last: number): number => historyIndex.get(before * stride + last) ?? UNSEEN;
-  /** The same smoothing one level up: (c(ab, w) + T(ab)·P(w | b)) / (c(ab) + T(ab)), given P(w | b). */
-  const historyProbability = (history: number, next: number, lower: number): number =>
-    ((historyLevel!.counts[history].get(next) ?? 0) + historyLevel!.types[history] * lower)
-      / historyLevel!.denominator[history];
+  const model = createPairChainModel(table, trigrams, fallback);
+  const { letters, startingWith, pairProbability, twoPairHistory, historyProbability } = model;
+  const widths = model.sounds.map((sounds) => sounds.length);
 
   const single = (sound: string): readonly number[] => {
     const found = startingWith.get(sound);
