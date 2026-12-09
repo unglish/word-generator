@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AlignedPair, AlignedRoot, AlignedSound } from "../corpus/writer-alignment-corpus.js";
-import { fitPairBigramTable, fitPairTrigramTable, fitWriterTable } from "../corpus/writer-fit.js";
+import { fitPairBigramTable, fitPairTrigramTable, fitReadBackPairs, fitWriterTable, keyStress } from "../corpus/writer-fit.js";
 
 /** `pairs` as `letters=sound`, one pair per space, with `+` joining the two sounds of a pair. */
 function root(spelling: string, pairs: string): AlignedRoot {
@@ -98,5 +98,32 @@ describe("pair trigram table (#604 W4)", () => {
     });
     // Every pair after a root's first is counted once, and each root ends once.
     expect(follows.flat().filter((_, k) => k % 2).reduce((sum, count) => sum + count, 0)).toBe(9 - 3 + 3);
+  });
+});
+
+describe("read-back pairs (#604 W4)", () => {
+  /** A root whose vowels are nuclei with the given stresses. */
+  const stressed = (spelling: string, pairs: [string, string, AlignedSound["slot"], AlignedSound["stress"]][]): AlignedRoot => ({
+    spelling, fold: 0,
+    pairs: pairs.map(([letters, sound, slot, stress]) => ({
+      letters, sounds: [{ sound, token: "", syllable: 0, slot, stress, edge: "only" }],
+    })),
+  });
+  const roots = [
+    stressed("doctor", [["d", "d", "onset", "primary"], ["o", "ɑ", "nucleus", "primary"], ["c", "k", "coda", "primary"],
+      ["t", "t", "onset", "unstressed"], ["or", "ɚ", "nucleus", "unstressed"]]),
+    stressed("word", [["w", "w", "onset", "primary"], ["or", "ɚ", "nucleus", "primary"], ["d", "d", "coda", "primary"]]),
+  ];
+
+  it("keys each nucleus sound by its syllable's stress and leaves consonants alone", () => {
+    expect(keyStress(roots).map((root) => root.pairs.map((pair) => pair.sounds[0].sound))).toEqual([
+      ["d", "ɑ~p", "k", "t", "ɚ~u"], ["w", "ɚ~p", "d"],
+    ]);
+  });
+
+  it("counts the keyed roots as the pair chain at order 3", () => {
+    const { pairs, histories } = fitReadBackPairs(roots);
+    expect(pairs.pairs).toEqual(["", "d d", "c k", "o ɑ~p", "or ɚ~p", "or ɚ~u", "t t", "w w"]);
+    expect(histories.histories.length / 2).toBe(histories.follows.length);
   });
 });

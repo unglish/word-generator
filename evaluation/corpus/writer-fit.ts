@@ -10,7 +10,11 @@
  */
 import { ROOT_EDGE, type FittedPairBigramTable } from "../../src/core/writers/fitted-pair-bigram-data.js";
 import type { FittedPairTrigramTable } from "../../src/core/writers/fitted-pair-trigram-data.js";
+import type { FittedReadBackTable } from "../../src/core/writers/fitted-read-back-data.js";
 import type { FittedWriterTable, LetterCounts, SequenceCounts } from "../../src/core/writers/fitted-writer-data.js";
+import {
+  createReadBackReader, keyVowel, READ_BACK_BUCKETS, readBackBucket, readBackFallback, type ReadBackBucket,
+} from "../../src/core/writers/read-back.js";
 import type { AlignedRoot } from "./writer-alignment-corpus.js";
 
 export type WriterTableCounts = Pick<FittedWriterTable, "sounds" | "sequences">;
@@ -102,4 +106,54 @@ export function fitPairTrigramTable(roots: Iterable<AlignedRoot>, pairs: readonl
     histories: histories.flatMap(history => [Math.floor(history / pairs.length), history % pairs.length]),
     follows: histories.map(history => [...follows.get(history)!].sort(([a], [b]) => a - b).flat()),
   };
+}
+
+const STRESS_TAG = { primary: "p", secondary: "s", unstressed: "u" } as const;
+
+/** The aligned roots with each nucleus sound keyed by its syllable's stress, as the read-back reader reads them. */
+export function keyStress(roots: Iterable<AlignedRoot>): AlignedRoot[] {
+  return [...roots].map(root => ({
+    ...root,
+    pairs: root.pairs.map(pair => ({
+      ...pair,
+      sounds: pair.sounds.map(sound => sound.slot === "nucleus" ? { ...sound, sound: keyVowel(sound.sound, STRESS_TAG[sound.stress]) } : sound),
+    })),
+  }));
+}
+
+/** The read-back reader's pair counts and two-pair histories: the pair chain at order 3 over stress-keyed roots. */
+export function fitReadBackPairs(roots: Iterable<AlignedRoot>): Pick<FittedReadBackTable, "pairs" | "histories"> {
+  const keyed = keyStress(roots);
+  const pairs = fitPairBigramTable(keyed);
+  const { histories, follows } = fitPairTrigramTable(keyed, pairs.pairs);
+  return { pairs, histories: { histories, follows } };
+}
+
+/**
+ * The 5th percentile of the dictionary's own spellings read back, by vowel
+ * count. Each root is read by a reader fitted without its scorer fold, as a
+ * generated root is read by a reader that never saw it. Every sound of a
+ * held-out root is in the corpus, so a vowel under a stress the other folds
+ * never saw it with takes its most frequent letters under any stress.
+ */
+export function readBackThresholds(roots: readonly AlignedRoot[]): FittedReadBackTable["thresholds"] {
+  const keyed = keyStress(roots);
+  const inventory = new Set(roots.flatMap(root => root.pairs.flatMap(pair => pair.sounds.map(({ sound }) => sound))));
+  const scores = new Map<ReadBackBucket, number[]>(READ_BACK_BUCKETS.map(bucket => [bucket, []]));
+  const folds = [...new Set(roots.map(root => root.fold))].sort((a, b) => a - b);
+  for (const fold of folds) {
+    const { pairs, histories } = fitReadBackPairs(roots.filter(root => root.fold !== fold));
+    const reader = createReadBackReader(pairs, histories, readBackFallback(pairs, inventory, {}));
+    keyed.forEach((root, index) => {
+      if (root.fold !== fold) return;
+      const sounds = root.pairs.flatMap(pair => pair.sounds.map(({ sound }) => sound));
+      const tags = root.pairs.flatMap(pair => pair.sounds.filter(({ slot }) => slot === "nucleus").map(({ stress }) => STRESS_TAG[stress]));
+      scores.get(readBackBucket(tags.length))!.push(reader.read(roots[index].spelling, { sounds, tags }).score);
+    });
+  }
+  const at = (bucket: ReadBackBucket) => {
+    const sorted = scores.get(bucket)!.sort((a, b) => a - b);
+    return sorted[Math.floor(0.05 * (sorted.length - 1))];
+  };
+  return { "1": at("1"), "2": at("2"), "3": at("3"), "4+": at("4+") };
 }
