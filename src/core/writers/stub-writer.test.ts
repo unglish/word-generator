@@ -13,6 +13,7 @@ import { DEFAULT_WRITER_ID, listWriters, registerWriter } from "./registry.js";
 
 const STUB_WRITER_ID = "stub-one-letter";
 const PLAIN_WRITER_ID = "stub-plain";
+const MISMATCH_WRITER_ID = "stub-mismatch";
 const SEGMENTS = ["onset", "nucleus", "coda"] as const;
 /** Trace rules of the spelling stages that run after any writer. */
 const LATER_STAGE_RULE = /^(gapSpelling|medialOnsetDoubling|medialClosureSpelling)/;
@@ -46,26 +47,29 @@ function spellingPhones(syllables: readonly Syllable[]): SpellingPhone[] {
   return phones;
 }
 
-/** A writer that spells each phone with `formOf` and keeps the seam's contract. */
-function registerStub(id: string, formOf: (phone: SpellingPhone) => string): void {
+/**
+ * A writer that spells each phone with `formOf`. `letters` may change the
+ * letters it returns, to break the seam's contract.
+ */
+function registerStub(
+  id: string,
+  formOf: (phone: SpellingPhone) => string,
+  letters: (clean: string) => string = (clean) => clean,
+): void {
   registerWriter({
     id,
     configFromLanguage: () => undefined,
     create: () => ({
       id,
-      write: (context) => {
-        const { syllables, written } = context.word;
-        const spelling = new BaseSpelling(spellingPhones(syllables), !!context.trace);
+      write: ({ syllables, trace }) => {
+        const spelling = new BaseSpelling(spellingPhones(syllables), !!trace);
         const parts = syllables.map(() => "");
         for (const phone of spelling.current().phones) {
           const form = formOf(phone);
           spelling.appendChoice(phone.id, form, form);
           parts[phone.syllableIndex] += form;
         }
-        written.clean = parts.join("");
-        written.hyphenated = parts.join("&shy;");
-        if (context.trace) context.trace.baseSpelling = spelling.snapshot();
-        return spelling;
+        return { written: { clean: letters(parts.join("")), hyphenated: parts.join("&shy;") }, spelling };
       },
     }),
   });
@@ -84,10 +88,13 @@ registerStub(PLAIN_WRITER_ID, (phone) => {
   return plain.form;
 });
 
+registerStub(MISMATCH_WRITER_ID, (phone) => stubLetter(phone.segment), (clean) => clean.toUpperCase());
+
 // Gap spellings replace an exact bare match whatever the writer wrote, so the
 // one-letter stub's exact assertions run without them.
 const stub = createGenerator({ ...englishConfig, writer: STUB_WRITER_ID, gapSpellings: [] });
 const plain = createGenerator({ ...englishConfig, writer: PLAIN_WRITER_ID });
+const mismatch = createGenerator({ ...englishConfig, writer: MISMATCH_WRITER_ID, gapSpellings: [] });
 
 describe("writer seam (#604 W1)", () => {
   it("spells English with the legacy writer by default", () => {
@@ -104,6 +111,14 @@ describe("writer seam (#604 W1)", () => {
     expect(() => createGenerator({ ...englishConfig, writer: "missing" })).toThrow(
       /Unknown writer "missing"\. Registered: .*legacy.*stub-one-letter/,
     );
+  });
+
+  it("rejects a writer whose letters and base spelling disagree", () => {
+    for (const trace of [false, true]) {
+      expect(() => mismatch.generateWord({ seed: 604_003, trace })).toThrow(
+        /^Writer "stub-mismatch" returned "[OX]+", but its base spelling spells "[ox]+"\.$/,
+      );
+    }
   });
 
   it("spells a bare word with the stub writer, traced or not", () => {

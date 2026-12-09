@@ -6,11 +6,22 @@ import type { WriterDefinition } from "./registry.js";
 export const LEGACY_WRITER_ID = "legacy";
 
 /**
- * Wraps `createWrittenFormGenerator` unchanged. Its config is the whole
- * language config for now; #594 step 4 narrows it to the `spelling` section.
+ * Adapts `createWrittenFormGenerator` to the writer contract. Its config is
+ * the whole language config for now; #594 step 4 narrows it to the `spelling`
+ * section.
  */
 export const legacyWriter: WriterDefinition<LanguageConfig> = {
   id: LEGACY_WRITER_ID,
   configFromLanguage: (config) => config,
-  create: (config) => ({ id: LEGACY_WRITER_ID, write: createWrittenFormGenerator(config) }),
+  create: (config) => {
+    const writeForm = createWrittenFormGenerator(config);
+    return {
+      id: LEGACY_WRITER_ID,
+      write: ({ syllables, rand, trace, source, following, attachment }) => {
+        const written = { clean: "", hyphenated: "" };
+        const spelling = writeForm({ rand, trace, word: { syllables, written } }, source, following, attachment);
+        return { written, spelling };
+      },
+    };
+  },
 };

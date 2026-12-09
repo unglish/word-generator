@@ -72,7 +72,7 @@ import {
 import { createRootEngineFromLanguage } from "./engines/registry.js";
 import { rootPhonologyFromLanguage } from "./engines/language-adapters.js";
 import "./engines/builtin.js";
-import { createWriterFromLanguage, type Writer } from "./writers/registry.js";
+import { createWriterFromLanguage, writeRoot, type Writer, type WriterInput } from "./writers/registry.js";
 import "./writers/builtin.js";
 
 // ---------------------------------------------------------------------------
@@ -218,24 +218,17 @@ function spellLexicalRoot(
   following?: string,
   attachment?: RootAttachment,
 ): BaseSpelling {
-  const rootContext: WordGenerationContext = {
-    ...context,
-    word: {
-      syllables: root,
-      written: { clean: "", hyphenated: "" },
-      pronunciation: "",
-    },
-  };
   const source: OrthographySource = { kind: "lexical-root", wordSyllableStart };
   assertRootRimeCompatibility(root, rt.nucleusRepair.rimes);
-  const baseSpelling = traceStage(
+  const input: WriterInput = { syllables: root, rand: context.rand, trace: context.trace, source, following, attachment };
+  const { written, spelling } = traceStage(
     context.trace,
     "generateWrittenForm",
-    rootContext.word,
-    () => rt.writer.write(rootContext, source, following, attachment),
+    input,
+    () => writeRoot(rt.writer, input),
   );
-  context.word.written = rootContext.word.written;
-  return baseSpelling;
+  context.word.written = written;
+  return spelling;
 }
 
 function realizeSurface(

@@ -305,8 +305,13 @@ export class BaseSpelling {
     this.scope = "bare-after-gap-spelling";
   }
 
+  /** The letters the cells spell now. */
+  surface(): string {
+    return this.cells.map((cell) => cell.text).join("");
+  }
+
   assertSurface(surface: string): void {
-    if (this.cells.map((cell) => cell.text).join("") !== surface)
+    if (this.surface() !== surface)
       throw new Error("Unrecorded base-spelling edit.");
   }
 
@@ -396,7 +401,7 @@ export class BaseSpelling {
       version: this.licensed ? 2 : 1,
       ...(this.licensed ? { capabilities: { exactParts: 1 as const, licensedOrigins: 1 as const, writerBoundary: 1 as const }, certificates: this.certificates.slice() } : {}),
       scope: this.scope,
-      surface: this.cells.map((cell) => cell.text).join(""),
+      surface: this.surface(),
       phones: this.phones,
       units: this.units.slice(),
       cells: this.cells.slice(),
