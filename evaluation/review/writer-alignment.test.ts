@@ -64,6 +64,12 @@ describe("writer alignment", () => {
     expect(model.boundaryProbability.get("ll")).toBeLessThan(0.01);
   });
 
+  it("learns which adjacent sounds one letter spells together", () => {
+    // /k s/ is `x` in box, fox, ox and taxi; /ɑ t/ never shares a letter, so `o` and `t` stay apart.
+    expect(model.spanProbability.get("k s")).toBeGreaterThan(0.99);
+    expect(model.spanProbability.get("ɑ t")).toBeLessThan(1e-6);
+  });
+
   it("covers every letter and every sound, in order, each sound with its own place in the root", () => {
     for (const root of aligned) {
       const input = inputs.find(row => row.letters === root.spelling)!;
@@ -141,6 +147,7 @@ describe("alignment report", () => {
     expect(report).toContain(`${aligned.length} of ${inputs.length} audited roots aligned`);
     expect(report).toContain("- `x`: no alignment within 4 letters per sound and 2 sounds per letter.");
     expect(report).toContain("| `le`=/ə l/ | swap | 4 | 4 | bottle, little, battle |");
+    expect(report).toContain("/k s/ 1.000, /g z/ –");
     expect(report).toContain("With 1 sound per letter, 3 more roots would have no alignment at all (box, fox, ox).");
   });
 });
