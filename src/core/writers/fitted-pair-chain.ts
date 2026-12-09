@@ -16,13 +16,14 @@
 import { startFittedSpelling, type FittedDraw } from "./fitted-spelling.js";
 import { ROOT_EDGE, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import {
-  lastLetters, letterPairKey, ROOT_START, type FittedPairTrigramTable, type LetterFollows,
-} from "./fitted-pair-trigram-data.js";
+  deriveLetterLevels, historyLetters, lastLetters, letterPairKey, type LetterLevel,
+} from "./fitted-pair-letter-levels.js";
+import type { FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
 import type { Writer } from "./registry.js";
 
 export interface FittedPairChainConfig {
   readonly table: FittedPairBigramTable;
-  /** Two-pair histories and the letter levels below them. Present for order 3, absent for order 2. */
+  /** Two-pair histories. Present for order 3, absent for order 2. */
   readonly trigrams?: FittedPairTrigramTable;
   /**
    * The spelling of each sound the generator can emit that no one-sound pair
@@ -43,20 +44,25 @@ interface Followers {
   readonly denominator: number;
 }
 
-/** Followers from a flat `[pair, count, …]` list, adding each count to `unigram` when given. */
-function followersOf(flat: readonly number[], unigram?: number[]): Followers {
-  const counts = new Map<number, number>();
+/** Followers from each follower's count. */
+function followersFrom(counts: ReadonlyMap<number, number>): Followers {
   let total = 0;
-  for (let k = 0; k < flat.length; k += 2) {
-    counts.set(flat[k], flat[k + 1]);
-    if (unigram) unigram[flat[k]] += flat[k + 1];
-    total += flat[k + 1];
-  }
+  for (const count of counts.values()) total += count;
   return { counts, types: counts.size, denominator: total + counts.size };
 }
 
-const letterLevel = (follows: LetterFollows = {}): ReadonlyMap<string, Followers> =>
-  new Map(Object.entries(follows).map(([key, flat]) => [key, followersOf(flat)]));
+/** Followers from a flat `[pair, count, …]` list, adding each count to `unigram` when given. */
+function followersOf(flat: readonly number[], unigram?: number[]): Followers {
+  const counts = new Map<number, number>();
+  for (let k = 0; k < flat.length; k += 2) {
+    counts.set(flat[k], flat[k + 1]);
+    if (unigram) unigram[flat[k]] += flat[k + 1];
+  }
+  return followersFrom(counts);
+}
+
+const letterLevel = (level: LetterLevel | undefined): ReadonlyMap<string, Followers> =>
+  new Map([...level ?? []].map(([key, counts]) => [key, followersFrom(counts)]));
 
 /** Witten-Bell, one level over `lower`: (c(h, w) + T(h)·lower) / (c(h) + T(h)). */
 const smooth = (history: Followers, next: number, lower: number): number =>
@@ -100,16 +106,17 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
   /** What follows a pair; a fallback pair was never seen before anything. */
   const afterPair = (pair: number): Followers | undefined => pair < pairLevel.length ? pairLevel[pair] : undefined;
 
-  // The two-pair level, keyed `before · stride + last`, and the letter levels below it.
+  // The two-pair level, keyed `before · stride + last`, and the letter levels below it, summed from it and `table`.
   const twoPairLevel = new Map<number, Followers>();
   if (trigrams) {
     for (let k = 0; k < trigrams.histories.length; k += 2) {
       twoPairLevel.set(trigrams.histories[k] * stride + trigrams.histories[k + 1], followersOf(trigrams.follows[k / 2]));
     }
   }
-  const letterAndPairLevel = letterLevel(trigrams?.letterAndPair);
-  const lastTwoLevel = letterLevel(trigrams?.lastTwoLetters);
-  const lastLetterLevel = letterLevel(trigrams?.lastLetter);
+  const derived = trigrams && deriveLetterLevels(table, trigrams, lettersOf);
+  const letterAndPairLevel = letterLevel(derived?.letterAndPair);
+  const lastTwoLevel = letterLevel(derived?.lastTwoLetters);
+  const lastLetterLevel = letterLevel(derived?.lastLetter);
 
   /**
    * The levels below two pairs that a draw after `last`, and `before` when
@@ -133,10 +140,7 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
    * looked up once. Contexts whose seen levels are the same share one list,
    * so a root's states can be grouped by list.
    */
-  const finalLetter = letters.map((group, pair) => {
-    const read = pair === ROOT_EDGE ? ROOT_START : group;
-    return read.charCodeAt(read.length - 1);
-  });
+  const finalLetter = letters.map((_, pair) => historyLetters(pair, lettersOf).slice(-1).charCodeAt(0));
   const levelNumbers = new Map<Followers, number>();
   const sameLevels = new Map<string, readonly Followers[]>();
   const contextCache = new Map<number, readonly Followers[]>();

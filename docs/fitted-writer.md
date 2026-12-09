@@ -17,7 +17,7 @@ npm run fit:writer-tables -- --source "$CMU_SOURCE" --phase-one "$ROOT_JSON"
 The inputs are the ones the aligner takes. The command runs the aligner once
 and overwrites the three tables in `src/core/writers/data/`:
 `fitted-writer-v1.json` for the control, `fitted-pair-bigram-v1.json` for the
-pair bigram and `fitted-pair-trigram-v2.json` for the pair trigram
+pair bigram and `fitted-pair-trigram-v1.json` for the pair trigram
 (`--out-dir` writes them elsewhere). Two runs on the same commit give
 byte-identical tables. Rerun it whenever the aligner changes.
 
@@ -145,14 +145,21 @@ history; its draw backs off from the root edge to `^`, which counts the same
 first pairs. Before the second pair the last two letters are `^` and the
 first pair's letter when that pair has one letter, as `^b` in `box`.
 
-Its table, `src/core/writers/data/fitted-pair-trigram-v2.json` (407 KB, 130 KB
-gzipped), holds the two-pair level and the three letter levels. It numbers
-pairs as the bigram table does, records how many pairs that table has and is
-checked against it when loaded. It lists each two-pair history seen in a
-fitted root, 6,117 of them, and how often each pair follows it, 26,920 counts
-in all. The letter levels have 3,022 letter-and-pair histories, 554 two-letter
-histories and 27 one-letter histories. No count is pruned. The bigram table
-is unchanged, so the bigram's output is too.
+Its table, `src/core/writers/data/fitted-pair-trigram-v1.json` (182 KB, 57 KB
+gzipped), holds only the two-pair level. It numbers pairs as the bigram table
+does, records how many pairs that table has and is checked against it when
+loaded. It lists each two-pair history seen in a fitted root, 6,117 of them,
+and how often each pair follows it, 26,920 counts in all. No count is pruned.
+
+The letter levels are not stored. `fitted-pair-letter-levels.ts` sums them
+from the two tables when the writer is built, in a few milliseconds. Each
+pair after a root's first, and each root's end, is counted in the two-pair
+level after the two pairs before it, and its letter keys depend only on those
+two pairs. So each letter level is the two-pair level summed over the
+histories that share a key. A root's first pair follows the edge alone, with
+every key `^`; the bigram table counts it after the edge. The sums have 3,022
+letter-and-pair histories, 554 two-letter histories and 27 one-letter
+histories. Neither table changed when the letter levels were added.
 
 Whole-root sampling works as in the bigram, with the state widened to the last
 two pairs. States of the same last pair whose pair before ends in the same

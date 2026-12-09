@@ -12,9 +12,10 @@ import { searchSeeds } from "../../test-support/find-example.js";
 import { createSeededRng } from "../../utils/random.js";
 import { TraceCollector } from "../trace.js";
 import "./builtin.js";
+import { createFittedPairBigramWriter } from "./fitted-pair-bigram.js";
 import { FITTED_PAIR_BIGRAM_TABLE_VERSION, loadFittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import { createFittedPairTrigramWriter, FITTED_PAIR_TRIGRAM_WRITER_ID } from "./fitted-pair-trigram.js";
-import { FITTED_PAIR_TRIGRAM_TABLE_VERSION, type FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
+import { FITTED_PAIR_TRIGRAM_TABLE_VERSION } from "./fitted-pair-trigram-data.js";
 import { fittedPairTrigramConfigFromLanguage } from "./language-adapters.js";
 import { createWriterFromLanguage, DEFAULT_WRITER_ID, writeRoot, type Writer } from "./registry.js";
 
@@ -51,8 +52,13 @@ function shares(spell: Writer, syllables: Syllable[], draws: number): Map<string
 const spelled = (spell: Writer, syllables: Syllable[], seed: number): string =>
   writeRoot(spell, { syllables, rand: createSeededRng(seed) }).spelling.current().units.map((unit) => unit.selected).join("|");
 
-/** No letter levels: every history below two pairs that the table never saw passes P(w | b) through. */
-const NO_LETTERS = { letterAndPair: {}, lastTwoLetters: {}, lastLetter: {} } as const;
+/**
+ * P(w | h) smoothed up from the unigram through each level the history has,
+ * lowest first, each given as [c(h, w), c(h), T(h)]:
+ * (c(h, w) + T(h)·P(w | lower)) / (c(h) + T(h)).
+ */
+const smoothed = (unigram: number, ...levels: (readonly [number, number, number])[]): number =>
+  levels.reduce((lower, [count, total, types]) => (count + types * lower) / (total + types), unigram);
 
 /** Expect `observed` within five standard errors of `expected` over `draws`. */
 function expectShare(observed: number | undefined, expected: number, draws: number, label: string) {
@@ -112,22 +118,37 @@ describe("pair trigram writer (#604 W4)", () => {
       // (edge, c) (edge, x) (edge, k) (s, t) (c, s) (x, t) (k, s)
       histories: [0, 3, 0, 4, 0, 5, 1, 2, 3, 1, 4, 2, 5, 1],
       follows: [[1, 2], [2, 2], [1, 1], [0, 1], [0, 1, 2, 1], [0, 2], [0, 1]],
-      ...NO_LETTERS,
     };
-    // Unigram, as followers: s 3, t 3, c 2, x 2, k 1, edge 5, of 16.
-    // One pair back, P(w | b) = (c(b, w) + T(b)·P(w)) / (c(b) + T(b)):
-    //   after the edge (c 5, T 3): c 19/64, x 19/64, k 19/128
-    //   s after c 35/48, s after k 19/32, t after x 35/48, t after s 11/40, edge after t 53/64
-    // Two pairs back, P(w | a b) = (c(ab, w) + T(ab)·P(w | b)) / (c(ab) + T(ab)); a root's first pair has none:
-    //   s after (edge, c) 131/144, s after (edge, k) 51/64, t after (edge, x) 131/144
-    //   t after (c, s) 31/80, t after (k, s) 11/80, edge after (s, t) 117/128, edge after (x, t) 181/192
-    const cst = (19 / 64) * (131 / 144) * (31 / 80) * (117 / 128);
-    const kst = (19 / 128) * (51 / 64) * (11 / 80) * (117 / 128);
-    const xt = (19 / 64) * (131 / 144) * (181 / 192);
+    // Unigram, as followers: s 3, t 3, c 2, x 2, k 1, edge 5, of 16. Every letter group here is one letter,
+    // so each draw's levels, lowest first, are the last letter, the last two letters, the last pair, the
+    // letter before it and that pair, then the two pairs. A root's first pair has none of the last two.
+    // After the edge every level reads c 2, k 1, x 2 of 5, and the edge.
+    const first = (count: number) => smoothed(count / 16, [count, 5, 3], [count, 5, 3], [count, 5, 3]);
+    // s after `^c`: c, ^c, c, ^ c, (edge, c) each saw s 2 of 2. After `^k`: each saw s 1 of 1.
+    const sAfterC = smoothed(3 / 16, [2, 2, 1], [2, 2, 1], [2, 2, 1], [2, 2, 1], [2, 2, 1]);
+    const sAfterK = smoothed(3 / 16, [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]);
+    // t after `^x`: x, ^x, x, ^ x, (edge, x) each saw t 2 of 2.
+    const tAfterX = smoothed(3 / 16, [2, 2, 1], [2, 2, 1], [2, 2, 1], [2, 2, 1], [2, 2, 1]);
+    // t after `cs`: s saw t 1 and the edge 2; cs, c s and (c, s) saw t 1 and the edge 1. After `ks`: only the edge, 1.
+    const tAfterCS = smoothed(3 / 16, [1, 3, 2], [1, 2, 2], [1, 3, 2], [1, 2, 2], [1, 2, 2]);
+    const tAfterKS = smoothed(3 / 16, [1, 3, 2], [0, 1, 1], [1, 3, 2], [0, 1, 1], [0, 1, 1]);
+    // The edge after `st`: t saw it 3 of 3; st, s t and (s, t) 1 of 1. After `xt`: xt, x t and (x, t) 2 of 2.
+    const endAfterST = smoothed(5 / 16, [3, 3, 1], [1, 1, 1], [3, 3, 1], [1, 1, 1], [1, 1, 1]);
+    const endAfterXT = smoothed(5 / 16, [3, 3, 1], [2, 2, 1], [3, 3, 1], [2, 2, 1], [2, 2, 1]);
+    const cst = first(2) * sAfterC * tAfterCS * endAfterST;
+    const kst = first(1) * sAfterK * tAfterKS * endAfterST;
+    const xt = first(2) * tAfterX * endAfterXT;
     const total = cst + kst + xt;
-    // A left-to-right draw would give x 19/64 ÷ 95/128 = 0.4; the whole-root draw gives 0.697.
+    // A left-to-right draw would give x 2/5 = 0.4; the whole-root draw gives 0.670.
+    const spell = createFittedPairTrigramWriter({ table, trigrams, fallback: {} });
+    const trace = new TraceCollector();
+    writeRoot(spell, { syllables: root("k", "s", "t"), rand: createSeededRng(0), trace });
+    const firstDraw = Object.fromEntries(trace.graphemeSelections[0].weights);
+    expect(firstDraw.c).toBeCloseTo(cst / total, 12);
+    expect(firstDraw.k).toBeCloseTo(kst / total, 12);
+    expect(firstDraw.x).toBeCloseTo(xt / total, 12);
     const draws = 20_000;
-    const observed = shares(createFittedPairTrigramWriter({ table, trigrams, fallback: {} }), root("k", "s", "t"), draws);
+    const observed = shares(spell, root("k", "s", "t"), draws);
     expect([...observed.keys()].sort()).toEqual(["c|s|t", "k|s|t", "x||t"]);
     expectShare(observed.get("x||t"), xt / total, draws, "x t");
     expectShare(observed.get("c|s|t"), cst / total, draws, "c s t");
@@ -142,33 +163,19 @@ describe("pair trigram writer (#604 W4)", () => {
       pairs: ["", "a æ", "k k", "b b", "ck k", "d d", "h h", "sh ʃ"],
       follows: [[1, 1, 3, 1, 5, 1, 6, 1], [2, 2, 4, 1, 7, 1], [0, 2], [1, 1], [0, 1], [1, 1], [1, 1], [0, 1]],
     };
-    const twoPairs = {
-      pairCount: 8,
+    const trigrams = {
+      version: FITTED_PAIR_TRIGRAM_TABLE_VERSION, source, pairCount: 8,
       // (edge, a) (edge, b) (edge, d) (edge, h) (a, k) (a, ck) (a, sh) (b, a) (d, a) (h, a)
       histories: [0, 1, 0, 3, 0, 5, 0, 6, 1, 2, 1, 4, 1, 7, 3, 1, 5, 1, 6, 1],
       follows: [[7, 1], [1, 1], [1, 1], [1, 1], [0, 2], [0, 1], [0, 1], [2, 1], [2, 1], [4, 1]],
-    };
-    const trigrams: FittedPairTrigramTable = {
-      version: FITTED_PAIR_TRIGRAM_TABLE_VERSION, source, ...twoPairs,
-      // The letter before a pair (`^` before a root's first), then the pair.
-      letterAndPair: {
-        "^ 1": [7, 1], "^ 3": [1, 1], "^ 5": [1, 1], "^ 6": [1, 1],
-        "a 2": [0, 2], "a 4": [0, 1], "a 7": [0, 1], "b 1": [2, 1], "d 1": [2, 1], "h 1": [4, 1],
-      },
-      lastTwoLetters: {
-        "^": [1, 1, 3, 1, 5, 1, 6, 1], "^a": [7, 1], "^b": [1, 1], "^d": [1, 1], "^h": [1, 1],
-        "ak": [0, 2], "ba": [2, 1], "ck": [0, 1], "da": [2, 1], "ha": [4, 1], "sh": [0, 1],
-      },
-      lastLetter: {
-        "^": [1, 1, 3, 1, 5, 1, 6, 1], "a": [2, 2, 4, 1, 7, 1], "b": [1, 1], "d": [1, 1], "h": [0, 1, 1, 1], "k": [0, 3],
-      },
     };
     // /ʃ æ k/: no root has `sh` before `a`, so the two-pair level never saw what follows them.
     const history = Array.from({ length: trigrams.histories.length / 2 }, (_, k) => trigrams.histories.slice(2 * k, 2 * k + 2).join(" "));
     expect(history).not.toContain("7 1");
     const shack = root("ʃ", "æ", "k");
+    // The pair bigram on the same pairs draws /k/ after `a` alone, as the trigram did before it had letter levels.
+    const lastPairAlone = createFittedPairBigramWriter({ table, fallback: {} });
     const withLetters = createFittedPairTrigramWriter({ table, trigrams, fallback: {} });
-    const withoutLetters = createFittedPairTrigramWriter({ table, trigrams: { ...trigrams, ...NO_LETTERS }, fallback: {} });
 
     // After `a` alone, `k` follows twice and `ck` once. After an `h` and `a`, only `ck` has followed.
     const kDraw = (spell: Writer) => {
@@ -176,15 +183,15 @@ describe("pair trigram writer (#604 W4)", () => {
       writeRoot(spell, { syllables: shack, rand: createSeededRng(0), trace });
       return Object.fromEntries(trace.graphemeSelections.find((selection) => selection.phoneme === "k")!.weights);
     };
-    const backed = kDraw(withoutLetters);
+    const backed = kDraw(lastPairAlone);
     const lettered = kDraw(withLetters);
     expect(backed.k).toBeGreaterThan(backed.ck);
     expect(lettered.ck).toBeGreaterThan(lettered.k);
 
     const seed = searchSeeds({ property: "a seed the letter levels respell", limit: 100 }, (candidate) =>
-      spelled(withLetters, shack, candidate) !== spelled(withoutLetters, shack, candidate) ? candidate : undefined);
+      spelled(withLetters, shack, candidate) !== spelled(lastPairAlone, shack, candidate) ? candidate : undefined);
     expect(spelled(withLetters, shack, seed)).toBe("sh|a|ck");
-    expect(spelled(withoutLetters, shack, seed)).toBe("sh|a|k");
+    expect(spelled(lastPairAlone, shack, seed)).toBe("sh|a|k");
   });
 
   it("spells a sound no one-sound pair spells with the inventory's most frequent spelling", () => {

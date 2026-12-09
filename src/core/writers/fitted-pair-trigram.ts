@@ -12,7 +12,7 @@ import type { Writer } from "./registry.js";
 export const FITTED_PAIR_TRIGRAM_WRITER_ID = "fitted-pair-trigram";
 
 export interface FittedPairTrigramConfig extends FittedPairBigramConfig {
-  /** Two-pair histories, numbered by `table`'s pairs, and the letter levels below them. */
+  /** Two-pair histories, numbered by `table`'s pairs. The letter levels are summed from them and `table`. */
   readonly trigrams: FittedPairTrigramTable;
 }
 
