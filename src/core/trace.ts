@@ -73,6 +73,33 @@ export interface DoublingTrace {
   result?: string;
 }
 
+/** One whole-root spelling a read-back writer drew and read back (#604 W4). */
+export interface ReadBackCandidateTrace {
+  /** The drawn root's letters. */
+  written: string;
+  /** P(intended sounds | letters, stresses) under the read-back reader. */
+  score: number;
+  /** Whether the score is below the threshold. */
+  flagged: boolean;
+  /**
+   * The unit of the most likely intended split with the lowest share of all
+   * readings: its letters, the stress-keyed sounds it spells and that share.
+   * Absent when no split of the letters gives the intended sounds.
+   */
+  weakest?: { letters: string; sounds: string[]; share: number };
+}
+
+/** What a read-back writer did for the root: every draw in order, the threshold, and which draw it kept. */
+export interface ReadBackTrace {
+  /** The most draws the writer makes. */
+  maxDraws: number;
+  /** The flag threshold for this root's vowel count. */
+  threshold: number;
+  candidates: ReadBackCandidateTrace[];
+  /** Index into `candidates` of the spelling kept. */
+  kept: number;
+}
+
 export interface GraphemeTrace {
   /** Stable grapheme-decision index in flattened phoneme order. */
   index: number;
@@ -447,6 +474,8 @@ export interface WordTrace {
   /** Weight input and decisions before root nucleus repair/reduction. Absent in historical traces. */
   stressWeight?: StressWeightTrace;
   spellingBudgets?: SpellingBudgetOutcome[];
+  /** What a read-back writer drew and kept. Absent for every other writer. */
+  readBack?: ReadBackTrace;
   /** Target syllable count chosen for the root, excluding affixes. */
   syllableCount: number;
   /** Target phoneme count for the generated root before morphology. */
@@ -509,6 +538,7 @@ export class TraceCollector {
   baseSpelling?: BaseSpellingTrace;
   stressWeight?: StressWeightTrace;
   spellingBudgets?: SpellingBudgetOutcome[];
+  readBack?: ReadBackTrace;
   stages: StageSnapshot[] = [];
   graphemeSelections: GraphemeTrace[] = [];
   orthographyTrace?: OrthographyTrace;
@@ -600,6 +630,7 @@ export class TraceCollector {
       baseSpelling: this.baseSpelling,
       stressWeight: this.stressWeight,
       ...(this.spellingBudgets ? { spellingBudgets: this.spellingBudgets } : {}),
+      ...(this.readBack ? { readBack: this.readBack } : {}),
       summary: {
         totalDecisions: this.graphemeSelections.length,
         repairCount: this.repairs.length,

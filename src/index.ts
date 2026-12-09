@@ -53,6 +53,8 @@ export type {
   StageSnapshot,
   SyllableSnapshot,
   GraphemeTrace,
+  ReadBackTrace,
+  ReadBackCandidateTrace,
   GraphemeRespelling,
   GraphemeLetterRespelling,
   DoublingTrace,
