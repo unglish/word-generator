@@ -1,0 +1,29 @@
+{
+ "tree": "before",
+ "roots": 20851,
+ "aligned": 20848,
+ "fitted-pair-bigram in sample": {
+  "errors": 0,
+  "exact": "27.88 (27.56–28.22)",
+  "writerRare": "7.39 (7.26–7.59)",
+  "realWord": "2.36 (2.19–2.50)"
+ },
+ "fitted-pair-trigram in sample": {
+  "errors": 0,
+  "exact": "65.61 (65.06–66.04)",
+  "writerRare": "2.83 (2.78–2.84)",
+  "realWord": "2.45 (2.39–2.55)"
+ },
+ "fitted-pair-bigram held out (family)": {
+  "errors": 0,
+  "exact": "24.83 (24.32–24.95)",
+  "writerRare": "9.70 (9.61–9.82)",
+  "realWord": "2.47 (2.41–2.60)"
+ },
+ "fitted-pair-trigram held out (family)": {
+  "errors": 0,
+  "exact": "40.42 (40.29–40.51)",
+  "writerRare": "6.04 (5.99–6.21)",
+  "realWord": "3.17 (3.16–3.28)"
+ }
+}
