@@ -5,7 +5,7 @@ import { inferSyllables, onsetInventories } from "../corpus/syllabified-referenc
 import { mapCmuTokens } from "../corpus/variety-adapter.js";
 import { ALIGNMENT_LIMITS, fitAligner, swapMayStart } from "../corpus/writer-alignment.js";
 import {
-  alignRoots, formatAlignedCorpus, formatAlignmentReport, hasAlignment, rootSounds, showRoot, type AlignedRoot,
+  alignRoots, edgeOf, formatAlignedCorpus, formatAlignmentReport, hasAlignment, rootSounds, showRoot, type AlignedRoot,
 } from "../corpus/writer-alignment-corpus.js";
 import type { WriterRoot } from "../corpus/writer-roots.js";
 
@@ -18,7 +18,7 @@ const FIXTURE: Record<string, string> = {
   not: "N AA1 T", cot: "K AA1 T", dot: "D AA1 T", lot: "L AA1 T", top: "T AA1 P", on: "AA1 N", bob: "B AA1 B",
   tick: "T IH1 K", kick: "K IH1 K", sick: "S IH1 K", tack: "T AE1 K", back: "B AE1 K", sock: "S AA1 K", deck: "D EH1 K",
   tell: "T EH1 L", bell: "B EH1 L", fill: "F IH1 L", till: "T IH1 L", doll: "D AA1 L",
-  box: "B AA1 K S", fox: "F AA1 K S", ox: "AA1 K S",
+  box: "B AA1 K S", fox: "F AA1 K S", ox: "AA1 K S", taxi: "T AE1 K S IY0",
   taken: "T EY1 K AH0 N", token: "T OW1 K AH0 N", kitten: "K IH1 T AH0 N", cotton: "K AA1 T AH0 N", bottom: "B AA1 T AH0 M",
   bottle: "B AA1 T AH0 L", little: "L IH1 T AH0 L", battle: "B AE1 T AH0 L", settle: "S EH1 T AH0 L",
   x: "EH1 K S",
@@ -40,7 +40,7 @@ const inputs = Object.keys(FIXTURE).map(spelling => rootSounds(writerRoot(spelli
 const model = fitAligner(inputs);
 const { aligned, unaligned } = alignRoots(inputs, model);
 const recordOf = (spelling: string) => aligned.find(root => root.spelling === spelling)!;
-const short = (root: AlignedRoot) => root.pairs.map(pair => `${pair.letters}=${pair.sounds.join(" ")}`).join(" ");
+const short = (root: AlignedRoot) => root.pairs.map(pair => `${pair.letters}=${pair.sounds.map(({ sound }) => sound).join(" ")}`).join(" ");
 
 describe("writer alignment", () => {
   it("attaches silent letters to a group, lets one letter spell two sounds and reads -le as /ə l/", () => {
@@ -52,11 +52,12 @@ describe("writer alignment", () => {
     expect(short(recordOf("bell"))).toBe("b=b e=ɛ ll=l");
   });
 
-  it("covers every letter and every sound, in order", () => {
+  it("covers every letter and every sound, in order, each sound with its own place in the root", () => {
     for (const root of aligned) {
       const input = inputs.find(row => row.letters === root.spelling)!;
       expect(root.pairs.map(pair => pair.letters).join("")).toBe(root.spelling);
-      expect(root.pairs.flatMap(pair => pair.sounds)).toEqual(input.sounds.map(sound => sound.sound));
+      expect(root.pairs.flatMap(pair => pair.sounds))
+        .toEqual(input.sounds.map(sound => ({ ...sound, edge: edgeOf(sound.syllable, input.syllableCount) })));
       expect(root.pairs.every(pair => pair.letters.length > 0 && pair.sounds.length > 0)).toBe(true);
     }
   });
@@ -77,11 +78,26 @@ describe("writer alignment", () => {
     const bottle = recordOf("bottle");
     expect(bottle.fold).toBe(foldOf("bottle"));
     expect(bottle.pairs.at(-1)).toEqual({
-      letters: "le", sounds: ["ə", "l"], tokens: ["AH0", "L"], syllable: 1, slots: ["nucleus", "coda"], stress: "unstressed", edge: "final",
+      letters: "le",
+      sounds: [
+        { sound: "ə", token: "AH0", syllable: 1, slot: "nucleus", stress: "unstressed", edge: "final" },
+        { sound: "l", token: "L", syllable: 1, slot: "coda", stress: "unstressed", edge: "final" },
+      ],
     });
-    expect(bottle.pairs[0]).toMatchObject({ syllable: 0, slots: ["onset"], stress: "primary", edge: "initial" });
-    expect(recordOf("box").pairs.at(-1)).toMatchObject({ letters: "x", tokens: ["K", "S"], edge: "only", stress: "primary" });
+    expect(bottle.pairs[0].sounds).toEqual([{ sound: "b", token: "B", syllable: 0, slot: "onset", stress: "primary", edge: "initial" }]);
     expect(showRoot(bottle)).toBe("`bottle`: b=b · o=ɑ · tt=t · le=ə l");
+  });
+
+  it("records each sound's own syllable when a pair's sounds sit in two syllables", () => {
+    expect(short(recordOf("taxi"))).toBe("t=t a=æ x=k s i=i:");
+    expect(recordOf("taxi").pairs[2]).toEqual({
+      letters: "x",
+      sounds: [
+        { sound: "k", token: "K", syllable: 0, slot: "coda", stress: "primary", edge: "initial" },
+        { sound: "s", token: "S", syllable: 1, slot: "onset", stress: "unstressed", edge: "final" },
+      ],
+    });
+    expect(recordOf("box").pairs[2].sounds.map(({ syllable, edge }) => [syllable, edge])).toEqual([[0, "only"], [0, "only"]]);
   });
 });
 

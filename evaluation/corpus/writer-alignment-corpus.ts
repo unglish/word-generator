@@ -7,19 +7,20 @@ import type { WriterRoot } from "./writer-roots.js";
 
 export type Edge = "only" | "initial" | "medial" | "final";
 
-/**
- * One aligned pair. `syllable`, `stress` and `edge` describe the syllable of
- * the pair's first sound. `slots` has one entry per sound; a later sound sits
- * in the next syllable when its slot is `onset` and the slot before it is not.
- */
-export interface AlignedPair {
-  letters: string;
-  sounds: string[];
-  tokens: string[];
+/** One sound of an aligned pair: the CMU token behind it and where it sits in the root. */
+export interface AlignedSound {
+  sound: string;
+  token: string;
   syllable: number;
-  slots: Slot[];
+  slot: Slot;
   stress: StressLevel;
   edge: Edge;
+}
+
+/** One aligned pair: `letters` spell `sounds`. The two sounds of a pair may sit in different syllables. */
+export interface AlignedPair {
+  letters: string;
+  sounds: AlignedSound[];
 }
 
 /** One record of the aligned corpus, one line of `aligned.jsonl`. */
@@ -53,7 +54,7 @@ export function rootSounds(root: WriterRoot): RootSounds {
   return { letters: root.spelling, sounds, syllableCount: root.syllables.length };
 }
 
-export const pairKind = (pair: Pick<AlignedPair, "letters" | "sounds">): PairKind =>
+export const pairKind = (pair: { letters: string; sounds: readonly unknown[] }): PairKind =>
   pair.sounds.length === 1 ? "group" : pair.letters.length === 1 ? "span" : "swap";
 
 export function alignRoots(roots: readonly RootSounds[], model: AlignmentModel): { aligned: AlignedRoot[]; unaligned: Unaligned[] } {
@@ -65,19 +66,11 @@ export function alignRoots(roots: readonly RootSounds[], model: AlignmentModel):
       unaligned.push({ spelling: root.letters, reason: `no alignment within ${model.limits.maxLetters} letters per sound and ${model.limits.maxSounds} sounds per letter` });
       continue;
     }
-    const pairs = segments.map(segment => {
-      const sounds = root.sounds.slice(segment.soundStart, segment.soundEnd);
-      const [first] = sounds;
-      return {
-        letters: root.letters.slice(segment.letterStart, segment.letterEnd),
-        sounds: sounds.map(sound => sound.sound),
-        tokens: sounds.map(sound => sound.token),
-        syllable: first.syllable,
-        slots: sounds.map(sound => sound.slot),
-        stress: first.stress,
-        edge: edgeOf(first.syllable, root.syllableCount),
-      };
-    });
+    const pairs = segments.map(segment => ({
+      letters: root.letters.slice(segment.letterStart, segment.letterEnd),
+      sounds: root.sounds.slice(segment.soundStart, segment.soundEnd).map(({ sound, token, syllable, slot, stress }) =>
+        ({ sound, token, syllable, slot, stress, edge: edgeOf(syllable, root.syllableCount) })),
+    }));
     aligned.push({ spelling: root.letters, fold: foldOf(root.letters), pairs });
   }
   return { aligned, unaligned };
@@ -99,7 +92,8 @@ export function hasAlignment(input: AlignmentInput, limits: Pick<AlignmentLimits
   return reach[n][m];
 }
 
-export const soundKey = (sounds: readonly string[]) => sounds.join(" ");
+/** The pair's sounds joined with a space, as `k s`. */
+const soundKey = (pair: AlignedPair) => pair.sounds.map(({ sound }) => sound).join(" ");
 
 /* ------------------------------------------------------------------ report */
 
@@ -123,10 +117,10 @@ const ranked = <T extends { count: number }>(map: Map<string, T>) =>
   [...map].sort(([a, x], [b, y]) => y.count - x.count || (a < b ? -1 : a > b ? 1 : 0));
 
 const percent = (part: number, whole: number) => whole ? `${(100 * part / whole).toFixed(1)}%` : "–";
-const showPair = (pair: Pick<AlignedPair, "letters" | "sounds">) => `\`${pair.letters}\`=/${pair.sounds.join(" ")}/`;
+const showPair = (pair: { letters: string; sounds: readonly string[] }) => `\`${pair.letters}\`=/${pair.sounds.join(" ")}/`;
 export const showRoot = (root: AlignedRoot) =>
-  `\`${root.spelling}\`: ${root.pairs.map(pair => `${pair.letters}=${pair.sounds.join(" ")}`).join(" · ")}`;
-const pairKeyOf = (pair: AlignedPair) => `${pair.letters}\t${soundKey(pair.sounds)}`;
+  `\`${root.spelling}\`: ${root.pairs.map(pair => `${pair.letters}=${soundKey(pair)}`).join(" · ")}`;
+const pairKeyOf = (pair: AlignedPair) => `${pair.letters}\t${soundKey(pair)}`;
 const splitPairKey = (key: string) => {
   const [letters, sounds] = key.split("\t");
   return { letters, sounds: sounds.split(" ") };
@@ -149,7 +143,7 @@ function groupsBySound(aligned: readonly AlignedRoot[]) {
   const bySound = new Map<string, Map<string, Tally>>();
   for (const root of aligned) {
     for (const pair of root.pairs) {
-      const key = soundKey(pair.sounds);
+      const key = soundKey(pair);
       if (!bySound.has(key)) bySound.set(key, new Map());
       tally(bySound.get(key)!, pair.letters, root.spelling);
     }

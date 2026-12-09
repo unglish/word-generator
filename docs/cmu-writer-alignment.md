@@ -27,21 +27,24 @@ repository; put the numbers in the PR description and archive tag
 Each line is one aligned root, in population order:
 
 ```json
-{"spelling":"bottle","fold":7,"pairs":[
-  {"letters":"b","sounds":["b"],"tokens":["B"],"syllable":0,"slots":["onset"],"stress":"primary","edge":"initial"},
+{"spelling":"taxi","fold":0,"pairs":[
+  {"letters":"t","sounds":[{"sound":"t","token":"T","syllable":0,"slot":"onset","stress":"primary","edge":"initial"}]},
   …,
-  {"letters":"le","sounds":["ə","l"],"tokens":["AH0","L"],"syllable":1,"slots":["nucleus","coda"],"stress":"unstressed","edge":"final"}]}
+  {"letters":"x","sounds":[
+    {"sound":"k","token":"K","syllable":0,"slot":"coda","stress":"primary","edge":"initial"},
+    {"sound":"s","token":"S","syllable":1,"slot":"onset","stress":"unstressed","edge":"final"}]},
+  …]}
 ```
 
 - `fold` is `foldOf(spelling)` from `evaluation/corpus/real-word-score.ts`.
 - The pairs cover every letter and every sound, in order. `letters` spell
-  `sounds`. `tokens` are the CMU tokens behind the sounds, one each.
-- `syllable`, `stress` and `edge` describe the syllable of the pair's first
-  sound. `stress` is `primary`, `secondary` or `unstressed`; a one-syllable
-  root is `primary`. `edge` is `only`, `initial`, `medial` or `final`.
-- `slots` gives `onset`, `nucleus` or `coda` for each sound. A later sound sits
-  in the next syllable when its slot is `onset` and the slot before it is not,
-  as in `x`=/k s/ in `taxi`.
+  `sounds`.
+- Each sound carries its own place in the root: `token` is the CMU token
+  behind it, `syllable` its syllable from 0, `slot` is `onset`, `nucleus` or
+  `coda`, `stress` is that syllable's `primary`, `secondary` or `unstressed`
+  (a one-syllable root is `primary`), and `edge` is `only`, `initial`,
+  `medial` or `final`. The two sounds of a pair can sit in different
+  syllables, as `x` does in `taxi`.
 
 ## Aligner
 
