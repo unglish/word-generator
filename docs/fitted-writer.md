@@ -23,7 +23,27 @@ byte-identical tables. Rerun it whenever the aligner changes.
 
 Each table records where it came from in `source`: the aligner version, the
 SHA-256 of the aligned corpus (the bytes `npm run align:writer-roots` writes to
-`aligned.jsonl`) and the input pins. Each aligned root is one vote.
+`aligned.jsonl`), the input pins, `roots`, the number of roots it was fitted
+from, and `leftOut`, the rule that left roots out and how many. Each root
+fitted is one vote.
+
+## Roots left out
+
+CMU lists letters and spelled-out abbreviations as words: `r` is /ɑ r/, `s` is
+/ɛ s/ and `ems` is /i: ɛ m ɛ s/. Fitted from them, the pair writers learnt `r`
+for /ɑ r/, and the root edges around it then spelled a whole root /ɑr/ as `r`.
+`evaluation/corpus/writer-fit.ts` leaves a root out of all three tables when
+either holds:
+
+- every letter of its spelling is read by that letter's English name, in
+  order (`isReadByLetterNames`, with the 26 names in the corpus's sounds), or
+- its spelling has no vowel letter, `a e i o u y` (`hasNoVowelLetter`).
+
+Under `writer-alignment-v2` the rule leaves out 28 of the 20,848 aligned roots,
+recorded as `letter-name-roots-v1`: the one-letter roots `b` to `z` except `a`
+(CMU reads `a` /ə/, the article), `baa`, `ems`, `ls`, `ts`, `ms` and `nth`. A
+pair such as `r` for /ɑ r/ that a real root also gives, as the aligner's
+reading of `abattoir` does, stays in the tables.
 
 ## Table
 
@@ -110,8 +130,8 @@ draws it; the second is drawn after the edge and the first.
 Its table, `src/core/writers/data/fitted-pair-trigram-v1.json` (182 KB, 57 KB
 gzipped), holds only the two-pair level. It numbers pairs as the bigram table
 does, records how many pairs that table has and is checked against it when
-loaded. It lists each two-pair history seen in an aligned root, 6,144 of them,
-and how often each pair follows it, 26,956 counts in all. No count is pruned.
+loaded. It lists each two-pair history seen in a fitted root, 6,117 of them,
+and how often each pair follows it, 26,920 counts in all. No count is pruned.
 
 Whole-root sampling works as in the bigram, with the state widened to the last
 two pairs. A state whose two-pair history the table never saw finishes as the

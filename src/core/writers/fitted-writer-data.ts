@@ -26,7 +26,10 @@ export interface FittedTableSource {
   readonly cmu: string;
   readonly phaseOne: string;
   readonly codaAudit: string;
+  /** The aligned roots the table was fitted from. */
   readonly roots: number;
+  /** The rule that left aligned roots out of the fit, and how many it left out. */
+  readonly leftOut: { readonly rule: string; readonly roots: number };
   readonly weighting: string;
 }
 

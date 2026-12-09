@@ -131,7 +131,8 @@ describe("pair bigram writer (#604 W4)", () => {
   });
 
   it("spells as it did before it shared the pair chain with the trigram", () => {
-    // Spellings from the pair bigram writer at 4150930f, before the pair chain (#604 W4), seeds 0 to 5.
+    // Spellings from the pair bigram writer at 4150930f, before the pair chain (#604 W4), seeds 0 to 5. Seed 1 of
+    // /ʃ ə n/ moved from `cian` to `ssian` when the tables were refitted without letter-name roots.
     const before: Record<string, string[]> = {
       "s n ɪ k": ["snic", "snick", "snic", "snic", "snic", "snic"],
       "p æ l i: g ɑ n": ["palygon", "paliegon", "palegon", "palyguan", "palygon", "palegon"],
@@ -143,7 +144,7 @@ describe("pair bigram writer (#604 W4)", () => {
       "r ɪ t ɚ v": ["riterve", "riturve", "riterve", "riterve", "riterve", "reterve"],
       "t ɚ b ə l": ["terble", "terble", "terble", "terble", "terble", "turble"],
       "k ɜ t": ["cet", "ket", "ket", "ket", "chet", "ket"],
-      "ʃ ə n": ["shan", "cian", "chan", "chan", "chan", "chen"],
+      "ʃ ə n": ["shan", "ssian", "chan", "chan", "chan", "chen"],
       "ɛ k s t ə": ["ecsta", "ecsty", "exta", "exta", "exta", "exta"],
       "eɪ ʒ ə": ["asia", "asia", "asia", "asia", "asia", "asia"],
       "tʃ ɑ k": ["chock", "chock", "chock", "chock", "chock", "chak"],

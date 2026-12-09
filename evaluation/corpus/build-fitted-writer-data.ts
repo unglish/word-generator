@@ -4,9 +4,11 @@
  *   npm run fit:writer-tables -- --source PINNED_CMU --phase-one PINNED_PHASE_ONE.json [--out-dir DIR]
  *
  * Runs the aligner as `npm run align:writer-roots` does and counts its output
- * with `fitWriterTable`, `fitPairBigramTable` and `fitPairTrigramTable`. Each
- * table records the aligner version, the SHA-256 of the aligned corpus (the
- * bytes of that tool's `aligned.jsonl`) and the input pins. Writes
+ * with `fitWriterTable`, `fitPairBigramTable` and `fitPairTrigramTable`, which
+ * leave out the roots read by their letters' names. Each table records the
+ * aligner version, the SHA-256 of the aligned corpus (the bytes of that tool's
+ * `aligned.jsonl`), the input pins, the roots it was fitted from and the roots
+ * left out. Writes
  * `fitted-writer-v1.json`, `fitted-pair-bigram-v1.json` and
  * `fitted-pair-trigram-v1.json` into `src/core/writers/data/` by default.
  */
@@ -26,7 +28,9 @@ import { sha256 } from "../review/wordlikeness/model.js";
 import { X5_POPULATION } from "./syllabified-population.js";
 import { ALIGNMENT_VERSION, fitAligner } from "./writer-alignment.js";
 import { alignRoots, formatAlignedCorpus, rootSounds } from "./writer-alignment-corpus.js";
-import { fitPairBigramTable, fitPairTrigramTable, fitWriterTable } from "./writer-fit.js";
+import {
+  fitPairBigramTable, fitPairTrigramTable, fitWriterTable, isLeftOutOfFit, LEFT_OUT_RULE,
+} from "./writer-fit.js";
 import { loadWriterRoots } from "./writer-roots.js";
 
 const { values } = parseArgs({ options: {
@@ -38,13 +42,15 @@ if (!values.source || !values["phase-one"]) throw new Error("Use --source PINNED
 const roots = await loadWriterRoots(values.source, values["phase-one"]);
 const inputs = roots.usable.map(rootSounds);
 const { aligned } = alignRoots(inputs, fitAligner(inputs));
+const leftOut = aligned.filter(isLeftOutOfFit);
 const source: FittedTableSource = {
   alignment: ALIGNMENT_VERSION,
   alignedDigest: sha256(formatAlignedCorpus(aligned)),
   cmu: X5_POPULATION.cmu,
   phaseOne: X5_POPULATION.phaseOne,
   codaAudit: X5_POPULATION.codaAudit,
-  roots: aligned.length,
+  roots: aligned.length - leftOut.length,
+  leftOut: { rule: LEFT_OUT_RULE, roots: leftOut.length },
   weighting: "one vote per aligned audited root",
 };
 const table: FittedWriterTable = { version: FITTED_WRITER_TABLE_VERSION, source, ...fitWriterTable(aligned) };
@@ -55,7 +61,7 @@ const trigram: FittedPairTrigramTable = {
 const outputs = { [`${table.version}.json`]: table, [`${bigram.version}.json`]: bigram, [`${trigram.version}.json`]: trigram };
 for (const [name, content] of Object.entries(outputs)) await writeFile(join(values["out-dir"], name), `${JSON.stringify(content)}\n`);
 console.log(JSON.stringify({
-  outDir: values["out-dir"], roots: aligned.length,
+  outDir: values["out-dir"], roots: aligned.length - leftOut.length, leftOut: leftOut.map(({ spelling }) => spelling),
   sounds: Object.keys(table.sounds).length, sequences: Object.keys(table.sequences).length,
   pairs: bigram.pairs.length - 1, bigrams: bigram.follows.reduce((sum, next) => sum + next.length / 2, 0),
   trigramHistories: trigram.follows.length, trigrams: trigram.follows.reduce((sum, next) => sum + next.length / 2, 0),
