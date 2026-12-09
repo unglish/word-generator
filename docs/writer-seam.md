@@ -82,7 +82,8 @@ single-phone selection whose `afterDoubling` equals `selected`.
 | `respellSelection` | Medial onset doubler | Partly. The `medialClosureSpelling` rule gets its own provenance. |
 | `hadDoublingRoll`, `recordDoublingRoll` | Medial onset doubler | Yes. A roll says the legacy doubling model already weighed this sound. |
 | `assertSurface`, `markGapSpelling`, `edit` | Gap spellings | None. |
-| `snapshot` | Both | Version 2 only when the writer builds a licensed spelling. |
+| `surface` | The seam (`writeRoot`) | None. |
+| `snapshot` | The seam, the medial onset doubler and gap spellings | Version 2 only when the writer builds a licensed spelling. |
 | `commitLicensedPlan`, `projectParts` | Writer only | Yes. Coverage certificates belong to the `preserve-phones` policy. |
 
 The pipeline also reads spelling settings itself, whatever writer the config
