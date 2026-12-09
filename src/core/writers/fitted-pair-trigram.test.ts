@@ -7,8 +7,8 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig } from "../../index.js";
 import type { LanguageConfig } from "../../config/language.js";
-import type { Phoneme, Syllable } from "../../types.js";
-import { searchSeeds } from "../../test-support/find-example.js";
+import type { Phoneme, Syllable, Word } from "../../types.js";
+import { findExample, searchSeeds } from "../../test-support/find-example.js";
 import { createSeededRng } from "../../utils/random.js";
 import { TraceCollector } from "../trace.js";
 import "./builtin.js";
@@ -64,6 +64,41 @@ const smoothed = (unigram: number, ...levels: (readonly [number, number, number]
 function expectShare(observed: number | undefined, expected: number, draws: number, label: string) {
   const tolerance = 5 * Math.sqrt(expected * (1 - expected) / draws);
   expect(Math.abs((observed ?? 0) - expected), `${label}: ${observed} against ${expected}`).toBeLessThanOrEqual(tolerance);
+}
+
+/** The writer's letter groups, each with the sound of every phone it spells. */
+function letterGroups(word: Word): { letters: string; sounds: string[] }[] {
+  const { units, phones } = word.trace!.baseSpelling!;
+  const groups: { letters: string; sounds: string[] }[] = [];
+  units.forEach((unit, i) => {
+    const sound = phones[i].soundAtSpelling;
+    if (unit.selected) groups.push({ letters: unit.selected, sounds: [sound] });
+    else groups.at(-1)!.sounds.push(sound);
+  });
+  return groups;
+}
+
+const part = (word: Word, role: string) =>
+  word.trace!.morphology?.realization?.assembledParts.find((p) => p.role === role)?.text;
+
+/**
+ * Each group of the root that the letter after it misreads, once the suffix
+ * is attached: `c` for /k/ (`c`, `cc`) before e, i or y, and `c` or `sc` for
+ * /s/ before a, o or u. A group the join respelled (`c` to `ck`) is read as
+ * the join left it.
+ */
+function misreadGroups(word: Word): string[] {
+  const attached = (part(word, "root") ?? word.written.clean) + (part(word, "suffix") ?? "");
+  let offset = 0;
+  return letterGroups(word).flatMap(({ letters, sounds }) => {
+    const at = offset;
+    offset += letters.length;
+    if (sounds.length !== 1 || attached.slice(at, offset) !== letters) return [];
+    const next = attached.slice(offset, offset + 1);
+    const hard = sounds[0] === "k" && letters.endsWith("c") && /^[eiy]$/.test(next);
+    const soft = sounds[0] === "s" && /^s?c$/.test(letters) && /^[aou]$/.test(next);
+    return hard || soft ? [`${word.written.clean}: ${letters} /${sounds[0]}/ before ${next}`] : [];
+  });
 }
 
 describe("pair trigram writer (#604 W4)", () => {
@@ -140,7 +175,7 @@ describe("pair trigram writer (#604 W4)", () => {
     const xt = first(2) * tAfterX * endAfterXT;
     const total = cst + kst + xt;
     // A left-to-right draw would give x 2/5 = 0.4; the whole-root draw gives 0.670.
-    const spell = createFittedPairTrigramWriter({ table, trigrams, fallback: {} });
+    const spell = createFittedPairTrigramWriter({ table, trigrams, fallback: {}, misread: [] });
     const trace = new TraceCollector();
     writeRoot(spell, { syllables: root("k", "s", "t"), rand: createSeededRng(0), trace });
     const firstDraw = Object.fromEntries(trace.graphemeSelections[0].weights);
@@ -175,7 +210,7 @@ describe("pair trigram writer (#604 W4)", () => {
     const shack = root("ʃ", "æ", "k");
     // The pair bigram on the same pairs draws /k/ after `a` alone, as the trigram did before it had letter levels.
     const lastPairAlone = createFittedPairBigramWriter({ table, fallback: {} });
-    const withLetters = createFittedPairTrigramWriter({ table, trigrams, fallback: {} });
+    const withLetters = createFittedPairTrigramWriter({ table, trigrams, fallback: {}, misread: [] });
 
     // After `a` alone, `k` follows twice and `ck` once. After an `h` and `a`, only `ck` has followed.
     const kDraw = (spell: Writer) => {
@@ -205,5 +240,73 @@ describe("pair trigram writer (#604 W4)", () => {
       const { units } = writeRoot(writer, { syllables: root("k", "ɜ", "t"), rand: createSeededRng(seed) }).spelling.current();
       expect(units[1].selected, `seed ${seed}`).toBe("e");
     }
+  });
+  it("gives no chance to a pair the next letter would misread, and leaves every other draw as it was (#604 W5)", () => {
+    // Four roots: c a, c a, c e, k e for /k æ/, /k æ/, /k ɛ/, /k ɛ/.
+    const source = loadFittedPairBigramTable().source;
+    const table = {
+      version: FITTED_PAIR_BIGRAM_TABLE_VERSION, source,
+      pairs: ["", "c k", "k k", "a æ", "e ɛ"],
+      follows: [[1, 3, 2, 1], [3, 2, 4, 1], [4, 1], [0, 2], [0, 2]],
+    };
+    const trigrams = {
+      version: FITTED_PAIR_TRIGRAM_TABLE_VERSION, source, pairCount: 5,
+      // (edge, c) (edge, k) (c, a) (c, e) (k, e)
+      histories: [0, 1, 0, 2, 1, 3, 1, 4, 2, 4],
+      follows: [[3, 2, 4, 1], [4, 1], [0, 2], [0, 1], [0, 1]],
+    };
+    const plain = createFittedPairTrigramWriter({ table, trigrams, fallback: {}, misread: [] });
+    const ruled = createFittedPairTrigramWriter({
+      table, trigrams, fallback: {}, misread: [{ letters: "c", sound: "k", before: ["e", "i", "y"] }],
+    });
+    const firstDraw = (spell: Writer, syllables: Syllable[]) => {
+      const trace = new TraceCollector();
+      writeRoot(spell, { syllables, rand: createSeededRng(0), trace });
+      return Object.fromEntries(trace.graphemeSelections[0].weights);
+    };
+
+    // /k ɛ/: the table has seen c before e, but the rule leaves only k.
+    const keg = root("k", "ɛ");
+    expect(firstDraw(plain, keg).c).toBeGreaterThan(0);
+    expect(firstDraw(ruled, keg)).toEqual({ c: 0, k: 1 });
+    const seed = searchSeeds({ property: "a seed the plain chain spells c e", limit: 100 }, (candidate) =>
+      spelled(plain, keg, candidate) === "c|e" ? candidate : undefined);
+    expect(spelled(ruled, keg, seed)).toBe("k|e");
+
+    // /k æ/: nothing misreads, so the draws are the plain chain's.
+    const cat = root("k", "æ");
+    expect(firstDraw(ruled, cat)).toEqual(firstDraw(plain, cat));
+    for (let candidate = 0; candidate < 20; candidate++) {
+      expect(spelled(ruled, cat, candidate), `seed ${candidate}`).toBe(spelled(plain, cat, candidate));
+    }
+  });
+
+  it("takes the misread pairs from the language's hard-letter and letter-context rules (#604 W5)", () => {
+    const { misread } = fittedPairTrigramConfigFromLanguage(englishConfig);
+    const hard = misread.filter((pair) => pair.sound === "k");
+    expect(hard.map((pair) => pair.letters)).toContain("c");
+    expect(hard.map((pair) => pair.letters)).toContain("cc");
+    for (const pair of hard) {
+      expect(pair.letters.endsWith("c"), pair.letters).toBe(true);
+      expect(pair.before).toEqual(["e", "i", "y"]);
+    }
+    expect(misread.filter((pair) => pair.sound !== "k")).toEqual([
+      { letters: "sc", sound: "s", before: ["a", "o", "u"] },
+      { letters: "c", sound: "s", before: ["a", "o", "u"] },
+    ]);
+  });
+
+  it("writes no c the letter after it misreads, in the root or before a suffix (#604 W5)", () => {
+    const firstSeed = 3_604_000;
+    const words = Array.from({ length: 3_000 }, (_, k) => generator.generateWord({ seed: firstSeed + k, trace: true }));
+    expect(words.flatMap(misreadGroups)).toEqual([]);
+
+    // The join respells a root-final c for /k/ before an e, i or y suffix that the writer left.
+    const { word } = findExample((w) => {
+      const last = letterGroups(w).at(-1);
+      return last?.letters === "c" && last.sounds[0] === "k" && /^[eiy]/.test(part(w, "suffix") ?? "");
+    }, { property: "a root-final c for /k/ before an e, i or y suffix", generator, limit: 3_000, firstSeed });
+    expect(part(word, "root")).toMatch(/c?k$/);
+    expect(misreadGroups(word)).toEqual([]);
   });
 });
