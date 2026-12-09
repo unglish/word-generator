@@ -4,7 +4,10 @@
  * It reads an aligned root as a chain of pairs, each a letter group with the
  * one or two sounds it spells, between a start and an end mark. The chance of
  * a pair depends on the one pair before it (order 2) or the two before it
- * (order 3), Witten-Bell smoothed down to the pair's share of all pairs.
+ * (order 3), Witten-Bell smoothed level by level. Order 2 backs off to the
+ * pair's share of all pairs. Order 3 backs off from two pairs to the letter
+ * before the last pair and that pair, then the last pair, then the last two
+ * letters written, then the last letter, then the pair's share.
  * Given a root's sounds it draws a whole spelling at once, in proportion to
  * the chain's probability: a backward pass sums every way to finish the root
  * from each state, and a forward pass draws each pair with those sums, so an
@@ -12,12 +15,14 @@
  */
 import { startFittedSpelling, type FittedDraw } from "./fitted-spelling.js";
 import { ROOT_EDGE, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
-import type { FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
+import {
+  lastLetters, letterPairKey, ROOT_START, type FittedPairTrigramTable, type LetterFollows,
+} from "./fitted-pair-trigram-data.js";
 import type { Writer } from "./registry.js";
 
 export interface FittedPairChainConfig {
   readonly table: FittedPairBigramTable;
-  /** Two-pair histories. Present for order 3, absent for order 2. */
+  /** Two-pair histories and the letter levels below them. Present for order 3, absent for order 2. */
   readonly trigrams?: FittedPairTrigramTable;
   /**
    * The spelling of each sound the generator can emit that no one-sound pair
@@ -28,39 +33,40 @@ export interface FittedPairChainConfig {
 
 const NO_DRAW: FittedDraw = { weights: [], roll: 0 };
 const NONE: readonly number[] = [];
-/** No two-pair history: before the root edge, or one the table never saw. */
-const UNSEEN = -1;
 
 const pairKey = (sounds: readonly string[]) => sounds.join(" ");
 
-/** A smoothing level: for each history, its followers' counts, and T(h) and c(h) + T(h). */
-interface Level {
-  readonly counts: readonly ReadonlyMap<number, number>[];
-  readonly types: Float64Array;
-  readonly denominator: Float64Array;
+/** What follows one history: each follower's count, T(h) and c(h) + T(h). */
+interface Followers {
+  readonly counts: ReadonlyMap<number, number>;
+  readonly types: number;
+  readonly denominator: number;
 }
 
-function countLevel(follows: readonly (readonly number[])[], unigram?: number[]): Level {
-  const types = new Float64Array(follows.length);
-  const denominator = new Float64Array(follows.length);
-  const counts = follows.map((flat, history) => {
-    const next = new Map<number, number>();
-    let total = 0;
-    for (let k = 0; k < flat.length; k += 2) {
-      next.set(flat[k], flat[k + 1]);
-      if (unigram) unigram[flat[k]] += flat[k + 1];
-      total += flat[k + 1];
-    }
-    types[history] = next.size;
-    denominator[history] = total + next.size;
-    return next;
-  });
-  return { counts, types, denominator };
+/** Followers from a flat `[pair, count, …]` list, adding each count to `unigram` when given. */
+function followersOf(flat: readonly number[], unigram?: number[]): Followers {
+  const counts = new Map<number, number>();
+  let total = 0;
+  for (let k = 0; k < flat.length; k += 2) {
+    counts.set(flat[k], flat[k + 1]);
+    if (unigram) unigram[flat[k]] += flat[k + 1];
+    total += flat[k + 1];
+  }
+  return { counts, types: counts.size, denominator: total + counts.size };
 }
+
+const letterLevel = (follows: LetterFollows = {}): ReadonlyMap<string, Followers> =>
+  new Map(Object.entries(follows).map(([key, flat]) => [key, followersOf(flat)]));
+
+/** Witten-Bell, one level over `lower`: (c(h, w) + T(h)·lower) / (c(h) + T(h)). */
+const smooth = (history: Followers, next: number, lower: number): number =>
+  ((history.counts.get(next) ?? 0) + history.types * lower) / history.denominator;
+
+const isSeen = (level: Followers | undefined): level is Followers => level !== undefined;
 
 /**
  * Build a pair chain writer. Order 2 when `trigrams` is absent, order 3 when
- * it is present; both share every part but the two-pair level.
+ * it is present; both share every part but the levels order 3 adds.
  */
 export function createFittedPairChainWriter(id: string, { table, trigrams, fallback }: FittedPairChainConfig): Writer {
   const letters: string[] = [];
@@ -81,7 +87,7 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
 
   // Each pair's unigram count is how often it follows anything, the end mark included.
   const unigram = new Array<number>(table.pairs.length).fill(0);
-  const pairLevel = countLevel(table.follows, unigram);
+  const pairLevel = table.follows.map((flat) => followersOf(flat, unigram));
   const tokens = unigram.reduce((sum, count) => sum + count, 0);
   const unigramShare = unigram.map((count) => count / tokens);
   for (const [sound, group] of fallbackSounds) {
@@ -90,28 +96,80 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
     widths.push(1);
     unigramShare.push(1 / tokens);
   }
-  const seenBefore = table.follows.length;
+  const lettersOf = (pair: number) => letters[pair];
+  /** What follows a pair; a fallback pair was never seen before anything. */
+  const afterPair = (pair: number): Followers | undefined => pair < pairLevel.length ? pairLevel[pair] : undefined;
 
-  /** Witten-Bell: (c(h, w) + T(h)·P(w)) / (c(h) + T(h)); a pair never seen before anything takes P(w). */
-  const pairProbability = (history: number, next: number): number => {
-    if (history >= seenBefore) return unigramShare[next];
-    return ((pairLevel.counts[history].get(next) ?? 0) + pairLevel.types[history] * unigramShare[next])
-      / pairLevel.denominator[history];
-  };
-
-  // The two-pair level: each history numbered, keyed `before · stride + last`.
-  const historyLevel = trigrams && countLevel(trigrams.follows);
-  const historyIndex = new Map<number, number>();
+  // The two-pair level, keyed `before · stride + last`, and the letter levels below it.
+  const twoPairLevel = new Map<number, Followers>();
   if (trigrams) {
     for (let k = 0; k < trigrams.histories.length; k += 2) {
-      historyIndex.set(trigrams.histories[k] * stride + trigrams.histories[k + 1], k / 2);
+      twoPairLevel.set(trigrams.histories[k] * stride + trigrams.histories[k + 1], followersOf(trigrams.follows[k / 2]));
     }
   }
-  const twoPairHistory = (before: number, last: number): number => historyIndex.get(before * stride + last) ?? UNSEEN;
-  /** The same smoothing one level up: (c(ab, w) + T(ab)·P(w | b)) / (c(ab) + T(ab)), given P(w | b). */
-  const historyProbability = (history: number, next: number, lower: number): number =>
-    ((historyLevel!.counts[history].get(next) ?? 0) + historyLevel!.types[history] * lower)
-      / historyLevel!.denominator[history];
+  const letterAndPairLevel = letterLevel(trigrams?.letterAndPair);
+  const lastTwoLevel = letterLevel(trigrams?.lastTwoLetters);
+  const lastLetterLevel = letterLevel(trigrams?.lastLetter);
+
+  /**
+   * The levels below two pairs that a draw after `last`, and `before` when
+   * there is one, backs off through, lowest first. A history the table never
+   * saw passes the level below it through, so it is left out.
+   */
+  const contextLevels = (before: number | undefined, last: number): readonly Followers[] => {
+    if (!trigrams) return [afterPair(last)].filter(isSeen);
+    return [
+      lastLetterLevel.get(lastLetters(before, last, 1, lettersOf)),
+      lastTwoLevel.get(lastLetters(before, last, 2, lettersOf)),
+      afterPair(last),
+      before === undefined ? undefined : letterAndPairLevel.get(letterPairKey(before, last, lettersOf)),
+    ].filter(isSeen);
+  };
+  /**
+   * The levels depend on the last pair and, for order 3, the last letter
+   * before it: letter groups are never empty, so two pairs before that end in
+   * the same letter give the same levels. Each such context, numbered
+   * `letter · stride + last` (the edge's own number at a root's start), is
+   * looked up once. Contexts whose seen levels are the same share one list,
+   * so a root's states can be grouped by list.
+   */
+  const finalLetter = letters.map((group, pair) => {
+    const read = pair === ROOT_EDGE ? ROOT_START : group;
+    return read.charCodeAt(read.length - 1);
+  });
+  const levelNumbers = new Map<Followers, number>();
+  const sameLevels = new Map<string, readonly Followers[]>();
+  const contextCache = new Map<number, readonly Followers[]>();
+  const levelsOf = (before: number | undefined, last: number): readonly Followers[] => {
+    const context = before === undefined ? last : (finalLetter[before] + 1) * stride + last;
+    let levels = contextCache.get(context);
+    if (!levels) {
+      const found = contextLevels(before, last);
+      const key = found.map((level) => {
+        if (!levelNumbers.has(level)) levelNumbers.set(level, levelNumbers.size);
+        return levelNumbers.get(level)!;
+      }).join(" ");
+      if (!sameLevels.has(key)) sameLevels.set(key, found);
+      levels = sameLevels.get(key)!;
+      contextCache.set(context, levels);
+    }
+    return levels;
+  };
+  /** `lower` smoothed up through `levels` from `from` on. */
+  const smoothUp = (levels: readonly Followers[], from: number, to: number, next: number, lower: number): number => {
+    let chance = lower;
+    for (let level = from; level < to; level++) chance = smooth(levels[level], next, chance);
+    return chance;
+  };
+  /** P(w) smoothed up through `levels`. */
+  const probability = (levels: readonly Followers[], next: number): number =>
+    smoothUp(levels, 0, levels.length, next, unigramShare[next]);
+  /** How many of their lowest levels `a` and `b` share, up to `most`. */
+  const sharedLevels = (a: readonly Followers[], b: readonly Followers[], most: number): number => {
+    let shared = 0;
+    while (shared < most && shared < b.length && a[shared] === b[shared]) shared++;
+    return shared;
+  };
 
   const single = (sound: string): readonly number[] => {
     const found = startingWith.get(sound);
@@ -177,49 +235,80 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
         optionStart[i + 1] = o;
       }
       const states = stateStart[slots];
-      /** history[state]: its two-pair history's number, or UNSEEN. */
-      const history = new Int32Array(states).fill(UNSEEN);
-      if (trigrams) {
-        for (let s = slotStart[1]; s < slots; s++) {
-          for (let a = 0; a < beforeCount[s]; a++) {
-            history[stateStart[s] + a] = twoPairHistory(slotPair[beforeStart[s] + a], slotPair[s]);
-          }
+      /**
+       * Each state's two-pair level, if the table saw it, and its context:
+       * the levels below. States of a slot with the same levels share a
+       * context, so the backward pass smooths it once.
+       */
+      const twoPair: (Followers | undefined)[] = new Array(states);
+      const stateContext = new Int32Array(states);
+      const contexts: (readonly Followers[])[] = [];
+      const contextStart = new Int32Array(slots + 1);
+      let mostContexts = 1;
+      for (let s = 0; s < slots; s++) {
+        contextStart[s] = contexts.length;
+        for (let a = 0; a < beforeCount[s]; a++) {
+          const state = stateStart[s] + a;
+          const before = s === 0 || !trigrams ? undefined : slotPair[beforeStart[s] + a];
+          if (before !== undefined) twoPair[state] = twoPairLevel.get(before * stride + slotPair[s]);
+          const levels = levelsOf(before, slotPair[s]);
+          let c = contextStart[s];
+          while (c < contexts.length && contexts[c] !== levels) c++;
+          if (c === contexts.length) contexts.push(levels);
+          stateContext[state] = c;
         }
+        mostContexts = Math.max(mostContexts, contexts.length - contextStart[s]);
       }
+      contextStart[slots] = contexts.length;
+      /** The chance of `next` from `state`: its context, then its two-pair level if seen. */
+      const chance = (state: number, next: number): number => {
+        const lower = probability(contexts[stateContext[state]], next);
+        const top = twoPair[state];
+        return top ? smooth(top, next, lower) : lower;
+      };
       /** finish[state]: the probability of every way to spell the rest of the root and end, from that state. */
       const finish = new Float64Array(states);
-      /** For one slot's options: P(w | b) for the slot's pair b, and the draw weights. */
-      const lower = new Float64Array(widest);
+      /**
+       * For one slot: each option's chance under the levels all its contexts
+       * share, then under each context, and the sum each context leads to.
+       */
+      const common = new Float64Array(widest);
+      const lower = new Float64Array(mostContexts * widest);
+      const shorter = new Float64Array(mostContexts);
       const weights = new Float64Array(widest);
       /** The state an option at sound i leads to from slot `from` there: the option's slot, after `from`. */
       const nextState = (i: number, o: number, from: number) =>
         stateStart[optionSlot[o]] + (trigrams ? from - slotStart[i] : 0);
 
-      for (let s = slotStart[n]; s < slots; s++) {
-        const end = pairProbability(slotPair[s], ROOT_EDGE);
-        for (let state = stateStart[s]; state < stateStart[s + 1]; state++) {
-          finish[state] = history[state] === UNSEEN ? end : historyProbability(history[state], ROOT_EDGE, end);
-        }
-      }
+      for (let state = stateStart[slotStart[n]]; state < states; state++) finish[state] = chance(state, ROOT_EDGE);
       for (let i = n - 1; i >= 0; i--) {
         const first = optionStart[i];
         const count = optionStart[i + 1] - first;
         for (let s = slotStart[i]; s < slotStart[i + 1]; s++) {
-          const last = slotPair[s];
-          let shorter = 0;
-          for (let k = 0; k < count; k++) {
-            lower[k] = pairProbability(last, optionPair[first + k]);
-            shorter += lower[k] * finish[nextState(i, first + k, s)];
+          const firstLevels = contexts[contextStart[s]];
+          let shared = firstLevels.length;
+          for (let c = contextStart[s] + 1; c < contextStart[s + 1]; c++) shared = sharedLevels(firstLevels, contexts[c], shared);
+          for (let k = 0; k < count; k++) common[k] = smoothUp(firstLevels, 0, shared, optionPair[first + k], unigramShare[optionPair[first + k]]);
+          for (let c = contextStart[s]; c < contextStart[s + 1]; c++) {
+            const row = (c - contextStart[s]) * widest;
+            const levels = contexts[c];
+            let sum = 0;
+            for (let k = 0; k < count; k++) {
+              lower[row + k] = smoothUp(levels, shared, levels.length, optionPair[first + k], common[k]);
+              sum += lower[row + k] * finish[nextState(i, first + k, s)];
+            }
+            shorter[c - contextStart[s]] = sum;
           }
           for (let state = stateStart[s]; state < stateStart[s + 1]; state++) {
-            const seen = history[state];
-            if (seen === UNSEEN) {
-              finish[state] = shorter;
+            const c = stateContext[state] - contextStart[s];
+            const top = twoPair[state];
+            if (!top) {
+              finish[state] = shorter[c];
               continue;
             }
             let sum = 0;
             for (let k = 0; k < count; k++) {
-              sum += historyProbability(seen, optionPair[first + k], lower[k]) * finish[nextState(i, first + k, s)];
+              sum += smooth(top, optionPair[first + k], lower[c * widest + k]) * finish[nextState(i, first + k, s)];
             }
             finish[state] = sum;
           }
@@ -232,13 +321,9 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
       for (let i = 0; i < n;) {
         const first = optionStart[i];
         const count = optionStart[i + 1] - first;
-        const last = slotPair[slot];
-        const seen = history[state];
         let total = 0;
         for (let k = 0; k < count; k++) {
-          const next = optionPair[first + k];
-          const shorter = pairProbability(last, next);
-          weights[k] = (seen === UNSEEN ? shorter : historyProbability(seen, next, shorter)) * finish[nextState(i, first + k, slot)];
+          weights[k] = chance(state, optionPair[first + k]) * finish[nextState(i, first + k, slot)];
           total += weights[k];
         }
         const roll = rand() * total;

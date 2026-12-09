@@ -12,7 +12,9 @@
  * `isLeftOutOfFit`), so all three tables are fitted from the same roots.
  */
 import { ROOT_EDGE, type FittedPairBigramTable } from "../../src/core/writers/fitted-pair-bigram-data.js";
-import type { FittedPairTrigramTable } from "../../src/core/writers/fitted-pair-trigram-data.js";
+import {
+  lastLetters, letterPairKey, type FittedPairTrigramTable, type LetterFollows,
+} from "../../src/core/writers/fitted-pair-trigram-data.js";
 import type { FittedWriterTable, LetterCounts, SequenceCounts } from "../../src/core/writers/fitted-writer-data.js";
 import type { AlignedRoot } from "./writer-alignment-corpus.js";
 
@@ -115,21 +117,53 @@ export function fitPairBigramTable(roots: Iterable<AlignedRoot>): PairBigramCoun
   return { pairs: keys, follows: follows.map(next => [...next].sort(([a], [b]) => a - b).flat()) };
 }
 
-export type PairTrigramCounts = Pick<FittedPairTrigramTable, "pairCount" | "histories" | "follows">;
+export type PairTrigramCounts = Pick<
+  FittedPairTrigramTable, "pairCount" | "histories" | "follows" | "letterAndPair" | "lastTwoLetters" | "lastLetter"
+>;
+
+/** Flatten followers to `[pair, count, …]` in pair order. */
+const flatFollows = (next: ReadonlyMap<number, number>): number[] => [...next].sort(([a], [b]) => a - b).flat();
+
+/** Count `next` after `history` in a string-keyed level. */
+const countAfter = (level: Map<string, Map<number, number>>, history: string, next: number) => {
+  if (!level.has(history)) level.set(history, new Map());
+  const counts = level.get(history)!;
+  counts.set(next, (counts.get(next) ?? 0) + 1);
+};
+
+/** A string-keyed level as the table stores it, keys in order. */
+const letterFollows = (level: ReadonlyMap<string, ReadonlyMap<number, number>>): LetterFollows =>
+  Object.fromEntries([...level.keys()].sort(compare).map(key => [key, flatFollows(level.get(key)!)]));
 
 /**
  * Count what follows each two-pair history, numbering pairs as `pairs` (from
  * `fitPairBigramTable` on the same roots) does. The edge opens a root once,
  * so a root's first pair has no two-pair history. Histories are in pair
  * order.
+ *
+ * The same chains give the letter levels the trigram backs off through: what
+ * follows a pair after the letter written before it, and what follows the
+ * last two letters and the last letter, with `^` standing for the root's
+ * start. Every pair, the root's first and its closing edge included, is
+ * counted once at each letter level it has a history for.
  */
 export function fitPairTrigramTable(roots: Iterable<AlignedRoot>, pairs: readonly string[]): PairTrigramCounts {
   const index = new Map(pairs.map((key, i) => [key, i]));
+  const letters = (pair: number) => pairs[pair].split(" ")[0];
   const follows = new Map<number, Map<number, number>>();
+  const letterAndPair = new Map<string, Map<number, number>>();
+  const lastTwo = new Map<string, Map<number, number>>();
+  const lastOne = new Map<string, Map<number, number>>();
   for (const { pairs: chain } of fitted(roots)) {
     const ids = [ROOT_EDGE, ...chain.map(pair => index.get([pair.letters, ...pair.sounds.map(({ sound }) => sound)].join(" "))!), ROOT_EDGE];
-    for (let k = 2; k < ids.length; k++) {
-      const history = ids[k - 2] * pairs.length + ids[k - 1];
+    for (let k = 1; k < ids.length; k++) {
+      const before = k >= 2 ? ids[k - 2] : undefined;
+      const last = ids[k - 1];
+      countAfter(lastTwo, lastLetters(before, last, 2, letters), ids[k]);
+      countAfter(lastOne, lastLetters(before, last, 1, letters), ids[k]);
+      if (before === undefined) continue;
+      countAfter(letterAndPair, letterPairKey(before, last, letters), ids[k]);
+      const history = before * pairs.length + last;
       if (!follows.has(history)) follows.set(history, new Map());
       const next = follows.get(history)!;
       next.set(ids[k], (next.get(ids[k]) ?? 0) + 1);
@@ -139,6 +173,9 @@ export function fitPairTrigramTable(roots: Iterable<AlignedRoot>, pairs: readonl
   return {
     pairCount: pairs.length,
     histories: histories.flatMap(history => [Math.floor(history / pairs.length), history % pairs.length]),
-    follows: histories.map(history => [...follows.get(history)!].sort(([a], [b]) => a - b).flat()),
+    follows: histories.map(history => flatFollows(follows.get(history)!)),
+    letterAndPair: letterFollows(letterAndPair),
+    lastTwoLetters: letterFollows(lastTwo),
+    lastLetter: letterFollows(lastOne),
   };
 }

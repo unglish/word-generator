@@ -5,11 +5,14 @@
  * Loaded with a static JSON import so the browser bundle never pulls in
  * `node:fs`.
  */
-import table from "./data/fitted-pair-trigram-v1.json" with { type: "json" };
-import type { FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
+import table from "./data/fitted-pair-trigram-v2.json" with { type: "json" };
+import { ROOT_EDGE, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import type { FittedTableSource } from "./fitted-writer-data.js";
 
-export const FITTED_PAIR_TRIGRAM_TABLE_VERSION = "fitted-pair-trigram-v1" as const;
+export const FITTED_PAIR_TRIGRAM_TABLE_VERSION = "fitted-pair-trigram-v2" as const;
+
+/** For each letter history, the pairs that follow it and how often, flat as `[pair, count, …]` in pair order. */
+export type LetterFollows = Readonly<Record<string, readonly number[]>>;
 
 export interface FittedPairTrigramTable {
   readonly version: typeof FITTED_PAIR_TRIGRAM_TABLE_VERSION;
@@ -29,7 +32,36 @@ export interface FittedPairTrigramTable {
    * history ends the root.
    */
   readonly follows: readonly (readonly number[])[];
+  /**
+   * What follows a pair given the letter written just before it, keyed
+   * `letterPairKey`. A root's first pair has `^` before it.
+   */
+  readonly letterAndPair: LetterFollows;
+  /** What follows the last two letters written, keyed `lastLetters(…, 2)`. */
+  readonly lastTwoLetters: LetterFollows;
+  /** What follows the last letter written, keyed `lastLetters(…, 1)`. */
+  readonly lastLetter: LetterFollows;
 }
+
+/** The root's start, as a letter: a letter history reads the root edge as `^`. */
+export const ROOT_START = "^";
+
+/** A pair's letters as a letter history reads them: the root edge is `^`. */
+const historyLetters = (pair: number, letters: (pair: number) => string) => pair === ROOT_EDGE ? ROOT_START : letters(pair);
+
+/**
+ * The last `n` letters written before the next pair, after `last` and, when
+ * there is one, `before`. Before a root's first pair this is `^`; before its
+ * second it is `^` and the first pair's letters.
+ */
+export function lastLetters(before: number | undefined, last: number, n: number, letters: (pair: number) => string): string {
+  const tail = last === ROOT_EDGE || before === undefined ? "" : historyLetters(before, letters);
+  return (tail + historyLetters(last, letters)).slice(-n);
+}
+
+/** The key of a pair and the letter written just before it, `^` for a root's first pair. */
+export const letterPairKey = (before: number, last: number, letters: (pair: number) => string): string =>
+  `${historyLetters(before, letters).slice(-1)} ${last}`;
 
 const bundledTable = table as FittedPairTrigramTable;
 

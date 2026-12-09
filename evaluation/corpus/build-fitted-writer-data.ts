@@ -10,7 +10,7 @@
  * `aligned.jsonl`), the input pins, the roots it was fitted from and the roots
  * left out. Writes
  * `fitted-writer-v1.json`, `fitted-pair-bigram-v1.json` and
- * `fitted-pair-trigram-v1.json` into `src/core/writers/data/` by default.
+ * `fitted-pair-trigram-v2.json` into `src/core/writers/data/` by default.
  */
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -65,4 +65,9 @@ console.log(JSON.stringify({
   sounds: Object.keys(table.sounds).length, sequences: Object.keys(table.sequences).length,
   pairs: bigram.pairs.length - 1, bigrams: bigram.follows.reduce((sum, next) => sum + next.length / 2, 0),
   trigramHistories: trigram.follows.length, trigrams: trigram.follows.reduce((sum, next) => sum + next.length / 2, 0),
+  letterHistories: {
+    letterAndPair: Object.keys(trigram.letterAndPair).length,
+    lastTwoLetters: Object.keys(trigram.lastTwoLetters).length,
+    lastLetter: Object.keys(trigram.lastLetter).length,
+  },
 }));
