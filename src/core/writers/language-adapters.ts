@@ -5,17 +5,18 @@
  */
 import type { LanguageConfig } from "../../config/language.js";
 import type { FittedContextFreeConfig } from "./fitted-context-free.js";
+import type { FittedPairBigramConfig } from "./fitted-pair-bigram.js";
+import { loadFittedPairBigramTable, ROOT_EDGE } from "./fitted-pair-bigram-data.js";
 import { loadFittedWriterTable } from "./fitted-writer-data.js";
 
 /**
- * The fitted table, and for each sound in the language's inventory that the
- * table lacks, the inventory's most frequent spelling of it.
+ * For each sound in the language's inventory that `spells` rejects, the
+ * inventory's most frequent spelling of it.
  */
-export function fittedContextFreeConfigFromLanguage(config: LanguageConfig): FittedContextFreeConfig {
-  const table = loadFittedWriterTable();
+function inventoryFallback(config: LanguageConfig, spells: (sound: string) => boolean): Record<string, string> {
   const fallback: Record<string, string> = {};
   for (const { sound } of config.phonemes) {
-    if (table.sounds[sound] || fallback[sound]) continue;
+    if (spells(sound) || fallback[sound]) continue;
     let best: { form: string; frequency: number } | undefined;
     for (const { phoneme, form, frequency } of config.graphemes) {
       if (phoneme === sound && form && frequency > (best?.frequency ?? 0)) best = { form, frequency };
@@ -23,5 +24,25 @@ export function fittedContextFreeConfigFromLanguage(config: LanguageConfig): Fit
     if (!best) throw new Error(`Neither the fitted writer table nor the grapheme inventory spells /${sound}/.`);
     fallback[sound] = best.form;
   }
-  return { table, fallback };
+  return fallback;
+}
+
+/**
+ * The fitted table, and for each sound in the language's inventory that the
+ * table lacks, the inventory's most frequent spelling of it.
+ */
+export function fittedContextFreeConfigFromLanguage(config: LanguageConfig): FittedContextFreeConfig {
+  const table = loadFittedWriterTable();
+  return { table, fallback: inventoryFallback(config, (sound) => !!table.sounds[sound]) };
+}
+
+/**
+ * The pair bigram table, and for each sound in the language's inventory that
+ * no one-sound pair spells, the inventory's most frequent spelling of it.
+ */
+export function fittedPairBigramConfigFromLanguage(config: LanguageConfig): FittedPairBigramConfig {
+  const table = loadFittedPairBigramTable();
+  const spelled = new Set(table.pairs.filter((_, index) => index !== ROOT_EDGE)
+    .map((pair) => pair.split(" ").slice(1)).filter((sounds) => sounds.length === 1).map(([sound]) => sound));
+  return { table, fallback: inventoryFallback(config, (sound) => spelled.has(sound)) };
 }
