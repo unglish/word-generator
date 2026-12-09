@@ -19,18 +19,20 @@ export interface SequenceCounts {
   readonly joint: LetterCounts;
 }
 
+/** What a fitted table was fitted from, so a regeneration can be checked against it. */
+export interface FittedTableSource {
+  readonly alignment: string;
+  readonly alignedDigest: string;
+  readonly cmu: string;
+  readonly phaseOne: string;
+  readonly codaAudit: string;
+  readonly roots: number;
+  readonly weighting: string;
+}
+
 export interface FittedWriterTable {
   readonly version: typeof FITTED_WRITER_TABLE_VERSION;
-  /** What the table was fitted from, so a regeneration can be checked against it. */
-  readonly source: {
-    readonly alignment: string;
-    readonly alignedDigest: string;
-    readonly cmu: string;
-    readonly phaseOne: string;
-    readonly codaAudit: string;
-    readonly roots: number;
-    readonly weighting: string;
-  };
+  readonly source: FittedTableSource;
   /** Letter groups of one-sound pairs, by sound. */
   readonly sounds: Readonly<Record<string, LetterCounts>>;
   /** Two-sound sequences that some pair spells as one, keyed `a b`. */

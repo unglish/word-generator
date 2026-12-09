@@ -1,5 +1,5 @@
 /**
- * Count the aligned corpus into the fitted writer table (#604 W4).
+ * Count the aligned corpus into the fitted writer tables (#604 W4).
  *
  * One aligned root is one vote. Each one-sound pair counts its letters under
  * its sound. Each pair that starts at a sound followed by another sound is a
@@ -8,6 +8,7 @@
  * (`split`). Only sequences with at least one joint pair are kept, since the
  * others are always split.
  */
+import { ROOT_EDGE, type FittedPairBigramTable } from "../../src/core/writers/fitted-pair-bigram-data.js";
 import type { FittedWriterTable, LetterCounts, SequenceCounts } from "../../src/core/writers/fitted-writer-data.js";
 import type { AlignedRoot } from "./writer-alignment-corpus.js";
 
@@ -47,4 +48,29 @@ export function fitWriterTable(roots: Iterable<AlignedRoot>): WriterTableCounts 
     sounds: Object.fromEntries([...sounds.keys()].sort(compare).map(sound => [sound, ranked(sounds.get(sound)!)])),
     sequences,
   };
+}
+
+export type PairBigramCounts = Pick<FittedPairBigramTable, "pairs" | "follows">;
+
+/**
+ * Count the aligned roots as chains of pairs between root edges. Each pair is
+ * its letters and sounds, joined by spaces. Pairs are numbered most frequent
+ * first, ties by key, after the edge.
+ */
+export function fitPairBigramTable(roots: Iterable<AlignedRoot>): PairBigramCounts {
+  const chains: string[][] = [];
+  const frequency = new Map<string, number>();
+  for (const { pairs } of roots) {
+    const chain = pairs.map(pair => [pair.letters, ...pair.sounds.map(({ sound }) => sound)].join(" "));
+    for (const key of chain) bump(frequency, key);
+    chains.push(chain);
+  }
+  const keys = ["", ...[...frequency].sort(([a, x], [b, y]) => y - x || compare(a, b)).map(([key]) => key)];
+  const index = new Map(keys.map((key, i) => [key, i]));
+  const follows = keys.map(() => new Map<number, number>());
+  for (const chain of chains) {
+    const ids = [ROOT_EDGE, ...chain.map(key => index.get(key)!), ROOT_EDGE];
+    for (let k = 1; k < ids.length; k++) follows[ids[k - 1]].set(ids[k], (follows[ids[k - 1]].get(ids[k]) ?? 0) + 1);
+  }
+  return { pairs: keys, follows: follows.map(next => [...next].sort(([a], [b]) => a - b).flat()) };
 }
