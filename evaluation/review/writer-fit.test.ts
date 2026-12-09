@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AlignedPair, AlignedRoot, AlignedSound } from "../corpus/writer-alignment-corpus.js";
-import { fitPairBigramTable, fitWriterTable } from "../corpus/writer-fit.js";
+import { fitPairBigramTable, fitPairTrigramTable, fitWriterTable } from "../corpus/writer-fit.js";
 
 /** `pairs` as `letters=sound`, one pair per space, with `+` joining the two sounds of a pair. */
 function root(spelling: string, pairs: string): AlignedRoot {
@@ -61,5 +61,42 @@ describe("pair bigram table (#604 W4)", () => {
     expect(followers("x k s")).toEqual({ "": 2 });
     // Each of the nine pairs follows something once, and each of the three roots ends once.
     expect(follows.flat().filter((_, k) => k % 2).reduce((sum, count) => sum + count, 0)).toBe(9 + 3);
+  });
+});
+
+describe("pair trigram table (#604 W4)", () => {
+  const roots = [
+    root("box", "b=b o=ɑ x=k+s"),
+    root("socks", "s=s o=ɑ ck=k s=s"),
+    root("ox", "o=ɑ x=k+s"),
+  ];
+  const { pairs } = fitPairBigramTable(roots);
+  const { pairCount, histories, follows } = fitPairTrigramTable(roots, pairs);
+  const named = Array.from({ length: histories.length / 2 }, (_, k) => {
+    const flat = follows[k];
+    const next = Object.fromEntries(Array.from({ length: flat.length / 2 }, (_, j) => [pairs[flat[2 * j]], flat[2 * j + 1]]));
+    return [`${pairs[histories[2 * k]]} | ${pairs[histories[2 * k + 1]]}`, next] as const;
+  });
+
+  it("numbers pairs as the bigram table does and keeps histories in pair order", () => {
+    expect(pairCount).toBe(pairs.length);
+    const keys = Array.from({ length: histories.length / 2 }, (_, k) => histories[2 * k] * pairs.length + histories[2 * k + 1]);
+    expect(keys).toEqual([...keys].sort((a, b) => a - b));
+  });
+
+  it("counts what follows two pairs, with the edge opening a root once", () => {
+    // pairs: "", "o ɑ", "s s", "x k s", "b b", "ck k"
+    expect(Object.fromEntries(named)).toEqual({
+      " | o ɑ": { "x k s": 1 },
+      " | s s": { "o ɑ": 1 },
+      " | b b": { "o ɑ": 1 },
+      "o ɑ | x k s": { "": 2 },
+      "o ɑ | ck k": { "s s": 1 },
+      "s s | o ɑ": { "ck k": 1 },
+      "b b | o ɑ": { "x k s": 1 },
+      "ck k | s s": { "": 1 },
+    });
+    // Every pair after a root's first is counted once, and each root ends once.
+    expect(follows.flat().filter((_, k) => k % 2).reduce((sum, count) => sum + count, 0)).toBe(9 - 3 + 3);
   });
 });

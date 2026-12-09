@@ -9,6 +9,7 @@
  * others are always split.
  */
 import { ROOT_EDGE, type FittedPairBigramTable } from "../../src/core/writers/fitted-pair-bigram-data.js";
+import type { FittedPairTrigramTable } from "../../src/core/writers/fitted-pair-trigram-data.js";
 import type { FittedWriterTable, LetterCounts, SequenceCounts } from "../../src/core/writers/fitted-writer-data.js";
 import type { AlignedRoot } from "./writer-alignment-corpus.js";
 
@@ -73,4 +74,32 @@ export function fitPairBigramTable(roots: Iterable<AlignedRoot>): PairBigramCoun
     for (let k = 1; k < ids.length; k++) follows[ids[k - 1]].set(ids[k], (follows[ids[k - 1]].get(ids[k]) ?? 0) + 1);
   }
   return { pairs: keys, follows: follows.map(next => [...next].sort(([a], [b]) => a - b).flat()) };
+}
+
+export type PairTrigramCounts = Pick<FittedPairTrigramTable, "pairCount" | "histories" | "follows">;
+
+/**
+ * Count what follows each two-pair history, numbering pairs as `pairs` (from
+ * `fitPairBigramTable` on the same roots) does. The edge opens a root once,
+ * so a root's first pair has no two-pair history. Histories are in pair
+ * order.
+ */
+export function fitPairTrigramTable(roots: Iterable<AlignedRoot>, pairs: readonly string[]): PairTrigramCounts {
+  const index = new Map(pairs.map((key, i) => [key, i]));
+  const follows = new Map<number, Map<number, number>>();
+  for (const { pairs: chain } of roots) {
+    const ids = [ROOT_EDGE, ...chain.map(pair => index.get([pair.letters, ...pair.sounds.map(({ sound }) => sound)].join(" "))!), ROOT_EDGE];
+    for (let k = 2; k < ids.length; k++) {
+      const history = ids[k - 2] * pairs.length + ids[k - 1];
+      if (!follows.has(history)) follows.set(history, new Map());
+      const next = follows.get(history)!;
+      next.set(ids[k], (next.get(ids[k]) ?? 0) + 1);
+    }
+  }
+  const histories = [...follows.keys()].sort((a, b) => a - b);
+  return {
+    pairCount: pairs.length,
+    histories: histories.flatMap(history => [Math.floor(history / pairs.length), history % pairs.length]),
+    follows: histories.map(history => [...follows.get(history)!].sort(([a], [b]) => a - b).flat()),
+  };
 }
