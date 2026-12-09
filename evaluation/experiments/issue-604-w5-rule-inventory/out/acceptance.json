@@ -1,0 +1,544 @@
+[
+ {
+  "issue": "486",
+  "sample": "S1",
+  "tags": [
+   "q not before u",
+   "/kw/ written kw",
+   "/ʃ/ written s in an onset",
+   "initial ci/ti/si for /ʃ/",
+   "/b/ written pb",
+   "initial ew for /u/",
+   "consonant + re for final /ɚ/"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "/ʃ/ written s in an onset": 85,
+     "consonant + re for final /ɚ/": 81,
+     "/kw/ written kw": 15,
+     "initial ci/ti/si for /ʃ/": 4,
+     "initial ew for /u/": 2,
+     "/b/ written pb": 1
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "/kw/ written kw": 18,
+     "/ʃ/ written s in an onset": 15,
+     "consonant + re for final /ɚ/": 7,
+     "/b/ written pb": 2
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "486 (comment)",
+  "sample": "S2",
+  "tags": [
+   "/ʃ/ ce",
+   "/ʃ/ ssi before a consonant",
+   "/ʃ/ sc",
+   "/ʃ/ sch"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "/ʃ/ ce": 4,
+     "/ʃ/ sch": 23,
+     "/ʃ/ sc": 9
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "/ʃ/ sch": 22,
+     "/ʃ/ ce": 20,
+     "/ʃ/ sc": 17
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "488",
+  "sample": "S1",
+  "tags": [
+   "coda /ʃ/ ch"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "coda /ʃ/ ch": 25
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "coda /ʃ/ ch": 3
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "489",
+  "sample": "S1",
+  "tags": [
+   "a root sound with no letters",
+   "a vowel sound with no letters",
+   "eng-to-ing on an ee or ie",
+   "iw/uw/iy deleted a vowel",
+   "selections differ from the root's letters"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "selections differ from the root's letters": 5368,
+     "a root sound with no letters": 72,
+     "a vowel sound with no letters": 9
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {},
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "504",
+  "sample": "S6",
+  "tags": [
+   "onset /dʒ/ g before a/o/u",
+   "ge/dge lost its e before a suffix's a/o/u"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "onset /dʒ/ g before a/o/u": 30,
+     "ge/dge lost its e before a suffix's a/o/u": 2
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "ge/dge lost its e before a suffix's a/o/u": 5,
+     "onset /dʒ/ g before a/o/u": 3
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "504 (comment)",
+  "sample": "S5a",
+  "tags": [
+   "/ʒ/ g before a/o/u"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {},
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "/ʒ/ g before a/o/u": 3
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "507",
+  "sample": "S2",
+  "tags": [
+   "root-final /v/ written f or fe",
+   "onset /v/ written ph"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "onset /v/ written ph": 9,
+     "root-final /v/ written f or fe": 2
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "root-final /v/ written f or fe": 1
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "510",
+  "sample": "S2",
+  "tags": [
+   "x",
+   "ks",
+   "cks",
+   "cs",
+   "other"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 86,
+    "tags": {
+     "cs": 40,
+     "ks": 27,
+     "cks": 13,
+     "x": 6
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 71,
+    "tags": {
+     "cs": 24,
+     "ks": 12,
+     "x": 19,
+     "cks": 9,
+     "other": 7
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "517 (comment screen)",
+  "sample": "S4",
+  "tags": [
+   "doubled"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 2358,
+    "tags": {
+     "doubled": 348
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 2262,
+    "tags": {
+     "doubled": 852
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "535",
+  "sample": "S3",
+  "tags": [
+   "root ends ge for /g/",
+   "still ends ge after morphology"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "root ends ge for /g/": 8,
+     "still ends ge after morphology": 5
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "root ends ge for /g/": 3,
+     "still ends ge after morphology": 3
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "536",
+  "sample": "S3",
+  "tags": [
+   "/k/ ch",
+   "onset /k/ ch"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "/k/ ch": 121,
+     "onset /k/ ch": 121
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "/k/ ch": 285,
+     "onset /k/ ch": 254
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "547",
+  "sample": "S4",
+  "tags": [
+   "coda /k/ lk after i/u"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {},
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "coda /k/ lk after i/u": 1
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "534",
+  "sample": "S5",
+  "tags": [
+   "/dʒ/ ge before /g/",
+   "/dʒ/ dg before /d/",
+   "/dʒ/ ge before /r/",
+   "any /dʒ/ before /g d r/"
+  ],
+  "acc": {
+   "today": {
+    "words": 100000,
+    "qualifying": 100000,
+    "tags": {
+     "any /dʒ/ before /g d r/": 1,
+     "/dʒ/ ge before /r/": 1
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 100000,
+    "qualifying": 100000,
+    "tags": {
+     "any /dʒ/ before /g d r/": 3,
+     "/dʒ/ ge before /r/": 1
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "545",
+  "sample": "S7",
+  "tags": [
+   "ge (/dʒ/) lost its e before a/o/u"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "ge (/dʒ/) lost its e before a/o/u": 7
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "ge (/dʒ/) lost its e before a/o/u": 6
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "549",
+  "sample": "S8",
+  "tags": [
+   "re (/ɚ/) lost its e"
+  ],
+  "acc": {
+   "today": {
+    "words": 10000,
+    "qualifying": 10000,
+    "tags": {
+     "re (/ɚ/) lost its e": 11
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 10000,
+    "qualifying": 10000,
+    "tags": {
+     "re (/ɚ/) lost its e": 1
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "550",
+  "sample": "S8",
+  "tags": [
+   "u after ng (/ŋ/)"
+  ],
+  "acc": {
+   "today": {
+    "words": 10000,
+    "qualifying": 10000,
+    "tags": {
+     "u after ng (/ŋ/)": 39
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 10000,
+    "qualifying": 10000,
+    "tags": {},
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "514",
+  "sample": "S5a",
+  "tags": [
+   "sh/ch/th/ph/gh over a coda + /h/",
+   "h lost after a digraph"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "sh/ch/th/ph/gh over a coda + /h/": 55,
+     "h lost after a digraph": 8
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {
+     "sh/ch/th/ph/gh over a coda + /h/": 39
+    },
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "557",
+  "sample": "S9",
+  "tags": [
+   "hyphenated ≠ clean"
+  ],
+  "acc": {
+   "today": {
+    "words": 40000,
+    "qualifying": 40000,
+    "tags": {
+     "hyphenated ≠ clean": 918
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 40000,
+    "qualifying": 40000,
+    "tags": {},
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "454",
+  "sample": "S10",
+  "tags": [
+   "final /s/ selected ce/se and the root differs from the selections",
+   "any word whose selections differ from its letters"
+  ],
+  "acc": {
+   "today": {
+    "words": 40000,
+    "qualifying": 40000,
+    "tags": {
+     "any word whose selections differ from its letters": 10424,
+     "final /s/ selected ce/se and the root differs from the selections": 78
+    },
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 40000,
+    "qualifying": 40000,
+    "tags": {},
+    "throws": 0
+   }
+  }
+ },
+ {
+  "issue": "457",
+  "sample": "S1",
+  "tags": [
+   "fallback /i:/ ee"
+  ],
+  "acc": {
+   "today": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {},
+    "throws": 0
+   },
+   "fitted-pair-trigram": {
+    "words": 20000,
+    "qualifying": 20000,
+    "tags": {},
+    "throws": 0
+   }
+  }
+ }
+]

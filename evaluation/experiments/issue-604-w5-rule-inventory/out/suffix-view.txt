@@ -1,0 +1,5 @@
+affixed 26008; legacy root differs when it sees the suffix: 1047
+- silent e left off: 463. 3604372 -s: flitanse → flitans; 3604454 -ed: gense → gens; 3604696 -ing: darslide → darslid; 3604781 -s: ackicherse → ackichers; 3604878 -able: endanse → endans
+- other, length differs: 381. 3604239 -less: romfodspance → romfodspans; 3604380 -ness: surce → surs; 3604393 -ed: grait → grat; 3604473 -ed: flireacance → flireacans; 3604520 -ed: kintswance → kintswans
+- c respelled k/ck (hard c before the suffix): 125. 3604578 -ing: gamfic → gamfick; 3605257 -er: jintic → jintick; 3605982 -ed: corfic → corfick; 3606000 -ed: gardic → gardick; 3606900 -ed: spumbic → spumbick
+- other: 78. 3604687 -ous: stea → stee; 3604867 -ed: brea → bree; 3606365 -al: veskerk → veskerc; 3608184 -able: sife → sive; 3608397 -able: phark → pharc
