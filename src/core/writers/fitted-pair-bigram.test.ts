@@ -11,7 +11,9 @@ import type { Phoneme, Syllable } from "../../types.js";
 import { createSeededRng } from "../../utils/random.js";
 import "./builtin.js";
 import { createFittedPairBigramWriter, FITTED_PAIR_BIGRAM_WRITER_ID } from "./fitted-pair-bigram.js";
-import { FITTED_PAIR_BIGRAM_TABLE_VERSION, loadFittedPairBigramTable, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
+import {
+  FITTED_PAIR_BIGRAM_TABLE_VERSION, loadFittedPairBigramTable, ROOT_EDGE, type FittedPairBigramTable,
+} from "./fitted-pair-bigram-data.js";
 import { fittedPairBigramConfigFromLanguage } from "./language-adapters.js";
 import { createWriterFromLanguage, DEFAULT_WRITER_ID, writeRoot, type Writer } from "./registry.js";
 
@@ -90,11 +92,12 @@ describe("pair bigram writer (#604 W4)", () => {
   });
 
   it("draws whole spellings at the model's probabilities", () => {
-    // Five roots: cs, cs, ks, x, cs for /k s/. Pair 0 is the root edge.
+    // Five roots: cs, cs, ks, x, cs for /k s/, one stressed syllable. Pair 0 is the root edge. The last sound
+    // carries its end key, `s+$`.
     const table: FittedPairBigramTable = {
       version: FITTED_PAIR_BIGRAM_TABLE_VERSION,
       source: loadFittedPairBigramTable().source,
-      pairs: ["", "c k", "k k", "x k s", "s s"],
+      pairs: ["", "c k", "k k", "x k s+$", "s s+$"],
       follows: [[1, 2, 2, 1, 3, 1], [4, 2], [4, 1], [0, 1], [0, 3]],
     };
     // Unigram, as followers: c 2, k 1, x 1, s 3, edge 4, of 11.
@@ -115,10 +118,29 @@ describe("pair bigram writer (#604 W4)", () => {
     expectShare(observed.get("k|s"), ks / total, draws, "ks");
   });
 
+  it("keys the last sound of each fitted root, and only that sound, with its end key (#604 W5)", () => {
+    const { pairs, follows } = loadFittedPairBigramTable();
+    const endsRoot = (pair: number) => follows[pair].some((next, k) => k % 2 === 0 && next === ROOT_EDGE);
+    const isEndKeyed = (pair: number) => /[+-]\$$/.test(pairs[pair]);
+    const keyed = pairs.map((_, pair) => pair).filter((pair) => pair !== ROOT_EDGE);
+    // Only the edge follows an end-keyed pair, and every pair the edge follows is end-keyed.
+    for (const pair of keyed.filter(isEndKeyed)) expect(follows[pair].filter((_, k) => k % 2 === 0), pairs[pair]).toEqual([ROOT_EDGE]);
+    for (const pair of keyed.filter(endsRoot)) expect(isEndKeyed(pair), pairs[pair]).toBe(true);
+    // Only a pair's last sound carries the key.
+    for (const pair of keyed) {
+      const sounds = pairs[pair].split(" ").slice(1);
+      for (const sound of sounds.slice(0, -1)) expect(sound, pairs[pair]).not.toMatch(/\$$/);
+    }
+    expect(pairs).toContain("ck k+$");
+    expect(pairs).toContain("c k-$");
+    expect(pairs).toContain("x k s+$");
+  });
+
   it("spells a sound no one-sound pair spells with the inventory's most frequent spelling", () => {
     const { table, fallback } = fittedPairBigramConfigFromLanguage(englishConfig);
     expect(fallback).toEqual({ "ɜ": "e" });
-    expect(table.pairs.some((pair) => pair.split(" ")[1] === "ɜ")).toBe(false);
+    // Not even as a root's last sound.
+    expect(table.pairs.some((pair) => pair.split(" ").slice(1).some((sound) => /^ɜ([+-]\$)?$/.test(sound)))).toBe(false);
     for (const { sound } of englishConfig.phonemes) {
       const { written } = writeRoot(writer, { syllables: root(sound), rand: createSeededRng(1) });
       expect(written.clean, `/${sound}/`).not.toBe("");
@@ -130,26 +152,29 @@ describe("pair bigram writer (#604 W4)", () => {
     }
   });
 
-  it("spells as it did before it shared the pair chain with the trigram", () => {
-    // Spellings from the pair bigram writer at 4150930f, before the pair chain (#604 W4), seeds 0 to 5. Seed 1 of
-    // /ʃ ə n/ moved from `cian` to `ssian` when the tables were refitted without letter-name roots.
+  it("spells these roots as the v2 tables do", () => {
+    // Spellings from the pair bigram writer on the v2 tables, seeds 0 to 5. The pins were taken at 4150930f, before
+    // the pair chain (#604 W4), and kept through the join with the trigram. They moved when the tables were refitted
+    // without letter-name roots, and again when the root's last sound took its end key (#604 W5), as /s n ɪ k/ went
+    // from mostly `snic` to mostly `snick`. Each root here is one stressed syllable, so its last sound takes the
+    // stressed end key: /t ɚ b ə l/ draws /ə l/ as a stressed root ends it (`terball`), not as `-ble`.
     const before: Record<string, string[]> = {
-      "s n ɪ k": ["snic", "snick", "snic", "snic", "snic", "snic"],
-      "p æ l i: g ɑ n": ["palygon", "paliegon", "palegon", "palyguan", "palygon", "palegon"],
-      "ɪ v ɔɪ t ə": ["ivoita", "evoity", "evoita", "evoita", "evoita", "evoita"],
-      "p æ ŋ ə dʒ": ["pangage", "panedge", "pangage", "panage", "pangage", "pangage"],
-      "f aɪ d ə s": ["fidoce", "fidous", "fidice", "fidass", "fydas", "fydes"],
+      "s n ɪ k": ["snick", "snic", "snick", "snick", "snick", "snick"],
+      "p æ l i: g ɑ n": ["palegon", "palyguan", "paleaguan", "palegon", "palegon", "paleagon"],
+      "ɪ v ɔɪ t ə": ["ivoita", "evoitte", "evoite", "evoite", "evoita", "evoita"],
+      "p æ ŋ ə dʒ": ["panage", "pangaudge", "pangudge", "pangadge", "panage", "panege"],
+      "f aɪ d ə s": ["fidoce", "fidyz", "fides", "fidass", "phydase", "fidese"],
       "θ ɪ ŋ": ["thing", "thing", "thing", "thing", "thing", "thing"],
-      "k r æ b": ["crab", "crabb", "crab", "crab", "crab", "crab"],
+      "k r æ b": ["crab", "crab", "crab", "crab", "crab", "crab"],
       "r ɪ t ɚ v": ["riterve", "riturve", "riterve", "riterve", "riterve", "reterve"],
-      "t ɚ b ə l": ["terble", "terble", "terble", "terble", "terble", "turble"],
+      "t ɚ b ə l": ["terball", "terbyle", "terbile", "terball", "terbal", "turbel"],
       "k ɜ t": ["cet", "ket", "ket", "ket", "chet", "ket"],
-      "ʃ ə n": ["shan", "ssian", "chan", "chan", "chan", "chen"],
-      "ɛ k s t ə": ["ecsta", "ecsty", "exta", "exta", "exta", "exta"],
-      "eɪ ʒ ə": ["asia", "asia", "asia", "asia", "asia", "asia"],
-      "tʃ ɑ k": ["chock", "chock", "chock", "chock", "chock", "chak"],
+      "ʃ ə n": ["shan", "chan", "chan", "chan", "schan", "chen"],
+      "ɛ k s t ə": ["ecsta", "ecstee", "exte", "exta", "exta", "exte"],
+      "eɪ ʒ ə": ["asia", "asie", "asia", "asia", "asia", "azia"],
+      "tʃ ɑ k": ["chock", "chock", "chock", "chock", "chock", "chalk"],
       "j θ": ["yth", "yth", "eth", "yth", "uth", "yth"],
-      "w ɛ ð ɚ": ["wether", "wether", "weather", "wether", "weather", "weather"],
+      "w ɛ ð ɚ": ["wethur", "wethure", "weather", "wethur", "weathur", "weather"],
     };
     for (const [sounds, spellings] of Object.entries(before)) {
       const syllables = root(...sounds.split(" "));

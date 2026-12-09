@@ -9,8 +9,8 @@
  * aligner version, the SHA-256 of the aligned corpus (the bytes of that tool's
  * `aligned.jsonl`), the input pins, the roots it was fitted from and the roots
  * left out. Writes
- * `fitted-writer-v1.json`, `fitted-pair-bigram-v1.json` and
- * `fitted-pair-trigram-v1.json` into `src/core/writers/data/` by default.
+ * `fitted-writer-v1.json`, `fitted-pair-bigram-v2.json` and
+ * `fitted-pair-trigram-v2.json` into `src/core/writers/data/` by default.
  */
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";

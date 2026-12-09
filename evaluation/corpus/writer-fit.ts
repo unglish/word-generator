@@ -11,7 +11,7 @@
  * Every fit leaves out the roots CMU reads by their letters' names (see
  * `isLeftOutOfFit`), so all three tables are fitted from the same roots.
  */
-import { ROOT_EDGE, type FittedPairBigramTable } from "../../src/core/writers/fitted-pair-bigram-data.js";
+import { ROOT_EDGE, rootEndSound, type FittedPairBigramTable } from "../../src/core/writers/fitted-pair-bigram-data.js";
 import type { FittedPairTrigramTable } from "../../src/core/writers/fitted-pair-trigram-data.js";
 import type { FittedWriterTable, LetterCounts, SequenceCounts } from "../../src/core/writers/fitted-writer-data.js";
 import type { AlignedRoot } from "./writer-alignment-corpus.js";
@@ -93,15 +93,27 @@ export function fitWriterTable(roots: Iterable<AlignedRoot>): WriterTableCounts 
 export type PairBigramCounts = Pick<FittedPairBigramTable, "pairs" | "follows">;
 
 /**
- * Count the aligned roots as chains of pairs between root edges. Each pair is
- * its letters and sounds, joined by spaces. Pairs are numbered most frequent
- * first, ties by key, after the edge.
+ * A root's pairs as the pair tables key them: letters and sounds, joined by
+ * spaces, with the root's last sound under its end key (`rootEndSound`), so
+ * the pair that ends a root is counted apart from the same pair inside one.
+ */
+export function pairKeys({ pairs }: AlignedRoot): string[] {
+  const last = pairs.length - 1;
+  return pairs.map((pair, index) => [pair.letters, ...pair.sounds.map(({ sound, stress }, k) =>
+    index === last && k === pair.sounds.length - 1 ? rootEndSound(sound, stress !== "unstressed") : sound)].join(" "));
+}
+
+/**
+ * Count the aligned roots as chains of pairs between root edges, keyed by
+ * `pairKeys`. Pairs are numbered most frequent first, ties by key, after the
+ * edge. The letter-name rule reads the plain sounds, so it runs before the
+ * keys mark the end.
  */
 export function fitPairBigramTable(roots: Iterable<AlignedRoot>): PairBigramCounts {
   const chains: string[][] = [];
   const frequency = new Map<string, number>();
-  for (const { pairs } of fitted(roots)) {
-    const chain = pairs.map(pair => [pair.letters, ...pair.sounds.map(({ sound }) => sound)].join(" "));
+  for (const root of fitted(roots)) {
+    const chain = pairKeys(root);
     for (const key of chain) bump(frequency, key);
     chains.push(chain);
   }
@@ -126,8 +138,8 @@ export type PairTrigramCounts = Pick<FittedPairTrigramTable, "pairCount" | "hist
 export function fitPairTrigramTable(roots: Iterable<AlignedRoot>, pairs: readonly string[]): PairTrigramCounts {
   const index = new Map(pairs.map((key, i) => [key, i]));
   const follows = new Map<number, Map<number, number>>();
-  for (const { pairs: chain } of fitted(roots)) {
-    const ids = [ROOT_EDGE, ...chain.map(pair => index.get([pair.letters, ...pair.sounds.map(({ sound }) => sound)].join(" "))!), ROOT_EDGE];
+  for (const root of fitted(roots)) {
+    const ids = [ROOT_EDGE, ...pairKeys(root).map(key => index.get(key)!), ROOT_EDGE];
     for (let k = 2; k < ids.length; k++) {
       const history = ids[k - 2] * pairs.length + ids[k - 1];
       if (!follows.has(history)) follows.set(history, new Map());

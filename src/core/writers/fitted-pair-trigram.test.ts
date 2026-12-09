@@ -60,6 +60,50 @@ const spelled = (spell: Writer, syllables: Syllable[], seed: number): string =>
 const smoothed = (unigram: number, ...levels: (readonly [number, number, number])[]): number =>
   levels.reduce((lower, [count, total, types]) => (count + types * lower) / (total + types), unigram);
 
+/** One syllable holding `sounds`, with `stress`. */
+const syllable = (sounds: string[], stress: Syllable["stress"]): Syllable =>
+  ({ onset: sounds.map(phoneme), nucleus: [], coda: [], stress });
+
+/**
+ * A pair trigram writer on tables counted from `roots`, each a chain of pair
+ * keys as the fit writes them, its last sound already end-keyed.
+ */
+function toyWriter(roots: string[][], fallback: Record<string, string> = {}): Writer {
+  const source = loadFittedPairBigramTable().source;
+  const pairs = ["", ...new Set(roots.flat())];
+  const number = (key: string) => pairs.indexOf(key);
+  const bigram = pairs.map(() => new Map<number, number>());
+  const trigram = new Map<number, Map<number, number>>();
+  const bump = (counts: Map<number, number>, next: number) => counts.set(next, (counts.get(next) ?? 0) + 1);
+  for (const root of roots) {
+    const chain = [0, ...root.map(number), 0];
+    for (let k = 1; k < chain.length; k++) bump(bigram[chain[k - 1]], chain[k]);
+    for (let k = 2; k < chain.length; k++) {
+      const history = chain[k - 2] * pairs.length + chain[k - 1];
+      if (!trigram.has(history)) trigram.set(history, new Map());
+      bump(trigram.get(history)!, chain[k]);
+    }
+  }
+  const flat = (counts: Map<number, number>) => [...counts].sort(([a], [b]) => a - b).flat();
+  const histories = [...trigram.keys()].sort((a, b) => a - b);
+  return createFittedPairTrigramWriter({
+    table: { version: FITTED_PAIR_BIGRAM_TABLE_VERSION, source, pairs, follows: bigram.map(flat) },
+    trigrams: {
+      version: FITTED_PAIR_TRIGRAM_TABLE_VERSION, source, pairCount: pairs.length,
+      histories: histories.flatMap((history) => [Math.floor(history / pairs.length), history % pairs.length]),
+      follows: histories.map((history) => flat(trigram.get(history)!)),
+    },
+    fallback, misread: [],
+  });
+}
+
+/** The /k/ draw's letter groups and their chances, on seed 0. */
+function kDraw(spell: Writer, syllables: Syllable[]): Record<string, number> {
+  const trace = new TraceCollector();
+  writeRoot(spell, { syllables, rand: createSeededRng(0), trace });
+  return Object.fromEntries(trace.graphemeSelections.find((selection) => selection.phoneme === "k")!.weights);
+}
+
 /** Expect `observed` within five standard errors of `expected` over `draws`. */
 function expectShare(observed: number | undefined, expected: number, draws: number, label: string) {
   const tolerance = 5 * Math.sqrt(expected * (1 - expected) / draws);
@@ -279,6 +323,39 @@ describe("pair trigram writer (#604 W4)", () => {
     for (let candidate = 0; candidate < 20; candidate++) {
       expect(spelled(ruled, cat, candidate), `seed ${candidate}`).toBe(spelled(plain, cat, candidate));
     }
+  });
+
+  it("draws a root's last sound from its end key, and the same sound inside a root from its plain key (#604 W5)", () => {
+    // Two roots: b a ck for /ˈb æ k/ and a c b for /ˈæ k b/. The fit keys each root's last sound with its stress and end.
+    const spell = toyWriter([["b b", "a æ", "ck k+$"], ["a æ", "c k", "b b+$"]]);
+    expect(kDraw(spell, [syllable(["b", "æ", "k"], "ˈ")])).toEqual({ ck: 1 });
+    expect(kDraw(spell, [syllable(["æ", "k", "b"], "ˈ")])).toEqual({ c: 1 });
+    for (let seed = 0; seed < 5; seed++) {
+      expect(spelled(spell, [syllable(["b", "æ", "k"], "ˈ")], seed), `seed ${seed}`).toBe("b|a|ck");
+      expect(spelled(spell, [syllable(["æ", "k", "b"], "ˈ")], seed), `seed ${seed}`).toBe("a|c|b");
+    }
+  });
+
+  it("looks a last sound up under its own end key, the other stress's, its plain key, then the fallback (#604 W5)", () => {
+    const stressedBack = [syllable(["b", "æ", "k"], "ˈ")];
+    const unstressedBack = [syllable(["b", "æ", "k"], undefined)];
+    const stressedEnd = ["b b", "a æ", "ck k+$"], unstressedEnd = ["b b", "a æ", "c k-$"], inside = ["b b", "a æ", "k k", "b b+$"];
+    // Both end keys: each stress takes its own.
+    const both = toyWriter([stressedEnd, unstressedEnd, inside]);
+    expect(kDraw(both, stressedBack)).toEqual({ ck: 1 });
+    expect(kDraw(both, unstressedBack)).toEqual({ c: 1 });
+    // No unstressed end key: the stressed one.
+    expect(kDraw(toyWriter([stressedEnd, inside]), unstressedBack)).toEqual({ ck: 1 });
+    // No end key: the plain key.
+    const plainOnly = toyWriter([inside]);
+    expect(kDraw(plainOnly, stressedBack)).toEqual({ k: 1 });
+    expect(kDraw(plainOnly, unstressedBack)).toEqual({ k: 1 });
+    // No pair for /k/ at all: the fallback.
+    expect(kDraw(toyWriter([["b b", "a æ", "b b+$"]], { k: "q" }), stressedBack)).toEqual({ q: 1 });
+    // A two-sound pair that ends a root is looked up under the end key alone: `x` spells /k s/ only inside a root here.
+    const ks = toyWriter([["a æ", "x k s", "t t+$"], ["a æ", "c k", "s s", "t t+$"], ["a æ", "c k", "s s+$"]]);
+    expect(kDraw(ks, [syllable(["æ", "k", "s", "t"], "ˈ")])).toEqual({ c: expect.any(Number), x: expect.any(Number) });
+    expect(kDraw(ks, [syllable(["æ", "k", "s"], "ˈ")])).toEqual({ c: 1 });
   });
 
   it("takes the misread pairs from the language's hard-letter and letter-context rules (#604 W5)", () => {

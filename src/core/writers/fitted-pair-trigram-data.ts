@@ -5,11 +5,11 @@
  * Loaded with a static JSON import so the browser bundle never pulls in
  * `node:fs`.
  */
-import table from "./data/fitted-pair-trigram-v1.json" with { type: "json" };
+import table from "./data/fitted-pair-trigram-v2.json" with { type: "json" };
 import type { FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import type { FittedTableSource } from "./fitted-writer-data.js";
 
-export const FITTED_PAIR_TRIGRAM_TABLE_VERSION = "fitted-pair-trigram-v1" as const;
+export const FITTED_PAIR_TRIGRAM_TABLE_VERSION = "fitted-pair-trigram-v2" as const;
 
 export interface FittedPairTrigramTable {
   readonly version: typeof FITTED_PAIR_TRIGRAM_TABLE_VERSION;
