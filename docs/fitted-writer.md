@@ -119,13 +119,31 @@ The pair trigram is the same model one order up: `fitted-pair-chain.ts` builds
 both writers, and `fitted-pair-bigram.ts` and `fitted-pair-trigram.ts` only
 name them. The bigram's output did not change when the two were joined.
 
-The chance of a pair depends on the two pairs before it. It is smoothed the
-same way and backs off to the bigram, which backs off to the pair's share of
-all pairs:
-P(w | a b) = (c(a b, w) + T(a b)·P(w | b)) / (c(a b) + T(a b)). A two-pair
-history the table never saw takes P(w | b). The root edge opens a root once,
-so a root's first pair has no two-pair history and is drawn as the bigram
-draws it; the second is drawn after the edge and the first.
+The chance of a pair depends on the two pairs before it. When the table has
+seen too little after those two pairs, it falls back, one level at a time, to
+a shorter view of what was written:
+
+1. the two pairs before it;
+2. the last pair and the letter just before that pair;
+3. the last pair alone;
+4. the last two letters written;
+5. the last letter written;
+6. the pair's share of all pairs.
+
+Each level is Witten-Bell smoothed over the level below it:
+P(w | h) = (c(h, w) + T(h)·P(w | lower)) / (c(h) + T(h)). A history the
+table never saw passes the level below it through unchanged. Every level is
+counted from the same fitted roots, and nothing is tuned.
+
+The letter levels matter where two pairs were never followed by the next
+sound in any root. Without them the draw fell straight back to the last pair
+alone and ignored the letters beside it, so `sh` then `a` drew /k/ as if
+nothing came before the `a`. With them, the `h` before the `a` still counts.
+
+At the root's start the letters read `^`. A root's first pair has no two-pair
+history; its draw backs off from the root edge to `^`, which counts the same
+first pairs. Before the second pair the last two letters are `^` and the
+first pair's letter when that pair has one letter, as `^b` in `box`.
 
 Its table, `src/core/writers/data/fitted-pair-trigram-v1.json` (182 KB, 57 KB
 gzipped), holds only the two-pair level. It numbers pairs as the bigram table
@@ -133,12 +151,22 @@ does, records how many pairs that table has and is checked against it when
 loaded. It lists each two-pair history seen in a fitted root, 6,117 of them,
 and how often each pair follows it, 26,920 counts in all. No count is pruned.
 
+The letter levels are not stored. `fitted-pair-letter-levels.ts` sums them
+from the two tables when the writer is built, in a few milliseconds. Each
+pair after a root's first, and each root's end, is counted in the two-pair
+level after the two pairs before it, and its letter keys depend only on those
+two pairs. So each letter level is the two-pair level summed over the
+histories that share a key. A root's first pair follows the edge alone, with
+every key `^`; the bigram table counts it after the edge. The sums have 3,022
+letter-and-pair histories, 554 two-letter histories and 27 one-letter
+histories. Neither table changed when the letter levels were added.
+
 Whole-root sampling works as in the bigram, with the state widened to the last
-two pairs. A state whose two-pair history the table never saw finishes as the
-bigram state of its last pair does, so the backward pass computes a
-two-pair sum only for histories the table has. Two-sound pairs, the fallback
-and the trace are as in the bigram. Each draw takes one number from
-`input.rand`.
+two pairs. States of the same last pair whose pair before ends in the same
+letter share every level below two pairs, so the backward pass smooths those
+once and adds the two-pair level only for histories the table has.
+Two-sound pairs, the fallback and the trace are as in the bigram. Each draw
+takes one number from `input.rand`.
 
 ## Config
 
