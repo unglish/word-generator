@@ -32,6 +32,7 @@ function hardLetterBeforeRe(letters: string, syllable: Syllable): boolean {
 /** The final e of a root whose last syllable ends in its vowel. */
 function readOpenFinalE(letters: string, syllable: Syllable): FinalERole {
   const before = letters.at(-2);
+  if (before === "u") return "silent";
   if (isVowelLetter(before) || !partOfVowelLetters(before, syllable)) return "vowel";
   if (isVowelLetter(letters.at(-3))) return "silent";
   if (before !== "r" || hardLetterBeforeRe(letters, syllable)) return "vowel";
@@ -43,9 +44,10 @@ function readOpenFinalE(letters: string, syllable: Syllable): FinalERole {
  * sounds of its final syllable; undefined when the root does not end in e or
  * its final syllable is unknown. A root that ends in a consonant sound has a
  * silent e, which may soften c or g. In an open final syllable the e is the
- * vowel's own letter, unless the vowel's letters run through an r or w before
- * it: then it is silent after a vowel letter (`cure`, `owe`) and the e of
- * rhotic `re` after a consonant letter (`centre`).
+ * vowel's own letter, with two exceptions. After `u` it is silent, since the
+ * `u` still reads the vowel without it (`argue`, `arguing`). When the vowel's
+ * letters run through an r or w before it, it is silent after a vowel letter
+ * (`cure`, `owe`) and the e of rhotic `re` after a consonant letter (`centre`).
  */
 export function readFinalE(written: string, finalSyllable: Syllable | undefined): FinalERole | undefined {
   const letters = written.toLowerCase();

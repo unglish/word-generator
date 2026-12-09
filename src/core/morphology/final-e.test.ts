@@ -37,7 +37,7 @@ describe("final e at the root-suffix boundary", () => {
     { shape: "-Ce + -ist as -Cist", affix: "ist", written: "ist", phones: ["ɪ", "s", "t"], ending: /[^aeiou]e$/, drop: 1, add: "ist", limit: 50 },
     { shape: "-Ce + -ian as -Cian", affix: "ian", written: "ian", phones: ["i:", "ə", "n"], ending: /[^aeiou]e$/, drop: 1, add: "ian", limit: 50 },
     { shape: "-ee + -ing as -eeing", affix: "ing", written: "ing", phones: ["ɪ", "ŋ"], ending: /ee$/, drop: 0, add: "ing", limit: 1_000 },
-    { shape: "-ue + -ing as -ueing", affix: "ing", written: "ing", phones: ["ɪ", "ŋ"], ending: /ue$/, drop: 0, add: "ing", limit: 700 },
+    { shape: "-ue + -ing as -uing", affix: "ing", written: "ing", phones: ["ɪ", "ŋ"], ending: /ue$/, drop: 1, add: "ing", limit: 700 },
     { shape: "-ee + -ed as -eed", affix: "ed", written: "ed", phones: ["d"], ending: /ee$/, drop: 1, add: "ed", limit: 1_000 },
   ])("writes $shape", ({ affix, written, phones, ending, drop, add, limit }) => {
     const generator = generatorWithSuffix(affix);

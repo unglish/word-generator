@@ -291,15 +291,15 @@ sounds of its final syllable. Both writers get the same reading, and so does
 
 | Role | How it is read | Before a vowel suffix |
 | --- | --- | --- |
-| `silent` | The root ends in a consonant sound, or the vowel's letters run through `r` or `w` after a vowel letter (`cure`, `awe`) | Drops: *making*, *cured*, *awed* |
+| `silent` | The root ends in a consonant sound, or the e follows `u` (`argue`), or the vowel's letters run through `r` or `w` after a vowel letter (`cure`, `awe`) | Drops: *making*, *arguing*, *cured*, *awed* |
 | `softening` | The root ends in a sibilant or affricate written `ce` or `ge` | Drops before e, i or y (*changing*); stays before a, o or u (*changeable*, *noticeable*) |
-| `vowel` | The root ends in its vowel and the e is part of its letters (`ee`, `ie`, `ue`, `oe`, `ye`, or a lone e) | Merges with a suffix's e (*agreed*, *freer*, *died*); stays before other vowels (*agreeing*, *toeing*, *dyeing*, *agreeable*) |
+| `vowel` | The root ends in its vowel and the e is part of its letters (`ee`, `ie`, `oe`, `ye`, or a lone e) | Merges with a suffix's e (*agreed*, *freer*, *died*); stays before other vowels (*agreeing*, *toeing*, *dyeing*, *agreeable*) |
 | `rhotic` | `re` for /ɚ/ after a consonant letter that is not the syllable's onset /r/ | Becomes `er` (*centering*, `temre` + `est` → `temerest`); a stressed /ɚ/ then doubles its r, as *deferring* |
 
 The final-e transforms run before `y-to-i`, so a merged `ye` takes i:
 `frye` + `ed` → `fried`, not `fryed`. Where English is inconsistent the rule
-stays simple: `ue` and `ie` keep their e before `-ing` (`argueing`, `tieing`;
-English *arguing*, *tying*), `dye` + `ed` gives `died` (English *dyed*), a lone
+stays simple: `ie` keeps its e before `-ing` (`tieing`; English *tying*),
+`dye` + `ed` gives `died` (English *dyed*), a lone
 e that spells the vowel merges like a digraph (`oshe` + `ed` → `oshed`), and a
 hard c or g before `re` keeps `re` as the vowel's letters (`acre` + `ed` →
 `acred`, `acre` + `ing` → `acreing`), since `er` would soften it. The closed
