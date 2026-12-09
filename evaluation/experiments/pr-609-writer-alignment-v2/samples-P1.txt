@@ -1,0 +1,121 @@
+changed 281
+ 1. accommodate
+     before a=ə · c=k · com=ɑ · m=m · o=ə · d=d · a=eɪ · te=t
+     after  a=ə · cc=k · o=ɑ · mm=m · o=ə · d=d · a=eɪ · te=t
+ 2. accusatory
+     before a=ə · c=k · c=j · u=u · s=z · a=ə · t=t · o=ɔ · r=r · y=i:
+     after  a=ə · cc=k · u=j u · s=z · a=ə · t=t · o=ɔ · r=r · y=i:
+ 3. aneurysm
+     before a=æ · n=n · e=j · u=ʊ · r=r · y=ɪ · s=z ə · m=m
+     after  a=æ · ne=n · u=j ʊ · r=r · y=ɪ · s=z ə · m=m
+ 4. appreciation
+     before a=ə · pp=p · r=r · e=i: · c=ʃ · i=i: · a=eɪ · ti=ʃ · o=ə · n=n
+     after  a=ə · pp=p · r=r · e=i: · ci=ʃ · a=i: eɪ · ti=ʃ · o=ə · n=n
+ 5. barbecued
+     before b=b · a=ɑ · r=r · b=b · e=ɪ · c=k · u=j · e=u · d=d
+     after  b=b · a=ɑ · r=r · b=b · e=ɪ · c=k j · ue=u · d=d
+ 6. bullet
+     before b=b · u=ʊ · ll=l · e=ə · t=t
+     after  b=b · ul=ʊ · l=l · e=ə · t=t
+ 7. bullish
+     before b=b · u=ʊ · ll=l · i=ɪ · sh=ʃ
+     after  b=b · ul=ʊ · l=l · i=ɪ · sh=ʃ
+ 8. casualty
+     before c=k · a=æ · s=ʒ ə · u=w · a=ə · l=l · t=t · y=i:
+     after  c=k · a=æ · s=ʒ · u=ə w · a=ə · l=l · t=t · y=i:
+ 9. communication
+     before c=k · o=ə · m=m · m=j · u=u · n=n · i=ə · c=k · a=eɪ · ti=ʃ · o=ə · n=n
+     after  c=k · o=ə · mm=m · u=j u · n=n · i=ə · c=k · a=eɪ · ti=ʃ · o=ə · n=n
+10. commutation
+     before c=k · o=ɑ · m=m · m=j · u=ə · t=t · a=eɪ · ti=ʃ · o=ə · n=n
+     after  c=k · o=ɑ · mm=m · u=j ə · t=t · a=eɪ · ti=ʃ · o=ə · n=n
+11. conspicuous
+     before c=k · o=ə · n=n · s=s · p=p · i=ɪ · c=k · u=j · o=u · u=ə · s=s
+     after  c=k · o=ə · n=n · s=s · p=p · i=ɪ · c=k · u=j u · ou=ə · s=s
+12. croissant
+     before c=k · rois=w · s=ɑ s · a=ɑ · n=n · t=t
+     after  c=k · ro=w · is=ɑ · s=s · a=ɑ · n=n · t=t
+13. depreciation
+     before d=d · e=ɪ · p=p · r=r · e=i: · c=ʃ · i=i: · a=eɪ · ti=ʃ · o=ə · n=n
+     after  d=d · e=ɪ · p=p · r=r · e=i: · ci=ʃ · a=i: eɪ · ti=ʃ · o=ə · n=n
+14. disassociate
+     before d=d · i=ɪ · s=s · a=ə · ss=s · o=əʊ · c=ʃ · i=i: · a=eɪ · te=t
+     after  d=d · i=ɪ · s=s · a=ə · ss=s · o=əʊ · ci=ʃ · a=i: eɪ · te=t
+15. emaciate
+     before e=ɪ · m=m · a=eɪ · c=ʃ · i=i: · a=eɪ · te=t
+     after  e=ɪ · m=m · a=eɪ · ci=ʃ · a=i: eɪ · te=t
+16. excellent
+     before e=ɛ · x=k · c=s · e=ə · ll=l · e=ə · n=n · t=t
+     after  e=ɛ · x=k s · cel=ə · l=l · e=ə · n=n · t=t
+17. excise
+     before e=ɛ · x=k · c=s · i=aɪ · se=s
+     after  e=ɛ · x=k s · ci=aɪ · se=s
+18. exhaust
+     before e=ɪ g · xh=z · au=ɔ · s=s · t=t
+     after  e=ɪ · x=g z · hau=ɔ · s=s · t=t
+19. exhortation
+     before e=ɛ g · xh=z · o=ɔ · r=r · t=t · a=eɪ · ti=ʃ · o=ə · n=n
+     after  e=ɛ · x=g z · ho=ɔ · r=r · t=t · a=eɪ · ti=ʃ · o=ə · n=n
+20. figurative
+     before f=f · i=ɪ · g=g · u=j · r=ɚ · a=ə · t=t · i=ɪ · ve=v
+     after  f=f · i=ɪ · g=g j · ur=ɚ · a=ə · t=t · i=ɪ · ve=v
+21. fueling
+     before f=f · u=j · e=u · l=l · i=ɪ · ng=ŋ
+     after  f=f j · ue=u · l=l · i=ɪ · ng=ŋ
+22. genuine
+     before g=dʒ · e=ɛ · n=n · u=j · i=ə w · ne=ə n
+     after  g=dʒ · e=ɛ · n=n j · u=ə w · i=ə · ne=n
+23. heifers
+     before h=h · e=ɛ · if=f · er=ɚ · s=z
+     after  h=h · ei=ɛ · f=f · er=ɚ · s=z
+24. immune
+     before i=ɪ · m=m · m=j · u=u · ne=n
+     after  i=ɪ · mm=m · u=j u · ne=n
+25. immunology
+     before i=ɪ · m=m · m=j · u=u · n=n · o=ɑ · l=l · o=ə · g=dʒ · y=i:
+     after  i=ɪ · mm=m · u=j u · n=n · o=ɑ · l=l · o=ə · g=dʒ · y=i:
+26. inexhaustible
+     before i=ɪ · n=n · e=ɪ g · xh=z · au=ɔ · s=s · t=t · i=ə · b=b · le=ə l
+     after  i=ɪ · n=n · e=ɪ · x=g z · hau=ɔ · s=s · t=t · i=ə · b=b · le=ə l
+27. intrauterine
+     before i=ɪ · n=n · t=t · r=r · a=ə j · u=u · t=t · er=ɚ · i=ɪ · ne=n
+     after  i=ɪ · n=n · t=t · r=r · a=ə · u=j u · t=t · er=ɚ · i=ɪ · ne=n
+28. linguine
+     before l=l · i=ɪ · n=ŋ · g=g · u=w · i=i: · n=n · e=i:
+     after  l=l · i=ɪ · ng=ŋ · u=g w · i=i: · n=n · e=i:
+29. manicurist
+     before m=m · a=æ · n=n · i=ɪ · c=k · u=j · r=ɚ · i=ɪ · s=s · t=t
+     after  m=m · a=æ · n=n · i=ɪ · c=k j · ur=ɚ · i=ɪ · s=s · t=t
+30. neuroscience
+     before n=n · e=j · u=ʊ · r=r · o=əʊ · sc=s · i=aɪ · e=ə · n=n · ce=s
+     after  ne=n · u=j ʊ · r=r · o=əʊ · sc=s · i=aɪ · e=ə · n=n · ce=s
+31. overexcite
+     before o=əʊ · v=v · er=ɚ · e=ɛ · x=k · c=s · i=aɪ · te=t
+     after  o=əʊ · v=v · er=ɚ · e=ɛ · x=k s · ci=aɪ · te=t
+32. pullback
+     before p=p · u=ʊ · ll=l · b=b · a=æ · ck=k
+     after  p=p · ul=ʊ · l=l · b=b · a=æ · ck=k
+33. regime
+     before r=r · e=ə · g=ʒ · i=i: · me=m
+     after  re=r · g=ə ʒ · i=i: · me=m
+34. rhino
+     before rh=r · i=aɪ · n=n · o=əʊ
+     after  r=r · hi=aɪ · n=n · o=əʊ
+35. skew
+     before s=s · k=k · e=j · w=u
+     after  s=s · k=k j · ew=u
+36. telecommute
+     before t=t · e=ɛ · l=l · e=ə · c=k · o=ə · m=m · m=j · u=u · te=t
+     after  t=t · e=ɛ · l=l · e=ə · c=k · o=ə · mm=m · u=j u · te=t
+37. toupee
+     before t=t · ou=u · p=p · ee=eɪ
+     after  t=t · ou=u · pe=p · e=eɪ
+38. ukase
+     before u=j · k=u k · a=eɪ · se=z
+     after  u=j u · k=k · a=eɪ · se=z
+39. undervalued
+     before u=ʌ · n=n · d=d · er=ɚ · v=v · a=æ · l=l · u=j · e=u · d=d
+     after  u=ʌ · n=n · d=d · er=ɚ · v=v · a=æ · l=l j · ue=u · d=d
+40. venue
+     before v=v · e=ɛ · n=n · u=j · e=u
+     after  v=v · e=ɛ · n=n j · ue=u

@@ -1,0 +1,121 @@
+changed 1111 step 27 offset 13
+ 1. acknowledge
+     v1 a=æ · ck=k · n=n · o=ɑ · wled=l · ge=ɪ dʒ
+     P3 a=æ · ck=k · n=n · ow=ɑ · l=l · e=ɪ · dge=dʒ
+ 2. aneurysm
+     v1 a=æ · n=n · e=j · u=ʊ · r=r · y=ɪ · s=z ə · m=m
+     P3 a=æ · ne=n · u=j ʊ · r=r · y=ɪ · s=z ə · m=m
+ 3. arrow
+     v1 a=æ · r=r · row=əʊ
+     P3 a=æ · rr=r · ow=əʊ
+ 4. automatically
+     v1 au=ɔ · t=t · o=ə · m=m · a=æ · t=t · i=ɪ · cal=k · l=l · y=i:
+     P3 au=ɔ · t=t · o=ə · m=m · a=æ · t=t · i=ɪ · c=k · all=l · y=i:
+ 5. beautician
+     v1 b=b · ea=j · u=u · t=t · i=ɪ · ci=ʃ · a=ə · n=n
+     P3 b=b j · eau=u · t=t · i=ɪ · ci=ʃ · a=ə · n=n
+ 6. break
+     v1 b=b · re=r · a=eɪ · k=k
+     P3 b=b · r=r · ea=eɪ · k=k
+ 7. businesswomen
+     v1 b=b · us=ɪ · i=z · n=n · e=ə · ss=s · w=w · o=əʊ · m=m · e=ə · n=n
+     P3 b=b · u=ɪ · si=z · n=n · e=ə · ss=s · w=w · o=əʊ · m=m · e=ə · n=n
+ 8. chalet
+     v1 ch=ʃ · a=æ · l=l · et=eɪ
+     P3 ch=ʃ · a=æ · le=l · t=eɪ
+ 9. cockney
+     v1 c=k · o=ɑ · ck=k · ne=n · y=i:
+     P3 c=k · o=ɑ · ck=k · n=n · ey=i:
+10. configuring
+     v1 c=k · o=ə · n=n · f=f · i=ɪ · g=g · u=j · r=ɚ · i=ɪ · ng=ŋ
+     P3 c=k · o=ə · n=n · f=f · i=ɪ · g=g j · ur=ɚ · i=ɪ · ng=ŋ
+11. cupboard
+     v1 c=k · u=ʌ · pbo=b · ar=ɚ · d=d
+     P3 c=k · u=ʌ · pb=b · oar=ɚ · d=d
+12. diffusion
+     v1 d=d · i=ɪ · f=f · f=j · u=u · si=ʒ · o=ə · n=n
+     P3 d=d · i=ɪ · ff=f · u=j u · si=ʒ · o=ə · n=n
+13. economically
+     v1 e=ɛ · c=k · o=ə · n=n · o=ɑ · m=m · i=ɪ · cal=k · l=l · y=i:
+     P3 e=ɛ · c=k · o=ə · n=n · o=ɑ · m=m · i=ɪ · c=k · all=l · y=i:
+14. etiquette
+     v1 e=ɛ · t=t · i=ə · quet=k · te=ə t
+     P3 e=ɛ · t=t · i=ə · qu=k · e=ə · tte=t
+15. exhilarate
+     v1 e=ɪ g · xh=z · i=ɪ · l=l · ar=ɚ · a=eɪ · te=t
+     P3 e=ɪ · x=g · h=z · i=ɪ · l=l · ar=ɚ · a=eɪ · te=t
+16. figurine
+     v1 f=f · i=ɪ · g=g · u=j · r=ɚ · i=i: · ne=n
+     P3 f=f · i=ɪ · g=g j · ur=ɚ · i=i: · ne=n
+17. futuristic
+     v1 f=f · u=j · t=u tʃ · ur=ɚ · i=ɪ · s=s · t=t · i=ɪ · c=k
+     P3 f=f · u=j u · t=tʃ · ur=ɚ · i=ɪ · s=s · t=t · i=ɪ · c=k
+18. graduate
+     v1 g=g · r=r · a=æ · d=dʒ ə · u=w · a=ə · te=t
+     P3 g=g · r=r · a=æ · d=dʒ · u=ə w · a=ə · te=t
+19. harrowing
+     v1 h=h · a=ɛ · r=r · row=əʊ · i=ɪ · ng=ŋ
+     P3 h=h · a=ɛ · rr=r · ow=əʊ · i=ɪ · ng=ŋ
+20. hickey
+     v1 h=h · i=ɪ · c=k · key=i:
+     P3 h=h · i=ɪ · ck=k · ey=i:
+21. hued
+     v1 h=h · u=j · e=u · d=d
+     P3 h=h j · ue=u · d=d
+22. inchoate
+     v1 i=ɪ · n=n · ch=k · o=əʊ · a=ə · te=t
+     P3 i=ɪ · n=n · ch=k · oa=əʊ · te=ə t
+23. jitney
+     v1 j=dʒ · i=ɪ · t=t · ne=n · y=i:
+     P3 j=dʒ · i=ɪ · t=t · n=n · ey=i:
+24. lingerie
+     v1 l=l · i=ɑ · n=n · geri=ʒ · e=ɚ eɪ
+     P3 l=l · i=ɑ · n=n · g=ʒ · er=ɚ · ie=eɪ
+25. measurably
+     v1 m=m · e=ɛ · as=ʒ · ur=ɚ · a=ə · b=b · l=l · y=i:
+     P3 m=m · ea=ɛ · s=ʒ · ur=ɚ · a=ə · b=b · l=l · y=i:
+26. moi
+     v1 m=m · o=w · i=ɑ
+     P3 m=m w · oi=ɑ
+27. neurasthenia
+     v1 n=n · eu=ʊ · r=r · a=æ · s=s · th=θ · e=i: · n=n · i=i: · a=ə
+     P3 ne=n · u=ʊ · r=r · a=æ · s=s · th=θ · e=i: · n=n · i=i: · a=ə
+28. oddball
+     v1 o=ɑ · dd=d · b=b · al=ɔ · l=l
+     P3 o=ɑ · dd=d · b=b · a=ɔ · ll=l
+29. peer
+     v1 pe=p · e=ɪ · r=r
+     P3 p=p · ee=ɪ · r=r
+30. posthumous
+     v1 p=p · o=ɑ · s=s · t=tʃ · hu=ʊ · m=m · ou=ə · s=s
+     P3 p=p · o=ɑ · s=s · th=tʃ · u=ʊ · m=m · ou=ə · s=s
+31. queuing
+     v1 qu=k · e=j · u=u · i=ɪ · ng=ŋ
+     P3 que=k · u=j u · i=ɪ · ng=ŋ
+32. rhetorically
+     v1 rh=r · e=ə · t=t · o=ɔ · r=r · i=ɪ · cal=k · l=l · y=i:
+     P3 rh=r · e=ə · t=t · o=ɔ · r=r · i=ɪ · c=k · all=l · y=i:
+33. scene
+     v1 sc=s · e=i: · ne=n
+     P3 s=s · ce=i: · ne=n
+34. sideways
+     v1 s=s · i=aɪ · de=d · w=w · ay=eɪ · s=z
+     P3 s=s · i=aɪ · d=d · ew=w · ay=eɪ · s=z
+35. sparrow
+     v1 s=s · p=p · a=ɛ · r=r · row=əʊ
+     P3 s=s · p=p · a=ɛ · rr=r · ow=əʊ
+36. surrey
+     v1 s=s · urre=ɚ · y=i:
+     P3 s=s · urr=ɚ · ey=i:
+37. theologically
+     v1 th=θ · e=i: · o=ə · l=l · o=ɑ · g=dʒ · i=ɪ · cal=k · l=l · y=i:
+     P3 th=θ · e=i: · o=ə · l=l · o=ɑ · g=dʒ · i=ɪ · c=k · all=l · y=i:
+38. tribesman
+     v1 t=t · r=r · i=aɪ · b=b · es=z · m=m · a=æ · n=n
+     P3 t=t · r=r · i=aɪ · be=b · s=z · m=m · a=æ · n=n
+39. unusual
+     v1 u=ə · n=n · u=j · s=u ʒ · u=u · a=ə · l=l
+     P3 u=ə · n=n · u=j u · s=ʒ · u=u · a=ə · l=l
+40. voyeur
+     v1 v=v · oy=ɔɪ · e=j · u=u · r=r
+     P3 v=v · oye=ɔɪ · u=j u · r=r

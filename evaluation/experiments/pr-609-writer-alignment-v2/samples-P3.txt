@@ -1,0 +1,121 @@
+changed 1111
+ 1. abattoir
+     before a=æ · b=b · a=ə · t=t · to=w · i=ɑ · r=r
+     after  a=æ · b=b · a=ə · tt=t · oi=w · r=ɑ r
+ 2. alewife
+     before a=eɪ · le=l · w=w · i=aɪ · fe=f
+     after  a=eɪ · l=l · ew=w · i=aɪ · fe=f
+ 3. apologetically
+     before a=ə · p=p · o=ɑ · l=l · o=ə · g=dʒ · e=ɛ · t=t · i=ɪ · cal=k · l=l · y=i:
+     after  a=ə · p=p · o=ɑ · l=l · o=ə · g=dʒ · e=ɛ · t=t · i=ɪ · c=k · all=l · y=i:
+ 4. asthma
+     before a=æ · sth=z · m=m · a=ə
+     after  a=æ · s=z · thm=m · a=ə
+ 5. ballpoint
+     before b=b · al=ɔ · l=l · p=p · oi=ɔɪ · n=n · t=t
+     after  b=b · a=ɔ · ll=l · p=p · oi=ɔɪ · n=n · t=t
+ 6. billionth
+     before b=b · i=ɪ · l=l · li=j · o=ə · n=n · th=θ
+     after  b=b · i=ɪ · ll=l · i=j · o=ə · n=n · th=θ
+ 7. build
+     before bu=b · i=ɪ · l=l · d=d
+     after  b=b · ui=ɪ · l=l · d=d
+ 8. cantaloupe
+     before c=k · a=æ · n=n · t=t · a=ə · l=l · o=əʊ · upe=p
+     after  c=k · a=æ · n=n · t=t · a=ə · l=l · ou=əʊ · pe=p
+ 9. chihuahua
+     before ch=tʃ · i=ə · huah=w · u=ɑ w · a=ɑ
+     after  ch=tʃ · ih=ə · u=w · ah=ɑ · u=w · a=ɑ
+10. communique
+     before c=k · o=ə · m=m · m=j · u=u · n=n · i=ə · qu=k · e=eɪ
+     after  c=k · o=ə · mm=m · u=j u · n=n · i=ə · qu=k · e=eɪ
+11. cornstalk
+     before c=k · o=ɔ · r=r · n=n · s=s · t=t · al=ɔ · k=k
+     after  c=k · o=ɔ · r=r · n=n · s=s · t=t · a=ɔ · lk=k
+12. depreciation
+     before d=d · e=ɪ · p=p · r=r · e=i: · c=ʃ · i=i: · a=eɪ · ti=ʃ · o=ə · n=n
+     after  d=d · e=ɪ · p=p · r=r · e=i: · ci=ʃ · a=i: eɪ · ti=ʃ · o=ə · n=n
+13. domestically
+     before d=d · o=ə · m=m · e=ɛ · s=s · t=t · i=ɪ · cal=k · l=l · y=i:
+     after  d=d · o=ə · m=m · e=ɛ · s=s · t=t · i=ɪ · c=k · all=l · y=i:
+14. emerald
+     before e=ɛ · me=m · r=r · a=ə · l=l · d=d
+     after  e=ɛ · m=m · er=r · a=ə · l=l · d=d
+15. excerpt
+     before e=ɛ · x=k · c=s · er=ɚ · p=p · t=t
+     after  e=ɛ · x=k s · cer=ɚ · p=p · t=t
+16. farewell
+     before f=f · a=ɛ · re=r · w=w · e=ɛ · ll=l
+     after  f=f · a=ɛ · r=r · ew=w · e=ɛ · ll=l
+17. forensically
+     before f=f · or=ɚ · e=ɛ · n=n · s=s · i=ɪ · cal=k · l=l · y=i:
+     after  f=f · or=ɚ · e=ɛ · n=n · s=s · i=ɪ · c=k · all=l · y=i:
+18. genuine
+     before g=dʒ · e=ɛ · n=n · u=j · i=ə w · ne=ə n
+     after  g=dʒ · e=ɛ · n=n j · u=ə w · i=ə · ne=n
+19. halfback
+     before h=h · a=æ · lf=f · b=b · a=æ · ck=k
+     after  h=h · al=æ · f=f · b=b · a=æ · ck=k
+20. heartthrob
+     before he=h · a=ɑ · r=r · t=t · th=θ · r=r · o=ɑ · b=b
+     after  h=h · ea=ɑ · r=r · t=t · th=θ · r=r · o=ɑ · b=b
+21. honeymoon
+     before h=h · o=ʌ · ne=n · y=i: · m=m · oo=u · n=n
+     after  h=h · o=ʌ · n=n · ey=i: · m=m · oo=u · n=n
+22. immune
+     before i=ɪ · m=m · m=j · u=u · ne=n
+     after  i=ɪ · mm=m · u=j u · ne=n
+23. interpolation
+     before in=ɪ · t=t · er=ɚ · p=p · o=ə · l=l · a=eɪ · ti=ʃ · o=ə · n=n
+     after  i=ɪ · n=t · ter=ɚ · p=p · o=ə · l=l · a=eɪ · ti=ʃ · o=ə · n=n
+24. landfall
+     before l=l · a=æ · n=n · d=d · f=f · al=ɔ · l=l
+     after  l=l · a=æ · n=n · d=d · f=f · a=ɔ · ll=l
+25. mademoiselle
+     before m=m · a=æ · d=d · e=ə · m=m · o=ə · is=z · e=ɛ · lle=l
+     after  m=m · a=æ · d=d · e=ə · m=m · oi=ə · s=z · e=ɛ · lle=l
+26. microscopically
+     before m=m · i=aɪ · c=k · r=r · o=ə · s=s · c=k · o=ɑ · p=p · i=ɪ · cal=k · l=l · y=i:
+     after  m=m · i=aɪ · c=k · r=r · o=ə · s=s · c=k · o=ɑ · p=p · i=ɪ · c=k · all=l · y=i:
+27. multilayered
+     before m=m · u=ʌ · l=l · t=t · i=i: · l=l · a=eɪ · yere=ɚ · d=d
+     after  m=m · u=ʌ · l=l · t=t · i=i: · l=l · ay=eɪ · ere=ɚ · d=d
+28. numerically
+     before n=n · u=u · m=m · e=ɛ · r=r · i=ɪ · cal=k · l=l · y=i:
+     after  n=n · u=u · m=m · e=ɛ · r=r · i=ɪ · c=k · all=l · y=i:
+29. palazzi
+     before p=p · a=ɑ · l=l · a=ɑ · z=t s · zi=i:
+     after  p=p · a=ɑ · l=l · a=ɑ · z=t · z=s · i=i:
+30. pinball
+     before p=p · i=ɪ · n=n · b=b · al=ɔ · l=l
+     after  p=p · i=ɪ · n=n · b=b · a=ɔ · ll=l
+31. prolifically
+     before p=p · r=r · o=əʊ · l=l · i=ɪ · f=f · i=ɪ · cal=k · l=l · y=i:
+     after  p=p · r=r · o=əʊ · l=l · i=ɪ · f=f · i=ɪ · c=k · all=l · y=i:
+32. refuge
+     before r=r · e=ɛ · f=f · u=j · ge=u dʒ
+     after  r=r · e=ɛ · f=f · u=j u · ge=dʒ
+33. roughneck
+     before r=r · o=ʌ · ugh=f · n=n · e=ɛ · ck=k
+     after  r=r · ou=ʌ · gh=f · n=n · e=ɛ · ck=k
+34. senescence
+     before s=s · e=ə · n=n · e=ɛ · sc=s · e=ə · n=n · ce=s
+     after  s=s · e=ə · n=n · e=ɛ · s=s · ce=ə · n=n · ce=s
+35. sobriquet
+     before s=s · o=əʊ · b=b · r=r · i=ə · qu=k · et=eɪ
+     after  s=s · o=əʊ · b=b · r=r · i=ə · que=k · t=eɪ
+36. stonewall
+     before s=s · t=t · o=əʊ · ne=n · w=w · al=ɔ · l=l
+     after  s=s · t=t · o=əʊ · n=n · ew=w · a=ɔ · ll=l
+37. tarry
+     before t=t · ar=ɛ · r=r · y=i:
+     after  t=t · a=ɛ · rr=r · y=i:
+38. tourneys
+     before t=t · ou=u · r=r · ne=n · y=i: · s=z
+     after  t=t · ou=u · r=r · n=n · ey=i: · s=z
+39. ukulele
+     before u=j · k=u k · u=ə · l=l · e=eɪ · l=l · e=i:
+     after  u=j u · k=k · u=ə · l=l · e=eɪ · l=l · e=i:
+40. vehement
+     before v=v · eh=i: · e=ə · m=m · e=ə · n=n · t=t
+     after  ve=v · h=i: · e=ə · m=m · e=ə · n=n · t=t

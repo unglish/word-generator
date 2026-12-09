@@ -1,0 +1,121 @@
+changed 945
+ 1. abattoir
+     before a=æ · b=b · a=ə · t=t · to=w · i=ɑ · r=r
+     after  a=æ · b=b · a=ə · tt=t · oi=w · r=ɑ r
+ 2. alleyway
+     before a=æ · l=l · ley=i: · w=w · ay=eɪ
+     after  a=æ · ll=l · ey=i: · w=w · ay=eɪ
+ 3. archaeological
+     before a=ɑ · r=r · c=k · hae=i: · o=ə · l=l · o=ɑ · g=dʒ · i=ɪ · c=k · a=ə · l=l
+     after  a=ɑ · r=r · ch=k · ae=i: · o=ə · l=l · o=ɑ · g=dʒ · i=ɪ · c=k · a=ə · l=l
+ 4. asthmatic
+     before a=æ · sth=z · m=m · a=æ · t=t · i=ɪ · c=k
+     after  a=æ · s=z · thm=m · a=æ · t=t · i=ɪ · c=k
+ 5. ballgame
+     before b=b · al=ɔ · l=l · g=g · a=eɪ · me=m
+     after  b=b · a=ɔ · ll=l · g=g · a=eɪ · me=m
+ 6. billion
+     before b=b · i=ɪ · l=l · li=j · o=ə · n=n
+     after  b=b · i=ɪ · ll=l · i=j · o=ə · n=n
+ 7. brilliance
+     before b=b · r=r · i=ɪ · l=l · li=j · a=ə · n=n · ce=s
+     after  b=b · r=r · i=ɪ · ll=l · i=j · a=ə · n=n · ce=s
+ 8. cabinetry
+     before c=k · a=æ · b=b · in=n · e=ə · t=t · r=r · y=i:
+     after  c=k · a=æ · b=b · i=n · ne=ə · t=t · r=r · y=i:
+ 9. chandeliers
+     before ch=ʃ · a=æ · n=n · d=d · e=ə · l=l · i=ɪ · ers=z
+     after  ch=ʃ · a=æ · n=n · d=d · e=ə · l=l · ier=ɪ · s=z
+10. cockney
+     before c=k · o=ɑ · ck=k · ne=n · y=i:
+     after  c=k · o=ɑ · ck=k · n=n · ey=i:
+11. continuous
+     before c=k · o=ə · n=n · t=t · i=ɪ · n=n · u=j · o=u · u=ə · s=s
+     after  c=k · o=ə · n=n · t=t · i=ɪ · n=n · u=j · ou=u · s=ə s
+12. demesne
+     before d=d · e=ə · m=m · es=eɪ · ne=n
+     after  d=d · e=ə · me=m · s=eɪ · ne=n
+13. does
+     before d=d · o=ʌ · es=z
+     after  d=d · oe=ʌ · s=z
+14. elsewhere
+     before e=ɛ · l=l · se=s · wh=w · e=ɛ · re=r
+     after  e=ɛ · l=l · s=s · ewh=w · e=ɛ · re=r
+15. exceed
+     before e=ɪ · x=k · ce=s · e=i: · d=d
+     after  e=ɪ · x=k · c=s · ee=i: · d=d
+16. fasten
+     before f=f · a=æ · st=s · e=ə · n=n
+     after  f=f · a=æ · s=s · te=ə · n=n
+17. framework
+     before f=f · r=r · a=eɪ · me=m · w=w · or=ɚ · k=k
+     after  f=f · r=r · a=eɪ · m=m · ew=w · or=ɚ · k=k
+18. gourmet
+     before g=g · ou=ʊ · r=r · m=m · et=eɪ
+     after  g=g · ou=ʊ · r=r · me=m · t=eɪ
+19. hardball
+     before h=h · a=ɑ · r=r · d=d · b=b · al=ɔ · l=l
+     after  h=h · a=ɑ · r=r · d=d · b=b · a=ɔ · ll=l
+20. heighten
+     before he=h · igh=aɪ · t=t · e=ə · n=n
+     after  h=h · eigh=aɪ · t=t · e=ə · n=n
+21. horsey
+     before h=h · o=ɔ · r=r · se=s · y=i:
+     after  h=h · o=ɔ · r=r · s=s · ey=i:
+22. inchoate
+     before i=ɪ · n=n · ch=k · o=əʊ · a=ə · te=t
+     after  i=ɪ · n=n · ch=k · oa=əʊ · te=ə t
+23. joey
+     before j=dʒ · oe=əʊ · y=i:
+     after  j=dʒ · o=əʊ · ey=i:
+24. linguistically
+     before l=l · i=ɪ · n=ŋ · g=g · u=w · i=ɪ · s=s · t=t · i=ɪ · cal=k · l=l · y=i:
+     after  l=l · i=ɪ · n=ŋ · g=g · u=w · i=ɪ · s=s · t=t · i=ɪ · c=k · all=l · y=i:
+25. measured
+     before m=m · e=ɛ · as=ʒ · ure=ɚ · d=d
+     after  m=m · ea=ɛ · s=ʒ · ure=ɚ · d=d
+26. mistletoe
+     before m=m · i=ɪ · st=s · le=ə l · t=t · oe=əʊ
+     after  m=m · i=ɪ · s=s · t=ə · le=l · t=t · oe=əʊ
+27. nauseous
+     before n=n · au=ɔ · seo=ʃ · u=ə · s=s
+     after  n=n · au=ɔ · se=ʃ · ou=ə · s=s
+28. obsolescent
+     before o=ɑ · b=b · s=s · o=ə · l=l · e=ɛ · sc=s · e=ə · n=n · t=t
+     after  o=ɑ · b=b · s=s · o=ə · l=l · e=ɛ · s=s · ce=ə · n=n · t=t
+29. peer
+     before pe=p · e=ɪ · r=r
+     after  p=p · ee=ɪ · r=r
+30. plebeian
+     before p=p · l=l · e=ə · be=b · i=i: · a=ə · n=n
+     after  p=p · l=l · e=ə · b=b · ei=i: · a=ə · n=n
+31. quarrel
+     before q=k · u=w · ar=ɔ · r=r · e=ə · l=l
+     after  q=k · u=w · a=ɔ · rr=r · e=ə · l=l
+32. reggae
+     before r=r · e=ɛ · g=g · gae=eɪ
+     after  r=r · e=ɛ · gg=g · ae=eɪ
+33. rustle
+     before r=r · u=ʌ · st=s · le=ə l
+     after  r=r · u=ʌ · s=s · t=ə · le=l
+34. shepherd
+     before sh=ʃ · e=ɛ · p=p · her=ɚ · d=d
+     after  sh=ʃ · e=ɛ · ph=p · er=ɚ · d=d
+35. somewhat
+     before s=s · o=ʌ · me=m · w=w · ha=ʌ · t=t
+     after  s=s · o=ʌ · m=m · ewh=w · a=ʌ · t=t
+36. stoneware
+     before s=s · t=t · o=əʊ · ne=n · w=w · a=ɛ · re=r
+     after  s=s · t=t · o=əʊ · n=n · ew=w · a=ɛ · re=r
+37. talky
+     before t=t · al=ɔ · k=k · y=i:
+     after  t=t · a=ɔ · lk=k · y=i:
+38. toughie
+     before t=t · o=ʌ · ugh=f · ie=i:
+     after  t=t · ou=ʌ · gh=f · ie=i:
+39. unalloyed
+     before u=ə · n=n · a=æ · l=l · loye=ɔɪ · d=d
+     after  u=ə · n=n · a=æ · ll=l · oye=ɔɪ · d=d
+40. visceral
+     before v=v · i=ɪ · sc=s · er=ɚ · a=ə · l=l
+     after  v=v · i=ɪ · s=s · cer=ɚ · a=ə · l=l

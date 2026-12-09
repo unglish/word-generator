@@ -1,0 +1,166 @@
+c1	break	b=b·r=r·ea=eɪ·k=k
+c1	great	g=g·r=r·ea=eɪ·t=t
+c1	attorney	a=ə·tt=t·or=ɚ·n=n·ey=i:
+c1	honey	h=h·o=ʌ·n=n·ey=i:
+c1	chimney	ch=tʃ·i=ɪ·m=m·n=n·ey=i:
+c1	donkey	d=d·o=ɑ·n=ŋ·k=k·ey=i:
+c1	barley	b=b·a=ɑ·r=r·l=l·ey=i:
+c1	ceiling	c=s·ei=i:·l=l·i=ɪ·ng=ŋ
+c1	deceive	d=d·e=ɪ·c=s·ei=i:·ve=v
+c1	cheer	ch=tʃ·ee=ɪ·r=r
+c1	deer	d=d·ee=ɪ·r=r
+c1	beer	b=b·ee=ɪ·r=r
+c1	steer	s=s·t=t·ee=ɪ·r=r
+c1	heart	h=h·ea=ɑ·r=r·t=t
+c1	height	h=h·eigh=aɪ·t=t
+c1	neutral	n=n·eu=u·t=t·r=r·a=ə·l=l
+c1	caffeine	c=k·a=æ·ff=f·ei=i:·ne=n
+c1	emcee	e=ɛ·m=m·c=s·ee=i:
+c1	amateur	a=æ·m=m·a=ə·t=t·eur=ɚ
+c1	chimpanzee	ch=tʃ·i=ɪ·m=m·p=p·a=æ·n=n·z=z·ee=i:
+c2	ball	b=b·a=ɔ·ll=l
+c2	call	c=k·a=ɔ·ll=l
+c2	small	s=s·m=m·a=ɔ·ll=l
+c2	all	a=ɔ·ll=l
+c2	wall	w=w·a=ɔ·ll=l
+c2	football	f=f·oo=ʊ·t=t·b=b·a=ɔ·ll=l
+c2	wallet	w=w·a=ɔ·ll=l·e=ə·t=t
+c2	basically	b=b·a=eɪ·s=s·i=ɪ·c=k·all=l·y=i: | b=b·a=eɪ·s=s·i=ɪ·ca=k·ll=l·y=i:
+c2	logically	l=l·o=ɑ·g=dʒ·i=ɪ·c=k·all=l·y=i: | l=l·o=ɑ·g=dʒ·i=ɪ·ca=k·ll=l·y=i:
+c2	specifically	s=s·p=p·e=ə·c=s·i=ɪ·f=f·i=ɪ·c=k·all=l·y=i: | s=s·p=p·e=ə·c=s·i=ɪ·f=f·i=ɪ·ca=k·ll=l·y=i:
+c2	especially	e=ə·s=s·p=p·e=ɛ·ci=ʃ·all=l·y=i: | e=ə·s=s·p=p·e=ɛ·cia=ʃ·ll=l·y=i:
+c2	arrogant	a=ɛ·rr=r·o=ə·g=g·a=ə·n=n·t=t
+c2	marry	m=m·a=ɛ·rr=r·y=i:
+c2	parrot	p=p·a=ɛ·rr=r·o=ə·t=t
+c2	warrant	w=w·a=ɔ·rr=r·a=ə·n=n·t=t
+c2	embarrass	e=ɪ·m=m·b=b·a=ɛ·rr=r·a=ə·ss=s
+c2	accommodate	a=ə·cc=k·o=ɑ·mm=m·o=ə·d=d·a=eɪ·te=t
+c3	future	f=f·u=j u·t=tʃ·ure=ɚ
+c3	futurist	f=f·u=j u·t=tʃ·ur=ɚ·i=ɪ·s=s·t=t
+c3	mutual	m=m·u=j u·t=tʃ·u=u·a=ə·l=l
+c3	usual	u=j u·s=ʒ·u=ə w·a=ə·l=l
+c3	unusual	u=ə·n=n·u=j u·s=ʒ·u=u·a=ə·l=l
+c3	ambiguous	a=æ·m=m·b=b·i=ɪ·g=g·u=j u·ou=ə·s=s
+c3	continuous	c=k·o=ə·n=n·t=t·i=ɪ·n=n·u=j u·ou=ə·s=s
+c3	contiguous	c=k·o=ə·n=n·t=t·i=ɪ·g=g·u=j u·ou=ə·s=s
+c3	vacuous	v=v·a=æ·c=k·u=j u·ou=ə·s=s
+c3	strenuous	s=s·t=t·r=r·e=ɛ·n=n·u=j u·ou=ə·s=s
+c3	argued	a=ɑ·r=r·g=g·u=j u·ed=d
+c3	valued	v=v·a=æ·l=l·u=j u·ed=d
+c3	continued	c=k·o=ə·n=n·t=t·i=ɪ·n=n·u=j u·ed=d
+c3	tribute	t=t·r=r·i=ɪ·b=b·u=j u·te=t
+c3	volume	v=v·o=ɑ·l=l·u=j u·me=m
+c3	refuge	r=r·e=ɛ·f=f·u=j u·ge=dʒ
+c3	deluge	d=d·e=ɛ·l=l·u=j u·ge=dʒ
+c3	solute	s=s·o=ɑ·l=l·u=j u·te=t
+c3	argue	a=ɑ·r=r·g=g·ue=j u | a=ɑ·r=r·g=g·u=j·e=u
+c3	value	v=v·a=æ·l=l·ue=j u | v=v·a=æ·l=l·u=j·e=u
+ti	dementia	d=d·e=ɪ·m=m·e=ɛ·n=n·t=ʃ·i=i:·a=ə
+ti	negotiate	n=n·e=ə·g=g·o=əʊ·t=ʃ·i=i:·a=eɪ·te=t
+ti	initiate	i=ɪ·n=n·i=ɪ·t=ʃ·i=i:·a=eɪ·te=t
+ti	ratio	r=r·a=eɪ·t=ʃ·i=i:·o=əʊ
+ti	judiciary	j=dʒ·u=u·d=d·i=ɪ·c=ʃ·i=i:·a=ɛ·r=r·y=i:
+ti	beneficiary	b=b·e=ɛ·n=n·e=ə·f=f·i=ɪ·c=ʃ·i=i:·a=ɛ·r=r·y=i:
+swap	knowledge	kn=n·ow=ɑ·l=l·e=ə·dge=dʒ
+swap	acknowledge	a=æ·ck=k·n=n·ow=ɑ·l=l·e=ɪ·dge=dʒ
+swap	chocolate	ch=tʃ·o=ɔ·co=k·l=l·a=ə·te=t | ch=tʃ·o=ɔ·c=k·ol=l·a=ə·te=t
+swap	gangrene	g=g·a=æ·n=n·g=g·r=r·e=i:·ne=n
+swap	contribute	c=k·o=ə·n=n·t=t·r=r·i=ɪ·b=b·u=j u·te=t
+swap	mortgage	m=m·o=ɔ·r=r·tg=g·a=ə·ge=dʒ
+swap	phoneme	ph=f·o=əʊ·n=n·e=i:·me=m
+swap	laureate	l=l·au=ɔ·r=r·e=i:·a=ə·te=t
+swap	encourage	e=ɛ·n=n·c=k·our=ɚ·a=ɪ·ge=dʒ
+small	acquire	a=ə·cq=k·u=w·i=aɪ·re=ɚ
+small	acquit	a=ə·cq=k·u=w·i=ɪ·t=t
+small	measure	m=m·ea=ɛ·s=ʒ·ure=ɚ
+small	cashier	c=k·a=æ·sh=ʃ·ie=ɪ·r=r
+small	exhaust	e=ɪ·x=g z·hau=ɔ·s=s·t=t
+small	business	b=b·u=ɪ·si=z·n=n·e=ə·ss=s | b=b·u=ɪ·s=z·in=n·e=ə·ss=s
+pair	box	b=b·o=ɑ·x=k s
+pair	taxi	t=t·a=æ·x=k s·i=i:
+pair	exact	e=ɪ·x=g z·a=æ·c=k·t=t
+pair	exist	e=ɪ·x=g z·i=ɪ·s=s·t=t
+pair	annex	a=æ·nn=n·e=ɛ·x=k s
+pair	anxious	a=æ·n=ŋ·x=k ʃ·iou=ə·s=s
+pair	luxury	l=l·u=ʌ·x=g ʒ·ur=ɚ·y=i:
+pair	example	e=ɪ·x=g z·a=æ·m=m·p=p·le=ə l
+pair	music	m=m·u=j u·s=z·i=ɪ·c=k
+pair	cute	c=k·u=j u·te=t
+pair	cube	c=k·u=j u·be=b
+pair	human	h=h·u=j u·m=m·a=ə·n=n
+pair	union	u=j u·n=n·i=j·o=ə·n=n
+pair	use	u=j u·se=s
+pair	fuel	f=f·u=j u·e=ə·l=l
+pair	bottle	b=b·o=ɑ·tt=t·le=ə l
+pair	little	l=l·i=ɪ·tt=t·le=ə l
+pair	table	t=t·a=eɪ·b=b·le=ə l
+pair	castle	c=k·a=æ·st=s·le=ə l
+ordinary	accumulation	a=ə·cc=k·u=j u·m=m·u=j ə·l=l·a=eɪ·ti=ʃ·o=ə·n=n
+ordinary	agitate	a=æ·g=dʒ·i=ə·t=t·a=eɪ·te=t
+ordinary	amygdala	a=æ·m=m·y=ɪ·g=g·d=d·a=ɑ·l=l·a=ə
+ordinary	approach	a=ə·pp=p·r=r·oa=əʊ·ch=tʃ
+ordinary	attend	a=ə·tt=t·e=ɛ·n=n·d=d
+ordinary	banish	b=b·a=æ·n=n·i=ɪ·sh=ʃ
+ordinary	betide	b=b·e=ɪ·t=t·i=aɪ·de=d
+ordinary	boffo	b=b·o=ɔ·ff=f·o=əʊ
+ordinary	brothel	b=b·r=r·o=ɑ·th=θ·e=ə·l=l
+ordinary	candida	c=k·a=æ·n=n·d=d·i=ɪ·d=d·a=ə
+ordinary	centerfold	c=s·e=ɛ·n=n·t=t·er=ɚ·f=f·o=əʊ·l=l·d=d
+ordinary	cinch	c=s·i=ɪ·n=n·ch=tʃ
+ordinary	collection	c=k·o=ə·ll=l·e=ɛ·c=k·ti=ʃ·o=ə·n=n
+ordinary	confidentiality	c=k·o=ɑ·n=n·f=f·i=ə·d=d·e=ɛ·n=n·t=ʃ·i=i:·a=æ·l=l·i=ə·t=t·y=i:
+ordinary	cookout	c=k·oo=ʊ·k=k·ou=aʊ·t=t
+ordinary	crevasse	c=k·r=r·e=ə·v=v·a=æ·sse=s
+ordinary	dastardly	d=d·a=æ·s=s·t=t·ar=ɚ·d=d·l=l·y=i:
+ordinary	denationalization	d=d·e=i:·n=n·a=æ·ti=ʃ·o=ə·n=n·a=ə·l=l·i=ɪ·z=z·a=eɪ·ti=ʃ·o=ə·n=n
+ordinary	diffuses	d=d·i=ɪ·ff=f·u=j u·s=z·e=ə·s=z
+ordinary	doodle	d=d·oo=u·d=d·le=ə l
+ordinary	earthenware	ear=ɚ·th=θ·e=ə·n=n·w=w·a=ɛ·re=r
+ordinary	empress	e=ɛ·m=m·p=p·r=r·e=ɛ·ss=s
+ordinary	escort	e=ɛ·s=s·c=k·o=ɔ·r=r·t=t
+ordinary	expression	e=ɪ·x=k s·p=p·r=r·e=ɛ·ssi=ʃ·o=ə·n=n
+ordinary	fest	f=f·e=ɛ·s=s·t=t
+ordinary	fluoride	f=f·l=l·uo=ʊ·r=r·i=aɪ·de=d
+ordinary	frostbitten	f=f·r=r·o=ɔ·s=s·t=t·b=b·i=ɪ·tt=t·e=ə·n=n
+ordinary	gesturing	g=dʒ·e=ɛ·s=s·t=tʃ·ur=ɚ·i=ɪ·ng=ŋ
+ordinary	gravel	g=g·r=r·a=æ·v=v·e=ə·l=l
+ordinary	handset	h=h·a=æ·n=n·d=d·s=s·e=ɛ·t=t
+ordinary	hiatus	h=h·i=aɪ·a=eɪ·t=t·u=ə·s=s
+ordinary	humane	h=h·u=j u·m=m·a=eɪ·ne=n
+ordinary	importation	i=ɪ·m=m·p=p·o=ɔ·r=r·t=t·a=eɪ·ti=ʃ·o=ə·n=n
+ordinary	inscrutable	i=ɪ·n=n·s=s·c=k·r=r·u=u·t=t·a=ə·b=b·le=ə l
+ordinary	irreversible	i=ɪ·rr=r·e=ɪ·v=v·er=ɚ·s=s·i=ə·b=b·le=ə l
+ordinary	kinship	k=k·i=ɪ·n=n·sh=ʃ·i=ɪ·p=p
+ordinary	legged	l=l·e=ɛ·gg=g·e=ə·d=d
+ordinary	loll	l=l·o=ɑ·ll=l
+ordinary	maneuverability	m=m·a=ə·n=n·eu=u·v=v·er=ɚ·a=ə·b=b·i=ɪ·l=l·i=ɪ·t=t·y=i:
+ordinary	membership	m=m·e=ɛ·m=m·b=b·er=ɚ·sh=ʃ·i=ɪ·p=p
+ordinary	mischievous	m=m·i=ɪ·s=s·ch=tʃ·ie=ə·v=v·ou=ə·s=s
+ordinary	mulatto	m=m·u=ə·l=l·a=ɑ·tt=t·o=əʊ
+ordinary	newsman	n=n·ew=u·s=z·m=m·a=æ·n=n
+ordinary	nurturer	n=n·ur=ɚ·t=tʃ·ur=ɚ·er=ɚ
+ordinary	organ	o=ɔ·r=r·g=g·a=ə·n=n
+ordinary	parimutuel	p=p·a=ɛ·r=r·i=ɪ·m=m·u=j u·t=tʃ·u=u·e=ə·l=l
+ordinary	perjurer	p=p·er=ɚ·j=dʒ·ur=ɚ·er=ɚ
+ordinary	pizza	p=p·i=i:·z=t·z=s·a=ə
+ordinary	positron	p=p·o=ɑ·s=z·i=ə·t=t·r=r·o=ɑ·n=n
+ordinary	proficiency	p=p·r=r·o=ə·f=f·i=ɪ·ci=ʃ·e=ə·n=n·c=s·y=i:
+ordinary	pursuing	p=p·ur=ɚ·s=s·u=u·i=ɪ·ng=ŋ
+ordinary	realist	r=r·e=i:·a=ə·l=l·i=ɪ·s=s·t=t
+ordinary	reprise	r=r·e=ɪ·p=p·r=r·i=aɪ·se=z
+ordinary	roe	r=r·oe=əʊ
+ordinary	saunter	s=s·au=ɔ·n=n·t=t·er=ɚ
+ordinary	semiannually	s=s·e=ɛ·m=m·i=i:·a=æ·nn=n·u=u·a=ə·ll=l·y=i:
+ordinary	shrub	sh=ʃ·r=r·u=ʌ·b=b
+ordinary	smokescreen	s=s·m=m·o=əʊ·ke=k·s=s·c=k·r=r·ee=i:·n=n
+ordinary	spectrometer	s=s·p=p·e=ɛ·c=k·t=t·r=r·o=ɑ·m=m·e=ə·t=t·er=ɚ
+ordinary	stepchild	s=s·t=t·e=ɛ·p=p·ch=tʃ·i=aɪ·l=l·d=d
+ordinary	subtract	s=s·u=ə·b=b·t=t·r=r·a=æ·c=k·t=t
+ordinary	symposium	s=s·y=ɪ·m=m·p=p·o=əʊ·s=z·i=i:·u=ə·m=m
+ordinary	terminal	t=t·er=ɚ·m=m·i=ə·n=n·a=ə·l=l
+ordinary	toed	t=t·oe=əʊ·d=d
+ordinary	trig	t=t·r=r·i=ɪ·g=g
+ordinary	undergo	u=ʌ·n=n·d=d·er=ɚ·g=g·o=əʊ
+ordinary	velveteen	v=v·e=ɛ·l=l·v=v·e=ə·t=t·ee=i:·n=n
+ordinary	wanna	w=w·a=ɑ·nn=n·a=ə
+ordinary	wine	w=w·i=aɪ·ne=n

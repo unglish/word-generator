@@ -1,0 +1,121 @@
+changed 236
+ 1. accumulate
+     before a=ə · c=k · c=j · u=u · m=m · u=j ə · l=l · a=eɪ · te=t
+     after  a=ə · cc=k · u=j u · m=m · u=j ə · l=l · a=eɪ · te=t
+ 2. accusatory
+     before a=ə · c=k · c=j · u=u · s=z · a=ə · t=t · o=ɔ · r=r · y=i:
+     after  a=ə · cc=k · u=j u · s=z · a=ə · t=t · o=ɔ · r=r · y=i:
+ 3. angst
+     before a=ɑ · n=ŋ · g=k · s=s · t=t
+     after  a=ɑ · ng=ŋ · s=k s · t=t
+ 4. arguable
+     before a=ɑ · r=r · g=g · u=j · a=u ə · b=b · le=ə l
+     after  a=ɑ · r=r · g=g · u=j u · a=ə · b=b · le=ə l
+ 5. askew
+     before a=ə · s=s · k=k · e=j · w=u
+     after  a=ə · s=s · k=k j · ew=u
+ 6. beautifully
+     before b=b · ea=j · u=u · t=t · i=ə · f=f · ull=l · y=i:
+     after  b=b j · eau=u · t=t · i=ə · f=f · ull=l · y=i:
+ 7. braggadocio
+     before b=b · r=r · a=æ · gg=g · a=ə · d=d · o=əʊ · c=ʃ · i=i: · o=əʊ
+     after  b=b · r=r · a=æ · gg=g · a=ə · d=d · o=əʊ · ci=ʃ · o=i: əʊ
+ 8. commune
+     before c=k · o=ɑ · mm=m · u=j · ne=u n
+     after  c=k · o=ɑ · mm=m · u=j u · ne=n
+ 9. communing
+     before c=k · o=ə · m=m · m=j · u=u · n=n · i=ɪ · ng=ŋ
+     after  c=k · o=ə · mm=m · u=j u · n=n · i=ɪ · ng=ŋ
+10. configure
+     before c=k · o=ə · n=n · f=f · i=ɪ · g=g · u=j · re=ɚ
+     after  c=k · o=ə · n=n · f=f · i=ɪ · g=g j · ure=ɚ
+11. contiguous
+     before c=k · o=ə · n=n · t=t · i=ɪ · g=g · u=j · ou=u · s=ə s
+     after  c=k · o=ə · n=n · t=t · i=ɪ · g=g · u=j u · ou=ə · s=s
+12. continuous
+     before c=k · o=ə · n=n · t=t · i=ɪ · n=n · u=j · ou=u · s=ə s
+     after  c=k · o=ə · n=n · t=t · i=ɪ · n=n · u=j u · ou=ə · s=s
+13. curlicue
+     before c=k · ur=ɚ · l=l · i=ɪ · c=k · u=j · e=u
+     after  c=k · ur=ɚ · l=l · i=ɪ · c=k j · ue=u
+14. devalued
+     before d=d · e=ɪ · v=v · a=æ · l=l · u=j · e=u · d=d
+     after  d=d · e=ɪ · v=v · a=æ · l=l j · ue=u · d=d
+15. eigenvalue
+     before ei=aɪ · g=g · e=ə · n=n · v=v · a=æ · l=l · u=j · e=u
+     after  ei=aɪ · g=g · e=ə · n=n · v=v · a=æ · l=l j · ue=u
+16. excellent
+     before e=ɛ · x=k · c=s · e=ə · ll=l · e=ə · n=n · t=t
+     after  e=ɛ · x=k s · ce=ə · ll=l · e=ə · n=n · t=t
+17. excerpt
+     before e=ɛ · x=k · c=s · er=ɚ · p=p · t=t
+     after  e=ɛ · x=k s · cer=ɚ · p=p · t=t
+18. excite
+     before e=ɪ · x=k · c=s · i=aɪ · te=t
+     after  e=ɪ · x=k s · ci=aɪ · te=t
+19. exhaustion
+     before e=ɪ · x=g · h=z · au=ɔ · s=s · ti=tʃ · o=ə · n=n
+     after  e=ɪ · x=g z · hau=ɔ · s=s · ti=tʃ · o=ə · n=n
+20. figuration
+     before f=f · i=ɪ · g=g · u=j · r=ɚ · a=eɪ · ti=ʃ · o=ə · n=n
+     after  f=f · i=ɪ · g=g j · ur=ɚ · a=eɪ · ti=ʃ · o=ə · n=n
+21. figurine
+     before f=f · i=ɪ · g=g · u=j · r=ɚ · i=i: · ne=n
+     after  f=f · i=ɪ · g=g j · ur=ɚ · i=i: · ne=n
+22. future
+     before f=f · u=j · t=u tʃ · ure=ɚ
+     after  f=f · u=j u · t=tʃ · ure=ɚ
+23. glaciate
+     before g=g · l=l · a=eɪ · c=ʃ · i=i: · a=eɪ · te=t
+     after  g=g · l=l · a=eɪ · ci=ʃ · a=i: eɪ · te=t
+24. granule
+     before g=g · r=r · a=æ · n=n · u=j · le=ə l
+     after  g=g · r=r · a=æ · n=n · u=j ə · le=l
+25. imbued
+     before i=ɪ · m=m · b=b · u=j · e=u · d=d
+     after  i=ɪ · m=m · b=b j · ue=u · d=d
+26. immunologist
+     before i=ɪ · m=m · m=j · u=u · n=n · o=ɑ · l=l · o=ə · g=dʒ · i=ɪ · s=s · t=t
+     after  i=ɪ · mm=m · u=j u · n=n · o=ɑ · l=l · o=ə · g=dʒ · i=ɪ · s=s · t=t
+27. inauguration
+     before i=ɪ · n=n · au=ɔ · g=g · u=j · r=ɚ · a=eɪ · ti=ʃ · o=ə · n=n
+     after  i=ɪ · n=n · au=ɔ · g=g j · ur=ɚ · a=eɪ · ti=ʃ · o=ə · n=n
+28. innocuous
+     before i=ɪ · nn=n · o=ɑ · c=k · u=j · ou=u · s=ə s
+     after  i=ɪ · nn=n · o=ɑ · c=k · u=j u · ou=ə · s=s
+29. judiciary
+     before j=dʒ · u=u · d=d · i=ɪ · c=ʃ · i=i: · a=ɛ · r=r · y=i:
+     after  j=dʒ · u=u · d=d · i=ɪ · ci=ʃ · a=i: ɛ · r=r · y=i:
+30. linguine
+     before l=l · i=ɪ · n=ŋ · g=g · u=w · i=i: · n=n · e=i:
+     after  l=l · i=ɪ · ng=ŋ · u=g w · i=i: · n=n · e=i:
+31. lukewarm
+     before l=l · u=u · ke=k · w=w · a=ɔ · r=r · m=m
+     after  l=l · u=u · k=k · ew=w · a=ɔ · r=r · m=m
+32. marquis
+     before m=m · a=ɑ · r=r · qu=k · is=i:
+     after  m=m · a=ɑ · r=r · q=k · uis=i:
+33. muenster
+     before m=m · u=j · e=u · n=n · s=s · t=t · er=ɚ
+     after  m=m j · ue=u · n=n · s=s · t=t · er=ɚ
+34. occupation
+     before o=ɑ · c=k · c=j · u=ə · p=p · a=eɪ · ti=ʃ · o=ə · n=n
+     after  o=ɑ · cc=k · u=j ə · p=p · a=eɪ · ti=ʃ · o=ə · n=n
+35. ovule
+     before o=əʊ · v=v · u=j · le=u l
+     after  o=əʊ · v=v · u=j u · le=l
+36. pizza
+     before p=p · i=i: t · zz=s · a=ə
+     after  p=p · i=i: · z=t · z=s · a=ə
+37. queue
+     before que=k · u=j · e=u
+     after  qu=k · e=j · ue=u
+38. reevaluate
+     before r=r · ee=i: · v=ɪ v · a=æ · l=l · u=u · a=eɪ · te=t
+     after  r=r · e=i: · e=ɪ · v=v · a=æ · l=l · u=u · a=eɪ · te=t
+39. reservoir
+     before r=r · e=ɛ · s=z · er=ə · v=v · oi=w · r=ɑ r
+     after  r=r · e=ɛ · s=z · er=ə · v=v w · oi=ɑ · r=r
+40. scientific
+     before sc=s · i=aɪ · e=ə · n=n · t=t · i=ɪ · f=f · i=ɪ · c=k
+     after  s=s · ci=aɪ · e=ə · n=n · t=t · i=ɪ · f=f · i=ɪ · c=k

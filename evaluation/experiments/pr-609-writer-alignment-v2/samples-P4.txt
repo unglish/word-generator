@@ -1,0 +1,10 @@
+changed 3
+ 1. potpourri
+     before p=p · ot=əʊ · p=p · our=ʊ · r=r · i=i:
+     after  p=p · ot=əʊ · p=p · ou=ʊ · rr=r · i=i:
+ 2. sheikdom
+     before she=ʃ · i=i: · k=k · d=d · o=ə · m=m
+     after  sh=ʃ · ei=i: · k=k · d=d · o=ə · m=m
+ 3. sheila
+     before she=ʃ · i=i: · l=l · a=ə
+     after  sh=ʃ · ei=i: · l=l · a=ə
