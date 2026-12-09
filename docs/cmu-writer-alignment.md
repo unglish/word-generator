@@ -37,6 +37,7 @@ Each line is one aligned root, in population order:
 ```
 
 - `fold` is `foldOf(spelling)` from `evaluation/corpus/real-word-score.ts`.
+  See [Folds](#folds) before holding one out.
 - The pairs cover every letter and every sound, in order. `letters` spell
   `sounds`.
 - Each sound carries its own place in the root: `token` is the CMU token
@@ -69,9 +70,10 @@ The model spells sounds, as a writer does. The probability of a root's
 letters is the sum over its alignments of the product over pairs of the
 kind's share and P(letters | sounds). A `swap` takes the `group` share
 squared and the product of its two one-letter groups, crossed: in `le`=/ə l/,
-`e` spells /ə/ and `l` spells /l/. It is allowed only where CMU writes a
-syllabic consonant, an unstressed nucleus followed by a coda sound of the
-same syllable.
+`e` spells /ə/ and `l` spells /l/. It is allowed wherever an unstressed
+nucleus is followed by a coda sound of the same syllable. That covers CMU's
+syllabic consonants, /ə/ before l, m or n, which are 629 of the 655 swaps in
+the corpus. The other 26 are listed under [known errors](#known-errors).
 
 Fitting is deterministic. Stage 1 fits `group` and `swap` pairs for 20
 iterations, starting with every pair at weight 1, so every alignment of a root
@@ -80,6 +82,9 @@ iterations; pairs stage 1 left at zero and the `span` share start at one over
 the number of sound tokens. Each root's best alignment is then decoded, and
 an exact tie at a step goes to the first candidate in a fixed order: `group`
 by letter count, then `span`, then `swap`.
+
+A pair the fit never saw has weight 0, so the fitted model cannot align a
+root that needs one.
 
 ### What was tried first
 
@@ -106,6 +111,49 @@ Each variant was run on all 20,851 roots and read on the same test words.
 `maxSounds` is 2: one letter for two sounds covers `x` and `u`, and only the
 letter-name roots `q`, `w` and `x` need more. The report counts the roots each
 limit keeps and the pairs that reach it.
+
+### Folds
+
+The aligner is fitted on every fold at once, so a root's alignment was
+learned with that root in view. A fit from `aligned.jsonl` that holds out a
+fold therefore sees a little of it. A held-out evaluation that must be clean
+refits the aligner without the held-out fold and aligns that fold with the
+refitted model. Because an unseen pair has weight 0, some held-out roots then
+have no alignment. Refitting without fold 0 left `eh`, `hajj` and `y`, 3 of
+the fold's 2,163 roots, with none and changed the alignment of 28 others.
+
+## Known errors
+
+Measured on the 20,848 aligned roots, largest class first. Counts are roots.
+
+- **A silent-e consonant group takes the `e` of a vowel digraph:** 245
+  roots. `break` is `b·re·a·k`, `attorney` ends `ne·y`, `ceiling` starts
+  `ce·i`, `steer` is `s·te·e·r`, `neutral` starts `ne·u`. The count is a
+  consonant group ending in `e` followed by a vowel spelled from `a`, `e`,
+  `i`, `u` or `y`, whose sound is not /ə/, /æ/ or /ʌ/. A few of these are
+  right, at a compound boundary as in `here·in`. With /ə/, /æ/ and /ʌ/ the
+  count is 290, and most of the extra 45 are right, as in `make·up`,
+  `where·as` and `notice·ably`.
+- **A doubled consonant is split across two groups:** 227 roots. `cal` spells
+  /k/ before `l` in -ically (98, `basically`), `al` spells /ɔ/ before `l` (75,
+  `ball`; no root has `a`=/ɔ/ before `ll`), and `ar` spells /ɛ/ before `r`
+  (21, `arrogant`). The other 33 are one-offs such as `com`=/ɑ/ in
+  `accommodate`. Over all roots, `ll` is one group in 578 roots and split in
+  214. `er`·`r` at a compound boundary, as in `under·rate`, is right and not
+  counted.
+- **`u` takes only /j/ and the next letter takes /u/:** 66 roots. `argue`
+  ends `u`=/j/ `e`=/u/, and `future` has `t`=/u tʃ/.
+- **`ti` or `ci` for /ʃ/ takes a sounded `i`, so the next letter spells two
+  sounds:** 23 roots. `dementia` ends `ti`=/ʃ/ `a`=/i: ə/, and `negotiate`
+  has `a`=/i: eɪ/.
+- **Swaps that should not fire:** the 26 that are not /ə/ before l, m or n,
+  such as `ge`=/ə dʒ/ in `knowledge`, `te`=/ə t/ in `chocolate`, `te`=/u t/ in
+  `contribute` and `ne`=/i: n/ in `gangrene`.
+- **Smaller classes:** `c`=/k/ `qu`=/w/ in acqu- (15), `e`=/ɛ/ `as`=/ʒ/ in
+  `measure` (14), `i`=/ɪ/ `er`=/r/ in `cashier` (14), `e`=/ɪ g/ `xh`=/z/ in
+  `exhaust` (9), `us`=/ɪ/ `i`=/z/ in `business` (8).
+- **Odd one-off groups,** such as `fed`=/t/ in `miffed` and `wled`=/l/ in
+  `knowledge`.
 
 ## Report
 

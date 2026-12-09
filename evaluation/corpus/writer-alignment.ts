@@ -15,8 +15,8 @@
  *   /ə l/. The second letter spells the first sound and the first letter the
  *   second. Its probability is that of those two one-letter groups, so it wins
  *   only where the crossed reading is likelier than the straight one. It is
- *   allowed only where CMU writes a syllabic consonant: an unstressed nucleus
- *   followed by a coda sound of the same syllable.
+ *   allowed wherever an unstressed nucleus is followed by a coda sound of the
+ *   same syllable, which covers CMU's syllabic consonants and some other rimes.
  *
  * The model spells sounds with letters, as a writer does:
  * P(letters | sounds) = Σ over alignments Π share(kind) × P(letters | sounds of the pair).
