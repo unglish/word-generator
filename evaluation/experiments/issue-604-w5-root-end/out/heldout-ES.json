@@ -1,0 +1,28 @@
+{
+ "variant": "ES",
+ "roots": 20851,
+ "errors": 0,
+ "exact": {
+  "median": 42.32,
+  "low": 42.04,
+  "high": 42.41
+ },
+ "writerRare": {
+  "median": 4.58,
+  "low": 4.36,
+  "high": 4.68
+ },
+ "realWord": {
+  "median": 3.68,
+  "low": 3.62,
+  "high": 3.73
+ },
+ "gapsReplicate0": {
+  "doubled": "63.4% (227/358)",
+  "finalKc": "13 of 132",
+  "rootFinalC": "17",
+  "ksX": "70.5% (86/122)",
+  "gzX": "100.0% (54/54)"
+ },
+ "msPerRoot": 7.25
+}

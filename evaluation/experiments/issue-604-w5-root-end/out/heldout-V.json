@@ -1,0 +1,28 @@
+{
+ "variant": "V",
+ "roots": 20851,
+ "errors": 0,
+ "exact": {
+  "median": 42.26,
+  "low": 41.98,
+  "high": 42.47
+ },
+ "writerRare": {
+  "median": 4.32,
+  "low": 4.07,
+  "high": 4.43
+ },
+ "realWord": {
+  "median": 3.37,
+  "low": 3.29,
+  "high": 3.39
+ },
+ "gapsReplicate0": {
+  "doubled": "60.9% (218/358)",
+  "finalKc": "18 of 132",
+  "rootFinalC": "36",
+  "ksX": "66.4% (81/122)",
+  "gzX": "94.4% (51/54)"
+ },
+ "msPerRoot": 12.84
+}

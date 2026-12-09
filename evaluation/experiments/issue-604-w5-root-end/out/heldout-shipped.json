@@ -1,0 +1,28 @@
+{
+ "variant": "shipped",
+ "roots": 20851,
+ "errors": 0,
+ "exact": {
+  "median": 40.8,
+  "low": 40.61,
+  "high": 41.08
+ },
+ "writerRare": {
+  "median": 4.16,
+  "low": 3.9,
+  "high": 4.31
+ },
+ "realWord": {
+  "median": 3.44,
+  "low": 3.36,
+  "high": 3.46
+ },
+ "gapsReplicate0": {
+  "doubled": "52.8% (189/358)",
+  "finalKc": "38 of 132",
+  "rootFinalC": "41",
+  "ksX": "68.9% (84/122)",
+  "gzX": "96.3% (52/54)"
+ },
+ "msPerRoot": 14.58
+}

@@ -1,0 +1,13 @@
+  /g z/ before a vowel after e=/ɛ/ stressed, first syllable (6): x 5, x+h 1
+  /g z/ before a vowel after e=/ɪ/ unstressed, first syllable (39): x 34, x+h 5
+  /k s/ root-final after a=/æ/ stressed, first syllable (7): x 7
+  /k s/ root-final after a=/æ/ stressed (6): x 6
+  /k s/ root-final after e=/ɛ/ stressed, first syllable (5): x 5
+  /k s/ root-final after e=/ɛ/ stressed (13): x 13
+  /k s/ root-final after e=/ɛ/ unstressed (5): x 5
+  /k s/ root-final after i=/ɪ/ stressed, first syllable (5): x 5
+  /k s/ root-final after i=/ɪ/ stressed (3): x 3
+  /k s/ root-final after i=/ɪ/ unstressed (22): c+s 15, x 7
+  /k s/ root-final after o=/ɑ/ stressed, first syllable (6): x 6
+  /k s/ root-final after o=/ɑ/ stressed (19): x 18, ck+s 1
+  /k s/ root-final after u=/ʌ/ stressed, first syllable (4): x 4

@@ -1,0 +1,28 @@
+{
+ "variant": "EV",
+ "roots": 20851,
+ "errors": 0,
+ "exact": {
+  "median": 43.22,
+  "low": 43.16,
+  "high": 43.33
+ },
+ "writerRare": {
+  "median": 4.68,
+  "low": 4.51,
+  "high": 4.78
+ },
+ "realWord": {
+  "median": 3.65,
+  "low": 3.62,
+  "high": 3.75
+ },
+ "gapsReplicate0": {
+  "doubled": "63.1% (226/358)",
+  "finalKc": "17 of 132",
+  "rootFinalC": "24",
+  "ksX": "67.2% (82/122)",
+  "gzX": "98.1% (53/54)"
+ },
+ "msPerRoot": 9.31
+}
