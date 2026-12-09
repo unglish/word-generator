@@ -14,6 +14,7 @@ import {
   type LanguageConfig,
 } from "../../config/language.js";
 import getWeightedOption from "../../utils/getWeightedOption.js";
+import { readFinalE } from "./final-e.js";
 import type { MorphologyPlan, NonBareMorphologyPlan } from "./plan.js";
 import { snapshotAffixForm, snapshotWrittenParts } from "./realization.js";
 import type {
@@ -260,10 +261,22 @@ export function matchesBoundarySyllable(
   return true;
 }
 
+/** Whether the root's final e plays a role the transform names (always, when it names none). */
+function matchesFinalE(
+  transform: BoundaryTransform,
+  rootWritten: string,
+  boundarySyllable: Syllable | undefined,
+): boolean {
+  if (!transform.finalE) return true;
+  const role = readFinalE(rootWritten, boundarySyllable);
+  return role !== undefined && transform.finalE.includes(role);
+}
+
 /**
  * Apply boundary transforms and report which fired (including affix written
  * overrides). A conditioned transform needs the root boundary syllable, the
  * resolved affix spelling, or both, depending on the conditions it declares.
+ * A final-e condition reads the root as the earlier transforms left it.
  */
 export function applyBoundaryTransformsDetailed(
   rootWritten: string,
@@ -288,6 +301,7 @@ export function applyBoundaryTransformsDetailed(
       !t.boundarySyllable.some((condition) => matchesBoundarySyllable(condition, boundarySyllable))
     )
       continue;
+    if (!matchesFinalE(t, result, boundarySyllable)) continue;
     if (t.match.test(result)) {
       result = result.replace(t.match, t.replace);
       fired.add(t.name);

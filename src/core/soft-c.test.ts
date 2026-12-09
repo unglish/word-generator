@@ -129,7 +129,7 @@ describe("soft c and sc before written vowels (#495)", () => {
     expect(untraced.pronunciation).toBe(word.pronunciation);
   });
 
-  it("keeps /s/ when a suffix drops the e that softened a root-final c", () => {
+  it("keeps the e that softens a root-final c before a back-vowel suffix (#604 W5)", () => {
     // Every word takes a suffix that starts with a back vowel, before which a bare c reads /k/.
     const morphology = englishConfig.morphology!;
     const suffixed = { bare: 0, prefixed: 0, suffixed: 100, both: 0 };
@@ -147,14 +147,15 @@ describe("soft c and sc before written vowels (#495)", () => {
       && selection.syllableIndex === word.lexical!.root.length - 1);
     const { word, options } = findExample(candidate => {
       const base = candidate.trace?.baseSpelling;
-      return !!finalCe(candidate) && !!base && rootPart(candidate)?.text === base.surface.slice(0, -1);
+      return !!finalCe(candidate) && !!base?.surface.endsWith("ce");
     }, {
-      property: "a root-final /s/ spelled ce whose e a back-vowel suffix drops",
+      property: "a root-final /s/ spelled ce before a back-vowel suffix",
       limit: 3_000,
       generator,
     });
-    expect(finalCe(word)!.letterRespelled).toMatchObject({ form: "s", rule: "letterContext:soft-c" });
-    expect(rootPart(word)!.text.endsWith("s")).toBe(true);
+    expect(finalCe(word)!.letterRespelled).toBeUndefined();
+    expect(rootPart(word)!.text).toBe(word.trace!.baseSpelling!.surface);
+    expect(word.written.clean).toMatch(/ce[aou]/);
     expect(word.lexical!.root.at(-1)!.coda.at(-1)?.sound).toBe("s");
     expect(generator.generateWord({ ...options, trace: false }).written).toEqual(word.written);
   });

@@ -1195,6 +1195,19 @@ export interface BoundarySyllableCondition {
   coda?: PhonemeSelector;
 }
 
+/**
+ * The part a root's final written e plays at a suffix join, read from the
+ * root's last letters and the sounds of its final syllable.
+ *
+ * - `silent`: a marker after the root's last sound (`make`, `cure`, `owe`).
+ * - `softening`: a silent e that keeps c or g soft (`notice`, `change`).
+ * - `vowel`: the vowel's own letter (`agree`, `die`, `canoe`), or a lone e
+ *   that spells the vowel.
+ * - `rhotic`: the e of `re` for /\u025a/ after a consonant letter (`centre`), the
+ *   only vowel letter the /\u025a/ has.
+ */
+export type FinalERole = "silent" | "softening" | "vowel" | "rhotic";
+
 /** Orthographic transform applied at affix\u2194root junctions. */
 export interface BoundaryTransform {
   /** Human-readable name for this rule. */
@@ -1213,6 +1226,11 @@ export interface BoundaryTransform {
    * `visited`).
    */
   boundarySyllable?: readonly BoundarySyllableCondition[];
+  /**
+   * Suffixes only. When set, the transform fires only if the root, as the
+   * earlier transforms left it, ends in an e playing one of these roles.
+   */
+  finalE?: readonly FinalERole[];
   /** Match the realized affix spelling, including any earlier transform's override. */
   affixMatch?: RegExp;
   /**

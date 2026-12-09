@@ -211,7 +211,8 @@ misses 5% of the time (`bepaen` → `bepain`).
 ## /ɚ/ `re` only in an open final syllable (#471)
 
 English writes /ɚ/ as `re` only at the end of a word (*centre*, *acre*,
-*ogre*), and keeps it before a suffix (*acres*, *centred*). Inside a closed
+*ogre*), and keeps it before a consonant suffix (*acres*). Before a vowel
+suffix the join writes it `er` ([final e](#the-roots-final-e-at-a-suffix-join-604-w5)). Inside a closed
 syllable the letters read /rɛ/ (`kalmrel`, `packirzrem`). `re` now carries
 `syllableShape: { coda: "empty" }` and `midWord: 0`, so only an open final
 syllable can choose it; its `endWord` and the `notLeftContext: ["l", "r"]` ban
@@ -277,6 +278,34 @@ in English anyway.
   later draws of that word shift, so about 17% of seeded words come out
   different (about 3,300 of 20k).
 
+## The root's final e at a suffix join (#604 W5)
+
+The join used to drop any final `e` before a vowel suffix (`/e$/`). That took
+the vowel's own e (`nakee` + `ed` → `naked`), the vowel of rhotic `re`
+(`mabre` + `ing` → `mabring`, #549) and the e that keeps c or g soft before a,
+o or u (`sige` + `al` → `sigal`, #545). The English vowel-suffix transforms now
+name the role the e plays (`BoundaryTransform.finalE`), and `readFinalE` in
+`src/core/morphology/final-e.ts` reads it from the root's last letters and the
+sounds of its final syllable. Both writers get the same reading, and so does
+`legacy` when it previews the join from inside the writer.
+
+| Role | How it is read | Before a vowel suffix |
+| --- | --- | --- |
+| `silent` | The root ends in a consonant sound, or the vowel's letters run through `r` or `w` after a vowel letter (`cure`, `awe`) | Drops: *making*, *cured*, *awed* |
+| `softening` | The root ends in a sibilant or affricate written `ce` or `ge` | Drops before e, i or y (*changing*); stays before a, o or u (*changeable*, *noticeable*) |
+| `vowel` | The root ends in its vowel and the e is part of its letters (`ee`, `ie`, `ue`, `oe`, `ye`, or a lone e) | Merges with a suffix's e (*agreed*, *freer*, *died*); stays before other vowels (*agreeing*, *toeing*, *dyeing*, *agreeable*) |
+| `rhotic` | `re` for /ɚ/ after a consonant letter that is not the syllable's onset /r/ | Becomes `er` (*centering*, `temre` + `est` → `temerest`); a stressed /ɚ/ then doubles its r, as *deferring* |
+
+The final-e transforms run before `y-to-i`, so a merged `ye` takes i:
+`frye` + `ed` → `fried`, not `fryed`. Where English is inconsistent the rule
+stays simple: `ue` and `ie` keep their e before `-ing` (`argueing`, `tieing`;
+English *arguing*, *tying*), `dye` + `ed` gives `died` (English *dyed*), a lone
+e that spells the vowel merges like a digraph (`oshe` + `ed` → `oshed`), and a
+hard c or g before `re` keeps `re` as the vowel's letters (`acre` + `ed` →
+`acred`, `acre` + `ing` → `acreing`), since `er` would soften it. The closed
+root transform before `-ist -ism -ian -ial -s` is unchanged: its suffixes start
+with e or i.
+
 ## Hard `c` before e, i and y (#460)
 
 `c` for /k/ reads /s/ before the letters e, i and y. Selection blocks
@@ -315,8 +344,10 @@ A vowel sound allowed by the /s/ spelling rules can start with a written
 `a`, `o`, or `u`. The writer checks the surviving root spelling after word
 rules and the spelling-budget pass. It replaces `c` or `sc` with `s` when
 the next written letter makes it read hard. The letters in `sc` must both
-belong to the same /s/ phone. The writer previews affix attachment so the
-check also catches `ce` whose final `e` a suffix drops. The trace records
+belong to the same /s/ phone. The writer previews affix attachment, so it
+sees the suffix's first letter after any e the join drops. A softening e
+stays before a, o or u ([final e](#the-roots-final-e-at-a-suffix-join-604-w5)),
+so a root-final `ce` keeps its /s/ there (*noticeable*). The trace records
 `letterContext:soft-c` and retains the original grapheme selection.
 
 At the same stage, a plain onset `k` before /eɪ/ or /ɚ/ can become `c`
@@ -480,9 +511,9 @@ checks the written suffix after allomorph selection, so *face* + *es* becomes
 *faces* and *cake* + *s* becomes *cakes*. The spelling-only y→i override still
 produces *cries* with the nonsyllabic /z/ allomorph.
 
-Suffixes with an existing final-e deletion keep their spelling-only rule,
-including the shared e in *free* + *ed* → *freed*. That deletion still blocks
-consonant doubling.
+The other vowel suffixes read the e's role first
+([final e](#the-roots-final-e-at-a-suffix-join-604-w5)). Dropping a silent or
+softening e still blocks consonant doubling.
 
 ## Consonant doubling inside roots (#517)
 
