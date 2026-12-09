@@ -62,6 +62,7 @@
     "perf:compare": "node scripts/perf-compare.mjs",
     "fit:engine-tables": "node --import tsx evaluation/corpus/build-fitted-engine-data.ts",
     "score:writer-real-words": "node --import tsx evaluation/corpus/real-word-cli.ts",
+    "align:writer-roots": "node --import tsx evaluation/corpus/writer-alignment-cli.ts",
     "smoke:package-engines": "node scripts/package-engine-smoke.mjs"
   },
   "repository": {
