@@ -4,7 +4,9 @@ W4 in [#604](https://github.com/unglish/word-generator/issues/604) fits writers
 from the [writer alignment](cmu-writer-alignment.md). The first is the
 context-free control, `fitted-context-free`, a baseline that later fitted
 writers must beat. The second is the [pair bigram](#the-pair-bigram-writer),
-`fitted-pair-bigram`, the first that reads context. Neither is the default.
+`fitted-pair-bigram`, the first that reads context. The third is the
+[pair trigram](#the-pair-trigram-writer), `fitted-pair-trigram`, which reads
+two pairs back. None is the default.
 
 ## Regenerate the tables
 
@@ -13,8 +15,9 @@ npm run fit:writer-tables -- --source "$CMU_SOURCE" --phase-one "$ROOT_JSON"
 ```
 
 The inputs are the ones the aligner takes. The command runs the aligner once
-and overwrites both tables in `src/core/writers/data/`: `fitted-writer-v1.json`
-for the control and `fitted-pair-bigram-v1.json` for the pair bigram
+and overwrites the three tables in `src/core/writers/data/`:
+`fitted-writer-v1.json` for the control, `fitted-pair-bigram-v1.json` for the
+pair bigram and `fitted-pair-trigram-v1.json` for the pair trigram
 (`--out-dir` writes them elsewhere). Two runs on the same commit give
 byte-identical tables. Rerun it whenever the aligner changes.
 
@@ -59,7 +62,7 @@ and fails when neither source spells a sound in the inventory.
 
 ## The pair bigram writer
 
-`src/core/writers/fitted-pair-bigram.ts` reads an aligned root as a chain of
+`src/core/writers/fitted-pair-chain.ts` reads an aligned root as a chain of
 pairs, each a letter group with the one or two sounds it spells, as `ck k` or
 `x k s`, between two root edges. Its table,
 `src/core/writers/data/fitted-pair-bigram-v1.json` (41 KB, 15 KB gzipped),
@@ -75,7 +78,8 @@ anything. A pair never seen after h keeps T(h)·P(w) / (c(h) + T(h)).
 
 It spells a whole root at once. Given the root's sounds, a backward pass sums,
 for each pair that can stand before each sound, the probability of every way
-to spell the rest of the root and close it. A forward pass then draws each pair
+to spell the rest of the root and close it. The pass keeps its states in flat
+typed arrays, one set per root. A forward pass then draws each pair
 in proportion to its probability times that sum. The spelling is drawn in
 proportion to its probability under the model, so an early letter never
 strands a later sound, as `c` for /s/ before /k/ would. Each draw takes one
@@ -89,6 +93,33 @@ off to P(w). The trace records each draw's letter groups with the
 chance of drawing each, given the pair before and the sounds still to spell. The shared phone order, base spelling and
 trace records live in `src/core/writers/fitted-spelling.ts`.
 
+## The pair trigram writer
+
+The pair trigram is the same model one order up: `fitted-pair-chain.ts` builds
+both writers, and `fitted-pair-bigram.ts` and `fitted-pair-trigram.ts` only
+name them. The bigram's output did not change when the two were joined.
+
+The chance of a pair depends on the two pairs before it. It is smoothed the
+same way and backs off to the bigram, which backs off to the pair's share of
+all pairs:
+P(w | a b) = (c(a b, w) + T(a b)·P(w | b)) / (c(a b) + T(a b)). A two-pair
+history the table never saw takes P(w | b). The root edge opens a root once,
+so a root's first pair has no two-pair history and is drawn as the bigram
+draws it; the second is drawn after the edge and the first.
+
+Its table, `src/core/writers/data/fitted-pair-trigram-v1.json` (182 KB, 57 KB
+gzipped), holds only the two-pair level. It numbers pairs as the bigram table
+does, records how many pairs that table has and is checked against it when
+loaded. It lists each two-pair history seen in an aligned root, 6,144 of them,
+and how often each pair follows it, 26,956 counts in all. No count is pruned.
+
+Whole-root sampling works as in the bigram, with the state widened to the last
+two pairs. A state whose two-pair history the table never saw finishes as the
+bigram state of its last pair does, so the backward pass computes a
+two-pair sum only for histories the table has. Two-sound pairs, the fallback
+and the trace are as in the bigram. Each draw takes one number from
+`input.rand`.
+
 ## Config
 
 The tables already hold doubling and common-word spellings, so a fitted writer
@@ -98,7 +129,7 @@ runs without the two pipeline stages that would add them a second time:
 const doubling = { ...englishConfig.doubling };
 delete doubling.medialOnset;
 const config = { ...englishConfig, writer: "fitted-context-free", gapSpellings: [], doubling };
-// or writer: "fitted-pair-bigram"
+// or writer: "fitted-pair-bigram" or "fitted-pair-trigram"
 ```
 
 `writtenFormConstraints` and `syllableStructure.letterLengthTargets` stay as
@@ -108,8 +139,10 @@ roots are still chosen by written length.
 ## Score
 
 `npm run score:writer-real-words -- … --writer fitted-context-free` (or
-`fitted-pair-bigram`) scores it on the same roots as `legacy`. The tables are
-fitted on every fold, so these numbers are in sample: a root's own spelling is
-in the table that spells it. The pair bigram memorises more than the control,
-so in-sample numbers flatter it more. See [folds](cmu-writer-alignment.md#folds)
+`fitted-pair-bigram`, `fitted-pair-trigram`) scores it on the same roots as
+`legacy`. The tables are fitted on every fold, so these numbers are in sample:
+a root's own spelling is in the table that spells it. The more context a
+writer reads, the more it memorises, so in-sample numbers flatter the pair
+trigram most. Folds split by spelling, so a held-out root's relatives
+(`approximate`, `approximated`) can sit in the folds a table was fitted on. See [folds](cmu-writer-alignment.md#folds)
 before holding one out.
