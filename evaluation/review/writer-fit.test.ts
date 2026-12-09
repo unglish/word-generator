@@ -48,8 +48,9 @@ describe("pair bigram table (#604 W4)", () => {
   ]);
   const at = (key: string) => pairs.indexOf(key);
 
-  it("numbers pairs after the root edge, most frequent first, ties by key", () => {
-    expect(pairs).toEqual(["", "o ɑ", "s s", "x k s", "b b", "ck k"]);
+  it("numbers pairs after the root edge, most frequent first, ties by key, with a root's last sound under its end key", () => {
+    // The helper gives every sound primary stress, so a last sound is keyed `+$`.
+    expect(pairs).toEqual(["", "o ɑ", "x k s+$", "b b", "ck k", "s s", "s s+$"]);
   });
 
   it("counts what follows each pair, with the edge opening and closing every root", () => {
@@ -58,9 +59,12 @@ describe("pair bigram table (#604 W4)", () => {
       return Object.fromEntries(Array.from({ length: flat.length / 2 }, (_, k) => [pairs[flat[2 * k]], flat[2 * k + 1]]));
     };
     expect(followers("")).toEqual({ "o ɑ": 1, "s s": 1, "b b": 1 });
-    expect(followers("o ɑ")).toEqual({ "x k s": 2, "ck k": 1 });
-    expect(followers("s s")).toEqual({ "": 1, "o ɑ": 1 });
-    expect(followers("x k s")).toEqual({ "": 2 });
+    expect(followers("o ɑ")).toEqual({ "x k s+$": 2, "ck k": 1 });
+    // The `s` that opens `socks` and the `s` that ends it are counted apart.
+    expect(followers("s s")).toEqual({ "o ɑ": 1 });
+    expect(followers("ck k")).toEqual({ "s s+$": 1 });
+    expect(followers("s s+$")).toEqual({ "": 1 });
+    expect(followers("x k s+$")).toEqual({ "": 2 });
     // Each of the nine pairs follows something once, and each of the three roots ends once.
     expect(follows.flat().filter((_, k) => k % 2).reduce((sum, count) => sum + count, 0)).toBe(9 + 3);
   });
@@ -87,16 +91,16 @@ describe("pair trigram table (#604 W4)", () => {
   });
 
   it("counts what follows two pairs, with the edge opening a root once", () => {
-    // pairs: "", "o ɑ", "s s", "x k s", "b b", "ck k"
+    // pairs: "", "o ɑ", "x k s+$", "b b", "ck k", "s s", "s s+$"
     expect(Object.fromEntries(named)).toEqual({
-      " | o ɑ": { "x k s": 1 },
+      " | o ɑ": { "x k s+$": 1 },
       " | s s": { "o ɑ": 1 },
       " | b b": { "o ɑ": 1 },
-      "o ɑ | x k s": { "": 2 },
-      "o ɑ | ck k": { "s s": 1 },
+      "o ɑ | x k s+$": { "": 2 },
+      "o ɑ | ck k": { "s s+$": 1 },
       "s s | o ɑ": { "ck k": 1 },
-      "b b | o ɑ": { "x k s": 1 },
-      "ck k | s s": { "": 1 },
+      "b b | o ɑ": { "x k s+$": 1 },
+      "ck k | s s+$": { "": 1 },
     });
     // Every pair after a root's first is counted once, and each root ends once.
     expect(follows.flat().filter((_, k) => k % 2).reduce((sum, count) => sum + count, 0)).toBe(9 - 3 + 3);
