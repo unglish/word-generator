@@ -1,0 +1,22 @@
+| Seed | pair trigram with read-back | pair trigram | English default |
+| ---: | --- | --- | --- |
+| 604500 | gownsness /ˈgaʊns.nəs/ (gowns+ness) | gownsness /ˈgaʊns.nəs/ (gowns+ness) | gounsness /ˈgaʊns.nəs/ (gouns+ness) |
+| 604501 | jeezed /dʒi:zd/ (jeez+ed) | jeezed /dʒi:zd/ (jeez+ed) | jesed /dʒi:zd/ (jes+ed) |
+| 604502 | euperled /ˈju.pʰɚld/ (euperl+ed) | euperled /ˈju.pʰɚld/ (euperl+ed) | yuperled /ˈju.pʰɚld/ (yuperl+ed) |
+| 604503 | neuts /nuts/ (neut+s) | neuts /nuts/ (neut+s) | nutes /nuts/ (nute+s) |
+| 604504 | chulbaveda /ˈtʃʌl.bə.və.dɑ/ | chulbavida /ˈtʃʌl.bə.və.dɑ/ | cholbevado /ˈtʃʌl.bə.və.dɑ/ |
+| 604505 | lollow /ˈlɑˌləʊ/ | lollow /ˈlɑˌləʊ/ | mevay /mɛˈveɪ/ |
+| 604506 | babbon /ˈbæ.bən/ | babbon /ˈbæ.bən/ | ladirt /ˈlæ.dɚt/ |
+| 604507 | flout /flaʊt/ | flout /flaʊt/ | flout /flaʊt/ |
+| 604508 | tramereafted /ˈtʰrɑ.mɛˌræft.ɪd/ (tramereaft+ed) | presanainted /ˈpʰri:ˌsæ.neɪnt.ɪd/ (presanaint+ed) | flesisended /ˈflɛʒ.ə.sənd.ɪd/ (flesisend+ed) |
+| 604509 | overbating /ˈəʊ.vɚˌbeɪt.ɪŋ/ (over+bat+ing) | overbating /ˈəʊ.vɚˌbeɪt.ɪŋ/ (over+bat+ing) | overdicking /ˈəʊ.vɚˌdɪk.ɪŋ/ (over+dick+ing) |
+| 604510 | stangoning /ˈstæŋ.ən.ɪŋ/ (stangon+ing) | stangoning /ˈstæŋ.ən.ɪŋ/ (stangon+ing) | stanganing /ˈstæŋ.ən.ɪŋ/ (stangan+ing) |
+| 604511 | gliered /glɪrd/ (glier+ed) | gliered /glɪrd/ (glier+ed) | glirred /glɪrd/ (glirr+ed) |
+| 604512 | elimaline /ˌɪˈlɪ.mə.laɪn/ | elimaline /ˌɪˈlɪ.mə.laɪn/ | illimeline /ˌɪˈlɪ.mə.laɪn/ |
+| 604513 | spyscrolutra /ˈspaɪ.skrəˌlu.tʰrə/ | spyscrolutra /ˈspaɪ.skrəˌlu.tʰrə/ | draphilepanda /ˈdræp.haɪl.pæn.də/ |
+| 604514 | frins /frɪnz/ (frin+s) | frines /frɪnz/ (frine+s) | frins /frɪnz/ (frin+s) |
+| 604515 | soknaps /ˈsəʊkˌneɪps/ | soknaps /ˈsəʊkˌneɪps/ | suproold /ˌsuˈpʰruld/ |
+| 604516 | pauracusest /ˈpʰɔ.rə.kʰəs.ɪst/ (pauracus+est) | pauracusest /ˈpʰɔ.rə.kʰəs.ɪst/ (pauracus+est) | poricasest /ˈpʰɔ.rə.kʰəs.ɪst/ (poricas+est) |
+| 604517 | quagsild /ˈkʰwæg.zəld/ | quagsild /ˈkʰwæg.zəld/ | quaxald /ˈkʰwæg.zəld/ |
+| 604518 | echeddin /ˌɛˈtʃɛ.dɪn/ | echeddin /ˌɛˈtʃɛ.dɪn/ | echeddin /ˌɛˈtʃɛ.dɪn/ |
+| 604519 | sersens /sɚˈsɛnz/ (sersen+s) | sersens /sɚˈsɛnz/ (sersen+s) | sersens /sɚˈsɛnz/ (sersen+s) |

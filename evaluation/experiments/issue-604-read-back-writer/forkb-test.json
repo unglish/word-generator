@@ -1,0 +1,1609 @@
+{
+ "summary": {
+  "form": "postS",
+  "reader": "stress",
+  "thresholds": {
+   "postS": {
+    "1": 0.02103225065948418,
+    "2": 0.0018537415781535761,
+    "3": 0.0005395229663928213,
+    "4+": 0.00016416706489401359
+   }
+  },
+  "rows": {
+   "2|plain|1": {
+    "n": 50,
+    "plainFlagged": 4,
+    "flagged": 8,
+    "letterFlagged": 8,
+    "exact": 22,
+    "firstKept": 100,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0678
+   },
+   "2|best|2": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 4,
+    "letterFlagged": 2,
+    "exact": 32,
+    "firstKept": 70,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.061
+   },
+   "2|weighted|2": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 4,
+    "letterFlagged": 2,
+    "exact": 34,
+    "firstKept": 52,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0611
+   },
+   "2|redraw|2": {
+    "n": 50,
+    "plainFlagged": 2,
+    "flagged": 4,
+    "letterFlagged": 6,
+    "exact": 22,
+    "firstKept": 96,
+    "allFlagged": 4,
+    "meanDraws": 1.08,
+    "meanJSD": 0.068
+   },
+   "2|best|4": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 0,
+    "letterFlagged": 2,
+    "exact": 38,
+    "firstKept": 46,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0568
+   },
+   "2|weighted|4": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 2,
+    "letterFlagged": 4,
+    "exact": 30,
+    "firstKept": 26,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0662
+   },
+   "2|redraw|4": {
+    "n": 50,
+    "plainFlagged": 2,
+    "flagged": 0,
+    "letterFlagged": 8,
+    "exact": 22,
+    "firstKept": 92,
+    "allFlagged": 0,
+    "meanDraws": 1.14,
+    "meanJSD": 0.0694
+   },
+   "2|best|8": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 0,
+    "letterFlagged": 2,
+    "exact": 34,
+    "firstKept": 34,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0641
+   },
+   "2|weighted|8": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 2,
+    "letterFlagged": 2,
+    "exact": 28,
+    "firstKept": 8,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0707
+   },
+   "2|redraw|8": {
+    "n": 50,
+    "plainFlagged": 2,
+    "flagged": 0,
+    "letterFlagged": 8,
+    "exact": 22,
+    "firstKept": 92,
+    "allFlagged": 0,
+    "meanDraws": 1.14,
+    "meanJSD": 0.0694
+   },
+   "2|best|16": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 0,
+    "letterFlagged": 0,
+    "exact": 30,
+    "firstKept": 24,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.063
+   },
+   "2|weighted|16": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 2,
+    "letterFlagged": 0,
+    "exact": 34,
+    "firstKept": 4,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0626
+   },
+   "2|redraw|16": {
+    "n": 50,
+    "plainFlagged": 2,
+    "flagged": 0,
+    "letterFlagged": 8,
+    "exact": 22,
+    "firstKept": 92,
+    "allFlagged": 0,
+    "meanDraws": 1.14,
+    "meanJSD": 0.0694
+   },
+   "3|plain|1": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 2,
+    "letterFlagged": 4,
+    "exact": 40,
+    "firstKept": 100,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0461
+   },
+   "3|best|2": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 2,
+    "letterFlagged": 2,
+    "exact": 48,
+    "firstKept": 82,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0388
+   },
+   "3|weighted|2": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 2,
+    "letterFlagged": 4,
+    "exact": 48,
+    "firstKept": 50,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0353
+   },
+   "3|redraw|2": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 2,
+    "letterFlagged": 4,
+    "exact": 40,
+    "firstKept": 100,
+    "allFlagged": 2,
+    "meanDraws": 1.02,
+    "meanJSD": 0.0461
+   },
+   "3|best|4": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 0,
+    "letterFlagged": 4,
+    "exact": 42,
+    "firstKept": 66,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0388
+   },
+   "3|weighted|4": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 0,
+    "letterFlagged": 2,
+    "exact": 42,
+    "firstKept": 18,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0351
+   },
+   "3|redraw|4": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 0,
+    "letterFlagged": 6,
+    "exact": 38,
+    "firstKept": 98,
+    "allFlagged": 0,
+    "meanDraws": 1.06,
+    "meanJSD": 0.0477
+   },
+   "3|best|8": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 0,
+    "letterFlagged": 4,
+    "exact": 38,
+    "firstKept": 56,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0425
+   },
+   "3|weighted|8": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 2,
+    "letterFlagged": 2,
+    "exact": 44,
+    "firstKept": 10,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0323
+   },
+   "3|redraw|8": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 0,
+    "letterFlagged": 6,
+    "exact": 38,
+    "firstKept": 98,
+    "allFlagged": 0,
+    "meanDraws": 1.06,
+    "meanJSD": 0.0477
+   },
+   "3|best|16": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 0,
+    "letterFlagged": 4,
+    "exact": 38,
+    "firstKept": 52,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0459
+   },
+   "3|weighted|16": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 0,
+    "letterFlagged": 4,
+    "exact": 40,
+    "firstKept": 10,
+    "allFlagged": 0,
+    "meanDraws": 0,
+    "meanJSD": 0.0477
+   },
+   "3|redraw|16": {
+    "n": 50,
+    "plainFlagged": 0,
+    "flagged": 0,
+    "letterFlagged": 6,
+    "exact": 38,
+    "firstKept": 98,
+    "allFlagged": 0,
+    "meanDraws": 1.06,
+    "meanJSD": 0.0477
+   }
+  }
+ },
+ "perSound": {
+  "i:": {
+   "dictionary": {
+    "n": 9,
+    "distinct": 5,
+    "effective": 4.59,
+    "jsd": 0,
+    "top": "e 33%, i 22%, ee 22%, y 11%"
+   },
+   "3|plain|1": {
+    "n": 9,
+    "distinct": 4,
+    "effective": 3.57,
+    "jsd": 0.1545,
+    "top": "y 44%, e 22%, i 22%, ee 11%"
+   },
+   "3|best|8": {
+    "n": 9,
+    "distinct": 4,
+    "effective": 3.71,
+    "jsd": 0.1272,
+    "top": "i 33%, y 33%, e 22%, ee 11%"
+   },
+   "3|weighted|8": {
+    "n": 9,
+    "distinct": 4,
+    "effective": 3.57,
+    "jsd": 0.1545,
+    "top": "y 44%, e 22%, i 22%, ee 11%"
+   },
+   "3|redraw|8": {
+    "n": 9,
+    "distinct": 4,
+    "effective": 3.57,
+    "jsd": 0.1545,
+    "top": "y 44%, e 22%, i 22%, ee 11%"
+   },
+   "2|plain|1": {
+    "n": 9,
+    "distinct": 3,
+    "effective": 2.7,
+    "jsd": 0.2914,
+    "top": "y 56%, e 22%, i 22%"
+   },
+   "2|best|8": {
+    "n": 9,
+    "distinct": 4,
+    "effective": 3.16,
+    "jsd": 0.2278,
+    "top": "y 56%, i 22%, e 11%, ee 11%"
+   },
+   "2|weighted|8": {
+    "n": 9,
+    "distinct": 4,
+    "effective": 3.16,
+    "jsd": 0.2278,
+    "top": "y 56%, i 22%, e 11%, ee 11%"
+   },
+   "2|redraw|8": {
+    "n": 9,
+    "distinct": 3,
+    "effective": 2.7,
+    "jsd": 0.2914,
+    "top": "y 56%, e 22%, i 22%"
+   }
+  },
+  "ɪ": {
+   "dictionary": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0,
+    "top": "i 75%, y 25%"
+   },
+   "3|plain|1": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0,
+    "top": "i 75%, y 25%"
+   },
+   "3|best|8": {
+    "n": 4,
+    "distinct": 3,
+    "effective": 2.83,
+    "jsd": 0.1432,
+    "top": "i 50%, y 25%, e 25%"
+   },
+   "3|weighted|8": {
+    "n": 4,
+    "distinct": 3,
+    "effective": 2.83,
+    "jsd": 0.1432,
+    "top": "i 50%, y 25%, e 25%"
+   },
+   "3|redraw|8": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0,
+    "top": "i 75%, y 25%"
+   },
+   "2|plain|1": {
+    "n": 4,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0.1379,
+    "top": "i 100%"
+   },
+   "2|best|8": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0.25,
+    "top": "i 75%, e 25%"
+   },
+   "2|weighted|8": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0.25,
+    "top": "i 75%, e 25%"
+   },
+   "2|redraw|8": {
+    "n": 4,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0.1379,
+    "top": "i 100%"
+   }
+  },
+  "ɛ": {
+   "dictionary": {
+    "n": 4,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "e 100%"
+   },
+   "3|plain|1": {
+    "n": 4,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "e 100%"
+   },
+   "3|best|8": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0.1379,
+    "top": "e 75%, ea 25%"
+   },
+   "3|weighted|8": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0.1379,
+    "top": "e 75%, ea 25%"
+   },
+   "3|redraw|8": {
+    "n": 4,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "e 100%"
+   },
+   "2|plain|1": {
+    "n": 4,
+    "distinct": 3,
+    "effective": 2.83,
+    "jsd": 0.5488,
+    "top": "a 50%, ea 25%, e 25%"
+   },
+   "2|best|8": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0.1379,
+    "top": "e 75%, a 25%"
+   },
+   "2|weighted|8": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0.1379,
+    "top": "e 75%, a 25%"
+   },
+   "2|redraw|8": {
+    "n": 4,
+    "distinct": 3,
+    "effective": 2.83,
+    "jsd": 0.3113,
+    "top": "e 50%, ea 25%, a 25%"
+   }
+  },
+  "æ": {
+   "dictionary": {
+    "n": 27,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "a 100%"
+   },
+   "3|plain|1": {
+    "n": 27,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "a 100%"
+   },
+   "3|best|8": {
+    "n": 27,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "a 100%"
+   },
+   "3|weighted|8": {
+    "n": 27,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "a 100%"
+   },
+   "3|redraw|8": {
+    "n": 27,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "a 100%"
+   },
+   "2|plain|1": {
+    "n": 27,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "a 100%"
+   },
+   "2|best|8": {
+    "n": 27,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "a 100%"
+   },
+   "2|weighted|8": {
+    "n": 27,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "a 100%"
+   },
+   "2|redraw|8": {
+    "n": 27,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "a 100%"
+   }
+  },
+  "ɑ": {
+   "dictionary": {
+    "n": 4,
+    "distinct": 3,
+    "effective": 2.83,
+    "jsd": 0,
+    "top": "o 50%, aa 25%, a 25%"
+   },
+   "3|plain|1": {
+    "n": 5,
+    "distinct": 2,
+    "effective": 1.96,
+    "jsd": 0.1826,
+    "top": "a 60%, o 40%"
+   },
+   "3|best|8": {
+    "n": 5,
+    "distinct": 2,
+    "effective": 1.96,
+    "jsd": 0.1826,
+    "top": "a 60%, o 40%"
+   },
+   "3|weighted|8": {
+    "n": 5,
+    "distinct": 2,
+    "effective": 1.96,
+    "jsd": 0.1826,
+    "top": "a 60%, o 40%"
+   },
+   "3|redraw|8": {
+    "n": 5,
+    "distinct": 2,
+    "effective": 1.96,
+    "jsd": 0.1826,
+    "top": "a 60%, o 40%"
+   },
+   "2|plain|1": {
+    "n": 5,
+    "distinct": 2,
+    "effective": 1.96,
+    "jsd": 0.1826,
+    "top": "a 60%, o 40%"
+   },
+   "2|best|8": {
+    "n": 5,
+    "distinct": 2,
+    "effective": 1.96,
+    "jsd": 0.1826,
+    "top": "a 60%, o 40%"
+   },
+   "2|weighted|8": {
+    "n": 5,
+    "distinct": 3,
+    "effective": 2.59,
+    "jsd": 0.3265,
+    "top": "a 60%, al 20%, o 20%"
+   },
+   "2|redraw|8": {
+    "n": 5,
+    "distinct": 2,
+    "effective": 1.96,
+    "jsd": 0.1826,
+    "top": "a 60%, o 40%"
+   }
+  },
+  "ɔ": {
+   "dictionary": {
+    "n": 9,
+    "distinct": 2,
+    "effective": 1.7,
+    "jsd": 0,
+    "top": "o 78%, oa 22%"
+   },
+   "3|plain|1": {
+    "n": 9,
+    "distinct": 2,
+    "effective": 1.42,
+    "jsd": 0.0163,
+    "top": "o 89%, oa 11%"
+   },
+   "3|best|8": {
+    "n": 9,
+    "distinct": 2,
+    "effective": 1.42,
+    "jsd": 0.0163,
+    "top": "o 89%, oa 11%"
+   },
+   "3|weighted|8": {
+    "n": 9,
+    "distinct": 2,
+    "effective": 1.42,
+    "jsd": 0.0163,
+    "top": "o 89%, oa 11%"
+   },
+   "3|redraw|8": {
+    "n": 9,
+    "distinct": 2,
+    "effective": 1.42,
+    "jsd": 0.0163,
+    "top": "o 89%, oa 11%"
+   },
+   "2|plain|1": {
+    "n": 9,
+    "distinct": 3,
+    "effective": 1.98,
+    "jsd": 0.0692,
+    "top": "o 78%, oa 11%, a 11%"
+   },
+   "2|best|8": {
+    "n": 9,
+    "distinct": 3,
+    "effective": 2.7,
+    "jsd": 0.1245,
+    "top": "o 56%, aw 22%, oa 22%"
+   },
+   "2|weighted|8": {
+    "n": 9,
+    "distinct": 2,
+    "effective": 1.89,
+    "jsd": 0.0112,
+    "top": "o 67%, oa 33%"
+   },
+   "2|redraw|8": {
+    "n": 9,
+    "distinct": 3,
+    "effective": 1.98,
+    "jsd": 0.0692,
+    "top": "o 78%, oa 11%, a 11%"
+   }
+  },
+  "ʌ": {
+   "dictionary": {
+    "n": 7,
+    "distinct": 3,
+    "effective": 2.6,
+    "jsd": 0,
+    "top": "u 57%, a 29%, o 14%"
+   },
+   "3|plain|1": {
+    "n": 7,
+    "distinct": 3,
+    "effective": 2.6,
+    "jsd": 0,
+    "top": "u 57%, a 29%, o 14%"
+   },
+   "3|best|8": {
+    "n": 7,
+    "distinct": 2,
+    "effective": 1.51,
+    "jsd": 0.1636,
+    "top": "u 86%, o 14%"
+   },
+   "3|weighted|8": {
+    "n": 7,
+    "distinct": 3,
+    "effective": 2.22,
+    "jsd": 0.0232,
+    "top": "u 71%, a 14%, o 14%"
+   },
+   "3|redraw|8": {
+    "n": 7,
+    "distinct": 3,
+    "effective": 2.6,
+    "jsd": 0,
+    "top": "u 57%, a 29%, o 14%"
+   },
+   "2|plain|1": {
+    "n": 7,
+    "distinct": 2,
+    "effective": 1.51,
+    "jsd": 0.1636,
+    "top": "u 86%, o 14%"
+   },
+   "2|best|8": {
+    "n": 7,
+    "distinct": 2,
+    "effective": 1.51,
+    "jsd": 0.1636,
+    "top": "u 86%, o 14%"
+   },
+   "2|weighted|8": {
+    "n": 7,
+    "distinct": 2,
+    "effective": 1.51,
+    "jsd": 0.1636,
+    "top": "u 86%, o 14%"
+   },
+   "2|redraw|8": {
+    "n": 7,
+    "distinct": 2,
+    "effective": 1.51,
+    "jsd": 0.1636,
+    "top": "u 86%, o 14%"
+   }
+  },
+  "ʊ": {},
+  "u": {
+   "dictionary": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "oo 100%"
+   },
+   "3|plain|1": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "oo 100%"
+   },
+   "3|best|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 1,
+    "top": "u 100%"
+   },
+   "3|weighted|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "oo 100%"
+   },
+   "3|redraw|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "oo 100%"
+   },
+   "2|plain|1": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 1,
+    "top": "u 100%"
+   },
+   "2|best|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 1,
+    "top": "u 100%"
+   },
+   "2|weighted|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 1,
+    "top": "u 100%"
+   },
+   "2|redraw|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 1,
+    "top": "u 100%"
+   }
+  },
+  "eɪ": {
+   "dictionary": {
+    "n": 13,
+    "distinct": 2,
+    "effective": 1.31,
+    "jsd": 0,
+    "top": "a 92%, ey 8%"
+   },
+   "3|plain|1": {
+    "n": 13,
+    "distinct": 3,
+    "effective": 1.71,
+    "jsd": 0.0397,
+    "top": "a 85%, ey 8%, ai 8%"
+   },
+   "3|best|8": {
+    "n": 13,
+    "distinct": 2,
+    "effective": 1.31,
+    "jsd": 0,
+    "top": "a 92%, ey 8%"
+   },
+   "3|weighted|8": {
+    "n": 13,
+    "distinct": 2,
+    "effective": 1.31,
+    "jsd": 0,
+    "top": "a 92%, ey 8%"
+   },
+   "3|redraw|8": {
+    "n": 13,
+    "distinct": 3,
+    "effective": 1.71,
+    "jsd": 0.0397,
+    "top": "a 85%, ey 8%, ai 8%"
+   },
+   "2|plain|1": {
+    "n": 13,
+    "distinct": 3,
+    "effective": 1.71,
+    "jsd": 0.1166,
+    "top": "a 85%, e 8%, ay 8%"
+   },
+   "2|best|8": {
+    "n": 13,
+    "distinct": 3,
+    "effective": 1.71,
+    "jsd": 0.0397,
+    "top": "a 85%, ey 8%, ay 8%"
+   },
+   "2|weighted|8": {
+    "n": 13,
+    "distinct": 2,
+    "effective": 1.31,
+    "jsd": 0.0769,
+    "top": "a 92%, ay 8%"
+   },
+   "2|redraw|8": {
+    "n": 13,
+    "distinct": 3,
+    "effective": 1.71,
+    "jsd": 0.1166,
+    "top": "a 85%, e 8%, ay 8%"
+   }
+  },
+  "aɪ": {
+   "dictionary": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "i 100%"
+   },
+   "3|plain|1": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "i 100%"
+   },
+   "3|best|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "i 100%"
+   },
+   "3|weighted|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "i 100%"
+   },
+   "3|redraw|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "i 100%"
+   },
+   "2|plain|1": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "i 100%"
+   },
+   "2|best|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "i 100%"
+   },
+   "2|weighted|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "i 100%"
+   },
+   "2|redraw|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "i 100%"
+   }
+  },
+  "əʊ": {
+   "dictionary": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "o 100%"
+   },
+   "3|plain|1": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "o 100%"
+   },
+   "3|best|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "o 100%"
+   },
+   "3|weighted|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "o 100%"
+   },
+   "3|redraw|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "o 100%"
+   },
+   "2|plain|1": {
+    "n": 2,
+    "distinct": 2,
+    "effective": 2,
+    "jsd": 0.3113,
+    "top": "ow 50%, o 50%"
+   },
+   "2|best|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "o 100%"
+   },
+   "2|weighted|8": {
+    "n": 2,
+    "distinct": 2,
+    "effective": 2,
+    "jsd": 0.3113,
+    "top": "oe 50%, o 50%"
+   },
+   "2|redraw|8": {
+    "n": 2,
+    "distinct": 2,
+    "effective": 2,
+    "jsd": 0.3113,
+    "top": "ow 50%, o 50%"
+   }
+  },
+  "aʊ": {
+   "dictionary": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "ou 100%"
+   },
+   "3|plain|1": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "ou 100%"
+   },
+   "3|best|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "ou 100%"
+   },
+   "3|weighted|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "ou 100%"
+   },
+   "3|redraw|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "ou 100%"
+   },
+   "2|plain|1": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 1,
+    "top": "ow 100%"
+   },
+   "2|best|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "ou 100%"
+   },
+   "2|weighted|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 1,
+    "top": "ow 100%"
+   },
+   "2|redraw|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 1,
+    "top": "ow 100%"
+   }
+  },
+  "ɚ": {
+   "dictionary": {
+    "n": 2,
+    "distinct": 2,
+    "effective": 2,
+    "jsd": 0,
+    "top": "err 50%, or 50%"
+   },
+   "3|plain|1": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0.3113,
+    "top": "or 100%"
+   },
+   "3|best|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0.3113,
+    "top": "or 100%"
+   },
+   "3|weighted|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0.3113,
+    "top": "or 100%"
+   },
+   "3|redraw|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0.3113,
+    "top": "or 100%"
+   },
+   "2|plain|1": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 1,
+    "top": "er 100%"
+   },
+   "2|best|8": {
+    "n": 2,
+    "distinct": 2,
+    "effective": 2,
+    "jsd": 0.5,
+    "top": "er 50%, or 50%"
+   },
+   "2|weighted|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 1,
+    "top": "er 100%"
+   },
+   "2|redraw|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 1,
+    "top": "er 100%"
+   }
+  },
+  "ə": {
+   "dictionary": {
+    "n": 55,
+    "distinct": 5,
+    "effective": 2.9,
+    "jsd": 0,
+    "top": "a 64%, o 20%, e 7%, i 7%"
+   },
+   "3|plain|1": {
+    "n": 55,
+    "distinct": 4,
+    "effective": 3.49,
+    "jsd": 0.0941,
+    "top": "o 44%, a 31%, e 13%, i 13%"
+   },
+   "3|best|8": {
+    "n": 55,
+    "distinct": 6,
+    "effective": 3.62,
+    "jsd": 0.0539,
+    "top": "o 40%, a 40%, i 9%, e 7%"
+   },
+   "3|weighted|8": {
+    "n": 55,
+    "distinct": 5,
+    "effective": 3.58,
+    "jsd": 0.0395,
+    "top": "a 42%, o 35%, i 15%, e 7%"
+   },
+   "3|redraw|8": {
+    "n": 55,
+    "distinct": 4,
+    "effective": 3.49,
+    "jsd": 0.0941,
+    "top": "o 44%, a 31%, e 13%, i 13%"
+   },
+   "2|plain|1": {
+    "n": 55,
+    "distinct": 5,
+    "effective": 3.35,
+    "jsd": 0.0078,
+    "top": "a 55%, o 25%, e 9%, i 7%"
+   },
+   "2|best|8": {
+    "n": 55,
+    "distinct": 4,
+    "effective": 2.83,
+    "jsd": 0.0386,
+    "top": "a 56%, o 25%, e 16%, i 2%"
+   },
+   "2|weighted|8": {
+    "n": 54,
+    "distinct": 5,
+    "effective": 3.68,
+    "jsd": 0.0305,
+    "top": "a 46%, o 30%, e 13%, u 6%"
+   },
+   "2|redraw|8": {
+    "n": 55,
+    "distinct": 5,
+    "effective": 3.44,
+    "jsd": 0.0105,
+    "top": "a 55%, o 22%, e 13%, i 7%"
+   }
+  },
+  "k": {
+   "dictionary": {
+    "n": 10,
+    "distinct": 3,
+    "effective": 1.89,
+    "jsd": 0,
+    "top": "c 80%, ck 10%, k 10%"
+   },
+   "3|plain|1": {
+    "n": 10,
+    "distinct": 4,
+    "effective": 2.56,
+    "jsd": 0.0524,
+    "top": "c 70%, ck 10%, ch 10%, k 10%"
+   },
+   "3|best|8": {
+    "n": 10,
+    "distinct": 3,
+    "effective": 2.23,
+    "jsd": 0.0147,
+    "top": "c 70%, k 20%, ck 10%"
+   },
+   "3|weighted|8": {
+    "n": 10,
+    "distinct": 3,
+    "effective": 1.89,
+    "jsd": 0,
+    "top": "c 80%, ck 10%, k 10%"
+   },
+   "3|redraw|8": {
+    "n": 10,
+    "distinct": 4,
+    "effective": 2.56,
+    "jsd": 0.0524,
+    "top": "c 70%, ck 10%, ch 10%, k 10%"
+   },
+   "2|plain|1": {
+    "n": 10,
+    "distinct": 4,
+    "effective": 2.56,
+    "jsd": 0.1524,
+    "top": "c 70%, ck 10%, ke 10%, cc 10%"
+   },
+   "2|best|8": {
+    "n": 10,
+    "distinct": 3,
+    "effective": 2.45,
+    "jsd": 0.0481,
+    "top": "c 60%, ck 30%, k 10%"
+   },
+   "2|weighted|8": {
+    "n": 10,
+    "distinct": 3,
+    "effective": 1.89,
+    "jsd": 0.1,
+    "top": "c 80%, ck 10%, ch 10%"
+   },
+   "2|redraw|8": {
+    "n": 10,
+    "distinct": 4,
+    "effective": 2.56,
+    "jsd": 0.1524,
+    "top": "c 70%, ck 10%, ke 10%, cc 10%"
+   }
+  },
+  "s": {
+   "dictionary": {
+    "n": 6,
+    "distinct": 2,
+    "effective": 1.89,
+    "jsd": 0,
+    "top": "s 67%, ce 33%"
+   },
+   "3|plain|1": {
+    "n": 6,
+    "distinct": 3,
+    "effective": 2.75,
+    "jsd": 0.092,
+    "top": "s 50%, ce 33%, ss 17%"
+   },
+   "3|best|8": {
+    "n": 6,
+    "distinct": 2,
+    "effective": 1.89,
+    "jsd": 0,
+    "top": "s 67%, ce 33%"
+   },
+   "3|weighted|8": {
+    "n": 6,
+    "distinct": 2,
+    "effective": 1.89,
+    "jsd": 0,
+    "top": "s 67%, ce 33%"
+   },
+   "3|redraw|8": {
+    "n": 6,
+    "distinct": 3,
+    "effective": 2.75,
+    "jsd": 0.092,
+    "top": "s 50%, ce 33%, ss 17%"
+   },
+   "2|plain|1": {
+    "n": 6,
+    "distinct": 3,
+    "effective": 2.75,
+    "jsd": 0.092,
+    "top": "s 50%, ce 33%, ss 17%"
+   },
+   "2|best|8": {
+    "n": 6,
+    "distinct": 3,
+    "effective": 2.75,
+    "jsd": 0.092,
+    "top": "s 50%, ce 33%, ss 17%"
+   },
+   "2|weighted|8": {
+    "n": 6,
+    "distinct": 3,
+    "effective": 2.75,
+    "jsd": 0.092,
+    "top": "s 50%, ce 33%, se 17%"
+   },
+   "2|redraw|8": {
+    "n": 6,
+    "distinct": 3,
+    "effective": 2.75,
+    "jsd": 0.092,
+    "top": "s 50%, ce 33%, ss 17%"
+   }
+  },
+  "z": {
+   "dictionary": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0,
+    "top": "s 75%, ze 25%"
+   },
+   "3|plain|1": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0.25,
+    "top": "s 75%, se 25%"
+   },
+   "3|best|8": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0,
+    "top": "s 75%, ze 25%"
+   },
+   "3|weighted|8": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0,
+    "top": "s 75%, ze 25%"
+   },
+   "3|redraw|8": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0.25,
+    "top": "s 75%, se 25%"
+   },
+   "2|plain|1": {
+    "n": 4,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0.1379,
+    "top": "s 100%"
+   },
+   "2|best|8": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0,
+    "top": "s 75%, ze 25%"
+   },
+   "2|weighted|8": {
+    "n": 4,
+    "distinct": 2,
+    "effective": 1.75,
+    "jsd": 0,
+    "top": "s 75%, ze 25%"
+   },
+   "2|redraw|8": {
+    "n": 4,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0.1379,
+    "top": "s 100%"
+   }
+  },
+  "f": {},
+  "ʃ": {
+   "dictionary": {
+    "n": 8,
+    "distinct": 2,
+    "effective": 1.46,
+    "jsd": 0,
+    "top": "ti 88%, sh 13%"
+   },
+   "3|plain|1": {
+    "n": 8,
+    "distinct": 2,
+    "effective": 1.46,
+    "jsd": 0,
+    "top": "ti 88%, sh 13%"
+   },
+   "3|best|8": {
+    "n": 8,
+    "distinct": 2,
+    "effective": 1.46,
+    "jsd": 0,
+    "top": "ti 88%, sh 13%"
+   },
+   "3|weighted|8": {
+    "n": 8,
+    "distinct": 2,
+    "effective": 1.46,
+    "jsd": 0,
+    "top": "ti 88%, sh 13%"
+   },
+   "3|redraw|8": {
+    "n": 8,
+    "distinct": 2,
+    "effective": 1.46,
+    "jsd": 0,
+    "top": "ti 88%, sh 13%"
+   },
+   "2|plain|1": {
+    "n": 8,
+    "distinct": 2,
+    "effective": 1.46,
+    "jsd": 0,
+    "top": "ti 88%, sh 13%"
+   },
+   "2|best|8": {
+    "n": 8,
+    "distinct": 2,
+    "effective": 1.46,
+    "jsd": 0,
+    "top": "ti 88%, sh 13%"
+   },
+   "2|weighted|8": {
+    "n": 8,
+    "distinct": 2,
+    "effective": 1.46,
+    "jsd": 0,
+    "top": "ti 88%, sh 13%"
+   },
+   "2|redraw|8": {
+    "n": 8,
+    "distinct": 2,
+    "effective": 1.46,
+    "jsd": 0,
+    "top": "ti 88%, sh 13%"
+   }
+  },
+  "tʃ": {
+   "dictionary": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "ti 100%"
+   },
+   "3|plain|1": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "ti 100%"
+   },
+   "3|best|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "ti 100%"
+   },
+   "3|weighted|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "ti 100%"
+   },
+   "3|redraw|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "ti 100%"
+   },
+   "2|plain|1": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "ti 100%"
+   },
+   "2|best|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 1,
+    "top": "ch 100%"
+   },
+   "2|weighted|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "ti 100%"
+   },
+   "2|redraw|8": {
+    "n": 1,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 1,
+    "top": "ch 100%"
+   }
+  },
+  "dʒ": {},
+  "g": {
+   "dictionary": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "g 100%"
+   },
+   "3|plain|1": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "g 100%"
+   },
+   "3|best|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "g 100%"
+   },
+   "3|weighted|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "g 100%"
+   },
+   "3|redraw|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "g 100%"
+   },
+   "2|plain|1": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "g 100%"
+   },
+   "2|best|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "g 100%"
+   },
+   "2|weighted|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "g 100%"
+   },
+   "2|redraw|8": {
+    "n": 2,
+    "distinct": 1,
+    "effective": 1,
+    "jsd": 0,
+    "top": "g 100%"
+   }
+  },
+  "j": {},
+  "k s": {}
+ }
+}

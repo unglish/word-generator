@@ -1,0 +1,10 @@
+{
+ "legacy µs/root": 26.828972333333354,
+ "fitted-pair-bigram µs/root": 43.91520833333335,
+ "fitted-pair-trigram µs/root": 94.98326400000005,
+ "fitted-pair-bigram-read-back µs/root": 2238.6288886666666,
+ "fitted-pair-trigram-read-back µs/root": 2686.523708333333,
+ "one read-back µs": 1415.3565556666665,
+ "reader build ms": 2.40545800000109,
+ "writer build ms": 6.485916999998153
+}

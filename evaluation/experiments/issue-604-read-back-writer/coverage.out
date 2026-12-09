@@ -1,0 +1,48 @@
+{
+ "bigram+read-back": {
+  "roots": 20000,
+  "rootThrows": 0,
+  "firstDrawKept": 16747,
+  "firstDrawKeptPct": 83.73,
+  "everyDrawFlagged": 706,
+  "everyDrawFlaggedPct": 3.53,
+  "keptFlagged": 706,
+  "meanDraws": 1.485,
+  "drawsHistogram": {
+   "1": 16747,
+   "2": 1542,
+   "3": 455,
+   "4": 220,
+   "5": 139,
+   "6": 87,
+   "7": 65,
+   "8": 745
+  },
+  "words": 20000,
+  "wordThrows": 0,
+  "firstErrors": []
+ },
+ "trigram+read-back": {
+  "roots": 20000,
+  "rootThrows": 0,
+  "firstDrawKept": 17391,
+  "firstDrawKeptPct": 86.95,
+  "everyDrawFlagged": 856,
+  "everyDrawFlaggedPct": 4.28,
+  "keptFlagged": 856,
+  "meanDraws": 1.484,
+  "drawsHistogram": {
+   "1": 17391,
+   "2": 941,
+   "3": 324,
+   "4": 177,
+   "5": 126,
+   "6": 80,
+   "7": 70,
+   "8": 891
+  },
+  "words": 20000,
+  "wordThrows": 0,
+  "firstErrors": []
+ }
+}

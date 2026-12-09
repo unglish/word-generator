@@ -1,0 +1,18 @@
+{
+ "legacy": {
+  "roots": "ee89f7fb5dd14f3f20c33a46bf5ce666979a963e0617e8f1c7b6f786740d4a8a",
+  "tracedWords": "3d54bba61e574620322815c2c7ce945ec329c91598a89a8a2238f2515ada1632"
+ },
+ "fitted-context-free": {
+  "roots": "88ce3b488b6713563b94b0aedd9cfd478825514f38b067e6dcff602ad4ea90e2",
+  "tracedWords": "27b4dcacc304681ecd8efe4504342ea0aa89864c977fd6f2c8148e4c6ca09dfe"
+ },
+ "fitted-pair-bigram": {
+  "roots": "f896225e2b9468ba0a696d402f8097158b7ef647b1a35bdef906fa839db53d3b",
+  "tracedWords": "c0abf6e137c9d0b25115dfe59975dc9fad4267f27d12814b5a275349ba172189"
+ },
+ "fitted-pair-trigram": {
+  "roots": "7db6e4e9fc7125578f1404dce15f7885a0d26d1c2aa8eb35088acd9f07c2810b",
+  "tracedWords": "2deb80ada1f5e72fa2ce0c8a32889796f4ab88edd7a1d05d7710ddfb0ab9ae06"
+ }
+}
