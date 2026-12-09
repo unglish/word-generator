@@ -1,0 +1,30 @@
+
+== legacy: 24886 suffixed words
+vowelLost          208 →   124    3604361:un·twe·ed  3604867:bre·ed  3605033:vercu·ing  3605551:osh·ed  3605726:over·cliru·ing  3606149:pine
+vowelMerged         83 →    74    3604361:un·twe·ed  3604867:bre·ed  3606551:te·ed  3608044:cutu·er  3609348:que·er  3609716:bishu·er
+vowelLostOther     125 →    50    3605033:vercu·ing  3605551:osh·ed  3605726:over·cliru·ing  3606149:pineyu·able  3607962:mangu·ing  3608179
+vowelLostBeforeNonE   109 →    34    3605033:vercu·ing  3605726:over·cliru·ing  3606149:pineyu·able  3607962:mangu·ing  3608179:jodu·ize  36
+vowelLoneMergedBeforeE    16 →    16    3605551:osh·ed  3609674:dugeact·ed  3609995:bapch·ed  3610494:keampin·ed  3614112:hambis·ed  3625139
+reLost              39 →     1    3615392:un·bosherr·ing
+softLost             9 →     0    
+yLeft               11 →     0    
+ordinaryDrop      1089 →  1087    3604010:dang·es  3604119:ishag·ing  3604140:paueg·es  3604347:chag·es  3604384:indrap·ing  3604441:peswadg
+silentKept           0 →     0    
+threeVowels        436 →   489    3604242:kietey·ed  3604554:poregey·ing  3604602:urnday·ive  3604687:stee·ous  3604814:diclay·ed  3604875:s
+ii                  17 →     2    3616897:slashi·ian  3618794:chai·ing
+ordinary drops before: 1089; unchanged word after: 1087
+
+== fitted-pair-trigram: 24886 suffixed words
+vowelLost          240 →   125    3604242:chit·ed  3604361:un·twe·ed  3605250:toolch·ed  3605371:re·hair·ed  3605465:zenc·ed  3605726:over·c
+vowelMerged         59 →    56    3604361:un·twe·ed  3606763:thro·ed  3607550:thereli·est  3607552:wrigga·ed  3608274:ingga·er  3609669:blu·
+vowelLostOther     181 →    69    3604242:chit·ed  3605250:toolch·ed  3605371:re·hair·ed  3605465:zenc·ed  3605726:over·clirou·ing  3606485:
+vowelLostBeforeNonE   126 →    14    3605726:over·clirou·ing  3613403:dis·du·ing  3617110:ew·ing  3617451:ru·ity  3621123:intersu·ous  36241
+vowelLoneMergedBeforeE    55 →    55    3604242:chit·ed  3605250:toolch·ed  3605371:re·hair·ed  3605465:zenc·ed  3606485:re··ed  3607201:les
+reLost               3 →     0    
+softLost            20 →     0    
+yLeft                4 →     0    
+ordinaryDrop      3400 →  3400    3604010:dang·es  3604027:insad·ing  3604037:cat·ed  3604091:briz·es  3604119:issag·ing  3604140:podg·es
+silentKept           0 →     0    
+threeVowels        488 →   548    3604008:miatursia·ing  3604017:nocia·ed  3604248:mubou·er  3604333:un·rectia·ing  3604352:cartia·ize  3604
+ii                  47 →    32    3604966:yathni·ing  3605296:faucambi·ing  3608413:percti·ing  3610307:curnshi·ing  3615896:salusemi·ing  3
+ordinary drops before: 3400; unchanged word after: 3400
