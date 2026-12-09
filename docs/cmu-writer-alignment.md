@@ -66,25 +66,44 @@ A pair is one of three kinds:
 
 There is no pair without a sound: a silent letter joins a neighbouring group.
 
-The model spells sounds, as a writer does. The probability of a root's
-letters is the sum over its alignments of the product over pairs of the
-kind's share and P(letters | sounds). A `swap` takes the `group` share
-squared and the product of its two one-letter groups, crossed: in `le`=/ə l/,
-`e` spells /ə/ and `l` spells /l/. It is allowed wherever an unstressed
-nucleus is followed by a coda sound of the same syllable. That covers CMU's
-syllabic consonants, /ə/ before l, m or n, which are 629 of the 655 swaps in
-the corpus. The other 26 are listed under [known errors](#known-errors).
+The model spells sounds, as a writer does. The weight of an alignment has two
+learned terms:
+
+- **Pairs.** For each pair, the kind's share times P(letters | sounds). A
+  `swap` takes the `group` share squared and the product of its two
+  one-letter groups, crossed: in `le`=/ə l/, `e` spells /ə/ and `l` spells
+  /l/.
+- **Letter boundaries.** For each gap between two adjacent letters, the
+  boundary probability of that letter pair: the share of the gaps between
+  those two letters, over all roots, that fall between two pairs. A gap inside
+  a pair takes one minus it. This is how one root's alignment hears what other
+  roots say about the same letters. `ll` is one group in `bell`, `fill` and
+  `small` alike, so its boundary probability is near 0 and `ball` keeps
+  `ll` against `al`=/ɔ/ from `talk`. `ey` is one group in `they`, `abbey` and
+  `alley`, so `honey` keeps `ey` against `ne`=/n/ from `tone`. Against
+  version 1 the term changed 945 roots; of 40 read one by one at a fixed
+  stride, 22 got better, 12 worse and 6 neither.
+
+The boundary term counts the letters a second time, so the weight is a score,
+not a probability. The fit re-estimates both terms from expected counts all
+the same, and the trace in the report is the log of the summed weight.
+
+A `swap` is allowed wherever an unstressed nucleus is followed by a coda sound
+of the same syllable. That covers CMU's syllabic consonants, /ə/ before l, m
+or n, which are 610 of the 629 swaps in the corpus. The other 19 are listed
+under [known errors](#known-errors).
 
 Fitting is deterministic. Stage 1 fits `group` and `swap` pairs for 20
-iterations, starting with every pair at weight 1, so every alignment of a root
-starts equally likely. Stage 2 adds `span` pairs and refits all roots for 20
-iterations; pairs stage 1 left at zero and the `span` share start at one over
-the number of sound tokens. Each root's best alignment is then decoded, and
-an exact tie at a step goes to the first candidate in a fixed order: `group`
-by letter count, then `span`, then `swap`.
+iterations, starting with every pair at weight 1 and every boundary
+probability at 1/2, so every alignment of a root starts equally likely. Stage
+2 adds `span` pairs and refits all roots for 20 iterations; pairs stage 1 left
+at zero and the `span` share start at one over the number of sound tokens, and
+the boundary probabilities carry over. Each root's best alignment is then
+decoded, and an exact tie at a step goes to the first candidate in a fixed
+order: `group` by letter count, then `span`, then `swap`.
 
 A pair the fit never saw has weight 0, so the fitted model cannot align a
-root that needs one.
+root that needs one. A letter pair it never saw is a boundary half the time.
 
 ### What was tried first
 
@@ -105,6 +124,24 @@ Each variant was run on all 20,851 roots and read on the same test words.
   `t`=/ə/ `le`=/l/. A `swap` with its own learned share also lost to the crossed
   reading. A `swap` allowed anywhere absorbed silent `e`: `te`=/eɪ t/ in `late`.
 
+Version 2 compared four changes against v1 on all roots, on 166 hand-aligned
+roots and on 40 changed roots read one by one. The letter-boundary term is the
+one kept. The others:
+
+- **A span share per pair of sounds,** alone or with the boundary term. A
+  span's share was the share of chunks starting at sound a, before sound b,
+  that are one letter for both, so /j u/ stayed on `u` in `future`,
+  `ambiguous` and `tribute` (79 roots more than the boundary term alone). It
+  also let a consonant letter take /j/: `configure` as `g`=/g j/ `ure`=/ɚ/ and
+  `argue` as `g`=/g j/ `ue`=/u/ (62 roots), with `ci`=/ʃ/ `a`=/i: eɪ/ in
+  `appreciate` and `u`=/g w/ in `language`. Alone it changed 281 roots: of 40
+  read, 15 better, 16 worse. With the boundary term it differed from the
+  boundary term alone in 236 roots: of 40 read, 16 better, 18 worse.
+- **The grapheme inventory as starting weights.** Pairs the inventory lists,
+  with its doubled consonants, started at weight 1 and the rest at 0.1 or
+  0.001. Expectation maximisation forgot the start: 3 roots changed. It also
+  lists neither `ey`=/i:/ nor `ee`=/ɪ/.
+
 ### Limits
 
 `maxLetters` is 4 because `eigh`, `ough` and `augh` spell one sound.
@@ -119,45 +156,60 @@ learned with that root in view. A fit from `aligned.jsonl` that holds out a
 fold therefore sees a little of it. A held-out evaluation that must be clean
 refits the aligner without the held-out fold and aligns that fold with the
 refitted model. Because an unseen pair has weight 0, some held-out roots then
-have no alignment. Refitting without fold 0 left `eh`, `hajj` and `y`, 3 of
-the fold's 2,163 roots, with none and changed the alignment of 28 others.
+have no alignment. With version 1, refitting without fold 0 left `eh`,
+`hajj` and `y`, 3 of the fold's 2,163 roots, with none and changed the
+alignment of 28 others. Version 2 has not been refitted per fold.
 
 ## Known errors
 
-Measured on the 20,848 aligned roots, largest class first. Counts are roots.
+Measured on the 20,848 aligned roots of `writer-alignment-v2`, largest class
+first. Counts are roots; v1 is version 1 counted the same way.
 
-- **A silent-e consonant group takes the `e` of a vowel digraph:** 245
-  roots. `break` is `b·re·a·k`, `attorney` ends `ne·y`, `ceiling` starts
-  `ce·i`, `steer` is `s·te·e·r`, `neutral` starts `ne·u`. The count is a
+- **The boundary term moves a silent letter to the wrong side of a cluster:**
+  about 170 roots, none in v1. A silent `e` before `w` joins the `w`:
+  `ew`=/w/ in `farewell` and `alewife` (33). `sc` for /s/ splits: `ce`=/ə/ in
+  `adolescence` (29), `ce`=/ɛ/ in `ascend` (21), also `scene` and `visceral`.
+  `-et` for /eɪ/ splits: `ballet` is `lle`=/l/ `t`=/eɪ/ (20). The silent `t`
+  of `-stle` and `-sten` takes the vowel: `castle` is `s`=/s/ `t`=/ə/
+  `le`=/l/, `fasten` has `te`=/ə/ (24). Smaller: `x`=/g/ `h`=/z/ in `exhaust`
+  (9), `a`=/u ə/ in `annual` (8), `oi`=/w/ in `choir` (8), `x`=/k/ `i`=/ʃ/
+  in `anxious` (6).
+- **A silent-e consonant group takes the `e` of a vowel digraph:** 117 roots
+  (v1 248). `break`, `heart`, `steer`, `attorney`, `honey` and `chimney` are
+  now right, and 53 of the 72 word-final `-ey` for /i:/ come out `ey` (v1 6).
+  The other 19 follow `k`, `c`, `s`, `g` or `v`, whose silent-e groups are
+  common: `key`, `monkey` and `whiskey` end `ke·y` (`cagey` and `pricey` are
+  defensible as `cage·y`). Also still wrong: `ceiling` and `deceive` start
+  `ce·i`, `neutral` starts `ne·u`, `amateur` ends `te·ur`. The count is a
   consonant group ending in `e` followed by a vowel spelled from `a`, `e`,
-  `i`, `u` or `y`, whose sound is not /ə/, /æ/ or /ʌ/. A few of these are
-  right, at a compound boundary as in `here·in`. With /ə/, /æ/ and /ʌ/ the
-  count is 290, and most of the extra 45 are right, as in `make·up`,
-  `where·as` and `notice·ably`.
-- **A doubled consonant is split across two groups:** 227 roots. `cal` spells
-  /k/ before `l` in -ically (98, `basically`), `al` spells /ɔ/ before `l` (75,
-  `ball`; no root has `a`=/ɔ/ before `ll`), and `ar` spells /ɛ/ before `r`
-  (21, `arrogant`). The other 33 are one-offs such as `com`=/ɑ/ in
-  `accommodate`. Over all roots, `ll` is one group in 578 roots and split in
-  214. `er`·`r` at a compound boundary, as in `under·rate`, is right and not
-  counted.
-- **`u` takes only /j/ and the next letter takes /u/:** 66 roots. `argue`
-  ends `u`=/j/ `e`=/u/, and `future` has `t`=/u tʃ/.
+  `i`, `u` or `y`, whose sound is not /ə/, /æ/ or /ʌ/. A few are right, at a
+  compound boundary as in `here·in`. With /ə/, /æ/ and /ʌ/ the count is 162
+  (v1 293).
+- **`u` takes only /j/ and the next letters take /u/:** 64 roots (v1 64).
+  `argue` ends `u`=/j/ `e`=/u/, `future` has `t`=/u tʃ/, and `ambiguous` now
+  ends `u`=/j/ `ou`=/u/ `s`=/ə s/. A word-final `ue` for /j u/ cannot be one
+  pair, because a span has one letter.
+- **`i`=/ɪ/ `er`=/r/:** 39 roots (v1 14), `cashier`, `cavalier`, `chandelier`.
 - **`ti` or `ci` for /ʃ/ takes a sounded `i`, so the next letter spells two
-  sounds:** 23 roots. `dementia` ends `ti`=/ʃ/ `a`=/i: ə/, and `negotiate`
-  has `a`=/i: eɪ/.
-- **Swaps that should not fire:** the 26 that are not /ə/ before l, m or n,
-  such as `ge`=/ə dʒ/ in `knowledge`, `te`=/ə t/ in `chocolate`, `te`=/u t/ in
-  `contribute` and `ne`=/i: n/ in `gangrene`.
-- **Smaller classes:** `c`=/k/ `qu`=/w/ in acqu- (15), `e`=/ɛ/ `as`=/ʒ/ in
-  `measure` (14), `i`=/ɪ/ `er`=/r/ in `cashier` (14), `e`=/ɪ g/ `xh`=/z/ in
-  `exhaust` (9), `us`=/ɪ/ `i`=/z/ in `business` (8).
-- **Odd one-off groups,** such as `fed`=/t/ in `miffed` and `wled`=/l/ in
-  `knowledge`.
+  sounds:** 20 roots (v1 23). `dementia` ends `ti`=/ʃ/ `a`=/i: ə/, and
+  `negotiate` has `a`=/i: eɪ/.
+- **Swaps that should not fire:** the 19 that are not /ə/ before l, m or n
+  (v1 26). Most are the `u` class above, as `te`=/u t/ in `tribute` and
+  `me`=/u m/ in `volume`; others are `te`=/ə t/ in `laureate` and `ge`=/ə dʒ/
+  in `lineage`. `knowledge`, `chocolate` and `gangrene` are now right.
+- **A doubled consonant split across two groups:** none (v1 224). `ll` is one
+  group in 789 roots and split in none. In -ically the silent `a` joins the
+  `ll`, as `c`·`all`·`y` in `basically`.
+- **Smaller classes:** `c`=/k/ `qu`=/w/ in acqu- (15, v1 15). `measure` and
+  `business` are now right.
+- **Odd one-off groups,** such as `ffe`=/f/ `d`=/t/ in `miffed` and `ve`=/v/
+  `h`=/i:/ in `vehement`.
 
 ## Report
 
 - **Coverage.** Every root that did not align, with the reason.
+- **Aligner.** The limits, the final shares, the boundary probability of
+  eight check letter pairs, and the trace.
 - **Checks.** The 30 most frequent letter groups for ten sounds, every 500th
   aligned root, the 30 rarest pairs that occur at least twice, agreement
   with the hand-set grapheme inventory, and every pair that covers two sounds.
