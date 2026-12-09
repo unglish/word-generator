@@ -1,4 +1,4 @@
-import { FOLD_COUNT, foldOf } from "./real-word-score.js";
+import { foldOf } from "./real-word-score.js";
 import {
   swapMayStart, type AlignmentInput, type AlignmentLimits, type AlignmentModel, type AlignmentSound,
   type PairKind, type Slot, type StressLevel,
@@ -101,18 +101,21 @@ export function hasAlignment(input: AlignmentInput, limits: Pick<AlignmentLimits
 
 export const soundKey = (sounds: readonly string[]) => sounds.join(" ");
 
-const byKey = <T>(entries: Iterable<[string, T]>) => [...entries].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
-
 /* ------------------------------------------------------------------ report */
 
-interface Tally { count: number; examples: string[] }
+/** Pairs counted, and the distinct roots they come from. Roots must be tallied one after another. */
+interface Tally { count: number; roots: number; last: string; examples: string[] }
 const EXAMPLES = 3;
 
-function tally<K>(map: Map<K, Tally>, key: K, example: string) {
+function tally<K>(map: Map<K, Tally>, key: K, root: string) {
   let entry = map.get(key);
-  if (!entry) map.set(key, entry = { count: 0, examples: [] });
+  if (!entry) map.set(key, entry = { count: 0, roots: 0, last: "", examples: [] });
   entry.count++;
-  if (entry.examples.length < EXAMPLES && !entry.examples.includes(example)) entry.examples.push(example);
+  if (entry.last !== root) {
+    entry.roots++;
+    entry.last = root;
+  }
+  if (entry.examples.length < EXAMPLES && !entry.examples.includes(root)) entry.examples.push(root);
 }
 
 /** Most frequent first; ties by key. */
@@ -128,6 +131,13 @@ const splitPairKey = (key: string) => {
   const [letters, sounds] = key.split("\t");
   return { letters, sounds: sounds.split(" ") };
 };
+
+/** A table of pairs with their pair and root counts. */
+const pairTable = (rows: ReadonlyArray<[string, Tally]>) => ["| Pair | Kind | Pairs | Roots | Examples |", "| --- | --- | ---: | ---: | --- |",
+  ...rows.map(([key, entry]) => {
+    const pair = splitPairKey(key);
+    return `| ${showPair(pair)} | ${pairKind(pair)} | ${entry.count} | ${entry.roots} | ${entry.examples.join(", ")} |`;
+  })];
 
 export const CHECK_SOUNDS = ["k", "s", "ʃ", "i:", "eɪ", "ə", "ɪ", "t", "ɚ", "aɪ"] as const;
 export const SAMPLE_STEP = 500;
@@ -150,7 +160,7 @@ function groupsBySound(aligned: readonly AlignedRoot[]) {
 function checkSection(aligned: readonly AlignedRoot[]): string[] {
   const bySound = groupsBySound(aligned);
   const lines = ["## Checks on the alignment", "", `### The ${TOP_GROUPS} most frequent letter groups for ${CHECK_SOUNDS.length} sounds`, "",
-    "Single-sound pairs only. Letter groups that also spell a neighbouring sound are in the open question on spanning groups.", ""];
+    "Single-sound pairs only. Pairs that cover two sounds are in their own table below.", ""];
   for (const sound of CHECK_SOUNDS) {
     const groups = ranked(bySound.get(sound) ?? new Map());
     const total = groups.reduce((sum, [, entry]) => sum + entry.count, 0);
@@ -165,12 +175,7 @@ function checkSection(aligned: readonly AlignedRoot[]): string[] {
   for (const root of aligned) for (const pair of root.pairs) tally(pairs, pairKeyOf(pair), root.spelling);
   const rare = [...pairs].filter(([, entry]) => entry.count >= 2)
     .sort(([a, x], [b, y]) => x.count - y.count || (a < b ? -1 : a > b ? 1 : 0)).slice(0, RARE_PAIRS);
-  lines.push("", `### The ${RARE_PAIRS} rarest pairs that occur at least twice`, "", "Rarest first; ties by letters, then sounds.", "",
-    "| Pair | Kind | Roots | Examples |", "| --- | --- | ---: | --- |");
-  for (const [key, entry] of rare) {
-    const pair = splitPairKey(key);
-    lines.push(`| ${showPair(pair)} | ${pairKind(pair)} | ${entry.count} | ${entry.examples.join(", ")} |`);
-  }
+  lines.push("", `### The ${RARE_PAIRS} rarest pairs that occur at least twice`, "", "Rarest first by pair count; ties by letters, then sounds.", "", ...pairTable(rare));
   return lines;
 }
 
@@ -190,191 +195,23 @@ function inventorySection(aligned: readonly AlignedRoot[], inventory: ReadonlySe
     "The aligner never reads `src/elements/graphemes/`. This compares its single-sound pairs with that inventory afterwards.", "",
     `${known} of ${tokens} single-sound pair tokens (${percent(known, tokens)}) are a sound and letter group the inventory lists. ` +
     `${missing.size} distinct pairs are not listed. The 25 most frequent:`, ""];
-  for (const [key, entry] of ranked(missing).slice(0, 25)) lines.push(`- ${showPair(splitPairKey(key))}: ${entry.count} (${entry.examples.join(", ")})`);
+  for (const [key, entry] of ranked(missing).slice(0, 25)) {
+    lines.push(`- ${showPair(splitPairKey(key))}: ${entry.count} pairs in ${entry.roots} roots (${entry.examples.join(", ")})`);
+  }
   return lines;
 }
 
-/** How the brief's example `qu` for /k w/ came out. */
-function quSentence(aligned: readonly AlignedRoot[]): string {
-  let split = 0;
-  let joined = 0;
-  for (const { pairs } of aligned) {
-    pairs.forEach((pair, index) => {
-      if (pair.letters.startsWith("qu") && pair.sounds.length > 1) joined++;
-      const next = pairs[index + 1];
-      if (pair.letters === "q" && soundKey(pair.sounds) === "k" && next?.letters.startsWith("u") && next.sounds[0] === "w") split++;
-    });
-  }
-  return `\`qu\` for /k w/: ${joined} pairs join it into one group; ${split} times \`q\`=/k/ is followed by a pair that spells /w/ with \`u\`.`;
-}
-
-function spanningSection(aligned: readonly AlignedRoot[]): string[] {
-  const groups = new Map<string, Tally>();
+function twoSoundSection(aligned: readonly AlignedRoot[]): string[] {
+  const pairs = new Map<string, Tally>();
   let roots = 0;
-  let pairs = 0;
   for (const root of aligned) {
-    const spanning = root.pairs.filter(pair => pair.sounds.length > 1);
-    if (spanning.length) roots++;
-    pairs += spanning.length;
-    for (const pair of spanning) tally(groups, pairKeyOf(pair), root.spelling);
+    const twoSound = root.pairs.filter(pair => pair.sounds.length > 1);
+    if (twoSound.length) roots++;
+    for (const pair of twoSound) tally(pairs, pairKeyOf(pair), root.spelling);
   }
-  const byKind = new Map<PairKind, number>();
-  for (const [key, entry] of groups) {
-    const kind = pairKind(splitPairKey(key));
-    byKind.set(kind, (byKind.get(kind) ?? 0) + entry.count);
-  }
-  const lines = ["## Open question: letter groups that span sounds", "",
-    `${roots} of ${aligned.length} aligned roots (${percent(roots, aligned.length)}) have at least one pair that covers two sounds, ` +
-    `${pairs} such pairs in all: ${byKind.get("span") ?? 0} where one letter spells two sounds and ${byKind.get("swap") ?? 0} where two letters spell two sounds in reverse order.`,
-    "", quSentence(aligned), "",
-    "| Pair | Kind | Roots | Examples |", "| --- | --- | ---: | --- |"];
-  for (const [key, entry] of ranked(groups)) {
-    const pair = splitPairKey(key);
-    lines.push(`| ${showPair(pair)} | ${pairKind(pair)} | ${entry.count} | ${entry.examples.join(", ")} |`);
-  }
-  return lines;
-}
-
-export interface VowelCase { letters: string; previous: string; next: string; fold: number }
-const NO_SOUND = "#";
-export const CONTEXTS = {
-  none: () => "",
-  previous: (c: VowelCase) => c.previous,
-  next: (c: VowelCase) => c.next,
-  both: (c: VowelCase) => `${c.previous}_${c.next}`,
-} as const;
-type ContextName = keyof typeof CONTEXTS;
-
-/** The most frequent letter group in `counts`; ties go to the first letters in code-unit order. */
-function majority(counts: ReadonlyMap<string, number>): [string, number] {
-  let best: [string, number] = ["", 0];
-  for (const [letters, count] of counts) if (count > best[1] || (count === best[1] && letters < best[0])) best = [letters, count];
-  return best;
-}
-
-/**
- * The share of cases whose letter group is the most frequent one in its
- * context. In sample, the majority comes from all cases. Held out, each fold's
- * majority comes from the other nine folds, and a context they never saw
- * backs off to their overall majority.
- */
-export function majorityShare(cases: readonly VowelCase[], context: (c: VowelCase) => string) {
-  const counts = new Map<string, Map<string, number>[]>();
-  const add = (key: string, letters: string, fold: number) => {
-    let folds = counts.get(key);
-    if (!folds) counts.set(key, folds = Array.from({ length: FOLD_COUNT }, () => new Map()));
-    folds[fold].set(letters, (folds[fold].get(letters) ?? 0) + 1);
-  };
-  for (const c of cases) {
-    add(context(c), c.letters, c.fold);
-    add("\u0000all", c.letters, c.fold);
-  }
-  const summed = (key: string, heldOut: number) => {
-    const total = new Map<string, number>();
-    (counts.get(key) ?? []).forEach((fold, index) => {
-      if (index !== heldOut) for (const [letters, count] of fold) total.set(letters, (total.get(letters) ?? 0) + count);
-    });
-    return total;
-  };
-  let inSample = 0;
-  for (const key of counts.keys()) if (key !== "\u0000all") inSample += majority(summed(key, -1))[1];
-  let heldOutCorrect = 0;
-  const predictions = new Map<string, string>();
-  for (const c of cases) {
-    const key = `${c.fold}\u0000${context(c)}`;
-    let prediction = predictions.get(key);
-    if (prediction === undefined) {
-      const local = summed(context(c), c.fold);
-      prediction = local.size ? majority(local)[0] : majority(summed("\u0000all", c.fold))[0];
-      predictions.set(key, prediction);
-    }
-    if (prediction === c.letters) heldOutCorrect++;
-  }
-  return { inSample: inSample / cases.length, heldOut: heldOutCorrect / cases.length, contexts: counts.size - 1 };
-}
-
-function vowelCases(aligned: readonly AlignedRoot[]) {
-  const cases = new Map<string, VowelCase[]>();
-  const inSpans = new Map<string, Tally>();
-  const stressedSchwa = { total: 0, monosyllables: 0 };
-  for (const root of aligned) {
-    const sounds = root.pairs.flatMap(pair => pair.sounds);
-    let position = 0;
-    for (const pair of root.pairs) {
-      const start = position;
-      position += pair.sounds.length;
-      const isUnstressedNucleus = pair.slots[0] === "nucleus" && pair.stress === "unstressed";
-      if (pair.sounds.length > 1) {
-        if (pair.sounds.includes("ə")) tally(inSpans, pairKeyOf(pair), root.spelling);
-        continue;
-      }
-      if (pair.slots[0] === "nucleus" && pair.sounds[0] === "ə" && pair.stress !== "unstressed") {
-        stressedSchwa.total++;
-        if (pair.edge === "only") stressedSchwa.monosyllables++;
-      }
-      if (!isUnstressedNucleus) continue;
-      const list = cases.get(pair.sounds[0]) ?? [];
-      list.push({ letters: pair.letters, previous: sounds[start - 1] ?? NO_SOUND, next: sounds[position] ?? NO_SOUND, fold: root.fold });
-      cases.set(pair.sounds[0], list);
-    }
-  }
-  return { cases, inSpans, stressedSchwa };
-}
-
-const MIN_VOWEL_CASES = 100;
-
-function reducedVowelSection(aligned: readonly AlignedRoot[]): string[] {
-  const { cases, inSpans, stressedSchwa } = vowelCases(aligned);
-  const schwa = cases.get("ə") ?? [];
-  const lines = ["## Open question: reduced vowels", "",
-    "Cases are single-sound pairs whose sound is the nucleus of an unstressed syllable. " +
-    `An /ə/ also sits inside ${[...inSpans.values()].reduce((sum, entry) => sum + entry.count, 0)} pairs that span sounds ` +
-    `(${ranked(inSpans).map(([key, entry]) => `${showPair(splitPairKey(key))} ${entry.count}`).join(", ")}), ` +
-    `and ${stressedSchwa.total} /ə/ nuclei carry stress, ${stressedSchwa.monosyllables} of them in one-syllable roots. Neither is counted below.`, "",
-    `### Letter groups for /ə/`, "", `${schwa.length} cases.`, ""];
-  const letterCounts = (list: readonly VowelCase[]) => {
-    const map = new Map<string, { count: number }>();
-    for (const c of list) map.set(c.letters, { count: (map.get(c.letters)?.count ?? 0) + 1 });
-    return ranked(map);
-  };
-  for (const [letters, { count }] of letterCounts(schwa)) lines.push(`- \`${letters}\`: ${count} (${percent(count, schwa.length)})`);
-
-  lines.push("", "### Other unstressed vowels", "", "| Sound | Cases | Letter groups, most frequent first |", "| --- | ---: | --- |");
-  for (const [sound, list] of byKey(cases)) {
-    if (sound === "ə") continue;
-    lines.push(`| /${sound}/ | ${list.length} | ${letterCounts(list).slice(0, 10).map(([letters, { count }]) => `\`${letters}\` ${percent(count, list.length)}`).join(", ")} |`);
-  }
-
-  lines.push("", "### How well the neighbouring sounds predict the letters", "",
-    "Share of cases whose letter group is the most frequent one for its context. " +
-    "**Held out**: each fold's majorities come from the other nine folds (`foldOf`), and an unseen context backs off to their overall majority. " +
-    "**In sample**: majorities from all cases, an upper bound that rises with the number of contexts. " +
-    `The neighbours are the sounds just before and after the pair in the root, \`#\` at a word edge. Vowels with at least ${MIN_VOWEL_CASES} cases.`, "",
-    "| Sound | Cases | No context | Previous sound | Next sound | Both neighbours (in sample) | Contexts (both) |",
-    "| --- | ---: | ---: | ---: | ---: | ---: | ---: |");
-  const ordered = [["ə", schwa] as const, ...byKey(cases).filter(([sound]) => sound !== "ə")];
-  for (const [sound, list] of ordered) {
-    if (list.length < MIN_VOWEL_CASES) continue;
-    const share = Object.fromEntries((Object.keys(CONTEXTS) as ContextName[]).map(name => [name, majorityShare(list, CONTEXTS[name])])) as Record<ContextName, ReturnType<typeof majorityShare>>;
-    const cell = (name: ContextName) => percent(share[name].heldOut, 1);
-    lines.push(`| /${sound}/ | ${list.length} | ${cell("none")} | ${cell("previous")} | ${cell("next")} | ${cell("both")} (${percent(share.both.inSample, 1)}) | ${share.both.contexts} |`);
-  }
-
-  const contexts = new Map<string, Map<string, number>>();
-  for (const c of schwa) {
-    const key = CONTEXTS.both(c);
-    const map = contexts.get(key) ?? new Map<string, number>();
-    map.set(c.letters, (map.get(c.letters) ?? 0) + 1);
-    contexts.set(key, map);
-  }
-  const rows = [...contexts].map(([key, map]) => ({ key, map, count: [...map.values()].reduce((a, b) => a + b, 0) }))
-    .sort((a, b) => b.count - a.count || (a.key < b.key ? -1 : 1)).slice(0, 25);
-  lines.push("", "### /ə/ in its 25 most frequent contexts", "", "| Previous _ next | Cases | Most frequent letter group | Its share | Next two |", "| --- | ---: | --- | ---: | --- |");
-  for (const { key, map, count } of rows) {
-    const [first, ...rest] = ranked(new Map([...map].map(([letters, n]): [string, { count: number }] => [letters, { count: n }])));
-    lines.push(`| ${key.replace("_", " _ ")} | ${count} | \`${first[0]}\` | ${percent(first[1].count, count)} | ${rest.slice(0, 2).map(([letters, { count: n }]) => `\`${letters}\` ${percent(n, count)}`).join(", ")} |`);
-  }
-  return lines;
+  return ["### Pairs that cover two sounds", "",
+    `${roots} of ${aligned.length} aligned roots (${percent(roots, aligned.length)}) have at least one. Most frequent first.`, "",
+    ...pairTable(ranked(pairs))];
 }
 
 export interface AlignmentReportInput {
@@ -385,7 +222,7 @@ export interface AlignmentReportInput {
   unaligned: readonly Unaligned[];
   /** Roots with no alignment at all if each limit were one lower. */
   tighterLimits: { maxLetters: readonly string[]; maxSounds: readonly string[] };
-  /** `sound\tletters` pairs the hand-set inventory lists, used only as a check. */
+  /** `letters\tsound` keys of the pairs the hand-set inventory lists, used only as a check. */
   inventory: ReadonlySet<string>;
 }
 
@@ -424,7 +261,7 @@ export function formatAlignmentReport(input: AlignmentReportInput): string {
     `${aligned.length} of ${population} audited roots aligned (${percent(aligned.length, population)}). ${unaligned.length} did not:`, "",
     ...unaligned.map(({ spelling, reason }) => `- \`${spelling}\`: ${reason}.`),
     "", ...checkSection(aligned), "", ...inventorySection(aligned, input.inventory),
-    "", ...spanningSection(aligned), "", ...reducedVowelSection(aligned),
+    "", ...twoSoundSection(aligned),
   ];
   return lines.join("\n") + "\n";
 }

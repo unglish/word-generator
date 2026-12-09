@@ -5,8 +5,7 @@ import { inferSyllables, onsetInventories } from "../corpus/syllabified-referenc
 import { mapCmuTokens } from "../corpus/variety-adapter.js";
 import { ALIGNMENT_LIMITS, fitAligner, swapMayStart } from "../corpus/writer-alignment.js";
 import {
-  alignRoots, CONTEXTS, formatAlignedCorpus, formatAlignmentReport, hasAlignment, majorityShare, rootSounds,
-  showRoot, type AlignedRoot, type VowelCase,
+  alignRoots, formatAlignedCorpus, formatAlignmentReport, hasAlignment, rootSounds, showRoot, type AlignedRoot,
 } from "../corpus/writer-alignment-corpus.js";
 import type { WriterRoot } from "../corpus/writer-roots.js";
 
@@ -103,23 +102,8 @@ describe("alignment limits", () => {
   });
 });
 
-describe("majorityShare", () => {
-  const cases = (rows: Array<[string, string, number]>): VowelCase[] =>
-    rows.map(([letters, previous, fold]) => ({ letters, previous, next: "#", fold }));
-
-  it("scores each fold with majorities from the other folds", () => {
-    const rows = cases([["a", "x", 0], ["a", "x", 1], ["o", "y", 2], ["o", "y", 3], ["a", "y", 4]]);
-    expect(majorityShare(rows, CONTEXTS.previous)).toEqual({ inSample: 0.8, heldOut: 0.4, contexts: 2 });
-    expect(majorityShare(rows, CONTEXTS.none)).toMatchObject({ inSample: 0.6, contexts: 1 });
-  });
-
-  it("backs off to the overall majority for an unseen context", () => {
-    expect(majorityShare(cases([["a", "x", 0], ["a", "y", 1], ["o", "z", 2]]), CONTEXTS.previous).heldOut).toBeCloseTo(2 / 3);
-  });
-});
-
 describe("alignment report", () => {
-  it("states coverage and the open questions, the same way twice", () => {
+  it("states coverage and the checks, the same way twice", () => {
     const input = {
       preamble: ["- preamble"], model, population: inputs.length, aligned, unaligned,
       tighterLimits: { maxLetters: [], maxSounds: ["box", "fox", "ox"] }, inventory: new Set(["ck\tk"]),
@@ -128,8 +112,7 @@ describe("alignment report", () => {
     expect(formatAlignmentReport(input)).toBe(report);
     expect(report).toContain(`${aligned.length} of ${inputs.length} audited roots aligned`);
     expect(report).toContain("- `x`: no alignment within 4 letters per sound and 2 sounds per letter.");
-    expect(report).toContain("| `le`=/ə l/ | swap | 4 | bottle, little, battle |");
+    expect(report).toContain("| `le`=/ə l/ | swap | 4 | 4 | bottle, little, battle |");
     expect(report).toContain("With 1 sound per letter, 3 more roots would have no alignment at all (box, fox, ox).");
-    expect(report).toContain("## Open question: reduced vowels");
   });
 });

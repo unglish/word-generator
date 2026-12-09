@@ -108,12 +108,10 @@ limit keeps and the pairs that reach it.
 
 - **Coverage.** Every root that did not align, with the reason.
 - **Checks.** The 30 most frequent letter groups for ten sounds, every 500th
-  aligned root, the 30 rarest pairs that occur at least twice, and agreement
-  with the hand-set grapheme inventory.
-- **Letter groups that span sounds.** Roots with a pair covering two sounds,
-  and every such pair with examples. The spelling ledger holds one unit per
-  sound today ([writer seam](writer-seam.md)), so this sizes that decision.
-- **Reduced vowels** (exploration WX3). Letter groups for /ə/ and the other
-  unstressed vowels, and how well the neighbouring sounds predict them: the
-  share of cases whose letter group is the most frequent one in its context,
-  held out by fold.
+  aligned root, the 30 rarest pairs that occur at least twice, agreement
+  with the hand-set grapheme inventory, and every pair that covers two sounds.
+  Each pair table counts both pairs and the distinct roots they come from.
+
+The reduced-vowel question (exploration WX3) and the first sizing of the
+two-sound pairs left the tool before merge. Their code and report are in
+the tag `archive/pr-608`.
