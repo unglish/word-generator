@@ -7,6 +7,8 @@ import type { LanguageConfig } from "../../config/language.js";
 import type { FittedContextFreeConfig } from "./fitted-context-free.js";
 import type { FittedPairBigramConfig } from "./fitted-pair-bigram.js";
 import { loadFittedPairBigramTable, ROOT_EDGE } from "./fitted-pair-bigram-data.js";
+import type { FittedPairTrigramConfig } from "./fitted-pair-trigram.js";
+import { loadFittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
 import { loadFittedWriterTable } from "./fitted-writer-data.js";
 
 /**
@@ -45,4 +47,10 @@ export function fittedPairBigramConfigFromLanguage(config: LanguageConfig): Fitt
   const spelled = new Set(table.pairs.filter((_, index) => index !== ROOT_EDGE)
     .map((pair) => pair.split(" ").slice(1)).filter((sounds) => sounds.length === 1).map(([sound]) => sound));
   return { table, fallback: inventoryFallback(config, (sound) => spelled.has(sound)) };
+}
+
+/** The pair bigram's config and the two-pair histories fitted with it. */
+export function fittedPairTrigramConfigFromLanguage(config: LanguageConfig): FittedPairTrigramConfig {
+  const bigram = fittedPairBigramConfigFromLanguage(config);
+  return { ...bigram, trigrams: loadFittedPairTrigramTable(bigram.table) };
 }
