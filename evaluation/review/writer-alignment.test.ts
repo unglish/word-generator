@@ -10,7 +10,8 @@ import {
 import type { WriterRoot } from "../corpus/writer-roots.js";
 
 // Plain one-letter spellings are common and each doubled consonant follows several vowels,
-// so the data says the extra letter belongs to the consonant.
+// so the data says the extra letter belongs to the consonant. `al` spells /ɔ/ in talk, but `a` and
+// `l` are two groups in pal, gal, salt and halt, and `ll` and `tt` are one group in bell and mitt.
 const FIXTURE: Record<string, string> = {
   it: "IH1 T", sit: "S IH1 T", bit: "B IH1 T", fit: "F IH1 T", tin: "T IH1 N", bin: "B IH1 N", kin: "K IH1 N", kit: "K IH1 T",
   sat: "S AE1 T", bat: "B AE1 T", fat: "F AE1 T", cat: "K AE1 T", tab: "T AE1 B", cab: "K AE1 B", can: "K AE1 N",
@@ -21,6 +22,8 @@ const FIXTURE: Record<string, string> = {
   box: "B AA1 K S", fox: "F AA1 K S", ox: "AA1 K S", taxi: "T AE1 K S IY0",
   taken: "T EY1 K AH0 N", token: "T OW1 K AH0 N", kitten: "K IH1 T AH0 N", cotton: "K AA1 T AH0 N", bottom: "B AA1 T AH0 M",
   bottle: "B AA1 T AH0 L", little: "L IH1 T AH0 L", battle: "B AE1 T AH0 L", settle: "S EH1 T AH0 L",
+  pal: "P AE1 L", gal: "G AE1 L", salt: "S AO1 L T", halt: "HH AO1 L T", mitt: "M IH1 T",
+  all: "AO1 L", ball: "B AO1 L", call: "K AO1 L", tall: "T AO1 L", talk: "T AO1 K",
   x: "EH1 K S",
 };
 const tokens = Object.fromEntries(Object.entries(FIXTURE).map(([spelling, text]) => [spelling, text.split(" ")]));
@@ -50,6 +53,21 @@ describe("writer alignment", () => {
     expect(short(recordOf("little"))).toBe("l=l i=ɪ tt=t le=ə l");
     expect(short(recordOf("taken"))).toBe("t=t a=eɪ k=k e=ə n=n");
     expect(short(recordOf("bell"))).toBe("b=b e=ɛ ll=l");
+  });
+
+  it("keeps a doubled consonant in one group where other roots split it from the vowel before", () => {
+    expect(short(recordOf("talk"))).toBe("t=t al=ɔ k=k");
+    expect(short(recordOf("all"))).toBe("a=ɔ ll=l");
+    expect(short(recordOf("ball"))).toBe("b=b a=ɔ ll=l");
+    expect(short(recordOf("call"))).toBe("c=k a=ɔ ll=l");
+    expect(short(recordOf("cotton"))).toBe("c=k o=ɑ tt=t o=ə n=n");
+    expect(model.boundaryProbability.get("ll")).toBeLessThan(0.01);
+  });
+
+  it("learns which adjacent sounds one letter spells together", () => {
+    // /k s/ is `x` in box, fox, ox and taxi; /ɑ t/ never shares a letter, so `o` and `t` stay apart.
+    expect(model.spanProbability.get("k s")).toBeGreaterThan(0.99);
+    expect(model.spanProbability.get("ɑ t")).toBeLessThan(1e-6);
   });
 
   it("covers every letter and every sound, in order, each sound with its own place in the root", () => {
@@ -129,6 +147,7 @@ describe("alignment report", () => {
     expect(report).toContain(`${aligned.length} of ${inputs.length} audited roots aligned`);
     expect(report).toContain("- `x`: no alignment within 4 letters per sound and 2 sounds per letter.");
     expect(report).toContain("| `le`=/ə l/ | swap | 4 | 4 | bottle, little, battle |");
+    expect(report).toContain("/k s/ 1.000, /g z/ –");
     expect(report).toContain("With 1 sound per letter, 3 more roots would have no alignment at all (box, fox, ox).");
   });
 });
