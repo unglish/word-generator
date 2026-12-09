@@ -129,4 +129,31 @@ describe("pair bigram writer (#604 W4)", () => {
       expect(units[1].selected, `seed ${seed}`).toBe("e");
     }
   });
+
+  it("spells as it did before it shared the pair chain with the trigram", () => {
+    // Spellings from the pair bigram writer at 4150930f, before the pair chain (#604 W4), seeds 0 to 5.
+    const before: Record<string, string[]> = {
+      "s n ɪ k": ["snic", "snick", "snic", "snic", "snic", "snic"],
+      "p æ l i: g ɑ n": ["palygon", "paliegon", "palegon", "palyguan", "palygon", "palegon"],
+      "ɪ v ɔɪ t ə": ["ivoita", "evoity", "evoita", "evoita", "evoita", "evoita"],
+      "p æ ŋ ə dʒ": ["pangage", "panedge", "pangage", "panage", "pangage", "pangage"],
+      "f aɪ d ə s": ["fidoce", "fidous", "fidice", "fidass", "fydas", "fydes"],
+      "θ ɪ ŋ": ["thing", "thing", "thing", "thing", "thing", "thing"],
+      "k r æ b": ["crab", "crabb", "crab", "crab", "crab", "crab"],
+      "r ɪ t ɚ v": ["riterve", "riturve", "riterve", "riterve", "riterve", "reterve"],
+      "t ɚ b ə l": ["terble", "terble", "terble", "terble", "terble", "turble"],
+      "k ɜ t": ["cet", "ket", "ket", "ket", "chet", "ket"],
+      "ʃ ə n": ["shan", "cian", "chan", "chan", "chan", "chen"],
+      "ɛ k s t ə": ["ecsta", "ecsty", "exta", "exta", "exta", "exta"],
+      "eɪ ʒ ə": ["asia", "asia", "asia", "asia", "asia", "asia"],
+      "tʃ ɑ k": ["chock", "chock", "chock", "chock", "chock", "chak"],
+      "j θ": ["yth", "yth", "eth", "yth", "uth", "yth"],
+      "w ɛ ð ɚ": ["wether", "wether", "weather", "wether", "weather", "weather"],
+    };
+    for (const [sounds, spellings] of Object.entries(before)) {
+      const syllables = root(...sounds.split(" "));
+      const now = spellings.map((_, seed) => writeRoot(writer, { syllables, rand: createSeededRng(seed) }).written.clean);
+      expect(now, `/${sounds}/`).toEqual(spellings);
+    }
+  });
 });
