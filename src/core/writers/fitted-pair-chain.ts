@@ -2,7 +2,9 @@
  * The pair chain model behind the pair bigram and pair trigram writers (#604 W4).
  *
  * It reads an aligned root as a chain of pairs, each a letter group with the
- * one or two sounds it spells, between a start and an end mark. The chance of
+ * one or two sounds it spells, between a start and an end mark. The root's
+ * last sound is keyed with its syllable's stress and the end (`k+$`, see
+ * `rootEndSound`), so a pair that ends a root is counted apart. The chance of
  * a pair depends on the one pair before it (order 2) or the two before it
  * (order 3), Witten-Bell smoothed level by level. Order 2 backs off to the
  * pair's share of all pairs. Order 3 backs off from two pairs to the letter
@@ -16,7 +18,7 @@
  * i or y, has no chance there, so no root holds it.
  */
 import { startFittedSpelling, type FittedDraw } from "./fitted-spelling.js";
-import { ROOT_EDGE, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
+import { ROOT_EDGE, rootEndLookups, rootEndSound, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import {
   deriveLetterLevels, historyLetters, lastLetters, letterPairKey, type LetterLevel,
 } from "./fitted-pair-letter-levels.js";
@@ -203,6 +205,14 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
     if (!found) throw new Error(`Writer "${id}" has no spelling for /${sound}/.`);
     return found;
   };
+  /** The one-sound pairs for a root's last sound: those of the first of its lookups the table has. */
+  const lastSingle = (sound: string, stressed: boolean): readonly number[] => {
+    for (const key of rootEndLookups(sound, stressed)) {
+      const found = startingWith.get(key);
+      if (found) return found;
+    }
+    return single(sound);
+  };
   const double = (first: string, second: string): readonly number[] => startingWith.get(`${first} ${second}`) ?? [];
 
   return {
@@ -211,8 +221,12 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
       const spelling = startFittedSpelling(syllables, trace);
       const { phones } = spelling;
       const n = phones.length;
-      const singles = phones.map((phone) => single(phone.soundAtSpelling));
-      const doubles = phones.map((phone, i) => i + 1 < n ? double(phone.soundAtSpelling, phones[i + 1].soundAtSpelling) : NONE);
+      // The last sound is keyed with its syllable's stress and the end, as the tables were fitted. A two-sound
+      // pair that ends the root is looked up under that key alone.
+      const stressed = n > 0 && !!syllables[phones[n - 1].syllableIndex].stress;
+      const sounds = phones.map((phone, i) => i === n - 1 ? rootEndSound(phone.soundAtSpelling, stressed) : phone.soundAtSpelling);
+      const singles = phones.map((phone, i) => i === n - 1 ? lastSingle(phone.soundAtSpelling, stressed) : single(phone.soundAtSpelling));
+      const doubles = sounds.map((sound, i) => i + 1 < n ? double(sound, sounds[i + 1]) : NONE);
 
       // A slot is a pair that can stand just before sound i: one-sound pairs first, then two-sound pairs.
       // A state is a slot and, for order 3, a slot before it. An option is a pair that can spell sound i onward.
