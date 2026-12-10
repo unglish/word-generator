@@ -1,0 +1,69 @@
+{
+  "words": 50000,
+  "suffixed": 24886,
+  "tally": {
+    "hard-c:inside-root": 146,
+    "hard-c:inside-root:group=c": 127,
+    "out-of-scope:bare-root-final-c": 592,
+    "out-of-scope:soft-g-before-a-o-u": 25,
+    "soft-c:before-a-o-u": 28,
+    "soft-c:before-a-o-u:root:c": 26,
+    "hard-c:inside-root:group=cc": 19,
+    "soft-c:before-a-o-u:root:sc": 2
+  },
+  "examples": {
+    "hard-c:inside-root": [
+      "3604073 cession·able",
+      "3604571 cemyt·ed",
+      "3604645 cebident·s",
+      "3604841 cish·ly",
+      "3605495 un·evycy"
+    ],
+    "hard-c:inside-root:group=c": [
+      "3604073 cession·able",
+      "3604571 cemyt·ed",
+      "3604645 cebident·s",
+      "3604841 cish·ly",
+      "3605495 un·evycy"
+    ],
+    "out-of-scope:bare-root-final-c": [
+      "3604206 degertific",
+      "3604723 blushedic",
+      "3604788 strolvic",
+      "3604830 hactic",
+      "3605223 bycacic"
+    ],
+    "out-of-scope:soft-g-before-a-o-u": [
+      "3606144 oocigigo",
+      "3610261 nowlogergachine",
+      "3611556 pregard·s",
+      "3611612 stravergoos·es",
+      "3615345 etergone"
+    ],
+    "soft-c:before-a-o-u": [
+      "3608940 ursiocaphat·ism",
+      "3609672 hundinca",
+      "3609905 im·mimancue",
+      "3612841 pfenca",
+      "3617230 gencate"
+    ],
+    "soft-c:before-a-o-u:root:c": [
+      "3608940 ursiocaphat·ism",
+      "3609672 hundinca",
+      "3609905 im·mimancue",
+      "3612841 pfenca",
+      "3617230 gencate"
+    ],
+    "hard-c:inside-root:group=cc": [
+      "3615456 circoccing·s",
+      "3615615 smiccy",
+      "3617023 neulesuccil",
+      "3617217 sulibsindecaccy",
+      "3617277 occine·s"
+    ],
+    "soft-c:before-a-o-u:root:sc": [
+      "3620295 mescoy·s",
+      "3642256 scommegroe·s"
+    ]
+  }
+}

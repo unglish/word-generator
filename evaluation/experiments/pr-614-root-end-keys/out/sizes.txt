@@ -1,0 +1,24 @@
+before (73f17007, v1):
+{
+ "pairs": 606,
+ "bigrams": 6349,
+ "histories": 6117,
+ "counts": 26920,
+ "letterAndPair": 3022,
+ "lastTwo": 554,
+ "lastLetter": 27,
+ "bigramFile": "40920 bytes, 40 KB (15 KB gzipped)",
+ "trigramFile": "182095 bytes, 178 KB (56 KB gzipped)"
+}
+after (branch, v2):
+{
+ "pairs": 862,
+ "bigrams": 7887,
+ "histories": 7563,
+ "counts": 30153,
+ "letterAndPair": 4037,
+ "lastTwo": 554,
+ "lastLetter": 27,
+ "bigramFile": "53433 bytes, 52 KB (19 KB gzipped)",
+ "trigramFile": "216089 bytes, 211 KB (67 KB gzipped)"
+}

@@ -1,0 +1,27 @@
+== before-trigram
+before-trigram.jsonl (other): 50000 words, 24886 with a suffix
+  out-of-scope:bare-root-final-c: 705   e.g. 3604320 resstic, 3604332 ac, 3604663 hanasic, 3604723 blooshedic, 3604766 hagic
+  out-of-scope:soft-g-before-a-o-u: 35   e.g. 3605175 elogakeepid, 3606144 ussidgego, 3608217 hygabserse, 3608697 itchregorum, 3610041 oiteregorch
+== after-trigram
+after-trigram.jsonl (other): 50000 words, 24886 with a suffix
+  out-of-scope:bare-root-final-c: 511   e.g. 3604206 degertific, 3604503 artsmac, 3604723 blouchedic, 3604788 strolvic, 3604830 hayctic
+  out-of-scope:soft-g-before-a-o-u: 44   e.g. 3605367 goulatega, 3606934 plurgug, 3608217 hygabserce, 3608697 itchregorum, 3609147 scegareed
+== before-bigram
+before-bigram.jsonl (other): 50000 words, 24886 with a suffix
+  hard-c:inside-root: 111   e.g. 3604073 cession·able, 3604571 cemit·ed, 3604645 cebident·s, 3604841 cish·ly, 3605368 epilacyn
+  hard-c:inside-root:group=c: 101   e.g. 3604073 cession·able, 3604571 cemit·ed, 3604645 cebident·s, 3604841 cish·ly, 3605368 epilacyn
+  hard-c:inside-root:group=cc: 10   e.g. 3606513 riccel, 3606828 steccerlymask·ed, 3615456 circoccing·s, 3620780 accepp·ing, 3623607 siccick·ed
+  out-of-scope:bare-root-final-c: 676   e.g. 3604190 pervehac, 3604320 resstec, 3604332 ac, 3604564 swoncisc, 3604663 hanaseac
+  out-of-scope:soft-g-before-a-o-u: 15   e.g. 3610090 agaet·est, 3610261 nowlogergachine, 3615345 etergone, 3618974 burgo, 3621808 obragaet·ed
+  soft-c:before-a-o-u: 21   e.g. 3608940 ursiocaphat·ism, 3610069 coochall·ing, 3610734 lica·s, 3614298 ocord·er, 3616478 dysectincancm·s
+  soft-c:before-a-o-u:root:c: 21   e.g. 3608940 ursiocaphat·ism, 3610069 coochall·ing, 3610734 lica·s, 3614298 ocord·er, 3616478 dysectincancm·s
+== after-bigram
+after-bigram.jsonl (other): 50000 words, 24886 with a suffix
+  hard-c:inside-root: 146   e.g. 3604073 cession·able, 3604571 cemyt·ed, 3604645 cebident·s, 3604841 cish·ly, 3605495 un·evycy
+  hard-c:inside-root:group=c: 127   e.g. 3604073 cession·able, 3604571 cemyt·ed, 3604645 cebident·s, 3604841 cish·ly, 3605495 un·evycy
+  hard-c:inside-root:group=cc: 19   e.g. 3615456 circoccing·s, 3615615 smiccy, 3617023 neulesuccil, 3617217 sulibsindecaccy, 3617277 occine·s
+  out-of-scope:bare-root-final-c: 592   e.g. 3604206 degertific, 3604723 blushedic, 3604788 strolvic, 3604830 hactic, 3605223 bycacic
+  out-of-scope:soft-g-before-a-o-u: 25   e.g. 3606144 oocigigo, 3610261 nowlogergachine, 3611556 pregard·s, 3611612 stravergoos·es, 3615345 etergone
+  soft-c:before-a-o-u: 28   e.g. 3608940 ursiocaphat·ism, 3609672 hundinca, 3609905 im·mimancue, 3612841 pfenca, 3617230 gencate
+  soft-c:before-a-o-u:root:c: 26   e.g. 3608940 ursiocaphat·ism, 3609672 hundinca, 3609905 im·mimancue, 3612841 pfenca, 3617230 gencate
+  soft-c:before-a-o-u:root:sc: 2   e.g. 3620295 mescoy·s, 3642256 scommegroe·s

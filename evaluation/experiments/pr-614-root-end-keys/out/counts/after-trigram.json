@@ -1,0 +1,24 @@
+{
+  "words": 50000,
+  "suffixed": 24886,
+  "tally": {
+    "out-of-scope:bare-root-final-c": 511,
+    "out-of-scope:soft-g-before-a-o-u": 44
+  },
+  "examples": {
+    "out-of-scope:bare-root-final-c": [
+      "3604206 degertific",
+      "3604503 artsmac",
+      "3604723 blouchedic",
+      "3604788 strolvic",
+      "3604830 hayctic"
+    ],
+    "out-of-scope:soft-g-before-a-o-u": [
+      "3605367 goulatega",
+      "3606934 plurgug",
+      "3608217 hygabserce",
+      "3608697 itchregorum",
+      "3609147 scegareed"
+    ]
+  }
+}

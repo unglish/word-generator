@@ -1,0 +1,4 @@
+before: word 0.4096 ms per root, writer 0.1964 ms per root (best of 3; all: word 0.4096, 0.4803, 0.4634; writer 0.1964, 0.1968, 0.2324)
+after: word 0.2981 ms per root, writer 0.1320 ms per root (best of 3; all: word 0.3064, 0.2981, 0.3724; writer 0.1481, 0.1320, 0.1637)
+15:50  up 1 day,  1:04, 1 user, load averages: 4.59 4.57 4.84
+writer build, best of 20: before 5.0 ms, after 6.1 ms
