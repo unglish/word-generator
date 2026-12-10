@@ -8,13 +8,14 @@
  * (`split`). Only sequences with at least one joint pair are kept, since the
  * others are always split.
  *
- * Every fit leaves out the roots CMU reads by their letters' names (see
+ * Every fit leaves out the roots CMU reads by their letters' names and the
+ * roots the aligner gives a vowel sound to letters with no vowel letter (see
  * `isLeftOutOfFit`), so all three tables are fitted from the same roots.
  */
 import { ROOT_EDGE, rootEndSound, type FittedPairBigramTable } from "../../src/core/writers/fitted-pair-bigram-data.js";
 import type { FittedPairTrigramTable } from "../../src/core/writers/fitted-pair-trigram-data.js";
 import type { FittedWriterTable, LetterCounts, SequenceCounts } from "../../src/core/writers/fitted-writer-data.js";
-import type { AlignedRoot } from "./writer-alignment-corpus.js";
+import type { AlignedPair, AlignedRoot, AlignedSound } from "./writer-alignment-corpus.js";
 
 export type WriterTableCounts = Pick<FittedWriterTable, "sounds" | "sequences">;
 
@@ -30,7 +31,7 @@ const LETTER_NAMES: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** Names the rule `isLeftOutOfFit` applies, for the tables' `source`. */
-export const LEFT_OUT_RULE = "letter-name-roots-v1";
+export const LEFT_OUT_RULE = "letter-name-and-vowelless-pair-roots-v1";
 
 /** Whether every letter of the root is read by its name, in order, as CMU reads `r` /ɑ r/ and `ems` /i: ɛ m ɛ s/. */
 export function isReadByLetterNames(root: AlignedRoot): boolean {
@@ -47,13 +48,33 @@ export function isReadByLetterNames(root: AlignedRoot): boolean {
 /** Whether a spelling has no vowel letter, as the abbreviations `nth` and `ms` have. */
 export const hasNoVowelLetter = (spelling: string): boolean => !/[aeiouy]/.test(spelling);
 
+const isVowelSound = ({ slot }: AlignedSound): boolean => slot === "nucleus";
+
+/** Whether a pair spells /ə/ and one consonant, in either order, as `l` does in `giggly` and `s` /z ə/ in `-ism`. */
+const isSyllabicConsonant = ({ sounds }: AlignedPair): boolean =>
+  sounds.length === 2 && sounds.some(({ sound }) => sound === "ə") && sounds.some(sound => !isVowelSound(sound));
+
+/** Whether a pair is `r` for /ɚ/, as in `acquirer`. */
+const isRForEr = ({ letters, sounds }: AlignedPair): boolean =>
+  letters === "r" && sounds.length === 1 && sounds[0].sound === "ɚ";
+
+/**
+ * Whether a pair gives a vowel sound to letters with no vowel letter, as the
+ * aligner's `t` for /eɪ/ in `ballet` and `w` for /u/ in `nephew` do. A
+ * syllabic consonant and `r` for /ɚ/ are English and do not count.
+ */
+export const spellsVowelWithoutVowelLetter = (pair: AlignedPair): boolean =>
+  hasNoVowelLetter(pair.letters) && pair.sounds.some(isVowelSound) && !isSyllabicConsonant(pair) && !isRForEr(pair);
+
 /**
  * Whether the fit leaves a root out. CMU lists letters and spelled-out
  * abbreviations as words; fitted from them, a pair writer learns `r` for
- * /ɑ r/ and spells a whole root that way.
+ * /ɑ r/ and spells a whole root that way. A root with a pair that gives a
+ * vowel sound to no vowel letter is misaligned; fitted from it, a pair writer
+ * spells final /eɪ/ as `t` or `h`.
  */
 export const isLeftOutOfFit = (root: AlignedRoot): boolean =>
-  isReadByLetterNames(root) || hasNoVowelLetter(root.spelling);
+  isReadByLetterNames(root) || hasNoVowelLetter(root.spelling) || root.pairs.some(spellsVowelWithoutVowelLetter);
 
 const fitted = (roots: Iterable<AlignedRoot>): AlignedRoot[] => [...roots].filter(root => !isLeftOutOfFit(root));
 
@@ -106,8 +127,8 @@ export function pairKeys({ pairs }: AlignedRoot): string[] {
 /**
  * Count the aligned roots as chains of pairs between root edges, keyed by
  * `pairKeys`. Pairs are numbered most frequent first, ties by key, after the
- * edge. The letter-name rule reads the plain sounds, so it runs before the
- * keys mark the end.
+ * edge. The left-out rule reads the plain sounds, so it runs before the keys
+ * mark the end.
  */
 export function fitPairBigramTable(roots: Iterable<AlignedRoot>): PairBigramCounts {
   const chains: string[][] = [];

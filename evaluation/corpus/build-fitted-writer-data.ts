@@ -5,7 +5,7 @@
  *
  * Runs the aligner as `npm run align:writer-roots` does and counts its output
  * with `fitWriterTable`, `fitPairBigramTable` and `fitPairTrigramTable`, which
- * leave out the roots read by their letters' names. Each table records the
+ * leave out the same roots (`isLeftOutOfFit`). Each table records the
  * aligner version, the SHA-256 of the aligned corpus (the bytes of that tool's
  * `aligned.jsonl`), the input pins, the roots it was fitted from and the roots
  * left out. Writes

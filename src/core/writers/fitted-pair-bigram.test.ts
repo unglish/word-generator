@@ -156,24 +156,27 @@ describe("pair bigram writer (#604 W4)", () => {
     // Spellings from the pair bigram writer on the v2 tables, seeds 0 to 5. The pins were taken at 4150930f, before
     // the pair chain (#604 W4), and kept through the join with the trigram. They moved when the tables were refitted
     // without letter-name roots, and again when the root's last sound took its end key (#604 W5), as /s n ɪ k/ went
-    // from mostly `snic` to mostly `snick`. Each root here is one stressed syllable, so its last sound takes the
-    // stressed end key: /t ɚ b ə l/ draws /ə l/ as a stressed root ends it (`terball`), not as `-ble`.
+    // from mostly `snic` to mostly `snick`. Leaving out the roots the aligner gives a vowel sound to no vowel letter
+    // moved three: seed 1 of /p æ ŋ ə dʒ/ (`pangaudge` to `pangtedge`), seed 2 of /j θ/ (`eth` to `yth`) and seed 4
+    // of /k ɜ t/ (`chet` to `ccet`), whose /ɜ/ the tables lack, so the pairs around it back off to P(w). Each root
+    // here is one stressed syllable, so its last sound takes the stressed end key: /t ɚ b ə l/ draws /ə l/ as a
+    // stressed root ends it (`terball`), not as `-ble`.
     const before: Record<string, string[]> = {
       "s n ɪ k": ["snick", "snic", "snick", "snick", "snick", "snick"],
       "p æ l i: g ɑ n": ["palegon", "palyguan", "paleaguan", "palegon", "palegon", "paleagon"],
       "ɪ v ɔɪ t ə": ["ivoita", "evoitte", "evoite", "evoite", "evoita", "evoita"],
-      "p æ ŋ ə dʒ": ["panage", "pangaudge", "pangudge", "pangadge", "panage", "panege"],
+      "p æ ŋ ə dʒ": ["panage", "pangtedge", "pangudge", "pangadge", "panage", "panege"],
       "f aɪ d ə s": ["fidoce", "fidyz", "fides", "fidass", "phydase", "fidese"],
       "θ ɪ ŋ": ["thing", "thing", "thing", "thing", "thing", "thing"],
       "k r æ b": ["crab", "crab", "crab", "crab", "crab", "crab"],
       "r ɪ t ɚ v": ["riterve", "riturve", "riterve", "riterve", "riterve", "reterve"],
       "t ɚ b ə l": ["terball", "terbyle", "terbile", "terball", "terbal", "turbel"],
-      "k ɜ t": ["cet", "ket", "ket", "ket", "chet", "ket"],
+      "k ɜ t": ["cet", "ket", "ket", "ket", "ccet", "ket"],
       "ʃ ə n": ["shan", "chan", "chan", "chan", "schan", "chen"],
       "ɛ k s t ə": ["ecsta", "ecstee", "exte", "exta", "exta", "exte"],
       "eɪ ʒ ə": ["asia", "asie", "asia", "asia", "asia", "azia"],
       "tʃ ɑ k": ["chock", "chock", "chock", "chock", "chock", "chalk"],
-      "j θ": ["yth", "yth", "eth", "yth", "uth", "yth"],
+      "j θ": ["yth", "yth", "yth", "yth", "uth", "yth"],
       "w ɛ ð ɚ": ["wethur", "wethure", "weather", "wethur", "weathur", "weather"],
     };
     for (const [sounds, spellings] of Object.entries(before)) {
