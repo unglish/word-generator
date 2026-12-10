@@ -1,0 +1,19 @@
+{
+ "default (legacy)": {
+  "output": "849eed38915e0392",
+  "weights": "e90174bf63f4df43"
+ },
+ "fitted-pair-trigram": {
+  "output": "66e9572d5ee820f6",
+  "weights": "f489c2d8b691360e"
+ },
+ "fitted-pair-bigram": {
+  "output": "76d9176a5af5e005",
+  "weights": "cb744a8d776f263c"
+ },
+ "fitted-context-free": {
+  "output": "f573dbf7b34c1a5b",
+  "weights": "cc61c7bb1b1ec104"
+ },
+ "trigramMsPerWord": 0.5309
+}
