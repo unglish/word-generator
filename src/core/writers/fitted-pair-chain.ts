@@ -15,9 +15,13 @@
  * from each state, and a forward pass draws each pair with those sums, so an
  * early letter never strands a later sound. A pair that reads as another
  * sound before the next pair's first letter, as `c` for /k/ does before e,
- * i or y, has no chance there, so no root holds it.
+ * i or y, has no chance there, so no root holds it. Given join odds, where
+ * a two-sound pair can start, each draw's share of one pair against two
+ * comes from them, and the chain still chooses the letters on each side.
  */
+import type { SpellingPhone } from "../base-spelling.js";
 import { startFittedSpelling, type FittedDraw } from "./fitted-spelling.js";
+import type { JoinOdds, JoinSite } from "./fitted-pair-joins.js";
 import { ROOT_EDGE, rootEndLookups, rootEndSound, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import {
   deriveLetterLevels, historyLetters, lastLetters, letterPairKey, type LetterLevel,
@@ -36,6 +40,11 @@ export interface FittedPairChainConfig {
   readonly fallback: Readonly<Record<string, string>>;
   /** Pairs that read as another sound before some letters. Absent: none. */
   readonly misread?: readonly MisreadPair[];
+  /**
+   * The chance that one pair spells two sounds, where a pair can. Absent:
+   * the chain's own odds stand.
+   */
+  readonly joins?: JoinOdds;
 }
 
 /**
@@ -88,10 +97,26 @@ const smooth = (history: Followers, next: number, lower: number): number =>
 const isSeen = (level: Followers | undefined): level is Followers => level !== undefined;
 
 /**
+ * At each sound where a two-sound pair can start, the join odds for the two
+ * plain sounds and the sound after them. `undefined` where no pair can start
+ * or the odds lack the two sounds.
+ */
+function joinSites(
+  phones: readonly SpellingPhone[], doubles: readonly (readonly number[])[], joins: JoinOdds | undefined,
+): (JoinSite | undefined)[] {
+  return phones.map((phone, i) => {
+    if (!joins || doubles[i].length === 0) return undefined;
+    const after = phones[i + 2];
+    return joins.at(phone.soundAtSpelling, phones[i + 1].soundAtSpelling,
+      after && { sound: after.soundAtSpelling, vowel: after.segment === "nucleus" });
+  });
+}
+
+/**
  * Build a pair chain writer. Order 2 when `trigrams` is absent, order 3 when
  * it is present; both share every part but the levels order 3 adds.
  */
-export function createFittedPairChainWriter(id: string, { table, trigrams, fallback, misread = [] }: FittedPairChainConfig): Writer {
+export function createFittedPairChainWriter(id: string, { table, trigrams, fallback, misread = [], joins }: FittedPairChainConfig): Writer {
   const letters: string[] = [];
   const widths: number[] = [];
   const startingWith = new Map<string, number[]>();
@@ -165,7 +190,8 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
    * looked up once. Contexts whose seen levels are the same share one list,
    * so a root's states can be grouped by list.
    */
-  const finalLetter = letters.map((_, pair) => historyLetters(pair, lettersOf).slice(-1).charCodeAt(0));
+  const lastLetter = letters.map((_, pair) => historyLetters(pair, lettersOf).slice(-1));
+  const finalLetter = lastLetter.map((letter) => letter.charCodeAt(0));
   const levelNumbers = new Map<Followers, number>();
   const sameLevels = new Map<string, readonly Followers[]>();
   const contextCache = new Map<number, readonly Followers[]>();
@@ -227,6 +253,7 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
       const sounds = phones.map((phone, i) => i === n - 1 ? rootEndSound(phone.soundAtSpelling, stressed) : phone.soundAtSpelling);
       const singles = phones.map((phone, i) => i === n - 1 ? lastSingle(phone.soundAtSpelling, stressed) : single(phone.soundAtSpelling));
       const doubles = sounds.map((sound, i) => i + 1 < n ? double(sound, sounds[i + 1]) : NONE);
+      const joinAt = joinSites(phones, doubles, joins);
 
       // A slot is a pair that can stand just before sound i: one-sound pairs first, then two-sound pairs.
       // A state is a slot and, for order 3, a slot before it. An option is a pair that can spell sound i onward.
@@ -367,11 +394,30 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
       for (let i = 0; i < n;) {
         const first = optionStart[i];
         const count = optionStart[i + 1] - first;
+        const ones = singles[i].length;
         let total = 0;
+        let joined = 0;
         for (let k = 0; k < count; k++) {
           const reads = !misreads(slotPair[slot], optionPair[first + k]);
           weights[k] = reads ? chance(state, optionPair[first + k]) * finish[nextState(i, first + k, slot)] : 0;
           total += weights[k];
+          if (k >= ones) joined += weights[k];
+        }
+        // Where the join odds apply and both sides have a chance, they share the draw out between one pair and
+        // two. Each side's weights keep their proportions and the total stays, so the sums behind it stand.
+        const site = joinAt[i];
+        if (site && joined > 0 && joined < total) {
+          const own = joined / total;
+          const join = site(lastLetter[slotPair[slot]], own);
+          if (join !== own) {
+            const scaleJoined = join / own;
+            const scaleSplit = (1 - join) / (1 - own);
+            total = 0;
+            for (let k = 0; k < count; k++) {
+              weights[k] *= k < ones ? scaleSplit : scaleJoined;
+              total += weights[k];
+            }
+          }
         }
         const roll = rand() * total;
         let chosen = 0;
