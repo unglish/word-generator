@@ -32,18 +32,34 @@ fitted is one vote.
 CMU lists letters and spelled-out abbreviations as words: `r` is /ɑ r/, `s` is
 /ɛ s/ and `ems` is /i: ɛ m ɛ s/. Fitted from them, the pair writers learnt `r`
 for /ɑ r/, and the root edges around it then spelled a whole root /ɑr/ as `r`.
+
+The aligner also gives a vowel sound to a silent consonant in some real roots:
+`t` for /eɪ/ in `ballet`, `bouquet` and `cabaret`, `t` for /ə/ in `castle`,
+`w` for /u/ in `nephew`, `h` for /aʊ/ in `hour`. Fitted from them, the pair
+writers spelled a root's final /eɪ/ as `t` or `h` (`sifet`, `burbh`) and its
+final /u/ as `w` (`rabbw`).
+
 `evaluation/corpus/writer-fit.ts` leaves a root out of all three tables when
-either holds:
+any of these holds:
 
 - every letter of its spelling is read by that letter's English name, in
-  order (`isReadByLetterNames`, with the 26 names in the corpus's sounds), or
-- its spelling has no vowel letter, `a e i o u y` (`hasNoVowelLetter`).
+  order (`isReadByLetterNames`, with the 26 names in the corpus's sounds);
+- its spelling has no vowel letter, `a e i o u y` (`hasNoVowelLetter`);
+- one of its aligned pairs gives a vowel sound, a sound in a nucleus, to
+  letters with no vowel letter (`spellsVowelWithoutVowelLetter`). Two kinds
+  of pair are English and stay: a syllabic consonant, whose sounds are /ə/
+  and one consonant in either order (`l` for /ə l/ in `giggly`, `m` for
+  /ə m/ in `rhythm`, `s` for /z ə/ in `prism`), and `r` for /ɚ/
+  (`acquirer`).
 
-Under `writer-alignment-v2` the rule leaves out 28 of the 20,848 aligned roots,
-recorded as `letter-name-roots-v1`: the one-letter roots `b` to `z` except `a`
-(CMU reads `a` /ə/, the article), `baa`, `ems`, `ls`, `ts`, `ms` and `nth`. A
-pair such as `r` for /ɑ r/ that a real root also gives, as the aligner's
-reading of `abattoir` does, stays in the tables.
+Under `writer-alignment-v2` the rule leaves out 97 of the 20,848 aligned roots,
+recorded as `letter-name-and-vowelless-pair-roots-v1`. The first two clauses
+leave out 28: the one-letter roots `b` to `z` except `a` (CMU reads `a` /ə/,
+the article), `baa`, `ems`, `ls`, `ts`, `ms` and `nth`. The third leaves out
+69 more, among them 20 with `t` for /eɪ/, 18 with `t` for /ə/ and 4 with `w`
+for /u/. No table holds a pair that spells a vowel sound with no vowel letter
+except the syllabic consonants and `r` for /ɚ/. The `r` for /ɑ r/ that the
+aligner gave `abattoir` left with it.
 
 ## Table
 
@@ -86,7 +102,7 @@ and fails when neither source spells a sound in the inventory.
 pairs, each a letter group with the one or two sounds it spells, as `ck k` or
 `x k s`, between two root edges. The root's last sound is keyed apart, as
 [the root's end](#the-roots-end) describes. Its table,
-`src/core/writers/data/fitted-pair-bigram-v2.json` (53 KB, 20 KB gzipped),
+`src/core/writers/data/fitted-pair-bigram-v2.json` (52 KB, 19 KB gzipped),
 lists the pairs, the root edge first and then most frequent first, and for each
 pair how often each pair follows it. What follows the edge opens a root, and
 the edge following a pair closes one. That is how it learns that `ck` does not
@@ -146,11 +162,11 @@ history; its draw backs off from the root edge to `^`, which counts the same
 first pairs. Before the second pair the last two letters are `^` and the
 first pair's letter when that pair has one letter, as `^b` in `box`.
 
-Its table, `src/core/writers/data/fitted-pair-trigram-v2.json` (216 KB, 68 KB
+Its table, `src/core/writers/data/fitted-pair-trigram-v2.json` (214 KB, 68 KB
 gzipped), holds only the two-pair level. It numbers pairs as the bigram table
 does, records how many pairs that table has and is checked against it when
-loaded. It lists each two-pair history seen in a fitted root, 7,563 of them,
-and how often each pair follows it, 30,153 counts in all. No count is pruned.
+loaded. It lists each two-pair history seen in a fitted root, 7,460 of them,
+and how often each pair follows it, 29,981 counts in all. No count is pruned.
 
 The letter levels are not stored. `fitted-pair-letter-levels.ts` sums them
 from the two tables when the writer is built, in a few milliseconds. Each
@@ -158,7 +174,7 @@ pair after a root's first, and each root's end, is counted in the two-pair
 level after the two pairs before it, and its letter keys depend only on those
 two pairs. So each letter level is the two-pair level summed over the
 histories that share a key. A root's first pair follows the edge alone, with
-every key `^`; the bigram table counts it after the edge. The sums have 4,037
+every key `^`; the bigram table counts it after the edge. The sums have 3,970
 letter-and-pair histories, 554 two-letter histories and 27 one-letter
 histories. Neither table changed when the letter levels were added.
 
@@ -186,7 +202,7 @@ or secondary stress, `-` for none, then `$`. `thick` is counted as `th θ`,
 `i ɪ`, `ck k+$`, and `panic` ends in `c k-$`. A two-sound pair that ends a
 root marks its second sound, as `x k s+$` in `box`. Every other sound is keyed
 as itself, and every level of the chain reads the keys as before. The letter
-levels read only letters, so they see no mark. The fit runs the letter-name
+levels read only letters, so they see no mark. The fit runs the left-out
 rule on the plain sounds before it marks the end; marked first, roots such as
 `e` /i:/ came back into the fit. `pairKeys` in
 `evaluation/corpus/writer-fit.ts` builds the keys, and `rootEndSound` in
@@ -203,9 +219,10 @@ a fixed order, and the first key the table has wins:
 
 A two-sound pair that ends the root is looked up under the end key alone, so
 `x` spells a final /k s/ only where a fitted root ended in it. Under
-`writer-alignment-v2` the fit has 862 pairs where it had 606. /w/ and /h/ never
-end a fitted root, so they take their plain key, and /ɜ/ takes the fallback as
-before. Ten sounds end only stressed fitted roots: /ɪ ɛ æ ɔ ʊ ʌ aʊ j ð ʒ/. An
+`writer-alignment-v2` the end keys took the fit from 606 pairs to 862, and
+leaving out the roots with a vowel sound on no vowel letter took it to 827.
+/w/ and /h/ never end a fitted root, so they take their plain key, and /ɜ/
+takes the fallback as before. Ten sounds end only stressed fitted roots: /ɪ ɛ æ ɔ ʊ ʌ aʊ j ð ʒ/. An
 unstressed one takes the stressed key. Nothing is tuned: the end key is a new key at every level, not a
 new level or weight.
 

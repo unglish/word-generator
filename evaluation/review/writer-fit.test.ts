@@ -2,9 +2,16 @@ import { describe, expect, it } from "vitest";
 import type { AlignedPair, AlignedRoot, AlignedSound } from "../corpus/writer-alignment-corpus.js";
 import {
   fitPairBigramTable, fitPairTrigramTable, fitWriterTable, hasNoVowelLetter, isLeftOutOfFit, isReadByLetterNames,
+  spellsVowelWithoutVowelLetter,
 } from "../corpus/writer-fit.js";
 
-/** `pairs` as `letters=sound`, one pair per space, with `+` joining the two sounds of a pair. */
+/** The vowel sounds these tests use; the aligner puts each in a nucleus. */
+const VOWELS = new Set(["ə", "ɑ", "æ", "ɛ", "ɪ", "i:", "eɪ", "u", "ɚ", "aɪ"]);
+
+/**
+ * `pairs` as `letters=sound`, one pair per space, with `+` joining the two
+ * sounds of a pair. Vowel sounds are nuclei, the rest onsets.
+ */
 function root(spelling: string, pairs: string): AlignedRoot {
   return {
     spelling, fold: 0,
@@ -13,7 +20,9 @@ function root(spelling: string, pairs: string): AlignedRoot {
       return {
         letters,
         sounds: sounds.split("+").map((sound): AlignedSound =>
-          ({ sound, token: "", syllable: 0, slot: "onset", stress: "primary", edge: "only" })),
+          ({
+            sound, token: "", syllable: 0, slot: VOWELS.has(sound) ? "nucleus" : "onset", stress: "primary", edge: "only",
+          })),
       };
     }),
   };
@@ -128,10 +137,26 @@ describe("roots left out of the fit (#604 W4)", () => {
     expect(["a", "my", "ems", "rhythm"].map(hasNoVowelLetter)).toEqual([false, false, false, false]);
   });
 
+  // The aligner's readings of `ballet`, `nephew` and `castle`, and of the English syllabic consonants and `r` for
+  // /ɚ/ that it keeps.
+  const ballet = root("ballet", "b=b a=æ lle=l t=eɪ");
+  const nephew = root("nephew", "n=n e=ɛ ph=f e=j w=u");
+  const castle = root("castle", "c=k a=æ s=s t=ə le=l");
+  const giggly = root("giggly", "g=g i=ɪ gg=g l=ə+l y=i:");
+  const rhythm = root("rhythm", "rh=r y=ɪ th=ð m=ə+m");
+  const prism = root("prism", "p=p r=r i=ɪ s=z+ə m=m");
+  const acquirer = root("acquirer", "a=ə c=k qu=w i=aɪ r=ɚ er=ɚ");
+
+  it("finds pairs that give a vowel sound to letters with no vowel letter", () => {
+    const offending = (...roots: AlignedRoot[]) => roots.flatMap(root => root.pairs.filter(spellsVowelWithoutVowelLetter));
+    expect(offending(ballet, nephew, castle).map(({ letters }) => letters)).toEqual(["t", "w", "t"]);
+    expect(offending(giggly, rhythm, prism, acquirer, bee, ear)).toEqual([]);
+  });
+
   it("leaves out the same roots from all three tables", () => {
-    const kept = [root("ox", "o=ɑ x=k+s"), article];
-    const left = [letterR, ems, nth];
-    expect([...kept, ...left].map(isLeftOutOfFit)).toEqual([false, false, true, true, true]);
+    const kept = [root("ox", "o=ɑ x=k+s"), article, giggly, rhythm, prism, acquirer];
+    const left = [letterR, ems, nth, ballet, nephew, castle];
+    expect([...kept, ...left].map(isLeftOutOfFit)).toEqual([...kept.map(() => false), ...left.map(() => true)]);
     expect(fitWriterTable([...kept, ...left])).toEqual(fitWriterTable(kept));
     const bigram = fitPairBigramTable([...left, ...kept]);
     expect(bigram).toEqual(fitPairBigramTable(kept));

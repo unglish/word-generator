@@ -177,7 +177,10 @@ alignment of 28 others. Version 2 has not been refitted per fold.
 ## Known errors
 
 Measured on the 20,848 aligned roots of `writer-alignment-v2`, largest class
-first. Counts are roots; v1 is version 1 counted the same way.
+first. Counts are roots; v1 is version 1 counted the same way. The writer fit
+leaves out the roots in which a pair gives a vowel sound to letters with no
+vowel letter, as `t`=/eɪ/ in `ballet` does
+([Roots left out](fitted-writer.md#roots-left-out)).
 
 - **The boundary term moves a silent letter to the wrong side of a cluster:**
   about 165 roots (v1 about 5). `sc` for /s/ splits and the `c` joins the
