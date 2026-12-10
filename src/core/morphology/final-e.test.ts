@@ -250,7 +250,9 @@ describe("the root's final e at a suffix join (#604 W5)", () => {
       suffix: "ed",
       witness: (word: Word) => /[b-df-hj-np-tv-z]ye$/.test(rootLetters(word)) && isOpen(word) && finalSound(word).sound === "aɪ",
       joined: (root: string) => [`${root.slice(0, -2)}i`],
-      limit: 4_000,
+      // About 1 in 5,000 words with either pair table. The root-end keys (#604 W5) moved the trigram's first
+      // witness from seed 2,756 to 4,574 without changing the rate.
+      limit: 6_000,
     },
   ];
 

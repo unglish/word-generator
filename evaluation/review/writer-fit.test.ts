@@ -2,9 +2,16 @@ import { describe, expect, it } from "vitest";
 import type { AlignedPair, AlignedRoot, AlignedSound } from "../corpus/writer-alignment-corpus.js";
 import {
   fitPairBigramTable, fitPairTrigramTable, fitWriterTable, hasNoVowelLetter, isLeftOutOfFit, isReadByLetterNames,
+  spellsVowelWithoutVowelLetter,
 } from "../corpus/writer-fit.js";
 
-/** `pairs` as `letters=sound`, one pair per space, with `+` joining the two sounds of a pair. */
+/** The vowel sounds these tests use; the aligner puts each in a nucleus. */
+const VOWELS = new Set(["ə", "ɑ", "æ", "ɛ", "ɪ", "i:", "eɪ", "u", "ɚ", "aɪ"]);
+
+/**
+ * `pairs` as `letters=sound`, one pair per space, with `+` joining the two
+ * sounds of a pair. Vowel sounds are nuclei, the rest onsets.
+ */
 function root(spelling: string, pairs: string): AlignedRoot {
   return {
     spelling, fold: 0,
@@ -13,7 +20,9 @@ function root(spelling: string, pairs: string): AlignedRoot {
       return {
         letters,
         sounds: sounds.split("+").map((sound): AlignedSound =>
-          ({ sound, token: "", syllable: 0, slot: "onset", stress: "primary", edge: "only" })),
+          ({
+            sound, token: "", syllable: 0, slot: VOWELS.has(sound) ? "nucleus" : "onset", stress: "primary", edge: "only",
+          })),
       };
     }),
   };
@@ -48,8 +57,9 @@ describe("pair bigram table (#604 W4)", () => {
   ]);
   const at = (key: string) => pairs.indexOf(key);
 
-  it("numbers pairs after the root edge, most frequent first, ties by key", () => {
-    expect(pairs).toEqual(["", "o ɑ", "s s", "x k s", "b b", "ck k"]);
+  it("numbers pairs after the root edge, most frequent first, ties by key, with a root's last sound under its end key", () => {
+    // The helper gives every sound primary stress, so a last sound is keyed `+$`.
+    expect(pairs).toEqual(["", "o ɑ", "x k s+$", "b b", "ck k", "s s", "s s+$"]);
   });
 
   it("counts what follows each pair, with the edge opening and closing every root", () => {
@@ -58,9 +68,12 @@ describe("pair bigram table (#604 W4)", () => {
       return Object.fromEntries(Array.from({ length: flat.length / 2 }, (_, k) => [pairs[flat[2 * k]], flat[2 * k + 1]]));
     };
     expect(followers("")).toEqual({ "o ɑ": 1, "s s": 1, "b b": 1 });
-    expect(followers("o ɑ")).toEqual({ "x k s": 2, "ck k": 1 });
-    expect(followers("s s")).toEqual({ "": 1, "o ɑ": 1 });
-    expect(followers("x k s")).toEqual({ "": 2 });
+    expect(followers("o ɑ")).toEqual({ "x k s+$": 2, "ck k": 1 });
+    // The `s` that opens `socks` and the `s` that ends it are counted apart.
+    expect(followers("s s")).toEqual({ "o ɑ": 1 });
+    expect(followers("ck k")).toEqual({ "s s+$": 1 });
+    expect(followers("s s+$")).toEqual({ "": 1 });
+    expect(followers("x k s+$")).toEqual({ "": 2 });
     // Each of the nine pairs follows something once, and each of the three roots ends once.
     expect(follows.flat().filter((_, k) => k % 2).reduce((sum, count) => sum + count, 0)).toBe(9 + 3);
   });
@@ -87,16 +100,16 @@ describe("pair trigram table (#604 W4)", () => {
   });
 
   it("counts what follows two pairs, with the edge opening a root once", () => {
-    // pairs: "", "o ɑ", "s s", "x k s", "b b", "ck k"
+    // pairs: "", "o ɑ", "x k s+$", "b b", "ck k", "s s", "s s+$"
     expect(Object.fromEntries(named)).toEqual({
-      " | o ɑ": { "x k s": 1 },
+      " | o ɑ": { "x k s+$": 1 },
       " | s s": { "o ɑ": 1 },
       " | b b": { "o ɑ": 1 },
-      "o ɑ | x k s": { "": 2 },
-      "o ɑ | ck k": { "s s": 1 },
+      "o ɑ | x k s+$": { "": 2 },
+      "o ɑ | ck k": { "s s+$": 1 },
       "s s | o ɑ": { "ck k": 1 },
-      "b b | o ɑ": { "x k s": 1 },
-      "ck k | s s": { "": 1 },
+      "b b | o ɑ": { "x k s+$": 1 },
+      "ck k | s s+$": { "": 1 },
     });
     // Every pair after a root's first is counted once, and each root ends once.
     expect(follows.flat().filter((_, k) => k % 2).reduce((sum, count) => sum + count, 0)).toBe(9 - 3 + 3);
@@ -124,10 +137,26 @@ describe("roots left out of the fit (#604 W4)", () => {
     expect(["a", "my", "ems", "rhythm"].map(hasNoVowelLetter)).toEqual([false, false, false, false]);
   });
 
+  // The aligner's readings of `ballet`, `nephew` and `castle`, and of the English syllabic consonants and `r` for
+  // /ɚ/ that it keeps.
+  const ballet = root("ballet", "b=b a=æ lle=l t=eɪ");
+  const nephew = root("nephew", "n=n e=ɛ ph=f e=j w=u");
+  const castle = root("castle", "c=k a=æ s=s t=ə le=l");
+  const giggly = root("giggly", "g=g i=ɪ gg=g l=ə+l y=i:");
+  const rhythm = root("rhythm", "rh=r y=ɪ th=ð m=ə+m");
+  const prism = root("prism", "p=p r=r i=ɪ s=z+ə m=m");
+  const acquirer = root("acquirer", "a=ə c=k qu=w i=aɪ r=ɚ er=ɚ");
+
+  it("finds pairs that give a vowel sound to letters with no vowel letter", () => {
+    const offending = (...roots: AlignedRoot[]) => roots.flatMap(root => root.pairs.filter(spellsVowelWithoutVowelLetter));
+    expect(offending(ballet, nephew, castle).map(({ letters }) => letters)).toEqual(["t", "w", "t"]);
+    expect(offending(giggly, rhythm, prism, acquirer, bee, ear)).toEqual([]);
+  });
+
   it("leaves out the same roots from all three tables", () => {
-    const kept = [root("ox", "o=ɑ x=k+s"), article];
-    const left = [letterR, ems, nth];
-    expect([...kept, ...left].map(isLeftOutOfFit)).toEqual([false, false, true, true, true]);
+    const kept = [root("ox", "o=ɑ x=k+s"), article, giggly, rhythm, prism, acquirer];
+    const left = [letterR, ems, nth, ballet, nephew, castle];
+    expect([...kept, ...left].map(isLeftOutOfFit)).toEqual([...kept.map(() => false), ...left.map(() => true)]);
     expect(fitWriterTable([...kept, ...left])).toEqual(fitWriterTable(kept));
     const bigram = fitPairBigramTable([...left, ...kept]);
     expect(bigram).toEqual(fitPairBigramTable(kept));
