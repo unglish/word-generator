@@ -35,12 +35,31 @@ import {
 const Y_TO_I: BoundaryTransform = { name: "y-to-i", match: /([^aeiou])y$/i, replace: "$1i" };
 /** Consonant+y before `-s` → root `…i` and the `-es` spelling (`cries`), not `-is`. */
 const Y_TO_I_ES: BoundaryTransform = { ...Y_TO_I, affixWritten: "es" };
-// Existing vowel suffixes use a spelling-only deletion. Their open-root
-// spellings retain their existing behavior (including free + ed → freed).
-const DROP_FINAL_E: BoundaryTransform = { name: "drop-silent-e", match: /e$/i, replace: "" };
-/** A trailing e after a consonant in a closed root can be a silent marker. */
+// A root's final e before a vowel suffix (#604 W5). Each transform names the
+// role the e plays, read from the root's last letters and final syllable
+// (`readFinalE`), so the join drops only a silent e.
+/** A silent e drops before a vowel (`make` → `making`, `cure` → `cured`). */
+const DROP_FINAL_E: BoundaryTransform = { name: "drop-silent-e", match: /e$/i, replace: "", finalE: ["silent"] };
+/** A softening e drops before e, i or y (`changing`) and stays before a, o or u (`changeable`; #545). */
+const DROP_SOFTENING_E: BoundaryTransform = { ...DROP_FINAL_E, finalE: ["softening"], affixMatch: /^[eiy]/i };
+/**
+ * A vowel's own e merges with a suffix's e (`agree` → `agreed`, `free` →
+ * `freer`, `die` → `died`) and stays before other vowels (`agreeing`, `toeing`).
+ */
+const MERGE_VOWEL_E: BoundaryTransform = { name: "merge-vowel-e", match: /e$/i, replace: "", finalE: ["vowel"], affixMatch: /^e/i };
+/** Rhotic `re` after a consonant letter becomes `er` before a vowel (`centre` → `centering`; #549). */
+const RHOTIC_RE_TO_ER: BoundaryTransform = { name: "rhotic-re-to-er", match: /re$/i, replace: "er", finalE: ["rhotic"] };
+/**
+ * The final-e joins, before `y-to-i`: a merged `ye` leaves consonant + y,
+ * which then takes i (`frye` + `ed` → `fried`, not `fryed`).
+ */
+const FINAL_E: BoundaryTransform[] = [DROP_FINAL_E, DROP_SOFTENING_E, MERGE_VOWEL_E, RHOTIC_RE_TO_ER];
+/**
+ * A trailing e after a consonant in a closed root is a silent marker. Its
+ * suffixes (`-ist -ism -ian -ial -s`) start with e or i, so a softening e drops too.
+ */
 const DROP_SILENT_E: BoundaryTransform = {
-  ...DROP_FINAL_E,
+  name: "drop-silent-e",
   match: /([b-df-hj-np-tv-z])e$/i,
   replace: "$1",
   boundarySyllable: [{ coda: {} }],
@@ -109,15 +128,15 @@ const UNSTRESSED_IC_TO_ICK: BoundaryTransform = {
 
 /** Doubling-suffix joins (`-ing`, `-ed`, `-er`, `-est`, `-able`); /z/ after a stressed short vowel takes `zz` (#529). */
 const BT_DOUBLE: BoundaryTransform[] = [DOUBLE_CONSONANT, DOUBLE_VOICELESS_S, VOICED_S_TO_ZZ, HARD_C_TO_CK];
-/** Drop final e and double consonants — used by i-initial `-ing` (keep final y). */
-const BT_E_DOUBLE: BoundaryTransform[] = [DROP_FINAL_E, ...BT_DOUBLE, UNSTRESSED_IC_TO_ICK];
-/** Drop final e only — used by `-ive`, `-ity`, and `-ize`. */
-const BT_E: BoundaryTransform[] = [DROP_FINAL_E];
-/** y→i then drop final e — non-i Latinate suffixes. */
-const BT_Y_E: BoundaryTransform[] = [Y_TO_I, DROP_FINAL_E];
-/** y→i then the `-ed`/`-er`/`-est` cluster. */
-const BT_Y_E_DOUBLE: BoundaryTransform[] = [Y_TO_I, ...BT_E_DOUBLE];
-const BT_ABLE: BoundaryTransform[] = [Y_TO_I, DROP_FINAL_E, ...BT_DOUBLE];
+/** Final e and doubling — used by i-initial `-ing` (keep final y). */
+const BT_E_DOUBLE: BoundaryTransform[] = [...FINAL_E, ...BT_DOUBLE, UNSTRESSED_IC_TO_ICK];
+/** Final e only — used by `-ive`, `-ity`, and `-ize`. */
+const BT_E: BoundaryTransform[] = FINAL_E;
+/** Final e then y→i — non-i Latinate suffixes. */
+const BT_Y_E: BoundaryTransform[] = [...FINAL_E, Y_TO_I];
+/** Final e, y→i, then doubling — the `-ed`/`-er`/`-est` cluster. */
+const BT_Y_E_DOUBLE: BoundaryTransform[] = [...FINAL_E, Y_TO_I, ...BT_DOUBLE, UNSTRESSED_IC_TO_ICK];
+const BT_ABLE: BoundaryTransform[] = [...FINAL_E, Y_TO_I, ...BT_DOUBLE];
 const BT_SILENT_E: BoundaryTransform[] = [DROP_SILENT_E];
 /** Plural/3sg `-s`; its `-es` form also takes `zz` after a stressed short vowel (*quizzes*). */
 const BT_S: BoundaryTransform[] = [Y_TO_I_ES, DROP_SILENT_E, VOICED_S_TO_ZZ];
