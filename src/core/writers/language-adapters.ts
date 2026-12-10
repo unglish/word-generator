@@ -5,7 +5,7 @@
  */
 import type { LanguageConfig } from "../../config/language.js";
 import type { FittedContextFreeConfig } from "./fitted-context-free.js";
-import type { MisreadPair } from "./fitted-pair-chain.js";
+import type { MisreadPair, ShortVowelPair } from "./fitted-pair-chain.js";
 import type { FittedPairBigramConfig } from "./fitted-pair-bigram.js";
 import { loadFittedPairBigramTable, ROOT_EDGE, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import { loadFittedPairJoinTable } from "./fitted-pair-join-data.js";
@@ -77,13 +77,24 @@ function misreadPairs(config: LanguageConfig, table: FittedPairBigramTable): Mis
 }
 
 /**
+ * The language's spellings that follow only a short vowel letter: a hard
+ * letter's `afterShortVowel` (`ck` for /k/) when its rule says
+ * `onlyAfterShortVowel`, with the rule's `shortVowels`.
+ */
+function shortVowelPairs(config: LanguageConfig): ShortVowelPair[] {
+  return (config.writtenFormConstraints?.hardLetters ?? []).filter((rule) => rule.onlyAfterShortVowel)
+    .map(({ afterShortVowel, phoneme, shortVowels }) => ({ letters: afterShortVowel, sound: phoneme, vowels: shortVowels }));
+}
+
+/**
  * The pair bigram's config, the two-pair histories and join odds fitted with
- * it, and the pairs the next letter would misread.
+ * it, the pairs the next letter would misread and the pairs that follow only
+ * a short vowel letter.
  */
 export function fittedPairTrigramConfigFromLanguage(config: LanguageConfig): FittedPairTrigramConfig {
   const bigram = fittedPairBigramConfigFromLanguage(config);
   return {
     ...bigram, trigrams: loadFittedPairTrigramTable(bigram.table), misread: misreadPairs(config, bigram.table),
-    joins: createJoinOdds(loadFittedPairJoinTable(bigram.table)),
+    afterShortVowel: shortVowelPairs(config), joins: createJoinOdds(loadFittedPairJoinTable(bigram.table)),
   };
 }

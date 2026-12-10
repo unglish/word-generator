@@ -16,7 +16,9 @@
  * from each state, and a forward pass draws each pair with those sums, so an
  * early letter never strands a later sound. A pair that reads as another
  * sound before the next pair's first letter, as `c` for /k/ does before e,
- * i or y, has no chance there, so no root holds it. Given join odds, where
+ * i or y, has no chance there, so no root holds it. Nor does a pair that
+ * follows only a short vowel letter, as `ck` does, after anything else.
+ * Given join odds, where
  * a two-sound pair can start, each draw's share of one pair against two
  * comes from them, and the chain still chooses the letters on each side.
  */
@@ -41,6 +43,8 @@ export interface FittedPairChainConfig {
   readonly fallback: Readonly<Record<string, string>>;
   /** Pairs that read as another sound before some letters. Absent: none. */
   readonly misread?: readonly MisreadPair[];
+  /** Pairs that follow only one letter spelling a short vowel. Absent: none. */
+  readonly afterShortVowel?: readonly ShortVowelPair[];
   /**
    * The chance that one pair spells two sounds, where a pair can. Absent:
    * the chain's own odds stand.
@@ -57,6 +61,17 @@ export interface MisreadPair {
   readonly letters: string;
   readonly sound: string;
   readonly before: readonly string[];
+}
+
+/**
+ * A one-sound pair that may follow only a pair of one letter spelling one of
+ * `vowels`: `ck` for /k/ after a short vowel letter (`neck`), not after `ea`,
+ * a long vowel or a consonant. It counts inside a root and at its end.
+ */
+export interface ShortVowelPair {
+  readonly letters: string;
+  readonly sound: string;
+  readonly vowels: readonly string[];
 }
 
 const NO_DRAW: FittedDraw = { weights: [], roll: 0 };
@@ -117,14 +132,19 @@ function joinSites(
  * Build a pair chain writer. Order 2 when `trigrams` is absent, order 3 when
  * it is present; both share every part but the levels order 3 adds.
  */
-export function createFittedPairChainWriter(id: string, { table, trigrams, fallback, misread = [], joins }: FittedPairChainConfig): Writer {
+export function createFittedPairChainWriter(
+  id: string, { table, trigrams, fallback, misread = [], afterShortVowel = [], joins }: FittedPairChainConfig,
+): Writer {
   const letters: string[] = [];
   const widths: number[] = [];
+  /** The sound a one-sound pair spells, as the table keys it; `undefined` for the edge and two-sound pairs. */
+  const soleSound: (string | undefined)[] = [];
   const startingWith = new Map<string, number[]>();
   for (const [index, entry] of table.pairs.entries()) {
     const [group, ...sounds] = entry.split(" ");
     letters.push(group);
     widths.push(sounds.length);
+    soleSound.push(sounds.length === 1 ? sounds[0] : undefined);
     if (index === ROOT_EDGE) continue;
     const key = pairKey(sounds);
     if (!startingWith.has(key)) startingWith.set(key, []);
@@ -143,6 +163,7 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
     startingWith.set(sound, [letters.length]);
     letters.push(group);
     widths.push(1);
+    soleSound.push(sound);
     unigramShare.push(1 / tokens);
   }
   const lettersOf = (pair: number) => letters[pair];
@@ -152,8 +173,26 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
     const index = table.pairs.indexOf(`${group} ${sound}`);
     if (index > ROOT_EDGE) for (const letter of before) misreadBefore[index].add(letter);
   }
-  /** Whether `next` would make `last` read as another sound. The edge has no letters, so it never does. */
-  const misreads = (last: number, next: number): boolean => misreadBefore[last].has(letters[next][0]);
+  /** For each pair that follows only a short vowel letter, those vowels: under its plain key and both end keys. */
+  const shortVowelsBefore: (Set<string> | undefined)[] = letters.map(() => undefined);
+  for (const { letters: group, sound, vowels } of afterShortVowel) {
+    const keys = new Set(rootEndLookups(sound, true));
+    letters.forEach((pairLetters, pair) => {
+      if (pair === ROOT_EDGE || pairLetters !== group || !keys.has(soleSound[pair] ?? "")) return;
+      shortVowelsBefore[pair] = new Set([...shortVowelsBefore[pair] ?? [], ...vowels]);
+    });
+  }
+  /**
+   * Whether `next` may not follow `last`: it would make `last` read as another
+   * sound, or it follows only a short vowel letter and `last` is not one
+   * letter spelling one. The edge has no letters, so it is never misread and
+   * is no vowel letter.
+   */
+  const barred = (last: number, next: number): boolean => {
+    if (misreadBefore[last].has(letters[next][0])) return true;
+    const vowels = shortVowelsBefore[next];
+    return !!vowels && !(letters[last].length === 1 && vowels.has(soleSound[last] ?? ""));
+  };
   /** What follows a pair; a fallback pair was never seen before anything. */
   const afterPair = (pair: number): Followers | undefined => pair < pairLevel.length ? pairLevel[pair] : undefined;
 
@@ -350,7 +389,7 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
        */
       const common = new Float64Array(widest);
       const lower = new Float64Array(mostContexts * widest);
-      /** For one slot: the finish each option leads to, or 0 where the option would misread the slot's pair. */
+      /** For one slot: the finish each option leads to, or 0 where the option may not follow the slot's pair. */
       const ahead = new Float64Array(widest);
       const shorter = new Float64Array(mostContexts);
       const weights = new Float64Array(widest);
@@ -364,7 +403,7 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
         const count = optionStart[i + 1] - first;
         for (let s = slotStart[i]; s < slotStart[i + 1]; s++) {
           for (let k = 0; k < count; k++) {
-            ahead[k] = misreads(slotPair[s], optionPair[first + k]) ? 0 : finish[nextState(i, first + k, s)];
+            ahead[k] = barred(slotPair[s], optionPair[first + k]) ? 0 : finish[nextState(i, first + k, s)];
           }
           const firstLevels = contexts[contextStart[s]];
           let shared = firstLevels.length;
@@ -406,8 +445,8 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
         let total = 0;
         let joined = 0;
         for (let k = 0; k < count; k++) {
-          const reads = !misreads(slotPair[slot], optionPair[first + k]);
-          weights[k] = reads ? chance(state, optionPair[first + k]) * finish[nextState(i, first + k, slot)] : 0;
+          const allowed = !barred(slotPair[slot], optionPair[first + k]);
+          weights[k] = allowed ? chance(state, optionPair[first + k]) * finish[nextState(i, first + k, slot)] : 0;
           total += weights[k];
           if (k >= ones) joined += weights[k];
         }

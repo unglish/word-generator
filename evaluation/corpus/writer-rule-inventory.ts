@@ -115,8 +115,7 @@ export const ENTRIES: readonly Entry[] = [
   // §4 Hard letters and letter contexts
   { id: "hardLetter:hard-c", section: "§4", status: "ported", covers: ["writtenFormConstraints.hardLetters"],
     note: `soft-letter test: ${PORTED_613}; root-final test: ${PORTED_614}` },
-  { id: "hardLetter:hard-c.onlyAfterShortVowel", section: "§4", status: "open", measures: ["hard-c:ck-not-after-short"],
-    note: "out on `hard-c:ck-not-after-short`" },
+  { id: "hardLetter:hard-c.onlyAfterShortVowel", section: "§4", status: "retired", measures: ["hard-c:ck-not-after-short"] },
   { id: "letterContext:soft-c", section: "§4", status: "ported", covers: ["writtenFormConstraints.letterContexts"],
     note: "#613: fitted-pair-trigram.test.ts › takes the misread pairs from the language's hard-letter and letter-context rules" },
   { id: "letterContext:hard-c-onset", section: "§4", status: "retired", measures: ["hard-c-onset:k-before-ei-er"] },

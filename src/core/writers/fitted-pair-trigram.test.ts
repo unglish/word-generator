@@ -14,6 +14,7 @@ import { TraceCollector } from "../trace.js";
 import "./builtin.js";
 import { createFittedPairBigramWriter } from "./fitted-pair-bigram.js";
 import { FITTED_PAIR_BIGRAM_TABLE_VERSION, loadFittedPairBigramTable } from "./fitted-pair-bigram-data.js";
+import type { ShortVowelPair } from "./fitted-pair-chain.js";
 import type { JoinOdds } from "./fitted-pair-joins.js";
 import { createFittedPairTrigramWriter, FITTED_PAIR_TRIGRAM_WRITER_ID } from "./fitted-pair-trigram.js";
 import { FITTED_PAIR_TRIGRAM_TABLE_VERSION } from "./fitted-pair-trigram-data.js";
@@ -69,7 +70,9 @@ const syllable = (sounds: string[], stress: Syllable["stress"]): Syllable =>
  * A pair trigram writer on tables counted from `roots`, each a chain of pair
  * keys as the fit writes them, its last sound already end-keyed.
  */
-function toyWriter(roots: string[][], fallback: Record<string, string> = {}, joins?: JoinOdds): Writer {
+function toyWriter(
+  roots: string[][], fallback: Record<string, string> = {}, joins?: JoinOdds, afterShortVowel: readonly ShortVowelPair[] = [],
+): Writer {
   const source = loadFittedPairBigramTable().source;
   const pairs = ["", ...new Set(roots.flat())];
   const number = (key: string) => pairs.indexOf(key);
@@ -94,7 +97,7 @@ function toyWriter(roots: string[][], fallback: Record<string, string> = {}, joi
       histories: histories.flatMap((history) => [Math.floor(history / pairs.length), history % pairs.length]),
       follows: histories.map((history) => flat(trigram.get(history)!)),
     },
-    fallback, misread: [], joins,
+    fallback, misread: [], afterShortVowel, joins,
   });
 }
 
@@ -457,6 +460,48 @@ describe("pair trigram writer (#604 W4)", () => {
       { letters: "sc", sound: "s", before: ["a", "o", "u"] },
       { letters: "c", sound: "s", before: ["a", "o", "u"] },
     ]);
+  });
+
+  it("gives a pair that follows only a short vowel letter no chance elsewhere, and leaves every other draw as it was (#604 W5)", () => {
+    // ee then ck, at the root's end and inside it, as the tables could hold it; a then ck as English writes it.
+    const roots = [
+      ["s s", "ee i:", "ck k+$"], ["s s", "ee i:", "k k+$"], ["s s", "ee i:", "ck k", "t t+$"], ["s s", "ee i:", "k k", "t t+$"],
+      ["b b", "a æ", "ck k+$"], ["b b", "a æ", "k k+$"],
+    ];
+    const rule: ShortVowelPair = { letters: "ck", sound: "k", vowels: ["æ"] };
+    const plain = toyWriter(roots);
+    const ruled = toyWriter(roots, {}, undefined, [rule]);
+    for (const sounds of [["s", "i:", "k"], ["s", "i:", "k", "t"]]) {
+      const seek = [syllable(sounds, "ˈ")];
+      expect(kDraw(plain, seek).ck, sounds.join(" ")).toBeGreaterThan(0);
+      expect(kDraw(ruled, seek), sounds.join(" ")).toEqual({ ck: 0, k: 1 });
+    }
+    // /b æ k/: `a` spells a short vowel in one letter, so the draws are the plain chain's.
+    const back = [syllable(["b", "æ", "k"], "ˈ")];
+    expect(kDraw(ruled, back)).toEqual(kDraw(plain, back));
+    for (let seed = 0; seed < 20; seed++) expect(spelled(ruled, back, seed), `seed ${seed}`).toBe(spelled(plain, back, seed));
+    // A vowel the rule does not name bars `ck` after `a` too.
+    expect(kDraw(toyWriter(roots, {}, undefined, [{ ...rule, vowels: ["ɪ"] }]), back)).toEqual({ ck: 0, k: 1 });
+  });
+
+  it("takes the pairs that follow only a short vowel letter from the language's hard-letter rules (#604 W5)", () => {
+    const [hardC] = englishConfig.writtenFormConstraints!.hardLetters!;
+    expect(fittedPairTrigramConfigFromLanguage(englishConfig).afterShortVowel)
+      .toEqual([{ letters: hardC.afterShortVowel, sound: hardC.phoneme, vowels: hardC.shortVowels }]);
+    const lenient: LanguageConfig = {
+      ...englishConfig,
+      writtenFormConstraints: { ...englishConfig.writtenFormConstraints, hardLetters: [{ ...hardC, onlyAfterShortVowel: false }] },
+    };
+    expect(fittedPairTrigramConfigFromLanguage(lenient).afterShortVowel).toEqual([]);
+
+    // Through the generator, every `ck` for /k/ follows one letter spelling one of the rule's short vowels.
+    const words = Array.from({ length: 3_000 }, (_, k) => generator.generateWord({ seed: 3_604_000 + k, trace: true }));
+    const strays = words.flatMap((word) => letterGroups(word).flatMap((group, i, groups) => {
+      const before = groups[i - 1];
+      const follows = before?.letters.length === 1 && before.sounds.length === 1 && hardC.shortVowels.includes(before.sounds[0]);
+      return group.letters === "ck" && group.sounds.join(" ") === "k" && !follows ? [`${word.written.clean}: ck after ${before?.letters}`] : [];
+    }));
+    expect(strays).toEqual([]);
   });
 
   it("writes no c the letter after it misreads, in the root or before a suffix (#604 W5)", () => {

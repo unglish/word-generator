@@ -317,6 +317,36 @@ Letting the chain read the suffix's first letter instead put no `c` there at
 all, and the chain then drew `k` or `ch` where the join would have written
 `ck`: `elempanicking` became `elempaniking` and `macking` became `maching`.
 
+## Letters only a short vowel takes
+
+English writes `ck` for /k/ only right after one letter spelling a short
+vowel (`neck`, `rock`), and `k`, `ke` or `c` elsewhere. The tables do not
+know this where the pair before has never come before /k/. The trigram wrote
+`ck` after a long vowel or a vowel group in 10 of the rule report's 16,000
+words; the dictionary does it in 1 of 20,848 roots. Seven were at the root's
+end, six of them after an unstressed long vowel written with one letter: `fladock`,
+`denclock` and `oilyrock` (`o` for /əʊ/), `islacerisick` (`i` for /i:/). An
+unstressed final /k/ takes [its unstressed end key](#the-roots-end), whose
+pairs, `c`, `ck` and `k`, were fitted from `-ic` and from `-ock` with a
+reduced vowel (*hammock*, *paddock*). `o` for /əʊ/ had never come before any
+of them, so the draw backed off to the letters, which read that `o` as the
+`o` of *paddock*.
+
+The pair trigram gives such a pair no chance after anything but a pair of one
+letter spelling one of the rule's short vowels, inside a root and at its end.
+As with the misread pairs, it draws from the chain's spellings that contain no
+such pair, in their own proportions, with no repair pass and no extra draw.
+`src/core/writers/language-adapters.ts` takes the pairs from the language
+config: a hard letter in `writtenFormConstraints.hardLetters` with
+`onlyAfterShortVowel` (`hard-c`) gives its `afterShortVowel` (`ck`) for its
+sound, after its `shortVowels`. The pair bigram and the control do not take
+it.
+
+With the [marks](#a-letter-that-continues-its-pair) in place, the trigram's
+`ck` after anything else fell from 15 of the 16,000 words to none, and from 37
+of 50,000 roots held fixed to none. Held out by word family, its exact match
+went from 41.96% to 41.98%.
+
 ## One pair or two
 
 Where a two-sound pair can spell the next two sounds, as `x` spells /k s/,
