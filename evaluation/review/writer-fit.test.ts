@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AlignedPair, AlignedRoot, AlignedSound } from "../corpus/writer-alignment-corpus.js";
 import {
-  fitPairBigramTable, fitPairTrigramTable, fitWriterTable, hasNoVowelLetter, isLeftOutOfFit, isReadByLetterNames,
+  fitPairBigramTable, fitPairJoinTable, fitPairTrigramTable, fitWriterTable, hasNoVowelLetter, isLeftOutOfFit, isReadByLetterNames,
   spellsVowelWithoutVowelLetter,
 } from "../corpus/writer-fit.js";
 
@@ -116,6 +116,43 @@ describe("pair trigram table (#604 W4)", () => {
   });
 });
 
+describe("pair join table (#604 W5)", () => {
+  const { windows } = fitPairJoinTable([
+    root("box", "b=b o=ɑ x=k+s"),
+    root("socks", "s=s o=ɑ ck=k s=s"),
+    root("ox", "o=ɑ x=k+s"),
+    root("taxi", "t=t a=æ x=k+s i=i:"),
+    root("links", "l=l i=ɪ n=ŋ k=k s=s"),
+    root("works", "w=w or=ɚ k=k s=s"),
+    root("text", "t=t e=ɛ x=k+s t=t"),
+    root("kit", "k=k i=ɪ t=t"),
+  ]);
+
+  it("counts each pair that starts at two sounds some pair spells as one, joined or split, by the last letter and the sound after", () => {
+    // Only /k s/ has a pair that spells both. After o at the root's end: box and ox join, socks splits. After a
+    // before the vowel /i:/: taxi joins. After e before the consonant /t/: text joins. After n and after the r
+    // that ends `or` for the vowel /ɚ/, at the end: links and works split.
+    expect(windows).toEqual({
+      "k s": { "a V i:": [1, 0], "e C t": [1, 0], "n $": [0, 1], "o $": [2, 1], "r $": [0, 1] },
+    });
+  });
+
+  it("starts a root with `^`", () => {
+    expect(fitPairJoinTable([root("xi", "x=k+s i=aɪ"), root("xu", "x=k+s u=u"), root("ksi", "k=k s=s i=aɪ")]).windows)
+      .toEqual({ "k s": { "^ V aɪ": [1, 1], "^ V u": [1, 0] } });
+  });
+
+  it("leaves out a two-sound pair only one root holds", () => {
+    // The aligner's `s` for /k s/ in `angst` is in one root: its place is not counted, joined or split. Its `t` for
+    // /t w/ in `repertoire` is the only pair for those sounds, so they get no window and `twin` is not counted.
+    const once = fitPairJoinTable([
+      root("box", "b=b o=ɑ x=k+s"), root("ox", "o=ɑ x=k+s"), root("angst", "a=æ ng=ŋ s=k+s t=t"),
+      root("repertoire", "r=r e=ɛ p=p er=ɚ t=t+w oire=ɑ"), root("twin", "t=t w=w i=ɪ n=n"),
+    ]);
+    expect(once.windows).toEqual({ "k s": { "o $": [2, 0] } });
+  });
+});
+
 describe("roots left out of the fit (#604 W4)", () => {
   // CMU's readings of the letter `r`, the abbreviation `ems` and `nth`, and of real words.
   const letterR = root("r", "r=ɑ+r");
@@ -161,5 +198,6 @@ describe("roots left out of the fit (#604 W4)", () => {
     const bigram = fitPairBigramTable([...left, ...kept]);
     expect(bigram).toEqual(fitPairBigramTable(kept));
     expect(fitPairTrigramTable([...left, ...kept], bigram.pairs)).toEqual(fitPairTrigramTable(kept, bigram.pairs));
+    expect(fitPairJoinTable([...left, ...kept])).toEqual(fitPairJoinTable(kept));
   });
 });

@@ -15,10 +15,10 @@ npm run fit:writer-tables -- --source "$CMU_SOURCE" --phase-one "$ROOT_JSON"
 ```
 
 The inputs are the ones the aligner takes. The command runs the aligner once
-and overwrites the three tables in `src/core/writers/data/`:
+and overwrites the four tables in `src/core/writers/data/`:
 `fitted-writer-v1.json` for the control, `fitted-pair-bigram-v2.json` for the
-pair bigram and `fitted-pair-trigram-v2.json` for the pair trigram
-(`--out-dir` writes them elsewhere). Two runs on the same commit give
+pair bigram, and `fitted-pair-trigram-v2.json` and `fitted-pair-join-v1.json`
+for the pair trigram (`--out-dir` writes them elsewhere). Two runs on the same commit give
 byte-identical tables. Rerun it whenever the aligner changes.
 
 Each table records where it came from in `source`: the aligner version, the
@@ -39,7 +39,7 @@ The aligner also gives a vowel sound to a silent consonant in some real roots:
 writers spelled a root's final /eɪ/ as `t` or `h` (`sifet`, `burbh`) and its
 final /u/ as `w` (`rabbw`).
 
-`evaluation/corpus/writer-fit.ts` leaves a root out of all three tables when
+`evaluation/corpus/writer-fit.ts` leaves a root out of every table when
 any of these holds:
 
 - every letter of its spelling is read by that letter's English name, in
@@ -182,8 +182,9 @@ Whole-root sampling works as in the bigram, with the state widened to the last
 two pairs. States of the same last pair whose pair before ends in the same
 letter share every level below two pairs, so the backward pass smooths those
 once and adds the two-pair level only for histories the table has.
-Two-sound pairs, the fallback and the trace are as in the bigram. Each draw
-takes one number from `input.rand`.
+Two-sound pairs, the fallback and the trace are as in the bigram, except that
+the [join table](#one-pair-or-two) sets the odds of one pair against two.
+Each draw takes one number from `input.rand`.
 
 ## The root's end
 
@@ -283,6 +284,140 @@ a `c` from the bigram and the control. See
 Letting the chain read the suffix's first letter instead put no `c` there at
 all, and the chain then drew `k` or `ch` where the join would have written
 `ck`: `elempanicking` became `elempaniking` and `macking` became `maching`.
+
+## One pair or two
+
+Where a two-sound pair can spell the next two sounds, as `x` spells /k s/,
+the chain's own odds wrote it far less often than English does. The trigram
+wrote `x` at 52.8% of root-final /k s/ against the dictionary's 81%, at 38%
+inside a root against 80.5%, and at 33.3% of /g z/ before a vowel against
+98.1%. `x k s` is one pair for two sounds, and the histories it backs off
+through rarely saw it. They did see the one-sound /k/ pair, which follows
+those histories before many other sounds. Witten-Bell discounts the unseen
+`x` at every level: `pe` saw /k/ 46 times (*peck*, *pecan*) and `x` never,
+while the dictionary writes `x` after `e` 243 times of 252. So which sound
+comes next leaked into the choice between one pair and two.
+
+### The join table
+
+`fitted-pair-join-v1.json` counts only that choice. For two plain sounds that
+some fitted pair spells as one (`x` for /k s/ and /g z/, `le` for /ə l/, `u`
+for /j u/, 33 in all), each pair that starts at the first sound with the
+second after it is one count: joined when it spells both, split when it spells
+the first alone. The count is keyed by the last letter written before the two
+sounds (`^` at the root's start) and the sound after them: `e C t` before the
+consonant /t/, `a V ɪ` before the vowel /ɪ/, `o $` at the root's end.
+`fitPairJoinTable` in `evaluation/corpus/writer-fit.ts` fits it from the same
+roots as the pair tables. It holds 1,593 contexts (24 KB, 5.8 KB gzipped).
+
+Three choices in the key each answer a fault of the first table, which keyed
+the class of the sound before:
+
+- **The letter before, not the sound.** The choice is between letters, and
+  English writes `x` after a vowel letter. /ɚ/ is a vowel sound written with
+  an `r`, and the dictionary never writes `x` after it (*waterworks*).
+  Keyed by sound, the table wrote `corxated`.
+- **The root's end is its own context at every level.** The pair tables key a
+  root's last sound apart, and so does this one: `n $` is 6 joined of 7
+  (*sphinx*, *lynx*), and inside a root the dictionary never joins after `n`.
+  When the end shared a level with the inside, the end's counts wrote `nx`
+  inside roots (`sunxin`).
+- **A pair only one root holds is not counted.** One root cannot tell a
+  spelling from an accident of the aligner: its `s` for /k s/ in *angst* and
+  `t` for /t w/ in *repertoire* are each in one root. Such a pair's place is
+  counted neither joined nor split, and two sounds that only such pairs spell
+  get no entry. That takes the 48 sequences of the control's table to 33.
+
+`src/core/writers/fitted-pair-joins.ts` smooths the table as the chain smooths
+its levels, with Witten-Bell on the two outcomes:
+P(join | h) = (c(h, joined) + T(h)·P(join | lower)) / (c(h) + T(h)), where
+T(h) is how many of the two outcomes h saw. From the top:
+
+1. the last letter and the sound after;
+2. the last letter and what follows: a vowel, a consonant or the root's end;
+3. the last letter's class (a vowel letter, `n`, another letter, or the
+   root's start) and what follows;
+4. the chain's own chance of one pair at that draw.
+
+At the root's end levels 1 and 2 are the same, so it is counted once. The
+lower levels are sums of the stored one, taken when the writer is built.
+
+A context the table never saw passes the level below it through. So where the
+table has nothing to say, the chain's own odds stand, and those lean to two
+pairs. /k s/ after `n` before a vowel is in no fitted root, and the trigram
+splits it as before. Nothing below the classes pools every context of the two
+sounds: /k s/ joins 80% of the time over all, and a level that said so wrote
+`x` after any consonant the table had not seen.
+
+`n` has its own class because it is the one consonant letter the dictionary
+joins /k s/ after. With the other consonant letters it would lend them its
+`nx`.
+
+### How the trigram uses it
+
+The backward pass is the chain's own. At a draw where a two-sound pair can
+start and both sides have a chance, the forward pass sums the weights of the
+two-sound options. Their share of the total is the chain's own chance of one
+pair, with everything that follows weighed in. The join odds give the chance
+J for that letter and that sound after, and the draw scales the two-sound
+options by J over the chain's share, and the one-sound options by (1 − J)
+over theirs. The share of one pair at that draw is then exactly J. Within
+each side the options keep the chain's proportions, so the chain still chooses
+the letters.
+
+The draw stays an exact sample. The scaled weights add up to what they did
+before, so every sum the backward pass made still holds, and each draw is in
+proportion to the scaled chain's probability of every way to finish the root.
+Where the table saw nothing J is the chain's share, and the draw is the
+chain's, weight for weight. A draw where one side has no chance, because a
+pair would misread, keeps the chain's odds too.
+
+The first version scaled each option's chance before what follows was weighed
+in. What follows then moved the share away from J. After a rare pair the
+chain has seen little, so its chance of the next pair is flat. After the
+common one-sound pair it is sharp, and low for any sound the dictionary
+rarely puts there. So a rare two-sound pair finished better than its odds
+said. The table gave `x` for /k ʃ/ a 3% chance over the sample's 122 places
+and the trigram wrote it at 30 of them (`squaxal`); `t` for /t w/ went from
+0 of 53 to 9 of 51.
+
+Only the trigram reads the table. The bigram and the control are byte-identical,
+and so is `legacy`, the default.
+
+### What it changed
+
+On the 16,000 words the [rule report](#rule-report) samples by default (seeds
+7,604,000 onwards):
+
+| Measure | Before | After | Dictionary |
+| --- | ---: | ---: | ---: |
+| /k s/ or /g z/ after a vowel other than /ɚ/ written `x` | 54.4% | 76.4% | 83.6% |
+| /k s/ or /g z/ after /ɚ/ written `x` | 0 of 23 | 0 of 25 | 0 of 5 |
+| /k s/ after /n/ or /ŋ/ inside a root written `x` | 2 of 60 | 2 of 56 | 0 of 3 |
+| /k s/ at the root's end written `x` | 52.8% | 60.0% | 81.0% |
+| /k s/ inside a root written `x` | 38.0% | 54.4% | 57.8% at the sample's contexts |
+| /g z/ before a vowel written `x` | 33.3% | 69.4% | 98.1% |
+| Roots with an `x` | 1.09% | 1.44% | 2.53% |
+| `x` for /k ʃ/ | 4.5% | 1.8% | 4.8% |
+| `le` or `l` for /ə l/ | 16.5% | 22.3% | 29.3% |
+| `u` for /j u/ | 60.7% | 83.8% | 90.3% |
+
+Three things to know when reading it:
+
+- **The root's end reads low because of where the sample ends its roots.**
+  The trigram now writes `x` there at the dictionary's rate for the letter
+  before: nearly always after `a`, `e` and `o`, about half the time after `i`
+  (15 of 31; the rest are *physics*, *politics*), never after `r`. The sample
+  ends 27 of its 75 such roots after `i` and 10 after `r`; the dictionary, 31
+  and 2 of 121.
+- **/g z/ is thin.** The dictionary writes `x` for it after `e` and once after
+  `u`. Its one /g z/ after `i` is *zigzag*, two pairs, and Witten-Bell gives
+  one root half the weight at its level.
+- **Held-out exact match fell.** On dictionary roots held out by word family,
+  the trigram alone matches 42.33%, and with the table 41.87%. The chain reads
+  more of what was written than the table's key does, and on real words that
+  wins. The table is for the roots the generator makes, whose histories the
+  chain never saw.
 
 ## Config
 

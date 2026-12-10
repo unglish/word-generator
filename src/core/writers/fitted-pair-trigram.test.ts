@@ -14,6 +14,7 @@ import { TraceCollector } from "../trace.js";
 import "./builtin.js";
 import { createFittedPairBigramWriter } from "./fitted-pair-bigram.js";
 import { FITTED_PAIR_BIGRAM_TABLE_VERSION, loadFittedPairBigramTable } from "./fitted-pair-bigram-data.js";
+import type { JoinOdds } from "./fitted-pair-joins.js";
 import { createFittedPairTrigramWriter, FITTED_PAIR_TRIGRAM_WRITER_ID } from "./fitted-pair-trigram.js";
 import { FITTED_PAIR_TRIGRAM_TABLE_VERSION } from "./fitted-pair-trigram-data.js";
 import { fittedPairTrigramConfigFromLanguage } from "./language-adapters.js";
@@ -68,7 +69,7 @@ const syllable = (sounds: string[], stress: Syllable["stress"]): Syllable =>
  * A pair trigram writer on tables counted from `roots`, each a chain of pair
  * keys as the fit writes them, its last sound already end-keyed.
  */
-function toyWriter(roots: string[][], fallback: Record<string, string> = {}): Writer {
+function toyWriter(roots: string[][], fallback: Record<string, string> = {}, joins?: JoinOdds): Writer {
   const source = loadFittedPairBigramTable().source;
   const pairs = ["", ...new Set(roots.flat())];
   const number = (key: string) => pairs.indexOf(key);
@@ -93,7 +94,7 @@ function toyWriter(roots: string[][], fallback: Record<string, string> = {}): Wr
       histories: histories.flatMap((history) => [Math.floor(history / pairs.length), history % pairs.length]),
       follows: histories.map((history) => flat(trigram.get(history)!)),
     },
-    fallback, misread: [],
+    fallback, misread: [], joins,
   });
 }
 
@@ -356,6 +357,66 @@ describe("pair trigram writer (#604 W4)", () => {
     const ks = toyWriter([["a æ", "x k s", "t t+$"], ["a æ", "c k", "s s", "t t+$"], ["a æ", "c k", "s s+$"]]);
     expect(kDraw(ks, [syllable(["æ", "k", "s", "t"], "ˈ")])).toEqual({ c: expect.any(Number), x: expect.any(Number) });
     expect(kDraw(ks, [syllable(["æ", "k", "s"], "ˈ")])).toEqual({ c: 1 });
+  });
+
+  it("takes the share of one pair against two from the join odds, whatever follows, and the letters from the chain (#604 W5)", () => {
+    // x then t was seen; k, s then t never was, so the chain's own odds lean hard to x. The join odds still set
+    // the share of x exactly: what follows each side does not move it.
+    const roots = [["x k s", "t t+$"], ["k k", "s s", "i ɪ+$"], ["c k", "s s", "i ɪ+$"]];
+    const kst = [syllable(["k", "s", "t"], "ˈ")];
+    const fixed = (join: number): JoinOdds => ({ at: () => () => join });
+    expect(kDraw(toyWriter(roots), kst).x).toBeGreaterThan(0.8);
+    for (const join of [0.1, 0.5, 0.9]) {
+      const draw = kDraw(toyWriter(roots, {}, fixed(join)), kst);
+      expect(draw.x).toBeCloseTo(join, 12);
+      // The two one-sound pairs share the rest in the chain's own proportions.
+      const own = kDraw(toyWriter(roots), kst);
+      expect(draw.k / draw.c).toBeCloseTo(own.k / own.c, 9);
+    }
+    // Join odds that return the chain's own chance leave the draw as it was.
+    expect(kDraw(toyWriter(roots, {}, { at: () => (_letter, own) => own }), kst)).toEqual(kDraw(toyWriter(roots), kst));
+    // The whole-root draw follows the weights.
+    const draws = 20_000;
+    expectShare(shares(toyWriter(roots, {}, fixed(0.3)), kst, draws).get("x||t"), 0.3, draws, "x for /k s/");
+  });
+
+  it("reads the join odds with the last letter written, the chain's own chance and the sound after (#604 W5)", () => {
+    const asked: string[] = [];
+    const recording: JoinOdds = {
+      at: (first, second, after) => (letter, own) => {
+        asked.push(`${letter} | ${first} ${second} | ${after ? `${after.sound} ${after.vowel ? "vowel" : "consonant"}` : "$"}`);
+        expect(own).toBeGreaterThan(0);
+        expect(own).toBeLessThan(1);
+        return 0.5;
+      },
+    };
+    const spell = toyWriter([
+      ["ea æ", "x k s", "t t+$"], ["ea æ", "c k", "s s", "t t+$"], ["n n", "ea æ", "x k s+$"], ["x k s", "a æ+$"], ["k k", "s s", "a æ+$"],
+    ], {}, recording);
+    /** One stressed syllable: the sound after is a vowel only when the writer sees it in a nucleus. */
+    const closed = (onset: string[], nucleus: string[], coda: string[]): Syllable[] =>
+      [{ onset: onset.map(phoneme), nucleus: nucleus.map(phoneme), coda: coda.map(phoneme), stress: "ˈ" }];
+    for (const syllables of [closed([], ["æ"], ["k", "s", "t"]), closed(["n"], ["æ"], ["k", "s"]), closed(["k", "s"], ["æ"], [])]) {
+      writeRoot(spell, { syllables, rand: createSeededRng(0) });
+    }
+    // The letter is the last one written, not the sound before: `a` of `ea`, `^` at the root's start.
+    expect(asked).toEqual(["a | k s | t consonant", "a | k s | $", "^ | k s | æ vowel"]);
+  });
+
+  it("draws a root with no two-sound pair as the chain does without join odds (#604 W5)", () => {
+    const config = fittedPairTrigramConfigFromLanguage(englishConfig);
+    // The English config carries join odds for /k s/, so the roots below are drawn with them in place.
+    expect(config.joins?.at("k", "s", undefined)).toBeTypeOf("function");
+    const withJoins = createFittedPairTrigramWriter(config);
+    const without = createFittedPairTrigramWriter({ ...config, joins: undefined });
+    const cat = [syllable(["k", "æ", "t"], "ˈ")];
+    for (let seed = 0; seed < 50; seed++) {
+      const traces = [new TraceCollector(), new TraceCollector()];
+      const spelledWith = writeRoot(withJoins, { syllables: cat, rand: createSeededRng(seed), trace: traces[0] }).written.clean;
+      expect(spelledWith).toBe(writeRoot(without, { syllables: cat, rand: createSeededRng(seed), trace: traces[1] }).written.clean);
+      expect(traces[0].graphemeSelections.map((selection) => selection.weights))
+        .toEqual(traces[1].graphemeSelections.map((selection) => selection.weights));
+    }
   });
 
   it("takes the misread pairs from the language's hard-letter and letter-context rules (#604 W5)", () => {
