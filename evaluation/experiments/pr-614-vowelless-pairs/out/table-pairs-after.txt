@@ -1,0 +1,12 @@
+source	{"rule":"letter-name-and-vowelless-pair-roots-v1","roots":97}	roots 20751
+pair	s z ə	119	exception
+pair	r ɚ	22	exception
+pair	l ə l	14	exception
+pair	r ɚ-$	6	exception
+pair	m ə m-$	5	exception
+pair	m ə m	1	exception
+control-sound	r ɚ	28	exception
+control-seq	s z ə	119	exception
+control-seq	l ə l	14	exception
+control-seq	m ə m	6	exception
+offending 0

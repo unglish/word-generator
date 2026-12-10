@@ -1,0 +1,791 @@
+seed	sounds	before	after	before groups	after groups
+3604137	ɪ n d i: z	indese	indise	i=ɪ n=n d=d e=i: se=z	i=ɪ n=n d=d i=i: se=z
+3604157	ɪ t ɪ dʒ ə f ɚ s t	itigipherst	itigiffirst	i=ɪ t=t i=ɪ g=dʒ i=ə ph=f er=ɚ s=s t=t	i=ɪ t=t i=ɪ g=dʒ i=ə ff=f ir=ɚ s=s t=t
+3604250	k r aɪ t ɚ l	critarl	criturel	c=k r=r i=aɪ t=t ar=ɚ l=l	c=k r=r i=aɪ t=t ure=ɚ l=l
+3604279	r æ b u	rabbw	rabbu	r=r a=æ bb=b w=u	r=r a=æ bb=b u=u
+3604417	d aʊ n r ə	downre	downra	d=d ow=aʊ n=n r=r e=ə	d=d ow=aʊ n=n r=r a=ə
+3604512	ɔ r d ə w ə s t	ordijuest	ordowest	o=ɔ r=r d=d i=ə ju=w e=ə s=s t=t	o=ɔ r=r d=d o=ə w=w e=ə s=s t=t
+3604574	ɪ ʒ ə l	isle	issiol	i=ɪ s=ʒ le=ə+l	i=ɪ ssi=ʒ o=ə l=l
+3604728	ɛ l ɛ n t ɚ ʒ w ə z	elenterrgeoies	elenterrsuas	e=ɛ l=l e=ɛ n=n t=t err=ɚ ge=ʒ oi=w e=ə s=z	e=ɛ l=l e=ɛ n=n t=t err=ɚ s=ʒ u=w a=ə s=z
+3604767	s k w ɪ g m ɑ s	squigmence	squigmoss	s=s q=k u=w i=ɪ g=g me=m n=ɑ ce=s	s=s q=k u=w i=ɪ g=g m=m o=ɑ ss=s
+3604818	l eɪ s r ɛ n	letswren	laceren	le=l t=eɪ s=s wr=r e=ɛ n=n	l=l a=eɪ ce=s r=r e=ɛ n=n
+3604899	d ɪ g eɪ	digt	digae	d=d i=ɪ g=g t=eɪ	d=d i=ɪ g=g ae=eɪ
+3604954	t ɚ ʒ i:	tourgey	tyrgi	t=t our=ɚ ge=ʒ y=i:	t=t yr=ɚ g=ʒ i=i:
+3605020	s ɚ ʒ m ə n	surgeman	sursiman	s=s ur=ɚ ge=ʒ m=m a=ə n=n	s=s ur=ɚ si=ʒ m=m a=ə n=n
+3605031	k ɚ g l ɪ k	courglick	curglick	c=k our=ɚ g=g l=l i=ɪ ck=k	c=k ur=ɚ g=g l=l i=ɪ ck=k
+3605131	f l aɪ d ə l æ t	phleidolat	flydelat	ph=f le=l i=aɪ d=d o=ə l=l a=æ t=t	f=f l=l y=aɪ d=d e=ə l=l a=æ t=t
+3605166	ə dʒ ɚ ʒ ɪ tʃ	adjourgeich	adjourgich	a=ə dj=dʒ our=ɚ ge=ʒ i=ɪ ch=tʃ	a=ə dj=dʒ our=ɚ g=ʒ i=ɪ ch=tʃ
+3605243	f ɪ l eɪ ʒ aɪ z	fileasize	fillaziize	f=f i=ɪ le=l a=eɪ s=ʒ i=aɪ ze=z	f=f i=ɪ ll=l a=eɪ zi=ʒ i=aɪ ze=z
+3605248	s æ n ɛ dʒ	sannedge	sanedge	s=s a=æ nn=n e=ɛ dge=dʒ	s=s a=æ n=n e=ɛ dge=dʒ
+3605251	k l ʌ n r ə	clunre	clunra	c=k l=l u=ʌ n=n r=r e=ə	c=k l=l u=ʌ n=n r=r a=ə
+3605353	f ɪ n ɪ v æ k ə m	finivacum	finevacum	f=f i=ɪ n=n i=ɪ v=v a=æ c=k u=ə m=m	f=f i=ɪ n=n e=ɪ v=v a=æ c=k u=ə m=m
+3605568	ʃ æ k t ɚ f ɪ k	chacterfic	shackterfic	ch=ʃ a=æ c=k t=t er=ɚ f=f i=ɪ c=k	sh=ʃ a=æ ck=k t=t er=ɚ f=f i=ɪ c=k
+3605578	b ɑ r m eɪ	barmet	barme	b=b a=ɑ r=r me=m t=eɪ	b=b a=ɑ r=r m=m e=eɪ
+3605729	ə l ɚ p ɚ n	allerpern	alerpern	a=ə ll=l er=ɚ p=p er=ɚ n=n	a=ə l=l er=ɚ p=p er=ɚ n=n
+3605778	n u p r ə	newpra	noupra	n=n ew=u p=p r=r a=ə	n=n ou=u p=p r=r a=ə
+3605852	p ɚ ʒ w ə	purgeoia	pyrsua	p=p ur=ɚ ge=ʒ oi=w a=ə	p=p yr=ɚ s=ʒ u=w a=ə
+3605878	t r ə s ɚ ʒ ɪ l	trosurgeole	trosursel	t=t r=r o=ə s=s ur=ɚ ge=ʒ o=ɪ le=l	t=t r=r o=ə s=s ur=ɚ s=ʒ e=ɪ l=l
+3605972	r ɑ k i: p	rachype	rockeep	r=r a=ɑ ch=k y=i: pe=p	r=r o=ɑ ck=k ee=i: p=p
+3605995	f ə d v ɛ n d ɚ n	fidvendern	fadvendern	f=f i=ə d=d v=v e=ɛ n=n d=d er=ɚ n=n	f=f a=ə d=d v=v e=ɛ n=n d=d er=ɚ n=n
+3606093	h æ n ɛ k	haneck	halneck	h=h a=æ n=n e=ɛ ck=k	h=h al=æ n=n e=ɛ ck=k
+3606146	d ɪ t ɚ	ditter	detor	d=d i=ɪ tt=t er=ɚ	d=d e=ɪ t=t or=ɚ
+3606169	ɪ n d ə m eɪ k	indemesque	indimach	i=ɪ n=n d=d e=ə me=m s=eɪ que=k	i=ɪ n=n d=d i=ə m=m a=eɪ ch=k
+3606174	m æ f ə n d u s	maphandoose	maphandous	m=m a=æ ph=f a=ə n=n d=d oo=u se=s	m=m a=æ ph=f a=ə n=n d=d ou=u s=s
+3606206	k ɚ m	carm	curm	c=k ar=ɚ m=m	c=k ur=ɚ m=m
+3606252	s i: n ɛ m b ə s	scenembess	scenembus	s=s ce=i: n=n e=ɛ m=m b=b e=ə ss=s	s=s ce=i: n=n e=ɛ m=m b=b u=ə s=s
+3606260	i: m b ɚ l	eambarl	eamburl	ea=i: m=m b=b ar=ɚ l=l	ea=i: m=m b=b ur=ɚ l=l
+3606271	d eɪ n tʃ ə n	dention	dancian	d=d e=eɪ n=n ti=tʃ o=ə n=n	d=d a=eɪ n=n ci=tʃ a=ə n=n
+3606328	s ɛ n ɪ b i: m ə b ɚ tʃ ə	cenibbymabaretcha	cenibbymaburcha	c=s e=ɛ n=n i=ɪ bb=b y=i: m=m a=ə b=b are=ɚ tch=tʃ a=ə	c=s e=ɛ n=n i=ɪ bb=b y=i: m=m a=ə b=b ur=ɚ ch=tʃ a=ə
+3606402	dʒ ɚ ʒ ɚ k	jourzark	jourtiark	j=dʒ our=ɚ z=ʒ ar=ɚ k=k	j=dʒ our=ɚ ti=ʒ ar=ɚ k=k
+3606485	eɪ	t	ay	t=eɪ	ay=eɪ
+3606511	s ɚ ʒ ɚ	surgeur	syrsure	s=s ur=ɚ ge=ʒ ur=ɚ	s=s yr=ɚ s=ʒ ure=ɚ
+3606520	h aɪ l s i: dʒ ɚ	highlsedure	hilsidier	h=h igh=aɪ l=l se=s d=i:+dʒ ure=ɚ	h=h i=aɪ l=l s=s i=i: d=dʒ ier=ɚ
+3606543	s p ɛ n ə l	spental	spenel	s=s p=p e=ɛ n=n t=ə al=l	s=s p=p e=ɛ n=n e=ə l=l
+3606553	ɚ ʒ w ə tʃ	aurgeoiach	arrhsuach	aur=ɚ ge=ʒ oi=w a=ə ch=tʃ	arrh=ɚ s=ʒ u=w a=ə ch=tʃ
+3606752	s ə p i: m eɪ	subpoemeh	subpoemay	s=s ub=ə p=p oe=i: me=m h=eɪ	s=s ub=ə p=p oe=i: m=m ay=eɪ
+3606796	l æ b ɚ n d ə t aɪ	labarendutey	laberndutey	l=l a=æ b=b are=ɚ n=n d=d u=ə te=t y=aɪ	l=l a=æ b=b er=ɚ n=n d=d u=ə te=t y=aɪ
+3606848	b ʊ r i: s t	boureest	bureast	b=b ou=ʊ r=r ee=i: s=s t=t	b=b u=ʊ r=r ea=i: s=s t=t
+3606868	p ɪ ʒ ə l	pisal	pisial	p=p i=ɪ s=ʒ a=ə l=l	p=p i=ɪ si=ʒ a=ə l=l
+3607113	k ə d ɪ l eɪ	cadilay	cadelay	c=k a=ə d=d i=ɪ l=l ay=eɪ	c=k a=ə d=d e=ɪ l=l ay=eɪ
+3607269	ɚ ʒ w ə s	aurgeoius	aursuas	aur=ɚ ge=ʒ oi=w u=ə s=s	aur=ɚ s=ʒ u=w a=ə s=s
+3607420	s ɪ p r u θ	ciprueth	ciprooth	c=s i=ɪ p=p r=r ue=u th=θ	c=s i=ɪ p=p r=r oo=u th=θ
+3607567	t ɪ l i: s ɚ ʒ ɪ ʃ ə n	tillysuregition	tillysurrsition	t=t i=ɪ ll=l y=i: s=s ure=ɚ g=ʒ i=ɪ ti=ʃ o=ə n=n	t=t i=ɪ ll=l y=i: s=s urr=ɚ s=ʒ i=ɪ ti=ʃ o=ə n=n
+3607597	b ɚ ʒ w ɑ b ɚ d	burgeoiabbard	birsuabbard	b=b ur=ɚ ge=ʒ oi=w a=ɑ bb=b ar=ɚ d=d	b=b ir=ɚ s=ʒ u=w a=ɑ bb=b ar=ɚ d=d
+3607643	tʃ ɪ s ə l	chistle	chissile	ch=tʃ i=ɪ s=s t=ə le=l	ch=tʃ i=ɪ ss=s i=ə le=l
+3607680	s u z ɪ l ɪ r	sewsillere	sousillere	s=s ew=u s=z i=ɪ ll=l e=ɪ re=r	s=s ou=u s=z i=ɪ ll=l e=ɪ re=r
+3607697	ɪ m p ɪ z aɪ z	impesize	impesigs	i=ɪ m=m p=p e=ɪ s=z i=aɪ ze=z	i=ɪ m=m p=p e=ɪ s=z ig=aɪ s=z
+3607764	s ɪ k s k ə	sixca	sexca	s=s i=ɪ x=k+s c=k a=ə	s=s e=ɪ x=k+s c=k a=ə
+3607797	s ɚ ʒ eɪ	surget	sursay	s=s ur=ɚ ge=ʒ t=eɪ	s=s ur=ɚ s=ʒ ay=eɪ
+3607848	b ɑ r p l əʊ m	barplome	barploam	b=b a=ɑ r=r p=p l=l o=əʊ me=m	b=b a=ɑ r=r p=p l=l oa=əʊ m=m
+3607886	k æ m n i: θ eɪ	camnethay	camnythay	c=k a=æ m=m n=n e=i: th=θ ay=eɪ	c=k a=æ m=m n=n y=i: th=θ ay=eɪ
+3607924	tʃ ɚ ʒ ɚ	churgeur	chursire	ch=tʃ ur=ɚ ge=ʒ ur=ɚ	ch=tʃ ur=ɚ si=ʒ re=ɚ
+3608154	r ɑ n t ɚ l d	renterled	ranterled	r=r e=ɑ n=n t=t er=ɚ le=l d=d	r=r a=ɑ n=n t=t er=ɚ le=l d=d
+3608179	dʒ ʌ d u	jadew	judue	j=dʒ a=ʌ de=d w=u	j=dʒ u=ʌ d=d ue=u
+3608236	æ t ɚ b eɪ	atorbe	atorbay	a=æ t=t or=ɚ b=b e=eɪ	a=æ t=t or=ɚ b=b ay=eɪ
+3608253	p l æ s	plass	plas	p=p l=l a=æ ss=s	p=p l=l a=æ s=s
+3608256	k ɪ k eɪ	kiquet	chique	k=k i=ɪ que=k t=eɪ	ch=k i=ɪ qu=k e=eɪ
+3608263	k ə l aɪ t	khaleite	khallite	kh=k a=ə le=l i=aɪ te=t	kh=k a=ə ll=l i=aɪ te=t
+3608283	m ɚ ʒ w ə m	murgeoium	myrsuam	m=m ur=ɚ ge=ʒ oi=w u=ə m=m	m=m yr=ɚ s=ʒ u=w a=ə m=m
+3608322	ə z ɚ ʒ ɪ m	azurgeom	azursom	a=ə z=z ur=ɚ ge=ʒ o=ɪ m=m	a=ə z=z ur=ɚ s=ʒ o=ɪ m=m
+3608530	d ɔ r b ɚ ʒ w ə n t	doorburgeoient	doorbarsuant	d=d oo=ɔ r=r b=b ur=ɚ ge=ʒ oi=w e=ə n=n t=t	d=d oo=ɔ r=r b=b ar=ɚ s=ʒ u=w a=ə n=n t=t
+3608584	f ʌ ŋ k s ə l	funksil	funksal	f=f u=ʌ n=ŋ k=k s=s i=ə l=l	f=f u=ʌ n=ŋ k=k s=s a=ə l=l
+3608607	ɪ z ɛ n ə b ɛ ʒ ə l	esenabeasile	esenabeasal	e=ɪ s=z e=ɛ n=n a=ə b=b ea=ɛ s=ʒ i=ə le=l	e=ɪ s=z e=ɛ n=n a=ə b=b ea=ɛ s=ʒ a=ə l=l
+3608619	p æ s ə t ɪ s t ə b ɑ	pacitistabba	pacitistoba	p=p a=æ c=s i=ə t=t i=ɪ s=s t=t a=ə bb=b a=ɑ	p=p a=æ c=s i=ə t=t i=ɪ s=s t=t o=ə b=b a=ɑ
+3608646	dʒ ɚ tʃ ɚ m ə b əʊ	jourchermibo	jourchermebo	j=dʒ our=ɚ ch=tʃ er=ɚ m=m i=ə b=b o=əʊ	j=dʒ our=ɚ ch=tʃ er=ɚ m=m e=ə b=b o=əʊ
+3608672	p əʊ ʃ ə	posha	potia	p=p o=əʊ sh=ʃ a=ə	p=p o=əʊ ti=ʃ a=ə
+3608693	n u s t r ə	newstra	nuistra	n=n ew=u s=s t=t r=r a=ə	n=n ui=u s=s t=t r=r a=ə
+3608754	ɪ l ɪ v eɪ	ellivet	ellive	e=ɪ ll=l i=ɪ ve=v t=eɪ	e=ɪ ll=l i=ɪ v=v e=eɪ
+3608865	m aɪ t ə b l ə n	mitoblan	mitablan	m=m i=aɪ t=t o=ə b=b l=l a=ə n=n	m=m i=aɪ t=t a=ə b=b l=l a=ə n=n
+3608940	ɚ ʒ ə s ə f eɪ t	aersiesaphate	ursiesaphate	aer=ɚ si=ʒ e=ə s=s a=ə ph=f a=eɪ te=t	ur=ɚ si=ʒ e=ə s=s a=ə ph=f a=eɪ te=t
+3608970	æ d əʊ k eɪ	adokeh	adokay	a=æ d=d o=əʊ ke=k h=eɪ	a=æ d=d o=əʊ k=k ay=eɪ
+3609038	b ɚ b eɪ	burbh	burbe	b=b ur=ɚ b=b h=eɪ	b=b ur=ɚ b=b e=eɪ
+3609123	s w eɪ b r i: t	suebreet	suabreet	s=s u=w e=eɪ b=b r=r ee=i: t=t	s=s u=w a=eɪ b=b r=r ee=i: t=t
+3609291	l eɪ	let	lay	le=l t=eɪ	l=l ay=eɪ
+3609363	ʃ æ m ɚ	chamer	shamer	ch=ʃ a=æ m=m er=ɚ	sh=ʃ a=æ m=m er=ɚ
+3609386	r ɛ s u l	wrestool	ressool	wr=r e=ɛ st=s oo=u l=l	r=r e=ɛ ss=s oo=u l=l
+3609391	b ʊ r eɪ ʃ ə n	bouration	buration	b=b ou=ʊ r=r a=eɪ ti=ʃ o=ə n=n	b=b u=ʊ r=r a=eɪ ti=ʃ o=ə n=n
+3609416	ʃ eɪ k s ə l	shakestle	shakesel	sh=ʃ a=eɪ ke=k s=s t=ə le=l	sh=ʃ a=eɪ ke=k s=s e=ə l=l
+3609420	r ɑ n d	rand	ronde	r=r a=ɑ n=n d=d	r=r o=ɑ n=n de=d
+3609445	t ɚ ʒ eɪ b ɪ k ɚ	turgeabiker	tursabiker	t=t ur=ɚ ge=ʒ a=eɪ b=b i=ɪ k=k er=ɚ	t=t ur=ɚ s=ʒ a=eɪ b=b i=ɪ k=k er=ɚ
+3609517	p ɚ ʒ ɚ	purgeur	persire	p=p ur=ɚ ge=ʒ ur=ɚ	p=p er=ɚ si=ʒ re=ɚ
+3609581	ɪ l ə p ʌ n eɪ n	eliponaine	eleponaine	e=ɪ l=l i=ə p=p o=ʌ n=n ai=eɪ ne=n	e=ɪ l=l e=ə p=p o=ʌ n=n ai=eɪ ne=n
+3609668	dʒ ʌ l f ə v	julfive	jalphive	j=dʒ u=ʌ l=l f=f i=ə ve=v	j=dʒ a=ʌ l=l ph=f i=ə ve=v
+3609674	d u ʒ æ k t ə	dewsiacta	dousiacta	d=d ew=u si=ʒ a=æ c=k t=t a=ə	d=d ou=u si=ʒ a=æ c=k t=t a=ə
+3609681	ʃ ɔ l eɪ	scholeh	scholay	sch=ʃ o=ɔ le=l h=eɪ	sch=ʃ o=ɔ l=l ay=eɪ
+3609726	f l ʌ p	phleup	flup	ph=f le=l u=ʌ p=p	f=f l=l u=ʌ p=p
+3609738	d ɪ b ɚ ʒ i: n	dibaregine	dibergine	d=d i=ɪ b=b are=ɚ g=ʒ i=i: ne=n	d=d i=ɪ b=b er=ɚ g=ʒ i=i: ne=n
+3609846	s l ɚ ʒ ə s	slurgeas	slursias	s=s l=l ur=ɚ ge=ʒ a=ə s=s	s=s l=l ur=ɚ si=ʒ a=ə s=s
+3609847	θ ɛ m ɛ t	thement	themet	th=θ e=ɛ me=m n=ɛ t=t	th=θ e=ɛ m=m e=ɛ t=t
+3609925	g ʊ l eɪ b m ɪ n	goulebmine	goulaybmine	g=g ou=ʊ l=l e=eɪ b=b m=m i=ɪ ne=n	g=g ou=ʊ l=l ay=eɪ b=b m=m i=ɪ ne=n
+3609961	p ɚ ʒ w ɚ	purgeoire	persiwer	p=p ur=ɚ ge=ʒ oi=w re=ɚ	p=p er=ɚ si=ʒ w=w er=ɚ
+3610031	ɚ ʒ ɛ s i: s	urgencease	ursiecease	ur=ɚ ge=ʒ n=ɛ c=s ea=i: se=s	ur=ɚ si=ʒ e=ɛ c=s ea=i: se=s
+3610034	v ɪ v ɑ	vivis	vivoi	v=v i=ɪ vi=v s=ɑ	v=v i=ɪ v=v oi=ɑ
+3610087	t ɛ t ɚ m eɪ	teterme	tetermay	t=t e=ɛ t=t er=ɚ m=m e=eɪ	t=t e=ɛ t=t er=ɚ m=m ay=eɪ
+3610178	s u z w i:	sewswi	souswi	s=s ew=u s=z w=w i=i:	s=s ou=u s=z w=w i=i:
+3610181	d ɪ s k s t ɛ n t	disscstent	diskestent	d=d i=ɪ ss=s c=k s=s t=t e=ɛ n=n t=t	d=d i=ɪ s=s ke=k s=s t=t e=ɛ n=n t=t
+3610261	n ɑ l ə dʒ ɚ ʒ æ tʃ aɪ n	nologergeachine	nologersachine	n=n o=ɑ l=l o=ə g=dʒ er=ɚ ge=ʒ a=æ ch=tʃ i=aɪ ne=n	n=n o=ɑ l=l o=ə g=dʒ er=ɚ s=ʒ a=æ ch=tʃ i=aɪ ne=n
+3610430	m ɚ ʒ w ə s	murgeoious	myrsuous	m=m ur=ɚ ge=ʒ oi=w ou=ə s=s	m=m yr=ɚ s=ʒ u=w ou=ə s=s
+3610444	r ɪ n s ə n θ ə s	rinsunthess	wrinsunthess	r=r i=ɪ n=n s=s u=ə n=n th=θ e=ə ss=s	wr=r i=ɪ n=n s=s u=ə n=n th=θ e=ə ss=s
+3610590	s ɪ l ɑ l ɪ k s t ə n z	scillolixtons	scilloliquestens	sc=s i=ɪ ll=l o=ɑ l=l i=ɪ x=k+s t=t o=ə n=n s=z	sc=s i=ɪ ll=l o=ɑ l=l i=ɪ que=k s=s t=t e=ə n=n s=z
+3610634	dʒ ɚ ʒ ɪ l	jourgeole	joursiile	j=dʒ our=ɚ ge=ʒ o=ɪ le=l	j=dʒ our=ɚ si=ʒ i=ɪ le=l
+3610780	b ʊ r ə t r ə	bouratra	buratra	b=b ou=ʊ r=r a=ə t=t r=r a=ə	b=b u=ʊ r=r a=ə t=t r=r a=ə
+3610942	f r æ l h ə l d	fralehald	frallhald	f=f r=r a=æ le=l h=h a=ə l=l d=d	f=f r=r a=æ ll=l h=h a=ə l=l d=d
+3610963	p ɪ n l ə m n ɚ ʒ w ə l	pinlumnourgeoial	pinlumnorrhsual	p=p i=ɪ n=n l=l u=ə m=m n=n our=ɚ ge=ʒ oi=w a=ə l=l	p=p i=ɪ n=n l=l u=ə m=m n=n orrh=ɚ s=ʒ u=w a=ə l=l
+3611124	eɪ d ə m aʊ	edemeow	edomeow	e=eɪ d=d e=ə me=m ow=aʊ	e=eɪ d=d o=ə me=m ow=aʊ
+3611205	f ɔ r k æ k t ɪ l d	forecacteld	forecactyld	f=f o=ɔ re=r c=k a=æ c=k t=t e=ɪ l=l d=d	f=f o=ɔ re=r c=k a=æ c=k t=t y=ɪ l=l d=d
+3611224	t ə n k r ə n v eɪ dʒ ə	tanchronvagia	toncronvagia	t=t a=ə n=n ch=k r=r o=ə n=n v=v a=eɪ gi=dʒ a=ə	t=t o=ə n=n c=k r=r o=ə n=n v=v a=eɪ gi=dʒ a=ə
+3611250	k r aʊ z əʊ	crowso	krauzo	c=k r=r ow=aʊ s=z o=əʊ	k=k r=r au=aʊ z=z o=əʊ
+3611372	r ɪ t w eɪ s t	ritwaist	retwaist	r=r i=ɪ t=t w=w ai=eɪ s=s t=t	r=r e=ɪ t=t w=w ai=eɪ s=s t=t
+3611448	æ l ə p əʊ ʃ ə	allopocia	alloposha	a=æ ll=l o=ə p=p o=əʊ ci=ʃ a=ə	a=æ ll=l o=ə p=p o=əʊ sh=ʃ a=ə
+3611549	eɪ n r ə	anre	anra	a=eɪ n=n r=r e=ə	a=eɪ n=n r=r a=ə
+3611617	k æ g əʊ tʃ	kagoach	chagoach	k=k a=æ g=g oa=əʊ ch=tʃ	ch=k a=æ g=g oa=əʊ ch=tʃ
+3611670	g l əʊ l eɪ z m ə b ə t	gloalasmabet	glowlasmabet	g=g l=l oa=əʊ l=l a=eɪ s=z m=m a=ə b=b e=ə t=t	g=g l=l ow=əʊ l=l a=eɪ s=z m=m a=ə b=b e=ə t=t
+3611851	l ʌ s ə l	lustle	lussle	l=l u=ʌ s=s t=ə le=l	l=l u=ʌ ss=s le=ə+l
+3611938	ə n eɪ d ɚ ʒ w ɚ	anadurgeoiar	anaderegwer	a=ə n=n a=eɪ d=d ur=ɚ ge=ʒ oi=w ar=ɚ	a=ə n=n a=eɪ d=d ere=ɚ g=ʒ w=w er=ɚ
+3611951	d ɛ r eɪ b ə m p	derabemep	derabimep	d=d e=ɛ r=r a=eɪ b=b e=ə me=m p=p	d=d e=ɛ r=r a=eɪ b=b i=ə me=m p=p
+3611961	s ɚ ʒ m i:	surgemy	cersimy	s=s ur=ɚ ge=ʒ m=m y=i:	c=s er=ɚ si=ʒ m=m y=i:
+3611993	k ɚ g eɪ t	courgate	curgate	c=k our=ɚ g=g a=eɪ te=t	c=k ur=ɚ g=g a=eɪ te=t
+3612035	tʃ ɑ r m	charme	charm	ch=tʃ a=ɑ r=r me=m	ch=tʃ a=ɑ r=r m=m
+3612100	k ɑ s ə l ɪ ð i:	costlithy	coselithy	c=k o=ɑ s=s t=ə l=l i=ɪ th=ð y=i:	c=k o=ɑ s=s e=ə l=l i=ɪ th=ð y=i:
+3612107	n æ l eɪ	nallay	nalay	n=n a=æ ll=l ay=eɪ	n=n a=æ l=l ay=eɪ
+3612185	tʃ ʌ d ə m əʊ t ə l	chuddemotul	chuddemotel	ch=tʃ u=ʌ dd=d e=ə m=m o=əʊ t=t u=ə l=l	ch=tʃ u=ʌ dd=d e=ə m=m o=əʊ t=t e=ə l=l
+3612218	b ɚ k eɪ	barquet	barque	b=b ar=ɚ que=k t=eɪ	b=b ar=ɚ qu=k e=eɪ
+3612253	r ɑ n d ɪ k s	rendix	rondix	r=r e=ɑ n=n d=d i=ɪ x=k+s	r=r o=ɑ n=n d=d i=ɪ x=k+s
+3612403	ɑ n s p ɔɪ l	onspoile	enspoile	o=ɑ n=n s=s p=p oi=ɔɪ le=l	e=ɑ n=n s=s p=p oi=ɔɪ le=l
+3612419	ɪ r ə z eɪ h ə s t	irresehest	irresehist	i=ɪ rr=r e=ə s=z e=eɪ h=h e=ə s=s t=t	i=ɪ rr=r e=ə s=z e=eɪ h=h i=ə s=s t=t
+3612702	n aɪ t ɚ k eɪ	nitarquet	nightercay	n=n i=aɪ t=t ar=ɚ que=k t=eɪ	n=n igh=aɪ t=t er=ɚ c=k ay=eɪ
+3612770	s ə l ɪ n m ɚ	salinma	salinmour	s=s a=ə l=l i=ɪ n=n m=m a=ɚ	s=s a=ə l=l i=ɪ n=n m=m our=ɚ
+3612995	b aɪ n f ɑ	binfs	binfaw	b=b i=aɪ n=n f=f s=ɑ	b=b i=aɪ n=n f=f aw=ɑ
+3613073	r ɑ n ɔɪ n t	renoint	ranoint	r=r e=ɑ n=n oi=ɔɪ n=n t=t	r=r a=ɑ n=n oi=ɔɪ n=n t=t
+3613120	b u l g ə	boulega	boolga	b=b ou=u le=l g=g a=ə	b=b oo=u l=l g=g a=ə
+3613138	m æ ʃ t ə	machetta	mashta	m=m a=æ che=ʃ tt=t a=ə	m=m a=æ sh=ʃ t=t a=ə
+3613140	k i: m ə z eɪ s ʌ d ɪ m	keymousasudom	keymizasudom	ke=k y=i: m=m ou=ə s=z a=eɪ s=s u=ʌ d=d o=ɪ m=m	ke=k y=i: m=m i=ə z=z a=eɪ s=s u=ʌ d=d o=ɪ m=m
+3613151	b ʊ r i: l	boureal	bureal	b=b ou=ʊ r=r ea=i: l=l	b=b u=ʊ r=r ea=i: l=l
+3613183	ʃ ʊ l n ə l ɚ	sullnular	sulnular	s=ʃ u=ʊ ll=l n=n u=ə l=l ar=ɚ	s=ʃ u=ʊ l=l n=n u=ə l=l ar=ɚ
+3613226	d u z	dews	dous	d=d ew=u s=z	d=d ou=u s=z
+3613270	ə g i: n d ə n s	agendince	agendence	a=ə g=g e=i: n=n d=d i=ə n=n ce=s	a=ə g=g e=i: n=n d=d e=ə n=n ce=s
+3613299	l aɪ n eɪ	linet	linay	l=l i=aɪ ne=n t=eɪ	l=l i=aɪ n=n ay=eɪ
+3613454	ɚ ʒ w ɪ k	aurgewick	arrhsuick	aur=ɚ ge=ʒ w=w i=ɪ ck=k	arrh=ɚ s=ʒ u=w i=ɪ ck=k
+3613614	b r ʌ ð ə l d	bruthaled	bruthald	b=b r=r u=ʌ th=ð a=ə le=l d=d	b=b r=r u=ʌ th=ð a=ə l=l d=d
+3613690	p ɚ ʒ w ə s ɪ v	purgeoiesive	parsuacive	p=p ur=ɚ ge=ʒ oi=w e=ə s=s i=ɪ ve=v	p=p ar=ɚ s=ʒ u=w a=ə c=s i=ɪ ve=v
+3613756	f ɪ l eɪ p ɚ f æ g eɪ	philayperfagge	philayperfaggay	ph=f i=ɪ l=l ay=eɪ p=p er=ɚ f=f a=æ gg=g e=eɪ	ph=f i=ɪ l=l ay=eɪ p=p er=ɚ f=f a=æ gg=g ay=eɪ
+3613792	b ɚ ʒ eɪ	burgeh	bursiay	b=b ur=ɚ ge=ʒ h=eɪ	b=b ur=ɚ si=ʒ ay=eɪ
+3614057	t u d i: z	tuds	tudeze	t=t u=u d=d s=i:+z	t=t u=u d=d e=i: ze=z
+3614088	k æ ŋ k ɚ ʒ ɪ n	kankargin	kanchregin	k=k a=æ n=ŋ k=k ar=ɚ g=ʒ i=ɪ n=n	k=k a=æ n=ŋ ch=k re=ɚ g=ʒ i=ɪ n=n
+3614089	ʌ l ə b eɪ	ullabh	ullabe	u=ʌ ll=l a=ə b=b h=eɪ	u=ʌ ll=l a=ə b=b e=eɪ
+3614096	d u t	doute	dewt	d=d ou=u te=t	d=d ew=u t=t
+3614219	f ɚ tʃ w ə	furchoia	furtua	f=f ur=ɚ ch=tʃ oi=w a=ə	f=f ur=ɚ t=tʃ u=w a=ə
+3614237	k aʊ n t ɚ ʒ w ɔ r	counterrswar	countoregwar	c=k ou=aʊ n=n t=t err=ɚ s=ʒ w=w a=ɔ r=r	c=k ou=aʊ n=n t=t ore=ɚ g=ʒ w=w a=ɔ r=r
+3614264	p ɪ k s p ə f əʊ	pickspifo	pexpoffo	p=p i=ɪ ck=k s=s p=p i=ə f=f o=əʊ	p=p e=ɪ x=k+s p=p o=ə ff=f o=əʊ
+3614333	k ɔ r ə g ɚ ʒ w ɑ b ɚ	coregurgewobber	coregursiwobber	c=k o=ɔ r=r e=ə g=g ur=ɚ ge=ʒ w=w o=ɑ bb=b er=ɚ	c=k o=ɔ r=r e=ə g=g ur=ɚ si=ʒ w=w o=ɑ bb=b er=ɚ
+3614588	m ɚ ʒ m eɪ	mersimet	mersimee	m=m er=ɚ si=ʒ me=m t=eɪ	m=m er=ɚ si=ʒ me=m e=eɪ
+3614619	s ɑ v ɚ s t	salverst	severst	s=s al=ɑ v=v er=ɚ s=s t=t	s=s e=ɑ v=v er=ɚ s=s t=t
+3614680	l ɪ k eɪ	liquet	lique	l=l i=ɪ que=k t=eɪ	l=l i=ɪ qu=k e=eɪ
+3614697	ɑ m ɪ h ə t ɪ f	omehetiff	omehitiff	o=ɑ m=m e=ɪ h=h e=ə t=t i=ɪ ff=f	o=ɑ m=m e=ɪ h=h i=ə t=t i=ɪ ff=f
+3614767	f æ l ɑ s ɛ v ɪ z ə n	phallosevisin	phalasevisin	ph=f a=æ ll=l o=ɑ s=s e=ɛ v=v i=ɪ s=z i=ə n=n	ph=f a=æ l=l a=ɑ s=s e=ɛ v=v i=ɪ s=z i=ə n=n
+3615167	f l ɛ r u p	phlegroup	flairoup	ph=f le=l g=ɛ r=r ou=u p=p	f=f l=l ai=ɛ r=r ou=u p=p
+3615250	h ɚ ʒ w ɛ n	hurgeoienne	hursiwen	h=h ur=ɚ ge=ʒ oi=w e=ɛ nne=n	h=h ur=ɚ si=ʒ w=w e=ɛ n=n
+3615286	s m i: v eɪ	smivet	smivey	s=s m=m i=i: ve=v t=eɪ	s=s m=m i=i: v=v ey=eɪ
+3615299	p i: h u	peehu	peehue	p=p ee=i: h=h u=u	p=p ee=i: h=h ue=u
+3615345	ɛ t ɚ ʒ əʊ n	eturgeone	eteregone	e=ɛ t=t ur=ɚ ge=ʒ o=əʊ ne=n	e=ɛ t=t ere=ɚ g=ʒ o=əʊ ne=n
+3615393	i:	i	e	i=i:	e=i:
+3615541	d eɪ n j ɚ m ɔ r ə m	deniormaurum	dainiormaurum	d=d e=eɪ n=n i=j or=ɚ m=m au=ɔ r=r u=ə m=m	d=d ai=eɪ n=n i=j or=ɚ m=m au=ɔ r=r u=ə m=m
+3615716	h ɪ d i: z eɪ ʃ æ dʒ ɪ n	hedisacheagen	hedisaceagen	h=h e=ɪ d=d i=i: s=z a=eɪ che=ʃ a=æ g=dʒ e=ɪ n=n	h=h e=ɪ d=d i=i: s=z a=eɪ ce=ʃ a=æ g=dʒ e=ɪ n=n
+3615782	s k ɑ n ɪ l m	sconillm	sconilm	s=s c=k o=ɑ n=n i=ɪ ll=l m=m	s=s c=k o=ɑ n=n i=ɪ l=l m=m
+3615818	r æ m ə m ɛ t m ə d	ramametmed	ramometmed	r=r a=æ m=m a=ə m=m e=ɛ t=t m=m e=ə d=d	r=r a=æ m=m o=ə m=m e=ɛ t=t m=m e=ə d=d
+3615828	n u m eɪ	pneumh	pneume	pne=n u=u m=m h=eɪ	pne=n u=u m=m e=eɪ
+3615882	w ɔ ʒ w ə	whageoia	whagua	wh=w a=ɔ ge=ʒ oi=w a=ə	wh=w a=ɔ g=ʒ u=w a=ə
+3615886	r aɪ l eɪ	rhilet	rhylay	rh=r i=aɪ le=l t=eɪ	rh=r y=aɪ l=l ay=eɪ
+3615925	d ɚ ʒ w ɛ m	durgeoium	dirsuem	d=d ur=ɚ ge=ʒ oi=w u=ɛ m=m	d=d ir=ɚ s=ʒ u=w e=ɛ m=m
+3615933	ə t ɚ p ə k	atterpoch	aterpoch	a=ə tt=t er=ɚ p=p o=ə ch=k	a=ə t=t er=ɚ p=p o=ə ch=k
+3616045	ɛ z æ tʃ ɚ l d	heisaturld	heisaterled	hei=ɛ s=z a=æ t=tʃ ur=ɚ l=l d=d	hei=ɛ s=z a=æ t=tʃ er=ɚ le=l d=d
+3616197	k æ p i: ʒ əʊ t	kappeasoat	chapeasoat	k=k a=æ pp=p ea=i: s=ʒ oa=əʊ t=t	ch=k a=æ p=p ea=i: s=ʒ oa=əʊ t=t
+3616302	r eɪ f t ɑ n h eɪ	raftawnht	raftawnhae	r=r a=eɪ f=f t=t aw=ɑ n=n h=h t=eɪ	r=r a=eɪ f=f t=t aw=ɑ n=n h=h ae=eɪ
+3616315	d əʊ v eɪ	dovet	dove	d=d o=əʊ ve=v t=eɪ	d=d o=əʊ v=v e=eɪ
+3616523	b ə b d eɪ s t	babdayst	babdaist	b=b a=ə b=b d=d ay=eɪ s=s t=t	b=b a=ə b=b d=d ai=eɪ s=s t=t
+3616598	s u z m i: l	sousmeal	sewsmeal	s=s ou=u s=z m=m ea=i: l=l	s=s ew=u s=z m=m ea=i: l=l
+3616606	aʊ b ɚ	hber	owber	h=aʊ b=b er=ɚ	ow=aʊ b=b er=ɚ
+3616628	r æ t w ɑ r	ratoir	ratwar	r=r a=æ t=t oi=w r=ɑ+r	r=r a=æ t=t w=w a=ɑ r=r
+3616693	æ b ɪ n d ɪ l n	abindylln	abindalen	a=æ b=b i=ɪ n=n d=d y=ɪ ll=l n=n	a=æ b=b i=ɪ n=n d=d a=ɪ le=l n=n
+3616756	s ɪ n ɑ r k	sinark	senark	s=s i=ɪ n=n a=ɑ r=r k=k	s=s e=ɪ n=n a=ɑ r=r k=k
+3616815	r ɪ s ɛ t ɚ dʒ ə g eɪ	receterjugh	receterjuge	r=r e=ɪ c=s e=ɛ t=t er=ɚ j=dʒ u=ə g=g h=eɪ	r=r e=ɪ c=s e=ɛ t=t er=ɚ j=dʒ u=ə g=g e=eɪ
+3616933	l əʊ l eɪ	lolet	lollay	l=l o=əʊ le=l t=eɪ	l=l o=əʊ ll=l ay=eɪ
+3617019	s æ g ə s ə l	sagostle	sagosile	s=s a=æ g=g o=ə s=s t=ə le=l	s=s a=æ g=g o=ə s=s i=ə le=l
+3617132	h ɑ g r i: t aɪ z	hogreatis	hogretis	h=h o=ɑ g=g r=r ea=i: t=t i=aɪ s=z	h=h o=ɑ g=g r=r e=i: t=t i=aɪ s=z
+3617205	dʒ ɚ ʒ m ɪ n	jourgemen	jourshmen	j=dʒ our=ɚ ge=ʒ m=m e=ɪ n=n	j=dʒ our=ɚ sh=ʒ m=m e=ɪ n=n
+3617250	k ɪ s h æ f ə n	kicehaphin	kisshaphin	k=k i=ɪ ce=s h=h a=æ ph=f i=ə n=n	k=k i=ɪ ss=s h=h a=æ ph=f i=ə n=n
+3617301	b ʊ r eɪ t	bourate	burate	b=b ou=ʊ r=r a=eɪ te=t	b=b u=ʊ r=r a=eɪ te=t
+3617439	r ɑ d aʊ n d	redound	radound	r=r e=ɑ d=d ou=aʊ n=n d=d	r=r a=ɑ d=d ou=aʊ n=n d=d
+3617583	l æ t w ə n	latoion	latewen	l=l a=æ t=t oi=w o=ə n=n	l=l a=æ t=t ew=w e=ə n=n
+3617604	æ s ʃ ə t	auceshet	anceshet	au=æ ce=s sh=ʃ e=ə t=t	an=æ ce=s sh=ʃ e=ə t=t
+3617728	b ɚ ʒ w ə s t	burgeoiest	burrsuast	b=b ur=ɚ ge=ʒ oi=w e=ə s=s t=t	b=b urr=ɚ s=ʒ u=w a=ə s=s t=t
+3617770	m eɪ ʒ m ɛ tʃ	matimench	matimetch	m=m a=eɪ ti=ʒ me=m n=ɛ ch=tʃ	m=m a=eɪ ti=ʒ m=m e=ɛ tch=tʃ
+3617806	h æ t ɚ d	hatured	hatird	h=h a=æ t=t ure=ɚ d=d	h=h a=æ t=t ir=ɚ d=d
+3617809	ʌ m ə b ə t	omabet	omabut	o=ʌ m=m a=ə b=b e=ə t=t	o=ʌ m=m a=ə b=b u=ə t=t
+3617854	s k æ ʃ ə	scachea	scasha	s=s c=k a=æ che=ʃ a=ə	s=s c=k a=æ sh=ʃ a=ə
+3617855	ə l ɚ ʒ ɑ n	allurgeon	allursion	a=ə ll=l ur=ɚ ge=ʒ o=ɑ n=n	a=ə ll=l ur=ɚ si=ʒ o=ɑ n=n
+3618059	s ɑ	ses	seaw	se=s s=ɑ	se=s aw=ɑ
+3618061	b eɪ t ɪ k eɪ	batikae	batike	b=b a=eɪ t=t i=ɪ k=k ae=eɪ	b=b a=eɪ t=t i=ɪ k=k e=eɪ
+3618082	m æ ʃ ə	machea	mascha	m=m a=æ che=ʃ a=ə	m=m a=æ sch=ʃ a=ə
+3618137	k ʌ m ɚ ʒ w ə s t	comergeoiest	comersiuest	c=k o=ʌ m=m er=ɚ ge=ʒ oi=w e=ə s=s t=t	c=k o=ʌ m=m er=ɚ si=ʒ u=w e=ə s=s t=t
+3618213	v ɪ t ɪ ŋ k s ə l	vitinkstle	vitinccel	v=v i=ɪ t=t i=ɪ n=ŋ k=k s=s t=ə le=l	v=v i=ɪ t=t i=ɪ n=ŋ c=k c=s e=ə l=l
+3618303	p r ɛ m p ɛ n p eɪ	prempenph	prempenpe	p=p r=r e=ɛ m=m p=p e=ɛ n=n p=p h=eɪ	p=p r=r e=ɛ m=m p=p e=ɛ n=n p=p e=eɪ
+3618304	dʒ ɛ z ə k eɪ	gesiquet	gesiccay	g=dʒ e=ɛ s=z i=ə que=k t=eɪ	g=dʒ e=ɛ s=z i=ə cc=k ay=eɪ
+3618414	j u l k eɪ n k ə l	eulcancal	yulecaincal	e=j u=u l=l c=k a=eɪ n=n c=k a=ə l=l	y=j u=u le=l c=k ai=eɪ n=n c=k a=ə l=l
+3618443	p ɚ n ə p æ l f ɛ t	pernipalfet	pernopalfet	p=p er=ɚ n=n i=ə p=p a=æ l=l f=f e=ɛ t=t	p=p er=ɚ n=n o=ə p=p a=æ l=l f=f e=ɛ t=t
+3618467	eɪ f i:	aifee	aphy	ai=eɪ f=f ee=i:	a=eɪ ph=f y=i:
+3618494	b ʊ r aʊ s	bourous	boorous	b=b ou=ʊ r=r ou=aʊ s=s	b=b oo=ʊ r=r ou=aʊ s=s
+3618701	h ɚ ʒ m ə t	hurgemet	hersimut	h=h ur=ɚ ge=ʒ m=m e=ə t=t	h=h er=ɚ si=ʒ m=m u=ə t=t
+3618757	f ɚ l j u	furlew	furrlue	f=f ur=ɚ l=l e=j w=u	f=f urr=ɚ l=l+j ue=u
+3618763	ʃ æ v æ p ə b ɚ p	shavapabarep	shavapabyrp	sh=ʃ a=æ v=v a=æ p=p a=ə b=b are=ɚ p=p	sh=ʃ a=æ v=v a=æ p=p a=ə b=b yr=ɚ p=p
+3618798	ɪ m ɪ s ə l ɪ s ɪ r	emistlicere	emiscelicere	e=ɪ m=m i=ɪ s=s t=ə l=l i=ɪ c=s e=ɪ re=r	e=ɪ m=m i=ɪ s=s ce=ə l=l i=ɪ c=s e=ɪ re=r
+3618824	d eɪ p t i: v ə n	depteaven	daypteaven	d=d e=eɪ p=p t=t ea=i: v=v e=ə n=n	d=d ay=eɪ p=p t=t ea=i: v=v e=ə n=n
+3618966	t ɚ ʒ w i:	turgeoiy	tursiwi	t=t ur=ɚ ge=ʒ oi=w y=i:	t=t ur=ɚ si=ʒ w=w i=i:
+3619134	b ʊ r ɪ ŋ ə t	bouringate	buringate	b=b ou=ʊ r=r i=ɪ ng=ŋ a=ə te=t	b=b u=ʊ r=r i=ɪ ng=ŋ a=ə te=t
+3619187	b ɪ t i: n	bitine	betine	b=b i=ɪ t=t i=i: ne=n	b=b e=ɪ t=t i=i: ne=n
+3619200	ɑ r t eɪ	arthet	artay	a=ɑ r=r the=t t=eɪ	a=ɑ r=r t=t ay=eɪ
+3619218	s æ n d s ə l	sandsule	sandsel	s=s a=æ n=n d=d s=s u=ə le=l	s=s a=æ n=n d=d s=s e=ə l=l
+3619242	m ɪ n k ɚ t i:	mincourtee	mincourte	m=m i=ɪ n=n c=k our=ɚ t=t ee=i:	m=m i=ɪ n=n c=k our=ɚ t=t e=i:
+3619381	ɑ r m t ɪ dʒ	aurmetige	armptige	au=ɑ r=r me=m t=t i=ɪ ge=dʒ	a=ɑ r=r m=m pt=t i=ɪ ge=dʒ
+3619621	p r ɪ k h ɚ	prickhor	prickher	p=p r=r i=ɪ ck=k h=h or=ɚ	p=p r=r i=ɪ ck=k h=h er=ɚ
+3619647	æ k s ə n ɪ g m ɛ t r ʌ g	accinigmentrug	accinigmetrug	a=æ c=k c=s i=ə n=n i=ɪ g=g me=m n=ɛ t=t r=r u=ʌ g=g	a=æ c=k c=s i=ə n=n i=ɪ g=g m=m e=ɛ t=t r=r u=ʌ g=g
+3619667	d ɪ n ɚ n	dinnern	denern	d=d i=ɪ nn=n er=ɚ n=n	d=d e=ɪ n=n er=ɚ n=n
+3619702	k u l g ə n t	choolgant	koolgant	ch=k oo=u l=l g=g a=ə n=n t=t	k=k oo=u l=l g=g a=ə n=n t=t
+3619963	ʃ ə l m u	shalemoue	shalmoue	sh=ʃ a=ə le=l m=m oue=u	sh=ʃ a=ə l=l m=m oue=u
+3619990	b ʊ r ə n ə dʒ ɪ n t	bouranogent	buranogent	b=b ou=ʊ r=r a=ə n=n o=ə g=dʒ e=ɪ n=n t=t	b=b u=ʊ r=r a=ə n=n o=ə g=dʒ e=ɪ n=n t=t
+3620062	k ə s t r eɪ t	chostrate	chastrate	ch=k o=ə s=s t=t r=r a=eɪ te=t	ch=k a=ə s=s t=t r=r a=eɪ te=t
+3620063	ɚ ʒ eɪ d ɪ t ə l	ursadetal	arrsadetal	ur=ɚ s=ʒ a=eɪ d=d e=ɪ t=t a=ə l=l	arr=ɚ s=ʒ a=eɪ d=d e=ɪ t=t a=ə l=l
+3620109	k l ɛ tʃ ə	cletcha	clecha	c=k l=l e=ɛ tch=tʃ a=ə	c=k l=l e=ɛ ch=tʃ a=ə
+3620150	w ɚ ʒ ɪ ʃ	whirgeish	whirgish	wh=w ir=ɚ ge=ʒ i=ɪ sh=ʃ	wh=w ir=ɚ g=ʒ i=ɪ sh=ʃ
+3620213	p ɚ k ʃ ə l	perctial	perkshel	p=p er=ɚ c=k ti=ʃ a=ə l=l	p=p er=ɚ k=k sh=ʃ e=ə l=l
+3620372	p ɚ ʒ m ə	purgema	persima	p=p ur=ɚ ge=ʒ m=m a=ə	p=p er=ɚ si=ʒ m=m a=ə
+3620376	ə n d ɪ s ə l	undistle	undissile	u=ə n=n d=d i=ɪ s=s t=ə le=l	u=ə n=n d=d i=ɪ ss=s i=ə le=l
+3620392	b i: d ɚ t ɪ d ə n	beadertidden	beadertiden	b=b ea=i: d=d er=ɚ t=t i=ɪ dd=d e=ə n=n	b=b ea=i: d=d er=ɚ t=t i=ɪ d=d e=ə n=n
+3620438	v ɚ b ɚ p	verbarep	verboarp	v=v er=ɚ b=b are=ɚ p=p	v=v er=ɚ b=b oar=ɚ p=p
+3620446	æ ŋ ɪ l d	anald	aneld	a=æ n=ŋ a=ɪ l=l d=d	a=æ n=ŋ e=ɪ l=l d=d
+3620835	m ə n j u	miniew	moniew	m=m i=ə n=n i=j ew=u	m=m o=ə n=n i=j ew=u
+3620926	ɛ k m ɚ l eɪ	echmerlay	echmorlay	e=ɛ ch=k m=m er=ɚ l=l ay=eɪ	e=ɛ ch=k m=m or=ɚ l=l ay=eɪ
+3620958	f l ɛ l i: n	phlegline	fleline	ph=f le=l g=ɛ l=l i=i: ne=n	f=f l=l e=ɛ l=l i=i: ne=n
+3621096	k ɑ l ɪ l ɛ t ə p æ k ɚ	colleletipacker	colleletopacker	c=k o=ɑ ll=l e=ɪ l=l e=ɛ t=t i=ə p=p a=æ ck=k er=ɚ	c=k o=ɑ ll=l e=ɪ l=l e=ɛ t=t o=ə p=p a=æ ck=k er=ɚ
+3621128	dʒ ɚ ʒ w ə	jourgeoia	gersiua	j=dʒ our=ɚ ge=ʒ oi=w a=ə	g=dʒ er=ɚ si=ʒ u=w a=ə
+3621179	m ʌ n eɪ ʒ m ɑ t	monatiment	monasimot	m=m o=ʌ n=n a=eɪ ti=ʒ me=m n=ɑ t=t	m=m o=ʌ n=n a=eɪ si=ʒ m=m o=ɑ t=t
+3621222	m ɑ s i: s	mences	moses	me=m n=ɑ c=s e=i: s=s	m=m o=ɑ s=s e=i: s=s
+3621354	ɛ k æ l eɪ	echalet	ecallay	e=ɛ ch=k a=æ le=l t=eɪ	e=ɛ c=k a=æ ll=l ay=eɪ
+3621476	ɪ ŋ k ə m eɪ	inkancmh	incomme	i=ɪ n=ŋ k=k a=ə ncm=m h=eɪ	i=ɪ n=ŋ c=k o=ə mm=m e=eɪ
+3621578	r æ ʃ eɪ	rachet	rashay	r=r a=æ che=ʃ t=eɪ	r=r a=æ sh=ʃ ay=eɪ
+3621672	b ʊ r i: d ə n t	bouredent	buredent	b=b ou=ʊ r=r e=i: d=d e=ə n=n t=t	b=b u=ʊ r=r e=i: d=d e=ə n=n t=t
+3621690	n u t ɚ ʒ ə l	neutaursial	neuterrsial	ne=n u=u t=t aur=ɚ si=ʒ a=ə l=l	ne=n u=u t=t err=ɚ si=ʒ a=ə l=l
+3621777	w ɑ k t ɑ r aɪ z	woctarize	wocktarize	w=w o=ɑ c=k t=t a=ɑ r=r i=aɪ ze=z	w=w o=ɑ ck=k t=t a=ɑ r=r i=aɪ ze=z
+3621935	b ɪ k m ɚ	bickma	bickmour	b=b i=ɪ ck=k m=m a=ɚ	b=b i=ɪ ck=k m=m our=ɚ
+3621946	s ɚ l eɪ	serlay	surlay	s=s er=ɚ l=l ay=eɪ	s=s ur=ɚ l=l ay=eɪ
+3621962	b ʊ s aɪ p tʃ ə m	bouseiptum	bosciptum	b=b ou=ʊ se=s i=aɪ p=p t=tʃ u=ə m=m	b=b o=ʊ s=s ci=aɪ p=p t=tʃ u=ə m=m
+3621970	k ɜ n s ʃ ɪ k	khenceshick	queenceshick	kh=k e=ɜ n=n ce=s sh=ʃ i=ɪ ck=k	que=k e=ɜ n=n ce=s sh=ʃ i=ɪ ck=k
+3621978	m æ m b ɚ l	mambarel	mambourl	m=m a=æ m=m b=b are=ɚ l=l	m=m a=æ m=m b=b our=ɚ l=l
+3622086	eɪ n u p ɛ h æ p	enouepehap	annupehap	e=eɪ n=n oue=u p=p e=ɛ h=h a=æ p=p	a=eɪ nn=n u=u p=p e=ɛ h=h a=æ p=p
+3622162	z ə p ɚ ʒ w ə l	zipurgeoial	ziparsual	z=z i=ə p=p ur=ɚ ge=ʒ oi=w a=ə l=l	z=z i=ə p=p ar=ɚ s=ʒ u=w a=ə l=l
+3622189	s ɑ s t ɔ b ɚ p	sastabarep	sastaberrp	s=s a=ɑ s=s t=t a=ɔ b=b are=ɚ p=p	s=s a=ɑ s=s t=t a=ɔ b=b err=ɚ p=p
+3622213	t aɪ k eɪ	tikeay	tychay	t=t i=aɪ ke=k ay=eɪ	t=t y=aɪ ch=k ay=eɪ
+3622292	ʌ b ɚ s t i:	aborsetty	abersty	a=ʌ b=b or=ɚ se=s tt=t y=i:	a=ʌ b=b er=ɚ s=s t=t y=i:
+3622473	f l aɪ f aɪ d	flypheid	flypheyed	f=f l=l y=aɪ ph=f ei=aɪ d=d	f=f l=l y=aɪ ph=f eye=aɪ d=d
+3622636	r ɑ l	rel	ral	r=r e=ɑ l=l	r=r a=ɑ l=l
+3622676	t ɚ ʒ m ɪ l	turgemil	tursimil	t=t ur=ɚ ge=ʒ m=m i=ɪ l=l	t=t ur=ɚ si=ʒ m=m i=ɪ l=l
+3622834	j u m əʊ n ə n s	umonence	umonance	u=j+u m=m o=əʊ n=n e=ə n=n ce=s	u=j+u m=m o=əʊ n=n a=ə n=n ce=s
+3622848	ʃ ʌ ŋ g eɪ	shunge	shungay	sh=ʃ u=ʌ n=ŋ g=g e=eɪ	sh=ʃ u=ʌ n=ŋ g=g ay=eɪ
+3622862	s u l n əʊ l	soulennole	sulennole	s=s ou=u le=l nn=n o=əʊ le=l	s=s u=u le=l nn=n o=əʊ le=l
+3622865	f l ɜ p ɑ b m ɪ k	phleepotbmic	flepotbmic	ph=f le=l e=ɜ p=p ot=ɑ b=b m=m i=ɪ c=k	f=f l=l e=ɜ p=p ot=ɑ b=b m=m i=ɪ c=k
+3623044	k æ k t ɪ l d	cactilld	cactild	c=k a=æ c=k t=t i=ɪ ll=l d=d	c=k a=æ c=k t=t i=ɪ l=l d=d
+3623164	p r ɛ s ə l	precile	pressel	p=p r=r e=ɛ c=s i=ə le=l	p=p r=r e=ɛ ss=s e=ə l=l
+3623519	k æ ŋ k ə l ə n	cankaleon	cankalean	c=k a=æ n=ŋ k=k a=ə le=l o=ə n=n	c=k a=æ n=ŋ k=k a=ə le=l a=ə n=n
+3623530	p l æ n t ə s t ɪ l d	plantestild	plantistild	p=p l=l a=æ n=n t=t e=ə s=s t=t i=ɪ l=l d=d	p=p l=l a=æ n=n t=t i=ə s=s t=t i=ɪ l=l d=d
+3623660	æ n eɪ	annay	anay	a=æ nn=n ay=eɪ	a=æ n=n ay=eɪ
+3623776	m ɪ n d i: z	minds	mindease	m=m i=ɪ n=n d=d s=i:+z	m=m i=ɪ n=n d=d ea=i: se=z
+3623859	ə t eɪ l eɪ	attaileh	attailay	a=ə tt=t ai=eɪ le=l h=eɪ	a=ə tt=t ai=eɪ l=l ay=eɪ
+3623964	dʒ u s t ə n	jewsten	jousten	j=dʒ ew=u s=s t=t e=ə n=n	j=dʒ ou=u s=s t=t e=ə n=n
+3623975	g ɑ m æ t ɚ	gommatar	gommator	g=g o=ɑ mm=m a=æ t=t ar=ɚ	g=g o=ɑ mm=m a=æ t=t or=ɚ
+3624037	f l i: b ɚ ʒ ɔ g	fleebaregog	fleeborshog	f=f l=l ee=i: b=b are=ɚ g=ʒ o=ɔ g=g	f=f l=l ee=i: b=b or=ɚ sh=ʒ o=ɔ g=g
+3624045	t u r w ɪ ʃ	tourewish	torewish	t=t ou=u r=r ew=w i=ɪ sh=ʃ	t=t o=u r=r ew=w i=ɪ sh=ʃ
+3624072	s ɚ ʒ eɪ s ɪ ŋ	syrshasing	cirrhzasing	s=s yr=ɚ sh=ʒ a=eɪ s=s i=ɪ ng=ŋ	c=s irrh=ɚ z=ʒ a=eɪ s=s i=ɪ ng=ŋ
+3624100	r ɑ z ɛ k t	resect	rosect	r=r e=ɑ s=z e=ɛ c=k t=t	r=r o=ɑ s=z e=ɛ c=k t=t
+3624262	t ɑ s ə l d ɪ t ə t	toseldetit	tosildetit	t=t o=ɑ s=s e=ə l=l d=d e=ɪ t=t i=ə t=t	t=t o=ɑ s=s i=ə l=l d=d e=ɪ t=t i=ə t=t
+3624326	s ɚ ʒ m i:	surgemy	sursimy	s=s ur=ɚ ge=ʒ m=m y=i:	s=s ur=ɚ si=ʒ m=m y=i:
+3624377	k ə s ɚ l	casurl	cosurl	c=k a=ə s=s ur=ɚ l=l	c=k o=ə s=s ur=ɚ l=l
+3624509	r ɑ n t ɚ dʒ ɪ s ə l	renturgistle	rontergisel	r=r e=ɑ n=n t=t ur=ɚ g=dʒ i=ɪ s=s t=ə le=l	r=r o=ɑ n=n t=t er=ɚ g=dʒ i=ɪ s=s e=ə l=l
+3624527	eɪ n u b ɚ tʃ ɪ n	enoueburcheon	anubercheon	e=eɪ n=n oue=u b=b ur=ɚ ch=tʃ eo=ɪ n=n	a=eɪ n=n u=u b=b er=ɚ ch=tʃ eo=ɪ n=n
+3624692	m eɪ ʃ eɪ	maychet	maesay	m=m ay=eɪ che=ʃ t=eɪ	m=m ae=eɪ s=ʃ ay=eɪ
+3624799	s æ ʃ k ɛ m	sachequem	sashkem	s=s a=æ che=ʃ qu=k e=ɛ m=m	s=s a=æ sh=ʃ k=k e=ɛ m=m
+3624895	g r eɪ d ɚ ʒ w ə l ə t	gradorgeoialet	gradorsualet	g=g r=r a=eɪ d=d or=ɚ ge=ʒ oi=w a=ə l=l e=ə t=t	g=g r=r a=eɪ d=d or=ɚ s=ʒ u=w a=ə l=l e=ə t=t
+3624933	b ɚ m əʊ	burmeo	bormo	b=b ur=ɚ me=m o=əʊ	b=b or=ɚ m=m o=əʊ
+3625031	f l æ n dʒ ə f eɪ	flanjuffeh	flangephay	f=f l=l a=æ n=n j=dʒ u=ə ffe=f h=eɪ	f=f l=l a=æ n=n g=dʒ e=ə ph=f ay=eɪ
+3625116	ɪ l əʊ n t r ə l eɪ	illontrulay	illontrelay	i=ɪ ll=l o=əʊ n=n t=t r=r u=ə l=l ay=eɪ	i=ɪ ll=l o=əʊ n=n t=t r=r e=ə l=l ay=eɪ
+3625145	ɛ v ə k ɑ l ə p ə s	evocolopose	evocolipass	e=ɛ v=v o=ə c=k o=ɑ l=l o=ə p=p o=ə se=s	e=ɛ v=v o=ə c=k o=ɑ l=l i=ə p=p a=ə ss=s
+3625167	p ɚ v ə m ə l j u	pervimalew	pervimalue	p=p er=ɚ v=v i=ə m=m a=ə l=l e=j w=u	p=p er=ɚ v=v i=ə m=m a=ə l=l+j ue=u
+3625186	d aɪ m eɪ	dimet	diame	d=d i=aɪ me=m t=eɪ	d=d ia=aɪ m=m e=eɪ
+3625293	p ɚ ʒ w aɪ	purgeoiie	persiwhy	p=p ur=ɚ ge=ʒ oi=w ie=aɪ	p=p er=ɚ si=ʒ wh=w y=aɪ
+3625326	k ʌ m ɛ ʃ	comensh	comesh	c=k o=ʌ me=m n=ɛ sh=ʃ	c=k o=ʌ m=m e=ɛ sh=ʃ
+3625460	k ʌ l t ɚ k eɪ dʒ w ə	cultercageoia	cultercagewa	c=k u=ʌ l=l t=t er=ɚ c=k a=eɪ ge=dʒ oi=w a=ə	c=k u=ʌ l=l t=t er=ɚ c=k a=eɪ ge=dʒ w=w a=ə
+3625593	b r i: h ə s t	breehest	breehist	b=b r=r ee=i: h=h e=ə s=s t=t	b=b r=r ee=i: h=h i=ə s=s t=t
+3625704	d æ s t s m ə n	dastesman	dastsman	d=d a=æ s=s te=t s=s m=m a=ə n=n	d=d a=æ s=s t=t s=s m=m a=ə n=n
+3625830	m ɪ f eɪ	miffet	miffeae	m=m i=ɪ ffe=f t=eɪ	m=m i=ɪ ffe=f ae=eɪ
+3625855	s aɪ f t ə t	sifetate	sifetot	s=s i=aɪ fe=f t=t a=ə te=t	s=s i=aɪ fe=f t=t o=ə t=t
+3625866	w i: n v ɑ r d	weenvard	wienvard	w=w ee=i: n=n v=v a=ɑ r=r d=d	w=w ie=i: n=n v=v a=ɑ r=r d=d
+3626167	æ l ɔ f ɚ ʒ ɪ k ʌ m	alofursickum	alofursiickum	a=æ l=l o=ɔ f=f ur=ɚ s=ʒ i=ɪ ck=k u=ʌ m=m	a=æ l=l o=ɔ f=f ur=ɚ si=ʒ i=ɪ ck=k u=ʌ m=m
+3626249	ɛ n d i: z	endes	endise	e=ɛ n=n d=d e=i: s=z	e=ɛ n=n d=d i=i: se=z
+3626279	s ɚ ʒ m i: k	surgemic	sursimic	s=s ur=ɚ ge=ʒ m=m i=i: c=k	s=s ur=ɚ si=ʒ m=m i=i: c=k
+3626288	k ɑ tʃ ə l f	katchalef	cauchelef	k=k a=ɑ tch=tʃ a=ə le=l f=f	c=k au=ɑ ch=tʃ e=ə le=l f=f
+3626297	b ʌ l j u	bulew	bulue	b=b u=ʌ l=l e=j w=u	b=b u=ʌ l=l+j ue=u
+3626320	s æ l eɪ	salet	sallay	s=s a=æ le=l t=eɪ	s=s a=æ ll=l ay=eɪ
+3626322	p ɛ d i: z	peds	pedies	p=p e=ɛ d=d s=i:+z	p=p e=ɛ d=d ie=i: s=z
+3626333	g l aɪ l ɚ b	glylurb	glilerb	g=g l=l y=aɪ l=l ur=ɚ b=b	g=g l=l i=aɪ l=l er=ɚ b=b
+3626366	k æ n v ɛ p ɚ ʒ w ə s	canvepeargeoious	canvepresuous	c=k a=æ n=n v=v e=ɛ p=p ear=ɚ ge=ʒ oi=w ou=ə s=s	c=k a=æ n=n v=v e=ɛ p=p re=ɚ s=ʒ u=w ou=ə s=s
+3626459	ə n ɪ t əʊ	unetoe	uneteau	u=ə n=n e=ɪ t=t oe=əʊ	u=ə n=n e=ɪ t=t eau=əʊ
+3626490	p əʊ m p eɪ	pomepe	pomepay	p=p o=əʊ me=m p=p e=eɪ	p=p o=əʊ me=m p=p ay=eɪ
+3626530	k æ d h eɪ	cadhe	cadhay	c=k a=æ d=d h=h e=eɪ	c=k a=æ d=d h=h ay=eɪ
+3626547	k aʊ z ɑ	chauza	kaoha	ch=k au=aʊ z=z a=ɑ	k=k ao=aʊ h=z a=ɑ
+3626559	d ɔ	deaw	daw	de=d aw=ɔ	d=d aw=ɔ
+3626578	æ b ɚ ʒ i:	abaregee	abyrgi	a=æ b=b are=ɚ g=ʒ ee=i:	a=æ b=b yr=ɚ g=ʒ i=i:
+3626604	h æ tʃ u	hachew	hatue	h=h a=æ che=tʃ w=u	h=h a=æ t=tʃ ue=u
+3626609	h ɚ ʒ ɪ n	hurgeon	hursin	h=h ur=ɚ ge=ʒ o=ɪ n=n	h=h ur=ɚ s=ʒ i=ɪ n=n
+3626679	s ɚ ʒ m æ s	surgemass	sersimass	s=s ur=ɚ ge=ʒ m=m a=æ ss=s	s=s er=ɚ si=ʒ m=m a=æ ss=s
+3626734	s əʊ g eɪ	sogay	soagay	s=s o=əʊ g=g ay=eɪ	s=s oa=əʊ g=g ay=eɪ
+3626740	p r ɪ ʒ m ə n	pregman	pregmon	p=p r=r e=ɪ g=ʒ m=m a=ə n=n	p=p r=r e=ɪ g=ʒ m=m o=ə n=n
+3626838	g ɑ n s b əʊ m	gonsboum	gonsboam	g=g o=ɑ n=n s=s b=b ou=əʊ m=m	g=g o=ɑ n=n s=s b=b oa=əʊ m=m
+3627000	m ʌ l d i: z	mullds	mulldies	m=m u=ʌ ll=l d=d s=i:+z	m=m u=ʌ ll=l d=d ie=i: s=z
+3627087	p r eɪ t ɚ n	prettern	pretern	p=p r=r e=eɪ tt=t er=ɚ n=n	p=p r=r e=eɪ t=t er=ɚ n=n
+3627123	ɛ s ɪ r ə m i: k ə k ɑ k	esearamicacok	esceramicacok	e=ɛ s=s ea=ɪ r=r a=ə m=m i=i: c=k a=ə c=k o=ɑ k=k	e=ɛ s=s ce=ɪ r=r a=ə m=m i=i: c=k a=ə c=k o=ɑ k=k
+3627129	b ʊ r ə k eɪ t	bouricate	buricate	b=b ou=ʊ r=r i=ə c=k a=eɪ te=t	b=b u=ʊ r=r i=ə c=k a=eɪ te=t
+3627276	n æ t ʌ l ə n t ɛ d u	natolanteddu	natolanteddue	n=n a=æ t=t o=ʌ l=l a=ə n=n t=t e=ɛ dd=d u=u	n=n a=æ t=t o=ʌ l=l a=ə n=n t=t e=ɛ dd=d ue=u
+3627305	f l ɪ m əʊ l ə t ə b əʊ l d	flimolitabouled	flimolitabould	f=f l=l i=ɪ m=m o=əʊ l=l i=ə t=t a=ə b=b ou=əʊ le=l d=d	f=f l=l i=ɪ m=m o=əʊ l=l i=ə t=t a=ə b=b ou=əʊ l=l d=d
+3627325	t aɪ d u	tidew	tidue	t=t i=aɪ de=d w=u	t=t i=aɪ d=d ue=u
+3627343	h ɪ s i: v ɔɪ l ə	hycevoila	hyseavoila	h=h y=ɪ c=s e=i: v=v oi=ɔɪ l=l a=ə	h=h y=ɪ s=s ea=i: v=v oi=ɔɪ l=l a=ə
+3627391	æ g m aʊ	agmeow	agmow	a=æ g=g me=m ow=aʊ	a=æ g=g m=m ow=aʊ
+3627417	s ɚ s t r ə p ɔ r t	serstriport	serstroport	s=s er=ɚ s=s t=t r=r i=ə p=p o=ɔ r=r t=t	s=s er=ɚ s=s t=t r=r o=ə p=p o=ɔ r=r t=t
+3627424	k l ɛ r ɪ n ɪ s t	clarenist	clarinist	c=k l=l a=ɛ r=r e=ɪ n=n i=ɪ s=s t=t	c=k l=l a=ɛ r=r i=ɪ n=n i=ɪ s=s t=t
+3627425	h æ l eɪ	haleh	halay	h=h a=æ le=l h=eɪ	h=h a=æ l=l ay=eɪ
+3627504	ɪ s ɪ m ə s æ t w ɔ r	isimisatewour	isimisatwar	i=ɪ s=s i=ɪ m=m i=ə s=s a=æ t=t ew=w ou=ɔ r=r	i=ɪ s=s i=ɪ m=m i=ə s=s a=æ t=t w=w a=ɔ r=r
+3627511	p l eɪ k eɪ	plakeh	plakay	p=p l=l a=eɪ ke=k h=eɪ	p=p l=l a=eɪ k=k ay=eɪ
+3627575	s p l i: p eɪ	spleapt	spleapae	s=s p=p l=l ea=i: p=p t=eɪ	s=s p=p l=l ea=i: p=p ae=eɪ
+3627718	b r i: t i: k	britique	bretique	b=b r=r i=i: t=t i=i: que=k	b=b r=r e=i: t=t i=i: que=k
+3627749	g ɪ k eɪ l j u	gicalew	gicailue	g=g i=ɪ c=k a=eɪ l=l e=j w=u	g=g i=ɪ c=k ai=eɪ l=l+j ue=u
+3627805	ɑ n d aɪ v	endive	andive	e=ɑ n=n d=d i=aɪ ve=v	a=ɑ n=n d=d i=aɪ ve=v
+3627870	k eɪ g ʊ r	kaygoor	kaygour	k=k ay=eɪ g=g oo=ʊ r=r	k=k ay=eɪ g=g ou=ʊ r=r
+3627893	k ə b r i: j ə n t	cabryient	kabbrieient	c=k a=ə b=b r=r y=i: i=j e=ə n=n t=t	k=k a=ə bb=b r=r ie=i: i=j e=ə n=n t=t
+3627931	k ɚ ʒ w ə d	courgeoied	colosuid	c=k our=ɚ ge=ʒ oi=w e=ə d=d	c=k olo=ɚ s=ʒ u=w i=ə d=d
+3627989	k ɔ b r ə n	caubron	caubran	c=k au=ɔ b=b r=r o=ə n=n	c=k au=ɔ b=b r=r a=ə n=n
+3627998	s æ ʃ u l v eɪ k	sachulvak	sashoelvak	s=s a=æ ch=ʃ u=u l=l v=v a=eɪ k=k	s=s a=æ sh=ʃ oe=u l=l v=v a=eɪ k=k
+3628058	dʒ ɚ g l ə v ɚ ʃ ə	jerglivortia	gerglivortia	j=dʒ er=ɚ g=g l=l i=ə v=v or=ɚ ti=ʃ a=ə	g=dʒ er=ɚ g=g l=l i=ə v=v or=ɚ ti=ʃ a=ə
+3628066	b ʊ r ɪ l t	bourylt	burylt	b=b ou=ʊ r=r y=ɪ l=l t=t	b=b u=ʊ r=r y=ɪ l=l t=t
+3628102	n u j u	neuew	nouu	ne=n u=u e=j w=u	n=n ou=u u=j+u
+3628112	ɚ t ʊ r ə l	hertural	hertoural	her=ɚ t=t u=ʊ r=r a=ə l=l	her=ɚ t=t ou=ʊ r=r a=ə l=l
+3628126	p l ʌ v u	plovew	ploveo	p=p l=l o=ʌ ve=v w=u	p=p l=l o=ʌ ve=v o=u
+3628181	g æ ʃ ə	gacha	gacia	g=g a=æ ch=ʃ a=ə	g=g a=æ ci=ʃ a=ə
+3628317	p ɚ ʒ m ɪ θ	purgemeth	persimeth	p=p ur=ɚ ge=ʒ m=m e=ɪ th=θ	p=p er=ɚ si=ʒ m=m e=ɪ th=θ
+3628320	ɚ g ə b ɚ v ə	ergiberva	ergeburva	er=ɚ g=g i=ə b=b er=ɚ v=v a=ə	er=ɚ g=g e=ə b=b ur=ɚ v=v a=ə
+3628323	f ɪ l ɚ ʒ w ʊ l f ə n	fillurgewolphan	filoregwolphan	f=f i=ɪ ll=l ur=ɚ ge=ʒ w=w o=ʊ l=l ph=f a=ə n=n	f=f i=ɪ l=l ore=ɚ g=ʒ w=w o=ʊ l=l ph=f a=ə n=n
+3628364	p ɚ ʒ i: t	purgeit	purset	p=p ur=ɚ ge=ʒ i=i: t=t	p=p ur=ɚ s=ʒ e=i: t=t
+3628450	s əʊ k eɪ h ə	souquetha	sowcaha	s=s ou=əʊ que=k t=eɪ h=h a=ə	s=s ow=əʊ c=k a=eɪ h=h a=ə
+3628513	k l æ ŋ eɪ	clankae	clanke	c=k l=l a=æ nk=ŋ ae=eɪ	c=k l=l a=æ nk=ŋ e=eɪ
+3628573	n ɪ t ɚ ʒ aɪ t	niturgeite	nitursiite	n=n i=ɪ t=t ur=ɚ ge=ʒ i=aɪ te=t	n=n i=ɪ t=t ur=ɚ si=ʒ i=aɪ te=t
+3628765	k ɛ s b ɛ d	kesbed	kessbed	k=k e=ɛ s=s b=b e=ɛ d=d	k=k e=ɛ ss=s b=b e=ɛ d=d
+3628795	k ɑ g r i: tʃ w ə	cogreetua	cogreatua	c=k o=ɑ g=g r=r ee=i: t=tʃ u=w a=ə	c=k o=ɑ g=g r=r ea=i: t=tʃ u=w a=ə
+3628819	d ɚ ʒ w ə l	dirsual	dearsual	d=d ir=ɚ s=ʒ u=w a=ə l=l	d=d ear=ɚ s=ʒ u=w a=ə l=l
+3628829	g ʊ g eɪ	googh	googe	g=g oo=ʊ g=g h=eɪ	g=g oo=ʊ g=g e=eɪ
+3628831	ɛ l ɪ k ə f əʊ p	elickephop	eliquephop	e=ɛ l=l i=ɪ ck=k e=ə ph=f o=əʊ p=p	e=ɛ l=l i=ɪ qu=k e=ə ph=f o=əʊ p=p
+3629010	æ tʃ ɚ ʒ ɚ	aturgeur	atursire	a=æ t=tʃ ur=ɚ ge=ʒ ur=ɚ	a=æ t=tʃ ur=ɚ si=ʒ re=ɚ
+3629051	n əʊ k	noque	nolk	n=n o=əʊ que=k	n=n o=əʊ lk=k
+3629066	r ɪ n s ə l	rinsil	rensil	r=r i=ɪ n=n s=s i=ə l=l	r=r e=ɪ n=n s=s i=ə l=l
+3629148	b l æ l ɜ	blallee	blalle	b=b l=l a=æ lle=l e=ɜ	b=b l=l a=æ ll=l e=ɜ
+3629233	h æ b ɪ k eɪ	habikh	habike	h=h a=æ b=b i=ɪ k=k h=eɪ	h=h a=æ b=b i=ɪ k=k e=eɪ
+3629246	p ɛ v eɪ	pevet	peavae	p=p e=ɛ ve=v t=eɪ	p=p ea=ɛ v=v ae=eɪ
+3629261	ɪ ŋ eɪ	ingae	inghey	i=ɪ ng=ŋ ae=eɪ	i=ɪ ngh=ŋ ey=eɪ
+3629265	ɑ n i: t ə l eɪ	onitalay	onetelay	o=ɑ n=n i=i: t=t a=ə l=l ay=eɪ	o=ɑ n=n e=i: t=t e=ə l=l ay=eɪ
+3629347	ʌ d i: θ ə b ɜ	odethabbe	odethabe	o=ʌ d=d e=i: th=θ a=ə bb=b e=ɜ	o=ʌ d=d e=i: th=θ a=ə b=b e=ɜ
+3629387	p ɚ ʒ ɚ	purgeur	persire	p=p ur=ɚ ge=ʒ ur=ɚ	p=p er=ɚ si=ʒ re=ɚ
+3629390	ɪ k l ə p aɪ n d	eclopind	eclapind	e=ɪ c=k l=l o=ə p=p i=aɪ n=n d=d	e=ɪ c=k l=l a=ə p=p i=aɪ n=n d=d
+3629395	k ə k eɪ	kiquet	kique	k=k i=ə que=k t=eɪ	k=k i=ə qu=k e=eɪ
+3629404	h ɑ m æ m ɪ s ə l	homammistle	homammissil	h=h o=ɑ m=m a=æ mm=m i=ɪ s=s t=ə le=l	h=h o=ɑ m=m a=æ mm=m i=ɪ ss=s i=ə l=l
+3629480	k ə n s t ɚ ʒ ɚ	constaurgeur	constirrsure	c=k o=ə n=n s=s t=t aur=ɚ ge=ʒ ur=ɚ	c=k o=ə n=n s=s t=t irr=ɚ s=ʒ ure=ɚ
+3629601	s ɚ ʒ w eɪ t	surgeweight	sursuate	s=s ur=ɚ ge=ʒ w=w eigh=eɪ t=t	s=s ur=ɚ s=ʒ u=w a=eɪ te=t
+3629606	r ɑ n t ɪ s	rentis	rontis	r=r e=ɑ n=n t=t i=ɪ s=s	r=r o=ɑ n=n t=t i=ɪ s=s
+3629639	k ɚ p w ʊ r	colopwoor	corrpwoor	c=k olo=ɚ p=p w=w oo=ʊ r=r	c=k orr=ɚ p=p w=w oo=ʊ r=r
+3629666	b ʊ r ɪ l əʊ m b ə l	buryloamble	boorillomble	b=b u=ʊ r=r y=ɪ l=l oa=əʊ m=m b=b le=ə+l	b=b oo=ʊ r=r i=ɪ ll=l o=əʊ m=m b=b le=ə+l
+3629751	ɚ m b u	armbbu	armbbue	ar=ɚ m=m bb=b u=u	ar=ɚ m=m bb=b ue=u
+3629778	r u l eɪ	rouleh	rulay	r=r ou=u le=l h=eɪ	r=r u=u l=l ay=eɪ
+3629808	w ɔ r v eɪ	warvet	warve	w=w a=ɔ r=r ve=v t=eɪ	w=w a=ɔ r=r v=v e=eɪ
+3629827	b ʊ r i: k	buric	booric	b=b u=ʊ r=r i=i: c=k	b=b oo=ʊ r=r i=i: c=k
+3629912	æ n d ɚ m	andarm	anderm	a=æ n=n d=d ar=ɚ m=m	a=æ n=n d=d er=ɚ m=m
+3630023	ʃ ə r əʊ d	charode	sharode	ch=ʃ a=ə r=r o=əʊ de=d	sh=ʃ a=ə r=r o=əʊ de=d
+3630030	f ɔ j u	fauew	fawu	f=f au=ɔ e=j w=u	f=f aw=ɔ u=j+u
+3630043	b æ n d s ə l	bandsel	bandsile	b=b a=æ n=n d=d s=s e=ə l=l	b=b a=æ n=n d=d s=s i=ə le=l
+3630164	b ʊ n d s ə l	bundsel	bundsil	b=b u=ʊ n=n d=d s=s e=ə l=l	b=b u=ʊ n=n d=d s=s i=ə l=l
+3630188	l ɔ g m eɪ	logmeh	logmay	l=l o=ɔ g=g me=m h=eɪ	l=l o=ɔ g=g m=m ay=eɪ
+3630271	ə k w i: k ɑ n d ʌ f ə l t	aqueaconduffillet	aqueaconduffolt	a=ə q=k u=w ea=i: c=k o=ɑ n=n d=d u=ʌ ff=f i=ə lle=l t=t	a=ə q=k u=w ea=i: c=k o=ɑ n=n d=d u=ʌ ff=f o=ə l=l t=t
+3630290	f ɪ l eɪ	filet	felay	f=f i=ɪ le=l t=eɪ	f=f e=ɪ l=l ay=eɪ
+3630420	f ɚ ʒ i: p	furgeip	furgip	f=f ur=ɚ ge=ʒ i=i: p=p	f=f ur=ɚ g=ʒ i=i: p=p
+3630446	p ɚ ʒ w ɚ n	purgeoiern	persiewern	p=p ur=ɚ ge=ʒ oi=w er=ɚ n=n	p=p er=ɚ si=ʒ ew=w er=ɚ n=n
+3630506	k ɚ ʒ ɚ	courgeur	colosure	c=k our=ɚ ge=ʒ ur=ɚ	c=k olo=ɚ s=ʒ ure=ɚ
+3630698	s ə n l ɪ n d s ə l	cenlindsel	cenlindsile	c=s e=ə n=n l=l i=ɪ n=n d=d s=s e=ə l=l	c=s e=ə n=n l=l i=ɪ n=n d=d s=s i=ə le=l
+3630701	s k ɚ g l ə	scourgla	scurgla	s=s c=k our=ɚ g=g l=l a=ə	s=s c=k ur=ɚ g=g l=l a=ə
+3630732	aʊ b ɚ	owber	oubber	ow=aʊ b=b er=ɚ	ou=aʊ bb=b er=ɚ
+3630784	b ʊ r eɪ p s	bouraipse	buraipse	b=b ou=ʊ r=r ai=eɪ p=p se=s	b=b u=ʊ r=r ai=eɪ p=p se=s
+3630811	aɪ t ɪ m ɚ h eɪ	itimorrhhe	itimorrhhay	i=aɪ t=t i=ɪ m=m orrh=ɚ h=h e=eɪ	i=aɪ t=t i=ɪ m=m orrh=ɚ h=h ay=eɪ
+3630813	h ɚ ʒ w ə	hurgeoia	hursua	h=h ur=ɚ ge=ʒ oi=w a=ə	h=h ur=ɚ s=ʒ u=w a=ə
+3630828	æ m b eɪ l t ə b aɪ	ambailtabby	ambailtaby	a=æ m=m b=b ai=eɪ l=l t=t a=ə bb=b y=aɪ	a=æ m=m b=b ai=eɪ l=l t=t a=ə b=b y=aɪ
+3630912	p ɑ r m eɪ	parmet	parmay	p=p a=ɑ r=r me=m t=eɪ	p=p a=ɑ r=r m=m ay=eɪ
+3630952	dʒ aɪ d u	jidew	jideue	j=dʒ i=aɪ de=d w=u	j=dʒ i=aɪ de=d ue=u
+3631001	r ɛ n eɪ ʃ ə	wrenacia	renacia	wr=r e=ɛ n=n a=eɪ ci=ʃ a=ə	r=r e=ɛ n=n a=eɪ ci=ʃ a=ə
+3631040	l aɪ h i: l j u	lyhealew	lyhealue	l=l y=aɪ h=h ea=i: l=l e=j w=u	l=l y=aɪ h=h ea=i: l=l+j ue=u
+3631145	ɪ d ɑ r	indar	idar	i=ɪ nd=d a=ɑ r=r	i=ɪ d=d a=ɑ r=r
+3631191	g əʊ s r əʊ t ɔ r i: t w ə	gocrotoreatoia	gocrotoretua	g=g o=əʊ c=s r=r o=əʊ t=t o=ɔ r=r ea=i: t=t oi=w a=ə	g=g o=əʊ c=s r=r o=əʊ t=t o=ɔ r=r e=i: t=t u=w a=ə
+3631229	p ɚ ʒ w eɪ t	purgeoiate	pursuate	p=p ur=ɚ ge=ʒ oi=w a=eɪ te=t	p=p ur=ɚ s=ʒ u=w a=eɪ te=t
+3631231	k ʊ n f ə d	cunfed	cunfud	c=k u=ʊ n=n f=f e=ə d=d	c=k u=ʊ n=n f=f u=ə d=d
+3631234	h ɚ ʒ m i:	hurgemy	hursimy	h=h ur=ɚ ge=ʒ m=m y=i:	h=h ur=ɚ si=ʒ m=m y=i:
+3631294	p ɚ ʒ w ɛ d	purgewead	pursiwead	p=p ur=ɚ ge=ʒ w=w ea=ɛ d=d	p=p ur=ɚ si=ʒ w=w ea=ɛ d=d
+3631316	s t u k eɪ	stouquet	stukie	s=s t=t ou=u que=k t=eɪ	s=s t=t u=u ki=k e=eɪ
+3631371	f ɛ dʒ i: d eɪ t u	fegedeto	fegedayto	f=f e=ɛ g=dʒ e=i: d=d e=eɪ t=t o=u	f=f e=ɛ g=dʒ e=i: d=d ay=eɪ t=t o=u
+3631431	l eɪ	let	lay	le=l t=eɪ	l=l ay=eɪ
+3631463	p əʊ f ɪ s ə l	pofistle	pofissile	p=p o=əʊ f=f i=ɪ s=s t=ə le=l	p=p o=əʊ f=f i=ɪ ss=s i=ə le=l
+3631484	g ɛ n ʃ i: l	genseal	guenseal	g=g e=ɛ n=n s=ʃ ea=i: l=l	gu=g e=ɛ n=n s=ʃ ea=i: l=l
+3631516	əʊ s ʌ m b ə s	oassumbis	oassumbess	oa=əʊ ss=s u=ʌ m=m b=b i=ə s=s	oa=əʊ ss=s u=ʌ m=m b=b e=ə ss=s
+3631519	n ʌ m p eɪ m p ɪ n	numpaigmepine	numpaigmpen	n=n u=ʌ m=m p=p aig=eɪ me=m p=p i=ɪ ne=n	n=n u=ʌ m=m p=p aig=eɪ m=m p=p e=ɪ n=n
+3631554	s ɪ b ɑ k ə n d	sibaccand	siboccand	s=s i=ɪ b=b a=ɑ cc=k a=ə n=n d=d	s=s i=ɪ b=b o=ɑ cc=k a=ə n=n d=d
+3631637	tʃ æ f eɪ	chaffet	chaffe	ch=tʃ a=æ ffe=f t=eɪ	ch=tʃ a=æ ff=f e=eɪ
+3631671	n ə l j ɑ m ə p n eɪ ʒ w ə	nelyomopknasua	nelyomopknasiua	n=n e=ə l=l y=j o=ɑ m=m o=ə p=p kn=n a=eɪ s=ʒ u=w a=ə	n=n e=ə l=l y=j o=ɑ m=m o=ə p=p kn=n a=eɪ si=ʒ u=w a=ə
+3631698	t əʊ l t u	tolltu	toltu	t=t o=əʊ ll=l t=t u=u	t=t o=əʊ l=l t=t u=u
+3631699	p ɛ g ɚ w ə n s	pegoruence	pegorewence	p=p e=ɛ g=g or=ɚ u=w e=ə n=n ce=s	p=p e=ɛ g=g or=ɚ ew=w e=ə n=n ce=s
+3631716	r ʌ n t ə l m eɪ	runtleme	runtlemay	r=r u=ʌ n=n t=t le=ə+l m=m e=eɪ	r=r u=ʌ n=n t=t le=ə+l m=m ay=eɪ
+3631850	f ɚ ʒ w ɛ n d	furgeoiend	fursuend	f=f ur=ɚ ge=ʒ oi=w e=ɛ n=n d=d	f=f ur=ɚ s=ʒ u=w e=ɛ n=n d=d
+3631904	æ m i: d	ameed	amied	a=æ m=m ee=i: d=d	a=æ m=m ie=i: d=d
+3631994	h ɚ g eɪ	hergae	herge	h=h er=ɚ g=g ae=eɪ	h=h er=ɚ g=g e=eɪ
+3632012	h aɪ z ɪ l d	hiziled	hizild	h=h i=aɪ z=z i=ɪ le=l d=d	h=h i=aɪ z=z i=ɪ l=l d=d
+3632135	s ʌ ʃ eɪ	sochet	sushay	s=s o=ʌ che=ʃ t=eɪ	s=s u=ʌ sh=ʃ ay=eɪ
+3632167	p ɑ r n s t ə n t	parnstint	parnstont	p=p a=ɑ r=r n=n s=s t=t i=ə n=n t=t	p=p a=ɑ r=r n=n s=s t=t o=ə n=n t=t
+3632245	t ɑ k r ə t	tocrot	tocrit	t=t o=ɑ c=k r=r o=ə t=t	t=t o=ɑ c=k r=r i=ə t=t
+3632310	b ɚ ʒ i:	burgey	bursey	b=b ur=ɚ ge=ʒ y=i:	b=b ur=ɚ s=ʒ ey=i:
+3632451	ɪ m æ r ə m ɚ ʒ ɚ	emarremurgeur	emarremorrhsure	e=ɪ m=m a=æ rr=r e=ə m=m ur=ɚ ge=ʒ ur=ɚ	e=ɪ m=m a=æ rr=r e=ə m=m orrh=ɚ s=ʒ ure=ɚ
+3632607	p eɪ t r ɪ t ɪ l m	patritilem	patritillm	p=p a=eɪ t=t r=r i=ɪ t=t i=ɪ le=l m=m	p=p a=eɪ t=t r=r i=ɪ t=t i=ɪ ll=l m=m
+3632643	ɪ ʒ ə l ə ʃ ɑ	issiolasha	issiolacia	i=ɪ ssi=ʒ o=ə l=l a=ə sh=ʃ a=ɑ	i=ɪ ssi=ʒ o=ə l=l a=ə ci=ʃ a=ɑ
+3632700	s l ɛ s d ə g	slessdug	slesdug	s=s l=l e=ɛ ss=s d=d u=ə g=g	s=s l=l e=ɛ s=s d=d u=ə g=g
+3632725	ɪ dʒ ɛ s r ə n	ejescerin	ejestron	e=ɪ j=dʒ e=ɛ sce=s r=r i=ə n=n	e=ɪ j=dʒ e=ɛ st=s r=r o=ə n=n
+3632934	m ɚ s i: f eɪ	merceaffet	merceafe	m=m er=ɚ c=s ea=i: ffe=f t=eɪ	m=m er=ɚ c=s ea=i: f=f e=eɪ
+3632941	k æ v eɪ	cavay	calvay	c=k a=æ v=v ay=eɪ	c=k al=æ v=v ay=eɪ
+3633003	d aʊ t w ɚ	doubtewer	doubtwer	d=d oub=aʊ t=t ew=w er=ɚ	d=d oub=aʊ t=t w=w er=ɚ
+3633140	b ʊ l aɪ t	boulight	bolyte	b=b ou=ʊ l=l igh=aɪ t=t	b=b o=ʊ l=l y=aɪ te=t
+3633207	p əʊ s ə l	postle	posel	p=p o=əʊ s=s t=ə le=l	p=p o=əʊ s=s e=ə l=l
+3633229	v aɪ n eɪ	vinnay	viennay	v=v i=aɪ nn=n ay=eɪ	v=v ie=aɪ nn=n ay=eɪ
+3633356	t ə l eɪ m	tilame	telame	t=t i=ə l=l a=eɪ me=m	t=t e=ə l=l a=eɪ me=m
+3633384	t ɚ ʒ w ə	tourgeoia	tyrsua	t=t our=ɚ ge=ʒ oi=w a=ə	t=t yr=ɚ s=ʒ u=w a=ə
+3633461	ɪ ʃ ɛ m	issame	issem	i=ɪ ss=ʃ a=ɛ me=m	i=ɪ ss=ʃ e=ɛ m=m
+3633686	k ɑ n ɪ l ɛ	conilette	conilleh	c=k o=ɑ n=n i=ɪ le=l tte=ɛ	c=k o=ɑ n=n i=ɪ ll=l eh=ɛ
+3633775	s ɔ r b æ s k	sorbask	saurbask	s=s o=ɔ r=r b=b a=æ s=s k=k	s=s au=ɔ r=r b=b a=æ s=s k=k
+3633783	ɪ k w ɛ k s ɪ l ɪ ʃ	equecsilish	equecsillish	e=ɪ q=k u=w e=ɛ c=k s=s i=ɪ l=l i=ɪ sh=ʃ	e=ɪ q=k u=w e=ɛ c=k s=s i=ɪ ll=l i=ɪ sh=ʃ
+3633795	b ʊ r ə n ə b r ʌ s	bourinabrus	burinabrus	b=b ou=ʊ r=r i=ə n=n a=ə b=b r=r u=ʌ s=s	b=b u=ʊ r=r i=ə n=n a=ə b=b r=r u=ʌ s=s
+3633899	f aɪ d aʊ	fidow	phydow	f=f i=aɪ d=d ow=aʊ	ph=f y=aɪ d=d ow=aʊ
+3633955	h ɚ ʒ ɪ n	hurgeon	hersien	h=h ur=ɚ ge=ʒ o=ɪ n=n	h=h er=ɚ si=ʒ e=ɪ n=n
+3634034	ɔ r w ʊ k	orwook	orewook	o=ɔ r=r w=w oo=ʊ k=k	o=ɔ r=r ew=w oo=ʊ k=k
+3634049	l æ n s t ə l ə n j u s ə l	lanstilunusel	lanstilunucil	l=l a=æ n=n s=s t=t i=ə l=l u=ə n=n u=j+u s=s e=ə l=l	l=l a=æ n=n s=s t=t i=ə l=l u=ə n=n u=j+u c=s i=ə l=l
+3634058	s l u p r æ s	slooprace	slooprass	s=s l=l oo=u p=p r=r a=æ ce=s	s=s l=l oo=u p=p r=r a=æ ss=s
+3634100	ɛ m ɔ l t ɪ f	emalteef	emaltief	e=ɛ m=m a=ɔ l=l t=t ee=ɪ f=f	e=ɛ m=m a=ɔ l=l t=t ie=ɪ f=f
+3634580	p r ɪ r ə n ə g əʊ l eɪ	preronagoleh	preronagolay	p=p r=r e=ɪ r=r o=ə n=n a=ə g=g o=əʊ le=l h=eɪ	p=p r=r e=ɪ r=r o=ə n=n a=ə g=g o=əʊ l=l ay=eɪ
+3634620	p ɚ ʒ w ə b	purgeoiub	persirub	p=p ur=ɚ ge=ʒ oi=w u=ə b=b	p=p er=ɚ si=ʒ r=w u=ə b=b
+3634663	k ɚ ʒ w ɪ f t	courgewift	colosuift	c=k our=ɚ ge=ʒ w=w i=ɪ f=f t=t	c=k olo=ɚ s=ʒ u=w i=ɪ f=f t=t
+3634673	dʒ ɚ ʒ w ɪ s t	jourgewist	jersiwist	j=dʒ our=ɚ ge=ʒ w=w i=ɪ s=s t=t	j=dʒ er=ɚ si=ʒ w=w i=ɪ s=s t=t
+3634765	ə l ə t ɚ ʒ w ɚ m ɑ	allateurgeworma	alloteregworma	a=ə ll=l a=ə te=t ur=ɚ ge=ʒ w=w or=ɚ m=m a=ɑ	a=ə ll=l o=ə t=t ere=ɚ g=ʒ w=w or=ɚ m=m a=ɑ
+3634808	ɑ l ɚ k eɪ	olarchet	olarke	o=ɑ l=l ar=ɚ che=k t=eɪ	o=ɑ l=l ar=ɚ k=k e=eɪ
+3634860	ɪ l ə b ə m əʊ	illabemo	illabumo	i=ɪ ll=l a=ə b=b e=ə m=m o=əʊ	i=ɪ ll=l a=ə b=b u=ə m=m o=əʊ
+3634930	p ʊ r i: v	pureeve	pureave	p=p u=ʊ r=r ee=i: ve=v	p=p u=ʊ r=r ea=i: ve=v
+3635039	ɑ n d i: z	andies	ondies	a=ɑ n=n d=d ie=i: s=z	o=ɑ n=n d=d ie=i: s=z
+3635042	w ɛ s ɪ h ə n	wescenhin	wessehan	w=w e=ɛ sce=s n=ɪ h=h i=ə n=n	w=w e=ɛ ss=s e=ɪ h=h a=ə n=n
+3635210	s aɪ v eɪ	siveh	siveay	s=s i=aɪ ve=v h=eɪ	s=s i=aɪ ve=v ay=eɪ
+3635275	ʃ æ l n ɚ d	chalenard	shalnard	ch=ʃ a=æ le=l n=n ar=ɚ d=d	sh=ʃ a=æ l=l n=n ar=ɚ d=d
+3635278	m i: b r i: tʃ	meabreach	meebreach	m=m ea=i: b=b r=r ea=i: ch=tʃ	m=m ee=i: b=b r=r ea=i: ch=tʃ
+3635313	j ə b ɚ n d ə l	yoburndle	yiberndle	y=j o=ə b=b ur=ɚ n=n d=d le=ə+l	y=j i=ə b=b er=ɚ n=n d=d le=ə+l
+3635328	w i: f t əʊ	weaftoe	weafteau	w=w ea=i: f=f t=t oe=əʊ	w=w ea=i: f=f t=t eau=əʊ
+3635362	d r ɪ s ə l	dristle	drisel	d=d r=r i=ɪ s=s t=ə le=l	d=d r=r i=ɪ s=s e=ə l=l
+3635402	d ɪ k ɚ n	dicorn	decurn	d=d i=ɪ c=k or=ɚ n=n	d=d e=ɪ c=k ur=ɚ n=n
+3635414	ɚ ʒ w ɑ d s ə n	urgeoiodson	ersuadson	ur=ɚ ge=ʒ oi=w o=ɑ d=d s=s o=ə n=n	er=ɚ s=ʒ u=w a=ɑ d=d s=s o=ə n=n
+3635552	l æ dʒ ɛ n d i: z	lagends	lagendease	l=l a=æ g=dʒ e=ɛ n=n d=d s=i:+z	l=l a=æ g=dʒ e=ɛ n=n d=d ea=i: se=z
+3635598	s ɑ	scs	psah	sc=s s=ɑ	ps=s ah=ɑ
+3635703	j u ʒ w eɪ	usway	usue	u=j+u s=ʒ w=w ay=eɪ	u=j+u s=ʒ u=w e=eɪ
+3635807	b ʊ r i: z	bouries	boories	b=b ou=ʊ r=r ie=i: s=z	b=b oo=ʊ r=r ie=i: s=z
+3635856	k ɪ ʃ ʊ k w ɔɪ d	kissuquoid	kissuckwhoid	k=k i=ɪ ss=ʃ u=ʊ q=k u=w oi=ɔɪ d=d	k=k i=ɪ ss=ʃ u=ʊ ck=k wh=w oi=ɔɪ d=d
+3635924	b ɪ n dʒ ə m	binjum	bingem	b=b i=ɪ n=n j=dʒ u=ə m=m	b=b i=ɪ n=n g=dʒ e=ə m=m
+3635945	h ɪ s ə l aɪ g ɚ θ	hisaligureth	hyssoligureth	h=h i=ɪ s=s a=ə l=l i=aɪ g=g ure=ɚ th=θ	h=h y=ɪ ss=s o=ə l=l i=aɪ g=g ure=ɚ th=θ
+3635991	m aɪ w ə	maeoia	mywha	m=m ae=aɪ oi=w a=ə	m=m y=aɪ wh=w a=ə
+3636054	ɪ k ɑ l ɛ d	ecoled	ecolled	e=ɪ c=k o=ɑ l=l e=ɛ d=d	e=ɪ c=k o=ɑ ll=l e=ɛ d=d
+3636083	b ʊ r ʌ k	bouruck	buruck	b=b ou=ʊ r=r u=ʌ ck=k	b=b u=ʊ r=r u=ʌ ck=k
+3636115	s k aʊ t w ə	scoutoia	scoutwa	s=s c=k ou=aʊ t=t oi=w a=ə	s=s c=k ou=aʊ t=t w=w a=ə
+3636268	s t ɚ ʒ ɚ	staurgeur	stirrsure	s=s t=t aur=ɚ ge=ʒ ur=ɚ	s=s t=t irr=ɚ s=ʒ ure=ɚ
+3636316	m ɑ r m	marme	marm	m=m a=ɑ r=r me=m	m=m a=ɑ r=r m=m
+3636356	ɚ t eɪ	aertay	aurtay	aer=ɚ t=t ay=eɪ	aur=ɚ t=t ay=eɪ
+3636469	ɪ r ɪ n ɚ dʒ ə l ə t	erinergelot	erinergelet	e=ɪ r=r i=ɪ n=n er=ɚ g=dʒ e=ə l=l o=ə t=t	e=ɪ r=r i=ɪ n=n er=ɚ g=dʒ e=ə l=l e=ə t=t
+3636488	əʊ z m eɪ	ozmay	osemay	o=əʊ z=z m=m ay=eɪ	o=əʊ se=z m=m ay=eɪ
+3636614	r ə m aʊ	rhemeow	remow	rh=r e=ə me=m ow=aʊ	r=r e=ə m=m ow=aʊ
+3636668	aʊ g r ɛ l	owgrel	ougrel	ow=aʊ g=g r=r e=ɛ l=l	ou=aʊ g=g r=r e=ɛ l=l
+3636715	b ɚ ʒ w ɔ	burgeoiaw	bursiwhaw	b=b ur=ɚ ge=ʒ oi=w aw=ɔ	b=b ur=ɚ si=ʒ wh=w aw=ɔ
+3636743	k ɚ g eɪ t	cargate	curgate	c=k ar=ɚ g=g a=eɪ te=t	c=k ur=ɚ g=g a=eɪ te=t
+3636800	n ɔɪ m ɪ s t	noimist	noimmist	n=n oi=ɔɪ m=m i=ɪ s=s t=t	n=n oi=ɔɪ mm=m i=ɪ s=s t=t
+3636838	r ɑ n d ɚ v	renderve	ronderve	r=r e=ɑ n=n d=d er=ɚ ve=v	r=r o=ɑ n=n d=d er=ɚ ve=v
+3636855	b l ɛ r i: w i: g l ə t	blerywheaglot	blariweaglot	b=b l=l e=ɛ r=r y=i: wh=w ea=i: g=g l=l o=ə t=t	b=b l=l a=ɛ r=r i=i: w=w ea=i: g=g l=l o=ə t=t
+3636892	s l ɛ s p əʊ	slescepot	slesspo	s=s l=l e=ɛ sce=s p=p ot=əʊ	s=s l=l e=ɛ ss=s p=p o=əʊ
+3636972	b əʊ w ə n d ə l	bowuendal	bowandal	b=b ow=əʊ u=w e=ə n=n d=d a=ə l=l	b=b o=əʊ w=w a=ə n=n d=d a=ə l=l
+3637020	v i:	vey	vy	ve=v y=i:	v=v y=i:
+3637034	r æ l eɪ	rhalet	rhallay	rh=r a=æ le=l t=eɪ	rh=r a=æ ll=l ay=eɪ
+3637237	ɪ n d ɚ ʒ w aɪ	indurgeoiy	indersuy	i=ɪ n=n d=d ur=ɚ ge=ʒ oi=w y=aɪ	i=ɪ n=n d=d er=ɚ s=ʒ u=w y=aɪ
+3637304	k ɑ m b ə k	combic	combuk	c=k o=ɑ m=m b=b i=ə c=k	c=k o=ɑ m=m b=b u=ə k=k
+3637357	k ʌ m p l ə n	complon	comeplon	c=k o=ʌ m=m p=p l=l o=ə n=n	c=k o=ʌ me=m p=p l=l o=ə n=n
+3637436	p ɑ m tʃ ɚ l	palmchurl	palmcharl	p=p al=ɑ m=m ch=tʃ ur=ɚ l=l	p=p al=ɑ m=m ch=tʃ ar=ɚ l=l
+3637463	dʒ ɛ n f ɪ l s t	genfillst	genfilst	g=dʒ e=ɛ n=n f=f i=ɪ ll=l s=s t=t	g=dʒ e=ɛ n=n f=f i=ɪ l=l s=s t=t
+3637524	k ɜ k i: h ə t	queekeehet	khekeehate	que=k e=ɜ k=k ee=i: h=h e=ə t=t	kh=k e=ɜ k=k ee=i: h=h a=ə te=t
+3637561	p ɚ ʒ w aʊ	purgeoiao	persiwow	p=p ur=ɚ ge=ʒ oi=w ao=aʊ	p=p er=ɚ si=ʒ w=w ow=aʊ
+3637603	s k aʊ d i: k	scoudic	scowdic	s=s c=k ou=aʊ d=d i=i: c=k	s=s c=k ow=aʊ d=d i=i: c=k
+3637715	s k ɛ n tʃ ɑ	skentis	skencha	s=s k=k e=ɛ n=n ti=tʃ s=ɑ	s=s k=k e=ɛ n=n ch=tʃ a=ɑ
+3637726	j u l eɪ	yulet	euleigh	y=j u=u le=l t=eɪ	e=j u=u l=l eigh=eɪ
+3637731	z eɪ l j u	zalew	zailue	z=z a=eɪ l=l e=j w=u	z=z ai=eɪ l=l+j ue=u
+3637839	s ɑ m eɪ	somet	same	s=s o=ɑ me=m t=eɪ	s=s a=ɑ m=m e=eɪ
+3637869	d ɪ p s ɚ ʒ w ə z ə t	dipsurgeoioisite	dipsursuisite	d=d i=ɪ p=p s=s ur=ɚ ge=ʒ oi=w oi=ə s=z i=ə te=t	d=d i=ɪ p=p s=s ur=ɚ s=ʒ u=w i=ə s=z i=ə te=t
+3637943	s ɔ d ʌ ŋ k s ə m	saudunksome	soadunksome	s=s au=ɔ d=d u=ʌ n=ŋ k=k s=s o=ə me=m	s=s oa=ɔ d=d u=ʌ n=ŋ k=k s=s o=ə me=m
+3637950	k r ɪ s ɚ ʒ w ə n	crysurgeoion	criscersuan	c=k r=r y=ɪ s=s ur=ɚ ge=ʒ oi=w o=ə n=n	c=k r=r i=ɪ s=s cer=ɚ s=ʒ u=w a=ə n=n
+3638035	θ i: ʃ ɚ m eɪ	theassurmeh	theashirmay	th=θ ea=i: ss=ʃ ur=ɚ me=m h=eɪ	th=θ ea=i: sh=ʃ ir=ɚ m=m ay=eɪ
+3638092	k əʊ k eɪ	coccht	cocchae	c=k o=əʊ cch=k t=eɪ	c=k o=əʊ cch=k ae=eɪ
+3638115	ɔ r t w ə	ortoia	ortwha	o=ɔ r=r t=t oi=w a=ə	o=ɔ r=r t=t wh=w a=ə
+3638125	k ɑ r k eɪ	carquet	carcay	c=k a=ɑ r=r que=k t=eɪ	c=k a=ɑ r=r c=k ay=eɪ
+3638140	æ d i: z	ads	adeez	a=æ d=d s=i:+z	a=æ d=d ee=i: z=z
+3638160	p ɑ v ɪ k əʊ l ɑ	povicolea	povicola	p=p o=ɑ v=v i=ɪ c=k o=əʊ le=l a=ɑ	p=p o=ɑ v=v i=ɪ c=k o=əʊ l=l a=ɑ
+3638219	d æ k ʃ ɪ l m	dakeshilem	dakeshillm	d=d a=æ ke=k sh=ʃ i=ɪ le=l m=m	d=d a=æ ke=k sh=ʃ i=ɪ ll=l m=m
+3638247	l ɚ t eɪ	leartay	lirtay	l=l ear=ɚ t=t ay=eɪ	l=l ir=ɚ t=t ay=eɪ
+3638249	d u t	dewt	dout	d=d ew=u t=t	d=d ou=u t=t
+3638258	d ɚ ʒ m ə n	durgeman	dursiman	d=d ur=ɚ ge=ʒ m=m a=ə n=n	d=d ur=ɚ si=ʒ m=m a=ə n=n
+3638293	d ɪ k ə n s ɛ r ɛ l ɑ k	dicancerelok	deconserelok	d=d i=ɪ c=k a=ə n=n c=s e=ɛ r=r e=ɛ l=l o=ɑ k=k	d=d e=ɪ c=k o=ə n=n s=s e=ɛ r=r e=ɛ l=l o=ɑ k=k
+3638451	æ k ɚ g ə n	ackergen	ackergun	a=æ ck=k er=ɚ g=g e=ə n=n	a=æ ck=k er=ɚ g=g u=ə n=n
+3638514	n ɚ ʒ i: t	nurgeipt	nurgipt	n=n ur=ɚ ge=ʒ i=i: pt=t	n=n ur=ɚ g=ʒ i=i: pt=t
+3638515	k r ɛ l d i: z	crelds	creldeeze	c=k r=r e=ɛ l=l d=d s=i:+z	c=k r=r e=ɛ l=l d=d ee=i: ze=z
+3638611	ɪ r ɛ s ɛ l ɪ l d	irrecelliled	irrecellild	i=ɪ rr=r e=ɛ c=s e=ɛ ll=l i=ɪ le=l d=d	i=ɪ rr=r e=ɛ c=s e=ɛ ll=l i=ɪ l=l d=d
+3638648	b ɪ ʒ m ɛ t	bissiment	bissimet	b=b i=ɪ ssi=ʒ me=m n=ɛ t=t	b=b i=ɪ ssi=ʒ m=m e=ɛ t=t
+3638658	k æ s i: d	casied	cacied	c=k a=æ s=s ie=i: d=d	c=k a=æ c=s ie=i: d=d
+3638761	d r əʊ k eɪ	droqueh	drokay	d=d r=r o=əʊ que=k h=eɪ	d=d r=r o=əʊ k=k ay=eɪ
+3638784	m ɚ v ɑ l ɚ n ə	mervolerna	morvolerna	m=m er=ɚ v=v o=ɑ l=l er=ɚ n=n a=ə	m=m or=ɚ v=v o=ɑ l=l er=ɚ n=n a=ə
+3638795	eɪ	t	ay	t=eɪ	ay=eɪ
+3638942	l ɔ r t i: g	lorteague	laurteague	l=l o=ɔ r=r t=t ea=i: gue=g	l=l au=ɔ r=r t=t ea=i: gue=g
+3639021	æ m ɚ ʒ w ə s	ammargeoious	ammersiuous	a=æ mm=m ar=ɚ ge=ʒ oi=w ou=ə s=s	a=æ mm=m er=ɚ si=ʒ u=w ou=ə s=s
+3639183	t ɔ r ɛ v ə g r ə l s u	torrevigralsew	torrevigralsue	t=t o=ɔ rr=r e=ɛ v=v i=ə g=g r=r a=ə l=l se=s w=u	t=t o=ɔ rr=r e=ɛ v=v i=ə g=g r=r a=ə l=l s=s ue=u
+3639239	k ɑ n ə m f ɚ ʒ m ə	conymphyrgema	conymphyrsima	c=k o=ɑ n=n y=ə m=m ph=f yr=ɚ ge=ʒ m=m a=ə	c=k o=ɑ n=n y=ə m=m ph=f yr=ɚ si=ʒ m=m a=ə
+3639257	w ɪ l ə d ə n	whilliden	williden	wh=w i=ɪ ll=l i=ə d=d e=ə n=n	w=w i=ɪ ll=l i=ə d=d e=ə n=n
+3639292	g l eɪ ʒ w ə	glageoia	glasua	g=g l=l a=eɪ ge=ʒ oi=w a=ə	g=g l=l a=eɪ s=ʒ u=w a=ə
+3639348	m æ d ɚ ʒ ə n u	madorsonnue	madorsionnue	m=m a=æ d=d or=ɚ s=ʒ o=ə nn=n ue=u	m=m a=æ d=d or=ɚ si=ʒ o=ə nn=n ue=u
+3639355	ɪ l ə l ə s ɚ l	illelysarl	illelysrel	i=ɪ ll=l e=ə l=l y=ə s=s ar=ɚ l=l	i=ɪ ll=l e=ə l=l y=ə s=s re=ɚ l=l
+3639409	l eɪ n eɪ	laneh	lannay	l=l a=eɪ ne=n h=eɪ	l=l a=eɪ nn=n ay=eɪ
+3639438	s ɚ ʒ eɪ	surget	syrsay	s=s ur=ɚ ge=ʒ t=eɪ	s=s yr=ɚ s=ʒ ay=eɪ
+3639445	ʃ ɪ r k eɪ	shearquet	shearecay	sh=ʃ ea=ɪ r=r que=k t=eɪ	sh=ʃ ea=ɪ re=r c=k ay=eɪ
+3639481	t r u s ɪ t	trucit	trusit	t=t r=r u=u c=s i=ɪ t=t	t=t r=r u=u s=s i=ɪ t=t
+3639543	ɪ b ɪ tʃ ɚ m ɛ t	ebiturmate	ebitchermate	e=ɪ b=b i=ɪ t=tʃ ur=ɚ m=m a=ɛ te=t	e=ɪ b=b i=ɪ tch=tʃ er=ɚ m=m a=ɛ te=t
+3639649	l ɪ n d ə k ɔ d v æ t ɚ	lindicoadvatter	lindocaudvatter	l=l i=ɪ n=n d=d i=ə c=k oa=ɔ d=d v=v a=æ tt=t er=ɚ	l=l i=ɪ n=n d=d o=ə c=k au=ɔ d=d v=v a=æ tt=t er=ɚ
+3639656	k ɚ ʒ i:	carsea	corrsea	c=k ar=ɚ s=ʒ ea=i:	c=k orr=ɚ s=ʒ ea=i:
+3639735	g ʊ l eɪ	gouleh	goolay	g=g ou=ʊ le=l h=eɪ	g=g oo=ʊ l=l ay=eɪ
+3639820	s t æ b ɚ s t	stabarest	staburst	s=s t=t a=æ b=b are=ɚ s=s t=t	s=s t=t a=æ b=b ur=ɚ s=s t=t
+3639864	s p i: s ʃ ə l	speacecial	speaceshel	s=s p=p ea=i: ce=s ci=ʃ a=ə l=l	s=s p=p ea=i: ce=s sh=ʃ e=ə l=l
+3639873	b l i: ʒ m ɪ f	bleashmef	blesimaf	b=b l=l ea=i: sh=ʒ m=m e=ɪ f=f	b=b l=l e=i: si=ʒ m=m a=ɪ f=f
+3640020	h ɚ ʒ æ v ə	hurgeava	hursiava	h=h ur=ɚ ge=ʒ a=æ v=v a=ə	h=h ur=ɚ si=ʒ a=æ v=v a=ə
+3640041	ɚ ʒ w ɪ l t	urgeoioult	arrsuilt	ur=ɚ ge=ʒ oi=w ou=ɪ l=l t=t	arr=ɚ s=ʒ u=w i=ɪ l=l t=t
+3640087	æ p ɪ d ɪ d ə l ɚ m	appedidillorm	appedidelorm	a=æ pp=p e=ɪ d=d i=ɪ d=d i=ə ll=l or=ɚ m=m	a=æ pp=p e=ɪ d=d i=ɪ d=d e=ə l=l or=ɚ m=m
+3640200	b ʊ r ɪ l d ɪ ŋ	bourilding	boorilding	b=b ou=ʊ r=r i=ɪ l=l d=d i=ɪ ng=ŋ	b=b oo=ʊ r=r i=ɪ l=l d=d i=ɪ ng=ŋ
+3640267	k r ɑ l v	krolve	chrolve	k=k r=r o=ɑ l=l ve=v	ch=k r=r o=ɑ l=l ve=v
+3640332	k ɚ ʒ i:	curgey	colosy	c=k ur=ɚ ge=ʒ y=i:	c=k olo=ɚ s=ʒ y=i:
+3640421	w ɛ n ə l	whenel	whenal	wh=w e=ɛ n=n e=ə l=l	wh=w e=ɛ n=n a=ə l=l
+3640536	t ə g u l	tagool	togool	t=t a=ə g=g oo=u l=l	t=t o=ə g=g oo=u l=l
+3640599	n æ ŋ k s ə l	nangstle	nangsel	n=n a=æ ng=ŋ s=k+s t=ə le=l	n=n a=æ ng=ŋ s=k+s e=ə l=l
+3640627	d eɪ v ɪ t ə	devita	davita	d=d e=eɪ v=v i=ɪ t=t a=ə	d=d a=eɪ v=v i=ɪ t=t a=ə
+3640710	æ t w ə m p t	atoiompt	atwompt	a=æ t=t oi=w o=ə m=m p=p t=t	a=æ t=t w=w o=ə m=m p=p t=t
+3640724	ɪ n t i: l d	inteld	inteald	i=ɪ n=n t=t e=i: l=l d=d	i=ɪ n=n t=t ea=i: l=l d=d
+3640741	ɔ m æ f eɪ	aumaffeh	aumaffay	au=ɔ m=m a=æ ffe=f h=eɪ	au=ɔ m=m a=æ ff=f ay=eɪ
+3640842	s aɪ t m eɪ	citmh	citme	c=s i=aɪ t=t m=m h=eɪ	c=s i=aɪ t=t m=m e=eɪ
+3640894	m i: l j u	mealew	mealue	m=m ea=i: l=l e=j w=u	m=m ea=i: l=l+j ue=u
+3640912	d i: m ə f ɚ ʒ i:	demifursey	daemophorsiy	d=d e=i: m=m i=ə f=f ur=ɚ s=ʒ ey=i:	d=d ae=i: m=m o=ə ph=f or=ɚ si=ʒ y=i:
+3640981	tʃ i: s ə l	cheastle	cheasile	ch=tʃ ea=i: s=s t=ə le=l	ch=tʃ ea=i: s=s i=ə le=l
+3641026	f ɚ ʒ w ɑ	furgeois	fursua	f=f ur=ɚ ge=ʒ oi=w s=ɑ	f=f ur=ɚ s=ʒ u=w a=ɑ
+3641190	n æ n t ə b ɚ n	nantaborn	nantoborn	n=n a=æ n=n t=t a=ə b=b or=ɚ n=n	n=n a=æ n=n t=t o=ə b=b or=ɚ n=n
+3641201	ʃ ɑ n ɚ s t ə b i:	chanurstabby	chanurstaby	ch=ʃ a=ɑ n=n ur=ɚ s=s t=t a=ə bb=b y=i:	ch=ʃ a=ɑ n=n ur=ɚ s=s t=t a=ə b=b y=i:
+3641250	m ɛ z ə l eɪ	mezzlet	mezzallay	m=m e=ɛ zz=z le=ə+l t=eɪ	m=m e=ɛ zz=z a=ə ll=l ay=eɪ
+3641277	b ɪ f əʊ n	befone	bephone	b=b e=ɪ f=f o=əʊ ne=n	b=b e=ɪ ph=f o=əʊ ne=n
+3641467	r ɪ l	rill	wrill	r=r i=ɪ ll=l	wr=r i=ɪ ll=l
+3641534	ɪ m b ɪ z i: s t	embysist	embusist	e=ɪ m=m b=b y=ɪ s=z i=i: s=s t=t	e=ɪ m=m b=b u=ɪ s=z i=i: s=s t=t
+3641644	s p r ɪ n eɪ ʃ ə n	sperination	sprination	s=s p=p er=r i=ɪ n=n a=eɪ ti=ʃ o=ə n=n	s=s p=p r=r i=ɪ n=n a=eɪ ti=ʃ o=ə n=n
+3641719	eɪ	t	ay	t=eɪ	ay=eɪ
+3641724	t ə l ɛ f	tallef	tolef	t=t a=ə ll=l e=ɛ f=f	t=t o=ə l=l e=ɛ f=f
+3641756	d ɪ v b ə n	dezvoubbon	divebon	d=d e=ɪ zvou=v bb=b o=ə n=n	d=d i=ɪ ve=v b=b o=ə n=n
+3641776	t ɔ dʒ ɪ k s ə s	tajixus	tagexus	t=t a=ɔ j=dʒ i=ɪ x=k+s u=ə s=s	t=t a=ɔ g=dʒ e=ɪ x=k+s u=ə s=s
+3641861	s t u z æ θ ɪ k	stewsathic	stousathic	s=s t=t ew=u s=z a=æ th=θ i=ɪ c=k	s=s t=t ou=u s=z a=æ th=θ i=ɪ c=k
+3641930	ɔ k ʌ p ə m u	ocuppimue	ocuppamue	o=ɔ c=k u=ʌ pp=p i=ə m=m ue=u	o=ɔ c=k u=ʌ pp=p a=ə m=m ue=u
+3641942	æ ŋ k s ə l	ankstle	anksel	a=æ n=ŋ k=k s=s t=ə le=l	a=æ n=ŋ k=k s=s e=ə l=l
+3641959	h ɚ t ə b æ t ɪ k	hirtobatic	hirtebatic	h=h ir=ɚ t=t o=ə b=b a=æ t=t i=ɪ c=k	h=h ir=ɚ t=t e=ə b=b a=æ t=t i=ɪ c=k
+3641970	b ʊ r i: m	bouream	bureme	b=b ou=ʊ r=r ea=i: m=m	b=b u=ʊ r=r e=i: me=m
+3641980	s ɔ r ə l ɪ d	sauralid	soaralid	s=s au=ɔ r=r a=ə l=l i=ɪ d=d	s=s oa=ɔ r=r a=ə l=l i=ɪ d=d
+3642028	g ɪ l i: s ə l	guilicil	guiliceal	gu=g i=ɪ l=l i=i: c=s i=ə l=l	gu=g i=ɪ l=l i=i: ce=s a=ə l=l
+3642057	m æ s tʃ u ʒ w ə	masturgeoia	mastusua	m=m a=æ s=s t=tʃ ur=u ge=ʒ oi=w a=ə	m=m a=æ s=s t=tʃ u=u s=ʒ u=w a=ə
+3642087	ɚ k eɪ	earquet	irke	ear=ɚ que=k t=eɪ	ir=ɚ k=k e=eɪ
+3642092	ɔɪ l t ɚ ʒ ɑ r	oiltersir	oilteregar	oi=ɔɪ l=l t=t er=ɚ si=ʒ r=ɑ+r	oi=ɔɪ l=l t=t ere=ɚ g=ʒ a=ɑ r=r
+3642157	l ɛ s k s p ə n t	lescexpent	leskspent	l=l e=ɛ sce=s x=k+s p=p e=ə n=n t=t	l=l e=ɛ s=s k=k s=s p=p e=ə n=n t=t
+3642308	ʃ ɑ d u	shoddw	shoddew	sh=ʃ o=ɑ dd=d w=u	sh=ʃ o=ɑ dd=d ew=u
+3642348	s l ɚ ʒ w ə z	slurgeoies	slursuas	s=s l=l ur=ɚ ge=ʒ oi=w e=ə s=z	s=s l=l ur=ɚ s=ʒ u=w a=ə s=z
+3642389	s ə t ɚ ʒ w i:	citurgeoiy	citursuy	c=s i=ə t=t ur=ɚ ge=ʒ oi=w y=i:	c=s i=ə t=t ur=ɚ s=ʒ u=w y=i:
+3642472	s l ɛ n d ɪ l d	slendiled	slendild	s=s l=l e=ɛ n=n d=d i=ɪ le=l d=d	s=s l=l e=ɛ n=n d=d i=ɪ l=l d=d
+3642547	ɛ ʃ ɛ s ə n	eschessen	echessen	e=ɛ sch=ʃ e=ɛ ss=s e=ə n=n	e=ɛ ch=ʃ e=ɛ ss=s e=ə n=n
+3642653	ɚ m ɚ	ermour	erma	er=ɚ m=m our=ɚ	er=ɚ m=m a=ɚ
+3642672	ə b ɚ n s	abarense	oburnse	a=ə b=b are=ɚ n=n se=s	o=ə b=b ur=ɚ n=n se=s
+3642681	r ɑ m b ə t æ d ə l	rombattaddle	rombitaddle	r=r o=ɑ m=m b=b a=ə tt=t a=æ dd=d le=ə+l	r=r o=ɑ m=m b=b i=ə t=t a=æ dd=d le=ə+l
+3642692	m ɪ f ɪ k	mifick	miphick	m=m i=ɪ f=f i=ɪ ck=k	m=m i=ɪ ph=f i=ɪ ck=k
+3642778	h aɪ k ɚ ʒ w ɛ d	hiccurgewed	hichregwed	h=h i=aɪ cc=k ur=ɚ ge=ʒ w=w e=ɛ d=d	h=h i=aɪ ch=k re=ɚ g=ʒ w=w e=ɛ d=d
+3642791	r i: t ɚ ʒ m ə	returgemma	reteregma	r=r e=i: t=t ur=ɚ ge=ʒ mm=m a=ə	r=r e=i: t=t ere=ɚ g=ʒ m=m a=ə
+3642851	r ɑ n t eɪ m	rentame	rantame	r=r e=ɑ n=n t=t a=eɪ me=m	r=r a=ɑ n=n t=t a=eɪ me=m
+3642945	h ɑ r m ɚ j ə	harmorrhea	harmyria	h=h a=ɑ r=r m=m orrh=ɚ e=j a=ə	h=h a=ɑ r=r m=m yr=ɚ i=j a=ə
+3643090	w ɚ ʒ w ə l	wurgeoial	worrsual	w=w ur=ɚ ge=ʒ oi=w a=ə l=l	w=w orr=ɚ s=ʒ u=w a=ə l=l
+3643181	r ɑ ʃ ʊ	rocheu	raceu	r=r o=ɑ che=ʃ u=ʊ	r=r a=ɑ ce=ʃ u=ʊ
+3643188	v ə ʃ ɪ l	vishill	vashill	v=v i=ə sh=ʃ i=ɪ ll=l	v=v a=ə sh=ʃ i=ɪ ll=l
+3643209	d ɪ t əʊ	detoe	ditto	d=d e=ɪ t=t oe=əʊ	d=d i=ɪ tt=t o=əʊ
+3643248	b ʊ r u p ɑ l ə	bourupala	booroopala	b=b ou=ʊ r=r u=u p=p a=ɑ l=l a=ə	b=b oo=ʊ r=r oo=u p=p a=ɑ l=l a=ə
+3643253	f ɑ p eɪ	phoppt	phoppae	ph=f o=ɑ pp=p t=eɪ	ph=f o=ɑ pp=p ae=eɪ
+3643447	b ɪ k eɪ t ɚ ʒ m ə	bikateurgema	biketoregma	b=b i=ɪ k=k a=eɪ te=t ur=ɚ ge=ʒ m=m a=ə	b=b i=ɪ k=k e=eɪ t=t ore=ɚ g=ʒ m=m a=ə
+3643481	k ʌ m s ə l	comestle	cumsil	c=k o=ʌ me=m s=s t=ə le=l	c=k u=ʌ m=m s=s i=ə l=l
+3643603	dʒ ɚ ʒ w ə	jourgeoia	girsua	j=dʒ our=ɚ ge=ʒ oi=w a=ə	g=dʒ ir=ɚ s=ʒ u=w a=ə
+3643610	n æ s eɪ n t	nasaint	nassaint	n=n a=æ s=s ai=eɪ n=n t=t	n=n a=æ ss=s ai=eɪ n=n t=t
+3643614	k ɔ f k ə l ə p ɛ k t	cauffecolopect	cauffecolipect	c=k au=ɔ ffe=f c=k o=ə l=l o=ə p=p e=ɛ c=k t=t	c=k au=ɔ ffe=f c=k o=ə l=l i=ə p=p e=ɛ c=k t=t
+3643706	h ɚ ʒ w aɪ d h əʊ	hurgewideho	hursuideho	h=h ur=ɚ ge=ʒ w=w i=aɪ de=d h=h o=əʊ	h=h ur=ɚ s=ʒ u=w i=aɪ de=d h=h o=əʊ
+3643757	l aɪ d ə n t	leidant	leident	le=l i=aɪ d=d a=ə n=n t=t	le=l i=aɪ d=d e=ə n=n t=t
+3643771	w ɪ n t i: d	winted	wintead	w=w i=ɪ n=n t=t e=i: d=d	w=w i=ɪ n=n t=t ea=i: d=d
+3643985	ʃ ə n ɚ v aɪ t aɪ	chenervity	shenervity	ch=ʃ e=ə n=n er=ɚ v=v i=aɪ t=t y=aɪ	sh=ʃ e=ə n=n er=ɚ v=v i=aɪ t=t y=aɪ
+3644004	l ɪ n b ɚ k	linbareck	linboark	l=l i=ɪ n=n b=b are=ɚ ck=k	l=l i=ɪ n=n b=b oar=ɚ k=k
+3644170	h æ s t əʊ h i: p ə m p	hastowheapommp	hastowheapamp	h=h a=æ s=s t=t ow=əʊ h=h ea=i: p=p o=ə mm=m p=p	h=h a=æ s=s t=t ow=əʊ h=h ea=i: p=p a=ə m=m p=p
+3644422	n ɚ k s ə l	nurksil	nurksal	n=n ur=ɚ k=k s=s i=ə l=l	n=n ur=ɚ k=k s=s a=ə l=l
+3644452	b ə r ɑ g n ɪ r	burognere	berrognere	b=b u=ə r=r o=ɑ g=g n=n e=ɪ re=r	b=b e=ə rr=r o=ɑ g=g n=n e=ɪ re=r
+3644475	b ʊ r v ɚ	bourver	boorver	b=b ou=ʊ r=r v=v er=ɚ	b=b oo=ʊ r=r v=v er=ɚ
+3644487	b ɚ ʒ i: s t	burgeyst	burgist	b=b ur=ɚ ge=ʒ y=i: s=s t=t	b=b ur=ɚ g=ʒ i=i: s=s t=t
+3644526	k ɜ k æ s ə l	checacile	checassel	ch=k e=ɜ c=k a=æ c=s i=ə le=l	ch=k e=ɜ c=k a=æ ss=s e=ə l=l
+3644539	k ɪ m p u t j ə l ə n	kimpootnelin	kimpootyalin	k=k i=ɪ m=m p=p oo=u t=t n=j e=ə l=l i=ə n=n	k=k i=ɪ m=m p=p oo=u t=t y=j a=ə l=l i=ə n=n
+3644590	s æ n i: d ɚ j ə b	sanneaderyob	saneederyob	s=s a=æ nn=n ea=i: d=d er=ɚ y=j o=ə b=b	s=s a=æ n=n ee=i: d=d er=ɚ y=j o=ə b=b
+3644737	t ɚ ʒ ɚ	turgeur	terrsure	t=t ur=ɚ ge=ʒ ur=ɚ	t=t err=ɚ s=ʒ ure=ɚ
+3644745	f æ n əʊ h ɪ m b eɪ s	fanohembayse	fanohembess	f=f a=æ n=n o=əʊ h=h e=ɪ m=m b=b ay=eɪ se=s	f=f a=æ n=n o=əʊ h=h e=ɪ m=m b=b e=eɪ ss=s
+3644781	s ɪ ŋ g eɪ	singae	singe	s=s i=ɪ n=ŋ g=g ae=eɪ	s=s i=ɪ n=ŋ g=g e=eɪ
+3644835	k ə m ə d ɚ tʃ ə t	comiderchate	comidurchate	c=k o=ə m=m i=ə d=d er=ɚ ch=tʃ a=ə te=t	c=k o=ə m=m i=ə d=d ur=ɚ ch=tʃ a=ə te=t
+3644960	m əʊ l eɪ	moleh	molay	m=m o=əʊ le=l h=eɪ	m=m o=əʊ l=l ay=eɪ
+3645094	k r əʊ l	krol	chrol	k=k r=r o=əʊ l=l	ch=k r=r o=əʊ l=l
+3645104	v ɪ dʒ ə m aʊ	videmeow	vigimeow	v=v i=ɪ d=dʒ e=ə me=m ow=aʊ	v=v i=ɪ g=dʒ i=ə me=m ow=aʊ
+3645126	f ɚ ʒ ɚ	furgeur	firsure	f=f ur=ɚ ge=ʒ ur=ɚ	f=f ir=ɚ s=ʒ ure=ɚ
+3645137	t u ʒ w ɑ	tugeois	tusua	t=t u=u ge=ʒ oi=w s=ɑ	t=t u=u s=ʒ u=w a=ɑ
+3645240	d ɪ v l ə k	dezvouluk	diveluk	d=d e=ɪ zvou=v l=l u=ə k=k	d=d i=ɪ ve=v l=l u=ə k=k
+3645254	v ɚ b ə l	verbile	verbol	v=v er=ɚ b=b i=ə le=l	v=v er=ɚ b=b o=ə l=l
+3645271	r ɑ n θ u	renthu	ranthue	r=r e=ɑ n=n th=θ u=u	r=r a=ɑ n=n th=θ ue=u
+3645300	dʒ u v	jewve	jove	j=dʒ ew=u ve=v	j=dʒ o=u ve=v
+3645453	v æ b ə f t	vabuffet	vabift	v=v a=æ b=b u=ə ffe=f t=t	v=v a=æ b=b i=ə f=f t=t
+3645485	p r aɪ t ə s ɚ	pritassor	pritacer	p=p r=r i=aɪ t=t a=ə ss=s or=ɚ	p=p r=r i=aɪ t=t a=ə c=s er=ɚ
+3645587	t əʊ s ə l	toastle	toasel	t=t oa=əʊ s=s t=ə le=l	t=t oa=əʊ s=s e=ə l=l
+3645785	ɑ l ə p eɪ	olopay	alipay	o=ɑ l=l o=ə p=p ay=eɪ	a=ɑ l=l i=ə p=p ay=eɪ
+3645906	p aɪ f t əʊ	pifetoe	pifeto	p=p i=aɪ fe=f t=t oe=əʊ	p=p i=aɪ fe=f t=t o=əʊ
+3645987	k ɛ n k r eɪ s t	kencrayst	kencrest	k=k e=ɛ n=n c=k r=r ay=eɪ s=s t=t	k=k e=ɛ n=n c=k r=r e=eɪ s=s t=t
+3646169	r ɑ z aɪ n	resin	rosin	r=r e=ɑ s=z i=aɪ n=n	r=r o=ɑ s=z i=aɪ n=n
+3646201	b ʊ r i: d	bouread	bured	b=b ou=ʊ r=r ea=i: d=d	b=b u=ʊ r=r e=i: d=d
+3646415	k ɑ n ɛ p ɚ k ə b ɑ f	coneparchibaf	coneporkabbaf	c=k o=ɑ n=n e=ɛ p=p ar=ɚ ch=k i=ə b=b a=ɑ f=f	c=k o=ɑ n=n e=ɛ p=p or=ɚ k=k a=ə bb=b a=ɑ f=f
+3646465	æ v ɚ s tʃ ɪ t	aversteit	averstiet	a=æ v=v er=ɚ s=s te=tʃ i=ɪ t=t	a=æ v=v er=ɚ s=s ti=tʃ e=ɪ t=t
+3646521	g aɪ s k r ɑ n z ə	guiscranza	guiscronza	gu=g i=aɪ s=s c=k r=r a=ɑ n=n z=z a=ə	gu=g i=aɪ s=s c=k r=r o=ɑ n=n z=z a=ə
+3646666	b ʊ r ɛ k r ə	bourecra	burecra	b=b ou=ʊ r=r e=ɛ c=k r=r a=ə	b=b u=ʊ r=r e=ɛ c=k r=r a=ə
+3646839	ɚ k s ə l	irksul	irksel	ir=ɚ k=k s=s u=ə l=l	ir=ɚ k=k s=s e=ə l=l
+3646841	k ɔ r ɑ p s ə s	cauropsis	couropsis	c=k au=ɔ r=r o=ɑ p=p s=s i=ə s=s	c=k ou=ɔ r=r o=ɑ p=p s=s i=ə s=s
+3646894	ɪ n d ɪ n t	indent	indint	i=ɪ n=n d=d e=ɪ n=n t=t	i=ɪ n=n d=d i=ɪ n=n t=t
+3646905	b ʊ r ə t i: r ə	bouratera	buratera	b=b ou=ʊ r=r a=ə t=t e=i: r=r a=ə	b=b u=ʊ r=r a=ə t=t e=i: r=r a=ə
+3646915	v i:	vey	vy	ve=v y=i:	v=v y=i:
+3646972	ʃ æ t ɚ m eɪ	shattermae	shatterme	sh=ʃ a=æ tt=t er=ɚ m=m ae=eɪ	sh=ʃ a=æ tt=t er=ɚ m=m e=eɪ
+3647152	m ʌ n s ɪ tʃ	muncich	munsich	m=m u=ʌ n=n c=s i=ɪ ch=tʃ	m=m u=ʌ n=n s=s i=ɪ ch=tʃ
+3647229	p ɑ s t r ə n	postrin	pastrin	p=p o=ɑ s=s t=t r=r i=ə n=n	p=p a=ɑ s=s t=t r=r i=ə n=n
+3647422	s i: v w ɛ l	ceivouell	seavewell	ce=s i=i: v=v ou=w e=ɛ ll=l	s=s ea=i: ve=v w=w e=ɛ ll=l
+3647453	ɑ dʒ eɪ	odgeh	oday	o=ɑ dge=dʒ h=eɪ	o=ɑ d=dʒ ay=eɪ
+3647485	w ɪ s ɪ k ʃ ɚ d	whicyctured	whissuctured	wh=w i=ɪ c=s y=ɪ c=k t=ʃ ure=ɚ d=d	wh=w i=ɪ ss=s u=ɪ c=k t=ʃ ure=ɚ d=d
+3647543	r æ l eɪ	raleh	ralay	r=r a=æ le=l h=eɪ	r=r a=æ l=l ay=eɪ
+3647571	b æ ŋ ɑ n r ə	banonre	banonra	b=b a=æ n=ŋ o=ɑ n=n r=r e=ə	b=b a=æ n=ŋ o=ɑ n=n r=r a=ə
+3647707	s u n ɪ n t ə n t	sunintent	sunintont	s=s u=u n=n i=ɪ n=n t=t e=ə n=n t=t	s=s u=u n=n i=ɪ n=n t=t o=ə n=n t=t
+3647708	eɪ	t	ay	t=eɪ	ay=eɪ
+3647743	g ɚ ʒ ɛ t	gurgent	gursiet	g=g ur=ɚ ge=ʒ n=ɛ t=t	g=g ur=ɚ si=ʒ e=ɛ t=t
+3647787	p ɚ ʒ ɪ m r eɪ	purgeomray	pursimray	p=p ur=ɚ ge=ʒ o=ɪ m=m r=r ay=eɪ	p=p ur=ɚ s=ʒ i=ɪ m=m r=r ay=eɪ
+3647848	æ ŋ k s ə l	angstle	angsule	a=æ ng=ŋ s=k+s t=ə le=l	a=æ ng=ŋ s=k+s u=ə le=l
+3647872	b ɚ ʒ w ɪ d ə	bourgewida	barrsuida	b=b our=ɚ ge=ʒ w=w i=ɪ d=d a=ə	b=b arr=ɚ s=ʒ u=w i=ɪ d=d a=ə
+3647955	m ɪ ŋ k s ə l	minkstle	minksel	m=m i=ɪ n=ŋ k=k s=s t=ə le=l	m=m i=ɪ n=ŋ k=k s=s e=ə l=l
+3648080	m æ l eɪ	maleh	malay	m=m a=æ le=l h=eɪ	m=m a=æ l=l ay=eɪ
+3648203	ɪ ŋ ɛ m ɪ k ə n	ynemican	ynemiken	y=ɪ n=ŋ e=ɛ m=m i=ɪ c=k a=ə n=n	y=ɪ n=ŋ e=ɛ m=m i=ɪ k=k e=ə n=n
+3648256	s t ʊ r i: t	sturit	stourit	s=s t=t u=ʊ r=r i=i: t=t	s=s t=t ou=ʊ r=r i=i: t=t
+3648263	k æ ʃ ə n	kashen	kacian	k=k a=æ sh=ʃ e=ə n=n	k=k a=æ ci=ʃ a=ə n=n
+3648288	p æ n t ɛ s	pantes	pantesce	p=p a=æ n=n t=t e=ɛ s=s	p=p a=æ n=n t=t e=ɛ sce=s
+3648307	r ɪ k ə n ɚ t	ricanort	reconort	r=r i=ɪ c=k a=ə n=n or=ɚ t=t	r=r e=ɪ c=k o=ə n=n or=ɚ t=t
+3648322	k əʊ m eɪ	comet	come	c=k o=əʊ me=m t=eɪ	c=k o=əʊ m=m e=eɪ
+3648344	h æ r ə n d u	harrandew	harrandou	h=h a=æ rr=r a=ə n=n de=d w=u	h=h a=æ rr=r a=ə n=n d=d ou=u
+3648363	r ɑ n t r aɪ s i: n	rentricine	rontricine	r=r e=ɑ n=n t=t r=r i=aɪ c=s i=i: ne=n	r=r o=ɑ n=n t=t r=r i=aɪ c=s i=i: ne=n
+3648449	ɑ n d ɚ l	enderel	onderel	e=ɑ n=n d=d ere=ɚ l=l	o=ɑ n=n d=d ere=ɚ l=l
+3648522	æ g ə v eɪ	aggavet	aggave	a=æ gg=g a=ə ve=v t=eɪ	a=æ gg=g a=ə v=v e=eɪ
+3648553	s l ɛ n f ɪ l t	slenfilet	slenfilt	s=s l=l e=ɛ n=n f=f i=ɪ le=l t=t	s=s l=l e=ɛ n=n f=f i=ɪ l=l t=t
+3648600	p r i: g l ɪ t	preglit	priglit	p=p r=r e=i: g=g l=l i=ɪ t=t	p=p r=r i=i: g=g l=l i=ɪ t=t
+3648620	t ɛ s d ə v i:	tescedivy	tecdivy	t=t e=ɛ sce=s d=d i=ə v=v y=i:	t=t e=ɛ c=s d=d i=ə v=v y=i:
+3648721	s m ɪ k i: v eɪ	smikivet	smikiveay	s=s m=m i=ɪ k=k i=i: ve=v t=eɪ	s=s m=m i=ɪ k=k i=i: ve=v ay=eɪ
+3648748	aʊ l ə l ɪ t ɪ t əʊ s ə	ouleolytitosa	oullelititosa	ou=aʊ le=l o=ə l=l y=ɪ t=t i=ɪ t=t o=əʊ s=s a=ə	ou=aʊ ll=l e=ə l=l i=ɪ t=t i=ɪ t=t o=əʊ s=s a=ə
+3648875	ɚ s t	irst	arst	ir=ɚ s=s t=t	ar=ɚ s=s t=t
+3648903	ɛ n d r i: m	endreme	endrim	e=ɛ n=n d=d r=r e=i: me=m	e=ɛ n=n d=d r=r i=i: m=m
+3648953	r ɑ n d ə v	rendive	rondive	r=r e=ɑ n=n d=d i=ə ve=v	r=r o=ɑ n=n d=d i=ə ve=v
+3648981	r ɛ v ə m ɔ	wrevimaw	revimaw	wr=r e=ɛ v=v i=ə m=m aw=ɔ	r=r e=ɛ v=v i=ə m=m aw=ɔ
+3649155	k æ ʃ ə	cachea	casha	c=k a=æ che=ʃ a=ə	c=k a=æ sh=ʃ a=ə
+3649227	l eɪ	let	lay	le=l t=eɪ	l=l ay=eɪ
+3649307	d ɑ k eɪ	dockay	dokay	d=d o=ɑ ck=k ay=eɪ	d=d o=ɑ k=k ay=eɪ
+3649364	dʒ ɚ ʒ w ɔ l	jourgeoiall	jersuall	j=dʒ our=ɚ ge=ʒ oi=w a=ɔ ll=l	j=dʒ er=ɚ s=ʒ u=w a=ɔ ll=l
+3649413	d ɚ t w ə	dirtoia	derta	d=d ir=ɚ t=t oi=w a=ə	d=d er=ɚ t=t+w a=ə
+3649554	g ɪ n ɚ ʒ w ə z	guinourgeoias	guintersuas	gu=g i=ɪ n=n our=ɚ ge=ʒ oi=w a=ə s=z	gu=g i=ɪ n=n ter=ɚ s=ʒ u=w a=ə s=z
+3649650	b ʌ d ɪ l d	buddild	budild	b=b u=ʌ dd=d i=ɪ l=l d=d	b=b u=ʌ d=d i=ɪ l=l d=d
+3649704	s ɚ ʒ ə s	surgeous	sursious	s=s ur=ɚ ge=ʒ ou=ə s=s	s=s ur=ɚ si=ʒ ou=ə s=s
+3649736	s ɚ ʒ w ʊ p ɪ ʃ	surgeoioopish	syrswoopish	s=s ur=ɚ ge=ʒ oi=w oo=ʊ p=p i=ɪ sh=ʃ	s=s yr=ɚ s=ʒ w=w oo=ʊ p=p i=ɪ sh=ʃ
+3649852	k ɪ l i: t	kiliet	killete	k=k i=ɪ l=l ie=i: t=t	k=k i=ɪ ll=l e=i: te=t
+3649864	ʌ n d s ə l	undstle	undsul	u=ʌ n=n d=d s=s t=ə le=l	u=ʌ n=n d=d s=s u=ə l=l
+3650173	s ɚ ʒ m i: s	surgemise	sursimese	s=s ur=ɚ ge=ʒ m=m i=i: se=s	s=s ur=ɚ si=ʒ m=m e=i: se=s
+3650182	l æ b ə t i:	labatee	labotee	l=l a=æ b=b a=ə t=t ee=i:	l=l a=æ b=b o=ə t=t ee=i:
+3650241	h ɪ ʃ i: n r ə	hissignre	hissigra	h=h i=ɪ ss=ʃ i=i: gn=n r=r e=ə	h=h i=ɪ ss=ʃ i=i: g=n r=r a=ə
+3650298	r əʊ v eɪ	roevh	roeve	r=r oe=əʊ v=v h=eɪ	r=r oe=əʊ v=v e=eɪ
+3650332	d aɪ h ə k ɛ r ə b ə	diehecaroba	dyhecaroba	d=d ie=aɪ h=h e=ə c=k a=ɛ r=r o=ə b=b a=ə	d=d y=aɪ h=h e=ə c=k a=ɛ r=r o=ə b=b a=ə
+3650384	t r i: z eɪ ʃ ə	treasachea	treasacia	t=t r=r ea=i: s=z a=eɪ che=ʃ a=ə	t=t r=r ea=i: s=z a=eɪ ci=ʃ a=ə
+3650394	s ɪ l ɪ ð j u	silithew	silithu	s=s i=ɪ l=l i=ɪ th=ð e=j w=u	s=s i=ɪ l=l i=ɪ th=ð u=j+u
+3650421	r ɛ k s i: d ə m ʌ b ə n	reccedomuban	reccedamuban	r=r e=ɛ c=k c=s e=i: d=d o=ə m=m u=ʌ b=b a=ə n=n	r=r e=ɛ c=k c=s e=i: d=d a=ə m=m u=ʌ b=b a=ə n=n
+3650498	ɪ p ʃ ə l	eptial	iptial	e=ɪ p=p ti=ʃ a=ə l=l	i=ɪ p=p ti=ʃ a=ə l=l
+3650510	k æ ʃ ə	cachea	casha	c=k a=æ che=ʃ a=ə	c=k a=æ sh=ʃ a=ə
+3650530	s u ʒ m ə l	sewshmal	sousmal	s=s ew=u sh=ʒ m=m a=ə l=l	s=s ou=u s=ʒ m=m a=ə l=l
+3650554	s ɚ ʒ w ɚ d	surgeoired	sursiward	s=s ur=ɚ ge=ʒ oi=w re=ɚ d=d	s=s ur=ɚ si=ʒ w=w ar=ɚ d=d
+3650585	k ɑ r m eɪ	carmeh	carmay	c=k a=ɑ r=r me=m h=eɪ	c=k a=ɑ r=r m=m ay=eɪ
+3650622	p ɪ l k ɛ t w ə l	pilkettoial	pilkettual	p=p i=ɪ l=l k=k e=ɛ tt=t oi=w a=ə l=l	p=p i=ɪ l=l k=k e=ɛ tt=t u=w a=ə l=l
+3650775	d eɪ p	depe	dape	d=d e=eɪ pe=p	d=d a=eɪ pe=p
+3650780	ɪ k ʌ n t ə s ə l	ecountastle	ecountosile	e=ɪ c=k ou=ʌ n=n t=t a=ə s=s t=ə le=l	e=ɪ c=k ou=ʌ n=n t=t o=ə s=s i=ə le=l
+3650863	s k eɪ dʒ ɚ k s ə l	skajorksal	skagiarccil	s=s k=k a=eɪ j=dʒ or=ɚ k=k s=s a=ə l=l	s=s k=k a=eɪ gi=dʒ ar=ɚ c=k c=s i=ə l=l
+3650883	d ɪ k ɚ k	dicark	decark	d=d i=ɪ c=k ar=ɚ k=k	d=d e=ɪ c=k ar=ɚ k=k
+3650929	f ʌ l ə n ə l eɪ	fullinilay	fullinolay	f=f u=ʌ ll=l i=ə n=n i=ə l=l ay=eɪ	f=f u=ʌ ll=l i=ə n=n o=ə l=l ay=eɪ
+3650959	l æ t w ə	latoiah	latwo	l=l a=æ t=t oi=w ah=ə	l=l a=æ t=t w=w o=ə
+3651034	h əʊ v eɪ	hovh	hove	h=h o=əʊ v=v h=eɪ	h=h o=əʊ v=v e=eɪ
+3651056	r ɑ f u l	rafool	rofool	r=r a=ɑ f=f oo=u l=l	r=r o=ɑ f=f oo=u l=l
+3651067	p r ɪ z w ɪ s ə l	preswistle	preswisal	p=p r=r e=ɪ s=z w=w i=ɪ s=s t=ə le=l	p=p r=r e=ɪ s=z w=w i=ɪ s=s a=ə l=l
+3651403	s k ɪ d s ə l	skidsil	skidsal	s=s k=k i=ɪ d=d s=s i=ə l=l	s=s k=k i=ɪ d=d s=s a=ə l=l
+3651422	θ ɪ n s ə l	thinsel	thinsil	th=θ i=ɪ n=n s=s e=ə l=l	th=θ i=ɪ n=n s=s i=ə l=l
+3651428	ɪ d ɪ p r ɪ n f l æ k	indeprinflak	ideprinflak	i=ɪ nd=d e=ɪ p=p r=r i=ɪ n=n f=f l=l a=æ k=k	i=ɪ d=d e=ɪ p=p r=r i=ɪ n=n f=f l=l a=æ k=k
+3651468	ɚ ʒ ɑ s i:	aurgeosy	hersiosy	aur=ɚ ge=ʒ o=ɑ s=s y=i:	her=ɚ si=ʒ o=ɑ s=s y=i:
+3651512	t ɚ ʒ ɛ r	tourgeare	terrsaire	t=t our=ɚ ge=ʒ a=ɛ re=r	t=t err=ɚ s=ʒ ai=ɛ re=r
+3651535	b ɚ ʒ i:	burgey	burrgy	b=b ur=ɚ ge=ʒ y=i:	b=b urr=ɚ g=ʒ y=i:
+3651536	h ɛ k t ɚ ʒ m ə n	hectursiman	hectorsiman	h=h e=ɛ c=k t=t ur=ɚ si=ʒ m=m a=ə n=n	h=h e=ɛ c=k t=t or=ɚ si=ʒ m=m a=ə n=n
+3651617	ʃ æ d ə m	shadom	shadem	sh=ʃ a=æ d=d o=ə m=m	sh=ʃ a=æ d=d e=ə m=m
+3651629	s t ə n ɪ n d i: z	staninds	stanindieze	s=s t=t a=ə n=n i=ɪ n=n d=d s=i:+z	s=s t=t a=ə n=n i=ɪ n=n d=d ie=i: ze=z
+3651699	k əʊ m eɪ	comet	combay	c=k o=əʊ me=m t=eɪ	c=k o=əʊ mb=m ay=eɪ
+3651816	b ɚ ʒ ɑ p ɪ d ə	bourgeopida	bursiopida	b=b our=ɚ ge=ʒ o=ɑ p=p i=ɪ d=d a=ə	b=b ur=ɚ si=ʒ o=ɑ p=p i=ɪ d=d a=ə
+3651989	r ɪ v aɪ d ɚ t ə l ɚ ʒ m ə	revidirtallurgema	revidirtallursima	r=r e=ɪ v=v i=aɪ d=d ir=ɚ t=t a=ə ll=l ur=ɚ ge=ʒ m=m a=ə	r=r e=ɪ v=v i=aɪ d=d ir=ɚ t=t a=ə ll=l ur=ɚ si=ʒ m=m a=ə
+3652002	dʒ ɪ k ɚ	gicur	jiqueur	g=dʒ i=ɪ c=k ur=ɚ	j=dʒ i=ɪ que=k ur=ɚ
+3652021	p ɚ m eɪ	purmet	perme	p=p ur=ɚ me=m t=eɪ	p=p er=ɚ m=m e=eɪ
+3652065	f ʌ n ɑ l eɪ s	funauless	funallace	f=f u=ʌ n=n au=ɑ l=l e=eɪ ss=s	f=f u=ʌ n=n a=ɑ ll=l a=eɪ ce=s
+3652067	s u b ə l	soubal	sewble	s=s ou=u b=b a=ə l=l	s=s ew=u b=b le=ə+l
+3652174	k u d ə m b ɔ	kudemebaw	kudembaw	k=k u=u d=d e=ə me=m b=b aw=ɔ	k=k u=u d=d e=ə m=m b=b aw=ɔ
+3652281	m ɑ n	ment	marn	me=m n=ɑ t=n	m=m ar=ɑ n=n
+3652363	ɪ s h ə l d	isshaled	ishald	i=ɪ ss=s h=h a=ə le=l d=d	i=ɪ s=s h=h a=ə l=l d=d
+3652512	h u m eɪ	whomet	whomay	wh=h o=u me=m t=eɪ	wh=h o=u m=m ay=eɪ
+3652580	t ə s aɪ z əʊ p	toscisop	ticizop	t=t o=ə s=s ci=aɪ s=z o=əʊ p=p	t=t i=ə c=s i=aɪ z=z o=əʊ p=p
+3652622	k eɪ w ə	quetua	kaywa	que=k t=eɪ u=w a=ə	k=k ay=eɪ w=w a=ə
+3652641	s ɑ r m əʊ f ə s əʊ	sarmophisso	sarmopheso	s=s a=ɑ r=r m=m o=əʊ ph=f i=ə ss=s o=əʊ	s=s a=ɑ r=r m=m o=əʊ ph=f e=ə s=s o=əʊ
+3652677	t aɪ v eɪ	tivet	tivee	t=t i=aɪ ve=v t=eɪ	t=t i=aɪ ve=v e=eɪ
+3652716	i: m ə b ɚ f ɚ ʒ ə	emabarefersia	emaborphyrsia	e=i: m=m a=ə b=b are=ɚ f=f er=ɚ si=ʒ a=ə	e=i: m=m a=ə b=b or=ɚ ph=f yr=ɚ si=ʒ a=ə
+3652796	m aɪ f t w ə	mifettoia	miftwa	m=m i=aɪ fe=f tt=t oi=w a=ə	m=m i=aɪ f=f t=t w=w a=ə
+3652806	v ʌ ŋ k s ə l	vunkstle	vunksul	v=v u=ʌ n=ŋ k=k s=s t=ə le=l	v=v u=ʌ n=ŋ k=k s=s u=ə l=l
+3652820	ʃ ɪ n s ə n	chinsen	schinsen	ch=ʃ i=ɪ n=n s=s e=ə n=n	sch=ʃ i=ɪ n=n s=s e=ə n=n
+3652848	f ɚ ʒ ɑ n ə n d ə n	furgenanden	fursionenden	f=f ur=ɚ ge=ʒ n=ɑ+n a=ə n=n d=d e=ə n=n	f=f ur=ɚ si=ʒ o=ɑ n=n e=ə n=n d=d e=ə n=n
+3652858	r ɑ n t r eɪ z	rentras	rontras	r=r e=ɑ n=n t=t r=r a=eɪ s=z	r=r o=ɑ n=n t=t r=r a=eɪ s=z
+3652885	d ɚ ʒ w ɑ p	durgewap	dirswap	d=d ur=ɚ ge=ʒ w=w a=ɑ p=p	d=d ir=ɚ s=ʒ w=w a=ɑ p=p
+3652970	k ɚ ʒ w ɪ m	curgeoiim	cursiwim	c=k ur=ɚ ge=ʒ oi=w i=ɪ m=m	c=k ur=ɚ si=ʒ w=w i=ɪ m=m
+3653085	f ɪ p t ɚ ʒ ə b ɑ r	phipturgeabar	phiptursiabar	ph=f i=ɪ p=p t=t ur=ɚ ge=ʒ a=ə b=b a=ɑ r=r	ph=f i=ɪ p=p t=t ur=ɚ si=ʒ a=ə b=b a=ɑ r=r
+3653107	b ɚ ʒ w ə l	burgeoial	burrsual	b=b ur=ɚ ge=ʒ oi=w a=ə l=l	b=b urr=ɚ s=ʒ u=w a=ə l=l
+3653131	p ʌ n æ θ ɛ s ə l	punathestle	punathessile	p=p u=ʌ n=n a=æ th=θ e=ɛ s=s t=ə le=l	p=p u=ʌ n=n a=æ th=θ e=ɛ ss=s i=ə le=l
+3653257	r æ b r ə b ə l	rabrabble	raborable	r=r a=æ b=b r=r a=ə bb=b le=ə+l	r=r a=æ b=b or=r a=ə b=b le=ə+l
+3653317	ʌ b ɚ p ɚ n	abarpern	aborpern	a=ʌ b=b ar=ɚ p=p er=ɚ n=n	a=ʌ b=b or=ɚ p=p er=ɚ n=n
+3653336	ɚ ʒ eɪ n ə	aurgetena	arrhshana	aur=ɚ ge=ʒ te=eɪ n=n a=ə	arrh=ɚ sh=ʒ a=eɪ n=n a=ə
+3653363	b ʊ r əʊ n	bourone	burone	b=b ou=ʊ r=r o=əʊ ne=n	b=b u=ʊ r=r o=əʊ ne=n
+3653628	ɪ g əʊ p eɪ b ʌ g ə	egopebuga	egopaybuga	e=ɪ g=g o=əʊ p=p e=eɪ b=b u=ʌ g=g a=ə	e=ɪ g=g o=əʊ p=p ay=eɪ b=b u=ʌ g=g a=ə
+3653647	r ɑ n t ɚ n ə s t	ranternist	ronternist	r=r a=ɑ n=n t=t er=ɚ n=n i=ə s=s t=t	r=r o=ɑ n=n t=t er=ɚ n=n i=ə s=s t=t
+3653702	g ɪ r u g	gearoug	gearoogue	g=g ea=ɪ r=r ou=u g=g	g=g ea=ɪ r=r oo=u gue=g
+3653715	l ɚ ʒ w ə k	lurgeoiock	lursuack	l=l ur=ɚ ge=ʒ oi=w o=ə ck=k	l=l ur=ɚ s=ʒ u=w a=ə ck=k
+3653735	s ɚ ʒ w ɛ k t	surgeoiect	cirrhsuect	s=s ur=ɚ ge=ʒ oi=w e=ɛ c=k t=t	c=s irrh=ɚ s=ʒ u=w e=ɛ c=k t=t
+3653737	b əʊ n d aɪ m	boundam	bondam	b=b ou=əʊ n=n d=d a=aɪ m=m	b=b o=əʊ n=n d=d a=aɪ m=m
+3653759	p əʊ m eɪ	pomet	pome	p=p o=əʊ me=m t=eɪ	p=p o=əʊ m=m e=eɪ
+3653819	d ɪ g m ɛ k ə l ɚ	digmeccalar	digmechalar	d=d i=ɪ g=g m=m e=ɛ cc=k a=ə l=l ar=ɚ	d=d i=ɪ g=g m=m e=ɛ ch=k a=ə l=l ar=ɚ
+3653925	s ɚ ʒ i: d	sursieed	cirrhsed	s=s ur=ɚ si=ʒ ee=i: d=d	c=s irrh=ɚ s=ʒ e=i: d=d
+3653987	b r æ n d ɚ m	brandorm	branderm	b=b r=r a=æ n=n d=d or=ɚ m=m	b=b r=r a=æ n=n d=d er=ɚ m=m

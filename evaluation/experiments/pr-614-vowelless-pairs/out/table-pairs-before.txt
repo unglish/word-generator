@@ -1,0 +1,64 @@
+source	{"rule":"letter-name-roots-v1","roots":28}	roots 20820
+pair	s z ə	119	exception
+pair	r ɚ	22	exception
+pair	t ə	18	OFFENDING
+pair	t eɪ+$	16	OFFENDING
+pair	l ə l	14	exception
+pair	r ɚ-$	6	exception
+pair	m ə m-$	5	exception
+pair	t eɪ	3	OFFENDING
+pair	d i: dʒ	2	OFFENDING
+pair	h aʊ	2	OFFENDING
+pair	h i:	2	OFFENDING
+pair	n ɑ	2	OFFENDING
+pair	n ɑ n	2	OFFENDING
+pair	s ɑ+$	2	OFFENDING
+pair	w u-$	2	OFFENDING
+pair	f ɑ f+$	1	OFFENDING
+pair	g ɛ	1	OFFENDING
+pair	h eɪ-$	1	OFFENDING
+pair	h ə	1	OFFENDING
+pair	m ə m	1	exception
+pair	m ɪ	1	OFFENDING
+pair	n ɛ	1	OFFENDING
+pair	n ɪ	1	OFFENDING
+pair	r aɪ ɚ-$	1	OFFENDING
+pair	r ɑ r+$	1	OFFENDING
+pair	r ʌ r+$	1	OFFENDING
+pair	s eɪ	1	OFFENDING
+pair	s i: z+$	1	OFFENDING
+pair	s u+$	1	OFFENDING
+pair	s ɑ z	1	OFFENDING
+pair	t eɪ-$	1	OFFENDING
+pair	t u+$	1	OFFENDING
+pair	w u	1	OFFENDING
+pair	w u+$	1	OFFENDING
+control-sound	h aʊ	2	OFFENDING
+control-sound	t eɪ	20	OFFENDING
+control-sound	h eɪ	1	OFFENDING
+control-sound	s eɪ	1	OFFENDING
+control-sound	h i:	2	OFFENDING
+control-sound	w u	4	OFFENDING
+control-sound	s u	1	OFFENDING
+control-sound	t u	1	OFFENDING
+control-sound	n ɑ	2	OFFENDING
+control-sound	s ɑ	2	OFFENDING
+control-sound	t ə	18	OFFENDING
+control-sound	h ə	1	OFFENDING
+control-sound	r ɚ	28	exception
+control-sound	g ɛ	1	OFFENDING
+control-sound	n ɛ	1	OFFENDING
+control-sound	m ɪ	1	OFFENDING
+control-sound	n ɪ	1	OFFENDING
+control-seq	r aɪ ɚ	1	OFFENDING
+control-seq	d i: dʒ	2	OFFENDING
+control-seq	s i: z	1	OFFENDING
+control-seq	s z ə	119	exception
+control-seq	f ɑ f	1	OFFENDING
+control-seq	n ɑ n	2	OFFENDING
+control-seq	r ɑ r	1	OFFENDING
+control-seq	s ɑ z	1	OFFENDING
+control-seq	l ə l	14	exception
+control-seq	m ə m	6	exception
+control-seq	r ʌ r	1	OFFENDING
+offending 52

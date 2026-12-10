@@ -1,0 +1,3 @@
+fitted-pair-bigram first 5000 suffixed words from 3604000: 78 of 5000 changed, 0 of them had a misread group before
+fitted-pair-bigram first 5000 words from 3604000: 82 of 5000 changed, 0 of them had a misread group before
+fitted-pair-bigram first 20000 bare roots from 3604000: 357 of 20000 changed, 0 of them had a misread group before

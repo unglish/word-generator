@@ -1,0 +1,4 @@
+default	5000 traced words af4ec2cf12352976	20000 roots 355dd7d958032e1b
+fitted-context-free	5000 traced words 4ff0e21abcddc1f0	20000 roots 001bc97cb6cac8db
+fitted-pair-bigram	5000 traced words 54e651c5629d5b29	20000 roots e224a31a5081ffda
+fitted-pair-trigram	5000 traced words 0caa58f258f872ac	20000 roots 36e34bc3f5ccc685
