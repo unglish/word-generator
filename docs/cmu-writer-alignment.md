@@ -15,7 +15,9 @@ The inputs are the ones the [writer real-word score](cmu-writer-real-word-score.
 takes, loaded and checked by the same code (`evaluation/corpus/writer-roots.ts`).
 The output directory must not exist. The tool writes two files into it:
 
-- `aligned.jsonl`, the aligned corpus, one root per line. W4 fits from it.
+- `aligned.jsonl`, the aligned corpus, one root per line. W4 fits from it,
+  and the [rule report](fitted-writer.md#rule-report) counts the dictionary
+  side of each measure from it.
 - `report.md`, coverage, the aligner's fit and the checks below.
 
 Two runs on the same commit give byte-identical files. Keep them out of the
