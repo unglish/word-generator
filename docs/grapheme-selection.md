@@ -623,6 +623,12 @@ Long vowels and unstressed syllables keep their single `s`. Final `h` stays
 single. Final `c` spelling /k/ takes `ck` under the same stress and vowel
 conditions. Final `-ic` spelling /ɪk/ also takes `ck` before e- and i-initial
 suffixes in this group, even when unstressed (*picnic* → *picnicked*).
+Any other `c` for /k/ that ends the root as written still reads /s/ before an
+e-, i- or y-initial suffix, so the join respells it (#604 W5): `ck` after a
+short single vowel letter at any stress (`almanacked`), `k` otherwise
+(`miereaked`, `zinker`). A dropped final e blocks it, since a `c` before that
+e is the writer's to spell. `legacy` never leaves such a `c`, so its output
+does not change.
 
 - Ordinary consonant doubling requires stress. This is the American rule
   (*worshiped*, *traveled*). British spelling doubles `l` (*travelled*).

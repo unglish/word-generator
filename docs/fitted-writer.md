@@ -168,6 +168,47 @@ once and adds the two-pair level only for histories the table has.
 Two-sound pairs, the fallback and the trace are as in the bigram. Each draw
 takes one number from `input.rand`.
 
+## Letters the next letter misreads
+
+Some letters read as another sound before certain letters. A `c` for /k/
+reads /s/ before e, i or y, and a `c` or `sc` for /s/ reads /k/ before a, o or
+u. The tables do not know this. Fitted from real roots, they still gave `c`
+for /k/ before e in generated roots (`thacceeds`, `recessionts`) and `c` for
+/s/ before a (`pacarmar`).
+
+The pair trigram gives such a pair no chance before a pair whose letters start
+with one of those letters. Since it draws a whole root in proportion to the
+chain's probability, this draws from the chain's spellings that contain no
+such pair, in their own proportions. It needs no repair pass and no extra
+draw. A root whose sounds never put a misread pair next to those letters is
+spelled as before, draw for draw.
+
+`src/core/writers/language-adapters.ts` takes the pairs from the language
+config, as `legacy` reads them:
+
+- A hard letter in `writtenFormConstraints.hardLetters` (`c` for /k/) misreads
+  before its `softBefore` letters (e, i, y). Its test reads letters, so every
+  one-sound pair for its sound whose letters end in it counts: `c`, `cc` and
+  `tsc` for /k/.
+- A letter context in `writtenFormConstraints.letterContexts` misreads its
+  `forms` (`c` and `sc` for /s/) before its `hardBefore` letters (a, o, u). A
+  context limited to some onsets is left out, since the chain reads letters,
+  not syllable slots.
+
+The pair bigram and the control do not take the pairs, and their roots did
+not change.
+
+The chain does not see the suffix. A `c` for /k/ that ends the root before an
+e-, i- or y-initial suffix is left to the join. There `hard-c-to-ck` and
+`unstressed-ic-to-ick` write `ck` as before (`panicking`), and
+`hard-c-to-ck-before-soft` and `hard-c-to-k-before-soft` respell any `c` they
+leave (`miereaked`). The join runs for every writer, so it also respells such
+a `c` from the bigram and the control. See
+[consonant doubling](grapheme-selection.md#consonant-doubling-before-vowel-suffixes-513).
+Letting the chain read the suffix's first letter instead put no `c` there at
+all, and the chain then drew `k` or `ch` where the join would have written
+`ck`: `elempanicking` became `elempaniking` and `macking` became `maching`.
+
 ## Config
 
 The tables already hold doubling and common-word spellings, so a fitted writer
