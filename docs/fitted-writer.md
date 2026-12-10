@@ -310,3 +310,58 @@ writer reads, the more it memorises, so in-sample numbers flatter the pair
 trigram most. Folds split by spelling, so a held-out root's relatives
 (`approximate`, `approximated`) can sit in the folds a table was fitted on. See [folds](cmu-writer-alignment.md#folds)
 before holding one out.
+
+## Rule report
+
+W5 retires `legacy`'s spelling rules one by one. Each rule's status for the
+pair trigram (retired, ported, kept or open) is a judgement recorded in
+`evaluation/corpus/writer-rule-inventory.ts`.
+`src/core/writers/retired-rules.test.ts` holds that table to the config and
+the trace: every rule the config names has an entry, each entry carries the
+evidence its status needs, its measures exist, and no retired or ported rule
+runs for the trigram. No test reads a rate.
+
+How far each rule's pattern or shape sits from the dictionary is in a report:
+
+```sh
+npm run report:writer-rules -- --aligned "$ALIGNED_DIR/aligned.jsonl" --out /tmp/writer-rules.md \
+  [--writer fitted-pair-trigram] [--words 16000] [--first-seed 7604000]
+```
+
+`aligned.jsonl` is the aligned corpus `npm run align:writer-roots` writes. The
+dictionary side is counted from it at run time, one vote per aligned root, so
+the report reads any lexicon the aligner reads. It prints the corpus's SHA-256
+and whether the writer tables were fitted from it. The sample is `--words`
+words from consecutive seeds, spelled through the public generator with the
+config the writer runs with: a fitted writer (`fitted-…`) takes the config in
+[Config](#config), any other the English config as is. Each root's sounds and
+letter groups are read from its trace's base spelling. The measures and
+detectors are in `evaluation/corpus/writer-rules.ts` and come from the W5 rule
+inventory, tag `archive/issue-604-w5-rule-inventory`.
+
+The report prints:
+
+- every measured rule with its status, each of its measures on the dictionary
+  and on the sample, and one band for all rules, shown as information. A
+  pattern legacy removed may reach twice the dictionary's share of roots plus
+  five roots; a share may sit 15 points either side of the dictionary's; an
+  `x` share is read from above only, 15 points over the dictionary at most; the
+  share of roots with an `x` at most the dictionary's. `ks:x-share-medial-at-sample-contexts`
+  sets the dictionary's rate at each sample site's context (what comes before
+  and where it sits), so it reads the writer rather than the sounds the
+  generator chose;
+- the measures no entry names, and a status check: retired rules with a
+  measure out of band, and open rules with every measure in band;
+- `x` at /k s/ and /g z/ by what comes before and where the site sits, and
+  /k s/ at the root's end and inside it by the sound before. Each row gives its
+  share of all sites on both sides, so a difference between the sample's
+  sounds and the dictionary's shows next to the rate;
+- up to three sample roots for each measure out of band.
+
+The report is a guide for review packets, not a gate. A rate band fails for
+reasons that come from the generator's sound mix as well as from the writer,
+and its rates are English. When a writer change moves a rule in or out of the
+band, say so in the PR and change its status by hand. Two runs on the same
+commit and inputs give byte-identical reports. Keep reports out of the
+repository; put the numbers in the PR description and archive tag
+([where evidence lives](experiments.md#where-evidence-lives)).
