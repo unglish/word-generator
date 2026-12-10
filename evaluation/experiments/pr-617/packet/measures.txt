@@ -1,0 +1,88 @@
+Bands (retired-rules.test.ts, 16,000 words from seed 7,604,000): before 047624cd | previous fbdd3011 | after 30c68548
+pattern:nc-to-nk                   | in  8              | in  7              | in  8              || limit 74.1; dictionary 45 of 20848
+pattern:ae-hard-c-to-k             | in  0              | in  0              | in  0              || limit 5.0; dictionary 0 of 20848
+pattern:ae-hard-g-to-gue           | in  1              | in  1              | in  1              || limit 5.0; dictionary 0 of 20848
+pattern:ie-ue-hard-c-to-k          | in  1              | in  1              | in  0              || limit 5.0; dictionary 0 of 20848
+pattern:magic-e                    | in  46             | in  50             | in  44             || limit 67.9; dictionary 41 of 20848
+pattern:magic-e-ie-ue              | in  27             | in  30             | in  25             || limit 52.6; dictionary 31 of 20848
+pattern:ie-ue-before-e-coda        | in  0              | in  0              | in  0              || limit 5.0; dictionary 0 of 20848
+pattern:ae-before-e-coda           | in  0              | in  0              | in  0              || limit 5.0; dictionary 0 of 20848
+pattern:ae-unsplit-to-ai           | in  6              | in  7              | in  6              || limit 11.1; dictionary 4 of 20848
+pattern:oa-to-split                | in  64             | in  63             | in  64             || limit 132.4; dictionary 83 of 20848
+pattern:ew-cluster-simplify        | in  2              | in  1              | in  1              || limit 5.0; dictionary 0 of 20848
+pattern:ow-cluster-simplify        | in  2              | in  2              | in  2              || limit 9.6; dictionary 3 of 20848
+pattern:ks-to-x                    | OUT 108            | OUT 62             | OUT 95             || limit 58.7; dictionary 35 of 20848
+pattern:cx-to-x                    | in  0              | in  0              | in  0              || limit 5.0; dictionary 0 of 20848
+pattern:cst-to-xt                  | in  5              | in  6              | in  2              || limit 9.6; dictionary 3 of 20848
+pattern:gz-to-x                    | OUT 19             | OUT 11             | OUT 10             || limit 6.5; dictionary 1 of 20848
+pattern:sibilant-s-epenthesis      | in  1              | in  1              | in  1              || limit 9.6; dictionary 3 of 20848
+pattern:cw-before-u-to-kw          | in  0              | in  0              | in  0              || limit 5.0; dictionary 0 of 20848
+pattern:cw-to-qu                   | in  0              | in  0              | in  0              || limit 5.0; dictionary 0 of 20848
+pattern:no-final-v                 | in  0              | in  0              | in  0              || limit 8.1; dictionary 2 of 20848
+pattern:no-final-j                 | in  1              | in  1              | in  1              || limit 8.1; dictionary 2 of 20848
+pattern:no-final-i                 | in  54             | in  55             | in  51             || limit 126.3; dictionary 79 of 20848
+pattern:ngx-to-nks                 | in  0              | in  0              | in  0              || limit 5.0; dictionary 0 of 20848
+pattern:eng-to-ing                 | in  1              | in  1              | in  1              || limit 6.5; dictionary 1 of 20848
+pattern:ngk-to-nk                  | in  0              | in  1              | in  0              || limit 5.0; dictionary 0 of 20848
+pattern:ckt-to-ct                  | in  5              | in  5              | in  5              || limit 11.1; dictionary 4 of 20848
+pattern:iy-to-y                    | in  3              | in  2              | in  3              || limit 11.1; dictionary 4 of 20848
+pattern:uw-to-w                    | in  0              | in  0              | in  0              || limit 6.5; dictionary 1 of 20848
+pattern:iw-to-w                    | OUT 16             | in  13             | OUT 16             || limit 14.2; dictionary 6 of 20848
+kw:qu-share                        | in  84.7% of 144   | in  84.8% of 145   | in  84.9% of 146   || dictionary 89.6% of 288, ±15
+kw:kw-letters                      | in  8.3% of 144    | in  8.3% of 145    | in  8.2% of 146    || dictionary 6.9% of 288, ±15
+ks:x-share-root-final              | OUT 52.8% of 72    | in  76.0% of 75    | OUT 60.0% of 75    || dictionary 81.0% of 121, ±15
+ks:x-share-medial                  | OUT 38.0% of 237   | in  65.6% of 250   | in  54.4% of 241   || dictionary 57.8% at the sample's contexts, ±15
+x:share-after-vowel                | in  49.8% of 271   | in  70.1% of 284   | in  69.5% of 279   || dictionary 82.9% of 603, +15
+x:share-after-n                    | in  9.1% of 66     | in  67.2% of 64    | in  11.3% of 62    || dictionary 60.0% of 10, +15
+x:share-after-consonant            | in  0.0% of 11     | in  8.3% of 12     | in  0.0% of 11     || dictionary 0.0% of 5, +15
+x:share-at-end                     | in  52.8% of 72    | in  76.0% of 75    | in  60.0% of 75    || dictionary 79.7% of 123, +15
+x:share-at-before-vowel            | in  32.2% of 183   | in  59.7% of 176   | in  54.7% of 181   || dictionary 80.1% of 246, +15
+x:share-at-before-consonant        | in  47.3% of 93    | in  74.3% of 109   | in  59.4% of 96    || dictionary 84.7% of 249, +15
+x:roots                            | in  1.09%          | in  1.86%          | in  1.44%          || at most the dictionary's 2.53%, 527 of 20848
+gz:x-share                         | OUT 33.3% of 39    | OUT 62.9% of 35    | OUT 69.4% of 36    || dictionary 98.1% of 54, ±15
+ng:ink-share                       | in  92.7% of 165   | OUT 70.1% of 164   | in  93.8% of 160   || dictionary 95.4% of 240, ±15
+silent-e:split-share               | in  55.0% of 3150  | in  54.8% of 3153  | in  55.1% of 3154  || dictionary 61.4% of 3154, ±15
+silent-e:closed-e-digraph          | in  3.5% of 3150   | in  3.6% of 3153   | in  3.4% of 3154   || dictionary 2.9% of 3154, ±15
+silent-e:after-cluster-long        | in  11.9% of 775   | in  11.8% of 774   | in  11.7% of 770   || dictionary 12.2% of 181, ±15
+silent-e:final-v                   | in  0              | in  0              | in  0              || limit 8.1; dictionary 2 of 20848
+silent-e:hard-g-e                  | in  0              | in  0              | in  0              || limit 6.5; dictionary 1 of 20848
+hard-c:ck-not-after-short          | OUT 10             | OUT 9              | OUT 10             || limit 6.5; dictionary 1 of 20848
+hard-c-onset:k-before-ei-er        | in  13.2% of 205   | in  13.7% of 205   | in  13.1% of 206   || dictionary 4.3% of 305, ±15
+hard-g:g-before-e-i-y              | in  107            | in  106            | in  108            || limit 180.0; dictionary 114 of 20848
+hard-g:u-after-ng                  | in  0              | in  0              | in  0              || limit 6.5; dictionary 1 of 20848
+doubling:final-fslzk               | in  74.4% of 434   | in  74.4% of 434   | in  74.4% of 434   || dictionary 70.1% of 354, ±15
+doubling:medial-onset              | in  32.7% of 2205  | in  32.7% of 2205  | in  32.7% of 2202  || dictionary 32.2% of 3073, ±15
+doubling:medial-closure            | in  29.6% of 382   | in  29.9% of 378   | in  29.5% of 383   || dictionary 36.6% of 407, ±15
+doubling:after-vowel-group         | OUT 57             | OUT 56             | OUT 57             || limit 40.3; dictionary 23 of 20848
+doubling:two-or-more               | in  99             | in  101            | in  100            || limit 209.1; dictionary 133 of 20848
+doubling:final-bdg                 | in  4              | in  4              | in  4              || limit 11.1; dictionary 4 of 20848
+doubling:before-consonant          | in  206            | in  196            | in  197            || limit 666.6; dictionary 431 of 20848
+budget:vowel-run-root              | in  95             | in  92             | in  90             || limit 414.8; dictionary 267 of 20848
+budget:consonant-run-root          | in  127            | in  127            | in  130            || limit 249.1; dictionary 159 of 20848
+budget:final-consonants-root       | in  162            | in  153            | in  159            || limit 319.7; dictionary 205 of 20848
+junction:same-letter-two-sounds    | in  37             | in  41             | in  38             || limit 149.3; dictionary 94 of 20848
+junction:tripled-letter            | in  0              | in  1              | in  3              || limit 5.0; dictionary 0 of 20848
+
+x at /k s/ and /g z/: the draw's own chance of x against the kept roots (before | previous | after)
+context        sites  draw's x (sum)  kept x|context        sites  draw's x (sum)  kept x|context        sites  draw's x (sum)  kept x
+all end          72     35.8 (50%)    38 (53%)|all end          75     60.4 (81%)    57 (76%)|all end          75     48.8 (65%)    45 (60%)
+all in          276     98.7 (36%)   103 (37%)|all in          285    182.7 (64%)   186 (65%)|all in          277    151.4 (55%)   156 (56%)
+g z V/in         38     12.9 (34%)    13 (34%)|g z V/in         34     24.4 (72%)    22 (65%)|g z V/in         35     25.8 (74%)    25 (71%)
+g z ɚ/in          1      0.0 (0%)     0 (0%)|g z ɚ/in          1      0.6 (62%)     0 (0%)|g z ɚ/in          1      0.0 (0%)     0 (0%)
+k s C/in         11      0.0 (0%)     0 (0%)|k s C/in         12      2.2 (18%)     1 (8%)|k s C/in         11      0.0 (0%)     0 (0%)
+k s N/end         6      3.3 (55%)     4 (67%)|k s N/end         6      5.0 (83%)     5 (83%)|k s N/end         6      5.1 (84%)     5 (83%)
+k s N/in         60      1.5 (3%)     2 (3%)|k s N/in         58     32.5 (56%)    38 (66%)|k s N/in         56      1.5 (3%)     2 (4%)
+k s V/end        57     32.4 (57%)    34 (60%)|k s V/end        58     46.7 (81%)    45 (78%)|k s V/end        59     43.7 (74%)    40 (68%)
+k s V/in        153     84.2 (55%)    88 (58%)|k s V/in        160    107.3 (67%)   108 (68%)|k s V/in        160    124.1 (78%)   129 (81%)
+k s ɚ/end         9      0.0 (0%)     0 (0%)|k s ɚ/end        11      8.7 (79%)     7 (64%)|k s ɚ/end        10      0.0 (0%)     0 (0%)
+k s ɚ/in         13      0.0 (0%)     0 (0%)|k s ɚ/in         20     15.7 (78%)    17 (85%)|k s ɚ/in         14      0.0 (0%)     0 (0%)
+
+Held-out exact match (family split, 5 replicates, median low high):
+{"label":"before","roots":20851,"errors":0,"exact":{"median":42.33,"low":42.01,"high":42.45},"writerRare":{"median":4.63,"low":4.39,"high":4.69},"realWord":{"median":3.66,"low":3.61,"high":3.72},"ksX":"75.0% (422/563)","gzX":"96.4% (54/56)"}
+{"label":"after","roots":20851,"errors":0,"exact":{"median":41.16,"low":40.78,"high":41.2},"writerRare":{"median":5.13,"low":4.98,"high":5.24},"realWord":{"median":3.61,"low":3.59,"high":3.7},"ksX":"77.6% (437/563)","gzX":"96.4% (54/56)"}
+{"label":"final1","roots":20851,"errors":0,"exact":{"median":41.87,"low":41.47,"high":41.94},"writerRare":{"median":4.9,"low":4.65,"high":4.96},"realWord":{"median":3.61,"low":3.58,"high":3.67},"ksX":"82.9% (467/563)","gzX":"96.4% (54/56)"}
+
+Writers over seeds 2,604,000-2,607,999: hash of words and trace weights, ms per word (before, previous, after)
+{ "legacy": "b4b5e42c0fa92afb 0.245 ms/word", "control": "074cfbe8cac0be22 0.114 ms/word", "bigram": "4ae33e8c50bbe378 0.201 ms/word", "trigram": "908ca551fae3f2d1 0.517 ms/word"}
+{ "legacy": "b4b5e42c0fa92afb 0.243 ms/word", "control": "074cfbe8cac0be22 0.115 ms/word", "bigram": "4ae33e8c50bbe378 0.207 ms/word", "trigram": "0fb8cefc6248291c 0.548 ms/word"}
+{ "legacy": "b4b5e42c0fa92afb 0.244 ms/word", "control": "074cfbe8cac0be22 0.117 ms/word", "bigram": "4ae33e8c50bbe378 0.203 ms/word", "trigram": "45f5e056ddd6c8ed 0.515 ms/word"}

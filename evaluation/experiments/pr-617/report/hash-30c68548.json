@@ -1,0 +1,18 @@
+{
+ "default (legacy)": {
+  "output": "fb0ac5f30c655fb4",
+  "weights": "883767c14cfac7c9"
+ },
+ "fitted-pair-trigram": {
+  "output": "0c78d0f51c6c5567",
+  "weights": "8d9efa779c0204aa"
+ },
+ "fitted-pair-bigram": {
+  "output": "3b520f33013a4f01",
+  "weights": "009ac71ab77cabab"
+ },
+ "fitted-context-free": {
+  "output": "ed26997b8751a8b1",
+  "weights": "22e2aec4275e1103"
+ }
+}
