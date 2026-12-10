@@ -98,12 +98,15 @@ function toyWriter(roots: string[][], fallback: Record<string, string> = {}, joi
   });
 }
 
-/** The /k/ draw's letter groups and their chances, on seed 0. */
-function kDraw(spell: Writer, syllables: Syllable[]): Record<string, number> {
+/** The draw for `sound`: its letter groups and their chances, on seed 0. */
+function soundDraw(spell: Writer, syllables: Syllable[], sound: string): Record<string, number> {
   const trace = new TraceCollector();
   writeRoot(spell, { syllables, rand: createSeededRng(0), trace });
-  return Object.fromEntries(trace.graphemeSelections.find((selection) => selection.phoneme === "k")!.weights);
+  return Object.fromEntries(trace.graphemeSelections.find((selection) => selection.phoneme === sound)!.weights);
 }
+
+/** The /k/ draw's letter groups and their chances, on seed 0. */
+const kDraw = (spell: Writer, syllables: Syllable[]): Record<string, number> => soundDraw(spell, syllables, "k");
 
 /** Expect `observed` within five standard errors of `expected` over `draws`. */
 function expectShare(observed: number | undefined, expected: number, draws: number, label: string) {
@@ -236,16 +239,16 @@ describe("pair trigram writer (#604 W4)", () => {
   });
 
   it("keeps the letters before the last pair in view when two pairs back never saw the next sound", () => {
-    // Four roots: h a ck, d a k, b a k, a sh for /h æ k/, /d æ k/, /b æ k/, /æ ʃ/.
+    // Four roots: ch a ck, d a k, b a k, a sh for /tʃ æ k/, /d æ k/, /b æ k/, /æ ʃ/.
     const source = loadFittedPairBigramTable().source;
     const table = {
       version: FITTED_PAIR_BIGRAM_TABLE_VERSION, source,
-      pairs: ["", "a æ", "k k", "b b", "ck k", "d d", "h h", "sh ʃ"],
+      pairs: ["", "a æ", "k k", "b b", "ck k", "d d", "ch tʃ", "sh ʃ"],
       follows: [[1, 1, 3, 1, 5, 1, 6, 1], [2, 2, 4, 1, 7, 1], [0, 2], [1, 1], [0, 1], [1, 1], [1, 1], [0, 1]],
     };
     const trigrams = {
       version: FITTED_PAIR_TRIGRAM_TABLE_VERSION, source, pairCount: 8,
-      // (edge, a) (edge, b) (edge, d) (edge, h) (a, k) (a, ck) (a, sh) (b, a) (d, a) (h, a)
+      // (edge, a) (edge, b) (edge, d) (edge, ch) (a, k) (a, ck) (a, sh) (b, a) (d, a) (ch, a)
       histories: [0, 1, 0, 3, 0, 5, 0, 6, 1, 2, 1, 4, 1, 7, 3, 1, 5, 1, 6, 1],
       follows: [[7, 1], [1, 1], [1, 1], [1, 1], [0, 2], [0, 1], [0, 1], [2, 1], [2, 1], [4, 1]],
     };
@@ -257,7 +260,8 @@ describe("pair trigram writer (#604 W4)", () => {
     const lastPairAlone = createFittedPairBigramWriter({ table, fallback: {} });
     const withLetters = createFittedPairTrigramWriter({ table, trigrams, fallback: {}, misread: [] });
 
-    // After `a` alone, `k` follows twice and `ck` once. After an `h` and `a`, only `ck` has followed.
+    // After `a` alone, `k` follows twice and `ck` once. After the `h` that ends a pair (`ch`, `sh`) and `a`, only `ck`
+    // has followed.
     const kDraw = (spell: Writer) => {
       const trace = new TraceCollector();
       writeRoot(spell, { syllables: shack, rand: createSeededRng(0), trace });
@@ -272,6 +276,27 @@ describe("pair trigram writer (#604 W4)", () => {
       spelled(withLetters, shack, candidate) !== spelled(lastPairAlone, shack, candidate) ? candidate : undefined);
     expect(spelled(withLetters, shack, seed)).toBe("sh|a|ck");
     expect(spelled(lastPairAlone, shack, seed)).toBe("sh|a|k");
+  });
+
+  it("reads a letter that continues a pair apart from the same letter written alone (#604 W5)", () => {
+    // Four roots: b u ff, d u ff, n ou f, k au t. A lone `u` is followed by `ff`, the `u` that ends `ou` by `f`.
+    const spell = toyWriter([["b b", "u ʌ", "ff f+$"], ["d d", "u ʌ", "ff f+$"], ["n n", "ou aʊ", "f f+$"], ["k k", "au ɔ", "t t+$"]]);
+    // /k ɔ f/: two pairs back, `k au`, the letter before and `au`, `au` alone and the last two letters `a·u` each saw
+    // only `t`. The last letter is the `·u` that ends a pair, which `ou` and `au` share: f 1, t 1 of 2. A lone `u` would
+    // have read ff 2, f 1, t 1, and drawn `ff`. Unigram, as followers: ff 2, f 1 and the edge 4 of 16.
+    const f = smoothed(1 / 16, [1, 2, 2], [0, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 1]);
+    const ff = smoothed(2 / 16, [0, 2, 2], [0, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 1]);
+    // The root ends after either. After `f`: `f`, `·uf`, `f` alone and `·u f` saw the edge 1 of 1. After `ff`: `·f`,
+    // `f·f` and `ff` alone saw it 2 of 2; no root had `ff` after a `·u`.
+    const fEnds = smoothed(4 / 16, [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]);
+    const ffEnds = smoothed(4 / 16, [2, 2, 1], [2, 2, 1], [2, 2, 1]);
+    const draw = soundDraw(spell, [syllable(["k", "ɔ", "f"], "ˈ")], "f");
+    expect(draw.f).toBeCloseTo(f * fEnds / (f * fEnds + ff * ffEnds), 12);
+    expect(draw.ff).toBeCloseTo(ff * ffEnds / (f * fEnds + ff * ffEnds), 12);
+    expect(draw.f).toBeGreaterThan(draw.ff);
+    // /k ʌ f/: a lone `u` keeps its `ff`.
+    const alone = soundDraw(spell, [syllable(["k", "ʌ", "f"], "ˈ")], "f");
+    expect(alone.ff).toBeGreaterThan(alone.f);
   });
 
   it("spells a sound no one-sound pair spells with the inventory's most frequent spelling", () => {

@@ -12,7 +12,7 @@ const levelTotal = (level: LetterLevel) => [...level.values()].flatMap((counts) 
 const flatTotal = (follows: readonly (readonly number[])[]) => follows.flat().filter((_, k) => k % 2).reduce((a, b) => a + b, 0);
 
 describe("pair trigram letter levels (#604 W4)", () => {
-  it("sums what follows the letters written from the two tables, with `^` for the root's start", () => {
+  it("sums what follows the letters written from the two tables, with `^` for the root's start and `·` on a letter that continues its pair", () => {
     // Three roots: b o x, s o ck s, o x, as `fitPairBigramTable` and `fitPairTrigramTable` count them.
     const source = loadFittedPairBigramTable().source;
     const pairs = ["", "o ɑ", "s s", "x k s", "b b", "ck k"];
@@ -31,7 +31,8 @@ describe("pair trigram letter levels (#604 W4)", () => {
       Object.fromEntries([...level].map(([history, counts]) =>
         [key(history), Object.fromEntries([...counts].map(([pair, count]) => [pairs[pair], count]))]));
 
-    // The letter before a pair, then the pair; a root's first pair has `^` before it.
+    // The letter before a pair, then the pair; a root's first pair has `^` before it. The `k` of `ck` continues its pair,
+    // so every level reads it as `·k`.
     expect(named(letterAndPair, (history) => {
       const [letter, pair] = history.split(" ");
       return `${letter} | ${pairs[Number(pair)]}`;
@@ -43,16 +44,16 @@ describe("pair trigram letter levels (#604 W4)", () => {
       "s | o ɑ": { "ck k": 1 },
       "o | x k s": { "": 2 },
       "o | ck k": { "s s": 1 },
-      "k | s s": { "": 1 },
+      "·k | s s": { "": 1 },
     });
     expect(named(lastTwoLetters)).toEqual({
       "^": { "o ɑ": 1, "s s": 1, "b b": 1 },
       "^b": { "o ɑ": 1 }, "^s": { "o ɑ": 1 }, "^o": { "x k s": 1 },
-      "bo": { "x k s": 1 }, "so": { "ck k": 1 }, "ox": { "": 2 }, "ck": { "s s": 1 }, "ks": { "": 1 },
+      "bo": { "x k s": 1 }, "so": { "ck k": 1 }, "ox": { "": 2 }, "c·k": { "s s": 1 }, "·ks": { "": 1 },
     });
     expect(named(lastLetter)).toEqual({
       "^": { "o ɑ": 1, "s s": 1, "b b": 1 },
-      "b": { "o ɑ": 1 }, "s": { "o ɑ": 1, "": 1 }, "o": { "x k s": 2, "ck k": 1 }, "x": { "": 2 }, "k": { "s s": 1 },
+      "b": { "o ɑ": 1 }, "s": { "o ɑ": 1, "": 1 }, "o": { "x k s": 2, "ck k": 1 }, "x": { "": 2 }, "·k": { "s s": 1 },
     });
     // Each of the nine pairs and each of the three root ends is counted once at each of the last two levels.
     for (const level of [lastTwoLetters, lastLetter]) expect(levelTotal(level)).toBe(9 + 3);

@@ -80,7 +80,7 @@ const SPELLING_RULES: Record<string, SpellingRuleRow> = {
   "ckt-to-ct": {},
   "iy-to-y": {},
   "uw-to-w": {},
-  "iw-to-w": { open: "out on `pattern:iw-to-w`" },
+  "iw-to-w": {},
 };
 
 const NO_PATTERN_DEAD = "no pattern: dead for English (`preserve-phones` never runs `writeLegacySpelling`; 0 fires in 50,000 words)";
@@ -129,8 +129,7 @@ export const ENTRIES: readonly Entry[] = [
     note: `final doubling after a short vowel is end-of-root context: ${PORTED_614}` },
   { id: "doubling.maxPerWord", section: "§5", status: "retired", measures: ["doubling:two-or-more"] },
   { id: "doubling.neverDoubleFinal", section: "§5", status: "retired", measures: ["doubling:final-bdg"] },
-  { id: "doubling.neverDoubleAfter", section: "§5", status: "open", measures: ["doubling:after-vowel-group"],
-    note: "out on `doubling:after-vowel-group`" },
+  { id: "doubling.neverDoubleAfter", section: "§5", status: "retired", measures: ["doubling:after-vowel-group"] },
   { id: "doubling.neverDouble", section: "§5", status: "retired", measures: ["doubling:before-consonant"] },
   { id: "medialOnsetDoubling", section: "§5", status: "retired",
     covers: ["doubling.medialOnset", "doubling.medialOnset.nucleusSpellings", "doubling.medialOnset.consonants", "doubling.medialOnset.probability"],

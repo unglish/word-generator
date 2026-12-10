@@ -9,7 +9,8 @@
  * (order 3), Witten-Bell smoothed level by level. Order 2 backs off to the
  * pair's share of all pairs. Order 3 backs off from two pairs to the letter
  * before the last pair and that pair, then the last pair, then the last two
- * letters written, then the last letter, then the pair's share.
+ * letters written, then the last letter, then the pair's share. A letter that
+ * continues a pair is marked, so the `u` of `au` is not read as a lone `u`.
  * Given a root's sounds it draws a whole spelling at once, in proportion to
  * the chain's probability: a backward pass sums every way to finish the root
  * from each state, and a forward pass draws each pair with those sums, so an
@@ -24,7 +25,7 @@ import { startFittedSpelling, type FittedDraw } from "./fitted-spelling.js";
 import type { JoinOdds, JoinSite } from "./fitted-pair-joins.js";
 import { ROOT_EDGE, rootEndLookups, rootEndSound, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import {
-  deriveLetterLevels, historyLetters, lastLetters, letterPairKey, type LetterLevel,
+  deriveLetterLevels, historyLetters, lastLetters, letterPairKey, ROOT_START, type LetterLevel,
 } from "./fitted-pair-letter-levels.js";
 import type { FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
 import type { Writer } from "./registry.js";
@@ -184,14 +185,21 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
   };
   /**
    * The levels depend on the last pair and, for order 3, the last letter
-   * before it: letter groups are never empty, so two pairs before that end in
-   * the same letter give the same levels. Each such context, numbered
-   * `letter · stride + last` (the edge's own number at a root's start), is
-   * looked up once. Contexts whose seen levels are the same share one list,
-   * so a root's states can be grouped by list.
+   * before it as a history reads it: letter groups are never empty, so two
+   * pairs before that end in the same letter, marked the same way, give the
+   * same levels. Each such context, numbered `letter · stride + last` (the
+   * edge's own number at a root's start), is looked up once. Contexts whose
+   * seen levels are the same share one list, so a root's states can be
+   * grouped by list.
    */
-  const lastLetter = letters.map((_, pair) => historyLetters(pair, lettersOf).slice(-1));
-  const finalLetter = lastLetter.map((letter) => letter.charCodeAt(0));
+  const historyEnds = new Map<string, number>();
+  const finalLetter = letters.map((_, pair) => {
+    const end = historyLetters(pair, lettersOf).at(-1)!;
+    if (!historyEnds.has(end)) historyEnds.set(end, historyEnds.size);
+    return historyEnds.get(end)!;
+  });
+  /** Each pair's last letter, unmarked, `^` for the edge: the letter the join odds read. */
+  const lastLetter = letters.map((group, pair) => (pair === ROOT_EDGE ? ROOT_START : group.slice(-1)));
   const levelNumbers = new Map<Followers, number>();
   const sameLevels = new Map<string, readonly Followers[]>();
   const contextCache = new Map<number, readonly Followers[]>();

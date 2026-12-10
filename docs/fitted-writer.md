@@ -147,6 +147,9 @@ a shorter view of what was written:
 5. the last letter written;
 6. the pair's share of all pairs.
 
+The letters at levels 2, 4 and 5 are marked where they continue a pair, as
+[a letter that continues its pair](#a-letter-that-continues-its-pair) says.
+
 Each level is Witten-Bell smoothed over the level below it:
 P(w | h) = (c(h, w) + T(h)·P(w | lower)) / (c(h) + T(h)). A history the
 table never saw passes the level below it through unchanged. Every level is
@@ -162,6 +165,34 @@ history; its draw backs off from the root edge to `^`, which counts the same
 first pairs. Before the second pair the last two letters are `^` and the
 first pair's letter when that pair has one letter, as `^b` in `box`.
 
+### A letter that continues its pair
+
+A letter history marks each letter that continues a pair, so the `u` of `au`
+is read as `·u`, apart from a `u` written alone. `au` reads `a·u`, `ck` reads
+`c·k` and `sh` reads `s·h`; a one-letter pair reads as its letter. Each
+letter level, and the letter before the last pair, reads the marks.
+
+Without them, a vowel group's last letter borrowed what follows that letter
+written alone. A lone vowel letter is mostly a short vowel, which English
+follows with a doubled consonant: the last letter `u` saw `ff` 19 times for a
+final /f/ (*stuff*, *cuff*) and `f` never. So where `au` had never been
+followed by /f/, the draw backed off to that `u` and wrote `gauff`; `ou`
+borrowed `tt` and wrote `stoutta`. Inside a root the same loan came through
+the next draw: the letter `a` before `rr` saw `ow` 8 times (*arrow*,
+*marrow*), so `ea` for /ɪ/ before /r əʊ/ wrote `wearrow`. In the fitted
+roots a doubled consonant or `ck` follows a lone `a`, `e`, `i`, `o` or `u`
+6% to 10% of the time, and the same letter ending a longer pair 0.1% to 0.5%.
+Under the marks each is counted apart. The cost is the other way round: the `h` that ends
+`sh` now counts with the `h` of `ch`, `th` and `wh`, not with an `h` written
+alone.
+
+On the 16,000 words the [rule report](#rule-report) samples by default, roots
+with a doubled consonant or `ck` after a vowel of two or more letters fell
+from 57 to 39 (the dictionary has 23 of 20,848 roots). On 50,000 roots held
+fixed they fell from 135 to 75. Held out by word family, the trigram's exact
+match went from 41.87% to 41.96%. Only the trigram reads letter levels; the
+bigram, the control and `legacy` did not change.
+
 Its table, `src/core/writers/data/fitted-pair-trigram-v2.json` (214 KB, 68 KB
 gzipped), holds only the two-pair level. It numbers pairs as the bigram table
 does, records how many pairs that table has and is checked against it when
@@ -174,9 +205,10 @@ pair after a root's first, and each root's end, is counted in the two-pair
 level after the two pairs before it, and its letter keys depend only on those
 two pairs. So each letter level is the two-pair level summed over the
 histories that share a key. A root's first pair follows the edge alone, with
-every key `^`; the bigram table counts it after the edge. The sums have 3,970
-letter-and-pair histories, 554 two-letter histories and 27 one-letter
-histories. Neither table changed when the letter levels were added.
+every key `^`; the bigram table counts it after the edge. With the marks the
+sums have 4,969 letter-and-pair histories, 1,037 two-letter histories and 52
+one-letter histories (3,970, 554 and 27 without). Neither table changed when
+the letter levels or the marks were added.
 
 Whole-root sampling works as in the bigram, with the state widened to the last
 two pairs. States of the same last pair whose pair before ends in the same
