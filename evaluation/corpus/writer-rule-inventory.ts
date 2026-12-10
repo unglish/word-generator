@@ -56,15 +56,17 @@ const SPELLING_RULES: Record<string, SpellingRuleRow> = {
   "ow-cluster-simplify": {},
   "ks-to-x": {
     shapes: ["ks:x-share-root-final", "ks:x-share-medial", "ks:x-share-medial-at-sample-contexts", ...X_MEASURE_IDS],
-    open: "out on `pattern:ks-to-x`, `ks:x-share-root-final` and `ks:x-share-medial`. The inventory asked for a port; "
-      + "#614 keyed the root's end and raised a final x, not into the band",
+    open: "out on `pattern:ks-to-x`, `ks:x-share-root-final` and `ks:x-share-medial`. The join table put the x share inside a root "
+      + "in band at the sample's contexts. At the root's end it writes x at the dictionary's rate for the letter before, about half "
+      + "after i (`-ics`) and never after r, and the sample ends more roots in those than the dictionary does. `ks` after n, which "
+      + "the dictionary writes inside a root, is in more roots than the pattern's band allows",
   },
   "cx-to-x": {},
   "cst-to-xt": {},
   "gz-to-x": {
     shapes: ["gz:x-share", ...X_MEASURE_IDS],
-    open: "out on `pattern:gz-to-x` and `gz:x-share`. The inventory asked for a port; the #604 status of 2026-12-10 "
-      + "left it as is (`archive/issue-604-w5-root-end`)",
+    open: "out on `pattern:gz-to-x` and `gz:x-share`. The join table raised x for /g z/ before a vowel, not into the band: "
+      + "the dictionary shows it after e and u, and its one /g z/ after i is two pairs (`zigzag`), which halves the odds after i",
   },
   "sibilant-s-epenthesis": {},
   "cw-before-u-to-kw": {},

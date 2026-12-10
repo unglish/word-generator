@@ -13,6 +13,8 @@
  * `isLeftOutOfFit`), so all three tables are fitted from the same roots.
  */
 import { ROOT_EDGE, rootEndSound, type FittedPairBigramTable } from "../../src/core/writers/fitted-pair-bigram-data.js";
+import { joinContext, type FittedPairJoinTable, type JoinCounts } from "../../src/core/writers/fitted-pair-join-data.js";
+import { ROOT_START } from "../../src/core/writers/fitted-pair-letter-levels.js";
 import type { FittedPairTrigramTable } from "../../src/core/writers/fitted-pair-trigram-data.js";
 import type { FittedWriterTable, LetterCounts, SequenceCounts } from "../../src/core/writers/fitted-writer-data.js";
 import type { AlignedPair, AlignedRoot, AlignedSound } from "./writer-alignment-corpus.js";
@@ -173,5 +175,61 @@ export function fitPairTrigramTable(roots: Iterable<AlignedRoot>, pairs: readonl
     pairCount: pairs.length,
     histories: histories.flatMap(history => [Math.floor(history / pairs.length), history % pairs.length]),
     follows: histories.map(history => [...follows.get(history)!].sort(([a], [b]) => a - b).flat()),
+  };
+}
+
+export type PairJoinCounts = Pick<FittedPairJoinTable, "windows">;
+
+const spellsTwoSounds = ({ sounds }: AlignedPair): boolean => sounds.length === 2;
+
+/** A pair's letters and plain sounds. */
+const plainPairKey = ({ letters, sounds }: AlignedPair): string => [letters, ...sounds.map(({ sound }) => sound)].join(" ");
+
+/**
+ * The two-sound pairs that two or more of `roots` hold. One root is no
+ * evidence of how English joins two sounds: the aligner's `s` for /k s/ in
+ * `angst` and `t` for /t w/ in `repertoire` are each in one root only.
+ */
+function sharedTwoSoundPairs(roots: readonly AlignedRoot[]): Set<string> {
+  const holders = new Map<string, number>();
+  for (const { pairs } of roots) for (const key of new Set(pairs.filter(spellsTwoSounds).map(plainPairKey))) bump(holders, key);
+  return new Set([...holders].filter(([, count]) => count > 1).map(([key]) => key));
+}
+
+/** The sound after two sounds, as the join table keys it. */
+const joinAfter = (sound: AlignedSound | undefined) => sound && { sound: sound.sound, vowel: isVowelSound(sound) };
+
+/**
+ * Count, for each two plain sounds that a pair in two or more fitted roots
+ * spells as one, how often a pair that starts at the first sound spells
+ * both (joined) and how often it spells the first alone with the second
+ * after it (split), keyed by the last letter written before it and the
+ * sound after (`joinContext`). A two-sound pair only one root holds is not
+ * counted either way. Windows and contexts are in key order.
+ */
+export function fitPairJoinTable(roots: Iterable<AlignedRoot>): PairJoinCounts {
+  const kept = fitted(roots);
+  const shared = sharedTwoSoundPairs(kept);
+  const isCounted = (pair: AlignedPair) => !spellsTwoSounds(pair) || shared.has(plainPairKey(pair));
+  const windows = new Map<string, Map<string, [number, number]>>();
+  for (const key of shared) windows.set(key.split(" ").slice(1).join(" "), new Map());
+  for (const { pairs } of kept) {
+    const sounds = pairs.flatMap(pair => pair.sounds);
+    let at = 0;
+    pairs.forEach((pair, index) => {
+      const i = at;
+      at += pair.sounds.length;
+      const contexts = sounds[i + 1] && windows.get(`${sounds[i].sound} ${sounds[i + 1].sound}`);
+      if (!contexts || !isCounted(pair)) return;
+      const key = joinContext(index === 0 ? ROOT_START : pairs[index - 1].letters.slice(-1), joinAfter(sounds[i + 2]));
+      const counts = contexts.get(key) ?? [0, 0];
+      counts[spellsTwoSounds(pair) ? 0 : 1]++;
+      contexts.set(key, counts);
+    });
+  }
+  const sorted = <T>(map: ReadonlyMap<string, T>) => [...map].sort(([a], [b]) => compare(a, b));
+  return {
+    windows: Object.fromEntries(sorted(windows).map(([window, contexts]) =>
+      [window, Object.fromEntries(sorted(contexts)) as Record<string, JoinCounts>])),
   };
 }

@@ -8,6 +8,8 @@ import type { FittedContextFreeConfig } from "./fitted-context-free.js";
 import type { MisreadPair } from "./fitted-pair-chain.js";
 import type { FittedPairBigramConfig } from "./fitted-pair-bigram.js";
 import { loadFittedPairBigramTable, ROOT_EDGE, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
+import { loadFittedPairJoinTable } from "./fitted-pair-join-data.js";
+import { createJoinOdds } from "./fitted-pair-joins.js";
 import type { FittedPairTrigramConfig } from "./fitted-pair-trigram.js";
 import { loadFittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
 import { loadFittedWriterTable } from "./fitted-writer-data.js";
@@ -74,8 +76,14 @@ function misreadPairs(config: LanguageConfig, table: FittedPairBigramTable): Mis
   return [...hard, ...soft];
 }
 
-/** The pair bigram's config, the two-pair histories fitted with it, and the pairs the next letter would misread. */
+/**
+ * The pair bigram's config, the two-pair histories and join odds fitted with
+ * it, and the pairs the next letter would misread.
+ */
 export function fittedPairTrigramConfigFromLanguage(config: LanguageConfig): FittedPairTrigramConfig {
   const bigram = fittedPairBigramConfigFromLanguage(config);
-  return { ...bigram, trigrams: loadFittedPairTrigramTable(bigram.table), misread: misreadPairs(config, bigram.table) };
+  return {
+    ...bigram, trigrams: loadFittedPairTrigramTable(bigram.table), misread: misreadPairs(config, bigram.table),
+    joins: createJoinOdds(loadFittedPairJoinTable(bigram.table)),
+  };
 }
