@@ -140,6 +140,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
         if (syllables.length > 1) {
           repairVowelHiatus(
             bridges,
+            rules.repairs,
             syllables,
             input.streams("repair_vowel_hiatus"),
             t,
