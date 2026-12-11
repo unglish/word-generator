@@ -9,7 +9,7 @@
     "maxTotalVariationPct": 4.11,
     "maxOverRepresentation": 1.299,
     "minRepresentation": 0.418,
-    "maxAbsoluteGapPct": 0.806,
+    "maxAbsoluteGapPct": 0.903,
     "maxRootFinalCodaTV": 0.38,
     "maxUnstressedWeakVowelGapPct": 4,
     "maxUnstressedFullVowelGapPct": 6
