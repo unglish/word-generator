@@ -63,6 +63,9 @@
 - English roots favor fewer three-vowel runs and fewer syllables that repeat
   a consonant across the vowel, with positive weights for both patterns
   (#503, #498). This changes seeded output in lexicon mode.
+- English words no longer start with /ð/ (*thits* /ðɪts/), which English keeps
+  for function words such as *the* and *this* (#511). /ð/ still occurs inside
+  words. This changes about 0.1% of seeded words.
 - English generation blocks incompatible consonant joins inside roots, such as
   /k.v/ and /p.dʒ/, while retaining joins found in words such as *envy* and
   *silver* (#485). This changes seeded output in lexicon and text mode.
