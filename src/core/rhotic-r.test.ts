@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createGenerator, createSeededRng, englishConfig, TraceCollector } from "../index.js";
+import { createGenerator, createSeededRng, englishConfig, TraceCollector, type SyllableSnapshot } from "../index.js";
 import type { LanguageConfig } from "../config/language.js";
 import type { Phoneme, Syllable, Word, WordGenerationContext } from "../types.js";
 import { findExample, searchSeeds } from "../test-support/find-example.js";
@@ -28,6 +28,11 @@ function rhoticR(syllables: readonly Shape[]): Array<"coda" | "onset"> {
     }
   });
   return found;
+}
+
+function stageShapes(syllables: readonly SyllableSnapshot[]): Shape[] {
+  const phones = (sounds: string[]) => sounds.map(sound => ({ sound }));
+  return syllables.map(s => ({ onset: phones(s.onset), nucleus: phones(s.nucleus), coda: phones(s.coda) }));
 }
 
 /** English with the #410 rule removed: the generator's behavior before the fix. */
@@ -111,7 +116,7 @@ describe("rhotic vowel + /r/ (#410)", () => {
       });
       const fixed = english.generateWord(example.options);
       expect(rhoticR(fixed.syllables), `${example.word.pronunciation} -> ${fixed.pronunciation}`).toEqual([]);
-      for (const stage of fixed.trace!.stages) expect(rhoticR(stage.after), stage.name).toEqual([]);
+      for (const stage of fixed.trace!.stages) expect(rhoticR(stageShapes(stage.after)), stage.name).toEqual([]);
     }
   });
 
