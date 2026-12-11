@@ -27,6 +27,7 @@ import {
   type BoundaryTransform,
   type GapSpelling,
   type LanguageConfig,
+  type LetterContextRespelling,
   type MedialOnsetDoubling,
 } from "./language.js";
 
@@ -267,6 +268,18 @@ const legacyGapSpellings: GapSpelling[] = [
   { name: "when", phonemes: ["w", "ɛ", "n"], replacement: "when", targetLayer: "grapheme" },
   { name: "which", phonemes: ["w", "ɪ", "tʃ"], replacement: "which", targetLayer: "grapheme" },
   { name: "what", phonemes: ["w", "ɑ", "t"], replacement: "what", targetLayer: "grapheme" },
+];
+
+/**
+ * g reads soft only before e, i or y (gem, regime, gym). Before any other
+ * letter, a vowel or a consonant, it reads hard: gack for jack, bengle for
+ * /ˈbɪn.dʒəl/ (#504). Only a fitted writer reads these, so
+ * {@link legacyEnglishConfig} leaves them out.
+ */
+const gReadsHardBefore = [..."abcdfghjklmnopqrstuvwxz"];
+const softGLetterContexts: LetterContextRespelling[] = [
+  { name: "soft-g", phoneme: "dʒ", forms: ["gg", "g"], hardBefore: gReadsHardBefore, replacement: "j" },
+  { name: "soft-g-zh", phoneme: "ʒ", forms: ["g"], hardBefore: gReadsHardBefore, replacement: "s" },
 ];
 
 /**
@@ -779,6 +792,7 @@ export const englishConfig: LanguageConfig = {
       { name: "soft-c", phoneme: "s", forms: ["sc", "c"], hardBefore: ["a", "o", "u"], replacement: "s" },
       // The same vowel can be written e/ir or a/ur. Decide from the written form.
       { name: "hard-c-onset", phoneme: "k", forms: ["k"], hardBefore: ["a", "o", "u"], replacement: "c", onsetBefore: ["eɪ", "ɚ"] },
+      ...softGLetterContexts,
     ],
   },
 
@@ -903,6 +917,11 @@ export const legacyEnglishConfig: LanguageConfig = {
   writer: "legacy",
   doubling: { ...englishConfig.doubling!, medialOnset: legacyMedialOnset },
   gapSpellings: legacyGapSpellings,
+  writtenFormConstraints: {
+    ...englishConfig.writtenFormConstraints,
+    letterContexts: englishConfig.writtenFormConstraints!.letterContexts!
+      .filter((context) => !softGLetterContexts.includes(context)),
+  },
 };
 
 if (measuredAffixes.size > 0) {

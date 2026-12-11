@@ -267,6 +267,10 @@ config, as `legacy` reads them:
   `forms` (`c` and `sc` for /s/) before its `hardBefore` letters (a, o, u). A
   context limited to some onsets is left out, since the chain reads letters,
   not syllable slots.
+- English's `soft-g` contexts make `g` and `gg` for /dʒ/, and `g` for /ʒ/,
+  misread before every letter but e, i and y, consonants included (`bengle`
+  for /ˈbɪn.dʒəl/, #504). Only the chain reads them: `legacyEnglishConfig`
+  leaves them out, so `legacy` spells as before.
 
 The pair bigram and the control do not take the pairs, and their roots did
 not change.
