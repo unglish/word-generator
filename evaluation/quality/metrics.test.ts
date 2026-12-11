@@ -136,6 +136,10 @@ describe("frozen linguistic quality metrics", () => {
     word.trace.orthography = undefined;
     expect(classifyWord(word).orthography_surface_mismatch).toBe(false);
     expect(classifyWord(word).orthography_trace_missing).toBe(true);
+    word.trace.writer = "legacy";
+    expect(classifyWord(word).orthography_trace_missing).toBe(true);
+    word.trace.writer = "fitted-pair-trigram";
+    expect(classifyWord(word).orthography_trace_missing).toBe(false);
   });
 
   it("detects identical coda neighbors without conflating separate syllable boundaries", () => {

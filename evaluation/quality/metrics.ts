@@ -1,4 +1,5 @@
 import type { WordTrace } from "../../src/core/trace.js";
+import { LEGACY_WRITER_ID } from "../../src/core/writers/legacy.js";
 import type { Syllable, Word } from "../../src/types.js";
 
 export type MetricDenominator = "words" | "polysyllables" | "disyllables" | "monosyllables" | "affixedWords";
@@ -69,7 +70,7 @@ export const METRIC_DEFINITIONS = [
     denominator: "words",
     interpretation: "invariant",
     direction: "lower",
-    description: "The word has a generation trace but lacks the orthography record required to audit its final spelling.",
+    description: "The word was spelled by the legacy writer (or a trace that predates writer ids) but lacks the orthography record required to audit its final spelling. Fitted writers draw whole roots and record no per-letter orthography.",
   },
   {
     id: "orthography_surface_mismatch",
@@ -164,6 +165,11 @@ function hasDisyllableStressClash(syllables: Syllable[]): boolean {
     && syllables.some(syllable => syllable.stress === "ˌ");
 }
 
+/** Only the legacy writer records an orthography trace; traces without a writer id predate the seam. */
+function writerRecordsOrthography(trace: WordTrace): boolean {
+  return trace.writer === undefined || trace.writer === LEGACY_WRITER_ID;
+}
+
 function hasFinalOpenCheckedVowel(syllables: Syllable[]): boolean {
   const last = syllables[syllables.length - 1];
   return last !== undefined
@@ -186,7 +192,7 @@ export function classifyWord(word: Word): WordObservations {
       event.event === "morphPrefixHiatusFallback" || event.event === "morphSuffixHiatusFallback"),
     zero_weight_grapheme_choice: trace.graphemeSelections.some(selection =>
       selection.weights.length > 1 && selection.weights.reduce((total, [, weight]) => total + weight, 0) === 0),
-    orthography_trace_missing: trace.orthography === undefined,
+    orthography_trace_missing: writerRecordsOrthography(trace) && trace.orthography === undefined,
     orthography_surface_mismatch: trace.orthography !== undefined && trace.orthography.surface !== word.written.clean,
     adjacent_duplicate_coda: word.syllables.some(hasAdjacentDuplicateCoda),
     disyllable_stress_clash: hasDisyllableStressClash(word.syllables),
