@@ -1,5 +1,10 @@
 # Grapheme legality and position
 
+> Since #604 W6 English spells roots with the `fitted-pair-trigram` writer
+> ([fitted writers](./fitted-writer.md)). This note describes the `legacy`
+> writer, which a config that names no writer still gets, and which
+> `legacyEnglishConfig` keeps for comparison.
+
 The current pipeline writes the generated base before affix attachment.
 Word-edge positions here therefore describe that base; final affixed-word
 alignment is handled by a separate follow-up. The one exception is the base's

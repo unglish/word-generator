@@ -49,8 +49,9 @@ Custom language configs that omit `rootEngine` use `legacy-weighted`. A config
 that spreads `englishConfig` inherits its fitted English engine.
 
 A config names its writer, the stage that spells the root's sounds, with
-`writer`. English and configs that omit the field use `legacy`, and
-`trace.writer` records it. [Writer seam](docs/writer-seam.md)
+`writer`. English uses `fitted-pair-trigram`, a writer fitted to dictionary
+spellings; configs that omit the field use `legacy`, and `trace.writer` records
+it. [Writer seam](docs/writer-seam.md), [fitted writers](docs/fitted-writer.md)
 
 The three experimental engine IDs from the comparison can be replayed at the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff).
 
@@ -69,7 +70,7 @@ Affixes no longer consume the requested count or shorten the planned root.
 The root-budget change affected morphology-enabled seeded words. Seeded
 generation is deterministic within the same version and configuration.
 
-The English writer caps ordinary vowel-letter runs at two. It preserves a
+The `legacy` writer caps ordinary vowel-letter runs at two. It preserves a
 generator-selected vowel spelling ending in terminal `y`, such as `ey` or
 `oi` rewritten to `oy`, even when adjacent letters make the run longer.
 This exception follows the selected vowel unit; arbitrary final `y` does not
@@ -258,8 +259,8 @@ in `word.trace.stages` show when each configured repair ran.
 | `repairClusterShape` | Enforces cluster lengths, coda voicing agreement and nasal place constraints. |
 | `repairHAfterBackVowel` | Drops a lone /h/ onset after an open syllable ending in /ʌ/ or /ʊ/. |
 
-For example, this config keeps the /h/ that English drops in the last
-syllable of the legacy word `enuggiro`.
+For example, this config keeps the /h/ that English drops from the second
+syllable of the legacy-engine word `uence`.
 
 ```ts
 import { createGenerator, DEFAULT_ROOT_REPAIRS, englishConfig } from "@unglish/word-generator";
@@ -269,7 +270,7 @@ const keepH = createGenerator({
   rootEngine: "legacy-weighted",
   rootRepairs: DEFAULT_ROOT_REPAIRS.filter(id => id !== "repairHAfterBackVowel"),
 });
-keepH.generateWord({ seed: 914390, morphology: false }).written.clean; // "enuggiroho"
+keepH.generateWord({ seed: 1_032_122, morphology: false }).written.clean; // "ohence"
 ```
 
 ## Boundary Policy Config (0.6.0)

@@ -1,10 +1,16 @@
 # Writer seam (#604 W1 and WX1)
 
 The writer turns a root's sounds into letters. A config names its writer with
-`writer`, as it names `rootEngine`. English names `legacy`, and a config that
-omits the field also gets `legacy`. `createGenerator` builds the writer once
+`writer`, as it names `rootEngine`. English names `fitted-pair-trigram` (W6,
+see [fitted writers](fitted-writer.md#config)), and a config that omits the
+field gets `legacy`. `createGenerator` builds the writer once
 from the config, and `WordTrace.writer` records its id. Read this note before
 a second writer merges.
+
+Status: W1 to W6 are done. W6 made the pair trigram English's writer;
+removing `legacy`, its spelling rules and the rule checklist
+(`src/core/writers/retired-rules.test.ts`,
+`evaluation/corpus/writer-rule-inventory.ts`) is a later change.
 
 ```ts
 interface WriterInput {
@@ -140,7 +146,8 @@ would then apply the same knowledge a second time.
 
 A config can already switch both stages off. With `gapSpellings: []` no gap
 spelling applies, and with `doubling.medialOnset` omitted the doubler is not
-built. A config that names a fitted writer sets both. That keeps the choice in
+built. A config that names a fitted writer sets both, as English does since
+W6; `legacyEnglishConfig` restores both for `legacy`. That keeps the choice in
 the one config. A list of stages on the writer itself would override settings
 still present in the config, which is a second channel. When #594 step 4
 publishes the `spelling` section, these settings can move into the `legacy`

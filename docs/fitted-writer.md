@@ -6,7 +6,8 @@ context-free control, `fitted-context-free`, a baseline that later fitted
 writers must beat. The second is the [pair bigram](#the-pair-bigram-writer),
 `fitted-pair-bigram`, the first that reads context. The third is the
 [pair trigram](#the-pair-trigram-writer), `fitted-pair-trigram`, which reads
-two pairs back. None is the default.
+two pairs back. Since W6 the pair trigram is English's writer. `legacy`
+remains the writer of a config that names none.
 
 ## Regenerate the tables
 
@@ -382,7 +383,7 @@ and the trigram wrote it at 30 of them (`squaxal`); `t` for /t w/ went from
 0 of 53 to 9 of 51.
 
 Only the trigram reads the table. The bigram and the control are byte-identical,
-and so is `legacy`, the default.
+and so is `legacy`.
 
 ### What it changed
 
@@ -421,19 +422,27 @@ Three things to know when reading it:
 
 ## Config
 
-The tables already hold doubling and common-word spellings, so a fitted writer
-runs without the two pipeline stages that would add them a second time:
+`englishConfig` names `fitted-pair-trigram` (W6). The tables already hold
+doubling and common-word spellings, so English runs without the two pipeline
+stages that would add them a second time: its `gapSpellings` is empty and its
+`doubling` has no `medialOnset`. The other fitted writers run on the same
+config:
 
 ```ts
-const doubling = { ...englishConfig.doubling };
-delete doubling.medialOnset;
-const config = { ...englishConfig, writer: "fitted-context-free", gapSpellings: [], doubling };
-// or writer: "fitted-pair-bigram" or "fitted-pair-trigram"
+const config = { ...englishConfig, writer: "fitted-context-free" };
+// or writer: "fitted-pair-bigram"
 ```
 
-`writtenFormConstraints` and `syllableStructure.letterLengthTargets` stay as
-English has them. The consonant-letter cap still applies to affixed words, and
+`writtenFormConstraints` and `syllableStructure.letterLengthTargets` are
+unchanged. The consonant-letter cap still applies to affixed words, and
 roots are still chosen by written length.
+
+English as it was before W6 is `legacyEnglishConfig` in
+`src/config/english.ts`: the same config with `writer: "legacy"`, legacy's
+medial onset doubler and its 16 gap spellings. Its output is byte-identical to
+English before the switch. It is internal, not exported from the package, and
+kept for comparison and for the tests that check legacy's own rules
+(`src/test-support/legacy-english.ts`). It goes when `legacy` goes.
 
 ## Score
 
@@ -468,8 +477,8 @@ dictionary side is counted from it at run time, one vote per aligned root, so
 the report reads any lexicon the aligner reads. It prints the corpus's SHA-256
 and whether the writer tables were fitted from it. The sample is `--words`
 words from consecutive seeds, spelled through the public generator with the
-config the writer runs with: a fitted writer (`fitted-…`) takes the config in
-[Config](#config), any other the English config as is. Each root's sounds and
+config the writer runs with: `legacy` takes `legacyEnglishConfig`, any other
+the English config with its `writer` replaced (see [Config](#config)). Each root's sounds and
 letter groups are read from its trace's base spelling. The measures and
 detectors are in `evaluation/corpus/writer-rules.ts` and come from the W5 rule
 inventory, tag `archive/issue-604-w5-rule-inventory`.
