@@ -168,6 +168,16 @@ describe("literal nucleus edges", () => {
     // English rules still keep it out of those two places.
     const pool = [{ ...schwa, nucleus: 1_000_000 }, { ...foot, nucleus: 1_000_000 }, goose];
     const nasal = new Set(["n", "m"]);
+    // Three vowels leave a repair little to choose from, so drop /ŋ/: a rule about the vowels before it
+    // must not empty the pool.
+    const withoutNg = (config: LanguageConfig): LanguageConfig => {
+      // The config still names /ŋ/, so it stays in the inventory with no coda weight.
+      const ng = config.phonemes.find(p => p.sound === "ŋ")!;
+      const silent = { ...ng, coda: 0 };
+      const swap = (p: Phoneme) => (p === ng ? silent : p);
+      const coda = new Map([...config.phonemeMaps.coda].map(([sound, phones]) => [sound, phones.map(swap)]));
+      return { ...config, phonemes: config.phonemes.map(swap), phonemeMaps: { ...config.phonemeMaps, coda } };
+    };
     const stressRepair = (word: Word) => word.trace!.repairs.find(repair => repair.rule === "repairStressedNuclei");
     const closedBy = (word: Word, nasalCoda: boolean) => {
       const coda = word.syllables[0].coda;
@@ -175,7 +185,7 @@ describe("literal nucleus edges", () => {
     };
     const repaired = (onset: number, nasalCoda: boolean, property: string) => findExample(
       word => stressRepair(word) !== undefined && closedBy(word, nasalCoda),
-      { property, limit: 300, generator: createGenerator(fixedShape(pool, onset, 1)), options: { morphology: false } },
+      { property, limit: 300, generator: createGenerator(withoutNg(fixedShape(pool, onset, 1))), options: { morphology: false } },
     ).word;
 
     it("does not open a word, even through a stress repair", () => {
