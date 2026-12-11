@@ -1,0 +1,35 @@
+{
+ "seeds": 100000,
+ "before": {
+  "fallbacks": 75,
+  "removedBridges": 21,
+  "keptEvents": 0,
+  "hRepairs": 37,
+  "hiatusBoundaries": 37,
+  "wordsWithRootHiatus": 37
+ },
+ "after": {
+  "fallbacks": 56,
+  "removedBridges": 0,
+  "keptEvents": 0,
+  "hRepairs": 16,
+  "hiatusBoundaries": 16,
+  "wordsWithRootHiatus": 16
+ },
+ "changedWords": 21,
+ "seedsWithRemovedBridgeBefore": 21,
+ "ofThoseKeptAfter": 0,
+ "changedWithoutRemovedBridge": 0
+}
+5726	ootone /ˈʌ.ə.tʰəʊn/	→ audiphers /ˈɔd.ə.fɚs/	removedBefore=1 keptAfter=0
+8134	amoatogan /əm.ʌ.əˈtɔ.gən/	→ elinapainach /ˈɪlˌɪn.ə.peɪn.ətʃ/	removedBefore=1 keptAfter=0
+16814	apuonly /ˈæ.pʰə.ʌn.li:/	→ ejellisly /ˌɪˈdʒɛ.ləs.li:/	removedBefore=1 keptAfter=0
+19042	aluaully /ˈɑ.lə.aʊl.li:/	→ aubikidly /ˈɔˌbɪ.kʰi:d.li:/	removedBefore=1 keptAfter=0
+21166	avatuin /ˈɔ.və.tʊ.ən/	→ oyreauradues /ˈɔɪr.ə.rə.duz/	removedBefore=1 keptAfter=0
+21886	uelp /əˈi:lp/	→ occunk /ˈɑ.kəŋk/	removedBefore=1 keptAfter=0
+28045	uabidock /ˌʌ.əˈbɪ.dək/	→ ocarrigern /ˈɔkˌæ.rɪ.dʒɚn/	removedBefore=1 keptAfter=0
+30847	uickingark /əˈɪk.ɪŋ.ɚk/	→ ehevacus /ɪ.həˈvæ.kəs/	removedBefore=1 keptAfter=0
+35103	oeaups /ˈʌ.əʊps/	→ iteauks /ˈaɪ.tʰəʊks/	removedBefore=1 keptAfter=0
+42525	ooeder /ˈʌ.əʊd.ɚ/	→ opholer /ˈɔ.pəʊl.ɚ/	removedBefore=1 keptAfter=0
+42684	omeuicires /ˈɑ.məˌɪ.si:rz/	→ alippilluses /ə.lɪˈpʰɪl.əs.əz/	removedBefore=1 keptAfter=0
+51541	auishidossos /əˈɪ.ʃɪˌdɔ.səʊz/	→ urdetititos /ˈɚˌdɪ.tʰə.tə.təʊz/	removedBefore=1 keptAfter=0

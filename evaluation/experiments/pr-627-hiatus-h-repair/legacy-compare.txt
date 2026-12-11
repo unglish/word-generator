@@ -1,0 +1,23 @@
+{
+ "seeds": 100000,
+ "before": {
+  "fallbacks": 102,
+  "removedBridges": 49,
+  "keptEvents": 0,
+  "hRepairs": 65,
+  "hiatusBoundaries": 65,
+  "wordsWithRootHiatus": 65
+ },
+ "after": {
+  "fallbacks": 53,
+  "removedBridges": 0,
+  "keptEvents": 49,
+  "hRepairs": 16,
+  "hiatusBoundaries": 65,
+  "wordsWithRootHiatus": 65
+ },
+ "changedWords": 0,
+ "seedsWithRemovedBridgeBefore": 49,
+ "ofThoseKeptAfter": 49,
+ "changedWithoutRemovedBridge": 0
+}
