@@ -1,0 +1,9 @@
+{
+ "config": "englishConfig",
+ "seeds": 4000,
+ "output": "a725626d6b412bb6968c99da081bacc3411a6d713071c97ce2dbfa8d66822eac",
+ "traced": "08b0606019d44d76f3cf3785db9946da4dcbeb0951a154d4153f438c72c42c8d",
+ "weights": "a94462846b46a1c206afdcbb904da9fadb186506dcaea2b0bc24be111c493eca",
+ "morphology": "ec1989b5f10709a4b1efcc9552b3e4216a73dfc9bcbd47b0ff8c635c26113d11",
+ "batch": "29675820e8e5e900b78aefc7f537e6bfa3102db7bd9f1b5348bce11e4c91d37b"
+}

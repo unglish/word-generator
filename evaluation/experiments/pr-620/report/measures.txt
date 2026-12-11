@@ -1,0 +1,29 @@
+legacy (today): real 1223 (6.12%), letters/word 7.836, ms/word no trace 0.0729 [0.0735, 0.0729, 0.0717], with trace 0.2125, throws 0
+trigram (new): real 1629 (8.14%), letters/word 7.941, ms/word no trace 0.4999 [0.4999, 0.5011, 0.4931], with trace 0.5716, throws 0
+ratio no trace 6.86x, with trace 2.69x
+
+Pairs:
+2604000: ittestris -> etestress
+2604001: etaizmal -> etasimal
+2604002: rixtob -> rextub
+2604003: pashas -> pacias
+2604004: urlaned -> earlained
+2604005: dowsed -> looded
+2604006: lerield -> laireald
+2604007: iquaiscics -> equashics
+2604008: casand -> cassand
+2604009: kerndsing -> mirlpting
+2604010: mights -> mites
+2604011: annitiat -> aniciet
+2604012: overtovely -> overtovely
+2604013: cinyat -> sinute
+2604014: wanarm -> wonarm
+2604015: afern -> uffle
+2604016: acilate -> attinal
+2604017: impalienth -> impallenth
+2604018: kezune -> lamall
+2604019: menjoys -> polyees
+
+Packet: 192 of 192 rows match the new default (word and sounds). 
+legacy (today) word-initial: {"ps":0,"pf":0,"kh":0,"gn":0,"wh":24,"rh":29,"pn":1,"mn":0,"ph":71}
+trigram (new) word-initial: {"ps":14,"pf":6,"kh":14,"gn":25,"wh":121,"rh":45,"pn":0,"mn":1,"ph":126}

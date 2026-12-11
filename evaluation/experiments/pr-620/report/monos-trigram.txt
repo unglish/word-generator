@@ -1,0 +1,4 @@
+{"config":"englishConfig","wordsPerReplicate":10000,"pooled":{"n":107745,"two":127,"three":3121,"atMostThree":3248},"test":{"n":10645,"two":10,"three":306,"atMostThree":316},"perSeed":[{"seed":2380207674,"n":21547,"two":28,"three":663,"atMostThree":691},{"seed":772709128,"n":21681,"two":33,"three":619,"atMostThree":652},{"seed":1304238451,"n":21518,"two":21,"three":605,"atMostThree":626},{"seed":1696751198,"n":21429,"two":19,"three":587,"atMostThree":606},{"seed":1498885173,"n":21570,"two":26,"three":647,"atMostThree":673}]}
+two pooled 127/107745 = 0.118% rounded 0.0012 floor 0.016% test 10/10645 = 0.094% per-seed 0.130, 0.152, 0.098, 0.089, 0.121
+three pooled 3121/107745 = 2.897% rounded 0.029 floor 2.397% test 306/10645 = 2.875% per-seed 3.077, 2.855, 2.812, 2.739, 3.000
+atMostThree pooled 3248/107745 = 3.015% rounded 0.0301 floor 2.497% test 316/10645 = 2.969% per-seed 3.207, 3.007, 2.909, 2.828, 3.120

@@ -1,0 +1,633 @@
+{
+ "sha": "0bfe02e1",
+ "writer": "fitted-pair-trigram",
+ "base": 2904000,
+ "count": 48,
+ "same": 38,
+ "rows": [
+  {
+   "seed": 2904000,
+   "today": {
+    "sounds": "ˈtʰrɑ.kəl.mənt",
+    "word": "tracalment",
+    "parts": "root + -ment"
+   },
+   "other": {
+    "sounds": "ˈtʰrɑ.kəl.mənt",
+    "word": "trocklement",
+    "parts": "root + -ment"
+   }
+  },
+  {
+   "seed": 2904001,
+   "today": {
+    "sounds": "ˈræl.mɑ.maɪd",
+    "word": "ralmomied",
+    "parts": "root + -ed"
+   },
+   "other": {
+    "sounds": "ˈræl.mɑ.maɪd",
+    "word": "rallmammied",
+    "parts": "root + -ed"
+   }
+  },
+  {
+   "seed": 2904002,
+   "today": {
+    "sounds": "ˈdrut.ɪd",
+    "word": "druted",
+    "parts": "root + -ed"
+   },
+   "other": {
+    "sounds": "ˈdrut.ɪd",
+    "word": "drooted",
+    "parts": "root + -ed"
+   }
+  },
+  {
+   "seed": 2904003,
+   "today": {
+    "sounds": "ˈɪ.laɪnd.ɪd",
+    "word": "ilinded",
+    "parts": "root + -ed"
+   },
+   "other": {
+    "sounds": "ˈɑˌtʰɪkt.ɪd",
+    "word": "auticted",
+    "parts": "root + -ed"
+   }
+  },
+  {
+   "seed": 2904004,
+   "today": {
+    "sounds": "ˈəʊ.gɚk",
+    "word": "ogork",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˈəʊ.gɚk",
+    "word": "ogark",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904005,
+   "today": {
+    "sounds": "tʰrɔl",
+    "word": "trol",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "tʰrɔl",
+    "word": "trawl",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904006,
+   "today": {
+    "sounds": "ˈkʰʌnˌdeɪzd",
+    "word": "cundased",
+    "parts": "root + -ed"
+   },
+   "other": {
+    "sounds": "ˈkʰʌnˌdeɪzd",
+    "word": "cundazed",
+    "parts": "root + -ed"
+   }
+  },
+  {
+   "seed": 2904007,
+   "today": {
+    "sounds": "ˈkʰɑ.fəl",
+    "word": "cofal",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˈnɑ.dəl",
+    "word": "noddle",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904008,
+   "today": {
+    "sounds": "ˈɪ.tʰɚ.ɪŋ",
+    "word": "ituring",
+    "parts": "root + -ing"
+   },
+   "other": {
+    "sounds": "ˈɑˌneɪ.ɪŋ",
+    "word": "honeighing",
+    "parts": "root + -ing"
+   }
+  },
+  {
+   "seed": 2904009,
+   "today": {
+    "sounds": "ˈfɛnt.stəld",
+    "word": "fentstild",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˈfɛnt.stəld",
+    "word": "fentstald",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904010,
+   "today": {
+    "sounds": "ˈkʰwɑ.vɪ.tʰə",
+    "word": "quoveta",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˈkʰwɑ.vɪ.tʰə",
+    "word": "quaveta",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904011,
+   "today": {
+    "sounds": "ˈli:.kwəz",
+    "word": "leques",
+    "parts": "root + -s"
+   },
+   "other": {
+    "sounds": "ˈli:.kwəz",
+    "word": "lequas",
+    "parts": "root + -s"
+   }
+  },
+  {
+   "seed": 2904012,
+   "today": {
+    "sounds": "ˌnaɪzˈmɚnz",
+    "word": "nisemorns",
+    "parts": "root + -s"
+   },
+   "other": {
+    "sounds": "ˌnaɪzˈmɚnz",
+    "word": "nizmurns",
+    "parts": "root + -s"
+   }
+  },
+  {
+   "seed": 2904013,
+   "today": {
+    "sounds": "ˈaʊd.vɛn.dʒɪlz",
+    "word": "oudvenjels",
+    "parts": "root + -s"
+   },
+   "other": {
+    "sounds": "ˈaʊd.vɛn.dʒɪlz",
+    "word": "owdvengels",
+    "parts": "root + -s"
+   }
+  },
+  {
+   "seed": 2904014,
+   "today": {
+    "sounds": "kʰaʊn",
+    "word": "cown",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "kʰaʊn",
+    "word": "cown",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904015,
+   "today": {
+    "sounds": "ˈbæ.fɚ.ɪŋ",
+    "word": "bafering",
+    "parts": "root + -ing"
+   },
+   "other": {
+    "sounds": "ˈmʌ.fə.ɪŋ",
+    "word": "meuphaing",
+    "parts": "root + -ing"
+   }
+  },
+  {
+   "seed": 2904016,
+   "today": {
+    "sounds": "ˈsɚ.tɪk.əst",
+    "word": "sartickest",
+    "parts": "root + -est"
+   },
+   "other": {
+    "sounds": "ˈsɚ.tɪk.əst",
+    "word": "certickest",
+    "parts": "root + -est"
+   }
+  },
+  {
+   "seed": 2904017,
+   "today": {
+    "sounds": "ˈmʌ.naɪ.fərnz",
+    "word": "muniforns",
+    "parts": "root + -s"
+   },
+   "other": {
+    "sounds": "ˈmʌ.naɪ.fərnz",
+    "word": "moniforns",
+    "parts": "root + -s"
+   }
+  },
+  {
+   "seed": 2904018,
+   "today": {
+    "sounds": "ˈstæ.ræk.ləs",
+    "word": "staracless",
+    "parts": "root + -less"
+   },
+   "other": {
+    "sounds": "ˈstæ.ræk.ləs",
+    "word": "staracless",
+    "parts": "root + -less"
+   }
+  },
+  {
+   "seed": 2904019,
+   "today": {
+    "sounds": "ˈnɔs.tʃɚ",
+    "word": "noschor",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˈnɔs.tʃɚ",
+    "word": "nosture",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904020,
+   "today": {
+    "sounds": "ˈəʊ.vɚˌɪnˌpʰreɪd",
+    "word": "overinprade",
+    "parts": "over- + root"
+   },
+   "other": {
+    "sounds": "ˈəʊ.vɚˌɪnˌpʰreɪd",
+    "word": "overinprade",
+    "parts": "over- + root"
+   }
+  },
+  {
+   "seed": 2904021,
+   "today": {
+    "sounds": "strʌts",
+    "word": "strots",
+    "parts": "root + -s"
+   },
+   "other": {
+    "sounds": "strʌts",
+    "word": "struts",
+    "parts": "root + -s"
+   }
+  },
+  {
+   "seed": 2904022,
+   "today": {
+    "sounds": "ˈkʰəʊz.leɪt.ɪŋ",
+    "word": "coselating",
+    "parts": "root + -ing"
+   },
+   "other": {
+    "sounds": "ˈkʰəʊz.leɪt.ɪŋ",
+    "word": "cozlating",
+    "parts": "root + -ing"
+   }
+  },
+  {
+   "seed": 2904023,
+   "today": {
+    "sounds": "ˈæs.θəmz",
+    "word": "asthoms",
+    "parts": "root + -s"
+   },
+   "other": {
+    "sounds": "ˈæs.θəmz",
+    "word": "asthems",
+    "parts": "root + -s"
+   }
+  },
+  {
+   "seed": 2904024,
+   "today": {
+    "sounds": "ˈfɑn.dɪps",
+    "word": "fandips",
+    "parts": "root + -s"
+   },
+   "other": {
+    "sounds": "ˈfɑn.dɪps",
+    "word": "fondips",
+    "parts": "root + -s"
+   }
+  },
+  {
+   "seed": 2904025,
+   "today": {
+    "sounds": "ˌrɑ.pʰæŋˈæ.mə",
+    "word": "ropangama",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˌrɑ.pʰæŋˈæ.mə",
+    "word": "ropanama",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904026,
+   "today": {
+    "sounds": "ˈnɪˌsɛlθ.ɪŋ",
+    "word": "niselthing",
+    "parts": "root + -ing"
+   },
+   "other": {
+    "sounds": "ˈnɪˌsɛlθ.ɪŋ",
+    "word": "nicelthing",
+    "parts": "root + -ing"
+   }
+  },
+  {
+   "seed": 2904027,
+   "today": {
+    "sounds": "ˈmɑˌθi:",
+    "word": "mathea",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˈtʃɪ.lə",
+    "word": "chilla",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904028,
+   "today": {
+    "sounds": "ˈpʰaɪˌneɪ",
+    "word": "pinay",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˈmɑ.ði:",
+    "word": "marthy",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904029,
+   "today": {
+    "sounds": "ˈi:ˌmi:k.ɪŋ",
+    "word": "emieking",
+    "parts": "root + -ing"
+   },
+   "other": {
+    "sounds": "ˈɪ.tɚd.ɪŋ",
+    "word": "itarding",
+    "parts": "root + -ing"
+   }
+  },
+  {
+   "seed": 2904030,
+   "today": {
+    "sounds": "fəʊdz",
+    "word": "fodes",
+    "parts": "root + -s"
+   },
+   "other": {
+    "sounds": "fəʊdz",
+    "word": "foads",
+    "parts": "root + -s"
+   }
+  },
+  {
+   "seed": 2904031,
+   "today": {
+    "sounds": "ˈtʃɛd.vət",
+    "word": "chedvat",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˈtʃɛd.vət",
+    "word": "cheddvot",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904032,
+   "today": {
+    "sounds": "spɛb",
+    "word": "speb",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "spɛb",
+    "word": "speb",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904033,
+   "today": {
+    "sounds": "stɛrz",
+    "word": "sters",
+    "parts": "root + -s"
+   },
+   "other": {
+    "sounds": "stɛrz",
+    "word": "stairs",
+    "parts": "root + -s"
+   }
+  },
+  {
+   "seed": 2904034,
+   "today": {
+    "sounds": "ˈsɑ.ʃə",
+    "word": "sasha",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˈdʌ.kʰə",
+    "word": "ducca",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904035,
+   "today": {
+    "sounds": "ˈhɛn.tʰɚˌhɛrd",
+    "word": "hentorherred",
+    "parts": "root + -ed"
+   },
+   "other": {
+    "sounds": "ˈhɛn.tʰɚˌhɛrd",
+    "word": "henterhaired",
+    "parts": "root + -ed"
+   }
+  },
+  {
+   "seed": 2904036,
+   "today": {
+    "sounds": "pʰrɔks",
+    "word": "prox",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "pʰrɔks",
+    "word": "prox",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904037,
+   "today": {
+    "sounds": "ˈæ.pɚˌbɑ.nə.tɚd",
+    "word": "aporbanotord",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˈæ.pɚˌbɑ.nə.tɚd",
+    "word": "aperbonitard",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904038,
+   "today": {
+    "sounds": "ˈɑn.dɚf.ɪŋ",
+    "word": "andurfing",
+    "parts": "root + -ing"
+   },
+   "other": {
+    "sounds": "ˈɑn.dɚf.ɪŋ",
+    "word": "onderffing",
+    "parts": "root + -ing"
+   }
+  },
+  {
+   "seed": 2904039,
+   "today": {
+    "sounds": "nut",
+    "word": "nute",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "tʰɛr",
+    "word": "tair",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904040,
+   "today": {
+    "sounds": "ˈkʰwɪˌfəʊn.li:",
+    "word": "quifoanly",
+    "parts": "root + -ly"
+   },
+   "other": {
+    "sounds": "ˈkʰwɪˌfəʊn.li:",
+    "word": "quiphonely",
+    "parts": "root + -ly"
+   }
+  },
+  {
+   "seed": 2904041,
+   "today": {
+    "sounds": "ˈkʰɑnˌstɪk.ɪŋ",
+    "word": "cansticking",
+    "parts": "root + -ing"
+   },
+   "other": {
+    "sounds": "ˈkʰɑnˌstɪk.ɪŋ",
+    "word": "consticking",
+    "parts": "root + -ing"
+   }
+  },
+  {
+   "seed": 2904042,
+   "today": {
+    "sounds": "ˈhɪʃ.jən.ʃə",
+    "word": "hichyensha",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˈhɪʃ.jən.ʃə",
+    "word": "hicionsha",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904043,
+   "today": {
+    "sounds": "ˈdɑd.lənz",
+    "word": "dodlans",
+    "parts": "root + -s"
+   },
+   "other": {
+    "sounds": "ˈdɑd.lənz",
+    "word": "doddlines",
+    "parts": "root + -s"
+   }
+  },
+  {
+   "seed": 2904044,
+   "today": {
+    "sounds": "fʊrz",
+    "word": "foors",
+    "parts": "root + -s"
+   },
+   "other": {
+    "sounds": "fʊrz",
+    "word": "fures",
+    "parts": "root + -s"
+   }
+  },
+  {
+   "seed": 2904045,
+   "today": {
+    "sounds": "ˈæ.nɚt",
+    "word": "anurt",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˈæ.rəf",
+    "word": "ariff",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904046,
+   "today": {
+    "sounds": "ˈkʰru.nəp",
+    "word": "crunap",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˈkʰru.nəp",
+    "word": "crunup",
+    "parts": "root"
+   }
+  },
+  {
+   "seed": 2904047,
+   "today": {
+    "sounds": "ˈleɪˌtʰi:d",
+    "word": "latede",
+    "parts": "root"
+   },
+   "other": {
+    "sounds": "ˈleɪˌtʰi:d",
+    "word": "lateed",
+    "parts": "root"
+   }
+  }
+ ]
+}

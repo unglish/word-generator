@@ -1,0 +1,9526 @@
+{
+ "today": [
+  {
+   "draw": 108,
+   "word": "chipa",
+   "sounds": "ˈkʰɪ.pə",
+   "root": "chipa",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 291,
+   "word": "ichill",
+   "sounds": "ˌɪˈkʰɪl",
+   "root": "ichill",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 755,
+   "word": "chipser",
+   "sounds": "ˈkʰɪps.ɚ",
+   "root": "chips",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 801,
+   "word": "forchate",
+   "sounds": "ˈfɔrˌkʰeɪt",
+   "root": "forchate",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1031,
+   "word": "rachy",
+   "sounds": "ˈræ.kʰi:",
+   "root": "rachy",
+   "place": "inside",
+   "next": "y",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 23,
+    "kEx": [
+     "achy",
+     "anarchy",
+     "hierarchy",
+     "matriarchy"
+    ],
+    "otherEx": [
+     "blotchy /tʃ/",
+     "bunchy /tʃ/",
+     "churchyard /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1147,
+   "word": "cachaizan",
+   "sounds": "ˈkʰɑ.keɪʒ.ən",
+   "root": "cachaizan",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1182,
+   "word": "chait",
+   "sounds": "kʰeɪt",
+   "root": "chait",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1219,
+   "word": "pachay",
+   "sounds": "pʰəˈkʰeɪ",
+   "root": "pachay",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1286,
+   "word": "chine",
+   "sounds": "kʰaɪn",
+   "root": "chine",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1374,
+   "word": "echealvit",
+   "sounds": "ɪˈkʰeɪl.vɪt",
+   "root": "echealvit",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1405,
+   "word": "chihur",
+   "sounds": "ˈkʰaɪ.hɚ",
+   "root": "chihur",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1491,
+   "word": "cherive",
+   "sounds": "ˈkʰɛr.ɪv",
+   "root": "cher",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1527,
+   "word": "chidouing",
+   "sounds": "ˈkʰaɪˌdaʊ.ɪŋ",
+   "root": "chidou",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1682,
+   "word": "schitracs",
+   "sounds": "ˈskɪˌtʰrɑks",
+   "root": "schitrac",
+   "place": "after s",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 3,
+    "all": 5,
+    "kEx": [
+     "maraschino",
+     "schism",
+     "schizophrenia"
+    ],
+    "otherEx": [
+     "mischief /tʃ/",
+     "mischievous /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1845,
+   "word": "chenzy",
+   "sounds": "ˈkʰɛn.zi:",
+   "root": "chenzy",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1864,
+   "word": "chescaed",
+   "sounds": "ˈkʰi:.skəd",
+   "root": "chesca",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2092,
+   "word": "dissachin",
+   "sounds": "ˌdɪs.sɑˈkʰɪn",
+   "root": "sachin",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2190,
+   "word": "schevuring",
+   "sounds": "ˈski:.vɚ.ɪŋ",
+   "root": "schevur",
+   "place": "after s",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 9,
+    "kEx": [
+     "ischemia",
+     "ischemic",
+     "reschedule",
+     "schedule"
+    ],
+    "otherEx": [
+     "eschew /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2298,
+   "word": "chivrones",
+   "sounds": "ˈkʰɪv.rəʊnz",
+   "root": "chivrone",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2599,
+   "word": "churheasing",
+   "sounds": "ˈkʰɚˌhi:s.ɪŋ",
+   "root": "churheas",
+   "place": "start",
+   "next": "u",
+   "slot": "onset",
+   "dict": {
+    "k": 0,
+    "all": 20,
+    "kEx": [],
+    "otherEx": [
+     "chubby /tʃ/",
+     "chuck /tʃ/",
+     "chuckle /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2642,
+   "word": "chaleta",
+   "sounds": "ˈkʰeɪl.tə",
+   "root": "chaleta",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3120,
+   "word": "oversoicherned",
+   "sounds": "ˈəʊ.vɚˌsɔɪ.kɚnd",
+   "root": "soichern",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3142,
+   "word": "ochea",
+   "sounds": "əʊˈki:",
+   "root": "ochea",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3190,
+   "word": "chinedan",
+   "sounds": "ˈkʰaɪn.dən",
+   "root": "chinedan",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3251,
+   "word": "gachairomemap",
+   "sounds": "gəˈkʰeɪ.rə.mi:.məp",
+   "root": "gachairomemap",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3451,
+   "word": "churking",
+   "sounds": "ˈkʰɚk.ɪŋ",
+   "root": "churk",
+   "place": "start",
+   "next": "u",
+   "slot": "onset",
+   "dict": {
+    "k": 0,
+    "all": 20,
+    "kEx": [],
+    "otherEx": [
+     "chubby /tʃ/",
+     "chuck /tʃ/",
+     "chuckle /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3515,
+   "word": "chitry",
+   "sounds": "ˈkʰaɪˌtraɪ",
+   "root": "chitry",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3741,
+   "word": "rescharize",
+   "sounds": "ˌrɪˈskɚ.aɪz",
+   "root": "schar",
+   "place": "after s",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 1,
+    "all": 1,
+    "kEx": [
+     "eschatological"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 4000,
+   "word": "chensil",
+   "sounds": "ˈkʰɛn.sɪl",
+   "root": "chensil",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4143,
+   "word": "achaideat",
+   "sounds": "əˈkʰeɪˌdi:t",
+   "root": "achaideat",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4183,
+   "word": "cherns",
+   "sounds": "kʰɚnz",
+   "root": "chern",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4625,
+   "word": "cheseys",
+   "sounds": "ˈkʰɛ.seɪz",
+   "root": "chesey",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4973,
+   "word": "chisans",
+   "sounds": "ˈkʰaɪ.sənz",
+   "root": "chisan",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5204,
+   "word": "chieseer",
+   "sounds": "ˈkʰaɪ.si:r",
+   "root": "chieseer",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5363,
+   "word": "cechies",
+   "sounds": "ˈsɛ.kʰi:z",
+   "root": "cechy",
+   "place": "inside",
+   "next": "y",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 23,
+    "kEx": [
+     "achy",
+     "anarchy",
+     "hierarchy",
+     "matriarchy"
+    ],
+    "otherEx": [
+     "blotchy /tʃ/",
+     "bunchy /tʃ/",
+     "churchyard /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5459,
+   "word": "chedolms",
+   "sounds": "ˈkʰi:.dəlmz",
+   "root": "chedolms",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5537,
+   "word": "mecheenzy",
+   "sounds": "mi:ˈkʰi:n.zi:",
+   "root": "mecheenzy",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5554,
+   "word": "cheeps",
+   "sounds": "kʰi:ps",
+   "root": "cheep",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5756,
+   "word": "kichated",
+   "sounds": "ˌkʰɪˈkʰeɪt.əd",
+   "root": "kichate",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5962,
+   "word": "chisely",
+   "sounds": "ˈkʰaɪz.li:",
+   "root": "chise",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6078,
+   "word": "chedburses",
+   "sounds": "ˈkʰɛd.bɚs.ɪz",
+   "root": "chedburs",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6149,
+   "word": "atorchieha",
+   "sounds": "ə.tɚˈki:.hə",
+   "root": "atorchieha",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6238,
+   "word": "cheandaler",
+   "sounds": "ˈkʰi:n.dəl.ɚ",
+   "root": "cheandal",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6259,
+   "word": "schehesing",
+   "sounds": "ˈski:.hɪs.ɪŋ",
+   "root": "schehes",
+   "place": "after s",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 9,
+    "kEx": [
+     "ischemia",
+     "ischemic",
+     "reschedule",
+     "schedule"
+    ],
+    "otherEx": [
+     "eschew /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6339,
+   "word": "richape",
+   "sounds": "rɪˈkʰeɪp",
+   "root": "richape",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6354,
+   "word": "chursoed",
+   "sounds": "ˈkʰɚ.səʊd",
+   "root": "churso",
+   "place": "start",
+   "next": "u",
+   "slot": "onset",
+   "dict": {
+    "k": 0,
+    "all": 20,
+    "kEx": [],
+    "otherEx": [
+     "chubby /tʃ/",
+     "chuck /tʃ/",
+     "chuckle /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6606,
+   "word": "sochying",
+   "sounds": "ˈsəʊˌkʰi:.ɪŋ",
+   "root": "sochy",
+   "place": "inside",
+   "next": "y",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 23,
+    "kEx": [
+     "achy",
+     "anarchy",
+     "hierarchy",
+     "matriarchy"
+    ],
+    "otherEx": [
+     "blotchy /tʃ/",
+     "bunchy /tʃ/",
+     "churchyard /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6834,
+   "word": "chelayer",
+   "sounds": "kʰɛˈleɪ.ɚ",
+   "root": "chelay",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6940,
+   "word": "cischarred",
+   "sounds": "sɪˈskɚd",
+   "root": "cischar",
+   "place": "after s",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 1,
+    "all": 1,
+    "kEx": [
+     "eschatological"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 7114,
+   "word": "chiltols",
+   "sounds": "ˈkʰɪlˌtʰɔlz",
+   "root": "chiltol",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 7595,
+   "word": "chapied",
+   "sounds": "ˈkʰeɪ.pʰi:d",
+   "root": "chapy",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 7749,
+   "word": "changed",
+   "sounds": "kʰeɪndʒd",
+   "root": "change",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8311,
+   "word": "cheeks",
+   "sounds": "kʰi:ks",
+   "root": "cheek",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8379,
+   "word": "chersted",
+   "sounds": "ˈkʰɚst.ɪd",
+   "root": "cherst",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8449,
+   "word": "chendorms",
+   "sounds": "ˈkʰɛn.dɚmz",
+   "root": "chendorm",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8550,
+   "word": "chittendon",
+   "sounds": "ˈkʰɪ.tən.dən",
+   "root": "chittendon",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8666,
+   "word": "chifety",
+   "sounds": "ˈkʰaɪf.ti:",
+   "root": "chifety",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8684,
+   "word": "churma",
+   "sounds": "ˈkʰɚ.mə",
+   "root": "churma",
+   "place": "start",
+   "next": "u",
+   "slot": "onset",
+   "dict": {
+    "k": 0,
+    "all": 20,
+    "kEx": [],
+    "otherEx": [
+     "chubby /tʃ/",
+     "chuck /tʃ/",
+     "chuckle /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8892,
+   "word": "owchays",
+   "sounds": "ˈəʊˌkʰeɪz",
+   "root": "owchay",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8917,
+   "word": "churcontan",
+   "sounds": "ˈkʰɚ.kən.tʰən",
+   "root": "churcontan",
+   "place": "start",
+   "next": "u",
+   "slot": "onset",
+   "dict": {
+    "k": 0,
+    "all": 20,
+    "kEx": [],
+    "otherEx": [
+     "chubby /tʃ/",
+     "chuck /tʃ/",
+     "chuckle /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9155,
+   "word": "chayive",
+   "sounds": "ˈkʰeɪ.ɪv",
+   "root": "chay",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9229,
+   "word": "chingors",
+   "sounds": "ˈkʰɪn.gɚz",
+   "root": "chingors",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9562,
+   "word": "chissom",
+   "sounds": "ˈkʰɪ.səm",
+   "root": "chissom",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9593,
+   "word": "chinedows",
+   "sounds": "ˈkʰaɪn.daʊz",
+   "root": "chinedow",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9646,
+   "word": "chinecips",
+   "sounds": "ˈkʰaɪn.sɪps",
+   "root": "chinecip",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9670,
+   "word": "ichastes",
+   "sounds": "ˈɪ.kʰeɪsts",
+   "root": "ichaste",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9701,
+   "word": "chepho",
+   "sounds": "ˈkʰɛ.fə",
+   "root": "chepho",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9763,
+   "word": "chebac",
+   "sounds": "ˈki:ˌbæk",
+   "root": "chebac",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9960,
+   "word": "sching",
+   "sounds": "skɪŋ",
+   "root": "sching",
+   "place": "after s",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 3,
+    "all": 5,
+    "kEx": [
+     "maraschino",
+     "schism",
+     "schizophrenia"
+    ],
+    "otherEx": [
+     "mischief /tʃ/",
+     "mischievous /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10046,
+   "word": "chetay",
+   "sounds": "ˈkʰɛˌtʰeɪ",
+   "root": "chetay",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10076,
+   "word": "schemoans",
+   "sounds": "ˌskɛˈməʊnz",
+   "root": "schemoan",
+   "place": "after s",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 9,
+    "kEx": [
+     "ischemia",
+     "ischemic",
+     "reschedule",
+     "schedule"
+    ],
+    "otherEx": [
+     "eschew /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10487,
+   "word": "chist",
+   "sounds": "kʰɪst",
+   "root": "chist",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10538,
+   "word": "chinodes",
+   "sounds": "ˈkɪˌnəʊdz",
+   "root": "chinode",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10707,
+   "word": "chibmind",
+   "sounds": "ˈkʰɪb.maɪnd",
+   "root": "chibmind",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10817,
+   "word": "chaing",
+   "sounds": "ˈkʰeɪ.ɪŋ",
+   "root": "cha",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10852,
+   "word": "chess",
+   "sounds": "kʰɛs",
+   "root": "chess",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10952,
+   "word": "chas",
+   "sounds": "kʰeɪz",
+   "root": "cha",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11189,
+   "word": "chibsoos",
+   "sounds": "ˈkʰɪbˌsuz",
+   "root": "chibsoo",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11207,
+   "word": "bowchurb",
+   "sounds": "ˈbəʊ.kɚb",
+   "root": "bowchurb",
+   "place": "inside",
+   "next": "u",
+   "slot": "onset",
+   "dict": {
+    "k": 0,
+    "all": 4,
+    "kEx": [],
+    "otherEx": [
+     "brochure /ʃ/",
+     "fichus /tʃ/",
+     "parachute /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11266,
+   "word": "chetarsed",
+   "sounds": "ˈkʰɜ.tʰɚst",
+   "root": "chetars",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11529,
+   "word": "rechened",
+   "sounds": "ˌrɪˈkʰi:nd",
+   "root": "chene",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11649,
+   "word": "scheshic",
+   "sounds": "ˈskɛ.ʃɪk",
+   "root": "scheshic",
+   "place": "after s",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 9,
+    "kEx": [
+     "ischemia",
+     "ischemic",
+     "reschedule",
+     "schedule"
+    ],
+    "otherEx": [
+     "eschew /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11732,
+   "word": "wichate",
+   "sounds": "ˌwɪˈkeɪt",
+   "root": "wichate",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11760,
+   "word": "chets",
+   "sounds": "kʰɛts",
+   "root": "chet",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11839,
+   "word": "chelidercitan",
+   "sounds": "ˈkʰɛ.lɪ.dɚˌsɪ.tən",
+   "root": "chelidercitan",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11870,
+   "word": "lisochaid",
+   "sounds": "ləʒˈɔˌkʰeɪd",
+   "root": "lisochaid",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11962,
+   "word": "achishan",
+   "sounds": "ˌɑˈkʰɪ.ʃən",
+   "root": "achishan",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11994,
+   "word": "chibresting",
+   "sounds": "ˈkʰaɪ.brɛst.ɪŋ",
+   "root": "chibrest",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 12123,
+   "word": "chains",
+   "sounds": "kʰeɪnz",
+   "root": "chain",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 12124,
+   "word": "chindas",
+   "sounds": "ˈkʰɪn.dəs",
+   "root": "chindas",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 12265,
+   "word": "chines",
+   "sounds": "kʰaɪnz",
+   "root": "chine",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 12428,
+   "word": "chede",
+   "sounds": "kʰi:d",
+   "root": "chede",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 12711,
+   "word": "chijans",
+   "sounds": "ˈkʰɪˌdʒɑnz",
+   "root": "chijan",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 12867,
+   "word": "macherns",
+   "sounds": "ˈmæ.kʰɚnz",
+   "root": "machern",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13008,
+   "word": "chemu",
+   "sounds": "ˈkʰɛˌmu",
+   "root": "chemu",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13092,
+   "word": "chineta",
+   "sounds": "ˈkʰaɪn.tʰə",
+   "root": "chineta",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13223,
+   "word": "schefiding",
+   "sounds": "ˈskɛ.faɪd.ɪŋ",
+   "root": "schefid",
+   "place": "after s",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 9,
+    "kEx": [
+     "ischemia",
+     "ischemic",
+     "reschedule",
+     "schedule"
+    ],
+    "otherEx": [
+     "eschew /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13526,
+   "word": "schibibizy",
+   "sounds": "ˈskɪ.bə.bə.zaɪ",
+   "root": "schibibizy",
+   "place": "after s",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 3,
+    "all": 5,
+    "kEx": [
+     "maraschino",
+     "schism",
+     "schizophrenia"
+    ],
+    "otherEx": [
+     "mischief /tʃ/",
+     "mischievous /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13606,
+   "word": "ochints",
+   "sounds": "ˌʌˈkʰɪnts",
+   "root": "ochint",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14425,
+   "word": "chiterlayed",
+   "sounds": "ˈkʰaɪ.tɚ.leɪd",
+   "root": "chiterlay",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14623,
+   "word": "wocher",
+   "sounds": "ˌwɔˈkɚ",
+   "root": "wocher",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15071,
+   "word": "chery",
+   "sounds": "ˈkʰɛ.ri:",
+   "root": "chery",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15117,
+   "word": "chifaler",
+   "sounds": "ˈkʰɪ.fəl.ɚ",
+   "root": "chifal",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15462,
+   "word": "buchur",
+   "sounds": "ˈbʊ.kʰɚ",
+   "root": "buchur",
+   "place": "inside",
+   "next": "u",
+   "slot": "onset",
+   "dict": {
+    "k": 0,
+    "all": 4,
+    "kEx": [],
+    "otherEx": [
+     "brochure /ʃ/",
+     "fichus /tʃ/",
+     "parachute /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15651,
+   "word": "outbachens",
+   "sounds": "ˈaʊt.bəˌkɛnz",
+   "root": "bachen",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15986,
+   "word": "unchiedas",
+   "sounds": "ˌʌnˈkʰaɪ.dəz",
+   "root": "chieda",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16441,
+   "word": "schy",
+   "sounds": "skaɪ",
+   "root": "schy",
+   "place": "after s",
+   "next": "y",
+   "slot": "onset",
+   "dict": null
+  },
+  {
+   "draw": 16510,
+   "word": "schafises",
+   "sounds": "ˈskeɪˌfaɪz.ɪz",
+   "root": "schafise",
+   "place": "after s",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 1,
+    "all": 1,
+    "kEx": [
+     "eschatological"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 16588,
+   "word": "chizes",
+   "sounds": "ˈkɪ.zəz",
+   "root": "chize",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17361,
+   "word": "achints",
+   "sounds": "ˌæˈkʰɪnts",
+   "root": "achint",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17610,
+   "word": "dichay",
+   "sounds": "ˌdɪˈkʰeɪ",
+   "root": "dichay",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17634,
+   "word": "juchase",
+   "sounds": "ˈdʒʊˌkʰeɪs",
+   "root": "juchase",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17764,
+   "word": "unchick",
+   "sounds": "ˌʌnˈkʰɪk",
+   "root": "chick",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17846,
+   "word": "chieroed",
+   "sounds": "ˈkʰaɪ.rəʊd",
+   "root": "chiero",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17960,
+   "word": "chided",
+   "sounds": "ˈkʰaɪd.ɪd",
+   "root": "chid",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 18579,
+   "word": "reschild",
+   "sounds": "ˌrɪˈskaɪld",
+   "root": "schild",
+   "place": "after s",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 3,
+    "all": 5,
+    "kEx": [
+     "maraschino",
+     "schism",
+     "schizophrenia"
+    ],
+    "otherEx": [
+     "mischief /tʃ/",
+     "mischievous /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 18833,
+   "word": "cherwerds",
+   "sounds": "ˈkʰɚ.wɚdz",
+   "root": "cherwerd",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19275,
+   "word": "chee",
+   "sounds": "kʰi:",
+   "root": "chee",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19600,
+   "word": "chitting",
+   "sounds": "ˈkʰɪt.ɪŋ",
+   "root": "chit",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19875,
+   "word": "whiching",
+   "sounds": "ˈwɪ.kʰɪŋ",
+   "root": "whiching",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19929,
+   "word": "reacherving",
+   "sounds": "ˌrɪ.æˈkʰɚv.ɪŋ",
+   "root": "acherve",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  }
+ ],
+ "fitted-pair-trigram": [
+  {
+   "draw": 24,
+   "word": "echielded",
+   "sounds": "ˌɪˈkʰi:ld.ɪd",
+   "root": "echield",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 66,
+   "word": "chloride",
+   "sounds": "ˈkʰlɔˌraɪd",
+   "root": "chloride",
+   "place": "start",
+   "next": "l",
+   "slot": "onset",
+   "dict": {
+    "k": 9,
+    "all": 9,
+    "kEx": [
+     "chlamydia",
+     "chlordane",
+     "chloride",
+     "chlorinate"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 76,
+   "word": "ischetaled",
+   "sounds": "ˈɪ.skɪ.teɪld",
+   "root": "ischetal",
+   "place": "after s",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 9,
+    "kEx": [
+     "ischemia",
+     "ischemic",
+     "reschedule",
+     "schedule"
+    ],
+    "otherEx": [
+     "eschew /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 179,
+   "word": "armparchful",
+   "sounds": "ɑrmˈpʰɑrk.fəl",
+   "root": "armparch",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 185,
+   "word": "echmortack",
+   "sounds": "ɪkˈmɔrˌtʰæk",
+   "root": "echmortack",
+   "place": "inside",
+   "next": "m",
+   "slot": "coda",
+   "dict": {
+    "k": 2,
+    "all": 9,
+    "kEx": [
+     "drachma",
+     "drachmas"
+    ],
+    "otherEx": [
+     "benchmark /tʃ/",
+     "churchman /tʃ/",
+     "churchmen /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 201,
+   "word": "chis",
+   "sounds": "kʰaɪz",
+   "root": "chi",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 233,
+   "word": "chrotechs",
+   "sounds": "ˈkʰrɑˌtʰɛks",
+   "root": "chrotech",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 233,
+   "word": "chrotechs",
+   "sounds": "ˈkʰrɑˌtʰɛks",
+   "root": "chrotech",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 251,
+   "word": "chell",
+   "sounds": "kʰɛl",
+   "root": "chell",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 283,
+   "word": "permocha",
+   "sounds": "pʰɚˈmu.kʰə",
+   "root": "permocha",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 397,
+   "word": "changumed",
+   "sounds": "ˈkʰæŋ.əmd",
+   "root": "changum",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 406,
+   "word": "chlan",
+   "sounds": "kʰlæn",
+   "root": "chlan",
+   "place": "start",
+   "next": "l",
+   "slot": "onset",
+   "dict": {
+    "k": 9,
+    "all": 9,
+    "kEx": [
+     "chlamydia",
+     "chlordane",
+     "chloride",
+     "chlorinate"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 665,
+   "word": "psychus",
+   "sounds": "ˈsaɪ.kəs",
+   "root": "psychus",
+   "place": "inside",
+   "next": "u",
+   "slot": "onset",
+   "dict": {
+    "k": 0,
+    "all": 4,
+    "kEx": [],
+    "otherEx": [
+     "brochure /ʃ/",
+     "fichus /tʃ/",
+     "parachute /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 755,
+   "word": "chipser",
+   "sounds": "ˈkʰɪps.ɚ",
+   "root": "chipse",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 871,
+   "word": "dechnainval",
+   "sounds": "ˌdɪkˈneɪn.vəl",
+   "root": "dechnainval",
+   "place": "inside",
+   "next": "n",
+   "slot": "coda",
+   "dict": {
+    "k": 19,
+    "all": 19,
+    "kEx": [
+     "arachnid",
+     "biotechnological",
+     "biotechnology",
+     "nanotechnology"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 1055,
+   "word": "rachevites",
+   "sounds": "ˈreɪ.kʰi:.vaɪts",
+   "root": "rachevite",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1117,
+   "word": "chinchorous",
+   "sounds": "ˌkʰɪnˈtʃɔr.əs",
+   "root": "chinchor",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1132,
+   "word": "chodsis",
+   "sounds": "ˈkʰɑd.si:s",
+   "root": "chodsis",
+   "place": "start",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 13,
+    "all": 27,
+    "kEx": [
+     "choir",
+     "cholera",
+     "choleric",
+     "cholesterol"
+    ],
+    "otherEx": [
+     "chock /tʃ/",
+     "chocolate /tʃ/",
+     "choice /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1197,
+   "word": "polocychisa",
+   "sounds": "pʰəˌlɑˈsaɪ.kə.zə",
+   "root": "polocychisa",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1214,
+   "word": "dilachip",
+   "sounds": "ˌdɪˈlæ.kʰəp",
+   "root": "dilachip",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1227,
+   "word": "chlorehoable",
+   "sounds": "ˈkʰlɔr.həʊ.ə.bəl",
+   "root": "chloreho",
+   "place": "start",
+   "next": "l",
+   "slot": "onset",
+   "dict": {
+    "k": 9,
+    "all": 9,
+    "kEx": [
+     "chlamydia",
+     "chlordane",
+     "chloride",
+     "chlorinate"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 1247,
+   "word": "echogisting",
+   "sounds": "ˌɛˈkʰəʊ.dʒəst.ɪŋ",
+   "root": "echogist",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1286,
+   "word": "chine",
+   "sounds": "kʰaɪn",
+   "root": "chine",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1439,
+   "word": "mosochrondel",
+   "sounds": "ˈmɑ.sə.krən.dɛl",
+   "root": "mosochrondel",
+   "place": "inside",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 13,
+    "kEx": [
+     "anachronism",
+     "anachronistic",
+     "asynchronous",
+     "euchre"
+    ],
+    "otherEx": [
+     "lunchroom /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1475,
+   "word": "cacchachesa",
+   "sounds": "kʰə.kəˈkʰɪ.sə",
+   "root": "cacchachesa",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1477,
+   "word": "cheguites",
+   "sounds": "kɪˈgaɪts",
+   "root": "cheguite",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1482,
+   "word": "chrose",
+   "sounds": "kʰrɑz",
+   "root": "chrose",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 1527,
+   "word": "chidauing",
+   "sounds": "ˈkʰaɪˌdaʊ.ɪŋ",
+   "root": "chidau",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1597,
+   "word": "techiece",
+   "sounds": "ˌtʰɛˈkʰi:s",
+   "root": "techiece",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1747,
+   "word": "chiles",
+   "sounds": "kʰaɪlz",
+   "root": "chile",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 1957,
+   "word": "tachna",
+   "sounds": "ˈtʰɑk.nə",
+   "root": "tachna",
+   "place": "inside",
+   "next": "n",
+   "slot": "coda",
+   "dict": {
+    "k": 19,
+    "all": 19,
+    "kEx": [
+     "arachnid",
+     "biotechnological",
+     "biotechnology",
+     "nanotechnology"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 2014,
+   "word": "cacholyvoy",
+   "sounds": "ˈkʰæ.kʰɑ.li:.vɔɪ",
+   "root": "cacholyvoy",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2061,
+   "word": "scochob",
+   "sounds": "ˌskɑˈkʰɑb",
+   "root": "scochob",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2137,
+   "word": "chagine",
+   "sounds": "ˈkʰæ.dʒən",
+   "root": "chagine",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2190,
+   "word": "schevering",
+   "sounds": "ˈski:.vɚ.ɪŋ",
+   "root": "schever",
+   "place": "after s",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 9,
+    "kEx": [
+     "ischemia",
+     "ischemic",
+     "reschedule",
+     "schedule"
+    ],
+    "otherEx": [
+     "eschew /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2463,
+   "word": "echate",
+   "sounds": "ˈɛ.kət",
+   "root": "echate",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2643,
+   "word": "lachene",
+   "sounds": "ləˈkʰi:n",
+   "root": "lachene",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2672,
+   "word": "misexersochreltat",
+   "sounds": "ˌmɪsˈɪk.sɚ.sə.kʰɚl.tʰɑt",
+   "root": "exersochreltat",
+   "place": "inside",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 13,
+    "kEx": [
+     "anachronism",
+     "anachronistic",
+     "asynchronous",
+     "euchre"
+    ],
+    "otherEx": [
+     "lunchroom /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2701,
+   "word": "echill",
+   "sounds": "ɪˈkʰɪl",
+   "root": "echill",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2782,
+   "word": "echauds",
+   "sounds": "əˈkʰaʊdz",
+   "root": "echaud",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2794,
+   "word": "echinger",
+   "sounds": "ˈɪ.kʰɪŋ.ɚ",
+   "root": "eching",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2831,
+   "word": "cholins",
+   "sounds": "ˈkʰɑ.lɪnz",
+   "root": "cholin",
+   "place": "start",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 13,
+    "all": 27,
+    "kEx": [
+     "choir",
+     "cholera",
+     "choleric",
+     "cholesterol"
+    ],
+    "otherEx": [
+     "chock /tʃ/",
+     "chocolate /tʃ/",
+     "choice /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2835,
+   "word": "dinchas",
+   "sounds": "ˈdɪn.kʰəz",
+   "root": "dincha",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2883,
+   "word": "groncha",
+   "sounds": "ˈgrɑŋ.kʰə",
+   "root": "groncha",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2911,
+   "word": "tarcechnided",
+   "sounds": "tʰɑrˈsɛk.nɪd.ɪd",
+   "root": "tarcechnid",
+   "place": "inside",
+   "next": "n",
+   "slot": "coda",
+   "dict": {
+    "k": 19,
+    "all": 19,
+    "kEx": [
+     "arachnid",
+     "biotechnological",
+     "biotechnology",
+     "nanotechnology"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 2971,
+   "word": "chitercon",
+   "sounds": "ˈkʰaɪ.tʰɚ.kən",
+   "root": "chitercon",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 2974,
+   "word": "chenton",
+   "sounds": "ˈkʰi:n.tən",
+   "root": "chenton",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3023,
+   "word": "psychly",
+   "sounds": "ˈsaɪk.li:",
+   "root": "psych",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3073,
+   "word": "chithastal",
+   "sounds": "ˈkʰaɪt.hæ.stəl",
+   "root": "chithastal",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3162,
+   "word": "chandoned",
+   "sounds": "ˈkʰeɪn.dənd",
+   "root": "chandon",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3190,
+   "word": "chindon",
+   "sounds": "ˈkʰaɪn.dən",
+   "root": "chindon",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3402,
+   "word": "stenococha",
+   "sounds": "ˌstɛ.nəˈkʰɑ.kʰə",
+   "root": "stenococha",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3451,
+   "word": "chorking",
+   "sounds": "ˈkʰɚk.ɪŋ",
+   "root": "chork",
+   "place": "start",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 13,
+    "all": 27,
+    "kEx": [
+     "choir",
+     "cholera",
+     "choleric",
+     "cholesterol"
+    ],
+    "otherEx": [
+     "chock /tʃ/",
+     "chocolate /tʃ/",
+     "choice /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3505,
+   "word": "culgachs",
+   "sounds": "ˈkʰʊl.gəks",
+   "root": "culgach",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3515,
+   "word": "chitry",
+   "sounds": "ˈkʰaɪˌtraɪ",
+   "root": "chitry",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3554,
+   "word": "schemes",
+   "sounds": "ski:mz",
+   "root": "scheme",
+   "place": "after s",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 9,
+    "kEx": [
+     "ischemia",
+     "ischemic",
+     "reschedule",
+     "schedule"
+    ],
+    "otherEx": [
+     "eschew /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3611,
+   "word": "echatinarema",
+   "sounds": "ˈɪ.kʰə.tə.nɪ.ri:.mə",
+   "root": "echatinarema",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3735,
+   "word": "schithering",
+   "sounds": "ˈski:.ðɚ.ɪŋ",
+   "root": "schither",
+   "place": "after s",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 3,
+    "all": 5,
+    "kEx": [
+     "maraschino",
+     "schism",
+     "schizophrenia"
+    ],
+    "otherEx": [
+     "mischief /tʃ/",
+     "mischievous /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3741,
+   "word": "reschirrize",
+   "sounds": "ˌrɪˈskɚ.aɪz",
+   "root": "schirr",
+   "place": "after s",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 3,
+    "all": 5,
+    "kEx": [
+     "maraschino",
+     "schism",
+     "schizophrenia"
+    ],
+    "otherEx": [
+     "mischief /tʃ/",
+     "mischievous /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3777,
+   "word": "schishing",
+   "sounds": "ˈskɪʃ.ɪŋ",
+   "root": "schish",
+   "place": "after s",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 3,
+    "all": 5,
+    "kEx": [
+     "maraschino",
+     "schism",
+     "schizophrenia"
+    ],
+    "otherEx": [
+     "mischief /tʃ/",
+     "mischievous /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3783,
+   "word": "ptechate",
+   "sounds": "ˈtʰɜ.kət",
+   "root": "ptechate",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3822,
+   "word": "monarychisity",
+   "sounds": "ˌmʌŋˌɛ.rɪˈkʰɪs.ə.ti:",
+   "root": "monarychic",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3868,
+   "word": "rachell",
+   "sounds": "rɑˈkʰɛl",
+   "root": "rachell",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 3906,
+   "word": "echete",
+   "sounds": "ˈɪ.kʰi:t",
+   "root": "echete",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4000,
+   "word": "chencil",
+   "sounds": "ˈkʰɛn.sɪl",
+   "root": "chencil",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4040,
+   "word": "chriffer",
+   "sounds": "ˈkʰrɪ.fɚ",
+   "root": "chriffer",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 4097,
+   "word": "unkechangaing",
+   "sounds": "ˌʌnˈkʰɛˌkʰæŋ.gə.ɪŋ",
+   "root": "kechanga",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4200,
+   "word": "schanoed",
+   "sounds": "ˈskɑ.nəʊd",
+   "root": "schano",
+   "place": "after s",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 1,
+    "all": 1,
+    "kEx": [
+     "eschatological"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 4269,
+   "word": "straches",
+   "sounds": "ˈstræ.ki:s",
+   "root": "straches",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4395,
+   "word": "chroll",
+   "sounds": "kʰrəʊl",
+   "root": "chroll",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 4406,
+   "word": "chamogied",
+   "sounds": "ˈkʰeɪ.mə.dʒi:d",
+   "root": "chamogy",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4427,
+   "word": "liminarchicaling",
+   "sounds": "ˈlɪ.mə.nɚ.kə.kʰəl.ɪŋ",
+   "root": "liminarchical",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4625,
+   "word": "chesays",
+   "sounds": "ˈkʰɛ.seɪz",
+   "root": "chesay",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4681,
+   "word": "tochis",
+   "sounds": "ˈtʰəʊ.kʰi:s",
+   "root": "tochis",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4887,
+   "word": "oatmarchan",
+   "sounds": "ˈəʊt.mɚ.kʰən",
+   "root": "oatmarchan",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4908,
+   "word": "lalamechenes",
+   "sounds": "ˈlæ.lə.mə.ki:nz",
+   "root": "lalamechene",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4921,
+   "word": "echints",
+   "sounds": "ˌɛˈkaɪnts",
+   "root": "echint",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 4929,
+   "word": "chryster",
+   "sounds": "ˈkʰri:st.ɚ",
+   "root": "chryst",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 4973,
+   "word": "chisons",
+   "sounds": "ˈkʰaɪ.sənz",
+   "root": "chison",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5015,
+   "word": "reoch",
+   "sounds": "ˌrɪˈɑk",
+   "root": "och",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5044,
+   "word": "chlyres",
+   "sounds": "kʰlaɪrz",
+   "root": "chlyre",
+   "place": "start",
+   "next": "l",
+   "slot": "onset",
+   "dict": {
+    "k": 9,
+    "all": 9,
+    "kEx": [
+     "chlamydia",
+     "chlordane",
+     "chloride",
+     "chlorinate"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 5174,
+   "word": "fenniuch",
+   "sounds": "ˈfɛn.jək",
+   "root": "fenniuch",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5259,
+   "word": "stechal",
+   "sounds": "ˈstɛ.kʰəl",
+   "root": "stechal",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5341,
+   "word": "combuch",
+   "sounds": "ˈkɑm.bək",
+   "root": "combuch",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5428,
+   "word": "psychaness",
+   "sounds": "ˈsaɪ.kʰə.nəs",
+   "root": "psycha",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5625,
+   "word": "echanting",
+   "sounds": "ˈɪ.kʰənt.ɪŋ",
+   "root": "echant",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5671,
+   "word": "stechush",
+   "sounds": "ˈstɛˌkʰʌʃ",
+   "root": "stechush",
+   "place": "inside",
+   "next": "u",
+   "slot": "onset",
+   "dict": {
+    "k": 0,
+    "all": 4,
+    "kEx": [],
+    "otherEx": [
+     "brochure /ʃ/",
+     "fichus /tʃ/",
+     "parachute /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5703,
+   "word": "tochic",
+   "sounds": "ˈtʰəʊ.ki:k",
+   "root": "tochic",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5719,
+   "word": "psychonates",
+   "sounds": "ˈsaɪ.kʰə.nəts",
+   "root": "psychonate",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5772,
+   "word": "cheques",
+   "sounds": "kʰɪˈkʰeɪz",
+   "root": "cheque",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5794,
+   "word": "psycheing",
+   "sounds": "ˈsaɪ.kʰi:.ɪŋ",
+   "root": "psyche",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5820,
+   "word": "acheting",
+   "sounds": "ˈæ.ki:t.ɪŋ",
+   "root": "achete",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 5983,
+   "word": "stechs",
+   "sounds": "stɛks",
+   "root": "stech",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6095,
+   "word": "chlea",
+   "sounds": "kʰli:",
+   "root": "chlea",
+   "place": "start",
+   "next": "l",
+   "slot": "onset",
+   "dict": {
+    "k": 9,
+    "all": 9,
+    "kEx": [
+     "chlamydia",
+     "chlordane",
+     "chloride",
+     "chlorinate"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 6207,
+   "word": "hookirmached",
+   "sounds": "ˈhu.kʰɚ.məkt",
+   "root": "hookirmach",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6258,
+   "word": "etechan",
+   "sounds": "ˌɛˈtʰɛ.kʰən",
+   "root": "etechan",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6259,
+   "word": "schehessing",
+   "sounds": "ˈski:.hɪs.ɪŋ",
+   "root": "schehess",
+   "place": "after s",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 9,
+    "kEx": [
+     "ischemia",
+     "ischemic",
+     "reschedule",
+     "schedule"
+    ],
+    "otherEx": [
+     "eschew /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6359,
+   "word": "ochs",
+   "sounds": "ɑks",
+   "root": "och",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6394,
+   "word": "chocensty",
+   "sounds": "kʰɑˈsɛn.sti:",
+   "root": "chocensty",
+   "place": "start",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 13,
+    "all": 27,
+    "kEx": [
+     "choir",
+     "cholera",
+     "choleric",
+     "cholesterol"
+    ],
+    "otherEx": [
+     "chock /tʃ/",
+     "chocolate /tʃ/",
+     "choice /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6480,
+   "word": "eschons",
+   "sounds": "ˈɛ.skənz",
+   "root": "eschon",
+   "place": "after s",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 18,
+    "all": 18,
+    "kEx": [
+     "interscholastic",
+     "scholar",
+     "scholarship",
+     "scholastic"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 6482,
+   "word": "infrachequaged",
+   "sounds": "ˌɪnˈfreɪ.kʰi:ˌkʰwɑgd",
+   "root": "frachequag",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6503,
+   "word": "chaggable",
+   "sounds": "ˈkʰæg.ə.bəl",
+   "root": "chag",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6538,
+   "word": "changies",
+   "sounds": "ˈkʰeɪn.dʒi:z",
+   "root": "changy",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6626,
+   "word": "schahairs",
+   "sounds": "ˈskɑˌhɛrz",
+   "root": "schahair",
+   "place": "after s",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 1,
+    "all": 1,
+    "kEx": [
+     "eschatological"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 6700,
+   "word": "vechning",
+   "sounds": "ˈvɛk.nɪŋ",
+   "root": "vechning",
+   "place": "inside",
+   "next": "n",
+   "slot": "coda",
+   "dict": {
+    "k": 19,
+    "all": 19,
+    "kEx": [
+     "arachnid",
+     "biotechnological",
+     "biotechnology",
+     "nanotechnology"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 6804,
+   "word": "chibed",
+   "sounds": "kʰaɪbd",
+   "root": "chibe",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 6996,
+   "word": "chrot",
+   "sounds": "kʰrɑt",
+   "root": "chrot",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 7013,
+   "word": "lychone",
+   "sounds": "ləˈkʰəʊn",
+   "root": "lychone",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 7029,
+   "word": "orotamechand",
+   "sounds": "ˈɔ.rəʊˌtʰeɪ.mə.kʰənd",
+   "root": "orotamechand",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 7062,
+   "word": "tomuch",
+   "sounds": "ˈtʰɑ.mək",
+   "root": "tomuch",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 7112,
+   "word": "causchivywers",
+   "sounds": "ˈkʰɔ.ski:.vi:.wɚz",
+   "root": "causchivywer",
+   "place": "after s",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 3,
+    "all": 5,
+    "kEx": [
+     "maraschino",
+     "schism",
+     "schizophrenia"
+    ],
+    "otherEx": [
+     "mischief /tʃ/",
+     "mischievous /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 7280,
+   "word": "chlacker",
+   "sounds": "ˈkʰlæk.ɚ",
+   "root": "chlack",
+   "place": "start",
+   "next": "l",
+   "slot": "onset",
+   "dict": {
+    "k": 9,
+    "all": 9,
+    "kEx": [
+     "chlamydia",
+     "chlordane",
+     "chloride",
+     "chlorinate"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 7377,
+   "word": "haythechnoly",
+   "sounds": "ˈheɪ.θɪk.nəʊ.li:",
+   "root": "haythechno",
+   "place": "inside",
+   "next": "n",
+   "slot": "coda",
+   "dict": {
+    "k": 19,
+    "all": 19,
+    "kEx": [
+     "arachnid",
+     "biotechnological",
+     "biotechnology",
+     "nanotechnology"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 7486,
+   "word": "chrowed",
+   "sounds": "kʰraʊd",
+   "root": "chrow",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 7621,
+   "word": "chidated",
+   "sounds": "ˈkʰaɪ.deɪt.ɪd",
+   "root": "chidate",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 7749,
+   "word": "changed",
+   "sounds": "kʰeɪndʒd",
+   "root": "change",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 7772,
+   "word": "whechastip",
+   "sounds": "ˈwɛ.kʰə.stɪp",
+   "root": "whechastip",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 7878,
+   "word": "toloratoliuch",
+   "sounds": "ˈtʰɑ.lɔˌræ.tʰɔl.jək",
+   "root": "toloratoliuch",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8024,
+   "word": "chesclad",
+   "sounds": "ˈkʰɛsˌkʰlæd",
+   "root": "chesclad",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8039,
+   "word": "crouporchoed",
+   "sounds": "ˌkʰruˈpʰɔr.kəʊd",
+   "root": "crouporcho",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8045,
+   "word": "chests",
+   "sounds": "kʰɛsts",
+   "root": "chest",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8201,
+   "word": "chototched",
+   "sounds": "ˈkʰɑˌtɑtʃt",
+   "root": "chototch",
+   "place": "start",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 13,
+    "all": 27,
+    "kEx": [
+     "choir",
+     "cholera",
+     "choleric",
+     "cholesterol"
+    ],
+    "otherEx": [
+     "chock /tʃ/",
+     "chocolate /tʃ/",
+     "choice /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8269,
+   "word": "chrolded",
+   "sounds": "ˈkʰrəʊld.ɪd",
+   "root": "chrold",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 8449,
+   "word": "chenderms",
+   "sounds": "ˈkʰɛn.dɚmz",
+   "root": "chenderm",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8459,
+   "word": "detychesication",
+   "sounds": "dɪˈtʰaɪ.kʰɪ.səˌkʰeɪ.ʃən",
+   "root": "detychesication",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8666,
+   "word": "chifety",
+   "sounds": "ˈkʰaɪf.ti:",
+   "root": "chifety",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8675,
+   "word": "dencadinpoch",
+   "sounds": "ˈdɪn.keɪ.di:n.pʰək",
+   "root": "dencadinpoch",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8684,
+   "word": "chorma",
+   "sounds": "ˈkʰɚ.mə",
+   "root": "chorma",
+   "place": "start",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 13,
+    "all": 27,
+    "kEx": [
+     "choir",
+     "cholera",
+     "choleric",
+     "cholesterol"
+    ],
+    "otherEx": [
+     "chock /tʃ/",
+     "chocolate /tʃ/",
+     "choice /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8698,
+   "word": "chormakle",
+   "sounds": "kʰɚˈmeɪ.kəl",
+   "root": "chormakle",
+   "place": "start",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 13,
+    "all": 27,
+    "kEx": [
+     "choir",
+     "cholera",
+     "choleric",
+     "cholesterol"
+    ],
+    "otherEx": [
+     "chock /tʃ/",
+     "chocolate /tʃ/",
+     "choice /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8730,
+   "word": "plichern",
+   "sounds": "ˈpʰlaɪ.kɚn",
+   "root": "plichern",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8783,
+   "word": "chemberfaps",
+   "sounds": "ˈkɛm.bɚˌfæps",
+   "root": "chemberfap",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8924,
+   "word": "echest",
+   "sounds": "ˈɪ.ki:st",
+   "root": "echest",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 8946,
+   "word": "chembiesing",
+   "sounds": "ˈkʰɛm.bi:z.ɪŋ",
+   "root": "chembies",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9141,
+   "word": "scholant",
+   "sounds": "ˈskɑ.lənt",
+   "root": "scholant",
+   "place": "after s",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 18,
+    "all": 18,
+    "kEx": [
+     "interscholastic",
+     "scholar",
+     "scholarship",
+     "scholastic"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 9189,
+   "word": "echide",
+   "sounds": "ˈɪˌkʰɪd",
+   "root": "echide",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9240,
+   "word": "chracclely",
+   "sounds": "ˈkʰræk.səl.li:",
+   "root": "chraccle",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 9296,
+   "word": "chispee",
+   "sounds": "kʰɪˈspi:",
+   "root": "chispee",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9495,
+   "word": "choreptom",
+   "sounds": "ˈkʰɔˌri:p.tʰəm",
+   "root": "choreptom",
+   "place": "start",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 13,
+    "all": 27,
+    "kEx": [
+     "choir",
+     "cholera",
+     "choleric",
+     "cholesterol"
+    ],
+    "otherEx": [
+     "chock /tʃ/",
+     "chocolate /tʃ/",
+     "choice /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9562,
+   "word": "chisome",
+   "sounds": "ˈkʰɪ.səm",
+   "root": "chisome",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9593,
+   "word": "chindaus",
+   "sounds": "ˈkʰaɪn.daʊz",
+   "root": "chindau",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9619,
+   "word": "scholonnibary",
+   "sounds": "ˌskɑ.ləˈnɪb.ɪr.i:",
+   "root": "scholonnib",
+   "place": "after s",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 18,
+    "all": 18,
+    "kEx": [
+     "interscholastic",
+     "scholar",
+     "scholarship",
+     "scholastic"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 9657,
+   "word": "stechorinin",
+   "sounds": "ˈstɛ.kɔ.ri:.nən",
+   "root": "stechorinin",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9701,
+   "word": "chapha",
+   "sounds": "ˈkʰɛ.fə",
+   "root": "chapha",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9721,
+   "word": "unchasta",
+   "sounds": "ˌʌnˈkʰæs.tʃə",
+   "root": "chasta",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9786,
+   "word": "carchive",
+   "sounds": "ˈkʰɑr.kʰɪv",
+   "root": "carchive",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 9851,
+   "word": "dosycho",
+   "sounds": "ˈdɑˌsɪ.kəʊ",
+   "root": "dosycho",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10038,
+   "word": "chaxind",
+   "sounds": "ˈkʰæg.zaɪnd",
+   "root": "chaxind",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10076,
+   "word": "schemoans",
+   "sounds": "ˌskɛˈməʊnz",
+   "root": "schemoan",
+   "place": "after s",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 9,
+    "kEx": [
+     "ischemia",
+     "ischemic",
+     "reschedule",
+     "schedule"
+    ],
+    "otherEx": [
+     "eschew /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10210,
+   "word": "ganchron",
+   "sounds": "ˈgæn.krən",
+   "root": "ganchron",
+   "place": "inside",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 13,
+    "kEx": [
+     "anachronism",
+     "anachronistic",
+     "asynchronous",
+     "euchre"
+    ],
+    "otherEx": [
+     "lunchroom /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10364,
+   "word": "chothendle",
+   "sounds": "kʰəʊˈθi:n.dəl",
+   "root": "chothendle",
+   "place": "start",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 13,
+    "all": 27,
+    "kEx": [
+     "choir",
+     "cholera",
+     "choleric",
+     "cholesterol"
+    ],
+    "otherEx": [
+     "chock /tʃ/",
+     "chocolate /tʃ/",
+     "choice /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10394,
+   "word": "ploxorchist",
+   "sounds": "pʰləʊkˈsɚ.kɪst",
+   "root": "ploxorchist",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10487,
+   "word": "chist",
+   "sounds": "kʰɪst",
+   "root": "chist",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10712,
+   "word": "echelesha",
+   "sounds": "ˈɛ.kʰi:ˌlɛ.ʃə",
+   "root": "echelesha",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10763,
+   "word": "echeat",
+   "sounds": "ˈɪˌkʰi:t",
+   "root": "echeat",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10852,
+   "word": "chess",
+   "sounds": "kʰɛs",
+   "root": "chess",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 10933,
+   "word": "glanarched",
+   "sounds": "ˈglæ.nɚ.kɪd",
+   "root": "glanarched",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11256,
+   "word": "och",
+   "sounds": "ɑk",
+   "root": "och",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11424,
+   "word": "isolacrchol",
+   "sounds": "ˈɪ.zə.leɪ.kɚ.kɔl",
+   "root": "isolacrchol",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11447,
+   "word": "chazith",
+   "sounds": "ˈkʰæ.zəθ",
+   "root": "chazith",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11480,
+   "word": "orchalpisted",
+   "sounds": "ˌɔrˈkʰeɪl.pəst.əd",
+   "root": "orchalpist",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11501,
+   "word": "chanil",
+   "sounds": "ˈkʰeɪ.nɪl",
+   "root": "chanil",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11513,
+   "word": "nocha",
+   "sounds": "ˈnəʊ.kʰə",
+   "root": "nocha",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11529,
+   "word": "rechened",
+   "sounds": "ˌrɪˈkʰi:nd",
+   "root": "chene",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11605,
+   "word": "ectintochorm",
+   "sounds": "ˈɪk.tɪn.tə.kʰɚm",
+   "root": "ectintochorm",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11652,
+   "word": "chenely",
+   "sounds": "ˈkʰi:n.li:",
+   "root": "chene",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11706,
+   "word": "etacha",
+   "sounds": "ɪˈtʰɑ.kʰə",
+   "root": "etacha",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11726,
+   "word": "chitymp",
+   "sounds": "ˈkʰaɪ.təmp",
+   "root": "chitymp",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11855,
+   "word": "chidered",
+   "sounds": "ˈkʰaɪ.dɚd",
+   "root": "chider",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11940,
+   "word": "schested",
+   "sounds": "ˈskɛst.əd",
+   "root": "schest",
+   "place": "after s",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 9,
+    "kEx": [
+     "ischemia",
+     "ischemic",
+     "reschedule",
+     "schedule"
+    ],
+    "otherEx": [
+     "eschew /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11949,
+   "word": "scholleloed",
+   "sounds": "skɑˈlɜ.ləʊd",
+   "root": "schollelo",
+   "place": "after s",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 18,
+    "all": 18,
+    "kEx": [
+     "interscholastic",
+     "scholar",
+     "scholarship",
+     "scholastic"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 11963,
+   "word": "chact",
+   "sounds": "kʰækt",
+   "root": "chact",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 11982,
+   "word": "chelowable",
+   "sounds": "ˈkʰi:ˌləʊ.ə.bəl",
+   "root": "chelow",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 12101,
+   "word": "chemble",
+   "sounds": "ˈkʰɛm.bəl",
+   "root": "chemble",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 12123,
+   "word": "chanes",
+   "sounds": "kʰeɪnz",
+   "root": "chane",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 12265,
+   "word": "chines",
+   "sounds": "kʰaɪnz",
+   "root": "chine",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 12470,
+   "word": "chejoils",
+   "sounds": "ˈkʰɪˌdʒɔɪlz",
+   "root": "chejoil",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 12480,
+   "word": "chanshree",
+   "sounds": "ˈkʰeɪnˌʃri:",
+   "root": "chanshree",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 12508,
+   "word": "chlolee",
+   "sounds": "klɔˈli:",
+   "root": "chlolee",
+   "place": "start",
+   "next": "l",
+   "slot": "onset",
+   "dict": {
+    "k": 9,
+    "all": 9,
+    "kEx": [
+     "chlamydia",
+     "chlordane",
+     "chloride",
+     "chlorinate"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 12629,
+   "word": "chaths",
+   "sounds": "kʰæθs",
+   "root": "chath",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 12645,
+   "word": "chistree",
+   "sounds": "ˈkʰɪˌstri:",
+   "root": "chistree",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 12681,
+   "word": "disschomnally",
+   "sounds": "ˌdɪsˈskɑm.nəl.li:",
+   "root": "schomnal",
+   "place": "after s",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 18,
+    "all": 18,
+    "kEx": [
+     "interscholastic",
+     "scholar",
+     "scholarship",
+     "scholastic"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 13042,
+   "word": "ertechaminble",
+   "sounds": "ˈɚ.təˌkʰæ.mən.bəl",
+   "root": "ertechaminble",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13100,
+   "word": "dautochotiching",
+   "sounds": "ˌdaʊ.təˈkʰɑ.tʰi:tʃ.ɪŋ",
+   "root": "dautochotich",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13103,
+   "word": "echeme",
+   "sounds": "ˈɪˌkʰi:m",
+   "root": "echeme",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13112,
+   "word": "orachylding",
+   "sounds": "ˈɔ.rə.ki:ld.ɪŋ",
+   "root": "orachyld",
+   "place": "inside",
+   "next": "y",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 23,
+    "kEx": [
+     "achy",
+     "anarchy",
+     "hierarchy",
+     "matriarchy"
+    ],
+    "otherEx": [
+     "blotchy /tʃ/",
+     "bunchy /tʃ/",
+     "churchyard /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13145,
+   "word": "sorchilist",
+   "sounds": "ˈsɔr.kə.li:st",
+   "root": "sorchilist",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13180,
+   "word": "esicach",
+   "sounds": "ˈɪ.sɪ.kək",
+   "root": "esicach",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13223,
+   "word": "schefiding",
+   "sounds": "ˈskɛ.faɪd.ɪŋ",
+   "root": "schefide",
+   "place": "after s",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 9,
+    "kEx": [
+     "ischemia",
+     "ischemic",
+     "reschedule",
+     "schedule"
+    ],
+    "otherEx": [
+     "eschew /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13382,
+   "word": "chrailal",
+   "sounds": "ˈkreɪl.əl",
+   "root": "chrail",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 13526,
+   "word": "schibabyseye",
+   "sounds": "ˈskɪ.bə.bə.zaɪ",
+   "root": "schibabyseye",
+   "place": "after s",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 3,
+    "all": 5,
+    "kEx": [
+     "maraschino",
+     "schism",
+     "schizophrenia"
+    ],
+    "otherEx": [
+     "mischief /tʃ/",
+     "mischievous /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13529,
+   "word": "lorehatnuch",
+   "sounds": "ˈlɔrˌheɪt.nək",
+   "root": "lorehatnuch",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13618,
+   "word": "chiraphate",
+   "sounds": "ˈkʰaɪ.rə.feɪt",
+   "root": "chiraphate",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13712,
+   "word": "orchemost",
+   "sounds": "ˈɔr.kʰə.məʊst",
+   "root": "orchemost",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13807,
+   "word": "lachanged",
+   "sounds": "ˈlæˌkʰeɪndʒd",
+   "root": "lachange",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13855,
+   "word": "cochen",
+   "sounds": "kʰɑˈkɛn",
+   "root": "cochen",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 13988,
+   "word": "chag",
+   "sounds": "kæg",
+   "root": "chag",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14109,
+   "word": "echoring",
+   "sounds": "ˈɪ.kʰɚ.ɪŋ",
+   "root": "echor",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14140,
+   "word": "aajorancha",
+   "sounds": "ˌɑ.dʒɔˈræŋ.kə",
+   "root": "aajorancha",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14149,
+   "word": "comechamoonia",
+   "sounds": "ˌkʰəʊ.mə.kʰəˈmun.jə",
+   "root": "comechamoonia",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14191,
+   "word": "carchycoverns",
+   "sounds": "ˈkʰɚ.ki:ˌkʰɑ.vɚnz",
+   "root": "carchycovern",
+   "place": "inside",
+   "next": "y",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 23,
+    "kEx": [
+     "achy",
+     "anarchy",
+     "hierarchy",
+     "matriarchy"
+    ],
+    "otherEx": [
+     "blotchy /tʃ/",
+     "bunchy /tʃ/",
+     "churchyard /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14262,
+   "word": "cheviked",
+   "sounds": "ˈkʰɛ.vi:kt",
+   "root": "chevic",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14313,
+   "word": "dichorer",
+   "sounds": "ˈdaɪ.kʰɚ.ɚ",
+   "root": "dichor",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14398,
+   "word": "rechlorkles",
+   "sounds": "ˌrɪˈkʰlɔr.kəlz",
+   "root": "chlorkle",
+   "place": "start",
+   "next": "l",
+   "slot": "onset",
+   "dict": {
+    "k": 9,
+    "all": 9,
+    "kEx": [
+     "chlamydia",
+     "chlordane",
+     "chloride",
+     "chlorinate"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 14399,
+   "word": "echine",
+   "sounds": "ˈɪ.ki:n",
+   "root": "echine",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14425,
+   "word": "chiterlayed",
+   "sounds": "ˈkʰaɪ.tɚ.leɪd",
+   "root": "chiterlay",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14478,
+   "word": "isospoching",
+   "sounds": "ˈaɪ.sɔ.spɔk.ɪŋ",
+   "root": "isospoch",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14524,
+   "word": "midhotfuch",
+   "sounds": "mɪdˈhəʊt.fək",
+   "root": "midhotfuch",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14537,
+   "word": "chides",
+   "sounds": "kʰaɪdz",
+   "root": "chide",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14618,
+   "word": "attech",
+   "sounds": "əˈtʰɛk",
+   "root": "attech",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14660,
+   "word": "chrynon",
+   "sounds": "ˈkʰrɪ.nən",
+   "root": "chrynon",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 14801,
+   "word": "ralchist",
+   "sounds": "ˈræl.kɪst",
+   "root": "ralchist",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14837,
+   "word": "rheuchos",
+   "sounds": "ˈru.kəʊz",
+   "root": "rheucho",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14969,
+   "word": "overchisee",
+   "sounds": "ˈəʊ.vɚˌkʰɪˌsi:",
+   "root": "chisee",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 14993,
+   "word": "chiger",
+   "sounds": "ˈkʰaɪ.gɚ",
+   "root": "chiger",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15011,
+   "word": "inchreleans",
+   "sounds": "ˌɪnˈkʰrɪˌli:nz",
+   "root": "chrelean",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 15117,
+   "word": "chiffeler",
+   "sounds": "ˈkʰɪ.fəl.ɚ",
+   "root": "chiffel",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15123,
+   "word": "mychefy",
+   "sounds": "ˈmaɪ.kʰə.faɪ",
+   "root": "mychefy",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15183,
+   "word": "achegir",
+   "sounds": "ˈeɪ.ki:ˌdʒi:r",
+   "root": "achegir",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15196,
+   "word": "autevichest",
+   "sounds": "ˈɔ.tʰɪ.və.kəst",
+   "root": "autevichest",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15300,
+   "word": "chrysses",
+   "sounds": "ˈkʰrɪs.ɪz",
+   "root": "chryss",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 15433,
+   "word": "hycheerim",
+   "sounds": "ˈhaɪ.kʰi:.rɪm",
+   "root": "hycheerim",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15589,
+   "word": "chanxed",
+   "sounds": "kʰæŋkst",
+   "root": "chanx",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15603,
+   "word": "echopara",
+   "sounds": "ˈɛ.kʰɑ.pʰɪ.rə",
+   "root": "echopara",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15646,
+   "word": "dichlaing",
+   "sounds": "ˈdaɪ.kʰlə.ɪŋ",
+   "root": "dichla",
+   "place": "inside",
+   "next": "l",
+   "slot": "onset",
+   "dict": {
+    "k": 2,
+    "all": 4,
+    "kEx": [
+     "cochlea",
+     "cochlear"
+    ],
+    "otherEx": [
+     "punchline /tʃ/",
+     "searchlight /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15689,
+   "word": "schembaer",
+   "sounds": "ˈskɛm.bə.ɚ",
+   "root": "schemba",
+   "place": "after s",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 9,
+    "kEx": [
+     "ischemia",
+     "ischemic",
+     "reschedule",
+     "schedule"
+    ],
+    "otherEx": [
+     "eschew /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15777,
+   "word": "echid",
+   "sounds": "ˈɛ.kəd",
+   "root": "echid",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15793,
+   "word": "varchycacalair",
+   "sounds": "vɚˈkʰi:.kə.kʰə.lɛr",
+   "root": "varchycacalair",
+   "place": "inside",
+   "next": "y",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 23,
+    "kEx": [
+     "achy",
+     "anarchy",
+     "hierarchy",
+     "matriarchy"
+    ],
+    "otherEx": [
+     "blotchy /tʃ/",
+     "bunchy /tʃ/",
+     "churchyard /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15805,
+   "word": "gheasichen",
+   "sounds": "ˈgɛʒ.ə.kən",
+   "root": "gheasichen",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15845,
+   "word": "ecochoted",
+   "sounds": "ˈɪ.kʰə.kʰɑ.təd",
+   "root": "ecochoted",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 15983,
+   "word": "chorger",
+   "sounds": "ˈkʰɔrdʒ.ɚ",
+   "root": "chorge",
+   "place": "start",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 13,
+    "all": 27,
+    "kEx": [
+     "choir",
+     "cholera",
+     "choleric",
+     "cholesterol"
+    ],
+    "otherEx": [
+     "chock /tʃ/",
+     "chocolate /tʃ/",
+     "choice /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16001,
+   "word": "unchoral",
+   "sounds": "ˌʌnˈkʰɔr.əl",
+   "root": "chor",
+   "place": "start",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 13,
+    "all": 27,
+    "kEx": [
+     "choir",
+     "cholera",
+     "choleric",
+     "cholesterol"
+    ],
+    "otherEx": [
+     "chock /tʃ/",
+     "chocolate /tʃ/",
+     "choice /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16055,
+   "word": "chochistra",
+   "sounds": "kʰəˈkɪ.strə",
+   "root": "chochistra",
+   "place": "start",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 13,
+    "all": 27,
+    "kEx": [
+     "choir",
+     "cholera",
+     "choleric",
+     "cholesterol"
+    ],
+    "otherEx": [
+     "chock /tʃ/",
+     "chocolate /tʃ/",
+     "choice /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16055,
+   "word": "chochistra",
+   "sounds": "kʰəˈkɪ.strə",
+   "root": "chochistra",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16169,
+   "word": "echunness",
+   "sounds": "ˌɪˈkʰʌn.nəs",
+   "root": "echun",
+   "place": "inside",
+   "next": "u",
+   "slot": "onset",
+   "dict": {
+    "k": 0,
+    "all": 4,
+    "kEx": [],
+    "otherEx": [
+     "brochure /ʃ/",
+     "fichus /tʃ/",
+     "parachute /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16244,
+   "word": "chilieds",
+   "sounds": "ˈkʰaɪ.li:dz",
+   "root": "chilied",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16301,
+   "word": "nachah",
+   "sounds": "ˈnæˌkʰɑ",
+   "root": "nachah",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16405,
+   "word": "barch",
+   "sounds": "bɑrk",
+   "root": "barch",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16413,
+   "word": "echre",
+   "sounds": "ˈɪ.kʰɚ",
+   "root": "echre",
+   "place": "inside",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 13,
+    "kEx": [
+     "anachronism",
+     "anachronistic",
+     "asynchronous",
+     "euchre"
+    ],
+    "otherEx": [
+     "lunchroom /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16425,
+   "word": "cochaner",
+   "sounds": "ˈkʰɑ.kʰæn.ɚ",
+   "root": "cochan",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16497,
+   "word": "thytchycrin",
+   "sounds": "ˈθaɪt.ki:.krɪn",
+   "root": "thytchycrin",
+   "place": "inside",
+   "next": "y",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 23,
+    "kEx": [
+     "achy",
+     "anarchy",
+     "hierarchy",
+     "matriarchy"
+    ],
+    "otherEx": [
+     "blotchy /tʃ/",
+     "bunchy /tʃ/",
+     "churchyard /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16528,
+   "word": "outdisochises",
+   "sounds": "ˈaʊtˌdi:.zə.kɪz.ɪz",
+   "root": "disochis",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16640,
+   "word": "chell",
+   "sounds": "kʰɛl",
+   "root": "chell",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16658,
+   "word": "ideregenocha",
+   "sounds": "ˈɪ.dɚʒ.ɪ.nə.kʰə",
+   "root": "ideregenocha",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16721,
+   "word": "cholyresents",
+   "sounds": "kʰəˈlaɪ.ri:.zənts",
+   "root": "cholyresent",
+   "place": "start",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 13,
+    "all": 27,
+    "kEx": [
+     "choir",
+     "cholera",
+     "choleric",
+     "cholesterol"
+    ],
+    "otherEx": [
+     "chock /tʃ/",
+     "chocolate /tʃ/",
+     "choice /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16764,
+   "word": "echadly",
+   "sounds": "ˈɪ.keɪd.li:",
+   "root": "echad",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16800,
+   "word": "chortupumph",
+   "sounds": "kʰɔrˈtʃu.pʰəmf",
+   "root": "chortupumph",
+   "place": "start",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 13,
+    "all": 27,
+    "kEx": [
+     "choir",
+     "cholera",
+     "choleric",
+     "cholesterol"
+    ],
+    "otherEx": [
+     "chock /tʃ/",
+     "chocolate /tʃ/",
+     "choice /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 16856,
+   "word": "chlols",
+   "sounds": "kʰlɔlz",
+   "root": "chlol",
+   "place": "start",
+   "next": "l",
+   "slot": "onset",
+   "dict": {
+    "k": 9,
+    "all": 9,
+    "kEx": [
+     "chlamydia",
+     "chlordane",
+     "chloride",
+     "chlorinate"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 17137,
+   "word": "unschicopass",
+   "sounds": "ˌʌnˈskɪ.kɑ.pəs",
+   "root": "schicopass",
+   "place": "after s",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 3,
+    "all": 5,
+    "kEx": [
+     "maraschino",
+     "schism",
+     "schizophrenia"
+    ],
+    "otherEx": [
+     "mischief /tʃ/",
+     "mischievous /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17145,
+   "word": "relichens",
+   "sounds": "ˌrɪˈlaɪ.kʰənz",
+   "root": "lichen",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17163,
+   "word": "scochustry",
+   "sounds": "ˌskɑˈkʰʊ.stri:",
+   "root": "scochustry",
+   "place": "inside",
+   "next": "u",
+   "slot": "onset",
+   "dict": {
+    "k": 0,
+    "all": 4,
+    "kEx": [],
+    "otherEx": [
+     "brochure /ʃ/",
+     "fichus /tʃ/",
+     "parachute /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17225,
+   "word": "grachays",
+   "sounds": "ˈgrɑ.kʰeɪz",
+   "root": "grachay",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17374,
+   "word": "schure",
+   "sounds": "skʊr",
+   "root": "schure",
+   "place": "after s",
+   "next": "u",
+   "slot": "onset",
+   "dict": null
+  },
+  {
+   "draw": 17433,
+   "word": "chemble",
+   "sounds": "ˈkʰɛm.bəl",
+   "root": "chemble",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17464,
+   "word": "echie",
+   "sounds": "ˈɪ.kʰi:",
+   "root": "echie",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17470,
+   "word": "chreutity",
+   "sounds": "ˈkʰrɔɪ.tə.ti:",
+   "root": "chreutity",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 17705,
+   "word": "chipipe",
+   "sounds": "ˈkʰɪ.pʰi:p",
+   "root": "chipipe",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17744,
+   "word": "bichen",
+   "sounds": "ˈbaɪ.kən",
+   "root": "bichen",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17751,
+   "word": "chibe",
+   "sounds": "kʰaɪb",
+   "root": "chibe",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17760,
+   "word": "untailecho",
+   "sounds": "ˌʌnˈtʰeɪl.kʰəʊ",
+   "root": "tailecho",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17770,
+   "word": "orchon",
+   "sounds": "ˈɔrˌkʰɔn",
+   "root": "orchon",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17935,
+   "word": "essimochere",
+   "sounds": "ɪ.səˈməʊ.kər",
+   "root": "essimochere",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 17960,
+   "word": "chided",
+   "sounds": "ˈkʰaɪd.ɪd",
+   "root": "chide",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 18022,
+   "word": "echate",
+   "sounds": "ˈɪ.kʰət",
+   "root": "echate",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 18051,
+   "word": "chitey",
+   "sounds": "ˈkʰaɪˌtʰi:",
+   "root": "chitey",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 18245,
+   "word": "krochashing",
+   "sounds": "ˈkʰrəʊ.kʰæʃ.ɪŋ",
+   "root": "krochash",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 18272,
+   "word": "thranuch",
+   "sounds": "ˈθræ.nək",
+   "root": "thranuch",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 18353,
+   "word": "echilla",
+   "sounds": "ˈɪ.kɪ.lə",
+   "root": "echilla",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 18395,
+   "word": "chaggle",
+   "sounds": "ˈkʰæ.gəl",
+   "root": "chaggle",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 18469,
+   "word": "chistraying",
+   "sounds": "ˈkʰɪ.streɪ.ɪŋ",
+   "root": "chistray",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 18487,
+   "word": "archnider",
+   "sounds": "ˈɚkˌnaɪd.ɚ",
+   "root": "archnide",
+   "place": "inside",
+   "next": "n",
+   "slot": "coda",
+   "dict": {
+    "k": 19,
+    "all": 19,
+    "kEx": [
+     "arachnid",
+     "biotechnological",
+     "biotechnology",
+     "nanotechnology"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 18786,
+   "word": "chraries",
+   "sounds": "kʰrɪˈri:z",
+   "root": "chrary",
+   "place": "start",
+   "next": "r",
+   "slot": "onset",
+   "dict": {
+    "k": 14,
+    "all": 14,
+    "kEx": [
+     "christen",
+     "christian",
+     "chromatography",
+     "chrome"
+    ],
+    "otherEx": []
+   }
+  },
+  {
+   "draw": 18902,
+   "word": "chists",
+   "sounds": "kʰɪsts",
+   "root": "chist",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 18955,
+   "word": "chitanchicil",
+   "sounds": "ˈtʃaɪ.tʰəŋ.kʰaɪ.sɪl",
+   "root": "chitanchicil",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19005,
+   "word": "pomerdbuch",
+   "sounds": "ˌpʰɑˈmɚd.bək",
+   "root": "pomerdbuch",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19024,
+   "word": "chesiabaed",
+   "sounds": "ˈkʰi:ʒ.ə.bəd",
+   "root": "chesiaba",
+   "place": "start",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 6,
+    "all": 52,
+    "kEx": [
+     "chemical",
+     "chemically",
+     "chemist",
+     "chemistry"
+    ],
+    "otherEx": [
+     "cheap /tʃ/",
+     "cheapen /tʃ/",
+     "cheapo /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19080,
+   "word": "lanchen",
+   "sounds": "ˈlæŋ.kən",
+   "root": "lanchen",
+   "place": "inside",
+   "next": "e",
+   "slot": "onset",
+   "dict": {
+    "k": 16,
+    "all": 36,
+    "kEx": [
+     "achene",
+     "alchemy",
+     "archetype",
+     "biochemical"
+    ],
+    "otherEx": [
+     "alchemist /tʃ/",
+     "archenemy /tʃ/",
+     "archery /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19254,
+   "word": "misechold",
+   "sounds": "ˌmɪs.əˈkʰəʊld",
+   "root": "echold",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19406,
+   "word": "scochlesed",
+   "sounds": "ˈskɑˌkʰli:zd",
+   "root": "scochles",
+   "place": "inside",
+   "next": "l",
+   "slot": "onset",
+   "dict": {
+    "k": 2,
+    "all": 4,
+    "kEx": [
+     "cochlea",
+     "cochlear"
+    ],
+    "otherEx": [
+     "punchline /tʃ/",
+     "searchlight /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19488,
+   "word": "emilichauth",
+   "sounds": "ˈi:.məˌlaɪ.kaʊθ",
+   "root": "emilichauth",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19564,
+   "word": "chistrates",
+   "sounds": "ˈkʰɪ.streɪts",
+   "root": "chistrate",
+   "place": "start",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 5,
+    "all": 51,
+    "kEx": [
+     "chi",
+     "chimerical",
+     "chiropractic",
+     "chiropractor"
+    ],
+    "otherEx": [
+     "chic /ʃ/",
+     "chicanery /ʃ/",
+     "chichi /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19626,
+   "word": "echorting",
+   "sounds": "ˈɪ.kʰɚt.ɪŋ",
+   "root": "echort",
+   "place": "inside",
+   "next": "o",
+   "slot": "onset",
+   "dict": {
+    "k": 35,
+    "all": 45,
+    "kEx": [
+     "anchor",
+     "anchorage",
+     "anchorman",
+     "anchormen"
+    ],
+    "otherEx": [
+     "achoo /tʃ/",
+     "anchovy /tʃ/",
+     "artichoke /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19701,
+   "word": "echinciaed",
+   "sounds": "əˈkʰɪn.ʃəd",
+   "root": "echincia",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19756,
+   "word": "frachips",
+   "sounds": "ˈfræ.kʰəps",
+   "root": "frachip",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19774,
+   "word": "echazypersa",
+   "sounds": "əˈkeɪˌzaɪ.pɚ.sə",
+   "root": "echazypersa",
+   "place": "inside",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 15,
+    "all": 44,
+    "kEx": [
+     "archaeological",
+     "archaeologist",
+     "archaeology",
+     "archaic"
+    ],
+    "otherEx": [
+     "antechamber /tʃ/",
+     "armchair /tʃ/",
+     "bedchamber /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19791,
+   "word": "psych",
+   "sounds": "saɪk",
+   "root": "psych",
+   "place": "end",
+   "next": "$",
+   "slot": "coda",
+   "dict": {
+    "k": 13,
+    "all": 119,
+    "kEx": [
+     "biotech",
+     "epoch",
+     "eunuch",
+     "inasmuch"
+    ],
+    "otherEx": [
+     "approach /tʃ/",
+     "arch /tʃ/",
+     "attach /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19894,
+   "word": "chang",
+   "sounds": "kʰæŋ",
+   "root": "chang",
+   "place": "start",
+   "next": "a",
+   "slot": "onset",
+   "dict": {
+    "k": 12,
+    "all": 87,
+    "kEx": [
+     "chameleon",
+     "chamomile",
+     "chaos",
+     "chaotic"
+    ],
+    "otherEx": [
+     "chafe /tʃ/",
+     "chaff /tʃ/",
+     "chagrin /ʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19906,
+   "word": "plunachyled",
+   "sounds": "pʰluˈnɑ.ki:ld",
+   "root": "plunachyl",
+   "place": "inside",
+   "next": "y",
+   "slot": "onset",
+   "dict": {
+    "k": 8,
+    "all": 23,
+    "kEx": [
+     "achy",
+     "anarchy",
+     "hierarchy",
+     "matriarchy"
+    ],
+    "otherEx": [
+     "blotchy /tʃ/",
+     "bunchy /tʃ/",
+     "churchyard /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19920,
+   "word": "inhychiled",
+   "sounds": "ˌɪn.həˈkʰaɪld",
+   "root": "hychile",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  },
+  {
+   "draw": 19984,
+   "word": "sachive",
+   "sounds": "ˈseɪ.kʰəv",
+   "root": "sachive",
+   "place": "inside",
+   "next": "i",
+   "slot": "onset",
+   "dict": {
+    "k": 25,
+    "all": 55,
+    "kEx": [
+     "anarchic",
+     "anarchist",
+     "archipelago",
+     "architect"
+    ],
+    "otherEx": [
+     "achieve /tʃ/",
+     "brainchild /tʃ/",
+     "bronchial /tʃ/"
+    ]
+   }
+  }
+ ]
+}
