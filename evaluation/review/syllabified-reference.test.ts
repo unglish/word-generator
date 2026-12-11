@@ -272,7 +272,7 @@ describe("root boundary policies", () => {
   });
 
   it("checks the generator's actual vowel ID while preserving uncertainty for fitting", () => {
-    const rhoticCoda = (sound: string) => mapLegacyRoot({ syllables: [{ ...vowel(sound), coda: [{ sound: "ŋ" }] }, vowel("ə")] });
+    const rhoticCoda = (sound: string) => mapLegacyRoot({ syllables: [{ ...vowel(sound), coda: [{ sound: "r" }] }, vowel("ə")] });
     expect(inferSyllables(rhoticCoda("ɚ"), "config-legal", inventories)).toMatchObject({
       status: "unavailable", reason: "no-licensed-split", boundaries: [{ chosenCodaSize: null,
         splits: [{ codaSize: 0, licensed: false }, { codaSize: 1, licensed: false }] }],
@@ -280,7 +280,8 @@ describe("root boundary policies", () => {
     const observed = rhoticCoda("ɜ");
     expect(fittingEvent(observed, [0])).toBeNull();
     expect(inferSyllables(observed, "config-legal", inventories)).toMatchObject({
-      status: "inferred", boundaries: [{ chosenCodaSize: 1 }],
+      status: "inferred", boundaries: [{ chosenCodaSize: 0,
+        splits: [{ codaSize: 0, licensed: true }, { codaSize: 1, licensed: true }] }],
     });
   });
 

@@ -11,8 +11,11 @@ A `bannedNucleusCodaCombinations` entry excludes the Cartesian product of its
 nucleus and coda sounds anywhere within a syllable. It is not an adjacency rule
 or an exact-rime template. Custom configurations supply the entire rule set.
 
-The default English configuration excludes /ɚ/ before /ŋ/ and /r/. /æ/
-before /ŋ/ is permitted, so rimes such as *bang*, *hangs* and *thank* are
+The default English configuration excludes /ɚ/ before /ŋ/ and /r/. It also
+excludes /i: u eɪ aɪ aʊ əʊ ɔɪ ɜ ʊ/ before /ŋ/ (#463). Inside an English root
+/ŋ/ follows only /ɪ ɛ æ ʌ ɑ ɔ ə/; of CMU's 45,904 ordinary words only
+*faring* has another vowel before it. The short vowels keep /ŋ/, so rimes
+such as *bang*, *hangs*, *thank*, *sing* and *song* are
 available, including extended codas such as /æŋz/ and /æŋk/.
 
 ### Following onset
