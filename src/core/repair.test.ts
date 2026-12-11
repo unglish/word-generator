@@ -10,9 +10,9 @@ function ph(sound: string, overrides?: Partial<Phoneme>): Phoneme {
 /** Helper to create a minimal syllable. */
 function syl(onset: string[], nucleus: string[], coda: string[]): Syllable {
   return {
-    onset: onset.map(ph),
-    nucleus: nucleus.map(ph),
-    coda: coda.map(ph),
+    onset: onset.map((sound) => ph(sound)),
+    nucleus: nucleus.map((sound) => ph(sound)),
+    coda: coda.map((sound) => ph(sound)),
   } as Syllable;
 }
 
@@ -110,8 +110,13 @@ describe("repairFinalCoda", () => {
 // ---------------------------------------------------------------------------
 
 /** Helper to create phonemes with articulation metadata for voicing/manner/place. */
-function phFull(sound: string, manner: string, voiced: boolean, place = "alveolar"): Phoneme {
-  return { sound, mannerOfArticulation: manner, voiced, placeOfArticulation: place, stress: 0 } as Phoneme;
+function phFull(
+  sound: string,
+  manner: Phoneme["mannerOfArticulation"],
+  voiced: boolean,
+  place: Phoneme["placeOfArticulation"] = "alveolar",
+): Phoneme {
+  return { sound, mannerOfArticulation: manner, voiced, placeOfArticulation: place } as Phoneme;
 }
 
 function sylFull(onset: Phoneme[], nucleus: Phoneme[], coda: Phoneme[]): Syllable {

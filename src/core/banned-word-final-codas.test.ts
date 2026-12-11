@@ -13,7 +13,7 @@ function codaFinalWeights(
   config: typeof englishConfig,
 ): Record<string, number> {
   const coda = config.clusterWeights?.coda;
-  if (!coda || typeof coda !== "object" || !("final" in coda) || !coda.final) {
+  if (!coda || typeof coda !== "object" || !("final" in coda) || typeof coda.final !== "object") {
     return {};
   }
   return coda.final;
