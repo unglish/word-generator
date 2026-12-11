@@ -54,6 +54,10 @@
 
 ### Fixed
 
+- English `-ary` and `-ory` keep a full vowel under secondary stress,
+  /ˌɛr.i:/ and /ˌɔr.i:/, and `-ery` is /ɚ.i:/ (#477). Before, `-ary` and
+  `-ery` reduced to /ɪr.i:/ in about 70% of words. This changes seeded
+  pronunciations of words with these suffixes. Spellings do not change.
 - English writes final `s` spelling /z/ as `zz` before a vowel suffix when
   the root ends in the stressed short-vowel pattern, as in `glazzed` and
   `lozzing` (#529). This changes seeded spellings.
@@ -91,6 +95,8 @@
 
 ### Added
 
+- An `AffixSyllable` can set `stress: "secondary"` to carry its own secondary
+  stress. The affix's `stressEffect` still places the primary (#477).
 - `doubling.medialOnset.closureSpellings.forms` lists rules of the exported
   `MedialClosureSpelling` type. A `DoublingRealization` with
   `scope: "medial-closure"` supplies a spelling only after root selection (#586).

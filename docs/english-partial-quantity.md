@@ -63,7 +63,10 @@ the look-ahead step before spelling: the planned affix's `stressEffect` moves or
 adds prominence on top of the root's weight-based stress, and does not re-read
 syllable weight. Quantity therefore changes final stress only through the root
 decision. Bare roots and affixes with `stressEffect: "none"` keep the root's
-primary; stress-shifting affixes can override it.
+primary; stress-shifting affixes can override it. An affix syllable can also
+carry its own secondary stress (`stress: "secondary"` on the syllable), as the
+first syllable of English `-ary` and `-ory` does. English sets
+`vowelReduction.reduceSecondaryStress: false`, so that vowel stays full.
 
 A corrected weight classification alone does not establish an overall quality
 gain. Changed stress can change later random consumption (stressed-nucleus

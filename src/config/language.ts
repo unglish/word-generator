@@ -1180,6 +1180,11 @@ export interface AffixSyllable {
   onset: string[]; // phoneme sounds
   nucleus: string[]; // phoneme sounds
   coda: string[]; // phoneme sounds
+  /**
+   * Stress the syllable carries of its own, as the first syllable of `-ary`
+   * does in /ˌɛr.i/. The affix's `stressEffect` still places the primary.
+   */
+  stress?: "secondary";
 }
 
 /** A syllable's stress level as a boundary condition names it. */
@@ -2667,6 +2672,12 @@ export function validateConfig(config: LanguageConfig): void {
       for (const affix of [...prefixes, ...suffixes]) {
         if (!Number.isFinite(affix.frequency) || affix.frequency < 0) {
           throw new Error(`morphology ${affix.type} "${affix.written}" frequency must be a finite number >= 0`);
+        }
+        const syllables = [affix.syllables, ...(affix.allomorphs ?? []).map(variant => variant.syllables)];
+        for (const syllable of syllables.flatMap(list => list ?? [])) {
+          if (syllable.stress !== undefined && syllable.stress !== "secondary") {
+            throw new Error(`morphology ${affix.type} "${affix.written}" syllable stress must be "secondary" when set`);
+          }
         }
       }
       const hasPrefix = prefixes.some(affix => affix.frequency > 0);

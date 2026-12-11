@@ -404,7 +404,7 @@ function affixSyllablesToSyllables(
     onset: t.onset.map(resolve),
     nucleus: t.nucleus.map(resolve),
     coda: t.coda.map(resolve),
-    stress: undefined,
+    stress: t.stress === "secondary" ? "ˌ" : undefined,
   }));
 }
 
