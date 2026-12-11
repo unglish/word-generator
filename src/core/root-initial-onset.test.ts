@@ -101,6 +101,24 @@ describe("English /ð/ at the start of a word (#511)", () => {
     expect(word.syllables[1].onset[0].sound).toBe("ð");
   });
 
+  it("holds for the default engine at its word edge", () => {
+    // /ð/ is too rare on the fitted engine to witness, so /s/ stands in for it.
+    const s = englishConfig.phonemes.find(p => p.sound === "s")!;
+    const silent = { ...s, startWord: 0 };
+    const swap = (p: Phoneme) => (p === s ? silent : p);
+    const swapMap = (map: Map<string, Phoneme[]>) => new Map([...map].map(([sound, phones]) => [sound, phones.map(swap)]));
+    const noInitialS = createGenerator({
+      ...englishConfig,
+      phonemes: englishConfig.phonemes.map(swap),
+      phonemeMaps: { onset: swapMap(onset), nucleus: swapMap(nucleus), coda: swapMap(coda) },
+    });
+    const openings = (generator: typeof noInitialS) => Array.from({ length: 200 }, (_, seed) =>
+      generator.generateWord({ seed, morphology: false }).syllables[0].onset[0]?.sound);
+
+    expect(openings(createGenerator(englishConfig))).toContain("s");
+    expect(openings(noInitialS)).not.toContain("s");
+  });
+
   it("still occurs inside default English words", () => {
     const { word } = findExample(
       candidate => candidate.syllables.slice(1).some(s => s.onset[0]?.sound === "ð"),
