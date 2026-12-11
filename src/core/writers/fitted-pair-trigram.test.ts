@@ -123,22 +123,32 @@ const part = (word: Word, role: string) =>
   word.trace!.morphology?.realization?.assembledParts.find((p) => p.role === role)?.text;
 
 /**
- * Each group of the root that the letter after it misreads, once the suffix
- * is attached: `c` for /k/ (`c`, `cc`) before e, i or y, and `c` or `sc` for
- * /s/ before a, o or u. A group the join respelled (`c` to `ck`) is read as
- * the join left it.
+ * Each one-sound group of the root with the letter after it once the suffix
+ * is attached, empty at the end of the word. A group the join respelled (`c`
+ * to `ck`) is left out.
  */
-function misreadGroups(word: Word): string[] {
+function groupSites(word: Word): { letters: string; sound: string; next: string }[] {
   const attached = (part(word, "root") ?? word.written.clean) + (part(word, "suffix") ?? "");
   let offset = 0;
   return letterGroups(word).flatMap(({ letters, sounds }) => {
     const at = offset;
     offset += letters.length;
     if (sounds.length !== 1 || attached.slice(at, offset) !== letters) return [];
-    const next = attached.slice(offset, offset + 1);
-    const hard = sounds[0] === "k" && letters.endsWith("c") && /^[eiy]$/.test(next);
-    const soft = sounds[0] === "s" && /^s?c$/.test(letters) && /^[aou]$/.test(next);
-    return hard || soft ? [`${word.written.clean}: ${letters} /${sounds[0]}/ before ${next}`] : [];
+    return [{ letters, sound: sounds[0], next: attached.slice(offset, offset + 1) }];
+  });
+}
+
+/**
+ * Each group of the root that the letter after it misreads: `c` for /k/
+ * (`c`, `cc`) before e, i or y, `c` or `sc` for /s/ before a, o or u, and `g`
+ * or `gg` for /dʒ/ or /ʒ/ before anything but e, i or y (#504).
+ */
+function misreadGroups(word: Word): string[] {
+  return groupSites(word).flatMap(({ letters, sound, next }) => {
+    const hard = sound === "k" && letters.endsWith("c") && /^[eiy]$/.test(next);
+    const soft = sound === "s" && /^s?c$/.test(letters) && /^[aou]$/.test(next);
+    const softG = (sound === "dʒ" || sound === "ʒ") && /^g+$/.test(letters) && !/^[eiy]$/.test(next);
+    return hard || soft || softG ? [`${word.written.clean}: ${letters} /${sound}/ before ${next || "the end"}`] : [];
   });
 }
 
@@ -429,6 +439,9 @@ describe("pair trigram writer (#604 W4)", () => {
     expect(misread.filter((pair) => pair.sound !== "k")).toEqual([
       { letters: "sc", sound: "s", before: ["a", "o", "u"] },
       { letters: "c", sound: "s", before: ["a", "o", "u"] },
+      { letters: "gg", sound: "dʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
+      { letters: "g", sound: "dʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
+      { letters: "g", sound: "ʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
     ]);
   });
 
@@ -444,5 +457,22 @@ describe("pair trigram writer (#604 W4)", () => {
     }, { property: "a root-final c for /k/ before an e, i or y suffix", generator, limit: 3_000, firstSeed });
     expect(part(word, "root")).toMatch(/c?k$/);
     expect(misreadGroups(word)).toEqual([]);
+  });
+
+  it("writes no g for /dʒ/ or /ʒ/ that the letter after it reads hard (#504)", () => {
+    const firstSeed = 504_000;
+    const limit = 6_000;
+    const words = Array.from({ length: limit }, (_, k) => generator.generateWord({ seed: firstSeed + k, trace: true }));
+    expect(words.flatMap(misreadGroups)).toEqual([]);
+
+    // The same words hold each sound before a letter but e, i or y, so the check above had something to
+    // check, and g for each sound before e, i or y, so g is kept where it reads soft. Each search throws
+    // when no word has its property.
+    const witness = (property: string, found: (site: ReturnType<typeof groupSites>[number]) => boolean) =>
+      searchSeeds({ property, limit, firstSeed }, (seed) => groupSites(words[seed - firstSeed]).find(found));
+    for (const sound of ["dʒ", "ʒ"]) {
+      witness(`/${sound}/ before a letter but e, i or y`, (site) => site.sound === sound && /^[^eiy]$/.test(site.next));
+      witness(`g for /${sound}/ before e, i or y`, (site) => site.sound === sound && site.letters === "g" && /^[eiy]$/.test(site.next));
+    }
   });
 });
