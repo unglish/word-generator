@@ -223,6 +223,13 @@ export const englishCodaConstraints: CodaConstraints = {
       nucleus: ["ɚ"],
       coda: ["ŋ"],
     },
+    // Inside a root /ŋ/ follows only short vowels (sing, bang, sung, song).
+    // Of CMU's 45,904 ordinary words only faring puts one of these vowels
+    // before it; the rest of CMU has names and loans (Cheung, Jung, Heinke) (#463).
+    {
+      nucleus: ["i:", "u", "eɪ", "aɪ", "aʊ", "əʊ", "ɔɪ", "ɜ", "ʊ"],
+      coda: ["ŋ"],
+    },
     // The rhotic vowels already carry the r-colouring. CMU has ER + R only
     // across affix and compound joins (overrule, interracial); inside a root
     // the /r/ merges into the vowel (stirring /ɚ ɪ ŋ/, furry /ɚ i/).
