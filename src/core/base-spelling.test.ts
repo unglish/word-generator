@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig } from "../index.js";
+import { createGenerator } from "../index.js";
 import { BaseSpelling, expandReplacement, parseReplaceCallbackArgs } from "./base-spelling.js";
 import type { BaseSpellingTrace, SpellingCell, SpellingEdit } from "./base-spelling.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 import type { Word } from "../types.js";
 import { findExample, searchSeeds } from "../test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
+import { legacyEnglishConfig } from "../test-support/legacy-english.js";
 
 // These tests pin the legacy (version-1) repair ledger; the phone-preserving
 // policy has its own coverage in spelling-coverage.test.ts.
-const legacyConfig = { ...englishConfig, doubling: { ...englishConfig.doubling!, realizations: undefined }, writtenFormConstraints: { ...englishConfig.writtenFormConstraints, policy: undefined } };
+const legacyConfig = { ...legacyEnglishConfig, doubling: { ...legacyEnglishConfig.doubling!, realizations: undefined }, writtenFormConstraints: { ...legacyEnglishConfig.writtenFormConstraints, policy: undefined } };
 const legacy = createGenerator(legacyConfig);
 const generateWord = legacy.generateWord;
 
@@ -220,7 +221,7 @@ describe("exact base-spelling provenance", () => {
   });
 
   it("replays closure attribution while accepting historical snapshots without it", () => {
-    const generator = createGenerator(englishConfig);
+    const generator = createGenerator(legacyEnglishConfig);
     const input = { syllableCount: 2, morphology: false };
     const { word } = findExample(word => editsFor(word, "medialClosureSpelling").some(edit => edit.after === "dg"), {
       generator, options: input, property: "a recorded dg closure", firstSeed: 20_255, limit: 4_000,
@@ -231,21 +232,21 @@ describe("exact base-spelling provenance", () => {
     expect(edit.output.map(c => c.origin)).toEqual(Array(2).fill({
       kind: "rewrite", editId: edit.id, sourceUnitIds: [source.unitId], ownership: "unresolved", spellingUnitId: source.unitId,
     }));
-    expect(verifyBaseSpellingEvidence(trace, englishConfig).version).toBe(2);
+    expect(verifyBaseSpellingEvidence(trace, legacyEnglishConfig).version).toBe(2);
 
     const archived = structuredClone(trace);
     for (const c of [...archived.cells, ...archived.edits.flatMap(e => [...e.input, ...e.output])]) {
       if (c.origin.kind === "rewrite") delete c.origin.spellingUnitId;
     }
-    expect(verifyBaseSpellingEvidence(archived, englishConfig).version).toBe(2);
+    expect(verifyBaseSpellingEvidence(archived, legacyEnglishConfig).version).toBe(2);
 
     const forged = structuredClone(trace);
     const attributed = forged.edits[edit.id].output[0].origin;
     if (attributed.kind !== "rewrite") throw new Error("Expected a rewritten cell");
     attributed.spellingUnitId = source.unitId + 1;
-    expect(() => verifyBaseSpellingEvidence(forged, englishConfig)).toThrow(/one complete onset selection/);
-    const doubling = englishConfig.doubling!;
-    const withoutClosures = { ...englishConfig, doubling: {
+    expect(() => verifyBaseSpellingEvidence(forged, legacyEnglishConfig)).toThrow(/one complete onset selection/);
+    const doubling = legacyEnglishConfig.doubling!;
+    const withoutClosures = { ...legacyEnglishConfig, doubling: {
       ...doubling, medialOnset: { ...doubling.medialOnset!, closureSpellings: undefined },
     } };
     expect(() => verifyBaseSpellingEvidence(trace, withoutClosures)).toThrow(/undeclared closure correspondence/);

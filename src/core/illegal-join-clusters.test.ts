@@ -116,7 +116,8 @@ describe("illegal syllable-join clusters (#418)", () => {
           property: `a syllable join ${pair}`,
           generator: unconstrained,
           options: { morphology: false },
-          limit: 20_000,
+          // /ʃ.h/ comes about once in 10,000 words; the first is at seed 20,024.
+          limit: 30_000,
         },
       );
       // Without the ban the final word still carries the pair (no repair).

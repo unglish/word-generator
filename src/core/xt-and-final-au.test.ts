@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { generateWords } from "../index.js";
+
 import type { Word } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
+import { generateWords, legacyGenerator } from "../test-support/legacy-english.js";
 
 // /k s t/ with /k/ spelled c used to stay `cst` (twecst, hucst-), a trigram
 // English almost never writes; English writes `xt` (next, text). And /ɑ/ could
@@ -21,7 +22,7 @@ describe("/k s t/ written xt", () => {
   it("rewrites c+s before t as x and records the rewrite", () => {
     const { word } = findExample(
       word => word.trace!.repairs.some(repair => repair.rule === "spellingRule:cst-to-xt"),
-      { property: "a cst rewritten to xt", limit: 5000, options: { morphology: false } },
+      { generator: legacyGenerator, property: "a cst rewritten to xt", limit: 5000, options: { morphology: false } },
     );
     const repair = word.trace!.repairs.find(entry => entry.rule === "spellingRule:cst-to-xt")!;
     expect(repair.before).toContain("cst");
@@ -42,7 +43,7 @@ describe("/k s t/ written xt", () => {
 
 describe("/ɑ/ au in final syllables", () => {
   it("selects au for /ɑ/ in a word's final syllable", () => {
-    const { word } = findExample(isFinalSyllableAu, {
+    const { word } = findExample(isFinalSyllableAu, { generator: legacyGenerator,
       property: "/ɑ/ spelled au in the final syllable", limit: 5000, options: { morphology: false },
     });
     expect(word.written.clean).toContain("au");

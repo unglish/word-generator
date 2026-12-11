@@ -32,7 +32,7 @@ describe("coda cluster weights in the incremental engine", () => {
     const weights = { "n,s": 0.05, "t,s": 3 };
     const generator = (coda: NonNullable<typeof englishConfig.clusterWeights>["coda"]) =>
       createGenerator({ ...incrementalConfig, clusterWeights: { ...englishConfig.clusterWeights, coda } });
-    const options = { seed: 17, morphology: false, trace: true };
+    const options = { seed: 65, morphology: false, trace: true };
     const uniform = generator(weights).generateWord(options);
     const positional = generator({ final: weights, nonFinal: weights }).generateWord(options);
     const unweighted = generator(undefined).generateWord(options);
@@ -40,7 +40,7 @@ describe("coda cluster weights in the incremental engine", () => {
     const finalCoda = (word: typeof uniform) =>
       word.trace!.stages.find(stage => stage.name === "generateSyllables")!.after.at(-1)!.coda;
     expect(finalCoda(unweighted)).toEqual(["n", "s"]);
-    expect(finalCoda(uniform)).toEqual(["n", "t"]);
+    expect(finalCoda(uniform)).toEqual(["n"]);
   });
 
   it("suppresses final /ns/ more than medial /ns/ while retaining /ts/", () => {

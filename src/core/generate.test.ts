@@ -11,6 +11,7 @@ import { englishConfig } from "../config/english";
 import { createDefaultRng } from "../utils/random";
 import { buildGraphemeMaps } from "../elements/graphemes/index";
 import { findExample } from "../test-support/find-example";
+import { legacyEnglishConfig, legacyGenerator } from "../test-support/legacy-english";
 import { isVowelChar } from "../utils/letters";
 import type { WordTrace } from "./trace";
 
@@ -103,10 +104,11 @@ function withBoostedNuclei(
  * every final selected vowel spelling of two or more letters then exercises it.
  */
 const TERMINAL_VOWEL_CAP = 1;
+/** The cap exercised on legacy's grapheme weights, through `legacyEnglishConfig`. */
 function terminalVowelConfig(
   overrides: Partial<LanguageConfig> = {},
 ): LanguageConfig {
-  const boosted = withBoostedNuclei({ ...englishConfig, rootEngine: "legacy-weighted" }, ["eɪ", "ɔɪ"], 100);
+  const boosted = withBoostedNuclei({ ...legacyEnglishConfig, rootEngine: "legacy-weighted" }, ["eɪ", "ɔɪ"], 100);
   return {
     ...boosted,
     writtenFormConstraints: {
@@ -341,6 +343,8 @@ describe("Word Generator", () => {
     expect(generator.generateWord({ ...options, trace: false })).toEqual(plain);
   });
 
+  // From here to the seeded-output tests, each test reads legacy's spelling
+  // rules, vowel-letter cap and backstop, so it runs on `legacyEnglishConfig`.
   it("preserves a maximal final consonant run before terminal y in the post-spelling backstop", () => {
     // The final-i rule turns ...CCCi into ...CCCy; y is a vowel there, so the run stays legal.
     const finalIRewrite = (word: Word) =>
@@ -350,7 +354,7 @@ describe("Word Generator", () => {
           maxFinalConsonantLetters,
         ),
       );
-    const { word } = findExample((word) => finalIRewrite(word) !== undefined, {
+    const { word } = findExample((word) => finalIRewrite(word) !== undefined, { generator: legacyGenerator,
       property: `a final-i rewrite after ${maxFinalConsonantLetters} consonant letters`,
       limit: 3000,
       options: { morphology: false },
@@ -396,7 +400,7 @@ describe("Word Generator", () => {
     "preserves selected $selected after a vowel letter (same syllable: $sameSyllable)",
     ({ phoneme, selected, surface, sameSyllable }) => {
       // Concentrate the search on the selected vowel and its preceding vowel letter.
-      const graphemes = englishConfig.graphemes.map((g) => {
+      const graphemes = legacyEnglishConfig.graphemes.map((g) => {
         if (g.phoneme === phoneme) return { ...g, form: selected };
         if (g.phoneme === "g") return { ...g, form: "gu" };
         if (g.phoneme === "k") return { ...g, form: "qu" };
@@ -408,7 +412,7 @@ describe("Word Generator", () => {
             graphemes,
             graphemeMaps: buildGraphemeMaps(graphemes).graphemeMaps,
             // Otherwise magic-e can legitimately turn ...uey into ...uye before the cap.
-            spellingRules: englishConfig.spellingRules!.filter(
+            spellingRules: legacyEnglishConfig.spellingRules!.filter(
               (rule) => rule.name !== "magic-e",
             ),
           }),
@@ -493,9 +497,9 @@ describe("Word Generator", () => {
   it("does not assign an inserted final y to its neighboring selected vowel", () => {
     const generator = createGenerator(
       withLegacyRepairs({
-        ...englishConfig,
+        ...legacyEnglishConfig,
         spellingRules: [
-          ...englishConfig.spellingRules!,
+          ...legacyEnglishConfig.spellingRules!,
           {
             name: "unowned-final-y",
             pattern: "$",
@@ -534,12 +538,12 @@ describe("Word Generator", () => {
   });
 
   it("does not protect terminal y belonging to a selected consonant spelling", () => {
-    const graphemes = englishConfig.graphemes.map((g) =>
+    const graphemes = legacyEnglishConfig.graphemes.map((g) =>
       g.phoneme === "s" ? { ...g, form: "aeay" } : g,
     );
     const generator = createGenerator(
       withLegacyRepairs({
-        ...englishConfig,
+        ...legacyEnglishConfig,
         graphemes,
         graphemeMaps: buildGraphemeMaps(graphemes).graphemeMaps,
       }),
@@ -577,11 +581,11 @@ describe("Word Generator", () => {
     );
   });
 
-  const aoyGraphemes = englishConfig.graphemes.map((g) =>
+  const aoyGraphemes = legacyEnglishConfig.graphemes.map((g) =>
     g.phoneme === "eɪ" ? { ...g, form: "aoy" } : g,
   );
   const aoyConfig = {
-    ...englishConfig,
+    ...legacyEnglishConfig,
     graphemes: aoyGraphemes,
     graphemeMaps: buildGraphemeMaps(aoyGraphemes).graphemeMaps,
   };
@@ -628,14 +632,14 @@ describe("Word Generator", () => {
   ])(
     "resolves a deferred vowel unit before applying the cap (final-i probability $probability)",
     ({ probability, fired }) => {
-      const graphemes = englishConfig.graphemes.map((g) =>
+      const graphemes = legacyEnglishConfig.graphemes.map((g) =>
         g.phoneme === "ɔɪ" ? { ...g, form: "uoi" } : g,
       );
       const generator = createGenerator(
         withLegacyRepairs(
           withFinalIProbability(
             {
-              ...withBoostedNuclei(englishConfig, ["ɔɪ"], 100),
+              ...withBoostedNuclei(legacyEnglishConfig, ["ɔɪ"], 100),
               graphemes,
               graphemeMaps: buildGraphemeMaps(graphemes).graphemeMaps,
             },
@@ -684,7 +688,7 @@ describe("Word Generator", () => {
     const generator = createGenerator({
       ...aoyConfig,
       spellingRules: [
-        ...englishConfig.spellingRules!,
+        ...legacyEnglishConfig.spellingRules!,
         {
           name: "owned-capture",
           pattern: "a(oy)$",

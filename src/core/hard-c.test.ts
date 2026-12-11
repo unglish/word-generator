@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { englishConfig } from "../config/english.js";
-import { createGenerator, generateWord, generateWords } from "../index.js";
+
+import { createGenerator } from "../index.js";
 import type { GraphemeTrace } from "../index.js";
 import type { Word } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
+import { generateWord, generateWords, legacyEnglishConfig, legacyGenerator } from "../test-support/legacy-english.js";
 
 // #460. Grapheme selection blocks /k/ → c only before front-vowel *sounds*, so
 // c was still written before an e/i/y letter, where it reads /s/: a schwa
@@ -120,7 +121,7 @@ describe("hard c before e/i/y letters (#460)", () => {
         const next = selectionAt(w, g.index + 1);
         return next?.phoneme === "ə" && /^[ei]/.test(next.emitted);
       }),
-      { property: "/k/ c before a schwa letter e or i", ...search },
+      { generator: legacyGenerator, property: "/k/ c before a schwa letter e or i", ...search },
     );
     const [k] = respelledKs(word);
     expect(k.selected).toBe("c");
@@ -135,7 +136,7 @@ describe("hard c before e/i/y letters (#460)", () => {
         const prev = selectionAt(w, g.index - 1);
         return g.letterRespelled!.form === "ck" && !!prev && SHORT_VOWELS.has(prev.phoneme) && prev.emitted.length === 1;
       }),
-      { property: "a c respelled ck after a short vowel letter", ...search },
+      { generator: legacyGenerator, property: "a c respelled ck after a short vowel letter", ...search },
     ).word;
     expect(afterVowel.written.clean).toMatch(/[aeiou]ck[eiy]/);
 
@@ -144,7 +145,7 @@ describe("hard c before e/i/y letters (#460)", () => {
         const prev = selectionAt(w, g.index - 1);
         return g.letterRespelled!.form === "k" && prev?.position !== "nucleus" && prev?.phoneme === "s";
       }),
-      { property: "an sc respelled sk", ...search },
+      { generator: legacyGenerator, property: "an sc respelled sk", ...search },
     ).word;
     expect(afterConsonant.written.clean).toMatch(/sk[eiy]/);
   });
@@ -156,7 +157,7 @@ describe("hard c before e/i/y letters (#460)", () => {
         !!r.detail?.endsWith(`before "${suffixText(w)[0]}" (selection ${g.index})`)));
     const { word } = findExample(
       (w) => SOFT.has(suffixText(w)[0]) && beforeSuffix(w) !== undefined,
-      { property: "a root-final /k/ c before an e/i/y suffix", ...search },
+      { generator: legacyGenerator, property: "a root-final /k/ c before an e/i/y suffix", ...search },
     );
     const k = beforeSuffix(word)!;
     const root = word.trace!.morphology!.realization!.assembledParts.find((p) => p.role === "root")!.text;
@@ -169,8 +170,8 @@ describe("hard c before e/i/y letters (#460)", () => {
     // ie-ue-hard-c-to-k (#470) writes the k before magic-e in the default
     // config, so this respell is a backstop; test it without that rule.
     const withoutEarlyHardC = createGenerator({
-      ...englishConfig,
-      spellingRules: englishConfig.spellingRules!.filter((rule) => rule.name !== "ie-ue-hard-c-to-k"),
+      ...legacyEnglishConfig,
+      spellingRules: legacyEnglishConfig.spellingRules!.filter((rule) => rule.name !== "ie-ue-hard-c-to-k"),
     });
     const { word } = findExample(
       (w) => respelledKs(w).length > 0 && w.trace!.repairs.some(
@@ -194,7 +195,7 @@ describe("hard c before e/i/y letters (#460)", () => {
         const coda = all.slice(i + 1).filter(h => h.syllableIndex === g.syllableIndex);
         return coda.length === 1 && coda[0].phoneme === "k" && /^ck?$/.test(coda[0].emitted);
       }),
-      { property: "a closed ae before a /k/ coda", limit: 20_000, firstSeed: 5_000_000 },
+      { generator: legacyGenerator, property: "a closed ae before a /k/ coda", limit: 20_000, firstSeed: 5_000_000 },
     );
     expect(word.written.clean).toMatch(/a(i)?k/);
     expect(hardCBeforeSoft(word)).toEqual([]);
@@ -215,7 +216,7 @@ describe("hard c before e/i/y letters (#460)", () => {
   });
 
   it("is deterministic and trace-neutral", () => {
-    const { seed, word } = findExample((w) => respelledKs(w).length > 0, {
+    const { seed, word } = findExample((w) => respelledKs(w).length > 0, { generator: legacyGenerator,
       property: "a respelled hard c",
       ...search,
     });
@@ -262,7 +263,7 @@ describe("root-final /k/ (#469)", () => {
   ])("writes k after %s", (consonant, ending) => {
     const { word } = findExample(
       (w) => respelledFor(w, "root-final").some((g) => isLastRootPhone(w, g) && selectionAt(w, g.index - 1)?.emitted.endsWith(consonant)),
-      { property: `a final /k/ c after ${consonant}`, ...finalSearch },
+      { generator: legacyGenerator, property: `a final /k/ c after ${consonant}`, ...finalSearch },
     );
     expect(word.written.clean).toMatch(ending);
   });
@@ -271,7 +272,7 @@ describe("root-final /k/ (#469)", () => {
     const { word } = findExample(
       (w) => respelledFor(w, "root-final").some((g) =>
         isLastRootPhone(w, g) && /^[aeiou]{2}$/.test(selectionAt(w, g.index - 1)?.emitted ?? "")),
-      { property: "a final /k/ c after a vowel digraph", ...finalSearch },
+      { generator: legacyGenerator, property: "a final /k/ c after a vowel digraph", ...finalSearch },
     );
     expect(word.written.clean).toMatch(/[aeiou]{2}k$/);
   });
@@ -279,17 +280,17 @@ describe("root-final /k/ (#469)", () => {
   it("writes a final /ks/ as ks, cks or x, not cs", () => {
     const { word } = findExample(
       (w) => respelledFor(w, "root-final").some((g) => selectionAt(w, g.index + 1)?.phoneme === "s" && isLastRootPhone(w, selectionAt(w, g.index + 1)!)),
-      { property: "a /k/ c before a root-final /s/", ...finalSearch },
+      { generator: legacyGenerator, property: "a /k/ c before a root-final /s/", ...finalSearch },
     );
     expect(word.written.clean).toMatch(/(ks|x)e?$/);
     expect(word.written.clean).not.toMatch(/cs$/);
   });
 
   it("keeps a c whose silent e the suffix drops before a/o/u (edice + al → edical)", () => {
-    const morphology = englishConfig.morphology!;
+    const morphology = legacyEnglishConfig.morphology!;
     const forcedSuffix = { bare: 0, suffixed: 1, prefixed: 0, both: 0 };
     const generator = createGenerator({
-      ...englishConfig,
+      ...legacyEnglishConfig,
       morphology: {
         ...morphology,
         suffixes: morphology.suffixes.filter(affix => /^[aou]/.test(affix.written)),
@@ -311,7 +312,7 @@ describe("root-final /k/ (#469)", () => {
     const { word } = findExample((w) => suffixText(w) === "ity" &&
       /ce$/.test(w.trace!.baseSpelling!.surface) &&
       !!w.trace!.morphology?.alternations?.some((a) => a.rule === "ity-velar-softening" && a.soundAfter === "s"),
-    { property: "-ity softening a /k/ c before a silent e", limit: 100_000, firstSeed: 2_000_000 });
+    { generator: legacyGenerator, property: "-ity softening a /k/ c before a silent e", limit: 100_000, firstSeed: 2_000_000 });
     expect(respelledKs(word).filter((g) => isLastRootPhone(word, g))).toEqual([]);
     expect(word.written.clean).toMatch(/city$/);
   });
@@ -319,7 +320,7 @@ describe("root-final /k/ (#469)", () => {
   it("keeps -ic and -ac", () => {
     const { word } = findExample(
       (w) => /[^aeiouy][ia]c$/.test(w.written.clean) && respelledKs(w).length === 0,
-      { property: "a word ending in -ic or -ac", ...finalSearch },
+      { generator: legacyGenerator, property: "a word ending in -ic or -ac", ...finalSearch },
     );
     const last = word.trace!.graphemeSelections.at(-1)!;
     expect(last.phoneme).toBe("k");
@@ -327,7 +328,7 @@ describe("root-final /k/ (#469)", () => {
   });
 
   it("writes ck only after a short single vowel letter (yarck → yark)", () => {
-    const { word } = findExample((w) => respelledFor(w, "not-after-short-vowel").length > 0, {
+    const { word } = findExample((w) => respelledFor(w, "not-after-short-vowel").length > 0, { generator: legacyGenerator,
       property: "a ck respelled k",
       ...search,
     });
@@ -356,7 +357,7 @@ describe("root-final /k/ (#469)", () => {
     const { word } = findExample(w =>
       w.lexical?.root.at(-1)?.coda.map(p => p.sound).join() === "k,s" &&
       ksToXContexts(w).some(isEnglishXContext),
-    { ...finalSearch, property: "an attested /ks/ root spelled with x" });
+    { generator: legacyGenerator, ...finalSearch, property: "an attested /ks/ root spelled with x" });
     expect(word.written.clean).toMatch(/x$/);
   });
 });

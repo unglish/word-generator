@@ -45,29 +45,29 @@ describe.each(["joint-rime-onset", "legacy-weighted"])("root repairs on %s", roo
 describe("configured repairs in the selected root", () => {
   it("drops legacy /h/ after /ʊ/ under the English config", () => {
     const word = createGenerator(legacy).generateWord({ ...options, seed: 901566 });
-    expect(word.written.clean).toBe("egikiduil");
+    expect(word.written.clean).toBe("egikidduel");
     expect(word.trace!.repairs).toContainEqual({
       rule: "repairHAfterBackVowel", before: "h", after: "", detail: "dropped /h/ onset after /ʊ/ at syl 3→4",
     });
   });
 
   it("preserves legacy /h/ on the same root attempt when that repair is omitted", () => {
-    const sample = { ...options, seed: 914390 };
+    const sample = { ...options, seed: 1_032_122 };
     const withHRepair = createGenerator(legacy).generateWord(sample);
     const withoutHRepair = createGenerator({
       ...legacy, rootRepairs: DEFAULT_ROOT_REPAIRS.filter(id => id !== "repairHAfterBackVowel"),
     }).generateWord(sample);
 
-    expect(withHRepair.trace!.selection!.selectedAttempt).toBe(2);
-    expect(withoutHRepair.trace!.selection!.selectedAttempt).toBe(2);
+    expect(withHRepair.trace!.selection!.selectedAttempt).toBe(1);
+    expect(withoutHRepair.trace!.selection!.selectedAttempt).toBe(1);
     const repair = withHRepair.trace!.stages.find(stage => stage.name === "repairHAfterBackVowel")!;
-    expect(repair.before[3]).toMatchObject({ nucleus: ["ʌ"], coda: [] });
-    expect(repair.before[4].onset).toEqual(["h"]);
-    expect(repair.after[4].onset).toEqual([]);
+    expect(repair.before[0]).toMatchObject({ nucleus: ["ʌ"], coda: [] });
+    expect(repair.before[1].onset).toEqual(["h"]);
+    expect(repair.after[1].onset).toEqual([]);
     const stress = withoutHRepair.trace!.stages.find(stage => stage.name === "applyStress")!;
     expect(stress.before).toEqual(repair.before);
-    expect(withHRepair.written.clean).toBe("enuggiro");
-    expect(withoutHRepair.written.clean).toBe("enuggiroho");
+    expect(withHRepair.written.clean).toBe("uence");
+    expect(withoutHRepair.written.clean).toBe("ohence");
   });
 
   it("moves the fitted engine's /θ/ drop to its configured place in the sequence", () => {

@@ -11,13 +11,13 @@ import {
 } from "./rime-survival.js";
 
 describe("rime survival attribution (exported helpers)", () => {
-  it("attributes seed 51 inacishigige root syl0 to repairStressedNuclei", () => {
+  it("attributes seed 51 inocishogiage root syl0 to repairStressedNuclei", () => {
     const { generateWord } = createGenerator({
       ...englishConfig,
       rootEngine: JOINT_RIME_ONSET_ENGINE_ID,
     });
     const word = generateWord({ seed: 51, morphology: true, trace: true });
-    expect(word.written.clean).toBe("inacishigige");
+    expect(word.written.clean).toBe("inocishogiage");
     expect(word.lexical?.rootSyllableStart).toBe(1);
 
     const stages = (word.trace?.stages ?? []) as StageSnap[];

@@ -24,7 +24,7 @@ describe("sound-first root letter-length acceptance", () => {
   });
 
   it("passes over a spelling two letters above the preferred range", () => {
-    const selection = generator.generateWord({ ...monosyllable, seed: 4837 }).trace!.selection!;
+    const selection = generator.generateWord({ ...monosyllable, seed: 5280 }).trace!.selection!;
     expect(selection.proposedLengths).toContainEqual({ syllables: 1, letters: 8, phonemes: 5, count: 1 });
     expect(selection.rejectionReasons.letterLength).toBe(1);
     expect(selection.selected).toMatchObject({ letters: 6, phonemes: 5 });
@@ -54,7 +54,7 @@ describe("sound-first root letter-length acceptance", () => {
     expect(selection.status).toBe("fallback");
   });
 
-  it.each([["joint-rime-onset", 4], ["legacy-weighted", 0]] as const)(
+  it.each([["joint-rime-onset", 4], ["legacy-weighted", 3]] as const)(
     "preserves the letter-length warmup for %s", (rootEngine, seed) => {
       const other = createGenerator({ ...englishConfig, rootEngine });
       const selection = other.generateWord({ ...monosyllable, seed }).trace?.selection;
@@ -64,7 +64,7 @@ describe("sound-first root letter-length acceptance", () => {
   );
 
   it("still opens the two-letter monosyllable exception on the sixth proposal", () => {
-    const selection = generator.generateWord({ ...monosyllable, seed: 1146 }).trace?.selection;
+    const selection = generator.generateWord({ ...monosyllable, seed: 5057 }).trace?.selection;
     expect(selection).toMatchObject({
       acceptedBy: "relaxed",
       attemptsExecuted: 6,

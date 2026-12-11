@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig, createSeededRng } from "../index.js";
+import { createGenerator, createSeededRng } from "../index.js";
 import type { LanguageConfig, GeneratedWord } from "../types.js";
+import { legacyEnglishConfig } from "../test-support/legacy-english.js";
 
 const SEEDS = [42, 43, 44] as const;
 const PER_SEED = 4_000;
 
 function ungated(): LanguageConfig {
   return {
-    ...englishConfig,
+    ...legacyEnglishConfig,
     syllableStructure: {
-      ...englishConfig.syllableStructure,
+      ...legacyEnglishConfig.syllableStructure,
       letterLengthTargets: undefined,
       letterLengthRelaxedAfter: undefined,
     },

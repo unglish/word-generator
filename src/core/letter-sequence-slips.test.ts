@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { generateWord, generateWords } from "../index.js";
+
 import type { Word } from "../types.js";
-import { englishConfig } from "../config/english.js";
+
 import { applyBoundaryTransforms } from "./morphology/attach.js";
 import { findExample } from "../test-support/find-example.js";
+import { generateWord, generateWords, legacyEnglishConfig, legacyGenerator } from "../test-support/legacy-english.js";
 
 // Issue #474: three rare letter-sequence slips.
 // (a) A root-final double consonant plus a suffix starting with it wrote three
@@ -16,7 +17,7 @@ const CONSONANT_TRIPLE = /([^aeiou])\1\1/;
 const ISSUE_SEARCH = { limit: 60_000, firstSeed: 2_000_000 };
 
 function suffixTransforms(written: string) {
-  const suffix = englishConfig.morphology!.suffixes.find((s) => s.written === written);
+  const suffix = legacyEnglishConfig.morphology!.suffixes.find((s) => s.written === written);
   return suffix!.boundaryTransforms!;
 }
 
@@ -39,7 +40,7 @@ describe("letter-sequence slips (#474)", () => {
     const { word, options } = findExample((w) => {
       const parts = rootAndSuffix(w);
       return !!parts && !/[aeiou]/.test(parts.suffix[0]) && parts.base.endsWith(parts.suffix[0].repeat(2));
-    }, { property: "a root double consonant before a same-letter suffix", ...ISSUE_SEARCH });
+    }, { generator: legacyGenerator, property: "a root double consonant before a same-letter suffix", ...ISSUE_SEARCH });
     const { base, suffix } = rootAndSuffix(word)!;
     expect(word.written.clean, base).not.toMatch(CONSONANT_TRIPLE);
     expect(word.written.clean, base).toContain(`${base.slice(0, -1)}${suffix}`);
@@ -50,7 +51,7 @@ describe("letter-sequence slips (#474)", () => {
     // Search on the rule's own repair: a /k/ spelled "k" can give "kwu" without it.
     const { word, options } = findExample(
       (w) => w.trace!.repairs.some((r) => r.rule === "spellingRule:cw-before-u-to-kw"),
-      { property: "a /kw/ before a u-letter vowel", ...ISSUE_SEARCH },
+      { generator: legacyGenerator, property: "a /kw/ before a u-letter vowel", ...ISSUE_SEARCH },
     );
     expect(word.written.clean).toMatch(/kwu/);
     expect(word.written.clean).not.toMatch(/quu/);
@@ -60,7 +61,7 @@ describe("letter-sequence slips (#474)", () => {
   it("(c) keeps /n/ gn at a word edge", () => {
     const medialGnCandidate = (w: Word) => w.trace!.graphemeSelections.find((g) =>
       g.phoneme === "n" && g.candidates.includes("gn") && g.selection?.segmentPosition === "medial");
-    const { word } = findExample((w) => medialGnCandidate(w) !== undefined, {
+    const { word } = findExample((w) => medialGnCandidate(w) !== undefined, { generator: legacyGenerator,
       property: "a medial /n/ with gn in its candidate pool",
       ...ISSUE_SEARCH,
     });
@@ -71,7 +72,7 @@ describe("letter-sequence slips (#474)", () => {
     const finalGn = (w: Word) => w.trace!.graphemeSelections.find((g, i, all) =>
       g.phoneme === "n" && g.selection?.segmentPosition === "final" && g.afterCondition.includes("gn")
       && !(all[i - 1]?.position === "coda" && all[i - 1]?.syllableIndex === g.syllableIndex));
-    const { word: edge } = findExample((w) => finalGn(w) !== undefined, {
+    const { word: edge } = findExample((w) => finalGn(w) !== undefined, { generator: legacyGenerator,
       property: "a final single-consonant /n/ coda",
       ...ISSUE_SEARCH,
     });

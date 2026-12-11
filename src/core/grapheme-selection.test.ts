@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, generateWord, createSeededRng } from "../index.js";
-import { englishConfig } from "../config/english.js";
+import { createGenerator, createSeededRng } from "../index.js";
+
 import { buildGraphemeMaps } from "../elements/graphemes/index.js";
 import type { Grapheme, Word } from "../types.js";
 import { filterByPosition } from "./write.js";
@@ -11,14 +11,15 @@ import {
 import { findExample } from "../test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
 import { withPhonemeWeights } from "../test-support/phoneme-weights.js";
+import { generateWord, legacyEnglishConfig, legacyGenerator } from "../test-support/legacy-english.js";
 
 function withGraphemes(graphemes: Grapheme[]) {
-  return createGenerator({ ...englishConfig, graphemes, ...buildGraphemeMaps(graphemes) });
+  return createGenerator({ ...legacyEnglishConfig, graphemes, ...buildGraphemeMaps(graphemes) });
 }
 
 function codaAffricateGenerator(nextOnset?: string) {
   // Make the spelling contexts frequent enough to find in a short seed range.
-  return createGenerator(withPhonemeWeights({ ...englishConfig, rootEngine: "legacy-weighted" }, (phoneme) => {
+  return createGenerator(withPhonemeWeights({ ...legacyEnglishConfig, rootEngine: "legacy-weighted" }, (phoneme) => {
     if (phoneme.sound === "dʒ") return { ...phoneme, coda: phoneme.coda! * 12 };
     if (phoneme.sound === nextOnset) return { ...phoneme, onset: phoneme.onset! * 20 };
     return phoneme;
@@ -37,7 +38,7 @@ function codaAffricateBefore(word: Word, sound: string, position: string, tense?
 
 describe("legal grapheme selection", () => {
   it("rejects impossible hard conditions instead of restoring banned candidates", () => {
-    const gen = withGraphemes(englishConfig.graphemes.map(g => ({
+    const gen = withGraphemes(legacyEnglishConfig.graphemes.map(g => ({
       ...g, condition: { leftContext: [] },
     })));
     expect(() => gen.generateWord({ seed: 38, morphology: false, trace: true }))
@@ -45,7 +46,7 @@ describe("legal grapheme selection", () => {
   });
 
   it("rejects zero singleton weights without privileging the final array item", () => {
-    const graphemes = englishConfig.graphemes.map(g => ({ ...g, frequency: 0 }));
+    const graphemes = legacyEnglishConfig.graphemes.map(g => ({ ...g, frequency: 0 }));
     for (const inventory of [graphemes, [...graphemes].reverse()]) {
       expect(() => withGraphemes(inventory).generateWord({ seed: 661, morphology: false }))
         .toThrow(/No legal grapheme.*no-positive-weights/);
@@ -54,14 +55,14 @@ describe("legal grapheme selection", () => {
 
   it("rejects invalid numerical weights at construction, even for singleton pools", () => {
     for (const frequency of [-1, NaN, Infinity]) {
-      expect(() => withGraphemes(englishConfig.graphemes.map(g => ({ ...g, frequency }))))
+      expect(() => withGraphemes(legacyEnglishConfig.graphemes.map(g => ({ ...g, frequency }))))
         .toThrow(/Invalid grapheme weight/);
     }
   });
 
   it("does not use a fallback whose own hard condition fails", () => {
-    const graphemes = englishConfig.graphemes.map(g => ({ ...g, frequency: 0 }));
-    const fallbacks = englishConfig.graphemes.map(g => ({
+    const graphemes = legacyEnglishConfig.graphemes.map(g => ({ ...g, frequency: 0 }));
+    const fallbacks = legacyEnglishConfig.graphemes.map(g => ({
       ...g, fallbackOnly: true, condition: { leftContext: [] },
     }));
     expect(() => withGraphemes([...graphemes, ...fallbacks]).generateWord({ seed: 661, morphology: false }))
@@ -70,11 +71,11 @@ describe("legal grapheme selection", () => {
 
   it("uses a separately declared fallback and records the ordinary empty set", () => {
     const isFallback = (g: GraphemeTrace) => g.selection?.fallback !== undefined;
-    const { word } = findExample(w => w.trace!.graphemeSelections.some(isFallback), {
+    const { word } = findExample(w => w.trace!.graphemeSelections.some(isFallback), { generator: legacyGenerator,
       property: "a declared fallback spelling", limit: 20000,
     });
     const choice = word.trace!.graphemeSelections.find(isFallback)!;
-    const declared = englishConfig.graphemes.find(g => g.fallbackOnly && g.phoneme === choice.phoneme && g.form === choice.selected);
+    const declared = legacyEnglishConfig.graphemes.find(g => g.fallbackOnly && g.phoneme === choice.phoneme && g.form === choice.selected);
     expect(declared).toBeDefined();
     expect(choice.weights).toEqual([[choice.selected, expect.any(Number)]]);
     // An ordinary pool emptied by conditions (/aɪ/ before a cluster, #470) or by position.
@@ -192,7 +193,7 @@ describe("legal grapheme selection", () => {
   it("writes medial coda /z/ after /g/ as z, so gz before a vowel can become x", () => {
     // The dictionary engine rarely draws medial /gz/. Exercise the shared writer
     // with the weighted root engine that produced this spelling regression.
-    const legacy = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
+    const legacy = createGenerator({ ...legacyEnglishConfig, rootEngine: "legacy-weighted" });
     const rand = createSeededRng(310);
     const afterG: string[] = [];
     const elsewhere: string[] = [];

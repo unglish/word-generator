@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createSeededRng, generateWord, generateWords } from "../index.js";
+import { createSeededRng } from "../index.js";
 import type { Word } from "../types.js";
 import type { GraphemeTrace } from "./trace.js";
+import { generateWord, generateWords } from "../test-support/legacy-english.js";
 
 // Issue #389: a word-final /s/ after /r n l ɚ/ spelled with a bare s reads as a
 // plural (cars, pens, bells). English writes -nce/-nse, -lse, -rse/-rce (dance,

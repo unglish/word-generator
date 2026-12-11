@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { englishConfig, generateWord, generateWords } from "../index.js";
+
 import { buildGraphemeMaps } from "../elements/graphemes/index.js";
 import { DIGRAPH_CONSONANTS, openReading } from "../elements/graphemes/open-reading.js";
 import type { Grapheme, Word } from "../types.js";
@@ -7,6 +7,7 @@ import { isVowelChar } from "../utils/letters.js";
 import { createGraphemeResolver, INITIAL_GRAPHEME_PREFIX } from "./grapheme-selection.js";
 import type { GraphemeTrace } from "./trace.js";
 import { findExample } from "../test-support/find-example.js";
+import { generateWord, generateWords, legacyEnglishConfig, legacyGenerator } from "../test-support/legacy-english.js";
 
 // Issue #470: a long vowel written with one vowel letter in a closed syllable
 // reads short (liskicky /laɪz/ reads lis-, kalmrel /keɪl/ reads kal-). The bare
@@ -19,7 +20,7 @@ const ISSUE_SEEDS = [2000002, 2000201, 2000133, 2000319, 2000001] as const;
 
 /** The shipped openReading requirement of each bare long-vowel letter. */
 const REQUIREMENTS = new Map(Object.entries(BARE).map(([phoneme, form]) => {
-  const requirement = englishConfig.graphemes.find(g => g.phoneme === phoneme && g.form === form)?.condition?.openReading;
+  const requirement = legacyEnglishConfig.graphemes.find(g => g.phoneme === phoneme && g.form === form)?.condition?.openReading;
   return [phoneme, requirement];
 }));
 
@@ -56,8 +57,8 @@ function readsOpen({ nucleus, coda, vowelAfter }: LongNucleus): boolean {
 const isBare = (n: LongNucleus) => n.nucleus.selected === BARE[n.nucleus.phoneme];
 
 /** One-consonant codas a split e cannot reach across (si-nge), from the shipped silent-e limit. */
-const SPLIT_HELD = new Set(englishConfig.silentE!.codaLimit!.heldCodas);
-const SPLIT_CLUSTERS = englishConfig.silentE!.codaLimit!.clusters ?? {};
+const SPLIT_HELD = new Set(legacyEnglishConfig.silentE!.codaLimit!.heldCodas);
+const SPLIT_CLUSTERS = legacyEnglishConfig.silentE!.codaLimit!.clusters ?? {};
 
 /** Rules that leave a nucleus split by an e after its coda. */
 const SPLIT_RULES = /^spellingRule:(magic-e|magic-e-ie-ue|ie-ue-before-e-coda|oa-to-split)$/;
@@ -145,8 +146,8 @@ describe("long-vowel single letters read long (#470)", () => {
     };
     const digraph: Grapheme = { phoneme: "aɪ", form: "ie", frequency: 1, startWord: 1, midWord: 1, endWord: 1 };
     const graphemes = [bare, digraph];
-    const resolve = createGraphemeResolver({ ...englishConfig, graphemes, ...buildGraphemeMaps(graphemes) });
-    const phoneme = englishConfig.phonemes.find(p => p.sound === "aɪ")!;
+    const resolve = createGraphemeResolver({ ...legacyEnglishConfig, graphemes, ...buildGraphemeMaps(graphemes) });
+    const phoneme = legacyEnglishConfig.phonemes.find(p => p.sound === "aɪ")!;
     const forms = (codaSounds?: string[], vowelAfterCoda = false): string[] => resolve({
       phoneme, index: 0, total: 3, position: "nucleus", syllableIndex: 0, syllableCount: 2,
       onsetLength: 0, nucleusLength: 1, codaLength: codaSounds?.length ?? 1, isCluster: false,
@@ -247,7 +248,7 @@ describe("long-vowel single letters read long (#470)", () => {
     const { word, options } = findExample(w => w.trace!.repairs.some(r =>
       r.rule === "spellingRule:magic-e" && r.detail === "syllable:0" && w.syllables.length > 1 &&
       longNuclei(w).some(n => n.nucleus.syllableIndex === 0 && n.nucleus.selected === "ie" && !readsOpen(n))),
-    { property: "a closed first-syllable /aɪ/ ie split by magic-e", limit: 2_000, firstSeed: 470_000 });
+    { generator: legacyGenerator, property: "a closed first-syllable /aɪ/ ie split by magic-e", limit: 2_000, firstSeed: 470_000 });
     expect(word.written.clean).toMatch(/i[bcdfgjklmnpqrstvz]e/);
     const untraced = generateWord({ ...options, trace: false });
     expect(untraced.written.clean).toBe(word.written.clean);
@@ -261,7 +262,7 @@ describe("long-vowel single letters read long (#470)", () => {
       const { word } = findExample(w => {
         const swap = w.trace!.baseSpelling?.edits.find(e => e.rule === "silentE:swap");
         return swap?.before === from && longNuclei(w).some(n => n.final && n.nucleus.phoneme === phoneme && n.coda.length === 1);
-      }, { property: `a silent-e swap from /${phoneme}/ ${from}`, limit: 20_000, firstSeed: 470_000 });
+      }, { generator: legacyGenerator, property: `a silent-e swap from /${phoneme}/ ${from}`, limit: 20_000, firstSeed: 470_000 });
       // One consonant between the vowel and the split e: a cluster would read short (rinse).
       // The root's spelling: a vowel suffix later drops the e (drage + ive → dragive).
       const root = word.trace!.baseSpelling!.surface;
@@ -317,7 +318,7 @@ describe("long-vowel single letters read long (#470)", () => {
     expect(residual).toBeLessThan(5);
     expect(unsplitIe).toBeGreaterThan(0);
     expect(splitOnIi).toBe(0);
-    const { word } = findExample(w => w.trace!.repairs.some(r => r.rule === "spellingRule:magic-e-ie-ue"), {
+    const { word } = findExample(w => w.trace!.repairs.some(r => r.rule === "spellingRule:magic-e-ie-ue"), { generator: legacyGenerator,
       property: "a magic-e miss finished for /aɪ/ ie or /u/ ue", limit: 20_000, firstSeed: 470_000,
     });
     expect(word.written.clean).not.toMatch(/[iu]e[bcdfghjklmnpqrstvwxz]$/);
@@ -330,7 +331,7 @@ describe("long-vowel single letters read long (#470)", () => {
     const listed = (n: LongNucleus) => (REQUIREMENTS.get(n.nucleus.phoneme)!.codas ?? []).some(c => c.join(" ") === n.coda.join(" "));
     const { word, options } = findExample(w => longNuclei(w).some(n =>
       n.final && isBare(n) && n.coda.length === 1 && n.vowelAfter && !n.nucleus.selection?.fallback && !listed(n)
-      && w.trace!.morphology?.realization?.suffix !== undefined), {
+      && w.trace!.morphology?.realization?.suffix !== undefined), { generator: legacyGenerator,
       property: "a root-final bare long-vowel letter before a vowel-initial suffix", limit: 5_000, firstSeed: 470_000,
     });
     const suffix = word.trace!.morphology!.realization!.suffix!.resolved.written;
@@ -341,12 +342,12 @@ describe("long-vowel single letters read long (#470)", () => {
   it("spells a closed /aɪ/ or /u/ before /k/ as k, so the split reads bike, duke", () => {
     const firedOn = (w: Word, phonemes: string[]) => w.trace!.repairs.some(r =>
       r.rule === "spellingRule:ie-ue-hard-c-to-k" && repairedNucleusIs(w, r.detail, phonemes));
-    const { word } = findExample(w => firedOn(w, ["aɪ", "u"]), {
+    const { word } = findExample(w => firedOn(w, ["aɪ", "u"]), { generator: legacyGenerator,
       property: "a closed /aɪ/ ie or /u/ ue + c respelled before magic-e", limit: 20_000, firstSeed: 470_000,
     });
     expect(word.trace!.baseSpelling!.surface).toMatch(/[iu]ke/);
     // /i:/ ie is never split, so its /k/ stays a hard k after the digraph (chief).
-    const ii = findExample(w => firedOn(w, ["i:"]), {
+    const ii = findExample(w => firedOn(w, ["i:"]), { generator: legacyGenerator,
       property: "a closed /i:/ ie + c respelled", limit: 20_000, firstSeed: 470_000,
     });
     expect(ii.word.trace!.baseSpelling!.surface).toMatch(/iek/);
@@ -365,7 +366,7 @@ describe("long-vowel single letters read long (#470)", () => {
   });
 
   it("drops a closed ie's e before a coda spelled with a final e (fliece → flice)", () => {
-    const { word, options } = findExample(w => w.trace!.repairs.some(r => r.rule === "spellingRule:ie-ue-before-e-coda"), {
+    const { word, options } = findExample(w => w.trace!.repairs.some(r => r.rule === "spellingRule:ie-ue-before-e-coda"), { generator: legacyGenerator,
       property: "an /aɪ/ ie or /u/ ue before an e-final coda spelling", limit: 20_000, firstSeed: 470_000,
     });
     const repair = word.trace!.repairs.find(r => r.rule === "spellingRule:ie-ue-before-e-coda")!;

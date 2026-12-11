@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { generateWord, generateWords } from "../index.js";
+
 import type { Word } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
 import { hasSuffix, nucleusSlots } from "../test-support/syllable-shape.js";
+import { generateWord, generateWords, legacyGenerator } from "../test-support/legacy-english.js";
 
 // Issue #471: English writes /ɚ/ as "re" only in an open final syllable
 // (centre, acre), which may take a suffix (acres, centred). Before a coda the
@@ -14,7 +15,7 @@ describe("/ɚ/ re only in an open final syllable (#471)", () => {
     const closedFinal = (w: Word) => nucleusSlots(w, "ɚ").filter((s) =>
       s.codaLength > 0 && s.nucleus.selection?.syllablePosition === "final" && s.nucleus.candidates.includes("re")
       && !["l", "r"].includes(w.trace!.graphemeSelections[s.nucleus.index - 1]?.phoneme ?? ""));
-    const { word, options } = findExample((w) => closedFinal(w).length > 0, {
+    const { word, options } = findExample((w) => closedFinal(w).length > 0, { generator: legacyGenerator,
       property: "a closed final /ɚ/ after a consonant other than l or r",
       limit: 200,
       firstSeed: 2_000_000,
@@ -32,7 +33,7 @@ describe("/ɚ/ re only in an open final syllable (#471)", () => {
     const openMedial = (w: Word) => nucleusSlots(w, "ɚ").filter((s) =>
       s.codaLength === 0 && s.nucleus.selection?.syllablePosition === "medial"
       && s.nucleus.afterCondition.includes("re"));
-    const { word } = findExample((w) => openMedial(w).length > 0, {
+    const { word } = findExample((w) => openMedial(w).length > 0, { generator: legacyGenerator,
       property: "an open medial /ɚ/ with re past the condition filter",
       limit: 2_000,
       firstSeed: 2_000_000,

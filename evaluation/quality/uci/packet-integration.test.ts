@@ -10,27 +10,34 @@ import { loadReference, ROOT } from "./reference.js";
 import { renderPacket } from "./report.js";
 
 // The hand-picked draws below refer to the weighted engine’s acceptance schedule.
-async function captureFixture(protocol: Protocol, configOverrides: string) {
+// `base` names the config export both sides start from: the acceptance fixture's
+// draws were picked under the `legacy` writer, so it pins `legacyEnglishConfig`.
+async function captureFixture(protocol: Protocol, configOverrides: string, base = "englishConfig") {
   const directory = await mkdtemp(join(tmpdir(), "unglish-uci-packet-"));
-  const generator = join(directory, "generator");
+  const baseline = join(directory, "baseline"), generator = join(directory, "generator");
   const before = join(directory, "before"), after = join(directory, "after"), out = join(directory, "packet");
   const protocolPath = join(directory, "protocol.json");
-  try {
-    await writeFile(protocolPath, JSON.stringify(protocol));
-    await cp(join(ROOT, "src"), join(generator, "src"), { recursive: true });
-    await writeFile(join(generator, "package.json"), JSON.stringify({ type: "module" }));
-    await writeFile(join(generator, "src/index.ts"), `
-import { englishConfig as original } from "./config/english.js";
+  async function writeGenerator(checkout: string, overrides: string): Promise<void> {
+    await cp(join(ROOT, "src"), join(checkout, "src"), { recursive: true });
+    await writeFile(join(checkout, "package.json"), JSON.stringify({ type: "module" }));
+    await writeFile(join(checkout, "src/index.ts"), `
+import { ${base} as original } from "./config/english.js";
 import { createGenerator } from "./core/generate.js";
+export { createGenerator };
 export { createSeededRng } from "./utils/random.js";
-export const englishConfig = { ...original, rootEngine: "legacy-weighted", ${configOverrides} };
+export const englishConfig = { ...original, rootEngine: "legacy-weighted", ${overrides} };
 export const { generateWord } = createGenerator(englishConfig);
 `);
-    git(generator, "init", "-q");
-    git(generator, "add", "src", "package.json");
-    git(generator, "-c", "user.name=Quality Test", "-c", "user.email=quality@example.invalid", "-c", "commit.gpgsign=false",
+    git(checkout, "init", "-q");
+    git(checkout, "add", "src", "package.json");
+    git(checkout, "-c", "user.name=Quality Test", "-c", "user.email=quality@example.invalid", "-c", "commit.gpgsign=false",
       "commit", "--no-verify", "-qm", protocol.id);
-    await captureRun({ root: ROOT, protocol, cohort: "development", out: before, id: "fixture-before", rootEngine: "legacy-weighted" });
+  }
+  try {
+    await writeFile(protocolPath, JSON.stringify(protocol));
+    await writeGenerator(baseline, "");
+    await writeGenerator(generator, configOverrides);
+    await captureRun({ root: ROOT, protocol, cohort: "development", generatorRoot: baseline, out: before, id: "fixture-before", rootEngine: "legacy-weighted" });
     await captureRun({ root: ROOT, protocol, cohort: "development", generatorRoot: generator, out: after, id: "fixture-after" });
     await writePacket({ before, after, protocolPath, engineLabels: { before: "legacy-weighted" } }, out);
     const packet: Packet = JSON.parse(await readFile(join(out, "packet.json"), "utf8"));
@@ -92,7 +99,7 @@ it("distinguishes different winning attempts and explains scored movers through 
       seeds: { development: seeds, validation: [44, 45] } }],
   };
   const { packet, markdown } = await captureFixture(protocol,
-    "syllableStructure: { ...original.syllableStructure, letterLengthRelaxedAfter: { 1: { 2: 0 } } }");
+    "syllableStructure: { ...original.syllableStructure, letterLengthRelaxedAfter: { 1: { 2: 0 } } }", "legacyEnglishConfig");
   const keys = ["d0fe2239bb0cec68", "80828c69eae06a4e", "4dd9af6811c9eaa9"].map((key, i) => ({
     profile: "lexicon-default", seed: seeds[i], drawIndex: 0, random: { scheme: "stage-streams/1", key },
   }));

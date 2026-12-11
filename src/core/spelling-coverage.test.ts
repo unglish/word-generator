@@ -1,6 +1,6 @@
 import { spellingBoundaryContexts } from "./spelling-context.js";
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig, generateWord } from "../index.js";
+import { createGenerator } from "../index.js";
 import type { Grapheme, Phoneme } from "../types.js";
 import type { LanguageConfig } from "../config/language.js";
 import { buildGraphemeMaps } from "../elements/graphemes/index.js";
@@ -11,16 +11,17 @@ import { BaseSpelling } from "./base-spelling.js";
 import { createSpellingCoveragePlanner, SPELLING_COVERAGE_SEARCH_LIMIT } from "./spelling-coverage.js";
 import type { SpellingChoiceState } from "./spelling-coverage.js";
 import type { SpellingCoverageCertificate } from "./spelling-coverage-types.js";
+import { generateWord, legacyEnglishConfig, legacyGenerator } from "../test-support/legacy-english.js";
 
 const glyph = (phoneme: string, form: string, frequency = 1): Grapheme => ({ phoneme, form, frequency,
   startWord: 1, midWord: 1, endWord: 1, reading: { kind: "single-phone" } });
-const phone = (sound: string): Phoneme => englishConfig.phonemes.find(entry => entry.sound === sound)!;
+const phone = (sound: string): Phoneme => legacyEnglishConfig.phonemes.find(entry => entry.sound === sound)!;
 
 /** Pure planner fixtures use actual inventory phones; generated-word fixtures below use public APIs. */
 function fixture(chosen: Grapheme[], alternatives: Grapheme[] = [], extra: Partial<LanguageConfig> = {}, forms = chosen.map(g => g.form)) {
   const phonemes = chosen.map(g => phone(g.phoneme));
   const graphemes = [...chosen, ...alternatives];
-  const config: LanguageConfig = { ...englishConfig, ...extra, graphemes, ...buildGraphemeMaps(graphemes),
+  const config: LanguageConfig = { ...legacyEnglishConfig, ...extra, graphemes, ...buildGraphemeMaps(graphemes),
     doubling: extra.doubling,
     writtenFormConstraints: { policy: "preserve-phones", maxConsonantLetters: 3, ...extra.writtenFormConstraints } };
   const segmentCounts = { onset: 0, nucleus: 0, coda: 0 };
@@ -47,18 +48,18 @@ function fixedRoot(finals: Grapheme[], policy: "preserve-phones" | false = "pres
   const graphemes = [onset, nucleus, ...finals];
   const one: [number, number][] = [[1, 1]];
   const config: LanguageConfig = {
-    ...englishConfig, graphemes, ...buildGraphemeMaps(graphemes),
+    ...legacyEnglishConfig, graphemes, ...buildGraphemeMaps(graphemes),
     phonemeMaps: { onset: new Map([["b", [phone("b")]]]), nucleus: new Map([["æ", [phone("æ")]]]), coda: new Map([[finals[0].phoneme, [phone(finals[0].phoneme)]]]) },
     clusterConstraint: undefined, clusterWeights: undefined, clusterLimits: { maxOnset: 1, maxCoda: 1 },
     codaConstraints: { allowedFinal: [finals[0].phoneme] },
-    syllableStructure: { ...englishConfig.syllableStructure, maxOnsetLength: 1, maxCodaLength: 1, letterLengthTargets: undefined, letterLengthRelaxedAfter: undefined },
+    syllableStructure: { ...legacyEnglishConfig.syllableStructure, maxOnsetLength: 1, maxCodaLength: 1, letterLengthTargets: undefined, letterLengthRelaxedAfter: undefined },
     phonemeLengthWeights: [[3, 1]],
-    generationWeights: { ...englishConfig.generationWeights,
+    generationWeights: { ...legacyEnglishConfig.generationWeights,
       onsetLength: { monosyllabic: one, followingNucleus: one, default: one, long: one },
       codaLength: { monosyllabic: { 1: one }, monosyllabicDefault: one, polysyllabicNonzero: one, zeroWeightEndOfWord: 0, zeroWeightMidWord: 0 },
-      probability: { ...englishConfig.generationWeights.probability, finalS: 0, nasalStopExtension: 0 } },
+      probability: { ...legacyEnglishConfig.generationWeights.probability, finalS: 0, nasalStopExtension: 0 } },
     doubling: undefined, silentE: undefined, spellingRules: [], gapSpellings: [],
-    pronunciation: { ...englishConfig.pronunciation, aspiration: { enabled: false, targets: [{ segment: "onset" }], rules: [{ id: "disabled", when: {}, probability: 0 }], fallbackProbability: 0 }, vowelReduction: { enabled: false, rules: [], reduceSecondaryStress: false } },
+    pronunciation: { ...legacyEnglishConfig.pronunciation, aspiration: { enabled: false, targets: [{ segment: "onset" }], rules: [{ id: "disabled", when: {}, probability: 0 }], fallbackProbability: 0 }, vowelReduction: { enabled: false, rules: [], reduceSecondaryStress: false } },
     writtenFormConstraints: { policy: policy || undefined, maxConsonantLetters: 1 },
   };
   return createGenerator(config);
@@ -221,7 +222,7 @@ describe("whole-unit spelling budgets", () => {
 
   it("does not undouble a forced 100-percent realization", () => {
     const f = fixture([glyph("æ", "a"), glyph("f", "f")], [], {
-      doubling: { ...englishConfig.doubling!, probability: 100 }, writtenFormConstraints: { maxConsonantLetters: 1 },
+      doubling: { ...legacyEnglishConfig.doubling!, probability: 100 }, writtenFormConstraints: { maxConsonantLetters: 1 },
     }, ["a", "ff"]);
     expect(f.planner.apply(f.base, f.choices, "base-before-word-rules").status).toBe("infeasible");
     expect(f.base.snapshot().surface).toBe("aff");
@@ -331,7 +332,7 @@ describe("whole-unit spelling budgets", () => {
 
   it("keeps identical left-to-right log accumulation in the search and verifier", () => {
     const f = fixture([glyph("æ", "a", 3), glyph("f", "ph", 7)], [glyph("æ", "aa", 7), glyph("f", "f", 3)], {
-      doubling: { ...englishConfig.doubling!, probability: 80 }, writtenFormConstraints: { maxConsonantLetters: 1, maxVowelLetters: 1 },
+      doubling: { ...legacyEnglishConfig.doubling!, probability: 80 }, writtenFormConstraints: { maxConsonantLetters: 1, maxVowelLetters: 1 },
     });
     expect(f.planner.apply(f.base, f.choices, "base-before-word-rules").status).toBe("respell");
     const expected = (Math.log(0.3) + Math.log(0.3)) + Math.log(1 - 0.8);
@@ -340,7 +341,7 @@ describe("whole-unit spelling budgets", () => {
   });
 
   it("retains resolved morphology presentation when final ownership is unavailable", () => {
-    const { word } = findExample(word => word.trace!.spellingBudgets?.some(outcome => outcome.scope === "final-morphology" && outcome.status === "infeasible") ?? false, {
+    const { word } = findExample(word => word.trace!.spellingBudgets?.some(outcome => outcome.scope === "final-morphology" && outcome.status === "infeasible") ?? false, { generator: legacyGenerator,
       property: "an affixed word over a final spelling budget", limit: 20_000, options: { morphology: true },
     });
     expect(word.written.hyphenated).toBe(word.written.clean);
@@ -357,7 +358,7 @@ describe("whole-unit spelling budgets", () => {
       const word = generateWord({ seed, trace: true });
       if (!word.trace!.spellingBudgets?.some(outcome => outcome.status === "respell")) continue;
       respelled++;
-      expect(() => verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig)).not.toThrow();
+      expect(() => verifyBaseSpellingEvidence(word.trace!.baseSpelling!, legacyEnglishConfig)).not.toThrow();
     }
     expect(respelled).toBe(20);
   });
@@ -365,7 +366,7 @@ describe("whole-unit spelling budgets", () => {
   it("derives suffix-aware selection inputs from the writer boundary", () => {
     // Selection conditions read the planned suffix's first letter and the previous
     // phone's position, so replayed pools must see the same inputs.
-    const { word } = findExample(word => word.trace!.baseSpelling!.phones.at(-1)!.boundary?.nextWritten !== undefined, {
+    const { word } = findExample(word => word.trace!.baseSpelling!.phones.at(-1)!.boundary?.nextWritten !== undefined, { generator: legacyGenerator,
       property: "a root spelled before a planned suffix", limit: 200, options: { morphology: true },
     });
     const phones = word.trace!.baseSpelling!.phones;
@@ -374,14 +375,14 @@ describe("whole-unit spelling budgets", () => {
     expect(contexts.slice(0, -1).every(context => context.slot.nextWritten === undefined)).toBe(true);
     expect(contexts[0].slot.previousPosition).toBeUndefined();
     expect(contexts.slice(1).map(context => context.slot.previousPosition)).toEqual(phones.slice(0, -1).map(phone => phone.segment));
-    expect(() => verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig)).not.toThrow();
+    expect(() => verifyBaseSpellingEvidence(word.trace!.baseSpelling!, legacyEnglishConfig)).not.toThrow();
   });
 
   it("keeps trace on/off output and stage draws equal with active policy", () => {
     for (let seed = 129; seed < 129 + 200; seed++) {
       const options = { seed, morphology: seed % 2 === 0 };
       const [traced] = expectSameWordsAndDraws(() => generateWord({ ...options, trace: true }), () => generateWord(options), `seed ${seed}`);
-      verifyBaseSpellingEvidence(traced.trace!.baseSpelling!, englishConfig);
+      verifyBaseSpellingEvidence(traced.trace!.baseSpelling!, legacyEnglishConfig);
     }
   });
 });
@@ -397,8 +398,8 @@ describe("realized doubling readings", () => {
     ];
     const chosen = units.map(unit => glyph(unit.sound, unit.form));
     const graphemes = [...chosen, hardC()];
-    const config: LanguageConfig = { ...englishConfig, graphemes, ...buildGraphemeMaps(graphemes),
-      doubling: { ...englishConfig.doubling!, probability: 100, suppressBeforeTense: false },
+    const config: LanguageConfig = { ...legacyEnglishConfig, graphemes, ...buildGraphemeMaps(graphemes),
+      doubling: { ...legacyEnglishConfig.doubling!, probability: 100, suppressBeforeTense: false },
       writtenFormConstraints: { policy: "preserve-phones", maxConsonantLetters: 2 } };
     const phones = units.map((unit, id) => ({ id, part: "root" as const, syllableIndex: unit.part, segment: unit.position,
       segmentIndex: 0, soundAtSpelling: unit.sound, boundary: { phoneme: structuredClone(phone(unit.sound)), stress: "ˈ" as const } }));

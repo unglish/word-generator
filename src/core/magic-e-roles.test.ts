@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, createSeededRng, generateWord } from "../index.js";
-import { englishConfig } from "../config/english.js";
+import { createGenerator, createSeededRng } from "../index.js";
+
 import type { SpellingRule } from "../config/language.js";
 import type { Word } from "../types.js";
 import type { BaseSpellingTrace, SpellingCell } from "./base-spelling.js";
+import { generateWord, legacyEnglishConfig } from "../test-support/legacy-english.js";
 
 // The magic-e spelling rule turns a split vowel digraph into vowel + consonant
 // + e (tiem → time, tyep → type). Letters alone cannot tell the vowel y of
@@ -73,7 +74,7 @@ describe("magic-e letter roles", () => {
   });
 
   it("rejects letter roles outside syllable scope or on a missing capture group", () => {
-    const withRule = (rule: SpellingRule) => () => createGenerator({ ...englishConfig, spellingRules: [rule] });
+    const withRule = (rule: SpellingRule) => () => createGenerator({ ...legacyEnglishConfig, spellingRules: [rule] });
     const rule: SpellingRule = {
       name: "test", pattern: "(a)(e)", replacement: "$1", scope: "syllable", letterRoles: [{ group: 1, segment: "nucleus" }],
     };
@@ -84,7 +85,7 @@ describe("magic-e letter roles", () => {
 
   it("rejects a role-constrained pattern whose groups do not spell the whole match", () => {
     const generator = createGenerator({
-      ...englishConfig,
+      ...legacyEnglishConfig,
       spellingRules: [{ name: "gapped", pattern: "(e)[a-z]", replacement: "$1", scope: "syllable", letterRoles: [{ group: 1, segment: "nucleus" }] }],
     });
     expect(() => { for (let seed = 0; seed < 50; seed++) generator.generateWord({ seed, morphology: false }); })

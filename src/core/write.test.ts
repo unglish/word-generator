@@ -16,9 +16,10 @@ import {
   normalizeGraphemeCondition,
 } from "./write";
 import { validateJunction } from "./junction";
-import { generateWord, createGenerator } from "./generate";
-import { englishConfig } from "../config/english";
+import { createGenerator } from "./generate";
+
 import { GraphemeCondition, Phoneme } from "../types";
+import { generateWord, generateWords, legacyEnglishConfig } from "../test-support/legacy-english.js";
 
 // ---------------------------------------------------------------------------
 // tokenizeGraphemes
@@ -335,7 +336,7 @@ describe("validateJunction", () => {
 
   for (const tc of cases) {
     it(tc.name, () => {
-      expect(validateJunction(tc.coda, tc.onset, englishConfig)).toBe(
+      expect(validateJunction(tc.coda, tc.onset, legacyEnglishConfig)).toBe(
         tc.expected,
       );
     });
@@ -357,7 +358,7 @@ describe("repairJunctions (feature-based)", () => {
     ];
     const clean = ["an", "fe"];
     const hyph = ["an", "&shy;", "fe"];
-    repairJunctions(clean, hyph, boundaries, englishConfig);
+    repairJunctions(clean, hyph, boundaries, legacyEnglishConfig);
     expect(clean.join("")).toBe("anfe");
   });
 
@@ -370,7 +371,7 @@ describe("repairJunctions (feature-based)", () => {
     ];
     const clean = ["art", "de"];
     const hyph = ["art", "&shy;", "de"];
-    repairJunctions(clean, hyph, boundaries, englishConfig);
+    repairJunctions(clean, hyph, boundaries, legacyEnglishConfig);
     expect(clean[0]).toBe("ar");
   });
 
@@ -383,7 +384,7 @@ describe("repairJunctions (feature-based)", () => {
     ];
     const clean = ["a", "ter"];
     const hyph = ["a", "&shy;", "ter"];
-    repairJunctions(clean, hyph, boundaries, englishConfig);
+    repairJunctions(clean, hyph, boundaries, legacyEnglishConfig);
     expect(clean.join("")).toBe("ater");
   });
 
@@ -397,7 +398,7 @@ describe("repairJunctions (feature-based)", () => {
     ];
     const clean = ["ridd", "kerng"];
     const hyph = ["ridd", "&shy;", "kerng"];
-    repairJunctions(clean, hyph, boundaries, englishConfig);
+    repairJunctions(clean, hyph, boundaries, legacyEnglishConfig);
     // Both d's should be stripped across multiple passes
     expect(clean[0]).toBe("ri");
     expect(clean.join("")).toBe("rikerng");
@@ -520,9 +521,9 @@ describe("repairVowelLetters", () => {
 
 describe("consonant pileup integration", () => {
   const legacyGenerator = createGenerator({
-    ...englishConfig,
+    ...legacyEnglishConfig,
     writtenFormConstraints: {
-      ...englishConfig.writtenFormConstraints,
+      ...legacyEnglishConfig.writtenFormConstraints,
       policy: undefined,
     },
   });
@@ -621,9 +622,9 @@ describe("consonant pileup integration", () => {
 
   it("with max=3, generates 10k words with no 4+ consonant grapheme runs", () => {
     const customConfig = {
-      ...englishConfig,
+      ...legacyEnglishConfig,
       writtenFormConstraints: {
-        ...englishConfig.writtenFormConstraints,
+        ...legacyEnglishConfig.writtenFormConstraints,
         policy: undefined,
         maxConsonantGraphemes: 3,
       },
@@ -805,7 +806,7 @@ describe("normalizeGraphemeCondition", () => {
 describe("grapheme condition alias wiring", () => {
   it("fails fast when a grapheme references an unknown alias", () => {
     const brokenConfig = {
-      ...englishConfig,
+      ...legacyEnglishConfig,
       graphemeConditionAliases: undefined,
     };
     expect(() => createGenerator(brokenConfig)).toThrow(
@@ -870,8 +871,6 @@ describe("monosyllable position weight selection", () => {
 // ---------------------------------------------------------------------------
 // Syllable-based position filtering integration
 // ---------------------------------------------------------------------------
-
-import { generateWords } from "./generate";
 
 describe("syllable-based position filtering", () => {
   it("\"igh\" only appears in the final syllable (10k words)", () => {
@@ -1360,7 +1359,7 @@ describe("appendSilentE", () => {
 
 describe("silent-e integration", () => {
   it("produces some silent-e words in 10k generated words", () => {
-    const gen = createGenerator(englishConfig);
+    const gen = createGenerator(legacyEnglishConfig);
     // Pattern: word ends in consonant + 'e', with a single vowel letter before the consonant
     // e.g., "...aCe" where C is a consonant
     const silentEPattern = /[aeiou][bcdfghjklmnpqrstvwxyz]e$/;
@@ -1412,7 +1411,7 @@ describe("silent-e integration", () => {
   // -----------------------------------------------------------------------
 
   it("produces \"ck\" (not \"kk\") when k doubles after lax vowel", () => {
-    const gen = createGenerator(englishConfig);
+    const gen = createGenerator(legacyEnglishConfig);
     let ckCount = 0;
     let kkCount = 0;
     const total = 10000;
@@ -1432,14 +1431,14 @@ describe("silent-e integration", () => {
   });
 
   it("configures zero unstressed doubling probability", () => {
-    expect(englishConfig.doubling?.unstressedModifier).toBe(0);
+    expect(legacyEnglishConfig.doubling?.unstressedModifier).toBe(0);
   });
 
   it("never doubles b, d, g word-finally via doubling system", () => {
     // Note: a few "gg" endings may appear from the dʒ→"gg" grapheme (not from doubling).
     // We check that b and d never produce doubled forms word-finally,
     // and that gg is very rare (only from the grapheme, not doubling).
-    const gen = createGenerator(englishConfig);
+    const gen = createGenerator(legacyEnglishConfig);
     let finalBB = 0;
     let finalDD = 0;
     let finalGG = 0;
@@ -1462,7 +1461,7 @@ describe("silent-e integration", () => {
   });
 
   it("ck counts toward maxPerWord doubling limit", () => {
-    const gen = createGenerator(englishConfig);
+    const gen = createGenerator(legacyEnglishConfig);
     let violations = 0;
     const total = 10000;
     const doublePattern = /([bcdfglmnprst])\1/;
@@ -1482,7 +1481,7 @@ describe("silent-e integration", () => {
   });
 
   it("very few words end in bare \"v\" in 10k generated words", () => {
-    const gen = createGenerator(englishConfig);
+    const gen = createGenerator(legacyEnglishConfig);
     let bareV = 0;
     let totalEndingV = 0;
     const total = 10000;
@@ -1504,7 +1503,7 @@ describe("silent-e integration", () => {
 
 describe("nucleus-ends-consonant-letter doubling suppression", () => {
   it("does not produce doubled consonants after rhotic vowel graphemes (er/or/ur + ss/ll/ff)", () => {
-    const gen = createGenerator(englishConfig);
+    const gen = createGenerator(legacyEnglishConfig);
     let violations = 0;
     const total = 10000;
     const rhoticDoubled = /[rlnm](ss|ll|ff|tt|pp|bb)/;
@@ -1527,7 +1526,7 @@ describe("nucleus-ends-consonant-letter doubling suppression", () => {
   });
 
   it("still produces doubled consonants after regular vowel graphemes (a/e/i/o/u)", () => {
-    const gen = createGenerator(englishConfig);
+    const gen = createGenerator(legacyEnglishConfig);
     let doubled = 0;
     const total = 10000;
     const vowelDoubled = /[aeiouy](ss|ll|ff|tt|pp|bb|dd|gg|mm|nn|rr|zz)/;

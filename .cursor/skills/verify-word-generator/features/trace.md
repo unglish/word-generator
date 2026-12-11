@@ -10,7 +10,7 @@ A caller can replay a word with diagnostics and follow a spelling choice through
 
 ## How to get to it (user POV)
 
-Call `generateWord` with a seed, two root syllables, and morphology disabled. Repeat the request with `trace: true`.
+Create a generator from `{ ...englishConfig, writer: "legacy" }` and call its `generateWord` with a seed, two root syllables, and morphology disabled. Repeat the request with `trace: true`. English's own writer, the fitted pair trigram, makes no spelling repairs, so the probe names `legacy`.
 
 ## Driving it with Node
 

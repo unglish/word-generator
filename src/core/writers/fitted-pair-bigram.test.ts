@@ -1,8 +1,7 @@
 /**
  * The pair bigram writer (#604 W4): it runs through the public generator under
  * its own config, keeps the seam's contract, and draws whole spellings at the
- * model's probabilities. English's default writer stays `legacy`;
- * `golden-output.test.ts` keeps its output byte-identical.
+ * model's probabilities. English's writer is the pair trigram.
  */
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig } from "../../index.js";
@@ -17,12 +16,8 @@ import {
 import { fittedPairBigramConfigFromLanguage } from "./language-adapters.js";
 import { createWriterFromLanguage, DEFAULT_WRITER_ID, writeRoot, type Writer } from "./registry.js";
 
-/** The writer's config: English with this writer, and no pipeline stage that respells what it wrote. */
-const doubling = { ...englishConfig.doubling! };
-delete doubling.medialOnset;
-const bigramConfig: LanguageConfig = {
-  ...englishConfig, writer: FITTED_PAIR_BIGRAM_WRITER_ID, gapSpellings: [], doubling,
-};
+/** The writer's config: English with this writer. English has no pipeline stage that respells what it wrote. */
+const bigramConfig: LanguageConfig = { ...englishConfig, writer: FITTED_PAIR_BIGRAM_WRITER_ID };
 const generator = createGenerator(bigramConfig);
 const writer = createWriterFromLanguage(bigramConfig);
 
@@ -53,8 +48,8 @@ function expectShare(observed: number | undefined, expected: number, draws: numb
 }
 
 describe("pair bigram writer (#604 W4)", () => {
-  it("is registered but never the default", () => {
-    expect(englishConfig.writer).toBe(DEFAULT_WRITER_ID);
+  it("is registered but never a default", () => {
+    expect(englishConfig.writer).not.toBe(FITTED_PAIR_BIGRAM_WRITER_ID);
     expect(DEFAULT_WRITER_ID).not.toBe(FITTED_PAIR_BIGRAM_WRITER_ID);
     expect(generator.generateWord({ seed: 604_401, trace: true }).trace?.writer).toBe(FITTED_PAIR_BIGRAM_WRITER_ID);
   });

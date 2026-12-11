@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { generateWord, generateWords } from "../index.js";
+
 import type { Word } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
 import { nucleusSlots } from "../test-support/syllable-shape.js";
+import { generateWord, generateWords, legacyGenerator } from "../test-support/legacy-english.js";
 
 // Issue #472: English writes /aɪ/ as "ie" only after a consonant (pie, tried).
 // An onsetless "ie" started words with "ie" (iesitur, iekay, ielemed). Its
@@ -17,7 +18,7 @@ describe("/aɪ/ ie needs an onset (#472)", () => {
   it("filters ie out of an onsetless initial /aɪ/, and traced output matches untraced", () => {
     const { word, options } = findExample(
       (w) => initialOnsetless(w).some((s) => s.nucleus.candidates.includes("ie")),
-      { property: "an onsetless root-initial /aɪ/", limit: 2_000, firstSeed: 2_000_000 },
+      { generator: legacyGenerator, property: "an onsetless root-initial /aɪ/", limit: 2_000, firstSeed: 2_000_000 },
     );
     for (const { nucleus } of initialOnsetless(word)) {
       expect(nucleus.afterCondition, word.written.clean).not.toContain("ie");
@@ -32,7 +33,7 @@ describe("/aɪ/ ie needs an onset (#472)", () => {
     const onsetBeforeL = (w: Word) => nucleusSlots(w, "aɪ").filter((s) =>
       s.onsetLength > 0 && s.nucleus.candidates.includes("is")
       && w.trace!.graphemeSelections[s.nucleus.index + 1]?.phoneme === "l");
-    const { word } = findExample((w) => onsetBeforeL(w).length > 0, {
+    const { word } = findExample((w) => onsetBeforeL(w).length > 0, { generator: legacyGenerator,
       property: "an /aɪ/ after an onset and before /l/",
       limit: 5_000,
       firstSeed: 2_000_000,

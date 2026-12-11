@@ -140,13 +140,16 @@ function inspectSpellingAndAspiration({ repairs, structural }) {
 async function trace() {
   const settings = { syllableCount: 2, morphology: false };
   const traceSettings = [false, true];
-  reportInputs({ options: settings, trace: traceSettings, seedRange });
-  const { generateWord } = await import(packageName);
+  // English's fitted writer makes no spelling repairs, so the probe names `legacy`.
+  const writer = "legacy";
+  reportInputs({ options: settings, trace: traceSettings, writer, seedRange });
+  const { createGenerator, englishConfig } = await import(packageName);
+  const { generateWord } = createGenerator({ ...englishConfig, writer });
   const { seed, word: traced, witness } = findWitness(
     generateWord, { ...settings, trace: true }, "spelling repair with an evaluated aspiration decision", inspectSpellingAndAspiration,
   );
   const options = { ...settings, seed };
-  const inputs = { options, trace: traceSettings };
+  const inputs = { options, trace: traceSettings, writer };
   reportInputs(inputs);
   const { trace, ...word } = traced;
   const { spellingRepair, aspiration } = witness;
