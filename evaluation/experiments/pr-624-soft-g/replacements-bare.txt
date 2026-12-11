@@ -1,0 +1,57 @@
+replacements (sound, before, after):
+   dʒ g j 65
+   ʒ g s 36
+   ʒ g si 24
+   dʒ g gi 13
+   ʒ g sh 12
+   dʒ g d 7
+   ʒ g z 6
+   dʒ g dj 6
+   dʒ g ge 4
+   dʒ g dg 3
+   ʒ g ge 3
+   ʒ g ti 3
+   dʒ gg dg 2
+   dʒ gg j 2
+   dʒ gg dj 2
+   dʒ gg gi 1
+   dʒ gg ge 1
+   ʒ g zi 1
+examples:
+  ('dʒ', 'j')	1644	bovergue -> boverjue	/ˈbɑ.vɚ.dʒu/
+  ('dʒ', 'j')	4543	gegobe -> jazobe	/dʒəʒˈəʊb/
+  ('dʒ', 'j')	6675	negergas -> nejurgus	/ni:ˈdʒɚ.gəs/
+  ('ʒ', 's')	2332	kilagiregoxiff -> kilagiarsoxiff	/kʰəˈleɪ.dʒɚʒˌəʊk.səf/
+  ('ʒ', 's')	10102	pugeisha -> pusacia	/ˈpʰuʒ.eɪ.ʃə/
+  ('ʒ', 's')	19953	negawl -> neisol	/nəʒˈɔl/
+  ('ʒ', 'si')	4349	antoregate -> antersiate	/æn.tɚʒˈeɪt/
+  ('ʒ', 'si')	14264	unifegala -> unifesiola	/əˈnaɪ.fɪʒ.ə.lə/
+  ('ʒ', 'si')	19675	egitoregoral -> egitursioral	/ɪˈdʒɪ.tɚʒˌɔ.rəl/
+  ('dʒ', 'gi')	17994	distega -> distigia	/ˈdɪ.stə.dʒə/
+  ('dʒ', 'gi')	23473	breventego -> breventigio	/ˈbrɛˌvɛn.tʰə.dʒəʊ/
+  ('dʒ', 'gi')	59435	seedolega -> seedolegia	/si:.dəˈli:.dʒə/
+  ('ʒ', 'sh')	83593	dagawl -> dashawl	/ˈdeɪʒˌɔl/
+  ('ʒ', 'sh')	85976	wagmal -> washmal	/ˈwɑʒ.məl/
+  ('ʒ', 'sh')	101445	rittoregonar -> rittorshonar	/rɪ.tʰɚʒˈəʊ.nɑr/
+  ('dʒ', 'dj')	26680	epercolega -> epercoladja	/ɪˈpʰɚ.kʰə.lə.dʒə/
+  ('dʒ', 'dj')	37896	noroconologa -> noroconoladja	/nɔˈrəʊ.kə.nɑ.lə.dʒə/
+  ('dʒ', 'dj')	95387	ranotago -> ranotadjo	/ˈræˌnəʊ.tə.dʒəʊ/
+  ('dʒ', 'd')	12542	urguesia -> ardusia	/ˈɚ.dʒuʒ.ə/
+  ('dʒ', 'd')	18121	sorgush -> sordush	/sɔrˈdʒʌʃ/
+  ('dʒ', 'd')	29129	orgold -> ordold	/ˈɔr.dʒəʊld/
+  ('ʒ', 'z')	4543	gegobe -> jazobe	/dʒəʒˈəʊb/
+  ('ʒ', 'z')	7118	ephregation -> ephyrzation	/ɪˈfɚʒ.eɪ.ʃən/
+  ('ʒ', 'z')	13269	juregamma -> jourzama	/dʒɚʒˈeɪ.mə/
+  ('dʒ', 'dg')	6507	cauggue -> caudgue	/ˈkʰɑˌdʒu/
+  ('dʒ', 'dg')	33340	esiptegue -> esiptedgue	/ɪˈzɪpˌtʰɪ.dʒu/
+  ('dʒ', 'dg')	149352	keggue -> kedgue	/ˈkʰɛ.dʒu/
+  ('dʒ', 'ge')	37719	chague -> cageue	/ˌkʰeɪˈdʒu/
+  ('dʒ', 'ge')	52808	urgartild -> urgeodild	/ɚˈdʒɑ.dɪld/
+  ('dʒ', 'ge')	90593	bitmonsuggo -> bitmensageo	/ˈbaɪt.mən.sə.dʒəʊ/
+  ('ʒ', 'ge')	60660	tagubvacier -> tageubvacier	/ˈtʰɑʒ.əb.veɪ.ʃɚ/
+  ('ʒ', 'ge')	115798	weagmor -> weagemur	/ˈwi:ʒ.mɚ/
+  ('ʒ', 'ge')	130792	maguar -> magewar	/ˈmɑʒ.wɑr/
+  ('ʒ', 'ti')	161645	spegme -> spatime	/spəʒˈmeɪ/
+  ('ʒ', 'ti')	169341	dagway -> datiway	/ˈdeɪʒˌweɪ/
+  ('ʒ', 'ti')	169540	hedagark -> hedatiark	/həˈdeɪʒ.ɚk/
+  ('ʒ', 'zi')	195582	dagwirta -> daziwirta	/ˈdeɪʒˌwaɪr.tʰə/

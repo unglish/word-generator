@@ -1,0 +1,85 @@
+{
+ "words": 200000,
+ "changed": 481,
+ "sameIpa": 379,
+ "threwBefore": 0,
+ "threwAfter": 0,
+ "budgetsAll": {
+  "before": {
+   "vowelLetters": 1184,
+   "consonantLetters": 189,
+   "consonantGraphemes": 118,
+   "finalConsonantLetters": 134
+  },
+  "after": {
+   "vowelLetters": 1189,
+   "consonantLetters": 188,
+   "consonantGraphemes": 118,
+   "finalConsonantLetters": 134
+  }
+ },
+ "budgetsChanged": {
+  "before": {
+   "vowelLetters": 4,
+   "consonantLetters": 1
+  },
+  "after": {
+   "vowelLetters": 9
+  }
+ },
+ "cMisreads": {
+  "before": 0,
+  "after": 0
+ },
+ "spellingsChanged": {
+  "before": {
+   "dʒ g other": 221,
+   "dʒ gi other": 4,
+   "ʒ g other": 106,
+   "dʒ g eiy": 43,
+   "ʒ s other": 18,
+   "dʒ j other": 19,
+   "dʒ gg other": 12,
+   "ʒ si other": 8,
+   "ʒ g eiy": 4,
+   "dʒ d other": 6,
+   "ʒ z other": 1,
+   "dʒ ge end": 6,
+   "dʒ ge other": 3,
+   "ʒ sh other": 2,
+   "dʒ dg other": 1,
+   "dʒ j eiy": 5,
+   "dʒ d eiy": 2,
+   "dʒ age end": 1,
+   "dʒ dge end": 1,
+   "ʒ ge other": 1,
+   "ʒ si eiy": 1
+  },
+  "after": {
+   "dʒ g eiy": 154,
+   "dʒ j other": 77,
+   "dʒ gi other": 29,
+   "ʒ s other": 56,
+   "ʒ si other": 38,
+   "dʒ d other": 18,
+   "dʒ j eiy": 10,
+   "ʒ z other": 6,
+   "dʒ dg other": 12,
+   "dʒ ge other": 11,
+   "ʒ s eiy": 2,
+   "dʒ dj other": 15,
+   "dʒ gg eiy": 3,
+   "dʒ d eiy": 1,
+   "ʒ ssi eiy": 1,
+   "dʒ ge end": 7,
+   "ʒ ge other": 5,
+   "ʒ ti other": 4,
+   "ʒ g eiy": 5,
+   "ʒ sh other": 11,
+   "dʒ dg eiy": 1,
+   "dʒ dge other": 2,
+   "ʒ sh eiy": 1,
+   "ʒ zi other": 1
+  }
+ }
+}
