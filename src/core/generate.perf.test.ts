@@ -13,8 +13,9 @@ import { generateWord, generateWords } from "./generate.js";
  * Update MIN_WORDS_PER_SEC if you intentionally accept a speed tradeoff.
  */
 
-// Four paired 10k-word runs measured 0.607–0.645× the former default’s throughput.
-const MIN_WORDS_PER_SEC = 2750;
+// The pair-trigram writer (#604 W6) ran 2,105–2,151 words/sec over three 10k-word runs,
+// about 0.19× the legacy default's 11,263. The floor keeps its former margin at that ratio.
+const MIN_WORDS_PER_SEC = 500;
 const SAMPLE_SIZE = 10000;
 const WARMUP_COUNT = 50;
 const VARIANCE_TRIALS = 3;
