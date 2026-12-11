@@ -1,0 +1,10 @@
+-ary with EH2: syllables between primary and the secondary suffix vowel
+  distance 1: 2  primary, rosemary
+  distance 2: 99  adversary, ancillary, apothecary, arbitrary, aviary, beneficiary
+  distance 3: 2  disciplinary, interdisciplinary
+-ory with AO2: syllables between primary and the secondary suffix vowel
+  distance 2: 49  accusatory, admonitory, allegory, auditory, category, celebratory
+  distance 3: 13  aleatory, ambulatory, anticipatory, circulatory, conciliatory, congratulatory
+  distance 5: 1  nondiscriminatory
+-ery with EH2: syllables between primary and the secondary suffix vowel
+  distance 2: 6  cemetery, confectionery, dysentery, monastery, savagery, stationery

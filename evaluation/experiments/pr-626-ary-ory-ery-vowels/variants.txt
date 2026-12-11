@@ -1,0 +1,18 @@
+P: secondary + attract-preceding (this branch) 
+  -ary d1 ˌɛ: 234
+  -ory d1 ˌɔ: 105
+Q: secondary + stressEffect none 
+  -ary d1 ˌɛ: 91
+  -ary d2 ˌɛ: 113
+  -ary d3 ˌɛ: 20
+  -ary d4 ˌɛ: 8
+  -ary d5 ˌɛ: 1
+  -ary d6 ˌɛ: 1
+  -ory d1 ˌɔ: 42
+  -ory d2 ˌɔ: 54
+  -ory d3 ˌɔ: 4
+  -ory d4 ˌɔ: 4
+  -ory d5 ˌɔ: 1
+R: /ɚ.i:/ + attract-preceding 
+  -ary d1 .ɚ: 234
+  -ory d1 .ɚ: 105

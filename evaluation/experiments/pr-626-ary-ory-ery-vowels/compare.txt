@@ -1,0 +1,44 @@
+seeds: 200000
+words whose spelling changed: 0
+words whose pronunciation changed: 360
+words changed at all: 360; by suffix: {'ary': 234, 'ery': 21, 'ory': 105}
+changed words without -ary/-ory/-ery: 0 []
+
+-ary: 234 words before, 234 after
+  ˌɛr.i:       before    0  after  234
+  .ɪr.i:       before  169  after    0
+  .ɛr.i:       before   65  after    0
+  distance from primary to suffix syllable (after): {1: 234}
+
+-ory: 105 words before, 105 after
+  .ɔr.i:       before  105  after    0
+  ˌɔr.i:       before    0  after  105
+  distance from primary to suffix syllable (after): {1: 105}
+
+-ery: 21 words before, 21 after
+  .ɚ.i:        before    0  after   21
+  .ɪr.i:       before   14  after    0
+  .ɛr.i:       before    7  after    0
+  distance from primary to suffix syllable (after): {2: 12, 1: 8, 4: 1}
+
+Examples (seed, before -> after):
+   10399  souronary          /ˌsɔˈrəʊn.ɪr.i:/  ->  souronary          /ˌsɔˈrəʊnˌɛr.i:/
+   43529  balpsary           /ˈbælps.ɛr.i:/  ->  balpsary           /ˈbælpsˌɛr.i:/
+   70681  othacierary        /ʌˌðeɪˈʃɚ.ɪr.i:/  ->  othacierary        /ʌˌðeɪˈʃɚˌɛr.i:/
+   90670  skassary           /ˈskæs.ɪr.i:/  ->  skassary           /ˈskæsˌɛr.i:/
+  120651  toolersary         /ˌtʰuˈlɚz.ɪr.i:/  ->  toolersary         /ˌtʰuˈlɚzˌɛr.i:/
+  125478  sadderary          /ˌsæˈdɚ.ɛr.i:/  ->  sadderary          /ˌsæˈdɚˌɛr.i:/
+  135056  sasayary           /ˌsæˈzeɪ.ɪr.i:/  ->  sasayary           /ˌsæˈzeɪˌɛr.i:/
+  154561  itizmisary         /ɪˌtʰi:ʒˈmaɪz.ɪr.i:/  ->  itizmisary         /ɪˌtʰi:ʒˈmaɪzˌɛr.i:/
+  195267  plizichary         /ˌpʰlaɪˈzi:tʃ.ɛr.i:/  ->  plizichary         /ˌpʰlaɪˈzi:tʃˌɛr.i:/
+   14088  snarbory           /ˈsnɑrb.ɔr.i:/  ->  snarbory           /ˈsnɑrbˌɔr.i:/
+   61289  fathernory         /ˌfæˈðɚn.ɔr.i:/  ->  fathernory         /ˌfæˈðɚnˌɔr.i:/
+  110092  strinkory          /ˈstrɪŋk.ɔr.i:/  ->  strinkory          /ˈstrɪŋkˌɔr.i:/
+  144052  pactory            /ˈpʰækt.ɔr.i:/  ->  pactory            /ˈpʰæktˌɔr.i:/
+  154991  ambosory           /ˌeɪmˈbəʊz.ɔr.i:/  ->  ambosory           /ˌeɪmˈbəʊzˌɔr.i:/
+  158076  knockory           /ˈnɑk.ɔr.i:/  ->  knockory           /ˈnɑkˌɔr.i:/
+   41805  schostidery        /ˈskɑˌstɪd.ɪr.i:/  ->  schostidery        /ˈskɑˌstɪd.ɚ.i:/
+   59460  dishympaxitorsery  /ˌdɪsˈhɪm.pʰæg.zə.tɚz.ɛr.i:/  ->  dishympaxitorsery  /ˌdɪsˈhɪm.pʰæg.zə.tɚz.ɚ.i:/
+  129645  madornery          /ˈmæ.dɚn.ɪr.i:/  ->  madornery          /ˈmæ.dɚn.ɚ.i:/
+  146464  dosomelienery      /dəʊʒˈʌmˌli:n.ɛr.i:/  ->  dosomelienery      /dəʊʒˈʌmˌli:n.ɚ.i:/
+  163758  eschaery           /ˈɛ.ʃə.ɪr.i:/  ->  eschaery           /ˈɛ.ʃə.ɚ.i:/

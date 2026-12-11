@@ -1,0 +1,25 @@
+-ary: 155 words
+  EH2 R IY0         102  65.8%  adversary, ancillary, apothecary, arbitrary, aviary, beneficiary
+  ER0 IY0            31  20.0%  alimentary, anniversary, auxiliary, binary, boundary, burglary
+  IH1 R IY0           5   3.2%  bleary, deary, dreary, teary, weary
+  EH0 R IY0           5   3.2%  contrary, incendiary, intermediary, precautionary, voluntary
+  other-final         4   2.6%  
+  EH1 R IY0           3   1.9%  canary, scary, unwary
+  other:T R IY0       2   1.3%  complementary, elementary
+  AA1 R IY0           1   0.6%  chary
+-ery: 105 words
+  ER0 IY0            90  85.7%  adultery, archery, artery, artillery, bakery, battery
+  EH2 R IY0           6   5.7%  cemetery, confectionery, dysentery, monastery, savagery, stationery
+  IH1 R IY0           3   2.9%  beery, cheery, leery
+  other:V R IY0       2   1.9%  recovery, rediscovery
+  other:T R IY0       1   1.0%  baptistery
+  other:JH R IY0      1   1.0%  imagery
+  other:IY1 R IY0     1   1.0%  query
+  other-final         1   1.0%  
+-ory: 100 words
+  AO2 R IY0          63  63.0%  accusatory, admonitory, aleatory, allegory, ambulatory, anticipatory
+  ER0 IY0            31  31.0%  accessory, advisory, armory, compulsory, contradictory, cursory
+  AO1 R IY0           3   3.0%  glory, inventory, story
+  AO0 R IY0           1   1.0%  conservatory
+  other:T R IY0       1   1.0%  satisfactory
+  IH1 R IY0           1   1.0%  theory
