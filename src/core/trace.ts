@@ -293,6 +293,14 @@ export interface VowelHiatusFallbackTrace {
   rightSyllableIndex: number;
 }
 
+/** No fallback bridge survives the root repairs at this boundary, so the root keeps its hiatus. */
+export interface VowelHiatusKeptTrace {
+  event: "vowelHiatusKept";
+  leftNucleus: string[];
+  leftSyllableIndex: number;
+  rightSyllableIndex: number;
+}
+
 export interface MorphPrefixHiatusFallbackTrace {
   event: "morphPrefixHiatusFallback";
   inserted: string;
@@ -363,6 +371,7 @@ export type StructuralTrace =
   | NasalStopExtensionTrace
   | CodaExtensionRejectedTrace
   | VowelHiatusFallbackTrace
+  | VowelHiatusKeptTrace
   | MorphPrefixHiatusFallbackTrace
   | MorphSuffixHiatusFallbackTrace
   | MorphHiatusDecisionTrace
