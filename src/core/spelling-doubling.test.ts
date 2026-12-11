@@ -14,7 +14,8 @@ function slot(sound: string, form: string, extra: Partial<DoublingSlot> = {}): D
     isLastPhoneme: true, isEndOfWord: true, isMonosyllabic: true, nextIsConsonant: false, ...extra };
 }
 function glyph(sound: string, form: string): Grapheme {
-  return { phoneme: sound, form, frequency: 1, reading: { kind: "following-letter", forbid: ["e", "i", "y"] } };
+  return { phoneme: sound, form, frequency: 1, startWord: 1, midWord: 1, endWord: 1,
+    reading: { kind: "following-letter", forbid: ["e", "i", "y"] } };
 }
 
 describe("sound-specific doubling support", () => {
@@ -154,7 +155,7 @@ it("applies sound-specific direct-form quota preferences in the shared resolver"
     const resolve = createGraphemeResolver({ ...englishConfig, doubling: config, graphemes, ...buildGraphemeMaps(graphemes) });
     const pool = resolve({ phoneme: slot(sound, "c").phoneme, index: 1, total: 2,
       position: "coda", syllableIndex: 0, syllableCount: 1, onsetLength: 0, nucleusLength: 1, codaLength: 1, isCluster: false },
-    { previousForm: "a", doublingCount: 1 });
+    { previousForm: "a", doublingCount: 1, nucleusForm: "a", previousNucleusForm: "" });
     expect(pool.weights.map(([g]) => g.form)).toEqual(sound === "k" ? ["c"] : ["ck", "c"]);
   }
 });

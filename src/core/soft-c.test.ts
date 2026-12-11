@@ -91,14 +91,14 @@ describe("soft c and sc before written vowels (#495)", () => {
     };
     const search = { limit: 300, generator, options: { morphology: false } as const };
 
-    const blocked = findExample(word => sites(word).some(site => raisesBudget(word, site)), { generator: legacyGenerator,
+    const blocked = findExample(word => sites(word).some(site => raisesBudget(word, site)), {
       ...search, property: "a k before a vowel letter whose e respelling would exceed a budget",
     });
     const blockedSite = sites(blocked.word).find(site => raisesBudget(blocked.word, site))!;
     expect(blockedSite.text).toBe("k");
     expect(blockedSite.selection.letterRespelled).toBeUndefined();
 
-    const fits = findExample(word => sites(word).some(site => !exceededWith(word, site, "e").length), { generator: legacyGenerator,
+    const fits = findExample(word => sites(word).some(site => !exceededWith(word, site, "e").length), {
       ...search, property: "a k before a vowel letter whose e respelling fits every budget",
     });
     const fitSite = sites(fits.word).find(site => !exceededWith(fits.word, site, "e").length)!;

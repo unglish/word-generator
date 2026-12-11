@@ -55,6 +55,7 @@ describe("common-word-coverage-core", () => {
       uniqueGeneratedCount: null,
       stopReason: "max-count-reached",
       gapSpellingCatalog: GAP_SPELLING_CATALOG,
+      traceMissDiagnostics: undefined,
       config: {
         seed: 1,
         minCount: 10,
@@ -115,6 +116,7 @@ describe("common-word-coverage-core", () => {
         uniqueGeneratedCount: run.uniqueGeneratedCount,
         stopReason: run.stopReason,
         gapSpellingCatalog: GAP_SPELLING_CATALOG,
+        traceMissDiagnostics: undefined,
         config: {
           seed: 85,
           minCount: 200,

@@ -228,6 +228,9 @@ describe("LanguageConfig", () => {
         placeOfArticulation: "alveolar",
         voiced: true,
         tense: true,
+        startWord: 1,
+        midWord: 1,
+        endWord: 1,
       };
       const hierarchy = {
         mannerOfArticulation: { stop: 7 },
@@ -328,11 +331,11 @@ describe("LanguageConfig", () => {
 
   describe("stress", () => {
     it("should use ot strategy", () => {
-      expect(englishConfig.pronunciation.stress.primary.type).toBe("ot");
-      expect(englishConfig.pronunciation.stress.primary.otConfig).toBeDefined();
-      expect(
-        englishConfig.pronunciation.stress.primary.otConfig!.constraints.length,
-      ).toBeGreaterThan(0);
+      const primary = englishConfig.pronunciation.stress.primary;
+      expect(primary.type).toBe("ot");
+      if (primary.type !== "ot") throw new Error("English primary stress is not OT");
+      expect(primary.otConfig).toBeDefined();
+      expect(primary.otConfig!.constraints.length).toBeGreaterThan(0);
     });
   });
 
@@ -945,7 +948,7 @@ describe("validateConfig", () => {
   });
 
   it("should throw when aspiration target selector sounds is empty", () => {
-    const bad = {
+    const bad: LanguageConfig = {
       ...englishConfig,
       pronunciation: {
         ...englishConfig.pronunciation,
@@ -961,7 +964,7 @@ describe("validateConfig", () => {
   });
 
   it("should throw when aspiration target selector uses an unknown onset", () => {
-    const bad = {
+    const bad: LanguageConfig = {
       ...englishConfig,
       pronunciation: {
         ...englishConfig.pronunciation,
@@ -977,7 +980,7 @@ describe("validateConfig", () => {
   });
 
   it("should throw when aspiration target selector uses an unknown nucleus", () => {
-    const bad = {
+    const bad: LanguageConfig = {
       ...englishConfig,
       pronunciation: {
         ...englishConfig.pronunciation,
@@ -1069,7 +1072,7 @@ describe("validateConfig", () => {
   });
 
   it("should throw when a morphophonemic rule uses an unknown replacement phoneme", () => {
-    const bad = {
+    const bad: LanguageConfig = {
       ...englishConfig,
       morphology: {
         ...englishConfig.morphology!,
@@ -1098,7 +1101,7 @@ describe("validateConfig", () => {
   });
 
   it("should throw when a suffix morphophonemic rule uses following-position conditions", () => {
-    const bad = {
+    const bad: LanguageConfig = {
       ...englishConfig,
       morphology: {
         ...englishConfig.morphology!,
