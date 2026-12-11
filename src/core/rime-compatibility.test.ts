@@ -4,7 +4,7 @@ import type { LanguageConfig } from "../config/language.js";
 import type { Phoneme, Syllable, Word, WordGenerationContext } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
-import { assertRootRimeCompatibility, isNucleusCodaPairAllowed, isNucleusCompatibleWithCoda } from "./rime-compatibility.js";
+import { assertRootRimeCompatibility, buildRootRimePolicy, isNucleusCodaPairAllowed, isNucleusCompatibleWithCoda } from "./rime-compatibility.js";
 import { repairRootNuclei, repairStressedNuclei } from "./nucleus-repair.js";
 
 const phone = (sound: string): Phoneme => englishConfig.phonemes.find(p => p.sound === sound)!;
@@ -333,5 +333,34 @@ describe("English rime ban rules", () => {
       ...constraints.bannedOnsetRimeCombinations!.flatMap(rule => [...rule.onsetFinal, ...(rule.nucleus ?? []), ...(rule.coda ?? [])]),
     ];
     expect(named.filter(sound => !inventory.has(sound))).toEqual([]);
+  });
+
+  // Inside English roots /ŋ/ follows only short vowels (sing, bang, sung,
+  // song). CMU's ordinary words have one tense vowel before /ŋ/ (faring) (#463).
+  const tenseBeforeVelarNasal = ["i:", "u", "eɪ", "aɪ", "aʊ", "əʊ", "ɔɪ", "ɜ", "ʊ"];
+
+  it("bans every tense vowel and diphthong before /ŋ/ and keeps the short vowels", () => {
+    const { nucleusCoda } = buildRootRimePolicy(englishConfig.codaConstraints);
+    expect(tenseBeforeVelarNasal.filter(vowel => isNucleusCodaPairAllowed(vowel, "ŋ", nucleusCoda))).toEqual([]);
+    expect(["ɪ", "ɛ", "æ", "ʌ", "ɑ", "ɔ", "ə"].filter(vowel => !isNucleusCodaPairAllowed(vowel, "ŋ", nucleusCoda))).toEqual([]);
+  });
+
+  it("generates no root syllable with a tense vowel or diphthong before /ŋ/", () => {
+    // Seeds 1878 to 10718 reach these rimes on main before #463, through stress
+    // repair and through generation.
+    const tense = new Set(tenseBeforeVelarNasal);
+    const found: string[] = [];
+    let shortBeforeVelarNasal = 0;
+    for (let seed = 0; seed < 11_000; seed++) {
+      const word = generateWord({ seed });
+      for (const { nucleus, coda } of word.lexical!.root) {
+        if (!coda.some(p => p.sound === "ŋ")) continue;
+        if (nucleus.some(p => tense.has(p.sound))) found.push(`${seed} ${word.written.clean} /${word.pronunciation}/`);
+        else shortBeforeVelarNasal++;
+      }
+    }
+    expect(found).toEqual([]);
+    // The sample still writes /ŋ/ after short vowels (sing, bang).
+    expect(shortBeforeVelarNasal).toBeGreaterThan(0);
   });
 });
