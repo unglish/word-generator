@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { generateWord, generateWords } from "../index.js";
+
 import type { Word } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
 import { hasSuffix, nucleusSlots } from "../test-support/syllable-shape.js";
+import { generateWord, generateWords, legacyGenerator } from "../test-support/legacy-english.js";
 
 // Issue #473: English writes /ɔɪ/ as "oy" at word end or before a vowel or
 // suffix (boy, royal, toys, enjoyed), and as "oi" before a consonant in the
@@ -13,7 +14,7 @@ describe("/ɔɪ/ oy open-syllable only (#473)", () => {
   it("filters oy out before a same-syllable coda, and traced output matches untraced", () => {
     const closed = (w: Word) => nucleusSlots(w, "ɔɪ").filter((s) =>
       s.codaLength > 0 && s.nucleus.candidates.includes("oy"));
-    const { word, options } = findExample((w) => closed(w).length > 0, {
+    const { word, options } = findExample((w) => closed(w).length > 0, { generator: legacyGenerator,
       property: "a closed /ɔɪ/ with oy in its candidate pool",
       limit: 2_000,
       firstSeed: 2_000_000,
@@ -49,7 +50,7 @@ describe("/ɔɪ/ oy open-syllable only (#473)", () => {
   it("filters ow out of /aʊ/ before /t/", () => {
     const beforeT = (w: Word) => w.trace!.graphemeSelections.filter((g, i, all) =>
       g.phoneme === "aʊ" && all[i + 1]?.phoneme === "t" && g.candidates.includes("ow"));
-    const { word, options } = findExample((w) => beforeT(w).length > 0, {
+    const { word, options } = findExample((w) => beforeT(w).length > 0, { generator: legacyGenerator,
       property: "an /aʊ/ before /t/ with ow in its candidate pool",
       limit: 20_000,
       firstSeed: 2_000_000,

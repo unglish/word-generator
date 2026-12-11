@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { BaseSpelling, type SpellingPhone } from "./base-spelling.js";
-import { createGenerator, englishConfig } from "../index.js";
+import { createGenerator } from "../index.js";
 import { countOwnedDoublings } from "./medial-closure-quota.js";
+import { legacyEnglishConfig } from "../test-support/legacy-english.js";
 
 function spelled(...choices: [string, string][]): BaseSpelling {
   const phones = choices.map(([sound], id): SpellingPhone => ({
@@ -30,9 +31,9 @@ describe("sound-owned medial closure quota", () => {
     { seed: 26_284, final: "tch", sound: "tʃ", word: "dickalitch" },
     { seed: 18_532, final: "dge", sound: "dʒ", word: "ickadge" },
   ])("leaves the medial slot available after a directly selected final $final", ({ seed, final, sound, word }) => {
-    const doubling = englishConfig.doubling!;
+    const doubling = legacyEnglishConfig.doubling!;
     const medialOnset = doubling.medialOnset!;
-    const profile = createGenerator({ ...englishConfig, doubling: { ...doubling, maxPerWord: 1, medialOnset: {
+    const profile = createGenerator({ ...legacyEnglishConfig, doubling: { ...doubling, maxPerWord: 1, medialOnset: {
       ...medialOnset, closureSpellings: { nucleusSpellings: medialOnset.closureSpellings!.nucleusSpellings, forms: [
         { phoneme: "k", from: ["c", "k"], probability: { two: 0, three: 0, longer: 0 }, probabilityByVowelLetters: { a: 100 } },
         { phoneme: "tʃ", from: ["ch"], probability: { two: 100, three: 100, longer: 100 } },
@@ -46,14 +47,14 @@ describe("sound-owned medial closure quota", () => {
   });
 
   it.each([0, 100])("keeps ordinary quota behavior with an unrelated closure at %i%%", chance => {
-    const doubling = englishConfig.doubling!;
+    const doubling = legacyEnglishConfig.doubling!;
     const policy = doubling.medialOnset!;
     const ordinary = { ...policy, probability: { two: 100, three: 100, longer: 100 }, closureSpellings: undefined };
     const forms = [...doubling.realizations!, { phoneme: "ʃ", from: "s", to: "st", reading: { kind: "single-phone" as const } }];
     const generators = [ordinary, { ...ordinary, closureSpellings: { nucleusSpellings: policy.nucleusSpellings,
       forms: [{ phoneme: "m", from: ["m"], to: "mn", probability: { two: chance, three: chance, longer: chance },
         beforeVowelLetters: ["e"] }],
-    } }].map(medialOnset => createGenerator({ ...englishConfig, doubling: { ...doubling, realizations: forms, medialOnset } }));
+    } }].map(medialOnset => createGenerator({ ...legacyEnglishConfig, doubling: { ...doubling, realizations: forms, medialOnset } }));
     const input = { morphology: false, syllableCount: 2, seed: 149, trace: true } as const;
     const [control, withClosure] = generators.map(generator => generator.generateWord(input));
     expect(control.written.clean).toBe("stemur");

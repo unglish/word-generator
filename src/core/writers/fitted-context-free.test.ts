@@ -1,8 +1,7 @@
 /**
  * The context-free fitted writer (#604 W4 control): it runs through the
  * public generator under its own config, keeps the seam's contract, and draws
- * letter groups at the table's rates. English's default writer stays `legacy`;
- * `golden-output.test.ts` keeps its output byte-identical.
+ * letter groups at the table's rates. English's writer is the pair trigram.
  */
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig } from "../../index.js";
@@ -15,12 +14,8 @@ import { loadFittedWriterTable } from "./fitted-writer-data.js";
 import { fittedContextFreeConfigFromLanguage } from "./language-adapters.js";
 import { createWriterFromLanguage, DEFAULT_WRITER_ID, writeRoot } from "./registry.js";
 
-/** The control's config: English with this writer, and no pipeline stage that respells what it wrote. */
-const doubling = { ...englishConfig.doubling! };
-delete doubling.medialOnset;
-const controlConfig: LanguageConfig = {
-  ...englishConfig, writer: FITTED_CONTEXT_FREE_WRITER_ID, gapSpellings: [], doubling,
-};
+/** The control's config: English with this writer. English has no pipeline stage that respells what it wrote. */
+const controlConfig: LanguageConfig = { ...englishConfig, writer: FITTED_CONTEXT_FREE_WRITER_ID };
 const control = createGenerator(controlConfig);
 const writer = createWriterFromLanguage(controlConfig);
 const table = loadFittedWriterTable();
@@ -48,8 +43,8 @@ function expectShare(observed: string[], letters: string, expected: number) {
 }
 
 describe("fitted context-free writer (#604 W4)", () => {
-  it("is registered but never the default", () => {
-    expect(englishConfig.writer).toBe(DEFAULT_WRITER_ID);
+  it("is registered but never a default", () => {
+    expect(englishConfig.writer).not.toBe(FITTED_CONTEXT_FREE_WRITER_ID);
     expect(DEFAULT_WRITER_ID).not.toBe(FITTED_CONTEXT_FREE_WRITER_ID);
     expect(control.generateWord({ seed: 604_401, trace: true }).trace?.writer).toBe(FITTED_CONTEXT_FREE_WRITER_ID);
   });

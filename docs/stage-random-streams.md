@@ -103,8 +103,9 @@ whole-word overrides matched against its realized syllables, so a different
 vowel reduction can change which override applies. The gap spelling is applied
 before the attempt is scored, so the `render_pronunciation` stream can change
 not only that word's spelling but its letter count, its score, which attempt is
-selected and with it the root. In English only the two-syllable overrides
-(*any*, *people*) can be reached this way. Affixed words render after spelling
+selected and with it the root. With `legacy`'s gap spellings
+(`legacyEnglishConfig`) only the two-syllable overrides (*any*, *people*) can be
+reached this way; since #604 W6 English has none. Affixed words render after spelling
 and selection and are not affected.
 
 Medial doubling is a second such path. It reads the word's syllables, which for
@@ -112,7 +113,8 @@ a bare word are the realized ones, since its pronunciation is already rendered,
 and for an affixed word are the ones before realization. With
 `reduceSecondaryStress: true`, a reduced vowel can therefore change whether a
 bare word's medial onset doubles. English sets it to false and reduces only lax
-vowels the doubler does not check, so English cannot reach this path.
+vowels the doubler does not check, so English cannot reach this path; since
+#604 W6 English builds no medial onset doubler either.
 
 The affix plan has its own stream because it takes a varying number of draws:
 a bare plan takes fewer than a suffixed one. Sharing `set_constraints` would let

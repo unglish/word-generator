@@ -1,18 +1,19 @@
 import assert from "node:assert/strict";
 import { describe, expect, it } from "vitest";
-import { createGenerator, createSeededRng, englishConfig, generateWord } from "../index.js";
+import { createGenerator, createSeededRng } from "../index.js";
 import type { Word } from "../types.js";
 import type { GraphemeTrace } from "./trace.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 import { findExample, searchSeeds } from "../test-support/find-example.js";
 import { boostGraphemeForms } from "../test-support/grapheme-weights.js";
 import { stageCount, withoutStage, withStageDraws } from "../test-support/stage-stream-probe.js";
+import { generateWord, legacyEnglishConfig, legacyGenerator } from "../test-support/legacy-english.js";
 
 const rule = "medialOnsetDoubling";
 
 function englishDoubling() {
-  assert.ok(englishConfig.doubling);
-  return englishConfig.doubling;
+  assert.ok(legacyEnglishConfig.doubling);
+  return legacyEnglishConfig.doubling;
 }
 
 function medialOnsetPolicy() {
@@ -21,10 +22,10 @@ function medialOnsetPolicy() {
   return policy;
 }
 
-function legacyEnglishConfig() {
+function withoutMedialOnsetConfig() {
   const doubling = { ...englishDoubling() };
   delete doubling.medialOnset;
-  return { ...englishConfig, doubling };
+  return { ...legacyEnglishConfig, doubling };
 }
 
 function hasEdit(word: Word, editRule: string): boolean {
@@ -50,10 +51,10 @@ describe("root-internal consonant doubling (#517)", () => {
       const options = { syllableCount, morphology: false } as const;
       const isDoubled = (selection: GraphemeTrace) =>
         selection.position === "onset" && selection.syllableIndex === 1 && isOrdinaryMedialDouble(selection);
-      const { seed, word } = findExample(candidate => candidate.trace!.graphemeSelections.some(isDoubled), {
+      const { seed, word } = findExample(candidate => candidate.trace!.graphemeSelections.some(isDoubled), { generator: legacyGenerator,
         property: `a doubled second-syllable onset in a ${syllableCount}-syllable root`, options, limit,
       });
-      const legacy = createGenerator(legacyEnglishConfig()).generateWord({ ...options, seed });
+      const legacy = createGenerator(withoutMedialOnsetConfig()).generateWord({ ...options, seed });
       const choice = word.trace!.graphemeSelections.find(isDoubled)!;
       const consonant = choice.phoneme;
 
@@ -76,7 +77,7 @@ describe("root-internal consonant doubling (#517)", () => {
       assert.ok(edit);
       expect(edit.input[0].origin).toMatchObject({ kind: "selection", unitId: unit.id });
       expect(edit.output.map(cell => cell.text)).toEqual([consonant, consonant]);
-      expect(verifyBaseSpellingEvidence(ledger, englishConfig).version).toBe(2);
+      expect(verifyBaseSpellingEvidence(ledger, legacyEnglishConfig).version).toBe(2);
       // The legacy spelling is the same word with the single onset letter.
       const written = word.written.clean;
       expect(legacy.written.clean).toBe(written.slice(0, edit.start) + written.slice(edit.start + 1));
@@ -90,7 +91,7 @@ describe("root-internal consonant doubling (#517)", () => {
   it("keeps ordinary onset letters single in four-syllable roots", () => {
     const policy = medialOnsetPolicy();
     const longerRoots = createGenerator({
-      ...englishConfig,
+      ...legacyEnglishConfig,
       doubling: { ...englishDoubling(), medialOnset: { ...policy, probability: { ...policy.probability, longer: 100 } } },
     });
     const { seed, word: doubled } = findExample(candidate => candidate.trace!.graphemeSelections.some(isOrdinaryMedialDouble), {
@@ -111,7 +112,7 @@ describe("root-internal consonant doubling (#517)", () => {
     // With a limit of two, the same root doubles the slot after the repair.
     const policy = medialOnsetPolicy();
     const doubling = { ...englishDoubling(), medialOnset: { ...policy, probability: { ...policy.probability, three: 100 } } };
-    const config = boostGraphemeForms({ ...englishConfig, doubling }, "k", ["c"], 50);
+    const config = boostGraphemeForms({ ...legacyEnglishConfig, doubling }, "k", ["c"], 50);
     const ordinaryLimit = createGenerator(config);
     const raisedLimit = createGenerator({ ...config, doubling: { ...doubling, maxPerWord: 2 } });
     const options = { syllableCount: 3, morphology: false, trace: true } as const;
@@ -138,7 +139,7 @@ describe("root-internal consonant doubling (#517)", () => {
     // onset when the guard is off.
     const policy = medialOnsetPolicy();
     const always = (suppressBeforeTense: boolean) => createGenerator({
-      ...englishConfig,
+      ...legacyEnglishConfig,
       doubling: { ...englishDoubling(), suppressBeforeTense, medialOnset: { ...policy, probability: { ...policy.probability, two: 100 } } },
     });
     const guarded = always(true), unguarded = always(false);
@@ -160,7 +161,7 @@ describe("root-internal consonant doubling (#517)", () => {
   });
 
   it("preserves lexical roots, selection and other stages' draws over a continuous stream", () => {
-    const legacy = createGenerator(legacyEnglishConfig());
+    const legacy = createGenerator(withoutMedialOnsetConfig());
     const oldRand = createSeededRng(20261124);
     const newRand = createSeededRng(20261124);
     const observed = new Set<string>();
@@ -190,7 +191,7 @@ describe("root-internal consonant doubling (#517)", () => {
   });
 
   it("preserves the version 1 certificate context for custom configs without the new policy", () => {
-    const config = legacyEnglishConfig();
+    const config = withoutMedialOnsetConfig();
     const isUnstressedMedialOnset = (entry: { slot: { position: string; syllableIndex: number }; doubling: { stress?: string } }) =>
       entry.slot.position === "onset" && entry.slot.syllableIndex > 0 && entry.doubling.stress === undefined;
     const { word } = findExample(

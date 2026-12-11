@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { englishConfig } from "../config/english.js";
-import type { Affix } from "../config/language.js";
+import { englishConfig, legacyEnglishConfig } from "../config/english.js";
+import type { Affix, LanguageConfig } from "../config/language.js";
 import type { Word } from "../types.js";
 import { createGenerator, generateWords } from "./generate.js";
+import { generateWords as generateLegacyWords } from "../test-support/legacy-english.js";
 
 const affix = (written: string, type: "prefix" | "suffix"): Affix => {
   const pool = type === "prefix" ? englishConfig.morphology!.prefixes : englishConfig.morphology!.suffixes;
   return pool.find(entry => entry.written === written)!;
 };
 
-function lexicalGenerator(options: { prefix?: string; suffix?: string; vowels?: string[] } = {}) {
-  const { prefix, suffix, vowels = ["ʌ"] } = options;
+function lexicalGenerator(options: { prefix?: string; suffix?: string; vowels?: string[]; base?: LanguageConfig } = {}) {
+  const { prefix, suffix, vowels = ["ʌ"], base = englishConfig } = options;
   const templateWeights = {
     bare: prefix || suffix ? 0 : 1,
     prefixed: prefix && !suffix ? 1 : 0,
@@ -20,7 +21,7 @@ function lexicalGenerator(options: { prefix?: string; suffix?: string; vowels?: 
   // Tiny checked-only nucleus pools need open finals; disable the English
   // open-checked ban so morphology fixtures stay focused on stress/affix behavior.
   return createGenerator({
-    ...englishConfig,
+    ...base,
     forbidOpenCheckedFinal: false,
     phonemeMaps: {
       ...englishConfig.phonemeMaps,
@@ -143,7 +144,8 @@ describe("lexical composition before surface realization", () => {
   });
 
   it("spells only a repaired root syllable with its final-word stress", () => {
-    const generator = lexicalGenerator({ suffix: "tion", vowels: ["ʌ", "ə"] });
+    // Doubling rolls are legacy's.
+    const generator = lexicalGenerator({ suffix: "tion", vowels: ["ʌ", "ə"], base: legacyEnglishConfig });
     let repairedDoublingRolls = 0;
     let unstressedDoublingSkips = 0;
     for (let seed = 0; seed < 300; seed++) {
@@ -241,8 +243,9 @@ describe("lexical composition before surface realization", () => {
   it("does not attribute an unrelated root grapheme to a morphology bridge", () => {
     const prefix = affix("re", "prefix");
     const templateWeights = { bare: 0, prefixed: 1, suffixed: 0, both: 0 };
+    // The orthography trace is legacy's.
     const generator = createGenerator({
-      ...englishConfig,
+      ...legacyEnglishConfig,
       morphology: {
         ...englishConfig.morphology!,
         // English preserves boundary vowels; opt into the custom bridge policy.
@@ -271,7 +274,7 @@ describe("lexical composition before surface realization", () => {
     expect(witnesses).toBeGreaterThan(0);
   });
 
-  it("has exactly one primary and no primary reduced vowels in a default affixed sample", { timeout: 30_000 }, () => {
+  it("has exactly one primary and no primary reduced vowels in a default affixed sample", { timeout: 60_000 }, () => {
     const words = generateWords(10_000, { seed: 908172, morphology: true, trace: true });
     let unstressedSchwas = 0;
     for (const word of words) {
@@ -282,6 +285,10 @@ describe("lexical composition before surface realization", () => {
         expect(vowel.reduced).toBeUndefined();
       }
       unstressedSchwas += word.syllables.filter(syllable => !syllable.stress && syllable.nucleus.some(vowel => vowel.sound === "ə")).length;
+    }
+    expect(unstressedSchwas).toBeGreaterThan(0);
+    // The orthography trace that links letters to hiatus bridges is legacy's.
+    for (const word of generateLegacyWords(10_000, { seed: 908172, morphology: true, trace: true })) {
       for (const unit of word.trace!.orthography!.graphemeUnits) {
         for (const link of unit.links ?? []) {
           if (link.kind !== "structural") continue;
@@ -291,7 +298,6 @@ describe("lexical composition before surface realization", () => {
         }
       }
     }
-    expect(unstressedSchwas).toBeGreaterThan(0);
   });
 });
 

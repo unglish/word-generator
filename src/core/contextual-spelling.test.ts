@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { createGenerator, createSeededRng, englishConfig } from "../index.js";
+import { createGenerator, createSeededRng } from "../index.js";
 import type { BaseSpellingTrace, SpellingPhone } from "../index.js";
+import { legacyEnglishConfig } from "../test-support/legacy-english.js";
 
 const CK_OR_K_NEIGHBOURS = new Set(["b", "d", "f", "g", "h", "m", "n", "p"]);
 const OW_NEIGHBOURS = new Set(["n", "l", "d", "z", "r"]);
@@ -30,7 +31,7 @@ describe.each([
   const realized: Realization[] = [];
 
   beforeAll(() => {
-    const { generateWord } = createGenerator({ ...englishConfig, rootEngine });
+    const { generateWord } = createGenerator({ ...legacyEnglishConfig, rootEngine });
     const rand = createSeededRng(20261123);
     for (let i = 0; i < 50_000; i++) {
       const { trace, lexical } = generateWord({ rand, trace: true });

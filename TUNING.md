@@ -451,6 +451,20 @@ plural frequency. Joint host and suffix calibration is tracked in #462.
 
 The /ə/ shift is real (+0.09 pp, about 4 SD), not seed noise. It is accepted because #523 moves total variation, the /ʃ/ floor and the #498/#503 repetition rates toward CMU, and because the schwa deficit is pre-existing (2.20 before #522) and has its own fix in #532. The new limit is the k = 3 value from the #523 run (max 2.39256 + 3 × 0.02553). Other limits are unchanged; all #523 extrema are inside them. Tighten this limit again when #532 lands.
 
+### Root schwa gap after the writer switch (#604 W6, 2026-12-10)
+
+`roots.maxAbsoluteGapPct` 0.806 → 0.903. Roots are chosen partly by written length, so making the pair trigram English's writer changes which attempt wins and with it the root sounds. Thirty paired 200,000-word streams (`npm run calibrate:phonemes -- --stage roots --count 30`), main f2149f57 against the switch:
+
+| Roots metric | Main mean (max) | Switch mean (max) | Switch SD |
+|---|---:|---:|---:|
+| Worst phoneme gap (pp) | 0.691 (0.734), /ɪ/ on 28 streams | 0.805 (0.839), /ə/ on every stream | 0.0212 |
+| /ə/ share (CMU 8.93%) | 9.56% | 9.74% | |
+| Phoneme TV (pp) | 3.833 (3.954) | 3.559 (3.682) | 0.0459 |
+| Worst over-representation (×) | 1.264, /ʃ/ | 1.144, /z/ or /ʃ/ | 0.0093 |
+| Worst under-representation, /j/ (×) | 0.461 | 0.439 (min 0.423) | 0.0078 |
+
+The /ə/ excess grows by 0.18 pp, about 8 SD. It is accepted with the writer switch because total variation and the /ʃ/ excess move toward CMU on every stream. The new limit is the k = 3 value from the switch run (max 0.83860 + 3 × 0.02124). Other limits are unchanged; all extrema of the switch run are inside them.
+
 ### Legacy threshold changes before the stage split
 
 2026-11-13: minRepresentation and maxAbsoluteGapPct loosened after forbidOpenCheckedFinal removed open-final /ɪ ɛ æ ʌ ʊ/ (issue #398); /ɪ/ under-rep and abs gap moved while TV/over-rep stayed within prior limits (5-seed recalibration).

@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { englishConfig } from "../config/english.js";
+
 import { buildGraphemeMaps } from "../elements/graphemes/index.js";
 import { createWrittenFormGenerator } from "./write.js";
 import { createGapSpellingApplicator } from "./gap-spelling.js";
 import { TraceCollector } from "./trace.js";
 import type { Grapheme, MorphologyTemplate, Phoneme, Syllable, WordGenerationContext } from "../types.js";
+import { legacyEnglishConfig } from "../test-support/legacy-english.js";
 
 function clonePhoneme(sound: string): Phoneme {
-  const phoneme = englishConfig.phonemes.find((entry) => entry.sound === sound);
+  const phoneme = legacyEnglishConfig.phonemes.find((entry) => entry.sound === sound);
   if (!phoneme) {
-    throw new Error(`Missing phoneme "${sound}" in englishConfig`);
+    throw new Error(`Missing phoneme "${sound}" in legacyEnglishConfig`);
   }
   return { ...phoneme };
 }
@@ -19,13 +20,13 @@ function cloneGrapheme(
   form: string,
   predicate?: (entry: Grapheme) => boolean,
 ): Grapheme {
-  const grapheme = englishConfig.graphemes.find((entry) =>
+  const grapheme = legacyEnglishConfig.graphemes.find((entry) =>
     entry.phoneme === phoneme
     && entry.form === form
     && (predicate ? predicate(entry) : true)
   );
   if (!grapheme) {
-    throw new Error(`Missing grapheme ${phoneme}>${form} in englishConfig`);
+    throw new Error(`Missing grapheme ${phoneme}>${form} in legacyEnglishConfig`);
   }
   return {
     ...grapheme,
@@ -35,7 +36,7 @@ function cloneGrapheme(
 
 /** Every entry for a spelling that the inventory splits by context (bare s). */
 function cloneGraphemes(phoneme: string, form: string): Grapheme[] {
-  return englishConfig.graphemes
+  return legacyEnglishConfig.graphemes
     .filter((entry) => entry.phoneme === phoneme && entry.form === form)
     .map((entry) => cloneGrapheme(phoneme, form, (candidate) => candidate === entry));
 }
@@ -50,7 +51,7 @@ function makeSyllable(onset: string[], nucleus: string[], coda: string[]): Sylla
 
 function makeScopedConfig(graphemes: Grapheme[]) {
   return {
-    ...englishConfig,
+    ...legacyEnglishConfig,
     graphemes,
     graphemeMaps: buildGraphemeMaps(graphemes).graphemeMaps,
   };

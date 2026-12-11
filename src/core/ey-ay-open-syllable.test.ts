@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { generateWord, generateWords } from "../index.js";
+
 import type { Word } from "../types.js";
 import type { GraphemeTrace } from "./trace.js";
+import { generateWord, generateWords } from "../test-support/legacy-english.js";
 
 // Issue #459: English writes /eɪ/ as ey/ay almost only in an open syllable
 // (they, grey, play) or before a suffix (plays). Same-syllable coda uses

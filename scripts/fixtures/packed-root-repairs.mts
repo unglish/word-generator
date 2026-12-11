@@ -6,8 +6,8 @@ type GenerationOptions = NonNullable<Parameters<typeof generator.generateWord>[0
 // @ts-expect-error Generation options no longer have a mode field.
 type RemovedGenerationMode = GenerationOptions["mode"];
 
-const word = generator.generateWord({ seed: 914390, morphology: false, trace: true });
-if (word.written.clean !== "enuggiroho" || word.trace?.engine !== "legacy-weighted") {
+const word = generator.generateWord({ seed: 1_032_122, morphology: false, trace: true });
+if (word.written.clean !== "ohence" || word.trace?.engine !== "legacy-weighted") {
   throw new Error("The packed generator did not retain the expected legacy /h/");
 }
 if (word.trace.stages.some(stage => stage.name === "repairHAfterBackVowel")) {

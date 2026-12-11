@@ -7,7 +7,7 @@
  * stage reads it.
  */
 import { describe, expect, it } from "vitest";
-import { createGenerator, createSeededRng, englishConfig } from "../index.js";
+import { createGenerator, createSeededRng } from "../index.js";
 import type { Word, WordGenerationOptions } from "../types.js";
 import {
   attemptStageCount, stageCount, withShiftedStage, withStageDraws, withStageRuns, type StageDraws,
@@ -15,8 +15,9 @@ import {
 import { withPhonemeWeights } from "../test-support/phoneme-weights.js";
 import { FINISHING_STAGES, followsRunOrder, stagesBefore, wordKind, type WordKind } from "../test-support/stage-run-order.js";
 import { ATTEMPT_STAGES, createWordStreams, WORD_STAGES, type Stage } from "./stage-streams.js";
+import { legacyEnglishConfig } from "../test-support/legacy-english.js";
 
-const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "joint-rime-onset" });
+const { generateWord } = createGenerator({ ...legacyEnglishConfig, rootEngine: "joint-rime-onset" });
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => 556_000 + i);
 
@@ -34,12 +35,12 @@ function generate(options: WordGenerationOptions, stage?: Stage, attempts?: (att
 // English always chooses /h/. Two equally weighted alternatives make a shifted
 // hiatus draw observable. Three vowels and no planned consonants force two rolls.
 const bridgeGenerator = createGenerator({
-  ...englishConfig,
+  ...legacyEnglishConfig,
   rootEngine: "legacy-weighted",
   phonemeLengthWeights: [[3, 1]],
   phonemeToSyllableWeights: { 3: [[3, 1]] },
   hiatusPolicy: {
-    ...englishConfig.hiatusPolicy!, planGuardProbability: 0, fallbackBridgeOnsets: [["h", 1], ["j", 1]],
+    ...legacyEnglishConfig.hiatusPolicy!, planGuardProbability: 0, fallbackBridgeOnsets: [["h", 1], ["j", 1]],
   },
 });
 
@@ -47,18 +48,18 @@ const bridgeGenerator = createGenerator({
 // and the junction is legal, so the probabilistic drop is the deciding roll.
 const one: [number, number][] = [[1, 1]];
 const boundaryGenerator = createGenerator({
-  ...withPhonemeWeights(englishConfig, phone => ({
+  ...withPhonemeWeights(legacyEnglishConfig, phone => ({
     ...phone,
     onset: phone.onset && phone.sound !== "k" ? 0 : phone.onset,
     coda: phone.coda && phone.sound !== "t" ? 0 : phone.coda,
   })),
   rootEngine: "legacy-weighted",
   rootRepetition: undefined,
-  sonorityHierarchy: { ...englishConfig.sonorityHierarchy, placeOfArticulation: {}, voicedBonus: 0, tenseBonus: 0 },
+  sonorityHierarchy: { ...legacyEnglishConfig.sonorityHierarchy, placeOfArticulation: {}, voicedBonus: 0, tenseBonus: 0 },
   phonemeLengthWeights: [[12, 1]],
   phonemeToSyllableWeights: { 12: [[4, 1]] },
   generationWeights: {
-    ...englishConfig.generationWeights,
+    ...legacyEnglishConfig.generationWeights,
     onsetLength: { monosyllabic: one, followingNucleus: one, default: one },
     codaLength: {
       monosyllabic: {}, monosyllabicDefault: one, polysyllabicNonzero: one,
@@ -219,7 +220,7 @@ describe("stage stream wiring (#556)", () => {
 
   it("draws a bare word's gap spelling choice from its spell stream", () => {
     const generator = createGenerator({
-      ...englishConfig,
+      ...legacyEnglishConfig,
       phonemeLengthWeights: [[3, 1]],
       phonemeToSyllableWeights: { 3: [[1, 1]] },
       gapSpellings: ["braw", "brau"].map(replacement => ({

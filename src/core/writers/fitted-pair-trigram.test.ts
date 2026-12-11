@@ -1,11 +1,11 @@
 /**
  * The pair trigram writer (#604 W4): it runs through the public generator
  * under its own config, keeps the seam's contract, and draws whole spellings
- * at the model's probabilities. English's default writer stays `legacy`;
- * `golden-output.test.ts` keeps its output byte-identical.
+ * at the model's probabilities. It is English's writer (#604 W6), and
+ * `golden-output.test.ts` records its output.
  */
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig } from "../../index.js";
+import { createGenerator, englishConfig, generateWord } from "../../index.js";
 import type { LanguageConfig } from "../../config/language.js";
 import type { Phoneme, Syllable, Word } from "../../types.js";
 import { findExample, searchSeeds } from "../../test-support/find-example.js";
@@ -20,12 +20,8 @@ import { FITTED_PAIR_TRIGRAM_TABLE_VERSION } from "./fitted-pair-trigram-data.js
 import { fittedPairTrigramConfigFromLanguage } from "./language-adapters.js";
 import { createWriterFromLanguage, DEFAULT_WRITER_ID, writeRoot, type Writer } from "./registry.js";
 
-/** The writer's config: English with this writer, and no pipeline stage that respells what it wrote. */
-const doubling = { ...englishConfig.doubling! };
-delete doubling.medialOnset;
-const trigramConfig: LanguageConfig = {
-  ...englishConfig, writer: FITTED_PAIR_TRIGRAM_WRITER_ID, gapSpellings: [], doubling,
-};
+/** The writer's config: English, which names this writer and has no pipeline stage that respells what it wrote. */
+const trigramConfig: LanguageConfig = englishConfig;
 const generator = createGenerator(trigramConfig);
 const writer = createWriterFromLanguage(trigramConfig);
 
@@ -147,10 +143,12 @@ function misreadGroups(word: Word): string[] {
 }
 
 describe("pair trigram writer (#604 W4)", () => {
-  it("is registered but never the default", () => {
-    expect(englishConfig.writer).toBe(DEFAULT_WRITER_ID);
+  it("is English's writer, with no gap spellings or medial onset doubler, but not the default for a config that names none", () => {
+    expect(englishConfig.writer).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
+    expect(englishConfig.gapSpellings).toEqual([]);
+    expect(englishConfig.doubling?.medialOnset).toBeUndefined();
+    expect(generateWord({ seed: 604_401, trace: true }).trace?.writer).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
     expect(DEFAULT_WRITER_ID).not.toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
-    expect(generator.generateWord({ seed: 604_401, trace: true }).trace?.writer).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
   });
 
   it("gives the same words for the same seed", () => {

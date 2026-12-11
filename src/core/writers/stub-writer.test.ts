@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../../index.js";
+import { legacyEnglishConfig } from "../../config/english.js";
 import type { Syllable } from "../../types.js";
 import { BaseSpelling, type SpellingPhone } from "../base-spelling.js";
 import { findExample } from "../../test-support/find-example.js";
@@ -93,17 +94,20 @@ registerStub(MISMATCH_WRITER_ID, (phone) => stubLetter(phone.segment), (clean) =
 // Gap spellings replace an exact bare match whatever the writer wrote, so the
 // one-letter stub's exact assertions run without them.
 const stub = createGenerator({ ...englishConfig, writer: STUB_WRITER_ID, gapSpellings: [] });
-const plain = createGenerator({ ...englishConfig, writer: PLAIN_WRITER_ID });
+// English has neither gap spellings nor the medial onset doubler (#604 W6);
+// the plain stub takes them from the legacy config, so both stages run on it.
+const plain = createGenerator({ ...legacyEnglishConfig, writer: PLAIN_WRITER_ID });
 const mismatch = createGenerator({ ...englishConfig, writer: MISMATCH_WRITER_ID, gapSpellings: [] });
 
 describe("writer seam (#604 W1)", () => {
-  it("spells English with the legacy writer by default", () => {
-    expect(englishConfig.writer).toBe(DEFAULT_WRITER_ID);
-    expect(generateWord({ seed: 604_001, trace: true }).trace?.writer).toBe("legacy");
-    const config = { ...englishConfig };
+  it("spells English with the pair trigram, and a config that names no writer with legacy", () => {
+    expect(englishConfig.writer).toBe("fitted-pair-trigram");
+    expect(generateWord({ seed: 604_001, trace: true }).trace?.writer).toBe("fitted-pair-trigram");
+    expect(DEFAULT_WRITER_ID).toBe("legacy");
+    const config = { ...legacyEnglishConfig };
     delete config.writer;
     const omitted = createGenerator(config).generateWord({ seed: 604_001, trace: true });
-    expect(omitted).toEqual(generateWord({ seed: 604_001, trace: true }));
+    expect(omitted).toEqual(createGenerator(legacyEnglishConfig).generateWord({ seed: 604_001, trace: true }));
   });
 
   it("rejects an unknown writer and lists the registered ones", () => {

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, createSeededRng, generateWords } from "../index.js";
-import { englishConfig } from "../config/english.js";
+import { createGenerator, createSeededRng } from "../index.js";
+
 import type { Word } from "../types.js";
 import type { GraphemeTrace } from "./trace.js";
+import { generateWords, legacyEnglishConfig } from "../test-support/legacy-english.js";
 
 // Issue #381: English does not write "ea" before a doubled consonant (no
 // "headd") or before another vowel letter (no "pleaed"). Examples are located
@@ -100,8 +101,8 @@ describe("ea spelling context (#381)", () => {
 
   it("is configured, not hard-coded: an empty neverDoubleAfter restores doubling after ea", () => {
     const generator = createGenerator({
-      ...englishConfig,
-      doubling: { ...englishConfig.doubling!, neverDoubleAfter: [] },
+      ...legacyEnglishConfig,
+      doubling: { ...legacyEnglishConfig.doubling!, neverDoubleAfter: [] },
     });
     const rand = createSeededRng(381);
     let doubled = 0;

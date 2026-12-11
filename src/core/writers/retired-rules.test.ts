@@ -13,23 +13,18 @@
  */
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig } from "../../index.js";
-import type { LanguageConfig } from "../../config/language.js";
+import { legacyEnglishConfig } from "../../config/english.js";
 import { configRuleNames, ENTRIES, type Entry, type Status } from "../../../evaluation/corpus/writer-rule-inventory.js";
 import { groupsRebuildLetters, rootFromWord, writerRuleMeasures } from "../../../evaluation/corpus/writer-rules.js";
 import { FITTED_PAIR_TRIGRAM_WRITER_ID } from "./fitted-pair-trigram.js";
 
-/** The trigram's config, as `fitted-pair-trigram.test.ts` builds it: no stage respells what it wrote. */
-const doubling = { ...englishConfig.doubling! };
-delete doubling.medialOnset;
-const trigramConfig: LanguageConfig = {
-  ...englishConfig, writer: FITTED_PAIR_TRIGRAM_WRITER_ID, gapSpellings: [], doubling,
-};
 
 /** Consecutive seeds no other test reads; the report's sample starts at the same seed. */
 const FIRST_SEED = 7_604_000;
 const SAMPLE_WORDS = 4_000;
 
-const generator = createGenerator(trigramConfig);
+/** English's config names the trigram, with no stage that respells what it wrote. */
+const generator = createGenerator(englishConfig);
 const words = Array.from({ length: SAMPLE_WORDS }, (_, k) => {
   const seed = FIRST_SEED + k;
   return { seed, word: generator.generateWord({ seed, trace: true }) };
@@ -53,8 +48,8 @@ function hasEvidence(entry: Entry): boolean {
 }
 
 describe("retired legacy spelling rules (#604 W5)", () => {
-  it("names every rule the English config holds", () => {
-    const missing = [...new Set(configRuleNames(englishConfig))].filter((name) => !named.has(name));
+  it("names every rule the legacy English config holds", () => {
+    const missing = [...new Set(configRuleNames(legacyEnglishConfig))].filter((name) => !named.has(name));
     expect(missing).toEqual([]);
     expect(new Set(ENTRIES.map((entry) => entry.id)).size).toBe(ENTRIES.length);
   });
@@ -64,11 +59,11 @@ describe("retired legacy spelling rules (#604 W5)", () => {
   });
 
   it("names only measures the report's registry holds, and reads every spelling rule by its own pattern", () => {
-    const registry = writerRuleMeasures(englishConfig).map((measure) => measure.id);
+    const registry = writerRuleMeasures(legacyEnglishConfig).map((measure) => measure.id);
     expect(registry.filter((id, i) => registry.indexOf(id) !== i)).toEqual([]);
     const ids = new Set(registry);
     expect(ENTRIES.flatMap((entry) => entry.measures ?? []).filter((id) => !ids.has(id))).toEqual([]);
-    const patterns = (englishConfig.spellingRules ?? []).map((rule) => `pattern:${rule.name}`);
+    const patterns = (legacyEnglishConfig.spellingRules ?? []).map((rule) => `pattern:${rule.name}`);
     expect(patterns.filter((id) => !ENTRIES.some((entry) => entry.measures?.includes(id)))).toEqual([]);
   });
 
@@ -93,7 +88,7 @@ describe("retired legacy spelling rules (#604 W5)", () => {
   });
 
   it("records the legacy speller's edits under names this table holds", () => {
-    const legacy = createGenerator(englishConfig);
+    const legacy = createGenerator(legacyEnglishConfig);
     const edits = new Set(Array.from({ length: 2_000 }, (_, k) => legacy.generateWord({ seed: FIRST_SEED + k, trace: true }))
       .flatMap((word) => [
         ...word.trace!.baseSpelling!.edits.map((edit) => edit.rule),

@@ -84,7 +84,9 @@ describe("letterLengthRelaxedAfter configuration", () => {
     }, {
       generator: baseline,
       property: "a two-letter root that passes global acceptance before attempt 5",
-      limit: 500,
+      // English's pair trigram writes two-letter monosyllables rarely: the
+      // first five of these fall between seeds 3,442 and 10,523 (#604 W6).
+      limit: 10_000,
       options: { syllableCount: 1, morphology: false },
     });
     expect(scheduled.generateWord(options)).toEqual(word);

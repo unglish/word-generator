@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, createSeededRng, generateWord } from "../../index.js";
-import { englishConfig } from "../../config/english.js";
+import { createGenerator, createSeededRng } from "../../index.js";
+
 import type { Affix, LanguageConfig } from "../../config/language.js";
 import type { Grapheme } from "../../types.js";
+import { generateWord, legacyEnglishConfig } from "../../test-support/legacy-english.js";
 
-const prefixIn = englishConfig.morphology!.prefixes.find(affix => affix.written === "in")!;
-const suffixNamed = (written: string) => englishConfig.morphology!.suffixes.find(affix => affix.written === written)!;
+const prefixIn = legacyEnglishConfig.morphology!.prefixes.find(affix => affix.written === "in")!;
+const suffixNamed = (written: string) => legacyEnglishConfig.morphology!.suffixes.find(affix => affix.written === written)!;
 
 function customAffix(type: "prefix" | "suffix", planned: string, resolved: string): Affix {
   const form = { phonemes: ["ɪ", "n"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["n"] }], syllableCount: 1 };
@@ -26,11 +27,11 @@ function fixedRoot(options: { prefix?: Affix; suffix?: Affix; onset?: string; co
   const weights = { bare: 0, prefixed: 0, suffixed: 0, both: 0, [template]: 1 };
   const target = 3;
   const config: LanguageConfig = {
-    ...englishConfig,
+    ...legacyEnglishConfig,
     phonemeMaps: {
-      onset: new Map([[onset, [englishConfig.phonemes.find(phoneme => phoneme.sound === onset)!]]]),
-      nucleus: new Map([["ɑ", [englishConfig.phonemes.find(phoneme => phoneme.sound === "ɑ")!]]]),
-      coda: new Map([[coda, [englishConfig.phonemes.find(phoneme => phoneme.sound === coda)!]]]),
+      onset: new Map([[onset, [legacyEnglishConfig.phonemes.find(phoneme => phoneme.sound === onset)!]]]),
+      nucleus: new Map([["ɑ", [legacyEnglishConfig.phonemes.find(phoneme => phoneme.sound === "ɑ")!]]]),
+      coda: new Map([[coda, [legacyEnglishConfig.phonemes.find(phoneme => phoneme.sound === coda)!]]]),
     },
     graphemes: [onsetGlyph, nucleusGlyph, codaGlyph],
     graphemeMaps: { onset: new Map([[onset, [onsetGlyph]]]), nucleus: new Map([["ɑ", [nucleusGlyph]]]), coda: new Map([[coda, [codaGlyph]]]) },
@@ -38,21 +39,21 @@ function fixedRoot(options: { prefix?: Affix; suffix?: Affix; onset?: string; co
     clusterWeights: undefined,
     clusterLimits: { maxOnset: 1, maxCoda: 1 },
     codaConstraints: { allowedFinal: [coda] },
-    syllableStructure: { ...englishConfig.syllableStructure, maxOnsetLength: 1, maxCodaLength: 1, letterLengthTargets: undefined, letterLengthRelaxedAfter: undefined },
+    syllableStructure: { ...legacyEnglishConfig.syllableStructure, maxOnsetLength: 1, maxCodaLength: 1, letterLengthTargets: undefined, letterLengthRelaxedAfter: undefined },
     phonemeLengthWeights: [[target, 1]],
     generationWeights: {
-      ...englishConfig.generationWeights,
+      ...legacyEnglishConfig.generationWeights,
       onsetLength: { monosyllabic: one, followingNucleus: one, default: one, long: one },
       codaLength: { monosyllabic: { 1: one }, monosyllabicDefault: one, polysyllabicNonzero: one, zeroWeightEndOfWord: 0, zeroWeightMidWord: 0 },
-      probability: { ...englishConfig.generationWeights.probability, finalS: 0, nasalStopExtension: 0 },
+      probability: { ...legacyEnglishConfig.generationWeights.probability, finalS: 0, nasalStopExtension: 0 },
     },
     pronunciation: {
-      ...englishConfig.pronunciation,
+      ...legacyEnglishConfig.pronunciation,
       aspiration: { enabled: false, targets: [{ segment: "onset" }], rules: [{ id: "disabled", when: {}, probability: 0 }], fallbackProbability: 0 },
       vowelReduction: { enabled: false, rules: [], reduceSecondaryStress: false },
     },
     morphology: {
-      ...englishConfig.morphology!,
+      ...legacyEnglishConfig.morphology!,
       // Constrained fixture inventories omit alternation destinations; keep legacy
       // morphophonemic application here. Cluster legality is covered separately.
       morphophonemicPolicy: { preserveClusterLegality: false },
@@ -61,7 +62,7 @@ function fixedRoot(options: { prefix?: Affix; suffix?: Affix; onset?: string; co
       templateWeights: weights,
     },
     doubling: undefined, silentE: undefined, spellingRules: [], gapSpellings: [],
-    writtenFormConstraints: { ...englishConfig.writtenFormConstraints, policy: undefined, maxConsonantLetters: maxConsonants },
+    writtenFormConstraints: { ...legacyEnglishConfig.writtenFormConstraints, policy: undefined, maxConsonantLetters: maxConsonants },
   };
   const generator = createGenerator(config);
   const generation = { seed: 13, morphology: true, syllableCount: 1 };

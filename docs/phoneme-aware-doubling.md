@@ -1,5 +1,10 @@
 # Sound-specific consonant doubling
 
+> Since #604 W6 English spells roots with the `fitted-pair-trigram` writer
+> ([fitted writers](./fitted-writer.md)) and builds no medial onset doubler.
+> Medial onset doubling and medial closures here describe the `legacy` writer,
+> which `legacyEnglishConfig` keeps for comparison.
+
 English doubling now declares ordinary sound/spelling relations. In particular, /k/ spelled c or k can expand to ck, but /s/ spelled c cannot. Likewise the ordinary policy expands /s/ s to ss and /z/ z to zz; it does not infer a lexical ss reading for another sound. Refused expansion leaves the selected spelling unchanged. Existing selection and final spelling obligations still apply.
 
 `DoublingConfig.realizations` lists the sound, source spelling, replacement and reading for each supported correspondence. The ordinary doubling sampler and spelling-coverage planner use entries with the default scope. The output reading belongs to the realized unit and is recomputed by the spelling-coverage planner and its certificate verification. Repeated keys, invalid expansion shapes and invalid reading contracts fail at model construction. Probability, stress/reduction guards, cluster constraints and the per-word quota still apply. English grants the optional `allowInCodaCluster` permission only to its two ck relations.

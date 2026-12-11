@@ -345,7 +345,7 @@ describe("pre-boundary survival snapshot (seed 17)", () => {
   it("legacy engineDraws keeps /pt/ before sspBoundaryDrop shortens generateSyllables to /p/", () => {
     const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
     const word = generateWord({ seed: 17, morphology: true, trace: true });
-    expect(word.written.clean).toBe("frapyas");
+    expect(word.written.clean).toBe("fropus");
     const draws = word.trace!.stages!.find((s) => s.name === "engineDraws")!.after;
     const generated = word.trace!.stages!.find((s) => s.name === "generateSyllables")!.after;
     expect(draws[0]?.coda).toEqual(["p", "t"]);

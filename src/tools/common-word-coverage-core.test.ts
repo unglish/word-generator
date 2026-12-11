@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { englishConfig } from "../config/english.js";
-import { generateWord } from "../core/generate.js";
+
 import { createSeededRng } from "../utils/random.js";
 import {
   buildGapSpellingCatalog,
@@ -11,8 +10,9 @@ import {
   summarizeNearMissBuckets,
   traceMissingWords,
 } from "../../scripts/lib/common-word-coverage-core.mjs";
+import { generateWord, legacyEnglishConfig } from "../test-support/legacy-english.js";
 
-const GAP_SPELLING_CATALOG = buildGapSpellingCatalog(englishConfig.gapSpellings ?? []);
+const GAP_SPELLING_CATALOG = buildGapSpellingCatalog(legacyEnglishConfig.gapSpellings ?? []);
 
 describe("common-word-coverage-core", () => {
   it("parses deterministic coverage defaults and trace-miss flags", () => {

@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { LanguageConfig, MedialClosureSpelling } from "../config/language.js";
 import { buildGraphemeMaps } from "../elements/graphemes/index.js";
-import { createGenerator, englishConfig, generateWord } from "../index.js";
+import { createGenerator } from "../index.js";
 import { findExample } from "../test-support/find-example.js";
 import type { Word } from "../types.js";
 import { withStageDrawHook } from "./stage-streams.js";
+import { generateWord, legacyEnglishConfig } from "../test-support/legacy-english.js";
 
 const closureRule = "medialClosureSpelling";
-const doubling = englishConfig.doubling!;
+const doubling = legacyEnglishConfig.doubling!;
 const medialOnset = doubling.medialOnset!;
 const closure = medialOnset.closureSpellings!;
 const options = { syllableCount: 2, morphology: false } as const;
@@ -15,7 +16,7 @@ const options = { syllableCount: 2, morphology: false } as const;
 function profile(
   sound: string,
   form: Partial<MedialClosureSpelling> = {},
-  base: LanguageConfig = englishConfig,
+  base: LanguageConfig = legacyEnglishConfig,
   nucleusSpellings = closure.nucleusSpellings,
 ) {
   const inherited = closure.forms.find(entry => entry.phoneme === sound)!;
@@ -35,9 +36,9 @@ function closureEdit(word: Word) {
 }
 
 function withNucleusSpelling(sound: string, from: string, to: string): LanguageConfig {
-  const graphemes = englishConfig.graphemes.map(grapheme => grapheme.phoneme === sound && grapheme.form === from
+  const graphemes = legacyEnglishConfig.graphemes.map(grapheme => grapheme.phoneme === sound && grapheme.form === from
     ? { ...grapheme, form: to } : grapheme);
-  return { ...englishConfig, graphemes, graphemeMaps: buildGraphemeMaps(graphemes).graphemeMaps };
+  return { ...legacyEnglishConfig, graphemes, graphemeMaps: buildGraphemeMaps(graphemes).graphemeMaps };
 }
 
 describe("English vowel cues for medial closure spellings", () => {
@@ -102,7 +103,7 @@ describe("English vowel cues for medial closure spellings", () => {
   });
 
   it("keeps the original /k/ spelling after /ʊ/ written u", () => {
-    const licensed = profile("k", {}, englishConfig, { ...closure.nucleusSpellings, "ʊ": "u" });
+    const licensed = profile("k", {}, legacyEnglishConfig, { ...closure.nucleusSpellings, "ʊ": "u" });
     const example = findExample(word => {
       const choice = closureEdit(word);
       return !!choice && word.trace!.graphemeSelections[choice.index - 1]?.phoneme === "ʊ";

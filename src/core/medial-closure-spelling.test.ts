@@ -1,21 +1,22 @@
 import assert from "node:assert/strict";
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig, generateWord } from "../index.js";
+import { createGenerator } from "../index.js";
 import type { MedialClosureSpelling } from "../config/language.js";
 import { findExample, searchSeeds } from "../test-support/find-example.js";
 import { stageCount, withStageDraws } from "../test-support/stage-stream-probe.js";
 import type { Word } from "../types.js";
 import { scoreLetterLength } from "./length-semantics.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
+import { generateWord, legacyEnglishConfig, legacyGenerator } from "../test-support/legacy-english.js";
 
 const options = { syllableCount: 2, morphology: false } as const;
 const rule = "medialClosureSpelling";
-const doubling = englishConfig.doubling!;
+const doubling = legacyEnglishConfig.doubling!;
 const medialOnset = doubling.medialOnset!;
 const closure = medialOnset.closureSpellings!;
 const ordinaryOnsets = { ...medialOnset };
 delete ordinaryOnsets.closureSpellings;
-const control = createGenerator({ ...englishConfig, doubling: { ...doubling, medialOnset: ordinaryOnsets } });
+const control = createGenerator({ ...legacyEnglishConfig, doubling: { ...doubling, medialOnset: ordinaryOnsets } });
 
 function closureSelection(word: Word, sound: string) {
   return word.trace?.graphemeSelections.find(choice =>
@@ -26,7 +27,7 @@ function closureSelection(word: Word, sound: string) {
 function quotaFixture(sound: string, maxPerWord: number, extraForms: MedialClosureSpelling[] = []) {
   const form = closure.forms.find(entry => entry.phoneme === sound)!;
   const forms = [{ ...form, beforeVowelLetters: ["a"], probabilityByVowelLetters: { a: 100 } }, ...extraForms];
-  return createGenerator({ ...englishConfig, doubling: {
+  return createGenerator({ ...legacyEnglishConfig, doubling: {
     ...doubling, maxPerWord, medialOnset: { ...medialOnset, closureSpellings: { ...closure, forms } },
   } });
 }
@@ -40,7 +41,7 @@ describe("medial closure spelling after root selection", () => {
     { sound: "dʒ", from: "j", to: "dg", firstSeed: 20_000, limit: 18_000 },
   ])("respells medial /$sound/ from $from to $to and preserves the adjacent vowel", ({ sound, from, to, firstSeed, limit }) => {
     const example = findExample(candidate => closureSelection(candidate, sound)?.selected === from,
-      { property: `a medial /${sound}/ respelled from ${from}`, options, firstSeed, limit });
+      { generator: legacyGenerator, property: `a medial /${sound}/ respelled from ${from}`, options, firstSeed, limit });
     const word = example.word;
     const before = control.generateWord(example.options);
     const choice = closureSelection(word, sound)!;
@@ -64,7 +65,7 @@ describe("medial closure spelling after root selection", () => {
     expect(word.written.hyphenated.replaceAll("&shy;", "")).toBe(word.written.clean);
     expect(word.written.hyphenated.split("&shy;")[1]).toMatch(new RegExp(`^${to}`));
     expect(generateWord({ ...example.options, trace: false }).written).toEqual(word.written);
-    expect(verifyBaseSpellingEvidence(base, englishConfig).version).toBe(2);
+    expect(verifyBaseSpellingEvidence(base, legacyEnglishConfig).version).toBe(2);
 
     const owners = word.trace.orthography.chars.slice(edit.start, edit.start + to.length);
     expect(owners.map(owner => owner.char).join("")).toBe(to);
@@ -83,11 +84,11 @@ describe("medial closure spelling after root selection", () => {
     { sound: "dʒ", from: "j", to: "dg", firstSeed: 20_255 },
   ])("an empty realization list disables the inherited English $from → $to closure", ({ sound, from, to, firstSeed }) => {
     const english = findExample(word => closureSelection(word, sound)?.selected === from,
-      { property: `a medial ${from} expanded to ${to}`, options, firstSeed, limit: 3_000 });
+      { generator: legacyGenerator, property: `a medial ${from} expanded to ${to}`, options, firstSeed, limit: 3_000 });
     const choice = closureSelection(english.word, sound)!;
     const disabled = { ...doubling, realizations: [] };
-    const inherited = createGenerator({ ...englishConfig, doubling: disabled });
-    const withoutClosure = createGenerator({ ...englishConfig, doubling: { ...disabled, medialOnset: ordinaryOnsets } });
+    const inherited = createGenerator({ ...legacyEnglishConfig, doubling: disabled });
+    const withoutClosure = createGenerator({ ...legacyEnglishConfig, doubling: { ...disabled, medialOnset: ordinaryOnsets } });
     const after = withStageDraws(() => inherited.generateWord(english.options));
     const before = withStageDraws(() => withoutClosure.generateWord(english.options));
 
@@ -99,9 +100,9 @@ describe("medial closure spelling after root selection", () => {
 
   it("honors neverDouble for an inherited k → ck realization", () => {
     const english = findExample(word => closureSelection(word, "k")?.selected === "k",
-      { property: "a medial k expanded to ck", options, firstSeed: 44, limit: 1_000 });
+      { generator: legacyGenerator, property: "a medial k expanded to ck", options, firstSeed: 44, limit: 1_000 });
     const choice = closureSelection(english.word, "k")!;
-    const restricted = createGenerator({ ...englishConfig, doubling: {
+    const restricted = createGenerator({ ...legacyEnglishConfig, doubling: {
       ...doubling, neverDouble: [...doubling.neverDouble, "k"],
     } }).generateWord(english.options);
     const retained = restricted.trace!.graphemeSelections[choice.index];
@@ -129,7 +130,7 @@ describe("medial closure spelling after root selection", () => {
   });
 
   it("keeps the ordinary medial roll when a custom closure targets the same onset", () => {
-    const generator = createGenerator({ ...englishConfig, doubling: { ...doubling, medialOnset: {
+    const generator = createGenerator({ ...legacyEnglishConfig, doubling: { ...doubling, medialOnset: {
       ...medialOnset, closureSpellings: { nucleusSpellings: medialOnset.nucleusSpellings, forms: [
         { phoneme: "m", from: ["m"], to: "mm", probability: { two: 100, three: 100, longer: 100 } },
       ] },
@@ -164,8 +165,8 @@ describe("medial closure spelling after root selection", () => {
       { phoneme: "tʃ", from: ["ch"], to: "tthh", probability: { two: 100, three: 100, longer: 100 } },
     ] } };
     const profile = (maxPerWord: number) => createGenerator({
-      ...englishConfig,
-      syllableStructure: { ...englishConfig.syllableStructure, letterLengthTargets: undefined, letterLengthRelaxedAfter: undefined },
+      ...legacyEnglishConfig,
+      syllableStructure: { ...legacyEnglishConfig.syllableStructure, letterLengthTargets: undefined, letterLengthRelaxedAfter: undefined },
       writtenFormConstraints: undefined,
       doubling: { ...doubling, medialOnset: policy, maxPerWord },
     });
@@ -181,7 +182,7 @@ describe("medial closure spelling after root selection", () => {
   });
 
   it("supports a closure spelling in a profile with no ordinary doubling realizations", () => {
-    const profile = createGenerator({ ...englishConfig, doubling: {
+    const profile = createGenerator({ ...legacyEnglishConfig, doubling: {
       ...doubling, realizations: [], medialOnset: {
         ...medialOnset, consonants: [],
         closureSpellings: { nucleusSpellings: { "æ": "a", "ɪ": "i" }, forms: [
@@ -198,7 +199,7 @@ describe("medial closure spelling after root selection", () => {
 
   it("rejects two closure spellings for the same sound and source grapheme", () => {
     const conflicting = { ...closure, forms: [...closure.forms, { ...closure.forms[0], to: "kk" }] };
-    expect(() => createGenerator({ ...englishConfig, doubling: {
+    expect(() => createGenerator({ ...legacyEnglishConfig, doubling: {
       ...doubling, medialOnset: { ...medialOnset, closureSpellings: conflicting },
     } })).toThrow(/duplicate/i);
   });
@@ -225,14 +226,14 @@ describe("medial closure spelling after root selection", () => {
     } },
   ])("rejects a closure configuration with $problem at generator creation", ({ value }) => {
     const fromJson = value as unknown as typeof closure;
-    expect(() => createGenerator({ ...englishConfig, doubling: {
+    expect(() => createGenerator({ ...legacyEnglishConfig, doubling: {
       ...doubling, medialOnset: { ...medialOnset, closureSpellings: fromJson },
     } })).toThrow(/closure|nucleusSpellings/i);
   });
 
   it("retains the closure in the assembled root and preserves the selected suffix", () => {
     const example = findExample(candidate =>
-      candidate.trace?.morphology?.template === "suffixed" && !!closureSelection(candidate, "k"), {
+      candidate.trace?.morphology?.template === "suffixed" && !!closureSelection(candidate, "k"), { generator: legacyGenerator,
       property: "a suffixed root with a medial ck respelling", options: { ...options, morphology: true }, limit: 8_000,
     });
     const before = control.generateWord(example.options);
@@ -287,7 +288,7 @@ describe("medial closure spelling after root selection", () => {
     { kind: "unstressed", firstSeed: 10_000 }, { kind: "long", firstSeed: 0 },
   ])("preserves the original medial spelling when the preceding vowel is $kind", ({ kind, firstSeed }) => {
     const short = closure.nucleusSpellings;
-    const always = createGenerator({ ...englishConfig, doubling: { ...doubling, medialOnset: {
+    const always = createGenerator({ ...legacyEnglishConfig, doubling: { ...doubling, medialOnset: {
       ...medialOnset, closureSpellings: { ...closure, forms: closure.forms.filter(form => form.phoneme === "tʃ")
         .map(form => ({ ...form, probability: { two: 100, three: 100, longer: 100 } })) },
     } } });
@@ -296,7 +297,7 @@ describe("medial closure spelling after root selection", () => {
       const left = root[0];
       const onset = candidate.trace!.graphemeSelections.find(choice => choice.position === "onset" && choice.syllableIndex === 1);
       const length = candidate.written.clean.length;
-      const targets = englishConfig.syllableStructure.letterLengthTargets;
+      const targets = legacyEnglishConfig.syllableStructure.letterLengthTargets;
       if (left.coda.length || root[1].onset.length !== 1 || root[1].nucleus[0].tense || left.nucleus[0].reduced ||
           onset?.phoneme !== "tʃ" || onset.emitted !== "ch" ||
           scoreLetterLength(length, root.length, targets) !== scoreLetterLength(length + 1, root.length, targets)) return false;
@@ -311,7 +312,7 @@ describe("medial closure spelling after root selection", () => {
   });
 
   it("keeps the selected spelling of /dʒ/ before an i vowel spelling", () => {
-    const beforeI = createGenerator({ ...englishConfig, doubling: { ...doubling, medialOnset: {
+    const beforeI = createGenerator({ ...legacyEnglishConfig, doubling: { ...doubling, medialOnset: {
       ...medialOnset,
       closureSpellings: { ...closure, forms: closure.forms.map(form =>
         form.phoneme === "dʒ" ? { ...form, beforeVowelLetters: ["i"] } : form) },
@@ -328,8 +329,8 @@ describe("medial closure spelling after root selection", () => {
   });
 
   it("retains ch when tch would exceed the raw consonant-letter budget", () => {
-    const limited = createGenerator({ ...englishConfig, writtenFormConstraints: {
-      ...englishConfig.writtenFormConstraints, maxConsonantLetters: 2,
+    const limited = createGenerator({ ...legacyEnglishConfig, writtenFormConstraints: {
+      ...legacyEnglishConfig.writtenFormConstraints, maxConsonantLetters: 2,
     } });
     const { before, after } = searchSeeds({ property: "a tch candidate with an otherwise unchanged two-letter budget", limit: 8_000 },
       seed => {

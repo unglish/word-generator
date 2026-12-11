@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig, generateWords } from "../index.js";
+import { createGenerator } from "../index.js";
 import { findExample } from "../test-support/find-example.js";
 import { boostGraphemeForms } from "../test-support/grapheme-weights.js";
 import type { Word } from "../types.js";
+import { generateWords, legacyEnglishConfig } from "../test-support/legacy-english.js";
 
 // A spelling-budget certificate replaces whole grapheme units after selection
 // (#454: aue·n·ce was written "ons"). Each replaced selection must say so, so
@@ -44,7 +45,7 @@ describe("respelled grapheme selections (#454)", () => {
   });
 
   it("explains a respelled word-final ce/se from graphemeSelections alone", () => {
-    const finalS = boostGraphemeForms(englishConfig, "s", ["ce", "se"], 50);
+    const finalS = boostGraphemeForms(legacyEnglishConfig, "s", ["ce", "se"], 50);
     const generator = createGenerator(boostGraphemeForms(finalS, "ɑ", ["aue"], 50));
     const { word } = findExample(candidate => {
       const last = candidate.trace!.graphemeSelections.at(-1)!;

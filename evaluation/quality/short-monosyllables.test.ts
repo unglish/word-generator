@@ -34,12 +34,14 @@ it("keeps short bare lexicon monosyllables within the fitted and ordinary CMU sp
   const generated = sampleBareMonosyllableLengths();
   expect(generated.length).toBeGreaterThanOrEqual(minimumMonosyllables);
 
-  // Lower endpoints use the fitted engine's pooled shares over 500,000 draws (#561).
+  // Lower endpoints use the default generator's pooled shares over 500,000 draws
+  // (#561). With the pair trigram as English's writer (#604 W6) the 107,745
+  // monosyllables gave 127, 3,121 and 3,248; legacy gave 0.81%, 5.10% and 5.91%.
   // Upper endpoints allow the generator to reach the ordinary dictionary share.
   const bins = [
-    { label: "two letters", matches: (n: number) => n === 2, fitted: 0.0081, cmuCount: 61 },
-    { label: "three letters", matches: (n: number) => n === 3, fitted: 0.0510, cmuCount: 577 },
-    { label: "at most three letters", matches: (n: number) => n <= 3, fitted: 0.0591, cmuCount: 663 },
+    { label: "two letters", matches: (n: number) => n === 2, fitted: 0.0012, cmuCount: 61 },
+    { label: "three letters", matches: (n: number) => n === 3, fitted: 0.0290, cmuCount: 577 },
+    { label: "at most three letters", matches: (n: number) => n <= 3, fitted: 0.0301, cmuCount: 663 },
   ];
   for (const bin of bins) {
     const referenceCount = cmu.filter(word => bin.matches(word.length)).length;

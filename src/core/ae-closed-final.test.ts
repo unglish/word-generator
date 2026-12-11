@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, generateWord, generateWords } from "../index.js";
-import { englishConfig } from "../config/english.js";
+import { createGenerator } from "../index.js";
+
 import { boostGraphemeForms } from "../test-support/grapheme-weights.js";
 import type { Word } from "../types.js";
 import { findExample, type WordSource } from "../test-support/find-example.js";
+import { generateWord, generateWords, legacyEnglishConfig, legacyGenerator } from "../test-support/legacy-english.js";
 
 // #459 follow-up. Closed /eɪ/ "ae" relies on magic-e (pae+n → pane). Before a
 // hard c or g, magic-e wrote "ace"/"age" (batace, bovages), which read /eɪs/
@@ -39,7 +40,7 @@ function spelledSyllable(word: Word, syllableIndex: number): string | undefined 
 function findClosedAe(
   predicate: (word: Word, ae: ClosedAe) => boolean,
   property: string,
-  generator?: WordSource,
+  generator: WordSource = legacyGenerator,
   limit = 20_000,
 ): { word: Word; syllableIndex: number } {
   const { word } = findExample((w) => closedAe(w).some((ae) => predicate(w, ae)), {
@@ -59,14 +60,14 @@ describe("closed-syllable /eɪ/ ae (#459 follow-up)", () => {
   it("spells hard /k/ after ae as k, so magic-e gives ake", () => {
     const { word } = findExample(
       (w) => hasRule(w, "ae-hard-c-to-k") && hasRule(w, "magic-e"),
-      { property: "an ae + c coda respelled before magic-e", limit: 20_000, firstSeed: 1_000_000 },
+      { generator: legacyGenerator, property: "an ae + c coda respelled before magic-e", limit: 20_000, firstSeed: 1_000_000 },
     );
     expect(word.written.clean).toMatch(/ak/);
     expect(word.written.clean).not.toMatch(/ac[eiy]/);
   });
 
   it("spells hard /g/ after ae as ague", () => {
-    const { word } = findExample((w) => hasRule(w, "ae-hard-g-to-gue"), {
+    const { word } = findExample((w) => hasRule(w, "ae-hard-g-to-gue"), { generator: legacyGenerator,
       property: "an ae + g coda respelled as ague",
       limit: 40_000,
       firstSeed: 1_000_000,
@@ -101,7 +102,7 @@ describe("closed-syllable /eɪ/ ae (#459 follow-up)", () => {
   // /ʃ/ ssi ends in a vowel letter, so magic-e cannot split it: ai.
   it("spells closed ae before an ssi coda as aissi", () => {
     // The English fitting table has no /eɪ ʃ/ rime. The weighted engine supplies it to the shared writer.
-    const config = boostGraphemeForms({ ...englishConfig, rootEngine: "legacy-weighted" }, "ʃ", ["ssi"], 200);
+    const config = boostGraphemeForms({ ...legacyEnglishConfig, rootEngine: "legacy-weighted" }, "ʃ", ["ssi"], 200);
     const { word, syllableIndex } = findClosedAe(
       beforeCoda("ssi"),
       "a closed ae before an ssi coda",
@@ -117,7 +118,7 @@ describe("closed-syllable /eɪ/ ae (#459 follow-up)", () => {
   // with a boosted spelling, so check the configured rule patterns directly.
   it("rewrites ae + gue to ague, ae + nge to ange, and e-final clusters to ai", () => {
     const rewrite = (name: string, letters: string) => {
-      const rule = englishConfig.spellingRules!.find((r) => r.name === name)!;
+      const rule = legacyEnglishConfig.spellingRules!.find((r) => r.name === name)!;
       return letters.replace(new RegExp(rule.pattern), rule.replacement);
     };
     expect(rewrite("ae-before-e-coda", "vaegue")).toBe("vague");
@@ -152,7 +153,7 @@ describe("closed-syllable /eɪ/ ae (#459 follow-up)", () => {
   });
 
   it("is deterministic and trace-neutral", () => {
-    const { seed } = findExample((w) => closedAe(w).length > 0, {
+    const { seed } = findExample((w) => closedAe(w).length > 0, { generator: legacyGenerator,
       property: "a closed ae",
       limit: 2_000,
       firstSeed: 1_000_000,

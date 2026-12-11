@@ -5,6 +5,7 @@ import { ENGLISH_VOWEL_SOUND_SET } from "./vowel-sounds.js";
 import { TraceCollector, traceStage, type StructuralTrace } from "./trace.js";
 import type { Phoneme, Syllable, Word } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
+import { generateWord as generateLegacyWord } from "../test-support/legacy-english.js";
 
 const byEvent =
   <E extends StructuralTrace["event"]>(event: E) =>
@@ -133,7 +134,8 @@ describe("trace pipeline", () => {
   });
 
   it("captures orthography ownership aligned to final written form", () => {
-    const word = generateWord({ seed: 42, trace: true, morphology: false });
+    // The orthography trace is legacy's; a fitted writer records none.
+    const word = generateLegacyWord({ seed: 42, trace: true, morphology: false });
     const t = word.trace!;
     expect(t.orthography).toBeDefined();
 

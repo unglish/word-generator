@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { LanguageConfig } from "../../config/language.js";
 import { phonemes } from "../../elements/phonemes.js";
-import { createGenerator, englishConfig, generateWord } from "../../index.js";
+import { createGenerator, englishConfig } from "../../index.js";
 import { findExample } from "../../test-support/find-example.js";
+import { generateWord as generateLegacyWord, legacyEnglishConfig } from "../../test-support/legacy-english.js";
 import { boostGraphemeForms } from "../../test-support/grapheme-weights.js";
 import type { Syllable, Word } from "../../types.js";
 import "../writers/builtin.js";
@@ -80,7 +81,8 @@ describe("final e at the root-suffix boundary", () => {
     { suffix: "ed", position: "coda", ending: /[^aeiou]e$/, phones: ["d"] },
     { suffix: "er", position: "nucleus", ending: /ue$/, phones: ["ɚ"] },
   ])("drops the redundant e before -$suffix on a $position-final root", ({ suffix, position, ending, phones }) => {
-    const generator = generatorWithSuffix(suffix);
+    // The orthography trace is legacy's.
+    const generator = generatorWithSuffix(suffix, legacyEnglishConfig);
     const { word, options } = findExample(candidate => {
       const orthography = candidate.trace?.orthography;
       const resolved = candidate.trace?.morphology?.realization?.suffix?.resolved;
@@ -102,7 +104,8 @@ describe("final e at the root-suffix boundary", () => {
       const retained: { seed: number; root: string; suffix: string }[] = [];
       const softeningDropped: { seed: number; root: string; suffix: string }[] = [];
       for (let seed = firstSeed; seed < firstSeed + 5_000; seed++) {
-        const word = generateWord({ seed, trace: true });
+        // The orthography trace is legacy's.
+        const word = generateLegacyWord({ seed, trace: true });
         const orthography = word.trace?.orthography;
         const parts = word.trace?.morphology?.realization?.assembledParts;
         const root = parts?.find((part) => part.role === "root")?.text;
@@ -183,14 +186,9 @@ describe("the root's final e at a suffix join (#604 W5)", () => {
     expect(joinSuffix(root, final, suffix).written).toBe(joined);
   });
 
-  const doubling = { ...englishConfig.doubling! };
-  delete doubling.medialOnset;
   const writers: { writer: string; config: LanguageConfig }[] = [
-    { writer: "legacy", config: englishConfig },
-    {
-      writer: FITTED_PAIR_TRIGRAM_WRITER_ID,
-      config: { ...englishConfig, writer: FITTED_PAIR_TRIGRAM_WRITER_ID, gapSpellings: [], doubling },
-    },
+    { writer: "legacy", config: legacyEnglishConfig },
+    { writer: FITTED_PAIR_TRIGRAM_WRITER_ID, config: englishConfig },
   ];
   const rootLetters = (word: Word) => word.trace!.baseSpelling!.surface;
   const finalSyllable = (word: Word) => word.lexical!.root.at(-1)!;
