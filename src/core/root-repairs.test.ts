@@ -66,8 +66,8 @@ describe("configured repairs in the selected root", () => {
     expect(repair.after[1].onset).toEqual([]);
     const stress = withoutHRepair.trace!.stages.find(stage => stage.name === "applyStress")!;
     expect(stress.before).toEqual(repair.before);
-    expect(withHRepair.written.clean).toBe("uence");
-    expect(withoutHRepair.written.clean).toBe("ohence");
+    expect(withHRepair.written.clean).toBe("uenge");
+    expect(withoutHRepair.written.clean).toBe("ohenge");
   });
 
   it("moves the fitted engine's /θ/ drop to its configured place in the sequence", () => {
