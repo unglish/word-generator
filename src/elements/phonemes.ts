@@ -408,12 +408,13 @@ export const phonemes: Phoneme[] = [
   }, // victor
   // /ð/ is common in function words ("the", "this") but relatively sparse in
   // lexicon-style type distributions. Downweight to reduce "the" trigram bias.
+  // Only function words start with /ð/, so it never opens a word (#511).
   {
     sound: "ð",
     mannerOfArticulation: "fricative",
     onset: 25,
     coda: 10,
-    startWord: 1,
+    startWord: 0,
     midWord: 1,
     endWord: 1,
     voiced: true,
