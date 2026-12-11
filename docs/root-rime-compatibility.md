@@ -13,8 +13,9 @@ or an exact-rime template. Custom configurations supply the entire rule set.
 
 The default English configuration excludes /ɚ/ before /ŋ/ and /r/. It also
 excludes /i: u eɪ aɪ aʊ əʊ ɔɪ ɜ ʊ/ before /ŋ/ (#463). Inside an English root
-/ŋ/ follows only /ɪ ɛ æ ʌ ɑ ɔ ə/; of CMU's 45,904 ordinary words only *faring*
-has another vowel before it. Those vowels keep /ŋ/, so rimes such as *bang*, *hangs*, *thank*, *sing* and *song* are
+/ŋ/ follows only /ɪ ɛ æ ʌ ɑ ɔ ə/; of CMU's 45,904 ordinary words only
+*faring* has another vowel before it. The short vowels keep /ŋ/, so rimes
+such as *bang*, *hangs*, *thank*, *sing* and *song* are
 available, including extended codas such as /æŋz/ and /æŋk/.
 
 ### Following onset
