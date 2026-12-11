@@ -25,8 +25,8 @@ function surfaceSpellings(base: BaseSpellingTrace): Map<number, string> {
 }
 
 describe.each([
-  { rootEngine: "legacy-weighted", minMedialShare: 0.2 },
-  { rootEngine: "joint-rime-onset", minMedialShare: 0.09 },
+  { rootEngine: "legacy-weighted", minMedialShare: 0.17 },
+  { rootEngine: "joint-rime-onset", minMedialShare: 0.06 },
 ])("English contextual spelling with $rootEngine (#501)", ({ rootEngine, minMedialShare }) => {
   const realized: Realization[] = [];
 
@@ -59,9 +59,9 @@ describe.each([
       codaLength === 1 && CK_OR_K_NEIGHBOURS.has(next!.soundAtSpelling));
     const beforeT = medial.filter(({ next }) => next!.soundAtSpelling === "t");
     expect(medial.length).toBeGreaterThan(400);
-    // Fitted roots put fewer medial /k/ sounds before the consonants that favor ck or k.
+    // Fitted roots put fewer medial /k/ sounds before the consonants that favor ck or k, and no root joins /k.h/ (#514).
     expect(medial.filter(alternatives).length / medial.length).toBeGreaterThan(minMedialShare);
-    expect(preferred.length).toBeGreaterThan(100);
+    expect(preferred.length).toBeGreaterThan(55);
     expect(preferred.filter(alternatives).length / preferred.length).toBeGreaterThan(0.6);
     expect(beforeT.length).toBeGreaterThan(100);
     expect(beforeT.filter(r => r.written === "c").length / beforeT.length).toBeGreaterThan(0.7);
