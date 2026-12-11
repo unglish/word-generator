@@ -70,6 +70,9 @@
   coda /r/ (*drur* /drɚ/, *brerts* /brɛrts/), which appeared in about 3% of
   lexicon words against about 0.2% in CMU (#497). This changes seeded output in
   lexicon and text mode.
+- English words no longer open with /ʊ/ (*oomercited* /ˈʊ.mɚˌsɪ.tʰəd/) or put
+  /ʊ/ before a coda /n/ or /m/ (*mooncets* /ˈmʊn.səts/), which English almost
+  never does (#500). This changes about 0.8% of seeded words.
 
 ### Breaking Changes
 
