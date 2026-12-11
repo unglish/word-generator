@@ -15,6 +15,9 @@ The default English configuration excludes /ɚ/ before /ŋ/ and /r/. /æ/
 before /ŋ/ is permitted, so rimes such as *bang*, *hangs* and *thank* are
 available, including extended codas such as /æŋz/ and /æŋk/.
 
+English also excludes /ʊ/ before a coda /n/ or /m/, which English almost never
+has (#500). A following /n/ or /m/ onset is unaffected, as in *woman*.
+
 ### Following onset
 
 An entry with `followingOnset: true` also bans its consonants as the first onset

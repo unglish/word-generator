@@ -231,6 +231,12 @@ export const englishCodaConstraints: CodaConstraints = {
       coda: ["r"],
       followingOnset: true,
     },
+    // English has almost no /ʊ/ before a coda /n/ or /m/. A following onset
+    // is fine (woman) (#500).
+    {
+      nucleus: ["ʊ"],
+      coda: ["n", "m"],
+    },
   ],
   // An /r/ onset before an r-coloured rime (drur /drɚ/, trurl /trɚl/, brert
   // /brɛrt/) is rare in English roots: CMU has a few word-final cases
