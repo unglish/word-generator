@@ -1,0 +1,16 @@
+ordinary spellings with a CMU entry: 45904; /ŋ/ tokens: 5651
+ɪ        4967  87.90%        abandoning /AH B AE N D AH N IH NG/; abating /AH B EY T IH NG/; abbreviating /AH B R IY V IY EY T IH NG/; abdicating /AE B D IH K EY T IH NG/; abducting /AE B D AH K T IH NG/; abetting /AH B EH T IH NG/; abiding /AH B AY D IH NG/; abolishing /AH B AA L IH SH IH NG/
+æ         328   5.80%        anchor /AE NG K ER/; anchorage /AE NG K ER AH JH/; anchored /AE NG K ER D/; anchoring /AE NG K ER IH NG/; anchorman /AE NG K ER M AE N/; anchormen /AE NG K ER M EH N/; anchors /AE NG K ER Z/; anger /AE NG G ER/
+ə         182   3.22%        acupuncture /AE K Y UW P AH NG K CH ER/; adjunct /AE JH AH NG K T/; adjuncts /AE JH AH NG K T S/; among /AH M AH NG/; aqualung /AE K W AH L AH NG/; avuncular /AH V AH NG K Y AH L ER/; bung /B AH NG/; bungalow /B AH NG G AH L OW/
+ɔ          94   1.66%        along /AH L AO NG/; alongside /AH L AO NG S AY D/; belong /B IH L AO NG/; belonged /B IH L AO NG D/; belonging /B IH L AO NG IH NG/; belongings /B IH L AO NG IH NG Z/; belongs /B IH L AO NG Z/; birdsong /B ER D S AO NG/
+ɑ          58   1.03%        angst /AA NG K S T/; bong /B AA NG/; bongo /B AA NG G OW/; bongos /B AA NG G OW Z/; bonk /B AA NG K/; bonkers /B AA NG K ER Z/; bronc /B R AA NG K/; bronchitis /B R AA NG K AY T AH S/
+ɛ          21   0.37%        engenders /EH NG G AH N D ER Z/; flamenco /F L AH M EH NG K OW/; ginseng /JH IH N S EH NG/; length /L EH NG K TH/; lengthen /L EH NG TH AH N/; lengthened /L EH NG TH AH N D/; lengthening /L EH NG TH AH N IH NG/; lengthens /L EH NG TH AH N Z/
+i:          1   0.02% BANNED faring /F EH R IY NG/
+u           0   0.00% BANNED
+eɪ          0   0.00% BANNED
+aɪ          0   0.00% BANNED
+aʊ          0   0.00% BANNED
+əʊ          0   0.00% BANNED
+ɔɪ          0   0.00% BANNED
+ɜ           0   0.00% BANNED
+ʊ           0   0.00% BANNED

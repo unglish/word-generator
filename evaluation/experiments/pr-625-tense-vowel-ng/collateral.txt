@@ -1,0 +1,36 @@
+ 139  coda redrawn after the same tense vowel (final syllable)
+        192 pregream /ˈpʰri:ˌgri:m/ -> pregries /ˈpʰri:ˌgri:z/
+        1022 streal /stri:l/ -> streak /stri:k/
+        2576 estreere /ˈɪ.sti:r/ -> esteaf /ˈɪ.sti:f/
+        3580 overkebe /ˈəʊ.vɚˌkʰi:b/ -> overkiege /ˈəʊ.vɚˌkʰi:dʒ/
+        3686 powwompt /ˈpʰaʊˌwʊmpt/ -> powwomps /ˈpʰaʊˌwʊmps/
+        5893 balmises /ˈbɑlˌmi:z.ɪz/ -> balmeals /ˈbɑlˌmi:lz/
+  63  different root returned (a root attempt changed)
+        147 clordish /ˈkʰlɔr.di:ʃ/ -> groltill /ˌgrəʊlˈtʰɪl/
+        8437 mextifts /ˈmɛkˌstɪfts/ -> monksents /ˈmɔŋk.seɪnts/
+        13277 apemes /ˈæ.pʰi:mz/ -> oceages /ˈɑ.si:dʒ.ɪz/
+        16570 mammershig /ˈmæ.mɚ.ʃɪg/ -> mination /məˈneɪ.ʃən/
+        20474 andkinds /ˌæŋˈkʰɪndz/ -> audrultz /ˌɔˈdrults/
+        22023 calider /ˈkʰɔ.lɪd.ɚ/ -> keteacher /ˈkʰi:ˌtʰi:tʃ.ɚ/
+  33  nucleus repaired from a smaller pool before an /ŋ/ coda
+        6284 unkserns /ˈʌŋk.sɚnz/ -> angserns /ˈɑŋk.sɚnz/
+        8498 imponanted /ɪmˈpɑŋ.ənt.əd/ -> impangented /ɪmˈpæŋ.ənt.əd/
+        13444 danksongs /ˈdæŋkˌsɔŋz/ -> dengsongs /ˈdɛŋkˌsɔŋz/
+        14824 exongccemes /ɛkˈsɔŋk.si:mz/ -> exanksemes /ɛkˈsæŋk.si:mz/
+        17146 ankspen /ˈæŋk.spən/ -> enkspen /ˈɛŋk.spən/
+        17148 onkstaining /ˈɔŋk.stən.ɪŋ/ -> ankstaining /ˈæŋk.stən.ɪŋ/
+  19  coda redrawn after the same lax vowel (final syllable)
+        23143 holdses /ˈhəʊld.səz/ -> holdsel /ˈhəʊld.səl/
+        26788 surfaldish /sɚˈfɔl.dɪʃ/ -> surfaldig /sɚˈfɔl.dɪg/
+        31729 suncontip /ˈsʌn.kən.təp/ -> suncontis /ˈsʌn.kən.təs/
+        41520 forexib /ˈfɔrk.sɪb/ -> forksage /ˈfɔrk.sɪdʒ/
+        47649 awethish /ˈɔ.ðɪʃ/ -> awethig /ˈɔ.ðɪg/
+        52666 redettixth /rɪˈdɛ.tʰɪksθ/ -> redetixt /rɪˈdɛ.tʰɪkst/
+  11  one root syllable changed in onset and rime
+        21 spinct /spɪŋkt/ -> stamps /steɪmps/
+        7437 prexthing /ˈpʰreɪksθ.ɪŋ/ -> blinxing /ˈblɪŋks.ɪŋ/
+        40881 soixths /sɔɪksθs/ -> cantses /ˈkʰænts.ɪz/
+        53367 unstrebes /ˌʌnˈstri:bz/ -> unscrums /ˌʌnˈskrʌmz/
+        67466 grampter /ˈgreɪmpt.ɚ/ -> prentser /ˈpri:nts.ɚ/
+        103062 abatear /ˌæˈbæ.tʰi:r/ -> abatiff /ˌæˈbæ.tʰɪf/
+total 265

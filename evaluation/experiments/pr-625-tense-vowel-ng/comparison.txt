@@ -1,0 +1,434 @@
+paired seeds: 200000 (0..199999)
+threw: before 0, after 0
+before: words with a banned root rime 73; any syllable incl. affixes 73; by nucleus {'i:': 26, 'eɪ': 16, 'əʊ': 8, 'ɔɪ': 8, 'aɪ': 5, 'u': 5, 'ʊ': 4, 'ɜ': 1}
+before: root syllables with /ŋ/ in coda 7280/429390 = 1.695%; all syllables 24869/493344 = 5.041%; words containing /ŋ/ 24214 = 12.107%
+after: words with a banned root rime 0; any syllable incl. affixes 0; by nucleus {}
+after: root syllables with /ŋ/ in coda 7242/429390 = 1.687%; all syllables 24831/493361 = 5.033%; words containing /ŋ/ 24178 = 12.089%
+words changed (spelling or IPA): 338 = 0.1690%
+changed seeds that had a banned root rime before: 73 of 73
+changed seeds without a banned root rime before: 265 [21, 147, 192, 1022, 2576, 3580, 3686, 5893, 6284, 7188, 7437, 8437, 8498, 9616, 9774, 10791, 12099, 13155, 13277, 13444]
+replacement rime at the same root syllable (onset unchanged in 63):
+    7  i: ŋ -> i: b
+    6  əʊ ŋ k -> ʌ ŋ k
+    5  aɪ ŋ k -> ʌ ŋ k
+    4  eɪ ŋ k s -> eɪ m p t
+    4  i: ŋ k -> ɪ ŋ k
+    3  u ŋ k -> ɑ ŋ k
+    3  ɔɪ ŋ k -> ʌ ŋ k
+    3  i: ŋ k s -> i: m p t
+    3  eɪ ŋ k -> ɔ ŋ k
+    2  əʊ ŋ -> ʌ ŋ
+    2  ɔɪ ŋ -> ʌ ŋ
+    2  i: ŋ k t -> i: n t s
+    2  eɪ ŋ k t -> eɪ m p t
+    2  u ŋ k t -> u m p t
+    1  ʊ ŋ k s -> ʊ m p t
+    1  i: ŋ k t -> i: n s t
+    1  i: ŋ k t -> u m p t
+    1  ɔɪ ŋ k s -> ɔɪ m p t
+    1  ʊ ŋ k -> ɑ ŋ k
+    1  i: ŋ k t -> i: l f t
+    1  eɪ ŋ k θ -> eɪ r t s
+    1  i: ŋ -> aʊ n
+    1  eɪ ŋ k t -> eɪ n d z
+    1  i: ŋ k t -> ɔ r p s
+    1  i: ŋ -> ɪ ŋ
+    1  eɪ ŋ k s -> ɚ m p t
+    1  i: ŋ k t -> i: n d z
+    1  eɪ ŋ k t -> ə m p s
+    1  ɔɪ ŋ k s -> ə ŋ k t
+    1  eɪ ŋ k t -> ə ŋ k t
+    1  i: ŋ k s -> ɑ m p t
+    1  i: ŋ -> ɔ ʃ
+    1  ɜ ŋ k -> ɛ ŋ k
+    1  ɔɪ ŋ k t -> ɔɪ n t s
+    1  i: ŋ k s -> ə n t s
+    1  eɪ ŋ -> ɔ ŋ
+    1  eɪ ŋ k t -> eɪ n t s
+    1  ʊ ŋ k s -> ɑ l t s
+    1  ʊ ŋ k t -> ʊ n d z
+replacement nucleus (keeps /ŋ/?):
+   18  ʌ  keeps ŋ
+   15  i:  no ŋ
+    9  eɪ  no ŋ
+    5  ɪ  keeps ŋ
+    4  ɑ  keeps ŋ
+    4  ɔ  keeps ŋ
+    3  u  no ŋ
+    2  ʊ  no ŋ
+    2  ɔɪ  no ŋ
+    2  ɔ  no ŋ
+    2  ə  no ŋ
+    2  ə  keeps ŋ
+    2  ɑ  no ŋ
+    1  aʊ  no ŋ
+    1  ɚ  no ŋ
+    1  ɛ  keeps ŋ
+repairs recorded on the banned-rime words before: {'(none)': 38, 'repairStressedNuclei': 27, 'repairStressedNuclei,alternateUnstressedRootNucleus': 6, 'repairClusters': 1, 'repairStressedNuclei,repairNucleusWordPositions': 1}
+
+| seed | before | IPA before | after | IPA after |
+|---:|---|---|---|---|
+| 12931 | disseincting | /ˌdɪsˈsi:ŋkt.ɪŋ/ | dissensting | /ˌdɪsˈsi:nst.ɪŋ/ |
+| 24050 | overadjoinxly | /ˈəʊ.vɚ.əˌdʒɔɪŋks.li:/ | overudgoymptly | /ˈəʊ.vɚ.əˌdʒɔɪmpt.li:/ |
+| 30167 | poanicontin | /ˈpʰəʊŋˌi:.kən.tɪn/ | punicontin | /ˈpʰʌŋˌi:.kən.tɪn/ |
+| 32018 | onkson | /ˈəʊŋk.sən/ | unkson | /ˈʌŋk.sən/ |
+| 34459 | coinksples | /ˈkʰɔɪŋk.spəlz/ | cunksples | /ˈkʰʌŋk.spəlz/ |
+| 44040 | cabsoingan | /kʰəbˈsɔɪŋ.ən/ | cabsoungan | /kʰəbˈsʌŋ.ən/ |
+| 51884 | embonsing | /ˈɛm.bɑn.si:ŋ/ | embonseab | /ˈɛm.bɑn.si:b/ |
+| 56858 | inkscances | /ˈaɪŋk.skəns.ɪz/ | unkscances | /ˈʌŋk.skəns.ɪz/ |
+| 65193 | rerentringed | /ˌrɪˈri:n.tʰri:ŋd/ | rerentribed | /ˌrɪˈri:n.tʰri:bd/ |
+| 67163 | junksates | /ˈdʒuŋkˌseɪts/ | jangsates | /ˈdʒɑŋkˌseɪts/ |
+| 74357 | calpunfinx | /ˈkʰæl.pʰənˌfi:ŋks/ | calpunfempt | /ˈkʰæl.pʰənˌfi:mpt/ |
+| 82634 | etainxing | /ˈi:.tʰeɪŋks.ɪŋ/ | etaimpting | /ˈi:.tʰeɪmpt.ɪŋ/ |
+| 82663 | prenkspet | /ˈpʰri:ŋk.spət/ | prinkspet | /ˈpʰrɪŋk.spət/ |
+| 89559 | inkinkspicked | /ˌɪnˈkʰi:ŋk.spɪkt/ | inkinkspicked | /ˌɪnˈkʰɪŋk.spɪkt/ |
+| 104630 | misassincts | /ˌmɪsˈæ.si:ŋkts/ | misassinetses | /ˌmɪsˈæ.si:nts.əz/ |
+| 111784 | sleenxly | /ˈsli:ŋks.li:/ | promptly | /ˈpʰrɑmpt.li:/ |
+| 122194 | stuncter | /ˈstuŋkt.ɚ/ | stumpter | /ˈstumpt.ɚ/ |
+| 125518 | hoinksple | /ˈhɔɪŋk.spəl/ | hunksple | /ˈhʌŋk.spəl/ |
+| 127976 | anksurlds | /ˈeɪŋk.sɚldz/ | onksurlds | /ˈɔŋk.sɚldz/ |
+| 135531 | prainxes | /ˈpʰreɪŋks.əz/ | prampts | /pʰreɪmpts/ |
+| 145327 | nunct | /nuŋkt/ | numpt | /numpt/ |
+| 192490 | unneanged | /ˌʌnˈni:ŋd/ | unneebed | /ˌʌnˈni:bd/ |
+| 193364 | heathings | /ˈhɛ.θi:ŋz/ | heathibs | /ˈhɛ.θi:bz/ |
+| 196621 | batipings | /ˈbeɪ.təˌpʰi:ŋz/ | batopebes | /ˈbeɪ.təˌpʰi:bz/ |
+
+all changed seeds:
+21	COLLATERAL	spinct	/spɪŋkt/	stamps	/steɪmps/	
+147	COLLATERAL	clordish	/ˈkʰlɔr.di:ʃ/	groltill	/ˌgrəʊlˈtʰɪl/	repairStressedNuclei
+192	COLLATERAL	pregream	/ˈpʰri:ˌgri:m/	pregries	/ˈpʰri:ˌgri:z/	
+1022	COLLATERAL	streal	/stri:l/	streak	/stri:k/	
+1878	fixed	oanxcine	/ˈəʊŋkˌsi:n/	unkscene	/ˈʌŋkˌsi:n/	repairStressedNuclei
+2576	COLLATERAL	estreere	/ˈɪ.sti:r/	esteaf	/ˈɪ.sti:f/	
+2785	fixed	inksigra	/ˈaɪŋkˌsaɪ.grə/	unksigra	/ˈʌŋkˌsaɪ.grə/	repairStressedNuclei
+3580	COLLATERAL	overkebe	/ˈəʊ.vɚˌkʰi:b/	overkiege	/ˈəʊ.vɚˌkʰi:dʒ/	
+3686	COLLATERAL	powwompt	/ˈpʰaʊˌwʊmpt/	powwomps	/ˈpʰaʊˌwʊmps/	
+5893	COLLATERAL	balmises	/ˈbɑlˌmi:z.ɪz/	balmeals	/ˈbɑlˌmi:lz/	
+6284	COLLATERAL	unkserns	/ˈʌŋk.sɚnz/	angserns	/ˈɑŋk.sɚnz/	repairStressedNuclei
+7188	COLLATERAL	trariching	/ˈtʰrɛˌri:ʃ.ɪŋ/	trariguing	/ˈtʰrɛˌri:g.ɪŋ/	
+7437	COLLATERAL	prexthing	/ˈpʰreɪksθ.ɪŋ/	blinxing	/ˈblɪŋks.ɪŋ/	
+8007	fixed	alunksiltern	/əˈluŋk.səl.tɚn/	alanxciltern	/əˈlɑŋk.səl.tɚn/	repairStressedNuclei,alternateUnstressedRootNucleus
+8437	COLLATERAL	mextifts	/ˈmɛkˌstɪfts/	monksents	/ˈmɔŋk.seɪnts/	repairStressedNuclei
+8498	COLLATERAL	imponanted	/ɪmˈpɑŋ.ənt.əd/	impangented	/ɪmˈpæŋ.ənt.əd/	repairStressedNuclei
+9163	fixed	onkstan	/ˈəʊŋk.stən/	unkstan	/ˈʌŋk.stən/	repairStressedNuclei,alternateUnstressedRootNucleus
+9616	COLLATERAL	cheafs	/tʃi:fs/	cheaches	/ˈtʃi:tʃ.ɪz/	
+9774	COLLATERAL	bachies	/bæˈtʃi:z/	bacheel	/bæˈtʃi:l/	
+10718	fixed	coonxal	/ˈkʰʊŋks.əl/	coomptal	/ˈkʰʊmpt.əl/	
+10791	COLLATERAL	ingeaths	/ɪnˈdʒi:θs/	ingeashes	/ɪnˈdʒi:ʃ.ɪz/	
+12099	COLLATERAL	ectixths	/ˈɛk.ti:ksθs/	ectexts	/ˈɛk.ti:ksts/	
+12931	fixed	disseincting	/ˌdɪsˈsi:ŋkt.ɪŋ/	dissensting	/ˌdɪsˈsi:nst.ɪŋ/	
+13155	COLLATERAL	holoregis	/hɑˈlɚʒ.i:s/	holoregive	/hɑˈlɚʒ.i:v/	
+13277	COLLATERAL	apemes	/ˈæ.pʰi:mz/	oceages	/ˈɑ.si:dʒ.ɪz/	repairStressedNuclei
+13444	COLLATERAL	danksongs	/ˈdæŋkˌsɔŋz/	dengsongs	/ˈdɛŋkˌsɔŋz/	repairStressedNuclei
+14824	COLLATERAL	exongccemes	/ɛkˈsɔŋk.si:mz/	exanksemes	/ɛkˈsæŋk.si:mz/	repairStressedNuclei
+15662	fixed	smintongol	/smɪnˈtʰəʊŋ.gəl/	smintungol	/smɪnˈtʰʌŋ.gəl/	repairStressedNuclei,alternateUnstressedRootNucleus
+16570	COLLATERAL	mammershig	/ˈmæ.mɚ.ʃɪg/	mination	/məˈneɪ.ʃən/	
+17146	COLLATERAL	ankspen	/ˈæŋk.spən/	enkspen	/ˈɛŋk.spən/	repairStressedNuclei
+17148	COLLATERAL	onkstaining	/ˈɔŋk.stən.ɪŋ/	ankstaining	/ˈæŋk.stən.ɪŋ/	repairStressedNuclei
+17272	COLLATERAL	peeps	/pʰi:ps/	pieces	/ˈpʰi:s.ɪz/	
+17531	COLLATERAL	sealpt	/si:lpt/	sealct	/si:lkt/	
+17606	COLLATERAL	feebs	/fi:bz/	fieges	/ˈfi:dʒ.əz/	
+18293	COLLATERAL	helliefs	/ˈhɛ.li:fs/	helliches	/ˈhɛ.li:tʃ.əz/	
+19991	COLLATERAL	priftive	/ˈpraɪf.tʰi:v/	priftem	/ˈpraɪf.tʰi:m/	
+20474	COLLATERAL	andkinds	/ˌæŋˈkʰɪndz/	audrultz	/ˌɔˈdrults/	
+20508	fixed	screncts	/skri:ŋkts/	strumpts	/strumpts/	
+22023	COLLATERAL	calider	/ˈkʰɔ.lɪd.ɚ/	keteacher	/ˈkʰi:ˌtʰi:tʃ.ɚ/	repairStressedNuclei
+23143	COLLATERAL	holdses	/ˈhəʊld.səz/	holdsel	/ˈhəʊld.səl/	alternateUnstressedRootNucleus
+23917	COLLATERAL	coucheam	/ˈkʰuˌtʃi:m/	peliece	/ˈpɪ.li:s/	
+24050	fixed	overadjoinxly	/ˈəʊ.vɚ.əˌdʒɔɪŋks.li:/	overudgoymptly	/ˈəʊ.vɚ.əˌdʒɔɪmpt.li:/	
+25435	COLLATERAL	winvempsing	/ˈwɪnˌvi:mps.ɪŋ/	winvelpting	/ˈwɪnˌvi:lpt.ɪŋ/	
+26616	COLLATERAL	wosierowieth	/ˈwəʊʒ.ə.rə.wi:θ/	wosierijuish	/ˈwəʊʒ.ə.rə.wi:ʃ/	repairNucleusRime
+26788	COLLATERAL	surfaldish	/sɚˈfɔl.dɪʃ/	surfaldig	/sɚˈfɔl.dɪg/	repairStressedNuclei,alternateUnstressedRootNucleus
+28116	COLLATERAL	esenuregics	/ˈɪ.sɪn.jɚʒ.i:ks/	esenuregids	/ˈɪ.sɪn.jɚʒ.i:dz/	
+28752	fixed	coinkson	/ˈkʰɔɪŋk.sən/	cunkson	/ˈkʰʌŋk.sən/	repairStressedNuclei
+29114	COLLATERAL	responsitincib	/ˈrɪ.spɑn.səˌtɪn.si:b/	badiniontenub	/ˌbæˈdi:t.jənˌtʰɛn.jəb/	alternateUnstressedRootNucleus
+29658	COLLATERAL	attipsigue	/əˈtʰaɪpˌsi:g/	attipeseer	/əˈtʰaɪpˌsi:r/	repairStressedNuclei
+29786	COLLATERAL	chiprerenetes	/ˈtʃɪ.prɪˌri:.ni:ts/	chiprerenines	/ˈtʃɪ.prɪˌri:.ni:nz/	
+30167	fixed	poanicontin	/ˈpʰəʊŋˌi:.kən.tɪn/	punicontin	/ˈpʰʌŋˌi:.kən.tɪn/	repairStressedNuclei,alternateUnstressedRootNucleus
+31118	COLLATERAL	losdreave	/ˈləʊzˌdri:v/	losdream	/ˈləʊzˌdri:m/	
+31729	COLLATERAL	suncontip	/ˈsʌn.kən.təp/	suncontis	/ˈsʌn.kən.təs/	alternateUnstressedRootNucleus
+32018	fixed	onkson	/ˈəʊŋk.sən/	unkson	/ˈʌŋk.sən/	repairStressedNuclei,alternateUnstressedRootNucleus
+32042	COLLATERAL	kixth	/kʰi:ksθ/	kext	/kʰi:kst/	
+32613	fixed	cunksons	/ˈkʊŋk.sənz/	conkesons	/ˈkɑŋk.sənz/	repairStressedNuclei
+33272	COLLATERAL	inarmbives	/ˌɪnˈɑrm.bi:vz/	inarmbemes	/ˌɪnˈɑrm.bi:mz/	
+34318	COLLATERAL	alliege	/ˈæˌli:dʒ/	alleath	/ˈæˌli:θ/	
+34413	COLLATERAL	cousede	/kʰaʊˈzi:d/	cousete	/kʰaʊˈzi:t/	
+34459	fixed	coinksples	/ˈkʰɔɪŋk.spəlz/	cunksples	/ˈkʰʌŋk.spəlz/	repairStressedNuclei
+34626	fixed	tamsing	/ˈtʰæm.si:ŋ/	tamseab	/ˈtʰæm.si:b/	
+34666	fixed	distinct	/dɪˈsti:ŋkt/	mysteelft	/ˈmɪ.sti:lft/	
+34924	COLLATERAL	stessassiming	/stɪˈsɑˌsi:m.ɪŋ/	stesocesing	/stɪˈsɑˌsi:z.ɪŋ/	repairStressedNuclei
+34943	COLLATERAL	entilpted	/ˈɛn.tʰi:lpt.ɪd/	entixthed	/ˈɛn.tʰi:ksθt/	
+34960	COLLATERAL	debeams	/ˈdi:ˌbi:mz/	debeizes	/ˈdi:ˌbi:z.ɪz/	
+35633	COLLATERAL	prespit	/ˈpʰri:.spət/	prompish	/ˈpʰrɑm.pʰi:ʃ/	
+38309	fixed	unmintangthing	/ˌʌnˌmɪnˈtʰeɪŋkθ.ɪŋ/	unmintartzing	/ˌʌnˌmɪnˈtʰeɪrts.ɪŋ/	
+38317	COLLATERAL	geech	/gi:tʃ/	geep	/gi:p/	
+38776	fixed	ciging	/ˈsɪ.dʒi:ŋ/	tanoun	/tʰæˈnaʊn/	
+40621	COLLATERAL	cageraphonich	/ˌkʰæ.dʒɛ.rəˈfəʊ.ni:tʃ/	cageraphonip	/ˌkʰæ.dʒɛ.rəˈfəʊ.ni:p/	
+40881	COLLATERAL	soixths	/sɔɪksθs/	cantses	/ˈkʰænts.ɪz/	
+40917	COLLATERAL	rexpleever	/ˈrɛkˌspli:v.ɚ/	bunkstodder	/ˈbʌŋkˌstɑd.ɚ/	repairStressedNuclei
+41461	COLLATERAL	bleamed	/bli:md/	bleezed	/bli:zd/	
+41520	COLLATERAL	forexib	/ˈfɔrk.sɪb/	forksage	/ˈfɔrk.sɪdʒ/	alternateUnstressedRootNucleus
+43836	COLLATERAL	ponksembards	/ˈpɔŋk.sɪm.bɚdz/	panksembards	/ˈpæŋk.sɪm.bɚdz/	repairStressedNuclei
+44040	fixed	cabsoingan	/kʰəbˈsɔɪŋ.ən/	cabsoungan	/kʰəbˈsʌŋ.ən/	repairStressedNuclei
+44374	COLLATERAL	beeb	/bi:b/	biege	/bi:dʒ/	
+44956	COLLATERAL	fanjunkener	/ˌfænˈdʒʌŋ.kʰən.ɚ/	fanjankener	/ˌfænˈdʒɑŋ.kʰən.ɚ/	repairStressedNuclei
+45253	fixed	dainct	/deɪŋkt/	dainds	/deɪndz/	
+46094	COLLATERAL	ponksa	/ˈpʰɑŋk.sə/	panksa	/ˈpʰæŋk.sə/	repairStressedNuclei,repairNucleusWordPositions
+46560	fixed	onkscale	/ˈəʊŋkˌskeɪl/	unkscale	/ˈʌŋkˌskeɪl/	repairStressedNuclei
+47139	COLLATERAL	cableafous	/kʰəˈbli:f.əs/	cableechous	/kʰəˈbli:tʃ.əs/	
+47649	COLLATERAL	awethish	/ˈɔ.ðɪʃ/	awethig	/ˈɔ.ðɪg/	repairClusters,alternateUnstressedRootNucleus
+48524	COLLATERAL	mollonithery	/mɑˈləʊ.ni:θ.ɪr.i:/	mollonishery	/mɑˈləʊ.ni:ʃ.ɪr.i:/	
+49518	fixed	ficayncting	/fəˈkʰi:ŋkt.ɪŋ/	reporpsing	/ˈri:.pɔrps.ɪŋ/	
+51023	COLLATERAL	irgeriefful	/ˈaɪ.dʒɪ.ri:f.fəl/	irgeritchful	/ˈaɪ.dʒɪ.ri:tʃ.fəl/	repairStressedNuclei
+51884	fixed	embonsing	/ˈɛm.bɑn.si:ŋ/	embonseab	/ˈɛm.bɑn.si:b/	
+52565	fixed	sapting	/ˈsæp.ti:ŋ/	sapteab	/ˈsæp.ti:b/	
+52666	COLLATERAL	redettixth	/rɪˈdɛ.tʰɪksθ/	redetixt	/rɪˈdɛ.tʰɪkst/	repairStressedNuclei,alternateUnstressedRootNucleus
+53367	COLLATERAL	unstrebes	/ˌʌnˈstri:bz/	unscrums	/ˌʌnˈskrʌmz/	
+54223	COLLATERAL	cranst	/kʰreɪnst/	crampt	/kʰreɪmpt/	
+54407	COLLATERAL	hamezes	/hæˈmi:z.əz/	hameals	/hæˈmi:lz/	
+54724	COLLATERAL	ascompt	/ˈæ.skəmpt/	ascomps	/ˈæ.skəmps/	alternateUnstressedRootNucleus
+55106	COLLATERAL	allete	/æˈli:t/	allene	/æˈli:n/	
+55289	COLLATERAL	dolpanksean	/dəʊlˈpʰæŋk.si:n/	sorchempsive	/ˈsɔr.kɪmp.sɪv/	alternateUnstressedRootNucleus
+56060	COLLATERAL	sniketeeths	/ˈsnaɪ.kəˌtʰi:θs/	sniketiches	/ˈsnaɪ.kəˌtʰi:ʃ.əz/	
+56071	COLLATERAL	nymieces	/ˈnaɪˌmi:s.ɪz/	nymieves	/ˈnaɪˌmi:vz/	
+56858	fixed	inkscances	/ˈaɪŋk.skəns.ɪz/	unkscances	/ˈʌŋk.skəns.ɪz/	repairStressedNuclei
+58191	COLLATERAL	renhantzity	/ˌrɪnˈheɪnts.ə.ti:/	retmongthity	/rɪtˈmʌŋkθ.ɪ.tʰi:/	repairStressedNuclei,alternateUnstressedRootNucleus
+58910	COLLATERAL	meismopangries	/ˌmaɪz.məˈpʰæŋ.gri:z/	meismopengries	/ˌmaɪz.məˈpʰɛŋ.gri:z/	repairStressedNuclei
+58925	COLLATERAL	eviheabs	/ɪˈvi:.hi:bz/	eviheages	/ɪˈvi:.hi:dʒ.ɪz/	alternateUnstressedRootNucleus
+59644	fixed	dentinum	/ˌdi:nˈtʰi:ŋ.əm/	dentingm	/ˌdi:nˈtʰɪŋ.əm/	repairStressedNuclei
+61250	COLLATERAL	beefs	/bi:fs/	beeches	/ˈbi:tʃ.ɪz/	
+61445	COLLATERAL	preting	/ˈpʰri:t.ɪŋ/	prining	/ˈpʰri:n.ɪŋ/	
+61712	COLLATERAL	hetriguer	/ˈhɛˌtʰri:g.ɚ/	hetriefer	/ˈhɛˌtʰri:f.ɚ/	
+63182	COLLATERAL	golleting	/ˈgɑˌli:t.ɪŋ/	golleening	/ˈgɑˌli:n.ɪŋ/	
+65193	fixed	rerentringed	/ˌrɪˈri:n.tʰri:ŋd/	rerentribed	/ˌrɪˈri:n.tʰri:bd/	
+66528	COLLATERAL	miscreefer	/ˌmɪsˈkri:f.ɚ/	miscreacher	/ˌmɪsˈkri:tʃ.ɚ/	
+67163	fixed	junksates	/ˈdʒuŋkˌseɪts/	jangsates	/ˈdʒɑŋkˌseɪts/	repairStressedNuclei
+67466	COLLATERAL	grampter	/ˈgreɪmpt.ɚ/	prentser	/ˈpri:nts.ɚ/	
+68024	COLLATERAL	quastear	/ˈkʰwæ.sti:r/	quastiff	/ˈkʰwæ.sti:f/	
+70059	fixed	congczarded	/ˈkʰəʊŋk.sɚd.ɪd/	cunczarded	/ˈkʰʌŋk.sɚd.ɪd/	repairStressedNuclei
+70879	COLLATERAL	phosynct	/ˈfəʊ.səŋkt/	phosints	/ˈfəʊ.sənts/	alternateUnstressedRootNucleus
+72267	COLLATERAL	teath	/tʰi:θ/	tiche	/tʰi:ʃ/	
+72755	fixed	peevanx	/ˈpʰi:ˌveɪŋks/	peevampt	/ˈpʰi:ˌveɪmpt/	repairStressedNuclei
+72774	COLLATERAL	conomps	/ˈkʰɑŋ.əmps/	canglets	/ˈkʰɑŋ.əlts/	alternateUnstressedRootNucleus
+73716	COLLATERAL	flunderbiper	/ˈflʌn.dɚ.bi:p.ɚ/	flunderbeser	/ˈflʌn.dɚ.bi:s.ɚ/	
+74056	COLLATERAL	eccampts	/ˈɪˌkʰeɪmpts/	eccaltzes	/ˈɪˌkʰeɪlts.ɪz/	
+74357	fixed	calpunfinx	/ˈkʰæl.pʰənˌfi:ŋks/	calpunfempt	/ˈkʰæl.pʰənˌfi:mpt/	
+75044	COLLATERAL	angsantment	/ˈæŋk.sənt.mənt/	unplestment	/ənˈpʰlɛst.mənt/	repairStressedNuclei
+75300	COLLATERAL	rumpt	/rumpt/	rultz	/rults/	
+75309	COLLATERAL	eyeheisher	/ˈaɪ.hi:ʃ.ɚ/	echiter	/ˈɪ.kət.ɚ/	repairStressedNuclei
+75387	COLLATERAL	league	/li:g/	lear	/li:r/	
+75809	COLLATERAL	cadymnafetished	/ˈkʰæ.dəmˌneɪf.ti:ʃt/	mindaisaldeded	/ˈmɪnˌdeɪ.zəl.dɛd.ɪd/	
+76074	COLLATERAL	itieths	/ˈɪ.ti:θs/	oofoils	/ˈuˌfɔɪlz/	repairStressedNuclei
+76453	COLLATERAL	carbandkas	/kʰɑrˈbæŋ.kʰəz/	carbandkas	/kʰɑrˈbɛŋ.kʰəz/	repairStressedNuclei
+77123	fixed	sibsanxes	/ˈsɪb.seɪŋks.ɪz/	hoplermpts	/ˈhɑ.pʰlɚmpts/	
+77692	COLLATERAL	helcts	/hi:lkts/	hexts	/hi:ksts/	
+78582	COLLATERAL	onkserodundent	/ˈɔŋk.sɪ.rɑ.dun.dənt/	onccerodundent	/ˈɑŋk.sɪ.rɑ.dun.dənt/	repairStressedNuclei
+79302	COLLATERAL	misempsteend	/ˌmɪsˈɪmp.sti:nd/	misengstift	/ˌmɪsˈɛŋkˌstɪft/	repairStressedNuclei
+80002	COLLATERAL	dericiche	/ˈdɛ.rəˌsi:ʃ/	dericigue	/ˈdɛ.rəˌsi:g/	
+81540	COLLATERAL	dongsis	/ˈdɔŋk.sɪs/	danksis	/ˈdæŋk.sɪs/	repairStressedNuclei,alternateUnstressedRootNucleus
+81541	COLLATERAL	sangseted	/ˈsɑŋk.si:t.ɪd/	senkseted	/ˈsɛŋk.si:t.ɪd/	repairStressedNuclei
+82399	COLLATERAL	echolal	/eɪˈʃɑl.əl/	allebal	/əˈli:b.əl/	
+82445	COLLATERAL	ancollable	/ˈæŋˌkʰɔl.ə.bəl/	oltidgeable	/əʊlˈtʰi:dʒ.ə.bəl/	
+82634	fixed	etainxing	/ˈi:.tʰeɪŋks.ɪŋ/	etaimpting	/ˈi:.tʰeɪmpt.ɪŋ/	
+82663	fixed	prenkspet	/ˈpʰri:ŋk.spət/	prinkspet	/ˈpʰrɪŋk.spət/	repairStressedNuclei
+82931	fixed	myprinct	/ˈmɪˌpʰri:ŋkt/	myprends	/ˈmɪˌpʰri:ndz/	
+83888	COLLATERAL	copleashing	/ˈkʰɑˌpʰli:ʃ.ɪŋ/	paympouting	/ˈpʰeɪm.pʰaʊt.ɪŋ/	
+85874	COLLATERAL	ragigonly	/ræˈdʒɪ.gən.li:/	harrazieeply	/hɛˈreɪʒˌi:p.li:/	
+86182	fixed	expayncts	/ˈɪkˌspeɪŋkts/	astrompses	/ˈæ.strəmps.əz/	
+86191	COLLATERAL	swibinly	/ˈswaɪ.bən.li:/	plydirely	/ˈpʰlaɪ.di:r.li:/	
+86770	COLLATERAL	fouriege	/ˈfɔˌri:dʒ/	foureath	/ˈfɔˌri:θ/	
+87048	COLLATERAL	caplentz	/ˈkʰæ.pli:nts/	caplempt	/ˈkʰæ.pli:mpt/	
+88238	COLLATERAL	deprib	/ˈdi:.prəb/	depriage	/ˈdi:.prɪdʒ/	alternateUnstressedRootNucleus
+88579	fixed	sewpoinxed	/ˈsuˌpʰɔɪŋkst/	photuncted	/ˈfəʊ.tʰəŋkt.ɪd/	
+89163	COLLATERAL	banlempts	/ˈbæn.li:mpts/	banlempses	/ˈbæn.li:mps.ɪz/	
+89348	COLLATERAL	pleafing	/ˈpʰli:f.ɪŋ/	pleaching	/ˈpʰli:tʃ.ɪŋ/	
+89487	fixed	retomnancted	/ˌrɪˈtʰɑm.neɪŋkt.ɪd/	reshimbuncted	/ˌrɪˈʃɪm.bəŋkt.ɪd/	
+89559	fixed	inkinkspicked	/ˌɪnˈkʰi:ŋk.spɪkt/	inkinkspicked	/ˌɪnˈkʰɪŋk.spɪkt/	repairStressedNuclei
+90465	COLLATERAL	hetish	/ˈhɪ.tʰi:ʃ/	hyteague	/ˈhɪ.tʰi:g/	
+91960	fixed	onksainter	/ˈəʊŋk.seɪnt.ɚ/	unksainter	/ˈʌŋk.seɪnt.ɚ/	repairStressedNuclei
+92493	COLLATERAL	aesealpt	/ɛˈsi:lpt/	aesielft	/ɛˈsi:lft/	
+94486	COLLATERAL	unfenccist	/ənˈfɛŋk.səst/	unfinccist	/ənˈfɪŋk.səst/	repairStressedNuclei,alternateUnstressedRootNucleus
+94842	COLLATERAL	flenenqusa	/ˌflɛnˈjɛŋk.sə/	flenyinksa	/ˌflɛnˈjɪŋk.sə/	repairStressedNuclei,repairNucleusWordPositions,alternateUnstressedRootNucleus
+95419	COLLATERAL	oleseled	/ˈəʊl.seɪld/	egreaged	/ˈɜ.gri:dʒd/	repairStressedNuclei
+95671	COLLATERAL	struckel	/ˈstrʌ.kəl/	scrorile	/skrɔˈri:l/	
+95738	COLLATERAL	wishel	/ˈwɪ.ʃəl/	sedage	/ˈsɛ.dɪdʒ/	alternateUnstressedRootNucleus
+95848	COLLATERAL	monvinct	/ˈmʌn.vəŋkt/	kestilts	/ˈkʰɛ.stəlts/	alternateUnstressedRootNucleus
+97004	COLLATERAL	swontsest	/ˈswʊnts.ɪst/	swomptest	/ˈswʊmpt.ɪst/	
+97711	COLLATERAL	etheliels	/ɪˈθɛ.li:lz/	ethelics	/ɪˈθɛ.li:ks/	repairStressedNuclei
+98705	fixed	chinkseals	/ˈkʰaɪŋk.si:lz/	kunkseals	/ˈkʰʌŋk.si:lz/	repairStressedNuclei
+98749	COLLATERAL	oilfthal	/ˈɔɪlfθ.əl/	oikstal	/ˈɔɪkst.əl/	
+99090	COLLATERAL	dieldib	/ˈdi:l.di:b/	denchod	/ˈdɪn.tʃəd/	alternateUnstressedRootNucleus
+100109	fixed	previnxing	/ˈpʰri:.vi:ŋks.ɪŋ/	previmpting	/ˈpʰri:.vi:mpt.ɪŋ/	
+100479	COLLATERAL	botheashing	/ˌbɑˈði:ʃ.ɪŋ/	bothieging	/ˌbɑˈði:g.ɪŋ/	
+100497	COLLATERAL	releempted	/ˌrɪˈli:mpt.əd/	releeltzed	/ˌrɪˈli:ltst/	
+100904	COLLATERAL	zanchrics	/ˈzæŋ.krɪks/	kinksenes	/ˈkɪŋk.si:nz/	repairStressedNuclei
+101013	COLLATERAL	prostriches	/ˈpʰrɑ.stri:tʃ.ɪz/	prostrips	/ˈpʰrɑ.stri:ps/	
+101147	COLLATERAL	harrishes	/ˈhɛ.ri:ʃ.ɪz/	rariefs	/ˈrɛ.ri:fs/	
+101971	COLLATERAL	moseliefing	/ˈməʊz.li:f.ɪŋ/	lutraling	/ˈlu.tʰreɪl.ɪŋ/	
+103062	COLLATERAL	abatear	/ˌæˈbæ.tʰi:r/	abatiff	/ˌæˈbæ.tʰɪf/	alternateUnstressedRootNucleus
+103676	COLLATERAL	uncxielded	/ˈʌŋkˌsi:ld.əd/	angsielded	/ˈɑŋkˌsi:ld.əd/	repairStressedNuclei
+103790	COLLATERAL	runkspin	/ˈrʌŋkˌspɪn/	senkstorm	/ˈsɛŋk.stɚm/	repairStressedNuclei
+104630	fixed	misassincts	/ˌmɪsˈæ.si:ŋkts/	misassinetses	/ˌmɪsˈæ.si:nts.əz/	
+104665	COLLATERAL	angsizus	/ˈɑŋk.sə.zuz/	anxcizus	/ˈæŋk.sə.zuz/	repairStressedNuclei
+104772	COLLATERAL	illebe	/ˈɪˌli:b/	eliege	/ˈɪˌli:dʒ/	
+105192	COLLATERAL	coimps	/kʰɔɪmps/	coiltz	/kʰɔɪlts/	
+105294	COLLATERAL	clinkseafed	/ˈkʰlɪŋkˌsi:ft/	trexparded	/ˈtʰrɛk.spɚd.ɪd/	
+105337	COLLATERAL	titaceiked	/tʰɪˈtʰeɪ.ʃi:kt/	titaceided	/tʰɪˈtʰeɪ.ʃi:d.əd/	
+105689	COLLATERAL	tellishing	/ˈtʰɛ.li:ʃ.ɪŋ/	wizarding	/ˈwɪ.zɚd.ɪŋ/	
+106006	COLLATERAL	nalayrtz	/ˈneɪ.leɪrts/	nalompt	/ˈneɪ.ləmpt/	repairStressedNuclei,alternateUnstressedRootNucleus
+106806	COLLATERAL	echeebal	/əˈkʰi:b.əl/	echiegeal	/əˈkʰi:dʒ.əl/	
+106929	COLLATERAL	meteeches	/məˈtʰi:tʃ.ɪz/	meteeps	/məˈtʰi:ps/	
+108893	COLLATERAL	rulps	/rulps/	bunct	/bʌŋkt/	
+109029	COLLATERAL	wixietungues	/wɪk.si:ˈtʌŋ.uz/	wixietanues	/wɪk.si:ˈtɑŋ.uz/	repairStressedNuclei,repairNucleusWordPositions
+109376	COLLATERAL	fuhratenes	/ˈfʊ.reɪt.ni:s/	gousuation	/ˈguʒˌweɪ.ʃən/	
+109560	COLLATERAL	seximpt	/ˈsɛkˌsi:mpt/	seximpse	/ˈsɛkˌsi:mps/	
+109853	COLLATERAL	noltongant	/nəʊlˈtʰɔŋ.ənt/	noltangant	/nəʊlˈtʰæŋ.ənt/	repairStressedNuclei
+110056	COLLATERAL	reunkstemns	/ˌrɪˌʌŋkˈstɛmz/	reinkspates	/ˌrɪˈɪŋk.speɪts/	repairStressedNuclei
+110154	COLLATERAL	fenteeving	/ˈfɛnˌti:v.ɪŋ/	fenteeming	/ˈfɛnˌti:m.ɪŋ/	
+110213	COLLATERAL	borejejerseed	/ˈbɔ.ri:ˌdʒɛ.dʒɚ.zɪd/	folegialipipe	/ˈfəʊ.li:.dʒə.lə.pi:p/	
+110265	COLLATERAL	coulpting	/ˈkʰulpt.ɪŋ/	coolmsing	/ˈkʰulmz.ɪŋ/	
+111784	fixed	sleenxly	/ˈsli:ŋks.li:/	promptly	/ˈpʰrɑmpt.li:/	
+112145	COLLATERAL	agaled	/ˈæ.geɪld/	eteaged	/ˈɪ.ti:dʒd/	
+113558	COLLATERAL	robvibeme	/rəʊbˈvi:.bi:m/	robvibies	/rəʊbˈvi:.bi:z/	
+113884	COLLATERAL	seampt	/si:mpt/	seamps	/si:mps/	
+114126	fixed	itanings	/ˈaɪ.tʰə.ni:ŋz/	omonaushes	/ˈəʊ.mɑ.nəʃ.ɪz/	repairStressedNuclei
+114535	COLLATERAL	firstswexes	/ˈfɚstˌswɛks.ɪz/	rengstists	/ˈrɛŋk.stəsts/	repairStressedNuclei
+114837	COLLATERAL	prezirmogiping	/ˌpʰri:.zɚˈmɑ.dʒi:p.ɪŋ/	prezirmogiecing	/ˌpʰri:.zɚˈmɑ.dʒi:s.ɪŋ/	repairStressedNuclei
+115098	fixed	minkson	/ˈmaɪŋk.sən/	munkson	/ˈmʌŋk.sən/	repairStressedNuclei
+115141	fixed	taincts	/teɪŋkts/	taimpts	/teɪmpts/	
+115420	fixed	ackskeinxes	/ˈæk.skeɪŋks.əz/	ackskampts	/ˈæk.skeɪmpts/	
+116272	COLLATERAL	kellies	/ˈkʰɛ.li:z/	keliel	/ˈkʰɛ.li:l/	repairStressedNuclei
+116533	COLLATERAL	dipung	/ˈdɪ.pəŋ/	lusive	/ˈlu.sɪv/	alternateUnstressedRootNucleus
+116877	COLLATERAL	angkstam	/ˈɑŋkˌstæm/	ankstam	/ˈæŋkˌstæm/	repairStressedNuclei
+116978	COLLATERAL	dinbartied	/ˈdɪn.bɑr.ti:d/	dinbartiet	/ˈdɪn.bɑr.ti:t/	
+117080	COLLATERAL	ocerandsankest	/ɑ.sɪ.rændˈsɑŋ.kʰə.ɪst/	ocerandsankest	/ɑ.sɪ.rændˈsæŋ.kʰə.ɪst/	repairStressedNuclei
+119032	COLLATERAL	helct	/hi:lkt/	hext	/hi:kst/	
+119313	fixed	kankspet	/ˈkʰeɪŋk.spət/	conkspet	/ˈkʰɔŋk.spət/	repairStressedNuclei,alternateUnstressedRootNucleus
+120907	COLLATERAL	paympting	/ˈpʰeɪmpt.ɪŋ/	leampting	/ˈli:mpt.ɪŋ/	
+120965	COLLATERAL	pophyll	/ˈpʰəʊ.fɪl/	pophic	/ˈpʰəʊ.fɪk/	alternateUnstressedRootNucleus
+122060	fixed	frotlenc	/ˌfrɑtˈlɜŋk/	frotlenc	/ˌfrɑtˈlɛŋk/	repairStressedNuclei
+122171	COLLATERAL	detimpts	/dəˈtʰi:mpts/	detiltzes	/dəˈtʰi:lts.əz/	
+122194	fixed	stuncter	/ˈstuŋkt.ɚ/	stumpter	/ˈstumpt.ɚ/	
+123263	COLLATERAL	swarebes	/ˈswɔˌri:bz/	swarieges	/ˈswɔˌri:dʒ.əz/	
+123738	COLLATERAL	schosear	/ˈskɑ.si:r/	schosief	/ˈskɑ.sɪf/	alternateUnstressedRootNucleus
+125167	COLLATERAL	senceisher	/ˈsɪn.si:ʃ.ɚ/	captiger	/ˈkʰæp.tʰɪdʒ.ɚ/	
+125518	fixed	hoinksple	/ˈhɔɪŋk.spəl/	hunksple	/ˈhʌŋk.spəl/	repairStressedNuclei
+125522	COLLATERAL	sonqussor	/ˈsɑŋk.sɚ/	sanksor	/ˈsæŋk.sɚ/	repairStressedNuclei
+125757	fixed	foyncts	/fɔɪŋkts/	fointses	/ˈfɔɪnts.ɪz/	
+126723	fixed	pinx	/pʰi:ŋks/	peampt	/pʰi:mpt/	
+126745	COLLATERAL	frixative	/frɪgˈzeɪ.tʰi:v/	frixateme	/frɪgˈzeɪ.tʰi:m/	
+126999	COLLATERAL	ecleamps	/ˈɛ.kli:mps/	ecleakst	/ˈɛ.kli:kst/	
+127534	fixed	inksis	/ˈaɪŋk.səs/	unksis	/ˈʌŋk.səs/	repairStressedNuclei
+127976	fixed	anksurlds	/ˈeɪŋk.sɚldz/	onksurlds	/ˈɔŋk.sɚldz/	repairStressedNuclei
+128977	fixed	chipsynx	/ˌkʰɪpˈsi:ŋks/	bandents	/ˈbæn.dənts/	
+129021	COLLATERAL	dawkeeb	/dɔˈkʰi:b/	dawkiege	/dɔˈkʰi:dʒ/	
+130010	COLLATERAL	tallegrit	/ˈtʰæ.lə.grɪt/	tallegrin	/ˈtʰæ.lə.grɪn/	alternateUnstressedRootNucleus
+130590	COLLATERAL	liximpted	/ˈlɪg.zəmpt.ɪd/	buthempted	/ˈbʌt.hi:mpt.ɪd/	
+131045	COLLATERAL	kendses	/ˈkʰi:ndz.ɪz/	chempts	/kʰi:mpts/	
+131543	COLLATERAL	tehinx	/ˈtʰɛ.hɪŋks/	tehimpt	/ˈtʰɛ.həmpt/	alternateUnstressedRootNucleus
+132135	COLLATERAL	canscleap	/ˈkʰænsˌkli:p/	coastspic	/ˈkʰəʊst.spi:k/	
+132409	fixed	overarranct	/ˈəʊ.vɚˌɛˌreɪŋkt/	overairamept	/ˈəʊ.vɚˌɛˌreɪmpt/	
+132633	COLLATERAL	ristreeps	/ˈrɪ.sti:ps/	risteses	/ˈrɪ.sti:s.ɪz/	
+133345	COLLATERAL	reach	/ri:tʃ/	reap	/ri:p/	
+133649	COLLATERAL	speverankered	/ˌspɛvˈræŋ.kʰɚd/	speverenkered	/ˌspɛvˈrɛŋ.kʰɚd/	repairStressedNuclei
+133745	COLLATERAL	macieth	/ˈmeɪ.ʃɪθ/	meshish	/ˈmeɪ.ʃɪʃ/	alternateUnstressedRootNucleus
+133782	COLLATERAL	presers	/ˈpʰreɪ.zɚs/	stycebe	/ˈstaɪˌsi:b/	
+134169	COLLATERAL	emish	/ˈɪ.mi:ʃ/	emeague	/ˈɪ.mi:g/	repairStressedNuclei
+134490	COLLATERAL	misatteeves	/ˌmɪs.əˈtʰi:vz/	misatteems	/ˌmɪs.əˈtʰi:mz/	
+134705	COLLATERAL	diskabdeaf	/ˌdɪs.kəbˈdi:f/	diskabdeach	/ˌdɪs.kəbˈdi:tʃ/	
+135029	COLLATERAL	priche	/pʰri:ʃ/	prieg	/pʰri:g/	
+135268	fixed	kanksten	/ˈkʰeɪŋk.stən/	conksten	/ˈkʰɔŋk.stən/	repairStressedNuclei
+135394	COLLATERAL	kibbortz	/ˈkʰɪˌbɔrts/	lankimpt	/ˈlæŋˌi:mpt/	
+135531	fixed	prainxes	/ˈpʰreɪŋks.əz/	prampts	/pʰreɪmpts/	
+135538	COLLATERAL	printulpsing	/ˈpʰrɪn.tulps.ɪŋ/	stinkimpsing	/stɪŋˈkʰi:mps.ɪŋ/	alternateUnstressedRootNucleus
+135861	COLLATERAL	gradympts	/ˈgræ.di:mpts/	gradyltses	/ˈgræ.di:lts.ɪz/	
+136561	COLLATERAL	sheebal	/ˈʃi:b.əl/	shiegeal	/ˈʃi:dʒ.əl/	
+137719	COLLATERAL	esubier	/ˈɪ.zəˌbi:r/	esubeef	/ˈɪ.zəˌbi:f/	
+137844	COLLATERAL	esignly	/ɪˈzaɪn.li:/	ineagely	/ˈɪ.tʰi:dʒ.li:/	repairStressedNuclei
+137902	COLLATERAL	nanebe	/ˈnaɪˌni:b/	naniege	/ˈnaɪˌni:dʒ/	
+138138	COLLATERAL	onkspood	/ˈɔŋkˌspʊd/	ankspood	/ˈæŋkˌspʊd/	repairStressedNuclei
+139987	COLLATERAL	bleyotishes	/bəlˈjɔ.ti:ʃ.ɪz/	mentaceouses	/ˈmɛn.teɪ.ʃəs.əz/	
+140317	COLLATERAL	tistreel	/tʰɪˈstri:l/	kunksome	/ˈkʰʌŋk.səm/	repairStressedNuclei
+140602	COLLATERAL	surneysness	/ˈsɚ.ni:z.nəs/	sernealness	/ˈsɚ.ni:l.nəs/	repairStressedNuclei
+141694	COLLATERAL	utrympsed	/ˈju.tʰri:mpst/	utrealpted	/ˈju.tʰri:lpt.əd/	
+142946	COLLATERAL	orntlept	/ˈɔrn.təlpt/	orntlefth	/ˈɔrn.təlfθ/	alternateUnstressedRootNucleus
+142954	COLLATERAL	meaf	/mi:f/	meach	/mi:tʃ/	
+143146	COLLATERAL	intreases	/ənˈtʰri:s.ɪz/	intrieves	/ənˈtʰri:vz/	
+143806	COLLATERAL	dincerish	/ˈdɪnˌsɛ.ri:ʃ/	subvanal	/ˈsʌb.və.nəl/	
+144262	COLLATERAL	artites	/ɑrˈtʰi:ts/	entieses	/ˈɜn.tʰi:z.əz/	repairStressedNuclei
+144637	COLLATERAL	assique	/ˈæˌsi:k/	acede	/ˈæˌsi:d/	
+144740	COLLATERAL	liecing	/ˈli:s.ɪŋ/	lieving	/ˈli:v.ɪŋ/	
+145327	fixed	nunct	/nuŋkt/	numpt	/numpt/	
+145861	COLLATERAL	kexenulfth	/kʰəgˈzɛnˌjulfθ/	kexenuxt	/kʰəgˈzɛnˌjukst/	repairStressedNuclei
+146527	COLLATERAL	newpiefs	/ˈnu.pi:fs/	nellirs	/ˈnɛ.li:rz/	
+147072	COLLATERAL	dingates	/ˈdɪŋ.əts/	mopires	/ˈmɑ.pi:rz/	
+148436	COLLATERAL	cintepskates	/sɪnˈtɛp.skeɪts/	kunkseclears	/ˈkʰʌŋk.sɛˌkʰlɪrz/	repairStressedNuclei
+151446	COLLATERAL	overreindsing	/ˈəʊ.vɚˌreɪndz.ɪŋ/	overrampting	/ˈəʊ.vɚˌreɪmpt.ɪŋ/	
+151647	COLLATERAL	meat	/mi:t/	mean	/mi:n/	
+153438	COLLATERAL	paympts	/pʰeɪmpts/	paympses	/ˈpʰeɪmps.əz/	
+155288	fixed	crandoyny	/kʰrənˈdɔɪŋˌaɪ/	crandunguy	/kʰrənˈdʌŋˌaɪ/	repairStressedNuclei
+155433	COLLATERAL	eliefing	/ˈɪˌli:f.ɪŋ/	eleaching	/ˈɪˌli:tʃ.ɪŋ/	repairStressedNuclei
+156220	COLLATERAL	unkstemes	/ˈʌŋk.sti:mz/	instrings	/ˈɪn.strɪŋz/	
+156699	COLLATERAL	tonseage	/ˈtʰɑn.si:dʒ/	toncieth	/ˈtʰɑn.si:θ/	
+156784	COLLATERAL	wadigleab	/wəˈdaɪ.li:b/	wadigleage	/wəˈdaɪ.li:dʒ/	alternateUnstressedRootNucleus
+157103	COLLATERAL	inartstormed	/ˌɪnˈɑrt.stɚmd/	inunkspoched	/ˌɪnˈʌŋk.spəʊkt/	repairStressedNuclei
+158874	COLLATERAL	menksing	/ˈmɛŋkˌsɪŋ/	minksing	/ˈmɪŋkˌsɪŋ/	repairStressedNuclei
+159102	COLLATERAL	dequenmeasing	/dɪˈkʰwɛn.mi:s.ɪŋ/	dequenmiving	/dɪˈkʰwɛn.mi:v.ɪŋ/	
+160208	COLLATERAL	ethere	/ˈɛ.ði:r/	ethief	/ˈɛ.ði:f/	
+160405	COLLATERAL	seague	/si:g/	seer	/si:r/	
+162361	COLLATERAL	heafs	/hi:fs/	heaches	/ˈhi:tʃ.ɪz/	
+162788	COLLATERAL	derannulpt	/ˈdɪ.rən.julpt/	derannulft	/ˈdɪ.rən.julft/	
+165384	COLLATERAL	anksticks	/ˈæŋkˌstɪks/	enkesticks	/ˈɛŋkˌstɪks/	repairStressedNuclei
+165815	fixed	ejinct	/ˈɪ.dʒi:ŋkt/	ejeants	/ˈɪ.dʒi:nts/	repairClusters
+166480	COLLATERAL	stapievived	/ˈstæ.pʰi:ˌvi:vd/	stapievemed	/ˈstæ.pʰi:ˌvi:md/	
+166783	COLLATERAL	spapontaskets	/spəˈpʰɑn.tʰæ.skəts/	blumajonksens	/blʌ.məˈdʒɔŋk.sɪnz/	repairStressedNuclei
+166879	COLLATERAL	deteathed	/ˌdɪˈtʰi:θt/	ditiched	/ˌdɪˈtʰi:ʃt/	
+167748	COLLATERAL	dismodingontrone	/ˌdɪs.məʊˈdɪŋ.gən.trəʊn/	disshinksinuegis	/ˌdɪsˈʃɪŋk.sənˌjuʒ.əs/	repairStressedNuclei
+168606	COLLATERAL	unksoning	/ˈʌŋk.sən.ɪŋ/	angksoning	/ˈɑŋk.sən.ɪŋ/	repairStressedNuclei
+169798	fixed	renkspics	/ˈri:ŋk.spɪks/	rinkspics	/ˈrɪŋk.spɪks/	repairStressedNuclei
+171489	COLLATERAL	ampseartz	/ˈæmp.si:rts/	ampseampt	/ˈæmp.si:mpt/	
+172319	fixed	esangulleghie	/ɪˈseɪŋ.ə.ləg.hi:/	esongellighie	/ɪˈsɔŋ.ə.ləg.hi:/	repairStressedNuclei,repairNucleusWordPositions
+174508	COLLATERAL	ameached	/ˈæˌmi:tʃt/	ameeped	/ˈæˌmi:pt/	repairStressedNuclei
+174603	COLLATERAL	hisanct	/həˈsæŋkt/	hecenct	/həˈsɛŋkt/	repairStressedNuclei,alternateUnstressedRootNucleus
+174669	COLLATERAL	fauthearer	/ˌfɔˈθi:r.ɚ/	fauthiefer	/ˌfɔˈθi:f.ɚ/	
+175172	COLLATERAL	speafs	/spi:fs/	speaches	/ˈspi:tʃ.ɪz/	
+175917	COLLATERAL	bellicib	/bɪˈlɪ.si:b/	belliceage	/bɪˈlɪ.si:dʒ/	
+178213	COLLATERAL	irtsmiving	/ˈɚt.smi:v.ɪŋ/	irtsmeming	/ˈɚt.smi:m.ɪŋ/	repairStressedNuclei
+179489	COLLATERAL	roldiefs	/ˈrəʊlˌdi:fs/	roldeeches	/ˈrəʊlˌdi:tʃ.əz/	
+180051	COLLATERAL	reheaks	/ˌrɪˈhi:ks/	reveres	/ˌrɪˈvɛrz/	
+180283	COLLATERAL	enkspeeds	/ˈɛŋk.spi:dz/	inkspeeds	/ˈɪŋk.spi:dz/	repairStressedNuclei
+181501	COLLATERAL	gunksis	/ˈgʌŋk.səs/	gonkesis	/ˈgɑŋk.səs/	repairStressedNuclei
+182169	COLLATERAL	chantites	/ˈʃɑnˌtʰi:ts/	chantines	/ˈʃɑnˌtʰi:nz/	
+182578	COLLATERAL	cankaboportada	/ˈkʰæŋ.kə.bɑ.pɔrˌtʰɑ.də/	kenkaboportada	/ˈkʰɛŋ.kə.bɑ.pɔrˌtʰɑ.də/	repairStressedNuclei
+182579	COLLATERAL	liquimed	/ˈlɪˌkʰi:md/	liquised	/ˈlɪˌkʰi:zd/	
+183241	COLLATERAL	tatoidges	/tʰæˈtʃɔɪ.dʒɪz/	tatoigial	/tʰæˈtʃɔɪ.dʒɪl/	repairStressedNuclei,alternateUnstressedRootNucleus
+183265	COLLATERAL	fessemipness	/fəˈsɜ.mi:p.nəs/	fessemisness	/fəˈsɜ.mi:s.nəs/	repairStressedNuclei,alternateUnstressedRootNucleus
+183789	COLLATERAL	clutimpt	/ˈkʰlʌ.tʰɪmpt/	clutimpse	/ˈkʰlʌ.tʰɪmps/	alternateUnstressedRootNucleus
+184184	fixed	menct	/meɪŋkt/	maints	/meɪnts/	
+184382	COLLATERAL	croluxths	/ˈkʰrəʊlˌjuksθs/	croaluexts	/ˈkʰrəʊlˌjuksts/	
+185149	COLLATERAL	breasemeless	/ˈbrɛ.si:m.ləs/	breasesless	/ˈbrɛ.si:z.ləs/	
+186632	COLLATERAL	chisten	/ˈkʰɪ.sən/	cysice	/sɪˈzi:s/	
+187112	COLLATERAL	smoccunct	/ˈsmɑ.kʰəŋkt/	scomeltz	/skəˈmi:lts/	alternateUnstressedRootNucleus
+187364	COLLATERAL	ultring	/ˈʌl.tʰrɪŋ/	ultrib	/ˈʌl.tʰrɪb/	alternateUnstressedRootNucleus
+187566	fixed	vambunxes	/ˈvæm.bʊŋks.əz/	hympoltzes	/ˈhɪmˌpʰɑlts.ɪz/	
+189264	COLLATERAL	chifire	/ˈkʰɪ.fi:r/	chifief	/ˈkʰɪ.fi:f/	repairStressedNuclei
+189298	COLLATERAL	kiegest	/ˈkʰi:dʒ.ɪst/	queathest	/ˈkʰi:θ.ɪst/	
+190807	COLLATERAL	eaptangsis	/i:pˈtʰɑŋk.səs/	eaptanksis	/i:pˈtʰæŋk.səs/	repairStressedNuclei
+190816	COLLATERAL	rulcomps	/ˈrʌl.kʰəmps/	rulklets	/ˈrʌl.kʰəlts/	alternateUnstressedRootNucleus
+192490	fixed	unneanged	/ˌʌnˈni:ŋd/	unneebed	/ˌʌnˈni:bd/	
+193236	COLLATERAL	marnestribs	/ˈmɑr.nɪ.stri:bz/	suxpenthiles	/ˈʃʊk.spɛnˌθaɪlz/	
+193364	fixed	heathings	/ˈhɛ.θi:ŋz/	heathibs	/ˈhɛ.θi:bz/	
+193556	COLLATERAL	plinseedable	/ˈpʰlɪn.si:d.ə.bəl/	plincitable	/ˈpʰlɪn.si:t.ə.bəl/	
+194339	fixed	inspobunct	/ˌɪnˈspəʊ.bʊŋkt/	inspobunds	/ˌɪnˈspəʊ.bʊndz/	
+194540	COLLATERAL	sowaltz	/ˈsʌˌwɔlts/	physimpt	/ˈfɪ.zi:mpt/	
+195277	COLLATERAL	cleses	/ˈkʰli:z.ɪz/	cleals	/kʰli:lz/	
+195491	COLLATERAL	distreats	/ˈdɪˌstri:ts/	distrenes	/ˈdɪˌstri:nz/	
+195655	COLLATERAL	tarteeding	/ˈtʰɑr.tʰi:d.ɪŋ/	tarteeting	/ˈtʰɑr.tʰi:t.ɪŋ/	
+196621	fixed	batipings	/ˈbeɪ.təˌpʰi:ŋz/	batopebes	/ˈbeɪ.təˌpʰi:bz/	
+197356	fixed	pinkspled	/ˈpʰi:ŋk.spəld/	pinkspled	/ˈpʰɪŋk.spəld/	repairStressedNuclei
+197418	COLLATERAL	duriche	/ˈdʊˌri:ʃ/	durigue	/ˈdʊˌri:g/	
+197542	COLLATERAL	mitletoregis	/ˈmɪ.təl.tʰɚʒ.i:z/	messaphostum	/ˈmɛ.sə.fɔ.stum/	
+198447	fixed	iniflunksin	/ˌɪ.nəˈfluŋk.sən/	iniflangsin	/ˌɪ.nəˈflɑŋk.sən/	repairStressedNuclei
+198811	COLLATERAL	ansclersting	/ˈæns.klɚst.ɪŋ/	ankspending	/ˈæŋk.spɛnd.ɪŋ/	repairStressedNuclei
+199114	COLLATERAL	garngebes	/gɑrnˈdʒi:bz/	garngieges	/gɑrnˈdʒi:dʒ.ɪz/	
+199642	COLLATERAL	coundsly	/ˈkʰundz.li:/	kumptly	/ˈkʰumpt.li:/	

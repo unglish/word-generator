@@ -1,0 +1,44 @@
+== seed 4 bare legacy-weighted
+#1 fapplong /ˈfæ.pləʊŋ/ -> fapplos /ˈfæ.pləʊz/
+  before:
+    attempts executed 1, selected 0 (accepted/exact); generateSyllables f.æ. pl.əʊ.ŋ
+  after:
+    attempts executed 1, selected 0 (accepted/exact); generateSyllables f.æ. pl.əʊ.z
+#2 felcaugux /fɛlkˈɔˌgʌks/ -> kemlepoorn /ˈkʰɜm.lə.purn/
+  before:
+    attempts executed 3, selected 2 (accepted/exact); generateSyllables f.ɛ.lk .ɔ. g.ʌ.ks
+  after:
+    attempts executed 2, selected 1 (accepted/exact); generateSyllables k.ɜ.m l.ə. p.u.rn
+#29 lontsort /ˈləʊnt.səʊrt/ -> lontsorrp /ˈləʊnt.səʊrp/
+  before:
+    attempts executed 9, selected 8 (accepted/exact); generateSyllables l.ə.nt s.əʊ.rt
+  after:
+    attempts executed 9, selected 8 (accepted/relaxed); generateSyllables l.ə.nt s.əʊ.rp
+== seed 3 morph legacy-weighted
+#2 punkigafinonts /pʰuŋ.kə.gəf.ɪˈnɑnts/ -> senisaimuronds /sɪ.nɪˈseɪm.jə.rəʊndz/
+  before:
+    attempts executed 1, selected 0 (accepted/exact); generateSyllables p.u.ŋ k.ə. g.ə.f .ɪ. n.ɑ.nt
+  after:
+    attempts executed 9, selected 8 (accepted/exact); generateSyllables s.ɛ. n.ɪ. s.eɪ.m j.ə. r.əʊ.nd
+#4 kilroamed /ˈkʰi:l.rɔmd/ -> lonluted /ˈləʊn.lut.ɪd/
+  before:
+    attempts executed 2, selected 1 (accepted/exact); generateSyllables k.i:.l r.ɔ.m
+  after:
+    attempts executed 1, selected 0 (accepted/exact); generateSyllables l.əʊ.n l.u.t
+#5 lockatweept /ˈlɑ.kəˌtʰwi:pt/ -> resampellze /rəˈzeɪmˌpʰɛlz/
+  before:
+    attempts executed 4, selected 3 (accepted/relaxed); generateSyllables l.ɑ. k.ə. tw.i:.pt
+  after:
+    attempts executed 6, selected 5 (accepted/relaxed); generateSyllables r.ə. z.eɪ.m p.ɛ.lz
+#22 remimping /ˌrɪˈmi:mp.ɪŋ/ -> remelving /ˌrɪˈmi:lv.ɪŋ/
+  before:
+    attempts executed 1, selected 0 (accepted/exact); generateSyllables m.i:.mp
+  after:
+    attempts executed 1, selected 0 (accepted/exact); generateSyllables m.i:.lv
+#39 raintrut /ˌreɪnˈtrʌt/ -> raimprut /ˌreɪmˈprʌt/
+  before:
+    attempts executed 4, selected 3 (accepted/exact); generateSyllables r.eɪ.n tr.ʌ.t
+  after:
+    attempts executed 4, selected 3 (accepted/exact); generateSyllables r.eɪ.m pr.ʌ.t
+== seed 4 bare joint-rime-onset
+== seed 3 morph joint-rime-onset
