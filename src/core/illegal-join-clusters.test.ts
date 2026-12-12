@@ -6,7 +6,7 @@ import {
 } from "../config/language.js";
 import type { Syllable, Word } from "../types.js";
 import { ipaToArpabet } from "../phonotactic/ipa-to-arpabet.js";
-import { findExample } from "../test-support/find-example.js";
+import { findExample, searchSeeds } from "../test-support/find-example.js";
 import { withPhonemeWeights } from "../test-support/phoneme-weights.js";
 import { repairClusters } from "./repair.js";
 import { syllabify, type SoundSyllable } from "../../evaluation/review/wordlikeness/model.js";
@@ -46,15 +46,19 @@ function matchingJoins(
   return found;
 }
 
-/** Exempt the three #418 pairs even when a broader rule also bans one. */
-function withoutIllegalJoinBans(config = englishConfig): LanguageConfig {
+/** Exempt the given pairs (the #418 ones by default) even when a broader rule also bans one. */
+function withoutIllegalJoinBans(
+  config = englishConfig,
+  pairs: ReadonlySet<string> = ILLEGAL_JOINS,
+): LanguageConfig {
+  const exempt = [...pairs].map((pair) => pair.split("|") as [string, string]);
   return {
     ...config,
     clusterConstraint: {
       ...config.clusterConstraint!,
       rules: config.clusterConstraint!.rules!.map((rule) => ({
         ...rule,
-        except: [...(rule.except ?? []), ["z", "ʃ"], ["ʃ", "h"], ["k", "tʃ"]],
+        except: [...(rule.except ?? []), ...exempt],
       })),
     },
   };
@@ -201,6 +205,72 @@ describe("illegal syllable-join clusters (#418)", () => {
       if (matchingJoins(word.lexical!.root).length > 0) rootHits++;
     }
     expect(rootHits).toBe(0);
+  });
+});
+
+// Issue #514: a coda letter that pairs with the next onset's `h` reads as one
+// digraph (`wosheek` /wɑz.hiːk/, `satheens` /sæt.hiːnz/), and a coda /θ/ or
+// /tʃ/ doubles or loses that `h`. English spells these only across a prefix or
+// compound join (mishap, hothouse, uphill), so a root may not make them.
+const H_DIGRAPH_CODAS = ["s", "z", "ʒ", "t", "p", "g", "k", "θ", "tʃ"] as const;
+const H_DIGRAPH_JOINS = new Set(H_DIGRAPH_CODAS.map((coda) => `${coda}|h`));
+const ROOT_ENGINES = ["joint-rime-onset", "legacy-weighted"] as const;
+
+describe("coda + /h/ joins that spell a false digraph (#514)", () => {
+  it("bans each coda whose spelling pairs with h and leaves the rest open", () => {
+    const expanded = new Set(
+      expandClusterConstraintBans(englishConfig).map(([coda, onset]) => `${coda}|${onset}`),
+    );
+    for (const pair of H_DIGRAPH_JOINS) expect(expanded.has(pair), pair).toBe(true);
+    for (const coda of ["m", "n", "l", "r", "b", "d", "f", "v", "dʒ"]) {
+      expect(expanded.has(`${coda}|h`), `${coda}|h`).toBe(false);
+    }
+  });
+
+  for (const rootEngine of ROOT_ENGINES) {
+    it(`clears each such join from ${rootEngine} roots`, () => {
+      // A medial /h/ is rare; weighting it up shortens the legacy engine's
+      // search. The joint-rime-onset engine fits its onsets and ignores it.
+      const config = withPhonemeWeights({ ...englishConfig, rootEngine }, (phoneme) =>
+        phoneme.sound === "h" ? { ...phoneme, midWord: phoneme.midWord * 10 } : phoneme,
+      );
+      const unconstrained = createGenerator(withoutIllegalJoinBans(config, H_DIGRAPH_JOINS));
+      const english = createGenerator(config);
+      // /ʒ θ tʃ/ before /h/ take tens of thousands of words to reach, so only
+      // the ban test above covers them.
+      const reachable = ["s|h", "z|h", "t|h", "p|h", "g|h", "k|h"];
+      const witnesses = new Map<string, number>();
+      searchSeeds({ property: `a root join of each of ${reachable.join(", ")}`, limit: 60_000 }, (seed) => {
+        const word = unconstrained.generateWord({ seed, morphology: false });
+        for (const pair of matchingJoins(word.lexical!.root, H_DIGRAPH_JOINS)) {
+          if (!witnesses.has(pair)) witnesses.set(pair, seed);
+        }
+        return reachable.every((pair) => witnesses.has(pair)) ? true : undefined;
+      });
+      for (const [pair, seed] of witnesses) {
+        const fixed = english.generateWord({ seed, morphology: false });
+        expect(matchingJoins(fixed.lexical!.root, H_DIGRAPH_JOINS), `${pair} at ${fixed.written.clean}`).toEqual([]);
+      }
+    });
+
+    it(`still joins a sonorant coda to /h/ in ${rootEngine} roots`, () => {
+      const english = createGenerator({ ...englishConfig, rootEngine });
+      const { word } = findExample(
+        (candidate) => matchingJoins(candidate.lexical!.root, new Set(["n|h"])).length > 0,
+        { property: "a root join /n.h/", generator: english, options: { morphology: false }, limit: 10_000 },
+      );
+      expect(word.written.clean).toContain("nh");
+    });
+  }
+
+  it("keeps a mis-, dis- or out- prefix before a root /h/", () => {
+    const prefixes = new Set(["mis", "dis", "out"]);
+    const { word } = findExample(
+      (candidate) => prefixes.has(candidate.trace!.morphology?.prefix ?? "")
+        && candidate.lexical!.root[0].onset[0]?.sound === "h",
+      { property: "mis-, dis- or out- before a root /h/", options: { morphology: true }, limit: 20_000 },
+    );
+    expect(word.written.clean.startsWith(`${word.trace!.morphology!.prefix}h`)).toBe(true);
   });
 });
 
