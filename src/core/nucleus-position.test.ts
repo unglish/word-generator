@@ -151,13 +151,66 @@ describe("literal nucleus edges", () => {
     const last = nucleusWordEdges(syllable, 0, 1, 1);
     expect(first).toEqual({ initial: true, final: false });
     expect(last).toEqual({ initial: false, final: true });
-    expect(isNucleusWordPositionAllowed(foot, first)).toBe(true);
-    expect(isNucleusWordPositionAllowed(foot, last)).toBe(false);
+    const finalBanned = { ...foot, nucleusWordPosition: { initial: 2, medial: 2, final: 0 } };
+    expect(isNucleusWordPositionAllowed(finalBanned, first)).toBe(true);
+    expect(isNucleusWordPositionAllowed(finalBanned, last)).toBe(false);
   });
 
   it.each([-1, NaN, Infinity])("rejects an invalid explicit positional weight %s", final => {
     const invalid = { ...foot, nucleusWordPosition: { initial: 2, medial: 2, final } };
     expect(() => createGenerator(fixedShape([invalid, goose], 1, 1))).toThrow(/nucleusWordPosition.final/);
+  });
+
+  describe("English FOOT /ʊ/ (#500)", () => {
+    // English words almost never open with FOOT, and FOOT almost never comes
+    // before a coda /n/ or /m/. A stressed schwa is replaced by nucleus weight,
+    // so these tests make FOOT the heaviest replacement and check that the
+    // English rules still keep it out of those two places.
+    const pool = [{ ...schwa, nucleus: 1_000_000 }, { ...foot, nucleus: 1_000_000 }, goose];
+    const nasal = new Set(["n", "m"]);
+    // Three vowels leave a repair little to choose from, so drop /ŋ/: a rule about the vowels before it
+    // must not empty the pool.
+    const withoutNg = (config: LanguageConfig): LanguageConfig => {
+      // The config still names /ŋ/, so it stays in the inventory with no coda weight.
+      const ng = config.phonemes.find(p => p.sound === "ŋ")!;
+      const silent = { ...ng, coda: 0 };
+      const swap = (p: Phoneme) => (p === ng ? silent : p);
+      const coda = new Map([...config.phonemeMaps.coda].map(([sound, phones]) => [sound, phones.map(swap)]));
+      return { ...config, phonemes: config.phonemes.map(swap), phonemeMaps: { ...config.phonemeMaps, coda } };
+    };
+    const stressRepair = (word: Word) => word.trace!.repairs.find(repair => repair.rule === "repairStressedNuclei");
+    const closedBy = (word: Word, nasalCoda: boolean) => {
+      const coda = word.syllables[0].coda;
+      return coda.length > 0 && coda.some(p => nasal.has(p.sound)) === nasalCoda;
+    };
+    const repaired = (onset: number, nasalCoda: boolean, property: string) => findExample(
+      word => stressRepair(word) !== undefined && closedBy(word, nasalCoda),
+      { property, limit: 300, generator: createGenerator(withoutNg(fixedShape(pool, onset, 1))), options: { morphology: false } },
+    ).word;
+
+    it("does not open a word, even through a stress repair", () => {
+      const word = repaired(0, false, "a stressed schwa repaired at the word's first sound before a non-nasal coda");
+      expect(word.syllables[0].onset).toEqual([]);
+      expect(stressRepair(word)).toMatchObject({ before: "ə", after: "u" });
+    });
+
+    it("does not come before a coda /n/ or /m/", () => {
+      const word = repaired(1, true, "a stressed schwa repaired after an onset before a nasal coda");
+      expect(stressRepair(word)).toMatchObject({ before: "ə", after: "u" });
+    });
+
+    it("still replaces a stressed schwa after an onset and before another coda", () => {
+      const word = repaired(1, false, "a stressed schwa repaired after an onset before a non-nasal coda");
+      expect(stressRepair(word)).toMatchObject({ before: "ə", after: "ʊ" });
+    });
+
+    it("still occurs after an onset in the first syllable of default English words", () => {
+      const { word } = findExample(
+        candidate => candidate.syllables[0].onset.length > 0 && candidate.syllables[0].nucleus[0].sound === "ʊ",
+        { property: "a FOOT nucleus after the word's first onset", limit: 2_000 },
+      );
+      expect(word.syllables[0].nucleus[0].sound).toBe("ʊ");
+    });
   });
 
   it.each([false, true])("preserves trace/no-trace outputs and stage draws with morphology=%s", morphology => {

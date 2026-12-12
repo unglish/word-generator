@@ -180,10 +180,11 @@ export const phonemes: Phoneme[] = [
     startWord: 2,
     midWord: 2,
     endWord: 0,
-    nucleusWordPosition: { initial: 2, medial: 2, final: 0 },
+    // English words almost never open with /ʊ/ (#500).
+    nucleusWordPosition: { initial: 0, medial: 2, final: 0 },
     voiced: true,
     placeOfArticulation: "back",
-  }, // book — forbidden only at the literal open base-word edge
+  }, // book — forbidden only at the literal open base-word edges
   {
     sound: "u",
     mannerOfArticulation: "highVowel",
