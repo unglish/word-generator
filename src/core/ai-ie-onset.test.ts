@@ -61,7 +61,7 @@ describe("/aɪ/ ie needs an onset (#472)", () => {
         if (nucleus.selected === "i") onsetlessI++;
       }
     }
-    expect(onsetless).toBeGreaterThan(50);
+    expect(onsetless).toBeGreaterThan(40);
     // Onsetless /aɪ/ is mostly plain i (idle, iron); pie-type ie survives.
     expect(onsetlessI / onsetless).toBeGreaterThan(0.7);
     expect(onsetIe).toBeGreaterThan(20);

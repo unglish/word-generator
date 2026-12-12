@@ -54,6 +54,9 @@
 
 ### Fixed
 
+- English roots no longer put /i: u eɪ aɪ aʊ əʊ ɔɪ ɜ ʊ/ before /ŋ/
+  (*oanxcine* /ˈəʊŋkˌsi:n/, *coonxal* /ˈkʰʊŋks.əl/), which CMU has in one
+  ordinary word (*faring*) (#463). This changes about 0.17% of seeded words.
 - English writes final `s` spelling /z/ as `zz` before a vowel suffix when
   the root ends in the stressed short-vowel pattern, as in `glazzed` and
   `lozzing` (#529). This changes seeded spellings.
