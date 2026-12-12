@@ -1,0 +1,19 @@
+diff --git a/src/core/engines/fitted-common.ts b/src/core/engines/fitted-common.ts
+index 6fd805d..0b4e7aa 100644
+--- a/src/core/engines/fitted-common.ts
++++ b/src/core/engines/fitted-common.ts
+@@ -123,12 +123,13 @@ export function prepareRimes(
+         distributions.set(key, "empty");
+         return [];
+       }
++      // #621 trial: exhaust this vowel's legal fitted rimes before consulting the custom list.
++      if (!choices.length) choices = fitted.filter(([coda]) => accept(coda));
+       if (!choices.length && audit) {
+         // A custom corpus can license codas absent from the fitted training table.
+         const listed = audit.get(vowel);
+         choices = (listed?.get(length) ?? listed?.get(1) ?? []).filter(([coda]) => accept(coda));
+       }
+-      if (!choices.length) choices = fitted.filter(([coda]) => accept(coda));
+       if (!choices.length) {
+         if (accept([])) {
+           distributions.set(key, "empty");

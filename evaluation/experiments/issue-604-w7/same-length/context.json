@@ -1,0 +1,71 @@
+{
+  "reference": {
+    "bins": [
+      3542,
+      7583,
+      5341,
+      4382
+    ],
+    "medialKS": 441,
+    "nasalMedialKS": 3,
+    "finalLongK": 0,
+    "finalKS": 121,
+    "finalRhoticKS": 2,
+    "missing": {},
+    "unseen": 0,
+    "attempts": 0,
+    "fallback": 0
+  },
+  "control": {
+    "bins": [
+      4395,
+      10482,
+      3517,
+      1606
+    ],
+    "medialKS": 247,
+    "nasalMedialKS": 44,
+    "finalLongK": 102,
+    "finalKS": 86,
+    "finalRhoticKS": 16,
+    "missing": {
+      "ɚ l p t": 2,
+      "u r t s": 2,
+      "i: k s t": 1,
+      "ə k s t": 4,
+      "ə ŋ k t": 4,
+      "ʊ k s t": 1,
+      "i: l t s": 1,
+      "i: m p t": 4,
+      "ɚ l k t": 1,
+      "eɪ n t s": 1,
+      "eɪ n s t": 2,
+      "eɪ m p t": 2,
+      "ə m p t": 1
+    },
+    "unseen": 26,
+    "attempts": 46597,
+    "fallback": 237
+  },
+  "candidate": {
+    "bins": [
+      4395,
+      10482,
+      3517,
+      1606
+    ],
+    "medialKS": 244,
+    "nasalMedialKS": 44,
+    "finalLongK": 102,
+    "finalKS": 88,
+    "finalRhoticKS": 16,
+    "missing": {},
+    "unseen": 0,
+    "attempts": 46580,
+    "fallback": 237
+  },
+  "changed": 30,
+  "rootChanged": 30,
+  "fixes": 26,
+  "regressions": 0
+}

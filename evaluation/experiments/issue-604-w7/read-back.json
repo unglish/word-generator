@@ -1,0 +1,44 @@
+{
+  "current": {
+    "words": 50000,
+    "exact": 21741,
+    "consonant": 1577,
+    "vowel": 2936,
+    "either": 4375
+  },
+  "early": {
+    "words": 50000,
+    "exact": 21644,
+    "consonant": 1575,
+    "vowel": 2938,
+    "either": 4376
+  },
+  "off": {
+    "words": 50000,
+    "exact": 20910,
+    "consonant": 1606,
+    "vowel": 2887,
+    "either": 4363
+  },
+  "respell": {
+    "words": 50000,
+    "exact": 21432,
+    "consonant": 1640,
+    "vowel": 3056,
+    "either": 4547
+  },
+  "moderate": {
+    "words": 50000,
+    "exact": 21669,
+    "consonant": 1575,
+    "vowel": 2938,
+    "either": 4376
+  },
+  "reference": {
+    "words": 20848,
+    "exact": 11491,
+    "consonant": 284,
+    "vowel": 476,
+    "either": 722
+  }
+}

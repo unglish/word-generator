@@ -1,0 +1,57 @@
+diff --git a/src/core/engines/fitted-common.ts b/src/core/engines/fitted-common.ts
+index 6fd805d..02bc88f 100644
+--- a/src/core/engines/fitted-common.ts
++++ b/src/core/engines/fitted-common.ts
+@@ -144,7 +144,30 @@ export function prepareRimes(
+     return entry === "empty" ? [] : sampleDistribution(entry, rand)[0].slice();
+   }
+
+-  return { byNucleus, audit, draw };
++  // Archive experiment for #621. Try another onset-conditioned vowel only
++  // when no legal fitted coda has the requested length for this vowel.
++  function supportedNucleus(
++    onset: readonly Phoneme[], nucleus: Phoneme[], length: number,
++    rand: RNG, penalty?: ClusterContext["repetitionPenalty"],
++  ): Phoneme[] {
++    if (!audit || !length) return nucleus;
++    const legal = rimeAccept(rules, onset, true);
++    const supported = (phones: Phoneme[]) =>
++      byNucleus.get(phones[0].sound)?.some(([coda]) => coda.length === length && legal(phones, coda));
++    if (supported(nucleus)) return nucleus;
++    const onsetLast = onset.at(-1)?.sound ?? "#";
++    const candidates: [Phoneme[], number][] = [];
++    for (const row of pickNucleusRows(config.model, pos, onsetLast, tables.phonemeBySound)) {
++      const phone = tables.positionPhonemes.nucleus.find(p => p.sound === row.outcome);
++      if (!phone || !supported([phone])) continue;
++      const weight = row.weight * (penalty?.sound === row.outcome ? penalty.multiplier : 1);
++      if (weight > 0) candidates.push([[phone], weight]);
++    }
++    if (!candidates.length) return nucleus;
++    return sampleDistribution(prepareDistribution(candidates, entry => entry[1]), rand)[0];
++  }
++
++  return { byNucleus, audit, draw, supportedNucleus };
+ }
+
+ /**
+diff --git a/src/core/engines/joint-rime-onset.ts b/src/core/engines/joint-rime-onset.ts
+index 193974e..9903657 100644
+--- a/src/core/engines/joint-rime-onset.ts
++++ b/src/core/engines/joint-rime-onset.ts
+@@ -100,7 +100,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
+           const repeated = tripleNucleusPenalty({
+             syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition,
+           });
+-          const nucleus = sampleNucleus(pos, onset, selectRand, repeated);
++          let nucleus = sampleNucleus(pos, onset, selectRand, repeated);
+           if (nucleus.length === 0) {
+             throw new Error("joint-rime-onset: empty nucleus");
+           }
+@@ -110,6 +110,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
+             table = prepareRimes(rules, config, pos);
+             rimes.set(key, table);
+           }
++          nucleus = table.supportedNucleus(onset, nucleus, plan.codaLength, selectRand, repeated);
+           const coda = table.draw(onset, nucleus, plan.codaLength, selectRand);
+           syllables[i] = { onset, nucleus, coda };
+         }

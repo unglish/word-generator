@@ -1,0 +1,696 @@
+{
+  "lexicon-bare": {
+    "n": 1500,
+    "blocks": [
+      {
+        "seed": 6040700,
+        "order": [
+          "current",
+          "early",
+          "moderate",
+          "off",
+          "respell"
+        ],
+        "measurements": {
+          "current": {
+            "rate": 2029.6689126536328,
+            "letters": 10329
+          },
+          "early": {
+            "rate": 2030.7987554588303,
+            "letters": 10306
+          },
+          "moderate": {
+            "rate": 2062.315616094448,
+            "letters": 10312
+          },
+          "off": {
+            "rate": 3651.610033327315,
+            "letters": 10209
+          },
+          "respell": {
+            "rate": 1830.568851577145,
+            "letters": 10348
+          }
+        }
+      },
+      {
+        "seed": 6040701,
+        "order": [
+          "early",
+          "off",
+          "current",
+          "respell",
+          "moderate"
+        ],
+        "measurements": {
+          "early": {
+            "rate": 2273.9365935520273,
+            "letters": 10219
+          },
+          "off": {
+            "rate": 3941.3198745072214,
+            "letters": 10129
+          },
+          "current": {
+            "rate": 2208.393182322183,
+            "letters": 10240
+          },
+          "respell": {
+            "rate": 1980.6125548193615,
+            "letters": 10266
+          },
+          "moderate": {
+            "rate": 2243.242095228733,
+            "letters": 10224
+          }
+        }
+      },
+      {
+        "seed": 6040702,
+        "order": [
+          "off",
+          "respell",
+          "early",
+          "moderate",
+          "current"
+        ],
+        "measurements": {
+          "off": {
+            "rate": 4356.850235105961,
+            "letters": 10057
+          },
+          "respell": {
+            "rate": 2095.550831252624,
+            "letters": 10188
+          },
+          "early": {
+            "rate": 2374.1706040756103,
+            "letters": 10166
+          },
+          "moderate": {
+            "rate": 2335.0760135348787,
+            "letters": 10168
+          },
+          "current": {
+            "rate": 2301.9183280390043,
+            "letters": 10183
+          }
+        }
+      },
+      {
+        "seed": 6040703,
+        "order": [
+          "respell",
+          "moderate",
+          "off",
+          "current",
+          "early"
+        ],
+        "measurements": {
+          "respell": {
+            "rate": 1933.717326622903,
+            "letters": 10330
+          },
+          "moderate": {
+            "rate": 2214.013427956015,
+            "letters": 10279
+          },
+          "off": {
+            "rate": 3863.7334171073153,
+            "letters": 10164
+          },
+          "current": {
+            "rate": 2305.0474147254326,
+            "letters": 10296
+          },
+          "early": {
+            "rate": 2128.19829239583,
+            "letters": 10276
+          }
+        }
+      },
+      {
+        "seed": 6040704,
+        "order": [
+          "moderate",
+          "current",
+          "respell",
+          "early",
+          "off"
+        ],
+        "measurements": {
+          "moderate": {
+            "rate": 1968.0466864128466,
+            "letters": 10237
+          },
+          "current": {
+            "rate": 2027.3587577132698,
+            "letters": 10254
+          },
+          "respell": {
+            "rate": 1837.4946284060138,
+            "letters": 10273
+          },
+          "early": {
+            "rate": 2175.934587623069,
+            "letters": 10232
+          },
+          "off": {
+            "rate": 3913.1468295727605,
+            "letters": 10141
+          }
+        }
+      },
+      {
+        "seed": 6040705,
+        "order": [
+          "respell",
+          "off",
+          "moderate",
+          "early",
+          "current"
+        ],
+        "measurements": {
+          "respell": {
+            "rate": 1927.1340962535994,
+            "letters": 10249
+          },
+          "off": {
+            "rate": 3914.0253847038866,
+            "letters": 10125
+          },
+          "moderate": {
+            "rate": 2278.1780726499605,
+            "letters": 10206
+          },
+          "early": {
+            "rate": 2293.5071143856835,
+            "letters": 10202
+          },
+          "current": {
+            "rate": 2297.2278481672556,
+            "letters": 10222
+          }
+        }
+      },
+      {
+        "seed": 6040706,
+        "order": [
+          "moderate",
+          "respell",
+          "current",
+          "off",
+          "early"
+        ],
+        "measurements": {
+          "moderate": {
+            "rate": 2142.0808925231922,
+            "letters": 10297
+          },
+          "respell": {
+            "rate": 1997.5551044152865,
+            "letters": 10344
+          },
+          "current": {
+            "rate": 2186.0446662672844,
+            "letters": 10321
+          },
+          "off": {
+            "rate": 3982.559924045911,
+            "letters": 10203
+          },
+          "early": {
+            "rate": 2162.562461435743,
+            "letters": 10293
+          }
+        }
+      },
+      {
+        "seed": 6040707,
+        "order": [
+          "current",
+          "moderate",
+          "early",
+          "respell",
+          "off"
+        ],
+        "measurements": {
+          "current": {
+            "rate": 2385.5350695522634,
+            "letters": 10238
+          },
+          "moderate": {
+            "rate": 2290.9075890733843,
+            "letters": 10216
+          },
+          "early": {
+            "rate": 2454.099809652831,
+            "letters": 10212
+          },
+          "respell": {
+            "rate": 1904.1070539355646,
+            "letters": 10270
+          },
+          "off": {
+            "rate": 3918.1942068944827,
+            "letters": 10112
+          }
+        }
+      },
+      {
+        "seed": 6040708,
+        "order": [
+          "early",
+          "current",
+          "off",
+          "moderate",
+          "respell"
+        ],
+        "measurements": {
+          "early": {
+            "rate": 2169.3162152590844,
+            "letters": 10168
+          },
+          "current": {
+            "rate": 2179.755603534788,
+            "letters": 10177
+          },
+          "off": {
+            "rate": 3816.3378844511108,
+            "letters": 10081
+          },
+          "moderate": {
+            "rate": 2113.808879265587,
+            "letters": 10170
+          },
+          "respell": {
+            "rate": 1887.3070110624576,
+            "letters": 10206
+          }
+        }
+      },
+      {
+        "seed": 6040709,
+        "order": [
+          "off",
+          "early",
+          "respell",
+          "current",
+          "moderate"
+        ],
+        "measurements": {
+          "off": {
+            "rate": 3810.7146106593573,
+            "letters": 10243
+          },
+          "early": {
+            "rate": 2114.417472700233,
+            "letters": 10347
+          },
+          "respell": {
+            "rate": 1913.8519920801218,
+            "letters": 10381
+          },
+          "current": {
+            "rate": 2107.3275995290833,
+            "letters": 10366
+          },
+          "moderate": {
+            "rate": 2106.8187530246405,
+            "letters": 10349
+          }
+        }
+      }
+    ],
+    "summary": {
+      "current": {
+        "wordsPerSecond": 2197.2189242947334,
+        "relative": 1
+      },
+      "early": {
+        "wordsPerSecond": 2172.625401441077,
+        "relative": 1.0019605271013527
+      },
+      "off": {
+        "wordsPerSecond": 3913.5861071383233,
+        "relative": 1.7919081809168502
+      },
+      "respell": {
+        "wordsPerSecond": 1920.4930441668607,
+        "relative": 0.8993810019899494
+      },
+      "moderate": {
+        "wordsPerSecond": 2178.0471602396037,
+        "relative": 0.98579819455978
+      }
+    }
+  },
+  "lexicon-default": {
+    "n": 1500,
+    "blocks": [
+      {
+        "seed": 6040700,
+        "order": [
+          "current",
+          "early",
+          "moderate",
+          "off",
+          "respell"
+        ],
+        "measurements": {
+          "current": {
+            "rate": 2049.11839242563,
+            "letters": 11957
+          },
+          "early": {
+            "rate": 2085.696517288246,
+            "letters": 11938
+          },
+          "moderate": {
+            "rate": 2094.244615377375,
+            "letters": 11944
+          },
+          "off": {
+            "rate": 3808.7987303232567,
+            "letters": 11883
+          },
+          "respell": {
+            "rate": 1831.2867100954704,
+            "letters": 11974
+          }
+        }
+      },
+      {
+        "seed": 6040701,
+        "order": [
+          "early",
+          "off",
+          "current",
+          "respell",
+          "moderate"
+        ],
+        "measurements": {
+          "early": {
+            "rate": 2212.929828259228,
+            "letters": 11807
+          },
+          "off": {
+            "rate": 3781.182943083691,
+            "letters": 11751
+          },
+          "current": {
+            "rate": 2271.291369206366,
+            "letters": 11825
+          },
+          "respell": {
+            "rate": 1967.4821114886956,
+            "letters": 11859
+          },
+          "moderate": {
+            "rate": 2287.2864888968506,
+            "letters": 11812
+          }
+        }
+      },
+      {
+        "seed": 6040702,
+        "order": [
+          "off",
+          "respell",
+          "early",
+          "moderate",
+          "current"
+        ],
+        "measurements": {
+          "off": {
+            "rate": 3948.4252378486754,
+            "letters": 11799
+          },
+          "respell": {
+            "rate": 2232.0872210402413,
+            "letters": 11895
+          },
+          "early": {
+            "rate": 2420.7223516188096,
+            "letters": 11873
+          },
+          "moderate": {
+            "rate": 2277.4217255808626,
+            "letters": 11875
+          },
+          "current": {
+            "rate": 2443.4897187115625,
+            "letters": 11886
+          }
+        }
+      },
+      {
+        "seed": 6040703,
+        "order": [
+          "respell",
+          "moderate",
+          "off",
+          "current",
+          "early"
+        ],
+        "measurements": {
+          "respell": {
+            "rate": 1962.5260029625467,
+            "letters": 11941
+          },
+          "moderate": {
+            "rate": 2191.0863431944213,
+            "letters": 11889
+          },
+          "off": {
+            "rate": 3897.5422714247957,
+            "letters": 11823
+          },
+          "current": {
+            "rate": 2258.73211719433,
+            "letters": 11906
+          },
+          "early": {
+            "rate": 2195.3878083994227,
+            "letters": 11886
+          }
+        }
+      },
+      {
+        "seed": 6040704,
+        "order": [
+          "moderate",
+          "current",
+          "respell",
+          "early",
+          "off"
+        ],
+        "measurements": {
+          "moderate": {
+            "rate": 2103.4702897182965,
+            "letters": 11851
+          },
+          "current": {
+            "rate": 2114.059747150673,
+            "letters": 11866
+          },
+          "respell": {
+            "rate": 1851.4504185435023,
+            "letters": 11885
+          },
+          "early": {
+            "rate": 2120.69849446313,
+            "letters": 11846
+          },
+          "off": {
+            "rate": 3853.436673496438,
+            "letters": 11804
+          }
+        }
+      },
+      {
+        "seed": 6040705,
+        "order": [
+          "respell",
+          "off",
+          "moderate",
+          "early",
+          "current"
+        ],
+        "measurements": {
+          "respell": {
+            "rate": 1905.4766097188553,
+            "letters": 11882
+          },
+          "off": {
+            "rate": 3850.723292138044,
+            "letters": 11813
+          },
+          "moderate": {
+            "rate": 2217.4107169109707,
+            "letters": 11840
+          },
+          "early": {
+            "rate": 2363.715857262976,
+            "letters": 11836
+          },
+          "current": {
+            "rate": 2232.905294617678,
+            "letters": 11853
+          }
+        }
+      },
+      {
+        "seed": 6040706,
+        "order": [
+          "moderate",
+          "respell",
+          "current",
+          "off",
+          "early"
+        ],
+        "measurements": {
+          "moderate": {
+            "rate": 2175.5528522522677,
+            "letters": 11941
+          },
+          "respell": {
+            "rate": 2020.9181873374453,
+            "letters": 11987
+          },
+          "current": {
+            "rate": 2147.573367369989,
+            "letters": 11963
+          },
+          "off": {
+            "rate": 3788.113153465298,
+            "letters": 11908
+          },
+          "early": {
+            "rate": 2126.96667811476,
+            "letters": 11937
+          }
+        }
+      },
+      {
+        "seed": 6040707,
+        "order": [
+          "current",
+          "moderate",
+          "early",
+          "respell",
+          "off"
+        ],
+        "measurements": {
+          "current": {
+            "rate": 2258.588566476886,
+            "letters": 11912
+          },
+          "moderate": {
+            "rate": 2250.7010933905826,
+            "letters": 11898
+          },
+          "early": {
+            "rate": 2205.9733201439194,
+            "letters": 11894
+          },
+          "respell": {
+            "rate": 1921.617233063349,
+            "letters": 11943
+          },
+          "off": {
+            "rate": 3856.7524986934804,
+            "letters": 11856
+          }
+        }
+      },
+      {
+        "seed": 6040708,
+        "order": [
+          "early",
+          "current",
+          "off",
+          "moderate",
+          "respell"
+        ],
+        "measurements": {
+          "early": {
+            "rate": 2247.4041089151447,
+            "letters": 11825
+          },
+          "current": {
+            "rate": 2171.6262800906397,
+            "letters": 11832
+          },
+          "off": {
+            "rate": 3935.0584192214365,
+            "letters": 11791
+          },
+          "moderate": {
+            "rate": 2182.9801877287705,
+            "letters": 11827
+          },
+          "respell": {
+            "rate": 1937.9072953055058,
+            "letters": 11859
+          }
+        }
+      },
+      {
+        "seed": 6040709,
+        "order": [
+          "off",
+          "early",
+          "respell",
+          "current",
+          "moderate"
+        ],
+        "measurements": {
+          "off": {
+            "rate": 3827.050085479567,
+            "letters": 11944
+          },
+          "early": {
+            "rate": 2037.0455971553072,
+            "letters": 12000
+          },
+          "respell": {
+            "rate": 1821.784165609995,
+            "letters": 12038
+          },
+          "current": {
+            "rate": 1989.1853509144844,
+            "letters": 12014
+          },
+          "moderate": {
+            "rate": 2153.8177676324617,
+            "letters": 12001
+          }
+        }
+      }
+    ],
+    "summary": {
+      "current": {
+        "wordsPerSecond": 2202.265787354159,
+        "relative": 1
+      },
+      "early": {
+        "wordsPerSecond": 2200.680564271671,
+        "relative": 0.9969113608085021
+      },
+      "off": {
+        "wordsPerSecond": 3852.079982817241,
+        "relative": 1.7447241138490321
+      },
+      "respell": {
+        "wordsPerSecond": 1929.7622641844273,
+        "relative": 0.8840778325339744
+      },
+      "moderate": {
+        "wordsPerSecond": 2187.033265461596,
+        "relative": 1.0008680419466356
+      }
+    }
+  }
+}

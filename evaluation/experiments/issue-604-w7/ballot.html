@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word selection · blind reading</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui);color:var(--foreground,#19241e);--soft:var(--muted-foreground,#56655f);--line:var(--border,#dce3dd);--ink:var(--foreground,#19241e);--paper:var(--background,#fff)}
+main{max-width:750px;margin:0 auto}
+header,footer,.choices{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h2{font-size:16px;margin:0;letter-spacing:-.35px}small,p,.hint{color:var(--soft);font-size:12px}p{margin:6px 0}small{font-variant-numeric:tabular-nums}
+progress{display:block;appearance:none;width:100%;height:4px;margin:12px 0 15px;border:0;background:var(--line);border-radius:2px;overflow:hidden}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:#24866f}progress::-moz-progress-bar{background:#24866f}
+.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.word{min-height:106px;padding:16px 16px 19px;background:var(--secondary,#f3f6f3);border-radius:var(--radius,12px);text-align:center;display:grid;align-content:center;gap:5px;container-type:inline-size}
+.word small{font-size:11px;letter-spacing:1.2px;font-weight:650}
+.word strong{font:normal min(31px,var(--wordsize)) Georgia,serif;letter-spacing:-.03em}
+fieldset{margin:16px 0 0;padding:0;border:none;min-width:0}
+legend{padding:0;margin-bottom:7px;font-weight:560;font-size:13px}
+button,label{font:inherit;border:1px solid var(--line);color:inherit;background:transparent;cursor:pointer;border-radius:8px;min-height:38px;padding:7px 13px}
+button:focus-visible,label:focus-within,textarea:focus-visible{outline:2px solid #258972;outline-offset:2px}
+button:disabled{opacity:.4;cursor:auto}
+button:enabled:hover,label:hover{background:var(--secondary,#f3f6f3)}
+label{position:relative;display:block;flex:1;text-align:center}
+input{position:absolute;opacity:0;inset:0;cursor:pointer;width:100%;margin:0}
+label:has(:checked),#next,#copy{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+#next:enabled:hover,#copy:hover{opacity:.84}
+footer{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+#skip{margin-left:auto;border-color:transparent;color:var(--soft)}
+[hidden]{display:none!important}
+textarea{width:100%;min-height:63px;margin:8px 0 12px;padding:10px;background:transparent;color:inherit;font:13px/1.5 var(--font-mono,monospace);border-radius:6px;border:1px solid var(--line);resize:vertical}
+#answer{padding-top:10px}
+#answer summary{font-size:12px;color:var(--soft);cursor:pointer}
+#answer p{font-size:12px}
+@media (max-width:440px){button,label{padding:8px 10px}.word{min-height:90px}.choices{gap:6px}h2{font-size:15px}}
+
+#compare{margin:12px 0 6px;padding:12px 0 4px;border-top:1px solid var(--line)}
+#compare summary{font-size:13px;cursor:pointer;font-weight:550}
+#compare h3{font-size:14px;margin:18px 0 0}
+#bars{margin:16px 0 9px;display:grid;row-gap:10px}
+.bar{display:grid;grid-template-columns:104px minmax(30px,1fr) 54px;align-items:center;gap:8px;font-size:12px}
+.bar span:nth-of-type(2){text-align:right;font-variant-numeric:tabular-nums}
+.track{position:relative;height:11px;background:var(--secondary,#f0f2ee);border-radius:2px}
+.fill{display:block;height:100%;background:var(--chart-1,#638dc2);border-radius:2px}
+.bar:last-child .fill{background:var(--muted-foreground,#77847f)}
+.track:after{position:absolute;top:-3px;bottom:-3px;content:"";left:var(--ref);border-right:1px dashed var(--muted-foreground,#667571)}
+#bars .bar:last-child .track:after{display:none}
+</style>
+<main>
+<header><h2>Which word would you keep?</h2><small id="count" aria-live="polite"></small></header>
+<progress value="0" max="24" aria-label="Pairs reviewed"></progress>
+<section id="review">
+<div class="words" aria-live="polite"><div class="word"><small>A</small><strong></strong></div><div class="word"><small>B</small><strong></strong></div></div>
+<fieldset><legend>Which is easier to pronounce at first sight?</legend><div class="choices"></div></fieldset>
+<fieldset><legend>Which feels more like an English word?</legend><div class="choices"></div></fieldset>
+<footer><button id="back">Back</button><button id="skip">Skip</button><button id="next" disabled>Next →</button></footer>
+</section>
+<section id="done" hidden>
+<h2>Reading complete</h2>
+<p>Copy these votes into the conversation to share your choices. The page sends nothing automatically.</p>
+<textarea aria-label="Votes" readonly></textarea>
+<header><button id="edit">Review answers</button><button id="copy">Copy votes</button></header>
+</section>
+<details id="answer"><summary>Get votes so far</summary><p>You can stop at any point. Select the text below and send it in the conversation. Answers stay in this page until you reload.</p><textarea aria-label="Votes so far" readonly></textarea></details>
+<details id="compare"><summary>Compare the policies after voting</summary>
+<h3>How often does a short word get through?</h3>
+<p>Share of one-syllable words with two or three letters. The dashed line marks the dictionary share.</p>
+<div id="bars"></div>
+<p>Each policy generated 10,645 one-syllable words without affixes. The dictionary sample contains 6,846. The policy names stay hidden on the ballot.</p>
+</details>
+</main>
+<script>
+const pairs=[["chintunmac","ranksonim"],["streap","strase"],["surgeas","collas"],["lunksend","thiscuoust"],["sixes","cands"],["censtrilia","perstsmeaslow"],["ysnt","anance"],["ophyna","edeava"],["rewished","recogged"],["baited","gopped"],["skirkshel","flesmail"],["caterchwilates","wurgolablurts"],["susia","wralah"],["ralaared","ralarred"],["elimbas","irrendas"],["donstest","dixtance"],["illishing","ehawking"],["gopead","nonile"],["yawed","mawed"],["mows","pees"],["mibroting","furlfinging"],["tay","coo"],["alm","aff"],["leps","sheels"]];
+const stats=[["Current",0.02968529826209488],["Relax earlier",0.06829497416627525],["Sounds only",0.1675904180366369],["Respell",0.021230624706434945],["Dictionary",0.09319310546304412]];
+const chart=document.getElementById("bars");
+chart.style.setProperty("--ref",100*stats.at(-1)[1]/.18+"%");
+for(const [name,value] of stats){
+ const bar=document.createElement("div");bar.className="bar";
+ const title=document.createElement("span"),track=document.createElement("div"),fill=document.createElement("span"),amount=document.createElement("span");
+ title.textContent=name;track.className="track";fill.className="fill";fill.style.width=(100*value/.18)+"%";track.append(fill);
+ amount.textContent=(100*value).toFixed(2)+"%";bar.append(title,track,amount);chart.append(bar);
+}
+let index=0;
+const votes=pairs.map(()=>["-","-"]), $=s=>document.querySelector(s);
+const boxes=[...document.querySelectorAll(".choices")];
+boxes.forEach((box,j)=>{
+ for(const [val,text] of [["A","A"],["B","B"],["T","Tie"]]){
+   const label=document.createElement("label"), radio=document.createElement("input");
+   radio.type="radio";radio.name="q"+j;radio.value=val;
+   radio.addEventListener("change",()=>{votes[index][j]=val;update()});
+   label.append(radio,text);box.append(label);
+ }
+});
+function update(){
+ const finished=index===pairs.length;
+ $("#count").textContent=finished?"Complete":"Pair "+(index+1)+" of "+pairs.length;
+ $("progress").max=pairs.length;
+ $("progress").value=index;
+ $("#review").hidden=finished;$("#done").hidden=!finished;$("#answer").hidden=finished;
+ const code="W7 · "+votes.map(v=>v.join("")).join(" ");
+ document.querySelectorAll("textarea").forEach(t=>t.value=code);
+ if(finished)return;
+ $("#copy").textContent="Copy votes";
+ document.querySelectorAll("strong").forEach((el,j)=>{
+   const word=pairs[index][j];el.textContent=word;
+   el.style.setProperty("--wordsize",Math.min(23,155/word.length)+"cqw");
+ });
+ boxes.forEach((box,j)=>box.querySelectorAll("input").forEach(r=>r.checked=r.value===votes[index][j]));
+ $("#back").disabled=!index;
+ $("#next").disabled=votes[index].includes("-");
+ $("#next").textContent=index===pairs.length-1?"Finish":"Next →";
+}
+function move(d){index+=d;update();if(index<pairs.length)boxes[0].querySelector("input:checked,input").focus({preventScroll:true})}
+$("#back").onclick=()=>move(-1);
+$("#skip").onclick=()=>{votes[index]=["-","-"];move(1)};
+$("#next").onclick=()=>move(1);
+$("#edit").onclick=()=>move(-1);
+$("#copy").onclick=async()=>{const t=$("#done textarea");t.select();try{await navigator.clipboard.writeText(t.value);$("#copy").textContent="Copied"}catch{$("#copy").textContent="Select and copy"}};
+update();
+</script>
+</html>
