@@ -12,12 +12,18 @@ const vowel: Phoneme = {
   placeOfArticulation: "front",
   voiced: true,
   reduced: true,
+  startWord: 1,
+  midWord: 1,
+  endWord: 1,
 };
 const stop: Phoneme = {
   sound: "t",
   mannerOfArticulation: "stop",
   placeOfArticulation: "alveolar",
   voiced: false,
+  startWord: 1,
+  midWord: 1,
+  endWord: 1,
 };
 const phones: SpellingPhone[] = [
   {

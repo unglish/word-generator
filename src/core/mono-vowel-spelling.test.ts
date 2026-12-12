@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, createSeededRng } from "../index.js";
-import type { LanguageConfig, GeneratedWord } from "../types.js";
+import type { LanguageConfig } from "../config/language.js";
+import type { Word } from "../types.js";
 import { legacyEnglishConfig } from "../test-support/legacy-english.js";
 
 const SEEDS = [42, 43, 44] as const;
@@ -18,7 +19,7 @@ function ungated(): LanguageConfig {
 }
 
 /** Final nucleus letters after base-spelling rewrites (surface), not selected/emitted. */
-function surfaceNucleusForms(word: GeneratedWord): {
+function surfaceNucleusForms(word: Word): {
   phone: string;
   selected: string;
   surface: string;

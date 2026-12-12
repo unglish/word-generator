@@ -71,7 +71,7 @@ export function createSoundFirstEngine(config: SoundFirstConfig, phonology: Root
         });
       });
       traceStage(trace, "generateSyllables", word, () =>
-        repairVowelHiatus(bridges, word.syllables, input.streams("repair_vowel_hiatus"), trace));
+        repairVowelHiatus(bridges, rules.repairs, word.syllables, input.streams("repair_vowel_hiatus"), trace));
       return finishLexicalRoot(word, undefined, input, rules, SOUND_FIRST_ENGINE_ID);
     },
   };

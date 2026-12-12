@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createSeededRng, generateWord } from "../index.js";
-import type { GraphemeTrace, Word } from "../types.js";
+import type { Word } from "../types.js";
+import type { GraphemeTrace } from "./trace.js";
 import { findExample } from "../test-support/find-example.js";
 
 type Boundary = "same-rime" | "cross-syllable" | "other";

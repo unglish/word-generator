@@ -278,7 +278,7 @@ describe("atomic morphophonemic legality", () => {
     };
     const root = cloneSyllables(syllables);
     const prepared = prepareMorphology(
-      { config, ...guardRt },
+      { ...guardRt, config },
       context,
       { template: "suffixed", suffix: ity },
     )!;

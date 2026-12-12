@@ -73,7 +73,11 @@ const ENGLISH_BOUNDARY_CLUSTER_RULES: BoundaryClusterConstraintRule[] = [
   // Rare/impossible across a syllable join in English; spelling dedup then
   // hides them by erasing a letter that belonged to a different sound (#418):
   // /ʃ.h/ (`sh`+`h`→`sh`) and /k.tʃ/ (`k`+`ch`→`ch`).
-  { mode: "ban", coda: { sounds: ["ʃ"] }, onset: { sounds: ["h"] } },
+  // A coda whose letter pairs with the onset `h` reads as one digraph inside a
+  // root (`s`+`h`, `t`+`h`, `p`+`h`, `g`+`h`, `c`+`h`), and /θ/ or /tʃ/ doubles
+  // or loses the `h`. English has these only at prefix and compound joins
+  // (mishap, hothouse, uphill), which root rules do not reach (#514).
+  { mode: "ban", coda: { sounds: ["ʃ", "s", "z", "ʒ", "t", "p", "g", "k", "θ", "tʃ"] }, onset: { sounds: ["h"] } },
   { mode: "ban", coda: { sounds: ["k"] }, onset: { sounds: ["tʃ"] } },
 
   // Root-internal voicing restrictions (#485).
@@ -230,6 +234,12 @@ export const englishCodaConstraints: CodaConstraints = {
       nucleus: ["ɚ"],
       coda: ["r"],
       followingOnset: true,
+    },
+    // English has almost no /ʊ/ before a coda /n/ or /m/. A following onset
+    // is fine (woman) (#500).
+    {
+      nucleus: ["ʊ"],
+      coda: ["n", "m"],
     },
   ],
   // An /r/ onset before an r-coloured rime (drur /drɚ/, trurl /trɚl/, brert

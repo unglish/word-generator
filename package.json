@@ -8,7 +8,7 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "check": "npm run lint && npm run typecheck && npm run test:root-attempts:model && npm run test:review:model && npm test && npm run test:review",
-    "typecheck": "tsc --noEmit && npm run review:typecheck && npm run quality:typecheck && npm run corpus:typecheck",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json && npm run review:typecheck && npm run quality:typecheck && npm run corpus:typecheck",
     "test": "vitest run",
     "test:root-attempts:model": "node --import tsx evaluation/quality/verification/check-root-attempts.ts",
     "test:spelling-certificates:model": "node --import tsx evaluation/quality/verification/check-spelling-certificates.ts",
@@ -64,6 +64,7 @@
     "score:writer-real-words": "node --import tsx evaluation/corpus/real-word-cli.ts",
     "align:writer-roots": "node --import tsx evaluation/corpus/writer-alignment-cli.ts",
     "report:writer-rules": "node --import tsx evaluation/corpus/writer-rules-cli.ts",
+    "report:sound-sequences": "node --import tsx evaluation/corpus/sound-sequences-cli.ts",
     "fit:writer-tables": "node --import tsx evaluation/corpus/build-fitted-writer-data.ts",
     "smoke:package-engines": "node scripts/package-engine-smoke.mjs"
   },

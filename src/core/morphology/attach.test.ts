@@ -11,6 +11,7 @@ import {
   Affix,
   BoundaryTransform,
   PhonologicalCondition,
+  StressRules,
 } from "../../config/language.js";
 import { Phoneme, Syllable, WordGenerationContext } from "../../types.js";
 import { phonemes as allPhonemes } from "../../elements/phonemes.js";
@@ -93,7 +94,7 @@ function makeRuntime(
             requireUnstressedNeighbors: true,
           },
           nucleus: {},
-        },
+        } satisfies StressRules,
         vowelReduction: undefined,
       },
       morphology,

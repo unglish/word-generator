@@ -16,7 +16,7 @@ import type { RootEngine, RootPhonology } from "./root-engine.js";
 function withFinalCodaWeight(key: string, weight: number): LanguageConfig {
   const coda = englishConfig.clusterWeights?.coda;
   const final =
-    coda && typeof coda === "object" && "final" in coda && coda.final
+    coda && typeof coda === "object" && "final" in coda && typeof coda.final === "object"
       ? { ...coda.final }
       : {};
   final[key] = weight;
@@ -110,7 +110,8 @@ describe("engine contract (#575)", () => {
       coda &&
         typeof coda === "object" &&
         "final" in coda &&
-        (coda.final?.["n,s"] ?? 0) >= 0.01,
+        typeof coda.final === "object" &&
+        (coda.final["n,s"] ?? 0) >= 0.01,
     ).toBe(true);
 
     const { options } = findExample(word => word.syllables[0].coda.map(phone => phone.sound).join(",") === "n,s", {

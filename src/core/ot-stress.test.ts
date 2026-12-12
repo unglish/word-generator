@@ -17,15 +17,15 @@ import { createSeededRng } from "../utils/random.js";
 /** Make a light syllable (empty coda, single nucleus). */
 const light = (): Syllable => ({
   onset: [],
-  nucleus: [{ sound: "æ", type: "vowel", ipa: "æ" } as Phoneme],
+  nucleus: [{ sound: "æ" } as Phoneme],
   coda: [],
 });
 
 /** Make a heavy syllable (has coda). */
 const heavy = (): Syllable => ({
   onset: [],
-  nucleus: [{ sound: "æ", type: "vowel", ipa: "æ" } as Phoneme],
-  coda: [{ sound: "n", type: "consonant", ipa: "n" } as Phoneme],
+  nucleus: [{ sound: "æ" } as Phoneme],
+  coda: [{ sound: "n" } as Phoneme],
 });
 
 // ---------------------------------------------------------------------------

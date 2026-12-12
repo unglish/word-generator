@@ -66,6 +66,9 @@
 - English roots favor fewer three-vowel runs and fewer syllables that repeat
   a consonant across the vowel, with positive weights for both patterns
   (#503, #498). This changes seeded output in lexicon mode.
+- English words no longer start with /ð/ (*thits* /ðɪts/), which English keeps
+  for function words such as *the* and *this* (#511). /ð/ still occurs inside
+  words. This changes about 0.1% of seeded words.
 - English generation blocks incompatible consonant joins inside roots, such as
   /k.v/ and /p.dʒ/, while retaining joins found in words such as *envy* and
   *silver* (#485). This changes seeded output in lexicon and text mode.
@@ -73,6 +76,9 @@
   coda /r/ (*drur* /drɚ/, *brerts* /brɛrts/), which appeared in about 3% of
   lexicon words against about 0.2% in CMU (#497). This changes seeded output in
   lexicon and text mode.
+- English words no longer open with /ʊ/ (*oomercited* /ˈʊ.mɚˌsɪ.tʰəd/) or put
+  /ʊ/ before a coda /n/ or /m/ (*mooncets* /ˈmʊn.səts/), which English almost
+  never does (#500). This changes about 0.8% of seeded words.
 
 ### Breaking Changes
 

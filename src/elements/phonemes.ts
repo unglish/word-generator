@@ -180,10 +180,11 @@ export const phonemes: Phoneme[] = [
     startWord: 2,
     midWord: 2,
     endWord: 0,
-    nucleusWordPosition: { initial: 2, medial: 2, final: 0 },
+    // English words almost never open with /ʊ/ (#500).
+    nucleusWordPosition: { initial: 0, medial: 2, final: 0 },
     voiced: true,
     placeOfArticulation: "back",
-  }, // book — forbidden only at the literal open base-word edge
+  }, // book — forbidden only at the literal open base-word edges
   {
     sound: "u",
     mannerOfArticulation: "highVowel",
@@ -408,12 +409,13 @@ export const phonemes: Phoneme[] = [
   }, // victor
   // /ð/ is common in function words ("the", "this") but relatively sparse in
   // lexicon-style type distributions. Downweight to reduce "the" trigram bias.
+  // Only function words start with /ð/, so it never opens a word (#511).
   {
     sound: "ð",
     mannerOfArticulation: "fricative",
     onset: 25,
     coda: 10,
-    startWord: 1,
+    startWord: 0,
     midWord: 1,
     endWord: 1,
     voiced: true,

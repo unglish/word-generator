@@ -471,6 +471,7 @@ function drawSegments(
 /** Boundary + hiatus after the pre-boundary snapshot (RNG streams unchanged). */
 function applySegmentBoundaries(
   rt: LegacySelectionRuntime,
+  repairs: RootRules["repairs"],
   syllables: Syllable[],
   streams: RootBuildInput["streams"],
   trace: TraceCollector | undefined,
@@ -481,7 +482,7 @@ function applySegmentBoundaries(
     );
   }
   if (syllables.length > 1) {
-    repairVowelHiatus(rt.bridgePhonemeOptions, syllables, streams("repair_vowel_hiatus"), trace);
+    repairVowelHiatus(rt.bridgePhonemeOptions, repairs, syllables, streams("repair_vowel_hiatus"), trace);
   }
 }
 
@@ -518,7 +519,7 @@ export function legacyWeightedEngine(
         );
       });
       traceStage(t, "generateSyllables", word, () => {
-        applySegmentBoundaries(rt, word.syllables, input.streams, t);
+        applySegmentBoundaries(rt, rules.repairs, word.syllables, input.streams, t);
       });
 
       runRootRepairs(word, rules.repairs, rt, t);

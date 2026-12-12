@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createGenerator, englishConfig, TraceCollector } from "../index.js";
+import { createGenerator, englishConfig, TraceCollector, type SyllableSnapshot } from "../index.js";
 import type { LanguageConfig } from "../config/language.js";
 import type { Phoneme, Syllable, Word, WordGenerationContext } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
@@ -27,6 +27,11 @@ function onsetRhoticRimes(syllables: readonly Shape[]): Kind[] {
     if (syllable.coda.some(p => p.sound === "r")) found.push("coda");
   }
   return found;
+}
+
+function stageShapes(syllables: readonly SyllableSnapshot[]): Shape[] {
+  const phones = (sounds: string[]) => sounds.map(sound => ({ sound }));
+  return syllables.map(s => ({ onset: phones(s.onset), nucleus: phones(s.nucleus), coda: phones(s.coda) }));
 }
 
 /** English without the #497 rule: the generator's behavior before the fix. */
@@ -116,7 +121,7 @@ describe("onset /r/ before an r-coloured rime (#497)", () => {
       });
       const fixed = english.generateWord(example.options);
       expect(onsetRhoticRimes(fixed.syllables), `${example.word.pronunciation} -> ${fixed.pronunciation}`).toEqual([]);
-      for (const stage of fixed.trace!.stages) expect(onsetRhoticRimes(stage.after), stage.name).toEqual([]);
+      for (const stage of fixed.trace!.stages) expect(onsetRhoticRimes(stageShapes(stage.after)), stage.name).toEqual([]);
     }
   });
 

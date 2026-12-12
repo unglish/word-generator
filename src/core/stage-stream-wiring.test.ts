@@ -7,7 +7,7 @@
  * stage reads it.
  */
 import { describe, expect, it } from "vitest";
-import { createGenerator, createSeededRng } from "../index.js";
+import { createGenerator, createSeededRng, DEFAULT_ROOT_REPAIRS } from "../index.js";
 import type { Word, WordGenerationOptions } from "../types.js";
 import {
   attemptStageCount, stageCount, withShiftedStage, withStageDraws, withStageRuns, type StageDraws,
@@ -34,9 +34,12 @@ function generate(options: WordGenerationOptions, stage?: Stage, attempts?: (att
 
 // English always chooses /h/. Two equally weighted alternatives make a shifted
 // hiatus draw observable. Three vowels and no planned consonants force two rolls.
+// Without the /h/ repair both bridges stay legal after every vowel, so the roll
+// alone picks one.
 const bridgeGenerator = createGenerator({
   ...legacyEnglishConfig,
   rootEngine: "legacy-weighted",
+  rootRepairs: DEFAULT_ROOT_REPAIRS.filter(id => id !== "repairHAfterBackVowel"),
   phonemeLengthWeights: [[3, 1]],
   phonemeToSyllableWeights: { 3: [[3, 1]] },
   hiatusPolicy: {

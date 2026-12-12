@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "incremental": false,
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false
+  },
+  "include": [
+    "src/**/*.ts",
+    "scripts/lib/phoneme-calibration.test.ts",
+    "evaluation/experiments/issue-555-e3/**/*.ts"
+  ],
+  "exclude": ["node_modules", "dist", "demo"]
+}

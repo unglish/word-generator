@@ -300,6 +300,24 @@ function repairHomorganicNasalStop(coda: Phoneme[]): void {
 
 const BACK_VOWEL_NUCLEI = new Set(["ʌ", "ʊ"]);
 
+function isHAfterBackVowel(left: Syllable, onset: readonly Phoneme[]): boolean {
+  return (
+    left.coda.length === 0 &&
+    BACK_VOWEL_NUCLEI.has(left.nucleus.at(-1)?.sound ?? "") &&
+    onset.length === 1 &&
+    onset[0].sound === "h"
+  );
+}
+
+/** Whether the configured root repairs would drop this onset after the left syllable. */
+export function rootRepairsDropOnset(
+  repairs: readonly RootRepairId[],
+  left: Syllable,
+  onset: readonly Phoneme[],
+): boolean {
+  return repairs.includes("repairHAfterBackVowel") && isHAfterBackVowel(left, onset);
+}
+
 /**
  * Penalize /h/ onset after /ʌ/ or /ʊ/ nucleus with empty coda.
  * In English this pattern only occurs at morpheme boundaries (un-happy).
@@ -313,13 +331,7 @@ export function repairHAfterBackVowel(
     const curr = syllables[i];
     const next = syllables[i + 1];
 
-    if (
-      curr.coda.length === 0 &&
-      curr.nucleus.length > 0 &&
-      BACK_VOWEL_NUCLEI.has(curr.nucleus[curr.nucleus.length - 1].sound) &&
-      next.onset.length === 1 &&
-      next.onset[0].sound === "h"
-    ) {
+    if (isHAfterBackVowel(curr, next.onset)) {
       next.onset.splice(0, 1);
       trace?.recordRepair(
         "repairHAfterBackVowel",

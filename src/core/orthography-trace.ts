@@ -241,6 +241,7 @@ function structuralEventReferencesUnit(
         unit.phoneme === event.inserted
     );
   case "codaExtensionRejected":
+  case "vowelHiatusKept":
     return false;
   case "aspirationDecision":
     if (!event.targetPhoneme) return false;
