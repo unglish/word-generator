@@ -54,12 +54,11 @@
 
 ### Fixed
 
-- English `-ary`, `-ory` and `-ery` are /ɚ.i:/ (#477). Before, `-ary` and
-  `-ery` reduced to /ɪr.i:/ in about 70% of words. This changes seeded
-  pronunciations of words with these suffixes. Spellings do not change.
 - English writes final `s` spelling /z/ as `zz` before a vowel suffix when
   the root ends in the stressed short-vowel pattern, as in `glazzed` and
   `lozzing` (#529). This changes seeded spellings.
+- English now pronounces the suffix `-ery` as /ɚ.i:/ (#477). This changes
+  seeded pronunciations of words with this suffix and preserves their spellings.
 - English vowel suffixes double final `s` only for /s/, keep final `h` single,
   and write `ck` where final hard `c` needs it, as in *picnicked* (#518).
   This changes seeded spellings.
