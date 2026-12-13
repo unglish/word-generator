@@ -11,6 +11,7 @@ import { createFittedPairChainWriter, type MisreadPair } from "./fitted-pair-cha
 import type { FittedPairBigramConfig } from "./fitted-pair-bigram.js";
 import type { JoinOdds } from "./fitted-pair-joins.js";
 import type { FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
+import type { InitialSpelling } from "./initial-spelling.js";
 import type { Writer } from "./registry.js";
 
 export const FITTED_PAIR_TRIGRAM_WRITER_ID = "fitted-pair-trigram";
@@ -25,8 +26,9 @@ export interface FittedPairTrigramConfig extends FittedPairBigramConfig {
    * with `table`. Absent: the chain's own odds stand.
    */
   readonly joins?: JoinOdds;
+  readonly initialSpellings?: readonly InitialSpelling[];
 }
 
-export function createFittedPairTrigramWriter({ table, trigrams, fallback, misread, joins }: FittedPairTrigramConfig): Writer {
-  return createFittedPairChainWriter(FITTED_PAIR_TRIGRAM_WRITER_ID, { table, trigrams, fallback, misread, joins });
+export function createFittedPairTrigramWriter(config: FittedPairTrigramConfig): Writer {
+  return createFittedPairChainWriter(FITTED_PAIR_TRIGRAM_WRITER_ID, config);
 }

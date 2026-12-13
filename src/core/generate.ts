@@ -49,7 +49,7 @@ import {
 import type { PreparedMorphology } from "./morphology/index.js";
 import { clonePhoneme, cloneSyllables } from "./lexical.js";
 import { renderPronunciation } from "../utils/pronunciation.js";
-import { ROOT_ATTEMPT_CRITERIA, scoreGenerationAttempt } from "./length-semantics.js";
+import { assessAttempt, ROOT_ATTEMPT_CRITERIA, scoreGenerationAttempt } from "./length-semantics.js";
 import { sampleRootLengths, type RootLengthPolicy } from "./syllable-sampling.js";
 import {
   TraceCollector,
@@ -147,7 +147,7 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
  * of the attempt, including the finishing stages of a selected attempt, binds
  * that attempt's streams with {@link inStage}.
  */
-type AttemptContext = WordGenerationContext & StreamContext & { targetPhonemeCount: number };
+type AttemptContext = WordGenerationContext & StreamContext & { targetPhonemeCount: number; attemptIndex: number };
 
 // ---------------------------------------------------------------------------
 // Public API
@@ -204,6 +204,16 @@ function countPhonemes(syllables: Syllable[]): number {
   return total;
 }
 
+function rootLengthScore(rt: GeneratorRuntime, context: AttemptContext, root: Syllable[], letters: number) {
+  const rules = rt.config.syllableStructure;
+  const phonemes = countPhonemes(root);
+  return {
+    score: scoreGenerationAttempt(phonemes, context.targetPhonemeCount, letters, root.length, rules.letterLengthTargets),
+    lengths: { syllables: root.length, phonemes, letters },
+    relaxedAfter: resolveLetterLengthRelaxedAfter(rules, root.length, letters, rt.rootEngine.id === "sound-first"),
+  };
+}
+
 /**
  * Spell base-root syllables into `context.word.written` and return their base
  * spelling; their indices stay root-relative in the orthography trace.
@@ -212,7 +222,7 @@ function countPhonemes(syllables: Syllable[]): number {
  */
 function spellLexicalRoot(
   rt: GeneratorRuntime,
-  context: WordGenerationContext,
+  context: AttemptContext,
   root: Syllable[],
   wordSyllableStart: number,
   following?: string,
@@ -220,7 +230,13 @@ function spellLexicalRoot(
 ): BaseSpelling {
   const source: OrthographySource = { kind: "lexical-root", wordSyllableStart };
   assertRootRimeCompatibility(root, rt.nucleusRepair.rimes);
-  const input: WriterInput = { syllables: root, rand: context.rand, trace: context.trace, source, following, attachment };
+  const input: WriterInput = {
+    syllables: root, rand: context.rand, trace: context.trace, source, following, attachment,
+    acceptsLength: letters => {
+      const { score, relaxedAfter } = rootLengthScore(rt, context, root, letters);
+      return assessAttempt(score, context.attemptIndex, ROOT_ATTEMPT_CRITERIA, relaxedAfter).acceptedBy !== null;
+    },
+  };
   const { written, spelling } = traceStage(
     context.trace,
     "generateWrittenForm",
@@ -545,8 +561,6 @@ function generateOneWord(
       rt.rootEdgePolicy, targetPhonemeCountRoot, sampledSyllableCount, finalCodaLength, constraintsRand,
     ),
   };
-  const lengthRules = rt.config.syllableStructure;
-  const allowOneLetterMiss = rt.rootEngine.id === "sound-first";
   const rejectionTrace = enableTrace ? new RejectionTraceCollector(ROOT_ATTEMPT_CRITERIA) : undefined;
 
   const rootTargets = {
@@ -566,6 +580,7 @@ function generateOneWord(
       };
     }
     const context: AttemptContext = {
+      attemptIndex: attempt,
       rand: BETWEEN_STAGES,
       streams,
       word: {
@@ -587,21 +602,9 @@ function generateOneWord(
   }, ({ context }) => {
     const affixed = affixPlan ? resolveAffixedRoot(rt, context, affixPlan) : undefined;
     const spelled = spellAttempt(rt, context, affixed);
-    const root = spelled.root;
-    const rootPhonemeCount = countPhonemes(root);
-    const letterLength = context.word.written.clean.length;
-    const attemptScore = scoreGenerationAttempt(
-      rootPhonemeCount,
-      targetPhonemeCountRoot,
-      letterLength,
-      root.length,
-      lengthRules.letterLengthTargets,
-    );
     return {
       value: { context, spelled },
-      score: attemptScore,
-      lengths: { syllables: root.length, phonemes: rootPhonemeCount, letters: letterLength },
-      relaxedAfter: resolveLetterLengthRelaxedAfter(lengthRules, root.length, letterLength, allowOneLetterMiss),
+      ...rootLengthScore(rt, context, spelled.root, context.word.written.clean.length),
     };
   }, rejectionTrace);
   const { context, spelled } = selection.selected.value;

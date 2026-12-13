@@ -185,7 +185,28 @@ letter share every level below two pairs, so the backward pass smooths those
 once and adds the two-pair level only for histories the table has.
 Two-sound pairs, the fallback and the trace are as in the bigram, except that
 the [join table](#one-pair-or-two) sets the odds of one pair against two.
-Each draw takes one number from `input.rand`.
+Each draw takes one number from `input.rand`. An alternative spelling reuses
+these numbers in draw order, taking another only if it needs more pairs.
+
+## Initial spellings
+
+English keeps root-initial `kh` for /k/ and `pf` or `ph` for /f/ when the
+fitted roots show that spelling before the next sound. This applies to the
+root even after a prefix. Either stress on a root-final sound counts as evidence.
+
+When the selected spelling lacks that support, the writer tries a second
+path through the same root. It caps each unsupported initial group's share
+among single-sound choices at its share at the root edge, before looking at
+the rest of this root. The other single-sound choices split the excess in
+proportion to their weights. The odds of joining two sounds stay the same.
+
+The alternative must start with two letters seen for the first two sounds in
+the fitted roots. It cannot start with another of these three groups or
+replace `kh` with `ch` for /k/. Both spellings must qualify on this attempt,
+so an alternative can neither rescue a rejected attempt nor cause a retry.
+Only the chosen path contributes spelling cells, draw weights and a length
+score to the trace. Configurations with exact gap spellings skip this step
+because a later override can change the length.
 
 ## The root's end
 
