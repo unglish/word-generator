@@ -341,7 +341,7 @@ describe("legacy coda extensions preserve configured legality", () => {
     expect(rejections).toBeGreaterThan(0);
   });
 
-  it("produces no adjacent duplicate coda phones in a 20,000-word bare stream", { timeout: 30_000 }, () => {
+  it("produces no adjacent duplicate coda phones in a 20,000-word bare stream", () => {
     const rand = createSeededRng(20260926);
     let extensions = 0;
     let rejectedRepeats = 0;
