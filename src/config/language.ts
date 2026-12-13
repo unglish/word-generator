@@ -566,12 +566,25 @@ export interface VowelReductionConfig {
   };
 }
 
+/** An alternative reading for a spelled, unstressed final root syllable. */
+export interface UnstressedRootEnding {
+  /** Lowercase letters at the end of the base spelling. */
+  readonly letters: string;
+  /** The only coda consonant in the final syllable. */
+  readonly coda: string;
+  /** Original and replacement nucleus sounds. */
+  readonly source: string;
+  readonly target: string;
+}
+
 /**
  * Grouped pronunciation controls for stress, aspiration, and reduction.
  *
  * This is the canonical pronunciation entrypoint on LanguageConfig.
  */
 export interface PronunciationConfig {
+  /** Try this reading after selection only if the spelling and all other sounds survive. */
+  unstressedRootEnding?: UnstressedRootEnding;
   /** Stress assignment rules. */
   stress: StressRules;
   /** Aspiration behavior for pronunciation output. */
@@ -1771,6 +1784,13 @@ function validateMedialOnset(policy: MedialOnsetDoubling): void {
   }
 }
 
+/** Exact gap overrides can depend on the original vowel and affect acceptance. */
+export function resolveUnstressedRootEnding(config: LanguageConfig): UnstressedRootEnding | undefined {
+  if (config.rootEngine !== "joint-rime-onset" || optionalSetting(config, "writer") !== "fitted-pair-trigram"
+    || config.gapSpellings?.length) return undefined;
+  return optionalSetting(config.pronunciation, "unstressedRootEnding");
+}
+
 function validateUnstressedRootNuclei(config: LanguageConfig): void {
   const policy = optionalSetting(config, "unstressedRootNuclei");
   if (!policy) return;
@@ -1946,6 +1966,27 @@ export function validateConfig(config: LanguageConfig): void {
       }
     }
   };
+
+  const endingPath = "pronunciation.unstressedRootEnding";
+  assertOptionalObjectSetting(config.pronunciation, "unstressedRootEnding", endingPath);
+  const ending = resolveUnstressedRootEnding(config);
+  if (ending) {
+    assertAllowedKeys(ending, ["letters", "coda", "source", "target"], endingPath);
+    if (typeof ending.letters !== "string" || !/^[a-z]+$/.test(ending.letters)) {
+      throw new Error(`${endingPath}.letters must be non-empty lowercase letters`);
+    }
+    // A generator may sample a subset of its inventory. The actual replacement
+    // still has to be available in this generator's root nucleus table.
+    for (const key of ["source", "target", "coda"] as const) {
+      const position = key === "coda" ? "coda" : "nucleus";
+      if (!config.phonemes.some(p => p.sound === ending[key] && p[position] !== undefined)) {
+        throw new Error(`${endingPath}.${key} must name a ${position} phoneme`);
+      }
+    }
+    if (ending.source === ending.target) {
+      throw new Error(`${endingPath} must name two different nucleus sounds`);
+    }
+  }
 
   const stress = config.pronunciation.stress;
   const weightPolicy = stress.syllableWeight;

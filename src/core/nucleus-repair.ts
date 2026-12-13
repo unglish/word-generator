@@ -125,6 +125,22 @@ export function repairRootNuclei(context: WordGenerationContext, policy: Nucleus
   }
 }
 
+/** Shared legality check for a single-vowel replacement at a root edge. */
+export function allowedRootVowel(
+  policy: NucleusRepairPolicy,
+  syllables: readonly Syllable[],
+  index: number,
+  sound: string,
+): Phoneme | undefined {
+  const syllable = syllables[index];
+  const edges = nucleusWordEdges(syllable, index, syllables.length, 0);
+  const target = policy.phonemes.find(phoneme =>
+    phoneme.sound === sound && permitsWordPosition(phoneme, edges, policy),
+  );
+  return target && permitsRootNucleus(sound, syllable, syllables[index + 1]?.onset, policy.rimes)
+    ? target : undefined;
+}
+
 function alternateUnstressedNucleus(
   context: WordGenerationContext,
   policy: NucleusRepairPolicy,
@@ -146,11 +162,8 @@ function alternateUnstressedNucleus(
   // This calibration must not add a repeated nucleus to the lexical root.
   if (rule.target === neighbor.nucleus[0]?.sound) return;
 
-  const edges = nucleusWordEdges(syllable, index, syllables.length, 0);
-  const target = policy.phonemes.find(phoneme =>
-    phoneme.sound === rule.target && permitsWordPosition(phoneme, edges, policy),
-  );
-  if (!target || !permitsRootNucleus(target.sound, syllable, syllables[index + 1]?.onset, policy.rimes)) return;
+  const target = allowedRootVowel(policy, syllables, index, rule.target);
+  if (!target) return;
   if (context.rand() * 100 >= rule.probability) return;
 
   syllable.nucleus[0] = target;

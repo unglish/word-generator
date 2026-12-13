@@ -338,6 +338,7 @@ export const englishConfig: LanguageConfig = {
   phonemeToSyllableWeights: PHONEME_TO_SYLLABLE_WEIGHTS_LEXICON,
 
   pronunciation: {
+    unstressedRootEnding: { letters: "ic", coda: "k", source: "i:", target: "ɪ" },
     stress: englishStress,
     aspiration: {
       enabled: true,

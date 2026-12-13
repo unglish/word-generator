@@ -31,6 +31,7 @@ export type {
   GenerationWeights,
   RootRepetitionPolicy,
   UnstressedRootNuclei,
+  UnstressedRootEnding,
   UnstressedNucleusAlternation,
   PhonemeLengthWeights,
   PhonemeToSyllableWeights,
