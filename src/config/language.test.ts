@@ -1254,3 +1254,21 @@ describe("aspiration resolution ownership", () => {
     expect(resolveAspirationRules().targets.length).toBeGreaterThan(0);
   });
 });
+
+describe("unstressed root ending", () => {
+  it.each([
+    [{ letters: "" }, "letters"],
+    [{ letters: "i*" }, "letters"],
+    [{ coda: "ɪ" }, "coda"],
+    [{ source: "k" }, "source"],
+    [{ target: "unknown" }, "target"],
+    [{ target: "i:" }, "different nucleus sounds"],
+    [{ probability: 100 }, "unsupported field"],
+  ] as const)("rejects an invalid reading %o", (change, message) => {
+    const pronunciation = englishConfig.pronunciation;
+    const unstressedRootEnding = { ...pronunciation.unstressedRootEnding!, ...change };
+    expect(() => validateConfig({
+      ...englishConfig, pronunciation: { ...pronunciation, unstressedRootEnding },
+    })).toThrow(message);
+  });
+});

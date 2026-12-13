@@ -202,6 +202,19 @@ English favors weak vowels in unstressed root-edge syllables
 before spelling. The optional `unstressedRootNuclei` policy sets those choices
 at the initial and final edges. See [the stress-conditioned CMU reference](./docs/cmu-root-reference.md#nuclei-by-stress).
 
+English also reads unstressed **-ic** at the end of a polysyllabic root
+with the vowel in *sick* when the change preserves the spelling and every
+other sound. For example, seed `2605229` produces *lavelics* /ˈleɪv.lɪks/.
+A neighboring /ɪ/ in the root or finished pronunciation blocks the change.
+
+The optional `pronunciation.unstressedRootEnding` rule specifies the base
+spelling's final `letters`, a single `coda` sound and distinct `source` and
+`target` vowels. English uses `{ letters: "ic", coda: "k", source: "i:", target: "ɪ" }`.
+Omit the rule to preserve the original reading. It applies only with
+`joint-rime-onset` and `fitted-pair-trigram` and no gap spellings.
+Fallback roots and suffixes that affect stress keep their original readings.
+See [how the selected attempt is replayed](./docs/stage-random-streams.md#replaying-a-selected-ending).
+
 After retuning those tables, run:
 
 ```bash

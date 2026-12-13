@@ -136,6 +136,8 @@ export interface WordStreams {
    */
   freshWord(stage: WordStage): RNG;
   attempt(attempt: number): AttemptStreams;
+  /** Replay a selected attempt from its original seeds without advancing its live streams. */
+  freshAttempt(attempt: number): AttemptStreams;
 }
 
 /** A context whose random streams travel with it: one root attempt's. */
@@ -210,11 +212,13 @@ function memoize<K, V>(make: (key: K) => V): (key: K) => V {
  */
 export function createWordStreams(rand: RNG): WordStreams {
   const key = drawStreamKey(rand);
+  const freshAttempt = (attempt: number) => memoize((stage: AttemptStage) => createStream(key, { stage, attempt }));
   return {
     key,
     word: memoize((stage: WordStage) => createStream(key, { stage })),
     freshWord: (stage: WordStage) => createStream(key, { stage }),
-    attempt: memoize((attempt: number) => memoize((stage: AttemptStage) => createStream(key, { stage, attempt }))),
+    attempt: memoize(freshAttempt),
+    freshAttempt,
   };
 }
 

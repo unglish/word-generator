@@ -12,8 +12,10 @@ import { type RNG, createSeededRng, createDefaultRng } from "../utils/random.js"
 import { optionalSetting } from "../config/optional-setting.js";
 import {
   LanguageConfig,
+  type UnstressedRootEnding,
   validateConfig,
   resolveLetterLengthRelaxedAfter,
+  resolveUnstressedRootEnding,
   ResolvedStressRules,
   resolveAspirationRules,
 } from "../config/language.js";
@@ -37,6 +39,7 @@ import {
   type NucleusRepairPolicy,
 } from "./nucleus-repair.js";
 import { RejectionTraceCollector } from "./rejection-trace.js";
+import { matchesEnding, sameWordExceptEnding, tryEnding } from "./selected-ending.js";
 import { chooseRootAttempt } from "./root-attempt-search.js";
 import { assertRootRimeCompatibility } from "./rime-compatibility.js";
 import {
@@ -94,6 +97,7 @@ interface GeneratorRuntime extends PhonotacticTables {
   applyGapSpellings: GapSpellingApplicator;
   doubleMedialOnset: ReturnType<typeof createMedialOnsetDoubler>;
   nucleusRepair: NucleusRepairPolicy;
+  unstressedRootEnding?: UnstressedRootEnding;
   onsetPrependerSet?: Set<string>;
   rootLengthPolicy: RootLengthPolicy;
   rootEdgePolicy: RootEdgePolicy;
@@ -118,6 +122,7 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     ...tables,
     config,
     rootEngine: createRootEngineFromLanguage(config, phonology),
+    unstressedRootEnding: resolveUnstressedRootEnding(config),
     nucleusRepair,
     resolvedStress,
     resolvedPronunciation,
@@ -568,8 +573,7 @@ function generateOneWord(
     phonemes: targetPhonemeCountRoot,
     edges,
   };
-  const selection = chooseRootAttempt(ROOT_ATTEMPT_CRITERIA, targetPhonemeCountRoot, (attempt) => {
-    const streams = wordStreams.attempt(attempt);
+  const propose = (attempt: number, streams = wordStreams.attempt(attempt)) => {
     const traceCollector = enableTrace ? new TraceCollector() : undefined;
     if (traceCollector && morphPlan) {
       traceCollector.morphologyTrace = {
@@ -599,16 +603,38 @@ function generateOneWord(
       context,
       lengths: { syllables: context.word.syllables.length, phonemes: countPhonemes(context.word.syllables) },
     };
-  }, ({ context }) => {
+  };
+  const spell = (context: AttemptContext) => {
     const affixed = affixPlan ? resolveAffixedRoot(rt, context, affixPlan) : undefined;
     const spelled = spellAttempt(rt, context, affixed);
     return {
       value: { context, spelled },
       ...rootLengthScore(rt, context, spelled.root, context.word.written.clean.length),
     };
-  }, rejectionTrace);
+  };
+  const selection = chooseRootAttempt(ROOT_ATTEMPT_CRITERIA, targetPhonemeCountRoot, propose,
+    ({ context }) => spell(context), rejectionTrace);
   const { context, spelled } = selection.selected.value;
-  return finishWord(rt, selectAttempt(context, spelled), wordStreams.key, rejectionTrace?.finish(selection));
+  const evidence = rejectionTrace?.finish(selection);
+  const original = finishWord(rt, selectAttempt(context, spelled), wordStreams.key, evidence);
+  const rule = rt.unstressedRootEnding;
+  const suffix = affixPlan?.suffix;
+  if (!rule || !selection.acceptedBy || (suffix && suffix.stressEffect !== "none")
+    || !matchesEnding(spelled.root, rule) || !spelled.baseSpelling.surface().endsWith(rule.letters)) return original;
+
+  // The search owns the retry history. Only replay its winner, starting from
+  // the same seeds so the new root has its own complete spelling and trace.
+  const winner = selection.selectedAttempt;
+  const alternate = propose(winner, wordStreams.freshAttempt(winner)).context;
+  if (!tryEnding(alternate, rt.nucleusRepair, rule)) return original;
+  const candidate = spell(alternate);
+  const lengths = selection.selected.lengths;
+  if (candidate.lengths.letters !== lengths.letters || candidate.lengths.phonemes !== lengths.phonemes
+    || candidate.lengths.syllables !== lengths.syllables) return original;
+
+  const replay = candidate.value.spelled;
+  const revised = finishWord(rt, selectAttempt(alternate, replay), wordStreams.key, evidence);
+  return sameWordExceptEnding(original, revised, spelled.baseSpelling, replay.baseSpelling, rule) ? revised : original;
 }
 
 /**
