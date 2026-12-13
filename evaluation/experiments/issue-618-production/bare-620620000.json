@@ -1,0 +1,281 @@
+{
+  "profile": "bare",
+  "start": 620620000,
+  "size": 40000,
+  "counts": {
+    "long": 73,
+    "afterLong": 49,
+    "ic": 68,
+    "afterIc": 44,
+    "neighbor": 29,
+    "other kept": 15,
+    "changed": 24,
+    "bare": 24
+  },
+  "rows": [
+    {
+      "seed": 620622445,
+      "key": "71236e1b4590580b",
+      "word": "steasic",
+      "stem": "steasic",
+      "current": "ˈstɛʒ.i:k",
+      "trial": "ˈstɛʒ.ɪk",
+      "template": "bare",
+      "attempt": 0,
+      "via": "exact"
+    },
+    {
+      "seed": 620622538,
+      "key": "f692022d3c5282ad",
+      "word": "assic",
+      "stem": "assic",
+      "current": "ˈæ.si:k",
+      "trial": "ˈæ.sɪk",
+      "template": "bare",
+      "attempt": 3,
+      "via": "relaxed"
+    },
+    {
+      "seed": 620624771,
+      "key": "66647f5e97a0ecce",
+      "word": "ateautic",
+      "stem": "ateautic",
+      "current": "əˈtʰəʊ.tʰi:k",
+      "trial": "əˈtʰəʊ.tʰɪk",
+      "template": "bare",
+      "attempt": 1,
+      "via": "exact"
+    },
+    {
+      "seed": 620626523,
+      "key": "e34e184bce98e660",
+      "word": "lassic",
+      "stem": "lassic",
+      "current": "ˈlæ.si:k",
+      "trial": "ˈlæ.sɪk",
+      "template": "bare",
+      "attempt": 0,
+      "via": "exact"
+    },
+    {
+      "seed": 620631586,
+      "key": "0bf786f6d7a55346",
+      "word": "lurtshic",
+      "stem": "lurtshic",
+      "current": "ˈlʊr.tʃi:k",
+      "trial": "ˈlʊr.tʃɪk",
+      "template": "bare",
+      "attempt": 1,
+      "via": "exact"
+    },
+    {
+      "seed": 620632416,
+      "key": "2c223d1f7b53dab9",
+      "word": "syrsuangic",
+      "stem": "syrsuangic",
+      "current": "ˈsɚʒ.wən.dʒi:k",
+      "trial": "ˈsɚʒ.wən.dʒɪk",
+      "template": "bare",
+      "attempt": 0,
+      "via": "exact"
+    },
+    {
+      "seed": 620634372,
+      "key": "614e6343dcd0782a",
+      "word": "phrodampic",
+      "stem": "phrodampic",
+      "current": "frəʊˈdeɪm.pʰi:k",
+      "trial": "frəʊˈdeɪm.pʰɪk",
+      "template": "bare",
+      "attempt": 2,
+      "via": "exact"
+    },
+    {
+      "seed": 620634836,
+      "key": "f180dc89ad1b0973",
+      "word": "antonic",
+      "stem": "antonic",
+      "current": "ˈæn.tʰə.ni:k",
+      "trial": "ˈæn.tʰə.nɪk",
+      "template": "bare",
+      "attempt": 0,
+      "via": "exact"
+    },
+    {
+      "seed": 620636724,
+      "key": "2fa1b0432431face",
+      "word": "kazeric",
+      "stem": "kazeric",
+      "current": "kʰəˈzɛ.ri:k",
+      "trial": "kʰəˈzɛ.rɪk",
+      "template": "bare",
+      "attempt": 0,
+      "via": "exact"
+    },
+    {
+      "seed": 620637998,
+      "key": "374898cd9ac150a6",
+      "word": "ponvatic",
+      "stem": "ponvatic",
+      "current": "ˈpʰɑn.və.ti:k",
+      "trial": "ˈpʰɑn.və.tɪk",
+      "template": "bare",
+      "attempt": 0,
+      "via": "exact"
+    },
+    {
+      "seed": 620638084,
+      "key": "47370999515d4927",
+      "word": "brizancic",
+      "stem": "brizancic",
+      "current": "ˈbraɪ.zən.si:k",
+      "trial": "ˈbraɪ.zən.sɪk",
+      "template": "bare",
+      "attempt": 0,
+      "via": "exact"
+    },
+    {
+      "seed": 620641032,
+      "key": "31f34e9d8ae3e9b4",
+      "word": "bachilavetric",
+      "stem": "bachilavetric",
+      "current": "ˌbæˈtʃɪ.ləˌvi:.tri:k",
+      "trial": "ˌbæˈtʃɪ.ləˌvi:.trɪk",
+      "template": "bare",
+      "attempt": 3,
+      "via": "exact"
+    },
+    {
+      "seed": 620641431,
+      "key": "dff6f7c091889fdf",
+      "word": "lespric",
+      "stem": "lespric",
+      "current": "ˈlɛ.spri:k",
+      "trial": "ˈlɛ.sprɪk",
+      "template": "bare",
+      "attempt": 1,
+      "via": "exact"
+    },
+    {
+      "seed": 620642754,
+      "key": "d2362c2ae2a23baa",
+      "word": "chirstric",
+      "stem": "chirstric",
+      "current": "ˈtʃɚ.stri:k",
+      "trial": "ˈtʃɚ.strɪk",
+      "template": "bare",
+      "attempt": 4,
+      "via": "relaxed"
+    },
+    {
+      "seed": 620645430,
+      "key": "b6c9a351d949fb15",
+      "word": "kendic",
+      "stem": "kendic",
+      "current": "ˈkɛn.di:k",
+      "trial": "ˈkɛn.dɪk",
+      "template": "bare",
+      "attempt": 0,
+      "via": "exact"
+    },
+    {
+      "seed": 620646258,
+      "key": "def68390700caaa3",
+      "word": "tranic",
+      "stem": "tranic",
+      "current": "ˈtʰræ.ni:k",
+      "trial": "ˈtʰræ.nɪk",
+      "template": "bare",
+      "attempt": 0,
+      "via": "exact"
+    },
+    {
+      "seed": 620646851,
+      "key": "d0145abcbdcc4884",
+      "word": "henibesic",
+      "stem": "henibesic",
+      "current": "hɪˈnaɪb.zi:k",
+      "trial": "hɪˈnaɪb.zɪk",
+      "template": "bare",
+      "attempt": 0,
+      "via": "exact"
+    },
+    {
+      "seed": 620647621,
+      "key": "3e8535f03d485a63",
+      "word": "ramponsic",
+      "stem": "ramponsic",
+      "current": "ˈræm.pʰɑn.si:k",
+      "trial": "ˈræm.pʰɑn.sɪk",
+      "template": "bare",
+      "attempt": 1,
+      "via": "exact"
+    },
+    {
+      "seed": 620649079,
+      "key": "5eaac8e8ff6614d9",
+      "word": "martic",
+      "stem": "martic",
+      "current": "ˈmɑr.ti:k",
+      "trial": "ˈmɑr.tɪk",
+      "template": "bare",
+      "attempt": 2,
+      "via": "exact"
+    },
+    {
+      "seed": 620649597,
+      "key": "7a6e9f03d63cfbcd",
+      "word": "cortic",
+      "stem": "cortic",
+      "current": "ˈkʰɔr.tʰi:k",
+      "trial": "ˈkʰɔr.tʰɪk",
+      "template": "bare",
+      "attempt": 1,
+      "via": "exact"
+    },
+    {
+      "seed": 620651885,
+      "key": "7096f332a2814bfb",
+      "word": "detanic",
+      "stem": "detanic",
+      "current": "ˈdɛ.tə.ni:k",
+      "trial": "ˈdɛ.tə.nɪk",
+      "template": "bare",
+      "attempt": 2,
+      "via": "exact"
+    },
+    {
+      "seed": 620654028,
+      "key": "a2e4564f963c0c9f",
+      "word": "treadatic",
+      "stem": "treadatic",
+      "current": "tʰri:ˈdeɪ.ti:k",
+      "trial": "tʰri:ˈdeɪ.tɪk",
+      "template": "bare",
+      "attempt": 0,
+      "via": "exact"
+    },
+    {
+      "seed": 620656970,
+      "key": "bef9d17b41ce4ed2",
+      "word": "mestic",
+      "stem": "mestic",
+      "current": "ˈmɛ.sti:k",
+      "trial": "ˈmɛ.stɪk",
+      "template": "bare",
+      "attempt": 0,
+      "via": "exact"
+    },
+    {
+      "seed": 620659843,
+      "key": "b1a666d1b4aa2f55",
+      "word": "idonesteric",
+      "stem": "idonesteric",
+      "current": "əˈdʌnˌstɛ.ri:k",
+      "trial": "əˈdʌnˌstɛ.rɪk",
+      "template": "bare",
+      "attempt": 1,
+      "via": "exact"
+    }
+  ]
+}

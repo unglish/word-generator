@@ -1,0 +1,100 @@
+{
+  "default": {
+    "counts": {
+      "long": 552,
+      "afterLong": 350,
+      "ic": 516,
+      "afterIc": 314,
+      "other kept": 199,
+      "changed": 202,
+      "suffixed": 98,
+      "neighbor": 112,
+      "bare": 95,
+      "both": 6,
+      "prefixed": 3,
+      "size": 200000,
+      "fallback": 3,
+      "distinct": 202,
+      "withAffix": 107,
+      "afterRetry": 97,
+      "relaxed": 10
+    },
+    "examples": [
+      {
+        "seed": 620108132,
+        "key": "1d8b16436ebd15aa",
+        "word": "pentranaric",
+        "stem": "pentranaric",
+        "current": "ˈpʰɛn.tʰræˌnɛ.ri:k",
+        "trial": "ˈpʰɛn.tʰræˌnɛ.rɪk",
+        "template": "bare",
+        "attempt": 0,
+        "via": "exact"
+      },
+      {
+        "seed": 620120355,
+        "key": "98772287466d4d29",
+        "word": "repansonfic",
+        "stem": "pansonfic",
+        "current": "ˌrɪˈpʰæn.zən.fi:k",
+        "trial": "ˌrɪˈpʰæn.zən.fɪk",
+        "template": "prefixed",
+        "attempt": 3,
+        "via": "exact"
+      },
+      {
+        "seed": 620101750,
+        "key": "131cf82bfa0f2a9c",
+        "word": "edusicly",
+        "stem": "edusic",
+        "current": "ɪˈdʌ.zi:k.li:",
+        "trial": "ɪˈdʌ.zɪk.li:",
+        "template": "suffixed",
+        "attempt": 4,
+        "via": "relaxed"
+      },
+      {
+        "seed": 620117445,
+        "key": "eb8a43df969fde01",
+        "word": "dischamstics",
+        "stem": "chamstic",
+        "current": "ˌdɪsˈʃæm.sti:ks",
+        "trial": "ˌdɪsˈʃæm.stɪks",
+        "template": "both",
+        "attempt": 0,
+        "via": "exact"
+      }
+    ]
+  },
+  "bare": {
+    "counts": {
+      "long": 392,
+      "ic": 365,
+      "changed": 168,
+      "bare": 168,
+      "afterLong": 224,
+      "afterIc": 197,
+      "other kept": 69,
+      "neighbor": 121,
+      "fallback": 7,
+      "size": 200000,
+      "distinct": 166,
+      "withAffix": 0,
+      "afterRetry": 86,
+      "relaxed": 11
+    },
+    "examples": [
+      {
+        "seed": 620500102,
+        "key": "2ff5af918fe1abc0",
+        "word": "yirefric",
+        "stem": "yirefric",
+        "current": "ˈjaɪr.fri:k",
+        "trial": "ˈjaɪr.frɪk",
+        "template": "bare",
+        "attempt": 4,
+        "via": "exact"
+      }
+    ]
+  }
+}

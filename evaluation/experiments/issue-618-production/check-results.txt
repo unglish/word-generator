@@ -1,0 +1,6 @@
+Root attempt search verified across 6561 proposal sequences with absent, early, and delayed schedules.
+Review continuation verified: 12 states, 85 transitions.
+ Test Files  122 passed (122)
+      Tests  1745 passed (1745)
+ Test Files  23 passed (23)
+      Tests  406 passed (406)
