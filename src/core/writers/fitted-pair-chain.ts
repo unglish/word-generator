@@ -27,12 +27,14 @@ import {
   deriveLetterLevels, historyLetters, lastLetters, letterPairKey, type LetterLevel,
 } from "./fitted-pair-letter-levels.js";
 import type { FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
+import { initialSpellingPolicy, type InitialSpelling } from "./initial-spelling.js";
 import type { Writer } from "./registry.js";
 
 export interface FittedPairChainConfig {
   readonly table: FittedPairBigramTable;
   /** Two-pair histories. Present for order 3, absent for order 2. */
   readonly trigrams?: FittedPairTrigramTable;
+  readonly initialSpellings?: readonly InitialSpelling[];
   /**
    * The spelling of each sound the generator can emit that no one-sound pair
    * in the table spells. A table pair always wins.
@@ -116,7 +118,9 @@ function joinSites(
  * Build a pair chain writer. Order 2 when `trigrams` is absent, order 3 when
  * it is present; both share every part but the levels order 3 adds.
  */
-export function createFittedPairChainWriter(id: string, { table, trigrams, fallback, misread = [], joins }: FittedPairChainConfig): Writer {
+export function createFittedPairChainWriter(id: string, config: FittedPairChainConfig): Writer {
+  const { table, trigrams, fallback, misread = [], joins, initialSpellings } = config;
+  const initial = trigrams && initialSpellings && initialSpellingPolicy(table, trigrams, initialSpellings);
   const letters: string[] = [];
   const widths: number[] = [];
   const startingWith = new Map<string, number[]>();
@@ -243,7 +247,7 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
 
   return {
     id,
-    write: ({ syllables, rand, trace }) => {
+    write: ({ syllables, rand, trace, acceptsLength }) => {
       const spelling = startFittedSpelling(syllables, trace);
       const { phones } = spelling;
       const n = phones.length;
@@ -388,48 +392,80 @@ export function createFittedPairChainWriter(id: string, { table, trigrams, fallb
         }
       }
 
-      // The forward pass: from the state at the edge, draw each pair with its weight times the finish it leads to.
-      let slot = 0;
-      let state = 0;
-      for (let i = 0; i < n;) {
-        const first = optionStart[i];
-        const count = optionStart[i + 1] - first;
-        const ones = singles[i].length;
-        let total = 0;
-        let joined = 0;
-        for (let k = 0; k < count; k++) {
-          const reads = !misreads(slotPair[slot], optionPair[first + k]);
-          weights[k] = reads ? chance(state, optionPair[first + k]) * finish[nextState(i, first + k, slot)] : 0;
-          total += weights[k];
-          if (k >= ones) joined += weights[k];
-        }
-        // Where the join odds apply and both sides have a chance, they share the draw out between one pair and
-        // two. Each side's weights keep their proportions and the total stays, so the sums behind it stand.
-        const site = joinAt[i];
-        if (site && joined > 0 && joined < total) {
-          const own = joined / total;
-          const join = site(lastLetter[slotPair[slot]], own);
-          if (join !== own) {
-            const scaleJoined = join / own;
-            const scaleSplit = (1 - join) / (1 - own);
-            total = 0;
-            for (let k = 0; k < count; k++) {
-              weights[k] *= k < ones ? scaleSplit : scaleJoined;
-              total += weights[k];
+      // Both paths use the same spell stream, indexed by draw (a pair can cover two phones).
+      // Defer the ledger and trace until the final path is known.
+      const rolls: number[] = [];
+      const drawPath = (limitInitial: boolean) => {
+        const pairs: number[] = [];
+        const draws: FittedDraw[] | undefined = trace ? [] : undefined;
+        let length = 0;
+        let slot = 0;
+        let state = 0;
+        for (let i = 0; i < n;) {
+          const first = optionStart[i];
+          const count = optionStart[i + 1] - first;
+          const ones = singles[i].length;
+          let total = 0;
+          let joined = 0;
+          for (let k = 0; k < count; k++) {
+            const reads = !misreads(slotPair[slot], optionPair[first + k]);
+            weights[k] = reads ? chance(state, optionPair[first + k]) * finish[nextState(i, first + k, slot)] : 0;
+            total += weights[k];
+            if (k >= ones) joined += weights[k];
+          }
+          if (i === 0 && limitInitial) {
+            initial?.limit(sounds[1], singles[0], weights, total - joined, pair => chance(0, pair));
+          }
+          // Where the join odds apply and both sides have a chance, they share the draw out between one pair and
+          // two. Each side's weights keep their proportions and the total stays, so the sums behind it stand.
+          const site = joinAt[i];
+          if (site && joined > 0 && joined < total) {
+            const own = joined / total;
+            const join = site(lastLetter[slotPair[slot]], own);
+            if (join !== own) {
+              const scaleJoined = join / own;
+              const scaleSplit = (1 - join) / (1 - own);
+              total = 0;
+              for (let k = 0; k < count; k++) {
+                weights[k] *= k < ones ? scaleSplit : scaleJoined;
+                total += weights[k];
+              }
             }
           }
+          const roll = (rolls[pairs.length] ??= rand()) * total;
+          let chosen = 0;
+          for (let bound = weights[0]; roll >= bound && chosen < count - 1;) bound += weights[++chosen];
+          const pair = optionPair[first + chosen];
+          pairs.push(pair);
+          length += letters[pair].length;
+          if (draws) draws.push({
+            weights: Array.from({ length: count }, (_, k) => [letters[optionPair[first + k]], weights[k] / total] as const),
+            roll: roll / total,
+          });
+          state = nextState(i, first + chosen, slot);
+          slot = optionSlot[first + chosen];
+          i += widths[pair];
         }
-        const roll = rand() * total;
-        let chosen = 0;
-        for (let bound = weights[0]; roll >= bound && chosen < count - 1;) bound += weights[++chosen];
-        const pair = optionPair[first + chosen];
-        const draw = trace
-          ? { weights: Array.from({ length: count }, (_, k) => [letters[optionPair[first + k]], weights[k] / total] as const), roll: roll / total }
-          : NO_DRAW;
-        spelling.append(phones[i], letters[pair], draw, widths[pair] === 2 ? phones[i + 1] : undefined);
-        state = nextState(i, first + chosen, slot);
-        slot = optionSlot[first + chosen];
-        i += widths[pair];
+        return { pairs, length, draws };
+      };
+
+      let path = drawPath(false);
+      const first = path.pairs[0];
+      // Both spellings must pass on this attempt. A rejected proposal or a
+      // fallback therefore keeps its original spelling and score.
+      if (initial && acceptsLength && n > 1 && initial.canReplace(first, sounds[1]) && acceptsLength(path.length)) {
+        const alternative = drawPath(true);
+        const group = letters[alternative.pairs[0]];
+        const prefix = (group + (letters[alternative.pairs[1]] ?? "")).slice(0, 2);
+        if (initial.supports(first, sounds[1], group, prefix) && acceptsLength(alternative.length)) {
+          path = alternative;
+        }
+      }
+      let phone = 0;
+      for (let k = 0; k < path.pairs.length; k++) {
+        const pair = path.pairs[k];
+        spelling.append(phones[phone], letters[pair], path.draws?.[k] ?? NO_DRAW, widths[pair] === 2 ? phones[phone + 1] : undefined);
+        phone += widths[pair];
       }
       return spelling.finish();
     },

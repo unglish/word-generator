@@ -29,6 +29,8 @@ export interface WriterInput {
   readonly following?: string;
   /** How the planned affixes will treat the written root. */
   readonly attachment?: RootAttachment;
+  /** True if this root length qualifies on the current attempt, without fallback. */
+  readonly acceptsLength?: (letters: number) => boolean;
 }
 
 /** A writer's answer: the root's letters and the base spelling that owns them. */

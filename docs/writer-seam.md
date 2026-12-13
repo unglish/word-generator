@@ -20,6 +20,7 @@ interface WriterInput {
   readonly source?: OrthographySource;     // where the root sits in the word, for the trace
   readonly following?: string;             // the planned suffix's spelling
   readonly attachment?: RootAttachment;    // how the planned affixes will treat the root
+  readonly acceptsLength?: (letters: number) => boolean; // would this root qualify now?
 }
 
 interface WrittenRoot {
@@ -44,6 +45,13 @@ config. Step 4 of #594 narrows that to the `spelling` section.
 The writer runs once per root attempt, inside the retry loop, on the attempt's
 `spell` stream. The length of what it writes feeds attempt scoring, so a writer
 changes which root wins. It must draw only from `input.rand`.
+
+The generator supplies `acceptsLength` to test a proposed spelling against the
+same exact and relaxed criteria used to select an attempt. The check consumes
+no draws and records no rejection. The pair trigram writer requires both the
+original and the alternative to pass before changing an
+[initial spelling](fitted-writer.md#initial-spellings). Without the callback
+it keeps the original.
 
 A writer sees no other engine or pipeline field. A later writer may need the
 prefix's spelling, as `following` gives the suffix's. That would be a new

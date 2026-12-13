@@ -85,5 +85,11 @@ export function fittedPairTrigramConfigFromLanguage(config: LanguageConfig): Fit
   return {
     ...bigram, trigrams: loadFittedPairTrigramTable(bigram.table), misread: misreadPairs(config, bigram.table),
     joins: createJoinOdds(loadFittedPairJoinTable(bigram.table)),
+    // A later exact spelling override can change the length used for selection.
+    initialSpellings: config.gapSpellings?.length ? undefined : [
+      { letters: "kh", sound: "k", avoid: ["ch"] },
+      { letters: "pf", sound: "f" },
+      { letters: "ph", sound: "f" },
+    ],
   };
 }

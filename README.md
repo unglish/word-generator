@@ -50,8 +50,10 @@ that spreads `englishConfig` inherits its fitted English engine.
 
 A config names its writer, the stage that spells the root's sounds, with
 `writer`. English uses `fitted-pair-trigram`, a writer fitted to dictionary
-spellings; configs that omit the field use `legacy`, and `trace.writer` records
-it. [Writer seam](docs/writer-seam.md), [fitted writers](docs/fitted-writer.md)
+spellings. It [limits initial `kh`, `pf` and `ph`](docs/fitted-writer.md#initial-spellings)
+when the dictionary lacks evidence for the following sound. Configs that omit
+the field use `legacy`. The trace records the writer in `trace.writer`.
+See the [writer seam](docs/writer-seam.md).
 
 The three experimental engine IDs from the comparison can be replayed at the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff).
 
