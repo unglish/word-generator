@@ -1,0 +1,106 @@
+{
+  "totals": {
+    "n": 25000,
+    "mode": "default",
+    "start": "928025000",
+    "fallback": 293,
+    "ik": 109,
+    "primary": 72,
+    "changed": 15,
+    "onset": 8,
+    "ending": 21,
+    "coda": 7
+  },
+  "rows": [
+    {
+      "seed": 928026114,
+      "word": "exceed",
+      "old": "ˈɪˌkʰi:d",
+      "new": "ˈɛˌkʰi:d"
+    },
+    {
+      "seed": 928030066,
+      "word": "ection",
+      "old": "ˈɪk.ʃən",
+      "new": "ˈɛk.ʃən"
+    },
+    {
+      "seed": 928030115,
+      "word": "echate",
+      "old": "ˈɪ.kʰət",
+      "new": "ˈɛ.kʰət"
+    },
+    {
+      "seed": 928030902,
+      "word": "exieck",
+      "old": "ˈɪk.ʃɪk",
+      "new": "ˈɛk.ʃɪk"
+    },
+    {
+      "seed": 928031298,
+      "word": "ectile",
+      "old": "ˈɪk.ti:l",
+      "new": "ˈɛk.ti:l"
+    },
+    {
+      "seed": 928035104,
+      "word": "echate",
+      "old": "ˈɪ.kət",
+      "new": "ˈɛ.kət"
+    },
+    {
+      "seed": 928035417,
+      "word": "eclaft",
+      "old": "ˈɪˌkʰlæft",
+      "new": "ˈɛˌkʰlæft"
+    },
+    {
+      "seed": 928036369,
+      "word": "echant",
+      "old": "ˈɪ.kənt",
+      "new": "ˈɛ.kənt"
+    },
+    {
+      "seed": 928037402,
+      "word": "echant",
+      "old": "ˈɪ.kʰənt",
+      "new": "ˈɛ.kʰənt"
+    },
+    {
+      "seed": 928043274,
+      "word": "echate",
+      "old": "ˈɪ.kʰət",
+      "new": "ˈɛ.kʰət"
+    },
+    {
+      "seed": 928043641,
+      "word": "ecteenth",
+      "old": "ˈɪkˌtʰi:nθ",
+      "new": "ˈɛkˌtʰi:nθ"
+    },
+    {
+      "seed": 928045291,
+      "word": "echief",
+      "old": "ˈɪˌkʰi:f",
+      "new": "ˈɛˌkʰi:f"
+    },
+    {
+      "seed": 928045486,
+      "word": "ectionce",
+      "old": "ˈɪk.ʃəns",
+      "new": "ˈɛk.ʃəns"
+    },
+    {
+      "seed": 928045733,
+      "word": "expenge",
+      "old": "ˈɪk.spəndʒ",
+      "new": "ˈɛk.spəndʒ"
+    },
+    {
+      "seed": 928048607,
+      "word": "explish",
+      "old": "ˈɪk.splɪʃ",
+      "new": "ˈɛk.splɪʃ"
+    }
+  ]
+}

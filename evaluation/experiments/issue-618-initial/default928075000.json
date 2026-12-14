@@ -1,0 +1,130 @@
+{
+  "totals": {
+    "n": 25000,
+    "mode": "default",
+    "start": "928075000",
+    "fallback": 303,
+    "ik": 125,
+    "primary": 87,
+    "ending": 17,
+    "changed": 19,
+    "coda": 7,
+    "onset": 12
+  },
+  "rows": [
+    {
+      "seed": 928075726,
+      "word": "echnic",
+      "old": "ˈɪk.nɪk",
+      "new": "ˈɛk.nɪk"
+    },
+    {
+      "seed": 928076689,
+      "word": "echate",
+      "old": "ˈɪ.kʰət",
+      "new": "ˈɛ.kʰət"
+    },
+    {
+      "seed": 928081871,
+      "word": "ection",
+      "old": "ˈɪk.ʃən",
+      "new": "ˈɛk.ʃən"
+    },
+    {
+      "seed": 928084417,
+      "word": "echant",
+      "old": "ˈɪ.kʰənt",
+      "new": "ˈɛ.kʰənt"
+    },
+    {
+      "seed": 928084770,
+      "word": "eclings",
+      "old": "ˈɪ.kʰlɪŋz",
+      "new": "ˈɛ.kʰlɪŋz"
+    },
+    {
+      "seed": 928085260,
+      "word": "exkield",
+      "old": "ˈɪkˌski:ld",
+      "new": "ˈɛkˌski:ld"
+    },
+    {
+      "seed": 928085806,
+      "word": "echie",
+      "old": "ˈɪ.ki:",
+      "new": "ˈɛ.ki:"
+    },
+    {
+      "seed": 928089128,
+      "word": "echant",
+      "old": "ˈɪ.kənt",
+      "new": "ˈɛ.kənt"
+    },
+    {
+      "seed": 928089445,
+      "word": "echam",
+      "old": "ˈɪ.kəm",
+      "new": "ˈɛ.kəm"
+    },
+    {
+      "seed": 928089686,
+      "word": "ection",
+      "old": "ˈɪk.ʃən",
+      "new": "ˈɛk.ʃən"
+    },
+    {
+      "seed": 928090186,
+      "word": "ectist",
+      "old": "ˈɪk.tɪst",
+      "new": "ˈɛk.tɪst"
+    },
+    {
+      "seed": 928090656,
+      "word": "echip",
+      "old": "ˈɪ.kɪp",
+      "new": "ˈɛ.kɪp"
+    },
+    {
+      "seed": 928091229,
+      "word": "echant",
+      "old": "ˈɪ.kʰənt",
+      "new": "ˈɛ.kʰənt"
+    },
+    {
+      "seed": 928093847,
+      "word": "ectow",
+      "old": "ˈɪkˌtʰəʊ",
+      "new": "ˈɛkˌtʰəʊ"
+    },
+    {
+      "seed": 928096146,
+      "word": "echest",
+      "old": "ˈɪ.kʰi:st",
+      "new": "ˈɛ.kʰi:st"
+    },
+    {
+      "seed": 928096173,
+      "word": "equeave",
+      "old": "ˈɪˌkʰwi:v",
+      "new": "ˈɛˌkʰwi:v"
+    },
+    {
+      "seed": 928097328,
+      "word": "echie",
+      "old": "ˈɪ.ki:",
+      "new": "ˈɛ.ki:"
+    },
+    {
+      "seed": 928098015,
+      "word": "echine",
+      "old": "ˈɪ.ki:n",
+      "new": "ˈɛ.ki:n"
+    },
+    {
+      "seed": 928098309,
+      "word": "expercs",
+      "old": "ˈɪk.spɚks",
+      "new": "ˈɛk.spɚks"
+    }
+  ]
+}

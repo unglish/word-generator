@@ -1,0 +1,136 @@
+{
+  "totals": {
+    "n": 25000,
+    "mode": "default",
+    "start": "928050000",
+    "ik": 118,
+    "primary": 79,
+    "fallback": 283,
+    "ending": 22,
+    "changed": 20,
+    "onset": 11,
+    "coda": 9
+  },
+  "rows": [
+    {
+      "seed": 928051772,
+      "word": "ecree",
+      "old": "ˈɪˌkʰri:",
+      "new": "ˈɛˌkʰri:"
+    },
+    {
+      "seed": 928052020,
+      "word": "echid",
+      "old": "ˈɪ.kʰəd",
+      "new": "ˈɛ.kʰəd"
+    },
+    {
+      "seed": 928053432,
+      "word": "equess",
+      "old": "ˈɪ.kʰwəs",
+      "new": "ˈɛ.kʰwəs"
+    },
+    {
+      "seed": 928055283,
+      "word": "echment",
+      "old": "ˈɪk.mənt",
+      "new": "ˈɛk.mənt"
+    },
+    {
+      "seed": 928057971,
+      "word": "ective",
+      "old": "ˈɪkˌtʰi:v",
+      "new": "ˈɛkˌtʰi:v"
+    },
+    {
+      "seed": 928058453,
+      "word": "exceeld",
+      "old": "ˈɪ.kʰi:ld",
+      "new": "ˈɛ.kʰi:ld"
+    },
+    {
+      "seed": 928059359,
+      "word": "exier",
+      "old": "ˈɪk.ʃɚ",
+      "new": "ˈɛk.ʃɚ"
+    },
+    {
+      "seed": 928059620,
+      "word": "eching",
+      "old": "ˈɪˌkʰɪŋ",
+      "new": "ˈɛˌkʰɪŋ"
+    },
+    {
+      "seed": 928059998,
+      "word": "echid",
+      "old": "ˈɪ.kʰəd",
+      "new": "ˈɛ.kʰəd"
+    },
+    {
+      "seed": 928060841,
+      "word": "ector",
+      "old": "ˈɪk.tʰɚ",
+      "new": "ˈɛk.tʰɚ"
+    },
+    {
+      "seed": 928063671,
+      "word": "ectild",
+      "old": "ˈɪk.taɪld",
+      "new": "ˈɛk.taɪld"
+    },
+    {
+      "seed": 928063873,
+      "word": "echow",
+      "old": "ˈɪˌkʰaʊ",
+      "new": "ˈɛˌkʰaʊ"
+    },
+    {
+      "seed": 928066266,
+      "word": "expent",
+      "old": "ˈɪk.spɪnt",
+      "new": "ˈɛk.spɪnt"
+    },
+    {
+      "seed": 928066532,
+      "word": "eclard",
+      "old": "ˈɪˌkʰlɑrd",
+      "new": "ˈɛˌkʰlɑrd"
+    },
+    {
+      "seed": 928066700,
+      "word": "echate",
+      "old": "ˈɪ.kʰət",
+      "new": "ˈɛ.kʰət"
+    },
+    {
+      "seed": 928071582,
+      "word": "exceed",
+      "old": "ˈɪk.si:d",
+      "new": "ˈɛk.si:d"
+    },
+    {
+      "seed": 928071625,
+      "word": "echance",
+      "old": "ˈɪ.kəns",
+      "new": "ˈɛ.kəns"
+    },
+    {
+      "seed": 928072682,
+      "word": "ectine",
+      "old": "ˈɪk.tən",
+      "new": "ˈɛk.tən"
+    },
+    {
+      "seed": 928073839,
+      "word": "echine",
+      "old": "ˈɪ.kʰi:n",
+      "new": "ˈɛ.kʰi:n"
+    },
+    {
+      "seed": 928074060,
+      "word": "ectens",
+      "old": "ˈɪk.tənz",
+      "new": "ˈɛk.tənz"
+    }
+  ]
+}

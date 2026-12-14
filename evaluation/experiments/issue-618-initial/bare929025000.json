@@ -1,0 +1,184 @@
+{
+  "totals": {
+    "n": 25000,
+    "mode": "bare",
+    "start": "929025000",
+    "fallback": 300,
+    "ik": 115,
+    "primary": 82,
+    "ending": 17,
+    "changed": 28,
+    "coda": 13,
+    "onset": 15
+  },
+  "rows": [
+    {
+      "seed": 929026636,
+      "word": "ectish",
+      "old": "ˈɪk.ti:ʃ",
+      "new": "ˈɛk.ti:ʃ"
+    },
+    {
+      "seed": 929026719,
+      "word": "explege",
+      "old": "ˈɪk.splədʒ",
+      "new": "ˈɛk.splədʒ"
+    },
+    {
+      "seed": 929028850,
+      "word": "extriest",
+      "old": "ˈɪkˌstri:st",
+      "new": "ˈɛkˌstri:st"
+    },
+    {
+      "seed": 929028891,
+      "word": "ectine",
+      "old": "ˈɪk.ti:n",
+      "new": "ˈɛk.ti:n"
+    },
+    {
+      "seed": 929029645,
+      "word": "ecaut",
+      "old": "ˈɪˌkɔt",
+      "new": "ˈɛˌkɔt"
+    },
+    {
+      "seed": 929032520,
+      "word": "eclest",
+      "old": "ˈɪˌkʰlɛst",
+      "new": "ˈɛˌkʰlɛst"
+    },
+    {
+      "seed": 929033518,
+      "word": "echie",
+      "old": "ˈɪ.ki:",
+      "new": "ˈɛ.ki:"
+    },
+    {
+      "seed": 929034949,
+      "word": "ecort",
+      "old": "ˈɪ.kɚt",
+      "new": "ˈɛ.kɚt"
+    },
+    {
+      "seed": 929034997,
+      "word": "expock",
+      "old": "ˈɪkˌspɔk",
+      "new": "ˈɛkˌspɔk"
+    },
+    {
+      "seed": 929035009,
+      "word": "echive",
+      "old": "ˈɪ.ki:v",
+      "new": "ˈɛ.ki:v"
+    },
+    {
+      "seed": 929038520,
+      "word": "ecteau",
+      "old": "ˈɪkˌtʰəʊ",
+      "new": "ˈɛkˌtʰəʊ"
+    },
+    {
+      "seed": 929039622,
+      "word": "exiot",
+      "old": "ˈɪk.ʃət",
+      "new": "ˈɛk.ʃət"
+    },
+    {
+      "seed": 929039784,
+      "word": "ecath",
+      "old": "ˈɪ.kʰeɪθ",
+      "new": "ˈɛ.kʰeɪθ"
+    },
+    {
+      "seed": 929039834,
+      "word": "ectreech",
+      "old": "ˈɪkˌtʰi:tʃ",
+      "new": "ˈɛkˌtʰi:tʃ"
+    },
+    {
+      "seed": 929039947,
+      "word": "ecterst",
+      "old": "ˈɪk.tʰɚst",
+      "new": "ˈɛk.tʰɚst"
+    },
+    {
+      "seed": 929041062,
+      "word": "ectinct",
+      "old": "ˈɪkˌtʰɪŋkt",
+      "new": "ˈɛkˌtʰɪŋkt"
+    },
+    {
+      "seed": 929042000,
+      "word": "echate",
+      "old": "ˈɪ.kət",
+      "new": "ˈɛ.kət"
+    },
+    {
+      "seed": 929042057,
+      "word": "eclone",
+      "old": "ˈɪˌkʰləʊn",
+      "new": "ˈɛˌkʰləʊn"
+    },
+    {
+      "seed": 929044250,
+      "word": "echie",
+      "old": "ˈɪ.ki:",
+      "new": "ˈɛ.ki:"
+    },
+    {
+      "seed": 929044263,
+      "word": "echief",
+      "old": "ˈɪˌkʰi:f",
+      "new": "ˈɛˌkʰi:f"
+    },
+    {
+      "seed": 929045047,
+      "word": "expilest",
+      "old": "ˈɪk.spaɪlst",
+      "new": "ˈɛk.spaɪlst"
+    },
+    {
+      "seed": 929045593,
+      "word": "expack",
+      "old": "ˈɪkˌspæk",
+      "new": "ˈɛkˌspæk"
+    },
+    {
+      "seed": 929046091,
+      "word": "echief",
+      "old": "ˈɪˌkʰi:f",
+      "new": "ˈɛˌkʰi:f"
+    },
+    {
+      "seed": 929047341,
+      "word": "echie",
+      "old": "ˈɪ.kʰi:",
+      "new": "ˈɛ.kʰi:"
+    },
+    {
+      "seed": 929047618,
+      "word": "ectiont",
+      "old": "ˈɪk.ʃənt",
+      "new": "ˈɛk.ʃənt"
+    },
+    {
+      "seed": 929047776,
+      "word": "echie",
+      "old": "ˈɪ.ki:",
+      "new": "ˈɛ.ki:"
+    },
+    {
+      "seed": 929049070,
+      "word": "echaeled",
+      "old": "ˈɪ.kʰi:ld",
+      "new": "ˈɛ.kʰi:ld"
+    },
+    {
+      "seed": 929049606,
+      "word": "echist",
+      "old": "ˈɪ.kɪst",
+      "new": "ˈɛ.kɪst"
+    }
+  ]
+}

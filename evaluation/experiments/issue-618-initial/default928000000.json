@@ -1,0 +1,148 @@
+{
+  "totals": {
+    "n": 25000,
+    "mode": "default",
+    "start": "928000000",
+    "ik": 126,
+    "primary": 90,
+    "fallback": 331,
+    "changed": 22,
+    "onset": 16,
+    "ending": 18,
+    "coda": 6
+  },
+  "rows": [
+    {
+      "seed": 928002738,
+      "word": "echied",
+      "old": "ˈɪ.kʰi:d",
+      "new": "ˈɛ.kʰi:d"
+    },
+    {
+      "seed": 928005256,
+      "word": "eclerst",
+      "old": "ˈɪ.klɚst",
+      "new": "ˈɛ.klɚst"
+    },
+    {
+      "seed": 928005632,
+      "word": "echant",
+      "old": "ˈɪ.kʰənt",
+      "new": "ˈɛ.kʰənt"
+    },
+    {
+      "seed": 928009943,
+      "word": "echmed",
+      "old": "ˈɪk.mɪd",
+      "new": "ˈɛk.mɪd"
+    },
+    {
+      "seed": 928010250,
+      "word": "experst",
+      "old": "ˈɪk.spɚst",
+      "new": "ˈɛk.spɚst"
+    },
+    {
+      "seed": 928010291,
+      "word": "echich",
+      "old": "ˈɪ.kʰi:tʃ",
+      "new": "ˈɛ.kʰi:tʃ"
+    },
+    {
+      "seed": 928010392,
+      "word": "eclive",
+      "old": "ˈɪ.klɪv",
+      "new": "ˈɛ.klɪv"
+    },
+    {
+      "seed": 928010720,
+      "word": "echine",
+      "old": "ˈɪ.ki:n",
+      "new": "ˈɛ.ki:n"
+    },
+    {
+      "seed": 928011290,
+      "word": "exmost",
+      "old": "ˈɪkˌsməʊst",
+      "new": "ˈɛkˌsməʊst"
+    },
+    {
+      "seed": 928012946,
+      "word": "expleam",
+      "old": "ˈɪkˌspli:m",
+      "new": "ˈɛkˌspli:m"
+    },
+    {
+      "seed": 928013507,
+      "word": "ecline",
+      "old": "ˈɪˌkʰlaɪn",
+      "new": "ˈɛˌkʰlaɪn"
+    },
+    {
+      "seed": 928014538,
+      "word": "ecorpsm",
+      "old": "ˈɪ.kɔrm",
+      "new": "ˈɛ.kɔrm"
+    },
+    {
+      "seed": 928018086,
+      "word": "echill",
+      "old": "ˈɪˌkʰɪl",
+      "new": "ˈɛˌkʰɪl"
+    },
+    {
+      "seed": 928018356,
+      "word": "eclish",
+      "old": "ˈɪ.kʰlɪʃ",
+      "new": "ˈɛ.kʰlɪʃ"
+    },
+    {
+      "seed": 928019824,
+      "word": "ecurst",
+      "old": "ˈɪ.kʰɚst",
+      "new": "ˈɛ.kʰɚst"
+    },
+    {
+      "seed": 928019908,
+      "word": "echone",
+      "old": "ˈɪ.kəʊn",
+      "new": "ˈɛ.kəʊn"
+    },
+    {
+      "seed": 928022396,
+      "word": "exience",
+      "old": "ˈɪk.ʃəns",
+      "new": "ˈɛk.ʃəns"
+    },
+    {
+      "seed": 928023499,
+      "word": "echate",
+      "old": "ˈɪ.kət",
+      "new": "ˈɛ.kət"
+    },
+    {
+      "seed": 928023571,
+      "word": "equent",
+      "old": "ˈɪˌkʰwɛnt",
+      "new": "ˈɛˌkʰwɛnt"
+    },
+    {
+      "seed": 928023630,
+      "word": "echate",
+      "old": "ˈɪ.kət",
+      "new": "ˈɛ.kət"
+    },
+    {
+      "seed": 928024035,
+      "word": "ectiff",
+      "old": "ˈɪk.tʰi:f",
+      "new": "ˈɛk.tʰi:f"
+    },
+    {
+      "seed": 928024563,
+      "word": "ecoyst",
+      "old": "ˈɪ.kɔɪst",
+      "new": "ˈɛ.kɔɪst"
+    }
+  ]
+}
