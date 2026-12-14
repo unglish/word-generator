@@ -585,6 +585,19 @@ export interface StressedRootOpening {
   readonly target: string;
 }
 
+/** A shorter spelling for an unstressed root rime, subject to the original length score. */
+export interface UnstressedRootRespelling {
+  readonly source: string;
+  readonly target: string;
+  /** Also allow this reduction in the finished pronunciation. */
+  readonly reducedTarget: string;
+  readonly coda: readonly string[];
+  /** Complete source spellings of the rime, all the same length. */
+  readonly spellings: readonly string[];
+  readonly replacement: string;
+  readonly protectedEndings: readonly string[];
+}
+
 /** An alternative reading for a spelled, unstressed final root syllable. */
 export interface UnstressedRootEnding {
   /** Lowercase letters at the end of the base spelling. */
@@ -606,6 +619,8 @@ export interface PronunciationConfig {
   stressedRootOpening?: StressedRootOpening;
   /** Try this reading after selection only if the spelling and all other sounds survive. */
   unstressedRootEnding?: UnstressedRootEnding;
+  /** Replay an accepted root only if the shorter spelling preserves its score and acceptance. */
+  unstressedRootRespelling?: UnstressedRootRespelling;
   /** Stress assignment rules. */
   stress: StressRules;
   /** Aspiration behavior for pronunciation output. */
@@ -1830,13 +1845,38 @@ function validateMedialOnset(policy: MedialOnsetDoubling): void {
 }
 
 /** Exact gap overrides can depend on the original vowel and affect acceptance. */
-export function resolveRootReadings(config: LanguageConfig): Pick<PronunciationConfig, "stressedRootOpening" | "unstressedRootEnding"> {
+export function resolveRootReadings(config: LanguageConfig): Pick<PronunciationConfig,
+  "stressedRootOpening" | "unstressedRootEnding" | "unstressedRootRespelling"> {
   if (config.rootEngine !== "joint-rime-onset" || optionalSetting(config, "writer") !== "fitted-pair-trigram"
     || config.gapSpellings?.length) return {};
   return {
     stressedRootOpening: optionalSetting(config.pronunciation, "stressedRootOpening"),
     unstressedRootEnding: optionalSetting(config.pronunciation, "unstressedRootEnding"),
+    unstressedRootRespelling: optionalSetting(config.pronunciation, "unstressedRootRespelling"),
   };
+}
+
+function validateRespelling(phones: readonly Phoneme[], rule: UnstressedRootRespelling, path: string): void {
+  const letters = (s: unknown) => typeof s === "string" && /^[a-z]+$/.test(s);
+  if (!Array.isArray(rule.spellings) || !rule.spellings.length || !letters(rule.replacement)
+    || !rule.spellings.every(s => letters(s) && s.length === rule.spellings[0].length && s.length > rule.replacement.length)) {
+    throw new Error(`${path} needs equal-length lowercase spellings and a shorter replacement`);
+  }
+  if (!Array.isArray(rule.protectedEndings) || !rule.protectedEndings.every(letters)) {
+    throw new Error(`${path}.protectedEndings must be an array of lowercase spellings`);
+  }
+  if (!Array.isArray(rule.coda) || !rule.coda.length
+    || !rule.coda.every(sound => phones.some(p => p.sound === sound && p.coda !== undefined))) {
+    throw new Error(`${path}.coda must list coda phonemes`);
+  }
+  for (const key of ["source", "target", "reducedTarget"] as const) {
+    if (!phones.some(p => p.sound === rule[key] && p.nucleus !== undefined)) {
+      throw new Error(`${path}.${key} must name a nucleus phoneme`);
+    }
+  }
+  if (rule.source === rule.target || rule.source === rule.reducedTarget) {
+    throw new Error(`${path} must change the source vowel`);
+  }
 }
 
 function validateMedialOnsetAlternations(config: LanguageConfig): void {
@@ -2035,7 +2075,14 @@ export function validateConfig(config: LanguageConfig): void {
 
   const openingPath = "pronunciation.stressedRootOpening";
   assertOptionalObjectSetting(config.pronunciation, "stressedRootOpening", openingPath);
-  const { stressedRootOpening: opening, unstressedRootEnding: ending } = resolveRootReadings(config);
+  const { stressedRootOpening: opening, unstressedRootEnding: ending, unstressedRootRespelling } = resolveRootReadings(config);
+  const path = "pronunciation.unstressedRootRespelling";
+  assertOptionalObjectSetting(config.pronunciation, "unstressedRootRespelling", path);
+  if (unstressedRootRespelling) {
+    assertAllowedKeys(unstressedRootRespelling,
+      ["source", "target", "reducedTarget", "coda", "spellings", "replacement", "protectedEndings"], path);
+    validateRespelling(config.phonemes, unstressedRootRespelling, path);
+  }
   if (opening) {
     assertAllowedKeys(opening, ["letter", "following", "source", "target"], openingPath);
     if (typeof opening.letter !== "string" || !/^[a-z]$/.test(opening.letter)) {

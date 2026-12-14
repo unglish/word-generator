@@ -34,6 +34,7 @@ export type {
   UnstressedRootNuclei,
   StressedRootOpening,
   UnstressedRootEnding,
+  UnstressedRootRespelling,
   UnstressedNucleusAlternation,
   OpenFinalNucleusReplacement,
   PhonemeLengthWeights,

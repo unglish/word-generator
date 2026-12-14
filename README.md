@@ -229,6 +229,20 @@ spelling's final `letters`, a single `coda` sound and distinct `source` and
 Omit the rule to preserve the original reading. It applies only with
 `joint-rime-onset` and `fitted-pair-trigram` and no gap spellings.
 Fallback roots and suffixes that affect stress keep their original readings.
+English can also shorten an unstressed root ending such as **-ercs** to
+**-ex**. For example, seed `938003788` produces *pepintexed* from the
+root *pepintex* and suffix *-ed*. The lexical vowel changes from /ɚ/ to /ɛ/
+and can reduce to /ɪ/ in speech. This requires /ks/ in the root itself.
+A plural *-s* attached to /ɚk/ cannot trigger it. Roots spelled **-works**
+keep their original reading.
+
+The optional `pronunciation.unstressedRootRespelling` setting specifies the
+source spellings, shorter replacement, protected endings, coda and vowels.
+It uses the same engine and writer restrictions as the other readings.
+The generator keeps the original word if the shorter form would change
+the length score, acceptance, stress, affixes or any other sound.
+Omit this setting to disable the shorter spelling.
+
 See [how the selected attempt is replayed](./docs/stage-random-streams.md#replaying-a-selected-vowel).
 
 English uses `openFinalNucleusReplacements` on `-ed`, `-er`, `-est` and

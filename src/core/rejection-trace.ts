@@ -12,11 +12,12 @@ export class RejectionTraceCollector {
   constructor(private readonly criteria: AttemptCriteria) {}
 
   record(lengths: AttemptLengths, assessment: AttemptAssessment): void {
+    // Acceptance ends the search. Include the final version of that proposal in finish().
+    if (assessment.acceptedBy) return;
     const key = `${lengths.syllables}/${lengths.phonemes}/${lengths.letters}`;
     const bin = this.proposals.get(key) ?? { ...lengths, count: 0 };
     bin.count++;
     this.proposals.set(key, bin);
-    if (assessment.acceptedBy) return;
 
     if (assessment.failed.phonemeTarget) this.reasons.phonemeTarget++;
     if (assessment.failed.letterLength) this.reasons.letterLength++;
@@ -32,6 +33,13 @@ export class RejectionTraceCollector {
   }
 
   finish({ selected, selectedAttempt, attemptsExecuted, acceptedBy, scheduledRelaxedAfter }: RootSelection<unknown>): SelectionTrace {
+    const proposedLengths = [...this.proposals.values()];
+    if (acceptedBy) {
+      const { syllables, phonemes, letters } = selected.lengths;
+      const i = proposedLengths.findIndex(b => b.syllables === syllables && b.phonemes === phonemes && b.letters === letters);
+      if (i < 0) proposedLengths.push({ ...selected.lengths, count: 1 });
+      else proposedLengths[i] = { ...proposedLengths[i], count: proposedLengths[i].count + 1 };
+    }
     return {
       status: acceptedBy === null ? "fallback" : "accepted",
       acceptedBy,
@@ -42,7 +50,7 @@ export class RejectionTraceCollector {
       criteria: { ...this.criteria },
       ...(scheduledRelaxedAfter === undefined ? {} : { scheduledRelaxedAfter }),
       selected: { ...selected.lengths, score: { ...selected.score } },
-      proposedLengths: [...this.proposals.values()],
+      proposedLengths,
       prunedLengths: [...this.pruned.values()],
     };
   }
