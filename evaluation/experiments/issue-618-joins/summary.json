@@ -1,0 +1,47 @@
+{
+  "start": 837000000,
+  "size": 100000,
+  "base": {
+    "exact": 91396,
+    "attempts": 233898,
+    "fallback": 1177,
+    "relaxed": 7427,
+    "aeAnywhere": 297,
+    "medial ŋk": 318,
+    "ŋk.st": 31,
+    "rootsWithInternalNks": 318,
+    "ŋk.s": 213,
+    "aeAcrossSuffix": 29,
+    "ŋk.sp": 50,
+    "ŋk.sm": 8,
+    "ŋk.sl": 11,
+    "ŋk.sk": 3,
+    "ŋk.sw": 2
+  },
+  "candidate": {
+    "exact": 91396,
+    "attempts": 233910,
+    "fallback": 1179,
+    "relaxed": 7425,
+    "aeAnywhere": 297,
+    "medial ŋk": 317,
+    "ŋk.st": 31,
+    "rootsWithInternalNks": 273,
+    "ŋk.s": 168,
+    "aeAcrossSuffix": 29,
+    "ŋk.sp": 50,
+    "ŋk.sm": 8,
+    "ŋk.t": 33,
+    "ŋk.sl": 11,
+    "ŋk.ʃ": 11,
+    "ŋk.sk": 3,
+    "ŋk.sw": 2
+  },
+  "changes": {
+    "pronunciation": 48,
+    "outputs": 48,
+    "withoutOriginalAeJoin": 48,
+    "winner": 7,
+    "retries": 6
+  }
+}

@@ -1,0 +1,505 @@
+{
+  "start": 837040000,
+  "size": 20000,
+  "base": {
+    "exact": 18314,
+    "attempts": 46268,
+    "relaxed": 1465,
+    "fallback": 221,
+    "medial ŋk": 64,
+    "ŋk.st": 6,
+    "rootsWithInternalNks": 64,
+    "aeAnywhere": 55,
+    "ŋk.s": 48,
+    "aeAcrossSuffix": 8,
+    "ŋk.sp": 7,
+    "ŋk.sl": 1,
+    "ŋk.sm": 2
+  },
+  "candidate": {
+    "exact": 18313,
+    "attempts": 46263,
+    "relaxed": 1466,
+    "fallback": 221,
+    "medial ŋk": 65,
+    "ŋk.st": 6,
+    "rootsWithInternalNks": 51,
+    "aeAnywhere": 55,
+    "ŋk.s": 35,
+    "aeAcrossSuffix": 8,
+    "ŋk.t": 10,
+    "ŋk.ʃ": 4,
+    "ŋk.sp": 7,
+    "ŋk.sl": 1,
+    "ŋk.sm": 2
+  },
+  "changes": {
+    "pronunciation": 14,
+    "outputs": 14,
+    "withoutOriginalAeJoin": 14,
+    "winner": 1,
+    "retries": 1
+  },
+  "examples": [
+    {
+      "seed": 837041265,
+      "base": {
+        "word": "crengsa",
+        "ipa": "ˈkʰrɛŋk.sə",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "crencta",
+        "ipa": "ˈkʰrɛŋk.tʰə",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837041387,
+      "base": {
+        "word": "orolunksecess",
+        "ipa": "ˈɔˌrɑ.ləŋk.sɪ.sɪs",
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 13,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "oroluncticess",
+        "ipa": "ˈɔˌrɑ.ləŋk.tə.sɛs",
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 13,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 3"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837042295,
+      "base": {
+        "word": "inkson",
+        "ipa": "ˈɪŋk.sən",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "inction",
+        "ipa": "ˈɪŋk.ʃən",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "ʃ",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837044418,
+      "base": {
+        "word": "dinksidle",
+        "ipa": "ˈdɪŋkˌsɪ.dəl",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "dinctiddle",
+        "ipa": "ˈdɪŋkˌtʰɪ.dəl",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837048181,
+      "base": {
+        "word": "dinksocisset",
+        "ipa": "ˈdɪŋk.səˌsɪ.zɪt",
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 12,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "dincticisset",
+        "ipa": "ˈdɪŋk.tʰəˌsɪ.zɛt",
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 12,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837050313,
+      "base": {
+        "word": "inksofenture",
+        "ipa": "ˈɪŋk.səˌfɛn.tʃɚ",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 12,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "inctifenture",
+        "ipa": "ˈɪŋk.tʰəˌfɛn.tʃɚ",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 12,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837050932,
+      "base": {
+        "word": "unksisedeemer",
+        "ipa": "ʌŋkˌsɪ.sɛˈdi:m.ɚ",
+        "parts": [
+          "unksisedeem",
+          "er"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 11,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "unctessedeemer",
+        "ipa": "ʌŋkˌtʰɪ.sɪˈdi:m.ɚ",
+        "parts": [
+          "unctessedeem",
+          "er"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 12,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837051585,
+      "base": {
+        "word": "inksoning",
+        "ipa": "ˈɪŋk.sən.ɪŋ",
+        "parts": [
+          "inkson",
+          "ing"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "inctioning",
+        "ipa": "ˈɪŋk.ʃən.ɪŋ",
+        "parts": [
+          "inction",
+          "ing"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "ʃ",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837053456,
+      "base": {
+        "word": "stanksons",
+        "ipa": "ˈstæŋk.sənz",
+        "parts": [
+          "stankson",
+          "s"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "stanctions",
+        "ipa": "ˈstæŋk.ʃənz",
+        "parts": [
+          "stanction",
+          "s"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "relaxed",
+        "letters": 9,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "ʃ",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837054172,
+      "base": {
+        "word": "synxcillation",
+        "ipa": "ˈsɪŋk.sə.leɪ.ʃən",
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 13,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "synctillation",
+        "ipa": "ˈsɪŋk.tʰɪ.leɪ.ʃən",
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 13,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837054531,
+      "base": {
+        "word": "rinksming",
+        "ipa": "ˈrɪŋk.səm.ɪŋ",
+        "parts": [
+          "rinksm",
+          "ing"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "rinktoming",
+        "ipa": "ˈrɪŋk.təm.ɪŋ",
+        "parts": [
+          "rinktom",
+          "ing"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837054757,
+      "base": {
+        "word": "rinksighing",
+        "ipa": "ˈrɪŋkˌsaɪ.ɪŋ",
+        "parts": [
+          "rinksigh",
+          "ing"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "rinktieing",
+        "ipa": "ˈrɪŋkˌtaɪ.ɪŋ",
+        "parts": [
+          "rinktie",
+          "ing"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837059229,
+      "base": {
+        "word": "finkson",
+        "ipa": "ˈfɪŋk.sən",
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "finction",
+        "ipa": "ˈfɪŋk.ʃən",
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "ʃ",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837059869,
+      "base": {
+        "word": "glortry",
+        "ipa": "ˈglɔr.tʰri:",
+        "attempt": 7,
+        "tries": 8,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "glunctor",
+        "ipa": "ˈglʌŋk.tɚ",
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    }
+  ]
+}

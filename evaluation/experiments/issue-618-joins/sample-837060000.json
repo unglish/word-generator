@@ -1,0 +1,310 @@
+{
+  "start": 837060000,
+  "size": 20000,
+  "base": {
+    "exact": 18251,
+    "attempts": 46795,
+    "relaxed": 1505,
+    "aeAnywhere": 45,
+    "fallback": 244,
+    "medial ŋk": 62,
+    "ŋk.s": 38,
+    "rootsWithInternalNks": 62,
+    "ŋk.sp": 12,
+    "ŋk.sl": 3,
+    "ŋk.st": 7,
+    "aeAcrossSuffix": 3,
+    "ŋk.sm": 1,
+    "ŋk.sw": 1
+  },
+  "candidate": {
+    "exact": 18251,
+    "attempts": 46812,
+    "relaxed": 1504,
+    "aeAnywhere": 45,
+    "fallback": 245,
+    "medial ŋk": 60,
+    "ŋk.s": 30,
+    "rootsWithInternalNks": 54,
+    "ŋk.sp": 12,
+    "ŋk.t": 5,
+    "ŋk.sl": 3,
+    "ŋk.st": 7,
+    "aeAcrossSuffix": 3,
+    "ŋk.ʃ": 1,
+    "ŋk.sm": 1,
+    "ŋk.sw": 1
+  },
+  "changes": {
+    "pronunciation": 8,
+    "outputs": 8,
+    "withoutOriginalAeJoin": 8,
+    "winner": 2,
+    "retries": 2
+  },
+  "examples": [
+    {
+      "seed": 837061266,
+      "base": {
+        "word": "murksynksa",
+        "ipa": "ˈmɚk.səŋk.sə",
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "murksyncta",
+        "ipa": "ˈmɚk.səŋk.tə",
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 2"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837061549,
+      "base": {
+        "word": "monkesa",
+        "ipa": "ˈmʌŋk.sə",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "muncta",
+        "ipa": "ˈmʌŋk.tʰə",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837064343,
+      "base": {
+        "word": "marmunksied",
+        "ipa": "ˈmɑr.məŋk.si:d",
+        "parts": [
+          "marmunksi",
+          "ed"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      },
+      "candidate": {
+        "word": "marmunctied",
+        "ipa": "ˈmɑr.məŋk.ti:d",
+        "parts": [
+          "marmuncti",
+          "ed"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 2"
+          },
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837065299,
+      "base": {
+        "word": "benksomness",
+        "ipa": "ˈbɛŋk.səm.nəs",
+        "parts": [
+          "benksom",
+          "ness"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "benctumness",
+        "ipa": "ˈbɛŋk.təm.nəs",
+        "parts": [
+          "benctum",
+          "ness"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837068691,
+      "base": {
+        "word": "kinksises",
+        "ipa": "ˈkʰɪŋk.səs.ɪz",
+        "parts": [
+          "kinksis",
+          "es"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "rusterids",
+        "ipa": "ˈru.strədz",
+        "parts": [
+          "rusterid",
+          "s"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      }
+    },
+    {
+      "seed": 837071417,
+      "base": {
+        "word": "ankson",
+        "ipa": "ˈæŋk.sən",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "anction",
+        "ipa": "ˈæŋk.ʃən",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "ʃ",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837075516,
+      "base": {
+        "word": "sunksoncres",
+        "ipa": "ˈsʌŋk.sən.krɪz",
+        "attempt": 4,
+        "tries": 5,
+        "via": "relaxed",
+        "letters": 11,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "fortindsting",
+        "ipa": "ˌfɔrˈtʰaɪnd.stɪŋ",
+        "attempt": 1,
+        "tries": 20,
+        "via": null,
+        "letters": 12,
+        "penalty": 1,
+        "repairs": []
+      }
+    },
+    {
+      "seed": 837078194,
+      "base": {
+        "word": "quanjunksor",
+        "ipa": "ˈkʰwɑn.dʒəŋk.sɚ",
+        "attempt": 4,
+        "tries": 5,
+        "via": "relaxed",
+        "letters": 11,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "quanjunctor",
+        "ipa": "ˈkʰwɑn.dʒəŋk.tɚ",
+        "attempt": 4,
+        "tries": 5,
+        "via": "relaxed",
+        "letters": 11,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 2"
+          }
+        ]
+      }
+    }
+  ]
+}

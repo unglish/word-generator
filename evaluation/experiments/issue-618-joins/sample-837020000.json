@@ -1,0 +1,319 @@
+{
+  "start": 837020000,
+  "size": 20000,
+  "base": {
+    "exact": 18249,
+    "attempts": 47168,
+    "fallback": 243,
+    "relaxed": 1508,
+    "aeAnywhere": 69,
+    "medial ŋk": 55,
+    "ŋk.s": 32,
+    "rootsWithInternalNks": 55,
+    "ŋk.sl": 5,
+    "ŋk.sp": 13,
+    "aeAcrossSuffix": 4,
+    "ŋk.st": 3,
+    "ŋk.sm": 1,
+    "ŋk.sk": 1
+  },
+  "candidate": {
+    "exact": 18250,
+    "attempts": 47164,
+    "fallback": 243,
+    "relaxed": 1507,
+    "aeAnywhere": 69,
+    "medial ŋk": 57,
+    "ŋk.s": 26,
+    "rootsWithInternalNks": 49,
+    "ŋk.t": 7,
+    "ŋk.sl": 5,
+    "ŋk.sp": 13,
+    "aeAcrossSuffix": 4,
+    "ŋk.st": 3,
+    "ŋk.sm": 1,
+    "ŋk.ʃ": 1,
+    "ŋk.sk": 1
+  },
+  "changes": {
+    "pronunciation": 8,
+    "outputs": 8,
+    "withoutOriginalAeJoin": 8,
+    "winner": 2,
+    "retries": 2
+  },
+  "examples": [
+    {
+      "seed": 837020164,
+      "base": {
+        "word": "vasngkseyeing",
+        "ipa": "ˈveɪ.zəŋk.saɪ.ɪŋ",
+        "parts": [
+          "vasngkseye",
+          "ing"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "vasnktying",
+        "ipa": "ˈveɪ.zəŋk.taɪ.ɪŋ",
+        "parts": [
+          "vasnkty",
+          "ing"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 2"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837020502,
+      "base": {
+        "word": "mompolusuabive",
+        "ipa": "ˈmɑm.pɑˌluʒ.weɪ.bəv",
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 14,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "lanktonecebum",
+        "ipa": "ˈlæŋk.tʰəˌni:.si:.bəm",
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 13,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837027496,
+      "base": {
+        "word": "tinksitiats",
+        "ipa": "ˈtʰɪŋk.sɪ.ʃəts",
+        "parts": [
+          "tinksitiat",
+          "s"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "tincticiats",
+        "ipa": "ˈtʰɪŋk.tə.ʃəts",
+        "parts": [
+          "tincticiat",
+          "s"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837028194,
+      "base": {
+        "word": "inksotinger",
+        "ipa": "ˈɪŋk.sə.təŋ.ɚ",
+        "parts": [
+          "inksoting",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "inctotinger",
+        "ipa": "ˈɪŋk.tə.təŋ.ɚ",
+        "parts": [
+          "inctoting",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837030526,
+      "base": {
+        "word": "anksyslon",
+        "ipa": "əŋkˈsɪ.slən",
+        "attempt": 5,
+        "tries": 6,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "unctesslon",
+        "ipa": "əŋkˈtʰɪ.slən",
+        "attempt": 5,
+        "tries": 6,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837032046,
+      "base": {
+        "word": "prunkson",
+        "ipa": "ˈpʰrʌŋk.sən",
+        "attempt": 5,
+        "tries": 6,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "prunction",
+        "ipa": "ˈpʰrʌŋk.ʃən",
+        "attempt": 5,
+        "tries": 6,
+        "via": "relaxed",
+        "letters": 9,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "ʃ",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837038308,
+      "base": {
+        "word": "renthegreams",
+        "ipa": "rənˈθeɪˌgri:mz",
+        "parts": [
+          "renthegream",
+          "s"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 11,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "tinctitins",
+        "ipa": "tʰɪŋkˈtaɪ.tʰɪnz",
+        "parts": [
+          "tinctitin",
+          "s"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837039013,
+      "base": {
+        "word": "dincsa",
+        "ipa": "ˈdɪŋk.sə",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "dincta",
+        "ipa": "ˈdɪŋk.tʰə",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    }
+  ]
+}

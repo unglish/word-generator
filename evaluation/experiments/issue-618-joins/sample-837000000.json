@@ -1,0 +1,110 @@
+{
+  "start": 837000000,
+  "size": 20000,
+  "base": {
+    "exact": 18266,
+    "attempts": 46984,
+    "fallback": 241,
+    "relaxed": 1493,
+    "aeAnywhere": 68,
+    "medial ŋk": 70,
+    "ŋk.st": 11,
+    "rootsWithInternalNks": 70,
+    "ŋk.s": 46,
+    "aeAcrossSuffix": 7,
+    "ŋk.sp": 8,
+    "ŋk.sm": 4,
+    "ŋk.sl": 1
+  },
+  "candidate": {
+    "exact": 18266,
+    "attempts": 46984,
+    "fallback": 241,
+    "relaxed": 1493,
+    "aeAnywhere": 68,
+    "medial ŋk": 70,
+    "ŋk.st": 11,
+    "rootsWithInternalNks": 68,
+    "ŋk.s": 44,
+    "aeAcrossSuffix": 7,
+    "ŋk.sp": 8,
+    "ŋk.sm": 4,
+    "ŋk.t": 2,
+    "ŋk.sl": 1
+  },
+  "changes": {
+    "pronunciation": 2,
+    "outputs": 2,
+    "withoutOriginalAeJoin": 2
+  },
+  "examples": [
+    {
+      "seed": 837007216,
+      "base": {
+        "word": "synksynil",
+        "ipa": "səŋkˌsɪˈnɪl",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "synctenil",
+        "ipa": "səŋkˌtʰɪˈnɪl",
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 1"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 837011904,
+      "base": {
+        "word": "forunksas",
+        "ipa": "ˈfɔ.rəŋk.səz",
+        "parts": [
+          "forunksa",
+          "s"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "forunctas",
+        "ipa": "ˈfɔ.rəŋk.təz",
+        "parts": [
+          "foruncta",
+          "s"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "alternateMedialOnset",
+            "before": "s",
+            "after": "t",
+            "detail": "root syllable 2"
+          }
+        ]
+      }
+    }
+  ]
+}
