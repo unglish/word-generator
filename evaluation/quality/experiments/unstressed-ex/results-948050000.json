@@ -1,0 +1,67 @@
+{
+  "stats": {
+    "total": 25000,
+    "fallback": 287,
+    "plural": 26,
+    "erks": 19,
+    "eksAfter": 15,
+    "changed": 6,
+    "suffix s": 2,
+    "exact": 6,
+    "surface ɛ": 4,
+    "kept": 13,
+    "eksBefore": 9,
+    "suffix -": 4,
+    "surface ɪ": 2
+  },
+  "rows": [
+    {
+      "seed": 948050807,
+      "before": "fandercses",
+      "after": "fandexes",
+      "old": "ˈfæn.dɚks.ɪz",
+      "new": "ˈfæn.dɛks.ɪz",
+      "attempt": 1
+    },
+    {
+      "seed": 948058563,
+      "before": "predaciatercs",
+      "after": "predaciatex",
+      "old": "ˌpʰri:ˈdeɪ.ʃə.tɚks",
+      "new": "ˌpʰri:ˈdeɪ.ʃə.tɛks",
+      "attempt": 0
+    },
+    {
+      "seed": 948062182,
+      "before": "sabsercs",
+      "after": "sabsex",
+      "old": "ˈsɑb.zɚks",
+      "new": "ˈsɑb.zɪks",
+      "attempt": 2
+    },
+    {
+      "seed": 948063664,
+      "before": "nothercs",
+      "after": "nothex",
+      "old": "ˈnɑ.ðɚks",
+      "new": "ˈnɑ.ðɪks",
+      "attempt": 0
+    },
+    {
+      "seed": 948065118,
+      "before": "gnamercses",
+      "after": "gnamexes",
+      "old": "ˈnæ.mɚks.ɪz",
+      "new": "ˈnæ.mɛks.ɪz",
+      "attempt": 0
+    },
+    {
+      "seed": 948072776,
+      "before": "overmansolorcs",
+      "after": "overmansolex",
+      "old": "ˈəʊ.vɚˌmæn.sə.lɚks",
+      "new": "ˈəʊ.vɚˌmæn.sə.lɛks",
+      "attempt": 1
+    }
+  ]
+}

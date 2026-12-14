@@ -1,0 +1,95 @@
+{
+  "stats": {
+    "total": 50000,
+    "fallback": 590,
+    "plural": 68,
+    "erks": 41,
+    "kept": 32,
+    "works": 2,
+    "eksBefore": 18,
+    "eksAfter": 27,
+    "changed": 9,
+    "suffix ed": 2,
+    "exact": 9,
+    "surface ɛ": 5,
+    "suffix s": 1,
+    "suffix -": 4,
+    "surface ɪ": 4,
+    "suffix ing": 1,
+    "suffix er": 1
+  },
+  "rows": [
+    {
+      "seed": 958015228,
+      "before": "fibodercsed",
+      "after": "fibodexed",
+      "old": "ˈfɪ.bɑ.dɚkst",
+      "new": "ˈfɪ.bɑ.dɛkst",
+      "attempt": 0
+    },
+    {
+      "seed": 958021165,
+      "before": "photorcses",
+      "after": "photexes",
+      "old": "ˈfəʊ.tʰɚks.ɪz",
+      "new": "ˈfəʊ.tʰɛks.ɪz",
+      "attempt": 1
+    },
+    {
+      "seed": 958026357,
+      "before": "lancircs",
+      "after": "lancex",
+      "old": "ˈlæn.sɚks",
+      "new": "ˈlæn.sɛks",
+      "attempt": 2
+    },
+    {
+      "seed": 958027193,
+      "before": "vactorcs",
+      "after": "vactex",
+      "old": "ˈvæk.tʰɚks",
+      "new": "ˈvæk.tʰɪks",
+      "attempt": 0
+    },
+    {
+      "seed": 958034296,
+      "before": "disgallercsing",
+      "after": "disgallexing",
+      "old": "ˌdɪsˈgæ.lɚks.ɪŋ",
+      "new": "ˌdɪsˈgæ.lɛks.ɪŋ",
+      "attempt": 0
+    },
+    {
+      "seed": 958034761,
+      "before": "blidercs",
+      "after": "blidex",
+      "old": "ˈblaɪ.dɚks",
+      "new": "ˈblaɪ.dɪks",
+      "attempt": 0
+    },
+    {
+      "seed": 958041898,
+      "before": "crumercs",
+      "after": "crumex",
+      "old": "ˈkʰru.mɚks",
+      "new": "ˈkʰru.mɪks",
+      "attempt": 0
+    },
+    {
+      "seed": 958044761,
+      "before": "unsatorcser",
+      "after": "unsatexer",
+      "old": "ənˈseɪ.tʰɚks.ɚ",
+      "new": "ənˈseɪ.tʰɛks.ɚ",
+      "attempt": 1
+    },
+    {
+      "seed": 958046537,
+      "before": "whicobercsed",
+      "after": "whicobexed",
+      "old": "wəˈkʰəʊ.bɚkst",
+      "new": "wəˈkʰəʊ.bɪkst",
+      "attempt": 1
+    }
+  ]
+}

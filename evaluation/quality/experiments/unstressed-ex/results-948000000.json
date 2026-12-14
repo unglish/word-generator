@@ -1,0 +1,61 @@
+{
+  "stats": {
+    "total": 25000,
+    "fallback": 273,
+    "erks": 14,
+    "eksAfter": 10,
+    "changed": 5,
+    "suffix ing": 1,
+    "exact": 5,
+    "surface ɛ": 3,
+    "plural": 27,
+    "suffix -": 3,
+    "surface ɪ": 2,
+    "works": 3,
+    "kept": 9,
+    "eksBefore": 5,
+    "suffix s": 1
+  },
+  "rows": [
+    {
+      "seed": 948000055,
+      "before": "ronderksing",
+      "after": "rondexing",
+      "old": "ˈrɑn.dɚks.ɪŋ",
+      "new": "ˈrɑn.dɛks.ɪŋ",
+      "attempt": 0
+    },
+    {
+      "seed": 948000414,
+      "before": "trixorks",
+      "after": "trixex",
+      "old": "ˈtʰrɪk.sɚks",
+      "new": "ˈtʰrɪk.sɪks",
+      "attempt": 2
+    },
+    {
+      "seed": 948010439,
+      "before": "delidercs",
+      "after": "delidex",
+      "old": "dəˈlɪ.dɚks",
+      "new": "dəˈlɪ.dɪks",
+      "attempt": 5
+    },
+    {
+      "seed": 948012607,
+      "before": "wilovenercses",
+      "after": "wilovenexes",
+      "old": "ˈwɪ.lə.və.nɚks.ɪz",
+      "new": "ˈwɪ.lə.və.nɛks.ɪz",
+      "attempt": 8
+    },
+    {
+      "seed": 948015512,
+      "before": "hostercs",
+      "after": "hostex",
+      "old": "ˈhɑ.stɚks",
+      "new": "ˈhɑ.stɛks",
+      "attempt": 0
+    }
+  ]
+}

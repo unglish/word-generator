@@ -1,0 +1,82 @@
+{
+  "stats": {
+    "total": 25000,
+    "fallback": 302,
+    "erks": 19,
+    "eksAfter": 14,
+    "changed": 8,
+    "suffix -": 8,
+    "exact": 8,
+    "surface ɪ": 5,
+    "eksBefore": 6,
+    "kept": 11,
+    "surface ɛ": 3,
+    "works": 1
+  },
+  "rows": [
+    {
+      "seed": 949025762,
+      "before": "maflircs",
+      "after": "maflex",
+      "old": "ˈmɑ.flɚks",
+      "new": "ˈmɑ.flɪks",
+      "attempt": 0
+    },
+    {
+      "seed": 949032118,
+      "before": "minvercs",
+      "after": "minvex",
+      "old": "ˈmɪn.vɚks",
+      "new": "ˈmɪn.vɪks",
+      "attempt": 0
+    },
+    {
+      "seed": 949034691,
+      "before": "apstercs",
+      "after": "apstex",
+      "old": "ˈæp.stɚks",
+      "new": "ˈæp.stɛks",
+      "attempt": 0
+    },
+    {
+      "seed": 949037075,
+      "before": "ticapercs",
+      "after": "ticapex",
+      "old": "ˈtɪ.kə.pɚks",
+      "new": "ˈtɪ.kə.pɪks",
+      "attempt": 1
+    },
+    {
+      "seed": 949038962,
+      "before": "emodbircs",
+      "after": "emodbex",
+      "old": "əˈmɑd.bɚks",
+      "new": "əˈmɑd.bɛks",
+      "attempt": 0
+    },
+    {
+      "seed": 949041973,
+      "before": "sistercs",
+      "after": "sistex",
+      "old": "ˈsaɪ.stɚks",
+      "new": "ˈsaɪ.stɛks",
+      "attempt": 0
+    },
+    {
+      "seed": 949045083,
+      "before": "edympootorcs",
+      "after": "edympootex",
+      "old": "ˈɛ.di:m.pu.tɚks",
+      "new": "ˈɛ.di:m.pu.tɪks",
+      "attempt": 0
+    },
+    {
+      "seed": 949048843,
+      "before": "coyfurcs",
+      "after": "coyfex",
+      "old": "ˈkʰaɪ.fɚks",
+      "new": "ˈkʰaɪ.fɪks",
+      "attempt": 0
+    }
+  ]
+}

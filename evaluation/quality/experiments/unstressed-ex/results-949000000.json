@@ -1,0 +1,41 @@
+{
+  "stats": {
+    "total": 25000,
+    "erks": 15,
+    "kept": 12,
+    "fallback": 291,
+    "eksBefore": 7,
+    "eksAfter": 10,
+    "changed": 3,
+    "suffix -": 3,
+    "exact": 3,
+    "surface ɛ": 2,
+    "surface ɪ": 1
+  },
+  "rows": [
+    {
+      "seed": 949010642,
+      "before": "pindercs",
+      "after": "pindex",
+      "old": "ˈpʰɪn.dɚks",
+      "new": "ˈpʰɪn.dɛks",
+      "attempt": 1
+    },
+    {
+      "seed": 949014525,
+      "before": "fintercs",
+      "after": "fintex",
+      "old": "ˈfɪn.tɚks",
+      "new": "ˈfɪn.tɪks",
+      "attempt": 1
+    },
+    {
+      "seed": 949015060,
+      "before": "datingercs",
+      "after": "datingex",
+      "old": "dæˈtʰɪŋ.ɚks",
+      "new": "dæˈtʰɪŋ.ɛks",
+      "attempt": 0
+    }
+  ]
+}

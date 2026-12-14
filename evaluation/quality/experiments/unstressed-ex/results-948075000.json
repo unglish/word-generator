@@ -1,0 +1,52 @@
+{
+  "stats": {
+    "total": 25000,
+    "fallback": 304,
+    "eksBefore": 10,
+    "eksAfter": 14,
+    "erks": 13,
+    "kept": 9,
+    "plural": 36,
+    "changed": 4,
+    "suffix ed": 1,
+    "exact": 4,
+    "surface ɛ": 2,
+    "suffix -": 2,
+    "surface ɪ": 2,
+    "suffix ing": 1
+  },
+  "rows": [
+    {
+      "seed": 948086384,
+      "before": "isagirlarcsed",
+      "after": "isagirlexed",
+      "old": "ˈɪ.sə.gɚ.lɚkst",
+      "new": "ˈɪ.sə.gɚ.lɛkst",
+      "attempt": 7
+    },
+    {
+      "seed": 948087932,
+      "before": "sustercs",
+      "after": "sustex",
+      "old": "ˈsʌ.stɚks",
+      "new": "ˈsʌ.stɪks",
+      "attempt": 1
+    },
+    {
+      "seed": 948094455,
+      "before": "dullorksing",
+      "after": "dullexing",
+      "old": "ˈdʊ.lɚks.ɪŋ",
+      "new": "ˈdʊ.lɛks.ɪŋ",
+      "attempt": 3
+    },
+    {
+      "seed": 948095424,
+      "before": "dempercs",
+      "after": "dempex",
+      "old": "ˈdɪm.pɚks",
+      "new": "ˈdɪm.pɪks",
+      "attempt": 0
+    }
+  ]
+}

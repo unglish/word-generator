@@ -1,0 +1,35 @@
+{
+  "stats": {
+    "total": 25000,
+    "fallback": 314,
+    "plural": 27,
+    "erks": 17,
+    "kept": 15,
+    "eksAfter": 7,
+    "changed": 2,
+    "suffix -": 2,
+    "exact": 2,
+    "surface ɪ": 1,
+    "eksBefore": 5,
+    "works": 2,
+    "surface ɛ": 1
+  },
+  "rows": [
+    {
+      "seed": 948026376,
+      "before": "allpercs",
+      "after": "allpex",
+      "old": "ˈɔl.pɚks",
+      "new": "ˈɔl.pɪks",
+      "attempt": 0
+    },
+    {
+      "seed": 948038318,
+      "before": "combercs",
+      "after": "combex",
+      "old": "ˈkʰəʊm.bɚks",
+      "new": "ˈkʰəʊm.bɛks",
+      "attempt": 1
+    }
+  ]
+}
