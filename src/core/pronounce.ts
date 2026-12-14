@@ -1,3 +1,4 @@
+import { protoCounters, protoStressTable, protoVariant, takePlannedPattern } from "./proto-stress.js";
 import { matchesPhoneme } from "../utils/phonemes.js";
 import { Phoneme, Syllable, WordGenerationContext } from "../types.js";
 import type { RNG } from "../utils/random.js";
@@ -206,6 +207,41 @@ const applyAspiration = (
 /** @internal exported for testing */
 export const _applyAspiration = applyAspiration;
 
+/** PROTOTYPE: sample P/S/U for every syllable at once; null when the table has no pattern of this length. */
+const applyFittedStressPrototype = (syllables: Syllable[], rand: RNG): number | null => {
+  const n = syllables.length;
+  if (n < 2) return null;
+  const table = protoStressTable();
+  const patterns = table.prior[String(n)];
+  if (!patterns) return null;
+  const features = syllables.map(
+    (s) => `${s.nucleus.map((p) => p.sound).join(" ")}/${s.coda.length ? "closed" : "open"}`,
+  );
+  const position = (i: number) => (i === 0 ? "initial" : i === n - 1 ? "final" : "medial");
+  const emit = (level: string, i: number): number => {
+    const key = `${level}/${position(i)}`;
+    const count = table.emission[key]?.[features[i]] ?? 0;
+    return (count + table.alpha) / ((table.emissionTotals[key] ?? 0) + table.alpha * table.featureCount);
+  };
+  const onePrimary = Object.entries(patterns).filter(([pattern]) => pattern.split("P").length === 2);
+  if (onePrimary.length === 0) return null;
+  const scored = onePrimary.map(([pattern, count]): [string, number] => {
+    let logp = Math.log(count);
+    for (let i = 0; i < n; i++) logp += Math.log(emit(pattern[i], i));
+    return [pattern, logp];
+  });
+  const top = Math.max(...scored.map(([, logp]) => logp));
+  const chosen = getWeightedOption(
+    scored.map(([pattern, logp]): [string, number] => [pattern, Math.exp(logp - top)]),
+    rand,
+  );
+  for (let i = 0; i < n; i++) {
+    syllables[i].stress = chosen[i] === "P" ? "ˈ" : chosen[i] === "S" ? "ˌ" : undefined;
+  }
+  const primary = chosen.indexOf("P");
+  return primary < 0 ? null : primary;
+};
+
 export const applyStress = (
   context: WordGenerationContext,
   stress: ResolvedStressRules,
@@ -215,6 +251,37 @@ export const applyStress = (
     context.word.syllables,
     stress.syllableWeight,
   );
+  // PROTOTYPE variant "planned": the engine drew the pattern before the sounds; apply it.
+  // PROTOTYPE variant "fitted": one draw of the whole pattern from a dictionary-fitted table.
+  const variant = protoVariant();
+  if (variant === "fitted" || variant === "planned") {
+    const plannedPattern = variant === "planned" ? takePlannedPattern() : undefined;
+    let fittedPrimary: number | null = null;
+    if (plannedPattern && plannedPattern.length === context.word.syllables.length) {
+      context.word.syllables.forEach((syllable, i) => {
+        syllable.stress = plannedPattern[i] === "P" ? "ˈ" : plannedPattern[i] === "S" ? "ˌ" : undefined;
+      });
+      fittedPrimary = plannedPattern.indexOf("P");
+      protoCounters.plannedApplied++;
+    } else {
+      if (plannedPattern) protoCounters.plannedLengthMismatch++;
+      fittedPrimary = applyFittedStressPrototype(context.word.syllables, rand);
+    }
+    if (fittedPrimary !== null) {
+      if (context.trace) {
+        context.trace.stressWeight = {
+          version: 1,
+          stage: "applyStress",
+          domain: "root-before-nucleus-repair",
+          policy: { ...stress.syllableWeight },
+          syllables: analysis,
+          primary: { strategy: stress.primary.type, selectedIndex: fittedPrimary },
+          secondary: { candidates: [], selectedIndex: null, applied: false },
+        };
+      }
+      return;
+    }
+  }
   const primaryIndex = applyPrimaryStress(context, rand, stress, analysis);
 
   const secondary = applySecondaryStress(context, rand, stress, analysis);
@@ -328,6 +395,7 @@ const applyPrimaryStress = (
       stress.primary.otConfig,
       rand,
       analysis,
+      new Set(stress.nucleus?.stressedNucleusBan ?? []),
     );
     break;
   }

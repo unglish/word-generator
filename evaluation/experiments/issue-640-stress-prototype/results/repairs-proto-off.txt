@@ -1,0 +1,32 @@
+# 20000 words, seeds 2604000..2623999 (selected attempt's trace)
+words with any recorded repair: 5590 (27.95%)
+repairStressedNuclei fired: monosyllabic roots 1/4395 (0.02%), longer roots 2403/15605 (15.40%)
+
+words per repair rule:
+  alternateUnstressedRootNucleus         2596 12.98%   e.g. 2604002 rextub /ˈrɪk.stəb/ ɚ>ə ; 2604006 learald /ˈlɛ.rəld/ i:>ə
+  repairStressedNuclei                   2404 12.02%   e.g. 2604000 etestress /ˈɪˌtʰɛ.strɪs/ ə>ɪ ; 2604017 impallenth /ˈaɪmˌpʰæ.li:nθ/ ə>aɪ
+  repairNucleusWordPositions              892 4.46%   e.g. 2604019 polyees /ˈpʰəʊl.ji:z/ ɪ>i: ; 2604062 adesturmeti /ˈæ.di:s.tʃɚˌmɛ.ti:/ æ>i:
+  repairClusters                          211 1.05%   e.g. 2604022 nehatersing /ˈnɪ.hə.tʰɚs.ɪŋ/ p|h>|h ; 2604303 pardiphydage /ˈpʰɑr.dɪ.faɪ.dɪdʒ/ d|f>|f
+  repairAffixBoundaryNucleus              160 0.80%   e.g. 2604282 insmackier /ˌɪnˈsmæ.ki:.ɚ/ ə>i: ; 2604470 whembied /ˈwɛm.bi:d/ ə>i:
+  clearBannedSecondaryStress               85 0.42%   e.g. 2604105 kaillahs /ˈkʰaɪ.ləz/ ˌ> ; 2604479 flerhuhity /flɚˈhʌ.ɪ.tʰi:/ ˌ>
+  repairFinalStressedNuclei                57 0.28%   e.g. 2604419 queeponity /ˌkʰwi:ˈpʰəʊn.ɪ.tʰi:/ ə>əʊ ; 2604479 flerhuhity /flɚˈhʌ.ɪ.tʰi:/ ə>ʌ
+  readUnstressedEnding                     21 0.10%   e.g. 2604250 ronstric /ˈrɑn.strɪk/ i:>ɪ ; 2605229 lavelics /ˈleɪv.lɪks/ i:>ɪ
+  readStressedOpening                      12 0.06%   e.g. 2604905 ecate /ˈɛ.keɪt/ ɪ>ɛ ; 2606049 ecress /ˈɛ.krɪs/ ɪ>ɛ
+  respellUnstressedEnding                   9 0.04%   e.g. 2604076 applexes /ˈæ.pʰlɛks.ɪz/ ɚ>ɛ ; 2607643 latpex /ˈlæt.pɪks/ ɚ>ɛ
+  repairNucleusRime                         9 0.04%   e.g. 2604128 hoberuddess /hɑˈbɪ.rə.dəs/ ɚ>ɪ ; 2604662 puracking /ˈpʰʌˌræk.ɪŋ/ ɚ>ʌ
+  alternateMedialOnset                      5 0.03%   e.g. 2607248 sunction /ˈsʌŋk.ʃən/ s>ʃ ; 2610993 nanction /ˈnæŋk.ʃən/ s>ʃ
+  repairHAfterBackVowel                     1 0.01%   e.g. 2621529 tensthuibing /ˈtʰɛns.tʃʊ.aɪb.ɪŋ/ h>
+
+repairStressedNuclei replacements (top 25):
+  ə>ɛ 381 | ə>ɪ 348 | ə>ɑ 222 | ə>eɪ 184 | ə>ɚ 167 | ə>ʌ 166 | ə>i: 154 | ə>æ 153 | ə>aɪ 147 | ə>ɔ 127 | ə>əʊ 119 | ə>u 101 | ə>ɜ 46 | ə>ʊ 40 | ə>aʊ 35 | ə>ɔɪ 14
+  by replacement vowel: ɛ 381 | ɪ 348 | ɑ 222 | eɪ 184 | ɚ 167 | ʌ 166 | i: 154 | æ 153 | aɪ 147 | ɔ 127 | əʊ 119 | u 101 | ɜ 46 | ʊ 40 | aʊ 35 | ɔɪ 14
+
+words per structural event:
+  morphHiatusDecision                     690 3.45%
+  onsetNeighborRedraw                     547 2.73%
+  sspBoundaryDrop                         363 1.81%
+  vowelHiatusFallback                     175 0.88%
+  junctionBoundaryDrop                    128 0.64%
+  boundaryDrop                             56 0.28%
+  risingCodaBoundaryDrop                   12 0.06%
+inserted bridges: vowelHiatusFallback:h 175

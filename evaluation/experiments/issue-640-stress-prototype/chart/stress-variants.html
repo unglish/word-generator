@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stress variants against English roots</title>
+<style>
+  .viz { position: relative; font-family: var(--font-sans); color: var(--foreground); font-size: 13px; line-height: 1.35; }
+  .note { margin: 0 0 12px; color: var(--muted-foreground); }
+  .note .key { display: inline-block; width: 1.5px; height: 12px; margin: 0 6px 0 0; vertical-align: -2px;
+    background: repeating-linear-gradient(to bottom, var(--muted-foreground) 0 6px, transparent 6px 10px); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 664px; table-layout: fixed; }
+  col.name { width: 29%; }
+  th, td { padding: 0; text-align: left; font-weight: 400; }
+  thead th { vertical-align: bottom; padding: 0 14px 8px 0; font-weight: 600; font-size: 12.5px; }
+  thead th .ref { display: block; margin-top: 4px; font-weight: 400; font-size: 12px; color: var(--muted-foreground);
+    white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tbody th.group { padding: 14px 0 5px; font-weight: 600; font-size: 12px; color: var(--muted-foreground);
+    border-bottom: 1px solid var(--border); }
+  tbody th.row { height: 30px; padding: 0 12px 0 0; }
+  td.cell { height: 30px; padding: 0 14px 0 0; outline: none; }
+  .plot { position: relative; height: 30px; }
+  .bar { position: absolute; left: 0; top: 10px; height: 10px; min-width: 2px; background: var(--chart-1);
+    border-radius: 0 4px 4px 0; }
+  .refline { position: absolute; top: 0; bottom: 0; width: 1.5px; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, var(--muted-foreground) 0 6px, transparent 6px 10px); }
+  .val { position: absolute; top: 0; line-height: 30px; padding: 0 2px 0 6px; white-space: nowrap;
+    font-variant-numeric: tabular-nums; }
+  td.cell:hover .bar, td.cell:focus-visible .bar { filter: brightness(1.18); }
+  td.cell:focus-visible .plot { outline: 2px solid var(--ring); outline-offset: -2px; border-radius: 4px; }
+  .tip { position: absolute; z-index: 5; display: none; max-width: 260px; padding: 8px 10px; pointer-events: none;
+    background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: 0 4px 14px rgb(0 0 0 / 0.18); font-size: 12px; }
+  .tip strong { display: block; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tip span { display: block; color: var(--muted-foreground); }
+  .foot { margin: 12px 0 0; color: var(--muted-foreground); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="viz" id="viz">
+  <p class="note"><span class="key"></span>Dashed line: the same count for English dictionary roots. Shorter bars are closer to English.</p>
+  <div class="scroll"><table id="grid"><colgroup><col class="name"></colgroup><thead></thead><tbody></tbody></table></div>
+  <p class="foot">Each row is 50,000 generated roots (seeds 2604000 to 2653999) against 20,848 dictionary roots. A second seed range moved no cell by more than 0.5, except the stress pattern column, which moved by up to 3.6.</p>
+  <div class="tip" id="tip" role="status"></div>
+</div>
+<script>
+const DATA = {"metrics": [{"id": "pair", "name": "Roots with a sound pair English roots never have", "unit": "%", "refName": "English", "ref": 1.01}, {"id": "seq", "name": "Roots with a 2 or 3 sound sequence English roots never have", "unit": "%", "refName": "English", "ref": 19.36}, {"id": "pattern", "name": "Stress pattern mismatch in 4-syllable roots", "unit": "%", "refName": "Noise floor", "ref": 1.94}, {"id": "full", "name": "Unstressed full vowels in closed final syllables, per 100 roots", "unit": "", "refName": "English", "ref": 1.95}], "groups": [{"name": "Default engine (joint-rime-onset)", "rows": [{"label": "Today", "values": {"pair": 4.66, "seq": 45.8, "pattern": 55.65, "full": 9.48}}, {"label": "Stress kept off schwa", "values": {"pair": 3.83, "seq": 42.47, "pattern": 54.96, "full": 8.75}}, {"label": "Stress fitted after sounds", "values": {"pair": 2.06, "seq": 39.39, "pattern": 28.53, "full": 2.17}}, {"label": "Stress planned before sounds", "values": {"pair": 1.93, "seq": 38.94, "pattern": 4.86, "full": 2.28}}]}, {"name": "Sound-first engine (opt-in today)", "rows": [{"label": "Today", "values": {"pair": 3.49, "seq": 38.0, "pattern": 55.85, "full": 8.66}}, {"label": "Stress fitted after sounds", "values": {"pair": 1.28, "seq": 27.41, "pattern": 17.88, "full": 1.63}}, {"label": "Stress planned before sounds", "values": {"pair": 1.73, "seq": 30.54, "pattern": 3.13, "full": 3.91}}]}]};
+const LABEL_ROOM = 50; // px kept clear at the right of each plot for the number at the bar tip
+const grid = document.getElementById("grid");
+const tip = document.getElementById("tip");
+const viz = document.getElementById("viz");
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+const fmt = (value, unit) => value.toFixed(value >= 10 ? 1 : 2) + unit;
+const maxOf = {};
+for (const metric of DATA.metrics) {
+  maxOf[metric.id] = Math.max(metric.ref, ...DATA.groups.flatMap((g) => g.rows.map((r) => r.values[metric.id])));
+}
+const at = (metric, value) => `calc((100% - ${LABEL_ROOM}px) * ${(value / maxOf[metric.id]).toFixed(4)})`;
+
+const head = el("tr");
+head.append(el("th"));
+for (const metric of DATA.metrics) {
+  grid.querySelector("colgroup").append(el("col"));
+  const th = el("th", "", metric.name);
+  th.scope = "col";
+  th.append(el("span", "ref", `${metric.refName} ${fmt(metric.ref, metric.unit)}`));
+  head.append(th);
+}
+grid.tHead.append(head);
+
+function showTip(cell, event) {
+  const { group, row, metric } = cell.info;
+  const value = row.values[metric.id];
+  tip.replaceChildren(
+    el("strong", "", fmt(value, metric.unit)),
+    el("span", "", metric.name),
+    el("span", "", `${group.name}: ${row.label}`),
+    el("span", "", `${metric.refName} ${fmt(metric.ref, metric.unit)}, so ${(value / metric.ref).toFixed(1)} times that`),
+  );
+  tip.style.display = "block";
+  const box = viz.getBoundingClientRect();
+  const anchor = cell.getBoundingClientRect();
+  const x = event && event.clientX ? event.clientX - box.left + 14 : anchor.left - box.left;
+  const y = event && event.clientY ? event.clientY - box.top + 16 : anchor.bottom - box.top + 4;
+  tip.style.left = Math.max(0, Math.min(x, box.width - tip.offsetWidth - 4)) + "px";
+  tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+const body = grid.tBodies[0];
+for (const group of DATA.groups) {
+  const groupRow = el("tr");
+  const groupHead = el("th", "group", group.name);
+  groupHead.colSpan = DATA.metrics.length + 1;
+  groupHead.scope = "rowgroup";
+  groupRow.append(groupHead);
+  body.append(groupRow);
+  for (const row of group.rows) {
+    const tr = el("tr");
+    const th = el("th", "row", row.label);
+    th.scope = "row";
+    tr.append(th);
+    for (const metric of DATA.metrics) {
+      const value = row.values[metric.id];
+      const td = el("td", "cell");
+      td.tabIndex = 0;
+      td.info = { group, row, metric };
+      td.setAttribute("aria-label", `${group.name}, ${row.label}. ${metric.name}: ${fmt(value, metric.unit)}. ${metric.refName} ${fmt(metric.ref, metric.unit)}.`);
+      const plot = el("div", "plot");
+      const bar = el("div", "bar");
+      bar.style.width = at(metric, value);
+      const line = el("div", "refline");
+      line.style.left = at(metric, metric.ref);
+      const number = el("div", "val", fmt(value, metric.unit));
+      number.style.left = at(metric, value);
+      plot.append(bar, line, number);
+      td.append(plot);
+      td.addEventListener("pointermove", (event) => showTip(td, event));
+      td.addEventListener("pointerleave", hideTip);
+      td.addEventListener("focus", () => showTip(td));
+      td.addEventListener("blur", hideTip);
+      tr.append(td);
+    }
+    body.append(tr);
+  }
+}
+
+// Report the theme's resolved colors so the palette checks can run on real values.
+const probe = document.createElement("canvas").getContext("2d");
+const hex = (name) => {
+  probe.fillStyle = "#000";
+  probe.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  probe.clearRect(0, 0, 1, 1);
+  probe.fillRect(0, 0, 1, 1);
+  const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
+  return "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+};
+console.log("theme", JSON.stringify(Object.fromEntries(
+  ["--background", "--foreground", "--muted-foreground", "--border", "--chart-1", "--popover"].map((n) => [n, hex(n)]))));
+</script>
+</body>
+</html>

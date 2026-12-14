@@ -1,4 +1,5 @@
 import type { RootRepetitionPolicy } from "../../config/language.js";
+import { vowelMultiplier, type ProtoLevel, type ProtoPosition } from "../proto-stress.js";
 import type { Phoneme } from "../../types.js";
 import type { RNG } from "../../utils/random.js";
 import { validateJunction } from "../junction.js";
@@ -152,19 +153,25 @@ export function prepareWindows(rules: RootRules, glideAfterOpenSyllable: boolean
   return {
     lengthWeights: { pooled: lengthWeights(), internal: lengthWeights("internal"), final: lengthWeights("final") },
     draw(left: string, precedingOnset: Phoneme[], length: number, repeatedVowel: boolean,
-      repetition: RootRepetitionPolicy | undefined, rand: RNG, destination?: Destination): Window {
+      repetition: RootRepetitionPolicy | undefined, rand: RNG, destination?: Destination,
+      proto?: { level: ProtoLevel; position: ProtoPosition }): Window {
       const excluded = excludedAfterOnset(precedingOnset, "coda", rimes.onsetRime);
       const onsetTail = precedingOnset.at(-1)?.sound ?? "";
       const baseKey = `${left}/${excluded ? onsetTail : ""}/${length}/${destination ?? ""}`;
       const penalty = matchingCodaPenalty(repetition, precedingOnset);
       const tripleMult = repeatedVowel ? repetition?.tripleNucleusMultiplier : undefined;
-      const distKey = `${baseKey}/${penalty ? `${penalty.sound}:${penalty.multiplier}` : ""}/${tripleMult ?? ""}`;
+      const distKey = `${baseKey}/${penalty ? `${penalty.sound}:${penalty.multiplier}` : ""}/${tripleMult ?? ""}/${proto ? proto.level + proto.position : ""}`;
       let dist = distributions.get(distKey);
       if (!dist) {
         let choices = options(baseKey, left, excluded, length, destination);
         if (penalty) choices = weightMatchingCoda(choices, w => w.coda[0]?.sound ?? "", penalty, preserved);
         if (tripleMult !== undefined) {
           choices = choices.map(([w, weight]) => [w, w.rightVowel.sound === left ? weight * tripleMult : weight]);
+        }
+        // PROTOTYPE variant "planned": the planned stress level of the next vowel reweights each window.
+        if (proto) {
+          choices = choices.map(([w, weight]) =>
+            [w, weight * vowelMultiplier(w.rightVowel.sound, proto.level, proto.position)]);
         }
         dist = prepareDistribution(choices, weightOf);
         distributions.set(distKey, dist);

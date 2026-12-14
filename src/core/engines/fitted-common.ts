@@ -22,6 +22,7 @@ import {
   type RootRulesConfig,
 } from "../root-engine.js";
 import { noDraws } from "../stage-streams.js";
+import { vowelMultiplier, type ProtoLevel, type ProtoPosition } from "../proto-stress.js";
 import { traceStage } from "../trace.js";
 import type { RNG } from "../../utils/random.js";
 import {
@@ -399,12 +400,22 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
   const sample = createClusterSampler(positionPhonemes.nucleus);
   const prepared = new Map<string, FittedWeightedOutcome[]>();
   return (pos: FittedPos, onset: readonly Phoneme[], rand: RNG,
-    penalty?: ClusterContext["repetitionPenalty"]): Phoneme[] => {
+    penalty?: ClusterContext["repetitionPenalty"],
+    proto?: { level: ProtoLevel; position: ProtoPosition; closed?: boolean }): Phoneme[] => {
     const onsetLast = onset.at(-1)?.sound ?? "#";
-    const baseKey = `${pos}|${onsetLast}`;
+    // PROTOTYPE variant "planned": the planned stress level reweights each vowel.
+    const baseKey = proto
+      ? `${pos}|${onsetLast}|${proto.level}|${proto.position}|${proto.closed}`
+      : `${pos}|${onsetLast}`;
     let baseRows = prepared.get(baseKey);
     if (!baseRows) {
       baseRows = pickNucleusRows(model, pos, onsetLast, phonemeBySound);
+      if (proto) {
+        baseRows = baseRows.map(row => ({
+          ...row,
+          weight: row.weight * vowelMultiplier(row.outcome, proto.level, proto.position, proto.closed),
+        }));
+      }
       prepared.set(baseKey, baseRows);
     }
     if (!penalty) return sample(baseRows, rand, 1, nucleusAccept(rules, onset));

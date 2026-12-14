@@ -1,0 +1,32 @@
+# 20000 words, seeds 2604000..2623999 (selected attempt's trace)
+words with any recorded repair: 3113 (15.56%)
+repairStressedNuclei fired: monosyllabic roots 1/4395 (0.02%), longer roots 296/15605 (1.90%)
+
+words per repair rule:
+  alternateUnstressedRootNucleus         1313 6.57%   e.g. 2604002 rextub /ˈrɪk.stəb/ ɚ>ə ; 2604020 ciplacia /səˈpʰleɪ.ʃə/ u>ə
+  repairNucleusWordPositions              932 4.66%   e.g. 2604026 phonisies /fəˈnɪ.zi:z/ ɛ>i: ; 2604062 adesturmeti /ˌæˌdi:s.tʃɚˈmɛ.ti:/ æ>i:
+  clearBannedSecondaryStress              451 2.25%   e.g. 2604004 epreged /ˈɛ.pɚdʒd/ ˌ> ; 2604055 jumamberldism /ˈdʒʌ.məm.bɚld.əz.əm/ ˌ>
+  repairStressedNuclei                    297 1.49%   e.g. 2604023 kooken /ˈkʰu.kʰən/ ə>u ; 2604038 undies /ənˈdaɪz/ ə>aɪ
+  repairClusters                          211 1.05%   e.g. 2604022 nehatersing /ˈnɪ.hə.tʰɚs.ɪŋ/ p|h>|h ; 2604380 gorabbobood /ˌgɔˈræ.bəˌbʊd/ ʃ|b>|b
+  repairAffixBoundaryNucleus              157 0.79%   e.g. 2604282 insmackier /ˌɪnˈsmæ.ki:.ɚ/ ə>i: ; 2604470 whembied /ˈwɛm.bi:d/ ə>i:
+  repairFinalStressedNuclei                62 0.31%   e.g. 2604419 queeponity /ˌkʰwi:ˈpʰəʊn.ɪ.tʰi:/ ə>əʊ ; 2604930 overintteal /ˌəʊ.vɚˌɪŋˈɛ.əl/ ə>ɛ
+  readStressedOpening                      12 0.06%   e.g. 2607407 exterled /ˈɛk.stɚld/ ɪ>ɛ ; 2610863 ectiont /ˈɛk.ʃənt/ ɪ>ɛ
+  repairNucleusRime                        10 0.05%   e.g. 2604128 hoberudos /ˌhɑ.bɪˈrʌ.dus/ ɚ>ɪ ; 2604662 puracking /ˈpʰʌˌræk.ɪŋ/ ɚ>ʌ
+  readUnstressedEnding                      8 0.04%   e.g. 2607340 serndics /ˈsɚn.dɪks/ i:>ɪ ; 2613554 statoltic /ˈstæˌtəʊl.tʰɪk/ i:>ɪ
+  respellUnstressedEnding                   6 0.03%   e.g. 2611632 vispex /ˈvɪ.spɪks/ ɚ>ɛ ; 2616350 mousex /ˈmaʊ.zɪks/ ɚ>ɛ
+  alternateMedialOnset                      5 0.03%   e.g. 2607248 sunction /ˈsʌŋk.ʃən/ s>ʃ ; 2610993 nanction /ˈnæŋk.ʃən/ s>ʃ
+  repairHAfterBackVowel                     2 0.01%   e.g. 2606496 buantireadvy /ˌbʌˈɑn.tʰaɪˌri:d.vi:/ h> ; 2621529 tonsthuibing /tʰənsˈtʃʊ.aɪb.ɪŋ/ h>
+
+repairStressedNuclei replacements (top 25):
+  ə>ɛ 38 | ə>ɪ 37 | ə>ɚ 34 | ə>eɪ 25 | ə>i: 22 | ə>ʌ 22 | ə>u 19 | ə>ɑ 19 | ə>ɔ 18 | ə>aɪ 16 | ə>əʊ 15 | ə>aʊ 14 | ə>æ 11 | ə>ʊ 4 | ə>ɜ 2 | ə>ɔɪ 1
+  by replacement vowel: ɛ 38 | ɪ 37 | ɚ 34 | eɪ 25 | i: 22 | ʌ 22 | u 19 | ɑ 19 | ɔ 18 | aɪ 16 | əʊ 15 | aʊ 14 | æ 11 | ʊ 4 | ɜ 2 | ɔɪ 1
+
+words per structural event:
+  morphHiatusDecision                     690 3.45%
+  onsetNeighborRedraw                     548 2.74%
+  sspBoundaryDrop                         364 1.82%
+  vowelHiatusFallback                     179 0.90%
+  junctionBoundaryDrop                    126 0.63%
+  boundaryDrop                             56 0.28%
+  risingCodaBoundaryDrop                   13 0.07%
+inserted bridges: vowelHiatusFallback:h 179

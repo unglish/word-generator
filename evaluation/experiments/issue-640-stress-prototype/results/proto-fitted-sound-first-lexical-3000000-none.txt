@@ -1,0 +1,207 @@
+# sound-first / lexical / treatment none — 50000 sample roots (seeds 3000000..3049999) vs 20848 dictionary roots
+
+## Shape
+syllables 1/2/3/4/5+  D 16.99 / 36.37 / 25.62 / 14.18 / 6.84   G 21.40 / 53.11 / 17.25 / 6.01 / 2.22
+mean syllables D 2.592 G 2.150 | mean phones D 6.571 G 5.749 | vowel-initial D 18.99% G 16.58%
+secondary stresses per root D 0.371 G 0.289 | stressed syllables per root D 1.382 G 1.293 | roots with no primary D 0.04% G 0.00%
+
+## Stress patterns by syllable count (P primary, S secondary, U unstressed)
+n=2  TV 6.70% (floor 0.43%)  (D 7583 roots, G 26557)
+   PU D56.07 G53.48 | PS D25.40 G22.08 | UP D15.39 G21.67 | SP D1.79 G2.21 | PP D1.31 G0.55 | SU D0.03 G0.00 | UU D0.01 G0.00
+n=3  TV 9.83% (floor 1.24%)  (D 5341 roots, G 8626)
+   PUU D29.55 G26.27 | PUS D23.63 G28.37 | UPU D28.12 G24.73 | PSU D7.98 G6.70 | SUP D3.67 G6.46 | SPU D3.91 G3.14 | UPS D1.01 G1.99 | UUP D0.32 G1.15
+n=4  TV 17.19% (floor 1.98%)  (D 2957 roots, G 3007)
+   UPUU D31.48 G16.86 | SUPU D29.42 G29.23 | PUSU D14.24 G14.37 | UPUS D7.00 G11.47 | SPUU D4.40 G3.29 | PUUU D4.29 G4.29 | PUUS D1.08 G3.86 | SPUS D1.35 G3.29
+
+## Vowel given stress level
+P  TV 3.90% (floor 0.54%)  (D 21064 syllables, G 50199)  biggest gaps: i: D5.93 G7.85 | ɚ D3.47 G4.74 | ɛ D14.67 G13.62 | ɑ D10.91 G10.13 | u D5.07 G4.36 | eɪ D9.02 G8.35 | aɪ D5.19 G5.54 | æ D12.50 G12.20 | ɪ D13.07 G13.32 | ɔ D5.58 G5.41
+S  TV 13.68% (floor 1.08%)  (D 7745 syllables, G 14436)  biggest gaps: i: D6.22 G15.23 | ɪ D14.73 G10.38 | əʊ D6.66 G9.02 | ɚ D2.30 G0.00 | ɛ D12.01 G9.93 | eɪ D11.52 G13.27 | æ D10.69 G9.04 | ɑ D8.93 G7.38 | u D3.52 G2.99 | ʊ D1.42 G0.91
+U  TV 6.07% (floor 0.52%)  (D 25224 syllables, G 42882)  biggest gaps: ə D48.74 G53.53 | i: D13.57 G10.30 | ɚ D12.74 G13.58 | u D1.26 G0.52 | əʊ D2.46 G1.76 | æ D1.25 G0.72 | ɑ D1.13 G0.70 | ɪ D15.60 G16.02 | ɛ D1.30 G1.02 | ɔ D0.49 G0.41
+unstressed syllables with /ə ɪ ɚ/: D 77.09%  G 83.13%
+stressed (P or S) syllables with /ə/: D 0.01%  G 0.00%
+
+## Share of each vowel's syllables that are unstressed
+ə D99.98 G100.00 | ɪ D50.27 G45.64 | i: D66.41 G41.83 | ɛ D7.56 G5.03 | ɚ D77.95 G71.01 | æ D8.34 G3.98 | ɑ D8.67 G4.64 | eɪ D3.09 G2.52 | aɪ D10.37 G7.93 | əʊ D28.76 G16.86 | ɔ D7.11 G4.81 | ʌ D0.00 G0.00 | u D19.12 G7.88 | aʊ D2.60 G1.16 | ʊ D8.91 G7.48 | ɔɪ D7.18 G5.01 | ɜ D0.00 G6.06
+
+## Unstressed syllables whose vowel is not /ə ɪ ɚ/, by position and closure (share of that context's unstressed syllables; and per 100 roots)
+initial/open    share D 23.93% G 16.90%   per 100 roots D 3.59 G 2.40
+initial/closed  share D 46.08% G 24.89%   per 100 roots D 2.85 G 1.24
+medial/open     share D 17.97% G 19.34%   per 100 roots D 7.02 G 3.76
+medial/closed   share D 9.60% G 8.54%   per 100 roots D 0.31 G 0.16
+final/open      share D 58.61% G 41.82%   per 100 roots D 12.01 G 5.26
+final/closed    share D 5.27% G 5.03%   per 100 roots D 1.95 G 1.64
+all contexts: per 100 roots D 27.72 G 14.47
+
+## Rime (vowel + coda) and coda length by position and stress: total variation from the dictionary
+mono/stressed      rime TV 27.49% (floor 7.32%)  coda-length TV 2.40%  open D 9.20% G 7.16%  (D 3542, G 10700 syllables)
+initial/stressed   rime TV 16.51% (floor 2.50%)  coda-length TV 8.73%  open D 60.21% G 68.94%  (D 12891, G 29710 syllables)
+initial/unstressed rime TV 14.40% (floor 2.48%)  coda-length TV 3.22%  open D 70.80% G 74.03%  (D 4415, G 9590 syllables)
+medial/stressed    rime TV 16.34% (floor 2.90%)  coda-length TV 5.33%  open D 78.61% G 83.94%  (D 7069, G 7552 syllables)
+medial/unstressed  rime TV 5.06% (floor 1.26%)  coda-length TV 1.43%  open D 92.43% G 91.21%  (D 8810, G 10665 syllables)
+final/stressed     rime TV 32.01% (floor 4.86%)  coda-length TV 9.43%  open D 12.98% G 22.41%  (D 5307, G 16673 syllables)
+final/unstressed   rime TV 23.63% (floor 1.85%)  coda-length TV 7.80%  open D 35.60% G 27.80%  (D 11999, G 22627 syllables)
+
+## Roots holding a boundary-crossing PAIR of sounds (or edge + sound) that no other dictionary root has
+  all roots: stress-only D 0.51% G 0.67%  segmental D 0.50% G 0.60%  (D 20848, G 50000)
+  1 syllables: stress-only D 0.08% G 0.00%  segmental D 0.23% G 0.07%  (D 3542, G 10700)
+  2 syllables: stress-only D 0.50% G 0.44%  segmental D 0.78% G 0.39%  (D 7583, G 26557)
+  3 syllables: stress-only D 0.73% G 1.21%  segmental D 0.49% G 0.73%  (D 5341, G 8626)
+  4+ syllables: stress-only D 0.62% G 2.72%  segmental D 0.25% G 3.06%  (D 4382, G 4117)
+top segmental novel pairs in G (stress ignored):
+     ʌ ə ×55 (oiseep /ˈʌ.əˌsi:p/)
+     ɛ h ×38 (evagehalic /ˌɛ.vəˈdʒɛ.hə.lɪk/)
+     ɜ # ×30 (chinhement /tʃɪnˈhɜ.mənt/)
+     ʌ eɪ ×27 (uake /ˈʌˌeɪk/)
+     æ h ×27 (evahasing /əˈvæˌheɪs.ɪŋ/)
+     ʌ i: ×20 (oield /ˈʌˌi:ld/)
+     ʌ ɑ ×17 (uatherty /ˌʌˈɑ.ðɚˌtʰaɪ/)
+     ʌ ɪ ×16 (uist /ˈʌ.ɪst/)
+     ʌ ɚ ×13 (enuershim /ɪˈnʌ.ɚ.ʃɪm/)
+     aɪ h ×12 (alayher /əˈlaɪ.hɚ/)
+     ʌ æ ×8 (oaggy /ˈʌˌæ.gi:/)
+     ʌ ɛ ×8 (uest /ˈʌˌɛst/)
+     r ɜ ×7 (stere /strɜ/)
+     ʌ əʊ ×5 (whencuoded /wɛnˈkʰʌ.əʊd.ɪd/)
+     ʌ u ×4 (uoup /ˈʌˌup/)
+     t ɜ ×4 (pritte /ˈpʰrɪˌtʰɜ/)
+     k ɜ ×3 (syche /səˈkʰɜ/)
+     l ɜ ×3 (ville /ˈvaɪ.lɜ/)
+     ʊ b ×3 (subined /ˈsʊ.bənd/)
+     ʊ eɪ ×2 (fenuacia /ˌfɛn.jʊˈeɪ.ʃə/)
+     d ɜ ×2 (deely /ˈdɜ.li:/)
+     f ɜ ×2 (tunicaverfe /ˌtʰu.nəˈkʰeɪ.vɚ.fɜ/)
+     ʌ ɔ ×2 (aordercon /ˌʌˈɔr.dɚˌkʰɑn/)
+     b ɜ ×2 (phibeing /fəˈbɜ.ɪŋ/)
+     ə ð ×2 (cuthermicine /kʰəˈðɚ.məˌsaɪn/)
+     s ɜ ×2 (conce /kʰənˈsɜ/)
+     m ɜ ×2 (meelam /ˈmɜ.ləm/)
+     h ɜ ×1 (chinhement /tʃɪnˈhɜ.mənt/)
+     ʒ əʊ ×1 (paziondal /ˌpʰeɪʒˈəʊnd.əl/)
+     ʌ aɪ ×1 (inauruight /ˌɪˌnɔˈrʌˌaɪt/)
+     w ɜ ×1 (swe /swɜ/)
+     ʊ ə ×1 (buaheint /ˈbʊ.əˌheɪnt/)
+     ʃ ɔɪ ×1 (dishoy /dɪˈʃɔɪ/)
+     ʒ ɪ ×1 (suegyive /ˌsuʒˈɪ.ɪv/)
+     ʊ i: ×1 (atassueelish /ˌæ.tʰəˈʃʊ.i:.lɪʃ/)
+     ʊ ɚ ×1 (shoolburgoess /ˌʃulˌbʊ.ɚˈgəʊs/)
+     z ɜ ×1 (theseing /θi:ˈzɜ.ɪŋ/)
+     ɛ w ×1 (kewage /ˈkʰɛ.wədʒ/)
+     æ w ×1 (kauent /ˈkʰæ.wənt/)
+     ʃ ɜ ×1 (ponstonteesheable /ˈpʰɑn.stən.ti:ˌʃɜ.ə.bəl/)
+top stress-only novel pairs in G:
+     i: ʃ ×37 (strescifable /stri:ˈʃi:f.ə.bəl/)
+     ˈɪ h ×37 (slehatter /ˈslɪˌhæt.ɚ/)
+     i: tʃ ×27 (ragnentriching /rægˈnɛn.tʰri:tʃ.ɪŋ/)
+     j i: ×18 (allignaer /ˈæˌli:n.ji:.ɚ/)
+     u ʃ ×14 (smatutial /ˈsmæ.tʃu.ʃəl/)
+     ˈɪ w ×10 (feweed /ˈfɪˌwi:d/)
+     ˈɚ h ×10 (cerhutz /ˈsɚˌhʊts/)
+     eɪ ʃ ×9 (remolonatients /ˌrɪ.məˈlɑ.neɪ.ʃənts/)
+     ɚ ʒ ×8 (onfurgy /ˈɑn.fɚʒ.i:/)
+     s ɔ ×7 (sorecockal /sɔrˈkʰɑk.əl/)
+     ˈɚ w ×6 (whirwead /ˈwɚˌwɛd/)
+     θ aɪ ×6 (theifly /θaɪˈflaɪ/)
+     h eɪ ×6 (ehamesatiots /ˌɪ.heɪmˈseɪ.ʃəts/)
+     ɛ dʒ ×6 (sinvedge /ˈsɪn.vɪdʒ/)
+     ɪ ʒ ×6 (spennissiah /ˈspɛ.nɪʒ.ə/)
+     p u ×5 (strappumive /ˌstræˈpʰum.ɪv/)
+     ɔ # ×5 (moklatiamawing /ˌməʊˈkʰleɪ.ʃə.mɔ.ɪŋ/)
+     dʒ əʊ ×5 (mangeoseards /ˈmeɪn.dʒəʊ.sɚdz/)
+     eɪ v ×5 (adminnaive /ˈæd.mɪ.neɪv/)
+     ˈʊ p ×5 (buper /ˈbʊ.pɚ/)
+     u v ×4 (viduvers /ˈvɪ.dʒu.vɚz/)
+     ɛ b ×4 (mandebrenist /ˌmæn.dɪˈbri:n.jəst/)
+     ɛ ʒ ×4 (feasurtz /fɛʒˈɚts/)
+     ʃ ɛ ×4 (shengak /ʃɪnˈgeɪk/)
+     w əʊ ×3 (wolirinate /wəʊˈlɪ.rəˌneɪt/)
+     u θ ×3 (kaduthicyclish /ˌkæ.dʒu.θi:ˈsaɪ.klɪʃ/)
+     θ u ×3 (menthucee /ˈmɛn.θuˌsi:/)
+     ɔ d ×3 (trendegionanod /ˌtʰrɛnˈdi:.dʒə.nə.nɔd/)
+     ŋ ˈi: ×3 (esingies /ˈɪ.sɪŋˌi:z/)
+     b ɔɪ ×3 (disgusboids /ˌdɪsˈgʌs.bɔɪdz/)
+     ʊ t ×3 (winsoonfootity /ˌwɪnˈsun.fʊˌtʰɪ.ti:/)
+     æ dʒ ×3 (majudeplore /mæˈdʒu.dəˌpʰlɔr/)
+     g aɪ ×3 (guideak /gaɪˈdi:k/)
+     ˈɚ j ×2 (heria /ˈɚ.jə/)
+     ŋ əʊ ×2 (tangos /ˈtʰæŋ.əʊz/)
+     dʒ æ ×2 (unjabeaner /ˌʌn.dʒəˈbi:n.ɚ/)
+     æ v ×2 (caverive /kʰəvˈrɪv/)
+     u j ×2 (enujodly /ˈɪ.nuˌjɑd.li:/)
+     l aʊ ×2 (lounlobe /laʊnˈləʊb/)
+     æ tʃ ×2 (ecatullshic /i:.kʰæˈtʃʊl.ʃɪk/)
+
+## Roots holding a boundary-crossing sequence found in fewer than 1 other dictionary roots
+(segmental: novel even with stress ignored; stress-only: every sound sequence is attested, but not with that stress)
+none         D (leave-one-out) 80.64%   G 72.25%
+stress-only  D (leave-one-out) 5.61%   G 11.27%
+segmental    D (leave-one-out) 13.76%   G 16.48%
+  1 syllables: stress-only D 1.16% G 1.36%  segmental D 8.36% G 9.99%  (D 3542, G 10700)
+  2 syllables: stress-only D 5.88% G 11.35%  segmental D 19.52% G 15.25%  (D 7583, G 26557)
+  3 syllables: stress-only D 6.61% G 17.89%  segmental D 12.79% G 20.87%  (D 5341, G 8626)
+  4+ syllables: stress-only D 7.51% G 22.69%  segmental D 9.33% G 32.09%  (D 4382, G 4117)
+stress-only roots by what the novel sequence holds (a root can count in several): unstressed-full-vowel 4.12% of G roots | stressed-vowel 5.01% of G roots | reduced-vowel-or-none 2.71% of G roots
+   same for D: unstressed-full-vowel 3.04% of D roots | stressed-vowel 2.26% of D roots | reduced-vowel-or-none 0.45% of D roots
+top stress-only novel sequences in G:
+     # ˈɪ k ×140 (ecaday /ˌɪ.kəˈdeɪ/)
+     ɚ dʒ # ×69 (fuckorged /ˈfʌ.kɚdʒd/)
+     ɚ l d ×65 (reverleded /ˈrɛ.vɚld.əd/)
+     ɚ l # ×51 (orterel /ˈɔr.tɚl/)
+     ɚ v # ×46 (elieverves /ˈɪˌli:.vɚvz/)
+     i: l d ×40 (todylding /ˈtʰɑ.di:ld.ɪŋ/)
+     i: k # ×39 (jamic /ˈdʒʌ.mi:k/)
+     # ˈɪ v ×37 (eeve /ɪv/)
+     # ˈɪ p ×34 (eploidersts /ˌɪˈpʰlɔɪ.dɚsts/)
+     # ɪ z ×33 (isatemola /əˈzeɪ.tʰəˌməʊ.lə/)
+     l ɪ v ×30 (pliva /pʰləˈvɑ/)
+     v ɚ d ×29 (leverding /ˈlɛ.vɚd.ɪŋ/)
+     s ɪ ʃ ×28 (gesicients /ˈdʒɛ.sɪ.ʃənts/)
+     ɚ k s ×27 (insitandiscercs /ˌɪnˌsɪ.tənˈdɪ.sɚks/)
+     i: t ə ×26 (ommifurteetah /ˌɑˈmɪ.fɚ.tʰi:.tə/)
+     ˈʌ n ˈi: ×24 (gunelia /ˌgʌˈni:l.jə/)
+     k ɚ s ×24 (reckersodden /ˌrɛ.kʰɚˈsɑ.dən/)
+     b ˈæ m ×23 (bamness /ˈbæm.nəs/)
+     i: d ˈi: ×23 (reedeed /ri:ˈdi:d/)
+     i: p # ×22 (palleemliped /pʰəˈli:m.li:pt/)
+     ɔ r ˈi: ×22 (quignakwareap /ˌkwɪgˈneɪ.kwɔˌri:p/)
+     ˈɛ n ˈi: ×21 (jenneals /ˈdʒɛˌni:lz/)
+     l ɪ r ×21 (omplere /ˈɑm.pʰlɪr/)
+     ˈɚ z # ×21 (upturses /əpˈtɚz.ɪz/)
+     # ˈɪ dʒ ×21 (ejaccorus /ˌɪ.dʒəˈkʰɔ.rəs/)
+top segmental novel sequences in G (stress ignored):
+     p r ʌ ×62 (pruts /pʰrʌts/)
+     r ʌ l ×59 (effrulliledge /ɪˌfrʌ.ləˈlɛdʒ/)
+     ʌ ə ×55 (oiseep /ˈʌ.əˌsi:p/)
+     f aɪ z ×53 (trolophisorge /ˌtʰrɑ.ləˈfaɪ.zɚdʒ/)
+     h ɑ n ×51 (honces /ˈhɑns.ɪz/)
+     l ɚ s ×50 (allursed /əˈlɚst/)
+     t ɔ # ×50 (cainstawed /ˈkʰeɪnˌstɔd/)
+     w ʊ r ×50 (rosewoorit /ˈrəʊzˌwʊ.rət/)
+     h ə n ×43 (acherhins /ˈæ.tʃɚ.hənz/)
+     l æ l ×42 (lallicking /ˈlæ.lɪk.ɪŋ/)
+     ə h eɪ ×39 (annohay /ˈæ.nəˌheɪ/)
+     w ɛ k ×38 (outsqueck /ˈaʊtˌskwɛk/)
+     ɛ h ×38 (evagehalic /ˌɛ.vəˈdʒɛ.hə.lɪk/)
+     ɛ h ə ×38 (evagehalic /ˌɛ.vəˈdʒɛ.hə.lɪk/)
+     ʃ ə d ×37 (laciaded /ˈleɪ.ʃəd.ɪd/)
+     f ɪ v ×35 (temifives /ˈtʰɛˌmi:.fɪvz/)
+     # ɪ h ×35 (ehearbing /ɪˈhɑrb.ɪŋ/)
+     m ɪ p ×34 (mummiped /ˈmʌ.məpt/)
+     f ɔ t ×34 (fautormer /ˈfɔ.tɚm.ɚ/)
+     m ɪ v ×31 (amevilette /əˌmɪˈvaɪ.lət/)
+     f ɪ m ×30 (fimplas /ˈfɪm.pʰləz/)
+     ɜ # ×30 (chinhement /tʃɪnˈhɜ.mənt/)
+     z ə s ×30 (rerecresises /ˌrɪ.ri:ˈkʰrɪ.zəs.ɪz/)
+     k æ g ×30 (khagmintive /ˌkʰægˈmɪnt.ɪv/)
+     # ɛ z ×29 (esled /ˈɛ.zəld/)
+
+## Roots holding a boundary-crossing sequence found in fewer than 3 other dictionary roots
+(segmental: novel even with stress ignored; stress-only: every sound sequence is attested, but not with that stress)
+none         D (leave-one-out) 57.95%   G 50.11%
+stress-only  D (leave-one-out) 8.28%   G 12.79%
+segmental    D (leave-one-out) 33.77%   G 37.10%
+  1 syllables: stress-only D 2.77% G 3.04%  segmental D 24.62% G 23.04%  (D 3542, G 10700)
+  2 syllables: stress-only D 7.56% G 14.23%  segmental D 41.25% G 36.35%  (D 7583, G 26557)
+  3 syllables: stress-only D 10.04% G 18.00%  segmental D 34.51% G 45.98%  (D 5341, G 8626)
+  4+ syllables: stress-only D 11.84% G 17.88%  segmental D 27.34% G 59.90%  (D 4382, G 4117)
+stress-only roots by what the novel sequence holds (a root can count in several): unstressed-full-vowel 3.46% of G roots | stressed-vowel 7.21% of G roots | reduced-vowel-or-none 3.11% of G roots
+   same for D: unstressed-full-vowel 3.65% of D roots | stressed-vowel 3.95% of D roots | reduced-vowel-or-none 1.11% of D roots

@@ -1,0 +1,32 @@
+# 20000 words, seeds 2604000..2623999 (selected attempt's trace)
+words with any recorded repair: 2669 (13.35%)
+repairStressedNuclei fired: monosyllabic roots 1/4395 (0.02%), longer roots 0/15605 (0.00%)
+
+words per repair rule:
+  alternateUnstressedRootNucleus         1416 7.08%   e.g. 2604002 rextub /ˈrɪk.stəb/ ɚ>ə ; 2604006 learald /ˈlɛ.rəld/ i:>ə
+  repairNucleusWordPositions              588 2.94%   e.g. 2604028 horrow /ˈhɔ.rəʊ/ æ>əʊ ; 2604033 gellseeing /ˈgɛlˌsi:.ɪŋ/ ɪ>i:
+  clearBannedSecondaryStress              365 1.82%   e.g. 2604008 comerst /ˈkʰʌ.mɚst/ ˌ> ; 2604074 quacia /ˈkʰweɪ.ʃə/ ˌ>
+  repairClusters                          205 1.02%   e.g. 2604022 nehatersing /ˈnɪ.hə.tʰɚs.ɪŋ/ p|h>|h ; 2604052 aureachecogan /ˌɔˈri:.tʃə.kʰə.gən/ k|tʃ>|tʃ
+  repairAffixBoundaryNucleus              203 1.01%   e.g. 2604282 insmackier /ˌɪnˈsmæ.ki:.ɚ/ ə>i: ; 2604489 rerucierer /ˌrɪˈru.ʃɚ.ɚ/ ə>ɚ
+  repairFinalStressedNuclei                87 0.43%   e.g. 2604406 lomernthive /ˌləʊˈmɚnθ.ɪv/ ə>ɚ ; 2604930 overaveawal /ˌəʊ.vɚˌæˈvɑ.əl/ ə>ɑ
+  repairNucleusRime                        12 0.06%   e.g. 2604662 purooting /pʰʌˈrut.ɪŋ/ ɚ>ʌ ; 2605730 farofle /fəˈrəʊ.fəl/ ɚ>ə
+  readStressedOpening                       8 0.04%   e.g. 2605424 eclous /ˈɛ.kləs/ ɪ>ɛ ; 2607407 exterled /ˈɛk.stɚld/ ɪ>ɛ
+  alternateMedialOnset                      8 0.04%   e.g. 2605681 holyncta /ˈhɑ.lɪŋk.tʰə/ s>t ; 2611472 dincta /ˈdɪŋk.tʰə/ s>t
+  readUnstressedEnding                      6 0.03%   e.g. 2604702 geckamstric /ˈgɛ.kʰəm.strɪk/ i:>ɪ ; 2606367 hinfehic /hənˈfɛ.hɪk/ i:>ɪ
+  respellUnstressedEnding                   5 0.03%   e.g. 2609104 anguex /ˈæn.gɛks/ ɚ>ɛ ; 2610662 aligendex /əˈlɪg.jən.dɛks/ ɚ>ɛ
+  repairStressedNuclei                      1 0.01%   e.g. 2613415 fillful /ˈfɪl.fəl/ ə>ɪ
+  repairHAfterBackVowel                     1 0.01%   e.g. 2618220 uended /ˌʌˈɛnd.əd/ h>
+
+repairStressedNuclei replacements (top 25):
+  ə>ɪ 1
+  by replacement vowel: ɪ 1
+
+words per structural event:
+  morphHiatusDecision                     690 3.45%
+  onsetNeighborRedraw                     588 2.94%
+  sspBoundaryDrop                         401 2.00%
+  vowelHiatusFallback                     164 0.82%
+  junctionBoundaryDrop                    115 0.57%
+  boundaryDrop                             68 0.34%
+  risingCodaBoundaryDrop                   17 0.09%
+inserted bridges: vowelHiatusFallback:h 165

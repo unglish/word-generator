@@ -165,9 +165,13 @@ export function otEvaluate(
   config: OTStressConfig,
   rand: RNG,
   analysis: readonly SyllableWeightAnalysis[] = analyzeWordWeight(syllables),
+  banned?: ReadonlySet<string>,
 ): number {
   const n = syllables.length;
   if (n <= 1) return 0;
+  // PROTOTYPE: a syllable whose vowel cannot bear stress is not a candidate while another syllable can.
+  const skipBanned = !!banned?.size && (process.env.PROTO_VARIANT ?? "skip") === "skip"
+    && syllables.some((s) => !banned.has(s.nucleus[0]?.sound ?? ""));
 
   const noise = config.noise ?? 0;
 
@@ -190,6 +194,7 @@ export function otEvaluate(
   for (let i = 0; i < n; i++) {
     let score = 0;
     const nucleus = syllables[i].nucleus[0]?.sound;
+    if (skipBanned && banned!.has(nucleus ?? "")) continue;
     for (const { constraint, perturbedWeight, nucleusWeightAdjustments } of resolved) {
       const adjustment = nucleus === undefined ? undefined : nucleusWeightAdjustments?.[nucleus];
       const weight = typeof adjustment === "number" ? perturbedWeight + adjustment : perturbedWeight;

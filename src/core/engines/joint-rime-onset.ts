@@ -36,6 +36,9 @@ import {
   type FittedRules,
 } from "./fitted-common.js";
 import { createClusterSampler } from "./fitted-sampling.js";
+import {
+  drawPlannedPattern, protoCounters, protoPosition, protoVariant, setPlannedPattern, type ProtoLevel,
+} from "../proto-stress.js";
 
 export const JOINT_RIME_ONSET_ENGINE_ID = "joint-rime-onset";
 
@@ -133,6 +136,15 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
         const selectRand = input.streams("select_segments");
         const rootRepetition = rules.rootRepetition;
         const syllables: Syllable[] = new Array(plans.length);
+        // PROTOTYPE variant "planned": the stress pattern is drawn with the shape, before any sound.
+        const pattern = protoVariant() === "planned" && plans.length > 1
+          ? drawPlannedPattern(
+            plans.map(plan => (plan as SyllableShapePlan).codaLength > 0),
+            input.streams("assign_stress"),
+          )
+          : undefined;
+        setPlannedPattern(pattern);
+        if (pattern) protoCounters.planned++;
         for (let i = 0; i < plans.length; i++) {
           const plan = plans[i] as SyllableShapePlan;
           const pos = fittedPosition(i, plans.length);
@@ -146,7 +158,11 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
           const repeated = tripleNucleusPenalty({
             syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition,
           });
-          const nucleus = sampleNucleus(pos, onset, selectRand, repeated);
+          const nucleus = sampleNucleus(pos, onset, selectRand, repeated, pattern ? {
+            level: pattern[i] as ProtoLevel,
+            position: protoPosition(i, plans.length),
+            closed: plan.codaLength > 0,
+          } : undefined);
           if (nucleus.length === 0) {
             throw new Error("joint-rime-onset: empty nucleus");
           }
