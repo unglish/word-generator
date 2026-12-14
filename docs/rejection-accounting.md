@@ -39,6 +39,11 @@ letter after selection through medial-onset doubling. The audit reconciles its
 final spelling with the selected length using the edits in `trace.baseSpelling`.
 When the selected root needed a letter-length schedule to qualify,
 `selection.scheduledRelaxedAfter` records its zero-based opening index.
+When a [selected vowel replay](stage-random-streams.md#replaying-a-selected-vowel)
+shortens a root, the collector counts the accepted attempt once at its revised
+length. It retains the original length of each rejected proposal, even when
+that length matches the winner. The selected score and retry count stay fixed.
+
 These bins include both rejected and selected candidates. They allow comparison of
 proposal and output distributions without retaining rejected words or their large
 traces.

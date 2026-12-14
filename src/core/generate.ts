@@ -14,6 +14,7 @@ import {
   LanguageConfig,
   type StressedRootOpening,
   type UnstressedRootEnding,
+  type UnstressedRootRespelling,
   validateConfig,
   resolveLetterLengthRelaxedAfter,
   resolveRootReadings,
@@ -41,7 +42,7 @@ import {
   type NucleusRepairPolicy,
 } from "./nucleus-repair.js";
 import { RejectionTraceCollector } from "./rejection-trace.js";
-import { matchesEnding, matchesOpening, sameWordExceptVowel, tryEnding, tryOpening } from "./selected-ending.js";
+import { matchesEnding, matchesOpening, preservesOtherSoundsAndLetters, sourceEnding, tryEnding, tryOpening } from "./selected-ending.js";
 import { chooseRootAttempt } from "./root-attempt-search.js";
 import { assertRootRimeCompatibility } from "./rime-compatibility.js";
 import {
@@ -101,6 +102,7 @@ interface GeneratorRuntime extends PhonotacticTables {
   nucleusRepair: NucleusRepairPolicy;
   stressedRootOpening?: StressedRootOpening;
   unstressedRootEnding?: UnstressedRootEnding;
+  unstressedRootRespelling?: UnstressedRootRespelling;
   onsetPrependerSet?: Set<string>;
   rootLengthPolicy: RootLengthPolicy;
   rootEdgePolicy: RootEdgePolicy;
@@ -320,6 +322,8 @@ function selectedReading(rt: GeneratorRuntime, spelled: SpelledRoot, affixes?: N
     && baseSpelling.surface().endsWith(ending.letters)) return ending;
   if (!affixes && opening && matchesOpening(root, opening)
     && baseSpelling.surface().startsWith(opening.letter)) return opening;
+  const respelling = rt.unstressedRootRespelling;
+  if (respelling && matchesEnding(root, respelling) && sourceEnding(baseSpelling, respelling)) return respelling;
   return undefined;
 }
 
@@ -652,13 +656,23 @@ function generateOneWord(
     : tryEnding(alternate, rt.nucleusRepair, rule);
   if (!applied) return original;
   const candidate = spell(alternate);
-  const lengths = selection.selected.lengths;
-  if (candidate.lengths.letters !== lengths.letters || candidate.lengths.phonemes !== lengths.phonemes
+  const { lengths, score } = selection.selected;
+  const shortening = "replacement" in rule ? rule.spellings[0].length - rule.replacement.length : 0;
+  if (candidate.lengths.letters !== lengths.letters - shortening || candidate.lengths.phonemes !== lengths.phonemes
     || candidate.lengths.syllables !== lengths.syllables) return original;
 
+  let replayEvidence = evidence;
+  if (shortening) {
+    const assessment = assessAttempt(candidate.score, winner, ROOT_ATTEMPT_CRITERIA, candidate.relaxedAfter);
+    if (candidate.score.letterPenalty !== score.letterPenalty || candidate.score.total !== score.total
+      || candidate.score.phonemeDistance !== score.phonemeDistance || assessment.acceptedBy !== selection.acceptedBy
+      || assessment.scheduledRelaxedAfter !== selection.scheduledRelaxedAfter) return original;
+    replayEvidence = rejectionTrace?.finish({ ...selection, selected: candidate });
+  }
   const replay = candidate.value.spelled;
-  const revised = finishWord(rt, selectAttempt(alternate, replay), wordStreams.key, evidence);
-  return sameWordExceptVowel(original, revised, spelled.baseSpelling, replay.baseSpelling, rule) ? revised : original;
+  const revised = finishWord(rt, selectAttempt(alternate, replay), wordStreams.key, replayEvidence);
+  return preservesOtherSoundsAndLetters(original, revised, spelled.baseSpelling, replay.baseSpelling, rule)
+    ? revised : original;
 }
 
 /**

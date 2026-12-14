@@ -367,6 +367,12 @@ export const englishConfig: LanguageConfig = {
 
   pronunciation: {
     stressedRootOpening: { letter: "e", following: "k", source: "ɪ", target: "ɛ" },
+    unstressedRootRespelling: {
+      source: "ɚ", target: "ɛ", reducedTarget: "ɪ", coda: ["k", "s"],
+      spellings: ["arcs", "arks", "ercs", "erks", "ircs", "irks", "orcs", "orks", "urcs", "urks"],
+      replacement: "ex",
+      protectedEndings: ["works"],
+    },
     unstressedRootEnding: { letters: "ic", coda: "k", source: "i:", target: "ɪ" },
     stress: englishStress,
     aspiration: {
