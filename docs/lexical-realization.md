@@ -98,8 +98,9 @@ full-precision floor exceptions, is kept with the rest of the evidence (see
 With tracing enabled, `applyStress` exposes root stress,
 `repairAffixBoundaryNucleus` (when triggered) exposes any open root-final vowel
 replacement before a suffix, `assembleMorphology` exposes affix stress changes,
-and `repairFinalStressedNuclei` exposes any final lexical nucleus correction. The single `generatePronunciation` stage records
-the full lexical form before realization and the surface form afterward.
+and `repairFinalStressedNuclei` exposes any final lexical nucleus correction.
+The single `generatePronunciation` stage records the full lexical form before
+realization and the surface form afterward.
 Snapshots include stress, reduced nucleus indices, and aspiration coordinates.
 The orthographic trace identifies its `source` as the lexical root and records
 the root's offset in the assembled word. Grapheme-unit indices remain relative
