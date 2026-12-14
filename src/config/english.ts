@@ -366,6 +366,7 @@ export const englishConfig: LanguageConfig = {
   phonemeToSyllableWeights: PHONEME_TO_SYLLABLE_WEIGHTS_LEXICON,
 
   pronunciation: {
+    stressedRootOpening: { letter: "e", following: "k", source: "ɪ", target: "ɛ" },
     unstressedRootEnding: { letters: "ic", coda: "k", source: "i:", target: "ɪ" },
     stress: englishStress,
     aspiration: {

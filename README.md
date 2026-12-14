@@ -206,6 +206,18 @@ English favors weak vowels in unstressed root-edge syllables
 before spelling. The optional `unstressedRootNuclei` policy sets those choices
 at the initial and final edges. See [the stress-conditioned CMU reference](./docs/cmu-root-reference.md#nuclei-by-stress).
 
+In bare two-syllable words, English can read an initial **e** with the
+vowel in *bed* when the original vowel is /ɪ/, carries primary stress and
+comes immediately before /k/. The /k/ can belong to either syllable.
+For example, seed `918050603` produces *ectus* /ˈɛk.təs/. The rule
+also covers **ech-** when the consonant is /k/. It preserves the spelling,
+stress and every other sound.
+
+The optional `pronunciation.stressedRootOpening` rule specifies one initial
+`letter`, the `following` consonant sound and distinct `source` and `target`
+vowels. Omit it to keep the original vowel. It requires an accepted attempt,
+`joint-rime-onset`, `fitted-pair-trigram` and no gap spellings.
+
 English also reads unstressed **-ic** at the end of a polysyllabic root
 with the vowel in *sick* when the change preserves the spelling and every
 other sound. For example, seed `2605229` produces *lavelics* /ˈleɪv.lɪks/.
@@ -217,7 +229,7 @@ spelling's final `letters`, a single `coda` sound and distinct `source` and
 Omit the rule to preserve the original reading. It applies only with
 `joint-rime-onset` and `fitted-pair-trigram` and no gap spellings.
 Fallback roots and suffixes that affect stress keep their original readings.
-See [how the selected attempt is replayed](./docs/stage-random-streams.md#replaying-a-selected-ending).
+See [how the selected attempt is replayed](./docs/stage-random-streams.md#replaying-a-selected-vowel).
 
 English uses `openFinalNucleusReplacements` on `-ed`, `-er`, `-est` and
 `-ery`. When a root ends in an open syllable with /ə/ or /ɑ/, the generator

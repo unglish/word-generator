@@ -1,4 +1,4 @@
-import type { UnstressedRootEnding } from "../config/language.js";
+import type { StressedRootOpening, UnstressedRootEnding } from "../config/language.js";
 import type { Phoneme, Syllable, Word, WordGenerationContext } from "../types.js";
 import type { BaseSpelling } from "./base-spelling.js";
 import { allowedRootVowel, type NucleusRepairPolicy } from "./nucleus-repair.js";
@@ -30,17 +30,43 @@ export function tryEnding(
   return true;
 }
 
+export function matchesOpening(root: readonly Syllable[], rule: StressedRootOpening): boolean {
+  if (root.length !== 2) return false;
+  const [first, second] = root;
+  return first.stress === "ˈ" && !first.onset.length && first.nucleus.length === 1
+    && first.nucleus[0].sound === rule.source
+    && (first.coda[0] ?? second.onset[0])?.sound === rule.following;
+}
+
+export function tryOpening(
+  context: WordGenerationContext,
+  policy: NucleusRepairPolicy,
+  rule: StressedRootOpening,
+): boolean {
+  const root = context.word.syllables;
+  if (!matchesOpening(root, rule) || policy.stress.nucleus.stressedNucleusBan?.includes(rule.target)) return false;
+  const target = allowedRootVowel(policy, root, 0, rule.target);
+  if (!target) return false;
+  traceStage(context.trace, "readStressedOpening", context.word, () => {
+    root[0].nucleus[0] = target;
+    context.trace?.recordRepair("readStressedOpening", rule.source, rule.target, rule.letter);
+  });
+  return true;
+}
+
+type Reading = StressedRootOpening | UnstressedRootEnding;
+
 function samePhones(before: Phoneme[], after: Phoneme[]): boolean {
   return before.length === after.length && before.every((p, i) =>
     p.sound === after[i].sound && p.aspirated === after[i].aspirated,
   );
 }
 
-function onlyEndingChanged(
+function onlyVowelChanged(
   before: Syllable[],
   after: Syllable[],
   index: number,
-  rule: UnstressedRootEnding,
+  rule: Reading,
 ): boolean {
   if (index < 0 || index >= before.length || before.length !== after.length) return false;
   return before.every((syllable, i) => {
@@ -48,18 +74,19 @@ function onlyEndingChanged(
     if (syllable.stress !== revised.stress || !samePhones(syllable.onset, revised.onset)
       || !samePhones(syllable.coda, revised.coda)) return false;
     if (i !== index) return samePhones(syllable.nucleus, revised.nucleus);
-    return !syllable.stress && syllable.nucleus.length === 1 && revised.nucleus.length === 1
+    const stressMatches = "letter" in rule ? syllable.stress === "ˈ" : !syllable.stress;
+    return stressMatches && syllable.nucleus.length === 1 && revised.nucleus.length === 1
       && syllable.nucleus[0].sound === rule.source && revised.nucleus[0].sound === rule.target
       && syllable.nucleus[0].aspirated === revised.nucleus[0].aspirated;
   });
 }
 
-export function sameWordExceptEnding(
+export function sameWordExceptVowel(
   original: Word,
   revised: Word,
   base: BaseSpelling,
   replay: BaseSpelling,
-  rule: UnstressedRootEnding,
+  rule: Reading,
 ): boolean {
   if (original.written.clean !== revised.written.clean || original.written.hyphenated !== revised.written.hyphenated
     || base.surface() !== replay.surface()) return false;
@@ -70,12 +97,16 @@ export function sameWordExceptEnding(
   const before = original.lexical;
   const after = revised.lexical;
   if (!before || !after || before.rootSyllableStart !== after.rootSyllableStart) return false;
-  const last = before.root.length - 1;
-  const at = before.rootSyllableStart + last;
+  const opening = "letter" in rule;
+  const index = opening ? 0 : before.root.length - 1;
+  const at = before.rootSyllableStart + index;
   // Reduction or an affix can introduce a neighboring short vowel after the lexical check.
   const hasTarget = (index: number) => revised.syllables[index]?.nucleus.some(p => p.sound === rule.target);
-  if (hasTarget(at - 1) || hasTarget(at + 1)) return false;
-  return onlyEndingChanged(before.root, after.root, last, rule)
-    && onlyEndingChanged(before.syllables, after.syllables, at, rule)
-    && onlyEndingChanged(original.syllables, revised.syllables, at, rule);
+  if (!opening && (hasTarget(at - 1) || hasTarget(at + 1))) return false;
+  if (opening && (units[0]?.selected !== rule.letter || before.rootSyllableStart !== 0
+    || !original.pronunciation.startsWith("ˈ" + rule.source)
+    || revised.pronunciation !== "ˈ" + rule.target + original.pronunciation.slice(1 + rule.source.length))) return false;
+  return onlyVowelChanged(before.root, after.root, index, rule)
+    && onlyVowelChanged(before.syllables, after.syllables, at, rule)
+    && onlyVowelChanged(original.syllables, revised.syllables, at, rule);
 }
