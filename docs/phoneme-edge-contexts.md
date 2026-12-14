@@ -87,3 +87,26 @@ apply to the sampled sounds.
 English uses these weights to make several nasal–stop and stop–stop pairs
 rarer and favor /ŋ/ before /k/ and /g/ within roots (#499, #540). The weights
 operate during root generation. Affixes are assembled later.
+
+### Medial onset alternations
+
+The English `joint-rime-onset` engine sometimes changes a single /s/ following
+the complete coda /ŋk/. It uses /ʃ/ before /ən/ and /əs/, and /t/ before
+/aɪ/, /ɪv/, /ɚ/, /ɪ/, /ə/ and /əm/. A longer onset such as /st/ stays
+intact. This happens after stress and root vowel repairs, before affix
+assembly. It uses no random draws. A spelling length change can still affect
+which attempt wins.
+
+Each `medialOnsetAlternations` entry names the exact preceding `coda`, a
+single `source` and `target` sound, and a list of `rimes`. A rime contains
+one nucleus sound followed by every sound of the right coda. The first
+matching legal replacement wins. Omit the setting or use an empty list to
+disable the alternations.
+
+The engine checks the target onset, boundary bans and right rime.
+`validateJunction` checks the consonants only. With the English config it
+allows /ŋk.ʃ/ and /ŋk.t/ as completed joins. The initial syllable draws
+still use the ordinary sonority hierarchy for boundary trimming. The
+/k.tʃ/ ban remains in force. With tracing enabled, look for the
+`alternateMedialOnset` stage and repair to compare the original and
+replacement sounds.
