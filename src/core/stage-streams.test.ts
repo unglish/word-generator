@@ -27,10 +27,12 @@ function untraced(word: Word): Omit<Word, "trace"> {
 function alternationConfig(probability: number | undefined): LanguageConfig {
   const policy = englishConfig.unstressedRootNuclei!;
   if (probability === undefined) return { ...englishConfig, unstressedRootNuclei: undefined };
-  const at = (rules: typeof policy.initial) => rules.map(rule => ({ ...rule, probability }));
+  const at = <T extends typeof policy.initial[number]>(rules: readonly T[]) => rules.map(rule => ({ ...rule, probability }));
   return {
     ...englishConfig,
-    unstressedRootNuclei: { ...policy, initial: at(policy.initial), final: at(policy.final) },
+    unstressedRootNuclei: {
+      ...policy, initial: at(policy.initial), final: at(policy.final), finalByCoda: at(policy.finalByCoda ?? []),
+    },
   };
 }
 

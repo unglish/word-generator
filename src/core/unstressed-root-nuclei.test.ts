@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig } from "../index.js";
+import { createGenerator, englishConfig, generateWord, type LanguageConfig } from "../index.js";
 import { findExample } from "../test-support/find-example.js";
 import type { Word } from "../types.js";
 
@@ -65,5 +65,74 @@ describe("unstressed lexical root edges", () => {
         && stage?.before.at(-2)?.nucleus[0] !== "ə";
     }, { property: `unstressed /${source}/ before coda r`, options: { morphology: false }, limit: 2_000, generator });
     expect(alternationStage(word)?.after.at(-1)?.nucleus).toEqual([source]);
+  });
+});
+
+describe("final vowel choice by complete coda", () => {
+  const policy = englishConfig.unstressedRootNuclei!;
+  const control = createGenerator({
+    ...englishConfig, unstressedRootNuclei: { ...policy, finalByCoda: [] },
+  });
+
+  it.each([
+    [67, [], "ə", "i:"],
+    [206, ["v"], "i:", "ɪ"],
+    [523, ["l", "d"], "i:", "ə"],
+    [844, ["n"], "i:", "ə"],
+    [4026, ["s", "t"], "i:", "ɪ"],
+  ] as const)("chooses the lexical vowel before spelling at seed %i", (seed, coda, source, target) => {
+    const word = generateWord({ seed, trace: true });
+    const stage = alternationStage(word)!;
+    const before = stage.before.at(-1)!;
+    expect(before.stress).toBeUndefined();
+    expect(before.coda).toEqual(coda);
+    expect(before.nucleus).toEqual([source]);
+    expect(stage.after.at(-1)).toEqual({ ...before, nucleus: [target] });
+    expect(word.lexical!.root.at(-1)!.nucleus[0].sound).toBe(target);
+    expect(word.trace!.graphemeSelections.filter(unit => unit.position === "nucleus").at(-1)?.phoneme).toBe(target);
+    const plain = { ...word };
+    delete plain.trace;
+    expect(plain).toEqual(generateWord({ seed }));
+  });
+
+  it("protects the unstressed /fi:ld/ rime even with an otherwise certain change", () => {
+    const generator = createGenerator({
+      ...englishConfig,
+      unstressedRootNuclei: {
+        ...policy,
+        finalByCoda: [{ source: "i:", target: "ə", probability: 100, coda: ["l", "d"], preserveAfter: ["f"] }],
+      },
+    });
+    const word = generator.generateWord({ seed: 978056230, trace: true });
+    expect(word.written.clean).toBe("perfield");
+    expect(alternationStage(word)!.after.at(-1)).toMatchObject({ onset: ["f"], nucleus: ["i:"], coda: ["l", "d"] });
+  });
+
+  it("moves unstressed /i:/ toward open finals and away from closed finals", () => {
+    function measure(generator: ReturnType<typeof createGenerator>) {
+      const counts = { open: 0, closed: 0 };
+      for (let seed = 0; seed < 3000; seed++) {
+        const root = generator.generateWord({ seed }).lexical!.root;
+        const last = root.at(-1)!;
+        if (root.length > 1 && !last.stress && last.nucleus[0].sound === "i:") {
+          counts[last.coda.length ? "closed" : "open"]++;
+        }
+      }
+      return counts;
+    }
+    const before = measure(control);
+    const after = measure(createGenerator(englishConfig));
+    expect(after.open).toBeGreaterThan(before.open);
+    expect(after.closed).toBeLessThan(before.closed);
+  });
+
+  it.each([
+    { coda: "v" }, { coda: [""] }, { target: "i:" }, { probability: 101 },
+    { beforeNeutralSuffix: 1 }, { preserveAfter: "f" },
+  ])("rejects malformed final vowel choices %o", change => {
+    const rule = { source: "i:", target: "ɪ", probability: 50, coda: ["v"], ...change };
+    expect(() => createGenerator({
+      ...englishConfig, unstressedRootNuclei: { ...policy, finalByCoda: [rule] },
+    } as LanguageConfig)).toThrow(/finalByCoda/);
   });
 });

@@ -36,6 +36,7 @@ export type {
   UnstressedRootEnding,
   UnstressedRootRespelling,
   UnstressedNucleusAlternation,
+  FinalNucleusAlternation,
   OpenFinalNucleusReplacement,
   PhonemeLengthWeights,
   PhonemeToSyllableWeights,

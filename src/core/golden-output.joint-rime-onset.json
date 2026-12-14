@@ -29,7 +29,7 @@
         {"clean":"redunting","hyphenated":"redunting","pronunciation":"ˌrɪˈdʌnt.ɪŋ"},
         {"clean":"tidermintating","hyphenated":"tidermintating","pronunciation":"ˈtʰɪ.dɚ.mən.teɪt.ɪŋ"},
         {"clean":"grisces","hyphenated":"grisces","pronunciation":"ˈgrɪs.ɪz"},
-        {"clean":"seracil","hyphenated":"se&shy;ra&shy;cil","pronunciation":"ˈsɪ.rə.səl"},
+        {"clean":"serosel","hyphenated":"se&shy;ro&shy;sel","pronunciation":"ˈsɪ.rə.si:l"},
         {"clean":"weekways","hyphenated":"weekways","pronunciation":"ˈwi:.kʰweɪz"},
         {"clean":"outauche","hyphenated":"outauche","pronunciation":"ˈaʊtˌɑʃ"},
         {"clean":"counted","hyphenated":"counted","pronunciation":"ˈkʰaʊnt.əd"},
@@ -46,7 +46,7 @@
         {"clean":"sourfrope","hyphenated":"sour&shy;frope","pronunciation":"ˌsɔrˈfrəʊp"}
       ]
     },
-    {"name":"lexicon, bare","seed":4,"morphology":false,"stageDraws":{"set_constraints":149,"plan_shape":131,"select_segments":244,"assign_stress":335,"post_stress_repair":17,"spell":227,"render_pronunciation":28},
+    {"name":"lexicon, bare","seed":4,"morphology":false,"stageDraws":{"set_constraints":149,"plan_shape":131,"select_segments":244,"assign_stress":335,"post_stress_repair":21,"spell":227,"render_pronunciation":28},
       "words": [
         {"clean":"code","hyphenated":"code","pronunciation":"kʰəʊd"},
         {"clean":"pastob","hyphenated":"pa&shy;stob","pronunciation":"ˈpʰæ.stəʊb"},
@@ -59,7 +59,7 @@
         {"clean":"defreed","hyphenated":"de&shy;freed","pronunciation":"ˈdɪˌfri:d"},
         {"clean":"gerbassevark","hyphenated":"ger&shy;ba&shy;sse&shy;vark","pronunciation":"ˈdʒɚ.bæˌsɛ.vɚk"},
         {"clean":"thracty","hyphenated":"thrac&shy;ty","pronunciation":"ˈθræk.tʰi:"},
-        {"clean":"arra","hyphenated":"a&shy;rra","pronunciation":"ˈæ.rə"},
+        {"clean":"arry","hyphenated":"a&shy;rry","pronunciation":"ˈæ.ri:"},
         {"clean":"udsling","hyphenated":"ud&shy;sling","pronunciation":"ˈʌd.slɪŋ"},
         {"clean":"proop","hyphenated":"proop","pronunciation":"pʰrup"},
         {"clean":"dilfer","hyphenated":"dil&shy;fer","pronunciation":"ˌdɪlˈfɚ"},
@@ -79,7 +79,7 @@
         {"clean":"petacathen","hyphenated":"pe&shy;ta&shy;ca&shy;then","pronunciation":"ˈpʰɛ.tʰə.kæ.ðən"},
         {"clean":"sirplids","hyphenated":"sir&shy;plids","pronunciation":"ˈsaɪr.pʰlədz"},
         {"clean":"squidox","hyphenated":"squi&shy;dox","pronunciation":"skwɪˈdəʊks"},
-        {"clean":"testslock","hyphenated":"test&shy;slock","pronunciation":"ˈtʰɛstˌslɑk"},
+        {"clean":"jumsdron","hyphenated":"jums&shy;dron","pronunciation":"ˈdʒumz.drən"},
         {"clean":"lishit","hyphenated":"li&shy;shit","pronunciation":"lɪˈʃɪt"},
         {"clean":"intreatan","hyphenated":"in&shy;trea&shy;tan","pronunciation":"ɪnˈtʰri:.tən"},
         {"clean":"cring","hyphenated":"cring","pronunciation":"kʰrɪŋ"},

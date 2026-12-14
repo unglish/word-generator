@@ -82,6 +82,12 @@ seeds are) keep word keys distinct, not stage streams apart.
 `repair` (the structural cluster and coda repairs), `score` and
 `attach_morphology` draw nothing and have no stream.
 
+A matching `finalByCoda` rule uses the existing `post_stress_repair` stream.
+The generator makes one probability draw after checking stress, affix
+eligibility, neighboring vowels and sound legality. It never rolls both the
+specific and general final rules for the same vowel. The trace records a
+successful change as `alternateUnstressedRootNucleus`.
+
 Each root attempt's context carries that attempt's streams. Every stage that
 uses the ambient RNG on the context, including the finishing stages of the selected attempt,
 binds its stream with `inStage(context, stage, ...)` in `src/core/generate.ts`

@@ -180,6 +180,15 @@ export const englishRootRepetition: RootRepetitionPolicy = {
 // rates by position: medial syllables already have ample weak vowels.
 export const englishUnstressedRootNuclei: UnstressedRootNuclei = {
   preserveCodaInitials: ["r"],
+  finalByCoda: [
+    { source: "ə", target: "i:", coda: [], probability: 55 },
+    { source: "i:", target: "ə", coda: ["l", "d"], probability: 85, preserveAfter: ["f"] },
+    { source: "i:", target: "ɪ", coda: ["s", "t"], probability: 85, beforeNeutralSuffix: true },
+    ...["n", "l", "m", "s"].map(sound => ({
+      source: "i:", target: "ə", coda: [sound], probability: 85, beforeNeutralSuffix: true,
+    })),
+    { source: "i:", target: "ɪ", coda: ["v"], probability: 85, beforeNeutralSuffix: true },
+  ],
   initial: [
     { source: "ɑ", target: "ə", probability: 57 },
     { source: "ɔ", target: "ə", probability: 50 },
