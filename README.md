@@ -215,6 +215,14 @@ Omit the rule to preserve the original reading. It applies only with
 Fallback roots and suffixes that affect stress keep their original readings.
 See [how the selected attempt is replayed](./docs/stage-random-streams.md#replaying-a-selected-ending).
 
+English uses `openFinalNucleusReplacements` on `-ed`, `-er`, `-est` and
+`-ery`. When a root ends in an open syllable with /ə/ or /ɑ/, the generator
+can choose another vowel before spelling the root. This makes endings such
+as `-ied` and `-ier` more common and reduces `ae` across the suffix boundary.
+The rule changes pronunciation and can change which attempt wins. It leaves
+bare roots and plurals in `-s` alone. Omit this setting on a custom suffix
+to keep the original vowel.
+
 After retuning those tables, run:
 
 ```bash

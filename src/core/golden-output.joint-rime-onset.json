@@ -2,7 +2,7 @@
   "regenerate": "npm run golden:update",
   "wordsPerCase": 40,
   "cases": [
-    {"name":"lexicon, morphology","seed":3,"morphology":true,"stageDraws":{"set_constraints":149,"plan_morphology":65,"plan_shape":143,"select_segments":268,"assign_stress":335,"post_stress_repair":15,"spell":230,"render_pronunciation":22},
+    {"name":"lexicon, morphology","seed":3,"morphology":true,"stageDraws":{"set_constraints":149,"plan_morphology":65,"plan_shape":143,"select_segments":268,"assign_stress":335,"post_stress_repair":15,"preview_morphology":1,"spell":230,"render_pronunciation":22},
       "words": [
         {"clean":"lyzed","hyphenated":"lyzed","pronunciation":"laɪzd"},
         {"clean":"efall","hyphenated":"e&shy;fall","pronunciation":"ˈɪˌfɔl"},
@@ -10,7 +10,7 @@
         {"clean":"sick","hyphenated":"sick","pronunciation":"sɪk"},
         {"clean":"soundaiked","hyphenated":"soundaiked","pronunciation":"ˈsaʊn.deɪkt"},
         {"clean":"defticyrd","hyphenated":"def&shy;ti&shy;cyrd","pronunciation":"ˈdɪf.təˌsi:rd"},
-        {"clean":"faciaed","hyphenated":"faciaed","pronunciation":"ˈfeɪ.ʃəd"},
+        {"clean":"sottered","hyphenated":"sottered","pronunciation":"ˈsɔ.tɚd"},
         {"clean":"idibickle","hyphenated":"i&shy;di&shy;bi&shy;ckle","pronunciation":"ˈɪ.dəˌbɪ.kʰəl"},
         {"clean":"surnib","hyphenated":"sur&shy;nib","pronunciation":"sɚˈnɪb"},
         {"clean":"alormasa","hyphenated":"a&shy;lor&shy;ma&shy;sa","pronunciation":"ˈæ.lɚˌmeɪ.zə"},

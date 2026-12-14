@@ -1272,3 +1272,62 @@ describe("unstressed root ending", () => {
     })).toThrow(message);
   });
 });
+
+describe("affix open-final nucleus replacements", () => {
+  const withEdRule = (patch: Record<string, unknown>): LanguageConfig => ({
+    ...englishConfig,
+    morphology: {
+      ...englishConfig.morphology!,
+      suffixes: englishConfig.morphology!.suffixes.map((suffix) =>
+        suffix.written === "ed"
+          ? {
+            ...suffix,
+            openFinalNucleusReplacements: [
+              {
+                sources: ["ə"],
+                stress: ["unstressed"] as const,
+                replacements: [["i:", 63], ["ɚ", 37]] as const,
+                ...patch,
+              },
+            ],
+          }
+          : suffix,
+      ),
+    },
+  });
+
+  it("rejects openFinalNucleusReplacements on prefixes", () => {
+    const bad: LanguageConfig = {
+      ...englishConfig,
+      morphology: {
+        ...englishConfig.morphology!,
+        prefixes: englishConfig.morphology!.prefixes.map((prefix, index) =>
+          index === 0
+            ? {
+              ...prefix,
+              openFinalNucleusReplacements: [{ sources: ["ə"], replacements: [["i:", 1]] }],
+            }
+            : prefix,
+        ),
+      },
+    };
+    expect(() => validateConfig(bad)).toThrow(
+      "morphology.prefixes[0].openFinalNucleusReplacements is only supported on suffixes",
+    );
+  });
+
+  it.each([
+    [{ sources: [] }, /\.sources must be a non-empty array/],
+    [{ sources: [""] }, /\.sources must contain non-empty strings/],
+    [{ stress: [] }, /\.stress must be a non-empty array/],
+    [{ stress: ["bad"] }, /\.stress has invalid level "bad"/],
+    [{ replacements: [] }, /\.replacements must be a non-empty array/],
+    [{ replacements: [["", 1]] }, /\.replacements contains an empty sound/],
+    [{ replacements: [["i:", -1]] }, /\.replacements has invalid weight -1/],
+    [{ replacements: [["i:", 0]] }, /\.replacements must have positive total weight/],
+    [{ probability: -1 }, /\.probability is -1, must be in \[0, 100\]/],
+    [{ probability: 101 }, /\.probability is 101, must be in \[0, 100\]/],
+  ])("rejects malformed suffix rule %o", (patch, message) => {
+    expect(() => validateConfig(withEdRule(patch))).toThrow(message);
+  });
+});

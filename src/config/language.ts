@@ -1300,6 +1300,22 @@ export interface MorphophonemicRule {
   writtenReplace?: string;
 }
 
+/**
+ * Declarative replacement for an incompatible open root-final vowel before a
+ * suffix (for example English `-ed`, `-er`, `-est`, `-ery` avoiding open
+ * root-final /ə/ or /ɑ/ that would otherwise spell un-English `a+e` joins).
+ */
+export interface OpenFinalNucleusReplacement {
+  /** Open root-final nucleus sounds to replace (e.g. ["ə", "ɑ"]). */
+  readonly sources: readonly string[];
+  /** Optional root-final syllable stress levels this rule applies to. */
+  readonly stress?: readonly SyllableStressLevel[];
+  /** Weighted target nucleus sounds `[sound, weight][]`; filtered by root legality and rime rules. */
+  readonly replacements: readonly (readonly [sound: string, weight: number])[];
+  /** Percentage chance (0–100) to apply the replacement. Defaults to 100. */
+  readonly probability?: number;
+}
+
 /** A morphological affix (prefix or suffix). */
 export interface Affix {
   /** Whether this attaches before or after the root. */
@@ -1322,6 +1338,12 @@ export interface Affix {
   allomorphs?: AllomorphVariant[];
   /** Morphophonemic alternations applied at this affix boundary. */
   morphophonemicRules?: MorphophonemicRule[];
+  /**
+   * Optional replacements for incompatible open root-final nuclei when this
+   * suffix attaches. Evaluated in `preview_morphology` before affix assembly
+   * and root spelling so lexical form, pronunciation, and spelling stay aligned.
+   */
+  openFinalNucleusReplacements?: readonly OpenFinalNucleusReplacement[];
 }
 
 type TemplateWeights = Record<MorphologyTemplate, number>;
@@ -2743,8 +2765,58 @@ export function validateConfig(config: LanguageConfig): void {
       }
     }
 
+    const validStressLevels = new Set<SyllableStressLevel>(["primary", "secondary", "unstressed"]);
+    const validateOpenFinalNucleusReplacement = (
+      rule: OpenFinalNucleusReplacement,
+      label: string,
+    ): void => {
+      if (!Array.isArray(rule.sources) || rule.sources.length === 0) {
+        throw new Error(`${label}.sources must be a non-empty array`);
+      }
+      for (const sound of rule.sources) {
+        if (!sound || typeof sound !== "string") {
+          throw new Error(`${label}.sources must contain non-empty strings`);
+        }
+      }
+      if (rule.stress !== undefined) {
+        if (!Array.isArray(rule.stress) || rule.stress.length === 0) {
+          throw new Error(`${label}.stress must be a non-empty array when provided`);
+        }
+        for (const level of rule.stress) {
+          if (!validStressLevels.has(level)) {
+            throw new Error(`${label}.stress has invalid level "${String(level)}"`);
+          }
+        }
+      }
+      if (!Array.isArray(rule.replacements) || rule.replacements.length === 0) {
+        throw new Error(`${label}.replacements must be a non-empty array`);
+      }
+      let totalWeight = 0;
+      for (const [sound, weight] of rule.replacements) {
+        if (!sound || typeof sound !== "string") {
+          throw new Error(`${label}.replacements contains an empty sound`);
+        }
+        if (!Number.isFinite(weight) || weight < 0) {
+          throw new Error(`${label}.replacements has invalid weight ${String(weight)} for "${sound}" (must be >= 0)`);
+        }
+        totalWeight += weight;
+      }
+      if (!Number.isFinite(totalWeight) || totalWeight <= 0) {
+        throw new Error(`${label}.replacements must have positive total weight`);
+      }
+      if (
+        rule.probability !== undefined &&
+        (!Number.isFinite(rule.probability) || rule.probability < 0 || rule.probability > 100)
+      ) {
+        throw new Error(`${label}.probability is ${String(rule.probability)}, must be in [0, 100]`);
+      }
+    };
+
     for (let i = 0; i < config.morphology.prefixes.length; i++) {
       const affix = config.morphology.prefixes[i];
+      if (affix.openFinalNucleusReplacements?.length) {
+        throw new Error(`morphology.prefixes[${i}].openFinalNucleusReplacements is only supported on suffixes`);
+      }
       if (!affix.morphophonemicRules) continue;
       for (let j = 0; j < affix.morphophonemicRules.length; j++) {
         validateMorphophonemicRule(
@@ -2756,6 +2828,14 @@ export function validateConfig(config: LanguageConfig): void {
     }
     for (let i = 0; i < config.morphology.suffixes.length; i++) {
       const affix = config.morphology.suffixes[i];
+      if (affix.openFinalNucleusReplacements) {
+        for (let j = 0; j < affix.openFinalNucleusReplacements.length; j++) {
+          validateOpenFinalNucleusReplacement(
+            affix.openFinalNucleusReplacements[j],
+            `morphology.suffixes[${i}].openFinalNucleusReplacements[${j}]`,
+          );
+        }
+      }
       if (!affix.morphophonemicRules) continue;
       for (let j = 0; j < affix.morphophonemicRules.length; j++) {
         validateMorphophonemicRule(

@@ -1,6 +1,12 @@
-import type { StressRules, UnstressedRootNuclei } from "../config/language.js";
+import type {
+  OpenFinalNucleusReplacement,
+  StressRules,
+  SyllableStressLevel,
+  UnstressedRootNuclei,
+} from "../config/language.js";
 import type { Phoneme, Syllable, WordGenerationContext } from "../types.js";
 import getWeightedOption from "../utils/getWeightedOption.js";
+import { traceStage } from "./trace.js";
 import {
   isCheckedOpenFinalAllowed,
   isNucleusWordPositionAllowed,
@@ -168,6 +174,92 @@ function alternateUnstressedNucleus(
 
   syllable.nucleus[0] = target;
   context.trace?.recordRepair("alternateUnstressedRootNucleus", source, target.sound, `root syllable ${index}`);
+}
+
+function stressLevel(syllable: Syllable): SyllableStressLevel {
+  if (syllable.stress === "ˈ") return "primary";
+  if (syllable.stress === "ˌ") return "secondary";
+  return "unstressed";
+}
+
+function isStressBanned(sound: string, syllable: Syllable, stress: StressRules): boolean {
+  if (syllable.stress === "ˈ") return stress.nucleus.stressedNucleusBan?.includes(sound) ?? false;
+  if (syllable.stress === "ˌ") return stress.nucleus.secondaryStressBan?.includes(sound) ?? false;
+  return false;
+}
+
+/**
+ * Replace an incompatible open root-final vowel before an attaching suffix,
+ * respecting root-edge legality, stress bans, and rime compatibility.
+ */
+export function repairAffixBoundaryNucleus(
+  context: WordGenerationContext,
+  policy: NucleusRepairPolicy,
+  replacements: readonly OpenFinalNucleusReplacement[] | undefined,
+  affixLabel: string,
+): boolean {
+  if (!replacements?.length) return false;
+  const syllables = context.word.syllables;
+  const index = syllables.length - 1;
+  if (index < 0) return false;
+  const syllable = syllables[index];
+  if (syllable.coda.length > 0 || syllable.nucleus.length !== 1) return false;
+
+  const original = syllable.nucleus[0];
+  const level = stressLevel(syllable);
+  const rule = replacements.find(
+    (entry) =>
+      entry.sources.includes(original.sound) &&
+      (!entry.stress || entry.stress.includes(level)),
+  );
+  if (!rule) return false;
+
+  const edges = nucleusWordEdges(syllable, index, syllables.length, 0);
+  const options: [Phoneme, number][] = [];
+  let positivePairExclusions = 0;
+  let totalWeight = 0;
+  for (const [sound, weight] of rule.replacements) {
+    if (!Number.isFinite(weight) || weight <= 0 || sound === original.sound) continue;
+    if (isStressBanned(sound, syllable, policy.stress)) continue;
+    const candidate = policy.phonemes.find(
+      (phoneme) => phoneme.sound === sound && permitsWordPosition(phoneme, edges, policy),
+    );
+    if (!candidate) continue;
+    if (!permitsRootNucleus(sound, syllable, undefined, policy.rimes)) {
+      positivePairExclusions++;
+      continue;
+    }
+    options.push([candidate, weight]);
+    totalWeight += weight;
+  }
+  if (!options.length || !Number.isFinite(totalWeight) || totalWeight <= 0) return false;
+
+  const probability = rule.probability ?? 100;
+  if (probability <= 0) return false;
+  if (probability < 100 && context.rand() * 100 >= probability) return false;
+
+  const replacement = options.length === 1 ? options[0][0] : getWeightedOption(options, context.rand);
+  traceStage(context.trace, "repairAffixBoundaryNucleus", context.word, () => {
+    syllable.nucleus[0] = replacement;
+    context.trace?.recordRepair(
+      "repairAffixBoundaryNucleus",
+      original.sound,
+      replacement.sound,
+      `replaced open final /${original.sound}/ before -${affixLabel}`,
+      {
+        domain: "lexical-root",
+        syllableIndex: index,
+        nucleusIndex: 0,
+        coda: [],
+        edges,
+        weighting: "configured-boundary",
+        eligibleCandidateEntries: options.length,
+        positivePairExclusions,
+        totalWeight,
+      },
+    );
+  });
+  return true;
 }
 
 export function alternateUnstressedRootNuclei(

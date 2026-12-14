@@ -29,6 +29,7 @@ import {
   type LanguageConfig,
   type LetterContextRespelling,
   type MedialOnsetDoubling,
+  type OpenFinalNucleusReplacement,
 } from "./language.js";
 
 // ---------------------------------------------------------------------------
@@ -153,6 +154,31 @@ const HARD_C_TO_K_BEFORE_SOFT: BoundaryTransform = {
   boundarySyllable: [{ coda: { sounds: ["k"] } }],
 };
 const HARD_C_BEFORE_SOFT: BoundaryTransform[] = [HARD_C_TO_CK_BEFORE_SOFT, HARD_C_TO_K_BEFORE_SOFT];
+
+/**
+ * Open root-final /ə/ and /ɑ/ spell `-a` (nouns like *sofa*, *drama*, *spa*),
+ * which almost never take English `e`-initial inflectional/comparative suffixes
+ * (`-ed`, `-er`, `-est`, `-ery`; CMU ordinary has only *subpoenaed*). Re-pick
+ * incompatible open finals into productive English verb/adjective open-final
+ * vowels so the writer spells natural joins (`-ied`, `-ered`, `-ier`, `-iest`)
+ * instead of `a+e` boundaries, while leaving bare words, `-s` plurals, and
+ * legitimate root-internal `ae` untouched.
+ */
+const STRESSED_OPEN_A_REPLACEMENTS: OpenFinalNucleusReplacement = {
+  sources: ["ɑ"],
+  stress: ["primary", "secondary"],
+  replacements: [["i:", 35], ["eɪ", 25], ["u", 20], ["ɔ", 10], ["ɚ", 10]],
+};
+const OPEN_FINAL_BEFORE_ED: readonly OpenFinalNucleusReplacement[] = [
+  // Unstressed open-final shares from fitted CMU roots (`i:-$` 2222 vs `ɚ-$` 1311).
+  { sources: ["ə", "ɑ"], stress: ["unstressed"], replacements: [["i:", 63], ["ɚ", 37]] },
+  STRESSED_OPEN_A_REPLACEMENTS,
+];
+const OPEN_FINAL_BEFORE_ER_EST: readonly OpenFinalNucleusReplacement[] = [
+  // Favor `-y` (`/i:/` → `-ier`/`-iest`) over `/ɚ/` to match CMU `-ier` (166) vs `-erer/-orer` (29).
+  { sources: ["ə", "ɑ"], stress: ["unstressed"], replacements: [["i:", 85], ["ɚ", 15]] },
+  STRESSED_OPEN_A_REPLACEMENTS,
+];
 
 /** Doubling-suffix joins (`-ing`, `-ed`, `-er`, `-est`, `-able`); /z/ after a stressed short vowel takes `zz` (#529). */
 const BT_DOUBLE: BoundaryTransform[] = [DOUBLE_CONSONANT, DOUBLE_VOICELESS_S, VOICED_S_TO_ZZ, HARD_C_TO_CK];
@@ -829,6 +855,7 @@ export const englishConfig: LanguageConfig = {
       {
         type: "suffix", written: "ed", phonemes: ["d"], syllables: [], syllableCount: 0, stressEffect: "none",
         boundaryTransforms: BT_Y_E_DOUBLE,
+        openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ED,
         allomorphs: [
           { phonologicalCondition: { position: "preceding", voiced: false }, phonemes: ["t"], syllables: [], syllableCount: 0 },
           { phonologicalCondition: { position: "preceding", voiced: true }, phonemes: ["d"], syllables: [], syllableCount: 0 },
@@ -836,8 +863,8 @@ export const englishConfig: LanguageConfig = {
         ],
       },
       { type: "suffix", written: "ness", phonemes: ["n", "ə", "s"], syllables: [{ onset: ["n"], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: btYJoin("ness") },
-      { type: "suffix", written: "er", phonemes: ["ɚ"], syllables: [{ onset: [], nucleus: ["ɚ"], coda: [] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_Y_E_DOUBLE },
-      { type: "suffix", written: "est", phonemes: ["ɪ", "s", "t"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["s", "t"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_Y_E_DOUBLE },
+      { type: "suffix", written: "er", phonemes: ["ɚ"], syllables: [{ onset: [], nucleus: ["ɚ"], coda: [] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_Y_E_DOUBLE, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ER_EST },
+      { type: "suffix", written: "est", phonemes: ["ɪ", "s", "t"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["s", "t"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_Y_E_DOUBLE, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ER_EST },
       { type: "suffix", written: "ment", phonemes: ["m", "ə", "n", "t"], syllables: [{ onset: ["m"], nucleus: ["ə"], coda: ["n", "t"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: btYJoin("ment") },
       { type: "suffix", written: "able", phonemes: ["ə", "b", "ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: [] }, { onset: ["b"], nucleus: ["ə"], coda: ["l"] }], syllableCount: 2, stressEffect: "none", boundaryTransforms: BT_ABLE },
       { type: "suffix", written: "ful", phonemes: ["f", "ə", "l"], syllables: [{ onset: ["f"], nucleus: ["ə"], coda: ["l"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: btYJoin("ful") },
@@ -893,7 +920,7 @@ export const englishConfig: LanguageConfig = {
       { type: "suffix", written: "ary", phonemes: ["ɛ", "r", "i:"], syllables: [{ onset: [], nucleus: ["ɛ"], coda: ["r"] }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "attract-preceding", boundaryTransforms: BT_Y_E },
       { type: "suffix", written: "ory", phonemes: ["ɔ", "r", "i:"], syllables: [{ onset: [], nucleus: ["ɔ"], coda: ["r"] }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "attract-preceding", boundaryTransforms: BT_Y_E },
       // Model the reduced rhotic in -ery directly so vowel reduction cannot turn it into /ɪr/ (#477).
-      { type: "suffix", written: "ery", phonemes: ["ɚ", "i:"], syllables: [{ onset: [], nucleus: ["ɚ"], coda: [] }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", boundaryTransforms: BT_Y_E },
+      { type: "suffix", written: "ery", phonemes: ["ɚ", "i:"], syllables: [{ onset: [], nucleus: ["ɚ"], coda: [] }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", boundaryTransforms: BT_Y_E, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ER_EST },
       { type: "suffix", written: "ian", phonemes: ["i:", "ə", "n"], syllables: [{ onset: [], nucleus: ["i:"], coda: [] }, { onset: [], nucleus: ["ə"], coda: ["n"] }], syllableCount: 2, stressEffect: "attract-preceding", boundaryTransforms: BT_SILENT_E },
       { type: "suffix", written: "ial", phonemes: ["i:", "ə", "l"], syllables: [{ onset: [], nucleus: ["i:"], coda: [] }, { onset: [], nucleus: ["ə"], coda: ["l"] }], syllableCount: 2, stressEffect: "attract-preceding", boundaryTransforms: BT_SILENT_E },
     ]),

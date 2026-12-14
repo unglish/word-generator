@@ -35,6 +35,7 @@ import {
 import type { BaseSpelling } from "./base-spelling.js";
 import { clearBannedSecondaryStress } from "./stress-repair.js";
 import {
+  repairAffixBoundaryNucleus,
   repairStressedNuclei,
   type NucleusRepairPolicy,
 } from "./nucleus-repair.js";
@@ -332,10 +333,18 @@ function resolveAffixedRoot(
   morphPlan: NonBareMorphologyPlan,
 ): AffixedRoot {
   const traceCollector = context.trace;
-  const lexicalRoot = cloneSyllables(context.word.syllables);
-  // Affix-side random choices (hiatus bridges, stressed-nucleus re-picks) draw
-  // from the attempt's preview_morphology stream.
+  // Affix-side random choices (boundary nucleus repairs, hiatus bridges,
+  // stressed-nucleus re-picks) draw from the attempt's preview_morphology stream.
   return inStage(context, "preview_morphology", () => {
+    if (morphPlan.suffix?.openFinalNucleusReplacements?.length) {
+      repairAffixBoundaryNucleus(
+        context,
+        rt.nucleusRepair,
+        morphPlan.suffix.openFinalNucleusReplacements,
+        morphPlan.suffix.written,
+      );
+    }
+    const lexicalRoot = cloneSyllables(context.word.syllables);
     const prepared = traceStage(
       traceCollector,
       "assembleMorphology",
