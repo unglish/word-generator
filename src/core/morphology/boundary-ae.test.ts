@@ -23,8 +23,8 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     { seed: 621100429, baseline: "tatiaed", expected: "taciered", ipa: "ˈtʰeɪ.ʃɚd", suffix: "ed", target: "ɚ" },
     { seed: 621100700, baseline: "counsaer", expected: "councier", ipa: "ˈkʰaʊn.si:.ɚ", suffix: "er", target: "i:" },
     { seed: 621104048, baseline: "bregiaest", expected: "breegeest", ipa: "ˈbri:.dʒi:.ɪst", suffix: "est", target: "i:" },
-    { seed: 3179040, baseline: "minksaed", expected: "minksied", ipa: "ˈmɪŋk.si:d", suffix: "ed", target: "i:" },
-    { seed: 3001685, baseline: "dinksaed", expected: "dinksied", ipa: "ˈdɪŋk.si:d", suffix: "ed", target: "i:" },
+    { seed: 3179040, baseline: "minctaed", expected: "minktied", ipa: "ˈmɪŋk.tʰi:d", suffix: "ed", target: "i:" },
+    { seed: 3001685, baseline: "dinctaed", expected: "dinctied", ipa: "ˈdɪŋk.tʰi:d", suffix: "ed", target: "i:" },
   ] as const)(
     "replaces open final /ə/ in seed $seed ($baseline → $expected) with consistent trace and evidence",
     ({ seed, baseline, expected, ipa, suffix, target }) => {
@@ -71,6 +71,23 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
       verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
     },
   );
+
+  it.each([
+    [3179040, "minksaed", "minksied", "ˈmɪŋk.si:d"],
+    [3001685, "dinksaed", "dinksied", "ˈdɪŋk.si:d"],
+  ] as const)("applies the medial onset change before suffix repair for seed %i", (seed, original, vowelOnly, ipa) => {
+    const neither = createGenerator({ ...controlConfig, medialOnsetAlternations: undefined });
+    const vowels = createGenerator({ ...englishConfig, medialOnsetAlternations: undefined });
+    expect(neither.generateWord({ seed }).written.clean).toBe(original);
+    expect(vowels.generateWord({ seed })).toMatchObject({ written: { clean: vowelOnly }, pronunciation: ipa });
+
+    const { trace } = generateWord({ seed, trace: true });
+    const stages = trace!.stages.filter(s =>
+      s.name === "alternateMedialOnset" || s.name === "repairAffixBoundaryNucleus");
+    expect(stages.map(s => s.name)).toEqual(["alternateMedialOnset", "repairAffixBoundaryNucleus"]);
+    expect(stages[0].after.at(-1)).toMatchObject({ onset: ["t"], nucleus: ["ə"] });
+    expect(stages[1].after.at(-1)).toMatchObject({ onset: ["t"], nucleus: ["i:"] });
+  });
 
   it("keeps morphology-off output and stage draws identical to the control", () => {
     for (let seed = 621100000; seed < 621100400; seed++) {
