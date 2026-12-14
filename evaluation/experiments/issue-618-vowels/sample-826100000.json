@@ -1,0 +1,3572 @@
+{
+  "start": 826100000,
+  "size": 10000,
+  "base": {
+    "exact": 9158,
+    "attempts": 23557,
+    "relaxed": 729,
+    "fallback": 113,
+    "aeAcrossSuffix": 72,
+    "aeAnywhere": 94,
+    "medial ŋk": 40,
+    "ŋk.s": 27,
+    "rootsWithInternalNks": 40,
+    "ŋk.st": 3,
+    "ŋk.sp": 9,
+    "ŋk.sk": 1
+  },
+  "candidate": {
+    "exact": 9169,
+    "attempts": 23510,
+    "relaxed": 718,
+    "fallback": 113,
+    "aeAnywhere": 30,
+    "aeAcrossSuffix": 7,
+    "medial ŋk": 40,
+    "ŋk.s": 27,
+    "rootsWithInternalNks": 40,
+    "ŋk.st": 3,
+    "ŋk.sp": 9,
+    "ŋk.sk": 1
+  },
+  "changes": {
+    "unchangedBareControls": 500,
+    "pronunciation": 93,
+    "outputs": 93,
+    "winner": 32,
+    "retries": 32,
+    "withoutOriginalAeJoin": 28
+  },
+  "examples": [
+    {
+      "seed": 826100211,
+      "base": {
+        "word": "ditchookaed",
+        "ipa": "ˈdɪ.tʃu.kʰəd",
+        "parts": [
+          "ditchooka",
+          "ed"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "ditchookied",
+        "ipa": "ˈdɪ.tʃu.kʰi:d",
+        "parts": [
+          "ditchooki",
+          "ed"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826100299,
+      "base": {
+        "word": "plorthemaed",
+        "ipa": "ˈpʰlɔrˌθɛ.məd",
+        "parts": [
+          "plorthema",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "plorthemored",
+        "ipa": "ˈpʰlɔrˌθɛ.mɚd",
+        "parts": [
+          "plorthemor",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826100501,
+      "base": {
+        "word": "knoccaed",
+        "ipa": "ˈnɑ.kəd",
+        "parts": [
+          "knocca",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "knockeyed",
+        "ipa": "ˈnɑ.ki:d",
+        "parts": [
+          "knockey",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826100541,
+      "base": {
+        "word": "fausaer",
+        "ipa": "ˈfɔ.sə.ɚ",
+        "parts": [
+          "fausa",
+          "er"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "faucier",
+        "ipa": "ˈfɔ.si:.ɚ",
+        "parts": [
+          "fauci",
+          "er"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826100559,
+      "base": {
+        "word": "duteed",
+        "ipa": "ˈdʌˌtʰi:d",
+        "parts": [
+          "dute",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "boomered",
+        "ipa": "ˈbu.mɚd",
+        "parts": [
+          "boomer",
+          "ed"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826100717,
+      "base": {
+        "word": "mealeformaed",
+        "ipa": "ˈmi:.lə.fɚ.məd",
+        "parts": [
+          "mealeforma",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "mealefermied",
+        "ipa": "ˈmi:.lə.fɚ.mi:d",
+        "parts": [
+          "mealefermi",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826100790,
+      "base": {
+        "word": "harkkaed",
+        "ipa": "ˈhɑr.kəd",
+        "parts": [
+          "harkka",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "harchied",
+        "ipa": "ˈhɑr.ki:d",
+        "parts": [
+          "harchi",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826100898,
+      "base": {
+        "word": "dettaest",
+        "ipa": "ˈdɛ.tʰə.əst",
+        "parts": [
+          "detta",
+          "est"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "dettiest",
+        "ipa": "ˈdɛ.tʰi:.əst",
+        "parts": [
+          "detti",
+          "est"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -est"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826101316,
+      "base": {
+        "word": "thighed",
+        "ipa": "θaɪd",
+        "parts": [
+          "thigh",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 5,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "chayed",
+        "ipa": "tʃeɪd",
+        "parts": [
+          "chay",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 4,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "eɪ",
+            "detail": "replaced open final /ɑ/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826101317,
+      "base": {
+        "word": "unsummetered",
+        "ipa": "ˌʌnˈsʌ.mə.tʰɚd",
+        "parts": [
+          "un",
+          "summeter",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "unsidateyed",
+        "ipa": "ˌʌn.saɪˈdeɪ.tʰi:d",
+        "parts": [
+          "un",
+          "sidatey",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826101788,
+      "base": {
+        "word": "reshasthmaed",
+        "ipa": "ˌrɪˈʃæz.məd",
+        "parts": [
+          "re",
+          "shasthma",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "reshasmored",
+        "ipa": "ˌrɪˈʃæz.mɚd",
+        "parts": [
+          "re",
+          "shasmor",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826101807,
+      "base": {
+        "word": "dishinernaed",
+        "ipa": "ˈdɪˌʃi:.nɚ.nəd",
+        "parts": [
+          "dishinerna",
+          "ed"
+        ],
+        "attempt": 7,
+        "tries": 8,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "dishinernored",
+        "ipa": "ˈdɪˌʃi:.nɚ.nɚd",
+        "parts": [
+          "dishinernor",
+          "ed"
+        ],
+        "attempt": 7,
+        "tries": 8,
+        "via": "exact",
+        "letters": 11,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826101825,
+      "base": {
+        "word": "heighhaer",
+        "ipa": "ˈhaɪ.hə.ɚ",
+        "parts": [
+          "heighha",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "heighhier",
+        "ipa": "ˈhaɪ.hi:.ɚ",
+        "parts": [
+          "heighhi",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826101905,
+      "base": {
+        "word": "ponnaed",
+        "ipa": "ˈpʰɑ.nəd",
+        "parts": [
+          "ponna",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "taroided",
+        "ipa": "ˈtʰɛ.raʊd",
+        "parts": [
+          "taroid",
+          "ed"
+        ],
+        "attempt": 5,
+        "tries": 6,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      }
+    },
+    {
+      "seed": 826102130,
+      "base": {
+        "word": "chidemaed",
+        "ipa": "ˈkʰaɪd.məd",
+        "parts": [
+          "chidema",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "chidemured",
+        "ipa": "ˈkʰaɪd.mɚd",
+        "parts": [
+          "chidemur",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826102165,
+      "base": {
+        "word": "demayer",
+        "ipa": "ˈdɪ.meɪ.ɚ",
+        "parts": [
+          "demay",
+          "er"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "rassayer",
+        "ipa": "ˈræ.si:.ɚ",
+        "parts": [
+          "rassay",
+          "er"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826102471,
+      "base": {
+        "word": "creyed",
+        "ipa": "kʰreɪd",
+        "parts": [
+          "crey",
+          "ed"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 4,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "bried",
+        "ipa": "bri:d",
+        "parts": [
+          "bri",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 4,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "i:",
+            "detail": "replaced open final /ɑ/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826102540,
+      "base": {
+        "word": "balithaer",
+        "ipa": "ˈbæ.lə.θə.ɚ",
+        "parts": [
+          "balitha",
+          "er"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "ballathier",
+        "ipa": "ˈbæ.lə.θi:.ɚ",
+        "parts": [
+          "ballathi",
+          "er"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826102561,
+      "base": {
+        "word": "pograwnshaed",
+        "ipa": "ˌpʰɑˈgrɔn.ʃəd",
+        "parts": [
+          "pograwnsha",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "carpardlered",
+        "ipa": "ˈkʰɑr.pɚd.lɚd",
+        "parts": [
+          "carpardler",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826102787,
+      "base": {
+        "word": "balashraed",
+        "ipa": "ˈbæ.lɑ.ʃrəd",
+        "parts": [
+          "balashra",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "balashried",
+        "ipa": "ˈbæ.lɑ.ʃri:d",
+        "parts": [
+          "balashri",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826102856,
+      "base": {
+        "word": "maerpaer",
+        "ipa": "ˈmaɪr.pʰɑ.ɚ",
+        "parts": [
+          "maerpa",
+          "er"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "maerporer",
+        "ipa": "ˈmaɪr.pʰɚ.ɚ",
+        "parts": [
+          "maerpor",
+          "er"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "ɚ",
+            "detail": "replaced open final /ɑ/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103069,
+      "base": {
+        "word": "esurfied",
+        "ipa": "ˈɪ.sɚ.faɪd",
+        "parts": [
+          "esurfi",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 6,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "elaciered",
+        "ipa": "ɪˈleɪ.ʃɚd",
+        "parts": [
+          "elacier",
+          "ed"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103076,
+      "base": {
+        "word": "threachaed",
+        "ipa": "ˈθri:.tʃəd",
+        "parts": [
+          "threacha",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "brehered",
+        "ipa": "ˈbrɪ.hɚd",
+        "parts": [
+          "breher",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103081,
+      "base": {
+        "word": "hairied",
+        "ipa": "ˈhɛ.ri:d",
+        "parts": [
+          "hairi",
+          "ed"
+        ],
+        "attempt": 5,
+        "tries": 6,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "lesseed",
+        "ipa": "ˈlɛˌsi:d",
+        "parts": [
+          "lesse",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "i:",
+            "detail": "replaced open final /ɑ/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103117,
+      "base": {
+        "word": "cogentaer",
+        "ipa": "ˈkʰɑˌdʒɛn.tə.ɚ",
+        "parts": [
+          "cogenta",
+          "er"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "cogentier",
+        "ipa": "ˈkʰɑˌdʒɛn.ti:.ɚ",
+        "parts": [
+          "cogenti",
+          "er"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103187,
+      "base": {
+        "word": "junksaed",
+        "ipa": "ˈdʒʌŋk.səd",
+        "parts": [
+          "junksa",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "junksored",
+        "ipa": "ˈdʒʌŋk.sɚd",
+        "parts": [
+          "junksor",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103216,
+      "base": {
+        "word": "dolizzaed",
+        "ipa": "dəˈlɪ.zəd",
+        "parts": [
+          "dolizza",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "dolizzied",
+        "ipa": "dəˈlɪ.zi:d",
+        "parts": [
+          "dolizzi",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103327,
+      "base": {
+        "word": "dipherer",
+        "ipa": "ˈdɪ.fɚ.ɚ",
+        "parts": [
+          "dipher",
+          "er"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "haikerer",
+        "ipa": "ˈhaɪ.kɚ.ɚ",
+        "parts": [
+          "haiker",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103347,
+      "base": {
+        "word": "ponertiaed",
+        "ipa": "ˈpʰɑ.nɚ.ʃəd",
+        "parts": [
+          "ponertia",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "ponorshied",
+        "ipa": "ˈpʰɑ.nɚ.ʃi:d",
+        "parts": [
+          "ponorshi",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103357,
+      "base": {
+        "word": "zahest",
+        "ipa": "ˈzɑ.əst",
+        "parts": [
+          "zah",
+          "est"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 3,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "zayest",
+        "ipa": "ˈzeɪ.əst",
+        "parts": [
+          "zay",
+          "est"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 3,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "eɪ",
+            "detail": "replaced open final /ɑ/ before -est"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103383,
+      "base": {
+        "word": "wheriaed",
+        "ipa": "ˈwɛr.jəd",
+        "parts": [
+          "wheria",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "wherryeed",
+        "ipa": "ˈwɛr.ji:d",
+        "parts": [
+          "wherrye",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103456,
+      "base": {
+        "word": "coupest",
+        "ipa": "ˈkʰu.ɪst",
+        "parts": [
+          "coup",
+          "est"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "exact",
+        "letters": 4,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "whewest",
+        "ipa": "ˈwu.ɪst",
+        "parts": [
+          "whew",
+          "est"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 4,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "u",
+            "detail": "replaced open final /ɑ/ before -est"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103529,
+      "base": {
+        "word": "effraher",
+        "ipa": "ˈɪˌfrɑ.ɚ",
+        "parts": [
+          "effrah",
+          "er"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "effruer",
+        "ipa": "ˈɪˌfru.ɚ",
+        "parts": [
+          "effru",
+          "er"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "u",
+            "detail": "replaced open final /ɑ/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103705,
+      "base": {
+        "word": "jerkshaed",
+        "ipa": "ˈdʒɚk.ʃəd",
+        "parts": [
+          "jerksha",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "jerkshied",
+        "ipa": "ˈdʒɚk.ʃi:d",
+        "parts": [
+          "jerkshi",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103745,
+      "base": {
+        "word": "ambeinsaed",
+        "ipa": "ˈæmˌbeɪn.səd",
+        "parts": [
+          "ambeinsa",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "ambeinswered",
+        "ipa": "ˈæmˌbeɪn.sɚd",
+        "parts": [
+          "ambeinswer",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103955,
+      "base": {
+        "word": "mammequaed",
+        "ipa": "ˈmæ.mi:.kwəd",
+        "parts": [
+          "mammequa",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "mammequyed",
+        "ipa": "ˈmæ.mi:.kwi:d",
+        "parts": [
+          "mammequy",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103973,
+      "base": {
+        "word": "bisegraer",
+        "ipa": "ˈbaɪz.grə.ɚ",
+        "parts": [
+          "bisegra",
+          "er"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "bisegrier",
+        "ipa": "ˈbaɪz.gri:.ɚ",
+        "parts": [
+          "bisegri",
+          "er"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826103991,
+      "base": {
+        "word": "rubbinappaed",
+        "ipa": "rʌˈbɪ.nə.pəd",
+        "parts": [
+          "rubbinappa",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "rubbinapied",
+        "ipa": "rʌˈbɪ.nə.pi:d",
+        "parts": [
+          "rubbinapi",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826104084,
+      "base": {
+        "word": "raher",
+        "ipa": "ˈrɑ.ɚ",
+        "parts": [
+          "rah",
+          "er"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 3,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "ruer",
+        "ipa": "ˈru.ɚ",
+        "parts": [
+          "ru",
+          "er"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 3,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "u",
+            "detail": "replaced open final /ɑ/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826104116,
+      "base": {
+        "word": "zypoutaer",
+        "ipa": "ˈzaɪ.paʊˌtʰɑ.ɚ",
+        "parts": [
+          "zypouta",
+          "er"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "zypoutayer",
+        "ipa": "ˈzaɪ.paʊˌtʰeɪ.ɚ",
+        "parts": [
+          "zypoutay",
+          "er"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "eɪ",
+            "detail": "replaced open final /ɑ/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826104252,
+      "base": {
+        "word": "songaed",
+        "ipa": "ˈsɑŋ.gəd",
+        "parts": [
+          "songa",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "songered",
+        "ipa": "ˈsɑŋ.gɚd",
+        "parts": [
+          "songer",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826104485,
+      "base": {
+        "word": "chemaed",
+        "ipa": "ˌkʰi:ˈmɑd",
+        "parts": [
+          "chema",
+          "ed"
+        ],
+        "attempt": 5,
+        "tries": 6,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "chemied",
+        "ipa": "ˌkʰi:ˈmi:d",
+        "parts": [
+          "chemi",
+          "ed"
+        ],
+        "attempt": 5,
+        "tries": 6,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "i:",
+            "detail": "replaced open final /ɑ/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826104510,
+      "base": {
+        "word": "geeradaed",
+        "ipa": "ˈgi:ˌræ.dəd",
+        "parts": [
+          "geerada",
+          "ed"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "geeraddied",
+        "ipa": "ˈgi:ˌræ.di:d",
+        "parts": [
+          "geeraddi",
+          "ed"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826104531,
+      "base": {
+        "word": "undouttaer",
+        "ipa": "ˌʌnˈdu.tə.ɚ",
+        "parts": [
+          "un",
+          "doutta",
+          "er"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "unsurneyer",
+        "ipa": "ˌʌnˈsɚ.ni:.ɚ",
+        "parts": [
+          "un",
+          "surney",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826104701,
+      "base": {
+        "word": "veveahed",
+        "ipa": "vɪˈvɑd",
+        "parts": [
+          "veveah",
+          "ed"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "veveyed",
+        "ipa": "vɪˈvi:d",
+        "parts": [
+          "vevey",
+          "ed"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "i:",
+            "detail": "replaced open final /ɑ/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826104875,
+      "base": {
+        "word": "boodaed",
+        "ipa": "ˈbʊ.dəd",
+        "parts": [
+          "booda",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "boodied",
+        "ipa": "ˈbʊ.di:d",
+        "parts": [
+          "boodi",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826104986,
+      "base": {
+        "word": "goddered",
+        "ipa": "ˈgɑ.dɚd",
+        "parts": [
+          "godder",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "teasered",
+        "ipa": "ˈtʰi:.zɚd",
+        "parts": [
+          "teaser",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826105139,
+      "base": {
+        "word": "purthoued",
+        "ipa": "ˈpʰɚˌðaʊd",
+        "parts": [
+          "purthou",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "tobbered",
+        "ipa": "ˈtɑ.bɚd",
+        "parts": [
+          "tobber",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826105357,
+      "base": {
+        "word": "prallaed",
+        "ipa": "ˈpʰræ.ləd",
+        "parts": [
+          "pralla",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "pralored",
+        "ipa": "ˈpʰræ.lɚd",
+        "parts": [
+          "pralor",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826105394,
+      "base": {
+        "word": "whifetaer",
+        "ipa": "ˈwaɪf.tʰə.ɚ",
+        "parts": [
+          "whifeta",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "whifetier",
+        "ipa": "ˈwaɪf.tʰi:.ɚ",
+        "parts": [
+          "whifeti",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826105480,
+      "base": {
+        "word": "potored",
+        "ipa": "ˈpʰəʊ.tʰɚd",
+        "parts": [
+          "potor",
+          "ed"
+        ],
+        "attempt": 6,
+        "tries": 7,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "borayed",
+        "ipa": "ˈbɔˌreɪd",
+        "parts": [
+          "boray",
+          "ed"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "eɪ",
+            "detail": "replaced open final /ɑ/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826105700,
+      "base": {
+        "word": "hotshaed",
+        "ipa": "ˈhɑ.ʃəd",
+        "parts": [
+          "hotsha",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "hashered",
+        "ipa": "ˈhɑ.ʃɚd",
+        "parts": [
+          "hasher",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826105877,
+      "base": {
+        "word": "uchsiaed",
+        "ipa": "ˈju.ʃəd",
+        "parts": [
+          "uchsia",
+          "ed"
+        ],
+        "attempt": 6,
+        "tries": 7,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "taciered",
+        "ipa": "ˈtʰeɪ.ʃɚd",
+        "parts": [
+          "tacier",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826105976,
+      "base": {
+        "word": "preplagniaed",
+        "ipa": "ˌpʰri:ˈpʰlæŋ.əd",
+        "parts": [
+          "pre",
+          "plagnia",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "preplankied",
+        "ipa": "ˌpʰri:ˈpʰlæŋ.i:d",
+        "parts": [
+          "pre",
+          "planki",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826106175,
+      "base": {
+        "word": "drayed",
+        "ipa": "dreɪd",
+        "parts": [
+          "dray",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 4,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "stewed",
+        "ipa": "stud",
+        "parts": [
+          "stew",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 4,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "u",
+            "detail": "replaced open final /ɑ/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826106303,
+      "base": {
+        "word": "hoathmayhaer",
+        "ipa": "həʊðˈmeɪ.hə.ɚ",
+        "parts": [
+          "hoathmayha",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "hoathmayhier",
+        "ipa": "həʊðˈmeɪ.hi:.ɚ",
+        "parts": [
+          "hoathmayhi",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826106305,
+      "base": {
+        "word": "kifesaed",
+        "ipa": "ˈkʰaɪf.səd",
+        "parts": [
+          "kifesa",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "kifessored",
+        "ipa": "ˈkʰaɪf.sɚd",
+        "parts": [
+          "kifessor",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826106390,
+      "base": {
+        "word": "dewed",
+        "ipa": "dud",
+        "parts": [
+          "dew",
+          "ed"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "relaxed",
+        "letters": 3,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "purred",
+        "ipa": "pʰɚd",
+        "parts": [
+          "purr",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 4,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "ɚ",
+            "detail": "replaced open final /ɑ/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826106596,
+      "base": {
+        "word": "poisaed",
+        "ipa": "ˈpʰɔɪ.səd",
+        "parts": [
+          "poisa",
+          "ed"
+        ],
+        "attempt": 5,
+        "tries": 6,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "poicered",
+        "ipa": "ˈpʰɔɪ.sɚd",
+        "parts": [
+          "poicer",
+          "ed"
+        ],
+        "attempt": 5,
+        "tries": 6,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826106663,
+      "base": {
+        "word": "crerred",
+        "ipa": "kʰwɚd",
+        "parts": [
+          "crerr",
+          "ed"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 4,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "plued",
+        "ipa": "pʰlud",
+        "parts": [
+          "plu",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 4,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "u",
+            "detail": "replaced open final /ɑ/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826106700,
+      "base": {
+        "word": "quirtsmaed",
+        "ipa": "ˈkʰwɚt.sməd",
+        "parts": [
+          "quirtsma",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "quirtsmied",
+        "ipa": "ˈkʰwɚt.smi:d",
+        "parts": [
+          "quirtsmi",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826106706,
+      "base": {
+        "word": "inchlopier",
+        "ipa": "ˌɪnˈkʰlɑ.pʰaɪ.ɚ",
+        "parts": [
+          "in",
+          "chlopi",
+          "er"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "insmaggier",
+        "ipa": "ˌɪnˈsmæ.gi:.ɚ",
+        "parts": [
+          "in",
+          "smaggi",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826106945,
+      "base": {
+        "word": "poritapaer",
+        "ipa": "ˈpʰɔ.rə.tʰeɪ.pɑ.ɚ",
+        "parts": [
+          "poritapa",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "poritapier",
+        "ipa": "ˈpʰɔ.rə.tʰeɪ.pi:.ɚ",
+        "parts": [
+          "poritapi",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "i:",
+            "detail": "replaced open final /ɑ/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826106971,
+      "base": {
+        "word": "attermaed",
+        "ipa": "ˌæˈtʰɚ.məd",
+        "parts": [
+          "atterma",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "attermied",
+        "ipa": "ˌæˈtʰɚ.mi:d",
+        "parts": [
+          "attermi",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826107077,
+      "base": {
+        "word": "zenered",
+        "ipa": "ˈzi:.nɚd",
+        "parts": [
+          "zener",
+          "ed"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "wackeyed",
+        "ipa": "ˈwæ.kʰi:d",
+        "parts": [
+          "wackey",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826107225,
+      "base": {
+        "word": "reelbaer",
+        "ipa": "ˈri:l.bə.ɚ",
+        "parts": [
+          "reelba",
+          "er"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "reelbier",
+        "ipa": "ˈri:l.bi:.ɚ",
+        "parts": [
+          "reelbi",
+          "er"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826107297,
+      "base": {
+        "word": "poppaed",
+        "ipa": "ˈpʰɑ.pəd",
+        "parts": [
+          "poppa",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "poppered",
+        "ipa": "ˈpʰɑ.pɚd",
+        "parts": [
+          "popper",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826107333,
+      "base": {
+        "word": "pladjahed",
+        "ipa": "ˈpʰlæˌdʒɑd",
+        "parts": [
+          "pladjah",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "grousered",
+        "ipa": "ˈgraʊ.zɚd",
+        "parts": [
+          "grouser",
+          "ed"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      }
+    },
+    {
+      "seed": 826107357,
+      "base": {
+        "word": "thivaed",
+        "ipa": "ˈθɪ.vəd",
+        "parts": [
+          "thiva",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "thivied",
+        "ipa": "ˈθɪ.vi:d",
+        "parts": [
+          "thivi",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826107369,
+      "base": {
+        "word": "tacklaed",
+        "ipa": "ˈtʰæ.kʰləd",
+        "parts": [
+          "tackla",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "tacklared",
+        "ipa": "ˈtʰæ.kʰlɚd",
+        "parts": [
+          "tacklar",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826107443,
+      "base": {
+        "word": "modored",
+        "ipa": "ˈməʊ.dɚd",
+        "parts": [
+          "modor",
+          "ed"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "mishered",
+        "ipa": "ˈmɪ.ʃɚd",
+        "parts": [
+          "misher",
+          "ed"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826107503,
+      "base": {
+        "word": "conolutiaer",
+        "ipa": "ˈkʰʌ.nə.lu.ʃə.ɚ",
+        "parts": [
+          "conolutia",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "cunnelushier",
+        "ipa": "ˈkʰʌ.nə.lu.ʃi:.ɚ",
+        "parts": [
+          "cunnelushi",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826107644,
+      "base": {
+        "word": "slumpersaed",
+        "ipa": "ˈslʌm.pɚ.səd",
+        "parts": [
+          "slumpersa",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "slumpercered",
+        "ipa": "ˈslʌm.pɚ.sɚd",
+        "parts": [
+          "slumpercer",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826107848,
+      "base": {
+        "word": "meibaed",
+        "ipa": "ˈmaɪ.bəd",
+        "parts": [
+          "meiba",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "phobered",
+        "ipa": "ˈfɑ.bɚd",
+        "parts": [
+          "phober",
+          "ed"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826107857,
+      "base": {
+        "word": "asserraer",
+        "ipa": "əˈsɛ.rə.ɚ",
+        "parts": [
+          "asserra",
+          "er"
+        ],
+        "attempt": 4,
+        "tries": 20,
+        "via": null,
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "asserrier",
+        "ipa": "əˈsɛ.ri:.ɚ",
+        "parts": [
+          "asserri",
+          "er"
+        ],
+        "attempt": 4,
+        "tries": 20,
+        "via": null,
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826108332,
+      "base": {
+        "word": "sulabyruaed",
+        "ipa": "səˈleɪ.bɚ.wəd",
+        "parts": [
+          "sulabyrua",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 9,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "sulabarewered",
+        "ipa": "səˈleɪ.bɚ.wɚd",
+        "parts": [
+          "sulabarewer",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 11,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826108416,
+      "base": {
+        "word": "tomangaer",
+        "ipa": "tʰɑˈmæŋ.gə.ɚ",
+        "parts": [
+          "tomanga",
+          "er"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "tomangier",
+        "ipa": "tʰɑˈmæŋ.gi:.ɚ",
+        "parts": [
+          "tomangi",
+          "er"
+        ],
+        "attempt": 1,
+        "tries": 2,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826108435,
+      "base": {
+        "word": "anciderspaed",
+        "ipa": "ˈæn.sə.dɚ.spəd",
+        "parts": [
+          "anciderspa",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "anciderspied",
+        "ipa": "ˈæn.sə.dɚ.spi:d",
+        "parts": [
+          "anciderspi",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 10,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826108468,
+      "base": {
+        "word": "pizzaed",
+        "ipa": "ˈpʰɪ.zəd",
+        "parts": [
+          "pizza",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "pizzied",
+        "ipa": "ˈpʰɪ.zi:d",
+        "parts": [
+          "pizzi",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826108549,
+      "base": {
+        "word": "falleyer",
+        "ipa": "ˈfɔˌlaɪ.ɚ",
+        "parts": [
+          "falley",
+          "er"
+        ],
+        "attempt": 12,
+        "tries": 13,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "mangerer",
+        "ipa": "ˈmæŋ.ɚ.ɚ",
+        "parts": [
+          "manger",
+          "er"
+        ],
+        "attempt": 10,
+        "tries": 11,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826108637,
+      "base": {
+        "word": "abrellest",
+        "ipa": "æˈbrɛˌli:.əst",
+        "parts": [
+          "abrell",
+          "est"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "igureliest",
+        "ipa": "ˈɪg.jɚˌli:.ɪst",
+        "parts": [
+          "igureli",
+          "est"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "i:",
+            "detail": "replaced open final /ɑ/ before -est"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826108717,
+      "base": {
+        "word": "pearltaed",
+        "ipa": "ˈpʰɚl.tʰəd",
+        "parts": [
+          "pearlta",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "pearltied",
+        "ipa": "ˈpʰɚl.tʰi:d",
+        "parts": [
+          "pearlti",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826108800,
+      "base": {
+        "word": "steaciaed",
+        "ipa": "ˈsteɪ.ʃəd",
+        "parts": [
+          "steacia",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "steaciered",
+        "ipa": "ˈsteɪ.ʃɚd",
+        "parts": [
+          "steacier",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826108810,
+      "base": {
+        "word": "matemeasthmaed",
+        "ipa": "ˈmæ.tʰə.mi:z.məd",
+        "parts": [
+          "matemeasthma",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 12,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "matemeasthmied",
+        "ipa": "ˈmæ.tʰə.mi:z.mi:d",
+        "parts": [
+          "matemeasthmi",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 12,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826109519,
+      "base": {
+        "word": "ruttaed",
+        "ipa": "ˈrʌ.tʰəd",
+        "parts": [
+          "rutta",
+          "ed"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "hickied",
+        "ipa": "ˈhɪ.ki:d",
+        "parts": [
+          "hicki",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826109555,
+      "base": {
+        "word": "cruthaer",
+        "ipa": "ˈkʰrʌ.ðə.ɚ",
+        "parts": [
+          "crutha",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "cruthier",
+        "ipa": "ˈkʰrʌ.ði:.ɚ",
+        "parts": [
+          "cruthi",
+          "er"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826109609,
+      "base": {
+        "word": "tormaer",
+        "ipa": "ˈtʰɔr.mə.ɚ",
+        "parts": [
+          "torma",
+          "er"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "campayer",
+        "ipa": "ˈkʰæmˌpʰeɪ.ɚ",
+        "parts": [
+          "campay",
+          "er"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "eɪ",
+            "detail": "replaced open final /ɑ/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826109655,
+      "base": {
+        "word": "mortherer",
+        "ipa": "ˈmɚ.ðɚ.ɚ",
+        "parts": [
+          "morther",
+          "er"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "lannier",
+        "ipa": "ˈlæ.ni:.ɚ",
+        "parts": [
+          "lanni",
+          "er"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "relaxed",
+        "letters": 5,
+        "penalty": 0.5,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -er"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826109778,
+      "base": {
+        "word": "rhyssaed",
+        "ipa": "ˈrɪˌsɑd",
+        "parts": [
+          "rhyssa",
+          "ed"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "wriseed",
+        "ipa": "ˈrɪˌsi:d",
+        "parts": [
+          "wrise",
+          "ed"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "i:",
+            "detail": "replaced open final /ɑ/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826109785,
+      "base": {
+        "word": "parsizzaed",
+        "ipa": "ˌpʰɑrˈsɪ.zəd",
+        "parts": [
+          "parsizza",
+          "ed"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "parsizzied",
+        "ipa": "ˌpʰɑrˈsɪ.zi:d",
+        "parts": [
+          "parsizzi",
+          "ed"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 8,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "i:",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826109877,
+      "base": {
+        "word": "jubboyed",
+        "ipa": "ˈdʒʌ.bɔɪd",
+        "parts": [
+          "jubboy",
+          "ed"
+        ],
+        "attempt": 4,
+        "tries": 5,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "tackered",
+        "ipa": "ˈtʰæ.kʰɚd",
+        "parts": [
+          "tacker",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ɑ",
+            "after": "ɚ",
+            "detail": "replaced open final /ɑ/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826109966,
+      "base": {
+        "word": "pinchaed",
+        "ipa": "ˈpʰɪn.tʃəd",
+        "parts": [
+          "pincha",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "pentured",
+        "ipa": "ˈpʰɪn.tʃɚd",
+        "parts": [
+          "pentur",
+          "ed"
+        ],
+        "attempt": 0,
+        "tries": 1,
+        "via": "exact",
+        "letters": 7,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    },
+    {
+      "seed": 826109968,
+      "base": {
+        "word": "mollied",
+        "ipa": "ˈmɑ.li:d",
+        "parts": [
+          "molli",
+          "ed"
+        ],
+        "attempt": 3,
+        "tries": 4,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": []
+      },
+      "candidate": {
+        "word": "dishered",
+        "ipa": "ˈdɪ.ʃɚd",
+        "parts": [
+          "disher",
+          "ed"
+        ],
+        "attempt": 2,
+        "tries": 3,
+        "via": "exact",
+        "letters": 6,
+        "penalty": 0,
+        "repairs": [
+          {
+            "rule": "repairAffixBoundaryNucleus",
+            "before": "ə",
+            "after": "ɚ",
+            "detail": "replaced open final /ə/ before -ed"
+          }
+        ]
+      }
+    }
+  ]
+}
