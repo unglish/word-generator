@@ -324,10 +324,22 @@ export interface UnstressedNucleusAlternation {
   readonly probability: number;
 }
 
-/** Lexical vowel choices at unattached edges of a polysyllabic root. */
+/** A final vowel choice conditioned on the complete following coda. */
+export interface FinalNucleusAlternation extends UnstressedNucleusAlternation {
+  /** An empty coda matches open syllables. */
+  readonly coda: readonly string[];
+  /** Preserve this vowel after these onset-final sounds. */
+  readonly preserveAfter?: readonly string[];
+  /** Also apply before suffixes that leave stress alone. */
+  readonly beforeNeutralSuffix?: boolean;
+}
+
+/** Lexical vowel choices at the edges of a polysyllabic root. */
 export interface UnstressedRootNuclei {
   readonly initial: readonly UnstressedNucleusAlternation[];
   readonly final: readonly UnstressedNucleusAlternation[];
+  /** Exact matches take precedence over the general final alternation. */
+  readonly finalByCoda?: readonly FinalNucleusAlternation[];
   /** Keep the existing vowel before these coda-initial sounds. */
   readonly preserveCodaInitials?: readonly string[];
 }
@@ -1900,6 +1912,28 @@ function validateMedialOnsetAlternations(config: LanguageConfig): void {
 function validateUnstressedRootNuclei(config: LanguageConfig): void {
   const policy = optionalSetting(config, "unstressedRootNuclei");
   if (!policy) return;
+  const specific = policy.finalByCoda;
+  if (specific !== undefined) {
+    if (!Array.isArray(specific)) throw new Error("unstressedRootNuclei.finalByCoda must be an array");
+    const seen = new Set<string>();
+    const sounds = (value: unknown) => Array.isArray(value) && value.every(s => typeof s === "string" && s.length);
+    for (const [index, rule] of specific.entries()) {
+      const path = `unstressedRootNuclei.finalByCoda[${index}]`;
+      if (!rule || !sounds(rule.coda) || !sounds([rule.source, rule.target]) || rule.source === rule.target) {
+        throw new Error(`${path} needs a coda and two distinct vowel sounds`);
+      }
+      if (rule.preserveAfter !== undefined && !sounds(rule.preserveAfter)) {
+        throw new Error(`${path}.preserveAfter must be an array of sounds`);
+      }
+      if (rule.beforeNeutralSuffix !== undefined && typeof rule.beforeNeutralSuffix !== "boolean") {
+        throw new Error(`${path}.beforeNeutralSuffix must be boolean`);
+      }
+      assertProbability(rule.probability, `${path}.probability`);
+      const key = JSON.stringify([rule.source, ...rule.coda]);
+      if (seen.has(key)) throw new Error(`${path} repeats a source and coda`);
+      seen.add(key);
+    }
+  }
   for (const edge of ["initial", "final"] as const) {
     const seen = new Set<string>();
     for (const [index, { source, target, probability }] of policy[edge].entries()) {

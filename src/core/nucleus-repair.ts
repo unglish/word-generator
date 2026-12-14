@@ -152,6 +152,7 @@ function alternateUnstressedNucleus(
   policy: NucleusRepairPolicy,
   index: number,
   alternations: UnstressedRootNuclei,
+  suffix?: MorphologyPlan["suffix"],
 ): void {
   const syllables = context.word.syllables;
   const syllable = syllables[index];
@@ -161,7 +162,14 @@ function alternateUnstressedNucleus(
 
   const rules = index === 0 ? alternations.initial : alternations.final;
   const source = syllable.nucleus[0].sound;
-  const rule = rules.find(alternation => alternation.source === source);
+  const specific = index === 0 ? undefined : alternations.finalByCoda?.find(entry =>
+    entry.source === source && entry.coda.length === syllable.coda.length
+      && entry.coda.every((sound, i) => syllable.coda[i].sound === sound),
+  );
+  if (suffix && (!specific?.beforeNeutralSuffix || suffix.stressEffect !== "none")) return;
+  const onsetTail = syllable.onset.at(-1);
+  if (onsetTail && specific?.preserveAfter?.includes(onsetTail.sound)) return;
+  const rule = specific ?? rules.find(alternation => alternation.source === source);
   if (!rule) return;
 
   const neighbor = syllables[index === 0 ? 1 : index - 1];
@@ -272,5 +280,5 @@ export function alternateUnstressedRootNuclei(
   if (length < 2) return;
   // An attaching affix can retain or resound the stem vowel at its own edge.
   if (!affixes?.prefix) alternateUnstressedNucleus(context, policy, 0, alternations);
-  if (!affixes?.suffix) alternateUnstressedNucleus(context, policy, length - 1, alternations);
+  alternateUnstressedNucleus(context, policy, length - 1, alternations, affixes?.suffix);
 }

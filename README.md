@@ -206,6 +206,16 @@ English favors weak vowels in unstressed root-edge syllables
 before spelling. The optional `unstressedRootNuclei` policy sets those choices
 at the initial and final edges. See [the stress-conditioned CMU reference](./docs/cmu-root-reference.md#nuclei-by-stress).
 
+Within this policy, `finalByCoda` matches a source vowel and the entire
+sequence of consonants that ends the root. An empty `coda` matches an open
+syllable. English favors /iː/ (the vowel in *see*) in open unstressed endings
+and favors /ə/ or /ɪ/ before specific consonants. An exact rule replaces the
+general final rule for that vowel. Each rule can preserve the vowel after
+specified onset sounds with `preserveAfter`, or apply before a stress-neutral
+suffix with `beforeNeutralSuffix: true`. Stress, neighboring vowels and
+phonotactic restrictions still constrain the choice. Because the generator
+makes this choice before spelling, it can change which attempt wins for a seed.
+
 In bare two-syllable words, English can read an initial **e** with the
 vowel in *bed* when the original vowel is /ɪ/, carries primary stress and
 comes immediately before /k/. The /k/ can belong to either syllable.
