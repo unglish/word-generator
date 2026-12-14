@@ -234,7 +234,7 @@ function nucleusAccept(
  * Filter joint rime outcomes (nucleus + coda) against onset bans and shared
  * variety coda hard bans (final-only when `isEndOfWord`).
  */
-function rimeAccept(
+export function rimeAccept(
   rules: RootRules,
   onset: readonly Phoneme[],
   isEndOfWord: boolean,

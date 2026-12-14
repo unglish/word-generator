@@ -81,7 +81,11 @@ function fittedEdgeConfigFromLanguage(config: LanguageConfig): FittedEdgeConfig 
 }
 
 export function jointRimeOnsetConfigFromLanguage(config: LanguageConfig): JointRimeOnsetConfig {
-  return { ...fittedEdgeConfigFromLanguage(config), boundaryDrops: config.generationWeights.boundaryPolicy };
+  return {
+    ...fittedEdgeConfigFromLanguage(config),
+    boundaryDrops: config.generationWeights.boundaryPolicy,
+    medialOnsetAlternations: optionalSetting(config, "medialOnsetAlternations"),
+  };
 }
 
 export function soundFirstConfigFromLanguage(config: LanguageConfig, windows: SoundFirstTables): SoundFirstConfig {

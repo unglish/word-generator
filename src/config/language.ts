@@ -308,6 +308,15 @@ export interface RootRepetitionPolicy {
   preserveCodaInitials?: readonly string[];
 }
 
+/** One permitted singleton onset change after an exact root coda. */
+export interface MedialOnsetAlternation {
+  readonly coda: readonly string[];
+  readonly source: string;
+  readonly target: string;
+  /** Each rime is one nucleus sound followed by its complete coda. */
+  readonly rimes: readonly (readonly [string, ...string[]])[];
+}
+
 export interface UnstressedNucleusAlternation {
   readonly source: string;
   readonly target: string;
@@ -1069,6 +1078,8 @@ export interface LanguageConfig {
   hiatusPolicy?: HiatusPolicy;
   /** Optional dissimilation weights for lexical roots. */
   rootRepetition?: RootRepetitionPolicy;
+  /** Ordered singleton onset changes for completed joint-rime-onset roots. */
+  medialOnsetAlternations?: readonly MedialOnsetAlternation[];
   /** Rebalance unstressed root-edge vowels before spelling. */
   unstressedRootNuclei?: UnstressedRootNuclei;
 
@@ -1811,6 +1822,24 @@ export function resolveUnstressedRootEnding(config: LanguageConfig): UnstressedR
   if (config.rootEngine !== "joint-rime-onset" || optionalSetting(config, "writer") !== "fitted-pair-trigram"
     || config.gapSpellings?.length) return undefined;
   return optionalSetting(config.pronunciation, "unstressedRootEnding");
+}
+
+function validateMedialOnsetAlternations(config: LanguageConfig): void {
+  const rules = optionalSetting(config, "medialOnsetAlternations");
+  if (rules === undefined) return;
+  if (!Array.isArray(rules)) throw new Error("medialOnsetAlternations must be an array");
+  const sound = (s: unknown) => typeof s === "string" && s.length > 0;
+  const sequence = (s: unknown) => Array.isArray(s) && s.length > 0 && s.every(sound);
+  for (const [index, rule] of rules.entries()) {
+    const path = `medialOnsetAlternations[${index}]`;
+    if (!sequence(rule?.coda)) throw new Error(`${path}.coda must be a nonempty sound sequence`);
+    if (!sound(rule.source) || !sound(rule.target) || rule.source === rule.target) {
+      throw new Error(`${path} must name distinct source and target sounds`);
+    }
+    if (!Array.isArray(rule.rimes) || !rule.rimes.length || !rule.rimes.every(sequence)) {
+      throw new Error(`${path}.rimes must contain nonempty sound sequences`);
+    }
+  }
 }
 
 function validateUnstressedRootNuclei(config: LanguageConfig): void {
@@ -2625,6 +2654,7 @@ export function validateConfig(config: LanguageConfig): void {
   }
 
   validateRootRepetition(config);
+  validateMedialOnsetAlternations(config);
   validateUnstressedRootNuclei(config);
 
   if (config.morphology?.boundaryPolicy?.fallbackBridgeOnsets) {

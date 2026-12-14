@@ -1,8 +1,15 @@
-import { sonorityClass, type SonorityHierarchy } from "../config/language.js";
+import { sonorityClass, type MedialOnsetAlternation, type SonorityHierarchy } from "../config/language.js";
 import type { Phoneme } from "../types.js";
 
-/** The only config a junction check reads: the sonority hierarchy's manner ranks. */
-export type JunctionSonority = { sonorityHierarchy: SonorityHierarchy };
+/** Raw draws use the hierarchy alone. Completed roots can also contain licensed alternations. */
+export interface JunctionSonority {
+  sonorityHierarchy: SonorityHierarchy;
+  medialOnsetAlternations?: readonly MedialOnsetAlternation[];
+}
+
+export function matchesCoda(coda: readonly Phoneme[], sounds: readonly string[]): boolean {
+  return coda.length === sounds.length && coda.every((p, i) => p.sound === sounds[i]);
+}
 
 export type SspViolation = "rule1" | "rule2" | "rule3" | "multi";
 
@@ -58,6 +65,11 @@ function getSspViolations(
   const onsetStart = sonorityClass(onset[0], config);
 
   const rule1 = hasRisingCodaTowardBoundary(coda, config);
+  // Exempt only this exact consonant junction from the cross-boundary
+  // comparison. Internal coda ordering and articulatory checks still apply.
+  if (onset.length === 1 && config.medialOnsetAlternations?.some(
+    rule => rule.target === onset[0].sound && matchesCoda(coda, rule.coda),
+  )) return { rule1, rule2: false, rule3: false };
   const rule2 = codaEnd === onsetStart &&
     !isSspExceptionSound(coda[coda.length - 1].sound) &&
     !isSspExceptionSound(onset[0].sound);

@@ -7,6 +7,8 @@
  * observation-count distribution switch). The coda is then drawn from joint
  * rimes that begin with that nucleus. This is the default English root engine.
  */
+import type { MedialOnsetAlternation } from "../../config/language.js";
+import { matchesCoda, validateJunction } from "../junction.js";
 import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
 import { tripleNucleusPenalty } from "../root-repetition.js";
 import { repairVowelHiatus } from "../segment-boundaries.js";
@@ -18,11 +20,12 @@ import {
 } from "../root-engine.js";
 import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
 import type { BoundaryDropPolicy } from "../segment-boundaries.js";
-import { traceStage } from "../trace.js";
+import { traceStage, type TraceCollector } from "../trace.js";
 import { rimeTablePos } from "./fitted-data.js";
 import {
   adjustBoundaryThenAlignOnset,
   prepareRimes,
+  rimeAccept,
   type FittedEdgeConfig,
   createNucleusSampler,
   finishLexicalRoot,
@@ -44,6 +47,48 @@ export const JOINT_RIME_ONSET_ENGINE_ID = "joint-rime-onset";
 export interface JointRimeOnsetConfig extends FittedEdgeConfig {
   /** Chances of dropping a coda consonant at a syllable boundary. */
   boundaryDrops: BoundaryDropPolicy;
+  medialOnsetAlternations?: readonly MedialOnsetAlternation[];
+}
+
+function matchesAlternation(rule: MedialOnsetAlternation, left: Phoneme[], right: Syllable): boolean {
+  return right.onset[0].sound === rule.source && matchesCoda(left, rule.coda)
+    && rule.rimes.some(([vowel, ...tail]) =>
+      vowel === right.nucleus[0].sound && matchesCoda(right.coda, tail));
+}
+
+/** Wait for the repaired root rime. Raw draws and their coda trimming stay unchanged. */
+function prepareMedialOnsets(
+  medialOnsetAlternations: readonly MedialOnsetAlternation[] | undefined,
+  rules: FittedRules,
+  acceptMedialOnset: (phones: readonly Phoneme[]) => boolean,
+) {
+  if (!medialOnsetAlternations?.length) return;
+  const junction = { sonorityHierarchy: rules.tables.sonorityHierarchy, medialOnsetAlternations };
+  const alternations = medialOnsetAlternations.flatMap(rule => {
+    const target = rules.tables.positionPhonemes.onset.find(p => p.sound === rule.target);
+    if (!target || !acceptMedialOnset([target])) return [];
+    if (rules.tables.bannedSet?.has(`${rule.coda.at(-1)}|${target.sound}`)) return [];
+    return [{ rule, target }];
+  });
+
+  return (syllables: Syllable[], trace?: TraceCollector) => {
+    for (let i = 1; i < syllables.length; i++) {
+      const left = syllables[i - 1].coda;
+      const right = syllables[i];
+      if (!left.length || right.onset.length !== 1 || right.nucleus.length !== 1) continue;
+      for (const { rule, target } of alternations) {
+        if (!matchesAlternation(rule, left, right)) continue;
+        const onset = [target];
+        if (!validateJunction(left, onset, junction)) continue;
+        if (!rimeAccept(rules, onset, i === syllables.length - 1)(right.nucleus, right.coda)) continue;
+        traceStage(trace, "alternateMedialOnset", { syllables }, () => {
+          right.onset = onset;
+          trace?.recordRepair("alternateMedialOnset", rule.source, rule.target, `root syllable ${i}`);
+        });
+        break;
+      }
+    }
+  };
 }
 
 /** Build a joint-rime-onset root engine from its config and the shared phonology. */
@@ -56,6 +101,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
   const rimes = new Map<string, ReturnType<typeof prepareRimes>>();
   const acceptInitialOnset = fittedClusterAllowed(rules, "onset", true);
   const acceptMedialOnset = fittedClusterAllowed(rules, "onset", false);
+  const alternateOnsets = prepareMedialOnsets(config.medialOnsetAlternations, rules, acceptMedialOnset);
   function acceptsAfter(previous: Syllable | undefined, phones: readonly Phoneme[]): boolean {
     if (!previous) return acceptInitialOnset(phones);
     if (!acceptMedialOnset(phones)) return false;
@@ -149,7 +195,9 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
         word.syllables = syllables;
       });
 
-      return finishLexicalRoot(word, plans, input, rules, JOINT_RIME_ONSET_ENGINE_ID);
+      finishLexicalRoot(word, plans, input, rules, JOINT_RIME_ONSET_ENGINE_ID);
+      alternateOnsets?.(word.syllables, t);
+      return word.syllables;
     },
   };
 }

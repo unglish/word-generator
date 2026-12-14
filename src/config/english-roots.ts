@@ -302,6 +302,13 @@ export const englishClusterLimits: ClusterLimits = {
   ],
 };
 
+// Right rimes attested after medial /ŋk/ in the aligned English roots.
+// Prefer /ʃ/ for /ən/ (as in function). Keep onset clusters such as /st/ intact.
+export const englishMedialOnsetAlternations: LanguageConfig["medialOnsetAlternations"] = [
+  { coda: ["ŋ", "k"], source: "s", target: "ʃ", rimes: [["ə", "n"], ["ə", "s"]] },
+  { coda: ["ŋ", "k"], source: "s", target: "t", rimes: [["aɪ"], ["ɪ", "v"], ["ɚ"], ["ɪ"], ["ə"], ["ə", "m"]] },
+];
+
 export const englishSonorityConstraints: SonorityConstraints = {
   risingOnset: true,
   fallingCoda: true,

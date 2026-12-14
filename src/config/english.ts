@@ -10,6 +10,7 @@ import {
   englishGenerationWeights,
   englishHiatusPolicy,
   englishInvalidClusters,
+  englishMedialOnsetAlternations,
   englishRootRepetition,
   englishSonorityConstraints,
   englishSonorityHierarchy,
@@ -356,6 +357,7 @@ export const englishConfig: LanguageConfig = {
   hiatusPolicy: englishHiatusPolicy,
 
   rootRepetition: englishRootRepetition,
+  medialOnsetAlternations: englishMedialOnsetAlternations,
 
   unstressedRootNuclei: englishUnstressedRootNuclei,
 

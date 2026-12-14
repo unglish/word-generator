@@ -30,6 +30,7 @@ export type {
   PronunciationConfig,
   GenerationWeights,
   RootRepetitionPolicy,
+  MedialOnsetAlternation,
   UnstressedRootNuclei,
   UnstressedRootEnding,
   UnstressedNucleusAlternation,
