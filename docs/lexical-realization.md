@@ -20,8 +20,9 @@ construct their own words, and is populated by the generation APIs.
 The generation order is:
 
 1. Generate and repair the lexical root, then assign root stress.
-2. Resolve allomorphs and root sound alternations, assemble affix syllables, and
-   apply the affixes' stress effects.
+2. Apply any configured suffix `openFinalNucleusReplacements` to an incompatible
+   open root-final vowel, resolve allomorphs and root sound alternations,
+   assemble affix syllables, and apply the affixes' stress effects.
 3. Enforce the configured primary-stress nucleus restrictions. If final stress
    promotes an underlying forbidden vowel, update that lexical choice before
    selecting its spelling.
@@ -94,9 +95,10 @@ Gate thresholds are unchanged. The ten-seed calibration of this weight, with
 full-precision floor exceptions, is kept with the rest of the evidence (see
 [Evidence](#evidence)).
 
-With tracing enabled, `applyStress` exposes root stress, `assembleMorphology`
-exposes affix stress changes, and `repairFinalStressedNuclei` exposes any final
-lexical nucleus correction. The single `generatePronunciation` stage records
+With tracing enabled, `applyStress` exposes root stress,
+`repairAffixBoundaryNucleus` (when triggered) exposes any open root-final vowel
+replacement before a suffix, `assembleMorphology` exposes affix stress changes,
+and `repairFinalStressedNuclei` exposes any final lexical nucleus correction. The single `generatePronunciation` stage records
 the full lexical form before realization and the surface form afterward.
 Snapshots include stress, reduced nucleus indices, and aspiration coordinates.
 The orthographic trace identifies its `source` as the lexical root and records

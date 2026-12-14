@@ -74,7 +74,7 @@ seeds are) keep word keys distinct, not stage streams apart.
 | `repair_vowel_hiatus` | attempt | weighted bridge onsets for residual root hiatus |
 | `assign_stress` | attempt | `applyStress` |
 | `post_stress_repair` | attempt | stressed and positional nucleus repairs, unstressed-root alternation |
-| `preview_morphology` | attempt | affix assembly and final stressed-nucleus repair (was `lookaheadSeed`) |
+| `preview_morphology` | attempt | affix boundary nucleus repair, affix assembly and final stressed-nucleus repair (was `lookaheadSeed`) |
 | `spell` | attempt | root spelling and bare-word gap spellings (see below) |
 | `finalize_root_spelling` | selected attempt | ordinary medial onset doubling (formerly `medialSeed`) and medial closure spellings |
 | `render_pronunciation` | attempt or selected attempt | `generatePronunciation` |

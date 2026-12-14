@@ -215,6 +215,15 @@ Omit the rule to preserve the original reading. It applies only with
 Fallback roots and suffixes that affect stress keep their original readings.
 See [how the selected attempt is replayed](./docs/stage-random-streams.md#replaying-a-selected-ending).
 
+Suffixes can also declare `openFinalNucleusReplacements` to replace incompatible
+open root-final vowels before affix assembly and spelling. English uses this on
+`-ed`, `-er`, `-est`, and `-ery` to replace open root-final /ə/ and /ɑ/ with
+productive English verb/adjective open-final vowels (primarily /i:/ and /ɚ/ when
+unstressed) so those boundaries spell natural joins (`-ied`, `-ered`, `-ier`,
+`-iest`) instead of un-English `a+e` sequences, while leaving bare `-a` roots,
+`-s` plurals, and root-internal `ae` intact. Omit the field on custom suffixes to
+keep open root-final vowels unchanged.
+
 After retuning those tables, run:
 
 ```bash

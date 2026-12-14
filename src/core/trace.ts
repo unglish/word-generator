@@ -140,7 +140,7 @@ export interface NucleusReplacementTrace {
   /** Retained coda at selection time, before later surface/affix processing. */
   coda: string[];
   edges: { initial: boolean; final: boolean };
-  weighting: "nucleus-only" | "nucleus-times-word-position";
+  weighting: "nucleus-only" | "nucleus-times-word-position" | "configured-boundary";
   eligibleCandidateEntries: number;
   /** Finite positive candidates removed only by configured nucleus/coda pairs (including following-onset rules). */
   positivePairExclusions: number;
