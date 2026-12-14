@@ -575,6 +575,16 @@ export interface VowelReductionConfig {
   };
 }
 
+/** Read a primary-stressed vowel at the start of an unaffixed two-syllable root. */
+export interface StressedRootOpening {
+  /** The single lowercase letter selected for the vowel. */
+  readonly letter: string;
+  /** The next consonant, in either the first coda or the second onset. */
+  readonly following: string;
+  readonly source: string;
+  readonly target: string;
+}
+
 /** An alternative reading for a spelled, unstressed final root syllable. */
 export interface UnstressedRootEnding {
   /** Lowercase letters at the end of the base spelling. */
@@ -592,6 +602,8 @@ export interface UnstressedRootEnding {
  * This is the canonical pronunciation entrypoint on LanguageConfig.
  */
 export interface PronunciationConfig {
+  /** Alternative initial vowel before a consonant in bare two-syllable words. */
+  stressedRootOpening?: StressedRootOpening;
   /** Try this reading after selection only if the spelling and all other sounds survive. */
   unstressedRootEnding?: UnstressedRootEnding;
   /** Stress assignment rules. */
@@ -1818,10 +1830,13 @@ function validateMedialOnset(policy: MedialOnsetDoubling): void {
 }
 
 /** Exact gap overrides can depend on the original vowel and affect acceptance. */
-export function resolveUnstressedRootEnding(config: LanguageConfig): UnstressedRootEnding | undefined {
+export function resolveRootReadings(config: LanguageConfig): Pick<PronunciationConfig, "stressedRootOpening" | "unstressedRootEnding"> {
   if (config.rootEngine !== "joint-rime-onset" || optionalSetting(config, "writer") !== "fitted-pair-trigram"
-    || config.gapSpellings?.length) return undefined;
-  return optionalSetting(config.pronunciation, "unstressedRootEnding");
+    || config.gapSpellings?.length) return {};
+  return {
+    stressedRootOpening: optionalSetting(config.pronunciation, "stressedRootOpening"),
+    unstressedRootEnding: optionalSetting(config.pronunciation, "unstressedRootEnding"),
+  };
 }
 
 function validateMedialOnsetAlternations(config: LanguageConfig): void {
@@ -2018,9 +2033,27 @@ export function validateConfig(config: LanguageConfig): void {
     }
   };
 
+  const openingPath = "pronunciation.stressedRootOpening";
+  assertOptionalObjectSetting(config.pronunciation, "stressedRootOpening", openingPath);
+  const { stressedRootOpening: opening, unstressedRootEnding: ending } = resolveRootReadings(config);
+  if (opening) {
+    assertAllowedKeys(opening, ["letter", "following", "source", "target"], openingPath);
+    if (typeof opening.letter !== "string" || !/^[a-z]$/.test(opening.letter)) {
+      throw new Error(`${openingPath}.letter must be one lowercase letter`);
+    }
+    for (const key of ["source", "target"] as const) {
+      if (!config.phonemes.some(p => p.sound === opening[key] && p.nucleus !== undefined)) {
+        throw new Error(`${openingPath}.${key} must name a nucleus phoneme`);
+      }
+    }
+    if (opening.source === opening.target || !config.phonemes.some(p =>
+      p.sound === opening.following && (p.onset !== undefined || p.coda !== undefined))) {
+      throw new Error(`${openingPath} requires distinct vowels and a following consonant`);
+    }
+  }
+
   const endingPath = "pronunciation.unstressedRootEnding";
   assertOptionalObjectSetting(config.pronunciation, "unstressedRootEnding", endingPath);
-  const ending = resolveUnstressedRootEnding(config);
   if (ending) {
     assertAllowedKeys(ending, ["letters", "coda", "source", "target"], endingPath);
     if (typeof ending.letters !== "string" || !/^[a-z]+$/.test(ending.letters)) {

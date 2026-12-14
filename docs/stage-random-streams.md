@@ -134,19 +134,25 @@ After the last boundary it repairs vowel hiatus from left to right. The
 boundary can change the scored root and which attempt wins. Affix hiatus
 choices still belong to `preview_morphology`.
 
-### Replaying a selected ending
+<a id="replaying-a-selected-ending"></a>
 
-When an accepted root matches `pronunciation.unstressedRootEnding`, the
-generator can replay the winning attempt once. It reuses the word key,
+### Replaying a selected vowel
+
+An accepted root can match `pronunciation.unstressedRootEnding` or
+`pronunciation.stressedRootOpening`. The ending takes priority if both
+qualify. The opening requires a bare two-syllable root with primary stress
+on its first vowel and no initial consonant.
+
+The generator can replay the winning attempt once. It reuses the word key,
 attempt index, root targets and affix plan. Each replayed stage starts at its
 original seed. This consumes no extra caller draws and leaves the original
 search's scores, proposed lengths, retries and selection intact.
 
 The replay tries the new vowel before spelling and affix assembly. It must
 preserve the length score, grapheme choices, spelling, hyphenation, stress and
-all other sounds. A successful replay records `readUnstressedEnding` in
-`trace.stages` and `trace.repairs`. Its spelling evidence and lexical form
-describe the revised vowel. If a check fails the generator returns the
+all other sounds. A successful replay records `readUnstressedEnding` or
+`readStressedOpening` in `trace.stages` and `trace.repairs`. Its spelling evidence
+and lexical form describe the revised vowel. If a check fails the generator returns the
 original word and trace.
 
 ## Trace

@@ -32,6 +32,7 @@ export type {
   RootRepetitionPolicy,
   MedialOnsetAlternation,
   UnstressedRootNuclei,
+  StressedRootOpening,
   UnstressedRootEnding,
   UnstressedNucleusAlternation,
   OpenFinalNucleusReplacement,

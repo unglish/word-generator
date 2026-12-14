@@ -12,10 +12,11 @@ import { type RNG, createSeededRng, createDefaultRng } from "../utils/random.js"
 import { optionalSetting } from "../config/optional-setting.js";
 import {
   LanguageConfig,
+  type StressedRootOpening,
   type UnstressedRootEnding,
   validateConfig,
   resolveLetterLengthRelaxedAfter,
-  resolveUnstressedRootEnding,
+  resolveRootReadings,
   ResolvedStressRules,
   resolveAspirationRules,
 } from "../config/language.js";
@@ -40,7 +41,7 @@ import {
   type NucleusRepairPolicy,
 } from "./nucleus-repair.js";
 import { RejectionTraceCollector } from "./rejection-trace.js";
-import { matchesEnding, sameWordExceptEnding, tryEnding } from "./selected-ending.js";
+import { matchesEnding, matchesOpening, sameWordExceptVowel, tryEnding, tryOpening } from "./selected-ending.js";
 import { chooseRootAttempt } from "./root-attempt-search.js";
 import { assertRootRimeCompatibility } from "./rime-compatibility.js";
 import {
@@ -98,6 +99,7 @@ interface GeneratorRuntime extends PhonotacticTables {
   applyGapSpellings: GapSpellingApplicator;
   doubleMedialOnset: ReturnType<typeof createMedialOnsetDoubler>;
   nucleusRepair: NucleusRepairPolicy;
+  stressedRootOpening?: StressedRootOpening;
   unstressedRootEnding?: UnstressedRootEnding;
   onsetPrependerSet?: Set<string>;
   rootLengthPolicy: RootLengthPolicy;
@@ -123,7 +125,7 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     ...tables,
     config,
     rootEngine: createRootEngineFromLanguage(config, phonology),
-    unstressedRootEnding: resolveUnstressedRootEnding(config),
+    ...resolveRootReadings(config),
     nucleusRepair,
     resolvedStress,
     resolvedPronunciation,
@@ -308,6 +310,18 @@ interface AffixedRoot {
  * that is returned to the caller.
  */
 type SpelledRoot = (Pick<LexicalForm, "root"> | AffixedRoot) & { baseSpelling: BaseSpelling };
+
+/** Preserve the existing ending replay when both edges qualify. */
+function selectedReading(rt: GeneratorRuntime, spelled: SpelledRoot, affixes?: NonBareMorphologyPlan) {
+  const { unstressedRootEnding: ending, stressedRootOpening: opening } = rt;
+  const { root, baseSpelling } = spelled;
+  const suffix = affixes?.suffix;
+  if (ending && (!suffix || suffix.stressEffect === "none") && matchesEnding(root, ending)
+    && baseSpelling.surface().endsWith(ending.letters)) return ending;
+  if (!affixes && opening && matchesOpening(root, opening)
+    && baseSpelling.surface().startsWith(opening.letter)) return opening;
+  return undefined;
+}
 
 function isAffixedRoot(spelled: SpelledRoot): spelled is AffixedRoot & { baseSpelling: BaseSpelling } {
   return "morphology" in spelled;
@@ -626,16 +640,17 @@ function generateOneWord(
   const { context, spelled } = selection.selected.value;
   const evidence = rejectionTrace?.finish(selection);
   const original = finishWord(rt, selectAttempt(context, spelled), wordStreams.key, evidence);
-  const rule = rt.unstressedRootEnding;
-  const suffix = affixPlan?.suffix;
-  if (!rule || !selection.acceptedBy || (suffix && suffix.stressEffect !== "none")
-    || !matchesEnding(spelled.root, rule) || !spelled.baseSpelling.surface().endsWith(rule.letters)) return original;
+  if (!selection.acceptedBy) return original;
+  const rule = selectedReading(rt, spelled, affixPlan);
+  if (!rule) return original;
 
   // The search owns the retry history. Only replay its winner, starting from
   // the same seeds so the new root has its own complete spelling and trace.
   const winner = selection.selectedAttempt;
   const alternate = propose(winner, wordStreams.freshAttempt(winner)).context;
-  if (!tryEnding(alternate, rt.nucleusRepair, rule)) return original;
+  const applied = "letter" in rule ? tryOpening(alternate, rt.nucleusRepair, rule)
+    : tryEnding(alternate, rt.nucleusRepair, rule);
+  if (!applied) return original;
   const candidate = spell(alternate);
   const lengths = selection.selected.lengths;
   if (candidate.lengths.letters !== lengths.letters || candidate.lengths.phonemes !== lengths.phonemes
@@ -643,7 +658,7 @@ function generateOneWord(
 
   const replay = candidate.value.spelled;
   const revised = finishWord(rt, selectAttempt(alternate, replay), wordStreams.key, evidence);
-  return sameWordExceptEnding(original, revised, spelled.baseSpelling, replay.baseSpelling, rule) ? revised : original;
+  return sameWordExceptVowel(original, revised, spelled.baseSpelling, replay.baseSpelling, rule) ? revised : original;
 }
 
 /**
