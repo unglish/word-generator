@@ -93,7 +93,7 @@ describe("final vowel choice by complete coda", () => {
       const last = stage?.before.at(-1);
       return !!last && last.nucleus[0] === source && last.coda.join(" ") === coda.join(" ")
         && stage?.after.at(-1)?.nucleus[0] !== source;
-    }, { property: `a changed final /${source}/ before coda ${JSON.stringify(coda)}`, limit: 5_000 });
+    }, { property: `a changed final /${source}/ before coda ${JSON.stringify(coda)}`, limit: 20_000 });
     const stage = alternationStage(word)!;
     const before = stage.before.at(-1)!;
     expect(before.stress).toBeUndefined();
