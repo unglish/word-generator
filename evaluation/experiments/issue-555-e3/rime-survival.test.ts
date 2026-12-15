@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig } from "../../../src/index.js";
 import { JOINT_RIME_ONSET_ENGINE_ID } from "../../../src/core/engines/joint-rime-onset.js";
 import { findExample } from "../../../src/test-support/find-example.js";
+import { ruleStress } from "../../../src/test-support/rule-stress.js";
 import {
   attributeStage,
   pickDrawnStage,
@@ -13,9 +14,17 @@ import {
 
 describe("rime survival attribution (exported helpers)", () => {
   it("attributes a prefixed root's syl0 to repairStressedNuclei", () => {
+    // Fitted stress is planned before the vowels and needs no repair, so this
+    // takes English's hand-set rule-based stress, which can stress a weak vowel.
     const generator = createGenerator({
       ...englishConfig,
       rootEngine: JOINT_RIME_ONSET_ENGINE_ID,
+      pronunciation: { ...englishConfig.pronunciation, stress: ruleStress({
+        type: "ot", otConfig: { noise: 4, constraints: [
+          { name: "WSP", weight: 3 }, { name: "ALIGN-LEFT", weight: 6.5 }, { name: "ALIGN-RIGHT", weight: 1 },
+          { name: "NONFINALITY", weight: 12, nucleusWeightAdjustments: { "ɚ": 5.5 } }, { name: "NONINITIAL", weight: 8.5 },
+        ] },
+      }) },
     });
     const { seed, word } = findExample(
       ({ lexical, trace }) => lexical?.rootSyllableStart === 1

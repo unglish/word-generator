@@ -105,17 +105,24 @@ describe("final vowel choice by complete coda", () => {
     expect(plain).toEqual(generateWord({ seed }));
   });
 
-  it("protects the unstressed /fi:ld/ rime even with an otherwise certain change", () => {
-    const generator = createGenerator({
+  it("protects an unstressed /i:ld/ rime after a listed onset even with an otherwise certain change", () => {
+    // English lists /f/ (field), but unstressed final /fi:ld/ is rare, so the rule lists the onset of the first /i:ld/ it changes.
+    const certain = (preserveAfter?: string[]) => createGenerator({
       ...englishConfig,
       unstressedRootNuclei: {
         ...policy,
-        finalByCoda: [{ source: "i:", target: "ə", probability: 100, coda: ["l", "d"], preserveAfter: ["f"] }],
+        finalByCoda: [{ source: "i:", target: "ə", probability: 100, coda: ["l", "d"], preserveAfter }],
       },
     });
-    const word = generator.generateWord({ seed: 978056230, trace: true });
-    expect(word.written.clean).toBe("perfield");
-    expect(alternationStage(word)!.after.at(-1)).toMatchObject({ onset: ["f"], nucleus: ["i:"], coda: ["l", "d"] });
+    const { word: changed, options } = findExample(word => {
+      const stage = alternationStage(word);
+      const last = stage?.before.at(-1);
+      return !!last && last.onset.length > 0 && last.nucleus[0] === "i:" && last.coda.join(" ") === "l d"
+        && stage?.after.at(-1)?.nucleus[0] === "ə";
+    }, { property: "a changed final /i:ld/", limit: 6_000, generator: certain() });
+    const before = alternationStage(changed)!.before.at(-1)!;
+    const word = certain([before.onset.at(-1)!]).generateWord(options);
+    expect(alternationStage(word)!.after.at(-1)).toEqual(before);
   });
 
   it("moves unstressed /i:/ toward open finals and away from closed finals", () => {

@@ -874,23 +874,13 @@ describe("monosyllable position weight selection", () => {
 
 describe("syllable-based position filtering", () => {
   it("\"igh\" only appears in the final syllable (10k words)", () => {
-    const words = generateWords(10000, { seed: 42, morphology: false });
-    let violations = 0;
-
-    for (const w of words) {
-      const hyph = w.written.hyphenated.toLowerCase();
-      const syllableParts = hyph.split("&shy;");
-
-      // Check if "igh" appears in any non-final syllable
-      for (let si = 0; si < syllableParts.length - 1; si++) {
-        if (syllableParts[si].includes("igh")) {
-          violations++;
-        }
-      }
-    }
-
-    console.log(`  igh in non-final syllable: ${violations}/10000`);
-    expect(violations).toBeLessThanOrEqual(5);
+    // Reads the /aɪ/ choices, not the letters: medial "eigh" (/eɪ/, as in eighty) is legal.
+    const words = generateWords(10000, { seed: 42, morphology: false, trace: true });
+    const igh = words.flatMap(w => w.trace!.graphemeSelections
+      .filter(g => g.phoneme === "aɪ" && g.selected === "igh")
+      .map(g => g.syllableIndex === w.syllables.length - 1));
+    expect(igh).toContain(true);
+    expect(igh).not.toContain(false);
   });
 
   it("\"wh\" only appears in the first syllable (10k words)", () => {

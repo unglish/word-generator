@@ -179,7 +179,7 @@ describe("consonant doubling over a seed sample", () => {
   ])("spells a stressed short vowel and final s for /z/ as zz before -$written", ({ suffix, written }) => {
     const { word } = findExample((candidate) => {
       const final = candidate.lexical?.root.at(-1);
-      return candidate.trace?.morphology?.suffix === suffix && !!final && final.coda.at(-1)?.sound === "z"
+      return candidate.trace?.morphology?.suffix === suffix && final?.coda.length === 1 && final.coda[0].sound === "z"
         && isStressedShort(final) && /[^aeiou][aeiou]s$/.test(candidate.trace?.baseSpelling?.surface ?? "");
     }, {
       property: `a stressed short-vowel root ending in s for /z/ before -${written}`,
@@ -264,8 +264,9 @@ describe("consonant doubling over a seed sample", () => {
   it("applies the letter and phoneme rules before final spelling repairs", () => {
     // `expectedRoot` models the roots legacy writes; the trigram's root-final
     // c takes the join's respelling, tested above.
+    // About 11 rewritten roots per 1,000 seeds here (111 in 10,000).
     const tally = { rewritten: 0, unchanged: 0 };
-    for (let seed = 5_000_000; seed < 5_004_500; seed++) {
+    for (let seed = 5_000_000; seed < 5_010_000; seed++) {
       const c = doublingCase(generateLegacyWord({ seed, trace: true }));
       if (!c) continue;
       const expected = expectedRoot(c);

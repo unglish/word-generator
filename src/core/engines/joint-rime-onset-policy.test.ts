@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig } from "../../index.js";
 import { JOINT_RIME_ONSET_ENGINE_ID } from "./joint-rime-onset.js";
+import { searchSeeds } from "../../test-support/find-example.js";
 
 const candidate = { ...englishConfig, rootEngine: JOINT_RIME_ONSET_ENGINE_ID };
 const bare = { morphology: false, trace: true } as const;
@@ -69,15 +70,25 @@ describe("joint-rime-onset variety rules", () => {
   });
 
   it("applies the configured /l/ dissimilation when drawing a coda", () => {
-    const weighted = createGenerator(candidate).generateWord({ ...bare, seed: 17 });
+    const weighted = createGenerator(candidate);
     const unrestricted = createGenerator({
       ...candidate,
       rootRepetition: { ...candidate.rootRepetition, matchingCodaOverrides: { l: 1 } },
-    }).generateWord({ ...bare, seed: 17 });
-    const firstDraw = (word: typeof weighted) =>
-      word.trace!.stages.find(stage => stage.name === "engineDraws")!.after[0];
-    expect(firstDraw(unrestricted)).toMatchObject({ onset: ["b", "l"], nucleus: ["ʌ"], coda: ["l", "p"] });
-    expect(firstDraw(weighted)).toMatchObject({ onset: ["b", "l"], nucleus: ["ʌ"], coda: ["m", "p"] });
+    });
+    const firstDraw = (generator: typeof weighted, seed: number) =>
+      generator.generateWord({ ...bare, seed }).trace!.stages.find(stage => stage.name === "engineDraws")!.after[0];
+    const dissimilated = searchSeeds(
+      { property: "an unrestricted /l/ coda after an /l/ onset whose weighted draw keeps the onset and nucleus", limit: 3_000 },
+      seed => {
+        const free = firstDraw(unrestricted, seed);
+        const dissimilated = firstDraw(weighted, seed);
+        return free.onset.at(-1) === "l" && free.coda[0] === "l"
+          && dissimilated.onset.join() === free.onset.join() && dissimilated.nucleus.join() === free.nucleus.join()
+          ? dissimilated
+          : undefined;
+      },
+    );
+    expect(dissimilated.coda[0]).not.toBe("l");
   });
 
   it("respects a generic coda inventory when no audited final profile is configured", () => {

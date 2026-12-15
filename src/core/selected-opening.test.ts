@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../index.js";
-import { findExample } from "../test-support/find-example.js";
+import { findExample, type WordSource } from "../test-support/find-example.js";
+import { ruleStress } from "../test-support/rule-stress.js";
 import type { Word } from "../types.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 
@@ -59,7 +60,7 @@ it("keeps the complete trace of every fallback root", () => {
   const fallbackControl = createGenerator({ ...englishConfig, syllableStructure, pronunciation });
   const fallbackEnglish = createGenerator({ ...englishConfig, syllableStructure });
   let fallbacks = 0;
-  for (let seed = 0; seed < 2_000; seed++) {
+  for (let seed = 0; seed < 4_000; seed++) {
     const options = { seed, syllableCount: 2, morphology: false, trace: true };
     const word = fallbackControl.generateWord(options);
     if (!ikOpening(word) || !word.written.clean.startsWith("e") || !primaryFirst(word)) continue;
@@ -70,19 +71,29 @@ it("keeps the complete trace of every fallback root", () => {
   expect(fallbacks).toBeGreaterThan(2);
 });
 
+const english: readonly [WordSource, WordSource] = [control, { generateWord }];
+// A secondary first syllable is rare under fitted stress; stress on the second syllable makes it common.
+const finalStress = ruleStress({ type: "fixed", fixedPosition: 1 });
+const finalStressed: readonly [WordSource, WordSource] = [
+  createGenerator({ ...englishConfig, pronunciation: { ...pronunciation, stress: finalStress } }),
+  createGenerator({ ...englishConfig, pronunciation: { ...englishConfig.pronunciation, stress: finalStress } }),
+];
+
 it.each([
-  ["a secondary first syllable", (word: Word) => bareIkE(word) && twoSyllables(word)
+  ["a secondary first syllable", finalStressed, (word: Word) => bareIkE(word) && twoSyllables(word)
     && word.syllables[0].stress === "ˌ"],
-  ["an unstressed first syllable", (word: Word) => bareIkE(word) && twoSyllables(word) && !word.syllables[0].stress],
-  ["a written i", (word: Word) => bareIk(word) && twoSyllables(word) && primaryFirst(word)
+  ["an unstressed first syllable", english, (word: Word) => bareIkE(word) && twoSyllables(word)
+    && !word.syllables[0].stress],
+  ["a written i", english, (word: Word) => bareIk(word) && twoSyllables(word) && primaryFirst(word)
     && word.written.clean.startsWith("i")],
-  ["a longer root", (word: Word) => bareIkE(word) && word.syllables.length > 2 && primaryFirst(word)],
-  ["an existing -ic replay", (word: Word) => word.trace!.repairs.some(repair => repair.rule === "readUnstressedEnding")],
-] as const)("keeps the complete trace after %s", (property, situation) => {
+  ["a longer root", english, (word: Word) => bareIkE(word) && word.syllables.length > 2 && primaryFirst(word)],
+  ["an existing -ic replay", english,
+    (word: Word) => word.trace!.repairs.some(repair => repair.rule === "readUnstressedEnding")],
+] as const)("keeps the complete trace after %s", (property, [baseline, generator], situation) => {
   const { seed, word } = findExample(situation, {
-    generator: control, property: `a declined opening after ${property}`, firstSeed: 918460000, limit: 20000,
+    generator: baseline, property: `a declined opening after ${property}`, firstSeed: 918460000, limit: 20000,
   });
-  expect(generateWord({ seed, trace: true })).toEqual(word);
+  expect(generator.generateWord({ seed, trace: true })).toEqual(word);
 });
 
 it("rejects an inventory mismatch", () => {
@@ -112,7 +123,7 @@ it("keeps the original vowel when the target is banned before the coda", () => {
 
 it("preserves spelling and selection across a seeded sample", () => {
   const changes: number[] = [];
-  for (let seed = 928003400; seed < 928004400; seed++) {
+  for (let seed = 928000000; seed < 928001000; seed++) {
     const before = control.generateWord({ seed, trace: true });
     const after = generateWord({ seed, trace: true });
     expect(after.written).toEqual(before.written);

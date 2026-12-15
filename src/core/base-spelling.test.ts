@@ -224,7 +224,7 @@ describe("exact base-spelling provenance", () => {
     const generator = createGenerator(legacyEnglishConfig);
     const input = { syllableCount: 2, morphology: false };
     const { word } = findExample(word => editsFor(word, "medialClosureSpelling").some(edit => edit.after === "dg"), {
-      generator, options: input, property: "a recorded dg closure", firstSeed: 20_255, limit: 4_000,
+      generator, options: input, property: "a recorded dg closure", limit: 30_000,
     });
     const trace = word.trace!.baseSpelling!;
     const edit = editsFor(word, "medialClosureSpelling")[0];

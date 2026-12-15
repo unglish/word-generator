@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createGenerator, DEFAULT_ROOT_REPAIRS, englishConfig, type RootRepairId, type WordTrace,
 } from "../index.js";
+import { findExample } from "../test-support/find-example.js";
 
 const options = { morphology: false, trace: true } as const;
 const legacy = { ...englishConfig, rootEngine: "legacy-weighted" };
@@ -71,8 +72,15 @@ describe("configured repairs in the selected root", () => {
   });
 
   it("moves the fitted engine's /θ/ drop to its configured place in the sequence", () => {
-    const sample = { ...options, seed: 61 };
-    const normal = createGenerator(englishConfig).generateWord(sample).trace!;
+    const thetaDrop = (trace: WordTrace) => {
+      const early = trace.stages.find(stage => stage.name === "repairClusters");
+      return early?.before.findIndex((syllable, i) => syllable.coda.join() === "θ" && early.after[i].coda.length === 0) ?? -1;
+    };
+    const { word, options: sample } = findExample(({ trace }) => thetaDrop(trace!) >= 0, {
+      property: "a /θ/ coda dropped by repairClusters", limit: 6_000, options: { morphology: false },
+    });
+    const normal = word.trace!;
+    const index = thetaDrop(normal);
     const reordered = createGenerator({
       ...englishConfig, rootRepairs: ["repairClusterShape", "repairClusters"],
     }).generateWord(sample).trace!;
@@ -80,11 +88,8 @@ describe("configured repairs in the selected root", () => {
     const early = normal.stages.find(stage => stage.name === "repairClusters")!;
     const shape = reordered.stages.find(stage => stage.name === "repairClusterShape")!;
     const late = reordered.stages.find(stage => stage.name === "repairClusters")!;
-    expect(early.before[1].coda).toEqual(["θ"]);
-    expect(early.before[2].onset).toEqual(["b"]);
-    expect(early.after[1].coda).toEqual([]);
-    expect(normal.stages.find(stage => stage.name === "repairClusterShape")!.before[1].coda).toEqual([]);
-    expect(shape.after[1].coda).toEqual(["θ"]);
+    expect(normal.stages.find(stage => stage.name === "repairClusterShape")!.before[index].coda).toEqual([]);
+    expect(shape.after[index].coda).toEqual(["θ"]);
     expect(late.before).toEqual(early.before);
     expect(late.after).toEqual(early.after);
   });

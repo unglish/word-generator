@@ -3,6 +3,7 @@ import { createGenerator, createSeededRng, englishConfig, generateWord } from ".
 import { findExample, searchSeeds } from "../test-support/find-example.js";
 import { ruleStress } from "../test-support/rule-stress.js";
 import type { Syllable, Word } from "../types.js";
+import { matchesEnding } from "./selected-ending.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 
 const { unstressedRootEnding, ...pronunciation } = englishConfig.pronunciation;
@@ -85,13 +86,31 @@ it.each(["bare", "suffixed", "prefixed", "both"] as const)("changes only the uns
   expect(plain).toEqual(reading.generateWord({ seed }));
 });
 
-it.each([
-  [3017785, "comedic"], // the alternative would respell the root
-  [3104984, "elessic"], // fallback
-] as const)("preserves the entire original trace when declining seed %i", (seed, spelling) => {
-  const word = generateWord({ seed, trace: true });
-  expect(word.written.clean).toBe(spelling);
-  expect(word).toEqual(control.generateWord({ seed, trace: true }));
+it("preserves the entire original trace when declining an accepted root", () => {
+  // For example, the alternative would respell the root.
+  const { seed, word } = searchSeeds({ property: "an accepted -ic root whose reading is declined", limit: 10_000 }, seed => {
+    const word = control.generateWord({ seed, trace: true });
+    const declined = word.trace!.selection!.status === "accepted" && !reducedBeforeEnding(word)
+      && matchesEnding(word.lexical!.root, unstressedRootEnding!) && spelledIc(word)
+      && generateWord({ seed }).pronunciation === word.pronunciation;
+    return declined ? { seed, word } : undefined;
+  });
+  expect(generateWord({ seed, trace: true })).toEqual(word);
+});
+
+it("preserves the entire original trace when declining a fallback root", () => {
+  // Three-syllable letter targets no root can meet, so every root falls back.
+  const unreachable: [number, number, number, number] = [1000, 1000, 1000, 1000];
+  const syllableStructure = { ...englishConfig.syllableStructure,
+    letterLengthTargets: { ...englishConfig.syllableStructure.letterLengthTargets, 3: unreachable } };
+  const fallbackControl = createGenerator({ ...englishConfig, syllableStructure, pronunciation });
+  const fallbackEnglish = createGenerator({ ...englishConfig, syllableStructure });
+  const { options, word } = findExample(word => matchesEnding(word.lexical!.root, unstressedRootEnding!) && spelledIc(word), {
+    generator: fallbackControl, options: { syllableCount: 3, morphology: false },
+    property: "a fallback root whose final unstressed /i:k/ is spelled ic", limit: 8_000,
+  });
+  expect(word.trace!.selection!.status).toBe("fallback");
+  expect(fallbackEnglish.generateWord(options)).toEqual(word);
 });
 
 // The reductions are rare under fitted stress, so those rows search the rule-stress generators.
@@ -101,7 +120,7 @@ it.each([
     const vowel = finalRootVowel(word);
     return !!vowel && vowel !== "i:" && vowel !== "ɪ" && word.trace!.baseSpelling!.surface.endsWith("ic");
   }],
-  ["a base spelling ending in -ick", 11_000, english,
+  ["a base spelling ending in -ick", 60_000, english,
     (word: Word) => finalRootVowel(word) === "i:" && word.trace!.baseSpelling!.surface.endsWith("ick")],
   ["a suffix vowel after -ic respelled -ik", 11_000, english, (word: Word) => {
     const base = word.trace!.baseSpelling!.surface;
@@ -146,7 +165,7 @@ it("respects the configured root rime ban before spelling the alternative", () =
 it("keeps the original attempt distribution and spellings over a deterministic sample", () => {
   expect(unstressedRootEnding?.letters).toBe("ic");
   let changes = 0;
-  for (let seed = 2603500; seed < 2604500; seed++) {
+  for (let seed = 2604000; seed < 2605000; seed++) {
     const before = control.generateWord({ seed, trace: true });
     const after = generateWord({ seed, trace: true });
     expect(after.written).toEqual(before.written);
