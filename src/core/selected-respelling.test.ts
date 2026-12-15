@@ -1,22 +1,44 @@
 import { expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../index.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
+import { matchesEnding } from "./selected-ending.js";
+import { searchSeeds } from "../test-support/find-example.js";
+import type { Word, WordGenerationOptions } from "../types.js";
 
 const { unstressedRootRespelling: rule, ...pronunciation } = englishConfig.pronunciation;
 const control = createGenerator({ ...englishConfig, pronunciation });
 
+const respellable = (word: Word) => matchesEnding(word.lexical!.root, rule!)
+  && rule!.spellings.some(end => word.written.clean.endsWith(end))
+  && !rule!.protectedEndings.some(end => word.written.clean.endsWith(end));
+
 it.each([
   [938003788, "pepintercsed", "pepintexed", "ɛ"],
   [938041648, "wailercs", "wailex", "ɛ"],
-  [938019858, "ralvercsing", "ralvexing", "ɪ"],
   [948050807, "fandercses", "fandexes", "ɛ"],
 ] as const)("replays the accepted winner with a shorter root at %i", (seed, old, revised, vowel) => {
-  const before = control.generateWord({ seed, trace: true });
-  const word = generateWord({ seed, trace: true });
-  const selection = word.trace!.selection!;
-  const previous = before.trace!.selection!;
+  const { before, word } = expectReplayedWinner({ seed }, vowel);
   expect(before.written.clean).toBe(old);
   expect(word.written.clean).toBe(revised);
+});
+
+it("replays the accepted winner when the new vowel reduces to /ɪ/ in speech", () => {
+  const options = searchSeeds({ property: "a replayed root ending reduced to /ɪ/", limit: 60_000, firstSeed: 938000000 }, seed => {
+    const options = { seed, syllableCount: 2 };
+    const before = control.generateWord(options);
+    if (!matchesEnding(before.lexical!.root, rule!)) return undefined;
+    const at = before.lexical!.rootSyllableStart + before.lexical!.root.length - 1;
+    return generateWord(options).syllables[at].nucleus[0].sound === "ɪ" ? options : undefined;
+  });
+  const { before, word } = expectReplayedWinner(options, "ɪ");
+  expect(rule!.spellings.map(end => before.written.clean.replace(end, rule!.replacement))).toContain(word.written.clean);
+});
+
+function expectReplayedWinner(options: WordGenerationOptions, vowel: string) {
+  const before = control.generateWord({ ...options, trace: true });
+  const word = generateWord({ ...options, trace: true });
+  const selection = word.trace!.selection!;
+  const previous = before.trace!.selection!;
   expect(word.pronunciation).toBe(before.pronunciation.replace("ɚks", vowel + "ks"));
   expect(word.lexical!.root.at(-1)!.nucleus[0].sound).toBe("ɛ");
   expect(word.trace!.morphology?.suffix).toBe(before.trace!.morphology?.suffix);
@@ -31,8 +53,9 @@ it.each([
   verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
   const plain = { ...word };
   delete plain.trace;
-  expect(plain).toEqual(generateWord({ seed }));
-});
+  expect(plain).toEqual(generateWord(options));
+  return { before, word };
+}
 
 it("records the shorter winner once and retains the rejected proposal", () => {
   const word = generateWord({ seed: 938003788, trace: true });
@@ -42,8 +65,17 @@ it("records the shorter winner once and retains the rejected proposal", () => {
   ]);
 });
 
+it("preserves the complete original word and trace when the shorter spelling would change its letter score", () => {
+  const options = searchSeeds({ property: "an accepted respellable root off the letter-length peak", limit: 60_000, firstSeed: 938000000 }, seed => {
+    const options = { seed, morphology: false, syllableCount: 2 };
+    if (!respellable(control.generateWord(options))) return undefined;
+    const { acceptedBy, selected } = control.generateWord({ ...options, trace: true }).trace!.selection!;
+    return acceptedBy && selected.score.letterPenalty > 0 ? options : undefined;
+  });
+  expect(generateWord({ ...options, trace: true })).toEqual(control.generateWord({ ...options, trace: true }));
+});
+
 it.each([
-  [938024425, "spingarcs"], // shorter spelling would change acceptance
   [938091450, "elallercs"], // fallback
   [948000589, "colworks"],
   [948035292, "lanolworks"],

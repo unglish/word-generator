@@ -23,8 +23,12 @@ function repairsFor(word: Word, rule: string) {
   return word.trace!.repairs.filter((repair) => repair.rule === rule);
 }
 
+function finalVowels(spelling: string): string {
+  return /[aeiouy]*$/.exec(spelling)![0];
+}
+
 function finalVowelRun(spelling: string): number {
-  return /[aeiouy]*$/.exec(spelling)![0].length;
+  return finalVowels(spelling).length;
 }
 
 /** The longest run of vowel letters, read as the vowel-letter cap reads them. */
@@ -488,7 +492,13 @@ describe("Word Generator", () => {
     ).toBeDefined();
     expect(cap!.before.startsWith(cap!.after)).toBe(true);
     expect(finalVowelRun(cap!.after)).toBeLessThanOrEqual(TERMINAL_VOWEL_CAP);
-    expect(word.written.clean).toBe(cap!.after);
+    let spelling = cap!.after;
+    for (const later of word.trace!.repairs.slice(word.trace!.repairs.indexOf(cap!) + 1)) {
+      expect(later.before).toBe(spelling);
+      spelling = later.after;
+    }
+    expect(word.written.clean).toBe(spelling);
+    expect(finalVowels(word.written.clean)).toBe(finalVowels(cap!.after));
     expect({ ...word, trace: undefined }).toEqual(
       generator.generateWord({ ...options, trace: false }),
     );

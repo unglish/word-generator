@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig } from "../../../src/index.js";
 import { JOINT_RIME_ONSET_ENGINE_ID } from "../../../src/core/engines/joint-rime-onset.js";
+import { findExample } from "../../../src/test-support/find-example.js";
 import {
   attributeStage,
   pickDrawnStage,
@@ -11,14 +12,23 @@ import {
 } from "./rime-survival.js";
 
 describe("rime survival attribution (exported helpers)", () => {
-  it("attributes seed 51 inacishogiage root syl0 to repairStressedNuclei", () => {
-    const { generateWord } = createGenerator({
+  it("attributes a prefixed root's syl0 to repairStressedNuclei", () => {
+    const generator = createGenerator({
       ...englishConfig,
       rootEngine: JOINT_RIME_ONSET_ENGINE_ID,
     });
-    const word = generateWord({ seed: 51, morphology: true, trace: true });
-    expect(word.written.clean).toBe("inacishogiage");
-    expect(word.lexical?.rootSyllableStart).toBe(1);
+    const { seed, word } = findExample(
+      ({ lexical, trace }) => lexical?.rootSyllableStart === 1
+        && trace!.repairs.length === 1
+        && trace!.repairs[0].rule === "repairStressedNuclei"
+        && trace!.repairs[0].nucleusReplacement?.syllableIndex === 0,
+      {
+        property: "a one-syllable prefix before a root whose only repair is a stressed nucleus in syl0",
+        limit: 5_000,
+        generator,
+        options: { morphology: true },
+      },
+    );
 
     const stages = (word.trace?.stages ?? []) as StageSnap[];
     const drawn = pickDrawnStage(stages);
@@ -26,7 +36,7 @@ describe("rime survival attribution (exported helpers)", () => {
     const span = rootSpan(
       {
         profile: "test",
-        seed: 51,
+        seed,
         drawIndex: 0,
         word: {
           syllables: word.syllables,

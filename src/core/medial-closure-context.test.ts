@@ -6,12 +6,19 @@ import { findExample } from "../test-support/find-example.js";
 import type { Word } from "../types.js";
 import { withStageDrawHook } from "./stage-streams.js";
 import { generateWord, legacyEnglishConfig } from "../test-support/legacy-english.js";
+import { ruleStress } from "../test-support/rule-stress.js";
 
 const closureRule = "medialClosureSpelling";
 const doubling = legacyEnglishConfig.doubling!;
 const medialOnset = doubling.medialOnset!;
 const closure = medialOnset.closureSpellings!;
 const options = { syllableCount: 2, morphology: false } as const;
+const ruleStressedEnglish = { ...legacyEnglishConfig, pronunciation: { ...legacyEnglishConfig.pronunciation, stress: ruleStress({
+  type: "ot", otConfig: { noise: 4, constraints: [
+    { name: "WSP", weight: 3 }, { name: "ALIGN-LEFT", weight: 6.5 }, { name: "ALIGN-RIGHT", weight: 1 },
+    { name: "NONFINALITY", weight: 12, nucleusWeightAdjustments: { "ɚ": 5.5 } }, { name: "NONINITIAL", weight: 8.5 },
+  ] },
+}) } };
 
 function profile(
   sound: string,
@@ -120,7 +127,7 @@ describe("English vowel cues for medial closure spellings", () => {
       const choice = closureEdit(word);
       return !!choice && word.trace!.graphemeSelections[choice.index + 1]?.selected === "ea" &&
         word.written.clean.includes("dgea");
-    }, { generator: extended, options, property: "dg licensed before an ea nucleus", firstSeed: 11_646, limit: 8_000 });
+    }, { generator: extended, options, property: "dg licensed before an ea nucleus", firstSeed: 12_486, limit: 60_000 });
     const choice = closureEdit(example.word)!;
     const guarded = profile("dʒ").generateWord(example.options);
     expect(guarded.trace!.graphemeSelections[choice.index + 1].selected).toBe("ea");
@@ -143,7 +150,7 @@ describe("English vowel cues for medial closure spellings", () => {
     const base = withNucleusSpelling("ɛ", "ea", "eo");
     const example = findExample(word => !!closureEdit(word) && word.written.clean.includes("dgeo"), {
       generator: profile("dʒ", {}, base), options, property: "an eo vowel group after medial dg",
-      firstSeed: 11_646, limit: 8_000,
+      firstSeed: 12_486, limit: 60_000,
     });
     const choice = closureEdit(example.word)!;
     const restricted = profile("dʒ", { beforeVowelLetters: ["e"] }, base).generateWord(example.options);
@@ -153,13 +160,13 @@ describe("English vowel cues for medial closure spellings", () => {
   });
 
   it("keeps the audible root-final e out of a dge spelling, including before suffixes", () => {
-    const permissive = profile("dʒ", { requireFollowingConsonant: false });
+    const permissive = profile("dʒ", { requireFollowingConsonant: false }, ruleStressedEnglish);
     const example = findExample(word => !!closureEdit(word) && word.trace!.baseSpelling!.surface.endsWith("dge") &&
       word.trace!.morphology?.realization?.emittedParts?.some(part => part.role === "suffix" && !!part.text) === true,
     { generator: permissive, options: { morphology: true },
       property: "a suffix attached after an open root ending in written e after dg", firstSeed: 1_921_345_895, limit: 3_000 });
     const choice = closureEdit(example.word)!;
-    const guarded = profile("dʒ").generateWord(example.options);
+    const guarded = profile("dʒ", {}, ruleStressedEnglish).generateWord(example.options);
     expect(example.word.trace!.orthography!.chars.at(-1)?.graphemeSelectionIndex).toBe(choice.index + 1);
     expect(guarded.trace!.graphemeSelections[choice.index].letterRespelled).toBeUndefined();
     expect(guarded.pronunciation).toBe(example.word.pronunciation);

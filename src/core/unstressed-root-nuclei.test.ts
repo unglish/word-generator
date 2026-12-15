@@ -8,9 +8,16 @@ const alternationStage = (word: Word) => word.trace?.stages.find(stage => stage.
 
 describe("unstressed lexical root edges", () => {
   it("uses the new nucleus for the base spelling and preserves its consonants", () => {
+    const generator = createGenerator({
+      ...englishConfig,
+      unstressedRootNuclei: {
+        initial: [{ source: "æ", target: "ɪ", probability: 100 }],
+        final: [{ source: "ɔ", target: "ə", probability: 100 }],
+      },
+    });
     const { word } = findExample(
       word => word.trace?.repairs.some(repair => repair.rule === "alternateUnstressedRootNucleus") ?? false,
-      { property: "an alternate unstressed nucleus", limit: 120, options: { morphology: false } },
+      { property: "an alternate unstressed nucleus", limit: 120, options: { morphology: false }, generator },
     );
     const stage = alternationStage(word)!;
     const index = stage.after.findIndex((syllable, i) => syllable.nucleus[0] !== stage.before[i].nucleus[0]);
@@ -75,18 +82,21 @@ describe("final vowel choice by complete coda", () => {
   });
 
   it.each([
-    [67, [], "ə", "i:"],
-    [206, ["v"], "i:", "ɪ"],
-    [523, ["l", "d"], "i:", "ə"],
-    [844, ["n"], "i:", "ə"],
-    [4026, ["s", "t"], "i:", "ɪ"],
-  ] as const)("chooses the lexical vowel before spelling at seed %i", (seed, coda, source, target) => {
-    const word = generateWord({ seed, trace: true });
+    [[], "ə", "i:"],
+    [["v"], "i:", "ɪ"],
+    [["l", "d"], "i:", "ə"],
+    [["n"], "i:", "ə"],
+    [["s", "t"], "i:", "ɪ"],
+  ] as const)("chooses the lexical vowel before spelling for coda %j after /%s/", (coda, source, target) => {
+    const { seed, word } = findExample(word => {
+      const stage = alternationStage(word);
+      const last = stage?.before.at(-1);
+      return !!last && last.nucleus[0] === source && last.coda.join(" ") === coda.join(" ")
+        && stage?.after.at(-1)?.nucleus[0] !== source;
+    }, { property: `a changed final /${source}/ before coda ${JSON.stringify(coda)}`, limit: 5_000 });
     const stage = alternationStage(word)!;
     const before = stage.before.at(-1)!;
     expect(before.stress).toBeUndefined();
-    expect(before.coda).toEqual(coda);
-    expect(before.nucleus).toEqual([source]);
     expect(stage.after.at(-1)).toEqual({ ...before, nucleus: [target] });
     expect(word.lexical!.root.at(-1)!.nucleus[0].sound).toBe(target);
     expect(word.trace!.graphemeSelections.filter(unit => unit.position === "nucleus").at(-1)?.phoneme).toBe(target);

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, createSeededRng, englishConfig } from "../index.js";
+import { findExample } from "../test-support/find-example.js";
+import type { Word } from "../types.js";
 
 const incrementalConfig = {
   ...englishConfig,
@@ -32,15 +34,18 @@ describe("coda cluster weights in the incremental engine", () => {
     const weights = { "n,s": 0.05, "t,s": 3 };
     const generator = (coda: NonNullable<typeof englishConfig.clusterWeights>["coda"]) =>
       createGenerator({ ...incrementalConfig, clusterWeights: { ...englishConfig.clusterWeights, coda } });
-    const options = { seed: 65, morphology: false, trace: true };
+    const finalCoda = (word: Word) =>
+      word.trace!.stages.find(stage => stage.name === "generateSyllables")!.after.at(-1)!.coda;
+    const { options } = findExample(word => finalCoda(word).join(",") === "n,s", {
+      property: "an unweighted final /ns/ coda",
+      limit: 400,
+      generator: generator(undefined),
+      options: { morphology: false },
+    });
     const uniform = generator(weights).generateWord(options);
     const positional = generator({ final: weights, nonFinal: weights }).generateWord(options);
-    const unweighted = generator(undefined).generateWord(options);
     expect(uniform).toEqual(positional);
-    const finalCoda = (word: typeof uniform) =>
-      word.trace!.stages.find(stage => stage.name === "generateSyllables")!.after.at(-1)!.coda;
-    expect(finalCoda(unweighted)).toEqual(["n", "s"]);
-    expect(finalCoda(uniform)).toEqual(["n"]);
+    expect(finalCoda(uniform)).not.toEqual(["n", "s"]);
   });
 
   it("suppresses final /ns/ more than medial /ns/ while retaining /ts/", () => {

@@ -2,19 +2,33 @@ import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord, validateConfig, validateJunction } from "../../index.js";
 import { verifyBaseSpellingEvidence } from "../spelling-evidence.js";
 import { classifySspViolation } from "../junction.js";
+import { searchSeeds } from "../../test-support/find-example.js";
+import type { Phoneme } from "../../types.js";
 
 const disabled = { ...englishConfig, medialOnsetAlternations: undefined };
 const control = createGenerator(disabled);
+const joined = (phones: readonly Phoneme[]) => phones.map(p => p.sound).join();
+
+function licensedJoin(target: string) {
+  const rule = englishConfig.medialOnsetAlternations!.find(r => r.target === target)!;
+  return (seed: number) => {
+    const root = control.generateWord({ seed }).lexical!.root;
+    const index = root.findIndex((syllable, i) => i > 0
+      && joined(root[i - 1].coda) === rule.coda.join()
+      && joined(syllable.onset) === rule.source
+      && rule.rimes.some(rime => joined([...syllable.nucleus, ...syllable.coda]) === rime.join()));
+    return index > 0 ? { seed, index } : undefined;
+  };
+}
 
 describe("medial root onsets after /ŋk/", () => {
-  it.each([
-    [625028566, "tanksoning", "tanctioning", "ʃ", 1],
-    [625191777, "consinksive", "consinctive", "t", 2],
-  ] as const)("changes only the licensed onset for seed %i", (seed, original, expected, target, index) => {
+  it.each(["ʃ", "t"] as const)("changes only the licensed /%s/ onset", target => {
+    const { seed, index } = searchSeeds(
+      { property: `a root /ŋk.s/ join before a rime licensed for /${target}/`, limit: 10_000 },
+      licensedJoin(target),
+    );
     const before = control.generateWord({ seed, trace: true });
     const word = generateWord({ seed, trace: true });
-    expect(before.written.clean).toBe(original);
-    expect(word.written.clean).toBe(expected);
     const { trace, ...plain } = word;
     expect(plain).toEqual(generateWord({ seed }));
     expect(trace!.selection!.selectedAttempt).toBe(before.trace!.selection!.selectedAttempt);

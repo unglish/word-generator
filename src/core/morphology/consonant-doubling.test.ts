@@ -265,7 +265,7 @@ describe("consonant doubling over a seed sample", () => {
     // `expectedRoot` models the roots legacy writes; the trigram's root-final
     // c takes the join's respelling, tested above.
     const tally = { rewritten: 0, unchanged: 0 };
-    for (let seed = 5_000_000; seed < 5_004_000; seed++) {
+    for (let seed = 5_000_000; seed < 5_004_500; seed++) {
       const c = doublingCase(generateLegacyWord({ seed, trace: true }));
       if (!c) continue;
       const expected = expectedRoot(c);

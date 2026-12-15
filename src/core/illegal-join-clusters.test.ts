@@ -113,14 +113,15 @@ describe("illegal syllable-join clusters (#418)", () => {
     );
     const unconstrained = createGenerator(withoutIllegalJoinBans(inventory));
     const constrained = createGenerator(inventory);
-    for (const pair of ["z|ʃ", "ʃ|h", "k|tʃ"] as const) {
+    // The first /ʃ.h/ is at seed 43,166, past the 30,000-seed limit from 0, so its search starts at 40,000.
+    for (const [pair, firstSeed] of [["z|ʃ", 0], ["ʃ|h", 40_000], ["k|tʃ", 0]] as const) {
       const example = findExample(
         (word) => matchingJoins(word.syllables).includes(pair),
         {
           property: `a syllable join ${pair}`,
           generator: unconstrained,
           options: { morphology: false },
-          // /ʃ.h/ comes about once in 10,000 words; the first is at seed 20,024.
+          firstSeed,
           limit: 30_000,
         },
       );

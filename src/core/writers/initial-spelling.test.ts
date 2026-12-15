@@ -11,9 +11,9 @@ function replay(seed: number, index: number, morphology: boolean, trace: boolean
 
 describe("initial spellings in the English pair trigram writer", () => {
   it.each([
-    // Original roots phow, kheava, pfaw and phaw all passed the exact gate.
+    // Original roots phow, kheadena, pfaw and phaw all passed the exact gate.
     [2089697863, 63, true, "fow", "fow", "faʊ", 3],
-    [1304238451, 91, false, "kevah", "kevah", "ˈkʰɛ.və", 4],
+    [2089697863, 142237, false, "kedena", "kedena", "ˈkʰɛˌdi:.nə", 6],
     [3921817393, 1095, true, "faws", "faw", "fɔz", 4],
     [69212153, 32283, true, "disfawing", "faw", "ˌdɪsˈfɔ.ɪŋ", 4],
   ] as const)("scores and traces just the selected spelling for %i draw %i", (seed, index, morphology, word, root, ipa, attempt) => {

@@ -1,22 +1,69 @@
 import { expect, it } from "vitest";
 import { createGenerator, createSeededRng, englishConfig, generateWord } from "../index.js";
+import { findExample, searchSeeds } from "../test-support/find-example.js";
+import { ruleStress } from "../test-support/rule-stress.js";
+import type { Syllable, Word } from "../types.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 
 const { unstressedRootEnding, ...pronunciation } = englishConfig.pronunciation;
 const control = createGenerator({ ...englishConfig, pronunciation });
+const english = [control, { generateWord }] as const;
+const otRuleStress = ruleStress({
+  type: "ot",
+  otConfig: {
+    constraints: [
+      { name: "WSP", weight: 3 },
+      { name: "ALIGN-LEFT", weight: 6.5 },
+      { name: "ALIGN-RIGHT", weight: 1 },
+      { name: "NONFINALITY", weight: 12, nucleusWeightAdjustments: { "ɚ": 5.5 } },
+      { name: "NONINITIAL", weight: 8.5 },
+    ],
+    noise: 4,
+  },
+});
+const ruled = [
+  createGenerator({ ...englishConfig, pronunciation: { ...pronunciation, stress: otRuleStress } }),
+  createGenerator({ ...englishConfig, pronunciation: { ...englishConfig.pronunciation, stress: otRuleStress } }),
+] as const;
 
-it.each([
-  [2604250, "ronstric", "ˈrɑn.strɪk"],
-  [2605229, "lavelics", "ˈleɪv.lɪks"],
-  [3031502, "feistrics", "ˈfaɪ.strɪks"],
-  [619197640, "inclamstics", "ˌɪnˈkʰlæm.stɪks"],
-] as const)("changes only the unstressed root vowel in seed %i", (seed, spelling, ipa) => {
-  const original = control.generateWord({ seed, trace: true });
-  const word = generateWord({ seed, trace: true });
-  expect(word.written.clean).toBe(spelling);
+const hasShortI = (syllable?: Syllable) => !!syllable?.nucleus.some(p => p.sound === "ɪ");
+function finalRootVowel(word: Word): string | undefined {
+  const root = word.lexical!.root;
+  const last = root.at(-1)!;
+  if (root.length < 2 || last.stress || last.nucleus.length !== 1 || last.coda.length !== 1
+    || last.coda[0].sound !== "k") return undefined;
+  return last.nucleus[0].sound;
+}
+const spelledIc = (word: Word) => finalRootVowel(word) === "i:" && word.trace!.baseSpelling!.surface.endsWith("ic");
+const rootEnd = (word: Word) => word.lexical!.rootSyllableStart + word.lexical!.root.length - 1;
+const reducedBeforeEnding = (word: Word) => spelledIc(word)
+  && hasShortI(word.syllables[rootEnd(word) - 1]) && !hasShortI(word.lexical!.root.at(-2));
+
+type Template = "bare" | "suffixed" | "prefixed" | "both";
+
+/** English, or English with every word built on one template so a rare template is common. */
+function readingGenerators(template: Template) {
+  if (template === "bare" || template === "suffixed") return english;
+  const templateWeights = { bare: 0, suffixed: 0, prefixed: 0, both: 0, [template]: 1 };
+  const config = { ...englishConfig, morphology: { ...englishConfig.morphology!, templateWeights } };
+  return [createGenerator({ ...config, pronunciation }), createGenerator(config)] as const;
+}
+
+function findReading(template: Template) {
+  const [original, reading] = readingGenerators(template);
+  return searchSeeds({ property: `a ${template} root whose final unstressed /i:k/ is read short`, limit: 20_000 }, seed => {
+    const before = original.generateWord({ seed, trace: true });
+    if (before.trace!.morphology?.template !== template || finalRootVowel(before) !== "i:") return undefined;
+    const word = reading.generateWord({ seed, trace: true });
+    return word.pronunciation === before.pronunciation ? undefined : { seed, word, original: before };
+  });
+}
+
+it.each(["bare", "suffixed", "prefixed", "both"] as const)("changes only the unstressed root vowel in a %s word", template => {
+  const { seed, word, original } = findReading(template);
+  const [, reading] = readingGenerators(template);
   expect(word.written).toEqual(original.written);
-  expect(word.pronunciation).toBe(ipa);
-  expect(original.pronunciation).toBe(ipa.replace("ɪk", "i:k"));
+  expect(original.pronunciation).toBe(word.pronunciation.replace(/ɪk(?!.*ɪk)/u, "i:k"));
   expect(word.trace!.selection).toEqual(original.trace!.selection);
   expect(word.trace!.morphology).toEqual(original.trace!.morphology);
   const lexical = word.lexical!;
@@ -35,17 +82,11 @@ it.each([
   verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
   const plain = { ...word };
   delete plain.trace;
-  expect(plain).toEqual(generateWord({ seed }));
+  expect(plain).toEqual(reading.generateWord({ seed }));
 });
 
 it.each([
-  [2604260, "glelaics"], // different vowel and spelling
-  [2614591, "allicks"], // base spelling ends in -ick
-  [3002117, "grancikist"], // a suffix vowel would change too
   [3017785, "comedic"], // the alternative would respell the root
-  [2616318, "bansemplics"], // adjacent short vowels after reduction
-  [2607805, "blaggethics"],
-  [618289582, "prinecticly"], // three consecutive short vowels
   [3104984, "elessic"], // fallback
 ] as const)("preserves the entire original trace when declining seed %i", (seed, spelling) => {
   const word = generateWord({ seed, trace: true });
@@ -53,10 +94,36 @@ it.each([
   expect(word).toEqual(control.generateWord({ seed, trace: true }));
 });
 
+// The reductions are rare under fitted stress, so those rows search the rule-stress generators.
+// Each search starts at a seed known to hold an example; a change to an earlier stage's draws can move it.
+it.each([
+  ["a different vowel spelled before -ic", 2604260, english, (word: Word) => {
+    const vowel = finalRootVowel(word);
+    return !!vowel && vowel !== "i:" && vowel !== "ɪ" && word.trace!.baseSpelling!.surface.endsWith("ic");
+  }],
+  ["a base spelling ending in -ick", 11_000, english,
+    (word: Word) => finalRootVowel(word) === "i:" && word.trace!.baseSpelling!.surface.endsWith("ick")],
+  ["a suffix vowel after -ic respelled -ik", 11_000, english, (word: Word) => {
+    const base = word.trace!.baseSpelling!.surface;
+    return spelledIc(word) && word.syllables[rootEnd(word) + 1]?.onset.length === 0
+      && word.written.clean.includes(base.slice(0, -1) + "k");
+  }],
+  ["a reduced closed syllable before the ending", 2616318, ruled,
+    (word: Word) => reducedBeforeEnding(word) && word.lexical!.root.at(-2)!.coda.length > 0],
+  ["a reduced open syllable before the ending", 2607805, ruled,
+    (word: Word) => reducedBeforeEnding(word) && !word.lexical!.root.at(-2)!.coda.length],
+  ["three consecutive short vowels", 618289582, ruled,
+    (word: Word) => reducedBeforeEnding(word) && hasShortI(word.syllables[rootEnd(word) - 2])],
+] as const)("preserves the entire original trace when declining %s", (property, firstSeed, [baseline, generator], situation) => {
+  const { seed, word } = findExample(situation, { generator: baseline, property, firstSeed, limit: 20_000 });
+  expect(generator.generateWord({ seed, trace: true })).toEqual(word);
+});
+
 it("uses exactly one stream key even when the selected attempt is replayed", () => {
-  const next = createSeededRng(2605229);
+  const { seed, word } = findReading("suffixed");
+  const next = createSeededRng(seed);
   let calls = 0;
-  expect(generateWord({ rand: () => { calls++; return next(); } }).pronunciation).toBe("ˈleɪv.lɪks");
+  expect(generateWord({ rand: () => { calls++; return next(); } }).pronunciation).toBe(word.pronunciation);
   expect(calls).toBe(2);
 });
 
@@ -70,15 +137,16 @@ it("respects the configured root rime ban before spelling the alternative", () =
     ],
   };
   const generator = createGenerator({ ...englishConfig, codaConstraints });
-  const word = generator.generateWord({ seed: 2605229, trace: true });
-  expect(word.written.clean).toBe("lavelics");
-  expect(word.pronunciation).toBe("ˈleɪv.li:ks");
+  const { seed, word: read, original } = findReading("suffixed");
+  const word = generator.generateWord({ seed, trace: true });
+  expect(word.written.clean).toBe(read.written.clean);
+  expect(word.pronunciation).toBe(original.pronunciation);
 });
 
 it("keeps the original attempt distribution and spellings over a deterministic sample", () => {
   expect(unstressedRootEnding?.letters).toBe("ic");
   let changes = 0;
-  for (let seed = 2604000; seed < 2605000; seed++) {
+  for (let seed = 2603500; seed < 2604500; seed++) {
     const before = control.generateWord({ seed, trace: true });
     const after = generateWord({ seed, trace: true });
     expect(after.written).toEqual(before.written);

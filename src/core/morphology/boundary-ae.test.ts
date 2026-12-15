@@ -142,9 +142,16 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
   });
 
   it("respects onset-rime bans and secondary-stress bans when replacing open finals", () => {
-    // Seed 621101006 has baseline root final syllable [t,r | ə | ] before -ed; /r/ onset bans /ɚ/.
-    const rOnset = generateWord({ seed: 621101006, trace: true });
-    expect(control.generateWord({ seed: 621101006 }).written.clean).toBe("metespretraed");
+    // An /r/ onset bans /ɚ/.
+    const rCase = findExample(
+      (word) => {
+        const final = word.lexical?.root.at(-1);
+        return E_SUFFIXES.has(word.trace?.morphology?.suffix ?? "") && final?.coda.length === 0 && !final.stress
+          && final.nucleus[0]?.sound === "ə" && final.onset.at(-1)?.sound === "r";
+      },
+      { property: "a baseline /r/-onset open /ə/ root final before an e-suffix", limit: 2_000, firstSeed: 621100000, generator: control },
+    );
+    const rOnset = generateWord({ seed: rCase.seed, trace: true });
     const rRepair = rOnset.trace!.repairs.find((r) => r.rule === "repairAffixBoundaryNucleus");
     expect(rRepair).toMatchObject({
       before: "ə",
@@ -156,9 +163,16 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     });
     expect(rOnset.lexical!.root.at(-1)!.nucleus[0].sound).toBe("i:");
 
-    // Seed 621101869 has secondary-stressed open /ɑ/ before -ed; secondaryStressBan excludes /ɚ/.
-    const secondaryA = generateWord({ seed: 621101869, trace: true });
-    expect(control.generateWord({ seed: 621101869 }).written.clean).toBe("fightyaed");
+    // secondaryStressBan excludes /ɚ/.
+    const aCase = findExample(
+      (word) => {
+        const final = word.lexical?.root.at(-1);
+        return E_SUFFIXES.has(word.trace?.morphology?.suffix ?? "") && final?.coda.length === 0
+          && final.stress === "ˌ" && final.nucleus[0]?.sound === "ɑ";
+      },
+      { property: "a baseline secondary-stressed open /ɑ/ root final before an e-suffix", limit: 8_000, firstSeed: 621100000, generator: control },
+    );
+    const secondaryA = generateWord({ seed: aCase.seed, trace: true });
     const secRepair = secondaryA.trace!.repairs.find((r) => r.rule === "repairAffixBoundaryNucleus");
     expect(secRepair).toMatchObject({ before: "ɑ" });
     expect(secRepair!.after).not.toBe("ɚ");
