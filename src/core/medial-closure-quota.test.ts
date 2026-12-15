@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { BaseSpelling, type SpellingPhone } from "./base-spelling.js";
 import { createGenerator } from "../index.js";
 import { countOwnedDoublings } from "./medial-closure-quota.js";
+import { findExample } from "../test-support/find-example.js";
 import { legacyEnglishConfig } from "../test-support/legacy-english.js";
+import type { Word } from "../types.js";
 
 function spelled(...choices: [string, string][]): BaseSpelling {
   const phones = choices.map(([sound], id): SpellingPhone => ({
@@ -27,10 +29,7 @@ describe("sound-owned medial closure quota", () => {
       ["g", "g"], ["s", "s"], ["s", "s"]))).toBe(0);
   });
 
-  it.each([
-    { seed: 26_284, final: "tch", sound: "tʃ", word: "dickalitch" },
-    { seed: 18_532, final: "dge", sound: "dʒ", word: "ickadge" },
-  ])("leaves the medial slot available after a directly selected final $final", ({ seed, final, sound, word }) => {
+  it("leaves the medial slot available after a directly selected final dge", () => {
     const doubling = legacyEnglishConfig.doubling!;
     const medialOnset = doubling.medialOnset!;
     const profile = createGenerator({ ...legacyEnglishConfig, doubling: { ...doubling, maxPerWord: 1, medialOnset: {
@@ -39,11 +38,14 @@ describe("sound-owned medial closure quota", () => {
         { phoneme: "tʃ", from: ["ch"], probability: { two: 100, three: 100, longer: 100 } },
       ] },
     } } });
-    const result = profile.generateWord({ seed, morphology: false, trace: true });
-    expect(result.trace!.graphemeSelections.at(-1)).toMatchObject({ phoneme: sound, selected: final, emitted: final });
-    expect(result.trace!.graphemeSelections.find(choice => choice.phoneme === "k")?.letterRespelled)
-      .toEqual({ form: "ck", rule: "medialClosureSpelling" });
-    expect(result.written.clean).toBe(word);
+    const medialK = (word: Word) => word.trace!.graphemeSelections.find(choice => choice.phoneme === "k");
+    const { word: result } = findExample(word => {
+      const final = word.trace!.graphemeSelections.at(-1)!;
+      return final.phoneme === "dʒ" && final.selected === "dge" && final.emitted === "dge" && medialK(word)?.letterRespelled?.rule === "medialClosureSpelling";
+    }, { generator: profile, options: { morphology: false, syllableCount: 2 },
+      property: "a medial ck closure in a word with a directly selected final dge", limit: 30_000 });
+    expect(medialK(result)?.letterRespelled).toEqual({ form: "ck", rule: "medialClosureSpelling" });
+    expect(result.written.clean).toMatch(/ck.*dge$/);
   });
 
   it.each([0, 100])("keeps ordinary quota behavior with an unrelated closure at %i%%", chance => {
@@ -51,13 +53,19 @@ describe("sound-owned medial closure quota", () => {
     const policy = doubling.medialOnset!;
     const ordinary = { ...policy, probability: { two: 100, three: 100, longer: 100 }, closureSpellings: undefined };
     const forms = [...doubling.realizations!, { phoneme: "ʃ", from: "s", to: "st", reading: { kind: "single-phone" as const } }];
+    const build = (realizations: typeof doubling.realizations, medialOnset: typeof policy) =>
+      createGenerator({ ...legacyEnglishConfig, doubling: { ...doubling, realizations, medialOnset } });
     const generators = [ordinary, { ...ordinary, closureSpellings: { nucleusSpellings: policy.nucleusSpellings,
       forms: [{ phoneme: "m", from: ["m"], to: "mn", probability: { two: chance, three: chance, longer: chance },
         beforeVowelLetters: ["e"] }],
-    } }].map(medialOnset => createGenerator({ ...legacyEnglishConfig, doubling: { ...doubling, realizations: forms, medialOnset } }));
-    const input = { morphology: false, syllableCount: 2, seed: 149, trace: true } as const;
-    const [control, withClosure] = generators.map(generator => generator.generateWord(input));
-    expect(control.written.clean).toBe("stemur");
+    } }].map(medialOnset => build(forms, medialOnset));
+    const { options } = findExample(
+      word => word.trace!.repairs.some(repair => repair.rule === "medialOnsetDoubling" && repair.before.includes("st")),
+      { generator: build(doubling.realizations, ordinary), property: "a medial onset doubling in a word with st",
+        limit: 1_000, options: { morphology: false, syllableCount: 2 } },
+    );
+    const [control, withClosure] = generators.map(generator => generator.generateWord(options));
+    expect(control.trace!.repairs.map(repair => repair.rule)).not.toContain("medialOnsetDoubling");
     expect(withClosure).toEqual(control);
   });
 

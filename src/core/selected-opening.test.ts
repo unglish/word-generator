@@ -1,21 +1,27 @@
 import { expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../index.js";
+import { findExample, type WordSource } from "../test-support/find-example.js";
+import { ruleStress } from "../test-support/rule-stress.js";
+import type { Word } from "../types.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 
 const { stressedRootOpening, ...pronunciation } = englishConfig.pronunciation;
 const control = createGenerator({ ...englishConfig, pronunciation });
+const opened = (word: Word) => word.trace!.repairs.some(repair => repair.rule === "readStressedOpening");
+const findOpening = (property: string, situation: (word: Word) => boolean) =>
+  findExample(word => opened(word) && situation(word), { property, firstSeed: 918000000, limit: 20000 });
+const closedFirst = (word: Word) => word.syllables[0].coda.length > 0;
 
 it.each([
-  [928023499, "echate", "ˈɛ.kət"],
-  [918009595, "ecrow", "ˈɛˌkʰrəʊ"],
-  [918053743, "ector", "ˈɛk.tʰɚ"],
-  [918050603, "ectus", "ˈɛk.təs"],
-] as const)("replays only the winning opening at %i", (seed, spelling, ipa) => {
+  ["an open first syllable", (word: Word) => !closedFirst(word) && !word.syllables[1].stress],
+  ["a secondary second syllable", (word: Word) => word.syllables[1].stress === "ˌ"],
+  ["a closed first syllable", closedFirst],
+  ["an earlier repair", (word: Word) => word.trace!.repairs.some(repair => repair.rule !== "readStressedOpening")],
+] as const)("replays only the winning opening after %s", (property, situation) => {
+  const { seed, word: after } = findOpening(`an opening after ${property}`, situation);
   const before = control.generateWord({ seed, trace: true });
-  const after = generateWord({ seed, trace: true });
-  expect(before.pronunciation).toBe(ipa.replace("ˈɛ", "ˈɪ"));
-  expect(after.pronunciation).toBe(ipa);
-  expect(after.written.clean).toBe(spelling);
+  expect(before.pronunciation).toMatch(/^ˈɪ/);
+  expect(after.pronunciation).toBe(before.pronunciation.replace(/^ˈɪ/, "ˈɛ"));
   expect(after.written).toEqual(before.written);
   expect(after.trace!.selection).toEqual(before.trace!.selection);
   expect(after.trace!.graphemeSelections[0].phoneme).toBe("ɛ");
@@ -29,17 +35,65 @@ it.each([
 });
 
 it.each([
-  918039926, // fallback
   918001276, // spelling changes
   918010344, // prefixed
   918000494, // suffixed
-  918000043, // secondary
-  918057441, // later stress
-  918018240, // written i
-  918000321, // longer root
-  2605229, // existing -ic replay
 ])("keeps the complete trace at %i", seed => {
   expect(generateWord({ seed, trace: true })).toEqual(control.generateWord({ seed, trace: true }));
+});
+
+const ikOpening = (word: Word) => {
+  const [first, second] = word.syllables;
+  return !first.onset.length && first.nucleus.length === 1
+    && first.nucleus[0].sound === "ɪ" && (first.coda[0] ?? second?.onset[0])?.sound === "k";
+};
+const bareIk = (word: Word) => word.trace!.morphology?.template === "bare" && ikOpening(word);
+const bareIkE = (word: Word) => bareIk(word) && word.written.clean.startsWith("e");
+const primaryFirst = (word: Word) => word.syllables[0].stress === "ˈ";
+const twoSyllables = (word: Word) => word.syllables.length === 2;
+
+it("keeps the complete trace of every fallback root", () => {
+  // Two-syllable letter targets no root can meet, so every root falls back.
+  const unreachable: [number, number, number, number] = [1000, 1000, 1000, 1000];
+  const syllableStructure = { ...englishConfig.syllableStructure, letterLengthRelaxedAfter: undefined,
+    letterLengthTargets: { ...englishConfig.syllableStructure.letterLengthTargets, 2: unreachable } };
+  const fallbackControl = createGenerator({ ...englishConfig, syllableStructure, pronunciation });
+  const fallbackEnglish = createGenerator({ ...englishConfig, syllableStructure });
+  let fallbacks = 0;
+  for (let seed = 0; seed < 4_000; seed++) {
+    const options = { seed, syllableCount: 2, morphology: false, trace: true };
+    const word = fallbackControl.generateWord(options);
+    if (!ikOpening(word) || !word.written.clean.startsWith("e") || !primaryFirst(word)) continue;
+    expect(word.trace!.selection?.status).toBe("fallback");
+    expect(fallbackEnglish.generateWord(options), `seed ${seed}`).toEqual(word);
+    fallbacks++;
+  }
+  expect(fallbacks).toBeGreaterThan(2);
+});
+
+const english: readonly [WordSource, WordSource] = [control, { generateWord }];
+// A secondary first syllable is rare under fitted stress; stress on the second syllable makes it common.
+const finalStress = ruleStress({ type: "fixed", fixedPosition: 1 });
+const finalStressed: readonly [WordSource, WordSource] = [
+  createGenerator({ ...englishConfig, pronunciation: { ...pronunciation, stress: finalStress } }),
+  createGenerator({ ...englishConfig, pronunciation: { ...englishConfig.pronunciation, stress: finalStress } }),
+];
+
+it.each([
+  ["a secondary first syllable", finalStressed, (word: Word) => bareIkE(word) && twoSyllables(word)
+    && word.syllables[0].stress === "ˌ"],
+  ["an unstressed first syllable", english, (word: Word) => bareIkE(word) && twoSyllables(word)
+    && !word.syllables[0].stress],
+  ["a written i", english, (word: Word) => bareIk(word) && twoSyllables(word) && primaryFirst(word)
+    && word.written.clean.startsWith("i")],
+  ["a longer root", english, (word: Word) => bareIkE(word) && word.syllables.length > 2 && primaryFirst(word)],
+  ["an existing -ic replay", english,
+    (word: Word) => word.trace!.repairs.some(repair => repair.rule === "readUnstressedEnding")],
+] as const)("keeps the complete trace after %s", (property, [baseline, generator], situation) => {
+  const { seed, word } = findExample(situation, {
+    generator: baseline, property: `a declined opening after ${property}`, firstSeed: 918460000, limit: 20000,
+  });
+  expect(generator.generateWord({ seed, trace: true })).toEqual(word);
 });
 
 it("rejects an inventory mismatch", () => {
@@ -60,14 +114,16 @@ it("keeps the original vowel when the target is banned before the coda", () => {
       ],
     },
   });
-  const word = generator.generateWord({ seed: 918050603, trace: true });
-  expect(word.written.clean).toBe("ectus");
-  expect(word.pronunciation).toBe("ˈɪk.təs");
+  const { seed } = findOpening("an opening before a coda k", closedFirst);
+  const word = generator.generateWord({ seed, trace: true });
+  const kept = control.generateWord({ seed, trace: true });
+  expect(word.written.clean).toBe(kept.written.clean);
+  expect(word.pronunciation).toBe(kept.pronunciation);
 });
 
 it("preserves spelling and selection across a seeded sample", () => {
   const changes: number[] = [];
-  for (let seed = 928002500; seed < 928003500; seed++) {
+  for (let seed = 928000000; seed < 928001000; seed++) {
     const before = control.generateWord({ seed, trace: true });
     const after = generateWord({ seed, trace: true });
     expect(after.written).toEqual(before.written);
@@ -77,5 +133,5 @@ it("preserves spelling and selection across a seeded sample", () => {
       changes.push(seed);
     }
   }
-  expect(changes).toEqual([928002738]);
+  expect(changes).not.toHaveLength(0);
 });

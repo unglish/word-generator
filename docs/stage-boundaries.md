@@ -6,7 +6,8 @@ config now selects `joint-rime-onset`. Refs
 
 > **Amended 2026-12-03: engines own their configs.** The `VarietyRules`
 > contract below is superseded. A generator still has one config.
-> `buildRuntime` builds the legality tables and stress rules from it once, as a
+> `buildRuntime` builds the legality tables and the stress rules or fitted
+> stress table from it once, as a
 > `RootPhonology` the engine and the pipeline share. When `createGenerator`
 > selects an engine by id, the registry definition's `configFromLanguage`
 > translates the rest once into the engine's own config
@@ -43,7 +44,7 @@ The X2 stress evidence is in `archive/pr-569`, file
 2. **The engine returns the lexical form.** Most dialect differences are mappings
    applied after the engine: mergers, non-rhoticity, flapping, linking and
    intrusive /r/, and vowel reduction. They run in `render_pronunciation`
-   (`src/core/pronounce.ts:538-556`), which already starts from `word.lexical`.
+   (`realizePronunciation` in `src/core/pronounce.ts`), which already starts from `word.lexical`.
    Spelling already reads the lexical form, so English spelling stays shared
    across dialects. Treating non-rhoticity as a mapping also keeps the
    underlying /r/, so it can come back before a vowel-initial suffix.
@@ -241,7 +242,7 @@ pitch-accent engines need anyway.
   then the structural repairs, then `assign_stress`, then `post_stress_repair`,
   which is #555's `generate_phonological_form` without `plan_shape`. The repairs
   move inside because today they run between selection and stress.
-- **Shared helpers do the work.** `applyStress` (`pronounce.ts:210`),
+- **Shared helpers do the work.** `applyStress` (`pronounce.ts:214`),
   `repairClusters`, `repairFinalCoda`, `repairClusterShape`,
   `repairHAfterBackVowel` (`repair.ts`), and `repairStressedNuclei`,
   `repairRootNuclei` and `alternateUnstressedRootNuclei` (`nucleus-repair.ts`)

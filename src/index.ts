@@ -26,6 +26,7 @@ export type {
   SonorityHierarchy,
   SyllableStructureRules,
   StressRules,
+  FittedStressRules,
   AspirationRules,
   PronunciationConfig,
   GenerationWeights,

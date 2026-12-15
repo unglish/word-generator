@@ -63,6 +63,8 @@ export default tseslint.config(
       "src/core/junction.ts",
       "src/core/nucleus-repair.ts",
       "src/core/stress-repair.ts",
+      "src/core/fitted-stress.ts",
+      "src/core/fitted-stress-data.ts",
       "src/core/segment-selection.ts",
       "src/core/coda-shape.ts",
       "src/core/nucleus-position.ts",

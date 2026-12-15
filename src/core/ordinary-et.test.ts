@@ -11,10 +11,15 @@ function boundaryOf(vowel: GraphemeTrace, next: GraphemeTrace): Boundary {
   return vowel.position === "nucleus" && next.position === "coda" ? "same-rime" : "other";
 }
 
+/** False for the second sound of a two-sound letter group (e.g. /jɛ/ as e), which gets an empty unit. */
+function ownsChoice(choice: GraphemeTrace): boolean {
+  return choice.candidates.length > 0;
+}
+
 /** Every /ɛ/ grapheme choice directly followed by /t/, with its boundary. */
 function etPairs(word: Word): { vowel: GraphemeTrace; boundary: Boundary }[] {
   const choices = word.trace!.graphemeSelections;
-  return choices.flatMap((choice, i) => choice.phoneme === "ɛ" && choices[i + 1]?.phoneme === "t"
+  return choices.flatMap((choice, i) => choice.phoneme === "ɛ" && ownsChoice(choice) && choices[i + 1]?.phoneme === "t"
     ? [{ vowel: choice, boundary: boundaryOf(choice, choices[i + 1]) }]
     : []);
 }
@@ -28,7 +33,7 @@ describe("ordinary e before /t/", () => {
   ])("retains both spelling families: $boundary, $selected", ({ boundary, selected }) => {
     const match = (w: Word) => etPairs(w).find(p => p.boundary === boundary && p.vowel.selected === selected);
     const { word, options } = findExample(w => match(w) !== undefined, {
-      property: `/ɛ/ written ${selected} before /t/ (${boundary})`, limit: 5000, options: { morphology: false },
+      property: `/ɛ/ written ${selected} before /t/ (${boundary})`, limit: 15000, options: { morphology: false },
     });
     expect(generateWord(options)).toEqual(word);
     const { vowel } = match(word)!;

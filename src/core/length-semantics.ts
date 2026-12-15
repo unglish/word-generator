@@ -16,6 +16,9 @@ export interface AcceptanceCriteria {
   relaxedLetterPenalty: number;
 }
 
+/** The most syllables `options.syllableCount` may ask a root to have. */
+export const MAX_FORCED_SYLLABLE_COUNT = 7;
+
 export const ROOT_ATTEMPT_CRITERIA = {
   // The initial proposal plus three letter-length and sixteen phoneme-target retries.
   maxAttempts: 20,

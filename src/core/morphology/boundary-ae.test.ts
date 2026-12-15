@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord, type LanguageConfig } from "../../index.js";
-import { findExample } from "../../test-support/find-example.js";
+import { findExample, searchSeeds } from "../../test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../../test-support/expect-same-draws.js";
 import { verifyBaseSpellingEvidence } from "../spelling-evidence.js";
 
@@ -19,25 +19,29 @@ const control = createGenerator(controlConfig);
 const E_SUFFIXES = new Set(["ed", "er", "est", "ery"]);
 
 describe("open root-final vowels before e-initial suffixes (boundary ae)", () => {
+  // Measured over seeds 621,100,000..621,129,999: a repaired open /ə/ the control
+  // spells a came every ~300 words before -ed as /i:/, ~540 before -ed as /ɚ/,
+  // ~880 before -er and ~3,750 before -est (largest gap 8,503).
   it.each([
-    { seed: 621100429, baseline: "tatiaed", expected: "taciered", ipa: "ˈtʰeɪ.ʃɚd", suffix: "ed", target: "ɚ" },
-    { seed: 621100700, baseline: "counsaer", expected: "councier", ipa: "ˈkʰaʊn.si:.ɚ", suffix: "er", target: "i:" },
-    { seed: 621104048, baseline: "bregiaest", expected: "breegeest", ipa: "ˈbri:.dʒi:.ɪst", suffix: "est", target: "i:" },
-    { seed: 3179040, baseline: "minctaed", expected: "minktied", ipa: "ˈmɪŋk.tʰi:d", suffix: "ed", target: "i:" },
-    { seed: 3001685, baseline: "dinctaed", expected: "dinctied", ipa: "ˈdɪŋk.tʰi:d", suffix: "ed", target: "i:" },
+    { suffix: "ed", target: "ɚ", ending: /ɚd$/, limit: 3_000 },
+    { suffix: "er", target: "i:", ending: /i:\.ɚ$/, limit: 4_000 },
+    { suffix: "est", target: "i:", ending: /i:\.[ɪə]st$/, limit: 15_000 },
+    { suffix: "ed", target: "i:", ending: /i:d$/, limit: 2_000 },
   ] as const)(
-    "replaces open final /ə/ in seed $seed ($baseline → $expected) with consistent trace and evidence",
-    ({ seed, baseline, expected, ipa, suffix, target }) => {
-      expect(control.generateWord({ seed }).written.clean).toBe(baseline);
-
-      const word = generateWord({ seed, trace: true });
-      const plain = generateWord({ seed });
-      const withoutTrace = { ...word };
-      delete withoutTrace.trace;
-      expect(withoutTrace).toEqual(plain);
-      expect(word.written.clean).toBe(expected);
-      expect(word.pronunciation).toBe(ipa);
-      expect(word.written.clean).not.toContain("ae");
+    "replaces open final /ə/ spelled a before -$suffix with /$target/ with consistent trace and evidence",
+    ({ suffix, target, ending, limit }) => {
+      const { seed, word } = searchSeeds(
+        { property: `an open /ə/ root final spelled a and repaired to /${target}/ before -${suffix}`, limit, firstSeed: 621100000 },
+        (seed) => {
+          const candidate = generateWord({ seed, trace: true });
+          const repaired = candidate.trace!.morphology?.suffix === suffix
+            && candidate.trace!.repairs.some((r) => r.rule === "repairAffixBoundaryNucleus" && r.before === "ə" && r.after === target);
+          return repaired && control.generateWord({ seed }).written.clean.endsWith(`a${suffix}`) ? { seed, word: candidate } : undefined;
+        },
+      );
+      expectSameWordsAndDraws(() => generateWord({ seed, trace: true }), () => generateWord({ seed }), `seed ${seed}`);
+      expect(word.written.clean).not.toMatch(new RegExp(`a${suffix}$`));
+      expect(word.pronunciation).toMatch(ending);
 
       const lexicalRoot = word.lexical!.root;
       const lastRootSyl = lexicalRoot.at(-1)!;
@@ -66,27 +70,41 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
       );
 
       const parts = word.trace!.morphology!.realization!.emittedParts;
-      expect(parts.map((p) => p.text).join("")).toBe(expected);
+      expect(parts.map((p) => p.text).join("")).toBe(word.written.clean);
       expect(parts.find((p) => p.role === "suffix")?.text).toBe(suffix);
       verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
     },
   );
 
-  it.each([
-    [3179040, "minksaed", "minksied", "ˈmɪŋk.si:d"],
-    [3001685, "dinksaed", "dinksied", "ˈdɪŋk.si:d"],
-  ] as const)("applies the medial onset change before suffix repair for seed %i", (seed, original, vowelOnly, ipa) => {
-    const neither = createGenerator({ ...controlConfig, medialOnsetAlternations: undefined });
-    const vowels = createGenerator({ ...englishConfig, medialOnsetAlternations: undefined });
-    expect(neither.generateWord({ seed }).written.clean).toBe(original);
-    expect(vowels.generateWord({ seed })).toMatchObject({ written: { clean: vowelOnly }, pronunciation: ipa });
+  it("applies the medial onset change before suffix repair", { timeout: 120_000 }, () => {
+    // Rare on default English: 2 of the 100,000 seeds from 621,100,000 (at +1,478
+    // and +51,859). Forcing an -ed template did not make it common.
+    const { seed, word } = findExample(
+      (candidate) => {
+        const stages = candidate.trace!.stages;
+        const onset = stages.find(s => s.name === "alternateMedialOnset");
+        return !!onset && onset.before.at(-1)!.onset.join() === "s"
+          && stages.some(s => s.name === "repairAffixBoundaryNucleus");
+      },
+      { property: "a medial onset change and a suffix boundary repair in one root-final syllable", limit: 150_000, firstSeed: 621100000 },
+    );
+    const neither = createGenerator({ ...controlConfig, medialOnsetAlternations: undefined }).generateWord({ seed });
+    const vowels = createGenerator({ ...englishConfig, medialOnsetAlternations: undefined }).generateWord({ seed });
+    expect(neither.lexical!.root.at(-1)).toMatchObject({ onset: [{ sound: "s" }], nucleus: [{ sound: "ə" }] });
+    expect(neither.pronunciation).toContain("ŋk.s");
 
-    const { trace } = generateWord({ seed, trace: true });
-    const stages = trace!.stages.filter(s =>
+    const stages = word.trace!.stages.filter(s =>
       s.name === "alternateMedialOnset" || s.name === "repairAffixBoundaryNucleus");
     expect(stages.map(s => s.name)).toEqual(["alternateMedialOnset", "repairAffixBoundaryNucleus"]);
     expect(stages[0].after.at(-1)).toMatchObject({ onset: ["t"], nucleus: ["ə"] });
-    expect(stages[1].after.at(-1)).toMatchObject({ onset: ["t"], nucleus: ["i:"] });
+    const [repaired] = stages[1].after.at(-1)!.nucleus;
+    expect(repaired).not.toBe("ə");
+    expect(stages[1].after.at(-1)!.onset).toEqual(["t"]);
+
+    expect(vowels.lexical!.root.at(-1)).toMatchObject({ onset: [{ sound: "s" }], nucleus: [{ sound: repaired }] });
+    expect(vowels.pronunciation).toContain("ŋk.s");
+    expect(word.pronunciation).toMatch(/ŋk\.t/);
+    expect(word.written.clean).not.toBe(vowels.written.clean);
   });
 
   it("keeps morphology-off output and stage draws identical to the control", () => {
@@ -95,16 +113,6 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
         () => generateWord({ seed, morphology: false, trace: true }),
         () => control.generateWord({ seed, morphology: false, trace: true }),
         `morphology-off seed ${seed}`,
-      );
-    }
-  });
-
-  it("keeps tracing observational on repaired words", () => {
-    for (const seed of [621100429, 621100700, 621104048, 3179040, 3001685]) {
-      expectSameWordsAndDraws(
-        () => generateWord({ seed, trace: true }),
-        () => generateWord({ seed }),
-        `seed ${seed}`,
       );
     }
   });
@@ -142,9 +150,16 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
   });
 
   it("respects onset-rime bans and secondary-stress bans when replacing open finals", () => {
-    // Seed 621101006 has baseline root final syllable [t,r | ə | ] before -ed; /r/ onset bans /ɚ/.
-    const rOnset = generateWord({ seed: 621101006, trace: true });
-    expect(control.generateWord({ seed: 621101006 }).written.clean).toBe("metespretraed");
+    // An /r/ onset bans /ɚ/.
+    const rCase = findExample(
+      (word) => {
+        const final = word.lexical?.root.at(-1);
+        return E_SUFFIXES.has(word.trace?.morphology?.suffix ?? "") && final?.coda.length === 0 && !final.stress
+          && final.nucleus[0]?.sound === "ə" && final.onset.at(-1)?.sound === "r";
+      },
+      { property: "a baseline /r/-onset open /ə/ root final before an e-suffix", limit: 2_000, firstSeed: 621100000, generator: control },
+    );
+    const rOnset = generateWord({ seed: rCase.seed, trace: true });
     const rRepair = rOnset.trace!.repairs.find((r) => r.rule === "repairAffixBoundaryNucleus");
     expect(rRepair).toMatchObject({
       before: "ə",
@@ -156,9 +171,16 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     });
     expect(rOnset.lexical!.root.at(-1)!.nucleus[0].sound).toBe("i:");
 
-    // Seed 621101869 has secondary-stressed open /ɑ/ before -ed; secondaryStressBan excludes /ɚ/.
-    const secondaryA = generateWord({ seed: 621101869, trace: true });
-    expect(control.generateWord({ seed: 621101869 }).written.clean).toBe("fightyaed");
+    // secondaryStressBan excludes /ɚ/.
+    const aCase = findExample(
+      (word) => {
+        const final = word.lexical?.root.at(-1);
+        return E_SUFFIXES.has(word.trace?.morphology?.suffix ?? "") && final?.coda.length === 0
+          && final.stress === "ˌ" && final.nucleus[0]?.sound === "ɑ";
+      },
+      { property: "a baseline secondary-stressed open /ɑ/ root final before an e-suffix", limit: 8_000, firstSeed: 621100000, generator: control },
+    );
+    const secondaryA = generateWord({ seed: aCase.seed, trace: true });
     const secRepair = secondaryA.trace!.repairs.find((r) => r.rule === "repairAffixBoundaryNucleus");
     expect(secRepair).toMatchObject({ before: "ɑ" });
     expect(secRepair!.after).not.toBe("ɚ");

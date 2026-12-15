@@ -5,7 +5,9 @@ import {
 import { matchesPhoneme, type PhonemeSelector } from "../utils/phonemes.js";
 import { VOWEL_LETTERS } from "../utils/letters.js";
 import { assertOptionalObjectSetting, optionalSetting } from "./optional-setting.js";
-import { isWithinLetterLengthBand, resolveLetterLengthBounds, ROOT_ATTEMPT_CRITERIA } from "../core/length-semantics.js";
+import {
+  isWithinLetterLengthBand, MAX_FORCED_SYLLABLE_COUNT, resolveLetterLengthBounds, ROOT_ATTEMPT_CRITERIA,
+} from "../core/length-semantics.js";
 import {
   Phoneme,
   Grapheme,
@@ -13,6 +15,8 @@ import {
   MorphologyTemplate,
   GraphemeReading,
 } from "../types.js";
+import { validateFittedStressTable } from "../core/fitted-stress.js";
+import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import { LEGACY_SYLLABLE_WEIGHT } from "../core/syllable-weight.js";
 import type { SyllableWeightPolicy } from "../core/syllable-weight.js";
 // ---------------------------------------------------------------------------
@@ -452,6 +456,19 @@ export interface StressRules {
   secondary: SecondaryStressRules;
   rhythmic: RhythmicStressRules;
   nucleus: StressNucleusRules;
+  /** Rule-based stress names no table; {@link FittedStressRules} does. */
+  fitted?: never;
+}
+
+/**
+ * Stress drawn as one whole pattern from a table of dictionary counts. The
+ * table replaces the primary, secondary, rhythmic and syllable-weight rules,
+ * so a config names either those or a table. `validateConfig` rejects a mix.
+ */
+export interface FittedStressRules {
+  /** Pattern and nucleus counts, in the shape `npm run fit:stress-table` writes. */
+  fitted: FittedStressTable;
+  nucleus: StressNucleusRules;
 }
 
 export type SyllableIndexClass = "initial" | "medial" | "final";
@@ -633,8 +650,8 @@ export interface PronunciationConfig {
   unstressedRootEnding?: UnstressedRootEnding;
   /** Replay an accepted root only if the shorter spelling preserves its score and acceptance. */
   unstressedRootRespelling?: UnstressedRootRespelling;
-  /** Stress assignment rules. */
-  stress: StressRules;
+  /** Stress assignment rules, or a fitted table that stands in for them. */
+  stress: StressRules | FittedStressRules;
   /** Aspiration behavior for pronunciation output. */
   aspiration?: AspirationRules;
   /** Vowel reduction settings for unstressed syllables. */
@@ -1554,17 +1571,22 @@ export function resolveStressRules(rules: StressRules): ResolvedStressRules {
         rules.rhythmic.requireUnstressedNeighbors ??
         DEFAULT_STRESS_RULES.rhythmic.requireUnstressedNeighbors,
     },
-    nucleus: {
-      stressedNucleusBan: rules.nucleus.stressedNucleusBan
-        ? [...rules.nucleus.stressedNucleusBan]
-        : undefined,
-      secondaryStressBan: rules.nucleus.secondaryStressBan
-        ? [...rules.nucleus.secondaryStressBan]
-        : undefined,
-      unstressedNucleusBoost: rules.nucleus.unstressedNucleusBoost
-        ? { ...rules.nucleus.unstressedNucleusBoost }
-        : undefined,
-    },
+    nucleus: resolveStressNucleusRules(rules.nucleus),
+  };
+}
+
+/** A copy of the nucleus bans that later edits to the config cannot reach. */
+export function resolveStressNucleusRules(nucleus: StressNucleusRules): StressNucleusRules {
+  return {
+    stressedNucleusBan: nucleus.stressedNucleusBan
+      ? [...nucleus.stressedNucleusBan]
+      : undefined,
+    secondaryStressBan: nucleus.secondaryStressBan
+      ? [...nucleus.secondaryStressBan]
+      : undefined,
+    unstressedNucleusBoost: nucleus.unstressedNucleusBoost
+      ? { ...nucleus.unstressedNucleusBoost }
+      : undefined,
   };
 }
 
@@ -2014,204 +2036,32 @@ function validateOptionalRootSettings(config: LanguageConfig): void {
   assertOptionalObjectSetting(config, "unstressedRootNuclei", "unstressedRootNuclei");
 }
 
-export function validateConfig(config: LanguageConfig): void {
-  rejectRemovedModeKeys(config);
-  validateOptionalRootSettings(config);
-  validateRootRepairs(config.rootRepairs);
+function assertAllowedKeys(
+  obj: object,
+  allowed: readonly string[],
+  label: string,
+): void {
+  for (const key of Object.keys(obj)) {
+    if (!allowed.includes(key)) {
+      throw new Error(`${label} has unsupported field "${key}"`);
+    }
+  }
+}
 
-  if (config.doubling?.medialOnset) validateMedialOnset(config.doubling.medialOnset);
+function rootSyllableCountsNeedingStress(weights: PhonemeToSyllableWeights): number[] {
+  const counts = new Set<number>();
+  for (let count = 2; count <= MAX_FORCED_SYLLABLE_COUNT; count++) counts.add(count);
+  for (const pairs of Object.values(weights)) {
+    for (const [count, weight] of pairs) if (count >= 2 && weight > 0) counts.add(count);
+  }
+  return [...counts].sort((a, b) => a - b);
+}
 
-  for (const phoneme of config.phonemes) {
-    const multiplier = phoneme.medialCodaMultiplier;
-    if (multiplier !== undefined && (!Number.isFinite(multiplier) || multiplier <= 0)) {
-      throw new Error(`phoneme "${phoneme.sound}" medialCodaMultiplier must be a finite number > 0`);
-    }
-    if (!phoneme.nucleusWordPosition) continue;
-    for (const edge of ["initial", "medial", "final"] as const) {
-      const weight = phoneme.nucleusWordPosition[edge];
-      if (!Number.isFinite(weight) || weight < 0) {
-        throw new Error(
-          `phoneme "${phoneme.sound}" nucleusWordPosition.${edge} must be a finite number >= 0`,
-        );
-      }
-    }
-  }
-
-  const phonemeSet = new Set(config.phonemes);
-  for (const position of ["onset", "nucleus", "coda"] as const) {
-    for (const [sound, list] of config.phonemeMaps[position]) {
-      for (const p of list) {
-        if (!phonemeSet.has(p)) {
-          throw new Error(
-            `phonemeMaps.${position} contains phoneme "${p.sound}" (key "${sound}") not found in phonemes[]`,
-          );
-        }
-      }
-    }
-  }
-
-  const graphemeSet = new Set(config.graphemes);
-  for (const position of ["onset", "nucleus", "coda"] as const) {
-    for (const [sound, list] of config.graphemeMaps[position]) {
-      for (const g of list) {
-        if (!graphemeSet.has(g)) {
-          throw new Error(
-            `graphemeMaps.${position} contains grapheme "${g.form}" (key "${sound}") not found in graphemes[]`,
-          );
-        }
-      }
-    }
-  }
-
-  const { probability } = config.generationWeights;
-  for (const [key, value] of Object.entries(probability)) {
-    if (value < 0 || value > 100) {
-      throw new Error(
-        `generationWeights.probability.${key} is ${value}, must be in [0, 100]`,
-      );
-    }
-  }
-  for (const [key, value] of Object.entries(
-    config.generationWeights.boundaryPolicy,
-  )) {
-    if (value < 0 || value > 100) {
-      throw new Error(
-        `generationWeights.boundaryPolicy.${key} is ${value}, must be in [0, 100]`,
-      );
-    }
-  }
-  for (const [coda, onsets] of Object.entries(config.clusterWeights?.boundary ?? {})) {
-    for (const [onset, multiplier] of Object.entries(onsets)) {
-      if (!Number.isFinite(multiplier) || multiplier <= 0) {
-        throw new Error(`clusterWeights.boundary.${coda}.${onset} must be a finite number > 0`);
-      }
-    }
-  }
-
-  if (!config.pronunciation) {
-    throw new Error("pronunciation config is required");
-  }
-  if (!config.pronunciation.stress) {
-    throw new Error("pronunciation.stress is required");
-  }
-
-  const assertAllowedKeys = (
-    obj: object,
-    allowed: readonly string[],
-    label: string,
-  ): void => {
-    for (const key of Object.keys(obj)) {
-      if (!allowed.includes(key)) {
-        throw new Error(`${label} has unsupported field "${key}"`);
-      }
-    }
-  };
-
-  const openingPath = "pronunciation.stressedRootOpening";
-  assertOptionalObjectSetting(config.pronunciation, "stressedRootOpening", openingPath);
-  const { stressedRootOpening: opening, unstressedRootEnding: ending, unstressedRootRespelling } = resolveRootReadings(config);
-  const path = "pronunciation.unstressedRootRespelling";
-  assertOptionalObjectSetting(config.pronunciation, "unstressedRootRespelling", path);
-  if (unstressedRootRespelling) {
-    assertAllowedKeys(unstressedRootRespelling,
-      ["source", "target", "reducedTarget", "coda", "spellings", "replacement", "protectedEndings"], path);
-    validateRespelling(config.phonemes, unstressedRootRespelling, path);
-  }
-  if (opening) {
-    assertAllowedKeys(opening, ["letter", "following", "source", "target"], openingPath);
-    if (typeof opening.letter !== "string" || !/^[a-z]$/.test(opening.letter)) {
-      throw new Error(`${openingPath}.letter must be one lowercase letter`);
-    }
-    for (const key of ["source", "target"] as const) {
-      if (!config.phonemes.some(p => p.sound === opening[key] && p.nucleus !== undefined)) {
-        throw new Error(`${openingPath}.${key} must name a nucleus phoneme`);
-      }
-    }
-    if (opening.source === opening.target || !config.phonemes.some(p =>
-      p.sound === opening.following && (p.onset !== undefined || p.coda !== undefined))) {
-      throw new Error(`${openingPath} requires distinct vowels and a following consonant`);
-    }
-  }
-
-  const endingPath = "pronunciation.unstressedRootEnding";
-  assertOptionalObjectSetting(config.pronunciation, "unstressedRootEnding", endingPath);
-  if (ending) {
-    assertAllowedKeys(ending, ["letters", "coda", "source", "target"], endingPath);
-    if (typeof ending.letters !== "string" || !/^[a-z]+$/.test(ending.letters)) {
-      throw new Error(`${endingPath}.letters must be non-empty lowercase letters`);
-    }
-    // A generator may sample a subset of its inventory. The actual replacement
-    // still has to be available in this generator's root nucleus table.
-    for (const key of ["source", "target", "coda"] as const) {
-      const position = key === "coda" ? "coda" : "nucleus";
-      if (!config.phonemes.some(p => p.sound === ending[key] && p[position] !== undefined)) {
-        throw new Error(`${endingPath}.${key} must name a ${position} phoneme`);
-      }
-    }
-    if (ending.source === ending.target) {
-      throw new Error(`${endingPath} must name two different nucleus sounds`);
-    }
-  }
-
-  const stress = config.pronunciation.stress;
-  const weightPolicy = stress.syllableWeight;
-  if (weightPolicy !== undefined) {
-    if (!weightPolicy || typeof weightPolicy !== "object")
-      throw new Error("syllableWeight must be a policy object");
-    if (weightPolicy.type === "legacy-segment-count") {
-      assertAllowedKeys(
-        weightPolicy,
-        ["type"],
-        "pronunciation.stress.syllableWeight",
-      );
-    } else if (weightPolicy.type === "moraic") {
-      assertAllowedKeys(
-        weightPolicy,
-        ["type", "analysis", "coda", "unknown"],
-        "pronunciation.stress.syllableWeight",
-      );
-      if (
-        typeof weightPolicy.analysis !== "string" ||
-        !weightPolicy.analysis.trim()
-      )
-        throw new Error("syllableWeight.analysis must be a non-empty string");
-      if (
-        weightPolicy.coda !== "weight-by-position" &&
-        weightPolicy.coda !== "nonmoraic"
-      )
-        throw new Error("syllableWeight.coda must select a coda weight policy");
-      if (
-        weightPolicy.unknown !== "legacy-segment-count" &&
-        weightPolicy.unknown !== "error"
-      )
-        throw new Error(
-          "syllableWeight.unknown must select an unknown weight policy",
-        );
-    } else throw new Error("Invalid syllableWeight.type");
-  }
-  for (const phone of config.phonemes) {
-    const quantity = phone.nuclearQuantity;
-    if (quantity === undefined) continue;
-    if (!quantity || typeof quantity !== "object")
-      throw new Error(
-        `phoneme ${phone.sound}.nuclearQuantity must be a quantity object`,
-      );
-    assertAllowedKeys(
-      quantity,
-      ["analysis", "moras"],
-      `phoneme ${phone.sound}.nuclearQuantity`,
-    );
-    if (
-      typeof quantity.analysis !== "string" ||
-      !quantity.analysis.trim() ||
-      (quantity.moras !== 1 && quantity.moras !== 2)
-    ) {
-      throw new Error(
-        `phoneme ${phone.sound}.nuclearQuantity must specify an analysis and one or two moras`,
-      );
-    }
-  }
+function validateRuleStress(stress: StressRules): void {
   const primary = stress.primary;
+  if (!primary || typeof primary !== "object") {
+    throw new Error("pronunciation.stress.primary is required");
+  }
   const primaryType = primary.type;
   if (
     primaryType !== "fixed" &&
@@ -2318,10 +2168,6 @@ export function validateConfig(config: LanguageConfig): void {
   if (!stress.rhythmic || typeof stress.rhythmic !== "object") {
     throw new Error("pronunciation.stress.rhythmic is required");
   }
-  if (!stress.nucleus || typeof stress.nucleus !== "object") {
-    throw new Error("pronunciation.stress.nucleus is required");
-  }
-
   assertAllowedKeys(
     stress.secondary,
     [
@@ -2335,12 +2181,6 @@ export function validateConfig(config: LanguageConfig): void {
     ["enabled", "probability", "requireUnstressedNeighbors"],
     "pronunciation.stress.rhythmic",
   );
-  assertAllowedKeys(
-    stress.nucleus,
-    ["stressedNucleusBan", "secondaryStressBan", "unstressedNucleusBoost"],
-    "pronunciation.stress.nucleus",
-  );
-
   assertProbability(
     stress.secondary.probability,
     "pronunciation.stress.secondary.probability",
@@ -2366,6 +2206,212 @@ export function validateConfig(config: LanguageConfig): void {
       )}"`,
     );
   }
+}
+
+export function validateConfig(config: LanguageConfig): void {
+  rejectRemovedModeKeys(config);
+  validateOptionalRootSettings(config);
+  validateRootRepairs(config.rootRepairs);
+
+  if (config.doubling?.medialOnset) validateMedialOnset(config.doubling.medialOnset);
+
+  for (const phoneme of config.phonemes) {
+    const multiplier = phoneme.medialCodaMultiplier;
+    if (multiplier !== undefined && (!Number.isFinite(multiplier) || multiplier <= 0)) {
+      throw new Error(`phoneme "${phoneme.sound}" medialCodaMultiplier must be a finite number > 0`);
+    }
+    if (!phoneme.nucleusWordPosition) continue;
+    for (const edge of ["initial", "medial", "final"] as const) {
+      const weight = phoneme.nucleusWordPosition[edge];
+      if (!Number.isFinite(weight) || weight < 0) {
+        throw new Error(
+          `phoneme "${phoneme.sound}" nucleusWordPosition.${edge} must be a finite number >= 0`,
+        );
+      }
+    }
+  }
+
+  const phonemeSet = new Set(config.phonemes);
+  for (const position of ["onset", "nucleus", "coda"] as const) {
+    for (const [sound, list] of config.phonemeMaps[position]) {
+      for (const p of list) {
+        if (!phonemeSet.has(p)) {
+          throw new Error(
+            `phonemeMaps.${position} contains phoneme "${p.sound}" (key "${sound}") not found in phonemes[]`,
+          );
+        }
+      }
+    }
+  }
+
+  const graphemeSet = new Set(config.graphemes);
+  for (const position of ["onset", "nucleus", "coda"] as const) {
+    for (const [sound, list] of config.graphemeMaps[position]) {
+      for (const g of list) {
+        if (!graphemeSet.has(g)) {
+          throw new Error(
+            `graphemeMaps.${position} contains grapheme "${g.form}" (key "${sound}") not found in graphemes[]`,
+          );
+        }
+      }
+    }
+  }
+
+  const { probability } = config.generationWeights;
+  for (const [key, value] of Object.entries(probability)) {
+    if (value < 0 || value > 100) {
+      throw new Error(
+        `generationWeights.probability.${key} is ${value}, must be in [0, 100]`,
+      );
+    }
+  }
+  for (const [key, value] of Object.entries(
+    config.generationWeights.boundaryPolicy,
+  )) {
+    if (value < 0 || value > 100) {
+      throw new Error(
+        `generationWeights.boundaryPolicy.${key} is ${value}, must be in [0, 100]`,
+      );
+    }
+  }
+  for (const [coda, onsets] of Object.entries(config.clusterWeights?.boundary ?? {})) {
+    for (const [onset, multiplier] of Object.entries(onsets)) {
+      if (!Number.isFinite(multiplier) || multiplier <= 0) {
+        throw new Error(`clusterWeights.boundary.${coda}.${onset} must be a finite number > 0`);
+      }
+    }
+  }
+
+  if (!config.pronunciation) {
+    throw new Error("pronunciation config is required");
+  }
+  if (!config.pronunciation.stress) {
+    throw new Error("pronunciation.stress is required");
+  }
+
+  const openingPath = "pronunciation.stressedRootOpening";
+  assertOptionalObjectSetting(config.pronunciation, "stressedRootOpening", openingPath);
+  const { stressedRootOpening: opening, unstressedRootEnding: ending, unstressedRootRespelling } = resolveRootReadings(config);
+  const path = "pronunciation.unstressedRootRespelling";
+  assertOptionalObjectSetting(config.pronunciation, "unstressedRootRespelling", path);
+  if (unstressedRootRespelling) {
+    assertAllowedKeys(unstressedRootRespelling,
+      ["source", "target", "reducedTarget", "coda", "spellings", "replacement", "protectedEndings"], path);
+    validateRespelling(config.phonemes, unstressedRootRespelling, path);
+  }
+  if (opening) {
+    assertAllowedKeys(opening, ["letter", "following", "source", "target"], openingPath);
+    if (typeof opening.letter !== "string" || !/^[a-z]$/.test(opening.letter)) {
+      throw new Error(`${openingPath}.letter must be one lowercase letter`);
+    }
+    for (const key of ["source", "target"] as const) {
+      if (!config.phonemes.some(p => p.sound === opening[key] && p.nucleus !== undefined)) {
+        throw new Error(`${openingPath}.${key} must name a nucleus phoneme`);
+      }
+    }
+    if (opening.source === opening.target || !config.phonemes.some(p =>
+      p.sound === opening.following && (p.onset !== undefined || p.coda !== undefined))) {
+      throw new Error(`${openingPath} requires distinct vowels and a following consonant`);
+    }
+  }
+
+  const endingPath = "pronunciation.unstressedRootEnding";
+  assertOptionalObjectSetting(config.pronunciation, "unstressedRootEnding", endingPath);
+  if (ending) {
+    assertAllowedKeys(ending, ["letters", "coda", "source", "target"], endingPath);
+    if (typeof ending.letters !== "string" || !/^[a-z]+$/.test(ending.letters)) {
+      throw new Error(`${endingPath}.letters must be non-empty lowercase letters`);
+    }
+    // A generator may sample a subset of its inventory. The actual replacement
+    // still has to be available in this generator's root nucleus table.
+    for (const key of ["source", "target", "coda"] as const) {
+      const position = key === "coda" ? "coda" : "nucleus";
+      if (!config.phonemes.some(p => p.sound === ending[key] && p[position] !== undefined)) {
+        throw new Error(`${endingPath}.${key} must name a ${position} phoneme`);
+      }
+    }
+    if (ending.source === ending.target) {
+      throw new Error(`${endingPath} must name two different nucleus sounds`);
+    }
+  }
+
+  const stress = config.pronunciation.stress;
+  if (stress.fitted !== undefined) {
+    for (const [key, value] of Object.entries(stress)) {
+      if (key !== "fitted" && key !== "nucleus" && value !== undefined) {
+        throw new Error(
+          `pronunciation.stress.fitted replaces the stress rules, so pronunciation.stress.${key} cannot be set with it`,
+        );
+      }
+    }
+  }
+  const weightPolicy = stress.fitted === undefined ? stress.syllableWeight : undefined;
+  if (weightPolicy !== undefined) {
+    if (!weightPolicy || typeof weightPolicy !== "object")
+      throw new Error("syllableWeight must be a policy object");
+    if (weightPolicy.type === "legacy-segment-count") {
+      assertAllowedKeys(
+        weightPolicy,
+        ["type"],
+        "pronunciation.stress.syllableWeight",
+      );
+    } else if (weightPolicy.type === "moraic") {
+      assertAllowedKeys(
+        weightPolicy,
+        ["type", "analysis", "coda", "unknown"],
+        "pronunciation.stress.syllableWeight",
+      );
+      if (
+        typeof weightPolicy.analysis !== "string" ||
+        !weightPolicy.analysis.trim()
+      )
+        throw new Error("syllableWeight.analysis must be a non-empty string");
+      if (
+        weightPolicy.coda !== "weight-by-position" &&
+        weightPolicy.coda !== "nonmoraic"
+      )
+        throw new Error("syllableWeight.coda must select a coda weight policy");
+      if (
+        weightPolicy.unknown !== "legacy-segment-count" &&
+        weightPolicy.unknown !== "error"
+      )
+        throw new Error(
+          "syllableWeight.unknown must select an unknown weight policy",
+        );
+    } else throw new Error("Invalid syllableWeight.type");
+  }
+  for (const phone of config.phonemes) {
+    const quantity = phone.nuclearQuantity;
+    if (quantity === undefined) continue;
+    if (!quantity || typeof quantity !== "object")
+      throw new Error(
+        `phoneme ${phone.sound}.nuclearQuantity must be a quantity object`,
+      );
+    assertAllowedKeys(
+      quantity,
+      ["analysis", "moras"],
+      `phoneme ${phone.sound}.nuclearQuantity`,
+    );
+    if (
+      typeof quantity.analysis !== "string" ||
+      !quantity.analysis.trim() ||
+      (quantity.moras !== 1 && quantity.moras !== 2)
+    ) {
+      throw new Error(
+        `phoneme ${phone.sound}.nuclearQuantity must specify an analysis and one or two moras`,
+      );
+    }
+  }
+  if (stress.fitted === undefined) validateRuleStress(stress);
+  if (!stress.nucleus || typeof stress.nucleus !== "object") {
+    throw new Error("pronunciation.stress.nucleus is required");
+  }
+
+  assertAllowedKeys(
+    stress.nucleus,
+    ["stressedNucleusBan", "secondaryStressBan", "unstressedNucleusBoost"],
+    "pronunciation.stress.nucleus",
+  );
 
   for (const key of ["stressedNucleusBan", "secondaryStressBan"] as const) {
     const sounds = stress.nucleus[key];
@@ -3084,6 +3130,14 @@ export function validateConfig(config: LanguageConfig): void {
       weights,
       `phonemeToSyllableWeights.${phonemeCount}`,
       "syllable",
+    );
+  }
+
+  if (stress.fitted !== undefined) {
+    validateFittedStressTable(
+      stress.fitted,
+      rootSyllableCountsNeedingStress(config.phonemeToSyllableWeights),
+      "pronunciation.stress.fitted",
     );
   }
 

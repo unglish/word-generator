@@ -8,9 +8,16 @@ const alternationStage = (word: Word) => word.trace?.stages.find(stage => stage.
 
 describe("unstressed lexical root edges", () => {
   it("uses the new nucleus for the base spelling and preserves its consonants", () => {
+    const generator = createGenerator({
+      ...englishConfig,
+      unstressedRootNuclei: {
+        initial: [{ source: "æ", target: "ɪ", probability: 100 }],
+        final: [{ source: "ɔ", target: "ə", probability: 100 }],
+      },
+    });
     const { word } = findExample(
       word => word.trace?.repairs.some(repair => repair.rule === "alternateUnstressedRootNucleus") ?? false,
-      { property: "an alternate unstressed nucleus", limit: 120, options: { morphology: false } },
+      { property: "an alternate unstressed nucleus", limit: 120, options: { morphology: false }, generator },
     );
     const stage = alternationStage(word)!;
     const index = stage.after.findIndex((syllable, i) => syllable.nucleus[0] !== stage.before[i].nucleus[0]);
@@ -75,18 +82,21 @@ describe("final vowel choice by complete coda", () => {
   });
 
   it.each([
-    [67, [], "ə", "i:"],
-    [206, ["v"], "i:", "ɪ"],
-    [523, ["l", "d"], "i:", "ə"],
-    [844, ["n"], "i:", "ə"],
-    [4026, ["s", "t"], "i:", "ɪ"],
-  ] as const)("chooses the lexical vowel before spelling at seed %i", (seed, coda, source, target) => {
-    const word = generateWord({ seed, trace: true });
+    [[], "ə", "i:"],
+    [["v"], "i:", "ɪ"],
+    [["l", "d"], "i:", "ə"],
+    [["n"], "i:", "ə"],
+    [["s", "t"], "i:", "ɪ"],
+  ] as const)("chooses the lexical vowel before spelling for coda %j after /%s/", (coda, source, target) => {
+    const { seed, word } = findExample(word => {
+      const stage = alternationStage(word);
+      const last = stage?.before.at(-1);
+      return !!last && last.nucleus[0] === source && last.coda.join(" ") === coda.join(" ")
+        && stage?.after.at(-1)?.nucleus[0] !== source;
+    }, { property: `a changed final /${source}/ before coda ${JSON.stringify(coda)}`, limit: 20_000 });
     const stage = alternationStage(word)!;
     const before = stage.before.at(-1)!;
     expect(before.stress).toBeUndefined();
-    expect(before.coda).toEqual(coda);
-    expect(before.nucleus).toEqual([source]);
     expect(stage.after.at(-1)).toEqual({ ...before, nucleus: [target] });
     expect(word.lexical!.root.at(-1)!.nucleus[0].sound).toBe(target);
     expect(word.trace!.graphemeSelections.filter(unit => unit.position === "nucleus").at(-1)?.phoneme).toBe(target);
@@ -95,17 +105,24 @@ describe("final vowel choice by complete coda", () => {
     expect(plain).toEqual(generateWord({ seed }));
   });
 
-  it("protects the unstressed /fi:ld/ rime even with an otherwise certain change", () => {
-    const generator = createGenerator({
+  it("protects an unstressed /i:ld/ rime after a listed onset even with an otherwise certain change", () => {
+    // English lists /f/ (field), but unstressed final /fi:ld/ is rare, so the rule lists the onset of the first /i:ld/ it changes.
+    const certain = (preserveAfter?: string[]) => createGenerator({
       ...englishConfig,
       unstressedRootNuclei: {
         ...policy,
-        finalByCoda: [{ source: "i:", target: "ə", probability: 100, coda: ["l", "d"], preserveAfter: ["f"] }],
+        finalByCoda: [{ source: "i:", target: "ə", probability: 100, coda: ["l", "d"], preserveAfter }],
       },
     });
-    const word = generator.generateWord({ seed: 978056230, trace: true });
-    expect(word.written.clean).toBe("perfield");
-    expect(alternationStage(word)!.after.at(-1)).toMatchObject({ onset: ["f"], nucleus: ["i:"], coda: ["l", "d"] });
+    const { word: changed, options } = findExample(word => {
+      const stage = alternationStage(word);
+      const last = stage?.before.at(-1);
+      return !!last && last.onset.length > 0 && last.nucleus[0] === "i:" && last.coda.join(" ") === "l d"
+        && stage?.after.at(-1)?.nucleus[0] === "ə";
+    }, { property: "a changed final /i:ld/", limit: 6_000, generator: certain() });
+    const before = alternationStage(changed)!.before.at(-1)!;
+    const word = certain([before.onset.at(-1)!]).generateWord(options);
+    expect(alternationStage(word)!.after.at(-1)).toEqual(before);
   });
 
   it("moves unstressed /i:/ toward open finals and away from closed finals", () => {

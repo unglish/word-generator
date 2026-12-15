@@ -4,6 +4,7 @@ import type { Affix, LanguageConfig } from "../config/language.js";
 import type { Word } from "../types.js";
 import { createGenerator, generateWords } from "./generate.js";
 import { generateWords as generateLegacyWords } from "../test-support/legacy-english.js";
+import { handSetRhythmic, handSetSecondary, ruleStress } from "../test-support/rule-stress.js";
 
 const affix = (written: string, type: "prefix" | "suffix"): Affix => {
   const pool = type === "prefix" ? englishConfig.morphology!.prefixes : englishConfig.morphology!.suffixes;
@@ -29,14 +30,12 @@ function lexicalGenerator(options: { prefix?: string; suffix?: string; vowels?: 
     },
     pronunciation: {
       ...englishConfig.pronunciation,
-      stress: {
-        ...englishConfig.pronunciation.stress,
-        primary: { type: "initial" },
-        secondary: { ...englishConfig.pronunciation.stress.secondary, enabled: false },
-        rhythmic: { ...englishConfig.pronunciation.stress.rhythmic, enabled: false },
+      stress: ruleStress({ type: "initial" }, {
+        secondary: { ...handSetSecondary, enabled: false },
+        rhythmic: { ...handSetRhythmic, enabled: false },
         // These fixtures explicitly exercise reduction of secondary-stressed vowels.
         nucleus: { ...englishConfig.pronunciation.stress.nucleus, secondaryStressBan: undefined },
-      },
+      }),
       aspiration: {
         enabled: true,
         targets: [{ segment: "onset", index: 0, manner: ["stop"], voiced: false }],

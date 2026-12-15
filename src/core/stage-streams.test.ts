@@ -187,7 +187,7 @@ describe("per-stage random streams (#556)", () => {
     const drawsWithoutFiring = createGenerator(alternationConfig(0));
     const noDraws = createGenerator(alternationConfig(undefined));
     let drewMore = 0;
-    for (let seed = 0; seed < 400; seed++) {
+    for (let seed = 0; seed < 1600; seed++) {
       const options = { seed };
       const drawn = withStageDraws(() => drawsWithoutFiring.generateWord(options));
       const notDrawn = withStageDraws(() => noDraws.generateWord(options));
@@ -196,8 +196,8 @@ describe("per-stage random streams (#556)", () => {
         .toEqual(withoutStage(notDrawn.draws, "post_stress_repair"));
       if (stageCount(drawn.draws, "post_stress_repair") > stageCount(notDrawn.draws, "post_stress_repair")) drewMore++;
     }
-    // About 140 seeds in 400 draw more (106 to 153 over 20 windows). With one
-    // shared stream these draws would have moved every later draw of the word.
+    // About 120 of 1600 seeds draw more. With one shared stream these draws
+    // would move every later draw of the word.
     expect(drewMore).toBeGreaterThan(60);
   });
 });

@@ -64,7 +64,7 @@ describe("final e at the root-suffix boundary", () => {
         && candidate.lexical?.root.at(-1)?.onset.length === onsetLength;
     }, {
       property: `a final /ɚ/ spelled ure with an onset of length ${onsetLength}`,
-      limit: 3_000,
+      limit: 6_000,
       generator,
       options: { syllableCount: 2 },
     });
@@ -241,7 +241,8 @@ describe("the root's final e at a suffix join (#604 W5)", () => {
         && isOpen(word) && finalSound(word).sound === "ɚ" && finalSyllable(word).onset.at(-1)?.sound !== "r",
       // A stressed /ɚ/ then doubles its r, as in deferring.
       joined: (root: string) => [`${root.slice(0, -2)}er`, `${root.slice(0, -2)}err`],
-      limit: 4_000,
+      options: { syllableCount: 2 },
+      limit: 25_000,
     },
     {
       name: "consonant + ye for /aɪ/ merges with -ed and takes i",
@@ -255,9 +256,9 @@ describe("the root's final e at a suffix join (#604 W5)", () => {
   ];
 
   describe.each(writers)("through the public API with the $writer writer", ({ config }) => {
-    it.each(cases)("$name", ({ name, suffix, witness, joined, limit }) => {
+    it.each(cases)("$name", ({ name, suffix, witness, joined, options: sampleOptions, limit }) => {
       const generator = generatorWithSuffix(suffix, config);
-      const { word, options } = findExample(witness, { property: name, limit, generator });
+      const { word, options } = findExample(witness, { property: name, limit, generator, options: sampleOptions });
       expect(joined(rootLetters(word))).toContain(rootPart(word));
       expect(generator.generateWord({ ...options, trace: false }).written).toEqual(word.written);
     });

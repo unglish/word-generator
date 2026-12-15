@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { analyzeWordWeight, createGenerator, createSeededRng, englishConfig, generateWord } from "../index.js";
+import { analyzeWordWeight, createGenerator, createSeededRng, englishConfig } from "../index.js";
 import type { LanguageConfig, NuclearQuantity, OTConstraint, SyllableWeightPolicy } from "../index.js";
-import type { PrimaryStressRules } from "../config/language.js";
+import type { PrimaryStressRules, StressRules } from "../config/language.js";
+import { englishPartialQuantityWeight, handSetRhythmic, handSetSecondary, ruleStress } from "../test-support/rule-stress.js";
 import type { Phoneme, Syllable } from "../types.js";
 import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
 
 const moraic: SyllableWeightPolicy = { type: "moraic", analysis: "fixture", coda: "weight-by-position", unknown: "legacy-segment-count" };
 
-function configFor(options: { policy?: SyllableWeightPolicy; primary?: PrimaryStressRules; quantities?: boolean | "english"; secondary?: boolean } = {}): LanguageConfig {
+/** A config whose stress is rule-based, so a test can edit its weight policy. */
+type RuleStressConfig = LanguageConfig & { pronunciation: { stress: StressRules } };
+
+function configFor(options: { policy?: SyllableWeightPolicy; primary?: PrimaryStressRules; quantities?: boolean | "english"; secondary?: boolean } = {}): RuleStressConfig {
   const phones = englishConfig.phonemes.map(phone => {
     let nuclearQuantity: NuclearQuantity | undefined;
     if (options.quantities === "english") nuclearQuantity = phone.nuclearQuantity && { ...phone.nuclearQuantity };
@@ -36,20 +40,27 @@ function configFor(options: { policy?: SyllableWeightPolicy; primary?: PrimarySt
     },
     pronunciation: {
       ...englishConfig.pronunciation,
-      stress: {
-        ...englishConfig.pronunciation.stress,
+      stress: ruleStress(options.primary ?? { type: "ot", otConfig: { constraints: [{ name: "WSP", weight: 100 }], noise: 0 } }, {
         syllableWeight: options.policy,
-        primary: options.primary ?? { type: "ot", otConfig: { constraints: [{ name: "WSP", weight: 100 }], noise: 0 } },
-        secondary: { ...englishConfig.pronunciation.stress.secondary, enabled: options.secondary ?? false, probability: 100, candidateWindow: "all-nonprimary" },
-        rhythmic: { ...englishConfig.pronunciation.stress.rhythmic, enabled: false },
+        secondary: { ...handSetSecondary, enabled: options.secondary ?? false, probability: 100, candidateWindow: "all-nonprimary" },
+        rhythmic: { ...handSetRhythmic, enabled: false },
         nucleus: {},
-      },
+      }),
       vowelReduction: { enabled: false, rules: [], reduceSecondaryStress: false },
       aspiration: { enabled: false, targets: [{ segment: "onset" }], rules: [{ id: "disabled", when: {}, probability: 0 }], fallbackProbability: 0 },
     },
     doubling: undefined, silentE: undefined, gapSpellings: [], spellingRules: [],
   };
 }
+
+/** English sounds under rule-based stress that weighs syllables by the English partial quantities and draws OT noise. */
+const weighedEnglish = createGenerator({
+  ...englishConfig,
+  pronunciation: {
+    ...englishConfig.pronunciation,
+    stress: ruleStress({ type: "ot", otConfig: { constraints: [{ name: "WSP", weight: 3 }, { name: "NONFINALITY", weight: 12 }], noise: 4 } }),
+  },
+});
 
 const generate = (config: LanguageConfig, seed = 9) => createGenerator(config).generateWord({ seed, syllableCount: 3, morphology: false, trace: true });
 
@@ -69,8 +80,7 @@ describe("shared analytical and operational syllable weight", () => {
   });
 
   it("declares only the eleven partial English quantities without inferring tense or ambiguous vowels", () => {
-    const policy = englishConfig.pronunciation.stress.syllableWeight!;
-    expect(policy).toEqual({ type: "moraic", analysis: "english-legacy-partial-quantity-v1", coda: "weight-by-position", unknown: "legacy-segment-count" });
+    const policy = englishPartialQuantityWeight;
     const one = ["ɪ", "ɛ", "æ", "ʊ", "ʌ", "ə"];
     const two = ["eɪ", "aɪ", "əʊ", "ɔɪ", "aʊ"];
     const unknown = ["i:", "u", "ɑ", "ɔ", "ɚ", "ɜ"];
@@ -97,7 +107,7 @@ describe("shared analytical and operational syllable weight", () => {
   });
 
   it("uses default English quantity for controlled OT, alternate primary and secondary decisions", () => {
-    const policy = englishConfig.pronunciation.stress.syllableWeight;
+    const policy = englishPartialQuantityWeight;
     const alternate: PrimaryStressRules = { type: "weight-sensitive", disyllabicWeights: [1, 0], polysyllabicWeights: { heavyPenult: 1, lightPenult: 0, antepenultHeavy: 0, antepenultLight: 1, initial: 0 } };
     const ot = createGenerator(configFor({ policy, quantities: "english", secondary: true }));
     const other = createGenerator(configFor({ policy, quantities: "english", primary: alternate, secondary: true }));
@@ -124,7 +134,7 @@ describe("shared analytical and operational syllable weight", () => {
     let openDiphthongs = 0;
     let fallbackUnknowns = 0;
     for (let draw = 0; draw < 2000; draw++) {
-      const word = generateWord({ rand, trace: true });
+      const word = weighedEnglish.generateWord({ rand, trace: true });
       for (const syllable of word.trace!.stressWeight!.syllables) {
         const diphthong = syllable.nucleus.length === 1 && ["eɪ", "aɪ", "əʊ", "ɔɪ", "aʊ"].includes(syllable.nucleus[0].sound);
         const heavy = syllable.coda.length > 0 || syllable.nucleus.length > 1 || diphthong;
@@ -139,7 +149,7 @@ describe("shared analytical and operational syllable weight", () => {
 
   it("keeps active-model tracing observational for complete outputs and stage draws", () => {
     for (let seed = 917; seed < 917 + 500; seed++) {
-      expectSameWordsAndDraws(() => generateWord({ seed, trace: true }), () => generateWord({ seed }), `seed ${seed}`);
+      expectSameWordsAndDraws(() => weighedEnglish.generateWord({ seed, trace: true }), () => weighedEnglish.generateWord({ seed }), `seed ${seed}`);
     }
   });
 
@@ -268,7 +278,7 @@ describe("shared analytical and operational syllable weight", () => {
 
   it("accepts existing two-argument OT constraint implementations", () => {
     const custom: OTConstraint = { name: "fixture", evaluate: (_syllables, index) => index };
-    const word = generateWord({ seed: 404, trace: true });
+    const word = weighedEnglish.generateWord({ seed: 404, trace: true });
     expect(custom.evaluate(word.syllables, 1, word.trace!.stressWeight!.syllables)).toBe(1);
   });
 

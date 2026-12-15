@@ -112,7 +112,7 @@ describe("rhotic vowel + /r/ (#410)", () => {
         property: `a rhotic vowel followed by /r/ in the ${kind}`,
         generator: unconstrained,
         options: { morphology: false },
-        limit: 3000,
+        limit: 9000,
       });
       const fixed = english.generateWord(example.options);
       expect(rhoticR(fixed.syllables), `${example.word.pronunciation} -> ${fixed.pronunciation}`).toEqual([]);

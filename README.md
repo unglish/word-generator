@@ -79,9 +79,10 @@ This exception follows the selected vowel unit; arbitrary final `y` does not
 qualify. Terminal `y` is vocalic for consonant repairs, while `y` before a
 vowel remains consonantal (`yet`, `yawn`), and `w` remains consonantal.
 
-English stress uses a [partial vowel quantity model](./docs/english-partial-quantity.md)
-that recognizes open diphthongs as heavy. Unspecified quantities retain an
-explicit legacy fallback; the guide also documents the legacy stress opt-out.
+English draws root stress from a [fitted table](./docs/fitted-stress.md).
+English phonemes still declare a [partial vowel quantity model](./docs/english-partial-quantity.md)
+that recognizes open diphthongs as heavy. Only a config with rule-based stress
+that opts in reads it.
 
 ## Migrating from generation modes
 
@@ -202,9 +203,10 @@ The default English engine can change a lone /s/ after /ŋk/ to /ʃ/ or /t/
 in specific syllables. See [medial onset alternations](./docs/phoneme-edge-contexts.md#medial-onset-alternations)
 for the full list and how to disable the rule.
 
-English favors weak vowels in unstressed root-edge syllables
+English favors weak vowels in some unstressed root-final syllables
 before spelling. The optional `unstressedRootNuclei` policy sets those choices
-at the initial and final edges. See [the stress-conditioned CMU reference](./docs/cmu-root-reference.md#nuclei-by-stress).
+at the initial and final edges. English sets only the coda-conditioned final
+rules. See [the stress-conditioned CMU reference](./docs/cmu-root-reference.md#nuclei-by-stress).
 
 Within this policy, `finalByCoda` matches a source vowel and the entire
 sequence of consonants that ends the root. An empty `coda` matches an open
@@ -364,11 +366,15 @@ Breaking change:
 ## Pronunciation Config
 
 Stress, aspiration, and vowel reduction are declarative under `pronunciation`.
-In English, `stress.nucleus.secondaryStressBan` keeps secondary stress off
-schwa and /ɚ/. Full short root-final vowels are more likely to retain
-secondary stress. Unstressed vowels can reduce in the IPA, including at the
-end of a root before a syllabic suffix. The spelling uses the lexical vowel
-and stress.
+English draws each root's stress pattern in one step from a table fitted to
+the dictionary. See [fitted stress](./docs/fitted-stress.md). In English,
+`stress.nucleus.secondaryStressBan` keeps secondary stress off schwa and /ɚ/.
+Unstressed vowels can reduce in the IPA, including at the end of a root before
+a syllabic suffix. The spelling uses the lexical vowel and stress.
+
+A config can use rule-based stress instead. It sets `primary`, `secondary`,
+`rhythmic` and `nucleus` together, because `validateConfig` rejects a config
+that mixes rules with a fitted table.
 
 ```ts
 import { createGenerator, englishConfig } from "@unglish/word-generator";
@@ -378,8 +384,16 @@ const generator = createGenerator({
   pronunciation: {
     ...englishConfig.pronunciation,
     stress: {
-      ...englishConfig.pronunciation.stress,
       primary: { type: "penultimate" },
+      secondary: {
+        enabled: true,
+        probability: 30,
+        heavyWeight: 70,
+        lightWeight: 30,
+        candidateWindow: "first-three",
+      },
+      rhythmic: { enabled: true, probability: 40, requireUnstressedNeighbors: true },
+      nucleus: englishConfig.pronunciation.stress.nucleus,
     },
     aspiration: {
       enabled: true,

@@ -4,6 +4,7 @@ import type { LanguageConfig } from "../config/language.js";
 import type { Phoneme, Syllable, Word, WordGenerationContext } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
+import { ruleStress } from "../test-support/rule-stress.js";
 import { assertRootRimeCompatibility, buildRootRimePolicy, isNucleusCodaPairAllowed, isNucleusCompatibleWithCoda } from "./rime-compatibility.js";
 import { repairRootNuclei, repairStressedNuclei } from "./nucleus-repair.js";
 
@@ -49,12 +50,10 @@ function fixedRoot(nuclei: Phoneme[] = [schwa, rhotic, goose], syllables = 2): L
     pronunciation: {
       ...englishConfig.pronunciation, vowelReduction: undefined,
       aspiration: { enabled: false, targets: [{ segment: "onset" }], rules: [{ id: "off", when: {}, probability: 0 }], fallbackProbability: 0 },
-      stress: {
-        ...englishConfig.pronunciation.stress,
-        primary: { type: "fixed", fixedPosition: 0 },
-        // Allow the fixture's unstressed-nucleus inventory to take secondary stress.
+      // Allow the fixture's unstressed-nucleus inventory to take secondary stress.
+      stress: ruleStress({ type: "fixed", fixedPosition: 0 }, {
         nucleus: { ...englishConfig.pronunciation.stress.nucleus, secondaryStressBan: undefined },
-      },
+      }),
     },
   };
 }

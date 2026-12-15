@@ -28,13 +28,18 @@ const AFTER_SELECTION: Readonly<Record<WordKind, readonly AttemptStage[]>> = {
   ],
 };
 
-/** A boundary can draw only after both adjacent syllables have been selected. */
-function attemptRunOrder(kind: WordKind, syllables: number): AttemptStage[] {
-  const order: AttemptStage[] = ["plan_shape", "select_segments"];
+/**
+ * A boundary can draw only after both adjacent syllables have been selected.
+ * An engine that plans stress draws it before the sounds, and the stress
+ * stage then draws nothing.
+ */
+function attemptRunOrder(kind: WordKind, syllables: number, plannedStress: boolean): AttemptStage[] {
+  const order: AttemptStage[] = plannedStress ? ["plan_shape", "assign_stress", "select_segments"] : ["plan_shape", "select_segments"];
   // The default English engine can redraw the next onset after a boundary changes.
   for (let i = 1; i < syllables; i++) order.push("adjust_boundary", "select_segments");
   if (syllables > 1) order.push("repair_vowel_hiatus");
-  return [...order, ...AFTER_SELECTION[kind]];
+  const after = AFTER_SELECTION[kind];
+  return [...order, ...(plannedStress ? after.filter(stage => stage !== "assign_stress") : after)];
 }
 
 /** Stages that run only for the selected attempt, after every attempt has run. */
@@ -48,9 +53,14 @@ export function wordKind(word: Word): WordKind {
   return (word.trace!.morphology?.template ?? "bare") === "bare" ? "bare" : "affixed";
 }
 
+/** Whether a traced word's engine drew its root stress from the shape plan, before the sounds. */
+export function plannedStress(word: Word): boolean {
+  return word.trace!.fittedStress?.planned === true;
+}
+
 /** Stages whose every run comes before `stage` first runs, so a change to `stage` cannot move their draws. */
-export function stagesBefore(kind: WordKind, syllables: number, stage: AttemptStage): AttemptStage[] {
-  const order = attemptRunOrder(kind, syllables);
+export function stagesBefore(kind: WordKind, syllables: number, stage: AttemptStage, planned = false): AttemptStage[] {
+  const order = attemptRunOrder(kind, syllables, planned);
   const first = order.indexOf(stage);
   return [...new Set(order)].filter(before => before !== stage && order.lastIndexOf(before) < first);
 }
@@ -61,8 +71,13 @@ export function stagesBefore(kind: WordKind, syllables: number, stage: AttemptSt
  * missing. A stage's later listing resumes it, so it matches only after the
  * stage has run.
  */
-export function followsRunOrder(kind: WordKind, syllables: number, runs: readonly AttemptStage[]): boolean {
-  const order = attemptRunOrder(kind, syllables);
+export function followsRunOrder(
+  kind: WordKind,
+  syllables: number,
+  runs: readonly AttemptStage[],
+  planned = false,
+): boolean {
+  const order = attemptRunOrder(kind, syllables, planned);
   const ran = new Set<AttemptStage>();
   let at = 0;
   for (const stage of runs) {

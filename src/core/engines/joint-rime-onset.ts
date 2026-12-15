@@ -36,6 +36,7 @@ import {
   type FittedRules,
 } from "./fitted-common.js";
 import { createClusterSampler } from "./fitted-sampling.js";
+import { planFittedStress } from "../fitted-stress.js";
 
 export const JOINT_RIME_ONSET_ENGINE_ID = "joint-rime-onset";
 
@@ -97,6 +98,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
   const fitted = config.model;
   const sampleOnset = createClusterSampler(rules.tables.positionPhonemes.onset);
   const sampleNucleus = createNucleusSampler(fitted, rules);
+  const fittedStress = "fitted" in rules.stress ? rules.stress.fitted : undefined;
   const planner = { shape: config.shape, limits: rules.tables };
   const rimes = new Map<string, ReturnType<typeof prepareRimes>>();
   const acceptInitialOnset = fittedClusterAllowed(rules, "onset", true);
@@ -129,6 +131,10 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
         pronunciation: "",
         written: { clean: "", hyphenated: "" },
       };
+      // Fitted stress is drawn from the shape plan before any sound, so each nucleus is drawn for its level.
+      const planned = fittedStress && plans.length > 1
+        ? planFittedStress(fittedStress, plans.map(plan => plan.codaLength > 0), input.streams("assign_stress"))
+        : undefined;
       traceStage(t, "engineDraws", word, () => {
         const selectRand = input.streams("select_segments");
         const rootRepetition = rules.rootRepetition;
@@ -146,7 +152,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
           const repeated = tripleNucleusPenalty({
             syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition,
           });
-          const nucleus = sampleNucleus(pos, onset, selectRand, repeated);
+          const nucleus = sampleNucleus(pos, onset, selectRand, repeated, planned?.nucleusWeights[i]);
           if (nucleus.length === 0) {
             throw new Error("joint-rime-onset: empty nucleus");
           }
@@ -195,7 +201,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
         word.syllables = syllables;
       });
 
-      finishLexicalRoot(word, plans, input, rules, JOINT_RIME_ONSET_ENGINE_ID);
+      finishLexicalRoot(word, plans, input, rules, JOINT_RIME_ONSET_ENGINE_ID, planned);
       alternateOnsets?.(word.syllables, t);
       return word.syllables;
     },

@@ -18,7 +18,6 @@ import {
   validateConfig,
   resolveLetterLengthRelaxedAfter,
   resolveRootReadings,
-  ResolvedStressRules,
   resolveAspirationRules,
 } from "../config/language.js";
 import { englishConfig } from "../config/english.js";
@@ -55,7 +54,9 @@ import {
 import type { PreparedMorphology } from "./morphology/index.js";
 import { clonePhoneme, cloneSyllables } from "./lexical.js";
 import { renderPronunciation } from "../utils/pronunciation.js";
-import { assessAttempt, ROOT_ATTEMPT_CRITERIA, scoreGenerationAttempt } from "./length-semantics.js";
+import {
+  assessAttempt, MAX_FORCED_SYLLABLE_COUNT, ROOT_ATTEMPT_CRITERIA, scoreGenerationAttempt,
+} from "./length-semantics.js";
 import { sampleRootLengths, type RootLengthPolicy } from "./syllable-sampling.js";
 import {
   TraceCollector,
@@ -69,7 +70,7 @@ import {
   type StreamContext, type StreamKey,
 } from "./stage-streams.js";
 import type { PhonotacticTables } from "./phonotactic-tables.js";
-import type { RootBuildInput, RootEngine, RootTargets } from "./root-engine.js";
+import type { RootBuildInput, RootEngine, RootPhonology, RootTargets } from "./root-engine.js";
 import {
   sampleRootFinalCodaLength,
   sampleRootInitialOnsetLength,
@@ -94,7 +95,7 @@ import "./writers/builtin.js";
 interface GeneratorRuntime extends PhonotacticTables {
   config: LanguageConfig;
   rootEngine: RootEngine;
-  resolvedStress: ResolvedStressRules;
+  resolvedStress: RootPhonology["stress"];
   resolvedPronunciation: PronunciationRuntimeConfig;
   writer: Writer;
   applyGapSpellings: GapSpellingApplicator;
@@ -107,6 +108,9 @@ interface GeneratorRuntime extends PhonotacticTables {
   rootLengthPolicy: RootLengthPolicy;
   rootEdgePolicy: RootEdgePolicy;
 }
+
+const copyWeights = (weights: [number, number][]): [number, number][] =>
+  weights.map(([value, weight]) => [value, weight]);
 
 export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   validateConfig(config);
@@ -138,8 +142,10 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
       ? new Set(cl.onsetPrependers)
       : undefined,
     rootLengthPolicy: {
-      phonemeLengthWeights: config.phonemeLengthWeights,
-      phonemeToSyllableWeights: config.phonemeToSyllableWeights,
+      // Copied: validateConfig checked the stress table against these weights.
+      phonemeLengthWeights: copyWeights(config.phonemeLengthWeights),
+      phonemeToSyllableWeights: Object.fromEntries(Object.entries(config.phonemeToSyllableWeights)
+        .map(([phonemes, weights]) => [phonemes, copyWeights(weights)])),
       maxOnsetLength: cl?.maxOnset ?? config.syllableStructure.maxOnsetLength,
       maxCodaLength: cl?.maxCoda ?? config.syllableStructure.maxCodaLength,
     },
@@ -713,7 +719,6 @@ function runPipeline(
   context.currSyllableIndex = context.word.syllables.length;
 }
 
-const MAX_FORCED_SYLLABLE_COUNT = 7;
 const MAX_BATCH_COUNT = 1_000_000;
 
 function resolveForcedSyllableCount(options: WordGenerationOptions): number {
