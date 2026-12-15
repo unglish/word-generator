@@ -4,6 +4,7 @@ import { createGenerator } from "../index.js";
 import { countOwnedDoublings } from "./medial-closure-quota.js";
 import { findExample } from "../test-support/find-example.js";
 import { legacyEnglishConfig } from "../test-support/legacy-english.js";
+import type { Word } from "../types.js";
 
 function spelled(...choices: [string, string][]): BaseSpelling {
   const phones = choices.map(([sound], id): SpellingPhone => ({
@@ -37,11 +38,14 @@ describe("sound-owned medial closure quota", () => {
         { phoneme: "tʃ", from: ["ch"], probability: { two: 100, three: 100, longer: 100 } },
       ] },
     } } });
-    const result = profile.generateWord({ seed: 18_532, morphology: false, trace: true });
-    expect(result.trace!.graphemeSelections.at(-1)).toMatchObject({ phoneme: "dʒ", selected: "dge", emitted: "dge" });
-    expect(result.trace!.graphemeSelections.find(choice => choice.phoneme === "k")?.letterRespelled)
-      .toEqual({ form: "ck", rule: "medialClosureSpelling" });
-    expect(result.written.clean).toBe("ickadge");
+    const medialK = (word: Word) => word.trace!.graphemeSelections.find(choice => choice.phoneme === "k");
+    const { word: result } = findExample(word => {
+      const final = word.trace!.graphemeSelections.at(-1)!;
+      return final.phoneme === "dʒ" && final.selected === "dge" && final.emitted === "dge" && medialK(word)?.letterRespelled?.rule === "medialClosureSpelling";
+    }, { generator: profile, options: { morphology: false, syllableCount: 2 },
+      property: "a medial ck closure in a word with a directly selected final dge", limit: 30_000 });
+    expect(medialK(result)?.letterRespelled).toEqual({ form: "ck", rule: "medialClosureSpelling" });
+    expect(result.written.clean).toMatch(/ck.*dge$/);
   });
 
   it.each([0, 100])("keeps ordinary quota behavior with an unrelated closure at %i%%", chance => {

@@ -360,7 +360,7 @@ describe("Word Generator", () => {
       );
     const { word } = findExample((word) => finalIRewrite(word) !== undefined, { generator: legacyGenerator,
       property: `a final-i rewrite after ${maxFinalConsonantLetters} consonant letters`,
-      limit: 3000,
+      limit: 8000,
       options: { morphology: false },
     });
     expect(word.trace!.repairs).not.toContainEqual(

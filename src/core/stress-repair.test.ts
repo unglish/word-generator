@@ -4,10 +4,15 @@ import { findExample } from "../test-support/find-example.js";
 
 describe("stress-aware nucleus re-pick", () => {
   it("keeps schwa out of stress in both the lexical and surface forms", () => {
+    // The default engine plans stress before its vowels and never stresses a schwa;
+    // legacy-weighted draws fitted stress after the sounds, so the draw can land on one.
     const { word } = findExample(
       candidate => candidate.trace!.stages.find(stage => stage.name === "applyStress")!.after
         .some(syllable => syllable.stress && syllable.nucleus.includes("ə")),
-      { property: "a word whose stress draw lands on a schwa", limit: 2_000, firstSeed: 5_000_000 },
+      {
+        property: "a word whose stress draw lands on a schwa", limit: 200, firstSeed: 5_000_000,
+        generator: createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" }),
+      },
     );
     const schwas = [...word.lexical!.syllables, ...word.syllables]
       .filter(syllable => syllable.nucleus.some(({ sound }) => sound === "ə"));

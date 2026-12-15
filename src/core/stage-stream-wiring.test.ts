@@ -13,7 +13,9 @@ import {
   attemptStageCount, stageCount, withShiftedStage, withStageDraws, withStageRuns, type StageDraws,
 } from "../test-support/stage-stream-probe.js";
 import { withPhonemeWeights } from "../test-support/phoneme-weights.js";
-import { FINISHING_STAGES, followsRunOrder, stagesBefore, wordKind, type WordKind } from "../test-support/stage-run-order.js";
+import {
+  FINISHING_STAGES, followsRunOrder, plannedStress, stagesBefore, wordKind,
+} from "../test-support/stage-run-order.js";
 import { ATTEMPT_STAGES, createWordStreams, WORD_STAGES, type Stage } from "./stage-streams.js";
 import { legacyEnglishConfig } from "../test-support/legacy-english.js";
 
@@ -143,7 +145,7 @@ describe("stage stream wiring (#556)", () => {
     for (const seed of SEEDS) {
       const { value, runs } = withStageRuns(() => generate({ seed, morphology }));
       for (const [attempt, stages] of runs.entries()) {
-        expect(followsRunOrder(wordKind(value), value.trace!.syllableCount, stages), `seed ${seed}, attempt ${attempt}: ${stages.join(" > ")}`).toBe(true);
+        expect(followsRunOrder(wordKind(value), value.trace!.syllableCount, stages, plannedStress(value)), `seed ${seed}, attempt ${attempt}: ${stages.join(" > ")}`).toBe(true);
       }
     }
   });
@@ -154,9 +156,10 @@ describe("stage stream wiring (#556)", () => {
   // 1,000, too rarely for this search. Its own-stream test above still covers it.
   const shiftable = ATTEMPT_STAGES.filter(stage => stage !== "plan_shape" && stage !== "preview_morphology");
   it.each(shiftable)("shifting %s leaves the first attempt's earlier stages' draws alone", stage => {
-    const counts = (kind: WordKind, syllables: number, draws: StageDraws) => [
+    const counts = (word: Word, draws: StageDraws) => [
       ...WORD_STAGES.map(before => stageCount(draws, before)),
-      ...stagesBefore(kind, syllables, stage).map(before => attemptStageCount(draws, before, 0)),
+      ...stagesBefore(wordKind(word), word.trace!.syllableCount, stage, plannedStress(word))
+        .map(before => attemptStageCount(draws, before, 0)),
     ];
     // Only words whose first attempt draws from the shifted stage can show a moved draw.
     let drew = 0;
@@ -164,9 +167,8 @@ describe("stage stream wiring (#556)", () => {
       const base = withStageDraws(() => probeStage(stage, seed, true));
       if (!attemptStageCount(base.draws, stage, 0)) continue;
       const shifted = withStageDraws(() => probeStage(stage, seed, true, true));
-      const kind = wordKind(base.value);
       drew++;
-      expect(counts(kind, base.value.trace!.syllableCount, shifted.draws), `seed ${seed}`).toEqual(counts(kind, base.value.trace!.syllableCount, base.draws));
+      expect(counts(base.value, shifted.draws), `seed ${seed}`).toEqual(counts(base.value, base.draws));
     }
     expect(drew, `words whose first attempt draws from ${stage}`).toBe(40);
   });

@@ -99,7 +99,7 @@ describe("soft c and sc before written vowels (#495)", () => {
     expect(blockedSite.selection.letterRespelled).toBeUndefined();
 
     const fits = findExample(word => sites(word).some(site => !exceededWith(word, site, "e").length), {
-      ...search, property: "a k before a vowel letter whose e respelling fits every budget",
+      ...search, limit: 1_000, property: "a k before a vowel letter whose e respelling fits every budget",
     });
     const fitSite = sites(fits.word).find(site => !exceededWith(fits.word, site, "e").length)!;
     expect(fitSite.text).toBe("e");

@@ -3,10 +3,11 @@ import type { LanguageConfig, MedialClosureSpelling } from "../config/language.j
 import { buildGraphemeMaps } from "../elements/graphemes/index.js";
 import { createGenerator } from "../index.js";
 import { findExample } from "../test-support/find-example.js";
-import type { Word } from "../types.js";
+import type { Word, WordGenerationOptions } from "../types.js";
 import { withStageDrawHook } from "./stage-streams.js";
 import { generateWord, legacyEnglishConfig } from "../test-support/legacy-english.js";
 import { ruleStress } from "../test-support/rule-stress.js";
+import { withPhonemeWeights } from "../test-support/phoneme-weights.js";
 
 const closureRule = "medialClosureSpelling";
 const doubling = legacyEnglishConfig.doubling!;
@@ -19,6 +20,13 @@ const ruleStressedEnglish = { ...legacyEnglishConfig, pronunciation: { ...legacy
     { name: "NONFINALITY", weight: 12, nucleusWeightAdjustments: { "ɚ": 5.5 } }, { name: "NONINITIAL", weight: 8.5 },
   ] },
 }) } };
+
+// A /k/ before a root-final /i:/ written y is rare in English roots. The legacy-weighted
+// engine reads phoneme weights, so weighting those sounds up makes the shape common.
+const nucleusFactors: Record<string, number> = { "i:": 30, "ɪ": 10 };
+const kBeforeFinalI = withPhonemeWeights({ ...legacyEnglishConfig, rootEngine: "legacy-weighted" }, phoneme =>
+  phoneme.sound === "k" ? { ...phoneme, onset: phoneme.onset! * 100 }
+    : phoneme.sound in nucleusFactors ? { ...phoneme, nucleus: phoneme.nucleus! * nucleusFactors[phoneme.sound] } : phoneme);
 
 function profile(
   sound: string,
@@ -50,28 +58,39 @@ function withNucleusSpelling(sound: string, from: string, to: string): LanguageC
 
 describe("English vowel cues for medial closure spellings", () => {
   it("allows ck less often before a than before e", () => {
-    const generate = (seed: number, roll: number) => withStageDrawHook(
+    const rolling = (roll: number) => ({ generateWord: (input?: WordGenerationOptions) => withStageDrawHook(
       (stream, draw) => stream.stage === "finalize_root_spelling" ? roll : draw,
-      () => generateWord({ ...options, trace: true, seed }),
-    );
-    const single = generate(1_713, 0.5);
-    const beforeA = generate(1_713, 0.1);
-    const beforeE = generate(1_203, 0.5);
+      () => generateWord(input),
+    ) });
+    const ckBefore = (letter: string) => (word: Word) => {
+      const choice = closureEdit(word);
+      return choice?.phoneme === "k" && word.trace!.graphemeSelections[choice.index + 1].selected.startsWith(letter);
+    };
+    const beforeA = findExample(ckBefore("a"), {
+      generator: rolling(0.1), options, property: "a medial ck before a at a roll of 0.1", limit: 9_000,
+    });
+    const beforeE = findExample(ckBefore("e"), {
+      generator: rolling(0.5), options, property: "a medial ck before e at a roll of 0.5", limit: 12_000,
+    });
+    const single = rolling(0.5).generateWord(beforeA.options);
+    const index = closureEdit(beforeA.word)!.index;
 
-    expect(single.written.clean).toBe("thical");
-    expect(beforeA.written.clean).toBe("thickal");
-    expect(closureEdit(beforeA)?.letterRespelled?.form).toBe("ck");
-    expect(beforeE.written.clean).toBe("dickern");
-    expect(closureEdit(beforeE)?.letterRespelled?.form).toBe("ck");
+    expect(closureEdit(beforeA.word)?.letterRespelled?.form).toBe("ck");
+    expect(closureEdit(single)).toBeUndefined();
+    expect(single.trace!.graphemeSelections[index].emitted).toBe(beforeA.word.trace!.graphemeSelections[index].selected);
+    expect(single.pronunciation).toBe(beforeA.word.pronunciation);
+    expect(closureEdit(beforeE.word)?.letterRespelled?.form).toBe("ck");
   });
 
   it.each([
-    { sound: "k", follower: "o", seed: 2_134 },
-    { sound: "tʃ", follower: "a", seed: 2_145 },
-    { sound: "tʃ", follower: "o", seed: 3_639 },
-  ])("keeps the existing spelling of /$sound/ before $follower", ({ sound, follower, seed }) => {
-    const input = { ...options, trace: true, seed };
-    const enabled = profile(sound, { beforeVowelLetters: [follower] }).generateWord(input);
+    { sound: "k", follower: "o", limit: 40_000 },
+    { sound: "tʃ", follower: "a", limit: 9_000 },
+    { sound: "tʃ", follower: "o", limit: 20_000 },
+  ])("keeps the existing spelling of /$sound/ before $follower", ({ sound, follower, limit }) => {
+    const { word: enabled, options: input } = findExample(word => !!closureEdit(word), {
+      generator: profile(sound, { beforeVowelLetters: [follower] }), options,
+      property: `a medial /${sound}/ closure licensed before ${follower}`, limit,
+    });
     const choice = closureEdit(enabled)!;
     const english = generateWord(input);
     expect(choice.phoneme).toBe(sound);
@@ -80,16 +99,16 @@ describe("English vowel cues for medial closure spellings", () => {
   });
 
   it.each([
-    { sound: "k", spelling: "ck", firstSeed: 14_127 },
-    { sound: "tʃ", spelling: "tch", firstSeed: 8_673 },
-  ])("permits $spelling before root-final y for /i:/", ({ sound, spelling, firstSeed }) => {
+    { sound: "k", spelling: "ck", base: kBeforeFinalI, firstSeed: 0, limit: 12_000 },
+    { sound: "tʃ", spelling: "tch", base: legacyEnglishConfig, firstSeed: 8_673, limit: 8_000 },
+  ])("permits $spelling before root-final y for /i:/", ({ sound, spelling, base, firstSeed, limit }) => {
     const example = findExample(word => {
       const choice = closureEdit(word);
       return !!choice && word.trace!.graphemeSelections[choice.index + 1]?.phoneme === "i:" &&
         word.trace!.baseSpelling!.surface.endsWith(spelling + "y");
-    }, { options, generator: profile(sound), property: `a root ending in ${spelling}y for /i:/`, firstSeed, limit: 8_000 });
+    }, { options, generator: profile(sound, {}, base), property: `a root ending in ${spelling}y for /i:/`, firstSeed, limit });
     const choice = closureEdit(example.word)!;
-    const guarded = profile(sound, { allowBeforeTenseFinal: undefined }).generateWord(example.options);
+    const guarded = profile(sound, { allowBeforeTenseFinal: undefined }, base).generateWord(example.options);
     expect(example.word.trace!.orthography!.chars.at(-1)?.graphemeSelectionIndex).toBe(choice.index + 1);
     expect(guarded.trace!.graphemeSelections[choice.index].letterRespelled).toBeUndefined();
     expect(guarded.pronunciation).toBe(example.word.pronunciation);

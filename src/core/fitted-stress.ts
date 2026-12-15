@@ -2,25 +2,35 @@
  * Root stress drawn as one whole pattern from a fitted table.
  *
  * For a root of `n >= 2` syllables every pattern the table has for `n` is
- * weighted by the roots that have it, times one factor per syllable. The
- * factor says how much more or less often the dictionary gives that level to
- * the syllable's nucleus, in its position and closure, than to any nucleus in
- * that position:
+ * weighted by the roots that have it, times one factor per syllable.
+ *
+ * Drawn after the sounds, the factor says how much more or less often the
+ * dictionary gives that level to the syllable's nucleus, in its position and
+ * closure, than to any nucleus in that position:
  *
  *   factor = ((count + m * share) / (seen + m)) / share,  m = 1
  *
  * A nucleus the table never shows in that position and closure has
  * `seen = 0`, so its factor is 1 at every level.
+ *
+ * Planned from the shape, before any sound, the factor is how often a
+ * syllable at that level and position has the planned closure:
+ *
+ *   factor = (count of the level with that closure + 0.5) / (count of the level + 1)
+ *
+ * Each nucleus is then drawn with its weight multiplied by
+ * P(nucleus | level, position, closure) / P(nucleus | position, closure).
  */
 import type { StressNucleusRules } from "../config/language.js";
 import type { Syllable } from "../types.js";
 import getWeightedOption from "../utils/getWeightedOption.js";
 import type { RNG } from "../utils/random.js";
 import { STRESS_LEVEL_LETTERS, type FittedStressTable, type StressPosition } from "./fitted-stress-data.js";
-import type { FittedStressTrace } from "./trace.js";
 
 /** `m` in the formula: how many syllables at the position's shares are added to each nucleus's counts. */
 const PRIOR_SYLLABLES = 1;
+/** The least a planned level multiplies a nucleus's weight by, so no nucleus the engine can draw is ruled out. */
+const MIN_NUCLEUS_WEIGHT = 1e-4;
 
 const POSITIONS: readonly StressPosition[] = ["initial", "medial", "final"];
 const CLOSURES = ["open", "closed"] as const;
@@ -35,13 +45,42 @@ interface PreparedPattern {
   readonly roots: number;
 }
 
+type ByClosure<T> = readonly [open: T, closed: T];
+type ByLevel<T> = readonly [primary: T, secondary: T, unstressed: T];
+
+/**
+ * How a planned level reweights the nuclei of one position and closure. A
+ * nucleus not listed keeps its weight.
+ */
+export interface NucleusWeights {
+  /** Position, closure and level, e.g. `initial closed P`. */
+  readonly key: string;
+  readonly byNucleus: ReadonlyMap<string, number>;
+}
+
 /** A table's lookups, built once per generator. */
 export interface FittedStressModel {
   readonly patterns: ReadonlyMap<number, readonly PreparedPattern[]>;
   /** By position, then `open` (0) or `closed` (1), then nucleus. */
-  readonly factors: Readonly<Record<StressPosition, readonly [
-    ReadonlyMap<string, LevelFactors>, ReadonlyMap<string, LevelFactors>,
-  ]>>;
+  readonly factors: Readonly<Record<StressPosition, ByClosure<ReadonlyMap<string, LevelFactors>>>>;
+  /** Planning factors by position, then closure: each level's share of syllables with that closure. */
+  readonly closureShares: Readonly<Record<StressPosition, ByClosure<LevelFactors>>>;
+  /** By position, then closure, then level. */
+  readonly nucleusWeights: Readonly<Record<StressPosition, ByClosure<ByLevel<NucleusWeights>>>>;
+}
+
+/** A pattern drawn for a root: from its shape plan before any sound, or from its sounds. */
+export interface DrawnStress {
+  readonly pattern: string;
+  /** Index into the stress levels, one per syllable. */
+  readonly levels: readonly number[];
+  /** The probability the draw gave this pattern among every pattern of the root's length. */
+  readonly probability: number;
+}
+
+/** A pattern drawn from a root's shape plan, and how each syllable's level reweights its nucleus draw. */
+export interface PlannedStress extends DrawnStress {
+  readonly nucleusWeights: readonly NucleusWeights[];
 }
 
 /** The engine's copy of a config's fitted stress: the prepared table and the nucleus bans. */
@@ -63,10 +102,14 @@ const isLevelCounts = (value: unknown): boolean =>
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-function levelTotals(table: FittedStressTable, position: StressPosition): [number, number, number] {
+function levelTotals(
+  table: FittedStressTable,
+  position: StressPosition,
+  closures: readonly (typeof CLOSURES)[number][] = CLOSURES,
+): [number, number, number] {
   const totals: [number, number, number] = [0, 0, 0];
   for (const counts of Object.values(table.nuclei[position])) {
-    for (const closure of CLOSURES) {
+    for (const closure of closures) {
       counts[closure]?.forEach((count, level) => { totals[level] += count; });
     }
   }
@@ -191,31 +234,63 @@ export function prepareFittedStress(table: FittedStressTable): FittedStressModel
     }
     return byClosure;
   };
+  const closureSharesAt = (position: StressPosition): ByClosure<LevelFactors> => {
+    const all = levelTotals(table, position);
+    const share = (closure: (typeof CLOSURES)[number]): LevelFactors => {
+      const totals = levelTotals(table, position, [closure]);
+      const at = (level: number) => (totals[level] + 0.5) / (all[level] + 1);
+      return [at(0), at(1), at(2)];
+    };
+    return [share("open"), share("closed")];
+  };
+  const nucleusWeightsAt = (position: StressPosition): ByClosure<ByLevel<NucleusWeights>> => {
+    const weigh = (closure: (typeof CLOSURES)[number]): ByLevel<NucleusWeights> => {
+      const totals = levelTotals(table, position, [closure]);
+      const all = totals[0] + totals[1] + totals[2];
+      const atLevel = (level: number): NucleusWeights => {
+        const byNucleus = new Map<string, number>();
+        // With no syllable at this level, position and closure the table says nothing, so every nucleus keeps its weight.
+        if (totals[level] > 0) {
+          for (const [nucleus, counts] of Object.entries(table.nuclei[position])) {
+            const levels = counts[closure];
+            const seen = levels ? levels[0] + levels[1] + levels[2] : 0;
+            if (!levels || seen === 0) continue;
+            const ratio = (levels[level] / totals[level]) / (seen / all);
+            byNucleus.set(nucleus, Math.max(ratio, MIN_NUCLEUS_WEIGHT));
+          }
+        }
+        return { key: `${position} ${closure} ${STRESS_LEVEL_LETTERS[level]}`, byNucleus };
+      };
+      return [atLevel(0), atLevel(1), atLevel(2)];
+    };
+    return [weigh("open"), weigh("closed")];
+  };
   return {
     patterns,
     factors: { initial: factorsAt("initial"), medial: factorsAt("medial"), final: factorsAt("final") },
+    closureShares: {
+      initial: closureSharesAt("initial"), medial: closureSharesAt("medial"), final: closureSharesAt("final"),
+    },
+    nucleusWeights: {
+      initial: nucleusWeightsAt("initial"), medial: nucleusWeightsAt("medial"), final: nucleusWeightsAt("final"),
+    },
   };
 }
 
 const nucleusKey = ({ nucleus }: Syllable): string =>
   nucleus.length === 1 ? nucleus[0].sound : nucleus.map(({ sound }) => sound).join(" ");
 
-/**
- * Mark a root of two or more syllables with one pattern drawn from the model.
- * Calls `rand` exactly once.
- */
-export function drawFittedStress(
+/** Draw one pattern of `factors.length` syllables, each pattern weighted by its roots times one factor per syllable. */
+function drawPattern(
   model: FittedStressModel,
-  syllables: Syllable[],
+  factors: readonly (LevelFactors | undefined)[],
   rand: RNG,
-): FittedStressTrace {
-  const syllableCount = syllables.length;
+): DrawnStress {
+  const syllableCount = factors.length;
   const patterns = model.patterns.get(syllableCount);
   if (!patterns) {
     throw new Error(`The fitted stress table has no pattern for a ${syllableCount}-syllable root`);
   }
-  const factors = syllables.map((syllable, index) =>
-    model.factors[positionOf(index, syllableCount)][syllable.coda.length > 0 ? 1 : 0].get(nucleusKey(syllable)));
   let total = 0;
   const options = patterns.map((pattern): [PreparedPattern, number] => {
     let weight = pattern.roots;
@@ -227,10 +302,48 @@ export function drawFittedStress(
     return [pattern, weight];
   });
   const chosen = getWeightedOption(options, rand);
-  for (let i = 0; i < syllableCount; i++) {
-    const mark = STRESS_MARKS[chosen.levels[i]];
+  const weight = options[patterns.indexOf(chosen)][1];
+  return { pattern: chosen.pattern, levels: chosen.levels, probability: weight / total };
+}
+
+/**
+ * Draw a pattern for a root of two or more syllables from whether each
+ * planned syllable is closed, before any sound. Calls `rand` exactly once.
+ */
+export function planFittedStress(
+  model: FittedStressModel,
+  closed: readonly boolean[],
+  rand: RNG,
+): PlannedStress {
+  const at = (index: number) => [positionOf(index, closed.length), closed[index] ? 1 : 0] as const;
+  const drawn = drawPattern(model, closed.map((_, index) => {
+    const [position, closure] = at(index);
+    return model.closureShares[position][closure];
+  }), rand);
+  return {
+    ...drawn,
+    nucleusWeights: drawn.levels.map((level, index) => {
+      const [position, closure] = at(index);
+      return model.nucleusWeights[position][closure][level];
+    }),
+  };
+}
+
+/** Draw a pattern for a root of two or more syllables from its sounds. Calls `rand` exactly once. */
+export function drawFittedStress(
+  model: FittedStressModel,
+  syllables: readonly Syllable[],
+  rand: RNG,
+): DrawnStress {
+  const syllableCount = syllables.length;
+  return drawPattern(model, syllables.map((syllable, index) =>
+    model.factors[positionOf(index, syllableCount)][syllable.coda.length > 0 ? 1 : 0].get(nucleusKey(syllable))), rand);
+}
+
+/** Mark each syllable with its level's stress. */
+export function markStress(syllables: Syllable[], levels: readonly number[]): void {
+  for (let i = 0; i < syllables.length; i++) {
+    const mark = STRESS_MARKS[levels[i]];
     if (mark) syllables[i].stress = mark;
   }
-  const weight = options[patterns.indexOf(chosen)][1];
-  return { pattern: chosen.pattern, probability: weight / total };
 }

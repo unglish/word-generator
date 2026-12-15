@@ -9,6 +9,7 @@ import type { ClusterContext, Phoneme, Syllable, SyllableShapePlan } from "../..
 import { adjustBoundary, type BoundaryDropPolicy } from "../segment-boundaries.js";
 import { runRootRepairs } from "../repair.js";
 import { applyStress } from "../pronounce.js";
+import type { NucleusWeights, PlannedStress } from "../fitted-stress.js";
 import { clearBannedSecondaryStress } from "../stress-repair.js";
 import {
   alternateUnstressedRootNuclei,
@@ -393,29 +394,38 @@ export function pickNucleusRows(
   );
 }
 
-/** Build an inventory-specific sampler for the fixed onset-conditioned backoff rows. */
+/**
+ * Build an inventory-specific sampler for the fixed onset-conditioned backoff
+ * rows. `stress` multiplies each row's weight by the nucleus weights of the
+ * syllable's planned stress level.
+ */
 export function createNucleusSampler(model: FittedEngineTables, rules: RootRules) {
   const { phonemeBySound, positionPhonemes } = rules.tables;
   const sample = createClusterSampler(positionPhonemes.nucleus);
   const prepared = new Map<string, FittedWeightedOutcome[]>();
+  const cached = (key: string, build: () => FittedWeightedOutcome[]): FittedWeightedOutcome[] => {
+    let rows = prepared.get(key);
+    if (!rows) {
+      rows = build();
+      prepared.set(key, rows);
+    }
+    return rows;
+  };
   return (pos: FittedPos, onset: readonly Phoneme[], rand: RNG,
-    penalty?: ClusterContext["repetitionPenalty"]): Phoneme[] => {
+    penalty?: ClusterContext["repetitionPenalty"], stress?: NucleusWeights): Phoneme[] => {
     const onsetLast = onset.at(-1)?.sound ?? "#";
-    const baseKey = `${pos}|${onsetLast}`;
-    let baseRows = prepared.get(baseKey);
-    if (!baseRows) {
-      baseRows = pickNucleusRows(model, pos, onsetLast, phonemeBySound);
-      prepared.set(baseKey, baseRows);
-    }
-    if (!penalty) return sample(baseRows, rand, 1, nucleusAccept(rules, onset));
-    const penaltyKey = `${baseKey}|${penalty.sound}|${penalty.multiplier}`;
-    let penalizedRows = prepared.get(penaltyKey);
-    if (!penalizedRows) {
-      penalizedRows = baseRows.map(row => row.outcome === penalty.sound
-        ? { ...row, weight: row.weight * penalty.multiplier } : row);
-      prepared.set(penaltyKey, penalizedRows);
-    }
-    return sample(penalizedRows, rand, 1, nucleusAccept(rules, onset));
+    const plainKey = `${pos}|${onsetLast}`;
+    const plainRows = cached(plainKey, () => pickNucleusRows(model, pos, onsetLast, phonemeBySound));
+    const baseKey = stress ? `${plainKey}|${stress.key}` : plainKey;
+    const baseRows = stress
+      ? cached(baseKey, () => plainRows.map(row =>
+        ({ ...row, weight: row.weight * (stress.byNucleus.get(row.outcome) ?? 1) })))
+      : plainRows;
+    const rows = penalty
+      ? cached(`${baseKey}|${penalty.sound}|${penalty.multiplier}`, () => baseRows.map(row =>
+        row.outcome === penalty.sound ? { ...row, weight: row.weight * penalty.multiplier } : row))
+      : baseRows;
+    return sample(rows, rand, 1, nucleusAccept(rules, onset));
   };
 }
 
@@ -431,6 +441,7 @@ export function finishLexicalRoot(
   input: RootBuildInput,
   rules: RootRules,
   engineLabel: string,
+  planned?: PlannedStress,
 ): Syllable[] {
   const t = input.trace;
   runRootRepairs(word, rules.repairs, rules.tables, t);
@@ -443,7 +454,7 @@ export function finishLexicalRoot(
   );
   context.word = word;
   context.rand = input.streams("assign_stress");
-  traceStage(t, "applyStress", word, () => applyStress(context, rules.stress));
+  traceStage(t, "applyStress", word, () => applyStress(context, rules.stress, planned));
   context.rand = input.streams("post_stress_repair");
   traceStage(t, "repairStressedNuclei", word, () =>
     repairStressedNuclei(context, rules.nucleusRepair),

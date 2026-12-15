@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../index.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 import { matchesEnding } from "./selected-ending.js";
-import { searchSeeds } from "../test-support/find-example.js";
+import { findExample, searchSeeds } from "../test-support/find-example.js";
 import type { Word, WordGenerationOptions } from "../types.js";
 
 const { unstressedRootRespelling: rule, ...pronunciation } = englishConfig.pronunciation;
@@ -11,27 +11,45 @@ const control = createGenerator({ ...englishConfig, pronunciation });
 const respellable = (word: Word) => matchesEnding(word.lexical!.root, rule!)
   && rule!.spellings.some(end => word.written.clean.endsWith(end))
   && !rule!.protectedEndings.some(end => word.written.clean.endsWith(end));
+const respellings = (word: Word) => rule!.spellings.map(end => word.written.clean.replace(end, rule!.replacement));
 
-it.each([
-  [938003788, "pepintercsed", "pepintexed", "ɛ"],
-  [938041648, "wailercs", "wailex", "ɛ"],
-  [948050807, "fandercses", "fandexes", "ɛ"],
-] as const)("replays the accepted winner with a shorter root at %i", (seed, old, revised, vowel) => {
-  const { before, word } = expectReplayedWinner({ seed }, vowel);
-  expect(before.written.clean).toBe(old);
-  expect(word.written.clean).toBe(revised);
-});
+/** English without and with the respelling, scoring two-syllable roots against `band`. */
+function withTwoSyllableBand(band: [number, number, number, number]) {
+  const syllableStructure = { ...englishConfig.syllableStructure,
+    letterLengthTargets: { ...englishConfig.syllableStructure.letterLengthTargets, 2: band } };
+  return [
+    createGenerator({ ...englishConfig, syllableStructure, pronunciation }),
+    createGenerator({ ...englishConfig, syllableStructure }),
+  ] as const;
+}
 
-it("replays the accepted winner when the new vowel reduces to /ɪ/ in speech", () => {
-  const options = searchSeeds({ property: "a replayed root ending reduced to /ɪ/", limit: 60_000, firstSeed: 938000000 }, seed => {
-    const options = { seed, syllableCount: 2 };
+/** The first two-syllable root replayed with one of `vowels` in speech, in a word whose original `situation` accepts. */
+function findReplayedWinner(
+  property: string, vowels: readonly string[], situation: (before: Word) => boolean, input: WordGenerationOptions = {},
+) {
+  return searchSeeds({ property, limit: 60_000, firstSeed: 938000000 }, seed => {
+    const options = { ...input, seed, syllableCount: 2 };
     const before = control.generateWord(options);
     if (!matchesEnding(before.lexical!.root, rule!)) return undefined;
     const at = before.lexical!.rootSyllableStart + before.lexical!.root.length - 1;
-    return generateWord(options).syllables[at].nucleus[0].sound === "ɪ" ? options : undefined;
+    if (!vowels.includes(generateWord(options).syllables[at].nucleus[0].sound)) return undefined;
+    return situation(control.generateWord({ ...options, trace: true })) ? options : undefined;
   });
+}
+
+it.each([
+  ["a bare word", { morphology: false }, () => true],
+  ["a suffixed word", {}, (before: Word) => before.trace!.morphology?.suffix !== undefined],
+] as const)("replays the accepted winner with a shorter root in %s", (property, input, situation) => {
+  const options = findReplayedWinner(`a root ending replayed with /ɛ/ in ${property}`, ["ɛ"], situation, input);
+  const { before, word } = expectReplayedWinner(options, "ɛ");
+  expect(respellings(before)).toContain(word.written.clean);
+});
+
+it("replays the accepted winner when the new vowel reduces to /ɪ/ in speech", () => {
+  const options = findReplayedWinner("a replayed root ending reduced to /ɪ/", ["ɪ"], () => true);
   const { before, word } = expectReplayedWinner(options, "ɪ");
-  expect(rule!.spellings.map(end => before.written.clean.replace(end, rule!.replacement))).toContain(word.written.clean);
+  expect(respellings(before)).toContain(word.written.clean);
 });
 
 function expectReplayedWinner(options: WordGenerationOptions, vowel: string) {
@@ -58,41 +76,71 @@ function expectReplayedWinner(options: WordGenerationOptions, vowel: string) {
 }
 
 it("records the shorter winner once and retains the rejected proposal", () => {
-  const word = generateWord({ seed: 938003788, trace: true });
-  expect(word.trace!.selection!.proposedLengths).toEqual([
-    { syllables: 3, phonemes: 9, letters: 11, count: 1 },
-    { syllables: 3, phonemes: 9, letters: 8, count: 1 },
+  const vowels = [rule!.target, rule!.reducedTarget];
+  const options = findReplayedWinner("a replayed winner after a proposal of another phoneme count", vowels, before => {
+    const { proposedLengths: [rejected, winner, ...rest], selected } = before.trace!.selection!;
+    return !rest.length && winner?.count === 1 && winner.phonemes === selected.phonemes
+      && winner.letters === selected.letters && rejected.phonemes !== winner.phonemes;
+  });
+  const [rejected, winner] = control.generateWord({ ...options, trace: true }).trace!.selection!.proposedLengths;
+  expect(generateWord({ ...options, trace: true }).trace!.selection!.proposedLengths).toEqual([
+    rejected, { ...winner, letters: winner.letters - 2 },
   ]);
 });
 
 it("preserves the complete original word and trace when the shorter spelling would change its letter score", () => {
-  const options = searchSeeds({ property: "an accepted respellable root off the letter-length peak", limit: 60_000, firstSeed: 938000000 }, seed => {
-    const options = { seed, morphology: false, syllableCount: 2 };
-    if (!respellable(control.generateWord(options))) return undefined;
-    const { acceptedBy, selected } = control.generateWord({ ...options, trace: true }).trace!.selection!;
-    return acceptedBy && selected.score.letterPenalty > 0 ? options : undefined;
+  // A peak one letter above the usual respellable root leaves many accepted roots off it.
+  const [offPeakControl, offPeak] = withTwoSyllableBand([4, 9, 10, 12]);
+  const { options, word } = findExample(word => {
+    const { acceptedBy, selected } = word.trace!.selection!;
+    return respellable(word) && acceptedBy !== null && selected.score.letterPenalty > 0;
+  }, {
+    generator: offPeakControl, options: { morphology: false, syllableCount: 2 },
+    property: "an accepted respellable root off the letter-length peak", firstSeed: 938000000, limit: 10_000,
   });
-  expect(generateWord({ ...options, trace: true })).toEqual(control.generateWord({ ...options, trace: true }));
+  expect(offPeak.generateWord(options)).toEqual(word);
+});
+
+it("preserves the complete original word and trace of a fallback root", () => {
+  // Two-syllable letter targets no root can meet, so every root falls back.
+  const [fallbackControl, fallbackEnglish] = withTwoSyllableBand([1000, 1000, 1000, 1000]);
+  const { options, word } = findExample(respellable, {
+    generator: fallbackControl, options: { morphology: false, syllableCount: 2 },
+    property: "a respellable fallback root", limit: 3_000,
+  });
+  expect(word.trace!.selection!.status).toBe("fallback");
+  expect(fallbackEnglish.generateWord(options)).toEqual(word);
+});
+
+const protectedEnding = (word: Word) => rule!.protectedEndings.some(end => word.written.clean.endsWith(end));
+const rootErBeforePlural = (word: Word) => {
+  const last = word.lexical!.root.at(-1)!;
+  return word.trace!.morphology?.suffix === "s" && !last.stress && last.nucleus[0]?.sound === "ɚ"
+    && rule!.spellings.some(end => word.written.clean.endsWith(end));
+};
+const findRootErBeforePlural = () => findExample(rootErBeforePlural, {
+  generator: control, property: "a root ending in /ɚ/ before plural -s, spelled like a respellable ending",
+  firstSeed: 938000000, limit: 5_000,
 });
 
 it.each([
-  [938091450, "elallercs"], // fallback
-  [948000589, "colworks"],
-  [948035292, "lanolworks"],
-  [948000403, "ignarks"], // root /ɚk/ followed by plural -s
-] as const)("preserves the complete original word and trace at %i", (seed, spelling) => {
-  const word = generateWord({ seed, trace: true });
-  expect(word.written.clean).toBe(spelling);
-  expect(word).toEqual(control.generateWord({ seed, trace: true }));
+  ["a protected ending", () => findExample(protectedEnding, {
+    generator: control, options: { morphology: false, syllableCount: 2 },
+    property: "a protected ending", firstSeed: 938000000, limit: 100_000,
+  })],
+  ["a root /ɚk/ followed by plural -s", findRootErBeforePlural],
+] as const)("preserves the complete original word and trace after %s", (_, find) => {
+  const { options, word } = find();
+  expect(generateWord(options)).toEqual(word);
 });
 
 it("keeps genuine plurals separate from a lexical /ks/ coda", () => {
-  const word = generateWord({ seed: 948000403, trace: true });
+  const { word } = findRootErBeforePlural();
   expect(word.lexical!.root.at(-1)!.coda.map(p => p.sound)).toEqual(["k"]);
   expect(word.trace!.morphology!.suffix).toBe("s");
 });
 
-it("only changes the expected bare root in a fixed sample", () => {
+it("only respells a respellable bare root in a fixed sample", () => {
   const changes: number[] = [];
   for (let seed = 949010000; seed < 949011000; seed++) {
     const options = { seed, morphology: false, trace: true };
@@ -100,9 +148,13 @@ it("only changes the expected bare root in a fixed sample", () => {
     const after = generateWord(options);
     expect(after.trace!.selection!.selected.score).toEqual(before.trace!.selection!.selected.score);
     expect(after.trace!.selection!.selectedAttempt).toBe(before.trace!.selection!.selectedAttempt);
-    if (after.written.clean !== before.written.clean) changes.push(seed);
+    if (after.written.clean !== before.written.clean) {
+      expect(respellable(before), `seed ${seed}`).toBe(true);
+      expect(respellings(before)).toContain(after.written.clean);
+      changes.push(seed);
+    }
   }
-  expect(changes).toEqual([949010642]);
+  expect(changes).not.toHaveLength(0);
 });
 
 it.each([

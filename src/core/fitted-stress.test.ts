@@ -5,9 +5,13 @@ import "./engines/sound-first.js";
 import type { FittedStressTable, StressPosition } from "./fitted-stress-data.js";
 import { findExample } from "../test-support/find-example.js";
 import { handSetRhythmic, handSetSecondary, ruleStress } from "../test-support/rule-stress.js";
-import { attemptStageCount, withStageDraws, withStageRuns } from "../test-support/stage-stream-probe.js";
+import {
+  attemptStageCount, withShiftedStage, withStageDraws, withStageRuns,
+} from "../test-support/stage-stream-probe.js";
 
 const ENGINES = ["joint-rime-onset", "legacy-weighted", "sound-first"] as const;
+/** Engines whose stress stage draws the pattern from the sounds. `joint-rime-onset` plans it from the shape. */
+const AFTER_SOUNDS = ["legacy-weighted", "sound-first"] as const;
 const SEEDS = Array.from({ length: 150 }, (_, seed) => seed);
 
 const withStress = (stress: LanguageConfig["pronunciation"]["stress"], rootEngine?: string): LanguageConfig => ({
@@ -16,8 +20,8 @@ const withStress = (stress: LanguageConfig["pronunciation"]["stress"], rootEngin
   pronunciation: { ...englishConfig.pronunciation, stress },
 });
 
-const withTable = (fitted: FittedStressTable): LanguageConfig =>
-  withStress({ fitted, nucleus: englishConfig.pronunciation.stress.nucleus });
+const withTable = (fitted: FittedStressTable, rootEngine?: string): LanguageConfig =>
+  withStress({ fitted, nucleus: englishConfig.pronunciation.stress.nucleus }, rootEngine);
 
 const stressed = (trace: WordTrace | undefined) => trace!.stages.find(stage => stage.name === "applyStress")!;
 const marks = (trace: WordTrace | undefined) =>
@@ -110,7 +114,7 @@ describe("fitted root stress (#640 ST1)", () => {
     expect([...lengths]).toEqual(expect.arrayContaining([1, 2, 4]));
   });
 
-  it.each(ENGINES)("reports the probability the documented formula gives a %s root from English's own counts", rootEngine => {
+  it.each(AFTER_SOUNDS)("reports the probability the documented formula gives a %s root from English's own counts", rootEngine => {
     const generator = createGenerator({ ...englishConfig, rootEngine });
     const table = englishConfig.pronunciation.stress.fitted!;
     const seen = new Set<string>();
@@ -154,9 +158,9 @@ describe("fitted root stress (#640 ST1)", () => {
     }
   });
 
-  it("leaves every stage before the stress stage drawing as it does under rule-based stress", () => {
-    const fitted = createGenerator(englishConfig);
-    const ruled = createGenerator(withStress(ruleStress({ type: "initial" })));
+  it.each(AFTER_SOUNDS)("leaves every stage before the stress stage drawing as it does under rule-based stress on %s", rootEngine => {
+    const fitted = createGenerator({ ...englishConfig, rootEngine });
+    const ruled = createGenerator(withStress(ruleStress({ type: "initial" }), rootEngine));
     for (const seed of SEEDS.slice(0, 40)) {
       const draws = [fitted, ruled].map(generator => withStageDraws(() => generator.generateWord({ seed })).draws);
       for (const stage of ["plan_shape", "select_segments", "adjust_boundary", "repair_vowel_hiatus"] as const) {
@@ -165,8 +169,10 @@ describe("fitted root stress (#640 ST1)", () => {
     }
   });
 
+  // The tests from here to the planned block check the draw from the sounds, on `sound-first`.
   it("weights each pattern by its roots when the table has not seen the root's nuclei", () => {
-    const generator = createGenerator(withTable({ ...handMade, nuclei: { ...handMade.nuclei, initial: { none: { open: [1, 0, 1] } } } }));
+    const generator = createGenerator(withTable(
+      { ...handMade, nuclei: { ...handMade.nuclei, initial: { none: { open: [1, 0, 1] } } } }, "sound-first"));
     const probabilities = { PU: 3 / 4, UP: 1 / 4 };
     for (const pattern of ["PU", "UP"] as const) {
       const { word } = findExample(({ trace }) => trace!.fittedStress?.pattern === pattern, {
@@ -178,7 +184,7 @@ describe("fitted root stress (#640 ST1)", () => {
   });
 
   it("scales a pattern by how often the table gives each level to the root's own nucleus and closure", () => {
-    const generator = createGenerator(withTable(handMade));
+    const generator = createGenerator(withTable(handMade, "sound-first"));
     const unseen = { PU: 3 / 4, UP: 1 / 4 };
     // Both levels have half the initial syllables. Open /ɪ/ has 9 of 10 primary: (9 + 0.5) / 11 / 0.5 = 19/11, against 3/11.
     const cases: Array<[nucleus: string, closed: boolean, probabilities: Record<string, number>]> = [
@@ -223,7 +229,7 @@ describe("fitted root stress (#640 ST1)", () => {
     },
   ];
   it.each(worked)("multiplies one factor per syllable by position, closure and level: $root", ({ root, syllables, weights }) => {
-    const generator = createGenerator(withTable(skewed));
+    const generator = createGenerator(withTable(skewed, "sound-first"));
     const { word } = findExample(({ trace }) => {
       const after = stressed(trace).after;
       return after.length === syllables.length && syllables.every((wanted, index) => wanted
@@ -236,7 +242,8 @@ describe("fitted root stress (#640 ST1)", () => {
   });
 
   it("draws each pattern about as often as its weight says", () => {
-    const generator = createGenerator(withTable({ ...handMade, nuclei: { ...handMade.nuclei, initial: { none: { open: [1, 0, 1] } } } }));
+    const generator = createGenerator(withTable(
+      { ...handMade, nuclei: { ...handMade.nuclei, initial: { none: { open: [1, 0, 1] } } } }, "sound-first"));
     const roots = 400;
     const drew = Array.from({ length: roots }, (_, seed) =>
       marks(generator.generateWord({ seed, syllableCount: 2, morphology: false, trace: true }).trace));
@@ -381,5 +388,108 @@ describe("fitted stress config validation (#640 ST1)", () => {
         "nuclei.final[\"ɪ\"].open must be three whole counts",
       );
     }
+  });
+});
+
+describe("planned root stress (#640 ST3)", () => {
+  const generator = createGenerator(englishConfig);
+  const table = englishConfig.pronunciation.stress.fitted!;
+  const closures = (trace: WordTrace | undefined) => trace!.syllablePlans!.map(plan => plan.codaLength > 0);
+
+  /**
+   * The planning draw as `docs/fitted-stress.md` states it, straight from a
+   * table's counts: each pattern's share of the weight for a root whose shape
+   * plan closes these syllables.
+   */
+  function documentedPlanProbabilities(counts: FittedStressTable, closed: boolean[]): Record<string, number> {
+    const levelCount = (position: StressPosition, level: number, kinds: ReadonlyArray<"open" | "closed">) =>
+      Object.values(counts.nuclei[position])
+        .flatMap(nucleus => kinds.map(kind => nucleus[kind]?.[level] ?? 0))
+        .reduce((sum, count) => sum + count, 0);
+    const factor = (index: number, level: number): number => {
+      const position = positionOf(index, closed.length);
+      const kind = closed[index] ? "closed" : "open";
+      return (levelCount(position, level, [kind]) + 0.5) / (levelCount(position, level, ["open", "closed"]) + 1);
+    };
+    const weights = Object.entries(counts.patterns[closed.length]).map(([pattern, roots]): [string, number] =>
+      [pattern, [...pattern].reduce((weight, letter, index) => weight * factor(index, "PSU".indexOf(letter)), roots)]);
+    const total = weights.reduce((sum, [, weight]) => sum + weight, 0);
+    return Object.fromEntries(weights.map(([pattern, weight]) => [pattern, weight / total]));
+  }
+
+  it("applies the pattern planned from the shape to every root of two or more syllables", () => {
+    for (const seed of SEEDS) {
+      for (const syllableCount of [0, 2, 4]) {
+        const { trace } = generator.generateWord({ seed, syllableCount, trace: true });
+        const pattern = marks(trace);
+        if (pattern.length === 1) {
+          expect(trace!.fittedStress, `seed ${seed}`).toBeUndefined();
+          continue;
+        }
+        expect(trace!.fittedStress, `seed ${seed}`).toMatchObject({ pattern, planned: true });
+      }
+    }
+  });
+
+  it("reports the probability the documented planning formula gives the shape plan, from English's own counts", () => {
+    const seen = new Set<string>();
+    for (const seed of SEEDS) {
+      for (const syllableCount of [2, 3, 5]) {
+        const { trace } = generator.generateWord({ seed, syllableCount, trace: true });
+        const closed = closures(trace);
+        const { pattern, probability } = trace!.fittedStress!;
+        expect(probability, `seed ${seed}, ${syllableCount} syllables`)
+          .toBeCloseTo(documentedPlanProbabilities(table, closed)[pattern], 12);
+        closed.forEach((isClosed, index) =>
+          seen.add(`${positionOf(index, closed.length)} ${isClosed ? "closed" : "open"}`));
+        for (const letter of pattern) seen.add(letter);
+      }
+    }
+    expect([...seen].sort()).toEqual([
+      "P", "S", "U", "final closed", "final open", "initial closed", "initial open", "medial closed", "medial open",
+    ]);
+  });
+
+  it("draws the plan from assign_stress before any sound, so the sounds cannot change it", () => {
+    let changedSounds = 0;
+    for (const seed of SEEDS.slice(0, 60)) {
+      const options = { seed, syllableCount: 3, morphology: false, trace: true } as const;
+      const { runs } = withStageRuns(() => generator.generateWord(options));
+      for (const stages of runs) {
+        expect(stages.indexOf("assign_stress"), `seed ${seed}`).toBeGreaterThan(-1);
+        expect(stages.indexOf("assign_stress"), `seed ${seed}`).toBeLessThan(stages.indexOf("select_segments"));
+      }
+      const word = generator.generateWord(options);
+      const shifted = withShiftedStage("select_segments", () => generator.generateWord(options));
+      if (shifted.trace!.selection!.selectedAttempt !== word.trace!.selection!.selectedAttempt) continue;
+      expect(shifted.trace!.fittedStress, `seed ${seed}`).toEqual(word.trace!.fittedStress);
+      if (shifted.pronunciation !== word.pronunciation) changedSounds++;
+    }
+    expect(changedSounds).toBeGreaterThan(10);
+  });
+
+  it("draws a nucleus for its planned level: a level the table gives one vowel draws that vowel", () => {
+    // In open initial syllables only /ɪ/ is primary and every other counted vowel is unstressed,
+    // so a planned primary multiplies /ɪ/ by 1 / its share and every other vowel by 1e-4.
+    const others = Object.keys(table.nuclei.initial).filter(nucleus => nucleus !== "ɪ");
+    const onlyIPrimary: FittedStressTable = {
+      ...handMade,
+      nuclei: {
+        ...handMade.nuclei,
+        initial: { "ɪ": { open: [1, 0, 0] }, ...Object.fromEntries(others.map(nucleus => [nucleus, { open: [0, 0, 1] }])) },
+      },
+    };
+    const planned = createGenerator(withTable(onlyIPrimary));
+    const drawn = { P: 0, U: 0 };
+    for (const seed of SEEDS) {
+      const { trace } = planned.generateWord({ seed, syllableCount: 2, morphology: false, trace: true });
+      if (trace!.syllablePlans![0].codaLength > 0) continue;
+      const level = trace!.fittedStress!.pattern[0] as "P" | "U";
+      const first = trace!.stages.find(stage => stage.name === "engineDraws")!.after[0].nucleus.join(" ");
+      expect(first === "ɪ", `seed ${seed}, planned ${level}`).toBe(level === "P");
+      drawn[level]++;
+    }
+    expect(drawn.P).toBeGreaterThan(10);
+    expect(drawn.U).toBeGreaterThan(10);
   });
 });
