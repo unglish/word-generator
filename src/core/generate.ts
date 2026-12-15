@@ -109,6 +109,9 @@ interface GeneratorRuntime extends PhonotacticTables {
   rootEdgePolicy: RootEdgePolicy;
 }
 
+const copyWeights = (weights: [number, number][]): [number, number][] =>
+  weights.map(([value, weight]) => [value, weight]);
+
 export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   validateConfig(config);
   const phonology = rootPhonologyFromLanguage(config);
@@ -140,8 +143,9 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
       : undefined,
     rootLengthPolicy: {
       // Copied: validateConfig checked the stress table against these weights.
-      phonemeLengthWeights: structuredClone(config.phonemeLengthWeights),
-      phonemeToSyllableWeights: structuredClone(config.phonemeToSyllableWeights),
+      phonemeLengthWeights: copyWeights(config.phonemeLengthWeights),
+      phonemeToSyllableWeights: Object.fromEntries(Object.entries(config.phonemeToSyllableWeights)
+        .map(([phonemes, weights]) => [phonemes, copyWeights(weights)])),
       maxOnsetLength: cl?.maxOnset ?? config.syllableStructure.maxOnsetLength,
       maxCodaLength: cl?.maxCoda ?? config.syllableStructure.maxCodaLength,
     },
