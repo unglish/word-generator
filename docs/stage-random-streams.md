@@ -72,7 +72,7 @@ seeds are) keep word keys distinct, not stage streams apart.
 | `select_segments` | attempt | draw the root sounds, including whole vowel-to-vowel groups in the sound-first experiment |
 | `adjust_boundary` | attempt | equal-sonority and rising-coda drop rolls, between adjacent syllables |
 | `repair_vowel_hiatus` | attempt | weighted bridge onsets for residual root hiatus |
-| `assign_stress` | attempt | `applyStress`: one fitted pattern draw for a root of two or more syllables and none for a one-syllable root; under rule-based stress, the primary, secondary and rhythmic draws |
+| `assign_stress` | attempt | one fitted pattern draw for a root of two or more syllables and none for a one-syllable root: the default engine draws it from the shape plan before `select_segments`, the other engines in `applyStress`; under rule-based stress, the primary, secondary and rhythmic draws in `applyStress` |
 | `post_stress_repair` | attempt | stressed and positional nucleus repairs, unstressed-root alternation |
 | `preview_morphology` | attempt | affix boundary nucleus repair, affix assembly and final stressed-nucleus repair (was `lookaheadSeed`) |
 | `spell` | attempt | root spelling and bare-word gap spellings (see below) |
@@ -127,8 +127,9 @@ a bare plan takes fewer than a suffixed one. Sharing `set_constraints` would let
 any affix change move the root edge draws that follow it. A word whose plan
 comes out bare is therefore the same word that `morphology: false` gives.
 
-The default English engine draws the full root from `select_segments` before
-processing its syllable boundaries. Each `adjust_boundary` call that changes
+Under fitted stress the default English engine first draws the root's stress
+pattern from `assign_stress`, then draws the full root from `select_segments`
+before processing its syllable boundaries. Each `adjust_boundary` call that changes
 the previous syllable’s final sound can resume `select_segments` to redraw the
 following onset. The engine repairs hiatus after the last boundary.
 

@@ -452,6 +452,12 @@ export interface DerivedBoundaries {
 export interface FittedStressTrace {
   pattern: string;
   probability: number;
+  /**
+   * True when the engine drew the pattern from the root's shape plan before
+   * any sound, and `probability` is that draw's. Absent when the stress stage
+   * drew it from the sounds.
+   */
+  planned?: true;
 }
 
 export interface WordTrace {

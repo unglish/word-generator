@@ -12,7 +12,9 @@ import {
 } from "../config/language.js";
 import { phonemes } from "../elements/phonemes.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
-import { drawFittedStress, type FittedStressModel, type ResolvedFittedStress } from "./fitted-stress.js";
+import {
+  drawFittedStress, markStress, type FittedStressModel, type PlannedStress, type ResolvedFittedStress,
+} from "./fitted-stress.js";
 import { otEvaluate } from "./ot-stress.js";
 import { analyzeWordWeight } from "./syllable-weight.js";
 import type {
@@ -207,25 +209,38 @@ const applyAspiration = (
 /** @internal exported for testing */
 export const _applyAspiration = applyAspiration;
 
+/**
+ * Stress a root. `planned` is a fitted pattern the engine drew from the
+ * root's shape plan before its sounds; the stage then applies it and draws
+ * nothing.
+ */
 export const applyStress = (
   context: WordGenerationContext,
   stress: ResolvedStressRules | ResolvedFittedStress,
+  planned?: PlannedStress,
 ): void => {
-  if ("fitted" in stress) applyFittedStress(context, stress.fitted);
+  if ("fitted" in stress) applyFittedStress(context, stress.fitted, planned);
   else applyRuleStress(context, stress);
 };
 
 const applyFittedStress = (
   context: WordGenerationContext,
   model: FittedStressModel,
+  planned: PlannedStress | undefined,
 ): void => {
   const syllables = context.word.syllables;
+  if (planned && planned.levels.length !== syllables.length) {
+    throw new Error(`A ${planned.levels.length}-syllable stress plan cannot stress a ${syllables.length}-syllable root`);
+  }
   if (syllables.length <= 1) {
     if (syllables.length === 1) syllables[0].stress = "ˈ";
     return;
   }
-  const drawn = drawFittedStress(model, syllables, context.rand);
-  if (context.trace) context.trace.fittedStress = drawn;
+  const { pattern, levels, probability } = planned ?? drawFittedStress(model, syllables, context.rand);
+  markStress(syllables, levels);
+  if (context.trace) {
+    context.trace.fittedStress = planned ? { pattern, probability, planned: true } : { pattern, probability };
+  }
 };
 
 const applyRuleStress = (

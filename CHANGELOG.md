@@ -25,6 +25,15 @@
 
 ### Changed
 
+- The default root engine, `joint-rime-onset`, draws a root's fitted stress
+  pattern from its shape plan before any of its sounds, then draws each vowel
+  with its weight scaled by how often the dictionary gives that vowel the
+  planned stress level (#640). The stress stage applies the planned pattern
+  instead of drawing one, and a stressed vowel that has to be replaced becomes
+  rare. About three English seeds in four give a different word.
+  `sound-first` and `legacy-weighted` are unchanged. A planned root's
+  `trace.fittedStress` records `planned: true`. See
+  [fitted stress](./docs/fitted-stress.md#planned-before-sounds).
 - Each shipped root engine is built from its own engine config, translated
   once from the generator's language config, plus legality tables and stress
   rules built once and shared with the pipeline. A generator has one config:
