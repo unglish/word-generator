@@ -271,6 +271,18 @@ describe("fitted root stress (#640 ST1)", () => {
     expect(draw()).toEqual(before);
   });
 
+  it("keeps the root lengths it was created with after the config's length weights change", () => {
+    const phonemeToSyllableWeights = structuredClone(englishConfig.phonemeToSyllableWeights);
+    const phonemeLengthWeights = structuredClone(englishConfig.phonemeLengthWeights);
+    const generator = createGenerator({ ...englishConfig, phonemeToSyllableWeights, phonemeLengthWeights });
+    const draw = () => SEEDS.map(seed => generator.generateWord({ seed }));
+    const before = draw();
+    // The table has no nine-syllable patterns, so a draw that read these weights would throw.
+    for (const phonemes of Object.keys(phonemeToSyllableWeights)) phonemeToSyllableWeights[Number(phonemes)] = [[9, 1]];
+    phonemeLengthWeights.splice(0, phonemeLengthWeights.length, [12, 1]);
+    expect(draw()).toEqual(before);
+  });
+
   it("leaves a config with rule-based stress to its rules", () => {
     const generator = createGenerator(withStress(ruleStress({ type: "penultimate" }, {
       secondary: { ...handSetSecondary, enabled: false },

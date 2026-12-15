@@ -139,8 +139,9 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
       ? new Set(cl.onsetPrependers)
       : undefined,
     rootLengthPolicy: {
-      phonemeLengthWeights: config.phonemeLengthWeights,
-      phonemeToSyllableWeights: config.phonemeToSyllableWeights,
+      // Copied: validateConfig checked the stress table against these weights.
+      phonemeLengthWeights: structuredClone(config.phonemeLengthWeights),
+      phonemeToSyllableWeights: structuredClone(config.phonemeToSyllableWeights),
       maxOnsetLength: cl?.maxOnset ?? config.syllableStructure.maxOnsetLength,
       maxCodaLength: cl?.maxCoda ?? config.syllableStructure.maxCodaLength,
     },
