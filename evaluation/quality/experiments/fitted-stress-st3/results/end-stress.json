@@ -1,0 +1,117 @@
+{
+ "first": 2604000,
+ "count": 50000,
+ "results": {
+  "dictionary": {
+   "total": 7444,
+   "classes": {
+    "V then V": {
+     "roots": 4167,
+     "finalPrimary": 693
+    },
+    "ə then V": {
+     "roots": 438,
+     "finalPrimary": 438
+    },
+    "V then ə": {
+     "roots": 1748,
+     "finalPrimary": 0
+    },
+    "ə then ɚ": {
+     "roots": 24,
+     "finalPrimary": 24
+    },
+    "V then ɚ": {
+     "roots": 737,
+     "finalPrimary": 32
+    },
+    "ɚ then V": {
+     "roots": 238,
+     "finalPrimary": 97
+    },
+    "ɚ then ɚ": {
+     "roots": 18,
+     "finalPrimary": 3
+    },
+    "ɚ then ə": {
+     "roots": 74,
+     "finalPrimary": 0
+    }
+   }
+  },
+  "st1": {
+   "total": 26430,
+   "classes": {
+    "V then ɚ": {
+     "roots": 3130,
+     "finalPrimary": 441
+    },
+    "V then ə": {
+     "roots": 6036,
+     "finalPrimary": 0
+    },
+    "V then V": {
+     "roots": 13668,
+     "finalPrimary": 3080
+    },
+    "ə then V": {
+     "roots": 1782,
+     "finalPrimary": 1782
+    },
+    "ɚ then V": {
+     "roots": 774,
+     "finalPrimary": 283
+    },
+    "ə then ɚ": {
+     "roots": 465,
+     "finalPrimary": 465
+    },
+    "ɚ then ɚ": {
+     "roots": 194,
+     "finalPrimary": 31
+    },
+    "ɚ then ə": {
+     "roots": 381,
+     "finalPrimary": 0
+    }
+   }
+  },
+  "branch": {
+   "total": 26430,
+   "classes": {
+    "V then ɚ": {
+     "roots": 3688,
+     "finalPrimary": 304
+    },
+    "V then V": {
+     "roots": 13791,
+     "finalPrimary": 2783
+    },
+    "V then ə": {
+     "roots": 5900,
+     "finalPrimary": 0
+    },
+    "ɚ then V": {
+     "roots": 822,
+     "finalPrimary": 247
+    },
+    "ə then V": {
+     "roots": 1445,
+     "finalPrimary": 1445
+    },
+    "ɚ then ə": {
+     "roots": 374,
+     "finalPrimary": 0
+    },
+    "ɚ then ɚ": {
+     "roots": 212,
+     "finalPrimary": 24
+    },
+    "ə then ɚ": {
+     "roots": 198,
+     "finalPrimary": 198
+    }
+   }
+  }
+ }
+}

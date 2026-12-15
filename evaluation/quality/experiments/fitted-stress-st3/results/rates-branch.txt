@@ -1,0 +1,2 @@
+default: 39152 polysyllabic roots; secondaries/root 0.343; clash 22.9%; lapse 0.6%; final primary 13.9%
+exit=0
