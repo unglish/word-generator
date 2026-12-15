@@ -1,10 +1,14 @@
 # Partial English quantity
 
-The English configuration now gives the five existing atomic diphthongs two
-nuclear moras. OT primary stress, the alternative weight-sensitive strategy,
-and secondary stress therefore recognize an open diphthong syllable as heavy.
-Previously the shared legacy rule counted nucleus array elements, so an atomic
-diphthong in an open syllable was light.
+The English inventory gives the five existing atomic diphthongs two nuclear
+moras. Under a config that selects this model, OT primary stress, the
+alternative weight-sensitive strategy, and secondary stress recognize an open
+diphthong syllable as heavy. The shared legacy rule counts nucleus array
+elements, so under it an atomic diphthong in an open syllable is light.
+
+English itself draws stress from a [fitted table](./fitted-stress.md) and sets
+no `stress.syllableWeight`, so nothing reads these quantities unless a config
+with rule-based stress opts in.
 
 The named model is `english-legacy-partial-quantity-v1`:
 
@@ -20,33 +24,59 @@ duration. The inventory's source symbols and `tense` flags remain unchanged:
 assumed lexical identity or quantity. This partial model does not establish a
 reference dialect. See the [quantity/weight distinction and linguistic sources](./syllable-weight.md).
 
-The active policy uses `coda: "weight-by-position"`. A nonempty coda establishes
+The policy below uses `coda: "weight-by-position"`. A nonempty coda establishes
 heavy weight without asserting an exact coda mora count. An open syllable whose
 quantity is unspecified retains analytical weight `unknown`; its operational
-decision explicitly falls back to the legacy segment-count rule. The only
-operational classification change in the default inventory is an open atomic
-diphthong changing from light to heavy. Constraint weights, stress windows,
-secondary weights, noise and rhythmic rules are unchanged.
+decision explicitly falls back to the legacy segment-count rule. Against the
+legacy rule, the only operational classification change in the English
+inventory is an open atomic diphthong changing from light to heavy.
 
-## Legacy opt-out
+## Opting in
+
+A config with rule-based stress selects the model with `syllableWeight`:
 
 ```ts
-const legacyConfig = {
+import { createGenerator, englishConfig } from "@unglish/word-generator";
+
+const generator = createGenerator({
   ...englishConfig,
   pronunciation: {
     ...englishConfig.pronunciation,
     stress: {
-      ...englishConfig.pronunciation.stress,
-      syllableWeight: { type: "legacy-segment-count" as const },
+      syllableWeight: {
+        type: "moraic",
+        analysis: "english-legacy-partial-quantity-v1",
+        coda: "weight-by-position",
+        unknown: "legacy-segment-count",
+      },
+      primary: {
+        type: "weight-sensitive",
+        disyllabicWeights: [70, 30],
+        polysyllabicWeights: {
+          heavyPenult: 70,
+          lightPenult: 30,
+          antepenultHeavy: 20,
+          antepenultLight: 60,
+          initial: 10,
+        },
+      },
+      secondary: {
+        enabled: true,
+        probability: 30,
+        heavyWeight: 70,
+        lightWeight: 30,
+        candidateWindow: "first-three",
+      },
+      rhythmic: { enabled: true, probability: 40, requireUnstressedNeighbors: true },
+      nucleus: englishConfig.pronunciation.stress.nucleus,
     },
   },
-};
-const generator = createGenerator(legacyConfig);
+});
 ```
 
-This restores the old stress behavior and random draw sequence. Output phoneme
-objects still carry the additive `nuclearQuantity` metadata; declared quantity
-snapshots also remain visible in `trace.stressWeight`. Exact historical object
+Output phoneme objects carry the additive `nuclearQuantity` metadata whether
+or not a config reads it. Under rule-based stress, declared quantity snapshots
+are visible in `trace.stressWeight`. Exact historical object
 comparisons must explicitly strip that metadata and compare the newly added
 stress-weight observation separately. Removing metadata from a custom inventory
 alone is insufficient because the existing reduction implementation can obtain

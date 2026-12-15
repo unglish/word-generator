@@ -619,7 +619,7 @@ generator symbols /ɚ/ and /ɜ/. The aggregate bands allow position-specific
 differences while catching a return to the former full-vowel-heavy mix.
 
 English lexicon roots can choose a weak nucleus after stress and before
-spelling at an exposed initial or final syllable. The same position and rime
+spelling at an exposed final syllable. The same position and rime
 constraints used by the root repairs govern these choices. Morphology handles
 vowel alternations at attached edges. English preserves the vowel before coda
 /r/, where the choice is tied to the rhotic rime inventory.

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { createGenerator } from "../index.js";
 import "../core/engines/sound-first.js";
 import { englishConfig, legacyEnglishConfig } from "./english.js";
+import { loadFittedStressTable } from "../core/fitted-stress-data.js";
 import {
   LanguageConfig,
   computeSonorityLevels,
@@ -330,12 +331,10 @@ describe("LanguageConfig", () => {
   });
 
   describe("stress", () => {
-    it("should use ot strategy", () => {
-      const primary = englishConfig.pronunciation.stress.primary;
-      expect(primary.type).toBe("ot");
-      if (primary.type !== "ot") throw new Error("English primary stress is not OT");
-      expect(primary.otConfig).toBeDefined();
-      expect(primary.otConfig!.constraints.length).toBeGreaterThan(0);
+    it("should draw stress from the fitted table and name no stress rules", () => {
+      const stress = englishConfig.pronunciation.stress;
+      expect(Object.keys(stress).sort()).toEqual(["fitted", "nucleus"]);
+      expect(stress.fitted).toBe(loadFittedStressTable());
     });
   });
 
@@ -547,8 +546,8 @@ describe("validateConfig", () => {
           })),
         },
       };
-      const word = createGenerator(migrated).generateWord({ seed: 0, morphology: true });
-      expect(word.written.clean).toBe("untrennuse");
+      const word = createGenerator(migrated).generateWord({ seed: 0, morphology: true, trace: true });
+      expect(word.trace!.morphology).toMatchObject({ template: "prefixed", prefix: "un" });
     });
 
     it("rejects a legacy suffix override even when morphology is disabled", () => {

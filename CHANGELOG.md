@@ -11,6 +11,17 @@
 - Custom language configs take one set of length, root-edge, and morphology
   weights. The demo and command-line diagnostics use that same profile.
   See the [config migration table](./README.md#migrating-from-generation-modes).
+- English draws each root's stress pattern in one step from a table fitted to
+  the dictionary (#640). `PronunciationConfig.stress` is now
+  `StressRules | FittedStressRules`. English's stress is a `FittedStressRules`
+  with no `primary`, `secondary`, `rhythmic` or `syllableWeight`. A config
+  that spreads `englishConfig.pronunciation.stress` and overrides one rule no
+  longer type-checks or validates. Write the whole rule set (`primary`,
+  `secondary`, `rhythmic` and `nucleus`) instead. Rule-based stress works as
+  before. About half of English seeds give a different pronunciation and
+  nearly a third a different spelling. English traces of roots with two or
+  more syllables record `fittedStress` instead of `stressWeight`. See
+  [fitted stress](./docs/fitted-stress.md).
 
 ### Changed
 

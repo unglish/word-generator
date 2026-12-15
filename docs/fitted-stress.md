@@ -1,0 +1,166 @@
+# Fitted stress
+
+English draws a root's stress from counts fitted to the dictionary
+([#640](https://github.com/unglish/word-generator/issues/640), step ST1). One
+draw sets the level of every syllable at once: primary, secondary or
+unstressed. English runs no ranked constraints, no secondary draw and no
+rhythmic pass. A config that names rule-based stress gets those rules.
+
+The engine picks a root's sounds before its stress. A later step in #640 has
+the engine read the same table before it picks sounds.
+
+## Use it in a config
+
+`stress` holds either a table and the nucleus bans, or the rule-based
+`primary`, `secondary` and `rhythmic` rules. `validateConfig` rejects a config
+that names both. It also rejects a table that has no pattern for a root length
+the config can generate, so a draw never meets a length it cannot stress.
+
+This config keeps English's table and lets /ɚ/ carry secondary stress:
+
+```ts
+import { createGenerator, englishConfig } from "@unglish/word-generator";
+
+const { stress } = englishConfig.pronunciation;
+if (stress.fitted === undefined) throw new Error("English stress is fitted");
+
+const generator = createGenerator({
+  ...englishConfig,
+  pronunciation: {
+    ...englishConfig.pronunciation,
+    stress: {
+      fitted: stress.fitted,
+      nucleus: { ...stress.nucleus, secondaryStressBan: ["ə"] },
+    },
+  },
+});
+```
+
+A table fitted from another lexicon has the shape described under
+[Table](#table). Pass its parsed JSON as `fitted`. `validateConfig` checks it.
+
+With `trace: true`, `trace.fittedStress` records the pattern the root drew and
+the probability the draw gave it. A one-syllable root and a config with
+rule-based stress have no `fittedStress`.
+
+## Regenerate the table
+
+```sh
+npm run fit:stress-table -- --source "$CMU_SOURCE" --phase-one "$ROOT_JSON"
+```
+
+The inputs are the ones the [writer alignment](cmu-writer-alignment.md) takes.
+The command runs the aligner once and overwrites
+`src/core/data/fitted-stress-v1.json` (`--out` writes it elsewhere). Two runs
+on the same commit give byte-identical files. Rerun it whenever the aligner or
+a rule that leaves roots out changes.
+
+The table records where it came from in `source`: the aligner version, the
+SHA-256 of the aligned corpus, the input pins, and how many roots each rule
+below left out.
+
+## Roots fitted
+
+The table is fitted from the aligned roots the
+[fitted writers](fitted-writer.md#roots-left-out) use. Each root is one vote.
+Under `writer-alignment-v2`, of 20,848 aligned roots:
+
+| Left out | Roots | Why |
+| --- | ---: | --- |
+| Left out of every fitted table | 97 | Letter names and pairs that spell a vowel with no vowel letter |
+| One syllable | 3,515 | A one-syllable root has one pattern |
+| No primary stress | 9 | CMU marks none (`tonsil`, `rehab`) |
+| Several primary stresses | 218 | CMU marks two or more (`archbishop`, `alongside`) |
+
+That leaves 17,009 roots. A generated root always has exactly one primary, so
+a root with none or with two would teach a pattern the generator cannot
+produce.
+
+## Table
+
+A table is JSON with two keys, `patterns` and `nuclei`. English's file also
+records `version` and `source`. An excerpt:
+
+```json
+{
+  "patterns": {
+    "2": { "PU": 4234, "PS": 1923, "UP": 1153, "SP": 134 },
+    "3": { "PUU": 1575, "UPU": 1497, "PUS": 1256 }
+  },
+  "nuclei": {
+    "initial": { "aɪ": { "open": [442, 157, 148], "closed": [105, 4, 0] } },
+    "medial": { "ə": { "open": [0, 0, 4318], "closed": [0, 0, 480] } },
+    "final": { "ɚ": { "open": [16, 10, 1295], "closed": [50, 72, 231] } }
+  }
+}
+```
+
+- **`patterns`.** Keyed by syllable count, then by pattern: one letter per
+  syllable, `P` primary, `S` secondary, `U` unstressed. Each value is how many
+  fitted roots have that pattern. A pattern has exactly one `P`. English has
+  patterns for 2 to 8 syllables: four for two syllables and 38 for five.
+- **`nuclei`.** Keyed by position (`initial`, `medial` for any syllable
+  between, `final`), then by nucleus, its sounds joined by one space. Under
+  `open` and `closed`, whether a coda closes the syllable, three counts:
+  fitted syllables with primary, secondary and no stress. Either may be left
+  out.
+
+Every count is a whole number, and each pattern counts at least one root. A
+table needs patterns for each root length from 2 to 7, and for any longer
+length the config's syllable weights can draw. The table holds counts only.
+The draw computes every rate from them.
+
+## The draw
+
+For a root of two or more syllables the stage weighs each pattern of that
+length and draws one:
+
+```
+weight(pattern) = roots(pattern) × factor(level 1, syllable 1) × … × factor(level n, syllable n)
+
+factor(level, syllable) = ((count + m × share) / (seen + m)) / share
+```
+
+- `count` is the number of fitted syllables in the syllable's position, with
+  its nucleus and its closure, that carry `level`.
+- `seen` is the same number summed over the three levels.
+- `share` is the share of all fitted syllables in that position that carry
+  `level`.
+- `m` is 1.
+
+`roots(pattern)` says how common the pattern is. Each factor says how much more
+or less often this vowel carries this level than a syllable in its position
+does on average. A vowel the dictionary never has there gives every level a
+factor of 1, so the rest of the root decides. With `m` at 1, a vowel seen once
+lands halfway between no evidence and its one example.
+
+The draw takes one number from `assign_stress`. A one-syllable root takes the
+primary and draws nothing. The draw orders the patterns itself, most frequent
+first and ties by pattern, so key order in the JSON changes no word.
+
+## What the draw leaves to later stages
+
+The draw applies no ban. `post_stress_repair` enforces the stressed-nucleus
+ban and the secondary-stress ban in `stress.nucleus`.
+
+- In the table /ə/ is never primary or secondary, so its factor for those
+  levels is close to zero and the repair that replaces a stressed schwa seldom
+  runs.
+- English bans secondary stress on /ɚ/. The dictionary has it on 177 of 3,946
+  fitted /ɚ/ syllables (`network`, `framework`), so the draw sometimes puts it
+  there and the repair removes it.
+
+English's edge alternations `unstressedRootNuclei.initial` and `.final` are
+empty. The draw already gives each vowel the stress the dictionary gives it,
+so a list that turns an unstressed full vowel at a root's edge into a weak one
+would push full vowels below the dictionary's rate. The coda-conditioned
+`finalByCoda` list still applies.
+
+## Known limit
+
+The engine picks vowels without knowing the stress. It makes more roots than
+the dictionary does whose first vowel is a schwa, such as /ə/ then a full
+vowel, and those roots must take stress on the last syllable. So two-syllable
+roots, and roots ending in /ɚ/, are end-stressed more often than in the
+dictionary. Given the vowels, the draw matches the dictionary. The step in
+#640 that plans stress before sounds removes the cause.

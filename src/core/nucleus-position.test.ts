@@ -5,6 +5,7 @@ import type { Phoneme, Syllable, Word } from "../types.js";
 import { isNucleusWordPositionAllowed, nucleusWordEdges } from "./nucleus-position.js";
 import { findExample } from "../test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
+import { ruleStress } from "../test-support/rule-stress.js";
 
 const foot = englishConfig.phonemes.find(p => p.sound === "ʊ")!;
 const goose = englishConfig.phonemes.find(p => p.sound === "u")!;
@@ -104,7 +105,7 @@ describe("literal nucleus edges", () => {
     const config = fixedShape([{ ...schwa, nucleus: 1_000_000 }, { ...foot, nucleus: 1_000_000 }, goose], 1, 0, 2);
     config.pronunciation = {
       ...config.pronunciation,
-      stress: { ...englishConfig.pronunciation.stress, primary: { type: "fixed", fixedPosition: 1 } },
+      stress: ruleStress({ type: "fixed", fixedPosition: 1 }),
     };
     const word = createGenerator(config).generateWord({ seed: 17, syllableCount: 2, morphology: false, trace: true });
     expect(word.trace!.repairs).toContainEqual(expect.objectContaining({ rule: "repairStressedNuclei", before: "ə", after: "u" }));

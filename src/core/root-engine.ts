@@ -8,13 +8,16 @@
  * config. The pipeline owns root targets, morphology, spelling and scoring.
  */
 import {
+  resolveStressNucleusRules,
   resolveStressRules,
+  type FittedStressRules,
   type RootRepairId,
   type RootRepetitionPolicy,
   type ResolvedStressRules,
   type StressRules,
   type UnstressedRootNuclei,
 } from "../config/language.js";
+import { prepareFittedStress, type ResolvedFittedStress } from "./fitted-stress.js";
 import type { Syllable, SyllableShapePlan, WordGenerationContext } from "../types.js";
 import type { RNG } from "../utils/random.js";
 import type { NonBareMorphologyPlan } from "./morphology/plan.js";
@@ -49,14 +52,18 @@ export type EngineStage =
  */
 export interface RootPhonology {
   tables: PhonotacticTables;
-  stress: ResolvedStressRules;
+  stress: ResolvedStressRules | ResolvedFittedStress;
   nucleusRepair: NucleusRepairPolicy;
 }
 
-/** Build the shared phonology from a phonotactics module and stress rules. */
-export function buildRootPhonology(phonotactics: RootPhonotactics, stressRules: StressRules): RootPhonology {
+export function buildRootPhonology(
+  phonotactics: RootPhonotactics,
+  stressRules: StressRules | FittedStressRules,
+): RootPhonology {
   const tables = buildPhonotacticTables(phonotactics);
-  const stress = resolveStressRules(stressRules);
+  const stress = stressRules.fitted === undefined
+    ? resolveStressRules(stressRules)
+    : { fitted: prepareFittedStress(stressRules.fitted), nucleus: resolveStressNucleusRules(stressRules.nucleus) };
   return {
     tables,
     stress,

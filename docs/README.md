@@ -40,6 +40,8 @@ This directory contains design notes, diagnostics workflows, and tuning docs.
   roots' sounds with their letters, the corpus fitted writers learn from.
 - [`fitted-writer.md`](./fitted-writer.md): the fitted writer tables, the
   context-free control and the pair bigram and pair trigram writers.
+- [`fitted-stress.md`](./fitted-stress.md): the fitted stress table English
+  draws root stress from, the draw and how to regenerate the table.
 - [`sound-sequences.md`](./sound-sequences.md): ranks the sound sequences the
   generator's roots hold far more often than the dictionary's roots.
 - [`e2-vowel-neighbor-fitting.md`](./e2-vowel-neighbor-fitting.md): E2 fitting tool,

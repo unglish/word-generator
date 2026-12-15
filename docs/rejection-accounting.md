@@ -62,7 +62,7 @@ is not an actually affixed word even when `summary.morphologyApplied` is true.
 
 The letter penalty scores the written root, and spelling depends on stress. So
 the length check also chooses between stress patterns. The returned words'
-stress distribution is therefore not the distribution the stress rules produce
+stress distribution is therefore not the distribution the stress stage produces
 in a single attempt
 ([#393](https://github.com/unglish/word-generator/issues/393)).
 
@@ -72,7 +72,7 @@ with primary or secondary stress. An extra secondary stress therefore makes a
 doubled consonant more likely, and the extra letter often lifts a short root
 into the target's peak range. The length check makes its choice during the
 warmup, when only a zero penalty is accepted. Returned three- to five-syllable
-roots have more secondary stresses than the stress rules produce, and fewer
+roots have more secondary stresses than the stress stage produces, and fewer
 roots with none. The multi-letter grapheme penalty in `write.ts` treats
 secondary and unstressed syllables alike, so it doesn't add to this. Vowel
 reduction happens after spelling, so it doesn't either.

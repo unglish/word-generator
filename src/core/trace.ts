@@ -444,6 +444,16 @@ export interface DerivedBoundaries {
   codaLengths: number[];
 }
 
+/**
+ * The one draw that set a root's stress from a fitted table, before nucleus
+ * repair: the pattern drawn (`P`, `S` or `U` per syllable) and the probability
+ * the draw gave it among every pattern of the root's length.
+ */
+export interface FittedStressTrace {
+  pattern: string;
+  probability: number;
+}
+
 export interface WordTrace {
   /** Absent in historical traces. */
   random?: RandomStreamTrace;
@@ -455,6 +465,8 @@ export interface WordTrace {
   baseSpelling?: BaseSpellingTrace;
   /** Weight input and decisions before root nucleus repair/reduction. Absent in historical traces. */
   stressWeight?: StressWeightTrace;
+  /** The root's fitted stress draw. Absent for a one-syllable root and under rule-based stress. */
+  fittedStress?: FittedStressTrace;
   spellingBudgets?: SpellingBudgetOutcome[];
   /** Target syllable count chosen for the root, excluding affixes. */
   syllableCount: number;
@@ -517,6 +529,7 @@ export class TraceCollector {
 
   baseSpelling?: BaseSpellingTrace;
   stressWeight?: StressWeightTrace;
+  fittedStress?: FittedStressTrace;
   spellingBudgets?: SpellingBudgetOutcome[];
   stages: StageSnapshot[] = [];
   graphemeSelections: GraphemeTrace[] = [];
@@ -608,6 +621,7 @@ export class TraceCollector {
       repairs: this.repairs,
       baseSpelling: this.baseSpelling,
       stressWeight: this.stressWeight,
+      ...(this.fittedStress ? { fittedStress: this.fittedStress } : {}),
       ...(this.spellingBudgets ? { spellingBudgets: this.spellingBudgets } : {}),
       summary: {
         totalDecisions: this.graphemeSelections.length,

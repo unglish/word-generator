@@ -12,6 +12,7 @@ import {
 } from "../config/language.js";
 import { phonemes } from "../elements/phonemes.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
+import { drawFittedStress, type FittedStressModel, type ResolvedFittedStress } from "./fitted-stress.js";
 import { otEvaluate } from "./ot-stress.js";
 import { analyzeWordWeight } from "./syllable-weight.js";
 import type {
@@ -207,6 +208,27 @@ const applyAspiration = (
 export const _applyAspiration = applyAspiration;
 
 export const applyStress = (
+  context: WordGenerationContext,
+  stress: ResolvedStressRules | ResolvedFittedStress,
+): void => {
+  if ("fitted" in stress) applyFittedStress(context, stress.fitted);
+  else applyRuleStress(context, stress);
+};
+
+const applyFittedStress = (
+  context: WordGenerationContext,
+  model: FittedStressModel,
+): void => {
+  const syllables = context.word.syllables;
+  if (syllables.length <= 1) {
+    if (syllables.length === 1) syllables[0].stress = "ˈ";
+    return;
+  }
+  const drawn = drawFittedStress(model, syllables, context.rand);
+  if (context.trace) context.trace.fittedStress = drawn;
+};
+
+const applyRuleStress = (
   context: WordGenerationContext,
   stress: ResolvedStressRules,
 ): void => {

@@ -5,6 +5,7 @@
  * weights, its stress rules. The English language config assembles them.
  */
 import { lexiconReference } from "./lexicon-reference.js";
+import { loadFittedStressTable } from "../core/fitted-stress-data.js";
 import {
   defaultFallbackBridgeOnsets,
   type BoundaryClusterConstraintRule,
@@ -12,13 +13,13 @@ import {
   type ClusterLimits,
   type ClusterWeights,
   type CodaConstraints,
+  type FittedStressRules,
   type GenerationWeights,
   type HiatusPolicy,
   type LanguageConfig,
   type RootRepetitionPolicy,
   type SonorityConstraints,
   type SonorityHierarchy,
-  type StressRules,
   type UnstressedRootNuclei,
 } from "./language.js";
 import {
@@ -44,7 +45,6 @@ import {
   HAS_CODA_MID_WORD,
 } from "./weights.js";
 import {
-  ENGLISH_PARTIAL_QUANTITY_ANALYSIS,
   sonorityToMannerOfArticulation,
   sonorityToPlaceOfArticulation,
 } from "../elements/phonemes.js";
@@ -189,30 +189,10 @@ export const englishUnstressedRootNuclei: UnstressedRootNuclei = {
     })),
     { source: "i:", target: "ɪ", coda: ["v"], probability: 85, beforeNeutralSuffix: true },
   ],
-  initial: [
-    { source: "ɑ", target: "ə", probability: 57 },
-    { source: "ɔ", target: "ə", probability: 50 },
-    { source: "æ", target: "ɪ", probability: 36 },
-    { source: "ɛ", target: "ɪ", probability: 30 },
-    { source: "eɪ", target: "ɪ", probability: 55 },
-    { source: "u", target: "ə", probability: 42 },
-    { source: "aɪ", target: "ɪ", probability: 27 },
-    { source: "ʊ", target: "ə", probability: 50 },
-  ],
-  final: [
-    { source: "ɚ", target: "ə", probability: 42 },
-    { source: "əʊ", target: "ə", probability: 65 },
-    { source: "i:", target: "ɪ", probability: 59 },
-    { source: "ɑ", target: "ə", probability: 77 },
-    { source: "ɔ", target: "ə", probability: 70 },
-    { source: "eɪ", target: "ə", probability: 87 },
-    { source: "æ", target: "ə", probability: 73 },
-    { source: "u", target: "ə", probability: 65 },
-    { source: "aɪ", target: "ə", probability: 72 },
-    { source: "aʊ", target: "ə", probability: 78 },
-    { source: "ʊ", target: "ə", probability: 70 },
-    { source: "ɛ", target: "ɪ", probability: 50 },
-  ],
+  // The fitted stress draw already leaves weak vowels unstressed at the
+  // dictionary's rate; edge alternations on top of it over-correct.
+  initial: [],
+  final: [],
 };
 
 export const englishClusterConstraint: ClusterConstraint = {
@@ -378,43 +358,8 @@ export const englishClusterWeights: ClusterWeights = {
   },
 };
 
-export const englishStress: StressRules = {
-  syllableWeight: {
-    type: "moraic",
-    analysis: ENGLISH_PARTIAL_QUANTITY_ANALYSIS,
-    coda: "weight-by-position",
-    unknown: "legacy-segment-count",
-  },
-  primary: {
-    type: "ot",
-    otConfig: {
-      constraints: [
-        { name: "WSP", weight: 3 },
-        { name: "ALIGN-LEFT", weight: 6.5 },
-        { name: "ALIGN-RIGHT", weight: 1 },
-        // Final rhotics are usually unstressed; keep occasional primary
-        // stress on lexical -er (e.g. occur).
-        { name: "NONFINALITY", weight: 12, nucleusWeightAdjustments: { "ɚ": 5.5 } },
-        { name: "NONINITIAL", weight: 8.5 },
-      ],
-      noise: 4,
-    },
-  },
-  secondary: {
-    enabled: true,
-    probability: 32,
-    heavyWeight: 70,
-    lightWeight: 30,
-    candidateWindow: "first-three",
-    // Full short vowels often retain secondary stress at a root ending
-    // (handicap, zigzag). That stress also survives into their spelling.
-    finalNucleusProbabilities: { "ɛ": 65, "æ": 65, "ʌ": 65, "ɑ": 65, "ɔ": 65 },
-  },
-  rhythmic: {
-    enabled: true,
-    probability: 40,
-    requireUnstressedNeighbors: true,
-  },
+export const englishStress: FittedStressRules = {
+  fitted: loadFittedStressTable(),
   nucleus: {
     stressedNucleusBan: ["ə"],
     secondaryStressBan: ["ə", "ɚ"],

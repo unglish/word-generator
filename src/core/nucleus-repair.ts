@@ -20,7 +20,7 @@ import type { MorphologyPlan } from "./morphology/plan.js";
 
 export interface NucleusRepairPolicy {
   readonly phonemes: readonly Phoneme[];
-  readonly stress: StressRules;
+  readonly stress: Pick<StressRules, "nucleus">;
   readonly rimes: RootRimePolicy;
   readonly forbidOpenCheckedFinal: boolean;
 }
@@ -190,7 +190,7 @@ function stressLevel(syllable: Syllable): SyllableStressLevel {
   return "unstressed";
 }
 
-function isStressBanned(sound: string, syllable: Syllable, stress: StressRules): boolean {
+function isStressBanned(sound: string, syllable: Syllable, stress: NucleusRepairPolicy["stress"]): boolean {
   if (syllable.stress === "ˈ") return stress.nucleus.stressedNucleusBan?.includes(sound) ?? false;
   if (syllable.stress === "ˌ") return stress.nucleus.secondaryStressBan?.includes(sound) ?? false;
   return false;

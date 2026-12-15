@@ -8,7 +8,7 @@ Stress and aspiration are declarative and data-driven.
 ```ts
 interface LanguageConfig {
   pronunciation: {
-    stress: StressRules;
+    stress: StressRules | FittedStressRules;
     aspiration?: AspirationRules;
     vowelReduction?: VowelReductionConfig;
   };
@@ -57,11 +57,24 @@ interface StressRules {
     unstressedNucleusBoost?: Record<string, number>;
   };
 }
+
+interface FittedStressRules {
+  fitted: FittedStressTable;
+  nucleus: StressRules["nucleus"];
+}
 ```
 
+`stress` holds either the rule-based `StressRules` or a `FittedStressRules`.
+The fitted table replaces `primary`, `secondary`, `rhythmic` and
+`syllableWeight`, and `validateConfig` rejects a config that sets any of them
+beside `fitted`. English uses `FittedStressRules`. See
+[fitted stress](fitted-stress.md) for the table, the draw and how to
+regenerate the table.
+
 OT constraints can add a weight adjustment keyed by the candidate's nucleus.
-English uses this with `NONFINALITY` to favor an earlier primary stress when the
-last syllable has /ɚ/. English also disables reduction under secondary stress.
+A config can use this with `NONFINALITY` to favor an earlier primary stress
+when the last syllable has /ɚ/. English disables reduction under secondary
+stress.
 Individual reduction rules can set `finalProbability` to override their
 probability at a word-final or lexical-root-final syllable.
 

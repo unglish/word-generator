@@ -1,12 +1,14 @@
 # Shared syllable weight
 
 OT stress, the alternative weight-sensitive primary strategy, and secondary
-stress consume one analysis per syllable. The default English configuration uses
-a [partial quantity model](./english-partial-quantity.md): its five atomic
+stress consume one analysis per syllable. English phonemes declare a
+[partial quantity model](./english-partial-quantity.md): its five atomic
 diphthongs are bimoraic and therefore heavy in open syllables. Unresolved
-quantities remain explicit unknowns. Custom configurations that omit the policy
-retain the legacy rule: a coda or more than one nucleus **segment** makes a
-syllable operationally heavy. That rule counts array elements, not characters in
+quantities remain explicit unknowns. English itself draws stress from a
+[fitted table](./fitted-stress.md) and sets no weight policy, so only a config
+with rule-based stress that opts in reads the model. Configurations that omit
+the policy use the legacy rule: a coda or more than one nucleus **segment**
+makes a syllable operationally heavy. That rule counts array elements, not characters in
 a phoneme symbol.
 
 ## Quantity and weight are different
@@ -73,12 +75,11 @@ The analysis reports two separate results:
 
 The fallback policy `{ type: "legacy-segment-count" }` reports analytical weight as
 unknown and operational weight as the original rule. It does not interpret even
-declared quantities as belonging to an implicitly selected model. Set it
-explicitly to opt out of the default English quantity activation.
+declared quantities as belonging to an implicitly selected model.
 
 ## Reading the trace
 
-`word.trace.stressWeight` contains detached copies of the selected policy,
+Under rule-based stress, `word.trace.stressWeight` contains detached copies of the selected policy,
 declared quantity data, each nuclear contribution, analytical and operational
 weight, the primary strategy and selected index, and secondary candidates with
 their actual weights, selected index and application decision. Two-argument

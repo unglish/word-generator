@@ -72,7 +72,7 @@ seeds are) keep word keys distinct, not stage streams apart.
 | `select_segments` | attempt | draw the root sounds, including whole vowel-to-vowel groups in the sound-first experiment |
 | `adjust_boundary` | attempt | equal-sonority and rising-coda drop rolls, between adjacent syllables |
 | `repair_vowel_hiatus` | attempt | weighted bridge onsets for residual root hiatus |
-| `assign_stress` | attempt | `applyStress` |
+| `assign_stress` | attempt | `applyStress`: one fitted pattern draw for a root of two or more syllables and none for a one-syllable root; under rule-based stress, the primary, secondary and rhythmic draws |
 | `post_stress_repair` | attempt | stressed and positional nucleus repairs, unstressed-root alternation |
 | `preview_morphology` | attempt | affix boundary nucleus repair, affix assembly and final stressed-nucleus repair (was `lookaheadSeed`) |
 | `spell` | attempt | root spelling and bare-word gap spellings (see below) |
