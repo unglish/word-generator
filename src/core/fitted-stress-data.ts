@@ -1,0 +1,71 @@
+/**
+ * The fitted root stress table, built from the aligned audited
+ * roots by `npm run fit:stress-table`
+ * (`evaluation/corpus/build-fitted-stress-data.ts`). It holds raw counts only;
+ * `fitted-stress.ts` derives shares and the estimate from them. Loaded with a
+ * static JSON import so the browser bundle never pulls in `node:fs`.
+ */
+import table from "./data/fitted-stress-v1.json" with { type: "json" };
+
+export const FITTED_STRESS_TABLE_VERSION = "fitted-stress-v1" as const;
+
+/** Stress levels in table order. A pattern writes one letter per syllable: `P`, `S` or `U`. */
+export const STRESS_LEVELS = ["primary", "secondary", "unstressed"] as const;
+export const STRESS_LEVEL_LETTERS = "PSU";
+
+/** Where a syllable sits in a root of two or more syllables. */
+export type StressPosition = "initial" | "medial" | "final";
+
+export type StressLevelCounts = readonly [primary: number, secondary: number, unstressed: number];
+
+/** Level counts of one nucleus in one position, by whether a coda closes its syllable. */
+export interface NucleusStressCounts {
+  readonly open?: StressLevelCounts;
+  readonly closed?: StressLevelCounts;
+}
+
+/** The counts fitted stress is drawn from. A config names its own. */
+export interface FittedStressTable {
+  /**
+   * By syllable count, then pattern: the fitted roots that have it. The draw
+   * orders patterns itself, so key order changes no word.
+   */
+  readonly patterns: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  /** By position, then nucleus, its sounds joined by one space. */
+  readonly nuclei: Readonly<Record<StressPosition, Readonly<Record<string, NucleusStressCounts>>>>;
+}
+
+/** A rule that kept aligned roots out of the fit, and how many it kept out. */
+export interface FittedStressLeftOut {
+  readonly rule: string;
+  readonly roots: number;
+}
+
+/** What the table was fitted from: the writer tables' input pins, then each rule that left roots out. */
+export interface FittedStressSource {
+  readonly alignment: string;
+  readonly alignedDigest: string;
+  readonly cmu: string;
+  readonly phaseOne: string;
+  readonly codaAudit: string;
+  /** The aligned roots the table was fitted from. */
+  readonly roots: number;
+  /** Applied in this order; each count is of the roots the earlier rules kept. */
+  readonly leftOut: readonly FittedStressLeftOut[];
+  readonly weighting: string;
+}
+
+/** The table as `npm run fit:stress-table` writes it: the counts, their version and their source. */
+export interface FittedStressTableFile extends FittedStressTable {
+  readonly version: typeof FITTED_STRESS_TABLE_VERSION;
+  readonly source: FittedStressSource;
+}
+
+const bundledTable = table as unknown as FittedStressTableFile;
+
+export function loadFittedStressTable(): FittedStressTableFile {
+  if (bundledTable.version !== FITTED_STRESS_TABLE_VERSION) {
+    throw new Error(`Unexpected fitted stress table version: ${bundledTable.version}`);
+  }
+  return bundledTable;
+}

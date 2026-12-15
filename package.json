@@ -66,6 +66,7 @@
     "report:writer-rules": "node --import tsx evaluation/corpus/writer-rules-cli.ts",
     "report:sound-sequences": "node --import tsx evaluation/corpus/sound-sequences-cli.ts",
     "fit:writer-tables": "node --import tsx evaluation/corpus/build-fitted-writer-data.ts",
+    "fit:stress-table": "node --import tsx evaluation/corpus/build-fitted-stress-data.ts",
     "smoke:package-engines": "node scripts/package-engine-smoke.mjs"
   },
   "repository": {
