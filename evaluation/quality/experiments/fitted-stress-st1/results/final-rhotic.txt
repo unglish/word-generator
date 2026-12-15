@@ -1,0 +1,2 @@
+legacy-weighted: 300/1558 = 19.3%
+joint-rime-onset: 225/1420 = 15.8%
