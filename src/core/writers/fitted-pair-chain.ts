@@ -58,6 +58,8 @@ export interface MisreadPair {
   readonly letters: string;
   readonly sound: string;
   readonly before: readonly string[];
+  /** Also forbid this pair at the end of the root (under end-keyed or plain lookups). */
+  readonly atEnd?: boolean;
 }
 
 const NO_DRAW: FittedDraw = { weights: [], roll: 0 };
@@ -151,9 +153,17 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
   const lettersOf = (pair: number) => letters[pair];
   /** For each pair, the first letters of a next pair that would misread it. */
   const misreadBefore = letters.map(() => new Set<string>());
-  for (const { letters: group, sound, before } of misread) {
+  /** Pairs forbidden at the end of a root (`ch` for /k/, #536). */
+  const misreadAtEnd = new Uint8Array(letters.length);
+  for (const { letters: group, sound, before, atEnd } of misread) {
     const index = table.pairs.indexOf(`${group} ${sound}`);
     if (index > ROOT_EDGE) for (const letter of before) misreadBefore[index].add(letter);
+    if (atEnd) {
+      for (const key of new Set([sound, ...rootEndLookups(sound, true), ...rootEndLookups(sound, false)])) {
+        const endIndex = table.pairs.indexOf(`${group} ${key}`);
+        if (endIndex > ROOT_EDGE) misreadAtEnd[endIndex] = 1;
+      }
+    }
   }
   /** Whether `next` would make `last` read as another sound. The edge has no letters, so it never does. */
   const misreads = (last: number, next: number): boolean => misreadBefore[last].has(letters[next][0]);
@@ -354,7 +364,19 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
       const nextState = (i: number, o: number, from: number) =>
         stateStart[optionSlot[o]] + (trigrams ? from - slotStart[i] : 0);
 
-      for (let state = stateStart[slotStart[n]]; state < states; state++) finish[state] = chance(state, ROOT_EDGE);
+      let hasAllowedEnd = false;
+      for (let s = slotStart[n]; s < slotStart[n + 1]; s++) {
+        if (!misreadAtEnd[slotPair[s]]) {
+          hasAllowedEnd = true;
+          break;
+        }
+      }
+      for (let s = slotStart[n]; s < slotStart[n + 1]; s++) {
+        const blocked = hasAllowedEnd && misreadAtEnd[slotPair[s]] === 1;
+        for (let state = stateStart[s]; state < stateStart[s + 1]; state++) {
+          finish[state] = blocked ? 0 : chance(state, ROOT_EDGE);
+        }
+      }
       for (let i = n - 1; i >= 0; i--) {
         const first = optionStart[i];
         const count = optionStart[i + 1] - first;

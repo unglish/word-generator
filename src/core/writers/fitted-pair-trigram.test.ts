@@ -14,6 +14,7 @@ import { TraceCollector } from "../trace.js";
 import "./builtin.js";
 import { createFittedPairBigramWriter } from "./fitted-pair-bigram.js";
 import { FITTED_PAIR_BIGRAM_TABLE_VERSION, loadFittedPairBigramTable } from "./fitted-pair-bigram-data.js";
+import type { MisreadPair } from "./fitted-pair-chain.js";
 import type { JoinOdds } from "./fitted-pair-joins.js";
 import { createFittedPairTrigramWriter, FITTED_PAIR_TRIGRAM_WRITER_ID } from "./fitted-pair-trigram.js";
 import { FITTED_PAIR_TRIGRAM_TABLE_VERSION } from "./fitted-pair-trigram-data.js";
@@ -65,7 +66,12 @@ const syllable = (sounds: string[], stress: Syllable["stress"]): Syllable =>
  * A pair trigram writer on tables counted from `roots`, each a chain of pair
  * keys as the fit writes them, its last sound already end-keyed.
  */
-function toyWriter(roots: string[][], fallback: Record<string, string> = {}, joins?: JoinOdds): Writer {
+function toyWriter(
+  roots: string[][],
+  fallback: Record<string, string> = {},
+  joins?: JoinOdds,
+  misread: readonly MisreadPair[] = [],
+): Writer {
   const source = loadFittedPairBigramTable().source;
   const pairs = ["", ...new Set(roots.flat())];
   const number = (key: string) => pairs.indexOf(key);
@@ -90,7 +96,7 @@ function toyWriter(roots: string[][], fallback: Record<string, string> = {}, joi
       histories: histories.flatMap((history) => [Math.floor(history / pairs.length), history % pairs.length]),
       follows: histories.map((history) => flat(trigram.get(history)!)),
     },
-    fallback, misread: [], joins,
+    fallback, misread, joins,
   });
 }
 
@@ -127,28 +133,33 @@ const part = (word: Word, role: string) =>
  * is attached, empty at the end of the word. A group the join respelled (`c`
  * to `ck`) is left out.
  */
-function groupSites(word: Word): { letters: string; sound: string; next: string }[] {
-  const attached = (part(word, "root") ?? word.written.clean) + (part(word, "suffix") ?? "");
+function groupSites(word: Word): { letters: string; sound: string; next: string; atRootEnd: boolean }[] {
+  const rootText = part(word, "root") ?? word.written.clean;
+  const attached = rootText + (part(word, "suffix") ?? "");
   let offset = 0;
   return letterGroups(word).flatMap(({ letters, sounds }) => {
     const at = offset;
     offset += letters.length;
     if (sounds.length !== 1 || attached.slice(at, offset) !== letters) return [];
-    return [{ letters, sound: sounds[0], next: attached.slice(offset, offset + 1) }];
+    return [{ letters, sound: sounds[0], next: attached.slice(offset, offset + 1), atRootEnd: offset === rootText.length }];
   });
 }
 
 /**
  * Each group of the root that the letter after it misreads: `c` for /k/
- * (`c`, `cc`) before e, i or y, `c` or `sc` for /s/ before a, o or u, and `g`
- * or `gg` for /dʒ/ or /ʒ/ before anything but e, i or y (#504).
+ * (`c`, `cc`) before e, i or y, `ch` for /k/ before e, i, y or at root end
+ * (#536), `c` or `sc` for /s/ before a, o or u, and `g` or `gg` for /dʒ/ or
+ * /ʒ/ before anything but e, i or y (#504).
  */
 function misreadGroups(word: Word): string[] {
-  return groupSites(word).flatMap(({ letters, sound, next }) => {
+  return groupSites(word).flatMap(({ letters, sound, next, atRootEnd }) => {
     const hard = sound === "k" && letters.endsWith("c") && /^[eiy]$/.test(next);
+    const hardCh = sound === "k" && letters === "ch" && (atRootEnd || /^[eiy]$/.test(next));
     const soft = sound === "s" && /^s?c$/.test(letters) && /^[aou]$/.test(next);
     const softG = (sound === "dʒ" || sound === "ʒ") && /^g+$/.test(letters) && !/^[eiy]$/.test(next);
-    return hard || soft || softG ? [`${word.written.clean}: ${letters} /${sound}/ before ${next || "the end"}`] : [];
+    return hard || hardCh || soft || softG
+      ? [`${word.written.clean}: ${letters} /${sound}/ before ${atRootEnd ? "root end" : next || "the end"}`]
+      : [];
   });
 }
 
@@ -427,15 +438,19 @@ describe("pair trigram writer (#604 W4)", () => {
     }
   });
 
-  it("takes the misread pairs from the language's hard-letter and letter-context rules (#604 W5)", () => {
+  it("takes the misread pairs from the language's hard-letter and letter-context rules (#604 W5, #536)", () => {
     const { misread } = fittedPairTrigramConfigFromLanguage(englishConfig);
-    const hard = misread.filter((pair) => pair.sound === "k");
-    expect(hard.map((pair) => pair.letters)).toContain("c");
-    expect(hard.map((pair) => pair.letters)).toContain("cc");
-    for (const pair of hard) {
+    const kRules = misread.filter((pair) => pair.sound === "k");
+    const cRules = kRules.filter((pair) => pair.letters !== "ch");
+    expect(cRules.map((pair) => pair.letters)).toContain("c");
+    expect(cRules.map((pair) => pair.letters)).toContain("cc");
+    for (const pair of cRules) {
       expect(pair.letters.endsWith("c"), pair.letters).toBe(true);
       expect(pair.before).toEqual(["e", "i", "y"]);
     }
+    expect(kRules.filter((pair) => pair.letters === "ch")).toEqual([
+      { letters: "ch", sound: "k", before: ["e", "i", "y"], atEnd: true },
+    ]);
     expect(misread.filter((pair) => pair.sound !== "k")).toEqual([
       { letters: "sc", sound: "s", before: ["a", "o", "u"] },
       { letters: "c", sound: "s", before: ["a", "o", "u"] },
@@ -443,6 +458,46 @@ describe("pair trigram writer (#604 W4)", () => {
       { letters: "g", sound: "dʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
       { letters: "g", sound: "ʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
     ]);
+  });
+
+  it("blocks a pair marked with atEnd at the end of stressed, unstressed, and plain-keyed roots without stranding (#536)", () => {
+    const rule: MisreadPair[] = [{ letters: "ch", sound: "k", before: ["e", "i", "y"], atEnd: true }];
+    const roots = [
+      ["b b", "a æ", "ch k+$"], ["b b", "a æ", "k k+$"],
+      ["b b", "a æ", "ch k-$"], ["b b", "a æ", "k k-$"],
+      ["ch k", "a æ", "r r+$"], ["k k", "a æ", "r r+$"],
+    ];
+    const ruled = toyWriter(roots, {}, undefined, rule);
+    const stressedBack = [syllable(["b", "æ", "k"], "ˈ")];
+    const unstressedBack = [syllable(["b", "æ", "k"], undefined)];
+    expect(kDraw(ruled, stressedBack)).toEqual({ ch: 0, k: 1 });
+    expect(kDraw(ruled, unstressedBack)).toEqual({ ch: 0, k: 1 });
+
+    // Plain-keyed fallback end still honors atEnd when end-keyed rows are absent.
+    const plainFallback = toyWriter([["b b", "a æ", "ch k", "t t+$"], ["b b", "a æ", "k k", "t t+$"]], {}, undefined, rule);
+    expect(kDraw(plainFallback, stressedBack)).toEqual({ ch: 0, k: 1 });
+
+    // Allowed before `a` inside a root.
+    const kar = [syllable(["k", "æ", "r"], "ˈ")];
+    expect(kDraw(ruled, kar).ch).toBeGreaterThan(0);
+
+    // Degenerate table whose only ending is blocked falls back gracefully without NaN.
+    const onlyBlocked = toyWriter([["b b", "a æ", "ch k+$"]], {}, undefined, rule);
+    expect(kDraw(onlyBlocked, stressedBack)).toEqual({ ch: 1 });
+    expect(spelled(onlyBlocked, stressedBack, 0)).toBe("b|a|ch");
+  });
+
+  it("writes no ch for /k/ before e, i, y or at the root end, while keeping it in allowed contexts (#536)", () => {
+    const firstSeed = 536_000;
+    const limit = 6_000;
+    const words = Array.from({ length: limit }, (_, k) => generator.generateWord({ seed: firstSeed + k, trace: true }));
+    expect(words.flatMap(misreadGroups)).toEqual([]);
+
+    const witness = (property: string, found: (site: ReturnType<typeof groupSites>[number]) => boolean) =>
+      searchSeeds({ property, limit, firstSeed }, (seed) => groupSites(words[seed - firstSeed]).find(found));
+    witness("/k/ at root end", (site) => site.sound === "k" && site.atRootEnd && site.letters !== "ch");
+    witness("/k/ before e, i or y", (site) => site.sound === "k" && /^[eiy]$/.test(site.next) && site.letters !== "ch");
+    witness("hard ch for /k/ before a, o, u, r or l", (site) => site.sound === "k" && site.letters === "ch" && /^[aourl]$/.test(site.next));
   });
 
   it("writes no c the letter after it misreads, in the root or before a suffix (#604 W5)", () => {

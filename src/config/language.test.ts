@@ -856,6 +856,40 @@ describe("validateConfig", () => {
     });
   });
 
+  describe("letterContexts validation", () => {
+    const withLetterContext = (patch: Record<string, unknown>): LanguageConfig => ({
+      ...englishConfig,
+      writtenFormConstraints: {
+        ...englishConfig.writtenFormConstraints,
+        letterContexts: [
+          { name: "hard-ch", phoneme: "k", forms: ["ch"], hardBefore: [], atRootEnd: true, replacement: "k", ...patch },
+        ],
+      },
+    });
+
+    it("accepts a rule that flags only atRootEnd with empty hardBefore", () => {
+      expect(() => validateConfig(withLetterContext({}))).not.toThrow();
+    });
+
+    it("rejects a non-boolean atRootEnd", () => {
+      expect(() => validateConfig(withLetterContext({ atRootEnd: "yes" }))).toThrow(
+        "writtenFormConstraints.letterContexts[0] (hard-ch).atRootEnd must be a boolean",
+      );
+    });
+
+    it("rejects empty hardBefore when atRootEnd is omitted", () => {
+      expect(() => validateConfig(withLetterContext({ atRootEnd: undefined, hardBefore: [] }))).toThrow(
+        "writtenFormConstraints.letterContexts[0] (hard-ch).hardBefore must list single letters",
+      );
+    });
+
+    it("rejects multi-letter entries in hardBefore", () => {
+      expect(() => validateConfig(withLetterContext({ hardBefore: ["ei"] }))).toThrow(
+        "writtenFormConstraints.letterContexts[0] (hard-ch).hardBefore must list single letters",
+      );
+    });
+  });
+
   it("should reject gap spellings with unknown phonemes", () => {
     const bad = {
       ...legacyEnglishConfig,

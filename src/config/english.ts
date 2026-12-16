@@ -298,15 +298,15 @@ const legacyGapSpellings: GapSpelling[] = [
 ];
 
 /**
- * g reads soft only before e, i or y (gem, regime, gym). Before any other
- * letter, a vowel or a consonant, it reads hard: gack for jack, bengle for
- * /ˈbɪn.dʒəl/ (#504). Only a fitted writer reads these, so
- * {@link legacyEnglishConfig} leaves them out.
+ * Rules that only a fitted writer reads; {@link legacyEnglishConfig} leaves them out:
+ * - `soft-g` / `soft-g-zh`: g reads soft only before e, i or y (#504).
+ * - `hard-ch`: ch for /k/ misreads as /tʃ/ before e, i or y and at root end (#536).
  */
 const gReadsHardBefore = [..."abcdfghjklmnopqrstuvwxz"];
-const softGLetterContexts: LetterContextRespelling[] = [
+const fittedOnlyLetterContexts: LetterContextRespelling[] = [
   { name: "soft-g", phoneme: "dʒ", forms: ["gg", "g"], hardBefore: gReadsHardBefore, replacement: "j" },
   { name: "soft-g-zh", phoneme: "ʒ", forms: ["g"], hardBefore: gReadsHardBefore, replacement: "s" },
+  { name: "hard-ch", phoneme: "k", forms: ["ch"], hardBefore: ["e", "i", "y"], atRootEnd: true, replacement: "k" },
 ];
 
 /**
@@ -821,7 +821,7 @@ export const englishConfig: LanguageConfig = {
       { name: "soft-c", phoneme: "s", forms: ["sc", "c"], hardBefore: ["a", "o", "u"], replacement: "s" },
       // The same vowel can be written e/ir or a/ur. Decide from the written form.
       { name: "hard-c-onset", phoneme: "k", forms: ["k"], hardBefore: ["a", "o", "u"], replacement: "c", onsetBefore: ["eɪ", "ɚ"] },
-      ...softGLetterContexts,
+      ...fittedOnlyLetterContexts,
     ],
   },
 
@@ -951,7 +951,7 @@ export const legacyEnglishConfig: LanguageConfig = {
   writtenFormConstraints: {
     ...englishConfig.writtenFormConstraints,
     letterContexts: englishConfig.writtenFormConstraints!.letterContexts!
-      .filter((context) => !softGLetterContexts.includes(context)),
+      .filter((context) => !fittedOnlyLetterContexts.includes(context)),
   },
 };
 

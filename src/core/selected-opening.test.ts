@@ -23,17 +23,28 @@ const otRuleStress = ruleStress({
 const ruledOpeningControl = createGenerator({ ...englishConfig, pronunciation: { ...pronunciation, stress: otRuleStress } });
 const ruledOpening = createGenerator({ ...englishConfig, pronunciation: { ...englishConfig.pronunciation, stress: otRuleStress } });
 const opened = (word: Word) => word.trace!.repairs.some(repair => repair.rule === "readStressedOpening");
-const findOpening = (property: string, situation: (word: Word) => boolean, generator: WordSource = { generateWord }) =>
-  findExample(word => opened(word) && situation(word), { property, firstSeed: 918000000, limit: 20000, generator });
+const findOpening = (
+  property: string,
+  situation: (word: Word) => boolean,
+  generator: WordSource = { generateWord },
+  firstSeed = 918000000,
+) => findExample(word => opened(word) && situation(word), { property, firstSeed, limit: 20000, generator });
 const closedFirst = (word: Word) => word.syllables[0].coda.length > 0;
 
-it.each([
-  ["an open first syllable", { baseline: control, reading: { generateWord } }, (word: Word) => !closedFirst(word) && !word.syllables[1].stress],
+const openingCases: readonly [
+  string,
+  { baseline: WordSource; reading: WordSource; firstSeed?: number },
+  (word: Word) => boolean,
+][] = [
+  // #536 eliminated `echie`/`echist` in 918000000..918039999; open-first PU openings (~1 in 30k on ST4) hit `echance` at 918057863.
+  ["an open first syllable", { baseline: control, reading: { generateWord }, firstSeed: 918050000 }, (word: Word) => !closedFirst(word) && !word.syllables[1].stress],
   ["a secondary second syllable", { baseline: control, reading: { generateWord } }, (word: Word) => word.syllables[1].stress === "ˌ"],
   ["a closed first syllable", { baseline: control, reading: { generateWord } }, closedFirst],
   ["an earlier repair", { baseline: ruledOpeningControl, reading: ruledOpening }, (word: Word) => word.trace!.repairs.some(repair => repair.rule !== "readStressedOpening")],
-] as const)("replays only the winning opening after %s", (property, { baseline, reading }, situation) => {
-  const { seed, word: after } = findOpening(`an opening after ${property}`, situation, reading);
+];
+
+it.each(openingCases)("replays only the winning opening after %s", (property, { baseline, reading, firstSeed }, situation) => {
+  const { seed, word: after } = findOpening(`an opening after ${property}`, situation, reading, firstSeed);
   const before = baseline.generateWord({ seed, trace: true });
   expect(before.pronunciation).toMatch(/^ˈɪ/);
   expect(after.pronunciation).toBe(before.pronunciation.replace(/^ˈɪ/, "ˈɛ"));

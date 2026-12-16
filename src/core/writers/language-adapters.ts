@@ -72,7 +72,12 @@ function misreadPairs(config: LanguageConfig, table: FittedPairBigramTable): Mis
     pairs.filter(([letters, sound]) => sound === phoneme && letters.endsWith(letter))
       .map(([letters]) => ({ letters, sound: phoneme, before: softBefore })));
   const soft = (constraints?.letterContexts ?? []).filter((context) => !context.onsetBefore)
-    .flatMap(({ phoneme, forms, hardBefore }) => forms.map((letters) => ({ letters, sound: phoneme, before: hardBefore })));
+    .flatMap(({ phoneme, forms, hardBefore, atRootEnd }) => forms.map((letters) => ({
+      letters,
+      sound: phoneme,
+      before: hardBefore,
+      ...(atRootEnd ? { atEnd: true } : {}),
+    })));
   return [...hard, ...soft];
 }
 
