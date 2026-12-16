@@ -221,7 +221,7 @@ makes this choice before spelling, it can change which attempt wins for a seed.
 In bare two-syllable words, English can read an initial **e** with the
 vowel in *bed* when the original vowel is /ɪ/, carries primary stress and
 comes immediately before /k/. The /k/ can belong to either syllable.
-For example, seed `918050603` produces *ectus* /ˈɛk.təs/. The rule
+For example, seed `918000048` produces *eclute* /ˈɛˌklut/. The rule
 also covers **ech-** when the consonant is /k/. It preserves the spelling,
 stress and every other sound.
 
@@ -229,31 +229,6 @@ The optional `pronunciation.stressedRootOpening` rule specifies one initial
 `letter`, the `following` consonant sound and distinct `source` and `target`
 vowels. Omit it to keep the original vowel. It requires an accepted attempt,
 `joint-rime-onset`, `fitted-pair-trigram` and no gap spellings.
-
-English also reads unstressed **-ic** at the end of a polysyllabic root
-with the vowel in *sick* when the change preserves the spelling and every
-other sound. For example, seed `2605229` produces *lavelics* /ˈleɪv.lɪks/.
-A neighboring /ɪ/ in the root or finished pronunciation blocks the change.
-
-The optional `pronunciation.unstressedRootEnding` rule specifies the base
-spelling's final `letters`, a single `coda` sound and distinct `source` and
-`target` vowels. English uses `{ letters: "ic", coda: "k", source: "i:", target: "ɪ" }`.
-Omit the rule to preserve the original reading. It applies only with
-`joint-rime-onset` and `fitted-pair-trigram` and no gap spellings.
-Fallback roots and suffixes that affect stress keep their original readings.
-English can also shorten an unstressed root ending such as **-ercs** to
-**-ex**. For example, seed `938003788` produces *pepintexed* from the
-root *pepintex* and suffix *-ed*. The lexical vowel changes from /ɚ/ to /ɛ/
-and can reduce to /ɪ/ in speech. This requires /ks/ in the root itself.
-A plural *-s* attached to /ɚk/ cannot trigger it. Roots spelled **-works**
-keep their original reading.
-
-The optional `pronunciation.unstressedRootRespelling` setting specifies the
-source spellings, shorter replacement, protected endings, coda and vowels.
-It uses the same engine and writer restrictions as the other readings.
-The generator keeps the original word if the shorter form would change
-the length score, acceptance, stress, affixes or any other sound.
-Omit this setting to disable the shorter spelling.
 
 See [how the selected attempt is replayed](./docs/stage-random-streams.md#replaying-a-selected-vowel).
 
