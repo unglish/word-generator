@@ -1,0 +1,239 @@
+{
+  "bareOn": {
+    "label": "band-on",
+    "total": 200000,
+    "distinct": 154407,
+    "realWords": 20564,
+    "meanLetters": 6.880145,
+    "meanAttempts": 1.963995,
+    "fallbacks": 1944,
+    "monoTotal": 42925,
+    "monoMeanLetters": 4.51075131042516,
+    "monoBins": {
+      "2": 49,
+      "3": 1166,
+      "4": 22737,
+      "5": 14766,
+      "6": 4199,
+      "7+": 8
+    },
+    "startMono": {
+      "ps": 22,
+      "pf": 14,
+      "kh": 45,
+      "gn": 68,
+      "wh": 752,
+      "ph": 329
+    },
+    "startAll": {
+      "ps": 199,
+      "pf": 24,
+      "kh": 148,
+      "gn": 200,
+      "wh": 1514,
+      "ph": 1385
+    }
+  },
+  "bareOff": {
+    "label": "band-off",
+    "total": 200000,
+    "distinct": 154608,
+    "realWords": 20922,
+    "meanLetters": 6.784235,
+    "meanAttempts": 1.399565,
+    "fallbacks": 1629,
+    "monoTotal": 42925,
+    "monoMeanLetters": 4.328969132207338,
+    "monoBins": {
+      "1": 7,
+      "2": 627,
+      "3": 7142,
+      "4": 17592,
+      "5": 13182,
+      "6": 3824,
+      "7+": 551
+    },
+    "startMono": {
+      "ps": 16,
+      "pf": 3,
+      "kh": 13,
+      "gn": 54,
+      "wh": 577,
+      "ph": 273
+    },
+    "startAll": {
+      "ps": 174,
+      "pf": 12,
+      "kh": 106,
+      "gn": 191,
+      "wh": 1317,
+      "ph": 1314
+    }
+  },
+  "defOn": {
+    "label": "band-on",
+    "total": 50000,
+    "distinct": 48099,
+    "realWords": 2992,
+    "meanLetters": 7.94066,
+    "meanAttempts": 1.9621,
+    "fallbacks": 502,
+    "monoTotal": 10807,
+    "monoMeanLetters": 6.014342555750902,
+    "monoBins": {
+      "2": 2,
+      "3": 87,
+      "4": 1836,
+      "5": 2692,
+      "6": 2373,
+      "7+": 3817
+    },
+    "startMono": {
+      "ps": 5,
+      "pf": 3,
+      "kh": 10,
+      "gn": 14,
+      "wh": 162,
+      "ph": 80
+    },
+    "startAll": {
+      "ps": 52,
+      "pf": 8,
+      "kh": 34,
+      "gn": 40,
+      "wh": 354,
+      "ph": 340
+    }
+  },
+  "defOff": {
+    "label": "band-off",
+    "total": 50000,
+    "distinct": 48222,
+    "realWords": 3081,
+    "meanLetters": 7.86116,
+    "meanAttempts": 1.4056,
+    "fallbacks": 413,
+    "monoTotal": 10807,
+    "monoMeanLetters": 5.884426760433053,
+    "monoBins": {
+      "2": 40,
+      "3": 532,
+      "4": 1859,
+      "5": 2401,
+      "6": 2289,
+      "7+": 3686
+    },
+    "startMono": {
+      "ps": 4,
+      "pf": 0,
+      "kh": 5,
+      "gn": 12,
+      "wh": 123,
+      "ph": 66
+    },
+    "startAll": {
+      "ps": 49,
+      "pf": 2,
+      "kh": 27,
+      "gn": 40,
+      "wh": 281,
+      "ph": 300
+    }
+  },
+  "defChanged": 11922,
+  "defPronChanged": 11912,
+  "rootsOn": {
+    "label": "band-on",
+    "rimeTvs": {
+      "mono/stressed": {
+        "rimeTv": 0.16447638700486575,
+        "openPct": 0.07582366589327146
+      },
+      "initial/stressed": {
+        "rimeTv": 0.0853605213263588,
+        "openPct": 0.6640645850013344
+      },
+      "final/stressed": {
+        "rimeTv": 0.15546996538160804,
+        "openPct": 0.12513419216317767
+      },
+      "initial/unstressed": {
+        "rimeTv": 0.08334008622890528,
+        "openPct": 0.7806249324251271
+      },
+      "medial/unstressed": {
+        "rimeTv": 0.03496110405180178,
+        "openPct": 0.9005171889260724
+      },
+      "final/unstressed": {
+        "rimeTv": 0.09606061633978862,
+        "openPct": 0.3352247029316229
+      },
+      "medial/stressed": {
+        "rimeTv": 0.06150780332830744,
+        "openPct": 0.7447723742382603
+      }
+    },
+    "stressTvs": {
+      "2": 0.026932751929075495,
+      "3": 0.05168721935305351,
+      "4": 0.040657705254340946
+    },
+    "unstressedReducedShare": 0.7797195551564551,
+    "novelSeqSeg": 0.26738,
+    "novelSeqAny": 0.36664
+  },
+  "rootsOff": {
+    "label": "band-off",
+    "rimeTvs": {
+      "mono/stressed": {
+        "rimeTv": 0.13643550355360254,
+        "openPct": 0.07582366589327146
+      },
+      "initial/stressed": {
+        "rimeTv": 0.08706002527691496,
+        "openPct": 0.6685117459062304
+      },
+      "final/stressed": {
+        "rimeTv": 0.1603400065936973,
+        "openPct": 0.12059087457720716
+      },
+      "initial/unstressed": {
+        "rimeTv": 0.085390177471387,
+        "openPct": 0.7782285327924273
+      },
+      "medial/unstressed": {
+        "rimeTv": 0.037496512195331816,
+        "openPct": 0.8985158443642198
+      },
+      "final/unstressed": {
+        "rimeTv": 0.06077281914463578,
+        "openPct": 0.3343439243269464
+      },
+      "medial/stressed": {
+        "rimeTv": 0.06184711603619606,
+        "openPct": 0.7477597481230323
+      }
+    },
+    "stressTvs": {
+      "2": 0.00936423855472331,
+      "3": 0.04136783969634699,
+      "4": 0.04606109198735966
+    },
+    "unstressedReducedShare": 0.7600954478707783,
+    "novelSeqSeg": 0.26294,
+    "novelSeqAny": 0.35882
+  },
+  "speedBare": {
+    "morphology": false,
+    "onMedianWps": 2470.106207612322,
+    "offMedianWps": 3373.065460714448,
+    "medianSpeedup": 1.3611134527845836
+  },
+  "speedMorph": {
+    "morphology": true,
+    "onMedianWps": 2433.58839802902,
+    "offMedianWps": 3287.9580229888106,
+    "medianSpeedup": 1.353535653859545
+  }
+}
