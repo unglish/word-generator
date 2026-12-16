@@ -485,6 +485,47 @@ describe("pair trigram writer (#604 W4)", () => {
     const onlyBlocked = toyWriter([["b b", "a æ", "ch k+$"]], {}, undefined, rule);
     expect(kDraw(onlyBlocked, stressedBack)).toEqual({ ch: 1 });
     expect(spelled(onlyBlocked, stressedBack, 0)).toBe("b|a|ch");
+
+    // Allowed ending `k` exists at the end slot, but preceding `a` blocks it; relax atEnd instead of dividing by 0.
+    const unreachableAllowed = toyWriter(
+      [["b b", "a æ", "ch k+$"], ["b b", "a æ", "k k+$"]],
+      {},
+      undefined,
+      [{ letters: "a", sound: "æ", before: ["k"] }, ...rule],
+    );
+    expect(kDraw(unreachableAllowed, stressedBack)).toEqual({ ch: 1, k: 0 });
+    expect(spelled(unreachableAllowed, stressedBack, 0)).toBe("b|a|ch");
+    const unitTrace = new TraceCollector();
+    writeRoot(unreachableAllowed, { syllables: stressedBack, rand: createSeededRng(0), trace: unitTrace });
+    const unitSelections = unitTrace.graphemeSelections;
+    expect(unitSelections).toHaveLength(3);
+    expect(unitSelections.every((s) => Number.isFinite(s.roll) && s.weights.every(([, w]) => Number.isFinite(w)))).toBe(true);
+  });
+
+  it("relaxes atEnd without NaN weights through createGenerator when preceding misread rules block all allowed endings (#536)", () => {
+    const kFormsNonK = englishConfig.graphemes
+      .filter((g) => g.phoneme === "k" && g.form !== "k")
+      .map((g) => g.form)
+      .sort((a, b) => b.length - a.length);
+    const eiForms = englishConfig.graphemes
+      .filter((g) => g.phoneme === "eɪ")
+      .map((g) => g.form)
+      .sort((a, b) => b.length - a.length);
+    const constrained = createGenerator({
+      ...englishConfig,
+      writtenFormConstraints: {
+        ...englishConfig.writtenFormConstraints,
+        letterContexts: [
+          { name: "ban-ei-before-k", phoneme: "eɪ", forms: eiForms, hardBefore: ["k"], replacement: "a" },
+          { name: "only-k-at-end", phoneme: "k", forms: kFormsNonK, hardBefore: [], atRootEnd: true, replacement: "k" },
+        ],
+      },
+    });
+    const word = constrained.generateWord({ seed: 53, trace: true });
+    expect(word.pronunciation).toBe("reɪkt");
+    const selections = word.trace!.graphemeSelections;
+    expect(selections.length).toBeGreaterThan(0);
+    expect(selections.every((s) => Number.isFinite(s.roll) && s.weights.every(([, w]) => Number.isFinite(w)))).toBe(true);
   });
 
   it("writes no ch for /k/ before e, i, y or at the root end, while keeping it in allowed contexts (#536)", () => {
