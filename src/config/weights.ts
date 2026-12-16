@@ -76,8 +76,12 @@ export const CODA_LENGTH_MONOSYLLABIC_DEFAULT: [number, number][] = [
 /** Coda length weight for the zero-length option in polysyllabic words (end of word). */
 export const CODA_ZERO_WEIGHT_END_OF_WORD = 1200;
 
-/** Coda length weight for the zero-length option in polysyllabic words (mid word). */
-export const CODA_ZERO_WEIGHT_MID_WORD = 6000;
+/**
+ * Coda length weight for the zero-length option in polysyllabic words (mid word).
+ * Aligned with audited English roots where ~78.6% of stressed and ~92.4% of
+ * unstressed medial syllables are open (#640 ST4).
+ */
+export const CODA_ZERO_WEIGHT_MID_WORD = 18000;
 
 /** Coda length weights for polysyllabic words (non-zero lengths). */
 export const CODA_LENGTH_POLYSYLLABIC_NONZERO: [number, number][] = [
