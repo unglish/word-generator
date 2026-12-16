@@ -44,7 +44,9 @@ export function createSoundFirstEngine(config: SoundFirstConfig, phonology: Root
         const pos = count === 1 ? "mono" : "init";
         const onset = sampleOnset(pickOnsetRows(fitted, pos, undefined),
           rand, plan.initialOnsetLength, acceptInitial);
-        const firstVowel = sampleNucleus(pos, onset, rand)[0];
+        const firstVowel = sampleNucleus(
+          pos, onset, rand, undefined, undefined, count === 1 ? plan.finalCodaLength > 0 : undefined,
+        )[0];
         let current: Syllable = { onset: [...onset], nucleus: [firstVowel], coda: [] };
         word.syllables.push(current);
         for (const length of plan.interludeLengths) {
@@ -61,7 +63,7 @@ export function createSoundFirstEngine(config: SoundFirstConfig, phonology: Root
         const edge = count === 1 ? "mono" : "final";
         let table = rimes.get(edge);
         if (!table) {
-          table = prepareRimes(rules, config, edge);
+          table = prepareRimes(rules, config, edge, edge === "mono" ? "P" : undefined);
           rimes.set(edge, table);
         }
         current.coda = table.draw(current.onset, current.nucleus, plan.finalCodaLength, rand);
