@@ -1,0 +1,1068 @@
+{
+  "check621": {
+    "checkedStates": 1564,
+    "reachableAuditStates": 115,
+    "reachableSamples": [
+      "mono:P|onset=j|vowel=ə",
+      "mono:P|onset=w|vowel=ə",
+      "mono:P|onset=l|vowel=ə",
+      "mono:P|onset=r|vowel=ə",
+      "mono:P|onset=m|vowel=ə",
+      "mono:P|onset=n|vowel=ə",
+      "mono:P|onset=f|vowel=ə",
+      "mono:P|onset=θ|vowel=ə",
+      "mono:P|onset=h|vowel=ə",
+      "mono:P|onset=v|vowel=ə"
+    ],
+    "runtime621Hits": 7
+  },
+  "base": {
+    "name": "base",
+    "rimes": {
+      "mono/stressed": {
+        "rimeTv": 0.30797015183336623,
+        "codaLenTv": 0.02008023757024716,
+        "dOpen": 0.0922686230248307,
+        "gOpen": 0.07582366589327146,
+        "dn": 3544,
+        "gn": 10775
+      },
+      "initial/stressed": {
+        "rimeTv": 0.17466505956415732,
+        "codaLenTv": 0.025154060322508793,
+        "dOpen": 0.602156376047161,
+        "gOpen": 0.6273104363696698,
+        "dn": 12892,
+        "gn": 30135
+      },
+      "initial/unstressed": {
+        "rimeTv": 0.13426151222143695,
+        "codaLenTv": 0.0432241072351856,
+        "dOpen": 0.7080407701019252,
+        "gOpen": 0.7453245324532454,
+        "dn": 4415,
+        "gn": 9090
+      },
+      "medial/stressed": {
+        "rimeTv": 0.22131123915124037,
+        "codaLenTv": 0.10016797142867814,
+        "dOpen": 0.7861083604470223,
+        "gOpen": 0.6896187683284457,
+        "dn": 7069,
+        "gn": 8525
+      },
+      "medial/unstressed": {
+        "rimeTv": 0.07575212030346369,
+        "codaLenTv": 0.04298297915858659,
+        "dOpen": 0.9241856769946658,
+        "gOpen": 0.8820195775373518,
+        "dn": 8811,
+        "gn": 9705
+      },
+      "final/stressed": {
+        "rimeTv": 0.30838086929981673,
+        "codaLenTv": 0.008890980116559758,
+        "dOpen": 0.12982852835877143,
+        "gOpen": 0.13035434751672123,
+        "dn": 5307,
+        "gn": 14054
+      },
+      "final/unstressed": {
+        "rimeTv": 0.22757220611020587,
+        "codaLenTv": 0.03373709493729549,
+        "dOpen": 0.3560833333333333,
+        "gOpen": 0.32521552580350405,
+        "dn": 12000,
+        "gn": 25171
+      }
+    },
+    "stress": {
+      "2": {
+        "tv": 0.017847786396165816,
+        "gEndStress": 0.1897812985634689,
+        "gClash": 0.26835462229465945,
+        "gn": 26383
+      },
+      "3": {
+        "tv": 0.058285844858929396,
+        "gEndStress": 0.03957121678640666,
+        "gClash": 0.14106511574866004,
+        "gn": 8769
+      },
+      "4": {
+        "tv": 0.041750185327441715,
+        "gEndStress": 0.009933774834437087,
+        "gClash": 0.1,
+        "gn": 3020
+      },
+      "5": {
+        "tv": 0.07697913780978968,
+        "gEndStress": 0.010778443113772455,
+        "gClash": 0.12215568862275449,
+        "gn": 835
+      }
+    },
+    "unstressedReducedShare": 0.7889050630032298,
+    "novelPairs": {
+      "segmental": 0.0081,
+      "any": 0.0208
+    },
+    "novelSequences": {
+      "segmental": 0.28536,
+      "any": 0.39882
+    },
+    "repairs": {
+      "words": 20000,
+      "any": 1983,
+      "rsnMono": 0,
+      "rsnPoly": 0,
+      "byRule": {
+        "repairNucleusWordPositions": 612,
+        "alternateUnstressedRootNucleus": 560,
+        "clearBannedSecondaryStress": 369,
+        "repairClusters": 243,
+        "repairAffixBoundaryNucleus": 207,
+        "repairFinalStressedNuclei": 92,
+        "readStressedOpening": 16,
+        "readUnstressedEnding": 15,
+        "alternateMedialOnset": 8,
+        "repairNucleusRime": 7,
+        "respellUnstressedEnding": 5,
+        "repairHAfterBackVowel": 1
+      }
+    },
+    "ranking": {
+      "totalRows": 3483,
+      "top25": [
+        {
+          "sequence": "# ˈɪ k",
+          "generated": {
+            "roots": 47,
+            "examples": [
+              "4000162 ecands /ˈɪˌkʰændz/",
+              "4000323 ecternengers /ˌɪk.tʰɚˈnɛŋ.gɚz/",
+              "4000776 echitasing /ˈɪ.kəˌtʰeɪs.ɪŋ/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 99.04225000000001
+        },
+        {
+          "sequence": "ɚ k #",
+          "generated": {
+            "roots": 114,
+            "examples": [
+              "4000081 pinetazark /ˈpʰaɪnˌtʰæ.zɚk/",
+              "4000329 pelvarks /ˈpʰɛl.vɚks/",
+              "4000337 morgark /ˈmɔr.gɚk/"
+            ]
+          },
+          "dictionary": {
+            "roots": 1,
+            "examples": [
+              "bulwark"
+            ]
+          },
+          "ratio": 79.58131666666667
+        },
+        {
+          "sequence": "ɚ l #",
+          "generated": {
+            "roots": 34,
+            "examples": [
+              "4000381 buncurels /ˈbʌŋ.ɚlz/",
+              "4000608 guilarhrels /gɪˈlɑr.hɚlz/",
+              "4001091 bestirrls /ˈbɛ.stɚlz/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 71.93595
+        },
+        {
+          "sequence": "ˈɛ h",
+          "generated": {
+            "roots": 32,
+            "examples": [
+              "4000200 comeninehant /kʰəʊˈmɛŋ.əˌnɛ.hənt/",
+              "4000632 ocovehince /ˌɑ.kʰəʊˈvɛ.həns/",
+              "4001158 kaherable /ˈkʰɛˌhi:r.ə.bəl/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 67.76575
+        },
+        {
+          "sequence": "ˈɪ h",
+          "generated": {
+            "roots": 30,
+            "examples": [
+              "4000020 geaherly /ˈgɪ.hɚ.li:/",
+              "4001204 behaded /ˈbɪ.həd.ɪd/",
+              "4001498 indehended /ˌɪnˈdɪˌhɛnd.ɪd/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 63.59555000000001
+        },
+        {
+          "sequence": "h ə n",
+          "generated": {
+            "roots": 28,
+            "examples": [
+              "4000200 comeninehant /kʰəʊˈmɛŋ.əˌnɛ.hənt/",
+              "4000353 liehans /ˈlaɪ.hənz/",
+              "4001272 contowhen /kʰənˈtʰu.hən/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 59.42535000000001
+        },
+        {
+          "sequence": "p r ˈʌ",
+          "generated": {
+            "roots": 28,
+            "examples": [
+              "4000133 pruperfoda /ˈprʌ.pʰɚˌfɔ.də/",
+              "4000596 pronilared /ˈpʰrʌˌnaɪ.lɚd/",
+              "4001380 prup /pʰrʌp/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 59.42535000000001
+        },
+        {
+          "sequence": "ɚ dʒ #",
+          "generated": {
+            "roots": 28,
+            "examples": [
+              "4000032 boftarge /ˈbɔf.tɚdʒ/",
+              "4000561 divorge /ˈdɪ.vɚdʒ/",
+              "4000835 eservadiberges /ˌɛ.sɚˈveɪ.dɪ.bɚdʒ.ɪz/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 59.42535000000001
+        },
+        {
+          "sequence": "ɚ l d",
+          "generated": {
+            "roots": 28,
+            "examples": [
+              "4002173 concurld /ˈkʰɑn.kʰɚld/",
+              "4003409 preserldly /ˈpʰri:.zɚld.li:/",
+              "4003906 resapturlds /rəˈzeɪp.tʃɚldz/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 59.42535000000001
+        },
+        {
+          "sequence": "ɚ v #",
+          "generated": {
+            "roots": 26,
+            "examples": [
+              "4002181 didirves /ˈdɪ.dɚvz/",
+              "4004409 etarved /ˈɛ.tʰɚvd/",
+              "4004521 clumutturved /kʰluˈmʌ.tʰɚvd/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 55.25515
+        },
+        {
+          "sequence": "ʒ m ə",
+          "generated": {
+            "roots": 24,
+            "examples": [
+              "4000107 minksosimis /mɪŋkˈsəʊʒ.məs/",
+              "4001116 altrosimalable /əlˈtʰrəʊʒ.məl.ə.bəl/",
+              "4003064 teenasima /tʰi:ˈneɪʒ.mə/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 51.08495
+        },
+        {
+          "sequence": "f ˈaɪ z",
+          "generated": {
+            "roots": 23,
+            "examples": [
+              "4000277 praphises /ˈpʰræˌfaɪz.ɪz/",
+              "4001411 unfonfizal /ˌʌnˌfɔnˈfaɪz.əl/",
+              "4003248 maphise /ˈmæˌfaɪz/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 48.99985
+        },
+        {
+          "sequence": "ˈɚ h",
+          "generated": {
+            "roots": 23,
+            "examples": [
+              "4000471 irhal /ˈɚ.həl/",
+              "4001324 herhowing /ˈɚˌhaʊ.ɪŋ/",
+              "4001630 retherhate /ˌrɪˈθɚˌheɪt/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 48.99985
+        },
+        {
+          "sequence": "g z ə",
+          "generated": {
+            "roots": 22,
+            "examples": [
+              "4000376 dixubva /ˈdɪg.zəbˌvɑ/",
+              "4000567 madvexas /mədˈvɛg.zəz/",
+              "4001519 igzandermef /ˌɪg.zənˈdɚ.mɪf/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 46.91475
+        },
+        {
+          "sequence": "i: l d",
+          "generated": {
+            "roots": 22,
+            "examples": [
+              "4001605 firealded /ˈfaɪ.ri:ld.ɪd/",
+              "4002929 betidstealded /ˈbeɪˌtaɪd.sti:ld.əd/",
+              "4003292 elabequilder /ɪˈleɪ.bə.kʰi:ld.ɚ/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 46.91475
+        },
+        {
+          "sequence": "d s ə",
+          "generated": {
+            "roots": 21,
+            "examples": [
+              "4000202 rendsisly /ˈrɛnd.səs.li:/",
+              "4000562 coundsanted /ˈkʰaʊnd.sənt.əd/",
+              "4000872 vendsamict /ˈvɛnd.sə.mɪkt/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 44.82965
+        },
+        {
+          "sequence": "v ɚ d",
+          "generated": {
+            "roots": 21,
+            "examples": [
+              "4000799 repenchievird /rəˈpʰɛn.tʃi:.vɚd/",
+              "4001755 stavarding /ˈstæ.vɚd.ɪŋ/",
+              "4002675 abovards /əˈbɑ.vɚdz/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 44.82965
+        },
+        {
+          "sequence": "ŋ ə n",
+          "generated": {
+            "roots": 21,
+            "examples": [
+              "4000200 comeninehant /kʰəʊˈmɛŋ.əˌnɛ.hənt/",
+              "4000826 nagniant /ˈnæŋ.ənt/",
+              "4002204 sangun /ˈsæŋ.ən/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 44.82965
+        },
+        {
+          "sequence": "ʒ m",
+          "generated": {
+            "roots": 62,
+            "examples": [
+              "4000107 minksosimis /mɪŋkˈsəʊʒ.məs/",
+              "4000964 zusimel /ˈzuʒ.mɛl/",
+              "4001116 altrosimalable /əlˈtʰrəʊʒ.məl.ə.bəl/"
+            ]
+          },
+          "dictionary": {
+            "roots": 1,
+            "examples": [
+              "cashmere"
+            ]
+          },
+          "ratio": 43.43958333333334
+        },
+        {
+          "sequence": "# ˈæ tʃ",
+          "generated": {
+            "roots": 20,
+            "examples": [
+              "4000249 atchoying /ˈæ.tʃɔɪ.ɪŋ/",
+              "4005215 atures /ˈæ.tʃɚz/",
+              "4005901 atures /ˈæ.tʃɚz/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 42.744550000000004
+        },
+        {
+          "sequence": "ŋ ə l",
+          "generated": {
+            "roots": 20,
+            "examples": [
+              "4000451 grangle /ˈgræŋ.əl/",
+              "4001095 vinghalynts /ˈvɪŋ.ə.lɪnts/",
+              "4001124 cadinghald /kʰəˈdɪŋ.əld/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 42.744550000000004
+        },
+        {
+          "sequence": "ˈu ʒ w",
+          "generated": {
+            "roots": 20,
+            "examples": [
+              "4000326 cooswatter /ˈkʰuʒˌwɑt.ɚ/",
+              "4001298 sousuas /ˈsuʒ.wəz/",
+              "4001571 twosuenting /ˌtʰuʒˈwɛnt.ɪŋ/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 42.744550000000004
+        },
+        {
+          "sequence": "ɪ r #",
+          "generated": {
+            "roots": 58,
+            "examples": [
+              "4000675 carklere /ˈkʰɑr.klɪr/",
+              "4000735 tintenpencere /tʰɪnˈtʰɛn.pʰən.sɪr/",
+              "4000881 unsarpsere /ˌʌnˈsɑrp.sər/"
+            ]
+          },
+          "dictionary": {
+            "roots": 1,
+            "examples": [
+              "cashmere"
+            ]
+          },
+          "ratio": 40.65945000000001
+        },
+        {
+          "sequence": "# ˈeɪ ʃ",
+          "generated": {
+            "roots": 19,
+            "examples": [
+              "4003649 achine /ˈeɪˌʃi:n/",
+              "4003798 eighshobing /ˈeɪ.ʃəb.ɪŋ/",
+              "4006556 assode /ˈeɪˌʃəʊd/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 40.65945
+        },
+        {
+          "sequence": "s ɚ d",
+          "generated": {
+            "roots": 19,
+            "examples": [
+              "4000419 cocoviserdits /kʰəˈkʰɑ.və.sɚ.dəts/",
+              "4001346 imansard /ɪˈmæn.sɚd/",
+              "4001776 declalonsards /ˌdi:.kləˈləʊn.sɚdz/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 40.65945
+        }
+      ]
+    }
+  },
+  "head": {
+    "name": "head",
+    "rimes": {
+      "mono/stressed": {
+        "rimeTv": 0.16003742150387845,
+        "codaLenTv": 0.02008023757024716,
+        "dOpen": 0.0922686230248307,
+        "gOpen": 0.07582366589327146,
+        "dn": 3544,
+        "gn": 10775
+      },
+      "initial/stressed": {
+        "rimeTv": 0.09077078876804635,
+        "codaLenTv": 0.06283296012985845,
+        "dOpen": 0.602156376047161,
+        "gOpen": 0.6649893361770195,
+        "dn": 12892,
+        "gn": 30008
+      },
+      "initial/unstressed": {
+        "rimeTv": 0.08480216095842409,
+        "codaLenTv": 0.07974481149178896,
+        "dOpen": 0.7080407701019252,
+        "gOpen": 0.7808397526310079,
+        "dn": 4415,
+        "gn": 9217
+      },
+      "medial/stressed": {
+        "rimeTv": 0.06825233982478157,
+        "codaLenTv": 0.0459279577084901,
+        "dOpen": 0.7861083604470223,
+        "gOpen": 0.7441695276429502,
+        "dn": 7069,
+        "gn": 8447
+      },
+      "medial/unstressed": {
+        "rimeTv": 0.03289408770942317,
+        "codaLenTv": 0.025391443767967137,
+        "dOpen": 0.9241856769946658,
+        "gOpen": 0.8997240110395585,
+        "dn": 8811,
+        "gn": 9783
+      },
+      "final/stressed": {
+        "rimeTv": 0.15030076992877425,
+        "codaLenTv": 0.013092257339084812,
+        "dOpen": 0.12982852835877143,
+        "gOpen": 0.1244351520874081,
+        "dn": 5307,
+        "gn": 14827
+      },
+      "final/unstressed": {
+        "rimeTv": 0.09778919720195602,
+        "codaLenTv": 0.03167222040057928,
+        "dOpen": 0.3560833333333333,
+        "gOpen": 0.33498647430117223,
+        "dn": 12000,
+        "gn": 24398
+      }
+    },
+    "stress": {
+      "2": {
+        "tv": 0.025227108143304332,
+        "gEndStress": 0.19247242542546336,
+        "gClash": 0.28677557518098773,
+        "gn": 26383
+      },
+      "3": {
+        "tv": 0.05619279123015931,
+        "gEndStress": 0.04424677842399361,
+        "gClash": 0.13490705895769187,
+        "gn": 8769
+      },
+      "4": {
+        "tv": 0.03865672878588689,
+        "gEndStress": 0.010596026490066225,
+        "gClash": 0.09172185430463577,
+        "gn": 3020
+      },
+      "5": {
+        "tv": 0.07137042640697257,
+        "gEndStress": 0.008383233532934131,
+        "gClash": 0.10179640718562874,
+        "gn": 835
+      }
+    },
+    "unstressedReducedShare": 0.7811650306465736,
+    "novelPairs": {
+      "segmental": 0.00338,
+      "any": 0.0101
+    },
+    "novelSequences": {
+      "segmental": 0.26888,
+      "any": 0.3661
+    },
+    "repairs": {
+      "words": 20000,
+      "any": 524,
+      "rsnMono": 0,
+      "rsnPoly": 0,
+      "byRule": {
+        "alternateUnstressedRootNucleus": 153,
+        "clearBannedSecondaryStress": 131,
+        "repairFinalStressedNuclei": 80,
+        "repairClusters": 75,
+        "repairAffixBoundaryNucleus": 65,
+        "repairNucleusWordPositions": 11,
+        "readStressedOpening": 9,
+        "alternateMedialOnset": 7,
+        "repairNucleusRime": 5
+      }
+    },
+    "ranking": {
+      "totalRows": 3467,
+      "top25": [
+        {
+          "sequence": "h ɚ #",
+          "generated": {
+            "roots": 35,
+            "examples": [
+              "4000104 anher /ˈæ.hɚ/",
+              "4000143 weiwher /ˈwɪ.hɚ/",
+              "4000591 chehers /ˈkʰɪ.hɚz/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 74.02105
+        },
+        {
+          "sequence": "# ˈeɪ ʃ",
+          "generated": {
+            "roots": 32,
+            "examples": [
+              "4000975 eschise /ˌeɪˈʃaɪz/",
+              "4001324 eighsheing /ˈeɪˌʃi:.ɪŋ/",
+              "4002294 assiding /ˈeɪˌʃaɪd.ɪŋ/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 67.76575
+        },
+        {
+          "sequence": "h ə n",
+          "generated": {
+            "roots": 30,
+            "examples": [
+              "4000124 hensod /hənˈsɑd/",
+              "4000263 pharbeknehaning /ˌfɑr.bi:ˈnɛ.hən.ɪŋ/",
+              "4000541 hanjecten /hənˈdʒɛk.tʰən/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 63.59555000000001
+        },
+        {
+          "sequence": "# ˈɪ k",
+          "generated": {
+            "roots": 26,
+            "examples": [
+              "4001051 echives /ˈɪ.kʰɪvz/",
+              "4002235 ecclised /ˈɪ.kʰləst/",
+              "4002402 icallout /ˌɪ.kəˈlaʊt/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 55.25515
+        },
+        {
+          "sequence": "w ɚ #",
+          "generated": {
+            "roots": 78,
+            "examples": [
+              "4000437 unsinquors /ˌʌnˈsɪŋ.kʰwɚz/",
+              "4000788 feewer /ˈfi:.wɚ/",
+              "4001069 caltrisuers /kʰɔlˈtʰrɪʒ.wɚz/"
+            ]
+          },
+          "dictionary": {
+            "roots": 1,
+            "examples": [
+              "thundershower"
+            ]
+          },
+          "ratio": 54.560116666666666
+        },
+        {
+          "sequence": "p r ˈʌ",
+          "generated": {
+            "roots": 25,
+            "examples": [
+              "4000447 apprupsubon /əˈpʰrʌp.sə.bən/",
+              "4000507 prummic /ˈpʰrʌ.mɪk/",
+              "4000518 sprug /sprʌg/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 53.17005000000001
+        },
+        {
+          "sequence": "ˈeɪ ʃ ˈɪ",
+          "generated": {
+            "roots": 25,
+            "examples": [
+              "4000863 breaship /ˈbreɪˌʃɪp/",
+              "4002640 kaceouths /ˈkʰeɪˌʃɪθs/",
+              "4002995 disewaships /ˌdɪsˈjeɪˌʃɪps/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 53.17005000000001
+        },
+        {
+          "sequence": "ˈɛ h",
+          "generated": {
+            "roots": 24,
+            "examples": [
+              "4000263 pharbeknehaning /ˌfɑr.bi:ˈnɛ.hən.ɪŋ/",
+              "4000744 unaggoleham /ˌʌnˌæ.gəˈlɛ.həm/",
+              "4001972 mintenteheaf /ˌmɪn.tʰənˈtʰɛˌhi:f/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 51.08495
+        },
+        {
+          "sequence": "r ˈʌ l",
+          "generated": {
+            "roots": 23,
+            "examples": [
+              "4000457 rullpy /ˈrʌl.pi:/",
+              "4000618 grulsnol /ˈgrʌlˌsnɑl/",
+              "4001454 frulks /frʌlks/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 48.99985
+        },
+        {
+          "sequence": "# ɪ ʃ",
+          "generated": {
+            "roots": 21,
+            "examples": [
+              "4000928 issere /ɪˈʃɪr/",
+              "4001479 isselling /ɪˈʃɛl.ɪŋ/",
+              "4001712 issact /əˈʃækt/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 44.82965
+        },
+        {
+          "sequence": "ŋ k s",
+          "generated": {
+            "roots": 63,
+            "examples": [
+              "4000107 punccelbus /pʰəŋkˈsi:l.bəs/",
+              "4000487 cunkstudes /kʰəŋkˈstudz/",
+              "4001873 ankstipses /əŋkˈstɪps.əz/"
+            ]
+          },
+          "dictionary": {
+            "roots": 1,
+            "examples": [
+              "prankster"
+            ]
+          },
+          "ratio": 44.134616666666666
+        },
+        {
+          "sequence": "z ə s",
+          "generated": {
+            "roots": 20,
+            "examples": [
+              "4000635 guissses /ˈgɪ.zəs.əz/",
+              "4002379 luzzist /ˈlʌ.zəst/",
+              "4003504 bobosis /ˈbɑˌbɑ.zəs/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 42.744550000000004
+        },
+        {
+          "sequence": "ʃ ˈɪ k",
+          "generated": {
+            "roots": 19,
+            "examples": [
+              "4000351 honshicks /ˈhɑnˌʃɪks/",
+              "4004703 chicks /ʃɪks/",
+              "4004745 taceouked /ˈteɪˌʃɪkt/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 40.65945
+        },
+        {
+          "sequence": "# ˈæ tʃ",
+          "generated": {
+            "roots": 18,
+            "examples": [
+              "4001599 atchips /ˈæˌtʃɪps/",
+              "4006498 achedge /ˈæ.tʃədʒ/",
+              "4008635 acheters /ˈætʃ.tʰɚz/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 38.57435
+        },
+        {
+          "sequence": "d s ə",
+          "generated": {
+            "roots": 18,
+            "examples": [
+              "4000179 andsustly /ˈænd.səst.li:/",
+              "4001146 gandsuler /ˈgænd.səl.ɚ/",
+              "4002549 cardset /ˈkʰɑrd.sət/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 38.57435
+        },
+        {
+          "sequence": "b ˈæ m",
+          "generated": {
+            "roots": 17,
+            "examples": [
+              "4000496 bamplo /ˈbæm.pləʊ/",
+              "4001065 bamprew /ˈbæmˌpʰru/",
+              "4002344 bamacer /ˈbæˌmeɪs.ɚ/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 36.489250000000006
+        },
+        {
+          "sequence": "h i: #",
+          "generated": {
+            "roots": 17,
+            "examples": [
+              "4000710 trunhiest /ˈtʰrʌn.hi:.ɪst/",
+              "4004170 guenohe /ˈgɛ.nə.hi:/",
+              "4004292 eighterhiing /ˈeɪ.tʰɚ.hi:.ɪŋ/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 36.489250000000006
+        },
+        {
+          "sequence": "k w ˈu",
+          "generated": {
+            "roots": 17,
+            "examples": [
+              "4000307 larikewopive /ˌlɛ.ri:ˈkʰwu.pɪv/",
+              "4002651 crudble /ˈkʰwud.bəl/",
+              "4002814 crupedietal /ˌkʰwu.pi:ˈdi:.təl/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 36.489250000000006
+        },
+        {
+          "sequence": "ˈɪ h",
+          "generated": {
+            "roots": 17,
+            "examples": [
+              "4000143 weiwher /ˈwɪ.hɚ/",
+              "4000591 chehers /ˈkʰɪ.hɚz/",
+              "4002855 preheards /ˈpʰrɪ.hɚdz/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 36.489250000000006
+        },
+        {
+          "sequence": "ɚ b ə",
+          "generated": {
+            "roots": 16,
+            "examples": [
+              "4001000 aderbon /ˈæ.dɚ.bən/",
+              "4005684 spanorble /ˈspæ.nɚ.bəl/",
+              "4006144 pegurbancer /ˈpɛ.gɚ.bəns.ɚ/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 34.40415
+        },
+        {
+          "sequence": "f ˈaɪ k",
+          "generated": {
+            "roots": 15,
+            "examples": [
+              "4002859 phychem /ˈfaɪ.kəm/",
+              "4003524 aphike /ˈæˌfaɪk/",
+              "4003877 guffiking /ˈgʌˌfaɪk.ɪŋ/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 32.319050000000004
+        },
+        {
+          "sequence": "l ɪ v",
+          "generated": {
+            "roots": 15,
+            "examples": [
+              "4001181 graqualive /ˈgræ.kʰwə.lɪv/",
+              "4001895 rallives /ˈræ.lɪvz/",
+              "4006413 mophanalive /məˈfæ.nə.lɪv/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 32.319050000000004
+        },
+        {
+          "sequence": "t w ə",
+          "generated": {
+            "roots": 15,
+            "examples": [
+              "4001665 consenpertup /kʰənˈsɛn.pʰɚ.tʰwəp/",
+              "4003686 routuouser /ˈraʊ.twəs.ɚ/",
+              "4006292 matewum /ˈmæ.twəm/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 32.319050000000004
+        },
+        {
+          "sequence": "v ɚ d",
+          "generated": {
+            "roots": 15,
+            "examples": [
+              "4000316 inverdmidgen /ˌɪn.vɚdˈmɪ.dʒɪn/",
+              "4001038 joverdoir /ˈhəʊ.vɚˌdɔɪr/",
+              "4001416 teverding /ˈtʰɛ.vɚd.ɪŋ/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 32.319050000000004
+        },
+        {
+          "sequence": "w ˈɛ k",
+          "generated": {
+            "roots": 15,
+            "examples": [
+              "4000695 wheckties /ˈwɛk.tʰi:z/",
+              "4004234 whectorcan /ˌwɛk.tʰɚˈkʰɑn/",
+              "4004597 tweckons /ˈtʰwɛ.kənz/"
+            ]
+          },
+          "dictionary": {
+            "roots": 0,
+            "examples": []
+          },
+          "ratio": 32.319050000000004
+        }
+      ]
+    }
+  }
+}

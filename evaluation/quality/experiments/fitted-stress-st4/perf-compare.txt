@@ -1,0 +1,13 @@
+round  order      base w/s   head w/s   head/base time
+    1  base-head      2111       2376   0.889
+    2  head-base      1993       2186   0.911
+    3  base-head      2120       2448   0.866
+    4  head-base      2152       2353   0.915
+    5  base-head      2077       2361   0.880
+    6  head-base      2072       2298   0.901
+    7  base-head      2009       2292   0.877
+    8  head-base      2060       2430   0.848
+    9  base-head      2033       2321   0.876
+   10  head-base      2102       2399   0.876
+
+median head/base time 0.878 (-12.2%), range 0.848-0.915; limit +5% -> pass

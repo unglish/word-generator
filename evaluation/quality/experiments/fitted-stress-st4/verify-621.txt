@@ -1,0 +1,2 @@
+Checked final/mono closed syllables before repairs (20k words 3,000,000..3,019,999): 15671
+Vowel-blind fallback (#621) hits at engine draw: 0
