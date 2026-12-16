@@ -131,7 +131,9 @@ describe("monosyllable vowel spelling distribution (#450)", () => {
     expect(share("ɛ", "ea")).toBeLessThan(0.20);
     expect(share("ʊ", "oo")).toBeGreaterThan(0.45);
     expect(share("ʊ", "oo")).toBeLessThan(0.80);
-    expect(share("ɔ", "aw")).toBeGreaterThan(0.05);
+    // Distinct mono:P engine tables shift /ɔ/ toward /r/ and /l/ codas where "aw" is unlicensed,
+    // so the legacy writer's "aw" floor is 0.03 instead of 0.05.
+    expect(share("ɔ", "aw")).toBeGreaterThan(0.03);
     expect(share("ɔ", "aw")).toBeLessThan(0.40);
     // #455: the uninflected CMU comparator has 18.8% oa among /əʊ/ forms
     // and 11.2% au among /ɔ/ forms. Count the surviving digraphs.

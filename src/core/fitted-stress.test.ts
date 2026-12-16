@@ -492,4 +492,37 @@ describe("planned root stress (#640 ST3)", () => {
     expect(drawn.P).toBeGreaterThan(10);
     expect(drawn.U).toBeGreaterThan(10);
   });
+
+  it("honors a custom table that zeroes a vowel in one closure without double-counting stress", () => {
+    const others = Object.keys(table.nuclei.initial).filter(nucleus => nucleus !== "ɪ");
+    const closedOnlyI: FittedStressTable = {
+      ...handMade,
+      nuclei: {
+        ...handMade.nuclei,
+        initial: {
+          "ɪ": { open: [0, 0, 1], closed: [others.length, 0, 0] },
+          ...Object.fromEntries(others.map(nucleus => [nucleus, { open: [1, 0, 0], closed: [0, 0, 1] }])),
+        },
+      },
+    };
+    const planned = createGenerator(withTable(closedOnlyI));
+    const counts = { openP: 0, openPI: 0, closedP: 0, closedPI: 0 };
+    for (const seed of SEEDS) {
+      const { trace } = planned.generateWord({ seed, syllableCount: 2, morphology: false, trace: true });
+      if (trace!.fittedStress!.pattern[0] !== "P") continue;
+      const closed = trace!.syllablePlans![0].codaLength > 0;
+      const first = trace!.stages.find(stage => stage.name === "engineDraws")!.after[0].nucleus.join(" ");
+      if (closed) {
+        counts.closedP++;
+        if (first === "ɪ") counts.closedPI++;
+      } else {
+        counts.openP++;
+        if (first === "ɪ") counts.openPI++;
+      }
+    }
+    expect(counts.openP).toBeGreaterThan(15);
+    expect(counts.openPI).toBe(0);
+    expect(counts.closedP).toBeGreaterThan(15);
+    expect(counts.closedPI).toBe(counts.closedP);
+  });
 });

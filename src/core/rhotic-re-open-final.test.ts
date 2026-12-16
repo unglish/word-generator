@@ -48,7 +48,7 @@ describe("/ɚ/ re only in an open final syllable (#471)", () => {
     let closedFinal = 0;
     let openWordFinalRe = 0;
     let openBeforeSuffixRe = 0;
-    for (const word of generateWords(5_000, { seed: 471, trace: true })) {
+    for (const word of generateWords(10_000, { seed: 471, trace: true })) {
       for (const { nucleus, codaLength } of nucleusSlots(word, "ɚ")) {
         const where = `${word.written.clean}: ${nucleus.selected} + ${codaLength} coda`;
         const position = nucleus.selection?.syllablePosition;

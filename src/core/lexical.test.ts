@@ -147,7 +147,7 @@ describe("lexical composition before surface realization", () => {
     const generator = lexicalGenerator({ suffix: "tion", vowels: ["ʌ", "ə"], base: legacyEnglishConfig });
     let repairedDoublingRolls = 0;
     let unstressedDoublingSkips = 0;
-    for (let seed = 0; seed < 300; seed++) {
+    for (let seed = 0; seed < 1_500; seed++) {
       const word = generator.generateWord({ seed, syllableCount: 2, morphology: true, trace: true });
       const stages = word.trace!.stages;
       const rootStress = stages.find(entry => entry.name === "applyStress")!.after.map(syllable => syllable.stress);

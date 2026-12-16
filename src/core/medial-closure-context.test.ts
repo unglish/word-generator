@@ -24,6 +24,12 @@ const ruleStressedEnglish = { ...legacyEnglishConfig, pronunciation: { ...legacy
 // A /k/ before a root-final /i:/ written y is rare in English roots. The legacy-weighted
 // engine reads phoneme weights, so weighting those sounds up makes the shape common.
 const nucleusFactors: Record<string, number> = { "i:": 30, "ɪ": 10 };
+const dʒBoost = withPhonemeWeights({ ...legacyEnglishConfig, rootEngine: "legacy-weighted" }, phoneme =>
+  phoneme.sound === "dʒ" ? { ...phoneme, onset: phoneme.onset! * 20 } : phoneme);
+const ruleStressedDʒ = withPhonemeWeights({
+  ...ruleStressedEnglish, rootEngine: "legacy-weighted",
+}, phoneme => phoneme.sound === "dʒ" ? { ...phoneme, onset: phoneme.onset! * 20 } : phoneme);
+
 const kBeforeFinalI = withPhonemeWeights({ ...legacyEnglishConfig, rootEngine: "legacy-weighted" }, phoneme =>
   phoneme.sound === "k" ? { ...phoneme, onset: phoneme.onset! * 100 }
     : phoneme.sound in nucleusFactors ? { ...phoneme, nucleus: phoneme.nucleus! * nucleusFactors[phoneme.sound] } : phoneme);
@@ -50,10 +56,10 @@ function closureEdit(word: Word) {
   return word.trace!.graphemeSelections.find(choice => choice.letterRespelled?.rule === closureRule);
 }
 
-function withNucleusSpelling(sound: string, from: string, to: string): LanguageConfig {
-  const graphemes = legacyEnglishConfig.graphemes.map(grapheme => grapheme.phoneme === sound && grapheme.form === from
+function withNucleusSpelling(sound: string, from: string, to: string, base: LanguageConfig = legacyEnglishConfig): LanguageConfig {
+  const graphemes = base.graphemes.map(grapheme => grapheme.phoneme === sound && grapheme.form === from
     ? { ...grapheme, form: to } : grapheme);
-  return { ...legacyEnglishConfig, graphemes, graphemeMaps: buildGraphemeMaps(graphemes).graphemeMaps };
+  return { ...base, graphemes, graphemeMaps: buildGraphemeMaps(graphemes).graphemeMaps };
 }
 
 describe("English vowel cues for medial closure spellings", () => {
@@ -141,35 +147,36 @@ describe("English vowel cues for medial closure spellings", () => {
   });
 
   it("distinguishes ea from e before deciding whether to write dg", () => {
-    const extended = profile("dʒ", { beforeVowelLetters: ["e", "eo", "ea"] });
+    const extended = profile("dʒ", { beforeVowelLetters: ["e", "eo", "ea"] }, dʒBoost);
     const example = findExample(word => {
       const choice = closureEdit(word);
       return !!choice && word.trace!.graphemeSelections[choice.index + 1]?.selected === "ea" &&
         word.written.clean.includes("dgea");
-    }, { generator: extended, options, property: "dg licensed before an ea nucleus", firstSeed: 12_486, limit: 60_000 });
+    }, { generator: extended, options, property: "dg licensed before an ea nucleus", firstSeed: 2_900, limit: 20_000 });
     const choice = closureEdit(example.word)!;
-    const guarded = profile("dʒ").generateWord(example.options);
+    const guarded = profile("dʒ", {}, dʒBoost).generateWord(example.options);
     expect(guarded.trace!.graphemeSelections[choice.index + 1].selected).toBe("ea");
     expect(guarded.trace!.graphemeSelections[choice.index].letterRespelled).toBeUndefined();
     expect(guarded.pronunciation).toBe(example.word.pronunciation);
   });
 
   it("keeps dg before the e in a rhotic er nucleus", () => {
+    const base = profile("dʒ", {}, dʒBoost);
     const example = findExample(word => {
       const choice = closureEdit(word);
       return !!choice && word.trace!.graphemeSelections[choice.index + 1]?.selected === "er" &&
         word.written.clean.includes("dger");
-    }, { generator: profile("dʒ"), options, property: "a dg followed by vowel-owned er", firstSeed: 20_255, limit: 5_000 });
+    }, { generator: base, options, property: "a dg followed by vowel-owned er", firstSeed: 600, limit: 5_000 });
     const choice = closureEdit(example.word)!;
     expect(example.word.trace!.orthography!.chars.filter(c => c.graphemeSelectionIndex === choice.index + 1)
       .map(c => c.char).join("")).toBe("er");
   });
 
   it("can write dg before a profile's lax vowel spelled eo", () => {
-    const base = withNucleusSpelling("ɛ", "ea", "eo");
+    const base = withNucleusSpelling("ɛ", "ea", "eo", dʒBoost);
     const example = findExample(word => !!closureEdit(word) && word.written.clean.includes("dgeo"), {
       generator: profile("dʒ", {}, base), options, property: "an eo vowel group after medial dg",
-      firstSeed: 12_486, limit: 60_000,
+      firstSeed: 2_900, limit: 20_000,
     });
     const choice = closureEdit(example.word)!;
     const restricted = profile("dʒ", { beforeVowelLetters: ["e"] }, base).generateWord(example.options);
@@ -179,13 +186,14 @@ describe("English vowel cues for medial closure spellings", () => {
   });
 
   it("keeps the audible root-final e out of a dge spelling, including before suffixes", () => {
-    const permissive = profile("dʒ", { requireFollowingConsonant: false }, ruleStressedEnglish);
+    const base = withNucleusSpelling("ə", "a", "e", ruleStressedDʒ);
+    const permissive = profile("dʒ", { requireFollowingConsonant: false }, base);
     const example = findExample(word => !!closureEdit(word) && word.trace!.baseSpelling!.surface.endsWith("dge") &&
       word.trace!.morphology?.realization?.emittedParts?.some(part => part.role === "suffix" && !!part.text) === true,
-    { generator: permissive, options: { morphology: true },
-      property: "a suffix attached after an open root ending in written e after dg", firstSeed: 1_921_345_895, limit: 3_000 });
+    { generator: permissive, options: { ...options, morphology: true },
+      property: "a suffix attached after an open root ending in written e after dg", firstSeed: 0, limit: 3_000 });
     const choice = closureEdit(example.word)!;
-    const guarded = profile("dʒ", {}, ruleStressedEnglish).generateWord(example.options);
+    const guarded = profile("dʒ", {}, base).generateWord(example.options);
     expect(example.word.trace!.orthography!.chars.at(-1)?.graphemeSelectionIndex).toBe(choice.index + 1);
     expect(guarded.trace!.graphemeSelections[choice.index].letterRespelled).toBeUndefined();
     expect(guarded.pronunciation).toBe(example.word.pronunciation);

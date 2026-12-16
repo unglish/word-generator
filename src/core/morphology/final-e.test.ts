@@ -64,7 +64,7 @@ describe("final e at the root-suffix boundary", () => {
         && candidate.lexical?.root.at(-1)?.onset.length === onsetLength;
     }, {
       property: `a final /ɚ/ spelled ure with an onset of length ${onsetLength}`,
-      limit: 6_000,
+      limit: 12_000,
       generator,
       options: { syllableCount: 2 },
     });

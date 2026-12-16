@@ -1,12 +1,31 @@
 import { expect, it } from "vitest";
-import { createGenerator, englishConfig, generateWord } from "../index.js";
+import { createGenerator, englishConfig } from "../index.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 import { matchesEnding } from "./selected-ending.js";
 import { findExample, searchSeeds } from "../test-support/find-example.js";
+import { ruleStress } from "../test-support/rule-stress.js";
 import type { Word, WordGenerationOptions } from "../types.js";
 
+const otRuleStress = ruleStress({
+  type: "ot",
+  otConfig: {
+    constraints: [
+      { name: "WSP", weight: 3 },
+      { name: "ALIGN-LEFT", weight: 6.5 },
+      { name: "ALIGN-RIGHT", weight: 1 },
+      { name: "NONFINALITY", weight: 12, nucleusWeightAdjustments: { "ɚ": 5.5 } },
+      { name: "NONINITIAL", weight: 8.5 },
+    ],
+    noise: 4,
+  },
+});
+// ST4 stress-keyed tables reduce respellUnstressedEnding to 3 in 100k default words (#640 ST4;
+// deletion is tracked in ST5). Run the respelling contract under rule-based stress.
 const { unstressedRootRespelling: rule, ...pronunciation } = englishConfig.pronunciation;
-const control = createGenerator({ ...englishConfig, pronunciation });
+const ruledEnglish = { ...englishConfig, pronunciation: { ...englishConfig.pronunciation, stress: otRuleStress } };
+const control = createGenerator({ ...englishConfig, pronunciation: { ...pronunciation, stress: otRuleStress } });
+const reading = createGenerator(ruledEnglish);
+const generateWord = reading.generateWord;
 
 const respellable = (word: Word) => matchesEnding(word.lexical!.root, rule!)
   && rule!.spellings.some(end => word.written.clean.endsWith(end))
@@ -18,8 +37,8 @@ function withTwoSyllableBand(band: [number, number, number, number]) {
   const syllableStructure = { ...englishConfig.syllableStructure,
     letterLengthTargets: { ...englishConfig.syllableStructure.letterLengthTargets, 2: band } };
   return [
-    createGenerator({ ...englishConfig, syllableStructure, pronunciation }),
-    createGenerator({ ...englishConfig, syllableStructure }),
+    createGenerator({ ...ruledEnglish, syllableStructure, pronunciation: { ...pronunciation, stress: otRuleStress } }),
+    createGenerator({ ...ruledEnglish, syllableStructure }),
   ] as const;
 }
 

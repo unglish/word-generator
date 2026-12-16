@@ -116,7 +116,7 @@ describe("medial root onsets after /ŋk/", () => {
       ] },
     }) } });
     const counts = new Map<string, number>();
-    for (let seed = 837040000; seed < 837045000; seed++) {
+    for (let seed = 837040000; seed < 837060000; seed++) {
       const root = ruleStressed.generateWord({ seed }).lexical!.root;
       for (let i = 1; i < root.length; i++) {
         const left = root[i - 1].coda;

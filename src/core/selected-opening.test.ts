@@ -7,19 +7,34 @@ import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 
 const { stressedRootOpening, ...pronunciation } = englishConfig.pronunciation;
 const control = createGenerator({ ...englishConfig, pronunciation });
+const otRuleStress = ruleStress({
+  type: "ot",
+  otConfig: {
+    constraints: [
+      { name: "WSP", weight: 3 },
+      { name: "ALIGN-LEFT", weight: 6.5 },
+      { name: "ALIGN-RIGHT", weight: 1 },
+      { name: "NONFINALITY", weight: 12, nucleusWeightAdjustments: { "ɚ": 5.5 } },
+      { name: "NONINITIAL", weight: 8.5 },
+    ],
+    noise: 4,
+  },
+});
+const ruledOpeningControl = createGenerator({ ...englishConfig, pronunciation: { ...pronunciation, stress: otRuleStress } });
+const ruledOpening = createGenerator({ ...englishConfig, pronunciation: { ...englishConfig.pronunciation, stress: otRuleStress } });
 const opened = (word: Word) => word.trace!.repairs.some(repair => repair.rule === "readStressedOpening");
-const findOpening = (property: string, situation: (word: Word) => boolean) =>
-  findExample(word => opened(word) && situation(word), { property, firstSeed: 918000000, limit: 20000 });
+const findOpening = (property: string, situation: (word: Word) => boolean, generator: WordSource = { generateWord }) =>
+  findExample(word => opened(word) && situation(word), { property, firstSeed: 918000000, limit: 20000, generator });
 const closedFirst = (word: Word) => word.syllables[0].coda.length > 0;
 
 it.each([
-  ["an open first syllable", (word: Word) => !closedFirst(word) && !word.syllables[1].stress],
-  ["a secondary second syllable", (word: Word) => word.syllables[1].stress === "ˌ"],
-  ["a closed first syllable", closedFirst],
-  ["an earlier repair", (word: Word) => word.trace!.repairs.some(repair => repair.rule !== "readStressedOpening")],
-] as const)("replays only the winning opening after %s", (property, situation) => {
-  const { seed, word: after } = findOpening(`an opening after ${property}`, situation);
-  const before = control.generateWord({ seed, trace: true });
+  ["an open first syllable", { baseline: control, reading: { generateWord } }, (word: Word) => !closedFirst(word) && !word.syllables[1].stress],
+  ["a secondary second syllable", { baseline: control, reading: { generateWord } }, (word: Word) => word.syllables[1].stress === "ˌ"],
+  ["a closed first syllable", { baseline: control, reading: { generateWord } }, closedFirst],
+  ["an earlier repair", { baseline: ruledOpeningControl, reading: ruledOpening }, (word: Word) => word.trace!.repairs.some(repair => repair.rule !== "readStressedOpening")],
+] as const)("replays only the winning opening after %s", (property, { baseline, reading }, situation) => {
+  const { seed, word: after } = findOpening(`an opening after ${property}`, situation, reading);
+  const before = baseline.generateWord({ seed, trace: true });
   expect(before.pronunciation).toMatch(/^ˈɪ/);
   expect(after.pronunciation).toBe(before.pronunciation.replace(/^ˈɪ/, "ˈɛ"));
   expect(after.written).toEqual(before.written);
@@ -31,13 +46,13 @@ it.each([
   verifyBaseSpellingEvidence(after.trace!.baseSpelling!, englishConfig);
   const plain = { ...after };
   delete plain.trace;
-  expect(plain).toEqual(generateWord({ seed }));
+  expect(plain).toEqual(reading.generateWord({ seed }));
 });
 
 it.each([
-  918001276, // spelling changes
-  918010344, // prefixed
-  918000494, // suffixed
+  918008458, // spelling changes
+  918001583, // prefixed
+  918002908, // suffixed
 ])("keeps the complete trace at %i", seed => {
   expect(generateWord({ seed, trace: true })).toEqual(control.generateWord({ seed, trace: true }));
 });
@@ -60,7 +75,7 @@ it("keeps the complete trace of every fallback root", () => {
   const fallbackControl = createGenerator({ ...englishConfig, syllableStructure, pronunciation });
   const fallbackEnglish = createGenerator({ ...englishConfig, syllableStructure });
   let fallbacks = 0;
-  for (let seed = 0; seed < 4_000; seed++) {
+  for (let seed = 0; seed < 8_000; seed++) {
     const options = { seed, syllableCount: 2, morphology: false, trace: true };
     const word = fallbackControl.generateWord(options);
     if (!ikOpening(word) || !word.written.clean.startsWith("e") || !primaryFirst(word)) continue;
@@ -72,6 +87,7 @@ it("keeps the complete trace of every fallback root", () => {
 });
 
 const english: readonly [WordSource, WordSource] = [control, { generateWord }];
+const ruledPair: readonly [WordSource, WordSource] = [ruledOpeningControl, ruledOpening];
 // A secondary first syllable is rare under fitted stress; stress on the second syllable makes it common.
 const finalStress = ruleStress({ type: "fixed", fixedPosition: 1 });
 const finalStressed: readonly [WordSource, WordSource] = [
@@ -87,7 +103,7 @@ it.each([
   ["a written i", english, (word: Word) => bareIk(word) && twoSyllables(word) && primaryFirst(word)
     && word.written.clean.startsWith("i")],
   ["a longer root", english, (word: Word) => bareIkE(word) && word.syllables.length > 2 && primaryFirst(word)],
-  ["an existing -ic replay", english,
+  ["an existing -ic replay", ruledPair,
     (word: Word) => word.trace!.repairs.some(repair => repair.rule === "readUnstressedEnding")],
 ] as const)("keeps the complete trace after %s", (property, [baseline, generator], situation) => {
   const { seed, word } = findExample(situation, {

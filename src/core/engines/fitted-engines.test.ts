@@ -1,15 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, createSeededRng, englishConfig } from "../../index.js";
+import { loadFittedStressTable } from "../fitted-stress-data.js";
+import { rootRules } from "../root-engine.js";
 import { JOINT_RIME_ONSET_ENGINE_ID } from "./joint-rime-onset.js";
+import { jointRimeOnsetConfigFromLanguage, rootPhonologyFromLanguage } from "./language-adapters.js";
 import {
   FITTED_CLASS_BACKOFF_ALPHA,
   pickNucleusRows,
+  pickNucleusRowsStress,
+  prepareRimes,
   SPARSE_CONTEXT_MIN,
 } from "./fitted-common.js";
 import { createClusterSampler } from "./fitted-sampling.js";
 import { phonemes } from "../../elements/phonemes.js";
 import {
+  FITTED_ENGINE_TABLES_VERSION,
   loadFittedEngineTables,
+  type FittedEngineTables,
+  type FittedPos,
+  type FittedStressLetter,
   type FittedWeightedOutcome,
 } from "./fitted-data.js";
 import { histogram } from "../../../evaluation/corpus/joint.js";
@@ -68,6 +77,41 @@ function offlineFitEstimateDistribution(context: string): Map<string, number> {
     FITTED_CLASS_BACKOFF_ALPHA,
   );
   const map = new Map<string, number>();
+  for (const outcome of model.vocabulary) {
+    const p = outcomeProbability(model, "nucleusOnset", context, outcome);
+    if (p > 0) map.set(outcome, p);
+  }
+  return map;
+}
+
+function stressOnsetHistogram(tables: FittedEngineTables, pos: FittedPos, stress: FittedStressLetter) {
+  const table = histogram();
+  const prefix = `${pos}:${stress}|`;
+  for (const [context, rows] of Object.entries(tables.nucleusByOnsetStress)) {
+    if (!context.startsWith(prefix)) continue;
+    const renamed = `${pos}|${context.slice(prefix.length)}`;
+    for (const row of rows) {
+      const key = `${renamed} ${row.outcome}`;
+      table.counts[key] = (table.counts[key] ?? 0) + row.weight;
+      table.total += row.weight;
+    }
+  }
+  return table;
+}
+
+function offlineStressFitDistribution(
+  tables: FittedEngineTables,
+  pos: FittedPos,
+  stress: FittedStressLetter,
+  onsetLast: string,
+): Map<string, number> {
+  const model = estimateClassBackoff(
+    stressOnsetHistogram(tables, pos, stress),
+    "nucleusOnset",
+    FITTED_CLASS_BACKOFF_ALPHA,
+  );
+  const map = new Map<string, number>();
+  const context = `${pos}|${onsetLast}`;
   for (const outcome of model.vocabulary) {
     const p = outcomeProbability(model, "nucleusOnset", context, outcome);
     if (p > 0) map.set(outcome, p);
@@ -179,18 +223,18 @@ describe("fitted English engine honours variety cluster constraints", () => {
 });
 
 describe("fitted morphology vs bare-root coda bans", () => {
-  it("fitted seed 1726: plural after root /g/ realizes word-final /gz/", () => {
+  it("fitted seed 374: plural after root /g/ realizes word-final /gz/", () => {
     const { generateWord } = createGenerator({
       ...englishConfig,
       rootEngine: JOINT_RIME_ONSET_ENGINE_ID,
     });
     const word = generateWord({
-      seed: 1726,
+      seed: 374,
       morphology: true,
       trace: true,
     });
-    expect(word.written.clean).toBe("spigs");
-    expect(word.pronunciation).toBe("spɪgz");
+    expect(word.written.clean).toBe("blugs");
+    expect(word.pronunciation).toBe("blʌgz");
     expect(word.trace?.morphology?.suffix).toBe("s");
     const draws = word.trace!.stages!.find((s) => s.name === "engineDraws")!.after;
     expect(draws[0]?.coda).toEqual(["g"]);
@@ -268,8 +312,8 @@ describe("X4 sparse nucleus|onset backoff", () => {
     expect(runtime.size).toBeGreaterThan(0);
     expect(maxAbsError(runtime, offline)).toBeLessThan(X4_MAX_ABS_ERROR);
     const pSchwa = runtime.get("ə") ?? 0;
-    expect(pSchwa).toBeGreaterThan(0.11);
-    expect(pSchwa).toBeLessThan(0.12);
+    expect(pSchwa).toBeGreaterThan(0.09);
+    expect(pSchwa).toBeLessThan(0.11);
     for (const p of runtime.values()) expect(Number.isFinite(p)).toBe(true);
   });
 
@@ -368,5 +412,116 @@ describe("D3 onset redraw rime legality", () => {
         generateWord({ morphology: true, rand, trace: true });
       }
     }).not.toThrow();
+  });
+});
+
+describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
+  it("ships e2-engine-tables-v2 with distinct monosyllable weights, zero mono schwa, and stress coverage", () => {
+    const tables = loadFittedEngineTables();
+    const stressTable = loadFittedStressTable();
+    expect(tables.version).toBe(FITTED_ENGINE_TABLES_VERSION);
+    expect(tables.source.weighting).toBe("distinct");
+    expect(tables.source.monoExcludedUnstressed).toBeGreaterThan(0);
+    expect(Object.keys(tables.rimeByPosStress).sort()).toEqual([
+      "final:P", "final:S", "final:U",
+      "init:P", "init:S", "init:U",
+      "medial:P", "medial:S", "medial:U",
+      "mono:P",
+    ]);
+    for (const rows of [tables.rimeByPos.mono, tables.rimeByPosStress["mono:P"]]) {
+      expect(rows.some(row => row.outcome === "ə" || row.outcome.startsWith("ə "))).toBe(false);
+    }
+
+    const posMap = [
+      ["initial", "init"],
+      ["medial", "medial"],
+      ["final", "final"],
+    ] as const;
+    for (const [stressPos, enginePos] of posMap) {
+      for (const [vowel, counts] of Object.entries(stressTable.nuclei[stressPos])) {
+        const totals = [0, 1, 2].map(level => (counts.open?.[level] ?? 0) + (counts.closed?.[level] ?? 0));
+        for (const [level, letter] of (["P", "S", "U"] as const).entries()) {
+          if (totals[level] === 0) continue;
+          const prefix = `${enginePos}:${letter}|`;
+          const hasVowel = Object.entries(tables.nucleusByOnsetStress)
+            .filter(([key]) => key.startsWith(prefix))
+            .some(([, rows]) => rows.some(row => row.outcome === vowel));
+          expect(hasVowel, `${enginePos}:${letter} should include /${vowel}/`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it.each([
+    ["init", "P", "s"],
+    ["init", "U", "ʒ"],
+    ["init", "U", "zzz"],
+    ["medial", "U", "t"],
+    ["final", "U", "k"],
+    ["mono", "P", "ʃ"],
+  ] as const)("matches fit-estimate.ts on stress-keyed %s:%s|%s within 1e-12", (pos, stress, onset) => {
+    const tables = loadFittedEngineTables();
+    const offline = offlineStressFitDistribution(tables, pos, stress, onset);
+    const runtime = normalize(pickNucleusRowsStress(tables, pos, stress, onset, englishClasses));
+    expect(offline.size).toBeGreaterThan(0);
+    expect(maxAbsError(runtime, offline)).toBeLessThan(X4_MAX_ABS_ERROR);
+    expect(totalVariation(runtime, offline)).toBeLessThan(X4_MAX_ABS_ERROR);
+  });
+
+  it("prefers non-empty fitted codas for the same vowel before vowel-blind audit codas (#621)", () => {
+    const tables = loadFittedEngineTables();
+    const rules = rootRules(
+      jointRimeOnsetConfigFromLanguage(englishConfig),
+      rootPhonologyFromLanguage(englishConfig),
+    );
+    const toyTables: FittedEngineTables = {
+      ...tables,
+      rimeByPos: { ...tables.rimeByPos, final: [{ outcome: "æ t", weight: 10 }, { outcome: "ɛ", weight: 5 }] },
+      rimeByPosStress: {
+        ...tables.rimeByPosStress,
+        "final:U": [{ outcome: "æ t", weight: 10 }, { outcome: "ɛ", weight: 5 }],
+      },
+    };
+    const rimes = prepareRimes(rules, { model: toyTables, rootFinalCodas: { t: 10, "s,t": 100 } }, "final", "U");
+    const rand = createSeededRng(1);
+    const ae = englishClasses.get("æ")!;
+    const eps = englishClasses.get("ɛ")!;
+    expect(rimes.draw([], [ae], 2, rand).map(p => p.sound)).toEqual(["t"]);
+    expect(rimes.draw([], [eps], 2, rand).map(p => p.sound)).toEqual(["s", "t"]);
+  });
+
+  it("emits zero unattested audit codas onto fitted final/mono vowels and zero repairStressedNuclei", () => {
+    const tables = loadFittedEngineTables();
+    const allowedByKey = new Map<string, Set<string>>();
+    for (const [key, rows] of Object.entries(tables.rimeByPosStress)) {
+      allowedByKey.set(key, new Set(rows.map(row => row.outcome)));
+    }
+    const { generateWord } = createGenerator(englishConfig);
+    let checkedCodas = 0;
+    let leakedAuditCodas = 0;
+    let stressedNucleusRepairs = 0;
+    for (let seed = 0; seed < 5_000; seed++) {
+      for (const word of [
+        generateWord({ seed, morphology: false, trace: true }),
+        generateWord({ seed, morphology: true, trace: true }),
+      ]) {
+        stressedNucleusRepairs += word.trace!.repairs.filter(r => r.rule === "repairStressedNuclei").length;
+      }
+      const bare = generateWord({ seed, morphology: false, trace: true });
+      const drawn = bare.trace!.stages.find(s => s.name === "engineDraws")!.after;
+      const last = drawn.at(-1)!;
+      if (last.coda.length > 0) {
+        checkedCodas++;
+        const pos = drawn.length === 1 ? "mono" : "final";
+        const stress = bare.trace!.fittedStress?.pattern.at(-1) ?? "P";
+        const outcome = `${last.nucleus[0]} ${last.coda.join(" ")}`;
+        const keySet = allowedByKey.get(`${pos}:${stress}`);
+        const posSet = new Set(tables.rimeByPos[pos].map(r => r.outcome));
+        if (!keySet?.has(outcome) && !posSet.has(outcome)) leakedAuditCodas++;
+      }
+    }
+    expect(checkedCodas).toBeGreaterThan(1_000);
+    expect(leakedAuditCodas).toBe(0);
+    expect(stressedNucleusRepairs).toBe(0);
   });
 });

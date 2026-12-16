@@ -232,7 +232,7 @@ describe("stage stream wiring (#556)", () => {
         name: replacement, phonemes: ["b", "r", "ɔ"], replacement, weight: 50, targetLayer: "grapheme" as const,
       })),
     });
-    const run = () => generator.generateWord({ morphology: false, syllableCount: 1, trace: true, seed: 709 });
+    const run = () => generator.generateWord({ morphology: false, syllableCount: 1, trace: true, seed: 5703 });
     const base = run();
     expect(base.trace!.repairs).toContainEqual(expect.objectContaining({ rule: "gapSpelling:braw" }));
     expect(withShiftedStage("render_pronunciation", run).written).toEqual(base.written);

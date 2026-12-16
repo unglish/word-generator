@@ -54,7 +54,7 @@ describe("medial closure spelling after root selection", () => {
     { sound: "k", from: "k", to: "ck", config: legacyEnglishConfig, firstSeed: 0, limit: 4_000 },
     { sound: "tʃ", from: "ch", to: "tch", config: legacyEnglishConfig, firstSeed: 0, limit: 6_000 },
     { sound: "dʒ", from: "g", to: "dg", config: dʒBeforeE, firstSeed: 0, limit: 12_000 },
-    { sound: "dʒ", from: "j", to: "dg", config: legacyEnglishConfig, firstSeed: 20_000, limit: 18_000 },
+    { sound: "dʒ", from: "j", to: "dg", config: dʒBeforeE, firstSeed: 0, limit: 4_000 },
   ])("respells medial /$sound/ from $from to $to and preserves the adjacent vowel", ({ sound, from, to, config, firstSeed, limit }) => {
     const english = createGenerator(config);
     const example = findExample(candidate => closureSelection(candidate, sound)?.selected === from,
@@ -132,7 +132,7 @@ describe("medial closure spelling after root selection", () => {
     const before = findExample(word => word.trace!.graphemeSelections.some(choice =>
       choice.position === "onset" && choice.syllableIndex === 1 && choice.phoneme === "k" &&
       choice.doubling?.reason === "roll-failed"), {
-      generator: control, property: "a medial k whose selection-time roll failed", firstSeed: 1_901, limit: 3_000,
+      generator: control, property: "a medial k whose selection-time roll failed", firstSeed: 1_901, limit: 15_000,
       options: { morphology: false },
     });
     const choice = before.word.trace!.graphemeSelections.find(entry =>

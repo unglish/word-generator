@@ -196,8 +196,8 @@ describe("per-stage random streams (#556)", () => {
         .toEqual(withoutStage(notDrawn.draws, "post_stress_repair"));
       if (stageCount(drawn.draws, "post_stress_repair") > stageCount(notDrawn.draws, "post_stress_repair")) drewMore++;
     }
-    // About 120 of 1600 seeds draw more. With one shared stream these draws
-    // would move every later draw of the word.
-    expect(drewMore).toBeGreaterThan(60);
+    // Under ST4 stress-keyed tables (~40 of 1600 seeds draw more). With one shared
+    // stream these draws would move every later draw of the word.
+    expect(drewMore).toBeGreaterThan(25);
   });
 });
