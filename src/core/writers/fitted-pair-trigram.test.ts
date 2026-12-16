@@ -62,6 +62,18 @@ const smoothed = (unigram: number, ...levels: (readonly [number, number, number]
 const syllable = (sounds: string[], stress: Syllable["stress"]): Syllable =>
   ({ onset: sounds.map(phoneme), nucleus: [], coda: [], stress });
 
+/** Single-sound spellings for `target` present in the fitted bigram table, longest first. */
+function fittedFormsForSound(target: string, exclude?: string): string[] {
+  const forms = new Set<string>();
+  for (const entry of loadFittedPairBigramTable().pairs.slice(1)) {
+    const parts = entry.split(" ");
+    if (parts.length !== 2) continue;
+    const [letters, sound] = parts;
+    if (sound.replace(/[+-]\$$/, "") === target && letters !== exclude) forms.add(letters);
+  }
+  return [...forms].sort((a, b) => b.length - a.length || a.localeCompare(b));
+}
+
 /**
  * A pair trigram writer on tables counted from `roots`, each a chain of pair
  * keys as the fit writes them, its last sound already end-keyed.
@@ -500,17 +512,21 @@ describe("pair trigram writer (#604 W4)", () => {
     const unitSelections = unitTrace.graphemeSelections;
     expect(unitSelections).toHaveLength(3);
     expect(unitSelections.every((s) => Number.isFinite(s.roll) && s.weights.every(([, w]) => Number.isFinite(w)))).toBe(true);
+
+    // When pairwise misread rules alone block every path, fail loudly instead of emitting NaN weights.
+    const allBlocked = toyWriter(
+      [["b b", "a æ", "k k+$"]],
+      {},
+      undefined,
+      [{ letters: "a", sound: "æ", before: ["k"] }],
+    );
+    expect(() => writeRoot(allBlocked, { syllables: stressedBack, rand: createSeededRng(0) }))
+      .toThrow(/has no valid spelling for \/b æ k\/ under its misread rules/);
   });
 
   it("relaxes atEnd without NaN weights through createGenerator when preceding misread rules block all allowed endings (#536)", () => {
-    const kFormsNonK = englishConfig.graphemes
-      .filter((g) => g.phoneme === "k" && g.form !== "k")
-      .map((g) => g.form)
-      .sort((a, b) => b.length - a.length);
-    const eiForms = englishConfig.graphemes
-      .filter((g) => g.phoneme === "eɪ")
-      .map((g) => g.form)
-      .sort((a, b) => b.length - a.length);
+    const kFormsNonK = fittedFormsForSound("k", "k");
+    const eiForms = fittedFormsForSound("eɪ");
     const constrained = createGenerator({
       ...englishConfig,
       writtenFormConstraints: {
@@ -524,8 +540,27 @@ describe("pair trigram writer (#604 W4)", () => {
     const word = constrained.generateWord({ seed: 53, trace: true });
     expect(word.pronunciation).toBe("reɪkt");
     const selections = word.trace!.graphemeSelections;
-    expect(selections.length).toBeGreaterThan(0);
+    expect(selections).toHaveLength(3);
     expect(selections.every((s) => Number.isFinite(s.roll) && s.weights.every(([, w]) => Number.isFinite(w)))).toBe(true);
+    const endWeights = Object.fromEntries(selections[2].weights);
+    expect(endWeights.k).toBe(0);
+    expect(endWeights.ck).toBeGreaterThan(0);
+    expect(kFormsNonK).toContain(selections[2].selected);
+  });
+
+  it("throws a descriptive error when misread rules leave no valid spelling through createGenerator (#536)", () => {
+    const eiForms = fittedFormsForSound("eɪ");
+    const allBlocked = createGenerator({
+      ...englishConfig,
+      writtenFormConstraints: {
+        ...englishConfig.writtenFormConstraints,
+        letterContexts: [
+          { name: "ban-ei-before-all", phoneme: "eɪ", forms: eiForms, hardBefore: [..."abcdefghijklmnopqrstuvwxyz"], replacement: "a" },
+        ],
+      },
+    });
+    expect(() => allBlocked.generateWord({ seed: 53, trace: true }))
+      .toThrow(/has no valid spelling for \/r eɪ k\/ under its misread rules/);
   });
 
   it("writes no ch for /k/ before e, i, y or at the root end, while keeping it in allowed contexts (#536)", () => {

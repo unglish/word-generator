@@ -421,6 +421,10 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
         // Every allowed ending was unreachable under preceding misread rules; relax atEnd rather than dividing by 0.
         computeFinish(false);
       }
+      if (n > 0 && !(finish[0] > 0)) {
+        const ipa = phones.map((phone) => phone.soundAtSpelling).join(" ");
+        throw new Error(`Writer "${id}" has no valid spelling for /${ipa}/ under its misread rules.`);
+      }
 
       // Both paths use the same spell stream, indexed by draw (a pair can cover two phones).
       // Defer the ledger and trace until the final path is known.
