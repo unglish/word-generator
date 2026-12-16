@@ -1,16 +1,17 @@
 /**
- * Fitted E2 tables used by the English joint-rime-onset engine. The v1 schema
- * retains the marginals used in the bake-off so the fitter reproduces the bundle.
+ * Fitted E2 tables used by the English joint-rime-onset and sound-first engines.
  *
- * Tables are stress-collapsed: selection still runs before assign_stress.
+ * `v2` preserves stress labels (`P`, `S`, `U`) on rimes and onset→nucleus
+ * tables and separates primary-stressed monosyllables (`mono` / `mono:P`).
  * Loaded via a static JSON import so the browser / Vite worker bundle never
  * pulls in `node:fs` / `node:path` / `node:url`.
  */
-import fittedEngineTablesJson from "./data/e2-engine-tables-v1.json" with { type: "json" };
+import fittedEngineTablesJson from "./data/e2-engine-tables-v2.json" with { type: "json" };
 
-export const FITTED_ENGINE_TABLES_VERSION = "e2-engine-tables-v1" as const;
+export const FITTED_ENGINE_TABLES_VERSION = "e2-engine-tables-v2" as const;
 
 export type FittedPos = "mono" | "init" | "medial" | "final";
+export type FittedStressLetter = "P" | "S" | "U";
 
 export interface FittedWeightedOutcome {
   outcome: string;
@@ -20,30 +21,26 @@ export interface FittedWeightedOutcome {
 export interface FittedEngineTables {
   version: typeof FITTED_ENGINE_TABLES_VERSION;
   source: {
-    countsDigest: string;
+    mappedRootsDigest: string;
+    policy: string;
     weighting: string;
-    assumption: string;
+    roots: number;
+    monoExcludedUnstressed: number;
   };
   onsetByPos: Record<FittedPos, FittedWeightedOutcome[]>;
-  nucleusByPos: Record<FittedPos, FittedWeightedOutcome[]>;
   codaByPos: Record<FittedPos, FittedWeightedOutcome[]>;
   rimeByPos: Record<FittedPos, FittedWeightedOutcome[]>;
+  rimeByPosStress: Record<string, FittedWeightedOutcome[]>;
   onsetByPrev: Record<string, FittedWeightedOutcome[]>;
   nucleusByOnset: Record<string, FittedWeightedOutcome[]>;
   nucleusByOnsetClass: Record<string, FittedWeightedOutcome[]>;
-  nucleusByPosMarginal: Record<FittedPos, FittedWeightedOutcome[]>;
-  /**
-   * Stress-collapsed vowel→next-sound from E2 neighbor.vowelNext.
-   * Keys: `${pos}|${vowel}` where pos is medial/final/mono.
-   */
-  vowelNextByVowel: Record<string, FittedWeightedOutcome[]>;
-  /** Natural-class backoff for vowel→next: `${pos}|${class}`. */
-  vowelNextByVowelClass: Record<string, FittedWeightedOutcome[]>;
+  nucleusByOnsetStress: Record<string, FittedWeightedOutcome[]>;
+  nucleusByOnsetClassStress: Record<string, FittedWeightedOutcome[]>;
 }
 
 const bundledTables = fittedEngineTablesJson as FittedEngineTables;
 
-/** Load (and cache) the shipped E2 engine tables. */
+/** Load (and cache) the shipped fitted engine tables. */
 export function loadFittedEngineTables(): FittedEngineTables {
   if (bundledTables.version !== FITTED_ENGINE_TABLES_VERSION) {
     throw new Error(`Unexpected fitted engine tables version: ${bundledTables.version}`);
@@ -51,7 +48,7 @@ export function loadFittedEngineTables(): FittedEngineTables {
   return bundledTables;
 }
 
-/** Syllable-index position used by the offline bake-off selectors. */
+/** Syllable-index position used by the fitted engines. */
 export function fittedPosition(index: number, syllableCount: number): FittedPos {
   if (syllableCount === 1) return "mono";
   if (index === 0) return "init";
@@ -60,8 +57,8 @@ export function fittedPosition(index: number, syllableCount: number): FittedPos 
 }
 
 /**
- * E2 onset slots are only `initial`/`medial`; final-syllable onsets live under
- * medial. Rime slots are only `medial`/`final`; non-final rimes live under medial.
+ * Fallback position when a split onset position has no rows: final-syllable
+ * onsets fall back to medial.
  */
 export function onsetTablePos(pos: FittedPos): FittedPos {
   if (pos === "final") return "medial";

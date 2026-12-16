@@ -48,6 +48,8 @@ interface PreparedPattern {
 type ByClosure<T> = readonly [open: T, closed: T];
 type ByLevel<T> = readonly [primary: T, secondary: T, unstressed: T];
 
+export type StressLevelLetter = "P" | "S" | "U";
+
 /**
  * How a planned level reweights the nuclei of one position and closure. A
  * nucleus not listed keeps its weight.
@@ -55,7 +57,10 @@ type ByLevel<T> = readonly [primary: T, secondary: T, unstressed: T];
 export interface NucleusWeights {
   /** Position, closure and level, e.g. `initial closed P`. */
   readonly key: string;
+  readonly level: StressLevelLetter;
   readonly byNucleus: ReadonlyMap<string, number>;
+  /** Target P(nucleus | position, closure, level) from the fitted stress table. */
+  readonly byNucleusProbability: ReadonlyMap<string, number>;
 }
 
 /** A table's lookups, built once per generator. */
@@ -249,17 +254,26 @@ export function prepareFittedStress(table: FittedStressTable): FittedStressModel
       const all = totals[0] + totals[1] + totals[2];
       const atLevel = (level: number): NucleusWeights => {
         const byNucleus = new Map<string, number>();
+        const byNucleusProbability = new Map<string, number>();
+        const levelLetter = STRESS_LEVEL_LETTERS[level] as StressLevelLetter;
         // With no syllable at this level, position and closure the table says nothing, so every nucleus keeps its weight.
         if (totals[level] > 0) {
           for (const [nucleus, counts] of Object.entries(table.nuclei[position])) {
             const levels = counts[closure];
+            const count = levels?.[level] ?? 0;
+            byNucleusProbability.set(nucleus, count / totals[level]);
             const seen = levels ? levels[0] + levels[1] + levels[2] : 0;
             if (!levels || seen === 0) continue;
             const ratio = (levels[level] / totals[level]) / (seen / all);
             byNucleus.set(nucleus, Math.max(ratio, MIN_NUCLEUS_WEIGHT));
           }
         }
-        return { key: `${position} ${closure} ${STRESS_LEVEL_LETTERS[level]}`, byNucleus };
+        return {
+          key: `${position} ${closure} ${levelLetter}`,
+          level: levelLetter,
+          byNucleus,
+          byNucleusProbability,
+        };
       };
       return [atLevel(0), atLevel(1), atLevel(2)];
     };
