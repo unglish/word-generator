@@ -2928,6 +2928,12 @@ export function validateConfig(config: LanguageConfig): void {
       selector: PhonemeSelector,
       label: string,
     ): void => {
+      if (selector === null || typeof selector !== "object" || Array.isArray(selector)) {
+        throw new Error(`${label} must be an object when provided`);
+      }
+      if (selector.voiced !== undefined && typeof selector.voiced !== "boolean") {
+        throw new Error(`${label}.voiced must be boolean`);
+      }
       for (const key of ["sounds", "manner", "place"] as const) {
         const values = selector[key];
         if (values !== undefined && (!Array.isArray(values) || values.length === 0)) {
@@ -2944,11 +2950,14 @@ export function validateConfig(config: LanguageConfig): void {
       condition: BoundarySyllableCondition,
       label: string,
     ): void => {
+      if (condition === null || typeof condition !== "object" || Array.isArray(condition)) {
+        throw new Error(`${label} must be an object when provided`);
+      }
       if (condition.stress !== undefined) {
         validateStressLevels(condition.stress, `${label}.stress`);
       }
-      if (condition.nucleus) validatePhonemeSelector(condition.nucleus, `${label}.nucleus`);
-      if (condition.coda) validatePhonemeSelector(condition.coda, `${label}.coda`);
+      if (condition.nucleus !== undefined) validatePhonemeSelector(condition.nucleus, `${label}.nucleus`);
+      if (condition.coda !== undefined) validatePhonemeSelector(condition.coda, `${label}.coda`);
     };
     const validateAffixSyllables = (
       syllables: readonly AffixSyllable[] | undefined,
@@ -2969,7 +2978,12 @@ export function validateConfig(config: LanguageConfig): void {
           throw new Error(`${label}.hostCondition must be a non-empty array when provided`);
         }
         for (const [index, condition] of affix.hostCondition.entries()) {
-          if (!condition || typeof condition !== "object" || (!condition.stress && !condition.nucleus && !condition.coda)) {
+          if (
+            !condition ||
+            typeof condition !== "object" ||
+            Array.isArray(condition) ||
+            (condition.stress === undefined && condition.nucleus === undefined && condition.coda === undefined)
+          ) {
             throw new Error(
               `${label}.hostCondition[${index}] must specify at least one of stress, nucleus, or coda`,
             );
