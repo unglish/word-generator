@@ -265,9 +265,11 @@ in English anyway.
 
 - **Triple letters at a suffix join.** A root ending in a double consonant
   before a suffix starting with the same letter wrote three letters
-  (`melillly` = `ll` + `-ly`, `yaffful`, `ownosssion`). The consonant-initial
-  suffixes (`-tion`, `-sion`, `-ly`, `-ness`, `-ment`, `-ful`, `-less`) now add
-  a `collapse-triple-letter` boundary transform after `y-to-i`. It drops one
+  (`melillly` = `ll` + `-ly`, `yaffful`, `ownosssion`). The suffixes `-ly`, `-ness`,
+  `-ment`, `-ful` and `-less` use `collapse-triple-letter` after `y-to-i`.
+  [Host conditions](./morphological-hiatus.md#affix-host-conditions) keep
+  `-tion` and `-sion` off /t/ and /s/ respectively. The `-sion` transform
+  also handles a doubled s in custom pools with no compatible host. The transform drops one
   letter of a root-final double of the suffix's first letter, as English does
   (*full* + *-ly* → *fully*). `-s` does not need it: a root ending in /s/ takes
   the `-es` allomorph. Vowel triples (`ploo` + `-ous` → `plooous`, `pre` +

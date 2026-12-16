@@ -232,8 +232,14 @@ vowels. Omit it to keep the original vowel. It requires an accepted attempt,
 
 See [how the selected attempt is replayed](./docs/stage-random-streams.md#replaying-a-selected-vowel).
 
-English uses `openFinalNucleusReplacements` on `-ed`, `-er`, `-est` and
-`-ery`. When a root ends in an open syllable with /ə/ or /ɑ/, the generator
+An affix can use `hostCondition` to restrict which roots it accepts. When
+the root fails that check, `hostGroup` gives related affixes priority in
+the redraw. English uses this to select among `-tion`, `-sion`, `-ation`,
+`-ition` and `-ution`. The last three stress their linking vowel and clear
+stress immediately before it. See [affix host conditions](./docs/morphological-hiatus.md#affix-host-conditions).
+
+English uses `openFinalNucleusReplacements` on `-ed`, `-er`, `-est`, `-ery`,
+`-ing` and `-able`. When a root ends in an open syllable with /ə/ or /ɑ/, the generator
 can choose another vowel before spelling the root. This makes endings such
 as `-ied` and `-ier` more common and reduces `ae` across the suffix boundary.
 The rule changes pronunciation and can change which attempt wins. It leaves

@@ -74,6 +74,11 @@
 
 ### Fixed
 
+- English now generates stressed `-ation`, `-ition` and `-ution` and restricts
+  bare `-tion` to /k, p/ and bare `-sion` to /n, l/ (#462). This changes
+  seeded output, including some other suffix redraws. See the new
+  [host groups and stress effect](./docs/morphological-hiatus.md#affix-host-conditions).
+
 - English extends its open root-final /ə/ and /ɑ/ replacement rule to `-ing`
   and `-able` (*deconfaing* → *deconfering*, *practiaing* → *practoring*,
   *eapshaable* → *eapsherable*). Across 200,000 seeds (`0` to `199,999`),

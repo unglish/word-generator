@@ -154,7 +154,8 @@ export const ENTRIES: readonly Entry[] = [
     .map((id): Entry => ({ id, section: "§8", status: "retired", note: NO_PATTERN_DEAD })),
   // §9 Joins: kept, out of scope
   ...["y-to-i", "drop-silent-e", "merge-vowel-e", "rhotic-re-to-er", "double-consonant", "double-voiceless-s", "voiced-s-to-zz",
-    "hard-c-to-ck", "unstressed-ic-to-ick", "collapse-triple-letter", "ity-velar-softening", "ity-diphthong-flattening"]
+    "hard-c-to-ck", "unstressed-ic-to-ick", "collapse-triple-letter", "ity-velar-softening", "ity-diphthong-flattening",
+    "k-before-tion", "pp-before-tion", "single-before-sion"]
     .map((id): Entry => ({ id, section: "§9", status: "kept", note: JOIN })),
   ...["hard-c-to-ck-before-soft", "hard-c-to-k-before-soft"]
     .map((id): Entry => ({ id, section: "§9", status: "kept", note: `${JOIN}; added by #613 for the c that \`hardLetter:hard-c\` saw before a suffix` })),
