@@ -41,6 +41,7 @@ import {
   rimeTablePos,
   type FittedEngineTables,
   type FittedPos,
+  type FittedStressLetter,
   type FittedWeightedOutcome,
 } from "./fitted-data.js";
 import {
@@ -68,20 +69,16 @@ export interface FittedEdgeConfig extends RootRulesConfig {
 type CodaChoices = [Phoneme[], number][];
 type RimesByNucleus = Map<string, CodaChoices>;
 
-/** Resolve table outcomes once, using the configured inventory and audited final codas. */
-export function prepareRimes(
-  rules: RootRules,
-  config: Pick<FittedEdgeConfig, "model" | "rootFinalCodas">,
-  pos: FittedPos,
-) {
-  const tables = rules.tables;
-  const final = pos === "final" || pos === "mono";
-  const counts = final && config.rootFinalCodas;
-  const audit = counts ? prepareRootFinalCodas(tables, counts) : undefined;
-  const legalCluster = fittedClusterAccept(tables, "coda", final);
-  const resolveCoda = createClusterResolver(tables.positionPhonemes.coda);
+const MIN_CLOSURE_MULTIPLIER = 1e-4;
+
+function buildRimesByNucleus(
+  rows: readonly FittedWeightedOutcome[],
+  audit: ReturnType<typeof prepareRootFinalCodas> | undefined,
+  legalCluster: (phones: readonly Phoneme[]) => boolean,
+  resolveCoda: (key: string) => Phoneme[] | undefined,
+): RimesByNucleus {
   const byNucleus: RimesByNucleus = new Map();
-  for (const row of pickRimeRows(config.model, pos)) {
+  for (const row of rows) {
     const [nucleus, ...tail] = row.outcome.split(" ");
     const coda = tail.length && audit
       ? audit.get(nucleus)?.get(tail.length)
@@ -92,6 +89,42 @@ export function prepareRimes(
     entries.push([coda, row.weight]);
     byNucleus.set(nucleus, entries);
   }
+  return byNucleus;
+}
+
+function firstNonEmptyChoices(sources: readonly (() => CodaChoices)[]): CodaChoices {
+  for (const build of sources) {
+    const found = build();
+    if (found.length) return found;
+  }
+  return [];
+}
+
+/** Resolve table outcomes once, using the configured inventory and audited final codas. */
+export function prepareRimes(
+  rules: RootRules,
+  config: Pick<FittedEdgeConfig, "model" | "rootFinalCodas">,
+  pos: FittedPos,
+  stress?: FittedStressLetter,
+) {
+  const tables = rules.tables;
+  const final = pos === "final" || pos === "mono";
+  const counts = final && config.rootFinalCodas;
+  const audit = counts ? prepareRootFinalCodas(tables, counts) : undefined;
+  const legalCluster = fittedClusterAccept(tables, "coda", final);
+  const resolveCoda = createClusterResolver(tables.positionPhonemes.coda);
+
+  const primaryRows = stress ? pickRimeRowsStress(config.model, pos, stress) : pickRimeRows(config.model, pos);
+  const byNucleus = buildRimesByNucleus(primaryRows, audit, legalCluster, resolveCoda);
+  const posRows = pickRimeRows(config.model, pos);
+  const posByNucleus = stress && primaryRows !== posRows
+    ? buildRimesByNucleus(posRows, audit, legalCluster, resolveCoda)
+    : undefined;
+  const primaryStressRows = stress === "S" ? config.model.rimeByPosStress?.[`${pos}:P`] : undefined;
+  const primaryStressByNucleus = primaryStressRows && primaryStressRows !== primaryRows
+    ? buildRimesByNucleus(primaryStressRows, audit, legalCluster, resolveCoda)
+    : undefined;
+
   const hardOk = clusterHardBanAccept(rules, "coda", final);
   const rimeRules = rules.nucleusRepair.rimes;
   const repetition = rules.rootRepetition;
@@ -119,17 +152,31 @@ export function prepareRimes(
         return isNucleusCompatibleWithCoda(vowel, phones, rimeRules.nucleusCoda);
       };
       const fitted = byNucleus.get(vowel) ?? [];
+      const stressP = primaryStressByNucleus?.get(vowel) ?? [];
+      const posFallback = posByNucleus?.get(vowel) ?? [];
       let choices = fitted.filter(([coda]) => coda.length === length && accept(coda));
       if (!choices.length && length === 0 && accept([])) {
         distributions.set(key, "empty");
         return [];
       }
-      if (!choices.length && audit) {
-        // A custom corpus can license codas absent from the fitted training table.
-        const listed = audit.get(vowel);
-        choices = (listed?.get(length) ?? listed?.get(1) ?? []).filter(([coda]) => accept(coda));
+      if (!choices.length) {
+        choices = firstNonEmptyChoices([
+          () => stressP.filter(([coda]) => coda.length === length && accept(coda)),
+          () => posFallback.filter(([coda]) => coda.length === length && accept(coda)),
+          // #621: try non-empty fitted rimes for the same vowel before vowel-blind audit codas.
+          () => (length > 0 ? fitted.filter(([coda]) => coda.length > 0 && accept(coda)) : []),
+          () => (length > 0 ? stressP.filter(([coda]) => coda.length > 0 && accept(coda)) : []),
+          () => (length > 0 ? posFallback.filter(([coda]) => coda.length > 0 && accept(coda)) : []),
+          () => {
+            if (!audit) return [];
+            // A custom corpus can license codas absent from the fitted training table.
+            const listed = audit.get(vowel);
+            return (listed?.get(length) ?? listed?.get(1) ?? []).filter(([coda]) => accept(coda));
+          },
+          () => fitted.filter(([coda]) => accept(coda)),
+          () => posFallback.filter(([coda]) => accept(coda)),
+        ]);
       }
-      if (!choices.length) choices = fitted.filter(([coda]) => accept(coda));
       if (!choices.length) {
         if (accept([])) {
           distributions.set(key, "empty");
@@ -265,11 +312,27 @@ export function pickOnsetRows(
     if (conditional?.length) return conditional;
     // Fall back to position-only when the previous phone is unseen.
   }
-  return tables.onsetByPos[onsetTablePos(pos)];
+  const direct = tables.onsetByPos[pos];
+  return direct?.length ? direct : tables.onsetByPos[onsetTablePos(pos)];
 }
 
 export function pickRimeRows(tables: FittedEngineTables, pos: FittedPos): FittedWeightedOutcome[] {
-  return tables.rimeByPos[rimeTablePos(pos)];
+  const direct = tables.rimeByPos[pos];
+  return direct?.length ? direct : tables.rimeByPos[rimeTablePos(pos)];
+}
+
+export function pickRimeRowsStress(
+  tables: FittedEngineTables,
+  pos: FittedPos,
+  stress: FittedStressLetter,
+): FittedWeightedOutcome[] {
+  const exact = tables.rimeByPosStress?.[`${pos}:${stress}`];
+  if (exact?.length) return exact;
+  if (stress === "S") {
+    const primary = tables.rimeByPosStress?.[`${pos}:P`];
+    if (primary?.length) return primary;
+  }
+  return pickRimeRows(tables, pos);
 }
 
 function rowTotal(rows: readonly FittedWeightedOutcome[] | undefined): number {
@@ -343,39 +406,105 @@ export function materializeClassBackoffWeights(
  */
 const nucleusOnsetPositionMarginalCache = new WeakMap<
   FittedEngineTables,
-  Map<FittedPos, FittedWeightedOutcome[]>
+  Map<string, FittedWeightedOutcome[]>
 >();
-/**
- * Position marginal for onset→nucleus class-backoff: sum of every
- * `pos|*` exact context (matches fit-estimate `_position` aggregation).
- * Do **not** substitute independent `nucleusByPos` / `nucleusByPosMarginal`,
- * which mixes a different conditioning family and maps `init`→`medial`.
- */
-function nucleusOnsetPositionMarginal(
-  tables: FittedEngineTables,
-  pos: FittedPos,
-): FittedWeightedOutcome[] {
-  let byPos = nucleusOnsetPositionMarginalCache.get(tables);
-  if (!byPos) {
-    byPos = new Map();
-    nucleusOnsetPositionMarginalCache.set(tables, byPos);
-  }
-  const cached = byPos.get(pos);
-  if (cached) return cached;
 
-  const prefix = `${pos}|`;
+function mergeRowsByPrefix(
+  record: Readonly<Record<string, FittedWeightedOutcome[]>> | undefined,
+  prefix: string,
+): FittedWeightedOutcome[] {
+  if (!record) return [];
   const merged = new Map<string, number>();
-  for (const [key, rows] of Object.entries(tables.nucleusByOnset)) {
+  for (const [key, rows] of Object.entries(record)) {
     if (!key.startsWith(prefix)) continue;
     for (const row of rows) {
       merged.set(row.outcome, (merged.get(row.outcome) ?? 0) + row.weight);
     }
   }
-  const rows = [...merged.entries()]
+  return [...merged.entries()]
     .map(([outcome, weight]) => ({ outcome, weight }))
     .sort((a, b) => b.weight - a.weight || a.outcome.localeCompare(b.outcome));
-  byPos.set(pos, rows);
+}
+
+function cachedMarginal(
+  tables: FittedEngineTables,
+  cacheKey: string,
+  build: () => FittedWeightedOutcome[],
+): FittedWeightedOutcome[] {
+  let byKey = nucleusOnsetPositionMarginalCache.get(tables);
+  if (!byKey) {
+    byKey = new Map();
+    nucleusOnsetPositionMarginalCache.set(tables, byKey);
+  }
+  let rows = byKey.get(cacheKey);
+  if (!rows) {
+    rows = build();
+    byKey.set(cacheKey, rows);
+  }
   return rows;
+}
+
+/**
+ * Position marginal for onset→nucleus class-backoff: sum of every
+ * `pos|*` exact context (matches fit-estimate `_position` aggregation).
+ */
+function nucleusOnsetPositionMarginal(
+  tables: FittedEngineTables,
+  pos: FittedPos,
+): FittedWeightedOutcome[] {
+  return cachedMarginal(tables, pos, () => mergeRowsByPrefix(tables.nucleusByOnset, `${pos}|`));
+}
+
+type StressNucleusSource =
+  | { readonly kind: "stress"; readonly key: string; readonly marginal: FittedWeightedOutcome[] }
+  | { readonly kind: "position"; readonly marginal: FittedWeightedOutcome[] };
+
+export interface StressMarginalProbabilities {
+  readonly rawByVowel: ReadonlyMap<string, number>;
+  readonly smoothedByVowel: ReadonlyMap<string, number>;
+  readonly floor: number;
+}
+
+const stressNucleusSourceCache = new WeakMap<
+  FittedEngineTables,
+  Map<string, StressNucleusSource>
+>();
+
+/**
+ * Resolve the conditioning source for a `(pos, stress)` bucket: exact
+ * `(pos, stress)` stress-keyed rows, `(pos, P)` fallback for secondary stress
+ * when populated, or position-wide `pickNucleusRows` when neither exists.
+ */
+function resolveStressNucleusSource(
+  tables: FittedEngineTables,
+  pos: FittedPos,
+  stress: FittedStressLetter,
+): StressNucleusSource {
+  const cacheKey = `${pos}:${stress}`;
+  let byKey = stressNucleusSourceCache.get(tables);
+  if (!byKey) {
+    byKey = new Map();
+    stressNucleusSourceCache.set(tables, byKey);
+  }
+  const hit = byKey.get(cacheKey);
+  if (hit) return hit;
+
+  let resolved: StressNucleusSource | undefined;
+  const direct = mergeRowsByPrefix(tables.nucleusByOnsetStress, `${cacheKey}|`);
+  if (direct.length) {
+    resolved = { kind: "stress", key: cacheKey, marginal: direct };
+  } else if (stress === "S") {
+    const primaryKey = `${pos}:P`;
+    const primary = mergeRowsByPrefix(tables.nucleusByOnsetStress, `${primaryKey}|`);
+    if (primary.length) {
+      resolved = { kind: "stress", key: primaryKey, marginal: primary };
+    }
+  }
+  if (!resolved) {
+    resolved = { kind: "position", marginal: nucleusOnsetPositionMarginal(tables, pos) };
+  }
+  byKey.set(cacheKey, resolved);
+  return resolved;
 }
 
 /**
@@ -395,13 +524,171 @@ export function pickNucleusRows(
 }
 
 /**
+ * Stress-keyed onset-conditioned nucleus rows from X4 class-backoff fitted probabilities,
+ * falling back per `(pos, stress)` bucket to `pickNucleusRows` so onset conditioning holds.
+ */
+export function pickNucleusRowsStress(
+  tables: FittedEngineTables,
+  pos: FittedPos,
+  stress: FittedStressLetter,
+  onsetLast: string,
+  classes: PhonemeClassMap,
+): FittedWeightedOutcome[] {
+  const source = resolveStressNucleusSource(tables, pos, stress);
+  if (source.kind === "position") {
+    return pickNucleusRows(tables, pos, onsetLast, classes);
+  }
+  return materializeClassBackoffWeights(
+    tables.nucleusByOnsetStress?.[`${source.key}|${onsetLast}`],
+    tables.nucleusByOnsetClassStress?.[`${source.key}|${naturalClass(onsetLast, classes)}`],
+    source.marginal,
+  );
+}
+
+/**
+ * Weight assigned to the add-α smoothed position marginal after interpolating
+ * through class and exact onset contexts in `materializeClassBackoffWeights`.
+ */
+export function backoffPositionWeight(
+  exactTotal: number,
+  classTotal: number,
+  alpha: number = FITTED_CLASS_BACKOFF_ALPHA,
+): number {
+  return (alpha / (classTotal + alpha)) * (alpha / (exactTotal + alpha));
+}
+
+/**
+ * Compute raw and add-α smoothed marginal probabilities for a position/stress
+ * marginal row list so denominators can match `materializeClassBackoffWeights`
+ * at each onset's backoff depth.
+ */
+export function buildStressMarginalProbabilities(
+  rows: readonly FittedWeightedOutcome[],
+): StressMarginalProbabilities {
+  const counts = countsOf(rows);
+  const total = rowTotal(rows);
+  const vocabSize = Math.max(counts.size, 1);
+  const denom = total + FITTED_CLASS_BACKOFF_ALPHA * vocabSize;
+  const rawByVowel = new Map<string, number>();
+  const smoothedByVowel = new Map<string, number>();
+  for (const [outcome, count] of counts) {
+    rawByVowel.set(outcome, total > 0 ? count / total : 0);
+    smoothedByVowel.set(outcome, (count + FITTED_CLASS_BACKOFF_ALPHA) / denom);
+  }
+  return { rawByVowel, smoothedByVowel, floor: FITTED_CLASS_BACKOFF_ALPHA / denom };
+}
+
+/**
+ * Reweight stress-keyed onset→nucleus backoff rows toward `targetProbabilities`
+ * without double-counting stress, using each onset's exact backoff-depth
+ * marginal `(1 - λ) * P_raw + λ * P_add64` and promoting supported
+ * positive-probability vowels absent from the stress-keyed vocabulary when
+ * `supportedNuclei` is provided.
+ */
+export function reweightStressNucleusRows(
+  plainRows: readonly FittedWeightedOutcome[],
+  targetProbabilities: ReadonlyMap<string, number>,
+  marginals: StressMarginalProbabilities,
+  positionWeight: number,
+  supportedNuclei?: ReadonlySet<string>,
+): FittedWeightedOutcome[] {
+  const marginalFor = (outcome: string): number =>
+    (1 - positionWeight) * (marginals.rawByVowel.get(outcome) ?? 0)
+    + positionWeight * (marginals.smoothedByVowel.get(outcome) ?? marginals.floor);
+  const present = new Set<string>();
+  const reweighted: FittedWeightedOutcome[] = [];
+  for (const row of plainRows) {
+    present.add(row.outcome);
+    const targetProb = targetProbabilities.get(row.outcome);
+    if (targetProb === undefined) {
+      reweighted.push(row);
+      continue;
+    }
+    const base = marginalFor(row.outcome) || marginals.floor;
+    const mult = targetProb <= 0
+      ? MIN_CLOSURE_MULTIPLIER
+      : Math.max(targetProb / base, MIN_CLOSURE_MULTIPLIER);
+    reweighted.push({ ...row, weight: row.weight * mult });
+  }
+  if (supportedNuclei && supportedNuclei.size > 0) {
+    for (const [vowel, targetProb] of targetProbabilities) {
+      if (!(targetProb > 0) || present.has(vowel) || !supportedNuclei.has(vowel)) continue;
+      const base = positionWeight > 0 ? positionWeight * marginals.floor : marginals.floor;
+      const mult = Math.max(targetProb / base, MIN_CLOSURE_MULTIPLIER);
+      reweighted.push({ outcome: vowel, weight: base * mult });
+    }
+  }
+  return reweighted.sort((a, b) => b.weight - a.weight || a.outcome.localeCompare(b.outcome));
+}
+
+/**
+ * Derive `[openTargets, closedTargets]` holding `P(vowel | mono:P, closure)`
+ * from `rimeByPosStress["mono:P"]` once per generator for closure-conditioned
+ * monosyllable nucleus draws.
+ */
+export function buildMonoClosureTargets(
+  rows: readonly FittedWeightedOutcome[] | undefined,
+): readonly [ReadonlyMap<string, number>, ReadonlyMap<string, number>] | undefined {
+  if (!rows?.length) return undefined;
+  const open = new Map<string, number>();
+  const closed = new Map<string, number>();
+  const vowels = new Set<string>();
+  let totalOpen = 0;
+  let totalClosed = 0;
+  for (const { outcome, weight } of rows) {
+    const space = outcome.indexOf(" ");
+    const isClosed = space !== -1;
+    const vowel = isClosed ? outcome.slice(0, space) : outcome;
+    vowels.add(vowel);
+    if (isClosed) {
+      closed.set(vowel, (closed.get(vowel) ?? 0) + weight);
+      totalClosed += weight;
+    } else {
+      open.set(vowel, (open.get(vowel) ?? 0) + weight);
+      totalOpen += weight;
+    }
+  }
+  if (!(totalOpen > 0 && totalClosed > 0)) return undefined;
+  const targetsFor = (bucket: Map<string, number>, bucketTotal: number): Map<string, number> => {
+    const targets = new Map<string, number>();
+    for (const vowel of vowels) {
+      targets.set(vowel, (bucket.get(vowel) ?? 0) / bucketTotal);
+    }
+    return targets;
+  };
+  return [targetsFor(open, totalOpen), targetsFor(closed, totalClosed)];
+}
+
+/**
  * Build an inventory-specific sampler for the fixed onset-conditioned backoff
- * rows. `stress` multiplies each row's weight by the nucleus weights of the
- * syllable's planned stress level.
+ * rows. When stress-keyed tables are present for a `(pos, stress)` bucket and
+ * `stress` or monosyllable closure is supplied, draws use stress-keyed
+ * onset→nucleus tables multiplied by closure-given-stress ratios using each
+ * onset's exact backoff-depth marginal so closure and stress are not
+ * double-counted; missing buckets fall back per bucket to position-wide onset
+ * conditioning.
  */
 export function createNucleusSampler(model: FittedEngineTables, rules: RootRules) {
   const { phonemeBySound, positionPhonemes } = rules.tables;
   const sample = createClusterSampler(positionPhonemes.nucleus);
+  const supportedNuclei = new Set(positionPhonemes.nucleus.map(p => p.sound));
+  const monoTargets = buildMonoClosureTargets(model.rimeByPosStress?.["mono:P"]);
+  const marginalProbabilities = new Map<string, StressMarginalProbabilities>();
+  const getMarginals = (sourceKey: string, rows: readonly FittedWeightedOutcome[]): StressMarginalProbabilities => {
+    let entry = marginalProbabilities.get(sourceKey);
+    if (!entry) {
+      entry = buildStressMarginalProbabilities(rows);
+      marginalProbabilities.set(sourceKey, entry);
+    }
+    return entry;
+  };
+  const onsetBackoffWeight = (sourceKey: string, onsetLast: string): number => {
+    const exactTotal = rowTotal(model.nucleusByOnsetStress?.[`${sourceKey}|${onsetLast}`]);
+    const classTotal = rowTotal(
+      model.nucleusByOnsetClassStress?.[`${sourceKey}|${naturalClass(onsetLast, phonemeBySound)}`],
+    );
+    return backoffPositionWeight(exactTotal, classTotal);
+  };
   const prepared = new Map<string, FittedWeightedOutcome[]>();
   const cached = (key: string, build: () => FittedWeightedOutcome[]): FittedWeightedOutcome[] => {
     let rows = prepared.get(key);
@@ -412,15 +699,55 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
     return rows;
   };
   return (pos: FittedPos, onset: readonly Phoneme[], rand: RNG,
-    penalty?: ClusterContext["repetitionPenalty"], stress?: NucleusWeights): Phoneme[] => {
+    penalty?: ClusterContext["repetitionPenalty"], stress?: NucleusWeights, closed?: boolean): Phoneme[] => {
     const onsetLast = onset.at(-1)?.sound ?? "#";
-    const plainKey = `${pos}|${onsetLast}`;
-    const plainRows = cached(plainKey, () => pickNucleusRows(model, pos, onsetLast, phonemeBySound));
-    const baseKey = stress ? `${plainKey}|${stress.key}` : plainKey;
-    const baseRows = stress
-      ? cached(baseKey, () => plainRows.map(row =>
-        ({ ...row, weight: row.weight * (stress.byNucleus.get(row.outcome) ?? 1) })))
-      : plainRows;
+    const monoSource = pos === "mono" && closed !== undefined
+      ? resolveStressNucleusSource(model, "mono", "P")
+      : undefined;
+    const stressSource = monoSource === undefined && stress
+      ? resolveStressNucleusSource(model, pos, stress.level)
+      : undefined;
+
+    let baseKey: string;
+    let baseRows: FittedWeightedOutcome[];
+
+    if (pos === "mono" && closed !== undefined && monoSource?.kind === "stress") {
+      const plainKey = `${monoSource.key}|${onsetLast}`;
+      const plainRows = cached(plainKey, () => pickNucleusRowsStress(model, "mono", "P", onsetLast, phonemeBySound));
+      const targets = monoTargets?.[closed ? 1 : 0];
+      baseKey = targets ? `${plainKey}|${closed ? "closed" : "open"}` : plainKey;
+      baseRows = targets
+        ? cached(baseKey, () => reweightStressNucleusRows(
+          plainRows,
+          targets,
+          getMarginals(monoSource.key, monoSource.marginal),
+          onsetBackoffWeight(monoSource.key, onsetLast),
+        ))
+        : plainRows;
+    } else if (stress && stressSource?.kind === "stress") {
+      const plainKey = `${stressSource.key}|${onsetLast}`;
+      const plainRows = cached(plainKey, () =>
+        pickNucleusRowsStress(model, pos, stress.level, onsetLast, phonemeBySound));
+      baseKey = `${plainKey}|${stress.key}`;
+      baseRows = stress.byNucleusProbability.size > 0
+        ? cached(baseKey, () => reweightStressNucleusRows(
+          plainRows,
+          stress.byNucleusProbability,
+          getMarginals(stressSource.key, stressSource.marginal),
+          onsetBackoffWeight(stressSource.key, onsetLast),
+          supportedNuclei,
+        ))
+        : plainRows;
+    } else {
+      const plainKey = `${pos}|${onsetLast}`;
+      const plainRows = cached(plainKey, () => pickNucleusRows(model, pos, onsetLast, phonemeBySound));
+      baseKey = stress ? `${plainKey}|${stress.key}` : plainKey;
+      baseRows = stress
+        ? cached(baseKey, () => plainRows.map(row =>
+          ({ ...row, weight: row.weight * (stress.byNucleus.get(row.outcome) ?? 1) })))
+        : plainRows;
+    }
+
     const rows = penalty
       ? cached(`${baseKey}|${penalty.sound}|${penalty.multiplier}`, () => baseRows.map(row =>
         row.outcome === penalty.sound ? { ...row, weight: row.weight * penalty.multiplier } : row))

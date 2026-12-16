@@ -1,8 +1,8 @@
 # Fitted stress
 
 English draws a root's stress from counts fitted to the dictionary
-([#640](https://github.com/unglish/word-generator/issues/640), steps ST1 and
-ST3). One draw sets the level of every syllable at once: primary, secondary or
+([#640](https://github.com/unglish/word-generator/issues/640), steps ST1,
+ST3 and ST4). One draw sets the level of every syllable at once: primary, secondary or
 unstressed. English runs no ranked constraints, no secondary draw and no
 rhythmic pass. A config that names rule-based stress gets those rules.
 
@@ -164,19 +164,41 @@ share(level, syllable) = (closed + 0.5) / (all + 1)
 The draw takes one number from `assign_stress`, before the engine draws any
 sound from `select_segments`.
 
-The engine then draws each nucleus with its fitted weight multiplied by how
-much more often the planned level takes that vowel than its position and
-closure do:
+The engine then draws each nucleus from the stress-keyed onset-conditioned
+tables (`e2-engine-tables-v2.json`, rebuilt via `npm run fit:engine-tables`
+with distinct-root weighting and primary-only monosyllables `mono:P`),
+multiplied by how much more often the planned closure occurs for that vowel at
+that level:
 
 ```
-multiplier(vowel) = P(vowel | level, position, closure) / P(vowel | position, closure)
+multiplier(vowel) = P(vowel | position, closure, level) / P(vowel | position, level)
 ```
 
-Both rates come from the nucleus counts. A vowel the table never shows in that
-position and closure keeps its weight, as does every vowel when the table has
-no syllable at that level there. The multiplier is at least 0.0001, so a
-planned level makes a vowel rare but never rules it out. The multipliers are
-built once per generator.
+Using the `(position, level)` stress-keyed base with a closure-given-stress
+multiplier preserves custom `FittedStressTable` overrides without double-counting
+stress. For both polysyllables and `mono:P`, the denominator uses the exact onset
+backoff-depth marginal `(1 - λ) · P_raw + λ · P_add64` matching the onset
+class-backoff model, floored at `1e-4` so a planned level makes an unattested
+vowel rare without ruling it out, and any supported vowel with positive
+`byNucleusProbability` absent from that stress bucket is introduced from the
+smoothed marginal floor. When stress-keyed rows are absent for a `(position,
+level)` bucket (after checking `position:P` for `S`), `createNucleusSampler` falls
+back per bucket to the position-only onset table multiplied by `P(vowel | level,
+position, closure) / P(vowel | position, closure)`. The multipliers are cached
+once per generator.
+
+For one-syllable roots (`pos === "mono"`), both `joint-rime-onset` and
+`sound-first` condition on primary stress (`"P"`) and planned closure, drawing
+from `mono:P` multiplied by `P(vowel | mono:P, closure) / P(vowel | mono:P)`
+derived from `rimeByPosStress["mono:P"]`. English also sets
+`CODA_ZERO_WEIGHT_MID_WORD = 18000` (`src/config/weights.ts`) so medial
+open-syllable rates stay aligned with the fitted tables.
+
+When picking a coda, `prepareRimes` tries `(position, stress)` rows in
+`rimeByPosStress` first, then `position:P` (when secondary-stressed), then
+position-only `rimeByPos`, and tries non-empty same-vowel fitted rimes across
+those sources before falling back to vowel-blind audited or legal codas
+([#621](https://github.com/unglish/word-generator/issues/621)).
 
 The stress stage applies the planned pattern and draws nothing. No structural
 repair adds or removes a syllable, so the root always has the plan's length;

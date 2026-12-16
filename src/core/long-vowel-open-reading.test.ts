@@ -183,7 +183,9 @@ describe("long-vowel single letters read long (#470)", () => {
     let bareBeforeVowelNonFinal = 0;
     let writtenShortCount = 0;
     const closedNonFinalForms = new Map<string, number>();
-    for (const word of generateWords(4_000, { seed: 470, trace: true })) {
+    // Closed non-final syllables are sparser after ST4 raised zeroWeightMidWord to 18000,
+    // so scan 8,000 words while keeping every structural violation count at 0.
+    for (const word of generateWords(8_000, { seed: 470, trace: true })) {
       for (const n of longNuclei(word)) {
         const where = `${word.written.clean}: /${n.nucleus.phoneme}/ ${n.nucleus.selected} + [${n.coda.join(" ")}]`;
         // The trace's legal pool agrees with the rime: never bare where it reads short.
@@ -377,7 +379,7 @@ describe("long-vowel single letters read long (#470)", () => {
 
   it("never splits /i:/ ie with magic-e, and keeps closed /i:/ ie to English codas (shriek, chief, field)", () => {
     let closedIi = 0;
-    for (const w of generateWords(10_000, { seed: 4705, trace: true })) {
+    for (const w of generateWords(20_000, { seed: 4705, trace: true })) {
       for (const r of w.trace!.repairs) {
         if (r.rule !== "spellingRule:magic-e") continue;
         expect(repairedNucleusIs(w, r.detail, ["i:"]), w.written.clean).toBe(false);
@@ -428,9 +430,9 @@ describe("GOAT spelling in closed syllables (#508)", () => {
     let splitO = 0;
     let oaBeforeVowel = 0;
     const shortReadings: string[] = [];
-    // Medial checked codas are sparse. Cover enough of them without lowering
-    // the witness count for the medial writer path.
-    for (const word of generateWords(8_000, { seed: 508, morphology: false, trace: true })) {
+    // Medial checked codas are sparser with zeroWeightMidWord = 18000. Cover enough of
+    // them without lowering the witness count for the medial writer path.
+    for (const word of generateWords(16_000, { seed: 508, morphology: false, trace: true })) {
       for (const n of longNuclei(word, goat)) {
         const spelling = word.written.clean;
         if (n.coda.length === 0) {

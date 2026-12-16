@@ -21,7 +21,8 @@ import {
 import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
 import type { BoundaryDropPolicy } from "../segment-boundaries.js";
 import { traceStage, type TraceCollector } from "../trace.js";
-import { rimeTablePos } from "./fitted-data.js";
+import { STRESS_LEVEL_LETTERS } from "../fitted-stress-data.js";
+import type { FittedStressLetter } from "./fitted-data.js";
 import {
   adjustBoundaryThenAlignOnset,
   prepareRimes,
@@ -152,14 +153,20 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
           const repeated = tripleNucleusPenalty({
             syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition,
           });
-          const nucleus = sampleNucleus(pos, onset, selectRand, repeated, planned?.nucleusWeights[i]);
+          const isClosed = plan.codaLength > 0;
+          const nucleus = sampleNucleus(pos, onset, selectRand, repeated, planned?.nucleusWeights[i], isClosed);
           if (nucleus.length === 0) {
             throw new Error("joint-rime-onset: empty nucleus");
           }
-          const key = rimeTablePos(pos);
+          const stressLetter: FittedStressLetter | undefined = plans.length === 1
+            ? "P"
+            : planned
+              ? (STRESS_LEVEL_LETTERS[planned.levels[i]!] as FittedStressLetter)
+              : undefined;
+          const key = stressLetter ? `${pos}:${stressLetter}` : pos;
           let table = rimes.get(key);
           if (!table) {
-            table = prepareRimes(rules, config, pos);
+            table = prepareRimes(rules, config, pos, stressLetter);
             rimes.set(key, table);
           }
           const coda = table.draw(onset, nucleus, plan.codaLength, selectRand);

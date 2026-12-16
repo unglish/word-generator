@@ -492,4 +492,61 @@ describe("planned root stress (#640 ST3)", () => {
     expect(drawn.P).toBeGreaterThan(10);
     expect(drawn.U).toBeGreaterThan(10);
   });
+
+  it("honors a custom table that zeroes a vowel in one closure without double-counting stress", () => {
+    const others = Object.keys(table.nuclei.initial).filter(nucleus => nucleus !== "ɪ");
+    const closedOnlyI: FittedStressTable = {
+      ...handMade,
+      nuclei: {
+        ...handMade.nuclei,
+        initial: {
+          "ɪ": { open: [0, 0, 1], closed: [others.length, 0, 0] },
+          ...Object.fromEntries(others.map(nucleus => [nucleus, { open: [1, 0, 0], closed: [0, 0, 1] }])),
+        },
+      },
+    };
+    const planned = createGenerator(withTable(closedOnlyI));
+    const counts = { openP: 0, openPI: 0, closedP: 0, closedPI: 0 };
+    for (const seed of SEEDS) {
+      const { trace } = planned.generateWord({ seed, syllableCount: 2, morphology: false, trace: true });
+      if (trace!.fittedStress!.pattern[0] !== "P") continue;
+      const closed = trace!.syllablePlans![0].codaLength > 0;
+      const first = trace!.stages.find(stage => stage.name === "engineDraws")!.after[0].nucleus.join(" ");
+      if (closed) {
+        counts.closedP++;
+        if (first === "ɪ") counts.closedPI++;
+      } else {
+        counts.openP++;
+        if (first === "ɪ") counts.openPI++;
+      }
+    }
+    expect(counts.openP).toBeGreaterThan(15);
+    expect(counts.openPI).toBe(0);
+    expect(counts.closedP).toBeGreaterThan(15);
+    expect(counts.closedPI).toBe(counts.closedP);
+  });
+
+  it("lets a custom table promote an initial unstressed vowel absent from the stress-keyed bucket", () => {
+    const others = Object.keys(table.nuclei.initial).filter(nucleus => nucleus !== "ɔɪ");
+    const onlyOiUnstressed: FittedStressTable = {
+      ...handMade,
+      nuclei: {
+        ...handMade.nuclei,
+        initial: {
+          "ɔɪ": { open: [0, 0, 1], closed: [0, 0, 1] },
+          ...Object.fromEntries(others.map(nucleus => [nucleus, { open: [1, 0, 0], closed: [1, 0, 0] }])),
+        },
+      },
+    };
+    const planned = createGenerator(withTable(onlyOiUnstressed));
+    let unstressedCount = 0;
+    for (const seed of SEEDS) {
+      const { trace } = planned.generateWord({ seed, syllableCount: 2, morphology: false, trace: true });
+      const level = trace!.fittedStress!.pattern[0] as "P" | "U";
+      const first = trace!.stages.find(stage => stage.name === "engineDraws")!.after[0].nucleus.join(" ");
+      expect(first === "ɔɪ", `seed ${seed}, planned ${level}`).toBe(level === "U");
+      unstressedCount += level === "U" ? 1 : 0;
+    }
+    expect(unstressedCount).toBeGreaterThan(15);
+  });
 });

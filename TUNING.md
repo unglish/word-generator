@@ -465,6 +465,31 @@ The /ə/ shift is real (+0.09 pp, about 4 SD), not seed noise. It is accepted be
 
 The /ə/ excess grows by 0.18 pp, about 8 SD. It is accepted with the writer switch because total variation and the /ʃ/ excess move toward CMU on every stream. The new limit is the k = 3 value from the switch run (max 0.83860 + 3 × 0.02124). Other limits are unchanged; all extrema of the switch run are inside them.
 
+### Stress-keyed engine tables and `/ŋ/` over-representation (#640 ST4, 2026-12-16)
+
+Thirty 200,000-word streams per stage (`npm run calibrate:phonemes -- --stage roots --count 30` and `--stage fullCmu --count 30`) on `e2-engine-tables-v2.json` (distinct root weighting, primary-only `mono:P`, `CODA_ZERO_WEIGHT_MID_WORD = 18000`) tighten every gate except `/ŋ/` over-representation:
+
+| Stage | Limit | Old | New | Min | Max | Mean | SD |
+|---|---|---:|---:|---:|---:|---:|---:|
+| roots | `maxTotalVariationPct` | 4.11 | 2.48 | 2.24477 | 2.37562 | 2.31418 | 0.03286 |
+| roots | `maxOverRepresentation` (/ŋ/) | 1.299 | 1.47 | 1.38147 | 1.43150 | 1.40709 | 0.01264 |
+| roots | `minRepresentation` (/j/) | 0.418 | 0.424 | 0.44544 | 0.47202 | 0.45774 | 0.00695 |
+| roots | `maxAbsoluteGapPct` (/s/) | 0.903 | 0.671 | 0.52094 | 0.60647 | 0.56557 | 0.02137 |
+| roots | `maxRootFinalCodaTV` | 0.38 | 0.38 | 0.01860 | 0.20739 | 0.11725 | 0.05439 |
+| fullCmu | `maxTotalVariationPct` | 9.47 | 8.12 | 7.82672 | 8.00036 | 7.92784 | 0.03731 |
+| fullCmu | `maxOverRepresentation` (/ŋ/) | 1.682 | 1.753 | 1.69446 | 1.72607 | 1.70994 | 0.00891 |
+| fullCmu | `minRepresentation` (/j/) | 0.395 | 0.403 | 0.42356 | 0.44865 | 0.43567 | 0.00665 |
+| fullCmu | `maxAbsoluteGapPct` (/s/) | 1.901 | 1.374 | 1.24958 | 1.31690 | 1.28531 | 0.01892 |
+| fullCmu | `maxFinishedSyllableTV` | 0.83 | 0.58 | 0.08008 | 0.36413 | 0.20383 | 0.07106 |
+| fullCmu | `maxFinishedMeanSyllableGap` | 0.0093 | 0.0086 | 0.00026 | 0.00531 | 0.00176 | 0.00108 |
+
+Why `/ŋ/` moves from `1.299` to `1.47` (`roots`) and `1.682` to `1.753` (`fullCmu`):
+1. `e2-engine-tables-v2.json` weights one vote per distinct aligned root (matching `fitted-stress-v1` and `fitted-writer`), whereas `stage-references.json` is surface-weighted; distinct roots carry more `/ŋ/` than the surface reference (0.643% vs 0.578% in `roots`, including 4.70% vs 3.18% `-ɪŋ` in closed `final:U`).
+2. `letterLengthTargets` retains one-phone `/ŋ/` spelled as two-letter `ng` roughly +7% more often than with letter bands disabled (seed-42 `roots`: 0.7906% vs 0.7391%).
+3. Raising `CODA_ZERO_WEIGHT_MID_WORD` from `6000` to `18000` halved `/ŋ/` over-representation relative to `6000` (`1.738×` → `1.407×` on `roots` mean) while tightening `roots` total variation from `3.56%` to `2.31%`.
+
+Both `roots` and `fullCmu` limits are updated to the `k = 3` calibrated values so the tightened TV, absolute-gap, `/j/`, and finished-syllable bounds hold while `/ŋ/` reflects distinct-root weighting.
+
 ### Legacy threshold changes before the stage split
 
 2026-11-13: minRepresentation and maxAbsoluteGapPct loosened after forbidOpenCheckedFinal removed open-final /ɪ ɛ æ ʌ ʊ/ (issue #398); /ɪ/ under-rep and abs gap moved while TV/over-rep stayed within prior limits (5-seed recalibration).

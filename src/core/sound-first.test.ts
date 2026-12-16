@@ -10,8 +10,8 @@ const monosyllable = { syllableCount: 1, morphology: false, trace: true } as con
 
 describe("sound-first root letter-length acceptance", () => {
   it.each([
-    [1, 2, 3],
-    [1, 180, 7],
+    [1, 3, 3],
+    [1, 70, 7],
     [7, 4, 14],
   ] as const)("accepts a root with %i syllables at seed %i on the first proposal", (syllableCount, seed, letters) => {
     const { trace } = generator.generateWord({ ...monosyllable, syllableCount, seed });
@@ -24,7 +24,7 @@ describe("sound-first root letter-length acceptance", () => {
   });
 
   it("passes over a spelling two letters above the preferred range", () => {
-    const selection = generator.generateWord({ ...monosyllable, seed: 5280 }).trace!.selection!;
+    const selection = generator.generateWord({ ...monosyllable, seed: 284 }).trace!.selection!;
     expect(selection.proposedLengths).toContainEqual({ syllables: 1, letters: 8, phonemes: 5, count: 1 });
     expect(selection.rejectionReasons.letterLength).toBe(1);
     expect(selection.selected).toMatchObject({ letters: 6, phonemes: 5 });
@@ -54,7 +54,7 @@ describe("sound-first root letter-length acceptance", () => {
     expect(selection.status).toBe("fallback");
   });
 
-  it.each([["joint-rime-onset", 4], ["legacy-weighted", 3]] as const)(
+  it.each([["joint-rime-onset", 3], ["legacy-weighted", 3]] as const)(
     "preserves the letter-length warmup for %s", (rootEngine, seed) => {
       const other = createGenerator({ ...englishConfig, rootEngine });
       const selection = other.generateWord({ ...monosyllable, seed }).trace?.selection;
@@ -64,7 +64,7 @@ describe("sound-first root letter-length acceptance", () => {
   );
 
   it("still opens the two-letter monosyllable exception on the sixth proposal", () => {
-    const selection = generator.generateWord({ ...monosyllable, seed: 5057 }).trace?.selection;
+    const selection = generator.generateWord({ ...monosyllable, seed: 530 }).trace?.selection;
     expect(selection).toMatchObject({
       acceptedBy: "relaxed",
       attemptsExecuted: 6,
@@ -82,7 +82,7 @@ describe("sound-first root letter-length acceptance", () => {
         ...config,
         syllableStructure: { ...config.syllableStructure, letterLengthRelaxedAfter },
       });
-      const selection = customized.generateWord({ ...monosyllable, seed: 4 }).trace?.selection;
+      const selection = customized.generateWord({ ...monosyllable, seed: 18 }).trace?.selection;
       expect(selection?.attemptsExecuted).toBeGreaterThan(1);
       expect(selection?.scheduledRelaxedAfter).toBe(opening);
     },
@@ -93,7 +93,7 @@ describe("sound-first root letter-length acceptance", () => {
       ...config,
       syllableStructure: { ...config.syllableStructure, letterLengthTargets: { 1: [2, 5, 6, 8] } },
     });
-    const short = customized.generateWord({ ...monosyllable, seed: 4 }).trace?.selection;
+    const short = customized.generateWord({ ...monosyllable, seed: 3 }).trace?.selection;
     expect(short?.rejectionReasons.letterLength).toBeGreaterThan(0);
     expect(short?.attemptsExecuted).toBeGreaterThan(1);
     const close = customized.generateWord({ ...monosyllable, seed: 0 }).trace?.selection;

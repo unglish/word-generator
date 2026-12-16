@@ -8,6 +8,7 @@ import { handSetSecondary, ruleStress } from "../test-support/rule-stress.js";
 import { stageCount, withStageDraws } from "../test-support/stage-stream-probe.js";
 import type { Word } from "../types.js";
 import { scoreLetterLength } from "./length-semantics.js";
+import { measureSpellingBudgets } from "./spelling-budget.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 import { generateWord, legacyEnglishConfig, legacyGenerator } from "../test-support/legacy-english.js";
 
@@ -54,7 +55,7 @@ describe("medial closure spelling after root selection", () => {
     { sound: "k", from: "k", to: "ck", config: legacyEnglishConfig, firstSeed: 0, limit: 4_000 },
     { sound: "tʃ", from: "ch", to: "tch", config: legacyEnglishConfig, firstSeed: 0, limit: 6_000 },
     { sound: "dʒ", from: "g", to: "dg", config: dʒBeforeE, firstSeed: 0, limit: 12_000 },
-    { sound: "dʒ", from: "j", to: "dg", config: legacyEnglishConfig, firstSeed: 20_000, limit: 18_000 },
+    { sound: "dʒ", from: "j", to: "dg", config: dʒBeforeE, firstSeed: 0, limit: 4_000 },
   ])("respells medial /$sound/ from $from to $to and preserves the adjacent vowel", ({ sound, from, to, config, firstSeed, limit }) => {
     const english = createGenerator(config);
     const example = findExample(candidate => closureSelection(candidate, sound)?.selected === from,
@@ -132,7 +133,7 @@ describe("medial closure spelling after root selection", () => {
     const before = findExample(word => word.trace!.graphemeSelections.some(choice =>
       choice.position === "onset" && choice.syllableIndex === 1 && choice.phoneme === "k" &&
       choice.doubling?.reason === "roll-failed"), {
-      generator: control, property: "a medial k whose selection-time roll failed", firstSeed: 1_901, limit: 3_000,
+      generator: control, property: "a medial k whose selection-time roll failed", firstSeed: 1_901, limit: 15_000,
       options: { morphology: false },
     });
     const choice = before.word.trace!.graphemeSelections.find(entry =>
@@ -358,15 +359,17 @@ describe("medial closure spelling after root selection", () => {
   });
 
   it("retains ch when tch would exceed the raw consonant-letter budget", () => {
-    const limited = createGenerator({ ...legacyEnglishConfig, writtenFormConstraints: {
+    const limitedConstraints = {
       ...legacyEnglishConfig.writtenFormConstraints, maxConsonantLetters: 2,
-    } });
+    };
+    const limited = createGenerator({ ...legacyEnglishConfig, writtenFormConstraints: limitedConstraints });
     const { before, after } = searchSeeds({ property: "a tch candidate with an otherwise unchanged two-letter budget", limit: 8_000 },
       seed => {
         const request = { ...options, seed, trace: true };
         const ordinary = generateWord(request);
         if (!closureSelection(ordinary, "tʃ")) return undefined;
         const before = control.generateWord(request);
+        if (measureSpellingBudgets(before.written.clean, limitedConstraints).exceeded.length) return undefined;
         const after = limited.generateWord(request);
         if (JSON.stringify(before.trace?.selection) !== JSON.stringify(after.trace?.selection)) return undefined;
         return { before, after };

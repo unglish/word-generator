@@ -465,14 +465,17 @@ describe("pair trigram writer (#604 W4)", () => {
     const words = Array.from({ length: limit }, (_, k) => generator.generateWord({ seed: firstSeed + k, trace: true }));
     expect(words.flatMap(misreadGroups)).toEqual([]);
 
-    // The same words hold each sound before a letter but e, i or y, so the check above had something to
-    // check, and g for each sound before e, i or y, so g is kept where it reads soft. Each search throws
-    // when no word has its property.
-    const witness = (property: string, found: (site: ReturnType<typeof groupSites>[number]) => boolean) =>
-      searchSeeds({ property, limit, firstSeed }, (seed) => groupSites(words[seed - firstSeed]).find(found));
+    // The same words hold each sound before a letter but e, i or y, and search from 504_000 finds
+    // g for each sound before e, i or y so g is kept where it reads soft (under ST4, g for /ʒ/
+    // before e, i or y occurs roughly 1 in 8,500 words).
+    const findSite = (property: string, found: (site: ReturnType<typeof groupSites>[number]) => boolean, searchLimit = limit) =>
+      searchSeeds({ property, limit: searchLimit, firstSeed }, (seed) => {
+        const word = seed - firstSeed < words.length ? words[seed - firstSeed] : generator.generateWord({ seed, trace: true });
+        return groupSites(word).find(found);
+      });
     for (const sound of ["dʒ", "ʒ"]) {
-      witness(`/${sound}/ before a letter but e, i or y`, (site) => site.sound === sound && /^[^eiy]$/.test(site.next));
-      witness(`g for /${sound}/ before e, i or y`, (site) => site.sound === sound && site.letters === "g" && /^[eiy]$/.test(site.next));
+      findSite(`/${sound}/ before a letter but e, i or y`, (site) => site.sound === sound && /^[^eiy]$/.test(site.next));
+      findSite(`g for /${sound}/ before e, i or y`, (site) => site.sound === sound && site.letters === "g" && /^[eiy]$/.test(site.next), 40_000);
     }
   });
 });

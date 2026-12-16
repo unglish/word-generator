@@ -138,7 +138,7 @@ describe("legal grapheme selection", () => {
     }, {
       property: "an unstressed KIT + coda affricate before /j/",
       generator: codaAffricateGenerator("j"),
-      options: { syllableCount: 4, morphology: false }, limit: 3_000,
+      options: { syllableCount: 4, morphology: false }, limit: 15_000,
     });
     const choice = codaAffricateBefore(word, "j", "onset");
 

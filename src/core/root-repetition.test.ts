@@ -76,7 +76,7 @@ describe("root repetition weights", () => {
     const ordinaryRand = createSeededRng(497);
     const weightedRand = createSeededRng(497);
     let triplesBroken = 0;
-    for (let index = 0; index < 400; index++) {
+    for (let index = 0; index < 1_500; index++) {
       const { value: ordinary, draws: ordinaryDraws } = withStageDraws(() => withoutReductionPenalty.generateWord({ ...options, rand: ordinaryRand }));
       const { value: weighted, draws: weightedDraws } = withStageDraws(() => generateWord({ ...options, rand: weightedRand }));
       expect(weighted.written).toEqual(ordinary.written);

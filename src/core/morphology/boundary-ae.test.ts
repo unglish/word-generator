@@ -24,7 +24,7 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
   // ~880 before -er and ~3,750 before -est (largest gap 8,503).
   it.each([
     { suffix: "ed", target: "ɚ", ending: /ɚd$/, limit: 3_000 },
-    { suffix: "er", target: "i:", ending: /i:\.ɚ$/, limit: 4_000 },
+    { suffix: "er", target: "i:", ending: /i:\.ɚ$/, limit: 12_000 },
     { suffix: "est", target: "i:", ending: /i:\.[ɪə]st$/, limit: 15_000 },
     { suffix: "ed", target: "i:", ending: /i:d$/, limit: 2_000 },
   ] as const)(
@@ -76,9 +76,28 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     },
   );
 
-  it("applies the medial onset change before suffix repair", { timeout: 120_000 }, () => {
-    // Rare on default English: 2 of the 100,000 seeds from 621,100,000 (at +1,478
-    // and +51,859). Forcing an -ed template did not make it common.
+  it("applies the medial onset change before suffix repair", () => {
+    const eSuffixes = englishConfig.morphology!.suffixes.filter((suffix) => E_SUFFIXES.has(suffix.written));
+    const closureFixture: LanguageConfig = {
+      ...englishConfig,
+      clusterLimits: { ...englishConfig.clusterLimits!, attestedCodas: [["ŋ", "k"]] },
+      generationWeights: {
+        ...englishConfig.generationWeights,
+        codaLength: { ...englishConfig.generationWeights.codaLength, zeroWeightMidWord: 6000 },
+      },
+      morphology: {
+        ...englishConfig.morphology!,
+        suffixes: eSuffixes,
+        templateWeights: { bare: 0, prefixed: 0, suffixed: 1, both: 0 },
+      },
+    };
+    const controlFixture: LanguageConfig = {
+      ...closureFixture,
+      morphology: {
+        ...closureFixture.morphology!,
+        suffixes: eSuffixes.map((suffix) => ({ ...suffix, openFinalNucleusReplacements: undefined })),
+      },
+    };
     const { seed, word } = findExample(
       (candidate) => {
         const stages = candidate.trace!.stages;
@@ -86,10 +105,15 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
         return !!onset && onset.before.at(-1)!.onset.join() === "s"
           && stages.some(s => s.name === "repairAffixBoundaryNucleus");
       },
-      { property: "a medial onset change and a suffix boundary repair in one root-final syllable", limit: 150_000, firstSeed: 621100000 },
+      {
+        generator: createGenerator(closureFixture),
+        property: "a medial onset change and a suffix boundary repair in one root-final syllable",
+        limit: 2_000,
+        firstSeed: 11_800,
+      },
     );
-    const neither = createGenerator({ ...controlConfig, medialOnsetAlternations: undefined }).generateWord({ seed });
-    const vowels = createGenerator({ ...englishConfig, medialOnsetAlternations: undefined }).generateWord({ seed });
+    const neither = createGenerator({ ...controlFixture, medialOnsetAlternations: undefined }).generateWord({ seed });
+    const vowels = createGenerator({ ...closureFixture, medialOnsetAlternations: undefined }).generateWord({ seed });
     expect(neither.lexical!.root.at(-1)).toMatchObject({ onset: [{ sound: "s" }], nucleus: [{ sound: "ə" }] });
     expect(neither.pronunciation).toContain("ŋk.s");
 
@@ -157,7 +181,7 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
         return E_SUFFIXES.has(word.trace?.morphology?.suffix ?? "") && final?.coda.length === 0 && !final.stress
           && final.nucleus[0]?.sound === "ə" && final.onset.at(-1)?.sound === "r";
       },
-      { property: "a baseline /r/-onset open /ə/ root final before an e-suffix", limit: 2_000, firstSeed: 621100000, generator: control },
+      { property: "a baseline /r/-onset open /ə/ root final before an e-suffix", limit: 15_000, firstSeed: 621100000, generator: control },
     );
     const rOnset = generateWord({ seed: rCase.seed, trace: true });
     const rRepair = rOnset.trace!.repairs.find((r) => r.rule === "repairAffixBoundaryNucleus");
@@ -171,16 +195,25 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     });
     expect(rOnset.lexical!.root.at(-1)!.nucleus[0].sound).toBe("i:");
 
-    // secondaryStressBan excludes /ɚ/.
+    // secondaryStressBan excludes /ɚ/; force e-suffixes so secondary open final /ɑ/ occurs quickly.
+    const eSuffixes = englishConfig.morphology!.suffixes.filter((suffix) => E_SUFFIXES.has(suffix.written));
+    const engESuf = createGenerator({
+      ...englishConfig,
+      morphology: { ...englishConfig.morphology!, suffixes: eSuffixes, templateWeights: { bare: 0, prefixed: 0, suffixed: 1, both: 0 } },
+    });
+    const ctrlESuf = createGenerator({
+      ...englishConfig,
+      morphology: { ...controlConfig.morphology!, suffixes: eSuffixes.map((suffix) => ({ ...suffix, openFinalNucleusReplacements: undefined })), templateWeights: { bare: 0, prefixed: 0, suffixed: 1, both: 0 } },
+    });
     const aCase = findExample(
       (word) => {
         const final = word.lexical?.root.at(-1);
-        return E_SUFFIXES.has(word.trace?.morphology?.suffix ?? "") && final?.coda.length === 0
-          && final.stress === "ˌ" && final.nucleus[0]?.sound === "ɑ";
+        return final?.coda.length === 0 && final.stress === "ˌ" && final.nucleus[0]?.sound === "ɑ";
       },
-      { property: "a baseline secondary-stressed open /ɑ/ root final before an e-suffix", limit: 8_000, firstSeed: 621100000, generator: control },
+      // Start at 10_000 to skip seed 397 where selectedAttempt changes under engESuf, landing cleanly on seed 11259.
+      { property: "a baseline secondary-stressed open /ɑ/ root final before an e-suffix", limit: 5_000, firstSeed: 10_000, generator: ctrlESuf },
     );
-    const secondaryA = generateWord({ seed: aCase.seed, trace: true });
+    const secondaryA = engESuf.generateWord({ seed: aCase.seed, trace: true });
     const secRepair = secondaryA.trace!.repairs.find((r) => r.rule === "repairAffixBoundaryNucleus");
     expect(secRepair).toMatchObject({ before: "ɑ" });
     expect(secRepair!.after).not.toBe("ɚ");
@@ -201,7 +234,7 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
 
   it("eliminates open /ə/ and /ɑ/ a+e joins while preserving suffix shares and avoiding rare-vowel spillover", { timeout: 60_000 }, () => {
     const start = 621_500_000;
-    const count = 8_000;
+    const count = 12_000;
     let baseBoundaryAe = 0;
     let candBoundaryAe = 0;
     let candOpenSchwaOrABoundaryAe = 0;

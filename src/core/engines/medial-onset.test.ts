@@ -72,7 +72,7 @@ describe("medial root onsets after /ŋk/", () => {
     expect(validateJunction(sounds("ŋ", "k"), sounds("t", "r"), englishConfig)).toBe(false);
     expect(validateJunction(sounds("ŋ", "k"), sounds("tʃ"), englishConfig)).toBe(false);
     const { seed } = searchSeeds(
-      { property: "a root /ŋk.s/ join before a rime that only begins like a licensed one", limit: 5_000 },
+      { property: "a root /ŋk.s/ join before a rime that only begins like a licensed one", limit: 10_000 },
       partialRimeJoin,
     );
     const word = generateWord({ seed, trace: true });
@@ -116,7 +116,7 @@ describe("medial root onsets after /ŋk/", () => {
       ] },
     }) } });
     const counts = new Map<string, number>();
-    for (let seed = 837040000; seed < 837045000; seed++) {
+    for (let seed = 837040000; seed < 837060000; seed++) {
       const root = ruleStressed.generateWord({ seed }).lexical!.root;
       for (let i = 1; i < root.length; i++) {
         const left = root[i - 1].coda;

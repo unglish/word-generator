@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord, type LanguageConfig } from "../index.js";
 import { findExample } from "../test-support/find-example.js";
+import { ruleStress } from "../test-support/rule-stress.js";
 import type { Word } from "../types.js";
 
 const stageName = "alternateUnstressedRootNuclei";
@@ -70,30 +71,46 @@ describe("unstressed lexical root edges", () => {
       const last = stage?.before.at(-1);
       return !!last && !last.stress && last.nucleus[0] === source && last.coda[0] === "r"
         && stage?.before.at(-2)?.nucleus[0] !== "ə";
-    }, { property: `unstressed /${source}/ before coda r`, options: { morphology: false }, limit: 2_000, generator });
+    }, { property: `unstressed /${source}/ before coda r`, options: { morphology: false }, limit: 5_000, generator });
     expect(alternationStage(word)?.after.at(-1)?.nucleus).toEqual([source]);
   });
 });
 
 describe("final vowel choice by complete coda", () => {
   const policy = englishConfig.unstressedRootNuclei!;
+  // ST4's final:U table rarely emits closed unstressed /i:/; closed-final cases run under rule-based stress.
+  const otRuleStress = ruleStress({
+    type: "ot",
+    otConfig: {
+      constraints: [
+        { name: "WSP", weight: 3 },
+        { name: "ALIGN-LEFT", weight: 6.5 },
+        { name: "ALIGN-RIGHT", weight: 1 },
+        { name: "NONFINALITY", weight: 12, nucleusWeightAdjustments: { "ɚ": 5.5 } },
+        { name: "NONINITIAL", weight: 8.5 },
+      ],
+      noise: 4,
+    },
+  });
+  const ruledConfig: LanguageConfig = { ...englishConfig, pronunciation: { ...englishConfig.pronunciation, stress: otRuleStress } };
+  const ruled = createGenerator(ruledConfig);
   const control = createGenerator({
-    ...englishConfig, unstressedRootNuclei: { ...policy, finalByCoda: [] },
+    ...ruledConfig, unstressedRootNuclei: { ...policy, finalByCoda: [] },
   });
 
   it.each([
-    [[], "ə", "i:"],
-    [["v"], "i:", "ɪ"],
-    [["l", "d"], "i:", "ə"],
-    [["n"], "i:", "ə"],
-    [["s", "t"], "i:", "ɪ"],
-  ] as const)("chooses the lexical vowel before spelling for coda %j after /%s/", (coda, source, target) => {
+    [[], "ə", "i:", { generateWord }],
+    [["v"], "i:", "ɪ", ruled],
+    [["l", "d"], "i:", "ə", ruled],
+    [["n"], "i:", "ə", ruled],
+    [["s", "t"], "i:", "ɪ", ruled],
+  ] as const)("chooses the lexical vowel before spelling for coda %j after /%s/", (coda, source, target, generator) => {
     const { seed, word } = findExample(word => {
       const stage = alternationStage(word);
       const last = stage?.before.at(-1);
       return !!last && last.nucleus[0] === source && last.coda.join(" ") === coda.join(" ")
         && stage?.after.at(-1)?.nucleus[0] !== source;
-    }, { property: `a changed final /${source}/ before coda ${JSON.stringify(coda)}`, limit: 20_000 });
+    }, { generator, property: `a changed final /${source}/ before coda ${JSON.stringify(coda)}`, limit: 20_000 });
     const stage = alternationStage(word)!;
     const before = stage.before.at(-1)!;
     expect(before.stress).toBeUndefined();
@@ -102,13 +119,13 @@ describe("final vowel choice by complete coda", () => {
     expect(word.trace!.graphemeSelections.filter(unit => unit.position === "nucleus").at(-1)?.phoneme).toBe(target);
     const plain = { ...word };
     delete plain.trace;
-    expect(plain).toEqual(generateWord({ seed }));
+    expect(plain).toEqual(generator.generateWord({ seed }));
   });
 
   it("protects an unstressed /i:ld/ rime after a listed onset even with an otherwise certain change", () => {
     // English lists /f/ (field), but unstressed final /fi:ld/ is rare, so the rule lists the onset of the first /i:ld/ it changes.
     const certain = (preserveAfter?: string[]) => createGenerator({
-      ...englishConfig,
+      ...ruledConfig,
       unstressedRootNuclei: {
         ...policy,
         finalByCoda: [{ source: "i:", target: "ə", probability: 100, coda: ["l", "d"], preserveAfter }],
@@ -138,7 +155,7 @@ describe("final vowel choice by complete coda", () => {
       return counts;
     }
     const before = measure(control);
-    const after = measure(createGenerator(englishConfig));
+    const after = measure(ruled);
     expect(after.open).toBeGreaterThan(before.open);
     expect(after.closed).toBeLessThan(before.closed);
   });

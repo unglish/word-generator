@@ -85,8 +85,16 @@ describe("exact base-spelling provenance", () => {
       ...legacyConfig,
       writtenFormConstraints: { ...legacyConfig.writtenFormConstraints, maxConsonantGraphemes: 3, maxConsonantLetters: 3 },
     });
-    const { word } = findExample(word => partialCut(word, "repairConsonantLetters") !== undefined, {
-      property: "a consonant repair cutting part of one selected spelling", limit: 2000, generator, options: { morphology: true },
+    const { word } = findExample(word => {
+      const edit = partialCut(word, "repairConsonantLetters");
+      if (!edit) return false;
+      const base = word.trace!.baseSpelling!;
+      const { unitId } = selectionOrigin(edit.input[0])!;
+      const cutOffsets = new Set(edit.input.map(cell => selectionOrigin(cell)!.offset));
+      const kept = [...base.units[unitId].afterDoubling].filter((_, offset) => !cutOffsets.has(offset)).join("");
+      return kept.length > 0 && base.cells.filter(cell => selectionOrigin(cell)?.unitId === unitId).map(cell => cell.text).join("") === kept;
+    }, {
+      property: "a consonant repair cutting part of one selected spelling without a later rewrite", limit: 4000, generator, options: { morphology: true },
     });
     const base = word.trace!.baseSpelling!;
     const edit = partialCut(word, "repairConsonantLetters")!;

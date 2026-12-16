@@ -1,14 +1,13 @@
 import { expect, it } from "vitest";
-import { createGenerator, createSeededRng, englishConfig, generateWord } from "../index.js";
+import { createGenerator, createSeededRng, englishConfig } from "../index.js";
 import { findExample, searchSeeds } from "../test-support/find-example.js";
+import { withPhonemeWeights } from "../test-support/phoneme-weights.js";
 import { ruleStress } from "../test-support/rule-stress.js";
 import type { Syllable, Word } from "../types.js";
 import { matchesEnding } from "./selected-ending.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 
 const { unstressedRootEnding, ...pronunciation } = englishConfig.pronunciation;
-const control = createGenerator({ ...englishConfig, pronunciation });
-const english = [control, { generateWord }] as const;
 const otRuleStress = ruleStress({
   type: "ot",
   otConfig: {
@@ -22,10 +21,12 @@ const otRuleStress = ruleStress({
     noise: 4,
   },
 });
-const ruled = [
-  createGenerator({ ...englishConfig, pronunciation: { ...pronunciation, stress: otRuleStress } }),
-  createGenerator({ ...englishConfig, pronunciation: { ...englishConfig.pronunciation, stress: otRuleStress } }),
-] as const;
+// ST4 stress-keyed tables emit 0 unstressed final /i:k/ in 100k default words (#640 ST4;
+// deletion is tracked in ST5). Run the ending-replay contract under rule-based stress.
+const stressedEnglish = { ...englishConfig, pronunciation: { ...englishConfig.pronunciation, stress: otRuleStress } };
+const control = createGenerator({ ...englishConfig, pronunciation: { ...pronunciation, stress: otRuleStress } });
+const reading = createGenerator(stressedEnglish);
+const english = [control, reading] as const;
 
 const hasShortI = (syllable?: Syllable) => !!syllable?.nucleus.some(p => p.sound === "ɪ");
 function finalRootVowel(word: Word): string | undefined {
@@ -46,8 +47,8 @@ type Template = "bare" | "suffixed" | "prefixed" | "both";
 function readingGenerators(template: Template) {
   if (template === "bare" || template === "suffixed") return english;
   const templateWeights = { bare: 0, suffixed: 0, prefixed: 0, both: 0, [template]: 1 };
-  const config = { ...englishConfig, morphology: { ...englishConfig.morphology!, templateWeights } };
-  return [createGenerator({ ...config, pronunciation }), createGenerator(config)] as const;
+  const config = { ...stressedEnglish, morphology: { ...englishConfig.morphology!, templateWeights } };
+  return [createGenerator({ ...config, pronunciation: { ...pronunciation, stress: otRuleStress } }), createGenerator(config)] as const;
 }
 
 function findReading(template: Template) {
@@ -92,10 +93,10 @@ it("preserves the entire original trace when declining an accepted root", () => 
     const word = control.generateWord({ seed, trace: true });
     const declined = word.trace!.selection!.status === "accepted" && !reducedBeforeEnding(word)
       && matchesEnding(word.lexical!.root, unstressedRootEnding!) && spelledIc(word)
-      && generateWord({ seed }).pronunciation === word.pronunciation;
+      && reading.generateWord({ seed }).pronunciation === word.pronunciation;
     return declined ? { seed, word } : undefined;
   });
-  expect(generateWord({ seed, trace: true })).toEqual(word);
+  expect(reading.generateWord({ seed, trace: true })).toEqual(word);
 });
 
 it("preserves the entire original trace when declining a fallback root", () => {
@@ -103,8 +104,8 @@ it("preserves the entire original trace when declining a fallback root", () => {
   const unreachable: [number, number, number, number] = [1000, 1000, 1000, 1000];
   const syllableStructure = { ...englishConfig.syllableStructure,
     letterLengthTargets: { ...englishConfig.syllableStructure.letterLengthTargets, 3: unreachable } };
-  const fallbackControl = createGenerator({ ...englishConfig, syllableStructure, pronunciation });
-  const fallbackEnglish = createGenerator({ ...englishConfig, syllableStructure });
+  const fallbackControl = createGenerator({ ...englishConfig, syllableStructure, pronunciation: { ...pronunciation, stress: otRuleStress } });
+  const fallbackEnglish = createGenerator({ ...stressedEnglish, syllableStructure });
   const { options, word } = findExample(word => matchesEnding(word.lexical!.root, unstressedRootEnding!) && spelledIc(word), {
     generator: fallbackControl, options: { syllableCount: 3, morphology: false },
     property: "a fallback root whose final unstressed /i:k/ is spelled ic", limit: 8_000,
@@ -113,36 +114,43 @@ it("preserves the entire original trace when declining a fallback root", () => {
   expect(fallbackEnglish.generateWord(options)).toEqual(word);
 });
 
+const boostedVowels = withPhonemeWeights(stressedEnglish, phoneme =>
+  ["i:", "ɛ", "ɪ"].includes(phoneme.sound) ? { ...phoneme, nucleus: (phoneme.nucleus ?? 1) * 15 } : phoneme);
+const boostedRuled = [
+  createGenerator({ ...boostedVowels, rootEngine: "legacy-weighted", pronunciation: { ...pronunciation, stress: otRuleStress } }),
+  createGenerator({ ...boostedVowels, rootEngine: "legacy-weighted" }),
+] as const;
+
 // The reductions are rare under fitted stress, so those rows search the rule-stress generators.
 // Each search starts at a seed known to hold an example; a change to an earlier stage's draws can move it.
 it.each([
-  ["a different vowel spelled before -ic", 2604260, english, (word: Word) => {
+  ["a different vowel spelled before -ic", 0, english, {}, (word: Word) => {
     const vowel = finalRootVowel(word);
     return !!vowel && vowel !== "i:" && vowel !== "ɪ" && word.trace!.baseSpelling!.surface.endsWith("ic");
   }],
-  ["a base spelling ending in -ick", 60_000, english,
+  ["a base spelling ending in -ick", 0, english, {},
     (word: Word) => finalRootVowel(word) === "i:" && word.trace!.baseSpelling!.surface.endsWith("ick")],
-  ["a suffix vowel after -ic respelled -ik", 11_000, english, (word: Word) => {
+  ["a suffix vowel after -ic respelled -ik", 0, english, {}, (word: Word) => {
     const base = word.trace!.baseSpelling!.surface;
     return spelledIc(word) && word.syllables[rootEnd(word) + 1]?.onset.length === 0
       && word.written.clean.includes(base.slice(0, -1) + "k");
   }],
-  ["a reduced closed syllable before the ending", 2616318, ruled,
+  ["a reduced closed syllable before the ending", 0, boostedRuled, { syllableCount: 3 },
     (word: Word) => reducedBeforeEnding(word) && word.lexical!.root.at(-2)!.coda.length > 0],
-  ["a reduced open syllable before the ending", 2607805, ruled,
+  ["a reduced open syllable before the ending", 0, boostedRuled, { syllableCount: 3 },
     (word: Word) => reducedBeforeEnding(word) && !word.lexical!.root.at(-2)!.coda.length],
-  ["three consecutive short vowels", 618289582, ruled,
+  ["three consecutive short vowels", 0, boostedRuled, { syllableCount: 3 },
     (word: Word) => reducedBeforeEnding(word) && hasShortI(word.syllables[rootEnd(word) - 2])],
-] as const)("preserves the entire original trace when declining %s", (property, firstSeed, [baseline, generator], situation) => {
-  const { seed, word } = findExample(situation, { generator: baseline, property, firstSeed, limit: 20_000 });
-  expect(generator.generateWord({ seed, trace: true })).toEqual(word);
+] as const)("preserves the entire original trace when declining %s", (property, firstSeed, [baseline, generator], options, situation) => {
+  const { seed, word } = findExample(situation, { generator: baseline, property, firstSeed, limit: 10_000, options });
+  expect(generator.generateWord({ ...options, seed, trace: true })).toEqual(word);
 });
 
 it("uses exactly one stream key even when the selected attempt is replayed", () => {
   const { seed, word } = findReading("suffixed");
   const next = createSeededRng(seed);
   let calls = 0;
-  expect(generateWord({ rand: () => { calls++; return next(); } }).pronunciation).toBe(word.pronunciation);
+  expect(reading.generateWord({ rand: () => { calls++; return next(); } }).pronunciation).toBe(word.pronunciation);
   expect(calls).toBe(2);
 });
 
@@ -155,7 +163,7 @@ it("respects the configured root rime ban before spelling the alternative", () =
       { nucleus: ["ɪ"], coda: ["k"] },
     ],
   };
-  const generator = createGenerator({ ...englishConfig, codaConstraints });
+  const generator = createGenerator({ ...stressedEnglish, codaConstraints });
   const { seed, word: read, original } = findReading("suffixed");
   const word = generator.generateWord({ seed, trace: true });
   expect(word.written.clean).toBe(read.written.clean);
@@ -165,9 +173,9 @@ it("respects the configured root rime ban before spelling the alternative", () =
 it("keeps the original attempt distribution and spellings over a deterministic sample", () => {
   expect(unstressedRootEnding?.letters).toBe("ic");
   let changes = 0;
-  for (let seed = 2604000; seed < 2605000; seed++) {
+  for (let seed = 2604000; seed < 2610000; seed++) {
     const before = control.generateWord({ seed, trace: true });
-    const after = generateWord({ seed, trace: true });
+    const after = reading.generateWord({ seed, trace: true });
     expect(after.written).toEqual(before.written);
     expect(after.trace!.selection).toEqual(before.trace!.selection);
     if (after.pronunciation !== before.pronunciation) {
