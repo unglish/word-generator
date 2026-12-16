@@ -91,19 +91,57 @@ def config_from_checkout(root):
     return joint.strict_json(data)
 
 
-def condition_matches(test, stem, ipa, features):
-    edge = stem[0 if test["position"] == "following" else -1].rstrip("012")
+def selector_matches(selector, token, ipa, features):
+    edge = token.rstrip("012")
     sound = ipa[edge]
     traits = features.get("ɚ" if edge == "ER" else sound, {})
-    return (("sounds" not in test or sound in test["sounds"])
-            and ("voiced" not in test or traits.get("voiced") == test["voiced"])
-            and all(key not in test or traits.get(key) in test[key] for key in ("manner", "place")))
+    return (("sounds" not in selector or sound in selector["sounds"])
+            and ("voiced" not in selector or traits.get("voiced") == selector["voiced"])
+            and all(key not in selector or traits.get(key) in selector[key] for key in ("manner", "place")))
+
+
+def condition_matches(test, stem, ipa, features):
+    return selector_matches(test, stem[0 if test["position"] == "following" else -1], ipa, features)
+
+
+CMU_STRESS = {"0": "unstressed", "1": "primary", "2": "secondary"}
+
+
+def boundary_syllable_matches(test, affix_type, stem, ipa, features):
+    """The stem's final syllable for a suffix, its first for a prefix."""
+    vowels = [i for i, token in enumerate(stem) if token[-1] in CMU_STRESS]
+    if not vowels:
+        return False
+    index = vowels[-1] if affix_type == "suffix" else vowels[0]
+    vowel = stem[index]
+    if "stress" in test and CMU_STRESS[vowel[-1]] not in test["stress"]:
+        return False
+    if "nucleus" in test and not selector_matches(test["nucleus"], vowel, ipa, features):
+        return False
+    if "coda" not in test:
+        return True
+    if affix_type == "prefix":
+        raise ValueError("The root verifier cannot test the coda of a prefix's boundary syllable.")
+    return index < len(stem) - 1 and selector_matches(test["coda"], stem[-1], ipa, features)
+
+
+def variant_rank(variant):
+    test = variant.get("phonologicalCondition")
+    phoneme_rank = 2 if test is None else (0 if test.keys() & {"place", "manner", "sounds"} else 1)
+    return phoneme_rank - (0.5 if "boundarySyllable" in variant else 0)
 
 
 def variant_forms(affix, stem, ipa, features):
-    matches = [v for v in affix["allomorphs"] if condition_matches(v["phonologicalCondition"], stem, ipa, features)]
-    specific = [v for v in matches if v["phonologicalCondition"].keys() & {"place", "manner", "sounds"}]
-    return [(v.get("written", affix["written"]), v["phonemes"]) for v in (specific or matches or [affix])]
+    matches = [
+        v for v in affix["allomorphs"]
+        if ("phonologicalCondition" in v or "boundarySyllable" in v)
+        and ("phonologicalCondition" not in v or condition_matches(v["phonologicalCondition"], stem, ipa, features))
+        and ("boundarySyllable" not in v
+             or boundary_syllable_matches(v["boundarySyllable"], affix["type"], stem, ipa, features))
+    ]
+    best = min((variant_rank(v) for v in matches), default=None)
+    chosen = [v for v in matches if variant_rank(v) == best]
+    return [(v.get("written", affix["written"]), v["phonemes"]) for v in (chosen or [affix])]
 
 
 def spelling_hypotheses(word, affix, forms):

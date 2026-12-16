@@ -1234,6 +1234,13 @@ export interface AffixSyllable {
   onset: string[]; // phoneme sounds
   nucleus: string[]; // phoneme sounds
   coda: string[]; // phoneme sounds
+  /**
+   * Secondary stress this affix syllable carries in its own right, as the
+   * first syllable of English `-ary` /ˌɛr.i:/ does after an unstressed root
+   * syllable. Omit for an unstressed syllable. An affix's `stressEffect` still
+   * applies on top of it.
+   */
+  stress?: "secondary";
 }
 
 /** A syllable's stress level as a boundary condition names it. */
@@ -1309,10 +1316,7 @@ export interface PhonologicalCondition {
   place?: string[];
 }
 
-/** A single allomorphic variant of an affix. */
-export interface AllomorphVariant {
-  /** Config-driven phonological condition. */
-  phonologicalCondition: PhonologicalCondition;
+interface AllomorphVariantBase {
   /** Phoneme sequence for this variant. */
   phonemes: string[];
   /** Explicit syllable structure for this variant. */
@@ -1322,6 +1326,26 @@ export interface AllomorphVariant {
   /** Written form if different from the base affix (e.g. "-es" vs "-s"). */
   written?: string;
 }
+
+/**
+ * A single allomorphic variant of an affix. It names at least one condition:
+ * the root phoneme at the boundary (`phonologicalCondition`), the root
+ * syllable at the boundary (`boundarySyllable`), or both. The root's final
+ * syllable for a suffix and its first for a prefix is read with the root's
+ * stress, before the affix's own `stressEffect` applies.
+ */
+export type AllomorphVariant = AllomorphVariantBase & (
+  | {
+    /** Condition on the root phoneme adjacent to the affix. */
+    phonologicalCondition: PhonologicalCondition;
+    /** Condition on the root syllable adjacent to the affix. */
+    boundarySyllable?: BoundarySyllableCondition;
+  }
+  | {
+    phonologicalCondition?: undefined;
+    boundarySyllable: BoundarySyllableCondition;
+  }
+);
 
 /** A root alternation applied at an affix boundary (morphophonemics). */
 export interface MorphophonemicRule {
@@ -2880,6 +2904,87 @@ export function validateConfig(config: LanguageConfig): void {
     }
 
     const validStressLevels = new Set<SyllableStressLevel>(["primary", "secondary", "unstressed"]);
+    const validateStressLevels = (
+      levels: readonly SyllableStressLevel[],
+      label: string,
+    ): void => {
+      if (!Array.isArray(levels) || levels.length === 0) {
+        throw new Error(`${label} must be a non-empty array when provided`);
+      }
+      for (const level of levels) {
+        if (!validStressLevels.has(level)) {
+          throw new Error(`${label} has invalid level "${String(level)}"`);
+        }
+      }
+    };
+    const validatePhonemeSelector = (
+      selector: PhonemeSelector,
+      label: string,
+    ): void => {
+      for (const key of ["sounds", "manner", "place"] as const) {
+        const values = selector[key];
+        if (values !== undefined && (!Array.isArray(values) || values.length === 0)) {
+          throw new Error(`${label}.${key} must be a non-empty array when provided`);
+        }
+      }
+      for (const sound of selector.sounds ?? []) {
+        if (!phonemeSounds.has(sound)) {
+          throw new Error(`${label}.sounds contains unknown phoneme "${sound}"`);
+        }
+      }
+    };
+    const validateBoundarySyllableCondition = (
+      condition: BoundarySyllableCondition,
+      label: string,
+    ): void => {
+      if (condition.stress !== undefined) {
+        validateStressLevels(condition.stress, `${label}.stress`);
+      }
+      if (condition.nucleus) validatePhonemeSelector(condition.nucleus, `${label}.nucleus`);
+      if (condition.coda) validatePhonemeSelector(condition.coda, `${label}.coda`);
+    };
+    const validateAffixSyllables = (
+      syllables: readonly AffixSyllable[] | undefined,
+      label: string,
+    ): void => {
+      for (const [index, syllable] of (syllables ?? []).entries()) {
+        if (syllable.stress !== undefined && syllable.stress !== "secondary") {
+          throw new Error(
+            `${label}[${index}].stress has invalid value "${String(syllable.stress)}" (must be "secondary" or omitted)`,
+          );
+        }
+      }
+    };
+    const validateAffixForms = (affix: Affix, label: string): void => {
+      validateAffixSyllables(affix.syllables, `${label}.syllables`);
+      const expectedPosition = affix.type === "suffix" ? "preceding" : "following";
+      for (const [index, variant] of (affix.allomorphs ?? []).entries()) {
+        const variantLabel = `${label}.allomorphs[${index}]`;
+        validateAffixSyllables(variant.syllables, `${variantLabel}.syllables`);
+        if (!variant.phonologicalCondition && !variant.boundarySyllable) {
+          throw new Error(
+            `${variantLabel} must define phonologicalCondition, boundarySyllable, or both`,
+          );
+        }
+        if (variant.phonologicalCondition) {
+          validatePhonologicalCondition(
+            variant.phonologicalCondition,
+            `${variantLabel}.phonologicalCondition`,
+          );
+          if (variant.phonologicalCondition.position !== expectedPosition) {
+            throw new Error(
+              `${variantLabel}.phonologicalCondition.position must be "${expectedPosition}" for ${affix.type} allomorphs`,
+            );
+          }
+        }
+        if (variant.boundarySyllable) {
+          validateBoundarySyllableCondition(
+            variant.boundarySyllable,
+            `${variantLabel}.boundarySyllable`,
+          );
+        }
+      }
+    };
     const validateOpenFinalNucleusReplacement = (
       rule: OpenFinalNucleusReplacement,
       label: string,
@@ -2893,14 +2998,7 @@ export function validateConfig(config: LanguageConfig): void {
         }
       }
       if (rule.stress !== undefined) {
-        if (!Array.isArray(rule.stress) || rule.stress.length === 0) {
-          throw new Error(`${label}.stress must be a non-empty array when provided`);
-        }
-        for (const level of rule.stress) {
-          if (!validStressLevels.has(level)) {
-            throw new Error(`${label}.stress has invalid level "${String(level)}"`);
-          }
-        }
+        validateStressLevels(rule.stress, `${label}.stress`);
       }
       if (!Array.isArray(rule.replacements) || rule.replacements.length === 0) {
         throw new Error(`${label}.replacements must be a non-empty array`);
@@ -2928,6 +3026,7 @@ export function validateConfig(config: LanguageConfig): void {
 
     for (let i = 0; i < config.morphology.prefixes.length; i++) {
       const affix = config.morphology.prefixes[i];
+      validateAffixForms(affix, `morphology.prefixes[${i}]`);
       if (affix.openFinalNucleusReplacements?.length) {
         throw new Error(`morphology.prefixes[${i}].openFinalNucleusReplacements is only supported on suffixes`);
       }
@@ -2942,6 +3041,7 @@ export function validateConfig(config: LanguageConfig): void {
     }
     for (let i = 0; i < config.morphology.suffixes.length; i++) {
       const affix = config.morphology.suffixes[i];
+      validateAffixForms(affix, `morphology.suffixes[${i}]`);
       if (affix.openFinalNucleusReplacements) {
         for (let j = 0; j < affix.openFinalNucleusReplacements.length; j++) {
           validateOpenFinalNucleusReplacement(

@@ -24,6 +24,7 @@ import {
   DEFAULT_ROOT_REPAIRS,
   defaultFallbackBridgeOnsets,
   type Affix,
+  type AllomorphVariant,
   type BoundarySyllableCondition,
   type BoundaryTransform,
   type GapSpelling,
@@ -180,6 +181,22 @@ const OPEN_FINAL_BEFORE_ER_EST: readonly OpenFinalNucleusReplacement[] = [
   { sources: ["ə", "ɑ"], stress: ["unstressed"], replacements: [["i:", 85], ["ɚ", 15]] },
   STRESSED_OPEN_A_REPLACEMENTS,
 ];
+
+/**
+ * `-ary` and `-ory` after a stressed root syllable: reduced /ɚ.i:/ as in
+ * *binary* and *factory*, so no two stressed syllables meet at the join
+ * (#477, #631). After an unstressed one the base keeps a full vowel with
+ * secondary stress, as in *military* and *category*.
+ */
+const REDUCED_RHOTIC_ARY_ORY: AllomorphVariant = {
+  boundarySyllable: { stress: ["primary", "secondary"] },
+  phonemes: ["ɚ", "i:"],
+  syllables: [
+    { onset: [], nucleus: ["ɚ"], coda: [] },
+    { onset: [], nucleus: ["i:"], coda: [] },
+  ],
+  syllableCount: 2,
+};
 
 /** Doubling-suffix joins (`-ing`, `-ed`, `-er`, `-est`, `-able`); /z/ after a stressed short vowel takes `zz` (#529). */
 const BT_DOUBLE: BoundaryTransform[] = [DOUBLE_CONSONANT, DOUBLE_VOICELESS_S, VOICED_S_TO_ZZ, HARD_C_TO_CK];
@@ -919,8 +936,8 @@ export const englishConfig: LanguageConfig = {
       { type: "suffix", written: "ize", phonemes: ["aɪ", "z"], syllables: [{ onset: [], nucleus: ["aɪ"], coda: ["z"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_E },
       { type: "suffix", written: "ism", phonemes: ["ɪ", "z", "ə", "m"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["z"] }, { onset: [], nucleus: ["ə"], coda: ["m"] }], syllableCount: 2, stressEffect: "none", boundaryTransforms: BT_SILENT_E },
       // Nominal derivational suffixes — well-represented in CMU but missing from original config
-      { type: "suffix", written: "ary", phonemes: ["ɛ", "r", "i:"], syllables: [{ onset: [], nucleus: ["ɛ"], coda: ["r"] }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "attract-preceding", boundaryTransforms: BT_Y_E },
-      { type: "suffix", written: "ory", phonemes: ["ɔ", "r", "i:"], syllables: [{ onset: [], nucleus: ["ɔ"], coda: ["r"] }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "attract-preceding", boundaryTransforms: BT_Y_E },
+      { type: "suffix", written: "ary", phonemes: ["ɛ", "r", "i:"], syllables: [{ onset: [], nucleus: ["ɛ"], coda: ["r"], stress: "secondary" }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", boundaryTransforms: BT_Y_E, allomorphs: [REDUCED_RHOTIC_ARY_ORY] },
+      { type: "suffix", written: "ory", phonemes: ["ɔ", "r", "i:"], syllables: [{ onset: [], nucleus: ["ɔ"], coda: ["r"], stress: "secondary" }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", boundaryTransforms: BT_Y_E, allomorphs: [REDUCED_RHOTIC_ARY_ORY] },
       // Model the reduced rhotic in -ery directly so vowel reduction cannot turn it into /ɪr/ (#477).
       { type: "suffix", written: "ery", phonemes: ["ɚ", "i:"], syllables: [{ onset: [], nucleus: ["ɚ"], coda: [] }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", boundaryTransforms: BT_Y_E, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ER_EST },
       { type: "suffix", written: "ian", phonemes: ["i:", "ə", "n"], syllables: [{ onset: [], nucleus: ["i:"], coda: [] }, { onset: [], nucleus: ["ə"], coda: ["n"] }], syllableCount: 2, stressEffect: "attract-preceding", boundaryTransforms: BT_SILENT_E },
