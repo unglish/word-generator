@@ -11,7 +11,7 @@ import type { SyllableSnapshot } from "../trace.js";
 // final /ɚ/ (#462). A root that fails is given a suffix from the same pool
 // that fits, drawn in preview_morphology.
 
-const LATINATE = new Set(["ous", "ive", "al", "ity", "ist", "ize", "ism", "ary", "ory", "ery", "ian", "ial"]);
+const LATINATE = new Set(["ous", "ive", "al", "ity", "ist", "ize", "ism", "ary", "ory", "ery", "ian", "ial", "ation", "ition", "ution"]);
 const NATIVE_VOWEL_INITIAL = new Set(["ing", "ed", "er", "est", "able"]);
 const SUFFIXED = { bare: 0, prefixed: 0, suffixed: 100, both: 0 };
 const PREFIXED = { bare: 0, prefixed: 100, suffixed: 0, both: 0 };
@@ -87,14 +87,15 @@ describe("affix hostCondition (#462)", () => {
 
   it("records a redraw in the public trace without changing draws when traced", () => {
     const { word, options } = findExample(
-      (candidate) => candidate.trace?.morphology?.hostRedraws?.some((redraw) => redraw.boundary === "root-suffix") ?? false,
+      (candidate) => candidate.trace?.morphology?.hostRedraws?.some((redraw) =>
+        redraw.boundary === "root-suffix" && LATINATE.has(redraw.planned)) ?? false,
       { property: "a Latinate suffix redrawn on an open root", limit: 2_000, firstSeed: 462_100_000 },
     );
     const morphologyTrace = word.trace!.morphology!;
     const [redraw] = morphologyTrace.hostRedraws!;
     const hostFinal = hostRoot(word).at(-1)!;
     expect(morphologyTrace.hostRedraws).toHaveLength(1);
-    expect(redraw).toMatchObject({ boundary: "root-suffix", outcome: "redrawn", compatibleCount: 13 });
+    expect(redraw).toMatchObject({ boundary: "root-suffix", outcome: "redrawn", compatibleCount: 11 });
     expect(LATINATE.has(redraw.planned)).toBe(true);
     expect(LATINATE.has(redraw.selected)).toBe(false);
     expect(redraw.selected).toBe(morphologyTrace.suffix);

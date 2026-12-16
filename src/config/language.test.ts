@@ -374,8 +374,8 @@ describe("morphology config", () => {
     expect(englishConfig.morphology!.enabled).toBe(true);
   });
 
-  it("should have 25 suffixes and 8 prefixes", () => {
-    expect(englishConfig.morphology!.suffixes).toHaveLength(25);
+  it("should have 28 suffixes and 8 prefixes", () => {
+    expect(englishConfig.morphology!.suffixes).toHaveLength(28);
     expect(englishConfig.morphology!.prefixes).toHaveLength(8);
   });
 
@@ -1443,10 +1443,10 @@ describe("affix syllable stress and allomorph conditions", () => {
     );
   });
 
-  it("accepts the English host conditions on the 12 Latinate vowel-initial suffixes", () => {
-    const hosted = englishConfig.morphology!.suffixes.filter((suffix) => suffix.hostCondition !== undefined);
+  it("accepts the English host conditions on the 15 Latinate vowel-initial suffixes", () => {
+    const hosted = englishConfig.morphology!.suffixes.filter((suffix) => suffix.hostCondition !== undefined && /^[aeiou]/.test(suffix.written));
     expect(hosted.map((suffix) => suffix.written).sort()).toEqual(
-      ["al", "ary", "ery", "ial", "ian", "ism", "ist", "ity", "ive", "ize", "ory", "ous"],
+      ["al", "ary", "ation", "ery", "ial", "ian", "ism", "ist", "ition", "ity", "ive", "ize", "ory", "ous", "ution"],
     );
     expect(new Set(hosted.map((suffix) => suffix.hostCondition))).toEqual(
       new Set([[{ coda: {} }, { nucleus: { sounds: ["ɚ"] } }]]),
@@ -1460,6 +1460,11 @@ describe("affix syllable stress and allomorph conditions", () => {
   ] as const)("hostCondition on %s", (type, index) => {
     const withHost = (hostCondition: unknown) => withAffix(type, index, () => ({ hostCondition }));
     const label = `morphology.${type}[${index}].hostCondition`;
+
+    it.each(["", "  ", 1, null])("rejects hostGroup %o", (hostGroup) => {
+      expect(() => validateConfig(withAffix(type, index, () => ({ hostGroup }))))
+        .toThrow(`morphology.${type}[${index}].hostGroup must be a non-empty string`);
+    });
 
     it("accepts conditions on stress, nucleus or coda", () => {
       expect(() => validateConfig(withHost([{ stress: ["primary"] }, { nucleus: { sounds: ["ɚ"] } }, { coda: {} }])))

@@ -1393,8 +1393,8 @@ export interface Affix {
   syllables?: AffixSyllable[];
   /** Number of syllables this affix adds. */
   syllableCount: number;
-  /** How this affix affects stress placement. */
-  stressEffect: "none" | "attract-preceding" | "primary" | "secondary";
+  /** primary-no-clash also clears stress immediately before the affix. */
+  stressEffect: "none" | "attract-preceding" | "primary" | "primary-no-clash" | "secondary";
   /** Relative frequency weight for selection. */
   frequency: number;
   /** Config-driven boundary transforms applied at affix\u2194root junctions. */
@@ -1416,6 +1416,8 @@ export interface Affix {
    * if no affix with positive weight matches.
    */
   hostCondition?: readonly BoundarySyllableCondition[];
+  /** Prefer compatible members of this group when redrawing a rejected affix. */
+  hostGroup?: string;
 }
 
 type TemplateWeights = Record<MorphologyTemplate, number>;
@@ -2973,6 +2975,9 @@ export function validateConfig(config: LanguageConfig): void {
     };
     const validateAffixForms = (affix: Affix, label: string): void => {
       validateAffixSyllables(affix.syllables, `${label}.syllables`);
+      if (affix.hostGroup !== undefined && (typeof affix.hostGroup !== "string" || !affix.hostGroup.trim())) {
+        throw new Error(`${label}.hostGroup must be a non-empty string`);
+      }
       if (affix.hostCondition !== undefined) {
         if (!Array.isArray(affix.hostCondition) || affix.hostCondition.length === 0) {
           throw new Error(`${label}.hostCondition must be a non-empty array when provided`);

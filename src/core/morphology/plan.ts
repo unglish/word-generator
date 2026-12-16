@@ -84,9 +84,11 @@ function resolveCompatibleAffix(
   rand: RNG,
 ): ResolvedAffixChoice {
   if (matchesAffixHost(affix, boundarySyllable)) return { affix };
-  const compatible = pool.filter(
+  const fitting = pool.filter(
     (candidate) => hasPositiveWeight(candidate) && matchesAffixHost(candidate, boundarySyllable),
   );
+  const related = affix.hostGroup ? fitting.filter(candidate => candidate.hostGroup === affix.hostGroup) : [];
+  const compatible = related.length ? related : fitting;
   if (compatible.length === 0) {
     return {
       affix,

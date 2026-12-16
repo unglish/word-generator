@@ -182,7 +182,7 @@ export interface HostRedrawTrace {
   planned: string;
   /** Spelling of the affix attached instead (the planned one on fallback). */
   selected: string;
-  /** Positive-weight affixes in the pool whose `hostCondition` the root meets. */
+  /** Positive-weight candidates after host matching and group preference. */
   compatibleCount: number;
   outcome: "redrawn" | "fallback";
 }

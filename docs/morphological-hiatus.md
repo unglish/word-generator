@@ -58,16 +58,32 @@ names at least one of `stress`, `nucleus` or `coda`, as a
 `BoundarySyllableCondition` does, and the root must meet one of them.
 
 English puts `[{ coda: {} }, { nucleus: { sounds: ["ɚ"] } }]` on `-ous`,
-`-ive`, `-al`, `-ity`, `-ist`, `-ize`, `-ism`, `-ary`, `-ory`, `-ery`, `-ian`
-and `-ial`: a closed root syllable or a final /ɚ/ (*famous*, *military*).
-Native vowel-initial suffixes (`-ing`, `-ed`, `-er`, `-est`, `-able`),
-consonant-initial suffixes, `-tion` and `-sion` have none.
+`-ive`, `-al`, `-ity`, `-ist`, `-ize`, `-ism`, `-ary`, `-ory`, `-ery`, `-ian`,
+`-ial`, `-ation`, `-ition` and `-ution`. These take a closed root syllable or
+a final /ɚ/ (*famous*, *military*). Native vowel-initial suffixes (`-ing`,
+`-ed`, `-er`, `-est`, `-able`) have no host condition.
+
+Bare `-tion` follows /k/ or /p/ (*action*, *option*) and bare /ʃən/ spelled
+`-sion` follows /n/ or /l/ (*tension*, *compulsion*). These stress
+the preceding syllable. The linked forms use `stressEffect` set to
+`primary-no-clash`. It stresses the first suffix syllable (/eɪ/, /ɪ/ or /u/),
+demotes an earlier primary stress to secondary and clears stress on the
+immediately preceding syllable. This models the common pattern in the
+[ordinary CMU reference](../data/cmu/ordinary/README.md). Of 823 spellings
+ending in `-ation`, `-ition` or `-ution`, 771 end in stress pattern 0–1–0.
+The linked forms split their weight by spelling count (731, 61 and 31).
+English reserves 90% of the original `-tion` weight for trying a bare join
+first because eligible /k/ and /p/ hosts are scarce. The rest goes directly
+to linked forms. The initial combined weight stays at 14 plus 5 for `-sion`.
 
 The word plan still draws its affixes before the root, on the
 `plan_morphology` stream. On each root attempt, before boundary nucleus repair
 and affix assembly, an affix whose condition the root fails is redrawn by
 weight from the affixes in the same pool that the root meets and that have a
-positive weight. The redraw comes from the attempt's `preview_morphology`
+positive weight. If the rejected affix has a `hostGroup`, compatible members
+of that group take priority. English groups the five endings above so a root
+that cannot take bare `-tion` can still take `-ation`. If no member fits, the
+whole compatible pool remains available. The redraw comes from the attempt's `preview_morphology`
 stream. It takes no draw when the root fits the planned affix or when only
 one affix fits, so roots that fit and bare words keep their words and draws.
 When no affix fits, the planned affix is kept. The redrawn affix's own
@@ -76,7 +92,7 @@ and `-able`.
 
 `MorphologyTrace.hostRedraws` records each affix the root failed: its
 `boundary`, the `planned` and `selected` spellings, the `compatibleCount` of
-fitting affixes, and an `outcome` of `redrawn` or `fallback`. The trace's
+fitting affixes after group preference, and an `outcome` of `redrawn` or `fallback`. The trace's
 `prefix`, `suffix` and `syllableReduction` then describe the attached affixes.
 
 ## Evidence

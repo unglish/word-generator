@@ -447,11 +447,13 @@ function adjustStress(
 ): void {
   if (stressEffect === "none" || affixSyllableIndices.length === 0) return;
 
-  if (stressEffect === "primary") {
+  if (stressEffect === "primary" || stressEffect === "primary-no-clash") {
     for (const syl of syllables) {
       if (syl.stress === "\u02C8") syl.stress = "\u02CC";
     }
-    syllables[affixSyllableIndices[0]].stress = "\u02C8";
+    const first = affixSyllableIndices[0];
+    syllables[first].stress = "\u02C8";
+    if (stressEffect === "primary-no-clash" && first > 0) syllables[first - 1].stress = undefined;
   } else if (stressEffect === "secondary") {
     syllables[affixSyllableIndices[0]].stress = "\u02CC";
   } else if (stressEffect === "attract-preceding" && !isPrefix) {

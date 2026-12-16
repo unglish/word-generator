@@ -184,12 +184,12 @@ describe("legacy coda extensions preserve configured legality", () => {
   // Shapes reported in #313's root-only integration discussion (rens, wacs,
   // wacts + ly, dantitkishorcstion). Historical spellings/draws are evidence;
   // the tests locate the proposal and affix anew. Default morphology picks
-  // -tion for only one in a few thousand of these roots, hence its larger bound.
+  // -ation for only one in a few thousand of these roots, hence its larger bound.
   it.each([
     { shape: "ns", morphology: "bare", coda: ["n", "s"], suffix: undefined, limit: 2_000 },
     { shape: "ks", morphology: "bare", coda: ["k", "s"], suffix: undefined, limit: 2_000 },
     { shape: "kts", morphology: "-ly", coda: ["k", "t", "s"], suffix: "ly", limit: 2_000 },
-    { shape: "rks", morphology: "-tion", coda: ["r", "k", "s"], suffix: "tion", limit: 12_000 },
+    { shape: "rks", morphology: "-ation", coda: ["r", "k", "s"], suffix: "ation", limit: 12_000 },
   ])("preserves root coda $shape under default morphology ($morphology)", ({ coda, suffix, limit }) => {
     const generator = extensionGenerator({ coda, clusters: [coda], finalS: 100 });
     const { word } = findExample(word => {

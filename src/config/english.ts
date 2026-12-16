@@ -277,13 +277,35 @@ const lexiconTemplates = Object.values(lexiconReference.templates).reduce(
 const measuredAffixFrequencies: Readonly<Record<string, number>> = lexiconReference.affixFrequencies;
 const measuredAffixes = new Set(Object.keys(measuredAffixFrequencies));
 
+// Reserve most of the measured -tion weight for a chance at -ction/-ption.
+// Failed hosts redraw within the family. The three linked forms share the
+// remaining weight in the ratio of ordinary CMU spellings (#462).
+function nominalizations(tion: Affix): Affix[] {
+  const linkedWeight = tion.frequency / 10;
+  function linked(written: string, vowel: string, count: number): Affix {
+    return {
+      type: "suffix", written, hostGroup: "nominalization", hostCondition: LATINATE_VOWEL_HOST,
+      frequency: linkedWeight * count / (731 + 61 + 31),
+      phonemes: [vowel, ...tion.phonemes],
+      syllables: [{ onset: [], nucleus: [vowel], coda: [] }, ...tion.syllables!],
+      syllableCount: 2, stressEffect: "primary-no-clash",
+      boundaryTransforms: written === "ition" ? BT_SILENT_E : BT_Y_E,
+    };
+  }
+  return [
+    { ...tion, frequency: tion.frequency - linkedWeight },
+    linked("ation", "eɪ", 731), linked("ition", "ɪ", 61), linked("ution", "u", 31),
+  ];
+}
+
 function withLexiconAffixFrequencies(affixes: Omit<Affix, "frequency">[]): Affix[] {
-  return affixes.map(affix => {
+  return affixes.flatMap(affix => {
     if (!Object.hasOwn(measuredAffixFrequencies, affix.written)) {
       throw new Error(`Missing measured lexicon frequency for ${affix.type} "${affix.written}"`);
     }
     measuredAffixes.delete(affix.written);
-    return { ...affix, frequency: measuredAffixFrequencies[affix.written] };
+    const measured = { ...affix, frequency: measuredAffixFrequencies[affix.written] };
+    return affix.written === "tion" ? nominalizations(measured) : [measured];
   });
 }
 
@@ -887,8 +909,18 @@ export const englishConfig: LanguageConfig = {
       // y→i applies to every suffix that does not begin with `i` (#458).
       // i-initial suffixes (`-ing`, `-ist`, `-ism`, `-ive`, `-ity`, `-ize`, `-ian`, `-ial`) keep final y.
       { type: "suffix", written: "ing", phonemes: ["ɪ", "ŋ"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["ŋ"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_E_DOUBLE, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ING },
-      { type: "suffix", written: "tion", phonemes: ["ʃ", "ə", "n"], syllables: [{ onset: ["ʃ"], nucleus: ["ə"], coda: ["n"] }], syllableCount: 1, stressEffect: "attract-preceding", boundaryTransforms: btYJoin("tion") },
-      { type: "suffix", written: "sion", phonemes: ["ʃ", "ə", "n"], syllables: [{ onset: ["ʃ"], nucleus: ["ə"], coda: ["n"] }], syllableCount: 1, stressEffect: "attract-preceding", boundaryTransforms: btYJoin("sion") },
+      { type: "suffix", written: "tion", phonemes: ["ʃ", "ə", "n"], syllables: [{ onset: ["ʃ"], nucleus: ["ə"], coda: ["n"] }], syllableCount: 1, stressEffect: "attract-preceding",
+        hostGroup: "nominalization", hostCondition: [{ coda: { sounds: ["k", "p"] } }],
+        boundaryTransforms: [
+          DROP_FINAL_E,
+          { name: "k-before-tion", match: /(?:ck|ch|qu|kh|k)$/i, replace: "c", boundarySyllable: [{ coda: { sounds: ["k"] } }] },
+          { name: "pp-before-tion", match: /pp$/i, replace: "p" },
+        ],
+      },
+      { type: "suffix", written: "sion", phonemes: ["ʃ", "ə", "n"], syllables: [{ onset: ["ʃ"], nucleus: ["ə"], coda: ["n"] }], syllableCount: 1, stressEffect: "attract-preceding",
+        hostGroup: "nominalization", hostCondition: [{ coda: { sounds: ["n", "l"] } }],
+        boundaryTransforms: [DROP_FINAL_E, collapseDoubleBefore("s"), { name: "single-before-sion", match: /([nl])\1$/i, replace: "$1" }],
+      },
       { type: "suffix", written: "ly", phonemes: ["l", "i:"], syllables: [{ onset: ["l"], nucleus: ["i:"], coda: [] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: btYJoin("ly") },
       {
         type: "suffix", written: "ed", phonemes: ["d"], syllables: [], syllableCount: 0, stressEffect: "none",
