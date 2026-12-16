@@ -159,12 +159,13 @@ const HARD_C_BEFORE_SOFT: BoundaryTransform[] = [HARD_C_TO_CK_BEFORE_SOFT, HARD_
 
 /**
  * Open root-final /ə/ and /ɑ/ spell `-a` (nouns like *sofa*, *drama*, *spa*),
- * which almost never take English `e`-initial inflectional/comparative suffixes
- * (`-ed`, `-er`, `-est`, `-ery`; CMU ordinary has only *subpoenaed*). Re-pick
- * incompatible open finals into productive English verb/adjective open-final
- * vowels so the writer spells natural joins (`-ied`, `-ered`, `-ier`, `-iest`)
- * instead of `a+e` boundaries, while leaving bare words, `-s` plurals, and
- * legitimate root-internal `ae` untouched.
+ * which almost never take English productive vowel-initial suffixes (`-ed`,
+ * `-er`, `-est`, `-ery`, `-ing`, `-able`; CMU ordinary has only *subpoenaed*
+ * and *subpoenaing*, zero `-aable`, and zero `-Caer`). Re-pick incompatible
+ * open finals into productive English verb/adjective open-final vowels so the
+ * writer spells natural joins (`-ied`, `-ered`, `-ier`, `-iest`, `-ying`,
+ * `-ering`, `-iable`, `-erable`) instead of `a+V` boundaries, while leaving
+ * bare words, `-s` plurals, and legitimate root-internal `ae` untouched.
  */
 const STRESSED_OPEN_A_REPLACEMENTS: OpenFinalNucleusReplacement = {
   sources: ["ɑ"],
@@ -179,6 +180,16 @@ const OPEN_FINAL_BEFORE_ED: readonly OpenFinalNucleusReplacement[] = [
 const OPEN_FINAL_BEFORE_ER_EST: readonly OpenFinalNucleusReplacement[] = [
   // Favor `-y` (`/i:/` → `-ier`/`-iest`) over `/ɚ/` to match CMU `-ier` (166) vs `-erer/-orer` (29).
   { sources: ["ə", "ɑ"], stress: ["unstressed"], replacements: [["i:", 85], ["ɚ", 15]] },
+  STRESSED_OPEN_A_REPLACEMENTS,
+];
+const OPEN_FINAL_BEFORE_ING: readonly OpenFinalNucleusReplacement[] = [
+  // Match CMU ordinary `-(er|or|ar)ing` (269) vs `-Cying` (113).
+  { sources: ["ə", "ɑ"], stress: ["unstressed"], replacements: [["ɚ", 70], ["i:", 30]] },
+  STRESSED_OPEN_A_REPLACEMENTS,
+];
+const OPEN_FINAL_BEFORE_ABLE: readonly OpenFinalNucleusReplacement[] = [
+  // Match CMU ordinary `-(er|or|ar)able` (34) vs `-Ciable` (25).
+  { sources: ["ə", "ɑ"], stress: ["unstressed"], replacements: [["ɚ", 58], ["i:", 42]] },
   STRESSED_OPEN_A_REPLACEMENTS,
 ];
 
@@ -875,7 +886,7 @@ export const englishConfig: LanguageConfig = {
     suffixes: withLexiconAffixFrequencies([
       // y→i applies to every suffix that does not begin with `i` (#458).
       // i-initial suffixes (`-ing`, `-ist`, `-ism`, `-ive`, `-ity`, `-ize`, `-ian`, `-ial`) keep final y.
-      { type: "suffix", written: "ing", phonemes: ["ɪ", "ŋ"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["ŋ"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_E_DOUBLE },
+      { type: "suffix", written: "ing", phonemes: ["ɪ", "ŋ"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["ŋ"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_E_DOUBLE, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ING },
       { type: "suffix", written: "tion", phonemes: ["ʃ", "ə", "n"], syllables: [{ onset: ["ʃ"], nucleus: ["ə"], coda: ["n"] }], syllableCount: 1, stressEffect: "attract-preceding", boundaryTransforms: btYJoin("tion") },
       { type: "suffix", written: "sion", phonemes: ["ʃ", "ə", "n"], syllables: [{ onset: ["ʃ"], nucleus: ["ə"], coda: ["n"] }], syllableCount: 1, stressEffect: "attract-preceding", boundaryTransforms: btYJoin("sion") },
       { type: "suffix", written: "ly", phonemes: ["l", "i:"], syllables: [{ onset: ["l"], nucleus: ["i:"], coda: [] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: btYJoin("ly") },
@@ -893,7 +904,7 @@ export const englishConfig: LanguageConfig = {
       { type: "suffix", written: "er", phonemes: ["ɚ"], syllables: [{ onset: [], nucleus: ["ɚ"], coda: [] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_Y_E_DOUBLE, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ER_EST },
       { type: "suffix", written: "est", phonemes: ["ɪ", "s", "t"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["s", "t"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_Y_E_DOUBLE, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ER_EST },
       { type: "suffix", written: "ment", phonemes: ["m", "ə", "n", "t"], syllables: [{ onset: ["m"], nucleus: ["ə"], coda: ["n", "t"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: btYJoin("ment") },
-      { type: "suffix", written: "able", phonemes: ["ə", "b", "ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: [] }, { onset: ["b"], nucleus: ["ə"], coda: ["l"] }], syllableCount: 2, stressEffect: "none", boundaryTransforms: BT_ABLE },
+      { type: "suffix", written: "able", phonemes: ["ə", "b", "ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: [] }, { onset: ["b"], nucleus: ["ə"], coda: ["l"] }], syllableCount: 2, stressEffect: "none", boundaryTransforms: BT_ABLE, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ABLE },
       { type: "suffix", written: "ful", phonemes: ["f", "ə", "l"], syllables: [{ onset: ["f"], nucleus: ["ə"], coda: ["l"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: btYJoin("ful") },
       { type: "suffix", written: "less", phonemes: ["l", "ə", "s"], syllables: [{ onset: ["l"], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: btYJoin("less") },
       { type: "suffix", written: "ous", phonemes: ["ə", "s"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1, stressEffect: "attract-preceding", boundaryTransforms: BT_Y_E, hostCondition: LATINATE_VOWEL_HOST },
