@@ -145,29 +145,19 @@ choices still belong to `preview_morphology`.
 
 ### Replaying a selected vowel
 
-The generator can replay an accepted root once. It checks the pronunciation
-settings in order and tries the first match. Each stage starts with its
-original seed, using the same word key, winning attempt, targets and affix
+The generator can replay an accepted bare two-syllable root once via
+`stressedRootOpening` (`readStressedOpening`). The replay starts with the
+winner's seed, using the same word key, winning attempt, targets and affix
 plan. Replay consumes no extra caller draws. Fallbacks skip replay.
 
 | Setting | Eligible root | Trace stage and repair |
 | --- | --- | --- |
-| `unstressedRootEnding` | An unstressed final vowel before a single coda sound | `readUnstressedEnding` |
 | `stressedRootOpening` | A bare two-syllable root beginning with a primary-stressed vowel | `readStressedOpening` |
-| `unstressedRootRespelling` | A matching unstressed final rime outside the protected spellings | `respellUnstressedEnding` |
 
 The replay tries the vowel before spelling and affix assembly. It must
-preserve stress and every other sound. The first two rules also preserve
-all grapheme choices, spelling and hyphenation. For respelling, the writer
-must independently produce the configured replacement. Earlier grapheme
-choices and all letters and hyphenation outside that ending must agree.
-The new vowel may undergo the configured surface reduction.
-
-A shorter spelling must earn the same score and acceptance class on the
-same attempt, including any relaxed acceptance schedule. The selection
-trace records the revised root length once in the proposal histogram.
-All rejected attempts and pruned lengths stay intact. If any guard fails,
-the generator returns the original word and trace.
+preserve stress, all other sounds, and all grapheme choices, spelling and
+hyphenation. If any guard fails, the generator returns the original word and
+trace.
 
 ## Trace
 

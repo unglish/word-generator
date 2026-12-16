@@ -87,7 +87,6 @@ it("keeps the complete trace of every fallback root", () => {
 });
 
 const english: readonly [WordSource, WordSource] = [control, { generateWord }];
-const ruledPair: readonly [WordSource, WordSource] = [ruledOpeningControl, ruledOpening];
 // A secondary first syllable is rare under fitted stress; stress on the second syllable makes it common.
 const finalStress = ruleStress({ type: "fixed", fixedPosition: 1 });
 const finalStressed: readonly [WordSource, WordSource] = [
@@ -103,8 +102,6 @@ it.each([
   ["a written i", english, (word: Word) => bareIk(word) && twoSyllables(word) && primaryFirst(word)
     && word.written.clean.startsWith("i")],
   ["a longer root", english, (word: Word) => bareIkE(word) && word.syllables.length > 2 && primaryFirst(word)],
-  ["an existing -ic replay", ruledPair,
-    (word: Word) => word.trace!.repairs.some(repair => repair.rule === "readUnstressedEnding")],
 ] as const)("keeps the complete trace after %s", (property, [baseline, generator], situation) => {
   const { seed, word } = findExample(situation, {
     generator: baseline, property: `a declined opening after ${property}`, firstSeed: 918460000, limit: 20000,
