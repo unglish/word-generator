@@ -1442,4 +1442,66 @@ describe("affix syllable stress and allomorph conditions", () => {
       `morphology.suffixes[${ary}].allomorphs[0].phonologicalCondition.manner must not be empty`,
     );
   });
+
+  it("accepts the English host conditions on the 12 Latinate vowel-initial suffixes", () => {
+    const hosted = englishConfig.morphology!.suffixes.filter((suffix) => suffix.hostCondition !== undefined);
+    expect(hosted.map((suffix) => suffix.written).sort()).toEqual(
+      ["al", "ary", "ery", "ial", "ian", "ism", "ist", "ity", "ive", "ize", "ory", "ous"],
+    );
+    expect(new Set(hosted.map((suffix) => suffix.hostCondition))).toEqual(
+      new Set([[{ coda: {} }, { nucleus: { sounds: ["ɚ"] } }]]),
+    );
+    expect(() => validateConfig(englishConfig)).not.toThrow();
+  });
+
+  describe.each([
+    ["prefixes", prefixIndex("un")],
+    ["suffixes", ary],
+  ] as const)("hostCondition on %s", (type, index) => {
+    const withHost = (hostCondition: unknown) => withAffix(type, index, () => ({ hostCondition }));
+    const label = `morphology.${type}[${index}].hostCondition`;
+
+    it("accepts conditions on stress, nucleus or coda", () => {
+      expect(() => validateConfig(withHost([{ stress: ["primary"] }, { nucleus: { sounds: ["ɚ"] } }, { coda: {} }])))
+        .not.toThrow();
+    });
+
+    it.each([[[]], [{}], ["closed"]])("rejects %o as not a non-empty array", (hostCondition) => {
+      expect(() => validateConfig(withHost(hostCondition))).toThrow(`${label} must be a non-empty array when provided`);
+    });
+
+    it("rejects a condition that names nothing", () => {
+      expect(() => validateConfig(withHost([{ coda: {} }, {}]))).toThrow(
+        `${label}[1] must specify at least one of stress, nucleus, or coda`,
+      );
+    });
+
+    it("rejects a null or array entry in hostCondition", () => {
+      for (const entry of [null, []]) {
+        expect(() => validateConfig(withHost([entry]))).toThrow(
+          `${label}[0] must specify at least one of stress, nucleus, or coda`,
+        );
+      }
+    });
+
+    it.each([
+      [{ stress: [] }, "[0].stress must be a non-empty array"],
+      [{ stress: ["loud"] }, "[0].stress has invalid level \"loud\""],
+      [{ nucleus: "ɚ" }, "[0].nucleus must be an object when provided"],
+      [{ nucleus: ["ɚ"] }, "[0].nucleus must be an object when provided"],
+      [{ nucleus: null }, "[0].nucleus must be an object when provided"],
+      [{ nucleus: "" }, "[0].nucleus must be an object when provided"],
+      [{ nucleus: { voiced: "yes" } }, "[0].nucleus.voiced must be boolean"],
+      [{ coda: "t" }, "[0].coda must be an object when provided"],
+      [{ coda: ["t"] }, "[0].coda must be an object when provided"],
+      [{ coda: null }, "[0].coda must be an object when provided"],
+      [{ coda: "" }, "[0].coda must be an object when provided"],
+      [{ coda: { voiced: 1 } }, "[0].coda.voiced must be boolean"],
+      [{ nucleus: { sounds: [] } }, "[0].nucleus.sounds must be a non-empty array"],
+      [{ nucleus: { sounds: ["q!"] } }, "[0].nucleus.sounds contains unknown phoneme \"q!\""],
+      [{ coda: { manner: [] } }, "[0].coda.manner must be a non-empty array"],
+    ])("rejects malformed condition %o", (condition, message) => {
+      expect(() => validateConfig(withHost([condition]))).toThrow(`${label}${message}`);
+    });
+  });
 });

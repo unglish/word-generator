@@ -1,7 +1,9 @@
 import { MorphologyConfig, Affix } from "../../config/language.js";
-import { MorphologyTemplate } from "../../types.js";
+import { MorphologyTemplate, type Syllable } from "../../types.js";
 import getWeightedOption from "../../utils/getWeightedOption.js";
 import type { RNG } from "../../utils/random.js";
+import type { HostRedrawTrace } from "../trace.js";
+import { matchesAffixHost } from "./attach.js";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -26,6 +28,19 @@ export interface PlannedMorphologySelection {
   plan: MorphologyPlan;
   /** Legacy field: baseline affix syllables, never deducted from the root. */
   syllableReduction: number;
+}
+
+/** A word plan with each affix checked against the generated root's `hostCondition`. */
+export interface ResolvedMorphologyPlan {
+  plan: NonBareMorphologyPlan;
+  /** Legacy field: baseline affix syllables of the resolved affixes. */
+  syllableReduction: number;
+  hostRedraws: HostRedrawTrace[];
+}
+
+interface ResolvedAffixChoice {
+  affix: Affix;
+  redraw?: HostRedrawTrace;
 }
 
 // ---------------------------------------------------------------------------
@@ -54,6 +69,49 @@ function pickTemplate(
     ],
     rand,
   );
+}
+
+function hasPositiveWeight(affix: Affix): boolean {
+  return Number.isFinite(affix.frequency) && affix.frequency > 0;
+}
+
+/** Draws only when the planned affix fails its host and two or more affixes fit. */
+function resolveCompatibleAffix(
+  affix: Affix,
+  pool: readonly Affix[],
+  boundary: HostRedrawTrace["boundary"],
+  boundarySyllable: Syllable | undefined,
+  rand: RNG,
+): ResolvedAffixChoice {
+  if (matchesAffixHost(affix, boundarySyllable)) return { affix };
+  const compatible = pool.filter(
+    (candidate) => hasPositiveWeight(candidate) && matchesAffixHost(candidate, boundarySyllable),
+  );
+  if (compatible.length === 0) {
+    return {
+      affix,
+      redraw: {
+        boundary,
+        planned: affix.written,
+        selected: affix.written,
+        compatibleCount: 0,
+        outcome: "fallback",
+      },
+    };
+  }
+  const selected = compatible.length === 1
+    ? compatible[0]
+    : getWeightedOption(compatible.map((candidate) => [candidate, candidate.frequency]), rand);
+  return {
+    affix: selected,
+    redraw: {
+      boundary,
+      planned: affix.written,
+      selected: selected.written,
+      compatibleCount: compatible.length,
+      outcome: "redrawn",
+    },
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -97,5 +155,40 @@ export function planMorphology(
   return {
     plan: { template, prefix, suffix },
     syllableReduction: 0 + prefix.syllableCount + suffix.syllableCount,
+  };
+}
+
+/**
+ * Check a word plan's affixes against the generated root: the prefix against
+ * the root's first syllable, the suffix against its last. An affix whose
+ * `hostCondition` the root fails is redrawn from its pool among the affixes
+ * the root does meet. A plan whose affixes all fit comes back unchanged and
+ * draws nothing.
+ */
+export function resolvePlanForRoot(
+  config: MorphologyConfig,
+  plan: NonBareMorphologyPlan,
+  syllables: readonly Syllable[],
+  rand: RNG,
+): ResolvedMorphologyPlan {
+  const prefix = plan.prefix
+    ? resolveCompatibleAffix(plan.prefix, config.prefixes, "prefix-root", syllables[0], rand)
+    : undefined;
+  const suffix = plan.suffix
+    ? resolveCompatibleAffix(plan.suffix, config.suffixes, "root-suffix", syllables.at(-1), rand)
+    : undefined;
+  const hostRedraws = [prefix?.redraw, suffix?.redraw].filter(
+    (redraw): redraw is HostRedrawTrace => redraw !== undefined,
+  );
+  const syllableReduction =
+    0 + (prefix?.affix.syllableCount ?? 0) + (suffix?.affix.syllableCount ?? 0);
+  if (hostRedraws.length === 0) return { plan, syllableReduction, hostRedraws };
+  const nextPlan: NonBareMorphologyPlan = { template: plan.template };
+  if (prefix) nextPlan.prefix = prefix.affix;
+  if (suffix) nextPlan.suffix = suffix.affix;
+  return {
+    plan: nextPlan,
+    syllableReduction,
+    hostRedraws,
   };
 }

@@ -74,7 +74,7 @@ seeds are) keep word keys distinct, not stage streams apart.
 | `repair_vowel_hiatus` | attempt | weighted bridge onsets for residual root hiatus |
 | `assign_stress` | attempt | one fitted pattern draw for a root of two or more syllables and none for a one-syllable root: the default engine draws it from the shape plan before `select_segments`, the other engines in `applyStress`; under rule-based stress, the primary, secondary and rhythmic draws in `applyStress` |
 | `post_stress_repair` | attempt | stressed and positional nucleus repairs, unstressed-root alternation |
-| `preview_morphology` | attempt | affix boundary nucleus repair, affix assembly and final stressed-nucleus repair (was `lookaheadSeed`) |
+| `preview_morphology` | attempt | affix redraws for a root that fails the planned affix's `hostCondition` (none when the root fits, or when one affix or none fits), affix boundary nucleus repair, affix assembly and final stressed-nucleus repair (was `lookaheadSeed`) |
 | `spell` | attempt | root spelling and bare-word gap spellings (see below) |
 | `finalize_root_spelling` | selected attempt | ordinary medial onset doubling (formerly `medialSeed`) and medial closure spellings |
 | `render_pronunciation` | attempt or selected attempt | `generatePronunciation` |

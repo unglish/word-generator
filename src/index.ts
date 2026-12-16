@@ -64,6 +64,7 @@ export type {
   RepairTrace,
   NucleusReplacementTrace,
   MorphologyTrace,
+  HostRedrawTrace,
   MorphHiatusDecisionTrace,
   StructuralTrace,
   TraceLink,

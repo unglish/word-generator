@@ -1,8 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { planMorphology, applyMorphology } from "./index.js";
+import { planMorphology, applyMorphology, resolvePlanForRoot } from "./index.js";
 import {
   applyBoundaryTransforms,
   applyBoundaryTransformsDetailed,
+  matchesAffixHost,
+  matchesBoundarySyllable,
   matchesPhonologicalCondition,
 } from "./attach.js";
 import { snapshotAffixForm } from "./realization.js";
@@ -11,6 +13,7 @@ import {
   MorphologyConfig,
   Affix,
   AllomorphVariant,
+  BoundarySyllableCondition,
   BoundaryTransform,
   PhonologicalCondition,
   StressRules,
@@ -1166,4 +1169,141 @@ describe("affix phoneme lookup ownership", () => {
       });
     },
   );
+});
+
+describe("affix host conditions", () => {
+  const CLOSED_OR_RHOTIC: BoundarySyllableCondition[] = [{ coda: {} }, { nucleus: { sounds: ["ɚ"] } }];
+  const latinate = (written: string, frequency = 10): Affix => ({
+    ...simpleSuffix,
+    written,
+    boundaryTransforms: undefined,
+    frequency,
+    hostCondition: CLOSED_OR_RHOTIC,
+  });
+  const native = (written: string, frequency = 10): Affix => ({ ...simpleSuffix, written, boundaryTransforms: undefined, frequency });
+  const openSchwa = makeSyllable(["f"], ["ə"], []);
+  const closed = makeSyllable(["b"], ["æ"], ["t"]);
+  const openRhotic = makeSyllable(["b"], ["ɚ"], []);
+
+  /** A fixed draw sequence that counts how many numbers were taken. */
+  function scriptedRng(...values: number[]) {
+    let draws = 0;
+    const rand = () => values[draws++] ?? 0;
+    return { rand, draws: () => draws };
+  }
+
+  describe("matchesBoundarySyllable", () => {
+    it("fails a nucleus condition on a syllable with no nucleus", () => {
+      expect(matchesBoundarySyllable({ nucleus: {} }, makeSyllable(["s"], [], ["t"]))).toBe(false);
+      expect(matchesBoundarySyllable({ nucleus: {} }, closed)).toBe(true);
+    });
+  });
+
+  describe("matchesAffixHost", () => {
+    it("accepts any host when the affix has no condition", () => {
+      expect(matchesAffixHost({}, openSchwa)).toBe(true);
+      expect(matchesAffixHost({ hostCondition: [] }, undefined)).toBe(true);
+    });
+
+    it("accepts a host that meets any one condition", () => {
+      const affix = latinate("al");
+      expect(matchesAffixHost(affix, closed)).toBe(true);
+      expect(matchesAffixHost(affix, openRhotic)).toBe(true);
+      expect(matchesAffixHost(affix, openSchwa)).toBe(false);
+      expect(matchesAffixHost(affix, undefined)).toBe(false);
+    });
+  });
+
+  describe("resolvePlanForRoot", () => {
+    it("returns the same plan and draws nothing when the host fits", () => {
+      const al = latinate("al");
+      const config = makeConfig({ suffixes: [al, native("ing")] });
+      const plan = { template: "suffixed" as const, suffix: al };
+      const rng = scriptedRng(0.5);
+      const resolved = resolvePlanForRoot(config, plan, [closed], rng.rand);
+      expect(resolved.plan).toBe(plan);
+      expect(resolved.hostRedraws).toEqual([]);
+      expect(resolved.syllableReduction).toBe(1);
+      expect(rng.draws()).toBe(0);
+    });
+
+    it("takes the one fitting affix without a draw", () => {
+      const al = latinate("al");
+      const ing = native("ing");
+      const config = makeConfig({ suffixes: [al, latinate("ous"), ing] });
+      const plan = { template: "suffixed" as const, suffix: al };
+      const rng = scriptedRng(0.5);
+      const resolved = resolvePlanForRoot(config, plan, [openSchwa], rng.rand);
+      expect(resolved.plan).toStrictEqual({ template: "suffixed", suffix: ing });
+      expect(resolved.plan).not.toBe(plan);
+      expect(plan.suffix).toBe(al);
+      expect(resolved.hostRedraws).toEqual([
+        { boundary: "root-suffix", planned: "al", selected: "ing", compatibleCount: 1, outcome: "redrawn" },
+      ]);
+      expect(rng.draws()).toBe(0);
+    });
+
+    it.each([
+      { draw: 0.1, selected: "ing" },
+      { draw: 0.9, selected: "ness" },
+    ])("draws once by weight among fitting affixes (draw $draw)", ({ draw, selected }) => {
+      const al = latinate("al", 1_000);
+      const config = makeConfig({ suffixes: [al, native("ing", 20), native("ness", 80)] });
+      const rng = scriptedRng(draw);
+      const resolved = resolvePlanForRoot(config, { template: "suffixed", suffix: al }, [openSchwa], rng.rand);
+      expect(resolved.plan.suffix!.written).toBe(selected);
+      expect(resolved.hostRedraws).toEqual([
+        { boundary: "root-suffix", planned: "al", selected, compatibleCount: 2, outcome: "redrawn" },
+      ]);
+      expect(rng.draws()).toBe(1);
+    });
+
+    it("leaves out fitting affixes with zero weight", () => {
+      const al = latinate("al");
+      const ness = native("ness");
+      const config = makeConfig({ suffixes: [al, native("ing", 0), ness] });
+      const rng = scriptedRng(0);
+      const resolved = resolvePlanForRoot(config, { template: "suffixed", suffix: al }, [openSchwa], rng.rand);
+      expect(resolved.plan.suffix).toBe(ness);
+      expect(resolved.hostRedraws[0].compatibleCount).toBe(1);
+      expect(rng.draws()).toBe(0);
+    });
+
+    it("keeps the planned affix and draws nothing when no affix fits", () => {
+      const al = latinate("al");
+      const config = makeConfig({ suffixes: [al, latinate("ous"), native("ing", 0)] });
+      const plan = { template: "suffixed" as const, suffix: al };
+      const rng = scriptedRng(0.5);
+      const resolved = resolvePlanForRoot(config, plan, [openSchwa], rng.rand);
+      expect(resolved.plan.suffix).toBe(al);
+      expect(resolved.hostRedraws).toEqual([
+        { boundary: "root-suffix", planned: "al", selected: "al", compatibleCount: 0, outcome: "fallback" },
+      ]);
+      expect(rng.draws()).toBe(0);
+    });
+
+    it("checks the prefix against the first root syllable and the suffix against the last", () => {
+      const stressedOnly: Affix = { ...simplePrefix, written: "un", hostCondition: [{ stress: ["primary"] }] };
+      const re: Affix = { ...simplePrefix, written: "re" };
+      const dis: Affix = { ...simplePrefix, written: "dis" };
+      const al = latinate("al");
+      const ing = native("ing");
+      const config = makeConfig({ prefixes: [stressedOnly, re, dis], suffixes: [al, ing] });
+      const plan = { template: "both" as const, prefix: stressedOnly, suffix: al };
+      const rng = scriptedRng(0.75);
+      const resolved = resolvePlanForRoot(config, plan, [makeSyllable(["b"], ["æ"], []), closed], rng.rand);
+      expect(resolved.hostRedraws).toEqual([
+        { boundary: "prefix-root", planned: "un", selected: "dis", compatibleCount: 2, outcome: "redrawn" },
+      ]);
+      expect(resolved.plan).toEqual({ template: "both", prefix: dis, suffix: al });
+      expect(resolved.syllableReduction).toBe(2);
+      expect(rng.draws()).toBe(1);
+
+      const both = resolvePlanForRoot(config, plan, [makeSyllable(["b"], ["æ"], [], "ˈ"), openSchwa], scriptedRng().rand);
+      expect(both.hostRedraws).toEqual([
+        { boundary: "root-suffix", planned: "al", selected: "ing", compatibleCount: 1, outcome: "redrawn" },
+      ]);
+      expect(both.plan).toEqual({ template: "both", prefix: stressedOnly, suffix: ing });
+    });
+  });
 });
