@@ -2,6 +2,8 @@
 
 English selects `joint-rime-onset`. Select `legacy-weighted` explicitly to replay the previous English engine. A language config that omits `rootEngine` uses `legacy-weighted`.
 
+Both `joint-rime-onset` and `sound-first` read `src/core/engines/data/e2-engine-tables-v2.json` (`FITTED_ENGINE_TABLES_VERSION = "e2-engine-tables-v2"`, built via `npm run fit:engine-tables` with `weighting: "distinct"` and `monoExcludedUnstressed: 5`). The `v2` tables split onset→nucleus and rime distributions by stress level (`P`, `S`, `U`) and keep only primary-stressed monosyllables under `mono:P`, which both engines pair with closure conditioning on monosyllables. For coda fallback, `prepareRimes` exhausts same-vowel fitted rimes across stress-keyed and position-only rows before falling back to vowel-blind codas.
+
 ## Replaying the sound-first experiment
 
 The npm tarball includes the experimental module and its English tables. Its deep import and the trace fields `interludePlan` and `derivedBoundaries` are experimental and may change between releases.
