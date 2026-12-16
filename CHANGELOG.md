@@ -74,6 +74,11 @@
 
 ### Fixed
 
+- English extends its open root-final /ə/ and /ɑ/ replacement rule to `-ing`
+  and `-able` (*deconfaing* → *deconfering*, *practiaing* → *practoring*,
+  *eapshaable* → *eapsherable*). Across 200,000 seeds (`0` to `199,999`),
+  open /ə/ and /ɑ/ `a+ing` joins fall from 306 to 0 and `a+able` joins from 18
+  to 0, changing 569 words (0.28%). Bare words are unchanged.
 - English no longer joins a Latinate vowel-initial suffix (`-ous`, `-ive`,
   `-al`, `-ity`, `-ist`, `-ize`, `-ism`, `-ary`, `-ory`, `-ery`, `-ian`,
   `-ial`) to a root that ends in an open vowel other than /ɚ/ (*hysseyal*,
