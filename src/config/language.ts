@@ -312,6 +312,16 @@ export interface RootRepetitionPolicy {
   preserveCodaInitials?: readonly string[];
 }
 
+/** Thin a specific medial join before the fitted engine realigns the onset. */
+export interface MedialCodaDrop {
+  readonly coda: readonly string[];
+  readonly onsetInitial: string;
+  /** Complete right syllables (onset, nucleus, coda) exempt from the drop. */
+  readonly keepBefore: readonly (readonly string[])[];
+  /** Percentage chance of dropping the last coda phone. */
+  readonly probability: number;
+}
+
 /** One permitted singleton onset change after an exact root coda. */
 export interface MedialOnsetAlternation {
   readonly coda: readonly string[];
@@ -1108,6 +1118,8 @@ export interface LanguageConfig {
   hiatusPolicy?: HiatusPolicy;
   /** Optional dissimilation weights for lexical roots. */
   rootRepetition?: RootRepetitionPolicy;
+  /** First matching rule applies to the drawn join before onset realignment. */
+  medialCodaDrops?: readonly MedialCodaDrop[];
   /** Ordered singleton onset changes for completed joint-rime-onset roots. */
   medialOnsetAlternations?: readonly MedialOnsetAlternation[];
   /** Rebalance unstressed root-edge vowels before spelling. */
@@ -1895,12 +1907,26 @@ export function resolveRootReadings(config: LanguageConfig): Pick<PronunciationC
   };
 }
 
-function validateMedialOnsetAlternations(config: LanguageConfig): void {
+function validateMedialJoins(config: LanguageConfig): void {
   const rules = optionalSetting(config, "medialOnsetAlternations");
-  if (rules === undefined) return;
-  if (!Array.isArray(rules)) throw new Error("medialOnsetAlternations must be an array");
   const sound = (s: unknown) => typeof s === "string" && s.length > 0;
   const sequence = (s: unknown) => Array.isArray(s) && s.length > 0 && s.every(sound);
+  const drops = optionalSetting(config, "medialCodaDrops");
+  if (drops !== undefined) {
+    if (!Array.isArray(drops)) throw new Error("medialCodaDrops must be an array");
+    for (const [index, drop] of drops.entries()) {
+      const path = `medialCodaDrops[${index}]`;
+      if (!sequence(drop?.coda) || drop.coda.length < 2 || !sound(drop.onsetInitial)) {
+        throw new Error(`${path} requires a coda cluster and an onsetInitial`);
+      }
+      if (!Array.isArray(drop.keepBefore) || !drop.keepBefore.every(sequence)) {
+        throw new Error(`${path}.keepBefore must list sound sequences`);
+      }
+      assertProbability(drop.probability, `${path}.probability`);
+    }
+  }
+  if (rules === undefined) return;
+  if (!Array.isArray(rules)) throw new Error("medialOnsetAlternations must be an array");
   for (const [index, rule] of rules.entries()) {
     const path = `medialOnsetAlternations[${index}]`;
     if (!sequence(rule?.coda)) throw new Error(`${path}.coda must be a nonempty sound sequence`);
@@ -2771,7 +2797,7 @@ export function validateConfig(config: LanguageConfig): void {
   }
 
   validateRootRepetition(config);
-  validateMedialOnsetAlternations(config);
+  validateMedialJoins(config);
   validateUnstressedRootNuclei(config);
 
   if (config.morphology?.boundaryPolicy?.fallbackBridgeOnsets) {

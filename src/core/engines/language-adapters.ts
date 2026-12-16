@@ -84,6 +84,7 @@ export function jointRimeOnsetConfigFromLanguage(config: LanguageConfig): JointR
   return {
     ...fittedEdgeConfigFromLanguage(config),
     boundaryDrops: config.generationWeights.boundaryPolicy,
+    medialCodaDrops: optionalSetting(config, "medialCodaDrops"),
     medialOnsetAlternations: optionalSetting(config, "medialOnsetAlternations"),
   };
 }

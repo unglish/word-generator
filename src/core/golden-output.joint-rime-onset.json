@@ -46,14 +46,14 @@
         {"clean":"sengroak","hyphenated":"sen&shy;groak","pronunciation":"sɛnˈgrəʊk"}
       ]
     },
-    {"name":"lexicon, bare","seed":4,"morphology":false,"stageDraws":{"set_constraints":149,"plan_shape":126,"select_segments":245,"assign_stress":29,"spell":223,"render_pronunciation":18},
+    {"name":"lexicon, bare","seed":4,"morphology":false,"stageDraws":{"set_constraints":149,"plan_shape":126,"select_segments":246,"adjust_boundary":1,"assign_stress":29,"spell":220,"render_pronunciation":18},
       "words": [
         {"clean":"caud","hyphenated":"caud","pronunciation":"kʰɔd"},
         {"clean":"mistaut","hyphenated":"mi&shy;staut","pronunciation":"mɪˈstɔt"},
         {"clean":"nontevics","hyphenated":"non&shy;te&shy;vics","pronunciation":"nɑnˈtʰɛ.vɪks"},
         {"clean":"posong","hyphenated":"po&shy;song","pronunciation":"pʰəˈzɔŋ"},
         {"clean":"twack","hyphenated":"twack","pronunciation":"tʰwæk"},
-        {"clean":"pergentavy","hyphenated":"per&shy;gen&shy;ta&shy;vy","pronunciation":"pʰɚˈgɛn.tʰə.vi:"},
+        {"clean":"cembinggely","hyphenated":"cem&shy;bingg&shy;e&shy;ly","pronunciation":"səmˈbɪŋ.ə.li:"},
         {"clean":"stic","hyphenated":"stic","pronunciation":"stɪk"},
         {"clean":"prentel","hyphenated":"pren&shy;tel","pronunciation":"ˈprɛn.tʃɛl"},
         {"clean":"dostic","hyphenated":"do&shy;stic","pronunciation":"ˈdɑ.stɪk"},

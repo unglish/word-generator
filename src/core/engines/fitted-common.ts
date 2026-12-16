@@ -1,6 +1,9 @@
 /**
  * Shared helpers for #555 E3 fitted root engines.
  */
+import type { MedialCodaDrop } from "../../config/language.js";
+import { matchesCoda } from "../junction.js";
+import { coinFlip } from "../../utils/getWeightedOption.js";
 import { prepareRootFinalCodas } from "../root-final-codas.js";
 import { matchingCodaPenalty, weightMatchingCoda } from "../root-repetition.js";
 import type { RootShapeWeights } from "../shape-planner.js";
@@ -208,6 +211,7 @@ export const FITTED_CLASS_BACKOFF_ALPHA = 64;
 /** Root rules plus the fitted engines' boundary drop chances. */
 export interface FittedRules extends RootRules {
   boundaryDrops: BoundaryDropPolicy;
+  medialCodaDrops?: readonly MedialCodaDrop[];
 }
 
 /** Phonemes by sound whose features define a fitted model's natural classes. */
@@ -799,6 +803,28 @@ export function finishLexicalRoot(
   return word.syllables;
 }
 
+function trimMedialCoda(
+  rules: FittedRules, left: Syllable, right: Syllable, input: RootBuildInput, index: number,
+): void {
+  if (left.coda.length < 2 || !right.onset.length) return;
+  const drop = rules.medialCodaDrops?.find(rule =>
+    rule.onsetInitial === right.onset[0].sound && matchesCoda(left.coda, rule.coda));
+  if (!drop?.probability) return;
+  const following = [...right.onset, ...right.nucleus, ...right.coda];
+  if (drop.keepBefore.some(sounds => matchesCoda(following, sounds))) return;
+  const shorter = left.coda.slice(0, -1);
+  if (!fittedClusterAllowed(rules, "coda", false)(shorter)
+    || !rimeAccept(rules, left.onset, false)(left.nucleus, shorter)) return;
+  if (!coinFlip(input.streams("adjust_boundary"), drop.probability)) return;
+  input.trace?.recordStructural({
+    event: "junctionBoundaryDrop", probability: drop.probability,
+    dropped: left.coda.at(-1)!.sound, preDropCoda: left.coda.map(p => p.sound),
+    remainingCoda: shorter.map(p => p.sound), onset: right.onset.map(p => p.sound),
+    leftSyllableIndex: index - 1, rightSyllableIndex: index,
+  });
+  left.coda = shorter;
+}
+
 /**
  * D3: after adjustBoundary may trim the previous coda, redraw the current
  * onset so it is conditioned on the surviving neighbour phone. The redrawn
@@ -821,6 +847,7 @@ export function adjustBoundaryThenAlignOnset(
 ): void {
   const phoneBefore = lastPhoneSound(prev);
   const onsetBefore = current.onset.map((p) => p.sound);
+  trimMedialCoda(rules, prev, current, input, rightSyllableIndex);
   adjustBoundary(
     rules.tables,
     rules.boundaryDrops,
