@@ -74,6 +74,14 @@
 
 ### Fixed
 
+- English no longer joins a Latinate vowel-initial suffix (`-ous`, `-ive`,
+  `-al`, `-ity`, `-ist`, `-ize`, `-ism`, `-ary`, `-ory`, `-ery`, `-ian`,
+  `-ial`) to a root that ends in an open vowel other than /ɚ/ (*hysseyal*,
+  *deconfyity*, *keynayize*) (#462). Such a root takes a native or
+  consonant-initial suffix instead (*hysseys*, *deconfaing*, *keynayable*). Over
+  200,000 seeds (`0` to `199,999`) these joins fall from 644 to 0, and 649 words
+  (0.32%) change. Bare words, and words where every root attempt fits its planned
+  affixes, are unchanged.
 - English roots no longer put /i: u eɪ aɪ aʊ əʊ ɔɪ ɜ ʊ/ before /ŋ/
   (*oanxcine* /ˈəʊŋkˌsi:n/, *coonxal* /ˈkʰʊŋks.əl/), which CMU has in one
   ordinary word (*faring*) (#463). This changes about 0.17% of seeded words.
@@ -128,6 +136,13 @@
 
 ### Added
 
+- `Affix.hostCondition` lists conditions on the root syllable at the join,
+  the final syllable for a suffix and the first for a prefix (#462). When the
+  root meets none of them, the generator redraws the affix by weight from the
+  affixes in the same pool that the root meets, drawing from the attempt's
+  `preview_morphology` stream, and keeps the planned affix when none fits.
+  `MorphologyTrace.hostRedraws` (`HostRedrawTrace`) records each redraw. See
+  [affix host conditions](./docs/morphological-hiatus.md#affix-host-conditions).
 - `AffixSyllable.stress: "secondary"` gives an affix syllable its own
   secondary stress. `AllomorphVariant.boundarySyllable` selects an allomorph by
   the stress, nucleus or coda of the root syllable at the join, read before any

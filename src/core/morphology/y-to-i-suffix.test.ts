@@ -35,6 +35,16 @@ const ousOnly = createGenerator({
     templateWeights: suffixed,
   },
 });
+// English -al takes an open root only after /ɚ/ when another suffix fits (#462),
+// so consonant+y roots reach it only from a pool with no other suffix.
+const alOnly = createGenerator({
+  ...englishConfig,
+  morphology: {
+    ...morphology,
+    suffixes: morphology.suffixes.filter(affix => affix.written === "al"),
+    templateWeights: suffixed,
+  },
+});
 
 describe("consonant+y suffix boundary (#458)", () => {
   // Each case finds its own example: pinned seeds broke whenever unrelated
@@ -43,7 +53,7 @@ describe("consonant+y suffix boundary (#458)", () => {
     { suffix: "s", expectWord: /ies$/ },
     { suffix: "ed", expectWord: /ied$/ },
     { suffix: "est", expectWord: /iest$/ },
-    { suffix: "al", expectWord: /ial$/ },
+    { suffix: "al", expectWord: /ial$/, search: { generator: alOnly, limit: 1_000 } },
     { suffix: "ment", expectWord: /iment$/ },
     // The broad sample rarely selects -ous. Concentrate this case on its spelling rule.
     { suffix: "ous", expectWord: /ious$/, search: { generator: ousOnly, limit: 1_000 } },

@@ -47,6 +47,37 @@ look-ahead choices in the same attempt but no other stage's draws. A changed
 look-ahead can still change which attempt is selected, and with it the
 finishing stages' streams.
 
+## Affix host conditions
+
+Keeping both vowels is right for native suffixes (*showing*, *agreed*), but
+English rarely joins a Latinate vowel-initial suffix to a root that ends in an
+open vowel: there is no *sofa-ous* or *-ity* after open /ə/ (#462). An affix's
+optional `hostCondition` lists conditions on the root syllable at the join,
+the final syllable for a suffix and the first for a prefix. Each condition
+names at least one of `stress`, `nucleus` or `coda`, as a
+`BoundarySyllableCondition` does, and the root must meet one of them.
+
+English puts `[{ coda: {} }, { nucleus: { sounds: ["ɚ"] } }]` on `-ous`,
+`-ive`, `-al`, `-ity`, `-ist`, `-ize`, `-ism`, `-ary`, `-ory`, `-ery`, `-ian`
+and `-ial`: a closed root syllable or a final /ɚ/ (*famous*, *military*).
+Native vowel-initial suffixes (`-ing`, `-ed`, `-er`, `-est`, `-able`),
+consonant-initial suffixes, `-tion` and `-sion` have none.
+
+The word plan still draws its affixes before the root, on the
+`plan_morphology` stream. On each root attempt, before boundary nucleus repair
+and affix assembly, an affix whose condition the root fails is redrawn by
+weight from the affixes in the same pool that the root meets and that have a
+positive weight. The redraw comes from the attempt's `preview_morphology`
+stream. It takes no draw when the root fits the planned affix or when only
+one affix fits, so roots that fit and bare words keep their words and draws.
+When no affix fits, the planned affix is kept. The redrawn affix's own
+boundary rules then apply, such as the open-final repair of `-ed`.
+
+`MorphologyTrace.hostRedraws` records each affix the root failed: its
+`boundary`, the `planned` and `selected` spellings, the `compatibleCount` of
+fitting affixes, and an `outcome` of `redrawn` or `fallback`. The trace's
+`prefix`, `suffix` and `syllableReduction` then describe the attached affixes.
+
 ## Evidence
 
 With the default policy, affixed words carry no morphology bridge. The only
