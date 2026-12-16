@@ -27,6 +27,8 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     { suffix: "er", target: "i:", ending: /i:\.ɚ$/, limit: 12_000 },
     { suffix: "est", target: "i:", ending: /i:\.[ɪə]st$/, limit: 15_000 },
     { suffix: "ed", target: "i:", ending: /i:d$/, limit: 2_000 },
+    { suffix: "ing", target: "ɚ", ending: /ɚ\.ɪŋ$/, limit: 3_000 },
+    { suffix: "ing", target: "i:", ending: /i:\.ɪŋ$/, limit: 12_000 },
   ] as const)(
     "replaces open final /ə/ spelled a before -$suffix with /$target/ with consistent trace and evidence",
     ({ suffix, target, ending, limit }) => {
@@ -75,6 +77,73 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
       verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
     },
   );
+
+  it.each([
+    { target: "ɚ", ending: /ɚ\.ə\.bəl$/ },
+    { target: "i:", ending: /i:\.ə\.bəl$/ },
+  ] as const)(
+    "replaces open final /ə/ spelled a before -able with /$target/",
+    ({ target, ending }) => {
+      const morphology = englishConfig.morphology!;
+      const ableOnly = createGenerator({
+        ...englishConfig,
+        morphology: {
+          ...morphology,
+          suffixes: morphology.suffixes.filter((affix) => affix.written === "able"),
+          templateWeights: { bare: 0, prefixed: 0, suffixed: 100, both: 0 },
+        },
+      });
+      const ableControl = createGenerator({
+        ...controlConfig,
+        morphology: {
+          ...controlConfig.morphology!,
+          suffixes: controlConfig.morphology!.suffixes.filter((affix) => affix.written === "able"),
+          templateWeights: { bare: 0, prefixed: 0, suffixed: 100, both: 0 },
+        },
+      });
+      const { seed, word } = searchSeeds(
+        { property: `an open /ə/ root final spelled a and repaired to /${target}/ before -able`, limit: 2_000, firstSeed: 621100000 },
+        (seed) => {
+          const candidate = ableOnly.generateWord({ seed, trace: true });
+          const repaired = candidate.trace!.morphology?.suffix === "able"
+            && candidate.trace!.repairs.some((r) => r.rule === "repairAffixBoundaryNucleus" && r.before === "ə" && r.after === target);
+          return repaired && ableControl.generateWord({ seed }).written.clean.endsWith("aable") ? { seed, word: candidate } : undefined;
+        },
+      );
+      expectSameWordsAndDraws(() => ableOnly.generateWord({ seed, trace: true }), () => ableOnly.generateWord({ seed }), `seed ${seed}`);
+      expect(word.written.clean).not.toMatch(/aable$/);
+      expect(word.pronunciation).toMatch(ending);
+      expect(word.lexical!.root.at(-1)!.nucleus.map((p) => p.sound)).toEqual([target]);
+      expect(word.trace!.repairs).toContainEqual(
+        expect.objectContaining({
+          rule: "repairAffixBoundaryNucleus",
+          before: "ə",
+          after: target,
+          detail: "replaced open final /ə/ before -able",
+        }),
+      );
+      verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
+    },
+  );
+
+  it("repairs open final /ə/ when a Latinate suffix redraws to -ing (#462)", () => {
+    const { seed, word } = searchSeeds(
+      { property: "an open /ə/ root redrawn to -ing and repaired before spelling", limit: 1_000, firstSeed: 0 },
+      (seed) => {
+        const candidate = generateWord({ seed, trace: true });
+        const redrawnToIng = candidate.trace?.morphology?.hostRedraws?.[0]?.selected === "ing"
+          && candidate.trace.repairs.some((r) => r.rule === "repairAffixBoundaryNucleus" && r.before === "ə");
+        return redrawnToIng && control.generateWord({ seed }).written.clean.endsWith("aing")
+          ? { seed, word: candidate } : undefined;
+      },
+    );
+    expect(control.generateWord({ seed }).written.clean).toMatch(/aing$/);
+    expect(word.written.clean).not.toMatch(/aing$/);
+    expect(word.lexical!.root.at(-1)!.nucleus[0].sound).not.toBe("ə");
+    expect(word.trace!.morphology!.hostRedraws![0].selected).toBe("ing");
+    verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
+    expectSameWordsAndDraws(() => generateWord({ seed, trace: true }), () => generateWord({ seed }), `seed ${seed}`);
+  });
 
   it("applies the medial onset change before suffix repair", () => {
     const eSuffixes = englishConfig.morphology!.suffixes.filter((suffix) => E_SUFFIXES.has(suffix.written));
@@ -232,17 +301,24 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
   });
 
-  it("eliminates open /ə/ and /ɑ/ a+e joins while preserving suffix shares and avoiding rare-vowel spillover", { timeout: 60_000 }, () => {
+  it("eliminates open /ə/ and /ɑ/ a+V joins while preserving suffix shares and avoiding rare-vowel spillover", { timeout: 60_000 }, () => {
     const start = 621_500_000;
     const count = 12_000;
     let baseBoundaryAe = 0;
     let candBoundaryAe = 0;
     let candOpenSchwaOrABoundaryAe = 0;
+    let baseBoundaryAing = 0;
+    let candOpenSchwaOrABoundaryAing = 0;
+    let candOpenSchwaOrABoundaryAable = 0;
+    let candYing = 0;
+    let candOtherOpenIng = 0;
     let candInternalAe = 0;
     let baseBoundaryOe = 0;
     let candBoundaryOe = 0;
     const baseSuffixes = new Map<string, number>();
     const candSuffixes = new Map<string, number>();
+    const baseNonRedrawnSuffixes = new Map<string, number>();
+    const candNonRedrawnSuffixes = new Map<string, number>();
 
     for (let i = 0; i < count; i++) {
       const seed = start + i;
@@ -253,17 +329,29 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
       const cSuf = cw.trace!.morphology?.suffix ?? "";
       baseSuffixes.set(bSuf, (baseSuffixes.get(bSuf) ?? 0) + 1);
       candSuffixes.set(cSuf, (candSuffixes.get(cSuf) ?? 0) + 1);
+      if (!bw.trace!.morphology?.hostRedraws?.length) {
+        baseNonRedrawnSuffixes.set(bSuf, (baseNonRedrawnSuffixes.get(bSuf) ?? 0) + 1);
+      }
+      if (!cw.trace!.morphology?.hostRedraws?.length) {
+        candNonRedrawnSuffixes.set(cSuf, (candNonRedrawnSuffixes.get(cSuf) ?? 0) + 1);
+      }
 
       const bRoot = bw.trace!.morphology?.realization?.emittedParts.find((p) => p.role === "root")?.text ?? bw.written.clean;
       const cRoot = cw.trace!.morphology?.realization?.emittedParts.find((p) => p.role === "root")?.text ?? cw.written.clean;
+      const cLast = cw.lexical!.root.at(-1)!;
+      const isOpenSchwaOrA = cLast.coda.length === 0 && (cLast.nucleus[0]?.sound === "ə" || cLast.nucleus[0]?.sound === "ɑ");
 
       if (E_SUFFIXES.has(bSuf) && bRoot.endsWith("a")) baseBoundaryAe++;
       if (E_SUFFIXES.has(cSuf) && cRoot.endsWith("a")) {
         candBoundaryAe++;
-        const last = cw.lexical!.root.at(-1)!;
-        if (last.coda.length === 0 && (last.nucleus[0]?.sound === "ə" || last.nucleus[0]?.sound === "ɑ")) {
-          candOpenSchwaOrABoundaryAe++;
-        }
+        if (isOpenSchwaOrA) candOpenSchwaOrABoundaryAe++;
+      }
+      if (bSuf === "ing" && bRoot.endsWith("a")) baseBoundaryAing++;
+      if (cSuf === "ing" && cRoot.endsWith("a") && isOpenSchwaOrA) candOpenSchwaOrABoundaryAing++;
+      if (cSuf === "able" && cRoot.endsWith("a") && isOpenSchwaOrA) candOpenSchwaOrABoundaryAable++;
+      if (cSuf === "ing" && cLast.coda.length === 0) {
+        if (cw.written.clean.endsWith("ying")) candYing++;
+        else if (/(ay|ow|ee)ing$/.test(cw.written.clean)) candOtherOpenIng++;
       }
       if (cRoot.includes("ae")) candInternalAe++;
       if (E_SUFFIXES.has(bSuf) && bRoot.endsWith("o")) baseBoundaryOe++;
@@ -273,10 +361,16 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     expect(baseBoundaryAe).toBeGreaterThan(20);
     expect(candOpenSchwaOrABoundaryAe).toBe(0);
     expect(candBoundaryAe).toBeLessThan(baseBoundaryAe * 0.2);
+    expect(baseBoundaryAing).toBeGreaterThan(10);
+    expect(candOpenSchwaOrABoundaryAing).toBe(0);
+    expect(candOpenSchwaOrABoundaryAable).toBe(0);
+    expect(candYing).toBeGreaterThan(20);
+    expect(candOtherOpenIng).toBeGreaterThan(5);
     expect(candInternalAe).toBeGreaterThan(5);
     expect(candBoundaryOe).toBeLessThanOrEqual(baseBoundaryOe + 3);
-    for (const suffix of ["ed", "er", "est", "s", "ing"]) {
-      expect(candSuffixes.get(suffix)).toBe(baseSuffixes.get(suffix));
+    for (const suffix of ["ed", "er", "est", "s", "ing", "able"]) {
+      expect(candNonRedrawnSuffixes.get(suffix)).toBe(baseNonRedrawnSuffixes.get(suffix));
+      expect(Math.abs((candSuffixes.get(suffix) ?? 0) - (baseSuffixes.get(suffix) ?? 0))).toBeLessThanOrEqual(2);
     }
   });
 });

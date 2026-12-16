@@ -71,7 +71,8 @@ positive weight. The redraw comes from the attempt's `preview_morphology`
 stream. It takes no draw when the root fits the planned affix or when only
 one affix fits, so roots that fit and bare words keep their words and draws.
 When no affix fits, the planned affix is kept. The redrawn affix's own
-boundary rules then apply, such as the open-final repair of `-ed`.
+boundary rules then apply, such as the open-final repairs on `-ed`, `-ing`
+and `-able`.
 
 `MorphologyTrace.hostRedraws` records each affix the root failed: its
 `boundary`, the `planned` and `selected` spellings, the `compatibleCount` of
