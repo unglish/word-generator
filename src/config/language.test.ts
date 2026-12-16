@@ -4,6 +4,7 @@ import "../core/engines/sound-first.js";
 import { englishConfig, legacyEnglishConfig } from "./english.js";
 import { loadFittedStressTable } from "../core/fitted-stress-data.js";
 import {
+  Affix,
   LanguageConfig,
   computeSonorityLevels,
   expandClusterConstraintBans,
@@ -1344,5 +1345,101 @@ describe("affix open-final nucleus replacements", () => {
     [{ probability: 101 }, /\.probability is 101, must be in \[0, 100\]/],
   ])("rejects malformed suffix rule %o", (patch, message) => {
     expect(() => validateConfig(withEdRule(patch))).toThrow(message);
+  });
+});
+
+describe("affix syllable stress and allomorph conditions", () => {
+  const suffixIndex = (written: string) =>
+    englishConfig.morphology!.suffixes.findIndex((suffix) => suffix.written === written);
+  const prefixIndex = (written: string) =>
+    englishConfig.morphology!.prefixes.findIndex((prefix) => prefix.written === written);
+  const withAffix = (
+    type: "prefixes" | "suffixes",
+    index: number,
+    patch: (affix: Affix) => Record<string, unknown>,
+  ): LanguageConfig => ({
+    ...englishConfig,
+    morphology: {
+      ...englishConfig.morphology!,
+      [type]: englishConfig.morphology![type].map((affix, i) =>
+        i === index ? { ...affix, ...patch(affix) } : affix),
+    },
+  });
+  const ary = suffixIndex("ary");
+  const withAryVariant = (variant: Record<string, unknown>): LanguageConfig =>
+    withAffix("suffixes", ary, () => ({
+      allomorphs: [{ phonemes: ["ɚ", "i:"], syllableCount: 2, ...variant }],
+    }));
+
+  it("accepts the English -ary and -ory boundary-syllable allomorphs", () => {
+    const suffixes = englishConfig.morphology!.suffixes;
+    for (const written of ["ary", "ory"]) {
+      const affix = suffixes[suffixIndex(written)];
+      expect(affix.syllables![0].stress).toBe("secondary");
+      expect(affix.allomorphs![0].boundarySyllable).toEqual({ stress: ["primary", "secondary"] });
+    }
+    expect(() => validateConfig(englishConfig)).not.toThrow();
+  });
+
+  it("rejects an affix syllable stress other than secondary", () => {
+    const bad = withAffix("suffixes", ary, (affix) => ({
+      syllables: [{ ...affix.syllables![0], stress: "primary" }, affix.syllables![1]],
+    }));
+    expect(() => validateConfig(bad)).toThrow(
+      `morphology.suffixes[${ary}].syllables[0].stress has invalid value "primary" (must be "secondary" or omitted)`,
+    );
+  });
+
+  it("rejects an allomorph syllable stress other than secondary", () => {
+    const bad = withAryVariant({
+      boundarySyllable: { stress: ["primary"] },
+      syllables: [{ onset: [], nucleus: ["ɚ"], coda: [], stress: "tertiary" }],
+    });
+    expect(() => validateConfig(bad)).toThrow(
+      `morphology.suffixes[${ary}].allomorphs[0].syllables[0].stress has invalid value "tertiary"`,
+    );
+  });
+
+  it("rejects an allomorph with neither a phonological nor a boundary-syllable condition", () => {
+    expect(() => validateConfig(withAryVariant({}))).toThrow(
+      `morphology.suffixes[${ary}].allomorphs[0] must define phonologicalCondition, boundarySyllable, or both`,
+    );
+  });
+
+  it.each([
+    [{ stress: [] }, /\.allomorphs\[0\]\.boundarySyllable\.stress must be a non-empty array/],
+    [{ stress: ["loud"] }, /\.allomorphs\[0\]\.boundarySyllable\.stress has invalid level "loud"/],
+    [{ nucleus: { sounds: [] } }, /\.allomorphs\[0\]\.boundarySyllable\.nucleus\.sounds must be a non-empty array/],
+    [{ nucleus: { sounds: ["q!"] } }, /\.allomorphs\[0\]\.boundarySyllable\.nucleus\.sounds contains unknown phoneme "q!"/],
+    [{ coda: { manner: [] } }, /\.allomorphs\[0\]\.boundarySyllable\.coda\.manner must be a non-empty array/],
+  ])("rejects malformed boundarySyllable %o", (boundarySyllable, message) => {
+    expect(() => validateConfig(withAryVariant({ boundarySyllable }))).toThrow(message);
+  });
+
+  it("rejects a suffix allomorph conditioned on the following phoneme", () => {
+    const bad = withAryVariant({ phonologicalCondition: { position: "following", voiced: true } });
+    expect(() => validateConfig(bad)).toThrow(
+      `morphology.suffixes[${ary}].allomorphs[0].phonologicalCondition.position must be "preceding" for suffix allomorphs`,
+    );
+  });
+
+  it("rejects a prefix allomorph conditioned on the preceding phoneme", () => {
+    const index = prefixIndex("in");
+    const bad = withAffix("prefixes", index, (affix) => ({
+      allomorphs: affix.allomorphs!.map((variant, i) =>
+        i === 0
+          ? { ...variant, phonologicalCondition: { ...variant.phonologicalCondition!, position: "preceding" } }
+          : variant),
+    }));
+    expect(() => validateConfig(bad)).toThrow(
+      `morphology.prefixes[${index}].allomorphs[0].phonologicalCondition.position must be "following" for prefix allomorphs`,
+    );
+  });
+
+  it("validates an allomorph's phonological condition", () => {
+    const bad = withAryVariant({ phonologicalCondition: { position: "preceding", manner: [] } });
+    expect(() => validateConfig(bad)).toThrow(
+      `morphology.suffixes[${ary}].allomorphs[0].phonologicalCondition.manner must not be empty`,
+    );
   });
 });

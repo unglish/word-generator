@@ -5,10 +5,12 @@ import {
   applyBoundaryTransformsDetailed,
   matchesPhonologicalCondition,
 } from "./attach.js";
+import { snapshotAffixForm } from "./realization.js";
 import { createSeededRng } from "../../utils/random.js";
 import {
   MorphologyConfig,
   Affix,
+  AllomorphVariant,
   BoundaryTransform,
   PhonologicalCondition,
   StressRules,
@@ -791,6 +793,179 @@ describe("morphology", () => {
       expect(affixSyls[0].coda.length).toBe(0);
       expect(affixSyls[1].onset[0]?.sound).toBe("b");
     });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Boundary-syllable allomorphs and affix syllable stress
+// ---------------------------------------------------------------------------
+
+describe("boundary-syllable allomorphs", () => {
+  const arySuffix: Affix = {
+    type: "suffix",
+    written: "ary",
+    phonemes: ["ɛ", "r", "i:"],
+    syllables: [
+      { onset: [], nucleus: ["ɛ"], coda: ["r"], stress: "secondary" },
+      { onset: [], nucleus: ["i:"], coda: [] },
+    ],
+    syllableCount: 2,
+    stressEffect: "none",
+    frequency: 1,
+    allomorphs: [
+      {
+        boundarySyllable: { stress: ["primary", "secondary"] },
+        phonemes: ["ɚ", "i:"],
+        syllables: [
+          { onset: [], nucleus: ["ɚ"], coda: [] },
+          { onset: [], nucleus: ["i:"], coda: [] },
+        ],
+        syllableCount: 2,
+      },
+    ],
+  };
+  const suffixSounds = (syllables: Syllable[]) =>
+    syllables.slice(-2).map((syllable) => ({
+      stress: syllable.stress,
+      sounds: [...syllable.onset, ...syllable.nucleus, ...syllable.coda].map(({ sound }) => sound),
+    }));
+
+  it("keeps the secondary-stressed base after an unstressed root syllable", () => {
+    const ctx = makeContext(
+      [makeSyllable(["m"], ["ɪ"], [], "ˈ"), makeSyllable(["l"], ["ɪ"], ["t"])],
+      "milit",
+    );
+    const result = applyMorphology(makeRuntime(), ctx, { template: "suffixed", suffix: arySuffix });
+    expect(result.suffix?.allomorphIndex).toBeNull();
+    expect(result.suffix?.planned.syllables?.[0].stress).toBe("secondary");
+    expect(result.suffix?.resolved.syllables?.[0].stress).toBe("secondary");
+    expect(result.suffix?.resolved.syllables?.[1].stress).toBeUndefined();
+    expect(suffixSounds(ctx.word.syllables)).toEqual([
+      { stress: "ˌ", sounds: ["ɛ", "r"] },
+      { stress: undefined, sounds: ["i:"] },
+    ]);
+    expect(ctx.word.written.clean).toBe("military");
+  });
+
+  it.each([
+    ["primary", [makeSyllable(["b"], ["aɪ"], ["n"], "ˈ")]],
+    ["secondary", [makeSyllable(["k"], ["æ"], [], "ˈ"), makeSyllable(["t"], ["ɛ"], ["g"], "ˌ")]],
+  ])("reduces to /ɚ.i:/ after a %s-stressed root syllable", (_level, root) => {
+    const ctx = makeContext(root, "root");
+    const result = applyMorphology(makeRuntime(), ctx, { template: "suffixed", suffix: arySuffix });
+    expect(result.suffix?.allomorphIndex).toBe(0);
+    expect(result.suffix?.resolved.phonemes).toEqual(["ɚ", "i:"]);
+    expect(result.suffix?.planned.syllables?.[0].stress).toBe("secondary");
+    expect(result.suffix?.resolved.syllables?.map(({ stress }) => stress)).toEqual([undefined, undefined]);
+    expect(suffixSounds(ctx.word.syllables)).toEqual([
+      { stress: undefined, sounds: ["ɚ"] },
+      { stress: undefined, sounds: ["i:"] },
+    ]);
+  });
+
+  it("reads a prefix's condition on the root's first syllable", () => {
+    const unstressedOpening: Affix = {
+      type: "prefix",
+      written: "ko",
+      phonemes: ["k", "əʊ"],
+      syllables: [{ onset: ["k"], nucleus: ["əʊ"], coda: [] }],
+      syllableCount: 1,
+      stressEffect: "none",
+      frequency: 1,
+      allomorphs: [
+        {
+          boundarySyllable: { stress: ["unstressed"] },
+          phonemes: ["k", "ə"],
+          syllables: [{ onset: ["k"], nucleus: ["ə"], coda: [] }],
+          syllableCount: 1,
+          written: "ka",
+        },
+      ],
+    };
+    const prefixed = (root: Syllable[]) => {
+      const ctx = makeContext(root, "root");
+      return applyMorphology(makeRuntime(), ctx, { template: "prefixed", prefix: unstressedOpening });
+    };
+    const before = prefixed([makeSyllable(["b"], ["ə"], []), makeSyllable(["l"], ["ɔ"], ["ŋ"], "ˈ")]);
+    const after = prefixed([makeSyllable(["b"], ["ɔ"], [], "ˈ"), makeSyllable(["l"], ["ə"], ["ŋ"])]);
+    expect(before.prefix?.allomorphIndex).toBe(0);
+    expect(before.prefix?.resolved.written).toBe("ka");
+    expect(after.prefix?.allomorphIndex).toBeNull();
+    expect(after.prefix?.resolved.written).toBe("ko");
+  });
+
+  describe("specificity", () => {
+    const variant = (
+      written: string,
+      condition: Partial<Pick<AllomorphVariant, "phonologicalCondition" | "boundarySyllable">>,
+    ): AllomorphVariant => ({
+      ...condition,
+      phonemes: ["z"],
+      syllables: [],
+      syllableCount: 0,
+      written,
+    }) as AllomorphVariant;
+    const stressed = { stress: ["primary" as const] };
+    // Least specific first, so the array order cannot explain the choice.
+    const ranked: Affix = {
+      type: "suffix",
+      written: "base",
+      phonemes: ["z"],
+      syllables: [],
+      syllableCount: 0,
+      stressEffect: "none",
+      frequency: 1,
+      allomorphs: [
+        variant("syllable", { boundarySyllable: stressed }),
+        variant("voiced", { phonologicalCondition: { position: "preceding", voiced: true } }),
+        variant("voiced-syllable", {
+          phonologicalCondition: { position: "preceding", voiced: true },
+          boundarySyllable: stressed,
+        }),
+        variant("nasal", { phonologicalCondition: { position: "preceding", manner: ["nasal"] } }),
+      ],
+    };
+    const select = (root: Syllable[]) => {
+      const result = applyMorphology(makeRuntime(), makeContext(root, "root"), { template: "suffixed", suffix: ranked });
+      return { index: result.suffix?.allomorphIndex, written: result.suffix?.resolved.written };
+    };
+
+    it.each([
+      ["a manner condition over voicing plus a syllable", [makeSyllable(["b"], ["ɔ"], ["n"], "ˈ")], 3, "nasal"],
+      ["voicing plus a syllable over voicing alone", [makeSyllable(["b"], ["ɔ"], ["b"], "ˈ")], 2, "voiced-syllable"],
+      ["voicing alone when the syllable condition fails",
+        [makeSyllable(["b"], ["ɔ"], [], "ˈ"), makeSyllable(["b"], ["ə"], ["b"])], 1, "voiced"],
+      ["a syllable condition alone when the phoneme condition fails", [makeSyllable(["b"], ["ɔ"], ["s"], "ˈ")], 0, "syllable"],
+    ])("prefers %s", (_case, root, index, written) => {
+      expect(select(root)).toEqual({ index, written });
+    });
+
+    it("selects nothing when a combined variant's phoneme condition fails", () => {
+      const combinedOnly: Affix = { ...ranked, allomorphs: [ranked.allomorphs![2]] };
+      const result = applyMorphology(
+        makeRuntime(),
+        makeContext([makeSyllable(["b"], ["ɔ"], ["s"], "ˈ")], "bos"),
+        { template: "suffixed", suffix: combinedOnly },
+      );
+      expect(result.suffix?.allomorphIndex).toBeNull();
+    });
+  });
+
+  it("snapshots affix syllable stress without sharing arrays", () => {
+    const form = {
+      written: "ary",
+      phonemes: [...arySuffix.phonemes],
+      syllables: arySuffix.syllables!.map((syllable) => ({ ...syllable })),
+      syllableCount: 2,
+    };
+    const snapshot = snapshotAffixForm(form);
+    expect(snapshot.syllables).toEqual([
+      { onset: [], nucleus: ["ɛ"], coda: ["r"], stress: "secondary" },
+      { onset: [], nucleus: ["i:"], coda: [] },
+    ]);
+    expect(snapshot.syllables![1]).not.toHaveProperty("stress");
+    snapshot.syllables![0].nucleus.push("x");
+    expect(form.syllables[0].nucleus).toEqual(["ɛ"]);
   });
 });
 
