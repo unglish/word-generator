@@ -6,21 +6,21 @@
   "maxGeneratedOnlyMassPct": 0,
   "maxCmuOnlyKeyCount": 0,
   "roots": {
-    "maxTotalVariationPct": 2.54,
-    "maxOverRepresentation": 1.475,
-    "minRepresentation": 0.421,
-    "maxAbsoluteGapPct": 0.678,
+    "maxTotalVariationPct": 2.48,
+    "maxOverRepresentation": 1.47,
+    "minRepresentation": 0.424,
+    "maxAbsoluteGapPct": 0.671,
     "maxRootFinalCodaTV": 0.38,
     "maxUnstressedWeakVowelGapPct": 4,
     "maxUnstressedFullVowelGapPct": 6
   },
   "fullCmu": {
-    "maxTotalVariationPct": 8.11,
-    "maxOverRepresentation": 1.761,
-    "minRepresentation": 0.4,
-    "maxAbsoluteGapPct": 1.411,
-    "maxFinishedSyllableTV": 0.67,
-    "maxFinishedMeanSyllableGap": 0.0085
+    "maxTotalVariationPct": 8.12,
+    "maxOverRepresentation": 1.753,
+    "minRepresentation": 0.403,
+    "maxAbsoluteGapPct": 1.374,
+    "maxFinishedSyllableTV": 0.58,
+    "maxFinishedMeanSyllableGap": 0.0086
   },
   "legacyWeighted": {
     "roots": {

@@ -11,7 +11,7 @@ const monosyllable = { syllableCount: 1, morphology: false, trace: true } as con
 describe("sound-first root letter-length acceptance", () => {
   it.each([
     [1, 3, 3],
-    [1, 94, 7],
+    [1, 70, 7],
     [7, 4, 14],
   ] as const)("accepts a root with %i syllables at seed %i on the first proposal", (syllableCount, seed, letters) => {
     const { trace } = generator.generateWord({ ...monosyllable, syllableCount, seed });
@@ -24,7 +24,7 @@ describe("sound-first root letter-length acceptance", () => {
   });
 
   it("passes over a spelling two letters above the preferred range", () => {
-    const selection = generator.generateWord({ ...monosyllable, seed: 3835 }).trace!.selection!;
+    const selection = generator.generateWord({ ...monosyllable, seed: 284 }).trace!.selection!;
     expect(selection.proposedLengths).toContainEqual({ syllables: 1, letters: 8, phonemes: 5, count: 1 });
     expect(selection.rejectionReasons.letterLength).toBe(1);
     expect(selection.selected).toMatchObject({ letters: 6, phonemes: 5 });
@@ -64,7 +64,7 @@ describe("sound-first root letter-length acceptance", () => {
   );
 
   it("still opens the two-letter monosyllable exception on the sixth proposal", () => {
-    const selection = generator.generateWord({ ...monosyllable, seed: 17995 }).trace?.selection;
+    const selection = generator.generateWord({ ...monosyllable, seed: 530 }).trace?.selection;
     expect(selection).toMatchObject({
       acceptedBy: "relaxed",
       attemptsExecuted: 6,

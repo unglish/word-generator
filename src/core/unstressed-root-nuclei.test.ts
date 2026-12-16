@@ -71,7 +71,7 @@ describe("unstressed lexical root edges", () => {
       const last = stage?.before.at(-1);
       return !!last && !last.stress && last.nucleus[0] === source && last.coda[0] === "r"
         && stage?.before.at(-2)?.nucleus[0] !== "ə";
-    }, { property: `unstressed /${source}/ before coda r`, options: { morphology: false }, limit: 2_000, generator });
+    }, { property: `unstressed /${source}/ before coda r`, options: { morphology: false }, limit: 5_000, generator });
     expect(alternationStage(word)?.after.at(-1)?.nucleus).toEqual([source]);
   });
 });

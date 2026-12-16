@@ -525,4 +525,28 @@ describe("planned root stress (#640 ST3)", () => {
     expect(counts.closedP).toBeGreaterThan(15);
     expect(counts.closedPI).toBe(counts.closedP);
   });
+
+  it("lets a custom table promote an initial unstressed vowel absent from the stress-keyed bucket", () => {
+    const others = Object.keys(table.nuclei.initial).filter(nucleus => nucleus !== "ɔɪ");
+    const onlyOiUnstressed: FittedStressTable = {
+      ...handMade,
+      nuclei: {
+        ...handMade.nuclei,
+        initial: {
+          "ɔɪ": { open: [0, 0, 1], closed: [0, 0, 1] },
+          ...Object.fromEntries(others.map(nucleus => [nucleus, { open: [1, 0, 0], closed: [1, 0, 0] }])),
+        },
+      },
+    };
+    const planned = createGenerator(withTable(onlyOiUnstressed));
+    let unstressedCount = 0;
+    for (const seed of SEEDS) {
+      const { trace } = planned.generateWord({ seed, syllableCount: 2, morphology: false, trace: true });
+      const level = trace!.fittedStress!.pattern[0] as "P" | "U";
+      const first = trace!.stages.find(stage => stage.name === "engineDraws")!.after[0].nucleus.join(" ");
+      expect(first === "ɔɪ", `seed ${seed}, planned ${level}`).toBe(level === "U");
+      unstressedCount += level === "U" ? 1 : 0;
+    }
+    expect(unstressedCount).toBeGreaterThan(15);
+  });
 });

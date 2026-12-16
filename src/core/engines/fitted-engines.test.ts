@@ -5,10 +5,17 @@ import { rootRules } from "../root-engine.js";
 import { JOINT_RIME_ONSET_ENGINE_ID } from "./joint-rime-onset.js";
 import { jointRimeOnsetConfigFromLanguage, rootPhonologyFromLanguage } from "./language-adapters.js";
 import {
+  backoffPositionWeight,
+  buildMonoClosureTargets,
+  buildStressMarginalProbabilities,
+  createNucleusSampler,
   FITTED_CLASS_BACKOFF_ALPHA,
+  materializeClassBackoffWeights,
+  naturalClass,
   pickNucleusRows,
   pickNucleusRowsStress,
   prepareRimes,
+  reweightStressNucleusRows,
   SPARSE_CONTEXT_MIN,
 } from "./fitted-common.js";
 import { createClusterSampler } from "./fitted-sampling.js";
@@ -523,5 +530,203 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
     expect(checkedCodas).toBeGreaterThan(1_000);
     expect(leakedAuditCodas).toBe(0);
     expect(stressedNucleusRepairs).toBe(0);
+  });
+
+  it("matches the onset backoff-depth marginal in closure correction for both common and rare vowels", () => {
+    const tables = loadFittedEngineTables();
+    const medialUMarginal = new Map<string, number>();
+    let medialUTotal = 0;
+    for (const [key, rows] of Object.entries(tables.nucleusByOnsetStress)) {
+      if (!key.startsWith("medial:U|")) continue;
+      for (const row of rows) {
+        medialUMarginal.set(row.outcome, (medialUMarginal.get(row.outcome) ?? 0) + row.weight);
+        medialUTotal += row.weight;
+      }
+    }
+    expect(medialUTotal).toBe(8811);
+    expect(medialUMarginal.get("ɔɪ")).toBe(1);
+
+    const marginalRows = [...medialUMarginal.entries()].map(([outcome, weight]) => ({ outcome, weight }));
+    const marginals = buildStressMarginalProbabilities(marginalRows);
+    const rules = rootRules(
+      jointRimeOnsetConfigFromLanguage(englishConfig),
+      rootPhonologyFromLanguage(englishConfig),
+    );
+    const supported = new Set(rules.tables.positionPhonemes.nucleus.map(p => p.sound));
+    const targetProb = 0.02;
+    const targets = new Map<string, number>([["ɔɪ", targetProb]]);
+
+    // 1. Unseen onset (lambda = 1): backoff uses pure add-64, so reweighting lands on targetProb without ~59x blowup.
+    const unseenRows = pickNucleusRowsStress(tables, "medial", "U", "zzz", englishClasses);
+    const unseenReweighted = reweightStressNucleusRows(unseenRows, targets, marginals, 1, supported);
+    const unseenOiWeight = unseenReweighted.find(r => r.outcome === "ɔɪ")!.weight;
+    expect(Math.abs(unseenOiWeight - targetProb)).toBeLessThan(1e-12);
+    expect(normalize(unseenReweighted).get("ɔɪ")!).toBeLessThan(0.05);
+
+    // 2. Well-observed onset /t/: denominator blends raw and add-64 by exact/class backoff depth,
+    // preserving /ə/ without add-64 down-shift while matching exact backoff depth on /ɔɪ/.
+    const tExactTotal = tables.nucleusByOnsetStress["medial:U|t"].reduce((s, r) => s + r.weight, 0);
+    const tClassTotal = tables.nucleusByOnsetClassStress[`medial:U|${naturalClass("t", englishClasses)}`]
+      .reduce((s, r) => s + r.weight, 0);
+    const tLambda = backoffPositionWeight(tExactTotal, tClassTotal);
+    const seenPlain = pickNucleusRowsStress(tables, "medial", "U", "t", englishClasses);
+    const seenTargets = new Map<string, number>([["ɔɪ", targetProb], ["ə", 0.5]]);
+    const seenAdjusted = reweightStressNucleusRows(seenPlain, seenTargets, marginals, tLambda, supported);
+    const oiDenom = (1 - tLambda) * marginals.rawByVowel.get("ɔɪ")! + tLambda * marginals.smoothedByVowel.get("ɔɪ")!;
+    const schwaDenom = (1 - tLambda) * marginals.rawByVowel.get("ə")! + tLambda * marginals.smoothedByVowel.get("ə")!;
+    expect(seenAdjusted.find(r => r.outcome === "ɔɪ")!.weight)
+      .toBeCloseTo(seenPlain.find(r => r.outcome === "ɔɪ")!.weight * (targetProb / oiDenom), 12);
+    expect(seenAdjusted.find(r => r.outcome === "ə")!.weight)
+      .toBeCloseTo(seenPlain.find(r => r.outcome === "ə")!.weight * (0.5 / schwaDenom), 12);
+
+    // 3. Exact identity: when exact and class rows match P_raw at (exactTotal=250, classTotal=1200),
+    // reweighting lands EVERY vowel (common and singleton) on targetProb within 1e-12.
+    const posRows = [
+      { outcome: "ə", weight: 4863 },
+      { outcome: "ɪ", weight: 1040 },
+      { outcome: "ɔɪ", weight: 1 },
+    ];
+    const posTotal = 4863 + 1040 + 1;
+    const exactRows = posRows.map(r => ({ outcome: r.outcome, weight: 250 * (r.weight / posTotal) }));
+    const classRows = posRows.map(r => ({ outcome: r.outcome, weight: 1200 * (r.weight / posTotal) }));
+    const syntheticPlain = materializeClassBackoffWeights(exactRows, classRows, posRows);
+    const syntheticMarginals = buildStressMarginalProbabilities(posRows);
+    const syntheticLambda = backoffPositionWeight(250, 1200);
+    const syntheticTargets = new Map<string, number>([["ə", 0.45], ["ɪ", 0.35], ["ɔɪ", 0.2]]);
+    const syntheticAdjusted = reweightStressNucleusRows(
+      syntheticPlain,
+      syntheticTargets,
+      syntheticMarginals,
+      syntheticLambda,
+    );
+    for (const [vowel, wanted] of syntheticTargets) {
+      expect(syntheticAdjusted.find(r => r.outcome === vowel)!.weight).toBeCloseTo(wanted, 12);
+    }
+
+    // 4. mono:P closure reweighting matches the same backoff-depth marginal identity on unseen & seen onsets.
+    const [openTargets, closedTargets] = buildMonoClosureTargets(tables.rimeByPosStress["mono:P"])!;
+    const monoMarginals = buildStressMarginalProbabilities(
+      pickNucleusRowsStress(tables, "mono", "P", "zzz", englishClasses).length
+        ? Object.entries(tables.nucleusByOnsetStress)
+          .filter(([k]) => k.startsWith("mono:P|"))
+          .flatMap(([, rows]) => rows)
+        : [],
+    );
+    expect(monoMarginals.rawByVowel.get("ɔɪ")).toBeCloseTo(34 / 3539, 12);
+    const monoOpenWeight = reweightStressNucleusRows(
+      pickNucleusRowsStress(tables, "mono", "P", "zzz", englishClasses),
+      openTargets,
+      monoMarginals,
+      1,
+    ).find(r => r.outcome === "ɔɪ")!.weight;
+    expect(monoOpenWeight).toBeCloseTo(9 / 324, 12);
+
+    const monoTExact = tables.nucleusByOnsetStress["mono:P|t"].reduce((s, r) => s + r.weight, 0);
+    const monoTClass = tables.nucleusByOnsetClassStress[`mono:P|${naturalClass("t", englishClasses)}`]
+      .reduce((s, r) => s + r.weight, 0);
+    const monoTLambda = backoffPositionWeight(monoTExact, monoTClass);
+    const monoTPlain = pickNucleusRowsStress(tables, "mono", "P", "t", englishClasses);
+    const monoTClosed = reweightStressNucleusRows(monoTPlain, closedTargets, monoMarginals, monoTLambda);
+    const monoOiDenom = (1 - monoTLambda) * monoMarginals.rawByVowel.get("ɔɪ")!
+      + monoTLambda * monoMarginals.smoothedByVowel.get("ɔɪ")!;
+    expect(monoTClosed.find(r => r.outcome === "ɔɪ")!.weight)
+      .toBeCloseTo(monoTPlain.find(r => r.outcome === "ɔɪ")!.weight * ((25 / 3215) / monoOiDenom), 12);
+  });
+
+  it("introduces supported positive-probability override vowels absent from a stress bucket", () => {
+    const tables = loadFittedEngineTables();
+    const initUHasOi = Object.entries(tables.nucleusByOnsetStress)
+      .filter(([key]) => key.startsWith("init:U|"))
+      .some(([, rows]) => rows.some(r => r.outcome === "ɔɪ"));
+    expect(initUHasOi).toBe(false);
+
+    const rules = rootRules(
+      jointRimeOnsetConfigFromLanguage(englishConfig),
+      rootPhonologyFromLanguage(englishConfig),
+    );
+    const sampler = createNucleusSampler(tables, rules);
+    const byNucleusProbability = new Map<string, number>(
+      tables.nucleusByOnset["init|#"]?.map(r => [r.outcome, 0]) ?? [],
+    );
+    byNucleusProbability.set("ɔɪ", 0.9);
+    byNucleusProbability.set("not-a-phoneme", 0.1);
+    const overrideStress = {
+      key: "init open U oi-override",
+      level: "U" as const,
+      byNucleus: new Map<string, number>([["ɔɪ", 1000]]),
+      byNucleusProbability,
+    };
+    const rand = createSeededRng(42);
+    for (let i = 0; i < 20; i++) {
+      const drawn = sampler("init", [], rand, undefined, overrideStress);
+      expect(drawn.map(p => p.sound)).toEqual(["ɔɪ"]);
+    }
+  });
+
+  it("preserves onset conditioning when stress-keyed tables are empty or partially populated", () => {
+    const tables = loadFittedEngineTables();
+    const rules = rootRules(
+      jointRimeOnsetConfigFromLanguage(englishConfig),
+      rootPhonologyFromLanguage(englishConfig),
+    );
+    const emptyStressTables: FittedEngineTables = {
+      ...tables,
+      rimeByPosStress: {},
+      nucleusByOnsetStress: {},
+      nucleusByOnsetClassStress: {},
+    };
+
+    expect(pickNucleusRowsStress(emptyStressTables, "init", "P", "b", englishClasses))
+      .toEqual(pickNucleusRows(tables, "init", "b", englishClasses));
+    expect(pickNucleusRowsStress(emptyStressTables, "mono", "P", "ʃ", englishClasses))
+      .toEqual(pickNucleusRows(tables, "mono", "ʃ", englishClasses));
+    expect(pickNucleusRowsStress(emptyStressTables, "init", "P", "b", englishClasses))
+      .not.toEqual(pickNucleusRowsStress(emptyStressTables, "init", "P", "ʃ", englishClasses));
+
+    const emptySampler = createNucleusSampler(emptyStressTables, rules);
+    const legacyStress = {
+      key: "init closed P legacy",
+      level: "P" as const,
+      byNucleus: new Map<string, number>([["ɔɪ", 1e6]]),
+      byNucleusProbability: new Map<string, number>([["ɔɪ", 1]]),
+    };
+    const rand1 = createSeededRng(7);
+    for (let i = 0; i < 15; i++) {
+      expect(emptySampler("init", [], rand1, undefined, legacyStress).map(p => p.sound)).toEqual(["ɔɪ"]);
+    }
+
+    const partialStressTables: FittedEngineTables = {
+      ...tables,
+      rimeByPosStress: Object.fromEntries(
+        Object.entries(tables.rimeByPosStress).filter(([k]) => k === "init:P"),
+      ),
+      nucleusByOnsetStress: Object.fromEntries(
+        Object.entries(tables.nucleusByOnsetStress).filter(([k]) => k.startsWith("init:P|")),
+      ),
+      nucleusByOnsetClassStress: Object.fromEntries(
+        Object.entries(tables.nucleusByOnsetClassStress).filter(([k]) => k.startsWith("init:P|")),
+      ),
+    };
+    expect(pickNucleusRowsStress(partialStressTables, "init", "S", "b", englishClasses))
+      .toEqual(pickNucleusRowsStress(tables, "init", "P", "b", englishClasses));
+    expect(pickNucleusRowsStress(partialStressTables, "init", "S", "b", englishClasses))
+      .not.toEqual(pickNucleusRowsStress(partialStressTables, "init", "S", "ʃ", englishClasses));
+    expect(pickNucleusRowsStress(partialStressTables, "init", "U", "b", englishClasses))
+      .toEqual(pickNucleusRows(tables, "init", "b", englishClasses));
+    expect(pickNucleusRowsStress(partialStressTables, "mono", "P", "ʃ", englishClasses))
+      .toEqual(pickNucleusRows(tables, "mono", "ʃ", englishClasses));
+
+    const partialSampler = createNucleusSampler(partialStressTables, rules);
+    const legacyUnstressed = {
+      key: "init open U legacy",
+      level: "U" as const,
+      byNucleus: new Map<string, number>([["ɪ", 1e6]]),
+      byNucleusProbability: new Map<string, number>([["ɪ", 1]]),
+    };
+    const rand2 = createSeededRng(11);
+    for (let i = 0; i < 15; i++) {
+      expect(partialSampler("init", [], rand2, undefined, legacyUnstressed).map(p => p.sound)).toEqual(["ɪ"]);
+    }
+    expect(partialSampler("mono", [], createSeededRng(19), undefined, undefined, true)).toHaveLength(1);
   });
 });

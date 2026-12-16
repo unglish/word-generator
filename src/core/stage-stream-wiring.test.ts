@@ -232,7 +232,7 @@ describe("stage stream wiring (#556)", () => {
         name: replacement, phonemes: ["b", "r", "ɔ"], replacement, weight: 50, targetLayer: "grapheme" as const,
       })),
     });
-    const run = () => generator.generateWord({ morphology: false, syllableCount: 1, trace: true, seed: 5703 });
+    const run = () => generator.generateWord({ morphology: false, syllableCount: 1, trace: true, seed: 32042 });
     const base = run();
     expect(base.trace!.repairs).toContainEqual(expect.objectContaining({ rule: "gapSpelling:braw" }));
     expect(withShiftedStage("render_pronunciation", run).written).toEqual(base.written);
@@ -251,7 +251,7 @@ describe("stage stream wiring (#556)", () => {
   it.each([
     { stage: "finalize_root_spelling", morphology: false, words: 15, changed: 5, notLast: 0 },
     { stage: "finalize_root_spelling", morphology: true, words: 15, changed: 5, notLast: 0 },
-    { stage: "render_pronunciation", morphology: true, words: 300, changed: 50, notLast: 3 },
+    { stage: "render_pronunciation", morphology: true, words: 350, changed: 50, notLast: 3 },
   ] as const)("$stage uses the selected attempt's stream (morphology $morphology)", ({
     stage, morphology, words, changed, notLast,
   }) => {

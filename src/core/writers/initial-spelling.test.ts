@@ -11,11 +11,11 @@ function replay(seed: number, index: number, morphology: boolean, trace: boolean
 
 describe("initial spellings in the English pair trigram writer", () => {
   it.each([
-    // Original roots phow, phow, phoy and inphoyous all passed the relaxed gate once replaced.
-    [20261216, 15886, true, "faw", "faw", "fɔ", 3],
-    [20261217, 5586, false, "fow", "fow", "faʊ", 4],
-    [3921817393, 448, true, "foys", "foy", "fɔɪz", 3],
-    [20261221, 67336, true, "infoyous", "foy", "ˌɪnˈfɔɪ.əs", 3],
+    // Original roots pfaw, phoy, phawing and phoys all passed the relaxed gate once replaced.
+    [20261217, 655, false, "faw", "faw", "fɔ", 3],
+    [20261217, 3769, true, "foy", "foy", "fɔɪ", 3],
+    [3921817393, 7407, true, "fowing", "fow", "ˈfaʊ.ɪŋ", 3],
+    [20261221, 4997, true, "foys", "foy", "fɔɪz", 4],
   ] as const)("scores and traces just the selected spelling for %i draw %i", (seed, index, morphology, word, root, ipa, attempt) => {
     const { trace, ...result } = replay(seed, index, morphology, true);
     expect(result).toEqual(replay(seed, index, morphology, false));
@@ -32,7 +32,7 @@ describe("initial spellings in the English pair trigram writer", () => {
   it.each([
     { seed: 20261217, index: 6029, original: "kheory", reason: "ch could suggest a different consonant" },
     { seed: 20261217, index: 2202, original: "phog", reason: "fog misses the length gate on this attempt" },
-    { seed: 20261217, index: 228, original: "khoe", reason: "quo lacks support for the opening sounds" },
+    { seed: 20261217, index: 1687, original: "khoe", reason: "quo lacks support for the opening sounds" },
   ])("keeps $original because $reason", ({ seed, index, original }) => {
     expect(replay(seed, index, false, true).written.clean).toBe(original);
   });

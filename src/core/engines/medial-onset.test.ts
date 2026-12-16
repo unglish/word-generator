@@ -72,7 +72,7 @@ describe("medial root onsets after /ŋk/", () => {
     expect(validateJunction(sounds("ŋ", "k"), sounds("t", "r"), englishConfig)).toBe(false);
     expect(validateJunction(sounds("ŋ", "k"), sounds("tʃ"), englishConfig)).toBe(false);
     const { seed } = searchSeeds(
-      { property: "a root /ŋk.s/ join before a rime that only begins like a licensed one", limit: 5_000 },
+      { property: "a root /ŋk.s/ join before a rime that only begins like a licensed one", limit: 10_000 },
       partialRimeJoin,
     );
     const word = generateWord({ seed, trace: true });

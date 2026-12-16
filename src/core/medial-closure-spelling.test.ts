@@ -8,6 +8,7 @@ import { handSetSecondary, ruleStress } from "../test-support/rule-stress.js";
 import { stageCount, withStageDraws } from "../test-support/stage-stream-probe.js";
 import type { Word } from "../types.js";
 import { scoreLetterLength } from "./length-semantics.js";
+import { measureSpellingBudgets } from "./spelling-budget.js";
 import { verifyBaseSpellingEvidence } from "./spelling-evidence.js";
 import { generateWord, legacyEnglishConfig, legacyGenerator } from "../test-support/legacy-english.js";
 
@@ -358,15 +359,17 @@ describe("medial closure spelling after root selection", () => {
   });
 
   it("retains ch when tch would exceed the raw consonant-letter budget", () => {
-    const limited = createGenerator({ ...legacyEnglishConfig, writtenFormConstraints: {
+    const limitedConstraints = {
       ...legacyEnglishConfig.writtenFormConstraints, maxConsonantLetters: 2,
-    } });
+    };
+    const limited = createGenerator({ ...legacyEnglishConfig, writtenFormConstraints: limitedConstraints });
     const { before, after } = searchSeeds({ property: "a tch candidate with an otherwise unchanged two-letter budget", limit: 8_000 },
       seed => {
         const request = { ...options, seed, trace: true };
         const ordinary = generateWord(request);
         if (!closureSelection(ordinary, "tʃ")) return undefined;
         const before = control.generateWord(request);
+        if (measureSpellingBudgets(before.written.clean, limitedConstraints).exceeded.length) return undefined;
         const after = limited.generateWord(request);
         if (JSON.stringify(before.trace?.selection) !== JSON.stringify(after.trace?.selection)) return undefined;
         return { before, after };

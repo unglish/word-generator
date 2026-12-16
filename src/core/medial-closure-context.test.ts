@@ -139,7 +139,7 @@ describe("English vowel cues for medial closure spellings", () => {
     const example = findExample(word => {
       const choice = closureEdit(word);
       return !!choice && word.trace!.graphemeSelections[choice.index - 1]?.phoneme === "ʊ";
-    }, { generator: licensed, options, property: "an intervening k after /ʊ/ written u", firstSeed: 2_005, limit: 5_000 });
+    }, { generator: licensed, options, property: "an intervening k after /ʊ/ written u", firstSeed: 2_005, limit: 10_000 });
     const choice = closureEdit(example.word)!;
     expect(example.word.trace!.graphemeSelections[choice.index - 1].selected).toBe("u");
     expect(profile("k").generateWord(example.options).trace!.graphemeSelections[choice.index].letterRespelled)

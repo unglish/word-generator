@@ -475,7 +475,7 @@ describe("pair trigram writer (#604 W4)", () => {
       });
     for (const sound of ["dʒ", "ʒ"]) {
       findSite(`/${sound}/ before a letter but e, i or y`, (site) => site.sound === sound && /^[^eiy]$/.test(site.next));
-      findSite(`g for /${sound}/ before e, i or y`, (site) => site.sound === sound && site.letters === "g" && /^[eiy]$/.test(site.next), 30_000);
+      findSite(`g for /${sound}/ before e, i or y`, (site) => site.sound === sound && site.letters === "g" && /^[eiy]$/.test(site.next), 40_000);
     }
   });
 });

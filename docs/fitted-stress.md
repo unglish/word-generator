@@ -176,13 +176,16 @@ multiplier(vowel) = P(vowel | position, closure, level) / P(vowel | position, le
 
 Using the `(position, level)` stress-keyed base with a closure-given-stress
 multiplier preserves custom `FittedStressTable` overrides without double-counting
-stress. Both rates use `byNucleusProbability` from the stress table and the
-smoothed `(position, level)` marginal from `e2-engine-tables-v2.json`, floored
-at `1e-4` so a planned level makes an unattested vowel rare without ruling it
-out. If a table omits stress-keyed rows, `createNucleusSampler` falls back to
-the position-only onset table multiplied by `P(vowel | level, position,
-closure) / P(vowel | position, closure)`. The multipliers are cached once per
-generator.
+stress. For both polysyllables and `mono:P`, the denominator uses the exact onset
+backoff-depth marginal `(1 - λ) · P_raw + λ · P_add64` matching the onset
+class-backoff model, floored at `1e-4` so a planned level makes an unattested
+vowel rare without ruling it out, and any supported vowel with positive
+`byNucleusProbability` absent from that stress bucket is introduced from the
+smoothed marginal floor. When stress-keyed rows are absent for a `(position,
+level)` bucket (after checking `position:P` for `S`), `createNucleusSampler` falls
+back per bucket to the position-only onset table multiplied by `P(vowel | level,
+position, closure) / P(vowel | position, closure)`. The multipliers are cached
+once per generator.
 
 For one-syllable roots (`pos === "mono"`), both `joint-rime-onset` and
 `sound-first` condition on primary stress (`"P"`) and planned closure, drawing
