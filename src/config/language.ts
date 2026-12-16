@@ -944,6 +944,8 @@ export interface LetterContextRespelling {
   /** Longest first, so a complete digraph can be replaced as one unit. */
   forms: string[];
   hardBefore: string[];
+  /** Flag when this spelling ends the root (e.g. root-final `ch` for /k/). */
+  atRootEnd?: boolean;
   replacement: string;
   /** Restrict to an onset immediately before one of these nuclei. */
   onsetBefore?: string[];
@@ -2658,7 +2660,9 @@ export function validateConfig(config: LanguageConfig): void {
     if (!rule.forms.length || rule.forms.some((form, index) =>
       !form || (index > 0 && form.length > rule.forms[index - 1].length)))
       throw new Error(`${label}.forms must list nonempty spellings, longest first`);
-    if (!rule.hardBefore.length || rule.hardBefore.some((letter) => letter.length !== 1))
+    if (rule.atRootEnd !== undefined && typeof rule.atRootEnd !== "boolean")
+      throw new Error(`${label}.atRootEnd must be a boolean`);
+    if ((!rule.hardBefore.length && !rule.atRootEnd) || rule.hardBefore.some((letter) => letter.length !== 1))
       throw new Error(`${label}.hardBefore must list single letters`);
     if (!rule.replacement || rule.forms.some((form) => rule.replacement.length > form.length))
       throw new Error(`${label}.replacement must be nonempty and cannot lengthen the spelling`);

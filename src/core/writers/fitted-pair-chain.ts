@@ -58,6 +58,8 @@ export interface MisreadPair {
   readonly letters: string;
   readonly sound: string;
   readonly before: readonly string[];
+  /** Also forbid this pair at the end of the root (under end-keyed or plain lookups). */
+  readonly atEnd?: boolean;
 }
 
 const NO_DRAW: FittedDraw = { weights: [], roll: 0 };
@@ -151,9 +153,17 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
   const lettersOf = (pair: number) => letters[pair];
   /** For each pair, the first letters of a next pair that would misread it. */
   const misreadBefore = letters.map(() => new Set<string>());
-  for (const { letters: group, sound, before } of misread) {
+  /** Pairs forbidden at the end of a root (`ch` for /k/, #536). */
+  const misreadAtEnd = new Uint8Array(letters.length);
+  for (const { letters: group, sound, before, atEnd } of misread) {
     const index = table.pairs.indexOf(`${group} ${sound}`);
     if (index > ROOT_EDGE) for (const letter of before) misreadBefore[index].add(letter);
+    if (atEnd) {
+      for (const key of new Set([sound, ...rootEndLookups(sound, true), ...rootEndLookups(sound, false)])) {
+        const endIndex = table.pairs.indexOf(`${group} ${key}`);
+        if (endIndex > ROOT_EDGE) misreadAtEnd[endIndex] = 1;
+      }
+    }
   }
   /** Whether `next` would make `last` read as another sound. The edge has no letters, so it never does. */
   const misreads = (last: number, next: number): boolean => misreadBefore[last].has(letters[next][0]);
@@ -354,42 +364,66 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
       const nextState = (i: number, o: number, from: number) =>
         stateStart[optionSlot[o]] + (trigrams ? from - slotStart[i] : 0);
 
-      for (let state = stateStart[slotStart[n]]; state < states; state++) finish[state] = chance(state, ROOT_EDGE);
-      for (let i = n - 1; i >= 0; i--) {
-        const first = optionStart[i];
-        const count = optionStart[i + 1] - first;
-        for (let s = slotStart[i]; s < slotStart[i + 1]; s++) {
-          for (let k = 0; k < count; k++) {
-            ahead[k] = misreads(slotPair[s], optionPair[first + k]) ? 0 : finish[nextState(i, first + k, s)];
-          }
-          const firstLevels = contexts[contextStart[s]];
-          let shared = firstLevels.length;
-          for (let c = contextStart[s] + 1; c < contextStart[s + 1]; c++) shared = sharedLevels(firstLevels, contexts[c], shared);
-          for (let k = 0; k < count; k++) common[k] = smoothUp(firstLevels, 0, shared, optionPair[first + k], unigramShare[optionPair[first + k]]);
-          for (let c = contextStart[s]; c < contextStart[s + 1]; c++) {
-            const row = (c - contextStart[s]) * widest;
-            const levels = contexts[c];
-            let sum = 0;
-            for (let k = 0; k < count; k++) {
-              lower[row + k] = smoothUp(levels, shared, levels.length, optionPair[first + k], common[k]);
-              sum += lower[row + k] * ahead[k];
-            }
-            shorter[c - contextStart[s]] = sum;
-          }
+      let hasBlockedEnd = false;
+      let hasAllowedEnd = false;
+      for (let s = slotStart[n]; s < slotStart[n + 1]; s++) {
+        if (misreadAtEnd[slotPair[s]]) hasBlockedEnd = true;
+        else hasAllowedEnd = true;
+      }
+      const computeFinish = (enforceEnd: boolean) => {
+        for (let s = slotStart[n]; s < slotStart[n + 1]; s++) {
+          const blocked = enforceEnd && misreadAtEnd[slotPair[s]] === 1;
           for (let state = stateStart[s]; state < stateStart[s + 1]; state++) {
-            const c = stateContext[state] - contextStart[s];
-            const top = twoPair[state];
-            if (!top) {
-              finish[state] = shorter[c];
-              continue;
-            }
-            let sum = 0;
-            for (let k = 0; k < count; k++) {
-              sum += smooth(top, optionPair[first + k], lower[c * widest + k]) * ahead[k];
-            }
-            finish[state] = sum;
+            finish[state] = blocked ? 0 : chance(state, ROOT_EDGE);
           }
         }
+        for (let i = n - 1; i >= 0; i--) {
+          const first = optionStart[i];
+          const count = optionStart[i + 1] - first;
+          for (let s = slotStart[i]; s < slotStart[i + 1]; s++) {
+            for (let k = 0; k < count; k++) {
+              ahead[k] = misreads(slotPair[s], optionPair[first + k]) ? 0 : finish[nextState(i, first + k, s)];
+            }
+            const firstLevels = contexts[contextStart[s]];
+            let shared = firstLevels.length;
+            for (let c = contextStart[s] + 1; c < contextStart[s + 1]; c++) shared = sharedLevels(firstLevels, contexts[c], shared);
+            for (let k = 0; k < count; k++) common[k] = smoothUp(firstLevels, 0, shared, optionPair[first + k], unigramShare[optionPair[first + k]]);
+            for (let c = contextStart[s]; c < contextStart[s + 1]; c++) {
+              const row = (c - contextStart[s]) * widest;
+              const levels = contexts[c];
+              let sum = 0;
+              for (let k = 0; k < count; k++) {
+                lower[row + k] = smoothUp(levels, shared, levels.length, optionPair[first + k], common[k]);
+                sum += lower[row + k] * ahead[k];
+              }
+              shorter[c - contextStart[s]] = sum;
+            }
+            for (let state = stateStart[s]; state < stateStart[s + 1]; state++) {
+              const c = stateContext[state] - contextStart[s];
+              const top = twoPair[state];
+              if (!top) {
+                finish[state] = shorter[c];
+                continue;
+              }
+              let sum = 0;
+              for (let k = 0; k < count; k++) {
+                sum += smooth(top, optionPair[first + k], lower[c * widest + k]) * ahead[k];
+              }
+              finish[state] = sum;
+            }
+          }
+        }
+      };
+
+      const enforceEnd = hasBlockedEnd && hasAllowedEnd;
+      computeFinish(enforceEnd);
+      if (enforceEnd && !(finish[0] > 0)) {
+        // Every allowed ending was unreachable under preceding misread rules; relax atEnd rather than dividing by 0.
+        computeFinish(false);
+      }
+      if (n > 0 && !(finish[0] > 0)) {
+        const ipa = phones.map((phone) => phone.soundAtSpelling).join(" ");
+        throw new Error(`Writer "${id}" has no valid spelling for /${ipa}/ under its misread rules.`);
       }
 
       // Both paths use the same spell stream, indexed by draw (a pair can cover two phones).

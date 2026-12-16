@@ -1398,7 +1398,8 @@ function respellLetterContexts(
       }
       if (i >= projection.kept) continue;
       const next = projection.root[i + 1] ?? projection.suffix[0];
-      if (!rule.hardBefore.includes(next)) continue;
+      const atEnd = rule.atRootEnd && i === projection.root.length - 1;
+      if (!(atEnd || (next && rule.hardBefore.includes(next)))) continue;
       const form = ownedLetterForm(rule, projection.root, i, baseSpelling, phone.id);
       if (!form || form === rule.replacement) continue;
       const start = i + 1 - form.length;
