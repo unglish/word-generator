@@ -1,8 +1,13 @@
-export { planMorphology } from "./plan.js";
-export type { MorphologyPlan, PlannedMorphologySelection } from "./plan.js";
+export { planMorphology, resolvePlanForRoot } from "./plan.js";
+export type {
+  MorphologyPlan,
+  PlannedMorphologySelection,
+  ResolvedMorphologyPlan,
+} from "./plan.js";
 export {
   applyMorphology,
   attachRootWritten,
+  matchesAffixHost,
   prepareMorphology,
   resoundedRootPhones,
   writeMorphology,

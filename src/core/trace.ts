@@ -171,6 +171,20 @@ export interface MorphologyTrace {
   alternations?: MorphophonemicAlternationTrace[];
   /** Selected forms and written parts; absent in historical traces. */
   realization?: MorphologyRealizationTrace;
+  /** Affixes redrawn because the root failed the planned affix's `hostCondition`. */
+  hostRedraws?: HostRedrawTrace[];
+}
+
+/** One affix whose `hostCondition` the root's boundary syllable failed. */
+export interface HostRedrawTrace {
+  boundary: "prefix-root" | "root-suffix";
+  /** Spelling of the affix the word plan drew. */
+  planned: string;
+  /** Spelling of the affix attached instead (the planned one on fallback). */
+  selected: string;
+  /** Positive-weight affixes in the pool whose `hostCondition` the root meets. */
+  compatibleCount: number;
+  outcome: "redrawn" | "fallback";
 }
 
 export interface MorphophonemicAlternationTrace {

@@ -46,6 +46,7 @@ import {
   attachRootWritten,
   planMorphology,
   prepareMorphology,
+  resolvePlanForRoot,
   resoundedRootPhones,
   writeMorphology,
 } from "./morphology/index.js";
@@ -347,15 +348,26 @@ function resolveAffixedRoot(
   morphPlan: NonBareMorphologyPlan,
 ): AffixedRoot {
   const traceCollector = context.trace;
-  // Affix-side random choices (boundary nucleus repairs, hiatus bridges,
-  // stressed-nucleus re-picks) draw from the attempt's preview_morphology stream.
+  // Affix-side random choices (host-condition affix redraws, boundary nucleus
+  // repairs, hiatus bridges, stressed-nucleus re-picks) draw from the
+  // attempt's preview_morphology stream.
   return inStage(context, "preview_morphology", () => {
-    if (morphPlan.suffix?.openFinalNucleusReplacements?.length) {
+    const resolved = rt.config.morphology
+      ? resolvePlanForRoot(rt.config.morphology, morphPlan, context.word.syllables, context.rand)
+      : undefined;
+    const activePlan = resolved?.plan ?? morphPlan;
+    if (traceCollector?.morphologyTrace && resolved && resolved.hostRedraws.length > 0) {
+      traceCollector.morphologyTrace.prefix = activePlan.prefix?.written;
+      traceCollector.morphologyTrace.suffix = activePlan.suffix?.written;
+      traceCollector.morphologyTrace.syllableReduction = resolved.syllableReduction;
+      traceCollector.morphologyTrace.hostRedraws = resolved.hostRedraws;
+    }
+    if (activePlan.suffix?.openFinalNucleusReplacements?.length) {
       repairAffixBoundaryNucleus(
         context,
         rt.nucleusRepair,
-        morphPlan.suffix.openFinalNucleusReplacements,
-        morphPlan.suffix.written,
+        activePlan.suffix.openFinalNucleusReplacements,
+        activePlan.suffix.written,
       );
     }
     const lexicalRoot = cloneSyllables(context.word.syllables);
@@ -363,7 +375,7 @@ function resolveAffixedRoot(
       traceCollector,
       "assembleMorphology",
       context.word,
-      () => prepareMorphology(rt, context, morphPlan),
+      () => prepareMorphology(rt, context, activePlan),
     );
     const rootSyllableStart = prepared.rootSyllableStart;
 

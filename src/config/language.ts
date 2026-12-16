@@ -1409,6 +1409,13 @@ export interface Affix {
    * and root spelling so lexical form, pronunciation, and spelling stay aligned.
    */
   openFinalNucleusReplacements?: readonly OpenFinalNucleusReplacement[];
+  /**
+   * Conditions on the root syllable at the boundary: the root's final syllable
+   * for a suffix, its first for a prefix. When none matches, the generator
+   * redraws a compatible affix from the same pool, and keeps the planned affix
+   * if no affix with positive weight matches.
+   */
+  hostCondition?: readonly BoundarySyllableCondition[];
 }
 
 type TemplateWeights = Record<MorphologyTemplate, number>;
@@ -2957,6 +2964,19 @@ export function validateConfig(config: LanguageConfig): void {
     };
     const validateAffixForms = (affix: Affix, label: string): void => {
       validateAffixSyllables(affix.syllables, `${label}.syllables`);
+      if (affix.hostCondition !== undefined) {
+        if (!Array.isArray(affix.hostCondition) || affix.hostCondition.length === 0) {
+          throw new Error(`${label}.hostCondition must be a non-empty array when provided`);
+        }
+        for (const [index, condition] of affix.hostCondition.entries()) {
+          if (!condition || typeof condition !== "object" || (!condition.stress && !condition.nucleus && !condition.coda)) {
+            throw new Error(
+              `${label}.hostCondition[${index}] must specify at least one of stress, nucleus, or coda`,
+            );
+          }
+          validateBoundarySyllableCondition(condition, `${label}.hostCondition[${index}]`);
+        }
+      }
       const expectedPosition = affix.type === "suffix" ? "preceding" : "following";
       for (const [index, variant] of (affix.allomorphs ?? []).entries()) {
         const variantLabel = `${label}.allomorphs[${index}]`;

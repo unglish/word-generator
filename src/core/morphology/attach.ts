@@ -252,13 +252,28 @@ export function matchesBoundarySyllable(
   if (condition.stress && !condition.stress.includes(syllableStressLevel(syllable)))
     return false;
   const { nucleus, coda } = condition;
-  if (nucleus && !syllable.nucleus.every((phoneme) => matchesPhoneme(phoneme, nucleus)))
+  if (
+    nucleus &&
+    (syllable.nucleus.length === 0 ||
+      !syllable.nucleus.every((phoneme) => matchesPhoneme(phoneme, nucleus)))
+  )
     return false;
   if (coda) {
     const finalCoda = syllable.coda.at(-1);
     return finalCoda !== undefined && matchesPhoneme(finalCoda, coda);
   }
   return true;
+}
+
+/** Whether a root's boundary syllable meets an affix's `hostCondition` (always, when it has none). */
+export function matchesAffixHost(
+  affix: Pick<Affix, "hostCondition">,
+  boundarySyllable: Syllable | undefined,
+): boolean {
+  if (!affix.hostCondition?.length) return true;
+  return affix.hostCondition.some((condition) =>
+    matchesBoundarySyllable(condition, boundarySyllable),
+  );
 }
 
 /** Whether the root's final e plays a role the transform names (always, when it names none). */
