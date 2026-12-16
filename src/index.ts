@@ -34,8 +34,6 @@ export type {
   MedialOnsetAlternation,
   UnstressedRootNuclei,
   StressedRootOpening,
-  UnstressedRootEnding,
-  UnstressedRootRespelling,
   UnstressedNucleusAlternation,
   FinalNucleusAlternation,
   OpenFinalNucleusReplacement,
