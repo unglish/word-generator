@@ -19,9 +19,14 @@ The existing `trace.morphology.prefix` and `.suffix` remain planned spellings.
 The optional `trace.morphology.realization` supplies:
 
 - `prefix` and `suffix`: separate `planned` and `resolved` forms, each containing
-  spelling, phone strings, syllable templates, and syllable count;
+  spelling, phone strings, syllable templates (with `stress: "secondary"` on a
+  syllable the affix stresses itself, such as the first of English `-ary`), and
+  syllable count;
 - `allomorphIndex`: the original configured variant index, even when specificity
-  sorting changes the order of evaluation; `null` selects the base form;
+  sorting changes the order of evaluation; `null` selects the base form. A
+  variant can be chosen by the root's boundary phone (`phonologicalCondition`),
+  by the stress, nucleus or coda of the root syllable at the join
+  (`boundarySyllable`), or by both;
 - `boundaryPhoneme`: the actual root phone's sound, voicing, manner, and place
   tested before root alternations, without unrelated weight or surface metadata;
 - `assembledParts`: the ordered prefix/root/suffix text after attachment and root

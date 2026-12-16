@@ -82,6 +82,12 @@
   `lozzing` (#529). This changes seeded spellings.
 - English now pronounces the suffix `-ery` as /ɚ.i:/ (#477). This changes
   seeded pronunciations of words with this suffix and preserves their spellings.
+- English `-ary` and `-ory` follow the stress of the root syllable before
+  them (#477, #631). After an unstressed one they keep a full vowel with
+  secondary stress, /ˌɛr.i:/ and /ˌɔr.i:/ as in *military* and *category*,
+  instead of reducing to /ɪr.i:/. After a stressed one they reduce to /ɚ.i:/,
+  as in *binary* and *factory*. Neither suffix moves the root's primary stress
+  any more. This changes seeded pronunciations of words with these suffixes.
 - English vowel suffixes double final `s` only for /s/, keep final `h` single,
   and write `ck` where final hard `c` needs it, as in *picnicked* (#518).
   This changes seeded spellings.
@@ -122,6 +128,15 @@
 
 ### Added
 
+- `AffixSyllable.stress: "secondary"` gives an affix syllable its own
+  secondary stress. `AllomorphVariant.boundarySyllable` selects an allomorph by
+  the stress, nucleus or coda of the root syllable at the join, read before any
+  affix's `stressEffect`. A variant needs `phonologicalCondition`,
+  `boundarySyllable` or both, and must meet every condition it names. Matching
+  variants with a manner or place condition still win over other phoneme
+  conditions, which win over a syllable condition alone; a syllable condition
+  puts a variant ahead of the others in its rank. `validateConfig` now checks
+  allomorph conditions and affix syllable stress.
 - `doubling.medialOnset.closureSpellings.forms` lists rules of the exported
   `MedialClosureSpelling` type. A `DoublingRealization` with
   `scope: "medial-closure"` supplies a spelling only after root selection (#586).

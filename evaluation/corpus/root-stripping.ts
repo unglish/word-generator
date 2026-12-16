@@ -1,4 +1,5 @@
-import type { Affix, PhonologicalCondition } from "../../src/config/language.js";
+import type { Affix, AllomorphVariant, BoundarySyllableCondition, PhonologicalCondition, SyllableStressLevel } from "../../src/config/language.js";
+import type { PhonemeSelector } from "../../src/utils/phonemes.js";
 import type { MorphologyTemplate } from "../../src/types.js";
 import type { CmuPhone, SelectedCmuEntry } from "./cmu.js";
 import { rootConfig } from "./root-config.js";
@@ -42,21 +43,56 @@ function edgeFeatures(phone: CmuPhone, ipa: Projection) {
   return rootConfig.features[projected];
 }
 
+function selectorMatches(selector: PhonemeSelector, phone: CmuPhone, ipa: Projection): boolean {
+  const features = edgeFeatures(phone, ipa);
+  return (!selector.sounds || selector.sounds.includes(sound(phone, ipa))) &&
+    (selector.voiced === undefined || features?.voiced === selector.voiced) &&
+    (!selector.manner || selector.manner.includes(features?.manner ?? "")) &&
+    (!selector.place || selector.place.includes(features?.place ?? ""));
+}
+
+const CMU_STRESS: readonly SyllableStressLevel[] = ["unstressed", "primary", "secondary"];
+
+/**
+ * The generator's boundary-syllable test on a CMU stem: the stress and vowel
+ * of its final syllable for a suffix, or its first for a prefix. A final
+ * syllable's coda is every consonant after its vowel; a first syllable's coda
+ * needs syllabification the stripper does not do.
+ */
+function boundarySyllableMatches(
+  test: BoundarySyllableCondition, type: Affix["type"], entry: SelectedCmuEntry, ipa: Projection,
+): boolean {
+  const vowels = entry.phones.flatMap((phone, index) => phone.kind === "vowel" ? [index] : []);
+  const vowelIndex = (type === "suffix" ? vowels.at(-1) : vowels[0]) ?? -1;
+  const vowel = entry.phones[vowelIndex];
+  if (vowel?.kind !== "vowel") return false;
+  if (test.stress && !test.stress.includes(CMU_STRESS[vowel.stress])) return false;
+  if (test.nucleus && !selectorMatches(test.nucleus, vowel, ipa)) return false;
+  if (!test.coda) return true;
+  if (type === "prefix") throw new Error("The root stripper cannot test the coda of a prefix's boundary syllable.");
+  const final = entry.phones.at(-1);
+  return vowelIndex < entry.phones.length - 1 && final !== undefined && selectorMatches(test.coda, final, ipa);
+}
+
 function conditionMatches(test: PhonologicalCondition, entry: SelectedCmuEntry, ipa: Projection): boolean {
   const phone = test.position === "preceding" ? entry.phones.at(-1) : entry.phones[0];
-  if (!phone) return false;
-  const features = edgeFeatures(phone, ipa);
-  return (!test.sounds || test.sounds.includes(sound(phone, ipa))) &&
-    (test.voiced === undefined || features?.voiced === test.voiced) &&
-    (!test.manner || test.manner.includes(features?.manner ?? "")) &&
-    (!test.place || test.place.includes(features?.place ?? ""));
+  return phone !== undefined && selectorMatches(test, phone, ipa);
+}
+
+/** Lower ranks win, as the generator orders allomorphs, except that `sounds` also counts as specific here. */
+function variantRank({ phonologicalCondition: test, boundarySyllable }: AllomorphVariant): number {
+  const phonemeRank = test ? (test.sounds || test.manner || test.place ? 0 : 1) : 2;
+  return phonemeRank - (boundarySyllable ? 0.5 : 0);
 }
 
 function forms(affix: Affix, stem: SelectedCmuEntry, ipa: Projection) {
-  const eligible = (affix.allomorphs ?? []).filter(form => conditionMatches(form.phonologicalCondition, stem, ipa));
+  const eligible = (affix.allomorphs ?? []).filter(form =>
+    (form.phonologicalCondition || form.boundarySyllable) &&
+    (!form.phonologicalCondition || conditionMatches(form.phonologicalCondition, stem, ipa)) &&
+    (!form.boundarySyllable || boundarySyllableMatches(form.boundarySyllable, affix.type, stem, ipa)));
   // A more specific sibilant/stop condition takes precedence over voicing alone.
-  const specific = eligible.filter(({ phonologicalCondition: test }) => test.sounds || test.manner || test.place);
-  const variants = specific.length ? specific : eligible;
+  const best = Math.min(...eligible.map(variantRank));
+  const variants = eligible.filter(form => variantRank(form) === best);
   return variants.length ? variants.map(form => ({ written: form.written ?? affix.written, phonemes: form.phonemes })) : [affix];
 }
 

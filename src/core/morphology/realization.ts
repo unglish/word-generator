@@ -44,6 +44,7 @@ export function snapshotAffixForm(form: AffixForm): AffixForm {
     syllableCount: form.syllableCount,
     syllables: form.syllables?.map(syllable => ({
       onset: [...syllable.onset], nucleus: [...syllable.nucleus], coda: [...syllable.coda],
+      ...(syllable.stress ? { stress: syllable.stress } : {}),
     })),
   };
 }

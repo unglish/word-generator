@@ -345,32 +345,44 @@ export function matchesPhonologicalCondition(
 // ---------------------------------------------------------------------------
 
 function allomorphSpecificity(variant: AllomorphVariant): number {
-  return variant.phonologicalCondition.manner ||
-    variant.phonologicalCondition.place
-    ? 0
-    : 1;
+  const condition = variant.phonologicalCondition;
+  const phonemeRank = condition ? (condition.manner || condition.place ? 0 : 1) : 2;
+  const syllableBonus = variant.boundarySyllable ? -0.5 : 0;
+  return phonemeRank + syllableBonus;
+}
+
+/** Whether the root's boundary phoneme and syllable meet every condition a variant names. */
+function matchesAllomorph(
+  variant: AllomorphVariant,
+  phoneme: Phoneme | undefined,
+  boundarySyllable: Syllable | undefined,
+  isPrefix: boolean,
+): boolean {
+  const { phonologicalCondition, boundarySyllable: syllableCondition } = variant;
+  if (!phonologicalCondition && !syllableCondition) return false;
+  if (
+    phonologicalCondition &&
+    (phoneme === undefined || !matchesPhonologicalCondition(phonologicalCondition, phoneme, isPrefix))
+  )
+    return false;
+  return !syllableCondition || matchesBoundarySyllable(syllableCondition, boundarySyllable);
 }
 
 function resolveAllomorph(
   affix: Affix,
   phoneme: Phoneme | undefined,
+  boundarySyllable: Syllable | undefined,
   isPrefix: boolean,
 ): ResolvedAffix {
-  const selected = phoneme
-    ? affix.allomorphs
-      ?.map((variant, index) => ({ variant, index }))
-      .sort(
-        (a, b) =>
-          allomorphSpecificity(a.variant) - allomorphSpecificity(b.variant),
-      )
-      .find(({ variant }) =>
-        matchesPhonologicalCondition(
-          variant.phonologicalCondition,
-          phoneme,
-          isPrefix,
-        ),
-      )
-    : undefined;
+  const selected = affix.allomorphs
+    ?.map((variant, index) => ({ variant, index }))
+    .sort(
+      (a, b) =>
+        allomorphSpecificity(a.variant) - allomorphSpecificity(b.variant),
+    )
+    .find(({ variant }) =>
+      matchesAllomorph(variant, phoneme, boundarySyllable, isPrefix),
+    );
   const form = selected
     ? {
       ...selected.variant,
@@ -404,7 +416,7 @@ function affixSyllablesToSyllables(
     onset: t.onset.map(resolve),
     nucleus: t.nucleus.map(resolve),
     coda: t.coda.map(resolve),
-    stress: undefined,
+    stress: t.stress === "secondary" ? "ˌ" : undefined,
   }));
 }
 
@@ -632,14 +644,16 @@ export function prepareMorphology(
   let prefix: ResolvedAffix | undefined;
   let suffix: ResolvedAffix | undefined;
 
+  // Allomorphs read the root's boundary phone and syllable as the root left
+  // them, before morphophonemic rules and the affixes' stress effects.
   if (plan.prefix) {
     const firstPhoneme = getBoundarySegmentRef(syllables, true)?.phoneme;
-    prefix = resolveAllomorph(plan.prefix, firstPhoneme, true);
+    prefix = resolveAllomorph(plan.prefix, firstPhoneme, syllables[0], true);
   }
 
   if (plan.suffix) {
     const lastPhoneme = getBoundarySegmentRef(syllables, false)?.phoneme;
-    suffix = resolveAllomorph(plan.suffix, lastPhoneme, false);
+    suffix = resolveAllomorph(plan.suffix, lastPhoneme, syllables.at(-1), false);
   }
   const prefixVariant = prefix?.resolved;
   const suffixVariant = suffix?.resolved;

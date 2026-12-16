@@ -55,8 +55,16 @@ awing AO1 IH0 NG
 sprint S P R IH1 N T
 sprints S P R IH1 N T S
 baked B EY1 K T
+bound B AW1 N D
+boundary B AW1 N D ER0 IY0
+custom K AH1 S T AH0 M
+customary K AH1 S T AH0 M EH2 R IY0
+fact F AE1 K T
+factory F AE1 K T ER0 IY0
 sings S IH1 NG S
 sing S IH1 NG
+transit T R AE1 N Z AH0 T
+transitory T R AE1 N Z AH0 T AO2 R IY0
 `));
 const names = new Set(["mike"]);
 const common = new Set(entries.map(word => word.spelling).filter(word => !["mike", "sprint"].includes(word)));
@@ -80,6 +88,10 @@ describe("CMU morphology root reference", () => {
     ["electricity", "electric", "ity", "ity", "direct"],
     ["impossible", "possible", "in", "im", "direct"],
     ["redo", "do", "re", "re", "direct"],
+    ["customary", "custom", "ary", "ary", "direct"],
+    ["boundary", "bound", "ary", "ary", "direct"],
+    ["transitory", "transit", "ory", "ory", "direct"],
+    ["factory", "fact", "ory", "ory", "direct"],
   ])("strips %s to %s with its observed join", (word, stem, affix, written, join) => {
     expect(ledger.get(word)).toMatchObject({ status: "included", stem, steps: [{ stem, affix, written, join }] });
   });

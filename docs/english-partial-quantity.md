@@ -95,6 +95,16 @@ syllable weight. Quantity therefore changes final stress only through the root
 decision. Bare roots and affixes with `stressEffect: "none"` keep the root's
 primary; stress-shifting affixes can override it.
 
+An affix syllable can also carry its own secondary stress
+(`AffixSyllable.stress: "secondary"`), and an allomorph can be chosen by the
+stress of the root syllable it attaches to (`AllomorphVariant.boundarySyllable`).
+That choice reads the root's stress before any affix's `stressEffect`. English
+`-ary` and `-ory` use both and keep the root's primary (#477, #631). After an
+unstressed root syllable they keep a full vowel with secondary stress, /ˌɛr.i:/
+and /ˌɔr.i:/, as in *military* and *category*. After a primary- or
+secondary-stressed root syllable they reduce to /ɚ.i:/, as in *binary* and
+*factory*, so no two stressed syllables meet at the join.
+
 A corrected weight classification alone does not establish an overall quality
 gain. Changed stress can change later random consumption (stressed-nucleus
 repair, reduction), so equal seeds after activation need not produce the same
