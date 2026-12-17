@@ -85,33 +85,39 @@ interface PreparedClusters {
 }
 
 /**
- * Keep as many seeds as possible on the same phone. Each row keeps the overlap
+ * Normalize the new weights to the old total to keep as many seeds as
+ * possible on the same phone. Each row keeps the overlap
  * of its old and new weights at the start of its old roll interval. Fill the
  * freed space with the extra weight other rows need, in model order. The draw
  * still takes one random number and the original rows still govern fallbacks.
  */
-function reweightSingles(rows: ClusterRow[], factors: ReadonlyMap<string, number>): WeightedDistribution<ClusterRow> {
-  const adjusted = rows.map(({ phones, weight }) => weight * (factors.get(phones?.[0].sound ?? "") ?? 1));
-  const total = rows.reduce((sum, row) => sum + row.weight, 0);
+export function redistributeWeights<T>(rows: [T, number][], adjusted: readonly number[]): [T, number][] {
+  const total = rows.reduce((sum, [, weight]) => sum + weight, 0);
   const scale = total / adjusted.reduce((sum, weight) => sum + weight, 0);
-  const extra = rows.map(({ phones, weight }, i) => ({ phones, weight: adjusted[i] * scale - weight }))
+  const extra = rows.map(([value, weight], i) => ({ value, weight: adjusted[i] * scale - weight }))
     .filter(row => row.weight > 0);
-  const intervals: ClusterRow[] = [];
+  const intervals: [T, number][] = [];
   let next = 0;
-  for (const [i, { phones, weight }] of rows.entries()) {
+  for (const [i, [value, weight]] of rows.entries()) {
     const kept = Math.min(weight, adjusted[i] * scale);
-    intervals.push({ phones, weight: kept });
+    intervals.push([value, kept]);
     let remaining = weight - kept;
     while (remaining > 0 && next < extra.length) {
       const recipient = extra[next];
       const moved = Math.min(remaining, recipient.weight);
-      intervals.push({ phones: recipient.phones, weight: moved });
+      intervals.push([recipient.value, moved]);
       remaining -= moved;
       recipient.weight -= moved;
       if (recipient.weight === 0) next++;
     }
   }
-  return prepareDistribution(intervals, row => row.weight);
+  return intervals;
+}
+
+function reweightSingles(rows: ClusterRow[], factors: ReadonlyMap<string, number>): WeightedDistribution<ClusterRow> {
+  const adjusted = rows.map(({ phones, weight }) => weight * (factors.get(phones?.[0].sound ?? "") ?? 1));
+  const intervals = redistributeWeights(rows.map(({ phones, weight }) => [phones, weight]), adjusted);
+  return prepareDistribution(intervals.map(([phones, weight]) => ({ phones, weight })), row => row.weight);
 }
 
 export type ClusterSampler = (

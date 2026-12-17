@@ -7,9 +7,10 @@ unstressed. English runs no ranked constraints, no secondary draw and no
 rhythmic pass. A config that names rule-based stress gets those rules.
 
 The default engine, `joint-rime-onset`, draws the pattern from the root's
-shape plan before it picks any sound. The planned levels guide vowel selection
-and single consonants opening unstressed final syllables
-([Planned before sounds](#planned-before-sounds)). The other engines
+shape plan before it picks any sound. The [planned stress](#planned-before-sounds)
+guides vowel selection. In an unstressed final syllable it also guides the
+choice of a single onset consonant. If /ə/ separates two single consonants
+there, the first helps predict the second. The other engines
 pick a root's sounds first, and the stress stage draws the pattern from them
 ([The draw](#the-draw)).
 
@@ -83,7 +84,8 @@ produce.
 
 ## Table
 
-A table requires `patterns` and `nuclei` and can include `finalSingleOnsets`.
+A table requires `patterns` and `nuclei`. It can also include
+`finalSingleOnsets` and `finalSchwaCodas` independently.
 English's file also records `version` and `source`. Here is an excerpt.
 
 ```json
@@ -97,7 +99,8 @@ English's file also records `version` and `source`. Here is an excerpt.
     "medial": { "ə": { "open": [0, 0, 4318], "closed": [0, 0, 480] } },
     "final": { "ɚ": { "open": [16, 10, 1295], "closed": [50, 72, 231] } }
   },
-  "finalSingleOnsets": { "h": [24, 151, 14], "w": [21, 143, 57] }
+  "finalSingleOnsets": { "h": [24, 151, 14], "w": [21, 143, 57] },
+  "finalSchwaCodas": { "ʃ": { "l": 61, "n": 992, "p": 2, "s": 59, "z": 2 } }
 }
 ```
 
@@ -114,6 +117,10 @@ English's file also records `version` and `source`. Here is an excerpt.
   keyed by that phone, in the same primary, secondary, unstressed order.
   An affricate such as /tʃ/ counts as one phone. A cluster like /tw/ contributes
   no count to /w/. Omitting the field preserves the original onset weights.
+- **`finalSchwaCodas`** counts unstressed root-final syllables with exactly
+  one consonant on each side of /ə/. The outer key is the onset sound and
+  the inner key is the coda sound. For instance, the entry for `ʃ` then
+  `n` counts /ʃən/. Omitting this field preserves the original coda weights.
 
 Every count is a whole number, and each pattern counts at least one root. A
 table needs patterns for each root length from 2 to 7, and for any longer
@@ -234,6 +241,25 @@ When picking a coda, `prepareRimes` tries `(position, stress)` rows in
 position-only `rimeByPos`, and tries non-empty same-vowel fitted rimes across
 those sources before falling back to vowel-blind audited or legal codas
 ([#621](https://github.com/unglish/word-generator/issues/621)).
+
+For an unstressed final syllable with a one-phone onset, /ə/ and a planned
+one-phone coda, the engine uses the onset to refine the coda draw. For
+example, /ʃ/ favors /n/ as in *motion*, while /b/ favors /l/ as in *table*.
+This happens during `engineDraws`, before boundary adjustments or spelling.
+
+The engine counts only legal one-phone codas available for this draw. It
+blends the observed counts with 32 observations at the original rime
+probabilities. Let `n` be the sum of the observed counts for this onset.
+
+```
+P(coda) = (count(onset, coda) + 32 × originalProbability(coda)) / (n + 32)
+```
+
+This keeps unseen legal choices available. Missing evidence and fallbacks
+to another coda length leave the distribution alone. The sampler applies
+the existing repetition penalty to both the original and blended weights
+before redistributing intervals as in the onset draw. That keeps each
+seed on its original coda whenever possible and uses no extra random number.
 
 The stress stage applies the planned pattern and draws nothing. No structural
 repair adds or removes a syllable, so the root always has the plan's length;

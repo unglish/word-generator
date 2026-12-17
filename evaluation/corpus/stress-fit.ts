@@ -20,7 +20,7 @@ interface FitSyllable {
   level: number;
   onset: string[];
   nucleus: string[];
-  closed: boolean;
+  coda: string[];
 }
 
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
@@ -28,17 +28,24 @@ const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 function syllablesOf(root: AlignedRoot): FitSyllable[] {
   const syllables: FitSyllable[] = [];
   for (const sound of root.pairs.flatMap(pair => pair.sounds)) {
-    const syllable = syllables[sound.syllable] ??= { level: STRESS_LEVELS.indexOf(sound.stress), onset: [], nucleus: [], closed: false };
-    if (sound.slot === "onset") syllable.onset.push(sound.sound);
-    if (sound.slot === "nucleus") syllable.nucleus.push(sound.sound);
-    if (sound.slot === "coda") syllable.closed = true;
+    const syllable = syllables[sound.syllable] ??= { level: STRESS_LEVELS.indexOf(sound.stress), onset: [], nucleus: [], coda: [] };
+    syllable[sound.slot].push(sound.sound);
   }
   return syllables;
+}
+
+function countSchwaCoda(counts: Map<string, Map<string, number>>, { onset, nucleus, coda, level }: FitSyllable) {
+  if (STRESS_LEVELS[level] !== "unstressed" || nucleus.length !== 1 || nucleus[0] !== "ə") return;
+  if (onset.length !== 1 || coda.length !== 1) return;
+  const row = counts.get(onset[0]) ?? new Map<string, number>();
+  row.set(coda[0], (row.get(coda[0]) ?? 0) + 1);
+  counts.set(onset[0], row);
 }
 
 export function fitStressTable(roots: Iterable<AlignedRoot>): StressTableCounts {
   const patterns = new Map<number, Map<string, number>>();
   const finalSingleOnsets = new Map<string, [number, number, number]>();
+  const finalSchwaCodas = new Map<string, Map<string, number>>();
   const nuclei: Record<StressPosition, Map<string, Record<"open" | "closed", [number, number, number]>>> = {
     initial: new Map(), medial: new Map(), final: new Map(),
   };
@@ -53,6 +60,7 @@ export function fitStressTable(roots: Iterable<AlignedRoot>): StressTableCounts 
     if (primaries === 0) { leftOut[NO_PRIMARY_RULE]++; continue; }
     if (primaries > 1) { leftOut[SEVERAL_PRIMARIES_RULE]++; continue; }
     fitted++;
+    countSchwaCoda(finalSchwaCodas, syllables[last]);
     const { onset, level } = syllables[last];
     if (onset.length === 1) {
       const counts = finalSingleOnsets.get(onset[0]) ?? [0, 0, 0];
@@ -62,12 +70,12 @@ export function fitStressTable(roots: Iterable<AlignedRoot>): StressTableCounts 
     const pattern = syllables.map(({ level }) => STRESS_LEVEL_LETTERS[level]).join("");
     const counted = patterns.get(syllables.length) ?? new Map<string, number>();
     patterns.set(syllables.length, counted.set(pattern, (counted.get(pattern) ?? 0) + 1));
-    syllables.forEach(({ level, nucleus, closed }, index) => {
+    syllables.forEach(({ level, nucleus, coda }, index) => {
       const byNucleus = nuclei[index === 0 ? "initial" : index === last ? "final" : "medial"];
       const key = nucleus.join(" ");
       const counts = byNucleus.get(key) ?? { open: [0, 0, 0], closed: [0, 0, 0] };
       byNucleus.set(key, counts);
-      counts[closed ? "closed" : "open"][level]++;
+      counts[coda.length ? "closed" : "open"][level]++;
     });
   }
   /** Most frequent first, ties by pattern: `P`, `S`, `U` are already in level order. */
@@ -81,6 +89,8 @@ export function fitStressTable(roots: Iterable<AlignedRoot>): StressTableCounts 
     patterns: Object.fromEntries([...patterns].sort(([a], [b]) => a - b).map(([count, counted]) => [count, ranked(counted)])),
     nuclei: { initial: byNucleus("initial"), medial: byNucleus("medial"), final: byNucleus("final") },
     finalSingleOnsets: Object.fromEntries([...finalSingleOnsets].sort(([a], [b]) => compare(a, b))),
+    finalSchwaCodas: Object.fromEntries([...finalSchwaCodas].sort(([a], [b]) => compare(a, b))
+      .map(([onset, codas]) => [onset, Object.fromEntries([...codas].sort(([a], [b]) => compare(a, b)))])),
     roots: fitted,
     leftOut: Object.entries(leftOut).map(([rule, count]) => ({ rule, roots: count })),
   };

@@ -35,6 +35,8 @@ export interface FittedStressTable {
   readonly nuclei: Readonly<Record<StressPosition, Readonly<Record<string, NucleusStressCounts>>>>;
   /** Stress counts for final syllables with exactly one onset phone, keyed by that phone. */
   readonly finalSingleOnsets?: Readonly<Record<string, StressLevelCounts>>;
+  /** Unstressed root-final CəC counts, keyed by the single onset and then the single coda. */
+  readonly finalSchwaCodas?: Readonly<Record<string, Readonly<Record<string, number>>>>;
 }
 
 /** A rule that kept aligned roots out of the fit, and how many it kept out. */
