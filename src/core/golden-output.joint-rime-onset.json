@@ -2,7 +2,7 @@
   "regenerate": "npm run golden:update",
   "wordsPerCase": 40,
   "cases": [
-    {"name":"lexicon, morphology","seed":3,"morphology":true,"stageDraws":{"set_constraints":149,"plan_morphology":65,"plan_shape":137,"select_segments":266,"assign_stress":29,"preview_morphology":1,"spell":226,"render_pronunciation":29},
+    {"name":"lexicon, morphology","seed":3,"morphology":true,"stageDraws":{"set_constraints":149,"plan_morphology":65,"plan_shape":137,"select_segments":266,"assign_stress":29,"spell":226,"render_pronunciation":29},
       "words": [
         {"clean":"caled","hyphenated":"caled","pronunciation":"kʰeɪld"},
         {"clean":"aphing","hyphenated":"a&shy;phing","pronunciation":"ˈæ.fɪŋ"},
@@ -27,7 +27,7 @@
         {"clean":"doubstrying","hyphenated":"doubstrying","pronunciation":"ˈdaʊ.stri:.ɪŋ"},
         {"clean":"sockate","hyphenated":"so&shy;ckate","pronunciation":"ˈsɑˌkʰeɪt"},
         {"clean":"reminting","hyphenated":"reminting","pronunciation":"ˌrɪˈmɪnt.ɪŋ"},
-        {"clean":"tabjerilicking","hyphenated":"tabjerilicking","pronunciation":"tʰæbˈdʒɛ.rə.lɪk.ɪŋ"},
+        {"clean":"tabjeribaning","hyphenated":"tabjeribaning","pronunciation":"tʰæbˈdʒɛ.rə.bən.ɪŋ"},
         {"clean":"scatches","hyphenated":"scatches","pronunciation":"ˈskætʃ.ɪz"},
         {"clean":"colation","hyphenated":"co&shy;la&shy;tion","pronunciation":"kəˈleɪ.ʃən"},
         {"clean":"teacquers","hyphenated":"teacquers","pronunciation":"ˈtʰi:.kʰwɚz"},
@@ -36,8 +36,8 @@
         {"clean":"burnilying","hyphenated":"burnilying","pronunciation":"ˈbɚ.nɪ.li:.ɪŋ"},
         {"clean":"spawness","hyphenated":"spawness","pronunciation":"ˈspaʊ.nəs"},
         {"clean":"tagewtored","hyphenated":"tag&shy;ew&shy;tored","pronunciation":"tʰægˈju.tɚd"},
-        {"clean":"stagiaciered","hyphenated":"stagiaciered","pronunciation":"ˈsteɪˌdʒeɪ.ʃɚd"},
-        {"clean":"hussemiing","hyphenated":"hussemiing","pronunciation":"hʊˈsɛ.mi:.ɪŋ"},
+        {"clean":"stagiatored","hyphenated":"stagiatored","pronunciation":"ˈsteɪˌdʒeɪ.tɚd"},
+        {"clean":"hussevering","hyphenated":"hussevering","pronunciation":"hʊˈsɛ.vɚ.ɪŋ"},
         {"clean":"walks","hyphenated":"walks","pronunciation":"wɑks"},
         {"clean":"coddering","hyphenated":"coddering","pronunciation":"ˈkʰɑ.dɚ.ɪŋ"},
         {"clean":"ernetan","hyphenated":"er&shy;ne&shy;tan","pronunciation":"ˈɚ.nə.tən"},
@@ -46,7 +46,7 @@
         {"clean":"sengroak","hyphenated":"sen&shy;groak","pronunciation":"sɛnˈgrəʊk"}
       ]
     },
-    {"name":"lexicon, bare","seed":4,"morphology":false,"stageDraws":{"set_constraints":149,"plan_shape":126,"select_segments":246,"adjust_boundary":1,"assign_stress":29,"spell":219,"render_pronunciation":18},
+    {"name":"lexicon, bare","seed":4,"morphology":false,"stageDraws":{"set_constraints":149,"plan_shape":126,"select_segments":246,"adjust_boundary":1,"assign_stress":29,"spell":219,"render_pronunciation":19},
       "words": [
         {"clean":"caud","hyphenated":"caud","pronunciation":"kʰɔd"},
         {"clean":"mistaut","hyphenated":"mi&shy;staut","pronunciation":"mɪˈstɔt"},
@@ -62,7 +62,7 @@
         {"clean":"inder","hyphenated":"i&shy;nder","pronunciation":"ˈɪ.dɚ"},
         {"clean":"escring","hyphenated":"e&shy;scring","pronunciation":"ˈɛ.skrɪŋ"},
         {"clean":"slomb","hyphenated":"slomb","pronunciation":"slɑm"},
-        {"clean":"dopshy","hyphenated":"dop&shy;shy","pronunciation":"ˈdɑp.ʃi:"},
+        {"clean":"dopter","hyphenated":"dop&shy;ter","pronunciation":"ˈdɑp.tʰɚ"},
         {"clean":"schilly","hyphenated":"schi&shy;lly","pronunciation":"ˈʃɪ.li:"},
         {"clean":"redsaid","hyphenated":"red&shy;said","pronunciation":"ˈrɛdˌsɛd"},
         {"clean":"ection","hyphenated":"ec&shy;tion","pronunciation":"ˈɛk.ʃən"},
@@ -76,18 +76,18 @@
         {"clean":"pang","hyphenated":"pang","pronunciation":"pʰæŋ"},
         {"clean":"phonsing","hyphenated":"phon&shy;sing","pronunciation":"fɑnˈzɪŋ"},
         {"clean":"narf","hyphenated":"narf","pronunciation":"nɑrf"},
-        {"clean":"mocasurtherd","hyphenated":"mo&shy;ca&shy;sur&shy;therd","pronunciation":"məˈkʰeɪ.sɚ.ðɚd"},
+        {"clean":"mocasurgic","hyphenated":"mo&shy;ca&shy;sur&shy;gic","pronunciation":"məˈkʰeɪ.sɚ.dʒɪk"},
         {"clean":"parpsent","hyphenated":"parp&shy;sent","pronunciation":"ˈpʰɑrp.sənt"},
         {"clean":"strimix","hyphenated":"stri&shy;mix","pronunciation":"ˈstraɪ.mɪks"},
         {"clean":"jixplait","hyphenated":"jix&shy;plait","pronunciation":"dʒɪkˈspleɪt"},
-        {"clean":"baddle","hyphenated":"ba&shy;ddle","pronunciation":"ˈbæ.dəl"},
+        {"clean":"lession","hyphenated":"le&shy;ssion","pronunciation":"ˈlɛ.ʃən"},
         {"clean":"astrital","hyphenated":"a&shy;stri&shy;tal","pronunciation":"ˈæ.strə.təl"},
         {"clean":"scash","hyphenated":"scash","pronunciation":"skæʃ"},
         {"clean":"conger","hyphenated":"con&shy;ger","pronunciation":"ˈkʰɑŋ.gɚ"},
         {"clean":"autaker","hyphenated":"au&shy;ta&shy;ker","pronunciation":"ˈɔˌtʰeɪ.kʰɚ"},
         {"clean":"goal","hyphenated":"goal","pronunciation":"gəʊl"},
-        {"clean":"illence","hyphenated":"i&shy;llence","pronunciation":"ˈɪ.ləns"},
-        {"clean":"shinba","hyphenated":"shin&shy;ba","pronunciation":"ˈʃɪn.bə"}
+        {"clean":"irrence","hyphenated":"i&shy;rrence","pronunciation":"ˈɪ.rəns"},
+        {"clean":"shinsor","hyphenated":"shin&shy;sor","pronunciation":"ˈʃɪn.sɚ"}
       ]
     }
   ]

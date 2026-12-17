@@ -51,6 +51,7 @@ interface PreparedPattern {
 
 type ByClosure<T> = readonly [open: T, closed: T];
 type ByLevel<T> = readonly [primary: T, secondary: T, unstressed: T];
+type ByCodaLength<T> = readonly [open: T, single: T, cluster: T];
 
 export type StressLevelLetter = "P" | "S" | "U";
 
@@ -72,6 +73,8 @@ export interface FittedStressModel {
   readonly patterns: ReadonlyMap<number, readonly PreparedPattern[]>;
   /** Multipliers for the previous-phone weights of single onsets in a planned unstressed final syllable. */
   readonly unstressedFinalOnsets: ReadonlyMap<string, number>;
+  /** Preceding phone → planned coda length → single onset counts. */
+  readonly finalOnsetsByContext: ReadonlyMap<string, ByCodaLength<ReadonlyMap<string, number>>>;
   /** Single coda counts after each single onset in an unstressed final CəC syllable. */
   readonly finalSchwaCodas: ReadonlyMap<string, ReadonlyMap<string, number>>;
   /** By position, then `open` (0) or `closed` (1), then nucleus. */
@@ -109,11 +112,24 @@ const isCount = (value: unknown): value is number =>
   Number.isSafeInteger(value) && (value as number) >= 0;
 
 /** Three counts with no hole: `every` alone would skip a missing element. */
-const isLevelCounts = (value: unknown): boolean =>
-  Array.isArray(value) && value.length === STRESS_LEVEL_LETTERS.length && [...value].every(isCount);
+const isCountTriple = (value: unknown): boolean =>
+  Array.isArray(value) && value.length === 3 && [...value].every(isCount);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+
+function validateOnsetContexts(value: unknown, path: string) {
+  if (!isRecord(value)) throw new Error(`${path} must list onset counts by preceding sound`);
+  for (const [previous, row] of Object.entries(value)) {
+    if (!previous || /\s/.test(previous)) throw new Error(`${path} keys must name one preceding sound`);
+    const label = `${path}["${previous}"]`;
+    if (!isRecord(row)) throw new Error(`${label} must list counts by onset`);
+    for (const [onset, counts] of Object.entries(row)) {
+      if (!onset || /\s/.test(onset)) throw new Error(`${label} keys must name one onset sound`);
+      if (!isCountTriple(counts)) throw new Error(`${label}["${onset}"] must be three whole counts: open, single, cluster`);
+    }
+  }
+}
 
 function validateSchwaCodas(value: unknown, path: string) {
   if (!isRecord(value)) throw new Error(`${path} must list coda counts by onset`);
@@ -160,10 +176,11 @@ export function validateFittedStressTable(
     if (!isRecord(table.finalSingleOnsets)) throw new Error(`${label} must list level counts by onset`);
     for (const [sound, counts] of Object.entries(table.finalSingleOnsets)) {
       if (!sound || /\s/.test(sound)) throw new Error(`${label} keys must name one sound`);
-      if (!isLevelCounts(counts)) throw new Error(`${label}["${sound}"] must be three whole counts: primary, secondary, unstressed`);
+      if (!isCountTriple(counts)) throw new Error(`${label}["${sound}"] must be three whole counts: primary, secondary, unstressed`);
     }
   }
 
+  if (table.finalOnsetsByContext !== undefined) validateOnsetContexts(table.finalOnsetsByContext, `${path}.finalOnsetsByContext`);
   if (table.finalSchwaCodas !== undefined) validateSchwaCodas(table.finalSchwaCodas, `${path}.finalSchwaCodas`);
 
   for (const key of Object.keys(table.nuclei)) {
@@ -181,7 +198,7 @@ export function validateFittedStressTable(
         if (closure !== "open" && closure !== "closed") {
           throw new Error(`${label} has unsupported field "${closure}"`);
         }
-        if (levels !== undefined && !isLevelCounts(levels)) {
+        if (levels !== undefined && !isCountTriple(levels)) {
           throw new Error(`${label}.${closure} must be three whole counts: primary, secondary, unstressed`);
         }
       }
@@ -253,6 +270,18 @@ function unstressedFinalOnsetWeights(table: FittedStressTable): ReadonlyMap<stri
     weights.set(onset, (rate / share) ** FINAL_ONSET_STRENGTH);
   }
   return weights;
+}
+
+function finalOnsetContexts(table: FittedStressTable) {
+  const result = new Map<string, ByCodaLength<ReadonlyMap<string, number>>>();
+  for (const [previous, row] of Object.entries(table.finalOnsetsByContext ?? {})) {
+    const byLength: ByCodaLength<Map<string, number>> = [new Map(), new Map(), new Map()];
+    for (const [onset, counts] of Object.entries(row)) {
+      counts.forEach((count, index) => { if (count) byLength[index].set(onset, count); });
+    }
+    result.set(previous, byLength);
+  }
+  return result;
 }
 
 /**
@@ -334,6 +363,7 @@ export function prepareFittedStress(table: FittedStressTable): FittedStressModel
   return {
     patterns,
     unstressedFinalOnsets: unstressedFinalOnsetWeights(table),
+    finalOnsetsByContext: finalOnsetContexts(table),
     finalSchwaCodas: new Map(Object.entries(table.finalSchwaCodas ?? {})
       .map(([onset, row]) => [onset, new Map(Object.entries(row))])),
     factors: { initial: factorsAt("initial"), medial: factorsAt("medial"), final: factorsAt("final") },

@@ -1,8 +1,8 @@
 /**
  * Onset-conditioned joint-rime variant (#555 E3).
  *
- * Single onsets in unstressed final syllables adjust the previous-phone weights
- * on both the initial draw and the post-trim redraw. The nucleus uses the last onset
+ * Single onsets in unstressed final syllables use the previous phone and planned
+ * coda length on both the initial draw and the post-trim redraw. The nucleus uses the last onset
  * phone with X4 class-backoff probabilities (E2 full-ref α=64; no hard
  * observation-count distribution switch). The coda is then drawn from joint
  * rimes that begin with that nucleus. This is the default English root engine.
@@ -10,6 +10,7 @@
 import type { MedialOnsetAlternation } from "../../config/language.js";
 import { matchesCoda, validateJunction } from "../junction.js";
 import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
+import type { RNG } from "../../utils/random.js";
 import { tripleNucleusPenalty } from "../root-repetition.js";
 import { repairVowelHiatus } from "../segment-boundaries.js";
 import { distributePhonemes } from "../shape-planner.js";
@@ -21,7 +22,7 @@ import {
 import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
 import type { BoundaryDropPolicy } from "../segment-boundaries.js";
 import { traceStage, type TraceCollector } from "../trace.js";
-import { STRESS_LEVEL_LETTERS } from "../fitted-stress-data.js";
+import { codaLengthIndex, STRESS_LEVEL_LETTERS } from "../fitted-stress-data.js";
 import type { FittedStressLetter } from "./fitted-data.js";
 import {
   adjustBoundaryThenAlignOnset,
@@ -144,7 +145,19 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
       const planned = fittedStress && plans.length > 1
         ? planFittedStress(fittedStress, plans.map(plan => plan.codaLength > 0), input.streams("assign_stress"))
         : undefined;
-      const finalOnset = planned?.pattern.endsWith("U") ? sampleWeakFinal : sampleOnset;
+      const weakFinal = planned?.pattern.endsWith("U");
+      function drawOnset(
+        i: number, previous: string | undefined, rand: RNG, accept: (phones: readonly Phoneme[]) => boolean,
+      ): Phoneme[] {
+        const pos = fittedPosition(i, plans.length);
+        const rows = pickOnsetRows(fitted, pos, previous);
+        const length = plans[i].onsetLength;
+        if (!weakFinal || pos !== "final" || length !== 1) return sampleOnset(rows, rand, length, accept);
+        const counts = previous && fitted.onsetByPrev[`final|${previous}`] === rows
+          ? fittedStress?.finalOnsetsByContext.get(previous)?.[codaLengthIndex(plans[i].codaLength)]
+          : undefined;
+        return sampleWeakFinal(rows, rand, length, accept, counts);
+      }
       traceStage(t, "engineDraws", word, () => {
         const selectRand = input.streams("select_segments");
         const rootRepetition = rules.rootRepetition;
@@ -153,13 +166,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
           const plan = plans[i] as SyllableShapePlan;
           const pos = fittedPosition(i, plans.length);
           const prevPhone = i > 0 ? lastPhoneSound(syllables[i - 1]!) : undefined;
-          const drawOnset = pos === "final" ? finalOnset : sampleOnset;
-          const onset = drawOnset(
-            pickOnsetRows(fitted, pos, prevPhone),
-            selectRand,
-            plan.onsetLength,
-            phones => acceptsAfter(syllables[i - 1], phones),
-          );
+          const onset = drawOnset(i, prevPhone, selectRand, phones => acceptsAfter(syllables[i - 1], phones));
           const repeated = tripleNucleusPenalty({
             syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition,
           });
@@ -189,19 +196,13 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
         const selectRand = input.streams("select_segments");
         const syllables = word.syllables;
         for (let i = 1; i < syllables.length; i++) {
-          const pos = fittedPosition(i, plans.length);
-          const plan = plans[i] as SyllableShapePlan;
           adjustBoundaryThenAlignOnset(
             rules,
             syllables[i - 1]!,
             syllables[i]!,
             input,
             i,
-            fitted,
-            pos,
-            pos === "final" ? finalOnset : sampleOnset,
-            plan.onsetLength,
-            selectRand,
+            (previous, accept) => drawOnset(i, previous, selectRand, accept),
             i === plans.length - 1,
             phones => acceptsAfter(syllables[i - 1], phones),
           );

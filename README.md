@@ -81,8 +81,9 @@ vowel remains consonantal (`yet`, `yawn`), and `w` remains consonantal.
 
 English draws root stress from a [fitted table](./docs/fitted-stress.md).
 When an unstressed final syllable starts with one consonant, the default
-engine also uses the table to choose that consonant. For example, /h/ and
-/w/ are less likely there than their overall frequency would suggest.
+engine chooses it using stress, the preceding sound and the number of
+consonants planned at the end. For example, after /eɪ/ the engine favors
+/ʃ/ when one consonant will close the syllable, as in *station*.
 If the syllable has one consonant on each side of /ə/, the first consonant
 also guides the last. This favors endings such as /ʃən/ in *motion* and
 /bəl/ in *table*.

@@ -82,6 +82,7 @@ interface PreparedClusters {
   readonly all: WeightedDistribution<ClusterRow>;
   readonly byLength: Map<number, WeightedDistribution<ClusterRow>>;
   readonly reweightedSingles?: WeightedDistribution<ClusterRow>;
+  byContext?: WeakMap<ReadonlyMap<string, number>, WeightedDistribution<ClusterRow>>;
 }
 
 /**
@@ -114,8 +115,24 @@ export function redistributeWeights<T>(rows: [T, number][], adjusted: readonly n
   return intervals;
 }
 
-function reweightSingles(rows: ClusterRow[], factors: ReadonlyMap<string, number>): WeightedDistribution<ClusterRow> {
-  const adjusted = rows.map(({ phones, weight }) => weight * (factors.get(phones?.[0].sound ?? "") ?? 1));
+/** Smooth counts for available choices with 32 observations at the base probabilities. */
+export function blendPhoneCounts(weights: readonly number[], observed: readonly number[]): readonly number[] {
+  const seen = observed.reduce((sum, count) => sum + count, 0);
+  if (!seen) return weights;
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  const mix = seen / (seen + 32);
+  return weights.map((weight, i) => weight * (1 - mix) + total * mix * observed[i] / seen);
+}
+
+function reweightSingles(
+  rows: readonly ClusterRow[],
+  factors?: ReadonlyMap<string, number>,
+  counts?: ReadonlyMap<string, number>,
+): WeightedDistribution<ClusterRow> {
+  const base = rows.map(({ phones, weight }) => weight * (factors?.get(phones?.[0].sound ?? "") ?? 1));
+  const adjusted = counts
+    ? blendPhoneCounts(base, rows.map(({ phones }) => counts.get(phones?.[0].sound ?? "") ?? 0))
+    : base;
   const intervals = redistributeWeights(rows.map(({ phones, weight }) => [phones, weight]), adjusted);
   return prepareDistribution(intervals.map(([phones, weight]) => ({ phones, weight })), row => row.weight);
 }
@@ -125,6 +142,7 @@ export type ClusterSampler = (
   rand: RNG,
   length?: number,
   accept?: (phones: readonly Phoneme[]) => boolean,
+  singleCounts?: ReadonlyMap<string, number>,
 ) => Phoneme[];
 
 /** Compile fixed fitted rows once per engine inventory, keeping rejected rows in the draw. */
@@ -168,7 +186,7 @@ export function createClusterSampler(pool: readonly Phoneme[], singleFactors?: R
     };
   }
 
-  return (rows, rand, length, accept) => {
+  return (rows, rand, length, accept, singleCounts) => {
     let table = prepared.get(rows);
     if (!table) {
       table = prepare(rows);
@@ -177,7 +195,17 @@ export function createClusterSampler(pool: readonly Phoneme[], singleFactors?: R
     const planned = (length === undefined ? undefined : table.byLength.get(length)) ?? table.all;
     if (planned.rows.length === 0) throw new Error("Fitted engine: empty weight table.");
 
-    const draw = length === 1 && table.reweightedSingles ? table.reweightedSingles : planned;
+    let draw = length === 1 && table.reweightedSingles ? table.reweightedSingles : planned;
+    if (length === 1 && singleCounts?.size && table.byLength.has(1)) {
+      // Each immutable count row identifies one preceding phone and planned coda shape.
+      const cache = table.byContext ??= new WeakMap();
+      let adjusted = cache.get(singleCounts);
+      if (!adjusted) {
+        adjusted = reweightSingles(planned.rows, singleFactors, singleCounts);
+        cache.set(singleCounts, adjusted);
+      }
+      draw = adjusted;
+    }
     for (let attempt = 0; attempt < 16; attempt++) {
       const { phones } = sampleDistribution(draw, rand);
       if (phones && (!accept || accept(phones))) return phones.slice();
