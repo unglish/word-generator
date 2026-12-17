@@ -147,7 +147,9 @@ it("keeps the original vowel when the target is banned before the coda", () => {
 
 it("preserves spelling and selection across a seeded sample", () => {
   const changes: number[] = [];
-  for (let seed = 928000000; seed < 928001000; seed++) {
+  const seeds = Array.from({ length: 1000 }, (_, index) => 928000000 + index);
+  // Include a known opening (exence) even when no root in the sweep qualifies.
+  for (const seed of [...seeds, 928005291]) {
     const before = control.generateWord({ seed, trace: true });
     const after = generateWord({ seed, trace: true });
     expect(after.written).toEqual(before.written);

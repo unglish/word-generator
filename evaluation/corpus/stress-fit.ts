@@ -18,6 +18,7 @@ export interface StressTableCounts extends FittedStressTable {
 
 interface FitSyllable {
   level: number;
+  onset: string[];
   nucleus: string[];
   closed: boolean;
 }
@@ -27,7 +28,8 @@ const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 function syllablesOf(root: AlignedRoot): FitSyllable[] {
   const syllables: FitSyllable[] = [];
   for (const sound of root.pairs.flatMap(pair => pair.sounds)) {
-    const syllable = syllables[sound.syllable] ??= { level: STRESS_LEVELS.indexOf(sound.stress), nucleus: [], closed: false };
+    const syllable = syllables[sound.syllable] ??= { level: STRESS_LEVELS.indexOf(sound.stress), onset: [], nucleus: [], closed: false };
+    if (sound.slot === "onset") syllable.onset.push(sound.sound);
     if (sound.slot === "nucleus") syllable.nucleus.push(sound.sound);
     if (sound.slot === "coda") syllable.closed = true;
   }
@@ -36,6 +38,7 @@ function syllablesOf(root: AlignedRoot): FitSyllable[] {
 
 export function fitStressTable(roots: Iterable<AlignedRoot>): StressTableCounts {
   const patterns = new Map<number, Map<string, number>>();
+  const finalSingleOnsets = new Map<string, [number, number, number]>();
   const nuclei: Record<StressPosition, Map<string, Record<"open" | "closed", [number, number, number]>>> = {
     initial: new Map(), medial: new Map(), final: new Map(),
   };
@@ -50,6 +53,12 @@ export function fitStressTable(roots: Iterable<AlignedRoot>): StressTableCounts 
     if (primaries === 0) { leftOut[NO_PRIMARY_RULE]++; continue; }
     if (primaries > 1) { leftOut[SEVERAL_PRIMARIES_RULE]++; continue; }
     fitted++;
+    const { onset, level } = syllables[last];
+    if (onset.length === 1) {
+      const counts = finalSingleOnsets.get(onset[0]) ?? [0, 0, 0];
+      counts[level]++;
+      finalSingleOnsets.set(onset[0], counts);
+    }
     const pattern = syllables.map(({ level }) => STRESS_LEVEL_LETTERS[level]).join("");
     const counted = patterns.get(syllables.length) ?? new Map<string, number>();
     patterns.set(syllables.length, counted.set(pattern, (counted.get(pattern) ?? 0) + 1));
@@ -71,6 +80,7 @@ export function fitStressTable(roots: Iterable<AlignedRoot>): StressTableCounts 
   return {
     patterns: Object.fromEntries([...patterns].sort(([a], [b]) => a - b).map(([count, counted]) => [count, ranked(counted)])),
     nuclei: { initial: byNucleus("initial"), medial: byNucleus("medial"), final: byNucleus("final") },
+    finalSingleOnsets: Object.fromEntries([...finalSingleOnsets].sort(([a], [b]) => compare(a, b))),
     roots: fitted,
     leftOut: Object.entries(leftOut).map(([rule, count]) => ({ rule, roots: count })),
   };

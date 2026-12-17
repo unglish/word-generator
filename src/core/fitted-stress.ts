@@ -29,6 +29,10 @@ import { STRESS_LEVEL_LETTERS, type FittedStressTable, type StressPosition } fro
 
 /** `m` in the formula: how many syllables at the position's shares are added to each nucleus's counts. */
 const PRIOR_SYLLABLES = 1;
+/** Smooth sparse onset counts toward the overall share of unstressed final syllables with one onset phone. */
+const PRIOR_FINAL_ONSETS = 10;
+/** Temper the adjustment to keep the whole-root phoneme distribution within the English quality limits. */
+const FINAL_ONSET_STRENGTH = 2 / 3;
 /** The least a planned level multiplies a nucleus's weight by, so no nucleus the engine can draw is ruled out. */
 const MIN_NUCLEUS_WEIGHT = 1e-4;
 
@@ -66,6 +70,8 @@ export interface NucleusWeights {
 /** A table's lookups, built once per generator. */
 export interface FittedStressModel {
   readonly patterns: ReadonlyMap<number, readonly PreparedPattern[]>;
+  /** Multipliers for the previous-phone weights of single onsets in a planned unstressed final syllable. */
+  readonly unstressedFinalOnsets: ReadonlyMap<string, number>;
   /** By position, then `open` (0) or `closed` (1), then nucleus. */
   readonly factors: Readonly<Record<StressPosition, ByClosure<ReadonlyMap<string, LevelFactors>>>>;
   /** Planning factors by position, then closure: each level's share of syllables with that closure. */
@@ -134,6 +140,14 @@ export function validateFittedStressTable(
   if (!isRecord(table)) throw new Error(`${path} must be a fitted stress table`);
   if (!isRecord(table.patterns)) throw new Error(`${path}.patterns must list patterns by syllable count`);
   if (!isRecord(table.nuclei)) throw new Error(`${path}.nuclei must list nuclei by position`);
+  if (table.finalSingleOnsets !== undefined) {
+    const label = `${path}.finalSingleOnsets`;
+    if (!isRecord(table.finalSingleOnsets)) throw new Error(`${label} must list level counts by onset`);
+    for (const [sound, counts] of Object.entries(table.finalSingleOnsets)) {
+      if (!sound || /\s/.test(sound)) throw new Error(`${label} keys must name one sound`);
+      if (!isLevelCounts(counts)) throw new Error(`${label}["${sound}"] must be three whole counts: primary, secondary, unstressed`);
+    }
+  }
 
   for (const key of Object.keys(table.nuclei)) {
     if (!POSITIONS.includes(key as StressPosition)) {
@@ -201,6 +215,27 @@ export function validateFittedStressTable(
       );
     }
   }
+}
+
+/** Tempered P(unstressed | onset) / P(unstressed), within final single-consonant onsets. */
+function unstressedFinalOnsetWeights(table: FittedStressTable): ReadonlyMap<string, number> {
+  const weights = new Map<string, number>();
+  const entries = Object.entries(table.finalSingleOnsets ?? {});
+  let total = 0;
+  let weak = 0;
+  for (const [, [primary, secondary, unstressed]] of entries) {
+    total += primary + secondary + unstressed;
+    weak += unstressed;
+  }
+  if (weak === 0 || weak === total) return weights;
+  const share = weak / total;
+  for (const [onset, [primary, secondary, unstressed]] of entries) {
+    const seen = primary + secondary + unstressed;
+    if (!seen) continue;
+    const rate = (unstressed + PRIOR_FINAL_ONSETS * share) / (seen + PRIOR_FINAL_ONSETS);
+    weights.set(onset, (rate / share) ** FINAL_ONSET_STRENGTH);
+  }
+  return weights;
 }
 
 /**
@@ -281,6 +316,7 @@ export function prepareFittedStress(table: FittedStressTable): FittedStressModel
   };
   return {
     patterns,
+    unstressedFinalOnsets: unstressedFinalOnsetWeights(table),
     factors: { initial: factorsAt("initial"), medial: factorsAt("medial"), final: factorsAt("final") },
     closureShares: {
       initial: closureSharesAt("initial"), medial: closureSharesAt("medial"), final: closureSharesAt("final"),

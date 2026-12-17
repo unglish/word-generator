@@ -2,7 +2,7 @@
   "regenerate": "npm run golden:update",
   "wordsPerCase": 40,
   "cases": [
-    {"name":"lexicon, morphology","seed":3,"morphology":true,"stageDraws":{"set_constraints":149,"plan_morphology":65,"plan_shape":137,"select_segments":266,"assign_stress":29,"preview_morphology":1,"spell":226,"render_pronunciation":28},
+    {"name":"lexicon, morphology","seed":3,"morphology":true,"stageDraws":{"set_constraints":149,"plan_morphology":65,"plan_shape":137,"select_segments":266,"assign_stress":29,"preview_morphology":1,"spell":226,"render_pronunciation":29},
       "words": [
         {"clean":"caled","hyphenated":"caled","pronunciation":"kʰeɪld"},
         {"clean":"aphing","hyphenated":"a&shy;phing","pronunciation":"ˈæ.fɪŋ"},
@@ -58,7 +58,7 @@
         {"clean":"prentel","hyphenated":"pren&shy;tel","pronunciation":"ˈprɛn.tʃɛl"},
         {"clean":"dostic","hyphenated":"do&shy;stic","pronunciation":"ˈdɑ.stɪk"},
         {"clean":"miragigan","hyphenated":"mi&shy;ra&shy;gi&shy;gan","pronunciation":"ˌmaɪ.rəˈdʒɪ.gən"},
-        {"clean":"prefwer","hyphenated":"pref&shy;wer","pronunciation":"ˈpʰri:f.wɚ"},
+        {"clean":"prefty","hyphenated":"pref&shy;ty","pronunciation":"ˈpʰri:f.tʰi:"},
         {"clean":"inder","hyphenated":"i&shy;nder","pronunciation":"ˈɪ.dɚ"},
         {"clean":"escring","hyphenated":"e&shy;scring","pronunciation":"ˈɛ.skrɪŋ"},
         {"clean":"slomb","hyphenated":"slomb","pronunciation":"slɑm"},

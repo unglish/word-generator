@@ -35,6 +35,7 @@ describe("fitted stress table (#640 ST1)", () => {
     ]);
     expect(counts.roots).toBe(5);
     expect(counts.patterns).toEqual({ 2: { PU: 2, UP: 1 }, 3: { PUS: 1, PUU: 1 } });
+    expect(counts.finalSingleOnsets).toEqual({ b: [1, 1, 2] });
     expect(counts.nuclei).toEqual({
       initial: { "j u": { open: [1, 0, 0] }, "æ": { closed: [1, 0, 0] }, "ə": { open: [0, 0, 1] }, "ɪ": { open: [2, 0, 0] } },
       medial: { "ə": { open: [0, 0, 1] }, "ɪ": { closed: [0, 0, 1] } },
@@ -55,6 +56,7 @@ describe("fitted stress table (#640 ST1)", () => {
       root("S:b-ɪ- U:b-ə-"),
     ]);
     expect(counts.roots).toBe(1);
+    expect(counts.finalSingleOnsets).toEqual({ b: [0, 0, 1] });
     expect(counts.leftOut).toEqual([
       { rule: LEFT_OUT_RULE, roots: 1 },
       { rule: ONE_SYLLABLE_RULE, roots: 1 },
@@ -65,6 +67,15 @@ describe("fitted stress table (#640 ST1)", () => {
     expect(counts.nuclei).toEqual({
       initial: { "ɪ": { open: [1, 0, 0] } }, medial: {}, final: { "ə": { open: [0, 0, 1] } },
     });
+  });
+
+  it("counts single onset phones, including affricates, but excludes clusters and earlier syllables", () => {
+    const counts = fitStressTable([
+      root("P:h-æ- U:dʒ-ə-"),
+      root("P:w-ɪ- U:k+w-ə-"),
+      root("U:b-ə- P:-ɪ-"),
+    ]);
+    expect(counts.finalSingleOnsets).toEqual({ dʒ: [0, 0, 1] });
   });
 
   it("orders patterns most frequent first, and ties level by level with primary before secondary before unstressed", () => {

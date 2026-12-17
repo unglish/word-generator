@@ -81,6 +81,37 @@ interface ClusterRow {
 interface PreparedClusters {
   readonly all: WeightedDistribution<ClusterRow>;
   readonly byLength: Map<number, WeightedDistribution<ClusterRow>>;
+  readonly reweightedSingles?: WeightedDistribution<ClusterRow>;
+}
+
+/**
+ * Keep as many seeds as possible on the same phone. Each row keeps the overlap
+ * of its old and new weights at the start of its old roll interval. Fill the
+ * freed space with the extra weight other rows need, in model order. The draw
+ * still takes one random number and the original rows still govern fallbacks.
+ */
+function reweightSingles(rows: ClusterRow[], factors: ReadonlyMap<string, number>): WeightedDistribution<ClusterRow> {
+  const adjusted = rows.map(({ phones, weight }) => weight * (factors.get(phones?.[0].sound ?? "") ?? 1));
+  const total = rows.reduce((sum, row) => sum + row.weight, 0);
+  const scale = total / adjusted.reduce((sum, weight) => sum + weight, 0);
+  const extra = rows.map(({ phones, weight }, i) => ({ phones, weight: adjusted[i] * scale - weight }))
+    .filter(row => row.weight > 0);
+  const intervals: ClusterRow[] = [];
+  let next = 0;
+  for (const [i, { phones, weight }] of rows.entries()) {
+    const kept = Math.min(weight, adjusted[i] * scale);
+    intervals.push({ phones, weight: kept });
+    let remaining = weight - kept;
+    while (remaining > 0 && next < extra.length) {
+      const recipient = extra[next];
+      const moved = Math.min(remaining, recipient.weight);
+      intervals.push({ phones: recipient.phones, weight: moved });
+      remaining -= moved;
+      recipient.weight -= moved;
+      if (recipient.weight === 0) next++;
+    }
+  }
+  return prepareDistribution(intervals, row => row.weight);
 }
 
 export type ClusterSampler = (
@@ -91,7 +122,7 @@ export type ClusterSampler = (
 ) => Phoneme[];
 
 /** Compile fixed fitted rows once per engine inventory, keeping rejected rows in the draw. */
-export function createClusterSampler(pool: readonly Phoneme[]): ClusterSampler {
+export function createClusterSampler(pool: readonly Phoneme[], singleFactors?: ReadonlyMap<string, number>): ClusterSampler {
   const bySound = buildPhoneMap(pool);
   const resolvedOutcomes = new Map<string, { length: number; phones: readonly Phoneme[] | undefined }>();
   const prepared = new WeakMap<readonly FittedWeightedOutcome[], PreparedClusters>();
@@ -121,8 +152,10 @@ export function createClusterSampler(pool: readonly Phoneme[]): ClusterSampler {
       group.push(row);
     }
     const weightOf = (row: ClusterRow) => row.weight;
+    const singles = lengths.get(1);
     return {
       all: prepareDistribution(all, weightOf),
+      reweightedSingles: singles && singleFactors?.size ? reweightSingles(singles, singleFactors) : undefined,
       byLength: new Map(Array.from(lengths, ([length, group]) => [
         length, prepareDistribution(group, weightOf),
       ])),
@@ -138,8 +171,9 @@ export function createClusterSampler(pool: readonly Phoneme[]): ClusterSampler {
     const planned = (length === undefined ? undefined : table.byLength.get(length)) ?? table.all;
     if (planned.rows.length === 0) throw new Error("Fitted engine: empty weight table.");
 
+    const draw = length === 1 && table.reweightedSingles ? table.reweightedSingles : planned;
     for (let attempt = 0; attempt < 16; attempt++) {
-      const { phones } = sampleDistribution(planned, rand);
+      const { phones } = sampleDistribution(draw, rand);
       if (phones && (!accept || accept(phones))) return phones.slice();
     }
     // Keep deterministic fallbacks in model order. Try nonempty unplanned rows

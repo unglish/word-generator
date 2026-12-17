@@ -25,15 +25,16 @@ function surfaceSpellings(base: BaseSpellingTrace): Map<number, string> {
 }
 
 describe.each([
-  { rootEngine: "legacy-weighted", minMedialShare: 0.17 },
-  { rootEngine: "joint-rime-onset", minMedialShare: 0.06 },
-])("English contextual spelling with $rootEngine (#501)", ({ rootEngine, minMedialShare }) => {
+  { rootEngine: "legacy-weighted", minMedialShare: 0.17, sampleSize: 50_000 },
+  // Stress conditioning leaves fewer than 100 preferred /k/ joins in 50k fitted roots.
+  { rootEngine: "joint-rime-onset", minMedialShare: 0.06, sampleSize: 150_000 },
+])("English contextual spelling with $rootEngine (#501)", ({ rootEngine, minMedialShare, sampleSize }) => {
   const realized: Realization[] = [];
 
   beforeAll(() => {
     const { generateWord } = createGenerator({ ...legacyEnglishConfig, rootEngine });
     const rand = createSeededRng(20261123);
-    for (let i = 0; i < 50_000; i++) {
+    for (let i = 0; i < sampleSize; i++) {
       const { trace, lexical } = generateWord({ rand, trace: true });
       const base = trace!.baseSpelling!;
       const surface = surfaceSpellings(base);
