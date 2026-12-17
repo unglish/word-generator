@@ -1,6 +1,6 @@
 /** Count the aligned corpus into the fitted stress table. */
 import {
-  STRESS_LEVEL_LETTERS, STRESS_LEVELS,
+  codaLengthIndex, STRESS_LEVEL_LETTERS, STRESS_LEVELS,
   type FittedStressLeftOut, type FittedStressTable, type NucleusStressCounts, type StressPosition,
 } from "../../src/core/fitted-stress-data.js";
 import type { AlignedRoot } from "./writer-alignment-corpus.js";
@@ -25,6 +25,11 @@ interface FitSyllable {
 
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 
+function sortedRows<T>(rows: Map<string, Map<string, T>>): Record<string, Record<string, T>> {
+  return Object.fromEntries([...rows].sort(([a], [b]) => compare(a, b))
+    .map(([key, row]) => [key, Object.fromEntries([...row].sort(([a], [b]) => compare(a, b)))]));
+}
+
 function syllablesOf(root: AlignedRoot): FitSyllable[] {
   const syllables: FitSyllable[] = [];
   for (const sound of root.pairs.flatMap(pair => pair.sounds)) {
@@ -34,17 +39,31 @@ function syllablesOf(root: AlignedRoot): FitSyllable[] {
   return syllables;
 }
 
-function countSchwaCoda(counts: Map<string, Map<string, number>>, { onset, nucleus, coda, level }: FitSyllable) {
-  if (STRESS_LEVELS[level] !== "unstressed" || nucleus.length !== 1 || nucleus[0] !== "ə") return;
-  if (onset.length !== 1 || coda.length !== 1) return;
-  const row = counts.get(onset[0]) ?? new Map<string, number>();
+function countUnstressedEnding(
+  onsets: Map<string, Map<string, [number, number, number]>>,
+  schwaCodas: Map<string, Map<string, number>>,
+  previous: FitSyllable,
+  { onset, nucleus, coda, level }: FitSyllable,
+) {
+  if (STRESS_LEVELS[level] !== "unstressed" || onset.length !== 1) return;
+  const before = previous.coda.at(-1) ?? previous.nucleus.at(-1);
+  if (before) {
+    const row = onsets.get(before) ?? new Map<string, [number, number, number]>();
+    const counts = row.get(onset[0]) ?? [0, 0, 0];
+    counts[codaLengthIndex(coda.length)]++;
+    row.set(onset[0], counts);
+    onsets.set(before, row);
+  }
+  if (nucleus.length !== 1 || nucleus[0] !== "ə" || coda.length !== 1) return;
+  const row = schwaCodas.get(onset[0]) ?? new Map<string, number>();
   row.set(coda[0], (row.get(coda[0]) ?? 0) + 1);
-  counts.set(onset[0], row);
+  schwaCodas.set(onset[0], row);
 }
 
 export function fitStressTable(roots: Iterable<AlignedRoot>): StressTableCounts {
   const patterns = new Map<number, Map<string, number>>();
   const finalSingleOnsets = new Map<string, [number, number, number]>();
+  const finalOnsetsByContext = new Map<string, Map<string, [number, number, number]>>();
   const finalSchwaCodas = new Map<string, Map<string, number>>();
   const nuclei: Record<StressPosition, Map<string, Record<"open" | "closed", [number, number, number]>>> = {
     initial: new Map(), medial: new Map(), final: new Map(),
@@ -60,7 +79,7 @@ export function fitStressTable(roots: Iterable<AlignedRoot>): StressTableCounts 
     if (primaries === 0) { leftOut[NO_PRIMARY_RULE]++; continue; }
     if (primaries > 1) { leftOut[SEVERAL_PRIMARIES_RULE]++; continue; }
     fitted++;
-    countSchwaCoda(finalSchwaCodas, syllables[last]);
+    countUnstressedEnding(finalOnsetsByContext, finalSchwaCodas, syllables[last - 1], syllables[last]);
     const { onset, level } = syllables[last];
     if (onset.length === 1) {
       const counts = finalSingleOnsets.get(onset[0]) ?? [0, 0, 0];
@@ -89,8 +108,8 @@ export function fitStressTable(roots: Iterable<AlignedRoot>): StressTableCounts 
     patterns: Object.fromEntries([...patterns].sort(([a], [b]) => a - b).map(([count, counted]) => [count, ranked(counted)])),
     nuclei: { initial: byNucleus("initial"), medial: byNucleus("medial"), final: byNucleus("final") },
     finalSingleOnsets: Object.fromEntries([...finalSingleOnsets].sort(([a], [b]) => compare(a, b))),
-    finalSchwaCodas: Object.fromEntries([...finalSchwaCodas].sort(([a], [b]) => compare(a, b))
-      .map(([onset, codas]) => [onset, Object.fromEntries([...codas].sort(([a], [b]) => compare(a, b)))])),
+    finalOnsetsByContext: sortedRows(finalOnsetsByContext),
+    finalSchwaCodas: sortedRows(finalSchwaCodas),
     roots: fitted,
     leftOut: Object.entries(leftOut).map(([rule, count]) => ({ rule, roots: count })),
   };

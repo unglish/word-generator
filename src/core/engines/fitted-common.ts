@@ -48,8 +48,8 @@ import {
   type FittedWeightedOutcome,
 } from "./fitted-data.js";
 import {
-  createClusterResolver, createClusterSampler, prepareDistribution, redistributeWeights, sampleDistribution,
-  type ClusterSampler, type WeightedDistribution,
+  blendPhoneCounts, createClusterResolver, createClusterSampler, prepareDistribution, redistributeWeights, sampleDistribution,
+  type WeightedDistribution,
 } from "./fitted-sampling.js";
 
 /** Root rules and edge distributions shared by the fitted English samplers. */
@@ -107,12 +107,9 @@ function firstNonEmptyChoices(sources: readonly (() => CodaChoices)[]): CodaChoi
 function weightSchwaCodas(choices: CodaChoices, counts: ReadonlyMap<string, number>): CodaChoices {
   // A length fallback may have supplied other shapes. Leave that distribution alone.
   if (choices.length < 2 || choices.some(([coda]) => coda.length !== 1)) return choices;
-  const observed = choices.map(([coda]) => counts.get(coda[0].sound) ?? 0);
-  const seen = observed.reduce((sum, count) => sum + count, 0);
-  if (!seen) return choices;
-  const total = choices.reduce((sum, [, weight]) => sum + weight, 0);
-  const mix = seen / (seen + 32);
-  return choices.map(([coda, weight], i) => [coda, weight * (1 - mix) + total * mix * observed[i] / seen]);
+  const base = choices.map(([, weight]) => weight);
+  const weights = blendPhoneCounts(base, choices.map(([coda]) => counts.get(coda[0].sound) ?? 0));
+  return weights === base ? choices : choices.map(([coda], i) => [coda, weights[i]]);
 }
 
 /** Resolve table outcomes once, using the configured inventory and audited final codas. */
@@ -861,11 +858,7 @@ export function adjustBoundaryThenAlignOnset(
   current: Syllable,
   input: RootBuildInput,
   rightSyllableIndex: number,
-  fitted: FittedEngineTables,
-  pos: FittedPos,
-  sampleOnset: ClusterSampler,
-  onsetLength: number | undefined,
-  selectRand: RNG,
+  drawOnset: (previous: string, accept: (phones: readonly Phoneme[]) => boolean) => Phoneme[],
   isEndOfWord: boolean,
   acceptOnset = onsetAccept(rules),
 ): void {
@@ -885,12 +878,7 @@ export function adjustBoundaryThenAlignOnset(
   if (phoneAfter === phoneBefore) return;
   const compatible = (onset: readonly Phoneme[]) =>
     acceptOnset(onset) && rimeAccept(rules, onset, isEndOfWord)(current.nucleus, current.coda);
-  const redrawn = sampleOnset(
-    pickOnsetRows(fitted, pos, phoneAfter),
-    selectRand,
-    onsetLength,
-    compatible,
-  );
+  const redrawn = drawOnset(phoneAfter, compatible);
   // If no legal onset matches the new neighbour, keep the pre-trim onset
   // rather than shipping an illegal root (capture would abort).
   if (!compatible(redrawn)) return;

@@ -322,6 +322,16 @@ describe("fitted stress config validation (#640 ST1)", () => {
     rejects({ ...handMade, finalSingleOnsets: { w: [2, -1, 1] } }, "finalSingleOnsets[\"w\"] must be three whole counts");
   });
 
+  it("checks each preceding sound, single onset and triple of coda length counts", () => {
+    rejects({ ...handMade, finalOnsetsByContext: [] }, "must list onset counts by preceding sound");
+    rejects({ ...handMade, finalOnsetsByContext: { "n t": {} } }, "keys must name one preceding sound");
+    rejects({ ...handMade, finalOnsetsByContext: { t: null } }, "must list counts by onset");
+    rejects({ ...handMade, finalOnsetsByContext: { t: { "s t": [1, 2, 0] } } }, "keys must name one onset sound");
+    for (const s of [[1, 2], [-1, 2, 1], [0.5, 0, 1]]) {
+      rejects({ ...handMade, finalOnsetsByContext: { t: { s } } }, "must be three whole counts: open, single, cluster");
+    }
+  });
+
   it("checks the optional final schwa counts by single onset and single coda", () => {
     rejects({ ...handMade, finalSchwaCodas: [] }, "must list coda counts by onset");
     rejects({ ...handMade, finalSchwaCodas: { "s t": { l: 1 } } }, "keys must name one onset sound");
@@ -407,9 +417,9 @@ describe("fitted stress config validation (#640 ST1)", () => {
 });
 
 describe("single onsets in unstressed final syllables", () => {
-  const table = englishConfig.pronunciation.stress.fitted!;
+  const table = { ...englishConfig.pronunciation.stress.fitted!, finalOnsetsByContext: undefined };
   const original = createGenerator(withTable({ ...table, finalSingleOnsets: undefined }));
-  const fitted = createGenerator(englishConfig);
+  const fitted = createGenerator(withTable(table));
   const engineDraws = (trace: WordTrace) => trace.stages.find(stage => stage.name === "engineDraws")!.after;
 
   it("smooths sparse counts toward the overall share without banning unseen combinations", () => {
@@ -424,7 +434,7 @@ describe("single onsets in unstressed final syllables", () => {
   it.each(["UP", "PS"])("preserves the draw for stressed endings under %s", pattern => {
     const patterns = { ...table.patterns, 2: { [pattern]: 1 } };
     const before = createGenerator(withTable({ ...table, patterns, finalSingleOnsets: undefined }));
-    const after = createGenerator(withTable({ ...table, patterns }));
+    const after = createGenerator(withTable({ ...englishConfig.pronunciation.stress.fitted!, patterns }));
     for (const seed of SEEDS) {
       const options = { seed, syllableCount: 2, morphology: false, trace: true } as const;
       const word = after.generateWord(options);
@@ -458,6 +468,55 @@ describe("single onsets in unstressed final syllables", () => {
     expect(redraw(after)).toMatchObject({
       syllableIndex: 2, previousPhoneBefore: "t", previousPhoneAfter: "r", onsetBefore: ["l"], onsetAfter: ["ʃ"],
     });
+  });
+});
+
+describe("single final onsets by preceding sound and planned coda length", () => {
+  const table = englishConfig.pronunciation.stress.fitted!;
+  const control = createGenerator(withTable({ ...table, finalOnsetsByContext: undefined }));
+  const engineDraws = (trace: WordTrace) => trace.stages.find(stage => stage.name === "engineDraws")!.after;
+
+  function favor(previous: string, onset: string, codaLength: number) {
+    const counts: [number, number, number] = [0, 0, 0];
+    counts[codaLength] = 1_000_000;
+    return createGenerator(withTable({ ...table, finalOnsetsByContext: { [previous]: { [onset]: counts } } }));
+  }
+
+  it.each([0, 1, 2])("uses the counts after /eɪ/ with planned coda length %i", codaLength => {
+    const { word, options } = findExample(({ trace }) => {
+      const [first, last] = engineDraws(trace!);
+      const plan = trace!.syllablePlans![1];
+      return trace!.fittedStress?.pattern === "PU" && plan.onsetLength === 1 && plan.codaLength === codaLength
+        && first.coda.length === 0 && first.nucleus.at(-1) === "eɪ" && last.onset[0] !== "n";
+    }, {
+      generator: control, options: { syllableCount: 2, morphology: false },
+      property: `an unstressed final syllable after /eɪ/ with ${codaLength} coda phones`, limit: 4_000,
+    });
+    const before = word.trace!;
+    const after = favor("eɪ", "n", codaLength).generateWord(options).trace!;
+    expect(after.syllablePlans).toEqual(before.syllablePlans);
+    expect(after.fittedStress).toEqual(before.fittedStress);
+    expect(after.selection!.selectedAttempt).toBe(before.selection!.selectedAttempt);
+    expect(engineDraws(after)[0]).toEqual(engineDraws(before)[0]);
+    expect(engineDraws(after)[1].onset).toEqual(["n"]);
+  });
+
+  it("looks up the surviving phone when a coda drop triggers a redraw", () => {
+    const { word, options } = findExample(({ trace }) => {
+      const plan = trace!.syllablePlans![2];
+      return trace!.fittedStress?.pattern.endsWith("U") === true && plan.onsetLength === 1 && plan.codaLength === 1
+        && trace!.structural.some(event => event.event === "onsetNeighborRedraw" && event.syllableIndex === 2
+          && event.previousPhoneAfter === "n" && event.onsetAfter[0] !== "s");
+    }, {
+      generator: control, options: { syllableCount: 3, morphology: false },
+      property: "an unstressed final onset redrawn after /n/ with a single coda", limit: 5_000,
+    });
+    const before = word.trace!;
+    const after = favor("n", "s", 1).generateWord(options).trace!;
+    expect(engineDraws(after)).toEqual(engineDraws(before));
+    expect(after.structural).toContainEqual(expect.objectContaining({
+      event: "onsetNeighborRedraw", syllableIndex: 2, previousPhoneAfter: "n", onsetAfter: ["s"],
+    }));
   });
 });
 

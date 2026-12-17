@@ -19,15 +19,14 @@ const control = createGenerator(controlConfig);
 const E_SUFFIXES = new Set(["ed", "er", "est", "ery"]);
 
 describe("open root-final vowels before e-initial suffixes (boundary ae)", () => {
-  // Measured over seeds 621,100,000..621,129,999: a repaired open /ə/ the control
-  // spells a came every ~300 words before -ed as /i:/, ~540 before -ed as /ɚ/,
-  // ~880 before -er and ~3,750 before -est (largest gap 8,503).
+  // Across seeds 621,100,000..621,129,999 the control spelled an open /ə/ as a
+  // in 15 repairs to /ɚ/ before -ing. The first came after 5,764 draws.
   it.each([
     { suffix: "ed", target: "ɚ", ending: /ɚd$/, limit: 3_000 },
     { suffix: "er", target: "i:", ending: /i:\.ɚ$/, limit: 12_000 },
     { suffix: "est", target: "i:", ending: /i:\.[ɪə]st$/, limit: 15_000 },
     { suffix: "ed", target: "i:", ending: /i:d$/, limit: 2_000 },
-    { suffix: "ing", target: "ɚ", ending: /ɚ\.ɪŋ$/, limit: 3_000 },
+    { suffix: "ing", target: "ɚ", ending: /ɚ\.ɪŋ$/, limit: 8_000 },
     { suffix: "ing", target: "i:", ending: /i:\.ɪŋ$/, limit: 12_000 },
   ] as const)(
     "replaces open final /ə/ spelled a before -$suffix with /$target/ with consistent trace and evidence",
@@ -227,7 +226,7 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
         word.written.clean.endsWith("as") &&
         word.lexical?.root.at(-1)?.coda.length === 0 &&
         word.lexical?.root.at(-1)?.nucleus[0]?.sound === "ə",
-      { property: "an open-schwa -a root with plural -s", limit: 500, firstSeed: 621100000 },
+      { property: "an open-schwa -a root with plural -s", limit: 2_000, firstSeed: 621100000 },
     );
     expect(pluralAs.word.written.clean).toBe(control.generateWord({ seed: pluralAs.seed }).written.clean);
 
@@ -303,7 +302,9 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
 
   it("eliminates open /ə/ and /ɑ/ a+V joins while preserving suffix shares and avoiding rare-vowel spillover", { timeout: 60_000 }, () => {
     const start = 621_500_000;
-    const count = 12_000;
+    // The first 12,000 control words now include just ten a+ing joins.
+    // Sample twice as many to keep testing the same minimum number of joins.
+    const count = 24_000;
     let baseBoundaryAe = 0;
     let candBoundaryAe = 0;
     let candOpenSchwaOrABoundaryAe = 0;

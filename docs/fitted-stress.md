@@ -85,7 +85,7 @@ produce.
 ## Table
 
 A table requires `patterns` and `nuclei`. It can also include
-`finalSingleOnsets` and `finalSchwaCodas` independently.
+`finalSingleOnsets`, `finalOnsetsByContext` and `finalSchwaCodas` independently.
 English's file also records `version` and `source`. Here is an excerpt.
 
 ```json
@@ -100,6 +100,7 @@ English's file also records `version` and `source`. Here is an excerpt.
     "final": { "ɚ": { "open": [16, 10, 1295], "closed": [50, 72, 231] } }
   },
   "finalSingleOnsets": { "h": [24, 151, 14], "w": [21, 143, 57] },
+  "finalOnsetsByContext": { "eɪ": { "ʃ": [3, 680, 4] } },
   "finalSchwaCodas": { "ʃ": { "l": 61, "n": 992, "p": 2, "s": 59, "z": 2 } }
 }
 ```
@@ -116,7 +117,12 @@ English's file also records `version` and `source`. Here is an excerpt.
 - **`finalSingleOnsets`** counts final syllables with exactly one onset phone,
   keyed by that phone, in the same primary, secondary, unstressed order.
   An affricate such as /tʃ/ counts as one phone. A cluster like /tw/ contributes
-  no count to /w/. Omitting the field preserves the original onset weights.
+  no count to /w/. Omitting the field skips the stress multiplier.
+- **`finalOnsetsByContext`** counts unstressed final syllables with one onset
+  phone. The outer key is the last sound of the preceding syllable, the inner
+  key is the onset. Each triple counts endings with no coda, one coda phone
+  and two or more coda phones, in that order. English has 9,422 such syllables.
+  Omitting the field skips the adjustment for coda length.
 - **`finalSchwaCodas`** counts unstressed root-final syllables with exactly
   one consonant on each side of /ə/. The outer key is the onset sound and
   the inner key is the coda sound. For instance, the entry for `ʃ` then
@@ -198,11 +204,26 @@ The ten added observations at the overall rate keep sparse evidence from
 ruling out a sound. The exponent softens the adjustment to keep overall
 root sound frequencies close to the reference. A missing phone keeps its
 original weight. With no variation in stress, the entire adjustment is
-skipped. The sampler
-normalizes within the available one-phone choices and keeps the overlapping
-part of each choice's original random interval. Only the remaining portions
-move to other phones. This uses the existing draw and preserves the order
-of legal fallbacks.
+skipped.
+
+Next, the engine looks up `finalOnsetsByContext` using the preceding sound
+and the planned coda length. After /eɪ/, for instance, /ʃ/ begins just three
+unstressed open endings in the fitted roots, but 680 endings with one coda
+phone, as in *station*. The engine blends the counts for the available
+single onsets with 32 observations at their stress-adjusted probabilities.
+If `n` is the sum of those counts, the probability for each onset is
+
+```
+probability = (count + 32 × stressAdjustedProbability) / (n + 32)
+```
+
+With no matching counts or only a position-based fallback row, the
+stress-adjusted probabilities stand. If a coda trim forces a redraw, the
+engine looks up the new preceding sound using the same planned coda length.
+
+The sampler applies both adjustments in one draw. It keeps the overlapping
+part of each choice's original random interval and moves only the remaining
+portions to other phones. The order of legal fallbacks stays the same.
 
 ### Vowels and codas
 

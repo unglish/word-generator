@@ -17,6 +17,12 @@ export const STRESS_LEVEL_LETTERS = "PSU";
 export type StressPosition = "initial" | "medial" | "final";
 
 export type StressLevelCounts = readonly [primary: number, secondary: number, unstressed: number];
+export type CodaLengthCounts = readonly [open: number, single: number, cluster: number];
+
+/** Index the same three coda shapes when fitting the corpus and drawing an onset. */
+export function codaLengthIndex(length: number): 0 | 1 | 2 {
+  return length === 0 ? 0 : length === 1 ? 1 : 2;
+}
 
 /** Level counts of one nucleus in one position, by whether a coda closes its syllable. */
 export interface NucleusStressCounts {
@@ -35,6 +41,8 @@ export interface FittedStressTable {
   readonly nuclei: Readonly<Record<StressPosition, Readonly<Record<string, NucleusStressCounts>>>>;
   /** Stress counts for final syllables with exactly one onset phone, keyed by that phone. */
   readonly finalSingleOnsets?: Readonly<Record<string, StressLevelCounts>>;
+  /** Unstressed final single onsets by preceding phone, then onset phone, split by coda length. */
+  readonly finalOnsetsByContext?: Readonly<Record<string, Readonly<Record<string, CodaLengthCounts>>>>;
   /** Unstressed root-final CəC counts, keyed by the single onset and then the single coda. */
   readonly finalSchwaCodas?: Readonly<Record<string, Readonly<Record<string, number>>>>;
 }

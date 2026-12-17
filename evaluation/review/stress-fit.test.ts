@@ -79,6 +79,17 @@ describe("fitted stress table (#640 ST1)", () => {
     expect(counts.finalSingleOnsets).toEqual({ dʒ: [0, 0, 1] });
   });
 
+  it("groups unstressed final single onsets by preceding phone and number of coda phones", () => {
+    const counts = fitStressTable([
+      root("P:b-eɪ- U:ʃ-ə-n"), root("P:b-eɪ- U:ʃ-ə-n"),
+      root("P:b-eɪ- U:ʃ-ɪ-"), root("P:b-eɪ- U:ʃ-ə-n+z"),
+      root("P:b-eɪ- U:ʃ-ɪ-n+t+s"), root("P:b-ɪ-n+t U:dʒ-ɪ-tʃ"),
+      root("P:b-eɪ- U:s+t-ə-n"), root("P:b-eɪ- U:-ə-n"),
+      root("P:b-eɪ- U:ʃ-ə-n S:d-ɪ-n"), root("S:b-eɪ- U:ʃ-ə-n"),
+    ]);
+    expect(counts.finalOnsetsByContext).toEqual({ eɪ: { ʃ: [1, 2, 2] }, t: { dʒ: [0, 1, 0] } });
+  });
+
   it("counts only unstressed final schwas with a single phone on each side", () => {
     const counts = fitStressTable([
       root("P:b-æ- U:ʃ-ə-n"), root("P:w-ɪ- U:ʃ-ə-n"),

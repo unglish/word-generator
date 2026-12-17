@@ -251,6 +251,25 @@ describe("fitted morphology vs bare-root coda bans", () => {
 });
 
 describe("fitted cluster sampling respects accept on every returned cluster", () => {
+  it("blends each context with 32 stress-weighted observations using the original roll", () => {
+    const rows = [{ outcome: "s", weight: 2 }, { outcome: "n", weight: 1 }, { outcome: "s t", weight: 1 }];
+    const sample = createClusterSampler(phonemes, new Map([["n", 2]]));
+    const nasal = new Map([["n", 32], ["k", 500]]);
+    const picks = (counts?: ReadonlyMap<string, number>) => {
+      let draws = 0;
+      const result = Array.from({ length: 4 }, (_, i) =>
+        sample(rows, () => { draws++; return (i + 0.5) / 4; }, 1, undefined, counts)[0].sound);
+      expect(draws).toBe(4);
+      return result;
+    };
+    expect(picks()).toEqual(["s", "s", "n", "n"]);
+    expect(picks(nasal)).toEqual(["s", "n", "n", "n"]);
+    expect(picks(new Map([["s", 32]]))).toEqual(["s", "s", "s", "n"]);
+    expect(picks(new Map([["k", 500]]))).toEqual(picks());
+    expect(picks(nasal)).toEqual(["s", "n", "n", "n"]);
+    expect(sample(rows, () => 0.5, 2, undefined, nasal).map(p => p.sound)).toEqual(["s", "t"]);
+  });
+
   it("reweights only planned singletons and moves just the rolls needed for the new distribution", () => {
     const rows = [
       { outcome: "h", weight: 4 }, { outcome: "w", weight: 2 },
