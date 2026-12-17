@@ -72,6 +72,8 @@ export interface FittedStressModel {
   readonly patterns: ReadonlyMap<number, readonly PreparedPattern[]>;
   /** Multipliers for the previous-phone weights of single onsets in a planned unstressed final syllable. */
   readonly unstressedFinalOnsets: ReadonlyMap<string, number>;
+  /** Single coda counts after each single onset in an unstressed final CəC syllable. */
+  readonly finalSchwaCodas: ReadonlyMap<string, ReadonlyMap<string, number>>;
   /** By position, then `open` (0) or `closed` (1), then nucleus. */
   readonly factors: Readonly<Record<StressPosition, ByClosure<ReadonlyMap<string, LevelFactors>>>>;
   /** Planning factors by position, then closure: each level's share of syllables with that closure. */
@@ -113,6 +115,19 @@ const isLevelCounts = (value: unknown): boolean =>
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+function validateSchwaCodas(value: unknown, path: string) {
+  if (!isRecord(value)) throw new Error(`${path} must list coda counts by onset`);
+  for (const [onset, row] of Object.entries(value)) {
+    if (!onset || /\s/.test(onset)) throw new Error(`${path} keys must name one onset sound`);
+    const label = `${path}["${onset}"]`;
+    if (!isRecord(row)) throw new Error(`${label} must list counts by coda`);
+    for (const [coda, count] of Object.entries(row)) {
+      if (!coda || /\s/.test(coda)) throw new Error(`${label} keys must name one coda sound`);
+      if (!isCount(count)) throw new Error(`${label}["${coda}"] must be a whole count`);
+    }
+  }
+}
+
 function levelTotals(
   table: FittedStressTable,
   position: StressPosition,
@@ -148,6 +163,8 @@ export function validateFittedStressTable(
       if (!isLevelCounts(counts)) throw new Error(`${label}["${sound}"] must be three whole counts: primary, secondary, unstressed`);
     }
   }
+
+  if (table.finalSchwaCodas !== undefined) validateSchwaCodas(table.finalSchwaCodas, `${path}.finalSchwaCodas`);
 
   for (const key of Object.keys(table.nuclei)) {
     if (!POSITIONS.includes(key as StressPosition)) {
@@ -317,6 +334,8 @@ export function prepareFittedStress(table: FittedStressTable): FittedStressModel
   return {
     patterns,
     unstressedFinalOnsets: unstressedFinalOnsetWeights(table),
+    finalSchwaCodas: new Map(Object.entries(table.finalSchwaCodas ?? {})
+      .map(([onset, row]) => [onset, new Map(Object.entries(row))])),
     factors: { initial: factorsAt("initial"), medial: factorsAt("medial"), final: factorsAt("final") },
     closureShares: {
       initial: closureSharesAt("initial"), medial: closureSharesAt("medial"), final: closureSharesAt("final"),

@@ -322,6 +322,14 @@ describe("fitted stress config validation (#640 ST1)", () => {
     rejects({ ...handMade, finalSingleOnsets: { w: [2, -1, 1] } }, "finalSingleOnsets[\"w\"] must be three whole counts");
   });
 
+  it("checks the optional final schwa counts by single onset and single coda", () => {
+    rejects({ ...handMade, finalSchwaCodas: [] }, "must list coda counts by onset");
+    rejects({ ...handMade, finalSchwaCodas: { "s t": { l: 1 } } }, "keys must name one onset sound");
+    rejects({ ...handMade, finalSchwaCodas: { t: null } }, "must list counts by coda");
+    rejects({ ...handMade, finalSchwaCodas: { t: { "n z": 2 } } }, "keys must name one coda sound");
+    rejects({ ...handMade, finalSchwaCodas: { t: { n: -1 } } }, "must be a whole count");
+  });
+
   it("lets a rule-based config change one rule by a spread, and reads an undefined rule or closure as absent", () => {
     const rules = ruleStress({ type: "initial" });
     const respread = withStress({ ...rules, secondary: { ...rules.secondary, candidateWindow: "all-nonprimary" } });
@@ -450,6 +458,28 @@ describe("single onsets in unstressed final syllables", () => {
     expect(redraw(after)).toMatchObject({
       syllableIndex: 2, previousPhoneBefore: "t", previousPhoneAfter: "r", onsetBefore: ["l"], onsetAfter: ["ʃ"],
     });
+  });
+});
+
+describe("single codas after unstressed final schwa", () => {
+  const table = englishConfig.pronunciation.stress.fitted!;
+  const control = createGenerator(withTable({ ...table, finalSchwaCodas: undefined }));
+  const fitted = createGenerator(englishConfig);
+  const finalDraw = (trace: WordTrace) => trace.stages.find(stage => stage.name === "engineDraws")!.after.at(-1);
+
+  it.each([
+    { seed: 2_604_050, onset: "ʃ", from: "m", to: "n", spelling: "lution" },
+    { seed: 2_608_207, onset: "b", from: "n", to: "l", spelling: "frimble" },
+    { seed: 2_605_334, onset: "z", from: "s", to: "m", spelling: "forkaism" },
+  ])("draws the ending of $spelling before spelling or repairs", ({ seed, onset, from, to, spelling }) => {
+    const before = control.generateWord({ seed, trace: true }).trace!;
+    const after = fitted.generateWord({ seed, trace: true });
+    expect(after.trace!.fittedStress).toEqual(before.fittedStress);
+    expect(after.trace!.selection!.selectedAttempt).toBe(before.selection!.selectedAttempt);
+    expect(finalDraw(before)).toMatchObject({ onset: [onset], nucleus: ["ə"], coda: [from] });
+    expect(finalDraw(after.trace!)).toEqual({ ...finalDraw(before), coda: [to] });
+    expect(after.trace!.repairs).toEqual([]);
+    expect(after.written.clean).toBe(spelling);
   });
 });
 

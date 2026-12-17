@@ -441,6 +441,58 @@ describe("D3 onset redraw rime legality", () => {
   });
 });
 
+describe("unstressed final schwa coda weights", () => {
+  const { pronunciation } = englishConfig;
+  const fitted = { ...pronunciation.stress.fitted!, finalSchwaCodas: { k: { n: 32, l: 500 }, l: { m: 32 } } };
+  const rules = rootRules(jointRimeOnsetConfigFromLanguage(englishConfig), rootPhonologyFromLanguage({
+    ...englishConfig, pronunciation: { ...pronunciation, stress: { ...pronunciation.stress, fitted } },
+  }));
+  const tables = loadFittedEngineTables();
+  const rows = ["ə m", "ə n", "ə l", "ɪ m", "ɪ n"].map(outcome => ({ outcome, weight: 1 }));
+  const model = {
+    ...tables,
+    rimeByPos: { ...tables.rimeByPos, final: rows },
+    rimeByPosStress: { "final:U": rows, "final:S": rows, "medial:U": rows },
+  };
+  const config = { model, rootFinalCodas: { m: 1, n: 1 } };
+  const phones = (...sounds: string[]) => sounds.map(sound => englishClasses.get(sound)!);
+
+  it("mixes only legal observations with the base weights and keeps cluster draws separate", () => {
+    const rimes = prepareRimes(rules, config, "final", "U");
+    let draws = 0;
+    const picks = (onset: string[], vowel = "ə") => Array.from({ length: 4 }, (_, i) =>
+      rimes.draw(phones(...onset), phones(vowel), 1, () => { draws++; return (i + 0.5) / 4; })[0].sound);
+    const base = ["m", "m", "n", "n"];
+    expect(picks(["s", "k"])).toEqual(base);
+    // /l/ is outside the audit. The 32 remaining observations give /n/ half the mass plus half its old share.
+    expect(picks(["k"])).toEqual(["m", "n", "n", "n"]);
+    expect(picks(["s", "k"])).toEqual(base);
+    expect(picks(["b"])).toEqual(base);
+    expect(picks(["k"], "ɪ")).toEqual(base);
+    expect(draws).toBe(20);
+  });
+
+  it("leaves stressed, unplanned and nonfinal rimes alone", () => {
+    for (const [pos, stress] of [["final", "S"], ["final", undefined], ["medial", "U"]] as const) {
+      const rimes = prepareRimes(rules, config, pos, stress);
+      expect(rimes.draw(phones("k"), phones("ə"), 1, () => 0.3)[0].sound).toBe("m");
+    }
+  });
+
+  it("moves rolls only to a coda that gained probability after repetition penalties", () => {
+    const audited = { model, rootFinalCodas: { m: 1, n: 1, l: 1 } };
+    const sample = (stress?: "U") => {
+      const rimes = prepareRimes(rules, audited, "final", stress);
+      return Array.from({ length: 1000 }, (_, i) =>
+        rimes.draw(phones("l"), phones("ə"), 1, () => (i + 0.5) / 1000)[0].sound);
+    };
+    const base = sample();
+    const changed = sample("U").filter((sound, index) => sound !== base[index]);
+    expect(new Set(base)).toEqual(new Set(["m", "n", "l"]));
+    expect(new Set(changed)).toEqual(new Set(["m"]));
+  });
+});
+
 describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
   it("ships e2-engine-tables-v2 with distinct monosyllable weights, zero mono schwa, and stress coverage", () => {
     const tables = loadFittedEngineTables();

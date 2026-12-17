@@ -36,6 +36,7 @@ describe("fitted stress table (#640 ST1)", () => {
     expect(counts.roots).toBe(5);
     expect(counts.patterns).toEqual({ 2: { PU: 2, UP: 1 }, 3: { PUS: 1, PUU: 1 } });
     expect(counts.finalSingleOnsets).toEqual({ b: [1, 1, 2] });
+    expect(counts.finalSchwaCodas).toEqual({ b: { n: 1 } });
     expect(counts.nuclei).toEqual({
       initial: { "j u": { open: [1, 0, 0] }, "æ": { closed: [1, 0, 0] }, "ə": { open: [0, 0, 1] }, "ɪ": { open: [2, 0, 0] } },
       medial: { "ə": { open: [0, 0, 1] }, "ɪ": { closed: [0, 0, 1] } },
@@ -76,6 +77,19 @@ describe("fitted stress table (#640 ST1)", () => {
       root("U:b-ə- P:-ɪ-"),
     ]);
     expect(counts.finalSingleOnsets).toEqual({ dʒ: [0, 0, 1] });
+  });
+
+  it("counts only unstressed final schwas with a single phone on each side", () => {
+    const counts = fitStressTable([
+      root("P:b-æ- U:ʃ-ə-n"), root("P:w-ɪ- U:ʃ-ə-n"),
+      root("P:b-æ- U:ʃ-ə-l"), root("P:b-æ- U:dʒ-ə-tʃ"),
+      root("U:ʃ-ə-m P:b-ɪ-"), root("P:b-æ- S:ʃ-ə-m"),
+      root("P:b-æ- U:ʃ-ɪ-m"), root("P:b-æ- U:ʃ-j+ə-m"),
+      root("P:b-æ- U:k+w-ə-n"), root("P:b-æ- U:ʃ-ə-n+z"),
+      root("P:b-æ- U:-ə-n"), root("P:b-æ- U:ʃ-ə-"),
+      root("S:b-æ- U:ʃ-ə-m"),
+    ]);
+    expect(counts.finalSchwaCodas).toEqual({ ʃ: { n: 2, l: 1 }, dʒ: { tʃ: 1 } });
   });
 
   it("orders patterns most frequent first, and ties level by level with primary before secondary before unstressed", () => {

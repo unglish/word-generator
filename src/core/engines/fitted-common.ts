@@ -48,7 +48,7 @@ import {
   type FittedWeightedOutcome,
 } from "./fitted-data.js";
 import {
-  createClusterResolver, createClusterSampler, prepareDistribution, sampleDistribution,
+  createClusterResolver, createClusterSampler, prepareDistribution, redistributeWeights, sampleDistribution,
   type ClusterSampler, type WeightedDistribution,
 } from "./fitted-sampling.js";
 
@@ -103,6 +103,18 @@ function firstNonEmptyChoices(sources: readonly (() => CodaChoices)[]): CodaChoi
   return [];
 }
 
+/** Smooth the observed CəC endings with 32 observations at the original legal rime weights. */
+function weightSchwaCodas(choices: CodaChoices, counts: ReadonlyMap<string, number>): CodaChoices {
+  // A length fallback may have supplied other shapes. Leave that distribution alone.
+  if (choices.length < 2 || choices.some(([coda]) => coda.length !== 1)) return choices;
+  const observed = choices.map(([coda]) => counts.get(coda[0].sound) ?? 0);
+  const seen = observed.reduce((sum, count) => sum + count, 0);
+  if (!seen) return choices;
+  const total = choices.reduce((sum, [, weight]) => sum + weight, 0);
+  const mix = seen / (seen + 32);
+  return choices.map(([coda, weight], i) => [coda, weight * (1 - mix) + total * mix * observed[i] / seen]);
+}
+
 /** Resolve table outcomes once, using the configured inventory and audited final codas. */
 export function prepareRimes(
   rules: RootRules,
@@ -127,6 +139,9 @@ export function prepareRimes(
   const primaryStressByNucleus = primaryStressRows && primaryStressRows !== primaryRows
     ? buildRimesByNucleus(primaryStressRows, audit, legalCluster, resolveCoda)
     : undefined;
+  const schwaCodas = pos === "final" && stress === "U" && "fitted" in rules.stress
+    ? rules.stress.fitted.finalSchwaCodas
+    : undefined;
 
   const hardOk = clusterHardBanAccept(rules, "coda", final);
   const rimeRules = rules.nucleusRepair.rimes;
@@ -144,7 +159,9 @@ export function prepareRimes(
   ): Phoneme[] {
     const vowel = nucleus[0]?.sound ?? "";
     const onsetTail = onset.at(-1)?.sound ?? "";
-    const key = `${vowel}/${length}/${onsetTail}`;
+    // A cluster ending in the same phone must never share a singleton's CəC weights.
+    const single = onset.length === 1 && nucleus.length === 1 && vowel === "ə" && length === 1;
+    const key = `${vowel}/${length}/${onsetTail}/${single}`;
     let entry = distributions.get(key);
     if (!entry) {
       const banned = excludedAfterOnset(onset, "coda", rimeRules.onsetRime);
@@ -187,9 +204,16 @@ export function prepareRimes(
         }
         throw new Error("Fitted engine: no coda satisfies variety constraints.");
       }
+      const counts = single ? schwaCodas?.get(onsetTail) : undefined;
+      const adjusted = counts ? weightSchwaCodas(choices, counts) : choices;
       const penalty = matchingCodaPenalty(repetition, onset);
-      if (penalty) choices = weightMatchingCoda(choices, coda => coda[0]?.sound ?? "", penalty, preserved);
-      entry = prepareDistribution(choices, weightOf);
+      const penalize = (rows: CodaChoices) => penalty
+        ? weightMatchingCoda(rows, coda => coda[0]?.sound ?? "", penalty, preserved)
+        : rows;
+      // Compare the probabilities actually drawn, including the repetition penalty on both sides.
+      const base = penalize(choices);
+      const intervals = adjusted === choices ? base : redistributeWeights(base, penalize(adjusted).map(weightOf));
+      entry = prepareDistribution(intervals, weightOf);
       distributions.set(key, entry);
     }
     return entry === "empty" ? [] : sampleDistribution(entry, rand)[0].slice();
