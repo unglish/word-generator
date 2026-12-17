@@ -24,7 +24,7 @@ if (!values.source || !values["phase-one"]) throw new Error("Use --source PINNED
 const roots = await loadWriterRoots(values.source, values["phase-one"]);
 const inputs = roots.usable.map(rootSounds);
 const { aligned } = alignRoots(inputs, fitAligner(inputs));
-const { patterns, nuclei, roots: fitted, leftOut } = fitStressTable(aligned);
+const { patterns, nuclei, finalSingleOnsets, roots: fitted, leftOut } = fitStressTable(aligned);
 const table: FittedStressTableFile = {
   version: FITTED_STRESS_TABLE_VERSION,
   source: {
@@ -39,6 +39,7 @@ const table: FittedStressTableFile = {
   },
   patterns,
   nuclei,
+  finalSingleOnsets,
 };
 await writeFile(values.out, `${JSON.stringify(table)}\n`);
 console.log(JSON.stringify({

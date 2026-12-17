@@ -33,6 +33,8 @@ export interface FittedStressTable {
   readonly patterns: Readonly<Record<string, Readonly<Record<string, number>>>>;
   /** By position, then nucleus, its sounds joined by one space. */
   readonly nuclei: Readonly<Record<StressPosition, Readonly<Record<string, NucleusStressCounts>>>>;
+  /** Stress counts for final syllables with exactly one onset phone, keyed by that phone. */
+  readonly finalSingleOnsets?: Readonly<Record<string, StressLevelCounts>>;
 }
 
 /** A rule that kept aligned roots out of the fit, and how many it kept out. */

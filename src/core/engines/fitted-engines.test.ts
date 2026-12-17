@@ -251,6 +251,25 @@ describe("fitted morphology vs bare-root coda bans", () => {
 });
 
 describe("fitted cluster sampling respects accept on every returned cluster", () => {
+  it("reweights only planned singletons and moves just the rolls needed for the new distribution", () => {
+    const rows = [
+      { outcome: "h", weight: 4 }, { outcome: "w", weight: 2 },
+      { outcome: "t", weight: 1 }, { outcome: "n", weight: 1 },
+      { outcome: "s t", weight: 1 },
+    ];
+    const sample = createClusterSampler(phonemes, new Map([["h", 0.5], ["w", 1], ["t", 6], ["n", 6]]));
+    // Normalized to eight equal intervals, h and w give up three and one to t and n.
+    let draws = 0;
+    const picks = Array.from({ length: 8 }, (_, i) =>
+      sample(rows, () => { draws++; return (i + 0.5) / 8; }, 1)[0].sound);
+    expect(picks).toEqual(["h", "t", "t", "n", "w", "n", "t", "n"]);
+    expect(draws).toBe(8);
+    expect(sample(rows, () => 0.25, 2).map(p => p.sound)).toEqual(["s", "t"]);
+    expect(sample(rows, () => 0.25).map(p => p.sound)).toEqual(["h"]);
+    // Reject the first roll 16 times. The fallback must still try w before t.
+    expect(sample(rows, () => 0, 1, phones => phones[0].sound !== "h")[0].sound).toBe("w");
+  });
+
   it("never returns a cluster rejected by accept, including fallbacks", () => {
     const tables = loadFittedEngineTables();
     const rows = tables.onsetByPos.mono;

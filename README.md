@@ -80,6 +80,9 @@ qualify. Terminal `y` is vocalic for consonant repairs, while `y` before a
 vowel remains consonantal (`yet`, `yawn`), and `w` remains consonantal.
 
 English draws root stress from a [fitted table](./docs/fitted-stress.md).
+When an unstressed final syllable starts with one consonant, the default
+engine also uses the table to choose that consonant. For example, /h/ and
+/w/ are less likely there than their overall frequency would suggest.
 English phonemes still declare a [partial vowel quantity model](./docs/english-partial-quantity.md)
 that recognizes open diphthongs as heavy. Only a config with rule-based stress
 that opts in reads it.

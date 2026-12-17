@@ -7,8 +7,9 @@ unstressed. English runs no ranked constraints, no secondary draw and no
 rhythmic pass. A config that names rule-based stress gets those rules.
 
 The default engine, `joint-rime-onset`, draws the pattern from the root's
-shape plan before it picks any sound, then draws each vowel for its planned
-level ([Planned before sounds](#planned-before-sounds)). The other engines
+shape plan before it picks any sound. The planned levels guide vowel selection
+and single consonants opening unstressed final syllables
+([Planned before sounds](#planned-before-sounds)). The other engines
 pick a root's sounds first, and the stress stage draws the pattern from them
 ([The draw](#the-draw)).
 
@@ -82,8 +83,8 @@ produce.
 
 ## Table
 
-A table is JSON with two keys, `patterns` and `nuclei`. English's file also
-records `version` and `source`. An excerpt:
+A table requires `patterns` and `nuclei` and can include `finalSingleOnsets`.
+English's file also records `version` and `source`. Here is an excerpt.
 
 ```json
 {
@@ -95,7 +96,8 @@ records `version` and `source`. An excerpt:
     "initial": { "aɪ": { "open": [442, 157, 148], "closed": [105, 4, 0] } },
     "medial": { "ə": { "open": [0, 0, 4318], "closed": [0, 0, 480] } },
     "final": { "ɚ": { "open": [16, 10, 1295], "closed": [50, 72, 231] } }
-  }
+  },
+  "finalSingleOnsets": { "h": [24, 151, 14], "w": [21, 143, 57] }
 }
 ```
 
@@ -108,6 +110,10 @@ records `version` and `source`. An excerpt:
   `open` and `closed`, whether a coda closes the syllable, three counts:
   fitted syllables with primary, secondary and no stress. Either may be left
   out.
+- **`finalSingleOnsets`** counts final syllables with exactly one onset phone,
+  keyed by that phone, in the same primary, secondary, unstressed order.
+  An affricate such as /tʃ/ counts as one phone. A cluster like /tw/ contributes
+  no count to /w/. Omitting the field preserves the original onset weights.
 
 Every count is a whole number, and each pattern counts at least one root. A
 table needs patterns for each root length from 2 to 7, and for any longer
@@ -163,6 +169,35 @@ share(level, syllable) = (closed + 0.5) / (all + 1)
 
 The draw takes one number from `assign_stress`, before the engine draws any
 sound from `select_segments`.
+
+### Consonants in unstressed endings
+
+When the plan ends in `U` and calls for one onset phone in that syllable,
+the engine adjusts the onset weights for the previous sound. It gives more
+weight to consonants that often start unstressed endings and less to those
+that usually start stressed ones. The same adjustment applies if trimming
+the preceding coda forces a new onset draw.
+
+Within `finalSingleOnsets`, let `share` be the fraction of all counts that
+are unstressed. For each phone, `seen` sums its three counts and `weak`
+is its unstressed count.
+
+```
+rate = (weak + 10 × share) / (seen + 10)
+multiplier = (rate / share) ^ (2 / 3)
+```
+
+The ten added observations at the overall rate keep sparse evidence from
+ruling out a sound. The exponent softens the adjustment to keep overall
+root sound frequencies close to the reference. A missing phone keeps its
+original weight. With no variation in stress, the entire adjustment is
+skipped. The sampler
+normalizes within the available one-phone choices and keeps the overlapping
+part of each choice's original random interval. Only the remaining portions
+move to other phones. This uses the existing draw and preserves the order
+of legal fallbacks.
+
+### Vowels and codas
 
 The engine then draws each nucleus from the stress-keyed onset-conditioned
 tables (`e2-engine-tables-v2.json`, rebuilt via `npm run fit:engine-tables`

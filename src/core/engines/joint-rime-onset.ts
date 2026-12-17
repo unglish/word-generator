@@ -1,8 +1,8 @@
 /**
  * Onset-conditioned joint-rime variant (#555 E3).
  *
- * Same as syllable-based `joint-rime` for onset|previous-phone (with D3
- * post-trim redraw), but the nucleus is also conditioned on the last onset
+ * Single onsets in unstressed final syllables adjust the previous-phone weights
+ * on both the initial draw and the post-trim redraw. The nucleus uses the last onset
  * phone with X4 class-backoff probabilities (E2 full-ref α=64; no hard
  * observation-count distribution switch). The coda is then drawn from joint
  * rimes that begin with that nucleus. This is the default English root engine.
@@ -105,6 +105,9 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
   const sampleOnset = createClusterSampler(rules.tables.positionPhonemes.onset);
   const sampleNucleus = createNucleusSampler(fitted, rules);
   const fittedStress = "fitted" in rules.stress ? rules.stress.fitted : undefined;
+  const sampleWeakFinal = fittedStress?.unstressedFinalOnsets.size
+    ? createClusterSampler(rules.tables.positionPhonemes.onset, fittedStress.unstressedFinalOnsets)
+    : sampleOnset;
   const planner = { shape: config.shape, limits: rules.tables };
   const rimes = new Map<string, ReturnType<typeof prepareRimes>>();
   const acceptInitialOnset = fittedClusterAllowed(rules, "onset", true);
@@ -141,6 +144,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
       const planned = fittedStress && plans.length > 1
         ? planFittedStress(fittedStress, plans.map(plan => plan.codaLength > 0), input.streams("assign_stress"))
         : undefined;
+      const finalOnset = planned?.pattern.endsWith("U") ? sampleWeakFinal : sampleOnset;
       traceStage(t, "engineDraws", word, () => {
         const selectRand = input.streams("select_segments");
         const rootRepetition = rules.rootRepetition;
@@ -149,7 +153,8 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
           const plan = plans[i] as SyllableShapePlan;
           const pos = fittedPosition(i, plans.length);
           const prevPhone = i > 0 ? lastPhoneSound(syllables[i - 1]!) : undefined;
-          const onset = sampleOnset(
+          const drawOnset = pos === "final" ? finalOnset : sampleOnset;
+          const onset = drawOnset(
             pickOnsetRows(fitted, pos, prevPhone),
             selectRand,
             plan.onsetLength,
@@ -194,7 +199,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
             i,
             fitted,
             pos,
-            sampleOnset,
+            pos === "final" ? finalOnset : sampleOnset,
             plan.onsetLength,
             selectRand,
             i === plans.length - 1,

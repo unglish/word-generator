@@ -3,6 +3,7 @@ import { createGenerator, englishConfig, validateConfig } from "../index.js";
 import type { LanguageConfig, WordTrace } from "../index.js";
 import "./engines/sound-first.js";
 import type { FittedStressTable, StressPosition } from "./fitted-stress-data.js";
+import { prepareFittedStress } from "./fitted-stress.js";
 import { findExample } from "../test-support/find-example.js";
 import { handSetRhythmic, handSetSecondary, ruleStress } from "../test-support/rule-stress.js";
 import {
@@ -315,6 +316,12 @@ describe("fitted stress config validation (#640 ST1)", () => {
     expect(() => validateConfig(withTable(skewed))).not.toThrow();
   });
 
+  it("checks the optional final onset counts as single sounds and three whole counts", () => {
+    rejects({ ...handMade, finalSingleOnsets: [] }, "finalSingleOnsets must list level counts");
+    rejects({ ...handMade, finalSingleOnsets: { "t w": [2, 1, 0] } }, "keys must name one sound");
+    rejects({ ...handMade, finalSingleOnsets: { w: [2, -1, 1] } }, "finalSingleOnsets[\"w\"] must be three whole counts");
+  });
+
   it("lets a rule-based config change one rule by a spread, and reads an undefined rule or closure as absent", () => {
     const rules = ruleStress({ type: "initial" });
     const respread = withStress({ ...rules, secondary: { ...rules.secondary, candidateWindow: "all-nonprimary" } });
@@ -388,6 +395,61 @@ describe("fitted stress config validation (#640 ST1)", () => {
         "nuclei.final[\"ɪ\"].open must be three whole counts",
       );
     }
+  });
+});
+
+describe("single onsets in unstressed final syllables", () => {
+  const table = englishConfig.pronunciation.stress.fitted!;
+  const original = createGenerator(withTable({ ...table, finalSingleOnsets: undefined }));
+  const fitted = createGenerator(englishConfig);
+  const engineDraws = (trace: WordTrace) => trace.stages.find(stage => stage.name === "engineDraws")!.after;
+
+  it("smooths sparse counts toward the overall share without banning unseen combinations", () => {
+    // Half of the 20 syllables are unstressed. Add ten observations at that share to each onset.
+    const model = prepareFittedStress({ ...handMade, finalSingleOnsets: { h: [3, 7, 0], t: [0, 0, 10] } });
+    expect(model.unstressedFinalOnsets.get("h")).toBeCloseTo(0.5 ** (2 / 3), 12);
+    expect(model.unstressedFinalOnsets.get("t")).toBeCloseTo(1.5 ** (2 / 3), 12);
+    expect(prepareFittedStress(handMade).unstressedFinalOnsets.size).toBe(0);
+    expect(prepareFittedStress({ ...handMade, finalSingleOnsets: { h: [1, 1, 0] } }).unstressedFinalOnsets.size).toBe(0);
+  });
+
+  it.each(["UP", "PS"])("preserves the draw for stressed endings under %s", pattern => {
+    const patterns = { ...table.patterns, 2: { [pattern]: 1 } };
+    const before = createGenerator(withTable({ ...table, patterns, finalSingleOnsets: undefined }));
+    const after = createGenerator(withTable({ ...table, patterns }));
+    for (const seed of SEEDS) {
+      const options = { seed, syllableCount: 2, morphology: false, trace: true } as const;
+      const word = after.generateWord(options);
+      expect(word.trace!.fittedStress?.pattern).toBe(pattern);
+      expect(engineDraws(word.trace!)).toEqual(engineDraws(before.generateWord(options).trace!));
+    }
+  });
+
+  it("changes the drawn onset before spelling while retaining the planned stress and attempt", () => {
+    const options = { seed: 7_200_387, trace: true } as const;
+    const before = original.generateWord(options);
+    const after = fitted.generateWord(options);
+    expect(after.trace!.fittedStress).toMatchObject({ pattern: "PU", planned: true });
+    expect(after.trace!.fittedStress).toEqual(before.trace!.fittedStress);
+    expect(after.trace!.selection!.selectedAttempt).toBe(before.trace!.selection!.selectedAttempt);
+    expect(engineDraws(before.trace!)[1].onset).toEqual(["w"]);
+    expect(engineDraws(after.trace!)[1].onset).toEqual(["ʃ"]);
+    expect(after.trace!.repairs).toEqual([]);
+    expect(after.written.clean).toBe("fercian");
+    expect(after.pronunciation).toBe("ˈfɚ.ʃən");
+  });
+
+  it("uses the planned stress again when a coda drop changes the previous phone", () => {
+    const options = { seed: 3_756_501_157, trace: true } as const;
+    const before = original.generateWord(options).trace!;
+    const after = fitted.generateWord(options).trace!;
+    expect(engineDraws(after)).toEqual(engineDraws(before));
+    expect(after.fittedStress?.pattern).toBe("PSU");
+    const redraw = (trace: WordTrace) => trace.structural.find(event => event.event === "onsetNeighborRedraw");
+    expect(redraw(before)).toMatchObject({ onsetAfter: ["h"] });
+    expect(redraw(after)).toMatchObject({
+      syllableIndex: 2, previousPhoneBefore: "t", previousPhoneAfter: "r", onsetBefore: ["l"], onsetAfter: ["ʃ"],
+    });
   });
 });
 
