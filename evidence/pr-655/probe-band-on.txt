@@ -1,0 +1,124 @@
+words 7516500 letters<=3 counts [1,2,3] [ 0, 503, 14070 ]
+./unglish-worker.js       0     0.00/M
+be             0     0.00/M
+of             0     0.00/M
+a              0     0.00/M
+i              0     0.00/M
+do             0     0.00/M
+up             0     0.00/M
+him            0     0.00/M
+into           0     0.00/M
+only           0     0.00/M
+its            0     0.00/M
+also           0     0.00/M
+even           0     0.00/M
+because        0     0.00/M
+any            0     0.00/M
+findCommonWords       0     0.00/M
+undefined       0     0.00/M
+error          0     0.00/M
+Unglish object or generateWord function is not available       0     0.00/M
+wordFound       0     0.00/M
+wordList       0     0.00/M
+the            1     0.13/M
+to             1     0.13/M
+it             1     0.13/M
+for            1     0.13/M
+as             1     0.13/M
+but            1     0.13/M
+his            1     0.13/M
+by             1     0.13/M
+or             1     0.13/M
+their          1     0.13/M
+so             1     0.13/M
+if             1     0.13/M
+get            1     0.13/M
+go             1     0.13/M
+me             1     0.13/M
+no             1     0.13/M
+over           1     0.13/M
+us             1     0.13/M
+function       1     0.13/M
+complete       1     0.13/M
+in             2     0.27/M
+not            2     0.27/M
+on             2     0.27/M
+he             2     0.27/M
+we             2     0.27/M
+an             2     0.27/M
+progress       2     0.27/M
+at             3     0.40/M
+my             3     0.40/M
+use            3     0.40/M
+can            4     0.53/M
+our            5     0.67/M
+would          6     0.80/M
+these          6     0.80/M
+them           7     0.93/M
+this          11     1.46/M
+one           11     1.46/M
+about         14     1.86/M
+think         14     1.86/M
+and           15     2.00/M
+people        16     2.13/M
+then          19     2.53/M
+give          20     2.66/M
+now           27     3.59/M
+than          29     3.86/M
+that          30     3.99/M
+after         34     4.52/M
+two           35     4.66/M
+look          38     5.06/M
+could         44     5.85/M
+way           47     6.25/M
+how           48     6.39/M
+you           50     6.65/M
+which         50     6.65/M
+new           51     6.79/M
+just          55     7.32/M
+her           56     7.45/M
+she           57     7.58/M
+from          59     7.85/M
+want          61     8.12/M
+with          65     8.65/M
+out           67     8.91/M
+day           80    10.64/M
+year          83    11.04/M
+what          84    11.18/M
+good          84    11.18/M
+see           90    11.97/M
+they          91    12.11/M
+all           94    12.51/M
+have          96    12.77/M
+like          96    12.77/M
+make         109    14.50/M
+who          110    14.63/M
+time         112    14.90/M
+there        113    15.03/M
+when         115    15.30/M
+take         116    15.43/M
+most         120    15.96/M
+work         124    16.50/M
+your         138    18.36/M
+some         138    18.36/M
+say          140    18.63/M
+come         152    20.22/M
+know         176    23.42/M
+first        188    25.01/M
+other        236    31.40/M
+well         254    33.79/M
+back         280    37.25/M
+will         417    55.48/M
+HOMO him hymn:72
+HOMO i aye:154 eye:145
+HOMO for fore:302 pfaw:129 phaw:106 four:98 faw:52 ffaw:1 for:1 faur:1
+HOMO do due:60 dew:45
+HOMO by bye:31 buy:22 bi:2 by:1
+HOMO not knot:74 nate:3 not:2
+HOMO get guette:22 guet:3 get:1
+HOMO a ay:73 eigh:5 ey:3 ae:3 ait:2 ea:1 er:1
+HOMO if if:1
+HOMO my my:3
+HOMO us us:1
+HOMO it eate:1 it:1
+HOMO into intew:1 entoo:1 intwo:1
