@@ -13,12 +13,18 @@ const commonWords = [
   'even', 'new', 'want', 'because', 'any', 'these', 'give', 'day', 'most', 'us'
 ];
 
+const targets = new Set(commonWords);
+const PROGRESS_INTERVAL_MS = 200;
+
 onmessage = function(e) {
   if (e.data.action === 'findCommonWords') {
     findCommonWords();
   }
 };
 
+// One of the race's workers: the page runs several and merges what they find,
+// so each reports its own count and every target it finds, and runs until the
+// page stops it.
 function findCommonWords() {
   if (typeof self.unglish === 'undefined' || typeof self.unglish.generateWord !== 'function') {
     postMessage({
@@ -29,49 +35,27 @@ function findCommonWords() {
   }
 
   const foundWords = new Set();
-  const allGenerated = new Set();
-  const startTime = performance.now();
   let iterations = 0;
+  let nextProgress = performance.now() + PROGRESS_INTERVAL_MS;
 
   while (foundWords.size < commonWords.length) {
     iterations++;
-    const newWord = self.unglish.generateWord({
+    const generatedWord = self.unglish.generateWord({
       morphology: true,
-    });
-    const generatedWord = newWord.written.clean.toLowerCase();
-    allGenerated.add(generatedWord);
+    }).written.clean.toLowerCase();
 
-    if (commonWords.includes(generatedWord) && !foundWords.has(generatedWord)) {
-      const wordGenerationTime = performance.now() - startTime;
+    if (targets.has(generatedWord) && !foundWords.has(generatedWord)) {
       foundWords.add(generatedWord);
-      postMessage({
-        type: 'wordFound',
-        word: generatedWord,
-        iterations: iterations,
-        time: (wordGenerationTime / 1000).toFixed(2),
-        remainingCount: commonWords.length - foundWords.size
-      });
+      postMessage({ type: 'wordFound', word: generatedWord, iterations: iterations });
     }
 
-    if (iterations % 1000 === 0) {
-      postMessage({
-        type: 'progress',
-        iterations: iterations,
-        foundCount: foundWords.size,
-        remainingCount: commonWords.length - foundWords.size
-      });
+    if ((iterations & 63) === 0 && performance.now() >= nextProgress) {
+      nextProgress = performance.now() + PROGRESS_INTERVAL_MS;
+      postMessage({ type: 'progress', iterations: iterations });
     }
   }
 
-  const endTime = performance.now();
-  const duration = ((endTime - startTime) / 1000).toFixed(2);
-
-  postMessage({
-    type: 'complete',
-    iterations: iterations,
-    duration: duration,
-    uniqueCount: allGenerated.size
-  });
+  postMessage({ type: 'progress', iterations: iterations });
 }
 
 // Send the list of common words to the main thread

@@ -503,33 +503,62 @@
                 ).join('');
             }
 
-                        // Common words race
-            let cwWorker = null;
+            // Common words race: one worker per spare core, each generating on its own; the page merges their finds.
+            let cwWorkers = [];
+            function stopCommonWordsRace() {
+                cwWorkers.forEach(w => w.terminate());
+                cwWorkers = [];
+            }
             $('cw-start').addEventListener('click', function() {
                 this.disabled = true;
                 $('cw-pills').innerHTML = '';
                 $('cw-status').textContent = 'Starting...';
-                if (cwWorker) cwWorker.terminate();
-                cwWorker = new Worker('commonWordsWorker.js');
-                cwWorker.onmessage = function(e) {
-                    if (e.data.type === 'wordList') {
-                        $('cw-pills').innerHTML = e.data.words.map(w => '<span class="cw-pill" id="cw-' + w + '">' + w + '</span>').join('');
-                    } else if (e.data.type === 'wordFound') {
-                        const pill = document.getElementById('cw-' + e.data.word);
-                        if (pill) pill.classList.add('found');
-                        $('cw-status').textContent = (100 - e.data.remainingCount) + '/100 found · ' + e.data.iterations.toLocaleString() + ' generated · ' + e.data.time + 's';
-                    } else if (e.data.type === 'progress') {
-                        $('cw-status').textContent = e.data.foundCount + '/100 found · ' + e.data.iterations.toLocaleString() + ' generated...';
-                    } else if (e.data.type === 'complete') {
-                        const unique = e.data.uniqueCount || e.data.iterations;
-                        const uniquePct = ((unique / e.data.iterations) * 100).toFixed(1);
-                        $('cw-status').textContent = 'All 100 found in ' + e.data.iterations.toLocaleString() + ' generations (' + e.data.duration + 's) \u00b7 ' + unique.toLocaleString() + ' unique (' + uniquePct + '%)';
-                        $('cw-start').disabled = false;
-                        cwWorker.terminate();
-                        cwWorker = null;
-                    }
+                stopCommonWordsRace();
+                const workerCount = Math.max(1, Math.min(16, (navigator.hardwareConcurrency || 2) - 1));
+                const counts = new Array(workerCount).fill(0);
+                const found = new Set();
+                let total = 0;
+                const startTime = performance.now();
+                const generated = () => counts.reduce((sum, n) => sum + n, 0);
+                const seconds = () => ((performance.now() - startTime) / 1000).toFixed(1);
+                const workersLabel = workerCount === 1 ? '1 worker' : workerCount + ' workers';
+                const showStatus = () => {
+                    $('cw-status').textContent = found.size + '/' + (total || 100) + ' found · ' + generated().toLocaleString() + ' generated · ' + seconds() + 's · ' + workersLabel;
                 };
-                cwWorker.postMessage({ action: 'findCommonWords' });
+                for (let index = 0; index < workerCount; index++) {
+                    const worker = new Worker('commonWordsWorker.js');
+                    worker.onmessage = function(e) {
+                        if (!cwWorkers.includes(worker)) return;
+                        if (e.data.type === 'wordList') {
+                            if (!total) {
+                                total = e.data.words.length;
+                                $('cw-pills').innerHTML = e.data.words.map(w => '<span class="cw-pill" id="cw-' + w + '">' + w + '</span>').join('');
+                            }
+                        } else if (e.data.type === 'wordFound') {
+                            counts[index] = Math.max(counts[index], e.data.iterations);
+                            if (found.has(e.data.word)) return;
+                            found.add(e.data.word);
+                            const pill = document.getElementById('cw-' + e.data.word);
+                            if (pill) pill.classList.add('found');
+                            if (found.size === total) {
+                                stopCommonWordsRace();
+                                $('cw-status').textContent = 'All ' + total + ' found in ' + generated().toLocaleString() + ' generations (' + seconds() + 's, ' + workersLabel + ')';
+                                $('cw-start').disabled = false;
+                                return;
+                            }
+                            showStatus();
+                        } else if (e.data.type === 'progress') {
+                            counts[index] = e.data.iterations;
+                            showStatus();
+                        } else if (e.data.type === 'error') {
+                            stopCommonWordsRace();
+                            $('cw-status').textContent = e.data.message;
+                            $('cw-start').disabled = false;
+                        }
+                    };
+                    cwWorkers.push(worker);
+                    worker.postMessage({ action: 'findCommonWords' });
+                }
             });
 
             // "Pick the Real Word" game — 2 choices, one real, one generated
