@@ -74,6 +74,10 @@
 
 ### Fixed
 
+- English generates fewer medial /ŋk/ clusters followed by /s/ (#618).
+  The new [medial coda rule](./docs/phoneme-edge-contexts.md#medial-coda-drops)
+  can change which root attempt wins and therefore change seeded output.
+
 - English now generates stressed `-ation`, `-ition` and `-ution` and restricts
   bare `-tion` to /k, p/ and bare `-sion` to /n, l/ (#462). This changes
   seeded output, including some other suffix redraws. See the new

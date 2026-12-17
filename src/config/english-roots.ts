@@ -298,6 +298,16 @@ export const englishMedialOnsetAlternations: LanguageConfig["medialOnsetAlternat
   { coda: ["ŋ", "k"], source: "s", target: "t", rimes: [["aɪ"], ["ɪ", "v"], ["ɚ"], ["ɪ"], ["ə"], ["ə", "m"]] },
 ];
 
+// The aligned dictionary has one /ŋk.s…/ join (prankster). Leave the
+// singleton /s/ draws that can become /t/ or /ʃ/ after vowel repair intact.
+export const englishMedialCodaDrops: LanguageConfig["medialCodaDrops"] = [{
+  coda: ["ŋ", "k"], onsetInitial: "s", probability: 98,
+  keepBefore: [
+    ["s", "t", "ɚ"],
+    ...englishMedialOnsetAlternations.flatMap(rule => rule.rimes.map(rime => [rule.source, ...rime])),
+  ],
+}];
+
 export const englishSonorityConstraints: SonorityConstraints = {
   risingOnset: true,
   fallingCoda: true,

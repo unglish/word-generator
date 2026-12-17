@@ -199,9 +199,12 @@ root syllable. See [medial root codas](./docs/phoneme-edge-contexts.md#medial-ro
 Use `clusterWeights.boundary` to weight the following onset according to the
 [root syllable join](./docs/phoneme-edge-contexts.md#root-syllable-joins).
 
-The default English engine can change a lone /s/ after /ŋk/ to /ʃ/ or /t/
-in specific syllables. See [medial onset alternations](./docs/phoneme-edge-contexts.md#medial-onset-alternations)
-for the full list and how to disable the rule.
+The default English engine usually shortens medial /ŋk/ before onsets
+beginning with /s/. It keeps the join in *prankster* and in contexts where
+a later rule can change /s/ to /ʃ/ or /t/. See
+[medial coda drops](./docs/phoneme-edge-contexts.md#medial-coda-drops) and
+[medial onset alternations](./docs/phoneme-edge-contexts.md#medial-onset-alternations)
+for the exceptions and how to disable each rule.
 
 English favors weak vowels in some unstressed root-final syllables
 before spelling. The optional `unstressedRootNuclei` policy sets those choices

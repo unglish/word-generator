@@ -31,6 +31,7 @@ export type {
   PronunciationConfig,
   GenerationWeights,
   RootRepetitionPolicy,
+  MedialCodaDrop,
   MedialOnsetAlternation,
   UnstressedRootNuclei,
   StressedRootOpening,

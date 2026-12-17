@@ -8,15 +8,17 @@ import type { Phoneme, Syllable } from "../../types.js";
 
 const disabled = { ...englishConfig, medialOnsetAlternations: undefined };
 const control = createGenerator(disabled);
+const noDrops = createGenerator({ ...englishConfig, medialCodaDrops: undefined });
+const neither = createGenerator({ ...disabled, medialCodaDrops: undefined });
 const joined = (phones: readonly Phoneme[]) => phones.map(p => p.sound).join();
 const rules = englishConfig.medialOnsetAlternations!;
 const rule = (target: string) => rules.find(r => r.target === target)!;
 const rime = (syllable: Syllable) => joined([...syllable.nucleus, ...syllable.coda]);
 
 /** Finds a control root with an /ŋk.s/ join whose following syllable passes `test`. */
-function sJoin(test: (syllable: Syllable) => boolean) {
+function sJoin(test: (syllable: Syllable) => boolean, generator = control) {
   return (seed: number) => {
-    const root = control.generateWord({ seed }).lexical!.root;
+    const root = generator.generateWord({ seed }).lexical!.root;
     const index = root.findIndex((syllable, i) => i > 0
       && joined(root[i - 1].coda) === rules[0].coda.join()
       && joined(syllable.onset) === rules[0].source
@@ -34,7 +36,7 @@ const partialRimeJoin = sJoin(syllable => {
   const licensed = rules.flatMap(r => r.rimes);
   return licensed.some(r => r[0] === syllable.nucleus[0].sound)
     && !licensed.some(r => r.join() === rime(syllable));
-});
+}, neither);
 
 describe("medial root onsets after /ŋk/", () => {
   it.each(["ʃ", "t"] as const)("changes only the licensed /%s/ onset", target => {
@@ -75,8 +77,8 @@ describe("medial root onsets after /ŋk/", () => {
       { property: "a root /ŋk.s/ join before a rime that only begins like a licensed one", limit: 10_000 },
       partialRimeJoin,
     );
-    const word = generateWord({ seed, trace: true });
-    expect(word).toEqual(control.generateWord({ seed, trace: true }));
+    const word = noDrops.generateWord({ seed, trace: true });
+    expect(word).toEqual(neither.generateWord({ seed, trace: true }));
   });
 
   it("respects hard boundary and onset-rime bans even for configured replacements", () => {
@@ -108,7 +110,7 @@ describe("medial root onsets after /ŋk/", () => {
 
   // Under fitted stress a /ʃ/ join is rare (one in 20,000 default words), so the sample
   // takes English's hand-set rule-based stress, which reaches every alternation.
-  it("leaves most /ŋk.s/ joins intact in a seeded sample", { timeout: 30_000 }, () => {
+  it("keeps both licensed alternatives more common together than plain /ŋk.s/", { timeout: 30_000 }, () => {
     const ruleStressed = createGenerator({ ...englishConfig, pronunciation: { ...englishConfig.pronunciation, stress: ruleStress({
       type: "ot", otConfig: { noise: 4, constraints: [
         { name: "WSP", weight: 3 }, { name: "ALIGN-LEFT", weight: 6.5 }, { name: "ALIGN-RIGHT", weight: 1 },
@@ -130,7 +132,7 @@ describe("medial root onsets after /ŋk/", () => {
     const t = counts.get("t") ?? 0;
     expect(sh).toBeGreaterThan(0);
     expect(t).toBeGreaterThan(0);
-    expect(counts.get("s") ?? 0).toBeGreaterThan(sh + t);
+    expect(counts.get("s") ?? 0).toBeLessThan(sh + t);
     expect(counts.get("tʃ") ?? 0).toBe(0);
   });
 
@@ -139,6 +141,54 @@ describe("medial root onsets after /ŋk/", () => {
     for (const invalid of [{ coda: [] }, { target: rule.source }, { rimes: [] }]) {
       expect(() => validateConfig({ ...englishConfig, medialOnsetAlternations: [{ ...rule, ...invalid }] }))
         .toThrow(/medialOnsetAlternations/);
+    }
+  });
+});
+
+describe("medial coda drops (#618)", () => {
+  it("records the shortened coda and redraws from its surviving neighbour", () => {
+    const seed = 3_113_001;
+    const { trace, ...plain } = generateWord({ seed, trace: true });
+    expect(plain).toEqual(generateWord({ seed }));
+    expect(trace!.structural).toContainEqual(expect.objectContaining({
+      event: "junctionBoundaryDrop", preDropCoda: ["ŋ", "k"], dropped: "k",
+      remainingCoda: ["ŋ"], onset: ["s"], probability: 98,
+    }));
+    expect(trace!.structural).toContainEqual(expect.objectContaining({
+      event: "onsetNeighborRedraw", previousPhoneBefore: "k", previousPhoneAfter: "ŋ",
+      onsetBefore: ["s"], onsetAfter: ["k"],
+    }));
+    expect(joined(plain.lexical!.root[0].coda)).toBe("ŋ");
+    verifyBaseSpellingEvidence(trace!.baseSpelling!, englishConfig);
+  });
+
+  it("preserves the complete /stɚ/ continuation and its trace", () => {
+    const options = { seed: 3_181_289, trace: true };
+    const word = generateWord(options);
+    expect(word.lexical!.root.map(syl => joined([...syl.onset, ...syl.nucleus, ...syl.coda])))
+      .toEqual(["s,ɪ,ŋ,k", "s,t,ɚ"]);
+    expect(word).toEqual(noDrops.generateWord(options));
+  });
+
+  it("reduces internal /ŋk.s…/ on the same default seeds", { timeout: 30000 }, () => {
+    function count(generator: typeof noDrops) {
+      let hits = 0;
+      for (let seed = 2_604_000; seed < 2_609_000; seed++) {
+        const root = generator.generateWord({ seed }).lexical!.root;
+        if (root.some((syl, i) => joined(syl.coda) === "ŋ,k" && root[i + 1]?.onset[0]?.sound === "s")) hits++;
+      }
+      return hits;
+    }
+    const before = count(noDrops);
+    expect(before).toBeGreaterThan(5);
+    expect(count(createGenerator(englishConfig))).toBeLessThan(before / 4);
+  });
+
+  it("rejects malformed drop rules", () => {
+    const rule = englishConfig.medialCodaDrops![0];
+    for (const invalid of [{ coda: ["k"] }, { onsetInitial: "" }, { keepBefore: [[]] }, { probability: 101 }]) {
+      expect(() => validateConfig({ ...englishConfig, medialCodaDrops: [{ ...rule, ...invalid }] }))
+        .toThrow(/medialCodaDrops/);
     }
   });
 });

@@ -88,11 +88,37 @@ English uses these weights to make several nasal–stop and stop–stop pairs
 rarer and favor /ŋ/ before /k/ and /g/ within roots (#499, #540). The weights
 operate during root generation. Affixes are assembled later.
 
+### Medial coda drops
+
+A medial /ŋk/ followed by an onset beginning with /s/ survives the general
+sonority checks more often than other /ŋk/ joins. In the aligned dictionary,
+only *prankster* has this sequence across a syllable boundary. The default
+English `joint-rime-onset` engine drops /k/ with 98% probability in this
+context. It keeps /ŋk/ before the complete syllable /stɚ/ and before the
+single /s/ plus rimes listed below, so the later alternations remain possible.
+The probability leaves a small chance for other joins. It is a sampling
+choice calibrated against the generated roots, not a dictionary count.
+
+Each `medialCodaDrops` rule names the complete left `coda` (at least two
+sounds), the first sound of the right onset (`onsetInitial`), and a
+`probability` from 0 to 100. The first matching rule applies. Its
+`keepBefore` exceptions match every sound of the right syllable as drawn,
+before stress and vowel repairs. Omit the rules or use an empty array to
+disable this step independently of onset alternations.
+
+For an eligible join with a legal shortened coda and rime, a positive
+probability consumes one `adjust_boundary` draw. A drop records
+`junctionBoundaryDrop` with its probability. The usual boundary checks and
+onset redraw then use the surviving coda. Look for `onsetNeighborRedraw`
+between `engineDraws` and `generateSyllables`. A shorter proposal can miss
+the phoneme target, so the returned word may come from another attempt.
+The trace shows boundary events for the winning attempt only.
+
 ### Medial onset alternations
 
 The English `joint-rime-onset` engine sometimes changes a single /s/ following
 the complete coda /ŋk/. It uses /ʃ/ before /ən/ and /əs/, and /t/ before
-/aɪ/, /ɪv/, /ɚ/, /ɪ/, /ə/ and /əm/. A longer onset such as /st/ stays
+/aɪ/, /ɪv/, /ɚ/, /ɪ/, /ə/ and /əm/. This later step leaves longer onsets such as /st/
 intact. This happens after stress and root vowel repairs, before affix
 assembly. It uses no random draws. A spelling length change can still affect
 which attempt wins.

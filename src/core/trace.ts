@@ -231,6 +231,8 @@ export interface SspBoundaryDropTrace {
 
 export interface JunctionBoundaryDropTrace {
   event: "junctionBoundaryDrop";
+  /** Set for a configured medial coda drop. */
+  probability?: number;
   dropped: string;
   preDropCoda: string[];
   remainingCoda: string[];

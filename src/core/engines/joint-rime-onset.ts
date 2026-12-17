@@ -49,6 +49,7 @@ export const JOINT_RIME_ONSET_ENGINE_ID = "joint-rime-onset";
 export interface JointRimeOnsetConfig extends FittedEdgeConfig {
   /** Chances of dropping a coda consonant at a syllable boundary. */
   boundaryDrops: BoundaryDropPolicy;
+  medialCodaDrops?: FittedRules["medialCodaDrops"];
   medialOnsetAlternations?: readonly MedialOnsetAlternation[];
 }
 
@@ -95,7 +96,11 @@ function prepareMedialOnsets(
 
 /** Build a joint-rime-onset root engine from its config and the shared phonology. */
 export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonology: RootPhonology): SyllableRootEngine {
-  const rules: FittedRules = { ...rootRules(config, phonology), boundaryDrops: config.boundaryDrops };
+  const rules: FittedRules = {
+    ...rootRules(config, phonology),
+    boundaryDrops: config.boundaryDrops,
+    medialCodaDrops: config.medialCodaDrops,
+  };
   const fitted = config.model;
   const sampleOnset = createClusterSampler(rules.tables.positionPhonemes.onset);
   const sampleNucleus = createNucleusSampler(fitted, rules);
