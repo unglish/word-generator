@@ -27,16 +27,20 @@ describe("short English words", () => {
   });
 
   it.each([
+    [589, "bare", "wa", 2, 0],
+    [1514, "bare", "ef", 2, 1],
+    [48, "bare", "sol", 3, 0],
     [23, "bare", "too", 3, 1],
-    [601, "bare", "re", 2, 2],
+    [601, "bare", "lea", 3, 0],
     [1341, "prefixed", "rexi", 2, 5],
+    [1777, "suffixed", "awing", 2, 5],
   ] as const)("keeps seed %i (%s) on its first eligible attempt", (seed, template, spelling, letters, index) => {
     const word = generateWord({ seed, morphology: true, syllableCount: 1, trace: true });
     expect(word.written.clean).toBe(spelling);
     expect(word.trace).toMatchObject({
       morphology: { template },
       selection: {
-        selected: { syllables: 1, letters }, selectedAttempt: index,
+        selected: { syllables: 1, letters, score: { phonemeDistance: 0 } }, selectedAttempt: index,
         attemptsExecuted: index + 1, scheduledRelaxedAfter: index, acceptedBy: "relaxed",
       },
     });
@@ -112,15 +116,15 @@ describe("short English words", () => {
     expect(readings).toEqual(expect.arrayContaining(["ay/eɪ", "eye/aɪ", "aye/aɪ"]));
   });
 
-  it("keeps retrying when the licensed spellings are disabled", () => {
+  it("keeps the longer vowel spelling on the first try when single letters are disabled", () => {
     const generator = createGenerator({
       ...englishConfig,
       writtenFormConstraints: { ...englishConfig.writtenFormConstraints, oneLetterWords: undefined },
     });
-    for (const seed of [45899, 52896]) {
+    for (const [seed, clean, pronunciation] of [[45899, "ay", "eɪ"], [52896, "eye", "aɪ"]] as const) {
       const word = generator.generateWord({ seed, morphology: true, trace: true });
-      expect(word.written.clean.length).toBeGreaterThan(1);
-      expect(word.trace!.selection!.attemptsExecuted).toBeGreaterThan(1);
+      expect(word).toMatchObject({ written: { clean }, pronunciation });
+      expect(word.trace!.selection).toMatchObject({ attemptsExecuted: 1, scheduledRelaxedAfter: 0 });
     }
   });
 

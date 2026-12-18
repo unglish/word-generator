@@ -407,12 +407,12 @@ export const englishConfig: LanguageConfig = {
     maxCodaLength: ENGLISH_MAX_CODA_LENGTH,
     maxNucleusLength: 1,
     letterLengthTargets: LETTER_LENGTH_TARGETS,
-    // Give preferred lengths the first try, except for a licensed standalone
-    // vowel. On disyllables, give longer spellings one extra try some of the time.
+    // Let short bare monosyllables win immediately on four draws in five.
+    // With an affix planned, a two-letter root still waits until the sixth try.
     letterLengthRelaxedAfter: {
       1: { 2: 5 },
       bare: {
-        1: { 1: 0, 2: 2, 3: 1 },
+        1: { 1: 0, 2: 0.2, 3: 0.2 },
         2: { 3: 3.35, 4: 2.25, 5: 1.35 },
       },
     },

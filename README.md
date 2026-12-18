@@ -283,20 +283,22 @@ letter-length band. English uses the following schedule.
 const letterLengthRelaxedAfter = {
   1: { 2: 5 },
   bare: {
-    1: { 1: 0, 2: 2, 3: 1 },
+    1: { 1: 0, 2: 0.2, 3: 0.2 },
     2: { 3: 3.35, 4: 2.25, 5: 1.35 },
   },
 };
 ```
 
-The default generator gives preferred spellings the first try. Shorter
-spellings become eligible on later tries for words without affixes.
+The default generator can keep a short spelling such as *at* or *sun* on
+the first try for 80% of one-syllable words without affixes. The writer
+can also choose a shorter [initial spelling](./docs/fitted-writer.md#initial-spellings)
+on that try.
+Two-syllable words still give longer spellings the first try.
 
 | Bare word | Letters | First eligible try |
 | --- | --- | --- |
 | One syllable | 4–6, *a* or *i* | First |
-| One syllable | 3 | Second |
-| One syllable | 2 | Third |
+| One syllable | 2 or 3 | First (80%) or second (20%) |
 | Two syllables | 6–8 | First |
 | Two syllables | 5 | Second (65%) or third (35%) |
 | Two syllables | 4 | Third (75%) or fourth (25%) |

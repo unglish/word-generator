@@ -31,10 +31,11 @@
   entry gives the chance of waiting one extra try. This changes some seeded
   outputs.
 - English can now produce standalone *a* /eɪ/ and *i* /aɪ/. The default
-  generator keeps short, unaffixed monosyllables earlier in the retry
-  sequence (#619). Some seeds now return different words. Custom configs
-  that narrow the English letter bands may need to adjust the
-  [bare schedule](./README.md#root-letter-length-acceptance).
+  generator lets two- and three-letter bare monosyllables qualify on the
+  first try 80% of the time and on the second try otherwise (#450, #619).
+  Roots with affixes keep their previous schedule. Some seeds return
+  different words. Custom configs that narrow the English letter bands
+  may need to adjust the [bare schedule](./README.md#root-letter-length-acceptance).
 
 - The default root engine, `joint-rime-onset`, draws a root's fitted stress
   pattern from its shape plan before any of its sounds, then draws each vowel

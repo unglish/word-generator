@@ -39,10 +39,10 @@ letter after selection through medial-onset doubling. The audit reconciles its
 final spelling with the selected length using the edits in `trace.baseSpelling`.
 When the selected root needed a letter-length schedule to qualify,
 `selection.scheduledRelaxedAfter` records its zero-based opening index.
-For example, English can keep a bare three-letter monosyllable at index 1
-and a two-letter one at index 2. The one-letter words *a* and *i* can pass
-at index 0. A two-letter root with a planned affix still opens at index 5.
-For a bare two-syllable word, five letters open at index 1 or 2, four
+For example, bare two- and three-letter English monosyllables open
+together at index 0 (80%) or 1 (20%). The one-letter words *a* and *i*
+can pass at index 0. A two-letter root with a planned affix still opens
+at index 5. For a bare two-syllable word, five letters open at index 1 or 2, four
 at index 2 or 3 and three at index 3 or 4. The trace records the integer
 index chosen for that word. For instance, seeds `4983` and `1670` with
 morphology enabled produce five-letter words at indices 1 and 2 respectively.
@@ -50,6 +50,20 @@ The opening can precede the winning attempt. For
 example, seed `8332572` with morphology enabled produces *also* at index 3
 with `scheduledRelaxedAfter: 2`.
 See [root letter-length acceptance](../README.md#root-letter-length-acceptance).
+
+The [short-word test](../evaluation/quality/short-word-lengths.test.ts)
+compares bare monosyllables with the 3,544 one-syllable stems in the
+[audited root reference](./cmu-syllabified-reference.md). To reproduce
+the counts, take one `source.spelling` per row of
+[`mapped-roots.jsonl.gz`](https://github.com/unglish/word-generator/blob/archive/pr-568/evaluation/experiments/x5-syllabified-root-reference/run/mapped-roots.jsonl.gz)
+with exactly one vowel token in `phones`, then count letters. Finished
+monosyllables use all 6,846 one-syllable ordinary dictionary spellings,
+including inflections. Using that larger group for bare roots understates
+how often a short spelling should occur before affix attachment.
+The one-try delay on 20% of draws keeps the root phoneme distribution
+within its [existing limits](../TUNING.md#phoneme-guardrail-ratchet).
+It matters because a retry can change the sounds as well as the spelling.
+
 When a [selected vowel replay](stage-random-streams.md#replaying-a-selected-vowel)
 shortens a root, the collector counts the accepted attempt once at its revised
 length. It retains the original length of each rejected proposal, even when
