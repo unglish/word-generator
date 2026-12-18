@@ -271,8 +271,49 @@ described in [quality baselines](./docs/quality-baselines.md).
 
 `syllableStructure.letterLengthRelaxedAfter` optionally maps a root syllable
 count and spelling length to the zero-based attempt index that opens relaxed
-acceptance. English uses `{ 1: { 2: 5 } }` for two-letter monosyllables. The
-root must match the phoneme target and be inside its outer letter-length band.
+acceptance. The root must match the phoneme target and be inside its outer
+letter-length band. English uses the following schedule.
+
+```ts
+const letterLengthRelaxedAfter = {
+  1: { 2: 5 },
+  bare: {
+    1: { 1: 0, 2: 2, 3: 1 },
+    2: { 3: 3.35, 4: 2.25, 5: 1.35 },
+  },
+};
+```
+
+The default generator gives preferred spellings the first try. Shorter
+spellings become eligible on later tries for words without affixes.
+
+| Bare word | Letters | First eligible try |
+| --- | --- | --- |
+| One syllable | 4–6, *a* or *i* | First |
+| One syllable | 3 | Second |
+| One syllable | 2 | Third |
+| Two syllables | 6–8 | First |
+| Two syllables | 5 | Second (65%) or third (35%) |
+| Two syllables | 4 | Third (75%) or fourth (25%) |
+| Two syllables | 3 | Fourth (65%) or fifth (35%) |
+
+Only `bare` entries can have a fractional part. It gives the chance of
+waiting one extra try. For example, `5: 1.35` opens five-letter spellings
+on the second try for 65% of bare two-syllable words and on the third
+for 35%. One seeded draw sets all the opening indices for a word. Retries
+and spelling checks use the same values. The trace records the resulting
+integer index when the schedule admits a spelling.
+
+The global rule admits spellings one letter above the preferred range on
+the fourth try. The [standalone vowel rules](./docs/fitted-writer.md#one-letter-words)
+license lowercase *a* /eɪ/ and *i* /aɪ/. With affixes, a two-letter
+monosyllabic root still waits until the sixth try. A five-letter root with
+two syllables waits until the fourth try, and shorter two-syllable roots
+can only win as fallbacks.
+
+The `bare` entries override individual lengths for `joint-rime-onset` with
+the pair trigram writer and no exact gap spellings. They apply whenever
+the word has no affixes, including bare draws with morphology enabled.
 The schedule adds an acceptance path alongside the global rule. Each index
 must be within the retry budget. The generator uses the schedule's own entries
 and checks them against the current band. When creating a custom generator,

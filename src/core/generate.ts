@@ -160,7 +160,11 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
  * of the attempt, including the finishing stages of a selected attempt, binds
  * that attempt's streams with {@link inStage}.
  */
-type AttemptContext = WordGenerationContext & StreamContext & { targetPhonemeCount: number; attemptIndex: number };
+type AttemptContext = WordGenerationContext & StreamContext & {
+  targetPhonemeCount: number;
+  attemptIndex: number;
+  bareScheduleRoll?: number;
+};
 
 // ---------------------------------------------------------------------------
 // Public API
@@ -220,10 +224,14 @@ function countPhonemes(syllables: Syllable[]): number {
 function rootLengthScore(rt: GeneratorRuntime, context: AttemptContext, root: Syllable[], letters: number) {
   const rules = rt.config.syllableStructure;
   const phonemes = countPhonemes(root);
+  const licensed = letters !== 1 || (phonemes === 1 &&
+    rt.config.writtenFormConstraints?.oneLetterWords?.some(rule => rule.phoneme === root[0].nucleus[0]?.sound));
   return {
     score: scoreGenerationAttempt(phonemes, context.targetPhonemeCount, letters, root.length, rules.letterLengthTargets),
     lengths: { syllables: root.length, phonemes, letters },
-    relaxedAfter: resolveLetterLengthRelaxedAfter(rules, root.length, letters, rt.rootEngine.id === "sound-first"),
+    relaxedAfter: resolveLetterLengthRelaxedAfter(
+      rules, root.length, letters, rt.rootEngine.id === "sound-first", licensed ? context.bareScheduleRoll : undefined,
+    ),
   };
 }
 
@@ -591,6 +599,8 @@ function generateOneWord(
   const affixPlan = morphPlan && morphPlan.plan.template !== "bare"
     ? morphPlan.plan
     : undefined;
+  const useBareSchedule = !affixPlan && rt.rootEngine.id === "joint-rime-onset"
+    && rt.writer.id === "fitted-pair-trigram" && !rt.config.gapSpellings?.length;
   const finalCodaLength = sampleRootFinalCodaLength(
     rt.rootEdgePolicy, targetPhonemeCountRoot, sampledSyllableCount, constraintsRand,
   );
@@ -601,6 +611,8 @@ function generateOneWord(
       rt.rootEdgePolicy, targetPhonemeCountRoot, sampledSyllableCount, finalCodaLength, constraintsRand,
     ),
   };
+  // Share one rounding draw across retries, writer length checks and winner replay.
+  const bareScheduleRoll = useBareSchedule ? constraintsRand() : undefined;
   const rejectionTrace = enableTrace ? new RejectionTraceCollector(ROOT_ATTEMPT_CRITERIA) : undefined;
 
   const rootTargets = {
@@ -619,6 +631,7 @@ function generateOneWord(
       };
     }
     const context: AttemptContext = {
+      bareScheduleRoll,
       attemptIndex: attempt,
       rand: BETWEEN_STAGES,
       streams,

@@ -24,8 +24,8 @@ function fixedShape(nuclei: Phoneme[], onset: number, coda: number, syllables = 
     phonemeMaps: { ...englishConfig.phonemeMaps, nucleus: new Map(nuclei.map(p => [p.sound, [p]])) },
     gapSpellings: [],
     morphology: undefined,
-    // The English hard-c rule names short vowels this reduced inventory lacks.
-    writtenFormConstraints: { ...englishConfig.writtenFormConstraints, hardLetters: undefined },
+    // These English spelling rules name vowels this reduced inventory lacks.
+    writtenFormConstraints: { ...englishConfig.writtenFormConstraints, hardLetters: undefined, oneLetterWords: undefined },
     syllableStructure: { ...englishConfig.syllableStructure, letterLengthTargets: undefined, letterLengthRelaxedAfter: undefined },
     phonemeLengthWeights: [[phonemeCount, 1]],
     phonemeToSyllableWeights: { [phonemeCount]: [[syllables, 1]] },

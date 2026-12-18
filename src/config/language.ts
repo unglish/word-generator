@@ -210,8 +210,17 @@ export interface SyllableStructureRules {
    * With a schedule enabled, sound-first opens in-band lengths one letter
    * outside the preferred range on the first attempt unless listed here.
    */
-  letterLengthRelaxedAfter?: Record<number, Record<number, number>>;
+  letterLengthRelaxedAfter?: LetterSchedule & {
+    /**
+     * Override individual entries for bare words in the joint engine and trigram writer.
+     * A fractional part gives the probability of waiting one additional attempt.
+     * One draw per word rounds all its entries, preserving their order.
+     */
+    bare?: LetterSchedule;
+  };
 }
+
+type LetterSchedule = Record<number, Record<number, number>>;
 
 /**
  * Weighted probability tables controlling how syllable components are sized
@@ -896,6 +905,8 @@ export interface GapSpelling {
 // ---------------------------------------------------------------------------
 
 export interface WrittenFormConstraints {
+  /** Trigram spellings licensed for an entire word consisting of one vowel. */
+  oneLetterWords?: { phoneme: string; letter: string; share: number }[];
   /** Explicit opt-in: budgets yield to licensed phone coverage. Omission retains legacy repairs. */
   policy?: "preserve-phones";
   /**
@@ -2684,6 +2695,16 @@ export function validateConfig(config: LanguageConfig): void {
     }
   }
 
+  const singleVowels = new Set<string>();
+  config.writtenFormConstraints?.oneLetterWords?.forEach(({ phoneme, letter, share }, i) => {
+    const label = `writtenFormConstraints.oneLetterWords[${i}]`;
+    if (!config.phonemes.some(p => p.sound === phoneme && p.nucleus !== undefined) || singleVowels.has(phoneme))
+      throw new Error(`${label} needs a unique inventory vowel`);
+    if (typeof letter !== "string" || !/^[a-z]$/.test(letter) || !Number.isFinite(share) || share <= 0 || share >= 1)
+      throw new Error(`${label} needs one lowercase letter and a share between 0 and 1`);
+    singleVowels.add(phoneme);
+  });
+
   config.writtenFormConstraints?.hardLetters?.forEach((rule, i) => {
     const label = `writtenFormConstraints.hardLetters[${i}] (${rule.name})`;
     if (!phonemeSounds.has(rule.phoneme))
@@ -3238,16 +3259,23 @@ export function validateConfig(config: LanguageConfig): void {
     }
   }
 
-  validateLetterLengthRelaxedAfter(config.syllableStructure);
+  const { letterLengthRelaxedAfter, letterLengthTargets } = config.syllableStructure;
+  validateLetterLengthRelaxedAfter(letterLengthRelaxedAfter, letterLengthTargets);
 }
 
 function isScheduleRecord(value: unknown): value is object {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function isRootAttemptIndex(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value)
-    && value >= 0 && value < ROOT_ATTEMPT_CRITERIA.maxAttempts;
+function isRootAttemptIndex(value: unknown, bare: boolean): value is number {
+  return typeof value === "number" && (bare || Number.isInteger(value))
+    && value >= 0 && value <= ROOT_ATTEMPT_CRITERIA.maxAttempts - 1;
+}
+
+function scheduledRow(schedule: LetterSchedule | undefined, syllables: number, letters: number) {
+  if (!isScheduleRecord(schedule) || !Object.prototype.propertyIsEnumerable.call(schedule, syllables)) return;
+  const row = schedule[syllables];
+  if (isScheduleRecord(row) && Object.prototype.propertyIsEnumerable.call(row, letters)) return row;
 }
 
 /** Configs are caller-owned. Check the current entry and band even after construction. */
@@ -3256,30 +3284,39 @@ export function resolveLetterLengthRelaxedAfter(
   syllableCount: number,
   letterLength: number,
   allowOneLetterMiss = false,
+  bareRoll?: number,
 ): number | undefined {
   if (!isScheduleRecord(schedule)) return undefined;
-  const row = Object.prototype.propertyIsEnumerable.call(schedule, syllableCount) ? schedule[syllableCount] : undefined;
-  const listed = isScheduleRecord(row) && Object.prototype.propertyIsEnumerable.call(row, letterLength);
-  if (!listed && !allowOneLetterMiss) return undefined;
+  const override = bareRoll !== undefined && Object.prototype.propertyIsEnumerable.call(schedule, "bare")
+    ? scheduledRow(schedule.bare, syllableCount, letterLength) : undefined;
+  const row = override ?? scheduledRow(schedule, syllableCount, letterLength);
+  if (!row && !allowOneLetterMiss) return undefined;
   const band = resolveLetterLengthBounds(letterLengthTargets, syllableCount);
   if (!band || !isWithinLetterLengthBand(letterLength, band)) return undefined;
-  if (listed) {
+  if (row) {
     const index = row[letterLength];
-    return isRootAttemptIndex(index) ? index : undefined;
+    if (!isRootAttemptIndex(index, override !== undefined)) return undefined;
+    return override && bareRoll !== undefined ? Math.floor(index + bareRoll) : index;
   }
   const [, preferredMin, preferredMax] = band;
   return letterLength === preferredMin - 1 || letterLength === preferredMax + 1 ? 0 : undefined;
 }
 
 function validateLetterLengthRelaxedAfter(
-  { letterLengthRelaxedAfter: map, letterLengthTargets }: SyllableStructureRules,
+  map: SyllableStructureRules["letterLengthRelaxedAfter"],
+  letterLengthTargets: SyllableStructureRules["letterLengthTargets"],
+  nested = false,
 ): void {
   if (map === undefined) return;
-  const label = "syllableStructure.letterLengthRelaxedAfter";
+  const label = "syllableStructure.letterLengthRelaxedAfter" + (nested ? ".bare" : "");
   if (!isScheduleRecord(map)) {
     throw new Error(`${label} must be an object when provided`);
   }
   for (const [syllableKey, lengths] of Object.entries(map)) {
+    if (!nested && syllableKey === "bare") {
+      validateLetterLengthRelaxedAfter(map.bare, letterLengthTargets, true);
+      continue;
+    }
     const syllableCount = Number(syllableKey);
     if (!Number.isSafeInteger(syllableCount) || syllableCount < 1 || String(syllableCount) !== syllableKey) {
       throw new Error(
@@ -3300,9 +3337,9 @@ function validateLetterLengthRelaxedAfter(
         );
       }
       const path = `${label}.${syllableCount}.${letterLength}`;
-      if (!isRootAttemptIndex(value)) {
+      if (!isRootAttemptIndex(value, nested)) {
         throw new Error(
-          `${path} attempt index must be an integer from 0 to ${ROOT_ATTEMPT_CRITERIA.maxAttempts - 1}`,
+          `${path} attempt index must be ${nested ? "a number" : "an integer"} from 0 to ${ROOT_ATTEMPT_CRITERIA.maxAttempts - 1}`,
         );
       }
       if (!band) throw new Error(`${path} requires letterLengthTargets`);

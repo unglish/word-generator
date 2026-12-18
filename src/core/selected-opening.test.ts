@@ -40,7 +40,10 @@ const openingCases: readonly [
   ["an open first syllable", { baseline: control, reading: { generateWord }, firstSeed: 918050000 }, (word: Word) => !closedFirst(word) && !word.syllables[1].stress],
   ["a secondary second syllable", { baseline: control, reading: { generateWord } }, (word: Word) => word.syllables[1].stress === "ˌ"],
   ["a closed first syllable", { baseline: control, reading: { generateWord } }, closedFirst],
-  ["an earlier repair", { baseline: ruledOpeningControl, reading: ruledOpening }, (word: Word) => word.trace!.repairs.some(repair => repair.rule !== "readStressedOpening")],
+  // The shorter schedule selects opplo before ectee at 918001437. At 918074857
+  // echner still needs a nucleus position repair before its opening is replayed.
+  ["an earlier repair", { baseline: ruledOpeningControl, reading: ruledOpening, firstSeed: 918070000 },
+    (word: Word) => word.trace!.repairs.some(repair => repair.rule !== "readStressedOpening")],
 ];
 
 it.each(openingCases)("replays only the winning opening after %s", (property, { baseline, reading, firstSeed }, situation) => {

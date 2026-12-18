@@ -30,11 +30,17 @@ import type { FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
 import { initialSpellingPolicy, type InitialSpelling } from "./initial-spelling.js";
 import type { Writer } from "./registry.js";
 
+interface StandaloneSpelling {
+  readonly letter: string;
+  readonly share: number;
+}
+
 export interface FittedPairChainConfig {
   readonly table: FittedPairBigramTable;
   /** Two-pair histories. Present for order 3, absent for order 2. */
   readonly trigrams?: FittedPairTrigramTable;
   readonly initialSpellings?: readonly InitialSpelling[];
+  readonly oneLetterWords?: ReadonlyMap<string, StandaloneSpelling>;
   /**
    * The spelling of each sound the generator can emit that no one-sound pair
    * in the table spells. A table pair always wins.
@@ -71,6 +77,18 @@ const CHANCE_POOL_LIMIT = 1 << 22;
 const NONE: readonly number[] = [];
 
 const pairKey = (sounds: readonly string[]) => sounds.join(" ");
+
+/** Use the same spelling roll, reserving a share for the licensed word.
+ * Other single letters are fragments learned from longer words. */
+function standaloneDraw({ roll, weights }: FittedDraw, { letter, share }: StandaloneSpelling) {
+  const longer = weights.filter(([form]) => form.length > 1);
+  const mass = longer.reduce((sum, [, weight]) => sum + weight, 0);
+  const choices: [string, number][] = [[letter, mass ? share : 1]];
+  if (mass) for (const [form, weight] of longer) choices.push([form, weight * (1 - share) / mass]);
+  let i = 0;
+  for (let bound = choices[0][1]; roll >= bound && i < choices.length - 1;) bound += choices[++i][1];
+  return { letters: choices[i][0], draw: { weights: choices, roll } };
+}
 
 /**
  * What follows one history: each follower's count, T(h) and c(h) + T(h).
@@ -355,11 +373,13 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
 
   return {
     id,
-    write: ({ syllables, rand, trace, acceptsLength }) => {
+    write: ({ syllables, rand, trace, acceptsLength, attachment, following }) => {
       limitChancePool();
       const spelling = startFittedSpelling(syllables, trace);
       const { phones } = spelling;
       const n = phones.length;
+      const standalone = n === 1 && phones[0].segment === "nucleus" && !attachment && !following
+        ? config.oneLetterWords?.get(phones[0].soundAtSpelling) : undefined;
       // The last sound is keyed with its syllable's stress and the end, as the tables were fitted. A two-sound
       // pair that ends the root is looked up under that key alone.
       const stressed = n > 0 && !!syllables[phones[n - 1].syllableIndex].stress;
@@ -542,7 +562,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
       const rolls: number[] = [];
       const drawPath = (limitInitial: boolean) => {
         const pairs: number[] = [];
-        const draws: FittedDraw[] | undefined = trace ? [] : undefined;
+        const draws: FittedDraw[] | undefined = trace || standalone ? [] : undefined;
         let length = 0;
         let slot = 0;
         let state = 0;
@@ -597,6 +617,11 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
       };
 
       let path = drawPath(false);
+      if (standalone && acceptsLength?.(1)) {
+        const choice = standaloneDraw(path.draws![0], standalone);
+        spelling.append(phones[0], choice.letters, choice.draw);
+        return spelling.finish();
+      }
       const first = path.pairs[0];
       // Both spellings must pass on this attempt. A rejected proposal or a
       // fallback therefore keeps its original spelling and score.

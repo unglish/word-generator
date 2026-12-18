@@ -39,6 +39,17 @@ letter after selection through medial-onset doubling. The audit reconciles its
 final spelling with the selected length using the edits in `trace.baseSpelling`.
 When the selected root needed a letter-length schedule to qualify,
 `selection.scheduledRelaxedAfter` records its zero-based opening index.
+For example, English can keep a bare three-letter monosyllable at index 1
+and a two-letter one at index 2. The one-letter words *a* and *i* can pass
+at index 0. A two-letter root with a planned affix still opens at index 5.
+For a bare two-syllable word, five letters open at index 1 or 2, four
+at index 2 or 3 and three at index 3 or 4. The trace records the integer
+index chosen for that word. For instance, seeds `4983` and `1670` with
+morphology enabled produce five-letter words at indices 1 and 2 respectively.
+The opening can precede the winning attempt. For
+example, seed `8332572` with morphology enabled produces *also* at index 3
+with `scheduledRelaxedAfter: 2`.
+See [root letter-length acceptance](../README.md#root-letter-length-acceptance).
 When a [selected vowel replay](stage-random-streams.md#replaying-a-selected-vowel)
 shortens a root, the collector counts the accepted attempt once at its revised
 length. It retains the original length of each rejected proposal, even when

@@ -188,6 +188,23 @@ the [join table](#one-pair-or-two) sets the odds of one pair against two.
 Each draw takes one number from `input.rand`. An alternative spelling reuses
 these numbers in draw order, taking another only if it needs more pairs.
 
+## One-letter words
+
+The fitted table learns letters inside longer words, and the training
+filter excludes spellings read as letter names. A single vowel needs an
+explicit rule to use a single letter as a whole word. English's
+`writtenFormConstraints.oneLetterWords` assigns half the spelling draw to
+*a* for /eɪ/ and one third to *i* for /aɪ/. These are modeling choices,
+with one share for each familiar spelling (*a*, *ay* and *i*, *eye*, *aye*
+in their respective groups). They are not estimates of usage frequency.
+
+The writer reuses the original roll and divides the remaining probability
+among longer spellings in their fitted proportions. It records the new
+weights and the chosen letters in the ordinary spelling trace. This applies
+only to an entire bare vowel when the current attempt can accept one letter.
+An affix, a later exact gap spelling rule or a failed length check leaves the
+fitted draw alone. See [root letter-length acceptance](../README.md#root-letter-length-acceptance).
+
 ## Initial spellings
 
 English keeps root-initial `kh` for /k/ and `pf` or `ph` for /f/ when the

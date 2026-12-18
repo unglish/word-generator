@@ -9,6 +9,13 @@ const GOAT_OPEN_READING = openReading(
 
 const awOw = { phoneme: "aʊ", form: "ow", frequency: 45, startWord: 1, midWord: 5, endWord: 10 };
 
+// One ordinary word alongside the familiar spellings ay, or eye and aye.
+// The fitted chain divides the remaining share among its longer spellings.
+export const oneLetterWords = [
+  { phoneme: "eɪ", letter: "a", share: 1 / 2 },
+  { phoneme: "aɪ", letter: "i", share: 1 / 3 },
+];
+
 export const diphthongGraphemes: Grapheme[] = [
   // my
   { 
