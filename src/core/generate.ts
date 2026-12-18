@@ -364,11 +364,12 @@ function resolveAffixedRoot(
       ? resolvePlanForRoot(rt.config.morphology, morphPlan, context.word.syllables, context.rand)
       : undefined;
     const activePlan = resolved?.plan ?? morphPlan;
-    if (traceCollector?.morphologyTrace && resolved && resolved.hostRedraws.length > 0) {
+    if (traceCollector?.morphologyTrace && resolved && (resolved.hostRedraws.length || resolved.inflection)) {
       traceCollector.morphologyTrace.prefix = activePlan.prefix?.written;
       traceCollector.morphologyTrace.suffix = activePlan.suffix?.written;
       traceCollector.morphologyTrace.syllableReduction = resolved.syllableReduction;
-      traceCollector.morphologyTrace.hostRedraws = resolved.hostRedraws;
+      if (resolved.hostRedraws.length) traceCollector.morphologyTrace.hostRedraws = resolved.hostRedraws;
+      if (resolved.inflection) traceCollector.morphologyTrace.inflection = resolved.inflection;
     }
     if (activePlan.suffix?.openFinalNucleusReplacements?.length) {
       repairAffixBoundaryNucleus(

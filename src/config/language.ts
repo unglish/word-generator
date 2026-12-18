@@ -16,6 +16,7 @@ import {
   GraphemeReading,
 } from "../types.js";
 import { validateFittedStressTable } from "../core/fitted-stress.js";
+import { validateInflections, type FittedInflections } from "../core/morphology/inflections.js";
 import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import { LEGACY_SYLLABLE_WEIGHT } from "../core/syllable-weight.js";
 import type { SyllableWeightPolicy } from "../core/syllable-weight.js";
@@ -1450,6 +1451,8 @@ export interface MorphologyConfig {
   enabled: boolean;
   prefixes: Affix[];
   suffixes: Affix[];
+  /** Optional root-conditioned choice within a set of stress-neutral suffixes. */
+  fittedInflections?: FittedInflections;
   boundaryPolicy?: {
     /** Insert a fallback consonant at prefix→root hiatus. English disables this; omission retains legacy true. */
     enablePrefixRootFallback?: boolean;
@@ -2928,6 +2931,8 @@ export function validateConfig(config: LanguageConfig): void {
       }
       const hasPrefix = prefixes.some(affix => affix.frequency > 0);
       const hasSuffix = suffixes.some(affix => affix.frequency > 0);
+      const inflections = optionalSetting(config.morphology, "fittedInflections");
+      if (inflections !== undefined) validateInflections(inflections, suffixes);
       const label = "morphology.templateWeights";
       validateTemplateWeights(templateWeights, label, hasPrefix, hasSuffix);
       for (const [count, conditional] of Object.entries(templateWeights.byRootSyllables ?? {})) {

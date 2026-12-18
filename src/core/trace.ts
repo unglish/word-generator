@@ -173,6 +173,25 @@ export interface MorphologyTrace {
   realization?: MorphologyRealizationTrace;
   /** Affixes redrawn because the root failed the planned affix's `hostCondition`. */
   hostRedraws?: HostRedrawTrace[];
+  /** Optional choice among compatible inflections before boundary repairs. */
+  inflection?: InflectionTrace;
+}
+
+export interface InflectionTrace {
+  planned: string;
+  selected: string;
+  /** Contexts with evidence, from broadest to most specific. */
+  contexts: string[];
+  /** The single multiplier applied to the smoothed odds, when calibrated. */
+  calibration?: { context: string; multiplier: number };
+  /** Probability of the target group within the competing inflections. */
+  prior: number;
+  fitted: number;
+  /** Fraction redirected within the target group and the original group-switch threshold. */
+  transfer?: { context: string; from: string; to: string; probability: number; groupSwitch: number };
+  /** Conditional chance of moving this particular planned suffix. */
+  switchProbability: number;
+  roll: number;
 }
 
 /** One affix whose `hostCondition` the root's boundary syllable failed. */

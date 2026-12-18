@@ -42,6 +42,8 @@ This directory contains design notes, diagnostics workflows, and tuning docs.
   context-free control and the pair bigram and pair trigram writers.
 - [`fitted-stress.md`](./fitted-stress.md): the fitted stress table English
   draws root stress from, the draw and how to regenerate the table.
+- [Fitted inflections](fitted-inflections.md) shows how to provide a custom
+  suffix table and read a selection trace.
 - [Inflection reference](inflection-reference.md) explains how to measure suffix
   choice by root ending and stress in the audited dictionary.
 - [`sound-sequences.md`](./sound-sequences.md): ranks the sound sequences the

@@ -383,7 +383,7 @@ function matchesAllomorph(
   return !syllableCondition || matchesBoundarySyllable(syllableCondition, boundarySyllable);
 }
 
-function resolveAllomorph(
+export function resolveAllomorph(
   affix: Affix,
   phoneme: Phoneme | undefined,
   boundarySyllable: Syllable | undefined,

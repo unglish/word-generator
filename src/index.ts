@@ -5,6 +5,7 @@ import * as random from "./utils/random.js";
 
 export { createGenerator, generateWord, generateWords } from "./core/generate.js";
 export type { WordGenerator } from "./core/generate.js";
+export type { FittedInflections } from "./core/morphology/inflections.js";
 export type { AffixForm, AllomorphBoundaryPhoneme, ResolvedAffix, MorphologyWrittenPart, MorphologyRealizationTrace } from "./core/morphology/realization.js";
 export type { NucleusWordPositionWeights } from "./types.js";
 export type { InterludePlan } from "./core/root-engine.js";
@@ -65,6 +66,7 @@ export type {
   RepairTrace,
   NucleusReplacementTrace,
   MorphologyTrace,
+  InflectionTrace,
   HostRedrawTrace,
   MorphHiatusDecisionTrace,
   StructuralTrace,
