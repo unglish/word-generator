@@ -139,23 +139,21 @@ describe("fitted English engine honours variety cluster constraints", () => {
     expect(word.pronunciation.endsWith("gz")).toBe(false);
   });
 
-  it("honours an explicit /ns/ ban", () => {
+  it.each(["joint-rime-onset", "legacy-weighted"] as const)("%s honours an explicit /ns/ ban", rootEngine => {
     const config = {
       ...englishConfig,
+      rootEngine,
       bannedWordFinalCodas: [
         ...(englishConfig.bannedWordFinalCodas ?? []),
         ["n", "s"],
       ],
     };
-    const options = { ...mono, seed: 67 };
-    const before = createGenerator(englishConfig).generateWord(options);
+    const options = { ...mono, seed: 1562 };
+    const before = createGenerator({ ...englishConfig, rootEngine }).generateWord(options);
     expect(before.syllables[0]?.coda.map(p => p.sound)).toEqual(["n", "s"]);
     const banned = createGenerator(config).generateWord(options);
     expect(banned.syllables[0]?.coda.map(p => p.sound)).not.toEqual(["n", "s"]);
     expect(banned.pronunciation.endsWith("ns")).toBe(false);
-    // Legacy already refused /ns/ for these seeds under the custom ban.
-    const legacy = createGenerator({ ...config, rootEngine: "legacy-weighted" }).generateWord({ ...mono, seed: 67 });
-    expect(legacy.syllables[0]?.coda.map((p) => p.sound)).not.toEqual(["n", "s"]);
   });
 
   it("rejects /str/ when onset /st/ is hard-banned (seed 21)", () => {

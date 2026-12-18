@@ -54,10 +54,11 @@ describe("sound-first root letter-length acceptance", () => {
     expect(selection.status).toBe("fallback");
   });
 
-  it.each([["joint-rime-onset", 3], ["legacy-weighted", 3]] as const)(
-    "preserves the letter-length warmup for %s", (rootEngine, seed) => {
+  it.each([["joint-rime-onset", 70, 7], ["legacy-weighted", 3, 3]] as const)(
+    "preserves the letter-length warmup for %s at seed %i (%i letters)", (rootEngine, seed, letters) => {
       const other = createGenerator({ ...englishConfig, rootEngine });
       const selection = other.generateWord({ ...monosyllable, seed }).trace?.selection;
+      expect(selection?.proposedLengths).toContainEqual(expect.objectContaining({ letters }));
       expect(selection?.rejectionReasons.warmup).toBeGreaterThan(0);
       expect(selection?.attemptsExecuted).toBeGreaterThan(1);
     },
