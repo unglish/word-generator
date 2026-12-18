@@ -1,9 +1,11 @@
 import { MorphologyConfig, Affix } from "../../config/language.js";
+import { optionalSetting } from "../../config/optional-setting.js";
 import { MorphologyTemplate, type Syllable } from "../../types.js";
 import getWeightedOption from "../../utils/getWeightedOption.js";
 import type { RNG } from "../../utils/random.js";
-import type { HostRedrawTrace } from "../trace.js";
+import type { HostRedrawTrace, InflectionTrace } from "../trace.js";
 import { matchesAffixHost } from "./attach.js";
+import { chooseInflection, isFittedInflection } from "./inflections.js";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -13,6 +15,8 @@ export interface MorphologyPlan {
   template: MorphologyTemplate;
   prefix?: Affix;
   suffix?: Affix;
+  /** Fixed across attempts, consumed only by the optional fitted choice. */
+  inflectionRoll?: number;
 }
 
 export type NonBareMorphologyPlan = MorphologyPlan & {
@@ -36,6 +40,7 @@ export interface ResolvedMorphologyPlan {
   /** Legacy field: baseline affix syllables of the resolved affixes. */
   syllableReduction: number;
   hostRedraws: HostRedrawTrace[];
+  inflection?: InflectionTrace;
 }
 
 interface ResolvedAffixChoice {
@@ -49,6 +54,15 @@ interface ResolvedAffixChoice {
 
 function pickAffix(affixes: Affix[], rand: RNG): Affix {
   return getWeightedOption(affixes.map(affix => [affix, affix.frequency]), rand);
+}
+
+function planSuffix(config: MorphologyConfig, rand: RNG) {
+  const suffix = pickAffix(config.suffixes, rand);
+  const model = optionalSetting(config, "fittedInflections");
+  if (model && isFittedInflection(model, suffix)) {
+    return { suffix, inflectionRoll: rand() };
+  }
+  return { suffix };
 }
 
 function pickTemplate(
@@ -146,17 +160,17 @@ export function planMorphology(
     };
   }
   if (template === "suffixed") {
-    const suffix = pickAffix(config.suffixes, rand);
+    const planned = planSuffix(config, rand);
     return {
-      plan: { template, suffix },
-      syllableReduction: 0 + suffix.syllableCount,
+      plan: { template, ...planned },
+      syllableReduction: 0 + planned.suffix.syllableCount,
     };
   }
   const prefix = pickAffix(config.prefixes, rand);
-  const suffix = pickAffix(config.suffixes, rand);
+  const planned = planSuffix(config, rand);
   return {
-    plan: { template, prefix, suffix },
-    syllableReduction: 0 + prefix.syllableCount + suffix.syllableCount,
+    plan: { template, prefix, ...planned },
+    syllableReduction: 0 + prefix.syllableCount + planned.suffix.syllableCount,
   };
 }
 
@@ -164,8 +178,8 @@ export function planMorphology(
  * Check a word plan's affixes against the generated root: the prefix against
  * the root's first syllable, the suffix against its last. An affix whose
  * `hostCondition` the root fails is redrawn from its pool among the affixes
- * the root does meet. A plan whose affixes all fit comes back unchanged and
- * draws nothing.
+ * the root does meet. Only an originally compatible suffix participates in
+ * fitted selection. Host redraws retain their existing distribution.
  */
 export function resolvePlanForRoot(
   config: MorphologyConfig,
@@ -182,15 +196,20 @@ export function resolvePlanForRoot(
   const hostRedraws = [prefix?.redraw, suffix?.redraw].filter(
     (redraw): redraw is HostRedrawTrace => redraw !== undefined,
   );
+  const fitted = plan.inflectionRoll !== undefined && suffix && !suffix.redraw && config.fittedInflections
+    ? chooseInflection(config.fittedInflections, config.suffixes, suffix.affix, syllables, plan.inflectionRoll)
+    : undefined;
+  const activeSuffix = fitted?.affix ?? suffix?.affix;
   const syllableReduction =
-    0 + (prefix?.affix.syllableCount ?? 0) + (suffix?.affix.syllableCount ?? 0);
-  if (hostRedraws.length === 0) return { plan, syllableReduction, hostRedraws };
+    0 + (prefix?.affix.syllableCount ?? 0) + (activeSuffix?.syllableCount ?? 0);
+  if (!hostRedraws.length && !fitted) return { plan, syllableReduction, hostRedraws };
   const nextPlan: NonBareMorphologyPlan = { template: plan.template };
   if (prefix) nextPlan.prefix = prefix.affix;
-  if (suffix) nextPlan.suffix = suffix.affix;
+  if (activeSuffix) nextPlan.suffix = activeSuffix;
   return {
     plan: nextPlan,
     syllableReduction,
     hostRedraws,
+    ...(fitted && { inflection: fitted.trace }),
   };
 }

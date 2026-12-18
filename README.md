@@ -60,6 +60,10 @@ The three experimental engine IDs from the comparison can be replayed at the [fi
 By default generation includes morphology when the active config enables it.
 Pass `{ morphology: false }` for bare root forms.
 
+To choose among suffixes using the root’s stress and sounds, pass a
+[custom inflection table](./docs/fitted-inflections.md) in the morphology config.
+The default English config keeps the existing suffix weights.
+
 `syllableCount` requests an exact **root** count from 1–7. Affixes add to that count: a one-syllable root plus `-ing` has two syllables;
 `un-` plus a one-syllable root plus `-ness` has three. There is no final-word
 syllable ceiling. With automatic length, the configured phoneme, syllable, and

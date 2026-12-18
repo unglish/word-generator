@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import { createGenerator, englishConfig, generateWord, type FittedInflections } from "../../src/index.js";
+import { chooseInflection, targetProbability } from "../../src/core/morphology/inflections.js";
+import { expectSameWordsAndDraws } from "../../src/test-support/expect-same-draws.js";
+
+const fittedInflections: FittedInflections = {
+  targets: ["ed", "ing"], alternative: "s", separateStress: true,
+  counts: { "final U v": [1, 128], "final U d": [1, 32] }, oddsByFinal: {},
+};
+const morphology = englishConfig.morphology!;
+const prototype = createGenerator({ ...englishConfig, morphology: { ...morphology, fittedInflections } });
+
+describe("fitted inflections (#658)", () => {
+  it("redirects a compatible planned suffix before allomorph selection with the same word key", () => {
+    const options = { seed: 86, trace: true };
+    const control = generateWord(options);
+    const [word] = expectSameWordsAndDraws(() => prototype.generateWord(options),
+      () => prototype.generateWord({ seed: options.seed }), "custom inflection counts");
+    expect(control.written.clean).toBe("eccatived");
+    expect(control.trace!.morphology!.inflection).toBeUndefined();
+    expect(word.written.clean).toBe("eccatives");
+    expect(word.trace!.random!.key).toBe(control.trace!.random!.key);
+    expect(word.lexical!.root).toEqual(control.lexical!.root);
+    expect(word.trace!.morphology!.inflection).toMatchObject({
+      planned: "ed", selected: "s", contexts: ["final U v"],
+    });
+    expect(word.trace!.morphology!.realization!.suffix!.resolved.phonemes).toEqual(["z"]);
+  });
+
+  it("shrinks rare contexts, ignoring missing rows and unobserved contexts", () => {
+    const model = { ...fittedInflections, counts: { broad: [32, 0], narrow: [0, 8] }, oddsByFinal: {} };
+    expect(targetProbability(model, 0.5, ["broad", "absent", "narrow"])).toBeCloseTo(0.6);
+    expect(targetProbability(fittedInflections, 0.4, ["unseen"])).toBe(0.4);
+  });
+
+  it("uses the rime multiplier in place of the final sound and falls back for missing rimes", () => {
+    const model = {
+      ...fittedInflections, counts: { "final U l": [12, 12], "rime U ə l": [20, 20] },
+      oddsByFinal: { "final U l": 3 }, oddsByRime: { "rime U ə l": 0.25 },
+    };
+    expect(targetProbability(model, 0.5, ["final U l", "rime U ə l"])).toBeCloseTo(0.2);
+    expect(targetProbability(model, 0.5, ["final U l", "rime U ɪ l"])).toBeCloseTo(0.75);
+    expect(targetProbability({ ...model, oddsByRime: undefined }, 0.5, ["final U l", "rime U ə l"])).toBeCloseTo(0.75);
+  });
+
+  it("moves only excess mass and preserves relative target weights without a transfer", () => {
+    const root = generateWord({ seed: 2, morphology: false, syllableCount: 1 }).lexical!.root;
+    const pool = ["ed", "ing", "s"].map((name, i) => ({
+      ...morphology.suffixes.find(suffix => suffix.written === name)!, frequency: [1, 3, 4][i],
+    }));
+    const model = { targets: ["ed", "ing"], alternative: "s", counts: { "length 1": [32, 0] }, oddsByFinal: {} };
+    const select = (roll: number) => chooseInflection(model, pool, pool[2], root, roll)!;
+    expect(select(0).trace).toMatchObject({ prior: 0.5, fitted: 0.75, switchProbability: 0.5 });
+    expect([0.01, 0.13, 0.49, 0.5].map(roll => select(roll).affix.written)).toEqual(["ed", "ing", "ing", "s"]);
+    expect(chooseInflection(model, pool, pool[0], root, 0)!.affix).toBe(pool[0]);
+    pool[0].hostCondition = [{ stress: ["unstressed"] }];
+    expect(chooseInflection(model, pool, pool[2], root, 0)).toBeUndefined();
+  });
+
+  it("uses the same target proportions on both sides of the group switch", () => {
+    const root = generateWord({ seed: 4758 }).lexical!.root;
+    const pool = ["ed", "ing", "s"].map((name, i) => ({
+      ...morphology.suffixes.find(suffix => suffix.written === name)!, frequency: [1, 1, 2][i],
+    }));
+    const move = { from: "ed", to: "ing", probability: 0.25 };
+    const model = {
+      targets: ["ed", "ing"], alternative: "s", separateStress: true,
+      counts: { "final P n": [16, 16] }, transferByFinal: { "final P n": move },
+    };
+    const pick = (odds: number, i: number, roll: number) => chooseInflection(
+      { ...model, oddsByFinal: { "final P n": odds } }, pool, pool[i], root, roll,
+    )!;
+    // At 3:1 odds, half the -s plans enter the target group. Of those,
+    // 3/8 become -ed, just as for the plans that were already targets.
+    expect([0.18, 0.19, 0.5].map(roll => pick(3, 2, roll).affix.written)).toEqual(["ed", "ing", "s"]);
+    expect(pick(3, 0, 0.2).affix.written).toBe("ing");
+    expect(pick(3, 0, 0.25).affix.written).toBe("ed");
+    // At 1:3, the first half of the roll goes to -s before any transfer.
+    expect([0.49, 0.5, 0.625].map(roll => pick(1 / 3, 0, roll).affix.written)).toEqual(["s", "ing", "ed"]);
+    expect(pick(1 / 3, 0, 0.5).trace).toMatchObject({
+      fitted: 0.25, switchProbability: 0.625, transfer: { ...move, context: "final P n", groupSwitch: 0.5 },
+    });
+    expect(pick(1 / 3, 1, 0.5).affix.written).toBe("ing");
+  });
+
+  it("still looks up primary stress under S in a table without separateStress", () => {
+    const root = generateWord({ seed: 4758 }).lexical!.root;
+    expect(root.at(-1)!.stress).toBe("ˈ");
+    const old = { targets: ["ed", "ing"], alternative: "s", counts: { "rime S əʊ n": [7, 6] }, oddsByFinal: {} };
+    const planned = morphology.suffixes.find(suffix => suffix.written === "s")!;
+    expect(chooseInflection(old, morphology.suffixes, planned, root, 0.5)!.trace.contexts).toEqual(["rime S əʊ n"]);
+  });
+
+  it("keeps bare output and stage draws unchanged", () => {
+    const options = { seed: 2, morphology: false, trace: true };
+    expectSameWordsAndDraws(() => prototype.generateWord(options), () => generateWord(options), "bare");
+  });
+
+  it("rejects ambiguous groups, forbidden targets and malformed counts", () => {
+    const build = (patch: Partial<FittedInflections>) => createGenerator({ ...englishConfig,
+      morphology: { ...morphology, fittedInflections: { ...fittedInflections, ...patch } } });
+    expect(() => build({ alternative: "ed" })).toThrow(/disjoint/);
+    expect(() => build({ targets: ["missing"] })).toThrow(/inflection/);
+    expect(() => build({ targets: ["ity"] })).toThrow(/stress-neutral/);
+    expect(() => build({ counts: { bad: [-1, 3] } })).toThrow(/counts/);
+    expect(() => build({ oddsByRime: { "final U l": 2 } })).toThrow(/fittedInflections/);
+    expect(() => build({ oddsByRime: { "rime U ə l": Infinity } })).toThrow(/fittedInflections/);
+    expect(() => build({ oddsBySyllable: { "rime U ə n": 2 } })).toThrow(/fittedInflections/);
+    expect(() => build({ oddsBySyllable: { "syllable U ʃ ə n": 0 } })).toThrow(/fittedInflections/);
+    expect(() => build({ oddsByFinal: { "final U s": 0 } })).toThrow(/fittedInflections/);
+    const move = { from: "ing", to: "ed", probability: 0.1 };
+    expect(() => build({ transferByFinal: { "final U d": { ...move, to: "s" } } })).toThrow(/transfer/);
+    expect(() => build({ transferByFinal: { "final U d": { ...move, to: "ing" } } })).toThrow(/transfer/);
+    expect(() => build({ transferByFinal: { "final U d": { ...move, probability: 1 } } })).toThrow(/transfer/);
+    expect(() => build({ transferByFinal: { "rime U ə n": move } })).toThrow(/transfer/);
+  });
+});
