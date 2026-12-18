@@ -25,6 +25,17 @@
 
 ### Changed
 
+- English now accepts unaffixed two-syllable spellings as short as *any*
+  and *into* during normal selection. Five-letter spellings become eligible
+  on the second or third try. The fractional part of a `bare` schedule
+  entry gives the chance of waiting one extra try. This changes some seeded
+  outputs.
+- English can now produce standalone *a* /eɪ/ and *i* /aɪ/. The default
+  generator keeps short, unaffixed monosyllables earlier in the retry
+  sequence (#619). Some seeds now return different words. Custom configs
+  that narrow the English letter bands may need to adjust the
+  [bare schedule](./README.md#root-letter-length-acceptance).
+
 - The default root engine, `joint-rime-onset`, draws a root's fitted stress
   pattern from its shape plan before any of its sounds, then draws each vowel
   with its weight scaled by how often the dictionary gives that vowel the

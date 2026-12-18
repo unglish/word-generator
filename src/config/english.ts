@@ -19,6 +19,7 @@ import {
   englishUnstressedRootNuclei,
 } from "./english-roots.js";
 import { englishDoublingRealizations } from "../elements/graphemes/doubling.js";
+import { oneLetterWords } from "../elements/graphemes/diphthongs.js";
 import { shortVowelsBeforeK } from "../elements/graphemes/stops.js";
 import { FULL_SHORT_NUCLEI } from "../elements/phonemes.js";
 import {
@@ -406,9 +407,15 @@ export const englishConfig: LanguageConfig = {
     maxCodaLength: ENGLISH_MAX_CODA_LENGTH,
     maxNucleusLength: 1,
     letterLengthTargets: LETTER_LENGTH_TARGETS,
-    // Allow 2-letter monosyllables through relaxed acceptance from attempt 5
-    // without changing band penalties or proposal weights (#449 / #85).
-    letterLengthRelaxedAfter: { 1: { 2: 5 } },
+    // Give preferred lengths the first try, except for a licensed standalone
+    // vowel. On disyllables, give longer spellings one extra try some of the time.
+    letterLengthRelaxedAfter: {
+      1: { 2: 5 },
+      bare: {
+        1: { 1: 0, 2: 2, 3: 1 },
+        2: { 3: 3.35, 4: 2.25, 5: 1.35 },
+      },
+    },
   },
 
   generationWeights: englishGenerationWeights,
@@ -838,6 +845,7 @@ export const englishConfig: LanguageConfig = {
   clusterLimits: englishClusterLimits,
 
   writtenFormConstraints: {
+    oneLetterWords,
     policy: "preserve-phones",
     maxConsonantGraphemes: 4,
     consonantGraphemes: [
@@ -1007,6 +1015,9 @@ export const englishConfig: LanguageConfig = {
   clusterWeights: englishClusterWeights,
 };
 
+const legacyConstraints = { ...englishConfig.writtenFormConstraints };
+delete legacyConstraints.oneLetterWords;
+
 /**
  * English as it was before #604 W6: the `legacy` writer with its medial onset
  * doubler and gap spellings. Its output is byte-identical to the default
@@ -1016,11 +1027,16 @@ export const englishConfig: LanguageConfig = {
  */
 export const legacyEnglishConfig: LanguageConfig = {
   ...englishConfig,
+  syllableStructure: {
+    ...englishConfig.syllableStructure,
+    letterLengthTargets: { ...LETTER_LENGTH_TARGETS, 1: [2, 4, 6, 8], 2: [4, 6, 8, 10] },
+    letterLengthRelaxedAfter: { 1: { 2: 5 } },
+  },
   writer: "legacy",
   doubling: { ...englishConfig.doubling!, medialOnset: legacyMedialOnset },
   gapSpellings: legacyGapSpellings,
   writtenFormConstraints: {
-    ...englishConfig.writtenFormConstraints,
+    ...legacyConstraints,
     letterContexts: englishConfig.writtenFormConstraints!.letterContexts!
       .filter((context) => !fittedOnlyLetterContexts.includes(context)),
   },

@@ -35,8 +35,8 @@ function fixedRoot(nuclei: Phoneme[] = [schwa, rhotic, goose], syllables = 2): L
     clusterWeights: undefined,
     codaConstraints: { allowedFinal: ["ŋ"], bannedNucleusCodaCombinations: pairRules },
     gapSpellings: [], morphology: undefined,
-    // The English hard-c rule names short vowels this reduced inventory lacks.
-    writtenFormConstraints: { ...englishConfig.writtenFormConstraints, hardLetters: undefined },
+    // These English spelling rules name vowels this reduced inventory lacks.
+    writtenFormConstraints: { ...englishConfig.writtenFormConstraints, hardLetters: undefined, oneLetterWords: undefined },
     syllableStructure: { maxOnsetLength: 1, maxNucleusLength: 1, maxCodaLength: 1 },
     phonemeLengthWeights: [[target, 1]],
     phonemeToSyllableWeights: { [target]: [[syllables, 1]] },

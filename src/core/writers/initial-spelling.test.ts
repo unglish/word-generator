@@ -12,8 +12,8 @@ function replay(seed: number, index: number, morphology: boolean, trace: boolean
 describe("initial spellings in the English pair trigram writer", () => {
   it.each([
     // Original roots pfaw, phoy, phawing and phoys all passed the relaxed gate once replaced.
-    [20261217, 655, false, "faw", "faw", "fɔ", 3],
-    [20261217, 3769, true, "foy", "foy", "fɔɪ", 3],
+    [20261217, 66395, false, "faw", "faw", "fɔ", 1],
+    [20261217, 24791, true, "foy", "foy", "fɔɪ", 1],
     [3921817393, 7407, true, "fowing", "fow", "ˈfaʊ.ɪŋ", 3],
     [20261221, 4997, true, "foys", "foy", "fɔɪz", 4],
   ] as const)("scores and traces just the selected spelling for %i draw %i", (seed, index, morphology, word, root, ipa, attempt) => {

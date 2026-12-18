@@ -91,7 +91,7 @@ describe("sound-first root letter-length acceptance", () => {
   it("uses a caller's preferred range for early acceptance", () => {
     const customized = createGenerator({
       ...config,
-      syllableStructure: { ...config.syllableStructure, letterLengthTargets: { 1: [2, 5, 6, 8] } },
+      syllableStructure: { ...config.syllableStructure, letterLengthTargets: { 1: [1, 5, 6, 8] } },
     });
     const short = customized.generateWord({ ...monosyllable, seed: 3 }).trace?.selection;
     expect(short?.rejectionReasons.letterLength).toBeGreaterThan(0);

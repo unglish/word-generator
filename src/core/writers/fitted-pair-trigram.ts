@@ -7,7 +7,7 @@
  * pair can start, the join table sets the odds of one pair against two.
  * See `fitted-pair-chain.ts`.
  */
-import { createFittedPairChainWriter, type MisreadPair } from "./fitted-pair-chain.js";
+import { createFittedPairChainWriter, type FittedPairChainConfig, type MisreadPair } from "./fitted-pair-chain.js";
 import type { FittedPairBigramConfig } from "./fitted-pair-bigram.js";
 import type { JoinOdds } from "./fitted-pair-joins.js";
 import type { FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
@@ -27,6 +27,7 @@ export interface FittedPairTrigramConfig extends FittedPairBigramConfig {
    */
   readonly joins?: JoinOdds;
   readonly initialSpellings?: readonly InitialSpelling[];
+  readonly oneLetterWords?: FittedPairChainConfig["oneLetterWords"];
 }
 
 export function createFittedPairTrigramWriter(config: FittedPairTrigramConfig): Writer {

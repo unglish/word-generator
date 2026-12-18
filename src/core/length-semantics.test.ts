@@ -21,7 +21,12 @@ describe("letterLengthRelaxedAfter configuration", () => {
     [{ "01": { 2: 5 } }, /invalid syllable-count key/],
     [{ 1: { "02": 5 } }, /invalid letter-length key/],
     [{ 1: { 2: 20 } }, /attempt index/],
-    [{ 1: { 1: 5 } }, /outside the letter-length band/],
+    [{ 2: { 5: 1.35 } }, /attempt index must be an integer/],
+    [{ 1: { 9: 5 } }, /outside the letter-length band/],
+    [{ bare: { 1: { 9: 0 } } }, /bare.*outside the letter-length band/],
+    [{ bare: { 1: { 3: 20 } } }, /bare.*attempt index/],
+    [{ bare: { 2: { 5: 19.01 } } }, /bare.*attempt index/],
+    [{ bare: { 2: { 5: -0.01 } } }, /bare.*attempt index/],
   ])("rejects an unusable schedule %j", (letterLengthRelaxedAfter, message) => {
     expect(() => generatorWithLengthRules({ letterLengthRelaxedAfter })).toThrow(message);
   });
@@ -42,7 +47,7 @@ describe("letterLengthRelaxedAfter configuration", () => {
 
   it("stops scheduling a length removed from the band after construction", () => {
     const letterLengthTargets: LanguageConfig["syllableStructure"]["letterLengthTargets"] = { 1: [2, 4, 6, 8] };
-    const scheduled = generatorWithLengthRules({ letterLengthTargets });
+    const scheduled = generatorWithLengthRules({ letterLengthTargets, letterLengthRelaxedAfter: delayed });
     const { options } = findScheduledMonosyllable(scheduled);
     letterLengthTargets[1][0] = 3;
 
@@ -52,11 +57,11 @@ describe("letterLengthRelaxedAfter configuration", () => {
 
   it("rescores proposals when the peak moves after construction", () => {
     const letterLengthTargets: LanguageConfig["syllableStructure"]["letterLengthTargets"] = { 1: [2, 4, 6, 8] };
-    const scheduled = generatorWithLengthRules({ letterLengthTargets });
+    const scheduled = generatorWithLengthRules({ letterLengthTargets, letterLengthRelaxedAfter: delayed });
     const { options } = findScheduledMonosyllable(scheduled);
     letterLengthTargets[1][1] = 2;
 
-    const fresh = generatorWithLengthRules({ letterLengthTargets });
+    const fresh = generatorWithLengthRules({ letterLengthTargets, letterLengthRelaxedAfter: delayed });
     const selection = scheduled.generateWord(options).trace!.selection;
     expect(selection).toEqual(fresh.generateWord(options).trace!.selection);
     expect(selection).toMatchObject({ acceptedBy: "exact", selected: { score: { letterPenalty: 0 } } });
@@ -76,7 +81,7 @@ describe("letterLengthRelaxedAfter configuration", () => {
   it("keeps a root already eligible under the global policy", () => {
     const letterLengthTargets: LanguageConfig["syllableStructure"]["letterLengthTargets"] = { 1: [2, 3, 6, 8] };
     const baseline = generatorWithLengthRules({ letterLengthTargets, letterLengthRelaxedAfter: undefined });
-    const scheduled = generatorWithLengthRules({ letterLengthTargets });
+    const scheduled = generatorWithLengthRules({ letterLengthTargets, letterLengthRelaxedAfter: delayed });
     const { word, options } = findExample(word => {
       const selection = word.trace!.selection!;
       return selection.acceptedBy === "relaxed" && selection.selected.letters === 2
@@ -105,11 +110,12 @@ describe("letterLengthRelaxedAfter configuration", () => {
       limit: 2_000,
       options: { syllableCount: 1, morphology: false },
     });
-    expect(generatorWithLengthRules({}).generateWord(options).trace!.selection).toEqual(word.trace!.selection);
+    expect(generatorWithLengthRules({ letterLengthRelaxedAfter: delayed }).generateWord(options).trace!.selection).toEqual(word.trace!.selection);
   });
 });
 
-function findScheduledMonosyllable(generator = generatorWithLengthRules({})) {
+const delayed = { 1: { 2: 5 } };
+function findScheduledMonosyllable(generator = generatorWithLengthRules({ letterLengthRelaxedAfter: delayed })) {
   return findExample(word => word.trace!.selection!.scheduledRelaxedAfter === 5, {
     generator,
     property: "a root whose two-letter spelling requires the schedule",
@@ -173,9 +179,9 @@ describe("English letterLengthRelaxedAfter schedule", () => {
     });
     const selection = word.trace!.selection!;
     expect(selection.criteria).toMatchObject({ warmupAttempts: 3, relaxedLetterPenalty: 0.5 });
-    expect(selection.scheduledRelaxedAfter).toBe(5);
+    expect(selection.scheduledRelaxedAfter).toBe(2);
     expect(selection.selected.score).toMatchObject({ phonemeDistance: 0, letterPenalty: 1 });
-    expect(selection.selectedAttempt).toBeGreaterThanOrEqual(5);
+    expect(selection.selectedAttempt).toBeGreaterThanOrEqual(2);
 
     const baseline = generator.generateWord(options).trace!.selection!;
     expect(baseline.criteria).toEqual(selection.criteria);

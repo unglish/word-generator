@@ -187,7 +187,9 @@ describe("per-stage random streams (#556)", () => {
     const drawsWithoutFiring = createGenerator(alternationConfig(0));
     const noDraws = createGenerator(alternationConfig(undefined));
     let drewMore = 0;
-    for (let seed = 0; seed < 1600; seed++) {
+    // Earlier acceptance of short roots leaves fewer retries that can exercise
+    // an alternation. The first 2,500 seeds include 39 extra-draw examples.
+    for (let seed = 0; seed < 2500; seed++) {
       const options = { seed };
       const drawn = withStageDraws(() => drawsWithoutFiring.generateWord(options));
       const notDrawn = withStageDraws(() => noDraws.generateWord(options));
@@ -196,8 +198,7 @@ describe("per-stage random streams (#556)", () => {
         .toEqual(withoutStage(notDrawn.draws, "post_stress_repair"));
       if (stageCount(drawn.draws, "post_stress_repair") > stageCount(notDrawn.draws, "post_stress_repair")) drewMore++;
     }
-    // Under ST4 stress-keyed tables (~40 of 1600 seeds draw more). With one shared
-    // stream these draws would move every later draw of the word.
+    // With one shared stream these draws would move every later draw of the word.
     expect(drewMore).toBeGreaterThan(25);
   });
 });

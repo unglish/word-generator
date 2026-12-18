@@ -65,7 +65,7 @@ seeds are) keep word keys distinct, not stage streams apart.
 
 | Stage | Index | Draws (today's code) |
 | --- | --- | --- |
-| `set_constraints` | 0 | root phoneme and syllable counts, root edge lengths |
+| `set_constraints` | 0 | root phoneme and syllable counts, root edge lengths, shared draw for the bare letter-length schedule |
 | `plan_morphology` | 0 | affix plan: template and affixes |
 | `engine_word` | 0 | per-word engine draws (stress templates later); each `wordStream()` call starts a fresh stream at this seed so retries see the same draws; legacy draws nothing |
 | `plan_shape` | attempt | per-syllable onset and coda lengths, or consonant counts between vowels in the sound-first experiment |
