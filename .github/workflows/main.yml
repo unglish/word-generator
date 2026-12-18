@@ -58,14 +58,27 @@ jobs:
       - name: Compare generation speed (warn on a >5% median slowdown)
         run: npm run perf:compare -- --base ../perf-base --warn-only
 
-  deploy:
+  # Finish publishing the artifact before the deployment runner looks it up.
+  # An immediate lookup in the upload job can return an empty artifact list.
+  build-pages:
     needs: [checks, review-e2e]
-    # `success()` keeps the implicit "all needs passed" condition; the ref check
-    # turns a dispatch from another branch into a skip rather than an
-    # environment-protection failure.
     if: success() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-deps
+      - run: npm run build
+        env:
+          VITE_REVIEW_SUPABASE_URL: ${{ vars.VITE_REVIEW_SUPABASE_URL }}
+          VITE_REVIEW_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_REVIEW_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_REVIEW_STUDY_ID: ${{ vars.VITE_REVIEW_STUDY_ID }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-demo/
+
+  deploy:
+    needs: build-pages
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
@@ -76,16 +89,6 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-deps
-      - run: npm run build
-        env:
-          VITE_REVIEW_SUPABASE_URL: ${{ vars.VITE_REVIEW_SUPABASE_URL }}
-          VITE_REVIEW_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_REVIEW_SUPABASE_PUBLISHABLE_KEY }}
-          VITE_REVIEW_STUDY_ID: ${{ vars.VITE_REVIEW_STUDY_ID }}
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist-demo/
       - id: deployment
         uses: actions/deploy-pages@v4
