@@ -8,7 +8,7 @@ Both `joint-rime-onset` and `sound-first` read `src/core/engines/data/e2-engine-
 
 The npm tarball includes the experimental module and its English tables. Its deep import and the trace fields `interludePlan` and `derivedBoundaries` are experimental and may change between releases.
 
-In an installed tarball, import `@unglish/word-generator/dist/core/engines/sound-first.js` once, then select `rootEngine: "sound-first"`. English sound-first accepts a phoneme-matching root one letter outside its preferred spelling range from the first try. The root must still fall inside the outer band. [Root letter-length acceptance](../README.md#root-letter-length-acceptance)
+In an installed tarball, import `@unglish/word-generator/dist/core/engines/sound-first.js` once, then select `rootEngine: "sound-first"`. With a written-length band in the config, sound-first accepts a phoneme-matching root one letter outside its preferred spelling range from the first try. The root must still fall inside the outer band. English sets no band. [Root letter-length acceptance](../README.md#root-letter-length-acceptance)
 
 In a source checkout, import the experimental module once to register its factory and English data. Then select it through the public generator.
 

@@ -44,11 +44,11 @@ describe("English fitted inflections (#658)", () => {
 
   it("reduces -ing after /mən/ while retaining exceptions on the same ending", () => {
     const shifted = prototype.generateWord({ seed: 2946, trace: true });
-    const kept = prototype.generateWord({ seed: 1008, trace: true });
+    const kept = prototype.generateWord({ seed: 69, trace: true });
     const decision = shifted.trace!.morphology!.inflection!;
     const exception = kept.trace!.morphology!.inflection!;
     expect(shifted.written.clean).toBe("laimans");
-    expect(kept.written.clean).toBe("ermining");
+    expect(kept.written.clean).toBe("remaning");
     expect(decision).toMatchObject({
       planned: "ing", selected: "s", calibration: { context: "syllable U m ə n" },
     });

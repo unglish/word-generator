@@ -37,18 +37,22 @@ syllables, phonemes, letters, and multiplicity. For an affixed word, the selecte
 root lengths differ from the returned word's lengths. A bare word can gain a
 letter after selection through medial-onset doubling. The audit reconciles its
 final spelling with the selected length using the edits in `trace.baseSpelling`.
+English sets no letter-length band, so an English root is accepted on its
+first attempt that matches the phoneme target, with `acceptedBy: "exact"`,
+or the best attempt is kept as a fallback. The other fields matter for a
+config that sets a band.
+
 When the selected root needed a letter-length schedule to qualify,
 `selection.scheduledRelaxedAfter` records its zero-based opening index.
-For example, bare two- and three-letter English monosyllables open
-together at index 0 (80%) or 1 (20%). The one-letter words *a* and *i*
-can pass at index 0. A two-letter root with a planned affix still opens
-at index 5. For a bare two-syllable word, five letters open at index 1 or 2, four
-at index 2 or 3 and three at index 3 or 4. The trace records the integer
-index chosen for that word. For instance, seeds `4983` and `1670` with
-morphology enabled produce five-letter words at indices 1 and 2 respectively.
-The opening can precede the winning attempt. For
-example, seed `8332572` with morphology enabled produces *also* at index 3
-with `scheduledRelaxedAfter: 2`.
+For example, under the schedule English used before its band was removed
+(`src/test-support/banded-english.ts`), bare two- and three-letter
+monosyllables open together at index 0 (80%) or 1 (20%). A two-letter root
+with a planned affix opens at index 5. For a bare two-syllable word, five
+letters open at index 1 or 2, four at index 2 or 3 and three at index 3 or 4.
+The trace records the integer index chosen for that word. For instance, on
+that config seeds `4983` and `1670` with morphology enabled produce
+five-letter words at indices 1 and 2 respectively. The opening can precede
+the winning attempt.
 See [root letter-length acceptance](../README.md#root-letter-length-acceptance).
 
 The [short-word test](../evaluation/quality/short-word-lengths.test.ts)
@@ -60,9 +64,6 @@ with exactly one vowel token in `phones`, then count letters. Finished
 monosyllables use all 6,846 one-syllable ordinary dictionary spellings,
 including inflections. Using that larger group for bare roots understates
 how often a short spelling should occur before affix attachment.
-The one-try delay on 20% of draws keeps the root phoneme distribution
-within its [existing limits](../TUNING.md#phoneme-guardrail-ratchet).
-It matters because a retry can change the sounds as well as the spelling.
 
 When a [selected vowel replay](stage-random-streams.md#replaying-a-selected-vowel)
 shortens a root, the collector counts the accepted attempt once at its revised
@@ -84,6 +85,9 @@ together account for every executed attempt. The morphology template is availabl
 is not an actually affixed word even when `summary.morphologyApplied` is true.
 
 ## Letter-length selection and stress
+
+This section applies to configs that set a letter-length band. English no
+longer does.
 
 The letter penalty scores the written root, and spelling depends on stress. So
 the length check also chooses between stress patterns. The returned words'

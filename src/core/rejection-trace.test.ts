@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig, generateWord, generateWords } from "../index.js";
+import { createGenerator, englishConfig, generateWord } from "../index.js";
+import { bandedEnglishConfig, bandedGenerator, generateWords as generateBandedWords } from "../test-support/banded-english.js";
 import type { Word } from "../types.js";
 import { scoreGenerationAttempt } from "./length-semantics.js";
 import { findExample } from "../test-support/find-example.js";
@@ -35,7 +36,8 @@ describe("complete rejection accounting", () => {
       const selection = word.trace!.selection!;
       return selection.acceptedBy === "relaxed" && selection.scheduledRelaxedAfter === undefined;
     }, {
-      property: "a global relaxed acceptance", limit: 200, options: { morphology: false },
+      // English no longer chooses roots by written length; this runs on the band it used.
+      property: "a global relaxed acceptance", limit: 200, generator: bandedGenerator, options: { morphology: false },
     });
     const selection = word.trace!.selection!;
     const lastAttempt = selection.attemptsExecuted - 1;
@@ -70,7 +72,8 @@ describe("complete rejection accounting", () => {
   });
 
   it("keeps totals and root proposal multiplicities coherent across morphological strata", () => {
-    const words = generateWords(2_000, { seed: 192837, morphology: true, trace: true });
+    // The band it used gives English roots all three outcomes.
+    const words = generateBandedWords(2_000, { seed: 192837, morphology: true, trace: true });
     const outcomes = new Set<string>();
     const morphologies = new Set<string>();
     let sawPruned = false;
@@ -95,7 +98,7 @@ describe("complete rejection accounting", () => {
       expect(selection.rejectedAttempts).toBe(selection.attemptsExecuted - (selection.status === "accepted" ? 1 : 0));
       expect(Object.values(selection.rejectionReasons).reduce((sum, value) => sum + value, 0)).toBeGreaterThanOrEqual(selection.rejectedAttempts);
       const { selected } = selection;
-      expect(selected.score).toEqual(scoreGenerationAttempt(selected.phonemes, trace.targetPhonemeCount!, selected.letters, selected.syllables, englishConfig.syllableStructure.letterLengthTargets));
+      expect(selected.score).toEqual(scoreGenerationAttempt(selected.phonemes, trace.targetPhonemeCount!, selected.letters, selected.syllables, bandedEnglishConfig.syllableStructure.letterLengthTargets));
       // Selection scores the root; only words without attached affixes share its lengths.
       if (!trace.morphology || trace.morphology.template === "bare") {
         const addedLetters = trace.baseSpelling?.edits
@@ -108,7 +111,7 @@ describe("complete rejection accounting", () => {
         });
         expect(scoreGenerationAttempt(
           selected.phonemes, trace.targetPhonemeCount!, word.written.clean.length,
-          selected.syllables, englishConfig.syllableStructure.letterLengthTargets,
+          selected.syllables, bandedEnglishConfig.syllableStructure.letterLengthTargets,
         )).toEqual(selected.score);
       }
     }

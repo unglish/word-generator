@@ -24,7 +24,8 @@ copy: `evaluation/corpus/fit-assumption.ts`.
    `/ɜ/` identity stays a separate question.
 4. **Keep the declared `AH` convention** (`AH0`→ə, `AH1/2`→ʌ).
 5. **Keep the shipping letter-length filter.** Paired filter-on / filter-off
-   runs measure its effect; they do not remove it.
+   runs measure its effect; they do not remove it. (English dropped the
+   filter later; see [root letter-length acceptance](../README.md#root-letter-length-acceptance).)
 
 Evidence tags: `archive/issue-555-x5b`, `archive/issue-555-x5b-letter-filter-v2`,
 and the E2 measurement packet at **`archive/pr-574`** (see
@@ -97,7 +98,8 @@ No method is promoted into the generator here.
 
 ## Letter-length filter
 
-The shipping band stays on. The letter-filter CLI regenerates the five
+At the time of this work the shipping band stayed on; English has since
+dropped it. The letter-filter CLI regenerates the five
 `lexicon-bare` development seeds with and without `letterLengthTargets`, and
 reports total-variation distance on the vowel-neighbor tables against CMU and
 between arms. Full-packet figures live in `archive/pr-574`, not on `main`.

@@ -130,9 +130,10 @@ with no orthography trace as an invariant violation, and
 owes both, until the pipeline derives the orthography trace from the returned
 `BaseSpelling`.
 
-The same seed does not give two writers the same sounds. Attempts are scored
-on written length, so a different writer selects a different root for part of
-the seeds. A paired comparison of writers has to hold the roots fixed.
+Under a config that scores attempts on written length, the same seed does
+not give two writers the same sounds: a different writer selects a different
+root for part of the seeds. A paired comparison of writers under such a
+config has to hold the roots fixed. English sets no such score.
 
 ## Open question: a table-driven writer
 

@@ -187,9 +187,9 @@ describe("per-stage random streams (#556)", () => {
     const drawsWithoutFiring = createGenerator(alternationConfig(0));
     const noDraws = createGenerator(alternationConfig(undefined));
     let drewMore = 0;
-    // Earlier acceptance of short roots leaves fewer retries that can exercise
-    // an alternation. The first 2,500 seeds include 39 extra-draw examples.
-    for (let seed = 0; seed < 2500; seed++) {
+    // English roots need few retries without a written-length band, and retries
+    // exercise the alternation. The first 4,000 seeds include 51 extra-draw examples.
+    for (let seed = 0; seed < 4000; seed++) {
       const options = { seed };
       const drawn = withStageDraws(() => drawsWithoutFiring.generateWord(options));
       const notDrawn = withStageDraws(() => noDraws.generateWord(options));

@@ -509,6 +509,25 @@ The same first eight streams (`--seeds` 42, 2315973202, 336979066, 2652952226, 6
 
 #652 to #654 fit final-syllable onsets and codas to planned stress. #657 and #664 let short bare roots pass the letter-length band on earlier tries. Only the total-variation limit failed, so only it changes. The run proposes tighter values for the other root limits; they are left as they are.
 
+### English without the letter-length band (2026-12-19)
+
+`roots.maxTotalVariationPct` 2.65 → 3.00, `roots.maxAbsoluteGapPct` 0.671 → 0.717 and `fullCmu.maxFinishedMeanSyllableGap` 0.0086 → 0.0159. English stopped choosing roots by written length, so about a fifth of words change sounds. Thirty 200,000-word streams per stage (`npm run calibrate:phonemes -- --stage roots --count 30` and `--stage fullCmu --count 30`, with `--generator-root` for main c0fe43b9):
+
+| Stage | Metric | Main mean (max) | Band off mean (max) | Band off SD |
+|---|---|---:|---:|---:|
+| roots | Total variation (pp) | 2.480 (2.535) | 2.759 (2.882) | 0.03733 |
+| roots | Worst absolute gap (pp) | 0.519 (0.575), /s/ on every stream | 0.649 (0.675), /i:/ on every stream | 0.01382 |
+| roots | Worst over-representation (×) | 1.283 | 1.239 | 0.01159 |
+| roots | Worst under-representation (×) | 0.512 | 0.521 | 0.00777 |
+| fullCmu | Total variation (pp) | 7.886 (7.967) | 7.694 (7.745) | 0.03799 |
+| fullCmu | Worst absolute gap (pp) | 1.321 | 1.268 | 0.01823 |
+| fullCmu | Finished syllable TV (pp) | 0.266 (0.470) | 0.312 (0.549) | 0.09791 |
+| fullCmu | Finished mean syllable gap | 0.00281 (0.00813) | 0.00441 (0.00952) | 0.00212 |
+
+The root cost is two vowels. /i:/ rises from 3.47% to 3.70% of root sounds against the reference's 3.05%, and /ɜ/ falls from 2.68% to 2.51% against 2.99%. The band had been hiding part of these engine gaps. The reference counts each root once per dictionary word built on it. Counting each audited root once instead (`archive/pr-568` `mapped-roots.jsonl`, pooled to the generator's syllable mix), band off is closer: 3.60% against 3.74%. Letter lengths move much closer to the dictionary: bare two-syllable roots fall from 17.7% to 4.2% total variation against audited stems. Finished words move closer on total variation and both representation extremes.
+
+The new limits are the `k = 3` values from the band-off runs. Main's own finished-syllable mean gap peaked at 0.00813 against its 0.0086 limit. Other limits are unchanged; all extrema of the band-off runs are inside them.
+
 ### Legacy threshold changes before the stage split
 
 2026-11-13: minRepresentation and maxAbsoluteGapPct loosened after forbidOpenCheckedFinal removed open-final /ɪ ɛ æ ʌ ʊ/ (issue #398); /ɪ/ under-rep and abs gap moved while TV/over-rep stayed within prior limits (5-seed recalibration).

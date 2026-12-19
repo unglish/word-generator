@@ -90,6 +90,18 @@ function standaloneDraw({ roll, weights }: FittedDraw, { letter, share }: Standa
   return { letters: choices[i][0], draw: { weights: choices, roll } };
 }
 
+/** Use the same spelling roll over the longer spellings alone, for a one-vowel word no rule licenses as one letter.
+ * Undefined when the sound has no longer spelling. */
+function longerDraw({ roll, weights }: FittedDraw) {
+  const longer = weights.filter(([form]) => form.length > 1);
+  const mass = longer.reduce((sum, [, weight]) => sum + weight, 0);
+  if (!mass) return undefined;
+  const choices = longer.map(([form, weight]): [string, number] => [form, weight / mass]);
+  let i = 0;
+  for (let bound = choices[0][1]; roll >= bound && i < choices.length - 1;) bound += choices[++i][1];
+  return { letters: choices[i][0], draw: { weights: choices, roll } };
+}
+
 /**
  * What follows one history: each follower's count, T(h) and c(h) + T(h).
  * `followers` and `followerCounts` hold the same counts as flat arrays, so a
@@ -378,8 +390,8 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
       const spelling = startFittedSpelling(syllables, trace);
       const { phones } = spelling;
       const n = phones.length;
-      const standalone = n === 1 && phones[0].segment === "nucleus" && !attachment && !following
-        ? config.oneLetterWords?.get(phones[0].soundAtSpelling) : undefined;
+      const wholeVowel = n === 1 && phones[0].segment === "nucleus" && !attachment && !following;
+      const standalone = wholeVowel ? config.oneLetterWords?.get(phones[0].soundAtSpelling) : undefined;
       // The last sound is keyed with its syllable's stress and the end, as the tables were fitted. A two-sound
       // pair that ends the root is looked up under that key alone.
       const stressed = n > 0 && !!syllables[phones[n - 1].syllableIndex].stress;
@@ -562,7 +574,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
       const rolls: number[] = [];
       const drawPath = (limitInitial: boolean) => {
         const pairs: number[] = [];
-        const draws: FittedDraw[] | undefined = trace || standalone ? [] : undefined;
+        const draws: FittedDraw[] | undefined = trace || wholeVowel ? [] : undefined;
         let length = 0;
         let slot = 0;
         let state = 0;
@@ -620,6 +632,12 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
       if (standalone && acceptsLength?.(1)) {
         const choice = standaloneDraw(path.draws![0], standalone);
         spelling.append(phones[0], choice.letters, choice.draw);
+        return spelling.finish();
+      }
+      // A single letter for any other one-vowel word is a fragment learned from longer words (y, e).
+      const longer = wholeVowel && !standalone ? longerDraw(path.draws![0]) : undefined;
+      if (longer) {
+        spelling.append(phones[0], longer.letters, longer.draw);
         return spelling.finish();
       }
       const first = path.pairs[0];

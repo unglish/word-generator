@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig, type LanguageConfig } from "../index.js";
+import { createGenerator, type LanguageConfig } from "../index.js";
+import { bandedEnglishConfig, bandedGenerator } from "../test-support/banded-english.js";
 import { findExample } from "../test-support/find-example.js";
 import {
   assessAttempt,
@@ -9,10 +10,11 @@ import {
   type AcceptanceCriteria,
 } from "./length-semantics.js";
 
+// English no longer chooses roots by written length; these run on the band it used.
 function generatorWithLengthRules(rules: Partial<LanguageConfig["syllableStructure"]>) {
   return createGenerator({
-    ...englishConfig,
-    syllableStructure: { ...englishConfig.syllableStructure, ...rules },
+    ...bandedEnglishConfig,
+    syllableStructure: { ...bandedEnglishConfig.syllableStructure, ...rules },
   });
 }
 
@@ -162,17 +164,15 @@ describe("letterLengthRelaxedAfter acceptance", () => {
   });
 });
 
-describe("English letterLengthRelaxedAfter schedule", () => {
+describe("English's former letterLengthRelaxedAfter schedule", () => {
   it("accepts a traced two-letter root earlier with the schedule than without it", () => {
-    const generator = createGenerator({
-      ...englishConfig,
-      syllableStructure: { ...englishConfig.syllableStructure, letterLengthRelaxedAfter: undefined },
-    });
+    const generator = generatorWithLengthRules({ letterLengthRelaxedAfter: undefined });
     const { word, options } = findExample(word => {
       const selection = word.trace?.selection;
       return selection?.acceptedBy === "relaxed" && selection.selected.letters === 2
         && selection.attemptsExecuted < selection.criteria.maxAttempts;
     }, {
+      generator: bandedGenerator,
       property: "a two-letter root accepted before the retry limit",
       limit: 2_000,
       options: { syllableCount: 1, morphology: false },
