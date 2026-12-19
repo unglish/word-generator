@@ -1,0 +1,21 @@
+diff --git a/src/config/english.ts b/src/config/english.ts
+index 735dc28a..81295eaa 100644
+--- a/src/config/english.ts
++++ b/src/config/english.ts
+@@ -406,16 +406,6 @@ export const englishConfig: LanguageConfig = {
+     maxOnsetLength: ENGLISH_MAX_ONSET_LENGTH,
+     maxCodaLength: ENGLISH_MAX_CODA_LENGTH,
+     maxNucleusLength: 1,
+-    letterLengthTargets: LETTER_LENGTH_TARGETS,
+-    // Let short bare monosyllables win immediately on four draws in five.
+-    // With an affix planned, a two-letter root still waits until the sixth try.
+-    letterLengthRelaxedAfter: {
+-      1: { 2: 5 },
+-      bare: {
+-        1: { 1: 0, 2: 0.2, 3: 0.2 },
+-        2: { 3: 3.35, 4: 2.25, 5: 1.35 },
+-      },
+-    },
+   },
+ 
+   generationWeights: englishGenerationWeights,
