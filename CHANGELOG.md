@@ -23,6 +23,19 @@
   more syllables record `fittedStress` instead of `stressWeight`. See
   [fitted stress](./docs/fitted-stress.md).
 
+- English no longer chooses roots by written length.
+  `englishConfig.syllableStructure` has no `letterLengthTargets` or
+  `letterLengthRelaxedAfter`, so a root is accepted on its first attempt that
+  matches the planned sound count. Bare root lengths are closer to the
+  dictionary's at one to three syllables, and generation is faster. About a
+  fifth of seeds give a different word. A config that spreads
+  `englishConfig.syllableStructure` and sets only `letterLengthRelaxedAfter`
+  now fails validation; set `letterLengthTargets` too. The
+  [README](./README.md#root-letter-length-acceptance) lists the targets
+  English used. The fitted writers no longer write an unlicensed
+  one-letter whole word such as *y*; see
+  [one-letter words](./docs/fitted-writer.md#one-letter-words).
+
 ### Changed
 
 - English now accepts unaffixed two-syllable spellings as short as *any*

@@ -274,12 +274,30 @@ described in [quality baselines](./docs/quality-baselines.md).
 
 ### Root letter-length acceptance
 
+English chooses roots by their sounds alone. Each attempt is accepted when it
+matches the planned sound count, and the writer then spells it. Earlier
+versions also scored each attempt by its written length and retried until a
+spelling fell inside a preferred letter range. That band kept short words
+rare, pushed two-syllable roots toward six and seven letters, and changed the
+sounds of about one word in five. Without it, bare root lengths are closer to
+the dictionary's at one to three syllables.
+
+A custom config can still set a band. `syllableStructure.letterLengthTargets`
+gives each syllable count a preferred letter range and an outer range, and
 `syllableStructure.letterLengthRelaxedAfter` optionally maps a root syllable
 count and spelling length to the zero-based attempt index that opens relaxed
 acceptance. The root must match the phoneme target and be inside its outer
-letter-length band. English uses the following schedule.
+letter-length band. Each target is `[min, peakMin, peakMax, max]`. English
+used these targets and this schedule.
 
 ```ts
+const letterLengthTargets = {
+  1: [1, 4, 6, 8],
+  2: [3, 6, 8, 10],
+  3: [5, 7, 10, 13],
+  4: [7, 8, 12, 15],
+  5: [9, 10, 13, 16],
+};
 const letterLengthRelaxedAfter = {
   1: { 2: 5 },
   bare: {
@@ -289,21 +307,6 @@ const letterLengthRelaxedAfter = {
 };
 ```
 
-The default generator can keep a short spelling such as *at* or *sun* on
-the first try for 80% of one-syllable words without affixes. The writer
-can also choose a shorter [initial spelling](./docs/fitted-writer.md#initial-spellings)
-on that try.
-Two-syllable words still give longer spellings the first try.
-
-| Bare word | Letters | First eligible try |
-| --- | --- | --- |
-| One syllable | 4–6, *a* or *i* | First |
-| One syllable | 2 or 3 | First (80%) or second (20%) |
-| Two syllables | 6–8 | First |
-| Two syllables | 5 | Second (65%) or third (35%) |
-| Two syllables | 4 | Third (75%) or fourth (25%) |
-| Two syllables | 3 | Fourth (65%) or fifth (35%) |
-
 Only `bare` entries can have a fractional part. It gives the chance of
 waiting one extra try. For example, `5: 1.35` opens five-letter spellings
 on the second try for 65% of bare two-syllable words and on the third
@@ -312,27 +315,23 @@ and spelling checks use the same values. The trace records the resulting
 integer index when the schedule admits a spelling.
 
 The global rule admits spellings one letter above the preferred range on
-the fourth try. The [standalone vowel rules](./docs/fitted-writer.md#one-letter-words)
-license lowercase *a* /eɪ/ and *i* /aɪ/. With affixes, a two-letter
-monosyllabic root still waits until the sixth try. A five-letter root with
-two syllables waits until the fourth try, and shorter two-syllable roots
-can only win as fallbacks.
+the fourth try. The `bare` entries override individual lengths for
+`joint-rime-onset` with the pair trigram writer and no exact gap spellings.
+They apply whenever the word has no affixes, including bare draws with
+morphology enabled. The schedule adds an acceptance path alongside the
+global rule. Each index must be within the retry budget, and a schedule
+requires `letterLengthTargets`. The generator uses the schedule's own entries
+and checks them against the current band. Fallback ranking still uses the
+band score.
 
-The `bare` entries override individual lengths for `joint-rime-onset` with
-the pair trigram writer and no exact gap spellings. They apply whenever
-the word has no affixes, including bare draws with morphology enabled.
-The schedule adds an acceptance path alongside the global rule. Each index
-must be within the retry budget. The generator uses the schedule's own entries
-and checks them against the current band. When creating a custom generator,
-clear or revise the schedule if you remove the English letter band or move
-scheduled shapes outside it. Fallback ranking still uses the band score.
+With the [opt-in sound-first engine](./docs/e3-engine-bakeoff.md#replaying-the-sound-first-experiment)
+and a band, the chooser can keep a root on the first try when its spelling
+misses the preferred range by one letter and stays inside the outer band. A
+listed length uses its configured opening index.
 
-With the [opt-in sound-first engine](./docs/e3-engine-bakeoff.md#replaying-the-sound-first-experiment),
-the chooser can keep a root on the first try when its spelling misses the
-preferred range by one letter and stays inside the outer band. For example,
-a one-syllable English root such as *rat* can pass at three letters. A listed length uses its configured opening index,
-including the sixth try for two-letter monosyllables. Omit the schedule to
-use only the global acceptance rules.
+Whether or not a band is set, the [standalone vowel rules](./docs/fitted-writer.md#one-letter-words)
+decide which whole words can be one letter. English licenses lowercase *a*
+/eɪ/ and *i* /aɪ/.
 
 ### Root repetition
 

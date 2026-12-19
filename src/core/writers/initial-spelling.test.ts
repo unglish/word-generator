@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, createSeededRng, englishConfig, generateWord } from "../../index.js";
+import { createGenerator, createSeededRng } from "../../index.js";
+import { bandedEnglishConfig as englishConfig, generateWord } from "../../test-support/banded-english.js";
 import { verifyBaseSpellingEvidence } from "../spelling-evidence.js";
 
-// Keep the delayed schedule for witnesses where the length check used to
-// reject the shorter spelling or the entire first attempt.
+// These witnesses come from English's former written-length band (#664), so
+// they run on that band. Keep the delayed schedule for witnesses where the
+// length check used to reject the shorter spelling or the entire first attempt.
 const rules = englishConfig.syllableStructure;
 const delayed = createGenerator({
   ...englishConfig,

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createGenerator, createSeededRng, englishConfig } from "../index.js";
 import "./engines/sound-first.js";
 import { loadSoundFirstTables } from "./engines/sound-first-data.js";
+import { bandedEnglishConfig } from "../test-support/banded-english.js";
 
 const config = { ...englishConfig, rootEngine: "sound-first" };
 const generator = createGenerator(config);
@@ -9,12 +10,16 @@ const generator = createGenerator(config);
 const monosyllable = { syllableCount: 1, morphology: false, trace: true } as const;
 
 describe("sound-first root letter-length acceptance", () => {
+  // English no longer chooses roots by written length; these run on the band it used.
+  const bandedSoundFirst = { ...bandedEnglishConfig, rootEngine: "sound-first" };
+  const banded = createGenerator(bandedSoundFirst);
+
   it.each([
     [1, 3, 3],
     [1, 70, 7],
     [7, 4, 14],
   ] as const)("accepts a root with %i syllables at seed %i on the first proposal", (syllableCount, seed, letters) => {
-    const { trace } = generator.generateWord({ ...monosyllable, syllableCount, seed });
+    const { trace } = banded.generateWord({ ...monosyllable, syllableCount, seed });
     expect(trace?.selection).toMatchObject({
       acceptedBy: "relaxed",
       attemptsExecuted: 1,
@@ -24,7 +29,7 @@ describe("sound-first root letter-length acceptance", () => {
   });
 
   it("passes over a spelling two letters above the preferred range", () => {
-    const selection = generator.generateWord({ ...monosyllable, seed: 284 }).trace!.selection!;
+    const selection = banded.generateWord({ ...monosyllable, seed: 284 }).trace!.selection!;
     expect(selection.proposedLengths).toContainEqual({ syllables: 1, letters: 8, phonemes: 5, count: 1 });
     expect(selection.rejectionReasons.letterLength).toBe(1);
     expect(selection.selected).toMatchObject({ letters: 6, phonemes: 5 });
@@ -34,14 +39,14 @@ describe("sound-first root letter-length acceptance", () => {
   it("passes over a short spelling that misses the target phoneme count", () => {
     // Plan a two-phone coda but license only the shorter /m/ fallback.
     const constrained = createGenerator({
-      ...config,
+      ...bandedSoundFirst,
       phonemeLengthWeights: [[3, 1]],
       phonemeToSyllableWeights: { 3: [[1, 1]] },
-      codaConstraints: { ...config.codaConstraints, bannedCodas: ["n"] },
+      codaConstraints: { ...bandedSoundFirst.codaConstraints, bannedCodas: ["n"] },
       generationWeights: {
-        ...config.generationWeights,
+        ...bandedSoundFirst.generationWeights,
         codaLength: {
-          ...config.generationWeights.codaLength,
+          ...bandedSoundFirst.generationWeights.codaLength,
           rootFinal: { counts: { "n,t": 100, m: 1 }, lengths: { 1: { 3: [[2, 1]] } } },
         },
       },
@@ -56,7 +61,7 @@ describe("sound-first root letter-length acceptance", () => {
 
   it.each([["joint-rime-onset", 70, 7], ["legacy-weighted", 3, 3]] as const)(
     "preserves the letter-length warmup for %s at seed %i (%i letters)", (rootEngine, seed, letters) => {
-      const other = createGenerator({ ...englishConfig, rootEngine });
+      const other = createGenerator({ ...bandedEnglishConfig, rootEngine });
       const selection = other.generateWord({ ...monosyllable, seed }).trace?.selection;
       expect(selection?.proposedLengths).toContainEqual(expect.objectContaining({ letters }));
       expect(selection?.rejectionReasons.warmup).toBeGreaterThan(0);
@@ -65,7 +70,7 @@ describe("sound-first root letter-length acceptance", () => {
   );
 
   it("still opens the two-letter monosyllable exception on the sixth proposal", () => {
-    const selection = generator.generateWord({ ...monosyllable, seed: 530 }).trace?.selection;
+    const selection = banded.generateWord({ ...monosyllable, seed: 530 }).trace?.selection;
     expect(selection).toMatchObject({
       acceptedBy: "relaxed",
       attemptsExecuted: 6,
@@ -80,8 +85,8 @@ describe("sound-first root letter-length acceptance", () => {
   ] as const)(
     "passes over the first three-letter root when the caller %s", (_, letterLengthRelaxedAfter, opening) => {
       const customized = createGenerator({
-        ...config,
-        syllableStructure: { ...config.syllableStructure, letterLengthRelaxedAfter },
+        ...bandedSoundFirst,
+        syllableStructure: { ...bandedSoundFirst.syllableStructure, letterLengthRelaxedAfter },
       });
       const selection = customized.generateWord({ ...monosyllable, seed: 18 }).trace?.selection;
       expect(selection?.attemptsExecuted).toBeGreaterThan(1);
@@ -91,8 +96,8 @@ describe("sound-first root letter-length acceptance", () => {
 
   it("uses a caller's preferred range for early acceptance", () => {
     const customized = createGenerator({
-      ...config,
-      syllableStructure: { ...config.syllableStructure, letterLengthTargets: { 1: [1, 5, 6, 8] } },
+      ...bandedSoundFirst,
+      syllableStructure: { ...bandedSoundFirst.syllableStructure, letterLengthTargets: { 1: [1, 5, 6, 8] } },
     });
     const short = customized.generateWord({ ...monosyllable, seed: 3 }).trace?.selection;
     expect(short?.rejectionReasons.letterLength).toBeGreaterThan(0);

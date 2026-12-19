@@ -205,6 +205,13 @@ only to an entire bare vowel when the current attempt can accept one letter.
 An affix, a later exact gap spelling rule or a failed length check leaves the
 fitted draw alone. See [root letter-length acceptance](../README.md#root-letter-length-acceptance).
 
+Any other entire bare vowel never stands as one letter. The writer reuses
+the original roll over the longer spellings alone, in their fitted
+proportions, and records those weights in the trace. Without this, the
+fitted table writes fragments such as *y* or *e* for a whole word /i:/.
+English's former written-length band hid them by rejecting one-letter roots.
+If a sound has no longer spelling, the fitted draw stands.
+
 ## Initial spellings
 
 English keeps root-initial `kh` for /k/ and `pf` or `ph` for /f/ when the
@@ -475,9 +482,8 @@ const config = { ...englishConfig, writer: "fitted-context-free" };
 // or writer: "fitted-pair-bigram"
 ```
 
-`writtenFormConstraints` and `syllableStructure.letterLengthTargets` are
-unchanged. The consonant-letter cap still applies to affixed words, and
-roots are still chosen by written length.
+`writtenFormConstraints` is unchanged. The consonant-letter cap still
+applies to affixed words.
 
 English as it was before W6 is `legacyEnglishConfig` in
 `src/config/english.ts`: the same config with `writer: "legacy"`, legacy's
