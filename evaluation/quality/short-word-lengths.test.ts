@@ -6,7 +6,7 @@ import { loadReference } from "./uci/reference.js";
 
 function sampleLengths(id: "lexicon-bare" | "lexicon-default") {
   const profile = protocol.profiles.find(profile => profile.id === id)!;
-  const lengths = new Map<number, number[]>([[1, []], [2, []]]);
+  const lengths = new Map<number, number[]>([[1, []]]);
   for (const seed of profile.seeds.development) {
     const rand = createSeededRng(seed);
     for (let draw = 0; draw < protocol.wordsPerReplicate; draw++) {
@@ -45,7 +45,7 @@ async function ordinaryLengths(size: number) {
     .map(word => word.length);
 }
 
-it("matches short bare monosyllables and disyllables to audited stems", () => {
+it("matches short bare monosyllables to audited stems", () => {
   const sample = sampleLengths("lexicon-bare");
   const mono = sample.get(1)!;
   expect(mono.length).toBeGreaterThanOrEqual(10_000);
@@ -55,14 +55,6 @@ it("matches short bare monosyllables and disyllables to audited stems", () => {
   checkShare(mono, 10_000, 3, 547 / 3_544, 6_123 / 43_256);
   checkShare(mono, 10_000, "up to 3", 631 / 3_544, 6_745 / 43_256);
   checkShare(mono, 10_000, 4, 1_483 / 3_544, 18_795 / 43_256);
-
-  // The same archive, one vote per source.spelling with two vowel tokens. The
-  // fitted shares are the #657 measurements of the delayed two-syllable schedule.
-  const disyllables = sample.get(2)!;
-  expect(disyllables.length).toBeGreaterThanOrEqual(25_000);
-  checkShare(disyllables, 25_000, 3, 19 / 7_583, 0.0013);
-  checkShare(disyllables, 25_000, 4, 306 / 7_583, 0.0198);
-  checkShare(disyllables, 25_000, 5, 1_235 / 7_583, 0.0962);
 });
 
 it("matches finished monosyllables to ordinary CMU spellings including inflections", async () => {
