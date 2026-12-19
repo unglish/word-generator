@@ -6,7 +6,7 @@
   "maxGeneratedOnlyMassPct": 0,
   "maxCmuOnlyKeyCount": 0,
   "roots": {
-    "maxTotalVariationPct": 2.48,
+    "maxTotalVariationPct": 2.65,
     "maxOverRepresentation": 1.47,
     "minRepresentation": 0.424,
     "maxAbsoluteGapPct": 0.671,

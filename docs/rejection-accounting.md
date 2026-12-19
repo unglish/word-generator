@@ -53,10 +53,11 @@ See [root letter-length acceptance](../README.md#root-letter-length-acceptance).
 
 The [short-word test](../evaluation/quality/short-word-lengths.test.ts)
 compares bare monosyllables with the 3,544 one-syllable stems in the
-[audited root reference](./cmu-syllabified-reference.md). To reproduce
+[audited root reference](./cmu-syllabified-reference.md), and bare
+disyllables with its 7,583 two-syllable stems. To reproduce
 the counts, take one `source.spelling` per row of
 [`mapped-roots.jsonl.gz`](https://github.com/unglish/word-generator/blob/archive/pr-568/evaluation/experiments/x5-syllabified-root-reference/run/mapped-roots.jsonl.gz)
-with exactly one vowel token in `phones`, then count letters. Finished
+with exactly one or two vowel tokens in `phones`, then count letters. Finished
 monosyllables use all 6,846 one-syllable ordinary dictionary spellings,
 including inflections. Using that larger group for bare roots understates
 how often a short spelling should occur before affix attachment.

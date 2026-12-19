@@ -45,7 +45,7 @@ async function ordinaryLengths(size: number) {
     .map(word => word.length);
 }
 
-it("matches short bare monosyllables to audited stems and preserves the two-syllable fit", async () => {
+it("matches short bare monosyllables and disyllables to audited stems", () => {
   const sample = sampleLengths("lexicon-bare");
   const mono = sample.get(1)!;
   expect(mono.length).toBeGreaterThanOrEqual(10_000);
@@ -56,16 +56,13 @@ it("matches short bare monosyllables to audited stems and preserves the two-syll
   checkShare(mono, 10_000, "up to 3", 631 / 3_544, 6_745 / 43_256);
   checkShare(mono, 10_000, 4, 1_483 / 3_544, 18_795 / 43_256);
 
-  // The delayed two-syllable schedule retains its #657 surface-spelling bounds.
+  // The same archive, one vote per source.spelling with two vowel tokens. The
+  // fitted shares are the #657 measurements of the delayed two-syllable schedule.
   const disyllables = sample.get(2)!;
   expect(disyllables.length).toBeGreaterThanOrEqual(25_000);
-  const ordinary = await ordinaryLengths(2);
-  expect(ordinary).toHaveLength(17_195);
-  for (const [letters, fitted, expected] of [[3, 0.0013, 20], [4, 0.0198, 334], [5, 0.0962, 1660]] as const) {
-    const count = binCount(ordinary, letters);
-    expect(count).toBe(expected);
-    checkShare(disyllables, 25_000, letters, count / ordinary.length, fitted);
-  }
+  checkShare(disyllables, 25_000, 3, 19 / 7_583, 0.0013);
+  checkShare(disyllables, 25_000, 4, 306 / 7_583, 0.0198);
+  checkShare(disyllables, 25_000, 5, 1_235 / 7_583, 0.0962);
 });
 
 it("matches finished monosyllables to ordinary CMU spellings including inflections", async () => {
