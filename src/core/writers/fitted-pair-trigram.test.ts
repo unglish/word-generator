@@ -176,12 +176,10 @@ function misreadGroups(word: Word): string[] {
 }
 
 describe("pair trigram writer (#604 W4)", () => {
-  it("is English's writer, with no gap spellings or medial onset doubler, but not the default for a config that names none", () => {
+  it("is English's writer and the default for a config that names none (#669)", () => {
     expect(englishConfig.writer).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
-    expect(englishConfig.gapSpellings).toEqual([]);
-    expect(englishConfig.doubling?.medialOnset).toBeUndefined();
     expect(generateWord({ seed: 604_401, trace: true }).trace?.writer).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
-    expect(DEFAULT_WRITER_ID).not.toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
+    expect(DEFAULT_WRITER_ID).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
   });
 
   it("gives the same words for the same seed", () => {

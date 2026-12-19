@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { englishConfig, legacyEnglishConfig } from "../config/english.js";
-import type { Affix, LanguageConfig } from "../config/language.js";
+import { englishConfig } from "../config/english.js";
+import type { Affix } from "../config/language.js";
 import type { Word } from "../types.js";
 import { createGenerator, generateWords } from "./generate.js";
-import { generateWords as generateLegacyWords } from "../test-support/legacy-english.js";
 import { handSetRhythmic, handSetSecondary, ruleStress } from "../test-support/rule-stress.js";
 
 const affix = (written: string, type: "prefix" | "suffix"): Affix => {
@@ -11,8 +10,8 @@ const affix = (written: string, type: "prefix" | "suffix"): Affix => {
   return pool.find(entry => entry.written === written)!;
 };
 
-function lexicalGenerator(options: { prefix?: string; suffix?: string; vowels?: string[]; base?: LanguageConfig } = {}) {
-  const { prefix, suffix, vowels = ["ʌ"], base = englishConfig } = options;
+function lexicalGenerator(options: { prefix?: string; suffix?: string; vowels?: string[] } = {}) {
+  const { prefix, suffix, vowels = ["ʌ"] } = options;
   const templateWeights = {
     bare: prefix || suffix ? 0 : 1,
     prefixed: prefix && !suffix ? 1 : 0,
@@ -22,7 +21,7 @@ function lexicalGenerator(options: { prefix?: string; suffix?: string; vowels?: 
   // Tiny checked-only nucleus pools need open finals; disable the English
   // open-checked ban so morphology fixtures stay focused on stress/affix behavior.
   return createGenerator({
-    ...base,
+    ...englishConfig,
     forbidOpenCheckedFinal: false,
     phonemeMaps: {
       ...englishConfig.phonemeMaps,
@@ -143,10 +142,9 @@ describe("lexical composition before surface realization", () => {
   });
 
   it("spells only a repaired root syllable with its final-word stress", () => {
-    // Doubling rolls are legacy's.
-    const generator = lexicalGenerator({ suffix: "tion", vowels: ["ʌ", "ə"], base: legacyEnglishConfig });
-    let repairedDoublingRolls = 0;
-    let unstressedDoublingSkips = 0;
+    const generator = lexicalGenerator({ suffix: "tion", vowels: ["ʌ", "ə"] });
+    let repaired = 0;
+    let unrepaired = 0;
     for (let seed = 0; seed < 1_500; seed++) {
       const word = generator.generateWord({ seed, syllableCount: 2, morphology: true, trace: true });
       const stages = word.trace!.stages;
@@ -160,19 +158,12 @@ describe("lexical composition before surface realization", () => {
       expect(spelled[0].stress).toBe("ˈ");
       expect(word.lexical!.root[1].stress).toBe(isRepaired ? "ˈ" : undefined);
       expect(spelled[1].stress).toBe(isRepaired ? "ˈ" : undefined);
-      for (const decision of word.trace!.graphemeSelections.filter(entry => entry.syllableIndex === 1)) {
-        const unstressedSkip = decision.doubling?.reason === "zero-probability:unstressed";
-        if (isRepaired) {
-          expect(unstressedSkip).toBe(false);
-          if (decision.doubling?.attempted) repairedDoublingRolls++;
-        } else if (unstressedSkip) {
-          unstressedDoublingSkips++;
-        }
-      }
+      if (isRepaired) repaired++;
+      else unrepaired++;
     }
-    // Stress-conditioned doubling is reached in both cases, so the contrast is not vacuous.
-    expect(repairedDoublingRolls).toBeGreaterThan(0);
-    expect(unstressedDoublingSkips).toBeGreaterThan(0);
+    // Both cases are reached, so the contrast is not vacuous.
+    expect(repaired).toBeGreaterThan(0);
+    expect(unrepaired).toBeGreaterThan(0);
   });
 
   it("repairs a promoted lexical schwa before choosing its spelling", () => {
@@ -239,40 +230,6 @@ describe("lexical composition before surface realization", () => {
     }
   });
 
-  it("does not attribute an unrelated root grapheme to a morphology bridge", () => {
-    const prefix = affix("re", "prefix");
-    const templateWeights = { bare: 0, prefixed: 1, suffixed: 0, both: 0 };
-    // The orthography trace is legacy's.
-    const generator = createGenerator({
-      ...legacyEnglishConfig,
-      morphology: {
-        ...englishConfig.morphology!,
-        // English preserves boundary vowels; opt into the custom bridge policy.
-        boundaryPolicy: { ...englishConfig.morphology!.boundaryPolicy, enablePrefixRootFallback: true },
-        prefixes: [prefix],
-        templateWeights: templateWeights,
-      },
-    });
-    // Witness: a bridge /h/ before a vowel-initial root whose second syllable also
-    // starts with /h/, so the bridge's word index equals that root syllable's index.
-    let witnesses = 0;
-    for (let seed = 0; seed < 5000 && witnesses < 3; seed++) {
-      const word = generator.generateWord({ seed, syllableCount: 2, morphology: true, trace: true });
-      const trace = word.trace!;
-      const bridgeIndex = trace.structural.findIndex(event => event.event === "morphPrefixHiatusFallback" && event.inserted === "h");
-      if (bridgeIndex < 0 || word.lexical!.root[1].onset[0]?.sound !== "h") continue;
-      witnesses++;
-      expect(word.lexical!.rootSyllableStart).toBe(1);
-      expect(word.lexical!.root[0].onset).toHaveLength(0);
-      expect(trace.structural[bridgeIndex]).toMatchObject({ syllableIndex: 1 });
-      const rootH = trace.orthography!.graphemeUnits.find(unit => unit.phoneme === "h" && unit.syllableIndex === 1)!;
-      expect(rootH).toBeDefined();
-      expect(rootH.links).not.toContainEqual(expect.objectContaining({ kind: "structural", index: bridgeIndex }));
-      expect(trace.orthography!.source).toEqual({ kind: "lexical-root", wordSyllableStart: 1 });
-    }
-    expect(witnesses).toBeGreaterThan(0);
-  });
-
   it("has exactly one primary and no primary reduced vowels in a default affixed sample", { timeout: 60_000 }, () => {
     const words = generateWords(10_000, { seed: 908172, morphology: true, trace: true });
     let unstressedSchwas = 0;
@@ -286,17 +243,6 @@ describe("lexical composition before surface realization", () => {
       unstressedSchwas += word.syllables.filter(syllable => !syllable.stress && syllable.nucleus.some(vowel => vowel.sound === "ə")).length;
     }
     expect(unstressedSchwas).toBeGreaterThan(0);
-    // The orthography trace that links letters to hiatus bridges is legacy's.
-    for (const word of generateLegacyWords(10_000, { seed: 908172, morphology: true, trace: true })) {
-      for (const unit of word.trace!.orthography!.graphemeUnits) {
-        for (const link of unit.links ?? []) {
-          if (link.kind !== "structural") continue;
-          const event = word.trace!.structural[link.index].event;
-          expect(event).not.toBe("morphPrefixHiatusFallback");
-          expect(event).not.toBe("morphSuffixHiatusFallback");
-        }
-      }
-    }
   });
 });
 

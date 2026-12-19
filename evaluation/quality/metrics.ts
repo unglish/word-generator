@@ -1,5 +1,4 @@
 import type { WordTrace } from "../../src/core/trace.js";
-import { LEGACY_WRITER_ID } from "../../src/core/writers/legacy.js";
 import type { Syllable, Word } from "../../src/types.js";
 
 export type MetricDenominator = "words" | "polysyllables" | "disyllables" | "monosyllables" | "affixedWords";
@@ -164,6 +163,12 @@ function hasDisyllableStressClash(syllables: Syllable[]): boolean {
     && syllables.some(syllable => syllable.stress === "ˈ")
     && syllables.some(syllable => syllable.stress === "ˌ");
 }
+
+/**
+ * The id of the writer #669 removed. Baselines captured at earlier revisions
+ * still carry it, and it was the only writer that recorded an orthography trace.
+ */
+const LEGACY_WRITER_ID = "legacy";
 
 /** Only the legacy writer records an orthography trace; traces without a writer id predate the seam. */
 function writerRecordsOrthography(trace: WordTrace): boolean {

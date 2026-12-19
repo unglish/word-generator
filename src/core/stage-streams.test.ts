@@ -53,7 +53,6 @@ const VECTORS: Array<[Stage, number, number]> = [
   ["post_stress_repair", 1, 0x8f420d90],
   ["preview_morphology", 1, 0x8cff5056],
   ["spell", 1, 0x93129b51],
-  ["finalize_root_spelling", 1, 0xc5bf49b7],
   ["render_pronunciation", 1, 0x52076d70],
   ["spell", 3, 0x3e2add64],
 ];

@@ -1,5 +1,9 @@
 # Phone-preserving spelling budgets
 
+> The licensed respelling and version-2 ledger described here ran in the
+> `legacy` writer, which #669 deleted. No writer writes a version-2 ledger now.
+> The pipeline still records the `final-morphology` budget outcome.
+
 English now explicitly sets `writtenFormConstraints.policy` to `preserve-phones`.
 A letter-count preference can no longer remove part of a base spelling unit or
 silently remove its entire spelling while retaining its pronounced phone. The

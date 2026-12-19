@@ -23,14 +23,7 @@ import {
   realizePronunciation,
   PronunciationRuntimeConfig,
 } from "./pronounce.js";
-import {
-  repairConsonantLetters,
-  type RootAttachment,
-} from "./write.js";
-import {
-  createGapSpellingApplicator,
-  type GapSpellingApplicator,
-} from "./gap-spelling.js";
+import { repairConsonantLetters } from "./consonant-letter-cap.js";
 import type { BaseSpelling } from "./base-spelling.js";
 import { clearBannedSecondaryStress } from "./stress-repair.js";
 import {
@@ -63,7 +56,6 @@ import {
   type SelectionTrace,
   type OrthographySource,
 } from "./trace.js";
-import { createMedialOnsetDoubler } from "./medial-onset-doubling.js";
 import {
   BETWEEN_STAGES, createWordStreams, formatStreamKey, inStage, STAGE_STREAM_SCHEME,
   type StreamContext, type StreamKey,
@@ -78,7 +70,9 @@ import {
 import { createRootEngineFromLanguage } from "./engines/registry.js";
 import { rootPhonologyFromLanguage } from "./engines/language-adapters.js";
 import "./engines/builtin.js";
-import { createWriterFromLanguage, writeRoot, type Writer, type WriterInput } from "./writers/registry.js";
+import {
+  createWriterFromLanguage, writeRoot, type RootAttachment, type Writer, type WriterInput,
+} from "./writers/registry.js";
 import "./writers/builtin.js";
 
 // ---------------------------------------------------------------------------
@@ -97,8 +91,6 @@ interface GeneratorRuntime extends PhonotacticTables {
   resolvedStress: RootPhonology["stress"];
   resolvedPronunciation: PronunciationRuntimeConfig;
   writer: Writer;
-  applyGapSpellings: GapSpellingApplicator;
-  doubleMedialOnset: ReturnType<typeof createMedialOnsetDoubler>;
   nucleusRepair: NucleusRepairPolicy;
   stressedRootOpening?: StressedRootOpening;
   onsetPrependerSet?: Set<string>;
@@ -133,8 +125,6 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     resolvedStress,
     resolvedPronunciation,
     writer: createWriterFromLanguage(config),
-    applyGapSpellings: createGapSpellingApplicator(config),
-    doubleMedialOnset: createMedialOnsetDoubler(config),
     onsetPrependerSet: cl?.onsetPrependers
       ? new Set(cl.onsetPrependers)
       : undefined,
@@ -340,8 +330,6 @@ function isAffixedRoot(spelled: SpelledRoot): spelled is AffixedRoot & { baseSpe
 interface SelectedAttempt {
   context: AttemptContext;
   morphology?: PreparedMorphology;
-  root: Syllable[];
-  baseSpelling: BaseSpelling;
 }
 
 /**
@@ -422,9 +410,6 @@ function spellBareWord(
     rootSyllableStart: 0,
   };
   inStage(context, "render_pronunciation", () => realizeSurface(rt, context));
-  // Exact bare-word overrides retain their existing place in root scoring. They
-  // match the realized syllables, so pronunciation draws can change which applies.
-  inStage(context, "spell", () => rt.applyGapSpellings(context, baseSpelling));
   return { root: syllables, baseSpelling };
 }
 
@@ -456,15 +441,14 @@ function selectAttempt(
   context: AttemptContext,
   spelled: SpelledRoot,
 ): SelectedAttempt {
-  const { root, baseSpelling } = spelled;
+  const { root } = spelled;
   if (!isAffixedRoot(spelled)) {
-    const lexicalRoot = cloneSyllables(root);
     context.word.lexical = {
-      root: lexicalRoot,
+      root: cloneSyllables(root),
       syllables: cloneSyllables(root),
       rootSyllableStart: 0,
     };
-    return { context, root: lexicalRoot, baseSpelling };
+    return { context };
   }
   const { morphology } = spelled;
   context.word.lexical = {
@@ -472,7 +456,7 @@ function selectAttempt(
     syllables: cloneSyllables(context.word.syllables),
     rootSyllableStart: morphology.rootSyllableStart,
   };
-  return { context, morphology, root, baseSpelling };
+  return { context, morphology };
 }
 
 /** Apply the written half of the prepared morphology to the selected root, then realize the surface. */
@@ -536,28 +520,17 @@ function finishAffixedWord(
 }
 
 /**
- * Finish the selected attempt with its own streams: medial doubling, written
- * morphology (if any) and the trace, which records the word's stream `key`.
+ * Finish the selected attempt with its own streams: written morphology (if
+ * any) and the trace, which records the word's stream `key`.
  */
 function finishWord(
   rt: GeneratorRuntime,
-  { context, morphology, root, baseSpelling }: SelectedAttempt,
+  { context, morphology }: SelectedAttempt,
   key: StreamKey,
   selection: SelectionTrace | undefined,
 ): Word {
   const traceCollector = context.trace;
   const morphApplied = !!morphology;
-  inStage(context, "finalize_root_spelling", () => rt.doubleMedialOnset?.({
-    context, baseSpelling, root,
-    projectAttachment: morphology ? (written) => {
-      const attached = attachRootWritten(morphology, written, root);
-      return {
-        prefix: attached.prefixOverride ?? morphology.prefixWritten,
-        root: attached.written,
-        suffix: attached.suffixOverride ?? morphology.suffixWritten,
-      };
-    } : undefined,
-  }));
   if (morphology) finishAffixedWord(rt, context, morphology);
   context.word.pronunciation = renderPronunciation(context.word.syllables);
   if (traceCollector && selection) {
@@ -575,8 +548,7 @@ function finishWord(
 
 /** Select a root by phoneme/letter targets, then finish its planned morphology.
  * Each attempt resolves the planned affixes' sound effects before spelling the
- * root. Optional medial doubling preserves the selected spelling's length score.
- * After the retry limit, finish the best root seen rather than reject an affix. */
+ * root. After the retry limit, finish the best root seen rather than reject an affix. */
 function generateOneWord(
   rt: GeneratorRuntime,
   { rand, syllableCount, options }: ResolvedGenerationOptions,
@@ -601,7 +573,7 @@ function generateOneWord(
     ? morphPlan.plan
     : undefined;
   const useBareSchedule = !affixPlan && rt.rootEngine.id === "joint-rime-onset"
-    && rt.writer.id === "fitted-pair-trigram" && !rt.config.gapSpellings?.length;
+    && rt.writer.id === "fitted-pair-trigram";
   const finalCodaLength = sampleRootFinalCodaLength(
     rt.rootEdgePolicy, targetPhonemeCountRoot, sampledSyllableCount, constraintsRand,
   );

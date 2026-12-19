@@ -1,5 +1,9 @@
 # Base-spelling provenance (Q02a / Q13 foundation)
 
+> The edits described here, and `trace.orthography`, were recorded by the
+> `legacy` writer, which #669 deleted. The fitted writers write a version-1
+> ledger with one unit per phone, and no later stage records an edit in it.
+
 At commit `2dc31a68`, seed 2643 produces `bunhtreern` with morphology and
 tracing enabled. Its `/θ/` selected `th`, and the raw consonant-letter cap deleted
 the `t`. `trace.baseSpelling` identifies that exact source cell and edit. The

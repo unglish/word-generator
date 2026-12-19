@@ -52,7 +52,8 @@ A config names its writer, the stage that spells the root's sounds, with
 `writer`. English uses `fitted-pair-trigram`, a writer fitted to dictionary
 spellings. It [limits initial `kh`, `pf` and `ph`](docs/fitted-writer.md#initial-spellings)
 when the dictionary lacks evidence for the following sound. Configs that omit
-the field use `legacy`. The trace records the writer in `trace.writer`.
+the field also use `fitted-pair-trigram`. The trace records the writer in
+`trace.writer`.
 See the [writer seam](docs/writer-seam.md).
 
 The three experimental engine IDs from the comparison can be replayed at the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff).
@@ -77,12 +78,8 @@ Affixes no longer consume the requested count or shorten the planned root.
 The root-budget change affected morphology-enabled seeded words. Seeded
 generation is deterministic within the same version and configuration.
 
-The `legacy` writer caps ordinary vowel-letter runs at two. It preserves a
-generator-selected vowel spelling ending in terminal `y`, such as `ey` or
-`oi` rewritten to `oy`, even when adjacent letters make the run longer.
-This exception follows the selected vowel unit; arbitrary final `y` does not
-qualify. Terminal `y` is vocalic for consonant repairs, while `y` before a
-vowel remains consonantal (`yet`, `yawn`), and `w` remains consonantal.
+The consonant-letter cap on affixed words treats `y` as a vowel, except
+before a vowel (`yet`, `yawn`). It always treats `w` as a consonant.
 
 English draws root stress from a [fitted table](./docs/fitted-stress.md).
 When an unstressed final syllable starts with one consonant, the default
@@ -316,7 +313,7 @@ integer index when the schedule admits a spelling.
 
 The global rule admits spellings one letter above the preferred range on
 the fourth try. The `bare` entries override individual lengths for
-`joint-rime-onset` with the pair trigram writer and no exact gap spellings.
+`joint-rime-onset` with the pair trigram writer.
 They apply whenever the word has no affixes, including bare draws with
 morphology enabled. The schedule adds an acceptance path alongside the
 global rule. Each index must be within the retry budget, and a schedule
@@ -478,6 +475,6 @@ original/previous-step comparisons.
 - Diagnostics/design docs index: [`docs/README.md`](./docs/README.md)
 - Tuning notes and diagnostics: [`TUNING.md`](./TUNING.md)
 
-See [grapheme selection](docs/grapheme-selection.md) for hard constraints, positional scopes, and explicit fallbacks.
-
-See [sound-specific consonant doubling](docs/phoneme-aware-doubling.md) for the English realization policy, custom rules, and the explicit legacy opt-out.
+[Grapheme selection](docs/grapheme-selection.md) and
+[sound-specific consonant doubling](docs/phoneme-aware-doubling.md) describe
+the `legacy` writer, which #669 deleted. They are kept as history.

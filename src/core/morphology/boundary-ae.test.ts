@@ -73,7 +73,7 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
       const parts = word.trace!.morphology!.realization!.emittedParts;
       expect(parts.map((p) => p.text).join("")).toBe(word.written.clean);
       expect(parts.find((p) => p.role === "suffix")?.text).toBe(suffix);
-      verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
+      verifyBaseSpellingEvidence(word.trace!.baseSpelling!);
     },
   );
 
@@ -121,7 +121,7 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
           detail: "replaced open final /ə/ before -able",
         }),
       );
-      verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
+      verifyBaseSpellingEvidence(word.trace!.baseSpelling!);
     },
   );
 
@@ -140,7 +140,7 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     expect(word.written.clean).not.toMatch(/aing$/);
     expect(word.lexical!.root.at(-1)!.nucleus[0].sound).not.toBe("ə");
     expect(word.trace!.morphology!.hostRedraws![0].selected).toBe("ing");
-    verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
+    verifyBaseSpellingEvidence(word.trace!.baseSpelling!);
     expectSameWordsAndDraws(() => generateWord({ seed, trace: true }), () => generateWord({ seed }), `seed ${seed}`);
   });
 
@@ -297,7 +297,7 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     );
     expect(word.written.clean).not.toBe(legacyControl.generateWord({ seed }).written.clean);
     expect(word.written.clean).not.toMatch(/a(ed|er|est|ery)$/);
-    verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
+    verifyBaseSpellingEvidence(word.trace!.baseSpelling!);
   });
 
   it("eliminates open /ə/ and /ɑ/ a+V joins while preserving suffix shares and avoiding rare-vowel spillover", { timeout: 60_000 }, () => {

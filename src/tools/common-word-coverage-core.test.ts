@@ -10,9 +10,10 @@ import {
   summarizeNearMissBuckets,
   traceMissingWords,
 } from "../../scripts/lib/common-word-coverage-core.mjs";
-import { generateWord, legacyEnglishConfig } from "../test-support/legacy-english.js";
+import { englishConfig, generateWord } from "../index.js";
 
-const GAP_SPELLING_CATALOG = buildGapSpellingCatalog(legacyEnglishConfig.gapSpellings ?? []);
+/** The catalog `scripts/common-word-coverage.ts` builds. English has no gap spellings, so it is empty. */
+const GAP_SPELLING_CATALOG = buildGapSpellingCatalog(englishConfig.gapSpellings ?? []);
 
 describe("common-word-coverage-core", () => {
   it("parses deterministic coverage defaults and trace-miss flags", () => {
@@ -69,8 +70,8 @@ describe("common-word-coverage-core", () => {
     expect(report.summary).toMatchObject({
       trackedUniqueCount: false,
       uniqueGeneratedCount: null,
-      gapManagedTargetCount: 2,
-      productiveTargetCount: 0,
+      gapManagedTargetCount: 0,
+      productiveTargetCount: 2,
     });
     expect(report.words).toEqual([
       {
@@ -78,18 +79,18 @@ describe("common-word-coverage-core", () => {
         hits: 2,
         firstSeenGeneration: 4,
         found: true,
-        spellingPath: "gap-spelling",
-        gapSpellingNames: ["be"],
-        gapTargetLayers: ["grapheme"],
+        spellingPath: "productive",
+        gapSpellingNames: [],
+        gapTargetLayers: [],
       },
       {
         word: "to",
         hits: 1,
         firstSeenGeneration: 2,
         found: true,
-        spellingPath: "gap-spelling",
-        gapSpellingNames: ["to"],
-        gapTargetLayers: ["grapheme"],
+        spellingPath: "productive",
+        gapSpellingNames: [],
+        gapTargetLayers: [],
       },
     ]);
   });
@@ -154,8 +155,8 @@ describe("common-word-coverage-core", () => {
     expect(traceRun.analyses).toHaveLength(1);
     expect(traceRun.analyses[0].bucket).toBe("grapheme competition / orthography-selection miss");
     expect(traceRun.analyses[0]).toMatchObject({
-      spellingPath: "gap-spelling",
-      gapTargetLayers: ["grapheme"],
+      spellingPath: "productive",
+      gapTargetLayers: [],
     });
     expect(summarizeNearMissBuckets(traceRun.analyses)).toEqual([
       {
@@ -187,8 +188,8 @@ describe("common-word-coverage-core", () => {
 
     expect(traceRun.analyses[0]).toMatchObject({
       bucket: "grapheme competition / orthography-selection miss",
-      spellingPath: "gap-spelling",
-      gapTargetLayers: ["grapheme"],
+      spellingPath: "productive",
+      gapTargetLayers: [],
     });
     expect(traceRun.analyses[0].note).toContain("orthography competition");
   });
@@ -214,73 +215,9 @@ describe("common-word-coverage-core", () => {
 
     expect(traceRun.analyses[0]).toMatchObject({
       bucket: "morphology interaction",
-      spellingPath: "gap-spelling",
-      gapTargetLayers: ["grapheme"],
+      spellingPath: "productive",
+      gapTargetLayers: [],
     });
     expect(traceRun.analyses[0].note).toContain("template \"prefixed\"");
-  });
-
-  it("classifies gap-spelling-backed near misses with target-layer detail", () => {
-    const traceRun = traceMissingWords({
-      missingWords: ["to"],
-      maxIterations: 1,
-      maxCandidatesPerWord: 1,
-      gapSpellingCatalog: GAP_SPELLING_CATALOG,
-      nextWord: () => ({
-        written: { clean: "toe" },
-        pronunciation: "tu",
-        trace: {
-          graphemeSelections: [
-            { phoneme: "t", selected: "t" },
-          ],
-          repairs: [
-            { rule: "gapSpelling:to", before: "tu", after: "to", detail: "targetLayer:grapheme" },
-          ],
-        },
-      }),
-    });
-
-    expect(traceRun.analyses[0]).toMatchObject({
-      bucket: "structural blocker",
-      spellingPath: "gap-spelling",
-      gapTargetLayers: ["grapheme"],
-    });
-    expect(traceRun.analyses[0].note).toContain("gap-spelling path");
-    expect(traceRun.analyses[0].note).toContain("grapheme");
-  });
-
-  it("treats weighted sibling gap spellings as competition instead of a blocker", () => {
-    const traceRun = traceMissingWords({
-      missingWords: ["two"],
-      maxIterations: 1,
-      maxCandidatesPerWord: 1,
-      gapSpellingCatalog: GAP_SPELLING_CATALOG,
-      nextWord: () => ({
-        written: { clean: "to" },
-        pronunciation: "tu",
-        trace: {
-          graphemeSelections: [
-            { phoneme: "t", selected: "t" },
-          ],
-          repairs: [
-            { rule: "gapSpelling:to", before: "tu", after: "to", detail: "targetLayer:grapheme" },
-          ],
-        },
-      }),
-    });
-
-    expect(traceRun.analyses[0]).toMatchObject({
-      bucket: "grapheme competition / orthography-selection miss",
-      spellingPath: "gap-spelling",
-      gapTargetLayers: ["grapheme"],
-    });
-    expect(traceRun.analyses[0].note).toContain("weighted gap-spelling competition");
-    expect(summarizeNearMissBuckets(traceRun.analyses)).toEqual([
-      {
-        bucket: "grapheme competition / orthography-selection miss",
-        note: "Best traced competitors suggest the word shape exists but loses to a competing spelling.",
-        words: ["two"],
-      },
-    ]);
   });
 });

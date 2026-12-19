@@ -30,14 +30,14 @@ export const STAGE_STREAM_SCHEME = "stage-streams/1";
 export const WORD_STAGES = ["set_constraints", "plan_morphology", "engine_word"] as const;
 
 /**
- * Stages that draw for one root attempt. The finishing stages
- * (`finalize_root_spelling`, and `render_pronunciation` of an affixed word) run
- * for the selected attempt and use its streams. The order they run in depends
- * on the kind of word; `src/test-support/stage-run-order.ts` records it.
+ * Stages that draw for one root attempt. The finishing stage
+ * (`render_pronunciation` of an affixed word) runs for the selected attempt
+ * and uses its stream. The order they run in depends on the kind of word;
+ * `src/test-support/stage-run-order.ts` records it.
  */
 export const ATTEMPT_STAGES = [
   "plan_shape", "select_segments", "adjust_boundary", "repair_vowel_hiatus", "assign_stress", "post_stress_repair",
-  "preview_morphology", "spell", "finalize_root_spelling", "render_pronunciation",
+  "preview_morphology", "spell", "render_pronunciation",
 ] as const;
 
 export type WordStage = (typeof WORD_STAGES)[number];

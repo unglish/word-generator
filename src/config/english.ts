@@ -29,10 +29,7 @@ import {
   type AllomorphVariant,
   type BoundarySyllableCondition,
   type BoundaryTransform,
-  type GapSpelling,
   type LanguageConfig,
-  type LetterContextRespelling,
-  type MedialOnsetDoubling,
   type OpenFinalNucleusReplacement,
 } from "./language.js";
 
@@ -241,7 +238,6 @@ const BT_S: BoundaryTransform[] = [Y_TO_I_ES, DROP_SILENT_E, VOICED_S_TO_ZZ];
  * /aɪ/ (vutice → vutiek, as in shriek; urlifeful → urliefful, as in chief).
  */
 const SPLIT_VOWELS = ["aɪ", "u", "eɪ", "əʊ", "ɑ"];
-const FINAL_Y_VOWEL = { phoneme: "i:", spellings: ["y"] };
 const GOAT_SPLIT_CODAS = ["b", "d", "k", "l", "m", "n", "p", "s", "t", "v", "z"];
 
 /**
@@ -257,7 +253,6 @@ const btYJoin = (suffixWritten: string): BoundaryTransform[] => [Y_TO_I, collaps
 import {
   PHONEME_LENGTH_WEIGHTS_LEXICON,
   PHONEME_TO_SYLLABLE_WEIGHTS_LEXICON,
-  LETTER_LENGTH_TARGETS,
 } from "./weights.js";
 import {
   phonemes,
@@ -311,63 +306,8 @@ function withLexiconAffixFrequencies(affixes: Omit<Affix, "frequency">[]): Affix
   });
 }
 
-/**
- * `legacy`'s medial onset doubler (#604 W6). A fitted writer's tables already
- * double, so English leaves it out and only {@link legacyEnglishConfig} runs it.
- */
-const legacyMedialOnset: MedialOnsetDoubling = {
-  nucleusSpellings: { "æ": "a", "ɛ": "e", "ɪ": "i", "ʌ": "u" },
-  consonants: ["b", "d", "f", "g", "l", "m", "n", "p", "s", "t"],
-  probability: { two: 45, three: 28, longer: 0 },
-  closureSpellings: {
-    nucleusSpellings: { "æ": "a", "ɛ": "e", "ɪ": "i", "ʌ": "u", "ɑ": "o" },
-    forms: [
-      { phoneme: "k", from: ["c", "k"], beforeVowelLetters: ["a", "e", "i", "u", "y"],
-        probability: { two: 100, three: 100, longer: 100 }, probabilityByVowelLetters: { a: 15 },
-        allowBeforeTenseFinal: FINAL_Y_VOWEL },
-      { phoneme: "tʃ", from: ["ch"], beforeVowelLetters: ["e", "i", "u", "y"],
-        probability: { two: 88, three: 88, longer: 88 }, allowBeforeTenseFinal: FINAL_Y_VOWEL },
-      // In budget the e following dg belongs to the vowel.
-      { phoneme: "dʒ", from: ["g", "j"], beforeVowelLetters: ["e", "eo"], requireFollowingConsonant: true,
-        probability: { two: 69, three: 40, longer: 0 } },
-    ],
-  },
-};
-
-/**
- * `legacy`'s whole-word spellings for common words (#604 W6). A fitted
- * writer's tables hold them, so only {@link legacyEnglishConfig} uses them.
- */
-const legacyGapSpellings: GapSpelling[] = [
-  { name: "be", phonemes: ["b", "i:"], replacement: "be", targetLayer: "grapheme" },
-  { name: "he", phonemes: ["h", "i:"], replacement: "he", targetLayer: "grapheme" },
-  { name: "me", phonemes: ["m", "i:"], replacement: "me", targetLayer: "grapheme" },
-  { name: "we", phonemes: ["w", "i:"], replacement: "we", targetLayer: "grapheme" },
-  { name: "to", phonemes: ["t", "u"], replacement: "to", weight: 85, targetLayer: "grapheme" },
-  { name: "two", phonemes: ["t", "u"], replacement: "two", weight: 15, targetLayer: "grapheme" },
-  { name: "do", phonemes: ["d", "u"], replacement: "do", targetLayer: "grapheme" },
-  { name: "you", phonemes: ["j", "u"], replacement: "you", targetLayer: "grapheme" },
-  { name: "any", phonemes: ["ɛ", "n", "i:"], replacement: "any", hyphenated: "a&shy;ny", targetLayer: "grapheme" },
-  { name: "people", phonemes: ["p", "i:", "p", "ə", "l"], replacement: "people", hyphenated: "peo&shy;ple", targetLayer: "spellingRule" },
-  { name: "would", phonemes: ["w", "ʊ", "d"], replacement: "would", targetLayer: "spellingRule" },
-  { name: "could", phonemes: ["k", "ʊ", "d"], replacement: "could", targetLayer: "spellingRule" },
-  { name: "who", phonemes: ["h", "u"], replacement: "who", targetLayer: "grapheme" },
-  { name: "when", phonemes: ["w", "ɛ", "n"], replacement: "when", targetLayer: "grapheme" },
-  { name: "which", phonemes: ["w", "ɪ", "tʃ"], replacement: "which", targetLayer: "grapheme" },
-  { name: "what", phonemes: ["w", "ɑ", "t"], replacement: "what", targetLayer: "grapheme" },
-];
-
-/**
- * Rules that only a fitted writer reads; {@link legacyEnglishConfig} leaves them out:
- * - `soft-g` / `soft-g-zh`: g reads soft only before e, i or y (#504).
- * - `hard-ch`: ch for /k/ misreads as /tʃ/ before e, i or y and at root end (#536).
- */
+/** Letters before which g reads hard: anything but e, i or y (#504). */
 const gReadsHardBefore = [..."abcdfghjklmnopqrstuvwxz"];
-const fittedOnlyLetterContexts: LetterContextRespelling[] = [
-  { name: "soft-g", phoneme: "dʒ", forms: ["gg", "g"], hardBefore: gReadsHardBefore, replacement: "j" },
-  { name: "soft-g-zh", phoneme: "ʒ", forms: ["g"], hardBefore: gReadsHardBefore, replacement: "s" },
-  { name: "hard-ch", phoneme: "k", forms: ["ch"], hardBefore: ["e", "i", "y"], atRootEnd: true, replacement: "k" },
-];
 
 /**
  * English language configuration built from existing phoneme/grapheme data.
@@ -478,8 +418,7 @@ export const englishConfig: LanguageConfig = {
     },
   },
 
-  // No `medialOnset`: the trigram's tables already double medial onsets, and
-  // `legacyEnglishConfig` restores the doubler for `legacy`.
+  // No `medialOnset`: the trigram's tables already double medial onsets.
   doubling: {
     enabled: true,
     trigger: "lax-vowel",
@@ -544,7 +483,7 @@ export const englishConfig: LanguageConfig = {
   },
 
   // The trigram's tables hold common-word spellings, so English has no gap
-  // spellings; `legacyEnglishConfig` restores them for `legacy`.
+  // spellings.
   gapSpellings: [],
 
   spellingRules: [
@@ -879,7 +818,11 @@ export const englishConfig: LanguageConfig = {
       { name: "soft-c", phoneme: "s", forms: ["sc", "c"], hardBefore: ["a", "o", "u"], replacement: "s" },
       // The same vowel can be written e/ir or a/ur. Decide from the written form.
       { name: "hard-c-onset", phoneme: "k", forms: ["k"], hardBefore: ["a", "o", "u"], replacement: "c", onsetBefore: ["eɪ", "ɚ"] },
-      ...fittedOnlyLetterContexts,
+      // g reads soft only before e, i or y (#504).
+      { name: "soft-g", phoneme: "dʒ", forms: ["gg", "g"], hardBefore: gReadsHardBefore, replacement: "j" },
+      { name: "soft-g-zh", phoneme: "ʒ", forms: ["g"], hardBefore: gReadsHardBefore, replacement: "s" },
+      // ch for /k/ misreads as /tʃ/ before e, i or y and at the root's end (#536).
+      { name: "hard-ch", phoneme: "k", forms: ["ch"], hardBefore: ["e", "i", "y"], atRootEnd: true, replacement: "k" },
     ],
   },
 
@@ -1003,33 +946,6 @@ export const englishConfig: LanguageConfig = {
 
   bannedWordFinalCodas: englishBannedWordFinalCodas,
   clusterWeights: englishClusterWeights,
-};
-
-const legacyConstraints = { ...englishConfig.writtenFormConstraints };
-delete legacyConstraints.oneLetterWords;
-
-/**
- * English as it was before #604 W6: the `legacy` writer with its medial onset
- * doubler and gap spellings. Its output is byte-identical to the default
- * before the switch. It is kept only so the two writers can be compared, and
- * goes when `legacy` does. It is a whole config that names its writer, not a
- * second channel on {@link englishConfig}.
- */
-export const legacyEnglishConfig: LanguageConfig = {
-  ...englishConfig,
-  syllableStructure: {
-    ...englishConfig.syllableStructure,
-    letterLengthTargets: { ...LETTER_LENGTH_TARGETS, 1: [2, 4, 6, 8], 2: [4, 6, 8, 10] },
-    letterLengthRelaxedAfter: { 1: { 2: 5 } },
-  },
-  writer: "legacy",
-  doubling: { ...englishConfig.doubling!, medialOnset: legacyMedialOnset },
-  gapSpellings: legacyGapSpellings,
-  writtenFormConstraints: {
-    ...legacyConstraints,
-    letterContexts: englishConfig.writtenFormConstraints!.letterContexts!
-      .filter((context) => !fittedOnlyLetterContexts.includes(context)),
-  },
 };
 
 if (measuredAffixes.size > 0) {

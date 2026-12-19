@@ -95,21 +95,22 @@ stress distribution is therefore not the distribution the stress stage produces
 in a single attempt
 ([#393](https://github.com/unglish/word-generator/issues/393)).
 
-The coupling runs through consonant doubling. In English,
-`doubling.unstressedModifier` is 0, so doubling is possible only in syllables
-with primary or secondary stress. An extra secondary stress therefore makes a
-doubled consonant more likely, and the extra letter often lifts a short root
-into the target's peak range. The length check makes its choice during the
-warmup, when only a zero penalty is accepted. Returned three- to five-syllable
-roots have more secondary stresses than the stress stage produces, and fewer
-roots with none. The multi-letter grapheme penalty in `write.ts` treats
-secondary and unstressed syllables alike, so it doesn't add to this. Vowel
-reduction happens after spelling, so it doesn't either.
+#393 measured the coupling with the `legacy` writer, which #669 deleted. It
+ran through legacy's consonant doubling. With `doubling.unstressedModifier` at
+0, doubling was possible only in syllables with primary or secondary stress.
+An extra secondary stress therefore made a doubled consonant more likely, and
+the extra letter often lifted a short root into the target's peak range. The
+length check made its choice during the warmup, when only a zero penalty is
+accepted. Returned three- to five-syllable roots had more secondary stresses
+than the stress stage produced, and fewer roots with none. Legacy's
+multi-letter grapheme discount treated secondary and unstressed syllables
+alike, so it didn't add to this. Vowel reduction happens after spelling, so it
+doesn't either.
 
-The coupling is kept on purpose:
+The coupling was kept on purpose:
 
-- It doesn't measurably change agreement with CMU stress patterns.
-- Scoring the length without doubling's added letters breaks the phoneme
+- It didn't measurably change agreement with CMU stress patterns.
+- Scoring the length without doubling's added letters broke the phoneme
   distribution. Total variation from CMU rose from about 1.4% to about 1.8% on
   three seeds, past the phoneme gate's limit, and /ʃ/ became over-represented.
   The phoneme weights were tuned with doubling counted in the length.

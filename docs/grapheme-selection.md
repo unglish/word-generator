@@ -2,8 +2,8 @@
 
 > Since #604 W6 English spells roots with the `fitted-pair-trigram` writer
 > ([fitted writers](./fitted-writer.md)). This note describes the `legacy`
-> writer, which a config that names no writer still gets, and which
-> `legacyEnglishConfig` keeps for comparison.
+> writer, which #669 deleted. It is kept as history and may name code that no
+> longer exists.
 
 The current pipeline writes the generated base before affix attachment.
 Word-edge positions here therefore describe that base; final affixed-word

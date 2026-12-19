@@ -57,7 +57,7 @@ it.each(openingCases)("replays only the winning opening after %s", (property, { 
   expect(after.trace!.repairs).toContainEqual(expect.objectContaining({
     rule: "readStressedOpening", before: "ɪ", after: "ɛ",
   }));
-  verifyBaseSpellingEvidence(after.trace!.baseSpelling!, englishConfig);
+  verifyBaseSpellingEvidence(after.trace!.baseSpelling!);
   const plain = { ...after };
   delete plain.trace;
   expect(plain).toEqual(reading.generateWord({ seed }));

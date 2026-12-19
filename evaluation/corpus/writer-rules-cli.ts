@@ -15,7 +15,6 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { createGenerator, englishConfig } from "../../src/index.js";
-import { legacyEnglishConfig } from "../../src/config/english.js";
 import type { LanguageConfig } from "../../src/config/language.js";
 import { loadFittedPairBigramTable } from "../../src/core/writers/fitted-pair-bigram-data.js";
 import { FITTED_PAIR_TRIGRAM_WRITER_ID } from "../../src/core/writers/fitted-pair-trigram.js";
@@ -46,13 +45,12 @@ if (!Number.isInteger(words) || words < 1 || !Number.isInteger(firstSeed)) throw
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 /**
- * `legacy` runs with the config it had as English's default, with its medial
- * onset doubler and gap spellings. Any other writer runs with the English
- * config, which has neither, since a fitted writer's tables hold both
+ * Every writer runs with the English config, which has no medial onset
+ * doubling and no gap spellings, since a fitted writer's tables hold both
  * (docs/fitted-writer.md#config).
  */
 function writerConfig(writer: string): LanguageConfig {
-  return writer === legacyEnglishConfig.writer ? legacyEnglishConfig : { ...englishConfig, writer };
+  return { ...englishConfig, writer };
 }
 
 const corpus = await readFile(values.aligned, "utf8");
@@ -79,9 +77,8 @@ const tableDigest = loadFittedPairBigramTable().source.alignedDigest;
 const mismatched = sample.filter((root) => !groupsRebuildLetters(root)).length;
 const { removedFactor, removedSlack, sharePoints } = BAND;
 const preamble = [
-  `- **Writer.** \`${writerId}\` at revision \`${git(repository, "rev-parse", "HEAD")}\`, ${config === legacyEnglishConfig
-    ? "with `legacyEnglishConfig`: the medial onset doubler and the gap spellings"
-    : "with the English config: no medial onset doubling and no gap spellings"}.`,
+  `- **Writer.** \`${writerId}\` at revision \`${git(repository, "rev-parse", "HEAD")}\`, ` +
+    "with the English config: no medial onset doubling and no gap spellings.",
   `- **Sample.** ${words} words, seeds ${firstSeed} to ${firstSeed + words - 1}, from \`createGenerator(config).generateWord({ seed, trace: true })\`. ` +
     "Each root is read from its trace's base spelling: its sounds, and the letters each unit's cells hold." +
     (mismatched ? ` In ${mismatched} roots the letter groups do not spell the root's letters, so group-based measures are approximate there.` : ""),

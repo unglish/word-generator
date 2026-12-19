@@ -12,8 +12,18 @@ import type { Syllable, WrittenForm } from "../../types.js";
 import type { RNG } from "../../utils/random.js";
 import type { BaseSpelling } from "../base-spelling.js";
 import type { OrthographySource, TraceCollector } from "../trace.js";
-import type { RootAttachment } from "../write.js";
-import { LEGACY_WRITER_ID } from "./legacy.js";
+import { FITTED_PAIR_TRIGRAM_WRITER_ID } from "./fitted-pair-trigram.js";
+
+/** How the planned affixes treat the written root, for checks of what follows a letter. */
+export interface RootAttachment {
+  /** The written root as attached: morphophonemic respellings, then boundary transforms. */
+  attach: (written: string) => { written: string; suffixOverride?: string };
+  /**
+   * Root phones (grapheme-decision indices) whose sound an affix rule changes,
+   * such as the /k/ that `-ity` makes /s/. Their spelling is the rule's.
+   */
+  resounded: ReadonlySet<number>;
+}
 
 /** What a writer receives to spell one lexical root. */
 export interface WriterInput {
@@ -107,4 +117,4 @@ export function listWriters(): string[] {
 }
 
 /** Writer for a language config that omits `writer`. */
-export const DEFAULT_WRITER_ID = LEGACY_WRITER_ID;
+export const DEFAULT_WRITER_ID = FITTED_PAIR_TRIGRAM_WRITER_ID;

@@ -40,7 +40,7 @@ describe("initial spellings in the English pair trigram writer", () => {
     expect(after.trace!.graphemeSelections[0]).toMatchObject({
       phoneme: "f", emitted: "f", roll: before.trace!.graphemeSelections[0].roll,
     });
-    verifyBaseSpellingEvidence(after.trace!.baseSpelling!, englishConfig);
+    verifyBaseSpellingEvidence(after.trace!.baseSpelling!);
   });
 
   it.each([
@@ -59,7 +59,7 @@ describe("initial spellings in the English pair trigram writer", () => {
       selectedAttempt: attempt, attemptsExecuted: attempt + 1, acceptedBy: "relaxed",
       selected: { letters: root.length, score: { letterPenalty: 0.5 } },
     });
-    verifyBaseSpellingEvidence(trace!.baseSpelling!, englishConfig);
+    verifyBaseSpellingEvidence(trace!.baseSpelling!);
   });
 
   it.each([

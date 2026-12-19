@@ -65,7 +65,7 @@ describe("medial root onsets after /ŋk/", () => {
     expect(validateJunction(left, right, englishConfig)).toBe(true);
     expect(classifySspViolation(left, right, englishConfig)).toBeNull();
     expect(validateJunction(left, right, disabled)).toBe(false);
-    verifyBaseSpellingEvidence(trace!.baseSpelling!, englishConfig);
+    verifyBaseSpellingEvidence(trace!.baseSpelling!);
   });
 
   it("keeps the exact coda, single onset and complete rime requirements", () => {
@@ -159,7 +159,7 @@ describe("medial coda drops (#618)", () => {
       onsetBefore: ["s"], onsetAfter: ["k"],
     }));
     expect(joined(plain.lexical!.root[0].coda)).toBe("ŋ");
-    verifyBaseSpellingEvidence(trace!.baseSpelling!, englishConfig);
+    verifyBaseSpellingEvidence(trace!.baseSpelling!);
   });
 
   it("preserves the complete /stɚ/ continuation and its trace", () => {

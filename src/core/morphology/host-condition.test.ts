@@ -101,7 +101,7 @@ describe("affix hostCondition (#462)", () => {
     expect(redraw.selected).toBe(morphologyTrace.suffix);
     expect(morphologyTrace.realization!.suffix!.planned.written).toBe(redraw.selected);
     expect(isOpenNonRhotic(hostFinal.coda.length, hostFinal.nucleus)).toBe(true);
-    verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
+    verifyBaseSpellingEvidence(word.trace!.baseSpelling!);
     expectSameWordsAndDraws(
       () => generateWord(options),
       () => generateWord({ ...options, trace: false }),
@@ -127,7 +127,7 @@ describe("affix hostCondition (#462)", () => {
     }));
     expect(word.lexical!.root.at(-1)!.nucleus.map(({ sound }) => sound)).not.toEqual(["ə"]);
     expect(word.written.clean).not.toMatch(/aed$/);
-    verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
+    verifyBaseSpellingEvidence(word.trace!.baseSpelling!);
     expectSameWordsAndDraws(() => generator.generateWord(options), () => generator.generateWord({ ...options, trace: false }), `seed ${options.seed}`);
   });
 
@@ -200,7 +200,7 @@ describe("affix hostCondition (#462)", () => {
     const [redraw] = word.trace!.morphology!.hostRedraws!;
     expect(LATINATE.has(redraw.planned)).toBe(true);
     expect(word.trace!.morphology!.suffix).toBe(redraw.selected);
-    verifyBaseSpellingEvidence(word.trace!.baseSpelling!, englishConfig);
+    verifyBaseSpellingEvidence(word.trace!.baseSpelling!);
   });
 
   describe("identity with the conditions removed", () => {

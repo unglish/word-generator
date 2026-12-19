@@ -13,8 +13,9 @@ Before this scheme, one stream ran through the whole word. Any extra or skipped
 draw moved every later draw, so a spelling change could alter pronunciations,
 and a selection change could alter every spelling. Two special cases worked
 around this: a per-attempt morphology look-ahead stream (`lookaheadSeed`), and a
-medial-doubling seed taken from the root-length draw (`medialSeed`). Both now
-fall under the scheme.
+medial-doubling seed taken from the root-length draw (`medialSeed`). The
+look-ahead now falls under the scheme. Medial doubling later moved to its own
+stage, which #669 removed with the `legacy` writer.
 
 ## The word stream and the word key
 
@@ -75,8 +76,7 @@ seeds are) keep word keys distinct, not stage streams apart.
 | `assign_stress` | attempt | one fitted pattern draw for a root of two or more syllables and none for a one-syllable root: the default engine draws it from the shape plan before `select_segments`, the other engines in `applyStress`; under rule-based stress, the primary, secondary and rhythmic draws in `applyStress` |
 | `post_stress_repair` | attempt | stressed and positional nucleus repairs, unstressed-root alternation |
 | `preview_morphology` | attempt | affix redraws for a root that fails the planned affix's `hostCondition` (none when the root fits, or when one affix or none fits), affix boundary nucleus repair, affix assembly and final stressed-nucleus repair (was `lookaheadSeed`) |
-| `spell` | attempt | root spelling and bare-word gap spellings (see below) |
-| `finalize_root_spelling` | selected attempt | ordinary medial onset doubling (formerly `medialSeed`) and medial closure spellings |
+| `spell` | attempt | root spelling |
 | `render_pronunciation` | attempt or selected attempt | `generatePronunciation` |
 
 `repair` (the structural cluster and coda repairs), `score` and
@@ -95,32 +95,20 @@ for exactly the code of the stage. Between stages the context holds an RNG that
 throws, so a new draw outside a stage fails loudly. `inStage` rejects nested stages.
 The word constraints, morphology planner and per-attempt shape planner each receive their stream as an argument.
 
-The finishing stages run for the selected attempt and use that attempt's
-streams. A bare word renders its pronunciation during its attempt, before
+The finishing stage runs for the selected attempt and uses that attempt's
+stream. A bare word renders its pronunciation during its attempt, before
 scoring, and an affixed word renders it after selection; both use the
-`render_pronunciation` stream of the attempt whose root is rendered. A stage
-that runs twice (bare-word spelling resumes after the pronunciation is
-rendered) continues its own stream. `src/test-support/stage-run-order.ts`
-records the order for each kind of word, and the wiring test checks it against
-every attempt's draws.
+`render_pronunciation` stream of the attempt whose root is rendered. A bare
+word spells its root and then renders its pronunciation; `spell` does not
+resume afterwards. `src/test-support/stage-run-order.ts` records the order for
+each kind of word, and the wiring test checks it against every attempt's draws.
 
-Streams separate draws, not data. A bare word's gap spellings are exact
-whole-word overrides matched against its realized syllables, so a different
-vowel reduction can change which override applies. The gap spelling is applied
-before the attempt is scored, so the `render_pronunciation` stream can change
-not only that word's spelling but its letter count, its score, which attempt is
-selected and with it the root. With `legacy`'s gap spellings
-(`legacyEnglishConfig`) only the two-syllable overrides (*any*, *people*) can be
-reached this way; since #604 W6 English has none. Affixed words render after spelling
-and selection and are not affected.
-
-Medial doubling is a second such path. It reads the word's syllables, which for
-a bare word are the realized ones, since its pronunciation is already rendered,
-and for an affixed word are the ones before realization. With
-`reduceSecondaryStress: true`, a reduced vowel can therefore change whether a
-bare word's medial onset doubles. English sets it to false and reduces only lax
-vowels the doubler does not check, so English cannot reach this path; since
-#604 W6 English builds no medial onset doubler either.
+Until #669 two more steps read a bare word's realized syllables: exact
+whole-word gap spellings in `spell`, and medial onset doubling in
+`finalize_root_spelling`. Through them the `render_pronunciation` stream could
+change a bare word's spelling, and through gap spellings its score and which
+attempt won. Neither runs now. Streams are keyed by a hash of the stage name,
+so removing `finalize_root_spelling` moved no other stream.
 
 The affix plan has its own stream because it takes a varying number of draws:
 a bare plan takes fewer than a suffixed one. Sharing `set_constraints` would let

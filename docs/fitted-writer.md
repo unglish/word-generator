@@ -6,8 +6,9 @@ context-free control, `fitted-context-free`, a baseline that later fitted
 writers must beat. The second is the [pair bigram](#the-pair-bigram-writer),
 `fitted-pair-bigram`, the first that reads context. The third is the
 [pair trigram](#the-pair-trigram-writer), `fitted-pair-trigram`, which reads
-two pairs back. Since W6 the pair trigram is English's writer. `legacy`
-remains the writer of a config that names none.
+two pairs back. Since W6 the pair trigram is English's writer. Since #669 it
+is also the writer of a config that names none, and the `legacy` writer is
+deleted.
 
 ## Regenerate the tables
 
@@ -88,8 +89,7 @@ The base spelling has one phone and one unit per sound, as the
 sounds goes on the first phone's unit, and the second phone gets an empty
 unit. A `swap` such as `le` for /ə l/ therefore puts both letters on /ə/. The
 trace records one grapheme selection per phone, with the counts it drew from.
-It records no orthography trace, so `quality:compare` counts its traced words
-as missing one.
+It records no orthography trace; since #669 no writer does.
 
 A sound the generator can emit and the table lacks takes the language
 inventory's most frequent spelling of it. For English that is /ɜ/, which CMU
@@ -202,8 +202,8 @@ The writer reuses the original roll and divides the remaining probability
 among longer spellings in their fitted proportions. It records the new
 weights and the chosen letters in the ordinary spelling trace. This applies
 only to an entire bare vowel when the current attempt can accept one letter.
-An affix, a later exact gap spelling rule or a failed length check leaves the
-fitted draw alone. See [root letter-length acceptance](../README.md#root-letter-length-acceptance).
+An affix, a config with a nonempty `gapSpellings` or a failed length check
+leaves the fitted draw alone. See [root letter-length acceptance](../README.md#root-letter-length-acceptance).
 
 Any other entire bare vowel never stands as one letter. The writer reuses
 the original roll over the longer spellings alone, in their fitted
@@ -229,8 +229,8 @@ the fitted roots. It cannot start with another of these three groups or
 replace `kh` with `ch` for /k/. Both spellings must qualify on this attempt,
 so an alternative can neither rescue a rejected attempt nor cause a retry.
 Only the chosen path contributes spelling cells, draw weights and a length
-score to the trace. Configurations with exact gap spellings skip this step
-because a later override can change the length.
+score to the trace. A config with a nonempty `gapSpellings` skips this step.
+Since #669 nothing applies gap spellings, and a follow-up removes the field.
 
 ## The root's end
 
@@ -302,7 +302,7 @@ draw. A root whose sounds never put a misread pair next to those letters is
 spelled as before, draw for draw.
 
 `src/core/writers/language-adapters.ts` takes the pairs from the language
-config, as `legacy` reads them:
+config:
 
 - A hard letter in `writtenFormConstraints.hardLetters` (`c` for /k/) misreads
   before its `softBefore` letters (e, i, y). Its test reads letters, so every
@@ -314,8 +314,7 @@ config, as `legacy` reads them:
   not syllable slots.
 - English's `soft-g` contexts make `g` and `gg` for /dʒ/, and `g` for /ʒ/,
   misread before every letter but e, i and y, consonants included (`bengle`
-  for /ˈbɪn.dʒəl/, #504). Only the chain reads them: `legacyEnglishConfig`
-  leaves them out, so `legacy` spells as before.
+  for /ˈbɪn.dʒəl/, #504).
 
 The pair bigram and the control do not take the pairs, and their roots did
 not change.
@@ -431,8 +430,7 @@ said. The table gave `x` for /k ʃ/ a 3% chance over the sample's 122 places
 and the trigram wrote it at 30 of them (`squaxal`); `t` for /t w/ went from
 0 of 53 to 9 of 51.
 
-Only the trigram reads the table. The bigram and the control are byte-identical,
-and so is `legacy`.
+Only the trigram reads the table. The bigram and the control are byte-identical.
 
 ### What it changed
 
@@ -472,10 +470,10 @@ Three things to know when reading it:
 ## Config
 
 `englishConfig` names `fitted-pair-trigram` (W6). The tables already hold
-doubling and common-word spellings, so English runs without the two pipeline
-stages that would add them a second time: its `gapSpellings` is empty and its
-`doubling` has no `medialOnset`. The other fitted writers run on the same
-config:
+doubling and common-word spellings. Its `gapSpellings` is empty and its
+`doubling` has no `medialOnset`. Since #669 the pipeline has no medial onset
+doubler and applies no gap spellings in any config. The other fitted writers
+run on the same config:
 
 ```ts
 const config = { ...englishConfig, writer: "fitted-context-free" };
@@ -485,19 +483,16 @@ const config = { ...englishConfig, writer: "fitted-context-free" };
 `writtenFormConstraints` is unchanged. The consonant-letter cap still
 applies to affixed words.
 
-English as it was before W6 is `legacyEnglishConfig` in
-`src/config/english.ts`: the same config with `writer: "legacy"`, legacy's
-medial onset doubler and its 16 gap spellings. Its output is byte-identical to
-English before the switch. It is internal, not exported from the package, and
-kept for comparison and for the tests that check legacy's own rules
-(`src/test-support/legacy-english.ts`). It goes when `legacy` goes.
+English as it was before W6 was `legacyEnglishConfig`: the same config with
+`writer: "legacy"`, legacy's medial onset doubler and its 16 gap spellings.
+#669 deleted it with the `legacy` writer.
 
 ## Score
 
 `npm run score:writer-real-words -- … --writer fitted-context-free` (or
-`fitted-pair-bigram`, `fitted-pair-trigram`) scores it on the same roots as
-`legacy`. The tables are fitted on every fold, so these numbers are in sample:
-a root's own spelling is in the table that spells it. The more context a
+`fitted-pair-bigram`, `fitted-pair-trigram`) scores it on the same roots.
+The tables are fitted on every fold, so these numbers are in sample: a root's
+own spelling is in the table that spells it. The more context a
 writer reads, the more it memorises, so in-sample numbers flatter the pair
 trigram most. Folds split by spelling, so a held-out root's relatives
 (`approximate`, `approximated`) can sit in the folds a table was fitted on. See [folds](cmu-writer-alignment.md#folds)
@@ -505,8 +500,9 @@ before holding one out.
 
 ## Rule report
 
-W5 retires `legacy`'s spelling rules one by one. Each rule's status for the
-pair trigram (retired, ported, kept or open) is a judgement recorded in
+W5 retired `legacy`'s spelling rules one by one, and #669 deleted the
+`legacy` writer. Each rule's status for the pair trigram (retired, ported,
+kept or open) is a judgement recorded in
 `evaluation/corpus/writer-rule-inventory.ts`.
 `src/core/writers/retired-rules.test.ts` holds that table to the config and
 the trace: every rule the config names has an entry, each entry carries the
@@ -525,8 +521,7 @@ dictionary side is counted from it at run time, one vote per aligned root, so
 the report reads any lexicon the aligner reads. It prints the corpus's SHA-256
 and whether the writer tables were fitted from it. The sample is `--words`
 words from consecutive seeds, spelled through the public generator with the
-config the writer runs with: `legacy` takes `legacyEnglishConfig`, any other
-the English config with its `writer` replaced (see [Config](#config)). Each root's sounds and
+English config and the chosen `writer` (see [Config](#config)). Each root's sounds and
 letter groups are read from its trace's base spelling. The measures and
 detectors are in `evaluation/corpus/writer-rules.ts` and come from the W5 rule
 inventory, tag `archive/issue-604-w5-rule-inventory`.

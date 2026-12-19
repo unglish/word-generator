@@ -7,9 +7,8 @@ import { describe, expect, it } from "vitest";
 import { englishConfig } from "../../config/english.js";
 import type { BoundaryTransform } from "../../config/language.js";
 import { phonemes } from "../../elements/phonemes.js";
-import { createGenerator } from "../../index.js";
+import { createGenerator, generateWord } from "../../index.js";
 import { findExample } from "../../test-support/find-example.js";
-import { generateWord as generateLegacyWord } from "../../test-support/legacy-english.js";
 import type { Syllable, Word } from "../../types.js";
 import { applyBoundaryTransforms, matchesBoundarySyllable, syllableStressLevel } from "./attach.js";
 
@@ -262,12 +261,11 @@ describe("consonant doubling over a seed sample", () => {
   });
 
   it("applies the letter and phoneme rules before final spelling repairs", () => {
-    // `expectedRoot` models the roots legacy writes; the trigram's root-final
-    // c takes the join's respelling, tested above.
-    // About 11 rewritten roots per 1,000 seeds here (111 in 10,000).
+    // About 23 rewritten roots per 1,000 seeds here (234 in 10,000), 50 of
+    // them a root-final c.
     const tally = { rewritten: 0, unchanged: 0 };
     for (let seed = 5_000_000; seed < 5_010_000; seed++) {
-      const c = doublingCase(generateLegacyWord({ seed, trace: true }));
+      const c = doublingCase(generateWord({ seed, trace: true }));
       if (!c) continue;
       const expected = expectedRoot(c);
       expect(c.assembledRoot, `seed ${seed}, ${c.base} + ${c.suffix}`).toBe(expected);
