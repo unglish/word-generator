@@ -490,6 +490,25 @@ Why `/ŋ/` moves from `1.299` to `1.47` (`roots`) and `1.682` to `1.753` (`fullC
 
 Both `roots` and `fullCmu` limits are updated to the `k = 3` calibrated values so the tightened TV, absolute-gap, `/j/`, and finished-syllable bounds hold while `/ŋ/` reflects distinct-root weighting.
 
+### Root total variation after the stress and short-word changes (2026-12-19)
+
+`roots.maxTotalVariationPct` 2.48 → 2.65. The limit was the `k = 3` value for #643, whose 30-stream mean was 2.314. Later merges each passed at seed 42 while the mean rose. On main e15afe33 the thirty streams (`npm run calibrate:phonemes -- --stage roots --count 30`) give min 2.37120, max 2.53511, mean 2.48038 and SD 0.03822, so about half of all seeds failed the old limit on unchanged code.
+
+The same first eight streams (`--seeds` 42, 2315973202, 336979066, 2652952226, 673958090, 2989931250, 1010937114, 3326910274, with `--generator-root` at each commit) show where the mean moved:
+
+| After | Eight-stream mean | Seed 42 |
+|---|---:|---:|
+| #643 | 2.309 | 2.296 |
+| #644, #645 | 2.309 | 2.296 |
+| #651 | 2.293 | 2.276 |
+| #652 | 2.439 | 2.406 |
+| #653 | 2.363 | 2.334 |
+| #654 | 2.354 | 2.352 |
+| #657 | 2.417 | 2.422 |
+| #664 | 2.464 | 2.477 |
+
+#652 to #654 fit final-syllable onsets and codas to planned stress. #657 and #664 let short bare roots pass the letter-length band on earlier tries. Only the total-variation limit failed, so only it changes. The run proposes tighter values for the other root limits; they are left as they are.
+
 ### Legacy threshold changes before the stage split
 
 2026-11-13: minRepresentation and maxAbsoluteGapPct loosened after forbidOpenCheckedFinal removed open-final /ɪ ɛ æ ʌ ʊ/ (issue #398); /ɪ/ under-rep and abs gap moved while TV/over-rep stayed within prior limits (5-seed recalibration).
