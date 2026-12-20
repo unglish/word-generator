@@ -3,7 +3,8 @@
 > Since #604 W6 English spells roots with the `fitted-pair-trigram` writer
 > ([fitted writers](./fitted-writer.md)) and builds no medial onset doubler.
 > Medial onset doubling and medial closures here describe the `legacy` writer,
-> which `legacyEnglishConfig` keeps for comparison.
+> which #669 deleted along with the medial onset doubler. They are kept as
+> history.
 
 English doubling now declares ordinary sound/spelling relations. In particular, /k/ spelled c or k can expand to ck, but /s/ spelled c cannot. Likewise the ordinary policy expands /s/ s to ss and /z/ z to zz; it does not infer a lexical ss reading for another sound. Refused expansion leaves the selected spelling unchanged. Existing selection and final spelling obligations still apply.
 

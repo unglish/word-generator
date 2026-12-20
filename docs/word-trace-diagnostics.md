@@ -156,9 +156,10 @@ probe, see [productive `of` spelling diagnostics](of-spelling-diagnostics.md).
 
 `trace.baseSpelling` records source grapheme cells and each actual base-word edit.
 Its direct selection ownership is exact; rewritten-cell ownership remains
-explicitly unresolved. The older `trace.orthography` now labels its alignment
-`inferred`. See [the contract and examples](./base-spelling-provenance.md) before
-using either representation to claim spelling/phone agreement.
+explicitly unresolved. `WordTrace` still declares the older `trace.orthography`,
+but since #669 no writer fills it. See
+[the contract and examples](./base-spelling-provenance.md) before using
+`trace.baseSpelling` to claim spelling/phone agreement.
 
 Phone-preserving budget decisions (`trace.spellingBudgets`) and version-2 certified
 unit replacements are explained in [the spelling coverage policy](./spelling-coverage-policy.md).

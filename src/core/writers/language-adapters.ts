@@ -1,7 +1,6 @@
 /**
  * Translate a `LanguageConfig` into each shipped writer's own config, once,
- * when a generator is created. Writers other than `legacy` never see the
- * language config.
+ * when a generator is created. Writers never see the language config.
  */
 import type { LanguageConfig } from "../../config/language.js";
 import type { FittedContextFreeConfig } from "./fitted-context-free.js";

@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { createGenerator } from "../index.js";
 import "../core/engines/sound-first.js";
-import { englishConfig, legacyEnglishConfig } from "./english.js";
+import { englishConfig } from "./english.js";
 import { loadFittedStressTable } from "../core/fitted-stress-data.js";
 import {
   Affix,
+  GapSpelling,
   LanguageConfig,
   computeSonorityLevels,
   expandClusterConstraintBans,
@@ -699,128 +700,114 @@ describe("validateConfig", () => {
     expect(() => validateConfig(ok)).not.toThrow();
   });
 
+  // English has no gap spellings; these two give the duplicate checks something to collide with.
+  const withGapSpellings = (...extra: GapSpelling[]): LanguageConfig => ({
+    ...englishConfig,
+    gapSpellings: [
+      { name: "to", phonemes: ["t", "u"], replacement: "to", targetLayer: "grapheme" },
+      { name: "any", phonemes: ["ɛ", "n", "i:"], replacement: "any", hyphenated: "a&shy;ny", targetLayer: "grapheme" },
+      ...extra,
+    ],
+  });
+
   it("should allow weighted gap-spelling variants on the same phoneme sequence", () => {
-    const ok = {
-      ...legacyEnglishConfig,
-      gapSpellings: [
-        ...(legacyEnglishConfig.gapSpellings ?? []),
-        {
-          name: "toe",
-          phonemes: ["t", "u"],
-          replacement: "toe",
-          weight: 5,
-          targetLayer: "grapheme" as const,
-        },
-      ],
-    };
+    const ok = withGapSpellings(
+      {
+        name: "toe",
+        phonemes: ["t", "u"],
+        replacement: "toe",
+        weight: 5,
+        targetLayer: "grapheme" as const,
+      },
+    );
     expect(() => validateConfig(ok)).not.toThrow();
   });
 
   it("should reject duplicate gap-spelling variants", () => {
-    const bad = {
-      ...legacyEnglishConfig,
-      gapSpellings: [
-        ...(legacyEnglishConfig.gapSpellings ?? []),
-        {
-          name: "duplicate-to",
-          phonemes: ["t", "u"],
-          replacement: "to",
-          targetLayer: "grapheme" as const,
-        },
-      ],
-    };
+    const bad = withGapSpellings(
+      {
+        name: "duplicate-to",
+        phonemes: ["t", "u"],
+        replacement: "to",
+        targetLayer: "grapheme" as const,
+      },
+    );
     expect(() => validateConfig(bad)).toThrow(
       "gapSpellings has duplicate variant for \"duplicate-to\"",
     );
   });
 
   it("should reject duplicate gap-spelling variants even when target layers differ", () => {
-    const bad = {
-      ...legacyEnglishConfig,
-      gapSpellings: [
-        ...(legacyEnglishConfig.gapSpellings ?? []),
-        {
-          name: "duplicate-to-layer",
-          phonemes: ["t", "u"],
-          replacement: "to",
-          targetLayer: "spellingRule" as const,
-        },
-      ],
-    };
+    const bad = withGapSpellings(
+      {
+        name: "duplicate-to-layer",
+        phonemes: ["t", "u"],
+        replacement: "to",
+        targetLayer: "spellingRule" as const,
+      },
+    );
     expect(() => validateConfig(bad)).toThrow(
       "gapSpellings has duplicate variant for \"duplicate-to-layer\"",
     );
   });
 
   it("should reject duplicate gap-spelling variants even when hyphenation differs", () => {
-    const bad = {
-      ...legacyEnglishConfig,
-      gapSpellings: [
-        ...(legacyEnglishConfig.gapSpellings ?? []),
-        {
-          name: "duplicate-any-hyphenation",
-          phonemes: ["ɛ", "n", "i:"],
-          replacement: "any",
-          hyphenated: "an&shy;y",
-          targetLayer: "grapheme" as const,
-        },
-      ],
-    };
+    const bad = withGapSpellings(
+      {
+        name: "duplicate-any-hyphenation",
+        phonemes: ["ɛ", "n", "i:"],
+        replacement: "any",
+        hyphenated: "an&shy;y",
+        targetLayer: "grapheme" as const,
+      },
+    );
     expect(() => validateConfig(bad)).toThrow(
       "gapSpellings has duplicate variant for \"duplicate-any-hyphenation\"",
     );
   });
 
   it("should reject invalid gap-spelling weights", () => {
-    const bad = {
-      ...legacyEnglishConfig,
-      gapSpellings: [
-        ...(legacyEnglishConfig.gapSpellings ?? []),
-        {
-          name: "bad-weight",
-          phonemes: ["t", "u"],
-          replacement: "tow",
-          weight: 0,
-          targetLayer: "grapheme" as const,
-        },
-      ],
-    };
+    const bad = withGapSpellings(
+      {
+        name: "bad-weight",
+        phonemes: ["t", "u"],
+        replacement: "tow",
+        weight: 0,
+        targetLayer: "grapheme" as const,
+      },
+    );
     expect(() => validateConfig(bad)).toThrow(
-      "gapSpellings[16].weight must be a finite number > 0",
+      "gapSpellings[2].weight must be a finite number > 0",
     );
   });
 
   it("should reject gap spellings without a target layer", () => {
-    const bad = {
-      ...legacyEnglishConfig,
-      gapSpellings: [
-        ...(legacyEnglishConfig.gapSpellings ?? []),
-        {
-          name: "layerless",
-          phonemes: ["t", "u"],
-          replacement: "teau",
-        } as unknown as NonNullable<typeof legacyEnglishConfig.gapSpellings>[number],
-      ],
-    };
+    const bad = withGapSpellings(
+      {
+        name: "layerless",
+        phonemes: ["t", "u"],
+        replacement: "teau",
+      } as unknown as GapSpelling,
+    );
     expect(() => validateConfig(bad)).toThrow(
-      "gapSpellings[16].targetLayer must be one of grapheme|spellingRule|phonotactics|morphology|unknown",
+      "gapSpellings[2].targetLayer must be one of grapheme|spellingRule|phonotactics|morphology|unknown",
     );
   });
 
   describe("hardLetters validation", () => {
     const withHardC = (patch: Record<string, unknown>): LanguageConfig => {
-      const rules = legacyEnglishConfig.writtenFormConstraints!.hardLetters!;
+      const rules = englishConfig.writtenFormConstraints!.hardLetters!;
       return {
-        ...legacyEnglishConfig,
+        ...englishConfig,
         writtenFormConstraints: {
-          ...legacyEnglishConfig.writtenFormConstraints,
+          ...englishConfig.writtenFormConstraints,
           hardLetters: [{ ...rules[0], ...patch }],
         },
       };
     };
 
     it("accepts the English rule", () => {
-      expect(() => validateConfig(legacyEnglishConfig)).not.toThrow();
+      expect(() => validateConfig(englishConfig)).not.toThrow();
     });
 
     it("rejects an unknown phoneme", () => {
@@ -892,25 +879,20 @@ describe("validateConfig", () => {
   });
 
   it("should reject gap spellings with unknown phonemes", () => {
-    const bad = {
-      ...legacyEnglishConfig,
-      gapSpellings: [
-        ...(legacyEnglishConfig.gapSpellings ?? []),
-        {
-          name: "bad-phoneme",
-          phonemes: ["not-a-phoneme"],
-          replacement: "x",
-          targetLayer: "unknown" as const,
-        },
-      ],
-    };
+    const bad = withGapSpellings(
+      {
+        name: "bad-phoneme",
+        phonemes: ["not-a-phoneme"],
+        replacement: "x",
+        targetLayer: "unknown" as const,
+      },
+    );
     expect(() => validateConfig(bad)).toThrow(
-      "gapSpellings[16].phonemes[0] contains unknown phoneme \"not-a-phoneme\"",
+      "gapSpellings[2].phonemes[0] contains unknown phoneme \"not-a-phoneme\"",
     );
   });
 
-  it("should keep legacy's gap-spelling count on a ratchet, with none for English's fitted writer", () => {
-    expect(legacyEnglishConfig.gapSpellings).toHaveLength(16);
+  it("should give English no gap spellings", () => {
     expect(englishConfig.gapSpellings).toEqual([]);
   });
 

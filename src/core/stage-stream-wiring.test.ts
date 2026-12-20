@@ -17,9 +17,10 @@ import {
   FINISHING_STAGES, followsRunOrder, plannedStress, stagesBefore, wordKind,
 } from "../test-support/stage-run-order.js";
 import { ATTEMPT_STAGES, createWordStreams, WORD_STAGES, type Stage } from "./stage-streams.js";
-import { legacyEnglishConfig } from "../test-support/legacy-english.js";
+import { bandedEnglishConfig } from "../test-support/banded-english.js";
 
-const { generateWord } = createGenerator({ ...legacyEnglishConfig, rootEngine: "joint-rime-onset" });
+// The band retries roots, so some words select a later attempt.
+const { generateWord } = createGenerator(bandedEnglishConfig);
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => 556_000 + i);
 
@@ -39,13 +40,13 @@ function generate(options: WordGenerationOptions, stage?: Stage, attempts?: (att
 // Without the /h/ repair both bridges stay legal after every vowel, so the roll
 // alone picks one.
 const bridgeGenerator = createGenerator({
-  ...legacyEnglishConfig,
+  ...bandedEnglishConfig,
   rootEngine: "legacy-weighted",
   rootRepairs: DEFAULT_ROOT_REPAIRS.filter(id => id !== "repairHAfterBackVowel"),
   phonemeLengthWeights: [[3, 1]],
   phonemeToSyllableWeights: { 3: [[3, 1]] },
   hiatusPolicy: {
-    ...legacyEnglishConfig.hiatusPolicy!, planGuardProbability: 0, fallbackBridgeOnsets: [["h", 1], ["j", 1]],
+    ...bandedEnglishConfig.hiatusPolicy!, planGuardProbability: 0, fallbackBridgeOnsets: [["h", 1], ["j", 1]],
   },
 });
 
@@ -53,18 +54,18 @@ const bridgeGenerator = createGenerator({
 // and the junction is legal, so the probabilistic drop is the deciding roll.
 const one: [number, number][] = [[1, 1]];
 const boundaryGenerator = createGenerator({
-  ...withPhonemeWeights(legacyEnglishConfig, phone => ({
+  ...withPhonemeWeights(bandedEnglishConfig, phone => ({
     ...phone,
     onset: phone.onset && phone.sound !== "k" ? 0 : phone.onset,
     coda: phone.coda && phone.sound !== "t" ? 0 : phone.coda,
   })),
   rootEngine: "legacy-weighted",
   rootRepetition: undefined,
-  sonorityHierarchy: { ...legacyEnglishConfig.sonorityHierarchy, placeOfArticulation: {}, voicedBonus: 0, tenseBonus: 0 },
+  sonorityHierarchy: { ...bandedEnglishConfig.sonorityHierarchy, placeOfArticulation: {}, voicedBonus: 0, tenseBonus: 0 },
   phonemeLengthWeights: [[12, 1]],
   phonemeToSyllableWeights: { 12: [[4, 1]] },
   generationWeights: {
-    ...legacyEnglishConfig.generationWeights,
+    ...bandedEnglishConfig.generationWeights,
     onsetLength: { monosyllabic: one, followingNucleus: one, default: one },
     codaLength: {
       monosyllabic: {}, monosyllabicDefault: one, polysyllabicNonzero: one,
@@ -85,7 +86,6 @@ function probeStage(stage: Stage, seed: number, morphology: boolean, shifted = f
 }
 
 const selected = (word: Word) => word.trace!.selection!.selectedAttempt;
-const gapSpelled = (word: Word) => word.trace!.repairs.some(repair => repair.rule.startsWith("gapSpelling:"));
 
 describe("stage stream wiring (#556)", () => {
   // Every stage, with the morphology setting under which it draws. A bare and
@@ -119,23 +119,19 @@ describe("stage stream wiring (#556)", () => {
     }
   });
 
-  // A bare word's gap spellings match its realized syllables, so pronunciation
-  // draws can change which applies; the spelling is compared without them.
   it.each([false, true])("spelling and pronunciation streams leave each other and the root alone (morphology %s)", morphology => {
     let compared = 0;
     for (const seed of SEEDS) {
       const base = generate({ seed, morphology });
       const spelled = generate({ seed, morphology }, "spell");
-      const finalized = generate({ seed, morphology }, "finalize_root_spelling");
       const rendered = generate({ seed, morphology }, "render_pronunciation");
-      for (const word of [spelled, finalized, rendered]) {
+      for (const word of [spelled, rendered]) {
         if (selected(word) !== selected(base)) continue;
         compared++;
         expect(word.lexical, `seed ${seed}`).toEqual(base.lexical);
       }
       if (selected(spelled) === selected(base)) expect(spelled.pronunciation, `seed ${seed}`).toBe(base.pronunciation);
-      expect(finalized.pronunciation, `seed ${seed}`).toBe(base.pronunciation);
-      if (selected(rendered) === selected(base) && !gapSpelled(base) && !gapSpelled(rendered))
+      if (selected(rendered) === selected(base))
         expect(rendered.written, `seed ${seed}`).toEqual(base.written);
     }
     expect(compared).toBeGreaterThan(SEEDS.length);
@@ -223,34 +219,11 @@ describe("stage stream wiring (#556)", () => {
     expect(laterAttempts).toBeGreaterThan(0);
   });
 
-  it("draws a bare word's gap spelling choice from its spell stream", () => {
-    const generator = createGenerator({
-      ...legacyEnglishConfig,
-      phonemeLengthWeights: [[3, 1]],
-      phonemeToSyllableWeights: { 3: [[1, 1]] },
-      gapSpellings: ["braw", "brau"].map(replacement => ({
-        name: replacement, phonemes: ["b", "r", "ɔ"], replacement, weight: 50, targetLayer: "grapheme" as const,
-      })),
-    });
-    const run = () => generator.generateWord({ morphology: false, syllableCount: 1, trace: true, seed: 32042 });
-    const base = run();
-    expect(base.trace!.repairs).toContainEqual(expect.objectContaining({ rule: "gapSpelling:braw" }));
-    expect(withShiftedStage("render_pronunciation", run).written).toEqual(base.written);
-    const spelled = withShiftedStage("spell", run);
-    expect(spelled.trace!.repairs).toContainEqual(expect.objectContaining({ rule: "gapSpelling:brau" }));
-    expect(selected(spelled)).toBe(selected(base));
-    expect(spelled.lexical).toEqual(base.lexical);
-    expect(base.written.clean).toBe("braw");
-    expect(spelled.written.clean).toBe("brau");
-  });
-
   // A finishing stage runs once, for the selected attempt, after every attempt
   // has run. Only words whose selected attempt is a later one, and whose
   // finishing stage draws, can tell its streams apart from attempt 0's or the
-  // last attempt's. Medial doubling draws for about one such word in 120.
+  // last attempt's.
   it.each([
-    { stage: "finalize_root_spelling", morphology: false, words: 15, changed: 5, notLast: 0 },
-    { stage: "finalize_root_spelling", morphology: true, words: 15, changed: 5, notLast: 0 },
     { stage: "render_pronunciation", morphology: true, words: 350, changed: 50, notLast: 3 },
   ] as const)("$stage uses the selected attempt's stream (morphology $morphology)", ({
     stage, morphology, words, changed, notLast,

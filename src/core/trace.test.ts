@@ -5,7 +5,6 @@ import { ENGLISH_VOWEL_SOUND_SET } from "./vowel-sounds.js";
 import { TraceCollector, traceStage, type StructuralTrace } from "./trace.js";
 import type { Phoneme, Syllable, Word } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
-import { generateWord as generateLegacyWord } from "../test-support/legacy-english.js";
 
 const byEvent =
   <E extends StructuralTrace["event"]>(event: E) =>
@@ -131,36 +130,6 @@ describe("trace pipeline", () => {
     const word = generateWord({ seed: 10, trace: true, morphology: false });
     const t = word.trace!;
     expect(t.summary.repairCount).toBe(t.repairs.length);
-  });
-
-  it("captures orthography ownership aligned to final written form", () => {
-    // The orthography trace is legacy's; a fitted writer records none.
-    const word = generateLegacyWord({ seed: 42, trace: true, morphology: false });
-    const t = word.trace!;
-    expect(t.orthography).toBeDefined();
-
-    const o = t.orthography!;
-    expect(o.surface).toBe(word.written.clean);
-    expect(o.chars.length).toBe(word.written.clean.length);
-    expect(o.graphemeUnits.length).toBe(t.graphemeSelections.length);
-    if (o.phonemeUnits) {
-      expect(o.phonemeUnits.length).toBe(t.graphemeSelections.length);
-    }
-
-    for (let i = 0; i < o.chars.length; i++) {
-      expect(o.chars[i].index).toBe(i);
-      expect(typeof o.chars[i].char).toBe("string");
-    }
-
-    const presentUnits = o.graphemeUnits.filter((u) => u.present);
-    expect(presentUnits.length).toBeGreaterThan(0);
-    for (const unit of presentUnits) {
-      expect(unit.start).not.toBeNull();
-      expect(unit.end).not.toBeNull();
-      expect(unit.start!).toBeGreaterThanOrEqual(0);
-      expect(unit.end!).toBeGreaterThanOrEqual(unit.start!);
-      expect(unit.end!).toBeLessThan(word.written.clean.length);
-    }
   });
 
   it("traces morphology plan details when morphology is enabled", () => {

@@ -2,7 +2,7 @@
  * Score the writer on real dictionary roots (#604 W2).
  *
  *   npm run score:writer-real-words -- \
- *     --source PINNED_CMU --phase-one PINNED_PHASE_ONE.json --out NEW_REPORT.md [--replicates 5] [--writer legacy]
+ *     --source PINNED_CMU --phase-one PINNED_PHASE_ONE.json --out NEW_REPORT.md [--replicates 5] [--writer WRITER_ID]
  */
 import { writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";

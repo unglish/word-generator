@@ -81,11 +81,10 @@ export default tseslint.config(
     rules: languageConfigBoundary("Root engines", "src/core/engines/language-adapters.ts"),
   },
   {
-    // Writers other than legacy take their own config. Only the writers'
-    // language adapters translate a LanguageConfig into a writer config.
+    // Writers take their own config. Only the writers' language adapters
+    // translate a LanguageConfig into a writer config.
     files: ["src/core/writers/**/*.ts"],
     ignores: [
-      "src/core/writers/legacy.ts",
       "src/core/writers/registry.ts",
       "src/core/writers/language-adapters.ts",
       "**/*.test.ts",

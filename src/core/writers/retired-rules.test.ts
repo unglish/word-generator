@@ -5,15 +5,13 @@
  *
  * These tests hold the table to the config and the trace: every rule the
  * config names has an entry, each entry carries the evidence its status
- * needs, the measures it names exist in the report's registry, no retired or
- * ported rule runs for the trigram, and legacy's edits carry names the table
- * holds. No test reads a rate. How far each measure sits from the dictionary
+ * needs, the measures it names exist in the report's registry, and no retired
+ * or ported rule runs for the trigram. No test reads a rate. How far each measure sits from the dictionary
  * is the report's job (`npm run report:writer-rules`, a guide for review
  * packets, not a gate).
  */
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig } from "../../index.js";
-import { legacyEnglishConfig } from "../../config/english.js";
 import { configRuleNames, ENTRIES, type Entry, type Status } from "../../../evaluation/corpus/writer-rule-inventory.js";
 import { groupsRebuildLetters, rootFromWord, writerRuleMeasures } from "../../../evaluation/corpus/writer-rules.js";
 import { FITTED_PAIR_TRIGRAM_WRITER_ID } from "./fitted-pair-trigram.js";
@@ -30,8 +28,11 @@ const words = Array.from({ length: SAMPLE_WORDS }, (_, k) => {
   return { seed, word: generator.generateWord({ seed, trace: true }) };
 });
 
+/** Rules only a fitted writer reads. They were never `legacy`'s, so the table does not list them. */
+const FITTED_ONLY = ["letterContext:soft-g", "letterContext:soft-g-zh", "letterContext:hard-ch", "writtenFormConstraints.oneLetterWords"];
+
 const named = new Set(ENTRIES.flatMap((entry) => [entry.id, ...(entry.covers ?? [])]));
-/** Entries whose code runs only inside `legacy` or a stage the fitted config turns off. */
+/** Entries for rules the trigram must not run: every status but kept. */
 const legacyOnly = ENTRIES.filter((entry) => entry.status !== "kept");
 
 /** Whether an entry carries what its status needs: measures to read, a reason there are none, or the test that covers it. */
@@ -48,9 +49,9 @@ function hasEvidence(entry: Entry): boolean {
 }
 
 describe("retired legacy spelling rules (#604 W5)", () => {
-  it("names every rule the legacy English config holds", () => {
-    const missing = [...new Set(configRuleNames(legacyEnglishConfig))].filter((name) => !named.has(name));
-    expect(missing).toEqual([]);
+  it("names every rule the English config holds, except those only a fitted writer reads", () => {
+    const missing = [...new Set(configRuleNames(englishConfig))].filter((name) => !named.has(name));
+    expect(missing).toEqual(FITTED_ONLY);
     expect(new Set(ENTRIES.map((entry) => entry.id)).size).toBe(ENTRIES.length);
   });
 
@@ -59,11 +60,11 @@ describe("retired legacy spelling rules (#604 W5)", () => {
   });
 
   it("names only measures the report's registry holds, and reads every spelling rule by its own pattern", () => {
-    const registry = writerRuleMeasures(legacyEnglishConfig).map((measure) => measure.id);
+    const registry = writerRuleMeasures(englishConfig).map((measure) => measure.id);
     expect(registry.filter((id, i) => registry.indexOf(id) !== i)).toEqual([]);
     const ids = new Set(registry);
     expect(ENTRIES.flatMap((entry) => entry.measures ?? []).filter((id) => !ids.has(id))).toEqual([]);
-    const patterns = (legacyEnglishConfig.spellingRules ?? []).map((rule) => `pattern:${rule.name}`);
+    const patterns = (englishConfig.spellingRules ?? []).map((rule) => `pattern:${rule.name}`);
     expect(patterns.filter((id) => !ENTRIES.some((entry) => entry.measures?.includes(id)))).toEqual([]);
   });
 
@@ -85,16 +86,5 @@ describe("retired legacy spelling rules (#604 W5)", () => {
       ...word.trace!.repairs.map((repair) => repair.rule),
     ]));
     expect(legacyOnly.map((entry) => entry.id).filter((id) => traced.has(id))).toEqual([]);
-  });
-
-  it("records the legacy speller's edits under names this table holds", () => {
-    const legacy = createGenerator(legacyEnglishConfig);
-    const edits = new Set(Array.from({ length: 2_000 }, (_, k) => legacy.generateWord({ seed: FIRST_SEED + k, trace: true }))
-      .flatMap((word) => [
-        ...word.trace!.baseSpelling!.edits.map((edit) => edit.rule),
-        ...word.trace!.graphemeSelections.flatMap((selection) => (selection.letterRespelled ? [selection.letterRespelled.rule] : [])),
-      ]));
-    expect([...edits].filter((rule) => !named.has(rule))).toEqual([]);
-    expect([...edits].filter((rule) => rule.startsWith("spellingRule:")).length).toBeGreaterThan(5);
   });
 });

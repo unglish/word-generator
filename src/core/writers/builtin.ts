@@ -5,10 +5,8 @@ import { createFittedPairTrigramWriter, FITTED_PAIR_TRIGRAM_WRITER_ID } from "./
 import {
   fittedContextFreeConfigFromLanguage, fittedPairBigramConfigFromLanguage, fittedPairTrigramConfigFromLanguage,
 } from "./language-adapters.js";
-import { legacyWriter } from "./legacy.js";
 import { registerWriter } from "./registry.js";
 
-registerWriter(legacyWriter);
 registerWriter({
   id: FITTED_CONTEXT_FREE_WRITER_ID,
   configFromLanguage: fittedContextFreeConfigFromLanguage,

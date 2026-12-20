@@ -131,28 +131,25 @@ async function morphology() {
   };
 }
 
-function inspectSpellingAndAspiration({ repairs, structural }) {
-  const spellingRepair = repairs.find(repair => repair.rule.startsWith("spellingRule:"));
+function inspectRepairAndAspiration({ repairs, structural }) {
+  const repair = repairs.find(entry => entry.before !== entry.after);
   const aspiration = structural.find(entry => entry.event === "aspirationDecision" && entry.evaluated === true);
-  if (spellingRepair && aspiration) return { spellingRepair, aspiration };
+  if (repair && aspiration) return { repair, aspiration };
 }
 
 async function trace() {
   const settings = { syllableCount: 2, morphology: false };
   const traceSettings = [false, true];
-  // English's fitted writer makes no spelling repairs, so the probe names `legacy`.
-  const writer = "legacy";
-  reportInputs({ options: settings, trace: traceSettings, writer, seedRange });
-  const { createGenerator, englishConfig } = await import(packageName);
-  const { generateWord } = createGenerator({ ...englishConfig, writer });
+  reportInputs({ options: settings, trace: traceSettings, seedRange });
+  const { generateWord } = await import(packageName);
   const { seed, word: traced, witness } = findWitness(
-    generateWord, { ...settings, trace: true }, "spelling repair with an evaluated aspiration decision", inspectSpellingAndAspiration,
+    generateWord, { ...settings, trace: true }, "repair with an evaluated aspiration decision", inspectRepairAndAspiration,
   );
   const options = { ...settings, seed };
-  const inputs = { options, trace: traceSettings, writer };
+  const inputs = { options, trace: traceSettings };
   reportInputs(inputs);
   const { trace, ...word } = traced;
-  const { spellingRepair, aspiration } = witness;
+  const { repair, aspiration } = witness;
   assert.deepEqual(generateWord({ ...options, trace: false }), word, "tracing must only add diagnostics");
 
   const { stages, graphemeSelections, structural, repairs, summary, selection, baseSpelling } = trace;
@@ -166,8 +163,7 @@ async function trace() {
   assert.match(aspiration.targetPhoneme, /\S/);
   assert.ok(Number.isFinite(aspiration.probability), "an evaluated aspiration decision must report a probability");
   assert.ok(Number.isFinite(aspiration.roll), "an evaluated aspiration decision must report a roll");
-  assert.notEqual(spellingRepair.before, spellingRepair.after);
-  assert.ok(baseSpelling.edits.some(edit => edit.rule === spellingRepair.rule), "the repair must have spelling provenance");
+  assert.notEqual(repair.before, repair.after);
   assert.equal(baseSpelling.cells.map(cell => cell.text).join(""), word.written.clean);
   assert.equal(summary.totalDecisions, graphemeSelections.length);
   assert.equal(summary.repairCount, repairs.length);

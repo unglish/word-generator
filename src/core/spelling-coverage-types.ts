@@ -1,6 +1,43 @@
-import type { GraphemeSlot } from "./grapheme-selection.js";
-import type { DoublingSlot } from "./spelling-doubling.js";
-import type { GraphemeReading } from "../types.js";
+import type { GraphemeReading, Phoneme } from "../types.js";
+
+/** Fixed phone/structure context at the spelling-selection boundary. */
+export interface GraphemeSlot {
+  phoneme: Phoneme;
+  prevPhoneme?: Phoneme;
+  nextPhoneme?: Phoneme;
+  index: number;
+  total: number;
+  position: "onset" | "nucleus" | "coda";
+  syllableIndex: number;
+  syllableCount: number;
+  onsetLength: number;
+  nucleusLength: number;
+  codaLength: number;
+  isCluster: boolean;
+  stress?: string;
+  /** Syllable position of the previous phone, if any. */
+  previousPosition?: "onset" | "nucleus" | "coda";
+  /** Written text known to follow this slot (the next part's spelling), if any. */
+  nextWritten?: string;
+}
+
+/** Per-phoneme context for the doubling decision. */
+export interface DoublingSlot {
+  form: string;
+  phoneme: Phoneme;
+  position: "onset" | "nucleus" | "coda";
+  prevPhoneme?: Phoneme;
+  nextNucleus?: Phoneme;
+  nucleusForm: string;
+  stress?: string;
+  prevReduced: boolean;
+  isCluster: boolean;
+  isFirstInCoda: boolean;
+  isLastPhoneme: boolean;
+  isEndOfWord: boolean;
+  isMonosyllabic: boolean;
+  nextIsConsonant: boolean;
+}
 
 export interface SpellingBudgetValues {
   consonantGraphemes: number;

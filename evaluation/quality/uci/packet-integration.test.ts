@@ -8,11 +8,19 @@ import type { Protocol } from "../model.js";
 import { writePacket, type DrawEvidence, type Packet } from "./packet.js";
 import { loadReference, ROOT } from "./reference.js";
 import { renderPacket } from "./report.js";
+import { bandedEnglishConfig } from "../../../src/test-support/banded-english.js";
+
+/**
+ * Overrides that give English its old written-length band, as in `bandedEnglishConfig`.
+ * English has no band, so the acceptance fixture puts it on both sides.
+ */
+const BAND = `syllableStructure: { ...original.syllableStructure,
+  letterLengthTargets: ${JSON.stringify(bandedEnglishConfig.syllableStructure.letterLengthTargets)},
+  letterLengthRelaxedAfter: ${JSON.stringify(bandedEnglishConfig.syllableStructure.letterLengthRelaxedAfter)} }`;
 
 // The hand-picked draws below refer to the weighted engine’s acceptance schedule.
-// `base` names the config export both sides start from: the acceptance fixture's
-// draws were picked under the `legacy` writer, so it pins `legacyEnglishConfig`.
-async function captureFixture(protocol: Protocol, configOverrides: string, base = "englishConfig") {
+// `baseOverrides` apply to both sides, and the after side's overrides can read them as `base`.
+async function captureFixture(protocol: Protocol, configOverrides: string, baseOverrides = "") {
   const directory = await mkdtemp(join(tmpdir(), "unglish-uci-packet-"));
   const baseline = join(directory, "baseline"), generator = join(directory, "generator");
   const before = join(directory, "before"), after = join(directory, "after"), out = join(directory, "packet");
@@ -21,11 +29,12 @@ async function captureFixture(protocol: Protocol, configOverrides: string, base 
     await cp(join(ROOT, "src"), join(checkout, "src"), { recursive: true });
     await writeFile(join(checkout, "package.json"), JSON.stringify({ type: "module" }));
     await writeFile(join(checkout, "src/index.ts"), `
-import { ${base} as original } from "./config/english.js";
+import { englishConfig as original } from "./config/english.js";
 import { createGenerator } from "./core/generate.js";
 export { createGenerator };
 export { createSeededRng } from "./utils/random.js";
-export const englishConfig = { ...original, rootEngine: "legacy-weighted", ${overrides} };
+const base = { ...original, rootEngine: "legacy-weighted", ${baseOverrides} };
+export const englishConfig = { ...base, ${overrides} };
 export const { generateWord } = createGenerator(englishConfig);
 `);
     git(checkout, "init", "-q");
@@ -92,15 +101,15 @@ function pairKey({ profile, seed, drawIndex, random }: PairKey): PairKey {
 
 it("distinguishes different winning attempts and explains scored movers through both packet formats", async () => {
   // Only the acceptance schedule changes. The stream keys are independent of the words selected.
-  const seeds = [8672, 10, 230];
+  const seeds = [18069, 641, 248];
   const protocol: Protocol = {
     schemaVersion: 1, id: "acceptance-fixture", wordsPerReplicate: 1, reviewDrawsPerReplicate: 1,
     profiles: [{ id: "lexicon-default", options: { morphology: false, syllableCount: 1 },
       seeds: { development: seeds, validation: [44, 45] } }],
   };
   const { packet, markdown } = await captureFixture(protocol,
-    "syllableStructure: { ...original.syllableStructure, letterLengthRelaxedAfter: { 1: { 2: 0 } } }", "legacyEnglishConfig");
-  const keys = ["d0fe2239bb0cec68", "80828c69eae06a4e", "4dd9af6811c9eaa9"].map((key, i) => ({
+    "syllableStructure: { ...base.syllableStructure, letterLengthRelaxedAfter: { 1: { 2: 0 } } }", BAND);
+  const keys = ["b07b14b32cad4aff", "0f9709910f971bb9", "ece42717b6af88ea"].map((key, i) => ({
     profile: "lexicon-default", seed: seeds[i], drawIndex: 0, random: { scheme: "stage-streams/1", key },
   }));
   expect(packet.schemaVersion).toBe(3);

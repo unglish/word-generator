@@ -35,6 +35,18 @@
   English used. The fitted writers no longer write an unlicensed
   one-letter whole word such as *y*; see
   [one-letter words](./docs/fitted-writer.md#one-letter-words).
+- The `legacy` writer is removed (#669). A config with no `writer` field now
+  gets `fitted-pair-trigram` instead of `legacy`, and `writer: "legacy"`
+  throws as an unknown writer. `legacyEnglishConfig` is gone. The pipeline no
+  longer runs the medial onset doubler or applies `gapSpellings`, in any
+  config. Both fields still validate. `doubling.medialOnset` has no effect,
+  and a nonempty `gapSpellings` only switches off the pair trigram's one-letter
+  words and initial spellings and the `stressedRootOpening` reading. The
+  `finalize_root_spelling` stage and its random stream are gone; no other
+  stream moves. `trace.orthography` is no longer filled. The
+  `test:spelling-certificates:model` and `audit:gap-spellings` scripts are
+  removed. English already set `writer: "fitted-pair-trigram"`, so English
+  output is unchanged.
 
 ### Changed
 

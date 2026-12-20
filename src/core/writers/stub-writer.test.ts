@@ -2,11 +2,10 @@
  * The writer seam (#604 W1): second writers, registered only here, run end to
  * end through the public generator with no change to core code. The one-letter
  * stub shows the plumbing with a spelling no later stage edits. The plain stub
- * writes real letters, so the pipeline's later spelling stages edit its output.
+ * writes real letters.
  */
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../../index.js";
-import { legacyEnglishConfig } from "../../config/english.js";
 import type { Syllable } from "../../types.js";
 import { BaseSpelling, type SpellingPhone } from "../base-spelling.js";
 import { findExample } from "../../test-support/find-example.js";
@@ -16,10 +15,8 @@ const STUB_WRITER_ID = "stub-one-letter";
 const PLAIN_WRITER_ID = "stub-plain";
 const MISMATCH_WRITER_ID = "stub-mismatch";
 const SEGMENTS = ["onset", "nucleus", "coda"] as const;
-/** Trace rules of the spelling stages that run after any writer. */
-const LATER_STAGE_RULE = /^(gapSpelling|medialOnsetDoubling|medialClosureSpelling)/;
 
-/** One fixed letter per phone. Neither letter is one the medial doubler can double. */
+/** One fixed letter per phone. */
 function stubLetter(segment: SpellingPhone["segment"]): string {
   return segment === "nucleus" ? "o" : "x";
 }
@@ -91,29 +88,26 @@ registerStub(PLAIN_WRITER_ID, (phone) => {
 
 registerStub(MISMATCH_WRITER_ID, (phone) => stubLetter(phone.segment), (clean) => clean.toUpperCase());
 
-// Gap spellings replace an exact bare match whatever the writer wrote, so the
-// one-letter stub's exact assertions run without them.
-const stub = createGenerator({ ...englishConfig, writer: STUB_WRITER_ID, gapSpellings: [] });
-// English has neither gap spellings nor the medial onset doubler (#604 W6);
-// the plain stub takes them from the legacy config, so both stages run on it.
-const plain = createGenerator({ ...legacyEnglishConfig, writer: PLAIN_WRITER_ID });
-const mismatch = createGenerator({ ...englishConfig, writer: MISMATCH_WRITER_ID, gapSpellings: [] });
+const stub = createGenerator({ ...englishConfig, writer: STUB_WRITER_ID });
+const plain = createGenerator({ ...englishConfig, writer: PLAIN_WRITER_ID });
+const mismatch = createGenerator({ ...englishConfig, writer: MISMATCH_WRITER_ID });
 
 describe("writer seam (#604 W1)", () => {
-  it("spells English with the pair trigram, and a config that names no writer with legacy", () => {
+  it("spells English, and a config that names no writer, with the pair trigram", () => {
     expect(englishConfig.writer).toBe("fitted-pair-trigram");
     expect(generateWord({ seed: 604_001, trace: true }).trace?.writer).toBe("fitted-pair-trigram");
-    expect(DEFAULT_WRITER_ID).toBe("legacy");
-    const config = { ...legacyEnglishConfig };
+    expect(DEFAULT_WRITER_ID).toBe("fitted-pair-trigram");
+    const config = { ...englishConfig };
     delete config.writer;
     const omitted = createGenerator(config).generateWord({ seed: 604_001, trace: true });
-    expect(omitted).toEqual(createGenerator(legacyEnglishConfig).generateWord({ seed: 604_001, trace: true }));
+    expect(omitted.trace?.writer).toBe("fitted-pair-trigram");
+    expect(omitted).toEqual(createGenerator(englishConfig).generateWord({ seed: 604_001, trace: true }));
   });
 
   it("rejects an unknown writer and lists the registered ones", () => {
-    expect(listWriters()).toEqual(expect.arrayContaining(["legacy", STUB_WRITER_ID]));
+    expect(listWriters()).toEqual(expect.arrayContaining(["fitted-pair-trigram", STUB_WRITER_ID]));
     expect(() => createGenerator({ ...englishConfig, writer: "missing" })).toThrow(
-      /Unknown writer "missing"\. Registered: .*legacy.*stub-one-letter/,
+      /Unknown writer "missing"\. Registered: .*fitted-pair-trigram.*stub-one-letter/,
     );
   });
 
@@ -147,15 +141,6 @@ describe("writer seam (#604 W1)", () => {
     expect(parts.find((part) => part.role === "root")?.text).toBe(stubParts(word.lexical!.root).join(""));
     expect(word.written.clean).toBe(parts.map((part) => part.text).join(""));
     expect(stub.generateWord({ ...options, trace: false }).written).toEqual(word.written);
-  });
-
-  it("lets the later spelling stages edit a second writer's real letters", () => {
-    const { word, options } = findExample(
-      (candidate) => candidate.trace?.repairs.some((repair) => LATER_STAGE_RULE.test(repair.rule)) ?? false,
-      { property: "a plain-stub word that a later spelling stage edited", limit: 600, generator: plain },
-    );
-    expect(word.trace?.writer).toBe(PLAIN_WRITER_ID);
-    expect(plain.generateWord({ ...options, trace: false }).written).toEqual(word.written);
   });
 
   it("keeps the plain stub's traced, untraced and base spellings in step", () => {

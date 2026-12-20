@@ -19,6 +19,8 @@ import { validateFittedStressTable } from "../core/fitted-stress.js";
 import { validateInflections, type FittedInflections } from "../core/morphology/inflections.js";
 import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import { LEGACY_SYLLABLE_WEIGHT } from "../core/syllable-weight.js";
+import { FITTED_PAIR_TRIGRAM_WRITER_ID } from "../core/writers/fitted-pair-trigram.js";
+import { selectedWriterId } from "../core/writers/registry.js";
 import type { SyllableWeightPolicy } from "../core/syllable-weight.js";
 // ---------------------------------------------------------------------------
 // Repair constraint types
@@ -718,7 +720,7 @@ export interface DoublingConfig {
   suppressBeforeTense: boolean;
   /** Probability modifier for unstressed syllable context (0.0-1.0). */
   unstressedModifier?: number;
-  /** Add root-internal opportunities for explicit realizations when the left vowel supplies the stress cue. */
+  /** No effect: the stage that applied it was removed with the legacy writer (#669). Still validated. */
   medialOnset?: MedialOnsetDoubling;
   /** Sound-specific support for ordinary doubling and inherited medial closures.
    * An empty list disables both. Explicit medial closure replacements are independent.
@@ -1068,8 +1070,8 @@ export interface LanguageConfig {
   rootEngine?: string;
   /**
    * Writer id: the stage that spells the root's sounds. Omission selects
-   * `legacy`, which the built-in English config also names. The generator
-   * builds that writer from this config; there is no plugin loading.
+   * `fitted-pair-trigram`, which the built-in English config also names. The
+   * generator builds that writer from this config; there is no plugin loading.
    */
   writer?: string;
   /** Structural repairs to run before root stress, in order. Omission uses DEFAULT_ROOT_REPAIRS. An empty list skips them. */
@@ -1160,7 +1162,12 @@ export interface LanguageConfig {
   /** Silent-e (magic-e / split digraph) configuration. */
   silentE?: SilentEConfig;
 
-  /** Bare-word spelling overrides keyed by exact phoneme sequence. */
+  /**
+   * Bare-word spelling overrides keyed by exact phoneme sequence. No longer
+   * applied (#669); a nonempty list still switches off the pair trigram's
+   * one-letter words and initial spellings and the `stressedRootOpening`
+   * reading. Still validated.
+   */
   gapSpellings?: GapSpelling[];
 
   /** Post-selection spelling adjustments. */
@@ -1914,7 +1921,7 @@ function validateMedialOnset(policy: MedialOnsetDoubling): void {
 /** Exact gap overrides can depend on the original vowel and affect acceptance. */
 export function resolveRootReadings(config: LanguageConfig): Pick<PronunciationConfig,
   "stressedRootOpening"> {
-  if (config.rootEngine !== "joint-rime-onset" || optionalSetting(config, "writer") !== "fitted-pair-trigram"
+  if (config.rootEngine !== "joint-rime-onset" || selectedWriterId(config) !== FITTED_PAIR_TRIGRAM_WRITER_ID
     || config.gapSpellings?.length) return {};
   return {
     stressedRootOpening: optionalSetting(config.pronunciation, "stressedRootOpening"),

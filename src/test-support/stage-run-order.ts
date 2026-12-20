@@ -4,10 +4,9 @@
  * rely on it, and `stage-stream-wiring.test.ts` checks it against every
  * attempt's recorded draws.
  *
- * A bare word renders its pronunciation inside each attempt, before scoring,
- * and its gap spelling draws from `spell` again after that. An affixed word
- * renders it after selection. The finishing stages run once, for the selected
- * attempt, after every attempt has run.
+ * A bare word renders its pronunciation inside each attempt, before scoring.
+ * An affixed word renders it after selection, once, for the selected attempt,
+ * after every attempt has run.
  *
  * Not part of the published build (excluded in tsconfig.json).
  */
@@ -20,11 +19,11 @@ export type WordKind = "bare" | "affixed";
 const AFTER_SELECTION: Readonly<Record<WordKind, readonly AttemptStage[]>> = {
   bare: [
     "assign_stress", "post_stress_repair",
-    "spell", "render_pronunciation", "spell", "finalize_root_spelling",
+    "spell", "render_pronunciation",
   ],
   affixed: [
     "assign_stress", "post_stress_repair",
-    "preview_morphology", "spell", "finalize_root_spelling", "render_pronunciation",
+    "preview_morphology", "spell", "render_pronunciation",
   ],
 };
 
@@ -44,8 +43,8 @@ function attemptRunOrder(kind: WordKind, syllables: number, plannedStress: boole
 
 /** Stages that run only for the selected attempt, after every attempt has run. */
 export const FINISHING_STAGES: Readonly<Record<WordKind, ReadonlySet<AttemptStage>>> = {
-  bare: new Set(["finalize_root_spelling"]),
-  affixed: new Set(["finalize_root_spelling", "render_pronunciation"]),
+  bare: new Set(),
+  affixed: new Set(["render_pronunciation"]),
 };
 
 /** A traced word's kind: bare when its affix plan is bare or morphology is off. */
