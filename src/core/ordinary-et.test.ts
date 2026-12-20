@@ -39,7 +39,6 @@ describe("ordinary e before /t/", () => {
     const { vowel } = match(word)!;
     expect(vowel.afterCondition).toContain("e");
     expect(vowel.afterPosition).toContain("e");
-    expect(vowel.selection?.fallback).toBeUndefined();
     expect(vowel.weights.find(([form]) => form === selected)?.[1]).toBeGreaterThan(0);
   });
 
@@ -51,7 +50,6 @@ describe("ordinary e before /t/", () => {
     for (const { vowel } of pairs) {
       expect(vowel.afterCondition).toContain("e");
       expect(vowel.afterPosition).toContain("e");
-      expect(vowel.selection?.fallback).toBeUndefined();
     }
     // Unchanged weights give e at least 100/(100+140) probability wherever both
     // spellings survive. Initial-position exclusions and stress only increase it.

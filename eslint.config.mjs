@@ -53,7 +53,6 @@ export default tseslint.config(
     // still read English phonemes and LanguageConfig; #594 step 2 moves them.
     files: [
       "src/core/engines/**/*.ts",
-      "src/core/legacy-weighted.ts",
       "src/core/root-engine.ts",
       "src/core/shape-planner.ts",
       "src/core/segment-boundaries.ts",
@@ -81,8 +80,8 @@ export default tseslint.config(
     rules: languageConfigBoundary("Root engines", "src/core/engines/language-adapters.ts"),
   },
   {
-    // Writers take their own config. Only the writers' language adapters
-    // translate a LanguageConfig into a writer config.
+    // Writers take their own config. Only the writers'
+    // language adapters translate a LanguageConfig into a writer config.
     files: ["src/core/writers/**/*.ts"],
     ignores: [
       "src/core/writers/registry.ts",
@@ -93,7 +92,7 @@ export default tseslint.config(
   },
   {
     files: ["src/core/engines/**/*.ts"],
-    ignores: ["src/core/engines/builtin.ts", "src/core/engines/sound-first.ts", "**/*.test.ts"],
+    ignores: ["src/core/engines/builtin.ts", "**/*.test.ts"],
     rules: {
       "no-restricted-imports": ["error", { patterns: [{
         group: ["**/registry.js", "**/language-adapters.js"],

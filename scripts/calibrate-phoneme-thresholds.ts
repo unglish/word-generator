@@ -252,10 +252,9 @@ async function main() {
   const referencePath = resolve(values.reference ?? join(REPO_ROOT, "evaluation", "corpus", "stage-references.json"));
   if (stage !== "roots" && stage !== "fullCmu") throw new Error("--stage must be roots or fullCmu.");
   type StageLimits = Record<Stage, Record<string, number>>;
-  const limits = loadJson<{ sampleSize: number; seed: number; minCommonBaselinePct: number; legacyWeighted: StageLimits } &
+  const limits = loadJson<{ sampleSize: number; seed: number; minCommonBaselinePct: number } &
     StageLimits>(THRESHOLDS_PATH);
-  const selectedLimits = rootEngine === "legacy-weighted" ? limits.legacyWeighted : limits;
-  const thresholds = { ...selectedLimits[stage], sampleSize: limits.sampleSize, seed: limits.seed,
+  const thresholds = { ...limits[stage], sampleSize: limits.sampleSize, seed: limits.seed,
     minCommonBaselinePct: limits.minCommonBaselinePct, maxGeneratedOnlyMassPct: 0, maxCmuOnlyKeyCount: 0 };
 
   if (values["worker-seed"] !== undefined) {

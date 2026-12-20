@@ -1,10 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { createGenerator, englishConfig, generateWord, TraceCollector } from "../index.js";
-import type { LanguageConfig } from "../config/language.js";
-import type { Phoneme, Syllable, Word, WordGenerationContext } from "../types.js";
+import type { Phoneme, Syllable, WordGenerationContext } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
-import { ruleStress } from "../test-support/rule-stress.js";
 import { assertRootRimeCompatibility, buildRootRimePolicy, isNucleusCodaPairAllowed, isNucleusCompatibleWithCoda } from "./rime-compatibility.js";
 import { repairRootNuclei, repairStressedNuclei } from "./nucleus-repair.js";
 
@@ -12,51 +10,7 @@ const phone = (sound: string): Phoneme => englishConfig.phonemes.find(p => p.sou
 const schwa = { ...phone("ə"), nucleus: 1, startWord: 1, midWord: 1, endWord: 1 };
 const rhotic = { ...phone("ɚ"), nucleus: 10, startWord: 0, midWord: 1, endWord: 0 };
 const goose = { ...phone("u"), nucleus: 2, startWord: 0, midWord: 1, endWord: 0 };
-const pairRules = [{ nucleus: ["ɚ"], coda: ["ŋ"] }];
 const excluded = new Map([["ɚ", new Set(["ŋ"])]]);
-
-function fixedRoot(nuclei: Phoneme[] = [schwa, rhotic, goose], syllables = 2): LanguageConfig {
-  const target = 3 * syllables;
-  const coda = { ...phone("ŋ"), startWord: 1, midWord: 1, endWord: 1 };
-  const one: [number, number][] = [[1, 1]];
-  return {
-    ...englishConfig,
-    // Force the specified nucleus and coda weights to exercise the downstream repair.
-    rootEngine: "legacy-weighted",
-    phonemes: [...englishConfig.phonemes.filter(p => p.nucleus === undefined), ...nuclei, coda],
-    phonemeMaps: {
-      ...englishConfig.phonemeMaps,
-      onset: new Map([["k", [phone("k")]]]),
-      nucleus: new Map(nuclei.map(p => [p.sound, [p]])),
-      coda: new Map([["ŋ", [coda]]]),
-    },
-    clusterConstraint: undefined,
-    clusterLimits: { maxOnset: 1, maxCoda: 1 },
-    clusterWeights: undefined,
-    codaConstraints: { allowedFinal: ["ŋ"], bannedNucleusCodaCombinations: pairRules },
-    gapSpellings: [], morphology: undefined,
-    // These English spelling rules name vowels this reduced inventory lacks.
-    writtenFormConstraints: { ...englishConfig.writtenFormConstraints, hardLetters: undefined, oneLetterWords: undefined },
-    syllableStructure: { maxOnsetLength: 1, maxNucleusLength: 1, maxCodaLength: 1 },
-    phonemeLengthWeights: [[target, 1]],
-    phonemeToSyllableWeights: { [target]: [[syllables, 1]] },
-    generationWeights: {
-      ...englishConfig.generationWeights,
-      onsetLength: { monosyllabic: one, followingNucleus: one, default: one, long: one },
-      codaLength: { monosyllabic: {}, monosyllabicDefault: one, polysyllabicNonzero: one, zeroWeightEndOfWord: 0, zeroWeightMidWord: 0 },
-      probability: { ...englishConfig.generationWeights.probability, finalS: 0, nasalStopExtension: 0 },
-      boundaryPolicy: { equalSonorityDrop: 0, risingCodaDrop: 0 },
-    },
-    pronunciation: {
-      ...englishConfig.pronunciation, vowelReduction: undefined,
-      aspiration: { enabled: false, targets: [{ segment: "onset" }], rules: [{ id: "off", when: {}, probability: 0 }], fallbackProbability: 0 },
-      // Allow the fixture's unstressed-nucleus inventory to take secondary stress.
-      stress: ruleStress({ type: "fixed", fixedPosition: 0 }, {
-        nucleus: { ...englishConfig.pronunciation.stress.nucleus, secondaryStressBan: undefined },
-      }),
-    },
-  };
-}
 function shape(nucleus: Phoneme[], coda: Phoneme[] = [phone("ŋ")]): Syllable {
   return { onset: [phone("k")], nucleus, coda, stress: "ˈ" };
 }
@@ -71,67 +25,90 @@ const repairPolicy = (phonemes: Phoneme[]) => ({ phonemes, stress, rimes, forbid
 
 describe("lexical-root nucleus/coda compatibility", () => {
   it("rechecks the root rime after a configured boundary repair drops its coda", () => {
-    const vowels = [
-      { ...rhotic, nucleus: 100, startWord: 1, midWord: 0 },
-      { ...goose, nucleus: 1, startWord: 1, endWord: 1 },
-    ];
-    const config = fixedRoot(vowels);
-    const k = { ...phone("k"), startWord: 1, midWord: 0, endWord: 0 };
-    const r = { ...phone("r"), startWord: 0, midWord: 1, endWord: 1, onset: 1_000_000, coda: 0 };
-    const l = { ...phone("l"), startWord: 1, midWord: 1, endWord: 1 };
-    config.phonemes = [...config.phonemes.filter(p => !["k", "r", "l"].includes(p.sound)), k, r, l];
-    config.phonemeMaps.onset = new Map([["k", [k]], ["r", [r]]]);
-    config.phonemeMaps.coda = new Map([["l", [l]], ["r", [r]]]);
-    config.clusterConstraint = { banned: [["l", "r"]], repair: "drop-coda" };
-    config.codaConstraints = { allowedFinal: ["l"] };
-    const before = createGenerator(config);
-    const fixed = createGenerator({ ...config, codaConstraints: {
-      ...config.codaConstraints,
-      bannedNucleusCodaCombinations: [{ nucleus: ["ɚ"], coda: ["r"], followingOnset: true }],
-    } });
-    const example = findExample(word => {
-      const trace = word.trace!;
-      return trace.repairs.some(({ rule, before, after }) => rule === "repairClusters" && before === "l|r" && after === "|r")
-        && word.syllables[0].nucleus[0].sound === "ɚ";
-    }, {
-      property: "an open /ɚ/ before /r/ exposed by a cluster repair", limit: 8, generator: before,
-      options: { syllableCount: 2, morphology: false },
+    const base = createGenerator(englishConfig);
+    const findDrop = (candidate: ReturnType<typeof base.generateWord>) => {
+      const stage = candidate.trace!.stages.find(s => s.name === "repairClusters");
+      if (!stage || !candidate.trace!.repairs.some(r => r.rule === "repairClusters" && r.after.startsWith("|"))) return -1;
+      return stage.before.findIndex((sy, i) =>
+        sy.coda.length > 0 && stage.after[i]?.coda.length === 0
+        && candidate.syllables[i]?.coda.length === 0 && candidate.syllables[i + 1]?.onset.length > 0);
+    };
+    const example = findExample(candidate => findDrop(candidate) >= 0, {
+      property: "a boundary coda drop leaving an open syllable before an onset",
+      limit: 2_000, generator: base, options: { morphology: false },
     });
-    const word = fixed.generateWord(example.options);
-    const repairs = word.trace!.repairs;
-    expect(repairs).toContainEqual(expect.objectContaining({ rule: "repairClusters", before: "l|r", after: "|r" }));
-    expect(repairs).toContainEqual(expect.objectContaining({ rule: "repairNucleusRime", before: "ɚ", after: "u" }));
-    expect(word.syllables[0].coda).toEqual([]);
-    expect(word.syllables[0].nucleus[0].sound).toBe("u");
-    expect(word.syllables[1].onset[0].sound).toBe("r");
+    const si = findDrop(example.word);
+    const vowel = example.word.lexical!.root[si].nucleus[0].sound;
+    const nextOnset = example.word.lexical!.root[si + 1].onset[0].sound;
+    const fixed = createGenerator({
+      ...englishConfig,
+      codaConstraints: {
+        ...englishConfig.codaConstraints,
+        bannedNucleusCodaCombinations: [
+          ...(englishConfig.codaConstraints?.bannedNucleusCodaCombinations ?? []),
+          { nucleus: [vowel], coda: [nextOnset], followingOnset: true },
+        ],
+      },
+    });
+    const repaired = fixed.generateWord(example.options);
+    const repairs = repaired.trace!.repairs;
+    expect(repairs).toContainEqual(expect.objectContaining({ rule: "repairClusters", after: expect.stringMatching(/^\|/) }));
+    expect(repairs).toContainEqual(expect.objectContaining({ rule: "repairNucleusRime", before: vowel }));
+    expect(repaired.lexical!.root[si].coda).toEqual([]);
+    expect(repaired.lexical!.root[si].nucleus[0].sound).not.toBe(vowel);
   });
 
-  it("filters copied-back final root repairs before spelling with a prefix offset", () => {
-    const config = fixedRoot();
-    const templates = { bare: 0, prefixed: 0, suffixed: 0, both: 1 };
-    config.morphology = { ...englishConfig.morphology!,
-      prefixes: englishConfig.morphology!.prefixes.filter(affix => affix.written === "un"),
-      suffixes: englishConfig.morphology!.suffixes.filter(affix => affix.written === "tion"),
-      templateWeights: templates,
+  it("preserves a retained coda during public stress repair and records excluded candidates", () => {
+    const config = {
+      ...englishConfig,
+      pronunciation: {
+        ...englishConfig.pronunciation,
+        stress: {
+          ...englishConfig.pronunciation.stress,
+          nucleus: {
+            ...englishConfig.pronunciation.stress.nucleus,
+            stressedNucleusBan: [...(englishConfig.pronunciation.stress.nucleus.stressedNucleusBan ?? []), "ɪ"],
+          },
+        },
+      },
     };
-    let repaired = 0;
-    const generator = createGenerator(config);
-    for (let seed = 0; seed < 40; seed++) {
-      const word = generator.generateWord({ seed, syllableCount: 2, morphology: true, trace: true });
-      expect(word.lexical!.rootSyllableStart).toBe(1);
-      const root = word.trace!.stages.find(stage => stage.name === "generateWrittenForm")!.before;
-      for (const syllable of root) {
-        expect(syllable.coda).toEqual(["ŋ"]);
-        expect(syllable.nucleus).not.toContain("ɚ");
-      }
-      const events = word.trace!.repairs.filter(event => event.rule === "repairFinalStressedNuclei" && event.nucleusReplacement);
-      for (const event of events) {
-        repaired++;
-        expect(event.after).toBe("u");
-        expect(event.nucleusReplacement).toMatchObject({ syllableIndex: 1, coda: ["ŋ"], positivePairExclusions: 1 });
-      }
-    }
-    expect(repaired).toBeGreaterThan(0);
+    const { word } = findExample(candidate =>
+      candidate.trace!.repairs.some(r => r.rule === "repairStressedNuclei" && r.nucleusReplacement?.coda.includes("ŋ")), {
+      property: "a public stressed-nucleus repair before /ŋ/", limit: 2_000,
+      generator: createGenerator(config), options: { morphology: false },
+    });
+    const repair = word.trace!.repairs.find(r => r.rule === "repairStressedNuclei" && r.nucleusReplacement?.coda.includes("ŋ"))!;
+    const si = repair.nucleusReplacement!.syllableIndex;
+    const stage = word.trace!.stages.find(s => s.name === "repairStressedNuclei")!;
+    expect(stage.before[si].nucleus).toContain("ɪ");
+    expect(stage.after[si].coda).toEqual(stage.before[si].coda);
+    expect(stage.after[si].nucleus).not.toContain("ɪ");
+    expect(repair.nucleusReplacement).toMatchObject({ domain: "lexical-root", weighting: "nucleus-only" });
+    expect(repair.nucleusReplacement!.positivePairExclusions).toBeGreaterThan(0);
+    expect(() => assertRootRimeCompatibility(word.lexical!.root, buildRootRimePolicy(config.codaConstraints))).not.toThrow();
+  });
+
+  it("replays copied-back final root stress repair with a prefix offset", () => {
+    const config = {
+      ...englishConfig,
+      morphology: {
+        ...englishConfig.morphology!,
+        prefixes: englishConfig.morphology!.prefixes.filter(a => a.written === "un"),
+        suffixes: englishConfig.morphology!.suffixes.filter(a => a.written === "tion"),
+        templateWeights: { bare: 0, prefixed: 0, suffixed: 0, both: 1 },
+      },
+    };
+    const { word } = findExample(candidate =>
+      candidate.trace!.repairs.some(r => r.rule === "repairFinalStressedNuclei" && r.nucleusReplacement !== undefined), {
+      property: "a prefixed+suffixed final stressed nucleus repair", limit: 1_000,
+      generator: createGenerator(config), options: { morphology: true },
+    });
+    const repair = word.trace!.repairs.find(r => r.rule === "repairFinalStressedNuclei" && r.nucleusReplacement !== undefined)!;
+    expect(word.lexical!.rootSyllableStart).toBe(1);
+    expect(repair.nucleusReplacement!.domain).toBe("lexical-root");
+    expect(repair.nucleusReplacement!.syllableIndex).toBeGreaterThanOrEqual(0);
+    expect(repair.nucleusReplacement!.syllableIndex).toBeLessThan(word.lexical!.root.length);
+    expect(() => assertRootRimeCompatibility(word.lexical!.root, buildRootRimePolicy(config.codaConstraints))).not.toThrow();
   });
 
   it("uses the retained root coda for copied-back repairs without constraining affix repairs", () => {
@@ -176,46 +153,6 @@ describe("lexical-root nucleus/coda compatibility", () => {
     expect(() => assertRootRimeCompatibility([shape([rhotic], [])], rimes)).not.toThrow();
   });
 
-  it("preserves a retained coda during public stress repair and records excluded candidates", () => {
-    const { word } = findExample(word => word.trace!.repairs.some(repair => repair.rule === "repairStressedNuclei"), {
-      property: "a public stressed-nucleus repair", limit: 10, generator: createGenerator(fixedRoot()),
-      options: { syllableCount: 2, morphology: false },
-    });
-    const stage = word.trace!.stages.find(item => item.name === "repairStressedNuclei")!;
-    expect(stage.before[0]).toEqual({ onset: ["k"], nucleus: ["ə"], coda: ["ŋ"], stress: "ˈ" });
-    expect(stage.before[1]).toMatchObject({ onset: ["k"], nucleus: ["ə"], coda: ["ŋ"] });
-    expect(stage.after[0]).toEqual({ onset: ["k"], nucleus: ["u"], coda: ["ŋ"], stress: "ˈ" });
-    expect(stage.after[1]).toEqual(stage.before[1]);
-    expect(word.trace!.repairs.find(repair => repair.rule === "repairStressedNuclei")!.nucleusReplacement).toEqual({
-      domain: "lexical-root", syllableIndex: 0, nucleusIndex: 0, coda: ["ŋ"],
-      edges: { initial: false, final: false }, weighting: "nucleus-only",
-      eligibleCandidateEntries: 1, positivePairExclusions: 1, totalWeight: 2,
-    });
-  });
-
-  it("honors custom exclusions without silently imposing default English pair bans", () => {
-    const config = fixedRoot();
-    config.codaConstraints!.bannedNucleusCodaCombinations = [{ nucleus: ["u"], coda: ["ŋ"] }];
-    const word = createGenerator(config).generateWord({ seed: 17, syllableCount: 2, morphology: false, trace: true });
-    expect(word.syllables[0].nucleus[0].sound).toBe("ɚ");
-    expect(word.syllables[0].coda.map(p => p.sound)).toEqual(["ŋ"]);
-  });
-
-  it("keeps the assertion scoped before custom surface reduction", () => {
-    const config = fixedRoot();
-    config.pronunciation.vowelReduction = { enabled: true, reduceSecondaryStress: true, rules: [{ source: "ə", target: "ɚ", probability: 100 }] };
-    const prepare = (word: Word) => word.trace!.stages.find(stage => stage.name === "generateWrittenForm")!.before;
-    // reduceSecondaryStress reaches the ə only when the second syllable takes secondary stress.
-    const { word } = findExample(word => prepare(word)[1].stress === "ˌ", {
-      property: "a secondary-stressed second root syllable", limit: 30, generator: createGenerator(config),
-      options: { syllableCount: 2, morphology: false },
-    });
-    const prepared = prepare(word);
-    expect(prepared[1]).toEqual({ onset: ["k"], nucleus: ["ə"], coda: ["ŋ"], stress: "ˌ" });
-    expect(word.syllables[1].nucleus[0].sound).toBe("ɚ");
-    expect(word.syllables[1].coda.map(p => p.sound)).toEqual(["ŋ"]);
-  });
-
   it("filters a hand-built exposed edge while preserving its retained coda", () => {
     const source = { ...schwa, nucleusWordPosition: { initial: 0, medial: 1, final: 0 } };
     const alternatives = [rhotic, goose].map(p => ({ ...p, nucleusWordPosition: { initial: 3, medial: 0, final: 0 } }));
@@ -233,9 +170,6 @@ describe("lexical-root nucleus/coda compatibility", () => {
 
   it.each([[], [rhotic], [{ ...goose, nucleus: 0 }], [{ ...goose, nucleus: -1 }], [{ ...goose, nucleus: Infinity }], [{ ...goose, nucleus: NaN }]].map(alternatives => ({ alternatives })))(
     "throws only when the first-nucleus stress repair is invoked with no finite positive eligible pool: $alternatives", ({ alternatives }) => {
-      const config = fixedRoot([schwa, ...alternatives]);
-      expect(() => createGenerator(config).generateWord({ seed: 17, syllableCount: 2, morphology: false })).toThrow(/No eligible stressed nucleus/);
-      expect(() => createGenerator(fixedRoot([schwa, ...alternatives], 1)).generateWord({ seed: 17, syllableCount: 1, morphology: false })).toThrow(/No eligible stressed nucleus/);
       const context = repairContext([shape([schwa])]);
       expect(() => repairStressedNuclei(context, repairPolicy([schwa, ...alternatives]))).toThrow(/No eligible stressed nucleus/);
       expect(context.rand).not.toHaveBeenCalled();
@@ -300,17 +234,6 @@ describe("lexical-root nucleus/coda compatibility", () => {
     detail.coda[0] = "s"; detail.edges.initial = true;
     expect(trace.repairs[0].nucleusReplacement!.coda).toEqual(["ŋ"]);
     expect(trace.repairs[0].nucleusReplacement!.edges.initial).toBe(false);
-  });
-
-  it("preserves public outputs and stage draws when an added configured pair is inapplicable", () => {
-    const plainConfig = fixedRoot([schwa, goose]);
-    plainConfig.codaConstraints!.bannedNucleusCodaCombinations = [];
-    const constrainedConfig = fixedRoot([schwa, goose]);
-    const plain = createGenerator(plainConfig), constrained = createGenerator(constrainedConfig);
-    for (let seed = 712; seed < 712 + 100; seed++) {
-      const options = { seed, syllableCount: 2, morphology: false };
-      expectSameWordsAndDraws(() => constrained.generateWord(options), () => plain.generateWord(options), `seed ${seed}`);
-    }
   });
 
   it.each([false, true])("preserves trace/no-trace output and stage draws with morphology=%s", morphology => {

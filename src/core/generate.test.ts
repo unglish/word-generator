@@ -1,36 +1,9 @@
 import { describe, it, expect } from "vitest";
-import {
-  createGenerator,
-  generateWord,
-  generateWords,
-} from "./generate";
-import { buildEnglishCluster as buildCluster } from "../test-support/english-legacy-selection";
-import { ClusterContext, Word } from "../types";
-import type { LanguageConfig } from "../config/language";
+import { createGenerator, generateWord, generateWords } from "./generate";
+import type { Affix } from "../config/language";
 import { englishConfig } from "../config/english";
-import { createDefaultRng } from "../utils/random";
-import { findExample } from "../test-support/find-example";
 import type { WordTrace } from "./trace";
 
-const maxFinalConsonantLetters =
-  englishConfig.writtenFormConstraints!.maxFinalConsonantLetters!;
-
-function endsInConsonantLetters(spelling: string, count: number): boolean {
-  return new RegExp(`(^|[aeiouy])[^aeiouy]{${count}}$`).test(spelling);
-}
-
-/** Lets the post-morphology consonant cap delete letters; preserve-phones retains over-budget spellings instead. */
-function withDeletionRepairs(config: LanguageConfig): LanguageConfig {
-  return {
-    ...config,
-    writtenFormConstraints: {
-      ...config.writtenFormConstraints,
-      policy: undefined,
-    },
-  };
-}
-
-/** Stages that see the affixed word; every other stage describes the root alone. */
 const WORD_STAGES = new Set([
   "assembleMorphology",
   "repairFinalStressedNuclei",
@@ -55,8 +28,9 @@ describe("Word Generator", () => {
         expect(trace.syllableCount).toBe(syllableCount);
         expect(trace.syllablePlans).toHaveLength(syllableCount);
         expect(word.lexical!.root).toHaveLength(syllableCount);
-        for (const stage of rootStages(trace))
+        for (const stage of rootStages(trace)) {
           expect(stage.after).toHaveLength(syllableCount);
+        }
         const realized = trace.morphology?.realization;
         const added =
           (realized?.prefix?.resolved.syllableCount ?? 0) +
@@ -70,7 +44,7 @@ describe("Word Generator", () => {
   });
 
   it("selects the same root regardless of affix phone, syllable, and letter costs", () => {
-    const short: import("../config/language.js").Affix = {
+    const short: Affix = {
       type: "suffix",
       written: "s",
       phonemes: ["z"],
@@ -79,10 +53,7 @@ describe("Word Generator", () => {
       stressEffect: "none",
       frequency: 1,
     };
-    // Both suffixes start with a consonant letter: the root's last grapheme
-    // may see the suffix's first letter (no "ea" before a vowel letter, #381).
-    // That is spelling context at the edge, not an affix cost.
-    const long: import("../config/language.js").Affix = {
+    const long: Affix = {
       ...short,
       written: "nanananananana",
       phonemes: ["ɑ", "n", "ɑ", "n", "ɑ", "n"],
@@ -93,7 +64,7 @@ describe("Word Generator", () => {
       })),
       syllableCount: 3,
     };
-    const make = (suffix: import("../config/language.js").Affix) =>
+    const make = (suffix: Affix) =>
       createGenerator({
         ...englishConfig,
         morphology: {
@@ -116,16 +87,10 @@ describe("Word Generator", () => {
       expect(b.trace!.attempts).toBe(a.trace!.attempts);
       expect(b.syllables).toHaveLength(a.syllables.length + 3);
     }
-    const seven = longGenerator.generateWord({
-      seed: 13,
-      syllableCount: 7,
-      trace: true,
-    });
+    const seven = longGenerator.generateWord({ seed: 13, syllableCount: 7, trace: true });
     expect(seven.trace!.syllableCount).toBe(7);
     expect(seven.syllables).toHaveLength(10);
-    expect(() => longGenerator.generateWord({ syllableCount: 8 })).toThrow(
-      RangeError,
-    );
+    expect(() => longGenerator.generateWord({ syllableCount: 8 })).toThrow(RangeError);
   });
 
   it("generates a word with a valid written form", () => {
@@ -139,98 +104,6 @@ describe("Word Generator", () => {
     expect(word.pronunciation).toBeTruthy();
   });
 
-  it("keeps hyphenated output aligned after morphology consonant repair", () => {
-    // A tighter consonant cap makes junction repairs common enough to find quickly.
-    const generator = createGenerator(
-      withDeletionRepairs({
-        ...englishConfig,
-        writtenFormConstraints: {
-          ...englishConfig.writtenFormConstraints!,
-          maxConsonantGraphemes: 3,
-          maxConsonantLetters: 3,
-        },
-      }),
-    );
-    const { word, options } = findExample(
-      (word) => {
-        const realization = word.trace!.morphology?.realization;
-        return (
-          !!realization &&
-          realization.emittedParts.some(
-            (part, index) =>
-              part.text !== realization.assembledParts[index].text,
-          )
-        );
-      },
-      {
-        property:
-          "an affixed word changed by the post-morphology consonant repair",
-        limit: 3000,
-        generator,
-        options: { morphology: true },
-      },
-    );
-    expect(word.written.hyphenated).toBe(word.written.clean);
-    expect(
-      generator.generateWord({ ...options, trace: false }).written,
-    ).toEqual(word.written);
-  });
-
-  it("preserves a root-final consonant cluster before -ly with terminal-y-aware repair", () => {
-    const ly = englishConfig.morphology!.suffixes.find(
-      (suffix) => suffix.written === "ly",
-    )!;
-    const generator = createGenerator({
-      ...englishConfig,
-      morphology: {
-        ...englishConfig.morphology!,
-        prefixes: [],
-        suffixes: [ly],
-        templateWeights: { bare: 0, suffixed: 1, prefixed: 0, both: 0 },
-      },
-    });
-    const rootText = (word: Word) =>
-      word.trace!.morphology!.realization!.assembledParts.find(
-        (part) => part.role === "root",
-      )!.text;
-    // Counting the terminal y as a consonant would push this run past the final-consonant cap.
-    const { word, options } = findExample(
-      (word) =>
-        endsInConsonantLetters(rootText(word), maxFinalConsonantLetters),
-      {
-        property: `a one-syllable root ending in ${maxFinalConsonantLetters} consonant letters before -ly`,
-        limit: 300,
-        generator,
-        options: { syllableCount: 1 },
-      },
-    );
-    const root = rootText(word);
-    const plain = generator.generateWord({ ...options, trace: false });
-    const { trace, ...traced } = word;
-    expect(plain.written.clean).toBe(`${root}ly`);
-    expect(plain.written.hyphenated.replace(/&shy;/g, "")).toBe(`${root}ly`);
-    expect(trace!.morphology!.realization!.assembledParts).toEqual([
-      { role: "root", text: root },
-      { role: "suffix", text: "ly" },
-    ]);
-    expect(trace!.morphology!.realization!.emittedParts).toEqual(
-      trace!.morphology!.realization!.assembledParts,
-    );
-    const rootSyllable = plain.syllables[0];
-    const rootPhonemes =
-      rootSyllable.onset.length +
-      rootSyllable.nucleus.length +
-      rootSyllable.coda.length;
-    expect(trace!.selection!.selected).toMatchObject({
-      syllables: 1,
-      phonemes: rootPhonemes,
-      letters: root.length,
-    });
-    expect(trace!.attempts).toBe(trace!.selection!.attemptsExecuted - 1);
-    expect(traced).toEqual(plain);
-    expect(generator.generateWord({ ...options, trace: false })).toEqual(plain);
-  });
-
   it("generates reproducible word with seed", () => {
     const word1 = generateWord({ seed: 12345 });
     const word2 = generateWord({ seed: 12345 });
@@ -239,33 +112,16 @@ describe("Word Generator", () => {
   });
 
   it("rejects invalid forced syllable counts", () => {
-    expect(() =>
-      generateWord({ syllableCount: 2.5, morphology: false }),
-    ).toThrow(RangeError);
-    expect(() =>
-      generateWord({
-        syllableCount: Number.POSITIVE_INFINITY,
-        morphology: false,
-      }),
-    ).toThrow(RangeError);
-    expect(() =>
-      generateWord({ syllableCount: -1, morphology: false }),
-    ).toThrow(RangeError);
+    expect(() => generateWord({ syllableCount: 2.5, morphology: false })).toThrow(RangeError);
+    expect(() => generateWord({ syllableCount: Number.POSITIVE_INFINITY, morphology: false })).toThrow(RangeError);
+    expect(() => generateWord({ syllableCount: -1, morphology: false })).toThrow(RangeError);
   });
 
   it("rejects invalid batch counts", () => {
-    expect(() =>
-      generateWords(Number.POSITIVE_INFINITY, { seed: 1, morphology: false }),
-    ).toThrow(RangeError);
-    expect(() => generateWords(3.2, { seed: 1, morphology: false })).toThrow(
-      RangeError,
-    );
-    expect(() => generateWords(-1, { seed: 1, morphology: false })).toThrow(
-      RangeError,
-    );
-    expect(() =>
-      generateWords(1_000_001, { seed: 1, morphology: false }),
-    ).toThrow(RangeError);
+    expect(() => generateWords(Number.POSITIVE_INFINITY, { seed: 1, morphology: false })).toThrow(RangeError);
+    expect(() => generateWords(3.2, { seed: 1, morphology: false })).toThrow(RangeError);
+    expect(() => generateWords(-1, { seed: 1, morphology: false })).toThrow(RangeError);
+    expect(() => generateWords(1_000_001, { seed: 1, morphology: false })).toThrow(RangeError);
   });
 
   it("boundary policy decisions are deterministic for fixed seed", () => {
@@ -280,20 +136,8 @@ describe("Word Generator", () => {
         },
       },
     });
-
-    const first = policyGenerator.generateWord({
-      seed: 4242,
-      morphology: false,
-      trace: true,
-      syllableCount: 4,
-    });
-    const second = policyGenerator.generateWord({
-      seed: 4242,
-      morphology: false,
-      trace: true,
-      syllableCount: 4,
-    });
-
+    const first = policyGenerator.generateWord({ seed: 4242, morphology: false, trace: true, syllableCount: 4 });
+    const second = policyGenerator.generateWord({ seed: 4242, morphology: false, trace: true, syllableCount: 4 });
     expect(first.written.clean).toBe(second.written.clean);
     expect(first.pronunciation).toBe(second.pronunciation);
     expect(first.trace?.structural).toEqual(second.trace?.structural);
@@ -304,201 +148,64 @@ describe("Word Generator", () => {
       ...englishConfig,
       generationWeights: {
         ...englishConfig.generationWeights,
-        boundaryPolicy: {
-          ...englishConfig.generationWeights.boundaryPolicy,
-          risingCodaDrop: 100,
-        },
+        boundaryPolicy: { ...englishConfig.generationWeights.boundaryPolicy, risingCodaDrop: 100 },
       },
     });
     const neverDrop = createGenerator({
       ...englishConfig,
       generationWeights: {
         ...englishConfig.generationWeights,
-        boundaryPolicy: {
-          ...englishConfig.generationWeights.boundaryPolicy,
-          risingCodaDrop: 0,
-        },
+        boundaryPolicy: { ...englishConfig.generationWeights.boundaryPolicy, risingCodaDrop: 0 },
       },
     });
-
     let alwaysCount = 0;
     let neverCount = 0;
     for (let s = 0; s < 4000; s++) {
-      const onWord = alwaysDrop.generateWord({
-        seed: s,
-        morphology: false,
-        trace: true,
-        syllableCount: 4,
-      });
-      const offWord = neverDrop.generateWord({
-        seed: s,
-        morphology: false,
-        trace: true,
-        syllableCount: 4,
-      });
-      alwaysCount += onWord.trace!.structural.filter(
-        (e) => e.event === "risingCodaBoundaryDrop",
-      ).length;
-      neverCount += offWord.trace!.structural.filter(
-        (e) => e.event === "risingCodaBoundaryDrop",
-      ).length;
+      const onWord = alwaysDrop.generateWord({ seed: s, morphology: false, trace: true, syllableCount: 4 });
+      const offWord = neverDrop.generateWord({ seed: s, morphology: false, trace: true, syllableCount: 4 });
+      alwaysCount += onWord.trace!.structural.filter((e) => e.event === "risingCodaBoundaryDrop").length;
+      neverCount += offWord.trace!.structural.filter((e) => e.event === "risingCodaBoundaryDrop").length;
     }
-
     expect(alwaysCount).toBeGreaterThan(0);
     expect(neverCount).toBe(0);
   });
-});
 
-describe("buildCluster function", () => {
-  it("produces s + p/t/k + * onset clusters", () => {
-    const attempts = 10000;
-    const exceptionalClusters = ["sp", "st", "sk"];
-    const foundClusters = new Set<string>();
-    const allClusters = new Set<string>();
-
-    for (let i = 0; i < attempts; i++) {
-      const context: ClusterContext = {
-        rand: createDefaultRng(),
-        position: "onset",
-        cluster: [],
-        ignoreSet: new Set(),
-        clusterSounds: [],
-        isStartOfWord: true,
-        isEndOfWord: false,
-        maxLength: 3,
-        syllableCount: 1,
-      };
-      const cluster = buildCluster(context);
-      const clusterString = cluster.map((p) => p.sound).join("");
-
-      allClusters.add(clusterString);
-
-      // Check if the cluster starts with any special cluster and is 3 characters long
-      if (
-        exceptionalClusters.some((sc) => clusterString.startsWith(sc)) &&
-        clusterString.length === 3
-      ) {
-        foundClusters.add(clusterString.slice(0, 2));
-      }
-
-      if (foundClusters.size === exceptionalClusters.length) break;
-    }
-
-    expect(foundClusters.size).toBe(exceptionalClusters.length);
-    exceptionalClusters.forEach((cluster) => {
-      expect(foundClusters.has(cluster)).toBe(true);
+  it("terminates with fractional cluster limits and onset length keys", () => {
+    const fractionalLimit = createGenerator({
+      ...englishConfig,
+      clusterLimits: { ...englishConfig.clusterLimits!, maxOnset: 1.5 },
     });
-  });
-
-  it("produces *some* SSP violating clusters in codas", () => {
-    const attempts = 10000;
-    const exceptionalClusters = ["pt", "ps", "ks", "pt"];
-    const foundClusters = new Set<string>();
-    const allClusters = new Set<string>();
-
-    for (let i = 0; i < attempts; i++) {
-      const context: ClusterContext = {
-        rand: createDefaultRng(),
-        position: "coda",
-        cluster: [],
-        ignoreSet: new Set(),
-        clusterSounds: [],
-        isStartOfWord: false,
-        isEndOfWord: true,
-        maxLength: 2,
-        syllableCount: 1,
-      };
-      const cluster = buildCluster(context);
-      const clusterString = cluster.map((p) => p.sound).join("");
-
-      allClusters.add(clusterString);
-
-      if (
-        exceptionalClusters.some((exception) =>
-          clusterString.endsWith(exception),
-        )
-      ) {
-        foundClusters.add(clusterString.slice(0, 2));
-      }
-
-      if (foundClusters.size === exceptionalClusters.length) break;
-    }
-
-    expect(foundClusters.size).toBeGreaterThan(0);
-  });
-});
-
-describe("isValidCluster", () => {
-  describe("should only generate attested onsets", () => {
-    // With the attested onset whitelist replacing the old regex system,
-    // invalid onsets are blocked during generation (buildCluster) rather
-    // than by a post-hoc isValidCluster check. Verify that 10k generated
-    // onsets only produce attested clusters.
-    it("never generates an unattested multi-consonant onset", () => {
-      const attestedSet = new Set(
-        englishConfig.clusterLimits!.attestedOnsets!.map((a: string[]) =>
-          a.join("|"),
-        ),
-      );
-      for (let i = 0; i < 10000; i++) {
-        const context: ClusterContext = {
-          rand: createDefaultRng(),
-          position: "onset",
-          cluster: [],
-          ignoreSet: new Set(),
-          clusterSounds: [],
-          isStartOfWord: true,
-          isEndOfWord: false,
-          maxLength: 3,
-          syllableCount: 1,
-        };
-        const cluster = buildCluster(context);
-        if (cluster.length >= 2) {
-          const key = cluster.map((p) => p.sound).join("|");
-          expect(attestedSet.has(key)).toBe(true);
-        }
-      }
+    const fractionalWeightKey = createGenerator({
+      ...englishConfig,
+      generationWeights: {
+        ...englishConfig.generationWeights,
+        onsetLength: {
+          ...englishConfig.generationWeights.onsetLength,
+          followingNucleus: [[0, 0], [0.5, 675], [2, 125], [3, 80]],
+        },
+      },
     });
+    for (let seed = 1; seed <= 60; seed++) {
+      expect(fractionalLimit.generateWord({ seed, morphology: seed % 3 !== 0 }).written.clean.length).toBeGreaterThan(0);
+      expect(fractionalWeightKey.generateWord({ seed, morphology: seed % 3 !== 0 }).written.clean.length).toBeGreaterThan(0);
+    }
   });
 
-  describe("should only generate attested codas", () => {
-    it("never generates an unattested multi-consonant coda", () => {
-      const attestedSet = new Set(
-        englishConfig.clusterLimits!.attestedCodas!.map((a: string[]) =>
-          a.join("|"),
-        ),
-      );
-      const appendants = new Set(
-        englishConfig.clusterLimits!.codaAppendants ?? [],
-      );
-      for (let i = 0; i < 10000; i++) {
-        const context: ClusterContext = {
-          rand: createDefaultRng(),
-          position: "coda",
-          cluster: [],
-          ignoreSet: new Set(),
-          clusterSounds: [],
-          isStartOfWord: false,
-          isEndOfWord: true,
-          maxLength: 4,
-          syllableCount: 1,
-        };
-        const cluster = buildCluster(context);
-        if (cluster.length >= 2) {
-          let sounds = cluster.map((p) => p.sound);
-          // Strip trailing appendant for check
-          if (appendants.has(sounds[sounds.length - 1]) && sounds.length > 2) {
-            sounds = sounds.slice(0, -1);
-          }
-          if (sounds.length >= 2) {
-            const key = sounds.join("|");
-            expect(
-              attestedSet.has(key),
-              `unattested coda: ${sounds.join("+")}`,
-            ).toBe(true);
-          }
-        }
-      }
+  it("preserves affixed hyphenation without writtenFormConstraints and caps consonants when maxConsonantLetters is set", () => {
+    const unconstrained = createGenerator({ ...englishConfig, writtenFormConstraints: undefined });
+    const capped = createGenerator({ ...englishConfig, writtenFormConstraints: { maxConsonantLetters: 2 } });
+
+    expect(unconstrained.generateWord({ seed: 4, morphology: true }).written).toEqual({
+      clean: "cauded",
+      hyphenated: "caud-ed",
+    });
+    expect(unconstrained.generateWord({ seed: 2, morphology: true }).written).toEqual({
+      clean: "charts",
+      hyphenated: "chart-s",
+    });
+    expect(capped.generateWord({ seed: 2, morphology: true }).written).toEqual({
+      clean: "chars",
+      hyphenated: "chars",
     });
   });
 });

@@ -140,10 +140,16 @@ describe("alignment report", () => {
   it("states coverage and the checks, the same way twice", () => {
     const input = {
       preamble: ["- preamble"], model, population: inputs.length, aligned, unaligned,
-      tighterLimits: { maxLetters: [], maxSounds: ["box", "fox", "ox"] }, inventory: new Set(["ck\tk"]),
+      tighterLimits: { maxLetters: [], maxSounds: ["box", "fox", "ox"] },
     };
     const report = formatAlignmentReport(input);
     expect(formatAlignmentReport(input)).toBe(report);
+    expect(report.match(/^### .+$/gm)).toEqual([
+      "### The 30 most frequent letter groups for 10 sounds",
+      "### Every 500th aligned root",
+      "### The 30 rarest pairs that occur at least twice",
+      "### Pairs that cover two sounds",
+    ]);
     expect(report).toContain(`${aligned.length} of ${inputs.length} audited roots aligned`);
     expect(report).toContain("- `x`: no alignment within 4 letters per sound and 2 sounds per letter.");
     expect(report).toContain("| `le`=/ə l/ | swap | 4 | 4 | bottle, little, battle |");

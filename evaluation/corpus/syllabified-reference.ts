@@ -1,7 +1,7 @@
 import type { LanguageConfig } from "../../src/config/language.js";
 import { buildRuntime } from "../../src/core/generate.js";
 import { validateJunction } from "../../src/core/junction.js";
-import { isOrdinaryClusterCandidate } from "../../src/core/legacy-weighted.js";
+import { isOrdinaryClusterCandidate } from "../../src/core/cluster-building.js";
 import { isNucleusCompatibleWithCoda, isNucleusCompatibleWithFollowingOnset, isNucleusCompatibleWithOnset } from "../../src/core/rime-compatibility.js";
 import { noDraws } from "../../src/core/stage-streams.js";
 import type { ObservedWordInput } from "../../src/phonology/identity.js";

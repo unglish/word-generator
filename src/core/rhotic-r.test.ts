@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { createGenerator, createSeededRng, englishConfig, TraceCollector, type SyllableSnapshot } from "../index.js";
+import { createGenerator, createSeededRng, englishConfig, TraceCollector } from "../index.js";
 import type { LanguageConfig } from "../config/language.js";
 import type { Phoneme, Syllable, Word, WordGenerationContext } from "../types.js";
-import { findExample, searchSeeds } from "../test-support/find-example.js";
+import { searchSeeds } from "../test-support/find-example.js";
 import {
   assertRootRimeCompatibility, buildBannedNucleusPairs, isNucleusCompatibleWithFollowingOnset,
 } from "./rime-compatibility.js";
@@ -28,11 +28,6 @@ function rhoticR(syllables: readonly Shape[]): Array<"coda" | "onset"> {
     }
   });
   return found;
-}
-
-function stageShapes(syllables: readonly SyllableSnapshot[]): Shape[] {
-  const phones = (sounds: string[]) => sounds.map(sound => ({ sound }));
-  return syllables.map(s => ({ onset: phones(s.onset), nucleus: phones(s.nucleus), coda: phones(s.coda) }));
 }
 
 /** English with the #410 rule removed: the generator's behavior before the fix. */
@@ -100,24 +95,6 @@ describe("rhotic vowel + /r/ (#410)", () => {
     const retained = open(schwa);
     repairStressedNuclei(context, repairPolicy([rhotic]), { syllables: [retained], start: 0 });
     expect(context.word.syllables[0].nucleus[0].sound).toBe("ɚ");
-  });
-
-  it("finds an /ɚ r/ root in the unconstrained generator, and English avoids it at that seed", () => {
-    // The weighted engine can propose an internal /ɚr/ rime with the ban removed.
-    // The fitted dictionary has no such rime to draw even without the ban.
-    const unconstrained = createGenerator({ ...withoutRhoticRRule(), rootEngine: "legacy-weighted" });
-    const english = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
-    for (const kind of ["coda", "onset"] as const) {
-      const example = findExample(word => rhoticR(word.syllables).includes(kind), {
-        property: `a rhotic vowel followed by /r/ in the ${kind}`,
-        generator: unconstrained,
-        options: { morphology: false },
-        limit: 9000,
-      });
-      const fixed = english.generateWord(example.options);
-      expect(rhoticR(fixed.syllables), `${example.word.pronunciation} -> ${fixed.pronunciation}`).toEqual([]);
-      for (const stage of fixed.trace!.stages) expect(rhoticR(stageShapes(stage.after)), stage.name).toEqual([]);
-    }
   });
 
   it("still allows /ɚ r/ across a prefix join (overrule)", () => {

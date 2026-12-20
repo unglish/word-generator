@@ -9,7 +9,6 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { graphemes } from "../../src/elements/graphemes/index.js";
 import { git } from "../quality/git.js";
 import { E2_FITTING_ASSUMPTION } from "./fit-assumption.js";
 import { FOLD_COUNT, FOLD_KEY } from "./real-word-score.js";
@@ -50,7 +49,6 @@ const report = formatAlignmentReport({
     maxLetters: tighter({ ...ALIGNMENT_LIMITS, maxLetters: ALIGNMENT_LIMITS.maxLetters - 1 }),
     maxSounds: tighter({ ...ALIGNMENT_LIMITS, maxSounds: ALIGNMENT_LIMITS.maxSounds - 1 }),
   },
-  inventory: new Set(graphemes.map(grapheme => `${grapheme.form}\t${grapheme.phoneme}`)),
 });
 
 await mkdir(values.out);

@@ -5,9 +5,22 @@
  * `node:fs`.
  */
 import table from "./data/fitted-pair-bigram-v2.json" with { type: "json" };
-import type { FittedTableSource } from "./fitted-writer-data.js";
 
 export const FITTED_PAIR_BIGRAM_TABLE_VERSION = "fitted-pair-bigram-v2" as const;
+
+/** What a fitted table was fitted from, so a regeneration can be checked against it. */
+export interface FittedTableSource {
+  readonly alignment: string;
+  readonly alignedDigest: string;
+  readonly cmu: string;
+  readonly phaseOne: string;
+  readonly codaAudit: string;
+  /** The aligned roots the table was fitted from. */
+  readonly roots: number;
+  /** The rule that left aligned roots out of the fit, and how many it left out. */
+  readonly leftOut: { readonly rule: string; readonly roots: number };
+  readonly weighting: string;
+}
 
 /** The root edge's index in `pairs`. */
 export const ROOT_EDGE = 0;

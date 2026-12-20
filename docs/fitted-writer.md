@@ -1,14 +1,10 @@
 # Fitted writers
 
-W4 in [#604](https://github.com/unglish/word-generator/issues/604) fits writers
-from the [writer alignment](cmu-writer-alignment.md). The first is the
-context-free control, `fitted-context-free`, a baseline that later fitted
-writers must beat. The second is the [pair bigram](#the-pair-bigram-writer),
-`fitted-pair-bigram`, the first that reads context. The third is the
-[pair trigram](#the-pair-trigram-writer), `fitted-pair-trigram`, which reads
-two pairs back. Since W6 the pair trigram is English's writer. Since #669 it
-is also the writer of a config that names none, and the `legacy` writer is
-deleted.
+The [pair trigram](#the-pair-trigram-writer) (`fitted-pair-trigram`) is the
+only shipped writer. It learns from the [writer alignment](cmu-writer-alignment.md)
+and reads two pairs back. [Issue #604](https://github.com/unglish/word-generator/issues/604)
+also tested a context-free control and a standalone pair bigram. The
+trigram still uses the bigram table for shorter contexts.
 
 ## Regenerate the tables
 
@@ -17,11 +13,11 @@ npm run fit:writer-tables -- --source "$CMU_SOURCE" --phase-one "$ROOT_JSON"
 ```
 
 The inputs are the ones the aligner takes. The command runs the aligner once
-and overwrites the four tables in `src/core/writers/data/`:
-`fitted-writer-v1.json` for the control, `fitted-pair-bigram-v2.json` for the
-pair bigram, and `fitted-pair-trigram-v2.json` and `fitted-pair-join-v1.json`
-for the pair trigram (`--out-dir` writes them elsewhere). Two runs on the same commit give
-byte-identical tables. Rerun it whenever the aligner changes.
+and overwrites three tables in `src/core/writers/data/`. These are
+`fitted-pair-bigram-v2.json`, `fitted-pair-trigram-v2.json` and
+`fitted-pair-join-v1.json`. Use `--out-dir` to write them elsewhere.
+Two runs on the same commit give byte-identical tables. Rerun the command
+whenever the aligner changes.
 
 Each table records where it came from in `source`: the aligner version, the
 SHA-256 of the aligned corpus (the bytes `npm run align:writer-roots` writes to
@@ -65,37 +61,15 @@ aligner gave `abattoir` left with it.
 
 ## Table
 
-- **`sounds`.** For each sound, the letter groups of one-sound pairs and how
-  many pairs use each, most frequent first: /k/ is `c`, `k`, `ck`, `q`, `ch`
-  and so on.
-- **`sequences`.** For two adjacent sounds that some pair spells as one, as
-  `x` spells /k s/ and `le` spells /ə l/: `joint` counts the letter groups of
-  those pairs, and `split` counts the pairs that spell the first sound alone
-  and are followed by the second. Each pair start is one decision, so the
-  counts match a writer that reads left to right.
+The pair trigram uses the [bigram table](#the-pair-bigram-writer), the
+[trigram counts](#the-pair-trigram-writer) and the [join table](#the-join-table).
 
-## The control writer
+## The control writer (historical)
 
-`src/core/writers/fitted-context-free.ts` reads the root's sounds left to
-right. At each sound it looks up the sound and the next one in `sequences`. If
-the pair is there, it draws whether one pair spells both, at
-`joint / (joint + split)`, and then which letter group. Otherwise it draws a
-letter group for the sound from `sounds`. It reads no neighbour, position or
-stress beyond that lookup, ignores `following` and `attachment`, and draws only
-from `input.rand`.
-
-The base spelling has one phone and one unit per sound, as the
-[seam](writer-seam.md#what-a-writer-must-supply) needs. A letter group for two
-sounds goes on the first phone's unit, and the second phone gets an empty
-unit. A `swap` such as `le` for /ə l/ therefore puts both letters on /ə/. The
-trace records one grapheme selection per phone, with the counts it drew from.
-It records no orthography trace; since #669 no writer does.
-
-A sound the generator can emit and the table lacks takes the language
-inventory's most frequent spelling of it. For English that is /ɜ/, which CMU
-never gives under the fitting identity, spelled `e`.
-`src/core/writers/language-adapters.ts` builds this from the language config
-and fails when neither source spells a sound in the inventory.
+The retired context-free control chose spellings from counts for individual
+sounds and adjacent sound pairs. For each pair it drew whether one letter
+group covered both sounds and then drew the letters. It did not condition
+those draws on position, stress or previous letters.
 
 ## The pair bigram writer
 
@@ -124,8 +98,8 @@ strands a later sound, as `c` for /s/ before /k/ would. Each draw takes one
 number from `input.rand`.
 
 A two-sound pair goes on the first phone, with an empty unit on the second, as
-in the control. A sound no one-sound pair spells takes the inventory's most
-frequent spelling (for English, `e` for /ɜ/). That pair counts as seen once,
+in the control. A sound missing from the one-sound pairs needs an explicit
+`fallbackSpellings` entry (for English, `e` for /ɜ/). That pair counts as seen once,
 nothing is recorded around it, and every transition into or out of it backs
 off to P(w). The trace records each draw's letter groups with the
 chance of drawing each, given the pair before and the sounds still to spell. The shared phone order, base spelling and
@@ -133,9 +107,8 @@ trace records live in `src/core/writers/fitted-spelling.ts`.
 
 ## The pair trigram writer
 
-The pair trigram is the same model one order up: `fitted-pair-chain.ts` builds
-both writers, and `fitted-pair-bigram.ts` and `fitted-pair-trigram.ts` only
-name them. The bigram's output did not change when the two were joined.
+`fitted-pair-trigram.ts` builds the shared model in `fitted-pair-chain.ts`
+with the trigram counts enabled.
 
 The chance of a pair depends on the two pairs before it. When the table has
 seen too little after those two pairs, it falls back, one level at a time, to
@@ -201,9 +174,9 @@ in their respective groups). They are not estimates of usage frequency.
 The writer reuses the original roll and divides the remaining probability
 among longer spellings in their fitted proportions. It records the new
 weights and the chosen letters in the ordinary spelling trace. This applies
-only to an entire bare vowel when the current attempt can accept one letter.
-An affix, a config with a nonempty `gapSpellings` or a failed length check
-leaves the fitted draw alone. See [root letter-length acceptance](../README.md#root-letter-length-acceptance).
+only to an entire bare vowel that matches the phoneme target. An affix or
+a missed target leaves the fitted draw for these two vowels alone. See
+[root letter-length acceptance](../README.md#root-letter-length-acceptance).
 
 Any other entire bare vowel never stands as one letter. The writer reuses
 the original roll over the longer spellings alone, in their fitted
@@ -226,11 +199,14 @@ proportion to their weights. The odds of joining two sounds stay the same.
 
 The alternative must start with two letters seen for the first two sounds in
 the fitted roots. It cannot start with another of these three groups or
-replace `kh` with `ch` for /k/. Both spellings must qualify on this attempt,
-so an alternative can neither rescue a rejected attempt nor cause a retry.
-Only the chosen path contributes spelling cells, draw weights and a length
-score to the trace. A config with a nonempty `gapSpellings` skips this step.
-Since #669 nothing applies gap spellings, and a follow-up removes the field.
+replace `kh` with `ch` for /k/. The writer tries this alternative only
+when the root matches its phoneme target. Only the chosen path contributes
+spelling cells and draw weights to the trace.
+
+To see each restriction in action, call `generateWord` with
+`{ syllableCount: 1, morphology: false, trace: true, seed }`. Seeds 124,
+3849 and 4226 give *foy*, *kowse* and *faw*. Check the first entry of
+`trace.graphemeSelections` for the letter chosen for /f/ or /k/.
 
 ## The root's end
 
@@ -262,7 +238,7 @@ a fixed order, and the first key the table has wins:
 1. its own end key (`k+$`);
 2. the end key of the other stress (`k-$`);
 3. the plain sound (`k`);
-4. the inventory fallback, as for any sound no pair spells.
+4. the sound's spelling in `fallbackSpellings`.
 
 A two-sound pair that ends the root is looked up under the end key alone, so
 `x` spells a final /k s/ only where a fitted root ended in it. Under
@@ -310,14 +286,13 @@ config:
   `tsc` for /k/.
 - A letter context in `writtenFormConstraints.letterContexts` misreads its
   `forms` (`c` and `sc` for /s/) before its `hardBefore` letters (a, o, u). A
-  context limited to some onsets is left out, since the chain reads letters,
-  not syllable slots.
+  rule with the retired `onsetBefore` condition fails validation. See the
+  [migration guide](../README.md#migrating-custom-language-settings).
 - English's `soft-g` contexts make `g` and `gg` for /dʒ/, and `g` for /ʒ/,
   misread before every letter but e, i and y, consonants included (`bengle`
   for /ˈbɪn.dʒəl/, #504).
 
-The pair bigram and the control do not take the pairs, and their roots did
-not change.
+The earlier bigram and control writers ignored these pairs.
 
 The rule needs no entry for an end-keyed pair. A pair that ends the root is
 followed only by the root edge, which has no letters, so `c k-$` is never
@@ -327,8 +302,7 @@ The chain does not see the suffix. A `c` for /k/ that ends the root before an
 e-, i- or y-initial suffix is left to the join. There `hard-c-to-ck` and
 `unstressed-ic-to-ick` write `ck` as before (`panicking`), and
 `hard-c-to-ck-before-soft` and `hard-c-to-k-before-soft` respell any `c` they
-leave (`miereaked`). The join runs for every writer, so it also respells such
-a `c` from the bigram and the control. See
+leave (`miereaked`). See
 [consonant doubling](grapheme-selection.md#consonant-doubling-before-vowel-suffixes-513).
 Letting the chain read the suffix's first letter instead put no `c` there at
 all, and the chain then drew `k` or `ch` where the join would have written
@@ -430,12 +404,12 @@ said. The table gave `x` for /k ʃ/ a 3% chance over the sample's 122 places
 and the trigram wrote it at 30 of them (`squaxal`); `t` for /t w/ went from
 0 of 53 to 9 of 51.
 
-Only the trigram reads the table. The bigram and the control are byte-identical.
+Only the trigram used the join table during the comparison.
 
 ### What it changed
 
-On the 16,000 words the [rule report](#rule-report) samples by default (seeds
-7,604,000 onwards):
+The [archived rule report](#rule-report-archived) sampled 16,000 words
+starting at seed 7,604,000.
 
 | Measure | Before | After | Dictionary |
 | --- | ---: | ---: | ---: |
@@ -469,28 +443,16 @@ Three things to know when reading it:
 
 ## Config
 
-`englishConfig` names `fitted-pair-trigram` (W6). The tables already hold
-doubling and common-word spellings. Its `gapSpellings` is empty and its
-`doubling` has no `medialOnset`. Since #669 the pipeline has no medial onset
-doubler and applies no gap spellings in any config. The other fitted writers
-run on the same config:
-
-```ts
-const config = { ...englishConfig, writer: "fitted-context-free" };
-// or writer: "fitted-pair-bigram"
-```
-
-`writtenFormConstraints` is unchanged. The consonant-letter cap still
-applies to affixed words.
-
-English as it was before W6 was `legacyEnglishConfig`: the same config with
-`writer: "legacy"`, legacy's medial onset doubler and its 16 gap spellings.
-#669 deleted it with the `legacy` writer.
+`englishConfig` names `fitted-pair-trigram`. Omitting `writer` selects
+the same writer. Its tables already cover doubling and common spellings.
+`validateConfig` rejects `gapSpellings`. See the
+[config migration guide](../README.md#migrating-custom-language-settings)
+and the [writer interface](writer-seam.md) for custom settings.
 
 ## Score
 
-`npm run score:writer-real-words -- … --writer fitted-context-free` (or
-`fitted-pair-bigram`, `fitted-pair-trigram`) scores it on the same roots.
+`npm run score:writer-real-words -- … --writer fitted-pair-trigram` scores it
+on the same roots.
 The tables are fitted on every fold, so these numbers are in sample: a root's
 own spelling is in the table that spells it. The more context a
 writer reads, the more it memorises, so in-sample numbers flatter the pair
@@ -498,35 +460,14 @@ trigram most. Folds split by spelling, so a held-out root's relatives
 (`approximate`, `approximated`) can sit in the folds a table was fitted on. See [folds](cmu-writer-alignment.md#folds)
 before holding one out.
 
-## Rule report
+## Rule report (archived)
 
 W5 retired `legacy`'s spelling rules one by one, and #669 deleted the
-`legacy` writer. Each rule's status for the pair trigram (retired, ported,
-kept or open) is a judgement recorded in
-`evaluation/corpus/writer-rule-inventory.ts`.
-`src/core/writers/retired-rules.test.ts` holds that table to the config and
-the trace: every rule the config names has an entry, each entry carries the
-evidence its status needs, its measures exist, and no retired or ported rule
-runs for the trigram. No test reads a rate.
+`legacy` writer. The W5 rule inventory, `retired-rules` test, detector module,
+and `report:writer-rules` script were later retired; they remain viewable in
+Git history under tag `archive/issue-604-w5-rule-inventory`.
 
-How far each rule's pattern or shape sits from the dictionary is in a report:
-
-```sh
-npm run report:writer-rules -- --aligned "$ALIGNED_DIR/aligned.jsonl" --out /tmp/writer-rules.md \
-  [--writer fitted-pair-trigram] [--words 16000] [--first-seed 7604000]
-```
-
-`aligned.jsonl` is the aligned corpus `npm run align:writer-roots` writes. The
-dictionary side is counted from it at run time, one vote per aligned root, so
-the report reads any lexicon the aligner reads. It prints the corpus's SHA-256
-and whether the writer tables were fitted from it. The sample is `--words`
-words from consecutive seeds, spelled through the public generator with the
-English config and the chosen `writer` (see [Config](#config)). Each root's sounds and
-letter groups are read from its trace's base spelling. The measures and
-detectors are in `evaluation/corpus/writer-rules.ts` and come from the W5 rule
-inventory, tag `archive/issue-604-w5-rule-inventory`.
-
-The report prints:
+The archived report printed:
 
 - every measured rule with its status, each of its measures on the dictionary
   and on the sample, and one band for all rules, shown as information. A

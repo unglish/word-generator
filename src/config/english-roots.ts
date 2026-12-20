@@ -11,7 +11,6 @@ import {
   type BoundaryClusterConstraintRule,
   type ClusterConstraint,
   type ClusterLimits,
-  type ClusterWeights,
   type CodaConstraints,
   type FittedStressRules,
   type GenerationWeights,
@@ -34,15 +33,8 @@ import {
   CODA_ZERO_WEIGHT_END_OF_WORD,
   CODA_ZERO_WEIGHT_MID_WORD,
   CODA_LENGTH_POLYSYLLABIC_NONZERO,
-  FINAL_S_CHANCE,
   EQUAL_SONORITY_DROP_CHANCE,
   RISING_CODA_BOUNDARY_DROP_CHANCE,
-  NASAL_STOP_EXTENSION_CHANCE,
-  HAS_ONSET_START_OF_WORD,
-  HAS_ONSET_AFTER_CODA,
-  HAS_CODA_MONOSYLLABIC,
-  HAS_CODA_END_OF_WORD,
-  HAS_CODA_MID_WORD,
 } from "./weights.js";
 import {
   sonorityToMannerOfArticulation,
@@ -131,15 +123,6 @@ export const englishGenerationWeights: GenerationWeights = {
     polysyllabicNonzero: CODA_LENGTH_POLYSYLLABIC_NONZERO,
     zeroWeightEndOfWord: CODA_ZERO_WEIGHT_END_OF_WORD,
     zeroWeightMidWord: CODA_ZERO_WEIGHT_MID_WORD,
-  },
-  probability: {
-    hasOnsetStartOfWord: HAS_ONSET_START_OF_WORD,
-    hasOnsetAfterCoda: HAS_ONSET_AFTER_CODA,
-    hasCodaMonosyllabic: HAS_CODA_MONOSYLLABIC,
-    hasCodaEndOfWord: HAS_CODA_END_OF_WORD,
-    hasCodaMidWord: HAS_CODA_MID_WORD,
-    finalS: FINAL_S_CHANCE,
-    nasalStopExtension: NASAL_STOP_EXTENSION_CHANCE,
   },
   boundaryPolicy: {
     equalSonorityDrop: EQUAL_SONORITY_DROP_CHANCE,
@@ -315,58 +298,13 @@ export const englishSonorityConstraints: SonorityConstraints = {
   exempt: ["s", "z"],
 };
 
-// Hard bans for word-final /bs bz gs gz/ (also kept as near-zero legacy weights below).
+// Hard bans for word-final /bs bz gs gz/.
 export const englishBannedWordFinalCodas: readonly (readonly string[])[] = [
   ["b", "s"],
   ["b", "z"],
   ["g", "s"],
   ["g", "z"],
 ];
-
-export const englishClusterWeights: ClusterWeights = {
-  boundary: {
-    m: { t: 0.035, d: 0.06 },
-    n: { p: 0.16, k: 0.28, g: 0.16 },
-    ŋ: { k: 13, g: 42 },
-    t: { p: 0.12, k: 0.09 },
-    d: { g: 0.075 },
-  },
-  onset: {
-    // /dr/ onset cluster is ~2.5× over-represented vs CMU; reduce probability.
-    // CMU has tr 3× more common than dr — our generator produces them equally.
-    // "d" suppresses /d/ as the INITIATING consonant of a 2-consonant onset cluster
-    // (requires the cluster.length===0 && maxLength>=2 path in selectPhoneme).
-    // "d,r" keeps the existing multiplier for the second slot (belt-and-suspenders).
-    "d": 0.38,
-    "d,r": 0.38,
-  },
-  coda: {
-    final: {
-      "t,s": 0.12,      // Relaxed from near-zero to recover under-represented codas
-      "t,z": 0.12,
-      "n,s": 0.12,
-      "n,z": 0.12,
-      "d,s": 0.06,
-      "d,z": 0.06,
-      "b,s": 0.0001,    // Legacy soft weight; hard ban is bannedWordFinalCodas
-      "b,z": 0.0001,
-      "g,s": 0.0001,
-      "g,z": 0.0001,
-    },
-    nonFinal: {
-      "t,s": 0.75,    // Loosened to improve CMU alignment for common sequences
-      "t,z": 0.75,
-      "n,s": 0.75,
-      "n,z": 0.75,
-      "d,s": 0.35,
-      "d,z": 0.35,
-      "b,s": 0.4,
-      "b,z": 0.4,
-      "g,s": 0.4,
-      "g,z": 0.4,
-    },
-  },
-};
 
 export const englishStress: FittedStressRules = {
   fitted: loadFittedStressTable(),

@@ -23,7 +23,6 @@ import { join } from "path";
 //   3. Commit updated ngram-thresholds.json as part of the fix PR
 // ---------------------------------------------------------------------------
 
-const LEGACY_QUALITY = process.env.LEGACY_QUALITY === "1";
 const SEED = 42;
 const SAMPLE_SIZE = 200_000;
 const YIELD_EVERY = 10_000;
@@ -81,7 +80,7 @@ describe("N-gram quality gates", () => {
   let trigramTotal: number;
 
   it("generate sample", async () => {
-    const rootEngine = LEGACY_QUALITY ? "legacy-weighted" : loadThresholds().rootEngine;
+    const rootEngine = loadThresholds().rootEngine;
     const { generateWord } = createGenerator({ ...englishConfig, rootEngine });
     const rand = createSeededRng(SEED);
 
@@ -145,7 +144,7 @@ describe("N-gram quality gates", () => {
     const cmuFreq = loadCmuFreqs("ordinary/trigrams.json");
 
     const defaultLimit = NGRAM_GATES_BLOCKING ? thresholds.maxTrigramOverRepresentation : CATASTROPHIC_MAX_TRIGRAM_OVERREP;
-    const limits: Record<string, number> = NGRAM_GATES_BLOCKING && !LEGACY_QUALITY ? thresholds.fittedTrigramLimits : {};
+    const limits: Record<string, number> = NGRAM_GATES_BLOCKING ? thresholds.fittedTrigramLimits : {};
     let worst = { ngram: "", ratio: 0, limit: defaultLimit };
 
     for (const [tri, count] of Object.entries(trigramCounts)) {

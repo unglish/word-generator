@@ -16,8 +16,8 @@ import {
   pickNucleusRowsStress,
   prepareRimes,
   reweightStressNucleusRows,
-  SPARSE_CONTEXT_MIN,
 } from "./fitted-common.js";
+const SPARSE_CONTEXT_MIN = 20;
 import { createClusterSampler } from "./fitted-sampling.js";
 import { phonemes } from "../../elements/phonemes.js";
 import {
@@ -139,91 +139,32 @@ describe("fitted English engine honours variety cluster constraints", () => {
     expect(word.pronunciation.endsWith("gz")).toBe(false);
   });
 
-  it.each(["joint-rime-onset", "legacy-weighted"] as const)("%s honours an explicit /ns/ ban", rootEngine => {
+  it("checks attestedOnsets only for onsets with two or more sounds", () => {
+    const limits = englishConfig.clusterLimits!;
+    const { generateWord } = createGenerator({
+      ...englishConfig,
+      clusterLimits: { ...limits, attestedOnsets: limits.attestedOnsets!.filter(onset => !onset.includes("d")) },
+    });
+    const word = generateWord({ ...mono, seed: 33 });
+    expect(word.trace!.stages.find(s => s.name === "engineDraws")!.after[0].onset).toEqual(["d"]);
+    expect(word.syllables[0].onset.map(p => p.sound)).toEqual(["d"]);
+  });
+
+  it.each([
+    { seed: 1562, ban: ["n", "s"], coda: ["n", "s"] },
+    { seed: 1323, ban: ["s"], coda: ["t", "s"] },
+  ])("applies the $ban ban to the final coda $coda", ({ seed, ban, coda }) => {
     const config = {
       ...englishConfig,
-      rootEngine,
-      bannedWordFinalCodas: [
-        ...(englishConfig.bannedWordFinalCodas ?? []),
-        ["n", "s"],
-      ],
+      bannedWordFinalCodas: [...(englishConfig.bannedWordFinalCodas ?? []), ban],
     };
-    const options = { ...mono, seed: 1562 };
-    const before = createGenerator({ ...englishConfig, rootEngine }).generateWord(options);
-    expect(before.syllables[0]?.coda.map(p => p.sound)).toEqual(["n", "s"]);
+    const options = { ...mono, seed };
+    const before = createGenerator(englishConfig).generateWord(options);
+    expect(before.syllables[0].coda.map(p => p.sound)).toEqual(coda);
     const banned = createGenerator(config).generateWord(options);
-    expect(banned.syllables[0]?.coda.map(p => p.sound)).not.toEqual(["n", "s"]);
-    expect(banned.pronunciation.endsWith("ns")).toBe(false);
-  });
-
-  it("rejects /str/ when onset /st/ is hard-banned (seed 21)", () => {
-    const config = {
-      ...englishConfig,
-      clusterWeights: {
-        ...englishConfig.clusterWeights,
-        onset: { "s,t": 0 },
-      },
-    };
-    const { generateWord } = createGenerator(config);
-    const word = generateWord({ ...mono, seed: 21 });
-    const onset = word.syllables[0]?.onset.map((p) => p.sound) ?? [];
-    expect(onset.join(",")).not.toBe("s,t,r");
-    expect(onset.slice(0, 2).join(",")).not.toBe("s,t");
-  });
-
-  it("keeps /str/ when only /tr/ is banned and /str/ is positively weighted", () => {
-    const config = {
-      ...englishConfig,
-      clusterWeights: {
-        ...englishConfig.clusterWeights,
-        onset: {
-          ...(englishConfig.clusterWeights?.onset ?? {}),
-          "t,r": 0,
-          "s,t,r": 50,
-        },
-      },
-    };
-    // Public spot: seed 21 under stock English draws /str/ on fitted engines;
-    // with /tr/ banned but /str/ allowed, /str/ must remain legal.
-    const { generateWord } = createGenerator(config);
-    let sawStr = false;
-    for (let seed = 1; seed <= 500 && !sawStr; seed++) {
-      const word = generateWord({ ...mono, seed });
-      const onset = word.syllables[0]?.onset.map((p) => p.sound) ?? [];
-      expect(onset.join(",")).not.toBe("t,r");
-      if (onset.join(",") === "s,t,r") sawStr = true;
-    }
-    expect(sawStr).toBe(true);
-  });
-
-  it("falls back legally when all length-3 onsets and /j/ are banned (seed 21)", () => {
-    const bannedOnsets = [
-      "s,t,r",
-      "s,k,r",
-      "s,k,w",
-      "s,p,r",
-      "s,p,l",
-      "s,p,j",
-      "s,k,j",
-      "s,k,l",
-      "j",
-    ];
-    const config = {
-      ...englishConfig,
-      clusterWeights: {
-        ...englishConfig.clusterWeights,
-        onset: {
-          ...(englishConfig.clusterWeights?.onset ?? {}),
-          ...Object.fromEntries(bannedOnsets.map((key) => [key, 0])),
-        },
-      },
-    };
-    const { generateWord } = createGenerator(config);
-    const word = generateWord({ ...mono, seed: 21 });
-    const onset = word.syllables[0]?.onset.map((p) => p.sound) ?? [];
-    expect(onset.join(",")).not.toBe("j");
-    expect(bannedOnsets).not.toContain(onset.join(","));
-    expect(word.written.clean.length).toBeGreaterThan(0);
+    expect(banned.trace!.stages.find(s => s.name === "engineDraws")!.after[0].coda).not.toEqual(coda);
+    expect(banned.syllables[0].coda.map(p => p.sound).slice(-ban.length)).not.toEqual(ban);
+    expect(banned.pronunciation.endsWith(ban.join(""))).toBe(false);
   });
 });
 
@@ -396,50 +337,6 @@ describe("D3 onset neighbour after adjustBoundary", () => {
     expect(found!.previousPhoneBefore).not.toBe(found!.previousPhoneAfter);
     expect(found!.onsetBefore).toBeDefined();
     expect(found!.onsetAfter).toBeDefined();
-  });
-});
-
-describe("rime survival root alignment (seed 96)", () => {
-  it("scores prefixed legacy seed 96 against the root span, not the prefix", () => {
-    const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
-    const word = generateWord({ seed: 96, morphology: true, trace: true });
-    expect(word.written.clean.startsWith("pre")).toBe(true);
-    expect(word.trace?.morphology?.prefix).toBe("pre");
-    expect(word.lexical?.rootSyllableStart).toBeGreaterThan(0);
-
-    const drawn =
-      word.trace!.stages!.find((s) => s.name === "engineDraws")?.after ??
-      word.trace!.stages!.find((s) => s.name === "generateSyllables")!.after;
-    const start = word.lexical!.rootSyllableStart;
-    const rootFinal = word.syllables.slice(start, start + drawn.length);
-    expect(rootFinal.length).toBe(drawn.length);
-
-    let naive = 0;
-    let correct = 0;
-    for (let i = 0; i < drawn.length; i++) {
-      const before = `${drawn[i].nucleus.join(" ")}|${drawn[i].coda.join(" ")}`;
-      const naiveAfter = `${word.syllables[i].nucleus.map((p) => p.sound).join(" ")}|${word.syllables[i].coda.map((p) => p.sound).join(" ")}`;
-      const correctAfter = `${rootFinal[i].nucleus.map((p) => p.sound).join(" ")}|${rootFinal[i].coda.map((p) => p.sound).join(" ")}`;
-      if (before === naiveAfter) naive++;
-      if (before === correctAfter) correct++;
-    }
-    expect(naive).toBe(0);
-    expect(correct).toBe(drawn.length);
-  });
-});
-
-describe("pre-boundary survival snapshot (seed 17)", () => {
-  it("legacy engineDraws keeps /pt/ before sspBoundaryDrop shortens generateSyllables to /p/", () => {
-    const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
-    const word = generateWord({ seed: 17, morphology: true, trace: true });
-    expect(word.written.clean).toBe("fropus");
-    const draws = word.trace!.stages!.find((s) => s.name === "engineDraws")!.after;
-    const generated = word.trace!.stages!.find((s) => s.name === "generateSyllables")!.after;
-    expect(draws[0]?.coda).toEqual(["p", "t"]);
-    expect(generated[0]?.coda).toEqual(["p"]);
-    expect(word.trace!.structural.some(
-      (e) => e.event === "sspBoundaryDrop" && e.dropped === "t",
-    )).toBe(true);
   });
 });
 

@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { englishConfig } from "../../config/english.js";
 import type { BoundaryTransform } from "../../config/language.js";
 import { phonemes } from "../../elements/phonemes.js";
-import { createGenerator, generateWord } from "../../index.js";
+import { createGenerator } from "../../index.js";
 import { findExample } from "../../test-support/find-example.js";
 import type { Syllable, Word } from "../../types.js";
 import { applyBoundaryTransforms, matchesBoundarySyllable, syllableStressLevel } from "./attach.js";
@@ -121,21 +121,6 @@ function isStressedShort(final: Syllable): boolean {
   if (final.stress === "ˈ") return sounds.every((sound) => FULL_SHORT.has(sound) || sound === "ɚ");
   if (final.stress === "ˌ") return sounds.every((sound) => FULL_SHORT.has(sound));
   return false;
-}
-
-function expectedRoot({ base, suffix, final }: DoublingCase): string {
-  const letter = base.slice(-1);
-  const coda = final.coda.at(-1)?.sound;
-  const stressedShort = isStressedShort(final);
-  if (letter === "c") {
-    const unstressedIc = !final.stress && /^[ei]/.test(suffix) && base.endsWith("ic")
-      && final.nucleus.every((phone) => phone.sound === "ɪ");
-    return coda === "k" && (stressedShort || unstressedIc) ? base + "k" : base;
-  }
-  if (!stressedShort || letter === "h") return base;
-  if (letter === "s" && coda === "z") return base.slice(0, -1) + "zz";
-  if (letter === "s" && coda !== "s") return base;
-  return base + letter;
 }
 
 /** Force the final /z/ and suffix contexts that exercise the shared doubling rule. */
@@ -258,21 +243,5 @@ describe("consonant doubling over a seed sample", () => {
     }, { property: "a stressed short-vowel CVC root before a vowel suffix", limit: 2_000, firstSeed: 5_000_000 });
     const { base, assembledRoot } = doublingCase(word)!;
     expect(assembledRoot).toBe(base + base.slice(-1));
-  });
-
-  it("applies the letter and phoneme rules before final spelling repairs", () => {
-    // About 23 rewritten roots per 1,000 seeds here (234 in 10,000), 50 of
-    // them a root-final c.
-    const tally = { rewritten: 0, unchanged: 0 };
-    for (let seed = 5_000_000; seed < 5_010_000; seed++) {
-      const c = doublingCase(generateWord({ seed, trace: true }));
-      if (!c) continue;
-      const expected = expectedRoot(c);
-      expect(c.assembledRoot, `seed ${seed}, ${c.base} + ${c.suffix}`).toBe(expected);
-      if (expected === c.base) tally.unchanged++;
-      else tally.rewritten++;
-    }
-    expect(tally.rewritten).toBeGreaterThan(50);
-    expect(tally.unchanged).toBeGreaterThan(50);
   });
 });

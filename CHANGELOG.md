@@ -5,70 +5,67 @@
 ### Breaking changes
 
 - Word generation now uses the previous lexicon profile. Remove the `mode`
-  option and imports of `GenerationMode`. With the built-in English config,
-  lexicon seeds and RNG streams reproduce their words and traces. Replay
-  text seeds with the original generator version.
+  option and imports of `GenerationMode`. Use the version that produced a
+  word to replay historical seeds and traces exactly.
 - Custom language configs take one set of length, root-edge, and morphology
   weights. The demo and command-line diagnostics use that same profile.
   See the [config migration table](./README.md#migrating-from-generation-modes).
 - English draws each root's stress pattern in one step from a table fitted to
-  the dictionary (#640). `PronunciationConfig.stress` is now
-  `StressRules | FittedStressRules`. English's stress is a `FittedStressRules`
-  with no `primary`, `secondary`, `rhythmic` or `syllableWeight`. A config
-  that spreads `englishConfig.pronunciation.stress` and overrides one rule no
-  longer type-checks or validates. Write the whole rule set (`primary`,
-  `secondary`, `rhythmic` and `nucleus`) instead. Rule-based stress works as
-  before. About half of English seeds give a different pronunciation and
+  the dictionary (#640). Rule-based stress (`primary`, `secondary`, `rhythmic`,
+  `syllableWeight`, `strategy`), `ot-stress`, and `syllable-weight` have been
+  removed; `validateConfig` rejects those keys on `pronunciation.stress`.
+  About half of English seeds give a different pronunciation and
   nearly a third a different spelling. English traces of roots with two or
   more syllables record `fittedStress` instead of `stressWeight`. See
   [fitted stress](./docs/fitted-stress.md).
 
-- English no longer chooses roots by written length.
-  `englishConfig.syllableStructure` has no `letterLengthTargets` or
-  `letterLengthRelaxedAfter`, so a root is accepted on its first attempt that
-  matches the planned sound count. Bare root lengths are closer to the
-  dictionary's at one to three syllables, and generation is faster. About a
-  fifth of seeds give a different word. A config that spreads
-  `englishConfig.syllableStructure` and sets only `letterLengthRelaxedAfter`
-  now fails validation; set `letterLengthTargets` too. The
-  [README](./README.md#root-letter-length-acceptance) lists the targets
-  English used. The fitted writers no longer write an unlicensed
-  one-letter whole word such as *y*; see
-  [one-letter words](./docs/fitted-writer.md#one-letter-words).
-- The `legacy` writer is removed (#669). A config with no `writer` field now
-  gets `fitted-pair-trigram` instead of `legacy`, and `writer: "legacy"`
-  throws as an unknown writer. `legacyEnglishConfig` is gone. The pipeline no
-  longer runs the medial onset doubler or applies `gapSpellings`, in any
-  config. Both fields still validate. `doubling.medialOnset` has no effect,
-  and a nonempty `gapSpellings` only switches off the pair trigram's one-letter
-  words and initial spellings and the `stressedRootOpening` reading. The
-  `finalize_root_spelling` stage and its random stream are gone; no other
-  stream moves. `trace.orthography` is no longer filled. The
-  `test:spelling-certificates:model` and `audit:gap-spellings` scripts are
-  removed. English already set `writer: "fitted-pair-trigram"`, so English
-  output is unchanged.
+- English no longer chooses roots by written length, and the letter-length band
+  has been retired. `validateConfig` rejects `syllableStructure.letterLengthTargets`
+  and `syllableStructure.letterLengthRelaxedAfter`. Bare root lengths are closer
+  to the dictionary's at one to three syllables, and generation is faster.
+- Omitting `rootEngine` selects `joint-rime-onset`. Omitting `writer` selects
+  `fitted-pair-trigram`. These are the only built-in choices. The package
+  no longer includes `legacy-weighted`, `sound-first` or its tables, `legacy`,
+  `fitted-context-free`, `fitted-pair-bigram` or `legacyEnglishConfig`.
+- The default export's `phonemes` object no longer exposes `sonorityLevels`,
+  `invalidOnsetClusters`, `invalidCodaClusters`, `invalidBoundaryClusters` or
+  `forwardnessToPlaceOfArticulation`. See [migrating phoneme lookups](./README.md#migrating-phoneme-lookups).
+- The fitted writer replaces the grapheme inventory and medial onset doubler.
+  Remove `graphemes` and `graphemeMaps` and use `fallbackSpellings` for sounds
+  outside its table. Remove `gapSpellings` and any
+  letter-context rule scoped by `onsetBefore`. Validation also catches
+  retired settings supplied by a proxy's `get` trap.
+  See [migrating custom language settings](./README.md#migrating-custom-language-settings).
+- Remove `clusterWeights`. Single-sound onset bans, non-final coda bans and
+  frequency multipliers have no direct replacement. A longer cluster's weight
+  can no longer override a `bannedWordFinalCodas` entry. Existing bans can
+  change seeded output. See [migrating cluster bans](./README.md#migrating-cluster-bans).
+- Syllable-join rules now accept only `place` and `voiced` in `relation`.
+  Use `"same"` or `"different"`, or omit the field to allow either.
+- Use arrays for `sounds`, `manner`, `place` and `previousCodaSounds` in
+  aspiration rules. Boundary transforms reject references to sounds missing
+  from the phoneme inventory. Affix rewrites accept regular expressions
+  created in another JavaScript realm.
+- Removed `nuclearQuantity`, the `finalize_root_spelling` stage, spelling
+  budgets and spelling certificates. Traces no longer include `orthography`,
+  `spellingBudgets` or the grapheme fields `respelled` and `letterRespelled`.
+  [Root selection](./docs/rejection-accounting.md) records only the phoneme
+  target as a reason for rejection.
+- The structural events `finalS`, `nasalStopExtension` and `codaExtensionRejected`
+  retired with the weighted engine. [Trace root codas](./docs/coda-extensions.md)
+  through `engineDraws` and the subsequent boundary and repair steps.
 
 ### Changed
 
-- English now accepts unaffixed two-syllable spellings as short as *any*
-  and *into* during normal selection. Five-letter spellings become eligible
-  on the second or third try. The fractional part of a `bare` schedule
-  entry gives the chance of waiting one extra try. This changes some seeded
-  outputs.
-- English can now produce standalone *a* /eɪ/ and *i* /aɪ/. The default
-  generator lets two- and three-letter bare monosyllables qualify on the
-  first try 80% of the time and on the second try otherwise (#450, #619).
-  Roots with affixes keep their previous schedule. Some seeds return
-  different words. Custom configs that narrow the English letter bands
-  may need to adjust the [bare schedule](./README.md#root-letter-length-acceptance).
-
+- English can produce standalone *a* /eɪ/ and *i* /aɪ/. A root that matches
+  its phoneme target qualifies on the first attempt regardless of spelling.
 - The default root engine, `joint-rime-onset`, draws a root's fitted stress
   pattern from its shape plan before any of its sounds, then draws each vowel
   with its weight scaled by how often the dictionary gives that vowel the
   planned stress level (#640). The stress stage applies the planned pattern
   instead of drawing one, and a stressed vowel that has to be replaced becomes
   rare. About three English seeds in four give a different word.
-  `sound-first` and `legacy-weighted` are unchanged. A planned root's
+  A planned root's
   `trace.fittedStress` records `planned: true`. See
   [fitted stress](./docs/fitted-stress.md#planned-before-sounds).
 - Each shipped root engine is built from its own engine config, translated
@@ -89,7 +86,6 @@
 
 - The experimental root engine IDs `independent`, `vowel-neighbor`, and
   `joint-rime` are available for replay at tag `archive/issue-555-engine-bakeoff`.
-  Supported IDs are `joint-rime-onset` and `legacy-weighted`.
 
 ### Changed
 
@@ -106,11 +102,13 @@
   change only within seed noise, but every seeded output changes once.
   `WordTrace.random` (`RandomStreamTrace`) records the scheme and the word's
   key.
-- English can accept a phoneme-exact two-letter monosyllable root from the
-  sixth proposal (#449). This changes seeded output in lexicon and text mode.
 
 ### Fixed
 
+- Config validation catches missing rule entries and non-string sounds in
+  root vowel replacements before generation.
+- A sticky affix spelling pattern now runs once per rewrite. The morphology
+  trace records an alternation only when spelling or sound changes.
 - English generates fewer medial /ŋk/ clusters followed by /s/ (#618).
   The new [medial coda rule](./docs/phoneme-edge-contexts.md#medial-coda-drops)
   can change which root attempt wins and therefore change seeded output.
@@ -169,12 +167,6 @@
 
 ### Breaking Changes
 
-- English now uses `joint-rime-onset` to generate roots in text and lexicon
-  modes. Existing seeds produce different words. Set `rootEngine` to
-  `legacy-weighted` on a copy of `englishConfig` to replay the previous engine.
-- Custom configurations derived from `englishConfig` must clear or revise
-  `syllableStructure.letterLengthRelaxedAfter` when removing the letter-length
-  band or moving a scheduled shape outside it (#449).
 - `options.rand` now keys each word instead of feeding individual choices
   (#556). Each word takes exactly two draws from it, so a custom `rand` such as
   `() => 0` no longer picks the first option of every weighted choice, and a
@@ -203,53 +195,19 @@
   conditions, which win over a syllable condition alone; a syllable condition
   puts a variant ahead of the others in its rank. `validateConfig` now checks
   allomorph conditions and affix syllable stress.
-- `doubling.medialOnset.closureSpellings.forms` lists rules of the exported
-  `MedialClosureSpelling` type. A `DoublingRealization` with
-  `scope: "medial-closure"` supplies a spelling only after root selection (#586).
-  Omit `closureSpellings` to keep ordinary doubling alone, or remove a rule
-  from `closureSpellings.forms` to disable just that closure. English uses
-  the same /k/ realizations for ordinary and medial `ck`, so removing either
-  entry disables both uses for its source letter. Setting `realizations: []`
-  disables ordinary doubling and all inherited closures. A custom closure
-  can still supply its own replacement with `to`.
 - `LanguageConfig.rootRepairs` selects which structural repairs run on a root
-  and in what order. Omitting it preserves the historical English sequence on
-  both engines. Use `[]` to skip the pre-stress structural repairs.
-- `syllableStructure.letterLengthRelaxedAfter` adds an acceptance path for
-  in-band, phoneme-exact roots by syllable count and spelling length.
-  `SelectionTrace.scheduledRelaxedAfter` records the zero-based opening index
-  when the selected root needed the schedule (#449).
+  and in what order. Omit it for the default sequence or use `[]` to skip
+  pre-stress structural repairs.
 - `codaConstraints.bannedOnsetRimeCombinations`: nuclei and coda sounds banned
   after an onset ending in one of `onsetFinal` within a lexical-root syllable.
   Generation and nucleus repairs skip them; affix syllables are exempt (#497).
-- `GraphemeTrace.respelled` (type `GraphemeRespelling`): set on a grapheme
-  selection when a spelling-budget certificate replaced its whole unit, with the
-  replacement form and certificate index. Previously only
-  `trace.baseSpelling.certificates` showed the rewrite (#454). Generated output
-  is unchanged.
 - `VowelReductionRule.codaModifiers`: probability multipliers keyed on the first
   coda consonant, matched with the shared phoneme selector fields (`sounds`,
   `manner`, `place`, `voiced`). English blocks /ɪ/ → /ə/ before /ŋ k g ʃ tʃ dʒ
   v/, so `-ing` stays /ɪŋ/ (#475). Pronunciations change; spelling and random
   draws do not.
-- `writtenFormConstraints.hardLetters` (type `HardLetterRespelling`): respell a
-  hard consonant letter that its written neighbours would read soft. English
-  respells `c` for /k/ before e, i or y, including a suffix's first letter, as
-  `ck` after a short single vowel letter and `k` elsewhere (#460). A silent e
-  that the suffix drops before a/o/u is not counted (`edical`), and a /k/ that
-  `-ity` makes /s/ keeps its `c` (`chacity`). The respell is recorded in
-  `repairs`, `baseSpelling.edits` and on the selection as
-  `GraphemeTrace.letterRespelled`. Generated output changes.
-- `HardLetterRespelling.rootFinal` and `onlyAfterShortVowel`: English also
-  respells a root-final /k/ `c` (or `cs`) outside -ic/-ac as `k` after a
-  consonant, vowel digraph or long vowel and `ck` after another short vowel,
-  and a `ck` that does not follow a short single vowel letter as `k` (#469).
-  -ic and -ac stay, including after a vowel of another syllable (*maniac*),
-  and so does a bare root-final `c` before a suffix starting with t, a, o or u
-  (*action*, *medical*); a root-final `cs` is still respelled there
-  (`nadocksal`). `ks-to-x` now
-  applies only after a vowel letter, a vowel + `c`, or `n`. Generated output
-  changes.
+- The fitted writer uses `writtenFormConstraints.hardLetters` and
+  `letterContexts` to avoid spellings that would suggest a different sound.
 
 ## 0.6.0 - 2026-03-03
 

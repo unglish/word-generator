@@ -8,10 +8,8 @@ import { lengthTotalVariationPct, meanSyllableGap } from "./stage-quality.js";
 import { computePhonemeQualityMetrics } from "./phoneme-quality.js";
 import { countNormalizedPhonemes } from "./phoneme-normalization.js";
 
-const { seed, sampleSize, minCommonBaselinePct } = thresholds;
-const legacy = process.env.LEGACY_QUALITY === "1";
-const rootEngine = legacy ? "legacy-weighted" : thresholds.rootEngine;
-const stageLimits = legacy ? thresholds.legacyWeighted : thresholds;
+const { seed, sampleSize, minCommonBaselinePct, rootEngine } = thresholds;
+const stageLimits = thresholds;
 // Run against the engine named by the calibration, including before a default switch.
 const { generateWord } = createGenerator({ ...englishConfig, rootEngine });
 

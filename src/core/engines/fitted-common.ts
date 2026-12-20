@@ -136,7 +136,7 @@ export function prepareRimes(
   const primaryStressByNucleus = primaryStressRows && primaryStressRows !== primaryRows
     ? buildRimesByNucleus(primaryStressRows, audit, legalCluster, resolveCoda)
     : undefined;
-  const schwaCodas = pos === "final" && stress === "U" && "fitted" in rules.stress
+  const schwaCodas = pos === "final" && stress === "U"
     ? rules.stress.fitted.finalSchwaCodas
     : undefined;
 
@@ -219,13 +219,6 @@ export function prepareRimes(
   return { byNucleus, audit, draw };
 }
 
-/**
- * Diagnostic: exact contexts with fewer than this many observations are "sparse"
- * in tests. Runtime draws always use X4 class-backoff probabilities (not a
- * hard switch on this threshold).
- */
-export const SPARSE_CONTEXT_MIN = 5;
-
 /** E2 full-reference class-backoff α for vowelNext / previousVowel. */
 export const FITTED_CLASS_BACKOFF_ALPHA = 64;
 
@@ -259,7 +252,7 @@ export function naturalClass(sound: string, classes: PhonemeClassMap): string {
 }
 
 /** Shared variety hard-ban filter for a fully drawn onset or coda cluster. */
-export function clusterHardBanAccept(
+function clusterHardBanAccept(
   rules: RootRules,
   position: "onset" | "coda",
   isEndOfWord: boolean,
@@ -282,13 +275,6 @@ export function fittedClusterAllowed(rules: RootRules, position: "onset" | "coda
   const hardAllowed = clusterHardBanAccept(rules, position, position === "coda" && atEdge);
   const shapeAllowed = fittedClusterAccept(rules.tables, position, atEdge);
   return (phones: readonly Phoneme[]) => hardAllowed(phones) && shapeAllowed(phones);
-}
-
-/** Filter onset draws against variety hard bans (weights + explicit lists). */
-export function onsetAccept(
-  rules: RootRules,
-): (phones: readonly Phoneme[]) => boolean {
-  return clusterHardBanAccept(rules, "onset", false);
 }
 
 /** Filter nucleus draws against onset→nucleus bans from the variety. */
@@ -341,12 +327,12 @@ export function pickOnsetRows(
   return direct?.length ? direct : tables.onsetByPos[onsetTablePos(pos)];
 }
 
-export function pickRimeRows(tables: FittedEngineTables, pos: FittedPos): FittedWeightedOutcome[] {
+function pickRimeRows(tables: FittedEngineTables, pos: FittedPos): FittedWeightedOutcome[] {
   const direct = tables.rimeByPos[pos];
   return direct?.length ? direct : tables.rimeByPos[rimeTablePos(pos)];
 }
 
-export function pickRimeRowsStress(
+function pickRimeRowsStress(
   tables: FittedEngineTables,
   pos: FittedPos,
   stress: FittedStressLetter,
@@ -860,7 +846,7 @@ export function adjustBoundaryThenAlignOnset(
   rightSyllableIndex: number,
   drawOnset: (previous: string, accept: (phones: readonly Phoneme[]) => boolean) => Phoneme[],
   isEndOfWord: boolean,
-  acceptOnset = onsetAccept(rules),
+  acceptOnset: (phones: readonly Phoneme[]) => boolean,
 ): void {
   const phoneBefore = lastPhoneSound(prev);
   const onsetBefore = current.onset.map((p) => p.sound);

@@ -75,6 +75,5 @@ Do **not**:
 | Module | `src/phonology/narrow-ipa.ts` |
 | Tests | `src/phonology/narrow-ipa.test.ts` |
 | Speak wire | `demo/vocal/main.ts` (`toNarrowPronunciation`) |
-| Plan probes | `scripts/narrow-ipa-chimera-probe.mjs` |
 
 Flapping and inventory migration remain separate product decisions.

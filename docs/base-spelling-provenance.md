@@ -1,8 +1,17 @@
 # Base-spelling provenance (Q02a / Q13 foundation)
 
-> The edits described here, and `trace.orthography`, were recorded by the
-> `legacy` writer, which #669 deleted. The fitted writers write a version-1
-> ledger with one unit per phone, and no later stage records an edit in it.
+The fitted writer records a version-1 `trace.baseSpelling` snapshot of the
+root before morphology. It stores one unit per phone in syllable order.
+A letter group that spans two sounds goes on the first unit and leaves the
+second empty. The snapshot's `surface` matches the writer's `written.clean`
+at that point. Affix attachment can change the final spelling without
+changing the snapshot. See the [current writer interface](./writer-seam.md).
+
+## Historical repair examples
+
+The rest of this note describes the retired `legacy` writer. Its edit
+history and `trace.orthography` are relevant when interpreting archived
+traces. The current trace type has no `orthography` field.
 
 At commit `2dc31a68`, seed 2643 produces `bunhtreern` with morphology and
 tracing enabled. Its `/θ/` selected `th`, and the raw consonant-letter cap deleted
@@ -10,9 +19,8 @@ the `t`. `trace.baseSpelling` identifies that exact source cell and edit. The
 ledger adds diagnostics while preserving the generated words, probabilities,
 and RNG calls.
 
-This document describes the version-1 ledger written by the legacy repairs
-(`writtenFormConstraints.policy` omitted). Current English uses
-`preserve-phones`. [Version-2 spelling coverage policy](./spelling-coverage-policy.md)
+See the [spelling coverage policy](./spelling-coverage-policy.md) for
+the current handling of affixed words.
 
 ## Contract and boundary
 
@@ -61,9 +69,8 @@ Whole-word gap mappings do not automatically provide per-letter phone ownership.
 Regex replacements, silent-e swaps/insertions, and boundary insertions all retain
 unresolved ownership. This foundation does not yet model a licensed split digraph
 or a joint `/k s/` → `x` construction. It deliberately does not assign inserted
-letters to the nearest phone. Existing `trace.orthography` is retained unchanged
-apart from `alignment: "inferred"`: its edit-distance ownership is a heuristic,
-not evidence that spelling and pronunciation agree.
+letters to the nearest phone. The old `trace.orthography` field used
+edit-distance alignment. It could only suggest ownership.
 
 ## What is recorded
 

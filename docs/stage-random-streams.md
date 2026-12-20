@@ -66,14 +66,14 @@ seeds are) keep word keys distinct, not stage streams apart.
 
 | Stage | Index | Draws (today's code) |
 | --- | --- | --- |
-| `set_constraints` | 0 | root phoneme and syllable counts, root edge lengths, shared draw for the bare letter-length schedule |
+| `set_constraints` | 0 | root phoneme and syllable counts, root edge lengths |
 | `plan_morphology` | 0 | template, affixes and one shared roll for a planned [fitted inflection](fitted-inflections.md) when enabled |
-| `engine_word` | 0 | per-word engine draws (stress templates later); each `wordStream()` call starts a fresh stream at this seed so retries see the same draws; legacy draws nothing |
-| `plan_shape` | attempt | per-syllable onset and coda lengths, or consonant counts between vowels in the sound-first experiment |
-| `select_segments` | attempt | draw the root sounds, including whole vowel-to-vowel groups in the sound-first experiment |
+| `engine_word` | 0 | reserved for per-word engine draws, unused by `joint-rime-onset` |
+| `plan_shape` | attempt | per-syllable onset and coda lengths |
+| `select_segments` | attempt | root sounds and onset redraws |
 | `adjust_boundary` | attempt | equal-sonority and rising-coda drop rolls, between adjacent syllables |
 | `repair_vowel_hiatus` | attempt | weighted bridge onsets for residual root hiatus |
-| `assign_stress` | attempt | one fitted pattern draw for a root of two or more syllables and none for a one-syllable root: the default engine draws it from the shape plan before `select_segments`, the other engines in `applyStress`; under rule-based stress, the primary, secondary and rhythmic draws in `applyStress` |
+| `assign_stress` | attempt | one fitted pattern draw from the shape plan before `select_segments` for roots of two or more syllables |
 | `post_stress_repair` | attempt | stressed and positional nucleus repairs, unstressed-root alternation |
 | `preview_morphology` | attempt | affix redraws for a root that fails the planned affix's `hostCondition` (none when the root fits, or when one affix or none fits), affix boundary nucleus repair, affix assembly and final stressed-nucleus repair (was `lookaheadSeed`) |
 | `spell` | attempt | root spelling |
@@ -121,13 +121,9 @@ before processing its syllable boundaries. Each `adjust_boundary` call that chan
 the previous syllable’s final sound can resume `select_segments` to redraw the
 following onset. The engine repairs hiatus after the last boundary.
 
-The `legacy-weighted` engine takes the shape plan and these three
-attempt streams directly. It selects the complete next syllable before
-adjusting its boundary with the previous syllable, then resumes selection.
-After the last boundary it repairs vowel hiatus from left to right. The
-`generateSyllables` trace snapshot covers all three operations. A changed
-boundary can change the scored root and which attempt wins. Affix hiatus
-choices still belong to `preview_morphology`.
+The `generateSyllables` trace snapshot includes boundary adjustments and
+hiatus repair. A changed boundary can affect which root wins. Affix hiatus
+choices belong to `preview_morphology`.
 
 <a id="replaying-a-selected-ending"></a>
 
@@ -196,7 +192,7 @@ through an internal hook in `stage-streams.ts`. Other tests use
 tracing or an inert config draws nothing: identical words alone cannot show
 that, because a draw at the end of a stage's stream changes no word.
 
-The golden fixture (`src/core/golden-output.json`) records, for each case, the
+The golden fixture (`src/core/golden-output.joint-rime-onset.json`) records, for each case, the
 draws of each word stage and of each attempt stage on every word's first root
 attempt. That attempt always runs, in the order `stage-run-order.ts` records
 for its kind of word, so a change leaves the counts of every stage that runs
@@ -210,13 +206,12 @@ their counts also move with selection.
 `src/core/stage-stream-wiring.test.ts` shifts one stage's draws at a time and
 checks that:
 
-- every stage in the table reads its own stream: shifting it changes some word;
+- shifting each active stream changes some word, while the reserved
+  `engine_word` stream stays unused,
 - every attempt's stages draw in the order `stage-run-order.ts` records;
 - shifting the spelling streams leaves the root and the pronunciation alone,
   and shifting the pronunciation stream leaves the root and the spelling alone
-  whenever the same attempt is selected. Gap-spelled words are left out of the
-  second check, since their pronunciation draws can change the spelling and the
-  selected attempt (above);
+  whenever the same attempt is selected,
 - the finishing stages use the selected attempt's streams. Over words whose
   selected attempt is a later one and draws from the stage, shifting another
   attempt's stream leaves the word unchanged, and shifting the selected

@@ -35,18 +35,8 @@ the same seeded stream.
 
 English uses `joint-rime-onset` to draw root sounds. It uses dictionary
 pronunciations to choose vowels in the context of the preceding consonant
-and consonant endings in the context of the vowel. Select the previous
-engine explicitly to reproduce its seeded lexicon words.
-
-```ts
-import { createGenerator, englishConfig } from "@unglish/word-generator";
-
-const legacy = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
-const word = legacy.generateWord({ seed: 42 });
-```
-
-Custom language configs that omit `rootEngine` use `legacy-weighted`. A config
-that spreads `englishConfig` inherits its fitted English engine.
+and consonant endings in the context of the vowel. Custom language configs
+that omit `rootEngine` also use `joint-rime-onset`.
 
 A config names its writer, the stage that spells the root's sounds, with
 `writer`. English uses `fitted-pair-trigram`, a writer fitted to dictionary
@@ -56,7 +46,9 @@ the field also use `fitted-pair-trigram`. The trace records the writer in
 `trace.writer`.
 See the [writer seam](docs/writer-seam.md).
 
-The three experimental engine IDs from the comparison can be replayed at the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff).
+If you request `independent`, `vowel-neighbor` or `joint-rime`, the error links
+to the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff)
+where you can replay those experiments.
 
 By default generation includes morphology when the active config enables it.
 Pass `{ morphology: false }` for bare root forms.
@@ -68,8 +60,8 @@ The default English config keeps the existing suffix weights.
 
 `syllableCount` requests an exact **root** count from 1–7. Affixes add to that count: a one-syllable root plus `-ing` has two syllables;
 `un-` plus a one-syllable root plus `-ness` has three. There is no final-word
-syllable ceiling. With automatic length, the configured phoneme, syllable, and
-letter targets also describe the root. A requested count draws the root's target
+syllable ceiling. With automatic length, the configured phoneme and syllable
+targets also describe the root. A requested count draws the root's target
 phoneme count from the configured lengths conditioned on that count
 (`phonemeLengthWeights` × `phonemeToSyllableWeights`), so a requested
 monosyllable is as long as an automatic one.
@@ -78,8 +70,10 @@ Affixes no longer consume the requested count or shorten the planned root.
 The root-budget change affected morphology-enabled seeded words. Seeded
 generation is deterministic within the same version and configuration.
 
-The consonant-letter cap on affixed words treats `y` as a vowel, except
-before a vowel (`yet`, `yawn`). It always treats `w` as a consonant.
+English skips the consonant-letter cap on affixed words under its
+[`preserve-phones` policy](./docs/spelling-coverage-policy.md). When enabled
+in a custom config, the cap treats `w` as a consonant and `y` as a vowel
+except before a vowel (`yet`, `yawn`).
 
 English draws root stress from a [fitted table](./docs/fitted-stress.md).
 When an unstressed final syllable starts with one consonant, the default
@@ -90,17 +84,12 @@ If the syllable has one consonant on each side of /ə/, the first consonant
 also guides the last. This favors endings such as /ʃən/ in *motion* and
 /bəl/ in *table*.
 
-English phonemes still declare a [partial vowel quantity model](./docs/english-partial-quantity.md)
-that recognizes open diphthongs as heavy. Only a config with rule-based stress
-that opts in reads it.
-
 ## Migrating from generation modes
 
 The generator coins vocabulary entries using the previous lexicon distribution.
 Remove `mode` from calls to `generateWord`, `generateWords`, and generators
-created with `createGenerator`. JavaScript ignores the old option. With the
-built-in English configuration, lexicon seeds reproduce the same words and
-traces. To replay an old text seed, run the version that generated it.
+created with `createGenerator`. JavaScript ignores the old option. For an
+exact replay of older words and traces, use the version that generated them.
 To request a short root, use `syllableCount`. A prose application can store
 generated entries and decide how frequently to use each one.
 
@@ -126,6 +115,82 @@ For `rootRepetition` and `unstressedRootNuclei`, omit any policy that applied
 only to text. Keep policies that applied to lexicon generation and remove
 their `mode` field. The public `GenerationMode` type has been removed.
 
+## Migrating custom language settings
+
+`validateConfig` and `createGenerator` reject these retired settings, including
+values supplied by an object spread or a proxy's `get` trap.
+
+| Retired setting | Migration |
+| --- | --- |
+| `graphemes` and `graphemeMaps` | Remove both fields. For each sound missing from the fitted writer table, put its most frequent spelling from the old inventory in `fallbackSpellings`. |
+| `gapSpellings` | Remove the field, even an empty list. A nonempty list previously disabled one-letter words, initial spelling limits and `pronunciation.stressedRootOpening`. These features now run independently. |
+| `writtenFormConstraints.letterContexts[].onsetBefore` | Remove the entire scoped rule to keep the fitted writer's previous behavior. Removing just the condition applies the rule to every matching spelling. |
+| `clusterWeights` | Filter `clusterLimits.attestedOnsets` for onsets with two or more sounds. Use `bannedWordFinalCodas` for final coda bans and `clusterConstraint` for syllable joins. Single-sound onset bans, non-final coda bans and frequency multipliers have no direct replacement. See [migrating cluster bans](#migrating-cluster-bans). |
+| `syllableStructure.letterLengthTargets` and `letterLengthRelaxedAfter` | Remove both keys. Root selection uses phoneme counts. |
+| Rule-based stress and `pronunciation.stress.nucleus.unstressedNucleusBoost` | Use [fitted stress](./docs/pronunciation-config-migration.md#stress-schema). Keep only `stressedNucleusBan` and `secondaryStressBan` in `nucleus`. |
+
+Use the defaults for `rootEngine` and `writer` or name `joint-rime-onset` and
+`fitted-pair-trigram` explicitly. Omit `fallbackSpellings` if the table covers
+every sound. Each fallback must be a non-empty string. English uses `e` for
+/ɜ/. To keep a custom spelling such as `ir`, set
+`fallbackSpellings: { ...englishConfig.fallbackSpellings, "ɜ": "ir" }`.
+
+If you remove a phoneme, also remove it from the selectors in inherited
+affix rules. Validation now checks the sounds named by each boundary transform.
+In a transform's `boundarySyllable`, an empty `stress`, `sounds`, `manner` or
+`place` list makes that condition match nothing. Other conditions can still
+match. Omit a list to leave that property unrestricted.
+
+Global and sticky regular expressions in affix rules start each match and
+replacement at the beginning of the string. Generation restores the caller's
+`lastIndex` even if a rule throws. If a `RegExp` subclass stores private state,
+keep `lastIndex` writable so the rule can use the original instance. Frozen
+patterns need a constructor that preserves any private state when called with
+`(pattern, flags)`.
+
+### Migrating cluster bans
+
+To migrate the English **onset ban** `clusterWeights.onset["s,t"] = 0`,
+remove every onset starting with /st/, including /str/, from the inventory.
+The engine checks `attestedOnsets` only for clusters of two or more sounds.
+Even an empty list still allows /s/ by itself.
+
+```ts
+import { createGenerator, englishConfig } from "@unglish/word-generator";
+
+const limits = englishConfig.clusterLimits!;
+const generator = createGenerator({
+  ...englishConfig,
+  clusterLimits: {
+    ...limits,
+    attestedOnsets: limits.attestedOnsets!.filter(([a, b]) => a !== "s" || b !== "t"),
+  },
+});
+```
+
+Review **final coda bans** in `bannedWordFinalCodas` even if you inherited
+all the old weights from `englishConfig`. For example, adding `["s"]` now
+blocks both /s/ and /ts/ in a root's final coda. The old English weight for
+/ts/ used to exempt it from that ban. A suffix can still add /s/ after the
+root is generated.
+
+A [syllable join](./docs/phoneme-edge-contexts.md#root-syllable-joins) ban on
+`["n", "t"]` applies to /n/ followed by /t/ across syllables. It still allows
+/nt/ inside a single coda. In a join rule, omit `sounds` to match any sound
+or use `[]` to match none. Set `relation.place` or `relation.voiced` to
+`"same"` or `"different"`. Omit the field to allow either.
+
+### Migrating phoneme lookups
+
+The default export still provides `phonemes.phonemes` and `phonemes.phonemeMaps`.
+Five lookups on its `phonemes` object have been removed.
+
+| Removed lookup | Migration |
+| --- | --- |
+| `sonorityLevels` | Use `englishConfig.sonorityHierarchy`. Add the phoneme's manner and place values (zero if missing), plus `voicedBonus` if voiced and `tenseBonus` if tense. |
+| `invalidOnsetClusters`, `invalidCodaClusters`, `invalidBoundaryClusters` | `englishConfig.invalidClusters` holds the current pattern strings. All three English lists are empty. Keep a copy of the old regular expressions if you need their exact matches. |
+| `forwardnessToPlaceOfArticulation` | Supply your own place rankings if your application uses forwardness. The package no longer assigns those scores. |
+
 ## RNG Control
 
 ```ts
@@ -146,6 +211,8 @@ generation stage draws from its own stream derived from the key (see
 Traces include complete rejection/fallback accounting, distinct executed and
 selected attempts, and compact proposal-length distributions. See the
 [accounting and parity verification guide](./docs/rejection-accounting.md).
+The only rejection reason is `phonemeTarget`. Letter penalties, warmup
+criteria, `scheduledRelaxedAfter` and `trace.spellingBudgets` have been removed.
 
 For n-gram or orthography outliers, use `trace: true` and inspect `word.trace`
 instead of only checking surface strings.
@@ -204,10 +271,8 @@ Nuclei can opt into explicit base-word segment weights with
 `nucleusWordPosition`. See [nucleus edge semantics and migration](./docs/phoneme-edge-contexts.md)
 for the distinction from legacy syllable-position weights.
 
-Phonemes can set a `medialCodaMultiplier` for sampling at the end of a non-final
-root syllable. See [medial root codas](./docs/phoneme-edge-contexts.md#medial-root-codas).
-Use `clusterWeights.boundary` to weight the following onset according to the
-[root syllable join](./docs/phoneme-edge-contexts.md#root-syllable-joins).
+The fitted engine draws [medial root codas](./docs/phoneme-edge-contexts.md#medial-root-codas)
+from its rime tables. The former `medialCodaMultiplier` has no effect on those draws.
 
 The default English engine usually shortens medial /ŋk/ before onsets
 beginning with /s/. It keeps the join in *prankster* and in contexts where
@@ -228,8 +293,8 @@ and favors /ə/ or /ɪ/ before specific consonants. An exact rule replaces the
 general final rule for that vowel. Each rule can preserve the vowel after
 specified onset sounds with `preserveAfter`, or apply before a stress-neutral
 suffix with `beforeNeutralSuffix: true`. Stress, neighboring vowels and
-phonotactic restrictions still constrain the choice. Because the generator
-makes this choice before spelling, it can change which attempt wins for a seed.
+phonotactic restrictions still constrain the choice. The writer sees the
+resulting vowel before drawing the spelling.
 
 In bare two-syllable words, English can read an initial **e** with the
 vowel in *bed* when the original vowel is /ɪ/, carries primary stress and
@@ -241,7 +306,7 @@ stress and every other sound.
 The optional `pronunciation.stressedRootOpening` rule specifies one initial
 `letter`, the `following` consonant sound and distinct `source` and `target`
 vowels. Omit it to keep the original vowel. It requires an accepted attempt,
-`joint-rime-onset`, `fitted-pair-trigram` and no gap spellings.
+`joint-rime-onset` and `fitted-pair-trigram`.
 
 See [how the selected attempt is replayed](./docs/stage-random-streams.md#replaying-a-selected-vowel).
 
@@ -271,62 +336,15 @@ described in [quality baselines](./docs/quality-baselines.md).
 
 ### Root letter-length acceptance
 
-English chooses roots by their sounds alone. Each attempt is accepted when it
-matches the planned sound count, and the writer then spells it. Earlier
+The generator accepts the first root that matches the planned sound count.
+If none matches, it keeps the earliest root closest to the target. Earlier
 versions also scored each attempt by its written length and retried until a
 spelling fell inside a preferred letter range. That band kept short words
 rare, pushed two-syllable roots toward six and seven letters, and changed the
 sounds of about one word in five. Without it, bare root lengths are closer to
 the dictionary's at one to three syllables.
 
-A custom config can still set a band. `syllableStructure.letterLengthTargets`
-gives each syllable count a preferred letter range and an outer range, and
-`syllableStructure.letterLengthRelaxedAfter` optionally maps a root syllable
-count and spelling length to the zero-based attempt index that opens relaxed
-acceptance. The root must match the phoneme target and be inside its outer
-letter-length band. Each target is `[min, peakMin, peakMax, max]`. English
-used these targets and this schedule.
-
-```ts
-const letterLengthTargets = {
-  1: [1, 4, 6, 8],
-  2: [3, 6, 8, 10],
-  3: [5, 7, 10, 13],
-  4: [7, 8, 12, 15],
-  5: [9, 10, 13, 16],
-};
-const letterLengthRelaxedAfter = {
-  1: { 2: 5 },
-  bare: {
-    1: { 1: 0, 2: 0.2, 3: 0.2 },
-    2: { 3: 3.35, 4: 2.25, 5: 1.35 },
-  },
-};
-```
-
-Only `bare` entries can have a fractional part. It gives the chance of
-waiting one extra try. For example, `5: 1.35` opens five-letter spellings
-on the second try for 65% of bare two-syllable words and on the third
-for 35%. One seeded draw sets all the opening indices for a word. Retries
-and spelling checks use the same values. The trace records the resulting
-integer index when the schedule admits a spelling.
-
-The global rule admits spellings one letter above the preferred range on
-the fourth try. The `bare` entries override individual lengths for
-`joint-rime-onset` with the pair trigram writer.
-They apply whenever the word has no affixes, including bare draws with
-morphology enabled. The schedule adds an acceptance path alongside the
-global rule. Each index must be within the retry budget, and a schedule
-requires `letterLengthTargets`. The generator uses the schedule's own entries
-and checks them against the current band. Fallback ranking still uses the
-band score.
-
-With the [opt-in sound-first engine](./docs/e3-engine-bakeoff.md#replaying-the-sound-first-experiment)
-and a band, the chooser can keep a root on the first try when its spelling
-misses the preferred range by one letter and stays inside the outer band. A
-listed length uses its configured opening index.
-
-Whether or not a band is set, the [standalone vowel rules](./docs/fitted-writer.md#one-letter-words)
+The [standalone vowel rules](./docs/fitted-writer.md#one-letter-words)
 decide which whole words can be one letter. English licenses lowercase *a*
 /eɪ/ and *i* /aɪ/.
 
@@ -360,18 +378,17 @@ in `word.trace.stages` show when each configured repair ran.
 | `repairClusterShape` | Enforces cluster lengths, coda voicing agreement and nasal place constraints. |
 | `repairHAfterBackVowel` | Drops a lone /h/ onset after an open syllable ending in /ʌ/ or /ʊ/. |
 
-For example, this config keeps the /h/ that English drops from the second
-syllable of the legacy-engine word `uence`.
+For example, this config keeps the /h/ after open /ʌ/ on seed `16_509`,
+producing `accohippet` instead of `ecessiban`.
 
 ```ts
 import { createGenerator, DEFAULT_ROOT_REPAIRS, englishConfig } from "@unglish/word-generator";
 
 const keepH = createGenerator({
   ...englishConfig,
-  rootEngine: "legacy-weighted",
   rootRepairs: DEFAULT_ROOT_REPAIRS.filter(id => id !== "repairHAfterBackVowel"),
 });
-keepH.generateWord({ seed: 1_032_122, morphology: false }).written.clean; // "ohence"
+keepH.generateWord({ seed: 16_509, morphology: false }).written.clean; // "accohippet"
 ```
 
 ## Boundary Policy Config (0.6.0)
@@ -406,11 +423,12 @@ English draws each root's stress pattern in one step from a table fitted to
 the dictionary. See [fitted stress](./docs/fitted-stress.md). In English,
 `stress.nucleus.secondaryStressBan` keeps secondary stress off schwa and /ɚ/.
 Unstressed vowels can reduce in the IPA, including at the end of a root before
-a syllabic suffix. The spelling uses the lexical vowel and stress.
+a syllabic suffix. The spelling uses the lexical vowel and stress. Rule-based
+stress keys (`strategy`, `primary`, `secondary`, `rhythmic`, `syllableWeight`)
+were retired and are rejected by `validateConfig`.
 
-A config can use rule-based stress instead. It sets `primary`, `secondary`,
-`rhythmic` and `nucleus` together, because `validateConfig` rejects a config
-that mixes rules with a fitted table.
+Custom phonemes that do not appear in the fitted writer table must define a
+spelling in `fallbackSpellings` (for example, `fallbackSpellings: { ...englishConfig.fallbackSpellings, x: "kh" }`).
 
 ```ts
 import { createGenerator, englishConfig } from "@unglish/word-generator";
@@ -420,16 +438,11 @@ const generator = createGenerator({
   pronunciation: {
     ...englishConfig.pronunciation,
     stress: {
-      primary: { type: "penultimate" },
-      secondary: {
-        enabled: true,
-        probability: 30,
-        heavyWeight: 70,
-        lightWeight: 30,
-        candidateWindow: "first-three",
+      ...englishConfig.pronunciation.stress,
+      nucleus: {
+        ...englishConfig.pronunciation.stress.nucleus,
+        secondaryStressBan: ["ə", "ɚ"],
       },
-      rhythmic: { enabled: true, probability: 40, requireUnstressedNeighbors: true },
-      nucleus: englishConfig.pronunciation.stress.nucleus,
     },
     aspiration: {
       enabled: true,

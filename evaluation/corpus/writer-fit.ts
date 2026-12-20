@@ -16,10 +16,17 @@ import { ROOT_EDGE, rootEndSound, type FittedPairBigramTable } from "../../src/c
 import { joinContext, type FittedPairJoinTable, type JoinCounts } from "../../src/core/writers/fitted-pair-join-data.js";
 import { ROOT_START } from "../../src/core/writers/fitted-pair-letter-levels.js";
 import type { FittedPairTrigramTable } from "../../src/core/writers/fitted-pair-trigram-data.js";
-import type { FittedWriterTable, LetterCounts, SequenceCounts } from "../../src/core/writers/fitted-writer-data.js";
 import type { AlignedPair, AlignedRoot, AlignedSound } from "./writer-alignment-corpus.js";
 
-export type WriterTableCounts = Pick<FittedWriterTable, "sounds" | "sequences">;
+export type LetterCounts = Readonly<Record<string, number>>;
+export interface SequenceCounts {
+  readonly split: number;
+  readonly joint: LetterCounts;
+}
+export interface WriterTableCounts {
+  readonly sounds: Readonly<Record<string, LetterCounts>>;
+  readonly sequences: Readonly<Record<string, SequenceCounts>>;
+}
 
 const bump = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) ?? 0) + 1);
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;

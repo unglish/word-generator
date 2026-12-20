@@ -1,8 +1,10 @@
 import { assessAttempt, isDecidedRejection } from "./length-semantics.js";
-import type { AcceptanceCriteria, AttemptAssessment, AttemptScore } from "./length-semantics.js";
+import type { AttemptAssessment, AttemptScore } from "./length-semantics.js";
 import type { AttemptLengths, PrunedAttemptLengths } from "./trace.js";
 
-export type AttemptCriteria = AcceptanceCriteria & { maxAttempts: number };
+export interface AttemptCriteria {
+  maxAttempts: number;
+}
 
 interface RootProposal {
   lengths: PrunedAttemptLengths;
@@ -12,10 +14,9 @@ interface ScoredAttempt<T> {
   lengths: AttemptLengths;
   score: AttemptScore;
   value: T;
-  relaxedAfter?: number;
 }
 
-export interface RootSelection<T> extends Pick<AttemptAssessment, "acceptedBy" | "scheduledRelaxedAfter"> {
+export interface RootSelection<T> extends Pick<AttemptAssessment, "acceptedBy"> {
   selected: ScoredAttempt<T>;
   selectedAttempt: number;
   attemptsExecuted: number;
@@ -42,12 +43,14 @@ export function chooseRootAttempt<P extends RootProposal, T>(
       continue;
     }
     const candidate = score(proposal, attempt);
-    const assessment = assessAttempt(candidate.score, attempt, criteria, candidate.relaxedAfter);
+    const assessment = assessAttempt(candidate.score);
     observer?.record(candidate.lengths, assessment);
     if (assessment.acceptedBy) {
       return {
-        selected: candidate, selectedAttempt: attempt, attemptsExecuted: attempt + 1,
-        acceptedBy: assessment.acceptedBy, scheduledRelaxedAfter: assessment.scheduledRelaxedAfter,
+        selected: candidate,
+        selectedAttempt: attempt,
+        attemptsExecuted: attempt + 1,
+        acceptedBy: assessment.acceptedBy,
       };
     }
     if (candidate.score.total < bestScore) {

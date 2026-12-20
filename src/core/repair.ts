@@ -191,58 +191,26 @@ export function repairClusterShape(
     if (opts.clusterLimits && syl.onset.length > opts.clusterLimits.maxOnset) {
       const before = trace ? syl.onset.map((p) => p.sound).join(",") : "";
       syl.onset.splice(0, syl.onset.length - opts.clusterLimits.maxOnset);
-      if (trace)
-        trace.recordRepair(
-          "repairClusterShape:onsetTruncate",
-          before,
-          syl.onset.map((p) => p.sound).join(","),
-          `syl ${si}`,
-        );
+      trace?.recordRepair("repairClusterShape:onsetTruncate", before, syl.onset.map((p) => p.sound).join(","), `syl ${si}`);
     }
-
     if (opts.clusterLimits && syl.coda.length > 0) {
       const cl = opts.clusterLimits;
-      const lastSound = syl.coda[syl.coda.length - 1].sound;
-      const effectiveMax = opts.codaAppendantSet?.has(lastSound)
-        ? cl.maxCoda + 1
-        : cl.maxCoda;
+      const effectiveMax = opts.codaAppendantSet?.has(syl.coda[syl.coda.length - 1].sound) ? cl.maxCoda + 1 : cl.maxCoda;
       if (syl.coda.length > effectiveMax) {
         const before = trace ? syl.coda.map((p) => p.sound).join(",") : "";
-        while (syl.coda.length > effectiveMax) {
-          syl.coda.shift();
-        }
-        if (trace)
-          trace.recordRepair(
-            "repairClusterShape:codaTruncate",
-            before,
-            syl.coda.map((p) => p.sound).join(","),
-            `syl ${si}`,
-          );
+        while (syl.coda.length > effectiveMax) syl.coda.shift();
+        trace?.recordRepair("repairClusterShape:codaTruncate", before, syl.coda.map((p) => p.sound).join(","), `syl ${si}`);
       }
     }
-
     if (opts.codaConstraints?.voicingAgreement && syl.coda.length >= 2) {
       const before = trace ? syl.coda.map((p) => p.sound).join(",") : "";
       repairVoicingAgreement(syl.coda);
-      if (trace)
-        trace.recordRepair(
-          "repairClusterShape:voicingAgreement",
-          before,
-          syl.coda.map((p) => p.sound).join(","),
-          `syl ${si}`,
-        );
+      trace?.recordRepair("repairClusterShape:voicingAgreement", before, syl.coda.map((p) => p.sound).join(","), `syl ${si}`);
     }
-
     if (opts.codaConstraints?.homorganicNasalStop && syl.coda.length >= 2) {
       const before = trace ? syl.coda.map((p) => p.sound).join(",") : "";
       repairHomorganicNasalStop(syl.coda);
-      if (trace)
-        trace.recordRepair(
-          "repairClusterShape:homorganicNasalStop",
-          before,
-          syl.coda.map((p) => p.sound).join(","),
-          `syl ${si}`,
-        );
+      trace?.recordRepair("repairClusterShape:homorganicNasalStop", before, syl.coda.map((p) => p.sound).join(","), `syl ${si}`);
     }
   }
 }
@@ -284,19 +252,6 @@ function repairHomorganicNasalStop(coda: Phoneme[]): void {
     }
   }
 }
-
-/**
- * Strip sibilants (/s/, /z/) that follow /ŋ/ in a coda — these clusters
- * only arise across morpheme boundaries in English (e.g. "songs" = song+s).
- *
- * Other post-/ŋ/ consonants are left alone:
- * - /k/, /g/ — homorganic stops (think, bank)
- * - /θ/ — monomorphemic (length, strength)
- * - /t/, /d/ — morphologically valid (thanked, longed)
- */
-// ---------------------------------------------------------------------------
-// /h/ after back vowels — phonotactic constraint
-// ---------------------------------------------------------------------------
 
 const BACK_VOWEL_NUCLEI = new Set(["ʌ", "ʊ"]);
 

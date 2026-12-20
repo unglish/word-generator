@@ -1,6 +1,8 @@
 import type { WordTrace } from "../../src/core/trace.js";
 import type { Syllable, Word } from "../../src/types.js";
 
+const LEGACY_WRITER_ID = "legacy";
+
 export type MetricDenominator = "words" | "polysyllables" | "disyllables" | "monosyllables" | "affixedWords";
 
 export interface MetricDefinition {
@@ -164,12 +166,6 @@ function hasDisyllableStressClash(syllables: Syllable[]): boolean {
     && syllables.some(syllable => syllable.stress === "ˌ");
 }
 
-/**
- * The id of the writer #669 removed. Baselines captured at earlier revisions
- * still carry it, and it was the only writer that recorded an orthography trace.
- */
-const LEGACY_WRITER_ID = "legacy";
-
 /** Only the legacy writer records an orthography trace; traces without a writer id predate the seam. */
 function writerRecordsOrthography(trace: WordTrace): boolean {
   return trace.writer === undefined || trace.writer === LEGACY_WRITER_ID;
@@ -197,8 +193,12 @@ export function classifyWord(word: Word): WordObservations {
       event.event === "morphPrefixHiatusFallback" || event.event === "morphSuffixHiatusFallback"),
     zero_weight_grapheme_choice: trace.graphemeSelections.some(selection =>
       selection.weights.length > 1 && selection.weights.reduce((total, [, weight]) => total + weight, 0) === 0),
-    orthography_trace_missing: writerRecordsOrthography(trace) && trace.orthography === undefined,
-    orthography_surface_mismatch: trace.orthography !== undefined && trace.orthography.surface !== word.written.clean,
+    orthography_trace_missing: writerRecordsOrthography(trace)
+      && (trace as WordTrace & { orthography?: { surface: string } }).orthography === undefined,
+    orthography_surface_mismatch: (() => {
+      const orth = (trace as WordTrace & { orthography?: { surface: string } }).orthography;
+      return orth !== undefined && orth.surface !== word.written.clean;
+    })(),
     adjacent_duplicate_coda: word.syllables.some(hasAdjacentDuplicateCoda),
     disyllable_stress_clash: hasDisyllableStressClash(word.syllables),
     monosyllable_schwa: strata.monosyllables

@@ -5,23 +5,17 @@ import type { AttemptLengths, PrunedAttemptLengths, SelectionTrace } from "./tra
 export class RejectionTraceCollector {
   private readonly proposals = new Map<string, AttemptLengths & { count: number }>();
   private readonly pruned = new Map<string, PrunedAttemptLengths & { count: number }>();
-  private readonly reasons: SelectionTrace["rejectionReasons"] = {
-    phonemeTarget: 0, letterLength: 0, warmup: 0,
-  };
+  private readonly reasons: SelectionTrace["rejectionReasons"] = { phonemeTarget: 0 };
 
   constructor(private readonly criteria: AttemptCriteria) {}
 
   record(lengths: AttemptLengths, assessment: AttemptAssessment): void {
-    // Acceptance ends the search. Include the final version of that proposal in finish().
     if (assessment.acceptedBy) return;
     const key = `${lengths.syllables}/${lengths.phonemes}/${lengths.letters}`;
     const bin = this.proposals.get(key) ?? { ...lengths, count: 0 };
     bin.count++;
     this.proposals.set(key, bin);
-
     if (assessment.failed.phonemeTarget) this.reasons.phonemeTarget++;
-    if (assessment.failed.letterLength) this.reasons.letterLength++;
-    if (assessment.failed.warmup) this.reasons.warmup++;
   }
 
   recordPruned(lengths: PrunedAttemptLengths): void {
@@ -32,11 +26,11 @@ export class RejectionTraceCollector {
     this.reasons.phonemeTarget++;
   }
 
-  finish({ selected, selectedAttempt, attemptsExecuted, acceptedBy, scheduledRelaxedAfter }: RootSelection<unknown>): SelectionTrace {
+  finish({ selected, selectedAttempt, attemptsExecuted, acceptedBy }: RootSelection<unknown>): SelectionTrace {
     const proposedLengths = [...this.proposals.values()];
     if (acceptedBy) {
       const { syllables, phonemes, letters } = selected.lengths;
-      const i = proposedLengths.findIndex(b => b.syllables === syllables && b.phonemes === phonemes && b.letters === letters);
+      const i = proposedLengths.findIndex((b) => b.syllables === syllables && b.phonemes === phonemes && b.letters === letters);
       if (i < 0) proposedLengths.push({ ...selected.lengths, count: 1 });
       else proposedLengths[i] = { ...proposedLengths[i], count: proposedLengths[i].count + 1 };
     }
@@ -48,7 +42,6 @@ export class RejectionTraceCollector {
       rejectedAttempts: attemptsExecuted - Number(acceptedBy !== null),
       rejectionReasons: { ...this.reasons },
       criteria: { ...this.criteria },
-      ...(scheduledRelaxedAfter === undefined ? {} : { scheduledRelaxedAfter }),
       selected: { ...selected.lengths, score: { ...selected.score } },
       proposedLengths,
       prunedLengths: [...this.pruned.values()],

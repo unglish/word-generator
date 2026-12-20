@@ -1,5 +1,4 @@
 import type { RNG } from "./utils/random.js";
-import type { NuclearQuantity } from "./core/syllable-weight.js";
 import type { TraceCollector, WordTrace } from "./core/trace.js";
 import type { RootRepetitionPolicy } from "./config/language.js";
 
@@ -97,8 +96,6 @@ export interface Phoneme {
   medialCodaMultiplier?: number;
   /** Legacy tense classification used by existing sonority, reduction and spelling rules; not quantity or duration. */
   tense?: boolean;
-  /** Explicit phonological quantity under a named analysis. Missing means unspecified. */
-  nuclearQuantity?: NuclearQuantity;
 
   /** Whether this vowel was reduced (e.g. schwa substitution in unstressed syllables). */
   reduced?: boolean;
@@ -125,133 +122,6 @@ export function getPhonemePositionWeight(p: Phoneme, position: "onset" | "nucleu
   case "nucleus": return p.nucleus;
   case "coda": return p.coda;
   }
-}
-
-/**
- * Context condition for a grapheme — restricts when a spelling is valid
- * based on surrounding phonemes and word position.
- */
-export interface GraphemeCondition {
-  /**
-   * Optional language-config alias for reusable condition presets.
-   * Resolved from LanguageConfig.graphemeConditionAliases before evaluation.
-   */
-  alias?: string;
-  /** Previous phoneme's sound must be in this list (or match a category shorthand). */
-  leftContext?: string[];
-  /** Next phoneme's sound must be in this list (or match a category shorthand). */
-  rightContext?: string[];
-  /** Previous phoneme's sound must NOT be in this list. */
-  notLeftContext?: string[];
-  /** Next phoneme's sound must NOT be in this list. */
-  notRightContext?: string[];
-  /** Previous grapheme's last letter must be one of these (raw letters, not phoneme categories). */
-  leftGraphemeContext?: string[];
-  /** Previous grapheme's last letter must NOT be one of these. */
-  notLeftGraphemeContext?: string[];
-  /** Required length of the complete preceding grapheme after doubling. */
-  leftGraphemeLength?: SegmentLengthRequirement;
-  /**
-   * The written letter that directly follows this grapheme must NOT be one of
-   * these. Only checked where that letter is already fixed when the grapheme is
-   * chosen: at the end of a root, the first letter of its planned suffix.
-   */
-  notRightGraphemeContext?: string[];
-  /**
-   * `true`: the grapheme must end the written word, i.e. spell the base's last
-   * segment with no planned suffix after it. `false`: it must not. Prefixes are
-   * irrelevant.
-   */
-  wordFinal?: boolean;
-  /** Literal segment positions; unlike wordPosition, these do not describe the containing syllable. */
-  segmentPosition?: ("initial" | "medial" | "final")[];
-  /** Legacy syllable-position restriction. Prefer segmentPosition for literal word edges. */
-  wordPosition?: ("initial" | "medial" | "final")[];
-  /**
-   * Syllable-shape guard for the current syllable where this grapheme is applied.
-   * Useful for constraints like bare nucleus spellings.
-   */
-  syllableShape?: {
-    onset?: ClusterShapeRequirement;
-    coda?: ClusterShapeRequirement;
-    nucleusLength?: SegmentLengthRequirement;
-  };
-  /**
-   * Nucleus guard for a single vowel letter that must keep its long reading
-   * (#470): `i` reads /aɪ/ in *ti-ger* but /ɪ/ in *tig-ger*. Holds in an open
-   * syllable, before a coda listed in {@link OpenReadingRequirement.codas}, or
-   * before a one-consonant coda that a reader moves onto a following vowel.
-   */
-  openReading?: OpenReadingRequirement;
-}
-
-/** Where a single long-vowel letter still reads long. See {@link GraphemeCondition.openReading}. */
-export interface OpenReadingRequirement {
-  /** Coda sound sequences English writes after this letter with its long value, e.g. `["n", "d"]` (*kind*). */
-  codas?: string[][];
-  /**
-   * One-consonant codas a reader keeps in the syllable even before a vowel,
-   * because their spelling reads as closing it (`ng` in *singer*, `sh` in *bishop*).
-   */
-  heldCodas?: string[];
-}
-
-/** Exact segment count, or an inclusive `{ min, max }` range. */
-export type SegmentLengthRequirement = number | { min?: number; max?: number };
-
-/** Onset/coda guard: a named shape, or a segment-count requirement (`{ max: 1 }`). */
-export type ClusterShapeRequirement = "empty" | "nonEmpty" | "any" | SegmentLengthRequirement;
-
-/**
- * A grapheme — the written (spelling) representation of a phoneme.
- *
- * Each grapheme maps a phoneme sound to one of its possible written forms,
- * weighted by frequency and syllable position.
- */
-/** Reading obligations are independent of selection eligibility and frequency. */
-export type GraphemeReading =
-  | { kind: "single-phone" }
-  | { kind: "open-vowel-or-split-marker" }
-  | { kind: "following-letter"; require?: string[]; forbid?: string[] }
-  | { kind: "unsupported-construction"; reason: string };
-
-export interface Grapheme {
-  /** The IPA/ASCII phoneme sound this grapheme represents. */
-  phoneme: string;
-  /** The written letter(s) (e.g. `"sh"` for /ʃ/, `"ough"` for /oʊ/). */
-  form: string;
-  /** Baseline frequency weight (higher → more likely to be chosen). */
-  frequency: number;
-  /** Use the multiletter stress discount for a single-letter spelling. */
-  discountAsMultigraph?: true;
-
-  /** Weighting modifier when used in a syllable onset. */
-  onset?: number;
-  /** Weighting modifier when used in a syllable coda. */
-  coda?: number;
-  /** Weighting modifier when used in a syllable nucleus. */
-  nucleus?: number;
-  /** Weighting modifier when used inside a consonant cluster. */
-  cluster?: number;
-
-  /** Initial position weight in positionScope; zero excludes the candidate. */
-  startWord: number;
-  /** Medial position weight in positionScope; zero excludes the candidate. */
-  midWord: number;
-  /** Final position weight in positionScope; zero excludes the candidate. */
-  endWord: number;
-
-  /** Scope of startWord/midWord/endWord. Omission retains legacy syllable scope. */
-  positionScope?: "segment" | "syllable";
-  /** Explicit weight for a syllable that is both first and last; zero forbids it. */
-  isolatedSyllableWeight?: number;
-  /** Consider only when the ordinary pool has no legal positive-weight spelling. */
-  fallbackOnly?: boolean;
-
-  /** Context condition restricting when this grapheme is valid. */
-  condition?: GraphemeCondition;
-  /** Omission leaves reading certification unavailable to phone-preserving repair. */
-  reading?: GraphemeReading;
 }
 
 /**
@@ -423,19 +293,11 @@ export interface ClusterContext {
   maxLength: number;
   /** Total syllable count of the word being generated. */
   syllableCount: number;
-  /** True when this onset follows a syllable with no coda. */
-  followingOpenNucleus?: boolean;
-  /** Sounds that may not open this onset, given the preceding open syllable's nucleus. */
-  bannedFirstOnset?: ReadonlySet<string>;
-  /** First-onset weight multipliers for the preceding root coda. */
-  firstOnsetWeights?: ReadonlyMap<string, number>;
   /**
    * Nucleus phonemes of the syllable being built (for nucleus-aware coda filtering).
    * Only populated when position === "coda".
    */
   nucleus?: Phoneme[];
-  /** Nucleus or coda sounds this syllable's onset excludes (see `bannedOnsetRimeCombinations`). */
-  excludedAfterOnset?: ReadonlySet<string>;
   /** A sound whose selection completes a root repetition pattern. */
   repetitionPenalty?: { sound: string; multiplier: number };
 }

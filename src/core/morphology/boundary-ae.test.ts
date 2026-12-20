@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord, type LanguageConfig } from "../../index.js";
 import { findExample, searchSeeds } from "../../test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../../test-support/expect-same-draws.js";
-import { verifyBaseSpellingEvidence } from "../spelling-evidence.js";
 
 const controlConfig: LanguageConfig = {
   ...englishConfig,
@@ -73,7 +72,6 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
       const parts = word.trace!.morphology!.realization!.emittedParts;
       expect(parts.map((p) => p.text).join("")).toBe(word.written.clean);
       expect(parts.find((p) => p.role === "suffix")?.text).toBe(suffix);
-      verifyBaseSpellingEvidence(word.trace!.baseSpelling!);
     },
   );
 
@@ -121,7 +119,6 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
           detail: "replaced open final /ə/ before -able",
         }),
       );
-      verifyBaseSpellingEvidence(word.trace!.baseSpelling!);
     },
   );
 
@@ -140,7 +137,6 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     expect(word.written.clean).not.toMatch(/aing$/);
     expect(word.lexical!.root.at(-1)!.nucleus[0].sound).not.toBe("ə");
     expect(word.trace!.morphology!.hostRedraws![0].selected).toBe("ing");
-    verifyBaseSpellingEvidence(word.trace!.baseSpelling!);
     expectSameWordsAndDraws(() => generateWord({ seed, trace: true }), () => generateWord({ seed }), `seed ${seed}`);
   });
 
@@ -286,18 +282,6 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     expect(secRepair).toMatchObject({ before: "ɑ" });
     expect(secRepair!.after).not.toBe("ɚ");
     expect(secondaryA.lexical!.root.at(-1)!.stress).toBe("ˌ");
-  });
-
-  it("applies the same configured boundary repair on the legacy-weighted root engine", () => {
-    const legacyEngine = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
-    const legacyControl = createGenerator({ ...controlConfig, rootEngine: "legacy-weighted" });
-    const { seed, word } = findExample(
-      (candidate) => candidate.trace?.repairs.some((r) => r.rule === "repairAffixBoundaryNucleus") ?? false,
-      { property: "a boundary-repaired word on legacy-weighted", limit: 2_000, firstSeed: 621100000, generator: legacyEngine },
-    );
-    expect(word.written.clean).not.toBe(legacyControl.generateWord({ seed }).written.clean);
-    expect(word.written.clean).not.toMatch(/a(ed|er|est|ery)$/);
-    verifyBaseSpellingEvidence(word.trace!.baseSpelling!);
   });
 
   it("eliminates open /ə/ and /ɑ/ a+V joins while preserving suffix shares and avoiding rare-vowel spillover", { timeout: 60_000 }, () => {

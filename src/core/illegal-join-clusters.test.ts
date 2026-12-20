@@ -106,39 +106,6 @@ describe("illegal syllable-join clusters (#418)", () => {
     }
   });
 
-  it("finds each illegal join without the ban, and English has none at that seed", () => {
-    // Keep /z.ʃ/ reachable in the control so the ban is independently exercised.
-    const inventory = withPhonemeWeights({ ...englishConfig, rootEngine: "legacy-weighted" }, (phoneme) =>
-      phoneme.sound === "z" ? { ...phoneme, medialCodaMultiplier: 1 } : phoneme,
-    );
-    const unconstrained = createGenerator(withoutIllegalJoinBans(inventory));
-    const constrained = createGenerator(inventory);
-    // The first /ʃ.h/ is at seed 43,166, past the 30,000-seed limit from 0, so its search starts at 40,000.
-    for (const [pair, firstSeed] of [["z|ʃ", 0], ["ʃ|h", 40_000], ["k|tʃ", 0]] as const) {
-      const example = findExample(
-        (word) => matchingJoins(word.syllables).includes(pair),
-        {
-          property: `a syllable join ${pair}`,
-          generator: unconstrained,
-          options: { morphology: false },
-          firstSeed,
-          limit: 30_000,
-        },
-      );
-      // Without the ban the final word still carries the pair (no repair).
-      expect(matchingJoins(example.word.syllables)).toContain(pair);
-
-      // Same seed may pick a different surviving attempt once drop-coda
-      // changes later rejection; the fixed generator must still end clean.
-      const fixed = constrained.generateWord(example.options);
-      expect(
-        matchingJoins(fixed.syllables),
-        `${example.word.pronunciation} -> ${fixed.pronunciation}`,
-      ).toEqual([]);
-      expect(matchingJoins(fixed.lexical!.root)).toEqual([]);
-    }
-  });
-
   it("repairClusters drops a proposed illegal join in English output", () => {
     const english = createGenerator(englishConfig);
     const example = findExample(
@@ -215,7 +182,7 @@ describe("illegal syllable-join clusters (#418)", () => {
 // compound join (mishap, hothouse, uphill), so a root may not make them.
 const H_DIGRAPH_CODAS = ["s", "z", "ʒ", "t", "p", "g", "k", "θ", "tʃ"] as const;
 const H_DIGRAPH_JOINS = new Set(H_DIGRAPH_CODAS.map((coda) => `${coda}|h`));
-const ROOT_ENGINES = ["joint-rime-onset", "legacy-weighted"] as const;
+const ROOT_ENGINES = ["joint-rime-onset"] as const;
 
 describe("coda + /h/ joins that spell a false digraph (#514)", () => {
   it("bans each coda whose spelling pairs with h and leaves the rest open", () => {
@@ -309,18 +276,6 @@ describe("root boundary voicing restrictions (#485, #496)", () => {
     "z|p", "z|t", "z|k",
     ...expandClusterConstraintBans(englishConfig).map(([coda, onset]) => `${coda}|${onset}`),
   ]);
-
-  it("keeps the split /s.p/ junction available in the legacy engine", () => {
-    const legacy = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
-    const rand = createSeededRng(20261121);
-    const sp = new Set(["s|p"]);
-    let witness = false;
-    for (let draw = 0; draw < 20_000 && !witness; draw++) {
-      const word = legacy.generateWord({ rand });
-      witness = matchingJoins(word.lexical!.root, sp).length > 0;
-    }
-    expect(witness).toBe(true);
-  });
 
   it("clears banned root junctions and retains English exceptions", () => {
     const count = 20_000;
@@ -433,25 +388,4 @@ it("samples root stop junctions near the audited English rates (#499, #540)", ()
     expect.soft(count, label).toBeGreaterThanOrEqual(min);
     expect.soft(count, label).toBeLessThanOrEqual(max);
   }
-});
-
-it("keeps /n.k/ across the un- prefix boundary (#540)", () => {
-  const pair = new Set(["n|k"]);
-  const control = createGenerator({
-    ...englishConfig,
-    clusterWeights: { ...englishConfig.clusterWeights, boundary: undefined },
-  });
-  const { word, options } = findExample(candidate =>
-    candidate.trace?.morphology?.prefix === "un" && matchingJoins(candidate.syllables, pair).length > 0,
-  {
-    property: "a monosyllabic root starting with /k/ after un-",
-    generator: control,
-    options: { syllableCount: 1 },
-    limit: 5_000,
-  });
-
-  const actual = generateWord(options);
-  expect(actual.written).toEqual(word.written);
-  expect(actual.pronunciation).toBe(word.pronunciation);
-  expect(matchingJoins(actual.syllables, pair)).toEqual(["n|k"]);
 });

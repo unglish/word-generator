@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Exercise the two shipped English engines through a packed consumer.
+ * Exercise the shipped English engine through a packed consumer.
  *
  * Builds, packs, installs the tarball into a clean consumer, and imports the
  * package by name under plain Node (no tsx). Replays the first word of every golden case
@@ -24,14 +24,13 @@ const [flag, probe, ...scenarios] = process.argv.slice(2);
 if (flag !== undefined && (flag !== "--probe" || !probe || !scenarios.length)) {
   throw new Error("Usage: package-engine-smoke.mjs [--probe script.mjs scenario [scenario ...]]");
 }
-/** Verify every shipped engine by default. */
-const requestedEngines = (process.env.ENGINES ?? "legacy-weighted,joint-rime-onset")
+/** Verify the shipped engine by default. */
+const requestedEngines = (process.env.ENGINES ?? "joint-rime-onset")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
 
 const fixtures = {
-  "legacy-weighted": "golden-output.json",
   "joint-rime-onset": "golden-output.joint-rime-onset.json",
 };
 const samples = Object.fromEntries(Object.entries(fixtures).map(([id, file]) => {
@@ -121,7 +120,8 @@ try {
   const tarball = join(consumer, packed.filename);
   process.stdout.write(`packed: ${packed.filename} ${packed.integrity}\n`);
   const archivedModules = packed.files.filter(({ path }) =>
-    /^dist\/core\/engines\/(independent|vowel-neighbor|joint-rime)\./.test(path),
+    /^(src|dist)\/core\/engines\/(independent|vowel-neighbor|joint-rime|legacy-weighted-factory)\./.test(path)
+    || /^(src|dist)\/core\/engines\/(data\/)?sound-first[.-]/.test(path),
   );
   if (archivedModules.length) {
     throw new Error(`Tarball contains archived engines: ${archivedModules.map(({ path }) => path).join(", ")}`);

@@ -12,7 +12,6 @@ import { findExample, searchSeeds } from "../../test-support/find-example.js";
 import { createSeededRng } from "../../utils/random.js";
 import { TraceCollector } from "../trace.js";
 import "./builtin.js";
-import { createFittedPairBigramWriter } from "./fitted-pair-bigram.js";
 import { FITTED_PAIR_BIGRAM_TABLE_VERSION, loadFittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import type { MisreadPair } from "./fitted-pair-chain.js";
 import type { JoinOdds } from "./fitted-pair-joins.js";
@@ -176,18 +175,10 @@ function misreadGroups(word: Word): string[] {
 }
 
 describe("pair trigram writer (#604 W4)", () => {
-  it("is English's writer and the default for a config that names none (#669)", () => {
+  it("is English's writer and the default for a config that names none", () => {
     expect(englishConfig.writer).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
     expect(generateWord({ seed: 604_401, trace: true }).trace?.writer).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
     expect(DEFAULT_WRITER_ID).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
-  });
-
-  it("gives a config that omits writer English's words and readings (#669)", () => {
-    const unnamed = createGenerator({ ...englishConfig, writer: undefined });
-    // These seeds reach English's stressed root opening, as "ecore" read EK-or.
-    for (const seed of [4551, 5519, 10_647, 19_092, 20_031, 27_988, 29_972]) {
-      expect(unnamed.generateWord({ seed }), `seed ${seed}`).toEqual(generateWord({ seed }));
-    }
   });
 
   it("gives the same words for the same seed", () => {
@@ -195,6 +186,20 @@ describe("pair trigram writer (#604 W4)", () => {
     for (let seed = 0; seed < 50; seed++) {
       expect(again.generateWord({ seed, trace: true }), `seed ${seed}`).toEqual(generator.generateWord({ seed, trace: true }));
     }
+  });
+
+  it.each([
+    [124, "ph", "foy", "fɔɪ"],
+    [3849, "kh", "kowse", "kaʊs"],
+    [4226, "pf", "faw", "fɔ"],
+  ] as const)("limits unsupported initial spellings at seed %i (%s)", (seed, _initial, clean, pronunciation) => {
+    const options = { seed, syllableCount: 1, morphology: false };
+    const word = generateWord({ ...options, trace: true });
+    expect(word.written.clean).toBe(clean);
+    expect(word.pronunciation).toBe(pronunciation);
+    expect(word.trace!.graphemeSelections[0].emitted).toBe(clean[0]);
+    expect(word.trace!.baseSpelling!.surface).toBe(clean);
+    expect(generateWord(options).written).toEqual(word.written);
   });
 
   it("keeps its letters, base spelling and traced output in step", () => {
@@ -272,46 +277,7 @@ describe("pair trigram writer (#604 W4)", () => {
     expectShare(observed.get("k|s|t"), kst / total, draws, "k s t");
   });
 
-  it("keeps the letters before the last pair in view when two pairs back never saw the next sound", () => {
-    // Four roots: h a ck, d a k, b a k, a sh for /h æ k/, /d æ k/, /b æ k/, /æ ʃ/.
-    const source = loadFittedPairBigramTable().source;
-    const table = {
-      version: FITTED_PAIR_BIGRAM_TABLE_VERSION, source,
-      pairs: ["", "a æ", "k k", "b b", "ck k", "d d", "h h", "sh ʃ"],
-      follows: [[1, 1, 3, 1, 5, 1, 6, 1], [2, 2, 4, 1, 7, 1], [0, 2], [1, 1], [0, 1], [1, 1], [1, 1], [0, 1]],
-    };
-    const trigrams = {
-      version: FITTED_PAIR_TRIGRAM_TABLE_VERSION, source, pairCount: 8,
-      // (edge, a) (edge, b) (edge, d) (edge, h) (a, k) (a, ck) (a, sh) (b, a) (d, a) (h, a)
-      histories: [0, 1, 0, 3, 0, 5, 0, 6, 1, 2, 1, 4, 1, 7, 3, 1, 5, 1, 6, 1],
-      follows: [[7, 1], [1, 1], [1, 1], [1, 1], [0, 2], [0, 1], [0, 1], [2, 1], [2, 1], [4, 1]],
-    };
-    // /ʃ æ k/: no root has `sh` before `a`, so the two-pair level never saw what follows them.
-    const history = Array.from({ length: trigrams.histories.length / 2 }, (_, k) => trigrams.histories.slice(2 * k, 2 * k + 2).join(" "));
-    expect(history).not.toContain("7 1");
-    const shack = root("ʃ", "æ", "k");
-    // The pair bigram on the same pairs draws /k/ after `a` alone, as the trigram did before it had letter levels.
-    const lastPairAlone = createFittedPairBigramWriter({ table, fallback: {} });
-    const withLetters = createFittedPairTrigramWriter({ table, trigrams, fallback: {}, misread: [] });
-
-    // After `a` alone, `k` follows twice and `ck` once. After an `h` and `a`, only `ck` has followed.
-    const kDraw = (spell: Writer) => {
-      const trace = new TraceCollector();
-      writeRoot(spell, { syllables: shack, rand: createSeededRng(0), trace });
-      return Object.fromEntries(trace.graphemeSelections.find((selection) => selection.phoneme === "k")!.weights);
-    };
-    const backed = kDraw(lastPairAlone);
-    const lettered = kDraw(withLetters);
-    expect(backed.k).toBeGreaterThan(backed.ck);
-    expect(lettered.ck).toBeGreaterThan(lettered.k);
-
-    const seed = searchSeeds({ property: "a seed the letter levels respell", limit: 100 }, (candidate) =>
-      spelled(withLetters, shack, candidate) !== spelled(lastPairAlone, shack, candidate) ? candidate : undefined);
-    expect(spelled(withLetters, shack, seed)).toBe("sh|a|ck");
-    expect(spelled(lastPairAlone, shack, seed)).toBe("sh|a|k");
-  });
-
-  it("spells a sound no one-sound pair spells with the inventory's most frequent spelling", () => {
+  it("uses the configured fallback when the table lacks a one-sound pair", () => {
     const { fallback } = fittedPairTrigramConfigFromLanguage(englishConfig);
     expect(fallback).toEqual({ "ɜ": "e" });
     for (const { sound } of englishConfig.phonemes) {
@@ -538,8 +504,8 @@ describe("pair trigram writer (#604 W4)", () => {
       writtenFormConstraints: {
         ...englishConfig.writtenFormConstraints,
         letterContexts: [
-          { name: "ban-ei-before-k", phoneme: "eɪ", forms: eiForms, hardBefore: ["k"], replacement: "a" },
-          { name: "only-k-at-end", phoneme: "k", forms: kFormsNonK, hardBefore: [], atRootEnd: true, replacement: "k" },
+          { name: "ban-ei-before-k", phoneme: "eɪ", forms: eiForms, hardBefore: ["k"] },
+          { name: "only-k-at-end", phoneme: "k", forms: kFormsNonK, hardBefore: [], atRootEnd: true },
         ],
       },
     });
@@ -561,7 +527,7 @@ describe("pair trigram writer (#604 W4)", () => {
       writtenFormConstraints: {
         ...englishConfig.writtenFormConstraints,
         letterContexts: [
-          { name: "ban-ei-before-all", phoneme: "eɪ", forms: eiForms, hardBefore: [..."abcdefghijklmnopqrstuvwxyz"], replacement: "a" },
+          { name: "ban-ei-before-all", phoneme: "eɪ", forms: eiForms, hardBefore: [..."abcdefghijklmnopqrstuvwxyz"] },
         ],
       },
     });

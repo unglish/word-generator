@@ -37,21 +37,11 @@ interface StandaloneSpelling {
 
 export interface FittedPairChainConfig {
   readonly table: FittedPairBigramTable;
-  /** Two-pair histories. Present for order 3, absent for order 2. */
-  readonly trigrams?: FittedPairTrigramTable;
+  readonly trigrams: FittedPairTrigramTable;
   readonly initialSpellings?: readonly InitialSpelling[];
   readonly oneLetterWords?: ReadonlyMap<string, StandaloneSpelling>;
-  /**
-   * The spelling of each sound the generator can emit that no one-sound pair
-   * in the table spells. A table pair always wins.
-   */
   readonly fallback: Readonly<Record<string, string>>;
-  /** Pairs that read as another sound before some letters. Absent: none. */
   readonly misread?: readonly MisreadPair[];
-  /**
-   * The chance that one pair spells two sounds, where a pair can. Absent:
-   * the chain's own odds stand.
-   */
   readonly joins?: JoinOdds;
 }
 
@@ -169,7 +159,7 @@ function joinSites(
  */
 export function createFittedPairChainWriter(id: string, config: FittedPairChainConfig): Writer {
   const { table, trigrams, fallback, misread = [], joins, initialSpellings } = config;
-  const initial = trigrams && initialSpellings && initialSpellingPolicy(table, trigrams, initialSpellings);
+  const initial = initialSpellings && initialSpellingPolicy(table, trigrams, initialSpellings);
   const letters: string[] = [];
   const widths: number[] = [];
   const startingWith = new Map<string, number[]>();
@@ -235,34 +225,23 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
 
   // The two-pair level, grouped by its last pair, and the letter levels below it, summed from it and `table`.
   const twoPairLevel = letters.map(() => ({ before: [] as number[], level: [] as Followers[] }));
-  if (trigrams) {
-    for (let k = 0; k < trigrams.histories.length; k += 2) {
-      const { before, level } = twoPairLevel[trigrams.histories[k + 1]];
-      before.push(trigrams.histories[k]);
-      level.push(followersOf(trigrams.follows[k / 2]));
-    }
+  for (let k = 0; k < trigrams.histories.length; k += 2) {
+    const { before, level } = twoPairLevel[trigrams.histories[k + 1]];
+    before.push(trigrams.histories[k]);
+    level.push(followersOf(trigrams.follows[k / 2]));
   }
-  /** Each pair's two-pair level after the slot's pair, as its index in `twoPairLevel` + 1, 0 where unseen. Reset after each slot. */
   const twoPairAfter = new Int32Array(stride);
-  const derived = trigrams && deriveLetterLevels(table, trigrams, lettersOf);
-  const letterAndPairLevel = letterLevel(derived?.letterAndPair);
-  const lastTwoLevel = letterLevel(derived?.lastTwoLetters);
-  const lastLetterLevel = letterLevel(derived?.lastLetter);
+  const derived = deriveLetterLevels(table, trigrams, lettersOf);
+  const letterAndPairLevel = letterLevel(derived.letterAndPair);
+  const lastTwoLevel = letterLevel(derived.lastTwoLetters);
+  const lastLetterLevel = letterLevel(derived.lastLetter);
 
-  /**
-   * The levels below two pairs that a draw after `last`, and `before` when
-   * there is one, backs off through, lowest first. A history the table never
-   * saw passes the level below it through, so it is left out.
-   */
-  const contextLevels = (before: number | undefined, last: number): readonly Followers[] => {
-    if (!trigrams) return [afterPair(last)].filter(isSeen);
-    return [
-      lastLetterLevel.get(lastLetters(before, last, 1, lettersOf)),
-      lastTwoLevel.get(lastLetters(before, last, 2, lettersOf)),
-      afterPair(last),
-      before === undefined ? undefined : letterAndPairLevel.get(letterPairKey(before, last, lettersOf)),
-    ].filter(isSeen);
-  };
+  const contextLevels = (before: number | undefined, last: number): readonly Followers[] => [
+    lastLetterLevel.get(lastLetters(before, last, 1, lettersOf)),
+    lastTwoLevel.get(lastLetters(before, last, 2, lettersOf)),
+    afterPair(last),
+    before === undefined ? undefined : letterAndPairLevel.get(letterPairKey(before, last, lettersOf)),
+  ].filter(isSeen);
   /**
    * The levels depend on the last pair and, for order 3, the last letter
    * before it: letter groups are never empty, so two pairs before that end in
@@ -385,12 +364,12 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
 
   return {
     id,
-    write: ({ syllables, rand, trace, acceptsLength, attachment, following }) => {
+    write: ({ syllables, rand, trace, acceptsLength, affixed, following }) => {
       limitChancePool();
       const spelling = startFittedSpelling(syllables, trace);
       const { phones } = spelling;
       const n = phones.length;
-      const wholeVowel = n === 1 && phones[0].segment === "nucleus" && !attachment && !following;
+      const wholeVowel = n === 1 && phones[0].segment === "nucleus" && !affixed && !following;
       const standalone = wholeVowel ? config.oneLetterWords?.get(phones[0].soundAtSpelling) : undefined;
       // The last sound is keyed with its syllable's stress and the end, as the tables were fitted. A two-sound
       // pair that ends the root is looked up under that key alone.
@@ -430,7 +409,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
           slotPair[s] = i === 0 ? ROOT_EDGE : k < ones ? singles[i - 1][k] : doubles[i - 2][k - ones];
           const from = i === 0 ? -1 : k < ones ? i - 1 : i - 2;
           beforeStart[s] = from < 0 ? 0 : slotStart[from];
-          beforeCount[s] = from < 0 || !trigrams ? 1 : slotStart[from + 1] - slotStart[from];
+          beforeCount[s] = from < 0 ? 1 : slotStart[from + 1] - slotStart[from];
           stateStart[s + 1] = stateStart[s] + beforeCount[s];
         }
       }
@@ -466,7 +445,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
         for (let h = 0; h < seenAfter.before.length; h++) twoPairAfter[seenAfter.before[h]] = h + 1;
         for (let a = 0; a < beforeCount[s]; a++) {
           const state = stateStart[s] + a;
-          const before = s === 0 || !trigrams ? undefined : slotPair[beforeStart[s] + a];
+          const before = s === 0 ? undefined : slotPair[beforeStart[s] + a];
           if (before !== undefined && twoPairAfter[before] !== 0) twoPair[state] = seenAfter.level[twoPairAfter[before] - 1];
           const list = levelsOf(before, slotPair[s]);
           let c = contextMark[list];
@@ -500,7 +479,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
       const weights = new Float64Array(widest);
       /** The state an option at sound i leads to from slot `from` there: the option's slot, after `from`. */
       const nextState = (i: number, o: number, from: number) =>
-        stateStart[optionSlot[o]] + (trigrams ? from - slotStart[i] : 0);
+        stateStart[optionSlot[o]] + (from - slotStart[i]);
 
       let hasBlockedEnd = false;
       let hasAllowedEnd = false;

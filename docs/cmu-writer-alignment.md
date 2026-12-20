@@ -16,8 +16,8 @@ takes, loaded and checked by the same code (`evaluation/corpus/writer-roots.ts`)
 The output directory must not exist. The tool writes two files into it:
 
 - `aligned.jsonl`, the aligned corpus, one root per line. W4 fits from it,
-  and the [rule report](fitted-writer.md#rule-report) counts the dictionary
-  side of each measure from it.
+  and the [archived rule report](fitted-writer.md#rule-report-archived) used
+  it for the dictionary side of each measure.
 - `report.md`, coverage, the aligner's fit and the checks below.
 
 Two runs on the same commit give byte-identical files. Keep them out of the
@@ -53,10 +53,9 @@ Each line is one aligned root, in population order:
 
 `evaluation/corpus/writer-alignment.ts` learns letter groups by expectation
 maximisation, in the style of m2m-aligner. It reads each root's letters, its
-sounds, and the syllable, slot and stress of each sound. It does not read the
-grapheme inventory in `src/elements/graphemes/`, and it has no list of vowel
-letters, so it works for any lexicon with pronunciations, spellings and
-syllables. The report compares the result with the inventory afterwards.
+sounds, and the syllable, slot and stress of each sound. It learns the
+letter groups directly from these examples. It needs no list of graphemes
+or vowel letters.
 
 A pair is one of three kinds:
 
@@ -153,10 +152,10 @@ them, the span probability and the boundary probability. The others:
   roots: of 40 read, 15 better, 16 worse. It fixed `u`=/j u/ but none of the
   doubled consonants or silent-e digraphs; 103 of 166 hand-aligned roots
   right.
-- **The grapheme inventory as starting weights.** Pairs the inventory lists,
-  with its doubled consonants, started at weight 1 and the rest at 0.1 or
-  0.001. Expectation maximisation forgot the start: 3 roots changed. It also
-  lists neither `ey`=/i:/ nor `ee`=/ɪ/.
+- **Starting weights from the former grapheme inventory.** Listed pairs,
+  including doubled consonants, started at weight 1. Other pairs started
+  at 0.1 or 0.001. After fitting, only three roots had different alignments.
+  The inventory lacked both `ey`=/i:/ and `ee`=/ɪ/.
 
 ### Limits
 
@@ -242,9 +241,9 @@ vowel letter, as `t`=/eɪ/ in `ballet` does
 - **Aligner.** The limits, the final shares, the span probability of six
   check sound pairs, the boundary probability of eight check letter pairs,
   and the trace.
-- **Checks.** The 30 most frequent letter groups for ten sounds, every 500th
-  aligned root, the 30 rarest pairs that occur at least twice, agreement
-  with the hand-set grapheme inventory, and every pair that covers two sounds.
+- **Checks.** The 30 most frequent letter groups for ten sounds, the first
+  40 roots sampled every 500 entries starting at index 0, the 30 rarest
+  pairs that occur at least twice, and every pair that covers two sounds.
   Each pair table counts both pairs and the distinct roots they come from.
 
 The reduced-vowel question (exploration WX3) and the first sizing of the

@@ -8,7 +8,7 @@ not go there.
 **Commit to `main`:**
 
 - generator code and config;
-- tests, including `src/core/golden-output.json`;
+- tests, including `src/core/golden-output.joint-rime-onset.json`;
 - docs that describe current behaviour;
 - reusable tooling and its fixed inputs, such as the quality harness, its
   protocol and the frozen baselines in `evaluation/quality/baselines/`.

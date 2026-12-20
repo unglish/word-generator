@@ -1,29 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { createGenerator, createSeededRng, englishConfig, generateWords } from "../index.js";
-import { findExample } from "../test-support/find-example.js";
+import { createSeededRng, generateWords } from "../index.js";
 
 describe("stress-aware nucleus re-pick", () => {
-  it("keeps schwa out of stress in both the lexical and surface forms", () => {
-    // The default engine plans stress before its vowels and never stresses a schwa;
-    // legacy-weighted draws fitted stress after the sounds, so the draw can land on one.
-    const { word } = findExample(
-      candidate => candidate.trace!.stages.find(stage => stage.name === "applyStress")!.after
-        .some(syllable => syllable.stress && syllable.nucleus.includes("ə")),
-      {
-        property: "a word whose stress draw lands on a schwa", limit: 200, firstSeed: 5_000_000,
-        generator: createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" }),
-      },
-    );
-    const schwas = [...word.lexical!.syllables, ...word.syllables]
-      .filter(syllable => syllable.nucleus.some(({ sound }) => sound === "ə"));
-    expect(schwas.length).toBeGreaterThan(0);
-    for (const syllable of schwas) expect(syllable.stress, word.pronunciation).toBeUndefined();
-  });
-
-  it.each(["legacy-weighted", "joint-rime-onset"])("leaves no secondary stress on a final rhotic with %s", rootEngine => {
-    const generator = createGenerator({ ...englishConfig, rootEngine });
+  it("leaves no secondary stress on a final rhotic with joint-rime-onset", () => {
     const rand = createSeededRng(476);
-    const words = Array.from({ length: 12_000 }, () => generator.generateWord({ rand }));
+    const words = generateWords(12_000, { rand });
     const rhoticFinals = words
       .filter(({ syllables }) => syllables.length > 1)
       .map(({ syllables }) => syllables[syllables.length - 1])

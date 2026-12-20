@@ -1,5 +1,9 @@
 # Stage boundaries for root engines (X1)
 
+> **Historical design.** These decisions describe the multi-engine
+> experiment. See the [root engine guide](./e3-engine-bakeoff.md) and
+> [writer interface](./writer-seam.md) for the current pipeline.
+
 Status: **decided 2026-11-29**. S2 introduced swappable engines. The English
 config now selects `joint-rime-onset`. Refs
 [#555](https://github.com/unglish/word-generator/issues/555).

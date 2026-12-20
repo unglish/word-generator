@@ -132,24 +132,26 @@ async function morphology() {
 }
 
 function inspectRepairAndAspiration({ repairs, structural }) {
-  const repair = repairs.find(entry => entry.before !== entry.after);
+  const repair = repairs.find(entry => entry.rule !== "");
   const aspiration = structural.find(entry => entry.event === "aspirationDecision" && entry.evaluated === true);
-  if (repair && aspiration) return { repair, aspiration };
+  if (repair && aspiration) return { spellingRepair: repair, aspiration };
 }
 
 async function trace() {
   const settings = { syllableCount: 2, morphology: false };
   const traceSettings = [false, true];
-  reportInputs({ options: settings, trace: traceSettings, seedRange });
-  const { generateWord } = await import(packageName);
+  const writer = "fitted-pair-trigram";
+  reportInputs({ options: settings, trace: traceSettings, writer, seedRange });
+  const { createGenerator, englishConfig } = await import(packageName);
+  const { generateWord } = createGenerator({ ...englishConfig, writer });
   const { seed, word: traced, witness } = findWitness(
     generateWord, { ...settings, trace: true }, "repair with an evaluated aspiration decision", inspectRepairAndAspiration,
   );
   const options = { ...settings, seed };
-  const inputs = { options, trace: traceSettings };
+  const inputs = { options, trace: traceSettings, writer };
   reportInputs(inputs);
   const { trace, ...word } = traced;
-  const { repair, aspiration } = witness;
+  const { spellingRepair, aspiration } = witness;
   assert.deepEqual(generateWord({ ...options, trace: false }), word, "tracing must only add diagnostics");
 
   const { stages, graphemeSelections, structural, repairs, summary, selection, baseSpelling } = trace;
@@ -163,7 +165,7 @@ async function trace() {
   assert.match(aspiration.targetPhoneme, /\S/);
   assert.ok(Number.isFinite(aspiration.probability), "an evaluated aspiration decision must report a probability");
   assert.ok(Number.isFinite(aspiration.roll), "an evaluated aspiration decision must report a roll");
-  assert.notEqual(repair.before, repair.after);
+  assert.notEqual(spellingRepair.before, spellingRepair.after);
   assert.equal(baseSpelling.cells.map(cell => cell.text).join(""), word.written.clean);
   assert.equal(summary.totalDecisions, graphemeSelections.length);
   assert.equal(summary.repairCount, repairs.length);
@@ -189,49 +191,18 @@ async function trace() {
 async function engines() {
   const options = { seed: 0, syllableCount: 3, morphology: false, trace: true };
   const fittedId = "joint-rime-onset";
-  const legacyId = "legacy-weighted";
-  const soundFirstId = "sound-first";
-  const registration = "@unglish/word-generator/dist/core/engines/sound-first.js";
-  const inputs = { options, rootEngines: [fittedId, legacyId, soundFirstId], registration };
+  const inputs = { options, rootEngines: [fittedId] };
   reportInputs(inputs);
   const { createGenerator, englishConfig, generateWord } = await import(packageName);
   const fitted = createGenerator({ ...englishConfig, rootEngine: fittedId }).generateWord(options);
-  const legacy = createGenerator({ ...englishConfig, rootEngine: legacyId }).generateWord(options);
   assert.deepEqual(generateWord(options), fitted, "default English must match the explicit fitted engine");
   assert.equal(fitted.trace.engine, fittedId);
-  assert.equal(legacy.trace.engine, legacyId);
-  assert.notDeepEqual(observeWord(legacy), observeWord(fitted), "the seed must distinguish fitted and legacy outputs");
-
-  const config = { ...englishConfig, rootEngine: soundFirstId };
-  assert.throws(() => createGenerator(config), /Unknown root engine "sound-first"/);
-  await import(registration);
-  assert.deepEqual(generateWord(options), fitted, "registering sound-first must preserve the default output");
-  const generator = createGenerator(config);
-  const soundFirst = generator.generateWord(options);
-  assert.deepEqual(generator.generateWord(options), soundFirst, "sound-first must replay the seed");
-
-  const { engine, stages, interludePlan, derivedBoundaries, syllablePlans } = soundFirst.trace;
-  assert.equal(engine, soundFirstId);
-  assert.equal(syllablePlans, undefined, "sound-first must report an interlude plan");
-  assert.equal(interludePlan.interludeLengths.length, options.syllableCount - 1);
-  const draws = stages.find(stage => stage.name === "engineDraws")?.after;
-  assert.equal(draws?.length, options.syllableCount, "the draw stage must contain three syllables");
-  assert.deepEqual(
-    derivedBoundaries.sounds,
-    draws.flatMap(syllable => [...syllable.onset, ...syllable.nucleus, ...syllable.coda]),
-  );
-  assert.deepEqual(
-    derivedBoundaries.codaLengths,
-    draws.slice(0, -1).map(syllable => syllable.coda.length),
-  );
-  assert.equal(soundFirst.syllables.length, options.syllableCount);
+  assert.equal(fitted.syllables.length, options.syllableCount);
 
   return {
     inputs,
     observations: {
       fitted: { engine: fitted.trace.engine, ...observeWord(fitted) },
-      legacy: { engine: legacy.trace.engine, ...observeWord(legacy) },
-      soundFirst: { engine, ...observeWord(soundFirst), interludePlan, derivedBoundaries, engineDraws: draws },
     },
   };
 }

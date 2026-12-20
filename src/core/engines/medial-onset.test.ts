@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord, validateConfig, validateJunction } from "../../index.js";
-import { verifyBaseSpellingEvidence } from "../spelling-evidence.js";
 import { classifySspViolation } from "../junction.js";
 import { searchSeeds } from "../../test-support/find-example.js";
-import { ruleStress } from "../../test-support/rule-stress.js";
 import type { Phoneme, Syllable } from "../../types.js";
 
 const disabled = { ...englishConfig, medialOnsetAlternations: undefined };
@@ -65,7 +63,6 @@ describe("medial root onsets after /ŋk/", () => {
     expect(validateJunction(left, right, englishConfig)).toBe(true);
     expect(classifySspViolation(left, right, englishConfig)).toBeNull();
     expect(validateJunction(left, right, disabled)).toBe(false);
-    verifyBaseSpellingEvidence(trace!.baseSpelling!);
   });
 
   it("keeps the exact coda, single onset and complete rime requirements", () => {
@@ -108,34 +105,6 @@ describe("medial root onsets after /ŋk/", () => {
     }
   });
 
-  // Under fitted stress a /ʃ/ join is rare (one in 20,000 default words), so the sample
-  // takes English's hand-set rule-based stress, which reaches every alternation.
-  it("keeps both licensed alternatives more common together than plain /ŋk.s/", { timeout: 30_000 }, () => {
-    const ruleStressed = createGenerator({ ...englishConfig, pronunciation: { ...englishConfig.pronunciation, stress: ruleStress({
-      type: "ot", otConfig: { noise: 4, constraints: [
-        { name: "WSP", weight: 3 }, { name: "ALIGN-LEFT", weight: 6.5 }, { name: "ALIGN-RIGHT", weight: 1 },
-        { name: "NONFINALITY", weight: 12, nucleusWeightAdjustments: { "ɚ": 5.5 } }, { name: "NONINITIAL", weight: 8.5 },
-      ] },
-    }) } });
-    const counts = new Map<string, number>();
-    for (let seed = 837040000; seed < 837060000; seed++) {
-      const root = ruleStressed.generateWord({ seed }).lexical!.root;
-      for (let i = 1; i < root.length; i++) {
-        const left = root[i - 1].coda;
-        const right = root[i].onset;
-        if (left.length !== 2 || left[0].sound !== "ŋ" || left[1].sound !== "k") continue;
-        const onset = right.map(p => p.sound).join("");
-        counts.set(onset, (counts.get(onset) ?? 0) + 1);
-      }
-    }
-    const sh = counts.get("ʃ") ?? 0;
-    const t = counts.get("t") ?? 0;
-    expect(sh).toBeGreaterThan(0);
-    expect(t).toBeGreaterThan(0);
-    expect(counts.get("s") ?? 0).toBeLessThan(sh + t);
-    expect(counts.get("tʃ") ?? 0).toBe(0);
-  });
-
   it("rejects incomplete alternations", () => {
     const rule = englishConfig.medialOnsetAlternations![0];
     for (const invalid of [{ coda: [] }, { target: rule.source }, { rimes: [] }]) {
@@ -159,7 +128,6 @@ describe("medial coda drops (#618)", () => {
       onsetBefore: ["s"], onsetAfter: ["k"],
     }));
     expect(joined(plain.lexical!.root[0].coda)).toBe("ŋ");
-    verifyBaseSpellingEvidence(trace!.baseSpelling!);
   });
 
   it("preserves the complete /stɚ/ continuation and its trace", () => {

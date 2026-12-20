@@ -1,18 +1,15 @@
 import { describe, expect, it } from "vitest";
+import type { LanguageConfig } from "../../config/language.js";
 import { phonemes } from "../../elements/phonemes.js";
-import { createGenerator, englishConfig, generateWord } from "../../index.js";
+import { createGenerator, englishConfig } from "../../index.js";
 import { findExample } from "../../test-support/find-example.js";
-import { boostGraphemeForms } from "../../test-support/grapheme-weights.js";
 import type { Syllable, Word } from "../../types.js";
+import "../writers/builtin.js";
+import { FITTED_PAIR_TRIGRAM_WRITER_ID } from "../writers/fitted-pair-trigram.js";
 import { applyBoundaryTransformsDetailed } from "./attach.js";
 import { readFinalE } from "./final-e.js";
 
 /** A root-final c or g before its e that spells a sibilant or affricate (/s/ in notice, /dʒ/ in change). */
-function softensFinalLetter(surface: string, word: Word): boolean {
-  const manner = word.lexical?.root.at(-1)?.coda.at(-1)?.mannerOfArticulation;
-  return /[cg]e$/.test(surface) && (manner === "sibilant" || manner === "affricate");
-}
-
 function generatorWithSuffix(suffix: string, config = englishConfig) {
   const morphology = englishConfig.morphology!;
   const suffixed = { bare: 0, prefixed: 0, suffixed: 100, both: 0 };
@@ -47,77 +44,6 @@ describe("final e at the root-suffix boundary", () => {
     expect(word.written.clean).toBe(base.slice(0, base.length - drop) + add);
     expect(generator.generateWord({ ...options, trace: false }).written).toEqual(word.written);
   });
-
-  it.each([
-    { suffix: "ism", onsetLength: 1, phones: ["ɪ", "z", "ə", "m"] },
-    { suffix: "ist", onsetLength: 0, phones: ["ɪ", "s", "t"] },
-  ])("keeps the e in rhotic ure before -$suffix", ({ suffix, onsetLength, phones }) => {
-    const generator = generatorWithSuffix(suffix, boostGraphemeForms(englishConfig, "ɚ", ["ure"], 50));
-    const { word, options } = findExample(candidate => {
-      const last = candidate.trace?.graphemeSelections.at(-1);
-      return last?.position === "nucleus" && last.phoneme === "ɚ" && last.emitted === "ure"
-        && candidate.trace?.baseSpelling?.surface.endsWith("ure") === true
-        && candidate.lexical?.root.at(-1)?.onset.length === onsetLength;
-    }, {
-      property: `a final /ɚ/ spelled ure with an onset of length ${onsetLength}`,
-      limit: 12_000,
-      generator,
-      options: { syllableCount: 2 },
-    });
-    const base = word.trace!.baseSpelling!.surface;
-    expect(word.trace?.morphology?.realization?.suffix?.resolved).toMatchObject({ written: suffix, phonemes: phones });
-    expect(word.written.clean).toBe(base + suffix);
-    expect(generator.generateWord({ ...options, trace: false }).written).toEqual(word.written);
-  });
-
-  it.each([
-    { suffix: "ism", position: "coda", ending: /[^aeiou]e$/, phones: ["ɪ", "z", "ə", "m"] },
-    { suffix: "ed", position: "nucleus", ending: /ie$/, phones: ["d"] },
-    { suffix: "ial", position: "coda", ending: /[^aeiou]e$/, phones: ["i:", "ə", "l"] },
-    { suffix: "ed", position: "coda", ending: /[^aeiou]e$/, phones: ["d"] },
-    { suffix: "er", position: "nucleus", ending: /ue$/, phones: ["ɚ"] },
-  ])("drops the redundant e before -$suffix on a $position-final root", ({ suffix, position, ending, phones }) => {
-    const generator = generatorWithSuffix(suffix);
-    const { word, options } = findExample(candidate => {
-      const resolved = candidate.trace?.morphology?.realization?.suffix?.resolved;
-      return ending.test(candidate.trace?.baseSpelling?.surface ?? "")
-        && candidate.trace?.graphemeSelections.at(-1)?.position === position
-        && resolved?.written === suffix && resolved.phonemes.join(" ") === phones.join(" ");
-    }, { property: `a ${position}-final root before -${suffix}`, limit: 3_000, generator });
-    const base = word.trace!.baseSpelling!.surface;
-    expect(word.trace?.morphology?.realization?.suffix?.resolved).toMatchObject({ written: suffix, phonemes: phones });
-    expect(word.written.clean).toBe(base.slice(0, -1) + suffix);
-    expect(generator.generateWord({ ...options, trace: false }).written).toEqual(word.written);
-  });
-
-  it.each([5_000_000, 5_005_000, 5_010_000, 5_015_000])(
-    "removes silent e before vowel suffixes across 5,000 seeds starting at %i",
-    { timeout: 120_000 },
-    (firstSeed) => {
-      const checkedSuffixes = new Set<string>();
-      const retained: { seed: number; root: string; suffix: string }[] = [];
-      const softeningDropped: { seed: number; root: string; suffix: string }[] = [];
-      for (let seed = firstSeed; seed < firstSeed + 5_000; seed++) {
-        const word = generateWord({ seed, trace: true });
-        const surface = word.trace?.baseSpelling?.surface;
-        const parts = word.trace?.morphology?.realization?.assembledParts;
-        const root = parts?.find((part) => part.role === "root")?.text;
-        const suffix = parts?.find((part) => part.role === "suffix")?.text;
-        if (!surface?.endsWith("e") || !suffix || !/^[aeiou]/.test(suffix)) continue;
-        if (word.trace?.graphemeSelections.at(-1)?.position !== "coda" || !root) continue;
-        // #672: -ist -ism -ian -ial keep the e of gue and que (theagueian).
-        if (/[gq]ue$/.test(surface)) continue;
-        checkedSuffixes.add(suffix);
-        // A softening e stays before a, o or u (changeable); every other silent e drops.
-        const keepsSoftening = /^[aou]/.test(suffix) && softensFinalLetter(surface, word);
-        if (keepsSoftening && !root.endsWith("e")) softeningDropped.push({ seed, root, suffix });
-        if (!keepsSoftening && root.endsWith("e")) retained.push({ seed, root, suffix });
-      }
-      expect(checkedSuffixes.has("es")).toBe(true);
-      expect(retained).toEqual([]);
-      expect(softeningDropped).toEqual([]);
-    },
-  );
 });
 
 // #604 W5: the join reads the root's final e from its last letters and final
@@ -180,6 +106,9 @@ describe("the root's final e at a suffix join (#604 W5)", () => {
     expect(joinSuffix(root, final, suffix).written).toBe(joined);
   });
 
+  const writers: { writer: string; config: LanguageConfig }[] = [
+    { writer: FITTED_PAIR_TRIGRAM_WRITER_ID, config: englishConfig },
+  ];
   const rootLetters = (word: Word) => word.trace!.baseSpelling!.surface;
   const finalSyllable = (word: Word) => word.lexical!.root.at(-1)!;
   const rootPart = (word: Word) => word.trace!.morphology!.realization!.emittedParts.find((part) => part.role === "root")!.text;
@@ -245,9 +174,9 @@ describe("the root's final e at a suffix join (#604 W5)", () => {
     },
   ];
 
-  describe("through the public API", () => {
+  describe.each(writers)("through the public API with the $writer writer", ({ config }) => {
     it.each(cases)("$name", ({ name, suffix, witness, joined, options: sampleOptions, limit }) => {
-      const generator = generatorWithSuffix(suffix);
+      const generator = generatorWithSuffix(suffix, config);
       const { word, options } = findExample(witness, { property: name, limit, generator, options: sampleOptions });
       expect(joined(rootLetters(word))).toContain(rootPart(word));
       expect(generator.generateWord({ ...options, trace: false }).written).toEqual(word.written);

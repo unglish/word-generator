@@ -11,7 +11,9 @@ function syllable(sound = "æ", stress?: Syllable["stress"], coda: string[] = ["
   return { onset: [], nucleus: [phoneme(sound)], coda: coda.map(sound => phoneme(sound)), stress };
 }
 
-function tracedWord(syllables: Syllable[] = [syllable("æ", "ˈ")], affixed = false): Word & { trace: WordTrace } {
+type LegacyTrace = WordTrace & { orthography?: { surface: string; chars: unknown[]; graphemeUnits: unknown[] } };
+
+function tracedWord(syllables: Syllable[] = [syllable("æ", "ˈ")], affixed = false): Word & { trace: LegacyTrace } {
   return {
     syllables,
     pronunciation: "",
@@ -136,7 +138,6 @@ describe("frozen linguistic quality metrics", () => {
     word.trace.orthography = undefined;
     expect(classifyWord(word).orthography_surface_mismatch).toBe(false);
     expect(classifyWord(word).orthography_trace_missing).toBe(true);
-    // Baselines captured before #669 name the removed legacy writer.
     word.trace.writer = "legacy";
     expect(classifyWord(word).orthography_trace_missing).toBe(true);
     word.trace.writer = "fitted-pair-trigram";
