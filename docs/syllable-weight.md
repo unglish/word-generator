@@ -1,5 +1,9 @@
 # Shared syllable weight
 
+> **Historical design.** This document describes the retired rule-based
+> stress system. The inventory no longer declares `nuclearQuantity`.
+> See [fitted stress](./fitted-stress.md) for the current model.
+
 OT stress, the alternative weight-sensitive primary strategy, and secondary
 stress consume one analysis per syllable. English phonemes declare a
 [partial quantity model](./english-partial-quantity.md): its five atomic

@@ -36,24 +36,22 @@ Use these fields to answer specific diagnostic questions:
   - Question: How did the planner distribute the root consonant budget across syllables?
   - Typical signal: an onsetless VC target is visible here before any later repairs.
 - `selection`
-  - `criteria` shows the retry limit and the global thresholds used to count
-    rejections. `scheduledRelaxedAfter` gives the opening index when the
-    selected root needed its letter-length schedule to qualify.
+  - `criteria.maxAttempts` is the search limit. `attemptsExecuted` counts
+    all proposals. `selectedAttempt` gives the zero-based index of the winner.
+    A fallback can return an earlier attempt after all proposals miss.
+  - `rejectionReasons.phonemeTarget` counts misses. Letters appear in
+    `selected` and `proposedLengths` for diagnostics. See
+    [rejection and fallback accounting](./rejection-accounting.md).
 - `graphemeSelections`
   - Question: Is the written trigram caused by grapheme weighting/conditioning?
   - Typical signal: low-probability grapheme repeatedly selected for the same phoneme context.
-  - `selected` and `emitted` are the original choice. When a spelling-budget
-    certificate later replaced the whole unit, `respelled.form` gives the
-    replacement and `respelled.certificateId` indexes
-    `baseSpelling.certificates` (for example `aue·n·ce` written `ons`). When a
-    hard-letter rule respelled the unit for its written neighbours (hard `c`
-    before e/i/y → `k`/`ck`), `letterRespelled.form` gives the replacement and
-    `letterRespelled.rule` the repair name. Word rules such as `magic-e` are
-    recorded in `repairs` instead.
+  - The fitted writer records `selected` and `emitted` for each phone.
+    A letter group spanning two phones belongs to the first choice and
+    leaves the second empty. Check `weights` and `roll` for the chosen path.
 - `structural`
-  - Question: Did structural events inject the pattern?
-  - Typical signal: `finalS`, `nasalStopExtension`, `boundaryDrop`,
-    `risingCodaBoundaryDrop`, or `sspBoundaryDrop`.
+  - To [trace a root coda](./coda-extensions.md), compare `engineDraws` with
+    `generateSyllables` in `stages`. Look for `boundaryDrop`, `risingCodaBoundaryDrop`,
+    `sspBoundaryDrop` or `junctionBoundaryDrop` at the affected syllable.
   - Schema: typed per-event payloads. Example:
     `vowelHiatusFallback.inserted`, `boundaryDrop.equalSonority`,
     `aspirationDecision.ruleId/probability/roll`,
@@ -69,8 +67,9 @@ Use these fields to answer specific diagnostic questions:
   - Typical signal: non-bare template with prefix/suffix creating the sequence.
   - `syllableReduction` is a legacy name for the planned baseline affix count;
     it is no longer subtracted from the root. Actual selected allomorph counts
-    are in `realization`. Root phoneme and letter scoring happens before
-    affix attachment, independently of these costs.
+    are in `realization`. Root selection scores the phoneme count before
+    affix attachment. `alternations` records actual spelling or sound
+    changes during attachment. A rewrite that changes neither is omitted.
 - `random`
   - Question: Which random streams produced this word?
   - `scheme` is the stream derivation version and `key` the word's 64-bit
@@ -112,8 +111,9 @@ Boundary diagnostics now emit dedicated structured events:
   - Includes: `dropped`, `preDropCoda`, `remainingCoda`, `onset`,
     `violation` (`rule1 | rule2 | rule3 | multi`).
 - `junctionBoundaryDrop`
-  - Non-SSP boundary safety drop (articulatory invalid junction).
-  - Includes: `dropped`, `preDropCoda`, `remainingCoda`, `onset`.
+  - A junction constraint or [medial coda rule](./phoneme-edge-contexts.md#medial-coda-drops)
+    removed a consonant. Check `dropped`, `preDropCoda`, `remainingCoda` and
+    `onset`. A medial coda rule also records its `probability`.
 
 ## Recommended Workflow
 
@@ -134,7 +134,8 @@ For n-gram tuning PRs:
 
 ## Trace Signatures Seen In Lexicon Outliers
 
-Recent lexicon-mode tuning work found repeatable signatures:
+Earlier lexicon-mode tuning found these examples. Recheck their frequency
+on the current generator before drawing conclusions.
 
 - `ea`/`eat` over-representation
   - Signature: `graphemeSelections` dominated by `/ɛ/>ea` and `/i:/>ea`.
@@ -149,18 +150,19 @@ Recent lexicon-mode tuning work found repeatable signatures:
 
 ## Focused common-word probes
 
-For controlled `of`/`off`/`ofe` writer tests and a seeded root-plan-to-spelling
-probe, see [productive `of` spelling diagnostics](of-spelling-diagnostics.md).
+Run `npm run analyze:common-words` to measure coverage and inspect missing
+words. For a specific root, compare the [fitted writer's initial choices](./fitted-writer.md#initial-spellings)
+with `trace.graphemeSelections`.
 
 ## Exact base-word edit provenance
 
-`trace.baseSpelling` records source grapheme cells and each actual base-word edit.
-Its direct selection ownership is exact; rewritten-cell ownership remains
-explicitly unresolved. `WordTrace` still declares the older `trace.orthography`,
-but since #669 no writer fills it. See
-[the contract and examples](./base-spelling-provenance.md) before using
-`trace.baseSpelling` to claim spelling/phone agreement.
+`trace.baseSpelling` records the root before morphology. The version-1
+snapshot links phones to spelling units and cells. Compare its `surface`
+with `trace.morphology.realization.assembledParts` and `emittedParts`
+for a word with affixes. See the [writer interface](./writer-seam.md#what-a-writer-must-supply)
+for the surface check.
 
-Phone-preserving budget decisions (`trace.spellingBudgets`) and version-2 certified
-unit replacements are explained in [the spelling coverage policy](./spelling-coverage-policy.md).
-An already-satisfied cap is not a whole-word pronunciation certificate.
+Older traces may contain `orthography`, `spellingBudgets` and certified
+unit replacements. These fields have been retired. The
+[spelling coverage policy](./spelling-coverage-policy.md) explains the
+current treatment of consonant-letter limits.

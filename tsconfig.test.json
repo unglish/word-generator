@@ -9,8 +9,7 @@
   },
   "include": [
     "src/**/*.ts",
-    "scripts/lib/phoneme-calibration.test.ts",
-    "evaluation/experiments/issue-555-e3/**/*.ts"
+    "scripts/lib/phoneme-calibration.test.ts"
   ],
   "exclude": ["node_modules", "dist", "demo"]
 }

@@ -71,35 +71,7 @@ describe("root-initial onset lengths", () => {
 });
 
 describe("English /ð/ at the start of a word (#511)", () => {
-  // English starts only function words with /ð/ (the, this, there). Giving /ð/
-  // the heaviest onset weight makes the legacy-weighted engine draw it for
-  // nearly every onset where it is allowed.
-  const eth = englishConfig.phonemes.find(p => p.sound === "ð")!;
-  const heavyEth = { ...eth, onset: 1_000_000 };
-  const heavy = (p: Phoneme): Phoneme => (p === eth ? heavyEth : p);
-  const heavyMap = (map: Map<string, Phoneme[]>) => new Map([...map].map(([sound, phones]) => [sound, phones.map(heavy)]));
   const { onset, nucleus, coda } = englishConfig.phonemeMaps;
-  const ethHeavy = createGenerator({
-    ...englishConfig,
-    rootEngine: "legacy-weighted",
-    phonemes: englishConfig.phonemes.map(heavy),
-    phonemeMaps: { onset: heavyMap(onset), nucleus: heavyMap(nucleus), coda: heavyMap(coda) },
-  });
-  const options = { morphology: false, syllableCount: 2 };
-
-  it("does not open a word with /ð/", () => {
-    const openings = Array.from({ length: 30 }, (_, seed) =>
-      ethHeavy.generateWord({ ...options, seed }).syllables[0].onset[0]?.sound);
-    expect(openings.filter(sound => sound !== undefined)).not.toEqual([]);
-    expect(openings).not.toContain("ð");
-  });
-
-  it("still opens a later syllable with /ð/", () => {
-    const { word } = findExample(candidate => candidate.syllables[1].onset[0]?.sound === "ð", {
-      property: "a /ð/ onset in the second syllable", limit: 30, generator: ethHeavy, options,
-    });
-    expect(word.syllables[1].onset[0].sound).toBe("ð");
-  });
 
   it("holds for the default engine at its word edge", () => {
     // /ð/ is too rare on the fitted engine to witness, so /s/ stands in for it.

@@ -2,9 +2,7 @@ import type { Phoneme, Syllable } from "../types.js";
 
 /** Copy all scalar fields and explicitly detach structured phoneme metadata. */
 export function clonePhoneme(phoneme: Phoneme): Phoneme {
-  const copy = { ...phoneme };
-  if (phoneme.nuclearQuantity) copy.nuclearQuantity = { ...phoneme.nuclearQuantity };
-  return copy;
+  return { ...phoneme };
 }
 
 /** Independent structures for lexical composition and surface realization. */

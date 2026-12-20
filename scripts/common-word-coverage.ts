@@ -2,7 +2,6 @@
 
 import fs from "fs";
 import path from "path";
-import { englishConfig } from "../src/config/english.js";
 import { generateWord } from "../src/core/generate.js";
 import { createSeededRng } from "../src/utils/random.js";
 import {
@@ -24,7 +23,7 @@ function main() {
   const workerPath = path.join(process.cwd(), "demo", "commonWordsWorker.js");
   const workerSource = fs.readFileSync(workerPath, "utf8");
   const targetWords = loadCommonWordsFromDemoWorker(workerSource);
-  const gapSpellingCatalog = buildGapSpellingCatalog(englishConfig.gapSpellings ?? []);
+  const gapSpellingCatalog = buildGapSpellingCatalog([]);
 
   const coverageRand = createSeededRng(options.seed);
   const coverageRun = runCoverage({

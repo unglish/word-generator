@@ -105,7 +105,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
   const fitted = config.model;
   const sampleOnset = createClusterSampler(rules.tables.positionPhonemes.onset);
   const sampleNucleus = createNucleusSampler(fitted, rules);
-  const fittedStress = "fitted" in rules.stress ? rules.stress.fitted : undefined;
+  const fittedStress = rules.stress.fitted;
   const sampleWeakFinal = fittedStress?.unstressedFinalOnsets.size
     ? createClusterSampler(rules.tables.positionPhonemes.onset, fittedStress.unstressedFinalOnsets)
     : sampleOnset;

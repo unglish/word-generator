@@ -1,10 +1,6 @@
 /**
- * Phonotactic tables (#555 S2 / X1 D1).
- *
- * A {@link RootPhonotactics} module describes a segment inventory and its
- * cluster legality. A generator builds tables from it once; the root engine
- * and the pipeline's root and morphology checks read that one copy. Engine-private data
- * (legacy cluster weights, glide multiplier, root-final coda tables) stays out.
+ * Phonotactic lookup tables built once per generator from its LanguageConfig
+ * and shared between the root engine, pipeline, and morphology checks.
  */
 import {
   expandClusterConstraintBans,
@@ -21,66 +17,41 @@ import { inventorySonorityLevels } from "../utils/sonority.js";
 import type { NucleusRepairPolicy } from "./nucleus-repair.js";
 import { buildRootRimePolicy } from "./rime-compatibility.js";
 
-/** Comma-joined cluster key, matching `clusterWeights` suffix keys (e.g. `"b,s"`). */
+/** Comma-joined cluster key (e.g. `"b,s"`). */
 export type ClusterKey = string;
 
-/** A reusable description of a segment inventory and its cluster legality. */
 export interface RootPhonotactics {
-  /** Segment inventory; sonority levels are computed for these phonemes. */
   phonemes: Phoneme[];
-  /** The inventory grouped by syllable position. */
   phonemeMaps: BySyllablePosition<Map<string, Phoneme[]>>;
   sonorityHierarchy: SonorityHierarchy;
-  /** Regex fragments for illegal clusters. `boundary` applies to nuclei. */
   invalidClusters: { onset: string[]; coda: string[]; boundary: string[] };
-  /** Longest onset when {@link clusterLimits} is absent. */
   maxOnsetLength: number;
-  /** Longest coda when {@link clusterLimits} is absent. */
   maxCodaLength: number;
   clusterLimits?: ClusterLimits;
   sonorityConstraints?: SonorityConstraints;
   codaConstraints?: CodaConstraints;
-  /** Coda→onset bans across a syllable boundary, and how to repair them. */
   clusterConstraint?: ClusterConstraint;
-  /** Ban checked vowels in an open final syllable. */
   forbidOpenCheckedFinal?: boolean;
-  /** Hard cluster bans; build them from weights with {@link buildClusterHardBans}. */
   clusterBans: ClusterHardBans;
 }
 
-/**
- * Tables built once from a {@link RootPhonotactics} module. Legality comes
- * from the module, not the engine: engines and morphology that name the same
- * module get the same answer.
- */
 export interface PhonotacticTables {
   sonorityHierarchy: SonorityHierarchy;
-  /** Longest onset when {@link clusterLimits} is absent. */
   maxOnsetLength: number;
-  /** Longest coda when {@link clusterLimits} is absent. */
   maxCodaLength: number;
   codaConstraints?: CodaConstraints;
   sonorityLevels: Map<Phoneme, number>;
-  /** Phoneme by sound; the last inventory entry for a sound wins. */
   phonemeBySound: ReadonlyMap<string, Phoneme>;
   positionPhonemes: { onset: Phoneme[]; coda: Phoneme[]; nucleus: Phoneme[] };
   invalidClusterRegexes: {
     onset: RegExp | null;
     coda: RegExp | null;
-    /** Maps to config.invalidClusters.boundary. */
     nucleus: RegExp | null;
   };
   allowedFinalSet?: Set<string>;
   bannedCodaSet?: Set<string>;
-  /**
-   * Word-final coda clusters that are hard-banned. Formerly disguised as
-   * `clusterWeights.coda.final` entries below 0.01 (English: /bs/, /bz/, /gs/, /gz/).
-   * Also includes every configured cluster weight below 0.01 so custom zeros stay banned.
-   */
   bannedWordFinalCodas?: ReadonlySet<ClusterKey>;
-  /** Hard-banned onset / coda cluster keys (weight &lt; 0.01 or explicit list). */
   hardBannedClusters?: ClusterHardBans;
-  /** Rime and open-syllable rules; the full nucleus-repair policy adds the nucleus pool and stress. */
   rimePolicy: Pick<NucleusRepairPolicy, "rimes" | "forbidOpenCheckedFinal">;
   clusterLimits?: ClusterLimits;
   codaAppendantSet?: Set<string>;
@@ -95,22 +66,14 @@ export interface PhonotacticTables {
   sonorityBySound: Map<string, number>;
 }
 
-/** Build a set of all proper prefixes for attested clusters (excludes the full key). */
 export function buildPrefixSet(clusters: string[][]): Set<string> {
   const set = new Set<string>();
   for (const parts of clusters) {
-    for (let i = 1; i < parts.length; i++) {
-      set.add(parts.slice(0, i).join("|"));
-    }
+    for (let i = 1; i < parts.length; i++) set.add(parts.slice(0, i).join("|"));
   }
   return set;
 }
 
-/**
- * Hard-banned cluster keys by slot, plus non-ban configured keys so longest
- * match can prefer an explicit allowance (e.g. /str/ weight 50) over a shorter
- * ban (e.g. /tr/ weight 0). Morphology reads these instead of raw weights.
- */
 export interface ClusterHardBans {
   onset: ReadonlySet<ClusterKey>;
   codaFinal: ReadonlySet<ClusterKey>;
@@ -120,20 +83,10 @@ export interface ClusterHardBans {
   codaNonFinalAllowances: ReadonlySet<ClusterKey>;
 }
 
-/** Weights at or below this are hard bans, matching pre-S2 selection. */
-export const CLUSTER_WEIGHT_BAN_THRESHOLD = 0.01;
-
-/** Comma-join phoneme sounds into a clusterWeights-style key. */
 export function clusterKey(sounds: readonly string[]): ClusterKey {
   return sounds.join(",");
 }
 
-/**
- * Whether adding `sound` after `clusterSounds` is hard-banned under
- * longest-match cluster rules (same suffix order as weight lookup: longest
- * key first). On the same key, an explicit ban wins over a positive weight
- * allowance; a longer allowance still overrides a shorter ban.
- */
 export function matchesClusterBan(
   clusterSounds: readonly string[],
   sound: string,
@@ -156,117 +109,41 @@ export function matchesClusterBan(
   return false;
 }
 
-/** @deprecated Prefer {@link matchesClusterBan}. */
-export function isBannedWordFinalCoda(
-  clusterSounds: readonly string[],
-  sound: string,
-  bans: ReadonlySet<ClusterKey> | undefined,
-  allowances?: ReadonlySet<ClusterKey>,
-): boolean {
-  return matchesClusterBan(clusterSounds, sound, bans, allowances);
-}
-
-/**
- * Whether a fully drawn cluster is hard-banned under the same longest-match
- * / equal-key precedence as incremental {@link matchesClusterBan} checks.
- *
- * Walks every progressive extension (the path an incremental selector would
- * take), so a banned prefix such as `/st/` also rejects `/str/`. A longer
- * allowance still overrides a shorter ban on the step that completes that
- * longer key. Single-phone clusters consult the ban set directly (the
- * incremental helper requires a non-empty prefix).
- */
 export function isHardBannedCluster(
   phones: readonly string[],
   bans: ReadonlySet<ClusterKey> | undefined,
   allowances?: ReadonlySet<ClusterKey>,
 ): boolean {
   if (!bans || bans.size === 0 || phones.length === 0) return false;
-  if (phones.length === 1) {
-    return bans.has(phones[0]!);
-  }
+  if (phones.length === 1) return bans.has(phones[0]!);
   for (let i = 1; i < phones.length; i++) {
-    if (matchesClusterBan(phones.slice(0, i), phones[i]!, bans, allowances)) {
-      return true;
-    }
+    if (matchesClusterBan(phones.slice(0, i), phones[i]!, bans, allowances)) return true;
   }
   return false;
 }
 
-function collectWeightKeys(
-  weights: Record<string, number> | undefined,
-  bans: Set<ClusterKey>,
-  allowances: Set<ClusterKey>,
-): void {
-  if (!weights) return;
-  for (const [key, weight] of Object.entries(weights)) {
-    if (weight < CLUSTER_WEIGHT_BAN_THRESHOLD) {
-      bans.add(key);
-      allowances.delete(key);
-    } else if (!bans.has(key)) {
-      // Explicit bans already in `bans` win over a positive weight for the
-      // same cluster; do not record them as allowances.
-      allowances.add(key);
-    }
-  }
-}
+const EMPTY_KEYS: ReadonlySet<ClusterKey> = new Set();
 
-/**
- * Build hard-ban and allowance sets from the explicit word-final list plus
- * every configured cluster weight. Custom zeros stay banned; longer positive
- * weights remain visible so longest-match can override a shorter ban. When
- * the same cluster is both banned and positively weighted, the ban wins.
- */
-export function buildClusterHardBans(
-  config: Pick<LanguageConfig, "bannedWordFinalCodas" | "clusterWeights">,
-): ClusterHardBans {
-  const onset = new Set<ClusterKey>();
+export function buildClusterHardBans(config: Pick<LanguageConfig, "bannedWordFinalCodas">): ClusterHardBans {
   const codaFinal = new Set<ClusterKey>();
-  const codaNonFinal = new Set<ClusterKey>();
-  const onsetAllowances = new Set<ClusterKey>();
-  const codaFinalAllowances = new Set<ClusterKey>();
-  const codaNonFinalAllowances = new Set<ClusterKey>();
-
-  for (const parts of config.bannedWordFinalCodas ?? []) {
-    codaFinal.add(clusterKey(parts));
-  }
-
-  const weights = config.clusterWeights;
-  collectWeightKeys(weights?.onset, onset, onsetAllowances);
-  const coda = weights?.coda;
-  if (coda) {
-    const positioned =
-      typeof coda === "object" && ("final" in coda || "nonFinal" in coda)
-        ? (coda as { final?: Record<string, number>; nonFinal?: Record<string, number> })
-        : undefined;
-    if (positioned) {
-      collectWeightKeys(positioned.final, codaFinal, codaFinalAllowances);
-      collectWeightKeys(positioned.nonFinal, codaNonFinal, codaNonFinalAllowances);
-    } else {
-      collectWeightKeys(coda as Record<string, number>, codaFinal, codaFinalAllowances);
-      collectWeightKeys(coda as Record<string, number>, codaNonFinal, codaNonFinalAllowances);
-    }
-  }
-
+  for (const parts of config.bannedWordFinalCodas ?? []) codaFinal.add(clusterKey(parts));
   return {
-    onset,
+    onset: EMPTY_KEYS,
     codaFinal,
-    codaNonFinal,
-    onsetAllowances,
-    codaFinalAllowances,
-    codaNonFinalAllowances,
+    codaNonFinal: EMPTY_KEYS,
+    onsetAllowances: EMPTY_KEYS,
+    codaFinalAllowances: EMPTY_KEYS,
+    codaNonFinalAllowances: EMPTY_KEYS,
   };
 }
 
-/** Compile `config.bannedWordFinalCodas` plus low final-coda weights into the runtime set. */
 export function buildBannedWordFinalCodas(
-  config: Pick<LanguageConfig, "bannedWordFinalCodas" | "clusterWeights">,
+  config: Pick<LanguageConfig, "bannedWordFinalCodas">,
 ): Set<ClusterKey> | undefined {
   const bans = buildClusterHardBans(config).codaFinal;
   return bans.size > 0 ? new Set(bans) : undefined;
 }
 
-/** Ban set for this cluster slot. */
 export function hardBanSetFor(
   bans: ClusterHardBans | undefined,
   position: "onset" | "coda" | "nucleus",
@@ -277,7 +154,6 @@ export function hardBanSetFor(
   return isEndOfWord ? bans.codaFinal : bans.codaNonFinal;
 }
 
-/** Allowance set for this cluster slot (longest-match overrides). */
 export function hardAllowanceSetFor(
   bans: ClusterHardBans | undefined,
   position: "onset" | "coda" | "nucleus",
@@ -292,7 +168,6 @@ function makeClusterRegex(patterns: string[]): RegExp | null {
   return patterns.length > 0 ? new RegExp(patterns.join("|"), "i") : null;
 }
 
-/** Build lookup tables for a phonotactics module. */
 export function buildPhonotacticTables(phonotactics: RootPhonotactics): PhonotacticTables {
   const { clusterLimits: cl, sonorityConstraints: sc, codaConstraints, phonemeMaps } = phonotactics;
   const sonorityLevels = inventorySonorityLevels(phonotactics.phonemes, phonotactics.sonorityHierarchy);
@@ -343,12 +218,6 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
   };
 }
 
-/**
- * Resolve weighted sounds against an inventory, in order. Skips a sound the
- * inventory lacks and a weight that is not above zero: `validateConfig`
- * rejects both in a configured list, so only a default list reaches here
- * with them.
- */
 export function resolveWeightedPhonemes(
   pairs: readonly (readonly [string, number])[],
   phonemeBySound: ReadonlyMap<string, Phoneme>,

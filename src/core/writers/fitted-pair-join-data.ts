@@ -9,9 +9,8 @@
  * so the browser bundle never pulls in `node:fs`.
  */
 import table from "./data/fitted-pair-join-v1.json" with { type: "json" };
-import type { FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
+import type { FittedPairBigramTable, FittedTableSource } from "./fitted-pair-bigram-data.js";
 import { ROOT_START } from "./fitted-pair-letter-levels.js";
-import type { FittedTableSource } from "./fitted-writer-data.js";
 
 export const FITTED_PAIR_JOIN_TABLE_VERSION = "fitted-pair-join-v1" as const;
 

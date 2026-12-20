@@ -1,6 +1,6 @@
 import type {
+  FittedStressRules,
   OpenFinalNucleusReplacement,
-  StressRules,
   SyllableStressLevel,
   UnstressedRootNuclei,
 } from "../config/language.js";
@@ -20,7 +20,7 @@ import type { MorphologyPlan } from "./morphology/plan.js";
 
 export interface NucleusRepairPolicy {
   readonly phonemes: readonly Phoneme[];
-  readonly stress: Pick<StressRules, "nucleus">;
+  readonly stress: Pick<FittedStressRules, "nucleus">;
   readonly rimes: RootRimePolicy;
   readonly forbidOpenCheckedFinal: boolean;
 }

@@ -313,7 +313,8 @@ describe("trace pipeline", () => {
     expect(typeof payload.targetPhoneme).toBe("string");
   });
 
-  it.each(["legacy-weighted", "joint-rime-onset"])("%s post-vowel glide policy controls root glide transitions", (rootEngine) => {
+  it("joint-rime-onset post-vowel glide policy controls root glide transitions", () => {
+    const rootEngine = "joint-rime-onset";
     const zeroGlideGenerator = createGenerator({
       ...englishConfig,
       rootEngine,

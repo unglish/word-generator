@@ -2,24 +2,20 @@
 
 English draws a root's stress from counts fitted to the dictionary
 ([#640](https://github.com/unglish/word-generator/issues/640), steps ST1,
-ST3 and ST4). One draw sets the level of every syllable at once: primary, secondary or
-unstressed. English runs no ranked constraints, no secondary draw and no
-rhythmic pass. A config that names rule-based stress gets those rules.
+ST3 and ST4). One draw sets primary, secondary or unstressed status for
+every syllable in the root.
 
 The default engine, `joint-rime-onset`, draws the pattern from the root's
 shape plan before it picks any sound. The [planned stress](#planned-before-sounds)
 guides vowel selection. In an unstressed final syllable it also guides the
 choice of a single onset consonant. If /ə/ separates two single consonants
-there, the first helps predict the second. The other engines
-pick a root's sounds first, and the stress stage draws the pattern from them
-([The draw](#the-draw)).
+there, the first helps predict the second.
 
 ## Use it in a config
 
-`stress` holds either a table and the nucleus bans, or the rule-based
-`primary`, `secondary` and `rhythmic` rules. `validateConfig` rejects a config
-that names both. It also rejects a table that has no pattern for a root length
-the config can generate, so a draw never meets a length it cannot stress.
+`stress` holds a fitted table and the nucleus bans. `validateConfig` rejects
+[retired rule-based settings](./pronunciation-config-migration.md#stress-schema)
+and tables that lack a pattern for a root length the config can generate.
 
 This config keeps English's table and lets /ɚ/ carry secondary stress:
 
@@ -27,7 +23,6 @@ This config keeps English's table and lets /ɚ/ carry secondary stress:
 import { createGenerator, englishConfig } from "@unglish/word-generator";
 
 const { stress } = englishConfig.pronunciation;
-if (stress.fitted === undefined) throw new Error("English stress is fitted");
 
 const generator = createGenerator({
   ...englishConfig,
@@ -47,7 +42,7 @@ A table fitted from another lexicon has the shape described under
 With `trace: true`, `trace.fittedStress` records the pattern the root drew and
 the probability the draw gave it. `planned: true` marks a pattern drawn from
 the shape plan, and its probability is then that draw's. A one-syllable root
-and a config with rule-based stress have no `fittedStress`.
+has no `fittedStress`.
 
 ## Regenerate the table
 
@@ -135,9 +130,10 @@ The draw computes every rate from them.
 
 ## The draw
 
-This is the draw from the sounds, which `sound-first` and `legacy-weighted`
-make. For a root of two or more syllables the stage weighs each pattern of
-that length and draws one:
+The retired `sound-first` and `legacy-weighted` engines drew stress after
+choosing the sounds. The following formula describes that earlier draw for
+roots of two or more syllables. The [current draw](#planned-before-sounds)
+uses the shape plan.
 
 ```
 weight(pattern) = roots(pattern) × factor(level 1, syllable 1) × … × factor(level n, syllable n)
@@ -250,8 +246,8 @@ back per bucket to the position-only onset table multiplied by `P(vowel | level,
 position, closure) / P(vowel | position, closure)`. The multipliers are cached
 once per generator.
 
-For one-syllable roots (`pos === "mono"`), both `joint-rime-onset` and
-`sound-first` condition on primary stress (`"P"`) and planned closure, drawing
+For one-syllable roots (`pos === "mono"`), `joint-rime-onset`
+conditions on primary stress (`"P"`) and planned closure, drawing
 from `mono:P` multiplied by `P(vowel | mono:P, closure) / P(vowel | mono:P)`
 derived from `rimeByPosStress["mono:P"]`. English also sets
 `CODA_ZERO_WEIGHT_MID_WORD = 18000` (`src/config/weights.ts`) so medial
@@ -305,14 +301,6 @@ would push full vowels below the dictionary's rate. The coda-conditioned
 `finalByCoda` list still applies.
 
 ## Known limit
-
-`sound-first` and `legacy-weighted` pick vowels without knowing the stress.
-They make more roots than the dictionary does whose first vowel is a schwa,
-such as /ə/ then a full vowel, and those roots must take stress on the last
-syllable. So two-syllable roots, and roots ending in /ɚ/, are end-stressed
-more often than in the dictionary. Given the vowels, the draw matches the
-dictionary. `joint-rime-onset` plans the stress first, so it does not have
-this fault.
 
 The planned draw sees only whether a syllable is closed, not which vowel it
 will get. The vowel then follows the level, so a vowel that the dictionary

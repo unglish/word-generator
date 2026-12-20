@@ -5,9 +5,9 @@ description: Check root acceptance, fallback, and rejection accounting when chan
 
 # Verify root attempt selection
 
-Run `npm run test:root-attempts:model`. The checker enumerates four proposals from nine combinations of phoneme distance and letter penalty, with absent, early, and delayed schedules. Its reference calculation evaluates the full sequence, including proposals that the engine prunes. A fallback must return the first best-scoring proposal and count every executed attempt, even when the winning proposal is early.
+Run `npm run test:root-attempts:model`. The checker enumerates all 81 four-proposal sequences of phoneme distances `0`, `1`, and `2` (`maxAttempts: 4`). Its reference calculation evaluates the full sequence, including proposals that the engine prunes. A fallback must return the first best-scoring proposal and count every executed attempt, even when the winning proposal is early.
 
-The checker uses the actual selector, rejection collector, and public trace projection. The bound includes exact acceptance, relaxed acceptance after two warmup attempts, ties, pruning, and exhaustion. It models the supplied scores. Run the public generator tests for scoring, spelling, RNG consumption, and full-length retries.
+The checker uses the actual selector, rejection collector, and public trace projection. It covers exact phoneme-distance acceptance, ties, pruning, and exhaustion. It models the supplied phoneme-distance scores. Run the public generator tests for scoring, spelling, RNG consumption, and full-length retries.
 
 ## Replay the historical failure
 

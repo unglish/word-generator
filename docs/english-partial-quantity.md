@@ -1,5 +1,9 @@
 # Partial English quantity
 
+> **Historical design.** This document describes the retired rule-based
+> stress system. The inventory no longer declares `nuclearQuantity`.
+> See [fitted stress](./fitted-stress.md) for the current model.
+
 The English inventory gives the five existing atomic diphthongs two nuclear
 moras. Under a config that selects this model, OT primary stress, the
 alternative weight-sensitive strategy, and secondary stress recognize an open

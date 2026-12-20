@@ -8,19 +8,10 @@ import type { Protocol } from "../model.js";
 import { writePacket, type DrawEvidence, type Packet } from "./packet.js";
 import { loadReference, ROOT } from "./reference.js";
 import { renderPacket } from "./report.js";
-import { bandedEnglishConfig } from "../../../src/test-support/banded-english.js";
 
-/**
- * Overrides that give English its old written-length band, as in `bandedEnglishConfig`.
- * English has no band, so the acceptance fixture puts it on both sides.
- */
-const BAND = `syllableStructure: { ...original.syllableStructure,
-  letterLengthTargets: ${JSON.stringify(bandedEnglishConfig.syllableStructure.letterLengthTargets)},
-  letterLengthRelaxedAfter: ${JSON.stringify(bandedEnglishConfig.syllableStructure.letterLengthRelaxedAfter)} }`;
-
-// The hand-picked draws below refer to the weighted engine’s acceptance schedule.
-// `baseOverrides` apply to both sides, and the after side's overrides can read them as `base`.
-async function captureFixture(protocol: Protocol, configOverrides: string, baseOverrides = "") {
+// Hand-picked draws use the default `joint-rime-onset` engine.
+// Optional `baseSetup` lets a fixture pin a compact valid config derived from `original`.
+async function captureFixture(protocol: Protocol, configOverrides: string, baseSetup = "") {
   const directory = await mkdtemp(join(tmpdir(), "unglish-uci-packet-"));
   const baseline = join(directory, "baseline"), generator = join(directory, "generator");
   const before = join(directory, "before"), after = join(directory, "after"), out = join(directory, "packet");
@@ -33,8 +24,8 @@ import { englishConfig as original } from "./config/english.js";
 import { createGenerator } from "./core/generate.js";
 export { createGenerator };
 export { createSeededRng } from "./utils/random.js";
-const base = { ...original, rootEngine: "legacy-weighted", ${baseOverrides} };
-export const englishConfig = { ...base, ${overrides} };
+const baseConfig = ${baseSetup || "original"};
+export const englishConfig = { ...baseConfig, rootEngine: "joint-rime-onset", ${overrides} };
 export const { generateWord } = createGenerator(englishConfig);
 `);
     git(checkout, "init", "-q");
@@ -46,9 +37,9 @@ export const { generateWord } = createGenerator(englishConfig);
     await writeFile(protocolPath, JSON.stringify(protocol));
     await writeGenerator(baseline, "");
     await writeGenerator(generator, configOverrides);
-    await captureRun({ root: ROOT, protocol, cohort: "development", generatorRoot: baseline, out: before, id: "fixture-before", rootEngine: "legacy-weighted" });
+    await captureRun({ root: ROOT, protocol, cohort: "development", generatorRoot: baseline, out: before, id: "fixture-before", rootEngine: "joint-rime-onset" });
     await captureRun({ root: ROOT, protocol, cohort: "development", generatorRoot: generator, out: after, id: "fixture-after" });
-    await writePacket({ before, after, protocolPath, engineLabels: { before: "legacy-weighted" } }, out);
+    await writePacket({ before, after, protocolPath, engineLabels: { before: "joint-rime-onset" } }, out);
     const packet: Packet = JSON.parse(await readFile(join(out, "packet.json"), "utf8"));
     const markdown = await readFile(join(out, "packet.md"), "utf8");
     return { packet, markdown };
@@ -90,7 +81,7 @@ it("carries an aspiration-only change from public generator captures through bot
   expect(markdown).toContain("aspiration events differ");
   expect(markdown).toContain("Higher pair percentile");
   expect(markdown).toContain("All pair counts match");
-  expect(packet.captures.before.rootEngine).toEqual({ status: "declared", label: "legacy-weighted" });
+  expect(packet.captures.before.rootEngine).toEqual({ status: "declared", label: "joint-rime-onset" });
   expect(packet.captures.after.rootEngine).toEqual({ status: "unverified" });
 });
 
@@ -100,16 +91,46 @@ function pairKey({ profile, seed, drawIndex, random }: PairKey): PairKey {
 }
 
 it("distinguishes different winning attempts and explains scored movers through both packet formats", async () => {
-  // Only the acceptance schedule changes. The stream keys are independent of the words selected.
-  const seeds = [18069, 641, 248];
+  // Removing root repairs alters winning attempts while stream keys stay fixed.
+  const seeds = [80, 152, 19];
   const protocol: Protocol = {
     schemaVersion: 1, id: "acceptance-fixture", wordsPerReplicate: 1, reviewDrawsPerReplicate: 1,
-    profiles: [{ id: "lexicon-default", options: { morphology: false, syllableCount: 1 },
+    profiles: [{ id: "lexicon-default", options: { morphology: false, syllableCount: 2 },
       seeds: { development: seeds, validation: [44, 45] } }],
   };
-  const { packet, markdown } = await captureFixture(protocol,
-    "syllableStructure: { ...base.syllableStructure, letterLengthRelaxedAfter: { 1: { 2: 0 } } }", BAND);
-  const keys = ["b07b14b32cad4aff", "0f9709910f971bb9", "ece42717b6af88ea"].map((key, i) => ({
+  const compactBase = `(() => {
+    const keep = new Set(["b", "t", "s", "k", "n", "æ", "ɪ", "ə", "ɑ", "u"]);
+    const consonants = ["b", "t", "s", "k", "n"];
+    const filterMap = (map: Map<string, any[]>) => new Map([...map].filter(([k]) => keep.has(k)).map(([k, v]) => [k, v.filter(p => keep.has(p.sound))]));
+    const { rootInitial: _ri, ...onsetLength } = original.generationWeights.onsetLength;
+    const { rootFinal: _rf, ...codaLength } = original.generationWeights.codaLength;
+    const banned = consonants.flatMap(a => consonants.filter(b => b !== a).map(b => [a, b] as [string, string]));
+    return {
+      ...original,
+      phonemes: original.phonemes.filter(p => keep.has(p.sound)),
+      phonemeMaps: {
+        onset: filterMap(original.phonemeMaps.onset),
+        nucleus: filterMap(original.phonemeMaps.nucleus),
+        coda: filterMap(original.phonemeMaps.coda),
+      },
+      phonemeLengthWeights: [[3, 1]] as [number, number][],
+      phonemeToSyllableWeights: { 3: [[2, 1]] as [number, number][] },
+      generationWeights: { ...original.generationWeights, onsetLength, codaLength },
+      morphology: undefined,
+      clusterConstraint: { banned, repair: "drop-coda" as const },
+      hiatusPolicy: undefined,
+      rootRepetition: undefined,
+      unstressedRootNuclei: undefined,
+      medialCodaDrops: undefined,
+      medialOnsetAlternations: undefined,
+      bannedWordFinalCodas: undefined,
+      codaConstraints: { allowedFinal: ["t", "s", "k", "n"] },
+      writtenFormConstraints: { ...original.writtenFormConstraints, hardLetters: undefined, letterContexts: undefined, oneLetterWords: undefined },
+      pronunciation: { ...original.pronunciation, stressedRootOpening: undefined, aspiration: { enabled: false, targets: [{ segment: "onset" as const }], rules: [{ id: "off", when: {}, probability: 0 }], fallbackProbability: 0 } },
+    };
+  })()`;
+  const { packet, markdown } = await captureFixture(protocol, "rootRepairs: []", compactBase);
+  const keys = ["c8eaf05eb61d786e", "7c091611249d6704", "0efcc10353aef26a"].map((key, i) => ({
     profile: "lexicon-default", seed: seeds[i], drawIndex: 0, random: { scheme: "stage-streams/1", key },
   }));
   expect(packet.schemaVersion).toBe(3);

@@ -36,7 +36,6 @@ and the E2 measurement packet at **`archive/pr-574`** (see
 | Entry | Role |
 | --- | --- |
 | `evaluation/corpus/fit-cli.ts` | Raw counts (surface and distinct), held-out estimation, manifest |
-| `evaluation/corpus/fit-letter-filter.ts` | Paired letter-filter measurement against mapped CMU roots |
 | `evaluation/corpus/fit-tables.ts` | Vowel-neighbor and audited-min3 slot counting |
 | `evaluation/corpus/fit-estimate.ts` | Raw MLE, add-α, and class-backoff comparison |
 
@@ -53,12 +52,6 @@ git show archive/pr-568:evaluation/experiments/x5-syllabified-root-reference/run
 node --import tsx evaluation/corpus/fit-cli.ts \
   --mapped-roots /tmp/mapped-roots.jsonl \
   --out /tmp/e2-fit-run
-
-# Paired letter-filter measurement (shipping filter kept)
-node --import tsx evaluation/corpus/fit-letter-filter.ts \
-  --mapped-roots /tmp/mapped-roots.jsonl \
-  --out /tmp/e2-letter-filter.json \
-  --words-per-seed 10000
 ```
 
 Two fit runs from the same mapped-roots bytes produce byte-identical

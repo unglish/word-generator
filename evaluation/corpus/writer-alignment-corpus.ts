@@ -178,28 +178,6 @@ function checkSection(aligned: readonly AlignedRoot[]): string[] {
   return lines;
 }
 
-function inventorySection(aligned: readonly AlignedRoot[], inventory: ReadonlySet<string>): string[] {
-  const missing = new Map<string, Tally>();
-  let tokens = 0;
-  let known = 0;
-  for (const root of aligned) {
-    for (const pair of root.pairs) {
-      if (pair.sounds.length !== 1) continue;
-      tokens++;
-      if (inventory.has(pairKeyOf(pair))) known++;
-      else tally(missing, pairKeyOf(pair), root.spelling);
-    }
-  }
-  const lines = ["### Agreement with the hand-set grapheme inventory", "",
-    "The aligner never reads `src/elements/graphemes/`. This compares its single-sound pairs with that inventory afterwards.", "",
-    `${known} of ${tokens} single-sound pair tokens (${percent(known, tokens)}) are a sound and letter group the inventory lists. ` +
-    `${missing.size} distinct pairs are not listed. The 25 most frequent:`, ""];
-  for (const [key, entry] of ranked(missing).slice(0, 25)) {
-    lines.push(`- ${showPair(splitPairKey(key))}: ${entry.count} pairs in ${entry.roots} roots (${entry.examples.join(", ")})`);
-  }
-  return lines;
-}
-
 function twoSoundSection(aligned: readonly AlignedRoot[]): string[] {
   const pairs = new Map<string, Tally>();
   let roots = 0;
@@ -221,8 +199,6 @@ export interface AlignmentReportInput {
   unaligned: readonly Unaligned[];
   /** Roots with no alignment at all if each limit were one lower. */
   tighterLimits: { maxLetters: readonly string[]; maxSounds: readonly string[] };
-  /** `letters\tsound` keys of the pairs the hand-set inventory lists, used only as a check. */
-  inventory: ReadonlySet<string>;
 }
 
 export function formatAlignmentReport(input: AlignmentReportInput): string {
@@ -261,7 +237,7 @@ export function formatAlignmentReport(input: AlignmentReportInput): string {
     "", "## Coverage", "",
     `${aligned.length} of ${population} audited roots aligned (${percent(aligned.length, population)}). ${unaligned.length} did not:`, "",
     ...unaligned.map(({ spelling, reason }) => `- \`${spelling}\`: ${reason}.`),
-    "", ...checkSection(aligned), "", ...inventorySection(aligned, input.inventory),
+    "", ...checkSection(aligned),
     "", ...twoSoundSection(aligned),
   ];
   return lines.join("\n") + "\n";

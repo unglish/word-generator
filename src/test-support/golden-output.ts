@@ -23,7 +23,6 @@ import { ATTEMPT_STAGES, WORD_STAGES, type Stage } from "../core/stage-streams.j
 import { attemptStageCount, stageCount, withStageDraws } from "./stage-stream-probe.js";
 
 export const GOLDEN_ENGINES = [
-  { id: "legacy-weighted", fixture: new URL("../core/golden-output.json", import.meta.url) },
   { id: "joint-rime-onset", fixture: new URL("../core/golden-output.joint-rime-onset.json", import.meta.url) },
 ] as const;
 export const GOLDEN_UPDATE_COMMAND = "npm run golden:update";

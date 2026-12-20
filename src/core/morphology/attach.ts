@@ -1,28 +1,25 @@
 import { matchesPhoneme } from "../../utils/phonemes.js";
 import { cloneSyllables } from "../lexical.js";
-import { Phoneme, Syllable, WordGenerationContext } from "../../types.js";
+import type { Phoneme, Syllable, WordGenerationContext } from "../../types.js";
 import {
-  Affix,
-  AllomorphVariant,
-  AffixSyllable,
-  BoundarySyllableCondition,
-  BoundaryTransform,
-  MorphophonemicRule,
-  PhonologicalCondition,
-  SyllableStressLevel,
   defaultFallbackBridgeOnsets,
+  type Affix,
+  type AffixSyllable,
+  type AllomorphVariant,
+  type BoundarySyllableCondition,
+  type BoundaryTransform,
   type LanguageConfig,
+  type MorphologyConfig,
+  type MorphophonemicRule,
+  type PhonologicalCondition,
+  type PronunciationConfig,
+  type SyllableStressLevel,
 } from "../../config/language.js";
+import { optionalSetting } from "../../config/optional-setting.js";
 import getWeightedOption from "../../utils/getWeightedOption.js";
 import { readFinalE } from "./final-e.js";
 import type { MorphologyPlan, NonBareMorphologyPlan } from "./plan.js";
-import { snapshotAffixForm, snapshotWrittenParts } from "./realization.js";
-import type {
-  AffixForm,
-  MorphologyResult,
-  MorphologyWrittenPart,
-  ResolvedAffix,
-} from "./realization.js";
+import { snapshotAffixForm, snapshotWrittenParts, type AffixForm, type MorphologyResult, type MorphologyWrittenPart, type ResolvedAffix } from "./realization.js";
 import {
   bindMorphophonemicGuard,
   buildMorphophonemicGuardRuntime,
@@ -31,57 +28,21 @@ import {
   type MorphophonemicGuard,
 } from "./morphophonemic-guard.js";
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
 interface GeneratorRuntime {
   phonemeBySound?: ReadonlyMap<string, Phoneme>;
-  /** Optional bound guard (tests); otherwise built from cluster fields on this runtime. */
   evaluateMorphophonemicReplacement?: MorphophonemicGuard;
   config: {
-    morphology?: import("../../config/language.js").MorphologyConfig;
+    morphology?: MorphologyConfig;
     phonemes: Phoneme[];
-    pronunciation?: import("../../config/language.js").PronunciationConfig;
+    pronunciation?: PronunciationConfig;
     codaConstraints?: LanguageConfig["codaConstraints"];
     syllableStructure?: LanguageConfig["syllableStructure"];
     invalidClusters?: LanguageConfig["invalidClusters"];
     phonemeMaps?: LanguageConfig["phonemeMaps"];
     clusterLimits?: LanguageConfig["clusterLimits"];
-    clusterWeights?: LanguageConfig["clusterWeights"];
     clusterConstraint?: LanguageConfig["clusterConstraint"];
     sonorityConstraints?: LanguageConfig["sonorityConstraints"];
   };
-}
-
-function getBoundaryFallbackBridges(rt: GeneratorRuntime): [string, number][] {
-  return (
-    rt.config.morphology?.boundaryPolicy?.fallbackBridgeOnsets ??
-    defaultFallbackBridgeOnsets()
-  );
-}
-
-function canApplyPrefixRootFallback(rt: GeneratorRuntime): boolean {
-  return rt.config.morphology?.boundaryPolicy?.enablePrefixRootFallback ?? true;
-}
-
-function canApplyRootSuffixFallback(rt: GeneratorRuntime): boolean {
-  return rt.config.morphology?.boundaryPolicy?.enableRootSuffixFallback ?? true;
-}
-
-function pickBoundaryBridge(
-  rt: GeneratorRuntime,
-  context: WordGenerationContext,
-): Phoneme | undefined {
-  const options: [Phoneme, number][] = getBoundaryFallbackBridges(rt)
-    .map(
-      ([sound, weight]) =>
-        [rt.config.phonemes.find((p) => p.sound === sound), weight] as const,
-    )
-    .filter(([phoneme, weight]) => !!phoneme && weight > 0)
-    .map(([phoneme, weight]) => [phoneme!, weight]);
-  if (options.length === 0) return undefined;
-  return getWeightedOption(options, context.rand);
 }
 
 function realizeBoundaryHiatus(
@@ -94,14 +55,17 @@ function realizeBoundaryHiatus(
   fallbackEnabled: boolean,
 ): void {
   if (left.coda.length > 0 || right.onset.length > 0) return;
-  const bridge = fallbackEnabled ? pickBoundaryBridge(rt, context) : undefined;
+  const bridges = rt.config.morphology?.boundaryPolicy?.fallbackBridgeOnsets ?? defaultFallbackBridgeOnsets();
+  const options: [Phoneme, number][] = fallbackEnabled
+    ? bridges
+      .map(([sound, weight]) => [rt.config.phonemes.find((p) => p.sound === sound), weight] as const)
+      .filter((entry): entry is [Phoneme, number] => !!entry[0] && entry[1] > 0)
+    : [];
+  const bridge = options.length ? getWeightedOption(options, context.rand) : undefined;
   if (bridge) {
     right.onset.unshift(bridge);
     context.trace?.recordStructural({
-      event:
-        boundary === "prefix-root"
-          ? "morphPrefixHiatusFallback"
-          : "morphSuffixHiatusFallback",
+      event: boundary === "prefix-root" ? "morphPrefixHiatusFallback" : "morphSuffixHiatusFallback",
       inserted: bridge.sound,
       syllableIndex: rightSyllableIndex,
     });
@@ -112,22 +76,14 @@ function realizeBoundaryHiatus(
       boundary,
       leftSyllableIndex: rightSyllableIndex - 1,
       rightSyllableIndex,
-      leftNucleus: left.nucleus.map((phone) => phone.sound),
-      rightNucleus: right.nucleus.map((phone) => phone.sound),
+      leftNucleus: left.nucleus.map((p) => p.sound),
+      rightNucleus: right.nucleus.map((p) => p.sound),
       fallbackEnabled,
-      outcome: bridge
-        ? "inserted"
-        : fallbackEnabled
-          ? "no-bridge-candidate"
-          : "preserved",
+      outcome: bridge ? "inserted" : fallbackEnabled ? "no-bridge-candidate" : "preserved",
       inserted: bridge?.sound,
     });
   }
 }
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 type BoundarySegment = "onset" | "nucleus" | "coda";
 
@@ -144,120 +100,45 @@ function getBoundarySegmentRef(
   target: MorphophonemicRule["target"] = "edge",
 ): BoundarySegmentRef | undefined {
   if (syllables.length === 0) return undefined;
-
   if (target === "nucleus") {
     const syllableIndex = isPrefix ? 0 : syllables.length - 1;
-    const syllable = syllables[syllableIndex];
-    if (syllable.nucleus.length === 0) return undefined;
-    const index = isPrefix ? 0 : syllable.nucleus.length - 1;
-    return {
-      syllableIndex,
-      segment: "nucleus",
-      index,
-      phoneme: syllable.nucleus[index],
-    };
+    const syl = syllables[syllableIndex];
+    if (!syl.nucleus.length) return undefined;
+    const index = isPrefix ? 0 : syl.nucleus.length - 1;
+    return { syllableIndex, segment: "nucleus", index, phoneme: syl.nucleus[index] };
   }
-
-  if (isPrefix) {
-    for (let i = 0; i < syllables.length; i++) {
-      const syl = syllables[i];
-      if (syl.onset.length > 0) {
-        return {
-          syllableIndex: i,
-          segment: "onset",
-          index: 0,
-          phoneme: syl.onset[0],
-        };
-      }
-      if (syl.nucleus.length > 0) {
-        return {
-          syllableIndex: i,
-          segment: "nucleus",
-          index: 0,
-          phoneme: syl.nucleus[0],
-        };
-      }
-      if (syl.coda.length > 0) {
-        return {
-          syllableIndex: i,
-          segment: "coda",
-          index: 0,
-          phoneme: syl.coda[0],
-        };
-      }
-    }
-    return undefined;
-  }
-
-  for (let i = syllables.length - 1; i >= 0; i--) {
-    const syl = syllables[i];
-    if (syl.coda.length > 0) {
-      const idx = syl.coda.length - 1;
-      return {
-        syllableIndex: i,
-        segment: "coda",
-        index: idx,
-        phoneme: syl.coda[idx],
-      };
-    }
-    if (syl.nucleus.length > 0) {
-      const idx = syl.nucleus.length - 1;
-      return {
-        syllableIndex: i,
-        segment: "nucleus",
-        index: idx,
-        phoneme: syl.nucleus[idx],
-      };
-    }
-    if (syl.onset.length > 0) {
-      const idx = syl.onset.length - 1;
-      return {
-        syllableIndex: i,
-        segment: "onset",
-        index: idx,
-        phoneme: syl.onset[idx],
-      };
+  const order: readonly BoundarySegment[] = isPrefix ? ["onset", "nucleus", "coda"] : ["coda", "nucleus", "onset"];
+  const start = isPrefix ? 0 : syllables.length - 1;
+  const end = isPrefix ? syllables.length : -1;
+  const step = isPrefix ? 1 : -1;
+  for (let i = start; i !== end; i += step) {
+    for (const segment of order) {
+      const list = syllables[i][segment];
+      if (!list.length) continue;
+      const index = isPrefix ? 0 : list.length - 1;
+      return { syllableIndex: i, segment, index, phoneme: list[index] };
     }
   }
   return undefined;
 }
 
-// ---------------------------------------------------------------------------
-// Config-driven boundary transforms
-// ---------------------------------------------------------------------------
-
-/** Result of applying config-driven boundary transforms to a root spelling. */
 export interface BoundaryTransformApplication {
-  /** Root spelling after transforms. */
   written: string;
-  /** Affix written override from the last fired transform that set one. */
   affixWritten?: string;
-  /** Names of transforms that fired, in order. */
   fired: string[];
 }
 
-/** A syllable's stress as a {@link BoundarySyllableCondition} names it. */
 export function syllableStressLevel(syllable: Syllable): SyllableStressLevel {
   if (syllable.stress === "ˈ") return "primary";
   if (syllable.stress === "ˌ") return "secondary";
   return "unstressed";
 }
 
-/** Whether a root's boundary syllable meets a transform's phonological condition. */
-export function matchesBoundarySyllable(
-  condition: BoundarySyllableCondition,
-  syllable: Syllable | undefined,
-): boolean {
+export function matchesBoundarySyllable(condition: BoundarySyllableCondition, syllable: Syllable | undefined): boolean {
   if (!syllable) return false;
-  if (condition.stress && !condition.stress.includes(syllableStressLevel(syllable)))
-    return false;
+  if (condition.stress && !condition.stress.includes(syllableStressLevel(syllable))) return false;
   const { nucleus, coda } = condition;
-  if (
-    nucleus &&
-    (syllable.nucleus.length === 0 ||
-      !syllable.nucleus.every((phoneme) => matchesPhoneme(phoneme, nucleus)))
-  )
-    return false;
+  if (nucleus && (!syllable.nucleus.length || !syllable.nucleus.every((p) => matchesPhoneme(p, nucleus)))) return false;
   if (coda) {
     const finalCoda = syllable.coda.at(-1);
     return finalCoda !== undefined && matchesPhoneme(finalCoda, coda);
@@ -265,34 +146,50 @@ export function matchesBoundarySyllable(
   return true;
 }
 
-/** Whether a root's boundary syllable meets an affix's `hostCondition` (always, when it has none). */
-export function matchesAffixHost(
-  affix: Pick<Affix, "hostCondition">,
-  boundarySyllable: Syllable | undefined,
-): boolean {
-  if (!affix.hostCondition?.length) return true;
-  return affix.hostCondition.some((condition) =>
-    matchesBoundarySyllable(condition, boundarySyllable),
-  );
+export function matchesAffixHost(affix: Pick<Affix, "hostCondition">, boundarySyllable: Syllable | undefined): boolean {
+  return !affix.hostCondition?.length || affix.hostCondition.some((c) => matchesBoundarySyllable(c, boundarySyllable));
 }
 
-/** Whether the root's final e plays a role the transform names (always, when it names none). */
-function matchesFinalE(
-  transform: BoundaryTransform,
-  rootWritten: string,
-  boundarySyllable: Syllable | undefined,
-): boolean {
-  if (!transform.finalE) return true;
+function matchesFinalE(transform: BoundaryTransform, rootWritten: string, boundarySyllable: Syllable | undefined): boolean {
+  const finalE = optionalSetting(transform, "finalE");
+  if (!finalE) return true;
   const role = readFinalE(rootWritten, boundarySyllable);
-  return role !== undefined && transform.finalE.includes(role);
+  return role !== undefined && finalE.includes(role);
 }
 
-/**
- * Apply boundary transforms and report which fired (including affix written
- * overrides). A conditioned transform needs the root boundary syllable, the
- * resolved affix spelling, or both, depending on the conditions it declares.
- * A final-e condition reads the root as the earlier transforms left it.
- */
+function copyFrozenPattern(pattern: RegExp): RegExp {
+  const Pattern = (pattern.constructor as RegExpConstructor)?.[Symbol.species] ?? RegExp;
+  const fields = Object.getOwnPropertyDescriptors(pattern);
+  Reflect.deleteProperty(fields, "lastIndex");
+
+  // Babel copies capture names in its constructor. Other subclasses store
+  // them in fields that can differ even when the source and flags match.
+  try {
+    const copy = new Pattern(pattern, pattern.flags);
+    if (copy.source === pattern.source && copy.flags === pattern.flags &&
+        copy.lastIndex === 0 && Object.getOwnPropertyDescriptor(copy, "lastIndex")?.writable) {
+      return Object.defineProperties(copy, fields);
+    }
+  } catch {
+    // The subclass has no copy constructor.
+  }
+  return Object.defineProperties(Reflect.construct(RegExp, [pattern], Pattern), fields);
+}
+
+function fromStart<T>(pattern: RegExp, run: (pattern: RegExp) => T): T {
+  if (!pattern.global && !pattern.sticky) return run(pattern);
+  if (!Object.getOwnPropertyDescriptor(pattern, "lastIndex")?.writable) return run(copyFrozenPattern(pattern));
+
+  // Only the original instance is guaranteed to have the subclass's private state.
+  const saved = pattern.lastIndex;
+  try {
+    pattern.lastIndex = 0;
+    return run(pattern);
+  } finally {
+    pattern.lastIndex = saved;
+  }
+}
+
 export function applyBoundaryTransformsDetailed(
   rootWritten: string,
   transforms: BoundaryTransform[],
@@ -304,24 +201,19 @@ export function applyBoundaryTransformsDetailed(
   let result = rootWritten;
   let affixWritten: string | undefined;
   for (const t of transforms) {
-    if (t.blockedBy && t.blockedBy.some((name) => fired.has(name))) continue;
+    if (optionalSetting(t, "blockedBy")?.some((name) => fired.has(name))) continue;
+    const affixMatch = optionalSetting(t, "affixMatch");
     const currentAffixWritten = affixWritten ?? resolvedAffixWritten;
-    if (
-      t.affixMatch &&
-      (currentAffixWritten === undefined || currentAffixWritten.search(t.affixMatch) === -1)
-    )
-      continue;
-    if (
-      t.boundarySyllable &&
-      !t.boundarySyllable.some((condition) => matchesBoundarySyllable(condition, boundarySyllable))
-    )
-      continue;
+    if (affixMatch && (currentAffixWritten === undefined || !fromStart(affixMatch, re => re.test(currentAffixWritten)))) continue;
+    const conditions = optionalSetting(t, "boundarySyllable");
+    if (conditions && !conditions.some((c) => matchesBoundarySyllable(c, boundarySyllable))) continue;
     if (!matchesFinalE(t, result, boundarySyllable)) continue;
-    if (t.match.test(result)) {
-      result = result.replace(t.match, t.replace);
+    // Even an unchanged match can block another transform or set the affix.
+    if (fromStart(t.match, re => re.test(result))) {
+      result = fromStart(t.match, re => result.replace(re, t.replace));
       fired.add(t.name);
       firedNames.push(t.name);
-      if (t.affixWritten !== undefined) affixWritten = t.affixWritten;
+      affixWritten = optionalSetting(t, "affixWritten") ?? affixWritten;
     }
   }
   return { written: result, affixWritten, fired: firedNames };
@@ -333,54 +225,29 @@ export function applyBoundaryTransforms(
   boundarySyllable?: Syllable,
   resolvedAffixWritten?: string,
 ): string {
-  return applyBoundaryTransformsDetailed(
-    rootWritten,
-    transforms,
-    boundarySyllable,
-    resolvedAffixWritten,
-  ).written;
+  return applyBoundaryTransformsDetailed(rootWritten, transforms, boundarySyllable, resolvedAffixWritten).written;
 }
 
-// ---------------------------------------------------------------------------
-// Config-driven phonological condition matching
-// ---------------------------------------------------------------------------
-
-export function matchesPhonologicalCondition(
-  condition: PhonologicalCondition,
-  phoneme: Phoneme,
-  isPrefix: boolean,
-): boolean {
-  if (condition.position === "preceding" && isPrefix) return false;
-  if (condition.position === "following" && !isPrefix) return false;
+export function matchesPhonologicalCondition(condition: PhonologicalCondition, phoneme: Phoneme, isPrefix: boolean): boolean {
+  if ((condition.position === "preceding" && isPrefix) || (condition.position === "following" && !isPrefix)) return false;
   return matchesPhoneme(phoneme, condition);
 }
 
-// ---------------------------------------------------------------------------
-// Allomorph resolution
-// ---------------------------------------------------------------------------
-
 function allomorphSpecificity(variant: AllomorphVariant): number {
-  const condition = variant.phonologicalCondition;
-  const phonemeRank = condition ? (condition.manner || condition.place ? 0 : 1) : 2;
-  const syllableBonus = variant.boundarySyllable ? -0.5 : 0;
-  return phonemeRank + syllableBonus;
+  const cond = variant.phonologicalCondition;
+  return (cond ? (cond.manner || cond.place ? 0 : 1) : 2) + (variant.boundarySyllable ? -0.5 : 0);
 }
 
-/** Whether the root's boundary phoneme and syllable meet every condition a variant names. */
 function matchesAllomorph(
   variant: AllomorphVariant,
   phoneme: Phoneme | undefined,
   boundarySyllable: Syllable | undefined,
   isPrefix: boolean,
 ): boolean {
-  const { phonologicalCondition, boundarySyllable: syllableCondition } = variant;
-  if (!phonologicalCondition && !syllableCondition) return false;
-  if (
-    phonologicalCondition &&
-    (phoneme === undefined || !matchesPhonologicalCondition(phonologicalCondition, phoneme, isPrefix))
-  )
-    return false;
-  return !syllableCondition || matchesBoundarySyllable(syllableCondition, boundarySyllable);
+  const { phonologicalCondition: pCond, boundarySyllable: sCond } = variant;
+  if (!pCond && !sCond) return false;
+  if (pCond && (phoneme === undefined || !matchesPhonologicalCondition(pCond, phoneme, isPrefix))) return false;
+  return !sCond || matchesBoundarySyllable(sCond, boundarySyllable);
 }
 
 export function resolveAllomorph(
@@ -391,42 +258,20 @@ export function resolveAllomorph(
 ): ResolvedAffix {
   const selected = affix.allomorphs
     ?.map((variant, index) => ({ variant, index }))
-    .sort(
-      (a, b) =>
-        allomorphSpecificity(a.variant) - allomorphSpecificity(b.variant),
-    )
-    .find(({ variant }) =>
-      matchesAllomorph(variant, phoneme, boundarySyllable, isPrefix),
-    );
-  const form = selected
-    ? {
-      ...selected.variant,
-      written: selected.variant.written ?? affix.written,
-    }
-    : affix;
+    .sort((a, b) => allomorphSpecificity(a.variant) - allomorphSpecificity(b.variant))
+    .find(({ variant }) => matchesAllomorph(variant, phoneme, boundarySyllable, isPrefix));
+  const form = selected ? { ...selected.variant, written: selected.variant.written ?? affix.written } : affix;
   return {
     planned: snapshotAffixForm(affix),
     resolved: snapshotAffixForm(form),
     allomorphIndex: selected?.index ?? null,
     boundaryPhoneme: phoneme
-      ? {
-        sound: phoneme.sound,
-        voiced: phoneme.voiced,
-        mannerOfArticulation: phoneme.mannerOfArticulation,
-        placeOfArticulation: phoneme.placeOfArticulation,
-      }
+      ? { sound: phoneme.sound, voiced: phoneme.voiced, mannerOfArticulation: phoneme.mannerOfArticulation, placeOfArticulation: phoneme.placeOfArticulation }
       : undefined,
   };
 }
 
-// ---------------------------------------------------------------------------
-// AffixSyllable -> Syllable conversion
-// ---------------------------------------------------------------------------
-
-function affixSyllablesToSyllables(
-  templates: AffixSyllable[],
-  resolve: (sound: string) => Phoneme,
-): Syllable[] {
+function affixSyllablesToSyllables(templates: AffixSyllable[], resolve: (sound: string) => Phoneme): Syllable[] {
   return templates.map((t) => ({
     onset: t.onset.map(resolve),
     nucleus: t.nucleus.map(resolve),
@@ -435,35 +280,18 @@ function affixSyllablesToSyllables(
   }));
 }
 
-// ---------------------------------------------------------------------------
-// Stress adjustment
-// ---------------------------------------------------------------------------
-
-function adjustStress(
-  syllables: Syllable[],
-  stressEffect: Affix["stressEffect"],
-  affixSyllableIndices: number[],
-  isPrefix: boolean,
-): void {
-  if (stressEffect === "none" || affixSyllableIndices.length === 0) return;
-
+function adjustStress(syllables: Syllable[], stressEffect: Affix["stressEffect"], indices: number[], isPrefix: boolean): void {
+  if (stressEffect === "none" || !indices.length) return;
+  const first = indices[0];
   if (stressEffect === "primary" || stressEffect === "primary-no-clash") {
-    for (const syl of syllables) {
-      if (syl.stress === "\u02C8") syl.stress = "\u02CC";
-    }
-    const first = affixSyllableIndices[0];
-    syllables[first].stress = "\u02C8";
+    for (const syl of syllables) if (syl.stress === "ˈ") syl.stress = "ˌ";
+    syllables[first].stress = "ˈ";
     if (stressEffect === "primary-no-clash" && first > 0) syllables[first - 1].stress = undefined;
   } else if (stressEffect === "secondary") {
-    syllables[affixSyllableIndices[0]].stress = "\u02CC";
-  } else if (stressEffect === "attract-preceding" && !isPrefix) {
-    const firstAffixIdx = affixSyllableIndices[0];
-    if (firstAffixIdx > 0) {
-      for (const syl of syllables) {
-        if (syl.stress === "\u02C8") syl.stress = "\u02CC";
-      }
-      syllables[firstAffixIdx - 1].stress = "\u02C8";
-    }
+    syllables[first].stress = "ˌ";
+  } else if (stressEffect === "attract-preceding" && !isPrefix && first > 0) {
+    for (const syl of syllables) if (syl.stress === "ˈ") syl.stress = "ˌ";
+    syllables[first - 1].stress = "ˈ";
   }
 }
 
@@ -480,11 +308,9 @@ interface FiredMorphophonemicRule {
 interface PreparedMorphophonemicRule {
   rule: MorphophonemicRule;
   event: FiredMorphophonemicRule;
-  /** Root segment whose sound the rule replaced, in root syllable coordinates. */
   resounded?: { syllableIndex: number; segment: BoundarySegment; index: number };
 }
 
-/** Resolved attachment retained between lexical assembly and spelling. */
 export interface PreparedMorphology {
   plan: MorphologyPlan;
   prefix?: ResolvedAffix;
@@ -493,7 +319,6 @@ export interface PreparedMorphology {
   suffixWritten: string;
   rootSyllableStart: number;
   rules: PreparedMorphophonemicRule[];
-  /** Present when morphophonemic cluster-legality policy is enabled. */
   evaluations?: MorphophonemicEvaluation[];
 }
 
@@ -512,491 +337,208 @@ function prepareMorphophonemicRules(
   resolvePhoneme: (sound: string) => Phoneme,
   policy?: MorphophonemicPolicyContext,
 ): PreparedMorphophonemicRule[] {
-  if (!affix.morphophonemicRules || affix.morphophonemicRules.length === 0) {
-    return [];
-  }
-
-  const sortedRules = [...affix.morphophonemicRules].sort(
-    (a, b) => (a.priority ?? 100) - (b.priority ?? 100),
-  );
+  if (!affix.morphophonemicRules?.length) return [];
+  const sortedRules = [...affix.morphophonemicRules].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
   const prepared: PreparedMorphophonemicRule[] = [];
+  const boundary = isPrefix ? "prefix-root" : "root-suffix";
 
   for (const rule of sortedRules) {
-    const boundaryRef = getBoundarySegmentRef(
-      rootSyllables,
-      isPrefix,
-      rule.target ?? "edge",
-    );
+    const ref = getBoundarySegmentRef(rootSyllables, isPrefix, rule.target ?? "edge");
     const evaluation: MorphophonemicEvaluation | undefined = policy
       ? {
         ruleIndex: affix.morphophonemicRules.indexOf(rule),
         affixIndex: policy.affixIndex,
-        boundary: isPrefix ? "prefix-root" : "root-suffix",
+        boundary,
         rule: rule.name,
         outcome: "target-unavailable",
-        ...(boundaryRef
+        ...(ref
           ? {
-            target: {
-              syllableIndex: boundaryRef.syllableIndex,
-              segment: boundaryRef.segment,
-              index: boundaryRef.index,
-            },
-            soundBefore: boundaryRef.phoneme.sound,
-            soundProposed:
-                rule.replaceSound ?? boundaryRef.phoneme.sound,
+            target: { syllableIndex: ref.syllableIndex, segment: ref.segment, index: ref.index },
+            soundBefore: ref.phoneme.sound,
+            soundProposed: rule.replaceSound ?? ref.phoneme.sound,
           }
           : {}),
       }
       : undefined;
     if (evaluation) policy!.evaluations.push(evaluation);
-    if (!boundaryRef) continue;
-    if (
-      rule.phonologicalCondition &&
-      !matchesPhonologicalCondition(
-        rule.phonologicalCondition,
-        boundaryRef.phoneme,
-        isPrefix,
-      )
-    ) {
+    if (!ref) continue;
+    if (rule.phonologicalCondition && !matchesPhonologicalCondition(rule.phonologicalCondition, ref.phoneme, isPrefix)) {
       if (evaluation) evaluation.outcome = "condition-not-matched";
       continue;
     }
-
-    if (evaluation) {
-      evaluation.outcome = rule.replaceSound ? "identity" : "written-only";
-    }
-
-    const event: FiredMorphophonemicRule = {
-      rule: rule.name,
-      affix: affix.written,
-      boundary: isPrefix ? "prefix-root" : "root-suffix",
-    };
-
-    if (rule.replaceSound && rule.replaceSound !== boundaryRef.phoneme.sound) {
+    if (evaluation) evaluation.outcome = rule.replaceSound ? "identity" : "written-only";
+    const event: FiredMorphophonemicRule = { rule: rule.name, affix: affix.written, boundary };
+    if (rule.replaceSound && rule.replaceSound !== ref.phoneme.sound) {
       const next = resolvePhoneme(rule.replaceSound);
       if (policy && evaluation) {
-        evaluation.guard = policy.evaluate(
-          rootSyllables,
-          evaluation.target!,
-          next,
-          policy.prefix,
-          policy.suffix,
-          resolvePhoneme,
-        );
-        evaluation.outcome = evaluation.guard.accepted
-          ? "accepted"
-          : "rejected";
+        evaluation.guard = policy.evaluate(rootSyllables, evaluation.target!, next, policy.prefix, policy.suffix, resolvePhoneme);
+        evaluation.outcome = evaluation.guard.accepted ? "accepted" : "rejected";
         if (!evaluation.guard.accepted) continue;
       }
-      rootSyllables[boundaryRef.syllableIndex][boundaryRef.segment][
-        boundaryRef.index
-      ] = next;
-      event.soundBefore = boundaryRef.phoneme.sound;
+      rootSyllables[ref.syllableIndex][ref.segment][ref.index] = next;
+      event.soundBefore = ref.phoneme.sound;
       event.soundAfter = next.sound;
-      const { syllableIndex, segment, index } = boundaryRef;
-      prepared.push({ rule, event, resounded: { syllableIndex, segment, index } });
+      prepared.push({ rule, event, resounded: { syllableIndex: ref.syllableIndex, segment: ref.segment, index: ref.index } });
       continue;
     }
-
     prepared.push({ rule, event });
   }
-
   return prepared;
 }
 
-function isFullLanguageConfig(
-  config: GeneratorRuntime["config"],
-): config is LanguageConfig {
-  return (
-    !!config.syllableStructure &&
-    !!config.invalidClusters &&
-    "phonemeMaps" in config &&
-    !!(config as LanguageConfig).phonemeMaps
-  );
+function resolveMorphophonemicGuard(rt: GeneratorRuntime): MorphophonemicGuard | undefined {
+  if (!rt.config.morphology?.morphophonemicPolicy?.preserveClusterLegality) return undefined;
+  if (rt.evaluateMorphophonemicReplacement) return rt.evaluateMorphophonemicReplacement;
+  if (isMorphophonemicGuardRuntime(rt)) return bindMorphophonemicGuard(rt);
+  if (rt.config.syllableStructure && rt.config.invalidClusters && rt.config.phonemeMaps) {
+    return bindMorphophonemicGuard(buildMorphophonemicGuardRuntime(rt.config as LanguageConfig));
+  }
+  throw new Error("Configured morphophonemic legality requires the production guard runtime.");
 }
 
-function resolveMorphophonemicGuard(
-  rt: GeneratorRuntime,
-): MorphophonemicGuard | undefined {
-  const preserve =
-    rt.config.morphology?.morphophonemicPolicy?.preserveClusterLegality;
-  if (!preserve) return undefined;
-  if (rt.evaluateMorphophonemicReplacement) {
-    return rt.evaluateMorphophonemicReplacement;
+function attachZeroSyllableAffix(
+  variant: AffixForm | undefined,
+  affixSyllables: Syllable[],
+  rootSyllables: Syllable[],
+  isPrefix: boolean,
+  resolvePhoneme: (sound: string) => Phoneme,
+): void {
+  if (!variant || variant.syllableCount !== 0) return;
+  const target = isPrefix ? rootSyllables[0].onset : rootSyllables[rootSyllables.length - 1].coda;
+  if (!affixSyllables.length && variant.phonemes.length) {
+    for (const s of variant.phonemes) {
+      if (isPrefix) target.unshift(resolvePhoneme(s));
+      else target.push(resolvePhoneme(s));
+    }
+  } else if (affixSyllables.length) {
+    for (const syl of affixSyllables) {
+      const phones = [...syl.onset, ...syl.nucleus, ...syl.coda];
+      if (isPrefix) target.unshift(...phones);
+      else target.push(...phones);
+    }
+    affixSyllables.length = 0;
   }
-  if (isMorphophonemicGuardRuntime(rt)) {
-    return bindMorphophonemicGuard(rt);
-  }
-  if (isFullLanguageConfig(rt.config)) {
-    return bindMorphophonemicGuard(buildMorphophonemicGuardRuntime(rt.config));
-  }
-  throw new Error(
-    "Configured morphophonemic legality requires the production guard runtime.",
-  );
 }
 
-// ---------------------------------------------------------------------------
-// Main API
-// ---------------------------------------------------------------------------
-
-export function prepareMorphology(
-  rt: GeneratorRuntime,
-  context: WordGenerationContext,
-  plan: NonBareMorphologyPlan,
-): PreparedMorphology;
-export function prepareMorphology(
-  rt: GeneratorRuntime,
-  context: WordGenerationContext,
-  plan: MorphologyPlan,
-): PreparedMorphology | undefined;
-export function prepareMorphology(
-  rt: GeneratorRuntime,
-  context: WordGenerationContext,
-  plan: MorphologyPlan,
-): PreparedMorphology | undefined {
+export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationContext, plan: NonBareMorphologyPlan): PreparedMorphology;
+export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationContext, plan: MorphologyPlan): PreparedMorphology | undefined;
+export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationContext, plan: MorphologyPlan): PreparedMorphology | undefined {
   if (plan.template === "bare") return undefined;
-
   const syllables = context.word.syllables;
-
-  let prefix: ResolvedAffix | undefined;
-  let suffix: ResolvedAffix | undefined;
-
-  // Allomorphs read the root's boundary phone and syllable as the root left
-  // them, before morphophonemic rules and the affixes' stress effects.
-  if (plan.prefix) {
-    const firstPhoneme = getBoundarySegmentRef(syllables, true)?.phoneme;
-    prefix = resolveAllomorph(plan.prefix, firstPhoneme, syllables[0], true);
-  }
-
-  if (plan.suffix) {
-    const lastPhoneme = getBoundarySegmentRef(syllables, false)?.phoneme;
-    suffix = resolveAllomorph(plan.suffix, lastPhoneme, syllables.at(-1), false);
-  }
+  const prefix = plan.prefix ? resolveAllomorph(plan.prefix, getBoundarySegmentRef(syllables, true)?.phoneme, syllables[0], true) : undefined;
+  const suffix = plan.suffix ? resolveAllomorph(plan.suffix, getBoundarySegmentRef(syllables, false)?.phoneme, syllables.at(-1), false) : undefined;
   const prefixVariant = prefix?.resolved;
   const suffixVariant = suffix?.resolved;
+  const phonemeMap = rt.phonemeBySound ?? new Map(rt.config.phonemes.map((p) => [p.sound, p]));
+  const resolvePhoneme = (sound: string): Phoneme => phonemeMap.get(sound) ?? {
+    sound, voiced: true, mannerOfArticulation: "midVowel", placeOfArticulation: "central", startWord: 1, midWord: 1, endWord: 1,
+  };
 
-  const phonemeMap =
-    rt.phonemeBySound ??
-    new Map(rt.config.phonemes.map((phoneme) => [phoneme.sound, phoneme]));
-
-  function resolvePhoneme(sound: string): Phoneme {
-    return (
-      phonemeMap.get(sound) ?? {
-        sound,
-        voiced: true,
-        mannerOfArticulation: "midVowel" as const,
-        placeOfArticulation: "central" as const,
-        startWord: 1,
-        midWord: 1,
-        endWord: 1,
-      }
-    );
-  }
-
-  const rules: PreparedMorphophonemicRule[] = [];
   const guard = resolveMorphophonemicGuard(rt);
-  const evaluations: MorphophonemicEvaluation[] | undefined = guard
-    ? []
-    : undefined;
-  const policyFor = (affixIndex: number): MorphophonemicPolicyContext | undefined =>
-    guard && evaluations
-      ? {
-        evaluate: guard,
-        prefix: prefixVariant,
-        suffix: suffixVariant,
-        affixIndex,
-        evaluations,
-      }
+  const evaluations: MorphophonemicEvaluation[] | undefined = guard ? [] : undefined;
+  const rules: PreparedMorphophonemicRule[] = [];
+  for (const [affix, isPrefix, list] of [
+    [plan.prefix, true, rt.config.morphology?.prefixes],
+    [plan.suffix, false, rt.config.morphology?.suffixes],
+  ] as const) {
+    const active = isPrefix ? prefixVariant : suffixVariant;
+    if (!affix || !active) continue;
+    const policy = guard && evaluations
+      ? { evaluate: guard, prefix: prefixVariant, suffix: suffixVariant, affixIndex: list?.indexOf(affix) ?? -1, evaluations }
       : undefined;
-  if (plan.prefix && prefixVariant) {
-    rules.push(
-      ...prepareMorphophonemicRules(
-        syllables,
-        plan.prefix,
-        true,
-        resolvePhoneme,
-        policyFor(
-          rt.config.morphology?.prefixes.indexOf(plan.prefix) ?? -1,
-        ),
-      ),
-    );
-  }
-  if (plan.suffix && suffixVariant) {
-    rules.push(
-      ...prepareMorphophonemicRules(
-        syllables,
-        plan.suffix,
-        false,
-        resolvePhoneme,
-        policyFor(
-          rt.config.morphology?.suffixes.indexOf(plan.suffix) ?? -1,
-        ),
-      ),
-    );
+    rules.push(...prepareMorphophonemicRules(syllables, affix, isPrefix, resolvePhoneme, policy));
   }
 
-  const prefixWritten = prefixVariant?.written ?? "";
-  const suffixWritten = suffixVariant?.written ?? "";
+  const prefixSyllables = prefixVariant?.syllables?.length ? affixSyllablesToSyllables(prefixVariant.syllables, resolvePhoneme) : [];
+  const suffixSyllables = suffixVariant?.syllables?.length ? affixSyllablesToSyllables(suffixVariant.syllables, resolvePhoneme) : [];
+  attachZeroSyllableAffix(suffixVariant, suffixSyllables, syllables, false, resolvePhoneme);
+  attachZeroSyllableAffix(prefixVariant, prefixSyllables, syllables, true, resolvePhoneme);
 
-  const prefixSyllables = prefixVariant
-    ? prefixVariant.syllables !== undefined &&
-      prefixVariant.syllables.length > 0
-      ? affixSyllablesToSyllables(prefixVariant.syllables, resolvePhoneme)
-      : []
-    : [];
-  const suffixSyllables = suffixVariant
-    ? suffixVariant.syllables !== undefined &&
-      suffixVariant.syllables.length > 0
-      ? affixSyllablesToSyllables(suffixVariant.syllables, resolvePhoneme)
-      : []
-    : [];
-
-  if (
-    suffixVariant &&
-    suffixVariant.syllableCount === 0 &&
-    suffixSyllables.length === 0 &&
-    suffixVariant.phonemes.length > 0
-  ) {
-    const lastSyl = syllables[syllables.length - 1];
-    for (const s of suffixVariant.phonemes) {
-      lastSyl.coda.push(resolvePhoneme(s));
-    }
-  } else if (
-    suffixVariant &&
-    suffixVariant.syllableCount === 0 &&
-    suffixSyllables.length > 0
-  ) {
-    const lastSyl = syllables[syllables.length - 1];
-    for (const ss of suffixSyllables) {
-      lastSyl.coda.push(...ss.onset, ...ss.nucleus, ...ss.coda);
-    }
-    suffixSyllables.length = 0;
+  if (prefixSyllables.length && syllables.length) {
+    realizeBoundaryHiatus(rt, context, prefixSyllables[prefixSyllables.length - 1], syllables[0], "prefix-root", prefixSyllables.length,
+      rt.config.morphology?.boundaryPolicy?.enablePrefixRootFallback ?? true);
+  }
+  if (suffixSyllables.length && syllables.length) {
+    realizeBoundaryHiatus(rt, context, syllables[syllables.length - 1], suffixSyllables[0], "root-suffix", prefixSyllables.length + syllables.length,
+      rt.config.morphology?.boundaryPolicy?.enableRootSuffixFallback ?? true);
   }
 
-  if (
-    prefixVariant &&
-    prefixVariant.syllableCount === 0 &&
-    prefixSyllables.length === 0 &&
-    prefixVariant.phonemes.length > 0
-  ) {
-    const firstSyl = syllables[0];
-    for (const s of prefixVariant.phonemes) {
-      firstSyl.onset.unshift(resolvePhoneme(s));
-    }
-  } else if (
-    prefixVariant &&
-    prefixVariant.syllableCount === 0 &&
-    prefixSyllables.length > 0
-  ) {
-    const firstSyl = syllables[0];
-    for (const ps of prefixSyllables) {
-      firstSyl.onset.unshift(...ps.onset, ...ps.nucleus, ...ps.coda);
-    }
-    prefixSyllables.length = 0;
-  }
-
-  if (prefixSyllables.length > 0 && syllables.length > 0) {
-    realizeBoundaryHiatus(
-      rt,
-      context,
-      prefixSyllables[prefixSyllables.length - 1],
-      syllables[0],
-      "prefix-root",
-      prefixSyllables.length,
-      canApplyPrefixRootFallback(rt),
-    );
-  }
-
-  if (suffixSyllables.length > 0 && syllables.length > 0) {
-    realizeBoundaryHiatus(
-      rt,
-      context,
-      syllables[syllables.length - 1],
-      suffixSyllables[0],
-      "root-suffix",
-      prefixSyllables.length + syllables.length,
-      canApplyRootSuffixFallback(rt),
-    );
-  }
-
-  const prefixIndices: number[] = [];
-  const suffixIndices: number[] = [];
-
-  for (let i = 0; i < prefixSyllables.length; i++) {
-    prefixIndices.push(i);
-  }
-  context.word.syllables = [
-    ...prefixSyllables,
-    ...syllables,
-    ...suffixSyllables,
-  ];
-  for (let i = 0; i < suffixSyllables.length; i++) {
-    suffixIndices.push(prefixSyllables.length + syllables.length + i);
-  }
-
-  if (plan.prefix && prefixIndices.length > 0) {
-    adjustStress(
-      context.word.syllables,
-      plan.prefix.stressEffect,
-      prefixIndices,
-      true,
-    );
-  }
-  if (plan.suffix && suffixIndices.length > 0) {
-    adjustStress(
-      context.word.syllables,
-      plan.suffix.stressEffect,
-      suffixIndices,
-      false,
-    );
-  }
+  const prefixIndices = prefixSyllables.map((_, i) => i);
+  const suffixIndices = suffixSyllables.map((_, i) => prefixSyllables.length + syllables.length + i);
+  context.word.syllables = [...prefixSyllables, ...syllables, ...suffixSyllables];
+  if (plan.prefix && prefixIndices.length) adjustStress(context.word.syllables, plan.prefix.stressEffect, prefixIndices, true);
+  if (plan.suffix && suffixIndices.length) adjustStress(context.word.syllables, plan.suffix.stressEffect, suffixIndices, false);
 
   return {
     plan,
     prefix,
     suffix,
-    prefixWritten,
-    suffixWritten,
+    prefixWritten: prefixVariant?.written ?? "",
+    suffixWritten: suffixVariant?.written ?? "",
     rootSyllableStart: prefixSyllables.length,
     rules,
     ...(evaluations ? { evaluations } : {}),
   };
 }
 
-function withAffixWritten(
-  resolved: ResolvedAffix | undefined,
-  affixWritten: string | undefined,
-): ResolvedAffix | undefined {
-  if (!resolved || affixWritten === undefined) return resolved;
-  return {
-    ...resolved,
-    resolved: { ...resolved.resolved, written: affixWritten },
-  };
+function withAffixWritten(resolved: ResolvedAffix | undefined, affixWritten: string | undefined): ResolvedAffix | undefined {
+  return !resolved || affixWritten === undefined ? resolved : { ...resolved, resolved: { ...resolved.resolved, written: affixWritten } };
 }
 
-/** The root's spelling as the planned affixes attach to it. */
 export interface AttachedRootWritten {
   written: string;
-  /** Affix spellings a boundary transform set (`-es` after consonant + y). */
   prefixOverride?: string;
   suffixOverride?: string;
-  /** Morphophonemic rules that changed the root's sound or spelling. */
   fired: FiredMorphophonemicRule[];
 }
 
-/**
- * Rewrite a written root as the prepared affixes attach to it, in the order
- * `writeMorphology` uses: morphophonemic respellings (`-ity` velar
- * softening), then prefix, then suffix boundary transforms (drop-silent-e).
- * `root` is the lexical root being spelled; its first and final syllables
- * decide phonologically conditioned transforms (consonant doubling).
- */
-export function attachRootWritten(
-  prepared: PreparedMorphology,
-  rootWritten: string,
-  root: readonly Syllable[],
-): AttachedRootWritten {
-  const { plan } = prepared;
+export function attachRootWritten(prepared: PreparedMorphology, rootWritten: string, root: readonly Syllable[]): AttachedRootWritten {
+  const { plan, prefix, suffix } = prepared;
+  const prefixVariant = prefix?.resolved;
+  const suffixVariant = suffix?.resolved;
   let written = rootWritten;
-  const fired: FiredMorphophonemicRule[] = [];
-  for (const { rule, event } of prepared.rules) {
-    const writtenEvent = { ...event };
-    if (rule.writtenMatch && rule.writtenReplace !== undefined) {
-      const rewritten = written.replace(rule.writtenMatch, rule.writtenReplace);
-      if (rewritten !== written) {
-        writtenEvent.writtenBefore = written;
-        writtenEvent.writtenAfter = rewritten;
-        written = rewritten;
-      }
-    }
-    if (
-      writtenEvent.soundBefore !== undefined ||
-      writtenEvent.writtenBefore !== undefined
-    )
-      fired.push(writtenEvent);
-  }
   let prefixOverride: string | undefined;
   let suffixOverride: string | undefined;
+  const fired: FiredMorphophonemicRule[] = [];
+  for (const { rule, event } of prepared.rules) {
+    const { writtenMatch, writtenReplace } = rule;
+    const before = written;
+    if (writtenMatch && writtenReplace !== undefined) {
+      written = fromStart(writtenMatch, re => before.replace(re, writtenReplace));
+    }
+    if (written !== before) {
+      fired.push({ ...event, writtenBefore: before, writtenAfter: written });
+    } else if (event.soundAfter !== undefined) {
+      fired.push({ ...event });
+    }
+  }
   if (plan.prefix?.boundaryTransforms) {
-    const applied = applyBoundaryTransformsDetailed(
-      written,
-      plan.prefix.boundaryTransforms,
-      root[0],
-      prepared.prefixWritten,
-    );
-    written = applied.written;
-    prefixOverride = applied.affixWritten;
+    const transformed = applyBoundaryTransformsDetailed(written, plan.prefix.boundaryTransforms, root[0], prefixVariant?.written);
+    written = transformed.written;
+    prefixOverride = transformed.affixWritten;
   }
   if (plan.suffix?.boundaryTransforms) {
-    const applied = applyBoundaryTransformsDetailed(
-      written,
-      plan.suffix.boundaryTransforms,
-      root[root.length - 1],
-      prepared.suffixWritten,
-    );
-    written = applied.written;
-    suffixOverride = applied.affixWritten;
+    const transformed = applyBoundaryTransformsDetailed(written, plan.suffix.boundaryTransforms, root.at(-1), suffixVariant?.written);
+    written = transformed.written;
+    suffixOverride = transformed.affixWritten;
   }
   return { written, prefixOverride, suffixOverride, fired };
 }
 
-/**
- * Flattened onset-nucleus-coda indices of the root phones whose sound a
- * prepared morphophonemic rule replaced (the /k/ that `-ity` makes /s/).
- * `root` is the lexical root the writer spells, with the same shape.
- */
-export function resoundedRootPhones(
-  prepared: PreparedMorphology,
-  root: readonly Syllable[],
-): Set<number> {
-  const indices = new Set<number>();
-  for (const { resounded } of prepared.rules) {
-    if (!resounded) continue;
-    let index = 0;
-    for (let i = 0; i < resounded.syllableIndex; i++)
-      index += root[i].onset.length + root[i].nucleus.length + root[i].coda.length;
-    const syllable = root[resounded.syllableIndex];
-    if (resounded.segment !== "onset") index += syllable.onset.length;
-    if (resounded.segment === "coda") index += syllable.nucleus.length;
-    indices.add(index + resounded.index);
-  }
-  return indices;
-}
-
-/**
- * Apply the written halves of the already-resolved morphological rules once.
- * `root` is the lexical root the written root spells (see {@link attachRootWritten}).
- */
-export function writeMorphology(
-  context: WordGenerationContext,
-  prepared: PreparedMorphology,
-  root: readonly Syllable[],
-): MorphologyResult {
+export function writeMorphology(context: WordGenerationContext, prepared: PreparedMorphology, root: readonly Syllable[]): MorphologyResult {
   const { prefix, suffix } = prepared;
-  let prefixWritten = prepared.prefixWritten;
-  let suffixWritten = prepared.suffixWritten;
-  const {
-    written: rootWritten,
-    prefixOverride,
-    suffixOverride,
-    fired,
-  } = attachRootWritten(prepared, context.word.written.clean, root);
-  if (prefixOverride !== undefined) prefixWritten = prefixOverride;
-  if (suffixOverride !== undefined) suffixWritten = suffixOverride;
+  const { written: rootWritten, prefixOverride, suffixOverride, fired } = attachRootWritten(prepared, context.word.written.clean, root);
+  const prefixWritten = prefixOverride ?? prepared.prefixWritten;
+  const suffixWritten = suffixOverride ?? prepared.suffixWritten;
   const resolvedPrefix = withAffixWritten(prefix, prefixOverride);
   const resolvedSuffix = withAffixWritten(suffix, suffixOverride);
-  if (context.trace?.morphologyTrace && fired.length > 0)
-    context.trace.morphologyTrace.alternations = fired;
+  if (context.trace?.morphologyTrace && fired.length > 0) context.trace.morphologyTrace.alternations = fired;
   context.word.written.clean = prefixWritten + rootWritten + suffixWritten;
-
   const parts: MorphologyWrittenPart[] = [];
   if (resolvedPrefix) parts.push({ role: "prefix", text: prefixWritten });
   parts.push({ role: "root", text: rootWritten });
   if (resolvedSuffix) parts.push({ role: "suffix", text: suffixWritten });
-  context.word.written.hyphenated = parts
-    .filter((part) => part.role === "root" || part.text)
-    .map((part) => part.text)
-    .join("-");
+  context.word.written.hyphenated = parts.filter((part) => part.role === "root" || part.text).map((part) => part.text).join("-");
   if (context.trace?.morphologyTrace) {
     context.trace.morphologyTrace.realization = {
       prefix: resolvedPrefix,
@@ -1008,15 +550,8 @@ export function writeMorphology(
   return { prefix: resolvedPrefix, suffix: resolvedSuffix, parts };
 }
 
-/** Attach morphology to an already-spelled lexical root; surface realization is separate. */
-export function applyMorphology(
-  rt: GeneratorRuntime,
-  context: WordGenerationContext,
-  plan: MorphologyPlan,
-): MorphologyResult {
+export function applyMorphology(rt: GeneratorRuntime, context: WordGenerationContext, plan: MorphologyPlan): MorphologyResult {
   const root = cloneSyllables(context.word.syllables);
   const prepared = prepareMorphology(rt, context, plan);
-  if (!prepared)
-    return { parts: [{ role: "root", text: context.word.written.clean }] };
-  return writeMorphology(context, prepared, root);
+  return prepared ? writeMorphology(context, prepared, root) : { parts: [{ role: "root", text: context.word.written.clean }] };
 }

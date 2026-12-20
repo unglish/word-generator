@@ -147,8 +147,7 @@ index to a particular word.
   every word takes exactly two.
 - **Exact output lives in one place.** `src/core/golden-output.test.ts` checks
   the first 40 words (spelling, hyphenation and pronunciation) of
-  seeded streams with and without morphology for each shipped engine. The legacy fixture is
-  `src/core/golden-output.json`, and the fitted fixture is
+  seeded streams with and without morphology using the fixture
   `src/core/golden-output.joint-rime-onset.json`. Each case also records every
   stage’s draw count on the first root attempt.
   When a change is meant to alter output or how a stage draws, run

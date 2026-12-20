@@ -67,26 +67,24 @@ git show archive/evidence-pre-cleanup:evaluation/quality/probes/nucleus-edges.ts
 
 ## Medial root codas
 
-`medialCodaMultiplier` scales the sampling weight of a phoneme in a non-final
-root coda. It composes with the legacy `midWord` and cluster weights. The
-multiplier must be positive and finite and defaults to 1.
-
-English downweights /z/ in this position using the syllabified, audited
-CMU root reference (#496). When /z/ in a root coda meets an onset beginning with
-/p/, /t/, or /k/, the cluster repair drops /z/ before spelling. The rule applies
-inside the root, before affix assembly.
+The former weighted sampler used `medialCodaMultiplier` for non-final root
+codas. The fitted engine draws codas from its rime tables. To adjust a
+specific medial join, see the [coda drop rules](#medial-coda-drops).
 
 ## Root syllable joins
 
-`clusterWeights.boundary` scales the first phoneme sampled for an onset
-according to the last sound of the preceding root coda. The outer key is the
-coda sound and the inner key is the onset sound. Multipliers must be positive
-and finite. Unlisted pairs use a multiplier of 1. Cluster constraints still
-apply to the sampled sounds.
+Use `clusterConstraint.banned` for individual coda–onset pairs or
+`clusterConstraint.rules` for classes of sounds. A rule can compare the
+two consonants' place of articulation (`relation.place`) and voicing
+(`relation.voiced`). Each field accepts `"same"` or `"different"`. Omit
+the field to leave that feature unrestricted. A rule's `except` pairs
+apply only to that rule. An explicit ban or a ban from another rule still
+applies.
 
-English uses these weights to make several nasal–stop and stop–stop pairs
-rarer and favor /ŋ/ before /k/ and /g/ within roots (#499, #540). The weights
-operate during root generation. Affixes are assembled later.
+Use `bannedWordFinalCodas` separately for root-final coda sequences.
+`validateConfig` rejects `clusterWeights`, including the old `boundary`
+multipliers. See [migrating cluster bans](../README.md#migrating-cluster-bans)
+for single-sound onsets and the change to final coda bans.
 
 ### Medial coda drops
 

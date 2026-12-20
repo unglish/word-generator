@@ -1,36 +1,23 @@
-/**
- * The writer seam (#604 W1): second writers, registered only here, run end to
- * end through the public generator with no change to core code. The one-letter
- * stub shows the plumbing with a spelling no later stage edits. The plain stub
- * writes real letters.
- */
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../../index.js";
 import type { Syllable } from "../../types.js";
 import { BaseSpelling, type SpellingPhone } from "../base-spelling.js";
 import { findExample } from "../../test-support/find-example.js";
-import { DEFAULT_WRITER_ID, listWriters, registerWriter } from "./registry.js";
+import { listWriters, registerWriter } from "./registry.js";
 
 const STUB_WRITER_ID = "stub-one-letter";
-const PLAIN_WRITER_ID = "stub-plain";
 const MISMATCH_WRITER_ID = "stub-mismatch";
 const SEGMENTS = ["onset", "nucleus", "coda"] as const;
 
-/** One fixed letter per phone. */
 function stubLetter(segment: SpellingPhone["segment"]): string {
   return segment === "nucleus" ? "o" : "x";
 }
 
-/** The stub's spelling of each syllable. */
 function stubParts(syllables: readonly Syllable[]): string[] {
   return syllables.map((syllable) =>
     SEGMENTS.map((segment) => stubLetter(segment).repeat(syllable[segment].length)).join(""));
 }
 
-/**
- * Phones in the order the pipeline's later stages expect: syllable by
- * syllable, onset then nucleus then coda, with ids equal to their position.
- */
 function spellingPhones(syllables: readonly Syllable[]): SpellingPhone[] {
   const phones: SpellingPhone[] = [];
   syllables.forEach((syllable, syllableIndex) => {
@@ -45,10 +32,6 @@ function spellingPhones(syllables: readonly Syllable[]): SpellingPhone[] {
   return phones;
 }
 
-/**
- * A writer that spells each phone with `formOf`. `letters` may change the
- * letters it returns, to break the seam's contract.
- */
 function registerStub(
   id: string,
   formOf: (phone: SpellingPhone) => string,
@@ -73,35 +56,16 @@ function registerStub(
   });
 }
 
-/** Each sound's most frequent English spelling. */
-const plainForms = new Map<string, { form: string; frequency: number }>();
-for (const { phoneme, form, frequency } of englishConfig.graphemes) {
-  if (form && (plainForms.get(phoneme)?.frequency ?? -1) < frequency) plainForms.set(phoneme, { form, frequency });
-}
-
 registerStub(STUB_WRITER_ID, (phone) => stubLetter(phone.segment));
-registerStub(PLAIN_WRITER_ID, (phone) => {
-  const plain = plainForms.get(phone.soundAtSpelling);
-  if (!plain) throw new Error(`No English spelling for /${phone.soundAtSpelling}/`);
-  return plain.form;
-});
-
 registerStub(MISMATCH_WRITER_ID, (phone) => stubLetter(phone.segment), (clean) => clean.toUpperCase());
 
 const stub = createGenerator({ ...englishConfig, writer: STUB_WRITER_ID });
-const plain = createGenerator({ ...englishConfig, writer: PLAIN_WRITER_ID });
 const mismatch = createGenerator({ ...englishConfig, writer: MISMATCH_WRITER_ID });
 
-describe("writer seam (#604 W1)", () => {
-  it("spells English, and a config that names no writer, with the pair trigram", () => {
+describe("writer seam", () => {
+  it("spells English with the pair trigram writer", () => {
     expect(englishConfig.writer).toBe("fitted-pair-trigram");
-    expect(generateWord({ seed: 604_001, trace: true }).trace?.writer).toBe("fitted-pair-trigram");
-    expect(DEFAULT_WRITER_ID).toBe("fitted-pair-trigram");
-    const config = { ...englishConfig };
-    delete config.writer;
-    const omitted = createGenerator(config).generateWord({ seed: 604_001, trace: true });
-    expect(omitted.trace?.writer).toBe("fitted-pair-trigram");
-    expect(omitted).toEqual(createGenerator(englishConfig).generateWord({ seed: 604_001, trace: true }));
+    expect(generateWord({ seed: 604_401, trace: true }).trace?.writer).toBe("fitted-pair-trigram");
   });
 
   it("rejects an unknown writer and lists the registered ones", () => {
@@ -141,14 +105,5 @@ describe("writer seam (#604 W1)", () => {
     expect(parts.find((part) => part.role === "root")?.text).toBe(stubParts(word.lexical!.root).join(""));
     expect(word.written.clean).toBe(parts.map((part) => part.text).join(""));
     expect(stub.generateWord({ ...options, trace: false }).written).toEqual(word.written);
-  });
-
-  it("keeps the plain stub's traced, untraced and base spellings in step", () => {
-    for (let seed = 0; seed < 300; seed++) {
-      const traced = plain.generateWord({ seed, trace: true });
-      expect(plain.generateWord({ seed }).written, `seed ${seed}`).toEqual(traced.written);
-      const bare = plain.generateWord({ seed, trace: true, morphology: false });
-      expect(bare.trace?.baseSpelling?.surface, `bare seed ${seed}`).toBe(bare.written.clean);
-    }
   });
 });

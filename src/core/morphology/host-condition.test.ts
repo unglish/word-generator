@@ -4,7 +4,6 @@ import type { Affix } from "../../config/language.js";
 import type { Word } from "../../types.js";
 import { findExample } from "../../test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../../test-support/expect-same-draws.js";
-import { verifyBaseSpellingEvidence } from "../spelling-evidence.js";
 import type { SyllableSnapshot } from "../trace.js";
 
 // English Latinate vowel-initial suffixes take a closed root syllable or a
@@ -101,7 +100,6 @@ describe("affix hostCondition (#462)", () => {
     expect(redraw.selected).toBe(morphologyTrace.suffix);
     expect(morphologyTrace.realization!.suffix!.planned.written).toBe(redraw.selected);
     expect(isOpenNonRhotic(hostFinal.coda.length, hostFinal.nucleus)).toBe(true);
-    verifyBaseSpellingEvidence(word.trace!.baseSpelling!);
     expectSameWordsAndDraws(
       () => generateWord(options),
       () => generateWord({ ...options, trace: false }),
@@ -127,7 +125,6 @@ describe("affix hostCondition (#462)", () => {
     }));
     expect(word.lexical!.root.at(-1)!.nucleus.map(({ sound }) => sound)).not.toEqual(["ə"]);
     expect(word.written.clean).not.toMatch(/aed$/);
-    verifyBaseSpellingEvidence(word.trace!.baseSpelling!);
     expectSameWordsAndDraws(() => generator.generateWord(options), () => generator.generateWord({ ...options, trace: false }), `seed ${options.seed}`);
   });
 
@@ -180,27 +177,6 @@ describe("affix hostCondition (#462)", () => {
       .filter((candidate) => candidate.trace!.morphology!.prefix === "un" && hostRoot(candidate)[0].stress !== undefined)
       .map((candidate) => candidate.written.clean);
     expect(stressedUn).toEqual([]);
-  });
-
-  it("applies on the legacy-weighted root engine", { timeout: 120_000 }, () => {
-    const generator = createGenerator({ ...englishConfig, rootEngine: "legacy-weighted" });
-    const violations = Array.from({ length: 5_000 }, (_, index) => generator.generateWord({ seed: 462_500_000 + index, trace: true }))
-      .filter((word) => {
-        if (!hasSuffix(word) || !LATINATE.has(suffixOf(word))) return false;
-        const host = hostRoot(word).at(-1)!;
-        return isOpenNonRhotic(host.coda.length, host.nucleus);
-      })
-      .map((word) => `${word.written.clean} (-${suffixOf(word)})`);
-    expect(violations).toEqual([]);
-
-    const { word } = findExample(
-      (candidate) => candidate.trace?.morphology?.hostRedraws?.[0]?.outcome === "redrawn",
-      { generator, property: "a Latinate suffix redrawn on legacy-weighted", limit: 2_000, firstSeed: 462_500_000 },
-    );
-    const [redraw] = word.trace!.morphology!.hostRedraws!;
-    expect(LATINATE.has(redraw.planned)).toBe(true);
-    expect(word.trace!.morphology!.suffix).toBe(redraw.selected);
-    verifyBaseSpellingEvidence(word.trace!.baseSpelling!);
   });
 
   describe("identity with the conditions removed", () => {

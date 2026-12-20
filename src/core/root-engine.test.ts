@@ -22,17 +22,23 @@ describe("root engine swap (S2)", () => {
     expect(batch.map(item => item.trace?.engine)).toEqual(Array(3).fill("joint-rime-onset"));
   });
 
-  it("uses the legacy engine for a language config that omits an engine", () => {
+  it("uses joint-rime-onset for a language config that omits an engine", () => {
     expect(listRootEngines()).toContain(DEFAULT_ROOT_ENGINE_ID);
     const config = { ...englishConfig };
     delete config.rootEngine;
     const word = createGenerator(config).generateWord({ seed: 555_001, trace: true });
-    expect(word.trace?.engine).toBe("legacy-weighted");
+    expect(word.trace?.engine).toBe("joint-rime-onset");
   });
 
-  it.each(["independent", "vowel-neighbor", "joint-rime"])("points callers of %s to the archive", id => {
+  it.each(["independent", "vowel-neighbor", "joint-rime"])("points callers of %s to the replay archive", id => {
     expect(() => createGenerator({ ...englishConfig, rootEngine: id })).toThrow(
-      /Unknown root engine .*archive\/issue-555-engine-bakeoff/,
+      new RegExp(`Unknown root engine "${id}"\\. Registered: .*joint-rime-onset.*archive/issue-555-engine-bakeoff`),
+    );
+  });
+
+  it("lists registered engines without suggesting the archive for a typo", () => {
+    expect(() => createGenerator({ ...englishConfig, rootEngine: "typo" })).toThrow(
+      new Error(`Unknown root engine "typo". Registered: ${listRootEngines().join(", ")}.`),
     );
   });
 

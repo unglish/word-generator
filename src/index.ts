@@ -1,157 +1,116 @@
 import { generateWord } from "./core/generate.js";
 import * as phonemes from "./elements/phonemes.js";
-import * as graphemes from "./elements/graphemes/index.js";
 import * as random from "./utils/random.js";
 
 export { createGenerator, generateWord, generateWords } from "./core/generate.js";
 export type { WordGenerator } from "./core/generate.js";
 export type { FittedInflections } from "./core/morphology/inflections.js";
-export type { AffixForm, AllomorphBoundaryPhoneme, ResolvedAffix, MorphologyWrittenPart, MorphologyRealizationTrace } from "./core/morphology/realization.js";
-export type { NucleusWordPositionWeights } from "./types.js";
-export type { InterludePlan } from "./core/root-engine.js";
-export type { LexicalForm } from "./types.js";
+export type {
+  AffixForm,
+  AllomorphBoundaryPhoneme,
+  MorphologyRealizationTrace,
+  MorphologyWrittenPart,
+  ResolvedAffix,
+} from "./core/morphology/realization.js";
+export type { LexicalForm, NucleusWordPositionWeights } from "./types.js";
 export {
   DEFAULT_ROOT_REPAIRS,
-  resolveStressRules,
   resolveAspirationRules,
   validateConfig,
 } from "./config/language.js";
 export type {
-  LanguageConfig,
-  RootRepairId,
-  DoublingConfig,
-  DoublingRealization,
-  MedialClosureSpelling,
-  MedialOnsetDoubling,
-  BySyllablePosition,
-  SonorityHierarchy,
-  SyllableStructureRules,
-  StressRules,
-  FittedStressRules,
   AspirationRules,
-  PronunciationConfig,
+  BySyllablePosition,
+  FinalNucleusAlternation,
+  FittedStressRules,
   GenerationWeights,
-  RootRepetitionPolicy,
+  HardLetterRespelling,
+  LanguageConfig,
+  LetterContextRespelling,
   MedialCodaDrop,
   MedialOnsetAlternation,
-  UnstressedRootNuclei,
-  StressedRootOpening,
-  UnstressedNucleusAlternation,
-  FinalNucleusAlternation,
   OpenFinalNucleusReplacement,
   PhonemeLengthWeights,
   PhonemeToSyllableWeights,
-  HardLetterRespelling,
-  LetterContextRespelling,
+  PronunciationConfig,
+  RootRepairId,
+  RootRepetitionPolicy,
+  SonorityHierarchy,
+  StressedRootOpening,
+  SyllableStructureRules,
+  UnstressedNucleusAlternation,
+  UnstressedRootNuclei,
 } from "./config/language.js";
 export { validateJunction } from "./core/junction.js";
 export type { SspViolation } from "./core/junction.js";
-export type { OTStressConfig, OTConstraint, ConstraintWeight } from "./core/ot-stress.js";
-export type { NuclearQuantity, SyllableWeightPolicy, SyllableWeightAnalysis, NuclearQuantityObservation, StressWeightTrace } from "./core/syllable-weight.js";
-export { analyzeSyllableWeight, analyzeWordWeight } from "./core/syllable-weight.js";
 export { englishConfig } from "./config/english.js";
-export { createSeededRng, createDefaultRng } from "./utils/random.js";
+export { createDefaultRng, createSeededRng } from "./utils/random.js";
 export type { RNG } from "./utils/random.js";
 export type {
-  WordTrace,
-  SelectionTrace,
   AttemptLengths,
-  PrunedAttemptLengths,
-  StageSnapshot,
-  SyllableSnapshot,
+  FittedStressTrace,
   GraphemeTrace,
-  GraphemeRespelling,
-  GraphemeLetterRespelling,
-  DoublingTrace,
-  RepairTrace,
-  NucleusReplacementTrace,
-  MorphologyTrace,
-  InflectionTrace,
   HostRedrawTrace,
+  InflectionTrace,
   MorphHiatusDecisionTrace,
-  StructuralTrace,
-  TraceLink,
-  OrthographyCharOwner,
-  OrthographyUnitTrace,
-  OrthographyTrace,
-  OrthographySource,
+  MorphologyTrace,
+  NucleusReplacementTrace,
+  PrunedAttemptLengths,
   RandomStreamTrace,
-  DerivedBoundaries,
+  RepairTrace,
+  SelectionTrace,
+  StageSnapshot,
+  StructuralTrace,
+  SyllableSnapshot,
+  WordTrace,
 } from "./core/trace.js";
 export { TraceCollector } from "./core/trace.js";
+export type {
+  BaseSpellingTrace,
+  SpellingCell,
+  SpellingCellOrigin,
+  SpellingEdit,
+  SpellingPhone,
+  SpellingUnit,
+} from "./core/base-spelling.js";
+export {
+  LEGACY_ENGLISH_IDENTITIES,
+  observeCmuToken,
+  observeWordIdentity,
+  PHONEME_IDENTITY_CONTRACT,
+  projectIdentityStress,
+  projectLegacyArpabet,
+} from "./phonology/identity.js";
+export type {
+  CmuTokenObservation,
+  CoarseProjectionItem,
+  IdentityEntry,
+  IdentityObservationOptions,
+  ObservedPhoneInput,
+  ObservedWordInput,
+  Recorded,
+  SegmentObservation,
+  StressObservation,
+  WordIdentityObservation,
+} from "./phonology/identity.js";
+export {
+  narrowIpaProfile,
+  phonesFromWord,
+  toNarrowIpa,
+  toNarrowPhones,
+  toNarrowPronunciation,
+} from "./phonology/narrow-ipa.js";
+export type {
+  NarrowIpaOptions,
+  NarrowIpaProfile,
+  NarrowIpaProfileId,
+  NarrowPhoneIn,
+  NarrowPhoneOut,
+  NarrowIpaRemap,
+} from "./phonology/narrow-ipa.js";
 
-/**
- * The word-generator public API.
- *
- * For custom language configs, use the named export {@link createGenerator}:
- * ```ts
- * import { createGenerator, englishConfig } from "word-generator";
- * const gen = createGenerator(englishConfig);
- * const word = gen.generateWord();
- * ```
- *
- * @example
- * ```ts
- * import wordGenerator from "word-generator";
- *
- * // Generate a random word
- * const word = wordGenerator.generateWord();
- * console.log(word.written.clean); // e.g. "brintle"
- *
- * // Generate a deterministic word with a seed
- * const seeded = wordGenerator.generateWord({ seed: 42 });
- *
- * // Inspect available phonemes
- * console.log(wordGenerator.phonemes.phonemes.length);
- * ```
- */
 export default {
-  /**
-   * Generate a single random word using the default English config.
-   *
-   * @example
-   * ```ts
-   * const word = wordGenerator.generateWord();
-   * console.log(word.written.clean);
-   * ```
-   */
   generateWord,
-
-  /**
-   * Random-number utilities used internally by the generator.
-   */
   random,
-
-  /**
-   * The phoneme inventory and related lookup tables (onset/coda/nucleus maps,
-   * sonority levels, invalid cluster patterns, etc.).
-   */
   phonemes,
-
-  /**
-   * The grapheme inventory — spelling representations for each phoneme,
-   * with positional frequency data.
-   */
-  graphemes,
 };
-
-export type { BaseSpellingTrace, SpellingPhone, SpellingUnit, SpellingCell, SpellingCellOrigin, SpellingEdit } from "./core/base-spelling.js";
-
-export {
-  PHONEME_IDENTITY_CONTRACT, LEGACY_ENGLISH_IDENTITIES, observeWordIdentity,
-  projectLegacyArpabet, projectIdentityStress, observeCmuToken,
-} from "./phonology/identity.js";
-export type {
-  IdentityEntry, ObservedPhoneInput, ObservedWordInput, IdentityObservationOptions,
-  Recorded, StressObservation, SegmentObservation, WordIdentityObservation,
-  CoarseProjectionItem, CmuTokenObservation,
-} from "./phonology/identity.js";
-export {
-  narrowIpaProfile, phonesFromWord, toNarrowIpa, toNarrowPhones, toNarrowPronunciation,
-} from "./phonology/narrow-ipa.js";
-export type {
-  NarrowIpaProfileId, NarrowIpaOptions, NarrowPhoneIn, NarrowPhoneOut,
-  NarrowIpaRemap, NarrowIpaProfile,
-} from "./phonology/narrow-ipa.js";
-export type { GraphemeReading } from "./types.js";
-export type { SpellingBudgetOutcome, SpellingBudgetMeasurement, SpellingBudgetValues, SpellingBudgetRefusal, SpellingCoverageCertificate, SpellingChoiceLicense, SpellingUnitReplacement } from "./core/spelling-coverage-types.js";

@@ -9,7 +9,6 @@ export {
   attachRootWritten,
   matchesAffixHost,
   prepareMorphology,
-  resoundedRootPhones,
   writeMorphology,
 } from "./attach.js";
 export type { PreparedMorphology } from "./attach.js";

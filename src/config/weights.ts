@@ -91,13 +91,6 @@ export const CODA_LENGTH_POLYSYLLABIC_NONZERO: [number, number][] = [
 ];
 
 // ---------------------------------------------------------------------------
-// Final 's' suffix probability
-// ---------------------------------------------------------------------------
-
-/** Chance (out of 100) to append a final 's' phoneme at end of word. */
-export const FINAL_S_CHANCE = 8;
-
-// ---------------------------------------------------------------------------
 // Syllable boundary adjustment
 // ---------------------------------------------------------------------------
 
@@ -105,35 +98,6 @@ export const FINAL_S_CHANCE = 8;
 export const EQUAL_SONORITY_DROP_CHANCE = 90;
 /** Chance (out of 100) to drop a coda phoneme when coda sonority rises toward a consonant onset. */
 export const RISING_CODA_BOUNDARY_DROP_CHANCE = 25;
-
-// ---------------------------------------------------------------------------
-// Nasal + homorganic stop extension
-// ---------------------------------------------------------------------------
-
-/**
- * Chance (out of 100) that a word-final singleton nasal coda is extended
- * with its voiced homorganic stop (n → nd, m → mb, ŋ → ŋg).
- */
-export const NASAL_STOP_EXTENSION_CHANCE = 18;
-
-// ---------------------------------------------------------------------------
-// Onset / coda presence probabilities
-// ---------------------------------------------------------------------------
-
-/** Chance (out of 100) that the first syllable has an onset. CMU: ~96% of monosyllables have onsets. */
-export const HAS_ONSET_START_OF_WORD = 95;
-
-/** Chance (out of 100) that a non-initial syllable has an onset when the previous syllable has a coda. CMU: ~93%. */
-export const HAS_ONSET_AFTER_CODA = 90;
-
-/** Chance (out of 100) that a monosyllabic word has a coda. CMU: ~94%. */
-export const HAS_CODA_MONOSYLLABIC = 94;
-
-/** Chance (out of 100) that the final syllable of a polysyllabic word has a coda. CMU: ~93% for 2-syl. */
-export const HAS_CODA_END_OF_WORD = 90;
-
-/** Chance (out of 100) that a non-final syllable of a polysyllabic word has a coda. CMU: ~60% for 2-syl mid. */
-export const HAS_CODA_MID_WORD = 55;
 
 // ---------------------------------------------------------------------------
 // Top-down phoneme-length targets
@@ -151,19 +115,3 @@ export const PHONEME_LENGTH_WEIGHTS_LEXICON: [number, number][] =
     Number(phones),
     syllables.reduce((total, [, weight]) => total + weight, 0),
   ]);
-
-// ---------------------------------------------------------------------------
-// Letter-length targets per syllable count
-// ---------------------------------------------------------------------------
-
-/**
- * Target letter-length ranges per syllable count: [min, peak_min, peak_max, max].
- * Used for rejection sampling to shape word-length distribution.
- */
-export const LETTER_LENGTH_TARGETS: Record<number, [number, number, number, number]> = {
-  1: [1, 4, 6, 8],
-  2: [3, 6, 8, 10],
-  3: [5, 7, 10, 13],
-  4: [7, 8, 12, 15],
-  5: [9, 10, 13, 16],
-};

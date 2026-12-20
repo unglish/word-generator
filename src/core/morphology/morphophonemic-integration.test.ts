@@ -82,7 +82,45 @@ const softening: MorphophonemicRule = {
   writtenReplace: "s",
 };
 
+function withRewrite(writtenMatch: RegExp, writtenReplace: string) {
+  const ly = englishConfig.morphology!.suffixes.find((suffix) => suffix.written === "ly")!;
+  return createGenerator({
+    ...englishConfig,
+    morphology: {
+      enabled: true,
+      prefixes: [],
+      suffixes: [{ ...ly, frequency: 1, morphophonemicRules: [{ name: "rewrite", writtenMatch, writtenReplace }] }],
+      templateWeights: { bare: 0, prefixed: 0, suffixed: 1, both: 0 },
+    },
+  });
+}
+
 describe("atomic morphophonemic legality", () => {
+  it("applies a sticky rewrite once without changing the next seeded call", () => {
+    const generator = withRewrite(/^./y, "z");
+    const options = { seed: 0, syllableCount: 1 };
+    const word = generator.generateWord({ ...options, trace: true });
+    expect(word.written.clean).toBe("zagely");
+    expect(word.trace!.morphology!.alternations).toEqual([{
+      rule: "rewrite", affix: "ly", boundary: "root-suffix", writtenBefore: "mage", writtenAfter: "zage",
+    }]);
+    expect(generator.generateWord(options).written).toEqual(word.written);
+  });
+
+  it("omits a matching rewrite that leaves the spelling unchanged", () => {
+    const word = withRewrite(/[csz]$/, "s").generateWord({ seed: 36, syllableCount: 1, trace: true });
+    expect(word.written.clean).toBe("dassly");
+    expect(word.trace!.morphology!.alternations ?? []).toEqual([]);
+  });
+
+  it("retains a sound change when its spelling rewrite is a no-op", () => {
+    const { context, prepared, root } = fixture(["k"], [{ ...softening, writtenReplace: "k" }]);
+    writeMorphology(context, prepared, root);
+    expect(context.trace!.morphologyTrace!.alternations).toEqual([{
+      rule: "soften", affix: "x", boundary: "root-suffix", soundBefore: "k", soundAfter: "s",
+    }]);
+  });
+
   it("rejects a malformed policy at public generator construction", () => {
     const config = structuredClone(englishConfig);
     config.morphology!.morphophonemicPolicy = {

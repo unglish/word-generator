@@ -157,7 +157,7 @@ Do not conclude a cause from surface strings alone.
 
 - `stages`: Where in the pipeline did the syllable structure shift?
 - `graphemeSelections`: Did grapheme weighting/conditioning create the written trigram?
-- `structural`: Was it introduced by `finalS`, `nasalStopExtension`, boundary events, etc.?
+- Check `structural` for [boundary drops](./docs/coda-extensions.md) and `onsetNeighborRedraw` when adjacent syllables change.
 - `repairs`: Did a repair rule create or preserve the pattern?
 - `morphology`: Is the pattern affix-driven vs base-form generation?
 
@@ -170,7 +170,6 @@ Do not conclude a cause from surface strings alone.
 **Output:** Saved to `memory/{pattern}-diagnostic.md`
 
 ### Improvement opportunities
-- **Standardized diagnostic script**: Create a reusable `scripts/diagnose.ts <pattern>` that automates steps 1-4
 - **CMU validation step**: Automatically check if the pattern exists in CMU dictionary and list real English examples before recommending elimination
 - **Pipeline stage tagging**: Tag each instance with which pipeline stage created it (phoneme selection → cluster validation → repair → grapheme → spelling) to pinpoint where intervention should happen
 - **Prevention over repair**: Always prefer preventing invalid patterns during generation over repairing them after. The `bannedNucleusCodaCombinations` pattern is the right model.
@@ -183,7 +182,7 @@ Do not conclude a cause from surface strings alone.
 1. **Config correction** — Remove invalid entries (e.g., `["m","f"]` from attestedCodas)
 2. **Phonotactic constraint** — Prevent at generation time (e.g., `bannedNucleusCodaCombinations`)
 3. **Grapheme constraint** — Constrain spelling rules (e.g., `rightContext`/`notRightContext`)
-4. **Weight adjustment** — Tune frequencies (e.g., `clusterWeights`)
+4. **Weight adjustment** — Tune frequencies (e.g., `phonemeLengthWeights`)
 5. **Repair rule** — Fix after generation (last resort)
 6. **Spelling rule** — Post-hoc orthographic fix (absolute last resort)
 
@@ -301,7 +300,6 @@ A typical tuning session:
 | `scripts/phoneme-length-dist.ts` | Manual acceptance check for top-down phoneme-length targeting |
 | `scripts/build-cmu-phoneme-baseline.mjs` | Create a new versioned phone reference from explicit pinned source/policy/units; see [builder contract](docs/cmu-phoneme-builder.md) |
 | `scripts/analyze-cmu-trigrams.mjs` | Trigram monitoring report (non-blocking for phoneme-first cycle) |
-| `scripts/diagnose.ts` | Pattern-specific diagnosis with WordTrace sampling |
 | `scripts/sync-demo-cmu-baselines.mjs` | Sync/check `demo/cmuBaselines.js` against `memory` baselines |
 | `src/core/phoneme-quality.test.ts` | Phoneme guardrail test gates |
 
@@ -345,9 +343,7 @@ npm run calibrate:phonemes -- --stage fullCmu --generator-root /path/to/baseline
 npm run calibrate:phonemes -- --stage fullCmu --root-engine joint-rime-onset
 ```
 
-The ordinary phoneme and spelling gates exercise the fitted English engine. To check
-the retained `legacy-weighted` engine against its original limits, run
-`LEGACY_QUALITY=1 npm test -- src/core/phoneme-quality.test.ts src/core/ngram-quality.test.ts`.
+The ordinary phoneme and spelling gates exercise the fitted English engine (`joint-rime-onset`).
 
 The script runs the selected gate’s exact measurement (sample size,
 stage-specific morphology and reference, shared normalization and
@@ -384,7 +380,7 @@ SD is uniquely warranted or that false failures are rare. A stronger reliability
 claim would require a defined acceptable failure rate and substantially more
 independent validation. Metric-specific spread replaces the old flat ×1.10 margin.
 
-The [2026-11 recalibration](evaluation/diagnostics/phoneme-threshold-calibration-2026-11/)
+The [2026-11 recalibration](https://github.com/unglish/word-generator/tree/9aec729ecb7a31f964a2287e3c6bc957132a1f9e/evaluation/diagnostics/phoneme-threshold-calibration-2026-11)
 replaced the shared Pearson floor with the total-variation ceiling. Pearson r is
 dominated by common phonemes, ignores scale, and sits so close to 1 that seed
 noise rivals real changes. Inside the per-phoneme limits it can only fall to about
@@ -485,7 +481,7 @@ Thirty 200,000-word streams per stage (`npm run calibrate:phonemes -- --stage ro
 
 Why `/ŋ/` moves from `1.299` to `1.47` (`roots`) and `1.682` to `1.753` (`fullCmu`):
 1. `e2-engine-tables-v2.json` weights one vote per distinct aligned root (matching `fitted-stress-v1` and `fitted-writer`), whereas `stage-references.json` is surface-weighted; distinct roots carry more `/ŋ/` than the surface reference (0.643% vs 0.578% in `roots`, including 4.70% vs 3.18% `-ɪŋ` in closed `final:U`).
-2. `letterLengthTargets` retains one-phone `/ŋ/` spelled as two-letter `ng` roughly +7% more often than with letter bands disabled (seed-42 `roots`: 0.7906% vs 0.7391%).
+2. The retired `letterLengthTargets` setting retained one-phone `/ŋ/` spelled as two-letter `ng` roughly +7% more often than with letter bands disabled (seed-42 `roots`: 0.7906% vs 0.7391%).
 3. Raising `CODA_ZERO_WEIGHT_MID_WORD` from `6000` to `18000` halved `/ŋ/` over-representation relative to `6000` (`1.738×` → `1.407×` on `roots` mean) while tightening `roots` total variation from `3.56%` to `2.31%`.
 
 Both `roots` and `fullCmu` limits are updated to the `k = 3` calibrated values so the tightened TV, absolute-gap, `/j/`, and finished-syllable bounds hold while `/ŋ/` reflects distinct-root weighting.

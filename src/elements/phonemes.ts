@@ -1,10 +1,4 @@
-import { inventorySonorityLevels } from "../utils/sonority.js";
 import { Phoneme } from "../types.js";
-import { VOICED_BONUS, TENSE_BONUS } from "../config/weights.js";
-
-/** Partial phonological quantity model; unspecified vowels retain explicit unknowns. */
-export const ENGLISH_PARTIAL_QUANTITY_ANALYSIS =
-  "english-legacy-partial-quantity-v1";
 
 /** Full vowels whose single-letter spellings read short in closed syllables. */
 export const FULL_SHORT_NUCLEI = ["ɪ", "ɛ", "æ", "ʌ", "ʊ", "ɑ", "ɔ", "ɜ"] as const;
@@ -41,24 +35,6 @@ export const sonorityToPlaceOfArticulation = {
   glottal: 0.5, // H sounds
 };
 
-export const forwardnessToPlaceOfArticulation = {
-  // Vowel places of articulation
-  front: 9, // High forwardness due to tongue position towards the front of the mouth
-  central: 5, // Intermediate forwardness as the tongue is centrally positioned
-  back: 2, // Lower forwardness due to tongue retraction towards the back of the mouth
-
-  // Consonants:
-  bilabial: 8, // High forwardness as these are articulated with the lips at the front of the mouth
-  labiodental: 7, // Slightly less forward than bilabial, but still high as it involves the lips and teeth
-  dental: 6, // Intermediate forwardness, involving the tongue against the teeth
-  alveolar: 5, // Similar forwardness to dental, involving the tongue near the front of the mouth
-  postalveolar: 4, // Slightly less forward as it involves the area just behind the alveolar ridge
-  palatal: 3, // Less forward due to the tongue's contact with the hard palate
-  "labial-velar": 4, // Complex articulation with a mix of forward (labial) and back (velar) elements
-  velar: 2, // Low forwardness as it involves the back of the tongue against the soft palate
-  glottal: 1, // Lowest forwardness, involving the glottis in the throat
-};
-
 export const phonemes: Phoneme[] = [
   // High Vowels
   {
@@ -74,7 +50,6 @@ export const phonemes: Phoneme[] = [
   }, // sheep
   {
     sound: "ɪ",
-    nuclearQuantity: { analysis: ENGLISH_PARTIAL_QUANTITY_ANALYSIS, moras: 1 },
     mannerOfArticulation: "highVowel",
     tense: false,
     nucleus: 330,
@@ -88,7 +63,6 @@ export const phonemes: Phoneme[] = [
   // Mid Vowels
   {
     sound: "ɛ",
-    nuclearQuantity: { analysis: ENGLISH_PARTIAL_QUANTITY_ANALYSIS, moras: 1 },
     mannerOfArticulation: "midVowel",
     tense: false,
     nucleus: 331,
@@ -103,7 +77,6 @@ export const phonemes: Phoneme[] = [
   // syllables of polysyllables. See docs/lexical-realization.md, "Schwa weight".
   {
     sound: "ə",
-    nuclearQuantity: { analysis: ENGLISH_PARTIAL_QUANTITY_ANALYSIS, moras: 1 },
     mannerOfArticulation: "midVowel",
     tense: false,
     nucleus: 560,
@@ -139,7 +112,6 @@ export const phonemes: Phoneme[] = [
   // Low Vowels
   {
     sound: "æ",
-    nuclearQuantity: { analysis: ENGLISH_PARTIAL_QUANTITY_ANALYSIS, moras: 1 },
     mannerOfArticulation: "lowVowel",
     tense: false,
     nucleus: 121,
@@ -173,7 +145,6 @@ export const phonemes: Phoneme[] = [
   }, // ball
   {
     sound: "ʊ",
-    nuclearQuantity: { analysis: ENGLISH_PARTIAL_QUANTITY_ANALYSIS, moras: 1 },
     mannerOfArticulation: "highVowel",
     tense: true,
     nucleus: 57,
@@ -198,7 +169,6 @@ export const phonemes: Phoneme[] = [
   }, // blue
   {
     sound: "ʌ",
-    nuclearQuantity: { analysis: ENGLISH_PARTIAL_QUANTITY_ANALYSIS, moras: 1 },
     mannerOfArticulation: "midVowel",
     tense: false,
     nucleus: 150,
@@ -212,7 +182,6 @@ export const phonemes: Phoneme[] = [
   // Diphthongs (typically treated as mid or low vowels)
   {
     sound: "eɪ",
-    nuclearQuantity: { analysis: ENGLISH_PARTIAL_QUANTITY_ANALYSIS, moras: 2 },
     mannerOfArticulation: "midVowel",
     tense: true,
     nucleus: 139,
@@ -224,7 +193,6 @@ export const phonemes: Phoneme[] = [
   }, // day, late, gate
   {
     sound: "aɪ",
-    nuclearQuantity: { analysis: ENGLISH_PARTIAL_QUANTITY_ANALYSIS, moras: 2 },
     mannerOfArticulation: "midVowel",
     tense: true,
     nucleus: 127,
@@ -236,7 +204,6 @@ export const phonemes: Phoneme[] = [
   }, // fly, time, rhyme
   {
     sound: "əʊ",
-    nuclearQuantity: { analysis: ENGLISH_PARTIAL_QUANTITY_ANALYSIS, moras: 2 },
     mannerOfArticulation: "midVowel",
     tense: true,
     nucleus: 90,
@@ -248,7 +215,6 @@ export const phonemes: Phoneme[] = [
   }, // globe, show, blow
   {
     sound: "ɔɪ",
-    nuclearQuantity: { analysis: ENGLISH_PARTIAL_QUANTITY_ANALYSIS, moras: 2 },
     mannerOfArticulation: "midVowel",
     tense: true,
     nucleus: 12,
@@ -260,7 +226,6 @@ export const phonemes: Phoneme[] = [
   }, // boy, join, coin
   {
     sound: "aʊ",
-    nuclearQuantity: { analysis: ENGLISH_PARTIAL_QUANTITY_ANALYSIS, moras: 2 },
     mannerOfArticulation: "midVowel",
     tense: true,
     nucleus: 18,
@@ -580,63 +545,3 @@ for (const position of ["onset", "nucleus", "coda"] as const) {
     }
   }
 }
-
-export const sonorityLevels = inventorySonorityLevels(phonemes, {
-  mannerOfArticulation: sonorityToMannerOfArticulation,
-  placeOfArticulation: sonorityToPlaceOfArticulation,
-  voicedBonus: VOICED_BONUS,
-  tenseBonus: TENSE_BONUS,
-});
-
-export const invalidBoundaryClusters: RegExp[] = [/rɜ/, /ɜr/, /ʃh/, /sʃ/, /ʒs/];
-
-const invalidGeneralClusters: RegExp[] = [
-  ...invalidBoundaryClusters,
-  /fn/,
-  /t[ðn]/,
-  /[θð]n/,
-  /mw/,
-  /k[nbf]/,
-  /d[tpnmg]/,
-  /pb/,
-  /[ʒl]r/,
-  /^.*.?[ðŋhʃ].?.*$/, // invalid in any position of a string at least 2 characters long
-];
-
-export const invalidOnsetClusters: RegExp[] = [
-  ...invalidGeneralClusters,
-  /^[wrlvznmjhʃ].{1,2}/, //invalid in 1st position when followed by 1-2 characters
-  /^.[wzgdbθhvʃsf]/, // invalid in 2nd position
-  /[^s]k/, // matches 'k' when it's not immediately preceded by 's'
-  /t[θd]/,
-  /dl/,
-  /dʒ./,
-  /pn/,
-  /^sr/,
-];
-
-export const invalidCodaClusters: RegExp[] = [
-  ...invalidGeneralClusters,
-  /vsk$/,
-  /.?[kθð](?![szd])$/,
-  /lv(?![zd])$/,
-  /[fʃ](?![zdt])/,
-  /m[tvg]/,
-  /[vlstd]g/,
-  /.*sp/,
-  /t[pb]/,
-  /pk/,
-  /n[bmp]/,
-  /td/,
-  /nzt/,
-  /lnd/,
-  /dʒt/,
-  /sn/,
-  /.*.?v$/,
-  /.*.?mp$/,
-  /.*.?b$/,
-  /.*?[jw]$/,
-  /[szʒ]l$/,
-  /[wðf]r$/,
-  /[θðf]rl$/,
-];

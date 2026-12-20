@@ -4,9 +4,10 @@
  * rely on it, and `stage-stream-wiring.test.ts` checks it against every
  * attempt's recorded draws.
  *
- * A bare word renders its pronunciation inside each attempt, before scoring.
- * An affixed word renders it after selection, once, for the selected attempt,
- * after every attempt has run.
+ * A bare word renders its pronunciation inside each attempt, before scoring,
+ * and its gap spelling draws from `spell` again after that. An affixed word
+ * renders it after selection. The finishing stages run once, for the selected
+ * attempt, after every attempt has run.
  *
  * Not part of the published build (excluded in tsconfig.json).
  */
@@ -17,14 +18,8 @@ export type WordKind = "bare" | "affixed";
 
 /** Each attempt stage's runs in order. A stage listed twice resumes its stream. */
 const AFTER_SELECTION: Readonly<Record<WordKind, readonly AttemptStage[]>> = {
-  bare: [
-    "assign_stress", "post_stress_repair",
-    "spell", "render_pronunciation",
-  ],
-  affixed: [
-    "assign_stress", "post_stress_repair",
-    "preview_morphology", "spell", "render_pronunciation",
-  ],
+  bare: ["assign_stress", "post_stress_repair", "spell", "render_pronunciation"],
+  affixed: ["assign_stress", "post_stress_repair", "preview_morphology", "spell", "render_pronunciation"],
 };
 
 /**
