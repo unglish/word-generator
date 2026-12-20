@@ -182,6 +182,14 @@ describe("pair trigram writer (#604 W4)", () => {
     expect(DEFAULT_WRITER_ID).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
   });
 
+  it("gives a config that omits writer English's words and readings (#669)", () => {
+    const unnamed = createGenerator({ ...englishConfig, writer: undefined });
+    // These seeds reach English's stressed root opening, as "ecore" read EK-or.
+    for (const seed of [4551, 5519, 10_647, 19_092, 20_031, 27_988, 29_972]) {
+      expect(unnamed.generateWord({ seed }), `seed ${seed}`).toEqual(generateWord({ seed }));
+    }
+  });
+
   it("gives the same words for the same seed", () => {
     const again = createGenerator(trigramConfig);
     for (let seed = 0; seed < 50; seed++) {

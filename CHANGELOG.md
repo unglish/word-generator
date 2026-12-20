@@ -44,8 +44,9 @@
   words and initial spellings and the `stressedRootOpening` reading. The
   `finalize_root_spelling` stage and its random stream are gone; no other
   stream moves. `trace.orthography` is no longer filled. The
-  `test:spelling-certificates:model` script is removed. English already set
-  `writer: "fitted-pair-trigram"`, so English output is unchanged.
+  `test:spelling-certificates:model` and `audit:gap-spellings` scripts are
+  removed. English already set `writer: "fitted-pair-trigram"`, so English
+  output is unchanged.
 
 ### Changed
 

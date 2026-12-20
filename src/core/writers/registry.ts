@@ -100,9 +100,14 @@ export function registerWriter<Config>(definition: WriterDefinition<Config>): vo
     definition.create(definition.configFromLanguage(config)));
 }
 
+/** The writer id a language config selects: its `writer`, or the default. */
+export function selectedWriterId(config: LanguageConfig): string {
+  return optionalSetting(config, "writer") ?? DEFAULT_WRITER_ID;
+}
+
 /** Build the writer a language config selects. */
 export function createWriterFromLanguage(config: LanguageConfig): Writer {
-  const id = optionalSetting(config, "writer") ?? DEFAULT_WRITER_ID;
+  const id = selectedWriterId(config);
   const build = builders.get(id);
   if (!build) {
     const known = listWriters().join(", ") || "(none)";
