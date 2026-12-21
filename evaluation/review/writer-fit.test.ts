@@ -151,6 +151,29 @@ describe("one-sound pairs too few roots hold (#486)", () => {
       "w w | i ɪ": { "n n+$": 3 },
     });
   });
+
+  // `dd` for /d/ ends two roots and is inside a third, as in `add`, `odd` and `addict`; `pb` for /b/ is in two roots,
+  // ending one. `l` and `i` are in three more roots.
+  const pooled = [
+    root("add", "a=æ dd=d"), root("ladd", "l=l a=æ dd=d"), root("addi", "a=æ dd=d i=ɪ"),
+    root("apb", "a=æ pb=b"), root("apbi", "a=æ pb=b i=ɪ"),
+    ...thrice(root("li", "l=l i=ɪ")),
+  ];
+  const fit = fitPairBigramTable(pooled);
+  const rows = Object.fromEntries(fit.pairs.map((key, i) => [key, named(fit.pairs, fit.follows[i])]));
+
+  it("counts the roots that hold a pair's letters for its sound anywhere, and keeps the pair's counts apart by end key", () => {
+    expect(fit.pairs).toEqual(["", "a æ", "i ɪ+$", "l l", "dd d+$", "dd d"]);
+    expect(rows["a æ"]).toEqual({ "dd d+$": 2, "dd d": 1 });
+    expect(rows["dd d+$"]).toEqual({ "": 2 });
+    expect(rows["dd d"]).toEqual({ "i ɪ+$": 1 });
+  });
+
+  it("drops a pair whose letters two roots in all hold for its sound, at the end and inside", () => {
+    expect(fit.pairs.filter(key => key.startsWith("pb "))).toEqual([]);
+    expect(rows["a æ"]).not.toHaveProperty("pb b+$");
+    expect(rows["i ɪ+$"]).toEqual({ "": 5 });
+  });
 });
 
 describe("pair join table (#604 W5)", () => {
