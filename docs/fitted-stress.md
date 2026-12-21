@@ -269,6 +269,23 @@ often ([#484](https://github.com/unglish/word-generator/issues/484),
 [#671](https://github.com/unglish/word-generator/issues/671)). The factor applies
 only where stress-keyed rows exist.
 
+The `final:*` rows pool every root of two or more syllables, but endings differ
+by length: stressed "ayt" and "eyez" close far more three-syllable roots
+(*celebrate*, *memorize*) than two-syllable ones. `finalRimesByLength` therefore
+splits the same counts into roots of two, three, and four or more syllables.
+`createFinalRimes` smooths each length within one stress level and coda length
+(none, one phone, or more):
+
+```
+weight(rime) = count(rime | length) + 512 × P(rime | pooled)
+```
+
+These rows replace the pooled `final:*` rows in the coda draw, and the final
+vowel is scaled by `P(vowel | length) / P(vowel | pooled)`. The prior of 512
+syllables predicted held-out dictionary roots best among 128 to 2,048. One-syllable
+roots and earlier syllables are unaffected, and a model without
+`finalRimesByLength` keeps the pooled rows.
+
 When picking a coda, `prepareRimes` tries `(position, stress)` rows in
 `rimeByPosStress` first, then `position:P` (when secondary-stressed), then
 position-only `rimeByPos`, and tries non-empty same-vowel fitted rimes across

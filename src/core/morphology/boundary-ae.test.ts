@@ -212,7 +212,7 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
         word.written.clean.endsWith("a") &&
         word.lexical?.root.at(-1)?.coda.length === 0 &&
         word.lexical?.root.at(-1)?.nucleus[0]?.sound === "ə",
-      { property: "a bare open-schwa -a root", limit: 300, firstSeed: 621100000 },
+      { property: "a bare open-schwa -a root", limit: 2_000, firstSeed: 621100000 },
     );
     expect(bareA.word.written.clean).toBe(control.generateWord({ seed: bareA.seed }).written.clean);
 

@@ -323,7 +323,7 @@ describe("single codas after unstressed final schwa", () => {
   const finalDraw = (trace: WordTrace) => trace.stages.find(stage => stage.name === "engineDraws")!.after.at(-1);
 
   it.each([
-    { seed: 2_604_077, onset: "n", from: "m", to: "t", spelling: "cheenating" },
+    { seed: 2_604_655, onset: "n", from: "k", to: "t", spelling: "naniting" },
     { seed: 2_608_207, onset: "b", from: "n", to: "l", spelling: "frimble" },
     { seed: 2_605_334, onset: "z", from: "s", to: "m", spelling: "forkaism" },
   ])("draws the ending of $spelling before spelling or repairs", ({ seed, onset, from, to, spelling }) => {

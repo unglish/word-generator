@@ -13,6 +13,15 @@ export const FITTED_ENGINE_TABLES_VERSION = "e2-engine-tables-v2" as const;
 export type FittedPos = "mono" | "init" | "medial" | "final";
 export type FittedStressLetter = "P" | "S" | "U";
 
+/** Syllables in a root whose final rimes are counted apart: two, three, or four and more. */
+export type RootLengthClass = "2" | "3" | "4+";
+
+/** One-syllable roots have no class: they draw from the `mono` tables. */
+export function rootLengthClass(syllables: number): RootLengthClass | undefined {
+  if (syllables < 2) return undefined;
+  return syllables === 2 ? "2" : syllables === 3 ? "3" : "4+";
+}
+
 export interface FittedWeightedOutcome {
   outcome: string;
   weight: number;
@@ -31,6 +40,12 @@ export interface FittedEngineTables {
   codaByPos: Record<FittedPos, FittedWeightedOutcome[]>;
   rimeByPos: Record<FittedPos, FittedWeightedOutcome[]>;
   rimeByPosStress: Record<string, FittedWeightedOutcome[]>;
+  /**
+   * The `final:${stress}` counts of `rimeByPosStress` split by root length, then
+   * stress. Without them every length draws from the pooled rows.
+   */
+  finalRimesByLength?: Readonly<Partial<Record<RootLengthClass,
+    Readonly<Partial<Record<FittedStressLetter, Readonly<Record<string, number>>>>>>>>;
   onsetByPrev: Record<string, FittedWeightedOutcome[]>;
   nucleusByOnset: Record<string, FittedWeightedOutcome[]>;
   nucleusByOnsetClass: Record<string, FittedWeightedOutcome[]>;
