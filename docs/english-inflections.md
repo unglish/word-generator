@@ -7,11 +7,26 @@ estimates the split between -ed and -ing from dictionary forms with the
 same final sound and stress. A root's sounds alone cannot tell us its part
 of speech.
 
+## Default English
+
+When a multisyllabic root ends in unstressed /ɪŋ/, as in *ceiling*,
+default English always changes a planned -ed or -ing to -s. For example,
+seed 4161 gives *kemings* in place of *keminging*. Other suffixes keep
+their usual weights and host checks. The generator checks the root
+before attachment, so *sing* and *bring* can still form *singing* and
+*bringing*. Stressed final syllables are also unaffected.
+
+In the dictionary, 34 of 37 linked suffixed forms with this ending took
+-s and three took other suffixes. None took -ed or -ing. The
+[English config](../src/config/english.ts) sets the odds multiplier for
+`rime U ɪ ŋ` to zero explicitly. The experimental table below still
+[allows exceptions](#when-only-one-suffix-occurs) when fitting sparse counts.
+
 ## Try a pair
 
 Run this from the repository root. The experiment's table lives under
-`evaluation/corpus`, outside the installed package. Default English keeps
-its existing selection behavior.
+`evaluation/corpus`, outside the installed package. Passing the full table
+replaces the default fit and enables the experiment for other endings.
 
 ```sh
 node --import tsx --input-type=module <<'JS'

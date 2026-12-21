@@ -91,10 +91,11 @@ where you can replay those experiments.
 By default generation includes morphology when the active config enables it.
 Pass `{ morphology: false }` for bare root forms.
 
-To choose among suffixes using the root’s stress and sounds, pass a
-[custom inflection table](./docs/fitted-inflections.md) in the morphology config.
-The [experimental English table](./docs/english-inflections.md) is available in this repository.
-The default English config keeps the existing suffix weights.
+Default English changes a planned `-ed` or `-ing` to `-s` when a root
+already ends in unstressed /ɪŋ/, as in *ceiling*. Monosyllables like
+*sing* and *bring* can still take `-ing`. You can replace or disable the
+[inflection table](./docs/fitted-inflections.md) in the morphology config.
+The [broader English experiment](./docs/english-inflections.md) is opt-in.
 
 `syllableCount` requests an exact **root** count from 1–7. Affixes add to that count: a one-syllable root plus `-ing` has two syllables;
 `un-` plus a one-syllable root plus `-ness` has three. There is no final-word
