@@ -30,7 +30,7 @@ describe("short English words", () => {
     [136, "ferry", "ˈfɛ.ri:"],
     [1181, "any", "ˈɛ.ni:"],
     [1007413, "even", "ˈi:ˌvɪn"],
-    [3005964, "into", "ˌɪnˈtʰu"],
+    [443829, "into", "ˌɪnˈtʰu"],
   ] as const)("spells seed %i as %s with its dictionary reading", (seed, clean, pronunciation) => {
     // The common-words race checks the spelling and the reading, however the word was built:
     // into here is the prefix in- on the root to.
@@ -48,7 +48,8 @@ describe("short English words", () => {
     const words = Array.from({ length: 500 }, (_, seed) => generator.generateWord({ seed, morphology: false }));
     const readings = words.map(w => w.written.clean + "/" + w.pronunciation);
     expect(new Set(readings.filter(s => s.indexOf("/") === 1))).toEqual(new Set(["a/eɪ", "i/aɪ"]));
-    expect(readings).toEqual(expect.arrayContaining(["ay/eɪ", "eye/aɪ", "aye/aɪ"]));
+    // `aye` is no longer drawn: only the dictionary root aye holds it, too few for the writer fit (#486).
+    expect(readings).toEqual(expect.arrayContaining(["ay/eɪ", "eye/aɪ"]));
   });
 
   it("keeps the longer vowel spelling on the first try when single letters are disabled", () => {

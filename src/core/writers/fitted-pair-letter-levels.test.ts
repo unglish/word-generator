@@ -67,7 +67,20 @@ describe("pair trigram letter levels (#604 W4)", () => {
     expect(levelTotal(letterAndPair)).toBe(twoPairSteps);
     expect(levelTotal(lastTwoLetters)).toBe(twoPairSteps + flatTotal([table.follows[ROOT_EDGE]]));
     expect(levelTotal(lastLetter)).toBe(levelTotal(lastTwoLetters));
-    // Both tables count every step: the bigram's counts are the same total.
-    expect(levelTotal(lastLetter)).toBe(flatTotal(table.follows));
+    // The bigram counts a step from one pair to the next wherever the fit kept both. The two-pair level counts it
+    // too unless the pair before them is one the fit dropped (#486), so it never counts a step more often.
+    const steps = (rows: readonly (readonly number[])[], last: (row: number) => number) => {
+      const counts = new Map<string, number>();
+      rows.forEach((flat, row) => {
+        for (let k = 0; k < flat.length; k += 2) {
+          const step = `${last(row)} ${flat[k]}`;
+          counts.set(step, (counts.get(step) ?? 0) + flat[k + 1]);
+        }
+      });
+      return counts;
+    };
+    const bigramSteps = steps(table.follows, (row) => row);
+    const counted = [...steps(trigrams.follows, (row) => trigrams.histories[2 * row + 1])];
+    expect(counted.filter(([step, count]) => count > (bigramSteps.get(step) ?? 0))).toEqual([]);
   });
 });
