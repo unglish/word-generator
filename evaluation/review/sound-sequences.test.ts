@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  PSEUDOCOUNT, formatRanking, onsetInventory, rankSequences, resyllabify, rootFromAligned, sequencesOf, type SoundRoot, type SoundSyllable,
+  PSEUDOCOUNT, formatRanking, matchSyllableCounts, onsetInventory, rankSequences, resyllabify, rootFromAligned, sequencesOf, type SoundRoot, type SoundSyllable,
 } from "../corpus/sound-sequences.js";
 import type { AlignedRoot } from "../corpus/writer-alignment-corpus.js";
 
@@ -88,6 +88,30 @@ describe("rankSequences", () => {
       "# k", "# k a", "k a", "k a #", "# p", "# p a", "p a", "p a #", "a #", "# t", "# t a", "t a", "t a #",
     ]);
     expect(ka.generated.examples).toEqual(["g-ka0", "g-ka1", "g-ka2"]);
+  });
+
+  it("compares with the dictionary at the sample's syllable counts", () => {
+    const short = (i: number) => root(`s${i}`, syllable("t", "a", "n"));
+    const long = (i: number) => root(`l${i}`, syllable("p", "o", ""), syllable("k", "i", ""));
+    // Within each syllable count both sides are the same. Only the mix differs: 3 in 4 short against 1 in 4.
+    const dictionary = [...many(10, short), ...many(30, long)];
+    const generated = [...many(60, short), ...many(20, long)];
+    expect(matchSyllableCounts(dictionary, generated)).toEqual([
+      { syllables: 1, generated: 60, dictionary: 10, weight: 3 },
+      { syllables: 2, generated: 20, dictionary: 30, weight: 1 / 3 },
+    ]);
+    const ranking = rankSequences(dictionary, generated, 1);
+    const an = ranking.rows.find((row) => row.sequence === "a n")!;
+    expect(an.dictionary.roots).toBe(10);
+    expect(an.matchedRoots).toBeCloseTo(30);
+    expect(an.ratio).toBeCloseTo((60.5 / 80) / (30.5 / 40));
+  });
+
+  it("gives a syllable count only one side has no weight", () => {
+    const dictionary = [root("d1", syllable("t", "a", "")), root("d2", syllable("p", "o", ""), syllable("k", "i", ""))];
+    const generated = [root("g1", syllable("t", "a", "")), root("g3", ...many(3, plain).flatMap(({ syllables }) => syllables))];
+    expect(matchSyllableCounts(dictionary, generated).map(({ syllables, weight }) => [syllables, weight])).toEqual([[1, 1], [2, 0], [3, 0]]);
+    expect(rankSequences(dictionary, generated, 1).matchedDictionaryRoots).toBe(1);
   });
 
   it("breaks an exact tie of ratios by the larger count, then by the sequence, and drops sequences under the minimum", () => {
