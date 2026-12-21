@@ -1,0 +1,30 @@
+
+== seed 70924: main ectiont ˈɛk.ʃənt | rule3 exiant ˈɪk.ʃənt
+trace keys random,engine,writer,syllableCount,targetPhonemeCount,syllablePlans,attempts,selection,morphology,structural,stages,graphemeSelections,repairs,baseSpelling,fittedStress,summary
+   engineDraws 
+   generateSyllables 
+   repairClusters 
+   repairFinalCoda 
+   repairClusterShape 
+   repairHAfterBackVowel 
+   applyStress 
+   repairStressedNuclei 
+   repairNucleusWordPositions 
+   alternateUnstressedRootNuclei 
+!! readStressedOpening 
+     main:  [{"onset":[],"nucleus":["ɛ"],"coda":["k"],"stress":"ˈ"},{"onset":["ʃ"],"nucleus":["ə"],"coda":["n","t"]}]
+     rule3: [{"onset":[],"nucleus":["ɪ"],"coda":["k"],"stress":"ˈ"},{"onset":["ʃ"],"nucleus":["ə"],"coda":["n","t"]}]
+!! generateWrittenForm 
+     main:  [{"onset":[],"nucleus":["ɛ"],"coda":["k"],"stress":"ˈ"},{"onset":["ʃ"],"nucleus":["ə"],"coda":["n","t"]}]
+     rule3: [{"onset":[],"nucleus":["ɪ"],"coda":["k"],"stress":"ˈ"},{"onset":["ʃ"],"nucleus":["ə"],"coda":["n","t"]}]
+/private/tmp/claude-501/-Users-ryanbetts--t3-worktrees-word-generator-t3-c9d9cb62-515c9dc36c5649fc/e38ee8e2-5393-4d7a-a709-6aa69b2da766/scratchpad/rule3/soundprobe.ts:19
+    console.log(`${same ? "  " : "!!"} ${x?.name} ${same ? "" : `\n     main:  ${show(x?.after ?? x).slice(0, 400)}\n     rule3: ${show(y?.after ?? y).slice(0, 400)}`}`);
+                                                                                                                                                     ^
+
+TypeError: Cannot read properties of undefined (reading 'slice')
+    at <anonymous> (/private/tmp/claude-501/-Users-ryanbetts--t3-worktrees-word-generator-t3-c9d9cb62-515c9dc36c5649fc/e38ee8e2-5393-4d7a-a709-6aa69b2da766/scratchpad/rule3/soundprobe.ts:19:150)
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.1

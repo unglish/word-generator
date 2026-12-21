@@ -1,0 +1,19 @@
+i:: 42341 of 1149282 phonemes = 3.68%; reference 3.05%; excess phonemes 7320
+ɜ: 28854 of 1149282 phonemes = 2.51%; reference 2.99%; excess phonemes -5508
+words with i: 39831 words with ur 27042 mean phonemes/word 5.75
+ur ɚ unstressed:21861
+i: unstressed final open:19270
+ur ɚ stressed:6988
+i: stressed initial open:5159
+i: unstressed medial open:4253
+i: stressed final closed:3947
+i: stressed mono closed:2968
+i: unstressed initial open:1651
+i: stressed final open:1614
+i: stressed medial open:1473
+i: stressed initial closed:787
+i: unstressed final closed:572
+i: stressed mono open:485
+i: stressed medial closed:145
+i: unstressed initial closed:17
+ur ɜ stressed:5

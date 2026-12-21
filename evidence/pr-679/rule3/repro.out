@@ -1,0 +1,7 @@
+aligned digest 0ce2c65f691755cf7771314323700569997809c765d4e5093fd59c394e2d6090 shipped 0ce2c65f691755cf7771314323700569997809c765d4e5093fd59c394e2d6090 true
+roots 20848 left out 97 shipped roots 20751 leftOut 97
+fold field == foldOf(spelling) for all: true
+bigram pairs true follows true
+trigram true true true
+joins true
+writer outputs compared 41696 different 0

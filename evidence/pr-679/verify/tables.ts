@@ -1,0 +1,10 @@
+import { readFileSync } from "node:fs";
+import { loadAligned, fitArm } from "./lib-main.ts";
+const arm = fitArm(loadAligned(), "rule3");
+const big = JSON.parse(readFileSync("/Users/ryanbetts/.t3/worktrees/word-generator/t3-c9d9cb62-515c9dc36c5649fc/src/core/writers/data/fitted-pair-bigram-v2.json", "utf8"));
+const tri = JSON.parse(readFileSync("/Users/ryanbetts/.t3/worktrees/word-generator/t3-c9d9cb62-515c9dc36c5649fc/src/core/writers/data/fitted-pair-trigram-v2.json", "utf8"));
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+console.log("dropped", arm.dropped.size, "one-sound keys", [...arm.holders.keys()].length);
+console.log("pairs", big.pairs.length, arm.bigram.pairs.length, same(big.pairs, arm.bigram.pairs));
+console.log("bigram follows", same(big.follows, arm.bigram.follows));
+console.log("trigram", tri.pairCount === arm.trigram.pairCount, same(tri.histories, arm.trigram.histories), same(tri.follows, arm.trigram.follows));

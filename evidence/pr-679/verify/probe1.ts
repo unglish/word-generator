@@ -1,0 +1,10 @@
+import { generateWord, createGenerator, englishConfig } from "/Users/ryanbetts/.t3/worktrees/word-generator/t3-c9d9cb62-515c9dc36c5649fc/src/index.ts";
+const w = generateWord({ seed: 3005964, morphology: true });
+console.log("3005964", w.written.clean, w.pronunciation);
+const generator = createGenerator({ ...englishConfig, phonemeLengthWeights: [[1, 1]], phonemeToSyllableWeights: { 1: [[1, 1]] } });
+const readings = Array.from({ length: 500 }, (_, seed) => generator.generateWord({ seed, morphology: false })).map(w => w.written.clean + "/" + w.pronunciation);
+console.log("single", [...new Set(readings.filter(s => s.indexOf("/") === 1))]);
+for (const r of ["ay/eɪ", "eye/aɪ", "aye/aɪ"]) console.log(r, readings.filter(x => x === r).length);
+console.log("all eɪ/aɪ", [...new Set(readings.filter(s => /\/(eɪ|aɪ)$/.test(s)))]);
+const f = generateWord({ seed: 2_605_334, trace: true });
+console.log("2605334", f.written.clean, f.pronunciation);

@@ -1,0 +1,60 @@
+# Generated words, seeds 0-199999, generateWord({ seed, trace: true }), default config
+
+## #486 group A (words)
+| Row | main | rule3 | main example |
+|---|---:|---:|---|
+| Root-initial "kw" written `cr` | 145 | 0 | 1739 `crer` "kwur" |
+| "kw" written `cr` inside a root | 27 | 0 | 6598 `briscroxed` "BRI-skwahkst" |
+| "b" written `pb` | 48 | 0 | 3006 `recupbcying` "ri-KUB-see-ing" |
+| Root-final `of` for "v" | 30 | 0 | 4192 `gleaveof` "glee-VUV" |
+| Root-final `ge` for hard "g" | 13 | 0 | 12223 `nege` "nig" |
+| Root-final `ce` for "sh" | 6 | 0 | 65239 `vactiziced` "VAK-tee-zisht" |
+| `chi`/`tsh`/`se` for "sh" before a consonant | 13 | 0 | 1878 `archicle` "AHRSH-kuhl" |
+| Union | 282 | 0 | |
+
+## #619 root starts (root letters / whole word)
+- `kh`: main 74 roots / 69 words; rule3 76 / 71. rule3 ex: 473 `kharned` "kahrnd", 668 `kharketing` "KAHR-kuht-ing", 2342 `khasp` "kahsp"
+- `ph`: main 1298 roots / 1220 words; rule3 1312 / 1233. rule3 ex: 214 `phenal` "FEE-nuhl", 318 `phonsextral` "fuhn-SEK-struhl", 556 `phoprophied` "FAH-pruh-feed"
+- `pf`: main 23 roots / 20 words; rule3 0 / 0. rule3 ex: 
+- `gn`: main 187 roots / 175 words; rule3 160 / 150. rule3 ex: 977 `gnarlate` "NAHR-luht", 1345 `gnargalling` "nahr-GAL-ing", 3591 `gnenaterstroons` "ne-NA-tur-stroonz"
+
+## How much changes
+- words whose spelling changes: 7541 (3.77%)
+- root base spelling changes: 7591
+- root sounds (lexical root syllables) change: 2; pronunciation changes: 2
+   sounds: 70924 main ectiont [ˈɛ k.ʃ ə n t] -> rule3 exiant [ˈɪ k.ʃ ə n t]
+   sounds: 123479 main exide [ˈɛ k.ˌs aɪ d] -> rule3 excide [ˈɪ k.ˌs aɪ d]
+- written suffix changes: 29
+
+## 20 random changed words (main -> rule3), sounds as respelling
+| seed | sounds | main | rule3 |
+|---:|---|---|---|
+| 3667 | un-AD | `unadd` | `unad` |
+| 14890 | FAWRN-jafs | `fornjafes` | `fornjaphs` |
+| 18271 | looz | `lieus` | `loos` |
+| 28468 | ans-CHER-ing | `ansthering` | `anstairing` |
+| 46754 | deyel | `dial` | `dile` |
+| 63599 | kuh-jur-BOH-ing | `cajurboting` | `cajurbowing` |
+| 94862 | AW-zi-voot | `osivesuit` | `osiveute` |
+| 100102 | uh-NIK-muh-wahr | `iniqumuar` | `inickmuar` |
+| 101104 | duh-FOOZ | `dephues` | `deffews` |
+| 114945 | YAYL-muh-tur | `ewaylmitor` | `yailmitor` |
+| 121120 | kwoo-TRENDZ | `crutrends` | `cuutrends` |
+| 123754 | kree-TEBZ | `creetebbs` | `creetebs` |
+| 127757 | KOO-ing | `couping` | `cooing` |
+| 130798 | luhn-VUR-juhzd | `linverjahsed` | `linvergesed` |
+| 131746 | in-WIN-suhm | `inwindsome` | `inwinsome` |
+| 151994 | lahz | `lise` | `laze` |
+| 158555 | RAY-huhts | `rayhets` | `rayhits` |
+| 187934 | kwoo-muhn-tuh-LAYT | `crumintillate` | `kewomantillate` |
+| 188765 | seye-RUV-ur | `sireofer` | `sirover` |
+| 190007 | SE-ruh-heyet | `sereheight` | `serehight` |
+
+## One-sound pair use, biggest changes (letters sound: main -> rule3)
+gains: i aɪ: 14665->14926; a æ: 34155->34347; er ɚ: 16692->16869; ng ŋ: 4788->4956; o əʊ: 15562->15701; oo u: 4141->4258; ch tʃ: 4511->4627; a ɑ: 9056->9170; n n: 72739->72853; a ə: 26382->26495; s ʒ: 521->632; ow aʊ: 1661->1768; sh ʃ: 8047->8150; y aɪ: 2941->3041; ck k: 6094->6185; si ʒ: 344->434; te t: 7239->7328; y j: 1278->1367; th θ: 5340->5427; k k: 9842->9928
+losses: r w: 174->0; c k: 35439->35279; ugh f: 149->0; ai aɪ: 271->159; an æ: 96->0; j h: 85->0; z s: 298->215; ia aɪ: 77->0; ot əʊ: 67->0; sh ʒ: 64->0; eigh aɪ: 61->0; ye aɪ: 112->55; n j: 56->0; oe ɛ: 54->0; ew j: 51->0; uh ʊ: 50->0; ngh ŋ: 49->0; pb b: 48->0; t ʃ: 47->0; ssi ʒ: 47->0; wo u: 47->0; h θ: 45->0; au æ: 45->0; gne n: 45->0; ae eɪ: 45->0
+pairs rule3 uses that main never does: none
+
+## Words whose root uses a removed pair: main 4911, rule3 0
+main, by pair: r w:174  ai aɪ:111  an æ:96  j h:85  z s-$:82  ugh f+$:78  ia aɪ:77  ugh f:71  sh ʒ:64  eigh aɪ:61  ye aɪ:57  n j:56  oe ɛ:54  ew j:51  uh ʊ:50  ngh ŋ:49  pb b:48  t ʃ:47  ssi ʒ:47  h θ+$:45  au æ:45  z ʒ:44  ore ɔ:42  g n:40  ore ɚ:39
+rule3, by pair (end-key fallbacks): ; ex 

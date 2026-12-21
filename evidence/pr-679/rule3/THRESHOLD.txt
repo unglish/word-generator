@@ -1,0 +1,9 @@
+Pre-set decision threshold, written 2026-12-21 before any held-out run.
+
+rule3 is NOT worth it if the mean paired held-out exact-match drop (base minus rule3,
+all roots, averaged over the 10 folds) is larger than 0.5 percentage points.
+
+Below 0.5 points it is worth it, provided the group A rows in the 200k generated sample
+fall to (near) 0. A drop that is statistically clear (mean > 2 x standard error of the
+10 paired differences) but under 0.5 points does not by itself reject the rule.
+realWord / writerRare / duplicate are reported, not gated.

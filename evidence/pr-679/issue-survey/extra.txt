@@ -1,0 +1,8 @@
+618 ratio>=20: sequences 42, words 6107, dictionary-rate roots (sum over rows) 19
+618 ratio>=10: sequences 259, words 20457, dictionary-rate roots (sum over rows) 259
+618 ratio>=5: sequences 947, words 47156, dictionary-rate roots (sum over rows) 2379
+618 absent & gen>=50: sequences 221, words 15952, dictionary-rate roots (sum over rows) 0
+618 absent (any, gen>=10): sequences 2829, words 52667, dictionary-rate roots (sum over rows) 0
+487 union non-e/y or prefix: 52 prefix & e/y: 3
+658 roots ending /ɪŋ/ + ed/ing: {"mono stressed +ed":35,"mono stressed +ing":31,"poly stressed +ing":9,"poly stressed +ed":10} 41173 bratinging | 48014 murbalinged | 49044 tymexinged | 53075 creshinged
+486 SH before consonant (any slot) by letters: {"sh":396,"ti":2,"chi":5,"sc":6,"s":1,"sch":9,"tsh":7,"ci":7,"sci":4,"ch":1,"ss":2,"si":1,"shi":5,"ssi":1,"se":1}
