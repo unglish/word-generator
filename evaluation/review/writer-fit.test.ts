@@ -122,10 +122,10 @@ describe("pair trigram table (#604 W4)", () => {
 });
 
 describe("one-sound pairs too few roots hold (#486)", () => {
-  // `w` spells /w/ in three roots and `r` spells it in two, as the aligner's `r` in `croissant` does. Each opening
-  // consonant is in one root. `x` for /k s/ is in one root too, but it spells two sounds.
+  // `w` spells /w/ in three roots and `r` spells it in two, as the aligner's `r` in `croissant` does. The consonant
+  // before `r` is in one root each. `x` for /k s/ is in one root too, but it spells two sounds.
   const roots = [
-    root("twin", "t=t w=w i=ɪ n=n"), root("swin", "s=s w=w i=ɪ n=n"), root("dwin", "d=d w=w i=ɪ n=n"),
+    ...thrice(root("win", "w=w i=ɪ n=n")),
     root("crin", "c=k r=w i=ɪ n=n"), root("prin", "p=p r=w i=ɪ n=n"),
     root("ix", "i=ɪ x=k+s"),
   ];
@@ -138,7 +138,7 @@ describe("one-sound pairs too few roots hold (#486)", () => {
   it("drops every count that names a dropped pair and keeps the rest of its roots' counts", () => {
     // `crin` and `prin` still count `i ɪ` then `n n+$` then the edge, but nothing before or after `r w`.
     expect(Object.fromEntries(pairs.map((key, i) => [key, named(pairs, follows[i])]))).toEqual({
-      "": { "i ɪ": 1 },
+      "": { "i ɪ": 1, "w w": 3 },
       "i ɪ": { "n n+$": 5, "x k s+$": 1 },
       "n n+$": { "": 5 },
       "w w": { "i ɪ": 3 },
@@ -146,6 +146,7 @@ describe("one-sound pairs too few roots hold (#486)", () => {
     });
     expect(namedTrigrams(pairs, fitPairTrigramTable(roots, pairs))).toEqual({
       " | i ɪ": { "x k s+$": 1 },
+      " | w w": { "i ɪ": 3 },
       "i ɪ | n n+$": { "": 5 },
       "i ɪ | x k s+$": { "": 1 },
       "w w | i ɪ": { "n n+$": 3 },
@@ -173,6 +174,12 @@ describe("one-sound pairs too few roots hold (#486)", () => {
     expect(fit.pairs.filter(key => key.startsWith("pb "))).toEqual([]);
     expect(rows["a æ"]).not.toHaveProperty("pb b+$");
     expect(rows["i ɪ+$"]).toEqual({ "": 5 });
+  });
+
+  it("drops a pair that only follows a dropped pair, as `u` for /ʊ/ ends only `milieu`", () => {
+    // `u` spells /ʊ/ in four roots but ends only `bu`, after `b`, which one root holds.
+    const roots = [root("bu", "b=b u=ʊ"), ...thrice(root("uk", "u=ʊ k=k"))];
+    expect(fitPairBigramTable(roots).pairs).toEqual(["", "k k+$", "u ʊ"]);
   });
 });
 

@@ -176,17 +176,34 @@ function rareOneSoundPairs(roots: readonly AlignedRoot[]): Set<string> {
 }
 
 /**
+ * `dropped`, with each pair that only ever follows a dropped pair, until none
+ * is left. No count would reach such a pair, so the writer never draws it, yet
+ * it hides the keys looked up after it (`rootEndLookups`): `u` for /ʊ/ ends
+ * only `milieu`, after the rare `ie` for /j/, and kept alone it left the
+ * writer no spelling for a root that ends in /ʊ/.
+ */
+function withUnreached(chains: readonly string[][], dropped: Set<string>): Set<string> {
+  for (let size = -1; size !== dropped.size;) {
+    size = dropped.size;
+    const reached = new Set(chains.flatMap(chain => chain.filter((_, i) => i === 0 || !dropped.has(chain[i - 1]))));
+    for (const key of chains.flat()) if (!reached.has(key)) dropped.add(key);
+  }
+  return dropped;
+}
+
+/**
  * Count the aligned roots as chains of pairs between root edges, keyed by
  * `pairKeys`. Pairs are numbered most frequent first, ties by key, after the
  * edge. The left-out rule reads the plain sounds, so it runs before the keys
  * mark the end. A one-sound pair whose letters fewer than
- * `MIN_ONE_SOUND_PAIR_ROOTS` roots hold for its sound gets no number, and no
- * count is made to or from it; the rest of its root is counted as before.
+ * `MIN_ONE_SOUND_PAIR_ROOTS` roots hold for its sound gets no number, nor
+ * does a pair that only follows such a pair, and no count is made to or from
+ * either; the rest of its root is counted as before.
  */
 export function fitPairBigramTable(roots: Iterable<AlignedRoot>): PairBigramCounts {
   const kept = fitted(roots);
-  const dropped = rareOneSoundPairs(kept);
   const chains = kept.map(pairKeys);
+  const dropped = withUnreached(chains, rareOneSoundPairs(kept));
   const frequency = new Map<string, number>();
   for (const key of chains.flat()) if (!dropped.has(key)) bump(frequency, key);
   const keys = ["", ...[...frequency].sort(([a, x], [b, y]) => y - x || compare(a, b)).map(([key]) => key)];
