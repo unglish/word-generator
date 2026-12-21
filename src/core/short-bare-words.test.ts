@@ -48,7 +48,8 @@ describe("short English words", () => {
     const words = Array.from({ length: 500 }, (_, seed) => generator.generateWord({ seed, morphology: false }));
     const readings = words.map(w => w.written.clean + "/" + w.pronunciation);
     expect(new Set(readings.filter(s => s.indexOf("/") === 1))).toEqual(new Set(["a/eɪ", "i/aɪ"]));
-    expect(readings).toEqual(expect.arrayContaining(["ay/eɪ", "eye/aɪ", "aye/aɪ"]));
+    // `aye` is no longer drawn: only the dictionary root aye holds it, too few for the writer fit (#486).
+    expect(readings).toEqual(expect.arrayContaining(["ay/eɪ", "eye/aɪ"]));
   });
 
   it("keeps the longer vowel spelling on the first try when single letters are disabled", () => {

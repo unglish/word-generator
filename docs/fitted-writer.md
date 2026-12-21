@@ -59,6 +59,36 @@ for /u/. No table holds a pair that spells a vowel sound with no vowel letter
 except the syllabic consonants and `r` for /ɚ/. The `r` for /ɑ r/ that the
 aligner gave `abattoir` left with it.
 
+## Spellings too few roots hold
+
+A spelling that one or two dictionary roots hold is no evidence of how
+English spells a sound. The aligner gives `r` for /w/ to `croissant` alone
+and `pb` for /b/ only to `cupboard` and `raspberry`. Fitted from them, the
+pair trigram wrote "kwug" as `crug` and put `pb` in generated roots
+([#486](https://github.com/unglish/word-generator/issues/486)).
+
+So the pair tables leave out a one-sound pair whose letters fewer than
+three fitted roots hold for its sound (`MIN_ONE_SOUND_PAIR_ROOTS` in
+`evaluation/corpus/writer-fit.ts`). The roots are counted by letters and
+plain sound, wherever in the root the pair stands and at any stress, since
+a spelling that ends few roots is no rarer for that: `dd` for /d/ ends
+only `add` and `odd` but is in 85 roots. The counts stay keyed as the
+tables key them, so a root's last sound is still counted apart under its
+end key. A left-out pair gets no number in either table, and no count is
+made to or from it. Nor does a pair that only ever follows a left-out pair,
+since no count would reach it: `u` for /ʊ/ ends only `milieu`, after the
+left-out `ie` for /j/, and kept alone it left the writer no spelling for a
+root that ends in /ʊ/. The rest of each root is counted as before, and the
+other pairs keep their order. Two-sound pairs are not left out here; the
+join table has [its own rule](#the-join-table).
+
+Under `writer-alignment-v2` the rule leaves out 208 of the 767 one-sound
+pair keys: 138 whose letters one root holds for the sound, 69 that two
+roots hold, and `u` for /ʊ/ at the root's end. Among them are `r` for /w/,
+`pb` for /b/, `cz` for /z/ (`czar`), `ge` for a final hard /g/ (`renege`),
+`aye` for /aɪ/ and `h` for /θ/ (`eighth`). Every English sound keeps a
+spelling, so only /ɜ/ still needs its `fallbackSpellings` entry.
+
 ## Table
 
 The pair trigram uses the [bigram table](#the-pair-bigram-writer), the
@@ -77,7 +107,7 @@ those draws on position, stress or previous letters.
 pairs, each a letter group with the one or two sounds it spells, as `ck k` or
 `x k s`, between two root edges. The root's last sound is keyed apart, as
 [the root's end](#the-roots-end) describes. Its table,
-`src/core/writers/data/fitted-pair-bigram-v2.json` (52 KB, 19 KB gzipped),
+`src/core/writers/data/fitted-pair-bigram-v2.json` (47 KB, 17 KB gzipped),
 lists the pairs, the root edge first and then most frequent first, and for each
 pair how often each pair follows it. What follows the edge opens a root, and
 the edge following a pair closes one. That is how it learns that `ck` does not
@@ -136,21 +166,23 @@ history; its draw backs off from the root edge to `^`, which counts the same
 first pairs. Before the second pair the last two letters are `^` and the
 first pair's letter when that pair has one letter, as `^b` in `box`.
 
-Its table, `src/core/writers/data/fitted-pair-trigram-v2.json` (214 KB, 68 KB
+Its table, `src/core/writers/data/fitted-pair-trigram-v2.json` (203 KB, 64 KB
 gzipped), holds only the two-pair level. It numbers pairs as the bigram table
 does, records how many pairs that table has and is checked against it when
-loaded. It lists each two-pair history seen in a fitted root, 7,460 of them,
-and how often each pair follows it, 29,981 counts in all. No count is pruned.
+loaded. It lists each two-pair history seen in a fitted root, 7,041 of them,
+and how often each pair follows it, 29,351 counts in all. No count is pruned
+beyond those of the [spellings too few roots hold](#spellings-too-few-roots-hold).
 
 The letter levels are not stored. `fitted-pair-letter-levels.ts` sums them
-from the two tables when the writer is built, in a few milliseconds. Each
-pair after a root's first, and each root's end, is counted in the two-pair
-level after the two pairs before it, and its letter keys depend only on those
-two pairs. So each letter level is the two-pair level summed over the
-histories that share a key. A root's first pair follows the edge alone, with
-every key `^`; the bigram table counts it after the edge. The sums have 3,970
-letter-and-pair histories, 554 two-letter histories and 27 one-letter
-histories. Neither table changed when the letter levels were added.
+from the two tables when the writer is built, in a few milliseconds. Each pair
+after a root's first, and each root's end, is counted in the two-pair level
+after the two pairs before it, unless one of the three is left out, and its
+letter keys depend only on those two pairs. So each letter level is the
+two-pair level summed over the histories that share a key. A root's first pair
+follows the edge alone, with every key `^`; the bigram table counts it after
+the edge. The sums have 3,725 letter-and-pair histories, 551 two-letter
+histories and 27 one-letter histories. Neither table changed when the letter
+levels were added.
 
 Whole-root sampling works as in the bigram, with the state widened to the last
 two pairs. States of the same last pair whose pair before ends in the same
@@ -170,6 +202,9 @@ explicit rule to use a single letter as a whole word. English's
 *a* for /eɪ/ and one third to *i* for /aɪ/. These are modeling choices,
 with one share for each familiar spelling (*a*, *ay* and *i*, *eye*, *aye*
 in their respective groups). They are not estimates of usage frequency.
+Only the root *aye* holds `aye`, so the fitted table no longer has it (see
+[spellings too few roots hold](#spellings-too-few-roots-hold)), and the
+rest of the draw for /aɪ/ goes to the longer spellings it has.
 
 The writer reuses the original roll and divides the remaining probability
 among longer spellings in their fitted proportions. It records the new
@@ -242,11 +277,13 @@ a fixed order, and the first key the table has wins:
 
 A two-sound pair that ends the root is looked up under the end key alone, so
 `x` spells a final /k s/ only where a fitted root ended in it. Under
-`writer-alignment-v2` the end keys took the fit from 606 pairs to 862, and
-leaving out the roots with a vowel sound on no vowel letter took it to 827.
-/w/ and /h/ never end a fitted root, so they take their plain key, and /ɜ/
-takes the fallback as before. Ten sounds end only stressed fitted roots: /ɪ ɛ æ ɔ ʊ ʌ aʊ j ð ʒ/. An
-unstressed one takes the stressed key. Nothing is tuned: the end key is a new key at every level, not a
+`writer-alignment-v2` the end keys took the fit from 606 pairs to 862,
+leaving out the roots with a vowel sound on no vowel letter took it to 827,
+and leaving out [spellings too few roots hold](#spellings-too-few-roots-hold)
+took it to 619. /w/ and /h/ never end a fitted root, and the fit keeps no
+end key for /ɛ æ ʊ/, so these five take their plain key. /ɜ/ takes the
+fallback as before. /ɪ ʌ ɔ aʊ ð j ʒ/ have only a stressed end key; a final
+unstressed sound takes that key. Nothing is tuned: the end key is a new key at every level, not a
 new level or weight.
 
 On 50,000 roots held fixed, the trigram's final doubling in one-syllable roots
