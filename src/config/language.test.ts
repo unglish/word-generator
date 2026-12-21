@@ -996,15 +996,15 @@ describe("validateConfig", () => {
   });
 
   it.each(["boundary", "morphophonemic"])("accepts a frozen %s rewrite pattern from another realm", (kind) => {
-    const match: RegExp = runInNewContext("/p$/");
+    const match: RegExp = runInNewContext("/g$/");
     match.lastIndex = 1;
     Object.freeze(match);
     const generator = withIng(kind === "boundary"
-      ? { boundaryTransforms: [{ name: "double-p", match, replace: "pp", affixMatch: runInNewContext("/^i/") }] }
-      : { morphophonemicRules: [{ name: "double-p", writtenMatch: match, writtenReplace: "pp" }] });
+      ? { boundaryTransforms: [{ name: "double-g", match, replace: "gg", affixMatch: runInNewContext("/^i/") }] }
+      : { morphophonemicRules: [{ name: "double-g", writtenMatch: match, writtenReplace: "gg" }] });
     const word = generator.generateWord({ seed: 3, trace: true });
-    expect(word.trace!.baseSpelling!.surface).toBe("fap");
-    expect(word.written.clean).toBe("fapping");
+    expect(word.trace!.baseSpelling!.surface).toBe("fug");
+    expect(word.written.clean).toBe("fugging");
     expect(match.lastIndex).toBe(1);
   });
 

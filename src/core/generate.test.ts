@@ -196,16 +196,16 @@ describe("Word Generator", () => {
     const capped = createGenerator({ ...englishConfig, writtenFormConstraints: { maxConsonantLetters: 2 } });
 
     expect(unconstrained.generateWord({ seed: 4, morphology: true }).written).toEqual({
-      clean: "cauded",
-      hyphenated: "caud-ed",
+      clean: "coded",
+      hyphenated: "cod-ed",
     });
     expect(unconstrained.generateWord({ seed: 2, morphology: true }).written).toEqual({
-      clean: "charts",
-      hyphenated: "chart-s",
+      clean: "chints",
+      hyphenated: "chint-s",
     });
     expect(capped.generateWord({ seed: 2, morphology: true }).written).toEqual({
-      clean: "chars",
-      hyphenated: "chars",
+      clean: "chins",
+      hyphenated: "chins",
     });
   });
 });

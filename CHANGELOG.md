@@ -105,6 +105,11 @@
 
 ### Fixed
 
+- English picks each closed syllable's vowel knowing how many consonants will
+  follow it. Roots with a long vowel before two consonants fall to about the
+  dictionary's rate, so far fewer end like plurals (`ostrutz`) or in "ayks"
+  spelled `ax` (`hortax`). About a fifth of English seeds give a different word
+  (#484, #671).
 - Config validation catches missing rule entries and non-string sounds in
   root vowel replacements before generation.
 - A sticky affix spelling pattern now runs once per rewrite. The morphology

@@ -39,7 +39,7 @@ const partialRimeJoin = sJoin(syllable => {
 describe("medial root onsets after /ŋk/", () => {
   it.each(["ʃ", "t"] as const)("changes only the licensed /%s/ onset", target => {
     const { seed, index } = searchSeeds(
-      { property: `a root /ŋk.s/ join before a rime licensed for /${target}/`, limit: 10_000 },
+      { property: `a root /ŋk.s/ join before a rime licensed for /${target}/`, limit: 30_000 },
       licensedJoin(target),
     );
     const before = control.generateWord({ seed, trace: true });
@@ -80,7 +80,7 @@ describe("medial root onsets after /ŋk/", () => {
 
   it("respects hard boundary and onset-rime bans even for configured replacements", () => {
     const { seed } = searchSeeds(
-      { property: "a root /ŋk.s/ join before a rime licensed for /ʃ/", limit: 10_000 },
+      { property: "a root /ŋk.s/ join before a rime licensed for /ʃ/", limit: 30_000 },
       licensedJoin("ʃ"),
     );
     const boundary = createGenerator({
@@ -131,10 +131,10 @@ describe("medial coda drops (#618)", () => {
   });
 
   it("preserves the complete /stɚ/ continuation and its trace", () => {
-    const options = { seed: 3_181_289, trace: true };
+    const options = { seed: 3_232_736, trace: true };
     const word = generateWord(options);
     expect(word.lexical!.root.map(syl => joined([...syl.onset, ...syl.nucleus, ...syl.coda])))
-      .toEqual(["s,ɪ,ŋ,k", "s,t,ɚ"]);
+      .toEqual(["b,ʌ,ŋ,k", "s,t,ɚ"]);
     expect(word).toEqual(noDrops.generateWord(options));
   });
 

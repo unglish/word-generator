@@ -249,20 +249,20 @@ describe("single onsets in unstressed final syllables", () => {
     expect(engineDraws(before.trace!)[1].onset).toEqual(["w"]);
     expect(engineDraws(after.trace!)[1].onset).toEqual(["ʃ"]);
     expect(after.trace!.repairs).toEqual([]);
-    expect(after.written.clean).toBe("fercian");
-    expect(after.pronunciation).toBe("ˈfɚ.ʃən");
+    expect(after.written.clean).toBe("forshic");
+    expect(after.pronunciation).toBe("ˈfɚ.ʃɪk");
   });
 
   it("uses the planned stress again when a coda drop changes the previous phone", () => {
-    const options = { seed: 3_756_501_157, trace: true } as const;
+    const options = { seed: 3_756_505_488, trace: true } as const;
     const before = original.generateWord(options).trace!;
     const after = fitted.generateWord(options).trace!;
     expect(engineDraws(after)).toEqual(engineDraws(before));
-    expect(after.fittedStress?.pattern).toBe("PSU");
+    expect(after.fittedStress?.pattern).toBe("UPUU");
     const redraw = (trace: WordTrace) => trace.structural.find(event => event.event === "onsetNeighborRedraw");
-    expect(redraw(before)).toMatchObject({ onsetAfter: ["h"] });
+    expect(redraw(before)).toMatchObject({ onsetAfter: ["l"] });
     expect(redraw(after)).toMatchObject({
-      syllableIndex: 2, previousPhoneBefore: "t", previousPhoneAfter: "r", onsetBefore: ["l"], onsetAfter: ["ʃ"],
+      syllableIndex: 3, previousPhoneBefore: "p", previousPhoneAfter: "ɔ", onsetBefore: ["b"], onsetAfter: ["r"],
     });
   });
 });

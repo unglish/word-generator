@@ -6,6 +6,7 @@ import { JOINT_RIME_ONSET_ENGINE_ID } from "./joint-rime-onset.js";
 import { jointRimeOnsetConfigFromLanguage, rootPhonologyFromLanguage } from "./language-adapters.js";
 import {
   backoffPositionWeight,
+  buildCodaLengthFactors,
   buildMonoClosureTargets,
   buildStressMarginalProbabilities,
   createNucleusSampler,
@@ -169,18 +170,18 @@ describe("fitted English engine honours variety cluster constraints", () => {
 });
 
 describe("fitted morphology vs bare-root coda bans", () => {
-  it("fitted seed 374: plural after root /g/ realizes word-final /gz/", () => {
+  it("fitted seed 254: plural after root /g/ realizes word-final /gz/", () => {
     const { generateWord } = createGenerator({
       ...englishConfig,
       rootEngine: JOINT_RIME_ONSET_ENGINE_ID,
     });
     const word = generateWord({
-      seed: 374,
+      seed: 254,
       morphology: true,
       trace: true,
     });
-    expect(word.written.clean).toBe("blugs");
-    expect(word.pronunciation).toBe("blʌgz");
+    expect(word.written.clean).toBe("fegs");
+    expect(word.pronunciation).toBe("fɛgz");
     expect(word.trace?.morphology?.suffix).toBe("s");
     const draws = word.trace!.stages!.find((s) => s.name === "engineDraws")!.after;
     expect(draws[0]?.coda).toEqual(["g"]);
@@ -618,6 +619,42 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
       .toBeCloseTo(monoTPlain.find(r => r.outcome === "ɔɪ")!.weight * ((25 / 3215) / monoOiDenom), 12);
   });
 
+  it("turns a closure-conditioned vowel draw into a coda-length-conditioned one", () => {
+    // Closed syllables: /eɪ/ 9 single + 1 cluster, /ɛ/ 3 + 7. Open /eɪ/ rows must not count.
+    const rows = [
+      { outcome: "eɪ", weight: 50 }, { outcome: "eɪ t", weight: 9 }, { outcome: "eɪ k s", weight: 1 },
+      { outcome: "ɛ t", weight: 3 }, { outcome: "ɛ k s", weight: 5 }, { outcome: "ɛ k s t", weight: 2 },
+    ];
+    const [single, cluster] = buildCodaLengthFactors(rows);
+    // One prior syllable at the bucket shares: 12 of 20 single, 8 of 20 cluster.
+    expect(single.get("eɪ")).toBeCloseTo(((9 + 0.6) / 11) / 0.6, 12);
+    expect(cluster.get("eɪ")).toBeCloseTo(((1 + 0.4) / 11) / 0.4, 12);
+    expect(cluster.get("ɛ")).toBeCloseTo(((7 + 0.4) / 11) / 0.4, 12);
+    // A length no row has says nothing about any vowel.
+    expect(buildCodaLengthFactors([{ outcome: "eɪ t", weight: 3 }])[1].size).toBe(0);
+  });
+
+  it.each([["mono", undefined], ["final", "S"]] as const)(
+    "draws %s nuclei at the fitted rates for each planned coda length", (pos, level) => {
+      const tables = loadFittedEngineTables();
+      const sampler = createNucleusSampler(tables, rootRules(
+        jointRimeOnsetConfigFromLanguage(englishConfig), rootPhonologyFromLanguage(englishConfig),
+      ));
+      // An empty target map leaves the stress-keyed vowel rows as they are.
+      const stress = level && { key: `${pos} ${level}`, level, byNucleus: new Map(), byNucleusProbability: new Map() };
+      const long = (codaLength: number) => {
+        const rand = createSeededRng(671);
+        let hits = 0;
+        for (let i = 0; i < 4000; i++) {
+          const [vowel] = sampler(pos, [], rand, undefined, stress, codaLength);
+          if (["eɪ", "aɪ", "i:", "əʊ", "u"].includes(vowel.sound)) hits++;
+        }
+        return hits / 4000;
+      };
+      expect(long(2)).toBeLessThan(long(1) / 2);
+      expect(long(3)).toBe(long(2));
+    });
+
   it("introduces supported positive-probability override vowels absent from a stress bucket", () => {
     const tables = loadFittedEngineTables();
     const initUHasOi = Object.entries(tables.nucleusByOnsetStress)
@@ -712,6 +749,6 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
     for (let i = 0; i < 15; i++) {
       expect(partialSampler("init", [], rand2, undefined, legacyUnstressed).map(p => p.sound)).toEqual(["ɪ"]);
     }
-    expect(partialSampler("mono", [], createSeededRng(19), undefined, undefined, true)).toHaveLength(1);
+    expect(partialSampler("mono", [], createSeededRng(19), undefined, undefined, 1)).toHaveLength(1);
   });
 });

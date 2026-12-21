@@ -100,16 +100,16 @@ describe("atomic morphophonemic legality", () => {
     const generator = withRewrite(/^./y, "z");
     const options = { seed: 0, syllableCount: 1 };
     const word = generator.generateWord({ ...options, trace: true });
-    expect(word.written.clean).toBe("zagely");
+    expect(word.written.clean).toBe("zeshly");
     expect(word.trace!.morphology!.alternations).toEqual([{
-      rule: "rewrite", affix: "ly", boundary: "root-suffix", writtenBefore: "mage", writtenAfter: "zage",
+      rule: "rewrite", affix: "ly", boundary: "root-suffix", writtenBefore: "mesh", writtenAfter: "zesh",
     }]);
     expect(generator.generateWord(options).written).toEqual(word.written);
   });
 
   it("omits a matching rewrite that leaves the spelling unchanged", () => {
-    const word = withRewrite(/[csz]$/, "s").generateWord({ seed: 36, syllableCount: 1, trace: true });
-    expect(word.written.clean).toBe("dassly");
+    const word = withRewrite(/[csz]$/, "s").generateWord({ seed: 5, syllableCount: 1, trace: true });
+    expect(word.written.clean).toBe("cussly");
     expect(word.trace!.morphology!.alternations ?? []).toEqual([]);
   });
 

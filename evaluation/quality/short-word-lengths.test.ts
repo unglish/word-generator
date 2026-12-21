@@ -51,11 +51,11 @@ it("matches short bare monosyllables to audited stems", () => {
   expect(mono.length).toBeGreaterThanOrEqual(10_000);
   // archive/pr-568 mapped-roots.jsonl, one vote per source.spelling with one
   // vowel token. The 3,544 stems exclude inflected forms such as cats and walked.
-  // Fitted shares measured on a7d105f8.
-  checkShare(mono, 10_000, 2, 59 / 3_544, 662 / 43_256);
-  checkShare(mono, 10_000, 3, 547 / 3_544, 6_995 / 43_256);
-  checkShare(mono, 10_000, "up to 3", 631 / 3_544, 7_664 / 43_256);
-  checkShare(mono, 10_000, 4, 1_483 / 3_544, 18_011 / 43_256);
+  // Fitted shares measured after coda-length nucleus conditioning (#484, #671).
+  checkShare(mono, 10_000, 2, 59 / 3_544, 664 / 43_256);
+  checkShare(mono, 10_000, 3, 547 / 3_544, 6_507 / 43_256);
+  checkShare(mono, 10_000, "up to 3", 631 / 3_544, 7_178 / 43_256);
+  checkShare(mono, 10_000, 4, 1_483 / 3_544, 18_672 / 43_256);
 });
 
 it("matches finished monosyllables to ordinary CMU spellings including inflections", async () => {
