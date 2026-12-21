@@ -478,7 +478,7 @@ describe("validateConfig", () => {
       enabled: true, reduceSecondaryStress: false,
       rules: [rejectUnknownReads({ source: "ɪ", target: "ə", probability: 100, ...options })],
     };
-    const word = createGenerator(config).generateWord({ seed: 18, syllableCount: 2, morphology: false, trace: true });
+    const word = createGenerator(config).generateWord({ seed: 259, syllableCount: 2, morphology: false, trace: true });
     expect(word.lexical!.syllables[1].nucleus[0].sound).toBe("ɪ");
     expect(word.syllables[1].coda[0].sound).toBe("dʒ");
     expect(word.syllables[1].nucleus[0]).toMatchObject({ sound: "ə", reduced: true });
@@ -791,7 +791,7 @@ describe("validateConfig", () => {
     config.pronunciation.aspiration!.targets = [{ segment: "onset", sounds: ["tʃ"] }];
     config.pronunciation.aspiration!.rules = [{ id: "initial", when: { wordInitial: true }, probability: 100 }];
     const word = createGenerator(config).generateWord({ seed: 1, morphology: false, trace: true });
-    expect(word.pronunciation).toBe("ˈtɪˌkeɪt");
+    expect(word.pronunciation).toBe("ˈtɪˌkæk");
     expect(word.trace!.structural).toContainEqual(expect.objectContaining({
       event: "aspirationDecision", syllableIndex: 0, targetPhoneme: null, applied: false,
     }));

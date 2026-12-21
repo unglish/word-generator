@@ -110,6 +110,11 @@
   dictionary's rate, so far fewer end like plurals (`ostrutz`) or in "ayks"
   spelled `ax` (`hortax`). About a fifth of English seeds give a different word
   (#484, #671).
+- English draws the last vowel and ending of a root from roots of about the same
+  length: two, three, or four and more syllables. Two-syllable roots
+  now end in "ayt", "eyez" and other long-word endings about half as often. About
+  a quarter of English seeds give a different word; one-syllable roots do not
+  change.
 - Config validation catches missing rule entries and non-string sounds in
   root vowel replacements before generation.
 - A sticky affix spelling pattern now runs once per rewrite. The morphology

@@ -39,6 +39,7 @@ import {
   hardBanSetFor,
   isHardBannedCluster,
 } from "../phonotactic-tables.js";
+import type { FinalRimes } from "./final-rimes.js";
 import {
   fittedPosition,
   onsetTablePos,
@@ -706,7 +707,8 @@ export function buildCodaLengthFactors(
  * onset's exact backoff-depth marginal so closure and stress are not
  * double-counted; missing buckets fall back per bucket to position-wide onset
  * conditioning. A closed syllable's stress-keyed draw is then conditioned on
- * its planned coda length ({@link buildCodaLengthFactors}).
+ * its planned coda length ({@link buildCodaLengthFactors}), and a root-final one
+ * on the root's length when `finalRimes` is supplied.
  */
 export function createNucleusSampler(model: FittedEngineTables, rules: RootRules) {
   const { phonemeBySound, positionPhonemes } = rules.tables;
@@ -776,7 +778,8 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
     return rows;
   };
   return (pos: FittedPos, onset: readonly Phoneme[], rand: RNG,
-    penalty?: ClusterContext["repetitionPenalty"], stress?: NucleusWeights, codaLength?: number): Phoneme[] => {
+    penalty?: ClusterContext["repetitionPenalty"], stress?: NucleusWeights, codaLength?: number,
+    finalRimes?: FinalRimes): Phoneme[] => {
     const onsetLast = onset.at(-1)?.sound ?? "#";
     const closed = codaLength === undefined ? undefined : codaLength > 0;
     const monoSource = pos === "mono" && closed !== undefined
@@ -821,12 +824,17 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
         : plainRows;
     }
     const source = monoSource ?? stressSource;
-    if (source?.kind === "stress" && codaLength) {
+    if (source?.kind === "stress" && codaLength !== undefined && (codaLength || finalRimes)) {
       const bucket = codaLengthIndex(codaLength);
-      const closedRows = rows;
-      rows = cached(`${source.key}|${onsetLast}|${stress?.key ?? "mono"}|coda ${bucket}`, () => {
-        const factors = getCodaLengthFactors(pos, stress?.level ?? "P")[bucket - 1];
-        return closedRows.map(row => ({ ...row, weight: row.weight * (factors.get(row.outcome) ?? 1) }));
+      const closureRows = rows;
+      const rootLength = finalRimes?.length ?? "";
+      rows = cached(`${source.key}|${onsetLast}|${stress?.key ?? "mono"}|coda ${bucket}|${rootLength}`, () => {
+        const level = stress?.level ?? "P";
+        const byCoda = bucket ? getCodaLengthFactors(pos, level)[bucket - 1] : undefined;
+        const byRoot = finalRimes?.vowelFactors(level, codaLength);
+        return closureRows.map(row => ({
+          ...row, weight: row.weight * (byCoda?.get(row.outcome) ?? 1) * (byRoot?.get(row.outcome) ?? 1),
+        }));
       });
     }
     if (penalty) {

@@ -3,8 +3,8 @@
  * X5 mapped-roots reference.
  *
  * Keeps stress labels (`P`, `S`, `U`) on rimes and onset→nucleus tables, gives
- * primary-stressed monosyllables their own `mono` / `mono:P` tables, and drops
- * unused bake-off marginals.
+ * primary-stressed monosyllables their own `mono` / `mono:P` tables, splits the
+ * root-final rimes by root length, and drops unused bake-off marginals.
  *
  * Usage:
  *   npm run fit:engine-tables -- --mapped-roots /tmp/e3-fit/mapped-roots.jsonl
@@ -14,6 +14,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { gunzipSync } from "node:zlib";
+import { rootLengthClass, type RootLengthClass } from "../../src/core/engines/fitted-data.js";
 import { fitIdentity, naturalClass, type MappedRootRow } from "./fit-tables.js";
 import { jsonDigest } from "./identity.js";
 import { CMU_ROOT_SYLLABIFICATION_V1 } from "./syllabified-reference.js";
@@ -50,6 +51,8 @@ export interface FittedEngineTables {
   rimeByPos: Record<Pos, WeightedOutcome[]>;
   /** Joint nucleus+coda by position and stress: `${pos}:${stress}` (`mono:P`, `{init,medial,final}:{P,S,U}`). */
   rimeByPosStress: Record<string, WeightedOutcome[]>;
+  /** The `final:${stress}` counts split by root length, then stress. They add up to `rimeByPosStress`. */
+  finalRimesByLength: Record<RootLengthClass, Record<StressLetter, Record<string, number>>>;
   /**
    * Onset conditioned on the previous syllable's last phone (coda final or
    * nucleus when open). Keys: `${pos}|${prevPhone}`.
@@ -111,6 +114,17 @@ function posToWeighted(maps: Record<Pos, Map<string, number>>): Record<Pos, Weig
   };
 }
 
+function finalRimesToRecord(
+  counted: Record<string, Map<string, number>>,
+): FittedEngineTables["finalRimesByLength"] {
+  const byStress = (length: RootLengthClass) => {
+    const rimes = (stress: StressLetter) => Object.fromEntries(
+      toWeighted(counted[`${length}:${stress}`] ?? new Map()).map(({ outcome, weight }) => [outcome, weight]));
+    return { P: rimes("P"), S: rimes("S"), U: rimes("U") };
+  };
+  return { "2": byStress("2"), "3": byStress("3"), "4+": byStress("4+") };
+}
+
 /** Map syllable index and count to position bucket. */
 function slotPos(index: number, syllableCount: number): Pos {
   if (syllableCount === 1) return "mono";
@@ -136,6 +150,7 @@ function accumulateTables(roots: readonly MappedRootRow[], weighting: Weighting)
   const codaByPos = emptyPos();
   const rimeByPos = emptyPos();
   const rimeByPosStress: Record<string, Map<string, number>> = {};
+  const finalRimesByLength: Record<string, Map<string, number>> = {};
   const onsetByPrev: Record<string, Map<string, number>> = {};
   const nucleusByOnset: Record<string, Map<string, number>> = {};
   const nucleusByOnsetClass: Record<string, Map<string, number>> = {};
@@ -190,6 +205,7 @@ function accumulateTables(roots: readonly MappedRootRow[], weighting: Weighting)
       add(codaByPos[pos], codaOutcome, weight);
       add(rimeByPos[pos], rimeOutcome, weight);
       bump(rimeByPosStress, posStress, rimeOutcome, weight);
+      if (pos === "final") bump(finalRimesByLength, `${rootLengthClass(n)}:${stress}`, rimeOutcome, weight);
       bump(nucleusByOnset, `${pos}|${onsetLast}`, nucleusOutcome, weight);
       bump(nucleusByOnsetClass, `${pos}|${onsetClass}`, nucleusOutcome, weight);
       bump(nucleusByOnsetStress, `${posStress}|${onsetLast}`, nucleusOutcome, weight);
@@ -214,6 +230,7 @@ function accumulateTables(roots: readonly MappedRootRow[], weighting: Weighting)
     codaByPos: posToWeighted(codaByPos),
     rimeByPos: posToWeighted(rimeByPos),
     rimeByPosStress: recordToWeighted(rimeByPosStress),
+    finalRimesByLength: finalRimesToRecord(finalRimesByLength),
     onsetByPrev: recordToWeighted(onsetByPrev),
     nucleusByOnset: recordToWeighted(nucleusByOnset),
     nucleusByOnsetClass: recordToWeighted(nucleusByOnsetClass),
@@ -256,6 +273,7 @@ async function main(): Promise<void> {
     codaByPos: built.codaByPos,
     rimeByPos: built.rimeByPos,
     rimeByPosStress: built.rimeByPosStress,
+    finalRimesByLength: built.finalRimesByLength,
     onsetByPrev: built.onsetByPrev,
     nucleusByOnset: built.nucleusByOnset,
     nucleusByOnsetClass: built.nucleusByOnsetClass,

@@ -23,7 +23,7 @@ import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
 import type { BoundaryDropPolicy } from "../segment-boundaries.js";
 import { traceStage, type TraceCollector } from "../trace.js";
 import { codaLengthIndex, STRESS_LEVEL_LETTERS } from "../fitted-stress-data.js";
-import type { FittedStressLetter } from "./fitted-data.js";
+import type { FittedStressLetter, RootLengthClass } from "./fitted-data.js";
 import {
   adjustBoundaryThenAlignOnset,
   prepareRimes,
@@ -38,6 +38,7 @@ import {
   type FittedRules,
 } from "./fitted-common.js";
 import { createClusterSampler } from "./fitted-sampling.js";
+import { createFinalRimes } from "./final-rimes.js";
 import { planFittedStress } from "../fitted-stress.js";
 
 export const JOINT_RIME_ONSET_ENGINE_ID = "joint-rime-onset";
@@ -110,9 +111,12 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
     ? createClusterSampler(rules.tables.positionPhonemes.onset, fittedStress.unstressedFinalOnsets)
     : sampleOnset;
   const planner = { shape: config.shape, limits: rules.tables };
-  const rimeTables = new Array<ReturnType<typeof prepareRimes> | undefined>(16);
+  const finalRimesFor = createFinalRimes(fitted);
+  const rimeTables = new Array<ReturnType<typeof prepareRimes> | undefined>(16 * 4);
   const posIds = { mono: 0, init: 1, medial: 2, final: 3 } as const;
   const stressIds: Record<FittedStressLetter, number> = { P: 1, S: 2, U: 3 };
+  /** Slot 0 holds the pooled rows: one-syllable roots, earlier syllables, and models without per-length counts. */
+  const lengthIds: Record<RootLengthClass, number> = { "2": 1, "3": 2, "4+": 3 };
   const soundIds = new Map<string, number>([["#", 0]]);
   for (const sound of rules.tables.phonemeBySound.keys()) {
     if (!soundIds.has(sound)) soundIds.set(sound, soundIds.size);
@@ -200,6 +204,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
         const selectRand = input.streams("select_segments");
         const rootRepetition = rules.rootRepetition;
         const syllables: Syllable[] = new Array(plans.length);
+        const rootFinalRimes = finalRimesFor(plans.length);
         for (let i = 0; i < plans.length; i++) {
           const plan = plans[i] as SyllableShapePlan;
           const pos = fittedPosition(i, plans.length);
@@ -208,7 +213,8 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
           const repeated = tripleNucleusPenalty({
             syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition,
           });
-          const nucleus = sampleNucleus(pos, onset, selectRand, repeated, planned?.nucleusWeights[i], plan.codaLength);
+          const finalRimes = pos === "final" ? rootFinalRimes : undefined;
+          const nucleus = sampleNucleus(pos, onset, selectRand, repeated, planned?.nucleusWeights[i], plan.codaLength, finalRimes);
           if (nucleus.length === 0) {
             throw new Error("joint-rime-onset: empty nucleus");
           }
@@ -217,10 +223,11 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
             : planned
               ? (STRESS_LEVEL_LETTERS[planned.levels[i]!] as FittedStressLetter)
               : undefined;
-          const rimeSlot = posIds[pos] * 4 + (stressLetter ? stressIds[stressLetter] : 0);
+          const rimeSlot = (finalRimes ? 16 * lengthIds[finalRimes.length] : 0)
+            + posIds[pos] * 4 + (stressLetter ? stressIds[stressLetter] : 0);
           let table = rimeTables[rimeSlot];
           if (!table) {
-            table = prepareRimes(rules, config, pos, stressLetter);
+            table = prepareRimes(rules, finalRimes ? { ...config, model: finalRimes.model } : config, pos, stressLetter);
             rimeTables[rimeSlot] = table;
           }
           const coda = table.draw(onset, nucleus, plan.codaLength, selectRand);

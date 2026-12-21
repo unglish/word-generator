@@ -19,9 +19,9 @@ function weakIngHost(trace: WordTrace): boolean {
 }
 
 describe("English fitted inflections (#658)", () => {
-  it("keeps the planned -s in fookles when the final /l/ multiplier would switch it", () => {
-    const word = prototype.generateWord({ seed: 84, trace: true });
-    expect(word.written.clean).toBe("fookles");
+  it("keeps the planned -s in rannals when the final /l/ multiplier would switch it", () => {
+    const word = prototype.generateWord({ seed: 271, trace: true });
+    expect(word.written.clean).toBe("rannals");
     const decision = word.trace!.morphology!.inflection!;
     expect(decision).toMatchObject({ planned: "s", selected: "s", switchProbability: 0 });
     expect(decision.contexts).toContain("rime U ə l");
@@ -55,18 +55,18 @@ describe("English fitted inflections (#658)", () => {
 
   it("reduces -ing after /mən/ while retaining exceptions on the same ending", () => {
     const shifted = prototype.generateWord({ seed: 2946, trace: true });
-    const kept = prototype.generateWord({ seed: 69, trace: true });
+    const kept = prototype.generateWord({ seed: 8457, trace: true });
     const decision = shifted.trace!.morphology!.inflection!;
     const exception = kept.trace!.morphology!.inflection!;
     expect(shifted.written.clean).toBe("laimans");
-    expect(kept.written.clean).toBe("remaning");
+    expect(kept.written.clean).toBe("spoimmoning");
     expect(decision).toMatchObject({
       planned: "ing", selected: "s", calibration: { context: "syllable U m ə n" },
     });
     expect(exception).toMatchObject({ planned: "ing", selected: "ing", calibration: decision.calibration });
     expect(decision.roll).toBeLessThan(decision.switchProbability);
     expect(exception.roll).toBeGreaterThan(exception.switchProbability);
-    const fallback = prototype.generateWord({ seed: 311, trace: true }).trace!.morphology!.inflection!;
+    const fallback = prototype.generateWord({ seed: 799, trace: true }).trace!.morphology!.inflection!;
     expect(fallback.calibration?.context).toBe("rime U ə n");
     expect(fallback.fitted).toBeGreaterThan(decision.fitted);
   });
@@ -86,14 +86,14 @@ describe("English fitted inflections (#658)", () => {
   it.each([
     [813, "jafforts", "final P t", "s", "s"],
     [2278, "strogeeds", "final P d", "s", "s"],
-    [1, "ticates", "final S t", "s", "s"],
+    [324, "reharbeats", "final S t", "s", "s"],
     [1074, "fractilds", "final S d", "ing", "s"],
-    [652, "trodisureds", "final U d", "ed", "s"],
+    [649, "refiteds", "final U d", "ed", "s"],
     [2269, "pensiding", "final S d", "ing", "ing"],
     [240, "avading", "final P d", "s", "ing"],
     [421, "monimated", "final U t", "ing", "ed"],
     [4286, "fosting", "final M t", "ed", "ing"],
-    [384, "toisureding", "final U d", "ing", "ing"],
+    [1457, "omanding", "final U d", "ing", "ing"],
     [4352, "naboning", "final P n", "ed", "ing"],
   ] as const)("replays the placement of the suffix for seed %i", (seed, spelling, context, planned, selected) => {
     const [word] = expectSameWordsAndDraws(() => prototype.generateWord({ seed, trace: true }),
@@ -124,10 +124,10 @@ describe("English fitted inflections (#658)", () => {
   });
 
   it.each([
-    { seed: 1743, stress: "ˌ", context: "rime S əʊ n", spelling: "blanfatones", selected: "s" },
+    { seed: 1186, stress: "ˌ", context: "rime S əʊ n", spelling: "patones", selected: "s" },
     { seed: 4758, stress: "ˈ", context: "rime P əʊ n", spelling: "lorgoening", selected: "ing" },
     { seed: 10217, stress: "ˌ", context: "final S ŋ", spelling: "grisings", selected: "s" },
-    { seed: 3741, stress: "ˌ", context: "rime S eɪ t", spelling: "wishating", selected: "ing" },
+    { seed: 5309, stress: "ˌ", context: "rime S eɪ t", spelling: "acatertating", selected: "ing" },
   ])("uses the lexical root's stress for $spelling", ({ seed, stress, context, spelling, selected }) => {
     const word = prototype.generateWord({ seed, trace: true });
     expect(word.lexical!.root.at(-1)!.stress).toBe(stress);
@@ -176,7 +176,8 @@ describe("English fitted inflections (#658)", () => {
     const { word, options } = findExample(candidate => {
       const choice = candidate.trace!.morphology!.inflection;
       return choice?.planned === "ing" && weakIngHost(candidate.trace!) && choice.roll >= choice.switchProbability;
-    }, { generator: prototype, property: "a high roll for -ing after weak /ɪŋ/", limit: 30000 });
+      // About 1 word in 20,000 to 80,000 rolls this high, so start near a known one.
+    }, { generator: prototype, property: "a high roll for -ing after weak /ɪŋ/", firstSeed: 70000, limit: 30000 });
     const exception = word.trace!.morphology!.inflection!;
     expect(exception.selected).toBe("ing");
     expect(generateWord(options).trace!.morphology!.inflection).toMatchObject({
@@ -196,17 +197,17 @@ describe("English fitted inflections (#658)", () => {
     expect(word).toEqual(control);
   });
 
-  it("keeps the root of tuminging and changes the attached form on draw 30", () => {
+  it("keeps the root of elettinging and changes the attached form on draw 390", () => {
     const before = createSeededRng(69212153);
     const after = createSeededRng(69212153);
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 390; i++) {
       unconditioned.generateWord({ rand: before });
       generateWord({ rand: after });
     }
     const control = unconditioned.generateWord({ rand: before, trace: true });
     const word = generateWord({ rand: after, trace: true });
-    expect(control.written.clean).toBe("tuminging");
-    expect(word.written.clean).toBe("tumings");
+    expect(control.written.clean).toBe("elettinging");
+    expect(word.written.clean).toBe("elettings");
     expect(word.lexical!.root).toEqual(control.lexical!.root);
     expect(word.trace!.morphology!.inflection).toMatchObject({
       planned: "ing", selected: "s", contexts: expect.arrayContaining(["rime U ɪ ŋ"]),

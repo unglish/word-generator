@@ -42,7 +42,7 @@ it.each(openingCases)("replays only the winning opening after %s", (property, { 
 });
 
 it.each([
-  918008458, // spelling changes
+  918009485, // the reading would respell ecache as echash
   918001583, // prefixed
   918002908, // suffixed
 ])("keeps the complete trace at %i", seed => {
