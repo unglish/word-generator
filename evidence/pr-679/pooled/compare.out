@@ -1,0 +1,69 @@
+# Generated words, seeds 0-199999, generateWord({ seed, trace: true }), default config
+
+## #486 group A (words)
+| Row | main | per-key | pooled | pooled example |
+|---|---:|---:|---:|---|
+| Root-initial "kw" written `cr` | 145 | 0 | 0 |  |
+| "kw" written `cr` inside a root | 27 | 0 | 0 |  |
+| "b" written `pb` | 48 | 0 | 0 |  |
+| Root-final `of` for "v" | 30 | 0 | 0 |  |
+| Root-final `ge` for hard "g" | 13 | 0 | 0 |  |
+| Root-final `ce` for "sh" | 6 | 0 | 5 | 65239 `vactiziced` "VAK-tee-zisht", 87837 `coundwrice` "KOWN-drish" |
+| `chi`/`tsh`/`se` for "sh" before a consonant | 13 | 0 | 0 |  |
+| Union | 282 | 0 | 5 | |
+
+## Spellings the per-key rule lost
+| Row | main | per-key | pooled | pooled example |
+|---|---:|---:|---:|---|
+| Root-final `dd` for "d" | 16 | 0 | 16 | 3667 `unadd` "un-AD", 13146 `outodds` "OWT-ahdz" |
+| `dd` for "d" inside a root | 820 | 827 | 826 | 92 `sekeedoddle` "si-kee-DAH-duhl", 289 `ejeddar` "i-JE-dur" |
+| `ugh` for "f" (any position) | 149 | 0 | 156 | 286 `salaughs` "suh-LAFS", 2228 `claughism` "KLAF-iz-uhm" |
+| `gh` for "f" (any position) | 87 | 90 | 87 | 3919 `toughard` "TU-furd", 5913 `haughie` "HAW-fee" |
+| `aye` for "eye" | 2 | 0 | 0 |  |
+| `teth` for "t-th" (`te` t + `th` th) | 0 | 35 | 35 | 1790 `rateth` "raytth", 3221 `outcrateth` "OWT-kraytth" |
+| `ce` for "sh" inside a root | 168 | 162 | 162 | 61 `etaceous` "e-TAY-shuhs", 515 `contaceacate` "kuhn-TAY-shuh-kayt" |
+
+## Root starts (roots / words)
+- `kh`: main 74 / 69; per-key 76 / 71; pooled 77 / 72
+- `ph`: main 1298 / 1220; per-key 1312 / 1233; pooled 1313 / 1233
+- `pf`: main 23 / 20; per-key 0 / 0; pooled 0 / 0
+- `gn`: main 187 / 175; per-key 160 / 150; pooled 190 / 178
+
+## How much changes
+- per-key vs main: words 7541 (3.77%), root sounds 2, pronunciations 2
+- pooled vs main: words 5408 (2.70%), root sounds 2, pronunciations 2
+- pooled vs per-key: words 2631 (1.32%), root sounds 0, pronunciations 0
+   sounds: 70924 main `ectiont` "EK-shuhnt" -> pooled `exiant` "IK-shuhnt"
+   sounds: 123479 main `exide` "EK-seyed" -> pooled `excide` "IK-seyed"
+
+## One-sound pair use vs main (main -> per-key -> pooled)
+biggest losses: c k: 35439->35279->35256; r w: 174->0->0; an æ: 96->0->0; j h: 85->0->0; ia aɪ: 77->0->0; sh ʒ: 64->0->0; eigh aɪ: 61->0->0; n j: 56->0->0; oe ɛ: 54->0->0; ew j: 51->0->0; uh ʊ: 50->0->0; ngh ŋ: 49->0->0; pb b: 48->0->0; t ʃ: 47->0->0; ssi ʒ: 47->0->0; h θ: 45->0->0; au æ: 45->0->0; z ʒ: 44->0->0; ore ɔ: 42->0->0; g n: 40->0->0; ore ɚ: 39->0->0; th tʃ: 38->0->0; ha ɑ: 38->0->0; vi v: 38->0->0; t t: 74761->74741->74724
+pairs pooled uses that main never does: none
+pairs per-key never used that pooled uses again: 13: ugh f 149->156; ot əʊ 67->65; gne n 45->48; wo u 47->47; ae eɪ 45->43; is i: 41->42; awe ɑ 39->41; ough u 32->37; ough aʊ 36->36; ay i: 32->32; ieu u 32->31; irr ɚ 27->28; ge ʒ 10->15
+
+# 20 random changed words, origin/main -> pooled branch (seeds 0-199999, shuffle seed 486)
+
+5408 of 200000 words change. Sounds are a plain respelling, stressed syllable in capitals.
+
+| seed | sounds | main | pooled | per-key |
+|---:|---|---|---|---|
+| 1030 | mur-BAH-swahk | `merbossoic` | `merbasewark` | `merbasewark` |
+| 8845 | chuh-TAWR-lee | `ciatorely` | `chatorely` | `chatorely` |
+| 27509 | noh-MEN-thuh-wuhs | `nomenthihuous` | `nomentheuous` | `nomentheuous` |
+| 28415 | MAWT-id | `mauted` | `mated` | `mated` |
+| 29922 | hi-DAYZH-muhlz | `headazimals` | `headasimals` | `headasimals` |
+| 44987 | BLANG-ee | `blanky` | `blangy` | `blangy` |
+| 52670 | PI-suhmd | `pysamed` | `pyssomed` | `pyssomed` |
+| 73776 | HAW-kluhnz | `hocolans` | `hawklons` | `hawklons` |
+| 80599 | KWUU-ruh-blin-ing | `crurablining` | `kworablining` | `kworablining` |
+| 84136 | YUU-mik | `eumic` | `youmic` | `youmic` |
+| 88078 | YAHT-uhd | `yachted` | `yotted` | `yotted` |
+| 90466 | KA-luh-bees-iz | `calebeisses` | `calibeses` | `calibeses` |
+| 91419 | LUK-shur | `luctar` | `lucksher` | `lucksher` |
+| 102589 | koh-LEEFS | `colefs` | `coleafs` | `coleafs` |
+| 118913 | dis-FAWFT-ing | `disforefting` | `disfawfting` | `disfoughting` |
+| 125234 | FROH-skruhdz | `frostscreds` | `froscreds` | `froscreds` |
+| 139944 | choo-VUR | `choovur` | `choover` | `choovur` |
+| 142657 | voh-DALZ | `vodails` | `vodals` | `vodals` |
+| 178684 | yownj | `ewounge` | `younge` | `younge` |
+| 193617 | LA-kuh-fuh | `lacquefa` | `lacopha` | `lacopha` |
