@@ -86,14 +86,14 @@ describe("English fitted inflections (#658)", () => {
   it.each([
     [813, "jafforts", "final P t", "s", "s"],
     [2278, "strogeeds", "final P d", "s", "s"],
-    [2127, "minsots", "final S t", "s", "s"],
+    [1, "ticates", "final S t", "s", "s"],
     [1074, "fractilds", "final S d", "ing", "s"],
     [652, "trodisureds", "final U d", "ed", "s"],
     [2269, "pensiding", "final S d", "ing", "ing"],
-    [218, "malpeeding", "final P d", "s", "ing"],
+    [240, "avading", "final P d", "s", "ing"],
     [421, "monimated", "final U t", "ing", "ed"],
-    [4286, "foosting", "final M t", "ed", "ing"],
-    [1153, "fiftwoolding", "final U d", "ing", "ing"],
+    [4286, "fosting", "final M t", "ed", "ing"],
+    [384, "toisureding", "final U d", "ing", "ing"],
     [4352, "naboning", "final P n", "ed", "ing"],
   ] as const)("replays the placement of the suffix for seed %i", (seed, spelling, context, planned, selected) => {
     const [word] = expectSameWordsAndDraws(() => prototype.generateWord({ seed, trace: true }),
@@ -106,7 +106,7 @@ describe("English fitted inflections (#658)", () => {
   it("keeps the -ed share among -ed and -ing near the dictionary after each stop", () => {
     const rand = createSeededRng(658060);
     const afterT: string[] = [], afterD: string[] = [];
-    for (let i = 0; i < 4000; i++) {
+    for (let i = 0; i < 20_000; i++) {
       const word = prototype.generateWord({ rand, trace: true });
       const suffix = word.trace!.morphology!.suffix;
       if (suffix !== "ed" && suffix !== "ing") continue;
@@ -115,8 +115,8 @@ describe("English fitted inflections (#658)", () => {
       if (final === "d") afterD.push(suffix);
     }
     const edShare = (forms: string[]) => forms.filter(form => form === "ed").length / forms.length;
-    expect(afterT.length).toBeGreaterThan(90);
-    expect(afterD.length).toBeGreaterThan(25);
+    expect(afterT.length).toBeGreaterThan(450);
+    expect(afterD.length).toBeGreaterThan(125);
     // Audited linked forms, counting one vote for each -ed or -ing spelling.
     expect(Math.abs(edShare(afterT) - 995 / 1860)).toBeLessThan(0.1);
     expect(Math.abs(edShare(afterD) - 241 / 510)).toBeLessThan(0.12);
@@ -251,7 +251,7 @@ describe("English fitted inflections (#658)", () => {
     const primaryStops: number[] = [], weakD: number[] = [], weakT: number[] = [];
     const weakIng: number[] = [];
     let before = 0, after = 0, totalBefore = 0, totalAfter = 0;
-    for (let i = 0; i < 4000; i++) {
+    for (let i = 0; i < 12_000; i++) {
       const control = unconditioned.generateWord({ rand: a, trace: true }).trace!;
       const word = prototype.generateWord({ rand: b, trace: true });
       const candidate = word.trace!;
@@ -325,6 +325,6 @@ describe("English fitted inflections (#658)", () => {
     expect(after).toBeLessThan(before / 2);
     expect(weakIng.length).toBeGreaterThan(10);
     expect(mean(weakIng)).toBeLessThan(0.05);
-    expect(Math.abs(totalAfter - totalBefore)).toBeLessThan(80);
+    expect(Math.abs(totalAfter - totalBefore)).toBeLessThan(240);
   });
 });

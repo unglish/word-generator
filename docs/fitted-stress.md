@@ -253,6 +253,22 @@ derived from `rimeByPosStress["mono:P"]`. English also sets
 `CODA_ZERO_WEIGHT_MID_WORD = 18000` (`src/config/weights.ts`) so medial
 open-syllable rates stay aligned with the fitted tables.
 
+A closed syllable's vowel is then conditioned on its planned coda length, one
+phone or more:
+
+```
+factor(vowel) = P(coda length | vowel, closed) / P(coda length | closed)
+```
+
+Both come from the `(position, level)` rows of `rimeByPosStress`, with one
+syllable at the overall shares added to each vowel's counts. By Bayes the factor
+equals `P(vowel | coda length) / P(vowel | closed)`. Without it the vowel would be
+drawn knowing only that a coda follows. Long vowels seldom take two consonants, so
+the few endings they have, such as "ayks" or "oots", would be drawn many times too
+often ([#484](https://github.com/unglish/word-generator/issues/484),
+[#671](https://github.com/unglish/word-generator/issues/671)). The factor applies
+only where stress-keyed rows exist.
+
 When picking a coda, `prepareRimes` tries `(position, stress)` rows in
 `rimeByPosStress` first, then `position:P` (when secondary-stressed), then
 position-only `rimeByPos`, and tries non-empty same-vowel fitted rimes across

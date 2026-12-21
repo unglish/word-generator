@@ -13,6 +13,7 @@ import { adjustBoundary, type BoundaryDropPolicy } from "../segment-boundaries.j
 import { runRootRepairs } from "../repair.js";
 import { applyStress } from "../pronounce.js";
 import type { NucleusWeights, PlannedStress } from "../fitted-stress.js";
+import { codaLengthIndex } from "../fitted-stress-data.js";
 import { clearBannedSecondaryStress } from "../stress-repair.js";
 import {
   alternateUnstressedRootNuclei,
@@ -658,6 +659,45 @@ export function buildMonoClosureTargets(
   return [targetsFor(open, totalOpen), targetsFor(closed, totalClosed)];
 }
 
+/** Smooth each vowel's coda lengths with one syllable at the bucket's overall shares. */
+const PRIOR_CODA_LENGTH_SYLLABLES = 1;
+
+/**
+ * How much more often each vowel's closed syllables have a one-phone coda
+ * (`[0]`) or a longer one (`[1]`) than all closed syllables in `rows` do:
+ *
+ *   factor = P(coda length | vowel, closed) / P(coda length | closed)
+ *
+ * By Bayes this equals P(vowel | coda length) / P(vowel | closed), so it turns
+ * a vowel draw that knows only the closure into one that knows the length.
+ */
+export function buildCodaLengthFactors(
+  rows: readonly FittedWeightedOutcome[],
+): readonly [single: ReadonlyMap<string, number>, cluster: ReadonlyMap<string, number>] {
+  const totals = [0, 0];
+  const byVowel = new Map<string, [number, number]>();
+  for (const { outcome, weight } of rows) {
+    const [vowel, ...coda] = outcome.split(" ");
+    if (!coda.length) continue;
+    const bucket = codaLengthIndex(coda.length) - 1;
+    const counts = byVowel.get(vowel) ?? [0, 0];
+    counts[bucket] += weight;
+    totals[bucket] += weight;
+    byVowel.set(vowel, counts);
+  }
+  const all = totals[0] + totals[1];
+  const factorsFor = (bucket: 0 | 1): ReadonlyMap<string, number> => {
+    const share = totals[bucket] / all;
+    if (!(share > 0)) return new Map();
+    return new Map([...byVowel].map(([vowel, counts]) => {
+      const seen = counts[0] + counts[1];
+      const smoothed = (counts[bucket] + PRIOR_CODA_LENGTH_SYLLABLES * share) / (seen + PRIOR_CODA_LENGTH_SYLLABLES);
+      return [vowel, smoothed / share];
+    }));
+  };
+  return [factorsFor(0), factorsFor(1)];
+}
+
 /**
  * Build an inventory-specific sampler for the fixed onset-conditioned backoff
  * rows. When stress-keyed tables are present for a `(pos, stress)` bucket and
@@ -665,7 +705,8 @@ export function buildMonoClosureTargets(
  * onset→nucleus tables multiplied by closure-given-stress ratios using each
  * onset's exact backoff-depth marginal so closure and stress are not
  * double-counted; missing buckets fall back per bucket to position-wide onset
- * conditioning.
+ * conditioning. A closed syllable's stress-keyed draw is then conditioned on
+ * its planned coda length ({@link buildCodaLengthFactors}).
  */
 export function createNucleusSampler(model: FittedEngineTables, rules: RootRules) {
   const { phonemeBySound, positionPhonemes } = rules.tables;
@@ -715,6 +756,16 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
     }
     return source;
   };
+  const codaLengthFactors = new Map<string, ReturnType<typeof buildCodaLengthFactors>>();
+  const getCodaLengthFactors = (pos: FittedPos, stress: FittedStressLetter) => {
+    const key = `${pos}:${stress}`;
+    let factors = codaLengthFactors.get(key);
+    if (!factors) {
+      factors = buildCodaLengthFactors(pickRimeRowsStress(model, pos, stress));
+      codaLengthFactors.set(key, factors);
+    }
+    return factors;
+  };
   const prepared = new Map<string, FittedWeightedOutcome[]>();
   const cached = (key: string, build: () => FittedWeightedOutcome[]): FittedWeightedOutcome[] => {
     let rows = prepared.get(key);
@@ -725,8 +776,9 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
     return rows;
   };
   return (pos: FittedPos, onset: readonly Phoneme[], rand: RNG,
-    penalty?: ClusterContext["repetitionPenalty"], stress?: NucleusWeights, closed?: boolean): Phoneme[] => {
+    penalty?: ClusterContext["repetitionPenalty"], stress?: NucleusWeights, codaLength?: number): Phoneme[] => {
     const onsetLast = onset.at(-1)?.sound ?? "#";
+    const closed = codaLength === undefined ? undefined : codaLength > 0;
     const monoSource = pos === "mono" && closed !== undefined
       ? getStressSource("mono", "P")
       : undefined;
@@ -767,6 +819,15 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
         ? cached(`${plainKey}|${stress.key}`, () => plainRows.map(row =>
           ({ ...row, weight: row.weight * (stress.byNucleus.get(row.outcome) ?? 1) })))
         : plainRows;
+    }
+    const source = monoSource ?? stressSource;
+    if (source?.kind === "stress" && codaLength) {
+      const bucket = codaLengthIndex(codaLength);
+      const closedRows = rows;
+      rows = cached(`${source.key}|${onsetLast}|${stress?.key ?? "mono"}|coda ${bucket}`, () => {
+        const factors = getCodaLengthFactors(pos, stress?.level ?? "P")[bucket - 1];
+        return closedRows.map(row => ({ ...row, weight: row.weight * (factors.get(row.outcome) ?? 1) }));
+      });
     }
     if (penalty) {
       rows = rows.map(row =>

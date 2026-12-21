@@ -208,8 +208,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
           const repeated = tripleNucleusPenalty({
             syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition,
           });
-          const isClosed = plan.codaLength > 0;
-          const nucleus = sampleNucleus(pos, onset, selectRand, repeated, planned?.nucleusWeights[i], isClosed);
+          const nucleus = sampleNucleus(pos, onset, selectRand, repeated, planned?.nucleusWeights[i], plan.codaLength);
           if (nucleus.length === 0) {
             throw new Error("joint-rime-onset: empty nucleus");
           }

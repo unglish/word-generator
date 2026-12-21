@@ -190,7 +190,7 @@ describe("pair trigram writer (#604 W4)", () => {
 
   it.each([
     [124, "ph", "foy", "fɔɪ"],
-    [3849, "kh", "kowse", "kaʊs"],
+    [833, "kh", "ked", "kʰɛd"],
     [4226, "pf", "faw", "fɔ"],
   ] as const)("limits unsupported initial spellings at seed %i (%s)", (seed, _initial, clean, pronunciation) => {
     const options = { seed, syllableCount: 1, morphology: false };
