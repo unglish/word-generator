@@ -10,7 +10,9 @@
  *
  * Every fit leaves out the roots CMU reads by their letters' names and the
  * roots the aligner gives a vowel sound to letters with no vowel letter (see
- * `isLeftOutOfFit`), so all three tables are fitted from the same roots.
+ * `isLeftOutOfFit`), so all three tables are fitted from the same roots. The
+ * pair tables also drop a one-sound pair too few of those roots hold
+ * (`MIN_ONE_SOUND_PAIR_ROOTS`).
  */
 import { ROOT_EDGE, rootEndSound, type FittedPairBigramTable } from "../../src/core/writers/fitted-pair-bigram-data.js";
 import { joinContext, type FittedPairJoinTable, type JoinCounts } from "../../src/core/writers/fitted-pair-join-data.js";
@@ -134,25 +136,47 @@ export function pairKeys({ pairs }: AlignedRoot): string[] {
 }
 
 /**
+ * The fewest fitted roots that must hold a one-sound pair for the pair tables
+ * to keep it. One or two roots are no evidence of how English spells a sound:
+ * the aligner's `r` for /w/ is in `croissant` alone and `pb` for /b/ only in
+ * `cupboard` and `raspberry`, and fitted from them the writer spelled /kw/ as
+ * `cr` (#486).
+ */
+export const MIN_ONE_SOUND_PAIR_ROOTS = 3;
+
+/** The one-sound pairs, keyed by `pairKeys`, that fewer than `MIN_ONE_SOUND_PAIR_ROOTS` of `roots` hold. */
+function rareOneSoundPairs(roots: readonly AlignedRoot[]): Set<string> {
+  const holders = new Map<string, number>();
+  for (const root of roots) {
+    const keys = pairKeys(root).filter((_, index) => root.pairs[index].sounds.length === 1);
+    for (const key of new Set(keys)) bump(holders, key);
+  }
+  return new Set([...holders].filter(([, count]) => count < MIN_ONE_SOUND_PAIR_ROOTS).map(([key]) => key));
+}
+
+/**
  * Count the aligned roots as chains of pairs between root edges, keyed by
  * `pairKeys`. Pairs are numbered most frequent first, ties by key, after the
  * edge. The left-out rule reads the plain sounds, so it runs before the keys
- * mark the end.
+ * mark the end. A one-sound pair fewer than `MIN_ONE_SOUND_PAIR_ROOTS` roots
+ * hold gets no number, and no count is made to or from it; the rest of its
+ * root is counted as before.
  */
 export function fitPairBigramTable(roots: Iterable<AlignedRoot>): PairBigramCounts {
-  const chains: string[][] = [];
+  const kept = fitted(roots);
+  const rare = rareOneSoundPairs(kept);
+  const chains = kept.map(pairKeys);
   const frequency = new Map<string, number>();
-  for (const root of fitted(roots)) {
-    const chain = pairKeys(root);
-    for (const key of chain) bump(frequency, key);
-    chains.push(chain);
-  }
+  for (const key of chains.flat()) if (!rare.has(key)) bump(frequency, key);
   const keys = ["", ...[...frequency].sort(([a, x], [b, y]) => y - x || compare(a, b)).map(([key]) => key)];
   const index = new Map(keys.map((key, i) => [key, i]));
   const follows = keys.map(() => new Map<number, number>());
   for (const chain of chains) {
-    const ids = [ROOT_EDGE, ...chain.map(key => index.get(key)!), ROOT_EDGE];
-    for (let k = 1; k < ids.length; k++) follows[ids[k - 1]].set(ids[k], (follows[ids[k - 1]].get(ids[k]) ?? 0) + 1);
+    const ids = [ROOT_EDGE, ...chain.map(key => index.get(key)), ROOT_EDGE];
+    for (let k = 1; k < ids.length; k++) {
+      const [last, id] = ids.slice(k - 1, k + 1);
+      if (last !== undefined && id !== undefined) follows[last].set(id, (follows[last].get(id) ?? 0) + 1);
+    }
   }
   return { pairs: keys, follows: follows.map(next => [...next].sort(([a], [b]) => a - b).flat()) };
 }
@@ -162,19 +186,21 @@ export type PairTrigramCounts = Pick<FittedPairTrigramTable, "pairCount" | "hist
 /**
  * Count what follows each two-pair history, numbering pairs as `pairs` (from
  * `fitPairBigramTable` on the same roots) does. The edge opens a root once,
- * so a root's first pair has no two-pair history. Histories are in pair
- * order.
+ * so a root's first pair has no two-pair history. A pair `pairs` lacks, as a
+ * rare one-sound pair, is in no count. Histories are in pair order.
  */
 export function fitPairTrigramTable(roots: Iterable<AlignedRoot>, pairs: readonly string[]): PairTrigramCounts {
   const index = new Map(pairs.map((key, i) => [key, i]));
   const follows = new Map<number, Map<number, number>>();
   for (const root of fitted(roots)) {
-    const ids = [ROOT_EDGE, ...pairKeys(root).map(key => index.get(key)!), ROOT_EDGE];
+    const ids = [ROOT_EDGE, ...pairKeys(root).map(key => index.get(key)), ROOT_EDGE];
     for (let k = 2; k < ids.length; k++) {
-      const history = ids[k - 2] * pairs.length + ids[k - 1];
+      const [before, last, id] = ids.slice(k - 2, k + 1);
+      if (before === undefined || last === undefined || id === undefined) continue;
+      const history = before * pairs.length + last;
       if (!follows.has(history)) follows.set(history, new Map());
       const next = follows.get(history)!;
-      next.set(ids[k], (next.get(ids[k]) ?? 0) + 1);
+      next.set(id, (next.get(id) ?? 0) + 1);
     }
   }
   const histories = [...follows.keys()].sort((a, b) => a - b);
