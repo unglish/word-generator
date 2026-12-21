@@ -150,21 +150,49 @@ export function sequencesOf(root: SoundRoot): Set<string> {
 export const PSEUDOCOUNT = 0.5;
 export const EXAMPLES = 3;
 
-/** Roots that hold a sequence on one side, and the first few of them. */
-interface Side { roots: number; examples: string[] }
+/** Roots that hold a sequence on one side, also by syllable count, and the first few of them. */
+interface Side { roots: number; bySyllables: Map<number, number>; examples: string[] }
 export interface SequenceRow {
   sequence: string;
   generated: Side;
   dictionary: Side;
-  /** Generated rate over dictionary rate, each count plus `PSEUDOCOUNT`. */
+  /** The dictionary's roots with the sequence, each root carrying its syllable count's weight. */
+  matchedRoots: number;
+  /** Generated rate over length-matched dictionary rate, each count plus `PSEUDOCOUNT`. */
   ratio: number;
 }
 export interface Ranking {
   generatedRoots: number;
   dictionaryRoots: number;
+  /** The weights' total over the dictionary: `dictionaryRoots` when it has every syllable count the sample has. */
+  matchedDictionaryRoots: number;
+  lengths: SyllableCountShare[];
   rows: SequenceRow[];
   /** Vowels, stress-marked as in a sequence, that generated roots hold and no dictionary root does, with their generated roots. */
   vowelsOnlyGenerated: ReadonlyMap<string, number>;
+}
+
+/** One syllable count's roots on each side, and the weight its dictionary roots carry. */
+export interface SyllableCountShare { syllables: number; generated: number; dictionary: number; weight: number }
+
+const countLengths = (roots: readonly SoundRoot[]) => {
+  const counts = new Map<number, number>();
+  for (const { syllables } of roots) counts.set(syllables.length, (counts.get(syllables.length) ?? 0) + 1);
+  return counts;
+};
+
+/**
+ * Weigh the dictionary's roots so that its syllable counts have the sample's
+ * shares: generated share over dictionary share. A count that only one side
+ * has gets weight 0, since there is nothing to match it with.
+ */
+export function matchSyllableCounts(dictionary: readonly SoundRoot[], generated: readonly SoundRoot[]): SyllableCountShare[] {
+  const own = countLengths(dictionary);
+  const sample = countLengths(generated);
+  return [...new Set([...own.keys(), ...sample.keys()])].sort((a, b) => a - b).map((syllables) => {
+    const [d, g] = [own.get(syllables) ?? 0, sample.get(syllables) ?? 0];
+    return { syllables, generated: g, dictionary: d, weight: d ? (g / generated.length) / (d / dictionary.length) : 0 };
+  });
 }
 
 /** The stress-marked vowels of a root. */
@@ -174,8 +202,10 @@ function tally(roots: readonly SoundRoot[], keysOf: (root: SoundRoot) => Set<str
   const bySequence = new Map<string, Side>();
   for (const root of roots) {
     for (const sequence of keysOf(root)) {
-      const side = bySequence.get(sequence) ?? { roots: 0, examples: [] };
+      const side = bySequence.get(sequence) ?? { roots: 0, bySyllables: new Map<number, number>(), examples: [] };
+      const syllables = root.syllables.length;
       side.roots++;
+      side.bySyllables.set(syllables, (side.bySyllables.get(syllables) ?? 0) + 1);
       if (side.examples.length < EXAMPLES) side.examples.push(root.label);
       bySequence.set(sequence, side);
     }
@@ -184,24 +214,33 @@ function tally(roots: readonly SoundRoot[], keysOf: (root: SoundRoot) => Set<str
 }
 
 const byCodeUnits = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-/** Larger ratio first, compared by cross products of the smoothed counts: exact, so equal ratios tie. */
+/** Larger ratio first, compared by cross products of the smoothed counts, so rows with equal counts tie. */
 const byRatio = (a: SequenceRow, b: SequenceRow) =>
-  (b.generated.roots + PSEUDOCOUNT) * (a.dictionary.roots + PSEUDOCOUNT) - (a.generated.roots + PSEUDOCOUNT) * (b.dictionary.roots + PSEUDOCOUNT);
+  (b.generated.roots + PSEUDOCOUNT) * (a.matchedRoots + PSEUDOCOUNT) - (a.generated.roots + PSEUDOCOUNT) * (b.matchedRoots + PSEUDOCOUNT);
 
 /**
  * Every sequence the generated roots hold in at least `minCount` roots, by
- * ratio, then generated count, then the sequence. Roots are read as given:
+ * ratio, then generated count, then the sequence. The dictionary's rate is
+ * taken at the sample's syllable counts (`matchSyllableCounts`): English makes
+ * shorter roots than the dictionary on purpose, and sequences typical of short
+ * roots would otherwise rank for that alone. Roots are read as given:
  * split them with `resyllabify` first.
  */
 export function rankSequences(dictionary: readonly SoundRoot[], generated: readonly SoundRoot[], minCount: number): Ranking {
   const dictionaryTally = tally(dictionary);
-  const none: Side = { roots: 0, examples: [] };
+  const lengths = matchSyllableCounts(dictionary, generated);
+  // Sum in one fixed order, so sides with equal counts get equal totals.
+  const weigh = (countOf: (syllables: number) => number) =>
+    lengths.reduce((total, { syllables, weight }) => total + weight * countOf(syllables), 0);
+  const matchedDictionaryRoots = lengths.reduce((total, { weight, dictionary: roots }) => total + weight * roots, 0);
+  const none: Side = { roots: 0, bySyllables: new Map(), examples: [] };
   const rows = [...tally(generated)]
     .filter(([, side]) => side.roots >= minCount)
     .map(([sequence, side]): SequenceRow => {
       const other = dictionaryTally.get(sequence) ?? none;
-      const ratio = ((side.roots + PSEUDOCOUNT) / generated.length) / ((other.roots + PSEUDOCOUNT) / dictionary.length);
-      return { sequence, generated: side, dictionary: other, ratio };
+      const matchedRoots = weigh((syllables) => other.bySyllables.get(syllables) ?? 0);
+      const ratio = ((side.roots + PSEUDOCOUNT) / generated.length) / ((matchedRoots + PSEUDOCOUNT) / matchedDictionaryRoots);
+      return { sequence, generated: side, dictionary: other, matchedRoots, ratio };
     })
     .sort((a, b) => byRatio(a, b) || b.generated.roots - a.generated.roots || byCodeUnits(a.sequence, b.sequence));
   const dictionaryVowels = tally(dictionary, vowelsOf);
@@ -209,7 +248,7 @@ export function rankSequences(dictionary: readonly SoundRoot[], generated: reado
     .filter(([vowel]) => !dictionaryVowels.has(vowel))
     .sort(([a, x], [b, y]) => y.roots - x.roots || byCodeUnits(a, b))
     .map(([vowel, side]) => [vowel, side.roots]));
-  return { generatedRoots: generated.length, dictionaryRoots: dictionary.length, rows, vowelsOnlyGenerated };
+  return { generatedRoots: generated.length, dictionaryRoots: dictionary.length, matchedDictionaryRoots, lengths, rows, vowelsOnlyGenerated };
 }
 
 // ---------------------------------------------------------------------------
@@ -223,14 +262,14 @@ export const VOWEL_ONLY_GENERATED_MARK = "°";
 
 /** The ranking table, one row per sequence, the first `top` rows. */
 export function formatRanking(ranking: Ranking, top: number): string[] {
-  const { generatedRoots, dictionaryRoots, vowelsOnlyGenerated } = ranking;
+  const { generatedRoots, matchedDictionaryRoots, vowelsOnlyGenerated } = ranking;
   const mark = (sequence: string) => (sequence.split(" ").some((key) => vowelsOnlyGenerated.has(key)) ? ` ${VOWEL_ONLY_GENERATED_MARK}` : "");
   return [
-    "| Rank | Sequence | Generated roots | Dictionary roots | Ratio | Generated examples | Dictionary examples |",
+    "| Rank | Sequence | Generated roots | Dictionary roots (length-matched share) | Ratio | Generated examples | Dictionary examples |",
     "| ---: | --- | ---: | ---: | ---: | --- | --- |",
     ...ranking.rows.slice(0, top).map((row, index) =>
       `| ${index + 1} | \`${row.sequence}\`${mark(row.sequence)} | ${row.generated.roots} (${percent(row.generated.roots, generatedRoots)}) | ` +
-      `${row.dictionary.roots} (${percent(row.dictionary.roots, dictionaryRoots)}) | ${row.ratio.toFixed(1)} | ` +
+      `${row.dictionary.roots} (${percent(row.matchedRoots, matchedDictionaryRoots)}) | ${row.ratio.toFixed(1)} | ` +
       `${examples(row.generated)} | ${examples(row.dictionary)} |`),
   ];
 }

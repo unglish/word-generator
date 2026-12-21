@@ -44,13 +44,26 @@ description ([where evidence lives](experiments.md#where-evidence-lives)).
   into the ratio of every sequence with a stressed vowel.
 - **Counts.** Each side counts the roots that hold a sequence, once per root.
 
+## Length match
+
+The dictionary's roots are weighted so that each syllable count has the same
+share as in the sample. A root of `n` syllables carries the sample's share of
+`n`-syllable roots over the dictionary's share. English makes shorter roots than
+the dictionary on purpose, so that finished words come out at the right length:
+about 75% of its roots have one or two syllables, against 53% of the
+dictionary's. Without the match, sequences typical of short roots rank high for
+that reason alone. The report prints the counts and weights. A syllable count
+that only one side has gets weight 0. The match covers syllable count only, not
+stress or coda length, so a ratio can still reflect either.
+
 ## Ranking
 
-The ratio is the sample's share of roots over the dictionary's share, with 0.5
-added to both counts. A sequence that no dictionary root has gets a finite
+The ratio is the sample's share of roots over the dictionary's length-matched
+share, with 0.5 added to both counts. A sequence that no dictionary root has gets a finite
 ratio and ranks by its own count. Only sequences in at least `--min-count`
 sample roots rank. Equal ratios go to the larger count, then to the sequence in
-code-unit order. Each row shows both counts, the ratio, the first three sample
+code-unit order. Each row shows both unweighted counts, the
+dictionary's length-matched share, the ratio, the first three sample
 words with seed and IPA, and the first three dictionary spellings.
 
 The report lists the vowels, with their stress, that some sample root has and

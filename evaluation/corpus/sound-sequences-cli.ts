@@ -73,7 +73,9 @@ const lines = [
   `- **Sequences.** Two or three symbols in a row, a symbol being a phoneme id or the root's edge \`${EDGE}\`. Only sequences that touch ` +
     `the edge or cross a syllable or slot boundary count. \`${STRESS_MARK}\` marks a vowel with primary or secondary stress; ` +
     "a vowel without it is unstressed. Each side counts the roots that hold a sequence, once per root.",
-  `- **Ranking.** Sequences in at least ${minCount} sample roots, by ratio: the sample's share of roots over the dictionary's, ` +
+  "- **Length match.** Each dictionary root is weighted so that syllable counts have the sample's shares. Sample and dictionary roots, and the weight, by syllable count: " +
+    `${ranking.lengths.map(({ syllables, generated: g, dictionary: d, weight }) => `${syllables}: ${g}, ${d}, ×${weight.toFixed(2)}`).join("; ")}.`,
+  `- **Ranking.** Sequences in at least ${minCount} sample roots, by ratio: the sample's share of roots over the dictionary's length-matched share, ` +
     `each count plus ${PSEUDOCOUNT}, so a sequence the dictionary lacks ranks by its own count. Ties go to the larger count, then the sequence.`,
   `- **Vowels the dictionary lacks.** ${vowelsOnlyGenerated}`,
   "- **Use.** A guide for review packets, not a gate.",
