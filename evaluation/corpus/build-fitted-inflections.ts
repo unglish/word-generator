@@ -7,7 +7,7 @@ import { resolveAllomorph } from "../../src/core/morphology/attach.js";
 import {
   adjustedOdds, boundedShift, calibrateLength, calibrateShift, type CalibrationSample, finalOnly,
   fitEqualLengthTransfers, lengthAdjustment, type LengthCalibration, lengthShift, lengthTransfer, savedSyllables,
-  rimeAdjustment, splitRimeCalibration, syllableAdjustment,
+  rimeAdjustment, sOnlyOddsLimit, splitRimeCalibration, syllableAdjustment,
 } from "./inflection-fit.js";
 import { fitInflections, readInflectionReference, scoreInflections } from "./inflection-reference.js";
 
@@ -115,6 +115,13 @@ for (const [rime, parent] of adjustments) {
   const { syllables } = rimes.get(rime)!;
   const { shared } = parent;
   const unsplit = multiplier(parent.final, shared);
+  // When only -s occurs, no onset has evidence for -ed or -ing.
+  // A syllable multiplier would override this limit in the sampler.
+  const limit = sOnlyOddsLimit(model.counts[rime]);
+  if (limit !== undefined) {
+    oddsByRime[rime] = Math.min(unsplit, limit);
+    continue;
+  }
   const split = splitRimeCalibration(rime, syllables, model.counts, coverage, unsplit);
   oddsByRime[rime] = split ? Number(split.byRime.toFixed(6)) : unsplit;
   for (const key of syllables.keys()) {

@@ -177,6 +177,7 @@ describe("English fitted inflections (#658)", () => {
     const finals = new Set(["n", "k", "l", "r"]);
     const primary: string[] = [], secondary: string[] = [], secondaryAte: string[] = [];
     const primaryStops: number[] = [], weakD: number[] = [], weakT: number[] = [];
+    const weakIng: number[] = [];
     let before = 0, after = 0, totalBefore = 0, totalAfter = 0;
     for (let i = 0; i < 4000; i++) {
       const control = generateWord({ rand: a, trace: true }).trace!;
@@ -219,6 +220,7 @@ describe("English fitted inflections (#658)", () => {
         otherSchwaNAfter += target(y.suffix);
       }
       if (!y.inflection?.contexts.some(key => weak.has(key))) continue;
+      if (y.inflection.contexts.includes("rime U ɪ ŋ")) weakIng.push(y.inflection.fitted);
       before += target(x.suffix);
       after += target(y.suffix);
     }
@@ -249,6 +251,8 @@ describe("English fitted inflections (#658)", () => {
     expect(Math.abs(otherSchwaNAfter / otherSchwaNCount - 185 / 487)).toBeLessThan(0.1);
     expect(before).toBeGreaterThan(20);
     expect(after).toBeLessThan(before / 2);
+    expect(weakIng.length).toBeGreaterThan(10);
+    expect(mean(weakIng)).toBeLessThan(0.05);
     expect(Math.abs(totalAfter - totalBefore)).toBeLessThan(80);
   });
 });

@@ -1,8 +1,16 @@
 import { expect, it } from "vitest";
 import {
   adjustedOdds, boundedShift, calibrateLength, calibrateShift, finalOnly, fitEqualLengthTransfers,
-  lengthAdjustment, lengthShift, lengthTransfer, rimeAdjustment, savedSyllables, syllableAdjustment, splitRimeCalibration,
+  lengthAdjustment, lengthShift, lengthTransfer, rimeAdjustment, savedSyllables, sOnlyOddsLimit,
+  syllableAdjustment, splitRimeCalibration,
 } from "../corpus/inflection-fit.js";
+
+it("limits the odds more as evidence for -s alone grows and leaves mixed rimes alone", () => {
+  expect(sOnlyOddsLimit([0, 8])).toBe(0.5);
+  expect(sOnlyOddsLimit([0, 32])).toBe(0.2);
+  expect(sOnlyOddsLimit([1, 32])).toBeUndefined();
+  expect(sOnlyOddsLimit([0, 0])).toBeUndefined();
+});
 
 it("accounts for other suffixes and protects well-supported rimes near the prior", () => {
   const common = rimeAdjustment([400, 300], 1000, 0.8, 0.5);

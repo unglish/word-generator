@@ -35,3 +35,12 @@ Each supported context blends its counts with 32 observations at the
 preceding probability. Contexts with fewer than three competing forms
 fall back to the preceding level. These scores measure the dictionary
 fit before any adjustment for the mix of roots in generated words.
+
+The final three columns isolate supported rimes where the training folds
+have only -s among the three competing suffixes. `sOnlyN` counts all
+held-out forms for these rimes, including any -ed and -ing exceptions.
+`sOnlyBase` scores the full syllable model on this subset. `sOnlyLimited`
+adds only the [odds limit](english-inflections.md#when-only-one-suffix-occurs).
+The fitter uses eight prior observations, selected by comparing powers
+of two from 1 to 128 in these folds. The scores describe the fit used to
+choose that value. They do not estimate reader preference.

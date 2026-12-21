@@ -33,8 +33,12 @@ JS
 For a paired sample, give each arm its own `createSeededRng(seed)` and read one
 word from each stream per draw. Compare the two `trace.random.key` values.
 The [development protocol](../evaluation/quality/protocol.json) supplies
-five 10,000-draw streams for `lexicon-default`. Measure each ending among
-all suffixed words with that lexical root ending. Include words with a prefix.
+five 10,000-draw streams for `lexicon-default`. Count each ending among all
+suffixed words with that root ending, including words with a prefix. Use
+the syllables just before `repairAffixBoundaryNucleus` in the winning trace,
+or just before `assembleMorphology` if the repair stage did not run.
+The suffix choice sees these sounds. The saved lexical root can already
+include a vowel replacement triggered by the chosen suffix.
 Check overall suffix frequencies, repairs, root and winner changes, finished
 syllable counts, distinct spellings and ordinary dictionary matches. A blind
 read of changed pairs can inform a decision about the default.
@@ -47,8 +51,23 @@ a suffix and how to read the trace.
 With the tag `archive/pr-568` available locally, run `npm run fit:inflections`.
 Pass `-- --out tmp/inflections.json` to write a separate copy. The
 [inflection reference](inflection-reference.md) describes the source,
-counting rules, minimum support and the five-fold scores printed before
-calibration.
+counting rules, minimum support and the five-fold scores. The fit also
+samples the current generator, so changes to root selection can change the
+calibration even if the dictionary counts stay the same.
+
+### When only one suffix occurs
+
+Some endings, such as the unstressed /ɪŋ/ of *ceiling*, occur with -s
+but never with -ed or -ing in the audited forms. A shared adjustment for
+word length can raise the odds of attaching another -ing to those roots.
+
+For a supported rime with zero -ed and -ing observations and `n` examples
+of -s, the fitter caps the odds multiplier at `8 / (8 + n)`. With 34
+examples of -s, the cap is about 19% of the original smoothed odds. This
+still allows exceptions. The fitter keeps any smaller multiplier and
+omits whole-syllable multipliers that would override the cap. It applies
+the cap after fitting the shared shifts. This can increase the overall
+share of -s.
 
 ### Why count the other suffixes?
 

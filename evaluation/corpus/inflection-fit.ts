@@ -40,6 +40,16 @@ const SYLLABLE_THRESHOLD = 2 * INFLECTION_PRIOR_COUNT;
 // pronunciation folds. Heavier smoothing hid differences between onsets.
 const OTHER_ONSET_PRIOR_COUNT = 4;
 
+// In five pronunciation folds, eight gave the lowest held-out log loss
+// among powers of two from 1 to 128 for supported rimes with only -s.
+const S_ONLY_PRIOR_COUNT = 8;
+
+/** Cap the odds multiplier for a supported rime without ruling out exceptions. */
+export function sOnlyOddsLimit([targets, alternatives]: readonly number[]): number | undefined {
+  if (targets !== 0 || !alternatives) return;
+  return Number((S_ONLY_PRIOR_COUNT / (S_ONLY_PRIOR_COUNT + alternatives)).toFixed(6));
+}
+
 /** Taper the shared shift without changing the correction for other suffixes. */
 function taperShift(parent: OddsAdjustment, counts: readonly number[], threshold: number): OddsAdjustment | undefined {
   const support = counts[0] + counts[1];
