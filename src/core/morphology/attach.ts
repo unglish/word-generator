@@ -190,6 +190,13 @@ function fromStart<T>(pattern: RegExp, run: (pattern: RegExp) => T): T {
   }
 }
 
+function hasBlockedBy(transforms: readonly BoundaryTransform[]): boolean {
+  for (let i = 0; i < transforms.length; i++) {
+    if (optionalSetting(transforms[i], "blockedBy")?.length) return true;
+  }
+  return false;
+}
+
 export function applyBoundaryTransformsDetailed(
   rootWritten: string,
   transforms: BoundaryTransform[],
@@ -197,11 +204,15 @@ export function applyBoundaryTransformsDetailed(
   resolvedAffixWritten?: string,
 ): BoundaryTransformApplication {
   const firedNames: string[] = [];
-  const fired = new Set<string>();
+  const fired = hasBlockedBy(transforms) ? new Set<string>() : undefined;
   let result = rootWritten;
   let affixWritten: string | undefined;
-  for (const t of transforms) {
-    if (optionalSetting(t, "blockedBy")?.some((name) => fired.has(name))) continue;
+  for (let i = 0; i < transforms.length; i++) {
+    const t = transforms[i];
+    if (fired) {
+      const blockedBy = optionalSetting(t, "blockedBy");
+      if (blockedBy && blockedBy.some((name) => fired.has(name))) continue;
+    }
     const affixMatch = optionalSetting(t, "affixMatch");
     const currentAffixWritten = affixWritten ?? resolvedAffixWritten;
     if (affixMatch && (currentAffixWritten === undefined || !fromStart(affixMatch, re => re.test(currentAffixWritten)))) continue;
@@ -211,7 +222,7 @@ export function applyBoundaryTransformsDetailed(
     // Even an unchanged match can block another transform or set the affix.
     if (fromStart(t.match, re => re.test(result))) {
       result = fromStart(t.match, re => result.replace(re, t.replace));
-      fired.add(t.name);
+      fired?.add(t.name);
       firedNames.push(t.name);
       affixWritten = optionalSetting(t, "affixWritten") ?? affixWritten;
     }
@@ -256,10 +267,19 @@ export function resolveAllomorph(
   boundarySyllable: Syllable | undefined,
   isPrefix: boolean,
 ): ResolvedAffix {
-  const selected = affix.allomorphs
-    ?.map((variant, index) => ({ variant, index }))
-    .sort((a, b) => allomorphSpecificity(a.variant) - allomorphSpecificity(b.variant))
-    .find(({ variant }) => matchesAllomorph(variant, phoneme, boundarySyllable, isPrefix));
+  let selected: { variant: AllomorphVariant; index: number } | undefined;
+  let bestSpec = Infinity;
+  if (affix.allomorphs?.length) {
+    for (let index = 0; index < affix.allomorphs.length; index++) {
+      const variant = affix.allomorphs[index];
+      const spec = allomorphSpecificity(variant);
+      if (spec >= bestSpec) continue;
+      if (matchesAllomorph(variant, phoneme, boundarySyllable, isPrefix)) {
+        bestSpec = spec;
+        selected = { variant, index };
+      }
+    }
+  }
   const form = selected ? { ...selected.variant, written: selected.variant.written ?? affix.written } : affix;
   return {
     planned: snapshotAffixForm(affix),
@@ -330,6 +350,16 @@ interface MorphophonemicPolicyContext {
   evaluations: MorphophonemicEvaluation[];
 }
 
+function isSortedByPriority(rules: readonly MorphophonemicRule[]): boolean {
+  let prev = rules[0].priority ?? 100;
+  for (let i = 1; i < rules.length; i++) {
+    const curr = rules[i].priority ?? 100;
+    if (curr < prev) return false;
+    prev = curr;
+  }
+  return true;
+}
+
 function prepareMorphophonemicRules(
   rootSyllables: Syllable[],
   affix: Affix,
@@ -337,16 +367,22 @@ function prepareMorphophonemicRules(
   resolvePhoneme: (sound: string) => Phoneme,
   policy?: MorphophonemicPolicyContext,
 ): PreparedMorphophonemicRule[] {
-  if (!affix.morphophonemicRules?.length) return [];
-  const sortedRules = [...affix.morphophonemicRules].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
+  const rules = affix.morphophonemicRules;
+  if (!rules?.length) return [];
+  const sortedRules = isSortedByPriority(rules)
+    ? rules.map((rule, ruleIndex) => ({ rule, ruleIndex }))
+    : rules
+      .map((rule, ruleIndex) => ({ rule, ruleIndex }))
+      .sort((a, b) => (a.rule.priority ?? 100) - (b.rule.priority ?? 100));
   const prepared: PreparedMorphophonemicRule[] = [];
   const boundary = isPrefix ? "prefix-root" : "root-suffix";
 
-  for (const rule of sortedRules) {
+  for (let i = 0; i < sortedRules.length; i++) {
+    const { rule, ruleIndex } = sortedRules[i];
     const ref = getBoundarySegmentRef(rootSyllables, isPrefix, rule.target ?? "edge");
     const evaluation: MorphophonemicEvaluation | undefined = policy
       ? {
-        ruleIndex: affix.morphophonemicRules.indexOf(rule),
+        ruleIndex,
         affixIndex: policy.affixIndex,
         boundary,
         rule: rule.name,

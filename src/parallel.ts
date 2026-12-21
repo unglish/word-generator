@@ -1,0 +1,325 @@
+/**
+ * Node-only deterministic parallel batch generation using `worker_threads`.
+ *
+ * Each word derives its entire RNG tree from two draws of the caller's stream
+ * (`StreamKey`), so pre-drawing keys sequentially and fanning chunks across a
+ * worker pool produces output identical to single-threaded `generateWords`.
+ *
+ * Keep this module out of `src/index.ts` so the package entry point and browser
+ * bundle remain free of `node:*` imports.
+ */
+import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { availableParallelism } from "node:os";
+import { pathToFileURL } from "node:url";
+import { Worker } from "node:worker_threads";
+import {
+  drawBatchKeys,
+  generateCompactWordsFromKeys,
+  generateWordsFromKeys,
+  generateWordStringsFromKeys,
+  type CompactWord,
+  type KeyedWordGenerationOptions,
+} from "./core/generate.js";
+import type { Word, WordGenerationOptions } from "./types.js";
+import type { WorkerBatchFormat, WorkerBatchReply, WorkerBatchRequest } from "./parallel-worker.js";
+
+export type { CompactWord } from "./core/generate.js";
+
+export interface WordPoolOptions {
+  /** Number of worker threads. Defaults to `min(availableParallelism(), 8)`. */
+  workers?: number;
+  /** Call `worker.unref()` so idle workers do not keep the Node event loop alive. */
+  unref?: boolean;
+}
+
+export interface WordPool {
+  generateWords(count: number, options?: WordGenerationOptions): Promise<Word[]>;
+  generateCompact(count: number, options?: WordGenerationOptions): Promise<CompactWord[]>;
+  generateStrings(count: number, options?: WordGenerationOptions): Promise<string[]>;
+  close(): Promise<void>;
+}
+
+const INLINE_THRESHOLD = 500;
+
+interface WorkerErrorReply {
+  id: number;
+  error: { name: string; message: string };
+}
+
+type RawWorkerMessage = WorkerBatchReply | WorkerErrorReply;
+
+function isErrorReply(message: RawWorkerMessage): message is WorkerErrorReply {
+  return "error" in message;
+}
+
+function defaultWorkerCount(): number {
+  return Math.max(1, Math.min(availableParallelism(), 8));
+}
+
+function resolveWorkerCount(workers: number | undefined): number {
+  if (workers === undefined) return defaultWorkerCount();
+  if (!Number.isInteger(workers) || workers < 1) {
+    throw new RangeError("workers must be a positive integer.");
+  }
+  return workers;
+}
+
+function stripRngOptions(options: WordGenerationOptions): KeyedWordGenerationOptions {
+  const keyed: KeyedWordGenerationOptions = {};
+  if (options.syllableCount !== undefined) keyed.syllableCount = options.syllableCount;
+  if (options.morphology !== undefined) keyed.morphology = Boolean(options.morphology);
+  if (options.trace !== undefined) keyed.trace = Boolean(options.trace);
+  return keyed;
+}
+
+function workerEnvWithoutInputType(): NodeJS.ProcessEnv | undefined {
+  const raw = process.env.NODE_OPTIONS;
+  if (!raw || !raw.includes("--input-type")) return undefined;
+  const cleaned = raw.replace(/(?:^|\s)--input-type(?:=\S+|\s+\S+)?/g, " ").trim();
+  return { ...process.env, NODE_OPTIONS: cleaned };
+}
+
+const TS_WORKER_BOOTSTRAP = [
+  "(async () => {",
+  "  const { workerData } = await import(\"node:worker_threads\");",
+  "  const { register: registerCjs } = await import(workerData.__tsxCjsApiUrl);",
+  "  const { register: registerEsm } = await import(workerData.__tsxEsmApiUrl);",
+  "  registerCjs();",
+  "  registerEsm();",
+  "  await import(workerData.__workerUrl);",
+  "})();",
+].join("\n");
+
+function spawnParallelWorker(): Worker {
+  const jsUrl = new URL("./parallel-worker.js", import.meta.url);
+  if (existsSync(jsUrl)) {
+    const env = workerEnvWithoutInputType();
+    return new Worker(jsUrl, { execArgv: [], ...(env ? { env } : {}) });
+  }
+  const tsUrl = new URL("./parallel-worker.ts", import.meta.url);
+  const req = createRequire(import.meta.url);
+  return new Worker(TS_WORKER_BOOTSTRAP, {
+    eval: true,
+    execArgv: [],
+    workerData: {
+      __tsxCjsApiUrl: pathToFileURL(req.resolve("tsx/cjs/api")).href,
+      __tsxEsmApiUrl: pathToFileURL(req.resolve("tsx/esm/api")).href,
+      __workerUrl: tsUrl.href,
+    },
+  });
+}
+
+function reconstructError(info: { name: string; message: string }): Error {
+  if (info.name === "RangeError") return new RangeError(info.message);
+  return new Error(info.message);
+}
+
+interface PendingTask {
+  resolve(reply: WorkerBatchReply): void;
+  reject(error: unknown): void;
+}
+
+interface PoolWorker {
+  readonly worker: Worker;
+  readonly pending: Map<number, PendingTask>;
+  alive: boolean;
+}
+
+export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
+  const workerCount = resolveWorkerCount(poolOptions.workers);
+  const unrefWorkers = poolOptions.unref ?? false;
+  let closed = false;
+  let nextRequestId = 1;
+  let pool: PoolWorker[] | undefined;
+
+  function createPoolWorker(): PoolWorker {
+    const worker = spawnParallelWorker();
+    if (unrefWorkers) worker.unref();
+    const pending = new Map<number, PendingTask>();
+    const entry: PoolWorker = { worker, pending, alive: true };
+    worker.on("message", (message: RawWorkerMessage) => {
+      const task = pending.get(message.id);
+      if (!task) return;
+      pending.delete(message.id);
+      if (unrefWorkers && pending.size === 0) worker.unref();
+      if (isErrorReply(message)) task.reject(reconstructError(message.error));
+      else task.resolve(message);
+    });
+    worker.on("error", (error: unknown) => {
+      entry.alive = false;
+      for (const task of pending.values()) task.reject(error);
+      pending.clear();
+      if (unrefWorkers) worker.unref();
+    });
+    worker.on("exit", (code: number) => {
+      entry.alive = false;
+      if (pending.size === 0) return;
+      const err = new Error(`WordPool worker exited with code ${code}.`);
+      for (const task of pending.values()) task.reject(err);
+      pending.clear();
+    });
+    return entry;
+  }
+
+  function ensureWorkers(): PoolWorker[] {
+    if (closed) throw new Error("WordPool is closed.");
+    if (!pool) {
+      const created: PoolWorker[] = [];
+      try {
+        for (let i = 0; i < workerCount; i++) created.push(createPoolWorker());
+      } catch (error) {
+        for (const entry of created) void entry.worker.terminate();
+        throw error;
+      }
+      pool = created;
+      return pool;
+    }
+    for (let i = 0; i < pool.length; i++) {
+      if (!pool[i].alive) pool[i] = createPoolWorker();
+    }
+    return pool;
+  }
+
+  function dispatch(
+    entry: PoolWorker,
+    startIndex: number,
+    keys: Uint32Array,
+    format: WorkerBatchFormat,
+    options: KeyedWordGenerationOptions,
+  ): Promise<WorkerBatchReply> {
+    if (!entry.alive) {
+      return Promise.reject(new Error("WordPool worker is not running."));
+    }
+    const id = nextRequestId++;
+    const message: WorkerBatchRequest = { id, startIndex, keys, format, options };
+    return new Promise<WorkerBatchReply>((resolve, reject) => {
+      entry.pending.set(id, { resolve, reject });
+      if (unrefWorkers && entry.pending.size === 1) entry.worker.ref();
+      try {
+        entry.worker.postMessage(message, [keys.buffer as ArrayBuffer]);
+      } catch (error) {
+        entry.pending.delete(id);
+        if (unrefWorkers && entry.pending.size === 0) entry.worker.unref();
+        reject(error);
+      }
+    });
+  }
+
+  async function runBatch(
+    count: number,
+    format: WorkerBatchFormat,
+    options: WordGenerationOptions,
+  ): Promise<WorkerBatchReply[]> {
+    const keys = drawBatchKeys(count, options);
+    const keyedOptions = stripRngOptions(options);
+    const activeWorkers = ensureWorkers();
+    const shards = Math.min(activeWorkers.length, count);
+    const base = Math.floor(count / shards);
+    const remainder = count % shards;
+    const promises: Promise<WorkerBatchReply>[] = [];
+    let offset = 0;
+    for (let i = 0; i < shards; i++) {
+      const size = base + (i < remainder ? 1 : 0);
+      const chunk = keys.slice(offset * 2, (offset + size) * 2);
+      promises.push(dispatch(activeWorkers[i], offset, chunk, format, keyedOptions));
+      offset += size;
+    }
+    return Promise.all(promises);
+  }
+
+  async function executeBatch<T>(
+    count: number,
+    format: WorkerBatchFormat,
+    options: WordGenerationOptions,
+    runInline: (keys: Uint32Array, keyed: KeyedWordGenerationOptions) => T[],
+    appendReply: (out: T[], reply: WorkerBatchReply) => void,
+  ): Promise<T[]> {
+    if (closed) throw new Error("WordPool is closed.");
+    if (count === 0) {
+      drawBatchKeys(0, options);
+      return [];
+    }
+    if (workerCount === 1 || count < INLINE_THRESHOLD) {
+      return runInline(drawBatchKeys(count, options), stripRngOptions(options));
+    }
+    const replies = await runBatch(count, format, options);
+    const out = new Array<T>(count);
+    for (let r = 0; r < replies.length; r++) appendReply(out, replies[r]);
+    return out;
+  }
+
+  return {
+    generateWords(count: number, options: WordGenerationOptions = {}): Promise<Word[]> {
+      return executeBatch(count, "word", options, generateWordsFromKeys, (out, reply) => {
+        if (reply.format !== "word") throw new Error("Unexpected worker reply format.");
+        const { startIndex, results } = reply;
+        for (let i = 0; i < results.length; i++) out[startIndex + i] = results[i];
+      });
+    },
+
+    generateCompact(count: number, options: WordGenerationOptions = {}): Promise<CompactWord[]> {
+      return executeBatch(count, "compact", options, generateCompactWordsFromKeys, (out, reply) => {
+        if (reply.format !== "compact") throw new Error("Unexpected worker reply format.");
+        const { startIndex, results } = reply;
+        if (results.packed) {
+          const cleans = results.clean.split("\0");
+          const hyphenateds = results.hyphenated.split("\0");
+          const pronunciations = results.pronunciation.split("\0");
+          for (let i = 0; i < cleans.length; i++) {
+            out[startIndex + i] = {
+              clean: cleans[i],
+              hyphenated: hyphenateds[i],
+              pronunciation: pronunciations[i],
+            };
+          }
+        } else {
+          for (let i = 0; i < results.items.length; i++) out[startIndex + i] = results.items[i];
+        }
+      });
+    },
+
+    generateStrings(count: number, options: WordGenerationOptions = {}): Promise<string[]> {
+      return executeBatch(count, "string", options, generateWordStringsFromKeys, (out, reply) => {
+        if (reply.format !== "string") throw new Error("Unexpected worker reply format.");
+        const { startIndex, results } = reply;
+        const items = results.packed ? results.clean.split("\0") : results.items;
+        for (let i = 0; i < items.length; i++) out[startIndex + i] = items[i];
+      });
+    },
+
+    async close(): Promise<void> {
+      if (closed) return;
+      closed = true;
+      const active = pool;
+      pool = undefined;
+      if (!active) return;
+      await Promise.all(active.map(({ worker }) => worker.terminate()));
+    },
+  };
+}
+
+let sharedPool: WordPool | undefined;
+
+function getSharedPool(): WordPool {
+  if (!sharedPool) sharedPool = createWordPool({ unref: true });
+  return sharedPool;
+}
+
+export function generateWordsParallel(count: number, options?: WordGenerationOptions): Promise<Word[]> {
+  return getSharedPool().generateWords(count, options);
+}
+
+export function generateCompactWordsParallel(count: number, options?: WordGenerationOptions): Promise<CompactWord[]> {
+  return getSharedPool().generateCompact(count, options);
+}
+
+export function generateWordStringsParallel(count: number, options?: WordGenerationOptions): Promise<string[]> {
+  return getSharedPool().generateStrings(count, options);
+}
+
+export async function closeWordPool(): Promise<void> {
+  const active = sharedPool;
+  sharedPool = undefined;
+  if (active) await active.close();
+}

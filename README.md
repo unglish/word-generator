@@ -33,6 +33,44 @@ console.log(batch.map(w => w.written.clean));
 `generateWords(count, { seed })` is deterministic and yields different words in
 the same seeded stream.
 
+### Parallel batch generation (Node.js)
+
+For large batches in Node.js, import `@unglish/word-generator/parallel`. It is
+kept separate from the main browser-safe entry point and produces output
+identical to `generateWords` by pre-drawing per-word stream keys on the main
+thread before distributing shards across `worker_threads`.
+
+```ts
+import {
+  closeWordPool,
+  createWordPool,
+  generateCompactWordsParallel,
+  generateWordsParallel,
+  generateWordStringsParallel,
+} from "@unglish/word-generator/parallel";
+
+const pool = createWordPool(); // defaults to min(availableParallelism(), 8)
+try {
+  const words = await pool.generateWords(50_000, { seed: 42 });
+  const compact = await pool.generateCompact(100_000, { seed: 42 }); // { clean, hyphenated, pronunciation }
+  const strings = await pool.generateStrings(100_000, { seed: 42 }); // clean spellings only
+  console.log(words.length, compact.length, strings.length);
+} finally {
+  await pool.close();
+}
+
+// Or use the shared lazy pool (workers are unref'd when idle):
+const more = await generateWordStringsParallel(100_000, { seed: 42 });
+await generateCompactWordsParallel(10_000, { seed: 42 });
+await generateWordsParallel(10_000, { seed: 42 });
+await closeWordPool();
+```
+
+`generateStrings` and `generateCompact` transfer packed NUL-delimited strings
+for maximum batch throughput (~110k–120k words/sec on a 10-core machine), while
+`generateWords` returns full nested `Word` objects over structured clone
+(~35k words/sec untraced; keep large traced corpora worker-side).
+
 English uses `joint-rime-onset` to draw root sounds. It uses dictionary
 pronunciations to choose vowels in the context of the preceding consonant
 and consonant endings in the context of the vowel. Custom language configs

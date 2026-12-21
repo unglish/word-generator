@@ -15,7 +15,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { compareDistributions, pearson } from "../dist/core/distribution-quality.js";
-import { SAMPLING_METHOD, parseSeeds, sampleWords, traceWitnesses, validateSampleCount } from "./lib/analyzer-sampling.mjs";
+import { SAMPLING_METHOD, parseSeeds, traceWitnesses, validateSampleCount } from "./lib/analyzer-sampling.mjs";
+import { runAnalyzerShards } from "./lib/analyzer-worker.mjs";
 
 const DEFAULT_SEEDS = [42, 123, 456, 789, 1337];
 const DEFAULT_COUNT_PER_SEED = 400_000;
@@ -37,29 +38,6 @@ function loadCmuFrequencies() {
     freq[tri] = count / total;
   }
   return freq;
-}
-
-function isAlphaTrigram(s) {
-  return /^[a-z]{3}$/.test(s);
-}
-
-function countSampleTrigrams({ seed, count, morphology }) {
-  const trigramCounts = {};
-  const firstOccurrences = {};
-  let totalTrigrams = 0;
-
-  for (const { word: generated, ...location } of sampleWords({ seed, count, morphology })) {
-    const word = generated.written.clean.toLowerCase();
-    for (let j = 0; j < word.length - 2; j++) {
-      const tri = word.slice(j, j + 3);
-      if (!isAlphaTrigram(tri)) continue;
-      firstOccurrences[tri] ??= location;
-      trigramCounts[tri] = (trigramCounts[tri] || 0) + 1;
-      totalTrigrams++;
-    }
-  }
-
-  return { trigramCounts, totalTrigrams, firstOccurrences };
 }
 
 export function deriveMetrics({ trigramCounts, totalTrigrams, cmuFreq, minOverrepFreq, minUnderrepFreq }) {
@@ -186,7 +164,7 @@ function toMarkdown(report) {
   return `${lines.join("\n")}\n`;
 }
 
-function main() {
+async function main() {
   const seeds = parseSeeds(getArg("seeds", DEFAULT_SEEDS.join(",")));
   const countPerSeed = Number(getArg("count-per-seed", String(DEFAULT_COUNT_PER_SEED)));
   const morphology = getArg("morphology", String(DEFAULT_MORPHOLOGY)) === "true";
@@ -203,9 +181,10 @@ function main() {
   const firstOccurrences = {};
   let aggregateTotal = 0;
 
-  for (const seed of seeds) {
-    console.log(`Analyzing seed ${seed} (${countPerSeed.toLocaleString()} words)...`);
-    const sample = countSampleTrigrams({ seed, count: countPerSeed, morphology });
+  const samples = await runAnalyzerShards({ task: "trigrams", seeds, countPerSeed, morphology });
+  for (let i = 0; i < seeds.length; i++) {
+    const seed = seeds[i];
+    const sample = samples[i];
     for (const [tri, count] of Object.entries(sample.trigramCounts)) {
       aggregateCounts[tri] = (aggregateCounts[tri] || 0) + count;
     }
@@ -277,4 +256,4 @@ function main() {
   if (aggregate.topUnderRepresented[0]) console.log(`Worst under-represented: ${aggregate.topUnderRepresented[0].trigram} (${formatRatio(aggregate.topUnderRepresented[0].ratio)})`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { createWordPool } from "../parallel.js";
 import { generateWord, generateWords } from "./generate.js";
 
 /**
@@ -13,10 +14,15 @@ import { generateWord, generateWords } from "./generate.js";
  * Update MIN_WORDS_PER_SEC if you intentionally accept a speed tradeoff.
  */
 
-// The pair-trigram writer (#604 W6) ran 2,105–2,151 words/sec over three 10k-word runs,
-// about 0.19× the legacy default's 11,263. The floor keeps its former margin at that ratio.
-const MIN_WORDS_PER_SEC = 500;
+// With the factorized pair-trigram writer and non-writer hot-path optimizations,
+// single-threaded generation runs ~22,400 words/sec (up from ~8,790 words/sec).
+// Keep a generous floor so busy shared machines do not flake.
+const MIN_WORDS_PER_SEC = 2_000;
+const MIN_PARALLEL_STRINGS_PER_SEC = 10_000;
 const SAMPLE_SIZE = 10000;
+const PARALLEL_STRING_SAMPLE = 50_000;
+const PARALLEL_COMPACT_SAMPLE = 50_000;
+const PARALLEL_WORD_SAMPLE = 20_000;
 const WARMUP_COUNT = 50;
 const VARIANCE_TRIALS = 3;
 const VARIANCE_BATCHES = 5;
@@ -72,5 +78,35 @@ describe("Word Generation Performance", () => {
     console.log(`   Median variance threshold: < ${MAX_MEDIAN_VARIANCE.toFixed(1)}x`);
 
     expect(medianVariance).toBeLessThan(MAX_MEDIAN_VARIANCE);
+  });
+
+  it(`should generate at least ${MIN_PARALLEL_STRINGS_PER_SEC} strings/sec via createWordPool`, { timeout: 30_000 }, async () => {
+    const pool = createWordPool();
+    try {
+      await pool.generateStrings(1_000, { seed: 0 });
+
+      const stringsStart = performance.now();
+      const strings = await pool.generateStrings(PARALLEL_STRING_SAMPLE, { seed: 42 });
+      const stringsElapsed = performance.now() - stringsStart;
+      const stringsPerSec = (strings.length / stringsElapsed) * 1000;
+
+      const compactStart = performance.now();
+      const compact = await pool.generateCompact(PARALLEL_COMPACT_SAMPLE, { seed: 42 });
+      const compactElapsed = performance.now() - compactStart;
+      const compactPerSec = (compact.length / compactElapsed) * 1000;
+
+      const wordsStart = performance.now();
+      const words = await pool.generateWords(PARALLEL_WORD_SAMPLE, { seed: 42 });
+      const wordsElapsed = performance.now() - wordsStart;
+      const wordsPerSec = (words.length / wordsElapsed) * 1000;
+
+      console.log(`⚡ Parallel strings: ${Math.round(stringsPerSec)} words/sec (${strings.length} in ${Math.round(stringsElapsed)}ms)`);
+      console.log(`⚡ Parallel compact: ${Math.round(compactPerSec)} words/sec (${compact.length} in ${Math.round(compactElapsed)}ms)`);
+      console.log(`⚡ Parallel words:   ${Math.round(wordsPerSec)} words/sec (${words.length} in ${Math.round(wordsElapsed)}ms)`);
+
+      expect(stringsPerSec).toBeGreaterThanOrEqual(MIN_PARALLEL_STRINGS_PER_SEC);
+    } finally {
+      await pool.close();
+    }
   });
 });

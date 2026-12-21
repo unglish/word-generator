@@ -17,7 +17,7 @@ import {
   validateConfig,
 } from "../config/language.js";
 import { englishConfig } from "../config/english.js";
-import { realizePronunciation, type PronunciationRuntimeConfig } from "./pronounce.js";
+import { compileVowelReductionRules, realizePronunciation, type PronunciationRuntimeConfig } from "./pronounce.js";
 import { repairConsonantLetters } from "./consonant-letter-cap.js";
 import { clearBannedSecondaryStress } from "./stress-repair.js";
 import {
@@ -47,7 +47,8 @@ import { sampleRootLengths, type RootLengthPolicy } from "./syllable-sampling.js
 import { TraceCollector, traceStage, type SelectionTrace } from "./trace.js";
 import {
   BETWEEN_STAGES,
-  createWordStreams,
+  createWordStreamsFromKey,
+  drawStreamKey,
   formatStreamKey,
   inStage,
   STAGE_STREAM_SCHEME,
@@ -96,6 +97,9 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   const resolvedPronunciation: PronunciationRuntimeConfig = {
     aspiration: resolveAspirationRules(config.pronunciation.aspiration),
     vowelReduction: config.pronunciation.vowelReduction,
+    vowelReductionRules: config.pronunciation.vowelReduction?.enabled
+      ? compileVowelReductionRules(config.pronunciation.vowelReduction)
+      : undefined,
     secondaryStressBan: resolvedStress.nucleus.secondaryStressBan,
   };
   const cl = config.clusterLimits;
@@ -363,12 +367,17 @@ function finishWord(
   return context.word;
 }
 
-function generateOneWord(rt: GeneratorRuntime, { rand, syllableCount, options }: ResolvedGenerationOptions): Word {
+function generateOneWordFromKey(
+  rt: GeneratorRuntime,
+  key: StreamKey,
+  syllableCount: number,
+  options: Omit<WordGenerationOptions, "seed" | "rand">,
+): Word {
   const rootRepetition = optionalSetting(rt.config, "rootRepetition");
   const applyMorph = options.morphology ?? true;
   const enableTrace = options.trace ?? false;
   const morphConfig = applyMorph && rt.config.morphology?.enabled ? rt.config.morphology : undefined;
-  const wordStreams = createWordStreams(rand);
+  const wordStreams = createWordStreamsFromKey(key);
   const constraintsRand = wordStreams.word("set_constraints");
   const { phonemes: targetPhonemeCountRoot, syllables: sampledSyllableCount } = sampleRootLengths(
     rt.rootLengthPolicy,
@@ -470,6 +479,10 @@ function generateOneWord(rt: GeneratorRuntime, { rand, syllableCount, options }:
     : original;
 }
 
+function generateOneWord(rt: GeneratorRuntime, { rand, syllableCount, options }: ResolvedGenerationOptions): Word {
+  return generateOneWordFromKey(rt, drawStreamKey(rand), syllableCount, options);
+}
+
 function runPipeline(
   rt: GeneratorRuntime,
   context: AttemptContext,
@@ -526,11 +539,83 @@ const defaultRuntime = buildRuntime(englishConfig);
 export const generateWord = (options: WordGenerationOptions = {}): Word =>
   generateOneWord(defaultRuntime, resolveGenerationOptions(options));
 
+export interface CompactWord {
+  clean: string;
+  hyphenated: string;
+  pronunciation: string;
+}
+
+export type KeyedWordGenerationOptions = Omit<WordGenerationOptions, "seed" | "rand">;
+
+function resolveKeyCount(keys: Uint32Array): number {
+  if (keys.length % 2 !== 0) {
+    throw new RangeError("keys length must be even (hi, lo pairs).");
+  }
+  return keys.length >>> 1;
+}
+
+export function drawBatchKeys(count: number, options: WordGenerationOptions = {}): Uint32Array {
+  const total = resolveBatchCount(count);
+  resolveForcedSyllableCount(options);
+  const rand = resolveRng(options);
+  const keys = new Uint32Array(total * 2);
+  for (let i = 0; i < total; i++) {
+    const key = drawStreamKey(rand);
+    keys[i * 2] = key.hi;
+    keys[i * 2 + 1] = key.lo;
+  }
+  return keys;
+}
+
+function mapWordsFromKeys<T>(
+  keys: Uint32Array,
+  options: KeyedWordGenerationOptions,
+  project: (word: Word) => T,
+): T[] {
+  const total = resolveKeyCount(keys);
+  const syllableCount = resolveForcedSyllableCount(options);
+  const results = new Array<T>(total);
+  for (let i = 0; i < total; i++) {
+    results[i] = project(generateOneWordFromKey(
+      defaultRuntime,
+      { hi: keys[i * 2], lo: keys[i * 2 + 1] },
+      syllableCount,
+      options,
+    ));
+  }
+  return results;
+}
+
+export function generateWordsFromKeys(
+  keys: Uint32Array,
+  options: KeyedWordGenerationOptions = {},
+): Word[] {
+  return mapWordsFromKeys(keys, options, (word) => word);
+}
+
+export function generateCompactWordsFromKeys(
+  keys: Uint32Array,
+  options: KeyedWordGenerationOptions = {},
+): CompactWord[] {
+  return mapWordsFromKeys(keys, options, (word) => ({
+    clean: word.written.clean,
+    hyphenated: word.written.hyphenated,
+    pronunciation: word.pronunciation,
+  }));
+}
+
+export function generateWordStringsFromKeys(
+  keys: Uint32Array,
+  options: KeyedWordGenerationOptions = {},
+): string[] {
+  return mapWordsFromKeys(keys, options, (word) => word.written.clean);
+}
+
 export const generateWords = (count: number, options: WordGenerationOptions = {}): Word[] => {
   const total = resolveBatchCount(count);
   const resolved = resolveGenerationOptions(options);
-  const results: Word[] = [];
-  for (let i = 0; i < total; i++) results.push(generateOneWord(defaultRuntime, resolved));
+  const results = new Array<Word>(total);
+  for (let i = 0; i < total; i++) results[i] = generateOneWord(defaultRuntime, resolved);
   return results;
 };
 

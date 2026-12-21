@@ -21,10 +21,31 @@ import { completesRootNucleusTriple } from "./root-repetition.js";
 
 export { coinFlip };
 
+export interface CompiledVowelReductionRule {
+  readonly rule: VowelReductionRule;
+  readonly target: Phoneme | undefined;
+}
+
 export interface PronunciationRuntimeConfig {
   aspiration: ResolvedAspirationRules;
   vowelReduction?: VowelReductionConfig;
+  vowelReductionRules?: ReadonlyMap<string, CompiledVowelReductionRule>;
   secondaryStressBan?: readonly string[];
+}
+
+export function compileVowelReductionRules(
+  config: VowelReductionConfig,
+  phonemeBySound?: ReadonlyMap<string, Phoneme>,
+): Map<string, CompiledVowelReductionRule> {
+  const compiled = new Map<string, CompiledVowelReductionRule>();
+  for (let i = 0; i < config.rules.length; i++) {
+    const rule = config.rules[i];
+    const target = phonemeBySound
+      ? phonemeBySound.get(rule.target)
+      : phonemes.find((p) => p.sound === rule.target);
+    compiled.set(rule.source, { rule, target });
+  }
+  return compiled;
 }
 
 interface AspirationTargetMatch {
@@ -113,19 +134,21 @@ const applyAspiration = (context: WordGenerationContext, rules: ResolvedAspirati
     const eligible = !!target;
 
     if (!rules.enabled || !target) {
-      recordAspirationDecision(context, {
-        event: "aspirationDecision",
-        evaluated: false,
-        syllableIndex: i,
-        ruleId: null,
-        probability: null,
-        roll: null,
-        eligible,
-        applied: false,
-        targetSegment: target?.segment ?? null,
-        targetIndex: target?.index ?? null,
-        targetPhoneme: target?.phoneme.sound ?? null,
-      });
+      if (context.trace) {
+        recordAspirationDecision(context, {
+          event: "aspirationDecision",
+          evaluated: false,
+          syllableIndex: i,
+          ruleId: null,
+          probability: null,
+          roll: null,
+          eligible,
+          applied: false,
+          targetSegment: target?.segment ?? null,
+          targetIndex: target?.index ?? null,
+          targetPhoneme: target?.phoneme.sound ?? null,
+        });
+      }
       continue;
     }
 
@@ -135,19 +158,21 @@ const applyAspiration = (context: WordGenerationContext, rules: ResolvedAspirati
     if (applied) {
       getSyllableSegment(syllables[i], target.segment)[target.index] = applyAspirationMarker(target.phoneme);
     }
-    recordAspirationDecision(context, {
-      event: "aspirationDecision",
-      evaluated: true,
-      syllableIndex: i,
-      ruleId: decision.ruleId,
-      probability: decision.probability,
-      roll: Number(roll.toFixed(5)),
-      eligible: true,
-      applied,
-      targetSegment: target.segment,
-      targetIndex: target.index,
-      targetPhoneme: target.phoneme.sound,
-    });
+    if (context.trace) {
+      recordAspirationDecision(context, {
+        event: "aspirationDecision",
+        evaluated: true,
+        syllableIndex: i,
+        ruleId: decision.ruleId,
+        probability: decision.probability,
+        roll: Number(roll.toFixed(5)),
+        eligible: true,
+        applied,
+        targetSegment: target.segment,
+        targetIndex: target.index,
+        targetPhoneme: target.phoneme.sound,
+      });
+    }
   }
 };
 
@@ -197,12 +222,13 @@ const reduceUnstressedVowels = (
   config: VowelReductionConfig,
   rand: RNG,
   secondaryStressBan?: readonly string[],
+  compiledRules?: ReadonlyMap<string, CompiledVowelReductionRule>,
 ): void => {
   const { word, rootRepetition } = context;
   const syllables = word.syllables;
   if (syllables.length <= 1) return;
 
-  const ruleMap = new Map(config.rules.map((r) => [r.source, r]));
+  const ruleMap = compiledRules ?? compileVowelReductionRules(config);
   const rootFinal = word.lexical
     ? word.lexical.rootSyllableStart + word.lexical.root.length - 1
     : syllables.length - 1;
@@ -228,8 +254,9 @@ const reduceUnstressedVowels = (
 
     for (let i = 0; i < syllable.nucleus.length; i++) {
       const vowel = syllable.nucleus[i];
-      const rule = ruleMap.get(vowel.sound);
-      if (!rule) continue;
+      const entry = ruleMap.get(vowel.sound);
+      if (!entry) continue;
+      const { rule, target } = entry;
       const finalProbability = final ? optionalSetting(rule, "finalProbability") : undefined;
       if (vowel.tense && finalProbability === undefined) continue;
       if (syllable.stress === "ˌ" && secondaryStressBan?.includes(rule.target)) continue;
@@ -243,7 +270,6 @@ const reduceUnstressedVowels = (
         prob *= tripleReductionMultiplier;
       }
 
-      const target = phonemes.find((p) => p.sound === rule.target);
       if (!target) continue;
       if (coinFlip(rand, prob)) {
         const reduced = clonePhoneme(target);
@@ -266,6 +292,12 @@ export const realizePronunciation = (
   }
   applyAspiration(context, pronunciation.aspiration);
   if (pronunciation.vowelReduction?.enabled) {
-    reduceUnstressedVowels(context, pronunciation.vowelReduction, context.rand, pronunciation.secondaryStressBan);
+    reduceUnstressedVowels(
+      context,
+      pronunciation.vowelReduction,
+      context.rand,
+      pronunciation.secondaryStressBan,
+      pronunciation.vowelReductionRules,
+    );
   }
 };

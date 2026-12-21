@@ -152,4 +152,25 @@ describe("frozen quality capture", () => {
     const checkout = await loadGenerator(root);
     expect(checkout.generateWord(checkoutOptions(checkout, { morphology: true }))).toEqual({ mode: "lexicon" });
   });
+
+  it("matches sequential capture byte-for-byte when running shards in parallel", { timeout: 30_000 }, async () => {
+    const parallelProtocol: Protocol = {
+      schemaVersion: 1,
+      id: "parallel-capture-test",
+      wordsPerReplicate: 40,
+      reviewDrawsPerReplicate: 5,
+      profiles: [
+        { id: "lexicon", options: { morphology: true }, seeds: { development: [42, 123], validation: [456, 789] } },
+        { id: "bare", options: { morphology: false }, seeds: { development: [101, 202], validation: [303, 404] } },
+      ],
+    };
+    const seqOut = join(directory, "parallel-seq");
+    const parOut = join(directory, "parallel-par");
+    const seqSummary = await captureRun({ root, out: seqOut, id: "par-check", cohort: "development", protocol: parallelProtocol, workers: 1 });
+    const parSummary = await captureRun({ root, out: parOut, id: "par-check", cohort: "development", protocol: parallelProtocol, workers: 2 });
+    expect(parSummary).toEqual(seqSummary);
+    const seqRun = await readRun(seqOut, true);
+    const parRun = await readRun(parOut, true);
+    expect(parRun.manifest.artifacts).toEqual(seqRun.manifest.artifacts);
+  });
 });

@@ -1,7 +1,7 @@
 import type { BaseSpellingTrace } from "./base-spelling.js";
 import type { AttemptScore } from "./length-semantics.js";
 import type { MorphologyRealizationTrace } from "./morphology/realization.js";
-import type { Syllable, SyllableShapePlan } from "../types.js";
+import type { Phoneme, Syllable, SyllableShapePlan } from "../types.js";
 
 /** Lengths at the root scoring stage, before affix attachment. */
 export interface AttemptLengths {
@@ -289,20 +289,55 @@ export interface WordTrace {
   summary: { totalDecisions: number; repairCount: number; morphologyApplied: boolean };
 }
 
+function snapshotSoundList(phones: Phoneme[]): string[] {
+  const len = phones.length;
+  const sounds = new Array<string>(len);
+  for (let i = 0; i < len; i++) sounds[i] = phones[i].sound;
+  return sounds;
+}
+
 function snapshotSyllables(syllables: Syllable[]): SyllableSnapshot[] {
-  return syllables.map((s) => {
-    const reducedNuclei = s.nucleus.flatMap((p, index) => (p.reduced ? [index] : []));
-    const aspirated = (["onset", "nucleus", "coda"] as const).flatMap((segment) =>
-      s[segment].flatMap((p, index) => (p.aspirated ? [{ segment, index }] : [])));
-    return {
-      onset: s.onset.map((p) => p.sound),
-      nucleus: s.nucleus.map((p) => p.sound),
-      coda: s.coda.map((p) => p.sound),
+  const len = syllables.length;
+  const out = new Array<SyllableSnapshot>(len);
+  for (let si = 0; si < len; si++) {
+    const s = syllables[si];
+    let reducedNuclei: number[] | undefined;
+    for (let i = 0; i < s.nucleus.length; i++) {
+      if (s.nucleus[i].reduced) {
+        if (!reducedNuclei) reducedNuclei = [];
+        reducedNuclei.push(i);
+      }
+    }
+    let aspirated: { segment: "onset" | "nucleus" | "coda"; index: number }[] | undefined;
+    for (let i = 0; i < s.onset.length; i++) {
+      if (s.onset[i].aspirated) {
+        if (!aspirated) aspirated = [];
+        aspirated.push({ segment: "onset", index: i });
+      }
+    }
+    for (let i = 0; i < s.nucleus.length; i++) {
+      if (s.nucleus[i].aspirated) {
+        if (!aspirated) aspirated = [];
+        aspirated.push({ segment: "nucleus", index: i });
+      }
+    }
+    for (let i = 0; i < s.coda.length; i++) {
+      if (s.coda[i].aspirated) {
+        if (!aspirated) aspirated = [];
+        aspirated.push({ segment: "coda", index: i });
+      }
+    }
+    const snap: SyllableSnapshot = {
+      onset: snapshotSoundList(s.onset),
+      nucleus: snapshotSoundList(s.nucleus),
+      coda: snapshotSoundList(s.coda),
       stress: s.stress,
-      ...(reducedNuclei.length > 0 ? { reducedNuclei } : {}),
-      ...(aspirated.length > 0 ? { aspirated } : {}),
     };
-  });
+    if (reducedNuclei) snap.reducedNuclei = reducedNuclei;
+    if (aspirated) snap.aspirated = aspirated;
+    out[si] = snap;
+  }
+  return out;
 }
 
 export interface StageSubject {

@@ -1,0 +1,128 @@
+import { execFile } from "node:child_process";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
+import { afterAll, describe, expect, it } from "vitest";
+import { generateWords } from "./index.js";
+import { createSeededRng } from "./utils/random.js";
+import {
+  closeWordPool,
+  createWordPool,
+  generateCompactWordsParallel,
+  generateWordsParallel,
+  generateWordStringsParallel,
+} from "./parallel.js";
+
+const execFileAsync = promisify(execFile);
+
+describe("deterministic parallel batch generation", () => {
+  const pool = createWordPool({ workers: 4 });
+
+  afterAll(async () => {
+    await pool.close();
+    await closeWordPool();
+  });
+
+  it("matches synchronous generateWords exactly (morphology on and off)", { timeout: 30_000 }, async () => {
+    for (const morphology of [true, false]) {
+      const expected = generateWords(2_000, { seed: 42, morphology });
+      const actual = await pool.generateWords(2_000, { seed: 42, morphology });
+      expect(actual).toEqual(expected);
+    }
+  });
+
+  it("matches synchronous generateWords with forced syllable counts, tracing, and custom RNG", { timeout: 30_000 }, async () => {
+    for (const syllableCount of [1, 2, 3]) {
+      const expected = generateWords(600, { seed: 100 + syllableCount, syllableCount, morphology: false });
+      const actual = await pool.generateWords(600, { seed: 100 + syllableCount, syllableCount, morphology: false });
+      expect(actual).toEqual(expected);
+    }
+    const tracedExpected = generateWords(600, { seed: 77, trace: true });
+    const tracedActual = await pool.generateWords(600, { seed: 77, trace: true });
+    expect(tracedActual).toEqual(tracedExpected);
+
+    const customExpected = generateWords(600, { rand: createSeededRng(1234) });
+    const customActual = await pool.generateWords(600, { rand: createSeededRng(1234) });
+    expect(customActual).toEqual(customExpected);
+  });
+
+  it("matches compact and string batch formats field-for-field", { timeout: 30_000 }, async () => {
+    const expected = generateWords(1_200, { seed: 55 });
+    const compact = await pool.generateCompact(1_200, { seed: 55 });
+    const strings = await pool.generateStrings(1_200, { seed: 55 });
+    expect(compact).toEqual(expected.map((w) => ({
+      clean: w.written.clean,
+      hyphenated: w.written.hyphenated,
+      pronunciation: w.pronunciation,
+    })));
+    expect(strings).toEqual(expected.map((w) => w.written.clean));
+  });
+
+  it("handles count 0, count 1, invalid counts, and convenience helpers", { timeout: 30_000 }, async () => {
+    expect(await pool.generateWords(0, { seed: 42 })).toEqual([]);
+    expect(await pool.generateCompact(0, { seed: 42 })).toEqual([]);
+    expect(await pool.generateStrings(0, { seed: 42 })).toEqual([]);
+    expect(await pool.generateWords(1, { seed: 42 })).toEqual(generateWords(1, { seed: 42 }));
+    await expect(pool.generateWords(-1, { seed: 42 })).rejects.toThrow("count must be a non-negative integer.");
+    await expect(pool.generateWords(1.5, { seed: 42 })).rejects.toThrow("count must be a non-negative integer.");
+    expect(() => createWordPool({ workers: 0 })).toThrow("workers must be a positive integer.");
+
+    expect(await generateWordsParallel(600, { seed: 9 })).toEqual(generateWords(600, { seed: 9 }));
+    expect(await generateCompactWordsParallel(600, { seed: 9 })).toEqual(
+      generateWords(600, { seed: 9 }).map((w) => ({
+        clean: w.written.clean,
+        hyphenated: w.written.hyphenated,
+        pronunciation: w.pronunciation,
+      })),
+    );
+    expect(await generateWordStringsParallel(600, { seed: 9 })).toEqual(
+      generateWords(600, { seed: 9 }).map((w) => w.written.clean),
+    );
+  });
+
+  it("rejects calls after close", async () => {
+    const tempPool = createWordPool({ workers: 2 });
+    await tempPool.close();
+    await expect(tempPool.generateWords(600, { seed: 1 })).rejects.toThrow("WordPool is closed.");
+  });
+
+  it("spawns workers safely under process flags, outside repo cwd, and with --no-experimental-detect-module", { timeout: 30_000 }, async () => {
+    const root = resolve(import.meta.dirname, "..");
+    const tsxLoader = pathToFileURL(resolve(root, "node_modules/tsx/dist/loader.mjs")).href;
+    const parallelTs = pathToFileURL(resolve(root, "src/parallel.ts")).href;
+    const indexTs = pathToFileURL(resolve(root, "src/index.ts")).href;
+    const script = [
+      "import assert from \"node:assert/strict\";",
+      `import { generateWords } from ${JSON.stringify(indexTs)};`,
+      `import { createWordPool } from ${JSON.stringify(parallelTs)};`,
+      "const pool = createWordPool({ workers: 2 });",
+      "try {",
+      "  const expected = generateWords(600, { seed: 17 }).map((w) => w.written.clean);",
+      "  const actual = await pool.generateStrings(600, { seed: 17 });",
+      "  assert.deepEqual(actual, expected);",
+      "} finally {",
+      "  await pool.close();",
+      "}",
+    ].join("\n");
+    const { stdout } = await execFileAsync(
+      process.execPath,
+      [
+        "--max-old-space-size=4096",
+        "--no-experimental-detect-module",
+        "--import", tsxLoader,
+        "--input-type=module",
+        "-e", script,
+      ],
+      { cwd: tmpdir(), env: { ...process.env, TSX_DISABLE_CACHE: "1" } },
+    );
+    expect(stdout).toBe("");
+  });
+
+  it("normalizes truthy non-cloneable options without leaking pending state", { timeout: 30_000 }, async () => {
+    const weirdOptions = { seed: 23, morphology: (() => {}) as unknown as boolean };
+    const expected = generateWords(600, weirdOptions).map((w) => w.written.clean);
+    const actual = await pool.generateStrings(600, weirdOptions);
+    expect(actual).toEqual(expected);
+  });
+});

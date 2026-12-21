@@ -10,22 +10,19 @@
  * pair's share of all pairs. Order 3 backs off from two pairs to the letter
  * before the last pair and that pair, then the last pair, then the last two
  * letters written, then the last letter, then the pair's share.
- * Given a root's sounds it draws a whole spelling at once, in proportion to
- * the chain's probability: a backward pass sums every way to finish the root
- * from each state, and a forward pass draws each pair with those sums, so an
- * early letter never strands a later sound. A pair that reads as another
- * sound before the next pair's first letter, as `c` for /k/ does before e,
- * i or y, has no chance there, so no root holds it. Given join odds, where
- * a two-sound pair can start, each draw's share of one pair against two
- * comes from them, and the chain still chooses the letters on each side.
+ *
+ * Execution uses a sparse hierarchical factorization of Witten-Bell smoothing:
+ *   sum_k ((c(w_k) + T * p_lower(w_k)) / D) * a_k
+ *     = (T / D) * S_lower + (1 / D) * sum_{w in seen & O_i} c(w) * a_w
+ * Pairs sharing a sound key are remapped contiguously (preserving table order)
+ * and dense lower levels are stored group-major so every dot product is a short
+ * contiguous loop. Only the ~4.9 distinct preceding letters per position and
+ * active `twoPair` overrides are tracked in the backward DP.
  */
-import type { SpellingPhone } from "../base-spelling.js";
 import { startFittedSpelling, type FittedDraw } from "./fitted-spelling.js";
 import type { JoinOdds, JoinSite } from "./fitted-pair-joins.js";
 import { ROOT_EDGE, rootEndLookups, rootEndSound, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
-import {
-  deriveLetterLevels, historyLetters, lastLetters, letterPairKey, type LetterLevel,
-} from "./fitted-pair-letter-levels.js";
+import { deriveLetterLevels } from "./fitted-pair-letter-levels.js";
 import type { FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
 import { initialSpellingPolicy, type InitialSpelling } from "./initial-spelling.js";
 import type { Writer } from "./registry.js";
@@ -59,14 +56,6 @@ export interface MisreadPair {
 }
 
 const NO_DRAW: FittedDraw = { weights: [], roll: 0 };
-/**
- * How many option chances a writer keeps before it starts over (32 MB). They
- * are worked out again as needed, so the limit trades memory for speed only.
- */
-const CHANCE_POOL_LIMIT = 1 << 22;
-const NONE: readonly number[] = [];
-
-const pairKey = (sounds: readonly string[]) => sounds.join(" ");
 
 /** Use the same spelling roll, reserving a share for the licensed word.
  * Other single letters are fragments learned from longer words. */
@@ -92,551 +81,1205 @@ function longerDraw({ roll, weights }: FittedDraw) {
   return { letters: choices[i][0], draw: { weights: choices, roll } };
 }
 
-/**
- * What follows one history: each follower's count, T(h) and c(h) + T(h).
- * `followers` and `followerCounts` hold the same counts as flat arrays, so a
- * draw can scatter them over its options instead of looking each one up.
- */
-interface Followers {
-  readonly counts: ReadonlyMap<number, number>;
-  readonly followers: Int32Array;
-  readonly followerCounts: Float64Array;
-  readonly types: number;
-  readonly denominator: number;
+interface SparseCsr {
+  readonly start: Int32Array;
+  readonly pair: Int32Array;
+  readonly local: Uint16Array;
+  readonly count: Float64Array;
+  readonly alpha: Float64Array;
+  readonly invDenom: Float64Array;
+  readonly endCount: Float64Array;
+  readonly packedGm: Uint32Array | undefined;
 }
 
-/** Followers from each follower's count. */
-function followersFrom(counts: ReadonlyMap<number, number>): Followers {
-  let total = 0;
-  for (const count of counts.values()) total += count;
+function buildGroupMajorIndex(
+  numGroups: number,
+  numRows: number,
+  starts: Int32Array,
+  pairs: Int32Array,
+  pairToGroup: Int32Array,
+  maxGroupLen: number,
+): Uint32Array | undefined {
+  if (maxGroupLen > 255 || pairs.length > 0xffffff) return undefined;
+  const idx = new Uint32Array(numGroups * numRows);
+  for (let r = 0; r < numRows; r++) {
+    let i = starts[r];
+    const e = starts[r + 1];
+    while (i < e) {
+      const g = pairToGroup[pairs[i]];
+      const segS = i;
+      while (i < e && pairToGroup[pairs[i]] === g) i++;
+      idx[g * numRows + r] = ((segS << 8) | (i - segS)) >>> 0;
+    }
+  }
+  return idx;
+}
+
+function lowerBound(arr: Int32Array, start: number, end: number, target: number): number {
+  let l = start;
+  let r = end;
+  while (l < r) {
+    const m = (l + r) >>> 1;
+    if (arr[m] < target) l = m + 1;
+    else r = m;
+  }
+  return l;
+}
+
+function sparseDot(
+  csr: SparseCsr,
+  row: number,
+  numRows: number,
+  g1: number,
+  lo1: number,
+  len1: number,
+  g2: number,
+  lo2: number,
+  len2: number,
+  ahead: Float64Array,
+): number {
+  const { packedGm, count, local } = csr;
+  let dot = 0;
+  if (packedGm) {
+    const pk1 = packedGm[g1 * numRows + row];
+    if (pk1 !== 0) {
+      const st = pk1 >>> 8;
+      const en = st + (pk1 & 255);
+      for (let j = st; j < en; j++) dot += count[j] * ahead[local[j]];
+    }
+    if (len2 > 0) {
+      const pk2 = packedGm[g2 * numRows + row];
+      if (pk2 !== 0) {
+        const st = pk2 >>> 8;
+        const en = st + (pk2 & 255);
+        for (let j = st; j < en; j++) dot += count[j] * ahead[len1 + local[j]];
+      }
+    }
+    return dot;
+  }
+  const { start, pair } = csr;
+  const rs = start[row];
+  const re = start[row + 1];
+  let idx = lowerBound(pair, rs, re, lo1);
+  const hi1 = lo1 + len1;
+  while (idx < re) {
+    const w = pair[idx];
+    if (w >= hi1) break;
+    dot += count[idx] * ahead[w - lo1];
+    idx++;
+  }
+  if (len2 > 0) {
+    idx = lowerBound(pair, rs, re, lo2);
+    const hi2 = lo2 + len2;
+    while (idx < re) {
+      const w = pair[idx];
+      if (w >= hi2) break;
+      dot += count[idx] * ahead[len1 + (w - lo2)];
+      idx++;
+    }
+  }
+  return dot;
+}
+
+function packedDot(
+  packed: Uint32Array,
+  count: Float64Array,
+  local: Uint16Array,
+  idx1: number,
+  idx2: number,
+  len1: number,
+  len2: number,
+  ahead: Float64Array,
+): number {
+  let dot = 0;
+  const pk1 = packed[idx1];
+  if (pk1 !== 0) {
+    const st = pk1 >>> 8;
+    const en = st + (pk1 & 255);
+    for (let j = st; j < en; j++) dot += count[j] * ahead[local[j]];
+  }
+  if (len2 > 0) {
+    const pk2 = packed[idx2];
+    if (pk2 !== 0) {
+      const st = pk2 >>> 8;
+      const en = st + (pk2 & 255);
+      for (let j = st; j < en; j++) dot += count[j] * ahead[len1 + local[j]];
+    }
+  }
+  return dot;
+}
+
+function buildSparseCsr(
+  numRows: number,
+  rows: ([number, number][] | null | undefined)[],
+  pairToGroup: Int32Array,
+  groupLoArr: Int32Array,
+  numGroups: number,
+  maxGroupLen: number,
+): SparseCsr {
+  let totalEntries = 0;
+  for (let r = 0; r < numRows; r++) {
+    const row = rows[r];
+    if (row) totalEntries += row.length;
+  }
+  const start = new Int32Array(numRows + 1);
+  const alpha = new Float64Array(numRows);
+  const invDenom = new Float64Array(numRows);
+  const endCount = new Float64Array(numRows);
+  const pair = new Int32Array(totalEntries);
+  const local = new Uint16Array(totalEntries);
+  const count = new Float64Array(totalEntries);
+  let cursor = 0;
+  for (let r = 0; r < numRows; r++) {
+    start[r] = cursor;
+    const row = rows[r];
+    if (row && row.length > 0) {
+      row.sort((a, b) => a[0] - b[0]);
+      let total = 0;
+      for (let i = 0; i < row.length; i++) {
+        const nw = row[i][0];
+        const c = row[i][1];
+        pair[cursor] = nw;
+        local[cursor] = nw - groupLoArr[pairToGroup[nw]];
+        count[cursor] = c;
+        if (nw === ROOT_EDGE) endCount[r] = c;
+        total += c;
+        cursor++;
+      }
+      const denom = total + row.length;
+      alpha[r] = row.length / denom;
+      invDenom[r] = 1 / denom;
+    }
+    start[r + 1] = cursor;
+  }
   return {
-    counts,
-    followers: Int32Array.from(counts.keys()),
-    followerCounts: Float64Array.from(counts.values()),
-    types: counts.size,
-    denominator: total + counts.size,
+    start,
+    pair,
+    local,
+    count,
+    alpha,
+    invDenom,
+    endCount,
+    packedGm: buildGroupMajorIndex(numGroups, numRows, start, pair, pairToGroup, maxGroupLen),
   };
 }
 
-/** Followers from a flat `[pair, count, …]` list, adding each count to `unigram` when given. */
-function followersOf(flat: readonly number[], unigram?: number[]): Followers {
-  const counts = new Map<number, number>();
-  for (let k = 0; k < flat.length; k += 2) {
-    counts.set(flat[k], flat[k + 1]);
-    if (unigram) unigram[flat[k]] += flat[k + 1];
+function toGroupMajor(
+  src: Float64Array,
+  numRows: number,
+  stride: number,
+  numGroups: number,
+  groupLoArr: Int32Array,
+  groupLenArr: Int32Array,
+): { offsets: Int32Array; data: Float64Array } {
+  const offsets = new Int32Array(numGroups + 1);
+  for (let g = 0; g < numGroups; g++) offsets[g + 1] = offsets[g] + numRows * groupLenArr[g];
+  const data = new Float64Array(offsets[numGroups]);
+  for (let g = 0; g < numGroups; g++) {
+    const lo = groupLoArr[g];
+    const len = groupLenArr[g];
+    const gOff = offsets[g];
+    for (let r = 0; r < numRows; r++) {
+      const dst = gOff + r * len;
+      const srcBase = r * stride + lo;
+      for (let k = 0; k < len; k++) data[dst + k] = src[srcBase + k];
+    }
   }
-  return followersFrom(counts);
+  return { offsets, data };
 }
 
-const letterLevel = (level: LetterLevel | undefined): ReadonlyMap<string, Followers> =>
-  new Map([...level ?? []].map(([key, counts]) => [key, followersFrom(counts)]));
+function sparseLookup(
+  csr: SparseCsr,
+  row: number,
+  numRows: number,
+  nextG: number,
+  nextPair: number,
+  nextLocal: number,
+): number {
+  const { packedGm, count, local } = csr;
+  if (packedGm) {
+    const pk = packedGm[nextG * numRows + row];
+    if (pk === 0) return 0;
+    const st = pk >>> 8;
+    const en = st + (pk & 255);
+    for (let j = st; j < en; j++) {
+      if (local[j] === nextLocal) return count[j];
+    }
+    return 0;
+  }
+  const rs = csr.start[row];
+  const re = csr.start[row + 1];
+  const idx = lowerBound(csr.pair, rs, re, nextPair);
+  return idx < re && csr.pair[idx] === nextPair ? count[idx] : 0;
+}
 
-/** Witten-Bell, one level over `lower`: (c(h, w) + T(h)·lower) / (c(h) + T(h)). */
-const smooth = (history: Followers, next: number, lower: number): number =>
-  ((history.counts.get(next) ?? 0) + history.types * lower) / history.denominator;
+interface WriterScratch {
+  slotStart: Int32Array;
+  slotPair: Int32Array;
+  slotFrom: Int32Array;
+  posLetters: Int32Array;
+  posLetterCount: Int32Array;
+  letterSeen: Uint8Array;
+  finishByLetter: Float64Array;
+  slotL5Start: Int32Array;
+  slotL5End: Int32Array;
+  slotL5Id: Int32Array;
+  slotL5Finish: Float64Array;
+  ahead: Float64Array;
+  weights: Float64Array;
+  phoneIds: Int32Array;
+  g1Arr: Int32Array;
+  g2Arr: Int32Array;
+  pairsOut: Int32Array;
+  rolls: Float64Array;
+  joinAt: (JoinSite | undefined)[];
+  origSingles0: number[];
+}
 
-const isSeen = (level: Followers | undefined): level is Followers => level !== undefined;
+function createScratch(ctxStride: number): WriterScratch {
+  const maxN = 64;
+  const maxSlots = 512;
+  const maxL5 = 512;
+  const maxWidest = 128;
+  return {
+    slotStart: new Int32Array(maxN + 2),
+    slotPair: new Int32Array(maxSlots),
+    slotFrom: new Int32Array(maxSlots),
+    posLetters: new Int32Array((maxN + 1) * ctxStride),
+    posLetterCount: new Int32Array(maxN + 1),
+    letterSeen: new Uint8Array(ctxStride),
+    finishByLetter: new Float64Array(maxSlots * ctxStride),
+    slotL5Start: new Int32Array(maxSlots),
+    slotL5End: new Int32Array(maxSlots),
+    slotL5Id: new Int32Array(maxL5),
+    slotL5Finish: new Float64Array(maxL5),
+    ahead: new Float64Array(maxWidest),
+    weights: new Float64Array(maxWidest),
+    phoneIds: new Int32Array(maxN),
+    g1Arr: new Int32Array(maxN),
+    g2Arr: new Int32Array(maxN),
+    pairsOut: new Int32Array(maxN),
+    rolls: new Float64Array(maxN),
+    joinAt: new Array<JoinSite | undefined>(maxN),
+    origSingles0: [],
+  };
+}
 
-/**
- * At each sound where a two-sound pair can start, the join odds for the two
- * plain sounds and the sound after them. `undefined` where no pair can start
- * or the odds lack the two sounds.
- */
-function joinSites(
-  phones: readonly SpellingPhone[], doubles: readonly (readonly number[])[], joins: JoinOdds | undefined,
-): (JoinSite | undefined)[] {
-  return phones.map((phone, i) => {
-    if (!joins || doubles[i].length === 0) return undefined;
-    const after = phones[i + 2];
-    return joins.at(phone.soundAtSpelling, phones[i + 1].soundAtSpelling,
-      after && { sound: after.soundAtSpelling, vowel: after.segment === "nucleus" });
-  });
+function ensurePhoneCapacity(sc: WriterScratch, n: number, ctxStride: number): void {
+  if (n + 2 <= sc.slotStart.length) return;
+  const cap = Math.max(n + 8, sc.slotStart.length * 2);
+  sc.slotStart = new Int32Array(cap + 2);
+  sc.posLetters = new Int32Array((cap + 1) * ctxStride);
+  sc.posLetterCount = new Int32Array(cap + 1);
+  sc.phoneIds = new Int32Array(cap);
+  sc.g1Arr = new Int32Array(cap);
+  sc.g2Arr = new Int32Array(cap);
+  sc.pairsOut = new Int32Array(cap);
+  sc.rolls = new Float64Array(cap);
+  sc.joinAt = new Array<JoinSite | undefined>(cap);
+}
+
+function ensureSlotCapacity(sc: WriterScratch, needed: number, ctxStride: number): void {
+  if (needed <= sc.slotPair.length) return;
+  const cap = Math.max(needed + 64, sc.slotPair.length * 2);
+  const nextPair = new Int32Array(cap);
+  nextPair.set(sc.slotPair);
+  sc.slotPair = nextPair;
+  const nextFrom = new Int32Array(cap);
+  nextFrom.set(sc.slotFrom);
+  sc.slotFrom = nextFrom;
+  const nextL5Start = new Int32Array(cap);
+  nextL5Start.set(sc.slotL5Start);
+  sc.slotL5Start = nextL5Start;
+  const nextL5End = new Int32Array(cap);
+  nextL5End.set(sc.slotL5End);
+  sc.slotL5End = nextL5End;
+  sc.finishByLetter = new Float64Array(cap * ctxStride);
+}
+
+function ensureL5Capacity(sc: WriterScratch, needed: number): void {
+  if (needed <= sc.slotL5Id.length) return;
+  const cap = Math.max(needed + 128, sc.slotL5Id.length * 2);
+  const nextId = new Int32Array(cap);
+  nextId.set(sc.slotL5Id);
+  sc.slotL5Id = nextId;
+  const nextFinish = new Float64Array(cap);
+  nextFinish.set(sc.slotL5Finish);
+  sc.slotL5Finish = nextFinish;
+}
+
+function ensureWidestCapacity(sc: WriterScratch, needed: number): void {
+  if (needed <= sc.ahead.length) return;
+  const cap = Math.max(needed, sc.ahead.length * 2);
+  sc.ahead = new Float64Array(cap);
+  sc.weights = new Float64Array(cap);
 }
 
 /**
- * Build a pair chain writer. Order 2 when `trigrams` is absent, order 3 when
- * it is present; both share every part but the levels order 3 adds.
+ * Build a pair chain writer using sparse hierarchical Witten-Bell factorization
+ * over contiguous sound-grouped pair IDs.
  */
 export function createFittedPairChainWriter(id: string, config: FittedPairChainConfig): Writer {
   const { table, trigrams, fallback, misread = [], joins, initialSpellings } = config;
   const initial = initialSpellings && initialSpellingPolicy(table, trigrams, initialSpellings);
-  const letters: string[] = [];
-  const widths: number[] = [];
-  const startingWith = new Map<string, number[]>();
-  for (const [index, entry] of table.pairs.entries()) {
-    const [group, ...sounds] = entry.split(" ");
-    letters.push(group);
-    widths.push(sounds.length);
-    if (index === ROOT_EDGE) continue;
-    const key = pairKey(sounds);
-    if (!startingWith.has(key)) startingWith.set(key, []);
-    startingWith.get(key)!.push(index);
-  }
-  // A sound no one-sound pair spells takes the fallback, as a pair with nothing seen before or after it.
-  const fallbackSounds = Object.entries(fallback).filter(([sound]) => !startingWith.has(sound));
-  const stride = table.pairs.length + fallbackSounds.length;
 
-  // Each pair's unigram count is how often it follows anything, the end mark included.
-  const unigram = new Array<number>(table.pairs.length).fill(0);
-  const pairLevel = table.follows.map((flat) => followersOf(flat, unigram));
-  const tokens = unigram.reduce((sum, count) => sum + count, 0);
-  const unigramShare = unigram.map((count) => count / tokens);
-  for (const [sound, group] of fallbackSounds) {
-    startingWith.set(sound, [letters.length]);
-    letters.push(group);
-    widths.push(1);
-    unigramShare.push(1 / tokens);
+  const rawLetters: string[] = [];
+  const rawWidths: number[] = [];
+  const rawByKey = new Map<string, number[]>();
+  for (let index = 0; index < table.pairs.length; index++) {
+    const [group, ...sounds] = table.pairs[index].split(" ");
+    rawLetters.push(group);
+    rawWidths.push(sounds.length);
+    if (index === ROOT_EDGE) continue;
+    const key = sounds.join(" ");
+    let list = rawByKey.get(key);
+    if (!list) rawByKey.set(key, (list = []));
+    list.push(index);
   }
-  const lettersOf = (pair: number) => letters[pair];
-  /** For each pair, the first letters of a next pair that would misread it. */
-  const misreadBefore = letters.map(() => new Set<string>());
-  /** Pairs forbidden at the end of a root (`ch` for /k/, #536). */
-  const misreadAtEnd = new Uint8Array(letters.length);
-  for (const { letters: group, sound, before, atEnd } of misread) {
-    const index = table.pairs.indexOf(`${group} ${sound}`);
-    if (index > ROOT_EDGE) for (const letter of before) misreadBefore[index].add(letter);
-    if (atEnd) {
-      for (const key of new Set([sound, ...rootEndLookups(sound, true), ...rootEndLookups(sound, false)])) {
-        const endIndex = table.pairs.indexOf(`${group} ${key}`);
-        if (endIndex > ROOT_EDGE) misreadAtEnd[endIndex] = 1;
+  const tableKeys = [...rawByKey.keys()];
+  const fallbackSounds = Object.entries(fallback).filter(([sound]) => !rawByKey.has(sound));
+  for (const [sound, group] of fallbackSounds) {
+    const index = rawLetters.length;
+    rawLetters.push(group);
+    rawWidths.push(1);
+    rawByKey.set(sound, [index]);
+  }
+  const stride = rawLetters.length;
+
+  // Remap pair IDs so every sound key's spellings sit contiguously in exact original order.
+  const oldToNew = new Int32Array(stride);
+  const newToOld = new Int32Array(stride);
+  const keyRangeStart = new Map<string, number>();
+  const keyRangeLen = new Map<string, number>();
+  let nextNewId = 1;
+  for (const [key, oldList] of rawByKey) {
+    keyRangeStart.set(key, nextNewId);
+    keyRangeLen.set(key, oldList.length);
+    for (let i = 0; i < oldList.length; i++) {
+      const oldId = oldList[i];
+      oldToNew[oldId] = nextNewId;
+      newToOld[nextNewId] = oldId;
+      nextNewId++;
+    }
+  }
+
+  const letters = new Array<string>(stride);
+  const widths = new Uint8Array(stride);
+  const pairLen = new Uint8Array(stride);
+  for (let p = 0; p < stride; p++) {
+    const oldP = newToOld[p];
+    letters[p] = rawLetters[oldP];
+    widths[p] = rawWidths[oldP];
+    pairLen[p] = rawLetters[oldP].length;
+  }
+
+  // Register contiguous pair ranges as sound groups (group 0 = ROOT_EDGE).
+  const pairToGroup = new Int32Array(stride);
+  const groupLo: number[] = [0];
+  const groupLen: number[] = [1];
+  const seenRange = new Map<string, number>([["0:1", 0]]);
+  let maxGroupLen = 1;
+  const registerRange = (lo: number, len: number): number => {
+    if (len === 0) return 0;
+    const key = `${lo}:${len}`;
+    const existing = seenRange.get(key);
+    if (existing !== undefined) return existing;
+    const g = groupLo.length;
+    seenRange.set(key, g);
+    groupLo.push(lo);
+    groupLen.push(len);
+    if (len > maxGroupLen) maxGroupLen = len;
+    for (let w = lo; w < lo + len; w++) pairToGroup[w] = g;
+    return g;
+  };
+
+  const plainSoundToId = new Map<string, number>();
+  const allPlainSounds: string[] = [];
+  const registerPlain = (sound: string): void => {
+    if (plainSoundToId.has(sound)) return;
+    plainSoundToId.set(sound, allPlainSounds.length);
+    allPlainSounds.push(sound);
+  };
+  for (let i = 0; i < tableKeys.length; i++) {
+    const key = tableKeys[i];
+    if (key.includes(" ")) continue;
+    const stripped = key.replace(/[+-]\$$/, "");
+    registerPlain(stripped);
+    if (stripped !== key) registerPlain(key);
+  }
+  for (let i = 0; i < fallbackSounds.length; i++) {
+    registerPlain(fallbackSounds[i][0]);
+  }
+  const numPlain = allPlainSounds.length;
+  const plainG = new Int32Array(numPlain).fill(-1);
+  const endSG = new Int32Array(numPlain).fill(-1);
+  const endUG = new Int32Array(numPlain).fill(-1);
+  for (let pid = 0; pid < numPlain; pid++) {
+    const sound = allPlainSounds[pid];
+    const pStart = keyRangeStart.get(sound);
+    if (pStart !== undefined) plainG[pid] = registerRange(pStart, keyRangeLen.get(sound)!);
+    for (const ek of rootEndLookups(sound, true)) {
+      const s = keyRangeStart.get(ek);
+      if (s !== undefined) {
+        endSG[pid] = registerRange(s, keyRangeLen.get(ek)!);
+        break;
+      }
+    }
+    for (const ek of rootEndLookups(sound, false)) {
+      const s = keyRangeStart.get(ek);
+      if (s !== undefined) {
+        endUG[pid] = registerRange(s, keyRangeLen.get(ek)!);
+        break;
       }
     }
   }
-  /** Each pair's first letter, numbered; the edge, with none, is 0. */
+  const doubleG = new Int32Array(numPlain * numPlain * 3);
+  for (let a = 0; a < numPlain; a++) {
+    const sa = allPlainSounds[a];
+    for (let b = 0; b < numPlain; b++) {
+      const sb = allPlainSounds[b];
+      const base = (a * numPlain + b) * 3;
+      const k0 = `${sa} ${sb}`;
+      const s0 = keyRangeStart.get(k0);
+      if (s0 !== undefined) doubleG[base] = registerRange(s0, keyRangeLen.get(k0)!);
+      const k1 = `${sa} ${rootEndSound(sb, true)}`;
+      const s1 = keyRangeStart.get(k1);
+      if (s1 !== undefined) doubleG[base + 1] = registerRange(s1, keyRangeLen.get(k1)!);
+      const k2 = `${sa} ${rootEndSound(sb, false)}`;
+      const s2 = keyRangeStart.get(k2);
+      if (s2 !== undefined) doubleG[base + 2] = registerRange(s2, keyRangeLen.get(k2)!);
+    }
+  }
+
+  const numGroups = groupLo.length;
+  const groupLoArr = Int32Array.from(groupLo);
+  const groupLenArr = Int32Array.from(groupLen);
+
+  // Unigram shares in new pair IDs.
+  const unigram = new Float64Array(stride);
+  for (let oldP = 0; oldP < table.follows.length; oldP++) {
+    const flat = table.follows[oldP];
+    for (let k = 0; k < flat.length; k += 2) unigram[oldToNew[flat[k]]] += flat[k + 1];
+  }
+  let tokens = 0;
+  for (let p = 0; p < stride; p++) tokens += unigram[p];
+  const unigramShare = new Float64Array(stride);
+  for (let p = 0; p < stride; p++) {
+    unigramShare[p] = newToOld[p] >= table.pairs.length ? 1 / tokens : unigram[p] / tokens;
+  }
+
+  // Misread matrices in new pair IDs.
+  const misreadAtEnd = new Uint8Array(stride);
   const firstLetterNumbers = new Map<string, number>([["", 0]]);
   const firstLetter = Int32Array.from(letters, (group) => {
     const letter = group.slice(0, 1);
-    if (!firstLetterNumbers.has(letter)) firstLetterNumbers.set(letter, firstLetterNumbers.size);
-    return firstLetterNumbers.get(letter)!;
+    let num = firstLetterNumbers.get(letter);
+    if (num === undefined) firstLetterNumbers.set(letter, (num = firstLetterNumbers.size));
+    return num;
   });
-  /** 1 at `last · firstLetters + letter` where a next pair starting with that letter makes `last` misread. */
-  const misreadMatrix = new Uint8Array(letters.length * firstLetterNumbers.size);
-  for (const [last, before] of misreadBefore.entries()) {
-    for (const letter of before) {
-      const number = firstLetterNumbers.get(letter);
-      if (number !== undefined) misreadMatrix[last * firstLetterNumbers.size + number] = 1;
+  const numFirst = firstLetterNumbers.size;
+  const misreadMatrix = new Uint8Array(stride * numFirst);
+  const hasMisread = new Uint8Array(stride);
+  for (const { letters: group, sound, before, atEnd } of misread) {
+    const oldIdx = table.pairs.indexOf(`${group} ${sound}`);
+    if (oldIdx > ROOT_EDGE) {
+      const idx = oldToNew[oldIdx];
+      hasMisread[idx] = 1;
+      for (const letter of before) {
+        const num = firstLetterNumbers.get(letter);
+        if (num !== undefined) misreadMatrix[idx * numFirst + num] = 1;
+      }
+    }
+    if (atEnd) {
+      for (const key of new Set([sound, ...rootEndLookups(sound, true), ...rootEndLookups(sound, false)])) {
+        const oldEnd = table.pairs.indexOf(`${group} ${key}`);
+        if (oldEnd > ROOT_EDGE) misreadAtEnd[oldToNew[oldEnd]] = 1;
+      }
     }
   }
-  /** Whether `next` would make `last` read as another sound. The edge has no letters, so it never does. */
-  const misreads = (last: number, next: number): boolean =>
-    misreadMatrix[last * firstLetterNumbers.size + firstLetter[next]] === 1;
-  /** What follows a pair; a fallback pair was never seen before anything. */
-  const afterPair = (pair: number): Followers | undefined => pair < pairLevel.length ? pairLevel[pair] : undefined;
 
-  // The two-pair level, grouped by its last pair, and the letter levels below it, summed from it and `table`.
-  const twoPairLevel = letters.map(() => ({ before: [] as number[], level: [] as Followers[] }));
-  for (let k = 0; k < trigrams.histories.length; k += 2) {
-    const { before, level } = twoPairLevel[trigrams.histories[k + 1]];
-    before.push(trigrams.histories[k]);
-    level.push(followersOf(trigrams.follows[k / 2]));
+  const rawLettersOf = (oldP: number) => rawLetters[oldP];
+  const derived = deriveLetterLevels(table, trigrams, rawLettersOf);
+  const lastLetterStr = letters.map((_, p) => (p === ROOT_EDGE ? "^" : letters[p].slice(-1)));
+  const lastLetterToId = new Map<string, number>();
+  for (const letter of lastLetterStr) {
+    if (!lastLetterToId.has(letter)) lastLetterToId.set(letter, lastLetterToId.size + 1);
   }
-  const twoPairAfter = new Int32Array(stride);
-  const derived = deriveLetterLevels(table, trigrams, lettersOf);
-  const letterAndPairLevel = letterLevel(derived.letterAndPair);
-  const lastTwoLevel = letterLevel(derived.lastTwoLetters);
-  const lastLetterLevel = letterLevel(derived.lastLetter);
+  const numLastLetters = lastLetterToId.size;
+  const finalLetter = Int32Array.from(lastLetterStr, (letter) => lastLetterToId.get(letter)!);
+  const idToLastLetter = new Array<string>(numLastLetters + 1).fill("");
+  for (const [letter, letterId] of lastLetterToId) idToLastLetter[letterId] = letter;
+  const ctxStride = numLastLetters + 1;
 
-  const contextLevels = (before: number | undefined, last: number): readonly Followers[] => [
-    lastLetterLevel.get(lastLetters(before, last, 1, lettersOf)),
-    lastTwoLevel.get(lastLetters(before, last, 2, lettersOf)),
-    afterPair(last),
-    before === undefined ? undefined : letterAndPairLevel.get(letterPairKey(before, last, lettersOf)),
-  ].filter(isSeen);
-  /**
-   * The levels depend on the last pair and, for order 3, the last letter
-   * before it: letter groups are never empty, so two pairs before that end in
-   * the same letter give the same levels. Each such context, numbered
-   * `letter · stride + last` (the edge's own number at a root's start), is
-   * looked up once. Contexts whose seen levels are the same share one list,
-   * so a root's states can be grouped by list.
-   */
-  const lastLetter = letters.map((_, pair) => historyLetters(pair, lettersOf).slice(-1));
-  const letterNumbers = new Map<string, number>();
-  for (const letter of lastLetter) if (!letterNumbers.has(letter)) letterNumbers.set(letter, letterNumbers.size + 1);
-  /** Each pair's last letter numbered from 1; 0 numbers a draw with no pair before its last. */
-  const finalLetter = Int32Array.from(lastLetter, (letter) => letterNumbers.get(letter)!);
-  const levelNumbers = new Map<Followers, number>();
-  /** Each distinct list of levels, numbered by where it stands here. */
-  const levelLists: (readonly Followers[])[] = [];
-  const sameLevels = new Map<string, number>();
-  /** Each context's list number + 1, 0 until it is first looked up. */
-  const contextLists = new Int32Array((letterNumbers.size + 1) * stride);
-  /** The number of the list of levels a draw after `last`, and `before` when there is one, backs off through. */
-  const levelsOf = (before: number | undefined, last: number): number => {
-    const context = (before === undefined ? 0 : finalLetter[before]) * stride + last;
-    if (contextLists[context] === 0) {
-      const found = contextLevels(before, last);
-      const key = found.map((level) => {
-        if (!levelNumbers.has(level)) levelNumbers.set(level, levelNumbers.size);
-        return levelNumbers.get(level)!;
-      }).join(" ");
-      if (!sameLevels.has(key)) {
-        sameLevels.set(key, levelLists.length);
-        levelLists.push(found);
-        optionChances.push(new Map());
-        endChances.push(Number.NaN);
-        contextMark.push(-1);
-      }
-      contextLists[context] = sameLevels.get(key)! + 1;
+  // Dense L1 (lastLetter) and L2 (lastTwoLetters) over all pairs.
+  const p1 = new Float64Array(ctxStride * stride);
+  for (let lid = 1; lid <= numLastLetters; lid++) {
+    const counts = derived.lastLetter.get(idToLastLetter[lid]);
+    const base = lid * stride;
+    if (!counts) {
+      p1.set(unigramShare, base);
+      continue;
     }
-    return contextLists[context] - 1;
-  };
-  /** P(w) smoothed up through list `list` of levels. */
-  const probability = (list: number, next: number): number => {
-    let chance = unigramShare[next];
-    for (const level of levelLists[list]) chance = smooth(level, next, chance);
-    return chance;
-  };
-  /**
-   * The options at a sound are its one-sound pairs, then its two-sound pairs,
-   * each list shared by every root (see `single`, `lastSingle` and `double`).
-   * The two lists' numbers number the options; there are fewer lists than
-   * `startingWith` has entries, far below 0x10000.
-   */
-  const optionListNumbers = new Map<readonly number[], number>();
-  const optionListNumber = (pairs: readonly number[]): number => {
-    let number = optionListNumbers.get(pairs);
-    if (number === undefined) optionListNumbers.set(pairs, number = optionListNumbers.size);
-    return number;
-  };
-  const optionsNumber = (ones: readonly number[], twos: readonly number[]): number =>
-    optionListNumber(ones) * 0x10000 + optionListNumber(twos);
-  /**
-   * For each list of levels, where the chances of the options at a sound,
-   * by the options' number, start in `chancePool`. Each is worked out once
-   * until the pool passes its limit; then, between roots, all are dropped.
-   */
-  const optionChances: Map<number, number>[] = [];
-  let chancePool = new Float64Array(1 << 16);
-  let chancePoolUsed = 0;
-  /** For each list of levels, the chance of the end mark, NaN until worked out. */
-  const endChances: number[] = [];
-  /**
-   * Where in `chancePool` the chance of each of `count` options from `first`
-   * on, numbered `options`, under list `list` starts. The pool may grow, so
-   * read `chancePool` after the call.
-   */
-  const chancesOf = (list: number, options: number, optionPair: Int32Array, first: number, count: number): number => {
-    let start = optionChances[list].get(options);
-    if (start === undefined) {
-      if (chancePoolUsed + count > chancePool.length) {
-        const grown = new Float64Array(Math.max(chancePool.length * 2, chancePoolUsed + count));
-        grown.set(chancePool);
-        chancePool = grown;
-      }
-      start = chancePoolUsed;
-      chancePoolUsed += count;
-      for (let k = 0; k < count; k++) chancePool[start + k] = probability(list, optionPair[first + k]);
-      optionChances[list].set(options, start);
-    }
-    return start;
-  };
-  /** Drop every option chance once the pool passes its limit. Only between roots: a root holds starts into it. */
-  const limitChancePool = () => {
-    if (chancePoolUsed <= CHANCE_POOL_LIMIT) return;
-    for (const starts of optionChances) starts.clear();
-    chancePoolUsed = 0;
-  };
-  const endChance = (list: number): number => {
-    let chance = endChances[list];
-    if (chance !== chance) chance = endChances[list] = probability(list, ROOT_EDGE);
-    return chance;
-  };
-  /** For each list, the last write's index for it among one slot's contexts. Only read for a list seen at that slot. */
-  const contextMark: number[] = [];
-  /** Each option's index among those at one sound, -1 for any other pair. Reset after each use. */
-  const optionIndex = new Int32Array(stride).fill(-1);
+    let total = 0;
+    for (const c of counts.values()) total += c;
+    const types = counts.size;
+    const denom = total + types;
+    const alpha = types / denom;
+    for (let w = 0; w < stride; w++) p1[base + w] = alpha * unigramShare[w];
+    for (const [oldW, c] of counts) p1[base + oldToNew[oldW]] += c / denom;
+  }
 
-  const single = (sound: string): readonly number[] => {
-    const found = startingWith.get(sound);
-    if (!found) throw new Error(`Writer "${id}" has no spelling for /${sound}/.`);
-    return found;
-  };
-  /** The one-sound pairs for a root's last sound: those of the first of its lookups the table has. */
-  const lastSingle = (sound: string, stressed: boolean): readonly number[] => {
-    for (const key of rootEndLookups(sound, stressed)) {
-      const found = startingWith.get(key);
-      if (found) return found;
+  const l2KeyToId = new Map<string, number>();
+  const l2Keys: string[] = [""];
+  for (const key of derived.lastTwoLetters.keys()) {
+    l2KeyToId.set(key, l2Keys.length);
+    l2Keys.push(key);
+  }
+  const numL2 = l2Keys.length;
+  const p2 = new Float64Array(numL2 * stride);
+  for (let l2Id = 1; l2Id < numL2; l2Id++) {
+    const key = l2Keys[l2Id];
+    const l1Id = lastLetterToId.get(key.slice(-1))!;
+    const counts = derived.lastTwoLetters.get(key)!;
+    let total = 0;
+    for (const c of counts.values()) total += c;
+    const types = counts.size;
+    const denom = total + types;
+    const alpha = types / denom;
+    const srcBase = l1Id * stride;
+    const dstBase = l2Id * stride;
+    for (let w = 0; w < stride; w++) p2[dstBase + w] = alpha * p1[srcBase + w];
+    for (const [oldW, c] of counts) p2[dstBase + oldToNew[oldW]] += c / denom;
+  }
+
+  const ctxL2 = new Int32Array(ctxStride * stride);
+  for (let p = 0; p < stride; p++) {
+    const own = p === ROOT_EDGE ? "^" : letters[p];
+    ctxL2[p] = l2KeyToId.get(own.slice(-2)) ?? 0;
+    for (let prevL = 1; prevL <= numLastLetters; prevL++) {
+      ctxL2[prevL * stride + p] = l2KeyToId.get((idToLastLetter[prevL] + letters[p]).slice(-2)) ?? 0;
     }
-    return single(sound);
+  }
+
+  // L3 (afterPair) CSR sorted by new pair ID.
+  const l3Has = new Uint8Array(stride);
+  const l3Rows = new Array<[number, number][] | undefined>(stride);
+  for (let p = 0; p < stride; p++) {
+    const oldP = newToOld[p];
+    if (oldP >= table.follows.length) continue;
+    const flat = table.follows[oldP];
+    l3Has[p] = 1;
+    const pairs: [number, number][] = [];
+    for (let k = 0; k < flat.length; k += 2) pairs.push([oldToNew[flat[k]], flat[k + 1]]);
+    l3Rows[p] = pairs;
+  }
+  const l3Csr = buildSparseCsr(stride, l3Rows, pairToGroup, groupLoArr, numGroups, maxGroupLen);
+  const { start: l3Start, pair: l3Pair, local: l3Local, count: l3Count, alpha: l3Alpha, invDenom: l3InvDenom, endCount: l3EndCount } = l3Csr;
+
+  // For ROOT_EDGE and every pair of length >= 2, L0+L1+L2+L3 does not depend on the previous pair.
+  const fixedP3Row = new Int32Array(stride).fill(-1);
+  let numFixedP3 = 0;
+  for (let p = 0; p < stride; p++) {
+    if (p === ROOT_EDGE || pairLen[p] >= 2) fixedP3Row[p] = numFixedP3++;
+  }
+  const p3Fixed = new Float64Array(numFixedP3 * stride);
+  for (let p = 0; p < stride; p++) {
+    const row = fixedP3Row[p];
+    if (row < 0) continue;
+    const dst = row * stride;
+    const l2Id = ctxL2[p];
+    const srcArr = l2Id > 0 ? p2 : p1;
+    const srcBase = (l2Id > 0 ? l2Id : finalLetter[p]) * stride;
+    if (!l3Has[p]) {
+      p3Fixed.set(srcArr.subarray(srcBase, srcBase + stride), dst);
+    } else {
+      const alpha = l3Alpha[p];
+      const invD = l3InvDenom[p];
+      for (let w = 0; w < stride; w++) p3Fixed[dst + w] = alpha * srcArr[srcBase + w];
+      for (let idx = l3Start[p]; idx < l3Start[p + 1]; idx++) {
+        p3Fixed[dst + l3Pair[idx]] += l3Count[idx] * invD;
+      }
+    }
+  }
+
+  // Group-major layouts for dense L1, L2, and fixed L3 tables.
+  const { offsets: p3GOff, data: p3GM } = toGroupMajor(p3Fixed, numFixedP3, stride, numGroups, groupLoArr, groupLenArr);
+  const { offsets: p2GOff, data: p2GM } = toGroupMajor(p2, numL2, stride, numGroups, groupLoArr, groupLenArr);
+  const { offsets: p1GOff, data: p1GM } = toGroupMajor(p1, ctxStride, stride, numGroups, groupLoArr, groupLenArr);
+
+  // L4 (letterAndPair) CSR sorted by new pair ID.
+  const ctxL4 = new Int32Array(ctxStride * stride);
+  const l4Rows: ([number, number][] | null)[] = [null];
+  for (let prevL = 1; prevL <= numLastLetters; prevL++) {
+    const lStr = idToLastLetter[prevL];
+    for (let p = 0; p < stride; p++) {
+      const counts = derived.letterAndPair.get(`${lStr} ${newToOld[p]}`);
+      if (!counts) continue;
+      ctxL4[prevL * stride + p] = l4Rows.length;
+      const arr: [number, number][] = [];
+      for (const [oldW, c] of counts) arr.push([oldToNew[oldW], c]);
+      l4Rows.push(arr);
+    }
+  }
+  const numL4 = l4Rows.length;
+  const l4Csr = buildSparseCsr(numL4, l4Rows, pairToGroup, groupLoArr, numGroups, maxGroupLen);
+  const { local: l4Local, count: l4Count, alpha: l4Alpha, invDenom: l4InvDenom, endCount: l4EndCount } = l4Csr;
+
+  // Precomputed end chance for every (prevL, pair) context.
+  const ctxEndChance = new Float64Array(ctxStride * stride);
+  for (let p = 0; p < stride; p++) {
+    for (let prevL = 0; prevL <= numLastLetters; prevL++) {
+      const ctx = prevL * stride + p;
+      let ch: number;
+      const fixedRow = fixedP3Row[p];
+      if (fixedRow >= 0) {
+        ch = p3Fixed[fixedRow * stride];
+      } else {
+        const l2Id = ctxL2[ctx];
+        ch = l2Id > 0 ? p2[l2Id * stride] : p1[finalLetter[p] * stride];
+        if (l3Has[p]) ch = l3Alpha[p] * ch + l3EndCount[p] * l3InvDenom[p];
+      }
+      const l4Id = ctxL4[ctx];
+      if (l4Id > 0) ch = l4Alpha[l4Id] * ch + l4EndCount[l4Id] * l4InvDenom[l4Id];
+      ctxEndChance[ctx] = ch;
+    }
+  }
+
+  // L5 (twoPair) CSR sorted by new pair ID plus dense lookup matrices.
+  const numL5 = trigrams.follows.length + 1;
+  const pairToL5 = numL5 <= 0xffff ? new Uint16Array(stride * stride) : new Int32Array(stride * stride);
+  const pairToL5T = numL5 <= 0xffff ? new Uint16Array(stride * stride) : new Int32Array(stride * stride);
+  const l5BeforeFl = new Int32Array(numL5);
+  const l5Rows: ([number, number][] | null)[] = [null];
+  for (let k = 0; k < trigrams.follows.length; k++) {
+    const l5Id = k + 1;
+    const nb = oldToNew[trigrams.histories[2 * k]];
+    const nl = oldToNew[trigrams.histories[2 * k + 1]];
+    pairToL5[nb * stride + nl] = l5Id;
+    pairToL5T[nl * stride + nb] = l5Id;
+    l5BeforeFl[l5Id] = finalLetter[nb];
+    const flat = trigrams.follows[k];
+    const arr: [number, number][] = [];
+    for (let j = 0; j < flat.length; j += 2) arr.push([oldToNew[flat[j]], flat[j + 1]]);
+    l5Rows.push(arr);
+  }
+  const l5Csr = buildSparseCsr(numL5, l5Rows, pairToGroup, groupLoArr, numGroups, maxGroupLen);
+  const { local: l5Local, count: l5Count, alpha: l5Alpha, invDenom: l5InvDenom, endCount: l5EndCount } = l5Csr;
+
+  const l3Packed = l3Csr.packedGm;
+  const l4Packed = l4Csr.packedGm;
+  const l5Packed = l5Csr.packedGm;
+
+  const probExact = (before: number, last: number, next: number, nextG: number, nextLocal: number): number => {
+    const prevL = before < 0 ? 0 : finalLetter[before];
+    const ctx = prevL * stride + last;
+    let ch: number;
+    const fixedRow = fixedP3Row[last];
+    if (fixedRow >= 0) {
+      ch = p3GM[p3GOff[nextG] + fixedRow * groupLenArr[nextG] + nextLocal];
+    } else {
+      const l2Id = ctxL2[ctx];
+      const gLen = groupLenArr[nextG];
+      ch = l2Id > 0
+        ? p2GM[p2GOff[nextG] + l2Id * gLen + nextLocal]
+        : p1GM[p1GOff[nextG] + finalLetter[last] * gLen + nextLocal];
+      if (l3Has[last]) {
+        const c3 = sparseLookup(l3Csr, last, stride, nextG, next, nextLocal);
+        ch = l3Alpha[last] * ch + c3 * l3InvDenom[last];
+      }
+    }
+    const l4Id = ctxL4[ctx];
+    if (l4Id > 0) {
+      const c4 = sparseLookup(l4Csr, l4Id, numL4, nextG, next, nextLocal);
+      ch = l4Alpha[l4Id] * ch + c4 * l4InvDenom[l4Id];
+    }
+    if (before >= 0) {
+      const l5Id = pairToL5[before * stride + last];
+      if (l5Id > 0) {
+        const c5 = sparseLookup(l5Csr, l5Id, numL5, nextG, next, nextLocal);
+        ch = l5Alpha[l5Id] * ch + c5 * l5InvDenom[l5Id];
+      }
+    }
+    return ch;
   };
-  const double = (first: string, second: string): readonly number[] => startingWith.get(`${first} ${second}`) ?? NONE;
+
+  const sharedScratch = createScratch(ctxStride);
+  let scratchInUse = false;
+
+  const missingSound = (sound: string): never => {
+    throw new Error(`Writer "${id}" has no spelling for /${sound}/.`);
+  };
+
+  const computeFinish = (sc: WriterScratch, n: number, enforceEnd: boolean): void => {
+    const {
+      slotStart, slotPair, slotFrom, posLetters, posLetterCount, finishByLetter,
+      slotL5Start, slotL5End, slotL5Id, slotL5Finish, ahead, g1Arr, g2Arr,
+    } = sc;
+    for (let s = slotStart[n]; s < slotStart[n + 1]; s++) {
+      const p = slotPair[s];
+      const blocked = enforceEnd && misreadAtEnd[p] === 1;
+      const from = slotFrom[s];
+      const fBase = s * ctxStride;
+      if (blocked) {
+        if (from < 0) {
+          finishByLetter[fBase] = 0;
+        } else {
+          const lc = posLetterCount[from];
+          const lBase = from * ctxStride;
+          for (let li = 0; li < lc; li++) finishByLetter[fBase + posLetters[lBase + li]] = 0;
+        }
+        for (let j = slotL5Start[s], e = slotL5End[s]; j < e; j++) slotL5Finish[j] = 0;
+      } else {
+        if (from < 0) {
+          finishByLetter[fBase] = ctxEndChance[p];
+        } else {
+          const lc = posLetterCount[from];
+          const lBase = from * ctxStride;
+          for (let li = 0; li < lc; li++) {
+            const pl = posLetters[lBase + li];
+            finishByLetter[fBase + pl] = ctxEndChance[pl * stride + p];
+          }
+        }
+        for (let j = slotL5Start[s], e = slotL5End[s]; j < e; j++) {
+          const l5Id = slotL5Id[j];
+          slotL5Finish[j] = l5Alpha[l5Id] * finishByLetter[fBase + l5BeforeFl[l5Id]] + l5EndCount[l5Id] * l5InvDenom[l5Id];
+        }
+      }
+    }
+
+    for (let i = n - 1; i >= 0; i--) {
+      const g1 = g1Arr[i];
+      const lo1 = groupLoArr[g1];
+      const len1 = groupLenArr[g1];
+      const g2 = g2Arr[i];
+      const lo2 = groupLoArr[g2];
+      const len2 = g2 > 0 ? groupLenArr[g2] : 0;
+      const nextSlotBase1 = slotStart[i + 1];
+      const nextSlotBase2 = len2 > 0 ? slotStart[i + 2] + groupLenArr[g1Arr[i + 1]] : 0;
+      const p3G1 = p3GOff[g1];
+      const p2G1 = p2GOff[g1];
+      const p1G1 = p1GOff[g1];
+      const p3G2 = p3GOff[g2];
+      const p2G2 = p2GOff[g2];
+      const p1G2 = p1GOff[g2];
+      const l3G1 = g1 * stride;
+      const l3G2 = g2 * stride;
+      const l4G1 = g1 * numL4;
+      const l4G2 = g2 * numL4;
+      const l5G1 = g1 * numL5;
+      const l5G2 = g2 * numL5;
+
+      for (let s = slotStart[i]; s < slotStart[i + 1]; s++) {
+        const p = slotPair[s];
+        const pFl = finalLetter[p];
+        const pL5Row = p * stride;
+        const checkMr = hasMisread[p] === 1;
+        const pMrBase = p * numFirst;
+        for (let k = 0; k < len1; k++) {
+          const nextP = lo1 + k;
+          if (checkMr && misreadMatrix[pMrBase + firstLetter[nextP]] === 1) {
+            ahead[k] = 0;
+            continue;
+          }
+          const nextS = nextSlotBase1 + k;
+          const l5Id = pairToL5[pL5Row + nextP];
+          if (l5Id === 0) {
+            ahead[k] = finishByLetter[nextS * ctxStride + pFl];
+          } else {
+            let v = 0;
+            for (let j = slotL5Start[nextS], e = slotL5End[nextS]; j < e; j++) {
+              if (slotL5Id[j] === l5Id) {
+                v = slotL5Finish[j];
+                break;
+              }
+            }
+            ahead[k] = v;
+          }
+        }
+        for (let k = 0; k < len2; k++) {
+          const nextP = lo2 + k;
+          if (checkMr && misreadMatrix[pMrBase + firstLetter[nextP]] === 1) {
+            ahead[len1 + k] = 0;
+            continue;
+          }
+          const nextS = nextSlotBase2 + k;
+          const l5Id = pairToL5[pL5Row + nextP];
+          if (l5Id === 0) {
+            ahead[len1 + k] = finishByLetter[nextS * ctxStride + pFl];
+          } else {
+            let v = 0;
+            for (let j = slotL5Start[nextS], e = slotL5End[nextS]; j < e; j++) {
+              if (slotL5Id[j] === l5Id) {
+                v = slotL5Finish[j];
+                break;
+              }
+            }
+            ahead[len1 + k] = v;
+          }
+        }
+
+        const from = slotFrom[s];
+        const fBase = s * ctxStride;
+        const fixedRow = fixedP3Row[p];
+        if (fixedRow >= 0) {
+          const r1 = p3G1 + fixedRow * len1;
+          let s3 = 0;
+          for (let k = 0; k < len1; k++) s3 += p3GM[r1 + k] * ahead[k];
+          if (len2 > 0) {
+            const r2 = p3G2 + fixedRow * len2;
+            for (let k = 0; k < len2; k++) s3 += p3GM[r2 + k] * ahead[len1 + k];
+          }
+          if (from < 0) {
+            finishByLetter[fBase] = s3;
+          } else {
+            const lc = posLetterCount[from];
+            const lBase = from * ctxStride;
+            for (let li = 0; li < lc; li++) {
+              const pl = posLetters[lBase + li];
+              const l4Id = ctxL4[pl * stride + p];
+              if (l4Id === 0) {
+                finishByLetter[fBase + pl] = s3;
+              } else {
+                const dot4 = l4Packed
+                  ? packedDot(l4Packed, l4Count, l4Local, l4G1 + l4Id, l4G2 + l4Id, len1, len2, ahead)
+                  : sparseDot(l4Csr, l4Id, numL4, g1, lo1, len1, g2, lo2, len2, ahead);
+                finishByLetter[fBase + pl] = l4Alpha[l4Id] * s3 + dot4 * l4InvDenom[l4Id];
+              }
+            }
+          }
+        } else {
+          const r1 = p1G1 + pFl * len1;
+          let s1 = 0;
+          for (let k = 0; k < len1; k++) s1 += p1GM[r1 + k] * ahead[k];
+          if (len2 > 0) {
+            const r2 = p1G2 + pFl * len2;
+            for (let k = 0; k < len2; k++) s1 += p1GM[r2 + k] * ahead[len1 + k];
+          }
+          const has3 = l3Has[p];
+          const dot3 = !has3 ? 0 : l3Packed
+            ? packedDot(l3Packed, l3Count, l3Local, l3G1 + p, l3G2 + p, len1, len2, ahead)
+            : sparseDot(l3Csr, p, stride, g1, lo1, len1, g2, lo2, len2, ahead);
+          const a3 = l3Alpha[p];
+          const d3 = l3InvDenom[p];
+          const lc = posLetterCount[from];
+          const lBase = from * ctxStride;
+          for (let li = 0; li < lc; li++) {
+            const pl = posLetters[lBase + li];
+            const ctx = pl * stride + p;
+            const l2Id = ctxL2[ctx];
+            let s2: number;
+            if (l2Id === 0) {
+              s2 = s1;
+            } else {
+              const rr1 = p2G1 + l2Id * len1;
+              let sum2 = 0;
+              for (let k = 0; k < len1; k++) sum2 += p2GM[rr1 + k] * ahead[k];
+              if (len2 > 0) {
+                const rr2 = p2G2 + l2Id * len2;
+                for (let k = 0; k < len2; k++) sum2 += p2GM[rr2 + k] * ahead[len1 + k];
+              }
+              s2 = sum2;
+            }
+            const s3 = has3 ? a3 * s2 + dot3 * d3 : s2;
+            const l4Id = ctxL4[ctx];
+            if (l4Id === 0) {
+              finishByLetter[fBase + pl] = s3;
+            } else {
+              const dot4 = l4Packed
+                ? packedDot(l4Packed, l4Count, l4Local, l4G1 + l4Id, l4G2 + l4Id, len1, len2, ahead)
+                : sparseDot(l4Csr, l4Id, numL4, g1, lo1, len1, g2, lo2, len2, ahead);
+              finishByLetter[fBase + pl] = l4Alpha[l4Id] * s3 + dot4 * l4InvDenom[l4Id];
+            }
+          }
+        }
+
+        for (let j = slotL5Start[s], e = slotL5End[s]; j < e; j++) {
+          const l5Id = slotL5Id[j];
+          const dot5 = l5Packed
+            ? packedDot(l5Packed, l5Count, l5Local, l5G1 + l5Id, l5G2 + l5Id, len1, len2, ahead)
+            : sparseDot(l5Csr, l5Id, numL5, g1, lo1, len1, g2, lo2, len2, ahead);
+          slotL5Finish[j] = l5Alpha[l5Id] * finishByLetter[fBase + l5BeforeFl[l5Id]] + dot5 * l5InvDenom[l5Id];
+        }
+      }
+    }
+  };
 
   return {
     id,
     write: ({ syllables, rand, trace, acceptsLength, affixed, following }) => {
-      limitChancePool();
-      const spelling = startFittedSpelling(syllables, trace);
-      const { phones } = spelling;
-      const n = phones.length;
-      const wholeVowel = n === 1 && phones[0].segment === "nucleus" && !affixed && !following;
-      const standalone = wholeVowel ? config.oneLetterWords?.get(phones[0].soundAtSpelling) : undefined;
-      // The last sound is keyed with its syllable's stress and the end, as the tables were fitted. A two-sound
-      // pair that ends the root is looked up under that key alone.
-      const stressed = n > 0 && !!syllables[phones[n - 1].syllableIndex].stress;
-      const sounds = phones.map((phone, i) => i === n - 1 ? rootEndSound(phone.soundAtSpelling, stressed) : phone.soundAtSpelling);
-      const singles = phones.map((phone, i) => i === n - 1 ? lastSingle(phone.soundAtSpelling, stressed) : single(phone.soundAtSpelling));
-      const doubles = sounds.map((sound, i) => i + 1 < n ? double(sound, sounds[i + 1]) : NONE);
-      const optionsAt = Int32Array.from(singles, (ones, i) => optionsNumber(ones, doubles[i]));
-      const joinAt = joinSites(phones, doubles, joins);
+      const ownScratch = !scratchInUse;
+      const sc = ownScratch ? sharedScratch : createScratch(ctxStride);
+      if (ownScratch) scratchInUse = true;
+      try {
+        const spelling = startFittedSpelling(syllables, trace);
+        const { phones } = spelling;
+        const n = phones.length;
+        const wholeVowel = n === 1 && phones[0].segment === "nucleus" && !affixed && !following;
+        const standalone = wholeVowel ? config.oneLetterWords?.get(phones[0].soundAtSpelling) : undefined;
+        const stressed = n > 0 && !!syllables[phones[n - 1].syllableIndex].stress;
 
-      // A slot is a pair that can stand just before sound i: one-sound pairs first, then two-sound pairs.
-      // A state is a slot and, for order 3, a slot before it. An option is a pair that can spell sound i onward.
-      let options = 0;
-      let widest = 1;
-      for (let i = 0; i < n; i++) {
-        options += singles[i].length + doubles[i].length;
-        widest = Math.max(widest, singles[i].length + doubles[i].length);
-      }
-      const slots = options + 1;
-      const slotStart = new Int32Array(n + 2);
-      const slotPair = new Int32Array(slots);
-      /** The first slot and slot count of the position a slot's pair starts at; the edge at position 0 has one, unseen. */
-      const beforeStart = new Int32Array(slots);
-      const beforeCount = new Int32Array(slots);
-      const stateStart = new Int32Array(slots + 1);
-      const optionStart = new Int32Array(n + 1);
-      const optionPair = new Int32Array(options);
-      const optionSlot = new Int32Array(options);
+        ensurePhoneCapacity(sc, n, ctxStride);
+        const { phoneIds, g1Arr, g2Arr, joinAt } = sc;
+        for (let i = 0; i < n; i++) {
+          const sound = phones[i].soundAtSpelling;
+          const pid = plainSoundToId.get(sound);
+          if (pid === undefined) missingSound(sound);
+          phoneIds[i] = pid!;
+        }
 
-      for (let i = 0; i <= n; i++) {
-        slotStart[i + 1] = slotStart[i] + (i === 0 ? 1 : singles[i - 1].length + (i >= 2 ? doubles[i - 2].length : 0));
-      }
-      for (let i = 0; i <= n; i++) {
-        const ones = i === 0 ? 0 : singles[i - 1].length;
-        for (let s = slotStart[i]; s < slotStart[i + 1]; s++) {
-          const k = s - slotStart[i];
-          slotPair[s] = i === 0 ? ROOT_EDGE : k < ones ? singles[i - 1][k] : doubles[i - 2][k - ones];
-          const from = i === 0 ? -1 : k < ones ? i - 1 : i - 2;
-          beforeStart[s] = from < 0 ? 0 : slotStart[from];
-          beforeCount[s] = from < 0 ? 1 : slotStart[from + 1] - slotStart[from];
-          stateStart[s + 1] = stateStart[s] + beforeCount[s];
-        }
-      }
-      for (let i = 0; i < n; i++) {
-        const ones = singles[i].length;
-        let o = optionStart[i];
-        // A one-sound pair at i is the same-numbered slot at i + 1; a two-sound pair follows the one-sound pairs at i + 2.
-        for (let k = 0; k < ones; k++, o++) {
-          optionPair[o] = singles[i][k];
-          optionSlot[o] = slotStart[i + 1] + k;
-        }
-        for (let k = 0; k < doubles[i].length; k++, o++) {
-          optionPair[o] = doubles[i][k];
-          optionSlot[o] = slotStart[i + 2] + singles[i + 1].length + k;
-        }
-        optionStart[i + 1] = o;
-      }
-      const states = stateStart[slots];
-      /**
-       * Each state's two-pair level, if the table saw it, and its context:
-       * the levels below. States of a slot with the same levels share a
-       * context, so the backward pass smooths it once.
-       */
-      const twoPair: (Followers | undefined)[] = new Array(states).fill(undefined);
-      const stateContext = new Int32Array(states);
-      /** Each context's list of levels, by number. */
-      const contexts: number[] = [];
-      const contextStart = new Int32Array(slots + 1);
-      let mostContexts = 1;
-      for (let s = 0; s < slots; s++) {
-        contextStart[s] = contexts.length;
-        const seenAfter = twoPairLevel[slotPair[s]];
-        for (let h = 0; h < seenAfter.before.length; h++) twoPairAfter[seenAfter.before[h]] = h + 1;
-        for (let a = 0; a < beforeCount[s]; a++) {
-          const state = stateStart[s] + a;
-          const before = s === 0 ? undefined : slotPair[beforeStart[s] + a];
-          if (before !== undefined && twoPairAfter[before] !== 0) twoPair[state] = seenAfter.level[twoPairAfter[before] - 1];
-          const list = levelsOf(before, slotPair[s]);
-          let c = contextMark[list];
-          if (!(c >= contextStart[s] && contexts[c] === list)) {
-            c = contexts.length;
-            contexts.push(list);
-            contextMark[list] = c;
+        let widest = 1;
+        let expectedSlots = 1;
+        for (let i = 0; i < n; i++) {
+          const pid = phoneIds[i];
+          let g1: number;
+          let g2 = 0;
+          if (i === n - 1) {
+            g1 = stressed ? endSG[pid] : endUG[pid];
+            if (g1 < 0) missingSound(phones[i].soundAtSpelling);
+          } else {
+            g1 = plainG[pid];
+            if (g1 < 0) missingSound(phones[i].soundAtSpelling);
+            const endKind = i + 2 === n ? (stressed ? 1 : 2) : 0;
+            g2 = doubleG[(pid * numPlain + phoneIds[i + 1]) * 3 + endKind];
           }
-          stateContext[state] = c;
+          g1Arr[i] = g1;
+          g2Arr[i] = g2;
+          const optCount = groupLenArr[g1] + (g2 > 0 ? groupLenArr[g2] : 0);
+          if (optCount > widest) widest = optCount;
+          expectedSlots += optCount;
+          if (joins) {
+            if (g2 > 0) {
+              const after = phones[i + 2];
+              joinAt[i] = joins.at(
+                phones[i].soundAtSpelling,
+                phones[i + 1].soundAtSpelling,
+                after && { sound: after.soundAtSpelling, vowel: after.segment === "nucleus" },
+              );
+            } else {
+              joinAt[i] = undefined;
+            }
+          }
         }
-        for (let h = 0; h < seenAfter.before.length; h++) twoPairAfter[seenAfter.before[h]] = 0;
-        mostContexts = Math.max(mostContexts, contexts.length - contextStart[s]);
-      }
-      contextStart[slots] = contexts.length;
-      /** The chance of `next` from `state`, `lower` under its context: then its two-pair level if seen. */
-      const chanceAbove = (state: number, next: number, lower: number): number => {
-        const top = twoPair[state];
-        return top ? smooth(top, next, lower) : lower;
-      };
-      const chance = (state: number, next: number): number =>
-        chanceAbove(state, next, probability(contexts[stateContext[state]], next));
-      /** finish[state]: the probability of every way to spell the rest of the root and end, from that state. */
-      const finish = new Float64Array(states);
-      /** For one slot: where each option's chances under each context start in `chancePool`, and the sum each context leads to. */
-      const lower = new Int32Array(mostContexts);
-      /** For one slot: the finish each option leads to, or 0 where the option would misread the slot's pair. */
-      const ahead = new Float64Array(widest);
-      /** For one state: the count its two-pair level gives each option, 0 for those it never saw. */
-      const seen = new Float64Array(widest);
-      const shorter = new Float64Array(mostContexts);
-      const weights = new Float64Array(widest);
-      /** The state an option at sound i leads to from slot `from` there: the option's slot, after `from`. */
-      const nextState = (i: number, o: number, from: number) =>
-        stateStart[optionSlot[o]] + (from - slotStart[i]);
 
-      let hasBlockedEnd = false;
-      let hasAllowedEnd = false;
-      for (let s = slotStart[n]; s < slotStart[n + 1]; s++) {
-        if (misreadAtEnd[slotPair[s]]) hasBlockedEnd = true;
-        else hasAllowedEnd = true;
-      }
-      const computeFinish = (enforceEnd: boolean) => {
+        ensureWidestCapacity(sc, widest);
+        ensureSlotCapacity(sc, expectedSlots, ctxStride);
+        const { slotStart, slotPair, slotFrom, posLetters, posLetterCount, letterSeen } = sc;
+
+        slotStart[0] = 0;
+        slotStart[1] = 1;
+        slotPair[0] = ROOT_EDGE;
+        slotFrom[0] = -1;
+        posLetters[0] = finalLetter[ROOT_EDGE];
+        posLetterCount[0] = 1;
+
+        let sCursor = 1;
+        for (let i = 1; i <= n; i++) {
+          slotStart[i] = sCursor;
+          let lc = 0;
+          const lBase = i * ctxStride;
+          const passes = i >= 2 && g2Arr[i - 2] > 0 ? 2 : 1;
+          for (let pass = 0; pass < passes; pass++) {
+            const from = pass === 0 ? i - 1 : i - 2;
+            const g = pass === 0 ? g1Arr[i - 1] : g2Arr[i - 2];
+            const lo = groupLoArr[g];
+            const len = groupLenArr[g];
+            for (let k = 0; k < len; k++) {
+              const p = lo + k;
+              slotPair[sCursor] = p;
+              slotFrom[sCursor] = from;
+              sCursor++;
+              const fl = finalLetter[p];
+              if (!letterSeen[fl]) {
+                letterSeen[fl] = 1;
+                posLetters[lBase + lc++] = fl;
+              }
+            }
+          }
+          for (let k = 0; k < lc; k++) letterSeen[posLetters[lBase + k]] = 0;
+          posLetterCount[i] = lc;
+        }
+        slotStart[n + 1] = sCursor;
+        const totalSlots = sCursor;
+
+        // Discover active L5 (twoPair) histories per slot.
+        const { slotL5Start, slotL5End } = sc;
+        let l5Cursor = 0;
+        slotL5Start[0] = 0;
+        slotL5End[0] = 0;
+        for (let s = 1; s < totalSlots; s++) {
+          slotL5Start[s] = l5Cursor;
+          const pRow = slotPair[s] * stride;
+          const from = slotFrom[s];
+          for (let b = slotStart[from], bEnd = slotStart[from + 1]; b < bEnd; b++) {
+            const l5Id = pairToL5T[pRow + slotPair[b]];
+            if (l5Id > 0) {
+              if (l5Cursor >= sc.slotL5Id.length) ensureL5Capacity(sc, l5Cursor + 1);
+              sc.slotL5Id[l5Cursor++] = l5Id;
+            }
+          }
+          slotL5End[s] = l5Cursor;
+        }
+
+        let hasBlockedEnd = false;
+        let hasAllowedEnd = false;
         for (let s = slotStart[n]; s < slotStart[n + 1]; s++) {
-          const blocked = enforceEnd && misreadAtEnd[slotPair[s]] === 1;
-          for (let state = stateStart[s]; state < stateStart[s + 1]; state++) {
-            finish[state] = blocked ? 0 : chanceAbove(state, ROOT_EDGE, endChance(contexts[stateContext[state]]));
-          }
+          if (misreadAtEnd[slotPair[s]]) hasBlockedEnd = true;
+          else hasAllowedEnd = true;
         }
-        for (let i = n - 1; i >= 0; i--) {
-          const first = optionStart[i];
-          const count = optionStart[i + 1] - first;
-          for (let k = 0; k < count; k++) optionIndex[optionPair[first + k]] = k;
-          for (let s = slotStart[i]; s < slotStart[i + 1]; s++) {
+        const enforceEnd = hasBlockedEnd && hasAllowedEnd;
+        computeFinish(sc, n, enforceEnd);
+        if (enforceEnd && !(sc.finishByLetter[0] > 0)) {
+          computeFinish(sc, n, false);
+        }
+        if (n > 0 && !(sc.finishByLetter[0] > 0)) {
+          const ipa = phones.map((phone) => phone.soundAtSpelling).join(" ");
+          throw new Error(`Writer "${id}" has no valid spelling for /${ipa}/ under its misread rules.`);
+        }
+
+        const { finishByLetter, slotL5Id, slotL5Finish, weights, rolls, pairsOut } = sc;
+        let rollCount = 0;
+        const secondSoundKey = n > 1
+          ? (n === 2 ? rootEndSound(phones[1].soundAtSpelling, stressed) : phones[1].soundAtSpelling)
+          : "";
+        const prior0 = (oldPair: number): number => {
+          const newPair = oldToNew[oldPair];
+          const g = pairToGroup[newPair];
+          return probExact(-1, ROOT_EDGE, newPair, g, newPair - groupLoArr[g]);
+        };
+
+        const drawPath = (limitInitial: boolean) => {
+          let pCount = 0;
+          const draws: FittedDraw[] | undefined = trace || wholeVowel ? [] : undefined;
+          let length = 0;
+          let slot = 0;
+          let prevPair = -1;
+          for (let i = 0; i < n;) {
+            const g1 = g1Arr[i];
+            const lo1 = groupLoArr[g1];
+            const len1 = groupLenArr[g1];
+            const g2 = g2Arr[i];
+            const lo2 = groupLoArr[g2];
+            const len2 = g2 > 0 ? groupLenArr[g2] : 0;
+            const count = len1 + len2;
+            const curPair = slotPair[slot];
+            const curFl = finalLetter[curPair];
+            const checkMr = hasMisread[curPair] === 1;
+            const curMrBase = curPair * numFirst;
+            const curL5Row = curPair * stride;
+            const nextSlotBase1 = slotStart[i + 1];
+            const nextSlotBase2 = len2 > 0 ? slotStart[i + 2] + groupLenArr[g1Arr[i + 1]] : 0;
+            let total = 0;
+            let joined = 0;
             for (let k = 0; k < count; k++) {
-              ahead[k] = misreads(slotPair[s], optionPair[first + k]) ? 0 : finish[nextState(i, first + k, s)];
-            }
-            for (let c = contextStart[s]; c < contextStart[s + 1]; c++) {
-              const start = chancesOf(contexts[c], optionsAt[i], optionPair, first, count);
-              const chances = chancePool;
-              let sum = 0;
-              for (let k = 0; k < count; k++) sum += chances[start + k] * ahead[k];
-              lower[c - contextStart[s]] = start;
-              shorter[c - contextStart[s]] = sum;
-            }
-            for (let state = stateStart[s]; state < stateStart[s + 1]; state++) {
-              const c = stateContext[state] - contextStart[s];
-              const top = twoPair[state];
-              if (!top) {
-                finish[state] = shorter[c];
+              const isJoin = k >= len1;
+              const localIdx = isJoin ? k - len1 : k;
+              const g = isJoin ? g2 : g1;
+              const nextP = (isJoin ? lo2 : lo1) + localIdx;
+              if (checkMr && misreadMatrix[curMrBase + firstLetter[nextP]] === 1) {
+                weights[k] = 0;
                 continue;
               }
-              // As `smooth`, with the two-pair counts scattered over the options rather than looked up one by one.
-              const { followers, followerCounts, types, denominator } = top;
-              for (let f = 0; f < followers.length; f++) {
-                const k = optionIndex[followers[f]];
-                if (k >= 0) seen[k] = followerCounts[f];
+              const nextS = (isJoin ? nextSlotBase2 : nextSlotBase1) + localIdx;
+              const l5Id = pairToL5[curL5Row + nextP];
+              let fin: number;
+              if (l5Id === 0) {
+                fin = finishByLetter[nextS * ctxStride + curFl];
+              } else {
+                fin = 0;
+                for (let j = slotL5Start[nextS], e = slotL5End[nextS]; j < e; j++) {
+                  if (slotL5Id[j] === l5Id) {
+                    fin = slotL5Finish[j];
+                    break;
+                  }
+                }
               }
-              const start = lower[c];
-              const chances = chancePool;
-              let sum = 0;
-              for (let k = 0; k < count; k++) {
-                sum += ((seen[k] + types * chances[start + k]) / denominator) * ahead[k];
-                seen[k] = 0;
-              }
-              finish[state] = sum;
+              const w = probExact(prevPair, curPair, nextP, g, localIdx) * fin;
+              weights[k] = w;
+              total += w;
+              if (isJoin) joined += w;
             }
-          }
-          for (let k = 0; k < count; k++) optionIndex[optionPair[first + k]] = -1;
-        }
-      };
-
-      const enforceEnd = hasBlockedEnd && hasAllowedEnd;
-      computeFinish(enforceEnd);
-      if (enforceEnd && !(finish[0] > 0)) {
-        // Every allowed ending was unreachable under preceding misread rules; relax atEnd rather than dividing by 0.
-        computeFinish(false);
-      }
-      if (n > 0 && !(finish[0] > 0)) {
-        const ipa = phones.map((phone) => phone.soundAtSpelling).join(" ");
-        throw new Error(`Writer "${id}" has no valid spelling for /${ipa}/ under its misread rules.`);
-      }
-
-      // Both paths use the same spell stream, indexed by draw (a pair can cover two phones).
-      // Defer the ledger and trace until the final path is known.
-      const rolls: number[] = [];
-      const drawPath = (limitInitial: boolean) => {
-        const pairs: number[] = [];
-        const draws: FittedDraw[] | undefined = trace || wholeVowel ? [] : undefined;
-        let length = 0;
-        let slot = 0;
-        let state = 0;
-        for (let i = 0; i < n;) {
-          const first = optionStart[i];
-          const count = optionStart[i + 1] - first;
-          const ones = singles[i].length;
-          let total = 0;
-          let joined = 0;
-          const start = chancesOf(contexts[stateContext[state]], optionsAt[i], optionPair, first, count);
-          const chances = chancePool;
-          for (let k = 0; k < count; k++) {
-            const reads = !misreads(slotPair[slot], optionPair[first + k]);
-            weights[k] = reads ? chanceAbove(state, optionPair[first + k], chances[start + k]) * finish[nextState(i, first + k, slot)] : 0;
-            total += weights[k];
-            if (k >= ones) joined += weights[k];
-          }
-          if (i === 0 && limitInitial) {
-            initial?.limit(sounds[1], singles[0], weights, total - joined, pair => chance(0, pair));
-          }
-          // Where the join odds apply and both sides have a chance, they share the draw out between one pair and
-          // two. Each side's weights keep their proportions and the total stays, so the sums behind it stand.
-          const site = joinAt[i];
-          if (site && joined > 0 && joined < total) {
-            const own = joined / total;
-            const join = site(lastLetter[slotPair[slot]], own);
-            if (join !== own) {
-              const scaleJoined = join / own;
-              const scaleSplit = (1 - join) / (1 - own);
-              total = 0;
-              for (let k = 0; k < count; k++) {
-                weights[k] *= k < ones ? scaleSplit : scaleJoined;
-                total += weights[k];
+            if (i === 0 && limitInitial && initial) {
+              const origSingles0 = sc.origSingles0;
+              origSingles0.length = len1;
+              for (let k = 0; k < len1; k++) origSingles0[k] = newToOld[lo1 + k];
+              initial.limit(secondSoundKey, origSingles0, weights, total - joined, prior0);
+            }
+            const site = joins ? joinAt[i] : undefined;
+            if (site && joined > 0 && joined < total) {
+              const own = joined / total;
+              const join = site(lastLetterStr[curPair], own);
+              if (join !== own) {
+                const scaleJoined = join / own;
+                const scaleSplit = (1 - join) / (1 - own);
+                total = 0;
+                for (let k = 0; k < count; k++) {
+                  weights[k] *= k < len1 ? scaleSplit : scaleJoined;
+                  total += weights[k];
+                }
               }
             }
+            if (pCount >= rollCount) rolls[rollCount++] = rand();
+            const roll = rolls[pCount] * total;
+            let chosen = 0;
+            for (let bound = weights[0]; roll >= bound && chosen < count - 1;) bound += weights[++chosen];
+            const pair = chosen < len1 ? lo1 + chosen : lo2 + (chosen - len1);
+            pairsOut[pCount++] = pair;
+            length += letters[pair].length;
+            if (draws) {
+              const drawWeights = new Array<readonly [string, number]>(count);
+              for (let k = 0; k < len1; k++) drawWeights[k] = [letters[lo1 + k], weights[k] / total];
+              for (let k = 0; k < len2; k++) drawWeights[len1 + k] = [letters[lo2 + k], weights[len1 + k] / total];
+              draws.push({ weights: drawWeights, roll: roll / total });
+            }
+            prevPair = curPair;
+            slot = chosen < len1 ? nextSlotBase1 + chosen : nextSlotBase2 + (chosen - len1);
+            i += widths[pair];
           }
-          const roll = (rolls[pairs.length] ??= rand()) * total;
-          let chosen = 0;
-          for (let bound = weights[0]; roll >= bound && chosen < count - 1;) bound += weights[++chosen];
-          const pair = optionPair[first + chosen];
-          pairs.push(pair);
-          length += letters[pair].length;
-          if (draws) draws.push({
-            weights: Array.from({ length: count }, (_, k) => [letters[optionPair[first + k]], weights[k] / total] as const),
-            roll: roll / total,
-          });
-          state = nextState(i, first + chosen, slot);
-          slot = optionSlot[first + chosen];
-          i += widths[pair];
-        }
-        return { pairs, length, draws };
-      };
+          return { pCount, length, draws };
+        };
 
-      let path = drawPath(false);
-      if (standalone && acceptsLength?.(1)) {
-        const choice = standaloneDraw(path.draws![0], standalone);
-        spelling.append(phones[0], choice.letters, choice.draw);
-        return spelling.finish();
-      }
-      // A single letter for any other one-vowel word is a fragment learned from longer words (y, e).
-      const longer = wholeVowel && !standalone ? longerDraw(path.draws![0]) : undefined;
-      if (longer) {
-        spelling.append(phones[0], longer.letters, longer.draw);
-        return spelling.finish();
-      }
-      const first = path.pairs[0];
-      // Both spellings must pass on this attempt. A rejected proposal or a
-      // fallback therefore keeps its original spelling and score.
-      if (initial && acceptsLength && n > 1 && initial.canReplace(first, sounds[1]) && acceptsLength(path.length)) {
-        const alternative = drawPath(true);
-        const group = letters[alternative.pairs[0]];
-        const prefix = (group + (letters[alternative.pairs[1]] ?? "")).slice(0, 2);
-        if (initial.supports(first, sounds[1], group, prefix) && acceptsLength(alternative.length)) {
-          path = alternative;
+        let path = drawPath(false);
+        if (standalone && acceptsLength?.(1)) {
+          const choice = standaloneDraw(path.draws![0], standalone);
+          spelling.append(phones[0], choice.letters, choice.draw);
+          return spelling.finish();
         }
+        // A single letter for any other one-vowel word is a fragment learned from longer words (y, e).
+        const longer = wholeVowel && !standalone ? longerDraw(path.draws![0]) : undefined;
+        if (longer) {
+          spelling.append(phones[0], longer.letters, longer.draw);
+          return spelling.finish();
+        }
+        const first = pairsOut[0];
+        const origFirst = newToOld[first];
+        // Both spellings must pass on this attempt. A rejected proposal or a
+        // fallback therefore keeps its original spelling and score.
+        if (initial && acceptsLength && n > 1 && initial.canReplace(origFirst, secondSoundKey) && acceptsLength(path.length)) {
+          const saved = pairsOut.slice(0, path.pCount);
+          const alternative = drawPath(true);
+          const group = letters[pairsOut[0]];
+          const prefix = (group + (alternative.pCount > 1 ? letters[pairsOut[1]] : "")).slice(0, 2);
+          if (initial.supports(origFirst, secondSoundKey, group, prefix) && acceptsLength(alternative.length)) {
+            path = alternative;
+          } else {
+            pairsOut.set(saved);
+          }
+        }
+        let phone = 0;
+        for (let k = 0; k < path.pCount; k++) {
+          const pair = pairsOut[k];
+          spelling.append(
+            phones[phone],
+            letters[pair],
+            path.draws?.[k] ?? NO_DRAW,
+            widths[pair] === 2 ? phones[phone + 1] : undefined,
+          );
+          phone += widths[pair];
+        }
+        return spelling.finish();
+      } finally {
+        if (ownScratch) scratchInUse = false;
       }
-      let phone = 0;
-      for (let k = 0; k < path.pairs.length; k++) {
-        const pair = path.pairs[k];
-        spelling.append(phones[phone], letters[pair], path.draws?.[k] ?? NO_DRAW, widths[pair] === 2 ? phones[phone + 1] : undefined);
-        phone += widths[pair];
-      }
-      return spelling.finish();
     },
   };
 }
