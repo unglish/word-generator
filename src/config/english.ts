@@ -294,6 +294,17 @@ export const englishConfig: LanguageConfig = {
 
   morphology: {
     enabled: true,
+    // After the unstressed rime in "ceiling", always redirect -ed and -ing
+    // to -s. Monosyllables like "sing" have a separate rime key.
+    fittedInflections: {
+      targets: ["ed", "ing"],
+      alternative: "s",
+      onlyRimes: ["rime U ɪ ŋ"],
+      skipIfIncomplete: true,
+      counts: { "rime U ɪ ŋ": [0, 34] },
+      oddsByFinal: {},
+      oddsByRime: { "rime U ɪ ŋ": 0 },
+    },
     boundaryPolicy: {
       enablePrefixRootFallback: false,
       enableRootSuffixFallback: false,

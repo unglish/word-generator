@@ -7,11 +7,26 @@ estimates the split between -ed and -ing from dictionary forms with the
 same final sound and stress. A root's sounds alone cannot tell us its part
 of speech.
 
+## Default English
+
+When a multisyllabic root ends in unstressed /ɪŋ/, as in *ceiling*,
+default English always changes a planned -ed or -ing to -s. For example,
+seed 4161 gives *kemings* in place of *keminging*. Other suffixes keep
+their usual weights and host checks. The generator checks the root
+before attachment, so *sing* and *bring* can still form *singing* and
+*bringing*. Stressed final syllables are also unaffected.
+
+In the dictionary, 34 of 37 linked suffixed forms with this ending took
+-s and three took other suffixes. None took -ed or -ing. The
+[English config](../src/config/english.ts) sets the odds multiplier for
+`rime U ɪ ŋ` to zero explicitly. The experimental table below still
+[allows exceptions](#when-only-one-suffix-occurs) when fitting sparse counts.
+
 ## Try a pair
 
 Run this from the repository root. The experiment's table lives under
-`evaluation/corpus`, outside the installed package. Default English keeps
-its existing selection behavior.
+`evaluation/corpus`, outside the installed package. Passing the full table
+replaces the default fit and enables the experiment for other endings.
 
 ```sh
 node --import tsx --input-type=module <<'JS'
@@ -33,8 +48,12 @@ JS
 For a paired sample, give each arm its own `createSeededRng(seed)` and read one
 word from each stream per draw. Compare the two `trace.random.key` values.
 The [development protocol](../evaluation/quality/protocol.json) supplies
-five 10,000-draw streams for `lexicon-default`. Measure each ending among
-all suffixed words with that lexical root ending. Include words with a prefix.
+five 10,000-draw streams for `lexicon-default`. Count each ending among all
+suffixed words with that root ending, including words with a prefix. Use
+the syllables just before `repairAffixBoundaryNucleus` in the winning trace,
+or just before `assembleMorphology` if the repair stage did not run.
+The suffix choice sees these sounds. The saved lexical root can already
+include a vowel replacement triggered by the chosen suffix.
 Check overall suffix frequencies, repairs, root and winner changes, finished
 syllable counts, distinct spellings and ordinary dictionary matches. A blind
 read of changed pairs can inform a decision about the default.
@@ -47,8 +66,23 @@ a suffix and how to read the trace.
 With the tag `archive/pr-568` available locally, run `npm run fit:inflections`.
 Pass `-- --out tmp/inflections.json` to write a separate copy. The
 [inflection reference](inflection-reference.md) describes the source,
-counting rules, minimum support and the five-fold scores printed before
-calibration.
+counting rules, minimum support and the five-fold scores. The fit also
+samples the current generator, so changes to root selection can change the
+calibration even if the dictionary counts stay the same.
+
+### When only one suffix occurs
+
+Some endings, such as the unstressed /ɪŋ/ of *ceiling*, occur with -s
+but never with -ed or -ing in the audited forms. A shared adjustment for
+word length can raise the odds of attaching another -ing to those roots.
+
+For a supported rime with zero -ed and -ing observations and `n` examples
+of -s, the fitter caps the odds multiplier at `8 / (8 + n)`. With 34
+examples of -s, the cap is about 19% of the original smoothed odds. This
+still allows exceptions. The fitter keeps any smaller multiplier and
+omits whole-syllable multipliers that would override the cap. It applies
+the cap after fitting the shared shifts. This can increase the overall
+share of -s.
 
 ### Why count the other suffixes?
 

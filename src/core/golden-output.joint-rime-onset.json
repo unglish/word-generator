@@ -2,7 +2,7 @@
   "regenerate": "npm run golden:update",
   "wordsPerCase": 40,
   "cases": [
-    {"name":"lexicon, morphology","seed":3,"morphology":true,"stageDraws":{"set_constraints":149,"plan_morphology":65,"plan_shape":137,"select_segments":266,"assign_stress":29,"spell":226,"render_pronunciation":37},
+    {"name":"lexicon, morphology","seed":3,"morphology":true,"stageDraws":{"set_constraints":149,"plan_morphology":87,"plan_shape":137,"select_segments":266,"assign_stress":29,"spell":226,"render_pronunciation":37},
       "words": [
         {"clean":"fapped","hyphenated":"fapped","pronunciation":"fæpt"},
         {"clean":"inate","hyphenated":"i&shy;nate","pronunciation":"ˈɪ.nət"},

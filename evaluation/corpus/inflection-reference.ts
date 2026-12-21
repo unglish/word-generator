@@ -3,7 +3,9 @@ import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { lexiconReference } from "../../src/config/lexicon-reference.js";
 import { inflectionContexts, smoothedTargetProbability } from "../../src/core/morphology/inflection-model.js";
+import { targetProbability } from "../../src/core/morphology/inflections.js";
 import { fitIdentity, parseMappedRootsJsonl, stressedPronunciationKey, type MappedRootRow } from "./fit-tables.js";
+import { sOnlyOddsLimit } from "./inflection-fit.js";
 
 type Ending = "ed" | "ing" | "s";
 export interface Observation {
@@ -79,6 +81,23 @@ export function fitInflections(rows: readonly Observation[]) {
     counts: Object.fromEntries(supported.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) };
 }
 
+/** Select the affected rimes from the training fold alone, including any exceptions in the test fold. */
+function scoreSOnlyRimes(model: ReturnType<typeof fitInflections>, prior: number, test: readonly Observation[]) {
+  const oddsByRime: Record<string, number> = {};
+  for (const [key, counts] of Object.entries(model.counts)) {
+    if (!key.startsWith("rime ")) continue;
+    const limit = sOnlyOddsLimit(counts);
+    if (limit !== undefined) oddsByRime[key] = limit;
+  }
+  const limited = { ...model, oddsByRime };
+  const rows = test.filter(row => row.contexts.some(key => Object.hasOwn(oddsByRime, key)));
+  const loss = (fit: typeof model) => rows.length ? rows.reduce((sum, { ending, contexts }) => {
+    const p = targetProbability(fit, prior, contexts);
+    return sum - Math.log2(ending === "s" ? 1 - p : p);
+  }, 0) / rows.length : null;
+  return { sOnlyN: rows.length, sOnlyBase: loss(model), sOnlyLimited: loss(limited) };
+}
+
 /** Five folds by stressed pronunciation. Report binary log loss in bits per inflected surface. */
 export function scoreInflections(rows: readonly Observation[]) {
   return Array.from({ length: 5 }, (_, fold) => {
@@ -90,7 +109,8 @@ export function scoreInflections(rows: readonly Observation[]) {
       const p = smoothedTargetProbability(model.counts, prior, contexts.slice(0, depth));
       return sum - Math.log2(ending === "s" ? 1 - p : p);
     }, 0) / test.length;
-    return { fold, n: test.length, global: loss(0), length: loss(1), stress: loss(2), rime: loss(4), syllable: loss(5) };
+    return { fold, n: test.length, global: loss(0), length: loss(1), stress: loss(2), rime: loss(4), syllable: loss(5),
+      ...scoreSOnlyRimes(model, prior, test) };
   });
 }
 

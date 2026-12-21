@@ -51,5 +51,21 @@ it("scores unseen pronunciations with only the training folds and backs off spar
   expect(scores[0].n).toBe(1);
   expect(scores[0].global).toBeCloseTo(-Math.log2(1 / 5));
   expect(scores[0].syllable).toBeCloseTo(scores[0].global);
+  expect(scores[0]).toMatchObject({ sOnlyN: 0, sOnlyBase: null, sOnlyLimited: null });
   expect(scores.map(row => row.n)).toEqual([1, 2, 1, 1, 1]);
+});
+
+it("includes a held-out exception when the training pronunciations supplied only -s", () => {
+  const rows = Array.from({ length: 5 }, (_, fold) => ({
+    fold, ending: fold === 0 ? "ing" as const : "s" as const, contexts: ["rime U ɪ ŋ"],
+  }));
+  rows.push({ fold: 1, ending: "ing", contexts: ["rime S eɪ t"] });
+  const [exception, mixed] = scoreInflections(rows);
+  // The training prior is 1/5. Four -s observations give an odds multiplier of 8/12.
+  const p = (32 / 5) / 36;
+  const limited = p * (8 / 12);
+  expect(exception.sOnlyN).toBe(1);
+  expect(exception.sOnlyBase).toBeCloseTo(-Math.log2(p));
+  expect(exception.sOnlyLimited).toBeCloseTo(-Math.log2(limited / (limited + 1 - p)));
+  expect(mixed.sOnlyN).toBe(0);
 });

@@ -1,11 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, createSeededRng, englishConfig, generateWord } from "../../src/index.js";
+import { createGenerator, createSeededRng, englishConfig, generateWord, type WordTrace } from "../../src/index.js";
 import { targetProbability } from "../../src/core/morphology/inflections.js";
+import { findExample } from "../../src/test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../../src/test-support/expect-same-draws.js";
 import fittedInflections from "../corpus/english-inflections-v1.json" with { type: "json" };
 
 const morphology = englishConfig.morphology!;
+const unconditioned = createGenerator({ ...englishConfig, morphology: { ...morphology, fittedInflections: undefined } });
 const prototype = createGenerator({ ...englishConfig, morphology: { ...morphology, fittedInflections } });
+
+// The host check runs before any vowel changes at the suffix boundary.
+function weakIngHost(trace: WordTrace): boolean {
+  const root = trace.stages.find(stage => stage.name === "repairAffixBoundaryNucleus" ||
+    stage.name === "assembleMorphology")?.before;
+  if (!root || root.length < 2) return false;
+  const last = root.at(-1)!;
+  return !last.stress && last.nucleus.join(" ") === "ɪ" && last.coda.join(" ") === "ŋ";
+}
 
 describe("English fitted inflections (#658)", () => {
   it("keeps the planned -s in fookles when the final /l/ multiplier would switch it", () => {
@@ -147,15 +158,53 @@ describe("English fitted inflections (#658)", () => {
     expect(word.lexical!.root).toEqual(original.lexical!.root);
   });
 
+  it.each(["ing", "ed"])("always selects -s for a planned -%s after unstressed /ɪŋ/", planned => {
+    const { word: control, options } = findExample(candidate =>
+      candidate.trace!.morphology!.suffix === planned && weakIngHost(candidate.trace!),
+    { generator: unconditioned, property: `unstressed /ɪŋ/ before -${planned}`, limit: 5000 });
+    const [word] = expectSameWordsAndDraws(() => generateWord(options),
+      () => generateWord({ ...options, trace: false }), "unstressed /ɪŋ/");
+    expect(word.lexical!.root).toEqual(control.lexical!.root);
+    const decision = word.trace!.morphology!.inflection!;
+    expect(decision).toMatchObject({
+      planned, selected: "s", fitted: 0, switchProbability: 1, calibration: { context: "rime U ɪ ŋ", multiplier: 0 },
+    });
+    expect(word.trace!.morphology!.realization!.suffix!.resolved.phonemes).toEqual(["z"]);
+  });
+
+  it("redirects even a roll that would keep -ing in the smoothed experiment", () => {
+    const { word, options } = findExample(candidate => {
+      const choice = candidate.trace!.morphology!.inflection;
+      return choice?.planned === "ing" && weakIngHost(candidate.trace!) && choice.roll >= choice.switchProbability;
+    }, { generator: prototype, property: "a high roll for -ing after weak /ɪŋ/", limit: 30000 });
+    const exception = word.trace!.morphology!.inflection!;
+    expect(exception.selected).toBe("ing");
+    expect(generateWord(options).trace!.morphology!.inflection).toMatchObject({
+      planned: "ing", selected: "s", fitted: 0, switchProbability: 1, roll: exception.roll,
+    });
+  });
+
+  it.each(["monosyllabic", "stressed"])("leaves %s /ɪŋ/ alone", kind => {
+    const { word: control, options } = findExample(candidate => {
+      const root = candidate.lexical!.root, last = root.at(-1)!;
+      const matches = kind === "monosyllabic" ? root.length === 1 : root.length > 1 && !!last.stress;
+      return matches && last.nucleus[0].sound === "ɪ" && last.coda.length === 1 && last.coda[0].sound === "ŋ" &&
+        ["ed", "ing", "s"].includes(candidate.trace!.morphology!.suffix ?? "");
+    }, { generator: unconditioned, property: `a suffix after ${kind} /ɪŋ/`, limit: 40000 });
+    const word = generateWord(options);
+    expect(word.trace!.morphology!.inflection).toBeUndefined();
+    expect(word).toEqual(control);
+  });
+
   it("keeps the root of tuminging and changes the attached form on draw 30", () => {
     const before = createSeededRng(69212153);
     const after = createSeededRng(69212153);
     for (let i = 0; i < 30; i++) {
-      generateWord({ rand: before });
-      prototype.generateWord({ rand: after });
+      unconditioned.generateWord({ rand: before });
+      generateWord({ rand: after });
     }
-    const control = generateWord({ rand: before, trace: true });
-    const word = prototype.generateWord({ rand: after, trace: true });
+    const control = unconditioned.generateWord({ rand: before, trace: true });
+    const word = generateWord({ rand: after, trace: true });
     expect(control.written.clean).toBe("tuminging");
     expect(word.written.clean).toBe("tumings");
     expect(word.lexical!.root).toEqual(control.lexical!.root);
@@ -163,6 +212,29 @@ describe("English fitted inflections (#658)", () => {
       planned: "ing", selected: "s", contexts: expect.arrayContaining(["rime U ɪ ŋ"]),
     });
     expect(word.trace!.morphology!.realization!.suffix!.resolved.phonemes).toEqual(["z"]);
+  });
+
+  it("limits the default change to weak /ɪŋ/ across a paired stream", () => {
+    const before = createSeededRng(69212153);
+    const after = createSeededRng(69212153);
+    const unexpected: number[] = [];
+    let planned = 0;
+    for (let i = 0; i < 4000; i++) {
+      const control = unconditioned.generateWord({ rand: before, trace: true });
+      const word = generateWord({ rand: after, trace: true });
+      const a = control.trace!, b = word.trace!;
+      const choice = b.morphology!.inflection;
+      const weakIng = weakIngHost(a);
+      const suffix = a.morphology!.suffix;
+      if (a.random!.key !== b.random!.key || a.morphology!.prefix !== b.morphology!.prefix ||
+        a.morphology!.template !== b.morphology!.template || (choice && !weakIng)) unexpected.push(i);
+      if (weakIng && (suffix === "ed" || suffix === "ing")) {
+        planned++;
+        if (b.morphology!.suffix !== "s" || choice?.fitted !== 0 || choice.switchProbability !== 1) unexpected.push(i);
+      } else if (word.written.clean !== control.written.clean) unexpected.push(i);
+    }
+    expect(unexpected).toEqual([]);
+    expect(planned).toBeGreaterThan(8);
   });
 
   it("reduces -ed and -ing on weak endings while keeping the suffix mix and word streams stable", () => {
@@ -177,9 +249,10 @@ describe("English fitted inflections (#658)", () => {
     const finals = new Set(["n", "k", "l", "r"]);
     const primary: string[] = [], secondary: string[] = [], secondaryAte: string[] = [];
     const primaryStops: number[] = [], weakD: number[] = [], weakT: number[] = [];
+    const weakIng: number[] = [];
     let before = 0, after = 0, totalBefore = 0, totalAfter = 0;
     for (let i = 0; i < 4000; i++) {
-      const control = generateWord({ rand: a, trace: true }).trace!;
+      const control = unconditioned.generateWord({ rand: a, trace: true }).trace!;
       const word = prototype.generateWord({ rand: b, trace: true });
       const candidate = word.trace!;
       const x = control.morphology!, y = candidate.morphology!;
@@ -219,6 +292,7 @@ describe("English fitted inflections (#658)", () => {
         otherSchwaNAfter += target(y.suffix);
       }
       if (!y.inflection?.contexts.some(key => weak.has(key))) continue;
+      if (y.inflection.contexts.includes("rime U ɪ ŋ")) weakIng.push(y.inflection.fitted);
       before += target(x.suffix);
       after += target(y.suffix);
     }
@@ -249,6 +323,8 @@ describe("English fitted inflections (#658)", () => {
     expect(Math.abs(otherSchwaNAfter / otherSchwaNCount - 185 / 487)).toBeLessThan(0.1);
     expect(before).toBeGreaterThan(20);
     expect(after).toBeLessThan(before / 2);
+    expect(weakIng.length).toBeGreaterThan(10);
+    expect(mean(weakIng)).toBeLessThan(0.05);
     expect(Math.abs(totalAfter - totalBefore)).toBeLessThan(80);
   });
 });

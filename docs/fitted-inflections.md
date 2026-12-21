@@ -2,7 +2,11 @@
 
 Set `morphology.fittedInflections` to choose among compatible suffixes
 using the last syllable of the lexical root. The setting is optional.
-Default English keeps the original plan.
+Default English uses a single row to redirect -ed and -ing to -s after
+the unstressed /ɪŋ/ of *ceiling*.
+Set `fittedInflections: undefined` when copying `englishConfig.morphology`
+to keep the original suffix plan after host checks. A custom table replaces
+the English table.
 
 ## Try a custom table
 
@@ -34,8 +38,9 @@ console.log(word.trace?.morphology?.inflection);
 ```
 
 The public types are `FittedInflections` and `InflectionTrace`. Counts
-are nonnegative integers with a positive sum. Each odds multiplier is
-finite and positive. A transfer must connect two different targets with
+are nonnegative integers with a positive sum. Odds multipliers must be
+finite and positive except for the explicit zero described below.
+A transfer must connect two different targets with
 a probability strictly between zero and one.
 
 Use the same keys for counts and calibration. For a two-syllable root
@@ -43,6 +48,17 @@ ending in primary-stressed /t eɪ t/, the context keys in order are
 `length 2`, `stress 2 P`, `final P t`, `rime P eɪ t` and `syllable P t eɪ t`.
 Use the sounds from the configured phonemes. Missing rows leave the
 previous estimate unchanged.
+
+Use `onlyRimes` to restrict a table to a nonempty list of rime keys
+present in its counts. Broader rows still smooth the estimate for matching
+roots. Other roots keep their suffix and have no inflection trace.
+Omit the list to let any context contribute.
+
+For a key listed in `onlyRimes`, setting its `oddsByRime` multiplier to
+zero forces the alternative for all participating suffixes. This takes
+precedence over smoothing and any syllable multiplier. The trace reports
+`fitted: 0` and a switch probability of one for a planned target or zero
+for the alternative. A zero observation count alone still allows exceptions.
 
 ## Choice and trace
 
@@ -52,7 +68,10 @@ previous estimate unchanged.
 2. During `preview_morphology`, the existing host checks run first. A suffix
    redrawn by a host check keeps that outcome. The fitted choice applies
    only when the original suffix and all its competitors fit. All members
-   must be distinct, positive-weight, stress-neutral suffixes.
+   must be distinct, positive-weight, stress-neutral suffixes. With
+   `skipIfIncomplete: true`, as in English, removing a competitor or
+   setting its weight to zero disables the choice for that group.
+   By default a missing or zero-weight competitor is a configuration error.
 3. Start with the target group's share of the competing weight. Update it
    in order by root length (five or more pooled), length and final stress,
    last sound, rime, then whole final syllable. The example sets
