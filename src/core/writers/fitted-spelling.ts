@@ -18,13 +18,23 @@ export interface FittedDraw {
 /** One phone per sound, syllable by syllable in onset, nucleus, coda order, with `id` equal to its index. */
 export function spellingPhones(syllables: readonly Syllable[]): SpellingPhone[] {
   const phones: SpellingPhone[] = [];
-  syllables.forEach((syllable, syllableIndex) => {
-    for (const segment of SEGMENTS) {
-      syllable[segment].forEach((phoneme, segmentIndex) => {
-        phones.push({ id: phones.length, part: "root", syllableIndex, segment, segmentIndex, soundAtSpelling: phoneme.sound });
-      });
+  for (let syllableIndex = 0; syllableIndex < syllables.length; syllableIndex++) {
+    const syllable = syllables[syllableIndex];
+    for (let si = 0; si < 3; si++) {
+      const segment = SEGMENTS[si];
+      const list = syllable[segment];
+      for (let segmentIndex = 0; segmentIndex < list.length; segmentIndex++) {
+        phones.push({
+          id: phones.length,
+          part: "root",
+          syllableIndex,
+          segment,
+          segmentIndex,
+          soundAtSpelling: list[segmentIndex].sound,
+        });
+      }
     }
-  });
+  }
   return phones;
 }
 
@@ -42,16 +52,29 @@ export interface FittedSpelling {
 export function startFittedSpelling(syllables: readonly Syllable[], trace?: TraceCollector): FittedSpelling {
   const phones = spellingPhones(syllables);
   const spelling = new BaseSpelling(phones, !!trace);
-  const parts = syllables.map(() => "");
+  const parts = new Array<string>(syllables.length);
+  for (let i = 0; i < parts.length; i++) parts[i] = "";
   const unit = (phone: SpellingPhone, letters: string, { weights, roll }: FittedDraw) => {
     spelling.appendChoice(phone.id, letters, letters);
     parts[phone.syllableIndex] += letters;
     if (!trace) return;
-    const candidates = weights.map(([form]) => form);
+    const count = weights.length;
+    const candidates = new Array<string>(count);
+    const afterCondition = new Array<string>(count);
+    const afterPosition = new Array<string>(count);
+    const traceWeights = new Array<[string, number]>(count);
+    for (let i = 0; i < count; i++) {
+      const entry = weights[i];
+      const form = entry[0];
+      candidates[i] = form;
+      afterCondition[i] = form;
+      afterPosition[i] = form;
+      traceWeights[i] = [form, entry[1]];
+    }
     trace.recordGraphemeSelection({
       index: phone.id, phoneme: phone.soundAtSpelling, position: phone.segment, syllableIndex: phone.syllableIndex,
-      candidates, afterCondition: [...candidates], afterPosition: [...candidates],
-      weights: weights.map(([form, weight]) => [form, weight]),
+      candidates, afterCondition, afterPosition,
+      weights: traceWeights,
       roll, selected: letters, emitted: letters, doubled: false,
     });
   };

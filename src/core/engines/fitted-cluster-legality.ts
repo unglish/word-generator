@@ -16,24 +16,33 @@ export function fittedClusterAccept(
   const attested = position === "onset" ? tables.attestedOnsetSet : tables.attestedCodaSet;
   const maxOnset = tables.clusterLimits?.maxOnset ?? tables.maxOnsetLength;
   return (phones) => {
-    const key = phones.map(phone => phone.sound).join("|");
+    const len = phones.length;
     // Fitted multi-phone outcomes are resolved by sound. Singleton fallbacks
     // can also come directly from the inventory, including same-sound variants.
-    const cacheKey = phones.length === 1 ? phones[0] : key;
+    const cacheKey = len === 1
+      ? phones[0]
+      : len === 0
+        ? ""
+        : len === 2
+          ? `${phones[0].sound}|${phones[1].sound}`
+          : len === 3
+            ? `${phones[0].sound}|${phones[1].sound}|${phones[2].sound}`
+            : phones.map(phone => phone.sound).join("|");
     const previous = known.get(cacheKey);
     if (previous !== undefined) return previous;
     const context: ClusterContext = {
       position, rand, ignoreSet, cluster: [], clusterSounds: [],
       isStartOfWord: atEdge && position === "onset",
       isEndOfWord: atEdge && position === "coda",
-      maxLength: phones.length, syllableCount: 1,
+      maxLength: len, syllableCount: 1,
     };
-    let legal = position !== "onset" || phones.length <= maxOnset;
-    if (phones.length > 1 && attested && !attested.has(key)) {
-      legal &&= position === "coda" && !!tables.attestedCodaPrefixSet?.has(key);
+    let legal = position !== "onset" || len <= maxOnset;
+    if (len > 1 && attested && !attested.has(cacheKey as string)) {
+      legal &&= position === "coda" && !!tables.attestedCodaPrefixSet?.has(cacheKey as string);
     }
     if (legal) {
-      for (const phone of phones) {
+      for (let i = 0; i < len; i++) {
+        const phone = phones[i];
         if (clusterCandidateRejection(phone, tables, context, position === "coda" ? "extension" : "ordinary")) {
           legal = false;
           break;
@@ -42,8 +51,8 @@ export function fittedClusterAccept(
         context.clusterSounds.push(phone.sound);
       }
     }
-    if (legal && position === "coda" && atEdge && phones.length && tables.allowedFinalSet) {
-      legal = tables.allowedFinalSet.has(phones[phones.length - 1].sound);
+    if (legal && position === "coda" && atEdge && len && tables.allowedFinalSet) {
+      legal = tables.allowedFinalSet.has(phones[len - 1].sound);
     }
     known.set(cacheKey, legal);
     return legal;

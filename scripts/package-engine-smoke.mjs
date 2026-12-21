@@ -144,7 +144,14 @@ try {
   writeFileSync(
     consumerScript,
     `import assert from "node:assert/strict";
-import { createGenerator, englishConfig, generateWord } from "@unglish/word-generator";
+import { createRequire } from "node:module";
+import { createGenerator, englishConfig, generateWord, generateWords } from "@unglish/word-generator";
+import { createWordPool } from "@unglish/word-generator/parallel";
+import { createSeededRng } from "@unglish/word-generator/dist/utils/random.js";
+
+assert.equal(typeof createSeededRng(1), "function");
+const require = createRequire(import.meta.url);
+assert.equal(typeof require("@unglish/word-generator/dist/utils/random").createSeededRng(1), "function");
 
 const samples = ${JSON.stringify(samples)};
 function replay(generate, engine) {
@@ -161,12 +168,52 @@ for (const rootEngine of requested) {
   const generator = createGenerator({ ...englishConfig, rootEngine });
   replay(generator.generateWord, rootEngine);
 }
+const pool = createWordPool({ workers: 2 });
+try {
+  const expected = generateWords(600, { seed: 42 });
+  assert.deepEqual(await pool.generateWords(600, { seed: 42 }), expected);
+  assert.deepEqual(
+    await pool.generateCompact(600, { seed: 42 }),
+    expected.map((w) => ({
+      clean: w.written.clean,
+      hyphenated: w.written.hyphenated,
+      pronunciation: w.pronunciation,
+    })),
+  );
+  assert.deepEqual(
+    await pool.generateStrings(600, { seed: 42 }),
+    expected.map((w) => w.written.clean),
+  );
+} finally {
+  await pool.close();
+}
 `,
   );
 
   process.stdout.write("importing packaged module under plain Node…\n");
   const gen = await run(nodeBin, [consumerScript], { cwd: consumer });
   process.stdout.write(gen);
+  process.stdout.write("checking parallel worker under NODE_OPTIONS=--input-type=module…\n");
+  const envScript = `import assert from "node:assert/strict";
+import { generateWords } from "@unglish/word-generator";
+import { createWordPool } from "@unglish/word-generator/parallel";
+const pool = createWordPool({ workers: 2, unref: true });
+const out = await pool.generateStrings(600, { seed: 23 });
+assert.deepEqual(out, generateWords(600, { seed: 23 }).map((w) => w.written.clean));
+await pool.close();
+`;
+  const envProc = spawn(nodeBin, ["-e", envScript], {
+    cwd: consumer,
+    env: { ...process.env, NODE_OPTIONS: "--input-type=module" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let envErr = "";
+  envProc.stderr.setEncoding("utf8").on("data", (chunk) => { envErr += chunk; });
+  const [envStatus] = await once(envProc, "close");
+  if (envStatus !== 0) {
+    process.stderr.write(envErr);
+    throw new Error(`parallel NODE_OPTIONS check failed with ${envStatus}`);
+  }
   process.stdout.write("checking root configuration from a strict TypeScript consumer…\n");
   const fixture = "packed-root-repairs.mts";
   copyFileSync(join(root, "scripts/fixtures", fixture), join(consumer, fixture));

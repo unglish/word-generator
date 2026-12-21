@@ -1,18 +1,29 @@
 import { createHash } from "node:crypto";
 import { constants, createReadStream, createWriteStream } from "node:fs";
 import { copyFile, lstat, mkdir, readFile, readdir, realpath, stat, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { availableParallelism } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { pathToFileURL } from "node:url";
+import { Worker } from "node:worker_threads";
 import { createGunzip, createGzip, gunzipSync, gzipSync } from "node:zlib";
 import { checkoutOptions, loadGenerator } from "./generator-checkout.js";
 import { git as runGit } from "./git.js";
 import { canonical, digest } from "./serialization.js";
 import type { SourceFile } from "./serialization.js";
-import { classifyWord, METRIC_DEFINITIONS, wordStrata } from "./metrics.js";
-import type { WordObservations, WordStrata } from "./metrics.js";
-import { distributionDistance } from "./distribution.js";
-import type { ArchivedProtocol, ArchivedProvenance, Artifact, Cohort, Draw, FidelityProbe, Manifest, MetricCounts, ProfileSummary, RunEnvironment, RunSummary, SourceArchive, StratumSummary } from "./model.js";
+import { METRIC_DEFINITIONS } from "./metrics.js";
+import {
+  createShardAccumulator,
+  generatedDraws,
+  mergeProfileShards,
+  type GeneratorModule,
+  type Profile,
+  type ShardResult,
+} from "./capture-shard.js";
+import type { CaptureShardReply, CaptureShardRequest } from "./capture-shard-worker.js";
+import type { ArchivedProtocol, ArchivedProvenance, Artifact, Cohort, Draw, FidelityProbe, Manifest, RunEnvironment, RunSummary, SourceArchive } from "./model.js";
 
 export async function collectFiles(root: string, directory: string, recursive = true): Promise<SourceFile[]> {
   const files: SourceFile[] = [];
@@ -74,24 +85,6 @@ export function validateProtocol(protocol: ArchivedProtocol): void {
   }
 }
 
-function emptyMetrics(): MetricCounts {
-  return Object.fromEntries(METRIC_DEFINITIONS.map(({ id }) => [id, { hits: 0, eligible: 0, rate: null }])) as MetricCounts;
-}
-
-function accumulate(metrics: MetricCounts, observations: WordObservations, strata: WordStrata): void {
-  for (const definition of METRIC_DEFINITIONS) {
-    if (!strata[definition.denominator]) continue;
-    const metric = metrics[definition.id];
-    metric.eligible++;
-    if (observations[definition.id]) metric.hits++;
-    metric.rate = metric.hits / metric.eligible;
-  }
-}
-
-function increment(counts: Record<string, number>, key: string): void {
-  counts[key] = (counts[key] ?? 0) + 1;
-}
-
 async function artifact(directory: string, file: string): Promise<Artifact> {
   const hash = createHash("sha256");
   for await (const chunk of createReadStream(join(directory, file))) hash.update(chunk);
@@ -127,6 +120,8 @@ export interface CaptureOptions {
    * default. Fidelity probes against committed legacy runs are skipped.
    */
   rootEngine?: string;
+  /** Worker thread count for live capture (`1` forces sequential). */
+  workers?: number;
 }
 
 function validateRunId(id: string): void {
@@ -142,15 +137,153 @@ function currentEnvironment(packageFiles: SourceFile[]): RunEnvironment {
   };
 }
 
-type Profile = ArchivedProtocol["profiles"][number];
 type DrawSource = (profile: Profile, seed: number, file: string) => AsyncIterable<Draw>;
 
-/** Both live capture and archived rescoring pass every draw through this accumulator. */
+const TS_WORKER_BOOTSTRAP = [
+  "(async () => {",
+  "  const { workerData } = await import(\"node:worker_threads\");",
+  "  const { register: registerCjs } = await import(workerData.__tsxCjsApiUrl);",
+  "  const { register: registerEsm } = await import(workerData.__tsxEsmApiUrl);",
+  "  registerCjs();",
+  "  registerEsm();",
+  "  await import(workerData.__workerUrl);",
+  "})();",
+].join("\n");
+
+const AUTO_PARALLEL_MIN_WORDS = 200;
+
+interface CaptureShardSpec {
+  profile: Profile;
+  seed: number;
+}
+
+function spawnCaptureWorker(): Worker {
+  const workerUrl = new URL("./capture-shard-worker.ts", import.meta.url);
+  const req = createRequire(import.meta.url);
+  return new Worker(TS_WORKER_BOOTSTRAP, {
+    eval: true,
+    execArgv: [],
+    workerData: {
+      __tsxCjsApiUrl: pathToFileURL(req.resolve("tsx/cjs/api")).href,
+      __tsxEsmApiUrl: pathToFileURL(req.resolve("tsx/esm/api")).href,
+      __workerUrl: workerUrl.href,
+    },
+  });
+}
+
+function resolveCaptureWorkerCount(requested: number | undefined, shardCount: number, wordsPerReplicate: number): number {
+  if (requested !== undefined) {
+    if (!Number.isInteger(requested) || requested < 1) throw new RangeError("workers must be a positive integer.");
+    return Math.min(requested, shardCount);
+  }
+  if (shardCount > 1 && wordsPerReplicate >= AUTO_PARALLEL_MIN_WORDS) {
+    return Math.min(Math.max(1, availableParallelism()), shardCount);
+  }
+  return 1;
+}
+
+function reconstructWorkerError(info: { name: string; message: string }): Error {
+  if (info.name === "RangeError") return new RangeError(info.message);
+  return new Error(info.message);
+}
+
+async function runShardsParallel(
+  shards: CaptureShardSpec[],
+  workerCount: number,
+  params: {
+    generatorRoot: string;
+    rootEngine: string | undefined;
+    out: string;
+    wordsPerReplicate: number;
+    reviewDrawsPerReplicate: number;
+    normalizationAliases: Record<string, string>;
+    progress?: (message: string) => void;
+  },
+): Promise<ShardResult[]> {
+  const results = new Array<ShardResult>(shards.length);
+  const workers: Worker[] = [];
+  let nextShard = 0;
+  let failed = false;
+  let failure: unknown;
+  let rejectAll: ((error: unknown) => void) | undefined;
+  const aborted = new Promise<never>((_resolve, reject) => {
+    rejectAll = reject;
+  });
+  const abort = (error: unknown) => {
+    if (failed) return;
+    failed = true;
+    failure = error;
+    rejectAll?.(error);
+  };
+
+  try {
+    for (let i = 0; i < workerCount; i++) workers.push(spawnCaptureWorker());
+    const runWorker = async (worker: Worker) => {
+      while (!failed) {
+        const index = nextShard++;
+        if (index >= shards.length) return;
+        const shard = shards[index];
+        const request: CaptureShardRequest = {
+          id: index,
+          generatorRoot: params.generatorRoot,
+          rootEngine: params.rootEngine,
+          out: params.out,
+          profile: shard.profile,
+          seed: shard.seed,
+          wordsPerReplicate: params.wordsPerReplicate,
+          reviewDrawsPerReplicate: params.reviewDrawsPerReplicate,
+          normalizationAliases: params.normalizationAliases,
+        };
+        const result = await new Promise<ShardResult>((resolve, reject) => {
+          const cleanup = () => {
+            worker.off("message", onMessage);
+            worker.off("error", onError);
+            worker.off("exit", onExit);
+          };
+          const onMessage = (reply: CaptureShardReply) => {
+            if (reply.id !== index) return;
+            cleanup();
+            if ("error" in reply) reject(reconstructWorkerError(reply.error));
+            else resolve(reply.result);
+          };
+          const onError = (error: unknown) => {
+            cleanup();
+            reject(error);
+          };
+          const onExit = (code: number) => {
+            cleanup();
+            reject(new Error(`Capture worker exited with code ${code}.`));
+          };
+          worker.on("message", onMessage);
+          worker.on("error", onError);
+          worker.on("exit", onExit);
+          worker.postMessage(request);
+        });
+        results[index] = result;
+        params.progress?.(`${shard.profile.id}: seed ${shard.seed}, ${result.replicate.words.toLocaleString()} draws archived`);
+      }
+    };
+    await Promise.race([
+      Promise.all(workers.map(worker => runWorker(worker).catch(error => {
+        abort(error);
+        throw error;
+      }))),
+      aborted,
+    ]);
+    if (failed) throw failure;
+    return results;
+  } finally {
+    await Promise.all(workers.map(worker => worker.terminate()));
+  }
+}
+
+/** Both live capture (sequential or parallel) and archived rescoring merge shards through this path. */
 async function evaluateCorpus(
   options: Omit<CaptureOptions, "root">,
   sources: SourceArchive,
   source: DrawSource,
   writeWords: boolean,
+  parallel?: { generatorRoot: string; workerCount: number },
 ): Promise<{ summary: RunSummary; files: string[] }> {
   const { out, id, cohort, protocol, progress } = options;
   const summary: RunSummary = {
@@ -176,88 +309,67 @@ async function evaluateCorpus(
   const distributions: Record<string, { phonemes: Record<string, number>; trigrams: Record<string, number> }> = {};
   await saveJson(out, "sources.json.gz", sources);
 
-  for (const profile of protocol.profiles) {
-    const spellings = new Set<string>();
-    const strata = new Map<string, StratumSummary>();
-    const counts = { phonemes: {} as Record<string, number>, trigrams: {} as Record<string, number> };
-    const result: ProfileSummary = {
-      id: profile.id, words: 0, uniqueSpellings: 0, meanLetters: 0,
-      syllableCounts: {}, phonemeLengths: {}, morphologyCounts: {}, metrics: emptyMetrics(), replicates: [], strata: [],
-      distributions: { phonemes: distributionDistance({}, {}), trigrams: distributionDistance({}, {}) },
-    };
-    let totalLetters = 0;
-    for (const seed of profile.seeds[cohort]) {
-      const replicate = { seed, words: 0, metrics: emptyMetrics() };
-      const file = `words/${profile.id}-${seed}.jsonl.gz`;
-      files.push(file);
-      async function* draws(): AsyncGenerator<Draw> {
-        for await (const draw of source(profile, seed, file)) {
-          if (draw.profile !== profile.id || draw.seed !== seed || draw.drawIndex !== replicate.words || replicate.words >= protocol.wordsPerReplicate) {
-            throw new Error(`Invalid draw identity or order in ${file}: expected index ${replicate.words}.`);
-          }
-          const { word, drawIndex } = draw;
-          const observations = classifyWord(word);
-          const eligible = wordStrata(word);
-          const morphology = eligible.affixedWords ? word.trace!.morphology!.template : "bare";
-          const stratumId = `${morphology}/syllables:${word.syllables.length}`;
-          let stratum = strata.get(stratumId);
-          if (!stratum) {
-            stratum = { id: stratumId, words: 0, metrics: emptyMetrics() };
-            strata.set(stratumId, stratum);
-          }
-          result.words++;
-          replicate.words++;
-          stratum.words++;
-          spellings.add(word.written.clean);
-          totalLetters += word.written.clean.length;
-          increment(result.syllableCounts, String(word.syllables.length));
-          increment(result.morphologyCounts, morphology);
-          let phoneCount = 0;
-          for (const syllable of word.syllables) {
-            for (const phoneme of [...syllable.onset, ...syllable.nucleus, ...syllable.coda]) {
-              const sound = phoneme.sound.replace(/ʰ/g, "");
-              increment(counts.phonemes, normalization.generatedAliases[sound] ?? sound);
-              phoneCount++;
-            }
-          }
-          increment(result.phonemeLengths, String(phoneCount));
-          const spelling = word.written.clean.toLowerCase();
-          for (let i = 0; i + 2 < spelling.length; i++) {
-            const trigram = spelling.slice(i, i + 3);
-            if (/^[a-z]{3}$/.test(trigram)) increment(counts.trigrams, trigram);
-          }
-          for (const metrics of [result.metrics, replicate.metrics, stratum.metrics]) accumulate(metrics, observations, eligible);
-          if (drawIndex < protocol.reviewDrawsPerReplicate) reviewSamples.push(draw);
-          for (const definition of METRIC_DEFINITIONS) {
-            if (!observations[definition.id]) continue;
-            const key = `${profile.id}/${definition.id}`;
-            const examples = witnesses[key] ?? (witnesses[key] = []);
-            if (examples.length < 2) examples.push(draw);
-          }
-          yield draw;
-        }
-        if (replicate.words !== protocol.wordsPerReplicate) throw new Error(`Incomplete stream ${file}: expected ${protocol.wordsPerReplicate} draws, received ${replicate.words}.`);
-      }
-      if (writeWords) {
-        async function* lines() {
-          for await (const draw of draws()) yield `${JSON.stringify(draw)}\n`;
-        }
-        await pipeline(Readable.from(lines()), createGzip(), createWriteStream(join(out, file), { flags: "wx" }));
-      } else {
-        for await (const draw of draws()) void draw;
-      }
-      result.replicates.push(replicate);
-      progress?.(`${profile.id}: seed ${seed}, ${replicate.words.toLocaleString()} draws archived`);
+  let shardResults: ShardResult[];
+  if (parallel) {
+    const shards: CaptureShardSpec[] = [];
+    for (const profile of protocol.profiles) {
+      for (const seed of profile.seeds[cohort]) shards.push({ profile, seed });
     }
-    result.uniqueSpellings = spellings.size;
-    result.meanLetters = totalLetters / result.words;
-    result.strata = [...strata.values()].sort((a, b) => a.id.localeCompare(b.id, "en"));
-    result.distributions = {
-      phonemes: distributionDistance(counts.phonemes, phonemeReference),
-      trigrams: distributionDistance(counts.trigrams, trigramReference),
-    };
-    distributions[profile.id] = counts;
-    summary.profiles.push(result);
+    shardResults = await runShardsParallel(shards, parallel.workerCount, {
+      generatorRoot: parallel.generatorRoot,
+      rootEngine: options.rootEngine,
+      out,
+      wordsPerReplicate: protocol.wordsPerReplicate,
+      reviewDrawsPerReplicate: protocol.reviewDrawsPerReplicate,
+      normalizationAliases: normalization.generatedAliases,
+      progress,
+    });
+  } else {
+    shardResults = [];
+    for (const profile of protocol.profiles) {
+      for (const seed of profile.seeds[cohort]) {
+        const file = `words/${profile.id}-${seed}.jsonl.gz`;
+        const accumulator = createShardAccumulator(profile.id, seed, protocol.reviewDrawsPerReplicate, normalization.generatedAliases);
+        let count = 0;
+        async function* draws(): AsyncGenerator<Draw> {
+          for await (const draw of source(profile, seed, file)) {
+            if (draw.profile !== profile.id || draw.seed !== seed || draw.drawIndex !== count || count >= protocol.wordsPerReplicate) {
+              throw new Error(`Invalid draw identity or order in ${file}: expected index ${count}.`);
+            }
+            accumulator.add(draw);
+            count++;
+            yield draw;
+          }
+          if (count !== protocol.wordsPerReplicate) throw new Error(`Incomplete stream ${file}: expected ${protocol.wordsPerReplicate} draws, received ${count}.`);
+        }
+        if (writeWords) {
+          async function* lines() {
+            for await (const draw of draws()) yield `${JSON.stringify(draw)}\n`;
+          }
+          await pipeline(Readable.from(lines()), createGzip(), createWriteStream(join(out, file), { flags: "wx" }));
+        } else {
+          for await (const draw of draws()) void draw;
+        }
+        shardResults.push(accumulator.finish());
+        progress?.(`${profile.id}: seed ${seed}, ${count.toLocaleString()} draws archived`);
+      }
+    }
+  }
+
+  let cursor = 0;
+  for (const profile of protocol.profiles) {
+    const profileShards: ShardResult[] = [];
+    for (const seed of profile.seeds[cohort]) {
+      const shard = shardResults[cursor++];
+      if (shard.profileId !== profile.id || shard.seed !== seed) {
+        throw new Error(`Unexpected shard result order: expected ${profile.id}/${seed}, got ${shard.profileId}/${shard.seed}.`);
+      }
+      profileShards.push(shard);
+    }
+    const merged = mergeProfileShards(profile.id, profileShards, phonemeReference, trigramReference, reviewSamples, witnesses);
+    files.push(...merged.files);
+    distributions[profile.id] = merged.counts;
+    summary.profiles.push(merged.summary);
   }
 
   await saveJson(out, "summary.json", summary);
@@ -265,34 +377,6 @@ async function evaluateCorpus(
   await saveJson(out, "witnesses.json.gz", witnesses);
   await saveJson(out, "distributions.json.gz", distributions);
   return { summary, files };
-}
-
-type GeneratorModule = Awaited<ReturnType<typeof loadGenerator>>;
-
-function wordGenerator(
-  module: GeneratorModule,
-  rootEngine: string | undefined,
-): { generateWord: GeneratorModule["generateWord"] } {
-  if (!rootEngine) return module;
-  if (!module.createGenerator) {
-    throw new Error("Generator checkout must export createGenerator to capture a non-default root engine.");
-  }
-  return module.createGenerator({ ...module.englishConfig, rootEngine });
-}
-
-function* generatedDraws(
-  generator: GeneratorModule,
-  profile: Profile,
-  seed: number,
-  count: number,
-  rootEngine?: string,
-): Generator<Draw> {
-  const rand = generator.createSeededRng(seed);
-  const { generateWord } = wordGenerator(generator, rootEngine);
-  const options = checkoutOptions(generator, { ...profile.options, rand, trace: true });
-  for (let drawIndex = 0; drawIndex < count; drawIndex++) {
-    yield { profile: profile.id, seed, drawIndex, word: generateWord(options) };
-  }
 }
 
 const drawKey = (draw: Pick<Draw, "profile" | "seed" | "drawIndex">): string => `${draw.profile} seed ${draw.seed} draw ${draw.drawIndex}`;
@@ -388,10 +472,17 @@ export async function captureRun(options: CaptureOptions): Promise<RunSummary> {
     ? []
     : await matchingCommittedRuns(root, options.committedRuns ?? join(root, "evaluation/quality/baselines"), cohort, protocol, generator);
   const fidelityProbes = committedRuns.map(run => probeFidelity(generatorApi, protocol, cohort, run));
-  const source: DrawSource = async function* (profile, seed) {
-    yield* generatedDraws(generatorApi, profile, seed, protocol.wordsPerReplicate, rootEngine);
-  };
-  const { summary, files } = await evaluateCorpus(options, sources, source, true);
+  const shardCount = protocol.profiles.reduce((total, profile) => total + profile.seeds[cohort].length, 0);
+  const workerCount = resolveCaptureWorkerCount(options.workers, shardCount, protocol.wordsPerReplicate);
+  const { summary, files } = await evaluateCorpus(
+    options,
+    sources,
+    async function* (profile, seed) {
+      yield* generatedDraws(generatorApi, profile, seed, protocol.wordsPerReplicate, rootEngine);
+    },
+    true,
+    workerCount > 1 ? { generatorRoot, workerCount } : undefined,
+  );
   if (digest(sources) !== digest(await captureSources(root, generatorRoot))) throw new Error("Source, evaluator, dependencies, or references changed during capture. This run is incomplete.");
   const manifest: Manifest = {
     schemaVersion: 1, id, createdAt: new Date().toISOString(), cohort, protocol,

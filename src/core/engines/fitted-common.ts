@@ -277,18 +277,6 @@ export function fittedClusterAllowed(rules: RootRules, position: "onset" | "coda
   return (phones: readonly Phoneme[]) => hardAllowed(phones) && shapeAllowed(phones);
 }
 
-/** Filter nucleus draws against onset→nucleus bans from the variety. */
-function nucleusAccept(
-  rules: RootRules,
-  onset: readonly Phoneme[],
-): (phones: readonly Phoneme[]) => boolean {
-  return (phones) => {
-    const sound = phones[0]?.sound;
-    if (!sound) return false;
-    return isNucleusCompatibleWithOnset(sound, onset, rules.nucleusRepair.rimes.onsetRime);
-  };
-}
-
 /**
  * Filter joint rime outcomes (nucleus + coda) against onset bans and shared
  * variety coda hard bans (final-only when `isEndOfWord`).
@@ -700,6 +688,33 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
     );
     return backoffPositionWeight(exactTotal, classTotal);
   };
+  const onsetRimeBans = rules.nucleusRepair.rimes.onsetRime;
+  const acceptByOnsetLast = new Map<string | undefined, (phones: readonly Phoneme[]) => boolean>();
+  const getAccept = (onsetLast: string | undefined, onset: readonly Phoneme[]) => {
+    let accept = acceptByOnsetLast.get(onsetLast);
+    if (!accept) {
+      const banned = excludedAfterOnset(onset, "nucleus", onsetRimeBans);
+      accept = (phones: readonly Phoneme[]) => {
+        const sound = phones[0]?.sound;
+        if (!sound) return false;
+        return !banned?.has(sound);
+      };
+      acceptByOnsetLast.set(onsetLast, accept);
+    }
+    return accept;
+  };
+  const posIds: Record<FittedPos, number> = { mono: 0, init: 1, medial: 2, final: 3 };
+  const stressIds: Record<FittedStressLetter, number> = { P: 0, S: 1, U: 2 };
+  const sourceCache = new Array<StressNucleusSource | undefined>(12);
+  const getStressSource = (pos: FittedPos, stress: FittedStressLetter): StressNucleusSource => {
+    const slot = posIds[pos] * 3 + stressIds[stress];
+    let source = sourceCache[slot];
+    if (!source) {
+      source = resolveStressNucleusSource(model, pos, stress);
+      sourceCache[slot] = source;
+    }
+    return source;
+  };
   const prepared = new Map<string, FittedWeightedOutcome[]>();
   const cached = (key: string, build: () => FittedWeightedOutcome[]): FittedWeightedOutcome[] => {
     let rows = prepared.get(key);
@@ -713,22 +728,19 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
     penalty?: ClusterContext["repetitionPenalty"], stress?: NucleusWeights, closed?: boolean): Phoneme[] => {
     const onsetLast = onset.at(-1)?.sound ?? "#";
     const monoSource = pos === "mono" && closed !== undefined
-      ? resolveStressNucleusSource(model, "mono", "P")
+      ? getStressSource("mono", "P")
       : undefined;
     const stressSource = monoSource === undefined && stress
-      ? resolveStressNucleusSource(model, pos, stress.level)
+      ? getStressSource(pos, stress.level)
       : undefined;
 
-    let baseKey: string;
-    let baseRows: FittedWeightedOutcome[];
-
+    let rows: FittedWeightedOutcome[];
     if (pos === "mono" && closed !== undefined && monoSource?.kind === "stress") {
       const plainKey = `${monoSource.key}|${onsetLast}`;
       const plainRows = cached(plainKey, () => pickNucleusRowsStress(model, "mono", "P", onsetLast, phonemeBySound));
       const targets = monoTargets?.[closed ? 1 : 0];
-      baseKey = targets ? `${plainKey}|${closed ? "closed" : "open"}` : plainKey;
-      baseRows = targets
-        ? cached(baseKey, () => reweightStressNucleusRows(
+      rows = targets
+        ? cached(`${plainKey}|${closed ? "closed" : "open"}`, () => reweightStressNucleusRows(
           plainRows,
           targets,
           getMarginals(monoSource.key, monoSource.marginal),
@@ -739,9 +751,8 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
       const plainKey = `${stressSource.key}|${onsetLast}`;
       const plainRows = cached(plainKey, () =>
         pickNucleusRowsStress(model, pos, stress.level, onsetLast, phonemeBySound));
-      baseKey = `${plainKey}|${stress.key}`;
-      baseRows = stress.byNucleusProbability.size > 0
-        ? cached(baseKey, () => reweightStressNucleusRows(
+      rows = stress.byNucleusProbability.size > 0
+        ? cached(`${plainKey}|${stress.key}`, () => reweightStressNucleusRows(
           plainRows,
           stress.byNucleusProbability,
           getMarginals(stressSource.key, stressSource.marginal),
@@ -752,18 +763,16 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
     } else {
       const plainKey = `${pos}|${onsetLast}`;
       const plainRows = cached(plainKey, () => pickNucleusRows(model, pos, onsetLast, phonemeBySound));
-      baseKey = stress ? `${plainKey}|${stress.key}` : plainKey;
-      baseRows = stress
-        ? cached(baseKey, () => plainRows.map(row =>
+      rows = stress
+        ? cached(`${plainKey}|${stress.key}`, () => plainRows.map(row =>
           ({ ...row, weight: row.weight * (stress.byNucleus.get(row.outcome) ?? 1) })))
         : plainRows;
     }
-
-    const rows = penalty
-      ? cached(`${baseKey}|${penalty.sound}|${penalty.multiplier}`, () => baseRows.map(row =>
-        row.outcome === penalty.sound ? { ...row, weight: row.weight * penalty.multiplier } : row))
-      : baseRows;
-    return sample(rows, rand, 1, nucleusAccept(rules, onset));
+    if (penalty) {
+      rows = rows.map(row =>
+        row.outcome === penalty.sound ? { ...row, weight: row.weight * penalty.multiplier } : row);
+    }
+    return sample(rows, rand, 1, getAccept(onset.at(-1)?.sound, onset));
   };
 }
 

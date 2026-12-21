@@ -5,6 +5,9 @@ import { findExample } from "../test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
 import { assertRootRimeCompatibility, buildRootRimePolicy, isNucleusCodaPairAllowed, isNucleusCompatibleWithCoda } from "./rime-compatibility.js";
 import { repairRootNuclei, repairStressedNuclei } from "./nucleus-repair.js";
+import { createNucleusSampler } from "./engines/fitted-common.js";
+import { loadFittedEngineTables } from "./engines/fitted-data.js";
+import { rootPhonologyFromLanguage } from "./engines/language-adapters.js";
 
 const phone = (sound: string): Phoneme => englishConfig.phonemes.find(p => p.sound === sound)!;
 const schwa = { ...phone("ə"), nucleus: 1, startWord: 1, midWord: 1, endWord: 1 };
@@ -284,5 +287,32 @@ describe("English rime ban rules", () => {
     expect(found).toEqual([]);
     // The sample still writes /ŋ/ after short vowels (sing, bang).
     expect(shortBeforeVelarNasal).toBeGreaterThan(0);
+  });
+
+  it("keeps empty onset and literal '#' onset bans distinct in the nucleus sampler", () => {
+    const hashPhone: Phoneme = { ...phone("p"), sound: "#" };
+    const phonology = rootPhonologyFromLanguage({
+      ...englishConfig,
+      phonemes: [...englishConfig.phonemes, hashPhone],
+      codaConstraints: {
+        bannedOnsetRimeCombinations: [{ onsetFinal: ["#"], nucleus: ["æ"] }],
+      },
+    });
+    const baseModel = loadFittedEngineTables();
+    const model = {
+      ...baseModel,
+      nucleusByOnset: {
+        "mono|#": [{ outcome: "æ", weight: 10 }, { outcome: "ɛ", weight: 1 }],
+      },
+      nucleusByOnsetClass: {},
+    };
+    const rules = { ...phonology, repairs: [] };
+    const samplerA = createNucleusSampler(model, rules);
+    expect(samplerA("mono", [hashPhone], () => 0)[0].sound).toBe("ɛ");
+    expect(samplerA("mono", [], () => 0)[0].sound).toBe("æ");
+
+    const samplerB = createNucleusSampler(model, rules);
+    expect(samplerB("mono", [], () => 0)[0].sound).toBe("æ");
+    expect(samplerB("mono", [hashPhone], () => 0)[0].sound).toBe("ɛ");
   });
 });

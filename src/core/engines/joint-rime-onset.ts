@@ -110,7 +110,35 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
     ? createClusterSampler(rules.tables.positionPhonemes.onset, fittedStress.unstressedFinalOnsets)
     : sampleOnset;
   const planner = { shape: config.shape, limits: rules.tables };
-  const rimes = new Map<string, ReturnType<typeof prepareRimes>>();
+  const rimeTables = new Array<ReturnType<typeof prepareRimes> | undefined>(16);
+  const posIds = { mono: 0, init: 1, medial: 2, final: 3 } as const;
+  const stressIds: Record<FittedStressLetter, number> = { P: 1, S: 2, U: 3 };
+  const soundIds = new Map<string, number>([["#", 0]]);
+  for (const sound of rules.tables.phonemeBySound.keys()) {
+    if (!soundIds.has(sound)) soundIds.set(sound, soundIds.size);
+  }
+  const prevStride = soundIds.size;
+  const posList = ["mono", "init", "medial", "final"] as const;
+  const onsetRowsByPosPrev = new Array<ReturnType<typeof pickOnsetRows> | undefined>(4 * prevStride);
+  const finalOnsetConditional = new Uint8Array(prevStride);
+  const finalOnsetContexts = new Array<ReturnType<NonNullable<typeof fittedStress>["finalOnsetsByContext"]["get"]>>(prevStride);
+  for (let pi = 0; pi < posList.length; pi++) {
+    const pos = posList[pi];
+    for (const [sound, id] of soundIds) {
+      const rows = pickOnsetRows(fitted, pos, sound);
+      onsetRowsByPosPrev[pi * prevStride + id] = rows;
+      if (pos === "final") {
+        if (fitted.onsetByPrev[`final|${sound}`] === rows) finalOnsetConditional[id] = 1;
+        finalOnsetContexts[id] = fittedStress?.finalOnsetsByContext.get(sound);
+      }
+    }
+  }
+  const onsetRowsByPos = [
+    pickOnsetRows(fitted, "mono", undefined),
+    pickOnsetRows(fitted, "init", undefined),
+    pickOnsetRows(fitted, "medial", undefined),
+    pickOnsetRows(fitted, "final", undefined),
+  ] as const;
   const acceptInitialOnset = fittedClusterAllowed(rules, "onset", true);
   const acceptMedialOnset = fittedClusterAllowed(rules, "onset", false);
   const alternateOnsets = prepareMedialOnsets(config.medialOnsetAlternations, rules, acceptMedialOnset);
@@ -150,11 +178,21 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
         i: number, previous: string | undefined, rand: RNG, accept: (phones: readonly Phoneme[]) => boolean,
       ): Phoneme[] {
         const pos = fittedPosition(i, plans.length);
-        const rows = pickOnsetRows(fitted, pos, previous);
+        const posIdx = posIds[pos];
+        const prevId = previous !== undefined ? soundIds.get(previous) : undefined;
+        const rows = previous === undefined
+          ? onsetRowsByPos[posIdx]
+          : prevId !== undefined
+            ? onsetRowsByPosPrev[posIdx * prevStride + prevId]!
+            : pickOnsetRows(fitted, pos, previous);
         const length = plans[i].onsetLength;
         if (!weakFinal || pos !== "final" || length !== 1) return sampleOnset(rows, rand, length, accept);
-        const counts = previous && fitted.onsetByPrev[`final|${previous}`] === rows
-          ? fittedStress?.finalOnsetsByContext.get(previous)?.[codaLengthIndex(plans[i].codaLength)]
+        const counts = previous
+          ? (prevId !== undefined
+            ? (finalOnsetConditional[prevId] ? finalOnsetContexts[prevId]?.[codaLengthIndex(plans[i].codaLength)] : undefined)
+            : (fitted.onsetByPrev[`final|${previous}`] === rows
+              ? fittedStress?.finalOnsetsByContext.get(previous)?.[codaLengthIndex(plans[i].codaLength)]
+              : undefined))
           : undefined;
         return sampleWeakFinal(rows, rand, length, accept, counts);
       }
@@ -180,11 +218,11 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
             : planned
               ? (STRESS_LEVEL_LETTERS[planned.levels[i]!] as FittedStressLetter)
               : undefined;
-          const key = stressLetter ? `${pos}:${stressLetter}` : pos;
-          let table = rimes.get(key);
+          const rimeSlot = posIds[pos] * 4 + (stressLetter ? stressIds[stressLetter] : 0);
+          let table = rimeTables[rimeSlot];
           if (!table) {
             table = prepareRimes(rules, config, pos, stressLetter);
-            rimes.set(key, table);
+            rimeTables[rimeSlot] = table;
           }
           const coda = table.draw(onset, nucleus, plan.codaLength, selectRand);
           syllables[i] = { onset, nucleus, coda };

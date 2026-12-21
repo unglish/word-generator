@@ -59,36 +59,71 @@ export class BaseSpelling {
   private nextCellId = 0;
   private nextEditId = 0;
   private readonly edits?: SpellingEdit[];
+  private materialized: boolean;
+  private pendingChoiceIds: number[] = [];
+  private pendingSelected: string[] = [];
+  private pendingAfterDoubling: string[] = [];
+  private surfaceText = "";
+  private cellLength = 0;
 
   constructor(private readonly phones: SpellingPhone[], retainHistory: boolean) {
     if (retainHistory) this.edits = [];
+    this.materialized = retainHistory;
   }
 
-  appendChoice(choiceId: number, selected: string, afterDoubling: string): void {
+  private pushChoice(choiceId: number, selected: string, afterDoubling: string): void {
     const id = this.units.length;
-    const cells = afterDoubling.split("").map(
-      (text, offset): SpellingCell => ({
-        id: this.nextCellId++,
-        text,
+    const len = afterDoubling.length;
+    const sourceCellIds = new Array<number>(len);
+    for (let offset = 0; offset < len; offset++) {
+      const cellId = this.nextCellId++;
+      sourceCellIds[offset] = cellId;
+      this.cells.push({
+        id: cellId,
+        text: afterDoubling[offset],
         origin: { kind: "selection", unitId: id, offset },
-      }),
-    );
+      });
+    }
     this.units.push({
       id,
       choiceId,
       phoneIds: [choiceId],
       selected,
       afterDoubling,
-      sourceCellIds: cells.map((cell) => cell.id),
+      sourceCellIds,
     });
-    this.cells.push(...cells);
+  }
+
+  private ensureMaterialized(): void {
+    if (this.materialized) return;
+    this.materialized = true;
+    const count = this.pendingChoiceIds.length;
+    for (let i = 0; i < count; i++) {
+      this.pushChoice(this.pendingChoiceIds[i], this.pendingSelected[i], this.pendingAfterDoubling[i]);
+    }
+    this.pendingChoiceIds.length = 0;
+    this.pendingSelected.length = 0;
+    this.pendingAfterDoubling.length = 0;
+  }
+
+  appendChoice(choiceId: number, selected: string, afterDoubling: string): void {
+    if (!this.materialized) {
+      this.pendingChoiceIds.push(choiceId);
+      this.pendingSelected.push(selected);
+      this.pendingAfterDoubling.push(afterDoubling);
+      this.surfaceText += afterDoubling;
+      this.cellLength += afterDoubling.length;
+      return;
+    }
+    this.pushChoice(choiceId, selected, afterDoubling);
   }
 
   get length(): number {
-    return this.cells.length;
+    return this.materialized ? this.cells.length : this.cellLength;
   }
 
   edit(phase: SpellingPhase, start: number, deleteCount: number, insert: string, rule: string): void {
+    this.ensureMaterialized();
     if (
       !Number.isInteger(start) || !Number.isInteger(deleteCount)
       || start < 0 || deleteCount < 0 || start + deleteCount > this.cells.length
@@ -115,7 +150,10 @@ export class BaseSpelling {
   }
 
   surface(): string {
-    return this.cells.map((cell) => cell.text).join("");
+    if (!this.materialized) return this.surfaceText;
+    let out = "";
+    for (let i = 0; i < this.cells.length; i++) out += this.cells[i].text;
+    return out;
   }
 
   assertSurface(surface: string): void {
@@ -123,10 +161,12 @@ export class BaseSpelling {
   }
 
   current(): { cells: readonly SpellingCell[]; units: readonly SpellingUnit[]; phones: readonly SpellingPhone[] } {
+    this.ensureMaterialized();
     return { cells: this.cells, units: this.units, phones: this.phones };
   }
 
   snapshot(): BaseSpellingTrace {
+    this.ensureMaterialized();
     return {
       version: 1,
       scope: "root-before-morphology",

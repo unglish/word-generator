@@ -6,6 +6,8 @@ import {
   matchesAffixHost,
   matchesBoundarySyllable,
   matchesPhonologicalCondition,
+  prepareMorphology,
+  resolveAllomorph,
 } from "./attach.js";
 import { snapshotAffixForm } from "./realization.js";
 import { createSeededRng } from "../../utils/random.js";
@@ -896,6 +898,64 @@ describe("affix host conditions", () => {
         { boundary: "root-suffix", planned: "al", selected: "ing", compatibleCount: 1, outcome: "redrawn" },
       ]);
       expect(both.plan).toEqual({ template: "both", prefix: stressedOnly, suffix: ing });
+    });
+  });
+
+  describe("live rule array updates", () => {
+    it("reflects in-place mutations to blockedBy, allomorphs, and morphophonemicRules", () => {
+      const transforms: BoundaryTransform[] = [
+        { name: "first", match: /e$/, replace: "e" },
+        { name: "second", match: /e$/, replace: "x" },
+      ];
+      expect(applyBoundaryTransformsDetailed("make", transforms).written).toBe("makx");
+      transforms[1].blockedBy = ["first"];
+      expect(applyBoundaryTransformsDetailed("make", transforms)).toEqual({
+        written: "make",
+        affixWritten: undefined,
+        fired: ["first"],
+      });
+
+      const prefix: Affix = {
+        ...simplePrefix,
+        written: "in",
+        allomorphs: [
+          {
+            phonologicalCondition: { position: "following", voiced: false },
+            phonemes: ["ɪ", "n"],
+            syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["n"] }],
+            syllableCount: 1,
+            written: "in",
+          },
+        ],
+      };
+      const bilabialStop = findPhoneme("p");
+      expect(resolveAllomorph(prefix, bilabialStop, undefined, true).resolved.written).toBe("in");
+      prefix.allomorphs!.push({
+        phonologicalCondition: { position: "following", place: ["bilabial"] },
+        phonemes: ["ɪ", "m"],
+        syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["m"] }],
+        syllableCount: 1,
+        written: "im",
+      });
+      expect(resolveAllomorph(prefix, bilabialStop, undefined, true).resolved.written).toBe("im");
+
+      const suffix: Affix = {
+        ...simpleSuffix,
+        written: "ing",
+        morphophonemicRules: [
+          { name: "low-prio", priority: 20, replaceSound: "t" },
+        ],
+      };
+      const runtime = makeRuntime(allPhonemes, makeConfig({ suffixes: [suffix] }));
+      const plan = { template: "suffixed" as const, suffix };
+      const first = prepareMorphology(runtime, makeContext([makeSyllable(["b"], ["æ"], ["p"], "ˈ")], "bap"), plan);
+      expect(first.rules.map((r) => `${r.rule.name}:${r.event.soundBefore}->${r.event.soundAfter}`)).toEqual(["low-prio:p->t"]);
+      suffix.morphophonemicRules!.push({ name: "high-prio", priority: 10, replaceSound: "k" });
+      const second = prepareMorphology(runtime, makeContext([makeSyllable(["b"], ["æ"], ["p"], "ˈ")], "bap"), plan);
+      expect(second.rules.map((r) => `${r.rule.name}:${r.event.soundBefore}->${r.event.soundAfter}`)).toEqual([
+        "high-prio:p->k",
+        "low-prio:k->t",
+      ]);
     });
   });
 });
