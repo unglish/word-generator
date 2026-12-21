@@ -83,4 +83,10 @@ describe("pair trigram letter levels (#604 W4)", () => {
     const counted = [...steps(trigrams.follows, (row) => trigrams.histories[2 * row + 1])];
     expect(counted.filter(([step, count]) => count > (bigramSteps.get(step) ?? 0))).toEqual([]);
   });
+
+  it("counts a step to every bundled pair, so none is kept that the writer cannot draw (#486)", () => {
+    const { pairs, follows } = loadFittedPairBigramTable();
+    const reached = new Set(follows.flatMap((flat) => flat.filter((_, k) => k % 2 === 0)));
+    expect(pairs.filter((key, pair) => pair !== ROOT_EDGE && !reached.has(pair))).toEqual([]);
+  });
 });
