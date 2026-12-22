@@ -324,7 +324,7 @@ describe("single codas after unstressed final schwa", () => {
 
   it.each([
     { seed: 1683, onset: "n", from: "n", to: "t", spelling: "guenate" },
-    { seed: 2_608_207, onset: "b", from: "n", to: "l", spelling: "frimble" },
+    { seed: 5633, onset: "b", from: "n", to: "l", spelling: "armble" },
     { seed: 2_606_748, onset: "z", from: "l", to: "m", spelling: "casm" },
   ])("draws the ending of $spelling before spelling or repairs", ({ seed, onset, from, to, spelling }) => {
     const before = control.generateWord({ seed, trace: true }).trace!;

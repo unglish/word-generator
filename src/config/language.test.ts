@@ -791,7 +791,7 @@ describe("validateConfig", () => {
     config.pronunciation.aspiration!.targets = [{ segment: "onset", sounds: ["tʃ"] }];
     config.pronunciation.aspiration!.rules = [{ id: "initial", when: { wordInitial: true }, probability: 100 }];
     const word = createGenerator(config).generateWord({ seed: 1, morphology: false, trace: true });
-    expect(word.pronunciation).toBe("ˈtɚˌteɪt");
+    expect(word.pronunciation).toBe("ˈtɚˌtaɪz");
     expect(word.trace!.structural).toContainEqual(expect.objectContaining({
       event: "aspirationDecision", syllableIndex: 0, targetPhoneme: null, applied: false,
     }));

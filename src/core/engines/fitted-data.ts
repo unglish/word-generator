@@ -57,6 +57,14 @@ export interface FittedEngineTables {
    * syllable that opens with a vowel ignores the vowel before it.
    */
   vowelPairs?: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  /**
+   * Each onset's syllables by vowel and by `${pos}:${stress}`, with spaces inside
+   * onsets. Without them a vowel depends on the onset's last sound alone.
+   */
+  onsetVowels?: Readonly<Record<string, {
+    readonly vowels: Readonly<Record<string, number>>;
+    readonly places: Readonly<Record<string, number>>;
+  }>>;
   onsetByPrev: Record<string, FittedWeightedOutcome[]>;
   nucleusByOnset: Record<string, FittedWeightedOutcome[]>;
   nucleusByOnsetClass: Record<string, FittedWeightedOutcome[]>;
