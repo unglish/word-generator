@@ -2,7 +2,7 @@
 
 Set `morphology.fittedInflections` to choose among compatible suffixes
 using the last syllable of the lexical root. The setting is optional.
-Default English uses eleven rows to redirect -ed and -ing to -s after
+Default English uses twelve rows to redirect -ed and -ing to -s after
 [endings that rarely take them](english-inflections.md#default-english),
 such as *music* and *station*.
 Set `fittedInflections: undefined` when copying `englishConfig.morphology`

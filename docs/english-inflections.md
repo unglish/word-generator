@@ -25,6 +25,7 @@ When a multisyllabic root has one of them, default English moves a planned
 | *station* | 50 | 467 | 9.7% |
 | *family*, three or more syllables | 17 | 297 | 5.4% |
 | *carry*, two syllables | 77 | 173 | 30.8% |
+| *camera* | 2 | 116 | 1.7% |
 
 The rule reads only the sounds and stress of the root's last syllable. It has
 no part of speech: *blossom* and *album* share a row, which is why that row

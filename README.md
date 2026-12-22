@@ -93,8 +93,8 @@ Pass `{ morphology: false }` for bare root forms.
 
 Default English changes most planned `-ed` and `-ing` endings to `-s` when the
 root ends like *ceiling*, *music*, *native*, *artist*, *pyramid*, *student*,
-*album* or *station*, and many after roots in -y. Monosyllables like *sing* and stressed endings like
-*resist* are unaffected. You can replace or disable the
+*album*, *station* or *camera*, and many after roots in -y. Monosyllables like
+*sing* and stressed endings like *resist* are unaffected. You can replace or disable the
 [inflection table](./docs/fitted-inflections.md) in the morphology config.
 The [broader English experiment](./docs/english-inflections.md) is opt-in.
 
