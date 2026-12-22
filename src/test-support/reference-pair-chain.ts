@@ -169,7 +169,7 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
     unigramShare.push(1 / tokens);
   }
   const lettersOf = (pair: number) => letters[pair];
-  /** For each pair, the first letters of a next pair that would misread it. */
+  /** For each pair, the starts of a next pair that would misread it. */
   const misreadBefore = letters.map(() => new Set<string>());
   /** Pairs forbidden at the end of a root (`ch` for /k/, #536). */
   const misreadAtEnd = new Uint8Array(letters.length);
@@ -183,24 +183,9 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
       }
     }
   }
-  /** Each pair's first letter, numbered; the edge, with none, is 0. */
-  const firstLetterNumbers = new Map<string, number>([["", 0]]);
-  const firstLetter = Int32Array.from(letters, (group) => {
-    const letter = group.slice(0, 1);
-    if (!firstLetterNumbers.has(letter)) firstLetterNumbers.set(letter, firstLetterNumbers.size);
-    return firstLetterNumbers.get(letter)!;
-  });
-  /** 1 at `last · firstLetters + letter` where a next pair starting with that letter makes `last` misread. */
-  const misreadMatrix = new Uint8Array(letters.length * firstLetterNumbers.size);
-  for (const [last, before] of misreadBefore.entries()) {
-    for (const letter of before) {
-      const number = firstLetterNumbers.get(letter);
-      if (number !== undefined) misreadMatrix[last * firstLetterNumbers.size + number] = 1;
-    }
-  }
   /** Whether `next` would make `last` read as another sound. The edge has no letters, so it never does. */
   const misreads = (last: number, next: number): boolean =>
-    misreadMatrix[last * firstLetterNumbers.size + firstLetter[next]] === 1;
+    [...misreadBefore[last]].some((start) => letters[next].startsWith(start));
   /** What follows a pair; a fallback pair was never seen before anything. */
   const afterPair = (pair: number): Followers | undefined => pair < pairLevel.length ? pairLevel[pair] : undefined;
 

@@ -308,7 +308,7 @@ for /k/ before e in generated roots (`thacceeds`, `recessionts`) and `c` for
 /s/ before a (`pacarmar`).
 
 The pair trigram gives such a pair no chance before a pair whose letters start
-with one of those letters. Since it draws a whole root in proportion to the
+with one of those letters, or with a listed group such as `ea`. Since it draws a whole root in proportion to the
 chain's probability, this draws from the chain's spellings that contain no
 such pair, in their own proportions. It needs no repair pass and no extra
 draw. A root whose sounds never put a misread pair next to those letters is
@@ -328,6 +328,14 @@ config:
 - English's `soft-g` contexts make `g` and `gg` for /dʒ/, and `g` for /ʒ/,
   misread before every letter but e, i and y, consonants included (`bengle`
   for /ˈbɪn.dʒəl/, #504).
+
+The adapter takes one more set from the table itself. English seldom runs vowel
+letters on: before another vowel it writes *payout* and *flower*, not `ai` or
+`ou`. A pair of two or more vowel letters therefore misreads before each vowel
+letter, and each group of two, that no fitted root writes after it. `oi` can
+stand before `a` (*sequoia*) but not before `o` or `au`. Without this, roots
+with [two vowels in a row](./cmu-root-reference.md#root-vowel-pairs) gave
+`peeeecap` and `coiouted` (#685).
 
 The earlier bigram and control writers ignored these pairs.
 

@@ -45,7 +45,7 @@ export interface FittedPairChainConfig {
 /**
  * A one-sound pair that reads as another sound when the next pair starts
  * with one of `before`: `c` for /k/ before e, i or y, `c` for /s/ before a,
- * o or u.
+ * o or u, `au` for "ow" before `ea`.
  */
 export interface MisreadPair {
   readonly letters: string;
@@ -570,24 +570,18 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
 
   // Misread matrices in new pair IDs.
   const misreadAtEnd = new Uint8Array(stride);
-  const firstLetterNumbers = new Map<string, number>([["", 0]]);
-  const firstLetter = Int32Array.from(letters, (group) => {
-    const letter = group.slice(0, 1);
-    let num = firstLetterNumbers.get(letter);
-    if (num === undefined) firstLetterNumbers.set(letter, (num = firstLetterNumbers.size));
-    return num;
-  });
-  const numFirst = firstLetterNumbers.size;
-  const misreadMatrix = new Uint8Array(stride * numFirst);
+  const spellingNumbers = new Map([...new Set(letters)].map((group, num) => [group, num]));
+  const spellingOf = Int32Array.from(letters, (group) => spellingNumbers.get(group)!);
+  const numSpellings = spellingNumbers.size;
+  const misreadMatrix = new Uint8Array(stride * numSpellings);
   const hasMisread = new Uint8Array(stride);
   for (const { letters: group, sound, before, atEnd } of misread) {
     const oldIdx = table.pairs.indexOf(`${group} ${sound}`);
     if (oldIdx > ROOT_EDGE) {
       const idx = oldToNew[oldIdx];
       hasMisread[idx] = 1;
-      for (const letter of before) {
-        const num = firstLetterNumbers.get(letter);
-        if (num !== undefined) misreadMatrix[idx * numFirst + num] = 1;
+      for (const [next, num] of spellingNumbers) {
+        if (before.some((start) => next.startsWith(start))) misreadMatrix[idx * numSpellings + num] = 1;
       }
     }
     if (atEnd) {
@@ -874,10 +868,10 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
         const pFl = finalLetter[p];
         const pL5Row = p * stride;
         const checkMr = hasMisread[p] === 1;
-        const pMrBase = p * numFirst;
+        const pMrBase = p * numSpellings;
         for (let k = 0; k < len1; k++) {
           const nextP = lo1 + k;
-          if (checkMr && misreadMatrix[pMrBase + firstLetter[nextP]] === 1) {
+          if (checkMr && misreadMatrix[pMrBase + spellingOf[nextP]] === 1) {
             ahead[k] = 0;
             continue;
           }
@@ -898,7 +892,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
         }
         for (let k = 0; k < len2; k++) {
           const nextP = lo2 + k;
-          if (checkMr && misreadMatrix[pMrBase + firstLetter[nextP]] === 1) {
+          if (checkMr && misreadMatrix[pMrBase + spellingOf[nextP]] === 1) {
             ahead[len1 + k] = 0;
             continue;
           }
@@ -1164,7 +1158,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
             const curPair = slotPair[slot];
             const curFl = finalLetter[curPair];
             const checkMr = hasMisread[curPair] === 1;
-            const curMrBase = curPair * numFirst;
+            const curMrBase = curPair * numSpellings;
             const curL5Row = curPair * stride;
             const nextSlotBase1 = slotStart[i + 1];
             const nextSlotBase2 = len2 > 0 ? slotStart[i + 2] + groupLenArr[g1Arr[i + 1]] : 0;
@@ -1175,7 +1169,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
               const localIdx = isJoin ? k - len1 : k;
               const g = isJoin ? g2 : g1;
               const nextP = (isJoin ? lo2 : lo1) + localIdx;
-              if (checkMr && misreadMatrix[curMrBase + firstLetter[nextP]] === 1) {
+              if (checkMr && misreadMatrix[curMrBase + spellingOf[nextP]] === 1) {
                 weights[k] = 0;
                 continue;
               }
