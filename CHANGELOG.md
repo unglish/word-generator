@@ -136,6 +136,8 @@
   about a fifth as common, and vowels after clusters such as "pr" and "kl" are
   closer to the dictionary's. About one English seed in four gives a different
   word.
+- `-ist`, `-ism`, `-ian` and `-ial` drop a root's silent `e` after `gu`, `qu`
+  and `ur` too (*orguist*, not *orgueist*), as `-ing` and `-er` already did.
 - Config validation catches missing rule entries and non-string sounds in
   root vowel replacements before generation.
 - A sticky affix spelling pattern now runs once per rewrite. The morphology

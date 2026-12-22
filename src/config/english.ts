@@ -186,7 +186,7 @@ type SuffixSpelling = keyof typeof SUFFIX_SPELLING;
 
 const FINAL_E = ["drop-final-e", "drop-softening-e", "merge-vowel-e", "rhotic-re-to-er"] as const;
 const HARD_C_BEFORE_SOFT = ["hard-c-to-ck-before-soft", "hard-c-to-k-before-soft"] as const;
-const DROP_E_AFTER_CONSONANT = ["drop-e-after-consonant", ...HARD_C_BEFORE_SOFT] as const;
+const DROP_E_BEFORE_I = ["drop-final-e", "drop-softening-e", ...HARD_C_BEFORE_SOFT] as const;
 
 const SUFFIX_SOUNDS = {
   "soften-k": {
@@ -251,7 +251,7 @@ function nominalizations(tion: EnglishSuffix): EnglishSuffix[] {
       phonemes: [vowel, ...tion.phonemes],
       syllables: [{ onset: [], nucleus: [vowel], coda: [] }, ...tion.syllables!],
       syllableCount: 2, stressEffect: "primary-no-clash",
-      ...(written === "ition" ? { spelling: DROP_E_AFTER_CONSONANT } : {}),
+      ...(written === "ition" ? { spelling: DROP_E_BEFORE_I } : {}),
     };
   }
   return [
@@ -477,14 +477,14 @@ export const englishConfig: LanguageConfig = {
           { phonologicalCondition: { position: "preceding", manner: ["sibilant", "affricate"] }, phonemes: ["ɪ", "z"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["z"] }], syllableCount: 1, written: "es" },
         ],
       },
-      { type: "suffix", family: "latin", written: "ist", phonemes: ["ɪ", "s", "t"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["s", "t"] }], syllableCount: 1, stressEffect: "none", spelling: DROP_E_AFTER_CONSONANT },
+      { type: "suffix", family: "latin", written: "ist", phonemes: ["ɪ", "s", "t"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["s", "t"] }], syllableCount: 1, stressEffect: "none", spelling: DROP_E_BEFORE_I },
       { type: "suffix", family: "latin", written: "ize", phonemes: ["aɪ", "z"], syllables: [{ onset: [], nucleus: ["aɪ"], coda: ["z"] }], syllableCount: 1, stressEffect: "none" },
-      { type: "suffix", family: "latin", written: "ism", phonemes: ["ɪ", "z", "ə", "m"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["z"] }, { onset: [], nucleus: ["ə"], coda: ["m"] }], syllableCount: 2, stressEffect: "none", spelling: DROP_E_AFTER_CONSONANT },
+      { type: "suffix", family: "latin", written: "ism", phonemes: ["ɪ", "z", "ə", "m"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["z"] }, { onset: [], nucleus: ["ə"], coda: ["m"] }], syllableCount: 2, stressEffect: "none", spelling: DROP_E_BEFORE_I },
       { type: "suffix", family: "latin", written: "ary", phonemes: ["ɛ", "r", "i:"], syllables: [{ onset: [], nucleus: ["ɛ"], coda: ["r"], stress: "secondary" }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", allomorphs: [REDUCED_RHOTIC_ARY_ORY] },
       { type: "suffix", family: "latin", written: "ory", phonemes: ["ɔ", "r", "i:"], syllables: [{ onset: [], nucleus: ["ɔ"], coda: ["r"], stress: "secondary" }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", allomorphs: [REDUCED_RHOTIC_ARY_ORY] },
       { type: "suffix", family: "latin", written: "ery", phonemes: ["ɚ", "i:"], syllables: [{ onset: [], nucleus: ["ɚ"], coda: [] }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ER_EST },
-      { type: "suffix", family: "latin", written: "ian", phonemes: ["i:", "ə", "n"], syllables: [{ onset: [], nucleus: ["i:"], coda: [] }, { onset: [], nucleus: ["ə"], coda: ["n"] }], syllableCount: 2, spelling: DROP_E_AFTER_CONSONANT },
-      { type: "suffix", family: "latin", written: "ial", phonemes: ["i:", "ə", "l"], syllables: [{ onset: [], nucleus: ["i:"], coda: [] }, { onset: [], nucleus: ["ə"], coda: ["l"] }], syllableCount: 2, spelling: DROP_E_AFTER_CONSONANT },
+      { type: "suffix", family: "latin", written: "ian", phonemes: ["i:", "ə", "n"], syllables: [{ onset: [], nucleus: ["i:"], coda: [] }, { onset: [], nucleus: ["ə"], coda: ["n"] }], syllableCount: 2, spelling: DROP_E_BEFORE_I },
+      { type: "suffix", family: "latin", written: "ial", phonemes: ["i:", "ə", "l"], syllables: [{ onset: [], nucleus: ["i:"], coda: [] }, { onset: [], nucleus: ["ə"], coda: ["l"] }], syllableCount: 2, spelling: DROP_E_BEFORE_I },
     ]),
     templateWeights: {
       ...lexiconTemplates,

@@ -97,6 +97,12 @@ describe("the root's final e at a suffix join (#604 W5)", () => {
     { root: "frye", final: syllable(["f", "r"], "aɪ", [], "ˈ"), suffix: "ed", joined: "fri", why: "a merged ye takes y-to-i" },
     { root: "frye", final: syllable(["f", "r"], "aɪ", [], "ˈ"), suffix: "er", joined: "fri", why: "a merged ye takes y-to-i before -er" },
     { root: "cure", final: syllable(["k", "j"], "ɚ", [], "ˈ"), suffix: "ing", joined: "cur", why: "the e after ur is silent" },
+    ...["ist", "ism", "ian", "ial"].flatMap((suffix) => [
+      { root: "orgue", final: syllable([], "ɔ", ["r", "g"], "ˈ"), suffix, joined: "orgu", why: "the e of gue is silent (#672)" },
+      { root: "clique", final: syllable(["k", "l"], "i:", ["k"], "ˈ"), suffix, joined: "cliqu", why: "the e of que is silent (#672)" },
+      { root: "cure", final: syllable(["k", "j"], "ɚ", [], "ˈ"), suffix, joined: "cur", why: "the e after ur is silent (#672)" },
+      { root: "agree", final: syllable(["g", "r"], "i:", [], "ˈ"), suffix, joined: "agree", why: "a vowel's e stays (#672)" },
+    ]),
     { root: "temre", final: syllable(["m"], "ɚ"), suffix: "est", joined: "temer", why: "rhotic re becomes er" },
     { root: "ampre", final: syllable(["p"], "ɚ"), suffix: "ing", joined: "amper", why: "rhotic re becomes er before -ing" },
     { root: "mabre", final: syllable(["b"], "ɚ", [], "ˈ"), suffix: "ing", joined: "maberr", why: "stressed /ɚ/ then doubles, as in deferring" },
