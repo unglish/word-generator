@@ -33,18 +33,33 @@ function misreadPairs(config: LanguageConfig, table: FittedPairBigramTable): Mis
 const VOWEL_LETTERS = [..."aeiou"];
 /** How a spelling can start with vowel letters: `a`, or `au` for a longer one. */
 const VOWEL_STARTS = VOWEL_LETTERS.flatMap((first) => [first, ...VOWEL_LETTERS.map((second) => first + second)]);
+const CONSONANT_LETTERS = [..."bcdfghjklmnpqrstvwxz"];
+/** Starts that make the one vowel letter before them read short: *tapping*, *back*, *catch*, *badge*, *tax*. */
+const CLOSING_STARTS = [...CONSONANT_LETTERS.map((letter) => letter + letter), "ck", "tch", "dge", "x"];
+
+/** Starts of the next spelling that could misread after `letters`. */
+function riskyStarts(letters: string): readonly string[] {
+  if (/^[aeiou]{2,}$/.test(letters)) return VOWEL_STARTS;
+  if (/^[aeiouy]$/.test(letters)) return CLOSING_STARTS;
+  const last = letters.slice(-1);
+  if (!CONSONANT_LETTERS.includes(last)) return [];
+  return letters.endsWith(last + last) ? [last] : [last + last];
+}
 
 /**
- * Spellings of two or more vowel letters, before each start of vowel letters
- * that no fitted root writes after them. English turns to y or w there, as in
- * *payout* and *flower*, where the chain alone would run on (`peeeecap`).
+ * Spellings before each start of the next one that would misread and that no
+ * fitted root writes after them: a run of vowel letters (`peeeecap`), where
+ * English turns to y or w as in *payout* and *flower*; one consonant letter
+ * three times (`hollle`); and a vowel letter before letters that make it read
+ * short (`yummy` for "YOO-mee").
  */
-function unseenVowelRuns(table: FittedPairBigramTable): MisreadPair[] {
+function unseenRuns(table: FittedPairBigramTable): MisreadPair[] {
   return table.pairs.flatMap((pair, index) => {
     const [letters, ...sounds] = pair.split(" ");
-    if (!/^[aeiou]{2,}$/.test(letters)) return [];
+    const risky = index === ROOT_EDGE ? [] : riskyStarts(letters);
+    if (!risky.length) return [];
     const next = table.follows[index].filter((_, i) => i % 2 === 0).map((follower) => table.pairs[follower].split(" ")[0]);
-    const before = VOWEL_STARTS.filter((start) => !next.some((group) => group.startsWith(start)));
+    const before = risky.filter((start) => !next.some((group) => group.startsWith(start)));
     return before.length ? [{ letters, sound: sounds.join(" "), before }] : [];
   });
 }
@@ -68,7 +83,7 @@ export function fittedPairTrigramConfigFromLanguage(config: LanguageConfig): Fit
     table,
     fallback: fallbackForUnseenSounds(config, table),
     trigrams: loadFittedPairTrigramTable(table),
-    misread: [...misreadPairs(config, table), ...unseenVowelRuns(table)],
+    misread: [...misreadPairs(config, table), ...unseenRuns(table)],
     joins: createJoinOdds(loadFittedPairJoinTable(table)),
     oneLetterWords: config.writtenFormConstraints?.oneLetterWords
       ? new Map(config.writtenFormConstraints.oneLetterWords.map((rule) => [rule.phoneme, rule]))
