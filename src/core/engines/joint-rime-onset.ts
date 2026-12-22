@@ -5,13 +5,15 @@
  * coda length on both the initial draw and the post-trim redraw. The nucleus uses the last onset
  * phone with X4 class-backoff probabilities (E2 full-ref α=64; no hard
  * observation-count distribution switch). The coda is then drawn from joint
- * rimes that begin with that nucleus. This is the default English root engine.
+ * rimes that begin with that nucleus. Roots of three or more syllables usually
+ * draw everything from the last vowel but one as a single ending instead
+ * (`root-endings.ts`). This is the default English root engine.
  */
 import type { MedialOnsetAlternation } from "../../config/language.js";
 import { matchesCoda, validateJunction } from "../junction.js";
 import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
 import type { RNG } from "../../utils/random.js";
-import { tripleNucleusPenalty } from "../root-repetition.js";
+import { matchingCodaPenalty, tripleNucleusPenalty } from "../root-repetition.js";
 import { repairVowelHiatus } from "../segment-boundaries.js";
 import { distributePhonemes } from "../shape-planner.js";
 import {
@@ -39,7 +41,8 @@ import {
 } from "./fitted-common.js";
 import { createClusterSampler } from "./fitted-sampling.js";
 import { createFinalRimes } from "./final-rimes.js";
-import { planFittedStress } from "../fitted-stress.js";
+import { createEndingSampler, type RootEnding } from "./root-endings.js";
+import { planFittedStress, type PlannedStress } from "../fitted-stress.js";
 
 export const JOINT_RIME_ONSET_ENGINE_ID = "joint-rime-onset";
 
@@ -54,6 +57,9 @@ export interface JointRimeOnsetConfig extends FittedEdgeConfig {
   medialCodaDrops?: FittedRules["medialCodaDrops"];
   medialOnsetAlternations?: readonly MedialOnsetAlternation[];
 }
+
+const levelLetter = (planned: PlannedStress, index: number) =>
+  STRESS_LEVEL_LETTERS[planned.levels[index]!] as FittedStressLetter;
 
 function matchesAlternation(rule: MedialOnsetAlternation, left: Phoneme[], right: Syllable): boolean {
   return right.onset[0].sound === rule.source && matchesCoda(left, rule.coda)
@@ -153,6 +159,18 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
     if (!first || previous.coda.length) return true;
     return config.glideAfterOpenSyllable || (first !== "j" && first !== "w");
   }
+  const drawEnding = createEndingSampler(config, rules, (coda, onset) =>
+    acceptsAfter({ onset: [], nucleus: [], coda: [...coda] }, onset));
+  /** Whether the repetition policy would make any sound of this ending less likely. */
+  function repeats(syllables: readonly Syllable[], syllableCount: number): boolean {
+    const { rootRepetition } = rules;
+    return [syllableCount - 2, syllableCount - 1].some(index => {
+      const { onset, nucleus, coda } = syllables[index];
+      const vowel = tripleNucleusPenalty({ syllables, syllableCount, currSyllableIndex: index, rootRepetition });
+      const start = matchingCodaPenalty(rootRepetition, onset);
+      return (vowel && vowel.sound === nucleus[0]?.sound) || (start && start.sound === coda[0]?.sound);
+    });
+  }
   const bridges = resolveWeightedPhonemes(config.hiatusBridges, rules.tables.phonemeBySound)
     .filter(([phone]) => acceptMedialOnset([phone]));
   return {
@@ -210,6 +228,22 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
           const pos = fittedPosition(i, plans.length);
           const prevPhone = i > 0 ? lastPhoneSound(syllables[i - 1]!) : undefined;
           const onset = drawOnset(i, prevPhone, selectRand, phones => acceptsAfter(syllables[i - 1], phones));
+          const ending: RootEnding | undefined = planned && i > 0 && i === plans.length - 2
+            ? drawEnding?.(plans, [levelLetter(planned, i), levelLetter(planned, i + 1)], onset, selectRand)
+            : undefined;
+          if (ending) {
+            const { last } = ending;
+            syllables[i] = { onset, nucleus: [...ending.nucleus], coda: [...ending.coda] };
+            syllables[i + 1] = { onset: [...last.onset], nucleus: [...last.nucleus], coda: [...last.coda] };
+            if (!repeats(syllables, plans.length)) {
+              t?.recordStructural({
+                event: "rootEnding", syllableIndex: i,
+                ending: [ending.nucleus, ending.coda, last.onset, last.nucleus, last.coda]
+                  .map(phones => phones.map(phone => phone.sound).join(" ")).join("/"),
+              });
+              break;
+            }
+          }
           const repeated = tripleNucleusPenalty({
             syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition,
           });
@@ -221,7 +255,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
           const stressLetter: FittedStressLetter | undefined = plans.length === 1
             ? "P"
             : planned
-              ? (STRESS_LEVEL_LETTERS[planned.levels[i]!] as FittedStressLetter)
+              ? levelLetter(planned, i)
               : undefined;
           const rimeSlot = (finalRimes ? 16 * lengthIds[finalRimes.length] : 0)
             + posIds[pos] * 4 + (stressLetter ? stressIds[stressLetter] : 0);

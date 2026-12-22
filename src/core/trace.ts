@@ -169,6 +169,14 @@ export interface OnsetNeighborRedrawTrace {
   onsetAfter: string[];
 }
 
+/** A long root's last vowel but one and last syllable, drawn as one piece. */
+export interface RootEndingTrace {
+  event: "rootEnding";
+  syllableIndex: number;
+  /** `vowel/coda/onset/vowel/coda`, as in the engine's `rootEndings` table. */
+  ending: string;
+}
+
 export type CodaExtensionRejectionReason =
   | "excluded" | "repetition" | "position" | "banned-coda" | "nucleus-coda" | "nucleus-onset" | "onset-rime"
   | "cluster-weight" | "attestation" | "sonority" | "pattern"
@@ -252,6 +260,7 @@ export type StructuralTrace =
   | SspBoundaryDropTrace
   | JunctionBoundaryDropTrace
   | OnsetNeighborRedrawTrace
+  | RootEndingTrace
   | VowelHiatusFallbackTrace
   | VowelHiatusKeptTrace
   | MorphPrefixHiatusFallbackTrace

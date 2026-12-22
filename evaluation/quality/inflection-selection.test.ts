@@ -13,13 +13,13 @@ const prototype = createGenerator({ ...englishConfig, morphology: { ...morpholog
 
 describe("fitted inflections (#658)", () => {
   it("redirects a compatible planned suffix before allomorph selection with the same word key", () => {
-    const options = { seed: 86, trace: true };
+    const options = { seed: 7265, trace: true };
     const control = generateWord(options);
     const [word] = expectSameWordsAndDraws(() => prototype.generateWord(options),
       () => prototype.generateWord({ seed: options.seed }), "custom inflection counts");
-    expect(control.written.clean).toBe("eccatived");
+    expect(control.written.clean).toBe("ponived");
     expect(control.trace!.morphology!.inflection).toBeUndefined();
-    expect(word.written.clean).toBe("eccatives");
+    expect(word.written.clean).toBe("ponives");
     expect(word.trace!.random!.key).toBe(control.trace!.random!.key);
     expect(word.lexical!.root).toEqual(control.lexical!.root);
     expect(word.trace!.morphology!.inflection).toMatchObject({

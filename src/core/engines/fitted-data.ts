@@ -46,6 +46,12 @@ export interface FittedEngineTables {
    */
   finalRimesByLength?: Readonly<Partial<Record<RootLengthClass,
     Readonly<Partial<Record<FittedStressLetter, Readonly<Record<string, number>>>>>>>>;
+  /**
+   * Counts of whole endings in roots of three or more syllables, by `endingKey`.
+   * An ending is `vowel/coda/onset/vowel/coda` from the last vowel but one, with
+   * spaces inside clusters. Without them endings are drawn sound by sound.
+   */
+  rootEndings?: Readonly<Record<string, Readonly<Record<string, number>>>>;
   onsetByPrev: Record<string, FittedWeightedOutcome[]>;
   nucleusByOnset: Record<string, FittedWeightedOutcome[]>;
   nucleusByOnsetClass: Record<string, FittedWeightedOutcome[]>;

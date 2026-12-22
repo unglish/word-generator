@@ -15,7 +15,8 @@ console.log(word.trace?.engine, word.trace?.syllablePlans);
 The engine reads `src/core/engines/data/e2-engine-tables-v2.json`. Rebuild it
 with `npm run fit:engine-tables`. The tables split onset-to-nucleus and rime
 distributions by stress level (`P`, `S`, `U`), and root-final rimes by root
-length as well. The `mono:P` rows include only
+length as well. `rootEndings` counts the whole endings of roots of three or more
+syllables. The `mono:P` rows include only
 primary-stressed monosyllables. For coda fallback, `prepareRimes` exhausts
 same-vowel fitted rimes across stress and position rows before trying codas
 without a vowel match. See [planned stress](./fitted-stress.md#planned-before-sounds).

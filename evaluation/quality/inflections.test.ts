@@ -47,7 +47,7 @@ describe("English fitted inflections (#658)", () => {
     expect((decision.prior - rimeOnly) / decision.prior).toBeLessThan(decision.roll);
     expect(decision.switchProbability).toBeGreaterThan(decision.roll);
 
-    const exception = prototype.generateWord({ seed: 1714, trace: true });
+    const exception = prototype.generateWord({ seed: 2453, trace: true });
     expect(exception.trace!.morphology!.inflection).toMatchObject({
       planned: "ed", selected: "ed", calibration: { context: "syllable U ʃ ə n" },
     });
@@ -72,7 +72,7 @@ describe("English fitted inflections (#658)", () => {
   });
 
   it.each([
-    { seed: 3698893527, spelling: "restifened", selected: "ed" },
+    { seed: 145515, spelling: "roftened", selected: "ed" },
     { seed: 2354780394, spelling: "perfening", selected: "ing" },
     { seed: 8701, spelling: "muffens", selected: "s" },
   ])("replays the /fən/ choice for $spelling from a planned -s", ({ seed, spelling, selected }) => {
@@ -88,10 +88,10 @@ describe("English fitted inflections (#658)", () => {
     [2278, "strogeeds", "final P d", "s", "s"],
     [324, "reharbeats", "final S t", "s", "s"],
     [1074, "fractilds", "final S d", "ing", "s"],
-    [649, "refiteds", "final U d", "ed", "s"],
+    [1782, "flaroids", "final U d", "ed", "s"],
     [2269, "pensiding", "final S d", "ing", "ing"],
     [240, "avading", "final P d", "s", "ing"],
-    [421, "monimated", "final U t", "ing", "ed"],
+    [35605, "vosated", "final U t", "ing", "ed"],
     [4286, "fosting", "final M t", "ed", "ing"],
     [1457, "omanding", "final U d", "ing", "ing"],
     [4352, "naboning", "final P n", "ed", "ing"],
@@ -127,7 +127,7 @@ describe("English fitted inflections (#658)", () => {
     { seed: 1186, stress: "ˌ", context: "rime S əʊ n", spelling: "patones", selected: "s" },
     { seed: 4758, stress: "ˈ", context: "rime P əʊ n", spelling: "lorgoening", selected: "ing" },
     { seed: 10217, stress: "ˌ", context: "final S ŋ", spelling: "grisings", selected: "s" },
-    { seed: 5309, stress: "ˌ", context: "rime S eɪ t", spelling: "acatertating", selected: "ing" },
+    { seed: 6612, stress: "ˌ", context: "rime S eɪ t", spelling: "ugaiting", selected: "ing" },
   ])("uses the lexical root's stress for $spelling", ({ seed, stress, context, spelling, selected }) => {
     const word = prototype.generateWord({ seed, trace: true });
     expect(word.lexical!.root.at(-1)!.stress).toBe(stress);
@@ -140,7 +140,7 @@ describe("English fitted inflections (#658)", () => {
   it.each([
     { seed: 181, planned: "s", selected: "ed" },
     { seed: 131, planned: "ing", selected: "s" },
-    { seed: 86, planned: "ed", selected: "s" },
+    { seed: 79, planned: "ed", selected: "s" },
     { seed: 286, planned: "s", selected: "ing" },
   ])("replays the winning choice and allomorph with seed $seed", ({ seed, planned, selected }) => {
     const original = generateWord({ seed, trace: true });
@@ -197,17 +197,17 @@ describe("English fitted inflections (#658)", () => {
     expect(word).toEqual(control);
   });
 
-  it("keeps the root of elettinging and changes the attached form on draw 390", () => {
+  it("keeps the root of atinging and changes the attached form on draw 963", () => {
     const before = createSeededRng(69212153);
     const after = createSeededRng(69212153);
-    for (let i = 0; i < 390; i++) {
+    for (let i = 0; i < 963; i++) {
       unconditioned.generateWord({ rand: before });
       generateWord({ rand: after });
     }
     const control = unconditioned.generateWord({ rand: before, trace: true });
     const word = generateWord({ rand: after, trace: true });
-    expect(control.written.clean).toBe("elettinging");
-    expect(word.written.clean).toBe("elettings");
+    expect(control.written.clean).toBe("atinging");
+    expect(word.written.clean).toBe("atings");
     expect(word.lexical!.root).toEqual(control.lexical!.root);
     expect(word.trace!.morphology!.inflection).toMatchObject({
       planned: "ing", selected: "s", contexts: expect.arrayContaining(["rime U ɪ ŋ"]),
