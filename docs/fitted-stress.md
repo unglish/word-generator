@@ -286,6 +286,26 @@ syllables predicted held-out dictionary roots best among 128 to 2,048. One-sylla
 roots and earlier syllables are unaffected, and a model without
 `finalRimesByLength` keeps the pooled rows.
 
+Roots of three or more syllables usually end in a sequence English reuses, such
+as the last two syllables of *nation* or *ability*. `rootEndings` counts those
+sequences whole: the vowel and coda of the last-but-one syllable plus the entire
+last syllable. Each count belongs to one context: root length (three, or four and
+more), the two stress levels, the planned coda length of the last-but-one
+syllable, and the planned onset and coda lengths of the last. `createEndingSampler`
+in `src/core/engines/root-endings.ts` drops endings the phonotactic rules reject,
+then draws one in a single step.
+
+Each context also keeps a share for endings the dictionary does not have:
+
+```
+P(draw sound by sound) = distinct endings / (distinct endings + roots counted)
+```
+
+That share, a context with no counts, and an ending the repetition policy would
+penalize all use the sound-by-sound draw described here. A trace records a drawn
+ending as a `rootEnding` structural event. One- and two-syllable roots, and a
+model without `rootEndings`, are unaffected.
+
 When picking a coda, `prepareRimes` tries `(position, stress)` rows in
 `rimeByPosStress` first, then `position:P` (when secondary-stressed), then
 position-only `rimeByPos`, and tries non-empty same-vowel fitted rimes across

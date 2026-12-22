@@ -254,15 +254,15 @@ describe("single onsets in unstressed final syllables", () => {
   });
 
   it("uses the planned stress again when a coda drop changes the previous phone", () => {
-    const options = { seed: 3_756_505_488, trace: true } as const;
+    const options = { seed: 103, syllableCount: 3, morphology: false, trace: true } as const;
     const before = original.generateWord(options).trace!;
     const after = fitted.generateWord(options).trace!;
     expect(engineDraws(after)).toEqual(engineDraws(before));
-    expect(after.fittedStress?.pattern).toBe("UPUU");
+    expect(after.fittedStress?.pattern).toBe("UPU");
     const redraw = (trace: WordTrace) => trace.structural.find(event => event.event === "onsetNeighborRedraw");
-    expect(redraw(before)).toMatchObject({ onsetAfter: ["l"] });
+    expect(redraw(before)).toMatchObject({ onsetAfter: ["b"] });
     expect(redraw(after)).toMatchObject({
-      syllableIndex: 3, previousPhoneBefore: "p", previousPhoneAfter: "ɔ", onsetBefore: ["b"], onsetAfter: ["r"],
+      syllableIndex: 2, previousPhoneBefore: "p", previousPhoneAfter: "m", onsetBefore: ["t"], onsetAfter: ["l"],
     });
   });
 });
@@ -325,7 +325,7 @@ describe("single codas after unstressed final schwa", () => {
   it.each([
     { seed: 2_604_655, onset: "n", from: "k", to: "t", spelling: "naniting" },
     { seed: 2_608_207, onset: "b", from: "n", to: "l", spelling: "frimble" },
-    { seed: 2_605_334, onset: "z", from: "s", to: "m", spelling: "forkaism" },
+    { seed: 2_606_748, onset: "z", from: "l", to: "m", spelling: "casm" },
   ])("draws the ending of $spelling before spelling or repairs", ({ seed, onset, from, to, spelling }) => {
     const before = control.generateWord({ seed, trace: true }).trace!;
     const after = fitted.generateWord({ seed, trace: true });

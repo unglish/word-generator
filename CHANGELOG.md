@@ -115,6 +115,11 @@
   now end in "ayt", "eyez" and other long-word endings about half as often. About
   a quarter of English seeds give a different word; one-syllable roots do not
   change.
+- English draws the end of most roots of three or more syllables as one piece:
+  the last-but-one syllable's vowel and coda plus the whole last syllable. More
+  long words end the way dictionary words do. About a quarter of English seeds
+  give a different word; one- and two-syllable roots do not change. Traces record
+  the piece as a `rootEnding` structural event.
 - Config validation catches missing rule entries and non-string sounds in
   root vowel replacements before generation.
 - A sticky affix spelling pattern now runs once per rewrite. The morphology
