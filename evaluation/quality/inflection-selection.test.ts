@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord, type FittedInflections } from "../../src/index.js";
-import { chooseInflection, targetProbability } from "../../src/core/morphology/inflections.js";
+import { chooseInflection, rootInflectionContexts, targetProbability } from "../../src/core/morphology/inflections.js";
 import { findExample } from "../../src/test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../../src/test-support/expect-same-draws.js";
 
@@ -128,6 +128,18 @@ describe("fitted inflections (#658)", () => {
     expect(targetProbability({ ...model, oddsBySyllable }, 0.4, station)).toBe(0);
     expect(() => createGenerator({ ...englishConfig,
       morphology: { ...morphology, fittedInflections: { ...model, oddsBySyllable } } })).not.toThrow();
+  });
+
+  it("offers a rime key for two-syllable roots and one for longer roots", () => {
+    const byLength = (syllableCount: number) => rootInflectionContexts(
+      generateWord({ seed: 2, morphology: false, syllableCount }).lexical!.root, false,
+    ).filter(key => key.startsWith("rime "));
+    const [plain] = byLength(1);
+    expect(byLength(1)).toEqual([plain]);
+    for (const [length, mark] of [[2, "2"], [3, "3+"], [4, "3+"]] as const) {
+      const [rime, lengthRime] = byLength(length);
+      expect(lengthRime).toBe(rime.replace("rime ", `rime ${mark} `));
+    }
   });
 
   it("uses broad rows for smoothing only within the configured rimes", () => {

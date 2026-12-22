@@ -298,14 +298,15 @@ export const englishConfig: LanguageConfig = {
     enabled: true,
     // Dictionary roots with these unstressed endings rarely or never take -ed
     // or -ing, so redirect them to -s. Stressed endings (resist) and
-    // monosyllables (sing) have separate keys. Counts come from
-    // evaluation/corpus/english-inflections-v1.json.
+    // monosyllables (sing) have separate keys. Roots in -y are often verbs at
+    // two syllables (carry) but rarely at three or more (family). Counts come
+    // from evaluation/corpus/english-inflections-v1.json, where -y is one row.
     fittedInflections: {
       targets: ["ed", "ing"],
       alternative: "s",
       onlyContexts: [
         "rime U ɪ ŋ", "rime U ɪ k", "rime U ɪ v", "rime U ɪ s t", "rime U ɪ d", "rime U ə d",
-        "rime U ə n t", "rime U ə m", "syllable U ʃ ə n",
+        "rime U ə n t", "rime U ə m", "syllable U ʃ ə n", "rime 2 U i:", "rime 3+ U i:",
       ],
       skipIfIncomplete: true,
       counts: {
@@ -318,6 +319,8 @@ export const englishConfig: LanguageConfig = {
         "rime U ə n t": [12, 174], // student, patent
         "rime U ə m": [9, 82], // album, blossom
         "syllable U ʃ ə n": [50, 467], // station, mention
+        "rime 2 U i:": [77, 173], // party, carry
+        "rime 3+ U i:": [17, 297], // family, remedy
       },
       oddsByFinal: {},
       // Zero where the dictionary has no -ed or -ing. The others undo the
@@ -325,6 +328,7 @@ export const englishConfig: LanguageConfig = {
       oddsByRime: {
         "rime U ɪ ŋ": 0, "rime U ɪ v": 0, "rime U ɪ s t": 0, "rime U ɪ d": 0, "rime U ə d": 0,
         "rime U ɪ k": 0.0721, "rime U ə n t": 0.494, "rime U ə m": 0.46,
+        "rime 2 U i:": 0.924, "rime 3+ U i:": 0.568,
       },
       oddsBySyllable: { "syllable U ʃ ə n": 0.801 },
     },

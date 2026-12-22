@@ -90,10 +90,17 @@ export function validateInflections(model: FittedInflections, suffixes: readonly
   }
 }
 
+/** "rime U i:" becomes "rime 2 U i:" (carry) or "rime 3+ U i:" (family). The fitter does not count these keys. */
+function rimeByLength(rime: string, length: number): string {
+  return rime.replace("rime", `rime ${length === 2 ? "2" : "3+"}`);
+}
+
 export function rootInflectionContexts(root: readonly Syllable[], separateStress: boolean): string[] {
   const last = root.at(-1)!;
   const sounds = (phones: Syllable["onset"]) => phones.map(phone => phone.sound);
-  return inflectionContexts(root.length, last.stress, sounds(last.onset), sounds(last.nucleus), sounds(last.coda), separateStress);
+  const contexts = inflectionContexts(root.length, last.stress, sounds(last.onset), sounds(last.nucleus), sounds(last.coda), separateStress);
+  if (root.length > 1) contexts.splice(4, 0, rimeByLength(contexts[3], root.length));
+  return contexts;
 }
 
 /** A zero multiplier overrides smoothing. Otherwise use the most specific calibration. */

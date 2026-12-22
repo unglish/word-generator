@@ -2,7 +2,7 @@
 
 Set `morphology.fittedInflections` to choose among compatible suffixes
 using the last syllable of the lexical root. The setting is optional.
-Default English uses nine rows to redirect -ed and -ing to -s after
+Default English uses eleven rows to redirect -ed and -ing to -s after
 [endings that rarely take them](english-inflections.md#default-english),
 such as *music* and *station*.
 Set `fittedInflections: undefined` when copying `englishConfig.morphology`
@@ -46,7 +46,9 @@ a probability strictly between zero and one.
 
 Use the same keys for counts and calibration. For a two-syllable root
 ending in primary-stressed /t eɪ t/, the context keys in order are
-`length 2`, `stress 2 P`, `final P t`, `rime P eɪ t` and `syllable P t eɪ t`.
+`length 2`, `stress 2 P`, `final P t`, `rime P eɪ t`, `rime 2 P eɪ t` and
+`syllable P t eɪ t`. The second rime key separates two-syllable roots (`2`)
+from longer ones (`3+`). Monosyllables do not have it.
 Use the sounds from the configured phonemes. Missing rows leave the
 previous estimate unchanged.
 
@@ -76,7 +78,7 @@ for the alternative. A zero observation count alone still allows exceptions.
    By default a missing or zero-weight competitor is a configuration error.
 3. Start with the target group's share of the competing weight. Update it
    in order by root length (five or more pooled), length and final stress,
-   last sound, rime, then whole final syllable. The example sets
+   last sound, rime, rime by length, then whole final syllable. The example sets
    `separateStress: true`. In the trace, `M` means a monosyllable. For longer
    roots, `P`, `S` and `U` mean primary, secondary and unstressed respectively.
    The generator reads the lexical root before attachment. Tables that omit the flag or

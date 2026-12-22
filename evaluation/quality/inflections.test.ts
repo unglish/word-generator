@@ -221,8 +221,11 @@ describe("English fitted inflections (#658)", () => {
     const targets = weight("ed") + weight("ing");
     const prior = targets / (targets + weight("s"));
     expect(Object.keys(model.counts).sort()).toEqual([...model.onlyContexts!].sort());
+    const table = fittedInflections.counts as Record<string, number[]>;
+    const short = model.counts["rime 2 U i:"], long = model.counts["rime 3+ U i:"];
+    expect([short[0] + long[0], short[1] + long[1]]).toEqual(table["rime U i:"]);
     for (const [key, [verb, plural]] of Object.entries(model.counts)) {
-      expect([verb, plural], key).toEqual((fittedInflections.counts as Record<string, number[]>)[key]);
+      if (!key.endsWith(" i:")) expect([verb, plural], key).toEqual(table[key]);
       expect(targetProbability(model, prior, [key]), key).toBeCloseTo(verb / (verb + plural), 3);
     }
   });
