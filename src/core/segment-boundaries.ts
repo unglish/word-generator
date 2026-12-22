@@ -114,13 +114,15 @@ export function adjustBoundary(
 
 /**
  * After segment selection, bridge each remaining open vowel-to-vowel boundary
- * with an onset the root repairs keep. Where they would drop every bridge, the
- * hiatus stays and the trace says so.
+ * with an onset the root repairs keep. Boundaries in `planned` stay open: the
+ * plan asked for them. Where the repairs would drop every bridge, the hiatus
+ * stays and the trace says so.
  */
 export function repairVowelHiatus(
   bridgeOptions: [Phoneme, number][],
   repairs: readonly RootRepairId[],
   syllables: Syllable[],
+  planned: readonly number[],
   rand: RNG,
   trace?: StructuralRecorder,
 ): void {
@@ -130,7 +132,7 @@ export function repairVowelHiatus(
     const prev = syllables[i - 1];
     const curr = syllables[i];
 
-    if (prev.coda.length === 0 && curr.onset.length === 0) {
+    if (prev.coda.length === 0 && curr.onset.length === 0 && !planned.includes(i)) {
       const kept = bridgeOptions.filter(([bridge]) => !rootRepairsDropOnset(repairs, prev, [bridge]));
       if (kept.length === 0) {
         trace?.recordStructural({

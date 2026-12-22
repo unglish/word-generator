@@ -24,7 +24,7 @@ import {
 import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
 import type { BoundaryDropPolicy } from "../segment-boundaries.js";
 import { traceStage, type TraceCollector } from "../trace.js";
-import { codaLengthIndex, STRESS_LEVEL_LETTERS } from "../fitted-stress-data.js";
+import { closureOf, codaLengthIndex, STRESS_LEVEL_LETTERS } from "../fitted-stress-data.js";
 import type { FittedStressLetter, RootLengthClass } from "./fitted-data.js";
 import {
   adjustBoundaryThenAlignOnset,
@@ -193,7 +193,8 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
       };
       // Fitted stress is drawn from the shape plan before any sound, so each nucleus is drawn for its level.
       const planned = fittedStress && plans.length > 1
-        ? planFittedStress(fittedStress, plans.map(plan => plan.codaLength > 0), input.streams("assign_stress"))
+        ? planFittedStress(fittedStress, plans.map((plan, i) => closureOf(plan.codaLength, plans[i + 1]?.onsetLength)),
+          input.streams("assign_stress"))
         : undefined;
       const weakFinal = planned?.pattern.endsWith("U");
       function drawOnset(
@@ -248,7 +249,10 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
             syllables, syllableCount: plans.length, currSyllableIndex: i, rootRepetition,
           });
           const finalRimes = pos === "final" ? rootFinalRimes : undefined;
-          const nucleus = sampleNucleus(pos, onset, selectRand, repeated, planned?.nucleusWeights[i], plan.codaLength, finalRimes);
+          const previousVowel = i > 0 && !onset.length && !syllables[i - 1].coda.length ? prevPhone : undefined;
+          const nucleus = sampleNucleus(
+            pos, onset, selectRand, repeated, planned?.nucleusWeights[i], plan.codaLength, finalRimes, previousVowel,
+          );
           if (nucleus.length === 0) {
             throw new Error("joint-rime-onset: empty nucleus");
           }
@@ -290,6 +294,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
             bridges,
             rules.repairs,
             syllables,
+            input.targets.edges.vowelPairs ?? [],
             input.streams("repair_vowel_hiatus"),
             t,
           );

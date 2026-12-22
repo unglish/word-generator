@@ -47,18 +47,18 @@ describe("English fitted inflections (#658)", () => {
     expect((decision.prior - rimeOnly) / decision.prior).toBeLessThan(decision.roll);
     expect(decision.switchProbability).toBeGreaterThan(decision.roll);
 
-    const exception = prototype.generateWord({ seed: 2453, trace: true });
+    const exception = prototype.generateWord({ seed: 4429, trace: true });
     expect(exception.trace!.morphology!.inflection).toMatchObject({
       planned: "ed", selected: "ed", calibration: { context: "syllable U ʃ ə n" },
     });
   });
 
   it("reduces -ing after /mən/ while retaining exceptions on the same ending", () => {
-    const shifted = prototype.generateWord({ seed: 2946, trace: true });
+    const shifted = prototype.generateWord({ seed: 7408, trace: true });
     const kept = prototype.generateWord({ seed: 8457, trace: true });
     const decision = shifted.trace!.morphology!.inflection!;
     const exception = kept.trace!.morphology!.inflection!;
-    expect(shifted.written.clean).toBe("laimans");
+    expect(shifted.written.clean).toBe("bamans");
     expect(kept.written.clean).toBe("spoimmoning");
     expect(decision).toMatchObject({
       planned: "ing", selected: "s", calibration: { context: "syllable U m ə n" },
@@ -90,7 +90,7 @@ describe("English fitted inflections (#658)", () => {
     [1074, "fractilds", "final S d", "ing", "s"],
     [1782, "flaroids", "final U d", "ed", "s"],
     [2269, "pensiding", "final S d", "ing", "ing"],
-    [240, "avading", "final P d", "s", "ing"],
+    [240, "cerading", "final P d", "s", "ing"],
     [35605, "vosated", "final U t", "ing", "ed"],
     [4286, "fosting", "final M t", "ed", "ing"],
     [1457, "omanding", "final U d", "ing", "ing"],
@@ -126,7 +126,7 @@ describe("English fitted inflections (#658)", () => {
   it.each([
     { seed: 1186, stress: "ˌ", context: "rime S əʊ n", spelling: "patones", selected: "s" },
     { seed: 4758, stress: "ˈ", context: "rime P əʊ n", spelling: "lorgoening", selected: "ing" },
-    { seed: 10217, stress: "ˌ", context: "final S ŋ", spelling: "grisings", selected: "s" },
+    { seed: 1198, stress: "ˌ", context: "final S ŋ", spelling: "fesings", selected: "s" },
     { seed: 6612, stress: "ˌ", context: "rime S eɪ t", spelling: "ugaiting", selected: "ing" },
   ])("uses the lexical root's stress for $spelling", ({ seed, stress, context, spelling, selected }) => {
     const word = prototype.generateWord({ seed, trace: true });

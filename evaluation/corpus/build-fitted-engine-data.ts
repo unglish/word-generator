@@ -4,7 +4,7 @@
  *
  * Keeps stress labels (`P`, `S`, `U`) on rimes and onset→nucleus tables, gives
  * primary-stressed monosyllables their own `mono` / `mono:P` tables, splits the
- * root-final rimes by root length, counts whole endings of long roots, and drops unused bake-off marginals.
+ * root-final rimes by root length, counts whole endings of long roots and vowel pairs, and drops unused bake-off marginals.
  *
  * Usage:
  *   npm run fit:engine-tables -- --mapped-roots /tmp/e3-fit/mapped-roots.jsonl
@@ -59,6 +59,8 @@ export interface FittedEngineTables {
    * ending is `vowel/coda/onset/vowel/coda` from the last vowel but one.
    */
   rootEndings: Record<string, Record<string, number>>;
+  /** Two vowels in a row, by first vowel, then second. */
+  vowelPairs: Record<string, Record<string, number>>;
   /**
    * Onset conditioned on the previous syllable's last phone (coda final or
    * nucleus when open). Keys: `${pos}|${prevPhone}`.
@@ -123,6 +125,9 @@ function posToWeighted(maps: Record<Pos, Map<string, number>>): Record<Pos, Weig
 const toCounts = (rows: readonly WeightedOutcome[]): Record<string, number> =>
   Object.fromEntries(rows.map(({ outcome, weight }) => [outcome, weight]));
 
+const recordToCounts = (record: Record<string, Map<string, number>>): Record<string, Record<string, number>> =>
+  Object.fromEntries(Object.entries(recordToWeighted(record)).map(([key, rows]) => [key, toCounts(rows)]));
+
 function finalRimesToRecord(
   counted: Record<string, Map<string, number>>,
 ): FittedEngineTables["finalRimesByLength"] {
@@ -178,6 +183,7 @@ function accumulateTables(roots: readonly MappedRootRow[], weighting: Weighting)
   const rimeByPosStress: Record<string, Map<string, number>> = {};
   const finalRimesByLength: Record<string, Map<string, number>> = {};
   const rootEndings: Record<string, Map<string, number>> = {};
+  const vowelPairs: Record<string, Map<string, number>> = {};
   const onsetByPrev: Record<string, Map<string, number>> = {};
   const nucleusByOnset: Record<string, Map<string, number>> = {};
   const nucleusByOnsetClass: Record<string, Map<string, number>> = {};
@@ -247,6 +253,7 @@ function accumulateTables(roots: readonly MappedRootRow[], weighting: Weighting)
       const prevId = ids[prevTailIndex];
       if (prevId === null) continue;
       bump(onsetByPrev, `${pos}|${prevId}`, onsetOutcome, weight);
+      if (!prev.coda.length && !onset.length) bump(vowelPairs, prevId, nucleusOutcome, weight);
     }
   }
 
@@ -259,8 +266,8 @@ function accumulateTables(roots: readonly MappedRootRow[], weighting: Weighting)
     rimeByPos: posToWeighted(rimeByPos),
     rimeByPosStress: recordToWeighted(rimeByPosStress),
     finalRimesByLength: finalRimesToRecord(finalRimesByLength),
-    rootEndings: Object.fromEntries(
-      Object.entries(recordToWeighted(rootEndings)).map(([key, rows]) => [key, toCounts(rows)])),
+    rootEndings: recordToCounts(rootEndings),
+    vowelPairs: recordToCounts(vowelPairs),
     onsetByPrev: recordToWeighted(onsetByPrev),
     nucleusByOnset: recordToWeighted(nucleusByOnset),
     nucleusByOnsetClass: recordToWeighted(nucleusByOnsetClass),
@@ -305,6 +312,7 @@ async function main(): Promise<void> {
     rimeByPosStress: built.rimeByPosStress,
     finalRimesByLength: built.finalRimesByLength,
     rootEndings: built.rootEndings,
+    vowelPairs: built.vowelPairs,
     onsetByPrev: built.onsetByPrev,
     nucleusByOnset: built.nucleusByOnset,
     nucleusByOnsetClass: built.nucleusByOnsetClass,

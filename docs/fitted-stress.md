@@ -90,8 +90,8 @@ English's file also records `version` and `source`. Here is an excerpt.
     "3": { "PUU": 1575, "UPU": 1497, "PUS": 1256 }
   },
   "nuclei": {
-    "initial": { "aɪ": { "open": [442, 157, 148], "closed": [105, 4, 0] } },
-    "medial": { "ə": { "open": [0, 0, 4318], "closed": [0, 0, 480] } },
+    "initial": { "aɪ": { "open": [334, 102, 111], "closed": [105, 4, 0], "beforeVowel": [108, 55, 37] } },
+    "medial": { "ə": { "open": [0, 0, 4315], "closed": [0, 0, 480], "beforeVowel": [0, 0, 3] } },
     "final": { "ɚ": { "open": [16, 10, 1295], "closed": [50, 72, 231] } }
   },
   "finalSingleOnsets": { "h": [24, 151, 14], "w": [21, 143, 57] },
@@ -105,10 +105,12 @@ English's file also records `version` and `source`. Here is an excerpt.
   fitted roots have that pattern. A pattern has exactly one `P`. English has
   patterns for 2 to 8 syllables: four for two syllables and 38 for five.
 - **`nuclei`.** Keyed by position (`initial`, `medial` for any syllable
-  between, `final`), then by nucleus, its sounds joined by one space. Under
-  `open` and `closed`, whether a coda closes the syllable, three counts:
-  fitted syllables with primary, secondary and no stress. Either may be left
-  out.
+  between, `final`), then by nucleus, its sounds joined by one space, then by
+  how the syllable ends: `closed` with a coda, `beforeVowel` with nothing
+  before the next syllable's vowel (the first syllable of *giant*), or `open`.
+  Each holds three counts: fitted syllables with primary, secondary and no
+  stress. Any may be left out. A position with no `beforeVowel` counts uses its
+  `open` ones there.
 - **`finalSingleOnsets`** counts final syllables with exactly one onset phone,
   keyed by that phone, in the same primary, secondary, unstressed order.
   An affricate such as /tʃ/ counts as one phone. A cluster like /tw/ contributes
@@ -162,19 +164,19 @@ first and ties by pattern, so key order in the JSON changes no word.
 
 `joint-rime-onset` draws the pattern before any sound, from the shape plan of
 a root of two or more syllables. The plan fixes how many syllables the root
-has and whether a coda closes each one. Each pattern of that length is
+has and how each one ends. Each pattern of that length is
 weighed and one drawn:
 
 ```
 weight(pattern) = roots(pattern) × share(level 1, syllable 1) × … × share(level n, syllable n)
 
-share(level, syllable) = (closed + 0.5) / (all + 1)
+share(level, syllable) = (same + 0.5) / (all + 1)
 ```
 
 - `all` is the number of fitted syllables in the syllable's position that
-  carry `level`, summed over every nucleus and both closures.
-- `closed` is the part of `all` whose closure is the plan's for this
-  syllable: closed when the plan gives it a coda, open when not.
+  carry `level`, summed over every nucleus and every ending.
+- `same` is the part of `all` that ends as the plan has this syllable end:
+  `closed`, `beforeVowel` or `open`.
 
 The draw takes one number from `assign_stress`, before the engine draws any
 sound from `select_segments`.
@@ -306,6 +308,22 @@ penalize all use the sound-by-sound draw described here. A trace records a drawn
 ending as a `rootEnding` structural event. One- and two-syllable roots, and a
 model without `rootEndings`, are unaffected.
 
+### Two vowels in a row
+
+A planned vowel pair leaves the second syllable with no onset, so its vowel
+would depend only on position and stress. `vowelPairs` counts the dictionary's
+pairs by first vowel, then second, and scales the second vowel by
+
+```
+factor(second) = P(second | first) / P(second)
+```
+
+Both shares come from the pairs alone. Each first vowel's counts are smoothed
+with 16 pairs at the overall shares, which predicted held-out dictionary roots
+best among 1 to 128. Without the factor, pairs English avoids, such as "ee-ee",
+would be as likely as "ee-uh". [Root vowel pairs](./cmu-root-reference.md#root-vowel-pairs)
+covers how often the plan asks for one.
+
 When picking a coda, `prepareRimes` tries `(position, stress)` rows in
 `rimeByPosStress` first, then `position:P` (when secondary-stressed), then
 position-only `rimeByPos`, and tries non-empty same-vowel fitted rimes across
@@ -355,7 +373,7 @@ would push full vowels below the dictionary's rate. The coda-conditioned
 
 ## Known limit
 
-The planned draw sees only whether a syllable is closed, not which vowel it
+The planned draw sees only how a syllable ends, not which vowel it
 will get. The vowel then follows the level, so a vowel that the dictionary
 seldom gives a level can still land there when the onset or the repetition
 penalty leaves little else.

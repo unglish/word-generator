@@ -52,6 +52,11 @@ export interface FittedEngineTables {
    * spaces inside clusters. Without them endings are drawn sound by sound.
    */
   rootEndings?: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  /**
+   * Counts of two vowels in a row, by first vowel, then second. Without them a
+   * syllable that opens with a vowel ignores the vowel before it.
+   */
+  vowelPairs?: Readonly<Record<string, Readonly<Record<string, number>>>>;
   onsetByPrev: Record<string, FittedWeightedOutcome[]>;
   nucleusByOnset: Record<string, FittedWeightedOutcome[]>;
   nucleusByOnsetClass: Record<string, FittedWeightedOutcome[]>;

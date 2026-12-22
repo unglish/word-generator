@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, createSeededRng, englishConfig, generateWord } from "../index.js";
-import type { GenerationWeights } from "../config/language.js";
+import type { GenerationWeights, RootVowelPairs } from "../config/language.js";
 import type { Phoneme } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
 import reference from "../../evaluation/corpus/stage-references.json";
@@ -8,9 +8,13 @@ import { lengthTotalVariationPct } from "./stage-quality.js";
 
 const { generationWeights } = englishConfig;
 
-function generator(onsetLength: GenerationWeights["onsetLength"]) {
+function generator(
+  onsetLength: GenerationWeights["onsetLength"],
+  vowelPairs?: RootVowelPairs,
+) {
   return createGenerator({
     ...englishConfig,
+    hiatusPolicy: { ...englishConfig.hiatusPolicy!, vowelPairs },
     phonemeLengthWeights: [[7, 1]],
     phonemeToSyllableWeights: { 7: [[2, 1]] },
     generationWeights: {
@@ -25,11 +29,14 @@ function generator(onsetLength: GenerationWeights["onsetLength"]) {
 }
 
 describe("root-initial onset lengths", () => {
-  it("locks eligible root edges and reserves a consonant for the medial boundary", () => {
+  it.each<[string, RootVowelPairs | undefined, string]>([
+    ["reserves a consonant for the medial boundary without a vowel pair table", undefined, "2:2"],
+    ["may spend every consonant on the edges when the boundary can be a vowel pair", { 2: { 0: { "1": 1 } } }, "3:2"],
+  ])("locks eligible root edges and %s", (_, vowelPairs, closedEdges) => {
     const gen = generator({
       ...generationWeights.onsetLength,
       rootInitial: { 2: { 7: { 0: [[0, 1]], 2: [[2, 1], [3, 1000]] } } },
-    });
+    }, vowelPairs);
 
     const edges = new Set<string>();
     for (let seed = 0; seed < 30; seed++) {
@@ -40,7 +47,7 @@ describe("root-initial onset lengths", () => {
         .toBe(7);
       edges.add(`${plans[0].onsetLength}:${plans[1].codaLength}`);
     }
-    expect(edges).toEqual(new Set(["0:0", "2:2"]));
+    expect(edges).toEqual(new Set(["0:0", closedEdges]));
   });
 
   it("rejects an onset weight that exceeds its joint consonant budget", () => {

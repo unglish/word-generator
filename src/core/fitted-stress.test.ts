@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, validateConfig } from "../index.js";
 import type { LanguageConfig, WordTrace } from "../index.js";
-import type { FittedStressTable, StressPosition } from "./fitted-stress-data.js";
+import type { FittedStressTable, StressPosition, SyllableClosure } from "./fitted-stress-data.js";
 import { prepareFittedStress } from "./fitted-stress.js";
 import { findExample } from "../test-support/find-example.js";
 import {
@@ -323,7 +323,7 @@ describe("single codas after unstressed final schwa", () => {
   const finalDraw = (trace: WordTrace) => trace.stages.find(stage => stage.name === "engineDraws")!.after.at(-1);
 
   it.each([
-    { seed: 2_604_655, onset: "n", from: "k", to: "t", spelling: "naniting" },
+    { seed: 1683, onset: "n", from: "n", to: "t", spelling: "guenate" },
     { seed: 2_608_207, onset: "b", from: "n", to: "l", spelling: "frimble" },
     { seed: 2_606_748, onset: "z", from: "l", to: "m", spelling: "casm" },
   ])("draws the ending of $spelling before spelling or repairs", ({ seed, onset, from, to, spelling }) => {
@@ -341,24 +341,25 @@ describe("single codas after unstressed final schwa", () => {
 describe("planned root stress (#640 ST3)", () => {
   const generator = createGenerator(englishConfig);
   const table = englishConfig.pronunciation.stress.fitted!;
-  const closures = (trace: WordTrace | undefined) => trace!.syllablePlans!.map(plan => plan.codaLength > 0);
+  const closures = (trace: WordTrace | undefined) => trace!.syllablePlans!.map((plan, index, plans): SyllableClosure =>
+    plan.codaLength > 0 ? "closed" : plans[index + 1]?.onsetLength === 0 ? "beforeVowel" : "open");
 
   /**
    * The planning draw as `docs/fitted-stress.md` states it, straight from a
    * table's counts: each pattern's share of the weight for a root whose shape
-   * plan closes these syllables.
+   * plan ends its syllables this way.
    */
-  function documentedPlanProbabilities(counts: FittedStressTable, closed: boolean[]): Record<string, number> {
-    const levelCount = (position: StressPosition, level: number, kinds: ReadonlyArray<"open" | "closed">) =>
+  function documentedPlanProbabilities(counts: FittedStressTable, ends: SyllableClosure[]): Record<string, number> {
+    const levelCount = (position: StressPosition, level: number, kinds: readonly SyllableClosure[]) =>
       Object.values(counts.nuclei[position])
         .flatMap(nucleus => kinds.map(kind => nucleus[kind]?.[level] ?? 0))
         .reduce((sum, count) => sum + count, 0);
     const factor = (index: number, level: number): number => {
-      const position = positionOf(index, closed.length);
-      const kind = closed[index] ? "closed" : "open";
-      return (levelCount(position, level, [kind]) + 0.5) / (levelCount(position, level, ["open", "closed"]) + 1);
+      const position = positionOf(index, ends.length);
+      return (levelCount(position, level, [ends[index]]) + 0.5)
+        / (levelCount(position, level, ["open", "closed", "beforeVowel"]) + 1);
     };
-    const weights = Object.entries(counts.patterns[closed.length]).map(([pattern, roots]): [string, number] =>
+    const weights = Object.entries(counts.patterns[ends.length]).map(([pattern, roots]): [string, number] =>
       [pattern, [...pattern].reduce((weight, letter, index) => weight * factor(index, "PSU".indexOf(letter)), roots)]);
     const total = weights.reduce((sum, [, weight]) => sum + weight, 0);
     return Object.fromEntries(weights.map(([pattern, weight]) => [pattern, weight / total]));
@@ -383,17 +384,17 @@ describe("planned root stress (#640 ST3)", () => {
     for (const seed of SEEDS) {
       for (const syllableCount of [2, 3, 5]) {
         const { trace } = generator.generateWord({ seed, syllableCount, trace: true });
-        const closed = closures(trace);
+        const ends = closures(trace);
         const { pattern, probability } = trace!.fittedStress!;
         expect(probability, `seed ${seed}, ${syllableCount} syllables`)
-          .toBeCloseTo(documentedPlanProbabilities(table, closed)[pattern], 12);
-        closed.forEach((isClosed, index) =>
-          seen.add(`${positionOf(index, closed.length)} ${isClosed ? "closed" : "open"}`));
+          .toBeCloseTo(documentedPlanProbabilities(table, ends)[pattern], 12);
+        ends.forEach((end, index) => seen.add(`${positionOf(index, ends.length)} ${end}`));
         for (const letter of pattern) seen.add(letter);
       }
     }
     expect([...seen].sort()).toEqual([
-      "P", "S", "U", "final closed", "final open", "initial closed", "initial open", "medial closed", "medial open",
+      "P", "S", "U", "final closed", "final open", "initial beforeVowel", "initial closed", "initial open",
+      "medial beforeVowel", "medial closed", "medial open",
     ]);
   });
 

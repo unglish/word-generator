@@ -6,7 +6,8 @@
  *
  * Drawn after the sounds, the factor says how much more or less often the
  * dictionary gives that level to the syllable's nucleus, in its position and
- * closure, than to any nucleus in that position:
+ * closure (closed, open, or straight before a vowel), than to any nucleus in
+ * that position:
  *
  *   factor = ((count + m * share) / (seen + m)) / share,  m = 1
  *
@@ -25,7 +26,9 @@ import type { StressNucleusRules } from "../config/language.js";
 import type { Syllable } from "../types.js";
 import getWeightedOption from "../utils/getWeightedOption.js";
 import type { RNG } from "../utils/random.js";
-import { STRESS_LEVEL_LETTERS, type FittedStressTable, type StressPosition } from "./fitted-stress-data.js";
+import {
+  closureOf, STRESS_LEVEL_LETTERS, type FittedStressTable, type StressPosition, type SyllableClosure,
+} from "./fitted-stress-data.js";
 
 /** `m` in the formula: how many syllables at the position's shares are added to each nucleus's counts. */
 const PRIOR_SYLLABLES = 1;
@@ -37,7 +40,7 @@ const FINAL_ONSET_STRENGTH = 2 / 3;
 const MIN_NUCLEUS_WEIGHT = 1e-4;
 
 const POSITIONS: readonly StressPosition[] = ["initial", "medial", "final"];
-const CLOSURES = ["open", "closed"] as const;
+const CLOSURES: readonly SyllableClosure[] = ["open", "closed", "beforeVowel"];
 const STRESS_MARKS = ["ˈ", "ˌ", undefined] as const;
 
 type LevelFactors = readonly [number, number, number];
@@ -49,7 +52,7 @@ interface PreparedPattern {
   readonly roots: number;
 }
 
-type ByClosure<T> = readonly [open: T, closed: T];
+type ByClosure<T> = Readonly<Record<SyllableClosure, T>>;
 type ByLevel<T> = readonly [primary: T, secondary: T, unstressed: T];
 type ByCodaLength<T> = readonly [open: T, single: T, cluster: T];
 
@@ -60,7 +63,7 @@ export type StressLevelLetter = "P" | "S" | "U";
  * nucleus not listed keeps its weight.
  */
 export interface NucleusWeights {
-  /** Position, closure and level, e.g. `initial closed P`. */
+  /** Position, closure and level, e.g. `initial closed P` or `medial beforeVowel U`. */
   readonly key: string;
   readonly level: StressLevelLetter;
   readonly byNucleus: ReadonlyMap<string, number>;
@@ -77,7 +80,7 @@ export interface FittedStressModel {
   readonly finalOnsetsByContext: ReadonlyMap<string, ByCodaLength<ReadonlyMap<string, number>>>;
   /** Single coda counts after each single onset in an unstressed final CəC syllable. */
   readonly finalSchwaCodas: ReadonlyMap<string, ReadonlyMap<string, number>>;
-  /** By position, then `open` (0) or `closed` (1), then nucleus. */
+  /** By position, then closure, then nucleus. */
   readonly factors: Readonly<Record<StressPosition, ByClosure<ReadonlyMap<string, LevelFactors>>>>;
   /** Planning factors by position, then closure: each level's share of syllables with that closure. */
   readonly closureShares: Readonly<Record<StressPosition, ByClosure<LevelFactors>>>;
@@ -147,7 +150,7 @@ function validateSchwaCodas(value: unknown, path: string) {
 function levelTotals(
   table: FittedStressTable,
   position: StressPosition,
-  closures: readonly (typeof CLOSURES)[number][] = CLOSURES,
+  closures: readonly SyllableClosure[] = CLOSURES,
 ): [number, number, number] {
   const totals: [number, number, number] = [0, 0, 0];
   for (const counts of Object.values(table.nuclei[position])) {
@@ -193,9 +196,9 @@ export function validateFittedStressTable(
     if (!isRecord(nuclei)) throw new Error(`${path}.nuclei.${position} must list level counts by nucleus`);
     for (const [nucleus, counts] of Object.entries(nuclei)) {
       const label = `${path}.nuclei.${position}["${nucleus}"]`;
-      if (!isRecord(counts)) throw new Error(`${label} must hold open or closed level counts`);
+      if (!isRecord(counts)) throw new Error(`${label} must hold open, closed or beforeVowel level counts`);
       for (const [closure, levels] of Object.entries(counts)) {
-        if (closure !== "open" && closure !== "closed") {
+        if (!CLOSURES.includes(closure as SyllableClosure)) {
           throw new Error(`${label} has unsupported field "${closure}"`);
         }
         if (levels !== undefined && !isCountTriple(levels)) {
@@ -284,6 +287,15 @@ function finalOnsetContexts(table: FittedStressTable) {
   return result;
 }
 
+/** Build a lookup per closure. A position with no counts before a vowel uses its `open` ones there. */
+function forEachClosure<T>(
+  table: FittedStressTable, position: StressPosition, build: (closure: SyllableClosure) => T,
+): ByClosure<T> {
+  const open = build("open");
+  const seen = levelTotals(table, position, ["beforeVowel"]).some(count => count > 0);
+  return { open, closed: build("closed"), beforeVowel: seen ? build("beforeVowel") : open };
+}
+
 /**
  * Build a validated table's lookups. The model keeps no reference to the
  * table. Patterns are ordered most frequent first, ties by pattern, so two
@@ -303,11 +315,11 @@ export function prepareFittedStress(table: FittedStressTable): FittedStressModel
   const factorsAt = (position: StressPosition): FittedStressModel["factors"][StressPosition] => {
     const totals = levelTotals(table, position);
     const all = totals[0] + totals[1] + totals[2];
-    const byClosure = [new Map<string, LevelFactors>(), new Map<string, LevelFactors>()] as const;
-    for (const [nucleus, counts] of Object.entries(table.nuclei[position])) {
-      CLOSURES.forEach((closure, index) => {
+    return forEachClosure(table, position, closure => {
+      const byNucleus = new Map<string, LevelFactors>();
+      for (const [nucleus, counts] of Object.entries(table.nuclei[position])) {
         const levels = counts[closure];
-        if (!levels) return;
+        if (!levels) continue;
         const seen = levels[0] + levels[1] + levels[2];
         const factor = (level: number): number => {
           // No pattern puts a level in a position where no fitted syllable has it, so that factor is never read.
@@ -315,22 +327,22 @@ export function prepareFittedStress(table: FittedStressTable): FittedStressModel
           const share = totals[level] / all;
           return ((levels[level] + PRIOR_SYLLABLES * share) / (seen + PRIOR_SYLLABLES)) / share;
         };
-        byClosure[index].set(nucleus, [factor(0), factor(1), factor(2)]);
-      });
-    }
-    return byClosure;
+        byNucleus.set(nucleus, [factor(0), factor(1), factor(2)]);
+      }
+      return byNucleus;
+    });
   };
   const closureSharesAt = (position: StressPosition): ByClosure<LevelFactors> => {
     const all = levelTotals(table, position);
-    const share = (closure: (typeof CLOSURES)[number]): LevelFactors => {
+    const share = (closure: SyllableClosure): LevelFactors => {
       const totals = levelTotals(table, position, [closure]);
       const at = (level: number) => (totals[level] + 0.5) / (all[level] + 1);
       return [at(0), at(1), at(2)];
     };
-    return [share("open"), share("closed")];
+    return forEachClosure(table, position, share);
   };
   const nucleusWeightsAt = (position: StressPosition): ByClosure<ByLevel<NucleusWeights>> => {
-    const weigh = (closure: (typeof CLOSURES)[number]): ByLevel<NucleusWeights> => {
+    const weigh = (closure: SyllableClosure): ByLevel<NucleusWeights> => {
       const totals = levelTotals(table, position, [closure]);
       const all = totals[0] + totals[1] + totals[2];
       const atLevel = (level: number): NucleusWeights => {
@@ -358,7 +370,7 @@ export function prepareFittedStress(table: FittedStressTable): FittedStressModel
       };
       return [atLevel(0), atLevel(1), atLevel(2)];
     };
-    return [weigh("open"), weigh("closed")];
+    return forEachClosure(table, position, weigh);
   };
   return {
     patterns,
@@ -406,16 +418,16 @@ function drawPattern(
 }
 
 /**
- * Draw a pattern for a root of two or more syllables from whether each
- * planned syllable is closed, before any sound. Calls `rand` exactly once.
+ * Draw a pattern for a root of two or more syllables from how each planned
+ * syllable ends, before any sound. Calls `rand` exactly once.
  */
 export function planFittedStress(
   model: FittedStressModel,
-  closed: readonly boolean[],
+  closures: readonly SyllableClosure[],
   rand: RNG,
 ): PlannedStress {
-  const at = (index: number) => [positionOf(index, closed.length), closed[index] ? 1 : 0] as const;
-  const drawn = drawPattern(model, closed.map((_, index) => {
+  const at = (index: number) => [positionOf(index, closures.length), closures[index]] as const;
+  const drawn = drawPattern(model, closures.map((_, index) => {
     const [position, closure] = at(index);
     return model.closureShares[position][closure];
   }), rand);
@@ -436,7 +448,8 @@ export function drawFittedStress(
 ): DrawnStress {
   const syllableCount = syllables.length;
   return drawPattern(model, syllables.map((syllable, index) =>
-    model.factors[positionOf(index, syllableCount)][syllable.coda.length > 0 ? 1 : 0].get(nucleusKey(syllable))), rand);
+    model.factors[positionOf(index, syllableCount)][closureOf(syllable.coda.length, syllables[index + 1]?.onset.length)]
+      .get(nucleusKey(syllable))), rand);
 }
 
 /** Mark each syllable with its level's stress. */

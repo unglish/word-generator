@@ -157,7 +157,9 @@ describe("the root's final e at a suffix join (#604 W5)", () => {
       name: "rhotic re after a consonant letter becomes er before -ing",
       suffix: "ing",
       witness: (word: Word) => /[b-df-hj-np-tv-z]re$/.test(rootLetters(word)) && !/[cg]re$/.test(rootLetters(word))
-        && isOpen(word) && finalSound(word).sound === "ɚ" && finalSyllable(word).onset.at(-1)?.sound !== "r",
+        && isOpen(word) && finalSound(word).sound === "ɚ"
+        // A /ɚ/ straight after a vowel is spelled as in pyre, whose y is that vowel and whose e drops: pyring.
+        && finalSyllable(word).onset.length > 0 && finalSyllable(word).onset.at(-1)?.sound !== "r",
       // A stressed /ɚ/ then doubles its r, as in deferring.
       joined: (root: string) => [`${root.slice(0, -2)}er`, `${root.slice(0, -2)}err`],
       options: { syllableCount: 2 },

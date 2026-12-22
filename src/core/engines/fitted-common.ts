@@ -40,6 +40,7 @@ import {
   isHardBannedCluster,
 } from "../phonotactic-tables.js";
 import type { FinalRimes } from "./final-rimes.js";
+import { buildSecondVowelFactors } from "./vowel-pairs.js";
 import {
   fittedPosition,
   onsetTablePos,
@@ -708,7 +709,8 @@ export function buildCodaLengthFactors(
  * double-counted; missing buckets fall back per bucket to position-wide onset
  * conditioning. A closed syllable's stress-keyed draw is then conditioned on
  * its planned coda length ({@link buildCodaLengthFactors}), and a root-final one
- * on the root's length when `finalRimes` is supplied.
+ * on the root's length when `finalRimes` is supplied. `previousVowel` is the
+ * vowel straight before this syllable's, when nothing separates them.
  */
 export function createNucleusSampler(model: FittedEngineTables, rules: RootRules) {
   const { phonemeBySound, positionPhonemes } = rules.tables;
@@ -768,6 +770,7 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
     }
     return factors;
   };
+  const secondVowelFactors = model.vowelPairs && buildSecondVowelFactors(model.vowelPairs);
   const prepared = new Map<string, FittedWeightedOutcome[]>();
   const cached = (key: string, build: () => FittedWeightedOutcome[]): FittedWeightedOutcome[] => {
     let rows = prepared.get(key);
@@ -779,7 +782,7 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
   };
   return (pos: FittedPos, onset: readonly Phoneme[], rand: RNG,
     penalty?: ClusterContext["repetitionPenalty"], stress?: NucleusWeights, codaLength?: number,
-    finalRimes?: FinalRimes): Phoneme[] => {
+    finalRimes?: FinalRimes, previousVowel?: string): Phoneme[] => {
     const onsetLast = onset.at(-1)?.sound ?? "#";
     const closed = codaLength === undefined ? undefined : codaLength > 0;
     const monoSource = pos === "mono" && closed !== undefined
@@ -836,6 +839,10 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
           ...row, weight: row.weight * (byCoda?.get(row.outcome) ?? 1) * (byRoot?.get(row.outcome) ?? 1),
         }));
       });
+    }
+    const afterVowel = previousVowel === undefined ? undefined : secondVowelFactors?.get(previousVowel);
+    if (afterVowel) {
+      rows = rows.map(row => ({ ...row, weight: row.weight * (afterVowel.get(row.outcome) ?? 1) }));
     }
     if (penalty) {
       rows = rows.map(row =>

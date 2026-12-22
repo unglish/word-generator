@@ -2,7 +2,7 @@
  * Default root shape planner. Draws onset/coda lengths for each syllable from
  * plan_shape, honouring fixed root-edge lengths from set_constraints.
  */
-import type { ClusterLimits, GenerationWeights } from "../config/language.js";
+import type { ClusterLimits, GenerationWeights, RootVowelPairs } from "../config/language.js";
 import type { SyllableShapePlan } from "../types.js";
 import type { RNG } from "../utils/random.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
@@ -33,11 +33,14 @@ export interface RootEdgePolicy extends ShapeLengthLimits {
   rootInitial?: GenerationWeights["onsetLength"]["rootInitial"];
   rootFinal?: GenerationWeights["codaLength"]["rootFinal"];
   planGuardProbability?: number;
+  vowelPairs?: RootVowelPairs;
 }
 
 export interface RootEdgeLengths {
   initialOnsetLength: number | undefined;
   finalCodaLength: number | undefined;
+  /** Syllables planned to open with a vowel straight after the previous syllable's vowel. */
+  vowelPairs?: readonly number[];
 }
 
 const maxOnsetOf = (limits: ShapeLengthLimits): number => limits.clusterLimits?.maxOnset ?? limits.maxOnsetLength;
@@ -90,7 +93,7 @@ export function sampleRootInitialOnsetLength(
   const remaining = phones - syllables - finalCodaLength;
   const medialBoundaries = syllables - 1;
   const medialCapacity = medialBoundaries * (maxOnset + maxCodaOf(rt));
-  const medialMinimum = guardProbOf(rt) > 0 ? medialBoundaries : 0;
+  const medialMinimum = !rt.vowelPairs && guardProbOf(rt) > 0 ? medialBoundaries : 0;
   const options: [number, number][] = weights
     .filter(([len]) => {
       const medial = remaining - len;
@@ -100,22 +103,53 @@ export function sampleRootInitialOnsetLength(
   return options.length ? getWeightedOption(options, rand) : undefined;
 }
 
+/**
+ * Draw which vowels directly follow another, from roots with the same syllable
+ * count and the same number of consonants between the first and last vowels.
+ * Calls `rand` only when there is a choice.
+ */
+export function sampleVowelPairs(
+  rt: RootEdgePolicy,
+  phones: number,
+  syllables: number,
+  { initialOnsetLength, finalCodaLength }: RootEdgeLengths,
+  rand: RNG,
+): readonly number[] {
+  if (initialOnsetLength === undefined || finalCodaLength === undefined) return [];
+  const medial = phones - syllables - initialOnsetLength - finalCodaLength;
+  const capacity = maxOnsetOf(rt) + maxCodaOf(rt);
+  const options = Object.entries(rt.vowelPairs?.[syllables]?.[medial] ?? {})
+    .map(([pattern, count]): [number[], number] => [pattern ? pattern.split(",").map(Number) : [], count])
+    .filter(([pairs]) => medial <= (syllables - 1 - pairs.length) * capacity);
+  if (options.length < 2) return options[0]?.[0] ?? [];
+  return getWeightedOption(options, rand);
+}
+
+/** The length the root's edges or a planned vowel pair already set for syllable `i`, if any. */
+function fixedOnsetLength(i: number, { initialOnsetLength, vowelPairs }: RootEdgeLengths): number | undefined {
+  return i === 0 ? initialOnsetLength : vowelPairs?.includes(i) ? 0 : undefined;
+}
+
+function fixedCodaLength(
+  i: number, syllableCount: number, { finalCodaLength, vowelPairs }: RootEdgeLengths,
+): number | undefined {
+  return i === syllableCount - 1 ? finalCodaLength : vowelPairs?.includes(i + 1) ? 0 : undefined;
+}
+
 function sampleConsonantPlan(
   rt: ShapePlannerRuntime,
   syllableCount: number,
   rand: RNG,
-  { initialOnsetLength, finalCodaLength }: RootEdgeLengths,
+  edges: RootEdgeLengths,
 ): SyllableShapePlan[] {
   const plan: SyllableShapePlan[] = [];
   let prevCodaLength = 0;
   for (let i = 0; i < syllableCount; i++) {
     const isEnd = i === syllableCount - 1;
-    const onsetLength = i === 0 && initialOnsetLength !== undefined
-      ? initialOnsetLength
-      : getWeightedOption(getOnsetLengthWeights(rt, syllableCount, prevCodaLength), rand);
-    const codaLength = isEnd && finalCodaLength !== undefined
-      ? finalCodaLength
-      : getWeightedOption(getCodaLengthWeights(rt, syllableCount, onsetLength, isEnd), rand);
+    const onsetLength = fixedOnsetLength(i, edges)
+      ?? getWeightedOption(getOnsetLengthWeights(rt, syllableCount, prevCodaLength), rand);
+    const codaLength = fixedCodaLength(i, syllableCount, edges)
+      ?? getWeightedOption(getCodaLengthWeights(rt, syllableCount, onsetLength, isEnd), rand);
     plan.push({ onsetLength, codaLength });
     prevCodaLength = codaLength;
   }
@@ -127,7 +161,7 @@ function tweakConsonantPlanToBudget(
   plan: SyllableShapePlan[],
   targetConsonants: number,
   rand: RNG,
-  { initialOnsetLength, finalCodaLength }: RootEdgeLengths,
+  edges: RootEdgeLengths,
 ): SyllableShapePlan[] {
   const adjusted = plan.map((s) => ({ ...s }));
   const syllableCount = adjusted.length;
@@ -139,7 +173,7 @@ function tweakConsonantPlanToBudget(
       ? i > 0 && adjusted[i - 1].codaLength === 0 && nextLen === 0
       : i < syllableCount - 1 && nextLen === 0 && adjusted[i + 1].onsetLength === 0;
   const blockHiatus = (wouldCreate: boolean): boolean =>
-    wouldCreate && ((initialOnsetLength !== undefined && planGuardProbability > 0) || coinFlip(rand, planGuardProbability));
+    wouldCreate && ((edges.initialOnsetLength !== undefined && planGuardProbability > 0) || coinFlip(rand, planGuardProbability));
 
   let total = adjusted.reduce((sum, s) => sum + s.onsetLength + s.codaLength, 0);
   for (const delta of [1, -1] as const) {
@@ -151,7 +185,7 @@ function tweakConsonantPlanToBudget(
         const codaWeights = getCodaLengthWeights(rt, syllableCount, adjusted[i].onsetLength, i === syllableCount - 1);
         const onset = adjusted[i].onsetLength;
         const coda = adjusted[i].codaLength;
-        if ((i !== 0 || initialOnsetLength === undefined) && (delta > 0 ? onset < maxOnset : onset > 0)) {
+        if (fixedOnsetLength(i, edges) === undefined && (delta > 0 ? onset < maxOnset : onset > 0)) {
           if (delta > 0 || !blockHiatus(createsHiatus(i, "onset", onset - 1))) {
             candidates.push({
               syllableIndex: i,
@@ -160,7 +194,7 @@ function tweakConsonantPlanToBudget(
             });
           }
         }
-        if ((i !== syllableCount - 1 || finalCodaLength === undefined) && (delta > 0 ? coda < maxCoda : coda > 0)) {
+        if (fixedCodaLength(i, syllableCount, edges) === undefined && (delta > 0 ? coda < maxCoda : coda > 0)) {
           if (delta > 0 || !blockHiatus(createsHiatus(i, "coda", coda - 1))) {
             candidates.push({
               syllableIndex: i,

@@ -131,8 +131,9 @@ export const englishGenerationWeights: GenerationWeights = {
 };
 
 export const englishHiatusPolicy: HiatusPolicy = {
-  // Legacy plans can rarely create a V.V boundary. Profiled root edges
-  // reserve a consonant per medial boundary when this guard is enabled.
+  // Two vowels in a row (radio, create) as often as audited roots of the same shape have them.
+  vowelPairs: lexiconReference.vowelPairs,
+  // Every other medial boundary keeps a consonant.
   planGuardProbability: 98,
   // Rare-but-nonzero post-vowel glide onsets (CMU-aligned direction).
   postVowelGlideMultiplier: 0.08,
