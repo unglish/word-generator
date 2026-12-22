@@ -46,9 +46,9 @@ a probability strictly between zero and one.
 
 Use the same keys for counts and calibration. For a two-syllable root
 ending in primary-stressed /t eɪ t/, the context keys in order are
-`length 2`, `stress 2 P`, `final P t`, `rime P eɪ t`, `rime 2 P eɪ t` and
-`syllable P t eɪ t`. The second rime key separates two-syllable roots (`2`)
-from longer ones (`3+`). Monosyllables do not have it.
+`length 2`, `stress 2 P`, `final P t`, `rime P eɪ t`, `rime 2 P eɪ t`,
+`syllable P t eɪ t` and `syllable 2 P t eɪ t`. The `2` keys separate two-syllable
+roots from longer ones (`3+`). Monosyllables do not have them.
 Use the sounds from the configured phonemes. Missing rows leave the
 previous estimate unchanged.
 

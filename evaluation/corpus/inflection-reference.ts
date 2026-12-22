@@ -19,7 +19,7 @@ export interface Observation {
 // count -s if the base explains the spelling, excluding -ness, -less, -ous.
 const prefixes = ["", "un", "re", "dis", "pre", "over", "out", "mis", "in", "im"];
 
-function hasSuffix(stem: string, surface: string): boolean {
+export function hasSuffix(stem: string, surface: string): boolean {
   return !prefixes.some(prefix => prefix + stem === surface);
 }
 
@@ -33,23 +33,31 @@ export function inflectionOf(stem: string, surface: string): Ending | undefined 
   if (forms.some(form => prefixes.some(prefix => prefix + form === surface))) return "s";
 }
 
+/** The context keys of a root's length, final stress and last syllable, and its held-out fold. */
+export function rootContexts({ source, phones, splits }: MappedRootRow) {
+  const split = splits?.["audited-min3"];
+  if (!split || split.status === "unavailable") throw new Error(`Missing audited split for ${source.spelling}`);
+  const last = split.syllables.at(-1)!;
+  const sounds = (indices: number[]) => indices.map(index => {
+    const sound = fitIdentity(phones[index]);
+    if (!sound) throw new Error(`Unmapped sound for ${source.spelling}`);
+    return sound;
+  });
+  const stress = phones[last.nucleus[0]].stress;
+  if (typeof stress !== "number") throw new Error(`Missing stress for ${source.spelling}`);
+  const length = split.syllables.length;
+  const contexts = inflectionContexts(length, stress === 1 ? "ˈ" : stress === 2 ? "ˌ" : undefined,
+    sounds(last.onset), sounds(last.nucleus), sounds(last.coda), true);
+  const fold = createHash("sha256").update(stressedPronunciationKey(phones)).digest().readUInt32BE() % 5;
+  return { length, contexts, fold };
+}
+
 /** Keep the full suffix denominator separate from the three competing inflections. */
 export function collectInflections(roots: readonly MappedRootRow[]) {
   const rimes = new Map<string, { final: string; total: number; syllables: Map<string, number> }>();
-  const observations: Observation[] = roots.flatMap(({ source, surfaces, phones, splits }) => {
-    const split = splits?.["audited-min3"];
-    if (!split || split.status === "unavailable") throw new Error(`Missing audited split for ${source.spelling}`);
-    const last = split.syllables.at(-1)!;
-    const sounds = (indices: number[]) => indices.map(index => {
-      const sound = fitIdentity(phones[index]);
-      if (!sound) throw new Error(`Unmapped sound for ${source.spelling}`);
-      return sound;
-    });
-    const stress = phones[last.nucleus[0]].stress;
-    if (typeof stress !== "number") throw new Error(`Missing stress for ${source.spelling}`);
-    const contexts = inflectionContexts(split.syllables.length, stress === 1 ? "ˈ" : stress === 2 ? "ˌ" : undefined,
-      sounds(last.onset), sounds(last.nucleus), sounds(last.coda), true);
-    const fold = createHash("sha256").update(stressedPronunciationKey(phones)).digest().readUInt32BE() % 5;
+  const observations: Observation[] = roots.flatMap(root => {
+    const { source, surfaces } = root;
+    const { contexts, fold } = rootContexts(root);
     const final = contexts.find(key => key.startsWith("final "))!;
     const rime = contexts.find(key => key.startsWith("rime "))!;
     const syllable = contexts.find(key => key.startsWith("syllable "))!;
@@ -114,15 +122,21 @@ export function scoreInflections(rows: readonly Observation[]) {
   });
 }
 
-/** Read the pinned, audited split and verify its totals against the generator's reference. */
-export function readInflectionReference() {
+/** Read the pinned, audited split. */
+export function readMappedRoots() {
   const source = "archive/pr-568:evaluation/experiments/x5-syllabified-root-reference/run/mapped-roots.jsonl.gz";
   const roots = gunzipSync(execFileSync("git", ["show", source], { maxBuffer: 8 * 1024 * 1024 }));
   const digest = createHash("sha256").update(roots).digest("hex");
   if (digest !== "11370761540835f9f9deccb7bc0d6c27903d2c1ff28e36bea2a899a8da7d0308") {
     throw new Error(`Unexpected mapped roots at ${source}`);
   }
-  const { observations, rimes } = collectInflections(parseMappedRootsJsonl(roots.toString("utf8")));
+  return { source, digest, roots: parseMappedRootsJsonl(roots.toString("utf8")) };
+}
+
+/** Verify the audited totals against the generator's reference. */
+export function readInflectionReference() {
+  const { source, digest, roots } = readMappedRoots();
+  const { observations, rimes } = collectInflections(roots);
   for (const ending of ["ed", "ing", "s"] as const) {
     const count = observations.filter(row => row.ending === ending).length;
     if (count !== lexiconReference.affixFrequencies[ending]) throw new Error(`Unexpected -${ending} count: ${count}`);

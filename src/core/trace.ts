@@ -85,6 +85,7 @@ export interface MorphologyTrace {
   realization?: MorphologyRealizationTrace;
   hostRedraws?: HostRedrawTrace[];
   inflection?: InflectionTrace;
+  suffixChoice?: SuffixChoiceTrace;
 }
 
 export interface InflectionTrace {
@@ -96,6 +97,19 @@ export interface InflectionTrace {
   fitted: number;
   transfer?: { context: string; from: string; to: string; probability: number; groupSwitch: number };
   switchProbability: number;
+  roll: number;
+}
+
+/** How a root's length and ending changed the suffix. Shares are among the suffixes the root can host. */
+export interface SuffixChoiceTrace {
+  planned: string;
+  selected: string;
+  contexts: string[];
+  /** The planned suffix's share before and after fitting it to the root. */
+  before: number;
+  after: number;
+  /** Keep the planned suffix when `roll` is below this. */
+  keep: number;
   roll: number;
 }
 

@@ -130,15 +130,16 @@ describe("fitted inflections (#658)", () => {
       morphology: { ...morphology, fittedInflections: { ...model, oddsBySyllable } } })).not.toThrow();
   });
 
-  it("offers a rime key for two-syllable roots and one for longer roots", () => {
-    const byLength = (syllableCount: number) => rootInflectionContexts(
+  it("offers rime and syllable keys for two-syllable roots and for longer roots", () => {
+    const byLength = (syllableCount: number, unit: string) => rootInflectionContexts(
       generateWord({ seed: 2, morphology: false, syllableCount }).lexical!.root, false,
-    ).filter(key => key.startsWith("rime "));
-    const [plain] = byLength(1);
-    expect(byLength(1)).toEqual([plain]);
-    for (const [length, mark] of [[2, "2"], [3, "3+"], [4, "3+"]] as const) {
-      const [rime, lengthRime] = byLength(length);
-      expect(lengthRime).toBe(rime.replace("rime ", `rime ${mark} `));
+    ).filter(key => key.startsWith(`${unit} `));
+    for (const unit of ["rime", "syllable"]) {
+      expect(byLength(1, unit)).toHaveLength(1);
+      for (const [length, mark] of [[2, "2"], [3, "3+"], [4, "3+"]] as const) {
+        const [pooled, split] = byLength(length, unit);
+        expect(split).toBe(pooled.replace(`${unit} `, `${unit} ${mark} `));
+      }
     }
   });
 

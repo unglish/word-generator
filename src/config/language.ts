@@ -5,6 +5,7 @@ import { MAX_FORCED_SYLLABLE_COUNT } from "../core/length-semantics.js";
 import type { MorphologyTemplate, Phoneme } from "../types.js";
 import { validateFittedStressTable } from "../core/fitted-stress.js";
 import { validateInflections, type FittedInflections } from "../core/morphology/inflections.js";
+import { validateFittedSuffixes, type FittedSuffixes } from "../core/morphology/suffix-choice.js";
 import type { FittedStressTable } from "../core/fitted-stress-data.js";
 
 export type { SonorityHierarchy } from "../utils/sonority.js";
@@ -365,7 +366,10 @@ export interface MorphologyConfig {
   enabled: boolean;
   prefixes: Affix[];
   suffixes: Affix[];
+  /** Choose only between -ed or -ing and -s by the root's ending. */
   fittedInflections?: FittedInflections;
+  /** Choose among all suffixes by the root's length and ending. Replaces `fittedInflections`. */
+  fittedSuffixes?: FittedSuffixes;
   boundaryPolicy?: {
     enablePrefixRootFallback?: boolean;
     enableRootSuffixFallback?: boolean;
@@ -1170,6 +1174,11 @@ function validateMorphology(morphology: MorphologyConfig, phonemeSounds: Readonl
     const hasSuffix = suffixes.some((a) => a.frequency > 0);
     const inflections = optionalSetting(morphology, "fittedInflections");
     if (inflections !== undefined) validateInflections(inflections, suffixes);
+    const suffixModel = optionalSetting(morphology, "fittedSuffixes");
+    if (suffixModel !== undefined) {
+      if (inflections !== undefined) throw new Error("Set only one of morphology.fittedSuffixes and morphology.fittedInflections");
+      validateFittedSuffixes(suffixModel);
+    }
     validateTemplateWeights(templateWeights, "morphology.templateWeights", hasPrefix, hasSuffix);
     for (const [count, conditional] of Object.entries(templateWeights.byRootSyllables ?? {})) {
       if (!/^[1-9]\d*$/.test(count)) throw new Error("morphology.templateWeights.byRootSyllables requires positive integer keys");

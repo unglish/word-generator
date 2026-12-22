@@ -82,6 +82,7 @@
     "report:sound-sequences": "node --import tsx evaluation/corpus/sound-sequences-cli.ts",
     "fit:writer-tables": "node --import tsx evaluation/corpus/build-fitted-writer-data.ts",
     "fit:inflections": "node --import tsx evaluation/corpus/build-fitted-inflections.ts",
+    "fit:suffixes": "node --import tsx evaluation/corpus/build-fitted-suffixes.ts",
     "fit:stress-table": "node --import tsx evaluation/corpus/build-fitted-stress-data.ts",
     "smoke:package-engines": "node scripts/package-engine-smoke.mjs"
   },
