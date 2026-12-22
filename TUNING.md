@@ -543,6 +543,23 @@ The root shift is real: it shows on every stream. /s/ rises from 6.45% to 6.63% 
 
 Main's own maximum was already past the old limit of 3. The new limit is the `k = 3` value from the vowel-pair runs. Other limits are unchanged; all extrema of these runs are inside them.
 
+### Rare -ed and -ing endings (#658, 2026-12-21)
+
+`fullCmu.maxFinishedSyllableTV` 0.58 → 1.32, `fullCmu.maxFinishedMeanSyllableGap` 0.0159 → 0.0255 and `fullCmu.maxAbsoluteGapPct` 1.374 → 1.471. Roots ending like *music*, *native*, *artist*, *pyramid*, *student*, *album* and *station* now take -ed and -ing about as often as dictionary roots do, so 1.4% of words change, all from -ed or -ing to -s. Thirty 200,000-word streams (`npm run calibrate:phonemes -- --stage fullCmu --count 30`), and the same seeds with only the *ceiling* row of main daf59d22:
+
+| Metric, `fullCmu` | Main mean (max) | Branch mean (max) | Branch SD | New limit |
+|---|---:|---:|---:|---:|
+| Finished syllable TV (pp) | 0.26 (0.49) | 0.79 (1.00) | 0.10300 | 1.32 |
+| Finished mean syllable gap | 0.005 (0.010) | 0.014 (0.019) | 0.00219 | 0.0255 |
+| Worst absolute gap (pp) | 1.30 (1.34), /t/ or /s/ | 1.37 (1.41), /s/ | 0.02169 | 1.471 |
+| Total variation (pp) | 7.51 (7.59) | 7.45 (7.53) | 0.03939 | 8.12 |
+
+The length shift is real: every stream is past the old total-variation limit. After most of these roots -ed and -ing add a syllable and -s does not, so two-syllable words go from 46.2% to 46.7% (dictionary 46.0%) and four-syllable words from 9.9% to 9.7% (10.0%). It is accepted because each of these endings had taken -ed or -ing in 33% to 40% of suffixed words, against 0% to 8% in the dictionary. Those extra suffixes had hidden a shortage after one-syllable and *activate* roots. Restoring that shortage as well brings the suffix shares closer but moves finished lengths further away (1.15 against 0.85 on seed 42), so it is left alone.
+
+The /s/ gap widens because -s after /k/ and /t/ is /s/. The gate runs only seed 42, where the old gap and mean-length limits still held, but 16 of the 30 streams were past the old gap limit and 7 past the old mean-length limit.
+
+The new limits are the `k = 3` values. Other limits are unchanged; all extrema of these runs are inside them.
+
 ### Legacy threshold changes before the stage split
 
 2026-11-13: minRepresentation and maxAbsoluteGapPct loosened after forbidOpenCheckedFinal removed open-final /ɪ ɛ æ ʌ ʊ/ (issue #398); /ɪ/ under-rep and abs gap moved while TV/over-rep stayed within prior limits (5-seed recalibration).

@@ -215,27 +215,40 @@ describe("English fitted inflections (#658)", () => {
     expect(word.trace!.morphology!.realization!.suffix!.resolved.phonemes).toEqual(["z"]);
   });
 
-  it("limits the default change to weak /ɪŋ/ across a paired stream", () => {
+  it("gives each default ending the dictionary's own share of -ed and -ing", () => {
+    const model = morphology.fittedInflections!;
+    const weight = (name: string) => morphology.suffixes.find(suffix => suffix.written === name)!.frequency;
+    const targets = weight("ed") + weight("ing");
+    const prior = targets / (targets + weight("s"));
+    expect(Object.keys(model.counts).sort()).toEqual([...model.onlyContexts!].sort());
+    for (const [key, [verb, plural]] of Object.entries(model.counts)) {
+      expect([verb, plural], key).toEqual((fittedInflections.counts as Record<string, number[]>)[key]);
+      expect(targetProbability(model, prior, [key]), key).toBeCloseTo(verb / (verb + plural), 3);
+    }
+  });
+
+  it("changes only planned -ed and -ing after the listed endings across a paired stream", () => {
     const before = createSeededRng(69212153);
     const after = createSeededRng(69212153);
+    const listed = new Set(morphology.fittedInflections!.onlyContexts);
     const unexpected: number[] = [];
-    let planned = 0;
+    const changed = new Set<string>();
     for (let i = 0; i < 7000; i++) {
       const control = unconditioned.generateWord({ rand: before, trace: true });
       const word = generateWord({ rand: after, trace: true });
       const a = control.trace!, b = word.trace!;
       const choice = b.morphology!.inflection;
-      const weakIng = weakIngHost(a);
       const suffix = a.morphology!.suffix;
+      const ending = choice?.contexts.find(key => listed.has(key));
       if (a.random!.key !== b.random!.key || a.morphology!.prefix !== b.morphology!.prefix ||
-        a.morphology!.template !== b.morphology!.template || (choice && !weakIng)) unexpected.push(i);
-      if (weakIng && (suffix === "ed" || suffix === "ing")) {
-        planned++;
-        if (b.morphology!.suffix !== "s" || choice?.fitted !== 0 || choice.switchProbability !== 1) unexpected.push(i);
+        a.morphology!.template !== b.morphology!.template || (choice && !ending)) unexpected.push(i);
+      if (ending && (suffix === "ed" || suffix === "ing") && choice!.roll < choice!.switchProbability) {
+        changed.add(ending);
+        if (b.morphology!.suffix !== "s") unexpected.push(i);
       } else if (word.written.clean !== control.written.clean) unexpected.push(i);
     }
     expect(unexpected).toEqual([]);
-    expect(planned).toBeGreaterThan(8);
+    expect(changed).toEqual(listed);
   });
 
   it("reduces -ed and -ing on weak endings while keeping the suffix mix and word streams stable", () => {

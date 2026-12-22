@@ -18,9 +18,9 @@
     "maxTotalVariationPct": 8.12,
     "maxOverRepresentation": 1.753,
     "minRepresentation": 0.403,
-    "maxAbsoluteGapPct": 1.374,
-    "maxFinishedSyllableTV": 0.58,
-    "maxFinishedMeanSyllableGap": 0.0159
+    "maxAbsoluteGapPct": 1.471,
+    "maxFinishedSyllableTV": 1.32,
+    "maxFinishedMeanSyllableGap": 0.0255
   },
   "legacyWeighted": {
     "roots": {

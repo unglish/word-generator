@@ -9,17 +9,33 @@ of speech.
 
 ## Default English
 
-When a multisyllabic root ends in unstressed /ɪŋ/, as in *ceiling*,
-default English always changes a planned -ed or -ing to -s. For example,
-seed 4161 gives *kemings* in place of *keminging*. Other suffixes keep
-their usual weights and host checks. The generator checks the root
-before attachment, so *sing* and *bring* can still form *singing* and
-*bringing*. Stressed final syllables are also unaffected.
+Some unstressed endings rarely or never take -ed or -ing in the dictionary.
+When a multisyllabic root has one of them, default English moves a planned
+-ed or -ing to -s often enough to match the dictionary's share.
 
-In the dictionary, 34 of 37 linked suffixed forms with this ending took
--s and three took other suffixes. None took -ed or -ing. The
-[English config](../src/config/english.ts) sets the odds multiplier for
-`rime U ɪ ŋ` to zero explicitly. The experimental table below still
+| Root ends like | -ed and -ing | -s | Chance of -ed or -ing among the three |
+| --- | ---: | ---: | ---: |
+| *ceiling* | 0 | 34 | 0 |
+| *native* | 0 | 34 | 0 |
+| *artist* | 0 | 69 | 0 |
+| *pyramid*, *orchid* | 0 | 21 | 0 |
+| *music* | 1 | 131 | 0.8% |
+| *student* | 12 | 174 | 6.5% |
+| *album* | 9 | 82 | 9.9% |
+| *station* | 50 | 467 | 9.7% |
+
+The rule reads only the sounds and stress of the root's last syllable. It has
+no part of speech: *blossom* and *album* share a row, which is why that row
+keeps some -ed and -ing. The generator checks the root before attachment, so
+*sing* and *bring* can still form *singing* and *bringing*. Stressed final
+syllables like *resist* are also unaffected. Other suffixes keep their usual
+weights and host checks. For example, seed 17861 gives *cabulations* in
+place of *cabulationing*.
+
+The [English config](../src/config/english.ts) copies these counts from the
+experimental table below. It sets the odds multiplier to zero where the
+dictionary has no -ed or -ing, and otherwise cancels the smoothing so the
+dictionary's share is used as it stands. The experimental table still
 [allows exceptions](#when-only-one-suffix-occurs) when fitting sparse counts.
 
 ## Try a pair
@@ -37,7 +53,7 @@ const candidate = createGenerator({
   ...englishConfig,
   morphology: { ...englishConfig.morphology, fittedInflections }
 })
-const options = { seed: 86, trace: true }
+const options = { seed: 55, trace: true }
 const before = generateWord(options)
 const after = candidate.generateWord(options)
 console.log(before.written.clean, after.written.clean)

@@ -9,12 +9,13 @@ const fittedInflections: FittedInflections = {
   counts: { "final U v": [1, 128], "final U d": [1, 32] }, oddsByFinal: {},
 };
 const morphology = englishConfig.morphology!;
+const unconditioned = createGenerator({ ...englishConfig, morphology: { ...morphology, fittedInflections: undefined } });
 const prototype = createGenerator({ ...englishConfig, morphology: { ...morphology, fittedInflections } });
 
 describe("fitted inflections (#658)", () => {
   it("redirects a compatible planned suffix before allomorph selection with the same word key", () => {
     const options = { seed: 7265, trace: true };
-    const control = generateWord(options);
+    const control = unconditioned.generateWord(options);
     const [word] = expectSameWordsAndDraws(() => prototype.generateWord(options),
       () => prototype.generateWord({ seed: options.seed }), "custom inflection counts");
     expect(control.written.clean).toBe("ponived");
@@ -117,16 +118,30 @@ describe("fitted inflections (#658)", () => {
     }
   });
 
+  it("limits a table to a whole final syllable, which can carry a zero multiplier", () => {
+    const counts = { "rime U ə n": [40, 40], "syllable U ʃ ə n": [4, 40] };
+    const model = { ...fittedInflections, counts, onlyContexts: ["syllable U ʃ ə n"] };
+    const station = ["rime U ə n", "syllable U ʃ ə n"];
+    expect(targetProbability(model, 0.4, ["rime U ə n", "syllable U t ə n"])).toBe(0.4);
+    expect(targetProbability(model, 0.4, station)).toBeLessThan(0.4);
+    const oddsBySyllable = { "syllable U ʃ ə n": 0 };
+    expect(targetProbability({ ...model, oddsBySyllable }, 0.4, station)).toBe(0);
+    expect(() => createGenerator({ ...englishConfig,
+      morphology: { ...morphology, fittedInflections: { ...model, oddsBySyllable } } })).not.toThrow();
+  });
+
   it("uses broad rows for smoothing only within the configured rimes", () => {
     const counts = { "length 2": [32, 0], "rime U ɪ ŋ": [0, 32] };
-    const model = { ...fittedInflections, counts, onlyRimes: ["rime U ɪ ŋ"] };
+    const model = { ...fittedInflections, counts, onlyContexts: ["rime U ɪ ŋ"] };
     expect(targetProbability(model, 0.5, ["length 2", "rime U ə n"])).toBe(0.5);
     expect(targetProbability(model, 0.5, ["length 2", "rime U ɪ ŋ"])).toBe(0.375);
   });
 
   it("keeps the target probability at zero across the entire roll interval", () => {
-    const { word } = findExample(candidate => candidate.trace!.morphology!.inflection?.planned === "ing",
-      { property: "a planned -ing participating in the English fit", limit: 5000 });
+    const { word } = findExample(candidate => {
+      const choice = candidate.trace!.morphology!.inflection;
+      return choice?.planned === "ing" && choice.contexts.includes("rime U ɪ ŋ");
+    }, { property: "a planned -ing after unstressed /ɪŋ/", limit: 5000 });
     const root = word.lexical!.root;
     const model = morphology.fittedInflections!;
     for (const name of ["ing", "ed", "s"]) {
@@ -146,14 +161,14 @@ describe("fitted inflections (#658)", () => {
     expect(() => build({ targets: ["missing"] })).toThrow(/inflection/);
     expect(() => build({ targets: ["ity"] })).toThrow(/stress-neutral/);
     expect(() => build({ counts: { bad: [-1, 3] } })).toThrow(/counts/);
-    expect(() => build({ onlyRimes: [] })).toThrow(/onlyRimes/);
-    expect(() => build({ onlyRimes: ["final U v"] })).toThrow(/onlyRimes/);
-    expect(() => build({ onlyRimes: ["rime U ɪ ŋ"] })).toThrow(/onlyRimes/);
+    expect(() => build({ onlyContexts: [] })).toThrow(/onlyContexts/);
+    expect(() => build({ onlyContexts: ["final U v"] })).toThrow(/onlyContexts/);
+    expect(() => build({ onlyContexts: ["rime U ɪ ŋ"] })).toThrow(/onlyContexts/);
     expect(() => build({ oddsByRime: { "final U l": 2 } })).toThrow(/fittedInflections/);
     expect(() => build({ oddsByRime: { "rime U ə l": Infinity } })).toThrow(/fittedInflections/);
     const counts = { "rime U ə l": [0, 8] };
     expect(() => build({ counts, oddsByRime: { "rime U ə l": 0 } })).toThrow(/fittedInflections/);
-    expect(() => build({ counts, onlyRimes: ["rime U ə l"], oddsByRime: { "rime U ə l": -1 } })).toThrow(/fittedInflections/);
+    expect(() => build({ counts, onlyContexts: ["rime U ə l"], oddsByRime: { "rime U ə l": -1 } })).toThrow(/fittedInflections/);
     expect(() => build({ oddsBySyllable: { "rime U ə n": 2 } })).toThrow(/fittedInflections/);
     expect(() => build({ oddsBySyllable: { "syllable U ʃ ə n": 0 } })).toThrow(/fittedInflections/);
     expect(() => build({ oddsByFinal: { "final U s": 0 } })).toThrow(/fittedInflections/);

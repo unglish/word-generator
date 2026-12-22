@@ -2,8 +2,9 @@
 
 Set `morphology.fittedInflections` to choose among compatible suffixes
 using the last syllable of the lexical root. The setting is optional.
-Default English uses a single row to redirect -ed and -ing to -s after
-the unstressed /ɪŋ/ of *ceiling*.
+Default English uses nine rows to redirect -ed and -ing to -s after
+[endings that rarely take them](english-inflections.md#default-english),
+such as *music* and *station*.
 Set `fittedInflections: undefined` when copying `englishConfig.morphology`
 to keep the original suffix plan after host checks. A custom table replaces
 the English table.
@@ -11,7 +12,7 @@ the English table.
 ## Try a custom table
 
 This example uses illustrative counts for multisyllabic roots ending in
-unstressed /v/. The two numbers in each counts row are observations of
+unstressed /l/. The two numbers in each counts row are observations of
 the target group and the alternative, in that order. The example gives
 -ed and -ing together one observation and -s 128 observations.
 
@@ -26,14 +27,14 @@ const candidate = createGenerator({
       targets: ["ed", "ing"],
       alternative: "s",
       separateStress: true,
-      counts: { "final U v": [1, 128] },
+      counts: { "final U l": [1, 128] },
       oddsByFinal: {},
     },
   },
 });
-const options = { seed: 86, trace: true };
+const options = { seed: 312, trace: true };
 const word = candidate.generateWord(options);
-console.log(generateWord(options).written.clean, word.written.clean); // eccatived eccatives
+console.log(generateWord(options).written.clean, word.written.clean); // lumbled lumbles
 console.log(word.trace?.morphology?.inflection);
 ```
 
@@ -49,14 +50,15 @@ ending in primary-stressed /t eɪ t/, the context keys in order are
 Use the sounds from the configured phonemes. Missing rows leave the
 previous estimate unchanged.
 
-Use `onlyRimes` to restrict a table to a nonempty list of rime keys
-present in its counts. Broader rows still smooth the estimate for matching
+Use `onlyContexts` to restrict a table to a nonempty list of `rime` and
+`syllable` keys present in its counts. Broader rows still smooth the estimate for matching
 roots. Other roots keep their suffix and have no inflection trace.
 Omit the list to let any context contribute.
 
-For a key listed in `onlyRimes`, setting its `oddsByRime` multiplier to
-zero forces the alternative for all participating suffixes. This takes
-precedence over smoothing and any syllable multiplier. The trace reports
+For a key listed in `onlyContexts`, setting its `oddsByRime` or
+`oddsBySyllable` multiplier to zero forces the alternative for all
+participating suffixes. This takes precedence over smoothing, and a zero
+rime takes precedence over any syllable multiplier. The trace reports
 `fitted: 0` and a switch probability of one for a planned target or zero
 for the alternative. A zero observation count alone still allows exceptions.
 
