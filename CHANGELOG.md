@@ -138,6 +138,10 @@
   word.
 - Config validation catches missing rule entries and non-string sounds in
   root vowel replacements before generation.
+- A vowel repair now picks a vowel that English has before the whole consonant
+  cluster after it. *transtict* + `-ive` gives *transtictive*, not *transteactive*.
+  A vowel outside the fitted tables, such as a custom one or /ɜ/, now appears
+  only when a repair has no other choice.
 - A sticky affix spelling pattern now runs once per rewrite. The morphology
   trace records an alternation only when spelling or sound changes.
 - English generates fewer medial /ŋk/ clusters followed by /s/ (#618).

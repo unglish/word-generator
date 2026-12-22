@@ -4,9 +4,9 @@ import type { Phoneme, Syllable, WordGenerationContext } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
 import { assertRootRimeCompatibility, buildRootRimePolicy, isNucleusCodaPairAllowed, isNucleusCompatibleWithCoda } from "./rime-compatibility.js";
-import { repairRootNuclei, repairStressedNuclei } from "./nucleus-repair.js";
+import { repairRootNuclei, repairStressedNuclei, rimeKey } from "./nucleus-repair.js";
 import { createNucleusSampler } from "./engines/fitted-common.js";
-import { loadFittedEngineTables } from "./engines/fitted-data.js";
+import { attestedRimes, loadFittedEngineTables } from "./engines/fitted-data.js";
 import { rootPhonologyFromLanguage } from "./engines/language-adapters.js";
 
 const phone = (sound: string): Phoneme => englishConfig.phonemes.find(p => p.sound === sound)!;
@@ -89,6 +89,40 @@ describe("lexical-root nucleus/coda compatibility", () => {
     expect(repair.nucleusReplacement).toMatchObject({ domain: "lexical-root", weighting: "nucleus-only" });
     expect(repair.nucleusReplacement!.positivePairExclusions).toBeGreaterThan(0);
     expect(() => assertRootRimeCompatibility(word.lexical!.root, buildRootRimePolicy(config.codaConstraints))).not.toThrow();
+  });
+
+  it("repairs a vowel to one the dictionary has before the whole coda (#539)", () => {
+    const { stress: pronunciationStress } = englishConfig.pronunciation;
+    // Banning a common stressed vowel makes the repair frequent enough to check.
+    const generator = createGenerator({
+      ...englishConfig,
+      pronunciation: { ...englishConfig.pronunciation, stress: { ...pronunciationStress, nucleus: {
+        ...pronunciationStress.nucleus,
+        stressedNucleusBan: [...(pronunciationStress.nucleus.stressedNucleusBan ?? []), "ɪ"],
+      } } },
+    });
+    const known = attestedRimes(loadFittedEngineTables());
+    const repaired = Array.from({ length: 2_000 }, (_, seed) => generator.generateWord({ seed, morphology: false, trace: true }))
+      .flatMap(word => word.trace!.repairs.filter(r => r.rule === "repairStressedNuclei"))
+      .map(r => [r.after, ...r.nucleusReplacement!.coda].join(" "));
+    expect(repaired.length).toBeGreaterThan(100);
+    expect(repaired.filter(rime => !known.has(rime))).toEqual([]);
+  });
+
+  it("falls back to every legal vowel when none is attested before the coda (#539)", () => {
+    const vowels = [goose, phone("ɑ"), rhotic];
+    const kt = [phone("k"), phone("t")];
+    const repaired = (attested: string[]) => {
+      const context = repairContext([shape([schwa], kt)]);
+      repairStressedNuclei(context, { ...repairPolicy(vowels), attestedRimes: new Set(attested) });
+      return { vowel: context.word.syllables[0].nucleus[0].sound, record: context.trace!.repairs[0].nucleusReplacement };
+    };
+    const matched = repaired([rimeKey("ɑ", kt)]);
+    expect(matched.vowel).toBe("ɑ");
+    expect(matched.record).toMatchObject({ eligibleCandidateEntries: 1, unattestedRimeExclusions: 2 });
+    const unmatched = repaired([rimeKey("ɑ", [phone("k")])]);
+    expect(unmatched.record).toMatchObject({ eligibleCandidateEntries: 3 });
+    expect(unmatched.record).not.toHaveProperty("unattestedRimeExclusions");
   });
 
   it("replays copied-back final root stress repair with a prefix offset", () => {

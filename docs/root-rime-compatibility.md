@@ -49,6 +49,11 @@ and explicit word-edge eligibility. Edge repair keeps its per-segment trigger,
 nucleus-times-position weights, and legacy positional fallback.
 
 Both pools exclude alternatives incompatible with any retained coda segment.
+Of the vowels left, both repairs keep those whose whole rime with the retained
+coda occurs in the fitted rime tables, so a repair cannot put a long vowel before
+/kt/ (#539). If the tables hold none of them, every legal vowel stays eligible.
+The tables have no rime for a custom vowel or for /ɜ/, English's second symbol
+for "ur", so a repair picks one only when no fitted vowel is legal.
 Individual weights must be finite and positive. An invoked repair with an empty
 eligible pool or overflowing total weight throws before selection RNG. Untouched
 nuclei do not trigger that check. Pool order and the single selection draw,
@@ -73,6 +78,7 @@ hand-built repair inputs.
 Changed root nucleus repairs include a detached `nucleusReplacement` record:
 root-relative coordinates, retained coda, word-edge flags used for selection,
 weighting policy, eligible entry count, positive pair exclusions, and total weight.
+`unattestedRimeExclusions` counts the legal vowels skipped for their whole rime.
 For `repairFinalStressedNuclei`, coordinates are root-relative while edge flags
 refer to the assembled word, matching existing selection behavior. Its stage
 snapshot uses assembled coordinates; add `lexical.rootSyllableStart` to locate the

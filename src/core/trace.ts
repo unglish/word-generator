@@ -65,6 +65,8 @@ export interface NucleusReplacementTrace {
   weighting: "nucleus-only" | "nucleus-times-word-position" | "configured-boundary";
   eligibleCandidateEntries: number;
   positivePairExclusions: number;
+  /** Legal vowels skipped because the dictionary never has them before the whole retained coda. */
+  unattestedRimeExclusions?: number;
   totalWeight: number;
 }
 

@@ -511,10 +511,14 @@ describe("validateConfig", () => {
 
   it("uses the migrated custom spelling for a sound outside the fitted table", () => {
     const forms = { "ɜ": "ir" };
+    // English never draws this sound, so leave stress repair no other vowel to pick.
+    const { stress } = englishConfig.pronunciation;
+    const stressedNucleusBan = [...englishConfig.phonemeMaps.nucleus.keys()].filter(sound => sound !== "ɜ");
+    const pronunciation = { ...englishConfig.pronunciation, stress: { ...stress, nucleus: { ...stress.nucleus, stressedNucleusBan } } };
     for (const fallbackSpellings of [forms, Object.create(forms), viaGet(forms, "ɜ"), rejectUnknownReads(forms)]) {
-      const generator = createGenerator({ ...englishConfig, fallbackSpellings });
-      const word = generator.generateWord({ seed: 1480, trace: true });
-      expect(word.written.clean).toBe("untouchirnal");
+      const generator = createGenerator({ ...englishConfig, pronunciation, fallbackSpellings });
+      const word = generator.generateWord({ seed: 3, syllableCount: 1, morphology: false, trace: true });
+      expect(word.written.clean).toContain("ir");
       expect(word.trace!.graphemeSelections).toContainEqual(expect.objectContaining({ phoneme: "ɜ", emitted: "ir" }));
     }
   });

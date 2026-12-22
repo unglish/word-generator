@@ -10,7 +10,7 @@ import {
 import { optionalSetting } from "../../config/optional-setting.js";
 import { buildClusterHardBans, type RootPhonotactics } from "../phonotactic-tables.js";
 import { buildRootPhonology, type RootPhonology } from "../root-engine.js";
-import { loadFittedEngineTables } from "./fitted-data.js";
+import { attestedRimes, loadFittedEngineTables } from "./fitted-data.js";
 import type { JointRimeOnsetConfig } from "./joint-rime-onset.js";
 
 function rootPhonotacticsFromLanguage(config: LanguageConfig): RootPhonotactics {
@@ -27,6 +27,7 @@ function rootPhonotacticsFromLanguage(config: LanguageConfig): RootPhonotactics 
     clusterConstraint: config.clusterConstraint,
     forbidOpenCheckedFinal: config.forbidOpenCheckedFinal,
     clusterBans: buildClusterHardBans(config),
+    attestedRimes: attestedRimes(loadFittedEngineTables()),
   };
 }
 
