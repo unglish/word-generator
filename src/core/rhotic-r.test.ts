@@ -117,10 +117,11 @@ describe("rhotic vowel + /r/ (#410)", () => {
   });
 
   it("removes root-internal /ɚ r/ while keeping /ɚ/ at its rate", () => {
+    // Four syllables give the pair more places to occur: about 1 word in 1,000 without the rule.
     const count = 10_000;
     const sample = (config: LanguageConfig): Word[] => {
       const generator = createGenerator(config), rand = createSeededRng(410);
-      return Array.from({ length: count }, () => generator.generateWord({ rand }));
+      return Array.from({ length: count }, () => generator.generateWord({ rand, syllableCount: 4 }));
     };
     const shares = (words: Word[]) => {
       let phones = 0, rhotics = 0, rs = 0, hits = 0;

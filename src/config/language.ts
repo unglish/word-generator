@@ -111,10 +111,24 @@ export interface GenerationWeights {
   boundaryPolicy: { equalSonorityDrop: number; risingCodaDrop: number };
 }
 
+/**
+ * Root counts by syllable count, then by the consonants between the first and
+ * last vowels, then by which vowels directly follow another. A pair is named by
+ * its second vowel's syllable index: `"1,3"` in a four-syllable root, `""` for none.
+ */
+export type RootVowelPairs = Readonly<Record<number, Readonly<Record<number, Readonly<Record<string, number>>>>>>;
+
 export interface HiatusPolicy {
+  /**
+   * How often the shape planner refuses to leave a boundary without a consonant.
+   * With `vowelPairs`, this covers only the boundaries that table did not choose.
+   */
   planGuardProbability: number;
   postVowelGlideMultiplier: number;
+  /** Onsets inserted between two vowels that no `vowelPairs` draw put together. */
   fallbackBridgeOnsets: [string, number][];
+  /** Plan two vowels in a row at these rates. Without it, only the guard and the bridge apply. */
+  vowelPairs?: RootVowelPairs;
 }
 
 export interface RootRepetitionPolicy {
@@ -795,6 +809,26 @@ function rejectRemovedConfigKeys(config: LanguageConfig): void {
   }
 }
 
+function validateVowelPairs(table: RootVowelPairs | undefined, label: string): void {
+  for (const [syllables, byMedial] of Object.entries(table ?? {})) {
+    for (const [medial, patterns] of Object.entries(byMedial)) {
+      const loc = `${label}.${syllables}.${medial}`;
+      if (!/^[1-9]\d*$/.test(syllables) || Number(syllables) < 2 || !/^(0|[1-9]\d*)$/.test(medial)) {
+        throw new Error(`${loc} must describe a polysyllabic root and its medial consonants`);
+      }
+      for (const [pattern, count] of Object.entries(patterns)) {
+        const pairs = pattern ? pattern.split(",").map(Number) : [];
+        const ordered = pairs.every((pair, i) => Number.isInteger(pair) && pair > (pairs[i - 1] ?? 0) && pair < Number(syllables));
+        const separated = Number(syllables) - 1 - pairs.length;
+        if (!ordered || separated > Number(medial) || (separated === 0 && Number(medial) > 0)) {
+          throw new Error(`${loc} has impossible pairs "${pattern}"`);
+        }
+        assertPositiveFinite(count, `${loc} count for "${pattern}"`);
+      }
+    }
+  }
+}
+
 export function validateConfig(config: LanguageConfig): void {
   rejectRemovedModeKeys(config);
   rejectRemovedConfigKeys(config);
@@ -990,6 +1024,7 @@ export function validateConfig(config: LanguageConfig): void {
     assertProbability(config.hiatusPolicy.planGuardProbability, "hiatusPolicy.planGuardProbability");
     assertNonNegativeFinite(config.hiatusPolicy.postVowelGlideMultiplier, "hiatusPolicy.postVowelGlideMultiplier");
     validateBridgeOnsets(config.hiatusPolicy.fallbackBridgeOnsets, "hiatusPolicy.fallbackBridgeOnsets");
+    validateVowelPairs(config.hiatusPolicy.vowelPairs, "hiatusPolicy.vowelPairs");
   }
   validateRootRepetition(config);
   validateMedialJoins(config);

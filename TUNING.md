@@ -524,6 +524,25 @@ The root cost is two vowels. /i:/ rises from 3.47% to 3.70% of root sounds again
 
 The new limits are the `k = 3` values from the band-off runs. Main's own finished-syllable mean gap peaked at 0.00813 against its 0.0086 limit. Other limits are unchanged; all extrema of the band-off runs are inside them.
 
+### Two vowels in a row inside roots (#685, 2026-12-21)
+
+`roots.maxTotalVariationPct` 3.00 → 3.41. Roots of two or more syllables now have two vowels in a row about as often as audited roots do, so 29% of words change. Thirty 200,000-word streams per stage (`npm run calibrate:phonemes -- --stage roots --count 30` and `--stage fullCmu --count 30`, with `--generator-root` for main 07e734f5):
+
+| Stage | Metric | Main mean (max) | Vowel pairs mean (max) | Vowel pairs SD |
+|---|---|---:|---:|---:|
+| roots | Total variation (pp) | 2.911 (3.010) | 3.202 (3.280) | 0.04061 |
+| roots | Worst absolute gap (pp) | 0.515 (0.547), /ɜ/ on every stream | 0.566 (0.595), /i:/ or /s/ | 0.01429 |
+| roots | Worst over-representation (×) | 1.274 | 1.284 | 0.01304 |
+| roots | Worst under-representation (×) | 0.522 | 0.557 | 0.00760 |
+| fullCmu | Total variation (pp) | 7.763 (7.860) | 7.542 (7.605) | 0.03271 |
+| fullCmu | Worst absolute gap (pp) | 1.237 (1.272) | 1.302 (1.333) | 0.01809 |
+| fullCmu | Worst under-representation (×) | 0.497 | 0.531 | 0.00728 |
+| fullCmu | Finished syllable TV (pp) | 0.259 | 0.259 | 0.10441 |
+
+The root shift is real: it shows on every stream. /s/ rises from 6.45% to 6.63% of root sounds and /i:/ from 3.43% to 3.55%, against 6.08% and 3.05% in the reference. Schwa falls from 8.52% to 8.31% against 8.93%. /ɜ/ and /j/ move closer. The reference counts each root once per dictionary word built on it. Counting each audited root once instead, /i:/ belongs at 3.52% and schwa at 8.40%, and total variation by root length goes from 1.4, 5.0, 2.8 and 4.9 at one, two, three and four or more syllables to 1.4, 5.1, 2.3 and 3.3. Two-syllable roots carry the /s/ excess, in onsets between vowels. At the generator's own mix of lengths that same comparison is slightly worse, 2.68 to 2.81, because the errors of short and long roots used to cancel. Finished words move closer on total variation and under-representation.
+
+Main's own maximum was already past the old limit of 3. The new limit is the `k = 3` value from the vowel-pair runs. Other limits are unchanged; all extrema of these runs are inside them.
+
 ### Legacy threshold changes before the stage split
 
 2026-11-13: minRepresentation and maxAbsoluteGapPct loosened after forbidOpenCheckedFinal removed open-final /ɪ ɛ æ ʌ ʊ/ (issue #398); /ɪ/ under-rep and abs gap moved while TV/over-rep stayed within prior limits (5-seed recalibration).

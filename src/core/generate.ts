@@ -60,6 +60,7 @@ import type { RootBuildInput, RootEngine, RootPhonology, RootTargets } from "./r
 import {
   sampleRootFinalCodaLength,
   sampleRootInitialOnsetLength,
+  sampleVowelPairs,
   type RootEdgePolicy,
 } from "./shape-planner.js";
 import { createRootEngineFromLanguage } from "./engines/registry.js";
@@ -128,6 +129,7 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
       rootInitial: optionalSetting(config.generationWeights.onsetLength, "rootInitial"),
       rootFinal: optionalSetting(config.generationWeights.codaLength, "rootFinal"),
       planGuardProbability: config.hiatusPolicy?.planGuardProbability,
+      vowelPairs: config.hiatusPolicy?.vowelPairs,
     },
   };
 }
@@ -394,7 +396,7 @@ function generateOneWordFromKey(
     sampledSyllableCount,
     constraintsRand,
   );
-  const edges = {
+  const edgeLengths = {
     finalCodaLength,
     initialOnsetLength: sampleRootInitialOnsetLength(
       rt.rootEdgePolicy,
@@ -403,6 +405,10 @@ function generateOneWordFromKey(
       finalCodaLength,
       constraintsRand,
     ),
+  };
+  const edges = {
+    ...edgeLengths,
+    vowelPairs: sampleVowelPairs(rt.rootEdgePolicy, targetPhonemeCountRoot, sampledSyllableCount, edgeLengths, constraintsRand),
   };
   const rejectionTrace = enableTrace ? new RejectionTraceCollector(ROOT_ATTEMPT_CRITERIA) : undefined;
   const rootTargets: RootTargets = { syllables: sampledSyllableCount, phonemes: targetPhonemeCountRoot, edges };

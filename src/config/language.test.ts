@@ -514,7 +514,7 @@ describe("validateConfig", () => {
     for (const fallbackSpellings of [forms, Object.create(forms), viaGet(forms, "ɜ"), rejectUnknownReads(forms)]) {
       const generator = createGenerator({ ...englishConfig, fallbackSpellings });
       const word = generator.generateWord({ seed: 1480, trace: true });
-      expect(word.written.clean).toBe("untaceirnal");
+      expect(word.written.clean).toBe("untouchirnal");
       expect(word.trace!.graphemeSelections).toContainEqual(expect.objectContaining({ phoneme: "ɜ", emitted: "ir" }));
     }
   });
@@ -791,7 +791,7 @@ describe("validateConfig", () => {
     config.pronunciation.aspiration!.targets = [{ segment: "onset", sounds: ["tʃ"] }];
     config.pronunciation.aspiration!.rules = [{ id: "initial", when: { wordInitial: true }, probability: 100 }];
     const word = createGenerator(config).generateWord({ seed: 1, morphology: false, trace: true });
-    expect(word.pronunciation).toBe("ˈtɪˌkæk");
+    expect(word.pronunciation).toBe("ˈtɚˌteɪt");
     expect(word.trace!.structural).toContainEqual(expect.objectContaining({
       event: "aspirationDecision", syllableIndex: 0, targetPhoneme: null, applied: false,
     }));
@@ -843,6 +843,19 @@ describe("validateConfig", () => {
     expect(() => validateConfig(bad)).toThrow(
       "generationWeights.boundaryPolicy.risingCodaDrop is 101, must be in [0, 100]",
     );
+  });
+
+  it.each([
+    ["a one-syllable root", { 1: { 0: { "": 1 } } }, /vowelPairs\.1\.0 must describe a polysyllabic root/],
+    ["a pair outside the root", { 3: { 1: { "3": 1 } } }, /vowelPairs\.3\.1 has impossible pairs "3"/],
+    ["pairs out of order", { 4: { 1: { "2,1": 1 } } }, /impossible pairs "2,1"/],
+    ["more consonant boundaries than consonants", { 3: { 1: { "": 1 } } }, /impossible pairs ""/],
+    ["consonants with no boundary left for them", { 2: { 1: { "1": 1 } } }, /impossible pairs "1"/],
+    ["a count that is not positive", { 2: { 1: { "": 0 } } }, /vowelPairs\.2\.1 count for ""/],
+  ])("rejects a vowel pair table with %s", (_, vowelPairs, message) => {
+    expect(() => validateConfig({
+      ...englishConfig, hiatusPolicy: { ...englishConfig.hiatusPolicy!, vowelPairs },
+    })).toThrow(message);
   });
 
   it("should throw when hiatusPolicy bridge uses unknown phoneme", () => {

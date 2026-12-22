@@ -24,10 +24,20 @@ export function codaLengthIndex(length: number): 0 | 1 | 2 {
   return length === 0 ? 0 : length === 1 ? 1 : 2;
 }
 
-/** Level counts of one nucleus in one position, by whether a coda closes its syllable. */
+/** How a syllable ends: with a coda, before the next syllable's onset, or straight before its vowel. */
+export type SyllableClosure = "open" | "closed" | "beforeVowel";
+
+/** `nextOnsetLength` is undefined for a root's last syllable. */
+export function closureOf(codaLength: number, nextOnsetLength: number | undefined): SyllableClosure {
+  return codaLength > 0 ? "closed" : nextOnsetLength === 0 ? "beforeVowel" : "open";
+}
+
+/** Level counts of one nucleus in one position, by how its syllable ends. */
 export interface NucleusStressCounts {
   readonly open?: StressLevelCounts;
   readonly closed?: StressLevelCounts;
+  /** Without any in a position, a syllable there that ends before a vowel counts as `open`. */
+  readonly beforeVowel?: StressLevelCounts;
 }
 
 /** The counts fitted stress is drawn from. A config names its own. */

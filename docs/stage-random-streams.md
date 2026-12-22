@@ -66,7 +66,7 @@ seeds are) keep word keys distinct, not stage streams apart.
 
 | Stage | Index | Draws (today's code) |
 | --- | --- | --- |
-| `set_constraints` | 0 | root phoneme and syllable counts, root edge lengths |
+| `set_constraints` | 0 | root phoneme and syllable counts, root edge lengths, root vowel pairs |
 | `plan_morphology` | 0 | template, affixes and one shared roll for a planned [fitted inflection](fitted-inflections.md) when enabled |
 | `engine_word` | 0 | reserved for per-word engine draws, unused by `joint-rime-onset` |
 | `plan_shape` | attempt | per-syllable onset and coda lengths |

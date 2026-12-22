@@ -1,6 +1,5 @@
 """Independent constraints and negative cases for the Phase 2 stage builder."""
 
-from collections import Counter
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 import unittest
@@ -35,24 +34,17 @@ class StageReferenceTest(unittest.TestCase):
         )
         self.assertEqual(list(stage.nuclei_by_stress(["AH1"], projection)), [("primary", "isolated", "ʌ")])
 
-    def test_onset_fit_preserves_row_mass_and_audited_length_mix(self):
-        rows = {
-            4: {0: Counter({0: 10, 1: 5})},
-            5: {0: Counter({0: 20, 1: 10})},
-            6: {0: Counter({0: 25, 1: 40})},
+    def test_vowel_pairs_name_the_second_vowel_and_count_medial_consonants(self):
+        cases = {
+            "K R IY0 EY1 T": (0, "1"),  # create
+            "R EY1 D IY0 OW2": (1, "2"),  # radio
+            "V AY1 AH0 L EY2 T": (1, "1"),  # violate
+            "IY0 AO1 R IY0 AH0": (1, "1,3"),
+            "HH AE1 M S T ER0": (3, ""),  # hamster
         }
-        fitted = stage.fit_initial_onsets(3, rows)
-        self.assertEqual(fitted[4], rows[4])  # Insufficient medial reserve uses legacy planning.
-        self.assertEqual(fitted[5], {0: {0: 30}})
-        self.assertAlmostEqual(fitted[6][0][0], 10, places=6)
-        self.assertAlmostEqual(fitted[6][0][1], 55, places=6)
-        self.assertAlmostEqual(sum(fitted[6][0].values()), 65, places=6)
-        self.assertEqual(rows[5][0], {0: 20, 1: 10})
-
-    def test_onset_fit_rejects_unsupported_marginal(self):
-        rows = {4: {0: Counter({0: 10})}, 5: {0: Counter({0: 20, 1: 5})}}
-        with self.assertRaisesRegex(ValueError, "No compatible support"):
-            stage.fit_initial_onsets(3, rows)
+        for tokens, expected in cases.items():
+            with self.subTest(tokens=tokens):
+                self.assertEqual(stage.vowel_pairs(tokens.split()), expected)
 
     def test_transition_provenance_and_count_digest(self):
         from hashlib import sha256

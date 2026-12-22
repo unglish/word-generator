@@ -30,6 +30,25 @@ function misreadPairs(config: LanguageConfig, table: FittedPairBigramTable): Mis
   return [...hard, ...soft];
 }
 
+const VOWEL_LETTERS = [..."aeiou"];
+/** How a spelling can start with vowel letters: `a`, or `au` for a longer one. */
+const VOWEL_STARTS = VOWEL_LETTERS.flatMap((first) => [first, ...VOWEL_LETTERS.map((second) => first + second)]);
+
+/**
+ * Spellings of two or more vowel letters, before each start of vowel letters
+ * that no fitted root writes after them. English turns to y or w there, as in
+ * *payout* and *flower*, where the chain alone would run on (`peeeecap`).
+ */
+function unseenVowelRuns(table: FittedPairBigramTable): MisreadPair[] {
+  return table.pairs.flatMap((pair, index) => {
+    const [letters, ...sounds] = pair.split(" ");
+    if (!/^[aeiou]{2,}$/.test(letters)) return [];
+    const next = table.follows[index].filter((_, i) => i % 2 === 0).map((follower) => table.pairs[follower].split(" ")[0]);
+    const before = VOWEL_STARTS.filter((start) => !next.some((group) => group.startsWith(start)));
+    return before.length ? [{ letters, sound: sounds.join(" "), before }] : [];
+  });
+}
+
 function fallbackForUnseenSounds(config: LanguageConfig, table: FittedPairBigramTable): Record<string, string> {
   const spelled = new Set(oneSoundPairs(table).map(([, sound]) => sound));
   const forms = optionalSetting(config, "fallbackSpellings");
@@ -49,7 +68,7 @@ export function fittedPairTrigramConfigFromLanguage(config: LanguageConfig): Fit
     table,
     fallback: fallbackForUnseenSounds(config, table),
     trigrams: loadFittedPairTrigramTable(table),
-    misread: misreadPairs(config, table),
+    misread: [...misreadPairs(config, table), ...unseenVowelRuns(table)],
     joins: createJoinOdds(loadFittedPairJoinTable(table)),
     oneLetterWords: config.writtenFormConstraints?.oneLetterWords
       ? new Map(config.writtenFormConstraints.oneLetterWords.map((rule) => [rule.phoneme, rule]))

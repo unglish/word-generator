@@ -407,29 +407,19 @@ describe("trace pipeline", () => {
     expect(found).toBe(true);
   });
 
-  it("keeps root-stage hiatus low in traced samples", () => {
-    let hiatus = 0;
-    let boundaries = 0;
-    for (let s = 0; s < 2000; s++) {
-      const w = generateWord({
-        seed: s,
-        trace: true,
-        morphology: true,
-      });
-      const stage = w.trace!.stages.find(
-        (st) => st.name === "generateSyllables",
-      );
-      expect(stage).toBeDefined();
-      const syls = stage!.after;
-      for (let i = 1; i < syls.length; i++) {
-        boundaries++;
-        if (syls[i - 1].coda.length === 0 && syls[i].onset.length === 0)
-          hiatus++;
+  it("leaves two root vowels in a row only where the shape plan put them", () => {
+    let pairs = 0;
+    for (let seed = 0; seed < 2000; seed++) {
+      const { trace } = generateWord({ seed, trace: true, morphology: true });
+      const plans = trace!.syllablePlans!;
+      const root = trace!.stages.find(stage => stage.name === "generateSyllables")!.after;
+      for (let i = 1; i < root.length; i++) {
+        if (root[i - 1].coda.length > 0 || root[i].onset.length > 0) continue;
+        pairs++;
+        expect([plans[i - 1].codaLength, plans[i].onsetLength], `seed ${seed}, syllable ${i}`).toEqual([0, 0]);
       }
     }
-    expect(boundaries).toBeGreaterThan(0);
-    const rate = hiatus / boundaries;
-    expect(rate).toBeLessThan(0.02);
+    expect(pairs).toBeGreaterThan(0);
   });
 
   it("structural array is always present (may be empty)", () => {

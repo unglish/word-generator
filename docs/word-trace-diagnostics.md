@@ -56,7 +56,9 @@ Use these fields to answer specific diagnostic questions:
     `vowelHiatusFallback.inserted`, `boundaryDrop.equalSonority`,
     `aspirationDecision.ruleId/probability/roll`,
     `aspirationDecision.evaluated/applied/targetPhoneme`.
-  - A root hiatus is bridged only with an onset the configured root repairs
+  - Two vowels in a row that `syllablePlans` asks for (no coda, then no onset)
+    stay open and record no hiatus event.
+  - Any other root hiatus is bridged only with an onset the configured root repairs
     keep. `vowelHiatusKept` marks a boundary where they would drop every
     bridge (default `/h/` after an open `/ʌ/` or `/ʊ/`), so the hiatus stays.
 - `repairs`

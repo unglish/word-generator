@@ -27,9 +27,9 @@ describe("short English words", () => {
   });
 
   it.each([
-    [20414, "ferry", "ˈfɛ.ri:"],
-    [1181, "any", "ˈɛ.ni:"],
-    [20859, "over", "ˈəʊ.vɚ"],
+    [26778, "ferry", "ˈfɛ.ri:"],
+    [54168, "any", "ˈɛ.ni:"],
+    [91270, "over", "ˈəʊ.vɚ"],
     [3005964, "into", "ˌɪnˈtʰu"],
   ] as const)("spells seed %i as %s with its dictionary reading", (seed, clean, pronunciation) => {
     // The common-words race checks the spelling and the reading, however the word was built:

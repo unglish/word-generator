@@ -8,7 +8,8 @@ phonemes, so that /h/ was pronounced but never spelled: `showing` came out as
 vowel no longer reduces to /ə/ before /ŋ/).
 
 This change concerns phonemic representation at prefix/root and root/suffix
-boundaries. The within-root hiatus policy is unchanged. Davidson & Erker's
+boundaries. Vowel pairs inside roots are planned separately; see
+[root vowel pairs](./cmu-root-reference.md#root-vowel-pairs). Davidson & Erker's
 [2014 acoustic study](https://blogs.bu.edu/danerker/files/2020/10/Davidson-Erker-2014_Case-against-hiatus-resolution_Language.pdf)
 distinguishes within-word vowel sequences from lexical glides and word-boundary
 realizations. That evidence supports avoiding universal consonant insertion;

@@ -174,6 +174,8 @@ function misreadGroups(word: Word): string[] {
   });
 }
 
+const isVowelRun = ({ letters }: MisreadPair): boolean => /^[aeiou]{2,}$/.test(letters);
+
 describe("pair trigram writer (#604 W4)", () => {
   it("is English's writer and the default for a config that names none", () => {
     expect(englishConfig.writer).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
@@ -435,13 +437,39 @@ describe("pair trigram writer (#604 W4)", () => {
     expect(kRules.filter((pair) => pair.letters === "ch")).toEqual([
       { letters: "ch", sound: "k", before: ["e", "i", "y"], atEnd: true },
     ]);
-    expect(misread.filter((pair) => pair.sound !== "k")).toEqual([
+    expect(misread.filter((pair) => pair.sound !== "k" && !isVowelRun(pair))).toEqual([
       { letters: "sc", sound: "s", before: ["a", "o", "u"] },
       { letters: "c", sound: "s", before: ["a", "o", "u"] },
       { letters: "gg", sound: "dʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
       { letters: "g", sound: "dʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
       { letters: "g", sound: "ʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
     ]);
+  });
+
+  it("keeps a spelling of several vowel letters off the vowel letters no fitted root writes after it (#685)", () => {
+    const table = loadFittedPairBigramTable();
+    const runs = fittedPairTrigramConfigFromLanguage(englishConfig).misread.filter(isVowelRun);
+    expect(runs.length).toBeGreaterThan(0);
+    for (const { letters, sound, before } of runs) {
+      const followers = table.follows[table.pairs.indexOf(`${letters} ${sound}`)]
+        .filter((_, i) => i % 2 === 0).map((pair) => table.pairs[pair]);
+      for (const start of before) {
+        expect(followers.filter((pair) => pair.startsWith(start)), `${letters} /${sound}/ before ${start}`).toEqual([]);
+      }
+    }
+    // sequoia writes oi before a. No root writes it before o, or before au.
+    const oi = runs.find((pair) => pair.letters === "oi" && pair.sound === "ɔɪ")!.before;
+    expect(oi).not.toContain("a");
+    expect(oi).toEqual(expect.arrayContaining(["o", "au"]));
+  });
+
+  it("matches a misread against the whole start of the next spelling, not its first letter alone", () => {
+    const roots = [["b b", "ou aʊ", "e ə+$"], ["b b", "ou aʊ", "ea ə+$"], ["b b", "ow aʊ", "ea ə+$"]];
+    const ruled = toyWriter(roots, {}, undefined, [{ letters: "ou", sound: "aʊ", before: ["ea"] }]);
+    const forms = new Set(Array.from({ length: 60 }, (_, seed) => spelled(ruled, root("b", "aʊ", "ə"), seed)));
+    expect(forms).toContain("b|ou|e");
+    expect(forms).toContain("b|ow|ea");
+    expect(forms).not.toContain("b|ou|ea");
   });
 
   it("blocks a pair marked with atEnd at the end of stressed, unstressed, and plain-keyed roots without stranding (#536)", () => {

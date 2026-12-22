@@ -120,6 +120,14 @@
   long words end the way dictionary words do. About a quarter of English seeds
   give a different word; one- and two-syllable roots do not change. Traces record
   the piece as a `rootEnding` structural event.
+- English roots can have two vowels in a row, as in *radio*, *create* and
+  *giant*, about as often as dictionary roots of the same length do (#685).
+  They almost never did. The second vowel depends on the first, and stress knows
+  which syllables end before a vowel. About three English seeds in ten give a
+  different word; one-syllable roots do not change. A spelling of several
+  vowel letters no longer comes before a vowel letter that never follows it in
+  the dictionary (`peeeecap`, `coiouted`). Custom configs set
+  `hiatusPolicy.vowelPairs`; without it they plan as before.
 - Config validation catches missing rule entries and non-string sounds in
   root vowel replacements before generation.
 - A sticky affix spelling pattern now runs once per rewrite. The morphology

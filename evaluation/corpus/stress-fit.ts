@@ -1,7 +1,7 @@
 /** Count the aligned corpus into the fitted stress table. */
 import {
-  codaLengthIndex, STRESS_LEVEL_LETTERS, STRESS_LEVELS,
-  type FittedStressLeftOut, type FittedStressTable, type NucleusStressCounts, type StressPosition,
+  codaLengthIndex, closureOf, STRESS_LEVEL_LETTERS, STRESS_LEVELS,
+  type FittedStressLeftOut, type FittedStressTable, type NucleusStressCounts, type StressPosition, type SyllableClosure,
 } from "../../src/core/fitted-stress-data.js";
 import type { AlignedRoot } from "./writer-alignment-corpus.js";
 import { isLeftOutOfFit, LEFT_OUT_RULE } from "./writer-fit.js";
@@ -65,7 +65,7 @@ export function fitStressTable(roots: Iterable<AlignedRoot>): StressTableCounts 
   const finalSingleOnsets = new Map<string, [number, number, number]>();
   const finalOnsetsByContext = new Map<string, Map<string, [number, number, number]>>();
   const finalSchwaCodas = new Map<string, Map<string, number>>();
-  const nuclei: Record<StressPosition, Map<string, Record<"open" | "closed", [number, number, number]>>> = {
+  const nuclei: Record<StressPosition, Map<string, Record<SyllableClosure, [number, number, number]>>> = {
     initial: new Map(), medial: new Map(), final: new Map(),
   };
   const leftOut = { [LEFT_OUT_RULE]: 0, [ONE_SYLLABLE_RULE]: 0, [NO_PRIMARY_RULE]: 0, [SEVERAL_PRIMARIES_RULE]: 0 };
@@ -92,9 +92,9 @@ export function fitStressTable(roots: Iterable<AlignedRoot>): StressTableCounts 
     syllables.forEach(({ level, nucleus, coda }, index) => {
       const byNucleus = nuclei[index === 0 ? "initial" : index === last ? "final" : "medial"];
       const key = nucleus.join(" ");
-      const counts = byNucleus.get(key) ?? { open: [0, 0, 0], closed: [0, 0, 0] };
+      const counts = byNucleus.get(key) ?? { open: [0, 0, 0], closed: [0, 0, 0], beforeVowel: [0, 0, 0] };
       byNucleus.set(key, counts);
-      counts[coda.length ? "closed" : "open"][level]++;
+      counts[closureOf(coda.length, syllables[index + 1]?.onset.length)][level]++;
     });
   }
   /** Most frequent first, ties by pattern: `P`, `S`, `U` are already in level order. */
@@ -102,8 +102,8 @@ export function fitStressTable(roots: Iterable<AlignedRoot>): StressTableCounts 
     Object.fromEntries([...counted].sort(([a, x], [b, y]) => y - x || compare(a, b)));
   const seen = (counts: readonly number[]) => counts.some(count => count > 0);
   const byNucleus = (position: StressPosition): Record<string, NucleusStressCounts> =>
-    Object.fromEntries([...nuclei[position]].sort(([a], [b]) => compare(a, b)).map(([nucleus, { open, closed }]) =>
-      [nucleus, { ...(seen(open) && { open }), ...(seen(closed) && { closed }) }]));
+    Object.fromEntries([...nuclei[position]].sort(([a], [b]) => compare(a, b)).map(([nucleus, { open, closed, beforeVowel }]) =>
+      [nucleus, { ...(seen(open) && { open }), ...(seen(closed) && { closed }), ...(seen(beforeVowel) && { beforeVowel }) }]));
   return {
     patterns: Object.fromEntries([...patterns].sort(([a], [b]) => a - b).map(([count, counted]) => [count, ranked(counted)])),
     nuclei: { initial: byNucleus("initial"), medial: byNucleus("medial"), final: byNucleus("final") },

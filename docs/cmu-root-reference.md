@@ -528,17 +528,29 @@ The polysyllabic lexicon onset profile counts the consonant phones before the
 first vowel of each audited root. It conditions onset length on root syllable
 count, root phoneme count, and the sampled final coda length. This preserves the
 observed relationship between the opening cluster and the available consonant
-budget. With the hiatus guard enabled, the profiled planner reserves a
-consonant per internal syllable boundary and protects those slots during
-budget adjustment. Conditioning on the reserve alone would overproduce vowel starts.
-The builder fits the conditional onset weights to the audited onset proportions
-for each syllable count, preserving the mass of each phoneme and coda budget.
-Insufficient budgets keep the legacy planner, whose onsetless outcomes contribute
-to the fit. The raw counts are recorded in `roots.initialOnsetLengths`.
+budget. The weights are the audited counts themselves. The counts pooled over
+phoneme and coda budgets are recorded in `roots.initialOnsetLengths`.
 
 In the audited rows, 16.2% of two-syllable roots and 11.2% of three-syllable roots
 start with two consonant phones. The previous planner produced 9.8% and 5.3%,
 respectively, in the 20,000-word sample on #461.
+
+### Root vowel pairs
+
+About one audited root in six with three syllables has two vowels in a row
+(*radio*, *violate*), and one in three with four or more
+([#685](https://github.com/unglish/word-generator/issues/685)). `vowelPairs` in
+the runtime reference counts them by the root's syllable count and by the number
+of consonants between its first and last vowels. A key names the pairs by the
+index of the second vowel: `"2"` for *radio*, `"1,3"` for pairs at the second
+and fourth vowels, `""` for none.
+
+Once the root's length and both edges are drawn, those medial consonants are
+fixed. `sampleVowelPairs` then draws the pairs from the matching row as the last
+draw of `set_constraints`, and the shape planner keeps those boundaries empty.
+Every other boundary keeps at least one consonant, and `repairVowelHiatus`
+bridges any gap the plan did not ask for. A config without
+`hiatusPolicy.vowelPairs` reserves a consonant at every boundary, as before.
 
 ### Fit and gates
 
