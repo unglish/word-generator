@@ -296,16 +296,37 @@ export const englishConfig: LanguageConfig = {
 
   morphology: {
     enabled: true,
-    // After the unstressed rime in "ceiling", always redirect -ed and -ing
-    // to -s. Monosyllables like "sing" have a separate rime key.
+    // Dictionary roots with these unstressed endings rarely or never take -ed
+    // or -ing, so redirect them to -s. Stressed endings (resist) and
+    // monosyllables (sing) have separate keys. Counts come from
+    // evaluation/corpus/english-inflections-v1.json.
     fittedInflections: {
       targets: ["ed", "ing"],
       alternative: "s",
-      onlyRimes: ["rime U ɪ ŋ"],
+      onlyContexts: [
+        "rime U ɪ ŋ", "rime U ɪ k", "rime U ɪ v", "rime U ɪ s t", "rime U ɪ d", "rime U ə d",
+        "rime U ə n t", "rime U ə m", "syllable U ʃ ə n",
+      ],
       skipIfIncomplete: true,
-      counts: { "rime U ɪ ŋ": [0, 34] },
+      counts: {
+        "rime U ɪ ŋ": [0, 34], // ceiling
+        "rime U ɪ k": [1, 131], // music, panic
+        "rime U ɪ v": [0, 34], // native
+        "rime U ɪ s t": [0, 69], // artist
+        "rime U ɪ d": [0, 4], // pyramid
+        "rime U ə d": [0, 17], // orchid
+        "rime U ə n t": [12, 174], // student, patent
+        "rime U ə m": [9, 82], // album, blossom
+        "syllable U ʃ ə n": [50, 467], // station, mention
+      },
       oddsByFinal: {},
-      oddsByRime: { "rime U ɪ ŋ": 0 },
+      // Zero where the dictionary has no -ed or -ing. The others undo the
+      // smoothing, so each ending keeps the dictionary's own share.
+      oddsByRime: {
+        "rime U ɪ ŋ": 0, "rime U ɪ v": 0, "rime U ɪ s t": 0, "rime U ɪ d": 0, "rime U ə d": 0,
+        "rime U ɪ k": 0.0721, "rime U ə n t": 0.494, "rime U ə m": 0.46,
+      },
+      oddsBySyllable: { "syllable U ʃ ə n": 0.801 },
     },
     boundaryPolicy: {
       enablePrefixRootFallback: false,

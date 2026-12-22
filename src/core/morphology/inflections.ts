@@ -15,8 +15,8 @@ export interface TargetTransfer {
 export interface FittedInflections {
   readonly targets: readonly string[];
   readonly alternative: string;
-  /** Limit selection to these rimes, retaining broader counts for smoothing. */
-  readonly onlyRimes?: readonly string[];
+  /** Limit selection to these rimes and whole final syllables, retaining broader counts for smoothing. */
+  readonly onlyContexts?: readonly string[];
   /** Allow a derived config to remove or disable members of this group. */
   readonly skipIfIncomplete?: boolean;
   /** Older tables pool primary and secondary stress under S. */
@@ -25,9 +25,9 @@ export interface FittedInflections {
   readonly counts: InflectionCounts;
   /** Compensates for the difference between dictionary and generated root mixes. */
   readonly oddsByFinal: Readonly<Record<string, number>>;
-  /** A supported rime replaces the final-sound calibration. Zero forces the alternative on an explicitly scoped rime. */
+  /** A supported rime replaces the final-sound calibration. Zero forces the alternative on a key listed in onlyContexts. */
   readonly oddsByRime?: Readonly<Record<string, number>>;
-  /** A syllable with its own calibration replaces a positive rime multiplier. */
+  /** A syllable with its own calibration replaces a positive rime multiplier. Zero works as for rimes. */
   readonly oddsBySyllable?: Readonly<Record<string, number>>;
   /** Optional placement of the targets after their combined probability is fitted. */
   readonly transferByFinal?: Readonly<Record<string, TargetTransfer>>;
@@ -55,13 +55,13 @@ export function validateInflections(model: FittedInflections, suffixes: readonly
     !model.counts || typeof model.counts !== "object" || Array.isArray(model.counts)) {
     throw new Error("Invalid morphology.fittedInflections model");
   }
-  if (model.onlyRimes !== undefined && (!Array.isArray(model.onlyRimes) || !model.onlyRimes.length ||
-    model.onlyRimes.some(key => typeof key !== "string" || !key.startsWith("rime ") || !Object.hasOwn(model.counts, key)))) {
-    throw new Error("Invalid morphology.fittedInflections.onlyRimes");
+  if (model.onlyContexts !== undefined && (!Array.isArray(model.onlyContexts) || !model.onlyContexts.length ||
+    model.onlyContexts.some(key => typeof key !== "string" || !/^(rime|syllable) /.test(key) || !Object.hasOwn(model.counts, key)))) {
+    throw new Error("Invalid morphology.fittedInflections.onlyContexts");
   }
   validateOdds(model.oddsByFinal, "final ");
-  if (model.oddsByRime !== undefined) validateOdds(model.oddsByRime, "rime ", model.onlyRimes);
-  if (model.oddsBySyllable !== undefined) validateOdds(model.oddsBySyllable, "syllable ");
+  if (model.oddsByRime !== undefined) validateOdds(model.oddsByRime, "rime ", model.onlyContexts);
+  if (model.oddsBySyllable !== undefined) validateOdds(model.oddsBySyllable, "syllable ", model.onlyContexts);
   const names = [...model.targets, model.alternative];
   if (new Set(names).size !== names.length) throw new Error("Inflection groups must be disjoint and unique");
   for (const name of names) {
@@ -96,7 +96,7 @@ export function rootInflectionContexts(root: readonly Syllable[], separateStress
   return inflectionContexts(root.length, last.stress, sounds(last.onset), sounds(last.nucleus), sounds(last.coda), separateStress);
 }
 
-/** A zero rime multiplier overrides smoothing. Otherwise use the most specific calibration. */
+/** A zero multiplier overrides smoothing. Otherwise use the most specific calibration. */
 function estimateTarget(model: FittedInflections, prior: number, contexts: readonly string[]) {
   let calibration: InflectionTrace["calibration"];
   for (const key of contexts) {
@@ -112,7 +112,7 @@ function estimateTarget(model: FittedInflections, prior: number, contexts: reado
 }
 
 function inScope(model: FittedInflections, contexts: readonly string[]): boolean {
-  return !model.onlyRimes || model.onlyRimes.some(key => contexts.includes(key));
+  return !model.onlyContexts || model.onlyContexts.some(key => contexts.includes(key));
 }
 
 export function targetProbability(model: FittedInflections, prior: number, contexts: readonly string[]): number {

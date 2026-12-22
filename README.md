@@ -91,9 +91,10 @@ where you can replay those experiments.
 By default generation includes morphology when the active config enables it.
 Pass `{ morphology: false }` for bare root forms.
 
-Default English changes a planned `-ed` or `-ing` to `-s` when a root
-already ends in unstressed /ɪŋ/, as in *ceiling*. Monosyllables like
-*sing* and *bring* can still take `-ing`. You can replace or disable the
+Default English changes most planned `-ed` and `-ing` endings to `-s` when the
+root ends like *ceiling*, *music*, *native*, *artist*, *pyramid*, *student*,
+*album* or *station*. Monosyllables like *sing* and stressed endings like
+*resist* are unaffected. You can replace or disable the
 [inflection table](./docs/fitted-inflections.md) in the morphology config.
 The [broader English experiment](./docs/english-inflections.md) is opt-in.
 
