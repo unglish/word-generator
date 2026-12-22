@@ -15,6 +15,16 @@ const controlConfig: LanguageConfig = {
 };
 const control = createGenerator(controlConfig);
 
+// Default English moves nearly every -ed and -ing after an open /ə/ to -s
+// (#658), which leaves few words to repair. Turn that choice off on both sides
+// where a test needs many of them.
+const withoutSuffixChoice = (config: LanguageConfig) => createGenerator({
+  ...config,
+  morphology: { ...config.morphology!, fittedInflections: undefined },
+});
+const repairing = withoutSuffixChoice(englishConfig);
+const unrepaired = withoutSuffixChoice(controlConfig);
+
 const E_SUFFIXES = new Set(["ed", "er", "est", "ery"]);
 
 describe("open root-final vowels before e-initial suffixes (boundary ae)", () => {
@@ -33,13 +43,13 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
       const { seed, word } = searchSeeds(
         { property: `an open /ə/ root final spelled a and repaired to /${target}/ before -${suffix}`, limit, firstSeed: 621100000 },
         (seed) => {
-          const candidate = generateWord({ seed, trace: true });
+          const candidate = repairing.generateWord({ seed, trace: true });
           const repaired = candidate.trace!.morphology?.suffix === suffix
             && candidate.trace!.repairs.some((r) => r.rule === "repairAffixBoundaryNucleus" && r.before === "ə" && r.after === target);
-          return repaired && control.generateWord({ seed }).written.clean.endsWith(`a${suffix}`) ? { seed, word: candidate } : undefined;
+          return repaired && unrepaired.generateWord({ seed }).written.clean.endsWith(`a${suffix}`) ? { seed, word: candidate } : undefined;
         },
       );
-      expectSameWordsAndDraws(() => generateWord({ seed, trace: true }), () => generateWord({ seed }), `seed ${seed}`);
+      expectSameWordsAndDraws(() => repairing.generateWord({ seed, trace: true }), () => repairing.generateWord({ seed }), `seed ${seed}`);
       expect(word.written.clean).not.toMatch(new RegExp(`a${suffix}$`));
       expect(word.pronunciation).toMatch(ending);
 
@@ -307,8 +317,8 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
 
     for (let i = 0; i < count; i++) {
       const seed = start + i;
-      const bw = control.generateWord({ seed, trace: true });
-      const cw = generateWord({ seed, trace: true });
+      const bw = unrepaired.generateWord({ seed, trace: true });
+      const cw = repairing.generateWord({ seed, trace: true });
 
       const bSuf = bw.trace!.morphology?.suffix ?? "";
       const cSuf = cw.trace!.morphology?.suffix ?? "";

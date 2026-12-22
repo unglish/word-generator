@@ -23,17 +23,21 @@ When a multisyllabic root has one of them, default English moves a planned
 | *student* | 12 | 174 | 6.5% |
 | *album* | 9 | 82 | 9.9% |
 | *station* | 50 | 467 | 9.7% |
+| *family*, three or more syllables | 17 | 297 | 5.4% |
+| *carry*, two syllables | 77 | 173 | 30.8% |
+| *camera* | 2 | 116 | 1.7% |
 
 The rule reads only the sounds and stress of the root's last syllable. It has
 no part of speech: *blossom* and *album* share a row, which is why that row
-keeps some -ed and -ing. The generator checks the root before attachment, so
+keeps some -ed and -ing. Roots in -y have two rows, because short ones are
+often verbs (*carry*, *study*) and long ones rarely are. The generator checks the root before attachment, so
 *sing* and *bring* can still form *singing* and *bringing*. Stressed final
 syllables like *resist* are also unaffected. Other suffixes keep their usual
 weights and host checks. For example, seed 17861 gives *cabulations* in
 place of *cabulationing*.
 
 The [English config](../src/config/english.ts) copies these counts from the
-experimental table below. It sets the odds multiplier to zero where the
+experimental table below, where -y is a single row. It sets the odds multiplier to zero where the
 dictionary has no -ed or -ing, and otherwise cancels the smoothing so the
 dictionary's share is used as it stands. The experimental table still
 [allows exceptions](#when-only-one-suffix-occurs) when fitting sparse counts.

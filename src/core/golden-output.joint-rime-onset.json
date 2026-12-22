@@ -2,7 +2,7 @@
   "regenerate": "npm run golden:update",
   "wordsPerCase": 40,
   "cases": [
-    {"name":"lexicon, morphology","seed":3,"morphology":true,"stageDraws":{"set_constraints":162,"plan_morphology":87,"plan_shape":131,"select_segments":236,"assign_stress":29,"spell":224,"render_pronunciation":31},
+    {"name":"lexicon, morphology","seed":3,"morphology":true,"stageDraws":{"set_constraints":162,"plan_morphology":87,"plan_shape":131,"select_segments":236,"assign_stress":29,"spell":224,"render_pronunciation":29},
       "words": [
         {"clean":"fugged","hyphenated":"fugged","pronunciation":"fʌgd"},
         {"clean":"rian","hyphenated":"ri&shy;an","pronunciation":"ˈri:.ən"},
@@ -33,11 +33,11 @@
         {"clean":"dunties","hyphenated":"dunties","pronunciation":"ˈdʌn.ti:z"},
         {"clean":"outatch","hyphenated":"outatch","pronunciation":"ˈaʊtˌɑtʃ"},
         {"clean":"lensed","hyphenated":"lensed","pronunciation":"lɛnst"},
-        {"clean":"buranying","hyphenated":"buranying","pronunciation":"ˈbʊ.rə.ni:.ɪŋ"},
+        {"clean":"buranies","hyphenated":"buranies","pronunciation":"ˈbʊ.rə.ni:z"},
         {"clean":"groness","hyphenated":"groness","pronunciation":"ˈgrəʊ.nəs"},
         {"clean":"tagyiering","hyphenated":"tag&shy;yi&shy;ering","pronunciation":"tʰægˈjaɪ.rɪŋ"},
-        {"clean":"seisencied","hyphenated":"seisencied","pronunciation":"ˈsaɪˌzɛn.si:d"},
-        {"clean":"hauthetiing","hyphenated":"hauthetiing","pronunciation":"hɔˈθɛ.ti:.ɪŋ"},
+        {"clean":"seisencies","hyphenated":"seisencies","pronunciation":"ˈsaɪˌzɛn.si:z"},
+        {"clean":"hauthetis","hyphenated":"hauthetis","pronunciation":"hɔˈθɛ.ti:z"},
         {"clean":"wares","hyphenated":"wares","pronunciation":"wɛrz"},
         {"clean":"pomoing","hyphenated":"pomoing","pronunciation":"ˈpʰɑˌməʊ.ɪŋ"},
         {"clean":"erniquette","hyphenated":"er&shy;ni&shy;quette","pronunciation":"ˈɚ.nə.kət"},
