@@ -12,6 +12,7 @@ interface WriterInput {
   readonly trace?: TraceCollector;         // present when tracing
   readonly following?: string;             // the suffix spelling, if present
   readonly affixed?: boolean;              // true for a prefix, suffix or both
+  readonly prefixed?: boolean;             // true when a written prefix comes first
   readonly acceptsLength?: (letters: number) => boolean;
 }
 

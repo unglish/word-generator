@@ -131,6 +131,10 @@
 - English no longer writes `uu` for a "w" sound and the vowel after it
   (*scuute*, *squued*). About 1 word in 2,400 changes spelling, and no
   pronunciation changes (#686).
+- English starts a root with `x` for a "z" sound only before `e` or `y`
+  (*xenon*, *xylophone*) and never after a prefix, so it no longer writes
+  *xumpy* or *overxeral*. About 1 word in 4,500 changes spelling, and no
+  pronunciation changes.
 - English picks each vowel for the whole onset before it, not only the onset's
   last sound. "kw" with the "oo" of *food*, which no dictionary root has, is
   about a fifth as common, and vowels after clusters such as "pr" and "kl" are

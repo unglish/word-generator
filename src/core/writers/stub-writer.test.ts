@@ -32,6 +32,9 @@ function spellingPhones(syllables: readonly Syllable[]): SpellingPhone[] {
   return phones;
 }
 
+/** What the generator last told a stub writer about the root's prefix. */
+let lastPrefixed: boolean | undefined;
+
 function registerStub(
   id: string,
   formOf: (phone: SpellingPhone) => string,
@@ -42,7 +45,8 @@ function registerStub(
     configFromLanguage: () => undefined,
     create: () => ({
       id,
-      write: ({ syllables, trace }) => {
+      write: ({ syllables, trace, prefixed }) => {
+        lastPrefixed = prefixed;
         const spelling = new BaseSpelling(spellingPhones(syllables), !!trace);
         const parts = syllables.map(() => "");
         for (const phone of spelling.current().phones) {
@@ -92,6 +96,15 @@ describe("writer seam", () => {
     expect(traced.written.hyphenated).toBe(stubParts(root).join("&shy;"));
     expect(traced.trace?.baseSpelling?.surface).toBe(traced.written.clean);
     expect(stub.generateWord(options).written).toEqual(traced.written);
+  });
+
+  it("tells the writer whether a prefix stands before the root (#487)", () => {
+    const told = Array.from({ length: 200 }, (_, seed) => {
+      const { trace } = stub.generateWord({ seed, trace: true });
+      return { prefixed: !!lastPrefixed, prefix: trace!.morphology?.prefix !== undefined };
+    });
+    expect(told.some(({ prefix }) => prefix)).toBe(true);
+    expect(told.filter(({ prefixed, prefix }) => prefixed !== prefix)).toEqual([]);
   });
 
   it("spells an affixed word's root with the stub writer, traced or not", () => {

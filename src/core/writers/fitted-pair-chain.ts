@@ -39,6 +39,8 @@ export interface FittedPairChainConfig {
   readonly oneLetterWords?: ReadonlyMap<string, StandaloneSpelling>;
   readonly fallback: Readonly<Record<string, string>>;
   readonly misread?: readonly MisreadPair[];
+  /** One-sound spellings that a root may start with only when it also starts the word. */
+  readonly wordStartOnly?: readonly { readonly letters: string; readonly sound: string }[];
   readonly joins?: JoinOdds;
 }
 
@@ -420,7 +422,7 @@ function ensureWidestCapacity(sc: WriterScratch, needed: number): void {
  * over contiguous sound-grouped pair IDs.
  */
 export function createFittedPairChainWriter(id: string, config: FittedPairChainConfig): Writer {
-  const { table, trigrams, fallback, misread = [], joins, initialSpellings } = config;
+  const { table, trigrams, fallback, misread = [], wordStartOnly = [], joins, initialSpellings } = config;
   const initial = initialSpellings && initialSpellingPolicy(table, trigrams, initialSpellings);
 
   const rawLetters: string[] = [];
@@ -591,6 +593,9 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
       }
     }
   }
+
+  const startsWordOnly = new Set(wordStartOnly.map(({ letters: group, sound }) => table.pairs.indexOf(`${group} ${sound}`))
+    .filter((oldP) => oldP > ROOT_EDGE).map((oldP) => oldToNew[oldP]));
 
   const rawLettersOf = (oldP: number) => rawLetters[oldP];
   const derived = deriveLetterLevels(table, trigrams, rawLettersOf);
@@ -1000,7 +1005,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
 
   return {
     id,
-    write: ({ syllables, rand, trace, acceptsLength, affixed, following }) => {
+    write: ({ syllables, rand, trace, acceptsLength, affixed, prefixed, following }) => {
       const ownScratch = !scratchInUse;
       const sc = ownScratch ? sharedScratch : createScratch(ctxStride);
       if (ownScratch) scratchInUse = true;
@@ -1169,7 +1174,8 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
               const localIdx = isJoin ? k - len1 : k;
               const g = isJoin ? g2 : g1;
               const nextP = (isJoin ? lo2 : lo1) + localIdx;
-              if (checkMr && misreadMatrix[curMrBase + spellingOf[nextP]] === 1) {
+              if ((i === 0 && prefixed && startsWordOnly.has(nextP))
+                || (checkMr && misreadMatrix[curMrBase + spellingOf[nextP]] === 1)) {
                 weights[k] = 0;
                 continue;
               }

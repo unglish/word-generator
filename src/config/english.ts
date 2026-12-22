@@ -201,6 +201,8 @@ function withLexiconAffixFrequencies(affixes: Omit<Affix, "frequency">[]): Affix
 }
 
 const gReadsHardBefore = [..."abcdfghjklmnopqrstuvwxz"];
+/** Dictionary roots start with x for the z sound only before e and y (xenon, xylophone). */
+const xReadsKsBefore = [..."abcdfghijklmnopqrstuvwxz"];
 
 /**
  * English language configuration consumed by {@link createGenerator}.
@@ -286,6 +288,7 @@ export const englishConfig: LanguageConfig = {
       { name: "soft-g", phoneme: "dʒ", forms: ["gg", "g"], hardBefore: gReadsHardBefore },
       { name: "soft-g-zh", phoneme: "ʒ", forms: ["g"], hardBefore: gReadsHardBefore },
       { name: "hard-ch", phoneme: "k", forms: ["ch"], hardBefore: ["e", "i", "y"], atRootEnd: true },
+      { name: "x-as-z", phoneme: "z", forms: ["x"], hardBefore: xReadsKsBefore },
       // A u reads as "w" before another vowel letter (quick, suave), but uu reads as one vowel (vacuum).
       { name: "w-before-u", phoneme: "w", forms: ["qu", "u"], hardBefore: ["u"] },
     ],

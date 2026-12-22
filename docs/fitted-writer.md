@@ -243,6 +243,10 @@ To see each restriction in action, call `generateWord` with
 3849 and 4226 give *foy*, *kowse* and *faw*. Check the first entry of
 `trace.graphemeSelections` for the letter chosen for /f/ or /k/.
 
+An `x` for /z/ also reads as "ks" once a prefix stands before it
+(`overxeral`). The adapter lists it in `wordStartOnly`, and the writer gives
+such a spelling no chance at the start of a root when `prefixed` is set.
+
 ## The root's end
 
 A chain fitted on plain sounds never sees where the root ends when it scores
@@ -328,6 +332,9 @@ config:
 - English's `soft-g` contexts make `g` and `gg` for /dʒ/, and `g` for /ʒ/,
   misread before every letter but e, i and y, consonants included (`bengle`
   for /ˈbɪn.dʒəl/, #504).
+- English's `x-as-z` context makes `x` for /z/ misread before every letter but
+  e and y, the only letters a dictionary root writes after it at its start
+  (*xenon*, *xylophone*). Without it roots started `xumpy` and `xarp` (#487).
 - English's `w-before-u` context makes `u` and `qu` for /w/ misread before
   another `u` (`scuute`, #686). A `u` still spells /w/ before other vowel
   letters, as in *quick* and *suave*.
