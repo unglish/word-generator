@@ -128,6 +128,9 @@
   vowel letters no longer comes before a vowel letter that never follows it in
   the dictionary (`peeeecap`, `coiouted`). Custom configs set
   `hiatusPolicy.vowelPairs`; without it they plan as before.
+- English no longer writes `uu` for a "w" sound and the vowel after it
+  (*scuute*, *squued*). About 1 word in 2,400 changes spelling, and no
+  pronunciation changes (#686).
 - Config validation catches missing rule entries and non-string sounds in
   root vowel replacements before generation.
 - A sticky affix spelling pattern now runs once per rewrite. The morphology
