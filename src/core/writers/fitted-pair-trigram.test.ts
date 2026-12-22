@@ -13,10 +13,11 @@ import { createSeededRng } from "../../utils/random.js";
 import { TraceCollector } from "../trace.js";
 import "./builtin.js";
 import { FITTED_PAIR_BIGRAM_TABLE_VERSION, loadFittedPairBigramTable } from "./fitted-pair-bigram-data.js";
+import { initialSpellingPolicy } from "./initial-spelling.js";
 import type { MisreadPair } from "./fitted-pair-chain.js";
 import type { JoinOdds } from "./fitted-pair-joins.js";
 import { createFittedPairTrigramWriter, FITTED_PAIR_TRIGRAM_WRITER_ID } from "./fitted-pair-trigram.js";
-import { FITTED_PAIR_TRIGRAM_TABLE_VERSION } from "./fitted-pair-trigram-data.js";
+import { FITTED_PAIR_TRIGRAM_TABLE_VERSION, loadFittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
 import { fittedPairTrigramConfigFromLanguage } from "./language-adapters.js";
 import { createWriterFromLanguage, DEFAULT_WRITER_ID, writeRoot, type Writer } from "./registry.js";
 
@@ -204,6 +205,40 @@ describe("pair trigram writer (#604 W4)", () => {
     expect(word.trace!.graphemeSelections[0].emitted).toBe(clean[0]);
     expect(word.trace!.baseSpelling!.surface).toBe(clean);
     expect(generateWord(options).written).toEqual(word.written);
+  });
+
+  // Dictionary shares by root length (#619): "ph" starts long roots, "gn" starts short ones.
+  it.each([
+    ["ph", "f", 1, 7 / 222],
+    ["kh", "k", 1, 1 / 290],
+    ["kh", "k", 2, 2 / 1719],
+    ["gn", "n", 2, 3 / 444],
+  ] as const)("holds %s for a starting %s to its share of roots at %i syllables", (letters, sound, syllableCount, most) => {
+    const alone = new Set(loadFittedPairBigramTable().pairs.filter(pair => pair.endsWith(` ${sound}`)).map(pair => pair.split(" ")[0]));
+    let checked = 0;
+    for (let seed = 0; seed < 1_500; seed++) {
+      const first = generator.generateWord({ seed, syllableCount, morphology: false, trace: true }).trace!.graphemeSelections[0];
+      if (first?.phoneme !== sound) continue;
+      const weights = first.weights.filter(([form]) => alone.has(form));
+      const total = weights.reduce((sum, [, weight]) => sum + weight, 0);
+      const share = weights.filter(([form]) => form === letters).reduce((sum, [, weight]) => sum + weight, 0) / total;
+      expect(share, `seed ${seed}`).toBeLessThanOrEqual(most + 1e-9);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(20);
+  });
+
+  it("gives none of a capped kh's share to ch (#619)", () => {
+    const table = loadFittedPairBigramTable();
+    const singles = ["kh k", "ch k", "c k", "k k"].map(pair => table.pairs.indexOf(pair));
+    const policy = initialSpellingPolicy(table, loadFittedPairTrigramTable(table), [
+      { letters: "kh", sound: "k", avoid: ["ch"], mostShare: { oneSyllable: 0.1 } },
+    ]);
+    const weights = Float64Array.of(4, 1, 3, 2);
+    policy.limitByLength(true, singles, weights, 10);
+    expect([...weights].map(weight => +weight.toFixed(9))).toEqual([1, 1, 4.8, 3.2]);
+    policy.limitByLength(false, singles, weights, 10);
+    expect(weights[0]).toBe(1);
   });
 
   it("keeps its letters, base spelling and traced output in step", () => {

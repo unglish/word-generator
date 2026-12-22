@@ -73,10 +73,12 @@ export function fittedPairTrigramConfigFromLanguage(config: LanguageConfig): Fit
     oneLetterWords: config.writtenFormConstraints?.oneLetterWords
       ? new Map(config.writtenFormConstraints.oneLetterWords.map((rule) => [rule.phoneme, rule]))
       : undefined,
+    // Shares are counts among the 20,848 fitted roots that spell the first sound on its own (#619).
     initialSpellings: [
-      { letters: "kh", sound: "k", avoid: ["ch"] },
+      { letters: "gn", sound: "n", mostShare: { longer: 3 / 444 } },
+      { letters: "kh", sound: "k", avoid: ["ch"], mostShare: { oneSyllable: 1 / 290, longer: 2 / 1719 } },
       { letters: "pf", sound: "f" },
-      { letters: "ph", sound: "f" },
+      { letters: "ph", sound: "f", mostShare: { oneSyllable: 7 / 222 } },
     ],
   };
 }

@@ -222,7 +222,7 @@ If a sound has no longer spelling, the fitted draw stands.
 
 ## Initial spellings
 
-English keeps root-initial `kh` for /k/ and `pf` or `ph` for /f/ when the
+English keeps root-initial `gn` for /n/, `kh` for /k/, and `pf` or `ph` for /f/ when the
 fitted roots show that spelling before the next sound. This applies to the
 root even after a prefix. Either stress on a root-final sound counts as evidence.
 
@@ -233,10 +233,18 @@ the rest of this root. The other single-sound choices split the excess in
 proportion to their weights. The odds of joining two sounds stay the same.
 
 The alternative must start with two letters seen for the first two sounds in
-the fitted roots. It cannot start with another of these three groups or
+the fitted roots. It cannot start with another of these four groups or
 replace `kh` with `ch` for /k/. The writer tries this alternative only
 when the root matches its phoneme target. Only the chosen path contributes
 spelling cells and draw weights to the trace.
+
+Three starts also have a set share for the root's length, because each fits one
+length of root (#619). `ph` takes at most 7 of 222 one-syllable roots that start
+with /f/, `gn` 3 of 444 longer roots that start with /n/, and `kh` 1 of 290
+one-syllable and 2 of 1,719 longer roots that start with /k/. These caps apply
+to every root, even where the fitted roots support the spelling. Longer `ph`
+roots and one-syllable `gn` roots have no cap. The other spellings split what a
+cap frees, but `kh` never gives any to `ch`.
 
 To see each restriction in action, call `generateWord` with
 `{ syllableCount: 1, morphology: false, trace: true, seed }`. Seeds 124,
