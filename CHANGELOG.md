@@ -131,6 +131,11 @@
 - English no longer writes `uu` for a "w" sound and the vowel after it
   (*scuute*, *squued*). About 1 word in 2,400 changes spelling, and no
   pronunciation changes (#686).
+- English picks each vowel for the whole onset before it, not only the onset's
+  last sound. "kw" with the "oo" of *food*, which no dictionary root has, is
+  about a fifth as common, and vowels after clusters such as "pr" and "kl" are
+  closer to the dictionary's. About one English seed in four gives a different
+  word.
 - Config validation catches missing rule entries and non-string sounds in
   root vowel replacements before generation.
 - A sticky affix spelling pattern now runs once per rewrite. The morphology

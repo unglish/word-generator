@@ -40,6 +40,7 @@ import {
   isHardBannedCluster,
 } from "../phonotactic-tables.js";
 import type { FinalRimes } from "./final-rimes.js";
+import { PRIOR_ONSET_SYLLABLES, buildOnsetVowelFactors } from "./onset-vowels.js";
 import { buildSecondVowelFactors } from "./vowel-pairs.js";
 import {
   fittedPosition,
@@ -710,7 +711,8 @@ export function buildCodaLengthFactors(
  * conditioning. A closed syllable's stress-keyed draw is then conditioned on
  * its planned coda length ({@link buildCodaLengthFactors}), and a root-final one
  * on the root's length when `finalRimes` is supplied. `previousVowel` is the
- * vowel straight before this syllable's, when nothing separates them.
+ * vowel straight before this syllable's, when nothing separates them. With an
+ * onset, the draw is corrected for all of it ({@link buildOnsetVowelFactors}).
  */
 export function createNucleusSampler(model: FittedEngineTables, rules: RootRules) {
   const { phonemeBySound, positionPhonemes } = rules.tables;
@@ -771,6 +773,18 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
     return factors;
   };
   const secondVowelFactors = model.vowelPairs && buildSecondVowelFactors(model.vowelPairs);
+  const onsetVowelFactors = new Map<string, ReadonlyMap<string, number> | undefined>();
+  const getOnsetVowelFactors = (pos: FittedPos, onset: readonly Phoneme[], onsetLast: string) => {
+    if (!model.onsetVowels) return undefined;
+    const sounds = onset.map(phone => phone.sound).join(" ");
+    const prior = PRIOR_ONSET_SYLLABLES[pos === "mono" ? "mono" : "longer"];
+    const key = `${prior}|${sounds}`;
+    if (!onsetVowelFactors.has(key)) {
+      onsetVowelFactors.set(key, buildOnsetVowelFactors(model.onsetVowels, sounds, prior, (place, stress) =>
+        pickNucleusRowsStress(model, place, stress, onsetLast, phonemeBySound)));
+    }
+    return onsetVowelFactors.get(key);
+  };
   const prepared = new Map<string, FittedWeightedOutcome[]>();
   const cached = (key: string, build: () => FittedWeightedOutcome[]): FittedWeightedOutcome[] => {
     let rows = prepared.get(key);
@@ -779,6 +793,17 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
       prepared.set(key, rows);
     }
     return rows;
+  };
+  const scaledRows = new WeakMap<readonly FittedWeightedOutcome[], Map<ReadonlyMap<string, number>, FittedWeightedOutcome[]>>();
+  const scaled = (rows: readonly FittedWeightedOutcome[], factors: ReadonlyMap<string, number>) => {
+    let byFactors = scaledRows.get(rows);
+    if (!byFactors) scaledRows.set(rows, byFactors = new Map());
+    let result = byFactors.get(factors);
+    if (!result) {
+      result = rows.map(row => ({ ...row, weight: row.weight * (factors.get(row.outcome) ?? 1) }));
+      byFactors.set(factors, result);
+    }
+    return result;
   };
   return (pos: FittedPos, onset: readonly Phoneme[], rand: RNG,
     penalty?: ClusterContext["repetitionPenalty"], stress?: NucleusWeights, codaLength?: number,
@@ -840,10 +865,10 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
         }));
       });
     }
-    const afterVowel = previousVowel === undefined ? undefined : secondVowelFactors?.get(previousVowel);
-    if (afterVowel) {
-      rows = rows.map(row => ({ ...row, weight: row.weight * (afterVowel.get(row.outcome) ?? 1) }));
-    }
+    const factors = onset.length
+      ? getOnsetVowelFactors(pos, onset, onsetLast)
+      : previousVowel === undefined ? undefined : secondVowelFactors?.get(previousVowel);
+    if (factors) rows = scaled(rows, factors);
     if (penalty) {
       rows = rows.map(row =>
         row.outcome === penalty.sound ? { ...row, weight: row.weight * penalty.multiplier } : row);

@@ -308,6 +308,26 @@ penalize all use the sound-by-sound draw described here. A trace records a drawn
 ending as a `rootEnding` structural event. One- and two-syllable roots, and a
 model without `rootEndings`, are unaffected.
 
+### Vowels after a whole onset
+
+The onset-to-vowel rows look at the onset's last sound only, and lean on its
+natural class where counts are thin. "kw" therefore drew vowels like any "w",
+and "w" drew like "y", its only classmate, which takes "oo" often. So "kw" with
+the "oo" of *food*, which no dictionary root has, came out in about one word in
+1,100.
+
+`onsetVowels` counts each onset's syllables by vowel, and by position and stress.
+`buildOnsetVowelFactors` in `src/core/engines/onset-vowels.ts` scales each vowel by
+
+```
+factor(vowel) = P(vowel | onset) / P(vowel | the rows, over the onset's own positions and stresses)
+```
+
+Counts are smoothed with 16 syllables at the rows' shares, and with 256 in
+one-syllable roots. Most counts come from longer roots, and at 16 they predicted
+held-out one-syllable roots worse than no factor at all. An onset the dictionary
+lacks, or a model without `onsetVowels`, keeps the rows as they are.
+
 ### Two vowels in a row
 
 A planned vowel pair leaves the second syllable with no onset, so its vowel
