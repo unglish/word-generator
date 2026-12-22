@@ -48,6 +48,8 @@ This directory contains design notes, diagnostics workflows, and tuning docs.
   draws root stress from, the draw and how to regenerate the table.
 - [English inflections](english-inflections.md) explains how to try and rebuild
   the experimental English table.
+- [Fitted suffixes](fitted-suffixes.md) shows how to choose among all suffixes by
+  the root they attach to.
 - [Fitted inflections](fitted-inflections.md) shows how to provide a custom
   suffix table and read a selection trace.
 - [Inflection reference](inflection-reference.md) explains how to measure suffix
