@@ -328,6 +328,9 @@ config:
 - English's `soft-g` contexts make `g` and `gg` for /dʒ/, and `g` for /ʒ/,
   misread before every letter but e, i and y, consonants included (`bengle`
   for /ˈbɪn.dʒəl/, #504).
+- English's `w-before-u` context makes `u` and `qu` for /w/ misread before
+  another `u` (`scuute`, #686). A `u` still spells /w/ before other vowel
+  letters, as in *quick* and *suave*.
 
 The adapter takes one more set from the table itself. English seldom runs vowel
 letters on: before another vowel it writes *payout* and *flower*, not `ai` or

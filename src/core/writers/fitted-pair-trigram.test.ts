@@ -159,8 +159,9 @@ function groupSites(word: Word): { letters: string; sound: string; next: string;
 /**
  * Each group of the root that the letter after it misreads: `c` for /k/
  * (`c`, `cc`) before e, i or y, `ch` for /k/ before e, i, y or at root end
- * (#536), `c` or `sc` for /s/ before a, o or u, and `g` or `gg` for /dʒ/ or
- * /ʒ/ before anything but e, i or y (#504).
+ * (#536), `c` or `sc` for /s/ before a, o or u, `g` or `gg` for /dʒ/ or
+ * /ʒ/ before anything but e, i or y (#504), and `u` or `qu` for /w/ before
+ * u (#686).
  */
 function misreadGroups(word: Word): string[] {
   return groupSites(word).flatMap(({ letters, sound, next, atRootEnd }) => {
@@ -168,7 +169,8 @@ function misreadGroups(word: Word): string[] {
     const hardCh = sound === "k" && letters === "ch" && (atRootEnd || /^[eiy]$/.test(next));
     const soft = sound === "s" && /^s?c$/.test(letters) && /^[aou]$/.test(next);
     const softG = (sound === "dʒ" || sound === "ʒ") && /^g+$/.test(letters) && !/^[eiy]$/.test(next);
-    return hard || hardCh || soft || softG
+    const doubleU = sound === "w" && /^q?u$/.test(letters) && next === "u";
+    return hard || hardCh || soft || softG || doubleU
       ? [`${word.written.clean}: ${letters} /${sound}/ before ${atRootEnd ? "root end" : next || "the end"}`]
       : [];
   });
@@ -443,6 +445,8 @@ describe("pair trigram writer (#604 W4)", () => {
       { letters: "gg", sound: "dʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
       { letters: "g", sound: "dʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
       { letters: "g", sound: "ʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
+      { letters: "qu", sound: "w", before: ["u"] },
+      { letters: "u", sound: "w", before: ["u"] },
     ]);
   });
 
@@ -561,6 +565,24 @@ describe("pair trigram writer (#604 W4)", () => {
     });
     expect(() => allBlocked.generateWord({ seed: 53, trace: true }))
       .toThrow(/has no valid spelling for \/r eɪ k\/ under its misread rules/);
+  });
+
+  it("spells /w/ before an oo vowel without doubling the u, and keeps u elsewhere (#686)", () => {
+    const config = { ...englishConfig, writtenFormConstraints: {
+      ...englishConfig.writtenFormConstraints,
+      letterContexts: englishConfig.writtenFormConstraints!.letterContexts!.filter(({ phoneme }) => phoneme !== "w"),
+    } };
+    const unruled = createGenerator(config);
+    const doubled = searchSeeds({ property: "a doubled u for /w/ without the rule", limit: 8_000 }, (seed) => {
+      const word = unruled.generateWord({ seed, trace: true });
+      return misreadGroups(word).length > 0 ? { seed, word } : undefined;
+    });
+    const fixed = generator.generateWord({ seed: doubled.seed, trace: true });
+    expect(fixed.pronunciation).toBe(doubled.word.pronunciation);
+    expect(misreadGroups(fixed)).toEqual([]);
+    const quick = searchSeeds({ property: "u for /w/ before another vowel letter", limit: 2_000 }, (seed) =>
+      groupSites(generator.generateWord({ seed, trace: true })).find(({ letters, sound }) => letters === "u" && sound === "w"));
+    expect(quick.next).not.toBe("u");
   });
 
   it("writes no ch for /k/ before e, i, y or at the root end, while keeping it in allowed contexts (#536)", () => {
