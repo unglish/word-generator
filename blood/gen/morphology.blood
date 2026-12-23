@@ -1,0 +1,312 @@
+/// Puts a prefix and a suffix on a root: the sounds and stress first, then the letters.
+namespace unglish
+
+pub struct Morphology {
+    prefixes: Vec<Affix>,
+    suffixes: Vec<Affix>,
+    /// Weights for no affix, a suffix, a prefix and both, by the root's syllables. Entry 0 serves every other length.
+    templates: Vec<Vec<f64>>,
+    choice: SuffixChoice,
+}
+
+/// The affixes a word is due. `MISSING` stands for none.
+@derive(Copy)
+pub struct AffixPlan { prefix: u64, suffix: u64, roll: f64 }
+
+/// A sound rule that applied, and the sound it changed if it did (`from` is `NONE` otherwise).
+@derive(Copy)
+struct Applied { rule: u64, vowel: bool, index: u64, from: u64, to: u64 }
+
+pub struct Affixed {
+    word: Vec<Syl>,
+    /// The root before the affixes changed it, which is what gets spelled, and where it starts in the word.
+    root: Vec<Syl>,
+    start: u64,
+    prefix: u64,
+    prefix_form: u64,
+    suffix: u64,
+    suffix_form: u64,
+    applied: Vec<Applied>,
+}
+
+fn read_template(x: std.json.Value) -> Vec<f64> fails { BadConfig } {
+    [num(field(x, "bare")?)?, num(field(x, "suffixed")?)?, num(field(x, "prefixed")?)?, num(field(x, "both")?)?]
+}
+fn read_templates(v: std.json.Value) -> Vec<Vec<f64>> fails { BadConfig } {
+    let out: Vec<Vec<f64>> = [read_template(v)?]
+    let by_length = field(v, "byRootSyllables")?
+    for i in 0..keys(by_length)?.len() {
+        if whole(keys(by_length)?[i])? != i + 1 { fail BadConfig { what: "affix weights must be listed by root syllables from 1 up" } }
+        out.push(read_template(values(by_length)?[i])?)
+    }
+    out
+}
+
+pub fn Morphology.load(s: Sounds, config: std.json.Value) -> Morphology fails { BadConfig, std.Malformed, std.Overflow } {
+    let v = field(config, "morphology")?
+    let policy = field(v, "boundaryPolicy")?
+    if flag(field(policy, "enablePrefixRootFallback")?)? || flag(field(policy, "enableRootSuffixFallback")?)? || !flag(field(field(v, "morphophonemicPolicy")?, "preserveClusterLegality")?)? {
+        fail BadConfig { what: "this port adds no sounds between a root and an affix, and always checks changed clusters" }
+    }
+    if v.get_view("fittedInflections").is_some() { fail BadConfig { what: "fittedInflections is not supported in this port" } }
+    let every: Vec<u64> = []
+    for id in 0..s.len() { every.push(id) }
+    let l = AffixLoader { every, names: Map.new() }
+    let prefixes: Vec<Affix> = []
+    for x in list(field(v, "prefixes")?)? { prefixes.push(l.affix(s, x, true)?) }
+    let suffixes: Vec<Affix> = []
+    for x in list(field(v, "suffixes")?)? { suffixes.push(l.affix(s, x, false)?) }
+    Morphology {
+        choice: SuffixChoice.load(s, suffixes, field(v, "fittedSuffixes")?)?,
+        prefixes, suffixes, templates: read_templates(field(v, "templateWeights")?)?,
+    }
+}
+
+fn pick_affix(affixes: [Affix], mut r: Rng) -> u64 {
+    let weights: Vec<f64> = []
+    for a in affixes { weights.push(a.frequency) }
+    pick_weight(weights, r.next())
+}
+
+pub fn Morphology.plan(m: Morphology, root_syllables: u64, mut r: Rng) -> AffixPlan {
+    let template = pick_weight(m.templates[if root_syllables < m.templates.len() { root_syllables } else { 0 }], r.next())
+    let plan = AffixPlan { prefix: MISSING, suffix: MISSING, roll: 0.0 }
+    if template >= 2 { plan.prefix = pick_affix(m.prefixes, mut r) }
+    if template == 1 || template == 3 {
+        plan.suffix = pick_affix(m.suffixes, mut r)
+        plan.roll = r.next()
+    }
+    plan
+}
+pub fn AffixPlan.bare(p: AffixPlan) -> bool { p.prefix == MISSING && p.suffix == MISSING }
+pub fn Morphology.ending(m: Morphology, p: AffixPlan) -> Ending {
+    if p.suffix == MISSING { .Bare } else if m.suffixes[p.suffix].neutral() { .NeutralSuffix } else { .OtherSuffix }
+}
+
+/// Redraws an affix that cannot stand next to this syllable.
+fn host(affixes: [Affix], planned: u64, x: Syl, mut r: Rng) -> u64 {
+    if affixes[planned].fits(x) { return planned }
+    let pool = redraw_pool(affixes, planned, x)
+    if pool.len() == 0 { return planned }
+    if pool.len() == 1 { return pool[0] }
+    let weights: Vec<f64> = []
+    for i in pool { weights.push(affixes[i].frequency) }
+    pool[pick_weight(weights, r.next())]
+}
+
+/// English roots seldom end in a weak open "uh" before "-ing" and the like, so another vowel takes its place.
+fn close_ending(s: Sounds, t: Phonotactics, a: Affix, mut root: [Syl], mut r: Rng) {
+    let i = root.len() - 1
+    let x = root[i]
+    if x.coda.n > 0 || x.nucleus.n != 1 { return }
+    let ban = if x.stress == PRIMARY { t.stressed_ban } else if x.stress == SECONDARY { t.secondary_ban } else { 0 }
+    for rule in a.open_endings {
+        if !has(rule.sources, x.nucleus.at(0)) || !has(rule.stress, x.stress) { continue }
+        let options: Vec<Len> = []
+        for o in rule.options {
+            if o.w <= 0.0 || o.len == x.nucleus.at(0) || has(ban, o.len) || !has(s.nucleus_set, o.len) { continue }
+            if vowel_stands(s, t, o.len, place_of(x, i, root.len())) && t.vowel_allowed(o.len, x, Phones.empty()) { options.push(o) }
+        }
+        if options.len() == 0 || rule.probability <= 0.0 { return }
+        if rule.probability < 100.0 && r.next() * 100.0 >= rule.probability { return }
+        root[i].nucleus = Phones.one(if options.len() == 1 { options[0].len } else { pick_len(options, mut r) })
+        return
+    }
+}
+
+/// A changed syllable must still be one English allows, beside the consonants on either side of it.
+fn change_allowed(s: Sounds, t: Phonotactics, x: Syl, vowel: bool, before: Phones, next: Phones, opens_word: bool) -> bool {
+    if vowel {
+        let y = s.all[x.nucleus.at(0)]
+        if x.nucleus.n != 1 || !has(s.nucleus_set, x.nucleus.at(0)) || y.nucleus == 0.0 || (opens_word && x.onset.n == 0 && y.start <= 0.0) { return false }
+    } else if !has(s.coda_set, x.coda.last()) { return false }
+    for i in 0..x.coda.n { if !coda_sound_ok(s, t, x.coda.take(i), x.coda.at(i), false, .Extension) { return false } }
+    if before.n > 0 && x.onset.n > 0 && has(t.banned_joins[before.last()], x.onset.at(0)) { return false }
+    !(x.coda.n > 0 && next.n > 0 && has(t.banned_joins[x.coda.last()], next.at(0)))
+}
+
+/// Changes the root's last vowel or consonant before some suffixes, as in "electric" and "electricity".
+fn change_sounds(s: Sounds, t: Phonotactics, a: Affix, form: u64, mut root: [Syl], before_root: Phones, has_prefix: bool, only_vowels: bool, mut applied: Vec<Applied>) {
+    let last = root.len() - 1
+    for k in 0..a.sound_rules.len() {
+        let rule = a.sound_rules[k]
+        if only_vowels && !rule.vowel { continue }
+        let x = root[last]
+        let vowel = rule.vowel || x.coda.n == 0
+        let phones = if vowel { x.nucleus } else { x.coda }
+        let from = phones.last()
+        if from == NONE || !has(rule.sounds, from) || !any_holds(rule.tests, x) { continue }
+        if rule.to == NONE || rule.to == from {
+            applied.push(Applied { rule: k, vowel, index: 0, from: NONE, to: NONE })
+            continue
+        }
+        let changed = x
+        if vowel { changed.nucleus = phones.set(phones.n - 1, rule.to) } else { changed.coda = phones.set(phones.n - 1, rule.to) }
+        let before = if last > 0 { root[last - 1].coda } else { before_root }
+        if !change_allowed(s, t, changed, vowel, before, a.forms[form].syllables[0].onset, last == 0 && !has_prefix) { continue }
+        root[last] = changed
+        applied.push(Applied { rule: k, vowel, index: phones.n - 1, from, to: rule.to })
+    }
+}
+
+fn heavy(x: Syl, next: Syl, w: Weight) -> bool {
+    let vowel = x.nucleus.last()
+    x.nucleus.n > 1 || has(w.long, vowel) || x.coda.n + next.onset.n + (if has(w.rhotic, vowel) { 1 } else { 0 }) >= 2
+}
+fn lower_main(mut word: [Syl]) { for i in 0..word.len() { if word[i].stress == PRIMARY { word[i].stress = SECONDARY } } }
+
+/// Moves the main stress to the root's last syllable, or to the one before when the last is light.
+fn attract(mut word: [Syl], suffix: u64, start: u64, w: Option<Weight>) {
+    let last = suffix - 1
+    let skips = false
+    if w is .Some(x) { skips = last > start && word[last].stress != PRIMARY && !heavy(word[last], word[suffix], x) }
+    lower_main(mut word)
+    if !skips { word[last].stress = PRIMARY; return }
+    word[last].stress = UNSTRESSED
+    word[last - 1].stress = PRIMARY
+    if last >= start + 2 { word[last - 2].stress = UNSTRESSED }
+}
+fn move_stress(a: Affix, mut word: [Syl], first: u64, is_prefix: bool, start: u64) {
+    match a.effect {
+        .Leave => {
+            if a.pull_beyond == MISSING || is_prefix { return }
+            for i in 0..word.len() {
+                if word[i].stress != PRIMARY { continue }
+                if first > i && first - i > a.pull_beyond { attract(mut word, first, start, a.pull_weight) }
+                return
+            }
+        },
+        .Primary | .PrimaryNoClash => {
+            lower_main(mut word)
+            word[first].stress = PRIMARY
+            if a.effect is .PrimaryNoClash { if first > 0 { word[first - 1].stress = UNSTRESSED } }
+        },
+        .Secondary => { word[first].stress = SECONDARY },
+        .AttractPreceding => { if !is_prefix && first > 0 { attract(mut word, first, start, a.skip_light) } },
+    }
+}
+
+pub fn Morphology.attach(mut m: Morphology, s: Sounds, t: Phonotactics, move built: Vec<Syl>, plan: AffixPlan, mut r: Rng) -> Affixed {
+    let count = built.len()
+    let out = Affixed { word: [], root: [], start: 0, prefix: plan.prefix, prefix_form: 0, suffix: plan.suffix, suffix_form: 0, applied: [] }
+    if plan.prefix != MISSING { out.prefix = host(m.prefixes, plan.prefix, built[0], mut r) }
+    if plan.suffix != MISSING {
+        let hosted = host(m.suffixes, plan.suffix, built[count - 1], mut r)
+        out.suffix = m.choice.refit(m.suffixes, hosted, built, plan.roll)
+        close_ending(s, t, m.suffixes[out.suffix], mut built, mut r)
+    }
+    out.root = built.clone()
+
+    let beside = first_sound(built[0])
+    let neighbor = last_sound(built[count - 1])
+    if out.prefix != MISSING { out.prefix_form = m.prefixes[out.prefix].form_for(beside, built[0]) }
+    let before_root = Phones.empty()
+    if out.prefix != MISSING {
+        for x in m.prefixes[out.prefix].forms[out.prefix_form].syllables { out.word.push(x); before_root = x.coda }
+        out.start = out.word.len()
+    }
+    if out.suffix != MISSING {
+        let a = m.suffixes[out.suffix]
+        out.suffix_form = a.form_for(neighbor, built[count - 1])
+        change_sounds(s, t, a, out.suffix_form, mut built, before_root, out.start > 0, false, mut out.applied)
+        built[count - 1].coda = built[count - 1].coda.concat(a.forms[out.suffix_form].loose)
+    }
+    for x in built { out.word.push(x) }
+    let end = out.start + count
+    if out.suffix != MISSING { for x in m.suffixes[out.suffix].forms[out.suffix_form].syllables { out.word.push(x) } }
+
+    if out.prefix != MISSING { move_stress(m.prefixes[out.prefix], mut out.word, 0, true, 0) }
+    if out.suffix != MISSING && out.word.len() > end {
+        let a = m.suffixes[out.suffix]
+        let stress = out.word[end - 1].stress
+        move_stress(a, mut out.word, end, false, out.start)
+        if out.word[end - 1].stress != stress {
+            // A form can depend on the stress it has just moved.
+            let form = a.form_for(neighbor, out.word[end - 1])
+            if form != out.suffix_form && a.forms[form].syllables.len() > 0 {
+                let onset = out.word[end].onset
+                out.suffix_form = form
+                out.word.truncate(end)
+                for x in a.forms[form].syllables { out.word.push(x) }
+                out.word[end].onset = onset
+            }
+        }
+    }
+
+    let before = out.word.clone()
+    repair_stressed(s, t, mut out.word, out.root, out.start, mut r)
+    clear_weak_secondary(t, mut out.word)
+    let repaired = false
+    for i in 0..count {
+        let x = out.word[out.start + i]
+        repaired = x.nucleus != before[out.start + i].nucleus
+        if repaired {
+            out.root[i].nucleus = x.nucleus
+            out.root[i].stress = x.stress
+        }
+    }
+    if repaired && out.suffix != MISSING {
+        let root = out.word[out.start..end].to_vec()
+        change_sounds(s, t, m.suffixes[out.suffix], out.suffix_form, mut root, before_root, out.start > 0, true, mut out.applied)
+        out.word[end - 1] = root[count - 1]
+    }
+    out
+}
+
+fn first_sound(x: Syl) -> u64 { if x.onset.n > 0 { x.onset.at(0) } else { x.nucleus.at(0) } }
+
+fn is_vowel_letter(c: u8) -> bool { c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y' }
+
+/// What a final "e" does for the syllable it ends.
+fn final_e(s: Sounds, letters: str, x: Syl) -> u64 {
+    let n = letters.len()
+    if n == 0 || letters.byte(n - 1) != 'e' { return NO_E }
+    let before: u8 = if n > 1 { letters.byte(n - 2) } else { 0u8 }
+    let earlier: u8 = if n > 2 { letters.byte(n - 3) } else { 0u8 }
+    if x.coda.n > 0 {
+        let manner = s.all[x.coda.last()].manner
+        return if (before == 'c' || before == 'g') && (manner == SIBILANT || manner == AFFRICATE) { SOFTENING } else { SILENT }
+    }
+    if before == 'u' { return SILENT }
+    if is_vowel_letter(before) || !(before == 'r' || before == 'w') { return VOWEL }
+    // An "r" or "w" that the syllable does not say belongs to its vowel.
+    if x.onset.n > 0 { if s.all[x.onset.last()].name == (if before == 'r' { "r" } else { "w" }) { return VOWEL } }
+    if is_vowel_letter(earlier) { return SILENT }
+    if before != 'r' || ((earlier == 'c' || earlier == 'g') && x.onset.n > 0 && s.all[x.onset.last()].manner == STOP) { return VOWEL }
+    RHOTIC
+}
+
+/// Joins the letters of the prefix, root and suffix, changing the root's ending as English does: "bake" and "baking".
+pub fn Morphology.write(m: Morphology, s: Sounds, x: Affixed, move letters: str) -> str {
+    let out = if x.prefix == MISSING { "" } else { m.prefixes[x.prefix].forms[x.prefix_form].written.clone() }
+    if x.suffix == MISSING {
+        out.push(letters)
+        return out
+    }
+    let a = m.suffixes[x.suffix]
+    let ending = x.root[x.root.len() - 1]
+    for y in x.applied {
+        let rule = a.sound_rules[y.rule]
+        if rule.find is .Some(re) { if re.find(letters) is .Some(at) { letters = put(letters, at, rule.put) } }
+        if y.from == NONE { continue }
+        let phones = if y.vowel { ending.nucleus } else { ending.coda }
+        if y.index < phones.n && phones.at(y.index) == y.from {
+            if y.vowel { ending.nucleus = phones.set(y.index, y.to) } else { ending.coda = phones.set(y.index, y.to) }
+        }
+    }
+    let written = a.forms[x.suffix_form].written.clone()
+    let fired: u64 = 0
+    for t in a.respellings {
+        if t.blocked & fired != 0 { continue }
+        if t.affix is .Some(re) { if re.find(written).is_none() { continue } }
+        if !any_holds(t.tests, ending) { continue }
+        if t.final_e != 0 && !has(t.final_e, final_e(s, letters, ending)) { continue }
+        let .Some(at) = t.find.find(letters) else { continue }
+        letters = put(letters, at, t.put)
+        fired = fired | t.name
+        if t.affix_written is .Some(other) { written = other.clone() }
+    }
+    out.push(letters)
+    out.push(written)
+    out
+}

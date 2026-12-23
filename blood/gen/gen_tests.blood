@@ -1,0 +1,48 @@
+/// Checks that need no exported config. The README shows how to compare whole words with the TypeScript.
+namespace unglish
+
+fn pattern(source: str) -> Regex fails { BadConfig } {
+    let r = Reader { text: source.clone(), at: 0, groups: 0 }
+    let steps = read_choice(mut r)?
+    steps.push(.Done)
+    Regex { steps }
+}
+
+fn swap(source: str, s: str, with: str) -> str fails { BadConfig } {
+    if pattern(source)?.find(s) is .Some(m) { put(s, m, with) } else { "no match" }
+}
+
+fn refused(source: str) -> bool {
+    try {
+        let _ = pattern(source)?
+        false
+    } catch { BadConfig { .. } => true }
+}
+
+test "patterns replace what JavaScript would" {
+    assert swap("([^aeiou])y$", "happy", "$1i")? == "happi"
+    assert swap("([^aeiou])y$", "play", "$1i")? == "no match"
+    assert swap("([bdg])\\1$", "bigg", "$1")? == "big"
+    assert swap("e(?=[aeiou])", "makeing", "")? == "making"
+    assert swap("^(?:un|in)+", "ununinside", "<$&>")? == "<ununin>side"
+    assert swap("S$", "gas", "ss")? == "gass"
+}
+
+test "a pattern the matcher cannot read is refused" {
+    assert refused("a*")
+    assert refused("\\w")
+    assert !refused("a+")
+}
+
+fn draws(seed: u32) -> [u32; 3] {
+    let r = Rng { t: seed }
+    let out: [u32; 3] = [0; 3]
+    for i in 0..3 { out[i] = (r.next() * 4294967296.0).to_u32() }
+    out
+}
+
+test "seeds draw the same numbers as createSeededRng" {
+    assert draws(0) == [1144304738, 1416247, 958946056]
+    assert draws(42) == [2581720956, 1925393290, 3661312704]
+    assert draws(4294967295) == [3850105811, 813802916, 3073704848]
+}

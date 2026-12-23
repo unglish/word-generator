@@ -1,0 +1,459 @@
+/// The spelling tables: which letters stand for which sounds, and how often one letters-and-sounds pair follows another.
+/// Pair 0 is the edge of the root. Pairs for the same sounds are numbered side by side and form one group.
+namespace unglish
+
+/// Counts for the few pairs seen after each history. A history is one row.
+struct Sparse {
+    rows: u64,
+    /// For each group and row: where its entries start times 256, plus how many there are.
+    spans: Vec<u64>,
+    /// The pair's place inside its group.
+    local: Vec<u64>,
+    count: Vec<f64>,
+    /// How much weight goes to the shorter history.
+    lower: Vec<f64>,
+    scale: Vec<f64>,
+    ends: Vec<f64>,
+}
+
+@derive(Copy)
+struct Entry { pair: u64, count: f64 }
+
+struct Groups { lo: Vec<u64>, len: Vec<u64>, of: Vec<u64> }
+
+/// The groups one step can take: the next sound alone, or the next two as one spelling (`len2` is 0 if there is none).
+@derive(Copy)
+struct Step { g1: u64, lo1: u64, len1: u64, g2: u64, lo2: u64, len2: u64 }
+
+fn Sparse.new(mut rows: Vec<Vec<Entry>>, g: Groups) -> Sparse {
+    let n = rows.len()
+    let spans: Vec<u64> = Vec.with_capacity(n * g.lo.len())
+    for _ in 0..n * g.lo.len() { spans.push(0) }
+    let s = Sparse { rows: n, spans, local: [], count: [], lower: fill(n, 0.0), scale: fill(n, 0.0), ends: fill(n, 0.0) }
+    for r in 0..n {
+        if rows[r].len() == 0 { continue }
+        rows[r].sort_by { (a: Entry, b: Entry) -> std.Ordering => a.pair.cmp(b.pair) }
+        let total: f64 = 0.0
+        for e in rows[r] {
+            let group = g.of[e.pair]
+            let at = group * n + r
+            s.spans[at] = if s.spans[at] == 0 { s.count.len() * 256 + 1 } else { s.spans[at] + 1 }
+            s.local.push(e.pair - g.lo[group])
+            s.count.push(e.count)
+            if e.pair == 0 { s.ends[r] = e.count }
+            total = total + e.count
+        }
+        let types = rows[r].len().to_f64()
+        s.lower[r] = types / (total + types)
+        s.scale[r] = 1.0 / (total + types)
+    }
+    s
+}
+fn Sparse.dot(s: Sparse, row: u64, step: Step, ahead: [f64]) -> f64 {
+    let count: [f64] = s.count
+    let local: [u64] = s.local
+    let sum: f64 = 0.0
+    let span = s.spans[step.g1 * s.rows + row]
+    let from = span >> 8
+    for j in from..from + (span & 255) { sum = sum + count[j] * ahead[local[j]] }
+    if step.len2 > 0 {
+        span = s.spans[step.g2 * s.rows + row]
+        from = span >> 8
+        for j in from..from + (span & 255) { sum = sum + count[j] * ahead[step.len1 + local[j]] }
+    }
+    sum
+}
+fn Sparse.at(s: Sparse, row: u64, group: u64, local: u64) -> f64 {
+    let span = s.spans[group * s.rows + row]
+    let from = span >> 8
+    for j in from..from + (span & 255) { if s.local[j] == local { return s.count[j] } }
+    0.0
+}
+fn Sparse.mix(s: Sparse, row: u64, shorter: f64, seen: f64) -> f64 { s.lower[row] * shorter + seen * s.scale[row] }
+
+/// A chance for every pair after each history, stored group by group.
+struct Dense { start: Vec<u64>, data: Vec<f64> }
+
+fn Dense.new(rows: [f64], g: Groups) -> Dense {
+    let width = g.of.len()
+    let n = rows.len() / width
+    let start: Vec<u64> = []
+    let data: Vec<f64> = Vec.with_capacity(rows.len())
+    for k in 0..g.lo.len() {
+        start.push(data.len())
+        for r in 0..n { for i in 0..g.len[k] { data.push(rows[r * width + g.lo[k] + i]) } }
+    }
+    Dense { start, data }
+}
+fn Dense.dot(d: Dense, row: u64, step: Step, ahead: [f64]) -> f64 {
+    let sum: f64 = 0.0
+    let first = d.start[step.g1] + row * step.len1
+    let chances: [f64] = d.data[first..first + step.len1]
+    for i in 0..step.len1 { sum = sum + chances[i] * ahead[i] }
+    if step.len2 > 0 {
+        let second = d.start[step.g2] + row * step.len2
+        let joined: [f64] = d.data[second..second + step.len2]
+        for i in 0..step.len2 { sum = sum + joined[i] * ahead[step.len1 + i] }
+    }
+    sum
+}
+
+pub struct Spellings {
+    letters: Vec<str>,
+    /// Two for a spelling such as "x" that covers two sounds.
+    width: Vec<u64>,
+    /// A small number for the last letter of each pair.
+    last: Vec<u64>,
+    last_byte: Vec<u8>,
+    letter_count: u64,
+    groups: Groups,
+    /// Group for a sound inside the root, and at its end in a stressed or an unstressed syllable.
+    inside: Vec<u64>,
+    end_stressed: Vec<u64>,
+    end_unstressed: Vec<u64>,
+    /// Group for two sounds spelled together: `[(a * sounds + b) * 3 + kind]`, zero for none.
+    double: Vec<u64>,
+    /// Chances after the last letter, the last two letters, and a whole pair.
+    after_letter: Dense,
+    after_two: Dense,
+    after_pair: Dense,
+    /// Row of `after_two` for a previous letter and a pair; row of `after_pair` for a pair.
+    two: Vec<u64>,
+    whole: Vec<u64>,
+    pair_seen: Vec<bool>,
+    pair: Sparse,
+    letter_pair: Sparse,
+    letter_pair_row: Vec<u64>,
+    two_pairs: Sparse,
+    /// Row of `two_pairs` for the earlier pair and the later one, and the same table turned.
+    history: Vec<u16>,
+    history_turned: Vec<u16>,
+    history_letter: Vec<u64>,
+    end_chance: Vec<f64>,
+    /// `[pair * pairs + next]`: the next letters would make the pair read as another sound.
+    misread: Vec<bool>,
+    misread_at_end: Vec<bool>,
+    word_start_only: Vec<bool>,
+}
+
+fn space_in(t: str) -> u64 {
+    for i in 0..t.len() { if t.byte(i) == ' ' { return i } }
+    t.len()
+}
+fn ints(v: std.json.Value) -> Vec<u64> fails { BadConfig } {
+    let out: Vec<u64> = []
+    for x in list(v)? { out.push(int(x)?) }
+    out
+}
+/// `s`, `s+$` and `s-$`: a sound inside a root, at its end under stress, and at its end without. Zero, one and two.
+fn end_kind(token: str) -> u64 {
+    if token.ends_with("+$") { 1 } else if token.ends_with("-$") { 2 } else { 0 }
+}
+fn bare(token: str) -> view str { if end_kind(token) == 0 { token } else { token[0..token.len() - 2] } }
+
+fn no_entries(n: u64) -> Vec<Vec<Entry>> {
+    let out: Vec<Vec<Entry>> = []
+    for _ in 0..n { out.push([]) }
+    out
+}
+fn add_entries(mut row: Vec<Entry>, flat: [u64], renumber: [u64]) {
+    for k in 0..flat.len() / 2 {
+        let pair = renumber[flat[2 * k]]
+        let count = flat[2 * k + 1].to_f64()
+        let found = false
+        for i in 0..row.len() {
+            if row[i].pair == pair { row[i].count = row[i].count + count; found = true; break }
+        }
+        if !found { row.push(Entry { pair, count }) }
+    }
+}
+/// Mixes a row of counts with the chances from the shorter history. An unseen history keeps the shorter one's chances.
+fn mixed(row: [Entry], shorter: [f64], mut out: Vec<f64>) {
+    let at = out.len()
+    if row.len() == 0 {
+        for w in shorter { out.push(w) }
+        return
+    }
+    let total: f64 = 0.0
+    for e in row { total = total + e.count }
+    let types = row.len().to_f64()
+    let lower = types / (total + types)
+    for w in shorter { out.push(lower * w) }
+    for e in row { out[at + e.pair] = out[at + e.pair] + e.count / (total + types) }
+}
+
+/// Stands for the letter before the first one.
+const EDGE_LETTER: u8 = '^'
+
+fn two_key(before: u8, last: u8) -> u64 { before.to_u64() * 256 + last.to_u64() }
+
+pub fn Spellings.load(s: Sounds, w: std.json.Value) -> Spellings fails { BadConfig } {
+    let raw = list(field(w, "pairs")?)?
+    let listed = raw.len()
+    // Pairs in table order: letters, and the sounds they stand for.
+    let raw_letters: Vec<str> = [""]
+    let raw_keys: Vec<str> = [""]
+    for i in 1..listed {
+        let pair = text(raw[i])?
+        let cut = space_in(pair)
+        raw_letters.push(move pair[0..cut].clone())
+        raw_keys.push(move pair[cut + 1..pair.len()].clone())
+    }
+    let seen: Set<str> = Set.new()
+    for k in raw_keys { seen.insert(k.clone()) }
+    let fallback = field(w, "fallback")?
+    let fallback_sounds = keys(fallback)?
+    for i in 0..fallback_sounds.len() {
+        if seen.contains(fallback_sounds[i]) { continue }
+        raw_letters.push(text(values(fallback)?[i])?.to_owned())
+        raw_keys.push(fallback_sounds[i].clone())
+    }
+    let n = raw_keys.len()
+
+    let group_ids: Map<str, u64> = Map.new()
+    let members: Vec<Vec<u64>> = [[0]]
+    for i in 1..n {
+        if group_ids.lookup(raw_keys[i]) is .Some(g) { members[g].push(i) } else {
+            group_ids.insert(raw_keys[i].clone(), members.len())
+            members.push([i])
+        }
+    }
+    let g = Groups { lo: [], len: [], of: [] }
+    let renumber: Vec<u64> = zeros(n)
+    let letters: Vec<str> = []
+    let width: Vec<u64> = []
+    let numbers: Map<str, u64> = Map.new()
+    for k in 0..members.len() {
+        g.lo.push(letters.len())
+        g.len.push(members[k].len())
+        assert members[k].len() < 256
+        for old in members[k] {
+            renumber[old] = letters.len()
+            numbers.insert("${raw_letters[old]} ${raw_keys[old]}", letters.len())
+            g.of.push(k)
+            letters.push(raw_letters[old].clone())
+            width.push(if space_in(raw_keys[old]) < raw_keys[old].len() { 2 } else { 1 })
+        }
+    }
+
+    let sounds = s.len()
+    let inside = zeros(sounds)
+    let plus = zeros(sounds)
+    let minus = zeros(sounds)
+    let double = zeros(sounds * sounds * 3)
+    for k in 1..members.len() {
+        let key: view str = raw_keys[members[k][0]]
+        let cut = space_in(key)
+        if cut == key.len() {
+            let id = s.names.id(bare(key))?
+            match end_kind(key) { 1 => { plus[id] = k }, 2 => { minus[id] = k }, _ => { inside[id] = k } }
+        } else {
+            let second: view str = key[cut + 1..key.len()]
+            double[(s.names.id(key[0..cut])? * sounds + s.names.id(bare(second))?) * 3 + end_kind(second)] = k
+        }
+    }
+    let end_stressed: Vec<u64> = []
+    let end_unstressed: Vec<u64> = []
+    for i in 0..sounds {
+        end_stressed.push(if plus[i] > 0 { plus[i] } else if minus[i] > 0 { minus[i] } else { inside[i] })
+        end_unstressed.push(if minus[i] > 0 { minus[i] } else if plus[i] > 0 { plus[i] } else { inside[i] })
+    }
+
+    // Letters are numbered from 1; 0 means no letter before.
+    let last_byte: Vec<u8> = []
+    for p in 0..n { last_byte.push(if p == 0 { '^' } else { letters[p].byte(letters[p].len() - 1) }) }
+    let letter_ids = zeros(256)
+    let letter_bytes: Vec<u8> = [0u8]
+    let last: Vec<u64> = []
+    for b in last_byte {
+        if letter_ids[b.to_u64()] == 0 {
+            letter_ids[b.to_u64()] = letter_bytes.len()
+            letter_bytes.push(b)
+        }
+        last.push(letter_ids[b.to_u64()])
+    }
+    let contexts = letter_bytes.len()
+
+    let follows = list(field(w, "follows")?)?
+    let trigrams = field(w, "trigrams")?
+    let histories = ints(field(trigrams, "histories")?)?
+    let trigram_follows = list(field(trigrams, "follows")?)?
+
+    // How often each pair occurs at all.
+    let share = fill(n, 0.0)
+    let pair_rows = no_entries(n)
+    let pair_seen: Vec<bool> = []
+    for _ in 0..n { pair_seen.push(false) }
+    for old in 0..follows.len() {
+        let flat = ints(follows[old])?
+        for k in 0..flat.len() / 2 {
+            let next = renumber[flat[2 * k]]
+            share[next] = share[next] + flat[2 * k + 1].to_f64()
+        }
+        add_entries(mut pair_rows[renumber[old]], flat, renumber)
+        pair_seen[renumber[old]] = true
+    }
+    let tokens: f64 = 0.0
+    for c in share { tokens = tokens + c }
+    for p in 0..n { share[p] = share[p] / tokens }
+    for old in listed..n { share[renumber[old]] = 1.0 / tokens }
+
+    // Shorter histories are counted from the longer ones.
+    let letter_rows = no_entries(contexts)
+    let two_ids: Map<u64, u64> = Map.new()
+    let two_keys: Vec<u64> = [0]
+    let two_rows = no_entries(1)
+    let letter_pair_row = zeros(contexts * n)
+    let letter_pair_rows = no_entries(1)
+    let history_rows = no_entries(1)
+    let history: Vec<u16> = Vec.with_capacity(n * n)
+    let history_turned: Vec<u16> = Vec.with_capacity(n * n)
+    for _ in 0..n * n { history.push(0u16); history_turned.push(0u16) }
+    let history_letter: Vec<u64> = [0]
+    let starts = ints(follows[0])?
+    add_entries(mut letter_rows[last[0]], starts, renumber)
+    two_ids.insert(EDGE_LETTER.to_u64(), 1)
+    two_keys.push(EDGE_LETTER.to_u64())
+    two_rows.push([])
+    add_entries(mut two_rows[1], starts, renumber)
+    for k in 0..trigram_follows.len() {
+        let before = renumber[histories[2 * k]]
+        let after = renumber[histories[2 * k + 1]]
+        let flat = ints(trigram_follows[k])?
+        add_entries(mut letter_rows[last[after]], flat, renumber)
+        let spelled = letters[after].len()
+        let key = two_key(if spelled > 1 { letters[after].byte(spelled - 2) } else { last_byte[before] }, last_byte[after])
+        let row = two_rows.len()
+        if two_ids.lookup(key) is .Some(found) { row = found } else {
+            two_ids.insert(key, row)
+            two_keys.push(key)
+            two_rows.push([])
+        }
+        add_entries(mut two_rows[row], flat, renumber)
+        let at = last[before] * n + after
+        if letter_pair_row[at] == 0 {
+            letter_pair_row[at] = letter_pair_rows.len()
+            letter_pair_rows.push([])
+        }
+        add_entries(mut letter_pair_rows[letter_pair_row[at]], flat, renumber)
+        history[before * n + after] = history_rows.len().to_u16()
+        history_turned[after * n + before] = history_rows.len().to_u16()
+        history_letter.push(last[before])
+        history_rows.push([])
+        add_entries(mut history_rows[k + 1], flat, renumber)
+    }
+
+    let after_letter: Vec<f64> = fill(n, 0.0)
+    for l in 1..contexts { mixed(letter_rows[l], share, mut after_letter) }
+    let after_two: Vec<f64> = fill(n, 0.0)
+    for t in 1..two_keys.len() {
+        let l = letter_ids[two_keys[t] & 255]
+        mixed(two_rows[t], after_letter[l * n..(l + 1) * n], mut after_two)
+    }
+    let two = zeros(contexts * n)
+    for p in 0..n {
+        let spelled = letters[p].len()
+        for l in 0..contexts {
+            let key: u64 = if spelled > 1 { two_key(letters[p].byte(spelled - 2), last_byte[p]) }
+                else if spelled == 0 { if l == 0 { EDGE_LETTER.to_u64() } else { letter_bytes[l].to_u64() } }
+                else { two_key(letter_bytes[l], last_byte[p]) }
+            two[l * n + p] = two_ids.lookup(key).unwrap_or(0)
+        }
+    }
+
+    let pair = Sparse.new(mut pair_rows, g)
+    let whole: Vec<u64> = []
+    let after_pair: Vec<f64> = []
+    let whole_count: u64 = 0
+    for p in 0..n {
+        if p > 0 && letters[p].len() < 2 { whole.push(MISSING); continue }
+        whole.push(whole_count)
+        whole_count = whole_count + 1
+        let shorter: [f64] = if two[p] > 0 { after_two[two[p] * n..(two[p] + 1) * n] } else { after_letter[last[p] * n..(last[p] + 1) * n] }
+        let at = after_pair.len()
+        if !pair_seen[p] {
+            for x in shorter { after_pair.push(x) }
+            continue
+        }
+        for x in shorter { after_pair.push(pair.lower[p] * x) }
+        for e in pair_rows[p] { after_pair[at + e.pair] = after_pair[at + e.pair] + e.count * pair.scale[p] }
+    }
+
+    let letter_pair = Sparse.new(mut letter_pair_rows, g)
+    let end_chance: Vec<f64> = []
+    for l in 0..contexts {
+        for p in 0..n {
+            let at = l * n + p
+            let chance: f64 = 0.0
+            if whole[p] != MISSING { chance = after_pair[whole[p] * n] } else {
+                chance = if two[at] > 0 { after_two[two[at] * n] } else { after_letter[last[p] * n] }
+                if pair_seen[p] { chance = pair.mix(p, chance, pair.ends[p]) }
+            }
+            let row = letter_pair_row[at]
+            if row > 0 { chance = letter_pair.mix(row, chance, letter_pair.ends[row]) }
+            end_chance.push(chance)
+        }
+    }
+
+    let misread: Vec<bool> = []
+    for _ in 0..n * n { misread.push(false) }
+    let misread_at_end: Vec<bool> = []
+    let word_start_only: Vec<bool> = []
+    for _ in 0..n { misread_at_end.push(false); word_start_only.push(false) }
+    for rule in list(field(w, "misread")?)? {
+        let form = text(field(rule, "letters")?)?
+        let sound = text(field(rule, "sound")?)?
+        if numbers.lookup("$form $sound") is .Some(p) {
+            for start in list(field(rule, "before")?)? {
+                let begins = text(start)?
+                for next in 0..n { if letters[next].starts_with(begins) { misread[p * n + next] = true } }
+            }
+        }
+        if rule.get_view("atEnd") is .Some(v) {
+            if flag(v)? {
+                for mark in ["", "+$", "-$"] {
+                    if numbers.lookup("$form $sound$mark") is .Some(p) { misread_at_end[p] = true }
+                }
+            }
+        }
+    }
+    for rule in list(field(w, "wordStartOnly")?)? {
+        if numbers.lookup("${text(field(rule, "letters")?)?} ${text(field(rule, "sound")?)?}") is .Some(p) { word_start_only[p] = true }
+    }
+
+    Spellings {
+        after_letter: Dense.new(after_letter, g), after_two: Dense.new(after_two, g), after_pair: Dense.new(after_pair, g),
+        pair, letter_pair, two_pairs: Sparse.new(mut history_rows, g),
+        letters, width, last, last_byte, letter_count: contexts, groups: g, inside, end_stressed, end_unstressed, double,
+        two, whole, pair_seen, letter_pair_row, history, history_turned, history_letter, end_chance,
+        misread, misread_at_end, word_start_only,
+    }
+}
+
+/// The number of a pair written `letters sound`, or `MISSING`.
+pub fn Spellings.find(t: Spellings, letters: str, group: u64) -> u64 {
+    let lo = t.groups.lo[group]
+    for p in lo..lo + t.groups.len[group] { if t.letters[p] == letters { return p } }
+    MISSING
+}
+
+/// The chance of `next` after the pairs `before` and `last`. `before` is `MISSING` at the start of the root.
+pub fn Spellings.chance(t: Spellings, before: u64, last: u64, group: u64, local: u64) -> f64 {
+    let n = t.letters.len()
+    let letter = if before == MISSING { 0 } else { t.last[before] }
+    let at = letter * n + last
+    let size = t.groups.len[group]
+    let c: f64 = 0.0
+    if t.whole[last] != MISSING { c = t.after_pair.data[t.after_pair.start[group] + t.whole[last] * size + local] } else {
+        c = if t.two[at] > 0 { t.after_two.data[t.after_two.start[group] + t.two[at] * size + local] }
+            else { t.after_letter.data[t.after_letter.start[group] + t.last[last] * size + local] }
+        if t.pair_seen[last] { c = t.pair.mix(last, c, t.pair.at(last, group, local)) }
+    }
+    let row = t.letter_pair_row[at]
+    if row > 0 { c = t.letter_pair.mix(row, c, t.letter_pair.at(row, group, local)) }
+    if before != MISSING {
+        let h = t.history[before * n + last].to_u64()
+        if h > 0 { c = t.two_pairs.mix(h, c, t.two_pairs.at(h, group, local)) }
+    }
+    c
+}

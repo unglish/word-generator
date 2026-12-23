@@ -1,0 +1,204 @@
+/// What happens where two syllables meet.
+namespace unglish
+
+/// A cluster that softens one step before some following onset, for example the "nks" in "sphinxes".
+pub struct CodaDrop { coda: Phones, onset: u64, probability: f64, keep_before: Vec<Phones> }
+pub struct OnsetSwap { coda: Phones, source: u64, target: u64, usable: bool, rimes: Vec<Phones> }
+
+pub struct Joins {
+    equal_drop: f64,
+    rising_drop: f64,
+    coda_drops: Vec<CodaDrop>,
+    swaps: Vec<OnsetSwap>,
+    bridges: Vec<Len>,
+    h: u64,
+    s: u64,
+    ptk: u64,
+    back_vowels: u64,
+}
+
+pub fn Joins.load(s: Sounds, t: Phonotactics, config: std.json.Value) -> Joins fails { BadConfig } {
+    let root = field(config, "root")?
+    let drops = field(root, "boundaryDrops")?
+    let coda_drops: Vec<CodaDrop> = []
+    for x in list(field(root, "medialCodaDrops")?)? {
+        let keep_before: Vec<Phones> = []
+        for y in list(field(x, "keepBefore")?)? { keep_before.push(s.names.phones(y)?) }
+        coda_drops.push(CodaDrop {
+            coda: s.names.phones(field(x, "coda")?)?, onset: s.names.id(text(field(x, "onsetInitial")?)?)?,
+            probability: num(field(x, "probability")?)?, keep_before,
+        })
+    }
+    let swaps: Vec<OnsetSwap> = []
+    for x in list(field(root, "medialOnsetAlternations")?)? {
+        let rimes: Vec<Phones> = []
+        for y in list(field(x, "rimes")?)? { rimes.push(s.names.phones(y)?) }
+        let coda = s.names.phones(field(x, "coda")?)?
+        let target = s.names.id(text(field(x, "target")?)?)?
+        swaps.push(OnsetSwap {
+            coda, source: s.names.id(text(field(x, "source")?)?)?, target, rimes,
+            usable: onset_legal(s, t, Phones.one(target), false) && !has(t.banned_joins[coda.last()], target),
+        })
+    }
+    let bridges: Vec<Len> = []
+    for x in list(field(root, "hiatusBridges")?)? {
+        let id = s.names.id(text(item(x, 0)?)?)?
+        let w = num(item(x, 1)?)?
+        if w > 0.0 && onset_legal(s, t, Phones.one(id), false) { bridges.push(Len { len: id, w }) }
+    }
+    let repairs = list(field(root, "repairs")?)?
+    let expected = ["repairClusters", "repairFinalCoda", "repairClusterShape", "repairHAfterBackVowel"]
+    if repairs.len() != 4 { fail BadConfig { what: "this port runs the four English root repairs" } }
+    for i in 0..4 { if text(repairs[i])? != expected[i] { fail BadConfig { what: "this port runs the four English root repairs in order" } } }
+    Joins {
+        equal_drop: num(field(drops, "equalSonorityDrop")?)?, rising_drop: num(field(drops, "risingCodaDrop")?)?,
+        coda_drops, swaps, bridges,
+        h: s.names.id("h")?, s: s.names.id("s")?,
+        ptk: (1u64 << s.names.id("p")?) | (1u64 << s.names.id("t")?) | (1u64 << s.names.id("k")?),
+        back_vowels: (1u64 << s.names.id("ʌ")?) | (1u64 << s.names.id("ʊ")?),
+    }
+}
+
+fn rising(s: Sounds, coda: Phones) -> bool {
+    if coda.n < 2 { return false }
+    for i in 0..coda.n - 1 { if s.all[coda.at(i)].class < s.all[coda.at(i + 1)].class { return true } }
+    false
+}
+
+/// Whether the sounds fall in loudness up to the join and rise after it.
+fn loudness_ok(s: Sounds, j: Joins, coda: Phones, onset: Phones, swapped: bool) -> bool {
+    if coda.n + onset.n <= 2 { return true }
+    for i in 0..onset.n - 1 {
+        if s.all[onset.at(i)].class > s.all[onset.at(i + 1)].class && onset.at(i) != j.s && onset.at(i + 1) != j.s { return false }
+    }
+    if rising(s, coda) { return false }
+    if swapped && onset.n == 1 {
+        for x in j.swaps { if x.target == onset.at(0) && x.coda == coda { return true } }
+    }
+    let left = s.all[coda.last()].class
+    let right = s.all[onset.at(0)].class
+    if left == right && coda.last() != j.s && onset.at(0) != j.s { return false }
+    !(right > left && onset.at(0) != j.s)
+}
+
+fn sounds_meet(s: Sounds, j: Joins, a: u64, b: u64, onset: Phones) -> bool {
+    if a == b { return false }
+    let left = s.all[a]
+    let right = s.all[b]
+    let lm = left.manner_group()
+    let rm = right.manner_group()
+    if lm == rm && left.place == right.place { return false }
+    if lm == STOP && rm == STOP && !left.coronal() && !right.coronal() { return false }
+    if lm == STOP && rm == STOP && left.voiced != right.voiced { return false }
+    if a == j.s { return true }
+    if onset.n >= 2 && b == j.s && has(j.ptk, onset.at(1)) { return true }
+    if right.coronal() { return true }
+    lm != rm || left.place_group() != right.place_group()
+}
+
+fn join_ok(s: Sounds, j: Joins, coda: Phones, onset: Phones, swapped: bool) -> bool {
+    if coda.n == 0 || onset.n == 0 { return true }
+    sounds_meet(s, j, coda.last(), onset.at(0), onset) && loudness_ok(s, j, coda, onset, swapped)
+}
+
+/// Drops coda sounds that cannot stand before the next onset.
+pub fn Joins.settle(j: Joins, s: Sounds, t: Phonotactics, mut left: Syl, right: Syl, mut r: Rng) {
+    if left.coda.n >= 2 && right.onset.n > 0 {
+        for d in j.coda_drops {
+            if d.onset != right.onset.at(0) || d.coda != left.coda { continue }
+            let next = right.onset.concat(right.nucleus).concat(right.coda)
+            let kept = false
+            for k in d.keep_before { if k == next { kept = true; break } }
+            let shorter = left.coda.pop()
+            if d.probability > 0.0 && !kept && coda_allowed(s, t, shorter, false) && t.rime_ok(left.onset, left.nucleus, shorter, false) {
+                if r.coin(d.probability) { left.coda = shorter }
+            }
+            break
+        }
+    }
+    if left.coda.n == 0 || right.onset.n == 0 { return }
+    if s.all[right.onset.at(0)].level == s.all[left.coda.last()].level && r.coin(j.equal_drop) { left.coda = left.coda.pop() }
+    if left.coda.n > 0 && rising(s, left.coda) && r.coin(j.rising_drop) { left.coda = left.coda.pop() }
+    while left.coda.n > 0 && !join_ok(s, j, left.coda, right.onset, false) { left.coda = left.coda.pop() }
+}
+
+/// An "h" after a short back vowel is dropped, so it cannot bridge two vowels there either.
+fn Joins.drops_onset(j: Joins, left: Syl, onset: Phones) -> bool {
+    left.coda.n == 0 && has(j.back_vowels, left.nucleus.last()) && onset.n == 1 && onset.at(0) == j.h
+}
+
+pub fn Joins.bridge_vowels(j: Joins, mut word: [Syl], planned: u64, mut r: Rng) {
+    if j.bridges.len() == 0 { return }
+    for i in 1..word.len() {
+        if word[i - 1].coda.n > 0 || word[i].onset.n > 0 || has(planned, i) { continue }
+        let kept: Vec<Len> = []
+        for b in j.bridges { if !j.drops_onset(word[i - 1], Phones.one(b.len)) { kept.push(b) } }
+        if kept.len() > 0 { word[i].onset = Phones.one(pick_len(kept, mut r)) }
+    }
+}
+
+/// The fixed clean-up every root gets, in the config's order.
+pub fn Joins.repair(j: Joins, s: Sounds, t: Phonotactics, mut word: [Syl]) {
+    let count = word.len()
+    for i in 1..count {
+        while word[i - 1].coda.n > 0 && word[i].onset.n > 0 && has(t.banned_joins[word[i - 1].coda.last()], word[i].onset.at(0)) {
+            if t.drop_coda { word[i - 1].coda = word[i - 1].coda.pop() } else { word[i].onset = word[i].onset.skip(1) }
+        }
+    }
+    while word[count - 1].coda.n > 0 && !has(t.allowed_final, word[count - 1].coda.last()) { word[count - 1].coda = word[count - 1].coda.pop() }
+    for i in 0..count {
+        if word[i].onset.n > t.max_onset { word[i].onset = word[i].onset.skip(word[i].onset.n - t.max_onset) }
+        let coda = word[i].coda
+        if coda.n > 0 {
+            let most = t.max_coda + if has(t.appendants, coda.last()) { 1 } else { 0 }
+            if coda.n > most { coda = coda.skip(coda.n - most) }
+        }
+        if t.voicing_agreement && coda.n >= 2 { coda = agree_in_voice(s, coda) }
+        if t.homorganic && coda.n >= 2 { coda = agree_in_place(s, coda) }
+        word[i].coda = coda
+    }
+    for i in 1..count { if j.drops_onset(word[i - 1], word[i].onset) { word[i].onset = Phones.empty() } }
+}
+
+fn agree_in_voice(s: Sounds, coda: Phones) -> Phones {
+    let last: u64 = NONE
+    for i in 0..coda.n { if s.all[coda.at(i)].obstruent() { last = i } }
+    if last == NONE { return coda }
+    let voiced = s.all[coda.at(last)].voiced
+    let out = coda
+    let i = coda.n - 1
+    while i > 0 {
+        i = i - 1
+        let x = s.all[out.at(i)]
+        if x.obstruent() && x.voiced != voiced { out = out.remove(i) }
+    }
+    out
+}
+fn agree_in_place(s: Sounds, coda: Phones) -> Phones {
+    let out = coda
+    let i = coda.n - 1
+    while i > 0 {
+        i = i - 1
+        let x = s.all[out.at(i)]
+        let y = s.all[out.at(i + 1)]
+        if x.manner == NASAL && y.manner == STOP && x.place != y.place { out = out.remove(i) }
+    }
+    out
+}
+
+/// After "nk", an "s" onset becomes the sound English roots have there.
+pub fn Joins.swap_onsets(j: Joins, s: Sounds, t: Phonotactics, mut word: [Syl]) {
+    for i in 1..word.len() {
+        let coda = word[i - 1].coda
+        let right = word[i]
+        if coda.n == 0 || right.onset.n != 1 || right.nucleus.n != 1 { continue }
+        let rime = right.nucleus.concat(right.coda)
+        for x in j.swaps {
+            if !x.usable || x.coda != coda || x.source != right.onset.at(0) || !x.rimes.contains(rime) { continue }
+            let onset = Phones.one(x.target)
+            if !join_ok(s, j, coda, onset, true) || !t.rime_ok(onset, right.nucleus, right.coda, i == word.len() - 1) { continue }
+            word[i].onset = onset
+            break
+        }
+    }
+}

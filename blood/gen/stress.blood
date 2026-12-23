@@ -1,0 +1,243 @@
+/// Stress patterns drawn from counts of real roots, and what each stress level does to vowels.
+namespace unglish
+
+pub const P: u64 = 0
+pub const S: u64 = 1
+pub const U: u64 = 2
+
+pub const OPEN: u64 = 0
+pub const CLOSED: u64 = 1
+pub const BEFORE_VOWEL: u64 = 2
+
+/// 0 for an open syllable, 1 for one closing sound, 2 for more.
+pub fn coda_bucket(length: u64) -> u64 { if length > 1 { 2 } else { length } }
+
+pub fn mark_of(level: u64) -> u64 {
+    match level { P => PRIMARY, S => SECONDARY, _ => UNSTRESSED }
+}
+
+pub struct Pattern { levels: Vec<u64>, roots: f64 }
+
+/// How a stress level shifts the vowels of one kind of syllable.
+pub struct VowelStress {
+    level: u64,
+    factor: Vec<f64>,
+    probability: Vec<f64>,
+    /// Vowels with a counted probability; 0 when the level was never seen here.
+    seen: u64,
+}
+
+pub struct Stress {
+    /// Patterns by syllable count, commonest first.
+    patterns: Vec<Vec<Pattern>>,
+    /// Closure shares by position, closure and level.
+    shares: Vec<f64>,
+    vowels: Vec<VowelStress>,
+    /// Positions with no syllable seen before a vowel use their open syllables' numbers.
+    has_before_vowel: [bool; 3],
+    weak_onsets: Vec<f64>,
+    has_weak_onsets: bool,
+    /// Weak final onset counts by the sound before them and the coda bucket after.
+    onset_contexts: Vec<Vec<f64>>,
+    schwa_codas: Vec<Vec<f64>>,
+}
+
+pub fn fill(n: u64, value: f64) -> Vec<f64> {
+    let v: Vec<f64> = Vec.with_capacity(n)
+    for _ in 0..n { v.push(value) }
+    v
+}
+
+fn closure_name(closure: u64) -> str {
+    match closure { OPEN => "open", CLOSED => "closed", _ => "beforeVowel" }
+}
+
+/// Counts by vowel, closure and level at one position.
+struct Counts { ids: Vec<u64>, seen: Vec<bool>, n: Vec<f64> }
+
+fn Counts.load(s: Sounds, v: std.json.Value) -> Counts fails { BadConfig } {
+    let ids: Vec<u64> = []
+    let seen: Vec<bool> = []
+    let n: Vec<f64> = []
+    let rows = values(v)?
+    let names = keys(v)?
+    for i in 0..rows.len() {
+        ids.push(s.names.id(names[i])?)
+        for closure in 0..3 {
+            let present = rows[i].get_view(closure_name(closure))
+            seen.push(present.is_some())
+            for level in 0..3 { n.push(if present is .Some(c) { num(item(c, level)?)? } else { 0.0 }) }
+        }
+    }
+    Counts { ids, seen, n }
+}
+fn Counts.at(c: Counts, i: u64, closure: u64, level: u64) -> f64 { c.n[(i * 3 + closure) * 3 + level] }
+fn Counts.total(c: Counts, closure: u64, level: u64) -> f64 {
+    let total: f64 = 0.0
+    for i in 0..c.ids.len() { total = total + c.at(i, closure, level) }
+    total
+}
+
+fn weak_onsets(s: Sounds, v: std.json.Value) -> Vec<f64> fails { BadConfig } {
+    let out = fill(s.len(), 1.0)
+    let total: f64 = 0.0
+    let weak: f64 = 0.0
+    for row in values(v)? {
+        total = total + num(item(row, 0)?)? + num(item(row, 1)?)? + num(item(row, 2)?)?
+        weak = weak + num(item(row, 2)?)?
+    }
+    if weak == 0.0 || weak == total { return out }
+    let share = weak / total
+    let names = keys(v)?
+    let rows = values(v)?
+    for i in 0..rows.len() {
+        let seen = num(item(rows[i], 0)?)? + num(item(rows[i], 1)?)? + num(item(rows[i], 2)?)?
+        if seen == 0.0 { continue }
+        let rate = (num(item(rows[i], 2)?)? + 10.0 * share) / (seen + 10.0)
+        out[s.names.id(names[i])?] = std.f64.pow(rate / share, 2.0 / 3.0)
+    }
+    out
+}
+
+pub fn Stress.load(s: Sounds, config: std.json.Value) -> Stress fails { BadConfig } {
+    let table = field(field(field(config, "phonotactics")?, "stress")?, "fitted")?
+    let patterns: Vec<Vec<Pattern>> = []
+    for _ in 0..16 { patterns.push([]) }
+    let by_count = field(table, "patterns")?
+    let counted = keys(by_count)?
+    for c in 0..counted.len() {
+        let row = values(by_count)?[c]
+        let names = keys(row)?
+        let out: Vec<Pattern> = []
+        for i in 0..names.len() {
+            let levels: Vec<u64> = []
+            for k in 0..names[i].len() {
+                levels.push(match names[i].byte(k) { 'P' => P, 'S' => S, _ => U })
+            }
+            out.push(Pattern { levels, roots: num(values(row)?[i])? })
+        }
+        out.sort_by { (a: Pattern, b: Pattern) -> std.Ordering =>
+            if a.roots > b.roots { std.Ordering.Less }
+            else if a.roots < b.roots { std.Ordering.Greater }
+            else { order_levels(a.levels, b.levels) }
+        }
+        let count = names[0].len()
+        patterns[count] = move out
+    }
+
+    let shares: Vec<f64> = []
+    let vowels: Vec<VowelStress> = []
+    let has_before_vowel: [bool; 3] = [false; 3]
+    let nuclei = field(table, "nuclei")?
+    let positions = ["initial", "medial", "final"]
+    for pos in 0..3 {
+        let counts = Counts.load(s, field(nuclei, positions[pos])?)?
+        let all: [f64; 3] = [0.0; 3]
+        for closure in 0..3 { for level in 0..3 { all[level] = all[level] + counts.total(closure, level) } }
+        for closure in 0..3 {
+            let totals: [f64; 3] = [0.0; 3]
+            for level in 0..3 { totals[level] = counts.total(closure, level) }
+            if closure == BEFORE_VOWEL { has_before_vowel[pos] = totals[0] > 0.0 || totals[1] > 0.0 || totals[2] > 0.0 }
+            let syllables = totals[0] + totals[1] + totals[2]
+            for level in 0..3 {
+                shares.push((totals[level] + 0.5) / (all[level] + 1.0))
+                let factor = fill(s.len(), 1.0)
+                let probability = fill(s.len(), 0.0)
+                let seen: u64 = 0
+                if totals[level] > 0.0 {
+                    for i in 0..counts.ids.len() {
+                        let id = counts.ids[i]
+                        seen = seen | (1u64 << id)
+                        probability[id] = counts.at(i, closure, level) / totals[level]
+                        let vowel_total = counts.at(i, closure, 0) + counts.at(i, closure, 1) + counts.at(i, closure, 2)
+                        if vowel_total == 0.0 { continue }
+                        let ratio = (counts.at(i, closure, level) / totals[level]) / (vowel_total / syllables)
+                        factor[id] = std.f64.max(ratio, 0.0001)
+                    }
+                }
+                vowels.push(VowelStress { level, factor, probability, seen })
+            }
+        }
+    }
+
+    let onset_contexts: Vec<Vec<f64>> = []
+    for _ in 0..s.len() * 3 { onset_contexts.push([]) }
+    let contexts = field(table, "finalOnsetsByContext")?
+    for c in 0..keys(contexts)?.len() {
+        let previous = s.names.id(keys(contexts)?[c])?
+        let row = values(contexts)?[c]
+        for bucket in 0..3 {
+            let out = fill(s.len(), 0.0)
+            let any = false
+            for i in 0..keys(row)?.len() {
+                let count = num(item(values(row)?[i], bucket)?)?
+                if count == 0.0 { continue }
+                out[s.names.id(keys(row)?[i])?] = count
+                any = true
+            }
+            if any { onset_contexts[previous * 3 + bucket] = move out }
+        }
+    }
+    let schwa_codas: Vec<Vec<f64>> = []
+    for _ in 0..s.len() { schwa_codas.push([]) }
+    let schwa = field(table, "finalSchwaCodas")?
+    for c in 0..keys(schwa)?.len() {
+        let row = values(schwa)?[c]
+        let out = fill(s.len(), 0.0)
+        for i in 0..keys(row)?.len() { out[s.names.id(keys(row)?[i])?] = num(values(row)?[i])? }
+        schwa_codas[s.names.id(keys(schwa)?[c])?] = move out
+    }
+    let singles = field(table, "finalSingleOnsets")?
+    Stress {
+        patterns, shares, vowels, has_before_vowel, onset_contexts, schwa_codas,
+        weak_onsets: weak_onsets(s, singles)?, has_weak_onsets: singles.len() > 0,
+    }
+}
+
+fn order_levels(a: [u64], b: [u64]) -> std.Ordering {
+    for i in 0..a.len() {
+        if a[i] < b[i] { return std.Ordering.Less }
+        if a[i] > b[i] { return std.Ordering.Greater }
+    }
+    std.Ordering.Equal
+}
+
+@derive(Copy)
+pub struct Plan { onset: u64, coda: u64 }
+
+/// A stress pattern chosen before the sounds, with each syllable's vowel table.
+pub struct PlannedStress { levels: [u64; 10], vowels: [u64; 10], count: u64 }
+
+pub fn Stress.plan(t: Stress, plans: [Plan], mut r: Rng) -> PlannedStress {
+    let count = plans.len()
+    let kinds: [u64; 10] = [0; 10]
+    for i in 0..count {
+        let pos: u64 = if i == 0 { 0 } else if i == count - 1 { 2 } else { 1 }
+        let closure = if plans[i].coda > 0 { CLOSED }
+            else if i + 1 < count && plans[i + 1].onset == 0 && t.has_before_vowel[pos] { BEFORE_VOWEL }
+            else { OPEN }
+        kinds[i] = (pos * 3 + closure) * 3
+    }
+    let options = t.patterns[count].view_of()
+    let weights: [f64; 64] = [0.0; 64]
+    let total: f64 = 0.0
+    for o in 0..options.len() {
+        let w = options[o].roots
+        for i in 0..count { w = w * t.shares[kinds[i] + options[o].levels[i]] }
+        weights[o] = w
+        total = total + w
+    }
+    let roll = r.next() * total
+    let chosen = options.len() - 1
+    let sum: f64 = 0.0
+    for o in 0..options.len() {
+        sum = sum + weights[o]
+        if roll < sum { chosen = o; break }
+    }
+    let out = PlannedStress { levels: [0; 10], vowels: [0; 10], count }
+    for i in 0..count {
+        out.levels[i] = options[chosen].levels[i]
+        out.vowels[i] = kinds[i] + out.levels[i]
+    }
+    out
+}

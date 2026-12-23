@@ -1,0 +1,6 @@
+Package {
+    name: "unglish"
+    version: "0.6.0"
+    entry: "unglish.main"
+    ffi: Ffi { symbols: ["unglish_*"] }
+}

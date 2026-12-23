@@ -1,0 +1,154 @@
+/// The last changes to the sounds: a puff of air after some stops, and weak vowels said more loosely.
+namespace unglish
+
+/// A condition in a rule: 0 for any, 1 for yes, 2 for no.
+struct AspirationRule { probability: f64, after: u64, first: u64, stressed: u64, after_stress: u64 }
+
+struct Reduction {
+    target: u64,
+    probability: f64,
+    /// Used at the end of the word or the root. Negative for none.
+    at_end: f64,
+    /// Sounds after the vowel, and what they multiply the probability by.
+    before: Vec<Row2>,
+}
+@derive(Copy)
+struct Row2 { sounds: u64, factor: f64 }
+
+pub struct Pronunciation {
+    targets: u64,
+    rules: Vec<AspirationRule>,
+    fallback: f64,
+    tense: u64,
+    reductions: Vec<Option<Reduction>>,
+    initial: f64,
+    medial: f64,
+    last: f64,
+    least_syllables: u64,
+    triple: f64,
+}
+
+fn condition(v: std.json.Value, key: str) -> u64 fails { BadConfig } {
+    if v.get_view(key) is .Some(x) { if flag(x)? { 1 } else { 2 } } else { 0 }
+}
+fn holds(wanted: u64, is: bool) -> bool { wanted == 0 || (wanted == 1) == is }
+
+pub fn Pronunciation.load(s: Sounds, config: std.json.Value) -> Pronunciation fails { BadConfig } {
+    let v = field(config, "pronunciation")?
+    let a = field(v, "aspiration")?
+    let every: Vec<u64> = []
+    let tense: u64 = 0
+    for id in 0..s.len() {
+        every.push(id)
+        if s.all[id].tense { tense = tense | (1u64 << id) }
+    }
+    let selectors = list(field(a, "targets")?)?
+    if selectors.len() != 1 || text(field(selectors[0], "segment")?)? != "onset" || int(field(selectors[0], "index")?)? != 0 {
+        fail BadConfig { what: "this port aspirates only the first sound of an onset" }
+    }
+    let rules: Vec<AspirationRule> = []
+    for x in list(field(a, "rules")?)? {
+        let when = field(x, "when")?
+        if when.get_view("syllableIndexClass").is_some() { fail BadConfig { what: "syllableIndexClass is not supported in this port" } }
+        rules.push(AspirationRule {
+            probability: num(field(x, "probability")?)?, after: s.names.set_or(when, "previousCodaSounds", 0)?,
+            first: condition(when, "wordInitial")?, stressed: condition(when, "stressed")?, after_stress: condition(when, "postStressed")?,
+        })
+    }
+    let r = field(v, "vowelReduction")?
+    if flag(field(r, "reduceSecondaryStress")?)? || !flag(field(r, "enabled")?)? || !flag(field(a, "enabled")?)? {
+        fail BadConfig { what: "this port needs aspiration and vowel reduction on, and secondary stress left alone" }
+    }
+    let reductions: Vec<Option<Reduction>> = []
+    for _ in 0..s.len() { reductions.push(.None) }
+    for x in list(field(r, "rules")?)? {
+        let before: Vec<Row2> = []
+        if x.get_view("codaModifiers") is .Some(m) {
+            for c in list(m)? { before.push(Row2 { sounds: select(s, every, c)?, factor: num(field(c, "multiplier")?)? }) }
+        }
+        reductions[s.names.id(text(field(x, "source")?)?)?] = .Some(Reduction {
+            target: s.names.id(text(field(x, "target")?)?)?, probability: num(field(x, "probability")?)?,
+            at_end: num_or(x, "finalProbability", -1.0)?, before,
+        })
+    }
+    let places = field(r, "positionalModifiers")?
+    let repetition = field(v, "rootRepetition")?
+    Pronunciation {
+        targets: select(s, every, selectors[0])?, rules, fallback: num(field(a, "fallbackProbability")?)?, tense, reductions,
+        initial: num_or(places, "wordInitial", 1.0)?, medial: num_or(places, "wordMedial", 1.0)?, last: num_or(places, "wordFinal", 1.0)?,
+        least_syllables: int(field(repetition, "minimumNucleusSyllables")?)?, triple: num(field(repetition, "tripleReductionMultiplier")?)?,
+    }
+}
+
+fn Pronunciation.aspirate(p: Pronunciation, mut word: [Syl], mut r: Rng) {
+    for i in 0..word.len() {
+        if !has(p.targets, word[i].onset.first()) { continue }
+        let probability = p.fallback
+        for x in p.rules {
+            if !holds(x.first, i == 0) || !holds(x.stressed, word[i].stress != UNSTRESSED) { continue }
+            if !holds(x.after_stress, i > 0 && word[i - 1].stress != UNSTRESSED) { continue }
+            if x.after != 0 && !(i > 0 && has(x.after, word[i - 1].coda.last())) { continue }
+            probability = x.probability
+            break
+        }
+        if r.next() * 100.0 < probability { word[i].onset.bits = word[i].onset.bits | ASPIRATED }
+    }
+}
+
+/// True when the root would say `sound` in three syllables running, counting syllable `i`.
+fn makes_triple(word: [Syl], i: u64, sound: u64, start: u64, end: u64) -> bool {
+    if i < start || i >= end { return false }
+    let from = std.num.max(start, if i > 2 { i - 2 } else { 0 })
+    let run: u64 = 0
+    for k in from..std.num.min(end, i + 3) {
+        run = if k == i || word[k].nucleus.first() == sound { run + 1 } else { 0 }
+        if run == 3 { return true }
+    }
+    false
+}
+
+/// `start` and `count` say which syllables are the root's.
+fn Pronunciation.reduce(p: Pronunciation, mut word: [Syl], start: u64, count: u64, mut r: Rng) {
+    if word.len() < 2 { return }
+    let end = word.len() - 1
+    for i in 0..word.len() {
+        if word[i].stress != UNSTRESSED { continue }
+        let place = if i == 0 { p.initial } else if i == end { p.last } else { p.medial }
+        for k in 0..word[i].nucleus.n {
+            let vowel = word[i].nucleus.at(k)
+            let .Some(x) = p.reductions[vowel] else { continue }
+            let final_rule = x.at_end >= 0.0 && (i == end || i == start + count - 1)
+            if has(p.tense, vowel) && !final_rule { continue }
+            let factor: f64 = 1.0
+            if word[i].coda.n > 0 { for c in x.before { if has(c.sounds, word[i].coda.at(0)) { factor = c.factor; break } } }
+            let probability = (if final_rule { x.at_end } else { x.probability * place }) * factor
+            probability = std.f64.min(100.0, (probability + 0.5).to_u64().to_f64())
+            if k == 0 && vowel != x.target && count >= p.least_syllables && makes_triple(word, i, x.target, start, start + count) {
+                probability = probability * p.triple
+            }
+            if r.next() * 100.0 < probability { word[i].nucleus = word[i].nucleus.set(k, x.target) }
+        }
+    }
+}
+pub fn Pronunciation.apply(p: Pronunciation, mut word: [Syl], start: u64, count: u64, mut r: Rng) {
+    p.aspirate(mut word, mut r)
+    p.reduce(mut word, start, count, mut r)
+}
+
+fn push_sounds(mut out: str, s: Sounds, p: Phones) {
+    for i in 0..p.n {
+        out.push(s.all[p.at(i)].name)
+        if p.raw(i) >= ASPIRATED { out.push("ʰ") }
+    }
+}
+pub fn render(s: Sounds, word: [Syl]) -> str {
+    let out = ""
+    for i in 0..word.len() {
+        let x = word[i]
+        out.push(if x.stress == PRIMARY && word.len() > 1 { "ˈ" } else if x.stress == SECONDARY { "ˌ" } else if i > 0 { "." } else { "" })
+        push_sounds(mut out, s, x.onset)
+        push_sounds(mut out, s, x.nucleus)
+        push_sounds(mut out, s, x.coda)
+    }
+    out
+}

@@ -1,0 +1,512 @@
+/// Chooses a syllable's vowel from what comes before it, its stress, and whether a consonant closes it.
+namespace unglish
+
+/// The counted tables, with each key turned into a small number.
+/// `slot` is a place in the root times three plus a stress level; `last` is the sound before, or the edge.
+pub struct Counted {
+    sounds: u64,
+    onset_by_place: Vec<Vec<Row>>,
+    onset_by_previous: Vec<Vec<Row>>,
+    rime_by_place: Vec<Vec<Row>>,
+    rime_by_slot: Vec<Vec<Row>>,
+    vowel_by_onset: Vec<Vec<Row>>,
+    vowel_by_class: Vec<Vec<Row>>,
+    vowel_by_onset_slot: Vec<Vec<Row>>,
+    vowel_by_class_slot: Vec<Vec<Row>>,
+}
+
+pub fn empty_rows(n: u64) -> Vec<Vec<Row>> {
+    let out: Vec<Vec<Row>> = []
+    for _ in 0..n { out.push([]) }
+    out
+}
+
+/// `pool` is the set of sounds the position can hold; a row naming any other is kept, because it takes part in the draw, but is never chosen.
+fn outcomes(s: Sounds, v: std.json.Value, pool: u64) -> Vec<Row> fails { BadConfig } {
+    let out: Vec<Row> = []
+    for x in list(v)? {
+        let p = s.names.split(text(field(x, "outcome")?)?, ' ')?
+        out.push(Row { p, w: num(field(x, "weight")?)?, ok: p.mask() & pool == p.mask(), initial: false, medial: false })
+    }
+    out
+}
+
+fn place_id(name: str) -> u64 fails { BadConfig } {
+    match name {
+        "mono" => MONO,
+        "init" => INIT,
+        "medial" => MEDIAL,
+        "final" => FINAL,
+        _ => fail BadConfig { what: "unknown place $name" },
+    }
+}
+fn stress_id(letter: u8) -> u64 { match letter { 'P' => P, 'S' => S, _ => U } }
+
+/// Reads `final|t`, `final:P`, `final:P|t` and `final:P|consonant:stop` style keys.
+fn table(s: Sounds, v: std.json.Value, pool: u64, by_stress: bool, by_class: bool, width: u64) -> Vec<Vec<Row>> fails { BadConfig } {
+    let out = empty_rows(if by_stress { 12 * width } else { 4 * width })
+    let names = keys(v)?
+    for i in 0..names.len() {
+        let parts = names[i].split("|")
+        let slot: u64 = 0
+        if by_stress {
+            let at = parts[0].split(":")
+            slot = place_id(at[0])? * 3 + stress_id(at[1].byte(0))
+        } else { slot = place_id(parts[0])? }
+        let last: u64 = 0
+        if width > 1 {
+            last = if by_class { class_id(parts[1])? } else if parts[1] == "#" { s.len() } else { s.names.id(parts[1])? }
+        }
+        out[slot * width + last] = outcomes(s, values(v)?[i], pool)?
+    }
+    out
+}
+
+pub fn Counted.load(s: Sounds, config: std.json.Value) -> Counted fails { BadConfig } {
+    let v = field(config, "engine")?
+    let n = s.len() + 1
+    let every = 0xffffffffffffffffu64
+    Counted {
+        sounds: s.len(),
+        onset_by_place: table(s, field(v, "onsetByPos")?, s.onset_set, false, false, 1)?,
+        onset_by_previous: table(s, field(v, "onsetByPrev")?, s.onset_set, false, false, n)?,
+        rime_by_place: table(s, field(v, "rimeByPos")?, every, false, false, 1)?,
+        rime_by_slot: table(s, field(v, "rimeByPosStress")?, every, true, false, 1)?,
+        vowel_by_onset: table(s, field(v, "nucleusByOnset")?, s.nucleus_set, false, false, n)?,
+        vowel_by_class: table(s, field(v, "nucleusByOnsetClass")?, s.nucleus_set, false, true, CLASSES)?,
+        vowel_by_onset_slot: table(s, field(v, "nucleusByOnsetStress")?, s.nucleus_set, true, false, n)?,
+        vowel_by_class_slot: table(s, field(v, "nucleusByOnsetClassStress")?, s.nucleus_set, true, true, CLASSES)?,
+    }
+}
+
+/// Rime rows for a place and stress level. Secondary stress falls back on primary, then on the place alone.
+pub fn Counted.rimes(c: Counted, place: u64, level: u64) -> [Row] {
+    let exact: [Row] = c.rime_by_slot[place * 3 + level]
+    if exact.len() > 0 { return exact }
+    if level == S && c.rime_by_slot[place * 3 + P].len() > 0 { return c.rime_by_slot[place * 3 + P] }
+    c.place_rimes(place)
+}
+pub fn Counted.place_rimes(c: Counted, place: u64) -> [Row] {
+    let direct: [Row] = c.rime_by_place[place]
+    if direct.len() > 0 || place != INIT { return direct }
+    c.rime_by_place[MEDIAL]
+}
+
+const PRIOR: f64 = 64.0
+
+/// A number for every vowel, and which vowels it was counted for.
+pub struct Tally { seen: u64, n: Vec<f64>, total: f64 }
+
+fn Tally.new(sounds: u64) -> Tally { Tally { seen: 0, n: fill(sounds, 0.0), total: 0.0 } }
+fn Tally.add(mut t: Tally, id: u64, w: f64) {
+    t.seen = t.seen | (1u64 << id)
+    t.n[id] = t.n[id] + w
+    t.total = t.total + w
+}
+fn Tally.of(rows: [Row], sounds: u64) -> Tally {
+    let t = Tally.new(sounds)
+    for r in rows { t.add(r.p.at(0), r.w) }
+    t
+}
+
+fn log_add(a: f64, b: f64) -> f64 {
+    let most = std.f64.max(a, b)
+    if !std.f64.is_finite(most) { return -std.f64.INFINITY }
+    most + std.f64.ln(std.f64.exp(a - most) + std.f64.exp(b - most))
+}
+
+/// Heaviest first, then in the inventory's spelling order.
+fn sort_rows(s: Sounds, mut rows: Vec<Row>) {
+    rows.sort_by { (a: Row, b: Row) -> std.Ordering =>
+        if a.w > b.w { std.Ordering.Less }
+        else if a.w < b.w { std.Ordering.Greater }
+        else { s.all[a.p.at(0)].rank.cmp(s.all[b.p.at(0)].rank) }
+    }
+}
+
+/// The exact onset's counts, backed off to its class and then to the place in the root.
+fn back_off(s: Sounds, exact: [Row], class: [Row], place: Tally) -> Vec<Row> {
+    let e = Tally.of(exact, s.len())
+    let c = Tally.of(class, s.len())
+    let seen = e.seen | c.seen | place.seen
+    let size: f64 = 0.0
+    for id in 0..s.len() { if has(seen, id) { size = size + 1.0 } }
+    let out: Vec<Row> = []
+    for id in 0..s.len() {
+        if !has(seen, id) { continue }
+        let log = std.f64.ln((place.n[id] + PRIOR) / (place.total + PRIOR * size))
+        log = log_add(if c.n[id] > 0.0 { std.f64.ln(c.n[id]) } else { -std.f64.INFINITY }, std.f64.ln(PRIOR) + log) - std.f64.ln(c.total + PRIOR)
+        log = log_add(if e.n[id] > 0.0 { std.f64.ln(e.n[id]) } else { -std.f64.INFINITY }, std.f64.ln(PRIOR) + log) - std.f64.ln(e.total + PRIOR)
+        let w = if std.f64.is_finite(log) { std.f64.exp(log) } else { 0.0 }
+        if w > 0.0 { out.push(Row { p: Phones.one(id), w, ok: has(s.nucleus_set, id), initial: false, medial: false }) }
+    }
+    sort_rows(s, mut out)
+    out
+}
+
+fn row_total(rows: [Row]) -> f64 {
+    let t: f64 = 0.0
+    for r in rows { t = t + r.w }
+    t
+}
+
+/// Shares for one kind of root end, against the shares over all roots.
+struct FinalRimes { rows: Vec<Vec<Row>>, factors: Vec<Vec<f64>> }
+
+fn vowel_shares(rows: [Row], sounds: u64) -> Vec<Vec<f64>> {
+    let totals: [f64; 3] = [0.0; 3]
+    for r in rows { totals[coda_bucket(r.p.n - 1)] = totals[coda_bucket(r.p.n - 1)] + r.w }
+    let out: Vec<Vec<f64>> = [fill(sounds, 0.0), fill(sounds, 0.0), fill(sounds, 0.0)]
+    for r in rows {
+        let b = coda_bucket(r.p.n - 1)
+        out[b][r.p.at(0)] = out[b][r.p.at(0)] + r.w / totals[b]
+    }
+    out
+}
+
+fn FinalRimes.load(s: Sounds, c: Counted, v: std.json.Value) -> FinalRimes fails { BadConfig } {
+    let rows = empty_rows(3)
+    let factors: Vec<Vec<f64>> = []
+    for level in 0..3 {
+        let pooled: [Row] = c.rime_by_slot[FINAL * 3 + level]
+        let own = v.get_view(match level { P => "P", S => "S", _ => "U" })
+        if pooled.len() > 0 && own is .Some(counts) {
+            let listed: Map<Phones, f64> = Map.new()
+            for i in 0..keys(counts)?.len() { listed.insert(s.names.split(keys(counts)?[i], ' ')?, num(values(counts)?[i])?) }
+            let totals: [f64; 3] = [0.0; 3]
+            for r in pooled { totals[coda_bucket(r.p.n - 1)] = totals[coda_bucket(r.p.n - 1)] + r.w }
+            for r in pooled {
+                let count = listed.lookup(r.p) ?? 0.0
+                rows[level].push(Row { w: count + 512.0 * r.w / totals[coda_bucket(r.p.n - 1)], ..r })
+            }
+            let base = vowel_shares(pooled, s.len())
+            let mine = vowel_shares(rows[level], s.len())
+            for b in 0..3 {
+                let f = fill(s.len(), 1.0)
+                for r in pooled {
+                    let id = r.p.at(0)
+                    if coda_bucket(r.p.n - 1) == b { f[id] = mine[b][id] / base[b][id] }
+                }
+                factors.push(move f)
+            }
+        } else {
+            for _ in 0..3 { factors.push(fill(s.len(), 1.0)) }
+        }
+    }
+    FinalRimes { rows, factors }
+}
+
+/// 0 for a root too short to have a length class; then two, three, and four or more syllables.
+pub fn length_class(syllables: u64) -> u64 { if syllables < 2 { 0 } else if syllables > 3 { 3 } else { syllables - 1 } }
+
+/// Extra weight for a vowel after a whole onset, or straight after another vowel.
+struct OnsetVowels { counts: Vec<f64>, places: Vec<Len>, total: f64 }
+
+pub struct Vowels {
+    finals: Vec<FinalRimes>,
+    onset_vowels: Map<Phones, OnsetVowels>,
+    after_vowel: Vec<Vec<f64>>,
+    /// Marginals by slot; an empty slot reads its place alone.
+    slot_marginals: Vec<Tally>,
+    place_marginals: Vec<Tally>,
+    mono_open: Tally,
+    mono_closed: Tally,
+    coda_factors: Vec<Vec<f64>>,
+    tables: Vec<Dist>,
+    index: Map<u64, u64>,
+    onset_factors: Vec<Vec<f64>>,
+    onset_factor_index: Map<Phones, u64>,
+}
+
+fn merged(rows: [Vec<Row>], from: u64, width: u64, sounds: u64) -> Tally {
+    let t = Tally.new(sounds)
+    for i in from..from + width { for r in rows[i] { t.add(r.p.at(0), r.w) } }
+    t
+}
+
+/// How much likelier each vowel is before one closing sound, and before a cluster.
+fn coda_length_factors(rows: [Row], sounds: u64, mut out: Vec<Vec<f64>>) {
+    let one = fill(sounds, 0.0)
+    let more = fill(sounds, 0.0)
+    let totals: [f64; 2] = [0.0; 2]
+    let seen: u64 = 0
+    for r in rows {
+        if r.p.n < 2 { continue }
+        let id = r.p.at(0)
+        seen = seen | (1u64 << id)
+        if r.p.n == 2 { one[id] = one[id] + r.w; totals[0] = totals[0] + r.w }
+        else { more[id] = more[id] + r.w; totals[1] = totals[1] + r.w }
+    }
+    let all = totals[0] + totals[1]
+    for b in 0..2 {
+        let f = fill(sounds, 1.0)
+        let share = totals[b] / all
+        if share > 0.0 {
+            for id in 0..sounds {
+                if !has(seen, id) { continue }
+                let count = if b == 0 { one[id] } else { more[id] }
+                f[id] = (count + 1.0 * share) / (one[id] + more[id] + 1.0) / share
+            }
+        }
+        out.push(move f)
+    }
+}
+
+pub fn Vowels.load(s: Sounds, c: Counted, config: std.json.Value) -> Vowels fails { BadConfig } {
+    let v = field(config, "engine")?
+    let n = s.len() + 1
+    let finals: Vec<FinalRimes> = []
+    let by_length = field(v, "finalRimesByLength")?
+    for name in ["2", "3", "4+"] { finals.push(FinalRimes.load(s, c, field(by_length, name)?)?) }
+
+    let onset_vowels: Map<Phones, OnsetVowels> = Map.new()
+    let ov = field(v, "onsetVowels")?
+    for i in 0..keys(ov)?.len() {
+        let counts = fill(s.len(), 0.0)
+        let vowels = field(values(ov)?[i], "vowels")?
+        for k in 0..keys(vowels)?.len() { counts[s.names.id(keys(vowels)?[k])?] = num(values(vowels)?[k])? }
+        let at = field(values(ov)?[i], "places")?
+        let places: Vec<Len> = []
+        let total: f64 = 0.0
+        for k in 0..keys(at)?.len() {
+            let parts = keys(at)?[k].split(":")
+            let w = num(values(at)?[k])?
+            places.push(Len { len: place_id(parts[0])? * 3 + stress_id(parts[1].byte(0)), w })
+            total = total + w
+        }
+        onset_vowels.insert(s.names.split(keys(ov)?[i], ' ')?, OnsetVowels { counts, places, total })
+    }
+
+    let after_vowel: Vec<Vec<f64>> = []
+    for _ in 0..s.len() { after_vowel.push([]) }
+    let pairs = field(v, "vowelPairs")?
+    let seconds = Tally.new(s.len())
+    for row in values(pairs)? { for k in 0..keys(row)?.len() { seconds.add(s.names.id(keys(row)?[k])?, num(values(row)?[k])?) } }
+    for i in 0..keys(pairs)?.len() {
+        let row = values(pairs)?[i]
+        let own = Tally.new(s.len())
+        for k in 0..keys(row)?.len() { own.add(s.names.id(keys(row)?[k])?, num(values(row)?[k])?) }
+        let f = fill(s.len(), 1.0)
+        for id in 0..s.len() {
+            if !has(seconds.seen, id) { continue }
+            let share = seconds.n[id] / seconds.total
+            f[id] = (own.n[id] + 16.0 * share) / (own.total + 16.0) / share
+        }
+        after_vowel[s.names.id(keys(pairs)?[i])?] = move f
+    }
+
+    let slot_marginals: Vec<Tally> = []
+    for slot in 0..12 { slot_marginals.push(merged(c.vowel_by_onset_slot, slot * n, n, s.len())) }
+    let place_marginals: Vec<Tally> = []
+    for place in 0..4 { place_marginals.push(merged(c.vowel_by_onset, place * n, n, s.len())) }
+
+    let mono_open = Tally.new(s.len())
+    let mono_closed = Tally.new(s.len())
+    for r in c.rime_by_slot[MONO * 3 + P] { if r.p.n == 1 { mono_open.add(r.p.at(0), r.w) } else { mono_closed.add(r.p.at(0), r.w) } }
+    if mono_open.total == 0.0 || mono_closed.total == 0.0 { fail BadConfig { what: "one-syllable rimes need open and closed counts" } }
+
+    let coda_factors: Vec<Vec<f64>> = []
+    for slot in 0..12 { coda_length_factors(c.rimes(slot / 3, slot % 3), s.len(), mut coda_factors) }
+    Vowels {
+        finals, onset_vowels, after_vowel, slot_marginals, place_marginals, mono_open, mono_closed, coda_factors,
+        tables: [], index: Map.new(), onset_factors: [], onset_factor_index: Map.new(),
+    }
+}
+
+/// What a vowel draw depends on besides the onset.
+@derive(Copy)
+pub struct VowelContext {
+    place: u64,
+    coda: u64,
+    /// The planned stress table, or `FREE` in a one-syllable root.
+    stress: u64,
+    level: u64,
+    /// The root's length class when this is its last syllable, else 0.
+    ending: u64,
+    /// The vowel straight before this one, or `NONE`.
+    after: u64,
+    penalized: u64,
+    penalty: f64,
+}
+
+/// The slot whose stress counts stand behind a draw, or none when only the place was counted.
+fn Vowels.source(v: Vowels, place: u64, level: u64) -> u64 {
+    if v.slot_marginals[place * 3 + level].seen != 0 { return place * 3 + level }
+    if level == S && v.slot_marginals[place * 3 + P].seen != 0 { return place * 3 + P }
+    FREE
+}
+
+fn plain_rows(s: Sounds, c: Counted, v: Vowels, place: u64, source: u64, last: u64) -> Vec<Row> {
+    let n = c.sounds + 1
+    let class = if last == c.sounds { EDGE_CLASS } else { s.all[last].natural }
+    if source == FREE {
+        return back_off(s, c.vowel_by_onset[place * n + last], c.vowel_by_class[place * CLASSES + class], v.place_marginals[place])
+    }
+    back_off(s, c.vowel_by_onset_slot[source * n + last], c.vowel_by_class_slot[source * CLASSES + class], v.slot_marginals[source])
+}
+
+/// Pulls the onset's vowels toward the shares the stress level or the closing consonant calls for.
+fn toward(s: Sounds, c: Counted, v: Vowels, rows: [Row], source: u64, last: u64, targets: [f64], targeted: u64, add_missing: bool) -> Vec<Row> {
+    let m = v.slot_marginals[source]
+    let n = c.sounds + 1
+    let class = if last == c.sounds { EDGE_CLASS } else { s.all[last].natural }
+    let exact_total = row_total(c.vowel_by_onset_slot[source * n + last])
+    let class_total = row_total(c.vowel_by_class_slot[source * CLASSES + class])
+    let place_weight = (PRIOR / (class_total + PRIOR)) * (PRIOR / (exact_total + PRIOR))
+    let size: f64 = 0.0
+    for id in 0..c.sounds { if has(m.seen, id) { size = size + 1.0 } }
+    let whole = m.total + PRIOR * size
+    let floor = PRIOR / whole
+    let present: u64 = 0
+    let out: Vec<Row> = []
+    for r in rows {
+        let id = r.p.at(0)
+        present = present | (1u64 << id)
+        if !has(targeted, id) { out.push(r); continue }
+        let raw = if has(m.seen, id) { m.n[id] / m.total } else { 0.0 }
+        let smooth = if has(m.seen, id) { (m.n[id] + PRIOR) / whole } else { floor }
+        let base = (1.0 - place_weight) * raw + place_weight * smooth
+        if base == 0.0 { base = floor }
+        let factor = if targets[id] <= 0.0 { 0.0001 } else { std.f64.max(targets[id] / base, 0.0001) }
+        out.push(Row { w: r.w * factor, ..r })
+    }
+    if add_missing {
+        let base = if place_weight > 0.0 { place_weight * floor } else { floor }
+        for id in s.nucleus_pool {
+            if !has(targeted, id) || targets[id] <= 0.0 || has(present, id) { continue }
+            out.push(Row { p: Phones.one(id), w: base * std.f64.max(targets[id] / base, 0.0001), ok: true, initial: false, medial: false })
+        }
+    }
+    sort_rows(s, mut out)
+    out
+}
+
+fn Vowels.store(mut v: Vowels, key: u64, move rows: Vec<Row>) -> u64 {
+    let id = v.tables.len()
+    v.tables.push(Dist.new(move rows))
+    v.index.insert(key, id)
+    id
+}
+
+fn Vowels.plain(mut v: Vowels, s: Sounds, c: Counted, place: u64, source: u64, last: u64) -> u64 {
+    let key = 1u64 + (if source == FREE { place } else { 4 + source }) * 64 + last * 1024
+    if v.index.lookup(key) is .Some(id) { return id }
+    let rows = plain_rows(s, c, v, place, source, last)
+    v.store(key, move rows)
+}
+
+fn Vowels.factors_for(mut v: Vowels, s: Sounds, c: Counted, mono: bool, onset: Phones) -> u64 {
+    let key = if mono { onset.push(ASPIRATED) } else { onset }
+    if v.onset_factor_index.lookup(key) is .Some(id) { return id }
+    let id = MISSING
+    let prior = if mono { 256.0 } else { 16.0 }
+    if v.onset_vowels.contains(onset) {
+        let expected = fill(s.len(), 0.0)
+        let seen: u64 = 0
+        let last = onset.last()
+        let places: Vec<Len> = []
+        let total: f64 = 0.0
+        if v.onset_vowels.get_view(onset) is .Some(o) { places = o.places.clone(); total = o.total }
+        for at in places {
+            let place = at.len / 3
+            let source = v.source(place, at.len % 3)
+            let table = v.plain(s, c, place, source, last)
+            let sum = row_total(v.tables[table].rows)
+            for r in v.tables[table].rows {
+                seen = seen | (1u64 << r.p.at(0))
+                expected[r.p.at(0)] = expected[r.p.at(0)] + (at.w / total) * (r.w / sum)
+            }
+        }
+        let f = fill(s.len(), 1.0)
+        if v.onset_vowels.get_view(onset) is .Some(o) {
+            for x in 0..s.len() {
+                if has(seen, x) { f[x] = (o.counts[x] + prior * expected[x]) / (total + prior) / expected[x] }
+            }
+        }
+        id = v.onset_factors.len()
+        v.onset_factors.push(move f)
+    }
+    v.onset_factor_index.insert(key, id)
+    id
+}
+
+pub fn Vowels.draw(mut v: Vowels, s: Sounds, t: Phonotactics, c: Counted, stress: Stress, at: VowelContext, onset: Phones, mut r: Rng) -> Phones {
+    let last = if onset.n == 0 { c.sounds } else { onset.last() }
+    let one = at.stress == FREE
+    let level = if one { P } else { at.level }
+    let source = v.source(at.place, level)
+    let plain = v.plain(s, c, at.place, source, last)
+    let bucket = coda_bucket(at.coda)
+    // Every table that a draw can need is named by what it depends on.
+    let key = 2u64 + (if source == FREE { at.place } else { 4 + source }) * 64 + last * 1024 + (if one { 27 } else { at.stress }) * 65536
+    let base_key = key + (if one && at.coda > 0 { 1u64 << 24 } else { 0 })
+    let table: u64 = 0
+    if v.index.lookup(base_key) is .Some(id) { table = id }
+    else {
+        let rows: Vec<Row> = []
+        let from: [Row] = v.tables[plain].rows
+        if one {
+            if source == FREE { rows = from.to_vec() }
+            else {
+                let targets = if at.coda > 0 { v.mono_closed } else { v.mono_open }
+                let shares: Vec<f64> = []
+                for x in targets.n { shares.push(x / targets.total) }
+                rows = toward(s, c, v, from, source, last, shares, v.mono_open.seen | v.mono_closed.seen, false)
+            }
+        } else {
+            let w = stress.vowels[at.stress]
+            if source == FREE { for x in from { rows.push(Row { w: x.w * w.factor[x.p.at(0)], ..x }) } }
+            else if w.seen != 0 { rows = toward(s, c, v, from, source, last, w.probability, w.seen, true) }
+            else { rows = from.to_vec() }
+        }
+        table = v.store(base_key, move rows)
+    }
+    if source != FREE && (at.coda > 0 || at.ending > 0) {
+        let coda_key = key + 1 + (bucket << 25u64) + (at.ending << 27u64)
+        if v.index.lookup(coda_key) is .Some(id) { table = id }
+        else {
+            let rows: Vec<Row> = []
+            for x in v.tables[table].rows {
+                let id = x.p.at(0)
+                let w = x.w * if bucket > 0 { v.coda_factors[(at.place * 3 + level) * 2 + bucket - 1][id] } else { 1.0 }
+                w = w * if at.ending > 0 { v.finals[at.ending - 1].factors[level * 3 + bucket][id] } else { 1.0 }
+                rows.push(Row { w, ..x })
+            }
+            table = v.store(coda_key, move rows)
+        }
+    }
+    let factor_key: u64 = 0
+    if onset.n > 0 {
+        let f = v.factors_for(s, c, at.place == MONO, onset)
+        if f != MISSING { factor_key = f + 100 }
+    } else if at.after != NONE && v.after_vowel[at.after].len() > 0 { factor_key = 1 + at.after }
+    if factor_key > 0 {
+        let scaled_key = 4u64 + (table * 4096 + factor_key) * 8
+        if v.index.lookup(scaled_key) is .Some(id) { table = id }
+        else {
+            let factors: [f64] = if factor_key >= 100 { v.onset_factors[factor_key - 100] } else { v.after_vowel[factor_key - 1] }
+            let rows: Vec<Row> = []
+            for x in v.tables[table].rows { rows.push(Row { w: x.w * factors[x.p.at(0)], ..x }) }
+            table = v.store(scaled_key, move rows)
+        }
+    }
+    let banned = if onset.n > 0 { t.onset_vowel[onset.last()] } else { 0 }
+    if at.penalized != NONE {
+        let rows: Vec<Row> = []
+        for x in v.tables[table].rows { rows.push(if x.p.at(0) == at.penalized { Row { w: x.w * at.penalty, ..x } } else { x }) }
+        let dist = Dist.new(move rows)
+        return draw_vowel(dist, s.nucleus_pool, banned, mut r)
+    }
+    draw_vowel(v.tables[table], s.nucleus_pool, banned, mut r)
+}
+
+fn draw_vowel(d: Dist, pool: [u64], banned: u64, mut r: Rng) -> Phones {
+    for _ in 0..16 {
+        let row = d.draw(mut r)
+        if row.ok && !has(banned, row.p.at(0)) { return row.p }
+    }
+    for row in d.rows { if row.ok && !has(banned, row.p.at(0)) { return row.p } }
+    for id in pool { if !has(banned, id) { return Phones.one(id) } }
+    assert false
+    Phones.empty()
+}

@@ -1,0 +1,117 @@
+/// Makes a whole word: a root's sounds, its spelling, any prefix and suffix, and how it is said.
+namespace unglish
+
+pub struct Word { written: str, hyphenated: str, pronunciation: str }
+
+/// `syllables` is the root's length, or 0 to draw one.
+@derive(Copy)
+pub struct Options { syllables: u64, morphology: bool }
+
+/// Reads a word that opens with a stressed "ek" with the vowel its spelling suggests.
+struct StressedOpening { letter: str, source: u64, target: u64, following: u64 }
+
+pub struct Generator {
+    stages: [u32; 11],
+    roots: Roots,
+    writer: Writer,
+    pronunciation: Pronunciation,
+    morphology: Morphology,
+    opening: StressedOpening,
+}
+
+const ATTEMPTS: u64 = 20
+
+pub fn Generator.load(config: std.json.Value) -> Generator fails { BadConfig, std.Malformed, std.Overflow } {
+    let roots = Roots.load(config)?
+    let v = field(field(config, "pronunciation")?, "stressedRootOpening")?
+    let opening = StressedOpening {
+        letter: text(field(v, "letter")?)?.to_owned(), source: roots.sounds.names.id(text(field(v, "source")?)?)?,
+        target: roots.sounds.names.id(text(field(v, "target")?)?)?, following: roots.sounds.names.id(text(field(v, "following")?)?)?,
+    }
+    Generator {
+        stages: stage_prefixes(), writer: Writer.load(roots.sounds, config)?, pronunciation: Pronunciation.load(roots.sounds, config)?,
+        morphology: Morphology.load(roots.sounds, config)?, opening, roots,
+    }
+}
+
+fn count_phones(word: [Syl]) -> u64 {
+    let n: u64 = 0
+    for x in word { n = n + x.phones() }
+    n
+}
+fn Generator.letters(g: Generator, pair: u64) -> view str { if pair == MISSING { "" } else { g.writer.t.letters[pair] } }
+
+fn Generator.join(g: Generator, root: [Syl], pairs: [u64], between: str) -> str {
+    let out = ""
+    let at: u64 = 0
+    for i in 0..root.len() {
+        if i > 0 { out.push(between) }
+        for _ in 0..root[i].phones() {
+            out.push(g.letters(pairs[at]))
+            at = at + 1
+        }
+    }
+    out
+}
+
+/// Tries the other vowel on a copy of the root, and keeps it only if the letters and every other sound stay the same.
+fn Generator.read_opening(mut g: Generator, root: [Syl], pairs: [u64], said: [Syl], key: Key, attempt: u64) -> Option<Vec<Syl>> {
+    if root.len() != 2 || root[0].stress != PRIMARY || root[0].onset.n > 0 || root[0].nucleus.n != 1 { return .None }
+    let rule = g.opening.target
+    let following = if root[0].coda.n > 0 { root[0].coda.at(0) } else { root[1].onset.first() }
+    if root[0].nucleus.at(0) != g.opening.source || following != g.opening.following || g.letters(pairs[0]) != g.opening.letter { return .None }
+    if has(g.roots.phonotactics.stressed_ban, rule) || !root_vowel_fits(g.roots.sounds, g.roots.phonotactics, root, 0, rule) { return .None }
+    let other = root.to_vec()
+    other[0].nucleus = Phones.one(rule)
+    let streams = Streams.new(g.stages, key, attempt.to_u32() + 1u32)
+    let respelled = g.writer.spell(other, false, false, true, mut streams.rngs[SPELL])
+    for i in 0..pairs.len() { if g.letters(pairs[i]) != g.letters(respelled[i]) { return .None } }
+    g.pronunciation.apply(mut other, 0, 2, mut streams.rngs[RENDER])
+    if said[0].nucleus != Phones.one(g.opening.source) || other[0].nucleus != Phones.one(rule) { return .None }
+    let unchanged = other[0]
+    unchanged.nucleus = said[0].nucleus
+    if unchanged != said[0] || other[1] != said[1] { return .None }
+    .Some(other)
+}
+
+pub fn Generator.word(mut g: Generator, seed: u32, options: Options) -> Word {
+    let rng = Rng { t: seed }
+    let key = rng.draw_key()
+    let whole_word = Streams.new(g.stages, key, 0u32)
+    let at = g.roots.shapes.draw_length(options.syllables, mut whole_word.rngs[SET_CONSTRAINTS])
+    let plan = if options.morphology { g.morphology.plan(at.syllables, mut whole_word.rngs[PLAN_MORPHOLOGY]) } else { AffixPlan { prefix: MISSING, suffix: MISSING, roll: 0.0 } }
+    let coda = g.roots.shapes.draw_final_coda(at, mut whole_word.rngs[SET_CONSTRAINTS])
+    let edges = g.roots.shapes.draw_edges(at, coda, mut whole_word.rngs[SET_CONSTRAINTS])
+
+    let root: Vec<Syl> = []
+    let streams = whole_word
+    let winner: u64 = 0
+    let closest = MISSING
+    for attempt in 0..ATTEMPTS {
+        let own = Streams.new(g.stages, key, attempt.to_u32() + 1u32)
+        let plans = g.roots.shapes.plan(at, edges, mut own.rngs[PLAN_SHAPE])
+        let built = g.roots.build(plans, edges, g.morphology.ending(plan), mut own)
+        let phones = count_phones(built)
+        let distance = if phones > at.phones { phones - at.phones } else { at.phones - phones }
+        if distance >= closest { continue }
+        root = built
+        streams = own
+        winner = attempt
+        closest = distance
+        if distance == 0 { break }
+    }
+
+    if !plan.bare() {
+        let x = g.morphology.attach(g.roots.sounds, g.roots.phonotactics, move root, plan, mut streams.rngs[PREVIEW_MORPHOLOGY])
+        let pairs = g.writer.spell(x.root, true, x.prefix != MISSING, closest == 0, mut streams.rngs[SPELL])
+        let letters = g.join(x.root, pairs, "")
+        let written = g.morphology.write(g.roots.sounds, x, move letters)
+        g.pronunciation.apply(mut x.word, x.start, x.root.len(), mut streams.rngs[RENDER])
+        return Word { hyphenated: written.clone(), written, pronunciation: render(g.roots.sounds, x.word) }
+    }
+    let pairs = g.writer.spell(root, false, false, closest == 0, mut streams.rngs[SPELL])
+    let said = root.clone()
+    g.pronunciation.apply(mut said, 0, root.len(), mut streams.rngs[RENDER])
+    if closest == 0 { if g.read_opening(root, pairs, said, key, winner) is .Some(other) { said = other } }
+    Word { written: g.join(root, pairs, ""), hyphenated: g.join(root, pairs, "&shy;"), pronunciation: render(g.roots.sounds, said) }
+}

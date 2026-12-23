@@ -1,0 +1,491 @@
+/// The sound inventory and the rules about which sounds may stand together.
+namespace unglish
+
+pub const HIGH_VOWEL: u64 = 0
+pub const MID_VOWEL: u64 = 1
+pub const LOW_VOWEL: u64 = 2
+pub const GLIDE: u64 = 3
+pub const LIQUID: u64 = 4
+pub const NASAL: u64 = 5
+pub const FRICATIVE: u64 = 6
+pub const AFFRICATE: u64 = 7
+pub const STOP: u64 = 8
+pub const SIBILANT: u64 = 9
+pub const LATERAL: u64 = 10
+
+pub fn manner_names() -> [str; 11] {
+    ["highVowel", "midVowel", "lowVowel", "glide", "liquid", "nasal", "fricative", "affricate", "stop", "sibilant", "lateralApproximant"]
+}
+
+pub const FRONT: u64 = 0
+pub const CENTRAL: u64 = 1
+pub const BACK: u64 = 2
+pub const BILABIAL: u64 = 3
+pub const LABIODENTAL: u64 = 4
+pub const DENTAL: u64 = 5
+pub const ALVEOLAR: u64 = 6
+pub const POSTALVEOLAR: u64 = 7
+pub const PALATAL: u64 = 8
+pub const VELAR: u64 = 9
+pub const GLOTTAL: u64 = 10
+pub const LABIAL_VELAR: u64 = 11
+
+pub fn place_names() -> [str; 12] {
+    ["front", "central", "back", "bilabial", "labiodental", "dental", "alveolar", "postalveolar", "palatal", "velar", "glottal", "labial-velar"]
+}
+
+fn index_of(names: [str], name: str) -> u64 fails { BadConfig } {
+    for i in 0..names.len() { if names[i] == name { return i } }
+    fail BadConfig { what: "unknown name $name" }
+}
+
+/// The weight a sound has where the inventory lists none.
+pub const UNSET: f64 = -1.0
+
+pub struct Sound {
+    name: str,
+    manner: u64,
+    place: u64,
+    voiced: bool,
+    tense: bool,
+    /// `tense: false` in the inventory, as against no mark at all.
+    lax: bool,
+    onset: f64,
+    nucleus: f64,
+    coda: f64,
+    start: f64,
+    mid: f64,
+    end: f64,
+    has_edges: bool,
+    edge_initial: f64,
+    edge_medial: f64,
+    edge_final: f64,
+    level: f64,
+    class: f64,
+    natural: u64,
+    rank: u64,
+}
+
+pub fn Sound.obstruent(s: Sound) -> bool {
+    s.manner == STOP || s.manner == FRICATIVE || s.manner == AFFRICATE || s.manner == SIBILANT
+}
+pub fn Sound.coronal(s: Sound) -> bool { s.place == ALVEOLAR || s.place == POSTALVEOLAR || s.place == DENTAL }
+/// Sibilants pattern with fricatives and lateral approximants with liquids at a syllable join.
+pub fn Sound.manner_group(s: Sound) -> u64 {
+    if s.manner == SIBILANT { FRICATIVE } else if s.manner == LATERAL { LIQUID } else { s.manner }
+}
+pub fn Sound.place_group(s: Sound) -> u64 {
+    match s.place {
+        BILABIAL | LABIODENTAL | LABIAL_VELAR => 100,
+        DENTAL | ALVEOLAR | POSTALVEOLAR => 101,
+        PALATAL | VELAR => 102,
+        _ => s.place,
+    }
+}
+
+/// Classes for the vowel tables' back-off, in place of the `consonant:stop` style names.
+pub const EDGE_CLASS: u64 = 0
+pub const CLASSES: u64 = 16
+
+fn class_id(name: str) -> u64 fails { BadConfig } {
+    match name {
+        "edge" => return EDGE_CLASS,
+        "vowel:rhotic" => return 1,
+        "vowel:schwa" => return 2,
+        "vowel:checked" => return 3,
+        "vowel:free" => return 4,
+        _ => {},
+    }
+    if !name.starts_with("consonant:") { fail BadConfig { what: "unknown sound class $name" } }
+    let manner: view str = name[10..name.len()]
+    2 + index_of(manner_names(), manner)?
+}
+
+fn natural_class(name: str, manner: u64, lax: bool) -> u64 {
+    if manner > LOW_VOWEL { return 2 + manner }
+    if name == "ɚ" { return 1 }
+    if name == "ə" { return 2 }
+    if lax && (name == "ɪ" || name == "ɛ" || name == "æ" || name == "ʌ" || name == "ʊ" || name == "ɜ") { return 3 }
+    4
+}
+
+/// A choice of sounds with its weight. `ok` is false when the outcome names a sound its position cannot hold.
+@derive(Copy)
+pub struct Row { p: Phones, w: f64, ok: bool, initial: bool, medial: bool }
+
+pub struct Names { ids: Map<str, u64> }
+
+pub fn Names.id(n: Names, name: str) -> u64 fails { BadConfig } {
+    let .Some(id) = n.ids.get_view(name) else { fail BadConfig { what: "unknown sound $name" } }
+    id
+}
+pub fn Names.set(n: Names, v: std.json.Value) -> u64 fails { BadConfig } {
+    let m: u64 = 0
+    for x in list(v)? { m = m | (1u64 << n.id(text(x)?)?) }
+    m
+}
+pub fn Names.set_or(n: Names, v: std.json.Value, key: str, other: u64) -> u64 fails { BadConfig } {
+    if v.get_view(key) is .Some(x) { n.set(x)? } else { other }
+}
+pub fn Names.phones(n: Names, v: std.json.Value) -> Phones fails { BadConfig } {
+    let p = Phones.empty()
+    for x in list(v)? { p = p.push(n.id(text(x)?)?) }
+    p
+}
+/// Sounds written as one text with a separator between them.
+pub fn Names.split(n: Names, joined: str, separator: u8) -> Phones fails { BadConfig } {
+    let p = Phones.empty()
+    if joined.len() == 0 { return p }
+    let from: u64 = 0
+    for i in 0..=joined.len() {
+        if i == joined.len() || joined.byte(i) == separator {
+            let part: view str = joined[from..i]
+            p = p.push(n.id(part)?)
+            from = i + 1
+        }
+    }
+    p
+}
+
+pub struct Sounds {
+    names: Names,
+    all: Vec<Sound>,
+    onset_pool: Vec<u64>,
+    nucleus_pool: Vec<u64>,
+    coda_pool: Vec<u64>,
+    onset_set: u64,
+    nucleus_set: u64,
+    coda_set: u64,
+}
+
+pub fn Sounds.len(s: Sounds) -> u64 { s.all.len() }
+
+fn pool(n: Names, v: std.json.Value) -> Vec<u64> fails { BadConfig } {
+    let ids: Vec<u64> = []
+    for x in list(v)? { ids.push(n.id(text(x)?)?) }
+    ids
+}
+fn mask_of(ids: [u64]) -> u64 {
+    let m: u64 = 0
+    for i in ids { m = m | (1u64 << i) }
+    m
+}
+
+pub fn Sounds.load(config: std.json.Value) -> Sounds fails { BadConfig } {
+    let hierarchy = field(field(config, "phonotactics")?, "sonorityHierarchy")?
+    let by_manner = field(hierarchy, "mannerOfArticulation")?
+    let by_place = field(hierarchy, "placeOfArticulation")?
+    let voiced_bonus = num(field(hierarchy, "voicedBonus")?)?
+    let tense_bonus = num(field(hierarchy, "tenseBonus")?)?
+    let ids: Map<str, u64> = Map.new()
+    let all: Vec<Sound> = []
+    let rows = list(field(config, "phonemes")?)?
+    for i in 0..rows.len() {
+        let row = rows[i]
+        let name = text(field(row, "sound")?)?
+        let manner_name = text(field(row, "mannerOfArticulation")?)?
+        let place_name = text(field(row, "placeOfArticulation")?)?
+        let manner = index_of(manner_names(), manner_name)?
+        let voiced = flag(field(row, "voiced")?)?
+        let tense = false
+        let lax = false
+        if row.get_view("tense") is .Some(t) { tense = flag(t)?; lax = !tense }
+        let class = num_or(by_manner, manner_name, 0.0)?
+        let level = class + num_or(by_place, place_name, 0.0)?
+        level = level + if voiced { voiced_bonus } else { 0.0 }
+        level = level + if tense { tense_bonus } else { 0.0 }
+        let has_edges = false
+        let edge_initial: f64 = 0.0
+        let edge_medial: f64 = 0.0
+        let edge_final: f64 = 0.0
+        if row.get_view("nucleusWordPosition") is .Some(e) {
+            has_edges = true
+            edge_initial = num(field(e, "initial")?)?
+            edge_medial = num(field(e, "medial")?)?
+            edge_final = num(field(e, "final")?)?
+        }
+        all.push(Sound {
+            name: name.to_owned(), manner, place: index_of(place_names(), place_name)?, voiced, tense, lax,
+            onset: num_or(row, "onset", UNSET)?, nucleus: num_or(row, "nucleus", UNSET)?, coda: num_or(row, "coda", UNSET)?,
+            start: num(field(row, "startWord")?)?, mid: num(field(row, "midWord")?)?, end: num(field(row, "endWord")?)?,
+            has_edges, edge_initial, edge_medial, edge_final, level, class,
+            natural: natural_class(name, manner, lax), rank: 0,
+        })
+        ids.insert(name.to_owned(), i)
+    }
+    let names = Names { ids }
+    let order = list(field(config, "collation")?)?
+    for r in 0..order.len() {
+        let id = names.id(text(order[r])?)?
+        all[id].rank = r
+    }
+    let pools = field(config, "pools")?
+    let onset_pool = pool(names, field(pools, "onset")?)?
+    let nucleus_pool = pool(names, field(pools, "nucleus")?)?
+    let coda_pool = pool(names, field(pools, "coda")?)?
+    Sounds {
+        onset_set: mask_of(onset_pool), nucleus_set: mask_of(nucleus_pool), coda_set: mask_of(coda_pool),
+        names, all, onset_pool, nucleus_pool, coda_pool,
+    }
+}
+
+/// Which sounds may follow which. Sets of sounds are bit masks, and `[x]` holds the sounds `x` rules out.
+pub struct Phonotactics {
+    max_onset: u64,
+    max_coda: u64,
+    appendants: u64,
+    onsets: Set<Phones>,
+    onset_prefixes: Set<Phones>,
+    codas: Set<Phones>,
+    coda_prefixes: Set<Phones>,
+    banned_codas: u64,
+    allowed_final: u64,
+    voicing_agreement: bool,
+    homorganic: bool,
+    banned_final_clusters: Set<Phones>,
+    banned_joins: Vec<u64>,
+    drop_coda: bool,
+    vowel_coda: Vec<u64>,
+    vowel_next_onset: Vec<u64>,
+    onset_vowel: Vec<u64>,
+    onset_coda: Vec<u64>,
+    forbid_open_checked: bool,
+    checked: u64,
+    attested_rimes: Set<Phones>,
+    stressed_ban: u64,
+    secondary_ban: u64,
+}
+
+fn clusters(n: Names, v: std.json.Value) -> Set<Phones> fails { BadConfig } {
+    let out: Set<Phones> = Set.new()
+    for x in list(v)? { out.insert(n.phones(x)?) }
+    out
+}
+fn prefixes(whole: Set<Phones>) -> Set<Phones> {
+    let out: Set<Phones> = Set.new()
+    for p in whole.items_view() { for i in 1..p.n { out.insert(p.take(i)) } }
+    out
+}
+fn zeros(n: u64) -> Vec<u64> {
+    let v: Vec<u64> = Vec.with_capacity(n)
+    for _ in 0..n { v.push(0) }
+    v
+}
+
+/// The sounds in `pool` that match a rule's sounds, manner, place and voicing.
+pub fn select(s: Sounds, pool: [u64], rule: std.json.Value) -> u64 fails { BadConfig } {
+    let m: u64 = 0
+    for id in pool {
+        let x = s.all[id]
+        if rule.get_view("sounds") is .Some(v) { if !has(s.names.set(v)?, id) { continue } }
+        if rule.get_view("manner") is .Some(v) { if !names_hold(manner_names(), v, x.manner)? { continue } }
+        if rule.get_view("place") is .Some(v) { if !names_hold(place_names(), v, x.place)? { continue } }
+        if rule.get_view("voiced") is .Some(v) { if flag(v)? != x.voiced { continue } }
+        m = m | (1u64 << id)
+    }
+    m
+}
+fn names_hold(names: [str], v: std.json.Value, wanted: u64) -> bool fails { BadConfig } {
+    for x in list(v)? { if index_of(names, text(x)?)? == wanted { return true } }
+    false
+}
+fn relation(rule: std.json.Value, key: str, same: bool) -> bool fails { BadConfig } {
+    let .Some(r) = rule.get_view("relation") else { return true }
+    let .Some(v) = r.get_view(key) else { return true }
+    same == (text(v)? == "same")
+}
+
+fn banned_joins(s: Sounds, constraint: std.json.Value) -> Vec<u64> fails { BadConfig } {
+    let out = zeros(s.len())
+    if constraint.get_view("banned") is .Some(pairs) {
+        for pair in list(pairs)? {
+            let p = s.names.phones(pair)?
+            out[p.at(0)] = out[p.at(0)] | (1u64 << p.at(1))
+        }
+    }
+    for rule in list(field(constraint, "rules")?)? {
+        let codas = select(s, s.coda_pool, field(rule, "coda")?)?
+        let onsets = select(s, s.onset_pool, field(rule, "onset")?)?
+        let ban = text(field(rule, "mode")?)? == "ban"
+        for c in s.coda_pool {
+            if !has(codas, c) { continue }
+            let matched: u64 = 0
+            for o in s.onset_pool {
+                if !has(onsets, o) { continue }
+                let same_place = s.all[c].place == s.all[o].place
+                let same_voice = s.all[c].voiced == s.all[o].voiced
+                if relation(rule, "place", same_place)? && relation(rule, "voiced", same_voice)? { matched = matched | (1u64 << o) }
+            }
+            let bans = if ban { matched } else { s.onset_set ^ matched }
+            if rule.get_view("except") is .Some(pairs) {
+                for pair in list(pairs)? {
+                    let p = s.names.phones(pair)?
+                    if p.at(0) == c && has(bans, p.at(1)) { bans = bans ^ (1u64 << p.at(1)) }
+                }
+            }
+            out[c] = out[c] | bans
+        }
+    }
+    out
+}
+
+pub fn Phonotactics.load(s: Sounds, config: std.json.Value) -> Phonotactics fails { BadConfig } {
+    let v = field(config, "phonotactics")?
+    let invalid = field(v, "invalidClusters")?
+    for key in ["onset", "coda", "boundary"] {
+        if field(invalid, key)?.len() != 0 { fail BadConfig { what: "cluster patterns are not supported in this port" } }
+    }
+    let limits = field(v, "clusterLimits")?
+    let coda = field(v, "codaConstraints")?
+    let onsets = clusters(s.names, field(limits, "attestedOnsets")?)?
+    let codas = clusters(s.names, field(limits, "attestedCodas")?)?
+    let vowel_coda = zeros(s.len())
+    let vowel_next_onset = zeros(s.len())
+    for rule in list(field(coda, "bannedNucleusCodaCombinations")?)? {
+        let banned = s.names.set(field(rule, "coda")?)?
+        let following = if rule.get_view("followingOnset") is .Some(f) { flag(f)? } else { false }
+        for x in list(field(rule, "nucleus")?)? {
+            let id = s.names.id(text(x)?)?
+            vowel_coda[id] = vowel_coda[id] | banned
+            if following { vowel_next_onset[id] = vowel_next_onset[id] | banned }
+        }
+    }
+    let onset_vowel = zeros(s.len())
+    let onset_coda = zeros(s.len())
+    for rule in list(field(coda, "bannedOnsetRimeCombinations")?)? {
+        for x in list(field(rule, "onsetFinal")?)? {
+            let id = s.names.id(text(x)?)?
+            onset_vowel[id] = onset_vowel[id] | s.names.set_or(rule, "nucleus", 0)?
+            onset_coda[id] = onset_coda[id] | s.names.set_or(rule, "coda", 0)?
+        }
+    }
+    let rimes: Set<Phones> = Set.new()
+    for x in list(field(config, "attestedRimes")?)? { rimes.insert(s.names.split(text(x)?, ' ')?) }
+    let joins = field(v, "clusterConstraint")?
+    let nucleus = field(field(v, "stress")?, "nucleus")?
+    let checked: u64 = 0
+    for name in ["ɪ", "ɛ", "æ", "ʌ", "ʊ"] { checked = checked | (1u64 << s.names.id(name)?) }
+    Phonotactics {
+        max_onset: int(field(limits, "maxOnset")?)?,
+        max_coda: int(field(limits, "maxCoda")?)?,
+        appendants: s.names.set_or(limits, "codaAppendants", 0)?,
+        onset_prefixes: prefixes(onsets), coda_prefixes: prefixes(codas), onsets, codas,
+        banned_codas: s.names.set_or(coda, "bannedCodas", 0)?,
+        allowed_final: s.names.set_or(coda, "allowedFinal", 0xffffffffffffffffu64)?,
+        voicing_agreement: flag(field(coda, "voicingAgreement")?)?,
+        homorganic: flag(field(coda, "homorganicNasalStop")?)?,
+        banned_final_clusters: clusters(s.names, field(v, "bannedWordFinalCodas")?)?,
+        banned_joins: banned_joins(s, joins)?,
+        drop_coda: text(field(joins, "repair")?)? == "drop-coda",
+        vowel_coda, vowel_next_onset, onset_vowel, onset_coda,
+        forbid_open_checked: flag(field(v, "forbidOpenCheckedFinal")?)?,
+        checked, attested_rimes: rimes,
+        stressed_ban: s.names.set_or(nucleus, "stressedNucleusBan", 0)?,
+        secondary_ban: s.names.set_or(nucleus, "secondaryStressBan", 0)?,
+    }
+}
+
+/// True when some run of sounds ending at `cluster + s` is banned.
+fn ends_banned(bans: Set<Phones>, cluster: Phones, s: u64) -> bool {
+    if cluster.n == 0 { return false }
+    let whole = cluster.push(s)
+    for i in 0..whole.n { if bans.contains(whole.skip(i)) { return true } }
+    false
+}
+/// Clusters no word may end in.
+pub fn Phonotactics.banned_at_end(t: Phonotactics, p: Phones) -> bool {
+    if p.n == 0 { return false }
+    if p.n == 1 { return t.banned_final_clusters.contains(p) }
+    for i in 1..p.n { if ends_banned(t.banned_final_clusters, p.take(i), p.at(i)) { return true } }
+    false
+}
+
+/// How strictly a coda sound is checked: against the attested clusters, or against sonority as well.
+pub enum CodaCheck { Extension, Audited { nucleus: u64 } }
+
+fn coda_shape_ok(s: Sounds, t: Phonotactics, coda: Phones, id: u64) -> bool {
+    let x = s.all[id]
+    let limit = t.max_coda + if has(t.appendants, id) { 1 } else { 0 }
+    if coda.n + 1 > limit { return false }
+    if t.voicing_agreement && x.obstruent() {
+        for i in 0..coda.n {
+            let y = s.all[coda.at(i)]
+            if y.obstruent() && y.voiced != x.voiced { return false }
+        }
+    }
+    if t.homorganic && coda.n > 0 {
+        let y = s.all[coda.last()]
+        if y.manner == NASAL && x.manner == STOP && y.place != x.place { return false }
+    }
+    true
+}
+fn coda_sonority_ok(s: Sounds, coda: Phones, id: u64) -> bool {
+    if coda.n == 0 { return true }
+    let before = s.all[coda.last()]
+    let x = s.all[id]
+    if before.manner == FRICATIVE && x.manner == FRICATIVE { return true }
+    if before.manner == STOP && (x.manner == STOP || x.manner == FRICATIVE || x.manner == SIBILANT) { return true }
+    if before.manner == NASAL && x.manner == SIBILANT { return true }
+    x.level < before.level
+}
+
+pub fn coda_sound_ok(s: Sounds, t: Phonotactics, coda: Phones, id: u64, at_end: bool, check: CodaCheck) -> bool {
+    let x = s.all[id]
+    if coda.last() == id { return false }
+    let audited = match check { .Extension => false, .Audited { .. } => true }
+    if audited && has(coda.mask(), id) { return false }
+    if x.coda == 0.0 || (at_end && x.end <= 0.0) { return false }
+    if !coda_shape_ok(s, t, coda, id) { return false }
+    if has(t.banned_codas, id) { return false }
+    if check is .Audited { nucleus } { if has(t.vowel_coda[nucleus], id) { return false } }
+    if at_end && ends_banned(t.banned_final_clusters, coda, id) { return false }
+    if audited { return coda_sonority_ok(s, coda, id) }
+    if coda.n > 0 {
+        let whole = coda.push(id)
+        return t.codas.contains(whole) || t.coda_prefixes.contains(whole)
+    }
+    true
+}
+fn onset_sound_ok(s: Sounds, t: Phonotactics, onset: Phones, id: u64, at_start: bool) -> bool {
+    let x = s.all[id]
+    if has(onset.mask(), id) { return false }
+    if x.onset == 0.0 || (at_start && x.start <= 0.0) { return false }
+    if onset.n == 0 { return true }
+    let whole = onset.push(id)
+    t.onsets.contains(whole) || t.onset_prefixes.contains(whole)
+}
+
+pub fn onset_legal(s: Sounds, t: Phonotactics, p: Phones, at_start: bool) -> bool {
+    if p.n > t.max_onset { return false }
+    if p.n > 1 && !t.onsets.contains(p) { return false }
+    for i in 0..p.n { if !onset_sound_ok(s, t, p.take(i), p.at(i), at_start) { return false } }
+    true
+}
+pub fn coda_legal(s: Sounds, t: Phonotactics, p: Phones, at_end: bool) -> bool {
+    if p.n > 1 && !t.codas.contains(p) && !t.coda_prefixes.contains(p) { return false }
+    for i in 0..p.n { if !coda_sound_ok(s, t, p.take(i), p.at(i), at_end, .Extension) { return false } }
+    !(at_end && p.n > 0 && !has(t.allowed_final, p.last()))
+}
+/// The coda is legal in this place and is not one no word may end in.
+pub fn coda_allowed(s: Sounds, t: Phonotactics, p: Phones, at_end: bool) -> bool {
+    !(at_end && t.banned_at_end(p)) && coda_legal(s, t, p, at_end)
+}
+
+pub fn Phonotactics.vowel_fits_coda(t: Phonotactics, vowel: u64, coda: Phones) -> bool { t.vowel_coda[vowel] & coda.mask() == 0 }
+pub fn Phonotactics.vowel_fits_onset(t: Phonotactics, vowel: u64, onset: Phones) -> bool {
+    onset.n == 0 || !has(t.onset_vowel[onset.last()], vowel)
+}
+/// A whole syllable's onset, vowel and coda may stand together.
+pub fn Phonotactics.rime_ok(t: Phonotactics, onset: Phones, nucleus: Phones, coda: Phones, at_end: bool) -> bool {
+    if nucleus.n == 0 { return false }
+    let vowel = nucleus.at(0)
+    if !t.vowel_fits_onset(vowel, onset) { return false }
+    if onset.n > 0 && t.onset_coda[onset.last()] & coda.mask() != 0 { return false }
+    if at_end && t.banned_at_end(coda) { return false }
+    t.vowel_fits_coda(vowel, coda)
+}
+/// `next` is the following onset, or empty at the end of the root.
+pub fn Phonotactics.vowel_allowed(t: Phonotactics, vowel: u64, syl: Syl, next: Phones) -> bool {
+    if !t.vowel_fits_onset(vowel, syl.onset) || !t.vowel_fits_coda(vowel, syl.coda) { return false }
+    !(syl.coda.n == 0 && next.n > 0 && has(t.vowel_next_onset[vowel], next.at(0)))
+}

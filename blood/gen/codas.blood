@@ -1,0 +1,209 @@
+/// Chooses the consonants that close a syllable, given its onset, vowel and planned length.
+namespace unglish
+
+/// How the engine holds back sounds that repeat inside one root.
+pub struct Repetition {
+    least_syllables: u64,
+    triple_vowel: f64,
+    triple_reduction: f64,
+    /// The weight kept by a coda that starts with the onset's last sound; 1 leaves it alone.
+    matching_coda: Vec<f64>,
+    preserved: u64,
+}
+
+pub fn Repetition.load(s: Sounds, v: std.json.Value) -> Repetition fails { BadConfig } {
+    let matching_coda = fill(s.len(), num_or(v, "matchingCodaMultiplier", 1.0)?)
+    if v.get_view("matchingCodaOverrides") is .Some(o) {
+        for i in 0..keys(o)?.len() { matching_coda[s.names.id(keys(o)?[i])?] = num(values(o)?[i])? }
+    }
+    Repetition {
+        least_syllables: num_or(v, "minimumNucleusSyllables", 3.0)?.to_u64(),
+        triple_vowel: num_or(v, "tripleNucleusMultiplier", 1.0)?,
+        triple_reduction: num_or(v, "tripleReductionMultiplier", 1.0)?,
+        matching_coda, preserved: s.names.set_or(v, "preserveCodaInitials", 0)?,
+    }
+}
+/// The sound a third vowel in a row would repeat, or `NONE`.
+pub fn Repetition.third_vowel(p: Repetition, syllables: [Syl], i: u64, count: u64) -> u64 {
+    if p.triple_vowel == 1.0 || i < 2 || count < p.least_syllables { return NONE }
+    let before = syllables[i - 1].nucleus.first()
+    if before != NONE && before == syllables[i - 2].nucleus.first() { before } else { NONE }
+}
+pub fn Repetition.coda_factor(p: Repetition, onset: Phones) -> f64 { if onset.n == 0 { 1.0 } else { p.matching_coda[onset.last()] } }
+
+/// Codas a root may end in, by vowel and length.
+pub struct FinalCodas { rows: Vec<Vec<Row>> }
+
+pub fn FinalCodas.load(s: Sounds, t: Phonotactics, config: std.json.Value) -> FinalCodas fails { BadConfig } {
+    let counts = field(field(field(field(config, "root")?, "edges")?, "final")?, "counts")?
+    let rows = empty_rows(s.len() * 8)
+    for vowel in s.nucleus_pool {
+        for i in 0..keys(counts)?.len() {
+            let p = s.names.split(keys(counts)?[i], ',')?
+            if !has(t.allowed_final, p.last()) { continue }
+            let ok = true
+            for k in 0..p.n {
+                if !has(s.coda_set, p.at(k)) || !coda_sound_ok(s, t, p.take(k), p.at(k), true, .Audited { nucleus: vowel }) { ok = false; break }
+            }
+            if ok { rows[vowel * 8 + p.n].push(Row { p, w: num(values(counts)?[i])?, ok, initial: false, medial: false }) }
+        }
+    }
+    FinalCodas { rows }
+}
+pub fn FinalCodas.holds(f: FinalCodas, vowel: u64, coda: Phones) -> bool {
+    for r in f.rows[vowel * 8 + coda.n] { if r.p == coda { return true } }
+    false
+}
+
+/// Codas by vowel for one kind of syllable, with the wider tables it falls back on.
+struct Rimes {
+    at_end: bool,
+    schwa: bool,
+    own: Vec<Vec<Row>>,
+    primary: Vec<Vec<Row>>,
+    place: Vec<Vec<Row>>,
+    index: Map<u64, u64>,
+    dists: Vec<Dist>,
+}
+
+pub struct Codas { finals: FinalCodas, slots: Vec<u64>, tables: Vec<Rimes> }
+
+pub fn Codas.load(s: Sounds, t: Phonotactics, config: std.json.Value) -> Codas fails { BadConfig } {
+    let slots: Vec<u64> = []
+    for _ in 0..48 { slots.push(MISSING) }
+    Codas { finals: FinalCodas.load(s, t, config)?, slots, tables: [] }
+}
+
+fn by_vowel(s: Sounds, t: Phonotactics, finals: FinalCodas, rows: [Row], at_end: bool) -> Vec<Vec<Row>> {
+    let out = empty_rows(s.len())
+    for r in rows {
+        let vowel = r.p.at(0)
+        let coda = r.p.skip(1)
+        if at_end && coda.n > 0 { if !finals.holds(vowel, coda) { continue } }
+        else if coda.mask() & s.coda_set != coda.mask() { continue }
+        if !at_end && !coda_legal(s, t, coda, false) { continue }
+        out[vowel].push(Row { p: coda, ..r })
+    }
+    out
+}
+
+fn Rimes.build(s: Sounds, t: Phonotactics, c: Counted, v: Vowels, finals: FinalCodas, place: u64, level: u64, ending: u64) -> Rimes {
+    let at_end = place == FINAL || place == MONO
+    let place_rows = c.place_rimes(place)
+    let exact: [Row] = if ending > 0 { v.finals[ending - 1].rows[level] } else { c.rime_by_slot[place * 3 + level] }
+    let primary: [Row] = if ending > 0 { v.finals[ending - 1].rows[P] } else { c.rime_by_slot[place * 3 + P] }
+    let use_exact = exact.len() > 0
+    let use_primary = !use_exact && level == S && primary.len() > 0
+    let nothing: Vec<Row> = []
+    let own = by_vowel(s, t, finals, if use_exact { exact } else if use_primary { primary } else { place_rows }, at_end)
+    Rimes {
+        at_end, schwa: place == FINAL && level == U, own,
+        primary: by_vowel(s, t, finals, if level == S && use_exact { primary } else { nothing.view_of() }, at_end),
+        place: by_vowel(s, t, finals, if use_exact || use_primary { place_rows } else { nothing.view_of() }, at_end),
+        index: Map.new(), dists: [],
+    }
+}
+
+/// Which codas can still stand: the length wanted, any coda at all, or anything.
+enum Want { Exactly { n: u64 }, Closed, Any }
+
+fn keep(t: Phonotactics, rows: [Row], vowel: u64, banned: u64, at_end: bool, want: Want) -> Vec<Row> {
+    let out: Vec<Row> = []
+    for r in rows {
+        let length_ok = match want { .Exactly { n } => r.p.n == n, .Closed => r.p.n > 0, .Any => true }
+        if !length_ok || r.p.mask() & banned != 0 || (at_end && t.banned_at_end(r.p)) || !t.vowel_fits_coda(vowel, r.p) { continue }
+        out.push(r)
+    }
+    out
+}
+
+fn hold_back(rows: [Row], first: u64, factor: f64, preserved: u64) -> Vec<Row> {
+    let matching: f64 = 0.0
+    let movable: f64 = 0.0
+    for r in rows {
+        if r.p.first() == first { matching = matching + r.w; movable = movable + r.w }
+        else if !has(preserved, r.p.first()) { movable = movable + r.w }
+    }
+    if matching == 0.0 || matching == movable { return rows.to_vec() }
+    let scale = 1.0 - matching * (1.0 - factor) / movable
+    let out: Vec<Row> = []
+    for r in rows {
+        let w = if r.p.first() == first { r.w * factor } else if has(preserved, r.p.first()) { r.w * scale } else { r.w }
+        out.push(Row { w, ..r })
+    }
+    out
+}
+
+fn choices(t: Phonotactics, m: Rimes, finals: FinalCodas, vowel: u64, banned: u64, length: u64) -> Vec<Row> {
+    let e = m.at_end
+    let out = keep(t, m.own[vowel], vowel, banned, e, .Exactly { n: length })
+    if out.len() > 0 || length == 0 { return out }
+    out = keep(t, m.primary[vowel], vowel, banned, e, .Exactly { n: length })
+    if out.len() == 0 { out = keep(t, m.place[vowel], vowel, banned, e, .Exactly { n: length }) }
+    if out.len() == 0 { out = keep(t, m.own[vowel], vowel, banned, e, .Closed) }
+    if out.len() == 0 { out = keep(t, m.primary[vowel], vowel, banned, e, .Closed) }
+    if out.len() == 0 { out = keep(t, m.place[vowel], vowel, banned, e, .Closed) }
+    if out.len() == 0 && e {
+        let listed = if finals.rows[vowel * 8 + length].len() > 0 { length } else { 1 }
+        out = keep(t, finals.rows[vowel * 8 + listed], vowel, banned, e, .Any)
+    }
+    if out.len() == 0 { out = keep(t, m.own[vowel], vowel, banned, e, .Any) }
+    if out.len() == 0 { out = keep(t, m.place[vowel], vowel, banned, e, .Any) }
+    out
+}
+
+@derive(Copy)
+pub struct CodaContext { place: u64, level: u64, ending: u64, length: u64 }
+
+pub fn Codas.draw(mut k: Codas, s: Sounds, t: Phonotactics, c: Counted, v: Vowels, stress: Stress, p: Repetition, at: CodaContext, onset: Phones, vowel: u64, mut r: Rng) -> Phones {
+    let slot = at.ending * 12 + at.place * 3 + at.level
+    if k.slots[slot] == MISSING {
+        k.slots[slot] = k.tables.len()
+        k.tables.push(Rimes.build(s, t, c, v, k.finals, at.place, at.level, at.ending))
+    }
+    let m = k.slots[slot]
+    let schwa = s.all[vowel].natural == 2
+    let single = onset.n == 1 && schwa && at.length == 1
+    let key = vowel + at.length * 64 + onset.last() * 1024 + if single { 1u64 << 20 } else { 0 }
+    let id: u64 = 0
+    if k.tables[m].index.lookup(key) is .Some(found) { id = found }
+    else {
+        let banned = if onset.n > 0 { t.onset_coda[onset.last()] } else { 0 }
+        let rows = choices(t, k.tables[m], k.finals, vowel, banned, at.length)
+        if rows.len() == 0 { id = MISSING }
+        else {
+            let factor = p.coda_factor(onset)
+            let held = if factor == 1.0 { rows.clone() } else { hold_back(rows, onset.last(), factor, p.preserved) }
+            if single && k.tables[m].schwa {
+                let mixed = schwa_weights(rows, stress.schwa_codas[onset.last()])
+                if mixed.len() > 0 {
+                    let after = if factor == 1.0 { move mixed } else { hold_back(mixed, onset.last(), factor, p.preserved) }
+                    let weights: Vec<f64> = []
+                    for x in after { weights.push(x.w) }
+                    held = reweight(held, move weights)
+                }
+            }
+            id = k.tables[m].dists.len()
+            k.tables[m].dists.push(Dist.new(move held))
+        }
+        k.tables[m].index.insert(key, id)
+    }
+    if id == MISSING { return Phones.empty() }
+    k.tables[m].dists[id].draw(mut r).p
+}
+
+/// Codas after a weak "uh", mixed with what was counted after this onset. Empty when nothing changes.
+fn schwa_weights(rows: [Row], counts: [f64]) -> Vec<Row> {
+    let out: Vec<Row> = []
+    if counts.len() == 0 || rows.len() < 2 { return out }
+    let base: Vec<f64> = []
+    let observed: Vec<f64> = []
+    for r in rows {
+        if r.p.n != 1 { return out }
+        base.push(r.w)
+        observed.push(counts[r.p.at(0)])
+    }
+    let mixed = blend(base, observed)
+    for i in 0..mixed.len() { out.push(Row { w: mixed[i], ..rows[i] }) }
+    out
+}

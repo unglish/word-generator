@@ -1,0 +1,15 @@
+/// The WebAssembly entry point.
+namespace unglish
+
+fn words_from(config: [u8], first: u32, count: u32) -> std.bytes.Bytes fails { std.Malformed, std.json.Bad, BadConfig, std.Overflow } {
+    let g = Generator.load(std.json.Value.parse_bytes(config)?)?
+    words(mut g, first.to_u64(), count.to_u64(), Options { syllables: 0, morphology: true })
+}
+
+/// Fills `out` with words in the command line's format and returns the bytes used, or 0 if the config is bad or `out` is too small.
+@export("unglish_words")
+pub fn unglish_words(config: [u8], first: u32, count: u32, mut out: [u8]) -> u32 {
+    let text = words_from(config, first, count) ?? std.bytes.Bytes.new()
+    if text.len() > out.len() { return 0 }
+    std.slice.copy_from(mut out, text.view_of()).to_u32()
+}

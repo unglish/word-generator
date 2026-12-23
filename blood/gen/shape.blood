@@ -1,0 +1,268 @@
+/// How long a root is, and how its consonants are shared between syllables.
+namespace unglish
+
+/// A length nobody has fixed yet.
+pub const FREE: u64 = 99
+
+@derive(Copy)
+struct PairOption { places: u64, count: u64, w: f64 }
+
+pub struct Shapes {
+    max_onset: u64,
+    max_coda: u64,
+    lengths: Vec<Len>,
+    syllables_by_length: Map<u64, Vec<Len>>,
+    guard: f64,
+    initial: Map<u64, Vec<Len>>,
+    final: Map<u64, Vec<Len>>,
+    pairs: Map<u64, Vec<PairOption>>,
+    onset_one: Vec<Len>,
+    onset_after_open: Vec<Len>,
+    onset_default: Vec<Len>,
+    onset_long: Vec<Len>,
+    coda_one: Vec<Vec<Len>>,
+    coda_one_default: Vec<Len>,
+    coda_mid: Vec<Len>,
+    coda_end: Vec<Len>,
+}
+
+fn lens(v: std.json.Value) -> Vec<Len> fails { BadConfig } {
+    let out: Vec<Len> = []
+    for x in list(v)? { out.push(Len { len: int(item(x, 0)?)?, w: num(item(x, 1)?)? }) }
+    out
+}
+fn whole(name: str) -> u64 fails { BadConfig } {
+    try { std.num.parse_u64(name)? } catch { _ => fail BadConfig { what: "expected a whole number, got $name" } }
+}
+
+pub fn Shapes.load(t: Phonotactics, config: std.json.Value) -> Shapes fails { BadConfig } {
+    let targets = field(config, "targets")?
+    let root = field(config, "root")?
+    let shape = field(root, "shape")?
+    let edges = field(root, "edges")?
+    let onset = field(shape, "onsetLength")?
+    let coda = field(shape, "codaLength")?
+
+    let syllables_by_length: Map<u64, Vec<Len>> = Map.new()
+    let table = field(targets, "phonemeToSyllableWeights")?
+    for i in 0..keys(table)?.len() { syllables_by_length.insert(whole(keys(table)?[i])?, lens(values(table)?[i])?) }
+
+    let final: Map<u64, Vec<Len>> = Map.new()
+    let by_syllables = field(field(edges, "final")?, "lengths")?
+    for a in 0..keys(by_syllables)?.len() {
+        let row = values(by_syllables)?[a]
+        let syllables = whole(keys(by_syllables)?[a])?
+        for b in 0..keys(row)?.len() { final.insert(syllables * 100 + whole(keys(row)?[b])?, lens(values(row)?[b])?) }
+    }
+    let initial: Map<u64, Vec<Len>> = Map.new()
+    let starts = field(edges, "initial")?
+    for a in 0..keys(starts)?.len() {
+        let row = values(starts)?[a]
+        let syllables = whole(keys(starts)?[a])?
+        for b in 0..keys(row)?.len() {
+            let inner = values(row)?[b]
+            let phones = whole(keys(row)?[b])?
+            for c in 0..keys(inner)?.len() {
+                initial.insert((syllables * 100 + phones) * 10 + whole(keys(inner)?[c])?, lens(values(inner)?[c])?)
+            }
+        }
+    }
+    let pairs: Map<u64, Vec<PairOption>> = Map.new()
+    let vowel_pairs = field(root, "vowelPairs")?
+    for a in 0..keys(vowel_pairs)?.len() {
+        let row = values(vowel_pairs)?[a]
+        let syllables = whole(keys(vowel_pairs)?[a])?
+        for b in 0..keys(row)?.len() {
+            let options = values(row)?[b]
+            let out: Vec<PairOption> = []
+            for c in 0..keys(options)?.len() {
+                let places: u64 = 0
+                let count: u64 = 0
+                if keys(options)?[c].len() > 0 {
+                    for part in keys(options)?[c].split(",") {
+                        places = places | (1u64 << whole(part)?)
+                        count = count + 1
+                    }
+                }
+                out.push(PairOption { places, count, w: num(values(options)?[c])? })
+            }
+            pairs.insert(syllables * 100 + whole(keys(row)?[b])?, move out)
+        }
+    }
+    let coda_one: Vec<Vec<Len>> = []
+    let one = field(coda, "monosyllabic")?
+    for n in 0..=t.max_onset {
+        coda_one.push(if one.get_view("$n") is .Some(v) { lens(v)? } else { lens(field(coda, "monosyllabicDefault")?)? })
+    }
+    let nonzero = lens(field(coda, "polysyllabicNonzero")?)?
+    let coda_mid: Vec<Len> = [Len { len: 0, w: num(field(coda, "zeroWeightMidWord")?)? }]
+    let coda_end: Vec<Len> = [Len { len: 0, w: num(field(coda, "zeroWeightEndOfWord")?)? }]
+    for x in nonzero { coda_mid.push(x); coda_end.push(x) }
+    let onset_default = lens(field(onset, "default")?)?
+    Shapes {
+        max_onset: t.max_onset, max_coda: t.max_coda,
+        lengths: lens(field(targets, "phonemeLengthWeights")?)?, syllables_by_length,
+        guard: num_or(shape, "planGuardProbability", 98.0)?,
+        initial, final, pairs,
+        onset_one: lens(field(onset, "monosyllabic")?)?,
+        onset_after_open: lens(field(onset, "followingNucleus")?)?,
+        onset_long: if onset.get_view("long") is .Some(v) { lens(v)? } else { onset_default.clone() },
+        onset_default, coda_one, coda_one_default: lens(field(coda, "monosyllabicDefault")?)?, coda_mid, coda_end,
+    }
+}
+
+@derive(Copy)
+pub struct RootLength { phones: u64, syllables: u64 }
+
+fn Shapes.most_phones(s: Shapes, syllables: u64) -> u64 { syllables + syllables * (s.max_onset + s.max_coda) + 1 }
+
+/// `requested` is 0 when the caller leaves the syllable count to chance.
+pub fn Shapes.draw_length(s: Shapes, requested: u64, mut r: Rng) -> RootLength {
+    if requested == 0 {
+        let phones = pick_len(s.lengths, mut r)
+        let .Some(found) = s.syllables_by_length.get_view(phones) else { return RootLength { phones, syllables: 1 } }
+        let row: [Len] = found.view_of()
+        let feasible: Vec<Len> = []
+        for o in row { if phones <= s.most_phones(o.len) { feasible.push(o) } }
+        let syllables = if feasible.len() > 0 { pick_len(feasible, mut r) } else { pick_len(row, mut r) }
+        return RootLength { phones, syllables }
+    }
+    let most = s.most_phones(requested)
+    let feasible: Vec<Len> = []
+    let conditioned: Vec<Len> = []
+    for o in s.lengths {
+        if o.len < requested || o.len > most { continue }
+        feasible.push(o)
+        let share: f64 = 0.0
+        if s.syllables_by_length.get_view(o.len) is .Some(row) {
+            let total: f64 = 0.0
+            for x in row.view_of() { total = total + x.w }
+            if total > 0.0 { for x in row.view_of() { if x.len == requested { share = x.w / total; break } } }
+        }
+        let w = o.w * share
+        if w > 0.0 { conditioned.push(Len { len: o.len, w }) }
+    }
+    let phones = if conditioned.len() > 0 { pick_len(conditioned, mut r) }
+        else if feasible.len() > 0 { pick_len(feasible, mut r) }
+        else { pick_len(s.lengths, mut r) }
+    if phones < requested { phones = requested }
+    if phones > most { phones = most }
+    RootLength { phones, syllables: requested }
+}
+
+/// Lengths fixed for the root's two ends, and which syllables start straight after a vowel.
+@derive(Copy)
+pub struct Edges { onset: u64, coda: u64, pairs: u64 }
+
+pub fn Shapes.draw_final_coda(s: Shapes, at: RootLength, mut r: Rng) -> u64 {
+    let .Some(row) = s.final.get_view(at.syllables * 100 + at.phones) else { return FREE }
+    let others = s.max_onset * at.syllables + s.max_coda * (at.syllables - 1)
+    let options: Vec<Len> = []
+    for o in row.view_of() { if o.len + at.syllables + others >= at.phones && o.len <= s.max_coda { options.push(o) } }
+    if options.len() == 0 { return FREE }
+    pick_len(options, mut r)
+}
+
+pub fn Shapes.draw_edges(s: Shapes, at: RootLength, coda: u64, mut r: Rng) -> Edges {
+    if coda == FREE || at.syllables == 1 { return Edges { onset: FREE, coda, pairs: 0 } }
+    let .Some(row) = s.initial.get_view((at.syllables * 100 + at.phones) * 10 + coda) else { return Edges { onset: FREE, coda, pairs: 0 } }
+    let capacity = (at.syllables - 1) * (s.max_onset + s.max_coda)
+    let options: Vec<Len> = []
+    for o in row.view_of() {
+        if o.len > s.max_onset || o.len + at.syllables + coda > at.phones { continue }
+        if at.phones - at.syllables - coda - o.len <= capacity { options.push(o) }
+    }
+    if options.len() == 0 { return Edges { onset: FREE, coda, pairs: 0 } }
+    let onset = pick_len(options, mut r)
+    Edges { onset, coda, pairs: s.draw_pairs(at, onset, coda, mut r) }
+}
+
+fn Shapes.draw_pairs(s: Shapes, at: RootLength, onset: u64, coda: u64, mut r: Rng) -> u64 {
+    let medial = at.phones - at.syllables - onset - coda
+    let .Some(row) = s.pairs.get_view(at.syllables * 100 + medial) else { return 0 }
+    let options: Vec<Len> = []
+    for o in row.view_of() {
+        if o.count > at.syllables - 1 { continue }
+        if medial <= (at.syllables - 1 - o.count) * (s.max_onset + s.max_coda) { options.push(Len { len: o.places, w: o.w }) }
+    }
+    if options.len() == 0 { return 0 }
+    if options.len() == 1 { return options[0].len }
+    pick_len(options, mut r)
+}
+
+fn Edges.onset_at(e: Edges, i: u64) -> u64 { if i == 0 { e.onset } else if has(e.pairs, i) { 0 } else { FREE } }
+fn Edges.coda_at(e: Edges, i: u64, count: u64) -> u64 { if i == count - 1 { e.coda } else if has(e.pairs, i + 1) { 0 } else { FREE } }
+
+fn Shapes.onset_weights(s: Shapes, count: u64, coda_before: u64) -> [Len] {
+    if count == 1 { return s.onset_one }
+    if coda_before == 0 { return s.onset_after_open }
+    if count >= 3 { s.onset_long } else { s.onset_default }
+}
+fn Shapes.coda_weights(s: Shapes, count: u64, onset: u64, at_end: bool) -> [Len] {
+    if count == 1 { return if onset < s.coda_one.len() { s.coda_one[onset] } else { s.coda_one_default } }
+    if at_end { s.coda_end } else { s.coda_mid }
+}
+fn weight_of(options: [Len], length: u64) -> f64 {
+    for o in options { if o.len == length { return o.w } }
+    0.0001
+}
+
+pub fn Shapes.plan(s: Shapes, at: RootLength, edges: Edges, mut r: Rng) -> Vec<Plan> {
+    let count = at.syllables
+    let most = count * (s.max_onset + s.max_coda)
+    let wanted = if at.phones > count { std.num.min(at.phones - count, most) } else { 0 }
+    let plan: Vec<Plan> = Vec.with_capacity(count)
+    let total: u64 = 0
+    let before: u64 = 0
+    for i in 0..count {
+        let onset = edges.onset_at(i)
+        if onset == FREE { onset = pick_len(s.onset_weights(count, before), mut r) }
+        let coda = edges.coda_at(i, count)
+        if coda == FREE { coda = pick_len(s.coda_weights(count, onset, i == count - 1), mut r) }
+        plan.push(Plan { onset, coda })
+        before = coda
+        total = total + onset + coda
+    }
+    if total < wanted { s.adjust(mut plan, true, wanted - total, edges, mut r) }
+    else if total > wanted { s.adjust(mut plan, false, total - wanted, edges, mut r) }
+    plan
+}
+
+/// Adds or removes one consonant at a time until the root has the length it was asked for.
+fn Shapes.adjust(s: Shapes, mut plan: Vec<Plan>, grow: bool, steps: u64, edges: Edges, mut r: Rng) {
+    let count = plan.len()
+    let guarded = edges.onset != FREE && s.guard > 0.0
+    let weights: Vec<f64> = []
+    let slots: Vec<u64> = []
+    for _ in 0..steps {
+        weights.clear()
+        slots.clear()
+        for i in 0..count {
+            let onset = plan[i].onset
+            let coda = plan[i].coda
+            let before: u64 = if i == 0 { 0 } else { plan[i - 1].coda }
+            if edges.onset_at(i) == FREE && (if grow { onset < s.max_onset } else { onset > 0 }) {
+                let options = s.onset_weights(count, before)
+                let hiatus = !grow && i > 0 && before == 0 && onset == 1
+                if !(hiatus && (guarded || r.coin(s.guard))) {
+                    slots.push(i * 2)
+                    weights.push(if grow { weight_of(options, onset + 1) } else { 1.0 / weight_of(options, onset) })
+                }
+            }
+            if edges.coda_at(i, count) == FREE && (if grow { coda < s.max_coda } else { coda > 0 }) {
+                let options = s.coda_weights(count, onset, i == count - 1)
+                let hiatus = !grow && i < count - 1 && coda == 1 && plan[i + 1].onset == 0
+                if !(hiatus && (guarded || r.coin(s.guard))) {
+                    slots.push(i * 2 + 1)
+                    weights.push(if grow { weight_of(options, coda + 1) } else { 1.0 / weight_of(options, coda) })
+                }
+            }
+        }
+        if slots.len() == 0 { return }
+        let slot = slots[pick_weight(weights, r.next())]
+        let i = slot / 2
+        let p = plan[i]
+        plan[i] = if slot % 2 == 0 { Plan { onset: if grow { p.onset + 1 } else { p.onset - 1 }, coda: p.coda } }
+            else { Plan { onset: p.onset, coda: if grow { p.coda + 1 } else { p.coda - 1 } } }
+    }
+}

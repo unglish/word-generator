@@ -1,0 +1,179 @@
+/// Refits a planned suffix to the root it landed on, from counts of which suffixes real English roots take.
+namespace unglish
+
+@derive(Copy, Eq, Hash)
+struct RootContext { kind: u64, level: u64, size: u64, sounds: Phones }
+
+const BY_LENGTH: u64 = 0
+const BY_STRESS: u64 = 1
+const BY_LAST_SOUND: u64 = 2
+const BY_RIME: u64 = 3
+const BY_SYLLABLE: u64 = 4
+
+const ONLY: u64 = 0
+const WEAK: u64 = 1
+const HALF: u64 = 2
+const MAIN: u64 = 3
+
+/// Counts for one context, one per suffix in the config's order.
+struct SuffixRow { counts: Vec<f64>, size: f64, kinds: f64, never: u64 }
+
+@derive(Copy, Eq, Hash)
+struct ShareKey { hosted: u64, first: u64, second: u64 }
+struct Shares { hosted: Vec<u64>, before: Vec<f64>, after: Vec<f64> }
+
+pub struct SuffixChoice {
+    index: Map<RootContext, u64>,
+    rows: Vec<SuffixRow>,
+    totals: Vec<f64>,
+    all: f64,
+    prior: f64,
+    found: Map<ShareKey, u64>,
+    shares: Vec<Shares>,
+}
+
+fn level_id(name: str) -> u64 { match name { "M" => ONLY, "U" => WEAK, "S" => HALF, _ => MAIN } }
+
+fn read_context(s: Sounds, key: str) -> RootContext fails { BadConfig, std.Malformed, std.Overflow } {
+    let parts = key.split(" ")
+    let c = RootContext { kind: BY_LENGTH, level: ONLY, size: 0, sounds: Phones.empty() }
+    if parts[0] == "length" { c.size = std.num.parse_u64(parts[1])?; return c }
+    if parts[0] == "stress" { c.kind = BY_STRESS; c.size = std.num.parse_u64(parts[1])?; c.level = level_id(parts[2]); return c }
+    c.kind = match parts[0] { "final" => BY_LAST_SOUND, "rime" => BY_RIME, "syllable" => BY_SYLLABLE, _ => fail BadConfig { what: "unknown suffix context $key" } }
+    let at: u64 = 1
+    if parts[1] == "2" { c.size = 2; at = 2 } else if parts[1] == "3+" { c.size = 3; at = 2 }
+    c.level = level_id(parts[at])
+    for i in at + 1..parts.len() { c.sounds = c.sounds.push(s.names.id(parts[i])?) }
+    c
+}
+
+pub fn SuffixChoice.load(s: Sounds, suffixes: [Affix], v: std.json.Value) -> SuffixChoice fails { BadConfig, std.Malformed, std.Overflow } {
+    let totals_field = field(v, "totals")?
+    let all: f64 = 0.0
+    for x in values(totals_field)? { all = all + num(x)? }
+    let totals: Vec<f64> = []
+    for a in suffixes { totals.push(num_or(totals_field, a.forms[0].written, 0.0)?) }
+    let out = SuffixChoice { index: Map.new(), rows: [], totals, all, prior: num(field(v, "priorPerSuffix")?)?, found: Map.new(), shares: [] }
+    let contexts = field(v, "contexts")?
+    let never = field(v, "never")?
+    for i in 0..keys(contexts)?.len() {
+        let key: view str = keys(contexts)?[i]
+        let row: view std.json.Value = values(contexts)?[i]
+        let r = SuffixRow { counts: [], size: 0.0, kinds: values(row)?.len().to_f64(), never: 0 }
+        for x in values(row)? { r.size = r.size + num(x)? }
+        for a in suffixes { r.counts.push(num_or(row, a.forms[0].written, 0.0)?) }
+        if never.get_view(key) is .Some(names) {
+            for x in list(names)? { for k in 0..suffixes.len() { if suffixes[k].forms[0].written == text(x)? { r.never = r.never | (1u64 << k) } } }
+        }
+        out.index.insert(read_context(s, key)?, i)
+        out.rows.push(r)
+    }
+    out
+}
+
+/// The counted contexts a root matches, widest first.
+fn SuffixChoice.contexts(c: SuffixChoice, root: [Syl]) -> Vec<u64> {
+    let count = root.len()
+    let x = root[count - 1]
+    let level = if count == 1 { ONLY } else if x.stress == UNSTRESSED { WEAK } else if x.stress == PRIMARY { MAIN } else { HALF }
+    let size = std.num.min(5u64, count)
+    let long: u64 = if count == 1 { 0 } else if count == 2 { 2 } else { 3 }
+    let rime = x.nucleus.concat(x.coda)
+    let none = Phones.empty()
+    let wanted: Vec<RootContext> = [
+        RootContext { kind: BY_LENGTH, level: ONLY, size, sounds: none }, RootContext { kind: BY_STRESS, level, size, sounds: none },
+        RootContext { kind: BY_LAST_SOUND, level, size: 0, sounds: Phones.one(rime.last()) }, RootContext { kind: BY_RIME, level, size: 0, sounds: rime },
+    ]
+    if long > 0 { wanted.push(RootContext { kind: BY_RIME, level, size: long, sounds: rime }) }
+    // No counted syllable has more than eight sounds.
+    if x.onset.n + rime.n <= 8 {
+        let whole = x.onset.concat(rime)
+        wanted.push(RootContext { kind: BY_SYLLABLE, level, size: 0, sounds: whole })
+        if long > 0 { wanted.push(RootContext { kind: BY_SYLLABLE, level, size: long, sounds: whole }) }
+    }
+    let out: Vec<u64> = []
+    for w in wanted { if c.index.lookup(w) is .Some(i) { out.push(i) } }
+    out
+}
+
+fn normalize(weights: [f64]) -> Vec<f64> {
+    let total: f64 = 0.0
+    for w in weights { total = total + w }
+    let out: Vec<f64> = []
+    for w in weights { out.push(w / total) }
+    out
+}
+
+/// How often each suffix is drawn for this root by the plan and its redraws, and how often it should be.
+fn SuffixChoice.weigh(c: SuffixChoice, suffixes: [Affix], x: Syl, contexts: [u64]) -> Shares {
+    let hosted: Vec<u64> = []
+    let drawn = fill(suffixes.len(), 0.0)
+    for i in 0..suffixes.len() { if suffixes[i].frequency > 0.0 && suffixes[i].fits(x) { hosted.push(i); drawn[i] = suffixes[i].frequency } }
+    for i in 0..suffixes.len() {
+        if suffixes[i].frequency <= 0.0 || suffixes[i].fits(x) { continue }
+        let pool = redraw_pool(suffixes, i, x)
+        let total: f64 = 0.0
+        for k in pool { total = total + suffixes[k].frequency }
+        for k in pool { drawn[k] = drawn[k] + suffixes[i].frequency * suffixes[k].frequency / total }
+    }
+    let never: u64 = 0
+    for i in contexts { never = never | c.rows[i].never }
+    let before: Vec<f64> = []
+    let after: Vec<f64> = []
+    let sum: f64 = 0.0
+    for k in hosted {
+        let lift: f64 = 1.0
+        if has(never, k) { lift = 0.0 } else if c.totals[k] > 0.0 {
+            let overall = c.totals[k] / c.all
+            let share = overall
+            for i in contexts {
+                let prior = c.prior * c.rows[i].kinds
+                share = (c.rows[i].counts[k] + prior * share) / (c.rows[i].size + prior)
+            }
+            lift = share / overall
+        }
+        before.push(drawn[k])
+        after.push(suffixes[k].frequency * lift)
+        sum = sum + suffixes[k].frequency * lift
+    }
+    Shares { hosted, after: if sum > 0.0 { normalize(after) } else { normalize(before) }, before: normalize(before) }
+}
+
+/// The affixes that could stand in for one that does not fit: its own group's first, or else any.
+pub fn redraw_pool(affixes: [Affix], planned: u64, x: Syl) -> Vec<u64> {
+    let fitting: Vec<u64> = []
+    let related: Vec<u64> = []
+    for i in 0..affixes.len() {
+        if affixes[i].frequency <= 0.0 || !affixes[i].fits(x) { continue }
+        fitting.push(i)
+        if affixes[planned].group.len() > 0 && affixes[i].group == affixes[planned].group { related.push(i) }
+    }
+    if related.len() > 0 { related } else { fitting }
+}
+
+/// Keeps the planned suffix as often as the counts allow, and hands the rest to suffixes the root should take more often.
+pub fn SuffixChoice.refit(mut c: SuffixChoice, suffixes: [Affix], planned: u64, root: [Syl], roll: f64) -> u64 {
+    let x = root[root.len() - 1]
+    if suffixes[planned].frequency <= 0.0 || !suffixes[planned].fits(x) { return planned }
+    let key = ShareKey { hosted: 0, first: 0, second: 0 }
+    for i in 0..suffixes.len() { if suffixes[i].frequency > 0.0 && suffixes[i].fits(x) { key.hosted = key.hosted | (1u64 << i) } }
+    let contexts = c.contexts(root)
+    for k in 0..contexts.len() {
+        if k < 4 { key.first = (key.first << 16) | (contexts[k] + 1) } else { key.second = (key.second << 16) | (contexts[k] + 1) }
+    }
+    let at = MISSING
+    if c.found.lookup(key) is .Some(i) { at = i } else {
+        at = c.shares.len()
+        let fresh = c.weigh(suffixes, x, contexts)
+        c.shares.push(fresh)
+        c.found.insert(key, at)
+    }
+    let s = c.shares[at]
+    let own: u64 = 0
+    while s.hosted[own] != planned { own = own + 1 }
+    let keep = std.f64.min(1.0, s.after[own] / s.before[own])
+    if roll < keep { return planned }
+    let extra: Vec<f64> = []
+    for i in 0..s.hosted.len() { extra.push(std.f64.max(0.0, s.after[i] - s.before[i])) }
+    s.hosted[pick_weight(extra, (roll - keep) / (1.0 - keep))]
+}

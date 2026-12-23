@@ -1,0 +1,198 @@
+/// A small backtracking pattern matcher for the spelling rules in the config.
+/// It reads letters, classes, groups, lookahead, back references, `|`, `?`, `+`, `^` and `$`, ignores case, and refuses anything else.
+namespace unglish
+
+@derive(Copy)
+enum Piece { Letter { lo: u64, hi: u64 }, Split { first: u64, second: u64 }, Repeat { back: u64 }, Jump { by: u64 }, Save { slot: u64 }, Start, End, Same { group: u64 }, Ahead { after: u64 }, Done }
+
+pub struct Regex { steps: Vec<Piece> }
+
+/// Where a match and its groups start and end: slots 0 and 1 are the whole match.
+@derive(Copy)
+pub struct Spans { at: [u64; 8] }
+
+struct Reader { text: str, at: u64, groups: u64 }
+
+fn Reader.peek(r: Reader) -> u8 { if r.at < r.text.len() { r.text.byte(r.at) } else { 0u8 } }
+fn Reader.next(mut r: Reader) -> u8 {
+    let c = r.peek()
+    r.at = r.at + 1
+    c
+}
+fn Reader.expect(mut r: Reader, c: u8) fails { BadConfig } {
+    if r.next() != c { fail BadConfig { what: "unsupported pattern ${r.text}" } }
+}
+
+fn letter_set(c: u8) -> Piece {
+    let n = lower(c).to_u64()
+    if n < 64 { .Letter { lo: 1u64 << n, hi: 0 } } else { .Letter { lo: 0, hi: 1u64 << (n - 64) } }
+}
+fn lower(c: u8) -> u8 { if c >= 'A' && c <= 'Z' { c + 32u8 } else { c } }
+
+fn read_class(mut r: Reader) -> Piece fails { BadConfig } {
+    let lo: u64 = 0
+    let hi: u64 = 0
+    let negated = r.peek() == '^'
+    if negated { r.at = r.at + 1 }
+    while r.peek() != ']' {
+        let from = r.next()
+        let to = from
+        if from == 0u8 || from == '\\' { fail BadConfig { what: "unsupported pattern ${r.text}" } }
+        if r.peek() == '-' {
+            r.at = r.at + 1
+            to = r.next()
+        }
+        for c in from.to_u64()..to.to_u64() + 1 {
+            if c < 64 { lo = lo | (1u64 << c) } else { hi = hi | (1u64 << (c - 64)) }
+        }
+    }
+    r.expect(']')?
+    if negated { .Letter { lo: ~lo, hi: ~hi } } else { .Letter { lo, hi } }
+}
+
+fn read_atom(mut r: Reader) -> Vec<Piece> fails { BadConfig } {
+    let c = r.next()
+    let out: Vec<Piece> = []
+    if c == '(' {
+        if r.peek() != '?' {
+            r.groups = r.groups + 1
+            let group = r.groups
+            if group > 3 { fail BadConfig { what: "too many groups in ${r.text}" } }
+            out.push(.Save { slot: group * 2 })
+            for x in read_choice(mut r)? { out.push(x) }
+            out.push(.Save { slot: group * 2 + 1 })
+        } else {
+            r.at = r.at + 1
+            let kind = r.next()
+            let inside = read_choice(mut r)?
+            if kind == '=' { out.push(.Ahead { after: inside.len() + 2 }) } else if kind != ':' { fail BadConfig { what: "unsupported group in ${r.text}" } }
+            for x in inside { out.push(x) }
+            if kind == '=' { out.push(.Done) }
+        }
+        r.expect(')')?
+    } else if c == '[' { out.push(read_class(mut r)?) }
+    else if c == '^' { out.push(.Start) }
+    else if c == '$' { out.push(.End) }
+    else if c == '\\' {
+        let d = r.next()
+        if d < '1' || d > '3' { fail BadConfig { what: "unsupported escape in ${r.text}" } }
+        out.push(.Same { group: (d - '0').to_u64() })
+    }
+    else if (lower(c) >= 'a' && lower(c) <= 'z') || c == '-' { out.push(letter_set(c)) }
+    else { fail BadConfig { what: "unsupported pattern ${r.text}" } }
+    out
+}
+
+fn read_sequence(mut r: Reader) -> Vec<Piece> fails { BadConfig } {
+    let out: Vec<Piece> = []
+    while r.at < r.text.len() && r.peek() != '|' && r.peek() != ')' {
+        let atom = read_atom(mut r)?
+        let size = atom.len()
+        if r.peek() == '?' {
+            r.at = r.at + 1
+            out.push(.Split { first: 1, second: size + 1 })
+            for x in atom { out.push(x) }
+        } else if r.peek() == '+' {
+            r.at = r.at + 1
+            for x in atom { out.push(x) }
+            out.push(.Repeat { back: size })
+        } else { for x in atom { out.push(x) } }
+    }
+    out
+}
+
+fn read_choice(mut r: Reader) -> Vec<Piece> fails { BadConfig } {
+    let first = read_sequence(mut r)?
+    if r.peek() != '|' { return first }
+    r.at = r.at + 1
+    let rest = read_choice(mut r)?
+    let out: Vec<Piece> = [.Split { first: 1, second: first.len() + 2 }]
+    for x in first { out.push(x) }
+    out.push(.Jump { by: rest.len() + 1 })
+    for x in rest { out.push(x) }
+    out
+}
+
+pub fn Regex.load(v: std.json.Value) -> Regex fails { BadConfig } {
+    if text(field(v, "flags")?)? != "i" { fail BadConfig { what: "patterns must have the flag i and no other" } }
+    let r = Reader { text: text(field(v, "source")?)?.to_owned(), at: 0, groups: 0 }
+    let steps = read_choice(mut r)?
+    if r.at != r.text.len() { fail BadConfig { what: "unsupported pattern ${r.text}" } }
+    steps.push(.Done)
+    Regex { steps }
+}
+
+fn walk(steps: [Piece], pc: u64, s: str, at: u64, mut spans: Spans) -> bool {
+    match steps[pc] {
+        .Letter { lo, hi } => {
+            if at >= s.len() { return false }
+            let c = lower(s.byte(at)).to_u64()
+            let found = if c < 64 { (lo >> c) & 1 == 1 } else if c < 128 { (hi >> (c - 64)) & 1 == 1 } else { false }
+            found && walk(steps, pc + 1, s, at + 1, mut spans)
+        },
+        .Split { first, second } => {
+            let saved = spans
+            if walk(steps, pc + first, s, at, mut spans) { return true }
+            spans = saved
+            walk(steps, pc + second, s, at, mut spans)
+        },
+        .Repeat { back } => {
+            let saved = spans
+            if walk(steps, pc - back, s, at, mut spans) { return true }
+            spans = saved
+            walk(steps, pc + 1, s, at, mut spans)
+        },
+        .Jump { by } => walk(steps, pc + by, s, at, mut spans),
+        .Save { slot } => {
+            spans.at[slot] = at
+            walk(steps, pc + 1, s, at, mut spans)
+        },
+        .Start => at == 0 && walk(steps, pc + 1, s, at, mut spans),
+        .End => at == s.len() && walk(steps, pc + 1, s, at, mut spans),
+        .Same { group } => {
+            let from = spans.at[group * 2]
+            let size = spans.at[group * 2 + 1] - from
+            if at + size > s.len() { return false }
+            for i in 0..size { if lower(s.byte(from + i)) != lower(s.byte(at + i)) { return false } }
+            walk(steps, pc + 1, s, at + size, mut spans)
+        },
+        .Ahead { after } => {
+            let end = spans.at[1]
+            if !walk(steps, pc + 1, s, at, mut spans) { return false }
+            spans.at[1] = end
+            walk(steps, pc + after, s, at, mut spans)
+        },
+        .Done => {
+            spans.at[1] = at
+            true
+        },
+    }
+}
+
+/// The first match, or none.
+pub fn Regex.find(re: Regex, s: str) -> Option<Spans> {
+    for from in 0..=s.len() {
+        let spans = Spans { at: [0; 8] }
+        spans.at[0] = from
+        if walk(re.steps, 0, s, from, mut spans) { return .Some(spans) }
+    }
+    .None
+}
+/// Puts `with` where the match was. `$1` to `$3` stand for groups and `$&` for the match.
+pub fn put(s: str, m: Spans, with: str) -> str {
+    let out: str = s[0..m.at[0]].clone()
+    let i: u64 = 0
+    while i < with.len() {
+        if with.byte(i) == '$' && i + 1 < with.len() {
+            let c = with.byte(i + 1)
+            let group = if c == '&' { 0 } else { (c - '0').to_u64() }
+            out.push(s[m.at[group * 2]..m.at[group * 2 + 1]])
+            i = i + 2
+        } else {
+            out.push(with[i..i + 1])
+            i = i + 1
+        }
+    }
+    out.push(s[m.at[1]..s.len()])
+    out
+}

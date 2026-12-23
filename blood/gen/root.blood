@@ -1,0 +1,249 @@
+/// Builds one root: lengths first, then stress, then sounds, then repairs.
+namespace unglish
+
+/// The last vowel and coda of a longer root's second-last syllable, with its whole last syllable.
+@derive(Copy)
+struct Tail { w: f64, ok: bool, nucleus: Phones, coda: Phones, last: Syl }
+struct Tails { rows: Vec<Tail>, sums: Vec<f64>, ready: bool }
+
+pub struct Roots {
+    sounds: Sounds,
+    phonotactics: Phonotactics,
+    stress: Stress,
+    shapes: Shapes,
+    counted: Counted,
+    vowels: Vowels,
+    codas: Codas,
+    repetition: Repetition,
+    joins: Joins,
+    weak: WeakVowels,
+    glide_after_open: bool,
+    glides: u64,
+    onset_by_place: Vec<Onsets>,
+    onset_by_previous: Vec<Onsets>,
+    onset_singles: Vec<Row>,
+    tails: Vec<Tails>,
+    tail_index: Map<u64, u64>,
+}
+
+fn with_flags(s: Sounds, t: Phonotactics, rows: [Row]) -> Vec<Row> {
+    let out: Vec<Row> = []
+    for r in rows { out.push(Row { initial: r.ok && onset_legal(s, t, r.p, true), medial: r.ok && onset_legal(s, t, r.p, false), ..r }) }
+    out
+}
+
+fn tail_key(count: u64, before: u64, last: u64, coda: u64, onset: u64, last_coda: u64) -> u64 {
+    (((std.num.min(count, 4) * 4 + before) * 4 + last) * 8 + coda) * 64 + onset * 8 + last_coda
+}
+
+fn load_tails(s: Sounds, config: std.json.Value, mut index: Map<u64, u64>) -> Vec<Tails> fails { BadConfig } {
+    let out: Vec<Tails> = []
+    let v = field(field(config, "engine")?, "rootEndings")?
+    for i in 0..keys(v)?.len() {
+        let key = keys(v)?[i].split("|")
+        let row = values(v)?[i]
+        let rows: Vec<Tail> = []
+        for k in 0..keys(row)?.len() {
+            let part = keys(row)?[k].split("/")
+            let coda = s.names.split(part[1], ' ')?
+            let onset = s.names.split(part[2], ' ')?
+            let last_coda = s.names.split(part[4], ' ')?
+            let known = coda.mask() & s.coda_set == coda.mask() && onset.mask() & s.onset_set == onset.mask() && last_coda.mask() & s.coda_set == last_coda.mask()
+            rows.push(Tail {
+                w: num(values(row)?[k])?, ok: known, nucleus: s.names.split(part[0], ' ')?, coda,
+                last: Syl { onset, nucleus: s.names.split(part[3], ' ')?, coda: last_coda, stress: UNSTRESSED },
+            })
+        }
+        // One extra share per listed ending lets the ordinary draw run instead.
+        rows.push(Tail { w: rows.len().to_f64(), ok: false, nucleus: Phones.empty(), coda: Phones.empty(), last: Syl { onset: Phones.empty(), nucleus: Phones.empty(), coda: Phones.empty(), stress: UNSTRESSED } })
+        let sums: Vec<f64> = []
+        let total: f64 = 0.0
+        for x in rows {
+            total = total + x.w
+            sums.push(total)
+        }
+        let count: u64 = if key[0] == "3" { 3 } else { 4 }
+        index.insert(tail_key(count, stress_id(key[1].byte(0)), stress_id(key[1].byte(1)), whole(key[2])?, whole(key[3])?, whole(key[4])?), out.len())
+        out.push(Tails { rows, sums, ready: false })
+    }
+    out
+}
+
+pub fn Roots.load(config: std.json.Value) -> Roots fails { BadConfig } {
+    let s = Sounds.load(config)?
+    let t = Phonotactics.load(s, config)?
+    let stress = Stress.load(s, config)?
+    let c = Counted.load(s, config)?
+    let root = field(config, "root")?
+    if text(field(root, "engine")?)? != "joint-rime-onset" { fail BadConfig { what: "this port has only the joint-rime-onset engine" } }
+    if !stress.has_weak_onsets { fail BadConfig { what: "this port needs final onset stress counts" } }
+    let n = s.len() + 1
+    let onset_by_place: Vec<Onsets> = []
+    let onset_by_previous: Vec<Onsets> = []
+    let none: Vec<f64> = []
+    let no_contexts: Vec<Vec<f64>> = []
+    for place in 0..4 {
+        // A final place reads the medial table only when it has none of its own.
+        let direct: [Row] = if place == FINAL && c.onset_by_place[place].len() == 0 { c.onset_by_place[MEDIAL] } else { c.onset_by_place[place] }
+        let flagged = with_flags(s, t, direct)
+        onset_by_place.push(Onsets.new(flagged, if place == FINAL { stress.weak_onsets } else { none }, no_contexts))
+    }
+    for place in 0..4 {
+        for last in 0..n {
+            let flagged = with_flags(s, t, c.onset_by_previous[place * n + last])
+            let contexts: Vec<Vec<f64>> = []
+            if place == FINAL && last < s.len() && flagged.len() > 0 {
+                for b in 0..3 { contexts.push(stress.onset_contexts[last * 3 + b].clone()) }
+            }
+            onset_by_previous.push(Onsets.new(flagged, if place == FINAL { stress.weak_onsets } else { none }, contexts))
+        }
+    }
+    let tail_index: Map<u64, u64> = Map.new()
+    let tails = load_tails(s, config, mut tail_index)?
+    let singles: Vec<Row> = []
+    for id in s.onset_pool { singles.push(Row { p: Phones.one(id), w: 0.0, ok: true, initial: false, medial: false }) }
+    Roots {
+        shapes: Shapes.load(t, config)?,
+        vowels: Vowels.load(s, c, config)?,
+        codas: Codas.load(s, t, config)?,
+        repetition: Repetition.load(s, field(root, "rootRepetition")?)?,
+        joins: Joins.load(s, t, config)?,
+        weak: WeakVowels.load(s, config)?,
+        glide_after_open: flag(field(root, "glideAfterOpenSyllable")?)?,
+        glides: (1u64 << s.names.id("j")?) | (1u64 << s.names.id("w")?),
+        onset_singles: with_flags(s, t, singles),
+        tails, tail_index,
+        sounds: s, phonotactics: t, stress, counted: c, onset_by_place, onset_by_previous,
+    }
+}
+
+fn last_sound(syl: Syl) -> u64 { if syl.coda.n > 0 { syl.coda.last() } else { syl.nucleus.last() } }
+
+/// The onset may start the word, or may follow the syllable before it.
+fn onset_follows(e: Roots, first: bool, after_open: bool, row: Row) -> bool {
+    if first { return row.initial }
+    row.medial && (e.glide_after_open || !after_open || !has(e.glides, row.p.first()))
+}
+
+/// What a redrawn onset has to agree with: its own syllable's vowel and coda.
+@derive(Copy)
+struct Fixed { on: bool, nucleus: Phones, coda: Phones, at_end: bool }
+
+fn draw_onset(e: Roots, plans: [Plan], i: u64, before: u64, after_open: bool, weak: bool, fixed: Fixed, mut r: Rng) -> Phones {
+    let place = place_in_root(i, plans.len())
+    let n = e.sounds.len() + 1
+    let conditional = i > 0 && e.onset_by_previous[place * n + before].all.rows.len() > 0
+    let table = if conditional { e.onset_by_previous[place * n + before] } else { e.onset_by_place[place] }
+    let length = plans[i].onset
+    let planned = if table.by_length[length].rows.len() > 0 { table.by_length[length] } else { table.all }
+    let bucket = coda_bucket(plans[i].coda)
+    let from = if !(weak && place == FINAL && length == 1 && table.by_length[1].rows.len() > 0) { planned }
+        else if conditional && table.weak_by_coda.len() > 0 && table.weak_by_coda[bucket].rows.len() > 0 { table.weak_by_coda[bucket] }
+        else { table.weak }
+    draw_cluster(planned, from, table.all, e.onset_singles, mut r) { row =>
+        onset_follows(e, i == 0, after_open, row) && (!fixed.on || e.phonotactics.rime_ok(row.p, fixed.nucleus, fixed.coda, fixed.at_end))
+    }
+}
+
+fn tail_legal(e: Roots, x: Tail) -> bool {
+    let s = e.sounds
+    let t = e.phonotactics
+    if !x.ok || !coda_allowed(s, t, x.coda, false) || !coda_allowed(s, t, x.last.coda, true) { return false }
+    if x.last.coda.n > 0 && !e.codas.finals.holds(x.last.nucleus.at(0), x.last.coda) { return false }
+    let row = Row { p: x.last.onset, w: 0.0, ok: true, initial: false, medial: onset_legal(s, t, x.last.onset, false) }
+    onset_follows(e, false, x.coda.n == 0, row) && t.rime_ok(x.last.onset, x.last.nucleus, x.last.coda, true)
+}
+
+fn Roots.draw_tail(mut e: Roots, plans: [Plan], stress: PlannedStress, onset: Phones, mut r: Rng) -> Option<Tail> {
+    let count = plans.len()
+    if count < 3 { return .None }
+    let key = tail_key(count, stress.levels[count - 2], stress.levels[count - 1], plans[count - 2].coda, plans[count - 1].onset, plans[count - 1].coda)
+    let .Some(at) = e.tail_index.lookup(key) else { return .None }
+    if !e.tails[at].ready {
+        for i in 0..e.tails[at].rows.len() {
+            let legal = tail_legal(e, e.tails[at].rows[i])
+            e.tails[at].rows[i].ok = legal
+        }
+        e.tails[at].ready = true
+    }
+    let t = e.tails[at]
+    let roll = r.next() * t.sums[t.sums.len() - 1]
+    let first: u64 = 0
+    let end = t.sums.len() - 1
+    while first < end {
+        let middle = (first + end) / 2
+        if roll < t.sums[middle] { end = middle } else { first = middle + 1 }
+    }
+    let x = t.rows[first]
+    if x.ok && e.phonotactics.rime_ok(onset, x.nucleus, x.coda, false) { .Some(x) } else { .None }
+}
+
+fn repeats(p: Repetition, word: [Syl]) -> bool {
+    for i in word.len() - 2..word.len() {
+        let third = p.third_vowel(word, i, word.len())
+        if third != NONE && third == word[i].nucleus.first() { return true }
+        if p.coda_factor(word[i].onset) != 1.0 && word[i].coda.first() == word[i].onset.last() { return true }
+    }
+    false
+}
+
+pub fn Roots.build(mut e: Roots, plans: [Plan], edges: Edges, ending: Ending, mut streams: Streams) -> Vec<Syl> {
+    let count = plans.len()
+    let planned = if count > 1 { e.stress.plan(plans, mut streams.rngs[ASSIGN_STRESS]) }
+        else { PlannedStress { levels: [0; 10], vowels: [0; 10], count } }
+    let weak = count > 1 && planned.levels[count - 1] == U
+    let word: Vec<Syl> = Vec.with_capacity(count + 2)
+    let nothing = Phones.empty()
+    let loose = Fixed { on: false, nucleus: nothing, coda: nothing, at_end: false }
+    let i: u64 = 0
+    while i < count {
+        let plan = plans[i]
+        let place = place_in_root(i, count)
+        let before = if i > 0 { last_sound(word[i - 1]) } else { NONE }
+        let after_open = i > 0 && word[i - 1].coda.n == 0
+        let onset = draw_onset(e, plans, i, before, after_open, weak, loose, mut streams.rngs[SELECT_SEGMENTS])
+        if count > 1 && i > 0 && i == count - 2 {
+            if e.draw_tail(plans, planned, onset, mut streams.rngs[SELECT_SEGMENTS]) is .Some(x) {
+                word.push(Syl { onset, nucleus: x.nucleus, coda: x.coda, stress: UNSTRESSED })
+                word.push(x.last)
+                if !repeats(e.repetition, word) { break }
+                word.truncate(i)
+            }
+        }
+        let level = if count == 1 { P } else { planned.levels[i] }
+        let class = if place == FINAL { length_class(count) } else { 0 }
+        let third = e.repetition.third_vowel(word, i, count)
+        let at = VowelContext {
+            place, coda: plan.coda, stress: if count == 1 { FREE } else { planned.vowels[i] }, level, ending: class,
+            after: if onset.n == 0 && after_open { before } else { NONE },
+            penalized: third, penalty: e.repetition.triple_vowel,
+        }
+        let nucleus = e.vowels.draw(e.sounds, e.phonotactics, e.counted, e.stress, at, onset, mut streams.rngs[SELECT_SEGMENTS])
+        let coda = e.codas.draw(e.sounds, e.phonotactics, e.counted, e.vowels, e.stress, e.repetition,
+            CodaContext { place, level, ending: class, length: plan.coda }, onset, nucleus.at(0), mut streams.rngs[SELECT_SEGMENTS])
+        word.push(Syl { onset, nucleus, coda, stress: UNSTRESSED })
+        i = i + 1
+    }
+
+    for k in 1..count {
+        let left = word[k - 1]
+        let right = word[k]
+        let before = last_sound(left)
+        e.joins.settle(e.sounds, e.phonotactics, mut left, right, mut streams.rngs[ADJUST_BOUNDARY])
+        word[k - 1] = left
+        let now = last_sound(left)
+        if now == before { continue }
+        let fixed = Fixed { on: true, nucleus: right.nucleus, coda: right.coda, at_end: k == count - 1 }
+        word[k].onset = draw_onset(e, plans, k, now, left.coda.n == 0, weak, fixed, mut streams.rngs[SELECT_SEGMENTS])
+    }
+    e.joins.bridge_vowels(mut word, edges.pairs, mut streams.rngs[REPAIR_HIATUS])
+    e.joins.repair(e.sounds, e.phonotactics, mut word)
+    for k in 0..count { word[k].stress = if count == 1 { PRIMARY } else { mark_of(planned.levels[k]) } }
+    let twin = word.clone()
+    repair_stressed(e.sounds, e.phonotactics, mut word, twin, 0, mut streams.rngs[POST_STRESS_REPAIR])
+    repair_root_vowels(e.sounds, e.phonotactics, mut word, mut streams.rngs[POST_STRESS_REPAIR])
+    clear_weak_secondary(e.phonotactics, mut word)
+    e.weak.apply(e.sounds, e.phonotactics, mut word, ending, mut streams.rngs[POST_STRESS_REPAIR])
+    e.joins.swap_onsets(e.sounds, e.phonotactics, mut word)
+    word
+}

@@ -1,0 +1,231 @@
+/// Prefixes and suffixes: which one a word gets, and what each one asks of the root beside it.
+namespace unglish
+
+/// What the root's syllable beside an affix must be like. An empty set of sounds means "anything".
+@derive(Copy)
+struct SyllableTest { stress: u64, vowels: u64, ends: u64, closed: bool }
+
+fn SyllableTest.holds(c: SyllableTest, x: Syl) -> bool {
+    if !has(c.stress, x.stress) { return false }
+    if c.vowels != 0 && (x.nucleus.n == 0 || x.nucleus.mask() & c.vowels != x.nucleus.mask()) { return false }
+    !c.closed || (x.coda.n > 0 && has(c.ends, x.coda.last()))
+}
+fn any_holds(tests: [SyllableTest], x: Syl) -> bool {
+    if tests.len() == 0 { return true }
+    for c in tests { if c.holds(x) { return true } }
+    false
+}
+
+/// One way an affix can sound and be spelled.
+struct Form {
+    written: str,
+    syllables: Vec<Syl>,
+    /// Sounds added to the root's own syllable by a form that has none.
+    loose: Phones,
+    /// Sounds the root must end (or begin) with, and what its syllable must be like. Lower ranks are tried first.
+    beside: u64,
+    tests: Vec<SyllableTest>,
+    rank: u64,
+}
+
+pub enum StressEffect { Leave, Secondary, Primary, PrimaryNoClash, AttractPreceding }
+
+/// Which vowels and codas make a syllable heavy enough to take the stress.
+@derive(Copy)
+struct Weight { long: u64, rhotic: u64 }
+
+/// Swaps a weak open vowel at the root's end before a suffix that starts with a vowel.
+struct OpenEnding { sources: u64, stress: u64, options: Vec<Len>, probability: f64 }
+
+/// What the letter "e" at the end of a root is doing.
+const SILENT: u64 = 0
+const SOFTENING: u64 = 1
+const VOWEL: u64 = 2
+const RHOTIC: u64 = 3
+const NO_E: u64 = 4
+
+struct Respelling {
+    find: Regex,
+    put: str,
+    /// The rule's name as one bit, and the names that stop it if they came first.
+    name: u64,
+    blocked: u64,
+    affix: Option<Regex>,
+    tests: Vec<SyllableTest>,
+    final_e: u64,
+    affix_written: Option<str>,
+}
+
+struct SoundRule {
+    vowel: bool,
+    sounds: u64,
+    tests: Vec<SyllableTest>,
+    /// The new sound, or `NONE` when only letters change.
+    to: u64,
+    find: Option<Regex>,
+    put: str,
+}
+
+pub struct Affix {
+    forms: Vec<Form>,
+    frequency: f64,
+    effect: StressEffect,
+    hosts: Vec<SyllableTest>,
+    group: str,
+    open_endings: Vec<OpenEnding>,
+    respellings: Vec<Respelling>,
+    sound_rules: Vec<SoundRule>,
+    /// The syllable before the root's last takes the stress when the last is light.
+    skip_light: Option<Weight>,
+    /// Stress further back than this many syllables is pulled closer. `MISSING` for no limit.
+    pull_beyond: u64,
+    pull_weight: Option<Weight>,
+}
+
+struct AffixLoader { every: Vec<u64>, names: Map<str, u64> }
+
+fn AffixLoader.tests(l: AffixLoader, s: Sounds, v: std.json.Value, key: str) -> Vec<SyllableTest> fails { BadConfig } {
+    let out: Vec<SyllableTest> = []
+    let .Some(found) = v.get_view(key) else { return out }
+    match found {
+        std.json.Value.List { .. } => { for x in list(found)? { out.push(l.test(s, x)?) } },
+        _ => { out.push(l.test(s, found)?) },
+    }
+    out
+}
+fn stress_set(v: std.json.Value) -> u64 fails { BadConfig } {
+    let .Some(x) = v.get_view("stress") else { return 7 }
+    let m: u64 = 0
+    for name in list(x)? { m = m | (1u64 << match text(name)? { "primary" => PRIMARY, "secondary" => SECONDARY, _ => UNSTRESSED }) }
+    m
+}
+fn AffixLoader.test(l: AffixLoader, s: Sounds, v: std.json.Value) -> SyllableTest fails { BadConfig } {
+    let ends: u64 = 0
+    let closed = false
+    if v.get_view("coda") is .Some(x) { ends = select(s, l.every, x)?; closed = true }
+    SyllableTest { stress: stress_set(v)?, vowels: if v.get_view("nucleus") is .Some(x) { select(s, l.every, x)? } else { 0 }, ends, closed }
+}
+
+fn read_form(s: Sounds, v: std.json.Value, otherwise: str) -> Form fails { BadConfig } {
+    let written = if v.get_view("written") is .Some(x) { text(x)?.to_owned() } else { otherwise.clone() }
+    let syllables: Vec<Syl> = []
+    let loose = Phones.empty()
+    if v.get_view("syllables") is .Some(x) {
+        for y in list(x)? {
+            let stress = if y.get_view("stress").is_some() { SECONDARY } else { UNSTRESSED }
+            syllables.push(Syl { onset: s.names.phones(field(y, "onset")?)?, nucleus: s.names.phones(field(y, "nucleus")?)?, coda: s.names.phones(field(y, "coda")?)?, stress })
+        }
+    }
+    if int(field(v, "syllableCount")?)? == 0 {
+        if syllables.len() > 0 { fail BadConfig { what: "affix $written has syllables but counts none" } }
+        loose = s.names.phones(field(v, "phonemes")?)?
+    } else if syllables.len() == 0 { fail BadConfig { what: "affix $written lists no syllables" } }
+    Form { written, syllables, loose, beside: 0xffffffffffffffffu64, tests: [], rank: 9 }
+}
+fn read_weight(s: Sounds, v: std.json.Value) -> Weight fails { BadConfig } {
+    Weight { long: s.names.set(field(v, "longVowels")?)?, rhotic: s.names.set_or(v, "rhoticVowels", 0)? }
+}
+fn read_regex(v: std.json.Value, key: str) -> Option<Regex> fails { BadConfig } {
+    if v.get_view(key) is .Some(x) { .Some(Regex.load(x)?) } else { .None }
+}
+
+fn AffixLoader.affix(mut l: AffixLoader, s: Sounds, v: std.json.Value, prefix: bool) -> Affix fails { BadConfig } {
+    let written = text(field(v, "written")?)?.to_owned()
+    let forms: Vec<Form> = [read_form(s, v, written)?]
+    if v.get_view("allomorphs") is .Some(x) {
+        for y in list(x)? {
+            let f = read_form(s, y, written)?
+            f.rank = 5
+            f.beside = 0
+            if y.get_view("phonologicalCondition") is .Some(c) {
+                if (text(field(c, "position")?)? == "following") != prefix { fail BadConfig { what: "affix $written looks away from the root" } }
+                f.beside = select(s, l.every, c)?
+                f.rank = if c.get_view("manner").is_some() || c.get_view("place").is_some() { 1 } else { 3 }
+            }
+            f.tests = l.tests(s, y, "boundarySyllable")?
+            if f.tests.len() > 0 {
+                if f.rank == 5 { f.beside = 0xffffffffffffffffu64 }
+                f.rank = f.rank - 1
+            }
+            forms.push(f)
+        }
+    }
+    let open_endings: Vec<OpenEnding> = []
+    if v.get_view("openFinalNucleusReplacements") is .Some(x) {
+        for y in list(x)? {
+            let options: Vec<Len> = []
+            for z in list(field(y, "replacements")?)? { options.push(Len { len: s.names.id(text(item(z, 0)?)?)?, w: num(item(z, 1)?)? }) }
+            open_endings.push(OpenEnding { sources: s.names.set(field(y, "sources")?)?, stress: stress_set(y)?, options, probability: num_or(y, "probability", 100.0)? })
+        }
+    }
+    let respellings: Vec<Respelling> = []
+    if v.get_view("boundaryTransforms") is .Some(x) {
+        for y in list(x)? {
+            let blocked: u64 = 0
+            if y.get_view("blockedBy") is .Some(z) { for name in list(z)? { blocked = blocked | l.name(text(name)?.to_owned()) } }
+            let final_e: u64 = 0
+            if y.get_view("finalE") is .Some(z) {
+                for role in list(z)? { final_e = final_e | (1u64 << match text(role)? { "silent" => SILENT, "softening" => SOFTENING, "vowel" => VOWEL, _ => RHOTIC }) }
+            }
+            respellings.push(Respelling {
+                find: Regex.load(field(y, "match")?)?, put: text(field(y, "replace")?)?.to_owned(), name: l.name(text(field(y, "name")?)?.to_owned()), blocked,
+                affix: read_regex(y, "affixMatch")?, tests: l.tests(s, y, "boundarySyllable")?, final_e,
+                affix_written: if y.get_view("affixWritten") is .Some(z) { .Some(text(z)?.to_owned()) } else { .None },
+            })
+        }
+    }
+    let sound_rules: Vec<SoundRule> = []
+    if v.get_view("morphophonemicRules") is .Some(x) {
+        let priority: f64 = 0.0
+        for y in list(x)? {
+            let own = num_or(y, "priority", 100.0)?
+            if own < priority { fail BadConfig { what: "sound rules of $written are out of order" } }
+            priority = own
+            let vowel = if y.get_view("target") is .Some(z) { text(z)? == "nucleus" } else { false }
+            sound_rules.push(SoundRule {
+                vowel, sounds: if y.get_view("phonologicalCondition") is .Some(z) { select(s, l.every, z)? } else { 0xffffffffffffffffu64 },
+                tests: l.tests(s, y, "boundarySyllable")?, to: if y.get_view("replaceSound") is .Some(z) { s.names.id(text(z)?)? } else { NONE },
+                find: read_regex(y, "writtenMatch")?, put: if y.get_view("writtenReplace") is .Some(z) { text(z)?.to_owned() } else { "" },
+            })
+        }
+        for f in forms { if f.syllables.len() == 0 { fail BadConfig { what: "affix $written changes sounds without adding a syllable" } } }
+    }
+    if prefix && (respellings.len() > 0 || sound_rules.len() > 0) { fail BadConfig { what: "rules on a prefix are not supported in this port" } }
+    if prefix { for f in forms { if f.syllables.len() == 0 { fail BadConfig { what: "a prefix must add a syllable in this port" } } } }
+    let pull_beyond = MISSING
+    let pull_weight: Option<Weight> = .None
+    if v.get_view("pullDistantStress") is .Some(x) {
+        pull_beyond = int(field(x, "beyond")?)?
+        if x.get_view("weight") is .Some(w) { pull_weight = .Some(read_weight(s, w)?) }
+    }
+    Affix {
+        forms, frequency: num(field(v, "frequency")?)?,
+        effect: match text(field(v, "stressEffect")?)? {
+            "none" => .Leave, "secondary" => .Secondary, "primary" => .Primary, "primary-no-clash" => .PrimaryNoClash,
+            "attract-preceding" => .AttractPreceding, _ => fail BadConfig { what: "unknown stress effect of $written" },
+        },
+        hosts: l.tests(s, v, "hostCondition")?, group: if v.get_view("hostGroup") is .Some(x) { text(x)?.to_owned() } else { "" },
+        open_endings, respellings, sound_rules,
+        skip_light: if v.get_view("skipLightSyllable") is .Some(w) { .Some(read_weight(s, w)?) } else { .None },
+        pull_beyond, pull_weight,
+    }
+}
+fn AffixLoader.name(mut l: AffixLoader, move name: str) -> u64 {
+    if l.names.lookup(name) is .Some(bit) { return bit }
+    let bit = 1u64 << l.names.len()
+    l.names.insert(move name, bit)
+    bit
+}
+
+pub fn Affix.fits(a: Affix, x: Syl) -> bool { any_holds(a.hosts, x) }
+pub fn Affix.neutral(a: Affix) -> bool { a.effect is .Leave }
+/// The most specific form for the sound and syllable beside the affix. The plain form is 0.
+pub fn Affix.form_for(a: Affix, sound: u64, x: Syl) -> u64 {
+    let best: u64 = 0
+    let rank: u64 = 100
+    for i in 1..a.forms.len() {
+        let f = a.forms[i]
+        if f.rank < rank && has(f.beside, sound) && any_holds(f.tests, x) { best = i; rank = f.rank }
+    }
+    best
+}

@@ -1,0 +1,118 @@
+/// Vowel changes made once a root has its stress.
+namespace unglish
+
+struct WeakVowel { source: u64, target: u64, coda: Phones, probability: f64, preserve_after: u64, before_neutral_suffix: bool }
+
+/// Weak vowels at a root's edges that English turns into another vowel.
+pub struct WeakVowels { preserved: u64, by_coda: Vec<WeakVowel> }
+
+pub fn WeakVowels.load(s: Sounds, config: std.json.Value) -> WeakVowels fails { BadConfig } {
+    let v = field(field(config, "root")?, "unstressedRootNuclei")?
+    if field(v, "initial")?.len() + field(v, "final")?.len() > 0 { fail BadConfig { what: "general weak-vowel rules are not supported in this port" } }
+    let by_coda: Vec<WeakVowel> = []
+    for x in list(field(v, "finalByCoda")?)? {
+        by_coda.push(WeakVowel {
+            source: s.names.id(text(field(x, "source")?)?)?, target: s.names.id(text(field(x, "target")?)?)?,
+            coda: s.names.phones(field(x, "coda")?)?, probability: num(field(x, "probability")?)?,
+            preserve_after: s.names.set_or(x, "preserveAfter", 0)?,
+            before_neutral_suffix: if x.get_view("beforeNeutralSuffix") is .Some(b) { flag(b)? } else { false },
+        })
+    }
+    WeakVowels { preserved: s.names.set_or(v, "preserveCodaInitials", 0)?, by_coda }
+}
+
+/// Where a vowel stands in the whole word.
+@derive(Copy)
+struct Place { starts: bool, ends: bool, first: bool, last: bool }
+
+fn place_of(syl: Syl, i: u64, count: u64) -> Place {
+    Place { starts: i == 0 && syl.onset.n == 0, ends: i == count - 1 && syl.coda.n == 0, first: i == 0, last: i == count - 1 }
+}
+
+fn vowel_stands(s: Sounds, t: Phonotactics, id: u64, at: Place) -> bool {
+    let x = s.all[id]
+    if x.has_edges && edge_weight(x, at) <= 0.0 { return false }
+    !(t.forbid_open_checked && at.ends && has(t.checked, id))
+}
+fn edge_weight(x: Sound, at: Place) -> f64 {
+    if (at.starts && x.edge_initial <= 0.0) || (at.ends && x.edge_final <= 0.0) { return 0.0 }
+    if at.starts { x.edge_initial } else if at.ends { x.edge_final } else { x.edge_medial }
+}
+fn place_weight(x: Sound, at: Place) -> f64 {
+    if x.has_edges { return edge_weight(x, at) }
+    if (at.first && x.start <= 0.0) || (at.last && x.end <= 0.0) { return 0.0 }
+    if at.first { return x.start }
+    if at.last { return x.end }
+    if x.mid != 0.0 { x.mid } else { 1.0 }
+}
+
+/// Redraws one vowel from every vowel that may stand there. `root` is the syllable as the root has it, and `next` the root onset after it.
+fn redraw(s: Sounds, t: Phonotactics, word: [Syl], i: u64, in_root: bool, root: Syl, next: Phones, by_place: bool, mut r: Rng) -> u64 {
+    let at = place_of(word[i], i, word.len())
+    let ban = if word[i].stress == PRIMARY { t.stressed_ban } else { 0 }
+    let legal: Vec<Len> = []
+    let attested: Vec<Len> = []
+    for id in s.nucleus_pool {
+        if has(ban, id) || !vowel_stands(s, t, id, at) { continue }
+        let x = s.all[id]
+        let w = if by_place { (if x.nucleus == UNSET { 0.0 } else { x.nucleus }) * place_weight(x, at) } else if x.nucleus == UNSET { 1.0 } else { x.nucleus }
+        if w <= 0.0 || (in_root && !t.vowel_allowed(id, root, next)) { continue }
+        legal.push(Len { len: id, w })
+        if in_root && root.nucleus.n == 1 && t.attested_rimes.contains(Phones.one(id).concat(root.coda)) { attested.push(Len { len: id, w }) }
+    }
+    assert legal.len() > 0
+    if attested.len() > 0 { pick_len(attested, mut r) } else { pick_len(legal, mut r) }
+}
+
+/// Primary stress never falls on a vowel English keeps for weak syllables.
+/// `root` holds the root's own syllables and starts at word syllable `start`; after a suffix the two differ.
+pub fn repair_stressed(s: Sounds, t: Phonotactics, mut word: [Syl], root: [Syl], start: u64, mut r: Rng) {
+    for i in 0..word.len() {
+        if word[i].stress != PRIMARY || word[i].nucleus.n == 0 || !has(t.stressed_ban, word[i].nucleus.at(0)) { continue }
+        let in_root = i >= start && i - start < root.len()
+        let own = if in_root { root[i - start] } else { word[i] }
+        let next = if in_root && i - start + 1 < root.len() { root[i - start + 1].onset } else { Phones.empty() }
+        word[i].nucleus = word[i].nucleus.set(0, redraw(s, t, word, i, in_root, own, next, false, mut r))
+    }
+}
+
+pub fn repair_root_vowels(s: Sounds, t: Phonotactics, mut word: [Syl], mut r: Rng) {
+    let count = word.len()
+    for i in 0..count {
+        let id = word[i].nucleus.at(0)
+        let next = if i + 1 < count { word[i + 1].onset } else { Phones.empty() }
+        if vowel_stands(s, t, id, place_of(word[i], i, count)) && t.vowel_allowed(id, word[i], next) { continue }
+        word[i].nucleus = Phones.one(redraw(s, t, word, i, true, word[i], next, true, mut r))
+    }
+}
+
+pub fn clear_weak_secondary(t: Phonotactics, mut word: [Syl]) {
+    for i in 0..word.len() {
+        if word[i].stress == SECONDARY && word[i].nucleus.mask() & t.secondary_ban != 0 { word[i].stress = UNSTRESSED }
+    }
+}
+
+/// True when `id` could replace the vowel of root syllable `i`.
+pub fn root_vowel_fits(s: Sounds, t: Phonotactics, word: [Syl], i: u64, id: u64) -> bool {
+    let next = if i + 1 < word.len() { word[i + 1].onset } else { Phones.empty() }
+    has(s.nucleus_set, id) && vowel_stands(s, t, id, place_of(word[i], i, word.len())) && t.vowel_allowed(id, word[i], next)
+}
+
+/// How the root's ending is about to be used.
+pub enum Ending { Bare, NeutralSuffix, OtherSuffix }
+
+pub fn WeakVowels.apply(w: WeakVowels, s: Sounds, t: Phonotactics, mut word: [Syl], ending: Ending, mut r: Rng) {
+    if word.len() < 2 { return }
+    let i = word.len() - 1
+    let syl = word[i]
+    if syl.stress != UNSTRESSED || syl.nucleus.n != 1 { return }
+    if syl.coda.n > 0 && has(w.preserved, syl.coda.at(0)) { return }
+    for x in w.by_coda {
+        if x.source != syl.nucleus.at(0) || x.coda != syl.coda { continue }
+        let blocked = match ending { .Bare => false, .NeutralSuffix => !x.before_neutral_suffix, .OtherSuffix => true }
+        if blocked || (syl.onset.n > 0 && has(x.preserve_after, syl.onset.last())) { return }
+        if x.target == word[i - 1].nucleus.first() || !root_vowel_fits(s, t, word, i, x.target) { return }
+        if r.next() * 100.0 < x.probability { word[i].nucleus = Phones.one(x.target) }
+        return
+    }
+}

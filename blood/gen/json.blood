@@ -1,0 +1,50 @@
+/// Short readers for the exported config. The config is generated, so a missing field is a bug and stops the program.
+namespace unglish
+
+pub struct BadConfig { what: str }
+
+pub fn field(v: std.json.Value, key: str) -> view std.json.Value fails { BadConfig } {
+    let .Some(x) = v.get_view(key) else { fail BadConfig { what: "config: missing field $key" } }
+    x
+}
+pub fn item(v: std.json.Value, i: u64) -> view std.json.Value fails { BadConfig } {
+    let .Some(x) = v.at_view(i) else { fail BadConfig { what: "config: missing item $i" } }
+    x
+}
+pub fn num(v: std.json.Value) -> f64 fails { BadConfig } {
+    let .Some(x) = v.as_f64() else { fail BadConfig { what: "config: expected a number" } }
+    x
+}
+pub fn int(v: std.json.Value) -> u64 fails { BadConfig } {
+    let .Some(x) = v.as_u64() else { fail BadConfig { what: "config: expected a whole number" } }
+    x
+}
+pub fn text(v: std.json.Value) -> view str fails { BadConfig } {
+    let .Some(x) = v.as_str_view() else { fail BadConfig { what: "config: expected text" } }
+    x
+}
+pub fn flag(v: std.json.Value) -> bool fails { BadConfig } {
+    let .Some(x) = v.as_bool() else { fail BadConfig { what: "config: expected true or false" } }
+    x
+}
+pub fn num_or(v: std.json.Value, key: str, other: f64) -> f64 fails { BadConfig } {
+    if v.get_view(key) is .Some(x) { num(x)? } else { other }
+}
+pub fn list(v: std.json.Value) -> [std.json.Value] fails { BadConfig } {
+    match v {
+        std.json.Value.List { items } => std.buf.view_of(items),
+        _ => fail BadConfig { what: "config: expected a list" },
+    }
+}
+pub fn keys(v: std.json.Value) -> [str] fails { BadConfig } {
+    match v {
+        std.json.Value.Object { keys, .. } => std.buf.view_of(keys),
+        _ => fail BadConfig { what: "config: expected an object" },
+    }
+}
+pub fn values(v: std.json.Value) -> [std.json.Value] fails { BadConfig } {
+    match v {
+        std.json.Value.Object { values, .. } => std.buf.view_of(values),
+        _ => fail BadConfig { what: "config: expected an object" },
+    }
+}

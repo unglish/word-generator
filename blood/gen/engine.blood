@@ -1,0 +1,122 @@
+/// Chooses a root's sounds, syllable by syllable, from tables counted over real English roots.
+namespace unglish
+
+pub const MONO: u64 = 0
+pub const INIT: u64 = 1
+pub const MEDIAL: u64 = 2
+pub const FINAL: u64 = 3
+
+pub fn place_in_root(i: u64, count: u64) -> u64 {
+    if count == 1 { MONO } else if i == 0 { INIT } else if i == count - 1 { FINAL } else { MEDIAL }
+}
+
+/// Running totals over a set of rows, searched by halves.
+pub struct Dist { rows: Vec<Row>, sums: Vec<f64> }
+
+pub fn Dist.new(move rows: Vec<Row>) -> Dist {
+    let sums: Vec<f64> = Vec.with_capacity(rows.len())
+    let total: f64 = 0.0
+    for r in rows {
+        total = total + r.w
+        sums.push(total)
+    }
+    Dist { rows, sums }
+}
+pub fn Dist.draw(d: Dist, mut r: Rng) -> Row {
+    let sums: [f64] = d.sums
+    let end = sums.len() - 1
+    let roll = r.next() * sums[end]
+    let first: u64 = 0
+    while first < end {
+        let middle = (first + end) / 2
+        if roll < sums[middle] { end = middle } else { first = middle + 1 }
+    }
+    d.rows[first]
+}
+
+/// One onset table: every row, and the rows of each length.
+pub struct Onsets {
+    all: Dist,
+    by_length: Vec<Dist>,
+    /// Single sounds reweighted for a weak final syllable, and again for what stands around them.
+    weak: Dist,
+    weak_by_coda: Vec<Dist>,
+}
+
+fn reweight(rows: [Row], move adjusted: Vec<f64>) -> Vec<Row> {
+    let total: f64 = 0.0
+    for r in rows { total = total + r.w }
+    let adjusted_total: f64 = 0.0
+    for w in adjusted { adjusted_total = adjusted_total + w }
+    let scale = total / adjusted_total
+    let extra: Vec<Row> = []
+    for i in 0..rows.len() {
+        let w = adjusted[i] * scale - rows[i].w
+        if w > 0.0 { extra.push(Row { w, ..rows[i] }) }
+    }
+    let out: Vec<Row> = []
+    let next: u64 = 0
+    for i in 0..rows.len() {
+        let kept = std.f64.min(rows[i].w, adjusted[i] * scale)
+        out.push(Row { w: kept, ..rows[i] })
+        let remaining = rows[i].w - kept
+        while remaining > 0.0 && next < extra.len() {
+            let moved = std.f64.min(remaining, extra[next].w)
+            out.push(Row { w: moved, ..extra[next] })
+            remaining = remaining - moved
+            extra[next].w = extra[next].w - moved
+            if extra[next].w == 0.0 { next = next + 1 }
+        }
+    }
+    out
+}
+
+/// Mixes observed counts into the weights; the more was seen, the more it counts. Empty when nothing was seen.
+fn blend(weights: [f64], observed: [f64]) -> Vec<f64> {
+    let seen: f64 = 0.0
+    for c in observed { seen = seen + c }
+    let out: Vec<f64> = []
+    if seen == 0.0 { return out }
+    let total: f64 = 0.0
+    for w in weights { total = total + w }
+    let mix = seen / (seen + 32.0)
+    for i in 0..weights.len() { out.push(weights[i] * (1.0 - mix) + total * mix * observed[i] / seen) }
+    out
+}
+
+fn reweight_singles(rows: [Row], factors: [f64], counts: [f64]) -> Dist {
+    let base: Vec<f64> = []
+    for r in rows { base.push(r.w * if r.ok { factors[r.p.at(0)] } else { 1.0 }) }
+    if counts.len() > 0 {
+        let observed: Vec<f64> = []
+        for r in rows { observed.push(if r.ok { counts[r.p.at(0)] } else { 0.0 }) }
+        let mixed = blend(base, observed)
+        if mixed.len() > 0 { return Dist.new(reweight(rows, move mixed)) }
+    }
+    Dist.new(reweight(rows, move base))
+}
+
+pub fn Onsets.new(rows: [Row], factors: [f64], contexts: [Vec<f64>]) -> Onsets {
+    let groups: Vec<Vec<Row>> = []
+    for _ in 0..5 { groups.push([]) }
+    for r in rows { groups[r.p.n].push(r) }
+    let weak: Vec<Dist> = []
+    for c in contexts { weak.push(if c.len() > 0 && groups[1].len() > 0 { reweight_singles(groups[1], factors, c) } else { Dist.new([]) }) }
+    let singles = if factors.len() > 0 && groups[1].len() > 0 { reweight_singles(groups[1], factors, []) } else { Dist.new([]) }
+    let by_length: Vec<Dist> = []
+    for g in move groups { by_length.push(Dist.new(move g)) }
+    Onsets { all: Dist.new(rows.to_vec()), by_length, weak: singles, weak_by_coda: weak }
+}
+
+/// Draws up to sixteen times, then takes the first row that will do, then any single sound.
+fn draw_cluster(planned: Dist, from: Dist, all: Dist, pool: [Row], mut r: Rng, accept: Row -> bool) -> Phones {
+    for _ in 0..16 {
+        let row = from.draw(mut r)
+        if row.ok && accept(row) { return row.p }
+    }
+    for row in planned.rows { if row.ok && accept(row) { return row.p } }
+    for row in all.rows { if row.ok && row.p.n > 0 && accept(row) { return row.p } }
+    for row in pool { if accept(row) { return row.p } }
+    assert accept(Row { p: Phones.empty(), w: 0.0, ok: true, initial: true, medial: true })
+    Phones.empty()
+}

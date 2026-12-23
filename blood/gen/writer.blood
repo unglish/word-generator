@@ -1,0 +1,524 @@
+/// Spells a root. Every spelling of the whole root is weighed at once, so an early letter is only chosen if a likely ending can follow it.
+namespace unglish
+
+/// How often two neighbouring sounds share one spelling, as "x" does for "k" and "s".
+/// Counted by the letter before, what follows, and the next sound; each level fills in for the one above.
+struct Together {
+    sounds: u64,
+    window: Vec<u64>,
+    by_sound: Map<u64, JoinCounts>,
+    by_letter: Map<u64, JoinCounts>,
+    by_class: Map<u64, JoinCounts>,
+}
+@derive(Copy)
+struct JoinCounts { joined: f64, split: f64 }
+
+fn letter_class(letter: u8) -> u64 {
+    match letter { '^' => 0, 'a' | 'e' | 'i' | 'o' | 'u' | 'y' => 1, 'n' => 2, _ => 3 }
+}
+fn together_key(window: u64, letter: u64, follows: u64, sound: u64) -> u64 { (((window << 8) | letter) << 16) | (follows << 8) | sound }
+
+fn add_counts(mut level: Map<u64, JoinCounts>, key: u64, c: JoinCounts) {
+    let old = level.lookup(key).unwrap_or(JoinCounts { joined: 0.0, split: 0.0 })
+    level.insert(key, JoinCounts { joined: old.joined + c.joined, split: old.split + c.split })
+}
+
+const THEN_END: u64 = 0
+const THEN_VOWEL: u64 = 1
+const THEN_CONSONANT: u64 = 2
+
+fn Together.load(s: Sounds, v: std.json.Value) -> Together fails { BadConfig } {
+    let t = Together { sounds: s.len(), window: zeros(s.len() * s.len()), by_sound: Map.new(), by_letter: Map.new(), by_class: Map.new() }
+    let windows = keys(v)?
+    for i in 0..windows.len() {
+        let pair = s.names.split(windows[i], ' ')?
+        t.window[pair.at(0) * s.len() + pair.at(1)] = i + 1
+        let contexts = values(v)?[i]
+        let names = keys(contexts)?
+        for k in 0..names.len() {
+            let parts = names[k].split(" ")
+            let letter = parts[0].byte(0)
+            let follows = match parts[1].byte(0) { 'V' => THEN_VOWEL, 'C' => THEN_CONSONANT, _ => THEN_END }
+            let numbers = list(values(contexts)?[k])?
+            let c = JoinCounts { joined: num(numbers[0])?, split: num(numbers[1])? }
+            if parts.len() > 2 { add_counts(mut t.by_sound, together_key(i + 1, letter.to_u64(), follows, s.names.id(parts[2])?), c) }
+            add_counts(mut t.by_letter, together_key(i + 1, letter.to_u64(), follows, 0), c)
+            add_counts(mut t.by_class, together_key(i + 1, letter_class(letter), follows, 0), c)
+        }
+    }
+    t
+}
+fn smooth(counts: Option<JoinCounts>, lower: f64) -> f64 {
+    let .Some(c) = counts else { return lower }
+    let types: f64 = (if c.joined > 0.0 { 1.0 } else { 0.0 }) + (if c.split > 0.0 { 1.0 } else { 0.0 })
+    if types == 0.0 { lower } else { (c.joined + types * lower) / (c.joined + c.split + types) }
+}
+/// The share the joined spellings should get, given the share `own` the letter chances gave them.
+fn Together.share(t: Together, window: u64, letter: u8, follows: u64, sound: u64, own: f64) -> f64 {
+    let c = smooth(t.by_class.lookup(together_key(window, letter_class(letter), follows, 0)), own)
+    c = smooth(t.by_letter.lookup(together_key(window, letter.to_u64(), follows, 0)), c)
+    if follows == THEN_END { c } else { smooth(t.by_sound.lookup(together_key(window, letter.to_u64(), follows, sound)), c) }
+}
+
+/// Rare ways to open a word, such as "gn" for "n", which are held to the sounds and word lengths they are known with.
+struct Opening {
+    letters: str,
+    sound: u64,
+    pair: u64,
+    avoid: Vec<str>,
+    /// The most weight it may take in a word of one syllable, and of more. Negative for no limit.
+    most_short: f64,
+    most_long: f64,
+    /// The sounds seen after it, as `sound * 3 + kind`.
+    next: Set<u64>,
+}
+struct Openings {
+    list: Vec<Opening>,
+    limited: u64,
+    kept_short: Vec<u64>,
+    kept_long: Vec<u64>,
+    /// First two letters, first sound and second sound of every root counted.
+    readings: Set<u64>,
+}
+const NO_LIMIT: f64 = -1.0
+const KEPT: f64 = -2.0
+
+fn reading_key(a: u8, b: u8, sound: u64, next: u64) -> u64 { (((((a.to_u64() << 8) | b.to_u64()) << 8) | sound) << 8) | next }
+
+fn Openings.load(s: Sounds, t: Spellings, w: std.json.Value) -> Openings fails { BadConfig } {
+    let out = Openings { list: [], limited: 0, kept_short: [], kept_long: [], readings: Set.new() }
+    for v in list(field(w, "initialSpellings")?)? {
+        let sound = s.names.id(text(field(v, "sound")?)?)?
+        let letters = text(field(v, "letters")?)?
+        let group = t.inside[sound]
+        let o = Opening { letters: letters.to_owned(), sound, pair: t.find(letters, group), avoid: [], most_short: NO_LIMIT, most_long: NO_LIMIT, next: Set.new() }
+        if v.get_view("avoid") is .Some(a) { for x in list(a)? { o.avoid.push(text(x)?.to_owned()) } }
+        if v.get_view("mostShare") is .Some(m) {
+            o.most_short = num_or(m, "oneSyllable", NO_LIMIT)?
+            o.most_long = num_or(m, "longer", NO_LIMIT)?
+            out.limited = out.limited | (1u64 << sound)
+            for x in o.avoid {
+                let pair = t.find(x, group)
+                if o.most_short >= 0.0 { out.kept_short.push(pair) }
+                if o.most_long >= 0.0 { out.kept_long.push(pair) }
+            }
+        }
+        out.list.push(o)
+    }
+    let pairs = list(field(w, "pairs")?)?
+    let trigrams = field(w, "trigrams")?
+    let histories = ints(field(trigrams, "histories")?)?
+    let follows = list(field(trigrams, "follows")?)?
+    for k in 0..follows.len() {
+        if histories[2 * k] != 0 { continue }
+        let opening = text(pairs[histories[2 * k + 1]])?.to_owned()
+        let first = opening.split(" ")
+        let sound = s.names.id(bare(first[1]))?
+        let flat = ints(follows[k])?
+        for j in 0..flat.len() / 2 {
+            if flat[2 * j] == 0 { continue }
+            let follower = text(pairs[flat[2 * j]])?.to_owned()
+            let second = follower.split(" ")
+            let next = s.names.id(bare(second[1]))?
+            for i in 0..out.list.len() {
+                if out.list[i].letters == first[0] && out.list[i].sound == sound && first.len() == 2 && end_kind(first[1]) == 0 {
+                    out.list[i].next.insert(next * 3 + end_kind(second[1]))
+                }
+            }
+            let b = if first[0].len() > 1 { first[0].byte(1) } else { second[0].byte(0) }
+            out.readings.insert(reading_key(first[0].byte(0), b, sound, if first.len() > 2 { s.names.id(bare(first[2]))? } else { next }))
+        }
+    }
+    out
+}
+fn Openings.of(o: Openings, pair: u64) -> u64 {
+    for i in 0..o.list.len() { if o.list[i].pair == pair { return i } }
+    MISSING
+}
+/// Moves weight above each limit to the spellings that have none.
+fn hold_to(limits: [f64], mass: f64, mut weights: Vec<f64>) {
+    let released: f64 = 0.0
+    let rest: f64 = 0.0
+    for k in 0..limits.len() {
+        if limits[k] == KEPT { continue }
+        if limits[k] < 0.0 { rest = rest + weights[k] } else { released = released + std.f64.max(0.0, weights[k] - mass * limits[k]) }
+    }
+    if released == 0.0 || rest == 0.0 { return }
+    for k in 0..limits.len() {
+        if limits[k] == KEPT { continue }
+        weights[k] = if limits[k] < 0.0 { weights[k] * (1.0 + released / rest) } else { std.f64.min(weights[k], mass * limits[k]) }
+    }
+}
+/// Holds openings never seen before the next sound to the share they have over all roots.
+fn Openings.limit_unseen(o: Openings, t: Spellings, step: Step, next: u64, mass: f64, mut weights: Vec<f64>) {
+    let total: f64 = 0.0
+    for k in 0..step.len1 { total = total + t.chance(MISSING, 0, step.g1, k) }
+    if total == 0.0 { return }
+    let limits: Vec<f64> = []
+    for k in 0..step.len1 {
+        let at = o.of(step.lo1 + k)
+        limits.push(if at != MISSING && !o.list[at].next.contains(next) { t.chance(MISSING, 0, step.g1, k) / total } else { NO_LIMIT })
+    }
+    hold_to(limits, mass, mut weights)
+}
+fn Openings.limit_by_length(o: Openings, step: Step, one_syllable: bool, mass: f64, mut weights: Vec<f64>) {
+    let limits: Vec<f64> = []
+    let any = false
+    for k in 0..step.len1 {
+        let pair = step.lo1 + k
+        let at = o.of(pair)
+        let most = if at == MISSING { NO_LIMIT } else if one_syllable { o.list[at].most_short } else { o.list[at].most_long }
+        if most >= 0.0 { any = true }
+        let kept = false
+        for x in if one_syllable { o.kept_short.view_of() } else { o.kept_long.view_of() } { if x == pair { kept = true } }
+        limits.push(if kept { KEPT } else { most })
+    }
+    if any { hold_to(limits, mass, mut weights) }
+}
+/// The opening was never seen before this sound, whichever stress the sound ends the root with.
+fn Openings.replaceable(o: Openings, pair: u64, next: u64) -> bool {
+    let at = o.of(pair)
+    if at == MISSING || o.list[at].next.contains(next) { return false }
+    match next % 3 { 1 => !o.list[at].next.contains(next + 1), 2 => !o.list[at].next.contains(next - 1), _ => true }
+}
+fn Openings.supports(o: Openings, pair: u64, next: u64, letters: str, second: u8) -> bool {
+    let at = o.of(pair)
+    if at == MISSING { return false }
+    for x in o.list { if x.letters == letters { return false } }
+    for x in o.list[at].avoid { if x == letters { return false } }
+    o.readings.contains(reading_key(letters.byte(0), second, o.list[at].sound, next / 3))
+}
+
+/// Working space, kept between words. A slot is one pair that can end at one position.
+struct Work {
+    sounds: Vec<u64>,
+    vowels: Vec<bool>,
+    steps: Vec<Step>,
+    /// First slot of each position.
+    start: Vec<u64>,
+    pair: Vec<u64>,
+    from: Vec<u64>,
+    /// Letters a spelling can end with at each position.
+    letters_at: Vec<u64>,
+    letters: Vec<u64>,
+    /// `[slot * letters + letter before]`: the weight of every way to finish from here.
+    finish: Vec<f64>,
+    /// The same, for the pairs-before whose follower was counted.
+    known_at: Vec<u64>,
+    known: Vec<u64>,
+    known_finish: Vec<f64>,
+    ahead: Vec<f64>,
+    weights: Vec<f64>,
+    rolls: Vec<f64>,
+    total: f64,
+}
+
+pub struct Writer {
+    t: Spellings,
+    together: Together,
+    openings: Openings,
+    /// For a word that is one vowel: the pair whose letter stands alone, or `MISSING`, and how often it does.
+    alone: Vec<u64>,
+    alone_share: Vec<f64>,
+    work: Work,
+}
+
+pub fn Writer.load(s: Sounds, config: std.json.Value) -> Writer fails { BadConfig } {
+    let w = field(config, "writer")?
+    let t = Spellings.load(s, w)?
+    let alone: Vec<u64> = []
+    for _ in 0..s.len() { alone.push(MISSING) }
+    let alone_share = fill(s.len(), 0.0)
+    for v in list(field(w, "oneLetterWords")?)? {
+        let id = s.names.id(text(item(v, 0)?)?)?
+        let rule = item(v, 1)?
+        let letter = text(field(rule, "letter")?)?
+        for p in 1..t.letters.len() { if t.letters[p] == letter { alone[id] = p; break } }
+        if alone[id] == MISSING { fail BadConfig { what: "no spelling uses the letter $letter alone" } }
+        alone_share[id] = num(field(rule, "share")?)?
+    }
+    Writer {
+        together: Together.load(s, field(w, "joins")?)?, openings: Openings.load(s, t, w)?, t, alone, alone_share,
+        work: Work {
+            sounds: [], vowels: [], steps: [], start: [], pair: [], from: [], letters_at: [], letters: [],
+            finish: [], known_at: [], known: [], known_finish: [], ahead: [], weights: [], rolls: [], total: 0.0,
+        },
+    }
+}
+
+fn Work.value(k: Work, contexts: u64, slot: u64, history: u64, letter: u64) -> f64 {
+    if history == 0 { return k.finish[slot * contexts + letter] }
+    for j in k.known_at[slot]..k.known_at[slot + 1] { if k.known[j] == history { return k.known_finish[j] } }
+    0.0
+}
+
+/// Lists the slots for a root: for each position, every pair that can end there.
+fn lay_out(t: Spellings, mut k: Work, end_stressed: bool) {
+    let n = k.sounds.len()
+    k.steps.clear()
+    k.start.clear(); k.pair.clear(); k.from.clear()
+    k.letters_at.clear(); k.letters.clear()
+    k.known_at.clear(); k.known.clear(); k.known_finish.clear()
+    let widest: u64 = 1
+    for i in 0..n {
+        let sound = k.sounds[i]
+        let g1 = if i + 1 < n { t.inside[sound] } else if end_stressed { t.end_stressed[sound] } else { t.end_unstressed[sound] }
+        assert g1 > 0
+        let g2: u64 = 0
+        if i + 1 < n {
+            let kind: u64 = if i + 2 < n { 0 } else if end_stressed { 1 } else { 2 }
+            g2 = t.double[(sound * t.inside.len() + k.sounds[i + 1]) * 3 + kind]
+        }
+        let step = Step { g1, lo1: t.groups.lo[g1], len1: t.groups.len[g1], g2, lo2: t.groups.lo[g2], len2: if g2 > 0 { t.groups.len[g2] } else { 0 } }
+        widest = std.num.max(widest, step.len1 + step.len2)
+        k.steps.push(step)
+    }
+    while k.ahead.len() < widest { k.ahead.push(0.0); k.weights.push(0.0) }
+
+    k.start.push(0)
+    k.pair.push(0)
+    k.from.push(MISSING)
+    k.letters_at.push(0)
+    k.letters.push(t.last[0])
+    for i in 1..=n {
+        k.start.push(k.pair.len())
+        k.letters_at.push(k.letters.len())
+        let seen: u64 = 0
+        let one = k.steps[i - 1]
+        for p in one.lo1..one.lo1 + one.len1 {
+            k.pair.push(p); k.from.push(i - 1)
+            if !has(seen, t.last[p]) { seen = seen | (1u64 << t.last[p]); k.letters.push(t.last[p]) }
+        }
+        if i < 2 { continue }
+        let two = k.steps[i - 2]
+        for p in two.lo2..two.lo2 + two.len2 {
+            k.pair.push(p); k.from.push(i - 2)
+            if !has(seen, t.last[p]) { seen = seen | (1u64 << t.last[p]); k.letters.push(t.last[p]) }
+        }
+    }
+    k.start.push(k.pair.len())
+    k.letters_at.push(k.letters.len())
+
+    let size = t.letters.len()
+    k.known_at.push(0)
+    for s in 1..k.pair.len() {
+        k.known_at.push(k.known.len())
+        let row = k.pair[s] * size
+        for b in k.start[k.from[s]]..k.start[k.from[s] + 1] {
+            let h = t.history_turned[row + k.pair[b]].to_u64()
+            if h > 0 { k.known.push(h); k.known_finish.push(0.0) }
+        }
+    }
+    k.known_at.push(k.known.len())
+    while k.finish.len() < k.pair.len() * t.letter_count { k.finish.push(0.0) }
+}
+
+/// Works back from the end of the root, adding up every way to finish.
+fn work_back(t: Spellings, mut k: Work, enforce_end: bool) {
+    let n = k.steps.len()
+    let size = t.letters.len()
+    let contexts = t.letter_count
+    for s in k.start[n]..k.start[n + 1] {
+        let p = k.pair[s]
+        let blocked = enforce_end && t.misread_at_end[p]
+        let from = k.from[s]
+        for q in k.letters_at[from]..k.letters_at[from + 1] {
+            let letter = k.letters[q]
+            k.finish[s * contexts + letter] = if blocked { 0.0 } else { t.end_chance[letter * size + p] }
+        }
+        for j in k.known_at[s]..k.known_at[s + 1] {
+            let h = k.known[j]
+            k.known_finish[j] = if blocked { 0.0 } else { t.two_pairs.mix(h, k.finish[s * contexts + t.history_letter[h]], t.two_pairs.ends[h]) }
+        }
+    }
+    let i = n
+    while i > 0 {
+        i = i - 1
+        let step = k.steps[i]
+        let first = k.start[i + 1]
+        let second = if step.len2 > 0 { k.start[i + 2] + k.steps[i + 1].len1 } else { 0 }
+        for s in k.start[i]..k.start[i + 1] {
+            let p = k.pair[s]
+            let row = p * size
+            let last = t.last[p]
+            for j in 0..step.len1 {
+                let next = step.lo1 + j
+                k.ahead[j] = if t.misread[row + next] { 0.0 } else { k.value(contexts, first + j, t.history[row + next].to_u64(), last) }
+            }
+            for j in 0..step.len2 {
+                let next = step.lo2 + j
+                k.ahead[step.len1 + j] = if t.misread[row + next] { 0.0 } else { k.value(contexts, second + j, t.history[row + next].to_u64(), last) }
+            }
+            let whole = t.whole[p]
+            let base = if whole != MISSING { t.after_pair.dot(whole, step, k.ahead) } else { t.after_letter.dot(last, step, k.ahead) }
+            let from = k.from[s]
+            if from == MISSING { k.finish[s * contexts] = base } else {
+                let counted = whole == MISSING && t.pair_seen[p]
+                let seen = if counted { t.pair.dot(p, step, k.ahead) } else { 0.0 }
+                for q in k.letters_at[from]..k.letters_at[from + 1] {
+                    let letter = k.letters[q]
+                    let at = letter * size + p
+                    let v = base
+                    if whole == MISSING {
+                        if t.two[at] > 0 { v = t.after_two.dot(t.two[at], step, k.ahead) }
+                        if counted { v = t.pair.mix(p, v, seen) }
+                    }
+                    let r = t.letter_pair_row[at]
+                    if r > 0 { v = t.letter_pair.mix(r, v, t.letter_pair.dot(r, step, k.ahead)) }
+                    k.finish[s * contexts + letter] = v
+                }
+            }
+            for j in k.known_at[s]..k.known_at[s + 1] {
+                let h = k.known[j]
+                k.known_finish[j] = t.two_pairs.mix(h, k.finish[s * contexts + t.history_letter[h]], t.two_pairs.dot(h, step, k.ahead))
+            }
+        }
+    }
+}
+
+/// Draws one spelling from the start, a pair at a time. A second path reuses the first one's rolls.
+fn draw_path(t: Spellings, together: Together, openings: Openings, mut k: Work, one_syllable: bool, prefixed: bool, limit_first: bool, next: u64, mut r: Rng) -> Vec<u64> {
+    let n = k.steps.len()
+    let size = t.letters.len()
+    let path: Vec<u64> = []
+    let slot: u64 = 0
+    let before = MISSING
+    let i: u64 = 0
+    while i < n {
+        let step = k.steps[i]
+        let count = step.len1 + step.len2
+        let p = k.pair[slot]
+        let last = t.last[p]
+        let first = k.start[i + 1]
+        let second = if step.len2 > 0 { k.start[i + 2] + k.steps[i + 1].len1 } else { 0 }
+        let total: f64 = 0.0
+        let joined: f64 = 0.0
+        for j in 0..count {
+            let alone = j < step.len1
+            let local = if alone { j } else { j - step.len1 }
+            let pair = if alone { step.lo1 + local } else { step.lo2 + local }
+            if (i == 0 && prefixed && t.word_start_only[pair]) || t.misread[p * size + pair] {
+                k.weights[j] = 0.0
+                continue
+            }
+            let finish = k.value(t.letter_count, if alone { first + local } else { second + local }, t.history[p * size + pair].to_u64(), last)
+            let weight = t.chance(before, p, if alone { step.g1 } else { step.g2 }, local) * finish
+            k.weights[j] = weight
+            total = total + weight
+            if !alone { joined = joined + weight }
+        }
+        if i == 0 && (limit_first || has(openings.limited, k.sounds[0])) {
+            if limit_first { openings.limit_unseen(t, step, next, total - joined, mut k.weights) }
+            openings.limit_by_length(step, one_syllable, total - joined, mut k.weights)
+        }
+        if joined > 0.0 && joined < total {
+            let window = together.window[k.sounds[i] * together.sounds + k.sounds[i + 1]]
+            if window > 0 {
+                let own = joined / total
+                let ends = i + 2 == n
+                let share = together.share(window, t.last_byte[p], if ends { THEN_END } else if k.vowels[i + 2] { THEN_VOWEL } else { THEN_CONSONANT }, if ends { 0 } else { k.sounds[i + 2] }, own)
+                if share != own {
+                    let scale_joined = share / own
+                    let scale_split = (1.0 - share) / (1.0 - own)
+                    total = 0.0
+                    for j in 0..count {
+                        k.weights[j] = k.weights[j] * if j < step.len1 { scale_split } else { scale_joined }
+                        total = total + k.weights[j]
+                    }
+                }
+            }
+        }
+        if path.len() >= k.rolls.len() { k.rolls.push(r.next()) }
+        let roll = k.rolls[path.len()] * total
+        let chosen: u64 = 0
+        let bound = k.weights[0]
+        while roll >= bound && chosen < count - 1 {
+            chosen = chosen + 1
+            bound = bound + k.weights[chosen]
+        }
+        k.total = total
+        before = p
+        if chosen < step.len1 {
+            path.push(step.lo1 + chosen)
+            slot = first + chosen
+            i = i + 1
+        } else {
+            path.push(step.lo2 + chosen - step.len1)
+            slot = second + chosen - step.len1
+            i = i + 2
+        }
+    }
+    path
+}
+
+/// A word that is one vowel: its lone letter with a fixed share, or a longer spelling. `MISSING` when neither exists.
+fn draw_alone(t: Spellings, k: Work, letter: u64, share: f64) -> u64 {
+    let step = k.steps[0]
+    let roll = k.rolls[0] * k.total / k.total
+    let mass: f64 = 0.0
+    for j in 0..step.len1 { if t.letters[step.lo1 + j].len() > 1 { mass = mass + k.weights[j] / k.total } }
+    let picks: Vec<u64> = []
+    let weights: Vec<f64> = []
+    if letter != MISSING {
+        picks.push(letter)
+        weights.push(if mass > 0.0 { share } else { 1.0 })
+    }
+    if mass > 0.0 {
+        for j in 0..step.len1 {
+            if t.letters[step.lo1 + j].len() < 2 { continue }
+            let weight = k.weights[j] / k.total
+            picks.push(step.lo1 + j)
+            weights.push(if letter != MISSING { weight * (1.0 - share) / mass } else { weight / mass })
+        }
+    }
+    if picks.len() == 0 { return MISSING }
+    let i: u64 = 0
+    let bound = weights[0]
+    while roll >= bound && i < picks.len() - 1 {
+        i = i + 1
+        bound = bound + weights[i]
+    }
+    picks[i]
+}
+
+/// Returns one pair for every sound, or `MISSING` where the pair before covers this sound too.
+/// `exact` says the root has the length that was asked for.
+pub fn Writer.spell(mut w: Writer, root: [Syl], affixed: bool, prefixed: bool, exact: bool, mut r: Rng) -> Vec<u64> {
+    w.work.sounds.clear(); w.work.vowels.clear(); w.work.rolls.clear()
+    for x in root {
+        for i in 0..x.onset.n { w.work.sounds.push(x.onset.at(i)); w.work.vowels.push(false) }
+        for i in 0..x.nucleus.n { w.work.sounds.push(x.nucleus.at(i)); w.work.vowels.push(true) }
+        for i in 0..x.coda.n { w.work.sounds.push(x.coda.at(i)); w.work.vowels.push(false) }
+    }
+    let n = w.work.sounds.len()
+    let stressed = root[root.len() - 1].stress != UNSTRESSED
+    lay_out(w.t, mut w.work, stressed)
+    let blocked = false
+    let allowed = false
+    for s in w.work.start[n]..w.work.start[n + 1] { if w.t.misread_at_end[w.work.pair[s]] { blocked = true } else { allowed = true } }
+    work_back(w.t, mut w.work, blocked && allowed)
+    if blocked && allowed && w.work.finish[0] <= 0.0 { work_back(w.t, mut w.work, false) }
+    assert w.work.finish[0] > 0.0
+
+    let next: u64 = if n < 2 { 0 } else { w.work.sounds[1] * 3 + if n > 2 { 0 } else if stressed { 1 } else { 2 } }
+    let one_syllable = root.len() == 1
+    let path = draw_path(w.t, w.together, w.openings, mut w.work, one_syllable, prefixed, false, next, mut r)
+    if n == 1 && w.work.vowels[0] && !affixed {
+        let letter = w.alone[w.work.sounds[0]]
+        if letter == MISSING || exact {
+            let pair = draw_alone(w.t, w.work, letter, w.alone_share[w.work.sounds[0]])
+            if pair != MISSING { path[0] = pair }
+        }
+    } else if exact && n > 1 && w.openings.replaceable(path[0], next) {
+        let other = draw_path(w.t, w.together, w.openings, mut w.work, one_syllable, prefixed, true, next, mut r)
+        let letters: view str = w.t.letters[other[0]]
+        let second = if letters.len() > 1 { letters.byte(1) } else if other.len() > 1 { w.t.letters[other[1]].byte(0) } else { 0u8 }
+        if w.openings.supports(path[0], next, letters, second) { path = other }
+    }
+    let out: Vec<u64> = []
+    for pair in path {
+        out.push(pair)
+        if w.t.width[pair] == 2 { out.push(MISSING) }
+    }
+    out
+}

@@ -1,0 +1,160 @@
+/// Random streams, packed sound sequences and weighted choice.
+/// Every arithmetic step follows the TypeScript library, so equal seeds give equal words.
+namespace unglish
+
+@derive(Copy)
+pub struct Rng { t: u32 }
+
+/// Mulberry32, the generator behind `createSeededRng`.
+@overflow(wrap)
+pub fn Rng.next(mut r: Rng) -> f64 {
+    r.t = r.t + 0x6d2b79f5u32
+    let t = r.t
+    let a = (t ^ (t >> 15u32)) * (1u32 | t)
+    a = (a + (a ^ (a >> 7u32)) * (61u32 | a)) ^ a
+    (a ^ (a >> 14u32)).to_f64() / 4294967296.0
+}
+
+pub fn Rng.coin(mut r: Rng, probability: f64) -> bool { r.next() * 100.0 < probability }
+
+@derive(Copy)
+pub struct Key { hi: u32, lo: u32 }
+
+pub fn Rng.draw_key(mut r: Rng) -> Key {
+    let hi = (r.next() * 4294967296.0).to_u32()
+    let lo = (r.next() * 4294967296.0).to_u32()
+    Key { hi, lo }
+}
+
+@overflow(wrap)
+fn fmix32(x: u32) -> u32 {
+    let h = x
+    h = (h ^ (h >> 16u32)) * 0x85ebca6bu32
+    h = (h ^ (h >> 13u32)) * 0xc2b2ae35u32
+    h ^ (h >> 16u32)
+}
+
+@overflow(wrap)
+fn fold(h: u32, input: u32) -> u32 { fmix32((h ^ input) + 0x9e3779b9u32) }
+
+@overflow(wrap)
+fn stage_prefix(stage: str) -> u32 {
+    let h: u32 = 0x811c9dc5u32
+    for i in 0..stage.len() { h = (h ^ stage.byte(i).to_u32()) * 0x01000193u32 }
+    fold(0x811c9dc5u32, h)
+}
+
+/// Stage numbers, in the order of `STAGE_NAMES`.
+pub const SET_CONSTRAINTS: u64 = 0
+pub const PLAN_MORPHOLOGY: u64 = 1
+pub const PLAN_SHAPE: u64 = 2
+pub const SELECT_SEGMENTS: u64 = 3
+pub const ADJUST_BOUNDARY: u64 = 4
+pub const REPAIR_HIATUS: u64 = 5
+pub const ASSIGN_STRESS: u64 = 6
+pub const POST_STRESS_REPAIR: u64 = 7
+pub const PREVIEW_MORPHOLOGY: u64 = 8
+pub const SPELL: u64 = 9
+pub const RENDER: u64 = 10
+
+pub fn stage_prefixes() -> [u32; 11] {
+    [
+        stage_prefix("set_constraints"), stage_prefix("plan_morphology"), stage_prefix("plan_shape"),
+        stage_prefix("select_segments"), stage_prefix("adjust_boundary"), stage_prefix("repair_vowel_hiatus"),
+        stage_prefix("assign_stress"), stage_prefix("post_stress_repair"), stage_prefix("preview_morphology"),
+        stage_prefix("spell"), stage_prefix("render_pronunciation"),
+    ]
+}
+
+/// One independent stream per stage, so extra draws in one stage never move another.
+/// `index` is 0 for whole-word stages and the attempt number plus one otherwise.
+pub struct Streams { rngs: [Rng; 11] }
+
+pub fn Streams.new(prefixes: [u32; 11], key: Key, index: u32) -> Streams {
+    let rngs: [Rng; 11] = [Rng { t: 0u32 }; 11]
+    for s in 0..11 { rngs[s] = Rng { t: fold(fold(fold(prefixes[s], index), key.hi), key.lo) } }
+    Streams { rngs }
+}
+
+/// Up to eight sounds packed one per byte: the sound id, plus the high bit when aspirated.
+@derive(Copy, Eq, Hash)
+pub struct Phones { bits: u64, n: u64 }
+
+pub const ASPIRATED: u64 = 128
+pub const NONE: u64 = 255
+/// No entry in a table of tables. Kept apart from every real index.
+pub const MISSING: u64 = 0xffffffffu64
+
+pub fn Phones.empty() -> Phones { Phones { bits: 0, n: 0 } }
+pub fn Phones.one(s: u64) -> Phones { Phones { bits: s, n: 1 } }
+pub fn Phones.raw(p: Phones, i: u64) -> u64 { (p.bits >> (i * 8)) & 255 }
+pub fn Phones.at(p: Phones, i: u64) -> u64 { (p.bits >> (i * 8)) & 127 }
+pub fn Phones.first(p: Phones) -> u64 { if p.n == 0 { NONE } else { p.at(0) } }
+pub fn Phones.last(p: Phones) -> u64 { if p.n == 0 { NONE } else { p.at(p.n - 1) } }
+
+pub fn Phones.push(p: Phones, s: u64) -> Phones {
+    assert p.n < 8
+    Phones { bits: p.bits | (s << (p.n * 8)), n: p.n + 1 }
+}
+pub fn Phones.take(p: Phones, n: u64) -> Phones {
+    if n >= p.n { return p }
+    Phones { bits: p.bits & ((1u64 << (n * 8)) - 1), n }
+}
+pub fn Phones.pop(p: Phones) -> Phones { p.take(p.n - 1) }
+pub fn Phones.skip(p: Phones, n: u64) -> Phones {
+    if n >= p.n { return Phones.empty() }
+    Phones { bits: p.bits >> (n * 8), n: p.n - n }
+}
+pub fn Phones.concat(p: Phones, q: Phones) -> Phones {
+    if q.n == 0 { return p }
+    assert p.n + q.n <= 8
+    Phones { bits: p.bits | (q.bits << (p.n * 8)), n: p.n + q.n }
+}
+pub fn Phones.set(p: Phones, i: u64, s: u64) -> Phones {
+    p.take(i).push(s).concat(p.skip(i + 1))
+}
+pub fn Phones.remove(p: Phones, i: u64) -> Phones { p.take(i).concat(p.skip(i + 1)) }
+/// The sounds as a set, one bit per sound id.
+pub fn Phones.mask(p: Phones) -> u64 {
+    let m: u64 = 0
+    for i in 0..p.n { m = m | (1u64 << p.at(i)) }
+    m
+}
+pub fn has(set: u64, s: u64) -> bool { s < 64 && (set >> s) & 1 == 1 }
+
+pub const UNSTRESSED: u64 = 0
+pub const PRIMARY: u64 = 1
+pub const SECONDARY: u64 = 2
+
+@derive(Copy, Eq)
+pub struct Syl { onset: Phones, nucleus: Phones, coda: Phones, stress: u64 }
+
+pub fn Syl.phones(s: Syl) -> u64 { s.onset.n + s.nucleus.n + s.coda.n }
+
+@derive(Copy)
+pub struct Len { len: u64, w: f64 }
+
+pub fn pick_len(options: [Len], mut r: Rng) -> u64 {
+    let total: f64 = 0.0
+    for o in options { total = total + o.w }
+    let roll = r.next() * total
+    let sum: f64 = 0.0
+    for o in options {
+        sum = sum + o.w
+        if roll < sum { return o.len }
+    }
+    options[options.len() - 1].len
+}
+
+/// The index `getWeightedOption` would choose for a unit roll.
+pub fn pick_weight(weights: [f64], unit: f64) -> u64 {
+    let total: f64 = 0.0
+    for w in weights { total = total + w }
+    let roll = unit * total
+    let sum: f64 = 0.0
+    for i in 0..weights.len() {
+        sum = sum + weights[i]
+        if roll < sum { return i }
+    }
+    weights.len() - 1
+}
