@@ -11,12 +11,12 @@ import {
   type MorphologyConfig,
   type MorphophonemicRule,
   type PhonologicalCondition,
-  type PronunciationConfig,
   type SyllableStressLevel,
   type SyllableWeight,
 } from "../../config/language.js";
 import { optionalSetting } from "../../config/optional-setting.js";
 import getWeightedOption from "../../utils/getWeightedOption.js";
+import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
 import { readFinalE } from "./final-e.js";
 import type { MorphologyPlan, NonBareMorphologyPlan } from "./plan.js";
 import { snapshotAffixForm, snapshotWrittenParts, type AffixForm, type MorphologyResult, type MorphologyWrittenPart, type ResolvedAffix } from "./realization.js";
@@ -29,11 +29,8 @@ import {
 } from "./morphophonemic-guard.js";
 
 interface GeneratorRuntime extends Partial<MorphophonemicGuardRuntime> {
-  config: {
-    morphology?: MorphologyConfig;
-    phonemes: Phoneme[];
-    pronunciation?: PronunciationConfig;
-  };
+  phonemeBySound: ReadonlyMap<string, Phoneme>;
+  morphology?: MorphologyConfig;
 }
 
 function realizeBoundaryHiatus(
@@ -46,11 +43,9 @@ function realizeBoundaryHiatus(
   fallbackEnabled: boolean,
 ): void {
   if (left.coda.length > 0 || right.onset.length > 0) return;
-  const bridges = rt.config.morphology?.boundaryPolicy?.fallbackBridgeOnsets ?? defaultFallbackBridgeOnsets();
+  const bridges = rt.morphology?.boundaryPolicy?.fallbackBridgeOnsets ?? defaultFallbackBridgeOnsets();
   const options: [Phoneme, number][] = fallbackEnabled
-    ? bridges
-      .map(([sound, weight]) => [rt.config.phonemes.find((p) => p.sound === sound), weight] as const)
-      .filter((entry): entry is [Phoneme, number] => !!entry[0] && entry[1] > 0)
+    ? resolveWeightedPhonemes(bridges, rt.phonemeBySound)
     : [];
   const bridge = options.length ? getWeightedOption(options, context.rand) : undefined;
   if (bridge) {
@@ -458,7 +453,7 @@ function prepareMorphophonemicRules(
 }
 
 function resolveMorphophonemicGuard(rt: GeneratorRuntime): MorphophonemicGuard | undefined {
-  if (!rt.config.morphology?.morphophonemicPolicy?.preserveClusterLegality) return undefined;
+  if (!rt.morphology?.morphophonemicPolicy?.preserveClusterLegality) return undefined;
   if (isMorphophonemicGuardRuntime(rt)) return bindMorphophonemicGuard(rt);
   throw new Error("Configured morphophonemic legality requires the production guard runtime.");
 }
@@ -506,8 +501,7 @@ function refitSuffix(
 }
 
 function phonemeResolver(rt: GeneratorRuntime): (sound: string) => Phoneme {
-  const phonemeMap = rt.phonemeBySound ?? new Map(rt.config.phonemes.map((p) => [p.sound, p]));
-  return (sound) => phonemeMap.get(sound) ?? {
+  return (sound) => rt.phonemeBySound.get(sound) ?? {
     sound, voiced: true, mannerOfArticulation: "midVowel", placeOfArticulation: "central", startWord: 1, midWord: 1, endWord: 1,
   };
 }
@@ -528,8 +522,8 @@ export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationC
   const evaluations: MorphophonemicEvaluation[] | undefined = guard ? [] : undefined;
   const rules: PreparedMorphophonemicRule[] = [];
   for (const [affix, isPrefix, list] of [
-    [plan.prefix, true, rt.config.morphology?.prefixes],
-    [plan.suffix, false, rt.config.morphology?.suffixes],
+    [plan.prefix, true, rt.morphology?.prefixes],
+    [plan.suffix, false, rt.morphology?.suffixes],
   ] as const) {
     const active = isPrefix ? prefixVariant : suffixVariant;
     if (!affix || !active) continue;
@@ -546,11 +540,11 @@ export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationC
 
   if (prefixSyllables.length && syllables.length) {
     realizeBoundaryHiatus(rt, context, prefixSyllables[prefixSyllables.length - 1], syllables[0], "prefix-root", prefixSyllables.length,
-      rt.config.morphology?.boundaryPolicy?.enablePrefixRootFallback ?? true);
+      rt.morphology?.boundaryPolicy?.enablePrefixRootFallback ?? true);
   }
   if (suffixSyllables.length && syllables.length) {
     realizeBoundaryHiatus(rt, context, syllables[syllables.length - 1], suffixSyllables[0], "root-suffix", prefixSyllables.length + syllables.length,
-      rt.config.morphology?.boundaryPolicy?.enableRootSuffixFallback ?? true);
+      rt.morphology?.boundaryPolicy?.enableRootSuffixFallback ?? true);
   }
 
   const prefixIndices = prefixSyllables.map((_, i) => i);
@@ -600,7 +594,7 @@ export function changeRepairedVowel(rt: GeneratorRuntime, context: WordGeneratio
   const policy = guard && evaluations
     ? {
       evaluate: guard, prefix: prefix?.resolved, suffix: suffix?.resolved, evaluations,
-      affixIndex: rt.config.morphology?.suffixes.indexOf(plan.suffix) ?? -1,
+      affixIndex: rt.morphology?.suffixes.indexOf(plan.suffix) ?? -1,
     }
     : undefined;
   prepared.rules.push(...prepareMorphophonemicRules(root, plan.suffix, false, phonemeResolver(rt), policy, "nucleus"));

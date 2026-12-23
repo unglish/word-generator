@@ -65,7 +65,8 @@ Operational guidance for human contributors and coding agents working in
 | Root proposals use phonological weights. | The root length sampler unconditionally uses phoneme and syllable weights and cluster limits (the letter-length band was retired). |
 | A branch cannot serve as its own test witness. | ESLint rejects conditional boolean assertions whose branch already proves the result. `findExample` fails when a required witness is absent. |
 | A generator has one config, and a root engine reads only its root section and the legality tables built once from its phonology section. | Engine factories take their own config type and the shared `RootPhonology`. In the engine modules listed in `eslint.config.mjs`, ESLint rejects `LanguageConfig` imports from `config/language.js`, imports from `config/english.js`, `config/english-roots.js`, `elements/phonemes.js` and the package `index`; inline `import()` types are not checked. Only `src/core/config-sections.ts` splits a language config into those sections. `src/core/engine-config.test.ts` checks that the tables are built once per generator and that engines take repairs, hiatus bridges and onset classes from that one config. |
-| A writer reads only the writer config translated from the language config. | The same ESLint rule covers `src/core/writers/`, except `registry.ts` and `src/core/writers/language-adapters.ts`, which is the only writer module that translates a language config. |
+| Writers and morphology read only their own config sections. | The same ESLint rule covers `src/core/writers/` and `src/core/morphology/`. |
+| Editing a config does not change a generator already built from it. | `src/core/config-sections.ts` copies every setting. `src/core/engine-config.test.ts` empties a config after building from it and compares the words. |
 | Dependencies and local task notes stay out of the Git index. | `npm run lint` checks the tracked paths, including symlinks. |
 
 ## Pull Request Checklist

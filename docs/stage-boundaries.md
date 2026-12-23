@@ -27,7 +27,9 @@ config now selects `joint-rime-onset`. Refs
 > **Amended 2026-12-22: sections (#594).** `src/core/config-sections.ts` splits
 > the config once per generator into a phonology section, which becomes the
 > `RootPhonology`, and a root section. The registry definition's
-> `configFromRoot` turns the root section into the engine's own config.
+> `configFromRoot` turns the root section into the engine's own config. Root
+> targets, pronunciation, spelling and morphology have sections too. All of them
+> are copies, so later edits to a config do not change a built generator.
 
 This note settles where a root engine's job starts and ends. The seam has to
 serve today's English and leave room for two later goals:

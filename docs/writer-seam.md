@@ -25,15 +25,15 @@ interface Writer { readonly id: string; write(input: WriterInput): WrittenRoot }
 
 interface WriterDefinition<Config> {
   readonly id: string;
-  configFromLanguage(config: LanguageConfig): Config;
+  configFromSpelling(spelling: SpellingSection): Config;
   create(config: Config): Writer;
 }
 ```
 
-`registerWriter`, `createWriterFromLanguage`, `listWriters` and `writeRoot`
+`registerWriter`, `createWriter`, `listWriters` and `writeRoot`
 live in `src/core/writers/registry.ts`. The writer takes its own config,
-which `src/core/writers/language-adapters.ts` translates from the
-language config.
+which `src/core/writers/spelling-adapter.ts` makes from the spelling
+section that `src/core/config-sections.ts` splits off the language config.
 
 ## What sits inside the seam
 

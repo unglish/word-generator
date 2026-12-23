@@ -1,9 +1,9 @@
-import type { LanguageConfig } from "../config/language.js";
+import type { TargetsSection } from "./config-sections.js";
 import type { RNG } from "../utils/random.js";
 import getWeightedOption from "../utils/getWeightedOption.js";
 import { computePhonemeTargetBounds, resolveRootPhonemeTarget } from "./length-semantics.js";
 
-export type RootLengthPolicy = Pick<LanguageConfig, "phonemeLengthWeights" | "phonemeToSyllableWeights"> & {
+export type RootLengthPolicy = TargetsSection & {
   maxOnsetLength: number;
   maxCodaLength: number;
 };

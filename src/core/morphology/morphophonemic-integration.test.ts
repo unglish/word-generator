@@ -61,7 +61,7 @@ function fixture(coda: string[], rules: MorphophonemicRule[], guarded = true) {
     template: "suffixed",
     suffix,
   })!;
-  return { config, context, prepared, root, draws: () => draws };
+  return { config, runtime, context, prepared, root, draws: () => draws };
 }
 
 const softening: MorphophonemicRule = {
@@ -251,9 +251,9 @@ describe("atomic morphophonemic legality", () => {
   });
 
   it("fails visibly when enabled without a guard instead of silently bypassing it", () => {
-    const { config, context } = fixture(["k"], []);
+    const { config, runtime, context } = fixture(["k"], []);
     expect(() =>
-      prepareMorphology({ config: { phonemes: config.phonemes, morphology: config.morphology } }, context, {
+      prepareMorphology({ phonemeBySound: runtime.phonemeBySound, morphology: runtime.morphology }, context, {
         template: "suffixed",
         suffix: config.morphology!.suffixes[0],
       }),
