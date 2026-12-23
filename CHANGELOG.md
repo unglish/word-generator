@@ -73,6 +73,11 @@
   roh-MAN-i-tee; before, *romainity* roh-MAYN-i-tee). It also shortens a long
   vowel that stress repair puts there. This changes about 6 in 10,000 seeded
   words.
+- English `-ary` and `-ory` move a main stress that is three or more syllables
+  before them. It lands on the last root syllable when that is heavy
+  (*thonfiatary* thahn-fee-AYT-er-ee), otherwise one syllable earlier
+  (*broisticalary* broy-STI-kuhl-air-ee). This changes about 15 in 100,000
+  seeded words. Custom suffixes can opt in with `Affix.pullDistantStress`.
 - English can produce standalone *a* /eɪ/ and *i* /aɪ/. A root that matches
   its phoneme target qualifies on the first attempt regardless of spelling.
 - The default root engine, `joint-rime-onset`, draws a root's fitted stress

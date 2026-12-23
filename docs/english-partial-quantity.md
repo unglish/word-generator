@@ -102,8 +102,10 @@ primary; stress-shifting affixes can override it.
 An affix syllable can also carry its own secondary stress
 (`AffixSyllable.stress: "secondary"`), and an allomorph can be chosen by the
 stress of the root syllable it attaches to (`AllomorphVariant.boundarySyllable`).
-That choice reads the root's stress before any affix's `stressEffect`. English
-`-ary` and `-ory` use both and keep the root's primary (#477, #631). After an
+If the suffix moves stress on or off that syllable, the choice is made again.
+English `-ary` and `-ory` use both and keep the root's primary (#477, #631),
+unless it is three or more syllables before the suffix (`pullDistantStress`).
+After an
 unstressed root syllable they keep a full vowel with secondary stress, /ˌɛr.i:/
 and /ˌɔr.i:/, as in *military* and *category*. After a primary- or
 secondary-stressed root syllable they reduce to /ɚ.i:/, as in *binary* and

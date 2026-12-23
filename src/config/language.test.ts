@@ -924,6 +924,15 @@ describe("validateConfig", () => {
     expect(() => validateConfig(configFor({ skipLightSyllable: { longVowels: ["i:"], rhoticVowels: ["zz"] } }))).toThrow(/unknown phoneme "zz"/);
   });
 
+  it("accepts a distant-stress rule only on a suffix that keeps the root's stress", () => {
+    const weight = { longVowels: ["i:"] };
+    const withDistant = (settings: Partial<Affix>) => () => withIng({ pullDistantStress: { beyond: 2, weight }, ...settings });
+    expect(withDistant({})).not.toThrow();
+    expect(withDistant({ stressEffect: "attract-preceding" })).toThrow(/pullDistantStress needs a suffix with stressEffect "none"/);
+    expect(withDistant({ pullDistantStress: { beyond: 0, weight } })).toThrow(/beyond must be a positive integer/);
+    expect(withDistant({ pullDistantStress: { beyond: 2, weight: { longVowels: ["zz"] } } })).toThrow(/pullDistantStress\.weight.*"zz"/);
+  });
+
   it("applies a strict boundary transform with only the required settings", () => {
     const transform = rejectUnknownReads({ name: "double-b", match: /b$/, replace: "bb" });
     const word = withIng({ boundaryTransforms: [transform] }).generateWord({ seed: 198, trace: true });

@@ -331,8 +331,15 @@ function attractStress(syllables: Syllable[], suffixStart: number, rootStart: nu
 
 function adjustStress(syllables: Syllable[], affix: Affix, indices: number[], isPrefix: boolean, rootStart = 0): void {
   const { stressEffect } = affix;
-  if (stressEffect === "none" || !indices.length) return;
+  if (!indices.length) return;
   const first = indices[0];
+  if (stressEffect === "none") {
+    const distant = optionalSetting(affix, "pullDistantStress");
+    if (!distant || isPrefix) return;
+    const main = syllables.findIndex((syllable) => syllable.stress === "ˈ");
+    if (main >= 0 && first - main > distant.beyond) attractStress(syllables, first, rootStart, distant.weight);
+    return;
+  }
   if (stressEffect === "primary" || stressEffect === "primary-no-clash") {
     for (const syl of syllables) if (syl.stress === "ˈ") syl.stress = "ˌ";
     syllables[first].stress = "ˈ";
@@ -494,6 +501,24 @@ function attachZeroSyllableAffix(
   }
 }
 
+/** Pick the suffix's form again after stress moved in the root: *documentary* ends like *binary*. */
+function refitSuffix(
+  word: Syllable[],
+  start: number,
+  affix: Affix,
+  phoneme: Phoneme | undefined,
+  current: ResolvedAffix,
+  resolvePhoneme: (sound: string) => Phoneme,
+): ResolvedAffix {
+  const refit = resolveAllomorph(affix, phoneme, word[start - 1], false);
+  if (refit.allomorphIndex === current.allomorphIndex || !refit.resolved.syllables?.length) return current;
+  const form = affixSyllablesToSyllables(refit.resolved.syllables, resolvePhoneme);
+  // Joining the vowels may already have given the suffix an onset.
+  form[0].onset = word[start].onset;
+  word.splice(start, word.length - start, ...form);
+  return refit;
+}
+
 function phonemeResolver(rt: GeneratorRuntime): (sound: string) => Phoneme {
   const phonemeMap = rt.phonemeBySound ?? new Map(rt.config.phonemes.map((p) => [p.sound, p]));
   return (sound) => phonemeMap.get(sound) ?? {
@@ -507,7 +532,8 @@ export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationC
   if (plan.template === "bare") return undefined;
   const syllables = context.word.syllables;
   const prefix = plan.prefix ? resolveAllomorph(plan.prefix, getBoundarySegmentRef(syllables, true)?.phoneme, syllables[0], true) : undefined;
-  const suffix = plan.suffix ? resolveAllomorph(plan.suffix, getBoundarySegmentRef(syllables, false)?.phoneme, syllables.at(-1), false) : undefined;
+  const suffixNeighbor = getBoundarySegmentRef(syllables, false)?.phoneme;
+  let suffix = plan.suffix ? resolveAllomorph(plan.suffix, suffixNeighbor, syllables.at(-1), false) : undefined;
   const prefixVariant = prefix?.resolved;
   const suffixVariant = suffix?.resolved;
   const resolvePhoneme = phonemeResolver(rt);
@@ -545,14 +571,20 @@ export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationC
   const suffixIndices = suffixSyllables.map((_, i) => prefixSyllables.length + syllables.length + i);
   context.word.syllables = [...prefixSyllables, ...syllables, ...suffixSyllables];
   if (plan.prefix && prefixIndices.length) adjustStress(context.word.syllables, plan.prefix, prefixIndices, true);
-  if (plan.suffix && suffixIndices.length) adjustStress(context.word.syllables, plan.suffix, suffixIndices, false, prefixSyllables.length);
+  if (plan.suffix && suffix && suffixIndices.length) {
+    const lastStress = syllables.at(-1)?.stress;
+    adjustStress(context.word.syllables, plan.suffix, suffixIndices, false, prefixSyllables.length);
+    if (syllables.at(-1)?.stress !== lastStress) {
+      suffix = refitSuffix(context.word.syllables, suffixIndices[0], plan.suffix, suffixNeighbor, suffix, resolvePhoneme);
+    }
+  }
 
   return {
     plan,
     prefix,
     suffix,
     prefixWritten: prefixVariant?.written ?? "",
-    suffixWritten: suffixVariant?.written ?? "",
+    suffixWritten: suffix?.resolved.written ?? "",
     rootSyllableStart: prefixSyllables.length,
     rules,
     ...(evaluations ? { evaluations } : {}),
