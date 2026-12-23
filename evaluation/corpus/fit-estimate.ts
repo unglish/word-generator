@@ -1,4 +1,4 @@
-import { addCount, histogram, type Histogram } from "./joint.js";
+import type { Histogram } from "./joint.js";
 import { naturalClass, type NeighborTables } from "./fit-tables.js";
 
 export const ESTIMATION_METHODS = ["raw", "add-alpha", "class-backoff"] as const;
@@ -367,25 +367,4 @@ export function compareEstimationMethods(train: NeighborTables, dev: NeighborTab
       },
     }];
   }));
-}
-
-export function rareTailShare(table: Histogram, maxCount = 2): number {
-  let rare = 0;
-  for (const count of Object.values(table.counts)) if (count <= maxCount) rare += count;
-  return table.total ? rare / table.total : 0;
-}
-
-export function emptyNeighborAccumulators(): NeighborTables {
-  return {
-    vowelNext: histogram(),
-    previousVowel: histogram(),
-    interlude: histogram(),
-    phonemes: histogram(),
-  };
-}
-
-export function accumulateNeighbor(target: NeighborTables, source: NeighborTables) {
-  for (const family of ["vowelNext", "previousVowel", "interlude", "phonemes"] as const) {
-    for (const [key, count] of Object.entries(source[family].counts)) addCount(target[family], key, count);
-  }
 }

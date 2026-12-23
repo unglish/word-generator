@@ -184,3 +184,4 @@ cmudict*
 /phoneme-dist-check.ts
 /sct-*.json
 tmp/
+__pycache__/

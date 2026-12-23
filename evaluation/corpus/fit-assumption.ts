@@ -47,5 +47,3 @@ export const E2_FITTING_ASSUMPTION = {
       "not remove the filter.",
   },
 } as const;
-
-export type E2FittingAssumption = typeof E2_FITTING_ASSUMPTION;
