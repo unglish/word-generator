@@ -380,8 +380,9 @@ it("samples root stop junctions near the audited English rates (#499, #540)", ()
   for (const pair of pairs) {
     const expected = rootStopJunctionReference.reduce((sum, { words, hits }, index) =>
       sum + lengths[index] * (hits[pair] ?? 0) / words, 0);
-    // NG|G runs at about 55% of English and NG|K at about 66% (#558). Both
-    // stay at least 3.5 sd above the floor across seeds.
+    // N|K runs at about 67% of the reference and N|G at about 53% (#670). Most
+    // reference hits are prefixed words (encamp, engulf), and a generated
+    // prefix is not part of the root this counts.
     const count = observed.get(pair) ?? 0;
     const { min, max } = englishRateCountRange(expected);
     const label = `${pair}, expected about ${expected.toFixed(1)}`;
