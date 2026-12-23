@@ -134,6 +134,11 @@
   vowel letters no longer comes before a vowel letter that never follows it in
   the dictionary (`peeeecap`, `coiouted`). Custom configs set
   `hiatusPolicy.vowelPairs`; without it they plan as before.
+- English no longer writes three of one consonant in a root (*hollle*). It also
+  no longer writes a single vowel letter before a double consonant, `ck`, `tch`,
+  `dge` or `x` unless a dictionary root does so for the same sound (*yummy* for
+  "YOO-mee", *candax* for "KAN-dayks").
+  About 1 word in 275 changes spelling, and no pronunciation changes.
 - English no longer writes `uu` for a "w" sound and the vowel after it
   (*scuute*, *squued*). About 1 word in 2,400 changes spelling, and no
   pronunciation changes (#686).

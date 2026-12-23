@@ -332,13 +332,26 @@ config:
   another `u` (`scuute`, #686). A `u` still spells /w/ before other vowel
   letters, as in *quick* and *suave*.
 
-The adapter takes one more set from the table itself. English seldom runs vowel
-letters on: before another vowel it writes *payout* and *flower*, not `ai` or
-`ou`. A pair of two or more vowel letters therefore misreads before each vowel
-letter, and each group of two, that no fitted root writes after it. `oi` can
-stand before `a` (*sequoia*) but not before `o` or `au`. Without this, roots
-with [two vowels in a row](./cmu-root-reference.md#root-vowel-pairs) gave
-`peeeecap` and `coiouted` (#685).
+The adapter takes one more set from the table itself: runs of letters across
+two spellings that read wrong and that no fitted root writes. There are three
+kinds.
+
+- **Vowel letters.** English seldom runs them on: before another vowel it
+  writes *payout* and *flower*, not `ai` or `ou`. A pair of two or more vowel
+  letters therefore misreads before each vowel letter, and each group of two,
+  that no fitted root writes after it. `oi` can stand before `a` (*sequoia*)
+  but not before `o` or `au`. Without this, roots with
+  [two vowels in a row](./cmu-root-reference.md#root-vowel-pairs) gave
+  `peeeecap` and `coiouted` (#685).
+- **Three of one consonant letter.** `ll` for /l/ misreads before `l` and
+  `le`, and `l` before `ll`, so the writer can't produce `hollle` (#674).
+- **A vowel letter before letters that make it read short.** A double
+  consonant, `ck`, `tch`, `dge` or `x` makes the one vowel letter before it
+  read short: `yummy` for "YOO-mee" (#517), `candax` for "KAN-dayks" (#671).
+  Each vowel letter misreads before the ones no fitted root writes after it
+  for its sound. The rule covers short vowels too, where it only bars
+  combinations English doesn't use, such as `a` before `vv`. Pairs a root does write stay: `o` before `ll` (*controller*),
+  `u` before `tt` (*tutti*).
 
 The earlier bigram and control writers ignored these pairs.
 

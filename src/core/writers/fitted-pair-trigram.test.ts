@@ -177,6 +177,9 @@ function misreadGroups(word: Word): string[] {
 }
 
 const isVowelRun = ({ letters }: MisreadPair): boolean => /^[aeiou]{2,}$/.test(letters);
+/** A rule the adapter reads from the table: a vowel run, a tripled consonant, or a vowel letter before a closing group. */
+const isUnseenRun = (pair: MisreadPair): boolean => isVowelRun(pair)
+  || pair.before.every((start) => start.length > 1 || start === "x" || pair.letters.endsWith(start + start));
 
 describe("pair trigram writer (#604 W4)", () => {
   it("is English's writer and the default for a config that names none", () => {
@@ -428,7 +431,7 @@ describe("pair trigram writer (#604 W4)", () => {
 
   it("takes the misread pairs from the language's hard-letter and letter-context rules (#604 W5, #536)", () => {
     const { misread } = fittedPairTrigramConfigFromLanguage(englishConfig);
-    const kRules = misread.filter((pair) => pair.sound === "k");
+    const kRules = misread.filter((pair) => pair.sound === "k" && !isUnseenRun(pair));
     const cRules = kRules.filter((pair) => pair.letters !== "ch");
     expect(cRules.map((pair) => pair.letters)).toContain("c");
     expect(cRules.map((pair) => pair.letters)).toContain("cc");
@@ -439,7 +442,7 @@ describe("pair trigram writer (#604 W4)", () => {
     expect(kRules.filter((pair) => pair.letters === "ch")).toEqual([
       { letters: "ch", sound: "k", before: ["e", "i", "y"], atEnd: true },
     ]);
-    expect(misread.filter((pair) => pair.sound !== "k" && !isVowelRun(pair))).toEqual([
+    expect(misread.filter((pair) => pair.sound !== "k" && !isUnseenRun(pair))).toEqual([
       { letters: "sc", sound: "s", before: ["a", "o", "u"] },
       { letters: "c", sound: "s", before: ["a", "o", "u"] },
       { letters: "gg", sound: "dʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
@@ -450,10 +453,9 @@ describe("pair trigram writer (#604 W4)", () => {
     ]);
   });
 
-  it("keeps a spelling of several vowel letters off the vowel letters no fitted root writes after it (#685)", () => {
+  it("bars only letter runs that no fitted root writes (#685, #674, #517)", () => {
     const table = loadFittedPairBigramTable();
-    const runs = fittedPairTrigramConfigFromLanguage(englishConfig).misread.filter(isVowelRun);
-    expect(runs.length).toBeGreaterThan(0);
+    const runs = fittedPairTrigramConfigFromLanguage(englishConfig).misread.filter(isUnseenRun);
     for (const { letters, sound, before } of runs) {
       const followers = table.follows[table.pairs.indexOf(`${letters} ${sound}`)]
         .filter((_, i) => i % 2 === 0).map((pair) => table.pairs[pair]);
@@ -461,10 +463,30 @@ describe("pair trigram writer (#604 W4)", () => {
         expect(followers.filter((pair) => pair.startsWith(start)), `${letters} /${sound}/ before ${start}`).toEqual([]);
       }
     }
+    const barred = (letters: string, sound: string) =>
+      runs.find((pair) => pair.letters === letters && pair.sound === sound)?.before ?? [];
     // sequoia writes oi before a. No root writes it before o, or before au.
-    const oi = runs.find((pair) => pair.letters === "oi" && pair.sound === "ɔɪ")!.before;
-    expect(oi).not.toContain("a");
-    expect(oi).toEqual(expect.arrayContaining(["o", "au"]));
+    expect(barred("oi", "ɔɪ")).not.toContain("a");
+    expect(barred("oi", "ɔɪ")).toEqual(expect.arrayContaining(["o", "au"]));
+    // tutti and controller double after a long vowel. No root writes yummy for "YOO-mee" or tax for "tayks".
+    expect(barred("u", "u")).toContain("mm");
+    expect(barred("u", "u")).not.toContain("tt");
+    expect(barred("o", "əʊ")).not.toContain("ll");
+    expect(barred("a", "eɪ")).toContain("x");
+    expect(barred("ll", "l")).toEqual(["l"]);
+    expect(barred("l", "l")).toEqual(["ll"]);
+  });
+
+  it.each([
+    { word: "HOL-ul", syllables: [syllable(["h", "ɑ"], "ˈ"), syllable(["l", "ə", "l"], undefined)], misread: /([^aeiou])\1\1/ },
+    { word: "YOO-mee", syllables: [syllable(["j", "u"], "ˈ"), syllable(["m", "i:"], undefined)], misread: /(?<!o)umm/ },
+    { word: "TAYKS", syllables: root("t", "eɪ", "k", "s"), misread: /ax/ },
+  ])("spells $word without letters that misread (#674, #517, #671)", ({ syllables, misread }) => {
+    const unruled = createFittedPairTrigramWriter({ ...fittedPairTrigramConfigFromLanguage(englishConfig), misread: [] });
+    const misreads = (spell: Writer) => Array.from({ length: 2_000 }, (_, seed) =>
+      writeRoot(spell, { syllables, rand: createSeededRng(seed) }).written.clean).filter((spelling) => misread.test(spelling));
+    expect(misreads(unruled).length).toBeGreaterThan(0);
+    expect(misreads(writer)).toEqual([]);
   });
 
   it("matches a misread against the whole start of the next spelling, not its first letter alone", () => {
@@ -548,7 +570,7 @@ describe("pair trigram writer (#604 W4)", () => {
     expect(selections.every((s) => Number.isFinite(s.roll) && s.weights.every(([, w]) => Number.isFinite(w)))).toBe(true);
     const endWeights = Object.fromEntries(selections[2].weights);
     expect(endWeights.k).toBe(0);
-    expect(endWeights.ck).toBeGreaterThan(0);
+    expect(endWeights[selections[2].selected]).toBeGreaterThan(0);
     expect(kFormsNonK).toContain(selections[2].selected);
   });
 
