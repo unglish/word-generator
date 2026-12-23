@@ -13,7 +13,7 @@ function clonePhonemeList(list: Phoneme[]): Phoneme[] {
 }
 
 /** Independent structures for lexical composition and surface realization. */
-export function cloneSyllables(syllables: Syllable[]): Syllable[] {
+export function cloneSyllables(syllables: readonly Syllable[]): Syllable[] {
   const len = syllables.length;
   const out = new Array<Syllable>(len);
   for (let i = 0; i < len; i++) {

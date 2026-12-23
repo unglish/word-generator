@@ -363,6 +363,12 @@ syllable is light, as English does for `-al` and `-ous` (*personal*, but
 `rhoticVowels` that count as a vowel and a consonant. A root already stressed
 on its last syllable keeps that stress.
 
+A rule in `morphophonemicRules` changes the root sound beside an affix, as
+`-ity` turns /k/ into /s/. Set its `boundarySyllable` to apply it only next to
+certain root syllables. English softens any final /k/ before `-ity` (*opacity*),
+but only a weak "-ic" before `-ize`, `-ism` and `-ist` (*criticize*, but
+*monarchist*).
+
 English uses `openFinalNucleusReplacements` on `-ed`, `-er`, `-est`, `-ery`,
 `-ing` and `-able`. When a root ends in an open syllable with /ə/ or /ɑ/, the generator
 can choose another vowel before spelling the root. This makes endings such
