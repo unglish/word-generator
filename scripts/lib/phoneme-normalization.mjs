@@ -15,11 +15,6 @@ export function loadPhonemeNormalization() {
   return cachedNormalization;
 }
 
-export function normalizeArpabetToIpa(token, normalization) {
-  const base = String(token).replace(/[0-9]/g, '').toUpperCase();
-  return normalization.arpabetToIpa[base] ?? null;
-}
-
 export function toPercentMap(rawCounts) {
   const total = Object.values(rawCounts).reduce((a, b) => a + b, 0);
   const out = {};

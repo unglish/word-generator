@@ -98,7 +98,8 @@ tracing is enabled. No complete rejected-word payload is stored.
 
 ## Measured evidence
 
-The [2026-10-04 evidence report](./rejection-accounting-evidence.json) used the
+The 2026-10-04 evidence report
+(`archive/evidence-pre-cleanup:docs/rejection-accounting-evidence.json`) used the
 v1 protocol, which included a fourth profile for text. It records all 20
 stream hashes, RNG counts and next values, source/evaluator fingerprints,
 search summaries, morphology/length strata, and traced witnesses. It compares

@@ -1,8 +1,6 @@
 import { createHash } from "node:crypto";
-import { isDeepStrictEqual } from "node:util";
 import { phonemes } from "../../src/elements/phonemes.js";
 import { addCount, histogram, type Histogram } from "./joint.js";
-import { jsonDigest } from "./identity.js";
 import { E2_FITTING_ASSUMPTION } from "./fit-assumption.js";
 import {
   CMU_ROOT_SYLLABIFICATION_V1,
@@ -371,17 +369,4 @@ export function parseMappedRootsJsonl(text: string): MappedRootRow[] {
   }
   if (!rows.length) throw new Error("Mapped-roots input is empty.");
   return rows;
-}
-
-export function digestHistograms(tables: NeighborTables): string {
-  return jsonDigest({
-    vowelNext: sortedHistogram(tables.vowelNext),
-    previousVowel: sortedHistogram(tables.previousVowel),
-    interlude: sortedHistogram(tables.interlude),
-    phonemes: sortedHistogram(tables.phonemes),
-  });
-}
-
-export function histogramsEqual(left: Histogram, right: Histogram): boolean {
-  return isDeepStrictEqual(sortedHistogram(left), sortedHistogram(right));
 }
