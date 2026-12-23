@@ -16,6 +16,8 @@ This directory contains design notes, diagnostics workflows, and tuning docs.
   to evaluate phonotactic quality.
 - [`design-grapheme-conditioning.md`](./design-grapheme-conditioning.md):
   rationale for grapheme context rules and conditioning.
+- [`design-morphology-rules.md`](./design-morphology-rules.md): how
+  suffixes share spelling, sound and stress rules, and the fixes planned next.
 - [`design-rng-and-quality-dx.md`](./design-rng-and-quality-dx.md): RNG and
   quality tooling design decisions.
 - [`stage-random-streams.md`](./stage-random-streams.md): how each generation

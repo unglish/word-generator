@@ -1,3 +1,4 @@
+import { expandAffixes, type AffixFamily, type FamilyAffix, type FamilySpellingRule } from "./affix-families.js";
 import { lexiconReference } from "./lexicon-reference.js";
 import {
   ENGLISH_MAX_CODA_LENGTH,
@@ -30,6 +31,7 @@ import {
   type BoundarySyllableCondition,
   type BoundaryTransform,
   type LanguageConfig,
+  type MorphophonemicRule,
   type OpenFinalNucleusReplacement,
 } from "./language.js";
 
@@ -49,7 +51,6 @@ const DROP_FINAL_E: BoundaryTransform = { name: "drop-silent-e", match: /e$/i, r
 const DROP_SOFTENING_E: BoundaryTransform = { ...DROP_FINAL_E, finalE: ["softening"], affixMatch: /^[eiy]/i };
 const MERGE_VOWEL_E: BoundaryTransform = { name: "merge-vowel-e", match: /e$/i, replace: "", finalE: ["vowel"], affixMatch: /^e/i };
 const RHOTIC_RE_TO_ER: BoundaryTransform = { name: "rhotic-re-to-er", match: /re$/i, replace: "er", finalE: ["rhotic"] };
-const FINAL_E: BoundaryTransform[] = [DROP_FINAL_E, DROP_SOFTENING_E, MERGE_VOWEL_E, RHOTIC_RE_TO_ER];
 const DROP_SILENT_E: BoundaryTransform = {
   name: "drop-silent-e",
   match: /([b-df-hj-np-tv-z])e$/i,
@@ -108,7 +109,6 @@ const HARD_C_TO_K_BEFORE_SOFT: BoundaryTransform = {
   replace: "k",
   boundarySyllable: [{ coda: { sounds: ["k"] } }],
 };
-const HARD_C_BEFORE_SOFT: BoundaryTransform[] = [HARD_C_TO_CK_BEFORE_SOFT, HARD_C_TO_K_BEFORE_SOFT];
 
 const STRESSED_OPEN_A_REPLACEMENTS: OpenFinalNucleusReplacement = {
   sources: ["ɑ"],
@@ -144,19 +144,90 @@ const REDUCED_RHOTIC_ARY_ORY: AllomorphVariant = {
 
 const LATINATE_VOWEL_HOST: readonly BoundarySyllableCondition[] = [{ coda: {} }, { nucleus: { sounds: ["ɚ"] } }];
 
-const BT_DOUBLE: BoundaryTransform[] = [DOUBLE_CONSONANT, DOUBLE_VOICELESS_S, VOICED_S_TO_ZZ, HARD_C_TO_CK];
-const BT_E_DOUBLE: BoundaryTransform[] = [...FINAL_E, ...BT_DOUBLE, UNSTRESSED_IC_TO_ICK, ...HARD_C_BEFORE_SOFT];
-const BT_E: BoundaryTransform[] = [...FINAL_E, ...HARD_C_BEFORE_SOFT];
-const BT_Y_E: BoundaryTransform[] = [...FINAL_E, Y_TO_I, ...HARD_C_BEFORE_SOFT];
-const BT_Y_E_DOUBLE: BoundaryTransform[] = [...FINAL_E, Y_TO_I, ...BT_DOUBLE, UNSTRESSED_IC_TO_ICK, ...HARD_C_BEFORE_SOFT];
-const BT_ABLE: BoundaryTransform[] = [...FINAL_E, Y_TO_I, ...BT_DOUBLE];
-const BT_SILENT_E: BoundaryTransform[] = [DROP_SILENT_E, ...HARD_C_BEFORE_SOFT];
-const BT_S: BoundaryTransform[] = [Y_TO_I_ES, DROP_SILENT_E, VOICED_S_TO_ZZ];
+const STARTS_WITH_VOWEL = /^[aeiou]/;
 
-function collapseDoubleBefore(letter: string): BoundaryTransform {
-  return { name: "collapse-triple-letter", match: new RegExp(`${letter}${letter}$`, "i"), replace: letter };
+function collapseDoubleBefore(letter: string) {
+  return {
+    rule: { name: "collapse-triple-letter", match: new RegExp(`${letter}${letter}$`, "i"), replace: letter },
+    affixes: new RegExp(`^${letter}`),
+  };
 }
-const btYJoin = (suffixWritten: string): BoundaryTransform[] => [Y_TO_I, collapseDoubleBefore(suffixWritten[0])];
+
+/** Spelling rules where a suffix joins, in the order they apply. */
+const SUFFIX_SPELLING = {
+  "drop-final-e": { rule: DROP_FINAL_E, affixes: STARTS_WITH_VOWEL },
+  "drop-softening-e": { rule: DROP_SOFTENING_E, affixes: STARTS_WITH_VOWEL },
+  "merge-vowel-e": { rule: MERGE_VOWEL_E, affixes: STARTS_WITH_VOWEL },
+  "rhotic-re-to-er": { rule: RHOTIC_RE_TO_ER, affixes: STARTS_WITH_VOWEL },
+  "k-before-tion": {
+    rule: { name: "k-before-tion", match: /(?:ck|ch|qu|kh|k)$/i, replace: "c", boundarySyllable: [{ coda: { sounds: ["k"] } }] },
+  },
+  "pp-before-tion": { rule: { name: "pp-before-tion", match: /pp$/i, replace: "p" } },
+  // English keeps the y before i: carrying, but carried.
+  "y-to-i": { rule: Y_TO_I, affixes: /^[^i]/ },
+  "y-to-i-es": { rule: Y_TO_I_ES },
+  "drop-e-after-consonant": { rule: DROP_SILENT_E },
+  "double-consonant": { rule: DOUBLE_CONSONANT, affixes: STARTS_WITH_VOWEL },
+  "double-voiceless-s": { rule: DOUBLE_VOICELESS_S, affixes: STARTS_WITH_VOWEL },
+  "voiced-s-to-zz": { rule: VOICED_S_TO_ZZ, affixes: STARTS_WITH_VOWEL },
+  "hard-c-to-ck": { rule: HARD_C_TO_CK, affixes: STARTS_WITH_VOWEL },
+  "unstressed-ic-to-ick": { rule: UNSTRESSED_IC_TO_ICK, affixes: STARTS_WITH_VOWEL },
+  "hard-c-to-ck-before-soft": { rule: HARD_C_TO_CK_BEFORE_SOFT, affixes: STARTS_WITH_VOWEL },
+  "hard-c-to-k-before-soft": { rule: HARD_C_TO_K_BEFORE_SOFT, affixes: STARTS_WITH_VOWEL },
+  "collapse-ff": collapseDoubleBefore("f"),
+  "collapse-ll": collapseDoubleBefore("l"),
+  "collapse-mm": collapseDoubleBefore("m"),
+  "collapse-nn": collapseDoubleBefore("n"),
+  "collapse-ss": collapseDoubleBefore("s"),
+  "single-before-sion": { rule: { name: "single-before-sion", match: /([nl])\1$/i, replace: "$1" } },
+} satisfies Record<string, FamilySpellingRule>;
+
+type SuffixSpelling = keyof typeof SUFFIX_SPELLING;
+
+const FINAL_E = ["drop-final-e", "drop-softening-e", "merge-vowel-e", "rhotic-re-to-er"] as const;
+const HARD_C_BEFORE_SOFT = ["hard-c-to-ck-before-soft", "hard-c-to-k-before-soft"] as const;
+const DROP_E_AFTER_CONSONANT = ["drop-e-after-consonant", ...HARD_C_BEFORE_SOFT] as const;
+
+const SUFFIX_SOUNDS = {
+  "soften-k": {
+    name: "ity-velar-softening",
+    priority: 10,
+    phonologicalCondition: { position: "preceding", voiced: false, manner: ["stop"], place: ["velar"] },
+    replaceSound: "s",
+    writtenMatch: /(c|k|ck)$/i,
+    writtenReplace: "s",
+  },
+  "shorten-igh": {
+    name: "ity-diphthong-flattening",
+    target: "nucleus",
+    priority: 20,
+    phonologicalCondition: { position: "preceding", sounds: ["aɪ"] },
+    replaceSound: "ɪ",
+    writtenMatch: /ine$/i,
+    writtenReplace: "in",
+  },
+} satisfies Record<string, MorphophonemicRule>;
+
+const SUFFIX_FAMILIES = {
+  /** Endings that join any root and leave its stress alone: walking, happiness. */
+  native: {
+    stressEffect: "none",
+    spelling: [
+      ...FINAL_E, "y-to-i",
+      "double-consonant", "double-voiceless-s", "voiced-s-to-zz", "hard-c-to-ck", "unstressed-ic-to-ick",
+      ...HARD_C_BEFORE_SOFT,
+      "collapse-ff", "collapse-ll", "collapse-mm", "collapse-nn", "collapse-ss",
+    ],
+  },
+  /** Endings from Latin and French that need a final consonant or "er": parental, publicity. */
+  latin: {
+    stressEffect: "attract-preceding",
+    hostCondition: LATINATE_VOWEL_HOST,
+    spelling: [...FINAL_E, "y-to-i", ...HARD_C_BEFORE_SOFT],
+  },
+} satisfies Record<string, AffixFamily<SuffixSpelling>>;
+
+type EnglishSuffix = FamilyAffix<keyof typeof SUFFIX_FAMILIES, SuffixSpelling, keyof typeof SUFFIX_SOUNDS>;
 
 const lexiconTemplates = Object.values(lexiconReference.templates).reduce(
   (total, counts) => ({
@@ -171,16 +242,16 @@ const lexiconTemplates = Object.values(lexiconReference.templates).reduce(
 const measuredAffixFrequencies: Readonly<Record<string, number>> = lexiconReference.affixFrequencies;
 const measuredAffixes = new Set(Object.keys(measuredAffixFrequencies));
 
-function nominalizations(tion: Affix): Affix[] {
+function nominalizations(tion: EnglishSuffix): EnglishSuffix[] {
   const linkedWeight = tion.frequency / 10;
-  function linked(written: string, vowel: string, count: number): Affix {
+  function linked(written: string, vowel: string, count: number): EnglishSuffix {
     return {
-      type: "suffix", written, hostGroup: "nominalization", hostCondition: LATINATE_VOWEL_HOST,
+      type: "suffix", family: "latin", written, hostGroup: "nominalization",
       frequency: linkedWeight * count / (731 + 61 + 31),
       phonemes: [vowel, ...tion.phonemes],
       syllables: [{ onset: [], nucleus: [vowel], coda: [] }, ...tion.syllables!],
       syllableCount: 2, stressEffect: "primary-no-clash",
-      boundaryTransforms: written === "ition" ? BT_SILENT_E : BT_Y_E,
+      ...(written === "ition" ? { spelling: DROP_E_AFTER_CONSONANT } : {}),
     };
   }
   return [
@@ -189,15 +260,21 @@ function nominalizations(tion: Affix): Affix[] {
   ];
 }
 
-function withLexiconAffixFrequencies(affixes: Omit<Affix, "frequency">[]): Affix[] {
-  return affixes.flatMap((affix) => {
+function withLexiconFrequencies<T extends Pick<Affix, "type" | "written">>(affixes: T[]): (T & Pick<Affix, "frequency">)[] {
+  return affixes.map((affix) => {
     if (!Object.hasOwn(measuredAffixFrequencies, affix.written)) {
       throw new Error(`Missing measured lexicon frequency for ${affix.type} "${affix.written}"`);
     }
     measuredAffixes.delete(affix.written);
-    const measured = { ...affix, frequency: measuredAffixFrequencies[affix.written] };
-    return affix.written === "tion" ? nominalizations(measured) : [measured];
+    return { ...affix, frequency: measuredAffixFrequencies[affix.written] };
   });
+}
+
+function englishSuffixes(suffixes: Omit<EnglishSuffix, "frequency">[]): Affix[] {
+  return expandAffixes(
+    { spelling: SUFFIX_SPELLING, sounds: SUFFIX_SOUNDS, families: SUFFIX_FAMILIES },
+    withLexiconFrequencies(suffixes).flatMap((suffix) => suffix.written === "tion" ? nominalizations(suffix) : [suffix]),
+  );
 }
 
 const gReadsHardBefore = [..."abcdfghjklmnopqrstuvwxz"];
@@ -340,7 +417,7 @@ export const englishConfig: LanguageConfig = {
       fallbackBridgeOnsets: defaultFallbackBridgeOnsets(),
     },
     morphophonemicPolicy: { preserveClusterLegality: true },
-    prefixes: withLexiconAffixFrequencies([
+    prefixes: withLexiconFrequencies([
       { type: "prefix", written: "un", phonemes: ["ʌ", "n"], syllables: [{ onset: [], nucleus: ["ʌ"], coda: ["n"] }], syllableCount: 1, stressEffect: "secondary" },
       { type: "prefix", written: "re", phonemes: ["r", "ɪ"], syllables: [{ onset: ["r"], nucleus: ["ɪ"], coda: [] }], syllableCount: 1, stressEffect: "secondary" },
       { type: "prefix", written: "dis", phonemes: ["d", "ɪ", "s"], syllables: [{ onset: ["d"], nucleus: ["ɪ"], coda: ["s"] }], syllableCount: 1, stressEffect: "secondary" },
@@ -350,26 +427,21 @@ export const englishConfig: LanguageConfig = {
       { type: "prefix", written: "mis", phonemes: ["m", "ɪ", "s"], syllables: [{ onset: ["m"], nucleus: ["ɪ"], coda: ["s"] }], syllableCount: 1, stressEffect: "secondary" },
       { type: "prefix", written: "in", phonemes: ["ɪ", "n"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["n"] }], syllableCount: 1, stressEffect: "secondary", allomorphs: [{ phonologicalCondition: { position: "following", place: ["bilabial"] }, phonemes: ["ɪ", "m"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["m"] }], syllableCount: 1, written: "im" }] },
     ]),
-    suffixes: withLexiconAffixFrequencies([
-      { type: "suffix", written: "ing", phonemes: ["ɪ", "ŋ"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["ŋ"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_E_DOUBLE, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ING },
+    suffixes: englishSuffixes([
+      { type: "suffix", family: "native", written: "ing", phonemes: ["ɪ", "ŋ"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["ŋ"] }], syllableCount: 1, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ING },
       {
-        type: "suffix", written: "tion", phonemes: ["ʃ", "ə", "n"], syllables: [{ onset: ["ʃ"], nucleus: ["ə"], coda: ["n"] }], syllableCount: 1, stressEffect: "attract-preceding",
+        type: "suffix", family: "latin", written: "tion", phonemes: ["ʃ", "ə", "n"], syllables: [{ onset: ["ʃ"], nucleus: ["ə"], coda: ["n"] }], syllableCount: 1,
         hostGroup: "nominalization", hostCondition: [{ coda: { sounds: ["k", "p"] } }],
-        boundaryTransforms: [
-          DROP_FINAL_E,
-          { name: "k-before-tion", match: /(?:ck|ch|qu|kh|k)$/i, replace: "c", boundarySyllable: [{ coda: { sounds: ["k"] } }] },
-          { name: "pp-before-tion", match: /pp$/i, replace: "p" },
-        ],
+        spelling: ["drop-final-e", "k-before-tion", "pp-before-tion"],
       },
       {
-        type: "suffix", written: "sion", phonemes: ["ʃ", "ə", "n"], syllables: [{ onset: ["ʃ"], nucleus: ["ə"], coda: ["n"] }], syllableCount: 1, stressEffect: "attract-preceding",
+        type: "suffix", family: "latin", written: "sion", phonemes: ["ʃ", "ə", "n"], syllables: [{ onset: ["ʃ"], nucleus: ["ə"], coda: ["n"] }], syllableCount: 1,
         hostGroup: "nominalization", hostCondition: [{ coda: { sounds: ["n", "l"] } }],
-        boundaryTransforms: [DROP_FINAL_E, collapseDoubleBefore("s"), { name: "single-before-sion", match: /([nl])\1$/i, replace: "$1" }],
+        spelling: ["drop-final-e", "collapse-ss", "single-before-sion"],
       },
-      { type: "suffix", written: "ly", phonemes: ["l", "i:"], syllables: [{ onset: ["l"], nucleus: ["i:"], coda: [] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: btYJoin("ly") },
+      { type: "suffix", family: "native", written: "ly", phonemes: ["l", "i:"], syllables: [{ onset: ["l"], nucleus: ["i:"], coda: [] }], syllableCount: 1 },
       {
-        type: "suffix", written: "ed", phonemes: ["d"], syllables: [], syllableCount: 0, stressEffect: "none",
-        boundaryTransforms: BT_Y_E_DOUBLE,
+        type: "suffix", family: "native", written: "ed", phonemes: ["d"], syllables: [], syllableCount: 0,
         openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ED,
         allomorphs: [
           { phonologicalCondition: { position: "preceding", voiced: false }, phonemes: ["t"], syllables: [], syllableCount: 0 },
@@ -377,62 +449,42 @@ export const englishConfig: LanguageConfig = {
           { phonologicalCondition: { position: "preceding", manner: ["stop"], place: ["alveolar"] }, phonemes: ["ɪ", "d"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["d"] }], syllableCount: 1, written: "ed" },
         ],
       },
-      { type: "suffix", written: "ness", phonemes: ["n", "ə", "s"], syllables: [{ onset: ["n"], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: btYJoin("ness") },
-      { type: "suffix", written: "er", phonemes: ["ɚ"], syllables: [{ onset: [], nucleus: ["ɚ"], coda: [] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_Y_E_DOUBLE, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ER_EST },
-      { type: "suffix", written: "est", phonemes: ["ɪ", "s", "t"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["s", "t"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_Y_E_DOUBLE, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ER_EST },
-      { type: "suffix", written: "ment", phonemes: ["m", "ə", "n", "t"], syllables: [{ onset: ["m"], nucleus: ["ə"], coda: ["n", "t"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: btYJoin("ment") },
-      { type: "suffix", written: "able", phonemes: ["ə", "b", "ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: [] }, { onset: ["b"], nucleus: ["ə"], coda: ["l"] }], syllableCount: 2, stressEffect: "none", boundaryTransforms: BT_ABLE, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ABLE },
-      { type: "suffix", written: "ful", phonemes: ["f", "ə", "l"], syllables: [{ onset: ["f"], nucleus: ["ə"], coda: ["l"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: btYJoin("ful") },
-      { type: "suffix", written: "less", phonemes: ["l", "ə", "s"], syllables: [{ onset: ["l"], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: btYJoin("less") },
-      { type: "suffix", written: "ous", phonemes: ["ə", "s"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1, stressEffect: "attract-preceding", boundaryTransforms: BT_Y_E, hostCondition: LATINATE_VOWEL_HOST },
-      { type: "suffix", written: "ive", phonemes: ["ɪ", "v"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["v"] }], syllableCount: 1, stressEffect: "attract-preceding", boundaryTransforms: BT_E, hostCondition: LATINATE_VOWEL_HOST },
-      { type: "suffix", written: "al", phonemes: ["ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["l"] }], syllableCount: 1, stressEffect: "attract-preceding", boundaryTransforms: BT_Y_E, hostCondition: LATINATE_VOWEL_HOST },
+      { type: "suffix", family: "native", written: "ness", phonemes: ["n", "ə", "s"], syllables: [{ onset: ["n"], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1 },
+      { type: "suffix", family: "native", written: "er", phonemes: ["ɚ"], syllables: [{ onset: [], nucleus: ["ɚ"], coda: [] }], syllableCount: 1, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ER_EST },
+      { type: "suffix", family: "native", written: "est", phonemes: ["ɪ", "s", "t"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["s", "t"] }], syllableCount: 1, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ER_EST },
+      { type: "suffix", family: "native", written: "ment", phonemes: ["m", "ə", "n", "t"], syllables: [{ onset: ["m"], nucleus: ["ə"], coda: ["n", "t"] }], syllableCount: 1 },
+      { type: "suffix", family: "native", written: "able", phonemes: ["ə", "b", "ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: [] }, { onset: ["b"], nucleus: ["ə"], coda: ["l"] }], syllableCount: 2, withoutSpelling: ["unstressed-ic-to-ick", ...HARD_C_BEFORE_SOFT], openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ABLE },
+      { type: "suffix", family: "native", written: "ful", phonemes: ["f", "ə", "l"], syllables: [{ onset: ["f"], nucleus: ["ə"], coda: ["l"] }], syllableCount: 1 },
+      { type: "suffix", family: "native", written: "less", phonemes: ["l", "ə", "s"], syllables: [{ onset: ["l"], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1 },
+      { type: "suffix", family: "latin", written: "ous", phonemes: ["ə", "s"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1 },
+      { type: "suffix", family: "latin", written: "ive", phonemes: ["ɪ", "v"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["v"] }], syllableCount: 1 },
+      { type: "suffix", family: "latin", written: "al", phonemes: ["ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["l"] }], syllableCount: 1 },
       {
         type: "suffix",
+        family: "latin",
         written: "ity",
         phonemes: ["ɪ", "t", "i:"],
         syllables: [{ onset: [], nucleus: ["ɪ"], coda: [] }, { onset: ["t"], nucleus: ["i:"], coda: [] }],
         syllableCount: 2,
-        stressEffect: "attract-preceding",
-        boundaryTransforms: BT_E,
-        hostCondition: LATINATE_VOWEL_HOST,
-        morphophonemicRules: [
-          {
-            name: "ity-velar-softening",
-            priority: 10,
-            phonologicalCondition: { position: "preceding", voiced: false, manner: ["stop"], place: ["velar"] },
-            replaceSound: "s",
-            writtenMatch: /(c|k|ck)$/i,
-            writtenReplace: "s",
-          },
-          {
-            name: "ity-diphthong-flattening",
-            target: "nucleus",
-            priority: 20,
-            phonologicalCondition: { position: "preceding", sounds: ["aɪ"] },
-            replaceSound: "ɪ",
-            writtenMatch: /ine$/i,
-            writtenReplace: "in",
-          },
-        ],
+        sounds: ["soften-k", "shorten-igh"],
       },
       {
-        type: "suffix", written: "s", phonemes: ["z"], syllables: [], syllableCount: 0, stressEffect: "none",
-        boundaryTransforms: BT_S,
+        type: "suffix", family: "native", written: "s", phonemes: ["z"], syllables: [], syllableCount: 0,
+        spelling: ["y-to-i-es", "drop-e-after-consonant", "voiced-s-to-zz"],
         allomorphs: [
           { phonologicalCondition: { position: "preceding", voiced: false }, phonemes: ["s"], syllables: [], syllableCount: 0 },
           { phonologicalCondition: { position: "preceding", voiced: true }, phonemes: ["z"], syllables: [], syllableCount: 0 },
           { phonologicalCondition: { position: "preceding", manner: ["sibilant", "affricate"] }, phonemes: ["ɪ", "z"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["z"] }], syllableCount: 1, written: "es" },
         ],
       },
-      { type: "suffix", written: "ist", phonemes: ["ɪ", "s", "t"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["s", "t"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_SILENT_E, hostCondition: LATINATE_VOWEL_HOST },
-      { type: "suffix", written: "ize", phonemes: ["aɪ", "z"], syllables: [{ onset: [], nucleus: ["aɪ"], coda: ["z"] }], syllableCount: 1, stressEffect: "none", boundaryTransforms: BT_E, hostCondition: LATINATE_VOWEL_HOST },
-      { type: "suffix", written: "ism", phonemes: ["ɪ", "z", "ə", "m"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["z"] }, { onset: [], nucleus: ["ə"], coda: ["m"] }], syllableCount: 2, stressEffect: "none", boundaryTransforms: BT_SILENT_E, hostCondition: LATINATE_VOWEL_HOST },
-      { type: "suffix", written: "ary", phonemes: ["ɛ", "r", "i:"], syllables: [{ onset: [], nucleus: ["ɛ"], coda: ["r"], stress: "secondary" }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", boundaryTransforms: BT_Y_E, allomorphs: [REDUCED_RHOTIC_ARY_ORY], hostCondition: LATINATE_VOWEL_HOST },
-      { type: "suffix", written: "ory", phonemes: ["ɔ", "r", "i:"], syllables: [{ onset: [], nucleus: ["ɔ"], coda: ["r"], stress: "secondary" }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", boundaryTransforms: BT_Y_E, allomorphs: [REDUCED_RHOTIC_ARY_ORY], hostCondition: LATINATE_VOWEL_HOST },
-      { type: "suffix", written: "ery", phonemes: ["ɚ", "i:"], syllables: [{ onset: [], nucleus: ["ɚ"], coda: [] }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", boundaryTransforms: BT_Y_E, openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ER_EST, hostCondition: LATINATE_VOWEL_HOST },
-      { type: "suffix", written: "ian", phonemes: ["i:", "ə", "n"], syllables: [{ onset: [], nucleus: ["i:"], coda: [] }, { onset: [], nucleus: ["ə"], coda: ["n"] }], syllableCount: 2, stressEffect: "attract-preceding", boundaryTransforms: BT_SILENT_E, hostCondition: LATINATE_VOWEL_HOST },
-      { type: "suffix", written: "ial", phonemes: ["i:", "ə", "l"], syllables: [{ onset: [], nucleus: ["i:"], coda: [] }, { onset: [], nucleus: ["ə"], coda: ["l"] }], syllableCount: 2, stressEffect: "attract-preceding", boundaryTransforms: BT_SILENT_E, hostCondition: LATINATE_VOWEL_HOST },
+      { type: "suffix", family: "latin", written: "ist", phonemes: ["ɪ", "s", "t"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["s", "t"] }], syllableCount: 1, stressEffect: "none", spelling: DROP_E_AFTER_CONSONANT },
+      { type: "suffix", family: "latin", written: "ize", phonemes: ["aɪ", "z"], syllables: [{ onset: [], nucleus: ["aɪ"], coda: ["z"] }], syllableCount: 1, stressEffect: "none" },
+      { type: "suffix", family: "latin", written: "ism", phonemes: ["ɪ", "z", "ə", "m"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["z"] }, { onset: [], nucleus: ["ə"], coda: ["m"] }], syllableCount: 2, stressEffect: "none", spelling: DROP_E_AFTER_CONSONANT },
+      { type: "suffix", family: "latin", written: "ary", phonemes: ["ɛ", "r", "i:"], syllables: [{ onset: [], nucleus: ["ɛ"], coda: ["r"], stress: "secondary" }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", allomorphs: [REDUCED_RHOTIC_ARY_ORY] },
+      { type: "suffix", family: "latin", written: "ory", phonemes: ["ɔ", "r", "i:"], syllables: [{ onset: [], nucleus: ["ɔ"], coda: ["r"], stress: "secondary" }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", allomorphs: [REDUCED_RHOTIC_ARY_ORY] },
+      { type: "suffix", family: "latin", written: "ery", phonemes: ["ɚ", "i:"], syllables: [{ onset: [], nucleus: ["ɚ"], coda: [] }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ER_EST },
+      { type: "suffix", family: "latin", written: "ian", phonemes: ["i:", "ə", "n"], syllables: [{ onset: [], nucleus: ["i:"], coda: [] }, { onset: [], nucleus: ["ə"], coda: ["n"] }], syllableCount: 2, spelling: DROP_E_AFTER_CONSONANT },
+      { type: "suffix", family: "latin", written: "ial", phonemes: ["i:", "ə", "l"], syllables: [{ onset: [], nucleus: ["i:"], coda: [] }, { onset: [], nucleus: ["ə"], coda: ["l"] }], syllableCount: 2, spelling: DROP_E_AFTER_CONSONANT },
     ]),
     templateWeights: {
       ...lexiconTemplates,
