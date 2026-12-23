@@ -41,6 +41,7 @@ const REAL_WORDS: Record<string, Row[]> = {
     ["pumpkin", "ˈpʌmp.kɪn"], ["antler", "ˈænt.lɚ"], ["anxious", "ˈæŋk.ʃəs"], ["partner", "ˈpɑrt.nɚ"], ["sculpture", "ˈskʌlp.tʃɚ"],
     ["harpsichord", "ˈhɑrp.sə.kɔrd"], ["landlord", "ˈlænd.lɔrd"], ["translate", "ˈtræns.leɪt"],
   ],
+  "sounds that start only a later syllable": [["father", "ˈfɑ.ðɚ"], ["vision", "ˈvɪ.ʒən"]],
   "consonants that meet between syllables": [
     ["finger", "ˈfɪŋ.gɚ"], ["anchor", "ˈæŋ.kɚ"], ["doctor", "ˈdɑk.tɚ"], ["chapter", "ˈtʃæp.tɚ"], ["napkin", "ˈnæp.kɪn"],
     ["after", "ˈæf.tɚ"], ["number", "ˈnʌm.bɚ"], ["temper", "ˈtɛm.pɚ"], ["comfort", "ˈkʌm.fɚt"], ["anvil", "ˈæn.vəl"],

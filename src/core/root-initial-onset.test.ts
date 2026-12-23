@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, createSeededRng, englishConfig, generateWord } from "../index.js";
 import type { GenerationWeights, RootVowelPairs } from "../config/language.js";
-import type { Phoneme } from "../types.js";
-import { findExample } from "../test-support/find-example.js";
 import reference from "../../evaluation/corpus/stage-references.json";
 import { lengthTotalVariationPct } from "./stage-quality.js";
 
@@ -74,35 +72,5 @@ describe("root-initial onset lengths", () => {
       expect(lengthTotalVariationPct(counts[size], reference.roots.initialOnsetLengths[size]), `root syllables: ${size}`)
         .toBeLessThan(3.5);
     }
-  });
-});
-
-describe("English /ð/ at the start of a word (#511)", () => {
-  const { onset, nucleus, coda } = englishConfig.phonemeMaps;
-
-  it("holds for the default engine at its word edge", () => {
-    // /ð/ is too rare on the fitted engine to witness, so /s/ stands in for it.
-    const s = englishConfig.phonemes.find(p => p.sound === "s")!;
-    const silent = { ...s, startWord: 0 };
-    const swap = (p: Phoneme) => (p === s ? silent : p);
-    const swapMap = (map: Map<string, Phoneme[]>) => new Map([...map].map(([sound, phones]) => [sound, phones.map(swap)]));
-    const noInitialS = createGenerator({
-      ...englishConfig,
-      phonemes: englishConfig.phonemes.map(swap),
-      phonemeMaps: { onset: swapMap(onset), nucleus: swapMap(nucleus), coda: swapMap(coda) },
-    });
-    const openings = (generator: typeof noInitialS) => Array.from({ length: 200 }, (_, seed) =>
-      generator.generateWord({ seed, morphology: false }).syllables[0].onset[0]?.sound);
-
-    expect(openings(createGenerator(englishConfig))).toContain("s");
-    expect(openings(noInitialS)).not.toContain("s");
-  });
-
-  it("still occurs inside default English words", () => {
-    const { word } = findExample(
-      candidate => candidate.syllables.slice(1).some(s => s.onset[0]?.sound === "ð"),
-      { property: "a /ð/ onset after the first syllable", limit: 2_000 },
-    );
-    expect(word.pronunciation).toContain("ð");
   });
 });
