@@ -27,7 +27,7 @@ const SUFFIX_FAMILIES = {
 
 { family: "native", written: "ing", /* sounds, syllables */ }
 { family: "latin",  written: "ize", stressEffect: "none", /* ... */ }
-{ family: "latin",  written: "ity", sounds: ["soften-k", "shorten-igh"], /* ... */ }
+{ family: "latin",  written: "ity", sounds: ["soften-k", "shorten-igh", /* ... */], /* ... */ }
 ```
 
 - **Spelling rules** apply in the order they are written. A rule can say which
@@ -86,7 +86,9 @@ Each is its own pull request.
    Roots in a weak "-le" take "-ul-" (*fable*, *fabulous*).
 3. **Share "k" to "s"** with -ize, -ism and -ist, and spell it with "c". Done.
    Changes 59 words per 200,000: 40 in -ity and 19 in the others.
-4. **-ity shortens "ee", "ay" and "oh"** as well as "igh", about 110 words.
+4. **-ity shortens "ee", "ay" and "oh"** as well as "igh", and writes them with one
+   letter (*vain*, *vanity*). Done. Changes 129 words per 200,000. The rule also
+   covers a long vowel that stress repair puts there.
 5. **Decide -ary, -ory and -ive** (#631), with a blind read for -ive.
 
 ## Other varieties

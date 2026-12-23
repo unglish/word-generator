@@ -31,6 +31,7 @@ import { chooseRootAttempt } from "./root-attempt-search.js";
 import { assertRootRimeCompatibility } from "./rime-compatibility.js";
 import {
   planMorphology,
+  changeRepairedVowel,
   prepareMorphology,
   resolvePlanForRoot,
   writeMorphology,
@@ -195,16 +196,18 @@ function realizeSurface(rt: GeneratorRuntime, context: WordGenerationContext): v
     realizePronunciation(context, rt.resolvedPronunciation));
 }
 
+/** Copy repaired vowels to the lexical root. Returns whether its last syllable had one. */
 function carryRootStressRepairs(
   lexicalRoot: Syllable[],
   assembled: Syllable[],
   nucleiBeforeRepair: Phoneme[][],
   rootSyllableStart: number,
-): void {
+): boolean {
+  let repaired = false;
   for (let rootIndex = 0; rootIndex < lexicalRoot.length; rootIndex++) {
     const finalIndex = rootSyllableStart + rootIndex;
     const finalSyllable = assembled[finalIndex];
-    let repaired = false;
+    repaired = false;
     for (let index = 0; index < finalSyllable.nucleus.length; index++) {
       if (finalSyllable.nucleus[index] === nucleiBeforeRepair[finalIndex][index]) continue;
       lexicalRoot[rootIndex].nucleus[index] = clonePhoneme(finalSyllable.nucleus[index]);
@@ -212,6 +215,7 @@ function carryRootStressRepairs(
     }
     if (repaired) lexicalRoot[rootIndex].stress = finalSyllable.stress;
   }
+  return repaired;
 }
 
 interface AffixedRoot {
@@ -279,7 +283,9 @@ function resolveAffixedRoot(
     traceStage(traceCollector, "repairFinalStressedNuclei", context.word, () => {
       repairStressedNuclei(context, rt.nucleusRepair, { syllables: lexicalRoot, start: rootSyllableStart });
       clearBannedSecondaryStress(context, rt.resolvedStress.nucleus);
-      carryRootStressRepairs(lexicalRoot, context.word.syllables, nucleiBeforeRepair, rootSyllableStart);
+      if (carryRootStressRepairs(lexicalRoot, context.word.syllables, nucleiBeforeRepair, rootSyllableStart)) {
+        changeRepairedVowel(rt, context, prepared, lexicalRoot.length);
+      }
     });
     return { root: lexicalRoot, morphology: prepared };
   });
