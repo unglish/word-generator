@@ -102,6 +102,22 @@ describe("factorized pair-chain writer parity", () => {
     }
   });
 
+  it("matches on roots that start with /z/ behind a prefix (#487)", () => {
+    const root: Syllable[] = [{ onset: [phone("z")], nucleus: [phone("ɛ")], coda: [phone("n")], stress: "ˈ" }];
+    const starts = { bare: new Set<string>(), prefixed: new Set<string>() };
+    for (let seed = 0; seed < 1_000; seed++) {
+      for (const prefixed of [false, true]) {
+        const written = [fastWriter, refWriter].map(writer => writeRoot(writer, {
+          syllables: root, rand: createSeededRng(seed), acceptsLength: () => true, affixed: prefixed, prefixed,
+        }).written.clean);
+        expect(written[0], `seed ${seed}`).toBe(written[1]);
+        starts[prefixed ? "prefixed" : "bare"].add(written[0][0]);
+      }
+    }
+    expect([...starts.bare].sort()).toEqual(["x", "z"]);
+    expect([...starts.prefixed]).toEqual(["z"]);
+  });
+
   it("matches traced grapheme selection weights, rolls, and choices across 500 roots", { timeout: 30_000 }, () => {
     for (let i = 0; i < 500; i++) {
       const syllables = generator.generateWord({ seed: 70_000 + i, morphology: false }).lexical!.root;

@@ -448,6 +448,7 @@ describe("pair trigram writer (#604 W4)", () => {
       { letters: "gg", sound: "dʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
       { letters: "g", sound: "dʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
       { letters: "g", sound: "ʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
+      { letters: "x", sound: "z", before: [..."abcdfghijklmnopqrstuvwxz"] },
       { letters: "qu", sound: "w", before: ["u"] },
       { letters: "u", sound: "w", before: ["u"] },
     ]);
@@ -605,6 +606,16 @@ describe("pair trigram writer (#604 W4)", () => {
     const quick = searchSeeds({ property: "u for /w/ before another vowel letter", limit: 2_000 }, (seed) =>
       groupSites(generator.generateWord({ seed, trace: true })).find(({ letters, sound }) => letters === "u" && sound === "w"));
     expect(quick.next).not.toBe("u");
+  });
+
+  it("starts a root with x for /z/ only before e or y, and never after a prefix (#487)", () => {
+    const starts = (sounds: string[], prefixed: boolean) => new Set(Array.from({ length: 1_000 }, (_, seed) =>
+      writeRoot(writer, { syllables: root(...sounds), rand: createSeededRng(seed), affixed: prefixed, prefixed }).written.clean.slice(0, 2)));
+    const starting = (forms: Set<string>) => [...forms].filter((form) => form.startsWith("x"));
+    expect(starting(starts(["z", "ʌ", "m", "p"], false))).toEqual([]);
+    // xenon and xerox start this way, but overxerox would read as "oh-ver-KSEER-oks".
+    expect(starting(starts(["z", "ɛ", "n"], false))).toEqual(["xe"]);
+    expect(starting(starts(["z", "ɛ", "n"], true))).toEqual([]);
   });
 
   it("writes no ch for /k/ before e, i, y or at the root end, while keeping it in allowed contexts (#536)", () => {

@@ -173,16 +173,16 @@ function spellLexicalRoot(
   rt: GeneratorRuntime,
   context: AttemptContext,
   root: Syllable[],
-  following?: string,
-  affixed?: boolean,
+  morphology?: PreparedMorphology,
 ): BaseSpelling {
   assertRootRimeCompatibility(root, rt.nucleusRepair.rimes);
   const input: WriterInput = {
     syllables: root,
     rand: context.rand,
     trace: context.trace,
-    following,
-    affixed,
+    following: morphology?.suffixWritten,
+    affixed: morphology !== undefined,
+    prefixed: !!morphology?.prefixWritten,
     acceptsLength: () => countPhonemes(root) === context.targetPhonemeCount,
   };
   const { written, spelling } = traceStage(context.trace, "generateWrittenForm", input, () => writeRoot(rt.writer, input));
@@ -295,14 +295,8 @@ function spellBareWord(rt: GeneratorRuntime, context: AttemptContext): SpelledRo
 
 function spellAttempt(rt: GeneratorRuntime, context: AttemptContext, affixed: AffixedRoot | undefined): SpelledRoot {
   if (!affixed) return spellBareWord(rt, context);
-  const { morphology } = affixed;
-  const baseSpelling = inStage(context, "spell", () => spellLexicalRoot(
-    rt,
-    context,
-    affixed.root,
-    morphology.suffixWritten,
-    true,
-  ));
+  const { root, morphology } = affixed;
+  const baseSpelling = inStage(context, "spell", () => spellLexicalRoot(rt, context, root, morphology));
   return { ...affixed, baseSpelling };
 }
 

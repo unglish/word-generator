@@ -16,6 +16,8 @@ export interface WriterInput {
   readonly trace?: TraceCollector;
   readonly following?: string;
   readonly affixed?: boolean;
+  /** A prefix stands before the root, so the root does not start the word. */
+  readonly prefixed?: boolean;
   readonly acceptsLength?: (letters: number) => boolean;
 }
 

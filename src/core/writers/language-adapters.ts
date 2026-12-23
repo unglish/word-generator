@@ -81,6 +81,7 @@ export function fittedPairTrigramConfigFromLanguage(config: LanguageConfig): Fit
   const table = loadFittedPairBigramTable();
   return {
     table,
+    wordStartOnly: [{ letters: "x", sound: "z" }],
     fallback: fallbackForUnseenSounds(config, table),
     trigrams: loadFittedPairTrigramTable(table),
     misread: [...misreadPairs(config, table), ...unseenRuns(table)],

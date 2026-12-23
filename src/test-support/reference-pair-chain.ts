@@ -139,7 +139,8 @@ function joinSites(
  * chain DP. Never registered in `builtin.ts` and excluded from `dist/`.
  */
 export function createReferencePairChainWriter(id: string, config: FittedPairChainConfig): Writer {
-  const { table, trigrams, fallback, misread = [], joins, initialSpellings } = config;
+  const { table, trigrams, fallback, misread = [], wordStartOnly = [], joins, initialSpellings } = config;
+  const startsWordOnly = new Set(wordStartOnly.map(({ letters: group, sound }) => table.pairs.indexOf(`${group} ${sound}`)));
   const initial = initialSpellings && initialSpellingPolicy(table, trigrams, initialSpellings);
   const letters: string[] = [];
   const widths: number[] = [];
@@ -330,7 +331,7 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
 
   return {
     id,
-    write: ({ syllables, rand, trace, acceptsLength, affixed, following }) => {
+    write: ({ syllables, rand, trace, acceptsLength, affixed, prefixed, following }) => {
       limitChancePool();
       const spelling = startFittedSpelling(syllables, trace);
       const { phones } = spelling;
@@ -532,7 +533,8 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
           const start = chancesOf(contexts[stateContext[state]], optionsAt[i], optionPair, first, count);
           const chances = chancePool;
           for (let k = 0; k < count; k++) {
-            const reads = !misreads(slotPair[slot], optionPair[first + k]);
+            const reads = !misreads(slotPair[slot], optionPair[first + k])
+              && !(i === 0 && prefixed && startsWordOnly.has(optionPair[first + k]));
             weights[k] = reads ? chanceAbove(state, optionPair[first + k], chances[start + k]) * finish[nextState(i, first + k, slot)] : 0;
             total += weights[k];
             if (k >= ones) joined += weights[k];

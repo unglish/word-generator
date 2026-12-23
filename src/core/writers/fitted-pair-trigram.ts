@@ -21,6 +21,7 @@ export interface FittedPairTrigramConfig {
   readonly joins?: JoinOdds;
   readonly initialSpellings?: readonly InitialSpelling[];
   readonly oneLetterWords?: FittedPairChainConfig["oneLetterWords"];
+  readonly wordStartOnly?: FittedPairChainConfig["wordStartOnly"];
 }
 
 export function createFittedPairTrigramWriter(config: FittedPairTrigramConfig): Writer {
