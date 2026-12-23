@@ -1607,14 +1607,14 @@ describe("affix syllable stress and allomorph conditions", () => {
     });
     expect(earlierRule).toContainEqual(["s", "b"]);
 
-    const bareWord = createGenerator(englishConfig).generateWord({ seed: 2499, morphology: false });
+    const bareWord = createGenerator(englishConfig).generateWord({ seed: 390, morphology: false });
     const hasSB = (w: typeof bareWord) =>
       w.syllables.some((s, i) => i + 1 < w.syllables.length && s.coda.at(-1)?.sound === "s" && w.syllables[i + 1].onset[0]?.sound === "b");
     expect(hasSB(bareWord)).toBe(true);
     const blocked = createGenerator({
       ...englishConfig,
       clusterConstraint: { ...englishConfig.clusterConstraint!, banned: [["s", "b"]] },
-    }).generateWord({ seed: 2499, morphology: false });
+    }).generateWord({ seed: 390, morphology: false });
     expect(hasSB(blocked)).toBe(false);
   });
 });

@@ -20,7 +20,7 @@ console.table(scoreInflections(observations));
 // Calibrate on a separate continuous stream. The unscaled generator records
 // the actual pre-attachment estimate on the winning attempt, even on a keep.
 const model = fitInflections(observations);
-const generator = createGenerator({ ...englishConfig, morphology: { ...englishConfig.morphology!, fittedInflections: model } });
+const generator = createGenerator({ ...englishConfig, morphology: { ...englishConfig.morphology!, fittedSuffixes: undefined, fittedInflections: model } });
 const calibration = { seed: 658, draws: 20000 };
 const rand = createSeededRng(calibration.seed);
 // Use the actual allomorphs to evaluate the cost of switching from -s.

@@ -90,17 +90,20 @@ export function validateInflections(model: FittedInflections, suffixes: readonly
   }
 }
 
-/** "rime U i:" becomes "rime 2 U i:" (carry) or "rime 3+ U i:" (family). The fitter does not count these keys. */
-function rimeByLength(rime: string, length: number): string {
-  return rime.replace("rime", `rime ${length === 2 ? "2" : "3+"}`);
+/**
+ * After "rime U i:" add "rime 2 U i:" (carry) or "rime 3+ U i:" (family), and
+ * the same for the whole syllable. The inflection fitter does not count these keys.
+ */
+export function withLengthKeys(contexts: readonly string[], length: number): string[] {
+  if (length === 1) return [...contexts];
+  return contexts.flatMap(key => /^(rime|syllable) /.test(key) ? [key, key.replace(" ", length === 2 ? " 2 " : " 3+ ")] : [key]);
 }
 
 export function rootInflectionContexts(root: readonly Syllable[], separateStress: boolean): string[] {
   const last = root.at(-1)!;
   const sounds = (phones: Syllable["onset"]) => phones.map(phone => phone.sound);
-  const contexts = inflectionContexts(root.length, last.stress, sounds(last.onset), sounds(last.nucleus), sounds(last.coda), separateStress);
-  if (root.length > 1) contexts.splice(4, 0, rimeByLength(contexts[3], root.length));
-  return contexts;
+  return withLengthKeys(inflectionContexts(root.length, last.stress, sounds(last.onset), sounds(last.nucleus), sounds(last.coda), separateStress),
+    root.length);
 }
 
 /** A zero multiplier overrides smoothing. Otherwise use the most specific calibration. */

@@ -560,6 +560,19 @@ The /s/ gap widens because -s after /k/ and /t/ is /s/. The gate runs only seed 
 
 The new limits are the `k = 3` values. Other limits are unchanged; all extrema of these runs are inside them.
 
+### Suffixes chosen by root (#658, 2026-12-22)
+
+`fullCmu.maxFinishedSyllableTV` 1.32 → 0.87 and `fullCmu.maxFinishedMeanSyllableGap` 0.0255 → 0.0145. English now chooses among all suffixes by the root's length, stress and ending, and root lengths are solved again for that choice. This undoes most of the loosening recorded above. Thirty 200,000-word streams (`npm run calibrate:phonemes -- --stage fullCmu --count 30`):
+
+| Metric, `fullCmu` | Mean (max) | SD | Old limit | New limit |
+|---|---:|---:|---:|---:|
+| Finished syllable TV (pp) | 0.34 (0.55) | 0.10665 | 1.32 | 0.87 |
+| Finished mean syllable gap | 0.003 (0.007) | 0.00235 | 0.0255 | 0.0145 |
+| Worst absolute gap (pp) | 1.34 (1.37), /s/ or /t/ | 0.01890 | 1.471 | unchanged |
+| Total variation (pp) | 7.44 (7.51) | 0.03259 | 8.12 | unchanged |
+
+The new limits are the `k = 3` values. The `roots` stage was measured the same way. Its total variation is 3.08 (max 3.15) against a limit of 3.41. All its extrema are inside their limits, so none changes.
+
 ### Legacy threshold changes before the stage split
 
 2026-11-13: minRepresentation and maxAbsoluteGapPct loosened after forbidOpenCheckedFinal removed open-final /ɪ ɛ æ ʌ ʊ/ (issue #398); /ɪ/ under-rep and abs gap moved while TV/over-rep stayed within prior limits (5-seed recalibration).

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, createSeededRng, englishConfig, generateWord, type WordTrace } from "../../src/index.js";
+import { createGenerator, createSeededRng, englishConfig, type WordTrace } from "../../src/index.js";
+import { generateWord, inflectionMorphology as morphology } from "./rare-endings.js";
 import { targetProbability } from "../../src/core/morphology/inflections.js";
 import { findExample } from "../../src/test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../../src/test-support/expect-same-draws.js";
 import fittedInflections from "../corpus/english-inflections-v1.json" with { type: "json" };
 
-const morphology = englishConfig.morphology!;
 const unconditioned = createGenerator({ ...englishConfig, morphology: { ...morphology, fittedInflections: undefined } });
 const prototype = createGenerator({ ...englishConfig, morphology: { ...morphology, fittedInflections } });
 
@@ -47,7 +47,7 @@ describe("English fitted inflections (#658)", () => {
     expect((decision.prior - rimeOnly) / decision.prior).toBeLessThan(decision.roll);
     expect(decision.switchProbability).toBeGreaterThan(decision.roll);
 
-    const exception = prototype.generateWord({ seed: 4429, trace: true });
+    const exception = prototype.generateWord({ seed: 2614, trace: true });
     expect(exception.trace!.morphology!.inflection).toMatchObject({
       planned: "ed", selected: "ed", calibration: { context: "syllable U ʃ ə n" },
     });
@@ -197,17 +197,17 @@ describe("English fitted inflections (#658)", () => {
     expect(word).toEqual(control);
   });
 
-  it("keeps the root of consentinging and changes the attached form on draw 2490", () => {
+  it("keeps the root of petinging and changes the attached form on draw 6683", () => {
     const before = createSeededRng(69212153);
     const after = createSeededRng(69212153);
-    for (let i = 0; i < 2490; i++) {
+    for (let i = 0; i < 6683; i++) {
       unconditioned.generateWord({ rand: before });
       generateWord({ rand: after });
     }
     const control = unconditioned.generateWord({ rand: before, trace: true });
     const word = generateWord({ rand: after, trace: true });
-    expect(control.written.clean).toBe("consentinging");
-    expect(word.written.clean).toBe("consentings");
+    expect(control.written.clean).toBe("petinging");
+    expect(word.written.clean).toBe("petings");
     expect(word.lexical!.root).toEqual(control.lexical!.root);
     expect(word.trace!.morphology!.inflection).toMatchObject({
       planned: "ing", selected: "s", contexts: expect.arrayContaining(["rime U ɪ ŋ"]),

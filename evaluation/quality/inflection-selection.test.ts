@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig, generateWord, type FittedInflections } from "../../src/index.js";
+import { createGenerator, englishConfig, type FittedInflections } from "../../src/index.js";
+import { generateWord, inflectionGenerator, inflectionMorphology as morphology } from "./rare-endings.js";
 import { chooseInflection, rootInflectionContexts, targetProbability } from "../../src/core/morphology/inflections.js";
 import { findExample } from "../../src/test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../../src/test-support/expect-same-draws.js";
@@ -8,7 +9,6 @@ const fittedInflections: FittedInflections = {
   targets: ["ed", "ing"], alternative: "s", separateStress: true,
   counts: { "final U v": [1, 128], "final U d": [1, 32] }, oddsByFinal: {},
 };
-const morphology = englishConfig.morphology!;
 const unconditioned = createGenerator({ ...englishConfig, morphology: { ...morphology, fittedInflections: undefined } });
 const prototype = createGenerator({ ...englishConfig, morphology: { ...morphology, fittedInflections } });
 
@@ -100,7 +100,7 @@ describe("fitted inflections (#658)", () => {
 
   it("skips the English fit if a derived suffix pool omits or disables a competitor", () => {
     const { word } = findExample(candidate => candidate.trace!.morphology!.inflection?.planned === "ing",
-      { property: "a planned -ing participating in the English fit", limit: 5000 });
+      { generator: inflectionGenerator, property: "a planned -ing participating in the English fit", limit: 5000 });
     const root = word.lexical!.root;
     const model = morphology.fittedInflections!;
     const planned = morphology.suffixes.find(suffix => suffix.written === "ing")!;
@@ -130,15 +130,16 @@ describe("fitted inflections (#658)", () => {
       morphology: { ...morphology, fittedInflections: { ...model, oddsBySyllable } } })).not.toThrow();
   });
 
-  it("offers a rime key for two-syllable roots and one for longer roots", () => {
-    const byLength = (syllableCount: number) => rootInflectionContexts(
+  it("offers rime and syllable keys for two-syllable roots and for longer roots", () => {
+    const byLength = (syllableCount: number, unit: string) => rootInflectionContexts(
       generateWord({ seed: 2, morphology: false, syllableCount }).lexical!.root, false,
-    ).filter(key => key.startsWith("rime "));
-    const [plain] = byLength(1);
-    expect(byLength(1)).toEqual([plain]);
-    for (const [length, mark] of [[2, "2"], [3, "3+"], [4, "3+"]] as const) {
-      const [rime, lengthRime] = byLength(length);
-      expect(lengthRime).toBe(rime.replace("rime ", `rime ${mark} `));
+    ).filter(key => key.startsWith(`${unit} `));
+    for (const unit of ["rime", "syllable"]) {
+      expect(byLength(1, unit)).toHaveLength(1);
+      for (const [length, mark] of [[2, "2"], [3, "3+"], [4, "3+"]] as const) {
+        const [pooled, split] = byLength(length, unit);
+        expect(split).toBe(pooled.replace(`${unit} `, `${unit} ${mark} `));
+      }
     }
   });
 
@@ -153,7 +154,7 @@ describe("fitted inflections (#658)", () => {
     const { word } = findExample(candidate => {
       const choice = candidate.trace!.morphology!.inflection;
       return choice?.planned === "ing" && choice.contexts.includes("rime U ɪ ŋ");
-    }, { property: "a planned -ing after unstressed /ɪŋ/", limit: 5000 });
+    }, { generator: inflectionGenerator, property: "a planned -ing after unstressed /ɪŋ/", limit: 5000 });
     const root = word.lexical!.root;
     const model = morphology.fittedInflections!;
     for (const name of ["ing", "ed", "s"]) {

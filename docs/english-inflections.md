@@ -7,58 +7,26 @@ estimates the split between -ed and -ing from dictionary forms with the
 same final sound and stress. A root's sounds alone cannot tell us its part
 of speech.
 
-## Default English
-
-Some unstressed endings rarely or never take -ed or -ing in the dictionary.
-When a multisyllabic root has one of them, default English moves a planned
--ed or -ing to -s often enough to match the dictionary's share.
-
-| Root ends like | -ed and -ing | -s | Chance of -ed or -ing among the three |
-| --- | ---: | ---: | ---: |
-| *ceiling* | 0 | 34 | 0 |
-| *native* | 0 | 34 | 0 |
-| *artist* | 0 | 69 | 0 |
-| *pyramid*, *orchid* | 0 | 21 | 0 |
-| *music* | 1 | 131 | 0.8% |
-| *student* | 12 | 174 | 6.5% |
-| *album* | 9 | 82 | 9.9% |
-| *station* | 50 | 467 | 9.7% |
-| *family*, three or more syllables | 17 | 297 | 5.4% |
-| *carry*, two syllables | 77 | 173 | 30.8% |
-| *camera* | 2 | 116 | 1.7% |
-
-The rule reads only the sounds and stress of the root's last syllable. It has
-no part of speech: *blossom* and *album* share a row, which is why that row
-keeps some -ed and -ing. Roots in -y have two rows, because short ones are
-often verbs (*carry*, *study*) and long ones rarely are. The generator checks the root before attachment, so
-*sing* and *bring* can still form *singing* and *bringing*. Stressed final
-syllables like *resist* are also unaffected. Other suffixes keep their usual
-weights and host checks. For example, seed 17861 gives *cabulations* in
-place of *cabulationing*.
-
-The [English config](../src/config/english.ts) copies these counts from the
-experimental table below, where -y is a single row. It sets the odds multiplier to zero where the
-dictionary has no -ed or -ing, and otherwise cancels the smoothing so the
-dictionary's share is used as it stands. The experimental table still
-[allows exceptions](#when-only-one-suffix-occurs) when fitting sparse counts.
+Default English no longer uses this. It chooses among all suffixes, with the
+[fitted suffix table](fitted-suffixes.md). This experiment remains available as
+an option.
 
 ## Try a pair
 
 Run this from the repository root. The experiment's table lives under
 `evaluation/corpus`, outside the installed package. Passing the full table
-replaces the default fit and enables the experiment for other endings.
+needs `fittedSuffixes: undefined`, because a config can use only one suffix choice.
 
 ```sh
 node --import tsx --input-type=module <<'JS'
-import { createGenerator, englishConfig, generateWord } from "./src/index.ts"
+import { createGenerator, englishConfig } from "./src/index.ts"
 import fittedInflections from "./evaluation/corpus/english-inflections-v1.json" with { type: "json" }
 
-const candidate = createGenerator({
-  ...englishConfig,
-  morphology: { ...englishConfig.morphology, fittedInflections }
-})
+const morphology = { ...englishConfig.morphology, fittedSuffixes: undefined }
+const plain = createGenerator({ ...englishConfig, morphology })
+const candidate = createGenerator({ ...englishConfig, morphology: { ...morphology, fittedInflections } })
 const options = { seed: 55, trace: true }
-const before = generateWord(options)
+const before = plain.generateWord(options)
 const after = candidate.generateWord(options)
 console.log(before.written.clean, after.written.clean)
 console.log(after.trace.morphology.inflection)

@@ -1,13 +1,10 @@
 # Fitted inflections
 
-Set `morphology.fittedInflections` to choose among compatible suffixes
-using the last syllable of the lexical root. The setting is optional.
-Default English uses twelve rows to redirect -ed and -ing to -s after
-[endings that rarely take them](english-inflections.md#default-english),
-such as *music* and *station*.
-Set `fittedInflections: undefined` when copying `englishConfig.morphology`
-to keep the original suffix plan after host checks. A custom table replaces
-the English table.
+Set `morphology.fittedInflections` to choose among a few compatible suffixes
+using the last syllable of the lexical root. The setting is optional and default
+English does not use it. English chooses among all its suffixes with
+[`fittedSuffixes`](fitted-suffixes.md) instead, so set that to `undefined`
+when you copy `englishConfig.morphology`.
 
 ## Try a custom table
 
@@ -17,12 +14,13 @@ the target group and the alternative, in that order. The example gives
 -ed and -ing together one observation and -s 128 observations.
 
 ```ts
-import { createGenerator, englishConfig, generateWord } from "@unglish/word-generator";
+import { createGenerator, englishConfig } from "@unglish/word-generator";
 
 const candidate = createGenerator({
   ...englishConfig,
   morphology: {
     ...englishConfig.morphology!,
+    fittedSuffixes: undefined,
     fittedInflections: {
       targets: ["ed", "ing"],
       alternative: "s",
@@ -34,7 +32,7 @@ const candidate = createGenerator({
 });
 const options = { seed: 312, trace: true };
 const word = candidate.generateWord(options);
-console.log(generateWord(options).written.clean, word.written.clean); // lumbled lumbles
+console.log(word.written.clean); // lumbles, where the unfitted plan gives lumbled
 console.log(word.trace?.morphology?.inflection);
 ```
 
@@ -46,9 +44,9 @@ a probability strictly between zero and one.
 
 Use the same keys for counts and calibration. For a two-syllable root
 ending in primary-stressed /t eɪ t/, the context keys in order are
-`length 2`, `stress 2 P`, `final P t`, `rime P eɪ t`, `rime 2 P eɪ t` and
-`syllable P t eɪ t`. The second rime key separates two-syllable roots (`2`)
-from longer ones (`3+`). Monosyllables do not have it.
+`length 2`, `stress 2 P`, `final P t`, `rime P eɪ t`, `rime 2 P eɪ t`,
+`syllable P t eɪ t` and `syllable 2 P t eɪ t`. The `2` keys separate two-syllable
+roots from longer ones (`3+`). Monosyllables do not have them.
 Use the sounds from the configured phonemes. Missing rows leave the
 previous estimate unchanged.
 
@@ -73,7 +71,7 @@ for the alternative. A zero observation count alone still allows exceptions.
    redrawn by a host check keeps that outcome. The fitted choice applies
    only when the original suffix and all its competitors fit. All members
    must be distinct, positive-weight, stress-neutral suffixes. With
-   `skipIfIncomplete: true`, as in English, removing a competitor or
+   `skipIfIncomplete: true`, removing a competitor or
    setting its weight to zero disables the choice for that group.
    By default a missing or zero-weight competitor is a configuration error.
 3. Start with the target group's share of the competing weight. Update it

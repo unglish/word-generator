@@ -91,12 +91,11 @@ where you can replay those experiments.
 By default generation includes morphology when the active config enables it.
 Pass `{ morphology: false }` for bare root forms.
 
-Default English changes most planned `-ed` and `-ing` endings to `-s` when the
-root ends like *ceiling*, *music*, *native*, *artist*, *pyramid*, *student*,
-*album*, *station* or *camera*, and many after roots in -y. Monosyllables like
-*sing* and stressed endings like *resist* are unaffected. You can replace or disable the
-[inflection table](./docs/fitted-inflections.md) in the morphology config.
-The [broader English experiment](./docs/english-inflections.md) is opt-in.
+Default English chooses each suffix by the length, stress and ending of the
+root, from dictionary counts. A root like *activate* often takes `-ed` or `-ing`,
+and one like *ceiling*, *native* or *artist* never does. You can replace or
+disable the [suffix table](./docs/fitted-suffixes.md) in the morphology config.
+The older [-ed, -ing and -s choice](./docs/fitted-inflections.md) is opt-in.
 
 `syllableCount` requests an exact **root** count from 1–7. Affixes add to that count: a one-syllable root plus `-ing` has two syllables;
 `un-` plus a one-syllable root plus `-ness` has three. There is no final-word
