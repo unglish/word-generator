@@ -114,7 +114,7 @@ export interface BoundaryTransformApplication {
   fired: string[];
 }
 
-export function syllableStressLevel(syllable: Syllable): SyllableStressLevel {
+function syllableStressLevel(syllable: Syllable): SyllableStressLevel {
   if (syllable.stress === "ˈ") return "primary";
   if (syllable.stress === "ˌ") return "secondary";
   return "unstressed";

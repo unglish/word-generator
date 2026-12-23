@@ -118,6 +118,32 @@ Boundary-drop tuning now lives under:
 `generationWeights.probability.boundaryDrop` is removed and should not be used
 in new or updated configs.
 
+## Testing Rules
+
+A rule table in the config, such as the suffix rules, is the specification. A
+test that repeats its letters or percentages only says that a line changed.
+Test the two things the table can't show.
+
+- **Whether the rules give the right words.** Write a table of examples, with
+  one row for what goes in and what should come out. Each row in
+  `src/core/morphology/suffix-words.test.ts` is a root, how it sounds, a suffix
+  and the whole word. Use real words. Invent one only for a case that no real
+  word shows. Include words that a rule must leave alone, and words where two
+  rules meet. When a rule gets a real word wrong, fix the rule. Don't put the
+  wrong spelling in the table.
+- **Whether the code applies any rule correctly.** Use small made-up rules, as most
+  of `src/core/morphology/attach.test.ts` does, so the test holds for every language.
+
+When you add a rule, add its rows, then remove the rule and check that a row
+fails. Another language or variety gets its own table. `suffixJoiner(config)`
+in `src/test-support/suffix-joiner.ts` takes its rules and sounds from the
+config.
+
+Before you replace old tests with a table, break the rules and the code in many
+small ways in a scratch copy, and record which tests notice each one. Add rows
+for what only the old tests catch, and keep an old test when no row can catch
+it. Put the counts in the pull request.
+
 ## Writing Tests Against Generated Words
 
 Each generation stage draws from its own stream
@@ -145,16 +171,6 @@ index to a particular word.
   words alone do not show it: a draw added at the end of a stage's stream
   changes no word. Counting the caller's draws shows nothing either, since
   every word takes exactly two.
-- **Named rules are tested by switching them off.**
-  `src/core/switch-off-rules.test.ts` takes each named aspiration, letter and
-  suffix rule in the English config, removes it, and compares the words the same
-  seeds give. At least one word must change, and only in ways that kind of rule
-  can cause. New rules of those kinds are covered without a new case. Rules that
-  share a name are switched off together, so one that never applies can hide
-  behind another. Add a direct test when a rule needs a particular result, since
-  this one does not say which spelling or sound is right. If a rule changes
-  nothing, it is unused or another rule does the same: remove it, or name the
-  other rule in `BACKED_UP_BY`.
 - **Exact output lives in one place.** `src/core/golden-output.test.ts` checks
   the first 40 words (spelling, hyphenation and pronunciation) of
   seeded streams with and without morphology using the fixture
