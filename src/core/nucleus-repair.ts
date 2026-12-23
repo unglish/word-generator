@@ -23,6 +23,13 @@ export interface NucleusRepairPolicy {
   readonly stress: Pick<FittedStressRules, "nucleus">;
   readonly rimes: RootRimePolicy;
   readonly forbidOpenCheckedFinal: boolean;
+  /** Rimes the engine can draw, by `rimeKey`. A repair picks from these when it can. */
+  readonly attestedRimes?: ReadonlySet<string>;
+}
+
+/** Key for a whole rime: its vowel and every coda sound, in the fitted tables' form. */
+export function rimeKey(vowel: string, coda: readonly Phoneme[]): string {
+  return [vowel, ...coda.map(phoneme => phoneme.sound)].join(" ");
 }
 
 interface RootSpan {
@@ -44,6 +51,17 @@ function positionWeight(phoneme: Phoneme, edges: WordEdges, initialSyllable: boo
   return (initialSyllable && phoneme.startWord) || (finalSyllable && phoneme.endWord) || phoneme.midWord || 1;
 }
 
+/** Keep the vowels whose rime with the retained coda is attested, or all of them if none is. */
+function preferAttestedRimes(
+  options: [Phoneme, number][],
+  rootSyllable: Syllable | undefined,
+  attested: ReadonlySet<string> | undefined,
+): [Phoneme, number][] {
+  if (!attested || rootSyllable?.nucleus.length !== 1) return options;
+  const preferred = options.filter(([phoneme]) => attested.has(rimeKey(phoneme.sound, rootSyllable.coda)));
+  return preferred.length ? preferred : options;
+}
+
 function replaceNucleus(
   context: WordGenerationContext,
   policy: NucleusRepairPolicy,
@@ -62,9 +80,8 @@ function replaceNucleus(
   const edges = nucleusWordEdges(syllable, syllableIndex, word.length, nucleusIndex);
   const stressRepair = rule === "repairStressedNuclei" || rule === "repairFinalStressedNuclei";
   const stressBan = syllable.stress === "ˈ" ? policy.stress.nucleus.stressedNucleusBan : undefined;
-  const options: [Phoneme, number][] = [];
+  const legal: [Phoneme, number][] = [];
   let positivePairExclusions = 0;
-  let totalWeight = 0;
 
   for (const phoneme of policy.phonemes) {
     if (stressBan?.includes(phoneme.sound) || !permitsWordPosition(phoneme, edges, policy)) continue;
@@ -76,9 +93,10 @@ function replaceNucleus(
       positivePairExclusions++;
       continue;
     }
-    options.push([phoneme, weight]);
-    totalWeight += weight;
+    legal.push([phoneme, weight]);
   }
+  const options = preferAttestedRimes(legal, rootSyllable, policy.attestedRimes);
+  const totalWeight = options.reduce((total, [, weight]) => total + weight, 0);
   if (!options.length || !Number.isFinite(totalWeight)) {
     const segment = stressRepair ? "stressed nucleus" : "nucleus";
     throw new Error(`No eligible ${segment} with finite positive weight for the realized lexical-root position and retained coda.`);
@@ -95,6 +113,7 @@ function replaceNucleus(
       coda: rootSyllable.coda.map(phoneme => phoneme.sound), edges,
       weighting: stressRepair ? "nucleus-only" : "nucleus-times-word-position",
       eligibleCandidateEntries: options.length, positivePairExclusions, totalWeight,
+      ...(options.length < legal.length && { unattestedRimeExclusions: legal.length - options.length }),
     } : undefined);
 }
 

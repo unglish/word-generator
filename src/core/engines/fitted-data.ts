@@ -82,6 +82,12 @@ export function loadFittedEngineTables(): FittedEngineTables {
   return bundledTables;
 }
 
+/** Every rime the tables hold at any position and stress. */
+export function attestedRimes(tables: FittedEngineTables): ReadonlySet<string> {
+  return new Set([...Object.values(tables.rimeByPos), ...Object.values(tables.rimeByPosStress)]
+    .flatMap(rows => rows.filter(row => row.weight > 0).map(row => row.outcome)));
+}
+
 /** Syllable-index position used by the fitted engines. */
 export function fittedPosition(index: number, syllableCount: number): FittedPos {
   if (syllableCount === 1) return "mono";

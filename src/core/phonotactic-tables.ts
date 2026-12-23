@@ -33,6 +33,7 @@ export interface RootPhonotactics {
   clusterConstraint?: ClusterConstraint;
   forbidOpenCheckedFinal?: boolean;
   clusterBans: ClusterHardBans;
+  attestedRimes?: ReadonlySet<string>;
 }
 
 export interface PhonotacticTables {
@@ -52,7 +53,7 @@ export interface PhonotacticTables {
   bannedCodaSet?: Set<string>;
   bannedWordFinalCodas?: ReadonlySet<ClusterKey>;
   hardBannedClusters?: ClusterHardBans;
-  rimePolicy: Pick<NucleusRepairPolicy, "rimes" | "forbidOpenCheckedFinal">;
+  rimePolicy: Pick<NucleusRepairPolicy, "rimes" | "forbidOpenCheckedFinal" | "attestedRimes">;
   clusterLimits?: ClusterLimits;
   codaAppendantSet?: Set<string>;
   attestedOnsetSet?: Set<string>;
@@ -199,6 +200,7 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
     rimePolicy: {
       rimes: buildRootRimePolicy(codaConstraints),
       forbidOpenCheckedFinal: phonotactics.forbidOpenCheckedFinal === true,
+      attestedRimes: phonotactics.attestedRimes,
     },
     allowedFinalSet: codaConstraints?.allowedFinal ? new Set(codaConstraints.allowedFinal) : undefined,
     bannedCodaSet: codaConstraints?.bannedCodas ? new Set(codaConstraints.bannedCodas) : undefined,
