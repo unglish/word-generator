@@ -14,6 +14,7 @@ import {
   type PhonologicalCondition,
   type PronunciationConfig,
   type SyllableStressLevel,
+  type SyllableWeight,
 } from "../../config/language.js";
 import { optionalSetting } from "../../config/optional-setting.js";
 import getWeightedOption from "../../utils/getWeightedOption.js";
@@ -300,7 +301,36 @@ function affixSyllablesToSyllables(templates: AffixSyllable[], resolve: (sound: 
   }));
 }
 
-function adjustStress(syllables: Syllable[], stressEffect: Affix["stressEffect"], indices: number[], isPrefix: boolean): void {
+function isHeavy(syllable: Syllable, next: Syllable, weight: SyllableWeight): boolean {
+  const vowel = syllable.nucleus.at(-1)?.sound ?? "";
+  if (syllable.nucleus.length > 1 || weight.longVowels.includes(vowel)) return true;
+  const consonants = syllable.coda.length + next.onset.length + (weight.rhoticVowels?.includes(vowel) ? 1 : 0);
+  return consonants >= 2;
+}
+
+/** Whether the suffix leaves the light syllable before it and stresses the one before that. */
+function skipsLastRootSyllable(syllables: Syllable[], suffixStart: number, rootStart: number, weight: SyllableWeight | undefined): boolean {
+  const last = suffixStart - 1;
+  return weight !== undefined && last > rootStart && syllables[last].stress !== "ˈ"
+    && !isHeavy(syllables[last], syllables[suffixStart], weight);
+}
+
+function attractStress(syllables: Syllable[], suffixStart: number, rootStart: number, weight: SyllableWeight | undefined): void {
+  const last = suffixStart - 1;
+  const skips = skipsLastRootSyllable(syllables, suffixStart, rootStart, weight);
+  for (const syl of syllables) if (syl.stress === "ˈ") syl.stress = "ˌ";
+  if (!skips) {
+    syllables[last].stress = "ˈ";
+    return;
+  }
+  // The root syllables beside the new main stress lose theirs: personal, not PER-SON-al.
+  syllables[last].stress = undefined;
+  syllables[last - 1].stress = "ˈ";
+  if (last - 2 >= rootStart) syllables[last - 2].stress = undefined;
+}
+
+function adjustStress(syllables: Syllable[], affix: Affix, indices: number[], isPrefix: boolean, rootStart = 0): void {
+  const { stressEffect } = affix;
   if (stressEffect === "none" || !indices.length) return;
   const first = indices[0];
   if (stressEffect === "primary" || stressEffect === "primary-no-clash") {
@@ -310,8 +340,7 @@ function adjustStress(syllables: Syllable[], stressEffect: Affix["stressEffect"]
   } else if (stressEffect === "secondary") {
     syllables[first].stress = "ˌ";
   } else if (stressEffect === "attract-preceding" && !isPrefix && first > 0) {
-    for (const syl of syllables) if (syl.stress === "ˈ") syl.stress = "ˌ";
-    syllables[first - 1].stress = "ˈ";
+    attractStress(syllables, first, rootStart, optionalSetting(affix, "skipLightSyllable"));
   }
 }
 
@@ -502,8 +531,8 @@ export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationC
   const prefixIndices = prefixSyllables.map((_, i) => i);
   const suffixIndices = suffixSyllables.map((_, i) => prefixSyllables.length + syllables.length + i);
   context.word.syllables = [...prefixSyllables, ...syllables, ...suffixSyllables];
-  if (plan.prefix && prefixIndices.length) adjustStress(context.word.syllables, plan.prefix.stressEffect, prefixIndices, true);
-  if (plan.suffix && suffixIndices.length) adjustStress(context.word.syllables, plan.suffix.stressEffect, suffixIndices, false);
+  if (plan.prefix && prefixIndices.length) adjustStress(context.word.syllables, plan.prefix, prefixIndices, true);
+  if (plan.suffix && suffixIndices.length) adjustStress(context.word.syllables, plan.suffix, suffixIndices, false, prefixSyllables.length);
 
   return {
     plan,

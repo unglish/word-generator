@@ -33,6 +33,7 @@ import {
   type LanguageConfig,
   type MorphophonemicRule,
   type OpenFinalNucleusReplacement,
+  type SyllableWeight,
 } from "./language.js";
 
 const ONE_LETTER_WORDS = [
@@ -144,6 +145,8 @@ const REDUCED_RHOTIC_ARY_ORY: AllomorphVariant = {
 
 const LATINATE_VOWEL_HOST: readonly BoundarySyllableCondition[] = [{ coda: {} }, { nucleus: { sounds: ["ɚ"] } }];
 
+const ENGLISH_WEIGHT: SyllableWeight = { longVowels: ["i:", "u", "eɪ", "aɪ", "əʊ", "aʊ", "ɔɪ"], rhoticVowels: ["ɚ"] };
+
 const STARTS_WITH_VOWEL = /^[aeiou]/;
 
 function collapseDoubleBefore(letter: string) {
@@ -155,6 +158,16 @@ function collapseDoubleBefore(letter: string) {
 
 /** Spelling rules where a suffix joins, in the order they apply. */
 const SUFFIX_SPELLING = {
+  // Dropping the e would strand the l: fable, fabulous.
+  "le-to-ul": {
+    rule: {
+      name: "le-to-ul",
+      match: /([^aeiouyl])le$/i,
+      replace: "$1ul",
+      boundarySyllable: [{ nucleus: { sounds: ["ə"] }, coda: { sounds: ["l"] } }],
+    },
+    affixes: /^(?:al|ous)$/,
+  },
   "drop-final-e": { rule: DROP_FINAL_E, affixes: STARTS_WITH_VOWEL },
   "drop-softening-e": { rule: DROP_SOFTENING_E, affixes: STARTS_WITH_VOWEL },
   "merge-vowel-e": { rule: MERGE_VOWEL_E, affixes: STARTS_WITH_VOWEL },
@@ -223,7 +236,7 @@ const SUFFIX_FAMILIES = {
   latin: {
     stressEffect: "attract-preceding",
     hostCondition: LATINATE_VOWEL_HOST,
-    spelling: [...FINAL_E, "y-to-i", ...HARD_C_BEFORE_SOFT],
+    spelling: ["le-to-ul", ...FINAL_E, "y-to-i", ...HARD_C_BEFORE_SOFT],
   },
 } satisfies Record<string, AffixFamily<SuffixSpelling>>;
 
@@ -456,9 +469,9 @@ export const englishConfig: LanguageConfig = {
       { type: "suffix", family: "native", written: "able", phonemes: ["ə", "b", "ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: [] }, { onset: ["b"], nucleus: ["ə"], coda: ["l"] }], syllableCount: 2, withoutSpelling: ["unstressed-ic-to-ick", ...HARD_C_BEFORE_SOFT], openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ABLE },
       { type: "suffix", family: "native", written: "ful", phonemes: ["f", "ə", "l"], syllables: [{ onset: ["f"], nucleus: ["ə"], coda: ["l"] }], syllableCount: 1 },
       { type: "suffix", family: "native", written: "less", phonemes: ["l", "ə", "s"], syllables: [{ onset: ["l"], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1 },
-      { type: "suffix", family: "latin", written: "ous", phonemes: ["ə", "s"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1 },
+      { type: "suffix", family: "latin", written: "ous", phonemes: ["ə", "s"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1, skipLightSyllable: ENGLISH_WEIGHT },
       { type: "suffix", family: "latin", written: "ive", phonemes: ["ɪ", "v"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["v"] }], syllableCount: 1 },
-      { type: "suffix", family: "latin", written: "al", phonemes: ["ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["l"] }], syllableCount: 1 },
+      { type: "suffix", family: "latin", written: "al", phonemes: ["ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["l"] }], syllableCount: 1, skipLightSyllable: ENGLISH_WEIGHT },
       {
         type: "suffix",
         family: "latin",

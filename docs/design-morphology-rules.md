@@ -1,6 +1,6 @@
 # Design: shared rules for suffixes
 
-Status: **step 1 is built; the later steps are proposals.** Written 2026-12-22.
+Status: **steps 1 and 2 are built; the later steps are proposals.** Written 2026-12-22.
 
 ## The problem
 
@@ -9,9 +9,8 @@ Each suffix in `src/config/english.ts` used to carry its own copy of every rule.
 - **Copies drift.** English had 22 spelling rules for the join, listed 157 times
   across 28 suffixes. #672 is a bug this caused: -ist, -ism, -ian and -ial have a
   different silent-e rule from -ive and -ity.
-- **Stress is a fixed list in the engine.** An affix picks one of five
-  `stressEffect` values. None can look at the root, so -al can't treat *personal*
-  and *parental* differently.
+- **Stress could not look at the root.** An affix picks one of five `stressEffect`
+  values, so -al treated *personal* and *parental* the same.
 - **Sound changes belong to one suffix.** "k" becomes "s" before -ity, but not
   before -ize, -ism or -ist (*criticize*).
 
@@ -35,6 +34,10 @@ const SUFFIX_FAMILIES = {
   affixes a family passes it to: y-to-i goes to every suffix that doesn't start
   with "i". A suffix can name its exact rules instead, with `spelling`, or leave
   some out, with `withoutSpelling`.
+- **Stress** can depend on the root. `skipLightSyllable` lists the language's long
+  vowels. With it, -al and -ous pass over a light last syllable, which then loses
+  any stress (*personal*), and stress a heavy one (*parental*). A root already
+  stressed on its last syllable stays that way (*referral*).
 - **Sound rules** are named too. Only -ity uses them so far.
 - **`expandAffixes`** in `src/config/affix-families.ts` turns families into the
   plain affixes the engine already reads. The engine, custom configs and corpus
@@ -59,8 +62,10 @@ those whose base word is also in the list, with two or more syllables.
 | -ory | **undecided** | weight 78% of 83 | weight 69%, keep 69% (35 words) |
 
 "Weight" stresses the syllable before the suffix if it has a long vowel or is
-closed, otherwise the one before that. "Keep" is today's `none`. "Before" is
-today's `attract-preceding`.
+closed, otherwise the one before that. Two refinements, counting "er" plus a
+consonant as closed and keeping a root's own final stress, raise -al from 92% to
+97% on the same 264 words. -ous has too few such words to judge. "Keep" is today's
+`none`. "Before" is today's `attract-preceding`.
 
 - **"k" to "s" is shared.** It happens before -ity, -ize, -ism and -ist in 29 of
   31 words, but not before -al (*musical*, 0 of 72) or native endings
@@ -75,8 +80,8 @@ Each is its own pull request.
 
 1. **Move English suffixes to named rules and families.** Done, with no change to
    the English config the engine reads.
-2. **-al and -ous use the weight rule**, described in the language config instead
-   of added to the engine's list. Changes about 500 words per 200,000.
+2. **-al and -ous use the weight rule.** Done. Changes 538 words per 200,000.
+   Roots in a weak "-le" take "-ul-" (*fable*, *fabulous*).
 3. **Share "k" to "s"** with -ize, -ism and -ist, about 75 words, and spell it
    with "c". Today -ity writes *plusity* and never *-city*, unlike *publicity*.
 4. **-ity shortens "ee", "ay" and "oh"** as well as "igh", about 110 words.

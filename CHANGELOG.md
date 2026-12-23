@@ -57,6 +57,12 @@
 
 ### Changed
 
+- English `-al` and `-ous` stress the last root syllable only when it has a long
+  vowel, ends in two consonants or already carries the root's main stress.
+  Otherwise stress falls one syllable earlier (*speateral* SPEE-ter-uhl). Roots
+  ending in a weak `-le` take `-ul-` (*ingulous*). This changes about a quarter
+  of 1% of seeded words. Custom suffixes can opt in with
+  `Affix.skipLightSyllable`.
 - English can produce standalone *a* /eɪ/ and *i* /aɪ/. A root that matches
   its phoneme target qualifies on the first attempt regardless of spelling.
 - The default root engine, `joint-rime-onset`, draws a root's fitted stress
