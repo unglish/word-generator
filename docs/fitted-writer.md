@@ -326,7 +326,7 @@ such pair, in their own proportions. It needs no repair pass and no extra
 draw. A root whose sounds never put a misread pair next to those letters is
 spelled as before, draw for draw.
 
-`src/core/writers/language-adapters.ts` takes the pairs from the language
+`src/core/writers/spelling-adapter.ts` takes the pairs from the language
 config:
 
 - A hard letter in `writtenFormConstraints.hardLetters` (`c` for /k/) misreads

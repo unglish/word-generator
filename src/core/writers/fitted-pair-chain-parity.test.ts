@@ -12,10 +12,11 @@ import { FITTED_PAIR_BIGRAM_TABLE_VERSION, loadFittedPairBigramTable } from "./f
 import { createFittedPairChainWriter, type MisreadPair } from "./fitted-pair-chain.js";
 import type { JoinOdds } from "./fitted-pair-joins.js";
 import { FITTED_PAIR_TRIGRAM_TABLE_VERSION } from "./fitted-pair-trigram-data.js";
-import { fittedPairTrigramConfigFromLanguage } from "./language-adapters.js";
+import { configSections } from "../config-sections.js";
+import { fittedPairTrigramConfig } from "./spelling-adapter.js";
 import { writeRoot } from "./registry.js";
 
-const englishWriterConfig = fittedPairTrigramConfigFromLanguage(englishConfig);
+const englishWriterConfig = fittedPairTrigramConfig(configSections(englishConfig).spelling);
 const fastWriter = createFittedPairChainWriter("fitted-pair-trigram", englishWriterConfig);
 const refWriter = createReferencePairChainWriter("fitted-pair-trigram", englishWriterConfig);
 const generator = createGenerator(englishConfig);

@@ -7,6 +7,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createGenerator, englishConfig } from "../index.js";
 import { DEFAULT_ROOT_REPAIRS, type LanguageConfig } from "../config/language.js";
+import { copySettings } from "../config/copy-settings.js";
 import type { Phoneme, Word } from "../types.js";
 import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
 
@@ -71,7 +72,34 @@ function hRelabelledAsGlide(): LanguageConfig {
   };
 }
 
+/** Empty or zero everything reachable from a config, in place. */
+function wreck(value: unknown, seen = new Set<unknown>()): void {
+  if (typeof value !== "object" || value === null || value instanceof RegExp || seen.has(value)) return;
+  seen.add(value);
+  if (value instanceof Map) {
+    for (const item of value.values()) wreck(item, seen);
+    value.clear();
+    return;
+  }
+  for (const [key, item] of Object.entries(value)) {
+    wreck(item, seen);
+    Reflect.set(value, key, typeof item === "number" ? 0 : undefined);
+  }
+  if (Array.isArray(value)) value.length = 0;
+}
+
 describe("engine-owned configuration", () => {
+  it("ignores edits to a config after building a generator from it", () => {
+    const config = copySettings(englishConfig);
+    const generator = createGenerator(config);
+    wreck(config);
+    expect(config.phonemes).toBeUndefined();
+    const expected = createGenerator(englishConfig);
+    for (let seed = 0; seed < 300; seed++) {
+      expect(generator.generateWord({ seed, trace: true }), `seed ${seed}`).toEqual(expected.generateWord({ seed, trace: true }));
+    }
+  });
+
   it("builds the legality tables once per generator", () => {
     const before = tableBuilds.count;
     createGenerator(englishConfig);

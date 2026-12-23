@@ -1,13 +1,11 @@
 /**
- * Writer registry. Maps a `LanguageConfig.writer` id to a writer definition
- * translated once from the language config.
+ * Writer registry. Maps a writer id to a definition that builds the writer
+ * from the config's spelling section.
  */
-import { DEFAULT_WRITER_ID } from "../../config/builtin-ids.js";
-import type { LanguageConfig } from "../../config/language.js";
-import { optionalSetting } from "../../config/optional-setting.js";
 import type { Syllable, WrittenForm } from "../../types.js";
 import type { RNG } from "../../utils/random.js";
 import type { BaseSpelling } from "../base-spelling.js";
+import type { SpellingSection } from "../config-sections.js";
 import type { TraceCollector } from "../trace.js";
 
 export interface WriterInput {
@@ -45,28 +43,28 @@ export function writeRoot(writer: Writer, input: WriterInput): WrittenRoot {
 
 export interface WriterDefinition<Config = unknown> {
   readonly id: string;
-  configFromLanguage(config: LanguageConfig): Config;
+  configFromSpelling(spelling: SpellingSection): Config;
   create(config: Config): Writer;
 }
 
-type WriterBuilder = (config: LanguageConfig) => Writer;
+type WriterBuilder = (spelling: SpellingSection) => Writer;
 
 const builders = new Map<string, WriterBuilder>();
 
 export function registerWriter<Config>(definition: WriterDefinition<Config>): void {
   if (!definition.id.trim()) throw new Error("Writer id must be nonempty.");
-  builders.set(definition.id, (config) =>
-    definition.create(definition.configFromLanguage(config)));
+  builders.set(definition.id, (spelling) =>
+    definition.create(definition.configFromSpelling(spelling)));
 }
 
-export function createWriterFromLanguage(config: LanguageConfig): Writer {
-  const id = optionalSetting(config, "writer") ?? DEFAULT_WRITER_ID;
+export function createWriter(spelling: SpellingSection): Writer {
+  const id = spelling.writer;
   const build = builders.get(id);
   if (!build) {
     const known = listWriters().join(", ") || "(none)";
     throw new Error(`Unknown writer "${id}". Registered: ${known}.`);
   }
-  return build(config);
+  return build(spelling);
 }
 
 export function listWriters(): string[] {

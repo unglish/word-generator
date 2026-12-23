@@ -1,17 +1,27 @@
 /**
- * Split a `LanguageConfig` into sections, once per generator. Root engines are
- * built from these sections and never see the `LanguageConfig`.
+ * Split a `LanguageConfig` into sections, once per generator. The sections are
+ * copies, and nothing after this step reads the `LanguageConfig`.
  */
-import { DEFAULT_ROOT_ENGINE_ID } from "../config/builtin-ids.js";
+import { copySettings } from "../config/copy-settings.js";
+import { DEFAULT_ROOT_ENGINE_ID, DEFAULT_WRITER_ID } from "../config/builtin-ids.js";
 import {
   DEFAULT_ROOT_REPAIRS,
   defaultFallbackBridgeOnsets,
+  readFallbackSpelling,
+  resolveAspirationRules,
+  resolveRootReadings,
   type FittedStressRules,
   type GenerationWeights,
   type LanguageConfig,
   type MedialCodaDrop,
   type MedialOnsetAlternation,
+  type MorphologyConfig,
+  type ResolvedAspirationRules,
+  type RootRepetitionPolicy,
   type RootVowelPairs,
+  type StressedRootOpening,
+  type VowelReductionConfig,
+  type WrittenFormConstraints,
 } from "../config/language.js";
 import { optionalSetting } from "../config/optional-setting.js";
 import { attestedRimes, loadFittedEngineTables } from "./engines/fitted-data.js";
@@ -43,12 +53,35 @@ export interface RootSection extends RootRulesConfig {
   medialOnsetAlternations?: readonly MedialOnsetAlternation[];
 }
 
+/** How long roots are. */
+export type TargetsSection = Pick<LanguageConfig, "phonemeLengthWeights" | "phonemeToSyllableWeights">;
+
+export interface PronunciationSection {
+  aspiration: ResolvedAspirationRules;
+  vowelReduction?: VowelReductionConfig;
+  /** The part of `rootRepetition` that vowel reduction reads. */
+  rootRepetition?: Pick<RootRepetitionPolicy, "minimumNucleusSyllables" | "tripleReductionMultiplier">;
+  stressedRootOpening?: StressedRootOpening;
+}
+
+export interface SpellingSection {
+  writer: string;
+  /** Every sound the writer has to spell. */
+  sounds: readonly string[];
+  fallbackSpellings: ReadonlyMap<string, string>;
+  constraints: WrittenFormConstraints;
+}
+
 export interface ConfigSections {
   phonology: PhonologySection;
   root: RootSection;
+  targets: TargetsSection;
+  pronunciation: PronunciationSection;
+  spelling: SpellingSection;
+  morphology?: MorphologyConfig;
 }
 
-function phonologySection(config: LanguageConfig): PhonologySection {
+function phonologySection(config: LanguageConfig): Omit<PhonologySection, "attestedRimes"> {
   return {
     phonemes: config.phonemes,
     phonemeMaps: config.phonemeMaps,
@@ -61,7 +94,6 @@ function phonologySection(config: LanguageConfig): PhonologySection {
     clusterConstraint: config.clusterConstraint,
     forbidOpenCheckedFinal: config.forbidOpenCheckedFinal,
     bannedWordFinalCodas: config.bannedWordFinalCodas,
-    attestedRimes: attestedRimes(loadFittedEngineTables()),
     stress: config.pronunciation.stress,
   };
 }
@@ -87,6 +119,40 @@ function rootSection(config: LanguageConfig): RootSection {
   };
 }
 
+function pronunciationSection(config: LanguageConfig): PronunciationSection {
+  return {
+    aspiration: resolveAspirationRules(config.pronunciation.aspiration),
+    vowelReduction: config.pronunciation.vowelReduction,
+    rootRepetition: optionalSetting(config, "rootRepetition"),
+    ...resolveRootReadings(config),
+  };
+}
+
+function spellingSection(config: LanguageConfig): SpellingSection {
+  const forms = optionalSetting(config, "fallbackSpellings");
+  const sounds = config.phonemes.map(({ sound }) => sound);
+  return {
+    writer: optionalSetting(config, "writer") ?? DEFAULT_WRITER_ID,
+    sounds,
+    fallbackSpellings: new Map(sounds.flatMap((sound) => {
+      const form = readFallbackSpelling(forms, sound);
+      return form === undefined ? [] : [[sound, form] as const];
+    })),
+    constraints: config.writtenFormConstraints ?? {},
+  };
+}
+
 export function configSections(config: LanguageConfig): ConfigSections {
-  return { phonology: phonologySection(config), root: rootSection(config) };
+  const { phonology, ...sections } = copySettings({
+    phonology: phonologySection(config),
+    root: rootSection(config),
+    targets: {
+      phonemeLengthWeights: config.phonemeLengthWeights,
+      phonemeToSyllableWeights: config.phonemeToSyllableWeights,
+    },
+    pronunciation: pronunciationSection(config),
+    spelling: spellingSection(config),
+    morphology: config.morphology,
+  });
+  return { ...sections, phonology: { ...phonology, attestedRimes: attestedRimes(loadFittedEngineTables()) } };
 }

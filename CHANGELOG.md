@@ -60,6 +60,9 @@
 
 ### Changed
 
+- `createGenerator` copies its config. Editing a config, including
+  `englishConfig`, no longer changes generators already built from it, or the
+  default `generateWord`. Build a new generator to use the edited settings.
 - Vowel reduction takes its reduced vowels from the config's own phonemes. It
   used the built-in English ones before. English output is unchanged.
 - English `-al` and `-ous` stress the last root syllable only when it has a long

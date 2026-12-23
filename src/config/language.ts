@@ -1103,7 +1103,7 @@ export function validateConfig(config: LanguageConfig): void {
   }
 }
 
-function isRegExp(value: unknown): value is RegExp {
+export function isRegExp(value: unknown): value is RegExp {
   if (!value || value === RegExp.prototype) return false;
   // The native source getter accepts patterns from other realms without
   // executing the pattern or changing lastIndex.

@@ -73,14 +73,7 @@ function makeRuntime(
     phonemeBySound: new Map(
       phonemeInventory.map((phoneme) => [phoneme.sound, phoneme]),
     ),
-    config: {
-      phonemes: phonemeInventory,
-      pronunciation: {
-        stress: englishConfig.pronunciation.stress,
-        vowelReduction: undefined,
-      },
-      morphology,
-    },
+    morphology,
   };
 }
 

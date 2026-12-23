@@ -19,13 +19,14 @@ import type { JoinOdds } from "./fitted-pair-joins.js";
 import { DEFAULT_WRITER_ID, FITTED_PAIR_TRIGRAM_WRITER_ID } from "../../config/builtin-ids.js";
 import { createFittedPairTrigramWriter } from "./fitted-pair-trigram.js";
 import { FITTED_PAIR_TRIGRAM_TABLE_VERSION, loadFittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
-import { fittedPairTrigramConfigFromLanguage } from "./language-adapters.js";
-import { createWriterFromLanguage, writeRoot, type Writer } from "./registry.js";
+import { configSections } from "../config-sections.js";
+import { fittedPairTrigramConfig } from "./spelling-adapter.js";
+import { createWriter, writeRoot, type Writer } from "./registry.js";
 
 /** The writer's config: English, which names this writer and has no pipeline stage that respells what it wrote. */
 const trigramConfig: LanguageConfig = englishConfig;
 const generator = createGenerator(trigramConfig);
-const writer = createWriterFromLanguage(trigramConfig);
+const writer = createWriter(configSections(trigramConfig).spelling);
 
 const phonemes = new Map(englishConfig.phonemes.map((phoneme) => [phoneme.sound, phoneme]));
 const phoneme = (sound: string): Phoneme => {
@@ -325,7 +326,7 @@ describe("pair trigram writer (#604 W4)", () => {
   });
 
   it("uses the configured fallback when the table lacks a one-sound pair", () => {
-    const { fallback } = fittedPairTrigramConfigFromLanguage(englishConfig);
+    const { fallback } = fittedPairTrigramConfig(configSections(englishConfig).spelling);
     expect(fallback).toEqual({ "ɜ": "e" });
     for (const { sound } of englishConfig.phonemes) {
       const { written } = writeRoot(writer, { syllables: root(sound), rand: createSeededRng(1) });
@@ -454,7 +455,7 @@ describe("pair trigram writer (#604 W4)", () => {
   });
 
   it("draws a root with no two-sound pair as the chain does without join odds (#604 W5)", () => {
-    const config = fittedPairTrigramConfigFromLanguage(englishConfig);
+    const config = fittedPairTrigramConfig(configSections(englishConfig).spelling);
     // The English config carries join odds for /k s/, so the roots below are drawn with them in place.
     expect(config.joins?.at("k", "s", undefined)).toBeTypeOf("function");
     const withJoins = createFittedPairTrigramWriter(config);
@@ -470,7 +471,7 @@ describe("pair trigram writer (#604 W4)", () => {
   });
 
   it("takes the misread pairs from the language's hard-letter and letter-context rules (#604 W5, #536)", () => {
-    const { misread } = fittedPairTrigramConfigFromLanguage(englishConfig);
+    const { misread } = fittedPairTrigramConfig(configSections(englishConfig).spelling);
     const kRules = misread.filter((pair) => pair.sound === "k" && !isUnseenRun(pair));
     const cRules = kRules.filter((pair) => pair.letters !== "ch");
     expect(cRules.map((pair) => pair.letters)).toContain("c");
@@ -496,7 +497,7 @@ describe("pair trigram writer (#604 W4)", () => {
 
   it("bars only letter runs that no fitted root writes (#685, #674, #517)", () => {
     const table = loadFittedPairBigramTable();
-    const runs = fittedPairTrigramConfigFromLanguage(englishConfig).misread.filter(isUnseenRun);
+    const runs = fittedPairTrigramConfig(configSections(englishConfig).spelling).misread.filter(isUnseenRun);
     for (const { letters, sound, before } of runs) {
       const followers = table.follows[table.pairs.indexOf(`${letters} ${sound}`)]
         .filter((_, i) => i % 2 === 0).map((pair) => table.pairs[pair]);
@@ -523,7 +524,7 @@ describe("pair trigram writer (#604 W4)", () => {
     { word: "YOO-mee", syllables: [syllable(["j", "u"], "ˈ"), syllable(["m", "i:"], undefined)], misread: /(?<!o)umm/ },
     { word: "TAYKS", syllables: root("t", "eɪ", "k", "s"), misread: /ax/ },
   ])("spells $word without letters that misread (#674, #517, #671)", ({ syllables, misread }) => {
-    const unruled = createFittedPairTrigramWriter({ ...fittedPairTrigramConfigFromLanguage(englishConfig), misread: [] });
+    const unruled = createFittedPairTrigramWriter({ ...fittedPairTrigramConfig(configSections(englishConfig).spelling), misread: [] });
     const misreads = (spell: Writer) => Array.from({ length: 2_000 }, (_, seed) =>
       writeRoot(spell, { syllables, rand: createSeededRng(seed) }).written.clean).filter((spelling) => misread.test(spelling));
     expect(misreads(unruled).length).toBeGreaterThan(0);

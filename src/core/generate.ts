@@ -8,12 +8,11 @@ import type {
   WordGenerationOptions,
 } from "../types.js";
 import { createDefaultRng, createSeededRng, type RNG } from "../utils/random.js";
-import { optionalSetting } from "../config/optional-setting.js";
 import {
   type LanguageConfig,
+  type MorphologyConfig,
   type StressedRootOpening,
-  resolveAspirationRules,
-  resolveRootReadings,
+  type WrittenFormConstraints,
   validateConfig,
 } from "../config/language.js";
 import { englishConfig } from "../config/english.js";
@@ -70,11 +69,11 @@ import {
   sampleVowelPairs,
   type RootEdgePolicy,
 } from "./shape-planner.js";
-import { configSections } from "./config-sections.js";
+import { configSections, type PronunciationSection } from "./config-sections.js";
 import { createRootEngine } from "./engines/registry.js";
 import "./engines/builtin.js";
 import {
-  createWriterFromLanguage,
+  createWriter,
   writeRoot,
   type Writer,
   type WriterInput,
@@ -83,46 +82,43 @@ import "./writers/builtin.js";
 import type { BaseSpelling } from "./base-spelling.js";
 
 interface GeneratorRuntime extends PhonotacticTables {
-  config: LanguageConfig;
   rootEngine: RootEngine;
   resolvedStress: RootPhonology["stress"];
   resolvedPronunciation: PronunciationRuntimeConfig;
   writer: Writer;
   nucleusRepair: NucleusRepairPolicy;
   stressedRootOpening?: StressedRootOpening;
+  rootRepetition: PronunciationSection["rootRepetition"];
+  morphology?: MorphologyConfig;
+  writtenFormConstraints: WrittenFormConstraints;
   rootLengthPolicy: RootLengthPolicy;
   rootEdgePolicy: RootEdgePolicy;
 }
 
-const copyWeights = (weights: [number, number][]): [number, number][] =>
-  weights.map(([value, weight]) => [value, weight]);
-
 export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   validateConfig(config);
-  const sections = configSections(config);
-  const { root } = sections;
+  const { root, targets, pronunciation, spelling, morphology, ...sections } = configSections(config);
   const phonology = buildRootPhonology(sections.phonology);
   const { tables, stress: resolvedStress, nucleusRepair } = phonology;
   const resolvedPronunciation: PronunciationRuntimeConfig = {
-    aspiration: resolveAspirationRules(config.pronunciation.aspiration),
-    vowelReduction: compileVowelReduction(config.pronunciation.vowelReduction, tables.phonemeBySound),
+    aspiration: pronunciation.aspiration,
+    vowelReduction: compileVowelReduction(pronunciation.vowelReduction, tables.phonemeBySound),
     secondaryStressBan: resolvedStress.nucleus.secondaryStressBan,
   };
   const { maxOnsetLength, maxCodaLength } = tables;
   return {
     ...tables,
-    config,
     rootEngine: createRootEngine(root, phonology),
-    ...resolveRootReadings(config),
+    stressedRootOpening: pronunciation.stressedRootOpening,
+    rootRepetition: pronunciation.rootRepetition,
+    morphology,
+    writtenFormConstraints: spelling.constraints,
     nucleusRepair,
     resolvedStress,
     resolvedPronunciation,
-    writer: createWriterFromLanguage(config),
+    writer: createWriter(spelling),
     rootLengthPolicy: {
-      phonemeLengthWeights: copyWeights(config.phonemeLengthWeights),
-      phonemeToSyllableWeights: Object.fromEntries(
-        Object.entries(config.phonemeToSyllableWeights).map(([phones, weights]) => [phones, copyWeights(weights)]),
-      ),
+      ...targets,
       maxOnsetLength,
       maxCodaLength,
     },
@@ -254,8 +250,8 @@ function resolveAffixedRoot(
 ): AffixedRoot {
   const traceCollector = context.trace;
   return inStage(context, "preview_morphology", () => {
-    const resolved = rt.config.morphology
-      ? resolvePlanForRoot(rt.config.morphology, morphPlan, context.word.syllables, context.rand)
+    const resolved = rt.morphology
+      ? resolvePlanForRoot(rt.morphology, morphPlan, context.word.syllables, context.rand)
       : undefined;
     const activePlan = resolved?.plan ?? morphPlan;
     if (traceCollector?.morphologyTrace && resolved && (resolved.hostRedraws.length || resolved.inflection || resolved.suffixChoice)) {
@@ -329,8 +325,7 @@ function finishAffixedWord(rt: GeneratorRuntime, context: AttemptContext, prepar
   const root = context.word.lexical?.root;
   if (!root) throw new Error("An affixed word's lexical form is built before its morphology is written");
   const morphology = writeMorphology(context, prepared, root);
-  const maxCons = rt.config.writtenFormConstraints?.maxConsonantLetters;
-  const preservePhones = rt.config.writtenFormConstraints?.policy === "preserve-phones";
+  const { maxConsonantLetters: maxCons, policy } = rt.writtenFormConstraints;
   if (maxCons) {
     const activeParts = morphology.parts.filter((part) => part.text);
     const cleanParts = activeParts.map((part) => part.text);
@@ -339,7 +334,7 @@ function finishAffixedWord(rt: GeneratorRuntime, context: AttemptContext, prepar
       hyphParts.push(cleanParts[i]);
       if (i < cleanParts.length - 1) hyphParts.push("");
     }
-    if (!preservePhones) repairConsonantLetters(cleanParts, hyphParts, maxCons);
+    if (policy !== "preserve-phones") repairConsonantLetters(cleanParts, hyphParts, maxCons);
     for (let i = 0; i < activeParts.length; i++) activeParts[i].text = cleanParts[i];
     context.word.written.clean = cleanParts.join("");
     context.word.written.hyphenated = hyphParts.join("");
@@ -378,10 +373,9 @@ function generateOneWordFromKey(
   syllableCount: number,
   options: Omit<WordGenerationOptions, "seed" | "rand">,
 ): Word {
-  const rootRepetition = optionalSetting(rt.config, "rootRepetition");
   const applyMorph = options.morphology ?? true;
   const enableTrace = options.trace ?? false;
-  const morphConfig = applyMorph && rt.config.morphology?.enabled ? rt.config.morphology : undefined;
+  const morphConfig = applyMorph && rt.morphology?.enabled ? rt.morphology : undefined;
   const wordStreams = createWordStreamsFromKey(key);
   const constraintsRand = wordStreams.word("set_constraints");
   const { phonemes: targetPhonemeCountRoot, syllables: sampledSyllableCount } = sampleRootLengths(
@@ -433,7 +427,7 @@ function generateOneWordFromKey(
       word: { syllables: [], pronunciation: "", written: { clean: "", hyphenated: "" } },
       syllableCount: sampledSyllableCount,
       currSyllableIndex: 0,
-      rootRepetition,
+      rootRepetition: rt.rootRepetition,
       targetPhonemeCount: targetPhonemeCountRoot,
       trace: traceCollector,
     };

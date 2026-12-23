@@ -1,6 +1,7 @@
 import type { LanguageConfig } from "../../src/config/language.js";
 import "../../src/core/writers/builtin.js";
-import { createWriterFromLanguage, writeRoot } from "../../src/core/writers/registry.js";
+import { configSections } from "../../src/core/config-sections.js";
+import { createWriter, writeRoot } from "../../src/core/writers/registry.js";
 import type { Syllable } from "../../src/types.js";
 import type { RNG } from "../../src/utils/random.js";
 
@@ -15,7 +16,7 @@ export type RootSpeller = (syllables: Syllable[], rand: RNG) => string;
  * check.
  */
 export function createRootSpeller(config: LanguageConfig): RootSpeller {
-  const writer = createWriterFromLanguage(config);
+  const writer = createWriter(configSections(config).spelling);
   return (root, rand) => {
     // Copy the slots so a writer that breaks the no-mutation rule cannot leak an edit into the next replicate.
     const syllables = root.map(syllable => ({ ...syllable, onset: [...syllable.onset], nucleus: [...syllable.nucleus], coda: [...syllable.coda] }));

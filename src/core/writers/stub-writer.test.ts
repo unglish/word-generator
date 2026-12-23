@@ -42,7 +42,7 @@ function registerStub(
 ): void {
   registerWriter({
     id,
-    configFromLanguage: () => undefined,
+    configFromSpelling: () => undefined,
     create: () => ({
       id,
       write: ({ syllables, trace, prefixed }) => {

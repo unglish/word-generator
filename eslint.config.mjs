@@ -78,15 +78,10 @@ export default tseslint.config(
     rules: languageConfigBoundary("Root engines", "src/core/config-sections.ts"),
   },
   {
-    // Writers take their own config. Only the writers'
-    // language adapters translate a LanguageConfig into a writer config.
-    files: ["src/core/writers/**/*.ts"],
-    ignores: [
-      "src/core/writers/registry.ts",
-      "src/core/writers/language-adapters.ts",
-      "**/*.test.ts",
-    ],
-    rules: languageConfigBoundary("Writers", "src/core/writers/language-adapters.ts"),
+    // Writers and morphology read their own config sections.
+    files: ["src/core/writers/**/*.ts", "src/core/morphology/**/*.ts", "src/core/syllable-sampling.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: languageConfigBoundary("Writers and morphology", "src/core/config-sections.ts"),
   },
   {
     files: ["src/core/engines/**/*.ts"],
