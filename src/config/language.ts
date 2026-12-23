@@ -1,5 +1,11 @@
 import { inventorySonorityLevels, type SonorityHierarchy } from "../utils/sonority.js";
 import { matchesPhoneme, type PhonemeSelector } from "../utils/phonemes.js";
+import {
+  DEFAULT_ROOT_ENGINE_ID,
+  DEFAULT_WRITER_ID,
+  FITTED_PAIR_TRIGRAM_WRITER_ID,
+  JOINT_RIME_ONSET_ENGINE_ID,
+} from "./builtin-ids.js";
 import { assertOptionalObjectSetting, optionalSetting } from "./optional-setting.js";
 import { MAX_FORCED_SYLLABLE_COUNT } from "../core/length-semantics.js";
 import type { MorphologyTemplate, Phoneme } from "../types.js";
@@ -480,9 +486,9 @@ export function resolveAspirationRules(rules?: AspirationRules): ResolvedAspirat
 }
 
 export function resolveRootReadings(config: LanguageConfig): Pick<PronunciationConfig, "stressedRootOpening"> {
-  const engine = optionalSetting(config, "rootEngine") ?? "joint-rime-onset";
-  const writer = optionalSetting(config, "writer") ?? "fitted-pair-trigram";
-  if (engine !== "joint-rime-onset" || writer !== "fitted-pair-trigram") return {};
+  const engine = optionalSetting(config, "rootEngine") ?? DEFAULT_ROOT_ENGINE_ID;
+  const writer = optionalSetting(config, "writer") ?? DEFAULT_WRITER_ID;
+  if (engine !== JOINT_RIME_ONSET_ENGINE_ID || writer !== FITTED_PAIR_TRIGRAM_WRITER_ID) return {};
   return { stressedRootOpening: optionalSetting(config.pronunciation, "stressedRootOpening") };
 }
 

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createGenerator, createSeededRng, englishConfig } from "../../index.js";
 import { loadFittedStressTable } from "../fitted-stress-data.js";
 import { rootRules } from "../root-engine.js";
-import { JOINT_RIME_ONSET_ENGINE_ID } from "./joint-rime-onset.js";
-import { jointRimeOnsetConfigFromLanguage, rootPhonologyFromLanguage } from "./language-adapters.js";
+import { JOINT_RIME_ONSET_ENGINE_ID } from "../../config/builtin-ids.js";
+import { jointRimeOnsetConfigFor, rootPhonologyFor } from "../../test-support/root-engine-inputs.js";
 import {
   backoffPositionWeight,
   buildCodaLengthFactors,
@@ -359,7 +359,7 @@ describe("D3 onset redraw rime legality", () => {
 describe("unstressed final schwa coda weights", () => {
   const { pronunciation } = englishConfig;
   const fitted = { ...pronunciation.stress.fitted!, finalSchwaCodas: { k: { n: 32, l: 500 }, l: { m: 32 } } };
-  const rules = rootRules(jointRimeOnsetConfigFromLanguage(englishConfig), rootPhonologyFromLanguage({
+  const rules = rootRules(jointRimeOnsetConfigFor(englishConfig), rootPhonologyFor({
     ...englishConfig, pronunciation: { ...pronunciation, stress: { ...pronunciation.stress, fitted } },
   }));
   const tables = loadFittedEngineTables();
@@ -464,8 +464,8 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
   it("prefers non-empty fitted codas for the same vowel before vowel-blind audit codas (#621)", () => {
     const tables = loadFittedEngineTables();
     const rules = rootRules(
-      jointRimeOnsetConfigFromLanguage(englishConfig),
-      rootPhonologyFromLanguage(englishConfig),
+      jointRimeOnsetConfigFor(englishConfig),
+      rootPhonologyFor(englishConfig),
     );
     const toyTables: FittedEngineTables = {
       ...tables,
@@ -535,8 +535,8 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
     const marginalRows = [...medialUMarginal.entries()].map(([outcome, weight]) => ({ outcome, weight }));
     const marginals = buildStressMarginalProbabilities(marginalRows);
     const rules = rootRules(
-      jointRimeOnsetConfigFromLanguage(englishConfig),
-      rootPhonologyFromLanguage(englishConfig),
+      jointRimeOnsetConfigFor(englishConfig),
+      rootPhonologyFor(englishConfig),
     );
     const supported = new Set(rules.tables.positionPhonemes.nucleus.map(p => p.sound));
     const targetProb = 0.02;
@@ -638,7 +638,7 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
     "draws %s nuclei at the fitted rates for each planned coda length", (pos, level) => {
       const tables = loadFittedEngineTables();
       const sampler = createNucleusSampler(tables, rootRules(
-        jointRimeOnsetConfigFromLanguage(englishConfig), rootPhonologyFromLanguage(englishConfig),
+        jointRimeOnsetConfigFor(englishConfig), rootPhonologyFor(englishConfig),
       ));
       // An empty target map leaves the stress-keyed vowel rows as they are.
       const stress = level && { key: `${pos} ${level}`, level, byNucleus: new Map(), byNucleusProbability: new Map() };
@@ -663,8 +663,8 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
     expect(initUHasOi).toBe(false);
 
     const rules = rootRules(
-      jointRimeOnsetConfigFromLanguage(englishConfig),
-      rootPhonologyFromLanguage(englishConfig),
+      jointRimeOnsetConfigFor(englishConfig),
+      rootPhonologyFor(englishConfig),
     );
     const sampler = createNucleusSampler(tables, rules);
     const byNucleusProbability = new Map<string, number>(
@@ -688,8 +688,8 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
   it("preserves onset conditioning when stress-keyed tables are empty or partially populated", () => {
     const tables = loadFittedEngineTables();
     const rules = rootRules(
-      jointRimeOnsetConfigFromLanguage(englishConfig),
-      rootPhonologyFromLanguage(englishConfig),
+      jointRimeOnsetConfigFor(englishConfig),
+      rootPhonologyFor(englishConfig),
     );
     const emptyStressTables: FittedEngineTables = {
       ...tables,

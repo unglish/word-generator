@@ -2,13 +2,13 @@
  * Writer registry. Maps a `LanguageConfig.writer` id to a writer definition
  * translated once from the language config.
  */
+import { DEFAULT_WRITER_ID } from "../../config/builtin-ids.js";
 import type { LanguageConfig } from "../../config/language.js";
 import { optionalSetting } from "../../config/optional-setting.js";
 import type { Syllable, WrittenForm } from "../../types.js";
 import type { RNG } from "../../utils/random.js";
 import type { BaseSpelling } from "../base-spelling.js";
 import type { TraceCollector } from "../trace.js";
-import { FITTED_PAIR_TRIGRAM_WRITER_ID } from "./fitted-pair-trigram.js";
 
 export interface WriterInput {
   readonly syllables: Syllable[];
@@ -72,5 +72,3 @@ export function createWriterFromLanguage(config: LanguageConfig): Writer {
 export function listWriters(): string[] {
   return [...builders.keys()].sort();
 }
-
-export const DEFAULT_WRITER_ID = FITTED_PAIR_TRIGRAM_WRITER_ID;

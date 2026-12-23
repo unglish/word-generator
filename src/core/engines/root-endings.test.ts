@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createSeededRng, englishConfig, generateWord, type LanguageConfig } from "../../index.js";
 import { loadFittedEngineTables, type FittedEngineTables } from "./fitted-data.js";
 import { createJointRimeOnsetEngine } from "./joint-rime-onset.js";
-import { jointRimeOnsetConfigFromLanguage, rootPhonologyFromLanguage } from "./language-adapters.js";
+import { jointRimeOnsetConfigFor, rootPhonologyFor } from "../../test-support/root-engine-inputs.js";
 
 const tables = loadFittedEngineTables();
 const without: FittedEngineTables = { ...tables, rootEndings: undefined };
@@ -16,7 +16,7 @@ const planted = (ending: string): FittedEngineTables => ({
 
 function build(model: FittedEngineTables, syllables: number, language: LanguageConfig = englishConfig) {
   const engine = createJointRimeOnsetEngine(
-    { ...jointRimeOnsetConfigFromLanguage(language), model }, rootPhonologyFromLanguage(language));
+    { ...jointRimeOnsetConfigFor(language), model }, rootPhonologyFor(language));
   const plans = Array.from({ length: syllables }, (_, i) => ({ onsetLength: 1, codaLength: i === syllables - 1 ? 1 : 0 }));
   return Array.from({ length: SEEDS }, (_, seed) => {
     const rand = createSeededRng(seed);

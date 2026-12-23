@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig } from "../../index.js";
-import { JOINT_RIME_ONSET_ENGINE_ID } from "./joint-rime-onset.js";
+import { JOINT_RIME_ONSET_ENGINE_ID } from "../../config/builtin-ids.js";
 import { searchSeeds } from "../../test-support/find-example.js";
 
 const candidate = { ...englishConfig, rootEngine: JOINT_RIME_ONSET_ENGINE_ID };

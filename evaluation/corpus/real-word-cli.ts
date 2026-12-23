@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { englishConfig } from "../../src/config/english.js";
 import type { Syllable } from "../../src/types.js";
-import { DEFAULT_WRITER_ID } from "../../src/core/writers/registry.js";
+import { DEFAULT_WRITER_ID } from "../../src/config/builtin-ids.js";
 import { createSeededRng } from "../../src/utils/random.js";
 import { git } from "../quality/git.js";
 import { readSpellings } from "../quality/uci/reference.js";

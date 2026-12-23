@@ -1,30 +1,28 @@
 /**
- * Root engine registry. Maps a `LanguageConfig.rootEngine` id to an engine
- * definition translated once from the language config.
+ * Root engine registry. Maps an engine id to a definition that builds the engine
+ * from the config's root section.
  */
-import type { LanguageConfig } from "../../config/language.js";
-import { optionalSetting } from "../../config/optional-setting.js";
+import type { RootSection } from "../config-sections.js";
 import type { RootEngine, RootPhonology } from "../root-engine.js";
-import { JOINT_RIME_ONSET_ENGINE_ID } from "./joint-rime-onset.js";
 
 export interface RootEngineDefinition<Config = unknown> {
   readonly id: string;
-  configFromLanguage(config: LanguageConfig): Config;
+  configFromRoot(root: RootSection): Config;
   create(config: Config, phonology: RootPhonology): RootEngine;
 }
 
-type EngineBuilder = (config: LanguageConfig, phonology: RootPhonology) => RootEngine;
+type EngineBuilder = (root: RootSection, phonology: RootPhonology) => RootEngine;
 
 const builders = new Map<string, EngineBuilder>();
 
 export function registerRootEngine<Config>(definition: RootEngineDefinition<Config>): void {
   if (!definition.id.trim()) throw new Error("Root engine id must be nonempty.");
-  builders.set(definition.id, (config, phonology) =>
-    definition.create(definition.configFromLanguage(config), phonology));
+  builders.set(definition.id, (root, phonology) =>
+    definition.create(definition.configFromRoot(root), phonology));
 }
 
-export function createRootEngineFromLanguage(config: LanguageConfig, phonology: RootPhonology): RootEngine {
-  const id = optionalSetting(config, "rootEngine") ?? DEFAULT_ROOT_ENGINE_ID;
+export function createRootEngine(root: RootSection, phonology: RootPhonology): RootEngine {
+  const id = root.engine;
   const build = builders.get(id);
   if (!build) {
     const known = listRootEngines().join(", ") || "(none)";
@@ -33,11 +31,9 @@ export function createRootEngineFromLanguage(config: LanguageConfig, phonology: 
       : "";
     throw new Error(`Unknown root engine "${id}". Registered: ${known}.${replay}`);
   }
-  return build(config, phonology);
+  return build(root, phonology);
 }
 
 export function listRootEngines(): string[] {
   return [...builders.keys()].sort();
 }
-
-export const DEFAULT_ROOT_ENGINE_ID = JOINT_RIME_ONSET_ENGINE_ID;

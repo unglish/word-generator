@@ -32,6 +32,6 @@ export function createMoraStub(): RootEngine {
 
 registerRootEngine({
   id: "mora",
-  configFromLanguage: () => undefined,
+  configFromRoot: () => undefined,
   create: createMoraStub,
 });

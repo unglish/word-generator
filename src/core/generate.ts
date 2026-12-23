@@ -57,15 +57,21 @@ import {
   type StreamKey,
 } from "./stage-streams.js";
 import type { PhonotacticTables } from "./phonotactic-tables.js";
-import type { RootBuildInput, RootEngine, RootPhonology, RootTargets } from "./root-engine.js";
+import {
+  buildRootPhonology,
+  type RootBuildInput,
+  type RootEngine,
+  type RootPhonology,
+  type RootTargets,
+} from "./root-engine.js";
 import {
   sampleRootFinalCodaLength,
   sampleRootInitialOnsetLength,
   sampleVowelPairs,
   type RootEdgePolicy,
 } from "./shape-planner.js";
-import { createRootEngineFromLanguage } from "./engines/registry.js";
-import { rootPhonologyFromLanguage } from "./engines/language-adapters.js";
+import { configSections } from "./config-sections.js";
+import { createRootEngine } from "./engines/registry.js";
 import "./engines/builtin.js";
 import {
   createWriterFromLanguage,
@@ -93,7 +99,9 @@ const copyWeights = (weights: [number, number][]): [number, number][] =>
 
 export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   validateConfig(config);
-  const phonology = rootPhonologyFromLanguage(config);
+  const sections = configSections(config);
+  const { root } = sections;
+  const phonology = buildRootPhonology(sections.phonology);
   const { tables, stress: resolvedStress, nucleusRepair } = phonology;
   const resolvedPronunciation: PronunciationRuntimeConfig = {
     aspiration: resolveAspirationRules(config.pronunciation.aspiration),
@@ -104,7 +112,7 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   return {
     ...tables,
     config,
-    rootEngine: createRootEngineFromLanguage(config, phonology),
+    rootEngine: createRootEngine(root, phonology),
     ...resolveRootReadings(config),
     nucleusRepair,
     resolvedStress,
@@ -121,10 +129,10 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     rootEdgePolicy: {
       maxOnsetLength,
       maxCodaLength,
-      rootInitial: optionalSetting(config.generationWeights.onsetLength, "rootInitial"),
-      rootFinal: optionalSetting(config.generationWeights.codaLength, "rootFinal"),
-      planGuardProbability: config.hiatusPolicy?.planGuardProbability,
-      vowelPairs: config.hiatusPolicy?.vowelPairs,
+      rootInitial: root.edges.initial,
+      rootFinal: root.edges.final,
+      planGuardProbability: root.shape.planGuardProbability,
+      vowelPairs: root.vowelPairs,
     },
   };
 }

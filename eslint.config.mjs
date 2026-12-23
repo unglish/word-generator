@@ -46,8 +46,8 @@ export default tseslint.config(
     },
   },
   {
-    // Root engines are built from their own configs. Only the registry's
-    // language adapters translate a LanguageConfig into an engine config.
+    // Root engines are built from the config's root section and the shared
+    // phonology. Only config-sections.ts splits a LanguageConfig into those.
     // Inline import("…").LanguageConfig types are not caught here.
     files: [
       "src/core/engines/**/*.ts",
@@ -73,11 +73,9 @@ export default tseslint.config(
       "src/core/trace.ts",
     ],
     ignores: [
-      "src/core/engines/language-adapters.ts",
-      "src/core/engines/registry.ts",
       "**/*.test.ts",
     ],
-    rules: languageConfigBoundary("Root engines", "src/core/engines/language-adapters.ts"),
+    rules: languageConfigBoundary("Root engines", "src/core/config-sections.ts"),
   },
   {
     // Writers take their own config. Only the writers'
@@ -95,8 +93,8 @@ export default tseslint.config(
     ignores: ["src/core/engines/builtin.ts", "**/*.test.ts"],
     rules: {
       "no-restricted-imports": ["error", { patterns: [{
-        group: ["**/registry.js", "**/language-adapters.js"],
-        message: "Only engine registration modules connect factories to the language adapters and registry.",
+        group: ["**/registry.js", "**/builtin.js"],
+        message: "Only builtin.ts registers engine factories.",
       }] }],
     },
   },

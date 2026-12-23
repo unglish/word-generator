@@ -4,14 +4,13 @@
  * the last pair, the last pair, the last two letters, and the last letter
  * to the pair's share of all pairs.
  */
+import { FITTED_PAIR_TRIGRAM_WRITER_ID } from "../../config/builtin-ids.js";
 import { createFittedPairChainWriter, type FittedPairChainConfig, type MisreadPair } from "./fitted-pair-chain.js";
 import type { FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import type { JoinOdds } from "./fitted-pair-joins.js";
 import type { FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
 import type { InitialSpelling } from "./initial-spelling.js";
 import type { Writer } from "./registry.js";
-
-export const FITTED_PAIR_TRIGRAM_WRITER_ID = "fitted-pair-trigram";
 
 export interface FittedPairTrigramConfig {
   readonly table: FittedPairBigramTable;

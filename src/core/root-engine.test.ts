@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord, generateWords } from "../index.js";
-import {
-  DEFAULT_ROOT_ENGINE_ID,
-  listRootEngines,
-} from "./engines/registry.js";
+import { DEFAULT_ROOT_ENGINE_ID } from "../config/builtin-ids.js";
+import { listRootEngines } from "./engines/registry.js";
 import spellingThresholds from "../config/ngram-thresholds.json";
 import phonemeThresholds from "../config/phoneme-thresholds.json";
 import "../test-support/stub-engines.js";

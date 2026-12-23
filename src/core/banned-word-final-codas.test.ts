@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { englishConfig } from "../config/english.js";
 import type { LanguageConfig } from "../config/language.js";
-import { rootPhonologyFromLanguage } from "./engines/language-adapters.js";
+import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
 import { clusterBansAt, clusterKey, isHardBannedCluster, matchesClusterBan } from "./phonotactic-tables.js";
 
 const tables = (bannedWordFinalCodas: LanguageConfig["bannedWordFinalCodas"]) =>
-  rootPhonologyFromLanguage({ ...englishConfig, bannedWordFinalCodas }).tables;
+  rootPhonologyFor({ ...englishConfig, bannedWordFinalCodas }).tables;
 
 describe("bannedWordFinalCodas guard", () => {
   it("matches the English /bs bz gs gz/ bans", () => {
