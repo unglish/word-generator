@@ -539,8 +539,9 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
             total += weights[k];
             if (k >= ones) joined += weights[k];
           }
-          if (i === 0 && limitInitial) {
-            initial?.limit(sounds[1], singles[0], weights, total - joined, pair => chance(0, pair));
+          if (i === 0 && initial) {
+            if (limitInitial) initial.limit(sounds[1], singles[0], weights, total - joined, pair => chance(0, pair));
+            initial.limitByLength(syllables.length === 1, singles[0], weights, total - joined);
           }
           // Where the join odds apply and both sides have a chance, they share the draw out between one pair and
           // two. Each side's weights keep their proportions and the total stays, so the sums behind it stand.

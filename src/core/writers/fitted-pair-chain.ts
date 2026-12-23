@@ -1198,11 +1198,12 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
               total += w;
               if (isJoin) joined += w;
             }
-            if (i === 0 && limitInitial && initial) {
+            if (i === 0 && initial && (limitInitial || initial.hasLengthCap(phones[0].soundAtSpelling))) {
               const origSingles0 = sc.origSingles0;
               origSingles0.length = len1;
               for (let k = 0; k < len1; k++) origSingles0[k] = newToOld[lo1 + k];
-              initial.limit(secondSoundKey, origSingles0, weights, total - joined, prior0);
+              if (limitInitial) initial.limit(secondSoundKey, origSingles0, weights, total - joined, prior0);
+              initial.limitByLength(syllables.length === 1, origSingles0, weights, total - joined);
             }
             const site = joins ? joinAt[i] : undefined;
             if (site && joined > 0 && joined < total) {

@@ -161,6 +161,9 @@
   only when a repair has no other choice.
 - A sticky affix spelling pattern now runs once per rewrite. The morphology
   trace records an alternation only when spelling or sound changes.
+- English starts a root less often with `ph` (one syllable), `gn` (two or more)
+  and `kh`, each capped at its share of dictionary roots of that length.
+  *phings* is now *fings*, and *phoned* is *foaned*.
 - English generates fewer medial /ŋk/ clusters followed by /s/ (#618).
   The new [medial coda rule](./docs/phoneme-edge-contexts.md#medial-coda-drops)
   can change which root attempt wins and therefore change seeded output.
