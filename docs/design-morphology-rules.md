@@ -1,0 +1,108 @@
+# Design: shared rules for suffixes
+
+Status: **step 1 is built; the later steps are proposals.** Written 2026-12-22.
+
+## The problem
+
+Each suffix in `src/config/english.ts` used to carry its own copy of every rule.
+
+- **Copies drift.** English had 22 spelling rules for the join, listed 157 times
+  across 28 suffixes. #672 is a bug this caused: -ist, -ism, -ian and -ial have a
+  different silent-e rule from -ive and -ity.
+- **Stress is a fixed list in the engine.** An affix picks one of five
+  `stressEffect` values. None can look at the root, so -al can't treat *personal*
+  and *parental* differently.
+- **Sound changes belong to one suffix.** "k" becomes "s" before -ity, but not
+  before -ize, -ism or -ist (*criticize*).
+
+## What is built
+
+Rules have names and are written once. A suffix joins a **family** and inherits
+its settings. It can replace any of them.
+
+```ts
+const SUFFIX_FAMILIES = {
+  native: { stressEffect: "none", spelling: [/* rule names */] },
+  latin:  { stressEffect: "attract-preceding", hostCondition: LATINATE_VOWEL_HOST, spelling: [/* rule names */] },
+};
+
+{ family: "native", written: "ing", /* sounds, syllables */ }
+{ family: "latin",  written: "ize", stressEffect: "none", /* ... */ }
+{ family: "latin",  written: "ity", sounds: ["soften-k", "shorten-igh"], /* ... */ }
+```
+
+- **Spelling rules** apply in the order they are written. A rule can say which
+  affixes a family passes it to: y-to-i goes to every suffix that doesn't start
+  with "i". A suffix can name its exact rules instead, with `spelling`, or leave
+  some out, with `withoutSpelling`.
+- **Sound rules** are named too. Only -ity uses them so far.
+- **`expandAffixes`** in `src/config/affix-families.ts` turns families into the
+  plain affixes the engine already reads. The engine, custom configs and corpus
+  tools don't know about families, and there is no cost per word.
+
+Prefixes keep their own entries. They have no rules to share.
+
+## What English needs next
+
+I tested stress rules on ordinary words in the CMU dictionary. "Same words" are
+those whose base word is also in the list, with two or more syllables.
+
+| Suffix | Rule | English words it gets right | Alternative, same words |
+|---|---|---|---|
+| -al | weight | 92% of 581 | weight 92%, keep 78% (264 words) |
+| -ous | weight | 89% of 304 | weight 99%, keep 56% (77 words) |
+| -ary | weight | 90% of 120 | weight 86%, keep 80% (51 words) |
+| -ize, -ism, -ist | keep | 97%, 95%, 94% | weight 71%, 62%, 72% |
+| -ity, -tion, -sion | before | 98% each | |
+| -ial, -ian | before | 99%, 100% | |
+| -ive | **undecided** | weight 75% of 280 | weight 67%, keep 76% (129 words) |
+| -ory | **undecided** | weight 78% of 83 | weight 69%, keep 69% (35 words) |
+
+"Weight" stresses the syllable before the suffix if it has a long vowel or is
+closed, otherwise the one before that. "Keep" is today's `none`. "Before" is
+today's `attract-preceding`.
+
+- **"k" to "s" is shared.** It happens before -ity, -ize, -ism and -ist in 29 of
+  31 words, but not before -al (*musical*, 0 of 72) or native endings
+  (*panicking*).
+- **Vowel shortening belongs to -ity.** *Divine/divinity*, *serene/serenity*,
+  *sane/sanity*. "oo" stays long (*community*). -al, -ive, -ize and -ist keep
+  long vowels.
+
+## Steps
+
+Each is its own pull request.
+
+1. **Move English suffixes to named rules and families.** Done, with no change to
+   the English config the engine reads.
+2. **-al and -ous use the weight rule**, described in the language config instead
+   of added to the engine's list. Changes about 500 words per 200,000.
+3. **Share "k" to "s"** with -ize, -ism and -ist, about 75 words, and spell it
+   with "c". Today -ity writes *plusity* and never *-city*, unlike *publicity*.
+4. **-ity shortens "ee", "ay" and "oh"** as well as "igh", about 110 words.
+5. **Decide -ary, -ory and -ive** (#631), with a blind read for -ive.
+
+## Other varieties
+
+**British English** is the next planned variety (#555) and the check for this
+design. Doubling "l" in *travelling*, *traveller* and *marvellous*, but not
+*finalist*, is one new spelling rule named by the native family and -ous. It used
+to mean editing six suffixes. The tables aren't exported yet; that can wait until
+a variety needs them.
+
+**Other languages are out of scope.** The sound-pattern and spelling tables are
+bundled English files that a config can't replace, so morphology is not what
+stands in the way. A short trial of Turkish endings on the current joining code
+got vowel matching and stacking right. It lacked a shared "p" to "b" rule
+(*kitabım*) and left old stresses behind.
+
+Which suffix goes with which root is a separate question (#658). -ize stress that
+sits too close belongs there: -ize already keeps the root's stress, but lands on
+too many one-syllable roots (34%, English 3%).
+
+## Evidence and limits
+
+- English counts come from 45,904 ordinary CMU spellings. Bases were found by
+  spelling, so a few pairs are false. Some samples are small.
+- "ee" and "oo" count as heavy unless a vowel follows directly.
+- The British pattern has not been checked against a British dictionary.
