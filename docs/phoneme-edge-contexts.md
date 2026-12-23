@@ -15,12 +15,13 @@ must pass both filters; weighting then prefers its initial weight. Grapheme
 position fields have their own syllable-based contract and are unchanged here.
 
 The inventory's zero position weights include /ʊ/ at both ends (via
-`nucleusWordPosition`), /ŋ/ at the start, /h/ at the end, and /ʒ/ at both ends.
+`nucleusWordPosition`), /ŋ/ at the start, /h/ at the end, and /ʒ/ at the start.
 /ʊ/ has `nucleusWordPosition: { initial: 0, medial: 2, final: 0 }` so closed
 finals remain legal when legacy `endWord` is 0. The zero initial weight keeps
 words from opening with /ʊ/, which English almost never does (#500), and still
 allows /ʊ/ after an onset in the first syllable. /ŋ/ already has zero onset
-weight, /h/ zero coda weight, and /ʒ/ needs a separate distributional audit.
+weight and /h/ zero coda weight. /ʒ/ can end a word, as in *beige* and
+*garage*; the fitted tables set how often and after which vowels.
 
 English sets `forbidOpenCheckedFinal: true`. That bans /ɪ ɛ æ ʌ ʊ/ at an open
 final base-word edge during nucleus selection and post-coda / stress repair,

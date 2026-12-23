@@ -64,6 +64,8 @@
   *few* and *music*. About 2% of English seeds give a different word.
 - English roots can end in the soft "th" of *bathe* and *smooth*. About 1% of
   English seeds give a different word.
+- English roots can end in the "zh" of *beige* and *garage*. About 0.6% of
+  English seeds give a different word.
 - `createGenerator` copies its config. Editing a config, including
   `englishConfig`, no longer changes generators already built from it, or the
   default `generateWord`. Build a new generator to use the edited settings.
