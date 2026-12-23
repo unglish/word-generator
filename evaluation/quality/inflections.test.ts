@@ -177,7 +177,7 @@ describe("English fitted inflections (#658)", () => {
       const choice = candidate.trace!.morphology!.inflection;
       return choice?.planned === "ing" && weakIngHost(candidate.trace!) && choice.roll >= choice.switchProbability;
       // About 1 word in 20,000 to 80,000 rolls this high, so start near a known one.
-    }, { generator: prototype, property: "a high roll for -ing after weak /ɪŋ/", firstSeed: 70000, limit: 30000 });
+    }, { generator: prototype, property: "a high roll for -ing after weak /ɪŋ/", firstSeed: 60000, limit: 30000 });
     const exception = word.trace!.morphology!.inflection!;
     expect(exception.selected).toBe("ing");
     expect(generateWord(options).trace!.morphology!.inflection).toMatchObject({

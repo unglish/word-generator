@@ -46,7 +46,7 @@
         {"clean":"sorndon","hyphenated":"sorn&shy;don","pronunciation":"ˈsɔrn.dɑn"}
       ]
     },
-    {"name":"lexicon, bare","seed":4,"morphology":false,"stageDraws":{"set_constraints":157,"plan_shape":123,"select_segments":226,"assign_stress":29,"post_stress_repair":1,"spell":220,"render_pronunciation":15},
+    {"name":"lexicon, bare","seed":4,"morphology":false,"stageDraws":{"set_constraints":157,"plan_shape":123,"select_segments":224,"assign_stress":29,"spell":218,"render_pronunciation":14},
       "words": [
         {"clean":"code","hyphenated":"code","pronunciation":"kʰəʊd"},
         {"clean":"mablog","hyphenated":"ma&shy;blog","pronunciation":"məˈblɑg"},
@@ -58,7 +58,7 @@
         {"clean":"slastin","hyphenated":"sla&shy;stin","pronunciation":"ˈsleɪˌstɪn"},
         {"clean":"deaglin","hyphenated":"dea&shy;glin","pronunciation":"ˈdi:.glən"},
         {"clean":"hugocksuous","hyphenated":"hu&shy;gock&shy;su&shy;ous","pronunciation":"hʊˈgɑk.su.əs"},
-        {"clean":"crimba","hyphenated":"crim&shy;ba","pronunciation":"ˈkʰrɪm.bə"},
+        {"clean":"musmur","hyphenated":"mus&shy;mur","pronunciation":"ˈmjuz.mɚ"},
         {"clean":"avey","hyphenated":"a&shy;vey","pronunciation":"ˈæˌveɪ"},
         {"clean":"escring","hyphenated":"e&shy;scring","pronunciation":"ˈɛ.skrɪŋ"},
         {"clean":"steeve","hyphenated":"steeve","pronunciation":"sti:v"},
@@ -82,7 +82,7 @@
         {"clean":"jixplait","hyphenated":"jix&shy;plait","pronunciation":"dʒɪkˈspleɪt"},
         {"clean":"lession","hyphenated":"le&shy;ssion","pronunciation":"ˈlɛ.ʃən"},
         {"clean":"anolisters","hyphenated":"a&shy;no&shy;li&shy;sters","pronunciation":"əˈnɑ.lɪ.stɚz"},
-        {"clean":"scash","hyphenated":"scash","pronunciation":"skæʃ"},
+        {"clean":"mute","hyphenated":"mute","pronunciation":"mjut"},
         {"clean":"conger","hyphenated":"con&shy;ger","pronunciation":"ˈkʰɑŋ.gɚ"},
         {"clean":"tyema","hyphenated":"ty&shy;e&shy;ma","pronunciation":"tʰaɪˈi:.mə"},
         {"clean":"guare","hyphenated":"guare","pronunciation":"gɛr"},

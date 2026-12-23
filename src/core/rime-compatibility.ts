@@ -5,12 +5,16 @@ export type BannedNucleusCodaPairs = ReadonlyMap<string, ReadonlySet<string>>;
 
 type NucleusCodaRule = NonNullable<CodaConstraints["bannedNucleusCodaCombinations"]>[number];
 type OnsetRimeRule = NonNullable<CodaConstraints["bannedOnsetRimeCombinations"]>[number];
+type WholeOnsetRule = NonNullable<CodaConstraints["wholeOnsetRimes"]>[number];
 type RimePart = "nucleus" | "coda";
 
-/** Last onset sound to the nucleus or coda sounds it excludes from its root syllable. */
+/** The nucleus and coda sounds that an onset excludes from its root syllable. */
 export interface OnsetRimeBans {
+  /** Banned sounds by the onset's last sound. */
   nucleus?: BannedNucleusCodaPairs;
   coda?: BannedNucleusCodaPairs;
+  /** The rule for a whole onset, by {@link onsetKey}. Its coda bans include those of the onset's last sound. */
+  whole?: ReadonlyMap<string, { readonly nuclei: ReadonlySet<string>; readonly coda: ReadonlySet<string> }>;
 }
 
 export interface RootRimePolicy {
@@ -24,7 +28,7 @@ export function buildRootRimePolicy(constraints: CodaConstraints | undefined): R
   return {
     nucleusCoda: buildBannedNucleusPairs(pairs),
     followingOnset: buildBannedNucleusPairs(pairs, true),
-    onsetRime: buildOnsetRimeBans(constraints?.bannedOnsetRimeCombinations),
+    onsetRime: buildOnsetRimeBans(constraints?.bannedOnsetRimeCombinations, constraints?.wholeOnsetRimes),
   };
 }
 
@@ -64,23 +68,33 @@ function indexOnsetRimeRules(rules: readonly OnsetRimeRule[], part: RimePart): M
   return map.size ? map : undefined;
 }
 
-/** Index configured onset/rime rules by the onset's last sound. */
-export function buildOnsetRimeBans(rules: readonly OnsetRimeRule[] | undefined): OnsetRimeBans | undefined {
-  if (!rules) return undefined;
-  const bans = { nucleus: indexOnsetRimeRules(rules, "nucleus"), coda: indexOnsetRimeRules(rules, "coda") };
-  return bans.nucleus || bans.coda ? bans : undefined;
+/** Index one kind of rule by the onset's last sound and the other by the whole onset. */
+export function buildOnsetRimeBans(
+  rules: readonly OnsetRimeRule[] = [],
+  wholeRules: readonly WholeOnsetRule[] = [],
+): OnsetRimeBans | undefined {
+  const nucleus = indexOnsetRimeRules(rules, "nucleus");
+  const coda = indexOnsetRimeRules(rules, "coda");
+  const whole = new Map(wholeRules.flatMap(({ onsets, nuclei, bannedCoda = [] }) => onsets.map(onset => [
+    onset.join(" "),
+    { nuclei: new Set(nuclei), coda: new Set([...bannedCoda, ...coda?.get(onset.at(-1) ?? "") ?? []]) },
+  ] as const)));
+  if (!nucleus && !coda && !whole.size) return undefined;
+  return { nucleus, coda, ...(whole.size && { whole }) };
 }
 
-/** The nucleus or coda sounds that a syllable's onset excludes, if any. */
-export function excludedAfterOnset(
+/** An onset's sounds joined with a space. */
+export function onsetKey(onset: readonly Phoneme[]): string {
+  return onset.map(({ sound }) => sound).join(" ");
+}
+
+/** The coda sounds that a syllable's onset excludes, if any. */
+export function excludedCodaAfterOnset(
   onset: readonly Phoneme[] | undefined,
-  part: RimePart,
   bans?: OnsetRimeBans,
 ): ReadonlySet<string> | undefined {
-  const indexed = bans?.[part];
-  if (!indexed) return undefined;
-  const last = onset?.at(-1);
-  return last ? indexed.get(last.sound) : undefined;
+  if (!onset?.length) return undefined;
+  return bans?.whole?.get(onsetKey(onset))?.coda ?? bans?.coda?.get(onset[onset.length - 1].sound);
 }
 
 export function isNucleusCompatibleWithOnset(
@@ -88,7 +102,9 @@ export function isNucleusCompatibleWithOnset(
   onset: readonly Phoneme[] | undefined,
   bans?: OnsetRimeBans,
 ): boolean {
-  return !excludedAfterOnset(onset, "nucleus", bans)?.has(nucleus);
+  if (!onset?.length) return true;
+  if (bans?.nucleus?.get(onset[onset.length - 1].sound)?.has(nucleus)) return false;
+  return bans?.whole?.get(onsetKey(onset))?.nuclei.has(nucleus) ?? true;
 }
 
 /** Configured exclusions apply to any nucleus/coda pair within a syllable. */
@@ -164,7 +180,7 @@ export function assertRootRimeCompatibility(
 ): void {
   if (!policy.nucleusCoda?.size && !policy.followingOnset?.size && !policy.onsetRime) return;
   for (const [si, syllable] of syllables.entries()) {
-    const codaBans = excludedAfterOnset(syllable.onset, "coda", policy.onsetRime);
+    const codaBans = excludedCodaAfterOnset(syllable.onset, policy.onsetRime);
     const onsetBanned = codaBans && syllable.coda.find(phoneme => codaBans.has(phoneme.sound));
     if (onsetBanned) {
       throw new Error(`Excluded lexical-root onset/rime pair /${syllable.onset.at(-1)!.sound}/ + /${onsetBanned.sound}/ at syllable ${si}.`);
