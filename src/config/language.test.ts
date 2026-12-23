@@ -511,10 +511,14 @@ describe("validateConfig", () => {
 
   it("uses the migrated custom spelling for a sound outside the fitted table", () => {
     const forms = { "ɜ": "ir" };
+    // English never draws this sound, so leave stress repair no other vowel to pick.
+    const { stress } = englishConfig.pronunciation;
+    const stressedNucleusBan = [...englishConfig.phonemeMaps.nucleus.keys()].filter(sound => sound !== "ɜ");
+    const pronunciation = { ...englishConfig.pronunciation, stress: { ...stress, nucleus: { ...stress.nucleus, stressedNucleusBan } } };
     for (const fallbackSpellings of [forms, Object.create(forms), viaGet(forms, "ɜ"), rejectUnknownReads(forms)]) {
-      const generator = createGenerator({ ...englishConfig, fallbackSpellings });
-      const word = generator.generateWord({ seed: 1480, trace: true });
-      expect(word.written.clean).toBe("untouchirnal");
+      const generator = createGenerator({ ...englishConfig, pronunciation, fallbackSpellings });
+      const word = generator.generateWord({ seed: 3, syllableCount: 1, morphology: false, trace: true });
+      expect(word.written.clean).toContain("ir");
       expect(word.trace!.graphemeSelections).toContainEqual(expect.objectContaining({ phoneme: "ɜ", emitted: "ir" }));
     }
   });
@@ -901,6 +905,17 @@ describe("validateConfig", () => {
       },
     });
   }
+
+  it("accepts a syllable weight only on a suffix that attracts stress, with known vowels", () => {
+    const configFor = (settings: Partial<Affix>) => {
+      const morphology = englishConfig.morphology!;
+      return { ...englishConfig, morphology: { ...morphology, suffixes: morphology.suffixes.map((s) => s.written === "ive" ? { ...s, ...settings } : s) } };
+    };
+    expect(() => validateConfig(configFor({ skipLightSyllable: { longVowels: ["i:"] } }))).not.toThrow();
+    expect(() => validateConfig(configFor({ skipLightSyllable: { longVowels: ["i:"] }, stressEffect: "none" }))).toThrow(/attract-preceding/);
+    expect(() => validateConfig(configFor({ skipLightSyllable: { longVowels: ["zz"] } }))).toThrow(/unknown phoneme "zz"/);
+    expect(() => validateConfig(configFor({ skipLightSyllable: { longVowels: ["i:"], rhoticVowels: ["zz"] } }))).toThrow(/unknown phoneme "zz"/);
+  });
 
   it("applies a strict boundary transform with only the required settings", () => {
     const transform = rejectUnknownReads({ name: "double-b", match: /b$/, replace: "bb" });

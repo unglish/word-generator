@@ -422,6 +422,48 @@ describe("morphology", () => {
       expect(ctx.word.syllables[1].stress).toBe("ˈ");
       expect(ctx.word.syllables[0].stress).toBe("ˌ");
     });
+
+    describe("skipLightSyllable", () => {
+      const alSuffix: Affix = {
+        ...tionSuffix, written: "al", phonemes: ["ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["l"] }],
+        skipLightSyllable: { longVowels: ["aɪ"], rhoticVowels: ["ɚ"] },
+      };
+      const light = (stress?: Syllable["stress"]) => makeSyllable(["s"], ["ə"], ["n"], stress);
+      const stressAfterAl = (root: ReturnType<typeof makeSyllable>[], prefix?: Affix) => {
+        const ctx = makeContext(root, "root");
+        const keepHiatus = { ...englishConfig.morphology!, morphophonemicPolicy: undefined };
+        applyMorphology(makeRuntime(allPhonemes, keepHiatus), ctx, prefix
+          ? { template: "both", prefix, suffix: alSuffix }
+          : { template: "suffixed", suffix: alSuffix });
+        return ctx.word.syllables.map((syllable) => syllable.stress ?? "-").join("");
+      };
+      const open = (stress?: Syllable["stress"]) => makeSyllable(["p"], ["ɪ"], [], stress);
+
+      it.each([
+        ["a light syllable (personal)", light(), "ˈ--"],
+        ["a light syllable with secondary stress", light("ˌ"), "ˈ--"],
+        ["a closed syllable (parental)", makeSyllable(["r"], ["ɛ"], ["n", "t"]), "ˌˈ-"],
+        ["a long vowel (primeval)", makeSyllable(["m"], ["aɪ"], ["v"]), "ˌˈ-"],
+        ["er and a consonant (external)", makeSyllable(["t"], ["ɚ"], ["n"]), "ˌˈ-"],
+        ["er alone (general)", makeSyllable(["n"], ["ɚ"], []), "ˈ--"],
+      ])("reads %s", (_, last, expected) => {
+        expect(stressAfterAl([open("ˈ"), last])).toBe(expected);
+      });
+
+      it("keeps the root's own final stress (referral)", () => {
+        expect(stressAfterAl([open(), light("ˈ")])).toBe("-ˈ-");
+      });
+
+      it("leaves no stress in the root beside the new main stress", () => {
+        expect(stressAfterAl([open("ˈ"), open(), light("ˌ")])).toBe("-ˈ--");
+        expect(stressAfterAl([open("ˈ"), open(), open(), light("ˌ")])).toBe("ˌ-ˈ--");
+      });
+
+      it("never moves stress onto a prefix", () => {
+        expect(stressAfterAl([light("ˈ")], simplePrefix)).toBe("ˌˈ-");
+        expect(stressAfterAl([open("ˈ"), light()], simplePrefix)).toBe("ˌˈ--");
+      });
+    });
   });
 
   describe("morphophonemic alternations", () => {

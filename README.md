@@ -356,6 +356,13 @@ the redraw. English uses this to select among `-tion`, `-sion`, `-ation`,
 `-ition` and `-ution`. The last three stress their linking vowel and clear
 stress immediately before it. See [affix host conditions](./docs/morphological-hiatus.md#affix-host-conditions).
 
+A suffix with `stressEffect: "attract-preceding"` stresses the root syllable
+before it. Set `skipLightSyllable` to stress one syllable earlier when that
+syllable is light, as English does for `-al` and `-ous` (*personal*, but
+*parental*). List the `longVowels` that make a syllable heavy, and any
+`rhoticVowels` that count as a vowel and a consonant. A root already stressed
+on its last syllable keeps that stress.
+
 English uses `openFinalNucleusReplacements` on `-ed`, `-er`, `-est`, `-ery`,
 `-ing` and `-able`. When a root ends in an open syllable with /ə/ or /ɑ/, the generator
 can choose another vowel before spelling the root. This makes endings such

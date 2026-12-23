@@ -343,6 +343,13 @@ export interface OpenFinalNucleusReplacement {
   readonly probability?: number;
 }
 
+/** Which syllables are heavy: a long vowel, or two consonants before the next vowel. */
+export interface SyllableWeight {
+  readonly longVowels: readonly string[];
+  /** Vowels that count as a vowel plus one consonant, such as "er". */
+  readonly rhoticVowels?: readonly string[];
+}
+
 export interface Affix {
   type: "prefix" | "suffix";
   written: string;
@@ -350,6 +357,11 @@ export interface Affix {
   syllables?: AffixSyllable[];
   syllableCount: number;
   stressEffect: "none" | "attract-preceding" | "primary" | "primary-no-clash" | "secondary";
+  /**
+   * With `attract-preceding`, pass over a light syllable before the suffix and
+   * stress the one before it (*personal*, but *parental*).
+   */
+  skipLightSyllable?: SyllableWeight;
   frequency: number;
   boundaryTransforms?: BoundaryTransform[];
   allomorphs?: AllomorphVariant[];
@@ -1120,6 +1132,16 @@ function validateMorphology(morphology: MorphologyConfig, phonemeSounds: Readonl
     validateAffixSyllables(affix.syllables, label);
     if (affix.hostGroup !== undefined && (typeof affix.hostGroup !== "string" || !affix.hostGroup.trim())) {
       throw new Error(`${label}.hostGroup must be a non-empty string`);
+    }
+    if (affix.skipLightSyllable !== undefined) {
+      const path = `${label}.skipLightSyllable`;
+      if (affix.type !== "suffix" || affix.stressEffect !== "attract-preceding") {
+        throw new Error(`${path} needs a suffix with stressEffect "attract-preceding"`);
+      }
+      assertRecord(affix.skipLightSyllable, path);
+      const { longVowels, rhoticVowels } = affix.skipLightSyllable;
+      validateSelector({ sounds: longVowels }, path, false);
+      if (rhoticVowels !== undefined) validateSelector({ sounds: rhoticVowels }, path, false);
     }
     if (affix.hostCondition !== undefined) {
       if (!Array.isArray(affix.hostCondition) || !affix.hostCondition.length) throw new Error(`${label}.hostCondition must be a non-empty array when provided`);
