@@ -184,6 +184,9 @@ export const englishClusterConstraint: ClusterConstraint = {
   repair: "drop-coda",
 };
 
+/** Consonant + "y", as in cute, few, music, pure, huge, beauty and view. */
+const ENGLISH_Y_ONSETS = ["k", "f", "m", "p", "h", "b", "v"].map((consonant) => [consonant, "j"]);
+
 export const englishCodaConstraints: CodaConstraints = {
   bannedCodas: ["h"],
   allowedFinal: [
@@ -228,6 +231,10 @@ export const englishCodaConstraints: CodaConstraints = {
   bannedOnsetRimeCombinations: [
     { onsetFinal: ["r"], nucleus: ["ɚ"], coda: ["r"] },
   ],
+  // The vowels of cute, cure, document and occupy. Dictionary roots put another
+  // vowel after these onsets in 9 of 523 syllables. Of these vowels only /ə/ can
+  // precede /ŋ/, and it can't be stressed, so /ŋ/ is banned too.
+  wholeOnsetRimes: [{ onsets: ENGLISH_Y_ONSETS, nuclei: ["u", "ʊ", "ə", "ɚ"], bannedCoda: ["ŋ"] }],
 };
 
 export const englishClusterLimits: ClusterLimits = {
@@ -271,6 +278,7 @@ export const englishClusterLimits: ClusterLimits = {
     ["θ","r"],["ʃ","r"],["t","w"],["k","w"],["s","w"],
     ["s","l"],["s","m"],["s","n"],["s","p"],["s","t"],["s","k"],
     ["s","p","l"],["s","p","r"],["s","t","r"],["s","k","r"],["s","k","w"],
+    ...ENGLISH_Y_ONSETS,
   ],
 };
 

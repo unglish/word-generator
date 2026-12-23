@@ -24,6 +24,11 @@ const REAL_WORDS: Record<string, Row[]> = {
     ["sleep", "ˈsli:p"], ["small", "ˈsmɔl"], ["snow", "ˈsnəʊ"], ["spin", "ˈspɪn"], ["stop", "ˈstɑp"], ["skin", "ˈskɪn"],
     ["splash", "ˈsplæʃ"], ["spring", "ˈsprɪŋ"], ["street", "ˈstri:t"], ["screen", "ˈskri:n"], ["squid", "ˈskwɪd"],
   ],
+  "a consonant and y at the start, before the vowels of cute, cure and document": [
+    ["cute", "ˈkjut"], ["few", "ˈfju"], ["music", "ˈmju.zɪk"], ["pure", "ˈpjʊr"], ["huge", "ˈhjudʒ"], ["beauty", "ˈbju.ti:"],
+    ["view", "ˈvju"], ["cure", "ˈkjɚ"], ["document", "ˈdɑ.kjə.mənt"], ["popular", "ˈpɑ.pjə.lɚ"], ["occupy", "ˈɑ.kjə.paɪ"],
+  ],
+  "any vowel after y alone": [["yard", "ˈjɑrd"], ["yell", "ˈjɛl"], ["youth", "ˈjuθ"]],
   "one sound at the end": [
     ["cup", "ˈkʌp"], ["web", "ˈwɛb"], ["foot", "ˈfʊt"], ["bed", "ˈbɛd"], ["book", "ˈbʊk"], ["bag", "ˈbæg"],
     ["leaf", "ˈli:f"], ["love", "ˈlʌv"], ["bus", "ˈbʌs"], ["nose", "ˈnəʊz"], ["dish", "ˈdɪʃ"],
@@ -87,7 +92,7 @@ const REFUSED_REAL_WORDS: Record<string, [RefusedPart, Row[]]> = {
 const IMPOSSIBLE_WORDS: Record<string, [RefusedPart, Row[]]> = {
   "sounds no word starts with": ["start", [
     ["tlip", "ˈtlɪp"], ["dlog", "ˈdlɔg"], ["bnick", "ˈbnɪk"], ["srip", "ˈsrɪp"], ["vlim", "ˈvlɪm"], ["rtak", "ˈrtæk"],
-    ["mgla", "ˈmglɑ"], ["zdram", "ˈzdræm"], ["stlap", "ˈstlæp"], ["psplit", "ˈpsplɪt"], ["ngat", "ˈŋæt"], ["zhat", "ˈʒæt"],
+    ["mgla", "ˈmglɑ"], ["zdram", "ˈzdræm"], ["stlap", "ˈstlæp"], ["psplit", "ˈpsplɪt"], ["lyoot", "ˈljut"], ["ngat", "ˈŋæt"], ["zhat", "ˈʒæt"],
     ["atlas split as a-tlas", "ˈæ.tləs"], ["banger split as ba-nger", "ˈbæ.ŋɚ"],
   ]],
   "sounds no word ends with": ["end", [
@@ -132,6 +137,9 @@ const IMPOSSIBLE_WORDS: Record<string, [RefusedPart, Row[]]> = {
     ["boon with the vowel of foot", "ˈbʊn"], ["loom with the vowel of foot", "ˈlʊm"], ["ooftah", "ˈʊf.tə"],
   ]],
   "the vowel of fur beside an r": ["vowel", [["burr", "ˈbɚr"], ["drur", "ˈdrɚ"], ["brurt", "ˈbrɚt"]]],
+  "another vowel after a consonant and y": ["vowel", [
+    ["kyit", "ˈkjɪt"], ["myay", "ˈmjeɪ"], ["fyosh", "ˈfjɑʃ"], ["pyell", "ˈpjɛl"], ["hyat", "ˈhjæt"], ["byee", "ˈbji:"], ["vyoe", "ˈvjəʊ"], ["cyung", "kjəŋ"],
+  ]],
   "a short vowel at the very end": ["vowel", [
     ["bih", "ˈbɪ"], ["teh", "ˈtɛ"], ["blah with the vowel of cat", "ˈblæ"], ["duh", "ˈdʌ"], ["puh", "ˈpʊ"],
   ]],

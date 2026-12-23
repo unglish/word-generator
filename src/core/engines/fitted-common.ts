@@ -30,9 +30,10 @@ import { noDraws } from "../stage-streams.js";
 import { traceStage } from "../trace.js";
 import type { RNG } from "../../utils/random.js";
 import {
-  excludedAfterOnset,
+  excludedCodaAfterOnset,
   isNucleusCompatibleWithCoda,
   isNucleusCompatibleWithOnset,
+  onsetKey,
 } from "../rime-compatibility.js";
 import {
   clusterBansAt,
@@ -161,10 +162,10 @@ export function prepareRimes(
     const onsetTail = onset.at(-1)?.sound ?? "";
     // A cluster ending in the same phone must never share a singleton's CəC weights.
     const single = onset.length === 1 && nucleus.length === 1 && vowel === "ə" && length === 1;
-    const key = `${vowel}/${length}/${onsetTail}/${single}`;
+    const key = `${vowel}/${length}/${onsetKey(onset)}/${single}`;
     let entry = distributions.get(key);
     if (!entry) {
-      const banned = excludedAfterOnset(onset, "coda", rimeRules.onsetRime);
+      const banned = excludedCodaAfterOnset(onset, rimeRules.onsetRime);
       const accept = (phones: readonly Phoneme[]): boolean => {
         if (banned && phones.some((p) => banned.has(p.sound))) return false;
         if (!hardOk(phones)) return false;
@@ -280,7 +281,7 @@ export function rimeAccept(
   onset: readonly Phoneme[],
   isEndOfWord: boolean,
 ): (nucleus: Phoneme[], coda: Phoneme[]) => boolean {
-  const bannedCoda = excludedAfterOnset(onset, "coda", rules.nucleusRepair.rimes.onsetRime);
+  const bannedCoda = excludedCodaAfterOnset(onset, rules.nucleusRepair.rimes.onsetRime);
   const hardOk = clusterHardBanAccept(rules, "coda", isEndOfWord);
   return (nucleus, coda) => {
     const nucleusSound = nucleus[0]?.sound;
@@ -726,17 +727,14 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
     return backoffPositionWeight(exactTotal, classTotal);
   };
   const onsetRimeBans = rules.nucleusRepair.rimes.onsetRime;
-  const acceptByOnsetLast = new Map<string | undefined, (phones: readonly Phoneme[]) => boolean>();
-  const getAccept = (onsetLast: string | undefined, onset: readonly Phoneme[]) => {
-    let accept = acceptByOnsetLast.get(onsetLast);
+  const acceptByOnset = new Map<string, (phones: readonly Phoneme[]) => boolean>();
+  const getAccept = (onset: readonly Phoneme[]) => {
+    const key = onsetKey(onset);
+    let accept = acceptByOnset.get(key);
     if (!accept) {
-      const banned = excludedAfterOnset(onset, "nucleus", onsetRimeBans);
-      accept = (phones: readonly Phoneme[]) => {
-        const sound = phones[0]?.sound;
-        if (!sound) return false;
-        return !banned?.has(sound);
-      };
-      acceptByOnsetLast.set(onsetLast, accept);
+      const allowed = new Set([...supportedNuclei].filter(sound => isNucleusCompatibleWithOnset(sound, onset, onsetRimeBans)));
+      accept = (phones: readonly Phoneme[]) => allowed.has(phones[0]?.sound);
+      acceptByOnset.set(key, accept);
     }
     return accept;
   };
@@ -766,7 +764,7 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
   const onsetVowelFactors = new Map<string, ReadonlyMap<string, number> | undefined>();
   const getOnsetVowelFactors = (pos: FittedPos, onset: readonly Phoneme[], onsetLast: string) => {
     if (!model.onsetVowels) return undefined;
-    const sounds = onset.map(phone => phone.sound).join(" ");
+    const sounds = onsetKey(onset);
     const prior = PRIOR_ONSET_SYLLABLES[pos === "mono" ? "mono" : "longer"];
     const key = `${prior}|${sounds}`;
     if (!onsetVowelFactors.has(key)) {
@@ -863,7 +861,7 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
       rows = rows.map(row =>
         row.outcome === penalty.sound ? { ...row, weight: row.weight * penalty.multiplier } : row);
     }
-    return sample(rows, rand, 1, getAccept(onset.at(-1)?.sound, onset));
+    return sample(rows, rand, 1, getAccept(onset));
   };
 }
 

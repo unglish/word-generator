@@ -21,6 +21,18 @@ available, including extended codas such as /æŋz/ and /æŋk/.
 English also excludes /ʊ/ before a coda /n/ or /m/, which English almost never
 has (#500). A following /n/ or /m/ onset is unaffected, as in *woman*.
 
+### Rimes after a whole onset
+
+A `wholeOnsetRimes` entry lists whole onsets, the only nuclei that may follow
+them and any coda sounds they ban. Other onsets are unaffected, even with the
+same last sound. Leave each onset a vowel that can be stressed before every coda
+sound it allows, because stress repair throws when it finds none.
+English uses it for a consonant and /j/. *Cute*, *cure* and *document* put /u/,
+/ʊ/, /ɚ/ or /ə/ after one, and only 9 of 523 dictionary root syllables have
+another vowel there. It also bans /ŋ/, which only the unstressed /ə/ could
+precede. /j/ alone takes any vowel, as in *yard*. The generator checks
+the rule wherever it chooses an onset or a nucleus, and before spelling.
+
 ### Following onset
 
 An entry with `followingOnset: true` also bans its consonants as the first onset

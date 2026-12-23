@@ -3,7 +3,7 @@ import { createGenerator, englishConfig, TraceCollector } from "../index.js";
 import type { LanguageConfig } from "../config/language.js";
 import type { Phoneme, Syllable, Word, WordGenerationContext } from "../types.js";
 import {
-  assertRootRimeCompatibility, buildOnsetRimeBans, excludedAfterOnset, isNucleusCompatibleWithOnset,
+  assertRootRimeCompatibility, buildOnsetRimeBans, excludedCodaAfterOnset, isNucleusCompatibleWithOnset,
 } from "./rime-compatibility.js";
 import { repairRootNuclei, repairStressedNuclei } from "./nucleus-repair.js";
 
@@ -63,12 +63,12 @@ describe("onset /r/ before an r-coloured rime (#497)", () => {
   it("applies to every onset ending in /r/, and only those", () => {
     for (const onset of [["r"], ["d", "r"], ["s", "t", "r"]]) {
       expect(isNucleusCompatibleWithOnset("ɚ", onset.map(phone), bans), onset.join("")).toBe(false);
-      expect(excludedAfterOnset(onset.map(phone), "coda", bans)).toEqual(new Set(["r"]));
+      expect(excludedCodaAfterOnset(onset.map(phone), bans)).toEqual(new Set(["r"]));
     }
     expect(isNucleusCompatibleWithOnset("ɚ", [phone("d")], bans)).toBe(true);
     expect(isNucleusCompatibleWithOnset("ɚ", [], bans)).toBe(true);
     expect(isNucleusCompatibleWithOnset("u", [phone("r")], bans)).toBe(true);
-    expect(excludedAfterOnset([phone("r"), phone("w")], "coda", bans)).toBeUndefined();
+    expect(excludedCodaAfterOnset([phone("r"), phone("w")], bans)).toBeUndefined();
   });
 
   it("rejects either shape in a lexical root", () => {

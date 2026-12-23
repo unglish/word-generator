@@ -60,6 +60,8 @@
 
 ### Changed
 
+- English roots can start a syllable with a consonant and "y", as in *cute*,
+  *few* and *music*. About 2% of English seeds give a different word.
 - `createGenerator` copies its config. Editing a config, including
   `englishConfig`, no longer changes generators already built from it, or the
   default `generateWord`. Build a new generator to use the edited settings.
@@ -279,6 +281,8 @@
 - `codaConstraints.bannedOnsetRimeCombinations`: nuclei and coda sounds banned
   after an onset ending in one of `onsetFinal` within a lexical-root syllable.
   Generation and nucleus repairs skip them; affix syllables are exempt (#497).
+- `codaConstraints.wholeOnsetRimes`: for each listed whole onset within a
+  lexical-root syllable, the only nuclei allowed and the coda sounds banned.
 - `VowelReductionRule.codaModifiers`: probability multipliers keyed on the first
   coda consonant, matched with the shared phoneme selector fields (`sounds`,
   `manner`, `place`, `voiced`). English blocks /ɪ/ → /ə/ before /ŋ k g ʃ tʃ dʒ
