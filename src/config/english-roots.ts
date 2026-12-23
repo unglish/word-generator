@@ -194,7 +194,7 @@ export const englishCodaConstraints: CodaConstraints = {
     "f", "v", "s", "z", "ʃ", "ʒ",
     "tʃ", "dʒ",
     "m", "n", "ŋ",
-    "l", "r", "θ",
+    "l", "r", "θ", "ð",
   ],
   voicingAgreement: true,
   homorganicNasalStop: true,

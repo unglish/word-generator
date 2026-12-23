@@ -32,7 +32,7 @@ const REAL_WORDS: Record<string, Row[]> = {
   "one sound at the end": [
     ["cup", "ˈkʌp"], ["web", "ˈwɛb"], ["foot", "ˈfʊt"], ["bed", "ˈbɛd"], ["book", "ˈbʊk"], ["bag", "ˈbæg"],
     ["leaf", "ˈli:f"], ["love", "ˈlʌv"], ["bus", "ˈbʌs"], ["nose", "ˈnəʊz"], ["dish", "ˈdɪʃ"],
-    ["watch", "ˈwɑtʃ"], ["bridge", "ˈbrɪdʒ"], ["moth", "ˈmɔθ"], ["ham", "ˈhæm"], ["pin", "ˈpɪn"], ["bell", "ˈbɛl"], ["car", "ˈkɑr"],
+    ["watch", "ˈwɑtʃ"], ["bridge", "ˈbrɪdʒ"], ["moth", "ˈmɔθ"], ["bathe", "ˈbeɪð"], ["smooth", "ˈsmuð"], ["with", "ˈwɪð"], ["ham", "ˈhæm"], ["pin", "ˈpɪn"], ["bell", "ˈbɛl"], ["car", "ˈkɑr"],
   ],
   "more sounds at the end": [
     ["jump", "ˈdʒʌmp"], ["hand", "ˈhænd"], ["tent", "ˈtɛnt"], ["bank", "ˈbæŋk"], ["lunch", "ˈlʌntʃ"], ["sponge", "ˈspʌndʒ"],
