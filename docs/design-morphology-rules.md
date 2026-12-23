@@ -11,7 +11,7 @@ Each suffix in `src/config/english.ts` used to carry its own copy of every rule.
   different silent-e rule from -ive and -ity.
 - **Stress could not look at the root.** An affix picks one of five `stressEffect`
   values, so -al treated *personal* and *parental* the same.
-- **Sound changes belong to one suffix.** "k" becomes "s" before -ity, but not
+- **Sound changes belonged to one suffix.** "k" became "s" before -ity, but not
   before -ize, -ism or -ist (*criticize*).
 
 ## What is built
@@ -38,7 +38,9 @@ const SUFFIX_FAMILIES = {
   vowels. With it, -al and -ous pass over a light last syllable, which then loses
   any stress (*personal*), and stress a heavy one (*parental*). A root already
   stressed on its last syllable stays that way (*referral*).
-- **Sound rules** are named too. Only -ity uses them so far.
+- **Sound rules** are named too. A rule can ask for a kind of root syllable: any
+  "k" softens before -ity (*opacity*), but only a weak "-ic" does before -ize,
+  -ism and -ist (*criticize*, but *monarchist*).
 - **`expandAffixes`** in `src/config/affix-families.ts` turns families into the
   plain affixes the engine already reads. The engine, custom configs and corpus
   tools don't know about families, and there is no cost per word.
@@ -68,8 +70,8 @@ consonant as closed and keeping a root's own final stress, raise -al from 92% to
 `none`. "Before" is today's `attract-preceding`.
 
 - **"k" to "s" is shared.** It happens before -ity, -ize, -ism and -ist in 29 of
-  31 words, but not before -al (*musical*, 0 of 72) or native endings
-  (*panicking*).
+  31 words. Before -ize, -ism and -ist, those roots all end in a weak "-ic". It
+  does not happen before -al (*musical*, 0 of 72) or native endings (*panicking*).
 - **Vowel shortening belongs to -ity.** *Divine/divinity*, *serene/serenity*,
   *sane/sanity*. "oo" stays long (*community*). -al, -ive, -ize and -ist keep
   long vowels.
@@ -82,8 +84,8 @@ Each is its own pull request.
    the English config the engine reads.
 2. **-al and -ous use the weight rule.** Done. Changes 538 words per 200,000.
    Roots in a weak "-le" take "-ul-" (*fable*, *fabulous*).
-3. **Share "k" to "s"** with -ize, -ism and -ist, about 75 words, and spell it
-   with "c". Today -ity writes *plusity* and never *-city*, unlike *publicity*.
+3. **Share "k" to "s"** with -ize, -ism and -ist, and spell it with "c". Done.
+   Changes 59 words per 200,000: 40 in -ity and 19 in the others.
 4. **-ity shortens "ee", "ay" and "oh"** as well as "igh", about 110 words.
 5. **Decide -ary, -ory and -ive** (#631), with a blind read for -ive.
 

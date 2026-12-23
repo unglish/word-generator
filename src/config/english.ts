@@ -89,11 +89,14 @@ const HARD_C_TO_CK: BoundaryTransform = {
   replace: "$1k",
   boundarySyllable: STRESSED_SHORT.map((condition) => ({ ...condition, coda: { sounds: ["k"] } })),
 };
+const WEAK_IC: readonly BoundarySyllableCondition[] = [
+  { stress: ["unstressed"], nucleus: { sounds: ["ɪ"] }, coda: { sounds: ["k"] } },
+];
 const UNSTRESSED_IC_TO_ICK: BoundaryTransform = {
   ...HARD_C_TO_CK,
   name: "unstressed-ic-to-ick",
   match: /([^aeiou]ic)$/i,
-  boundarySyllable: [{ stress: ["unstressed"], nucleus: { sounds: ["ɪ"] }, coda: { sounds: ["k"] } }],
+  boundarySyllable: WEAK_IC,
 };
 const HARD_C_TO_CK_BEFORE_SOFT: BoundaryTransform = {
   name: "hard-c-to-ck-before-soft",
@@ -201,15 +204,20 @@ const FINAL_E = ["drop-final-e", "drop-softening-e", "merge-vowel-e", "rhotic-re
 const HARD_C_BEFORE_SOFT = ["hard-c-to-ck-before-soft", "hard-c-to-k-before-soft"] as const;
 const DROP_E_BEFORE_I = ["drop-final-e", "drop-softening-e", ...HARD_C_BEFORE_SOFT] as const;
 
+/** Keeps the root's c in writing: opaque, opacity. */
+const SOFTEN_K: MorphophonemicRule = {
+  name: "ity-velar-softening",
+  priority: 10,
+  phonologicalCondition: { position: "preceding", voiced: false, manner: ["stop"], place: ["velar"] },
+  replaceSound: "s",
+  writtenMatch: /(?:c?ke?|[ck]h|que?|c)$/i,
+  writtenReplace: "c",
+};
+
 const SUFFIX_SOUNDS = {
-  "soften-k": {
-    name: "ity-velar-softening",
-    priority: 10,
-    phonologicalCondition: { position: "preceding", voiced: false, manner: ["stop"], place: ["velar"] },
-    replaceSound: "s",
-    writtenMatch: /(c|k|ck)$/i,
-    writtenReplace: "s",
-  },
+  "soften-k": SOFTEN_K,
+  /** Before most suffixes only a weak -ic softens: criticize, but monarchist. */
+  "soften-weak-ic": { ...SOFTEN_K, name: "ic-velar-softening", boundarySyllable: WEAK_IC },
   "shorten-igh": {
     name: "ity-diphthong-flattening",
     target: "nucleus",
@@ -493,9 +501,9 @@ export const englishConfig: LanguageConfig = {
           { phonologicalCondition: { position: "preceding", manner: ["sibilant", "affricate"] }, phonemes: ["ɪ", "z"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["z"] }], syllableCount: 1, written: "es" },
         ],
       },
-      { type: "suffix", family: "latin", written: "ist", phonemes: ["ɪ", "s", "t"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["s", "t"] }], syllableCount: 1, stressEffect: "none", spelling: DROP_E_BEFORE_I },
-      { type: "suffix", family: "latin", written: "ize", phonemes: ["aɪ", "z"], syllables: [{ onset: [], nucleus: ["aɪ"], coda: ["z"] }], syllableCount: 1, stressEffect: "none" },
-      { type: "suffix", family: "latin", written: "ism", phonemes: ["ɪ", "z", "ə", "m"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["z"] }, { onset: [], nucleus: ["ə"], coda: ["m"] }], syllableCount: 2, stressEffect: "none", spelling: DROP_E_BEFORE_I },
+      { type: "suffix", family: "latin", written: "ist", phonemes: ["ɪ", "s", "t"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["s", "t"] }], syllableCount: 1, stressEffect: "none", spelling: DROP_E_BEFORE_I, sounds: ["soften-weak-ic"] },
+      { type: "suffix", family: "latin", written: "ize", phonemes: ["aɪ", "z"], syllables: [{ onset: [], nucleus: ["aɪ"], coda: ["z"] }], syllableCount: 1, stressEffect: "none", sounds: ["soften-weak-ic"] },
+      { type: "suffix", family: "latin", written: "ism", phonemes: ["ɪ", "z", "ə", "m"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["z"] }, { onset: [], nucleus: ["ə"], coda: ["m"] }], syllableCount: 2, stressEffect: "none", spelling: DROP_E_BEFORE_I, sounds: ["soften-weak-ic"] },
       { type: "suffix", family: "latin", written: "ary", phonemes: ["ɛ", "r", "i:"], syllables: [{ onset: [], nucleus: ["ɛ"], coda: ["r"], stress: "secondary" }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", allomorphs: [REDUCED_RHOTIC_ARY_ORY] },
       { type: "suffix", family: "latin", written: "ory", phonemes: ["ɔ", "r", "i:"], syllables: [{ onset: [], nucleus: ["ɔ"], coda: ["r"], stress: "secondary" }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", allomorphs: [REDUCED_RHOTIC_ARY_ORY] },
       { type: "suffix", family: "latin", written: "ery", phonemes: ["ɚ", "i:"], syllables: [{ onset: [], nucleus: ["ɚ"], coda: [] }, { onset: [], nucleus: ["i:"], coda: [] }], syllableCount: 2, stressEffect: "none", openFinalNucleusReplacements: OPEN_FINAL_BEFORE_ER_EST },

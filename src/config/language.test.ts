@@ -906,6 +906,13 @@ describe("validateConfig", () => {
     });
   }
 
+  it("checks the syllable a sound rule asks for", () => {
+    const soften = { name: "soften", replaceSound: "s" };
+    expect(() => withIng({ morphophonemicRules: [{ ...soften, boundarySyllable: [{ stress: ["unstressed"], coda: { sounds: ["k"] } }] }] })).not.toThrow();
+    expect(() => withIng({ morphophonemicRules: [{ ...soften, boundarySyllable: [{ coda: { sounds: ["zz"] } }] }] }))
+      .toThrow(/morphophonemicRules\[0\]\.boundarySyllable\[0\]\.coda.*"zz"/);
+  });
+
   it("accepts a syllable weight only on a suffix that attracts stress, with known vowels", () => {
     const configFor = (settings: Partial<Affix>) => {
       const morphology = englishConfig.morphology!;

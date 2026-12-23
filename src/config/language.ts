@@ -331,6 +331,8 @@ export interface MorphophonemicRule {
   priority?: number;
   target?: "edge" | "nucleus";
   phonologicalCondition?: PhonologicalCondition;
+  /** The rule applies only where the root syllable at the join matches one of these. */
+  boundarySyllable?: readonly BoundarySyllableCondition[];
   replaceSound?: string;
   writtenMatch?: RegExp;
   writtenReplace?: string;
@@ -1183,6 +1185,7 @@ function validateMorphology(morphology: MorphologyConfig, phonemeSounds: Readonl
         throw new Error(`${rl} must define at least one action (replaceSound or written rewrite)`);
       }
       if (rule.phonologicalCondition) validatePhonCond(rule.phonologicalCondition, expectedPos, `${rl}.phonologicalCondition`);
+      validateList(rule.boundarySyllable ?? [], `${rl}.boundarySyllable`, (cond, entry) => validateBoundaryCond(cond, entry));
     });
   };
   if (morphology.enabled) {

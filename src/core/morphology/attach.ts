@@ -357,7 +357,8 @@ interface FiredMorphophonemicRule {
 interface PreparedMorphophonemicRule {
   rule: MorphophonemicRule;
   event: FiredMorphophonemicRule;
-  resounded?: { syllableIndex: number; segment: BoundarySegment; index: number };
+  /** Where in the root the sound changed, and to what. */
+  resounded?: BoundarySegmentRef;
 }
 
 export interface PreparedMorphology {
@@ -387,6 +388,12 @@ function isSortedByPriority(rules: readonly MorphophonemicRule[]): boolean {
     prev = curr;
   }
   return true;
+}
+
+function matchesRuleContext(rule: MorphophonemicRule, phoneme: Phoneme, boundarySyllable: Syllable | undefined, isPrefix: boolean): boolean {
+  if (rule.phonologicalCondition && !matchesPhonologicalCondition(rule.phonologicalCondition, phoneme, isPrefix)) return false;
+  const conditions = optionalSetting(rule, "boundarySyllable");
+  return !conditions?.length || conditions.some((c) => matchesBoundarySyllable(c, boundarySyllable));
 }
 
 function prepareMorphophonemicRules(
@@ -427,7 +434,7 @@ function prepareMorphophonemicRules(
       : undefined;
     if (evaluation) policy!.evaluations.push(evaluation);
     if (!ref) continue;
-    if (rule.phonologicalCondition && !matchesPhonologicalCondition(rule.phonologicalCondition, ref.phoneme, isPrefix)) {
+    if (!matchesRuleContext(rule, ref.phoneme, rootSyllables.at(isPrefix ? 0 : -1), isPrefix)) {
       if (evaluation) evaluation.outcome = "condition-not-matched";
       continue;
     }
@@ -443,7 +450,7 @@ function prepareMorphophonemicRules(
       rootSyllables[ref.syllableIndex][ref.segment][ref.index] = next;
       event.soundBefore = ref.phoneme.sound;
       event.soundAfter = next.sound;
-      prepared.push({ rule, event, resounded: { syllableIndex: ref.syllableIndex, segment: ref.segment, index: ref.index } });
+      prepared.push({ rule, event, resounded: { ...ref, phoneme: next } });
       continue;
     }
     prepared.push({ rule, event });
@@ -557,6 +564,19 @@ export interface AttachedRootWritten {
   fired: FiredMorphophonemicRule[];
 }
 
+/** The root as it sounds beside its affixes, so a softened c is not spelled as a hard one. */
+function applySoundChanges(root: readonly Syllable[], rules: readonly PreparedMorphophonemicRule[]): readonly Syllable[] {
+  if (!rules.some((rule) => rule.resounded)) return root;
+  const changed = cloneSyllables(root);
+  for (const { event, resounded } of rules) {
+    if (!resounded) continue;
+    const phones = changed[resounded.syllableIndex][resounded.segment];
+    // A later stress repair may already have replaced the vowel.
+    if (phones[resounded.index]?.sound === event.soundBefore) phones[resounded.index] = resounded.phoneme;
+  }
+  return changed;
+}
+
 export function attachRootWritten(prepared: PreparedMorphology, rootWritten: string, root: readonly Syllable[]): AttachedRootWritten {
   const { plan, prefix, suffix } = prepared;
   const prefixVariant = prefix?.resolved;
@@ -577,13 +597,14 @@ export function attachRootWritten(prepared: PreparedMorphology, rootWritten: str
       fired.push({ ...event });
     }
   }
+  const joined = applySoundChanges(root, prepared.rules);
   if (plan.prefix?.boundaryTransforms) {
-    const transformed = applyBoundaryTransformsDetailed(written, plan.prefix.boundaryTransforms, root[0], prefixVariant?.written);
+    const transformed = applyBoundaryTransformsDetailed(written, plan.prefix.boundaryTransforms, joined[0], prefixVariant?.written);
     written = transformed.written;
     prefixOverride = transformed.affixWritten;
   }
   if (plan.suffix?.boundaryTransforms) {
-    const transformed = applyBoundaryTransformsDetailed(written, plan.suffix.boundaryTransforms, root.at(-1), suffixVariant?.written);
+    const transformed = applyBoundaryTransformsDetailed(written, plan.suffix.boundaryTransforms, joined.at(-1), suffixVariant?.written);
     written = transformed.written;
     suffixOverride = transformed.affixWritten;
   }

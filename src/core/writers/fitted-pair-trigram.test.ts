@@ -143,17 +143,21 @@ const part = (word: Word, role: string) =>
 /**
  * Each one-sound group of the root with the letter after it once the suffix
  * is attached, empty at the end of the word. A group the join respelled (`c`
- * to `ck`) is left out.
+ * to `ck`) is left out. A final sound the suffix changed counts as it sounds in
+ * the word: the `c` of *criticism* is /s/.
  */
 function groupSites(word: Word): { letters: string; sound: string; next: string; atRootEnd: boolean }[] {
   const rootText = part(word, "root") ?? word.written.clean;
   const attached = rootText + (part(word, "suffix") ?? "");
+  const change = word.trace!.morphology?.alternations?.find((a) => a.boundary === "root-suffix" && a.soundAfter);
   let offset = 0;
   return letterGroups(word).flatMap(({ letters, sounds }) => {
     const at = offset;
     offset += letters.length;
+    const atRootEnd = offset === rootText.length;
     if (sounds.length !== 1 || attached.slice(at, offset) !== letters) return [];
-    return [{ letters, sound: sounds[0], next: attached.slice(offset, offset + 1), atRootEnd: offset === rootText.length }];
+    const sound = atRootEnd && change?.soundBefore === sounds[0] ? change.soundAfter! : sounds[0];
+    return [{ letters, sound, next: attached.slice(offset, offset + 1), atRootEnd }];
   });
 }
 
