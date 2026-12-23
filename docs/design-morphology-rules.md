@@ -1,6 +1,6 @@
 # Design: shared rules for suffixes
 
-Status: **steps 1 and 2 are built; the later steps are proposals.** Written 2026-12-22.
+Status: **built, except -ive in step 5.** Written 2026-12-22.
 
 ## The problem
 
@@ -37,7 +37,9 @@ const SUFFIX_FAMILIES = {
 - **Stress** can depend on the root. `skipLightSyllable` lists the language's long
   vowels. With it, -al and -ous pass over a light last syllable, which then loses
   any stress (*personal*), and stress a heavy one (*parental*). A root already
-  stressed on its last syllable stays that way (*referral*).
+  stressed on its last syllable stays that way (*referral*). -ary and -ory keep
+  the root's stress unless it is three or more syllables back
+  (`pullDistantStress`), and then place it the same way (*documentary*).
 - **Sound rules** are named too. A rule can ask for a kind of root syllable: any
   "k" softens before -ity (*opacity*), but only a weak "-ic" does before -ize,
   -ism and -ist (*criticize*, but *monarchist*).
@@ -60,8 +62,8 @@ those whose base word is also in the list, with two or more syllables.
 | -ize, -ism, -ist | keep | 97%, 95%, 94% | weight 71%, 62%, 72% |
 | -ity, -tion, -sion | before | 98% each | |
 | -ial, -ian | before | 99%, 100% | |
-| -ive | **undecided** | weight 75% of 280 | weight 67%, keep 76% (129 words) |
-| -ory | **undecided** | weight 78% of 83 | weight 69%, keep 69% (35 words) |
+| -ive | see below | weight 75% of 280 | weight 67%, keep 76% (129 words) |
+| -ory | see below | weight 78% of 83 | weight 69%, keep 69% (35 words) |
 
 "Weight" stresses the syllable before the suffix if it has a long vowel or is
 closed, otherwise the one before that. Two refinements, counting "er" plus a
@@ -69,6 +71,16 @@ consonant as closed and keeping a root's own final stress, raise -al from 92% to
 97% on the same 264 words. -ous has too few such words to judge. "Keep" is today's
 `none`. "Before" is today's `attract-preceding`.
 
+- **-ary and -ory rarely follow a distant stress.** With roots of three or more
+  syllables, stress is three or more back in 2 of 58 -ary words and none of 13
+  -ory words. Words in -atory are the exception (14 of 35, *regulatory*).
+  "Keep, but pull a distant stress" gets 92% of the 51 -ary pairs right, against
+  80% for keep and 82% for weight.
+- **-ive needs the right roots first.** It follows "t" or "s" in 279 of 280
+  English words. Leaving out -ative, a light syllable ending in "t" puts stress
+  one further back (26 of 26, *positive*) and one ending in "s" takes it (20 of
+  20, *aggressive*). Only 29% of generated -ive roots end in "t" or "s", so a
+  stress rule would mostly act on words with no English model.
 - **"k" to "s" is shared.** It happens before -ity, -ize, -ism and -ist in 29 of
   31 words. Before -ize, -ism and -ist, those roots all end in a weak "-ic". It
   does not happen before -al (*musical*, 0 of 72) or native endings (*panicking*).
@@ -89,7 +101,8 @@ Each is its own pull request.
 4. **-ity shortens "ee", "ay" and "oh"** as well as "igh", and writes them with one
    letter (*vain*, *vanity*). Done. Changes 129 words per 200,000. The rule also
    covers a long vowel that stress repair puts there.
-5. **Decide -ary, -ory and -ive** (#631), with a blind read for -ive.
+5. **-ary and -ory pull a distant stress** (#631). Done. Changes 31 words per
+   200,000. -ive waits until it joins roots ending in "t" or "s" (#658).
 
 ## Other varieties
 

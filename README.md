@@ -363,6 +363,11 @@ syllable is light, as English does for `-al` and `-ous` (*personal*, but
 `rhoticVowels` that count as a vowel and a consonant. A root already stressed
 on its last syllable keeps that stress.
 
+A suffix with `stressEffect: "none"` can set `pullDistantStress` to move only a
+main stress that is more than `beyond` syllables before it. The stress lands by
+the same `weight`. English `-ary` and `-ory` use it with `beyond: 2`, so
+*moment* keeps its stress in *momentary*, but *document* gives *documentary*.
+
 A rule in `morphophonemicRules` changes the root sound beside an affix, as
 `-ity` turns /k/ into /s/. Set its `boundarySyllable` to apply it only next to
 certain root syllables. English softens any final /k/ before `-ity` (*opacity*),

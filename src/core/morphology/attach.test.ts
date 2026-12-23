@@ -610,6 +610,39 @@ describe("boundary-syllable allomorphs", () => {
     ]);
   });
 
+  describe("pullDistantStress", () => {
+    const pulling: Affix = { ...arySuffix, pullDistantStress: { beyond: 2, weight: { longVowels: ["aɪ"] } } };
+    const open = (stress?: Syllable["stress"]) => makeSyllable(["p"], ["ɪ"], [], stress);
+    const light = (stress?: Syllable["stress"]) => makeSyllable(["n"], ["ə"], ["t"], stress);
+    const heavy = (stress?: Syllable["stress"]) => makeSyllable(["m"], ["ɛ"], ["n", "t"], stress);
+    const attach = (root: Syllable[], prefix?: Affix) => {
+      const ctx = makeContext(root, "root");
+      const result = applyMorphology(makeRuntime(), ctx, prefix
+        ? { template: "both", prefix, suffix: pulling }
+        : { template: "suffixed", suffix: pulling });
+      return {
+        stress: ctx.word.syllables.map((syllable) => syllable.stress ?? "-").join(""),
+        ending: suffixSounds(ctx.word.syllables)[0].sounds.join(""),
+        form: result.suffix?.allomorphIndex,
+      };
+    };
+
+    it.each([
+      ["keeps stress two syllables back on a heavy ending (momentary)", [open("ˈ"), heavy()], "ˈ-ˌ-", "ɛr", null],
+      ["keeps the root's final stress (binary)", [open(), light("ˈ")], "-ˈ--", "ɚ", 0],
+      ["moves stress from three back to a heavy syllable (documentary)", [open("ˈ"), open(), heavy()], "ˌ-ˈ--", "ɚ", 0],
+      ["passes over a light syllable (hereditary)", [open("ˈ"), open(), light()], "-ˈ-ˌ-", "ɛr", null],
+      ["restores the full ending when the last syllable loses its stress", [open("ˈ"), open(), light("ˌ")], "-ˈ-ˌ-", "ɛr", null],
+    ] as const)("%s", (_, root, stress, ending, form) => {
+      expect(attach([...root])).toEqual({ stress, ending, form });
+    });
+
+    it("counts from a stressed prefix but lands in the root", () => {
+      const over: Affix = { ...simplePrefix, stressEffect: "primary" };
+      expect(attach([open(), light()], over).stress).toBe("ˌˈ-ˌ-");
+    });
+  });
+
   it("reads a prefix's condition on the root's first syllable", () => {
     const unstressedOpening: Affix = {
       type: "prefix",

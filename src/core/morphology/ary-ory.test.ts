@@ -6,7 +6,8 @@ import type { Syllable, Word } from "../../types.js";
 // English -ary and -ory take their shape from the root syllable they follow
 // (#477, #631): a full vowel with secondary stress after an unstressed one
 // (military /ˈmɪ.lɪˌtɛr.i:/, category), reduced /ɚ.i:/ after a stressed one
-// (binary /ˈbaɪ.nɚ.i:/, factory).
+// (binary /ˈbaɪ.nɚ.i:/, factory). A main stress further back than that moves
+// into the root's last two syllables (document, documentary).
 
 const morphology = englishConfig.morphology!;
 
@@ -24,7 +25,8 @@ function suffixGenerator(written: string, templateWeights = { bare: 0, prefixed:
 const sounds = (syllable: Syllable) =>
   [...syllable.onset, ...syllable.nucleus, ...syllable.coda].map(({ sound }) => sound);
 
-const rootFinal = (word: Word) => word.lexical!.root.at(-1)!;
+/** The root's last syllable as stressed in the whole word, which the suffix can change. */
+const rootFinal = ({ lexical }: Word) => lexical!.syllables[lexical!.rootSyllableStart + lexical!.root.length - 1];
 const stressedHost = (word: Word) => rootFinal(word).stress !== undefined;
 
 /** What the suffix became, read from the trace, the lexical form and the surface. */
@@ -79,6 +81,8 @@ describe.each([
         const boundary = [lexical.syllables[suffixStart - 1].stress, lexical.syllables[suffixStart].stress];
         expect({ word: word.written.clean, shape: suffixShape(word) })
           .toEqual({ word: word.written.clean, shape: expectedShape(vowel, stressedHost(word)) });
+        // The main stress is never further back than in "military" (#631).
+        expect(suffixStart - lexical.syllables.findIndex(({ stress }) => stress === "ˈ")).toBeLessThanOrEqual(2);
         // Never two stressed syllables across the root–suffix join.
         expect(boundary.filter((stress) => stress !== undefined)).toHaveLength(1);
       }

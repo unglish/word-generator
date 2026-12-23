@@ -352,6 +352,11 @@ export interface SyllableWeight {
   readonly rhoticVowels?: readonly string[];
 }
 
+export interface DistantStress {
+  readonly beyond: number;
+  readonly weight: SyllableWeight;
+}
+
 export interface Affix {
   type: "prefix" | "suffix";
   written: string;
@@ -364,6 +369,12 @@ export interface Affix {
    * stress the one before it (*personal*, but *parental*).
    */
   skipLightSyllable?: SyllableWeight;
+  /**
+   * With `none`, move the main stress only when it is more than `beyond`
+   * syllables before the suffix. It then lands as with `skipLightSyllable`
+   * (*document*, *documentary*, but *moment*, *momentary*).
+   */
+  pullDistantStress?: DistantStress;
   frequency: number;
   boundaryTransforms?: BoundaryTransform[];
   allomorphs?: AllomorphVariant[];
@@ -1130,6 +1141,12 @@ function validateMorphology(morphology: MorphologyConfig, phonemeSounds: Readonl
     if (cond.manner && !cond.manner.length) throw new Error(`${label}.manner must not be empty`);
     if (cond.place && !cond.place.length) throw new Error(`${label}.place must not be empty`);
   };
+  const validateWeight = (weight: SyllableWeight, path: string): void => {
+    assertRecord(weight, path);
+    const { longVowels, rhoticVowels } = weight;
+    validateSelector({ sounds: longVowels }, path, false);
+    if (rhoticVowels !== undefined) validateSelector({ sounds: rhoticVowels }, path, false);
+  };
   const validateAffix = (affix: Affix, label: string): void => {
     validateAffixSyllables(affix.syllables, label);
     if (affix.hostGroup !== undefined && (typeof affix.hostGroup !== "string" || !affix.hostGroup.trim())) {
@@ -1140,10 +1157,17 @@ function validateMorphology(morphology: MorphologyConfig, phonemeSounds: Readonl
       if (affix.type !== "suffix" || affix.stressEffect !== "attract-preceding") {
         throw new Error(`${path} needs a suffix with stressEffect "attract-preceding"`);
       }
-      assertRecord(affix.skipLightSyllable, path);
-      const { longVowels, rhoticVowels } = affix.skipLightSyllable;
-      validateSelector({ sounds: longVowels }, path, false);
-      if (rhoticVowels !== undefined) validateSelector({ sounds: rhoticVowels }, path, false);
+      validateWeight(affix.skipLightSyllable, path);
+    }
+    if (affix.pullDistantStress !== undefined) {
+      const path = `${label}.pullDistantStress`;
+      if (affix.type !== "suffix" || affix.stressEffect !== "none") {
+        throw new Error(`${path} needs a suffix with stressEffect "none"`);
+      }
+      assertRecord(affix.pullDistantStress, path);
+      const { beyond, weight } = affix.pullDistantStress;
+      if (!Number.isInteger(beyond) || beyond < 1) throw new Error(`${path}.beyond must be a positive integer`);
+      validateWeight(weight, `${path}.weight`);
     }
     if (affix.hostCondition !== undefined) {
       if (!Array.isArray(affix.hostCondition) || !affix.hostCondition.length) throw new Error(`${label}.hostCondition must be a non-empty array when provided`);
