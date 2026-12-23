@@ -135,9 +135,18 @@ Test the two things the table can't show.
   of `src/core/morphology/attach.test.ts` does, so the test holds for every language.
 
 When you add a rule, add its rows, then remove the rule and check that a row
-fails. Another language or variety gets its own table. `suffixJoiner(config)`
-in `src/test-support/suffix-joiner.ts` takes its rules and sounds from the
-config.
+fails.
+
+`src/core/sound-sequences.test.ts` does the same for which sounds can sit
+together. It lists real words the rules must allow, and impossible words they
+must refuse, with the part that breaks the rule. Some real words are refused on
+purpose, such as "football", which is two words joined. They have their own
+list, and each heading gives the reason. The last test checks that the generator
+makes only roots these rules allow.
+
+Another language or variety gets its own tables. `suffixJoiner(config)` and
+`soundChecker(config)` in `src/test-support/` take their rules and sounds from
+the config. `sound-checker.test.ts` has a small Spanish example.
 
 Before you replace old tests with a table, break the rules and the code in many
 small ways in a scratch copy, and record which tests notice each one. Add rows
