@@ -7,6 +7,7 @@ export type {
 export {
   applyMorphology,
   attachRootWritten,
+  changeRepairedVowel,
   matchesAffixHost,
   prepareMorphology,
   writeMorphology,

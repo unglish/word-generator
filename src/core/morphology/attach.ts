@@ -402,6 +402,7 @@ function prepareMorphophonemicRules(
   isPrefix: boolean,
   resolvePhoneme: (sound: string) => Phoneme,
   policy?: MorphophonemicPolicyContext,
+  only?: MorphophonemicRule["target"],
 ): PreparedMorphophonemicRule[] {
   const rules = affix.morphophonemicRules;
   if (!rules?.length) return [];
@@ -415,6 +416,7 @@ function prepareMorphophonemicRules(
 
   for (let i = 0; i < sortedRules.length; i++) {
     const { rule, ruleIndex } = sortedRules[i];
+    if (only && (rule.target ?? "edge") !== only) continue;
     const ref = getBoundarySegmentRef(rootSyllables, isPrefix, rule.target ?? "edge");
     const evaluation: MorphophonemicEvaluation | undefined = policy
       ? {
@@ -492,6 +494,13 @@ function attachZeroSyllableAffix(
   }
 }
 
+function phonemeResolver(rt: GeneratorRuntime): (sound: string) => Phoneme {
+  const phonemeMap = rt.phonemeBySound ?? new Map(rt.config.phonemes.map((p) => [p.sound, p]));
+  return (sound) => phonemeMap.get(sound) ?? {
+    sound, voiced: true, mannerOfArticulation: "midVowel", placeOfArticulation: "central", startWord: 1, midWord: 1, endWord: 1,
+  };
+}
+
 export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationContext, plan: NonBareMorphologyPlan): PreparedMorphology;
 export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationContext, plan: MorphologyPlan): PreparedMorphology | undefined;
 export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationContext, plan: MorphologyPlan): PreparedMorphology | undefined {
@@ -501,10 +510,7 @@ export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationC
   const suffix = plan.suffix ? resolveAllomorph(plan.suffix, getBoundarySegmentRef(syllables, false)?.phoneme, syllables.at(-1), false) : undefined;
   const prefixVariant = prefix?.resolved;
   const suffixVariant = suffix?.resolved;
-  const phonemeMap = rt.phonemeBySound ?? new Map(rt.config.phonemes.map((p) => [p.sound, p]));
-  const resolvePhoneme = (sound: string): Phoneme => phonemeMap.get(sound) ?? {
-    sound, voiced: true, mannerOfArticulation: "midVowel", placeOfArticulation: "central", startWord: 1, midWord: 1, endWord: 1,
-  };
+  const resolvePhoneme = phonemeResolver(rt);
 
   const guard = resolveMorphophonemicGuard(rt);
   const evaluations: MorphophonemicEvaluation[] | undefined = guard ? [] : undefined;
@@ -562,6 +568,24 @@ export interface AttachedRootWritten {
   prefixOverride?: string;
   suffixOverride?: string;
   fired: FiredMorphophonemicRule[];
+}
+
+/**
+ * Apply the suffix's vowel rules again after stress repair replaces the vowel
+ * beside it (*human*, *humanity*). The lexical root keeps the repaired vowel.
+ */
+export function changeRepairedVowel(rt: GeneratorRuntime, context: WordGenerationContext, prepared: PreparedMorphology, rootLength: number): void {
+  const { plan, prefix, suffix, rootSyllableStart, evaluations } = prepared;
+  if (!plan.suffix) return;
+  const root = context.word.syllables.slice(rootSyllableStart, rootSyllableStart + rootLength);
+  const guard = resolveMorphophonemicGuard(rt);
+  const policy = guard && evaluations
+    ? {
+      evaluate: guard, prefix: prefix?.resolved, suffix: suffix?.resolved, evaluations,
+      affixIndex: rt.config.morphology?.suffixes.indexOf(plan.suffix) ?? -1,
+    }
+    : undefined;
+  prepared.rules.push(...prepareMorphophonemicRules(root, plan.suffix, false, phonemeResolver(rt), policy, "nucleus"));
 }
 
 /** The root as it sounds beside its affixes, so a softened c is not spelled as a hard one. */

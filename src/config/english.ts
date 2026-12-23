@@ -214,19 +214,28 @@ const SOFTEN_K: MorphophonemicRule = {
   writtenReplace: "c",
 };
 
+/** Shorten a root's last vowel, and write it with one letter: vain, vanity. */
+function shortenVowel(name: string, long: string, spellings: string, short: string, letter: string): MorphophonemicRule {
+  return {
+    name,
+    target: "nucleus",
+    priority: 20,
+    phonologicalCondition: { position: "preceding", sounds: [long] },
+    boundarySyllable: [{ coda: {} }],
+    replaceSound: short,
+    writtenMatch: new RegExp(`(?:${spellings})(?=[^aeiouy]+(?:u?e)?$)`, "i"),
+    writtenReplace: letter,
+  };
+}
+
 const SUFFIX_SOUNDS = {
   "soften-k": SOFTEN_K,
   /** Before most suffixes only a weak -ic softens: criticize, but monarchist. */
   "soften-weak-ic": { ...SOFTEN_K, name: "ic-velar-softening", boundarySyllable: WEAK_IC },
-  "shorten-igh": {
-    name: "ity-diphthong-flattening",
-    target: "nucleus",
-    priority: 20,
-    phonologicalCondition: { position: "preceding", sounds: ["aɪ"] },
-    replaceSound: "ɪ",
-    writtenMatch: /ine$/i,
-    writtenReplace: "in",
-  },
+  "shorten-igh": shortenVowel("ity-diphthong-flattening", "aɪ", "igh|ig(?=n)|ie|ei|i", "ɪ", "i"),
+  "shorten-ay": shortenVowel("ity-shorten-ay", "eɪ", "[ae]igh|eig(?=n)|ai|ay|ei|a", "æ", "a"),
+  "shorten-ee": shortenVowel("ity-shorten-ee", "i:", "ee|ea|ie|ei|ey|e|i|y", "ɛ", "e"),
+  "shorten-oh": shortenVowel("ity-shorten-oh", "əʊ", "ough|eau|oa|ow|oe|ou|oh|au|o", "ɑ", "o"),
 } satisfies Record<string, MorphophonemicRule>;
 
 const SUFFIX_FAMILIES = {
@@ -490,7 +499,7 @@ export const englishConfig: LanguageConfig = {
         phonemes: ["ɪ", "t", "i:"],
         syllables: [{ onset: [], nucleus: ["ɪ"], coda: [] }, { onset: ["t"], nucleus: ["i:"], coda: [] }],
         syllableCount: 2,
-        sounds: ["soften-k", "shorten-igh"],
+        sounds: ["soften-k", "shorten-igh", "shorten-ay", "shorten-ee", "shorten-oh"],
       },
       {
         type: "suffix", family: "native", written: "s", phonemes: ["z"], syllables: [], syllableCount: 0,

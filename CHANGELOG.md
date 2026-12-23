@@ -68,6 +68,11 @@
   *tacity*; before, *hotastickism*, *takity*). This changes about 3 in 10,000
   seeded words. A custom sound rule can ask for a kind of root syllable with
   `MorphophonemicRule.boundarySyllable`.
+- English `-ity` shortens /eɪ/, /i:/ and /əʊ/ in the syllable before it, as it
+  already did /aɪ/, and writes the short vowel with one letter (*romanity*
+  roh-MAN-i-tee; before, *romainity* roh-MAYN-i-tee). It also shortens a long
+  vowel that stress repair puts there. This changes about 6 in 10,000 seeded
+  words.
 - English can produce standalone *a* /eɪ/ and *i* /aɪ/. A root that matches
   its phoneme target qualifies on the first attempt regardless of spelling.
 - The default root engine, `joint-rime-onset`, draws a root's fitted stress
