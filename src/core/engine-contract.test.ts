@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findExample } from "../test-support/find-example.js";
 import { createGenerator, englishConfig, type LanguageConfig } from "../index.js";
 import { registerRootEngine } from "./engines/registry.js";
-import { jointRimeOnsetConfigFromLanguage } from "./engines/language-adapters.js";
+import { jointRimeOnsetConfig } from "./engines/builtin.js";
 import { createJointRimeOnsetEngine, type JointRimeOnsetConfig } from "./engines/joint-rime-onset.js";
 import type { RootEngine, RootPhonology } from "./root-engine.js";
 
@@ -24,7 +24,7 @@ describe("engine contract", () => {
     const draws: number[] = [];
     registerRootEngine({
       id: "probe-word-stream",
-      configFromLanguage: jointRimeOnsetConfigFromLanguage,
+      configFromRoot: jointRimeOnsetConfig,
       create: (config: JointRimeOnsetConfig, phonology: RootPhonology): RootEngine => {
         const inner = createJointRimeOnsetEngine(config, phonology);
         return {

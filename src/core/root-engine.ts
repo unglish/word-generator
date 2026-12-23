@@ -4,11 +4,11 @@
  */
 import {
   resolveStressNucleusRules,
-  type FittedStressRules,
   type RootRepairId,
   type RootRepetitionPolicy,
   type UnstressedRootNuclei,
 } from "../config/language.js";
+import type { PhonologySection } from "./config-sections.js";
 import { prepareFittedStress, type ResolvedFittedStress } from "./fitted-stress.js";
 import type { Syllable, SyllableShapePlan, WordGenerationContext } from "../types.js";
 import type { RNG } from "../utils/random.js";
@@ -17,7 +17,6 @@ import type { NucleusRepairPolicy } from "./nucleus-repair.js";
 import {
   buildPhonotacticTables,
   type PhonotacticTables,
-  type RootPhonotactics,
 } from "./phonotactic-tables.js";
 import type { RootEdgeLengths } from "./shape-planner.js";
 import type { TraceCollector } from "./trace.js";
@@ -41,14 +40,11 @@ export interface RootPhonology {
   nucleusRepair: NucleusRepairPolicy;
 }
 
-export function buildRootPhonology(
-  phonotactics: RootPhonotactics,
-  stressRules: FittedStressRules,
-): RootPhonology {
-  const tables = buildPhonotacticTables(phonotactics);
+export function buildRootPhonology(phonology: PhonologySection): RootPhonology {
+  const tables = buildPhonotacticTables(phonology);
   const stress: ResolvedFittedStress = {
-    fitted: prepareFittedStress(stressRules.fitted),
-    nucleus: resolveStressNucleusRules(stressRules.nucleus),
+    fitted: prepareFittedStress(phonology.stress.fitted),
+    nucleus: resolveStressNucleusRules(phonology.stress.nucleus),
   };
   return {
     tables,

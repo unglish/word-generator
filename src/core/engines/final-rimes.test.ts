@@ -5,7 +5,7 @@ import {
   loadFittedEngineTables, type FittedEngineTables, type FittedStressLetter, type FittedWeightedOutcome,
 } from "./fitted-data.js";
 import { createJointRimeOnsetEngine } from "./joint-rime-onset.js";
-import { jointRimeOnsetConfigFromLanguage, rootPhonologyFromLanguage } from "./language-adapters.js";
+import { jointRimeOnsetConfigFor, rootPhonologyFor } from "../../test-support/root-engine-inputs.js";
 
 // Without whole endings, which replace the final rime draw in most longer roots.
 const tables: FittedEngineTables = { ...loadFittedEngineTables(), rootEndings: undefined };
@@ -66,7 +66,7 @@ describe("root-final rimes by root length", () => {
     // Endings every stress level has, planted so heavily that they swamp the prior.
     const planted = (rime: string) => ({ P: { [rime]: 1e7 }, S: { [rime]: 1e7 }, U: { [rime]: 1e7 } });
     const engineFor = (model: FittedEngineTables) => createJointRimeOnsetEngine(
-      { ...jointRimeOnsetConfigFromLanguage(englishConfig), model }, rootPhonologyFromLanguage(englishConfig));
+      { ...jointRimeOnsetConfigFor(englishConfig), model }, rootPhonologyFor(englishConfig));
     const endings = (model: FittedEngineTables, syllables: number) => {
       const engine = engineFor(model);
       const plans = Array.from({ length: syllables }, () => ({ onsetLength: 1, codaLength: 1 }));

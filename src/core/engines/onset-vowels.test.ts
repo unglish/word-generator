@@ -3,7 +3,7 @@ import { createSeededRng, englishConfig } from "../../index.js";
 import { rootRules } from "../root-engine.js";
 import { createNucleusSampler } from "./fitted-common.js";
 import { loadFittedEngineTables } from "./fitted-data.js";
-import { jointRimeOnsetConfigFromLanguage, rootPhonologyFromLanguage } from "./language-adapters.js";
+import { jointRimeOnsetConfigFor, rootPhonologyFor } from "../../test-support/root-engine-inputs.js";
 import { buildOnsetVowelFactors, PRIOR_ONSET_SYLLABLES } from "./onset-vowels.js";
 
 describe("vowels after a whole onset", () => {
@@ -21,7 +21,7 @@ describe("vowels after a whole onset", () => {
 
   const tables = loadFittedEngineTables();
   const lastSoundOnly = { ...tables, onsetVowels: undefined };
-  const rules = rootRules(jointRimeOnsetConfigFromLanguage(englishConfig), rootPhonologyFromLanguage(englishConfig));
+  const rules = rootRules(jointRimeOnsetConfigFor(englishConfig), rootPhonologyFor(englishConfig));
   const phones = (sounds: string[]) => sounds.map(sound => rules.tables.phonemeBySound.get(sound)!);
   const stress = { key: "init P", level: "P" as const, byNucleus: new Map(), byNucleusProbability: new Map() };
   const draws = (model: typeof tables, pos: "mono" | "init", onset: string[], codaLength?: number) => {

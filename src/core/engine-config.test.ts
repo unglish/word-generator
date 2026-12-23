@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createGenerator, englishConfig } from "../index.js";
 import { DEFAULT_ROOT_REPAIRS, type LanguageConfig } from "../config/language.js";
 import type { Phoneme, Word } from "../types.js";
-import { rootPhonologyFromLanguage } from "./engines/language-adapters.js";
+import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
 
 const tableBuilds = vi.hoisted(() => ({ count: 0 }));
 
@@ -121,8 +121,8 @@ describe("engine-owned configuration", () => {
   });
 
   it("takes the fitted engine's onset classes from the config's inventory", () => {
-    const original = rootPhonologyFromLanguage(englishConfig).tables.sonorityBySound;
-    const relabelled = rootPhonologyFromLanguage(hRelabelledAsGlide()).tables.sonorityBySound;
+    const original = rootPhonologyFor(englishConfig).tables.sonorityBySound;
+    const relabelled = rootPhonologyFor(hRelabelledAsGlide()).tables.sonorityBySound;
     expect(relabelled).toEqual(original);
     expect(pronunciations(hRelabelledAsGlide())).not.toEqual(pronunciations(englishConfig));
   });

@@ -5,7 +5,7 @@ import { createGenerator, englishConfig } from "../../index.js";
 import { findExample } from "../../test-support/find-example.js";
 import type { Syllable, Word } from "../../types.js";
 import "../writers/builtin.js";
-import { FITTED_PAIR_TRIGRAM_WRITER_ID } from "../writers/fitted-pair-trigram.js";
+import { FITTED_PAIR_TRIGRAM_WRITER_ID } from "../../config/builtin-ids.js";
 import { applyBoundaryTransformsDetailed } from "./attach.js";
 import { readFinalE } from "./final-e.js";
 

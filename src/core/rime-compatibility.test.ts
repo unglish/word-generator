@@ -7,7 +7,7 @@ import { assertRootRimeCompatibility, buildRootRimePolicy, isNucleusCodaPairAllo
 import { repairRootNuclei, repairStressedNuclei, rimeKey } from "./nucleus-repair.js";
 import { createNucleusSampler } from "./engines/fitted-common.js";
 import { attestedRimes, loadFittedEngineTables } from "./engines/fitted-data.js";
-import { rootPhonologyFromLanguage } from "./engines/language-adapters.js";
+import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
 
 const phone = (sound: string): Phoneme => englishConfig.phonemes.find(p => p.sound === sound)!;
 const schwa = { ...phone("ə"), nucleus: 1, startWord: 1, midWord: 1, endWord: 1 };
@@ -325,7 +325,7 @@ describe("English rime ban rules", () => {
 
   it("keeps empty onset and literal '#' onset bans distinct in the nucleus sampler", () => {
     const hashPhone: Phoneme = { ...phone("p"), sound: "#" };
-    const phonology = rootPhonologyFromLanguage({
+    const phonology = rootPhonologyFor({
       ...englishConfig,
       phonemes: [...englishConfig.phonemes, hashPhone],
       codaConstraints: {

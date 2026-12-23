@@ -16,10 +16,11 @@ import { FITTED_PAIR_BIGRAM_TABLE_VERSION, loadFittedPairBigramTable } from "./f
 import { initialSpellingPolicy } from "./initial-spelling.js";
 import type { MisreadPair } from "./fitted-pair-chain.js";
 import type { JoinOdds } from "./fitted-pair-joins.js";
-import { createFittedPairTrigramWriter, FITTED_PAIR_TRIGRAM_WRITER_ID } from "./fitted-pair-trigram.js";
+import { DEFAULT_WRITER_ID, FITTED_PAIR_TRIGRAM_WRITER_ID } from "../../config/builtin-ids.js";
+import { createFittedPairTrigramWriter } from "./fitted-pair-trigram.js";
 import { FITTED_PAIR_TRIGRAM_TABLE_VERSION, loadFittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
 import { fittedPairTrigramConfigFromLanguage } from "./language-adapters.js";
-import { createWriterFromLanguage, DEFAULT_WRITER_ID, writeRoot, type Writer } from "./registry.js";
+import { createWriterFromLanguage, writeRoot, type Writer } from "./registry.js";
 
 /** The writer's config: English, which names this writer and has no pipeline stage that respells what it wrote. */
 const trigramConfig: LanguageConfig = englishConfig;

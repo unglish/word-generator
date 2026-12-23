@@ -9,6 +9,7 @@
  * draw everything from the last vowel but one as a single ending instead
  * (`root-endings.ts`). This is the default English root engine.
  */
+import { JOINT_RIME_ONSET_ENGINE_ID } from "../../config/builtin-ids.js";
 import type { MedialOnsetAlternation } from "../../config/language.js";
 import { matchesCoda, validateJunction } from "../junction.js";
 import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
@@ -43,8 +44,6 @@ import { createClusterSampler } from "./fitted-sampling.js";
 import { createFinalRimes } from "./final-rimes.js";
 import { createEndingSampler, type RootEnding } from "./root-endings.js";
 import { planFittedStress, type PlannedStress } from "../fitted-stress.js";
-
-export const JOINT_RIME_ONSET_ENGINE_ID = "joint-rime-onset";
 
 /**
  * The joint-rime-onset root engine's own settings. Legality, stress and the
