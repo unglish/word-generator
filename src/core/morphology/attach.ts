@@ -8,7 +8,6 @@ import {
   type AllomorphVariant,
   type BoundarySyllableCondition,
   type BoundaryTransform,
-  type LanguageConfig,
   type MorphologyConfig,
   type MorphophonemicRule,
   type PhonologicalCondition,
@@ -23,26 +22,17 @@ import type { MorphologyPlan, NonBareMorphologyPlan } from "./plan.js";
 import { snapshotAffixForm, snapshotWrittenParts, type AffixForm, type MorphologyResult, type MorphologyWrittenPart, type ResolvedAffix } from "./realization.js";
 import {
   bindMorphophonemicGuard,
-  buildMorphophonemicGuardRuntime,
   isMorphophonemicGuardRuntime,
   type MorphophonemicEvaluation,
   type MorphophonemicGuard,
+  type MorphophonemicGuardRuntime,
 } from "./morphophonemic-guard.js";
 
-interface GeneratorRuntime {
-  phonemeBySound?: ReadonlyMap<string, Phoneme>;
-  evaluateMorphophonemicReplacement?: MorphophonemicGuard;
+interface GeneratorRuntime extends Partial<MorphophonemicGuardRuntime> {
   config: {
     morphology?: MorphologyConfig;
     phonemes: Phoneme[];
     pronunciation?: PronunciationConfig;
-    codaConstraints?: LanguageConfig["codaConstraints"];
-    syllableStructure?: LanguageConfig["syllableStructure"];
-    invalidClusters?: LanguageConfig["invalidClusters"];
-    phonemeMaps?: LanguageConfig["phonemeMaps"];
-    clusterLimits?: LanguageConfig["clusterLimits"];
-    clusterConstraint?: LanguageConfig["clusterConstraint"];
-    sonorityConstraints?: LanguageConfig["sonorityConstraints"];
   };
 }
 
@@ -469,11 +459,7 @@ function prepareMorphophonemicRules(
 
 function resolveMorphophonemicGuard(rt: GeneratorRuntime): MorphophonemicGuard | undefined {
   if (!rt.config.morphology?.morphophonemicPolicy?.preserveClusterLegality) return undefined;
-  if (rt.evaluateMorphophonemicReplacement) return rt.evaluateMorphophonemicReplacement;
   if (isMorphophonemicGuardRuntime(rt)) return bindMorphophonemicGuard(rt);
-  if (rt.config.syllableStructure && rt.config.invalidClusters && rt.config.phonemeMaps) {
-    return bindMorphophonemicGuard(buildMorphophonemicGuardRuntime(rt.config as LanguageConfig));
-  }
   throw new Error("Configured morphophonemic legality requires the production guard runtime.");
 }
 

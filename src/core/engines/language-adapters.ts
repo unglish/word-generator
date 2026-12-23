@@ -8,7 +8,7 @@ import {
   type LanguageConfig,
 } from "../../config/language.js";
 import { optionalSetting } from "../../config/optional-setting.js";
-import { buildClusterHardBans, type RootPhonotactics } from "../phonotactic-tables.js";
+import type { RootPhonotactics } from "../phonotactic-tables.js";
 import { buildRootPhonology, type RootPhonology } from "../root-engine.js";
 import { attestedRimes, loadFittedEngineTables } from "./fitted-data.js";
 import type { JointRimeOnsetConfig } from "./joint-rime-onset.js";
@@ -19,14 +19,13 @@ function rootPhonotacticsFromLanguage(config: LanguageConfig): RootPhonotactics 
     phonemeMaps: config.phonemeMaps,
     sonorityHierarchy: config.sonorityHierarchy,
     invalidClusters: config.invalidClusters,
-    maxOnsetLength: config.syllableStructure.maxOnsetLength,
-    maxCodaLength: config.syllableStructure.maxCodaLength,
+    syllableStructure: config.syllableStructure,
     clusterLimits: config.clusterLimits,
     sonorityConstraints: config.sonorityConstraints,
     codaConstraints: config.codaConstraints,
     clusterConstraint: config.clusterConstraint,
     forbidOpenCheckedFinal: config.forbidOpenCheckedFinal,
-    clusterBans: buildClusterHardBans(config),
+    bannedWordFinalCodas: config.bannedWordFinalCodas,
     attestedRimes: attestedRimes(loadFittedEngineTables()),
   };
 }

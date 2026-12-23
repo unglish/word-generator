@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { _applyAspiration, _reduceUnstressedVowels } from "./pronounce.js";
+import { _applyAspiration, _reduceUnstressedVowels, compileVowelReduction } from "./pronounce.js";
+import { phonemes } from "../elements/phonemes.js";
 import { generateWord } from "./generate.js";
 import { Phoneme, Syllable, WordGenerationContext } from "../types.js";
 import { resolveAspirationRules, VowelReductionConfig } from "../config/language.js";
@@ -53,6 +54,11 @@ const ctx = (syllables: Syllable[], seed = 42): WordGenerationContext => ({
   currSyllableIndex: 0,
 });
 
+const phonemeBySound = new Map(phonemes.map((phoneme) => [phoneme.sound, phoneme]));
+
+const reduce = (c: WordGenerationContext, config: VowelReductionConfig): void =>
+  _reduceUnstressedVowels(c, compileVowelReduction(config, phonemeBySound)!, c.rand);
+
 /** English-like vowel reduction config. */
 const englishReduction: VowelReductionConfig = {
   enabled: true,
@@ -82,14 +88,14 @@ describe("reduceUnstressedVowels", () => {
   it("does not reduce monosyllabic words", () => {
     const v = vowel("ʌ");
     const c = ctx([syl(v)]);
-    _reduceUnstressedVowels(c, englishReduction, c.rand);
+    reduce(c, englishReduction);
     expect(c.word.syllables[0].nucleus[0].sound).toBe("ʌ");
   });
 
   it("does not reduce primary-stressed syllables", () => {
     const v = vowel("ʌ");
     const c = ctx([syl(v, "ˈ"), syl(vowel("ʌ"))]);
-    _reduceUnstressedVowels(c, englishReduction, c.rand);
+    reduce(c, englishReduction);
     // Primary-stressed syllable must keep its vowel
     expect(c.word.syllables[0].nucleus[0].sound).toBe("ʌ");
   });
@@ -100,7 +106,7 @@ describe("reduceUnstressedVowels", () => {
     // Run many seeds — none should reduce a tense vowel
     for (let seed = 0; seed < 50; seed++) {
       const c = ctx([syl(vowel("ɑ"), "ˈ"), syl(tenseVowel)], seed);
-      _reduceUnstressedVowels(c, englishReduction, c.rand);
+      reduce(c, englishReduction);
       expect(c.word.syllables[1].nucleus[0].sound).toBe("i:");
       expect(c.word.syllables[1].nucleus[0].reduced).toBeUndefined();
     }
@@ -110,7 +116,7 @@ describe("reduceUnstressedVowels", () => {
     const diphthong = vowel("aɪ"); // no rule for this
     for (let seed = 0; seed < 50; seed++) {
       const c = ctx([syl(vowel("ɑ"), "ˈ"), syl(diphthong)], seed);
-      _reduceUnstressedVowels(c, englishReduction, c.rand);
+      reduce(c, englishReduction);
       expect(c.word.syllables[1].nucleus[0].sound).toBe("aɪ");
     }
   });
@@ -123,7 +129,7 @@ describe("reduceUnstressedVowels", () => {
       reduceSecondaryStress: false,
     };
     const c = ctx([syl(vowel("ɑ"), "ˈ"), syl(vowel("ʌ"))]);
-    _reduceUnstressedVowels(c, config, c.rand);
+    reduce(c, config);
     const reduced = c.word.syllables[1].nucleus[0];
     expect(reduced.sound).toBe("ə");
     expect(reduced.reduced).toBe(true);
@@ -145,12 +151,12 @@ describe("reduceUnstressedVowels", () => {
     for (let seed = 0; seed < N; seed++) {
       // Unstressed
       const c1 = ctx([syl(vowel("ɑ"), "ˈ"), syl(vowel("ʌ"))], seed);
-      _reduceUnstressedVowels(c1, config, c1.rand);
+      reduce(c1, config);
       if (c1.word.syllables[1].nucleus[0].reduced) unstressedReductions++;
 
       // Secondary stressed
       const c2 = ctx([syl(vowel("ɑ"), "ˈ"), syl(vowel("ʌ"), "ˌ")], seed + 10000);
-      _reduceUnstressedVowels(c2, config, c2.rand);
+      reduce(c2, config);
       if (c2.word.syllables[1].nucleus[0].reduced) secondaryReductions++;
     }
 
@@ -176,7 +182,7 @@ describe("reduceUnstressedVowels", () => {
         [syl(vowel("ɑ"), "ˈ"), syl(vowel("ʌ")), syl(vowel("ʌ"))],
         seed,
       );
-      _reduceUnstressedVowels(c, config, c.rand);
+      reduce(c, config);
       if (c.word.syllables[1].nucleus[0].reduced) medialReductions++;
       if (c.word.syllables[2].nucleus[0].reduced) finalReductions++;
     }
@@ -194,7 +200,7 @@ describe("reduceUnstressedVowels", () => {
           reduceSecondaryStress: false,
         };
         const c = ctx([syl(vowel("ɑ"), "ˈ"), syl(vowel(rule.source))]);
-        _reduceUnstressedVowels(c, config, c.rand);
+        reduce(c, config);
         expect(c.word.syllables[1].nucleus[0].sound).toBe(rule.target);
         expect(c.word.syllables[1].nucleus[0].reduced).toBe(true);
       });
@@ -226,7 +232,7 @@ describe("reduceUnstressedVowels", () => {
     it("blocks reduction before a coda with multiplier 0", () => {
       for (let seed = 0; seed < 50; seed++) {
         const c = ctx([syl(vowel("ɑ"), "ˈ"), closed(["ŋ", "z"])], seed);
-        _reduceUnstressedVowels(c, blockedBeforeVelarNasal, c.rand);
+        reduce(c, blockedBeforeVelarNasal);
         expect(c.word.syllables[1].nucleus[0].sound).toBe("ɪ");
         expect(c.word.syllables[1].nucleus[0].reduced).toBeUndefined();
       }
@@ -234,7 +240,7 @@ describe("reduceUnstressedVowels", () => {
 
     it("keys on the first coda consonant and leaves other codas and open syllables alone", () => {
       const c = ctx([syl(vowel("ɑ"), "ˈ"), closed(["z", "ŋ"]), syl(vowel("ɪ"))]);
-      _reduceUnstressedVowels(c, blockedBeforeVelarNasal, c.rand);
+      reduce(c, blockedBeforeVelarNasal);
       expect(c.word.syllables[1].nucleus[0].sound).toBe("ə");
       expect(c.word.syllables[2].nucleus[0].sound).toBe("ə");
     });
@@ -261,8 +267,8 @@ describe("reduceUnstressedVowels", () => {
         nucleus: [vowel("ɪ")],
         coda: [consonant("n", { mannerOfArticulation: "nasal", placeOfArticulation: "alveolar" })],
       }]);
-      _reduceUnstressedVowels(velar, velarNasal, velar.rand);
-      _reduceUnstressedVowels(alveolar, velarNasal, alveolar.rand);
+      reduce(velar, velarNasal);
+      reduce(alveolar, velarNasal);
       expect(velar.word.syllables[1].nucleus[0].sound).toBe("ɪ");
       expect(alveolar.word.syllables[1].nucleus[0].sound).toBe("ə");
     });
@@ -272,7 +278,7 @@ describe("reduceUnstressedVowels", () => {
       const N = 400;
       for (let seed = 0; seed < N; seed++) {
         const c = ctx([syl(vowel("ɑ"), "ˈ"), closed(["k"])], seed);
-        _reduceUnstressedVowels(c, blockedBeforeVelarNasal, c.rand);
+        reduce(c, blockedBeforeVelarNasal);
         if (c.word.syllables[1].nucleus[0].reduced) reduced++;
       }
       expect(reduced / N).toBeGreaterThan(0.4);
@@ -286,8 +292,8 @@ describe("reduceUnstressedVowels", () => {
       };
       const blocked = ctx([syl(vowel("ɑ"), "ˈ"), closed(["ŋ"])], 7);
       const unblocked = ctx([syl(vowel("ɑ"), "ˈ"), closed(["ŋ"])], 7);
-      _reduceUnstressedVowels(blocked, blockedBeforeVelarNasal, blocked.rand);
-      _reduceUnstressedVowels(unblocked, open, unblocked.rand);
+      reduce(blocked, blockedBeforeVelarNasal);
+      reduce(unblocked, open);
       expect(blocked.word.syllables[1].nucleus[0].sound).toBe("ɪ");
       expect(unblocked.word.syllables[1].nucleus[0].sound).toBe("ə");
       expect(blocked.rand()).toBe(unblocked.rand());
@@ -301,7 +307,7 @@ describe("reduceUnstressedVowels", () => {
       reduceSecondaryStress: false,
     };
     const c = ctx([syl(vowel("ɑ"), "ˈ"), syl(vowel("ʌ"), "ˌ")]);
-    _reduceUnstressedVowels(c, config, c.rand);
+    reduce(c, config);
     expect(c.word.syllables[1].nucleus[0].sound).toBe("ʌ");
   });
 });

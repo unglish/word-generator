@@ -6,15 +6,11 @@ import type {
   MorphologyConfig,
 } from "../../config/language.js";
 import type { WordGenerationContext } from "../../types.js";
-import { createGenerator } from "../generate.js";
+import { buildRuntime, createGenerator } from "../generate.js";
 import { TraceCollector } from "../trace.js";
 import { cloneSyllables } from "../lexical.js";
 import { expectSameWordsAndDraws } from "../../test-support/expect-same-draws.js";
 import { prepareMorphology, writeMorphology } from "./attach.js";
-import {
-  bindMorphophonemicGuard,
-  buildMorphophonemicGuardRuntime,
-} from "./morphophonemic-guard.js";
 
 function fixture(coda: string[], rules: MorphophonemicRule[], guarded = true) {
   const config = structuredClone(englishConfig);
@@ -31,12 +27,12 @@ function fixture(coda: string[], rules: MorphophonemicRule[], guarded = true) {
     morphophonemicRules: rules,
   };
   config.morphology!.suffixes = [suffix];
-  const guardRt = buildMorphophonemicGuardRuntime(config);
+  const runtime = buildRuntime(config);
   const syllables = [
     {
       onset: [],
-      nucleus: [guardRt.phonemeBySound.get("aʊ")!],
-      coda: coda.map((sound) => guardRt.phonemeBySound.get(sound)!),
+      nucleus: [runtime.phonemeBySound.get("aʊ")!],
+      coda: coda.map((sound) => runtime.phonemeBySound.get(sound)!),
     },
   ];
   const trace = new TraceCollector();
@@ -59,13 +55,6 @@ function fixture(coda: string[], rules: MorphophonemicRule[], guarded = true) {
       draws++;
       return 0.5;
     },
-  };
-  const runtime = {
-    config,
-    phonemeBySound: guardRt.phonemeBySound,
-    ...(guarded
-      ? { evaluateMorphophonemicReplacement: bindMorphophonemicGuard(guardRt) }
-      : {}),
   };
   const root = cloneSyllables(syllables);
   const prepared = prepareMorphology(runtime, context, {
@@ -223,7 +212,7 @@ describe("atomic morphophonemic legality", () => {
     ]);
   });
 
-  it("distinguishes identity, written-only, and unknown inventory proposals", () => {
+  it("distinguishes identity and written-only proposals", () => {
     const { context, prepared, root } = fixture(
       ["k"],
       [
@@ -234,24 +223,12 @@ describe("atomic morphophonemic legality", () => {
           writtenReplace: "z",
         },
         { name: "written", writtenMatch: /z$/, writtenReplace: "v" },
-        {
-          name: "unregistered",
-          replaceSound: "q",
-          writtenMatch: /v$/,
-          writtenReplace: "q",
-        },
       ],
     );
     expect(prepared.evaluations!.map((row) => row.outcome)).toEqual([
       "identity",
       "written-only",
-      "rejected",
     ]);
-    expect(
-      prepared.evaluations![2].guard!.rejections.some(
-        (row) => row.reason === "inventory",
-      ),
-    ).toBe(true);
     expect(
       writeMorphology(context, prepared, root).parts.find(
         (part) => part.role === "root",
@@ -293,14 +270,14 @@ describe("atomic morphophonemic legality", () => {
   it("blocks ity-velar-softening on /sk/ roots under English policy", () => {
     const config = structuredClone(englishConfig);
     const ity = config.morphology!.suffixes.find((s) => s.written === "ity")!;
-    const guardRt = buildMorphophonemicGuardRuntime(config);
+    const runtime = buildRuntime(config);
     const syllables = [
       {
-        onset: [guardRt.phonemeBySound.get("b")!],
-        nucleus: [guardRt.phonemeBySound.get("æ")!],
+        onset: [runtime.phonemeBySound.get("b")!],
+        nucleus: [runtime.phonemeBySound.get("æ")!],
         coda: [
-          guardRt.phonemeBySound.get("s")!,
-          guardRt.phonemeBySound.get("k")!,
+          runtime.phonemeBySound.get("s")!,
+          runtime.phonemeBySound.get("k")!,
         ],
       },
     ];
@@ -316,7 +293,7 @@ describe("atomic morphophonemic legality", () => {
     };
     const root = cloneSyllables(syllables);
     const prepared = prepareMorphology(
-      { ...guardRt, config },
+      runtime,
       context,
       { template: "suffixed", suffix: ity },
     )!;

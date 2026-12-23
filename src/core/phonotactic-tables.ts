@@ -8,9 +8,9 @@ import {
   type ClusterConstraint,
   type ClusterLimits,
   type CodaConstraints,
-  type LanguageConfig,
   type SonorityConstraints,
   type SonorityHierarchy,
+  type SyllableStructureRules,
 } from "../config/language.js";
 import type { Phoneme } from "../types.js";
 import { inventorySonorityLevels } from "../utils/sonority.js";
@@ -25,21 +25,22 @@ export interface RootPhonotactics {
   phonemeMaps: BySyllablePosition<Map<string, Phoneme[]>>;
   sonorityHierarchy: SonorityHierarchy;
   invalidClusters: { onset: string[]; coda: string[]; boundary: string[] };
-  maxOnsetLength: number;
-  maxCodaLength: number;
+  syllableStructure: SyllableStructureRules;
   clusterLimits?: ClusterLimits;
   sonorityConstraints?: SonorityConstraints;
   codaConstraints?: CodaConstraints;
   clusterConstraint?: ClusterConstraint;
   forbidOpenCheckedFinal?: boolean;
-  clusterBans: ClusterHardBans;
+  bannedWordFinalCodas?: readonly (readonly string[])[];
   attestedRimes?: ReadonlySet<string>;
 }
 
 export interface PhonotacticTables {
   sonorityHierarchy: SonorityHierarchy;
+  /** `clusterLimits` when set, otherwise `syllableStructure`. */
   maxOnsetLength: number;
   maxCodaLength: number;
+  maxNucleusLength: number;
   codaConstraints?: CodaConstraints;
   sonorityLevels: Map<Phoneme, number>;
   phonemeBySound: ReadonlyMap<string, Phoneme>;
@@ -52,7 +53,6 @@ export interface PhonotacticTables {
   allowedFinalSet?: Set<string>;
   bannedCodaSet?: Set<string>;
   bannedWordFinalCodas?: ReadonlySet<ClusterKey>;
-  hardBannedClusters?: ClusterHardBans;
   rimePolicy: Pick<NucleusRepairPolicy, "rimes" | "forbidOpenCheckedFinal" | "attestedRimes">;
   clusterLimits?: ClusterLimits;
   codaAppendantSet?: Set<string>;
@@ -75,15 +75,6 @@ export function buildPrefixSet(clusters: string[][]): Set<string> {
   return set;
 }
 
-export interface ClusterHardBans {
-  onset: ReadonlySet<ClusterKey>;
-  codaFinal: ReadonlySet<ClusterKey>;
-  codaNonFinal: ReadonlySet<ClusterKey>;
-  onsetAllowances: ReadonlySet<ClusterKey>;
-  codaFinalAllowances: ReadonlySet<ClusterKey>;
-  codaNonFinalAllowances: ReadonlySet<ClusterKey>;
-}
-
 export function clusterKey(sounds: readonly string[]): ClusterKey {
   return sounds.join(",");
 }
@@ -92,9 +83,8 @@ export function matchesClusterBan(
   clusterSounds: readonly string[],
   sound: string,
   bans: ReadonlySet<ClusterKey> | undefined,
-  allowances?: ReadonlySet<ClusterKey>,
 ): boolean {
-  if (!bans || bans.size === 0 || clusterSounds.length === 0) return false;
+  if (!bans || clusterSounds.length === 0) return false;
   const len = clusterSounds.length;
   for (let i = 0; i <= len; i++) {
     let suffix = "";
@@ -105,7 +95,6 @@ export function matchesClusterBan(
     if (suffix) suffix += ",";
     suffix += sound;
     if (bans.has(suffix)) return true;
-    if (allowances?.has(suffix)) return false;
   }
   return false;
 }
@@ -113,56 +102,22 @@ export function matchesClusterBan(
 export function isHardBannedCluster(
   phones: readonly string[],
   bans: ReadonlySet<ClusterKey> | undefined,
-  allowances?: ReadonlySet<ClusterKey>,
 ): boolean {
-  if (!bans || bans.size === 0 || phones.length === 0) return false;
+  if (!bans || phones.length === 0) return false;
   if (phones.length === 1) return bans.has(phones[0]!);
   for (let i = 1; i < phones.length; i++) {
-    if (matchesClusterBan(phones.slice(0, i), phones[i]!, bans, allowances)) return true;
+    if (matchesClusterBan(phones.slice(0, i), phones[i]!, bans)) return true;
   }
   return false;
 }
 
-const EMPTY_KEYS: ReadonlySet<ClusterKey> = new Set();
-
-export function buildClusterHardBans(config: Pick<LanguageConfig, "bannedWordFinalCodas">): ClusterHardBans {
-  const codaFinal = new Set<ClusterKey>();
-  for (const parts of config.bannedWordFinalCodas ?? []) codaFinal.add(clusterKey(parts));
-  return {
-    onset: EMPTY_KEYS,
-    codaFinal,
-    codaNonFinal: EMPTY_KEYS,
-    onsetAllowances: EMPTY_KEYS,
-    codaFinalAllowances: EMPTY_KEYS,
-    codaNonFinalAllowances: EMPTY_KEYS,
-  };
-}
-
-export function buildBannedWordFinalCodas(
-  config: Pick<LanguageConfig, "bannedWordFinalCodas">,
-): Set<ClusterKey> | undefined {
-  const bans = buildClusterHardBans(config).codaFinal;
-  return bans.size > 0 ? new Set(bans) : undefined;
-}
-
-export function hardBanSetFor(
-  bans: ClusterHardBans | undefined,
+/** The cluster bans that apply at a position. Only word-final codas have any. */
+export function clusterBansAt(
+  tables: Pick<PhonotacticTables, "bannedWordFinalCodas">,
   position: "onset" | "coda" | "nucleus",
   isEndOfWord: boolean,
 ): ReadonlySet<ClusterKey> | undefined {
-  if (!bans || position === "nucleus") return undefined;
-  if (position === "onset") return bans.onset;
-  return isEndOfWord ? bans.codaFinal : bans.codaNonFinal;
-}
-
-export function hardAllowanceSetFor(
-  bans: ClusterHardBans | undefined,
-  position: "onset" | "coda" | "nucleus",
-  isEndOfWord: boolean,
-): ReadonlySet<ClusterKey> | undefined {
-  if (!bans || position === "nucleus") return undefined;
-  if (position === "onset") return bans.onsetAllowances;
-  return isEndOfWord ? bans.codaFinalAllowances : bans.codaNonFinalAllowances;
+  return position === "coda" && isEndOfWord ? tables.bannedWordFinalCodas : undefined;
 }
 
 function makeClusterRegex(patterns: string[]): RegExp | null {
@@ -179,11 +134,12 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
     phonemeBySound.set(phoneme.sound, phoneme);
   }
   const bannedPairs = expandClusterConstraintBans(phonotactics);
-  const codaFinalBans = phonotactics.clusterBans.codaFinal;
+  const { syllableStructure, bannedWordFinalCodas } = phonotactics;
   return {
     sonorityHierarchy: phonotactics.sonorityHierarchy,
-    maxOnsetLength: phonotactics.maxOnsetLength,
-    maxCodaLength: phonotactics.maxCodaLength,
+    maxOnsetLength: cl?.maxOnset ?? syllableStructure.maxOnsetLength,
+    maxCodaLength: cl?.maxCoda ?? syllableStructure.maxCodaLength,
+    maxNucleusLength: syllableStructure.maxNucleusLength,
     codaConstraints,
     sonorityLevels,
     phonemeBySound,
@@ -204,8 +160,7 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
     },
     allowedFinalSet: codaConstraints?.allowedFinal ? new Set(codaConstraints.allowedFinal) : undefined,
     bannedCodaSet: codaConstraints?.bannedCodas ? new Set(codaConstraints.bannedCodas) : undefined,
-    bannedWordFinalCodas: codaFinalBans.size > 0 ? new Set(codaFinalBans) : undefined,
-    hardBannedClusters: phonotactics.clusterBans,
+    bannedWordFinalCodas: bannedWordFinalCodas?.length ? new Set(bannedWordFinalCodas.map(clusterKey)) : undefined,
     clusterLimits: cl,
     codaAppendantSet: cl?.codaAppendants ? new Set(cl.codaAppendants) : undefined,
     attestedOnsetSet: cl?.attestedOnsets ? new Set(cl.attestedOnsets.map((a) => a.join("|"))) : undefined,

@@ -17,7 +17,7 @@ import {
   validateConfig,
 } from "../config/language.js";
 import { englishConfig } from "../config/english.js";
-import { compileVowelReductionRules, realizePronunciation, type PronunciationRuntimeConfig } from "./pronounce.js";
+import { compileVowelReduction, realizePronunciation, type PronunciationRuntimeConfig } from "./pronounce.js";
 import { repairConsonantLetters } from "./consonant-letter-cap.js";
 import { clearBannedSecondaryStress } from "./stress-repair.js";
 import {
@@ -84,7 +84,6 @@ interface GeneratorRuntime extends PhonotacticTables {
   writer: Writer;
   nucleusRepair: NucleusRepairPolicy;
   stressedRootOpening?: StressedRootOpening;
-  onsetPrependerSet?: Set<string>;
   rootLengthPolicy: RootLengthPolicy;
   rootEdgePolicy: RootEdgePolicy;
 }
@@ -98,13 +97,10 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   const { tables, stress: resolvedStress, nucleusRepair } = phonology;
   const resolvedPronunciation: PronunciationRuntimeConfig = {
     aspiration: resolveAspirationRules(config.pronunciation.aspiration),
-    vowelReduction: config.pronunciation.vowelReduction,
-    vowelReductionRules: config.pronunciation.vowelReduction?.enabled
-      ? compileVowelReductionRules(config.pronunciation.vowelReduction)
-      : undefined,
+    vowelReduction: compileVowelReduction(config.pronunciation.vowelReduction, tables.phonemeBySound),
     secondaryStressBan: resolvedStress.nucleus.secondaryStressBan,
   };
-  const cl = config.clusterLimits;
+  const { maxOnsetLength, maxCodaLength } = tables;
   return {
     ...tables,
     config,
@@ -114,19 +110,17 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     resolvedStress,
     resolvedPronunciation,
     writer: createWriterFromLanguage(config),
-    onsetPrependerSet: cl?.onsetPrependers ? new Set(cl.onsetPrependers) : undefined,
     rootLengthPolicy: {
       phonemeLengthWeights: copyWeights(config.phonemeLengthWeights),
       phonemeToSyllableWeights: Object.fromEntries(
         Object.entries(config.phonemeToSyllableWeights).map(([phones, weights]) => [phones, copyWeights(weights)]),
       ),
-      maxOnsetLength: cl?.maxOnset ?? config.syllableStructure.maxOnsetLength,
-      maxCodaLength: cl?.maxCoda ?? config.syllableStructure.maxCodaLength,
+      maxOnsetLength,
+      maxCodaLength,
     },
     rootEdgePolicy: {
-      clusterLimits: cl,
-      maxOnsetLength: config.syllableStructure.maxOnsetLength,
-      maxCodaLength: config.syllableStructure.maxCodaLength,
+      maxOnsetLength,
+      maxCodaLength,
       rootInitial: optionalSetting(config.generationWeights.onsetLength, "rootInitial"),
       rootFinal: optionalSetting(config.generationWeights.codaLength, "rootFinal"),
       planGuardProbability: config.hiatusPolicy?.planGuardProbability,

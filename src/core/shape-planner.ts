@@ -2,7 +2,7 @@
  * Default root shape planner. Draws onset/coda lengths for each syllable from
  * plan_shape, honouring fixed root-edge lengths from set_constraints.
  */
-import type { ClusterLimits, GenerationWeights, RootVowelPairs } from "../config/language.js";
+import type { GenerationWeights, RootVowelPairs } from "../config/language.js";
 import type { SyllableShapePlan } from "../types.js";
 import type { RNG } from "../utils/random.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
@@ -10,7 +10,6 @@ import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
 const DEFAULT_PLAN_GUARD_PROBABILITY = 98;
 
 export interface ShapeLengthLimits {
-  clusterLimits?: ClusterLimits;
   maxOnsetLength: number;
   maxCodaLength: number;
 }
@@ -43,8 +42,6 @@ export interface RootEdgeLengths {
   vowelPairs?: readonly number[];
 }
 
-const maxOnsetOf = (limits: ShapeLengthLimits): number => limits.clusterLimits?.maxOnset ?? limits.maxOnsetLength;
-const maxCodaOf = (limits: ShapeLengthLimits): number => limits.clusterLimits?.maxCoda ?? limits.maxCodaLength;
 const guardProbOf = (rt: { planGuardProbability?: number }): number =>
   rt.planGuardProbability ?? DEFAULT_PLAN_GUARD_PROBABILITY;
 
@@ -72,8 +69,8 @@ const getLengthWeight = (weights: [number, number][], length: number): number =>
 export function sampleRootFinalCodaLength(rt: RootEdgePolicy, phones: number, syllables: number, rand: RNG): number | undefined {
   const weights = rt.rootFinal?.lengths[syllables]?.[phones];
   if (!weights) return undefined;
-  const maxCoda = maxCodaOf(rt);
-  const otherSlots = maxOnsetOf(rt) * syllables + maxCoda * (syllables - 1);
+  const maxCoda = rt.maxCodaLength;
+  const otherSlots = rt.maxOnsetLength * syllables + maxCoda * (syllables - 1);
   const minLength = phones - syllables - otherSlots;
   const options: [number, number][] = weights.filter(([len]) => len >= minLength && len <= maxCoda).map(([l, w]) => [l, w]);
   return options.length ? getWeightedOption(options, rand) : undefined;
@@ -89,10 +86,10 @@ export function sampleRootInitialOnsetLength(
   if (finalCodaLength === undefined || syllables === 1) return undefined;
   const weights = rt.rootInitial?.[syllables]?.[phones]?.[finalCodaLength];
   if (!weights) return undefined;
-  const maxOnset = maxOnsetOf(rt);
+  const maxOnset = rt.maxOnsetLength;
   const remaining = phones - syllables - finalCodaLength;
   const medialBoundaries = syllables - 1;
-  const medialCapacity = medialBoundaries * (maxOnset + maxCodaOf(rt));
+  const medialCapacity = medialBoundaries * (maxOnset + rt.maxCodaLength);
   const medialMinimum = !rt.vowelPairs && guardProbOf(rt) > 0 ? medialBoundaries : 0;
   const options: [number, number][] = weights
     .filter(([len]) => {
@@ -117,7 +114,7 @@ export function sampleVowelPairs(
 ): readonly number[] {
   if (initialOnsetLength === undefined || finalCodaLength === undefined) return [];
   const medial = phones - syllables - initialOnsetLength - finalCodaLength;
-  const capacity = maxOnsetOf(rt) + maxCodaOf(rt);
+  const capacity = rt.maxOnsetLength + rt.maxCodaLength;
   const options = Object.entries(rt.vowelPairs?.[syllables]?.[medial] ?? {})
     .map(([pattern, count]): [number[], number] => [pattern ? pattern.split(",").map(Number) : [], count])
     .filter(([pairs]) => medial <= (syllables - 1 - pairs.length) * capacity);
@@ -165,8 +162,8 @@ function tweakConsonantPlanToBudget(
 ): SyllableShapePlan[] {
   const adjusted = plan.map((s) => ({ ...s }));
   const syllableCount = adjusted.length;
-  const maxOnset = maxOnsetOf(rt.limits);
-  const maxCoda = maxCodaOf(rt.limits);
+  const maxOnset = rt.limits.maxOnsetLength;
+  const maxCoda = rt.limits.maxCodaLength;
   const planGuardProbability = guardProbOf(rt.shape);
   const createsHiatus = (i: number, pos: "onset" | "coda", nextLen: number): boolean =>
     pos === "onset"
@@ -220,7 +217,7 @@ export function distributePhonemes(
   rand: RNG,
   edges: RootEdgeLengths,
 ): SyllableShapePlan[] {
-  const maxConsonants = syllableCount * (maxOnsetOf(rt.limits) + maxCodaOf(rt.limits));
+  const maxConsonants = syllableCount * (rt.limits.maxOnsetLength + rt.limits.maxCodaLength);
   const targetConsonants = Math.max(0, Math.min(targetPhonemes - syllableCount, maxConsonants));
   const plan = sampleConsonantPlan(rt, syllableCount, rand, edges);
   const consonants = plan.reduce((sum, s) => sum + s.onsetLength + s.codaLength, 0);

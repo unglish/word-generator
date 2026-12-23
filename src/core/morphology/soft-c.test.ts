@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { englishConfig } from "../../config/english.js";
 import { phonemes } from "../../elements/phonemes.js";
 import type { Syllable, WordGenerationContext } from "../../types.js";
+import { buildRuntime } from "../generate.js";
 import { applyMorphology } from "./attach.js";
+
+const runtime = buildRuntime(englishConfig);
 
 const phoneme = (sound: string) => phonemes.find((candidate) => candidate.sound === sound)!;
 const syllable = (onset: string, nucleus: string, coda: string[], stress?: Syllable["stress"]): Syllable =>
@@ -14,7 +17,7 @@ function attach(written: string, syllables: Syllable[], suffixWritten: string) {
     word: { syllables, written: { clean: written, hyphenated: written }, pronunciation: "" },
     syllableCount: syllables.length, currSyllableIndex: 0, rand: () => 0.5,
   };
-  applyMorphology({ config: englishConfig }, context, { template: "suffixed", suffix });
+  applyMorphology(runtime, context, { template: "suffixed", suffix });
   return { written: context.word.written.clean, final: context.word.syllables[syllables.length - 1].coda.at(-1)!.sound };
 }
 

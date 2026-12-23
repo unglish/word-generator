@@ -8,8 +8,7 @@ import { isCheckedOpenFinalAllowed, nucleusWordPositionWeight } from "./nucleus-
 import { isNucleusCodaPairAllowed } from "./rime-compatibility.js";
 import type { CodaExtensionRejectionReason } from "./trace.js";
 import {
-  hardAllowanceSetFor,
-  hardBanSetFor,
+  clusterBansAt,
   matchesClusterBan,
   type PhonotacticTables,
 } from "./phonotactic-tables.js";
@@ -75,8 +74,7 @@ export function clusterCandidateRejection(
     matchesClusterBan(
       clusterSounds,
       sound,
-      hardBanSetFor(rt.hardBannedClusters, context.position, context.isEndOfWord),
-      hardAllowanceSetFor(rt.hardBannedClusters, context.position, context.isEndOfWord),
+      clusterBansAt(rt, context.position, context.isEndOfWord),
     )
   ) {
     return "cluster-weight";

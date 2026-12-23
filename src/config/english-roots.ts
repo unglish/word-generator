@@ -234,7 +234,6 @@ export const englishClusterLimits: ClusterLimits = {
   maxOnset: 3,
   maxCoda: 3,
   codaAppendants: ["s", "z"],
-  onsetPrependers: ["s"],
   attestedCodas: [
     // Liquid + obstruent
     ["l","p"],["l","b"],["l","t"],["l","d"],["l","k"],["l","f"],["l","v"],["l","s"],["l","z"],["l","θ"],["l","ʃ"],["l","tʃ"],["l","dʒ"],
@@ -293,9 +292,6 @@ export const englishMedialCodaDrops: LanguageConfig["medialCodaDrops"] = [{
 }];
 
 export const englishSonorityConstraints: SonorityConstraints = {
-  risingOnset: true,
-  fallingCoda: true,
-  minSonorityGap: 0,
   exempt: ["s", "z"],
 };
 
