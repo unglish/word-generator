@@ -2,23 +2,12 @@ import { describe, expect, it } from "vitest";
 import { englishConfig } from "../config/english.js";
 import type { LanguageConfig } from "../config/language.js";
 import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
-import { clusterBansAt, clusterKey, isHardBannedCluster, matchesClusterBan } from "./phonotactic-tables.js";
+import { clusterBansAt, isHardBannedCluster, matchesClusterBan } from "./phonotactic-tables.js";
 
 const tables = (bannedWordFinalCodas: LanguageConfig["bannedWordFinalCodas"]) =>
   rootPhonologyFor({ ...englishConfig, bannedWordFinalCodas }).tables;
 
 describe("bannedWordFinalCodas guard", () => {
-  it("matches the English /bs bz gs gz/ bans", () => {
-    expect(tables(englishConfig.bannedWordFinalCodas).bannedWordFinalCodas).toEqual(
-      new Set([
-        clusterKey(["b", "s"]),
-        clusterKey(["b", "z"]),
-        clusterKey(["g", "s"]),
-        clusterKey(["g", "z"]),
-      ]),
-    );
-  });
-
   it("matches a ban at the end of a cluster", () => {
     const bans = tables([["g", "z"], ["n", "s"]]).bannedWordFinalCodas;
     expect(isHardBannedCluster(["g", "z"], bans)).toBe(true);

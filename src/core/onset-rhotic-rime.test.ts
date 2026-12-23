@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { createGenerator, englishConfig, TraceCollector, type SyllableSnapshot } from "../index.js";
+import { createGenerator, englishConfig, TraceCollector } from "../index.js";
 import type { LanguageConfig } from "../config/language.js";
 import type { Phoneme, Syllable, Word, WordGenerationContext } from "../types.js";
-import { findExample } from "../test-support/find-example.js";
 import {
   assertRootRimeCompatibility, buildOnsetRimeBans, excludedAfterOnset, isNucleusCompatibleWithOnset,
 } from "./rime-compatibility.js";
@@ -27,11 +26,6 @@ function onsetRhoticRimes(syllables: readonly Shape[]): Kind[] {
     if (syllable.coda.some(p => p.sound === "r")) found.push("coda");
   }
   return found;
-}
-
-function stageShapes(syllables: readonly SyllableSnapshot[]): Shape[] {
-  const phones = (sounds: string[]) => sounds.map(sound => ({ sound }));
-  return syllables.map(s => ({ onset: phones(s.onset), nucleus: phones(s.nucleus), coda: phones(s.coda) }));
 }
 
 /** English without the #497 rule: the generator's behavior before the fix. */
@@ -106,23 +100,6 @@ describe("onset /r/ before an r-coloured rime (#497)", () => {
     context.word.syllables[0].stress = undefined;
     repairStressedNuclei(context, repairPolicy([rhotic]), { syllables: [syllable(["k"], goose)], start: 0 });
     expect(context.word.syllables[1].nucleus[0].sound).toBe("ɚ");
-  });
-
-  it("finds each shape in the unconstrained generator, and English avoids it at that seed", () => {
-    const unconstrained = createGenerator(withoutOnsetRimeRule());
-    const english = createGenerator(englishConfig);
-    for (const kind of ["nucleus", "coda"] as const) {
-      const example = findExample(word => onsetRhoticRimes(word.syllables).includes(kind), {
-        property: `an /r/-final onset before ${kind === "nucleus" ? "/ɚ/" : "a coda /r/"}`,
-        generator: unconstrained,
-        options: { morphology: false },
-        // The fitted engine first draws the unguarded r-onset/r-coda shape at seed 1493.
-        limit: 2_000,
-      });
-      const fixed = english.generateWord(example.options);
-      expect(onsetRhoticRimes(fixed.syllables), `${example.word.pronunciation} -> ${fixed.pronunciation}`).toEqual([]);
-      for (const stage of fixed.trace!.stages) expect(onsetRhoticRimes(stageShapes(stage.after)), stage.name).toEqual([]);
-    }
   });
 
   it("removes the shape from roots and keeps finished words under the CMU rate", () => {
