@@ -573,6 +573,23 @@ The new limits are the `k = 3` values. Other limits are unchanged; all extrema o
 
 The new limits are the `k = 3` values. The `roots` stage was measured the same way. Its total variation is 3.08 (max 3.15) against a limit of 3.41. All its extrema are inside their limits, so none changes.
 
+### Root sounds counted once per root (#668, 2026-12-22)
+
+The `roots` reference used to count a root's sounds once for every dictionary word built on it, while the engine's sound tables count each root once. The reference now counts them once too. Generated words are the same; only the comparison changes. Root lengths, final coda lengths and initial onset lengths keep their old counts, because the generator draws them from tables made that way.
+
+Thirty 200,000-word streams (`npm run calibrate:phonemes -- --stage roots --count 30`), with `--reference` for the old file:
+
+| Metric, `roots` | Old reference, mean (max) | New reference, mean (max) | New SD | Old limit | New limit |
+|---|---:|---:|---:|---:|---:|
+| Total variation (pp) | 3.079 (3.148) | 2.951 (3.007) | 0.03805 | 3.41 | 3.13 |
+| Worst absolute gap (pp) | 0.548 (0.594), /i:/ or /s/ | 0.551 (0.589), /ə/, /t/ or /n/ | 0.02093 | 0.717 | 0.652 |
+| Worst over-representation (×) | 1.298 (1.315), /ŋ/ | 1.130 (1.147), /ʃ/ | 0.00775 | 1.47 | 1.17 |
+| Worst under-representation (×) | 0.549 (min 0.530), /j/ | 0.543 (min 0.525), /j/ | 0.00637 | 0.424 | 0.505 |
+
+/i:/ is 3.59% of generated root sounds, against 3.06% in the old reference and 3.52% in the new one. /ɜ/ is still short: 2.60%, against 2.99% before and 2.82% now.
+
+All four limits tighten to their `k = 3` values. The unstressed vowel limits stay: over eleven streams the largest gaps are 1.27 against a limit of 4 for /ə/ plus /ɪ/, and 0.77 against 6 for full vowels.
+
 ### Legacy threshold changes before the stage split
 
 2026-11-13: minRepresentation and maxAbsoluteGapPct loosened after forbidOpenCheckedFinal removed open-final /ɪ ɛ æ ʌ ʊ/ (issue #398); /ɪ/ under-rep and abs gap moved while TV/over-rep stayed within prior limits (5-seed recalibration).
@@ -603,7 +620,7 @@ When to re-run:
 | `data/cmu/cmu-lexicon-bigrams.json` | CMU bigram frequencies (638 unique) |
 | `data/cmu/cmu-lexicon-trigrams.json` | CMU trigram frequencies (8,190 unique) |
 | `data/cmu/cmu-lexicon-phonemes.json` | Historical whole-word CMU phoneme frequencies |
-| `evaluation/corpus/stage-references.json` | Length-matched root phonemes and final coda lengths, plus full-CMU phonemes and syllable counts. Pinned in `stage-reference-pins.json`. |
+| `evaluation/corpus/stage-references.json` | Length-matched root phonemes (each root counted once) and final coda lengths, plus full-CMU phonemes and syllable counts. Pinned in `stage-reference-pins.json`. |
 | `evaluation/corpus/stage-transitions.json` | Finished syllable counts for 30,000 measured draws at each root length 1–8 |
 | `data/cmu/phoneme-normalization.json` | Shared normalization policy (analyzer + demo) |
 | `data/cmu/cmu-length-baseline.json` | Historical written-length and syllable-count baseline in pronunciation-line units; retained for existing consumers |

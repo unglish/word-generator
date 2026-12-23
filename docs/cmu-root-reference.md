@@ -437,8 +437,9 @@ The result digest is `2eacf788dd396e5207908c613d6689390e462d0488fa6e847606e08c12
 
 [#491](https://github.com/unglish/word-generator/issues/491) uses one observation
 per representable surface type from the Phase 1 ledger. If five included
-spellings resolve to one root, that root contributes five observations. After
-the coda audit there are **42,670** observations. The measured template counts
+spellings resolve to one root, that root contributes five observations. The
+root sounds are the exception: [the gates](#fit-and-gates) count each root once.
+After the coda audit there are **42,670** observations. The measured template counts
 are grouped by terminal-root syllable count. Conditional on a template picking
 an affix, the generator samples the measured prefix or suffix counts.
 `-tion` and `-sion` use the observed counts of 14 and 5. These counts omit
@@ -585,8 +586,10 @@ The empirical transitions use 30,000 public-API words per length 1–8 with
 the same configured forcing method and separate seeds. The committed
 [transition counts](../evaluation/corpus/stage-transitions.json) pin the
 generator revision, source tree and count digest. The gate's bare-root phone
-counts reweight each syllable stratum by the fitted-to-measured mass ratio.
-This makes root phones comparable at the intended length mix. The finished
+counts take each distinct root once, as the engine's sound tables do, then
+weight each syllable stratum to its fitted mass. This makes root phones
+comparable at the intended length mix. Lengths and edges keep one observation
+per surface type, because the generator draws them from counts made that way. The finished
 phoneme and length gates still compare against all 117,485 CMU types. A traced
 invariant checks that the finished length equals planned root length plus the
 resolved prefix and suffix syllable counts.
@@ -622,8 +625,8 @@ mode when the checkout's config still has separate mode tables.
 
 ### Nuclei by stress
 
-`roots.nucleiByStress` uses the same audited rows and fitted root-length weights
-as the root phoneme reference. It retains CMU's primary, secondary, and
+`roots.nucleiByStress` uses the same distinct roots and fitted root-length
+weights as the root phoneme reference. It retains CMU's primary, secondary, and
 unstressed labels and distinguishes isolated, initial, medial, and final
 syllables. Stressed `AH1` and `AH2` are /ʌ/ in this table, and `AH0` is /ə/.
 The phoneme reference still pools the three `AH` values.

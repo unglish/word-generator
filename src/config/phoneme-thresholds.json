@@ -6,10 +6,10 @@
   "maxGeneratedOnlyMassPct": 0,
   "maxCmuOnlyKeyCount": 0,
   "roots": {
-    "maxTotalVariationPct": 3.41,
-    "maxOverRepresentation": 1.47,
-    "minRepresentation": 0.424,
-    "maxAbsoluteGapPct": 0.717,
+    "maxTotalVariationPct": 3.13,
+    "maxOverRepresentation": 1.17,
+    "minRepresentation": 0.505,
+    "maxAbsoluteGapPct": 0.652,
     "maxRootFinalCodaTV": 0.38,
     "maxUnstressedWeakVowelGapPct": 4,
     "maxUnstressedFullVowelGapPct": 6

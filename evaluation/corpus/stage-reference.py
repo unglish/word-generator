@@ -96,6 +96,19 @@ def vowel_pairs(tokens):
     return vowels[-1] - vowels[0] - len(vowels) + 1, ",".join(pairs)
 
 
+def tally_root_sounds(roots, projection):
+    """Sounds and vowels by stress in each syllable count, counting every root once."""
+    lengths = Counter()
+    phones = defaultdict(Counter)
+    nuclei = defaultdict(Counter)
+    for tokens in roots:
+        syllables = syllable_count(tokens)
+        lengths[syllables] += 1
+        phones[syllables].update(projection[phone.rstrip("012")] for phone in tokens)
+        nuclei[syllables].update(nuclei_by_stress(tokens, projection))
+    return lengths, phones, nuclei
+
+
 def write_json(path, value):
     with path.open("x", encoding="utf-8") as handle:
         json.dump(value, handle, ensure_ascii=False, indent=2)
@@ -120,8 +133,6 @@ def build(artifact, source, transition_sample):
 
     rows = [row for row in ledger if row["status"] == "included" and row["stem"] not in exclusions]
     templates = defaultdict(Counter)
-    root_phones_by_length = defaultdict(Counter)
-    root_nuclei_by_length = defaultdict(Counter)
     coda_lengths = defaultdict(lambda: defaultdict(Counter))
     initial_onset_lengths = defaultdict(lambda: defaultdict(lambda: defaultdict(Counter)))
     root_vowel_pairs = defaultdict(lambda: defaultdict(Counter))
@@ -143,8 +154,10 @@ def build(artifact, source, transition_sample):
             root_vowel_pairs[syllables][medial_consonants][pairs] += 1
         if coda:
             codas[coda] += 1
-        root_phones_by_length[syllables].update(projection[phone.rstrip("012")] for phone in tokens)
-        root_nuclei_by_length[syllables].update(nuclei_by_stress(tokens, projection))
+
+    # The engine's sound tables are fitted to distinct roots, so the reference counts them the same way.
+    distinct_roots, root_phones_by_length, root_nuclei_by_length = tally_root_sounds(
+        [roots[stem] for stem in sorted({row["stem"] for row in rows})], projection)
 
     full_phones = Counter(projection[phone.rstrip("012")] for tokens in full.values() for phone in tokens)
     full_syllables = Counter(syllable_count(tokens) for tokens in full.values())
@@ -188,11 +201,12 @@ def build(artifact, source, transition_sample):
     root_nuclei = Counter()
     expected_coda_lengths = Counter()
     for root, mass in fitted.items():
-        factor = len(rows) * mass / measured[root]
+        sound_factor = len(rows) * mass / distinct_roots[root]
         for sound, count in root_phones_by_length[root].items():
-            root_phones[sound] += count * factor
+            root_phones[sound] += count * sound_factor
         for key, count in root_nuclei_by_length[root].items():
-            root_nuclei[key] += count * factor
+            root_nuclei[key] += count * sound_factor
+        factor = len(rows) * mass / measured[root]
         for counts in coda_lengths[root].values():
             for length, count in counts.items():
                 expected_coda_lengths[length] += count * factor

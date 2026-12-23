@@ -34,6 +34,17 @@ class StageReferenceTest(unittest.TestCase):
         )
         self.assertEqual(list(stage.nuclei_by_stress(["AH1"], projection)), [("primary", "isolated", "ʌ")])
 
+    def test_root_sounds_count_each_root_once_by_length(self):
+        projection = {"K": "k", "R": "r", "T": "t", "IY": "i:", "EY": "eɪ"}
+        lengths, phones, nuclei = stage.tally_root_sounds(
+            [["T", "IY1"], ["K", "IY1", "T"], ["K", "R", "IY0", "EY1", "T"]], projection)
+        self.assertEqual(lengths, {1: 2, 2: 1})
+        self.assertEqual(phones, {1: {"t": 2, "i:": 2, "k": 1}, 2: {"k": 1, "r": 1, "i:": 1, "eɪ": 1, "t": 1}})
+        self.assertEqual(nuclei, {
+            1: {("primary", "isolated", "i:"): 2},
+            2: {("unstressed", "initial", "i:"): 1, ("primary", "final", "eɪ"): 1},
+        })
+
     def test_vowel_pairs_name_the_second_vowel_and_count_medial_consonants(self):
         cases = {
             "K R IY0 EY1 T": (0, "1"),  # create
