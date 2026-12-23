@@ -27,21 +27,11 @@ const I_INITIAL = /^(ing|ist|ism|ive|ity|ize|ian|ial|ish)/i;
 
 const morphology = englishConfig.morphology!;
 const suffixed = { bare: 0, prefixed: 0, suffixed: 100, both: 0 };
-const ousOnly = createGenerator({
+const only = (written: string) => createGenerator({
   ...englishConfig,
   morphology: {
     ...morphology,
-    suffixes: morphology.suffixes.filter(affix => affix.written === "ous"),
-    templateWeights: suffixed,
-  },
-});
-// English -al takes an open root only after /ɚ/ when another suffix fits (#462),
-// so consonant+y roots reach it only from a pool with no other suffix.
-const alOnly = createGenerator({
-  ...englishConfig,
-  morphology: {
-    ...morphology,
-    suffixes: morphology.suffixes.filter(affix => affix.written === "al"),
+    suffixes: morphology.suffixes.filter(affix => affix.written === written),
     templateWeights: suffixed,
   },
 });
@@ -53,10 +43,12 @@ describe("consonant+y suffix boundary (#458)", () => {
     { suffix: "s", expectWord: /ies$/ },
     { suffix: "ed", expectWord: /ied$/ },
     { suffix: "est", expectWord: /iest$/ },
-    { suffix: "al", expectWord: /ial$/, search: { generator: alOnly, limit: 1_000 } },
-    { suffix: "ment", expectWord: /iment$/ },
-    // The broad sample rarely selects -ous. Concentrate this case on its spelling rule.
-    { suffix: "ous", expectWord: /ious$/, search: { generator: ousOnly, limit: 1_000 } },
+    // English -al takes an open root only after /ɚ/ when another suffix fits (#462),
+    // so consonant+y roots reach it only from a pool with no other suffix.
+    { suffix: "al", expectWord: /ial$/, search: { generator: only("al"), limit: 1_000 } },
+    // -ment and -ous rarely follow these roots. Concentrate each on its spelling rule.
+    { suffix: "ment", expectWord: /iment$/, search: { generator: only("ment"), limit: 1_000 } },
+    { suffix: "ous", expectWord: /ious$/, search: { generator: only("ous"), limit: 1_000 } },
   ])(
     "applies y→i on a consonant+y root before -$suffix",
     ({ suffix, expectWord, search }) => {

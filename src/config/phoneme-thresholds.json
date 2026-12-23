@@ -19,8 +19,8 @@
     "maxOverRepresentation": 1.753,
     "minRepresentation": 0.403,
     "maxAbsoluteGapPct": 1.471,
-    "maxFinishedSyllableTV": 1.32,
-    "maxFinishedMeanSyllableGap": 0.0255
+    "maxFinishedSyllableTV": 0.87,
+    "maxFinishedMeanSyllableGap": 0.0145
   },
   "legacyWeighted": {
     "roots": {

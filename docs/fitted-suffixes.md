@@ -1,21 +1,14 @@
 # Fitted suffixes
 
-Set `morphology.fittedSuffixes` to choose each suffix by the root it attaches
-to. A two-syllable root in -y like *happy* then takes -er, -est and -ness about
-as often as dictionary roots do. Without it the generator draws the suffix
-before it has a root. The setting is optional and default English does not use
-it. It replaces [`fittedInflections`](fitted-inflections.md), which can only
-exchange -ed or -ing with -s, so set that to `undefined`.
+Default English chooses each suffix by the root it attaches to. A two-syllable
+root in -y like *happy* takes -er, -est and -ness about as often as dictionary
+roots do, and a root like *activate* takes -ed or -ing about as often as they
+do. `morphology.fittedSuffixes` holds the counts.
 
-```ts
-import { createGenerator, englishConfig } from "./src/index.js";
-import fittedSuffixes from "./evaluation/corpus/english-suffixes-v1.json" with { type: "json" };
-
-const generator = createGenerator({
-  ...englishConfig,
-  morphology: { ...englishConfig.morphology!, fittedInflections: undefined, fittedSuffixes },
-});
-```
+Set `fittedSuffixes: undefined` when copying `englishConfig.morphology` to draw
+every suffix from its configured frequency alone. Do the same before setting
+[`fittedInflections`](fitted-inflections.md), an older choice that can only
+exchange -ed or -ing with -s. A config can use one of the two.
 
 ## How it chooses
 
@@ -41,7 +34,7 @@ suffix, the rows used, and the planned suffix's share before and after.
 ## The English table
 
 With the tag `archive/pr-568` available locally, `npm run fit:suffixes` rebuilds
-[the table](../evaluation/corpus/english-suffixes-v1.json) from the 20,778
+[the table](../src/config/english-suffixes-v1.json) from the 20,778
 suffixed forms behind the [inflection reference](inflection-reference.md). Every
 suffix count must match the
 [lexicon reference](../src/config/lexicon-reference.ts).
@@ -60,10 +53,9 @@ The command prints held-out scores in bits per suffixed form, over five folds
 that keep each pronunciation together. Lower is better: 2.54 with no context and
 2.21 with the table.
 
-## Before it becomes the default
+## Root lengths depend on it
 
-[Root lengths](cmu-root-reference.md#lexicon-stage-references-phase-2) are set so
-that finished words match the dictionary's lengths under the current suffix
-choice. This setting changes how many syllables suffixes add, so turning it on
-alone makes too many two-syllable words. Solve the root lengths again with
-`evaluation/corpus/sample-stage-transitions.ts` and `stage-reference.py` first.
+[Root lengths](cmu-root-reference.md#fit-and-gates) are solved so that finished
+words match the dictionary's lengths under this suffix choice. Each suffix adds
+its own number of syllables, so solve them again after changing the table or the
+suffix frequencies.

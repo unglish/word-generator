@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig, generateWord } from "../../src/index.js";
+import { createGenerator, englishConfig } from "../../src/index.js";
 import type { Affix } from "../../src/config/language.js";
 import type { Syllable } from "../../src/types.js";
 import { rootInflectionContexts } from "../../src/core/morphology/inflections.js";
@@ -8,10 +8,11 @@ import { suffixLift, type FittedSuffixes } from "../../src/core/morphology/suffi
 import { findExample } from "../../src/test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../../src/test-support/expect-same-draws.js";
 import table from "../../src/config/english-suffixes-v1.json" with { type: "json" };
+import { rareEndings } from "./rare-endings.js";
 
 const model: FittedSuffixes = table;
-const morphology = { ...englishConfig.morphology!, fittedInflections: undefined, fittedSuffixes: model };
-const fitted = createGenerator({ ...englishConfig, morphology });
+const morphology = englishConfig.morphology!;
+const fitted = createGenerator(englishConfig);
 const plain = createGenerator({ ...englishConfig, morphology: { ...morphology, fittedSuffixes: undefined } });
 
 /** The exact share of each finished suffix, over every planned suffix, redraw and roll. */
@@ -31,6 +32,10 @@ function resolvedShares(root: readonly Syllable[], steps = 400): Map<string, num
 }
 
 describe("fitted suffixes (#658)", () => {
+  it("is default English's suffix choice", () => {
+    expect(morphology.fittedSuffixes).toEqual(model);
+  });
+
   it.each([
     ["an open final vowel, where many suffixes are redrawn", (root: Syllable[]) => root.length > 1 && !root.at(-1)!.coda.length],
     ["a final consonant", (root: Syllable[]) => root.length > 1 && root.at(-1)!.coda.length === 1],
@@ -105,7 +110,6 @@ describe("fitted suffixes (#658)", () => {
 
   it("rejects both suffix choices at once", () => {
     expect(() => createGenerator({ ...englishConfig, morphology: { ...morphology,
-      fittedInflections: englishConfig.morphology!.fittedInflections } })).toThrow("only one");
-    expect(generateWord({ seed: 1, trace: true }).trace!.morphology?.suffixChoice).toBeUndefined();
+      fittedInflections: rareEndings } })).toThrow("only one");
   });
 });

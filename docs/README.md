@@ -48,10 +48,10 @@ This directory contains design notes, diagnostics workflows, and tuning docs.
   draws root stress from, the draw and how to regenerate the table.
 - [English inflections](english-inflections.md) explains how to try and rebuild
   the experimental English table.
-- [Fitted suffixes](fitted-suffixes.md) shows how to choose among all suffixes by
-  the root they attach to.
-- [Fitted inflections](fitted-inflections.md) shows how to provide a custom
-  suffix table and read a selection trace.
+- [Fitted suffixes](fitted-suffixes.md) explains how English chooses a suffix by
+  the root it attaches to.
+- [Fitted inflections](fitted-inflections.md) shows how to choose among a few
+  suffixes with a custom table and read its trace.
 - [Inflection reference](inflection-reference.md) explains how to measure suffix
   choice by root ending and stress in the audited dictionary.
 - [`sound-sequences.md`](./sound-sequences.md): ranks the sound sequences the

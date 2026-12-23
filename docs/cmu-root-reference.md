@@ -564,19 +564,22 @@ that group. The builder rejects infeasible masses and residuals above
 `1e-10`. The fit keeps the measured conditional phone distribution within
 each root-syllable bucket.
 
-The fit moves the root mean from 2.287 to 2.146 syllables. The
-full shift is 16.26 percentage points of total variation.
+The fit moves the root mean from 2.287 to 2.165 syllables. The
+full shift is 12.66 percentage points of total variation.
 
 | Root syllables | Audited | Fitted | Δ pp |
 |---:|---:|---:|---:|
-| 1 | 27.237% | 21.589% | -5.648 |
-| 2 | 36.663% | 52.923% | +16.260 |
-| 3 | 21.448% | 17.370% | -4.078 |
-| 4 | 10.429% | 6.010% | -4.419 |
-| 5 | 3.398% | 1.696% | -1.702 |
-| 6 | 0.710% | 0.355% | -0.355 |
-| 7 | 0.105% | 0.053% | -0.053 |
-| 8 | 0.009% | 0.005% | -0.005 |
+| 1 | 27.237% | 22.940% | -4.297 |
+| 2 | 36.663% | 49.324% | +12.661 |
+| 3 | 21.448% | 18.747% | -2.701 |
+| 4 | 10.429% | 6.757% | -3.672 |
+| 5 | 3.398% | 1.783% | -1.615 |
+| 6 | 0.710% | 0.387% | -0.323 |
+| 7 | 0.105% | 0.057% | -0.048 |
+| 8 | 0.009% | 0.005% | -0.004 |
+
+Solve this again when suffix choice or frequencies change. It was last solved
+when [the choice among all suffixes](fitted-suffixes.md) became the default.
 
 The empirical transitions use 30,000 public-API words per length 1–8 with
 the same configured forcing method and separate seeds. The committed
@@ -602,12 +605,13 @@ python3 evaluation/corpus/stage-reference-test.py
 
 The review tests check the generated files and their inputs against the
 [pinned digests](../evaluation/corpus/stage-reference-pins.json). To reproduce
-the empirical transitions, extract the generator bundle from `archive/pr-502`.
+the empirical transitions, check out their `generatorRevision`. The archive tag
+of the pull request that last changed them keeps that commit.
 
 ```sh
-git show archive/pr-502:evaluation/experiments/491-stage-reference/review-fixes/transition-generator.bundle \
-  > /tmp/transition-generator.bundle
-git clone --branch transition-snapshot /tmp/transition-generator.bundle /tmp/transition-generator
+git worktree add /tmp/transition-generator \
+  "$(node -p 'require("./evaluation/corpus/stage-transitions.json").generatorRevision')"
+(cd /tmp/transition-generator && npm ci)
 node --import tsx evaluation/corpus/sample-stage-transitions.ts /tmp/transition-generator \
   > /tmp/stage-transitions.json
 cmp evaluation/corpus/stage-transitions.json /tmp/stage-transitions.json

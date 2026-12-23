@@ -15,12 +15,12 @@ const controlConfig: LanguageConfig = {
 };
 const control = createGenerator(controlConfig);
 
-// Default English moves nearly every -ed and -ing after an open /ə/ to -s
-// (#658), which leaves few words to repair. Turn that choice off on both sides
-// where a test needs many of them.
+// Default English rules out -ed and -ing after an open /ə/ and rarely picks
+// -er or -est there (#658), which leaves few words to repair. Turn that choice
+// off on both sides where a test needs many of them.
 const withoutSuffixChoice = (config: LanguageConfig) => createGenerator({
   ...config,
-  morphology: { ...config.morphology!, fittedInflections: undefined },
+  morphology: { ...config.morphology!, fittedSuffixes: undefined },
 });
 const repairing = withoutSuffixChoice(englishConfig);
 const unrepaired = withoutSuffixChoice(controlConfig);
@@ -136,18 +136,18 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     const { seed, word } = searchSeeds(
       { property: "an open /ə/ root redrawn to -ing and repaired before spelling", limit: 1_000, firstSeed: 32_000 },
       (seed) => {
-        const candidate = generateWord({ seed, trace: true });
+        const candidate = repairing.generateWord({ seed, trace: true });
         const redrawnToIng = candidate.trace?.morphology?.hostRedraws?.[0]?.selected === "ing"
           && candidate.trace.repairs.some((r) => r.rule === "repairAffixBoundaryNucleus" && r.before === "ə");
-        return redrawnToIng && control.generateWord({ seed }).written.clean.endsWith("aing")
+        return redrawnToIng && unrepaired.generateWord({ seed }).written.clean.endsWith("aing")
           ? { seed, word: candidate } : undefined;
       },
     );
-    expect(control.generateWord({ seed }).written.clean).toMatch(/aing$/);
+    expect(unrepaired.generateWord({ seed }).written.clean).toMatch(/aing$/);
     expect(word.written.clean).not.toMatch(/aing$/);
     expect(word.lexical!.root.at(-1)!.nucleus[0].sound).not.toBe("ə");
     expect(word.trace!.morphology!.hostRedraws![0].selected).toBe("ing");
-    expectSameWordsAndDraws(() => generateWord({ seed, trace: true }), () => generateWord({ seed }), `seed ${seed}`);
+    expectSameWordsAndDraws(() => repairing.generateWord({ seed, trace: true }), () => repairing.generateWord({ seed }), `seed ${seed}`);
   });
 
   it("applies the medial onset change before suffix repair", () => {
@@ -255,9 +255,9 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
         return E_SUFFIXES.has(word.trace?.morphology?.suffix ?? "") && final?.coda.length === 0 && !final.stress
           && final.nucleus[0]?.sound === "ə" && final.onset.at(-1)?.sound === "r";
       },
-      { property: "a baseline /r/-onset open /ə/ root final before an e-suffix", limit: 15_000, firstSeed: 621100000, generator: control },
+      { property: "a baseline /r/-onset open /ə/ root final before an e-suffix", limit: 15_000, firstSeed: 621100000, generator: unrepaired },
     );
-    const rOnset = generateWord({ seed: rCase.seed, trace: true });
+    const rOnset = repairing.generateWord({ seed: rCase.seed, trace: true });
     const rRepair = rOnset.trace!.repairs.find((r) => r.rule === "repairAffixBoundaryNucleus");
     expect(rRepair).toMatchObject({
       before: "ə",

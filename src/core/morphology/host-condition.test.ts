@@ -180,7 +180,11 @@ describe("affix hostCondition (#462)", () => {
   });
 
   describe("identity with the conditions removed", () => {
-    const control = createGenerator(withoutHostConditions(englishConfig));
+    // The fitted suffix choice weighs every suffix the root can host, so
+    // removing conditions changes it. Turn it off on both sides.
+    const plain: LanguageConfig = { ...englishConfig, morphology: { ...morphology, fittedSuffixes: undefined } };
+    const { generateWord } = createGenerator(plain);
+    const control = createGenerator(withoutHostConditions(plain));
 
     it("leaves morphology-off words and draws unchanged", () => {
       for (let seed = 462_600_000; seed < 462_600_300; seed++) {
