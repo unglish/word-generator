@@ -162,24 +162,35 @@ function drawnWeights(suffixes: readonly Affix[], hosted: readonly Affix[], last
   return hosted.map(affix => weights.get(affix)!);
 }
 
+interface HostedShares {
+  hosted: readonly Affix[];
+  shares: SuffixShares;
+}
+
 /** The shares depend only on the config, the root's contexts and which suffixes it can host. */
-const shareCache = new WeakMap<MorphologyConfig, Map<string, SuffixShares>>();
+const shareCache = new WeakMap<MorphologyConfig, Map<string, HostedShares>>();
 
 /** Refit the suffix to the root, unless no suffix can attach to it. */
 function refitSuffix(config: MorphologyConfig, suffix: Affix, syllables: readonly Syllable[], roll: number) {
   const model = optionalSetting(config, "fittedSuffixes");
   const last = syllables.at(-1);
   if (!model || !last) return;
-  const hosted = config.suffixes.filter(affix => hasPositiveWeight(affix) && matchesAffixHost(affix, last));
-  if (!hosted.includes(suffix)) return;
-  // Keys without a row do not change the shares, so leave them out of the cache key.
-  const contexts = rootInflectionContexts(syllables, true).filter(key => Object.hasOwn(model.contexts, key));
-  const cache = shareCache.get(config) ?? new Map<string, SuffixShares>();
-  shareCache.set(config, cache);
-  const key = [...contexts, ...hosted.map(affix => affix.written)].join("|");
-  const shares = cache.get(key) ?? suffixShares(model, hosted, drawnWeights(config.suffixes, hosted, last), contexts);
-  cache.set(key, shares);
-  return chooseSuffix(hosted, shares, suffix, roll);
+  const canHost = (affix: Affix) => hasPositiveWeight(affix) && matchesAffixHost(affix, last);
+  if (!canHost(suffix)) return;
+  let key = "";
+  for (const affix of config.suffixes) key += canHost(affix) ? "1" : "0";
+  // Contexts without a row do not change the shares, so leave them out.
+  const contexts = rootInflectionContexts(syllables, true).filter(context => Object.hasOwn(model.contexts, context));
+  for (const context of contexts) key += `|${context}`;
+  let cache = shareCache.get(config);
+  if (!cache) shareCache.set(config, cache = new Map());
+  let entry = cache.get(key);
+  if (!entry) {
+    const hosted = config.suffixes.filter(canHost);
+    entry = { hosted, shares: suffixShares(model, hosted, drawnWeights(config.suffixes, hosted, last), contexts) };
+    cache.set(key, entry);
+  }
+  return chooseSuffix(entry.hosted, entry.shares, suffix, roll);
 }
 
 // ---------------------------------------------------------------------------
