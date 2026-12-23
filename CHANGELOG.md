@@ -51,12 +51,17 @@
   `spellingBudgets` or the grapheme fields `respelled` and `letterRespelled`.
   [Root selection](./docs/rejection-accounting.md) records only the phoneme
   target as a reason for rejection.
+- Removed `clusterLimits.onsetPrependers` and `risingOnset`, `fallingCoda` and
+  `minSonorityGap` in `sonorityConstraints` from the config types. They never
+  affected output. Values left in a JavaScript config are still ignored.
 - The structural events `finalS`, `nasalStopExtension` and `codaExtensionRejected`
   retired with the weighted engine. [Trace root codas](./docs/coda-extensions.md)
   through `engineDraws` and the subsequent boundary and repair steps.
 
 ### Changed
 
+- Vowel reduction takes its reduced vowels from the config's own phonemes. It
+  used the built-in English ones before. English output is unchanged.
 - English `-al` and `-ous` stress the last root syllable only when it has a long
   vowel, ends in two consonants or already carries the root's main stress.
   Otherwise stress falls one syllable earlier (*speateral* SPEE-ter-uhl). Roots

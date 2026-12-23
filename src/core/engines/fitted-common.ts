@@ -35,8 +35,7 @@ import {
   isNucleusCompatibleWithOnset,
 } from "../rime-compatibility.js";
 import {
-  hardAllowanceSetFor,
-  hardBanSetFor,
+  clusterBansAt,
   isHardBannedCluster,
 } from "../phonotactic-tables.js";
 import type { FinalRimes } from "./final-rimes.js";
@@ -261,17 +260,8 @@ function clusterHardBanAccept(
   position: "onset" | "coda",
   isEndOfWord: boolean,
 ): (phones: readonly Phoneme[]) => boolean {
-  const hard = rules.tables.hardBannedClusters;
-  const bans =
-    hardBanSetFor(hard, position, isEndOfWord) ??
-    (position === "coda" && isEndOfWord ? rules.tables.bannedWordFinalCodas : undefined);
-  const allowances = hardAllowanceSetFor(hard, position, isEndOfWord);
-  return (phones) =>
-    !isHardBannedCluster(
-      phones.map((p) => p.sound),
-      bans,
-      allowances,
-    );
+  const bans = clusterBansAt(rules.tables, position, isEndOfWord);
+  return (phones) => !isHardBannedCluster(phones.map((p) => p.sound), bans);
 }
 
 /** Apply whole-cluster bans as well as the progressive fitted cluster checks. */

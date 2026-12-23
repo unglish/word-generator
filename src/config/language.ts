@@ -66,16 +66,12 @@ export interface ClusterLimits {
   maxOnset: number;
   maxCoda: number;
   codaAppendants?: string[];
-  onsetPrependers?: string[];
   /** Allowed onset clusters of two or more sounds. Single sounds bypass this list. */
   attestedOnsets?: string[][];
   attestedCodas?: string[][];
 }
 
 export interface SonorityConstraints {
-  risingOnset: boolean;
-  fallingCoda: boolean;
-  minSonorityGap?: number;
   exempt?: string[];
 }
 

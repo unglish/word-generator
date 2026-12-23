@@ -10,7 +10,6 @@ import type {
   VowelReductionRule,
 } from "../config/language.js";
 import { optionalSetting } from "../config/optional-setting.js";
-import { phonemes } from "../elements/phonemes.js";
 import { coinFlip } from "../utils/getWeightedOption.js";
 import {
   drawFittedStress, markStress, type FittedStressModel, type PlannedStress, type ResolvedFittedStress,
@@ -26,26 +25,27 @@ export interface CompiledVowelReductionRule {
   readonly target: Phoneme | undefined;
 }
 
+export interface CompiledVowelReduction {
+  config: VowelReductionConfig;
+  rules: ReadonlyMap<string, CompiledVowelReductionRule>;
+}
+
 export interface PronunciationRuntimeConfig {
   aspiration: ResolvedAspirationRules;
-  vowelReduction?: VowelReductionConfig;
-  vowelReductionRules?: ReadonlyMap<string, CompiledVowelReductionRule>;
+  /** Absent when reduction is off. */
+  vowelReduction?: CompiledVowelReduction;
   secondaryStressBan?: readonly string[];
 }
 
-export function compileVowelReductionRules(
-  config: VowelReductionConfig,
-  phonemeBySound?: ReadonlyMap<string, Phoneme>,
-): Map<string, CompiledVowelReductionRule> {
-  const compiled = new Map<string, CompiledVowelReductionRule>();
-  for (let i = 0; i < config.rules.length; i++) {
-    const rule = config.rules[i];
-    const target = phonemeBySound
-      ? phonemeBySound.get(rule.target)
-      : phonemes.find((p) => p.sound === rule.target);
-    compiled.set(rule.source, { rule, target });
-  }
-  return compiled;
+export function compileVowelReduction(
+  config: VowelReductionConfig | undefined,
+  phonemeBySound: ReadonlyMap<string, Phoneme>,
+): CompiledVowelReduction | undefined {
+  if (!config?.enabled) return undefined;
+  return {
+    config,
+    rules: new Map(config.rules.map((rule) => [rule.source, { rule, target: phonemeBySound.get(rule.target) }])),
+  };
 }
 
 interface AspirationTargetMatch {
@@ -219,16 +219,14 @@ const codaMultiplier = (rule: VowelReductionRule, syllable: Syllable): number =>
 
 const reduceUnstressedVowels = (
   context: WordGenerationContext,
-  config: VowelReductionConfig,
+  { config, rules }: CompiledVowelReduction,
   rand: RNG,
   secondaryStressBan?: readonly string[],
-  compiledRules?: ReadonlyMap<string, CompiledVowelReductionRule>,
 ): void => {
   const { word, rootRepetition } = context;
   const syllables = word.syllables;
   if (syllables.length <= 1) return;
 
-  const ruleMap = compiledRules ?? compileVowelReductionRules(config);
   const rootFinal = word.lexical
     ? word.lexical.rootSyllableStart + word.lexical.root.length - 1
     : syllables.length - 1;
@@ -254,7 +252,7 @@ const reduceUnstressedVowels = (
 
     for (let i = 0; i < syllable.nucleus.length; i++) {
       const vowel = syllable.nucleus[i];
-      const entry = ruleMap.get(vowel.sound);
+      const entry = rules.get(vowel.sound);
       if (!entry) continue;
       const { rule, target } = entry;
       const finalProbability = final ? optionalSetting(rule, "finalProbability") : undefined;
@@ -291,13 +289,12 @@ export const realizePronunciation = (
     context.word.syllables = cloneSyllables(context.word.lexical.syllables);
   }
   applyAspiration(context, pronunciation.aspiration);
-  if (pronunciation.vowelReduction?.enabled) {
+  if (pronunciation.vowelReduction) {
     reduceUnstressedVowels(
       context,
       pronunciation.vowelReduction,
       context.rand,
       pronunciation.secondaryStressBan,
-      pronunciation.vowelReductionRules,
     );
   }
 };

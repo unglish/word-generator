@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { englishConfig } from "../../config/english.js";
 import { phonemes } from "../../elements/phonemes.js";
 import type { Syllable, WordGenerationContext } from "../../types.js";
+import { buildRuntime } from "../generate.js";
 import { cloneSyllables } from "../lexical.js";
 import { applyMorphology, attachRootWritten, changeRepairedVowel, prepareMorphology } from "./attach.js";
 
@@ -14,7 +15,7 @@ const contextFor = (written: string, syllables: Syllable[]): WordGenerationConte
   word: { syllables, written: { clean: written, hyphenated: written }, pronunciation: "" },
   syllableCount: syllables.length, currSyllableIndex: 0, rand: () => 0.5,
 });
-const runtime = { config: englishConfig };
+const runtime = buildRuntime(englishConfig);
 
 function attach(written: string, nucleus: string, coda: string[], suffix = "ity") {
   const context = contextFor(written, root(nucleus, coda));

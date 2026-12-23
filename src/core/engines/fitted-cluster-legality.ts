@@ -14,7 +14,6 @@ export function fittedClusterAccept(
 ): (phones: readonly Phoneme[]) => boolean {
   const known = new Map<string | Phoneme, boolean>();
   const attested = position === "onset" ? tables.attestedOnsetSet : tables.attestedCodaSet;
-  const maxOnset = tables.clusterLimits?.maxOnset ?? tables.maxOnsetLength;
   return (phones) => {
     const len = phones.length;
     // Fitted multi-phone outcomes are resolved by sound. Singleton fallbacks
@@ -36,7 +35,7 @@ export function fittedClusterAccept(
       isEndOfWord: atEdge && position === "coda",
       maxLength: len, syllableCount: 1,
     };
-    let legal = position !== "onset" || len <= maxOnset;
+    let legal = position !== "onset" || len <= tables.maxOnsetLength;
     if (len > 1 && attested && !attested.has(cacheKey as string)) {
       legal &&= position === "coda" && !!tables.attestedCodaPrefixSet?.has(cacheKey as string);
     }

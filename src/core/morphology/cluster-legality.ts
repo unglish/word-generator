@@ -3,35 +3,29 @@ import {
   type ClusterContext,
   type Phoneme,
 } from "../../types.js";
-import type { ClusterLimits, LanguageConfig } from "../../config/language.js";
 import { codaShapeRejection } from "../coda-shape.js";
 import {
-  hardAllowanceSetFor,
-  hardBanSetFor,
+  clusterBansAt,
   matchesClusterBan,
-  type ClusterHardBans,
-  type ClusterKey,
+  type PhonotacticTables,
 } from "../phonotactic-tables.js";
 import type { CodaExtensionRejectionReason } from "../trace.js";
 
-/** Runtime fields needed to reuse production cluster classification. */
-export interface ClusterLegalityRuntime {
-  config: Pick<LanguageConfig, "codaConstraints">;
-  sonorityLevels: Map<Phoneme, number>;
-  invalidClusterRegexes: Record<"onset" | "coda" | "nucleus", RegExp | null>;
-  clusterLimits?: ClusterLimits;
-  codaAppendantSet?: Set<string>;
-  bannedCodaSet?: Set<string>;
-  bannedNucleusCodaMap?: Map<string, Set<string>>;
-  attestedOnsetSet?: Set<string>;
-  attestedOnsetPrefixSet?: Set<string>;
-  attestedCodaSet?: Set<string>;
-  attestedCodaPrefixSet?: Set<string>;
-  /** Word-final coda hard bans (subset of hardBannedClusters.codaFinal). */
-  bannedWordFinalCodas?: ReadonlySet<ClusterKey>;
-  /** Derived hard bans; morphology does not read engine cluster weights. */
-  hardBannedClusters?: ClusterHardBans;
-}
+/** The shared tables that classify a cluster candidate. */
+export type ClusterLegalityRuntime = Pick<
+  PhonotacticTables,
+  | "sonorityLevels"
+  | "invalidClusterRegexes"
+  | "clusterLimits"
+  | "codaConstraints"
+  | "codaAppendantSet"
+  | "bannedCodaSet"
+  | "attestedOnsetSet"
+  | "attestedOnsetPrefixSet"
+  | "attestedCodaSet"
+  | "attestedCodaPrefixSet"
+  | "bannedWordFinalCodas"
+>;
 
 function getSonority(rt: ClusterLegalityRuntime, phoneme: Phoneme): number {
   return rt.sonorityLevels.get(phoneme) ?? 0;
@@ -65,7 +59,7 @@ export function clusterCandidateRejection(
       p,
       rt.clusterLimits,
       rt.codaAppendantSet,
-      rt.config.codaConstraints,
+      rt.codaConstraints,
     );
     if (shapeReason) return shapeReason;
   }
@@ -75,25 +69,10 @@ export function clusterCandidateRejection(
   }
 
   if (
-    context.position === "coda" &&
-    context.nucleus &&
-    rt.bannedNucleusCodaMap
-  ) {
-    for (const nuc of context.nucleus) {
-      const bannedCodas = rt.bannedNucleusCodaMap.get(nuc.sound);
-      if (bannedCodas?.has(sound)) return "nucleus-coda";
-    }
-  }
-
-  if (
     matchesClusterBan(
       clusterSounds,
       sound,
-      hardBanSetFor(rt.hardBannedClusters, context.position, context.isEndOfWord)
-        ?? (context.position === "coda" && context.isEndOfWord
-          ? rt.bannedWordFinalCodas
-          : undefined),
-      hardAllowanceSetFor(rt.hardBannedClusters, context.position, context.isEndOfWord),
+      clusterBansAt(rt, context.position, context.isEndOfWord),
     )
   ) {
     return "cluster-weight";

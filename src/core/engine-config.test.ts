@@ -126,4 +126,17 @@ describe("engine-owned configuration", () => {
     expect(relabelled).toEqual(original);
     expect(pronunciations(hRelabelledAsGlide())).not.toEqual(pronunciations(englishConfig));
   });
+
+  it("reduces vowels to the config's own phonemes", () => {
+    const generator = createGenerator({
+      ...englishConfig,
+      ...inventory(englishConfig.phonemes.map(phone =>
+        phone.sound === "ə" ? { ...phone, placeOfArticulation: "back" as const } : phone)),
+    });
+    const reduced = Array.from({ length: 200 }, (_, seed) => generator.generateWord({ seed, morphology: false }))
+      .flatMap(word => word.syllables.flatMap(syllable => syllable.nucleus))
+      .filter(vowel => vowel.reduced && vowel.sound === "ə");
+    expect(reduced.length).toBeGreaterThan(0);
+    expect(new Set(reduced.map(vowel => vowel.placeOfArticulation))).toEqual(new Set(["back"]));
+  });
 });

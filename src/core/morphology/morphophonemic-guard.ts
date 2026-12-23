@@ -1,8 +1,7 @@
 import type { ClusterContext, Phoneme, Syllable } from "../../types.js";
-import { computeSonorityLevels, expandClusterConstraintBans, type LanguageConfig } from "../../config/language.js";
 import { clusterCandidateRejection, type ClusterLegalityRuntime } from "./cluster-legality.js";
 import { codaShapeRejection } from "../coda-shape.js";
-import { buildBannedWordFinalCodas, buildClusterHardBans, buildPrefixSet } from "../phonotactic-tables.js";
+import type { PhonotacticTables } from "../phonotactic-tables.js";
 import {
   projectMorphologyReplacement,
   type MorphologyPhonePosition,
@@ -14,13 +13,16 @@ import type { AffixForm } from "./realization.js";
 import { noDraws } from "../stage-streams.js";
 import type { CodaExtensionRejectionReason } from "../trace.js";
 
-export interface MorphophonemicGuardRuntime extends ClusterLegalityRuntime {
-  config: Pick<LanguageConfig, "codaConstraints" | "syllableStructure">;
-  positionPhonemes: Record<MorphologyPhonePosition, Phoneme[]>;
-  phonemeBySound: Map<string, Phoneme>;
-  allowedFinalSet?: Set<string>;
-  bannedSet?: Set<string>;
-}
+export type MorphophonemicGuardRuntime = ClusterLegalityRuntime & Pick<
+  PhonotacticTables,
+  | "maxOnsetLength"
+  | "maxCodaLength"
+  | "maxNucleusLength"
+  | "positionPhonemes"
+  | "phonemeBySound"
+  | "allowedFinalSet"
+  | "bannedSet"
+>;
 
 export interface MorphophonemicRejection {
   reason: CodaExtensionRejectionReason | "inventory" | "boundary";
@@ -84,9 +86,9 @@ function clusterLicenseGroups(phones: readonly ProposedMorphologyPhone[]): Clust
 }
 
 function maximumSegmentLength(rt: MorphophonemicGuardRuntime, segment: MorphologyPhonePosition): number {
-  if (segment === "onset") return rt.clusterLimits?.maxOnset ?? rt.config.syllableStructure.maxOnsetLength;
-  if (segment === "coda") return rt.clusterLimits?.maxCoda ?? rt.config.syllableStructure.maxCodaLength;
-  return rt.config.syllableStructure.maxNucleusLength;
+  if (segment === "onset") return rt.maxOnsetLength;
+  if (segment === "coda") return rt.maxCodaLength;
+  return rt.maxNucleusLength;
 }
 
 export function evaluateMorphophonemicReplacement(
@@ -163,12 +165,9 @@ export function evaluateMorphophonemicReplacement(
     if (segment === "coda") {
       const accumulated: Phoneme[] = [];
       for (const [index, phone] of whole.entries()) {
-        const shapeReason = codaShapeRejection(accumulated, phone.phoneme, rt.clusterLimits, rt.codaAppendantSet, rt.config.codaConstraints);
+        const shapeReason = codaShapeRejection(accumulated, phone.phoneme, rt.clusterLimits, rt.codaAppendantSet, rt.codaConstraints);
         if (shapeReason) rejections.push(evidence(shapeReason, coord.syllableIndex, segment, index, whole));
         if (rt.bannedCodaSet?.has(phone.phoneme.sound)) rejections.push(evidence("banned-coda", coord.syllableIndex, segment, index, whole));
-        if (syllable.nucleus.some((n) => rt.bannedNucleusCodaMap?.get(n.phoneme.sound)?.has(phone.phoneme.sound))) {
-          rejections.push(evidence("nucleus-coda", coord.syllableIndex, segment, index, whole));
-        }
         accumulated.push(phone.phoneme);
       }
       if (!rt.clusterLimits && whole.length > maxLength) {
@@ -236,52 +235,5 @@ export function isMorphophonemicGuardRuntime(rt: unknown): rt is MorphophonemicG
   if (!rt || typeof rt !== "object") return false;
   const candidate = rt as Partial<MorphophonemicGuardRuntime>;
   return candidate.sonorityLevels instanceof Map && candidate.phonemeBySound instanceof Map
-    && !!candidate.positionPhonemes && !!candidate.invalidClusterRegexes && !!candidate.config?.syllableStructure;
-}
-
-export function buildMorphophonemicGuardRuntime(config: LanguageConfig): MorphophonemicGuardRuntime {
-  const sonorityLevels = computeSonorityLevels(config);
-  const phonemeBySound = new Map<string, Phoneme>();
-  for (const [phoneme] of sonorityLevels) phonemeBySound.set(phoneme.sound, phoneme);
-  const makeRegex = (patterns: string[]) => (patterns.length > 0 ? new RegExp(patterns.join("|"), "i") : null);
-  const cl = config.clusterLimits;
-  const bannedPairs = expandClusterConstraintBans(config);
-  let bannedNucleusCodaMap: Map<string, Set<string>> | undefined;
-  if (config.codaConstraints?.bannedNucleusCodaCombinations) {
-    bannedNucleusCodaMap = new Map();
-    for (const { nucleus, coda } of config.codaConstraints.bannedNucleusCodaCombinations) {
-      for (const n of nucleus) {
-        const set = bannedNucleusCodaMap.get(n) ?? new Set<string>();
-        for (const c of coda) set.add(c);
-        bannedNucleusCodaMap.set(n, set);
-      }
-    }
-  }
-  return {
-    config,
-    sonorityLevels,
-    phonemeBySound,
-    positionPhonemes: {
-      onset: Array.from(config.phonemeMaps.onset.values()).flat(),
-      coda: Array.from(config.phonemeMaps.coda.values()).flat(),
-      nucleus: Array.from(config.phonemeMaps.nucleus.values()).flat(),
-    },
-    invalidClusterRegexes: {
-      onset: makeRegex(config.invalidClusters.onset),
-      coda: makeRegex(config.invalidClusters.coda),
-      nucleus: makeRegex(config.invalidClusters.boundary),
-    },
-    clusterLimits: cl,
-    codaAppendantSet: cl?.codaAppendants ? new Set(cl.codaAppendants) : undefined,
-    bannedCodaSet: config.codaConstraints?.bannedCodas ? new Set(config.codaConstraints.bannedCodas) : undefined,
-    bannedNucleusCodaMap,
-    attestedOnsetSet: cl?.attestedOnsets ? new Set(cl.attestedOnsets.map((a) => a.join("|"))) : undefined,
-    attestedCodaSet: cl?.attestedCodas ? new Set(cl.attestedCodas.map((a) => a.join("|"))) : undefined,
-    attestedOnsetPrefixSet: cl?.attestedOnsets ? buildPrefixSet(cl.attestedOnsets) : undefined,
-    attestedCodaPrefixSet: cl?.attestedCodas ? buildPrefixSet(cl.attestedCodas) : undefined,
-    bannedWordFinalCodas: buildBannedWordFinalCodas(config),
-    hardBannedClusters: buildClusterHardBans(config),
-    allowedFinalSet: config.codaConstraints?.allowedFinal ? new Set(config.codaConstraints.allowedFinal) : undefined,
-    bannedSet: bannedPairs.length > 0 ? new Set(bannedPairs.map(([a, b]) => `${a}|${b}`)) : undefined,
-  };
+    && !!candidate.positionPhonemes && !!candidate.invalidClusterRegexes && candidate.maxNucleusLength !== undefined;
 }
