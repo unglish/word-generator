@@ -407,7 +407,7 @@ export const phonemes: Phoneme[] = [
     coda: 3,
     startWord: 0,
     midWord: 6,
-    endWord: 0,
+    endWord: 1,
     voiced: true,
     placeOfArticulation: "postalveolar",
   }, // measure
