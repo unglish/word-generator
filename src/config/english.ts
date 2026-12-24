@@ -160,18 +160,19 @@ function collapseDoubleBefore(letter: string) {
   };
 }
 
+/** A consonant and "le" for a final "uhl" sound: fable, gentle. */
+const FINAL_LE = {
+  match: /([^aeiouyl])le$/i,
+  boundarySyllable: [{ nucleus: { sounds: ["ə"] }, coda: { sounds: ["l"] } }],
+};
+
 /** Spelling rules where a suffix joins, in the order they apply. */
 const SUFFIX_SPELLING = {
   // Dropping the e would strand the l: fable, fabulous.
-  "le-to-ul": {
-    rule: {
-      name: "le-to-ul",
-      match: /([^aeiouyl])le$/i,
-      replace: "$1ul",
-      boundarySyllable: [{ nucleus: { sounds: ["ə"] }, coda: { sounds: ["l"] } }],
-    },
-    affixes: /^(?:al|ous)$/,
-  },
+  "le-to-ul": { rule: { ...FINAL_LE, name: "le-to-ul", replace: "$1ul" }, affixes: /^(?:al|ous)$/ },
+  "drop-le": { rule: { ...FINAL_LE, name: "drop-le", replace: "$1" }, affixes: /^ly$/ },
+  // Basic, basically. English makes one exception: publicly.
+  "ic-to-ical": { rule: { name: "ic-to-ical", match: /ic$/i, replace: "ical", boundarySyllable: WEAK_IC }, affixes: /^ly$/ },
   "drop-final-e": { rule: DROP_FINAL_E, affixes: STARTS_WITH_VOWEL },
   "drop-softening-e": { rule: DROP_SOFTENING_E, affixes: STARTS_WITH_VOWEL },
   "merge-vowel-e": { rule: MERGE_VOWEL_E, affixes: STARTS_WITH_VOWEL },
@@ -244,7 +245,7 @@ const SUFFIX_FAMILIES = {
   native: {
     stressEffect: "none",
     spelling: [
-      ...FINAL_E, "y-to-i",
+      "drop-le", "ic-to-ical", ...FINAL_E, "y-to-i",
       "double-consonant", "double-voiceless-s", "voiced-s-to-zz", "hard-c-to-ck", "unstressed-ic-to-ick",
       ...HARD_C_BEFORE_SOFT,
       "collapse-ff", "collapse-ll", "collapse-mm", "collapse-nn", "collapse-ss",
