@@ -181,6 +181,9 @@
   *mottlely*), and writes a weak final `ic` as `ical`, as in *basically*
   (*blatically*, not *blaticly*). About 1 word in 1,500 changes spelling, and
   no pronunciation changes.
+- English keeps the `y` of a stressed "eye" before *-ness*, *-ly* and *-less*, as
+  in *shyness* (*tryness*, not *triness*). About 1 word in 9,500 changes
+  spelling, and no pronunciation changes.
 - English no longer writes `uu` for a "w" sound and the vowel after it
   (*scuute*, *squued*). About 1 word in 2,400 changes spelling, and no
   pronunciation changes (#686).
