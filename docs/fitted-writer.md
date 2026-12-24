@@ -448,6 +448,18 @@ splits it as before. Nothing below the classes pools every context of the two
 sounds: /k s/ joins 80% of the time over all, and a level that said so wrote
 `x` after any consonant the table had not seen.
 
+One rule stands above the levels. A letter the table saw split at least 20
+times and joined at most once never takes one pair for those two sounds. One
+join is no evidence, as in the fit: *gnarled* alone writes `le` for /ə l/ after
+`r`, against 135 splits. Smoothing kept that chance alive, and the class added
+the odds of `b`, `d` and `t`, so roots came out as `fogrled` and `modrle`.
+The rule reads all of a letter's places together, whatever follows. For
+/ə l/ it covers `r`, `v`, `m`, `h` and `n` among the consonant letters, each
+with 46 splits or more. The next letter with no more than one join is `w`,
+with 7 splits, so any threshold from 8 to 46 picks the same letters there.
+Thin evidence stays with the levels because it can mislead: the only /g z/ after
+`i` is *zigzag*, which would rule out `x`.
+
 `n` has its own class because it is the one consonant letter the dictionary
 joins /k s/ after. With the other consonant letters it would lend them its
 `nx`.
