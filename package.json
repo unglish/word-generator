@@ -25,7 +25,8 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "data/**/*-LICENSE.txt"
   ],
   "scripts": {
     "check": "npm run lint && npm run typecheck && npm run test:root-attempts:model && npm run test:review:model && npm test && npm run test:review",
@@ -87,6 +88,7 @@
     "fit:inflections": "node --import tsx evaluation/corpus/build-fitted-inflections.ts",
     "fit:suffixes": "node --import tsx evaluation/corpus/build-fitted-suffixes.ts",
     "fit:stress-table": "node --import tsx evaluation/corpus/build-fitted-stress-data.ts",
+    "fit:british": "node --import tsx evaluation/corpus/build-british-data.ts",
     "smoke:package-engines": "node scripts/package-engine-smoke.mjs"
   },
   "repository": {
