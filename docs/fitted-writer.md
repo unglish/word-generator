@@ -351,6 +351,12 @@ config:
   the root. English's `k-before-y-sound` context stops `qu` and `que` spelling
   the /k/ of /kju/ inside a root, which gave `quudowns` and `queuke`. Of the
   fitted roots only *queue* writes it so, and a root can still end that way.
+- `hardBeforeLast` lists letters the `forms` misread before only where that
+  letter alone ends the root. English's `yoo-before-last` context gives a `u`
+  for /ju/ its silent e there: *cute*, and `cupe` rather than `cup`. Of the 71
+  fitted roots that end this way, one has no e, and it ends in `r`. Other long
+  vowels have no such rule: /u/ and /əʊ/ already leave the e off about as often
+  as the dictionary does.
 
 The adapter takes one more set from the table itself: runs of letters across
 two spellings that read wrong and that no fitted root writes. There are three

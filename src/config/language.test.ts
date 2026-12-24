@@ -749,6 +749,13 @@ describe("validateConfig", () => {
       expect(() => validateConfig(soundRule(["?"]))).toThrow("(hard-ch).hardBeforeSounds contains unknown phoneme");
     });
 
+    it("accepts a rule with only hardBeforeLast, and rejects an empty or multi-letter one", () => {
+      const lastRule = (hardBeforeLast: string[]) => withLetterContext({ atRootEnd: undefined, hardBeforeLast });
+      expect(() => validateConfig(lastRule(["p"]))).not.toThrow();
+      expect(() => validateConfig(lastRule([]))).toThrow("(hard-ch).hardBefore must list single letters");
+      expect(() => validateConfig(lastRule(["ph"]))).toThrow("(hard-ch).hardBeforeLast must list single letters");
+    });
+
     it("rejects multi-letter entries in hardBefore", () => {
       expect(() => validateConfig(withLetterContext({ hardBefore: ["ei"] }))).toThrow(
         "writtenFormConstraints.letterContexts[0] (hard-ch).hardBefore must list single letters",

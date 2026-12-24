@@ -188,6 +188,10 @@
   *queue* (*cudowns*, not *quudowns*). About 1 word in 3,300 changes spelling,
   and no pronunciation changes. A custom config can set the same kind of rule
   with `writtenFormConstraints.letterContexts[].hardBeforeSounds`.
+- English writes a silent `e` after a "YOO" sound and a last consonant, as in
+  *cute* (*cupe*, not *cup*, for "KYOOP"). About 1 word in 1,900 changes
+  spelling, and no pronunciation changes. A custom config can set the same kind
+  of rule with `writtenFormConstraints.letterContexts[].hardBeforeLast`.
 - English no longer writes `uu` for a "w" sound and the vowel after it
   (*scuute*, *squued*). About 1 word in 2,400 changes spelling, and no
   pronunciation changes (#686).

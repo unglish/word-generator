@@ -174,12 +174,15 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
   const misreadBefore = letters.map(() => new Set<string>());
   /** Pairs forbidden at the end of a root (`ch` for /k/, #536). */
   const misreadAtEnd = new Uint8Array(letters.length);
+  /** For each pair, the spellings of a root's last pair that would misread it. */
+  const misreadBeforeLast = letters.map(() => new Set<string>());
   /** For each pair, the sounds after it that would misread it inside a root. */
   const misreadBeforeSounds = letters.map(() => new Set<string>());
-  for (const { letters: group, sound, before, beforeSounds = [], atEnd } of misread) {
+  for (const { letters: group, sound, before, beforeSounds = [], beforeLast = [], atEnd } of misread) {
     const index = table.pairs.indexOf(`${group} ${sound}`);
     if (index > ROOT_EDGE) for (const letter of before) misreadBefore[index].add(letter);
     if (index > ROOT_EDGE) for (const next of beforeSounds) misreadBeforeSounds[index].add(next);
+    if (index > ROOT_EDGE) for (const next of beforeLast) misreadBeforeLast[index].add(next);
     if (atEnd) {
       for (const key of new Set([sound, ...rootEndLookups(sound, true), ...rootEndLookups(sound, false)])) {
         const endIndex = table.pairs.indexOf(`${group} ${key}`);
@@ -189,7 +192,8 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
   }
   /** Whether `next` would make `last` read as another sound. The edge has no letters, so it never does. */
   const misreads = (last: number, next: number): boolean =>
-    [...misreadBefore[last]].some((start) => letters[next].startsWith(start));
+    [...misreadBefore[last]].some((start) => letters[next].startsWith(start))
+    || (misreadBeforeLast[last].has(letters[next]) && !!table.pairs[next]?.endsWith("$"));
   /** What follows a pair; a fallback pair was never seen before anything. */
   const afterPair = (pair: number): Followers | undefined => pair < pairLevel.length ? pairLevel[pair] : undefined;
 

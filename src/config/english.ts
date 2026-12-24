@@ -408,6 +408,8 @@ export const englishConfig: LanguageConfig = {
       // "KYOO" is cu in cute and accurate. Only a final queue writes it with qu.
       { name: "k-before-y-sound", phoneme: "k", forms: ["que", "qu"], hardBefore: [], hardBeforeSounds: ["j"] },
       { name: "k-before-u", phoneme: "k", forms: ["qu"], hardBefore: ["u"] },
+      // "YOO" before a last consonant takes a silent e: cute, volume. No fitted root leaves it off but before r.
+      { name: "yoo-before-last", phoneme: "j u", forms: ["u"], hardBefore: [], hardBeforeLast: [..."bcdfghjklmnpqstvwxz"] },
     ],
   },
   fallbackSpellings: { "ɜ": "e" },
