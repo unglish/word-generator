@@ -531,6 +531,20 @@ describe("pair trigram writer (#604 W4)", () => {
     expect(misreads(writer)).toEqual([]);
   });
 
+  it("never spells \"uh-l\" as le after r, and still does after b, g and t", () => {
+    const spellings = (...onset: string[]) => Array.from({ length: 2_000 }, (_, seed) => writeRoot(writer, {
+      syllables: [syllable(["f", "əʊ"], "ˈ"), syllable([...onset, "ə", "l", "d"], undefined)], rand: createSeededRng(seed),
+    }).written.clean);
+    for (const onset of [["g", "r"], ["t", "r"], ["r"]]) {
+      expect(spellings(...onset).filter((spelling) => spelling.includes("rle")), onset.join("")).toEqual([]);
+    }
+    for (const stop of ["b", "g", "t"]) {
+      expect(spellings(stop).filter((spelling) => spelling.endsWith(`${stop}led`)).length, stop).toBeGreaterThan(0);
+    }
+    // These seeds gave darthrleding, urveinrlemest, ulatrled and tanastrled.
+    for (const seed of [31909, 46435, 50464, 69165]) expect(generateWord({ seed }).written.clean).not.toMatch(/rle/);
+  });
+
   it("matches a misread against the whole start of the next spelling, not its first letter alone", () => {
     const roots = [["b b", "ou aʊ", "e ə+$"], ["b b", "ou aʊ", "ea ə+$"], ["b b", "ow aʊ", "ea ə+$"]];
     const ruled = toyWriter(roots, {}, undefined, [{ letters: "ou", sound: "aʊ", before: ["ea"] }]);

@@ -173,6 +173,10 @@
   `dge` or `x` unless a dictionary root does so for the same sound (*yummy* for
   "YOO-mee", *candax* for "KAN-dayks").
   About 1 word in 275 changes spelling, and no pronunciation changes.
+- English no longer spells "uhl" as `le` after `r`, `v`, `m`, `n` or `h`, where
+  the dictionary doesn't: *modrels*, not *modrles*, and *davel*, not *davle*.
+  Words such as *candle* and *giggle* keep it. About 1 word in 1,200 changes
+  spelling, and no pronunciation changes.
 - English no longer writes `uu` for a "w" sound and the vowel after it
   (*scuute*, *squued*). About 1 word in 2,400 changes spelling, and no
   pronunciation changes (#686).
