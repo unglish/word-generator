@@ -10,6 +10,8 @@ import type {
   MedialOnsetDrop,
   RootRepairId,
 } from "../config/language.js";
+import { isObstruent } from "../utils/phonemes.js";
+import { isHeterorganicNasalStop } from "./coda-shape.js";
 import type { PhonotacticTables } from "./phonotactic-tables.js";
 import { traceStage, type StageSubject, type TraceCollector } from "./trace.js";
 
@@ -138,28 +140,6 @@ export function repairFinalCoda(
   }
 }
 
-import { isObstruent, isNasal, isStop } from "../utils/phonemes.js";
-
-// ---------------------------------------------------------------------------
-// Place-of-articulation grouping for homorganic nasal+stop
-// ---------------------------------------------------------------------------
-
-const PLACE_GROUP_MAP = new Map<string, string>([
-  ["m", "bilabial"],
-  ["p", "bilabial"],
-  ["b", "bilabial"],
-  ["n", "alveolar"],
-  ["t", "alveolar"],
-  ["d", "alveolar"],
-  ["ŋ", "velar"],
-  ["k", "velar"],
-  ["g", "velar"],
-]);
-
-function getPlaceGroup(sound: string): string | undefined {
-  return PLACE_GROUP_MAP.get(sound);
-}
-
 // ---------------------------------------------------------------------------
 // Cluster shape repair (safety net)
 // ---------------------------------------------------------------------------
@@ -237,13 +217,7 @@ function repairVoicingAgreement(coda: Phoneme[]): void {
  */
 function repairHomorganicNasalStop(coda: Phoneme[]): void {
   for (let i = coda.length - 2; i >= 0; i--) {
-    if (isNasal(coda[i]) && isStop(coda[i + 1])) {
-      const nasalPlace = getPlaceGroup(coda[i].sound);
-      const stopPlace = getPlaceGroup(coda[i + 1].sound);
-      if (nasalPlace && stopPlace && nasalPlace !== stopPlace) {
-        coda.splice(i, 1);
-      }
-    }
+    if (isHeterorganicNasalStop(coda[i], coda[i + 1])) coda.splice(i, 1);
   }
 }
 
