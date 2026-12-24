@@ -15,6 +15,10 @@
       "types": "./dist/parallel.d.ts",
       "default": "./dist/parallel.js"
     },
+    "./british-english": {
+      "types": "./dist/config/british-english.d.ts",
+      "default": "./dist/config/british-english.js"
+    },
     "./dist/*.js": "./dist/*.js",
     "./dist/*.json": "./dist/*.json",
     "./dist/*.d.ts": "./dist/*.d.ts",

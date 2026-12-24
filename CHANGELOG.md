@@ -343,6 +343,10 @@
 
 ### Added
 
+- `britishEnglishConfig` generates British English: British spelling and a
+  Southern British accent. Import it from
+  `@unglish/word-generator/british-english` and pass it to `createGenerator` or
+  `createWordPool`. See [British English](./docs/british-english.md).
 - `createGenerator(config)` returns `generateWords` as well as `generateWord`,
   and `createWordPool({ config })` generates any config's words on worker
   threads. Batches and pools only had the built-in English before. A pool
@@ -351,7 +355,7 @@
   the package; the internal file `dist/core/generate.js` no longer has them.
 - `pronunciation.prevocalicOnly` lists sounds that are spoken at the end of a
   syllable only when a vowel follows, as British speakers do with "r". The
-  spelling and `Word.lexical` keep them. English does not set it.
+  spelling and `Word.lexical` keep them. American English does not set it.
 - A replacement in a suffix's `openFinalNucleusReplacements` can bring
   consonants with its vowel, as in `["ə", 15, ["r"]]`.
 - `Affix.hostCondition` lists conditions on the root syllable at the join,

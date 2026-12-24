@@ -34,6 +34,21 @@ console.log(batch.map(w => w.written.clean));
 the same seeded stream. For a config of your own, `createGenerator(config)`
 returns the same two functions.
 
+### British English
+
+The package generates American English unless you give it another config. The
+British one has an entry point of its own, so its tables load only when you
+import them.
+
+```ts
+import { createGenerator } from "@unglish/word-generator";
+import { britishEnglishConfig } from "@unglish/word-generator/british-english";
+
+const { generateWord, generateWords } = createGenerator(britishEnglishConfig);
+```
+
+[British English](./docs/british-english.md) shows what differs.
+
 ### Parallel batch generation (Node.js)
 
 For large batches in Node.js, import `@unglish/word-generator/parallel`. It is
@@ -504,8 +519,8 @@ stress keys (`strategy`, `primary`, `secondary`, `rhythmic`, `syllableWeight`)
 were retired and are rejected by `validateConfig`.
 
 `prevocalicOnly` lists sounds that end a syllable in speech only when a vowel
-follows, as "r" does for speakers who say *car* without it but keep it in
-*starry*. The rule runs last. `word.syllables` and `word.pronunciation` lose the
+follows, as British speakers say *car* without its "r" but keep it in *starry*.
+The rule runs last. `word.syllables` and `word.pronunciation` lose the
 sound; `word.lexical` and the spelling keep it.
 
 Custom phonemes that do not appear in the fitted writer table must define a

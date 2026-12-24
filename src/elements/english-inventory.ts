@@ -33,7 +33,7 @@ export const sonorityToPlaceOfArticulation = {
 };
 
 /** The consonants every variety of English shares. */
-const consonants: readonly Phoneme[] = [
+export const englishConsonants: readonly Phoneme[] = [
   // Glides
   {
     sound: "j",
@@ -325,7 +325,7 @@ const consonants: readonly Phoneme[] = [
 
 /** One variety's sounds: its vowels, then the shared consonants. The maps file each under the syllable positions it can take. */
 export function englishInventory(vowels: readonly Phoneme[]) {
-  const phonemes = [...vowels, ...consonants];
+  const phonemes = [...vowels, ...englishConsonants];
   const phonemeMaps = {
     onset: new Map<string, Phoneme[]>(),
     nucleus: new Map<string, Phoneme[]>(),

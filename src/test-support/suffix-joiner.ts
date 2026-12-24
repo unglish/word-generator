@@ -24,7 +24,7 @@ export function readSounds({ phonemes }: Pick<LanguageConfig, "phonemes">, sound
 const writeSounds = (syllables: Syllable[]) => syllables.map(({ stress, onset, nucleus, coda }) =>
   (stress === "ˈ" ? stress : "") + [...onset, ...nucleus, ...coda].map(({ sound }) => sound).join("")).join(".");
 
-/** Join a root to one of the config's suffixes as the generator does. */
+/** Join a root to one of the config's suffixes as the generator does: the word, the root's sounds in it, and all its sounds. */
 export function suffixJoiner(config: LanguageConfig) {
   const runtime = buildRuntime(config);
   return (root: string, sounds: string, suffixWritten: string) => {
@@ -35,6 +35,7 @@ export function suffixJoiner(config: LanguageConfig) {
       syllableCount: syllables.length, currSyllableIndex: 0, rand: () => 0.5,
     };
     applyMorphology(runtime, context, { template: "suffixed", suffix });
-    return { word: context.word.written.clean, joined: writeSounds(context.word.syllables.slice(0, syllables.length)) };
+    const { written, syllables: whole } = context.word;
+    return { word: written.clean, joined: writeSounds(whole.slice(0, syllables.length)), whole: writeSounds(whole) };
   };
 }

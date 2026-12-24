@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Exercise the shipped English engine through a packed consumer.
+ * Exercise the shipped engine and each variety of English through a packed consumer.
  *
  * Builds, packs, installs the tarball into a clean consumer, and imports the
  * package by name under plain Node (no tsx). Replays the first word of every golden case
@@ -33,13 +33,12 @@ const requestedEngines = (process.env.ENGINES ?? "joint-rime-onset")
 const fixtures = {
   "joint-rime-onset": "golden-output.joint-rime-onset.json",
 };
-const samples = Object.fromEntries(Object.entries(fixtures).map(([id, file]) => {
+function readSamples(file) {
   const fixture = JSON.parse(readFileSync(join(root, "src/core", file), "utf8"));
-  return [id, fixture.cases.map(({ seed, morphology, words }) => ({
-    options: { seed, morphology, trace: true },
-    expected: words[0],
-  }))];
-}));
+  return fixture.cases.map(({ seed, morphology, words }) => ({ options: { seed, morphology, trace: true }, expected: words[0] }));
+}
+const samples = Object.fromEntries(Object.entries(fixtures).map(([id, file]) => [id, readSamples(file)]));
+const britishSamples = readSamples("golden-output.british-english.json");
 
 const shutdown = new AbortController();
 for (const signal of ["SIGINT", "SIGTERM"]) {
@@ -146,6 +145,7 @@ try {
     `import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { createGenerator, englishConfig, generateWord, generateWords } from "@unglish/word-generator";
+import { britishEnglishConfig } from "@unglish/word-generator/british-english";
 import { createWordPool } from "@unglish/word-generator/parallel";
 import { createSeededRng } from "@unglish/word-generator/dist/utils/random.js";
 
@@ -154,8 +154,8 @@ const require = createRequire(import.meta.url);
 assert.equal(typeof require("@unglish/word-generator/dist/utils/random").createSeededRng(1), "function");
 
 const samples = ${JSON.stringify(samples)};
-function replay(generate, engine) {
-  for (const { options, expected } of samples[engine]) {
+function replay(generate, engine, words = samples[engine]) {
+  for (const { options, expected } of words) {
     const word = generate(options);
     assert.equal(word.trace.engine, engine);
     assert.deepEqual({ ...word.written, pronunciation: word.pronunciation }, expected);
@@ -186,6 +186,14 @@ try {
   );
 } finally {
   await pool.close();
+}
+const british = createGenerator(britishEnglishConfig);
+replay(british.generateWord, "joint-rime-onset", ${JSON.stringify(britishSamples)});
+const britishPool = createWordPool({ workers: 2, config: britishEnglishConfig });
+try {
+  assert.deepEqual(await britishPool.generateWords(600, { seed: 42 }), british.generateWords(600, { seed: 42 }));
+} finally {
+  await britishPool.close();
 }
 `,
   );

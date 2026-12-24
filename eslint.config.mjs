@@ -3,7 +3,22 @@ import tseslint from "typescript-eslint";
 import globals from "globals";
 import { noBranchAssertion } from "./scripts/lib/no-branch-assertion.mjs";
 
-const ENGLISH_DATA = "(^|/)(config/(data/.*|english[^/]*|weights)|elements/[^/]*)(\\.js)?$";
+const ENGLISH_DATA = "(^|/)(config/(data/.*|(english|british)[^/]*|weights)|elements/[^/]*)(\\.js)?$";
+
+// The files that belong to one variety of English: its config, its vowels and its dictionary counts.
+const AMERICAN = "english|(\\.|elements)/phonemes|data/american/.*";
+const BRITISH = "british-english|british-vowels|data/british/.*";
+const OWN_DATA = "Each variety of English keeps its own data. Put what they share in english-variety.ts or english-inventory.ts.";
+
+/** Keep `files` from importing what belongs to a variety of English. */
+function varietyBoundary(files, belongings, message) {
+  return {
+    files,
+    rules: {
+      "@typescript-eslint/no-restricted-imports": ["error", { patterns: [{ regex: `(^|/)(${belongings})(\\.js)?$`, message }] }],
+    },
+  };
+}
 
 const SOUND_MESSAGE = "src/core works for any language. Name sounds in the generator's config, or test a sound's features.";
 const IPA_STRING = { selector: "Literal[value=/[æðŋθɐ-ʯ]/]", message: SOUND_MESSAGE };
@@ -73,16 +88,13 @@ export default tseslint.config(
     ignores: ["**/*.test.ts", "src/core/writers/**", "src/core/morphology/**"],
     rules: { "no-restricted-syntax": ["error", IPA_STRING, ONE_LETTER_STRING] },
   },
-  {
-    // Varieties of English share these. Each variety's own data comes in through EnglishVariety.
-    files: ["src/config/english-*.ts", "src/elements/english-inventory.ts"],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": ["error", { patterns: [{
-        regex: "(^|/)(data/.*|english|elements/phonemes)(\\.js)?$",
-        message: "Varieties of English share this file. Take their data from the EnglishVariety it is given.",
-      }] }],
-    },
-  },
+  varietyBoundary(
+    ["src/config/english-*.ts", "src/elements/english-inventory.ts"],
+    `${AMERICAN}|${BRITISH}`,
+    "Varieties of English share this file. Take their data from the EnglishVariety it is given.",
+  ),
+  varietyBoundary(["src/config/english.ts", "src/elements/phonemes.ts"], BRITISH, OWN_DATA),
+  varietyBoundary(["src/config/british-english.ts", "src/elements/british-vowels.ts"], AMERICAN, OWN_DATA),
   {
     // Root engines are built from the config's root section and the shared
     // phonology. Only config-sections.ts splits a LanguageConfig into those.

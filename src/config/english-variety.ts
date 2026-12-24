@@ -4,6 +4,7 @@ import type { FittedSuffixes } from "../core/morphology/suffix-choice.js";
 import type { FittedSpellings } from "../core/writers/fitted-tables.js";
 import { englishInventory } from "../elements/english-inventory.js";
 import type { Phoneme } from "../types.js";
+import type { FamilySpellingRule } from "./affix-families.js";
 import {
   ENGLISH_MAX_CODA_LENGTH,
   ENGLISH_MAX_ONSET_LENGTH,
@@ -57,7 +58,7 @@ export interface EnglishVariety {
   vowels: readonly Phoneme[];
   /** Vowels that one letter can write before a final consonant, which then doubles before a suffix: hop, hopping, but also star, starring. */
   doublingVowels: string[];
-  /** Short vowels that cannot end a word. */
+  /** Vowels that cannot end a word. */
   checkedVowels: string[];
   /** Vowels that make a syllable heavy with no consonant after them. */
   longVowels: string[];
@@ -76,12 +77,20 @@ export interface EnglishVariety {
   yOnsets: string[][];
   /** Vowels that never stand before some final consonants in a root, besides the shared rules. */
   bannedRimes: NonNullable<CodaConstraints["bannedNucleusCodaCombinations"]>;
+  /** Where two syllables join, pairs of sounds that this variety has and the shared rules ban. */
+  allowedJoins?: [coda: string, onset: string][];
+  /** Syllable endings that this variety has besides the shared ones. */
+  ownCodas?: string[][];
   medialOnsetDrops: readonly MedialOnsetDrop[];
   vowelReduction: VowelReductionRule[];
+  /** Sounds that a word is spelled with but speakers drop unless a vowel follows, as the British do "r". */
+  prevocalicOnly?: readonly string[];
 
   /** Whether -ary and -ory keep a full vowel after a weak syllable: *military* MIL-i-tair-ee. */
   fullAryOry: boolean;
   izeSpelling: "ize" | "ise";
+  /** Spelling rules at a suffix join that only this variety has. They apply after the shared ones. */
+  suffixSpelling?: Readonly<Record<string, FamilySpellingRule>>;
   initialSpellings: WrittenFormConstraints["initialSpellings"];
   fallbackSpellings?: LanguageConfig["fallbackSpellings"];
 
@@ -174,6 +183,7 @@ export function englishVariety(variety: EnglishVariety): LanguageConfig {
     ...rootLengthWeights(variety.lexicon),
 
     pronunciation: {
+      prevocalicOnly: variety.prevocalicOnly,
       stressedRootOpening: { letter: "e", following: "k", source: "ɪ", target: "ɛ" },
       stress: {
         fitted: variety.fittedStress,
@@ -201,7 +211,7 @@ export function englishVariety(variety: EnglishVariety): LanguageConfig {
       },
     },
 
-    clusterConstraint: englishClusterConstraint,
+    clusterConstraint: englishClusterConstraint(variety),
     checkedVowels: variety.checkedVowels,
     codaConstraints: englishCodaConstraints(variety),
     clusterLimits: englishClusterLimits(variety),

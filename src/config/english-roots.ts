@@ -49,7 +49,7 @@ const OBSTRUENT_MANNERS: NonNullable<BoundaryClusterConstraintRule["coda"]["mann
   ["stop", "fricative", "sibilant", "affricate"];
 
 /** Rule-based cross-syllable constraints for English coda→onset boundaries. */
-const ENGLISH_BOUNDARY_CLUSTER_RULES: BoundaryClusterConstraintRule[] = [
+const englishBoundaryClusterRules = ({ allowedJoins = [] }: EnglishVariety): BoundaryClusterConstraintRule[] => [
   // /ŋ/ may only be followed by velars (e.g. /k/, /g/ in current inventory).
   { mode: "allow-only", coda: { sounds: ["ŋ"] }, onset: { place: ["velar"] } },
 
@@ -68,13 +68,13 @@ const ENGLISH_BOUNDARY_CLUSTER_RULES: BoundaryClusterConstraintRule[] = [
   // rest, dictionary roots have /h/ only in compounds, the adhere family, abhor,
   // and single words such as philharmonic and horehound. Root rules do not reach
   // prefix and compound joins (mishap, hothouse, uphill).
-  { mode: "ban", coda: {}, onset: { sounds: ["h"] }, except: [["n", "h"]] },
+  { mode: "ban", coda: {}, onset: { sounds: ["h"] }, except: [["n", "h"], ...allowedJoins] },
   // Rare across a syllable join, and spelling dedup hides it by erasing a letter
   // that belonged to a different sound (`k`+`ch`→`ch`) (#418).
   { mode: "ban", coda: { sounds: ["k"] }, onset: { sounds: ["tʃ"] } },
 
   // Root-internal voicing restrictions (#485).
-  { mode: "ban", coda: {}, onset: { sounds: ["ʒ", "ð"] } },
+  { mode: "ban", coda: {}, onset: { sounds: ["ʒ", "ð"] }, except: allowedJoins },
   {
     mode: "ban",
     coda: { manner: OBSTRUENT_MANNERS, voiced: false },
@@ -180,10 +180,10 @@ export const englishUnstressedRootNuclei: UnstressedRootNuclei = {
   final: [],
 };
 
-export const englishClusterConstraint: ClusterConstraint = {
-  rules: ENGLISH_BOUNDARY_CLUSTER_RULES,
+export const englishClusterConstraint = (variety: EnglishVariety): ClusterConstraint => ({
+  rules: englishBoundaryClusterRules(variety),
   repair: "drop-coda",
-};
+});
 
 export const englishCodaConstraints = (
   { longVowels, rhoticVowels, cureVowel, yOnsets, bannedRimes }: EnglishVariety,
@@ -231,7 +231,7 @@ export const englishCodaConstraints = (
   ],
 });
 
-export const englishClusterLimits = ({ yOnsets }: EnglishVariety): ClusterLimits => ({
+export const englishClusterLimits = ({ yOnsets, ownCodas = [] }: EnglishVariety): ClusterLimits => ({
   maxOnset: 3,
   maxCoda: 3,
   codaAppendants: ["s", "z"],
@@ -265,6 +265,7 @@ export const englishClusterLimits = ({ yOnsets }: EnglishVariety): ClusterLimits
     ["n","tʃ","t"],["n","dʒ","d"],
     // 4-consonant codas
     ["l","p","t","s"],["l","f","θ","s"],["ŋ","k","θ","s"],["k","s","t","s"],
+    ...ownCodas,
   ],
   attestedOnsets: [
     ["p","l"],["p","r"],["b","l"],["b","r"],["t","r"],["d","r"],

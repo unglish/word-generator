@@ -1,8 +1,8 @@
 /**
- * Golden outputs for the current and previous English root engines.
+ * Golden outputs for each variety of English.
  *
  * `src/core/golden-output.test.ts` compares a fresh capture with its committed
- * fixture; `npm run golden:update` rewrites both fixtures. Any change to how a
+ * fixture; `npm run golden:update` rewrites every fixture. Any change to how a
  * stage draws, to the stream derivation or to weighting is expected to change
  * it: review the diff and regenerate deliberately.
  *
@@ -18,12 +18,14 @@
  *
  * Not part of the published build (excluded in tsconfig.json).
  */
-import { createGenerator, createSeededRng, englishConfig, type WordGenerator } from "../index.js";
+import { britishEnglishConfig } from "../config/british-english.js";
+import { createGenerator, createSeededRng, englishConfig, type LanguageConfig, type WordGenerator } from "../index.js";
 import { ATTEMPT_STAGES, WORD_STAGES, type Stage } from "../core/stage-streams.js";
 import { attemptStageCount, stageCount, withStageDraws } from "./stage-stream-probe.js";
 
-export const GOLDEN_ENGINES = [
-  { id: "joint-rime-onset", fixture: new URL("../core/golden-output.joint-rime-onset.json", import.meta.url) },
+export const GOLDEN_VARIETIES = [
+  { name: "American English", config: englishConfig, fixture: new URL("../core/golden-output.joint-rime-onset.json", import.meta.url) },
+  { name: "British English", config: britishEnglishConfig, fixture: new URL("../core/golden-output.british-english.json", import.meta.url) },
 ] as const;
 export const GOLDEN_UPDATE_COMMAND = "npm run golden:update";
 export const GOLDEN_WORDS_PER_CASE = 40;
@@ -71,8 +73,8 @@ function captureCase(golden: GoldenCase, generateWord: WordGenerator["generateWo
   return { ...golden, stageDraws, words };
 }
 
-export function captureGoldenOutput(rootEngine: (typeof GOLDEN_ENGINES)[number]["id"]): GoldenOutput {
-  const { generateWord } = createGenerator({ ...englishConfig, rootEngine });
+export function captureGoldenOutput(config: LanguageConfig): GoldenOutput {
+  const { generateWord } = createGenerator(config);
   const cases = GOLDEN_CASES.map(golden => captureCase(golden, generateWord));
   return { regenerate: GOLDEN_UPDATE_COMMAND, wordsPerCase: GOLDEN_WORDS_PER_CASE, cases };
 }

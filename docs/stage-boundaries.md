@@ -309,8 +309,8 @@ yet.
 | Plan type parameter | G6 | `RootEngine<Plan>`, so a mora engine can use mora plans with a mora-aware default planner. |
 | Targets in other units | G3 | `RootTargets` and `score` become a variety-defined pair, for example moras for Japanese. |
 | Surface mapping rules | G4, G5 | Non-rhoticity and linking /r/ are built as `pronunciation.prevocalicOnly`. Mergers, flapping and sandhi would make `render_pronunciation` an ordered rule list per variety. |
-| Vowel table overrides | G4, G5 | A mapping can merge sounds but not split them. Today's inventory is already merged the General American way, with no /ɒ/ and no centring diphthongs. A British variety therefore needs its own vowel tables as well as mappings. |
-| Checks after mapping | G4 | Applying mappings after the repairs can create forms no repair checked, such as an open checked-final vowel once /r/ is dropped. Rerun the root checks on mapped forms, or order mappings with that in mind. |
+| Vowel table overrides | G4, G5 | A mapping can merge sounds but not split them. Today's inventory is already merged the General American way, with no /ɒ/ and no centring diphthongs. British English therefore has its own vowels and tables as well as its mapping. `englishVariety` builds both configs. |
+| Checks after mapping | G4 | Applying mappings after the repairs can create forms no repair checked, such as an open checked-final vowel once /r/ is dropped. British English has no short vowel before a closing /r/, and its test checks the spoken forms of generated words. A mapping that data can't guard would need the root checks rerun. |
 | Word-level constraints | G6, G7 | Harmony is legality, but it is word-level and non-adjacent, so string-set tables can't hold it. It becomes variety data checked by shared code, and morphology needs it too. |
 | Prominence type | G6, G7 | `Syllable.stress` is `"ˈ" \| "ˌ"` (`types.ts:332`). Tone and pitch accent need a wider type. |
 

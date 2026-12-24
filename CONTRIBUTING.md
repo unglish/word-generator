@@ -147,12 +147,28 @@ makes only roots these rules allow.
 
 Another language or variety gets its own tables. `suffixJoiner(config)` and
 `soundChecker(config)` in `src/test-support/` take their rules and sounds from
-the config. `sound-checker.test.ts` has a small Spanish example.
+the config. `src/config/british-english.test.ts` has the British tables, and
+`sound-checker.test.ts` a small Spanish example.
 
 Before you replace old tests with a table, break the rules and the code in many
 small ways in a scratch copy, and record which tests notice each one. Add rows
 for what only the old tests catch, and keep an old test when no row can catch
 it. Put the counts in the pull request.
+
+## Adding a Variety of English
+
+British English is the example to follow. A new variety needs:
+
+1. **Vowels** in `src/elements/`. Every variety shares the consonants.
+2. **Dictionary counts** in `src/config/data/<variety>/`. Give its roots to the
+   builders in `evaluation/corpus/`, as `build-british-data.ts` does.
+3. **A config** in `src/config/`, built by `englishVariety`. If a rule doesn't fit
+   the variety, make it a field of `EnglishVariety`. Don't change `src/core`
+   for one variety's sounds.
+4. **A test** beside the config, with real words for the rules that only this
+   variety has.
+5. **An entry** in `GOLDEN_VARIETIES`, in the `exports` of `package.json`, and in
+   the variety boundaries of `eslint.config.mjs`.
 
 ## Writing Tests Against Generated Words
 
@@ -183,8 +199,9 @@ index to a particular word.
   every word takes exactly two.
 - **Exact output lives in one place.** `src/core/golden-output.test.ts` checks
   the first 40 words (spelling, hyphenation and pronunciation) of
-  seeded streams with and without morphology using the fixture
-  `src/core/golden-output.joint-rime-onset.json`. Each case also records every
+  seeded streams with and without morphology. American English is recorded in
+  `src/core/golden-output.joint-rime-onset.json` and British English in
+  `src/core/golden-output.british-english.json`. Each case also records every
   stage’s draw count on the first root attempt.
   When a change is meant to alter output or how a stage draws, run
   `npm run golden:update` and review the fixture diff in the PR. A change that
