@@ -209,6 +209,12 @@
   where the root starts with its vowel (*upping*, not *uping*), and when it is
   `z` (*whizzed*, not *whized*). About 1 word in 1,300 changes spelling, and no
   pronunciation changes.
+- English writes `x` for a lone "k" only before an "s" or "sh" sound, as in
+  *exceed* and *anxious* (*ectudes*, not *extudes*, for "ek-TOODZ"), and for
+  "ksh" only before "oo", as in *sexual* (*dection*, not *dexon*). About 1 word
+  in 1,200 changes spelling. In about 1 in 67,000 the first vowel also changes
+  between "ih" and "eh". A custom config can set the same kind of rule with
+  `writtenFormConstraints.letterContexts[].hardExceptBeforeSounds`.
 - English no longer spells a "y" sound as `c` (*peffius*, not *peffcues*). The
   spellings are learned again with *accurate*, *accuracy* and *inaccuracies*
   read correctly. About 1 word in 1,200 changes spelling, and almost no

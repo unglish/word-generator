@@ -763,6 +763,13 @@ describe("validateConfig", () => {
       expect(() => validateConfig(clusterRule(["?"]))).toThrow("(hard-ch).hardAfterConsonantBefore contains unknown phoneme");
     });
 
+    it("accepts a rule with only hardExceptBeforeSounds, and rejects an empty or unknown one", () => {
+      const exceptRule = (hardExceptBeforeSounds: string[]) => withLetterContext({ atRootEnd: undefined, hardExceptBeforeSounds });
+      expect(() => validateConfig(exceptRule(["s"]))).not.toThrow();
+      expect(() => validateConfig(exceptRule([]))).toThrow("(hard-ch).hardExceptBeforeSounds must be nonempty");
+      expect(() => validateConfig(exceptRule(["?"]))).toThrow("(hard-ch).hardExceptBeforeSounds contains unknown phoneme");
+    });
+
     it("rejects multi-letter entries in hardBefore", () => {
       expect(() => validateConfig(withLetterContext({ hardBefore: ["ei"] }))).toThrow(
         "writtenFormConstraints.letterContexts[0] (hard-ch).hardBefore must list single letters",

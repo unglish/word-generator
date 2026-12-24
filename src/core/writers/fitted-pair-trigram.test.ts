@@ -473,7 +473,7 @@ describe("pair trigram writer (#604 W4)", () => {
   it("takes the misread pairs from the language's hard-letter and letter-context rules (#604 W5, #536)", () => {
     const { misread } = fittedPairTrigramConfig(configSections(englishConfig).spelling);
     const kRules = misread.filter((pair) => pair.sound === "k" && !isUnseenRun(pair));
-    const cRules = kRules.filter((pair) => pair.letters !== "ch" && !pair.letters.startsWith("qu"));
+    const cRules = kRules.filter((pair) => !["ch", "x"].includes(pair.letters) && !pair.letters.startsWith("qu"));
     expect(cRules.map((pair) => pair.letters)).toContain("c");
     expect(cRules.map((pair) => pair.letters)).toContain("cc");
     for (const pair of cRules) {
@@ -482,6 +482,9 @@ describe("pair trigram writer (#604 W4)", () => {
     }
     expect(kRules.filter((pair) => pair.letters === "ch")).toEqual([
       { letters: "ch", sound: "k", before: ["e", "i", "y"], atEnd: true },
+    ]);
+    expect(kRules.filter((pair) => pair.letters === "x")).toEqual([
+      { letters: "x", sound: "k", before: ["s"], exceptBeforeSounds: ["s", "ʃ"], atEnd: true },
     ]);
     expect(kRules.filter((pair) => pair.letters.startsWith("qu"))).toEqual([
       { letters: "que", sound: "k", before: [], beforeSounds: ["j"] },
@@ -495,6 +498,8 @@ describe("pair trigram writer (#604 W4)", () => {
       { letters: "g", sound: "dʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
       { letters: "g", sound: "ʒ", before: [..."abcdfghjklmnopqrstuvwxz"] },
       { letters: "x", sound: "z", before: [..."abcdfghijklmnopqrstuvwxz"] },
+      { letters: "x", sound: "g", before: [], exceptBeforeSounds: ["z", "ʒ"], atEnd: true },
+      { letters: "x", sound: "k ʃ", before: [], exceptBeforeSounds: ["u"], atEnd: true },
       { letters: "qu", sound: "w", before: ["u"] },
       { letters: "u", sound: "w", before: ["u"] },
       { letters: "u", sound: "j", before: ["u"] },
@@ -717,6 +722,21 @@ describe("pair trigram writer (#604 W4)", () => {
     const spellings = [...shares(writer, root("æ", "k", "j", "ɚ", "ə", "t"), 2000).keys()].map((key) => key.split("|"));
     expect(spellings.some(([, k, y]) => k === "cc" && y === "u")).toBe(true);
     expect(spellings.filter(([, , y]) => y === "c")).toEqual([]);
+  });
+
+  it("spells k, g and \"ksh\" with x only where English reads it so", () => {
+    const withX = (...sounds: string[]) => [...shares(writer, root(...sounds), 2_000).keys()].filter((key) => key.split("|").includes("x"));
+    // exceed, anxious, exhibit and sexual
+    expect(withX("ɪ", "k", "s", "i:", "d")).toContain("e|x|c|ee|d");
+    expect(withX("æ", "ŋ", "k", "ʃ", "ə", "s")).toContain("a|n|x|i|ou|s");
+    expect(withX("ɪ", "g", "z", "ɪ", "b", "ɪ", "t")).toContain("e|x|h|i|b|i|t");
+    expect(withX("s", "ɛ", "k", "ʃ", "u", "ə", "l")).not.toEqual([]);
+    // extudes, exeptance, dexon and tenxth
+    expect(withX("ɛ", "k", "t", "u", "d")).toEqual([]);
+    expect(withX("ɛ", "g", "ɛ", "p", "t")).toEqual([]);
+    expect(withX("ɛ", "k", "ɪ", "k")).toEqual([]);
+    expect(withX("t", "ɛ", "ŋ", "k", "θ")).toEqual([]);
+    expect(withX("d", "ɛ", "k", "ʃ", "ə", "n").filter((key) => !key.includes("x|i"))).toEqual([]);
   });
 
   it("starts a root with x for /z/ only before e or y, and never after a prefix (#487)", () => {
