@@ -188,6 +188,11 @@
   *queue* (*cudowns*, not *quudowns*). About 1 word in 3,300 changes spelling,
   and no pronunciation changes. A custom config can set the same kind of rule
   with `writtenFormConstraints.letterContexts[].hardBeforeSounds`.
+- English no longer writes `y` after a consonant for a "YOO" or "YUR" sound
+  (*cursted*, not *kyoursted*), or `uu` for "YOO". Words such as *canyon* keep
+  their `y`. About 1 word in 750 changes spelling, and no pronunciation changes.
+  A custom config can set the same kind of rule with
+  `writtenFormConstraints.letterContexts[].hardAfterConsonantBefore`.
 - English writes a silent `e` after a "YOO" sound and a last consonant, as in
   *cute* (*cupe*, not *cup*, for "KYOOP"). About 1 word in 1,900 changes
   spelling, and no pronunciation changes. A custom config can set the same kind

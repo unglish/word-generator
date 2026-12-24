@@ -756,6 +756,13 @@ describe("validateConfig", () => {
       expect(() => validateConfig(lastRule(["ph"]))).toThrow("(hard-ch).hardBeforeLast must list single letters");
     });
 
+    it("accepts a rule with only hardAfterConsonantBefore, and rejects an empty or unknown one", () => {
+      const clusterRule = (hardAfterConsonantBefore: string[]) => withLetterContext({ atRootEnd: undefined, hardAfterConsonantBefore });
+      expect(() => validateConfig(clusterRule(["u"]))).not.toThrow();
+      expect(() => validateConfig(clusterRule([]))).toThrow("(hard-ch).hardBefore must list single letters");
+      expect(() => validateConfig(clusterRule(["?"]))).toThrow("(hard-ch).hardAfterConsonantBefore contains unknown phoneme");
+    });
+
     it("rejects multi-letter entries in hardBefore", () => {
       expect(() => validateConfig(withLetterContext({ hardBefore: ["ei"] }))).toThrow(
         "writtenFormConstraints.letterContexts[0] (hard-ch).hardBefore must list single letters",

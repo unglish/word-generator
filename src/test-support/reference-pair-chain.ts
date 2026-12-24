@@ -178,11 +178,14 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
   const misreadBeforeLast = letters.map(() => new Set<string>());
   /** For each pair, the sounds after it that would misread it inside a root. */
   const misreadBeforeSounds = letters.map(() => new Set<string>());
-  for (const { letters: group, sound, before, beforeSounds = [], beforeLast = [], atEnd } of misread) {
+  /** For each pair, the sounds after it that would misread it when a consonant is before it. */
+  const misreadAfterConsonant = letters.map(() => new Set<string>());
+  for (const { letters: group, sound, before, beforeSounds = [], beforeLast = [], afterConsonantBefore = [], atEnd } of misread) {
     const index = table.pairs.indexOf(`${group} ${sound}`);
     if (index > ROOT_EDGE) for (const letter of before) misreadBefore[index].add(letter);
     if (index > ROOT_EDGE) for (const next of beforeSounds) misreadBeforeSounds[index].add(next);
     if (index > ROOT_EDGE) for (const next of beforeLast) misreadBeforeLast[index].add(next);
+    if (index > ROOT_EDGE) for (const next of afterConsonantBefore) misreadAfterConsonant[index].add(next);
     if (atEnd) {
       for (const key of new Set([sound, ...rootEndLookups(sound, true), ...rootEndLookups(sound, false)])) {
         const endIndex = table.pairs.indexOf(`${group} ${key}`);
@@ -354,8 +357,12 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
       const optionsAt = Int32Array.from(singles, (ones, i) => optionsNumber(ones, doubles[i]));
       const joinAt = joinSites(phones, doubles, joins);
       /** Whether the sound at `i` would make `last` read as another sound. A sound that all but ends the root doesn't. */
-      const misreadsAt = (last: number, i: number): boolean =>
-        n - i > 2 && misreadBeforeSounds[last].has(phones[i].soundAtSpelling);
+      const misreadsAt = (last: number, i: number): boolean => {
+        const next = phones[i].soundAtSpelling;
+        const before = phones[i - widths[last] - 1];
+        return (n - i > 2 && misreadBeforeSounds[last].has(next))
+          || (before !== undefined && before.segment !== "nucleus" && misreadAfterConsonant[last].has(next));
+      };
 
       // A slot is a pair that can stand just before sound i: one-sound pairs first, then two-sound pairs.
       // A state is a slot and, for order 3, a slot before it. An option is a pair that can spell sound i onward.
