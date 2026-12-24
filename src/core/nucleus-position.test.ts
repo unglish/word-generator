@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../index.js";
+import type { LanguageConfig } from "../config/language.js";
 import type { Syllable, Word } from "../types.js";
 import { isNucleusWordPositionAllowed, nucleusWordEdges } from "./nucleus-position.js";
 import { findExample } from "../test-support/find-example.js";
@@ -34,6 +35,14 @@ describe("literal nucleus edges", () => {
         expect(checked.has(syllable.nucleus[0].sound)).toBe(false);
       }
     }
+  });
+
+  it("keeps the config's own checked vowels off an open final edge", () => {
+    const openFinals = (config: LanguageConfig) => new Set(createGenerator(config)
+      .generateWords(3_000, { seed: 1, morphology: false }).map(({ lexical }) => lexical!.root.at(-1)!)
+      .filter(({ coda }) => !coda.length).map(({ nucleus }) => nucleus.at(-1)!.sound));
+    expect(openFinals(englishConfig)).toContain("ɑ");
+    expect(openFinals({ ...englishConfig, checkedVowels: [...englishConfig.checkedVowels!, "ɑ"] })).not.toContain("ɑ");
   });
 
   it("checks individual edges in a multi-segment nucleus", () => {

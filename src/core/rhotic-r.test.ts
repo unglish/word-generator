@@ -50,7 +50,7 @@ const codaPairs = buildBannedNucleusPairs(englishConfig.codaConstraints!.bannedN
 const onsetPairs = buildBannedNucleusPairs(englishConfig.codaConstraints!.bannedNucleusCodaCombinations, true);
 const rimes = { nucleusCoda: codaPairs, followingOnset: onsetPairs };
 const stress = englishConfig.pronunciation.stress;
-const repairPolicy = (phonemes: Phoneme[]) => ({ phonemes, stress, rimes, forbidOpenCheckedFinal: false });
+const repairPolicy = (phonemes: Phoneme[]) => ({ phonemes, stress, rimes });
 function open(nucleus: Phoneme, onset: Phoneme[] = [phone("k")]): Syllable {
   return { onset, nucleus: [nucleus], coda: [], stress: "ˈ" };
 }

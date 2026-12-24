@@ -402,7 +402,7 @@ export const englishConfig: LanguageConfig = {
   },
 
   clusterConstraint: englishClusterConstraint,
-  forbidOpenCheckedFinal: true,
+  checkedVowels: ["ɪ", "ɛ", "æ", "ʌ", "ʊ"],
   codaConstraints: englishCodaConstraints,
   clusterLimits: englishClusterLimits,
 
