@@ -1,4 +1,4 @@
-import type { GenerationWeights, RootRepairId } from "../config/language.js";
+import type { GenerationWeights } from "../config/language.js";
 import type { Phoneme, Syllable } from "../types.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
 import type { RNG } from "../utils/random.js";
@@ -8,7 +8,7 @@ import {
   validateJunction,
   type JunctionSonority,
 } from "./junction.js";
-import { rootRepairsDropOnset } from "./repair.js";
+import { rootRepairsDropOnset, type OnsetDropRules } from "./repair.js";
 import type { StructuralRecorder } from "./segment-selection.js";
 
 /** Chances of dropping a coda consonant at a syllable boundary. */
@@ -120,7 +120,7 @@ export function adjustBoundary(
  */
 export function repairVowelHiatus(
   bridgeOptions: [Phoneme, number][],
-  repairs: readonly RootRepairId[],
+  rules: OnsetDropRules,
   syllables: Syllable[],
   planned: readonly number[],
   rand: RNG,
@@ -133,7 +133,7 @@ export function repairVowelHiatus(
     const curr = syllables[i];
 
     if (prev.coda.length === 0 && curr.onset.length === 0 && !planned.includes(i)) {
-      const kept = bridgeOptions.filter(([bridge]) => !rootRepairsDropOnset(repairs, prev, [bridge]));
+      const kept = bridgeOptions.filter(([bridge]) => !rootRepairsDropOnset(rules, prev, [bridge]));
       if (kept.length === 0) {
         trace?.recordStructural({
           event: "vowelHiatusKept",

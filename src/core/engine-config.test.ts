@@ -145,6 +145,7 @@ describe("engine-owned configuration", () => {
         boundaryPolicy: { ...englishConfig.morphology!.boundaryPolicy, fallbackBridgeOnsets: [["n", 1]] },
       },
       hiatusPolicy: undefined,
+      medialOnsetDrops: undefined,
     };
     expect(() => createGenerator(config).generateWord({ seed: 3, morphology: false })).not.toThrow();
   });

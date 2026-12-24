@@ -40,6 +40,10 @@
 - `checkedVowels` replaces `forbidOpenCheckedFinal`. It lists the vowels that
   cannot end a word, so a variety with other short vowels can name its own.
   See [migrating custom language settings](./README.md#migrating-custom-language-settings).
+- `medialOnsetDrops` names the sounds that the root repair
+  `repairHAfterBackVowel` drops, and the vowels it drops them after. English
+  lists /h/ after /ʌ/ and /ʊ/, which was fixed in code. Without the setting the
+  repair drops nothing.
 - Omitting `rootEngine` selects `joint-rime-onset`. Omitting `writer` selects
   `fitted-pair-trigram`. These are the only built-in choices. The package
   no longer includes `legacy-weighted`, `sound-first` or its tables, `legacy`,

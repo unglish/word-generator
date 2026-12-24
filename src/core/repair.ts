@@ -7,6 +7,7 @@ import { Phoneme, Syllable } from "../types.js";
 import type {
   ClusterLimits,
   CodaConstraints,
+  MedialOnsetDrop,
   RootRepairId,
 } from "../config/language.js";
 import type { PhonotacticTables } from "./phonotactic-tables.js";
@@ -55,7 +56,7 @@ function applyRootRepair(
     return;
   }
   case "repairHAfterBackVowel":
-    repairHAfterBackVowel(syllables, trace);
+    if (tables.medialOnsetDrops) dropMedialOnsets(syllables, tables.medialOnsetDrops, trace);
     return;
   default: {
     const _exhaustive: never = id;
@@ -246,46 +247,40 @@ function repairHomorganicNasalStop(coda: Phoneme[]): void {
   }
 }
 
-const BACK_VOWEL_NUCLEI = new Set(["ʌ", "ʊ"]);
+function dropsOnset(drops: readonly MedialOnsetDrop[], left: Syllable, onset: readonly Phoneme[]): boolean {
+  if (left.coda.length > 0 || onset.length !== 1) return false;
+  const vowel = left.nucleus.at(-1)?.sound ?? "";
+  return drops.some((drop) => drop.onset === onset[0].sound && drop.afterOpen.includes(vowel));
+}
 
-function isHAfterBackVowel(left: Syllable, onset: readonly Phoneme[]): boolean {
-  return (
-    left.coda.length === 0 &&
-    BACK_VOWEL_NUCLEI.has(left.nucleus.at(-1)?.sound ?? "") &&
-    onset.length === 1 &&
-    onset[0].sound === "h"
-  );
+/** The configured root repairs and the sounds that `repairHAfterBackVowel` drops. */
+export interface OnsetDropRules {
+  repairs: readonly RootRepairId[];
+  tables: Pick<PhonotacticTables, "medialOnsetDrops">;
 }
 
 /** Whether the configured root repairs would drop this onset after the left syllable. */
-export function rootRepairsDropOnset(
-  repairs: readonly RootRepairId[],
-  left: Syllable,
-  onset: readonly Phoneme[],
-): boolean {
-  return repairs.includes("repairHAfterBackVowel") && isHAfterBackVowel(left, onset);
+export function rootRepairsDropOnset({ repairs, tables }: OnsetDropRules, left: Syllable, onset: readonly Phoneme[]): boolean {
+  return repairs.includes("repairHAfterBackVowel") && dropsOnset(tables.medialOnsetDrops ?? [], left, onset);
 }
 
-/**
- * Penalize /h/ onset after /ʌ/ or /ʊ/ nucleus with empty coda.
- * In English this pattern only occurs at morpheme boundaries (un-happy).
- * We drop the /h/ onset, leaving the next syllable onsetless.
- */
-export function repairHAfterBackVowel(
+/** Drop each onset the config rules out after an open syllable, leaving the next syllable onsetless. */
+function dropMedialOnsets(
   syllables: Syllable[],
+  drops: readonly MedialOnsetDrop[],
   trace?: TraceCollector,
 ): void {
   for (let i = 0; i < syllables.length - 1; i++) {
     const curr = syllables[i];
     const next = syllables[i + 1];
 
-    if (isHAfterBackVowel(curr, next.onset)) {
-      next.onset.splice(0, 1);
+    if (dropsOnset(drops, curr, next.onset)) {
+      const [{ sound }] = next.onset.splice(0, 1);
       trace?.recordRepair(
         "repairHAfterBackVowel",
-        "h",
+        sound,
         "",
-        `dropped /h/ onset after /${
+        `dropped /${sound}/ onset after /${
           curr.nucleus[curr.nucleus.length - 1].sound
         }/ at syl ${i}→${i + 1}`,
       );

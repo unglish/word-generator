@@ -292,7 +292,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
         if (syllables.length > 1) {
           repairVowelHiatus(
             bridges,
-            rules.repairs,
+            rules,
             syllables,
             input.targets.edges.vowelPairs ?? [],
             input.streams("repair_vowel_hiatus"),

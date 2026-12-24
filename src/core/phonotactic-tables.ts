@@ -8,6 +8,7 @@ import {
   type ClusterConstraint,
   type ClusterLimits,
   type CodaConstraints,
+  type MedialOnsetDrop,
   type SonorityConstraints,
   type SonorityHierarchy,
   type SyllableStructureRules,
@@ -31,6 +32,7 @@ export interface RootPhonotactics {
   codaConstraints?: CodaConstraints;
   clusterConstraint?: ClusterConstraint;
   checkedVowels?: readonly string[];
+  medialOnsetDrops?: readonly MedialOnsetDrop[];
   bannedWordFinalCodas?: readonly (readonly string[])[];
   attestedRimes?: ReadonlySet<string>;
 }
@@ -63,6 +65,7 @@ export interface PhonotacticTables {
   bannedSet?: Set<string>;
   clusterRepair?: "drop-coda" | "drop-onset";
   sonorityConstraints?: SonorityConstraints;
+  medialOnsetDrops?: readonly MedialOnsetDrop[];
   sonorityBySound: Map<string, number>;
 }
 
@@ -169,6 +172,7 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
     bannedSet: bannedPairs.length > 0 ? new Set(bannedPairs.map(([a, b]) => `${a}|${b}`)) : undefined,
     clusterRepair: phonotactics.clusterConstraint?.repair,
     sonorityConstraints: phonotactics.sonorityConstraints,
+    medialOnsetDrops: phonotactics.medialOnsetDrops,
     sonorityBySound,
   };
 }

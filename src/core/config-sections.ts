@@ -96,6 +96,7 @@ function phonologySection(config: LanguageConfig): Omit<PhonologySection, "attes
     codaConstraints: config.codaConstraints,
     clusterConstraint: config.clusterConstraint,
     checkedVowels: optionalSetting(config, "checkedVowels"),
+    medialOnsetDrops: optionalSetting(config, "medialOnsetDrops"),
     bannedWordFinalCodas: config.bannedWordFinalCodas,
     stress: config.pronunciation.stress,
   };
