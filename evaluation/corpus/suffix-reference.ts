@@ -52,10 +52,11 @@ export function collectSuffixes(roots: readonly MappedRootRow[]): SuffixObservat
   });
 }
 
-export function fitSuffixes(rows: readonly SuffixObservation[]): FittedSuffixes {
+/** `measuredFrequencies` counts each suffix in the whole reference, which `rows` may be a part of. */
+export function fitSuffixes(rows: readonly SuffixObservation[], measuredFrequencies = frequencies): FittedSuffixes {
   const totals: Record<string, number> = {};
   for (const { suffix } of rows) {
-    if (frequencies[suffix] >= MIN_SUFFIX_FORMS) totals[suffix] = (totals[suffix] ?? 0) + 1;
+    if (measuredFrequencies[suffix] >= MIN_SUFFIX_FORMS) totals[suffix] = (totals[suffix] ?? 0) + 1;
   }
   const contexts = new Map<string, Record<string, number>>();
   for (const { suffix, contexts: keys } of rows) {
@@ -80,10 +81,12 @@ export function fitSuffixes(rows: readonly SuffixObservation[]): FittedSuffixes 
 }
 
 /** Held-out bits per suffixed form. Lower is better. */
-export function scoreSuffixes(rows: readonly SuffixObservation[], keep: (key: string) => boolean = () => true): number {
+export function scoreSuffixes(
+  rows: readonly SuffixObservation[], keep: (key: string) => boolean = () => true, measuredFrequencies = frequencies,
+): number {
   let bits = 0;
   for (let fold = 0; fold < 5; fold++) {
-    const model = fitSuffixes(rows.filter(row => row.fold !== fold));
+    const model = fitSuffixes(rows.filter(row => row.fold !== fold), measuredFrequencies);
     const all = Object.values(model.totals).reduce((sum, n) => sum + n, 0);
     const scores = new Map<string, number>();
     for (const { suffix, fold: held, contexts } of rows) {
@@ -102,6 +105,24 @@ export function scoreSuffixes(rows: readonly SuffixObservation[], keep: (key: st
     }
   }
   return bits / rows.length;
+}
+
+/** The table as its file holds it: one context per line. */
+export function formatSuffixes({ source, digest }: { source: string; digest: string }, model: FittedSuffixes): string {
+  const rows = (counts: object) => Object.entries(counts).map(([key, row]) => `    ${JSON.stringify(key)}: ${JSON.stringify(row)}`);
+  return `{
+  "source": ${JSON.stringify(source)},
+  "digest": ${JSON.stringify(digest)},
+  "priorPerSuffix": ${model.priorPerSuffix},
+  "totals": ${JSON.stringify(model.totals)},
+  "contexts": {
+${rows(model.contexts).join(",\n")}
+  },
+  "never": {
+${rows(model.never!).join(",\n")}
+  }
+}
+`;
 }
 
 /** Every suffix total must match the generator's own frequency table. */
