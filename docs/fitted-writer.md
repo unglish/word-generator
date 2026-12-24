@@ -357,12 +357,21 @@ config:
   (*xenon*, *xylophone*). Without it roots started `xumpy` and `xarp` (#487).
 - English's `w-before-u` context makes `u` and `qu` for /w/ misread before
   another `u` (`scuute`, #686). A `u` still spells /w/ before other vowel
-  letters, as in *quick* and *suave*.
+  letters, as in *quick* and *suave*. The `y-before-u` context does the same for
+  `u` as /j/ (`scabuu`). Only two fitted roots write `uu`, *vacuum* and
+  *continuum*.
 - A letter context can also list `hardBeforeSounds`: sounds its `forms`
   misread before however they are spelled, unless that sound and one more end
   the root. English's `k-before-y-sound` context stops `qu` and `que` spelling
   the /k/ of /kju/ inside a root, which gave `quudowns` and `queuke`. Of the
   fitted roots only *queue* writes it so, and a root can still end that way.
+- `hardAfterConsonantBefore` lists sounds the `forms` misread before only where
+  a consonant sound comes before them. English's `y-after-consonant` context
+  stops `y` spelling the /j/ of /ju/, /jʊ/ and /jɚ/ there, which gave `scabyou`
+  and `pyourst`: the writer had carried *you* and *your* over from the start of
+  a root. After a consonant, none of the 430 fitted roots with /ju/ or /jʊ/
+  writes a `y`, and 2 of the 47 with /jɚ/ do (*lanyard*, *vineyard*). Before
+  other vowels a `y` can stay, as in *canyon* and *backyard*.
 - `hardBeforeLast` lists letters the `forms` misread before only where that
   letter alone ends the root. English's `yoo-before-last` context gives a `u`
   for /ju/ its silent e there: *cute*, and `cupe` rather than `cup`. Of the 71

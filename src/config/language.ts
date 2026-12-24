@@ -290,6 +290,8 @@ export interface LetterContextRespelling {
   hardBeforeSounds?: string[];
   /** Letters the forms misread before only where that letter alone ends the root: *cute*, not *cut*. */
   hardBeforeLast?: string[];
+  /** Sounds the forms misread before, however those are spelled, only where a consonant sound comes before the forms: *accurate*, not *ackyourate*. */
+  hardAfterConsonantBefore?: string[];
   atRootEnd?: boolean;
 }
 
@@ -1055,7 +1057,11 @@ export function validateConfig(config: LanguageConfig): void {
     if (rule.atRootEnd !== undefined && typeof rule.atRootEnd !== "boolean") throw new Error(`${label}.atRootEnd must be a boolean`);
     if (rule.hardBeforeSounds !== undefined) assertKnownSounds(rule.hardBeforeSounds, phonemeSounds, `${label}.hardBeforeSounds`);
     if (rule.hardBeforeLast !== undefined) assertSingleLetters(rule.hardBeforeLast, `${label}.hardBeforeLast`);
-    const hasOtherCondition = rule.atRootEnd === true || !!rule.hardBeforeSounds?.length || !!rule.hardBeforeLast?.length;
+    if (rule.hardAfterConsonantBefore !== undefined) {
+      assertKnownSounds(rule.hardAfterConsonantBefore, phonemeSounds, `${label}.hardAfterConsonantBefore`);
+    }
+    const hasOtherCondition = rule.atRootEnd === true
+      || [rule.hardBeforeSounds, rule.hardBeforeLast, rule.hardAfterConsonantBefore].some((list) => !!list?.length);
     assertSingleLetters(rule.hardBefore, `${label}.hardBefore`, hasOtherCondition);
   });
   const fallbacks = optionalSetting(config, "fallbackSpellings");

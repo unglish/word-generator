@@ -497,6 +497,8 @@ describe("pair trigram writer (#604 W4)", () => {
       { letters: "x", sound: "z", before: [..."abcdfghijklmnopqrstuvwxz"] },
       { letters: "qu", sound: "w", before: ["u"] },
       { letters: "u", sound: "w", before: ["u"] },
+      { letters: "u", sound: "j", before: ["u"] },
+      { letters: "y", sound: "j", before: [], afterConsonantBefore: ["u", "ʊ", "ɚ"] },
       { letters: "u", sound: "j u", before: [], beforeLast: [..."bcdfghjklmnpqstvwxz"] },
     ]);
   });
@@ -676,6 +678,30 @@ describe("pair trigram writer (#604 W4)", () => {
     expect(spellings("k", "j", "u", "t").filter((form) => form.includes("qu"))).toEqual([]);
     expect(spellings("k", "j", "u").filter((form) => form.includes("quu"))).toEqual([]);
     expect(spellings("l", "ɪ", "k", "ɚ").some((form) => form.includes("qu"))).toBe(true);
+  });
+
+  it("spells /j/ with y before \"oo\" and \"ur\" at the root's start and after a vowel, not after a consonant", () => {
+    const syl = (onset: string[], nucleus: string, coda: string[] = []): Syllable =>
+      ({ onset: onset.map(phoneme), nucleus: [phoneme(nucleus)], coda: coda.map(phoneme), stress: "ˈ" });
+    /** The letters 1,000 seeds write for the root's /j/. */
+    const y = (...syllables: Syllable[]) => {
+      const at = syllables.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda]).findIndex(({ sound }) => sound === "j");
+      return [...shares(writer, syllables, 1_000).keys()].map((key) => key.split("|")[at]);
+    };
+    for (const vowel of ["u", "ɚ"]) {
+      expect(y(syl(["j"], vowel, ["θ"])), vowel).toContain("y");
+      expect(y(syl(["b"], "eɪ"), syl(["j"], vowel)), vowel).toContain("y");
+      expect(y(syl(["k", "j"], vowel, ["s"])), vowel).not.toContain("y");
+      expect(y(syl(["b"], "æ", ["n"]), syl(["j"], vowel)), vowel).not.toContain("y");
+    }
+    // canyon and backyard keep theirs.
+    expect(y(syl(["k"], "æ", ["n"]), syl(["j"], "ə", ["n"]))).toContain("y");
+    expect(y(syl(["b"], "æ", ["k"]), syl(["j"], "ɑ", ["r", "d"]))).toContain("y");
+  });
+
+  it("writes no uu for the start of /ju/", () => {
+    const spellings = [...shares(writer, root("s", "k", "j", "u", "t"), 2_000).keys()].map((key) => key.split("|").join(""));
+    expect(spellings.filter((form) => form.includes("uu"))).toEqual([]);
   });
 
   it("adds a silent e after /ju/ and a last consonant, as in tube, but not before r", () => {

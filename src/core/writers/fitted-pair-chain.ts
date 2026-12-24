@@ -19,6 +19,7 @@
  * contiguous loop. Only the ~4.9 distinct preceding letters per position and
  * active `twoPair` overrides are tracked in the backward DP.
  */
+import type { SpellingPhone } from "../base-spelling.js";
 import { startFittedSpelling, type FittedDraw } from "./fitted-spelling.js";
 import type { JoinOdds, JoinSite } from "./fitted-pair-joins.js";
 import { ROOT_EDGE, rootEndLookups, rootEndSound, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
@@ -57,11 +58,17 @@ export interface MisreadPair {
   readonly beforeSounds?: readonly string[];
   /** Also forbid this pair where the next pair is one of these spellings and ends the root. */
   readonly beforeLast?: readonly string[];
+  /** Also forbid this pair before these sounds where a consonant sound comes before it. */
+  readonly afterConsonantBefore?: readonly string[];
   /** Also forbid this pair at the end of the root (under end-keyed or plain lookups). */
   readonly atEnd?: boolean;
 }
 
 const NO_DRAW: FittedDraw = { weights: [], roll: 0 };
+
+/** Whether a consonant sound comes before the sound at `at` in the root. */
+const followsConsonant = (phones: readonly SpellingPhone[], at: number): boolean =>
+  at > 0 && phones[at - 1].segment !== "nucleus";
 
 /** Use the same spelling roll, reserving a share for the licensed word.
  * Other single letters are fragments learned from longer words. */
@@ -585,14 +592,16 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
   const hasMisread = new Uint8Array(stride);
   /** The sounds, by plain sound ID, that each pair misreads before. */
   const misreadBeforeSounds = new Array<ReadonlySet<number> | undefined>(stride).fill(undefined);
-  for (const { letters: group, sound, before, beforeSounds, beforeLast = [], atEnd } of misread) {
+  /** The sounds, by plain sound ID, that each pair misreads before when it follows a consonant. */
+  const misreadAfterConsonant = new Array<ReadonlySet<number> | undefined>(stride).fill(undefined);
+  const soundIds = (sounds: readonly string[]) => new Set(sounds.flatMap((next) => plainSoundToId.get(next) ?? []));
+  for (const { letters: group, sound, before, beforeSounds, beforeLast = [], afterConsonantBefore, atEnd } of misread) {
     const oldIdx = table.pairs.indexOf(`${group} ${sound}`);
     if (oldIdx > ROOT_EDGE) {
       const idx = oldToNew[oldIdx];
       hasMisread[idx] = 1;
-      if (beforeSounds) {
-        misreadBeforeSounds[idx] = new Set(beforeSounds.flatMap((next) => plainSoundToId.get(next) ?? []));
-      }
+      if (beforeSounds) misreadBeforeSounds[idx] = soundIds(beforeSounds);
+      if (afterConsonantBefore) misreadAfterConsonant[idx] = soundIds(afterConsonantBefore);
       for (const [next, num] of spellingNumbers) {
         if (before.some((start) => next.startsWith(start)) || beforeLast.some((last) => next === `${last}$`)) misreadMatrix[idx * numSpellings + num] = 1;
       }
@@ -820,7 +829,8 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
     throw new Error(`Writer "${id}" has no spelling for /${sound}/.`);
   };
 
-  const computeFinish = (sc: WriterScratch, n: number, enforceEnd: boolean): void => {
+  const computeFinish = (sc: WriterScratch, phones: readonly SpellingPhone[], enforceEnd: boolean): void => {
+    const n = phones.length;
     const {
       slotStart, slotPair, slotFrom, posLetters, posLetterCount, finishByLetter,
       slotL5Start, slotL5End, slotL5Id, slotL5Finish, ahead, g1Arr, g2Arr, phoneIds,
@@ -885,7 +895,8 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
 
       for (let s = slotStart[i]; s < slotStart[i + 1]; s++) {
         const p = slotPair[s];
-        if (n - i > 2 && misreadBeforeSounds[p]?.has(phoneIds[i])) {
+        if ((n - i > 2 && misreadBeforeSounds[p]?.has(phoneIds[i]))
+          || (misreadAfterConsonant[p]?.has(phoneIds[i]) && followsConsonant(phones, i - pairLen[p]))) {
           forbid(s);
           continue;
         }
@@ -1145,9 +1156,9 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
           else hasAllowedEnd = true;
         }
         const enforceEnd = hasBlockedEnd && hasAllowedEnd;
-        computeFinish(sc, n, enforceEnd);
+        computeFinish(sc, phones, enforceEnd);
         if (enforceEnd && !(sc.finishByLetter[0] > 0)) {
-          computeFinish(sc, n, false);
+          computeFinish(sc, phones, false);
         }
         if (n > 0 && !(sc.finishByLetter[0] > 0)) {
           const ipa = phones.map((phone) => phone.soundAtSpelling).join(" ");

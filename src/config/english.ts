@@ -405,6 +405,9 @@ export const englishConfig: LanguageConfig = {
       { name: "x-as-z", phoneme: "z", forms: ["x"], hardBefore: xReadsKsBefore },
       // A u reads as "w" before another vowel letter (quick, suave), but uu reads as one vowel (vacuum).
       { name: "w-before-u", phoneme: "w", forms: ["qu", "u"], hardBefore: ["u"] },
+      { name: "y-before-u", phoneme: "j", forms: ["u"], hardBefore: ["u"] },
+      // A y opens you, your and year. After a consonant English writes u or i: cute, accurate, junior.
+      { name: "y-after-consonant", phoneme: "j", forms: ["y"], hardBefore: [], hardAfterConsonantBefore: ["u", "ʊ", "ɚ"] },
       // "KYOO" is cu in cute and accurate. Only a final queue writes it with qu.
       { name: "k-before-y-sound", phoneme: "k", forms: ["que", "qu"], hardBefore: [], hardBeforeSounds: ["j"] },
       { name: "k-before-u", phoneme: "k", forms: ["qu"], hardBefore: ["u"] },
