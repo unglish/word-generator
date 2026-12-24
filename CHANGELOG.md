@@ -184,6 +184,9 @@
 - English keeps the `y` of a stressed "eye" before *-ness*, *-ly* and *-less*, as
   in *shyness* (*tryness*, not *triness*). About 1 word in 9,500 changes
   spelling, and no pronunciation changes.
+- English doubles a final consonant before *-ery* as it does before *-er*, as in
+  *robbery* (*pinseddery*, not *pinsedery*). About 1 word in 200,000 changes
+  spelling, and no pronunciation changes.
 - English spells the "KYOO" sound with `qu` only where it ends a root, as in
   *queue* (*cudowns*, not *quudowns*). About 1 word in 3,300 changes spelling,
   and no pronunciation changes. A custom config can set the same kind of rule

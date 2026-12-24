@@ -20,6 +20,8 @@ const REAL_WORDS: Record<string, Row[]> = {
     ["star", "ˈstɑr", "ing", "starring"],
     ["regret", "rɪ.ˈgrɛt", "able", "regrettable"],
     ["big", "ˈbɪg", "est", "biggest"],
+    ["rob", "ˈrɑb", "ery", "robbery"],
+    ["shrub", "ˈʃrʌb", "ery", "shrubbery"],
     ["gas", "ˈgæs", "ed", "gassed"],
   ],
   "and stays single otherwise": [
@@ -40,6 +42,8 @@ const REAL_WORDS: Record<string, Row[]> = {
     ["cure", "ˈkjɚ", "ing", "curing"],
     ["intrigue", "ɪn.ˈtri:g", "ing", "intriguing"],
     ["type", "ˈtaɪp", "ist", "typist"],
+    ["bake", "ˈbeɪk", "ery", "bakery"],
+    ["machine", "mə.ˈʃi:n", "ery", "machinery"],
     ["adventure", "əd.ˈvɛn.tʃɚ", "ous", "adventurous"],
     ["hope", "ˈhəʊp", "ful", "hopeful"],
     ["move", "ˈmuv", "ment", "movement"],
