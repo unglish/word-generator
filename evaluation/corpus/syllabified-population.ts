@@ -15,6 +15,11 @@ export const X5_POPULATION = {
   surfaceObservations: 42_670, distinctStems: 20_851,
 } as const;
 
+/** The inputs behind the audited roots, which every table fitted from them records. */
+export const AUDITED_ROOT_PINS = {
+  cmu: X5_POPULATION.cmu, phaseOne: X5_POPULATION.phaseOne, codaAudit: X5_POPULATION.codaAudit,
+} as const;
+
 interface RootSource {
   line: number;
   label: string;
