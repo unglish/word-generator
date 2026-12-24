@@ -47,7 +47,7 @@ export interface RootSection extends RootRulesConfig {
     final?: GenerationWeights["codaLength"]["rootFinal"];
   };
   vowelPairs?: RootVowelPairs;
-  /** Whether /j/ and /w/ may start a syllable straight after a vowel. */
+  /** Whether a glide may start a syllable straight after a vowel. */
   glideAfterOpenSyllable: boolean;
   hiatusBridges: readonly (readonly [string, number])[];
   boundaryDrops: BoundaryDropPolicy;

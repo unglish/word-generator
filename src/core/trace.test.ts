@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../index.js";
-import { ENGLISH_VOWEL_SOUND_SET } from "./vowel-sounds.js";
 import { TraceCollector, traceStage, type StructuralTrace } from "./trace.js";
 import type { Phoneme, Syllable, Word } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
@@ -347,7 +346,7 @@ describe("trace pipeline", () => {
           ...syl.coda,
         ]);
         for (let i = 0; i < seq.length - 1; i++) {
-          if (!ENGLISH_VOWEL_SOUND_SET.has(seq[i])) continue;
+          if (!englishConfig.phonemeMaps.nucleus.has(seq[i])) continue;
           if (seq[i + 1] === "w" || seq[i + 1] === "j") {
             transitions++;
           }

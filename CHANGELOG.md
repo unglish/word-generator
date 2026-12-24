@@ -97,6 +97,10 @@
   default `generateWord`. Build a new generator to use the edited settings.
 - Vowel reduction takes its reduced vowels from the config's own phonemes. It
   used the built-in English ones before. English output is unchanged.
+- Two root rules go by a sound's features instead of a list of English sounds.
+  `postVowelGlideMultiplier: 0` stops every glide in the inventory from
+  following a vowel, and the `homorganicNasalStop` repair covers every nasal
+  and stop. English output is unchanged.
 - English `-al` and `-ous` stress the last root syllable only when it has a long
   vowel, ends in two consonants or already carries the root's main stress.
   Otherwise stress falls one syllable earlier (*speateral* SPEE-ter-uhl). Roots
