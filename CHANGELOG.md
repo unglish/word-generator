@@ -23,10 +23,15 @@
   has been retired. `validateConfig` rejects `syllableStructure.letterLengthTargets`
   and `syllableStructure.letterLengthRelaxedAfter`. Bare root lengths are closer
   to the dictionary's at one to three syllables, and generation is faster.
-- A config names the sound tables its root engine draws from in `fittedRoots`.
-  Configs spread from `englishConfig` have them already. A config built from
-  scratch must set the field: `joint-rime-onset` used the English tables
-  without saying so.
+- A config names the sound tables its root engine draws from in `fittedRoots`,
+  and the spelling tables its writer draws from in `fittedSpellings`. Configs
+  spread from `englishConfig` have them already. A config built from scratch
+  must set both fields: `joint-rime-onset` and `fitted-pair-trigram` used the
+  English tables without saying so.
+- The limits on starting a root with `gn`, `kh`, `pf` or `ph`, or with an `x`
+  for "z", are now config settings: `writtenFormConstraints.initialSpellings`
+  and `writtenFormConstraints.wordStartOnly`. A config that sets its own
+  `writtenFormConstraints` must copy them to keep them.
 - Omitting `rootEngine` selects `joint-rime-onset`. Omitting `writer` selects
   `fitted-pair-trigram`. These are the only built-in choices. The package
   no longer includes `legacy-weighted`, `sound-first` or its tables, `legacy`,

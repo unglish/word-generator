@@ -112,8 +112,8 @@ design. Doubling "l" in *travelling*, *traveller* and *marvellous*, but not
 to mean editing six suffixes. The tables aren't exported yet; that can wait until
 a variety needs them.
 
-**Other languages are out of scope.** The sound-pattern and spelling tables are
-bundled English files that a config can't replace, so morphology is not what
+**Other languages are out of scope.** Each needs its own sound-pattern and
+spelling tables (`fittedRoots` and `fittedSpellings`), so morphology is not what
 stands in the way. A short trial of Turkish endings on the current joining code
 got vowel matching and stacking right. It lacked a shared "p" to "b" rule
 (*kitabım*) and left old stresses behind.

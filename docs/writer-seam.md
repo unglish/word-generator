@@ -84,7 +84,8 @@ record the chosen forms and their weights when evaluating a new writer.
 ## A table-driven writer
 
 The [pair trigram](fitted-writer.md#the-pair-trigram-writer) learns doubling
-and common spellings from dictionary alignments. It puts a two-sound group
+and common spellings from dictionary alignments, which the config supplies in
+`fittedSpellings`. It puts a two-sound group
 such as `x` for /ks/ on the first phone and gives the second phone an empty
 unit. A custom sound missing from the table needs an entry in `fallbackSpellings`.
 

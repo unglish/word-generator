@@ -599,6 +599,9 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
   /** The only sounds, by plain sound ID, that each pair reads right before. */
   const readsOnlyBefore = new Array<ReadonlySet<number> | undefined>(stride).fill(undefined);
   const soundIds = (sounds: readonly string[]) => new Set(sounds.flatMap((next) => plainSoundToId.get(next) ?? []));
+  /** The pairs that spell a sound with these letters, at the end of a root and elsewhere. */
+  const pairsSpelling = (sound: string, group: string) => rootEndLookups(sound, true)
+    .map((key) => table.pairs.indexOf(`${group} ${key}`)).filter((oldP) => oldP > ROOT_EDGE).map((oldP) => oldToNew[oldP]);
   for (const { letters: group, sound, before, beforeSounds, beforeLast = [], afterConsonantBefore, exceptBeforeSounds, atEnd } of misread) {
     const oldIdx = table.pairs.indexOf(`${group} ${sound}`);
     if (oldIdx > ROOT_EDGE) {
@@ -611,16 +614,10 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
         if (before.some((start) => next.startsWith(start)) || beforeLast.some((last) => next === `${last}$`)) misreadMatrix[idx * numSpellings + num] = 1;
       }
     }
-    if (atEnd) {
-      for (const key of new Set([sound, ...rootEndLookups(sound, true), ...rootEndLookups(sound, false)])) {
-        const oldEnd = table.pairs.indexOf(`${group} ${key}`);
-        if (oldEnd > ROOT_EDGE) misreadAtEnd[oldToNew[oldEnd]] = 1;
-      }
-    }
+    if (atEnd) for (const pair of pairsSpelling(sound, group)) misreadAtEnd[pair] = 1;
   }
 
-  const startsWordOnly = new Set(wordStartOnly.map(({ letters: group, sound }) => table.pairs.indexOf(`${group} ${sound}`))
-    .filter((oldP) => oldP > ROOT_EDGE).map((oldP) => oldToNew[oldP]));
+  const startsWordOnly = new Set(wordStartOnly.flatMap(({ letters: group, sound }) => pairsSpelling(sound, group)));
 
   const rawLettersOf = (oldP: number) => rawLetters[oldP];
   const derived = deriveLetterLevels(table, trigrams, rawLettersOf);
@@ -832,6 +829,10 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
 
   const missingSound = (sound: string): never => {
     throw new Error(`Writer "${id}" has no spelling for /${sound}/.`);
+  };
+  const noValidSpelling = (phones: readonly SpellingPhone[], rules: string): never => {
+    const ipa = phones.map((phone) => phone.soundAtSpelling).join(" ");
+    throw new Error(`Writer "${id}" has no valid spelling for /${ipa}/ under its ${rules} rules.`);
   };
 
   const computeFinish = (sc: WriterScratch, phones: readonly SpellingPhone[], enforceEnd: boolean): void => {
@@ -1166,10 +1167,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
         if (enforceEnd && !(sc.finishByLetter[0] > 0)) {
           computeFinish(sc, phones, false);
         }
-        if (n > 0 && !(sc.finishByLetter[0] > 0)) {
-          const ipa = phones.map((phone) => phone.soundAtSpelling).join(" ");
-          throw new Error(`Writer "${id}" has no valid spelling for /${ipa}/ under its misread rules.`);
-        }
+        if (n > 0 && !(sc.finishByLetter[0] > 0)) noValidSpelling(phones, "misread");
 
         const { finishByLetter, slotL5Id, slotL5Finish, weights, rolls, pairsOut } = sc;
         let rollCount = 0;
@@ -1234,6 +1232,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
               total += w;
               if (isJoin) joined += w;
             }
+            if (!(total > 0)) noValidSpelling(phones, "word-start");
             if (i === 0 && initial && (limitInitial || initial.hasLengthCap(phones[0].soundAtSpelling))) {
               const origSingles0 = sc.origSingles0;
               origSingles0.length = len1;

@@ -6,19 +6,19 @@
  */
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../../index.js";
-import type { LanguageConfig } from "../../config/language.js";
+import type { LanguageConfig, WrittenFormConstraints } from "../../config/language.js";
 import type { Phoneme, Syllable, Word } from "../../types.js";
 import { findExample, searchSeeds } from "../../test-support/find-example.js";
 import { createSeededRng } from "../../utils/random.js";
 import { TraceCollector } from "../trace.js";
 import "./builtin.js";
-import { FITTED_PAIR_BIGRAM_TABLE_VERSION, loadFittedPairBigramTable } from "./fitted-pair-bigram-data.js";
+import { FITTED_PAIR_BIGRAM_TABLE_VERSION } from "./fitted-pair-bigram-data.js";
 import { initialSpellingPolicy } from "./initial-spelling.js";
 import type { MisreadPair } from "./fitted-pair-chain.js";
 import type { JoinOdds } from "./fitted-pair-joins.js";
 import { DEFAULT_WRITER_ID, FITTED_PAIR_TRIGRAM_WRITER_ID } from "../../config/builtin-ids.js";
 import { createFittedPairTrigramWriter } from "./fitted-pair-trigram.js";
-import { FITTED_PAIR_TRIGRAM_TABLE_VERSION, loadFittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
+import { FITTED_PAIR_TRIGRAM_TABLE_VERSION } from "./fitted-pair-trigram-data.js";
 import { configSections } from "../config-sections.js";
 import { fittedPairTrigramConfig } from "./spelling-adapter.js";
 import { createWriter, writeRoot, type Writer } from "./registry.js";
@@ -67,7 +67,7 @@ const syllable = (sounds: string[], stress: Syllable["stress"]): Syllable =>
 /** Single-sound spellings for `target` present in the fitted bigram table, longest first. */
 function fittedFormsForSound(target: string, exclude?: string): string[] {
   const forms = new Set<string>();
-  for (const entry of loadFittedPairBigramTable().pairs.slice(1)) {
+  for (const entry of englishConfig.fittedSpellings.bigrams.pairs.slice(1)) {
     const parts = entry.split(" ");
     if (parts.length !== 2) continue;
     const [letters, sound] = parts;
@@ -86,7 +86,7 @@ function toyWriter(
   joins?: JoinOdds,
   misread: readonly MisreadPair[] = [],
 ): Writer {
-  const source = loadFittedPairBigramTable().source;
+  const { source } = englishConfig.fittedSpellings.bigrams;
   const pairs = ["", ...new Set(roots.flat())];
   const number = (key: string) => pairs.indexOf(key);
   const bigram = pairs.map(() => new Map<number, number>());
@@ -223,7 +223,7 @@ describe("pair trigram writer (#604 W4)", () => {
     ["kh", "k", 2, 2 / 1719],
     ["gn", "n", 2, 3 / 444],
   ] as const)("holds %s for a starting %s to its share of roots at %i syllables", (letters, sound, syllableCount, most) => {
-    const alone = new Set(loadFittedPairBigramTable().pairs.filter(pair => pair.endsWith(` ${sound}`)).map(pair => pair.split(" ")[0]));
+    const alone = new Set(englishConfig.fittedSpellings.bigrams.pairs.filter(pair => pair.endsWith(` ${sound}`)).map(pair => pair.split(" ")[0]));
     let checked = 0;
     for (let seed = 0; seed < 1_500; seed++) {
       const first = generator.generateWord({ seed, syllableCount, morphology: false, trace: true }).trace!.graphemeSelections[0];
@@ -238,9 +238,9 @@ describe("pair trigram writer (#604 W4)", () => {
   });
 
   it("gives none of a capped kh's share to ch (#619)", () => {
-    const table = loadFittedPairBigramTable();
+    const { bigrams: table, trigrams } = englishConfig.fittedSpellings;
     const singles = ["kh k", "ch k", "c k", "k k"].map(pair => table.pairs.indexOf(pair));
-    const policy = initialSpellingPolicy(table, loadFittedPairTrigramTable(table), [
+    const policy = initialSpellingPolicy(table, trigrams, [
       { letters: "kh", sound: "k", avoid: ["ch"], mostShare: { oneSyllable: 0.1 } },
     ]);
     const weights = Float64Array.of(4, 1, 3, 2);
@@ -277,7 +277,7 @@ describe("pair trigram writer (#604 W4)", () => {
 
   it("draws whole spellings at the model's probabilities, two pairs back", () => {
     // Five roots: c s t, c s, k s, x t, x t for /k s t/, /k s/, /k s/, /k s t/, /k s t/.
-    const source = loadFittedPairBigramTable().source;
+    const { source } = englishConfig.fittedSpellings.bigrams;
     const table = {
       version: FITTED_PAIR_BIGRAM_TABLE_VERSION, source,
       pairs: ["", "s s", "t t", "c k", "x k s", "k k"],
@@ -339,7 +339,7 @@ describe("pair trigram writer (#604 W4)", () => {
   });
   it("gives no chance to a pair the next letter would misread, and leaves every other draw as it was (#604 W5)", () => {
     // Four roots: c a, c a, c e, k e for /k æ/, /k æ/, /k ɛ/, /k ɛ/.
-    const source = loadFittedPairBigramTable().source;
+    const { source } = englishConfig.fittedSpellings.bigrams;
     const table = {
       version: FITTED_PAIR_BIGRAM_TABLE_VERSION, source,
       pairs: ["", "c k", "k k", "a æ", "e ɛ"],
@@ -509,7 +509,7 @@ describe("pair trigram writer (#604 W4)", () => {
   });
 
   it("bars only letter runs that no fitted root writes (#685, #674, #517)", () => {
-    const table = loadFittedPairBigramTable();
+    const table = englishConfig.fittedSpellings.bigrams;
     const runs = fittedPairTrigramConfig(configSections(englishConfig).spelling).misread.filter(isUnseenRun);
     for (const { letters, sound, before } of runs) {
       const followers = table.follows[table.pairs.indexOf(`${letters} ${sound}`)]
@@ -747,6 +747,20 @@ describe("pair trigram writer (#604 W4)", () => {
     // xenon and xerox start this way, but overxerox would read as "oh-ver-KSEER-oks".
     expect(starting(starts(["z", "ɛ", "n"], false))).toEqual(["xe"]);
     expect(starting(starts(["z", "ɛ", "n"], true))).toEqual([]);
+  });
+
+  it("keeps a word-start spelling from a root of one sound after a prefix, and throws when no other is left", () => {
+    const spellings = (wordStartOnly: WrittenFormConstraints["wordStartOnly"], prefixed: boolean, ...sounds: string[]) => {
+      const constraints = { ...englishConfig.writtenFormConstraints, wordStartOnly };
+      const spell = createWriter(configSections({ ...englishConfig, writtenFormConstraints: constraints }).spelling);
+      return Array.from({ length: 200 }, (_, seed) =>
+        writeRoot(spell, { syllables: root(...sounds), rand: createSeededRng(seed), affixed: prefixed, prefixed }).written.clean);
+    };
+    const ay = [{ letters: "ay", sound: "eɪ" }];
+    expect(spellings(ay, false, "eɪ")).toContain("ay");
+    expect(spellings(ay, true, "eɪ")).not.toContain("ay");
+    const everyZ = fittedFormsForSound("z").map((letters) => ({ letters, sound: "z" }));
+    expect(() => spellings(everyZ, true, "z", "ɛ", "n")).toThrow("no valid spelling for /z ɛ n/ under its word-start rules");
   });
 
   it("writes no ch for /k/ before e, i, y or at the root end, while keeping it in allowed contexts (#536)", () => {
