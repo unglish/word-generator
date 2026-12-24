@@ -262,9 +262,8 @@ pitch-accent engines need anyway.
   they read.
 - **An engine's repair duty.** An engine calls each repair in
   the engine config's `repairs` (formerly `VarietyRules.repairs`), or shows with a test that it never produces what that
-  repair fixes. Some helpers hard-code English sounds (`junction.ts:28,118-120`,
-  `repair.ts:244,264`). Those repairs belong to English's list, not to every
-  engine's. G1 moves those sounds into config.
+  repair fixes. The sounds a repair acts on come from config, because the
+  repairs belong to English's list, not to every engine's.
 - **X2's comparison runs as engine variants.** The three arms (template applied
   late, early primary only, early primary plus secondary) become engine variants
   in E3, not pipeline switches. Engine-specific stress code lives in engine

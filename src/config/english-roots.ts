@@ -311,6 +311,11 @@ export const englishMedialCodaDrops: LanguageConfig["medialCodaDrops"] = [{
   ],
 }];
 
+// No dictionary root has an /h/ right after one of these vowels.
+export const englishMedialOnsetDrops: LanguageConfig["medialOnsetDrops"] = [
+  { onset: "h", afterOpen: ["ʌ", "ʊ"] },
+];
+
 export const englishSonorityConstraints: SonorityConstraints = {
   exempt: ["s"],
 };

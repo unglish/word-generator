@@ -39,4 +39,15 @@ describe("root hiatus bridge", () => {
     expect(bridges).toBeGreaterThan(0);
     expect(lost).toEqual([]);
   });
+
+  it("adds no bridge the config drops there", () => {
+    const vowels = englishConfig.phonemes.filter(({ nucleus }) => nucleus !== undefined).map(({ sound }) => sound);
+    const bridges = (config: LanguageConfig) => {
+      const generator = createGenerator(config);
+      return Array.from({ length: 400 }, (_, seed) => generator.generateWord({ ...options, seed, trace: true }))
+        .flatMap((word) => structural(word, "vowelHiatusFallback")).length;
+    };
+    expect(bridges(withOpenBoundaries())).toBeGreaterThan(0);
+    expect(bridges(withOpenBoundaries({ medialOnsetDrops: [{ onset: "h", afterOpen: vowels }] }))).toBe(0);
+  });
 });

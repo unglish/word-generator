@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  createGenerator, englishConfig, type RootRepairId, type WordTrace,
+  createGenerator, englishConfig, type LanguageConfig, type RootRepairId, type WordTrace,
 } from "../index.js";
 import { findExample } from "../test-support/find-example.js";
 
@@ -67,7 +67,31 @@ describe("configured repairs in the selected root", () => {
   });
 });
 
+describe("onsets dropped after an open syllable", () => {
+  /** Vowels of open syllables that a lone /h/ follows inside a root. */
+  const vowelsBeforeH = (config: LanguageConfig) => new Set(createGenerator(config)
+    .generateWords(6_000, { seed: 1, morphology: false, syllableCount: 2 }).map(({ lexical }) => lexical!.root)
+    .filter(([first, second]) => !first.coda.length && second.onset.map(({ sound }) => sound).join() === "h")
+    .map(([first]) => first.nucleus[0].sound));
+
+  it("drops the onsets the config names after the vowels it names", () => {
+    const english = vowelsBeforeH(englishConfig);
+    expect(english).toContain("i:");
+    expect(english).not.toContain("ʌ");
+    const other = vowelsBeforeH({ ...englishConfig, medialOnsetDrops: [{ onset: "h", afterOpen: ["i:"] }] });
+    expect(other).not.toContain("i:");
+    expect(other).toContain("ʌ");
+  });
+});
+
 describe("root repair configuration errors", () => {
+  it("rejects a dropped onset or a vowel the inventory lacks", () => {
+    const withDrop = (onset: string, afterOpen: string[]) => () =>
+      createGenerator({ ...englishConfig, medialOnsetDrops: [{ onset, afterOpen }] });
+    expect(withDrop("?", ["ʌ"])).toThrow("medialOnsetDrops[0].onset contains unknown phoneme");
+    expect(withDrop("h", ["?"])).toThrow("medialOnsetDrops[0].afterOpen contains unknown phoneme");
+  });
+
   it("names the invalid entry before generating any words", () => {
     const rootRepairs = ["repairFinalCoda", "repairDoesNotExist"] as unknown as RootRepairId[];
     expect(() => createGenerator({ ...englishConfig, rootRepairs })).toThrow(
