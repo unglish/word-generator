@@ -35,6 +35,20 @@ const REAL_WORDS: Record<string, Row[]> = {
     ["ship", "ˈʃɪp", "ment", "shipment"],
     ["vandal", "ˈvæn.dəl", "ism", "vandalism"],
   ],
+  "it also doubles before -al": [
+    ["rebut", "rɪ.ˈbʌt", "al", "rebuttal"],
+    ["acquit", "ə.ˈkwɪt", "al", "acquittal"],
+    ["glot", "ˈglɑt", "al", "glottal"],
+    ["mam", "ˈmæm", "al", "mammal"],
+    ["colos", "kə.ˈlɑs", "al", "colossal"],
+  ],
+  "but not after e before d or t, or where -al moves the stress away": [
+    ["med", "ˈmɛd", "al", "medal"],
+    ["pet", "ˈpɛt", "al", "petal"],
+    ["glob", "ˈgləʊb", "al", "global"],
+    ["chor", "ˈkɔr", "al", "choral"],
+    ["hexagon", "ˈhɛk.sə.ˌgɑn", "al", "hexagonal", "hɛk.ˈsə.gɑn"],
+  ],
   "a silent e drops before a vowel, and stops the doubling": [
     ["hope", "ˈhəʊp", "ing", "hoping"],
     ["come", "ˈkʌm", "ing", "coming"],

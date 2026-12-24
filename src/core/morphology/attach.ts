@@ -647,9 +647,15 @@ export function attachRootWritten(prepared: PreparedMorphology, rootWritten: str
   return { written, prefixOverride, suffixOverride, fired };
 }
 
+/** The root's syllables with the stress they carry in the whole word, which a suffix may have moved. */
+function withWordStress(root: readonly Syllable[], word: readonly Syllable[], rootStart: number): Syllable[] {
+  return root.map((syllable, i) => ({ ...syllable, stress: word[rootStart + i]?.stress }));
+}
+
 export function writeMorphology(context: WordGenerationContext, prepared: PreparedMorphology, root: readonly Syllable[]): MorphologyResult {
   const { prefix, suffix } = prepared;
-  const { written: rootWritten, prefixOverride, suffixOverride, fired } = attachRootWritten(prepared, context.word.written.clean, root);
+  const { written: rootWritten, prefixOverride, suffixOverride, fired } = attachRootWritten(
+    prepared, context.word.written.clean, withWordStress(root, context.word.syllables, prepared.rootSyllableStart));
   const prefixWritten = prefixOverride ?? prepared.prefixWritten;
   const suffixWritten = suffixOverride ?? prepared.suffixWritten;
   const resolvedPrefix = withAffixWritten(prefix, prefixOverride);
