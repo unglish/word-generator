@@ -91,6 +91,10 @@ export interface ClusterLimits {
 }
 
 export interface SonorityConstraints {
+  /**
+   * Sounds that may break the sonority order: at a syllable join, as in *mon.ster*,
+   * and before a voiceless stop when `clusterLimits` lists no onsets.
+   */
   exempt?: string[];
 }
 
@@ -1127,6 +1131,7 @@ export function validateConfig(config: LanguageConfig): void {
     validateBridgeOnsets(config.morphology.boundaryPolicy.fallbackBridgeOnsets, "morphology.boundaryPolicy.fallbackBridgeOnsets");
   }
   if (config.morphology) validateMorphology(config.morphology, phonemeSounds);
+  assertKnownSounds(config.sonorityConstraints?.exempt ?? [], phonemeSounds, "sonorityConstraints.exempt");
   for (const [coda, onset] of config.clusterConstraint?.banned ?? []) {
     assertKnownSounds([coda], positionSounds.coda, "clusterConstraint.banned");
     assertKnownSounds([onset], positionSounds.onset, "clusterConstraint.banned");

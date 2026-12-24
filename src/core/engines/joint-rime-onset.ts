@@ -74,7 +74,7 @@ function prepareMedialOnsets(
   acceptMedialOnset: (phones: readonly Phoneme[]) => boolean,
 ) {
   if (!medialOnsetAlternations?.length) return;
-  const junction = { sonorityHierarchy: rules.tables.sonorityHierarchy, medialOnsetAlternations };
+  const junction = { ...rules.tables, medialOnsetAlternations };
   const alternations = medialOnsetAlternations.flatMap(rule => {
     const target = rules.tables.positionPhonemes.onset.find(p => p.sound === rule.target);
     if (!target || !acceptMedialOnset([target])) return [];

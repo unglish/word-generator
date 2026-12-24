@@ -185,6 +185,11 @@ every sound. Each fallback must be a non-empty string. English uses `e` for
 /ɜ/. To keep a custom spelling such as `ir`, set
 `fallbackSpellings: { ...englishConfig.fallbackSpellings, "ɜ": "ir" }`.
 
+If your config sets its own `sonorityConstraints`, give it `exempt: ["s"]` to
+keep the same words. The list names the sounds that may break the sonority
+order, as /s/ does in *monster*. It had no effect before, and /s/ was always
+allowed. Any other sound you had listed is now allowed too.
+
 If you remove a phoneme, also remove it from the selectors in inherited
 affix rules. Validation now checks the sounds named by each boundary transform.
 In a transform's `boundarySyllable`, an empty `stress`, `sounds`, `manner` or
