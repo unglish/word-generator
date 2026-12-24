@@ -71,6 +71,12 @@ const DOUBLE_CONSONANT: BoundaryTransform = {
   blockedBy: ["drop-silent-e"],
   boundarySyllable: STRESSED_SHORT,
 };
+/** Rebuttal and glottal, but medal and petal. Before r the letter stays single: choral. */
+const DOUBLE_BEFORE_AL: BoundaryTransform = {
+  ...DOUBLE_CONSONANT,
+  name: "double-before-al",
+  match: /([^aeiou]|qu)([aeiou])((?<!e)[dt]|[bfglmnp])$/i,
+};
 const DOUBLE_VOICELESS_S: BoundaryTransform = {
   ...DOUBLE_CONSONANT,
   name: "double-voiceless-s",
@@ -191,6 +197,7 @@ const SUFFIX_SPELLING = {
   "y-to-i-es": { rule: Y_TO_I_ES },
   "drop-e-after-consonant": { rule: DROP_SILENT_E },
   "double-consonant": { rule: DOUBLE_CONSONANT, affixes: STARTS_WITH_VOWEL },
+  "double-before-al": { rule: DOUBLE_BEFORE_AL, affixes: /^al$/ },
   "double-voiceless-s": { rule: DOUBLE_VOICELESS_S, affixes: STARTS_WITH_VOWEL },
   "voiced-s-to-zz": { rule: VOICED_S_TO_ZZ, affixes: STARTS_WITH_VOWEL },
   "hard-c-to-ck": { rule: HARD_C_TO_CK, affixes: STARTS_WITH_VOWEL },
@@ -472,7 +479,7 @@ export const englishConfig: LanguageConfig = {
       { type: "suffix", family: "native", written: "less", phonemes: ["l", "ə", "s"], syllables: [{ onset: ["l"], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1 },
       { type: "suffix", family: "latin", written: "ous", phonemes: ["ə", "s"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1, skipLightSyllable: ENGLISH_WEIGHT },
       { type: "suffix", family: "latin", written: "ive", phonemes: ["ɪ", "v"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["v"] }], syllableCount: 1 },
-      { type: "suffix", family: "latin", written: "al", phonemes: ["ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["l"] }], syllableCount: 1, skipLightSyllable: ENGLISH_WEIGHT },
+      { type: "suffix", family: "latin", written: "al", spelling: ["le-to-ul", ...FINAL_E, "y-to-i", ...HARD_C_BEFORE_SOFT, "double-before-al", "double-voiceless-s"], phonemes: ["ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["l"] }], syllableCount: 1, skipLightSyllable: ENGLISH_WEIGHT },
       {
         type: "suffix",
         family: "latin",

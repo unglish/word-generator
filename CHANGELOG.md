@@ -197,6 +197,11 @@
   *cute* (*cupe*, not *cup*, for "KYOOP"). About 1 word in 1,900 changes
   spelling, and no pronunciation changes. A custom config can set the same kind
   of rule with `writtenFormConstraints.letterContexts[].hardBeforeLast`.
+- English doubles a last consonant before *-al* after a stressed short vowel, as
+  in *rebuttal* and *glottal* (*grimmal*, not *grimal*, for "GRIM-ul"). It stays
+  single after `e` before `d` or `t`, as in *medal* and *petal*. About 1 word in
+  5,000 changes spelling, and no pronunciation changes. A suffix's spelling
+  rules now read the stress of the whole word, not of the root alone.
 - English no longer spells a "y" sound as `c` (*peffius*, not *peffcues*). The
   spellings are learned again with *accurate*, *accuracy* and *inaccuracies*
   read correctly. About 1 word in 1,200 changes spelling, and almost no
