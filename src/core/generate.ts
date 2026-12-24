@@ -15,7 +15,6 @@ import {
   type WrittenFormConstraints,
   validateConfig,
 } from "../config/language.js";
-import { englishConfig } from "../config/english.js";
 import { compileVowelReduction, realizePronunciation, type PronunciationRuntimeConfig } from "./pronounce.js";
 import { repairConsonantLetters } from "./consonant-letter-cap.js";
 import { clearBannedSecondaryStress } from "./stress-repair.js";
@@ -81,7 +80,7 @@ import {
 import "./writers/builtin.js";
 import type { BaseSpelling } from "./base-spelling.js";
 
-interface GeneratorRuntime extends PhonotacticTables {
+export interface GeneratorRuntime extends PhonotacticTables {
   rootEngine: RootEngine;
   resolvedStress: RootPhonology["stress"];
   resolvedPronunciation: PronunciationRuntimeConfig;
@@ -140,6 +139,8 @@ type AttemptContext = WordGenerationContext & StreamContext & {
 
 export interface WordGenerator {
   generateWord: (options?: WordGenerationOptions) => Word;
+  /** Every word draws from one stream, so a seed gives the same batch each time. */
+  generateWords: (count: number, options?: WordGenerationOptions) => Word[];
 }
 
 function resolveRng(options: WordGenerationOptions): RNG {
@@ -529,18 +530,23 @@ function resolveBatchCount(count: number): number {
   return count;
 }
 
-export function createGenerator(config: LanguageConfig): WordGenerator {
-  const rt = buildRuntime(config);
+/** Generate words from tables that are already built. */
+export function generatorFrom(rt: GeneratorRuntime): WordGenerator {
   return {
-    generateWord: (options: WordGenerationOptions = {}): Word =>
-      generateOneWord(rt, resolveGenerationOptions(options)),
+    generateWord: (options = {}) => generateOneWord(rt, resolveGenerationOptions(options)),
+    generateWords: (count, options = {}) => {
+      const total = resolveBatchCount(count);
+      const resolved = resolveGenerationOptions(options);
+      const results = new Array<Word>(total);
+      for (let i = 0; i < total; i++) results[i] = generateOneWord(rt, resolved);
+      return results;
+    },
   };
 }
 
-const defaultRuntime = buildRuntime(englishConfig);
-
-export const generateWord = (options: WordGenerationOptions = {}): Word =>
-  generateOneWord(defaultRuntime, resolveGenerationOptions(options));
+export function createGenerator(config: LanguageConfig): WordGenerator {
+  return generatorFrom(buildRuntime(config));
+}
 
 export interface CompactWord {
   clean: string;
@@ -571,6 +577,7 @@ export function drawBatchKeys(count: number, options: WordGenerationOptions = {}
 }
 
 function mapWordsFromKeys<T>(
+  rt: GeneratorRuntime,
   keys: Uint32Array,
   options: KeyedWordGenerationOptions,
   project: (word: Word) => T,
@@ -580,7 +587,7 @@ function mapWordsFromKeys<T>(
   const results = new Array<T>(total);
   for (let i = 0; i < total; i++) {
     results[i] = project(generateOneWordFromKey(
-      defaultRuntime,
+      rt,
       { hi: keys[i * 2], lo: keys[i * 2 + 1] },
       syllableCount,
       options,
@@ -590,17 +597,19 @@ function mapWordsFromKeys<T>(
 }
 
 export function generateWordsFromKeys(
+  rt: GeneratorRuntime,
   keys: Uint32Array,
   options: KeyedWordGenerationOptions = {},
 ): Word[] {
-  return mapWordsFromKeys(keys, options, (word) => word);
+  return mapWordsFromKeys(rt, keys, options, (word) => word);
 }
 
 export function generateCompactWordsFromKeys(
+  rt: GeneratorRuntime,
   keys: Uint32Array,
   options: KeyedWordGenerationOptions = {},
 ): CompactWord[] {
-  return mapWordsFromKeys(keys, options, (word) => ({
+  return mapWordsFromKeys(rt, keys, options, (word) => ({
     clean: word.written.clean,
     hyphenated: word.written.hyphenated,
     pronunciation: word.pronunciation,
@@ -608,18 +617,9 @@ export function generateCompactWordsFromKeys(
 }
 
 export function generateWordStringsFromKeys(
+  rt: GeneratorRuntime,
   keys: Uint32Array,
   options: KeyedWordGenerationOptions = {},
 ): string[] {
-  return mapWordsFromKeys(keys, options, (word) => word.written.clean);
+  return mapWordsFromKeys(rt, keys, options, (word) => word.written.clean);
 }
-
-export const generateWords = (count: number, options: WordGenerationOptions = {}): Word[] => {
-  const total = resolveBatchCount(count);
-  const resolved = resolveGenerationOptions(options);
-  const results = new Array<Word>(total);
-  for (let i = 0; i < total; i++) results[i] = generateOneWord(defaultRuntime, resolved);
-  return results;
-};
-
-export default generateWord;

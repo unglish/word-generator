@@ -8,8 +8,7 @@
  *   npx tsx scripts/phoneme-length-dist.ts
  *   npx tsx scripts/phoneme-length-dist.ts --sample 50000 --seed 2026
  */
-import { generateWords } from "../src/core/generate.js";
-import { englishConfig } from "../src/config/english.js";
+import { englishConfig, generateWords } from "../src/index.js";
 
 const DEFAULT_SAMPLE = 200_000;
 const DEFAULT_SEED = 42;

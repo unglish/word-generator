@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { createGenerator, generateWord, generateWords } from "./generate";
+import { createGenerator, englishConfig, generateWord, generateWords } from "../index";
 import { createSeededRng } from "../utils/random";
-import { englishConfig } from "../config/english";
 
 function countWordPhonemes(word: ReturnType<typeof generateWords>[number]): number {
   let total = 0;
@@ -76,6 +75,14 @@ describe("generateWords (batch API)", () => {
     expect(() => generateWords(Infinity, { seed: 42 })).toThrow("count must be a non-negative integer.");
     expect(() => generateWords(-1, { seed: 42 })).toThrow("count must be a non-negative integer.");
     expect(() => generateWords(2.5, { seed: 42 })).toThrow("count must be a non-negative integer.");
+  });
+
+  it("gives any config a batch, drawn from one stream", () => {
+    const generator = createGenerator({ ...englishConfig, morphology: undefined });
+    const rand = createSeededRng(42);
+    const oneByOne = Array.from({ length: 50 }, () => generator.generateWord({ rand }));
+    expect(generator.generateWords(50, { seed: 42 })).toEqual(oneByOne);
+    expect(generateWords(50, { seed: 42 })).not.toEqual(oneByOne);
   });
 
   it("respects syllableCount option", () => {

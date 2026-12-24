@@ -1,7 +1,31 @@
 import eslint from "@eslint/js";
 import tseslint from "typescript-eslint";
 import globals from "globals";
+import { importsOnly } from "./scripts/lib/imports-only.mjs";
 import { noBranchAssertion } from "./scripts/lib/no-branch-assertion.mjs";
+
+const local = { rules: { "imports-only": importsOnly, "no-branch-assertion": noBranchAssertion } };
+
+/** The generator core and what it is built on. A name that ends in a slash is a folder. */
+const ANY_LANGUAGE = [
+  "src/core/",
+  "src/utils/",
+  "src/types.ts",
+  "src/config/builtin-ids.ts",
+  "src/config/copy-settings.ts",
+  "src/config/language.ts",
+  "src/config/optional-setting.ts",
+];
+
+/** Let `modules` import nothing but `allowed`. */
+function importBoundary(modules, allowed, message) {
+  return {
+    files: modules.map((name) => name.endsWith("/") ? `${name}**/*.ts` : name),
+    ignores: ["**/*.test.ts", "**/*.bench.ts"],
+    plugins: { local },
+    rules: { "local/imports-only": ["error", { allowed, message }] },
+  };
+}
 
 /** Keep a module family's own config apart from the language config that `adapters` translates. */
 function languageConfigBoundary(subject, adapters) {
@@ -12,14 +36,6 @@ function languageConfigBoundary(subject, adapters) {
           regex: "(^|/)config/language(\\.js)?$",
           importNames: ["LanguageConfig"],
           message: `${subject} take their own config. Translate a LanguageConfig in ${adapters}.`,
-        },
-        {
-          regex: "(^|/)(config/english(-roots)?|elements/phonemes)(\\.js)?$",
-          message: `${subject} take English data only through their own config. Read it in ${adapters}.`,
-        },
-        {
-          regex: "^(\\.\\.?/)*\\.\\.(/(index(\\.js)?)?)?$",
-          message: `${subject} import from the defining module, not the package entry point, so the LanguageConfig boundary stays visible.`,
         },
       ],
     }],
@@ -45,6 +61,7 @@ export default tseslint.config(
       semi: ["error", "always"],
     },
   },
+  importBoundary(ANY_LANGUAGE, ANY_LANGUAGE, "The generator core works for any language. Take the data from the generator's config."),
   {
     // Root engines are built from the config's root section and the shared
     // phonology. Only config-sections.ts splits a LanguageConfig into those.
@@ -95,7 +112,7 @@ export default tseslint.config(
   },
   {
     files: ["**/*.test.ts", "**/*.spec.ts"],
-    plugins: { local: { rules: { "no-branch-assertion": noBranchAssertion } } },
+    plugins: { local },
     rules: { "local/no-branch-assertion": "error" },
   },
 );

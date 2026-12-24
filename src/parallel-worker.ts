@@ -1,11 +1,18 @@
-import { parentPort } from "node:worker_threads";
+import { parentPort, workerData } from "node:worker_threads";
+import type { LanguageConfig } from "./config/language.js";
 import {
+  buildRuntime,
   generateCompactWordsFromKeys,
   generateWordsFromKeys,
   generateWordStringsFromKeys,
   type KeyedWordGenerationOptions,
 } from "./core/generate.js";
 import type { Word } from "./types.js";
+
+/** What the pool starts each worker with. Without a config, the worker makes the built-in English. */
+export interface ParallelWorkerData {
+  config?: LanguageConfig;
+}
 
 export type WorkerBatchFormat = "word" | "compact" | "string";
 
@@ -38,6 +45,8 @@ const port = parentPort;
 if (!port) {
   throw new Error("parallel-worker must be run inside a Node worker_threads Worker.");
 }
+const { config } = workerData as ParallelWorkerData;
+const runtime = config ? buildRuntime(config) : (await import("./default-runtime.js")).defaultRuntime;
 
 function packStrings(items: string[]): PackedStringBatch | { packed: false; items: string[] } {
   for (let i = 0; i < items.length; i++) {
@@ -79,11 +88,11 @@ port.on("message", (message: WorkerBatchRequest) => {
   try {
     let reply: WorkerBatchReply;
     if (format === "word") {
-      reply = { id, startIndex, format, results: generateWordsFromKeys(keys, options) };
+      reply = { id, startIndex, format, results: generateWordsFromKeys(runtime, keys, options) };
     } else if (format === "compact") {
-      reply = { id, startIndex, format, results: packCompact(generateCompactWordsFromKeys(keys, options)) };
+      reply = { id, startIndex, format, results: packCompact(generateCompactWordsFromKeys(runtime, keys, options)) };
     } else {
-      reply = { id, startIndex, format, results: packStrings(generateWordStringsFromKeys(keys, options)) };
+      reply = { id, startIndex, format, results: packStrings(generateWordStringsFromKeys(runtime, keys, options)) };
     }
     port.postMessage(reply);
   } catch (error) {
