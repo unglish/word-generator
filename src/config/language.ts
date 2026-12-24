@@ -14,6 +14,8 @@ import { validateFittedStressTable } from "../core/fitted-stress.js";
 import { validateInflections, type FittedInflections } from "../core/morphology/inflections.js";
 import { validateFittedSuffixes, type FittedSuffixes } from "../core/morphology/suffix-choice.js";
 import type { FittedStressTable } from "../core/fitted-stress-data.js";
+import { validateFittedSpellings, type FittedSpellings } from "../core/writers/fitted-tables.js";
+import type { InitialSpelling } from "../core/writers/initial-spelling.js";
 
 export type { SonorityHierarchy } from "../utils/sonority.js";
 
@@ -300,6 +302,10 @@ export interface LetterContextRespelling {
 
 export interface WrittenFormConstraints {
   oneLetterWords?: { phoneme: string; letter: string; share: number }[];
+  /** Spellings a root may start with only where the word starts too: an x for "z", as in *xylophone*. */
+  wordStartOnly?: readonly { readonly letters: string; readonly sound: string }[];
+  /** Rare ways to spell a root's first sound, such as the gn of *gnome*, and how far to hold them back. */
+  initialSpellings?: readonly InitialSpelling[];
   /** Skip the consonant-letter cap after affix attachment. */
   policy?: "preserve-phones";
   /** Max consecutive raw consonant letters allowed on affixed words. */
@@ -436,6 +442,8 @@ export interface LanguageConfig {
   /** Counts of dictionary roots' sounds, which the root engine draws from. */
   fittedRoots: FittedEngineTables;
   writer?: string;
+  /** Counts of how dictionary roots spell their sounds, which the writer draws from. */
+  fittedSpellings: FittedSpellings;
   rootRepairs?: readonly RootRepairId[];
   phonemes: Phoneme[];
   phonemeMaps: BySyllablePosition<Map<string, Phoneme[]>>;
@@ -612,7 +620,7 @@ function assertSingleLetters(letters: string[], label: string, allowEmpty = true
     throw new Error(`${label} must list single letters`);
   }
 }
-function assertSpellingForms(forms: string[], label: string): void {
+function assertSpellingForms(forms: readonly string[], label: string): void {
   const inOrder = (form: unknown, i: number) =>
     typeof form === "string" && form.length > 0 && (i === 0 || form.length <= forms[i - 1].length);
   if (!Array.isArray(forms) || !forms.length || ![...forms].every(inOrder)) {
@@ -889,6 +897,7 @@ export function validateConfig(config: LanguageConfig): void {
   rejectRemovedModeKeys(config);
   rejectRemovedConfigKeys(config);
   validateFittedRoots(config.fittedRoots);
+  validateFittedSpellings(config.fittedSpellings);
   const { onsetLength, codaLength } = config.generationWeights;
   assertOptionalObjectSetting(onsetLength, "rootInitial", "generationWeights.onsetLength.rootInitial");
   assertOptionalObjectSetting(codaLength, "rootFinal", "generationWeights.codaLength.rootFinal");
@@ -1046,6 +1055,23 @@ export function validateConfig(config: LanguageConfig): void {
       throw new Error(`${label} needs one lowercase letter and a share between 0 and 1`);
     }
     singleVowels.add(phoneme);
+  });
+  validateList(spelling?.wordStartOnly ?? [], "writtenFormConstraints.wordStartOnly", ({ letters, sound }, label) => {
+    assertSpellingForms([letters], `${label}.letters`);
+    assertKnownSounds([sound], phonemeSounds, `${label}.sound`);
+  });
+  validateList(spelling?.initialSpellings ?? [], "writtenFormConstraints.initialSpellings", ({ letters, sound, avoid, mostShare }, label) => {
+    assertSpellingForms([letters], `${label}.letters`);
+    assertKnownSounds([sound], phonemeSounds, `${label}.sound`);
+    if (avoid !== undefined) assertNonEmptyStrings(avoid, `${label}.avoid`);
+    if (mostShare === undefined) return;
+    assertRecord(mostShare, `${label}.mostShare`);
+    assertAllowedKeys(mostShare, ["oneSyllable", "longer"], `${label}.mostShare`);
+    for (const [length, share] of Object.entries(mostShare)) {
+      if (share !== undefined && !(typeof share === "number" && share >= 0 && share <= 1)) {
+        throw new Error(`${label}.mostShare.${length} must be a share between 0 and 1`);
+      }
+    }
   });
   validateList(spelling?.hardLetters ?? [], "writtenFormConstraints.hardLetters", (rule, path) => {
     const label = `${path} (${rule.name})`;

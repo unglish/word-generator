@@ -81,17 +81,19 @@ English uses `joint-rime-onset` to draw root sounds. It uses dictionary
 pronunciations to choose vowels in the context of the preceding consonant
 and consonant endings in the context of the vowel. Custom language configs
 that omit `rootEngine` also use `joint-rime-onset`. The engine draws from the
-config's `fittedRoots`, counts of the sounds in dictionary roots. A config
-spread from `englishConfig` has the English counts. Any other config must set
-its own.
+config's `fittedRoots`, counts of the sounds in dictionary roots.
 
 A config names its writer, the stage that spells the root's sounds, with
 `writer`. English uses `fitted-pair-trigram`, a writer fitted to dictionary
 spellings. It [limits initial `kh`, `pf` and `ph`](docs/fitted-writer.md#initial-spellings)
 when the dictionary lacks evidence for the following sound. Configs that omit
-the field also use `fitted-pair-trigram`. The trace records the writer in
-`trace.writer`.
+the field also use `fitted-pair-trigram`. The writer draws from the config's
+`fittedSpellings`, counts of how dictionary roots spell their sounds. The trace
+records the writer in `trace.writer`.
 See the [writer seam](docs/writer-seam.md).
+
+A config spread from `englishConfig` has the English counts in `fittedRoots`
+and `fittedSpellings`. Any other config must set its own.
 
 If you request `independent`, `vowel-neighbor` or `joint-rime`, the error links
 to the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff)

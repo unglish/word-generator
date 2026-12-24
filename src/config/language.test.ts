@@ -420,6 +420,28 @@ describe("validateConfig", () => {
     }
   });
 
+  it("rejects missing spelling tables, tables of another version or from different fits, and tables that lack a part", () => {
+    const { fittedSpellings, ...config } = englishConfig;
+    const { bigrams, trigrams, joins } = fittedSpellings;
+    const source = { ...bigrams.source, alignedDigest: "another fit" };
+    const cases: [unknown, string][] = [
+      [undefined, "fittedSpellings.bigrams"],
+      [{ bigrams, joins }, "fittedSpellings.trigrams"],
+      [{ ...fittedSpellings, joins: { ...joins, version: "fitted-pair-join-v0" } }, "fittedSpellings.joins"],
+      [{ ...fittedSpellings, joins: { ...joins, source } }, "different fits"],
+      [{ ...fittedSpellings, trigrams: { ...trigrams, source } }, "different fits"],
+      [{ ...fittedSpellings, trigrams: { ...trigrams, pairCount: 1 } }, "different fits"],
+      [{ ...fittedSpellings, bigrams: { ...bigrams, follows: undefined } }, "fittedSpellings.bigrams has no follows"],
+      [{ ...fittedSpellings, trigrams: { ...trigrams, histories: undefined } }, "fittedSpellings.trigrams has no histories"],
+      [{ ...fittedSpellings, joins: { ...joins, source: undefined } }, "fittedSpellings.joins has no source"],
+      [{ ...fittedSpellings, bigrams: { ...bigrams, follows: bigrams.follows.slice(1) } }, "bigrams.follows must have a row for each pair"],
+      [{ ...fittedSpellings, trigrams: { ...trigrams, histories: [] } }, "trigrams.follows must have a row for each history"],
+    ];
+    for (const [tables, message] of cases) {
+      expect(() => validateConfig({ ...config, fittedSpellings: tables } as LanguageConfig)).toThrow(message);
+    }
+  });
+
   it("should pass for the English config", () => {
     expect(() => validateConfig(englishConfig)).not.toThrow();
   });
@@ -712,6 +734,26 @@ describe("validateConfig", () => {
         "writtenFormConstraints.hardLetters[0] (hard-c).letter must list single letters",
       );
     });
+  });
+
+  it.each([
+    [{ wordStartOnly: [{ letters: "", sound: "z" }] }, "wordStartOnly[0].letters"],
+    [{ wordStartOnly: [{ letters: "x", sound: "?" }] }, "wordStartOnly[0].sound contains unknown phoneme"],
+    [{ initialSpellings: [{ letters: "", sound: "f" }] }, "initialSpellings[0].letters"],
+    [{ initialSpellings: [{ letters: "ph", sound: "?" }] }, "initialSpellings[0].sound contains unknown phoneme"],
+    [{ initialSpellings: [{ letters: "kh", sound: "k", avoid: [""] }] }, "initialSpellings[0].avoid"],
+    [{ initialSpellings: [{ letters: "ph", sound: "f", mostShare: { oneSyllable: 7 } }] }, "mostShare.oneSyllable must be a share between 0 and 1"],
+    [{ initialSpellings: [{ letters: "ph", sound: "f", mostShare: { longer: "" } }] }, "mostShare.longer must be a share between 0 and 1"],
+    [{ initialSpellings: [{ letters: "ph", sound: "f", mostShare: 0.1 }] }, "mostShare must be an object"],
+    [{ initialSpellings: [{ letters: "ph", sound: "f", mostShare: { short: 0.1 } }] }, "mostShare has unsupported field \"short\""],
+  ])("rejects a start-of-word rule that cannot apply: %j", (rules, message) => {
+    const writtenFormConstraints = { ...englishConfig.writtenFormConstraints, ...rules };
+    expect(() => validateConfig({ ...englishConfig, writtenFormConstraints } as LanguageConfig)).toThrow(message);
+  });
+
+  it("takes the spellings that a start-of-word rule avoids in any order", () => {
+    const initialSpellings = [{ letters: "kh", sound: "k", avoid: ["c", "ch"] }];
+    expect(() => validateConfig({ ...englishConfig, writtenFormConstraints: { initialSpellings } })).not.toThrow();
   });
 
   describe("letterContexts validation", () => {

@@ -15,8 +15,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { generateWord } from "../../src/index.js";
-import { loadFittedPairBigramTable } from "../../src/core/writers/fitted-pair-bigram-data.js";
+import { englishConfig, generateWord } from "../../src/index.js";
 import { git } from "../quality/git.js";
 import type { AlignedRoot } from "./writer-alignment-corpus.js";
 import {
@@ -60,7 +59,7 @@ const vowelsOnlyGenerated = ranking.vowelsOnlyGenerated.size
   : "None: every vowel the sample has, with its stress, is in some dictionary root.";
 const unchanged = (before: typeof dictionary, after: typeof dictionary) => after.filter((root, i) => sameSyllables(root, before[i])).length;
 const digest = createHash("sha256").update(corpus).digest("hex");
-const tableDigest = loadFittedPairBigramTable().source.alignedDigest;
+const tableDigest = englishConfig.fittedSpellings.bigrams.source.alignedDigest;
 const lines = [
   "# Sound sequence report", "",
   `- **Generator.** \`generateWord({ seed })\` at revision \`${git(repository, "rev-parse", "HEAD")}\`, English's default config.`,

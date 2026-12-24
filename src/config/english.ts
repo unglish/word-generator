@@ -1,4 +1,7 @@
 import { expandAffixes, type AffixFamily, type FamilyAffix, type FamilySpellingRule } from "./affix-families.js";
+import pairBigrams from "./data/american/fitted-pair-bigram-v2.json" with { type: "json" };
+import pairJoins from "./data/american/fitted-pair-join-v1.json" with { type: "json" };
+import pairTrigrams from "./data/american/fitted-pair-trigram-v2.json" with { type: "json" };
 import englishSuffixCounts from "./data/american/fitted-suffixes-v1.json" with { type: "json" };
 import { lexiconReference } from "./lexicon-reference.js";
 import {
@@ -24,6 +27,7 @@ import {
   PHONEME_LENGTH_WEIGHTS_LEXICON,
   PHONEME_TO_SYLLABLE_WEIGHTS_LEXICON,
 } from "./weights.js";
+import type { FittedSpellings } from "../core/writers/fitted-tables.js";
 import { FULL_SHORT_NUCLEI, phonemes, phonemeMaps } from "../elements/phonemes.js";
 import {
   DEFAULT_ROOT_REPAIRS,
@@ -337,6 +341,7 @@ export const englishConfig: LanguageConfig = {
   rootEngine: "joint-rime-onset",
   fittedRoots: englishFittedRoots,
   writer: "fitted-pair-trigram",
+  fittedSpellings: { bigrams: pairBigrams, trigrams: pairTrigrams, joins: pairJoins } as FittedSpellings,
   rootRepairs: DEFAULT_ROOT_REPAIRS,
 
   phonemes,
@@ -403,6 +408,14 @@ export const englishConfig: LanguageConfig = {
 
   writtenFormConstraints: {
     oneLetterWords: ONE_LETTER_WORDS,
+    wordStartOnly: [{ letters: "x", sound: "z" }],
+    // Shares are counts among the 20,848 fitted roots that spell the first sound on its own (#619).
+    initialSpellings: [
+      { letters: "gn", sound: "n", mostShare: { longer: 3 / 444 } },
+      { letters: "kh", sound: "k", avoid: ["ch"], mostShare: { oneSyllable: 1 / 290, longer: 2 / 1719 } },
+      { letters: "pf", sound: "f" },
+      { letters: "ph", sound: "f", mostShare: { oneSyllable: 7 / 222 } },
+    ],
     policy: "preserve-phones",
     maxConsonantLetters: 4,
     hardLetters: [
