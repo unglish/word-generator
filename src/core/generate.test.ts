@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { createGenerator, generateWord, generateWords } from "./generate";
+import { createGenerator, englishConfig, generateWord, generateWords } from "../index";
 import type { Affix } from "../config/language";
-import { englishConfig } from "../config/english";
 import type { WordTrace } from "./trace";
 
 const WORD_STAGES = new Set([

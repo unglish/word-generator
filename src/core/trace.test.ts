@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createGenerator, generateWord } from "./generate.js";
-import { englishConfig } from "../config/english.js";
+import { createGenerator, englishConfig, generateWord } from "../index.js";
 import { ENGLISH_VOWEL_SOUND_SET } from "./vowel-sounds.js";
 import { TraceCollector, traceStage, type StructuralTrace } from "./trace.js";
 import type { Phoneme, Syllable, Word } from "../types.js";

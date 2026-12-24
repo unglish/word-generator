@@ -12,7 +12,7 @@
 
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { generateWords } from "../dist/core/generate.js";
+import { generateWords } from "../dist/index.js";
 import { ENGLISH_VOWEL_SOUND_SET } from "../dist/core/vowel-sounds.js";
 import { parseMetrics, parseFailOn, evaluateFailOn } from "./lib/trace-audit-core.mjs";
 

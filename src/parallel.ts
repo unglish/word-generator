@@ -13,20 +13,26 @@ import { createRequire } from "node:module";
 import { availableParallelism } from "node:os";
 import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
+import { copySettings, isPattern } from "./config/copy-settings.js";
+import type { LanguageConfig } from "./config/language.js";
 import {
+  buildRuntime,
   drawBatchKeys,
   generateCompactWordsFromKeys,
   generateWordsFromKeys,
   generateWordStringsFromKeys,
   type CompactWord,
+  type GeneratorRuntime,
   type KeyedWordGenerationOptions,
 } from "./core/generate.js";
 import type { Word, WordGenerationOptions } from "./types.js";
-import type { WorkerBatchFormat, WorkerBatchReply, WorkerBatchRequest } from "./parallel-worker.js";
+import type { ParallelWorkerData, WorkerBatchFormat, WorkerBatchReply, WorkerBatchRequest } from "./parallel-worker.js";
 
 export type { CompactWord } from "./core/generate.js";
 
 export interface WordPoolOptions {
+  /** The language to generate, copied when the pool is made. Defaults to the built-in English of `generateWords`. */
+  config?: LanguageConfig;
   /** Number of worker threads. Defaults to `min(availableParallelism(), 8)`. */
   workers?: number;
   /** Call `worker.unref()` so idle workers do not keep the Node event loop alive. */
@@ -65,6 +71,23 @@ function resolveWorkerCount(workers: number | undefined): number {
   return workers;
 }
 
+/** Whether a pattern is a `RegExp` of any realm with no members of its own but `lastIndex`. A subclass has `exec` further up. */
+function isPlainPattern(pattern: RegExp): boolean {
+  const abovePrototype = Object.getPrototypeOf(Object.getPrototypeOf(pattern));
+  return !("exec" in abovePrototype) && Reflect.ownKeys(pattern).length === 1;
+}
+
+/** Workers get only a pattern's source and flags, so refuse one that would write other words there. */
+function requirePlainPatterns(setting: unknown, path = "", seen = new Set<unknown>()): void {
+  if (typeof setting !== "object" || setting === null || seen.has(setting)) return;
+  seen.add(setting);
+  if (!isPattern(setting)) {
+    for (const [key, value] of Object.entries(setting)) requirePlainPatterns(value, path ? `${path}.${key}` : key, seen);
+  } else if (!isPlainPattern(setting)) {
+    throw new Error(`${path} must be a plain RegExp in a word pool. Worker threads get only its source and flags.`);
+  }
+}
+
 function stripRngOptions(options: WordGenerationOptions): KeyedWordGenerationOptions {
   const keyed: KeyedWordGenerationOptions = {};
   if (options.syllableCount !== undefined) keyed.syllableCount = options.syllableCount;
@@ -91,11 +114,11 @@ const TS_WORKER_BOOTSTRAP = [
   "})();",
 ].join("\n");
 
-function spawnParallelWorker(): Worker {
+function spawnParallelWorker(data: ParallelWorkerData): Worker {
   const jsUrl = new URL("./parallel-worker.js", import.meta.url);
   if (existsSync(jsUrl)) {
     const env = workerEnvWithoutInputType();
-    return new Worker(jsUrl, { execArgv: [], ...(env ? { env } : {}) });
+    return new Worker(jsUrl, { execArgv: [], workerData: data, ...(env ? { env } : {}) });
   }
   const tsUrl = new URL("./parallel-worker.ts", import.meta.url);
   const req = createRequire(import.meta.url);
@@ -103,6 +126,7 @@ function spawnParallelWorker(): Worker {
     eval: true,
     execArgv: [],
     workerData: {
+      ...data,
       __tsxCjsApiUrl: pathToFileURL(req.resolve("tsx/cjs/api")).href,
       __tsxEsmApiUrl: pathToFileURL(req.resolve("tsx/esm/api")).href,
       __workerUrl: tsUrl.href,
@@ -129,12 +153,16 @@ interface PoolWorker {
 export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
   const workerCount = resolveWorkerCount(poolOptions.workers);
   const unrefWorkers = poolOptions.unref ?? false;
+  // Building a generator now rejects a config that cannot make words before any worker starts.
+  let inlineRuntime = poolOptions.config && buildRuntime(poolOptions.config);
+  const config = copySettings(poolOptions.config);
+  requirePlainPatterns(config);
   let closed = false;
   let nextRequestId = 1;
   let pool: PoolWorker[] | undefined;
 
   function createPoolWorker(): PoolWorker {
-    const worker = spawnParallelWorker();
+    const worker = spawnParallelWorker({ config });
     if (unrefWorkers) worker.unref();
     const pending = new Map<number, PendingTask>();
     const entry: PoolWorker = { worker, pending, alive: true };
@@ -232,7 +260,7 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
     count: number,
     format: WorkerBatchFormat,
     options: WordGenerationOptions,
-    runInline: (keys: Uint32Array, keyed: KeyedWordGenerationOptions) => T[],
+    runInline: (runtime: GeneratorRuntime, keys: Uint32Array, keyed: KeyedWordGenerationOptions) => T[],
     appendReply: (out: T[], reply: WorkerBatchReply) => void,
   ): Promise<T[]> {
     if (closed) throw new Error("WordPool is closed.");
@@ -241,7 +269,11 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
       return [];
     }
     if (workerCount === 1 || count < INLINE_THRESHOLD) {
-      return runInline(drawBatchKeys(count, options), stripRngOptions(options));
+      // Read the caller's stream and options before the first wait.
+      const keys = drawBatchKeys(count, options);
+      const keyedOptions = stripRngOptions(options);
+      inlineRuntime ??= (await import("./default-runtime.js")).defaultRuntime;
+      return runInline(inlineRuntime, keys, keyedOptions);
     }
     const replies = await runBatch(count, format, options);
     const out = new Array<T>(count);

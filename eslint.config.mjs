@@ -3,6 +3,8 @@ import tseslint from "typescript-eslint";
 import globals from "globals";
 import { noBranchAssertion } from "./scripts/lib/no-branch-assertion.mjs";
 
+const ENGLISH_DATA = "(^|/)(config/(english[^/]*|lexicon-reference|weights)|elements/phonemes)(\\.js)?$";
+
 /** Keep a module family's own config apart from the language config that `adapters` translates. */
 function languageConfigBoundary(subject, adapters) {
   return {
@@ -14,7 +16,7 @@ function languageConfigBoundary(subject, adapters) {
           message: `${subject} take their own config. Translate a LanguageConfig in ${adapters}.`,
         },
         {
-          regex: "(^|/)(config/english(-roots)?|elements/phonemes)(\\.js)?$",
+          regex: ENGLISH_DATA,
           message: `${subject} take English data only through their own config. Read it in ${adapters}.`,
         },
         {
@@ -43,6 +45,17 @@ export default tseslint.config(
       "linebreak-style": ["error", "unix"],
       quotes: ["error", "double"],
       semi: ["error", "always"],
+    },
+  },
+  {
+    // Listed modules below have a stricter version of this rule, which replaces it.
+    files: ["src/core/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": ["error", { patterns: [{
+        regex: ENGLISH_DATA,
+        message: "src/core works for any language. Take the data from the generator's config.",
+      }] }],
     },
   },
   {

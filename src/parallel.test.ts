@@ -3,8 +3,9 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
+import { runInNewContext } from "node:vm";
 import { afterAll, describe, expect, it } from "vitest";
-import { generateWords } from "./index.js";
+import { createGenerator, englishConfig, generateWords, type LanguageConfig } from "./index.js";
 import { createSeededRng } from "./utils/random.js";
 import {
   closeWordPool,
@@ -79,6 +80,67 @@ describe("deterministic parallel batch generation", () => {
     expect(await generateWordStringsParallel(600, { seed: 9 })).toEqual(
       generateWords(600, { seed: 9 }).map((w) => w.written.clean),
     );
+  });
+
+  it("generates the words of the config it was given, whatever happens to that config later", { timeout: 30_000 }, async () => {
+    const config: LanguageConfig = {
+      ...englishConfig,
+      morphology: { ...englishConfig.morphology!, templateWeights: { bare: 0, suffixed: 1, prefixed: 0, both: 0 } },
+    };
+    const expected = createGenerator(config).generateWords(1_200, { seed: 8 });
+    const suffixed = createWordPool({ workers: 2, config });
+    config.morphology = undefined;
+    try {
+      expect(await suffixed.generateWords(1_200, { seed: 8 })).toEqual(expected);
+      expect(await suffixed.generateWords(100, { seed: 8 })).toEqual(expected.slice(0, 100));
+    } finally {
+      await suffixed.close();
+    }
+  });
+
+  it("makes the same words as generateWords after an edit to englishConfig", { timeout: 30_000 }, async () => {
+    const { morphology } = englishConfig;
+    englishConfig.morphology = undefined;
+    const unconfigured = createWordPool({ workers: 2 });
+    try {
+      for (const count of [100, 600]) {
+        expect(await unconfigured.generateWords(count, { seed: 9 })).toEqual(generateWords(count, { seed: 9 }));
+      }
+    } finally {
+      englishConfig.morphology = morphology;
+      await unconfigured.close();
+    }
+  });
+
+  it("draws a small batch from the caller's stream before returning", async () => {
+    const [rand, sameRand] = [createSeededRng(1234), createSeededRng(1234)];
+    const batch = createWordPool().generateWords(20, { rand });
+    const next = rand();
+    expect(await batch).toEqual(generateWords(20, { rand: sameRand }));
+    expect(next).toBe(sameRand());
+  });
+
+  it("rejects a pattern that worker threads would change", () => {
+    class Ending extends RegExp {}
+    const [suffix, ...suffixes] = englishConfig.morphology!.suffixes;
+    const poolWith = (match: RegExp) => () => createWordPool({ config: {
+      ...englishConfig,
+      morphology: {
+        ...englishConfig.morphology!,
+        suffixes: [{ ...suffix, boundaryTransforms: [{ name: "double-t", match, replace: "tt" }] }, ...suffixes],
+      },
+    } });
+    const message = "morphology.suffixes.0.boundaryTransforms.0.match must be a plain RegExp";
+    expect(poolWith(new Ending("t$"))).toThrow(message);
+    expect(poolWith(Object.assign(/t$/, { exec: () => null }))).toThrow(message);
+    expect(poolWith(/t$/)).not.toThrow();
+    expect(poolWith(runInNewContext("/t$/"))).not.toThrow();
+  });
+
+  it("rejects a config that cannot make words before any batch", () => {
+    const poolWith = (change: Partial<LanguageConfig>) => () => createWordPool({ config: { ...englishConfig, ...change } });
+    expect(poolWith({ phonemeLengthWeights: [] })).toThrow("phonemeLengthWeights");
+    expect(poolWith({ writer: "missing" })).toThrow("Unknown writer \"missing\"");
   });
 
   it("rejects calls after close", async () => {

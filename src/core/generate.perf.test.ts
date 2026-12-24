@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { createWordPool } from "../parallel.js";
-import { generateWord, generateWords } from "./generate.js";
+import { generateWord, generateWords } from "../index.js";
 
 /**
  * Local performance floor for word generation.

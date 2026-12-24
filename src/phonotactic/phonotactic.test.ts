@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { ipaToArpabet, phonemesToArpabet, wordToArpabet } from "./ipa-to-arpabet.js";
 import { scoreArpabetWords, BatchScoreResult } from "./score.js";
-import { generateWord } from "../core/generate.js";
+import { generateWord } from "../index.js";
 import englishBaseline from "./english-baseline.json";
 
 // ---------------------------------------------------------------------------

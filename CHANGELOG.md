@@ -314,6 +314,12 @@
 
 ### Added
 
+- `createGenerator(config)` returns `generateWords` as well as `generateWord`,
+  and `createWordPool({ config })` generates any config's words on worker
+  threads. Batches and pools only had the built-in English before. A pool
+  rejects a config with a `RegExp` subclass, because worker threads get only a
+  pattern's source and flags. Import `generateWord` and `generateWords` from
+  the package; the internal file `dist/core/generate.js` no longer has them.
 - `Affix.hostCondition` lists conditions on the root syllable at the join,
   the final syllable for a suffix and the first for a prefix (#462). When the
   root meets none of them, the generator redraws the affix by weight from the

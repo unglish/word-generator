@@ -31,7 +31,8 @@ console.log(batch.map(w => w.written.clean));
 ```
 
 `generateWords(count, { seed })` is deterministic and yields different words in
-the same seeded stream.
+the same seeded stream. For a config of your own, `createGenerator(config)`
+returns the same two functions.
 
 ### Parallel batch generation (Node.js)
 
@@ -65,6 +66,11 @@ await generateCompactWordsParallel(10_000, { seed: 42 });
 await generateWordsParallel(10_000, { seed: 42 });
 await closeWordPool();
 ```
+
+A pool makes the same words as `generateWords` unless you give it a config, as
+in `createWordPool({ config })`. It copies that config when you create the
+pool. Patterns in it must be plain `RegExp`s, because worker threads get only a
+pattern's source and flags.
 
 `generateStrings` and `generateCompact` transfer packed NUL-delimited strings
 for maximum batch throughput (~110k–120k words/sec on a 10-core machine), while

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { _applyAspiration, _reduceUnstressedVowels, compileVowelReduction } from "./pronounce.js";
 import { phonemes } from "../elements/phonemes.js";
-import { generateWord } from "./generate.js";
+import { generateWord } from "../index.js";
 import { Phoneme, Syllable, WordGenerationContext } from "../types.js";
 import { resolveAspirationRules, VowelReductionConfig } from "../config/language.js";
 import { createSeededRng } from "../utils/random.js";
