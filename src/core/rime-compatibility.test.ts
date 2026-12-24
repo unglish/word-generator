@@ -5,9 +5,9 @@ import { findExample } from "../test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
 import {
   assertRootRimeCompatibility, buildRootRimePolicy, excludedCodaAfterOnset, isNucleusCodaPairAllowed,
-  isNucleusCompatibleWithCoda, isNucleusCompatibleWithOnset, permitsRootNucleus,
+  isNucleusCompatibleWithCoda, isNucleusCompatibleWithOnset, isOnsetAllowedAfter, permitsRootNucleus,
 } from "./rime-compatibility.js";
-import { repairRootNuclei, repairStressedNuclei, rimeKey } from "./nucleus-repair.js";
+import { allowedRootVowel, repairRootNuclei, repairStressedNuclei, rimeKey } from "./nucleus-repair.js";
 import { createNucleusSampler } from "./engines/fitted-common.js";
 import { attestedRimes, loadFittedEngineTables } from "./engines/fitted-data.js";
 import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
@@ -313,6 +313,24 @@ describe("rimes allowed after a whole onset", () => {
     expect(context.word.syllables[0].nucleus[0].sound).toBe("u");
   });
 
+  it("lets an onset with `after` follow only the listed rimes, and repairs the vowel before it", () => {
+    const { onsetRime } = buildRootRimePolicy({
+      wholeOnsetRimes: [{ onsets: [["s", "p"]], nuclei: ["u"], after: { nuclei: ["ɛ"], codaFinal: ["n"] } }],
+    });
+    const allowed = (nucleus: string | undefined, coda: string[], onset = onsets[0]) =>
+      isOnsetAllowedAfter(onset, nucleus, coda.map(phone), onsetRime);
+    expect([allowed("ɛ", ["n"]), allowed("ɛ", ["l", "n"])]).toEqual([true, true]);
+    expect([allowed(undefined, []), allowed("ɛ", []), allowed("ɛ", ["t"]), allowed("u", ["n"])]).toEqual([false, false, false, false]);
+    expect(allowed(undefined, [], onsets[1])).toBe(true);
+
+    const context = repairContext([
+      { onset: [], nucleus: [phone("u")], coda: [phone("n")], stress: "ˈ" },
+      { onset: onsets[0], nucleus: [phone("u")], coda: [] },
+    ]);
+    repairRootNuclei(context, { ...repairPolicy([phone("u"), phone("ɛ")]), rimes: { onsetRime } });
+    expect(context.word.syllables.map(({ nucleus }) => nucleus[0].sound)).toEqual(["ɛ", "u"]);
+  });
+
   it("keeps onsets with the same last sound apart in the nucleus sampler", () => {
     const rows = [{ outcome: "ɛ", weight: 10 }, { outcome: "u", weight: 1 }];
     const model = { ...loadFittedEngineTables(), nucleusByOnset: { "mono|p": rows }, nucleusByOnsetClass: {}, onsetVowels: undefined };
@@ -330,12 +348,12 @@ describe("English rime ban rules", () => {
     const named = [
       ...constraints.bannedNucleusCodaCombinations!.flatMap(rule => [...rule.nucleus, ...rule.coda]),
       ...constraints.bannedOnsetRimeCombinations!.flatMap(rule => [...rule.onsetFinal, ...(rule.nucleus ?? []), ...(rule.coda ?? [])]),
-      ...constraints.wholeOnsetRimes!.flatMap(rule => [...rule.onsets.flat(), ...rule.nuclei, ...(rule.bannedCoda ?? [])]),
+      ...constraints.wholeOnsetRimes!.flatMap(rule => [...rule.onsets.flat(), ...rule.nuclei, ...(rule.bannedCoda ?? []), ...(rule.after?.nuclei ?? []), ...(rule.after?.codaFinal ?? [])]),
     ];
     expect(named.filter(sound => !inventory.has(sound))).toEqual([]);
   });
 
-  it("leave a vowel to stress after every onset and before every coda sound the onset allows", () => {
+  it("leave a vowel to stress after every onset, at the end of a root and before every coda sound the onset allows", () => {
     // Stress repair throws when no vowel is left.
     const { nucleusRepair, tables } = rootPhonologyFor(englishConfig);
     const { rimes } = nucleusRepair;
@@ -348,6 +366,11 @@ describe("English rime ban rules", () => {
         .map(({ sound }) => `${sounds.join("")}-${sound}`);
     });
     expect(stuck).toEqual([]);
+    const stuckOpen = listed.filter(sounds => {
+      const open = (vowel: string): Syllable[] => [{ onset: sounds.map(phone), nucleus: [phone(vowel)], coda: [] }];
+      return !vowels.some(vowel => allowedRootVowel(nucleusRepair, open(vowel), 0, vowel));
+    });
+    expect(stuckOpen).toEqual([]);
   });
 
   it("keeps empty onset and literal '#' onset bans distinct in the nucleus sampler", () => {

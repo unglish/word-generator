@@ -14,6 +14,7 @@ import type { MedialOnsetAlternation } from "../../config/language.js";
 import { matchesCoda, validateJunction } from "../junction.js";
 import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
 import type { RNG } from "../../utils/random.js";
+import { isOnsetAllowedAfter } from "../rime-compatibility.js";
 import { matchingCodaPenalty, tripleNucleusPenalty } from "../root-repetition.js";
 import { repairVowelHiatus } from "../segment-boundaries.js";
 import { distributePhonemes } from "../shape-planner.js";
@@ -152,14 +153,14 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
   const acceptMedialOnset = fittedClusterAllowed(rules, "onset", false);
   const alternateOnsets = prepareMedialOnsets(config.medialOnsetAlternations, rules, acceptMedialOnset);
   function acceptsAfter(previous: Syllable | undefined, phones: readonly Phoneme[]): boolean {
+    if (!isOnsetAllowedAfter(phones, previous?.nucleus.at(-1)?.sound, previous?.coda ?? [], rules.nucleusRepair.rimes.onsetRime)) return false;
     if (!previous) return acceptInitialOnset(phones);
     if (!acceptMedialOnset(phones)) return false;
     const first = phones[0]?.sound;
     if (!first || previous.coda.length) return true;
     return config.glideAfterOpenSyllable || (first !== "j" && first !== "w");
   }
-  const drawEnding = createEndingSampler(config, rules, (coda, onset) =>
-    acceptsAfter({ onset: [], nucleus: [], coda: [...coda] }, onset));
+  const drawEnding = createEndingSampler(config, rules, acceptsAfter);
   /** Whether the repetition policy would make any sound of this ending less likely. */
   function repeats(syllables: readonly Syllable[], syllableCount: number): boolean {
     const { rootRepetition } = rules;

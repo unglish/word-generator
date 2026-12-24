@@ -15,6 +15,8 @@ export interface OnsetRimeBans {
   coda?: BannedNucleusCodaPairs;
   /** The rule for a whole onset, by {@link onsetKey}. Its coda bans include those of the onset's last sound. */
   whole?: ReadonlyMap<string, { readonly nuclei: ReadonlySet<string>; readonly coda: ReadonlySet<string> }>;
+  /** The rimes that a whole onset can follow, by {@link onsetKey}. */
+  after?: ReadonlyMap<string, { readonly nuclei: ReadonlySet<string>; readonly codaFinal: ReadonlySet<string> }>;
 }
 
 export interface RootRimePolicy {
@@ -79,8 +81,11 @@ export function buildOnsetRimeBans(
     onset.join(" "),
     { nuclei: new Set(nuclei), coda: new Set([...bannedCoda, ...coda?.get(onset.at(-1) ?? "") ?? []]) },
   ] as const)));
+  const after = new Map(wholeRules.flatMap(({ onsets, after: rime }) => rime ? onsets.map(onset => [
+    onset.join(" "), { nuclei: new Set(rime.nuclei), codaFinal: new Set(rime.codaFinal) },
+  ] as const) : []));
   if (!nucleus && !coda && !whole.size) return undefined;
-  return { nucleus, coda, ...(whole.size && { whole }) };
+  return { nucleus, coda, ...(whole.size && { whole }), ...(after.size && { after }) };
 }
 
 /** An onset's sounds joined with a space. */
@@ -105,6 +110,19 @@ export function isNucleusCompatibleWithOnset(
   if (!onset?.length) return true;
   if (bans?.nucleus?.get(onset[onset.length - 1].sound)?.has(nucleus)) return false;
   return bans?.whole?.get(onsetKey(onset))?.nuclei.has(nucleus) ?? true;
+}
+
+/** Whether an onset can follow a syllable with this nucleus and coda. At the start of a root there is no nucleus. */
+export function isOnsetAllowedAfter(
+  onset: readonly Phoneme[],
+  nucleus: string | undefined,
+  coda: readonly Phoneme[],
+  bans?: OnsetRimeBans,
+): boolean {
+  const rime = bans?.after?.get(onsetKey(onset));
+  if (!rime) return true;
+  const last = coda.at(-1)?.sound;
+  return nucleus !== undefined && last !== undefined && rime.nuclei.has(nucleus) && rime.codaFinal.has(last);
 }
 
 /** Configured exclusions apply to any nucleus/coda pair within a syllable. */
@@ -168,7 +186,8 @@ function rootNucleusRejection(
   const codaIndex = conflictingCodaIndex(sound, syllable.coda, policy.nucleusCoda);
   if (codaIndex !== -1) return { kind: "nucleus-coda", codaIndex };
   const next = followingOnset?.[0];
-  if (next && !isNucleusCompatibleWithFollowingOnset(sound, syllable.coda, followingOnset, policy.followingOnset)) {
+  if (next && !(isNucleusCompatibleWithFollowingOnset(sound, syllable.coda, followingOnset, policy.followingOnset)
+    && isOnsetAllowedAfter(followingOnset, sound, syllable.coda, policy.onsetRime))) {
     return { kind: "nucleus-onset", onset: next.sound };
   }
   return undefined;

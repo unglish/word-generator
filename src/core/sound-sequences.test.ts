@@ -28,6 +28,9 @@ const REAL_WORDS: Record<string, Row[]> = {
     ["cute", "ˈkjut"], ["few", "ˈfju"], ["music", "ˈmju.zɪk"], ["pure", "ˈpjʊr"], ["huge", "ˈhjudʒ"], ["beauty", "ˈbju.ti:"],
     ["view", "ˈvju"], ["cure", "ˈkjɚ"], ["document", "ˈdɑ.kjə.mənt"], ["popular", "ˈpɑ.pjə.lɚ"], ["occupy", "ˈɑ.kjə.paɪ"],
   ],
+  "gw after ng, between the vowels of language, penguin and linguine": [
+    ["language", "ˈlæŋ.gwɪdʒ"], ["penguin", "ˈpɛŋ.gwɪn"], ["linguist", "ˈlɪŋ.gwɪst"], ["bilingual", "baɪ.ˈlɪŋ.gwəl"], ["linguine", "lɪŋ.ˈgwi:.ni:"],
+  ],
   "any vowel after y alone": [["yard", "ˈjɑrd"], ["yell", "ˈjɛl"], ["youth", "ˈjuθ"]],
   "one sound at the end": [
     ["cup", "ˈkʌp"], ["web", "ˈwɛb"], ["foot", "ˈfʊt"], ["bed", "ˈbɛd"], ["book", "ˈbʊk"], ["bag", "ˈbæg"],
@@ -78,12 +81,16 @@ const REAL_WORDS: Record<string, Row[]> = {
 /** Real words the rules refuse on purpose. */
 const REFUSED_REAL_WORDS: Record<string, [RefusedPart, Row[]]> = {
   "the first sound of this, which only small grammar words have": ["start", [["this", "ˈðɪs"], ["that", "ˈðæt"]]],
+  "starts that few roots have": ["start", [
+    ["sphere", "ˈsfɪr"], ["dwell", "ˈdwɛl"], ["thwart", "ˈθwɔrt"], ["guava", "ˈgwɑ.və"], ["iguana", "ɪ.ˈgwɑ.nə"], ["jaguar", "ˈdʒæ.gwɑr"],
+  ]],
   "consonants that meet only where a prefix or another word joins": ["join", [
     ["mishap", "ˈmɪs.hæp"], ["hothouse", "ˈhɑt.haʊs"], ["uphill", "ˈʌp.hɪl"],
     ["football", "ˈfʊt.bɔl"], ["tomcat", "ˈtɑm.kæt"], ["popgun", "ˈpɑp.gʌn"],
   ]],
   "k before ch, which loses a letter when it is spelled": ["join", [["picture", "ˈpɪk.tʃɚ"]]],
-  "endings that only a suffix makes": ["end", [["cabs", "ˈkæbz"], ["bugs", "ˈbʌgz"]]],
+  "a voiced sound before a voiceless one, which few roots have": ["join", [["vodka", "ˈvɑd.kə"]]],
+  "endings that only a suffix makes": ["end", [["cabs", "ˈkæbz"], ["bugs", "ˈbʌgz"], ["width", "ˈwɪdθ"]]],
   "r twice around a vowel, which few roots have": ["vowel", [
     ["mirror", "ˈmɪ.rɚ"], ["terror", "ˈtɛ.rɚ"], ["rear", "ˈrɪr"], ["roar", "ˈrɔr"],
   ]],
@@ -95,6 +102,9 @@ const IMPOSSIBLE_WORDS: Record<string, [RefusedPart, Row[]]> = {
     ["tlip", "ˈtlɪp"], ["dlog", "ˈdlɔg"], ["bnick", "ˈbnɪk"], ["srip", "ˈsrɪp"], ["vlim", "ˈvlɪm"], ["rtak", "ˈrtæk"],
     ["mgla", "ˈmglɑ"], ["zdram", "ˈzdræm"], ["stlap", "ˈstlæp"], ["psplit", "ˈpsplɪt"], ["lyoot", "ˈljut"], ["ngat", "ˈŋæt"], ["zhat", "ˈʒæt"],
     ["atlas split as a-tlas", "ˈæ.tləs"], ["banger split as ba-nger", "ˈbæ.ŋɚ"],
+  ]],
+  "gw after another vowel or consonant": ["start", [
+    ["kongwid", "ˈkɔŋ.gwɪd"], ["lungwin", "ˈlʌŋ.gwɪn"], ["tangwin with an n", "ˈtæn.gwɪn"], ["tagwin", "ˈtæ.gwɪn"],
   ]],
   "sounds no word ends with": ["end", [
     ["pah", "ˈpæh"], ["fidk", "ˈfɪdk"], ["bemk", "ˈbɛmk"], ["tasg", "ˈtæsg"], ["lampb", "ˈlæmpb"], ["smipk", "ˈsmɪpk"],
@@ -141,6 +151,7 @@ const IMPOSSIBLE_WORDS: Record<string, [RefusedPart, Row[]]> = {
   "another vowel after a consonant and y": ["vowel", [
     ["kyit", "ˈkjɪt"], ["myay", "ˈmjeɪ"], ["fyosh", "ˈfjɑʃ"], ["pyell", "ˈpjɛl"], ["hyat", "ˈhjæt"], ["byee", "ˈbji:"], ["vyoe", "ˈvjəʊ"], ["cyung", "kjəŋ"],
   ]],
+  "another vowel after ngg and w": ["vowel", [["langwoss", "ˈlæŋ.gwɑs"], ["pengwoo", "ˈpɛŋ.gwu"]]],
   "a short vowel at the very end": ["vowel", [
     ["bih", "ˈbɪ"], ["teh", "ˈtɛ"], ["blah with the vowel of cat", "ˈblæ"], ["duh", "ˈdʌ"], ["puh", "ˈpʊ"],
   ]],

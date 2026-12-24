@@ -234,7 +234,12 @@ export const englishCodaConstraints: CodaConstraints = {
   // The vowels of cute, cure, document and occupy. Dictionary roots put another
   // vowel after these onsets in 9 of 523 syllables. Of these vowels only /ə/ can
   // precede /ŋ/, and it can't be stressed, so /ŋ/ is banned too.
-  wholeOnsetRimes: [{ onsets: ENGLISH_Y_ONSETS, nuclei: ["u", "ʊ", "ə", "ɚ"], bannedCoda: ["ŋ"] }],
+  wholeOnsetRimes: [
+    { onsets: ENGLISH_Y_ONSETS, nuclei: ["u", "ʊ", "ə", "ɚ"], bannedCoda: ["ŋ"] },
+    // Language, penguin, linguist and linguine: all 36 ordinary CMU words with /ŋgw/
+    // have these vowels around it. Most other /gw/ words are compounds (dogwood).
+    { onsets: [["g", "w"]], nuclei: ["ɪ", "ə", "i:"], after: { nuclei: ["æ", "ɪ", "ɛ"], codaFinal: ["ŋ"] } },
+  ],
 };
 
 export const englishClusterLimits: ClusterLimits = {
@@ -278,6 +283,7 @@ export const englishClusterLimits: ClusterLimits = {
     ["θ","r"],["ʃ","r"],["t","w"],["k","w"],["s","w"],
     ["s","l"],["s","m"],["s","n"],["s","p"],["s","t"],["s","k"],
     ["s","p","l"],["s","p","r"],["s","t","r"],["s","k","r"],["s","k","w"],
+    ["g","w"],
     ...ENGLISH_Y_ONSETS,
   ],
 };

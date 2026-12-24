@@ -66,6 +66,8 @@
   English seeds give a different word.
 - English roots can end in the "zh" of *beige* and *garage*. About 0.6% of
   English seeds give a different word.
+- English roots can have the "ngw" sound of *language* and *penguin*. About
+  0.05% of English seeds give a different word.
 - `createGenerator` copies its config. Editing a config, including
   `englishConfig`, no longer changes generators already built from it, or the
   default `generateWord`. Build a new generator to use the edited settings.
