@@ -68,6 +68,9 @@
   English seeds give a different word.
 - English roots can have the "ngw" sound of *language* and *penguin*. About
   0.05% of English seeds give a different word.
+- English roots no longer put "h" straight after another consonant, except "n",
+  as in *inherit* (before, *redhouse*, *allhep*). About 0.3% of English seeds
+  give a different word.
 - `createGenerator` copies its config. Editing a config, including
   `englishConfig`, no longer changes generators already built from it, or the
   default `generateWord`. Build a new generator to use the edited settings.
