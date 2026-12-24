@@ -205,6 +205,10 @@
   single after `e` before `d` or `t`, as in *medal* and *petal*. About 1 word in
   5,000 changes spelling, and no pronunciation changes. A suffix's spelling
   rules now read the stress of the whole word, not of the root alone.
+- English also doubles a last consonant after `qu` (*quitting*, not *quiting*),
+  where the root starts with its vowel (*upping*, not *uping*), and when it is
+  `z` (*whizzed*, not *whized*). About 1 word in 1,300 changes spelling, and no
+  pronunciation changes.
 - English no longer spells a "y" sound as `c` (*peffius*, not *peffcues*). The
   spellings are learned again with *accurate*, *accuracy* and *inaccuracies*
   read correctly. About 1 word in 1,200 changes spelling, and almost no
