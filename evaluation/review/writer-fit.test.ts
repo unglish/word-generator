@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { AlignedPair, AlignedRoot, AlignedSound } from "../corpus/writer-alignment-corpus.js";
 import {
   fitPairBigramTable, fitPairJoinTable, fitPairTrigramTable, hasNoVowelLetter, isLeftOutOfFit, isReadByLetterNames,
-  spellsVowelWithoutVowelLetter,
+  spellsVowelWithoutVowelLetter, withDoubledC,
 } from "../corpus/writer-fit.js";
 
 /** The vowel sounds these tests use; the aligner puts each in a nucleus. */
@@ -244,5 +244,31 @@ describe("roots left out of the fit (#604 W4)", () => {
     expect(bigram).toEqual(fitPairBigramTable(kept));
     expect(fitPairTrigramTable([...left, ...kept], bigram.pairs)).toEqual(fitPairTrigramTable(kept, bigram.pairs));
     expect(fitPairJoinTable([...left, ...kept])).toEqual(fitPairJoinTable(kept));
+  });
+});
+
+describe("roots corrected before the fit", () => {
+  // The aligner's readings of `accurate` and `accuse`, and of words with one of the misread pairs' letters.
+  const accurate = root("accurate", "a=æ c=k c=j ur=ɚ a=ə te=t");
+  const corrected = root("accurate", "a=æ cc=k u=j r=ɚ a=ə te=t");
+  const accuse = root("accuse", "a=ə cc=k u=j+u se=z");
+  const occur = root("occur", "o=ə cc=k ur=ɚ");
+  const accept = root("accept", "a=æ c=k c=s e=ɛ p=p t=t");
+
+  it("reads the `ccur` of `accurate` as `accuse` reads its `ccu`", () => {
+    expect(withDoubledC(accurate)).toEqual(corrected);
+  });
+
+  it("returns every other root itself", () => {
+    for (const other of [corrected, accuse, occur, accept]) expect(withDoubledC(other)).toBe(other);
+  });
+
+  it("fits all three tables from the corrected roots", () => {
+    const [raw, right] = [[accurate, accuse], [corrected, accuse]].map(roots => thrice(...roots));
+    const bigram = fitPairBigramTable(raw);
+    expect(bigram.pairs).not.toContain("c j");
+    expect(bigram).toEqual(fitPairBigramTable(right));
+    expect(fitPairTrigramTable(raw, bigram.pairs)).toEqual(fitPairTrigramTable(right, bigram.pairs));
+    expect(fitPairJoinTable(raw)).toEqual(fitPairJoinTable(right));
   });
 });

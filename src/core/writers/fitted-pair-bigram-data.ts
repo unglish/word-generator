@@ -19,6 +19,8 @@ export interface FittedTableSource {
   readonly roots: number;
   /** The rule that left aligned roots out of the fit, and how many it left out. */
   readonly leftOut: { readonly rule: string; readonly roots: number };
+  /** The rule that corrected aligned roots before the fit, and how many it corrected. */
+  readonly corrected: { readonly rule: string; readonly roots: number };
   readonly weighting: string;
 }
 

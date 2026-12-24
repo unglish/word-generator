@@ -4,7 +4,8 @@
  *
  * Every fit leaves out the roots CMU reads by their letters' names and the
  * roots the aligner gives a vowel sound to letters with no vowel letter (see
- * `isLeftOutOfFit`), so all three tables are fitted from the same roots. The
+ * `isLeftOutOfFit`), and corrects the ones it aligns `cc` wrongly in
+ * (`withDoubledC`), so all three tables are fitted from the same roots. The
  * pair tables also drop a one-sound pair whose letters too few of those
  * roots hold for its sound (`MIN_ONE_SOUND_PAIR_ROOTS`).
  */
@@ -71,8 +72,6 @@ export const spellsVowelWithoutVowelLetter = (pair: AlignedPair): boolean =>
 export const isLeftOutOfFit = (root: AlignedRoot): boolean =>
   isReadByLetterNames(root) || hasNoVowelLetter(root.spelling) || root.pairs.some(spellsVowelWithoutVowelLetter);
 
-const fitted = (roots: Iterable<AlignedRoot>): AlignedRoot[] => [...roots].filter(root => !isLeftOutOfFit(root));
-
 export type PairBigramCounts = Pick<FittedPairBigramTable, "pairs" | "follows">;
 
 /**
@@ -88,6 +87,31 @@ export function pairKeys({ pairs }: AlignedRoot): string[] {
 
 /** A pair's letters and plain sounds. */
 const plainPairKey = ({ letters, sounds }: AlignedPair): string => [letters, ...sounds.map(({ sound }) => sound)].join(" ");
+
+/** Names the correction `withDoubledC` makes, for the tables' `source`. */
+export const CORRECTED_RULE = "doubled-c-before-yur-v1";
+
+/** The aligner's pairs for the "ccur" of `accurate`, by `plainPairKey`, and the letters English spells each with. */
+const MISREAD_CCUR = ["c k", "c j", "ur ɚ"];
+const CCUR_LETTERS = ["cc", "u", "r"];
+
+/**
+ * The root with its "ccur" read as `cc` for /k/, `u` for /j/ and `r` for /ɚ/,
+ * as the aligner reads the `cc` and `u` of `accuse`, or the root itself when
+ * its pairs need no correction. The aligner gives the second `c` of
+ * `accurate`, `accuracy` and `inaccuracies` to /j/; fitted from them, a pair
+ * writer spells /j/ as `c` anywhere.
+ */
+export function withDoubledC(root: AlignedRoot): AlignedRoot {
+  const keys = root.pairs.map(plainPairKey);
+  const at = keys.findIndex((_, i) => MISREAD_CCUR.every((key, k) => keys[i + k] === key));
+  if (at < 0) return root;
+  return { ...root, pairs: root.pairs.map((pair, i) => ({ ...pair, letters: CCUR_LETTERS[i - at] ?? pair.letters })) };
+}
+
+/** The roots every table is fitted from, corrected. */
+const fitted = (roots: Iterable<AlignedRoot>): AlignedRoot[] =>
+  [...roots].filter(root => !isLeftOutOfFit(root)).map(withDoubledC);
 
 /** How many of `roots` hold each pair that `pick` takes, by `plainPairKey`. */
 function rootsHolding(roots: readonly AlignedRoot[], pick: (pair: AlignedPair) => boolean): Map<string, number> {

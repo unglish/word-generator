@@ -687,6 +687,12 @@ describe("pair trigram writer (#604 W4)", () => {
     expect(spellings("f", "j", "u", "r")).toContain("fur");
   });
 
+  it("spells the k of /kjɚ/ with cc, as in accurate, and never its y sound with c", () => {
+    const spellings = [...shares(writer, root("æ", "k", "j", "ɚ", "ə", "t"), 2000).keys()].map((key) => key.split("|"));
+    expect(spellings.some(([, k, y]) => k === "cc" && y === "u")).toBe(true);
+    expect(spellings.filter(([, , y]) => y === "c")).toEqual([]);
+  });
+
   it("starts a root with x for /z/ only before e or y, and never after a prefix (#487)", () => {
     const starts = (sounds: string[], prefixed: boolean) => new Set(Array.from({ length: 1_000 }, (_, seed) =>
       writeRoot(writer, { syllables: root(...sounds), rand: createSeededRng(seed), affixed: prefixed, prefixed }).written.clean.slice(0, 2)));
