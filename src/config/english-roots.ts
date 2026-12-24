@@ -62,14 +62,15 @@ const ENGLISH_BOUNDARY_CLUSTER_RULES: BoundaryClusterConstraintRule[] = [
   // Bilabial nasal + velar stop boundaries are disallowed.
   { mode: "ban", coda: { sounds: ["m"] }, onset: { manner: ["stop"], place: ["velar"] } },
 
-  // Rare/impossible across a syllable join in English; spelling dedup then
-  // hides them by erasing a letter that belonged to a different sound (#418):
-  // /ʃ.h/ (`sh`+`h`→`sh`) and /k.tʃ/ (`k`+`ch`→`ch`).
-  // A coda whose letter pairs with the onset `h` reads as one digraph inside a
-  // root (`s`+`h`, `t`+`h`, `p`+`h`, `g`+`h`, `c`+`h`), and /θ/ or /tʃ/ doubles
-  // or loses the `h`. English has these only at prefix and compound joins
-  // (mishap, hothouse, uphill), which root rules do not reach (#514).
-  { mode: "ban", coda: { sounds: ["ʃ", "s", "z", "ʒ", "t", "p", "g", "k", "θ", "tʃ"] }, onset: { sounds: ["h"] } },
+  // Inside a root, /h/ follows no consonant but /n/ (inherit, enhance). After
+  // many of them the spelling reads as one sound (`s`+`h`, `t`+`h`, `p`+`h`,
+  // `g`+`h`, `c`+`h`) or loses a letter (`sh`+`h`→`sh`) (#418, #514). After the
+  // rest, dictionary roots have /h/ only in compounds, the adhere family, abhor,
+  // and single words such as philharmonic and horehound. Root rules do not reach
+  // prefix and compound joins (mishap, hothouse, uphill).
+  { mode: "ban", coda: {}, onset: { sounds: ["h"] }, except: [["n", "h"]] },
+  // Rare across a syllable join, and spelling dedup hides it by erasing a letter
+  // that belonged to a different sound (`k`+`ch`→`ch`) (#418).
   { mode: "ban", coda: { sounds: ["k"] }, onset: { sounds: ["tʃ"] } },
 
   // Root-internal voicing restrictions (#485).

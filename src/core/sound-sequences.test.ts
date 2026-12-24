@@ -56,7 +56,7 @@ const REAL_WORDS: Record<string, Row[]> = {
     ["after", "ˈæf.tɚ"], ["number", "ˈnʌm.bɚ"], ["temper", "ˈtɛm.pɚ"], ["comfort", "ˈkʌm.fɚt"], ["anvil", "ˈæn.vəl"],
     ["pencil", "ˈpɛn.səl"], ["silver", "ˈsɪl.vɚ"], ["publish", "ˈpʌb.lɪʃ"], ["magnet", "ˈmæg.nət"], ["kidney", "ˈkɪd.ni:"],
     ["object", "ˈɑb.dʒɛkt"], ["advice", "əd.ˈvaɪs"], ["husband", "ˈhʌz.bənd"], ["wisdom", "ˈwɪz.dəm"], ["athlete", "ˈæθ.li:t"],
-    ["master", "ˈmæs.tɚ"], ["basket", "ˈbæs.kɪt"], ["enhance", "ɛn.ˈhæns"], ["adhere", "əd.ˈhɪr"],
+    ["master", "ˈmæs.tɚ"], ["basket", "ˈbæs.kɪt"], ["enhance", "ɛn.ˈhæns"], ["inherit", "ɪn.ˈhɛ.rɪt"],
     ["atlas", "ˈæt.ləs"], ["ethnic", "ˈɛθ.nɪk"], ["frenzy", "ˈfrɛn.zi:"],
   ],
   "a voiced and a voiceless sound that may meet": [
@@ -88,6 +88,7 @@ const REFUSED_REAL_WORDS: Record<string, [RefusedPart, Row[]]> = {
     ["mishap", "ˈmɪs.hæp"], ["hothouse", "ˈhɑt.haʊs"], ["uphill", "ˈʌp.hɪl"],
     ["football", "ˈfʊt.bɔl"], ["tomcat", "ˈtɑm.kæt"], ["popgun", "ˈpɑp.gʌn"],
   ]],
+  "h after a consonant other than n, which few roots have": ["join", [["adhere", "əd.ˈhɪr"], ["abhor", "əb.ˈhɔr"]]],
   "k before ch, which loses a letter when it is spelled": ["join", [["picture", "ˈpɪk.tʃɚ"]]],
   "a voiced sound before a voiceless one, which few roots have": ["join", [["vodka", "ˈvɑd.kə"]]],
   "endings that only a suffix makes": ["end", [["cabs", "ˈkæbz"], ["bugs", "ˈbʌgz"], ["width", "ˈwɪdθ"]]],
@@ -135,9 +136,11 @@ const IMPOSSIBLE_WORDS: Record<string, [RefusedPart, Row[]]> = {
   "zh, or the th of this, beside another consonant": ["join", [
     ["bezhda", "ˈbɛʒ.də"], ["withga", "ˈwɪð.gə"], ["talzha", "ˈtæl.ʒə"], ["banthe", "ˈbæn.ðə"],
   ]],
-  "h after a consonant that would read as one sound with it": ["join", [
+  "h after any consonant but n": ["join", [
     ["dishho", "ˈdɪʃ.həʊ"], ["wizho", "ˈwɪz.həʊ"], ["bigho", "ˈbɪg.həʊ"], ["bakho", "ˈbæk.həʊ"], ["methho", "ˈmɛθ.həʊ"],
     ["lachho", "ˈlætʃ.həʊ"], ["vizhho", "ˈvɪʒ.həʊ"],
+    ["bidho", "ˈbɪd.həʊ"], ["melho", "ˈmɛl.həʊ"], ["garho", "ˈgɑr.həʊ"], ["tibho", "ˈtɪb.həʊ"], ["lamho", "ˈlæm.həʊ"],
+    ["lufho", "ˈlʌf.həʊ"], ["bijho", "ˈbɪdʒ.həʊ"], ["nevho", "ˈnɛv.həʊ"],
   ]],
   "h after the vowel of cup or foot": ["join", [["buhut", "ˈbʌ.hʌt"], ["loohat", "ˈlʊ.hæt"]]],
   "any other vowel before ng": ["vowel", [
