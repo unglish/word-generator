@@ -1,6 +1,6 @@
 import { runInNewContext } from "node:vm";
 import { describe, it, expect } from "vitest";
-import { createGenerator } from "../index.js";
+import wordGenerator, { createGenerator } from "../index.js";
 import { englishConfig } from "./english.js";
 import {
   Affix,
@@ -57,6 +57,11 @@ describe("LanguageConfig", () => {
       expect(englishConfig.phonemeMaps.onset.size).toBeGreaterThan(0);
       expect(englishConfig.phonemeMaps.nucleus.size).toBeGreaterThan(0);
       expect(englishConfig.phonemeMaps.coda.size).toBeGreaterThan(0);
+    });
+
+    it("should take the default export's phonemes beside its own maps", () => {
+      const { phonemes } = wordGenerator.phonemes;
+      expect(() => validateConfig({ ...englishConfig, phonemes })).not.toThrow();
     });
   });
 
@@ -1434,6 +1439,7 @@ describe("affix open-final nucleus replacements", () => {
     [{ replacements: [["", 1]] }, /\.replacements contains an empty sound/],
     [{ replacements: [["i:", -1]] }, /\.replacements weight for "i:" must be a finite number >= 0/],
     [{ replacements: [["i:", 0]] }, /\.replacements total weight must be a finite number > 0/],
+    [{ replacements: [["ə", 1, ["?"]]] }, /\.replacements coda for "ə" contains unknown phoneme "\?"/],
     [{ probability: -1 }, /\.probability is -1, must be in \[0, 100\]/],
     [{ probability: 101 }, /\.probability is 101, must be in \[0, 100\]/],
   ])("rejects malformed suffix rule %o", (patch, message) => {

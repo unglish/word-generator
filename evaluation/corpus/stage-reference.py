@@ -255,7 +255,7 @@ def main():
         LENGTHS: ROOT / LENGTHS,
         "evaluation/corpus/stage-transitions.json": options.transitions,
         "evaluation/corpus/stage-references.json": options.reference_out,
-        "src/config/lexicon-reference.ts": options.runtime_out,
+        "src/config/data/american/lexicon-reference.ts": options.runtime_out,
     }
     write_json(options.pins_out, {name: sha256(path.read_bytes()).hexdigest() for name, path in inputs.items()})
 

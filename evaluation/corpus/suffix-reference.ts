@@ -1,5 +1,5 @@
 import { englishConfig } from "../../src/index.js";
-import { lexiconReference } from "../../src/config/lexicon-reference.js";
+import { lexiconReference } from "../../src/config/data/american/lexicon-reference.js";
 import { withLengthKeys } from "../../src/core/morphology/inflections.js";
 import { suffixLift, type FittedSuffixes, type SuffixCounts } from "../../src/core/morphology/suffix-choice.js";
 import type { MappedRootRow } from "./fit-tables.js";

@@ -389,7 +389,8 @@ export interface MorphophonemicRule {
 export interface OpenFinalNucleusReplacement {
   readonly sources: readonly string[];
   readonly stress?: readonly SyllableStressLevel[];
-  readonly replacements: readonly (readonly [sound: string, weight: number])[];
+  /** Vowels to choose from, each with its weight and any consonants that follow it, as an "r" does in a British "er". */
+  readonly replacements: readonly (readonly [sound: string, weight: number, coda?: readonly string[]])[];
   readonly probability?: number;
 }
 
@@ -432,7 +433,7 @@ export interface Affix {
   hostGroup?: string;
 }
 
-type TemplateWeights = Record<MorphologyTemplate, number>;
+export type TemplateWeights = Record<MorphologyTemplate, number>;
 
 export interface MorphologyConfig {
   enabled: boolean;
@@ -1149,7 +1150,7 @@ export function validateConfig(config: LanguageConfig): void {
   if (config.morphology?.boundaryPolicy?.fallbackBridgeOnsets) {
     validateBridgeOnsets(config.morphology.boundaryPolicy.fallbackBridgeOnsets, "morphology.boundaryPolicy.fallbackBridgeOnsets");
   }
-  if (config.morphology) validateMorphology(config.morphology, phonemeSounds);
+  if (config.morphology) validateMorphology(config.morphology, phonemeSounds, positionSounds.coda);
   assertKnownSounds(config.sonorityConstraints?.exempt ?? [], phonemeSounds, "sonorityConstraints.exempt");
   assertKnownSounds(optionalSetting(config, "checkedVowels") ?? [], positionSounds.nucleus, "checkedVowels");
   validateList(optionalSetting(config, "medialOnsetDrops") ?? [], "medialOnsetDrops", ({ onset, afterOpen }, label) => {
@@ -1207,7 +1208,11 @@ export function isRegExp(value: unknown): value is RegExp {
   }
 }
 
-function validateMorphology(morphology: MorphologyConfig, phonemeSounds: ReadonlySet<string>): void {
+function validateMorphology(
+  morphology: MorphologyConfig,
+  phonemeSounds: ReadonlySet<string>,
+  codaSounds: ReadonlySet<string>,
+): void {
   const validStress = new Set<SyllableStressLevel>(["primary", "secondary", "unstressed"]);
   const validateChoices = (values: readonly string[], label: string, allowEmpty: boolean): void => {
     if (!Array.isArray(values) || (!allowEmpty && !values.length)) {
@@ -1345,9 +1350,10 @@ function validateMorphology(morphology: MorphologyConfig, phonemeSounds: Readonl
       if (rule.stress !== undefined) validateStress(rule.stress, `${rl}.stress`);
       if (!Array.isArray(rule.replacements) || !rule.replacements.length) throw new Error(`${rl}.replacements must be a non-empty array`);
       let total = 0;
-      for (const [sound, weight] of rule.replacements) {
+      for (const [sound, weight, coda = []] of rule.replacements) {
         if (!sound || typeof sound !== "string") throw new Error(`${rl}.replacements contains an empty sound`);
         assertNonNegativeFinite(weight, `${rl}.replacements weight for "${sound}"`);
+        assertKnownSounds(coda, codaSounds, `${rl}.replacements coda for "${sound}"`);
         total += weight;
       }
       assertPositiveFinite(total, `${rl}.replacements total weight`);

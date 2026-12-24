@@ -3,7 +3,8 @@
 `generateWord({ trace: true })` records the whole root search in
 `trace.selection`. The stages, repairs and grapheme selections describe the
 returned attempt. The target in `trace.targetPhonemeCount` applies to the
-root before affixes.
+root before affixes. If a suffix gives the root's last vowel an "r", neither
+the target nor the lengths below count it.
 
 The first exact phoneme count wins (`status: "accepted"`, `acceptedBy: "exact"`).
 If all `criteria.maxAttempts` proposals miss the target, the earliest closest

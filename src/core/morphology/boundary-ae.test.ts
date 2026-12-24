@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { OpenFinalNucleusReplacement } from "../../config/language.js";
 import { createGenerator, englishConfig, generateWord, type LanguageConfig } from "../../index.js";
 import { findExample, searchSeeds } from "../../test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../../test-support/expect-same-draws.js";
@@ -292,6 +293,50 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     expect(secRepair).toMatchObject({ before: "ɑ" });
     expect(secRepair!.after).not.toBe("ɚ");
     expect(secondaryA.lexical!.root.at(-1)!.stress).toBe("ˌ");
+  });
+
+  /** Only words in -ing, with one replacement for a final /ə/. */
+  function onlyIng(replacement: OpenFinalNucleusReplacement["replacements"][number]) {
+    const { suffixes, ...morphology } = englishConfig.morphology!;
+    const ing = suffixes.find(({ written }) => written === "ing")!;
+    return createGenerator({
+      ...englishConfig,
+      morphology: {
+        ...morphology,
+        fittedSuffixes: undefined,
+        templateWeights: { bare: 0, prefixed: 0, suffixed: 1, both: 0 },
+        suffixes: [{ ...ing, openFinalNucleusReplacements: [{ sources: ["ə"], replacements: [replacement] }] }],
+      },
+    });
+  }
+  const closing = onlyIng(["ə", 1, ["r"]]);
+
+  it("adds the consonants a replacement brings, except after an onset that bans them", () => {
+    const { word } = findExample(
+      ({ trace }) => trace!.repairs.some(({ rule }) => rule === "repairAffixBoundaryNucleus"),
+      { property: "an open /ə/ closed with /r/ before -ing", limit: 1_000, generator: closing },
+    );
+    expect(word.lexical!.root.at(-1)).toMatchObject({ nucleus: [{ sound: "ə" }], coda: [{ sound: "r" }] });
+    expect(word.written.clean).toMatch(/r+ing$/);
+    expect(word.trace!.repairs).toContainEqual(expect.objectContaining({
+      rule: "repairAffixBoundaryNucleus",
+      before: "ə",
+      after: "ə r",
+      nucleusReplacement: expect.objectContaining({ coda: ["r"], edges: { initial: false, final: false } }),
+    }));
+
+    findExample(({ lexical }) => {
+      const { onset, nucleus, coda } = lexical!.root.at(-1)!;
+      return onset.at(-1)?.sound === "r" && nucleus[0].sound === "ə" && !coda.length;
+    }, { property: "an open /ə/ kept after an /r/ onset", limit: 5_000, generator: closing });
+  });
+
+  it("keeps the root those consonants join, which is then longer than planned", () => {
+    const traces = ({ generateWord }: Pick<typeof closing, "generateWord">) =>
+      Array.from({ length: 1_000 }, (_, seed) => generateWord({ seed, trace: true }).trace!);
+    const closed = traces(closing);
+    expect(closed.filter(({ repairs }) => repairs.some(({ after }) => after === "ə r")).length).toBeGreaterThan(5);
+    expect(closed.map(({ attempts }) => attempts)).toEqual(traces(onlyIng(["i:", 1])).map(({ attempts }) => attempts));
   });
 
   it("eliminates open /ə/ and /ɑ/ a+V joins while preserving suffix shares and avoiding rare-vowel spillover", { timeout: 60_000 }, () => {

@@ -4,7 +4,7 @@ Status: **built, except -ive in step 5.** Written 2026-12-22.
 
 ## The problem
 
-Each suffix in `src/config/english.ts` used to carry its own copy of every rule.
+Each suffix in the English config used to carry its own copy of every rule.
 
 - **Copies drift.** English had 22 spelling rules for the join, listed 157 times
   across 28 suffixes. #672 is a bug this caused: -ist, -ism, -ian and -ial have a
@@ -17,13 +17,14 @@ Each suffix in `src/config/english.ts` used to carry its own copy of every rule.
 ## What is built
 
 Rules have names and are written once. A suffix joins a **family** and inherits
-its settings. It can replace any of them.
+its settings. It can replace any of them. The rules are in
+`src/config/english-suffixes.ts`.
 
 ```ts
-const SUFFIX_FAMILIES = {
+const suffixFamilies = (variety) => ({
   native: { stressEffect: "none", spelling: [/* rule names */] },
-  latin:  { stressEffect: "attract-preceding", hostCondition: LATINATE_VOWEL_HOST, spelling: [/* rule names */] },
-};
+  latin:  { stressEffect: "attract-preceding", hostCondition: [/* a final consonant or "er" */], spelling: [/* rule names */] },
+});
 
 { family: "native", written: "ing", /* sounds, syllables */ }
 { family: "latin",  written: "ize", stressEffect: "none", /* ... */ }
@@ -109,8 +110,9 @@ Each is its own pull request.
 **British English** is the next planned variety (#555) and the check for this
 design. Doubling "l" in *travelling*, *traveller* and *marvellous*, but not
 *finalist*, is one new spelling rule named by the native family and -ous. It used
-to mean editing six suffixes. The tables aren't exported yet; that can wait until
-a variety needs them.
+to mean editing six suffixes. `englishVariety` in `src/config/english-variety.ts`
+builds the config of any variety from its own vowels and dictionary counts, so
+British English adds its data and not a second copy of these rules.
 
 **Other languages are out of scope.** Each needs its own sound-pattern and
 spelling tables (`fittedRoots` and `fittedSpellings`), so morphology is not what

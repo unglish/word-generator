@@ -8,7 +8,7 @@ surface has one vote. Bare and prefix-only forms drop out. The remaining
 -ed and -ing spellings identify their suffix. For -s, check the stem and
 possible prefix against the -s, -es or -ies form to exclude derivations
 such as *kindness*. The three counts must agree with the
-[lexicon reference](../src/config/lexicon-reference.ts). The original
+[lexicon reference](../src/config/data/american/lexicon-reference.ts). The original
 analysis misses some joins such as *panicking*, so zeros still allow exceptions.
 
 The first table groups roots by their final sound and stress before

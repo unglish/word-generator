@@ -1,5 +1,3 @@
-import { lexiconReference } from "./lexicon-reference.js";
-
 /**
  * Configuration constants for word generation weights and probabilities.
  *
@@ -98,20 +96,3 @@ export const CODA_LENGTH_POLYSYLLABIC_NONZERO: [number, number][] = [
 export const EQUAL_SONORITY_DROP_CHANCE = 90;
 /** Chance (out of 100) to drop a coda phoneme when coda sonority rises toward a consonant onset. */
 export const RISING_CODA_BOUNDARY_DROP_CHANCE = 25;
-
-// ---------------------------------------------------------------------------
-// Top-down phoneme-length targets
-// ---------------------------------------------------------------------------
-
-/** Joint root weights that give finished words the syllable counts of ordinary English words. */
-export const PHONEME_TO_SYLLABLE_WEIGHTS_LEXICON: Record<number, [number, number][]> =
-  Object.fromEntries(Object.entries(lexiconReference.rootLengths).map(([phones, syllables]) => [
-    Number(phones),
-    Object.entries(syllables).map(([count, weight]) => [Number(count), weight]),
-  ]));
-
-export const PHONEME_LENGTH_WEIGHTS_LEXICON: [number, number][] =
-  Object.entries(PHONEME_TO_SYLLABLE_WEIGHTS_LEXICON).map(([phones, syllables]) => [
-    Number(phones),
-    syllables.reduce((total, [, weight]) => total + weight, 0),
-  ]);

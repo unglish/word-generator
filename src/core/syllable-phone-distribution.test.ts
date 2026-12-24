@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateWords } from "../index.js";
-import { lexiconReference } from "../config/lexicon-reference.js";
+import { lexiconReference } from "../config/data/american/lexicon-reference.js";
 import { totalVariationPct, toPercentMap } from "./distribution-quality.js";
 
 const SEEDS = [42, 43, 44] as const;
