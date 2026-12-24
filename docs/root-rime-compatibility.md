@@ -33,6 +33,15 @@ another vowel there. It also bans /ŋ/, which only the unstressed /ə/ could
 precede. /j/ alone takes any vowel, as in *yard*. The generator checks
 the rule wherever it chooses an onset or a nucleus, and before spelling.
 
+An entry can also have `after`, the nuclei and last coda sounds that must come
+before the onset. The onset then can't start a root or follow an open syllable.
+English uses it for /gw/, which follows only /æŋ/, /ɪŋ/ or /ɛŋ/ and takes only
+/ɪ/, /ə/ or /i:/, as in *language*, *penguin* and *linguine*. That covers all 36
+ordinary CMU words with /ŋgw/. /i:/ is also the only one of the three that can
+end a root under primary stress. The generator checks `after` when it chooses an
+onset or a nucleus. The check before spelling covers the nucleus only, so don't
+let a boundary rule drop a listed coda sound before the onset.
+
 ### Following onset
 
 An entry with `followingOnset: true` also bans its consonants as the first onset

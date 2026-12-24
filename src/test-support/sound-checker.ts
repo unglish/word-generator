@@ -4,6 +4,7 @@ import { fittedClusterAllowed, rimeAccept } from "../core/engines/fitted-common.
 import { cloneSyllables } from "../core/lexical.js";
 import { repairRootNuclei, repairStressedNuclei } from "../core/nucleus-repair.js";
 import { runRootRepairs } from "../core/repair.js";
+import { isOnsetAllowedAfter } from "../core/rime-compatibility.js";
 import { buildRootPhonology, rootRules } from "../core/root-engine.js";
 import { prepareRootFinalCodas } from "../core/root-final-codas.js";
 import type { Phoneme, Syllable, WordGenerationContext } from "../types.js";
@@ -30,7 +31,8 @@ export function soundChecker(config: LanguageConfig) {
 
   return (syllables: readonly Syllable[]): RefusedPart | undefined => {
     const last = syllables.length - 1;
-    if (syllables.some(({ onset }, i) => !startAllowed[i === 0 ? 0 : 1](onset))) return "start";
+    if (syllables.some(({ onset }, i) => !startAllowed[i === 0 ? 0 : 1](onset)
+      || !isOnsetAllowedAfter(onset, syllables[i - 1]?.nucleus.at(-1)?.sound, syllables[i - 1]?.coda ?? [], rules.nucleusRepair.rimes.onsetRime))) return "start";
     if (syllables.some(({ coda }, i) =>
       i === last && rootEndings ? !rootEndings.has(text(coda)) : !endAllowed[i === last ? 0 : 1](coda))) return "end";
 

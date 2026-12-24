@@ -66,8 +66,16 @@ export interface CodaConstraints {
   homorganicNasalStop?: boolean;
   bannedNucleusCodaCombinations?: Array<{ nucleus: string[]; coda: string[]; followingOnset?: boolean }>;
   bannedOnsetRimeCombinations?: Array<{ onsetFinal: string[]; nucleus?: string[]; coda?: string[] }>;
-  /** For each of these whole onsets in a root, the only nuclei allowed and the coda sounds banned. */
-  wholeOnsetRimes?: Array<{ onsets: string[][]; nuclei: string[]; bannedCoda?: string[] }>;
+  /**
+   * For each of these whole onsets in a root, the only nuclei allowed and the coda sounds banned.
+   * With `after`, the onset can only follow a syllable with one of these nuclei and last coda sounds.
+   */
+  wholeOnsetRimes?: Array<{
+    onsets: string[][];
+    nuclei: string[];
+    bannedCoda?: string[];
+    after?: { nuclei: string[]; codaFinal: string[] };
+  }>;
 }
 
 export interface ClusterLimits {

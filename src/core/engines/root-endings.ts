@@ -5,7 +5,7 @@
  * those sounds one at a time seldom arrives at a shared one, so the last vowel but
  * one and everything after it are drawn together from the dictionary's counts.
  */
-import type { Phoneme, SyllableShapePlan } from "../../types.js";
+import type { Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
 import type { RNG } from "../../utils/random.js";
 import { prepareRootFinalCodas } from "../root-final-codas.js";
 import { fittedClusterAllowed, rimeAccept, type FittedEdgeConfig, type FittedRules } from "./fitted-common.js";
@@ -44,7 +44,7 @@ export const endingKey = (
 export function createEndingSampler(
   config: Pick<FittedEdgeConfig, "model" | "rootFinalCodas">,
   rules: FittedRules,
-  acceptsAfterRime: (coda: readonly Phoneme[], onset: readonly Phoneme[]) => boolean,
+  acceptsAfter: (previous: Syllable, onset: readonly Phoneme[]) => boolean,
 ): EndingSampler | undefined {
   const { rootEndings } = config.model;
   if (!rootEndings) return undefined;
@@ -72,7 +72,7 @@ export function createEndingSampler(
     const last = { onset: resolve.onset(onset), nucleus: resolve.nucleus(lastVowel), coda: resolve.coda(final) };
     if (!nucleus || !coda || !last.onset || !last.nucleus || !last.coda) return undefined;
     const legal = medialCoda(coda) && finalCoda(last.coda) && isAudited(lastVowel, last.coda)
-      && acceptsAfterRime(coda, last.onset) && rimeAccept(rules, last.onset, true)(last.nucleus, last.coda);
+      && acceptsAfter({ onset: [], nucleus, coda }, last.onset) && rimeAccept(rules, last.onset, true)(last.nucleus, last.coda);
     return legal ? { nucleus, coda, last: last as RootEnding["last"] } : undefined;
   }
 

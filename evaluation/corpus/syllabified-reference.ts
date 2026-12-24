@@ -2,7 +2,7 @@ import type { LanguageConfig } from "../../src/config/language.js";
 import { buildRuntime } from "../../src/core/generate.js";
 import { validateJunction } from "../../src/core/junction.js";
 import { isOrdinaryClusterCandidate } from "../../src/core/cluster-building.js";
-import { isNucleusCompatibleWithCoda, isNucleusCompatibleWithFollowingOnset, isNucleusCompatibleWithOnset } from "../../src/core/rime-compatibility.js";
+import { isNucleusCompatibleWithCoda, isNucleusCompatibleWithFollowingOnset, isNucleusCompatibleWithOnset, isOnsetAllowedAfter } from "../../src/core/rime-compatibility.js";
 import { noDraws } from "../../src/core/stage-streams.js";
 import type { ObservedWordInput } from "../../src/phonology/identity.js";
 import type { ClusterContext } from "../../src/types.js";
@@ -133,7 +133,8 @@ export function configClusterLicense(config: LanguageConfig): ClusterLicense {
     return validateJunction(coda, onset, config)
       && everyNucleusReading(leftNucleus, sound => inventory.nucleus.has(sound)
         && isNucleusCompatibleWithCoda(sound, coda, rimes.nucleusCoda)
-        && isNucleusCompatibleWithFollowingOnset(sound, coda, onset, rimes.followingOnset))
+        && isNucleusCompatibleWithFollowingOnset(sound, coda, onset, rimes.followingOnset)
+        && isOnsetAllowedAfter(onset, sound, coda, rimes.onsetRime))
       && everyNucleusReading(rightNucleus, sound => inventory.nucleus.has(sound)
         && isNucleusCompatibleWithOnset(sound, onset, rimes.onsetRime));
   };
