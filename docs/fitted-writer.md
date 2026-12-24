@@ -372,6 +372,13 @@ config:
   a root. After a consonant, none of the 430 fitted roots with /ju/ or /jʊ/
   writes a `y`, and 2 of the 47 with /jɚ/ do (*lanyard*, *vineyard*). Before
   other vowels a `y` can stay, as in *canyon* and *backyard*.
+- `hardExceptBeforeSounds` lists the only sounds the `forms` read right before.
+  They misread before every other sound and at the root's end. English uses it
+  for `x`: as /k/ before /s/ and /ʃ/ (*exceed*, *anxious*), as /g/ before /z/
+  and /ʒ/ (*exhibit*), and as /k ʃ/ before /u/ (*sexual*). No fitted root writes
+  `x` for a lone /k/ anywhere else. The writer did, in about 1 word in 1,700,
+  because its broader histories count `x` without the sound after it: `extudes`
+  for /ɛkˈtudz/ and `dexon` for /ˈdɛk.ʃən/.
 - `hardBeforeLast` lists letters the `forms` misread before only where that
   letter alone ends the root. English's `yoo-before-last` context gives a `u`
   for /ju/ its silent e there: *cute*, and `cupe` rather than `cup`. Of the 71

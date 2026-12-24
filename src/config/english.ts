@@ -412,6 +412,10 @@ export const englishConfig: LanguageConfig = {
       { name: "soft-g-zh", phoneme: "ʒ", forms: ["g"], hardBefore: gReadsHardBefore },
       { name: "hard-ch", phoneme: "k", forms: ["ch"], hardBefore: ["e", "i", "y"], atRootEnd: true },
       { name: "x-as-z", phoneme: "z", forms: ["x"], hardBefore: xReadsKsBefore },
+      // An x spells "k" only before "s" or "sh" (exceed, anxious), "g" before "z" (exhibit) and "ksh" before "oo" (sexual).
+      { name: "x-as-k", phoneme: "k", forms: ["x"], hardBefore: ["s"], hardExceptBeforeSounds: ["s", "ʃ"] },
+      { name: "x-as-g", phoneme: "g", forms: ["x"], hardBefore: [], hardExceptBeforeSounds: ["z", "ʒ"] },
+      { name: "x-as-ksh", phoneme: "k ʃ", forms: ["x"], hardBefore: [], hardExceptBeforeSounds: ["u"] },
       // A u reads as "w" before another vowel letter (quick, suave), but uu reads as one vowel (vacuum).
       { name: "w-before-u", phoneme: "w", forms: ["qu", "u"], hardBefore: ["u"] },
       { name: "y-before-u", phoneme: "j", forms: ["u"], hardBefore: ["u"] },

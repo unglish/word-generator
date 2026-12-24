@@ -292,6 +292,8 @@ export interface LetterContextRespelling {
   hardBeforeLast?: string[];
   /** Sounds the forms misread before, however those are spelled, only where a consonant sound comes before the forms: *accurate*, not *ackyourate*. */
   hardAfterConsonantBefore?: string[];
+  /** The only sounds the forms read right before. They misread before every other sound and at the root's end: *exceed*, not *extudes* for "ek-TOODZ". */
+  hardExceptBeforeSounds?: string[];
   atRootEnd?: boolean;
 }
 
@@ -1060,8 +1062,12 @@ export function validateConfig(config: LanguageConfig): void {
     if (rule.hardAfterConsonantBefore !== undefined) {
       assertKnownSounds(rule.hardAfterConsonantBefore, phonemeSounds, `${label}.hardAfterConsonantBefore`);
     }
+    if (rule.hardExceptBeforeSounds !== undefined) {
+      assertKnownSounds(rule.hardExceptBeforeSounds, phonemeSounds, `${label}.hardExceptBeforeSounds`);
+      if (!rule.hardExceptBeforeSounds.length) throw new Error(`${label}.hardExceptBeforeSounds must be nonempty`);
+    }
     const hasOtherCondition = rule.atRootEnd === true
-      || [rule.hardBeforeSounds, rule.hardBeforeLast, rule.hardAfterConsonantBefore].some((list) => !!list?.length);
+      || [rule.hardBeforeSounds, rule.hardBeforeLast, rule.hardAfterConsonantBefore, rule.hardExceptBeforeSounds].some((list) => !!list?.length);
     assertSingleLetters(rule.hardBefore, `${label}.hardBefore`, hasOtherCondition);
   });
   const fallbacks = optionalSetting(config, "fallbackSpellings");

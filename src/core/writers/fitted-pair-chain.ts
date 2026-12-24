@@ -60,6 +60,8 @@ export interface MisreadPair {
   readonly beforeLast?: readonly string[];
   /** Also forbid this pair before these sounds where a consonant sound comes before it. */
   readonly afterConsonantBefore?: readonly string[];
+  /** Also forbid this pair before every sound but these. */
+  readonly exceptBeforeSounds?: readonly string[];
   /** Also forbid this pair at the end of the root (under end-keyed or plain lookups). */
   readonly atEnd?: boolean;
 }
@@ -594,14 +596,17 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
   const misreadBeforeSounds = new Array<ReadonlySet<number> | undefined>(stride).fill(undefined);
   /** The sounds, by plain sound ID, that each pair misreads before when it follows a consonant. */
   const misreadAfterConsonant = new Array<ReadonlySet<number> | undefined>(stride).fill(undefined);
+  /** The only sounds, by plain sound ID, that each pair reads right before. */
+  const readsOnlyBefore = new Array<ReadonlySet<number> | undefined>(stride).fill(undefined);
   const soundIds = (sounds: readonly string[]) => new Set(sounds.flatMap((next) => plainSoundToId.get(next) ?? []));
-  for (const { letters: group, sound, before, beforeSounds, beforeLast = [], afterConsonantBefore, atEnd } of misread) {
+  for (const { letters: group, sound, before, beforeSounds, beforeLast = [], afterConsonantBefore, exceptBeforeSounds, atEnd } of misread) {
     const oldIdx = table.pairs.indexOf(`${group} ${sound}`);
     if (oldIdx > ROOT_EDGE) {
       const idx = oldToNew[oldIdx];
       hasMisread[idx] = 1;
       if (beforeSounds) misreadBeforeSounds[idx] = soundIds(beforeSounds);
       if (afterConsonantBefore) misreadAfterConsonant[idx] = soundIds(afterConsonantBefore);
+      if (exceptBeforeSounds) readsOnlyBefore[idx] = soundIds(exceptBeforeSounds);
       for (const [next, num] of spellingNumbers) {
         if (before.some((start) => next.startsWith(start)) || beforeLast.some((last) => next === `${last}$`)) misreadMatrix[idx * numSpellings + num] = 1;
       }
@@ -896,7 +901,8 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
       for (let s = slotStart[i]; s < slotStart[i + 1]; s++) {
         const p = slotPair[s];
         if ((n - i > 2 && misreadBeforeSounds[p]?.has(phoneIds[i]))
-          || (misreadAfterConsonant[p]?.has(phoneIds[i]) && followsConsonant(phones, i - pairLen[p]))) {
+          || (misreadAfterConsonant[p]?.has(phoneIds[i]) && followsConsonant(phones, i - pairLen[p]))
+          || readsOnlyBefore[p]?.has(phoneIds[i]) === false) {
           forbid(s);
           continue;
         }

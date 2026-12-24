@@ -19,7 +19,9 @@ function misreadPairs(constraints: WrittenFormConstraints, table: FittedPairBigr
   const hard = (constraints.hardLetters ?? []).flatMap(({ phoneme, letter, softBefore }) =>
     pairs.filter(([letters, sound]) => sound === phoneme && letters.endsWith(letter))
       .map(([letters]) => ({ letters, sound: phoneme, before: softBefore })));
-  const soft = (constraints.letterContexts ?? []).flatMap(({ phoneme, forms, hardBefore, hardBeforeSounds, hardBeforeLast, hardAfterConsonantBefore, atRootEnd }) =>
+  const soft = (constraints.letterContexts ?? []).flatMap(({
+    phoneme, forms, hardBefore, hardBeforeSounds, hardBeforeLast, hardAfterConsonantBefore, hardExceptBeforeSounds, atRootEnd,
+  }) =>
     forms.map((letters) => ({
       letters,
       sound: phoneme,
@@ -27,7 +29,8 @@ function misreadPairs(constraints: WrittenFormConstraints, table: FittedPairBigr
       ...(hardBeforeSounds ? { beforeSounds: hardBeforeSounds } : {}),
       ...(hardBeforeLast ? { beforeLast: hardBeforeLast } : {}),
       ...(hardAfterConsonantBefore ? { afterConsonantBefore: hardAfterConsonantBefore } : {}),
-      ...(atRootEnd ? { atEnd: true } : {}),
+      ...(hardExceptBeforeSounds ? { exceptBeforeSounds: hardExceptBeforeSounds } : {}),
+      ...(atRootEnd || hardExceptBeforeSounds ? { atEnd: true } : {}),
     })));
   return [...hard, ...soft];
 }

@@ -180,12 +180,15 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
   const misreadBeforeSounds = letters.map(() => new Set<string>());
   /** For each pair, the sounds after it that would misread it when a consonant is before it. */
   const misreadAfterConsonant = letters.map(() => new Set<string>());
-  for (const { letters: group, sound, before, beforeSounds = [], beforeLast = [], afterConsonantBefore = [], atEnd } of misread) {
+  /** For some pairs, the only sounds after it that would not misread it. */
+  const readsOnlyBefore = new Map<number, readonly string[]>();
+  for (const { letters: group, sound, before, beforeSounds = [], beforeLast = [], afterConsonantBefore = [], exceptBeforeSounds, atEnd } of misread) {
     const index = table.pairs.indexOf(`${group} ${sound}`);
     if (index > ROOT_EDGE) for (const letter of before) misreadBefore[index].add(letter);
     if (index > ROOT_EDGE) for (const next of beforeSounds) misreadBeforeSounds[index].add(next);
     if (index > ROOT_EDGE) for (const next of beforeLast) misreadBeforeLast[index].add(next);
     if (index > ROOT_EDGE) for (const next of afterConsonantBefore) misreadAfterConsonant[index].add(next);
+    if (index > ROOT_EDGE && exceptBeforeSounds) readsOnlyBefore.set(index, exceptBeforeSounds);
     if (atEnd) {
       for (const key of new Set([sound, ...rootEndLookups(sound, true), ...rootEndLookups(sound, false)])) {
         const endIndex = table.pairs.indexOf(`${group} ${key}`);
@@ -361,7 +364,8 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
         const next = phones[i].soundAtSpelling;
         const before = phones[i - widths[last] - 1];
         return (n - i > 2 && misreadBeforeSounds[last].has(next))
-          || (before !== undefined && before.segment !== "nucleus" && misreadAfterConsonant[last].has(next));
+          || (before !== undefined && before.segment !== "nucleus" && misreadAfterConsonant[last].has(next))
+          || readsOnlyBefore.get(last)?.includes(next) === false;
       };
 
       // A slot is a pair that can stand just before sound i: one-sound pairs first, then two-sound pairs.
