@@ -45,7 +45,7 @@ export interface FittedPairChainConfig {
 }
 
 /**
- * A one-sound pair that reads as another sound when the next pair starts
+ * A pair that reads as another sound when the next pair starts
  * with one of `before`: `c` for /k/ before e, i or y, `c` for /s/ before a,
  * o or u, `au` for "ow" before `ea`.
  */
@@ -55,6 +55,8 @@ export interface MisreadPair {
   readonly before: readonly string[];
   /** Also forbid this pair before these sounds, unless that sound and one more end the root. */
   readonly beforeSounds?: readonly string[];
+  /** Also forbid this pair where the next pair is one of these spellings and ends the root. */
+  readonly beforeLast?: readonly string[];
   /** Also forbid this pair at the end of the root (under end-keyed or plain lookups). */
   readonly atEnd?: boolean;
 }
@@ -574,14 +576,16 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
 
   // Misread matrices in new pair IDs.
   const misreadAtEnd = new Uint8Array(stride);
-  const spellingNumbers = new Map([...new Set(letters)].map((group, num) => [group, num]));
-  const spellingOf = Int32Array.from(letters, (group) => spellingNumbers.get(group)!);
+  /** Each pair's letters, marked `$` where they end the root. */
+  const spellings = letters.map((group, p) => (table.pairs[newToOld[p]]?.endsWith("$") ? `${group}$` : group));
+  const spellingNumbers = new Map([...new Set(spellings)].map((spelling, num) => [spelling, num]));
+  const spellingOf = Int32Array.from(spellings, (spelling) => spellingNumbers.get(spelling)!);
   const numSpellings = spellingNumbers.size;
   const misreadMatrix = new Uint8Array(stride * numSpellings);
   const hasMisread = new Uint8Array(stride);
   /** The sounds, by plain sound ID, that each pair misreads before. */
   const misreadBeforeSounds = new Array<ReadonlySet<number> | undefined>(stride).fill(undefined);
-  for (const { letters: group, sound, before, beforeSounds, atEnd } of misread) {
+  for (const { letters: group, sound, before, beforeSounds, beforeLast = [], atEnd } of misread) {
     const oldIdx = table.pairs.indexOf(`${group} ${sound}`);
     if (oldIdx > ROOT_EDGE) {
       const idx = oldToNew[oldIdx];
@@ -590,7 +594,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
         misreadBeforeSounds[idx] = new Set(beforeSounds.flatMap((next) => plainSoundToId.get(next) ?? []));
       }
       for (const [next, num] of spellingNumbers) {
-        if (before.some((start) => next.startsWith(start))) misreadMatrix[idx * numSpellings + num] = 1;
+        if (before.some((start) => next.startsWith(start)) || beforeLast.some((last) => next === `${last}$`)) misreadMatrix[idx * numSpellings + num] = 1;
       }
     }
     if (atEnd) {

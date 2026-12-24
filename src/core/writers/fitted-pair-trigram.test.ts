@@ -497,6 +497,7 @@ describe("pair trigram writer (#604 W4)", () => {
       { letters: "x", sound: "z", before: [..."abcdfghijklmnopqrstuvwxz"] },
       { letters: "qu", sound: "w", before: ["u"] },
       { letters: "u", sound: "w", before: ["u"] },
+      { letters: "u", sound: "j u", before: [], beforeLast: [..."bcdfghjklmnpqstvwxz"] },
     ]);
   });
 
@@ -675,6 +676,15 @@ describe("pair trigram writer (#604 W4)", () => {
     expect(spellings("k", "j", "u", "t").filter((form) => form.includes("qu"))).toEqual([]);
     expect(spellings("k", "j", "u").filter((form) => form.includes("quu"))).toEqual([]);
     expect(spellings("l", "ɪ", "k", "ɚ").some((form) => form.includes("qu"))).toBe(true);
+  });
+
+  it("adds a silent e after /ju/ and a last consonant, as in tube, but not before r", () => {
+    const spellings = (...sounds: string[]) => Array.from({ length: 2_000 }, (_, seed) =>
+      writeRoot(writer, { syllables: root(...sounds), rand: createSeededRng(seed) }).written.clean);
+    const tube = spellings("t", "j", "u", "b");
+    expect(tube).toContain("tube");
+    expect(tube).not.toContain("tub");
+    expect(spellings("f", "j", "u", "r")).toContain("fur");
   });
 
   it("starts a root with x for /z/ only before e or y, and never after a prefix (#487)", () => {

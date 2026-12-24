@@ -19,12 +19,13 @@ function misreadPairs(constraints: WrittenFormConstraints, table: FittedPairBigr
   const hard = (constraints.hardLetters ?? []).flatMap(({ phoneme, letter, softBefore }) =>
     pairs.filter(([letters, sound]) => sound === phoneme && letters.endsWith(letter))
       .map(([letters]) => ({ letters, sound: phoneme, before: softBefore })));
-  const soft = (constraints.letterContexts ?? []).flatMap(({ phoneme, forms, hardBefore, hardBeforeSounds, atRootEnd }) =>
+  const soft = (constraints.letterContexts ?? []).flatMap(({ phoneme, forms, hardBefore, hardBeforeSounds, hardBeforeLast, atRootEnd }) =>
     forms.map((letters) => ({
       letters,
       sound: phoneme,
       before: hardBefore,
       ...(hardBeforeSounds ? { beforeSounds: hardBeforeSounds } : {}),
+      ...(hardBeforeLast ? { beforeLast: hardBeforeLast } : {}),
       ...(atRootEnd ? { atEnd: true } : {}),
     })));
   return [...hard, ...soft];
