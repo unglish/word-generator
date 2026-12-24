@@ -107,12 +107,13 @@ Each is its own pull request.
 
 ## Other varieties
 
-**British English** is the next planned variety (#555) and the check for this
-design. Doubling "l" in *travelling*, *traveller* and *marvellous*, but not
-*finalist*, is one new spelling rule named by the native family and -ous. It used
-to mean editing six suffixes. `englishVariety` in `src/config/english-variety.ts`
-builds the config of any variety from its own vowels and dictionary counts, so
-British English adds its data and not a second copy of these rules.
+**British English** was the check for this design (#555). It adds four spelling
+rules and no second copy of the shared ones. Two double an "l" (*travelling* and
+*marvellous*, but *finalist*), one drops the "u" of "-our" (*humorous*), and one
+writes a single "l" (*skilful*). Each names the suffixes it goes before, in
+`suffixSpelling` in `src/config/british-english.ts`. `englishVariety` in
+`src/config/english-variety.ts` builds the config of any variety from its own
+vowels, rules and dictionary counts.
 
 **Other languages are out of scope.** Each needs its own sound-pattern and
 spelling tables (`fittedRoots` and `fittedSpellings`), so morphology is not what
@@ -129,4 +130,4 @@ too many one-syllable roots (34%, English 3%).
 - English counts come from 45,904 ordinary CMU spellings. Bases were found by
   spelling, so a few pairs are false. Some samples are small.
 - "ee" and "oo" count as heavy unless a vowel follows directly.
-- The British pattern has not been checked against a British dictionary.
+- The British rules were checked against the British spellings in VarCon.

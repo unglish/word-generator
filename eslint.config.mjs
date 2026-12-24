@@ -27,6 +27,12 @@ const SHARED_ENGLISH = [
   "src/elements/english-inventory.ts",
 ];
 
+/** Each list belongs to one variety: its config, its vowels and its dictionary counts. */
+const VARIETIES = [
+  ["src/config/english.ts", "src/elements/phonemes.ts", "src/config/data/american/"],
+  ["src/config/british-english.ts", "src/elements/british-vowels.ts", "src/config/data/british/"],
+];
+
 /** Let `modules` import nothing but `allowed`. */
 function importBoundary(modules, allowed, message) {
   return {
@@ -84,6 +90,10 @@ export default tseslint.config(
     SHARED_ENGLISH, [...ANY_LANGUAGE, ...SHARED_ENGLISH],
     "Varieties of English share this file. Take their data from the EnglishVariety it is given.",
   ),
+  ...VARIETIES.map((own) => importBoundary(
+    own, [...ANY_LANGUAGE, ...SHARED_ENGLISH, ...own],
+    "Each variety of English keeps its own data. Put what they share in english-variety.ts or english-inventory.ts.",
+  )),
   {
     files: ["src/core/**/*.ts"],
     ignores: ["**/*.test.ts"],
