@@ -8,8 +8,8 @@ import { renderPhone, renderPronunciation } from "../utils/pronunciation.js";
  */
 import { phonemes } from "../elements/phonemes.js";
 
-/** Named interop lens. v1 = Chimera inventory + English G2P glyph conventions. */
-export type NarrowIpaProfileId = "chimera-english-v1";
+/** Named interop lens: Chimera's sounds, for American or for British words. */
+export type NarrowIpaProfileId = "chimera-english-v1" | "chimera-british-v1";
 
 export interface NarrowIpaOptions {
   profile?: NarrowIpaProfileId;
@@ -59,6 +59,19 @@ const CHIMERA_ENGLISH_V1: NarrowIpaProfile = Object.freeze({
   ]),
 });
 
+/** Chimera has no ɜ. "Uh" is the nearest vowel it knows that adds no "r". It can say əʊ as written. */
+const CHIMERA_BRITISH_V1: NarrowIpaProfile = Object.freeze({
+  id: "chimera-british-v1",
+  defaults: CHIMERA_ENGLISH_V1.defaults,
+  remaps: Object.freeze([
+    Object.freeze({ from: "r", to: "ɹ" }),
+    Object.freeze({ from: "ɜ", to: "ə" }),
+    Object.freeze({ from: "ɡ", to: "g" }),
+    Object.freeze({ from: "i:", to: "i", when: "stripFleeceLength" as const }),
+    Object.freeze({ from: "iː", to: "i", when: "stripFleeceLength" as const }),
+  ]),
+});
+
 type SyllableLike = {
   readonly onset: readonly {
     readonly sound: string;
@@ -85,6 +98,8 @@ function resolveProfile(
   switch (id) {
   case "chimera-english-v1":
     return CHIMERA_ENGLISH_V1;
+  case "chimera-british-v1":
+    return CHIMERA_BRITISH_V1;
   default: {
     const _exhaustive: never = id;
     throw new Error(`unknown narrow IPA profile: ${String(_exhaustive)}`);
