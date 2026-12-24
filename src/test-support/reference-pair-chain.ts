@@ -174,9 +174,12 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
   const misreadBefore = letters.map(() => new Set<string>());
   /** Pairs forbidden at the end of a root (`ch` for /k/, #536). */
   const misreadAtEnd = new Uint8Array(letters.length);
-  for (const { letters: group, sound, before, atEnd } of misread) {
+  /** For each pair, the sounds after it that would misread it inside a root. */
+  const misreadBeforeSounds = letters.map(() => new Set<string>());
+  for (const { letters: group, sound, before, beforeSounds = [], atEnd } of misread) {
     const index = table.pairs.indexOf(`${group} ${sound}`);
     if (index > ROOT_EDGE) for (const letter of before) misreadBefore[index].add(letter);
+    if (index > ROOT_EDGE) for (const next of beforeSounds) misreadBeforeSounds[index].add(next);
     if (atEnd) {
       for (const key of new Set([sound, ...rootEndLookups(sound, true), ...rootEndLookups(sound, false)])) {
         const endIndex = table.pairs.indexOf(`${group} ${key}`);
@@ -346,6 +349,9 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
       const doubles = sounds.map((sound, i) => i + 1 < n ? double(sound, sounds[i + 1]) : NONE);
       const optionsAt = Int32Array.from(singles, (ones, i) => optionsNumber(ones, doubles[i]));
       const joinAt = joinSites(phones, doubles, joins);
+      /** Whether the sound at `i` would make `last` read as another sound. A sound that all but ends the root doesn't. */
+      const misreadsAt = (last: number, i: number): boolean =>
+        n - i > 2 && misreadBeforeSounds[last].has(phones[i].soundAtSpelling);
 
       // A slot is a pair that can stand just before sound i: one-sound pairs first, then two-sound pairs.
       // A state is a slot and, for order 3, a slot before it. An option is a pair that can spell sound i onward.
@@ -467,7 +473,7 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
           for (let k = 0; k < count; k++) optionIndex[optionPair[first + k]] = k;
           for (let s = slotStart[i]; s < slotStart[i + 1]; s++) {
             for (let k = 0; k < count; k++) {
-              ahead[k] = misreads(slotPair[s], optionPair[first + k]) ? 0 : finish[nextState(i, first + k, s)];
+              ahead[k] = misreads(slotPair[s], optionPair[first + k]) || misreadsAt(slotPair[s], i) ? 0 : finish[nextState(i, first + k, s)];
             }
             for (let c = contextStart[s]; c < contextStart[s + 1]; c++) {
               const start = chancesOf(contexts[c], optionsAt[i], optionPair, first, count);
@@ -534,6 +540,7 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
           const chances = chancePool;
           for (let k = 0; k < count; k++) {
             const reads = !misreads(slotPair[slot], optionPair[first + k])
+              && !misreadsAt(slotPair[slot], i)
               && !(i === 0 && prefixed && startsWordOnly.has(optionPair[first + k]));
             weights[k] = reads ? chanceAbove(state, optionPair[first + k], chances[start + k]) * finish[nextState(i, first + k, slot)] : 0;
             total += weights[k];

@@ -346,6 +346,11 @@ config:
 - English's `w-before-u` context makes `u` and `qu` for /w/ misread before
   another `u` (`scuute`, #686). A `u` still spells /w/ before other vowel
   letters, as in *quick* and *suave*.
+- A letter context can also list `hardBeforeSounds`: sounds its `forms`
+  misread before however they are spelled, unless that sound and one more end
+  the root. English's `k-before-y-sound` context stops `qu` and `que` spelling
+  the /k/ of /kju/ inside a root, which gave `quudowns` and `queuke`. Of the
+  fitted roots only *queue* writes it so, and a root can still end that way.
 
 The adapter takes one more set from the table itself: runs of letters across
 two spellings that read wrong and that no fitted root writes. There are three

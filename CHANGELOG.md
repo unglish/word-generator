@@ -184,6 +184,10 @@
 - English keeps the `y` of a stressed "eye" before *-ness*, *-ly* and *-less*, as
   in *shyness* (*tryness*, not *triness*). About 1 word in 9,500 changes
   spelling, and no pronunciation changes.
+- English spells the "KYOO" sound with `qu` only where it ends a root, as in
+  *queue* (*cudowns*, not *quudowns*). About 1 word in 3,300 changes spelling,
+  and no pronunciation changes. A custom config can set the same kind of rule
+  with `writtenFormConstraints.letterContexts[].hardBeforeSounds`.
 - English no longer writes `uu` for a "w" sound and the vowel after it
   (*scuute*, *squued*). About 1 word in 2,400 changes spelling, and no
   pronunciation changes (#686).

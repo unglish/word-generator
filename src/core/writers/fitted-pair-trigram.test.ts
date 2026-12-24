@@ -186,7 +186,7 @@ function misreadGroups(word: Word): string[] {
 const isVowelRun = ({ letters }: MisreadPair): boolean => /^[aeiou]{2,}$/.test(letters);
 /** A rule the adapter reads from the table: a vowel run, a tripled consonant, or a vowel letter before a closing group. */
 const isUnseenRun = (pair: MisreadPair): boolean => isVowelRun(pair)
-  || pair.before.every((start) => start.length > 1 || start === "x" || pair.letters.endsWith(start + start));
+  || pair.before.length > 0 && pair.before.every((start) => start.length > 1 || start === "x" || pair.letters.endsWith(start + start));
 
 describe("pair trigram writer (#604 W4)", () => {
   it("is English's writer and the default for a config that names none", () => {
@@ -473,7 +473,7 @@ describe("pair trigram writer (#604 W4)", () => {
   it("takes the misread pairs from the language's hard-letter and letter-context rules (#604 W5, #536)", () => {
     const { misread } = fittedPairTrigramConfig(configSections(englishConfig).spelling);
     const kRules = misread.filter((pair) => pair.sound === "k" && !isUnseenRun(pair));
-    const cRules = kRules.filter((pair) => pair.letters !== "ch");
+    const cRules = kRules.filter((pair) => pair.letters !== "ch" && !pair.letters.startsWith("qu"));
     expect(cRules.map((pair) => pair.letters)).toContain("c");
     expect(cRules.map((pair) => pair.letters)).toContain("cc");
     for (const pair of cRules) {
@@ -482,6 +482,11 @@ describe("pair trigram writer (#604 W4)", () => {
     }
     expect(kRules.filter((pair) => pair.letters === "ch")).toEqual([
       { letters: "ch", sound: "k", before: ["e", "i", "y"], atEnd: true },
+    ]);
+    expect(kRules.filter((pair) => pair.letters.startsWith("qu"))).toEqual([
+      { letters: "que", sound: "k", before: [], beforeSounds: ["j"] },
+      { letters: "qu", sound: "k", before: [], beforeSounds: ["j"] },
+      { letters: "qu", sound: "k", before: ["u"] },
     ]);
     expect(misread.filter((pair) => pair.sound !== "k" && !isUnseenRun(pair))).toEqual([
       { letters: "sc", sound: "s", before: ["a", "o", "u"] },
@@ -661,6 +666,15 @@ describe("pair trigram writer (#604 W4)", () => {
     const quick = searchSeeds({ property: "u for /w/ before another vowel letter", limit: 2_000 }, (seed) =>
       groupSites(generator.generateWord({ seed, trace: true })).find(({ letters, sound }) => letters === "u" && sound === "w"));
     expect(quick.next).not.toBe("u");
+  });
+
+  it("spells the k of /kju/ with qu only where the vowel ends the root, as in queue", () => {
+    const spellings = (...sounds: string[]) => Array.from({ length: 2_000 }, (_, seed) =>
+      writeRoot(writer, { syllables: root(...sounds), rand: createSeededRng(seed) }).written.clean);
+    expect(spellings("k", "j", "u")).toContain("queue");
+    expect(spellings("k", "j", "u", "t").filter((form) => form.includes("qu"))).toEqual([]);
+    expect(spellings("k", "j", "u").filter((form) => form.includes("quu"))).toEqual([]);
+    expect(spellings("l", "ɪ", "k", "ɚ").some((form) => form.includes("qu"))).toBe(true);
   });
 
   it("starts a root with x for /z/ only before e or y, and never after a prefix (#487)", () => {

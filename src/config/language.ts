@@ -282,6 +282,12 @@ export interface LetterContextRespelling {
   phoneme: string;
   forms: string[];
   hardBefore: string[];
+  /**
+   * Sounds the forms also misread before, however those are spelled, unless
+   * that sound and one more end the root: English spells "KYOO" with qu only
+   * in *queue*.
+   */
+  hardBeforeSounds?: string[];
   atRootEnd?: boolean;
 }
 
@@ -1045,7 +1051,8 @@ export function validateConfig(config: LanguageConfig): void {
     if (!rule.phoneme) throw new Error(`${label} phoneme must be nonempty`);
     assertSpellingForms(rule.forms, `${label}.forms`);
     if (rule.atRootEnd !== undefined && typeof rule.atRootEnd !== "boolean") throw new Error(`${label}.atRootEnd must be a boolean`);
-    assertSingleLetters(rule.hardBefore, `${label}.hardBefore`, rule.atRootEnd === true);
+    if (rule.hardBeforeSounds !== undefined) assertKnownSounds(rule.hardBeforeSounds, phonemeSounds, `${label}.hardBeforeSounds`);
+    assertSingleLetters(rule.hardBefore, `${label}.hardBefore`, rule.atRootEnd === true || !!rule.hardBeforeSounds?.length);
   });
   const fallbacks = optionalSetting(config, "fallbackSpellings");
   if (fallbacks !== undefined) {
