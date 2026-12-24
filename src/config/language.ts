@@ -281,6 +281,12 @@ export interface PronunciationConfig {
   stress: FittedStressRules;
   aspiration?: AspirationRules;
   vowelReduction?: VowelReductionConfig;
+  /**
+   * Sounds at the end of a syllable that are spoken only before a vowel. A
+   * British config lists "r": *car* is KAH, but *starry* keeps it.
+   * `Word.lexical`, which the spelling reads, keeps them everywhere.
+   */
+  prevocalicOnly?: readonly string[];
 }
 
 export interface HardLetterRespelling {
@@ -996,6 +1002,7 @@ export function validateConfig(config: LanguageConfig): void {
     coda: new Set(config.phonemeMaps.coda.keys()),
   };
   const { aspiration } = config.pronunciation;
+  assertKnownSounds(optionalSetting(config.pronunciation, "prevocalicOnly") ?? [], positionSounds.coda, "pronunciation.prevocalicOnly");
   if (aspiration) {
     assertAllowedKeys(aspiration, ["enabled", "targets", "rules", "fallbackProbability"], "pronunciation.aspiration");
     assertProbability(aspiration.fallbackProbability, "pronunciation.aspiration.fallbackProbability");

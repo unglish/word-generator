@@ -103,6 +103,7 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     aspiration: pronunciation.aspiration,
     vowelReduction: compileVowelReduction(pronunciation.vowelReduction, tables.phonemeBySound),
     secondaryStressBan: resolvedStress.nucleus.secondaryStressBan,
+    prevocalicOnly: new Set(pronunciation.prevocalicOnly),
   };
   const { maxOnsetLength, maxCodaLength } = tables;
   return {

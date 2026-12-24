@@ -501,6 +501,11 @@ a syllabic suffix. The spelling uses the lexical vowel and stress. Rule-based
 stress keys (`strategy`, `primary`, `secondary`, `rhythmic`, `syllableWeight`)
 were retired and are rejected by `validateConfig`.
 
+`prevocalicOnly` lists sounds that end a syllable in speech only when a vowel
+follows, as "r" does for speakers who say *car* without it but keep it in
+*starry*. The rule runs last. `word.syllables` and `word.pronunciation` lose the
+sound; `word.lexical` and the spelling keep it.
+
 Custom phonemes that do not appear in the fitted writer table must define a
 spelling in `fallbackSpellings` (for example, `fallbackSpellings: { ...englishConfig.fallbackSpellings, x: "kh" }`).
 

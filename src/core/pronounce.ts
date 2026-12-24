@@ -35,6 +35,8 @@ export interface PronunciationRuntimeConfig {
   /** Absent when reduction is off. */
   vowelReduction?: CompiledVowelReduction;
   secondaryStressBan?: readonly string[];
+  /** Sounds dropped from a coda unless the next sound is a vowel. */
+  prevocalicOnly: ReadonlySet<string>;
 }
 
 export function compileVowelReduction(
@@ -281,6 +283,14 @@ const reduceUnstressedVowels = (
 /** @internal exported for testing */
 export const _reduceUnstressedVowels = reduceUnstressedVowels;
 
+function dropUnlessPrevocalic(syllables: Syllable[], sounds: ReadonlySet<string>): void {
+  syllables.forEach((syllable, i) => {
+    const vowelFollows = syllables[i + 1]?.onset.length === 0;
+    syllable.coda = syllable.coda.filter(({ sound }, j) =>
+      !sounds.has(sound) || (vowelFollows && j === syllable.coda.length - 1));
+  });
+}
+
 export const realizePronunciation = (
   context: WordGenerationContext,
   pronunciation: PronunciationRuntimeConfig,
@@ -297,4 +307,5 @@ export const realizePronunciation = (
       pronunciation.secondaryStressBan,
     );
   }
+  dropUnlessPrevocalic(context.word.syllables, pronunciation.prevocalicOnly);
 };

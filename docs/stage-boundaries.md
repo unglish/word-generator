@@ -189,7 +189,8 @@ data.** The split must stay byte-identical, and has five parts:
   the ban list. E4 then can't drop a ban by retiring a weight.
 
 Legality is per variety, because the tables are built from each config. A
-non-rhotic variety simply has no coda /r/. Legality is not per engine, because
+non-rhotic variety still has a coda /r/ in its lexical form, and drops it when
+the word is rendered (Principle 2). Legality is not per engine, because
 morphology and the repairs need the same answer under every engine.
 
 ### Fitted English selection rules
@@ -307,7 +308,7 @@ yet.
 | --- | --- | --- |
 | Plan type parameter | G6 | `RootEngine<Plan>`, so a mora engine can use mora plans with a mora-aware default planner. |
 | Targets in other units | G3 | `RootTargets` and `score` become a variety-defined pair, for example moras for Japanese. |
-| Surface mapping rules | G4, G5 | `render_pronunciation` becomes an ordered rule list per variety: mergers, non-rhoticity, flapping, linking /r/, sandhi. |
+| Surface mapping rules | G4, G5 | Non-rhoticity and linking /r/ are built as `pronunciation.prevocalicOnly`. Mergers, flapping and sandhi would make `render_pronunciation` an ordered rule list per variety. |
 | Vowel table overrides | G4, G5 | A mapping can merge sounds but not split them. Today's inventory is already merged the General American way, with no /ɒ/ and no centring diphthongs. A British variety therefore needs its own vowel tables as well as mappings. |
 | Checks after mapping | G4 | Applying mappings after the repairs can create forms no repair checked, such as an open checked-final vowel once /r/ is dropped. Rerun the root checks on mapped forms, or order mappings with that in mind. |
 | Word-level constraints | G6, G7 | Harmony is legality, but it is word-level and non-adjacent, so string-set tables can't hold it. It becomes variety data checked by shared code, and morphology needs it too. |
