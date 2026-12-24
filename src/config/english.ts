@@ -64,9 +64,11 @@ const STRESSED_SHORT: readonly BoundarySyllableCondition[] = [
   { stress: ["primary"], nucleus: { sounds: [...FULL_SHORT_NUCLEI, "ɚ"] } },
   { stress: ["secondary"], nucleus: { sounds: FULL_SHORT_NUCLEI } },
 ];
+/** A root ending in one vowel letter and then `last`. The u of "qu" is not a vowel letter: quitting. */
+const oneVowelThen = (last: string) => new RegExp(`(^|[^aeiou]|qu)([aeiou])(${last})$`, "i");
 const DOUBLE_CONSONANT: BoundaryTransform = {
   name: "double-consonant",
-  match: /([^aeiou])([aeiou])([bdfglmnprt])$/i,
+  match: oneVowelThen("[bdfglmnprtz]"),
   replace: "$1$2$3$3",
   blockedBy: ["drop-silent-e"],
   boundarySyllable: STRESSED_SHORT,
@@ -75,12 +77,12 @@ const DOUBLE_CONSONANT: BoundaryTransform = {
 const DOUBLE_BEFORE_AL: BoundaryTransform = {
   ...DOUBLE_CONSONANT,
   name: "double-before-al",
-  match: /([^aeiou]|qu)([aeiou])((?<!e)[dt]|[bfglmnp])$/i,
+  match: oneVowelThen("(?<!e)[dt]|[bfglmnp]"),
 };
 const DOUBLE_VOICELESS_S: BoundaryTransform = {
   ...DOUBLE_CONSONANT,
   name: "double-voiceless-s",
-  match: /([^aeiou])([aeiou])(s)$/i,
+  match: oneVowelThen("s"),
   boundarySyllable: STRESSED_SHORT.map((condition) => ({ ...condition, coda: { sounds: ["s"] } })),
 };
 const VOICED_S_TO_ZZ: BoundaryTransform = {
@@ -92,8 +94,8 @@ const VOICED_S_TO_ZZ: BoundaryTransform = {
 const HARD_C_TO_CK: BoundaryTransform = {
   ...DOUBLE_CONSONANT,
   name: "hard-c-to-ck",
-  match: /([^aeiou][aeiou]c)$/i,
-  replace: "$1k",
+  match: oneVowelThen("c"),
+  replace: "$&k",
   boundarySyllable: STRESSED_SHORT.map((condition) => ({ ...condition, coda: { sounds: ["k"] } })),
 };
 const WEAK_IC: readonly BoundarySyllableCondition[] = [
@@ -102,12 +104,12 @@ const WEAK_IC: readonly BoundarySyllableCondition[] = [
 const UNSTRESSED_IC_TO_ICK: BoundaryTransform = {
   ...HARD_C_TO_CK,
   name: "unstressed-ic-to-ick",
-  match: /([^aeiou]ic)$/i,
+  match: /[^aeiou]ic$/i,
   boundarySyllable: WEAK_IC,
 };
 const HARD_C_TO_CK_BEFORE_SOFT: BoundaryTransform = {
   name: "hard-c-to-ck-before-soft",
-  match: /(^|[^aeiou])[aeiou]c$/i,
+  match: oneVowelThen("c"),
   replace: "$&k",
   blockedBy: ["drop-silent-e", "merge-vowel-e"],
   affixMatch: /^[eiy]/i,
