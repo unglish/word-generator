@@ -63,7 +63,6 @@ export interface PhonotacticTables {
   bannedSet?: Set<string>;
   clusterRepair?: "drop-coda" | "drop-onset";
   sonorityConstraints?: SonorityConstraints;
-  sonorityExemptSet?: Set<string>;
   sonorityBySound: Map<string, number>;
 }
 
@@ -125,7 +124,7 @@ function makeClusterRegex(patterns: string[]): RegExp | null {
 }
 
 export function buildPhonotacticTables(phonotactics: RootPhonotactics): PhonotacticTables {
-  const { clusterLimits: cl, sonorityConstraints: sc, codaConstraints, phonemeMaps } = phonotactics;
+  const { clusterLimits: cl, codaConstraints, phonemeMaps } = phonotactics;
   const sonorityLevels = inventorySonorityLevels(phonotactics.phonemes, phonotactics.sonorityHierarchy);
   const sonorityBySound = new Map<string, number>();
   const phonemeBySound = new Map<string, Phoneme>();
@@ -169,8 +168,7 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
     attestedCodaPrefixSet: cl?.attestedCodas ? buildPrefixSet(cl.attestedCodas) : undefined,
     bannedSet: bannedPairs.length > 0 ? new Set(bannedPairs.map(([a, b]) => `${a}|${b}`)) : undefined,
     clusterRepair: phonotactics.clusterConstraint?.repair,
-    sonorityConstraints: sc,
-    sonorityExemptSet: sc?.exempt ? new Set(sc.exempt) : undefined,
+    sonorityConstraints: phonotactics.sonorityConstraints,
     sonorityBySound,
   };
 }

@@ -6,7 +6,6 @@
 import { Phoneme, Syllable } from "../types.js";
 import type {
   ClusterLimits,
-  SonorityConstraints,
   CodaConstraints,
   RootRepairId,
 } from "../config/language.js";
@@ -47,11 +46,8 @@ function applyRootRepair(
         syllables,
         {
           clusterLimits: tables.clusterLimits,
-          sonorityConstraints: tables.sonorityConstraints,
           codaConstraints,
-          sonorityBySound: tables.sonorityBySound,
           codaAppendantSet: tables.codaAppendantSet,
-          sonorityExemptSet: tables.sonorityExemptSet,
         },
         trace,
       );
@@ -169,11 +165,8 @@ function getPlaceGroup(sound: string): string | undefined {
 
 export interface ClusterShapeOptions {
   clusterLimits?: ClusterLimits;
-  sonorityConstraints?: SonorityConstraints;
   codaConstraints?: CodaConstraints;
-  sonorityBySound?: Map<string, number>;
   codaAppendantSet?: Set<string>;
-  sonorityExemptSet?: Set<string>;
 }
 
 /**

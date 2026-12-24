@@ -171,7 +171,7 @@ data.** The split must stay byte-identical, and has five parts:
   and morphology read: the sonority tables, position inventories, invalid-cluster
   patterns, attested onset and coda sets and their prefix sets, allowed and
   banned finals, coda appendants, cluster limits, `bannedSet`, `clusterRepair`,
-  `sonorityConstraints`, `sonorityExemptSet` and `sonorityBySound`, the rime
+  `sonorityConstraints` and `sonorityBySound`, the rime
   policy, and the hiatus bridge options.
 - **Shared code.** Move `buildCluster`, `isValidCluster` and `buildPrefixSet` into
   a shared legality module, and delete morphology's copy.

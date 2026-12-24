@@ -3,7 +3,9 @@ import {
   type ClusterContext,
   type Phoneme,
 } from "../../types.js";
+import { isStop } from "../../utils/phonemes.js";
 import { codaShapeRejection } from "../coda-shape.js";
+import { isSonorityExempt } from "../junction.js";
 import {
   clusterBansAt,
   matchesClusterBan,
@@ -15,6 +17,7 @@ import type { CodaExtensionRejectionReason } from "../trace.js";
 export type ClusterLegalityRuntime = Pick<
   PhonotacticTables,
   | "sonorityLevels"
+  | "sonorityConstraints"
   | "invalidClusterRegexes"
   | "clusterLimits"
   | "codaConstraints"
@@ -156,14 +159,7 @@ function checkOnsetSonority(
 ): boolean {
   if (cluster.length === 0) return true;
 
-  const isSClusterException =
-    cluster.length === 1 &&
-    cluster[0].sound === "s" &&
-    (currPhoneme.sound === "t" ||
-      currPhoneme.sound === "p" ||
-      currPhoneme.sound === "k");
-
-  if (isSClusterException) return true;
+  if (cluster.length === 1 && isSonorityExempt(cluster[0], rt) && isStop(currPhoneme) && !currPhoneme.voiced) return true;
 
   if (currPhoneme.placeOfArticulation === prevPhoneme?.placeOfArticulation)
     return false;

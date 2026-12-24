@@ -4,9 +4,11 @@
  */
 import { getPhonemePositionWeight, type ClusterContext, type Phoneme } from "../types.js";
 import { codaShapeRejection } from "./coda-shape.js";
+import { isSonorityExempt } from "./junction.js";
 import { isCheckedOpenFinalAllowed, nucleusWordPositionWeight } from "./nucleus-position.js";
 import { isNucleusCodaPairAllowed } from "./rime-compatibility.js";
 import type { CodaExtensionRejectionReason } from "./trace.js";
+import { isStop } from "../utils/phonemes.js";
 import {
   clusterBansAt,
   matchesClusterBan,
@@ -135,13 +137,7 @@ function checkOnsetSonority(
   prevPhoneme: Phoneme | undefined,
 ): boolean {
   if (cluster.length === 0) return true;
-  if (
-    cluster.length === 1
-    && cluster[0].sound === "s"
-    && (currPhoneme.sound === "t" || currPhoneme.sound === "p" || currPhoneme.sound === "k")
-  ) {
-    return true;
-  }
+  if (cluster.length === 1 && isSonorityExempt(cluster[0], rt) && isStop(currPhoneme) && !currPhoneme.voiced) return true;
   if (currPhoneme.placeOfArticulation === prevPhoneme?.placeOfArticulation) return false;
   if (prevPhoneme?.mannerOfArticulation === "stop") {
     return currPhoneme.mannerOfArticulation === "glide" || currPhoneme.mannerOfArticulation === "liquid";
