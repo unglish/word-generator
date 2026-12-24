@@ -22,8 +22,8 @@ whenever the aligner changes.
 Each table records where it came from in `source`: the aligner version, the
 SHA-256 of the aligned corpus (the bytes `npm run align:writer-roots` writes to
 `aligned.jsonl`), the input pins, `roots`, the number of roots it was fitted
-from, and `leftOut`, the rule that left roots out and how many. Each root
-fitted is one vote.
+from, `leftOut`, the rule that left roots out and how many, and `corrected`,
+the rule that corrected roots and how many. Each root fitted is one vote.
 
 ## Roots left out
 
@@ -59,6 +59,18 @@ for /u/. No table holds a pair that spells a vowel sound with no vowel letter
 except the syllabic consonants and `r` for /ɚ/. The `r` for /ɑ r/ that the
 aligner gave `abattoir` left with it.
 
+## Roots corrected
+
+The aligner reads the "ccur" of `accurate`, `accuracy` and `inaccuracies` as
+`c` for /k/, `c` for /j/ and `ur` for /ɚ/. It reads the same letters of
+`accuse` and `occupy` as `cc` for /k/ and then `u`. Fitted from the three, the
+pair writers spelled /j/ as `c` in any root (`peffcues`, `ccondrodding`).
+
+`withDoubledC` in `evaluation/corpus/writer-fit.ts` reads the three as `cc`,
+`u` and `r` before any table is fitted, recorded as `doubled-c-before-yur-v1`.
+The roots stay in the fit, because they are evidence that English doubles the
+`c` there. No other fitted root gives `c` to /j/, so no table holds that pair.
+
 ## Spellings too few roots hold
 
 A spelling that one or two dictionary roots hold is no evidence of how
@@ -82,7 +94,7 @@ root that ends in /ʊ/. The rest of each root is counted as before, and the
 other pairs keep their order. Two-sound pairs are not left out here; the
 join table has [its own rule](#the-join-table).
 
-Under `writer-alignment-v2` the rule leaves out 208 of the 767 one-sound
+Under `writer-alignment-v2` the rule leaves out 208 of the 766 one-sound
 pair keys: 138 whose letters one root holds for the sound, 69 that two
 roots hold, and `u` for /ʊ/ at the root's end. Among them are `r` for /w/,
 `pb` for /b/, `cz` for /z/ (`czar`), `ge` for a final hard /g/ (`renege`),
@@ -169,8 +181,8 @@ first pair's letter when that pair has one letter, as `^b` in `box`.
 Its table, `src/core/writers/data/fitted-pair-trigram-v2.json` (203 KB, 64 KB
 gzipped), holds only the two-pair level. It numbers pairs as the bigram table
 does, records how many pairs that table has and is checked against it when
-loaded. It lists each two-pair history seen in a fitted root, 7,041 of them,
-and how often each pair follows it, 29,351 counts in all. No count is pruned
+loaded. It lists each two-pair history seen in a fitted root, 7,042 of them,
+and how often each pair follows it, 29,353 counts in all. No count is pruned
 beyond those of the [spellings too few roots hold](#spellings-too-few-roots-hold).
 
 The letter levels are not stored. `fitted-pair-letter-levels.ts` sums them
@@ -180,7 +192,7 @@ after the two pairs before it, unless one of the three is left out, and its
 letter keys depend only on those two pairs. So each letter level is the
 two-pair level summed over the histories that share a key. A root's first pair
 follows the edge alone, with every key `^`; the bigram table counts it after
-the edge. The sums have 3,725 letter-and-pair histories, 551 two-letter
+the edge. The sums have 3,724 letter-and-pair histories, 551 two-letter
 histories and 27 one-letter histories. Neither table changed when the letter
 levels were added.
 

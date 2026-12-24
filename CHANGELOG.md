@@ -192,6 +192,10 @@
   *cute* (*cupe*, not *cup*, for "KYOOP"). About 1 word in 1,900 changes
   spelling, and no pronunciation changes. A custom config can set the same kind
   of rule with `writtenFormConstraints.letterContexts[].hardBeforeLast`.
+- English no longer spells a "y" sound as `c` (*peffius*, not *peffcues*). The
+  spellings are learned again with *accurate*, *accuracy* and *inaccuracies*
+  read correctly. About 1 word in 1,200 changes spelling, and almost no
+  pronunciation changes.
 - English no longer writes `uu` for a "w" sound and the vowel after it
   (*scuute*, *squued*). About 1 word in 2,400 changes spelling, and no
   pronunciation changes (#686).

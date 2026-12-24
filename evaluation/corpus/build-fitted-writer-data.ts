@@ -27,11 +27,13 @@ import { X5_POPULATION } from "./syllabified-population.js";
 import { ALIGNMENT_VERSION, fitAligner } from "./writer-alignment.js";
 import { alignRoots, formatAlignedCorpus, rootSounds } from "./writer-alignment-corpus.js";
 import {
+  CORRECTED_RULE,
   fitPairBigramTable,
   fitPairJoinTable,
   fitPairTrigramTable,
   isLeftOutOfFit,
   LEFT_OUT_RULE,
+  withDoubledC,
 } from "./writer-fit.js";
 import { loadWriterRoots } from "./writer-roots.js";
 
@@ -50,6 +52,7 @@ const roots = await loadWriterRoots(values.source, values["phase-one"]);
 const inputs = roots.usable.map(rootSounds);
 const { aligned } = alignRoots(inputs, fitAligner(inputs));
 const leftOut = aligned.filter(isLeftOutOfFit);
+const corrected = aligned.filter(root => withDoubledC(root) !== root);
 const source: FittedTableSource = {
   alignment: ALIGNMENT_VERSION,
   alignedDigest: sha256(formatAlignedCorpus(aligned)),
@@ -58,6 +61,7 @@ const source: FittedTableSource = {
   codaAudit: X5_POPULATION.codaAudit,
   roots: aligned.length - leftOut.length,
   leftOut: { rule: LEFT_OUT_RULE, roots: leftOut.length },
+  corrected: { rule: CORRECTED_RULE, roots: corrected.length },
   weighting: "one vote per aligned audited root",
 };
 const bigram: FittedPairBigramTable = { version: FITTED_PAIR_BIGRAM_TABLE_VERSION, source, ...fitPairBigramTable(aligned) };
@@ -77,6 +81,7 @@ console.log(JSON.stringify({
   outDir: values["out-dir"],
   roots: aligned.length - leftOut.length,
   leftOut: leftOut.map(({ spelling }) => spelling),
+  corrected: corrected.map(({ spelling }) => spelling),
   pairs: bigram.pairs.length - 1,
   bigrams: bigram.follows.reduce((sum, next) => sum + next.length / 2, 0),
   trigramHistories: trigram.follows.length,
