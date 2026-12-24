@@ -53,6 +53,8 @@ export interface MisreadPair {
   readonly letters: string;
   readonly sound: string;
   readonly before: readonly string[];
+  /** Also forbid this pair before these sounds, unless that sound and one more end the root. */
+  readonly beforeSounds?: readonly string[];
   /** Also forbid this pair at the end of the root (under end-keyed or plain lookups). */
   readonly atEnd?: boolean;
 }
@@ -577,11 +579,16 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
   const numSpellings = spellingNumbers.size;
   const misreadMatrix = new Uint8Array(stride * numSpellings);
   const hasMisread = new Uint8Array(stride);
-  for (const { letters: group, sound, before, atEnd } of misread) {
+  /** The sounds, by plain sound ID, that each pair misreads before. */
+  const misreadBeforeSounds = new Array<ReadonlySet<number> | undefined>(stride).fill(undefined);
+  for (const { letters: group, sound, before, beforeSounds, atEnd } of misread) {
     const oldIdx = table.pairs.indexOf(`${group} ${sound}`);
     if (oldIdx > ROOT_EDGE) {
       const idx = oldToNew[oldIdx];
       hasMisread[idx] = 1;
+      if (beforeSounds) {
+        misreadBeforeSounds[idx] = new Set(beforeSounds.flatMap((next) => plainSoundToId.get(next) ?? []));
+      }
       for (const [next, num] of spellingNumbers) {
         if (before.some((start) => next.startsWith(start))) misreadMatrix[idx * numSpellings + num] = 1;
       }
@@ -812,22 +819,26 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
   const computeFinish = (sc: WriterScratch, n: number, enforceEnd: boolean): void => {
     const {
       slotStart, slotPair, slotFrom, posLetters, posLetterCount, finishByLetter,
-      slotL5Start, slotL5End, slotL5Id, slotL5Finish, ahead, g1Arr, g2Arr,
+      slotL5Start, slotL5End, slotL5Id, slotL5Finish, ahead, g1Arr, g2Arr, phoneIds,
     } = sc;
+    const forbid = (s: number): void => {
+      const from = slotFrom[s];
+      const fBase = s * ctxStride;
+      if (from < 0) {
+        finishByLetter[fBase] = 0;
+      } else {
+        const lBase = from * ctxStride;
+        for (let li = 0; li < posLetterCount[from]; li++) finishByLetter[fBase + posLetters[lBase + li]] = 0;
+      }
+      for (let j = slotL5Start[s], e = slotL5End[s]; j < e; j++) slotL5Finish[j] = 0;
+    };
     for (let s = slotStart[n]; s < slotStart[n + 1]; s++) {
       const p = slotPair[s];
       const blocked = enforceEnd && misreadAtEnd[p] === 1;
       const from = slotFrom[s];
       const fBase = s * ctxStride;
       if (blocked) {
-        if (from < 0) {
-          finishByLetter[fBase] = 0;
-        } else {
-          const lc = posLetterCount[from];
-          const lBase = from * ctxStride;
-          for (let li = 0; li < lc; li++) finishByLetter[fBase + posLetters[lBase + li]] = 0;
-        }
-        for (let j = slotL5Start[s], e = slotL5End[s]; j < e; j++) slotL5Finish[j] = 0;
+        forbid(s);
       } else {
         if (from < 0) {
           finishByLetter[fBase] = ctxEndChance[p];
@@ -870,6 +881,10 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
 
       for (let s = slotStart[i]; s < slotStart[i + 1]; s++) {
         const p = slotPair[s];
+        if (n - i > 2 && misreadBeforeSounds[p]?.has(phoneIds[i])) {
+          forbid(s);
+          continue;
+        }
         const pFl = finalLetter[p];
         const pL5Row = p * stride;
         const checkMr = hasMisread[p] === 1;
