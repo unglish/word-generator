@@ -9,7 +9,7 @@ import {
 } from "./rime-compatibility.js";
 import { allowedRootVowel, repairRootNuclei, repairStressedNuclei, rimeKey } from "./nucleus-repair.js";
 import { createNucleusSampler } from "./engines/fitted-common.js";
-import { attestedRimes, loadFittedEngineTables } from "./engines/fitted-data.js";
+import { attestedRimes } from "./engines/fitted-data.js";
 import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
 
 const phone = (sound: string): Phoneme => englishConfig.phonemes.find(p => p.sound === sound)!;
@@ -104,7 +104,7 @@ describe("lexical-root nucleus/coda compatibility", () => {
         stressedNucleusBan: [...(pronunciationStress.nucleus.stressedNucleusBan ?? []), "ɪ"],
       } } },
     });
-    const known = attestedRimes(loadFittedEngineTables());
+    const known = attestedRimes(englishConfig.fittedRoots);
     const repaired = Array.from({ length: 2_000 }, (_, seed) => generator.generateWord({ seed, morphology: false, trace: true }))
       .flatMap(word => word.trace!.repairs.filter(r => r.rule === "repairStressedNuclei"))
       .map(r => [r.after, ...r.nucleusReplacement!.coda].join(" "));
@@ -333,7 +333,7 @@ describe("rimes allowed after a whole onset", () => {
 
   it("keeps onsets with the same last sound apart in the nucleus sampler", () => {
     const rows = [{ outcome: "ɛ", weight: 10 }, { outcome: "u", weight: 1 }];
-    const model = { ...loadFittedEngineTables(), nucleusByOnset: { "mono|p": rows }, nucleusByOnsetClass: {}, onsetVowels: undefined };
+    const model = { ...englishConfig.fittedRoots, nucleusByOnset: { "mono|p": rows }, nucleusByOnsetClass: {}, onsetVowels: undefined };
     const sampler = createNucleusSampler(model, { ...rootPhonologyFor(config), repairs: [] });
     const draw = (onset: Phoneme[]) => sampler("mono", onset, () => 0)[0].sound;
     expect([draw(onsets[2]), draw(onsets[0]), draw(onsets[2])]).toEqual(["ɛ", "u", "ɛ"]);
@@ -382,7 +382,7 @@ describe("English rime ban rules", () => {
         bannedOnsetRimeCombinations: [{ onsetFinal: ["#"], nucleus: ["æ"] }],
       },
     });
-    const baseModel = loadFittedEngineTables();
+    const baseModel = englishConfig.fittedRoots;
     const model = {
       ...baseModel,
       nucleusByOnset: {

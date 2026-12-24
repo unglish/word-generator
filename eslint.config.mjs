@@ -3,7 +3,7 @@ import tseslint from "typescript-eslint";
 import globals from "globals";
 import { noBranchAssertion } from "./scripts/lib/no-branch-assertion.mjs";
 
-const ENGLISH_DATA = "(^|/)(config/(english[^/]*|lexicon-reference|weights)|elements/phonemes)(\\.js)?$";
+const ENGLISH_DATA = "(^|/)(config/(data/.*|english[^/]*|lexicon-reference|weights)|elements/phonemes)(\\.js)?$";
 
 /** Keep a module family's own config apart from the language config that `adapters` translates. */
 function languageConfigBoundary(subject, adapters) {

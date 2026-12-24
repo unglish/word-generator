@@ -80,7 +80,10 @@ for maximum batch throughput (~110k–120k words/sec on a 10-core machine), whil
 English uses `joint-rime-onset` to draw root sounds. It uses dictionary
 pronunciations to choose vowels in the context of the preceding consonant
 and consonant endings in the context of the vowel. Custom language configs
-that omit `rootEngine` also use `joint-rime-onset`.
+that omit `rootEngine` also use `joint-rime-onset`. The engine draws from the
+config's `fittedRoots`, counts of the sounds in dictionary roots. A config
+spread from `englishConfig` has the English counts. Any other config must set
+its own.
 
 A config names its writer, the stage that spells the root's sounds, with
 `writer`. English uses `fitted-pair-trigram`, a writer fitted to dictionary

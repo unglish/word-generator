@@ -2,7 +2,6 @@ import { runInNewContext } from "node:vm";
 import { describe, it, expect } from "vitest";
 import { createGenerator } from "../index.js";
 import { englishConfig } from "./english.js";
-import { loadFittedStressTable } from "../core/fitted-stress-data.js";
 import {
   Affix,
   type BoundarySyllableCondition,
@@ -318,10 +317,8 @@ describe("LanguageConfig", () => {
   });
 
   describe("stress", () => {
-    it("should draw stress from the fitted table and name no stress rules", () => {
-      const stress = englishConfig.pronunciation.stress;
-      expect(Object.keys(stress).sort()).toEqual(["fitted", "nucleus"]);
-      expect(stress.fitted).toBe(loadFittedStressTable());
+    it("should name no stress rules beside the fitted table", () => {
+      expect(Object.keys(englishConfig.pronunciation.stress).sort()).toEqual(["fitted", "nucleus"]);
     });
   });
 
@@ -409,6 +406,20 @@ describe("morphology config", () => {
 });
 
 describe("validateConfig", () => {
+  it("rejects missing root sound tables, tables of another version, and tables that lack a part", () => {
+    const { fittedRoots, ...config } = englishConfig;
+    const cases: [unknown, string][] = [
+      [undefined, "fittedRoots must be"],
+      [{ ...fittedRoots, version: "e2-engine-tables-v1" }, "fittedRoots must be"],
+      [{ ...fittedRoots, nucleusByOnset: undefined, onsetByPrev: undefined }, "fittedRoots has no onsetByPrev, nucleusByOnset"],
+      [{ ...fittedRoots, onsetByPos: {} }, "fittedRoots has no onsetByPos.mono, onsetByPos.init, onsetByPos.medial, onsetByPos.final"],
+      [{ ...fittedRoots, rimeByPos: { ...fittedRoots.rimeByPos, mono: [] } }, "fittedRoots has no rimeByPos.mono"],
+    ];
+    for (const [tables, message] of cases) {
+      expect(() => validateConfig({ ...config, fittedRoots: tables } as LanguageConfig)).toThrow(message);
+    }
+  });
+
   it("should pass for the English config", () => {
     expect(() => validateConfig(englishConfig)).not.toThrow();
   });

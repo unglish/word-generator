@@ -24,7 +24,7 @@ import { CMU_ROOT_SYLLABIFICATION_V1 } from "./syllabified-reference.js";
 
 export const ENGINE_TABLES_VERSION = "e2-engine-tables-v2";
 
-const DEFAULT_OUT = "src/core/engines/data/e2-engine-tables-v2.json";
+const DEFAULT_OUT = "src/config/data/american/e2-engine-tables-v2.json";
 const DEFAULT_MIRROR = "data/fitted/e2-engine-tables-v2.json";
 
 export type Pos = "mono" | "init" | "medial" | "final";

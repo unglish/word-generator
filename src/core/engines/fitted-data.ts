@@ -1,13 +1,10 @@
 /**
- * Fitted E2 tables used by the English joint-rime-onset and sound-first engines.
+ * The sound tables a fitted engine draws from. A config names its own in
+ * `fittedRoots`, built by `npm run fit:engine-tables`.
  *
  * `v2` preserves stress labels (`P`, `S`, `U`) on rimes and onset→nucleus
  * tables and separates primary-stressed monosyllables (`mono` / `mono:P`).
- * Loaded via a static JSON import so the browser / Vite worker bundle never
- * pulls in `node:fs` / `node:path` / `node:url`.
  */
-import fittedEngineTablesJson from "./data/e2-engine-tables-v2.json" with { type: "json" };
-
 export const FITTED_ENGINE_TABLES_VERSION = "e2-engine-tables-v2" as const;
 
 export type FittedPos = "mono" | "init" | "medial" | "final";
@@ -72,14 +69,25 @@ export interface FittedEngineTables {
   nucleusByOnsetClassStress: Record<string, FittedWeightedOutcome[]>;
 }
 
-const bundledTables = fittedEngineTablesJson as FittedEngineTables;
+const POSITIONS: readonly FittedPos[] = ["mono", "init", "medial", "final"];
+/** Callers can ask for roots of any length, so these need rows for every position. */
+const PARTS_BY_POSITION = ["onsetByPos", "codaByPos", "rimeByPos"] as const;
+const OTHER_PARTS = [
+  "rimeByPosStress", "onsetByPrev",
+  "nucleusByOnset", "nucleusByOnsetClass", "nucleusByOnsetStress", "nucleusByOnsetClassStress",
+] as const satisfies readonly (keyof FittedEngineTables)[];
 
-/** Load (and cache) the shipped fitted engine tables. */
-export function loadFittedEngineTables(): FittedEngineTables {
-  if (bundledTables.version !== FITTED_ENGINE_TABLES_VERSION) {
-    throw new Error(`Unexpected fitted engine tables version: ${bundledTables.version}`);
+/** Check tables supplied by a config. */
+export function validateFittedRoots(tables: FittedEngineTables | undefined): void {
+  if (tables?.version !== FITTED_ENGINE_TABLES_VERSION) {
+    throw new Error(`fittedRoots must be a "${FITTED_ENGINE_TABLES_VERSION}" table of root sounds. English ones are in englishConfig.fittedRoots.`);
   }
-  return bundledTables;
+  const missing = [
+    ...PARTS_BY_POSITION.flatMap((part) =>
+      POSITIONS.filter((pos) => !tables[part]?.[pos]?.length).map((pos) => `${part}.${pos}`)),
+    ...OTHER_PARTS.filter((part) => !tables[part]),
+  ];
+  if (missing.length) throw new Error(`fittedRoots has no ${missing.join(", ")}`);
 }
 
 /** Every rime the tables hold at any position and stress. */
