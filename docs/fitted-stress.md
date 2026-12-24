@@ -52,7 +52,7 @@ npm run fit:stress-table -- --source "$CMU_SOURCE" --phase-one "$ROOT_JSON"
 
 The inputs are the ones the [writer alignment](cmu-writer-alignment.md) takes.
 The command runs the aligner once and overwrites
-`src/core/data/fitted-stress-v1.json` (`--out` writes it elsewhere). Two runs
+`src/config/data/american/fitted-stress-v1.json` (`--out` writes it elsewhere). Two runs
 on the same commit give byte-identical files. Rerun it whenever the aligner or
 a rule that leaves roots out changes.
 

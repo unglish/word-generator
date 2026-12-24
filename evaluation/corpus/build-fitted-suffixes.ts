@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 import { fitSuffixes, readSuffixReference, scoreSuffixes } from "./suffix-reference.js";
 
 const { values } = parseArgs({ options: {
-  out: { type: "string", default: "src/config/english-suffixes-v1.json" },
+  out: { type: "string", default: "src/config/data/american/fitted-suffixes-v1.json" },
 } });
 const { source, digest, observations } = readSuffixReference();
 

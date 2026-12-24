@@ -24,7 +24,7 @@ import {
   type WrittenFormConstraints,
 } from "../config/language.js";
 import { optionalSetting } from "../config/optional-setting.js";
-import { attestedRimes, loadFittedEngineTables } from "./engines/fitted-data.js";
+import { attestedRimes, type FittedEngineTables } from "./engines/fitted-data.js";
 import type { RootPhonotactics } from "./phonotactic-tables.js";
 import type { RootRulesConfig } from "./root-engine.js";
 import type { BoundaryDropPolicy } from "./segment-boundaries.js";
@@ -38,6 +38,7 @@ export interface PhonologySection extends RootPhonotactics {
 /** How roots are built. */
 export interface RootSection extends RootRulesConfig {
   engine: string;
+  model: FittedEngineTables;
   shape: RootShapeWeights;
   /** Lengths of the root's first onset and last coda, which the pipeline draws. */
   edges: {
@@ -102,6 +103,7 @@ function rootSection(config: LanguageConfig): RootSection {
   const { generationWeights: { onsetLength, codaLength, boundaryPolicy }, hiatusPolicy } = config;
   return {
     engine: optionalSetting(config, "rootEngine") ?? DEFAULT_ROOT_ENGINE_ID,
+    model: config.fittedRoots,
     repairs: config.rootRepairs ?? DEFAULT_ROOT_REPAIRS,
     unstressedRootNuclei: optionalSetting(config, "unstressedRootNuclei"),
     rootRepetition: optionalSetting(config, "rootRepetition"),
@@ -154,5 +156,5 @@ export function configSections(config: LanguageConfig): ConfigSections {
     spelling: spellingSection(config),
     morphology: config.morphology,
   });
-  return { ...sections, phonology: { ...phonology, attestedRimes: attestedRimes(loadFittedEngineTables()) } };
+  return { ...sections, phonology: { ...phonology, attestedRimes: attestedRimes(config.fittedRoots) } };
 }

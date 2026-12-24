@@ -17,7 +17,7 @@ import { loadWriterRoots } from "./writer-roots.js";
 
 const { values } = parseArgs({ options: {
   source: { type: "string" }, "phase-one": { type: "string" },
-  out: { type: "string", default: `src/core/data/${FITTED_STRESS_TABLE_VERSION}.json` },
+  out: { type: "string", default: `src/config/data/american/${FITTED_STRESS_TABLE_VERSION}.json` },
 } });
 if (!values.source || !values["phase-one"]) throw new Error("Use --source PINNED_CMU --phase-one PINNED_PHASE_ONE.json [--out FILE]");
 
