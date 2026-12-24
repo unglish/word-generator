@@ -170,6 +170,10 @@
 
 ### Fixed
 
+- A `bannedNucleusCodaCombinations` rule with `followingOnset` bans a sound only
+  right after the vowel. It also banned the sound later in the coda, so a vowel
+  that stands only before "r" could not have the ending of *beard*. English words
+  do not change. See [the next sound](./docs/root-rime-compatibility.md#the-next-sound).
 - English picks each closed syllable's vowel knowing how many consonants will
   follow it. Roots with a long vowel before two consonants fall to about the
   dictionary's rate, so far fewer end like plurals (`ostrutz`) or in "ayks"

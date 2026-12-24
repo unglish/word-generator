@@ -132,8 +132,8 @@ export function configClusterLicense(config: LanguageConfig): ClusterLicense {
     if (last && first && runtime.bannedSet?.has(`${last.sound}|${first.sound}`)) return false;
     return validateJunction(coda, onset, config)
       && everyNucleusReading(leftNucleus, sound => inventory.nucleus.has(sound)
-        && isNucleusCompatibleWithCoda(sound, coda, rimes.nucleusCoda)
-        && isNucleusCompatibleWithFollowingOnset(sound, coda, onset, rimes.followingOnset)
+        && isNucleusCompatibleWithCoda(sound, coda, rimes)
+        && isNucleusCompatibleWithFollowingOnset(sound, coda, onset, rimes)
         && isOnsetAllowedAfter(onset, sound, coda, rimes.onsetRime))
       && everyNucleusReading(rightNucleus, sound => inventory.nucleus.has(sound)
         && isNucleusCompatibleWithOnset(sound, onset, rimes.onsetRime));

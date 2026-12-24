@@ -171,7 +171,7 @@ export function prepareRimes(
         if (banned && phones.some((p) => banned.has(p.sound))) return false;
         if (!hardOk(phones)) return false;
         if (!vowel) return phones.length === 0;
-        return isNucleusCompatibleWithCoda(vowel, phones, rimeRules.nucleusCoda);
+        return isNucleusCompatibleWithCoda(vowel, phones, rimeRules);
       };
       const fitted = byNucleus.get(vowel) ?? [];
       const stressP = primaryStressByNucleus?.get(vowel) ?? [];
@@ -279,7 +279,7 @@ export function rimeAccept(
     }
     if (bannedCoda && coda.some((p) => bannedCoda.has(p.sound))) return false;
     if (!hardOk(coda)) return false;
-    return isNucleusCompatibleWithCoda(nucleusSound, coda, rules.nucleusRepair.rimes.nucleusCoda);
+    return isNucleusCompatibleWithCoda(nucleusSound, coda, rules.nucleusRepair.rimes);
   };
 }
 
