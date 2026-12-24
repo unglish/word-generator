@@ -177,6 +177,10 @@
   the dictionary doesn't: *modrels*, not *modrles*, and *davel*, not *davle*.
   Words such as *candle* and *giggle* keep it. About 1 word in 1,200 changes
   spelling, and no pronunciation changes.
+- English drops a final `le` before *-ly*, as in *gently* (*mottly*, not
+  *mottlely*), and writes a weak final `ic` as `ical`, as in *basically*
+  (*blatically*, not *blaticly*). About 1 word in 1,500 changes spelling, and
+  no pronunciation changes.
 - English no longer writes `uu` for a "w" sound and the vowel after it
   (*scuute*, *squued*). About 1 word in 2,400 changes spelling, and no
   pronunciation changes (#686).

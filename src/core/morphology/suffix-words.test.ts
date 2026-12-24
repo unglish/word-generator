@@ -105,6 +105,20 @@ const REAL_WORDS: Record<string, Row[]> = {
     ["miracle", "ˈmɪ.rə.kəl", "ous", "miraculous"],
     ["cycle", "ˈsaɪ.kəl", "ist", "cyclist"],
   ],
+  "-le after a consonant drops before -ly": [
+    ["gentle", "ˈdʒɛn.təl", "ly", "gently"],
+    ["simple", "ˈsɪm.pəl", "ly", "simply"],
+    ["terrible", "ˈtɛ.rə.bəl", "ly", "terribly"],
+    ["sole", "ˈsəʊl", "ly", "solely"],
+    ["agile", "ˈæ.dʒəl", "ly", "agilely"],
+    ["settle", "ˈsɛ.təl", "ment", "settlement"],
+  ],
+  "a weak -ic takes -al before -ly": [
+    ["basic", "ˈbeɪ.sɪk", "ly", "basically"],
+    ["frantic", "ˈfræn.tɪk", "ly", "frantically"],
+    ["chic", "ˈʃi:k", "ly", "chicly"],
+    ["sick", "ˈsɪk", "ly", "sickly"],
+  ],
   "a k sound is written c before -tion": [
     ["suck", "ˈsʌk", "tion", "suction"],
   ],
