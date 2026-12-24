@@ -40,7 +40,7 @@ const goose = { ...phone("u"), nucleus: 2, startWord: 1, midWord: 1, endWord: 1 
 const bans = buildOnsetRimeBans(englishConfig.codaConstraints!.bannedOnsetRimeCombinations);
 const rimes = { onsetRime: bans };
 const stress = englishConfig.pronunciation.stress;
-const repairPolicy = (phonemes: Phoneme[]) => ({ phonemes, stress, rimes, forbidOpenCheckedFinal: false });
+const repairPolicy = (phonemes: Phoneme[]) => ({ phonemes, stress, rimes });
 function syllable(onset: string[], nucleus: Phoneme, coda: string[] = []): Syllable {
   return { onset: onset.map(phone), nucleus: [nucleus], coda: coda.map(phone), stress: "ˈ" };
 }

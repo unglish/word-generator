@@ -467,7 +467,8 @@ export interface LanguageConfig {
   fallbackSpellings?: Readonly<Record<string, string>>;
   clusterConstraint?: ClusterConstraint;
   codaConstraints?: CodaConstraints;
-  forbidOpenCheckedFinal?: boolean;
+  /** Short vowels that need a consonant after them at the end of a word, as in *book*. */
+  checkedVowels?: readonly string[];
   clusterLimits?: ClusterLimits;
   sonorityConstraints?: SonorityConstraints;
   morphology?: MorphologyConfig;
@@ -868,6 +869,9 @@ function rejectRemovedConfigKeys(config: LanguageConfig): void {
       "Single-sound onset bans, non-final coda bans and frequency multipliers have no direct replacement.",
     );
   }
+  if (hasRetiredValue(config, "forbidOpenCheckedFinal")) {
+    throw new Error("forbidOpenCheckedFinal was removed. List the vowels that cannot end a word in checkedVowels, or omit both.");
+  }
   for (const key of ["letterLengthTargets", "letterLengthRelaxedAfter"] as const) {
     if (hasRetiredValue(config.syllableStructure, key)) {
       throw new Error(
@@ -1132,6 +1136,7 @@ export function validateConfig(config: LanguageConfig): void {
   }
   if (config.morphology) validateMorphology(config.morphology, phonemeSounds);
   assertKnownSounds(config.sonorityConstraints?.exempt ?? [], phonemeSounds, "sonorityConstraints.exempt");
+  assertKnownSounds(optionalSetting(config, "checkedVowels") ?? [], positionSounds.nucleus, "checkedVowels");
   for (const [coda, onset] of config.clusterConstraint?.banned ?? []) {
     assertKnownSounds([coda], positionSounds.coda, "clusterConstraint.banned");
     assertKnownSounds([onset], positionSounds.onset, "clusterConstraint.banned");

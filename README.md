@@ -176,6 +176,7 @@ values supplied by an object spread or a proxy's `get` trap.
 | `gapSpellings` | Remove the field, even an empty list. A nonempty list previously disabled one-letter words, initial spelling limits and `pronunciation.stressedRootOpening`. These features now run independently. |
 | `writtenFormConstraints.letterContexts[].onsetBefore` | Remove the entire scoped rule to keep the fitted writer's previous behavior. Removing just the condition applies the rule to every matching spelling. |
 | `clusterWeights` | Filter `clusterLimits.attestedOnsets` for onsets with two or more sounds. Use `bannedWordFinalCodas` for final coda bans and `clusterConstraint` for syllable joins. Single-sound onset bans, non-final coda bans and frequency multipliers have no direct replacement. See [migrating cluster bans](#migrating-cluster-bans). |
+| `forbidOpenCheckedFinal` | List the vowels that cannot end a word in `checkedVowels`. In place of `true`, use `["ɪ", "ɛ", "æ", "ʌ", "ʊ"]`. In place of `false`, omit both fields. |
 | `syllableStructure.letterLengthTargets` and `letterLengthRelaxedAfter` | Remove both keys. Root selection uses phoneme counts. |
 | Rule-based stress and `pronunciation.stress.nucleus.unstressedNucleusBoost` | Use [fitted stress](./docs/pronunciation-config-migration.md#stress-schema). Keep only `stressedNucleusBan` and `secondaryStressBan` in `nucleus`. |
 

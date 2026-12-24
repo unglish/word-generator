@@ -37,6 +37,9 @@
   effect before, and the package always allowed /s/. English lists `["s"]`. A
   config that sets its own `sonorityConstraints` must list it too, to keep the
   same words. `validateJunction` reads the setting from the config you pass it.
+- `checkedVowels` replaces `forbidOpenCheckedFinal`. It lists the vowels that
+  cannot end a word, so a variety with other short vowels can name its own.
+  See [migrating custom language settings](./README.md#migrating-custom-language-settings).
 - Omitting `rootEngine` selects `joint-rime-onset`. Omitting `writer` selects
   `fitted-pair-trigram`. These are the only built-in choices. The package
   no longer includes `legacy-weighted`, `sound-first` or its tables, `legacy`,

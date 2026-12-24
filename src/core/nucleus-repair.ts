@@ -8,7 +8,6 @@ import type { Phoneme, Syllable, WordGenerationContext } from "../types.js";
 import getWeightedOption from "../utils/getWeightedOption.js";
 import { traceStage } from "./trace.js";
 import {
-  isCheckedOpenFinalAllowed,
   isNucleusWordPositionAllowed,
   nucleusWordEdges,
   nucleusWordPositionWeight,
@@ -22,7 +21,8 @@ export interface NucleusRepairPolicy {
   readonly phonemes: readonly Phoneme[];
   readonly stress: Pick<FittedStressRules, "nucleus">;
   readonly rimes: RootRimePolicy;
-  readonly forbidOpenCheckedFinal: boolean;
+  /** Vowels that cannot end the base word. */
+  readonly checkedVowels?: readonly string[];
   /** Rimes the engine can draw, by `rimeKey`. A repair picks from these when it can. */
   readonly attestedRimes?: ReadonlySet<string>;
 }
@@ -41,7 +41,7 @@ type RepairRule = "repairStressedNuclei" | "repairFinalStressedNuclei" | "repair
 
 function permitsWordPosition(phoneme: Phoneme, edges: WordEdges, policy: NucleusRepairPolicy): boolean {
   return isNucleusWordPositionAllowed(phoneme, edges)
-    && (!policy.forbidOpenCheckedFinal || isCheckedOpenFinalAllowed(phoneme, edges));
+    && !(edges.final && policy.checkedVowels?.includes(phoneme.sound));
 }
 
 function positionWeight(phoneme: Phoneme, edges: WordEdges, initialSyllable: boolean, finalSyllable: boolean): number {
