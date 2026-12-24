@@ -181,8 +181,13 @@ const SUFFIX_SPELLING = {
     rule: { name: "k-before-tion", match: /(?:ck|ch|qu|kh|k)$/i, replace: "c", boundarySyllable: [{ coda: { sounds: ["k"] } }] },
   },
   "pp-before-tion": { rule: { name: "pp-before-tion", match: /pp$/i, replace: "p" } },
+  // A stressed "eye" keeps its y before a consonant: shyness, but shied.
+  "keep-y": {
+    rule: { name: "keep-y", match: /y$/i, replace: "y", boundarySyllable: [{ stress: ["primary", "secondary"], nucleus: { sounds: ["aɪ"] } }] },
+    affixes: /^[^aeiou]/,
+  },
   // English keeps the y before i: carrying, but carried.
-  "y-to-i": { rule: Y_TO_I, affixes: /^[^i]/ },
+  "y-to-i": { rule: { ...Y_TO_I, blockedBy: ["keep-y"] }, affixes: /^[^i]/ },
   "y-to-i-es": { rule: Y_TO_I_ES },
   "drop-e-after-consonant": { rule: DROP_SILENT_E },
   "double-consonant": { rule: DOUBLE_CONSONANT, affixes: STARTS_WITH_VOWEL },
@@ -245,7 +250,7 @@ const SUFFIX_FAMILIES = {
   native: {
     stressEffect: "none",
     spelling: [
-      "drop-le", "ic-to-ical", ...FINAL_E, "y-to-i",
+      "drop-le", "ic-to-ical", ...FINAL_E, "keep-y", "y-to-i",
       "double-consonant", "double-voiceless-s", "voiced-s-to-zz", "hard-c-to-ck", "unstressed-ic-to-ick",
       ...HARD_C_BEFORE_SOFT,
       "collapse-ff", "collapse-ll", "collapse-mm", "collapse-nn", "collapse-ss",

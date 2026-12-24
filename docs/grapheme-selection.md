@@ -303,6 +303,9 @@ sounds of its final syllable. Both writers get the same reading, and so does
 | `vowel` | The root ends in its vowel and the e is part of its letters (`ee`, `ie`, `oe`, `ye`, or a lone e) | Merges with a suffix's e (*agreed*, *freer*, *died*); stays before other vowels (*agreeing*, *toeing*, *dyeing*, *agreeable*) |
 | `rhotic` | `re` for /ɚ/ after a consonant letter that is not the syllable's onset /r/ | Becomes `er` (*centering*, `temre` + `est` → `temerest`); a stressed /ɚ/ then doubles its r, as *deferring* |
 
+`keep-y` blocks `y-to-i` where a stressed "eye" meets a suffix that starts with a
+consonant: *shyness*, but *happiness* and *shied*.
+
 The final-e transforms run before `y-to-i`, so a merged `ye` takes i:
 `frye` + `ed` → `fried`, not `fryed`. Where English is inconsistent the rule
 stays simple: `ie` keeps its e before `-ing` (`tieing`; English *tying*),

@@ -73,6 +73,16 @@ const REAL_WORDS: Record<string, Row[]> = {
     ["play", "ˈpleɪ", "ed", "played"],
     ["play", "ˈpleɪ", "s", "plays"],
   ],
+  "y for a stressed \"eye\" stays before a consonant": [
+    ["shy", "ˈʃaɪ", "ness", "shyness"],
+    ["dry", "ˈdraɪ", "ness", "dryness"],
+    ["sly", "ˈslaɪ", "ly", "slyly"],
+    ["sky", "ˈskaɪ", "less", "skyless"],
+    ["happy", "ˈhæ.pi:", "ly", "happily"],
+    ["shy", "ˈʃaɪ", "ed", "shied"],
+    ["dry", "ˈdraɪ", "er", "drier"],
+    ["sky", "ˈskaɪ", "s", "skies"],
+  ],
   "plural -s": [
     ["dog", "ˈdɔg", "s", "dogs"],
     ["make", "ˈmeɪk", "s", "makes"],
