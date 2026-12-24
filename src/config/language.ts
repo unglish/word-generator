@@ -67,6 +67,10 @@ export interface CodaConstraints {
   bannedCodas?: string[];
   voicingAgreement?: boolean;
   homorganicNasalStop?: boolean;
+  /**
+   * Sounds that a nucleus never has in its coda. With `followingOnset`, it only never has them right
+   * after it: first in its coda or, if it has none, first in the next root syllable.
+   */
   bannedNucleusCodaCombinations?: Array<{ nucleus: string[]; coda: string[]; followingOnset?: boolean }>;
   bannedOnsetRimeCombinations?: Array<{ onsetFinal: string[]; nucleus?: string[]; coda?: string[] }>;
   /**
