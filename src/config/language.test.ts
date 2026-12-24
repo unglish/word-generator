@@ -1391,6 +1391,7 @@ describe("affix open-final nucleus replacements", () => {
     [{ replacements: [["", 1]] }, /\.replacements contains an empty sound/],
     [{ replacements: [["i:", -1]] }, /\.replacements weight for "i:" must be a finite number >= 0/],
     [{ replacements: [["i:", 0]] }, /\.replacements total weight must be a finite number > 0/],
+    [{ replacements: [["ə", 1, ["?"]]] }, /\.replacements coda for "ə" contains unknown phoneme "\?"/],
     [{ probability: -1 }, /\.probability is -1, must be in \[0, 100\]/],
     [{ probability: 101 }, /\.probability is 101, must be in \[0, 100\]/],
   ])("rejects malformed suffix rule %o", (patch, message) => {

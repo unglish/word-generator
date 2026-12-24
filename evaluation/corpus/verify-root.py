@@ -39,7 +39,9 @@ SOURCES = [
     "evaluation/corpus/cmu.ts", "evaluation/corpus/identity.ts", "evaluation/corpus/joint.ts",
     "evaluation/corpus/root-cli.ts", "evaluation/corpus/root-reference.ts", "evaluation/corpus/root-stripping.ts",
     "evaluation/corpus/root-config.ts", "evaluation/review/wordlikeness/model.ts",
-    "src/config/english.ts", "src/config/weights.ts", "src/elements/phonemes.ts",
+    "src/config/english.ts", "src/config/english-roots.ts", "src/config/english-suffixes.ts",
+    "src/config/english-variety.ts", "src/config/weights.ts", "src/elements/english-inventory.ts",
+    "src/elements/phonemes.ts",
     PROJECTION, CMU["license"],
 ]
 ASCII = re.compile(r"[a-z]+")

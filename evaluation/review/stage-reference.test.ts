@@ -13,7 +13,7 @@ it("pins the builder, its transition and coda inputs, and both generated stage r
     "evaluation/corpus/root-coda-exclusions.json",
     "evaluation/corpus/stage-transitions.json",
     "evaluation/corpus/stage-references.json",
-    "src/config/lexicon-reference.ts",
+    "src/config/data/american/lexicon-reference.ts",
   ]);
   for (const [file, sha256] of Object.entries(pins)) {
     expect(createHash("sha256").update(readFileSync(resolve(root, file))).digest("hex"), file).toBe(sha256);

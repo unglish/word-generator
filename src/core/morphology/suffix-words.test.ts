@@ -6,8 +6,8 @@ import { suffixJoiner } from "../../test-support/suffix-joiner.js";
  * What the English suffix rules should do, as words: a root, how it sounds, a
  * suffix and the whole word. Where the suffix changes the root's sounds or main
  * stress, or might wrongly change them, the root as it sounds in that word
- * comes last. The rules in `config/english.ts` say how; this says whether that
- * is English. Use a real word if there is one.
+ * comes last. The rules in `config/english-suffixes.ts` say how; this says
+ * whether that is English. Use a real word if there is one.
  */
 type Row = [root: string, sounds: string, suffix: string, word: string, joined?: string];
 

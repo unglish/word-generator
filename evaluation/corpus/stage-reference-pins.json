@@ -1,7 +1,7 @@
 {
-  "evaluation/corpus/stage-reference.py": "c5e6e85991d3df29040684f33e7db3a01fd4a3c280f2b58b4658d6e893504d47",
+  "evaluation/corpus/stage-reference.py": "7a7098ff1c46411767ec0ec5540e89fe1f4ad3204f6edc62b96b82caba85e503",
   "evaluation/corpus/root-coda-exclusions.json": "e8076811e7dd4a7a1a47daec6fd60284ee7bdd984e5765fb93cadd4c4ff08dbd",
   "evaluation/corpus/stage-transitions.json": "00071f7d9a336ee11d935a00a6484498a0805708bb7a48ea64b01086b8d8e254",
   "evaluation/corpus/stage-references.json": "6497f4c0af48137c5906eb6d3d80312ed7ceace2397155e22d485ae861733ded",
-  "src/config/lexicon-reference.ts": "558cccb99e8f726938013abc4e5d232840acef42b91f2baf286eaba17e0dc745"
+  "src/config/data/american/lexicon-reference.ts": "558cccb99e8f726938013abc4e5d232840acef42b91f2baf286eaba17e0dc745"
 }

@@ -348,6 +348,8 @@
 - `pronunciation.prevocalicOnly` lists sounds that are spoken at the end of a
   syllable only when a vowel follows, as British speakers do with "r". The
   spelling and `Word.lexical` keep them. English does not set it.
+- A replacement in a suffix's `openFinalNucleusReplacements` can bring
+  consonants with its vowel, as in `["ə", 15, ["r"]]`.
 - `Affix.hostCondition` lists conditions on the root syllable at the join,
   the final syllable for a suffix and the first for a prefix (#462). When the
   root meets none of them, the generator redraws the affix by weight from the

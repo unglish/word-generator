@@ -3,7 +3,7 @@ import tseslint from "typescript-eslint";
 import globals from "globals";
 import { noBranchAssertion } from "./scripts/lib/no-branch-assertion.mjs";
 
-const ENGLISH_DATA = "(^|/)(config/(data/.*|english[^/]*|lexicon-reference|weights)|elements/phonemes)(\\.js)?$";
+const ENGLISH_DATA = "(^|/)(config/(data/.*|english[^/]*|weights)|elements/[^/]*)(\\.js)?$";
 
 const SOUND_MESSAGE = "src/core works for any language. Name sounds in the generator's config, or test a sound's features.";
 const IPA_STRING = { selector: "Literal[value=/[æðŋθɐ-ʯ]/]", message: SOUND_MESSAGE };
@@ -72,6 +72,16 @@ export default tseslint.config(
     files: ["src/core/**/*.ts"],
     ignores: ["**/*.test.ts", "src/core/writers/**", "src/core/morphology/**"],
     rules: { "no-restricted-syntax": ["error", IPA_STRING, ONE_LETTER_STRING] },
+  },
+  {
+    // Varieties of English share these. Each variety's own data comes in through EnglishVariety.
+    files: ["src/config/english-*.ts", "src/elements/english-inventory.ts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": ["error", { patterns: [{
+        regex: "(^|/)(data/.*|english|elements/phonemes)(\\.js)?$",
+        message: "Varieties of English share this file. Take their data from the EnglishVariety it is given.",
+      }] }],
+    },
   },
   {
     // Root engines are built from the config's root section and the shared

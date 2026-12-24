@@ -396,7 +396,9 @@ can choose another vowel before spelling the root. This makes endings such
 as `-ied` and `-ier` more common and reduces `ae` across the suffix boundary.
 The rule changes pronunciation and can change which attempt wins. It leaves
 bare roots and plurals in `-s` alone. Omit this setting on a custom suffix
-to keep the original vowel.
+to keep the original vowel. A replacement is a vowel, its weight and any
+consonants that follow it, so a variety with an "r" in its "er" can list
+`["ə", 15, ["r"]]`.
 
 After retuning those tables, run:
 

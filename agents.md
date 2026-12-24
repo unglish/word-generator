@@ -48,8 +48,10 @@ Operational guidance for human contributors and coding agents working in
 
 1. Generate words through public APIs (`generateWord`, `generateWords`,
    `createGenerator`) only.
-2. Add phoneme inventory changes in `src/elements/phonemes.ts` and maintain the
-   existing typed object structure.
+2. Add American vowel changes in `src/elements/phonemes.ts` and consonant
+   changes, which every variety of English shares, in
+   `src/elements/english-inventory.ts`. Maintain the existing typed object
+   structure.
 3. Update fitted spelling behavior in `src/core/writers/*` and `evaluation/corpus/*`.
 4. Add syllable/repair rules in `src/core/*` with tests that validate both
    structure and output behavior.
@@ -66,6 +68,7 @@ Operational guidance for human contributors and coding agents working in
 | A branch cannot serve as its own test witness. | ESLint rejects conditional boolean assertions whose branch already proves the result. `findExample` fails when a required witness is absent. |
 | A generator has one config, and a root engine reads only its root section and the legality tables built once from its phonology section. | Engine factories take their own config type and the shared `RootPhonology`. In the engine modules listed in `eslint.config.mjs`, ESLint rejects `LanguageConfig` imports from `config/language.js`, imports from `config/english.js`, `config/english-roots.js`, `elements/phonemes.js` and the package `index`; inline `import()` types are not checked. Only `src/core/config-sections.ts` splits a language config into those sections. `src/core/engine-config.test.ts` checks that the tables are built once per generator and that engines take repairs, hiatus bridges and onset classes from that one config. |
 | The generator core does not depend on the English config, and names no sounds. | ESLint rejects imports of the English config and its data anywhere in `src/core/`. It also rejects any string there with an IPA letter in it, and one-letter strings such as `"s"` outside `src/core/writers/` and `src/core/morphology/`, which compare written letters. Tests are exempt. |
+| Varieties of English share their rules and keep their own data. | `englishVariety` in `src/config/english-variety.ts` builds each variety's config from an `EnglishVariety`. ESLint stops the shared files (`src/config/english-*.ts` and `src/elements/english-inventory.ts`) importing any variety's data. |
 | Writers and morphology read only their own config sections. | The same ESLint rule covers `src/core/writers/` and `src/core/morphology/`. |
 | Editing a config does not change a generator already built from it. | `src/core/config-sections.ts` copies every setting. `src/core/engine-config.test.ts` empties a config after building from it and compares the words. |
 | The English suffix rules write English words. | `src/core/morphology/suffix-words.test.ts` joins each root and suffix in its table with the generator's own code and compares the whole word. |
