@@ -10,13 +10,10 @@ import type { FittedEngineTables } from "../core/engines/fitted-data.js";
 import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import type { FittedSpellings } from "../core/writers/fitted-tables.js";
 import { FULL_SHORT_NUCLEI, phonemeMaps, phonemes } from "../elements/phonemes.js";
-import { englishVariety, type StackedSuffixes } from "./english-variety.js";
+import { englishVariety, type EnglishVariety, type StackedSuffixes } from "./english-variety.js";
 import type { LanguageConfig } from "./language.js";
 
-/**
- * American English, the language of the package's `generateWord`. Consumed by {@link createGenerator}.
- */
-export const englishConfig: LanguageConfig = englishVariety({
+export const americanEnglish: EnglishVariety = {
   id: "en",
   name: "English",
 
@@ -74,4 +71,9 @@ export const englishConfig: LanguageConfig = englishVariety({
   fittedStress: stressTable as unknown as FittedStressTable,
   fittedSuffixes: suffixCounts,
   stackedSuffixes: stackedSuffixes as StackedSuffixes,
-});
+};
+
+/**
+ * American English, the language of the package's `generateWord`. Consumed by {@link createGenerator}.
+ */
+export const englishConfig: LanguageConfig = englishVariety(americanEnglish);

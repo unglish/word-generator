@@ -240,7 +240,6 @@ export function englishMorphology(variety: EnglishVariety): MorphologyConfig {
     for (const count of Object.values(seconds)) frequencies[first] += count;
     secondSuffixes[first] = Object.fromEntries(Object.entries(seconds).map(([second, count]) => [second, count / frequencies[first]]));
   }
-  for (const [suffix, factor] of Object.entries(variety.stackedSuffixes?.balance ?? {})) frequencies[suffix] *= factor;
   const byRootSyllables = Object.fromEntries(Object.entries(lexicon.templates).map(([syllables, counts]) =>
     [syllables, { ...counts, suffixed: counts.suffixed + (variety.stackedSuffixes?.rootSyllables[syllables] ?? 0) }]));
   const unused = new Set(Object.keys(frequencies));
@@ -360,7 +359,7 @@ export function englishMorphology(variety: EnglishVariety): MorphologyConfig {
     // Choose each suffix by the root's length and ending, from dictionary
     // counts (docs/fitted-suffixes.md). A lexicon's root lengths are solved
     // with this choice on, so solve them again when it changes.
-    fittedSuffixes: variety.fittedSuffixes,
+    fittedSuffixes: { ...variety.fittedSuffixes, ...(variety.stackedSuffixes && { balance: variety.stackedSuffixes.balance }) },
     ...(variety.stackedSuffixes && { secondSuffixes }),
     boundaryPolicy: {
       enablePrefixRootFallback: false,

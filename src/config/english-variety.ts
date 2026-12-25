@@ -108,7 +108,7 @@ export interface StackedSuffixes {
   pairs: Readonly<Record<string, Readonly<Record<string, number>>>>;
   /** By the root's syllable count. */
   rootSyllables: Readonly<Record<string, number>>;
-  /** What each suffix's count is multiplied by, so that words use it as often as the dictionary once `fittedSuffixes` has chosen. */
+  /** `fittedSuffixes.balance`, fitted with second suffixes on. */
   balance: Readonly<Record<string, number>>;
 }
 
