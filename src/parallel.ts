@@ -26,6 +26,7 @@ import {
   type KeyedWordGenerationOptions,
 } from "./core/generate.js";
 import { defaultRuntime } from "./default-runtime.js";
+import { unpackWords } from "./parallel-words.js";
 import type { Word, WordGenerationOptions } from "./types.js";
 import type { ParallelWorkerData, WorkerBatchFormat, WorkerBatchReply, WorkerBatchRequest } from "./parallel-worker.js";
 
@@ -48,6 +49,8 @@ export interface WordPool {
 }
 
 const INLINE_THRESHOLD = 500;
+/** Unpacking a reply of full words stops the calling thread, so keep each one small. */
+const MAX_WORDS_PER_REPLY = 1_000;
 
 interface WorkerErrorReply {
   id: number;
@@ -235,26 +238,32 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
     });
   }
 
-  async function runBatch(
+  async function runBatch<T>(
     count: number,
     format: WorkerBatchFormat,
     options: WordGenerationOptions,
-  ): Promise<WorkerBatchReply[]> {
+    appendReply: (out: T[], reply: WorkerBatchReply) => void,
+  ): Promise<T[]> {
     const keys = drawBatchKeys(count, options);
     const keyedOptions = stripRngOptions(options);
     const activeWorkers = ensureWorkers();
-    const shards = Math.min(activeWorkers.length, count);
+    const workers = Math.min(activeWorkers.length, count);
+    const maxShard = format === "word" ? MAX_WORDS_PER_REPLY : count;
+    const shards = workers * Math.ceil(count / (workers * maxShard));
     const base = Math.floor(count / shards);
     const remainder = count % shards;
-    const promises: Promise<WorkerBatchReply>[] = [];
+    const out = new Array<T>(count);
+    const accept = (reply: WorkerBatchReply): void => appendReply(out, reply);
+    const promises: Promise<void>[] = [];
     let offset = 0;
     for (let i = 0; i < shards; i++) {
       const size = base + (i < remainder ? 1 : 0);
       const chunk = keys.slice(offset * 2, (offset + size) * 2);
-      promises.push(dispatch(activeWorkers[i], offset, chunk, format, keyedOptions));
+      promises.push(dispatch(activeWorkers[i % workers], offset, chunk, format, keyedOptions).then(accept));
       offset += size;
     }
-    return Promise.all(promises);
+    await Promise.all(promises);
+    return out;
   }
 
   async function executeBatch<T>(
@@ -272,18 +281,14 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
     if (workerCount === 1 || count < INLINE_THRESHOLD) {
       return runInline(inlineRuntime, drawBatchKeys(count, options), stripRngOptions(options));
     }
-    const replies = await runBatch(count, format, options);
-    const out = new Array<T>(count);
-    for (let r = 0; r < replies.length; r++) appendReply(out, replies[r]);
-    return out;
+    return runBatch(count, format, options, appendReply);
   }
 
   return {
     generateWords(count: number, options: WordGenerationOptions = {}): Promise<Word[]> {
       return executeBatch(count, "word", options, generateWordsFromKeys, (out, reply) => {
         if (reply.format !== "word") throw new Error("Unexpected worker reply format.");
-        const { startIndex, results } = reply;
-        for (let i = 0; i < results.length; i++) out[startIndex + i] = results[i];
+        unpackWords(reply.results, out, reply.startIndex);
       });
     },
 
