@@ -160,7 +160,8 @@
             border: none;
             border-radius: 3px;
         }
-        .start-btn:hover { background: gray; }
+        .start-btn:hover:not(:disabled) { background: gray; }
+        .start-btn:disabled { opacity: 0.4; cursor: default; }
 
         .sort-btn { padding: 0.2em 0.7em; border: 1px solid var(--muted); background: var(--bg); color: var(--fg); cursor: pointer; font-size: 0.9em; border-radius: 3px; }
         .sort-btn:hover:not(.active) { background: var(--muted); color: var(--bg); }
@@ -450,22 +451,29 @@
             function stopCommonWordsRace() {
                 cwWorkers.forEach(w => w.terminate());
                 cwWorkers = [];
+                $('cw-start').disabled = false;
+                $('cw-stop').disabled = true;
             }
+            $('cw-stop').addEventListener('click', () => {
+                stopCommonWordsRace();
+                $('cw-status').textContent += ' · stopped';
+            });
             $('cw-start').addEventListener('click', function() {
+                stopCommonWordsRace();
                 this.disabled = true;
+                $('cw-stop').disabled = false;
                 $('cw-pills').innerHTML = '';
                 $('cw-status').textContent = 'Starting...';
-                stopCommonWordsRace();
                 const workerCount = Math.max(1, Math.min(16, (navigator.hardwareConcurrency || 2) - 1));
                 const counts = new Array(workerCount).fill(0);
                 const found = new Set();
                 let total = 0;
                 const startTime = performance.now();
-                const generated = () => counts.reduce((sum, n) => sum + n, 0);
+                const draws = () => counts.reduce((sum, n) => sum + n, 0);
                 const seconds = () => ((performance.now() - startTime) / 1000).toFixed(1);
                 const workersLabel = workerCount === 1 ? '1 worker' : workerCount + ' workers';
                 const showStatus = () => {
-                    $('cw-status').textContent = found.size + '/' + (total || 100) + ' found · ' + generated().toLocaleString() + ' generated · ' + seconds() + 's · ' + workersLabel;
+                    $('cw-status').textContent = found.size + '/' + (total || 100) + ' found · ' + draws().toLocaleString() + ' draws · ' + seconds() + 's · ' + workersLabel;
                 };
                 for (let index = 0; index < workerCount; index++) {
                     const worker = new Worker('commonWordsWorker.js');
@@ -480,12 +488,12 @@
                             counts[index] = Math.max(counts[index], e.data.iterations);
                             if (found.has(e.data.word)) return;
                             found.add(e.data.word);
+                            cwWorkers.forEach(w => w.postMessage({ action: 'found', word: e.data.word }));
                             const pill = document.getElementById('cw-' + e.data.word);
                             if (pill) pill.classList.add('found');
                             if (found.size === total) {
                                 stopCommonWordsRace();
-                                $('cw-status').textContent = 'All ' + total + ' found in ' + generated().toLocaleString() + ' generations (' + seconds() + 's, ' + workersLabel + ')';
-                                $('cw-start').disabled = false;
+                                $('cw-status').textContent = 'All ' + total + ' found in ' + draws().toLocaleString() + ' draws (' + seconds() + 's, ' + workersLabel + ')';
                                 return;
                             }
                             showStatus();
@@ -498,7 +506,6 @@
                         if (!cwWorkers.includes(worker)) return;
                         stopCommonWordsRace();
                         $('cw-status').textContent = 'The race stopped: ' + (e.message || 'a worker failed to load');
-                        $('cw-start').disabled = false;
                     };
                     cwWorkers.push(worker);
                     worker.postMessage({ action: 'findCommonWords' });
@@ -513,6 +520,7 @@
 
             function pickUnusedReal() {
                 let word;
+                if (usedRealWords.size === realWords.length) usedRealWords.clear();
                 do { word = realWords[Math.floor(Math.random() * realWords.length)]; } while (usedRealWords.has(word));
                 usedRealWords.add(word);
                 return word;
@@ -1392,6 +1400,7 @@
                 <h2>Common Words Race</h2>
                 <p style="font-size:0.85em;color:var(--muted)">How many random words until all 100 most common English words appear?</p>
                 <button class="start-btn" id="cw-start">Start Race</button>
+                <button class="start-btn" id="cw-stop" disabled>Stop</button>
                 <div id="cw-pills" style="margin-top:0.5em"></div>
                 <div class="cw-status" id="cw-status"></div>
             </div>

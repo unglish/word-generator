@@ -53,6 +53,7 @@ import {
   STAGE_STREAM_SCHEME,
   type StreamContext,
   type StreamKey,
+  type WordStreams,
 } from "./stage-streams.js";
 import type { PhonotacticTables } from "./phonotactic-tables.js";
 import {
@@ -79,6 +80,7 @@ import {
 } from "./writers/registry.js";
 import "./writers/builtin.js";
 import type { BaseSpelling } from "./base-spelling.js";
+import { screenWords } from "./word-search.js";
 
 export interface GeneratorRuntime extends PhonotacticTables {
   rootEngine: RootEngine;
@@ -372,25 +374,36 @@ function finishWord(
   return context.word;
 }
 
+/** The draws before any root is built: its length and the word's affixes. */
+function planWord(
+  rt: GeneratorRuntime,
+  wordStreams: WordStreams,
+  syllableCount: number,
+  { morphology = true }: Pick<WordGenerationOptions, "morphology">,
+) {
+  const morphConfig = morphology && rt.morphology?.enabled ? rt.morphology : undefined;
+  const constraintsRand = wordStreams.word("set_constraints");
+  const rootLengths = sampleRootLengths(
+    rt.rootLengthPolicy,
+    constraintsRand,
+    syllableCount > 0 ? syllableCount : undefined,
+  );
+  const morphPlan = morphConfig
+    ? planMorphology(morphConfig, wordStreams.word("plan_morphology"), rootLengths.syllables)
+    : undefined;
+  return { rootLengths, morphPlan, constraintsRand };
+}
+
 function generateOneWordFromKey(
   rt: GeneratorRuntime,
   key: StreamKey,
   syllableCount: number,
   options: Omit<WordGenerationOptions, "seed" | "rand">,
 ): Word {
-  const applyMorph = options.morphology ?? true;
   const enableTrace = options.trace ?? false;
-  const morphConfig = applyMorph && rt.morphology?.enabled ? rt.morphology : undefined;
   const wordStreams = createWordStreamsFromKey(key);
-  const constraintsRand = wordStreams.word("set_constraints");
-  const { phonemes: targetPhonemeCountRoot, syllables: sampledSyllableCount } = sampleRootLengths(
-    rt.rootLengthPolicy,
-    constraintsRand,
-    syllableCount > 0 ? syllableCount : undefined,
-  );
-  const morphPlan = morphConfig
-    ? planMorphology(morphConfig, wordStreams.word("plan_morphology"), sampledSyllableCount)
-    : undefined;
+  const { rootLengths, morphPlan, constraintsRand } = planWord(rt, wordStreams, syllableCount, options);
+  const { phonemes: targetPhonemeCountRoot, syllables: sampledSyllableCount } = rootLengths;
   const affixPlan = morphPlan && morphPlan.plan.template !== "bare" ? morphPlan.plan : undefined;
   const finalCodaLength = sampleRootFinalCodaLength(
     rt.rootEdgePolicy,
@@ -551,6 +564,25 @@ export function generatorFrom(rt: GeneratorRuntime): WordGenerator {
 
 export function createGenerator(config: LanguageConfig): WordGenerator {
   return generatorFrom(buildRuntime(config));
+}
+
+/**
+ * Make the same draws as `generateWord`, but give up on each word as soon as it
+ * cannot be one of `words`. Each call of the result makes one draw, and returns
+ * the word if it is one of them. To narrow the search, create another with the same `rand`.
+ */
+export function createWordSearch(base: GeneratorRuntime, words: Iterable<string>, options: WordGenerationOptions = {}): () => string | undefined {
+  const { rand, syllableCount } = resolveGenerationOptions(options);
+  const wanted = new Set(words);
+  const { allows, writer } = screenWords([...wanted], base.writer, base.morphology ?? { prefixes: [], suffixes: [] });
+  const rt = { ...base, writer };
+  return () => {
+    const key = drawStreamKey(rand);
+    const { morphPlan } = planWord(rt, createWordStreamsFromKey(key), syllableCount, options);
+    if (!allows[morphPlan?.plan.template ?? "bare"]) return undefined;
+    const { clean } = generateOneWordFromKey(rt, key, syllableCount, options).written;
+    return wanted.has(clean) ? clean : undefined;
+  };
 }
 
 export interface CompactWord {
