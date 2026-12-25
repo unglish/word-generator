@@ -87,9 +87,6 @@
         /* Stat line */
         .stat-line { font-style: italic; color: var(--muted); font-size: 0.85em; }
 
-        /* Lexicon placeholder */
-        .placeholder { color: var(--muted); font-style: italic; padding: 3em 0; text-align: center; }
-
         /* Word wall */
         .word-wall { line-height: 2.2; }
         .word-pill {
@@ -106,21 +103,11 @@
         .legend { font-size: 0.8em; color: var(--muted); margin-top: 0.5em; }
         .legend span { margin-right: 1em; }
 
-        /* Horizontal bar charts */
-        .bar-chart { margin: 0.5em 0; }
-        .bar-row { display: flex; align-items: center; margin: 0.2em 0; font-size: 0.85em; }
-        .bar-label { width: 3.5em; text-align: right; padding-right: 0.5em; flex-shrink: 0; }
-        .bar-track { flex: 1; background: var(--card-bg); height: 1.2em; position: relative; border: 1px solid var(--card-border); }
-        .bar-fill { height: 100%; display: inline-block; vertical-align: top; }
-        .bar-value { font-size: 0.8em; color: var(--muted); padding-left: 0.4em; white-space: nowrap; flex-shrink: 0; }
-
         /* Frequency comparison */
         .freq-row { display: flex; align-items: center; margin: 0.15em 0; font-size: 0.8em; }
         .freq-letter { width: 1.5em; text-align: right; padding-right: 0.4em; font-weight: bold; flex-shrink: 0; }
         .freq-bars { flex: 1; }
         .freq-bar { height: 0.6em; display: block; margin: 1px 0; }
-        .freq-unglish { background: dimgray; }
-        .freq-english { background: silver; }
         .freq-val { font-size: 0.75em; color: var(--muted); padding-left: 0.3em; flex-shrink: 0; width: 7em; }
         .freq-val .dev-over { color: #c44; }
         .freq-val .dev-under { color: #48a; }
@@ -160,21 +147,10 @@
         .real-btn.correct { background: darkgray; color: white; border-color: darkgray; }
         .real-btn.wrong { background: var(--card-bg); border-color: var(--fg); text-decoration: line-through; }
         .real-btn.revealed { cursor: default; }
-        .real-btn.correct.revealed { opacity: 1; }
         .real-btn.wrong.revealed { opacity: 0.5; }
         .game-score { font-weight: bold; margin-bottom: 0.5em; }
         .game-actions { margin-top: 0.75em; }
-        .game-actions button {
-            font: inherit;
-            padding: 0.4em 1em;
-            cursor: pointer;
-            background: dimgray;
-            color: white;
-            border: none;
-            border-radius: 3px;
-            margin-right: 0.5em;
-        }
-        .game-actions button:hover { background: gray; }
+        .game-actions button { margin-right: 0.5em; }
         .start-btn {
             font: inherit;
             padding: 0.4em 1em;
@@ -185,7 +161,6 @@
             border-radius: 3px;
         }
         .start-btn:hover { background: gray; }
-        .ref-line { font-size: 0.8em; color: var(--muted); font-style: italic; margin-top: 0.3em; }
 
         .sort-btn { padding: 0.2em 0.7em; border: 1px solid var(--muted); background: var(--bg); color: var(--fg); cursor: pointer; font-size: 0.9em; border-radius: 3px; }
         .sort-btn:hover:not(.active) { background: var(--muted); color: var(--bg); }
@@ -341,11 +316,7 @@
 
         const BUILD_INFO = '__BUILD_INFO__'; // Replaced during build
 
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', init);
-        } else {
-            init();
-        }
+        init();
 
         function init() {
             const $ = id => document.getElementById(id);
@@ -436,6 +407,9 @@
                     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                     btn.disabled = true;
                     $(btn.dataset.tab).classList.add('active');
+                    if (btn.dataset.tab === 'content-lexicon') initLexicon();
+                    if (btn.dataset.tab === 'content-stats') initStats();
+                    if (btn.dataset.tab === 'content-debug') initDebug();
                 });
             });
 
@@ -450,7 +424,6 @@
 
             const sylColors = ['syl-1','syl-2','syl-3','syl-4'];
             const sylLabels = ['1 syl','2 syl','3 syl','4+ syl'];
-            const sylBgNames = ['gainsboro','darkgray','gray','dimgray'];
 
             let lexWords = [];
 
@@ -519,11 +492,13 @@
                         } else if (e.data.type === 'progress') {
                             counts[index] = e.data.iterations;
                             showStatus();
-                        } else if (e.data.type === 'error') {
-                            stopCommonWordsRace();
-                            $('cw-status').textContent = e.data.message;
-                            $('cw-start').disabled = false;
                         }
+                    };
+                    worker.onerror = function(e) {
+                        if (!cwWorkers.includes(worker)) return;
+                        stopCommonWordsRace();
+                        $('cw-status').textContent = 'The race stopped: ' + (e.message || 'a worker failed to load');
+                        $('cw-start').disabled = false;
                     };
                     cwWorkers.push(worker);
                     worker.postMessage({ action: 'findCommonWords' });
@@ -654,9 +629,7 @@
                 renderPaginatedChart('stats-letter-chart', 'stats-letter-pager', sortItems(chartData.letterItems, mode), 15, '1.5em', 1, mode);
                 renderPaginatedChart('stats-bigram-chart', 'stats-bigram-pager', sortItems(chartData.bigramItems, mode), 5, '2.5em', 2, mode);
                 renderPaginatedChart('stats-trigram-chart', 'stats-trigram-pager', sortItems(chartData.trigramItems, mode), 2, '2.5em', 2, mode);
-                if (chartData.phonemeItems.length > 0) {
-                    renderPaginatedChart('stats-phoneme-chart', 'stats-phoneme-pager', sortItems(chartData.phonemeItems, mode), 10, '2.5em', 2, mode);
-                }
+                renderPaginatedChart('stats-phoneme-chart', 'stats-phoneme-pager', sortItems(chartData.phonemeItems, mode), 10, '2.5em', 2, mode);
             }
 
             function normalizePhonemeForStats(sound) {
@@ -683,7 +656,7 @@
                     if (ev.data.type === 'progress') {
                         $('stats-status').textContent = 'Generating ' + ev.data.total.toLocaleString() + ' words... ' + ev.data.done.toLocaleString() + '/' + ev.data.total.toLocaleString();
                     } else if (ev.data.type === 'stats') {
-                        renderStats(ev.data.words, ev.data.phonemes, ev.data.diagnostics || null);
+                        renderStats(ev.data.words, ev.data.phonemes, ev.data.diagnostics);
                         statsWorker.terminate();
                         statsWorker = null;
                     }
@@ -704,6 +677,53 @@
             const legendHtml = '<span style="display:inline-block;width:0.8em;height:0.8em;background:steelblue;vertical-align:middle"></span> Generated &nbsp; <span style="display:inline-block;width:0.8em;height:0.8em;background:darkgrey;vertical-align:middle"></span> CMU Dictionary';
             const filteredLegend = legendHtml.replace('CMU Dictionary', 'Filtered CMU Dictionary');
 
+            function barRow({ label, gen, eng }, maxPct, labelWidth, value) {
+                const bar = (pct, color) => '<div class="freq-bar" style="width:' + (pct / maxPct * 100).toFixed(1) + '%;background:' + color + '"></div>';
+                return '<div class="freq-row"><div class="freq-letter" style="width:' + labelWidth + '">' + label + '</div><div class="freq-bars">' +
+                    bar(gen, 'steelblue') + (eng !== null ? bar(eng, 'darkgrey') : '') +
+                    '</div><div class="freq-val">' + value + '</div></div>';
+            }
+
+            // Share of the words at each length, with `longest` standing for that length and above
+            function renderLengthChart(lengths, baseline, longest, idPrefix) {
+                const counts = {};
+                for (const n of lengths) { const len = Math.min(n, longest); counts[len] = (counts[len] || 0) + 1; }
+                let html = '';
+                for (let i = 1; i <= longest; i++) {
+                    const gen = (counts[i] || 0) / lengths.length * 100;
+                    const eng = baseline[i] || 0;
+                    const label = i === longest ? i + '+' : String(i);
+                    html += barRow({ label, gen, eng }, 30, '2.5em', gen.toFixed(1) + ' / ' + eng.toFixed(1));
+                }
+                $(idPrefix + '-chart').innerHTML = html;
+                $(idPrefix + '-legend').innerHTML = legendHtml;
+            }
+
+            // Pearson r on the keys both sides have
+            function showCorrelation(id, items) {
+                const shared = items.filter(x => x.eng !== null);
+                if (shared.length > 1) $(id).textContent = 'Pearson r = ' + pearsonR(shared.map(x => x.gen), shared.map(x => x.eng)).toFixed(4) + ' (on ' + shared.length + ' shared)';
+            }
+
+            // Every generated run of n letters, most frequent first
+            function ngramItems(words, n, baseline, idPrefix) {
+                const counts = {};
+                let total = 0;
+                for (const w of words) {
+                    const lw = w.toLowerCase();
+                    for (let i = 0; i <= lw.length - n; i++) {
+                        const gram = lw.slice(i, i + n);
+                        if (/^[a-z]+$/.test(gram)) { counts[gram] = (counts[gram] || 0) + 1; total++; }
+                    }
+                }
+                const items = Object.entries(counts)
+                    .map(([gram, c]) => ({ key: gram, label: gram.toUpperCase(), gen: c / total * 100, eng: baseline[gram] ?? null }))
+                    .sort((a, b) => b.gen - a.gen);
+                showCorrelation(idPrefix + '-r', items);
+                $(idPrefix + '-legend').innerHTML = filteredLegend;
+                return items;
+            }
+
             function renderPaginatedChart(chartId, pagerId, items, maxPct, labelWidth, decimals, sortMode) {
                 // items: [{key, gen, eng}] sorted by gen desc
                 let page = 0;
@@ -723,14 +743,9 @@
                     const start = page * PAGE_SIZE;
                     const slice = items.slice(start, start + PAGE_SIZE);
                     $(chartId).innerHTML = slice.map(item => {
-                        const wG = (item.gen / maxPct * 100).toFixed(1);
-                        const wE = item.eng !== null ? (item.eng / maxPct * 100).toFixed(1) : '0';
                         const engStr = item.eng !== null ? item.eng.toFixed(decimals) : '—';
                         const valStr = sortMode === 'divergence' ? fmtDev(item) : item.gen.toFixed(decimals) + ' / ' + engStr;
-                        return '<div class="freq-row"><div class="freq-letter" style="width:' + labelWidth + '">' + item.label + '</div><div class="freq-bars">' +
-                            '<div class="freq-bar" style="width:' + wG + '%;background:steelblue"></div>' +
-                            (item.eng !== null ? '<div class="freq-bar" style="width:' + wE + '%;background:darkgrey"></div>' : '') +
-                            '</div><div class="freq-val">' + valStr + '</div></div>';
+                        return barRow(item, maxPct, labelWidth, valStr);
                     }).join('');
 
                     if (totalPages > 1) {
@@ -750,10 +765,10 @@
 
             function renderStats(words, phonemeData, diagnostics) {
                 $('stats-status').textContent = words.length.toLocaleString() + ' words generated.';
-                if (diagnostics && diagnostics.enabled) {
-                    const structural = Object.entries(diagnostics.structuralEventCounts || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
-                    const repairs = Object.entries(diagnostics.repairRuleCounts || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
-                    const morphology = Object.entries(diagnostics.morphologyTemplateCounts || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
+                if (diagnostics) {
+                    const structural = Object.entries(diagnostics.structuralEventCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+                    const repairs = Object.entries(diagnostics.repairRuleCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+                    const morphology = Object.entries(diagnostics.morphologyTemplateCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
                     $('stats-diagnostics').innerHTML =
                         '<div style="font-size:0.85em;color:var(--muted);margin-bottom:0.4em">Trace diagnostics sampled ' +
                         diagnostics.tracedWords.toLocaleString() + '/' + diagnostics.totalWords.toLocaleString() +
@@ -781,117 +796,35 @@
                 $('stats-letter-r').textContent = 'Pearson r = ' + pearsonR(letterGenPcts, letterEngPcts).toFixed(4);
                 $('stats-letter-legend').innerHTML = filteredLegend;
 
-                // Bigram frequency — all generated bigrams
-                const bigramCounts = {};
-                let totalBigrams = 0;
-                for (const w of words) {
-                    const lw = w.toLowerCase();
-                    for (let i = 0; i < lw.length - 1; i++) {
-                        const bg = lw[i] + lw[i+1];
-                        if (bg[0] >= 'a' && bg[0] <= 'z' && bg[1] >= 'a' && bg[1] <= 'z') {
-                            bigramCounts[bg] = (bigramCounts[bg] || 0) + 1; totalBigrams++;
-                        }
-                    }
-                }
-                const bigramItems = Object.entries(bigramCounts)
-                    .map(([bg, c]) => ({ key: bg, label: bg.toUpperCase(), gen: c / totalBigrams * 100, eng: cmuBigrams[bg] ?? null }))
-                    .sort((a, b) => b.gen - a.gen);
-                // Pearson r on shared keys only
-                const sharedBi = bigramItems.filter(x => x.eng !== null);
-                if (sharedBi.length > 1) $('stats-bigram-r').textContent = 'Pearson r = ' + pearsonR(sharedBi.map(x => x.gen), sharedBi.map(x => x.eng)).toFixed(4) + ' (on ' + sharedBi.length + ' shared)';
-                $('stats-bigram-legend').innerHTML = filteredLegend;
-
-                // Trigram frequency — all generated trigrams
-                const trigramCounts = {};
-                let totalTrigrams = 0;
-                for (const w of words) {
-                    const lw = w.toLowerCase();
-                    for (let i = 0; i < lw.length - 2; i++) {
-                        const tg = lw[i] + lw[i+1] + lw[i+2];
-                        if (tg[0] >= 'a' && tg[0] <= 'z' && tg[1] >= 'a' && tg[1] <= 'z' && tg[2] >= 'a' && tg[2] <= 'z') {
-                            trigramCounts[tg] = (trigramCounts[tg] || 0) + 1; totalTrigrams++;
-                        }
-                    }
-                }
-                const trigramItems = Object.entries(trigramCounts)
-                    .map(([tg, c]) => ({ key: tg, label: tg.toUpperCase(), gen: c / totalTrigrams * 100, eng: cmuTrigrams[tg] ?? null }))
-                    .sort((a, b) => b.gen - a.gen);
-                const sharedTri = trigramItems.filter(x => x.eng !== null);
-                if (sharedTri.length > 1) $('stats-trigram-r').textContent = 'Pearson r = ' + pearsonR(sharedTri.map(x => x.gen), sharedTri.map(x => x.eng)).toFixed(4) + ' (on ' + sharedTri.length + ' shared)';
-                $('stats-trigram-legend').innerHTML = filteredLegend;
+                const bigramItems = ngramItems(words, 2, cmuBigrams, 'stats-bigram');
+                const trigramItems = ngramItems(words, 3, cmuTrigrams, 'stats-trigram');
 
                 // Phoneme frequency — all generated phonemes
-                let phonemeItems = [];
-                if (phonemeData) {
-                    const phCounts = {};
-                    let totalPh = 0;
-                    for (const sounds of phonemeData) {
-                        for (const raw of sounds) {
-                            const s = normalizePhonemeForStats(raw);
-                            if (!s) continue;
-                            phCounts[s] = (phCounts[s] || 0) + 1;
-                            totalPh++;
-                        }
+                const phCounts = {};
+                let totalPh = 0;
+                for (const sounds of phonemeData) {
+                    for (const raw of sounds) {
+                        const s = normalizePhonemeForStats(raw);
+                        if (!s) continue;
+                        phCounts[s] = (phCounts[s] || 0) + 1;
+                        totalPh++;
                     }
-                    phonemeItems = Object.entries(phCounts)
-                        .map(([ph, c]) => ({ key: ph, label: ph, gen: c / totalPh * 100, eng: cmuPhonemes[ph] ?? null }))
-                        .sort((a, b) => b.gen - a.gen);
-                    const sharedPh = phonemeItems.filter(x => x.eng !== null);
-                    if (sharedPh.length > 1) $('stats-phoneme-r').textContent = 'Pearson r = ' + pearsonR(sharedPh.map(x => x.gen), sharedPh.map(x => x.eng)).toFixed(4) + ' (on ' + sharedPh.length + ' shared)';
-                    const generatedOnlyMass = phonemeItems
-                        .filter(x => x.eng === null)
-                        .reduce((sum, x) => sum + x.gen, 0);
-                    $('stats-phoneme-r').textContent += ' • Non-CMU mass = ' + generatedOnlyMass.toFixed(2) + '%';
-                    $('stats-phoneme-legend').innerHTML = filteredLegend;
                 }
+                const phonemeItems = Object.entries(phCounts)
+                    .map(([ph, c]) => ({ key: ph, label: ph, gen: c / totalPh * 100, eng: cmuPhonemes[ph] ?? null }))
+                    .sort((a, b) => b.gen - a.gen);
+                showCorrelation('stats-phoneme-r', phonemeItems);
+                const generatedOnlyMass = phonemeItems
+                    .filter(x => x.eng === null)
+                    .reduce((sum, x) => sum + x.gen, 0);
+                $('stats-phoneme-r').textContent += ' • Non-CMU mass = ' + generatedOnlyMass.toFixed(2) + '%';
+                $('stats-phoneme-legend').innerHTML = filteredLegend;
 
                 chartData = { letterItems, bigramItems, trigramItems, phonemeItems };
                 rerenderCharts(currentSort);
 
-                // Word length distribution
-                const lenCounts = {};
-                for (const w of words) { const len = Math.min(w.length, 13); lenCounts[len] = (lenCounts[len] || 0) + 1; }
-                const totalWords = words.length;
-                const maxLenPct = 30;
-                $('stats-length-legend').innerHTML = legendHtml;
-                let lenHtml = '';
-                for (let i = 1; i <= 13; i++) {
-                    const genPct = (lenCounts[i] || 0) / totalWords * 100;
-                    const engPct = engLengthDist[i] || 0;
-                    const label = i === 13 ? '13+' : String(i);
-                    const wG = (genPct / maxLenPct * 100).toFixed(1);
-                    const wE = (engPct / maxLenPct * 100).toFixed(1);
-                    lenHtml += '<div class="freq-row"><div class="freq-letter" style="width:2.5em">' + label + '</div><div class="freq-bars">' +
-                        '<div class="freq-bar" style="width:' + wG + '%;background:steelblue"></div>' +
-                        '<div class="freq-bar" style="width:' + wE + '%;background:darkgrey"></div>' +
-                        '</div><div class="freq-val">' + genPct.toFixed(1) + ' / ' + engPct.toFixed(1) + '</div></div>';
-                }
-                $('stats-length-chart').innerHTML = lenHtml;
-
-                // Phoneme length distribution
-                if (phonemeData && phonemeData.length > 0) {
-                    const phLenCounts = {};
-                    for (const sounds of phonemeData) {
-                        const len = Math.min(sounds.length, 15);
-                        phLenCounts[len] = (phLenCounts[len] || 0) + 1;
-                    }
-                    const totalPhWords = phonemeData.length;
-                    const maxPhLenPct = 30;
-                    let phLenHtml = '';
-                    for (let i = 1; i <= 15; i++) {
-                        const genPct = (phLenCounts[i] || 0) / totalPhWords * 100;
-                        const engPct = cmuPhonemeLength[i] || 0;
-                        const wG = (genPct / maxPhLenPct * 100).toFixed(1);
-                        const wE = (engPct / maxPhLenPct * 100).toFixed(1);
-                        const label = i === 15 ? '15+' : String(i);
-                        phLenHtml += '<div class="freq-row"><div class="freq-letter" style="width:2.5em">' + label + '</div><div class="freq-bars">' +
-                            '<div class="freq-bar" style="width:' + wG + '%;background:steelblue"></div>' +
-                            '<div class="freq-bar" style="width:' + wE + '%;background:darkgrey"></div>' +
-                            '</div><div class="freq-val">' + genPct.toFixed(1) + ' / ' + engPct.toFixed(1) + '</div></div>';
-                    }
-                    $('stats-phoneme-length-chart').innerHTML = phLenHtml;
-                    $('stats-phoneme-length-legend').innerHTML = legendHtml;
-                }
+                renderLengthChart(words.map(w => w.length), engLengthDist, 13, 'stats-length');
+                renderLengthChart(phonemeData.map(sounds => sounds.length), cmuPhonemeLength, 15, 'stats-phoneme-length');
             }
 
             function initStats() {
@@ -1378,15 +1311,6 @@
                 });
                 generateDebugWord();
             }
-
-            // Hook into tab switching
-            document.querySelectorAll('.tab-bar button').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if (btn.dataset.tab === 'content-lexicon') initLexicon();
-                    if (btn.dataset.tab === 'content-stats') initStats();
-                    if (btn.dataset.tab === 'content-debug') initDebug();
-                });
-            });
 
             requestAnimationFrame(() => {
                 genSingleWord();
