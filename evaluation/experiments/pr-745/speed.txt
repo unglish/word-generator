@@ -1,0 +1,12 @@
+Processor instructions and CPU time per word, `node --single-threaded`, Node 24, Apple silicon.
+Seeds 7,020,000 to 7,119,999 (100,000 words). Start-up and warm-up are removed by subtracting a run of the 20,000 words before them.
+Five runs per version in alternating order. The machine was busy, so clock time was not used. Instruction counts do not depend on load.
+
+main  instructions per word, median 403,827, range 399,186 to 404,473. CPU microseconds per word, median 59.9, range 56.1 to 60.6
+new   instructions per word, median 435,777, range 433,498 to 437,291. CPU microseconds per word, median 63.6, range 61.2 to 66.0
+new/main: instructions 1.079, CPU time 1.062
+
+Median time for a word of each syllable count (seeds 7,000,000 to 7,119,999), microseconds:
+syllables   1   2   3   4   5   6+
+main       25  39  53  69  88  112
+new        25  39  54  70  88  108
