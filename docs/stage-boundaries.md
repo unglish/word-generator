@@ -37,7 +37,8 @@ config now selects `joint-rime-onset`. Refs
 > one whose spelling section is equal. Targets, pronunciation and morphology stay
 > its own. An engine or writer takes part only when its registry definition sets
 > `shared: true`. It must then keep nothing from one word that could change
-> another.
+> another. At most four of each can be shared at a time; a generator with a
+> fifth set of settings builds its own.
 
 This note settles where a root engine's job starts and ends. The seam has to
 serve today's English and leave room for two later goals:

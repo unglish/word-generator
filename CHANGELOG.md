@@ -128,7 +128,8 @@
   before this change.
 - A new generator uses the tables of a generator still in use when the settings
   behind them are equal. Making several that differ only in `morphology` takes
-  far less time and memory. English output is unchanged.
+  far less time and memory. At most four different sets of settings are shared
+  at a time. English output is unchanged.
 
 ### Removed
 
