@@ -2,6 +2,7 @@
  * The tables the fitted writer draws from. A config names its own in
  * `fittedSpellings`, built together by `npm run fit:writer-tables`.
  */
+import { checkEntries, isRecord, isWeight } from "../table-checks.js";
 import { FITTED_PAIR_BIGRAM_TABLE_VERSION, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import { FITTED_PAIR_JOIN_TABLE_VERSION, type FittedPairJoinTable } from "./fitted-pair-join-data.js";
 import { FITTED_PAIR_TRIGRAM_TABLE_VERSION, type FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
@@ -23,6 +24,8 @@ function checked<T extends { readonly version: string }>(
   return table;
 }
 
+const isJoinCounts = (value: unknown): boolean => Array.isArray(value) && value.length === 2 && value.every(isWeight);
+
 /** Check tables supplied by a config. They share pair numbers, so one run must have fitted all three. */
 export function validateFittedSpellings(tables: FittedSpellings | undefined): void {
   const bigrams = checked("bigrams", tables?.bigrams, FITTED_PAIR_BIGRAM_TABLE_VERSION, ["source", "pairs", "follows"]);
@@ -38,4 +41,13 @@ export function validateFittedSpellings(tables: FittedSpellings | undefined): vo
   if (trigrams.follows.length !== trigrams.histories.length / 2) {
     throw new Error("fittedSpellings.trigrams.follows must have a row for each history");
   }
+  const isPair = (value: unknown): boolean => Number.isInteger(value) && bigrams.pairs[value as number] !== undefined;
+  const isFollowers = (row: unknown): boolean => Array.isArray(row) && row.length % 2 === 0
+    && row.every((value, i) => i % 2 ? isWeight(value) : isPair(value));
+  checkEntries(bigrams.pairs, "fittedSpellings.bigrams.pairs", (pair) => typeof pair === "string");
+  checkEntries(bigrams.follows, "fittedSpellings.bigrams.follows", isFollowers);
+  checkEntries(trigrams.histories, "fittedSpellings.trigrams.histories", isPair);
+  checkEntries(trigrams.follows, "fittedSpellings.trigrams.follows", isFollowers);
+  checkEntries(joins.windows, "fittedSpellings.joins.windows", (contexts) =>
+    isRecord(contexts) && Object.values(contexts).every(isJoinCounts));
 }

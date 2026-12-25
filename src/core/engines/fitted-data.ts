@@ -1,3 +1,5 @@
+import { checkEntries, isCounts, isRecord, isWeight } from "../table-checks.js";
+
 /**
  * The sound tables a fitted engine draws from. A config names its own in
  * `fittedRoots`, built by `npm run fit:engine-tables`.
@@ -85,6 +87,28 @@ const OTHER_PARTS = [
   "nucleusByOnset", "nucleusByOnsetClass", "nucleusByOnsetStress", "nucleusByOnsetClassStress",
 ] as const satisfies readonly (keyof FittedEngineTables)[];
 
+/** Rows with something to draw. */
+const isRows = (value: unknown): boolean => Array.isArray(value)
+  && value.every((row) => isRecord(row) && typeof row.outcome === "string" && isWeight(row.weight))
+  && value.some(({ weight }) => weight > 0);
+
+/** What one entry of each part must be. */
+const ENTRY_CHECKS: Record<Exclude<keyof FittedEngineTables, "version" | "source">, (entry: unknown) => boolean> = {
+  onsetByPos: isRows,
+  codaByPos: isRows,
+  rimeByPos: isRows,
+  rimeByPosStress: isRows,
+  finalRimesByLength: (byStress) => isRecord(byStress) && Object.values(byStress).every(isCounts),
+  rootEndings: isCounts,
+  vowelPairs: isCounts,
+  onsetVowels: (onset) => isRecord(onset) && isCounts(onset.vowels) && isCounts(onset.places),
+  onsetByPrev: isRows,
+  nucleusByOnset: isRows,
+  nucleusByOnsetClass: isRows,
+  nucleusByOnsetStress: isRows,
+  nucleusByOnsetClassStress: isRows,
+};
+
 /** Check tables supplied by a config. */
 export function validateFittedRoots(tables: FittedEngineTables | undefined): void {
   if (tables?.version !== FITTED_ENGINE_TABLES_VERSION) {
@@ -93,9 +117,13 @@ export function validateFittedRoots(tables: FittedEngineTables | undefined): voi
   const missing = [
     ...PARTS_BY_POSITION.flatMap((part) =>
       POSITIONS.filter((pos) => !tables[part]?.[pos]?.length).map((pos) => `${part}.${pos}`)),
-    ...OTHER_PARTS.filter((part) => !tables[part]),
+    ...OTHER_PARTS.filter((part) => !Object.keys(tables[part] ?? {}).length),
   ];
   if (missing.length) throw new Error(`fittedRoots has no ${missing.join(", ")}`);
+  for (const [part, isValid] of Object.entries(ENTRY_CHECKS)) {
+    const entries = tables[part as keyof typeof ENTRY_CHECKS];
+    if (entries !== undefined) checkEntries(entries, `fittedRoots.${part}`, isValid);
+  }
 }
 
 /** Every rime the tables hold at any position and stress. */

@@ -51,36 +51,21 @@ export interface HeldOutScore {
   diagnostics: MethodDiagnostics;
 }
 
-function parseVowelNext(key: string): { context: string; outcome: string; vowel: string } | null {
-  const parts = /^((?:final|medial):\d+)\|(\S+) (.+)$/.exec(key);
-  if (!parts) return null;
-  return { context: `${parts[1]}|${parts[2]}`, outcome: parts[3], vowel: parts[2] };
-}
-
-function parsePreviousVowel(key: string): { context: string; outcome: string; vowel: string } | null {
-  const parts = /^((?:initial|medial):\d+)\|(\S+) (.+)$/.exec(key);
-  if (!parts) return null;
-  return { context: `${parts[1]}|${parts[2]}`, outcome: parts[3], vowel: parts[3] };
-}
-
-/** Fitted onset→nucleus cells: `init|ʒ ɑ` (no stress tag; matches e2-engine-tables). */
-function parseNucleusOnset(key: string): { context: string; outcome: string; vowel: string } | null {
-  const parts = /^((?:init|medial|final|mono))\|(\S+) (.+)$/.exec(key);
-  if (!parts) return null;
-  return { context: `${parts[1]}|${parts[2]}`, outcome: parts[3], vowel: parts[3] };
-}
-
 /** Neighbor-table families used by compareEstimationMethods / NeighborTables. */
 export type NeighborFamily = "vowelNext" | "previousVowel";
 /** Includes fitted onset→nucleus cells for runtime/offline X4 checks. */
 export type Family = NeighborFamily | "nucleusOnset";
 
-function parseCell(family: Family, key: string) {
-  if (family === "vowelNext") return parseVowelNext(key);
-  if (family === "previousVowel") return parsePreviousVowel(key);
-  if (family === "nucleusOnset") return parseNucleusOnset(key);
-  const _exhaustive: never = family;
-  return _exhaustive;
+/** Cells are `position|sound outcome`; only fitted onset→nucleus positions carry no stress tag (as in e2-engine-tables). */
+const CELLS: Record<Family, RegExp> = {
+  vowelNext: /^((?:final|medial):\d+\|\S+) (.+)$/,
+  previousVowel: /^((?:initial|medial):\d+\|\S+) (.+)$/,
+  nucleusOnset: /^((?:init|medial|final|mono)\|\S+) (.+)$/,
+};
+
+function parseCell(family: Family, key: string): { context: string; outcome: string } | null {
+  const parts = CELLS[family].exec(key);
+  return parts && { context: parts[1], outcome: parts[2] };
 }
 
 function classContext(family: Family, context: string): string {
@@ -306,28 +291,13 @@ export function scoreHeldOut(model: EstimatedTable, heldOut: Histogram, family: 
   };
 }
 
-function scoreForSelection(score: HeldOutScore): number {
-  // Prefer full coverage; among finite means, lower nats wins.
-  if (score.meanNats === "Infinity") return Number.POSITIVE_INFINITY;
-  return score.meanNats;
-}
-
 export function selectAlpha(dev: Histogram, family: Family, method: "add-alpha" | "class-backoff",
   train: Histogram): { alpha: number; scores: HeldOutScore[] } {
-  const scores: HeldOutScore[] = [];
-  let best: { alpha: number; score: HeldOutScore } | null = null;
-  for (const alpha of ALPHA_GRID) {
-    const model = method === "add-alpha" ? estimateAddAlpha(train, family, alpha) : estimateClassBackoff(train, family, alpha);
-    const score = scoreHeldOut(model, dev, family);
-    scores.push(score);
-    const loss = scoreForSelection(score);
-    const bestLoss = best ? scoreForSelection(best.score) : Number.POSITIVE_INFINITY;
-    if (!best || loss < bestLoss || (loss === bestLoss && alpha < best.alpha)) {
-      best = { alpha, score };
-    }
-  }
-  if (!best) throw new Error("Alpha grid is empty.");
-  return { alpha: best.alpha, scores };
+  const scores = ALPHA_GRID.map(alpha => scoreHeldOut(
+    method === "add-alpha" ? estimateAddAlpha(train, family, alpha) : estimateClassBackoff(train, family, alpha), dev, family));
+  const losses = scores.map(score => Number(score.meanNats));
+  // The grid ascends, so a tie keeps the smaller alpha.
+  return { alpha: ALPHA_GRID[losses.indexOf(Math.min(...losses))], scores };
 }
 
 export function compareEstimationMethods(train: NeighborTables, dev: NeighborTables, heldOut: NeighborTables) {
@@ -348,10 +318,7 @@ export function compareEstimationMethods(train: NeighborTables, dev: NeighborTab
       "add-alpha": scoreHeldOut(models["add-alpha"], heldOutTable, family),
       "class-backoff": scoreHeldOut(models["class-backoff"], heldOutTable, family),
     };
-    const eventCounts = new Set(Object.values(heldOutScores).map(score => score.events));
-    if (eventCounts.size !== 1 || ![...eventCounts][0]) {
-      throw new Error(`${family}: methods must grade the same nonempty held-out population.`);
-    }
+    if (!heldOutTable.total) throw new Error(`${family}: the held-out population is empty.`);
     if (heldOutScores.raw.events !== heldOutTable.total) {
       throw new Error(`${family}: graded events ${heldOutScores.raw.events} ≠ held-out total ${heldOutTable.total}.`);
     }

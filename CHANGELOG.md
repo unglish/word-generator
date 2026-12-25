@@ -92,6 +92,11 @@
 - English roots no longer put "h" straight after another consonant, except "n",
   as in *inherit* (before, *redhouse*, *allhep*). About 0.3% of English seeds
   give a different word.
+- English words now have as many syllables as ordinary English words do. Root
+  lengths used to follow the whole CMU dictionary, names included, which made
+  two-syllable words too common. About 38% of English seeds give a different
+  word. A word takes 6 to 8% longer to generate on average, because more words
+  are long.
 - `createGenerator` copies its config. Editing a config, including
   `englishConfig`, no longer changes generators already built from it, or the
   default `generateWord`. Build a new generator to use the edited settings.

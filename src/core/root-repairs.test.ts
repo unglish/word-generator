@@ -49,7 +49,7 @@ describe("configured repairs in the selected root", () => {
       return early?.before.findIndex((syllable, i) => syllable.coda.join() === "θ" && early.after[i].coda.length === 0) ?? -1;
     };
     const { word, options: sample } = findExample(({ trace }) => thetaDrop(trace!) >= 0, {
-      property: "a /θ/ coda dropped by repairClusters", limit: 6_000, options: { morphology: false },
+      property: "a /θ/ coda dropped by repairClusters", firstSeed: 25_000, limit: 6_000, options: { morphology: false },
     });
     const normal = word.trace!;
     const index = thetaDrop(normal);

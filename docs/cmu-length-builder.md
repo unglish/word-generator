@@ -56,8 +56,8 @@ trusted reviewed source snapshots and compares the complete schema and all bins.
 An internally consistent digest does not establish authenticity: never use the
 artifact's own untrusted sources as the expected implementation.
 `readLengthInputs(trustedCheckout)` obtains those snapshots and verifies the
-pinned parent bytes. The writer rechecks its implementation, raw input and parent
-immediately before publication.
+pinned parent bytes. The writer reads its implementation, raw input and parent
+once, before the build.
 
 The output parent directory must already exist. Exclusive creation refuses
 existing files and symlinks. Protected destinations include runtime source,

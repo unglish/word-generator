@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fixtureSnapshot } from "../fixtures.js";
+import { fixtureComparison } from "../fixtures.js";
 import { digest } from "../snapshot-data.js";
 import { allocateComparison } from "./comparison-allocation.js";
 import { freezeComparison } from "./comparison-freeze.js";
@@ -13,10 +13,7 @@ import {
   validateEnrollment,
   validateInferenceProtocol,
 } from "./inference-protocol.js";
-import type {
-  ComparisonExport,
-  ComparisonRegistration,
-} from "./comparison-model.js";
+import type { ComparisonExport } from "./comparison-model.js";
 import type { PreparedInference } from "./comparison-inference.js";
 import type {
   EnrollmentRoster,
@@ -42,47 +39,10 @@ function protocol(): WrittenInferenceProtocol {
   };
 }
 function fixture(): ComparisonExport {
-  const registration: ComparisonRegistration = {
-    version: "written-comparison-v1",
-    study_id: "inference-fixture",
-    purpose: "development-fixture",
-    candidate_selection:
-      "Synthetic fixtures; no observed treatment or human gain.",
-    population: "No people recruited.",
-    assignment_seed: 42,
-    pairs_per_stratum: 2,
+  const comparison = fixtureComparison({
     session_length: 4,
     participant_slots: Array.from({ length: 8 }, (_, index) => `p${index}`),
-    strata: [
-      {
-        id: "all",
-        lengths: [1, 100],
-        syllables: [1, 10],
-        morphology: [
-          "bare",
-          "prefixed",
-          "suffixed",
-          "prefixed-and-suffixed",
-          "applied-unspecified",
-        ],
-      },
-    ],
     inference: protocol(),
-  };
-  const comparison = freezeComparison(registration, {
-    baseline: fixtureSnapshot("inference-baseline", [
-      "same",
-      "basea",
-      "baseb",
-      "basec",
-      "basec",
-    ]),
-    candidate: fixtureSnapshot("inference-candidate", [
-      "same",
-      "canda",
-      "candb",
-      "candc",
-    ]),
   });
   const plan = allocateComparison(comparison);
   const responses = plan.sessions.flatMap((session, index) =>
@@ -287,10 +247,7 @@ describe("crossed participant/spelling weighting", () => {
   });
   it("uses one global factor for a spelling shared across conditions", () => {
     const data = fixture(),
-      prepared = prepareInference(
-        data,
-        data.comparison.registration.inference!,
-      );
+      prepared = prepareInference(data);
     expect(
       prepared.factors.spellings.filter((value) => value === "same"),
     ).toHaveLength(1);
@@ -358,10 +315,7 @@ describe("crossed participant/spelling weighting", () => {
         .candidate_minus_baseline,
     ).toBeNull();
     data.responses[0].answer = { status: "rated", rating: 5, familiar: false };
-    const prepared = prepareInference(
-      data,
-      data.comparison.registration.inference!,
-    );
+    const prepared = prepareInference(data);
     expect(
       prepared.items.reduce((sum, item) => sum + item.ratings.length, 0),
     ).toBe(data.responses.length);
@@ -369,13 +323,8 @@ describe("crossed participant/spelling weighting", () => {
 });
 
 describe("preregistered inference and enrollment bindings", () => {
-  it("rejects changed inference settings after the comparison was frozen", () => {
-    const data = fixture(),
-      changed = protocol();
-    changed.seed++;
-    expect(() => prepareInference(data, changed)).toThrow(
-      "frozen before observations",
-    );
+  it("rejects a missing or invalid inference protocol", () => {
+    const data = fixture();
     delete data.comparison.registration.inference;
     expect(() => inferWrittenComparison(data)).toThrow(
       "Freeze an inference protocol",
@@ -417,11 +366,7 @@ describe("preregistered inference and enrollment bindings", () => {
       mutate(value);
       expect(() => validateEnrollment(data.comparison, value)).toThrow();
     }
-    const prepared = prepareInference(
-      data,
-      data.comparison.registration.inference!,
-      valid,
-    );
+    const prepared = prepareInference(data, valid);
     expect(prepared.identity_basis).toBe("owner-attested-enrollment");
     expect(prepared.factors.participants).toEqual(
       valid.entries.map((entry) => entry.person_key).sort(),

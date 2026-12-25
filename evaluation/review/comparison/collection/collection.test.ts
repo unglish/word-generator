@@ -9,10 +9,9 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { fixtureSnapshot } from "../../fixtures.js";
+import { fixtureComparison } from "../../fixtures.js";
 import { digest } from "../../snapshot-data.js";
 import { allocateComparison } from "../comparison-allocation.js";
-import { freezeComparison } from "../comparison-freeze.js";
 import { buildComparisonReport } from "../comparison-report.js";
 import {
   authorizeOwner,
@@ -37,48 +36,7 @@ import type {
 import type { Server } from "node:http";
 
 function fixture() {
-  const comparison = freezeComparison(
-    {
-      version: "written-comparison-v1",
-      study_id: "collector-fixture",
-      purpose: "development-fixture",
-      candidate_selection: "Synthetic collection validation only.",
-      population: "Zero real participants.",
-      assignment_seed: 42,
-      pairs_per_stratum: 2,
-      session_length: 2,
-      participant_slots: ["p0", "p1", "p2", "p3"],
-      strata: [
-        {
-          id: "all",
-          lengths: [1, 100],
-          syllables: [1, 10],
-          morphology: [
-            "bare",
-            "prefixed",
-            "suffixed",
-            "prefixed-and-suffixed",
-            "applied-unspecified",
-          ],
-        },
-      ],
-    },
-    {
-      baseline: fixtureSnapshot("collector-base", [
-        "same",
-        "basea",
-        "baseb",
-        "basec",
-        "basec",
-      ]),
-      candidate: fixtureSnapshot("collector-candidate", [
-        "same",
-        "canda",
-        "candb",
-        "candc",
-      ]),
-    },
-  );
+  const comparison = fixtureComparison();
   return createCollector(
     comparison,
     allocateComparison(comparison),

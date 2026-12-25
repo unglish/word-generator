@@ -78,3 +78,17 @@ describe.each(["review", "wordlikeness"] as const)("%s CLI JSON input", cli => {
     expect(existsSync(output)).toBe(false);
   });
 });
+
+it.each([
+  ["comparison-cli.ts", "report"],
+  ["collection/collection-cli.ts", "initialize"],
+])("%s hides private text in malformed input", async (script, command) => {
+  const input = join(scoresDirectory, "malformed.json"), output = join(scoresDirectory, "comparison-output");
+  await writeFile(input, "{\"comment\":PVTNOTE synthetic reviewer sentence\"}");
+  const result = spawnSync(process.execPath, ["--import", "tsx", `evaluation/review/comparison/${script}`,
+    command, "--input", input, "--plan", input, "--out", output], { cwd: root, encoding: "utf8", timeout: 10000 });
+  expect(result.status).toBe(1);
+  expect(result.stdout).toBe("");
+  expect(result.stderr).toBe("Input file is not valid JSON. Check its syntax and try again.\n");
+  expect(existsSync(output)).toBe(false);
+});

@@ -2,9 +2,8 @@ import type { FittedEngineTables } from "../core/engines/fitted-data.js";
 import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import type { FittedSuffixes } from "../core/morphology/suffix-choice.js";
 import type { FittedSpellings } from "../core/writers/fitted-tables.js";
-import { englishInventory } from "../elements/english-inventory.js";
-import type { Phoneme } from "../types.js";
 import type { FamilySpellingRule } from "./affix-families.js";
+import { copySettings } from "./copy-settings.js";
 import {
   ENGLISH_MAX_CODA_LENGTH,
   ENGLISH_MAX_ONSET_LENGTH,
@@ -38,7 +37,7 @@ import {
 
 /** Counts from one variety's dictionary: how long its roots are and which affixes they take. */
 export interface EnglishLexicon {
-  /** Weights by phoneme count, then by syllable count. */
+  /** Weights by phoneme count, then by syllable count, that give finished words the syllable counts of ordinary English words. */
   rootLengths: Readonly<Record<string, Readonly<Record<string, number>>>>;
   initialOnsetLengths: RootInitialOnsetLengths;
   finalCodaCounts: RootFinalCodaProfile["counts"];
@@ -54,8 +53,9 @@ export interface EnglishVariety {
   id: string;
   name: string;
 
-  /** The variety's vowels. Its consonants are the shared ones. */
-  vowels: readonly Phoneme[];
+  /** The variety's sounds, as `englishInventory` makes them from its vowels. */
+  phonemes: LanguageConfig["phonemes"];
+  phonemeMaps: LanguageConfig["phonemeMaps"];
   /** Vowels that one letter can write before a final consonant, which then doubles before a suffix: hop, hopping, but also star, starring. */
   doublingVowels: string[];
   /** Vowels that cannot end a word. */
@@ -161,9 +161,17 @@ function rootLengthWeights({ rootLengths }: EnglishLexicon): Pick<LanguageConfig
   };
 }
 
-/** Build the config of one variety of English. */
+/**
+ * Build the config of one variety of English. The settings in it are copies, so
+ * an edit to one variety's config never reaches another's.
+ */
 export function englishVariety(variety: EnglishVariety): LanguageConfig {
-  return {
+  // No other variety has these, and the tables are too large to copy.
+  const own = [
+    variety.phonemes, variety.phonemeMaps,
+    variety.fittedRoots, variety.fittedSpellings, variety.fittedStress, variety.fittedSuffixes,
+  ];
+  return copySettings<LanguageConfig>({
     id: variety.id,
     name: variety.name,
     rootEngine: "joint-rime-onset",
@@ -172,7 +180,8 @@ export function englishVariety(variety: EnglishVariety): LanguageConfig {
     fittedSpellings: variety.fittedSpellings,
     rootRepairs: DEFAULT_ROOT_REPAIRS,
 
-    ...englishInventory(variety.vowels),
+    phonemes: variety.phonemes,
+    phonemeMaps: variety.phonemeMaps,
 
     invalidClusters: englishInvalidClusters,
     sonorityHierarchy: englishSonorityHierarchy,
@@ -231,5 +240,5 @@ export function englishVariety(variety: EnglishVariety): LanguageConfig {
     sonorityConstraints: englishSonorityConstraints,
     morphology: englishMorphology(variety),
     bannedWordFinalCodas: englishBannedWordFinalCodas,
-  };
+  }, new Map(own.map((setting) => [setting, setting])));
 }

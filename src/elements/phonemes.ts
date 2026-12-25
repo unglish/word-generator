@@ -6,7 +6,7 @@ export { sonorityToMannerOfArticulation, sonorityToPlaceOfArticulation } from ".
 /** Full vowels whose single-letter spellings read short in closed syllables. */
 export const FULL_SHORT_NUCLEI = ["ɪ", "ɛ", "æ", "ʌ", "ʊ", "ɑ", "ɔ", "ɜ"] as const;
 
-export const americanVowels: readonly Phoneme[] = [
+const americanVowels: readonly Phoneme[] = [
   // High Vowels
   {
     sound: "i:",

@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { runInNewContext } from "node:vm";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { createGenerator, englishConfig, generateWords, type LanguageConfig } from "./index.js";
 import { createSeededRng } from "./utils/random.js";
 import {
@@ -98,8 +98,10 @@ describe("deterministic parallel batch generation", () => {
     }
   });
 
-  it("makes the same words as generateWords after an edit to englishConfig", { timeout: 30_000 }, async () => {
-    const { morphology } = englishConfig;
+  it("makes the same words as generateWords after an edit to englishConfig, with only the pool loaded", { timeout: 30_000 }, async () => {
+    vi.resetModules();
+    const { createWordPool } = await import("./parallel.js");
+    const { englishConfig } = await import("./config/english.js");
     englishConfig.morphology = undefined;
     const unconfigured = createWordPool({ workers: 2 });
     try {
@@ -107,7 +109,6 @@ describe("deterministic parallel batch generation", () => {
         expect(await unconfigured.generateWords(count, { seed: 9 })).toEqual(generateWords(count, { seed: 9 }));
       }
     } finally {
-      englishConfig.morphology = morphology;
       await unconfigured.close();
     }
   });

@@ -1,7 +1,7 @@
 import { canonical, digest } from "./snapshot-data.js";
 export { canonical, digest, validateSnapshot } from "./snapshot-data.js";
 import { execFileSync } from "node:child_process";
-import { readdir, readFile, realpath } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { englishConfig, generateWords } from "../../src/index.js";
@@ -27,20 +27,11 @@ async function sourceFiles(
 }
 
 export async function freezeStudy(
-  root: string,
   studyId: string,
   seed = 20260904,
   count = 200,
-  sessionLength = 20,
 ): Promise<Snapshot> {
-  root = await realpath(root);
-  const moduleRoot = await realpath(
-    resolve(dirname(fileURLToPath(import.meta.url)), "../.."),
-  );
-  if (root !== moduleRoot)
-    throw new Error(
-      "Freeze the study with the generator module from its measured checkout.",
-    );
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
   if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(studyId))
     throw new Error(
       "Study ID must contain lowercase letters, digits, or hyphens (max 80).",
@@ -52,12 +43,6 @@ export async function freezeStudy(
     count > 10000
   )
     throw new Error("Invalid seed or sample count.");
-  if (
-    !Number.isInteger(sessionLength) ||
-    sessionLength < 1 ||
-    sessionLength > 20
-  )
-    throw new Error("Session length must be 1–20.");
   const git = (...args: string[]) =>
     execFileSync("git", args, {
       cwd: root,
@@ -73,7 +58,7 @@ export async function freezeStudy(
     schema_version: 1,
     study_id: studyId,
     rubric: RUBRIC,
-    session_length: sessionLength,
+    session_length: 20,
     sample_count: count,
     options,
     effective_config: canonical(englishConfig),

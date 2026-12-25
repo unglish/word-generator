@@ -9,7 +9,7 @@ import type { FittedEngineTables } from "../core/engines/fitted-data.js";
 import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import type { FittedSpellings } from "../core/writers/fitted-tables.js";
 import { britishVowels } from "../elements/british-vowels.js";
-import { englishConsonants } from "../elements/english-inventory.js";
+import { englishConsonants, englishInventory } from "../elements/english-inventory.js";
 import { englishVariety } from "./english-variety.js";
 import type { BoundarySyllableCondition, BoundaryTransform, LanguageConfig } from "./language.js";
 
@@ -45,7 +45,7 @@ export const britishEnglishConfig: LanguageConfig = englishVariety({
   id: "en-GB",
   name: "British English",
 
-  vowels: britishVowels,
+  ...englishInventory(britishVowels),
   // One letter can also write the vowels of star, war and prefer.
   doublingVowels: [...SHORT, "ɑ", "ɔ", "ɜ"],
   checkedVowels: [...SHORT, ...BEFORE_R],

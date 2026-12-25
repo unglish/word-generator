@@ -1,6 +1,6 @@
 import { runInNewContext } from "node:vm";
 import { describe, it, expect } from "vitest";
-import { createGenerator } from "../index.js";
+import wordGenerator, { createGenerator } from "../index.js";
 import { englishConfig } from "./english.js";
 import {
   Affix,
@@ -32,6 +32,15 @@ function viaGet<T extends object>(settings: T, ...keys: string[]): T {
   });
 }
 
+/** Copies of a table's entry, each with a value missing, a count that is not one or a list where a record belongs. Tries the first two values at each level. */
+function damage(entry: object): unknown[] {
+  const copies = Object.entries(entry).slice(0, 2).flatMap(([key, value]) => {
+    const inside = typeof value === "number" ? [-1, NaN, Infinity, "7"] : typeof value === "object" ? damage(value) : [];
+    return [undefined, ...inside].map(item => Array.isArray(entry) ? entry.with(Number(key), item) : { ...entry, [key]: item });
+  });
+  return Array.isArray(entry) ? copies : [...copies, Object.values(entry)];
+}
+
 describe("LanguageConfig", () => {
   it("should construct a valid English config", () => {
     const config: LanguageConfig = englishConfig;
@@ -48,6 +57,11 @@ describe("LanguageConfig", () => {
       expect(englishConfig.phonemeMaps.onset.size).toBeGreaterThan(0);
       expect(englishConfig.phonemeMaps.nucleus.size).toBeGreaterThan(0);
       expect(englishConfig.phonemeMaps.coda.size).toBeGreaterThan(0);
+    });
+
+    it("should take the default export's phonemes beside its own maps", () => {
+      const { phonemes } = wordGenerator.phonemes;
+      expect(() => validateConfig({ ...englishConfig, phonemes })).not.toThrow();
     });
   });
 
@@ -414,9 +428,23 @@ describe("validateConfig", () => {
       [{ ...fittedRoots, nucleusByOnset: undefined, onsetByPrev: undefined }, "fittedRoots has no onsetByPrev, nucleusByOnset"],
       [{ ...fittedRoots, onsetByPos: {} }, "fittedRoots has no onsetByPos.mono, onsetByPos.init, onsetByPos.medial, onsetByPos.final"],
       [{ ...fittedRoots, rimeByPos: { ...fittedRoots.rimeByPos, mono: [] } }, "fittedRoots has no rimeByPos.mono"],
+      [{ ...fittedRoots, rimeByPosStress: {} }, "fittedRoots has no rimeByPosStress"],
+      [{ ...fittedRoots, onsetByPos: { ...fittedRoots.onsetByPos, mono: [{ outcome: "k", weight: 0 }] } }, "Invalid fittedRoots.onsetByPos[\"mono\"]"],
+      [{ ...fittedRoots, rootEndings: 7 }, "fittedRoots.rootEndings must be a table"],
     ];
     for (const [tables, message] of cases) {
       expect(() => validateConfig({ ...config, fittedRoots: tables } as LanguageConfig)).toThrow(message);
+    }
+  });
+
+  it("rejects damage inside any of the root sound tables", () => {
+    const { version, source, ...parts } = englishConfig.fittedRoots;
+    for (const [part, entries] of Object.entries(parts)) {
+      const [key, entry] = Object.entries<object>(entries)[0];
+      for (const damaged of damage(entry)) {
+        const fittedRoots = { version, source, ...parts, [part]: { ...entries, [key]: damaged } };
+        expect(() => validateConfig({ ...englishConfig, fittedRoots } as LanguageConfig)).toThrow(`Invalid fittedRoots.${part}["${key}"]`);
+      }
     }
   });
 
@@ -439,6 +467,26 @@ describe("validateConfig", () => {
     ];
     for (const [tables, message] of cases) {
       expect(() => validateConfig({ ...config, fittedSpellings: tables } as LanguageConfig)).toThrow(message);
+    }
+  });
+
+  it("rejects damage inside any of the spelling tables", () => {
+    const { fittedSpellings } = englishConfig;
+    const { bigrams, trigrams, joins } = fittedSpellings;
+    const [[window, contexts]] = Object.entries(joins.windows);
+    const oneCountEach = Object.fromEntries(Object.keys(contexts).map((context) => [context, [1]]));
+    const cases: [object, string][] = [
+      [{ bigrams: { ...bigrams, pairs: bigrams.pairs.with(1, null!) } }, "bigrams.pairs[\"1\"]"],
+      ...damage(bigrams.follows[1]).map((row): [object, string] =>
+        [{ bigrams: { ...bigrams, follows: bigrams.follows.with(1, row as number[]) } }, "bigrams.follows[\"1\"]"]),
+      [{ trigrams: { ...trigrams, histories: trigrams.histories.with(1, bigrams.pairs.length) } }, "trigrams.histories[\"1\"]"],
+      [{ trigrams: { ...trigrams, follows: trigrams.follows.with(1, trigrams.follows[1].slice(1)) } }, "trigrams.follows[\"1\"]"],
+      ...[...damage(contexts), oneCountEach].map((damaged): [object, string] =>
+        [{ joins: { ...joins, windows: { ...joins.windows, [window]: damaged } } }, `joins.windows["${window}"]`]),
+    ];
+    for (const [change, place] of cases) {
+      expect(() => validateConfig({ ...englishConfig, fittedSpellings: { ...fittedSpellings, ...change } } as LanguageConfig))
+        .toThrow(`Invalid fittedSpellings.${place}`);
     }
   });
 
@@ -1700,14 +1748,14 @@ describe("affix syllable stress and allomorph conditions", () => {
     });
     expect(earlierRule).toContainEqual(["s", "b"]);
 
-    const bareWord = createGenerator(englishConfig).generateWord({ seed: 390, morphology: false });
+    const bareWord = createGenerator(englishConfig).generateWord({ seed: 596, morphology: false });
     const hasSB = (w: typeof bareWord) =>
       w.syllables.some((s, i) => i + 1 < w.syllables.length && s.coda.at(-1)?.sound === "s" && w.syllables[i + 1].onset[0]?.sound === "b");
     expect(hasSB(bareWord)).toBe(true);
     const blocked = createGenerator({
       ...englishConfig,
       clusterConstraint: { ...englishConfig.clusterConstraint!, banned: [["s", "b"]] },
-    }).generateWord({ seed: 390, morphology: false });
+    }).generateWord({ seed: 596, morphology: false });
     expect(hasSB(blocked)).toBe(false);
   });
 });

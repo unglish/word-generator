@@ -25,6 +25,7 @@ import {
   type GeneratorRuntime,
   type KeyedWordGenerationOptions,
 } from "./core/generate.js";
+import { defaultRuntime } from "./default-runtime.js";
 import type { Word, WordGenerationOptions } from "./types.js";
 import type { ParallelWorkerData, WorkerBatchFormat, WorkerBatchReply, WorkerBatchRequest } from "./parallel-worker.js";
 
@@ -154,7 +155,7 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
   const workerCount = resolveWorkerCount(poolOptions.workers);
   const unrefWorkers = poolOptions.unref ?? false;
   // Building a generator now rejects a config that cannot make words before any worker starts.
-  let inlineRuntime = poolOptions.config && buildRuntime(poolOptions.config);
+  const inlineRuntime = poolOptions.config ? buildRuntime(poolOptions.config) : defaultRuntime;
   const config = copySettings(poolOptions.config);
   requirePlainPatterns(config);
   let closed = false;
@@ -269,11 +270,7 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
       return [];
     }
     if (workerCount === 1 || count < INLINE_THRESHOLD) {
-      // Read the caller's stream and options before the first wait.
-      const keys = drawBatchKeys(count, options);
-      const keyedOptions = stripRngOptions(options);
-      inlineRuntime ??= (await import("./default-runtime.js")).defaultRuntime;
-      return runInline(inlineRuntime, keys, keyedOptions);
+      return runInline(inlineRuntime, drawBatchKeys(count, options), stripRngOptions(options));
     }
     const replies = await runBatch(count, format, options);
     const out = new Array<T>(count);

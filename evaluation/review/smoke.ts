@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { createServer } from "vite";
 import { chromium, expect } from "@playwright/test";
+import { removeStudy } from "./db-helpers.js";
 import { localEnvironment } from "./local-environment.js";
 import { freezeStudy } from "./snapshot.js";
 import { OwnerApi } from "./owner-api.js";
@@ -16,7 +17,7 @@ async function smoke(): Promise<void> {
   const id = `test-smoke-${randomUUID()}`;
   const directory = resolve("review-exports", id);
   await mkdir(directory, { recursive: true });
-  const snapshot = await freezeStudy(process.cwd(), id, 20260904, 25);
+  const snapshot = await freezeStudy(id, 20260904, 25);
   const distinctSpellings = new Set(snapshot.samples.map(sample => sample.spelling)).size;
   const snapshotPath = resolve(directory, "snapshot.json");
   await writeFile(snapshotPath, JSON.stringify(snapshot));
@@ -113,9 +114,7 @@ async function smoke(): Promise<void> {
   } finally {
     await browser.close();
     await server.close();
-    const exported = await owner.exportStudy(id);
-    for (const session of exported.sessions) await owner.request(`review_responses?session_id=eq.${session.id}`, "DELETE");
-    await owner.request(`review_studies?id=eq.${id}`, "DELETE");
+    await removeStudy(owner, id);
   }
 }
 

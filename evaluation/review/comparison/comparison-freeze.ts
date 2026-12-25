@@ -1,5 +1,6 @@
 import { validateInferenceProtocol } from "./inference-protocol.js";
 import { RUBRIC } from "../protocol.js";
+import { morphology } from "../report.js";
 import { digest, validateSnapshot } from "../snapshot-data.js";
 import type { Sample, Snapshot } from "../model.js";
 import type {
@@ -20,6 +21,9 @@ const MORPHOLOGY: MorphologyStratum[] = [
   "applied-unspecified",
 ];
 
+export function compareStrings(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
 function validRange(range: number[]): boolean {
   return (
     Array.isArray(range) &&
@@ -76,15 +80,6 @@ function validateRegistration(registration: ComparisonRegistration): void {
     )
       throw new Error(`Invalid stratum ${stratum.id}.`);
   }
-}
-function morphology(sample: Sample): MorphologyStratum {
-  const trace = sample.word.trace!;
-  if (!trace.summary.morphologyApplied) return "bare";
-  const { prefix, suffix } = trace.morphology ?? {};
-  if (prefix && suffix) return "prefixed-and-suffixed";
-  if (prefix) return "prefixed";
-  if (suffix) return "suffixed";
-  return "applied-unspecified";
 }
 function matches(sample: Sample, stratum: WrittenStratum): boolean {
   const length = sample.spelling.length,
@@ -160,9 +155,7 @@ export function freezeComparison(
   const content = {
     registration,
     conditions,
-    items: [...items.values()].sort((a, b) =>
-      a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
-    ),
+    items: [...items.values()].sort((a, b) => compareStrings(a.id, b.id)),
   };
   return structuredClone({ ...content, digest: digest(content) });
 }

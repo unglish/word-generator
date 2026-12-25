@@ -125,6 +125,11 @@ try {
   if (archivedModules.length) {
     throw new Error(`Tarball contains archived engines: ${archivedModules.map(({ path }) => path).join(", ")}`);
   }
+  // The dictionary tables in dist are built from these sources, whose licences must travel with them.
+  for (const source of ["cmu/ordinary/CMUDICT", "cmu/ordinary/SCOWL", "british/BRITFONE", "british/VARCON"]) {
+    const licence = `data/${source}-LICENSE.txt`;
+    if (!packed.files.some(({ path }) => path === licence)) throw new Error(`Tarball lacks ${licence}`);
+  }
   writeFileSync(
     join(consumer, "package.json"),
     JSON.stringify({ name: "unglish-engine-smoke-consumer", type: "module", private: true }, null, 2),

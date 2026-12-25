@@ -40,9 +40,8 @@ the repository; put the numbers in the PR description and archive tag
 - **Writer.** `createRootSpeller` in `evaluation/corpus/real-word-writer.ts` is
   the tool's only call into the writer. It builds the writer the config names
   through the [writer seam](writer-seam.md) and spells a bare lexical root,
-  without root selection, medial onset doubling, gap spellings, affixes or the
-  root rime check. A writer call that throws is listed in the report with its
-  message.
+  without root selection, affixes or the root rime check. A writer call that
+  throws is listed in the report with its message.
 
 The report header defines each measure exactly. In short, by root syllable count
 (1, 2, 3, 4 or more) and overall:

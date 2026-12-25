@@ -10,25 +10,9 @@ import { buildReport, reportMarkdown, responseCsv } from "./report.js";
 import { OwnerApi } from "./owner-api.js";
 
 describe("frozen study provenance", () => {
-  it("rejects another checkout before binding local output to foreign metadata", async () => {
-    const { tmpdir } = await import("node:os");
-    await expect(freezeStudy(tmpdir(), "foreign-root", 42, 1)).rejects.toThrow(
-      "measured checkout",
-    );
-  });
   it("captures reproducible full generator output and source", async () => {
-    const first = await freezeStudy(
-      process.cwd(),
-      "test-reproducibility",
-      42,
-      25,
-    );
-    const second = await freezeStudy(
-      process.cwd(),
-      "test-reproducibility",
-      42,
-      25,
-    );
+    const first = await freezeStudy("test-reproducibility", 42, 25);
+    const second = await freezeStudy("test-reproducibility", 42, 25);
     expect(first).toEqual(second);
     expect(first.manifest.options).toEqual({ seed: 42, morphology: true, trace: true });
     expect(
@@ -47,7 +31,7 @@ describe("frozen study provenance", () => {
     validateSnapshot(first);
   });
   it("supports a partial first batch without changing the configured batch limit", async () => {
-    const small = await freezeStudy(process.cwd(), "test-small-pool", 42, 3);
+    const small = await freezeStudy("test-small-pool", 42, 3);
     expect(small.manifest.session_length).toBe(20);
     expect(small.samples).toHaveLength(3);
     validateSnapshot(small);
@@ -142,9 +126,6 @@ it("exports all pages with stable keyset pagination", async () => {
   expect(
     await new OwnerApi("http://localhost", "test-key", transport).rows(
       "review_responses",
-      {},
-      "*",
-      3,
     ),
   ).toEqual(rows);
   expect(requests).toHaveLength(3);

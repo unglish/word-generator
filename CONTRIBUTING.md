@@ -54,8 +54,8 @@ committed to `main`: keep full evidence packets in an `archive/pr-<number>` tag
 ([`docs/experiments.md`](./docs/experiments.md#where-evidence-lives)).
 
 Lexicon changes are checked in two stages. Bare roots use the audited root
-phoneme counts. Finished words use the phoneme counts of
-[ordinary words](./data/cmu/ordinary/README.md) and full CMU syllable counts.
+phoneme counts. Finished words use the phoneme and syllable counts of
+[ordinary words](./data/cmu/ordinary/README.md).
 Run `npm run calibrate:phonemes -- --stage roots` or pass `--stage finished`
 when a change justifies recalibrating a stage. See
 [the stage reference](./docs/cmu-root-reference.md#lexicon-stage-references-phase-2)
@@ -161,14 +161,16 @@ British English is the example to follow. A new variety needs:
 
 1. **Vowels** in `src/elements/`. Every variety shares the consonants.
 2. **Dictionary counts** in `src/config/data/<variety>/`. Give its roots to the
-   builders in `evaluation/corpus/`, as `build-british-data.ts` does.
+   builders in `evaluation/corpus/`, as `build-british-data.ts` does. Save each
+   source's licence as `data/<variety>/<SOURCE>-LICENSE.txt`, so that the package
+   ships it.
 3. **A config** in `src/config/`, built by `englishVariety`. If a rule doesn't fit
    the variety, make it a field of `EnglishVariety`. Don't change `src/core`
    for one variety's sounds.
 4. **A test** beside the config, with real words for the rules that only this
    variety has.
 5. **An entry** in `GOLDEN_VARIETIES`, in the `exports` of `package.json`, and in
-   the variety boundaries of `eslint.config.mjs`.
+   `VARIETIES` in `eslint.config.mjs`.
 
 ## Writing Tests Against Generated Words
 

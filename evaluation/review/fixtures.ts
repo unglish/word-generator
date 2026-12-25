@@ -1,6 +1,12 @@
 import { generateWord } from "../../src/index.js";
 import { digest } from "./snapshot-data.js";
 import { RUBRIC } from "./protocol.js";
+import { freezeComparison } from "./comparison/comparison-freeze.js";
+import type {
+  ComparisonRegistration,
+  WrittenComparison,
+  WrittenStratum,
+} from "./comparison/comparison-model.js";
 import type { Manifest, ReviewExport, Snapshot } from "./model.js";
 
 export function fixtureSnapshot(
@@ -42,6 +48,54 @@ export function fixtureSnapshot(
       word,
     })),
   };
+}
+
+export function fixtureStratum(
+  id: string,
+  lengths: [number, number],
+): WrittenStratum {
+  return {
+    id,
+    lengths,
+    syllables: [1, 10],
+    morphology: [
+      "bare",
+      "prefixed",
+      "suffixed",
+      "prefixed-and-suffixed",
+      "applied-unspecified",
+    ],
+  };
+}
+
+export function fixtureRegistration(
+  overrides: Partial<ComparisonRegistration> = {},
+): ComparisonRegistration {
+  return {
+    version: "written-comparison-v1",
+    study_id: "fixture-comparison",
+    purpose: "development-fixture",
+    candidate_selection:
+      "Synthetic fixtures, never human stimuli or outcome evidence.",
+    population: "No participants: test slots only.",
+    assignment_seed: 42,
+    pairs_per_stratum: 2,
+    session_length: 2,
+    participant_slots: ["p0", "p1", "p2", "p3"],
+    strata: [fixtureStratum("all", [1, 100])],
+    ...overrides,
+  };
+}
+
+export function fixtureComparison(
+  overrides?: Partial<ComparisonRegistration>,
+): WrittenComparison {
+  const words = (id: string, spellings: string) =>
+    fixtureSnapshot(id, spellings.split(" "));
+  return freezeComparison(fixtureRegistration(overrides), {
+    baseline: words("fixture-baseline", "same basea baseb basec basec"),
+    candidate: words("fixture-candidate", "same canda candb candc"),
+  });
 }
 
 export function fixtureExport(): ReviewExport {

@@ -28,6 +28,10 @@
     },
     "./package.json": "./package.json"
   },
+  "files": [
+    "dist",
+    "data/**/*-LICENSE.txt"
+  ],
   "scripts": {
     "check": "npm run lint && npm run typecheck && npm run test:root-attempts:model && npm run test:review:model && npm test && npm run test:review",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json && npm run review:typecheck && npm run quality:typecheck && npm run corpus:typecheck",

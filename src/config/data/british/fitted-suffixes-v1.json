@@ -1,6 +1,6 @@
 {
   "source": "evaluation/corpus/build-british-data.ts",
-  "digest": "d57baca555971535d8e34d51812c2daf4bcf7f908e7f6ad748feecaf392fd661",
+  "digest": "314a9bd726ad2889423366d630f239e0373deac49bdb110b9f62463ba002841b",
   "priorPerSuffix": 12,
   "totals": {"able":228,"al":271,"ary":42,"ed":4005,"er":1216,"est":205,"ful":106,"ing":3690,"ise":82,"ism":78,"ist":89,"ity":142,"ive":133,"less":120,"ly":773,"ment":170,"ness":254,"ory":21,"ous":64,"s":9059},
   "contexts": {

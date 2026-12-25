@@ -1,22 +1,45 @@
 import eslint from "@eslint/js";
 import tseslint from "typescript-eslint";
 import globals from "globals";
+import { importsOnly } from "./scripts/lib/imports-only.mjs";
 import { noBranchAssertion } from "./scripts/lib/no-branch-assertion.mjs";
 
-const ENGLISH_DATA = "(^|/)(config/(data/.*|(english|british)[^/]*|weights)|elements/[^/]*)(\\.js)?$";
+const local = { rules: { "imports-only": importsOnly, "no-branch-assertion": noBranchAssertion } };
 
-// The files that belong to one variety of English: its config, its vowels and its dictionary counts.
-const AMERICAN = "english|(\\.|elements)/phonemes|data/american/.*";
-const BRITISH = "british-english|british-vowels|data/british/.*";
-const OWN_DATA = "Each variety of English keeps its own data. Put what they share in english-variety.ts or english-inventory.ts.";
+/** The generator core and what it is built on. A name that ends in a slash is a folder. */
+const ANY_LANGUAGE = [
+  "src/core/",
+  "src/utils/",
+  "src/types.ts",
+  "src/config/builtin-ids.ts",
+  "src/config/copy-settings.ts",
+  "src/config/language.ts",
+  "src/config/optional-setting.ts",
+];
 
-/** Keep `files` from importing what belongs to a variety of English. */
-function varietyBoundary(files, belongings, message) {
+/** What the varieties of English share. Each variety's own data comes in through EnglishVariety. */
+const SHARED_ENGLISH = [
+  "src/config/affix-families.ts",
+  "src/config/english-roots.ts",
+  "src/config/english-suffixes.ts",
+  "src/config/english-variety.ts",
+  "src/config/weights.ts",
+  "src/elements/english-inventory.ts",
+];
+
+/** Each list belongs to one variety: its config, its vowels and its dictionary counts. */
+const VARIETIES = [
+  ["src/config/english.ts", "src/elements/phonemes.ts", "src/config/data/american/"],
+  ["src/config/british-english.ts", "src/elements/british-vowels.ts", "src/config/data/british/"],
+];
+
+/** Let `modules` import nothing but `allowed`. */
+function importBoundary(modules, allowed, message) {
   return {
-    files,
-    rules: {
-      "@typescript-eslint/no-restricted-imports": ["error", { patterns: [{ regex: `(^|/)(${belongings})(\\.js)?$`, message }] }],
-    },
+    files: modules.map((name) => name.endsWith("/") ? `${name}**/*.ts` : name),
+    ignores: ["**/*.test.ts", "**/*.bench.ts"],
+    plugins: { local },
+    rules: { "local/imports-only": ["error", { allowed, message }] },
   };
 }
 
@@ -37,14 +60,6 @@ function languageConfigBoundary(subject, adapters) {
           regex: "(^|/)config/language(\\.js)?$",
           importNames: ["LanguageConfig"],
           message: `${subject} take their own config. Translate a LanguageConfig in ${adapters}.`,
-        },
-        {
-          regex: ENGLISH_DATA,
-          message: `${subject} take English data only through their own config. Read it in ${adapters}.`,
-        },
-        {
-          regex: "^(\\.\\.?/)*\\.\\.(/(index(\\.js)?)?)?$",
-          message: `${subject} import from the defining module, not the package entry point, so the LanguageConfig boundary stays visible.`,
         },
       ],
     }],
@@ -70,17 +85,19 @@ export default tseslint.config(
       semi: ["error", "always"],
     },
   },
+  importBoundary(ANY_LANGUAGE, ANY_LANGUAGE, "The generator core works for any language. Take the data from the generator's config."),
+  importBoundary(
+    SHARED_ENGLISH, [...ANY_LANGUAGE, ...SHARED_ENGLISH],
+    "Varieties of English share this file. Take their data from the EnglishVariety it is given.",
+  ),
+  ...VARIETIES.map((own) => importBoundary(
+    own, [...ANY_LANGUAGE, ...SHARED_ENGLISH, ...own],
+    "Each variety of English keeps its own data. Put what they share in english-variety.ts or english-inventory.ts.",
+  )),
   {
-    // Listed modules below have a stricter version of this rule, which replaces it.
     files: ["src/core/**/*.ts"],
     ignores: ["**/*.test.ts"],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": ["error", { patterns: [{
-        regex: ENGLISH_DATA,
-        message: "src/core works for any language. Take the data from the generator's config.",
-      }] }],
-      "no-restricted-syntax": ["error", IPA_STRING],
-    },
+    rules: { "no-restricted-syntax": ["error", IPA_STRING] },
   },
   {
     // Writers and morphology also compare written letters.
@@ -88,13 +105,6 @@ export default tseslint.config(
     ignores: ["**/*.test.ts", "src/core/writers/**", "src/core/morphology/**"],
     rules: { "no-restricted-syntax": ["error", IPA_STRING, ONE_LETTER_STRING] },
   },
-  varietyBoundary(
-    ["src/config/english-*.ts", "src/elements/english-inventory.ts"],
-    `${AMERICAN}|${BRITISH}`,
-    "Varieties of English share this file. Take their data from the EnglishVariety it is given.",
-  ),
-  varietyBoundary(["src/config/english.ts", "src/elements/phonemes.ts"], BRITISH, OWN_DATA),
-  varietyBoundary(["src/config/british-english.ts", "src/elements/british-vowels.ts"], AMERICAN, OWN_DATA),
   {
     // Root engines are built from the config's root section and the shared
     // phonology. Only config-sections.ts splits a LanguageConfig into those.
@@ -145,7 +155,7 @@ export default tseslint.config(
   },
   {
     files: ["**/*.test.ts", "**/*.spec.ts"],
-    plugins: { local: { rules: { "no-branch-assertion": noBranchAssertion } } },
+    plugins: { local },
     rules: { "local/no-branch-assertion": "error" },
   },
 );

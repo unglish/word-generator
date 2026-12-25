@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PHASE_ONE_DIGEST = "2eacf788dd396e5207908c613d6689390e462d0488fa6e847606e08c124ce467"
-CMU_SHA256 = "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22"
+LENGTHS = "data/cmu/ordinary/lengths.json"
 TEMPLATES = ("bare", "suffixed", "prefixed", "both")
 
 
@@ -78,7 +78,7 @@ def target_root_weights(measured, transitions, target):
         if root >= 6:
             fitted[root] = tail_mass * count / tail_total
     if any(mass <= 0 for mass in fitted.values()):
-        raise ValueError("Full-CMU target is infeasible with the measured transitions")
+        raise ValueError("Length target is infeasible with the measured transitions")
     for surface, goal in target.items():
         predicted = sum(mass * transitions[root].get(surface, 0) for root, mass in fitted.items())
         if abs(predicted - goal) > 1e-10:
@@ -102,7 +102,7 @@ def write_json(path, value):
         handle.write("\n")
 
 
-def build(artifact, source, transition_sample):
+def build(artifact, finished_syllables, transition_sample):
     projection = json.loads((ROOT / "data/cmu/phoneme-normalization.json").read_text())["arpabetToIpa"]
 
     def final_coda(tokens):
@@ -110,8 +110,6 @@ def build(artifact, source, transition_sample):
         return " ".join(projection[phone] for phone in tokens[last_vowel + 1:])
 
     ledger = artifact["ledger"]
-    lines = source.decode("utf-8").split("\n")
-    full = {row["spelling"]: lines[row["line"] - 1].split("#", 1)[0].split()[1:] for row in ledger}
     roots = {row["spelling"]: row["tokens"] for row in artifact["roots"]}
     audit = json.loads((ROOT / "evaluation/corpus/root-coda-exclusions.json").read_text())
     exclusions = {word for coda, words in audit.items() for word in words if final_coda(roots[word]) == coda}
@@ -146,11 +144,10 @@ def build(artifact, source, transition_sample):
         root_phones_by_length[syllables].update(projection[phone.rstrip("012")] for phone in tokens)
         root_nuclei_by_length[syllables].update(nuclei_by_stress(tokens, projection))
 
-    full_phones = Counter(projection[phone.rstrip("012")] for tokens in full.values() for phone in tokens)
-    full_syllables = Counter(syllable_count(tokens) for tokens in full.values())
     measured = Counter({root: sum(counts.values()) for root, counts in templates.items()})
-    pooled_target = {s: full_syllables[s] for s in range(1, 6)}
-    pooled_target[6] = sum(count for syllables, count in full_syllables.items() if syllables >= 6)
+    pooled_target = Counter()
+    for syllables, count in finished_syllables.items():
+        pooled_target[min(6, int(syllables))] += count
     transitions = validate_transitions(transition_sample, measured)
     fitted = target_root_weights(measured, transitions, probabilities(pooled_target))
     # Reweight the syllable marginal while preserving every measured P(phones | syllables).
@@ -200,7 +197,6 @@ def build(artifact, source, transition_sample):
     for (stress, position, sound), count in sorted(root_nuclei.items()):
         nuclei[stress][position][sound] = round(count, 8)
     reference = {
-        "fullCmu": {"phonemes": dict(sorted(full_phones.items())), "syllables": dict(sorted(full_syllables.items()))},
         "roots": {
             "phonemes": {phone: round(count, 8) for phone, count in sorted(root_phones.items())},
             "syllables": {root: round(mass * len(rows), 8) for root, mass in sorted(fitted.items())},
@@ -231,7 +227,6 @@ def check_transition_artifact(transitions, digest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root-reference", type=Path, required=True, help="Independently verified Phase 1 artifact")
-    parser.add_argument("--source", type=Path, required=True, help="Pinned CMU dictionary")
     parser.add_argument("--transitions", type=Path, required=True, help="Pinned empirical transitions with all root lengths")
     parser.add_argument("--runtime-out", type=Path, required=True)
     parser.add_argument("--reference-out", type=Path, required=True)
@@ -243,12 +238,10 @@ def main():
     envelope = verifier.strict_json(options.root_reference.read_bytes())
     if envelope["digest"] != PHASE_ONE_DIGEST or verifier.digest(envelope["artifact"]) != PHASE_ONE_DIGEST:
         raise ValueError("Expected the verified Phase 1 reference from 0de88f5c")
-    source = options.source.read_bytes()
-    if sha256(source).hexdigest() != CMU_SHA256:
-        raise ValueError("CMU source digest mismatch")
     transitions = verifier.strict_json(options.transitions.read_bytes())
     counts = check_transition_artifact(transitions, verifier.digest)
-    runtime, reference = build(envelope["artifact"], source, counts)
+    finished_syllables = json.loads((ROOT / LENGTHS).read_text())["syllables"]
+    runtime, reference = build(envelope["artifact"], finished_syllables, counts)
     with options.runtime_out.open("x", encoding="utf-8") as handle:
         handle.write("// Generated by evaluation/corpus/stage-reference.py.\n")
         handle.write("export const lexiconReference = ")
@@ -259,6 +252,7 @@ def main():
     inputs = {
         "evaluation/corpus/stage-reference.py": Path(__file__),
         "evaluation/corpus/root-coda-exclusions.json": ROOT / "evaluation/corpus/root-coda-exclusions.json",
+        LENGTHS: ROOT / LENGTHS,
         "evaluation/corpus/stage-transitions.json": options.transitions,
         "evaluation/corpus/stage-references.json": options.reference_out,
         "src/config/data/american/lexicon-reference.ts": options.runtime_out,

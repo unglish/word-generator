@@ -1,7 +1,8 @@
 {
-  "evaluation/corpus/stage-reference.py": "7a7098ff1c46411767ec0ec5540e89fe1f4ad3204f6edc62b96b82caba85e503",
+  "evaluation/corpus/stage-reference.py": "9015fd5a17883291e2b17b5893f53a921545ad17afd8b9e8e8dc928d62197714",
   "evaluation/corpus/root-coda-exclusions.json": "e8076811e7dd4a7a1a47daec6fd60284ee7bdd984e5765fb93cadd4c4ff08dbd",
+  "data/cmu/ordinary/lengths.json": "1f7727464d9055cec8a3ac5583ada9f61c407a393661c9f19df7f6d361e21f6c",
   "evaluation/corpus/stage-transitions.json": "00071f7d9a336ee11d935a00a6484498a0805708bb7a48ea64b01086b8d8e254",
-  "evaluation/corpus/stage-references.json": "6497f4c0af48137c5906eb6d3d80312ed7ceace2397155e22d485ae861733ded",
-  "src/config/data/american/lexicon-reference.ts": "558cccb99e8f726938013abc4e5d232840acef42b91f2baf286eaba17e0dc745"
+  "evaluation/corpus/stage-references.json": "47d7a3d80fc5dbc45d5236e716ca9ec80623de245d80e2db70f5819acac87009",
+  "src/config/data/american/lexicon-reference.ts": "f29a703186bae39a75516dc3b090a9529334364ee434901b0b97fafe5eb63e26"
 }

@@ -322,7 +322,6 @@ should rely on committed baselines and config, not on `data/cmudict-0.7b.txt`.
 The test suite includes phoneme quality gates (`src/core/phoneme-quality.test.ts`)
 that compare bare lexicon roots to the length-matched audited root counts and finished
 lexicon words to [ordinary English words](data/cmu/ordinary/README.md).
-Finished syllable counts still compare to all selected CMU types.
 Gates cover both representation shape and coverage:
 
 - total-variation ceiling: the share of all phoneme mass misplaced relative to CMU
@@ -330,7 +329,7 @@ Gates cover both representation shape and coverage:
 - over-/under-representation ratio bounds for common phonemes
 - absolute-gap ceiling for common phonemes
 - root-final coda length total variation against the fitted root mix
-- finished syllable-count total variation and absolute mean error against full CMU
+- finished syllable-count total variation and absolute mean error
 
 Thresholds are in `src/config/phoneme-thresholds.json` and follow a **ratchet** pattern.
 Each limit is calibrated from how much the metric varies across seeds on the
@@ -591,6 +590,23 @@ Thirty 200,000-word streams (`npm run calibrate:phonemes -- --stage finished --c
 
 The new limits are the `k = 3` values. Scored against the old reference, the same thirty samples have a mean total variation of 7.21. Finished syllable counts still compare with full CMU, because root lengths are solved against it. All thirty streams are inside those two limits.
 
+### Root lengths fitted to ordinary words (2026-12-24)
+
+No limit changes. Root lengths are now solved so that finished words have the syllable counts of [ordinary English words](data/cmu/ordinary/README.md), and the finished syllable gate compares with the same words. Before, both used every selected CMU entry, about 60% of which are not on that list. Those entries have two syllables more often (46.0% of all entries, 37.5% of ordinary words). Thirty 200,000-word streams per stage (`npm run calibrate:phonemes -- --stage roots --count 30` and `--stage finished --count 30`), main 624a6060 against the change. Finished words are scored against ordinary words in both columns. Roots are scored against the root reference solved with the same lengths:
+
+| Stage | Metric | Main mean (max) | New mean (max) | SD | Limit |
+|---|---|---:|---:|---:|---:|
+| finished | Finished syllable TV (pp) | 8.74 (8.93) | 0.32 (0.60) | 0.09218 | 0.87 |
+| finished | Finished mean syllable gap | 0.149 (0.154) | 0.003 (0.007) | 0.00226 | 0.0145 |
+| finished | Total variation (pp) | 2.62 (2.68) | 2.48 (2.59) | 0.04080 | 2.8 |
+| finished | Worst absolute gap (pp) | 0.577 (0.599) | 0.510 (0.549), /ə/ | 0.02121 | 0.639 |
+| roots | Total variation (pp) | 2.85 (2.94) | 2.56 (2.63) | 0.04732 | 3.41 |
+| roots | Worst over-representation (/ŋ/) | 1.298 (1.317) | 1.350 (1.371) | 0.01223 | 1.47 |
+
+Every other extremum is inside its limit too. The `k = 3` values would be tighter for sounds, for example 2.72 for finished total variation. They are left for the next sound change, which will move them again.
+
+Words of four or more syllables already had too many /ə/ and /ʒ/ sounds, and now there are more of those words. So /ə/ goes from 0.26 points under English to 0.51 over, and /ʒ/ from 2.5 to 3.1 times English (0.24% of sounds against 0.08%). In four-syllable words, /ə/ and /ʌ/ together go from 1.29 to 1.31 a word (English 1.20), and /ʒ/ from 34 to 38 per 1,000 words (English 7).
+
 ### Legacy threshold changes before the stage split
 
 2026-11-13: minRepresentation and maxAbsoluteGapPct loosened after forbidOpenCheckedFinal removed open-final /ɪ ɛ æ ʌ ʊ/ (issue #398); /ɪ/ under-rep and abs gap moved while TV/over-rep stayed within prior limits (5-seed recalibration).
@@ -622,7 +638,8 @@ When to re-run:
 | `data/cmu/cmu-lexicon-trigrams.json` | CMU trigram frequencies (8,190 unique) |
 | `data/cmu/cmu-lexicon-phonemes.json` | Historical whole-word CMU phoneme frequencies |
 | `data/cmu/ordinary/phonemes.json` | Phoneme counts of ordinary English words, for the finished-word gate, the phoneme analyzer and the demo chart |
-| `evaluation/corpus/stage-references.json` | Length-matched root phonemes and final coda lengths, plus full-CMU syllable counts. Its full-CMU phonemes are no longer read. Pinned in `stage-reference-pins.json`. |
+| `data/cmu/ordinary/lengths.json` | Letter, sound and syllable counts of ordinary English words, for the root length fit, the finished-word gate and the demo's length charts |
+| `evaluation/corpus/stage-references.json` | Length-matched root phonemes and final coda lengths. Pinned in `stage-reference-pins.json`. |
 | `evaluation/corpus/stage-transitions.json` | Finished syllable counts for 30,000 measured draws at each root length 1–8 |
 | `data/cmu/phoneme-normalization.json` | Shared normalization policy (analyzer + demo) |
 | `data/cmu/cmu-length-baseline.json` | Historical written-length and syllable-count baseline in pronunciation-line units; retained for existing consumers |

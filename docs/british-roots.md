@@ -34,7 +34,7 @@ Cambridge and MacMillan dictionaries.
    changes only when the word changes in every sense, so *color* becomes *colour*
    and *program* stays. *Among* stays too, because VarCon marks it as equal to
    *amongst* in Britain. Senses that it marks as rare, such as *gray* the unit of
-   radiation, do not count. 410 roots change.
+   radiation, do not count. 399 roots change.
 2. **Sounds, when Britfone has the word.** Britfone writes what a speaker says,
    so its *star* has no "r". The generator needs the dictionary form, with the
    "r" that comes back in *starring*. Matching each entry to its American
@@ -63,9 +63,9 @@ list. It gets 98.2% of sounds and 91.2% of whole roots as Britfone has them.
   and *gateau* are stressed as in America.
 - Nine roots that end in *-ile*, such as *docile*, *servile* and *tactile*, keep
   their weak American ending.
-- *Airfoil*, *flutist*, *sweepstakes*, *tidbit* and *unbeknownst* keep their
-  American form. VarCon's British words for them, such as *aerofoil* and
-  *flautist*, sound different, and Britfone lacks them.
+- Sixteen words keep their American form, such as *airfoil*, *estrogen* and
+  *flutist*. VarCon's British words for them, such as *aerofoil*, *oestrogen*
+  and *flautist*, sound different, and Britfone lacks them.
 - Britfone does not mark every secondary stress. About 280 roots lack one that
   CMUdict has.
 - Fourteen roots have no main stress, because their dictionary gives none. Seven

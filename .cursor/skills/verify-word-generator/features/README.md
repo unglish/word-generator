@@ -7,6 +7,5 @@ Use these recipes to check what a consumer can do with the installed Node packag
 | Replay a word or a sequence from a seed | [Seeded generation](replay.md) | Ordered spellings, pronunciations, and stream keys |
 | Request a root length and add or suppress affixes | [Morphology](morphology.md) | Bare and affixed words, realized suffix, and syllable counts |
 | Explain how a spelling arose | [Generation trace](trace.md) | Stage order, grapheme choices, spelling repairs, and attempt counts |
-| Choose a root engine for the same request | [Engine selection](engines.md) | Engine ID and matching default/explicit output |
 
 Use the observations to identify which entry points passed. If the witness search exhausts its seed range, report the missing event, range, and options from the failed transcript.

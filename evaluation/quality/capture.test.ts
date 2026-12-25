@@ -8,12 +8,10 @@ import { checkoutOptions, loadGenerator } from "./generator-checkout.js";
 import { git } from "./git.js";
 import type { ArchivedProtocol, Draw, Protocol, RunSummary, SourceArchive } from "./model.js";
 import { digest } from "./serialization.js";
+import { readJson, readShard, shortProtocol } from "./test-support/run-archive.js";
 
 const root = resolve(import.meta.dirname, "../..");
-const protocol: Protocol = {
-  schemaVersion: 1, id: "capture-test", wordsPerReplicate: 8, reviewDrawsPerReplicate: 2,
-  profiles: [{ id: "lexicon", options: { morphology: true }, seeds: { development: [42, 123], validation: [456, 789] } }],
-};
+const protocol = shortProtocol("capture-test");
 
 describe("frozen quality capture", () => {
   let directory: string;
@@ -30,10 +28,10 @@ describe("frozen quality capture", () => {
     const one = await readRun(join(directory, "first"), true);
     const two = await readRun(join(directory, "second"), true);
     expect(one.manifest.artifacts).toEqual(two.manifest.artifacts);
-    const archive = gunzipSync(await readFile(join(directory, "first/words/lexicon-42.jsonl.gz"))).toString().trim().split("\n").map(line => JSON.parse(line) as Draw);
+    const archive = await readShard(directory, "first/words/lexicon-42.jsonl.gz");
     expect(archive.map(draw => draw.drawIndex)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(archive.every(draw => draw.word.trace !== undefined)).toBe(true);
-    const reviews = JSON.parse(gunzipSync(await readFile(join(directory, "first/review-samples.json.gz"))).toString()) as Draw[];
+    const reviews = await readJson<Draw[]>(directory, "first/review-samples.json.gz");
     expect(reviews.map(draw => [draw.seed, draw.drawIndex])).toEqual([[42, 0], [42, 1], [123, 0], [123, 1]]);
     expect(first.profiles[0].strata.reduce((total, stratum) => total + stratum.words, 0)).toBe(16);
   });
@@ -89,9 +87,9 @@ describe("frozen quality capture", () => {
   it("replays archived lexicon draws with both protocol formats and preserves v1 options during rescoring", async () => {
     const baseline = join(root, "evaluation/quality/baselines/2026-09-26-development-standalone");
     const { manifest } = await readRun(baseline);
-    const sources = JSON.parse(gunzipSync(await readFile(join(baseline, "sources.json.gz"))).toString()) as SourceArchive;
+    const sources = await readJson<SourceArchive>(baseline, "sources.json.gz");
     expect(digest(sources.generator)).toBe(manifest.generator.sourceDigest);
-    const reviewDraws = JSON.parse(gunzipSync(await readFile(join(baseline, "review-samples.json.gz"))).toString()) as Draw[];
+    const reviewDraws = await readJson<Draw[]>(baseline, "review-samples.json.gz");
     const generatorRoot = join(directory, "archived-generator");
     for (const { path, content } of [...sources.generator, ...sources.packageFiles]) {
       const file = join(generatorRoot, path);
@@ -115,8 +113,7 @@ describe("frozen quality capture", () => {
     const expectedDraws = (schedule: ArchivedProtocol) => reviewDraws.filter(draw =>
       draw.drawIndex < schedule.reviewDrawsPerReplicate && schedule.profiles.some(profile =>
         draw.profile === profile.id && profile.seeds.development.includes(draw.seed)));
-    const readReviewDraws = async (run: string) =>
-      JSON.parse(gunzipSync(await readFile(join(run, "review-samples.json.gz"))).toString()) as Draw[];
+    const readReviewDraws = (run: string) => readJson<Draw[]>(run, "review-samples.json.gz");
     expect(await readReviewDraws(original)).toEqual(expectedDraws(historical));
 
     const rescored = join(directory, "v1-rescore");

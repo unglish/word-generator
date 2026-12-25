@@ -325,7 +325,7 @@ export const englishConsonants: readonly Phoneme[] = [
 
 /** One variety's sounds: its vowels, then the shared consonants. The maps file each under the syllable positions it can take. */
 export function englishInventory(vowels: readonly Phoneme[]) {
-  const phonemes = [...vowels, ...englishConsonants];
+  const phonemes = [...vowels, ...structuredClone(englishConsonants)];
   const phonemeMaps = {
     onset: new Map<string, Phoneme[]>(),
     nucleus: new Map<string, Phoneme[]>(),

@@ -327,8 +327,8 @@ Generation plans roots top-down, then attaches the selected affixes:
 English uses [audited CMU roots](./docs/cmu-root-reference.md#lexicon-stage-references-phase-2)
 for its root shapes and affix rates. For roots with two or more syllables,
 initial onset lengths are sampled with the root's phone budget and final coda
-length. Root length weights are fitted to the full-CMU finished syllable
-distribution.
+length. Root length weights are fitted so that finished words have the syllable
+counts of [ordinary English words](./data/cmu/ordinary/README.md).
 
 The built-in English config ships with this wired through:
 

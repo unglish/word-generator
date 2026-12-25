@@ -9,7 +9,7 @@ import { lexiconReference } from "./data/american/lexicon-reference.js";
 import type { FittedEngineTables } from "../core/engines/fitted-data.js";
 import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import type { FittedSpellings } from "../core/writers/fitted-tables.js";
-import { FULL_SHORT_NUCLEI, americanVowels } from "../elements/phonemes.js";
+import { FULL_SHORT_NUCLEI, phonemeMaps, phonemes } from "../elements/phonemes.js";
 import { englishVariety, type StackedSuffixes } from "./english-variety.js";
 import type { LanguageConfig } from "./language.js";
 
@@ -20,7 +20,8 @@ export const englishConfig: LanguageConfig = englishVariety({
   id: "en",
   name: "English",
 
-  vowels: americanVowels,
+  phonemes,
+  phonemeMaps,
   doublingVowels: [...FULL_SHORT_NUCLEI],
   checkedVowels: ["ɪ", "ɛ", "æ", "ʌ", "ʊ"],
   longVowels: ["i:", "u", "eɪ", "aɪ", "əʊ", "aʊ", "ɔɪ"],

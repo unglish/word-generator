@@ -52,11 +52,15 @@ export function parseBritfone(text: string): Map<string, SpokenSound[][]> {
 }
 
 /**
- * Pairs left out. *Preformative* is a typing error in VarCon. *Aerofoil*,
- * *flautist*, *sweepstake*, *titbit* and *unbeknown* do not sound like their
- * American words, and Britfone lacks them.
+ * Pairs left out. *Preformative* is a typing error in VarCon. The other British
+ * words, such as *flautist*, *titbit* and *oestrogen*, do not sound like their
+ * American ones, and Britfone lacks them.
  */
-const LEFT_OUT = new Set(["performative", "airfoil", "flutist", "sweepstakes", "tidbit", "unbeknownst"]);
+const LEFT_OUT = new Set([
+  "performative",
+  "airfoil", "anesthetist", "behoove", "carburetor", "estrogen", "flutist", "furor", "hematite", "hematology",
+  "ischemia", "ischemic", "pedophile", "pedophilia", "sweepstakes", "tidbit", "unbeknownst",
+]);
 
 /**
  * British spellings by American spelling, only where the two differ in every

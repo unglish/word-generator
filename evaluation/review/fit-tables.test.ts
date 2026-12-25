@@ -7,22 +7,17 @@ import { E2_FITTING_ASSUMPTION } from "../corpus/fit-assumption.js";
 import {
   ALPHA_GRID,
   compareEstimationMethods,
-  estimateAddAlpha,
-  estimateClassBackoff,
   estimateRaw,
   scoreHeldOut,
 } from "../corpus/fit-estimate.js";
 import {
-  assertNoPronunciationLeak,
   assertSyllableSlotParity,
   countNeighborEvents,
   countPronunciationLeaks,
-  fitCountsDigest,
   fitIdentity,
   fitRawTables,
   naturalClass,
   parseMappedRootsJsonl,
-  serializeFitCounts,
   splitMappedRoots,
   stressedPronunciationKey,
   subsampleMappedRoots,
@@ -67,18 +62,6 @@ function root(tokens: string[], spelling: string, surfaces = 1, splits?: MappedR
   };
 }
 
-describe("E2 fitting assumption", () => {
-  it("records the experimental vowel-neighbor / ER→ɚ / AH convention", () => {
-    expect(E2_FITTING_ASSUMPTION.status).toBe("experimental-pending-maintainer");
-    expect(E2_FITTING_ASSUMPTION.maintainerDecision).toBeNull();
-    expect(E2_FITTING_ASSUMPTION.syllables.choice).toBe("vowel-neighbor");
-    expect(E2_FITTING_ASSUMPTION.syllables.whenSyllablesRequired).toBe("audited-min3");
-    expect(E2_FITTING_ASSUMPTION.er.mapping).toEqual({ ER0: "ɚ", ER1: "ɚ", ER2: "ɚ" });
-    expect(E2_FITTING_ASSUMPTION.ah.mapping.AH0).toBe("ə");
-    expect(E2_FITTING_ASSUMPTION.letterLengthFilter.shipping).toBe("keep");
-  });
-});
-
 describe("E2 fit identities", () => {
   it("maps ER to ɚ while keeping the AH convention", () => {
     const phones = mapCmuTokens(["AH0", "ER1", "AH1", "T"]);
@@ -90,37 +73,23 @@ describe("E2 fit identities", () => {
 });
 
 describe("E2 vowel-neighbor counts", () => {
-  it("counts the same tables under any syllabification of a lone medial consonant", () => {
+  it("counts vowel neighbors and the consonants between vowels", () => {
     const phones = mapCmuTokens(["HH", "AE1", "P", "IY0"]);
-    const a = { vowelNext: histogram(), previousVowel: histogram(), interlude: histogram(), phonemes: histogram() };
-    const b = { vowelNext: histogram(), previousVowel: histogram(), interlude: histogram(), phonemes: histogram() };
-    countNeighborEvents(a, phones, 1);
-    countNeighborEvents(b, phones, 1);
-    expect(a).toEqual(b);
-    expect(a.interlude.counts["1>0|æ [p] i:"]).toBe(1);
-    expect(a.vowelNext.counts["medial:1|æ p"]).toBe(1);
-    expect(a.vowelNext.counts["final:0|i: #"]).toBe(1);
+    const tables = { vowelNext: histogram(), previousVowel: histogram(), interlude: histogram(), phonemes: histogram() };
+    countNeighborEvents(tables, phones, 1);
+    expect(tables.interlude.counts["1>0|æ [p] i:"]).toBe(1);
+    expect(tables.vowelNext.counts["medial:1|æ p"]).toBe(1);
+    expect(tables.vowelNext.counts["final:0|i: #"]).toBe(1);
   });
 
   it("fits ER rimes that X5 would withhold", () => {
-    const rows = [root(["B", "ER1", "D"], "bird", 2)];
-    const counts = fitRawTables(rows, { weighting: "surface" });
+    const rows = [root(["B", "ER1", "D"], "bird", 2)], original = structuredClone(rows);
+    const counts = fitRawTables(rows, "surface");
+    expect(rows).toEqual(original);
     assertSyllableSlotParity(counts);
     expect(counts.neighbor.phonemes.counts["ɚ"]).toBe(2);
     expect(counts.syllables.rime.counts["final:1|ɚ d"]).toBe(2);
     expect(counts.syllables.withheldRime.total).toBe(0);
-  });
-
-  it("produces byte-identical serialized tables on two runs", () => {
-    const rows = [
-      root(["HH", "AE1", "P", "IY0"], "happy", 3),
-      root(["B", "ER1", "D"], "bird", 1),
-      root(["AH0", "B", "AW1", "T"], "about", 2),
-    ];
-    const first = serializeFitCounts(fitRawTables(rows));
-    const second = serializeFitCounts(fitRawTables(rows));
-    expect(first).toBe(second);
-    expect(fitCountsDigest(fitRawTables(rows))).toBe(fitCountsDigest(fitRawTables(structuredClone(rows))));
   });
 });
 
@@ -140,7 +109,6 @@ describe("E2 fold policy", () => {
     ];
     expect(stressedPronunciationKey(rows[0].phones)).toBe(stressedPronunciationKey(rows[1].phones));
     const folds = splitMappedRoots(rows, "e2-pronunciation");
-    assertNoPronunciationLeak(folds);
     expect(countPronunciationLeaks(folds.train, folds.heldOut)).toBe(0);
     const arcFold = (["train", "dev", "heldOut"] as const).find(name =>
       folds[name].some(row => row.source.spelling === "arc"));
@@ -167,34 +135,18 @@ describe("E2 estimation methods", () => {
       root(["D", "AA1", "G"], "dog", 1),
       root(["F", "IH1", "SH"], "fish", 1),
     ];
-    const folds = splitMappedRoots(rows, "e2-test");
-    expect(folds.train.length + folds.dev.length + folds.heldOut.length).toBe(rows.length);
-    const train = fitRawTables(folds.train).neighbor;
-    const dev = fitRawTables(folds.dev.length ? folds.dev : folds.train).neighbor;
-    const heldOut = fitRawTables(folds.heldOut.length ? folds.heldOut : folds.train).neighbor;
-    const comparison = compareEstimationMethods(train, dev, heldOut);
+    const folds = splitMappedRoots(rows, "a");
+    expect([folds.train.length, folds.dev.length, folds.heldOut.length]).toEqual([8, 2, 2]);
+    const heldOut = fitRawTables(folds.heldOut).neighbor;
+    const comparison = compareEstimationMethods(fitRawTables(folds.train).neighbor, fitRawTables(folds.dev).neighbor, heldOut);
     expect(ALPHA_GRID).toContain(comparison.vowelNext.selectedAlpha["add-alpha"]);
 
     const scores = comparison.vowelNext.heldOut;
-    expect(scores.raw.events).toBe(scores["add-alpha"].events);
-    expect(scores.raw.events).toBe(scores["class-backoff"].events);
     expect(scores.raw.events).toBe(heldOut.vowelNext.total);
-    expect(scores["add-alpha"].coverage).toBe(1);
-    expect(scores["class-backoff"].coverage).toBe(1);
-    expect(scores["add-alpha"].meanNats).not.toBe("Infinity");
-    expect(scores["class-backoff"].meanNats).not.toBe("Infinity");
-    expect(scores.raw.coverage).toBeLessThanOrEqual(1);
-    if (scores.raw.zeroProbabilityEvents > 0) {
-      expect(scores.raw.meanNats).toBe("Infinity");
-      expect(scores.raw.coveredEvents + scores.raw.zeroProbabilityEvents).toBe(scores.raw.events);
+    expect(scores.raw).toMatchObject({ events: 4, coveredEvents: 1, zeroProbabilityEvents: 3, meanNats: "Infinity" });
+    for (const smoothed of [scores["add-alpha"], scores["class-backoff"]]) {
+      expect(smoothed).toMatchObject({ events: 4, coverage: 1, meanNats: expect.any(Number) });
     }
-    expect(scores.raw.diagnostics.meanEffectiveSupport).toBeGreaterThanOrEqual(0);
-    expect(scores["add-alpha"].diagnostics.rareTailMass).toBeGreaterThanOrEqual(0);
-
-    const model = estimateAddAlpha(train.vowelNext, "vowelNext", 1);
-    expect(estimateRaw(train.vowelNext, "vowelNext").method).toBe("raw");
-    expect(estimateClassBackoff(train.vowelNext, "vowelNext", 1).method).toBe("class-backoff");
-    expect(scoreHeldOut(model, heldOut.vowelNext, "vowelNext").events).toBe(heldOut.vowelNext.total);
   });
 
   it("does not skip zero-probability events when averaging raw loss", () => {

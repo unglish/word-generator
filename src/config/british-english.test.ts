@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createGenerator } from "../index.js";
 import { findExample } from "../test-support/find-example.js";
 import { soundChecker, type RefusedPart } from "../test-support/sound-checker.js";
 import { readSounds, suffixJoiner } from "../test-support/suffix-joiner.js";
+import { wreck } from "../test-support/wreck.js";
 import type { Syllable } from "../types.js";
 import { britishEnglishConfig } from "./british-english.js";
 
@@ -206,5 +207,18 @@ describe("generated words", () => {
     const endsShort = ({ nucleus, coda }: { nucleus: readonly { sound: string }[]; coda: readonly unknown[] }) =>
       !coda.length && short.has(nucleus.at(-1)!.sound);
     expect(words.filter(({ lexical, syllables }) => endsShort(syllables.at(-1)!) || endsShort(lexical!.syllables.at(-1)!))).toEqual([]);
+  });
+});
+
+describe("an edit to one variety's config", () => {
+  it.each([["American", "British"], ["British", "American"]] as const)("%s, leaves %s words alone", async (edited, other) => {
+    vi.resetModules();
+    const { createGenerator, englishConfig } = await import("../index.js");
+    const { britishEnglishConfig } = await import("./british-english.js");
+    const configs = { American: englishConfig, British: britishEnglishConfig };
+    const words = () => createGenerator(configs[other]).generateWords(300, { seed: 1 });
+    const before = words();
+    wreck(configs[edited]);
+    expect(words()).toEqual(before);
   });
 });
