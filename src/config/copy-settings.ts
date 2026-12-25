@@ -7,7 +7,7 @@ export const isPattern = (value: object): value is RegExp =>
 const frozen = new WeakSet<object>();
 
 /** Freeze a table all the way down. Nothing can edit it then, so {@link copySettings} does not copy it. */
-export function freezeSettings(table: object): void {
+export function freezeSettings<T extends object>(table: T): T {
   const freeze = (value: unknown): void => {
     if (typeof value !== "object" || value === null) return;
     Object.values(value).forEach(freeze);
@@ -15,6 +15,7 @@ export function freezeSettings(table: object): void {
   };
   freeze(table);
   frozen.add(table);
+  return table;
 }
 
 /**

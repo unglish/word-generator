@@ -167,7 +167,7 @@ function rootLengthWeights({ rootLengths }: EnglishLexicon): Pick<LanguageConfig
  */
 export function englishVariety(variety: EnglishVariety): LanguageConfig {
   // The tables are too large to copy for every config and generator.
-  [variety.fittedRoots, variety.fittedSpellings, variety.fittedStress, variety.fittedSuffixes].forEach(freezeSettings);
+  [variety.fittedRoots, variety.fittedSpellings, variety.fittedStress].forEach(freezeSettings);
   // No other variety has these.
   const own = [variety.phonemes, variety.phonemeMaps];
   return copySettings<LanguageConfig>({
