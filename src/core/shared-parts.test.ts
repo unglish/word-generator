@@ -2,22 +2,16 @@
  * Generators with equal settings share the root engine, its tables and the
  * writer, which are slow to build and large. A changed setting gets its own.
  */
-import { describe, expect, it, vi } from "vitest";
-import { copySettings } from "../config/copy-settings.js";
-import { createGenerator, englishConfig, type LanguageConfig } from "../index.js";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import type { LanguageConfig } from "../index.js";
 import { collectGarbage } from "../test-support/garbage.js";
 import { createSeededRng } from "../utils/random.js";
-import { jointRimeOnsetConfig } from "./engines/builtin.js";
-import { createJointRimeOnsetEngine } from "./engines/joint-rime-onset.js";
-import { registerRootEngine } from "./engines/registry.js";
-import { withStageDrawHook } from "./stage-streams.js";
-import { createFittedPairTrigramWriter } from "./writers/fitted-pair-trigram.js";
-import { registerWriter } from "./writers/registry.js";
-import { fittedPairTrigramConfig } from "./writers/spelling-adapter.js";
 
-const built = vi.hoisted((): string[] => []);
+const built: string[] = [];
 
-vi.mock("./engines/joint-rime-onset.js", async (importOriginal) => {
+// Load the library again, with spies: a generator from another test file could hold a place for shared parts.
+vi.resetModules();
+vi.doMock("./engines/joint-rime-onset.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./engines/joint-rime-onset.js")>();
   return {
     ...actual,
@@ -27,8 +21,7 @@ vi.mock("./engines/joint-rime-onset.js", async (importOriginal) => {
     },
   };
 });
-
-vi.mock("./writers/fitted-pair-trigram.js", async (importOriginal) => {
+vi.doMock("./writers/fitted-pair-trigram.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./writers/fitted-pair-trigram.js")>();
   return {
     ...actual,
@@ -38,6 +31,21 @@ vi.mock("./writers/fitted-pair-trigram.js", async (importOriginal) => {
     },
   };
 });
+afterAll(() => {
+  vi.doUnmock("./engines/joint-rime-onset.js");
+  vi.doUnmock("./writers/fitted-pair-trigram.js");
+  vi.resetModules();
+});
+
+const { createGenerator, englishConfig } = await import("../index.js");
+const { copySettings } = await import("../config/copy-settings.js");
+const { jointRimeOnsetConfig } = await import("./engines/builtin.js");
+const { createJointRimeOnsetEngine } = await import("./engines/joint-rime-onset.js");
+const { registerRootEngine } = await import("./engines/registry.js");
+const { withStageDrawHook } = await import("./stage-streams.js");
+const { createFittedPairTrigramWriter } = await import("./writers/fitted-pair-trigram.js");
+const { registerWriter } = await import("./writers/registry.js");
+const { fittedPairTrigramConfig } = await import("./writers/spelling-adapter.js");
 
 /** What a new generator has to build because no other generator has it. */
 function builtFor(config: LanguageConfig): string[] {
