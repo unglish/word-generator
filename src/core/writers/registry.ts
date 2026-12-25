@@ -27,6 +27,8 @@ export interface WrittenRoot {
 export interface Writer {
   readonly id: string;
   write(input: WriterInput): WrittenRoot;
+  /** Whether the writer could spell this root as one of `words`. It may say yes by mistake, but never no. */
+  couldWrite?(root: readonly Syllable[], words: readonly string[]): boolean;
 }
 
 export function writeRoot(writer: Writer, input: WriterInput): WrittenRoot {
