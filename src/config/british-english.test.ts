@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createGenerator } from "../index.js";
 import { findExample } from "../test-support/find-example.js";
 import { soundChecker, type RefusedPart } from "../test-support/sound-checker.js";
@@ -213,6 +213,7 @@ describe("generated words", () => {
 describe("an edit to one variety's config", () => {
   it.each([["American", "British"], ["British", "American"]] as const)("%s, leaves %s words alone", async (edited, other) => {
     vi.resetModules();
+    onTestFinished(() => { vi.resetModules(); }); // Later test files must not load the wrecked config.
     const { createGenerator, englishConfig } = await import("../index.js");
     const { britishEnglishConfig } = await import("./british-english.js");
     const configs = { American: englishConfig, British: britishEnglishConfig };

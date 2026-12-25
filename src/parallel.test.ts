@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { runInNewContext } from "node:vm";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createGenerator, englishConfig, generateWords, type LanguageConfig } from "./index.js";
 import { createSeededRng } from "./utils/random.js";
 import {
@@ -100,6 +100,7 @@ describe("deterministic parallel batch generation", () => {
 
   it("makes the same words as generateWords after an edit to englishConfig, with only the pool loaded", { timeout: 30_000 }, async () => {
     vi.resetModules();
+    onTestFinished(() => { vi.resetModules(); }); // Later test files must not load the edited config.
     const { createWordPool } = await import("./parallel.js");
     const { englishConfig } = await import("./config/english.js");
     englishConfig.morphology = undefined;
