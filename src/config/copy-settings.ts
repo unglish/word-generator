@@ -32,3 +32,27 @@ export function copySettings<T>(value: T, copies = new Map<unknown, unknown>()):
   for (const key in value) copy[key] = copySettings(value[key], copies);
   return copy as T;
 }
+
+/** What a copy holds, in order: the items, or every key and then every value. A pattern has none. */
+function contents(copy: object): readonly unknown[] | undefined {
+  if (Array.isArray(copy)) return copy;
+  if (copy instanceof Set) return [...copy];
+  if (copy instanceof Map) return [...copy.keys(), ...copy.values()];
+  return isPattern(copy) ? undefined : [...Object.keys(copy), ...Object.values(copy)];
+}
+
+/**
+ * Whether two copies made by {@link copySettings} hold equal settings in the
+ * same order. An object used in several places has to be used in the same
+ * places in both. Two patterns are equal only when they are one object.
+ */
+export function sameSettings(a: unknown, b: unknown, pairs = new Map<unknown, unknown>()): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  if (pairs.has(a) || pairs.has(b)) return pairs.get(a) === b;
+  if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
+  pairs.set(a, b).set(b, a);
+  const [left, right] = [contents(a), contents(b)];
+  return !!left && left.length === right?.length
+    && left.every((item, index) => sameSettings(item, right[index], pairs));
+}

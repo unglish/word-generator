@@ -617,7 +617,7 @@ export function reweightStressNucleusRows(
 
 /**
  * Derive `[openTargets, closedTargets]` holding `P(vowel | mono:P, closure)`
- * from `rimeByPosStress["mono:P"]` once per generator for closure-conditioned
+ * from `rimeByPosStress["mono:P"]` once per engine for closure-conditioned
  * monosyllable nucleus draws.
  */
 export function buildMonoClosureTargets(

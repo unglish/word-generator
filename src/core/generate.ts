@@ -56,12 +56,11 @@ import {
   type StreamKey,
 } from "./stage-streams.js";
 import type { PhonotacticTables } from "./phonotactic-tables.js";
-import {
-  buildRootPhonology,
-  type RootBuildInput,
-  type RootEngine,
-  type RootPhonology,
-  type RootTargets,
+import type {
+  RootBuildInput,
+  RootEngine,
+  RootPhonology,
+  RootTargets,
 } from "./root-engine.js";
 import {
   sampleRootFinalCodaLength,
@@ -70,7 +69,7 @@ import {
   type RootEdgePolicy,
 } from "./shape-planner.js";
 import { configSections, type PronunciationSection } from "./config-sections.js";
-import { createRootEngine } from "./engines/registry.js";
+import { createRootParts, type RootParts } from "./engines/registry.js";
 import "./engines/builtin.js";
 import {
   createWriter,
@@ -93,13 +92,15 @@ interface GeneratorRuntime extends PhonotacticTables {
   writtenFormConstraints: WrittenFormConstraints;
   rootLengthPolicy: RootLengthPolicy;
   rootEdgePolicy: RootEdgePolicy;
+  /** Holding this object lets other generators find and share the engine and tables. */
+  rootParts: RootParts;
 }
 
 export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   validateConfig(config);
-  const { root, targets, pronunciation, spelling, morphology, ...sections } = configSections(config);
-  const phonology = buildRootPhonology(sections.phonology);
-  const { tables, stress: resolvedStress, nucleusRepair } = phonology;
+  const { root, phonology, targets, pronunciation, spelling, morphology } = configSections(config);
+  const rootParts = createRootParts({ root, phonology });
+  const { tables, stress: resolvedStress, nucleusRepair } = rootParts.phonology;
   const resolvedPronunciation: PronunciationRuntimeConfig = {
     aspiration: pronunciation.aspiration,
     vowelReduction: compileVowelReduction(pronunciation.vowelReduction, tables.phonemeBySound),
@@ -108,7 +109,8 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   const { maxOnsetLength, maxCodaLength } = tables;
   return {
     ...tables,
-    rootEngine: createRootEngine(root, phonology),
+    rootParts,
+    rootEngine: rootParts.engine,
     stressedRootOpening: pronunciation.stressedRootOpening,
     rootRepetition: pronunciation.rootRepetition,
     morphology,

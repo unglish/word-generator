@@ -1,6 +1,7 @@
 /**
- * Phonotactic lookup tables built once per generator from its LanguageConfig
- * and shared between the root engine, pipeline, and morphology checks.
+ * Phonotactic lookup tables built from a generator's phonology section and
+ * shared between the root engine, pipeline, and morphology checks. Generators
+ * with equal settings share one set, so nothing may write to them.
  */
 import {
   expandClusterConstraintBans,

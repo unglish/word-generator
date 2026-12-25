@@ -71,7 +71,7 @@ export interface NucleusWeights {
   readonly byNucleusProbability: ReadonlyMap<string, number>;
 }
 
-/** A table's lookups, built once per generator. */
+/** A table's lookups, built once with the rest of the root phonology. */
 export interface FittedStressModel {
   readonly patterns: ReadonlyMap<number, readonly PreparedPattern[]>;
   /** Multipliers for the previous-phone weights of single onsets in a planned unstressed final syllable. */

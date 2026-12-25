@@ -1,7 +1,8 @@
 # Writer seam (#604 W1 and WX1)
 
 The writer turns a lexical root's sounds into letters. `createGenerator`
-builds the writer once. `fitted-pair-trigram` is the only built-in writer
+builds one writer, or uses the writer of a live generator whose spelling
+settings are equal. `fitted-pair-trigram` is the only built-in writer
 and the default when `writer` is omitted. With tracing enabled,
 `trace.writer` records the writer ID.
 
@@ -25,6 +26,7 @@ interface Writer { readonly id: string; write(input: WriterInput): WrittenRoot }
 
 interface WriterDefinition<Config> {
   readonly id: string;
+  readonly shared?: boolean;               // true lets generators with equal settings use one
   configFromSpelling(spelling: SpellingSection): Config;
   create(config: Config): Writer;
 }

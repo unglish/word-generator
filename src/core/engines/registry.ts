@@ -2,27 +2,39 @@
  * Root engine registry. Maps an engine id to a definition that builds the engine
  * from the config's root section.
  */
-import type { RootSection } from "../config-sections.js";
-import type { RootEngine, RootPhonology } from "../root-engine.js";
+import type { ConfigSections, RootSection } from "../config-sections.js";
+import { buildRootPhonology, type RootEngine, type RootPhonology } from "../root-engine.js";
+import { shareBySettings } from "../share-by-settings.js";
 
 export interface RootEngineDefinition<Config = unknown> {
   readonly id: string;
+  /** Let generators with equal settings use one engine. It must keep nothing that changes a later word. */
+  readonly shared?: boolean;
   configFromRoot(root: RootSection): Config;
   create(config: Config, phonology: RootPhonology): RootEngine;
 }
 
-type EngineBuilder = (root: RootSection, phonology: RootPhonology) => RootEngine;
+/** A root engine and the tables it reads, which the rest of the generator reads too. */
+export interface RootParts {
+  readonly engine: RootEngine;
+  readonly phonology: RootPhonology;
+}
 
-const builders = new Map<string, EngineBuilder>();
+type RootSections = Pick<ConfigSections, "root" | "phonology">;
+
+const builders = new Map<string, (sections: RootSections) => RootParts>();
 
 export function registerRootEngine<Config>(definition: RootEngineDefinition<Config>): void {
   if (!definition.id.trim()) throw new Error("Root engine id must be nonempty.");
-  builders.set(definition.id, (root, phonology) =>
-    definition.create(definition.configFromRoot(root), phonology));
+  const build = (sections: RootSections): RootParts => {
+    const phonology = buildRootPhonology(sections.phonology);
+    return { engine: definition.create(definition.configFromRoot(sections.root), phonology), phonology };
+  };
+  builders.set(definition.id, definition.shared ? shareBySettings(build) : build);
 }
 
-export function createRootEngine(root: RootSection, phonology: RootPhonology): RootEngine {
-  const id = root.engine;
+export function createRootParts(sections: RootSections): RootParts {
+  const id = sections.root.engine;
   const build = builders.get(id);
   if (!build) {
     const known = listRootEngines().join(", ") || "(none)";
@@ -31,7 +43,7 @@ export function createRootEngine(root: RootSection, phonology: RootPhonology): R
       : "";
     throw new Error(`Unknown root engine "${id}". Registered: ${known}.${replay}`);
   }
-  return build(root, phonology);
+  return build(sections);
 }
 
 export function listRootEngines(): string[] {
