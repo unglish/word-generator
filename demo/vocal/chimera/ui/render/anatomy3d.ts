@@ -1192,7 +1192,8 @@ export class Anatomy3D {
           p.s = Math.random() * 0.8;
           p.u = Math.random() * 2 - 1;
           p.v = Math.random() * 2 - 1;
-          p.life = 0.6 + Math.random() * 0.8;
+          // After a rest all the dots start at once. Some start old, so that new ones follow during the word.
+          p.life = p.life < -0.1 ? Math.random() : 0.6 + Math.random() * 0.8;
           p.px = NaN;
           continue;
         }

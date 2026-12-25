@@ -123,7 +123,7 @@ export function mountHead(wrap: HTMLElement, engine: AudioEngine, initialBody: B
   };
   // the browser took the picture away and has given the canvas back empty
   canvas.addEventListener("contextrestored", redraw);
-  glCanvas.addEventListener("webglcontextrestored", redraw);
+  glCanvas.addEventListener("webglcontextrestored", () => applyTheme()); // three.js comes back with a black background
   const fit = () => {
     const b = wrap.getBoundingClientRect();
     dpr = maxDpr();

@@ -242,6 +242,7 @@ describe("the head after a word", () => {
       if (s === 7 || s === 8.4) quiet = resting.draws - quiet;
     });
     expect(worst).toBeLessThan(1e-4);
+    expect(always.draws).toBe(heard.length);
     // of 84 frames only those with a blink or a glance were drawn
     expect(quiet).toBeLessThan(42);
   });
@@ -266,8 +267,32 @@ describe("the head after a word", () => {
     expect(dots[3]).toBeGreaterThan(20);
     expect([dots[6.5], dots[8], dots[AGAIN]]).toEqual([0, 0, 0]);
     expect(dots[AGAIN + 1]).toBeGreaterThan(100);
+    // some of them run out during the word, so that new ones follow
+    expect(dots[AGAIN + 1.5]).toBeLessThan(dots[AGAIN + 1]);
     head.dispose();
     model.dispose();
+  });
+
+  it("moves its folds between two messages, and leaves a glow where the mouth was", () => {
+    const play = (messages: TelemetryMessage[]) => {
+      new Page(); // for its random numbers
+      const head = new Anatomy3D(), model = new VoiceModel(BODY, RATE);
+      const frames = messages.map((tele) => {
+        const a = VoiceModel.articFromArray(tele.t.artic);
+        head.tick(1 / FPS, tele);
+        head.update(model, model.frame(a), a, tele, { ...DEFAULT_VIEW, particles: false }, 1 / FPS);
+        return { pose: head.silentPose(), lines: picture(head) };
+      });
+      head.dispose();
+      model.dispose();
+      return frames;
+    };
+    const word = heard.slice(0, 0.25 * FPS), last = word.length - 1;
+    const moving = play(word), still = play(word.map(() => word[last]));
+    expect(samePose(still[last].pose, still[last - 1].pose)).toBe(true);
+    expect(change(still[last].lines, still[last - 1].lines)).toBeGreaterThan(1e-3);
+    expect(samePose(moving[last].pose, still[last].pose)).toBe(true);
+    expect(change(moving[last].lines, still[last].lines)).toBeGreaterThan(1e-3);
   });
 
   const foldsMove = ({ t }: TelemetryMessage) => t.glottalArea.some((v) => v !== t.glottalArea[0]);
