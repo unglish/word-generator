@@ -4,6 +4,7 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 import { haikuCard, paragraphCard, sentenceCard, singleCard, sloganCard, wordListOptions } from '../demo/cards.js';
+import { isRude } from '../demo/grammar/index.js';
 import { english, lexiconInSteps, write } from '../demo/wordList.js';
 
 // The page with these cards still fits in the first 14 KB a server sends without waiting for an answer.
@@ -30,12 +31,22 @@ function makeSet(generator) {
   return { haiku, sentence, paragraph };
 }
 
-/** The first cards for the home page. Card number n of each list is made with seed n. */
+/**
+ * The first cards for the home page, made with the seeds 0, 1, 2 and so on. Every visitor gets one of these,
+ * so words and slogans that look rude are left out. The sentences come from a word list that has none.
+ */
 export function makeReadyCards(generator, counts = COUNTS) {
-  const make = (count, makeCard) => Array.from({ length: count }, (_, seed) => withSeed(generator, seed, makeCard));
+  const make = (count, makeCard, textOf = () => '') => {
+    const cards = [];
+    for (let seed = 0; cards.length < count; seed++) {
+      const card = withSeed(generator, seed, makeCard);
+      if (!textOf(card).split(' ').some(text => isRude({ text }))) cards.push(card);
+    }
+    return cards;
+  };
   return {
-    singles: make(counts.singles, () => singleCard(generator, true)),
-    slogans: make(counts.slogans, () => sloganCard(generator, true)),
+    singles: make(counts.singles, () => singleCard(generator, true), card => card.written),
+    slogans: make(counts.slogans, () => sloganCard(generator, true), slogan => slogan),
     sets: make(counts.sets, () => makeSet(generator)),
   };
 }
