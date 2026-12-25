@@ -1,27 +1,19 @@
-import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { gunzipSync, gzipSync } from "node:zlib";
+import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { captureRun, readRun } from "./capture.js";
 import { compareRuns, comparisonMarkdown } from "./compare.js";
-import type { Draw, Manifest, Protocol, SourceArchive } from "./model.js";
+import type { Draw, SourceArchive } from "./model.js";
 import { git } from "./git.js";
 import { compareWithMergeBase } from "./regenerate.js";
 import { digest } from "./serialization.js";
+import { readJson, replaceArtifact, saveManifest, shortProtocol } from "./test-support/run-archive.js";
 
 const root = resolve(import.meta.dirname, "../..");
-const protocol: Protocol = {
-  schemaVersion: 1, id: "regenerate-test", wordsPerReplicate: 8, reviewDrawsPerReplicate: 2,
-  profiles: [{ id: "lexicon", options: { morphology: true }, seeds: { development: [42, 123], validation: [456, 789] } }],
-};
+const protocol = shortProtocol("regenerate-test");
 const timeout = 120_000;
-
-
-async function saveManifest(directory: string, manifest: Manifest): Promise<void> {
-  await writeFile(join(directory, "manifest.json"), JSON.stringify({ manifest, digest: digest(manifest) }));
-}
 
 function commitAll(cwd: string, message: string): void {
   git(cwd, "-c", "user.name=Quality Test", "-c", "user.email=quality@example.invalid", "-c", "commit.gpgsign=false", "commit", "--no-verify", "-qam", message);
@@ -31,12 +23,9 @@ function commitAll(cwd: string, message: string): void {
 async function withReviewSamples(source: string, out: string, change: (samples: Draw[]) => void): Promise<void> {
   await cp(source, out, { recursive: true });
   const { manifest } = await readRun(out);
-  const samples = JSON.parse(gunzipSync(await readFile(join(out, "review-samples.json.gz"))).toString()) as Draw[];
+  const samples = await readJson<Draw[]>(out, "review-samples.json.gz");
   change(samples);
-  const bytes = gzipSync(`${JSON.stringify(samples)}\n`);
-  await writeFile(join(out, "review-samples.json.gz"), bytes);
-  const pinned = manifest.artifacts.find(item => item.file === "review-samples.json.gz")!;
-  Object.assign(pinned, { sha256: createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length });
+  await replaceArtifact(out, manifest, "review-samples.json.gz", gzipSync(`${JSON.stringify(samples)}\n`));
   await saveManifest(out, manifest);
 }
 
@@ -74,7 +63,7 @@ describe("regenerated quality baselines", () => {
 
   it("records the generator checkout's revision and sources, not the harness tree's", async () => {
     const { manifest } = await readRun(join(committed, "fixture-run"), true);
-    const sources = JSON.parse(gunzipSync(await readFile(join(committed, "fixture-run/sources.json.gz"))).toString()) as SourceArchive;
+    const sources = await readJson<SourceArchive>(committed, "fixture-run/sources.json.gz");
     expect(manifest.generator.commit).toBe(git(checkout, "rev-parse", "HEAD"));
     expect(manifest.generator.commit).not.toBe(git(root, "rev-parse", "HEAD"));
     expect(manifest.generator).toMatchObject({ dirty: false, patch: "" });

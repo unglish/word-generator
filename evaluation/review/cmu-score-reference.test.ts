@@ -203,4 +203,31 @@ describe("explicit score-reference CLI and unchanged input protection", () => {
     expect(proof.status, proof.stderr).toBe(0);
     expect(JSON.parse(proof.stdout)).toEqual({ counts: ARPABET_BIGRAM_COUNTS, totals: ARPABET_TOTAL_COUNTS, vocabulary: [...ALL_ARPABET_PHONEMES] });
   });
+  it("refuses code, duplicate keys and invalid counts when parsing the historical table", () => {
+    const table = expected.sources.find(source => source.path.endsWith("/arpabet-bigrams.ts"))!.content;
+    const damaged = [
+      table + "\nconsole.log('never executed');",
+      ...["(1+2)", "9632, \"B\": 9632", "true", "0.5", "-1"].map(count => table.replace("\"B\": 9632", `"B": ${count}`)),
+      table.replace("\"#\": 132603", "\"#\": 132604"),
+      table.replace("\"#\", \"AA\"", "\"#\", \"#\""),
+    ];
+    const program = `
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location("scores", sys.argv[1])
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+joint = module.load_joint(module.ROOT)
+def refused(text):
+    try:
+        module.parse_model(text, joint)
+        return False
+    except ValueError:
+        return True
+print(json.dumps([refused(text) for text in json.load(sys.stdin)]))
+`;
+    const proof = spawnSync("python3", ["-c", program, join(root, "evaluation/corpus/verify-score-reference.py")],
+      { encoding: "utf8", input: JSON.stringify([table, ...damaged]) });
+    expect(proof.status, proof.stderr).toBe(0);
+    expect(JSON.parse(proof.stdout)).toEqual([false, ...damaged.map(() => true)]);
+  });
 });

@@ -87,8 +87,8 @@ Callers must establish the trust of expected inputs; passing the candidate's own
 rows as expected rows does not authenticate it.
 
 The builder checks pinned raw bytes, the complete published joint parent and the
-historical scorer/table identities, then rechecks every input and source file
-before exclusive creation. Output guards protect source/runtime/demo directories,
+historical scorer/table identities. It reads every input and source file once and
+creates its output exclusively. Output guards protect source/runtime/demo directories,
 all existing experiment packages, source aliases, existing files, hardlinks and
 dangling symlinks. The reused output guard's full transitive source closure is
 included; that I/O dependency does not adopt its transition data. Artifact snapshots

@@ -4,14 +4,14 @@ import { VOWELS } from "../corpus/cmu.js";
 import protocol from "./protocol.json";
 import { loadReference } from "./uci/reference.js";
 
-function sampleLengths(id: "lexicon-bare" | "lexicon-default") {
+function monosyllableLengths(id: "lexicon-bare" | "lexicon-default") {
   const profile = protocol.profiles.find(profile => profile.id === id)!;
-  const lengths = new Map<number, number[]>([[1, []]]);
+  const lengths: number[] = [];
   for (const seed of profile.seeds.development) {
     const rand = createSeededRng(seed);
     for (let draw = 0; draw < protocol.wordsPerReplicate; draw++) {
       const word = generateWord({ ...profile.options, rand });
-      lengths.get(word.syllables.length)?.push(word.written.clean.length);
+      if (word.syllables.length === 1) lengths.push(word.written.clean.length);
     }
   }
   return lengths;
@@ -39,15 +39,14 @@ function checkShare(lengths: number[], minimum: number, letters: LengthBin, refe
   expect.soft(share, label).toBeLessThanOrEqual(high + samplingMargin(high, minimum));
 }
 
-async function ordinaryLengths(size: number) {
+async function ordinaryMonosyllableLengths() {
   const { rows, spellings } = await loadReference();
-  return spellings.filter((_, i) => rows[i].filter(phone => VOWELS.has(phone)).length === size)
+  return spellings.filter((_, i) => rows[i].filter(phone => VOWELS.has(phone)).length === 1)
     .map(word => word.length);
 }
 
 it("matches short bare monosyllables to audited stems", () => {
-  const sample = sampleLengths("lexicon-bare");
-  const mono = sample.get(1)!;
+  const mono = monosyllableLengths("lexicon-bare");
   expect(mono.length).toBeGreaterThanOrEqual(10_000);
   // archive/pr-568 mapped-roots.jsonl, one vote per source.spelling with one
   // vowel token. The 3,544 stems exclude inflected forms such as cats and walked.
@@ -59,9 +58,9 @@ it("matches short bare monosyllables to audited stems", () => {
 });
 
 it("matches finished monosyllables to ordinary CMU spellings including inflections", async () => {
-  const mono = sampleLengths("lexicon-default").get(1)!;
+  const mono = monosyllableLengths("lexicon-default");
   expect(mono.length).toBeGreaterThanOrEqual(6_000);
-  const ordinary = await ordinaryLengths(1);
+  const ordinary = await ordinaryMonosyllableLengths();
   expect(ordinary).toHaveLength(6_846);
   for (const [letters, expected, fitted] of [[2, 61, 185], [3, 577, 1_879], ["up to 3", 663, 2_067]] as const) {
     const count = binCount(ordinary, letters);

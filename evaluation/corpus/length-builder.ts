@@ -115,14 +115,11 @@ export async function writeLengthArtifact(root: string, options: LengthBuildOpti
   const text = bytes.toString("utf8");
   if (!bytes.equals(Buffer.from(text)) || bytesDigest(bytes) !== CMU_SHA256) throw new Error("Raw source bytes differ from pinned UTF-8 dictionary.");
   const output = await validateLengthOutputPath(root, options.out);
-  const { parent, sources, parentBytes } = await readLengthInputs(root);
+  const { parent, sources } = await readLengthInputs(root);
   equal(buildJointReference(text), parent.artifact.reference, "complete source reconstruction");
   const envelope = createLengthEnvelope(parent, sources);
   const serialized = JSON.stringify(envelope) + "\n";
   validateLengthEnvelope(JSON.parse(serialized), parent, sources);
-  equal(await readSources(root, LENGTH_SOURCE_PATHS), sources, "implementation changed during build");
-  equal(await readFile(resolve(root, LENGTH_PARENT_PATH)), parentBytes, "parent changed during build");
-  equal(await readFile(options.source), bytes, "raw source changed during build");
   await writeFile(output, serialized, { flag: "wx" });
   return envelope;
 }

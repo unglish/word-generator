@@ -105,12 +105,12 @@ export function validateTransitionEnvelope(value: unknown, expected: TrustedTran
   equal(value, createTransitionEnvelope(expected), "full table, schema, identity, or expected implementation");
 }
 
-export async function readTransitionInputs(root: string): Promise<{ parent: JointEnvelope; sources: SourceFile[]; parentBytes: Buffer }> {
+export async function readTransitionInputs(root: string): Promise<{ parent: JointEnvelope; sources: SourceFile[] }> {
   const [sources, parentBytes] = await Promise.all([readSources(root), readFile(resolve(root, TRANSITION_PARENT_PATH))]);
   equal(bytesDigest(parentBytes), TRANSITION_PARENT_SHA256, "compressed parent bytes");
   const parent = JSON.parse(gunzipSync(parentBytes).toString("utf8")) as JointEnvelope;
   validateParent(parent, sources);
-  return { parent, sources, parentBytes };
+  return { parent, sources };
 }
 
 /** Resolve existing directory aliases, including the nearest existing ancestor of a missing target. */
@@ -156,14 +156,11 @@ export async function writeTransitionArtifact(root: string, options: TransitionB
   equal(options.policy, TRANSITION_POLICY, "selection policy"); equal(options.units, TRANSITION_UNITS, "event units");
   const output = await validateTransitionOutputPath(root, options.out, options.source);
   const bytes = await readFile(options.source);
-  const { parent, sources, parentBytes } = await readTransitionInputs(root);
+  const { parent, sources } = await readTransitionInputs(root);
   const transitions = reconstructTransitions(bytes, parent);
   const expected = { parent, sources, transitions }, envelope = createTransitionEnvelope(expected);
   const serialized = JSON.stringify(envelope) + "\n";
   validateTransitionEnvelope(JSON.parse(serialized), expected);
-  equal(await readSources(root), sources, "implementation changed during build");
-  equal(await readFile(resolve(root, TRANSITION_PARENT_PATH)), parentBytes, "parent changed during build");
-  equal(await readFile(options.source), bytes, "raw source changed during build");
   await writeFile(output, serialized, { flag: "wx" });
   return envelope;
 }

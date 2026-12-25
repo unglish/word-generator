@@ -10,7 +10,6 @@
  *   --skip-estimation            raw counts only
  *   --skip-population-check      allow non-X5 populations (tests)
  */
-import { createHash } from "node:crypto";
 import { mkdir, open, readFile, rmdir, unlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,6 +24,7 @@ import {
   countPronunciationLeaks,
   fitCountsDigest,
   fitRawTables,
+  foldOf,
   parseMappedRootsJsonl,
   serializeFitCounts,
   splitMappedRoots,
@@ -34,14 +34,6 @@ import {
   type MappedRootRow,
 } from "./fit-tables.js";
 import { jsonDigest } from "./identity.js";
-
-/** Pre-fix spelling fold (for leak comparison only). */
-function spellingFold(spelling: string, seed: string): "train" | "dev" | "heldOut" {
-  const bucket = createHash("sha256").update(JSON.stringify([seed, spelling])).digest().readUInt32BE(0) % 10_000;
-  if (bucket < 8_000) return "train";
-  if (bucket < 9_000) return "dev";
-  return "heldOut";
-}
 
 const { values } = parseArgs({
   options: {
@@ -83,11 +75,12 @@ async function write(name: string, content: string) {
 
 function runEstimation(population: readonly MappedRootRow[], label: string, seed: string) {
   const folds = splitMappedRoots(population, seed);
-  const train = fitRawTables(folds.train, { weighting: "surface" });
-  const dev = fitRawTables(folds.dev, { weighting: "surface" });
-  const heldOut = fitRawTables(folds.heldOut, { weighting: "surface" });
-  const spellingTrain = population.filter(row => spellingFold(row.source.spelling, seed) === "train");
-  const spellingHeldOut = population.filter(row => spellingFold(row.source.spelling, seed) === "heldOut");
+  const train = fitRawTables(folds.train, "surface");
+  const dev = fitRawTables(folds.dev, "surface");
+  const heldOut = fitRawTables(folds.heldOut, "surface");
+  // For comparison, measure how many pronunciations a spelling-keyed split leaks.
+  const spellingTrain = population.filter(row => foldOf(row.source.spelling, seed) === "train");
+  const spellingHeldOut = population.filter(row => foldOf(row.source.spelling, seed) === "heldOut");
   return {
     label,
     roots: population.length,
@@ -115,8 +108,8 @@ function runEstimation(population: readonly MappedRootRow[], label: string, seed
 await mkdir(outputDirectory);
 const files: Record<string, string> = {};
 try {
-  const surface = fitRawTables(rows, { weighting: "surface" });
-  const distinct = fitRawTables(rows, { weighting: "distinct" });
+  const surface = fitRawTables(rows, "surface");
+  const distinct = fitRawTables(rows, "distinct");
   assertSyllableSlotParity(surface);
   assertSyllableSlotParity(distinct);
   if (!values["skip-population-check"]) {

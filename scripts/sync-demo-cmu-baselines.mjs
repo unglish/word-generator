@@ -17,24 +17,13 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { sortByValueDesc, toPercentMap } from "./lib/phoneme-normalization.mjs";
 
-function normalizeToPercentMap(rawCounts) {
-  const total = Object.values(rawCounts).reduce((a, b) => a + b, 0);
-  const out = {};
-  for (const [k, count] of Object.entries(rawCounts)) {
-    const pct = (count / total) * 100;
-    out[k] = Number(pct.toFixed(5));
-  }
-  return out;
-}
+const readTable = (path) => JSON.parse(readFileSync(join(process.cwd(), "data/cmu", path), "utf8"));
 
-function sortByValueDesc(obj) {
-  return Object.fromEntries(
-    Object.entries(obj).sort((a, b) => {
-      if (b[1] !== a[1]) return b[1] - a[1];
-      return a[0].localeCompare(b[0]);
-    })
-  );
+/** Round before sorting, so that values equal at five places fall back to name order. */
+function percentages(counts) {
+  return Object.fromEntries(Object.entries(toPercentMap(counts)).map(([key, pct]) => [key, Number(pct.toFixed(5))]));
 }
 
 /** Shares by length. The charts end in one row for `last` and longer, so those lengths count together. */
@@ -44,19 +33,15 @@ function lengthShares(counts, last) {
     const row = Math.min(Number(length), last);
     rows[row] = (rows[row] ?? 0) + count;
   }
-  return normalizeToPercentMap(rows);
+  return percentages(rows);
 }
 
-function readTable(path) {
-  return JSON.parse(readFileSync(join(process.cwd(), "data", "cmu", path), "utf8"));
-}
-
-function upsertConstSource(fileText, constName, replacementObjectLiteral) {
+function replaceConstSource(fileText, constName, value) {
   const pattern = new RegExp(`const ${constName} = [\\s\\S]*?;\\n`);
-  if (pattern.test(fileText)) {
-    return fileText.replace(pattern, `const ${constName} = ${replacementObjectLiteral};\n`);
+  if (!pattern.test(fileText)) {
+    throw new Error(`Could not find const declaration for ${constName} in demo/cmuBaselines.js`);
   }
-  return `${fileText.trimEnd()}\nconst ${constName} = ${replacementObjectLiteral};\n`;
+  return fileText.replace(pattern, `const ${constName} = ${JSON.stringify(value)};\n`);
 }
 
 function main() {
@@ -64,10 +49,10 @@ function main() {
 
   const lengths = readTable("ordinary/lengths.json");
   const tables = {
-    cmuLetters: normalizeToPercentMap(readTable("ordinary/letters.json")),
-    cmuBigrams: sortByValueDesc(normalizeToPercentMap(readTable("ordinary/bigrams.json"))),
-    cmuTrigrams: sortByValueDesc(normalizeToPercentMap(readTable("ordinary/trigrams.json"))),
-    cmuPhonemes: sortByValueDesc(normalizeToPercentMap(readTable("ordinary/phonemes.json"))),
+    cmuLetters: percentages(readTable("ordinary/letters.json")),
+    cmuBigrams: sortByValueDesc(percentages(readTable("ordinary/bigrams.json"))),
+    cmuTrigrams: sortByValueDesc(percentages(readTable("ordinary/trigrams.json"))),
+    cmuPhonemes: sortByValueDesc(percentages(readTable("ordinary/phonemes.json"))),
     cmuLetterLength: lengthShares(lengths.letters, 13),
     cmuPhonemeLength: lengthShares(lengths.sounds, 15),
     phonemeNormalization: readTable("phoneme-normalization.json"),
@@ -76,7 +61,7 @@ function main() {
   const baselinesPath = join(process.cwd(), "demo", "cmuBaselines.js");
   const file = readFileSync(baselinesPath, "utf8");
   const next = Object.entries(tables).reduce(
-    (text, [name, table]) => upsertConstSource(text, name, JSON.stringify(table)),
+    (text, [name, table]) => replaceConstSource(text, name, table),
     file
   );
 

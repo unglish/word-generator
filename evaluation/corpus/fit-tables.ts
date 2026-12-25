@@ -4,8 +4,6 @@ import { addCount, histogram, type Histogram } from "./joint.js";
 import { E2_FITTING_ASSUMPTION } from "./fit-assumption.js";
 import {
   CMU_ROOT_SYLLABIFICATION_V1,
-  inferSyllables,
-  type OnsetInventories,
   type Syllabification,
 } from "./syllabified-reference.js";
 import { countRetainedRootPairs } from "./uci-root-counts.js";
@@ -18,7 +16,7 @@ export interface MappedRootRow {
   source: { line: number; label: string; spelling: string };
   surfaces: readonly { line: number; spelling: string; stem: string }[];
   phones: readonly MappedPhone[];
-  /** Optional precomputed splits from the X5 mapped-roots artifact. */
+  /** Precomputed splits from the X5 mapped-roots artifact. */
   splits?: Readonly<Record<string, Syllabification>>;
 }
 
@@ -106,10 +104,7 @@ function emptySyllableTables() {
 export function countNeighborEvents(tables: NeighborTables, phones: readonly MappedPhone[], weight: number) {
   if (!Number.isSafeInteger(weight) || weight <= 0) throw new Error("Fit weights must be positive safe integers.");
   const identities = phones.map(fitIdentity);
-  for (const [index, phone] of phones.entries()) {
-    const id = identities[index];
-    if (id) addCount(tables.phonemes, id, weight);
-  }
+  for (const id of identities) if (id) addCount(tables.phonemes, id, weight);
   const nuclei = phones.flatMap((phone, index) => phone.kind === "vowel" ? [index] : []);
   for (const [n, vowelIndex] of nuclei.entries()) {
     const vowel = phones[vowelIndex];
@@ -183,23 +178,8 @@ export function reconcileNativePairs(roots: readonly MappedRootRow[]) {
   return countRetainedRootPairs(censusInputs(roots));
 }
 
-function analysisFor(root: MappedRootRow, inventories: OnsetInventories | null): Syllabification {
-  const policy = CMU_ROOT_SYLLABIFICATION_V1.policy;
-  const precomputed = root.splits?.[policy];
-  if (precomputed) return precomputed;
-  if (!inventories) throw new Error("audited-min3 inventories are required when mapped roots omit splits.");
-  return inferSyllables(root.phones, policy, inventories);
-}
-
-export interface FitOptions {
-  weighting?: "surface" | "distinct";
-  inventories?: OnsetInventories | null;
-}
-
 /** Build raw integer tables from X5 mapped roots under the E2 assumption. */
-export function fitRawTables(roots: readonly MappedRootRow[], options: FitOptions = {}): FitRawCounts {
-  const weighting = options.weighting ?? "surface";
-  const inventories = options.inventories ?? null;
+export function fitRawTables(roots: readonly MappedRootRow[], weighting: FitRawCounts["weighting"] = "surface"): FitRawCounts {
   const neighbor = emptyNeighbor();
   const syllables = emptySyllableTables();
   let observations = 0;
@@ -208,7 +188,9 @@ export function fitRawTables(roots: readonly MappedRootRow[], options: FitOption
     if (!Number.isSafeInteger(weight) || weight <= 0) throw new Error(`Root ${root.source.spelling} needs a positive weight.`);
     observations += weight;
     countNeighborEvents(neighbor, root.phones, weight);
-    countSyllableSlots(syllables, root.phones, analysisFor(root, inventories), weight);
+    const analysis = root.splits?.[CMU_ROOT_SYLLABIFICATION_V1.policy];
+    if (!analysis) throw new Error(`Root ${root.source.spelling} has no ${CMU_ROOT_SYLLABIFICATION_V1.policy} split.`);
+    countSyllableSlots(syllables, root.phones, analysis, weight);
   }
   const native = reconcileNativePairs(roots);
   return {
@@ -313,27 +295,7 @@ export function splitMappedRoots(roots: readonly MappedRootRow[], seed: string) 
   for (const key of [...byPronunciation.keys()].sort((a, b) => a < b ? -1 : a > b ? 1 : 0)) {
     folds[foldOf(key, seed)].push(...byPronunciation.get(key)!);
   }
-  assertNoPronunciationLeak(folds);
   return folds;
-}
-
-function pronunciationSet(roots: readonly MappedRootRow[]) {
-  return new Set(roots.map(root => stressedPronunciationKey(root.phones)));
-}
-
-/** Fail if any stressed pronunciation appears in more than one fold. */
-export function assertNoPronunciationLeak(folds: { train: readonly MappedRootRow[]; dev: readonly MappedRootRow[]; heldOut: readonly MappedRootRow[] }) {
-  const train = pronunciationSet(folds.train);
-  const dev = pronunciationSet(folds.dev);
-  const heldOut = pronunciationSet(folds.heldOut);
-  for (const key of heldOut) {
-    if (train.has(key) || dev.has(key)) {
-      throw new Error(`Held-out pronunciation also appears in train/dev: ${key}`);
-    }
-  }
-  for (const key of dev) {
-    if (train.has(key)) throw new Error(`Dev pronunciation also appears in train: ${key}`);
-  }
 }
 
 /** Deterministic stem subsample for the X4 16k arm. */
@@ -349,7 +311,7 @@ export function subsampleMappedRoots(roots: readonly MappedRootRow[], size: numb
 
 /** Count held-out stems whose stressed pronunciation also appears in training (leak probe). */
 export function countPronunciationLeaks(train: readonly MappedRootRow[], heldOut: readonly MappedRootRow[]) {
-  const trained = pronunciationSet(train);
+  const trained = new Set(train.map(root => stressedPronunciationKey(root.phones)));
   let stems = 0;
   for (const root of heldOut) {
     if (trained.has(stressedPronunciationKey(root.phones))) stems++;

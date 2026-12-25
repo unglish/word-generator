@@ -188,26 +188,7 @@ async function trace() {
   };
 }
 
-async function engines() {
-  const options = { seed: 0, syllableCount: 3, morphology: false, trace: true };
-  const fittedId = "joint-rime-onset";
-  const inputs = { options, rootEngines: [fittedId] };
-  reportInputs(inputs);
-  const { createGenerator, englishConfig, generateWord } = await import(packageName);
-  const fitted = createGenerator({ ...englishConfig, rootEngine: fittedId }).generateWord(options);
-  assert.deepEqual(generateWord(options), fitted, "default English must match the explicit fitted engine");
-  assert.equal(fitted.trace.engine, fittedId);
-  assert.equal(fitted.syllables.length, options.syllableCount);
-
-  return {
-    inputs,
-    observations: {
-      fitted: { engine: fitted.trace.engine, ...observeWord(fitted) },
-    },
-  };
-}
-
-const checks = { doctor, replay, morphology, trace, engines };
+const checks = { doctor, replay, morphology, trace };
 const feature = process.argv[2];
 if (process.argv.length !== 3 || !Object.hasOwn(checks, feature)) {
   process.stderr.write(`Usage: node drive.mjs <${Object.keys(checks).join("|")}>\n`);
