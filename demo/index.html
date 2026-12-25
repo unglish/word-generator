@@ -733,7 +733,7 @@
             // Paginated chart helper
             const PAGE_SIZE = 50;
             const legendHtml = '<span style="display:inline-block;width:0.8em;height:0.8em;background:steelblue;vertical-align:middle"></span> Generated &nbsp; <span style="display:inline-block;width:0.8em;height:0.8em;background:darkgrey;vertical-align:middle"></span> CMU Dictionary';
-            const spellingLegend = legendHtml.replace('CMU Dictionary', 'Filtered CMU Dictionary');
+            const filteredLegend = legendHtml.replace('CMU Dictionary', 'Filtered CMU Dictionary');
 
             function renderPaginatedChart(chartId, pagerId, items, maxPct, labelWidth, decimals, sortMode) {
                 // items: [{key, gen, eng}] sorted by gen desc
@@ -810,7 +810,7 @@
                 const letterGenPcts = letterItems.map(x => x.gen);
                 const letterEngPcts = letterItems.map(x => x.eng);
                 $('stats-letter-r').textContent = 'Pearson r = ' + pearsonR(letterGenPcts, letterEngPcts).toFixed(4);
-                $('stats-letter-legend').innerHTML = spellingLegend;
+                $('stats-letter-legend').innerHTML = filteredLegend;
 
                 // Bigram frequency — all generated bigrams
                 const bigramCounts = {};
@@ -830,7 +830,7 @@
                 // Pearson r on shared keys only
                 const sharedBi = bigramItems.filter(x => x.eng !== null);
                 if (sharedBi.length > 1) $('stats-bigram-r').textContent = 'Pearson r = ' + pearsonR(sharedBi.map(x => x.gen), sharedBi.map(x => x.eng)).toFixed(4) + ' (on ' + sharedBi.length + ' shared)';
-                $('stats-bigram-legend').innerHTML = spellingLegend;
+                $('stats-bigram-legend').innerHTML = filteredLegend;
 
                 // Trigram frequency — all generated trigrams
                 const trigramCounts = {};
@@ -849,7 +849,7 @@
                     .sort((a, b) => b.gen - a.gen);
                 const sharedTri = trigramItems.filter(x => x.eng !== null);
                 if (sharedTri.length > 1) $('stats-trigram-r').textContent = 'Pearson r = ' + pearsonR(sharedTri.map(x => x.gen), sharedTri.map(x => x.eng)).toFixed(4) + ' (on ' + sharedTri.length + ' shared)';
-                $('stats-trigram-legend').innerHTML = spellingLegend;
+                $('stats-trigram-legend').innerHTML = filteredLegend;
 
                 // Phoneme frequency — all generated phonemes
                 let phonemeItems = [];
@@ -873,7 +873,7 @@
                         .filter(x => x.eng === null)
                         .reduce((sum, x) => sum + x.gen, 0);
                     $('stats-phoneme-r').textContent += ' • Non-CMU mass = ' + generatedOnlyMass.toFixed(2) + '%';
-                    $('stats-phoneme-legend').innerHTML = legendHtml;
+                    $('stats-phoneme-legend').innerHTML = filteredLegend;
                 }
 
                 chartData = { letterItems, bigramItems, trigramItems, phonemeItems };
@@ -1549,7 +1549,7 @@
             </div>
 
             <div class="card">
-                <h2>Phoneme Frequency — Generated vs CMU Dictionary</h2>
+                <h2>Phoneme Frequency — Generated vs Filtered CMU Dictionary</h2>
                 <div id="stats-phoneme-r" style="font-size:1.1em;font-weight:bold;margin:0.5em 0"></div>
                 <div class="legend" id="stats-phoneme-legend"></div>
                 <div id="stats-phoneme-chart"></div>
