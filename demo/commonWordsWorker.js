@@ -13,28 +13,30 @@ const commonWords = [
   'even', 'new', 'want', 'because', 'any', 'these', 'give', 'day', 'most', 'us'
 ];
 
-const targets = new Set(commonWords);
+// Needs the "-s" ending. A bare word with these sounds is always spelled "itz".
+const AFFIXED_ONLY = 'its';
 const PROGRESS_INTERVAL_MS = 200;
 
 onmessage = function(e) {
   if (e.data.action === 'findCommonWords') {
-    findCommonWords();
+    findCommonWords(e.data.morphology);
   }
 };
 
 // One of the race's workers: the page runs several and merges what they find,
 // so each reports its own count and every target it finds, and runs until the
 // page stops it.
-function findCommonWords() {
+function findCommonWords(morphology) {
+  const targets = new Set(commonWords.filter(word => morphology || word !== AFFIXED_ONLY));
+  postMessage({ type: 'wordList', words: [...targets] });
+
   const foundWords = new Set();
   let iterations = 0;
   let nextProgress = performance.now() + PROGRESS_INTERVAL_MS;
 
-  while (foundWords.size < commonWords.length) {
+  while (foundWords.size < targets.size) {
     iterations++;
-    const generatedWord = self.unglish.generateWord({
-      morphology: true,
-    }).written.clean.toLowerCase();
+    const generatedWord = self.unglish.generateWord({ morphology }).written.clean.toLowerCase();
 
     if (targets.has(generatedWord) && !foundWords.has(generatedWord)) {
       foundWords.add(generatedWord);
@@ -49,9 +51,3 @@ function findCommonWords() {
 
   postMessage({ type: 'progress', iterations: iterations });
 }
-
-// Send the list of common words to the main thread
-postMessage({
-  type: 'wordList',
-  words: commonWords
-});

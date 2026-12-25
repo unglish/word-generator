@@ -2,7 +2,7 @@ importScripts('./unglish-worker.js');
 
 onmessage = function(e) {
   if (e.data.action === 'generateStats') {
-    const { count, seedStart, diagnostics: { enabled: diagnosticsEnabled, traceSamplePercent } } = e.data;
+    const { count, seedStart, morphology, diagnostics: { enabled: diagnosticsEnabled, traceSamplePercent } } = e.data;
     const traceStride = traceSamplePercent > 0 ? Math.max(1, Math.round(100 / traceSamplePercent)) : Infinity;
     const PROGRESS_EVERY = 10000;
     const words = [];
@@ -13,7 +13,7 @@ onmessage = function(e) {
     let tracedWords = 0;
     for (let i = 0; i < count; i++) {
       const shouldTrace = diagnosticsEnabled && (i % traceStride === 0);
-      const options = { morphology: true };
+      const options = { morphology };
       if (seedStart !== null) options.seed = seedStart + i;
       if (shouldTrace) options.trace = true;
       const w = self.unglish.generateWord(options);
