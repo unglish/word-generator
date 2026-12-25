@@ -352,6 +352,9 @@
   Southern British accent. Import it from
   `@unglish/word-generator/british-english` and pass it to `createGenerator` or
   `createWordPool`. See [British English](./docs/british-english.md).
+- `toNarrowPronunciation`, `toNarrowIpa` and `toNarrowPhones` take a
+  `chimera-british-v1` profile, which gives British words to the Chimera voice
+  without an American "r" in *nurse*. See [narrow IPA](./docs/narrow-ipa.md).
 - `createGenerator(config)` returns `generateWords` as well as `generateWord`,
   and `createWordPool({ config })` generates any config's words on worker
   threads. Batches and pools only had the built-in English before. A pool

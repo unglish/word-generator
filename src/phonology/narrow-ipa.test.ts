@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { generateWord } from "../index.js";
+import { britishEnglishConfig } from "../config/british-english.js";
+import { createGenerator, englishConfig } from "../index.js";
 import {
   narrowIpaProfile,
   phonesFromWord,
@@ -30,6 +31,21 @@ describe("narrowIpaProfile chimera-english-v1", () => {
       if (remap.when) continue;
       expect(toNarrowIpa(remap.from)).toBe(remap.to);
     }
+  });
+});
+
+describe("chimera-british-v1", () => {
+  const british = { profile: "chimera-british-v1" } as const;
+
+  it.each([
+    ["nurse", "ˈnɜs", "ˈnəs"],
+    ["go", "ˈgəʊ", "ˈgəʊ"],
+    ["red", "ˈrɛd", "ˈɹɛd"],
+    ["lot", "ˈlɒt", "ˈlɒt"],
+    ["near", "ˈnɪə", "ˈnɪə"],
+    ["see", "ˈsi:", "ˈsi"],
+  ])("writes %s /%s/ as %s, with no American r or oh", (_word, broad, narrow) => {
+    expect(toNarrowIpa(broad, british)).toBe(narrow);
   });
 });
 
@@ -168,8 +184,13 @@ describe("toNarrowPhones + phonesFromWord", () => {
   });
 });
 
-describe("generateWord round-trip (known keys only)", () => {
+describe.each([
+  { id: "chimera-english-v1", config: englishConfig },
+  { id: "chimera-british-v1", config: britishEnglishConfig },
+] as const)("$id round-trip (known keys only)", ({ id, config }) => {
   it("only changes documented remap keys across a fixed seed sample", () => {
+    const { generateWord } = createGenerator(config);
+    const profile = narrowIpaProfile(id);
     const unconditional = new Map(
       profile.remaps.filter((r) => !r.when).map((r) => [r.from, r.to]),
     );
@@ -182,11 +203,11 @@ describe("generateWord round-trip (known keys only)", () => {
     for (let seed = 1; seed <= 80; seed++) {
       const word = generateWord({ seed, morphology: true });
       const broad = word.pronunciation;
-      const narrow = toNarrowPronunciation(word);
-      expect(toNarrowIpa(broad)).toBe(narrow);
+      const narrow = toNarrowPronunciation(word, { profile: id });
+      expect(toNarrowIpa(broad, { profile: id })).toBe(narrow);
 
       const fromPhones = phonesFromWord(word);
-      const mapped = toNarrowPhones(fromPhones);
+      const mapped = toNarrowPhones(fromPhones, { profile: id });
       fromPhones.forEach((phone, i) => {
         if (phone.sound === mapped[i].sound) return;
         if (unconditional.get(phone.sound) === mapped[i].sound) return;
