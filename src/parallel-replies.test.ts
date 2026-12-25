@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { generateWords } from "./index.js";
 import type { WorkerBatchReply, WorkerBatchRequest } from "./parallel-worker.js";
 import { createWordPool } from "./parallel.js";
+import { createSeededRng } from "./utils/random.js";
 
 /** Starts a two-worker pool and returns its worker threads with it. */
 async function startPool() {
@@ -137,6 +138,72 @@ describe("worker replies", () => {
       const batch = expect(closingPool.generateWords(6_000, { seed: 24 })).rejects.toThrow("WordPool worker exited");
       await closingPool.close();
       await batch;
+    });
+    expect(unhandled).toEqual([]);
+  });
+});
+
+const spellings = (count: number, seed: number): string[] => generateWords(count, { seed }).map(({ written }) => written.clean);
+
+describe("small batches", () => {
+  it("go to the least busy of the workers that run, except traced ones", { timeout: 30_000 }, async () => {
+    const { pool, workers } = await startPool();
+    const replies = keepReplies(workers);
+    const seeds = Array.from({ length: 6 }, (_, i) => 30 + i);
+    const batches = await Promise.all(seeds.map((seed) => pool.generateStrings(100, { seed })));
+    const traced = await pool.generateWords(100, { seed: 36, trace: true });
+    await pool.close();
+    expect(traced).toEqual(generateWords(100, { seed: 36, trace: true }));
+    expect(batches).toEqual(seeds.map((seed) => spellings(100, seed)));
+    expect(replies.map(wordsIn)).toEqual([300, 300]);
+  });
+
+  it.each([
+    { workers: 2, sizes: [499, 20, 499, 499] },
+    { workers: 1, sizes: [3_000] },
+  ])("let the program go on when no worker runs: $workers workers, batches of $sizes", { timeout: 30_000 }, async ({ workers, sizes }) => {
+    const started = vi.fn();
+    process.on("worker", started);
+    const pool = createWordPool({ workers });
+    let turns = 0;
+    let running = true;
+    const otherWork = (): void => {
+      turns++;
+      if (running) setImmediate(otherWork);
+    };
+    setImmediate(otherWork);
+    const batches = await Promise.all(sizes.map((size, i) => pool.generateStrings(size, { seed: 40 + i })));
+    running = false;
+    await pool.close();
+    process.off("worker", started);
+    expect(batches).toEqual(sizes.map((size, i) => spellings(size, 40 + i)));
+    expect(started).not.toHaveBeenCalled();
+    expect(turns).toBeGreaterThanOrEqual(4);
+  });
+
+  it("draw from one random stream in the order of the calls", { timeout: 30_000 }, async () => {
+    const sizes = [300, 20, 0, 5, 600, 100, 1, 499];
+    const { pool: running } = await startPool();
+    const fresh = createWordPool({ workers: 2 });
+    for (const pool of [running, fresh]) {
+      const [rand, sameRand] = [createSeededRng(50), createSeededRng(50)];
+      const batches = await Promise.all(sizes.map((size) => pool.generateWords(size, { rand })));
+      await pool.close();
+      expect(batches).toEqual(sizes.map((size) => generateWords(size, { rand: sameRand })));
+    }
+  });
+
+  it("get their words when the pool closes or their worker dies", { timeout: 30_000 }, async () => {
+    const unhandled = await unhandledDuring(async () => {
+      const fresh = createWordPool({ workers: 2 });
+      const { pool: closing } = await startPool();
+      const { pool: dying, workers } = await startPool();
+      const batches = [fresh, closing, dying].map((pool) => pool.generateStrings(400, { seed: 60 }));
+      for (const worker of workers) void worker.terminate();
+      await Promise.all([fresh.close(), closing.close()]);
+      for (const batch of batches) expect(await batch).toEqual(spellings(400, 60));
+      expect(await dying.generateStrings(400, { seed: 61 })).toEqual(spellings(400, 61));
+      await dying.close();
     });
     expect(unhandled).toEqual([]);
   });

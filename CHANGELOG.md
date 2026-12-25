@@ -108,6 +108,11 @@
   large one is finished. The smallest and the oldest take turns, so the large one
   always finishes too. This includes the pool that `generateWordsParallel`,
   `generateCompactWordsParallel` and `generateWordStringsParallel` share.
+- A word pool no longer stops the calling thread while it makes a batch of 17 to
+  499 words. Workers that already run make the batch. If none run, the calling
+  thread makes it a few milliseconds at a time. A pool with one worker makes
+  larger batches that way too. The words are the same, but such batches can now
+  finish in another order than the calls.
 - Vowel reduction takes its reduced vowels from the config's own phonemes. It
   used the built-in English ones before. English output is unchanged.
 - Two root rules go by a sound's features instead of a list of English sounds.
