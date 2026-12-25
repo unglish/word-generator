@@ -63,9 +63,9 @@ export function clusterCandidateRejection(
 
   if (context.position === "coda" && rt.bannedCodaSet?.has(sound)) return "banned-coda";
 
-  if (context.position === "coda" && context.nucleus && rt.rimePolicy.rimes.nucleusCoda) {
+  if (context.position === "coda" && context.nucleus) {
     for (const nuc of context.nucleus) {
-      if (!isNucleusCodaPairAllowed(nuc.sound, sound, rt.rimePolicy.rimes.nucleusCoda)) {
+      if (!isNucleusCodaPairAllowed(nuc.sound, sound, clusterSounds.length, rt.rimePolicy.rimes)) {
         return "nucleus-coda";
       }
     }

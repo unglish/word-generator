@@ -4,7 +4,7 @@ import type { LanguageConfig } from "../config/language.js";
 import type { Phoneme, Syllable, Word, WordGenerationContext } from "../types.js";
 import { searchSeeds } from "../test-support/find-example.js";
 import {
-  assertRootRimeCompatibility, buildBannedNucleusPairs, isNucleusCompatibleWithFollowingOnset,
+  assertRootRimeCompatibility, buildRootRimePolicy, isNucleusCompatibleWithFollowingOnset,
 } from "./rime-compatibility.js";
 import { repairRootNuclei, repairStressedNuclei } from "./nucleus-repair.js";
 
@@ -46,9 +46,8 @@ const phone = (sound: string): Phoneme => englishConfig.phonemes.find(p => p.sou
 const schwa = { ...phone("ə"), nucleus: 1, startWord: 1, midWord: 1, endWord: 1 };
 const rhotic = { ...phone("ɚ"), nucleus: 10, startWord: 1, midWord: 1, endWord: 1 };
 const goose = { ...phone("u"), nucleus: 2, startWord: 1, midWord: 1, endWord: 1 };
-const codaPairs = buildBannedNucleusPairs(englishConfig.codaConstraints!.bannedNucleusCodaCombinations);
-const onsetPairs = buildBannedNucleusPairs(englishConfig.codaConstraints!.bannedNucleusCodaCombinations, true);
-const rimes = { nucleusCoda: codaPairs, followingOnset: onsetPairs };
+const { nucleusCoda, nextSound } = buildRootRimePolicy(englishConfig.codaConstraints);
+const rimes = { nucleusCoda, nextSound };
 const stress = englishConfig.pronunciation.stress;
 const repairPolicy = (phonemes: Phoneme[]) => ({ phonemes, stress, rimes });
 function open(nucleus: Phoneme, onset: Phoneme[] = [phone("k")]): Syllable {
@@ -60,21 +59,15 @@ function repairContext(syllables: Syllable[]): WordGenerationContext {
 }
 
 describe("rhotic vowel + /r/ (#410)", () => {
-  it("indexes only the rules flagged for the following onset", () => {
-    expect(onsetPairs).toEqual(new Map([["ɚ", new Set(["r"])]]));
-    expect(codaPairs!.get("ɚ")).toEqual(new Set(["ŋ", "r"]));
-    expect(buildBannedNucleusPairs([{ nucleus: ["ɚ"], coda: ["ŋ"] }], true)).toBeUndefined();
-  });
-
   it("checks the next onset only after an open syllable", () => {
-    expect(isNucleusCompatibleWithFollowingOnset("ɚ", [], [phone("r")], onsetPairs)).toBe(false);
-    expect(isNucleusCompatibleWithFollowingOnset("ɚ", [], [phone("t"), phone("r")], onsetPairs)).toBe(true);
-    expect(isNucleusCompatibleWithFollowingOnset("ɚ", [phone("t")], [phone("r")], onsetPairs)).toBe(true);
-    expect(isNucleusCompatibleWithFollowingOnset("ɚ", [], undefined, onsetPairs)).toBe(true);
-    expect(isNucleusCompatibleWithFollowingOnset("ə", [], [phone("r")], onsetPairs)).toBe(true);
+    expect(isNucleusCompatibleWithFollowingOnset("ɚ", [], [phone("r")], rimes)).toBe(false);
+    expect(isNucleusCompatibleWithFollowingOnset("ɚ", [], [phone("t"), phone("r")], rimes)).toBe(true);
+    expect(isNucleusCompatibleWithFollowingOnset("ɚ", [phone("t")], [phone("r")], rimes)).toBe(true);
+    expect(isNucleusCompatibleWithFollowingOnset("ɚ", [], undefined, rimes)).toBe(true);
+    expect(isNucleusCompatibleWithFollowingOnset("ə", [], [phone("r")], rimes)).toBe(true);
     expect(() => assertRootRimeCompatibility([open(rhotic), open(schwa, [phone("r")])], rimes))
       .toThrow(/nucleus\/onset pair \/ɚ\/ \+ \/r\/ at syllables 0-1/);
-    expect(() => assertRootRimeCompatibility([open(rhotic), open(schwa, [phone("r")])], { nucleusCoda: codaPairs })).not.toThrow();
+    expect(() => assertRootRimeCompatibility([open(rhotic), open(schwa, [phone("r")])], { nucleusCoda })).not.toThrow();
   });
 
   it("keeps stress and edge repairs from choosing a rhotic vowel before a root /r/ onset", () => {

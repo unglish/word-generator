@@ -20,40 +20,33 @@ export interface OnsetRimeBans {
 }
 
 export interface RootRimePolicy {
+  /** Sounds banned anywhere in the coda of a nucleus. */
   readonly nucleusCoda?: BannedNucleusCodaPairs;
-  readonly followingOnset?: BannedNucleusCodaPairs;
+  /** Sounds banned right after a nucleus: first in its coda or, if it has none, first in the next root syllable. */
+  readonly nextSound?: BannedNucleusCodaPairs;
   readonly onsetRime?: OnsetRimeBans;
 }
 
 export function buildRootRimePolicy(constraints: CodaConstraints | undefined): RootRimePolicy {
-  const pairs = constraints?.bannedNucleusCodaCombinations;
+  const rules = constraints?.bannedNucleusCodaCombinations;
   return {
-    nucleusCoda: buildBannedNucleusPairs(pairs),
-    followingOnset: buildBannedNucleusPairs(pairs, true),
+    nucleusCoda: buildBannedNucleusPairs(rules?.filter(({ followingOnset }) => !followingOnset)),
+    nextSound: buildBannedNucleusPairs(rules?.filter(({ followingOnset }) => followingOnset)),
     onsetRime: buildOnsetRimeBans(constraints?.bannedOnsetRimeCombinations, constraints?.wholeOnsetRimes),
   };
 }
 
-/**
- * Index configured nucleus/coda rules by nucleus sound. With
- * `followingOnsetOnly`, keep only the rules that also ban the consonant as the
- * next root syllable's first onset phoneme after an open syllable.
- */
-export function buildBannedNucleusPairs(
-  rules: readonly NucleusCodaRule[] | undefined,
-  followingOnsetOnly = false,
-): Map<string, Set<string>> | undefined {
-  if (!rules) return undefined;
+/** Index nucleus/coda rules by nucleus sound. */
+function buildBannedNucleusPairs(rules: readonly NucleusCodaRule[] = []): BannedNucleusCodaPairs | undefined {
   const map = new Map<string, Set<string>>();
-  for (const { nucleus, coda, followingOnset } of rules) {
-    if (followingOnsetOnly && !followingOnset) continue;
+  for (const { nucleus, coda } of rules) {
     for (const n of nucleus) {
       const banned = map.get(n) ?? new Set<string>();
       for (const c of coda) banned.add(c);
       map.set(n, banned);
     }
   }
-  return followingOnsetOnly && map.size === 0 ? undefined : map;
+  return map.size ? map : undefined;
 }
 
 function indexOnsetRimeRules(rules: readonly OnsetRimeRule[], part: RimePart): Map<string, Set<string>> | undefined {
@@ -125,26 +118,22 @@ export function isOnsetAllowedAfter(
   return nucleus !== undefined && last !== undefined && rime.nuclei.has(nucleus) && rime.codaFinal.has(last);
 }
 
-/** Configured exclusions apply to any nucleus/coda pair within a syllable. */
+/** Whether a nucleus allows a sound at this index of its coda. */
 export function isNucleusCodaPairAllowed(
   nucleus: string,
   coda: string,
-  bannedPairs?: BannedNucleusCodaPairs,
+  index: number,
+  { nucleusCoda, nextSound }: RootRimePolicy,
 ): boolean {
-  return !bannedPairs?.get(nucleus)?.has(coda);
+  return !nucleusCoda?.get(nucleus)?.has(coda) && !(index === 0 && nextSound?.get(nucleus)?.has(coda));
 }
 
-export function isNucleusCompatibleWithCoda(
-  nucleus: string,
-  coda: readonly Phoneme[],
-  bannedPairs?: BannedNucleusCodaPairs,
-): boolean {
-  return conflictingCodaIndex(nucleus, coda, bannedPairs) === -1;
+export function isNucleusCompatibleWithCoda(nucleus: string, coda: readonly Phoneme[], policy: RootRimePolicy): boolean {
+  return conflictingCodaIndex(nucleus, coda, policy) === -1;
 }
 
-function conflictingCodaIndex(nucleus: string, coda: readonly Phoneme[], pairs?: BannedNucleusCodaPairs): number {
-  const excluded = pairs?.get(nucleus);
-  return excluded ? coda.findIndex(phoneme => excluded.has(phoneme.sound)) : -1;
+function conflictingCodaIndex(nucleus: string, coda: readonly Phoneme[], policy: RootRimePolicy): number {
+  return coda.findIndex(({ sound }, index) => !isNucleusCodaPairAllowed(nucleus, sound, index, policy));
 }
 
 /**
@@ -155,10 +144,10 @@ export function isNucleusCompatibleWithFollowingOnset(
   nucleus: string,
   coda: readonly Phoneme[],
   nextOnset: readonly Phoneme[] | undefined,
-  followingOnsetPairs?: BannedNucleusCodaPairs,
+  { nextSound }: RootRimePolicy,
 ): boolean {
   if (coda.length > 0 || !nextOnset?.length) return true;
-  return isNucleusCodaPairAllowed(nucleus, nextOnset[0].sound, followingOnsetPairs);
+  return !nextSound?.get(nucleus)?.has(nextOnset[0].sound);
 }
 
 export function permitsRootNucleus(
@@ -183,10 +172,10 @@ function rootNucleusRejection(
   if (!isNucleusCompatibleWithOnset(sound, syllable.onset, policy.onsetRime)) {
     return { kind: "onset-rime", onset: syllable.onset[syllable.onset.length - 1].sound };
   }
-  const codaIndex = conflictingCodaIndex(sound, syllable.coda, policy.nucleusCoda);
+  const codaIndex = conflictingCodaIndex(sound, syllable.coda, policy);
   if (codaIndex !== -1) return { kind: "nucleus-coda", codaIndex };
   const next = followingOnset?.[0];
-  if (next && !(isNucleusCompatibleWithFollowingOnset(sound, syllable.coda, followingOnset, policy.followingOnset)
+  if (next && !(isNucleusCompatibleWithFollowingOnset(sound, syllable.coda, followingOnset, policy)
     && isOnsetAllowedAfter(followingOnset, sound, syllable.coda, policy.onsetRime))) {
     return { kind: "nucleus-onset", onset: next.sound };
   }
@@ -197,7 +186,7 @@ export function assertRootRimeCompatibility(
   syllables: readonly Syllable[],
   policy: RootRimePolicy,
 ): void {
-  if (!policy.nucleusCoda?.size && !policy.followingOnset?.size && !policy.onsetRime) return;
+  if (!policy.nucleusCoda && !policy.nextSound && !policy.onsetRime) return;
   for (const [si, syllable] of syllables.entries()) {
     const codaBans = excludedCodaAfterOnset(syllable.onset, policy.onsetRime);
     const onsetBanned = codaBans && syllable.coda.find(phoneme => codaBans.has(phoneme.sound));

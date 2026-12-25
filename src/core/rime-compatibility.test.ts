@@ -11,6 +11,8 @@ import { allowedRootVowel, repairRootNuclei, repairStressedNuclei, rimeKey } fro
 import { createNucleusSampler } from "./engines/fitted-common.js";
 import { attestedRimes } from "./engines/fitted-data.js";
 import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
+import { soundChecker } from "../test-support/sound-checker.js";
+import { readSounds } from "../test-support/suffix-joiner.js";
 
 const phone = (sound: string): Phoneme => englishConfig.phonemes.find(p => p.sound === sound)!;
 const schwa = { ...phone("ə"), nucleus: 1, startWord: 1, midWord: 1, endWord: 1 };
@@ -30,6 +32,21 @@ const stress = englishConfig.pronunciation.stress;
 const repairPolicy = (phonemes: Phoneme[]) => ({ phonemes, stress, rimes });
 
 describe("lexical-root nucleus/coda compatibility", () => {
+  it.each([
+    ["with followingOnset, only as the next sound", true, { tent: undefined, penny: undefined, petty: "vowel", pest: "vowel" }],
+    ["without it, anywhere in the coda", false, { tent: "vowel", penny: undefined, petty: undefined, pest: "vowel" }],
+  ])("bans every sound but n after the vowel of pen: %s", (_, followingOnset, expected) => {
+    const check = soundChecker({ ...englishConfig, codaConstraints: {
+      ...englishConfig.codaConstraints,
+      bannedNucleusCodaCombinations: [
+        { nucleus: ["ɛ"], coda: englishConfig.codaConstraints!.allowedFinal!.filter(sound => sound !== "n"), followingOnset },
+      ],
+    } });
+    const words = { tent: "ˈtɛnt", penny: "ˈpɛ.ni:", petty: "ˈpɛ.ti:", pest: "ˈpɛst" };
+    expect(Object.fromEntries(Object.entries(words).map(([word, sounds]) => [word, check(readSounds(englishConfig, sounds))])))
+      .toEqual(expected);
+  });
+
   it("rechecks the root rime after a configured boundary repair drops its coda", () => {
     const base = createGenerator(englishConfig);
     const findDrop = (candidate: ReturnType<typeof base.generateWord>) => {
@@ -185,8 +202,8 @@ describe("lexical-root nucleus/coda compatibility", () => {
   });
 
   it("checks any nucleus and any coda segment, including nonfirst segments", () => {
-    expect(isNucleusCodaPairAllowed("ɚ", "ŋ", excluded)).toBe(false);
-    expect(isNucleusCompatibleWithCoda("ɚ", [phone("k"), phone("ŋ")], excluded)).toBe(false);
+    expect(isNucleusCodaPairAllowed("ɚ", "ŋ", 0, rimes)).toBe(false);
+    expect(isNucleusCompatibleWithCoda("ɚ", [phone("k"), phone("ŋ")], rimes)).toBe(false);
     const syllables = [shape([goose, rhotic], [phone("k"), phone("ŋ")])];
     expect(() => assertRootRimeCompatibility(syllables, rimes)).toThrow(/nucleus 1, coda 1/);
     expect(() => assertRootRimeCompatibility(syllables, {})).not.toThrow();

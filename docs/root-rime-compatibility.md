@@ -8,8 +8,9 @@ candidate selector.
 ## Contract and boundaries
 
 A `bannedNucleusCodaCombinations` entry excludes the Cartesian product of its
-nucleus and coda sounds anywhere within a syllable. It is not an adjacency rule
-or an exact-rime template. Custom configurations supply the entire rule set.
+nucleus and coda sounds anywhere within a syllable. It is not an exact-rime
+template. An entry with [`followingOnset`](#the-next-sound) is only about the
+sound right after the nucleus. Custom configurations supply the entire rule set.
 
 The default English configuration excludes /ɚ/ before /ŋ/ and /r/. It also
 excludes /i: u eɪ aɪ aʊ əʊ ɔɪ ɜ ʊ/ before /ŋ/ (#463). Inside an English root
@@ -42,12 +43,13 @@ end a root under primary stress. The generator checks `after` when it chooses an
 onset or a nucleus. The check before spelling covers the nucleus only, so don't
 let a boundary rule drop a listed coda sound before the onset.
 
-### Following onset
+### The next sound
 
-An entry with `followingOnset: true` also bans its consonants as the first onset
-phoneme of the next root syllable when the nucleus's syllable is open, so the
-nucleus is never directly followed by them inside a root. English uses it for
-/ɚ/ + /r/ (#410). The rhotic vowel already carries the r-colouring: CMU has
+An entry with `followingOnset: true` bans its consonants only right after the
+nucleus: as the first sound of its coda or, when it has no coda, as the first
+sound of the next root syllable. They can still come later in the coda. A rule
+that lists every consonant but one says that the nucleus stands only before that
+one. English uses `followingOnset` for /ɚ/ + /r/ (#410). The rhotic vowel already carries the r-colouring: CMU has
 ER + R only across affix and compound joins (*overrule*, *interracial*), and
 root-internally the /r/ merges into the vowel (*stirring* /ɚ ɪ ŋ/, *furry*
 /ɚ i/, *erring* /ɛ r ɪ ŋ/).
@@ -88,9 +90,9 @@ are preserved.
 Affix-only repairs receive no additional pair constraint. This does not promise
 legality of final morphology, vowel alternations, or surface reduction.
 
-Every nucleus segment is checked against every coda segment of every root
-syllable immediately before `generateWrittenForm`, after copied-back final stress
-repairs. Later custom reduction may introduce an excluded pair. Public generation
+The coda of every root syllable is checked against each of its nucleus segments
+immediately before `generateWrittenForm`, after copied-back final stress repairs.
+Later custom reduction may introduce an excluded pair. Public generation
 currently builds one nucleus segment; multi-segment contracts are tested with
 hand-built repair inputs.
 
