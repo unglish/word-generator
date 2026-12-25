@@ -75,7 +75,7 @@ try {
   await pool.close();
 }
 
-// Or use the shared lazy pool (workers are unref'd when idle):
+// Or use the shared lazy pool. It never keeps your program alive, and it closes after a minute without use:
 const more = await generateWordStringsParallel(100_000, { seed: 42 });
 await generateCompactWordsParallel(10_000, { seed: 42 });
 await generateWordsParallel(10_000, { seed: 42 });

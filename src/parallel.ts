@@ -396,23 +396,34 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
   };
 }
 
-let sharedPool: WordPool | undefined;
+/** Eight idle workers keep about 800 MB. */
+const CLOSE_SHARED_POOL_AFTER_MS = 60_000;
 
-function getSharedPool(): WordPool {
-  if (!sharedPool) sharedPool = createWordPool({ unref: true });
-  return sharedPool;
+let sharedPool: WordPool | undefined;
+let sharedBatches = 0;
+let idleTimer: NodeJS.Timeout | undefined;
+
+async function useSharedPool<T>(run: (pool: WordPool) => Promise<T>): Promise<T> {
+  clearTimeout(idleTimer);
+  sharedBatches++;
+  try {
+    return await run(sharedPool ??= createWordPool({ unref: true }));
+  } finally {
+    sharedBatches--;
+    if (sharedBatches === 0) idleTimer = setTimeout(() => void closeWordPool(), CLOSE_SHARED_POOL_AFTER_MS).unref();
+  }
 }
 
 export function generateWordsParallel(count: number, options?: WordGenerationOptions): Promise<Word[]> {
-  return getSharedPool().generateWords(count, options);
+  return useSharedPool((pool) => pool.generateWords(count, options));
 }
 
 export function generateCompactWordsParallel(count: number, options?: WordGenerationOptions): Promise<CompactWord[]> {
-  return getSharedPool().generateCompact(count, options);
+  return useSharedPool((pool) => pool.generateCompact(count, options));
 }
 
 export function generateWordStringsParallel(count: number, options?: WordGenerationOptions): Promise<string[]> {
-  return getSharedPool().generateStrings(count, options);
+  return useSharedPool((pool) => pool.generateStrings(count, options));
 }
 
 export async function closeWordPool(): Promise<void> {

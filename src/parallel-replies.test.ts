@@ -2,7 +2,7 @@ import type { Worker } from "node:worker_threads";
 import { describe, expect, it, vi } from "vitest";
 import { generateWords } from "./index.js";
 import type { WorkerBatchReply, WorkerBatchRequest } from "./parallel-worker.js";
-import { createWordPool } from "./parallel.js";
+import { closeWordPool, createWordPool, generateWordStringsParallel } from "./parallel.js";
 import { createSeededRng } from "./utils/random.js";
 
 /** Starts a two-worker pool and returns its worker threads with it. */
@@ -228,5 +228,43 @@ describe("small batches", () => {
       await dying.close();
     });
     expect(unhandled).toEqual([]);
+  });
+});
+
+describe("the shared pool", () => {
+  it("lets go of its workers after a minute without use", { timeout: 30_000 }, async () => {
+    let started = 0;
+    let stopped = 0;
+    const onWorker = (worker: Worker): void => {
+      started++;
+      worker.on("exit", () => { stopped++; });
+    };
+    const ask = async (count: number, seed: number): Promise<void> => {
+      expect(await generateWordStringsParallel(count, { seed })).toEqual(spellings(count, seed));
+    };
+    process.on("worker", onWorker);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const setTimer = vi.spyOn(globalThis, "setTimeout");
+    try {
+      const long = ask(3_000, 70);
+      await ask(20, 71);
+      vi.advanceTimersByTime(120_000);
+      await long;
+      const workers = started;
+      vi.advanceTimersByTime(59_999);
+      await ask(600, 72);
+      vi.advanceTimersByTime(59_999);
+      await ask(600, 73);
+      expect([started, stopped]).toEqual([workers, 0]);
+      for (const { value } of setTimer.mock.results) expect((value as NodeJS.Timeout).hasRef()).toBe(false);
+
+      vi.advanceTimersByTime(60_000);
+      await ask(600, 74);
+      await vi.waitFor(() => { expect([started, stopped]).toEqual([2 * workers, workers]); }, { timeout: 10_000 });
+    } finally {
+      await closeWordPool();
+      vi.useRealTimers();
+      process.off("worker", onWorker);
+    }
   });
 });
