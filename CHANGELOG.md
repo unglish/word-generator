@@ -78,6 +78,7 @@
 - The structural events `finalS`, `nasalStopExtension` and `codaExtensionRejected`
   retired with the weighted engine. [Trace root codas](./docs/coda-extensions.md)
   through `engineDraws` and the subsequent boundary and repair steps.
+- `WordGenerationOptions.word` has been removed. The generator never read it.
 
 ### Changed
 
@@ -435,6 +436,9 @@
   draws do not.
 - The fitted writer uses `writtenFormConstraints.hardLetters` and
   `letterContexts` to avoid spellings that would suggest a different sound.
+- The package exports the `Word`, `Syllable`, `Phoneme`, `WrittenForm` and
+  `WordGenerationOptions` types, so a TypeScript caller can name what
+  `generateWord` takes and returns.
 
 ## 0.6.0 - 2026-03-03
 
