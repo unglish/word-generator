@@ -586,7 +586,6 @@
             // ===== STATS TAB =====
 
             const engLetterFreq = cmuLetters;
-            const engLengthDist = {1:0,2:0.2,3:1.3,4:5.2,5:11.5,6:17.4,7:18.6,8:15.5,9:11.7,10:8.1,11:4.8,12:2.7,13:2.4};
 
             function pearsonR(xs, ys) {
                 const n = xs.length;
@@ -674,8 +673,7 @@
 
             // Paginated chart helper
             const PAGE_SIZE = 50;
-            const legendHtml = '<span style="display:inline-block;width:0.8em;height:0.8em;background:steelblue;vertical-align:middle"></span> Generated &nbsp; <span style="display:inline-block;width:0.8em;height:0.8em;background:darkgrey;vertical-align:middle"></span> CMU Dictionary';
-            const filteredLegend = legendHtml.replace('CMU Dictionary', 'Filtered CMU Dictionary');
+            const legendHtml = '<span style="display:inline-block;width:0.8em;height:0.8em;background:steelblue;vertical-align:middle"></span> Generated &nbsp; <span style="display:inline-block;width:0.8em;height:0.8em;background:darkgrey;vertical-align:middle"></span> Filtered CMU Dictionary';
 
             function barRow({ label, gen, eng }, maxPct, labelWidth, value) {
                 const bar = (pct, color) => '<div class="freq-bar" style="width:' + (pct / maxPct * 100).toFixed(1) + '%;background:' + color + '"></div>';
@@ -720,7 +718,7 @@
                     .map(([gram, c]) => ({ key: gram, label: gram.toUpperCase(), gen: c / total * 100, eng: baseline[gram] ?? null }))
                     .sort((a, b) => b.gen - a.gen);
                 showCorrelation(idPrefix + '-r', items);
-                $(idPrefix + '-legend').innerHTML = filteredLegend;
+                $(idPrefix + '-legend').innerHTML = legendHtml;
                 return items;
             }
 
@@ -794,7 +792,7 @@
                 const letterGenPcts = letterItems.map(x => x.gen);
                 const letterEngPcts = letterItems.map(x => x.eng);
                 $('stats-letter-r').textContent = 'Pearson r = ' + pearsonR(letterGenPcts, letterEngPcts).toFixed(4);
-                $('stats-letter-legend').innerHTML = filteredLegend;
+                $('stats-letter-legend').innerHTML = legendHtml;
 
                 const bigramItems = ngramItems(words, 2, cmuBigrams, 'stats-bigram');
                 const trigramItems = ngramItems(words, 3, cmuTrigrams, 'stats-trigram');
@@ -818,12 +816,12 @@
                     .filter(x => x.eng === null)
                     .reduce((sum, x) => sum + x.gen, 0);
                 $('stats-phoneme-r').textContent += ' • Non-CMU mass = ' + generatedOnlyMass.toFixed(2) + '%';
-                $('stats-phoneme-legend').innerHTML = filteredLegend;
+                $('stats-phoneme-legend').innerHTML = legendHtml;
 
                 chartData = { letterItems, bigramItems, trigramItems, phonemeItems };
                 rerenderCharts(currentSort);
 
-                renderLengthChart(words.map(w => w.length), engLengthDist, 13, 'stats-length');
+                renderLengthChart(words.map(w => w.length), cmuLetterLength, 13, 'stats-length');
                 renderLengthChart(phonemeData.map(sounds => sounds.length), cmuPhonemeLength, 15, 'stats-phoneme-length');
             }
 
@@ -1464,7 +1462,7 @@
             </div>
 
             <div class="card">
-                <h2>Word Length Distribution — Generated vs CMU Dictionary</h2>
+                <h2>Word Length Distribution — Generated vs Filtered CMU Dictionary</h2>
                 <div id="stats-length-chart"></div>
                 <div class="legend" id="stats-length-legend"></div>
             </div>
