@@ -4,7 +4,7 @@
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { Anatomy3D } from "./render/anatomy3d.ts";
+import { Anatomy3D, samePose } from "./render/anatomy3d.ts";
 import { DEFAULT_VIEW } from "./render/anatomy.ts";
 import { VoiceModel } from "./analysis.ts";
 import { sameBody, type BodyMix } from "./body.ts";
@@ -115,6 +115,14 @@ export function mountHead(wrap: HTMLElement, engine: AudioEngine, initialBody: B
     dpr = 1;
   const maxDpr = () => Math.min(2, window.devicePixelRatio || 1);
   let refit = false;
+  /** the silent pose now on the canvas; null forces a draw */
+  let drawn: number[] | null = null;
+  const redraw = () => {
+    drawn = null;
+  };
+  // the browser took the picture away and has given the canvas back empty
+  canvas.addEventListener("contextrestored", redraw);
+  glCanvas.addEventListener("webglcontextrestored", redraw);
   const fit = () => {
     const b = wrap.getBoundingClientRect();
     dpr = maxDpr();
@@ -126,6 +134,7 @@ export function mountHead(wrap: HTMLElement, engine: AudioEngine, initialBody: B
     gl.setPixelRatio(dpr);
     gl.setSize(Math.max(1, w), Math.max(1, h), false);
     r.resize(Math.max(1, w), Math.max(1, h));
+    redraw();
   };
   const ro = new ResizeObserver(fit);
   ro.observe(wrap);
@@ -137,6 +146,7 @@ export function mountHead(wrap: HTMLElement, engine: AudioEngine, initialBody: B
     const fog = r.scene.fog;
     if (fog instanceof THREE.Fog) fog.color.set(clearHex);
     wrap.style.background = clearCss;
+    redraw();
   };
   applyTheme();
   const mq = matchMedia("(prefers-color-scheme: dark)");
@@ -146,10 +156,16 @@ export function mountHead(wrap: HTMLElement, engine: AudioEngine, initialBody: B
   const ctx2d = canvas.getContext("2d")!;
   let raf = 0;
   let last = performance.now();
+  // Nothing is drawn while the head is scrolled out of view. The canvas is watched, not `wrap`:
+  // dispose() removes it, and the observer goes with it.
+  let onScreen = true;
+  new IntersectionObserver((seen) => (onScreen = seen[seen.length - 1].isIntersecting), { rootMargin: "100px" }).observe(canvas);
   const view = { ...DEFAULT_VIEW };
   const loop = (now: number) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     const elapsed = Math.min(0.5, (now - last) / 1000);
+    // no frames for a while: the page was hidden, and the browser may have dropped the picture
+    if (now - last > 500) redraw();
     last = now;
     if (maxDpr() !== dpr) fit();
 
@@ -173,6 +189,7 @@ export function mountHead(wrap: HTMLElement, engine: AudioEngine, initialBody: B
         }
         posedTarget.copy(p.target);
         posed = m;
+        redraw();
       } else if (refit) {
         const p = r.poses(m);
         moveTo(p.home, p.target, 0.4);
@@ -180,14 +197,21 @@ export function mountHead(wrap: HTMLElement, engine: AudioEngine, initialBody: B
       refit = false;
       stepTween(dt);
       controls.update(dt);
-      const f = m.frame(a);
-      r.update(m, f, a, tele, view, dt);
-      gl.render(r.scene, camera);
-      ctx2d.setTransform(1, 0, 0, 1, 0, 0);
-      ctx2d.globalCompositeOperation = "source-over";
-      ctx2d.fillStyle = clearCss;
-      ctx2d.fillRect(0, 0, canvas.width, canvas.height);
-      ctx2d.drawImage(glCanvas, 0, 0, canvas.width, canvas.height);
+      r.tick(dt);
+      const pose = r.silentPose();
+      const same = !tele && drawn !== null && samePose(pose, drawn);
+      if (onScreen && !same) {
+        // with telemetry the airflow moves in every frame
+        drawn = tele ? null : pose;
+        const f = m.frame(a);
+        r.update(m, f, a, tele, view, dt);
+        gl.render(r.scene, camera);
+        ctx2d.setTransform(1, 0, 0, 1, 0, 0);
+        ctx2d.globalCompositeOperation = "source-over";
+        ctx2d.fillStyle = clearCss;
+        ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+        ctx2d.drawImage(glCanvas, 0, 0, canvas.width, canvas.height);
+      }
     }
     raf = requestAnimationFrame(loop);
   };

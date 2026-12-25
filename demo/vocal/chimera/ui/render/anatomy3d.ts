@@ -630,6 +630,9 @@ interface Echo {
 }
 const ECHO_AGES = [0.09, 0.06, 0.03];
 
+/** Silent poses this close give the same pixels: single-precision points round the difference away. */
+export const samePose = (a: number[], b: number[]): boolean => a.every((v, i) => Math.abs(v - b[i]) < 1e-7);
+
 export class Anatomy3D {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(24, 1, 5, 2000);
@@ -706,9 +709,24 @@ export class Anatomy3D {
     return this.rest;
   }
 
+  /** Move the clock and the eyes on. Call it for every frame, drawn or not. */
+  tick(dt: number): void {
+    this.clock += dt;
+    this.gaze.update(this.clock, dt);
+  }
+
+  /**
+   * Everything that moves update()'s picture while there is no telemetry (camera in cm, angles in
+   * radians). The view skips a frame when none of these moved, so a new thing that changes the
+   * silent picture must be added here, or the head will not redraw for it.
+   */
+  silentPose(): number[] {
+    const { position: p, quaternion: q } = this.camera, g = this.gaze, e = this.face;
+    return [p.x, p.y, p.z, q.x, q.y, q.z, q.w, g.pitch, g.yaw, e.puff, e.brow, e.lid, e.lookUp, e.nod, e.tilt];
+  }
+
   // ------------------------------------------------------------------ one frame
   update(model: VoiceModel, f: HumanFrame, a: HumanArtic, tele: TelemetryMessage | null, view: ViewFlags, dt: number): void {
-    this.clock += dt;
     const rest = this.restFor(model);
     const k = model.tract.scale;
     const face = this.face;
@@ -780,7 +798,7 @@ export class Anatomy3D {
     line(f.inner, V.blue, 1.3, { alpha: 0.9 });
     line(G.glottisWall, V.blue, 1.2, { alpha: 0.8 });
 
-    this.eyes(rest, dt);
+    this.eyes(rest);
     this.airway(model, f, tele, view, k);
     this.velum(f, k);
     this.epiglottis(f, k, artCut);
@@ -857,9 +875,8 @@ export class Anatomy3D {
   }
 
   // ------------------------------------------------------------------ eyes
-  private eyes(rest: Rest, dt: number): void {
+  private eyes(rest: Rest): void {
     const g = this.gaze, e = this.face;
-    g.update(this.clock, dt);
     const r = rest.eyeR;
     // where they look: forward, turned by the gaze (yaw towards +z, pitch up)
     const pitch = g.pitch + 1.3 * e.lookUp;
