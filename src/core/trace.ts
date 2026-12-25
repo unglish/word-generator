@@ -82,6 +82,8 @@ export interface MorphologyTrace {
   template: string;
   prefix?: string;
   suffix?: string;
+  /** The suffix after `suffix`, as in *paint-er-s*. */
+  secondSuffix?: string;
   syllableReduction: number;
   alternations?: MorphophonemicAlternationTrace[];
   realization?: MorphologyRealizationTrace;

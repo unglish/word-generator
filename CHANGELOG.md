@@ -81,6 +81,12 @@
 
 ### Changed
 
+- American English words can take a second suffix, as in *painters* and
+  *organized*. About 4% do, as in English. Words also end in `-ed`, `-ing` and
+  `-s` about as often as English words now. Root lengths are fitted again to
+  match. About a quarter of American seeds give a different word. A custom config
+  can set `morphology.secondSuffixes`, or set it to `undefined` to keep every word
+  to one suffix. See [second suffixes](./docs/second-suffixes.md).
 - English roots can start a syllable with a consonant and "y", as in *cute*,
   *few* and *music*. About 2% of English seeds give a different word.
 - English roots can end in the soft "th" of *bathe* and *smooth*. About 1% of

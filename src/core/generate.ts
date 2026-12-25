@@ -15,6 +15,7 @@ import {
   type WrittenFormConstraints,
   validateConfig,
 } from "../config/language.js";
+import { optionalSetting } from "../config/optional-setting.js";
 import { compileVowelReduction, realizePronunciation, type PronunciationRuntimeConfig } from "./pronounce.js";
 import { repairConsonantLetters } from "./consonant-letter-cap.js";
 import { clearBannedSecondaryStress } from "./stress-repair.js";
@@ -28,9 +29,11 @@ import { matchesOpening, preservesOtherSoundsAndLetters, tryOpening } from "./se
 import { chooseRootAttempt } from "./root-attempt-search.js";
 import { assertRootRimeCompatibility } from "./rime-compatibility.js";
 import {
+  chooseSecondSuffix,
   planMorphology,
   changeRepairedVowel,
   prepareMorphology,
+  prepareSecondSuffix,
   resolvePlanForRoot,
   writeMorphology,
   type PreparedMorphology,
@@ -291,6 +294,13 @@ function resolveAffixedRoot(
         changeRepairedVowel(rt, context, prepared, lexicalRoot.length);
       }
     });
+    const second = rt.morphology && activePlan.suffix && morphPlan.secondRoll !== undefined
+      ? chooseSecondSuffix(rt.morphology, activePlan.suffix, context.word.syllables.at(-1), morphPlan.secondRoll)
+      : undefined;
+    if (second) {
+      prepareSecondSuffix(rt, context, prepared, second);
+      if (traceCollector?.morphologyTrace) traceCollector.morphologyTrace.secondSuffix = second.written;
+    }
     return { root: lexicalRoot, morphology: prepared };
   });
 }
@@ -391,7 +401,10 @@ function generateOneWordFromKey(
   const morphPlan = morphConfig
     ? planMorphology(morphConfig, wordStreams.word("plan_morphology"), sampledSyllableCount)
     : undefined;
-  const affixPlan = morphPlan && morphPlan.plan.template !== "bare" ? morphPlan.plan : undefined;
+  const affixPlan: NonBareMorphologyPlan | undefined = morphPlan && morphPlan.plan.template !== "bare" ? { ...morphPlan.plan } : undefined;
+  if (affixPlan?.suffix && morphConfig && optionalSetting(morphConfig, "secondSuffixes")) {
+    affixPlan.secondRoll = wordStreams.word("plan_second_suffix")();
+  }
   const finalCodaLength = sampleRootFinalCodaLength(
     rt.rootEdgePolicy,
     targetPhonemeCountRoot,

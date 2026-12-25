@@ -99,6 +99,17 @@ export interface EnglishVariety {
   fittedSpellings: FittedSpellings;
   fittedStress: FittedStressTable;
   fittedSuffixes: FittedSuffixes;
+  /** Dictionary words with one suffix on another, which the lexicon's own counts leave out. */
+  stackedSuffixes?: StackedSuffixes;
+}
+
+export interface StackedSuffixes {
+  /** By the first suffix, then the second. */
+  pairs: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  /** By the root's syllable count. */
+  rootSyllables: Readonly<Record<string, number>>;
+  /** `fittedSuffixes.balance`, fitted with second suffixes on. */
+  balance: Readonly<Record<string, number>>;
 }
 
 const gReadsHardBefore = [..."abcdfghjklmnopqrstuvwxz"];

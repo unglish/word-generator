@@ -234,7 +234,14 @@ function replaceOpenFinal({ stressedEr }: EnglishVariety, weak: OpenFinalChoice[
 /** The prefixes and suffixes of one variety, each as common as its dictionary makes it. */
 export function englishMorphology(variety: EnglishVariety): MorphologyConfig {
   const { lexicon, longVowels, rhoticVowels, weakEr, fullAryOry, izeSpelling } = variety;
-  const frequencies: Readonly<Record<string, number>> = lexicon.affixFrequencies;
+  const frequencies: Record<string, number> = { ...lexicon.affixFrequencies };
+  const secondSuffixes: Record<string, Record<string, number>> = {};
+  for (const [first, seconds] of Object.entries(variety.stackedSuffixes?.pairs ?? {})) {
+    for (const count of Object.values(seconds)) frequencies[first] += count;
+    secondSuffixes[first] = Object.fromEntries(Object.entries(seconds).map(([second, count]) => [second, count / frequencies[first]]));
+  }
+  const byRootSyllables = Object.fromEntries(Object.entries(lexicon.templates).map(([syllables, counts]) =>
+    [syllables, { ...counts, suffixed: counts.suffixed + (variety.stackedSuffixes?.rootSyllables[syllables] ?? 0) }]));
   const unused = new Set(Object.keys(frequencies));
   function withLexiconFrequencies<T extends Pick<Affix, "type" | "written">>(affixes: T[]): (T & Pick<Affix, "frequency">)[] {
     return affixes.map((affix) => {
@@ -311,7 +318,7 @@ export function englishMorphology(variety: EnglishVariety): MorphologyConfig {
       { type: "suffix", family: "native", written: "less", phonemes: ["l", "ə", "s"], syllables: [{ onset: ["l"], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1 },
       { type: "suffix", family: "latin", written: "ous", phonemes: ["ə", "s"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["s"] }], syllableCount: 1, skipLightSyllable: weight },
       { type: "suffix", family: "latin", written: "ive", phonemes: ["ɪ", "v"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["v"] }], syllableCount: 1 },
-      { type: "suffix", family: "latin", written: "al", spelling: ["le-to-ul", ...FINAL_E, "y-to-i", ...HARD_C_BEFORE_SOFT, "double-before-al", "double-voiceless-s"], phonemes: ["ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["l"] }], syllableCount: 1, skipLightSyllable: weight },
+      { type: "suffix", family: "latin", written: "al", stressedNucleus: "æ", spelling: ["le-to-ul", ...FINAL_E, "y-to-i", ...HARD_C_BEFORE_SOFT, "double-before-al", "double-voiceless-s"], phonemes: ["ə", "l"], syllables: [{ onset: [], nucleus: ["ə"], coda: ["l"] }], syllableCount: 1, skipLightSyllable: weight },
       {
         type: "suffix",
         family: "latin",
@@ -344,7 +351,7 @@ export function englishMorphology(variety: EnglishVariety): MorphologyConfig {
   if (unused.size > 0) throw new Error(`Unknown measured lexicon affixes: ${[...unused].join(", ")}`);
 
   const templates = { bare: 0, suffixed: 0, prefixed: 0, both: 0 };
-  for (const counts of Object.values(lexicon.templates)) {
+  for (const counts of Object.values(byRootSyllables)) {
     for (const template of ["bare", "suffixed", "prefixed", "both"] as const) templates[template] += counts[template];
   }
   return {
@@ -352,7 +359,8 @@ export function englishMorphology(variety: EnglishVariety): MorphologyConfig {
     // Choose each suffix by the root's length and ending, from dictionary
     // counts (docs/fitted-suffixes.md). A lexicon's root lengths are solved
     // with this choice on, so solve them again when it changes.
-    fittedSuffixes: variety.fittedSuffixes,
+    fittedSuffixes: { ...variety.fittedSuffixes, ...(variety.stackedSuffixes && { balance: variety.stackedSuffixes.balance }) },
+    ...(variety.stackedSuffixes && { secondSuffixes }),
     boundaryPolicy: {
       enablePrefixRootFallback: false,
       enableRootSuffixFallback: false,
@@ -361,6 +369,6 @@ export function englishMorphology(variety: EnglishVariety): MorphologyConfig {
     morphophonemicPolicy: { preserveClusterLegality: true },
     prefixes,
     suffixes,
-    templateWeights: { ...templates, byRootSyllables: lexicon.templates },
+    templateWeights: { ...templates, byRootSyllables },
   };
 }

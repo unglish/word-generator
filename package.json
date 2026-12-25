@@ -91,6 +91,7 @@
     "fit:writer-tables": "node --import tsx evaluation/corpus/build-fitted-writer-data.ts",
     "fit:inflections": "node --import tsx evaluation/corpus/build-fitted-inflections.ts",
     "fit:suffixes": "node --import tsx evaluation/corpus/build-fitted-suffixes.ts",
+    "fit:stacked-suffixes": "node --import tsx evaluation/corpus/build-stacked-suffixes.ts",
     "fit:stress-table": "node --import tsx evaluation/corpus/build-fitted-stress-data.ts",
     "fit:british": "node --import tsx evaluation/corpus/build-british-data.ts",
     "smoke:package-engines": "node scripts/package-engine-smoke.mjs"

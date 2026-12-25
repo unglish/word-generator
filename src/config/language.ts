@@ -435,6 +435,8 @@ export interface Affix {
   openFinalNucleusReplacements?: readonly OpenFinalNucleusReplacement[];
   hostCondition?: readonly BoundarySyllableCondition[];
   hostGroup?: string;
+  /** The vowel this suffix has once a second suffix stresses it: *nation-al*, *nation-AL-ity*. */
+  stressedNucleus?: string;
 }
 
 export type TemplateWeights = Record<MorphologyTemplate, number>;
@@ -447,6 +449,12 @@ export interface MorphologyConfig {
   fittedInflections?: FittedInflections;
   /** Choose among all suffixes by the root's length and ending. Replaces `fittedInflections`. */
   fittedSuffixes?: FittedSuffixes;
+  /**
+   * How often each suffix takes a second one, as in *paint-er-s*: the first
+   * suffix's spelling, then the second's, then the chance from 0 to 1. A suffix
+   * that `suffixes` does not have is never added.
+   */
+  secondSuffixes?: Readonly<Record<string, Readonly<Record<string, number>>>>;
   boundaryPolicy?: {
     enablePrefixRootFallback?: boolean;
     enableRootSuffixFallback?: boolean;
@@ -1330,6 +1338,14 @@ function validateMorphology(
     if (suffixModel !== undefined) {
       if (inflections !== undefined) throw new Error("Set only one of morphology.fittedSuffixes and morphology.fittedInflections");
       validateFittedSuffixes(suffixModel);
+    }
+    for (const [first, seconds] of Object.entries(optionalSetting(morphology, "secondSuffixes") ?? {})) {
+      let total = 0;
+      for (const [second, chance] of Object.entries(seconds)) {
+        assertNonNegativeFinite(chance, `morphology.secondSuffixes.${first}.${second}`);
+        total += chance;
+      }
+      if (total > 1 + 1e-9) throw new Error(`morphology.secondSuffixes.${first} adds up to more than 1`);
     }
     validateTemplateWeights(templateWeights, "morphology.templateWeights", hasPrefix, hasSuffix);
     for (const [count, conditional] of Object.entries(templateWeights.byRootSyllables ?? {})) {

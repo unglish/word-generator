@@ -1,4 +1,4 @@
-export { planMorphology, resolvePlanForRoot } from "./plan.js";
+export { chooseSecondSuffix, planMorphology, resolvePlanForRoot } from "./plan.js";
 export type {
   MorphologyPlan,
   PlannedMorphologySelection,
@@ -10,6 +10,7 @@ export {
   changeRepairedVowel,
   matchesAffixHost,
   prepareMorphology,
+  prepareSecondSuffix,
   writeMorphology,
 } from "./attach.js";
 export type { PreparedMorphology } from "./attach.js";
