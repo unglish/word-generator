@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Unglish Word Generator Demo</title>
+    <!-- Paint only when the script that fills the cards has run: this is the element after it. -->
+    <link rel="expect" href="#content-lexicon" blocking="render">
     <style>
         :root {
             --bg: white;
@@ -309,13 +311,13 @@
         import unglish, * as generator from '../dist/index.js';
         import { realWords } from './realwords.js';
         import { countInWorkers, loadReadyFile, readyTotals } from './statsRun.js';
+        import { haikuCard, paragraphCard, sentenceCard, singleCard, sloganCard, wordListOptions } from './cards.js';
 
         const { generateWords } = generator;
 
         // Only the haiku, sentence and paragraph need this code, so the first word does not wait for it.
         const sentenceCode = import('./wordList.js');
         sentenceCode.catch(() => {}); // loadCards reports a failed download.
-        let english, write;
 
         const BUILD_INFO = '__BUILD_INFO__'; // Replaced during build
 
@@ -330,90 +332,38 @@
             const morphToggle = $('morph-toggle');
             const useMorph = () => morphToggle.checked;
 
-            let currentWord = '';
-            function genSingleWord() {
-                const w = unglish.generateWord({ morphology: useMorph() });
-                currentWord = w.written.clean;
-                $('single-written').textContent = currentWord;
-                $('single-ipa').textContent = w.pronunciation;
-            }
+            const genSingleWord = () => showCard.single(singleCard(generator, useMorph()));
+            const genSlogan = () => showCard.slogan(sloganCard(generator, useMorph()));
 
-            function speakWord() {
-                if (!currentWord || !window.speechSynthesis) return;
-                const utt = new SpeechSynthesisUtterance(currentWord);
-                utt.lang = 'en-GB';
-                utt.rate = 0.85;
-                speechSynthesis.speak(utt);
-            }
-
-            const ipa = lexicon => token => token.entry ? lexicon.get(token.entry).forms[token.form].ipa : token.text;
-            const render = (tokens, show) => tokens.map((t, i) => {
-                const before = i === 0 ? '' : t.before.includes('\n') ? '\n' : t.before;
-                return before + show(t);
-            }).join('');
-
-            function genHaiku(lexicon) {
-                const { text, tokens } = write(lexicon, english, { start: 'haiku' });
-                $('haiku-written').textContent = text;
-                $('haiku-ipa').textContent = render(tokens, ipa(lexicon));
-            }
-
-            const firstWords = [
-                "Ignore Haters \u2014", "Always", "Just", "Never", "Forever", "Never Quit \u2014",
-                "Passionately", "Fearlessly", "Endlessly", "Forget Fear \u2014",
-                "You Can", "Relentlessly",
-            ];
-            const lastWords = [
-                "It", "Your Dreams", "Success", "Your Enemies", "Fear", "Love", "Tomorrow",
-                "Yourself", "The Future", "Greatness", "Excellence", "Possibilities",
-                "Potential", "Destiny", "The World", "Your Goals", "Perfection",
-                "Innovation", "Happiness", "Victory", "Hard Things"
-            ];
-            const pick = arr => arr[Math.floor(Math.random() * arr.length)];
             const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
-            function genSlogan() {
-                const w = unglish.generateWord({ syllableCount: 1, morphology: useMorph() });
-                $('slogan-text').textContent = `${pick(firstWords)} ${w.written.clean} ${pick(lastWords)}`;
-            }
-
-            function genSentence(lexicon) {
-                $('sentence-text').textContent = write(lexicon, english).text;
-            }
-
-            function genParagraph(lexicon) {
-                const texts = [0, 1].map(() => write(lexicon, english, { start: 'paragraph' }));
-                $('paragraph-text').replaceChildren(...texts.map(({ text }) => {
-                    const p = document.createElement('p');
-                    p.textContent = text;
-                    return p;
-                }));
-                const invented = texts.flatMap(t => t.tokens).filter(t => t.kind === 'invented');
-                const different = new Set(invented.map(t => t.entry)).size;
-                $('paragraph-stats').textContent = `${invented.length} invented words \u00b7 ${different} different ones`;
-            }
-
-            async function loadCards() {
-                let createWordList;
+            async function loadCards(keepCards) {
+                let sentences;
                 try {
-                    ({ createWordList, english, write } = await sentenceCode);
+                    sentences = await sentenceCode;
                 } catch {
                     // Chrome keeps a failed import for the life of the page, so only a reload can fetch it again.
-                    for (const id of ['haiku-written', 'sentence-text', 'paragraph-text']) {
-                        $(id).textContent = 'This did not load. Check your connection, then reload the page.';
+                    const message = 'This did not load. Check your connection, then reload the page.';
+                    const notLoaded = {
+                        haiku: { written: message, ipa: '' },
+                        sentence: message,
+                        paragraph: { texts: [message], stats: '' },
+                    };
+                    for (const [name, content] of Object.entries(notLoaded)) {
+                        const explain = () => showCard[name](content);
+                        onPress(`refresh-${name}`, explain);
+                        if (!cardsReady) explain();
                     }
                     return;
                 }
                 // One list of words for the whole page, so the cards share a vocabulary.
-                const wordList = createWordList(() => ({
-                    seed: Math.floor(Math.random() * 2 ** 32),
-                    generator,
-                    suffixes: useMorph() ? 'some' : 'few',
-                }));
+                const wordList = sentences.createWordList(() => wordListOptions(generator, useMorph()));
                 morphToggle.addEventListener('change', wordList.renew);
-                for (const [name, card] of [['haiku', genHaiku], ['sentence', genSentence], ['paragraph', genParagraph]]) {
-                    $(`refresh-${name}`).addEventListener('click', () => wordList.use(card));
-                    wordList.use(card);
+                wordList.renew();
+                for (const [name, makeCard] of [['haiku', haikuCard], ['sentence', sentenceCard], ['paragraph', paragraphCard]]) {
+                    const card = lexicon => showCard[name](makeCard(sentences, lexicon));
+                    onPress(`refresh-${name}`, () => wordList.use(card));
+                    if (!keepCards) wordList.use(card);
                 }
             }
 
@@ -430,9 +380,8 @@
                 });
             });
 
-            $('refresh-single').addEventListener('click', genSingleWord);
-            $('speak-single').addEventListener('click', speakWord);
-            $('refresh-slogan').addEventListener('click', genSlogan);
+            onPress('refresh-single', genSingleWord);
+            onPress('refresh-slogan', genSlogan);
 
             // ===== LEXICON TAB =====
 
@@ -1338,10 +1287,15 @@
             }
 
             requestAnimationFrame(() => {
-                genSingleWord();
-                genSlogan();
+                // The ready-made words use affixes, so they go if the switch is off by now. Chrome
+                // restores a switch only after it has parsed the page.
+                const keepCards = cardsReady && useMorph();
+                if (!keepCards) {
+                    genSingleWord();
+                    genSlogan();
+                }
                 // Let the page paint before the word list is coined.
-                setTimeout(loadCards);
+                setTimeout(loadCards, 0, keepCards);
             });
         }
     </script>
@@ -1400,6 +1354,60 @@
                 <div class="stat-line" id="paragraph-stats"></div>
             </div>
         </div>
+
+        <!-- Cards made by the build (scripts/inject-ready-cards.js). Without them, the page's code makes the first ones. -->
+        <script type="application/json" id="ready-cards"></script>
+        <script>
+            // Runs before the first paint, long before the page's own code has arrived.
+            const fill = (id, text) => { document.getElementById(id).textContent = text; };
+            const showCard = {
+                single({ written, ipa }) {
+                    fill('single-written', written);
+                    fill('single-ipa', ipa);
+                },
+                haiku({ written, ipa }) {
+                    fill('haiku-written', written);
+                    fill('haiku-ipa', ipa);
+                },
+                slogan(text) { fill('slogan-text', text); },
+                sentence(text) { fill('sentence-text', text); },
+                paragraph({ texts, stats }) {
+                    document.getElementById('paragraph-text').replaceChildren(...texts.map(text => {
+                        const p = document.createElement('p');
+                        p.textContent = text;
+                        return p;
+                    }));
+                    fill('paragraph-stats', stats);
+                },
+            };
+
+            // The ready-made words use affixes. A browser may remember that the visitor switched those off.
+            const readyCards = document.getElementById('ready-cards').textContent;
+            const cardsReady = readyCards !== '' && document.getElementById('morph-toggle').checked;
+            if (cardsReady) {
+                const anyOf = list => list[Math.floor(Math.random() * list.length)];
+                const { singles, slogans, sets } = JSON.parse(readyCards);
+                const first = { single: anyOf(singles), slogan: anyOf(slogans), ...anyOf(sets) };
+                for (const name in first) showCard[name](first[name]);
+            }
+
+            document.getElementById('speak-single').addEventListener('click', () => {
+                const word = document.getElementById('single-written').textContent;
+                if (!word || !window.speechSynthesis) return;
+                const utt = new SpeechSynthesisUtterance(word);
+                utt.lang = 'en-GB';
+                utt.rate = 0.85;
+                speechSynthesis.speak(utt);
+            });
+
+            // A press that comes before the page's code is done once, when the code asks for that button.
+            const pressed = new Set();
+            document.getElementById('content-text').addEventListener('click', event => pressed.add(event.target.id));
+            function onPress(id, act) {
+                document.getElementById(id).addEventListener('click', act);
+                if (pressed.has(id)) act();
+            }
+        </script>
 
         <div id="content-lexicon" class="tab-content">
             <!-- Word Wall -->
