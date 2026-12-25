@@ -22,6 +22,9 @@ Local patches (do not drop when re-vendoring):
   instead of 0.8.
 - audio/AudioEngine.ts: speech only. No creature, beatbox, sung-note, articulator or
   close-mic controls, no planned/ready listeners, one analyser instead of three.
+- worklet/processor.ts: the engine sleeps between words (`asleep`): one second after the
+  last sound, once the plan is over, process() outputs zeros without rendering and
+  telemetry stops; any message wakes it. Only messages this page sends allow it (RESTFUL).
 - ui/colors.ts: Unglish grayscale light/dark palette (not Chimera phosphor); syncTheme().
   No SLOTS, TEXT or C.
 - ui/render/beams3d.ts: NormalBlending (MaxEquation only works on black clear).
