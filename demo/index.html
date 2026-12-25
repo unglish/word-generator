@@ -310,7 +310,7 @@
     <script type="module">
         import unglish, * as generator from '../dist/index.js';
         import { realWords } from './realwords.js';
-        import { countInWorkers, loadReadyFile, readyTotals } from './statsRun.js';
+        import { countInWorkers, loadReadyFile, readyTotals, workersFor } from './statsRun.js';
         import { haikuCard, paragraphCard, sentenceCard, singleCard, sloganCard, wordListOptions } from './cards.js';
 
         const { generateWords } = generator;
@@ -664,7 +664,7 @@
                 $('stats-status').textContent = 'Generating ' + count.toLocaleString() + ' words...';
                 stopStats = countInWorkers({
                     settings,
-                    workerCount: 1,
+                    workerCount: workersFor(navigator),
                     onProgress: done => {
                         $('stats-status').textContent = 'Generating ' + count.toLocaleString() + ' words... ' + done.toLocaleString() + '/' + count.toLocaleString();
                     },
