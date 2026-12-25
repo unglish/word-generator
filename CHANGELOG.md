@@ -32,6 +32,11 @@
   for "z", are now config settings: `writtenFormConstraints.initialSpellings`
   and `writtenFormConstraints.wordStartOnly`. A config that sets its own
   `writtenFormConstraints` must copy them to keep them.
+- `sonorityConstraints.exempt` names the sounds that may break the sonority
+  order where two syllables join, as "s" does in *monster*. The setting had no
+  effect before, and the package always allowed /s/. English lists `["s"]`. A
+  config that sets its own `sonorityConstraints` must list it too, to keep the
+  same words. `validateJunction` reads the setting from the config you pass it.
 - Omitting `rootEngine` selects `joint-rime-onset`. Omitting `writer` selects
   `fitted-pair-trigram`. These are the only built-in choices. The package
   no longer includes `legacy-weighted`, `sound-first` or its tables, `legacy`,

@@ -312,7 +312,7 @@ export const englishMedialCodaDrops: LanguageConfig["medialCodaDrops"] = [{
 }];
 
 export const englishSonorityConstraints: SonorityConstraints = {
-  exempt: ["s", "z"],
+  exempt: ["s"],
 };
 
 // Hard bans for word-final /bs bz gs gz/.
