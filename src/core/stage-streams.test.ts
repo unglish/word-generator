@@ -7,7 +7,7 @@ import type { Word } from "../types.js";
 import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
 import { stageCount, withoutStage, withStageDraws } from "../test-support/stage-stream-probe.js";
 import {
-  ATTEMPT_STAGES, BETWEEN_STAGES, createWordStreams, deriveStreamSeed, inStage, STAGE_STREAM_SCHEME, WORD_STAGES,
+  ATTEMPT_STAGES, BETWEEN_STAGES, createWordStreamsFromKey, deriveStreamSeed, drawStreamKey, inStage, STAGE_STREAM_SCHEME, WORD_STAGES,
   type Stage,
 } from "./stage-streams.js";
 
@@ -64,6 +64,8 @@ function replayKey(key: string): () => number {
   return () => draws.shift()!;
 }
 
+const seededStreams = () => createWordStreamsFromKey(drawStreamKey(createSeededRng(556)));
+
 describe("per-stage random streams (#556)", () => {
   it("derives the documented seeds for a fixed key", () => {
     // A changed value here means every word changes: it needs a new
@@ -76,7 +78,7 @@ describe("per-stage random streams (#556)", () => {
     // The caller's two draws become the key, hi then lo, and attempt n reads
     // index n + 1 of a Mulberry32 stream seeded as above.
     const caller = [0x01234567 / 2 ** 32, 0x89abcdef / 2 ** 32];
-    const streams = createWordStreams(() => caller.shift()!);
+    const streams = createWordStreamsFromKey(drawStreamKey(() => caller.shift()!));
     expect(streams.key).toEqual(key);
     expect(streams.word("set_constraints")()).toBe(0.8011963446624577);
     expect(streams.attempt(0)("spell")()).toBe(0.28082819120027125);
@@ -121,17 +123,17 @@ describe("per-stage random streams (#556)", () => {
   });
 
   it("refuses to nest stages and leaves the context between stages", () => {
-    const streams = createWordStreams(createSeededRng(556));
+    const streams = seededStreams();
     const context = { rand: BETWEEN_STAGES, streams: streams.attempt(0) };
     expect(() => inStage(context, "spell", () => inStage(context, "render_pronunciation", () => 0))).toThrow(/do not nest/);
     expect(context.rand).toBe(BETWEEN_STAGES);
-    expect(inStage(context, "spell", () => context.rand())).toBe(createWordStreams(createSeededRng(556)).attempt(0)("spell")());
+    expect(inStage(context, "spell", () => context.rand())).toBe(seededStreams().attempt(0)("spell")());
     expect(context.rand).toBe(BETWEEN_STAGES);
   });
 
   it("records the scheme and the word's key", () => {
     const word = generateWord({ seed: 556, trace: true });
-    const key = createWordStreams(createSeededRng(556)).key;
+    const key = drawStreamKey(createSeededRng(556));
     expect(word.trace?.random).toEqual({
       scheme: STAGE_STREAM_SCHEME,
       key: key.hi.toString(16).padStart(8, "0") + key.lo.toString(16).padStart(8, "0"),
@@ -139,8 +141,8 @@ describe("per-stage random streams (#556)", () => {
   });
 
   it("derives independent streams by stage and attempt", () => {
-    const streams = createWordStreams(createSeededRng(556));
-    const again = createWordStreams(createSeededRng(556));
+    const streams = seededStreams();
+    const again = seededStreams();
     const first = (rand: () => number) => Array.from({ length: 4 }, rand);
     const spell = first(streams.attempt(0)("spell"));
     // Draws from one stage leave another stage's stream where it was.
@@ -151,7 +153,7 @@ describe("per-stage random streams (#556)", () => {
     expect(first(streams.word("set_constraints"))).not.toEqual(spell);
     expect(first(streams.word("plan_morphology"))).not.toEqual(first(again.word("set_constraints")));
     // A stage that runs twice resumes its stream, even through a second attempt(n).
-    const fresh = createWordStreams(createSeededRng(556));
+    const fresh = seededStreams();
     expect([again.attempt(2)("spell")(), again.attempt(2)("spell")()]).toEqual(first(fresh.attempt(2)("spell")).slice(0, 2));
     expect([again.word("plan_morphology")(), again.word("plan_morphology")()])
       .toEqual(first(fresh.word("plan_morphology")).slice(0, 2));

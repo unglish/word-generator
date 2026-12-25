@@ -52,23 +52,19 @@ export interface BaseSpellingTrace {
   unresolvedCells: number;
 }
 
-/** Live units/cells exist independently of tracing; only discarded edit history is optional. */
+/** Units and cells are the same with or without tracing. Untraced, they are built only when read. */
 export class BaseSpelling {
   private cells: SpellingCell[] = [];
   private units: SpellingUnit[] = [];
   private nextCellId = 0;
-  private nextEditId = 0;
-  private readonly edits?: SpellingEdit[];
   private materialized: boolean;
   private pendingChoiceIds: number[] = [];
   private pendingSelected: string[] = [];
   private pendingAfterDoubling: string[] = [];
   private surfaceText = "";
-  private cellLength = 0;
 
-  constructor(private readonly phones: SpellingPhone[], retainHistory: boolean) {
-    if (retainHistory) this.edits = [];
-    this.materialized = retainHistory;
+  constructor(private readonly phones: SpellingPhone[], traced: boolean) {
+    this.materialized = traced;
   }
 
   private pushChoice(choiceId: number, selected: string, afterDoubling: string): void {
@@ -112,41 +108,9 @@ export class BaseSpelling {
       this.pendingSelected.push(selected);
       this.pendingAfterDoubling.push(afterDoubling);
       this.surfaceText += afterDoubling;
-      this.cellLength += afterDoubling.length;
       return;
     }
     this.pushChoice(choiceId, selected, afterDoubling);
-  }
-
-  get length(): number {
-    return this.materialized ? this.cells.length : this.cellLength;
-  }
-
-  edit(phase: SpellingPhase, start: number, deleteCount: number, insert: string, rule: string): void {
-    this.ensureMaterialized();
-    if (
-      !Number.isInteger(start) || !Number.isInteger(deleteCount)
-      || start < 0 || deleteCount < 0 || start + deleteCount > this.cells.length
-    ) {
-      throw new Error(`Invalid base-spelling edit range: ${rule}`);
-    }
-    const input = this.cells.slice(start, start + deleteCount);
-    const before = input.map((cell) => cell.text).join("");
-    if (before === insert) return;
-    const id = this.nextEditId++;
-    const sourceUnitIds = [
-      ...new Set(input.flatMap((cell) =>
-        cell.origin.kind === "selection" ? [cell.origin.unitId] : cell.origin.sourceUnitIds)),
-    ];
-    const output = insert.split("").map(
-      (text): SpellingCell => ({
-        id: this.nextCellId++,
-        text,
-        origin: { kind: "rewrite", editId: id, sourceUnitIds, ownership: "unresolved" },
-      }),
-    );
-    this.cells.splice(start, deleteCount, ...output);
-    this.edits?.push({ id, phase, rule, start, input, output, before, after: insert });
   }
 
   surface(): string {
@@ -154,10 +118,6 @@ export class BaseSpelling {
     let out = "";
     for (let i = 0; i < this.cells.length; i++) out += this.cells[i].text;
     return out;
-  }
-
-  assertSurface(surface: string): void {
-    if (this.surface() !== surface) throw new Error("Unrecorded base-spelling edit.");
   }
 
   current(): { cells: readonly SpellingCell[]; units: readonly SpellingUnit[]; phones: readonly SpellingPhone[] } {
@@ -174,8 +134,8 @@ export class BaseSpelling {
       phones: this.phones,
       units: this.units.slice(),
       cells: this.cells.slice(),
-      edits: this.edits?.slice() ?? [],
-      unresolvedCells: this.cells.filter((cell) => cell.origin.kind === "rewrite").length,
+      edits: [],
+      unresolvedCells: 0,
     };
   }
 }

@@ -36,33 +36,26 @@ export function createClusterResolver(pool: readonly Phoneme[]) {
 export interface WeightedDistribution<T> {
   readonly rows: readonly T[];
   readonly cumulative: Float64Array;
-  readonly ordered: boolean;
 }
 
+/** Cumulate weights, which must not be negative: the draw is a binary search. */
 export function prepareDistribution<T>(
   rows: readonly T[],
   weightOf: (row: T) => number,
 ): WeightedDistribution<T> {
   const cumulative = new Float64Array(rows.length);
   let total = 0;
-  let ordered = true;
   for (let i = 0; i < rows.length; i++) {
-    const weight = weightOf(rows[i]);
-    total += weight;
+    total += weightOf(rows[i]);
     cumulative[i] = total;
-    if (!(weight >= 0)) ordered = false;
   }
-  return { rows, cumulative, ordered };
+  return { rows, cumulative };
 }
 
 export function sampleDistribution<T>(distribution: WeightedDistribution<T>, rand: RNG): T {
-  const { rows, cumulative, ordered } = distribution;
+  const { rows, cumulative } = distribution;
   const last = rows.length - 1;
   const roll = rand() * cumulative[last];
-  if (!ordered) {
-    const index = cumulative.findIndex(weight => roll < weight);
-    return rows[index === -1 ? last : index];
-  }
   let first = 0;
   let end = last;
   while (first < end) {

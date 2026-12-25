@@ -94,12 +94,11 @@ function fold(h: number, input: number): number {
   return fmix32(((h ^ input) + 0x9e3779b9) | 0);
 }
 
-const WORD_STAGE_INDEX = new Map<string, number>(WORD_STAGES.map((stage, index) => [stage, index]));
-const ATTEMPT_STAGE_INDEX = new Map<string, number>(ATTEMPT_STAGES.map((stage, index) => [stage, index]));
-const STAGE_SEED_PREFIX = new Map<string, number>(
+const WORD_STAGE_INDEX = new Map<WordStage, number>(WORD_STAGES.map((stage, index) => [stage, index]));
+const ATTEMPT_STAGE_INDEX = new Map<AttemptStage, number>(ATTEMPT_STAGES.map((stage, index) => [stage, index]));
+const STAGE_SEED_PREFIX = new Map<Stage, number>(
   [...WORD_STAGES, ...ATTEMPT_STAGES].map((stage) => [stage, fold(0x811c9dc5, hashStage(stage))]),
 );
-const INLINE_ATTEMPT_SLOTS = 20;
 
 /**
  * Seed of `stage`'s stream at `index` under `key`. Each 32-bit input is folded
@@ -111,8 +110,7 @@ const INLINE_ATTEMPT_SLOTS = 20;
  * repeat in the others.
  */
 export function deriveStreamSeed(key: StreamKey, stage: Stage, index: number): number {
-  const prefix = STAGE_SEED_PREFIX.get(stage) ?? fold(0x811c9dc5, hashStage(stage));
-  return fold(fold(fold(prefix, index), key.hi), key.lo);
+  return fold(fold(fold(STAGE_SEED_PREFIX.get(stage)!, index), key.hi), key.lo);
 }
 
 /** An RNG for code that must not draw; a draw throws with `message`. */
@@ -202,27 +200,9 @@ function createStream(key: StreamKey, stream: StreamId): RNG {
   return () => hook(stream, rng());
 }
 
-function createIndexedAttemptStreams(key: StreamKey, attempt: number): AttemptStreams {
+function createAttemptStreams(key: StreamKey, attempt: number): AttemptStreams {
   const slots = new Array<RNG | undefined>(ATTEMPT_STAGES.length);
-  let overflow: Map<string, RNG> | undefined;
-  return (stage: AttemptStage): RNG => {
-    const idx = ATTEMPT_STAGE_INDEX.get(stage);
-    if (idx !== undefined) {
-      let rng = slots[idx];
-      if (rng === undefined) {
-        rng = createStream(key, { stage, attempt });
-        slots[idx] = rng;
-      }
-      return rng;
-    }
-    if (!overflow) overflow = new Map();
-    let rng = overflow.get(stage);
-    if (rng === undefined) {
-      rng = createStream(key, { stage, attempt });
-      overflow.set(stage, rng);
-    }
-    return rng;
-  };
+  return (stage) => slots[ATTEMPT_STAGE_INDEX.get(stage)!] ??= createStream(key, { stage, attempt });
 }
 
 /**
@@ -230,58 +210,14 @@ function createIndexedAttemptStreams(key: StreamKey, attempt: number): AttemptSt
  */
 export function createWordStreamsFromKey(key: StreamKey): WordStreams {
   const wordSlots = new Array<RNG | undefined>(WORD_STAGES.length);
-  const attemptSlots = new Array<AttemptStreams | undefined>(INLINE_ATTEMPT_SLOTS);
-  let wordOverflow: Map<string, RNG> | undefined;
-  let attemptOverflow: Map<number, AttemptStreams> | undefined;
-  const freshAttempt = (attempt: number): AttemptStreams => createIndexedAttemptStreams(key, attempt);
+  const attempts: (AttemptStreams | undefined)[] = [];
   return {
     key,
-    word: (stage: WordStage): RNG => {
-      const idx = WORD_STAGE_INDEX.get(stage);
-      if (idx !== undefined) {
-        let rng = wordSlots[idx];
-        if (rng === undefined) {
-          rng = createStream(key, { stage });
-          wordSlots[idx] = rng;
-        }
-        return rng;
-      }
-      if (!wordOverflow) wordOverflow = new Map();
-      let rng = wordOverflow.get(stage);
-      if (rng === undefined) {
-        rng = createStream(key, { stage });
-        wordOverflow.set(stage, rng);
-      }
-      return rng;
-    },
-    freshWord: (stage: WordStage) => createStream(key, { stage }),
-    attempt: (attempt: number): AttemptStreams => {
-      if (attempt >= 0 && attempt < INLINE_ATTEMPT_SLOTS) {
-        let streams = attemptSlots[attempt];
-        if (streams === undefined) {
-          streams = createIndexedAttemptStreams(key, attempt);
-          attemptSlots[attempt] = streams;
-        }
-        return streams;
-      }
-      if (!attemptOverflow) attemptOverflow = new Map();
-      let streams = attemptOverflow.get(attempt);
-      if (streams === undefined) {
-        streams = createIndexedAttemptStreams(key, attempt);
-        attemptOverflow.set(attempt, streams);
-      }
-      return streams;
-    },
-    freshAttempt,
+    word: (stage) => wordSlots[WORD_STAGE_INDEX.get(stage)!] ??= createStream(key, { stage }),
+    freshWord: (stage) => createStream(key, { stage }),
+    attempt: (attempt) => attempts[attempt] ??= createAttemptStreams(key, attempt),
+    freshAttempt: (attempt) => createAttemptStreams(key, attempt),
   };
-}
-
-/**
- * Draw one word's stream key from `rand` (two draws) and return its stage
- * streams.
- */
-export function createWordStreams(rand: RNG): WordStreams {
-  return createWordStreamsFromKey(drawStreamKey(rand));
 }
 
 /** The key as 16 hex digits, as recorded in the trace. */

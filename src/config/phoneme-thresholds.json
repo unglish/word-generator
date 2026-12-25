@@ -22,24 +22,5 @@
     "maxFinishedSyllableTV": 0.87,
     "maxFinishedMeanSyllableGap": 0.0145
   },
-  "legacyWeighted": {
-    "roots": {
-      "maxTotalVariationPct": 7.39,
-      "maxOverRepresentation": 2.283,
-      "minRepresentation": 0.661,
-      "maxAbsoluteGapPct": 2.326,
-      "maxRootFinalCodaTV": 0.58,
-      "maxUnstressedWeakVowelGapPct": 4,
-      "maxUnstressedFullVowelGapPct": 6
-    },
-    "fullCmu": {
-      "maxTotalVariationPct": 6.76,
-      "maxOverRepresentation": 1.706,
-      "minRepresentation": 0.733,
-      "maxAbsoluteGapPct": 1.835,
-      "maxFinishedSyllableTV": 0.69,
-      "maxFinishedMeanSyllableGap": 0.0092
-    }
-  },
-  "_comment": "Each engine has its own calibration against the audited bare-root and whole-word CMU references. Finished sounds and syllable counts are measured against ordinary words, except in legacyWeighted, which used full CMU. The fitted limits use 30 disjoint caller streams of 200,000 words per stage and the outward three-SD margin described in TUNING.md. Both engines require complete inventory coverage."
+  "_comment": "Root limits compare with the audited bare-root CMU reference, and finished limits with ordinary words. The limits use 30 disjoint caller streams of 200,000 words per stage and the outward three-SD margin described in TUNING.md. Complete inventory coverage is required."
 }
