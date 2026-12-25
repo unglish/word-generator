@@ -1062,6 +1062,21 @@
                 else targetSet.add(gsIndex);
             }
 
+            /**
+             * Each letter of the word with the index of the grapheme selection that wrote it.
+             * Affix letters have none. Joining a suffix can drop, change or double the root's
+             * last letters, so a letter past the end belongs to the last selection.
+             */
+            function debugChars(word, trace) {
+                const owners = trace.graphemeSelections.flatMap(g => Array.from(g.emitted, () => g.index));
+                const parts = trace.morphology?.realization?.emittedParts
+                    ?? [{ role: 'root', text: word.written.clean }];
+                return parts.flatMap(({ role, text }) => Array.from(text, (char, i) => ({
+                    char,
+                    gs: role === 'root' ? owners[Math.min(i, owners.length - 1)] : null,
+                })));
+            }
+
             function renderDebug() {
                 const wordEl = $('debug-word');
                 const ipaEl = $('debug-ipa');
@@ -1073,7 +1088,7 @@
                 const stagesTraceEl = $('debug-trace-stages');
                 const selectionEl = $('debug-selection');
 
-                if (!debugWord || !debugTrace || !debugTrace.orthography) {
+                if (!debugTrace) {
                     wordEl.textContent = 'Generate a traced word to inspect it.';
                     ipaEl.textContent = '';
                     graphemeLayerEl.innerHTML = '';
@@ -1086,48 +1101,49 @@
                     return;
                 }
 
-                const orth = debugTrace.orthography;
-                const phonemeUnits = orth.phonemeUnits || orth.graphemeUnits;
+                const selections = debugTrace.graphemeSelections;
                 const selectedGs = new Set(selectedGsIndices());
                 const hoveredGs = debugHoverGs !== null && debugHoverGs !== undefined && debugHoverGs >= 0
                     ? debugHoverGs
                     : null;
 
                 wordEl.innerHTML = '';
-                for (const ch of orth.chars) {
+                for (const { char, gs } of debugChars(debugWord, debugTrace)) {
                     const span = document.createElement('span');
-                    const isActive = hoveredGs !== null && ch.graphemeSelectionIndex === hoveredGs;
-                    const isSelected = selectedGs.has(ch.graphemeSelectionIndex);
+                    const isActive = hoveredGs !== null && gs === hoveredGs;
+                    const isSelected = selectedGs.has(gs);
                     span.className = 'debug-char' + (isActive ? ' active' : '') + (isSelected ? ' selected' : '');
-                    span.textContent = ch.char;
-                    span.dataset.gs = String(ch.graphemeSelectionIndex);
-                    span.dataset.selType = 'grapheme';
+                    span.textContent = char;
+                    if (gs !== null) {
+                        span.dataset.gs = String(gs);
+                        span.dataset.selType = 'grapheme';
+                    }
                     wordEl.appendChild(span);
                 }
                 ipaEl.textContent = debugWord.pronunciation || '';
 
-                const renderUnitLayer = (container, units, type) => {
+                const renderUnitLayer = (container, type) => {
                     container.innerHTML = '';
-                    units.forEach(unit => {
+                    selections.forEach(unit => {
                         const token = document.createElement('span');
-                        const isSelected = (type === 'phoneme' ? debugSelectedPhoneme : debugSelectedGrapheme).has(unit.graphemeSelectionIndex);
-                        const isActive = hoveredGs !== null && unit.graphemeSelectionIndex === hoveredGs;
+                        const isSelected = (type === 'phoneme' ? debugSelectedPhoneme : debugSelectedGrapheme).has(unit.index);
+                        const isActive = hoveredGs !== null && unit.index === hoveredGs;
                         token.className = 'debug-token' + (isActive ? ' active' : '') + (isSelected ? ' selected' : '');
-                        token.dataset.gs = String(unit.graphemeSelectionIndex);
+                        token.dataset.gs = String(unit.index);
                         token.dataset.selType = type;
                         const unitText = type === 'phoneme'
                             ? ('/' + unit.phoneme + '/')
                             : (unit.emitted && unit.emitted.length > 0 ? unit.emitted : '[empty]');
                         token.textContent = unitText;
-                        token.title = '#' + unit.graphemeSelectionIndex + ' ' + unit.position + ' syl:' + unit.syllableIndex;
+                        token.title = '#' + unit.index + ' ' + unit.position + ' syl:' + unit.syllableIndex;
                         container.appendChild(token);
                     });
                 };
 
-                renderUnitLayer(graphemeLayerEl, orth.graphemeUnits, 'grapheme');
-                renderUnitLayer(phonemeLayerEl, phonemeUnits, 'phoneme');
+                renderUnitLayer(graphemeLayerEl, 'grapheme');
+                renderUnitLayer(phonemeLayerEl, 'phoneme');
 
-                gsTraceEl.innerHTML = debugTrace.graphemeSelections.map(g => {
+                gsTraceEl.innerHTML = selections.map(g => {
                     const isSelected = selectedGs.has(g.index);
                     const isActive = hoveredGs !== null && g.index === hoveredGs;
                     const rowClass = 'debug-trace-row' + (isActive ? ' active' : '') + (isSelected ? ' selected' : '');
@@ -1158,11 +1174,11 @@
 
                 const selectedLines = [];
                 for (const gs of Array.from(debugSelectedGrapheme).sort((a, b) => a - b)) {
-                    const unit = orth.graphemeUnits.find(u => u.graphemeSelectionIndex === gs);
+                    const unit = selections[gs];
                     if (unit) selectedLines.push('grapheme #' + gs + ': "' + (unit.emitted || '[empty]') + '" /' + unit.phoneme + '/');
                 }
                 for (const gs of Array.from(debugSelectedPhoneme).sort((a, b) => a - b)) {
-                    const unit = phonemeUnits.find(u => u.graphemeSelectionIndex === gs);
+                    const unit = selections[gs];
                     if (unit) selectedLines.push('phoneme #' + gs + ': /' + unit.phoneme + '/');
                 }
                 selectionEl.textContent = selectedLines.length > 0
@@ -1191,13 +1207,10 @@
             }
 
             function buildDebugPayload() {
-                if (!debugWord || !debugTrace || !debugTrace.orthography || !debugOptions) return null;
+                if (!debugTrace) return null;
                 const selectedGraphemes = selectedGraphemeIndices();
                 const selectedPhonemes = selectedPhonemeIndices();
                 const selectedGs = selectedGsIndices();
-                const phonemeUnits = debugTrace.orthography.phonemeUnits || debugTrace.orthography.graphemeUnits;
-                const selectedGraphemeUnits = debugTrace.orthography.graphemeUnits.filter(u => selectedGraphemes.includes(u.graphemeSelectionIndex));
-                const selectedPhonemeUnits = phonemeUnits.filter(u => selectedPhonemes.includes(u.graphemeSelectionIndex));
                 const selectedGraphemeSelections = selectedGraphemes
                     .map(i => debugTrace.graphemeSelections[i])
                     .filter(Boolean);
@@ -1212,7 +1225,7 @@
                     .filter(s => selectedGs.some(gs => isStructuralLinked(gs, s)));
 
                 return {
-                    schema: 'unglish-debug-report/v2',
+                    schema: 'unglish-debug-report/v3',
                     build: BUILD_INFO,
                     generatedAt: new Date().toISOString(),
                     repro: { ...debugOptions },
@@ -1224,8 +1237,6 @@
                     selection: {
                         graphemeSelectionIndices: selectedGraphemes,
                         phonemeSelectionIndices: selectedPhonemes,
-                        graphemeUnits: selectedGraphemeUnits,
-                        phonemeUnits: selectedPhonemeUnits,
                         graphemeSelections: selectedGraphemeSelections,
                         phonemeSelections: selectedPhonemeSelections,
                         repairs: selectedRepairs,
