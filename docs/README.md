@@ -54,6 +54,8 @@ This directory contains design notes, diagnostics workflows, and tuning docs.
   the experimental English table.
 - [Fitted suffixes](fitted-suffixes.md) explains how English chooses a suffix by
   the root it attaches to.
+- [Second suffixes](second-suffixes.md) explains how words like *painters* get two
+  suffixes.
 - [Fitted inflections](fitted-inflections.md) shows how to choose among a few
   suffixes with a custom table and read its trace.
 - [Inflection reference](inflection-reference.md) explains how to measure suffix

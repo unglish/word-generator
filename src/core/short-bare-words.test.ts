@@ -28,7 +28,7 @@ describe("short English words", () => {
 
   it.each([
     [26778, "ferry", "ˈfɛ.ri:"],
-    [69547, "any", "ˈɛ.ni:"],
+    [86088, "any", "ˈɛ.ni:"],
     [91270, "over", "ˈəʊ.vɚ"],
     [3005964, "into", "ˌɪnˈtʰu"],
   ] as const)("spells seed %i as %s with its dictionary reading", (seed, clean, pronunciation) => {

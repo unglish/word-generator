@@ -20,8 +20,9 @@ exchange -ed or -ing with -s. A config can use one of the two.
    rime by length, then last syllable by length. Each row borrows
    `priorPerSuffix` forms from the one before for every different suffix it
    holds, so an ending that takes few suffixes relies on its own counts.
-3. Multiply each suffix's `frequency` by that factor, among the suffixes the
-   root can host.
+3. Multiply each suffix's `frequency` by that factor and by its `balance`, among
+   the suffixes the root can host. Generated roots are not quite the dictionary's,
+   so without `balance` -s came out too common and -ed and -ing too rare.
    `never` lists suffixes an ending rules out.
 4. Keep the drawn suffix unless the root takes it less often than it was drawn.
    Move only that excess to the suffixes that fall short.
@@ -52,6 +53,9 @@ suffix count must match the
 The command prints held-out scores in bits per suffixed form, over five folds
 that keep each pronunciation together. Lower is better: 2.54 with no context and
 2.21 with the table.
+
+`balance` is built along with [second suffixes](second-suffixes.md), which
+follow the suffix chosen here.
 
 ## Root lengths depend on it
 

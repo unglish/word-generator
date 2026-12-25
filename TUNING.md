@@ -607,6 +607,21 @@ Every other extremum is inside its limit too. The `k = 3` values would be tighte
 
 Words of four or more syllables already had too many /ə/ and /ʒ/ sounds, and now there are more of those words. So /ə/ goes from 0.26 points under English to 0.51 over, and /ʒ/ from 2.5 to 3.1 times English (0.24% of sounds against 0.08%). In four-syllable words, /ə/ and /ʌ/ together go from 1.29 to 1.31 a word (English 1.20), and /ʒ/ from 34 to 38 per 1,000 words (English 7).
 
+### Second suffixes (#754, 2026-12-25)
+
+No limit changes. American words can take a [second suffix](docs/second-suffixes.md), each first suffix is balanced against the dictionary, and root lengths are solved again. Thirty 200,000-word streams per stage (`npm run calibrate:phonemes -- --stage finished --count 30` and `--stage roots --count 30`). The roots column for main is from the entry above:
+
+| Stage | Metric | Main mean (max) | New mean (max) | SD | Limit |
+|---|---|---:|---:|---:|---:|
+| finished | Finished syllable TV (pp) | 0.32 (0.60) | 0.27 (0.46) | 0.07714 | 0.87 |
+| finished | Finished mean syllable gap | 0.003 (0.007) | 0.003 (0.007) | 0.00183 | 0.0145 |
+| finished | Total variation (pp) | 2.48 (2.59) | 2.02 (2.13) | 0.04496 | 2.8 |
+| finished | Worst absolute gap (pp), /ə/ | 0.510 (0.549) | 0.312 (0.356) | 0.02156 | 0.639 |
+| roots | Total variation (pp) | 2.56 (2.63) | 2.55 (2.66) | 0.04967 | 3.41 |
+| roots | Worst over-representation (/ŋ/) | 1.350 (1.371) | 1.344 (1.367) | 0.01268 | 1.47 |
+
+Every other extremum is inside its limit too. The `k = 3` values would be tighter, for example 2.27 for finished total variation. They are left for a change that only tightens limits.
+
 ### Legacy threshold changes before the stage split
 
 2026-11-13: minRepresentation and maxAbsoluteGapPct loosened after forbidOpenCheckedFinal removed open-final /ɪ ɛ æ ʌ ʊ/ (issue #398); /ɪ/ under-rep and abs gap moved while TV/over-rep stayed within prior limits (5-seed recalibration).

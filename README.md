@@ -121,6 +121,7 @@ Default English chooses each suffix by the length, stress and ending of the
 root, from dictionary counts. A root like *activate* often takes `-ed` or `-ing`,
 and one like *ceiling*, *native* or *artist* never does. You can replace or
 disable the [suffix table](./docs/fitted-suffixes.md) in the morphology config.
+About 4% of words take a [second suffix](./docs/second-suffixes.md), like *painters*.
 The older [-ed, -ing and -s choice](./docs/fitted-inflections.md) is opt-in.
 
 `syllableCount` requests an exact **root** count from 1–7. Affixes add to that count: a one-syllable root plus `-ing` has two syllables;
