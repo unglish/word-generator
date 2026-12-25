@@ -15,6 +15,8 @@ Voice presets (adult male / female / child) are `BodyMix` + default f0 in `main.
 
 `npm run build` puts words with and without affixes into `vocal.html` (`scripts/inject-ready-words.js`). One of them shows in the first paint, and Speak waits only for the voice engine. The page then loads the word generator and, last, the 3D head. Generate shows ready-made words until the generator is there, and new ones from then on. The words come from the seeds 0, 1, 2 and so on, so the same commit always gives the same words; words that look rude are left out. Without them (`npm run dev`), the first word waits for the generator.
 
+"Generate + speak" may be pressed before the voice engine is there. The page then speaks the word it shows as soon as it can, unless Stop is pressed, the tab is hidden at that moment, or a minute has passed.
+
 ## Open Graph loop
 
 `../vocal-og-loop.mp4` + `../vocal-og-poster.png` are the link-preview assets referenced from `vocal.html`. Regenerate with:

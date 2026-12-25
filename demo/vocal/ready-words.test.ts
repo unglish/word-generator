@@ -43,7 +43,8 @@ async function openPage({ readyWords = ready as object | null, affixes = true, v
   element("speak").disabled = true;
   element("morph").checked = affixes;
   let arrived = above;
-  vi.stubGlobal("document", { getElementById: (id: string) => element(id, arrived), addEventListener() {}, querySelector: () => null });
+  const tab = { hidden: false, getElementById: (id: string) => element(id, arrived), addEventListener() {}, querySelector: () => null };
+  vi.stubGlobal("document", tab);
   vi.stubGlobal("window", { setTimeout: (run: () => void) => setTimeout(run) });
   vi.stubGlobal("requestAnimationFrame", () => {});
   vi.stubGlobal("fetch", async () => new Response());
@@ -58,7 +59,8 @@ async function openPage({ readyWords = ready as object | null, affixes = true, v
   const words = download(generator);
   const asked: string[] = [];
   const speakText = vi.fn();
-  const engine = { ctx: { state: "running" }, prime() {}, start: async () => {}, setBody() {}, setSource() {}, setVolume() {}, testSpeed() {} };
+  const openSound = vi.fn();
+  const engine = { ctx: { state: "running" }, prime: openSound, start: async () => {}, setBody() {}, setSource() {}, setVolume() {}, testSpeed() {} };
   vi.resetModules();
   const unlockSound = vi.fn();
   vi.doMock("./iosAudio.ts", () => ({ isLikelyIosSafari: () => false, unlockIosPlaybackSession: unlockSound }));
@@ -73,11 +75,13 @@ async function openPage({ readyWords = ready as object | null, affixes = true, v
   await import("./main.ts");
 
   return {
-    voice, words, asked, speakText, unlockSound, firstPaint, shown,
+    voice, words, asked, speakText, unlockSound, openSound, firstPaint, shown,
     status: () => element("status").textContent,
     canSpeak: () => !element("speak").disabled,
     switchAffixes: (on: boolean) => { element("morph").checked = on; },
-    press: (id: "generate" | "both") => element(id).click(),
+    choose: (id: "body" | "rate", value: string) => { element(id).value = value; },
+    hide: () => { tab.hidden = true; },
+    press: (id: "generate" | "both" | "stop") => element(id).click(),
     /** What the page shows for its word, and what it gives the voice when Speak is pressed. */
     async speak() {
       const calls = speakText.mock.calls.length;
@@ -143,7 +147,7 @@ describe("ready-made words", () => {
     for (let i = 1; i < COUNT; i++) { page.press(i % 2 ? "generate" : "both"); seen.push(page.shown()); }
     expect(spellings(seen)).toEqual(spellings(ready.withAffixes));
     expect(page.unlockSound).toHaveBeenCalledTimes(COUNT - 1); // an iPhone plays sound only after a press unlocks it
-    expect(page.status()).toBe("Voice still loading…");
+    page.press("stop");
     await new Promise((resolve) => setTimeout(resolve, 30)); // enough to ask for another file too early
     expect(page.asked).toEqual(["voice"]);
 
@@ -221,5 +225,68 @@ describe("ready-made words", () => {
     expect(page.canSpeak()).toBe(false);
     page.voice.arrive();
     await until(() => expect(page.canSpeak()).toBe(true));
+  });
+});
+
+describe("Generate + speak, pressed before the voice is there,", () => {
+  const PROMISE = "Voice still loading… It will speak your word as soon as it is ready.";
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 30)); // enough for a word that should not come
+
+  it("speaks once the voice is there: one word, the one on the page, in the voice chosen by then", async () => {
+    const page = await openPage();
+    expect(page.openSound).not.toHaveBeenCalled();
+    page.press("both");
+    expect(page.openSound).toHaveBeenCalledOnce(); // Safari only lets a press open the sound
+    expect(page.status()).toBe(PROMISE);
+    page.press("both");
+    page.press("generate");
+    expect(page.status()).toBe(PROMISE);
+    page.choose("body", "child");
+    page.choose("rate", "1.5");
+    page.voice.arrive();
+    await until(() => expect(page.speakText).toHaveBeenCalled());
+    await settle();
+    const { written } = page.shown();
+    const { narrow } = ready.withAffixes.find((word) => word.written === written)!;
+    expect(page.speakText.mock.calls).toEqual([[narrow, { body: { female: 0, child: 1 }, rate: 1.5, f0: 260 }]]);
+  });
+
+  it.each([["Stop was pressed", "stop"], ["the tab is hidden by then", "hide"]] as const)("stays silent if %s", async (_, how) => {
+    const page = await openPage();
+    page.press("both");
+    if (how === "stop") page.press("stop");
+    else page.hide();
+    page.voice.arrive();
+    await until(() => expect(page.canSpeak()).toBe(true));
+    await settle();
+    expect(page.speakText).not.toHaveBeenCalled();
+    expect(page.status()).toBe("Voice ready — generate a word, then Speak.");
+  });
+
+  it("is given up a minute after the last press", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const page = await openPage();
+    page.press("both");
+    await vi.advanceTimersByTimeAsync(50_000);
+    page.press("both");
+    await vi.advanceTimersByTimeAsync(59_000);
+    expect(page.status()).toBe(PROMISE);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(page.status()).toBe("Voice still loading…");
+    vi.useRealTimers();
+    page.voice.arrive();
+    await until(() => expect(page.canSpeak()).toBe(true));
+    await settle();
+    expect(page.speakText).not.toHaveBeenCalled();
+  });
+
+  it("promises nothing once the voice has failed", async () => {
+    const page = await openPage();
+    page.press("both");
+    page.voice.fail();
+    await until(() => expect(page.status()).toBe("Voice engine failed: offline"));
+    page.press("both");
+    expect(page.status()).toBe("Voice engine failed: offline");
+    expect(page.openSound).toHaveBeenCalledOnce();
   });
 });
