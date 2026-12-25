@@ -63,10 +63,10 @@ async function measureSeed(seed: number, thresholds: Thresholds, stage: Stage, g
   const normalization = loadJson<PhonemeNormalization>(join(REPO_ROOT, "data", "cmu", "phoneme-normalization.json"));
   const reference = loadJson<{
     roots: { phonemes: Record<string, number>; finalCodaLengths: Record<string, number> };
-    fullCmu: { syllables: Record<string, number> };
   }>(
     referencePath,
   );
+  const ordinaryLengths = loadJson<{ syllables: Record<string, number> }>(join(REPO_ROOT, "data", "cmu", "ordinary", "lengths.json"));
   const baselineCounts = stage === "roots"
     ? reference.roots.phonemes
     : loadJson<Record<string, number>>(join(REPO_ROOT, "data", "cmu", "ordinary", "phonemes.json"));
@@ -117,8 +117,8 @@ async function measureSeed(seed: number, thresholds: Thresholds, stage: Stage, g
     syllables,
     ...stage === "roots"
       ? { finalCodaLengths, rootFinalCodaTV: lengthTotalVariationPct(finalCodaLengths, reference.roots.finalCodaLengths) }
-      : { finishedSyllableTV: lengthTotalVariationPct(syllables, reference.fullCmu.syllables),
-          finishedMeanSyllableGap: meanSyllableGap(syllables, reference.fullCmu.syllables) },
+      : { finishedSyllableTV: lengthTotalVariationPct(syllables, ordinaryLengths.syllables),
+          finishedMeanSyllableGap: meanSyllableGap(syllables, ordinaryLengths.syllables) },
   };
 }
 

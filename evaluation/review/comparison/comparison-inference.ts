@@ -1,11 +1,8 @@
 import { createSeededRng } from "../../../src/index.js";
 import { digest } from "../snapshot-data.js";
 import { validateComparisonExport } from "./comparison-report.js";
-import { CONDITIONS } from "./comparison-freeze.js";
-import {
-  validateEnrollment,
-  validateInferenceProtocol,
-} from "./inference-protocol.js";
+import { compareStrings, CONDITIONS } from "./comparison-freeze.js";
+import { validateEnrollment } from "./inference-protocol.js";
 import type { ComparisonExport, Condition } from "./comparison-model.js";
 import type {
   CrossedFactors,
@@ -31,24 +28,17 @@ export interface PreparedInference {
   items: AnalysisItem[];
   identity_basis: "development-fixture" | "owner-attested-enrollment";
 }
-function compareStrings(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
 export function prepareInference(
   data: ComparisonExport,
-  protocol: WrittenInferenceProtocol,
   roster?: EnrollmentRoster,
 ): PreparedInference {
-  validateComparisonExport(data);
-  validateInferenceProtocol(protocol);
-  if (
-    !data.comparison.registration.inference ||
-    digest(data.comparison.registration.inference) !== digest(protocol)
-  )
+  const comparison = data.comparison,
+    protocol = comparison.registration.inference;
+  if (!protocol)
     throw new Error(
-      "Inference must match the protocol frozen before observations.",
+      "Freeze an inference protocol before collecting observations.",
     );
-  const comparison = data.comparison;
+  validateComparisonExport(data);
   if (comparison.registration.purpose === "human-study" && !roster)
     throw new Error(
       "Human inference requires a bound owner-attested enrollment roster.",
@@ -260,12 +250,8 @@ export function inferWrittenComparison(
   data: ComparisonExport,
   roster?: EnrollmentRoster,
 ) {
-  const protocol = data.comparison.registration.inference;
-  if (!protocol)
-    throw new Error(
-      "Freeze an inference protocol before collecting observations.",
-    );
-  const prepared = prepareInference(data, protocol, roster);
+  const prepared = prepareInference(data, roster),
+    protocol = data.comparison.registration.inference!;
   const unitWeights = {
     participants: prepared.factors.participants.map(() => 1),
     spellings: prepared.factors.spellings.map(() => 1),

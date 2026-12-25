@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { fixtureSnapshot } from "../fixtures.js";
+import {
+  fixtureRegistration,
+  fixtureSnapshot,
+  fixtureStratum,
+} from "../fixtures.js";
 import { RUBRIC } from "../protocol.js";
 import { digest } from "../snapshot-data.js";
 import {
@@ -19,40 +23,11 @@ import type {
   Condition,
 } from "./comparison-model.js";
 
-const morphology = [
-  "bare",
-  "prefixed",
-  "suffixed",
-  "prefixed-and-suffixed",
-  "applied-unspecified",
-] as const;
 function registration(): ComparisonRegistration {
-  return {
-    version: "written-comparison-v1",
-    study_id: "fixture-comparison",
-    purpose: "development-fixture",
-    candidate_selection:
-      "Synthetic assignment fixtures, never human stimuli or outcome evidence.",
-    population: "No participants: test slots only.",
-    assignment_seed: 42,
+  return fixtureRegistration({
     pairs_per_stratum: 1,
-    session_length: 2,
-    participant_slots: ["p1", "p2", "p3", "p4"],
-    strata: [
-      {
-        id: "short",
-        lengths: [1, 4],
-        syllables: [1, 10],
-        morphology: [...morphology],
-      },
-      {
-        id: "long",
-        lengths: [5, 20],
-        syllables: [1, 10],
-        morphology: [...morphology],
-      },
-    ],
-  };
+    strata: [fixtureStratum("short", [1, 4]), fixtureStratum("long", [5, 20])],
+  });
 }
 function comparison() {
   return freezeComparison(registration(), {
@@ -219,14 +194,24 @@ describe("balanced participant plans", () => {
     const frozen = comparison();
     frozen.registration.pairs_per_stratum = 4;
     const rebuilt = freezeComparison(frozen.registration, frozen.conditions);
-    expect(() => allocateComparison(rebuilt)).toThrow("distinct spellings");
+    expect(() => allocateComparison(rebuilt)).toThrow(
+      "registered participant quota",
+    );
     const r = registration();
     r.strata = [r.strata[0]];
-    const collision = freezeComparison(r, {
-      baseline: fixtureSnapshot("collision-baseline", ["same"]),
-      candidate: fixtureSnapshot("collision-candidate", ["same"]),
+    r.pairs_per_stratum = 2;
+    const unmatched = freezeComparison(r, {
+      baseline: fixtureSnapshot("unmatched-baseline", [
+        "same",
+        "oth",
+        "thr",
+        "fou",
+      ]),
+      candidate: fixtureSnapshot("unmatched-candidate", ["same"]),
     });
-    expect(() => allocateComparison(collision)).toThrow("distinct spellings");
+    expect(() => allocateComparison(unmatched)).toThrow(
+      "no fallback allocation",
+    );
   });
   it("exports only the unchanged rubric, opaque item IDs and spellings", () => {
     const frozen = comparison(),

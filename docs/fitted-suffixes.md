@@ -56,6 +56,6 @@ that keep each pronunciation together. Lower is better: 2.54 with no context and
 ## Root lengths depend on it
 
 [Root lengths](cmu-root-reference.md#fit-and-gates) are solved so that finished
-words match the dictionary's lengths under this suffix choice. Each suffix adds
-its own number of syllables, so solve them again after changing the table or the
-suffix frequencies.
+words match the lengths of ordinary English words under this suffix choice. Each
+suffix adds its own number of syllables, so solve them again after changing the
+table or the suffix frequencies.
