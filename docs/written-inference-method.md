@@ -4,7 +4,7 @@ The primary outcome is the registered difference in 4–5 rating share, candidat
 minus baseline. Register the cohort (`all-ratings` or `unfamiliar-only`), seed,
 replicate count, confidence level, coverage requirements and sampling/missingness
 assumptions before collecting observations. These settings are part of the frozen
-comparison digest. The inference API rejects an external substitute protocol.
+comparison digest. The inference API reads them only from there.
 
 ## Basis and limits
 

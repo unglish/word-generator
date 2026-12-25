@@ -1,31 +1,21 @@
-import { randomUUID, randomBytes } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
+import { credentials, removeStudy, request, rpc, type Credentials } from "./db-helpers.js";
 import { OwnerApi } from "./owner-api.js";
 import { fixtureSnapshot } from "./fixtures.js";
 import type { Assignment, Submission } from "./protocol.js";
-import type { SessionRow, ResponseRow } from "./model.js";
+import type { ResponseRow } from "./model.js";
 
-const url = process.env.REVIEW_TEST_URL ?? "";
-const key = process.env.REVIEW_TEST_KEY ?? "";
-const owner = new OwnerApi(url, process.env.REVIEW_TEST_SECRET ?? "");
+const owner = new OwnerApi(process.env.REVIEW_TEST_URL ?? "", process.env.REVIEW_TEST_SECRET ?? "");
 const study = fixtureSnapshot(`test-${randomUUID()}`);
-const credentials = () => ({ study_id: study.manifest.study_id, session_id: randomUUID(), submission_token: randomBytes(32).toString("hex") });
-const request = (resource: string, method = "GET", body?: unknown, headers = {}) => fetch(`${url}/rest/v1/${resource}`, {
-  method, headers: { apikey: key, "Content-Type": "application/json", ...headers }, body: body === undefined ? undefined : JSON.stringify(body),
-});
-const rpc = (name: string, body: unknown) => request(`rpc/${name}`, "POST", body);
-const answer = (c: ReturnType<typeof credentials>, position = 0): Submission => ({ session_id: c.session_id, submission_token: c.submission_token, response_id: randomUUID(), position, status: "rated", rating: 4, familiar: false });
+const answer = (c: Credentials, position = 0): Submission => ({ session_id: c.session_id, submission_token: c.submission_token, response_id: randomUUID(), position, status: "rated", rating: 4, familiar: false });
 
 beforeAll(async () => { await owner.importStudy(study); });
-afterAll(async () => {
-  const sessions = await owner.rows<SessionRow>("review_sessions", { study_id: `eq.${study.manifest.study_id}` });
-  for (const session of sessions) await owner.request(`review_responses?session_id=eq.${session.id}`, "DELETE");
-  await owner.request(`review_studies?id=eq.${study.manifest.study_id}`, "DELETE");
-});
+afterAll(() => removeStudy(owner, study.manifest.study_id));
 
 describe("anonymous HTTP boundary", () => {
   it("denies raw reads and mutations, including return representations", async () => {
-    const c = credentials();
+    const c = credentials(study);
     await rpc("start_review", c);
     const submitted = answer(c);
     await rpc("submit_review_response", submitted);
@@ -46,12 +36,12 @@ describe("anonymous HTTP boundary", () => {
         expect(text).not.toContain(study.samples[0].spelling);
       }
     }
-    const hidden = await request("rpc/start_review", "POST", credentials(), { "Content-Profile": "private" });
+    const hidden = await request("rpc/start_review", "POST", credentials(study), { "Content-Profile": "private" });
     expect(hidden.ok).toBe(false);
   });
 
   it("creates exactly one blinded assignment under concurrent retries", async () => {
-    const c = credentials();
+    const c = credentials(study);
     const replies = await Promise.all([rpc("start_review", c), rpc("start_review", c)]);
     expect(replies.map(response => response.status)).toEqual([200, 200]);
     const [a, b] = await Promise.all(replies.map(response => response.json() as Promise<Assignment>));
@@ -68,7 +58,7 @@ describe("anonymous HTTP boundary", () => {
   });
 
   it("acknowledges identical retries and rejects conflicting values or IDs", async () => {
-    const c = credentials();
+    const c = credentials(study);
     expect((await rpc("start_review", c)).status).toBe(200);
     const response = answer(c);
     const replies = await Promise.all([rpc("submit_review_response", response), rpc("submit_review_response", response)]);
@@ -81,7 +71,7 @@ describe("anonymous HTTP boundary", () => {
   });
 
   it("validates scores, status, nulls, and assignment positions", async () => {
-    const c = credentials();
+    const c = credentials(study);
     await rpc("start_review", c);
     for (const changed of [{ rating: 0 }, { rating: 6 }, { familiar: null }, { position: -1 }, { position: 20 }, { status: "unknown" }, { status: "skipped" }, { rating: null }, { status: null }]) {
       expect((await rpc("submit_review_response", { ...answer(c), ...changed })).status).toBe(400);
@@ -90,10 +80,10 @@ describe("anonymous HTTP boundary", () => {
   });
 
   it("exports reconstructable judgments and preserves closed-study retries", async () => {
-    const c = credentials();
+    const c = credentials(study);
     const first = await (await rpc("start_review", c)).json();
     await owner.request(`review_studies?id=eq.${study.manifest.study_id}`, "PATCH", { enrollment_open: false });
-    expect((await rpc("start_review", credentials())).status).toBe(404);
+    expect((await rpc("start_review", credentials(study))).status).toBe(404);
     expect(await (await rpc("start_review", c)).json()).toEqual(first);
     for (let position = 0; position < 3; position++) expect((await rpc("submit_review_response", answer(c, position))).status).toBe(200);
     const exported = await owner.exportStudy(study.manifest.study_id);
@@ -108,7 +98,7 @@ describe("anonymous HTTP boundary", () => {
   });
 
   it("stores private comments on ratings and skips with immutable retries", async () => {
-    const c = credentials();
+    const c = credentials(study);
     await rpc("start_review", c);
     const response = { ...answer(c), comment: "A familiar ending, but not a word I know.\nSecond line." };
     expect((await rpc("submit_review_response", { ...response, comment: "x".repeat(2001) })).status).toBe(400);
@@ -127,7 +117,7 @@ describe("anonymous HTTP boundary", () => {
     const starts = [];
     try {
       for (let i = 0; i < 3; i++) {
-        const c = { ...credentials(), study_id: pool.manifest.study_id };
+        const c = credentials(pool);
         const assigned: Assignment = await (await rpc("start_review", c)).json();
         starts.push({ c, assigned });
       }
@@ -136,14 +126,13 @@ describe("anonymous HTTP boundary", () => {
         const response = await rpc("submit_review_response", { ...answer(starts[0].c, position), rating: position ? 1 : 5 });
         expect(response.status).toBe(200);
       }
-      const c = { ...credentials(), study_id: pool.manifest.study_id };
+      const c = credentials(pool);
       const assigned: Assignment = await (await rpc("start_review", c)).json();
       starts.push({ c, assigned });
       const rated = new Set(starts[0].assigned.items.map(item => item.sample_id));
       expect(assigned.items.every(item => !rated.has(item.sample_id))).toBe(true);
     } finally {
-      for (const { c } of starts) await owner.request(`review_responses?session_id=eq.${c.session_id}`, "DELETE");
-      await owner.request(`review_studies?id=eq.${pool.manifest.study_id}`, "DELETE");
+      await removeStudy(owner, pool.manifest.study_id);
     }
   });
 });

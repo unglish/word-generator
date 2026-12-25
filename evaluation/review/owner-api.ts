@@ -54,7 +54,6 @@ export class OwnerApi {
     table: string,
     filters: Record<string, string> = {},
     select = "*",
-    pageSize = 500,
   ): Promise<T[]> {
     const rows: T[] = [];
     let lastId: string | undefined;
@@ -63,7 +62,7 @@ export class OwnerApi {
         ...filters,
         select,
         order: "id.asc",
-        limit: String(pageSize),
+        limit: "500",
       });
       // Keyset pagination remains stable when other sessions insert rows during an export.
       if (lastId) params.append("id", `gt.${lastId}`);

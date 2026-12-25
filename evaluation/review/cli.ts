@@ -1,7 +1,8 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
+import { loadJson } from "./cli-helpers.js";
 import { freezeStudy, validateSnapshot } from "./snapshot.js";
 import { OwnerApi } from "./owner-api.js";
 import { buildReport, reportMarkdown, responseCsv } from "./report.js";
@@ -15,26 +16,17 @@ const { values } = parseArgs({ args, options: {
 } });
 const required = (key: keyof typeof values) => { const value = values[key]; if (!value) throw new Error(`--${key} is required.`); return value; };
 const owner = () => new OwnerApi(process.env.SUPABASE_URL ?? "", process.env.SUPABASE_SECRET_KEY ?? "");
-async function load<T>(path: string): Promise<T> {
-  const text = await readFile(resolve(path), "utf8");
-  try {
-    return JSON.parse(text) as T;
-  } catch (error) {
-    if (error instanceof SyntaxError) throw new Error("Input file is not valid JSON. Check its syntax and try again.");
-    throw error;
-  }
-}
 
 try {
   if (command === "freeze") {
     const id = required("study");
-    const snapshot = await freezeStudy(root, id, Number(values.seed), Number(values.count));
+    const snapshot = await freezeStudy(id, Number(values.seed), Number(values.count));
     const path = resolve(root, "evaluation/review/studies", `${id}.json`);
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, `${JSON.stringify(snapshot)}\n`, { flag: "wx" });
     console.log(`Frozen ${snapshot.samples.length} draws: ${path}\nDigest: ${snapshot.digest}`);
   } else if (command === "import") {
-    const snapshot = await load<Snapshot>(required("file"));
+    const snapshot = await loadJson<Snapshot>(required("file"));
     validateSnapshot(snapshot);
     await owner().importStudy(snapshot);
     console.log(`Verified and opened study ${snapshot.manifest.study_id}.`);
@@ -46,7 +38,7 @@ try {
     await writeFile(resolve(out, "responses.csv"), responseCsv(data), { flag: "wx" });
     console.log(`Exported ${data.responses.length} responses to ${out}.`);
   } else if (command === "report") {
-    const data = await load<ReviewExport>(required("input"));
+    const data = await loadJson<ReviewExport>(required("input"));
     const report = buildReport(data);
     const out = resolve(required("out"));
     await mkdir(out, { recursive: true });

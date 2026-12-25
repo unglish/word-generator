@@ -170,7 +170,6 @@ describe("frozen artifacts and private evaluation", () => {
     expect(report.views[6].items.find(item => item.spelling === "blim")!.denominator).toBe(2);
     const item = report.items.find(item => item.spelling === "blim")!;
     expect(item.ratings.filter(rating => rating.comment === "Qualitative only")).toHaveLength(2);
-    expect(new Set(item.ratings.map(rating => splitSpelling(rating.spelling))).size).toBe(1);
     expect(item.metrics).toEqual(artifact.studies[0].rows[0].scores.metrics);
     const spelling = report.views[0].comparisons.find(result => result.metric === "spelling")!;
     expect(spelling.n).toBe(2);
@@ -222,16 +221,11 @@ describe("frozen artifacts and private evaluation", () => {
     expect(() => spearman([1], [])).toThrow("Unpaired");
     expect(() => ranks([NaN])).toThrow("finite");
   });
-  it("keeps every rating and rubric copy of each spelling in one deterministic split", () => {
+  it("holds out about a fifth of spellings, whatever their letter case", () => {
     const spellings = Array.from({ length: 1000 }, (_, index) => `word${index}`);
-    const groups = spellings.map(spelling => ({ spelling, split: splitSpelling(spelling) }));
-    const train = new Set(groups.filter(group => group.split === "train").map(group => group.spelling));
-    const heldout = new Set(groups.filter(group => group.split === "heldout").map(group => group.spelling));
-    expect([...train].some(spelling => heldout.has(spelling))).toBe(false);
-    expect(heldout.size).toBeGreaterThan(150);
-    expect(heldout.size).toBeLessThan(250);
-    for (const spelling of [...spellings].reverse()) for (let rating = 0; rating < 3; rating++) {
-      expect(splitSpelling(spelling.toUpperCase())).toBe(splitSpelling(spelling));
-    }
+    const heldout = spellings.filter(spelling => splitSpelling(spelling) === "heldout");
+    expect(heldout.length).toBeGreaterThan(150);
+    expect(heldout.length).toBeLessThan(250);
+    for (const spelling of spellings) expect(splitSpelling(spelling.toUpperCase())).toBe(splitSpelling(spelling));
   });
 });

@@ -40,12 +40,12 @@ uses the new stream schedule and is not paired with historical `seed+i` reports.
 | Generated-only mass | 0% | 1.249139% |
 | Full traced category witnesses | 33 | 66 |
 
-No phoneme tokens were rejected by normalization. The retained
-[summary and hashes](../evaluation/diagnostics/baseline-v1/summary.json) identify
-the compressed full reports. Each witness records its seed, draw index, output,
-and complete `WordTrace`; the analyzer replays those locations after ranking.
-Absent categories cannot have generated witnesses and must be interpreted from
-the complete counts instead.
+No phoneme tokens were rejected by normalization. The summary, hashes and
+compressed full reports are kept at
+`archive/evidence-pre-cleanup:evaluation/diagnostics/baseline-v1/`. Each witness
+records its seed, draw index, output, and complete `WordTrace`; the analyzer
+replays those locations after ranking. Absent categories cannot have generated
+witnesses and must be interpreted from the complete counts instead.
 
 All 800 unfiltered development review draws also replayed with exact serialized
 word and trace equality against the original frozen baseline.
