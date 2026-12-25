@@ -27,8 +27,8 @@ export function sloganCard({ generateWord }, morphology) {
 }
 
 /** Options for the list of words that the haiku, sentence and paragraph share. */
-export const wordListOptions = (generator, morphology) => ({
-    seed: Math.floor(Math.random() * 2 ** 32),
+export const wordListOptions = (generator, morphology, seed = Math.floor(Math.random() * 2 ** 32)) => ({
+    seed,
     generator,
     suffixes: morphology ? 'some' : 'few',
 });
