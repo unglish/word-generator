@@ -23,7 +23,7 @@ import type { SpellingPhone } from "../base-spelling.js";
 import { startFittedSpelling, type FittedDraw } from "./fitted-spelling.js";
 import type { JoinOdds, JoinSite } from "./fitted-pair-joins.js";
 import { ROOT_EDGE, rootEndLookups, rootEndSound, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
-import { deriveLetterLevels } from "./fitted-pair-letter-levels.js";
+import { lastLetters, ROOT_START } from "./fitted-pair-letter-levels.js";
 import type { FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
 import { initialSpellingPolicy, type InitialSpelling } from "./initial-spelling.js";
 import type { Writer } from "./registry.js";
@@ -224,19 +224,55 @@ function packedDot(
   return dot;
 }
 
+/**
+ * Each row's `[pair, count, …]` in new pair order. List `k` counts for row
+ * `rowOf(k)`; a pair that several lists give the same row adds up.
+ */
+function gatherRows(
+  numRows: number, lists: readonly (readonly number[])[], rowOf: (list: number) => number, oldToNew: Int32Array,
+): number[][] {
+  // Sort by pair once for all rows: filling them one pair at a time leaves each row sorted, with repeats together.
+  const byPair = Array.from(oldToNew, (): number[] => []);
+  for (let list = 0; list < lists.length; list++) {
+    const row = rowOf(list);
+    const flat = lists[list];
+    for (let k = 0; k < flat.length; k += 2) byPair[oldToNew[flat[k]]].push(row, flat[k + 1]);
+  }
+  const rows = Array.from({ length: numRows }, (): number[] => []);
+  byPair.forEach((entries, p) => {
+    for (let k = 0; k < entries.length; k += 2) {
+      const row = rows[entries[k]];
+      if (row[row.length - 2] === p) row[row.length - 1] += entries[k + 1];
+      else row.push(p, entries[k + 1]);
+    }
+  });
+  return rows;
+}
+
+/** Witten-Bell in `[pair, count, …]` rows: smooth row `row` over the `lower` row that starts at `from`. */
+function smoothRow(
+  dense: Float64Array, row: number, counts: readonly number[], lower: Float64Array, from: number, stride: number,
+): void {
+  let total = 0;
+  for (let k = 1; k < counts.length; k += 2) total += counts[k];
+  const types = counts.length / 2;
+  const denom = total + types;
+  const alpha = types ? types / denom : 1;
+  const base = row * stride;
+  for (let w = 0; w < stride; w++) dense[base + w] = alpha * lower[from + w];
+  for (let k = 0; k < counts.length; k += 2) dense[base + counts[k]] += counts[k + 1] / denom;
+}
+
 function buildSparseCsr(
   numRows: number,
-  rows: ([number, number][] | null | undefined)[],
+  rows: readonly (readonly number[])[],
   pairToGroup: Int32Array,
   groupLoArr: Int32Array,
   numGroups: number,
   maxGroupLen: number,
 ): SparseCsr {
   let totalEntries = 0;
-  for (let r = 0; r < numRows; r++) {
-    const row = rows[r];
-    if (row) totalEntries += row.length;
-  }
+  for (let r = 0; r < numRows; r++) totalEntries += rows[r].length / 2;
   const start = new Int32Array(numRows + 1);
   const alpha = new Float64Array(numRows);
   const invDenom = new Float64Array(numRows);
@@ -248,12 +284,11 @@ function buildSparseCsr(
   for (let r = 0; r < numRows; r++) {
     start[r] = cursor;
     const row = rows[r];
-    if (row && row.length > 0) {
-      row.sort((a, b) => a[0] - b[0]);
+    if (row.length > 0) {
       let total = 0;
-      for (let i = 0; i < row.length; i++) {
-        const nw = row[i][0];
-        const c = row[i][1];
+      for (let i = 0; i < row.length; i += 2) {
+        const nw = row[i];
+        const c = row[i + 1];
         pair[cursor] = nw;
         local[cursor] = nw - groupLoArr[pairToGroup[nw]];
         count[cursor] = c;
@@ -261,8 +296,9 @@ function buildSparseCsr(
         total += c;
         cursor++;
       }
-      const denom = total + row.length;
-      alpha[r] = row.length / denom;
+      const types = row.length / 2;
+      const denom = total + types;
+      alpha[r] = types / denom;
       invDenom[r] = 1 / denom;
     }
     start[r + 1] = cursor;
@@ -590,6 +626,13 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
   const spellingNumbers = new Map([...new Set(spellings)].map((spelling, num) => [spelling, num]));
   const spellingOf = Int32Array.from(spellings, (spelling) => spellingNumbers.get(spelling)!);
   const numSpellings = spellingNumbers.size;
+  /** The numbers of the spellings that start with `start`, looked for once: many rules name the same few starts. */
+  const startingWith = new Map<string, readonly number[]>();
+  const spellingsFrom = (start: string): readonly number[] => {
+    let found = startingWith.get(start);
+    if (!found) startingWith.set(start, found = [...spellingNumbers].filter(([next]) => next.startsWith(start)).map(([, num]) => num));
+    return found;
+  };
   const misreadMatrix = new Uint8Array(stride * numSpellings);
   const hasMisread = new Uint8Array(stride);
   /** The sounds, by plain sound ID, that each pair misreads before. */
@@ -610,9 +653,8 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
       if (beforeSounds) misreadBeforeSounds[idx] = soundIds(beforeSounds);
       if (afterConsonantBefore) misreadAfterConsonant[idx] = soundIds(afterConsonantBefore);
       if (exceptBeforeSounds) readsOnlyBefore[idx] = soundIds(exceptBeforeSounds);
-      for (const [next, num] of spellingNumbers) {
-        if (before.some((start) => next.startsWith(start)) || beforeLast.some((last) => next === `${last}$`)) misreadMatrix[idx * numSpellings + num] = 1;
-      }
+      const lasts = beforeLast.flatMap((last) => spellingNumbers.get(`${last}$`) ?? []);
+      for (const num of [...before.flatMap(spellingsFrom), ...lasts]) misreadMatrix[idx * numSpellings + num] = 1;
     }
     if (atEnd) for (const pair of pairsSpelling(sound, group)) misreadAtEnd[pair] = 1;
   }
@@ -620,8 +662,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
   const startsWordOnly = new Set(wordStartOnly.flatMap(({ letters: group, sound }) => pairsSpelling(sound, group)));
 
   const rawLettersOf = (oldP: number) => rawLetters[oldP];
-  const derived = deriveLetterLevels(table, trigrams, rawLettersOf);
-  const lastLetterStr = letters.map((_, p) => (p === ROOT_EDGE ? "^" : letters[p].slice(-1)));
+  const lastLetterStr = letters.map((_, p) => (p === ROOT_EDGE ? ROOT_START : letters[p].slice(-1)));
   const lastLetterToId = new Map<string, number>();
   for (const letter of lastLetterStr) {
     if (!lastLetterToId.has(letter)) lastLetterToId.set(letter, lastLetterToId.size + 1);
@@ -632,46 +673,26 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
   for (const [letter, letterId] of lastLetterToId) idToLastLetter[letterId] = letter;
   const ctxStride = numLastLetters + 1;
 
+  // Number the letter histories `deriveLetterLevels` keys by string. Step 0 is a root's first, after `^` alone;
+  // step `k + 1` follows the two pairs of history `k`.
+  const { histories } = trigrams;
+  const steps = [table.follows[ROOT_EDGE], ...trigrams.follows];
+  const stepLast = steps.map((_, step) => (step ? histories[2 * step - 1] : ROOT_EDGE));
+  const l2KeyToId = new Map<string, number>();
+  const stepL2 = stepLast.map((last, step) => {
+    const key = lastLetters(step ? histories[2 * step - 2] : undefined, last, 2, rawLettersOf);
+    if (!l2KeyToId.has(key)) l2KeyToId.set(key, l2KeyToId.size + 1);
+    return l2KeyToId.get(key)!;
+  });
+
   // Dense L1 (lastLetter) and L2 (lastTwoLetters) over all pairs.
   const p1 = new Float64Array(ctxStride * stride);
-  for (let lid = 1; lid <= numLastLetters; lid++) {
-    const counts = derived.lastLetter.get(idToLastLetter[lid]);
-    const base = lid * stride;
-    if (!counts) {
-      p1.set(unigramShare, base);
-      continue;
-    }
-    let total = 0;
-    for (const c of counts.values()) total += c;
-    const types = counts.size;
-    const denom = total + types;
-    const alpha = types / denom;
-    for (let w = 0; w < stride; w++) p1[base + w] = alpha * unigramShare[w];
-    for (const [oldW, c] of counts) p1[base + oldToNew[oldW]] += c / denom;
-  }
-
-  const l2KeyToId = new Map<string, number>();
-  const l2Keys: string[] = [""];
-  for (const key of derived.lastTwoLetters.keys()) {
-    l2KeyToId.set(key, l2Keys.length);
-    l2Keys.push(key);
-  }
-  const numL2 = l2Keys.length;
+  const l1Rows = gatherRows(ctxStride, steps, (step) => finalLetter[oldToNew[stepLast[step]]], oldToNew);
+  for (let lid = 1; lid <= numLastLetters; lid++) smoothRow(p1, lid, l1Rows[lid], unigramShare, 0, stride);
+  const numL2 = l2KeyToId.size + 1;
   const p2 = new Float64Array(numL2 * stride);
-  for (let l2Id = 1; l2Id < numL2; l2Id++) {
-    const key = l2Keys[l2Id];
-    const l1Id = lastLetterToId.get(key.slice(-1))!;
-    const counts = derived.lastTwoLetters.get(key)!;
-    let total = 0;
-    for (const c of counts.values()) total += c;
-    const types = counts.size;
-    const denom = total + types;
-    const alpha = types / denom;
-    const srcBase = l1Id * stride;
-    const dstBase = l2Id * stride;
-    for (let w = 0; w < stride; w++) p2[dstBase + w] = alpha * p1[srcBase + w];
-    for (const [oldW, c] of counts) p2[dstBase + oldToNew[oldW]] += c / denom;
-  }
+  const l2Rows = gatherRows(numL2, steps, (step) => stepL2[step], oldToNew);
+  for (const [key, l2Id] of l2KeyToId) smoothRow(p2, l2Id, l2Rows[l2Id], p1, lastLetterToId.get(key.slice(-1))! * stride, stride);
 
   const ctxL2 = new Int32Array(ctxStride * stride);
   for (let p = 0; p < stride; p++) {
@@ -683,17 +704,8 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
   }
 
   // L3 (afterPair) CSR sorted by new pair ID.
-  const l3Has = new Uint8Array(stride);
-  const l3Rows = new Array<[number, number][] | undefined>(stride);
-  for (let p = 0; p < stride; p++) {
-    const oldP = newToOld[p];
-    if (oldP >= table.follows.length) continue;
-    const flat = table.follows[oldP];
-    l3Has[p] = 1;
-    const pairs: [number, number][] = [];
-    for (let k = 0; k < flat.length; k += 2) pairs.push([oldToNew[flat[k]], flat[k + 1]]);
-    l3Rows[p] = pairs;
-  }
+  const l3Rows = gatherRows(stride, table.follows, (oldP) => oldToNew[oldP], oldToNew);
+  const l3Has = Uint8Array.from(newToOld, (oldP) => (oldP < table.follows.length ? 1 : 0));
   const l3Csr = buildSparseCsr(stride, l3Rows, pairToGroup, groupLoArr, numGroups, maxGroupLen);
   const { start: l3Start, pair: l3Pair, local: l3Local, count: l3Count, alpha: l3Alpha, invDenom: l3InvDenom, endCount: l3EndCount } = l3Csr;
 
@@ -730,19 +742,11 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
 
   // L4 (letterAndPair) CSR sorted by new pair ID.
   const ctxL4 = new Int32Array(ctxStride * stride);
-  const l4Rows: ([number, number][] | null)[] = [null];
-  for (let prevL = 1; prevL <= numLastLetters; prevL++) {
-    const lStr = idToLastLetter[prevL];
-    for (let p = 0; p < stride; p++) {
-      const counts = derived.letterAndPair.get(`${lStr} ${newToOld[p]}`);
-      if (!counts) continue;
-      ctxL4[prevL * stride + p] = l4Rows.length;
-      const arr: [number, number][] = [];
-      for (const [oldW, c] of counts) arr.push([oldToNew[oldW], c]);
-      l4Rows.push(arr);
-    }
-  }
-  const numL4 = l4Rows.length;
+  const historyCtx = trigrams.follows.map((_, k) => finalLetter[oldToNew[histories[2 * k]]] * stride + oldToNew[histories[2 * k + 1]]);
+  for (const ctx of historyCtx) ctxL4[ctx] = 1;
+  let numL4 = 1;
+  for (let ctx = 0; ctx < ctxL4.length; ctx++) if (ctxL4[ctx]) ctxL4[ctx] = numL4++;
+  const l4Rows = gatherRows(numL4, trigrams.follows, (k) => ctxL4[historyCtx[k]], oldToNew);
   const l4Csr = buildSparseCsr(numL4, l4Rows, pairToGroup, groupLoArr, numGroups, maxGroupLen);
   const { local: l4Local, count: l4Count, alpha: l4Alpha, invDenom: l4InvDenom, endCount: l4EndCount } = l4Csr;
 
@@ -771,7 +775,6 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
   const pairToL5 = numL5 <= 0xffff ? new Uint16Array(stride * stride) : new Int32Array(stride * stride);
   const pairToL5T = numL5 <= 0xffff ? new Uint16Array(stride * stride) : new Int32Array(stride * stride);
   const l5BeforeFl = new Int32Array(numL5);
-  const l5Rows: ([number, number][] | null)[] = [null];
   for (let k = 0; k < trigrams.follows.length; k++) {
     const l5Id = k + 1;
     const nb = oldToNew[trigrams.histories[2 * k]];
@@ -779,11 +782,8 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
     pairToL5[nb * stride + nl] = l5Id;
     pairToL5T[nl * stride + nb] = l5Id;
     l5BeforeFl[l5Id] = finalLetter[nb];
-    const flat = trigrams.follows[k];
-    const arr: [number, number][] = [];
-    for (let j = 0; j < flat.length; j += 2) arr.push([oldToNew[flat[j]], flat[j + 1]]);
-    l5Rows.push(arr);
   }
+  const l5Rows = gatherRows(numL5, trigrams.follows, (k) => k + 1, oldToNew);
   const l5Csr = buildSparseCsr(numL5, l5Rows, pairToGroup, groupLoArr, numGroups, maxGroupLen);
   const { local: l5Local, count: l5Count, alpha: l5Alpha, invDenom: l5InvDenom, endCount: l5EndCount } = l5Csr;
 

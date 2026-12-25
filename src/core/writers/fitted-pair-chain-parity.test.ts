@@ -68,6 +68,7 @@ function toyWriters(
     fallback, misread, joins,
   };
   return {
+    config,
     fast: createFittedPairChainWriter("toy", config),
     ref: createReferencePairChainWriter("toy", config),
   };
@@ -218,6 +219,49 @@ describe("factorized pair-chain writer parity", () => {
     );
     expect(() => writeRoot(allBlocked.fast, { syllables: [syllable(["b", "æ", "k"], "ˈ")], rand: createSeededRng(0) }))
       .toThrow(/has no valid spelling for \/b æ k\/ under its misread rules/);
+  });
+
+  it("builds the same chances as the reference from tied, repeated, zero, missing and end-only counts", () => {
+    // `oa ɑ` and `o ɑ` tie; `b b` before either comes after two pairs that end in `s`, so their counts add up under
+    // one letter; `ck k+$` only ends roots; the fallback alone spells /ɛ/, so no row counts what follows it.
+    const roots = [
+      ["b b", "o ɑ", "s s", "b b", "oa ɑ", "ck k+$"], ["b b", "oa ɑ", "ss s", "b b", "oa ɑ", "ck k+$"],
+      ["ss s", "b b", "o ɑ", "s s-$"], ["s s", "o ɑ", "x k s", "o ɑ+$"], ["s s", "oa ɑ", "b b", "o ɑ", "x k s+$"],
+      ["k k", "oa ɑ", "b b", "o ɑ+$"],
+    ];
+    const { config } = toyWriters(roots, { ɛ: "e" }, undefined, [
+      { letters: "o", sound: "ɑ", before: ["s", "x"], beforeLast: ["ck"] }, { letters: "s", sound: "s", before: ["oa"] },
+    ]);
+    // Nothing stops a table from counting a step zero times. The step still counts as one kind of follower.
+    const zeroed = config.trigrams.follows.map((flat, k) => (k % 3 ? flat : flat.map((n, i) => (i === 1 ? 0 : n))));
+    const variants = [config, { ...config, trigrams: { ...config.trigrams, follows: zeroed } }];
+    const sounds = ["b", "s", "k", "ɑ", "ɛ"];
+    const words = [2, 3, 4].flatMap((length) => Array.from({ length: sounds.length ** length }, (_, n) =>
+      Array.from({ length }, (_, i) => sounds[Math.floor(n / sounds.length ** i) % sounds.length])));
+    let compared = 0;
+    for (const variant of variants) {
+      const writers = [createFittedPairChainWriter("toy", variant), createReferencePairChainWriter("toy", variant)];
+      for (const [seed, word] of words.entries()) {
+        const [fast, ref] = writers.map((writer) => {
+          const trace = new TraceCollector();
+          try {
+            writeRoot(writer, { syllables: [syllable(word, seed % 2 ? "ˈ" : undefined)], rand: createSeededRng(seed), trace });
+          } catch (error) {
+            return String(error);
+          }
+          return trace.graphemeSelections.map(({ emitted, weights }) => ({ emitted, weights }));
+        });
+        if (typeof fast === "string" || typeof ref === "string") {
+          expect(fast, word.join(" ")).toEqual(ref);
+          continue;
+        }
+        expect(fast.map(({ emitted }) => emitted), word.join(" ")).toEqual(ref.map(({ emitted }) => emitted));
+        const chances = (draws: typeof fast) => draws.flatMap(({ weights }) => weights.map(([, chance]) => chance));
+        chances(ref).forEach((chance, i) => expect(chances(fast)[i], word.join(" ")).toBeCloseTo(chance, 12));
+        compared += chances(ref).length;
+      }
+    }
+    expect(compared).toBeGreaterThan(2_000);
   });
 
   it("handles reentrant calls from a custom RNG without corrupting scratch buffers", () => {
