@@ -6,7 +6,7 @@ import { runInNewContext } from "node:vm";
 import { build as bundle } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { countInWorkers, defaultSettings, loadReadyFile, readyTotals } from "../../demo/statsRun.js";
+import { countInWorkers, defaultSettings, loadReadyFile, readyTotals, workersFor } from "../../demo/statsRun.js";
 import { countWords } from "../../scripts/build-demo-stats.mjs";
 import { generateWord } from "../index.js";
 
@@ -135,6 +135,13 @@ describe("the Stats tab's word counts", () => {
   it("start no more workers than there are batches", () => {
     start(4, { ...traced, count: 3000 });
     expect(FakeWorker.started).toHaveLength(1);
+  });
+
+  it("use half the cores, from one worker to four, and fewer when memory is short", () => {
+    const cores = [undefined, 1, 2, 4, 6, 8, 32];
+    expect(cores.map(hardwareConcurrency => workersFor({ hardwareConcurrency }))).toEqual([1, 1, 1, 2, 3, 4, 4]);
+    const memory = [0.5, 2, 3, 4, 8, 32];
+    expect(memory.map(deviceMemory => workersFor({ hardwareConcurrency: 8, deviceMemory }))).toEqual([1, 1, 1, 2, 4, 4]);
   });
 });
 
