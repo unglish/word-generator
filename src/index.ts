@@ -1,8 +1,13 @@
-import { generateWord } from "./core/generate.js";
+import { englishConfig } from "./config/english.js";
+import { createGenerator, generatorFrom } from "./core/generate.js";
+import { defaultRuntime } from "./default-runtime.js";
 import * as phonemes from "./elements/phonemes.js";
 import * as random from "./utils/random.js";
 
-export { createGenerator, generateWord, generateWords } from "./core/generate.js";
+/** Words in American English. Other varieties: `createGenerator(config)`. */
+const { generateWord, generateWords } = generatorFrom(defaultRuntime);
+
+export { createGenerator, englishConfig, generateWord, generateWords };
 export type { WordGenerator } from "./core/generate.js";
 export type { FittedInflections } from "./core/morphology/inflections.js";
 export type {
@@ -43,7 +48,6 @@ export type {
 } from "./config/language.js";
 export { validateJunction } from "./core/junction.js";
 export type { SspViolation } from "./core/junction.js";
-export { englishConfig } from "./config/english.js";
 export { createDefaultRng, createSeededRng } from "./utils/random.js";
 export type { RNG } from "./utils/random.js";
 export type {

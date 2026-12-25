@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { generateWord } from "./generate";
+import { generateWord } from "../index";
 
 // ---------------------------------------------------------------------------
 // Y-as-vowel frequency and consonant counting tests (#63)

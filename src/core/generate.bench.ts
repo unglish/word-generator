@@ -1,5 +1,5 @@
 import { bench, describe } from "vitest";
-import { generateWord } from "./generate.js";
+import { generateWord } from "../index.js";
 
 /**
  * Performance benchmarks for word generation.

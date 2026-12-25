@@ -1,7 +1,8 @@
 import { isRegExp } from "./language.js";
 
 /** Most settings are plain objects, and `isRegExp` is slow to rule them out. */
-const isPattern = (value: object) => Object.getPrototypeOf(value) !== Object.prototype && isRegExp(value);
+export const isPattern = (value: object): value is RegExp =>
+  Object.getPrototypeOf(value) !== Object.prototype && isRegExp(value);
 
 /**
  * Deep-copy config data, so later edits to the config cannot reach a built
