@@ -8,56 +8,77 @@ import * as generator from "../index.js";
 
 const html = readFileSync(new URL("../../demo/index.html", import.meta.url), "utf8");
 const CARDS = ["single-written", "single-ipa", "haiku-written", "haiku-ipa", "slogan-text", "sentence-text", "paragraph-text", "paragraph-stats"];
+const TEXTS = { single: "single-written", slogan: "slogan-text", haiku: "haiku-written", sentence: "sentence-text", paragraph: "paragraph-text" };
+const NAMES = Object.keys(TEXTS) as (keyof typeof TEXTS)[];
+const NOT_LOADED = /^This page did not load completely/;
 const ready = makeReadyCards(generator, { singles: 2, slogans: 2, sets: 2 });
 
 /** The scripts of the home page, running on a stand-in document. */
-function openPage({ readyCards = undefined as object | undefined, affixes = true, visit = "navigate", loadSentences = () => Promise.resolve(sentences) } = {}) {
+function openPage({ readyCards = undefined as typeof ready | undefined, affixes = true, visit = "navigate", loadSentences = () => Promise.resolve(sentences) } = {}) {
   const source = readyCards ? injectReadyCards(html, readyCards) : html;
   const between = (start: string) => source.split(start)[1].split("</script>")[0];
 
-  const makeElement = (id = "") => {
-    const listeners: ((event: object) => void)[] = [];
-    return {
-      id, listeners, textContent: "", checked: affixes,
-      classList: { contains: () => false },
+  const makeElement = (id = "", tab = "") => {
+    const listeners: (() => void)[] = [];
+    const element = {
+      id, listeners, checked: affixes, disabled: false, active: false, dataset: { tab },
+      textContent: source.match(new RegExp(`id="${id}"[^>]*>([^<]*)<`))?.[1] ?? "",
+      classList: { toggle: (_: string, on: boolean) => { element.active = on; }, contains: () => element.active },
       addEventListener: (_: string, listener: () => void) => { listeners.push(listener); },
-      replaceChildren(...children: { textContent: string }[]) { this.textContent = children.map(c => c.textContent).join("\n"); },
+      replaceChildren: (...children: { textContent: string }[]) => { element.textContent = children.map(c => c.textContent).join("\n"); },
     };
+    return element;
   };
   const elements = new Map<string, ReturnType<typeof makeElement>>();
   const element = (id: string) => {
     if (!elements.has(id)) elements.set(id, makeElement(id));
     return elements.get(id)!;
   };
-  element("ready-cards").textContent = between("id=\"ready-cards\">");
+  const buttons = [...source.matchAll(/data-tab="(.+?)"/g)].map(([, tab]) => makeElement("", tab));
+  const panes = [...source.matchAll(/id="(.+?)" class="tab-content/g)].map(([, id]) => element(id));
+  const lists = new Map([[".tab-bar button", buttons], [".tab-content", panes]]);
 
+  const parsed: (() => void)[] = [];
   const frames: (() => void)[] = [];
   const timers: (() => void)[] = [];
+  const loadReadyFile = vi.fn(() => new Promise(() => {}));
   const makers = Object.fromEntries(Object.entries(cardMakers).map(([name, make]) => [name, vi.fn(make as () => unknown)]));
   const scope = {
-    ...makers, generator, loadSentences,
+    ...makers, generator, loadSentences, loadReadyFile,
     unglish: generator.default,
     realWords: [],
-    document: { getElementById: element, createElement: () => makeElement(), querySelectorAll: () => [] },
+    document: {
+      getElementById: element,
+      createElement: () => makeElement(),
+      querySelectorAll: (selector: string) => lists.get(selector) ?? [],
+      head: { append: () => {} },
+    },
     window: {},
     performance: { getEntriesByType: () => [{ type: visit }] },
+    addEventListener: (_: string, run: () => void) => parsed.push(run),
     requestAnimationFrame: (run: () => void) => frames.push(run),
-    setTimeout: (run: (...args: unknown[]) => void, _: number, ...args: unknown[]) => timers.push(() => run(...args)),
+    setTimeout: (run: () => void) => timers.push(run),
   };
   const pageCode = between("<script type=\"module\">")
     .replace(/^\s*import .*;$/gm, "")
     .replace("import('./wordList.js')", "loadSentences()");
   const start = new Function(...Object.keys(scope), `${between("<script>")}\nreturn () => {${pageCode}};`)(...Object.values(scope)) as () => void;
 
+  const text = (id: string) => String(element(id).textContent);
+  const click = (target: ReturnType<typeof makeElement>) => target.listeners.forEach(listener => listener());
   return {
     start,
+    parsed: () => parsed.forEach(run => run()),
     paint: () => frames.splice(0).forEach(run => run()),
     loadCards: () => timers.splice(0).forEach(run => run()),
-    press(id: string) {
-      for (const at of [element(id), element("content-text")]) at.listeners.forEach(listener => listener({ target: element(id) }));
-    },
-    texts: () => Object.fromEntries(CARDS.map(id => [id, element(id).textContent])),
+    press: (name: string) => click(element(`refresh-${name}`)),
+    text,
+    texts: () => Object.fromEntries(CARDS.map(id => [id, text(id)])),
+    openTab: (tab: string) => click(buttons.find(button => button.dataset.tab === tab)!),
+    tab: () => [buttons, panes].map(all => all.filter(one => one.disabled || one.active).map(one => one.dataset.tab || one.id)),
+    statsRuns: () => loadReadyFile.mock.calls.length,
     switchAffixes: (on: boolean) => { element("morph-toggle").checked = on; },
+    pressAffixes: () => click(element("morph-toggle")),
     listSeeds: () => makers.wordListOptions.mock.results.map(({ value }) => (value as { seed: number }).seed),
     made: () => Object.fromEntries(Object.entries(makers).map(([name, make]) => [name, make.mock.calls.length])),
   };
@@ -65,7 +86,7 @@ function openPage({ readyCards = undefined as object | undefined, affixes = true
 type Page = ReturnType<typeof openPage>;
 
 const seedRandom = (seed: number) => vi.spyOn(Math, "random").mockImplementation(generator.createSeededRng(seed));
-const run = (page: Page) => { page.start(); page.paint(); page.loadCards(); };
+const run = (page: Page) => { page.start(); page.parsed(); page.paint(); page.loadCards(); };
 const makesAll = (page: Page) => vi.waitFor(() => expect(page.made()).toEqual({
   singleCard: 1, sloganCard: 1, wordListOptions: 1, haikuCard: 1, sentenceCard: 1, paragraphCard: 1,
 }), { timeout: 30_000 });
@@ -87,14 +108,14 @@ describe("ready-made cards", () => {
     live.loadCards();
     await vi.waitFor(() => expect(live.texts()["paragraph-stats"]).not.toBe(""), { timeout: 30_000 });
     // The build skips some seeds.
-    const pressUntil = (button: string, card: string) => {
+    const pressUntil = (name: string, card: string) => {
       for (let seed = 0; seed < 20 && live.texts()[card] !== shown[card]; seed++) {
         seedRandom(seed);
-        live.press(button);
+        live.press(name);
       }
     };
-    pressUntil("refresh-single", "single-written");
-    pressUntil("refresh-slogan", "slogan-text");
+    pressUntil("single", "single-written");
+    pressUntil("slogan", "slogan-text");
     expect(live.texts()).toEqual(shown);
   });
 
@@ -113,31 +134,20 @@ describe("ready-made cards", () => {
     expect(slogans.map(slogan => words.filter(word => slogan.includes(word)))).toEqual([["wug"], ["blick"], ["tulver"]]);
   });
 
-  it("stay when the page's code starts, and an early press is done once", async () => {
-    const page = openPage({ readyCards: ready });
-    const before = page.texts();
-    for (let i = 0; i < 5; i++) {
-      page.press("refresh-single");
-      page.press("refresh-haiku");
+  it("start with a haiku, sentence and paragraph that share their words", () => {
+    for (let i = 0; i < 20; i++) {
+      const page = openPage({ readyCards: ready });
+      const set = ready.sets.find(({ haiku }) => haiku.written === page.text("haiku-written"))!;
+      expect(page.text("sentence-text")).toBe(set.sentence);
+      expect(page.text("paragraph-text")).toBe(set.paragraph.texts.join("\n"));
     }
-    expect(page.texts()).toEqual(before);
-
-    run(page);
-    await vi.waitFor(() => expect(page.made().haikuCard).toBe(1), { timeout: 30_000 });
-    expect(page.made()).toEqual({ singleCard: 1, sloganCard: 0, wordListOptions: 1, haikuCard: 1, sentenceCard: 0, paragraphCard: 0 });
-    const after = page.texts();
-    expect(CARDS.filter(id => after[id] !== before[id])).toEqual(["single-written", "single-ipa", "haiku-written", "haiku-ipa"]);
-
-    page.press("refresh-haiku");
-    page.press("refresh-sentence");
-    expect(page.made()).toMatchObject({ haikuCard: 2, sentenceCard: 1 });
   });
 
   it("share their word list with the first new sentences, but not with those after the affix switch", async () => {
     const page = openPage({ readyCards: { ...ready, sets: [{ ...ready.sets[1], seed: 12345 }] } });
     run(page);
     await vi.waitFor(() => expect(page.listSeeds()).toEqual([12345]));
-    page.press("morph-toggle");
+    page.pressAffixes();
     await vi.waitFor(() => expect(page.listSeeds()).toHaveLength(2));
     expect(page.listSeeds()[1]).not.toBe(12345);
   });
@@ -146,8 +156,42 @@ describe("ready-made cards", () => {
     expect(new Set(Object.values(openPage({ readyCards: ready, visit: "back_forward" }).texts()))).toEqual(new Set([""]));
   });
 
-  it("are not shown when the browser remembers that affixes are off", async () => {
+  it("answer each press once, until the page's code can", async () => {
+    const page = openPage({ readyCards: ready });
+    const pressAll = () => {
+      for (const name of NAMES) {
+        const before = page.text(TEXTS[name]);
+        page.press(name);
+        expect(page.text(TEXTS[name])).not.toBe(before);
+      }
+    };
+    page.switchAffixes(false);
+    NAMES.forEach(page.press);
+    page.switchAffixes(true);
+    pressAll();
+    pressAll();
+    page.start();
+    page.parsed();
+    pressAll();
+    page.paint();
+    page.loadCards();
+    await vi.waitFor(() => expect(page.made().wordListOptions).toBe(1), { interval: 1 });
+    pressAll();
+    expect(page.made()).toEqual({ singleCard: 1, sloganCard: 1, wordListOptions: 1, haikuCard: 0, sentenceCard: 0, paragraphCard: 0 });
+
+    // The paragraph is the last card to get words from the finished list.
+    const before = page.texts();
+    await vi.waitFor(() => {
+      page.press("paragraph");
+      expect(page.made().paragraphCard).toBe(1);
+    }, { timeout: 30_000 });
+    expect(page.made()).toEqual({ singleCard: 1, sloganCard: 1, wordListOptions: 1, haikuCard: 0, sentenceCard: 0, paragraphCard: 1 });
+    expect(page.texts()).toEqual({ ...before, "paragraph-text": page.text("paragraph-text"), "paragraph-stats": page.text("paragraph-stats") });
+  });
+
+  it("are not shown while the browser remembers that affixes are off, and presses wait for the page's code", async () => {
     const page = openPage({ readyCards: ready, affixes: false });
+    for (let i = 0; i < 3; i++) NAMES.forEach(page.press);
     expect(new Set(Object.values(page.texts()))).toEqual(new Set([""]));
     run(page);
     await makesAll(page);
@@ -155,26 +199,74 @@ describe("ready-made cards", () => {
 
   it("go when affixes are off by the time the page's code starts", async () => {
     const page = openPage({ readyCards: ready });
+    NAMES.forEach(page.press);
     page.switchAffixes(false);
     run(page);
     await makesAll(page);
   });
+});
 
-  it("do not stay without a message when affixes are off and the code for the sentences does not load", async () => {
-    const page = openPage({ readyCards: ready, loadSentences: () => Promise.reject(new Error("offline")) });
+describe("a tab", () => {
+  it("opens at once, and the page's code fills only the open one", () => {
+    const page = openPage();
+    page.openTab("content-lexicon");
+    page.openTab("content-stats");
+    page.start();
+    page.parsed();
+    expect(page.tab()).toEqual([["content-stats"], ["content-loading"]]);
+    expect(page.text("content-loading")).toBe("Loading...");
+
+    page.paint();
+    expect(page.tab()).toEqual([["content-stats"], ["content-stats"]]);
+    expect(page.statsRuns()).toBe(1);
+
+    page.openTab("content-text");
+    expect(page.tab()).toEqual([["content-text"], ["content-text"]]);
+    page.openTab("content-stats");
+    expect(page.tab()).toEqual([["content-stats"], ["content-stats"]]);
+    expect(page.statsRuns()).toBe(1);
+    page.pressAffixes();
+    expect(page.statsRuns()).toBe(2);
+  });
+});
+
+describe("a failed download", () => {
+  it("of the page's code is reported at the top, in the tabs and by a card with nothing else to show", () => {
+    const page = openPage({ readyCards: ready });
+    const before = page.texts();
+    page.openTab("content-debug");
+    page.parsed();
+    expect(page.texts()).toEqual(before);
+    expect(page.text("build-info")).toMatch(NOT_LOADED);
+    expect(page.tab()).toEqual([["content-debug"], ["content-loading"]]);
+    expect(page.text("content-loading")).toMatch(NOT_LOADED);
+
+    for (const name of NAMES) {
+      page.press(name);
+      expect(page.text(TEXTS[name])).not.toBe(before[TEXTS[name]]);
+      expect(page.text(TEXTS[name])).not.toMatch(NOT_LOADED);
+    }
     page.switchAffixes(false);
-    run(page);
-    await vi.waitFor(() => {
-      for (const id of ["haiku-written", "sentence-text", "paragraph-text"]) expect(page.texts()[id]).toMatch(/^This did not load/);
-    });
+    NAMES.forEach(page.press);
+    for (const name of NAMES) expect(page.text(TEXTS[name])).toMatch(NOT_LOADED);
   });
 
-  it("stay when the code for the sentences does not load, and a press says so", async () => {
+  it("of the page's code is reported by every card when there are no ready-made ones", () => {
+    const page = openPage();
+    page.parsed();
+    for (const name of NAMES) expect(page.text(TEXTS[name])).toMatch(NOT_LOADED);
+  });
+
+  it("of the code for the sentences is reported by the next press only", async () => {
     const page = openPage({ readyCards: ready, loadSentences: () => Promise.reject(new Error("offline")) });
+    page.press("sentence");
     const before = page.texts();
-    page.press("refresh-sentence");
     run(page);
-    await vi.waitFor(() => expect(page.texts()["sentence-text"]).toMatch(/^This did not load/));
-    expect(page.texts()).toEqual({ ...before, "sentence-text": page.texts()["sentence-text"] });
+    await vi.waitFor(() => {
+      page.press("sentence");
+      expect(page.text("sentence-text")).toMatch(NOT_LOADED);
+    });
+    expect(page.texts()).toEqual({ ...before, "sentence-text": page.text("sentence-text") });
+    expect(page.text("build-info")).not.toMatch(NOT_LOADED);
   });
 });

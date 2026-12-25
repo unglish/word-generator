@@ -318,7 +318,6 @@
         // Only the haiku, sentence, paragraph and game need this code, so the first word does not wait for it.
         const sentenceCode = import('./wordList.js');
         sentenceCode.catch(() => {}); // Each part that needs it reports a failed download.
-        const notLoaded = 'This did not load. Check your connection, then reload the page.';
         let isRealWord;
 
         const BUILD_INFO = '__BUILD_INFO__'; // Replaced during build
@@ -339,27 +338,18 @@
 
             const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
-            async function loadCards(keepCards) {
+            async function loadCards() {
                 let sentences;
                 try {
                     sentences = await sentenceCode;
                 } catch {
                     // Chrome keeps a failed import for the life of the page, so only a reload can fetch it again.
-                    const failedCards = {
-                        haiku: { written: notLoaded, ipa: '' },
-                        sentence: notLoaded,
-                        paragraph: { texts: [notLoaded], stats: '' },
-                    };
-                    for (const [name, content] of Object.entries(failedCards)) {
-                        const explain = () => showCard[name](content);
-                        onPress(`refresh-${name}`, explain);
-                        if (!keepCards) explain();
-                    }
+                    for (const name of ['haiku', 'sentence', 'paragraph']) onPress(name, () => showCard[name](notLoaded));
                     return;
                 }
                 // One list of words for the whole page, so the cards share a vocabulary.
                 // The first one is the list that the ready-made cards on the page come from.
-                let seed = keepCards ? readySeed : undefined;
+                let seed = useMorph() ? decks.seed?.[0] : undefined;
                 const wordList = sentences.createWordList(() => {
                     const options = wordListOptions(generator, useMorph(), seed);
                     seed = undefined;
@@ -369,26 +359,12 @@
                 wordList.renew();
                 for (const [name, makeCard] of [['haiku', haikuCard], ['sentence', sentenceCard], ['paragraph', paragraphCard]]) {
                     const card = lexicon => showCard[name](makeCard(sentences, lexicon));
-                    onPress(`refresh-${name}`, () => wordList.use(card));
-                    if (!keepCards) wordList.use(card);
+                    const answer = () => wordList.use(card);
+                    // Until the list is ready, a ready-made card is the quicker answer.
+                    onPress(name, () => showReady(name) || answer());
+                    wordList.use(() => onPress(name, answer));
                 }
             }
-
-            // --- Tab switching ---
-            document.querySelectorAll('.tab-bar button').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    document.querySelectorAll('.tab-bar button').forEach(b => b.disabled = false);
-                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                    btn.disabled = true;
-                    $(btn.dataset.tab).classList.add('active');
-                    if (btn.dataset.tab === 'content-lexicon') initLexicon();
-                    if (btn.dataset.tab === 'content-stats') initStats();
-                    if (btn.dataset.tab === 'content-debug') initDebug();
-                });
-            });
-
-            onPress('refresh-single', genSingleWord);
-            onPress('refresh-slogan', genSlogan);
 
             // ===== LEXICON TAB =====
 
@@ -1307,16 +1283,19 @@
                 generateDebugWord();
             }
 
+            // From here on this code answers the presses, not the page's first script.
             requestAnimationFrame(() => {
-                // The ready-made words use affixes, so they go if the switch is off by now. Chrome
-                // restores a switch only after it has parsed the page.
-                const keepCards = cardsReady && useMorph();
-                if (!keepCards) {
-                    genSingleWord();
-                    genSlogan();
-                }
+                // The ready-made words use affixes, so they go if the switch is off by now.
+                if (!useMorph()) for (const name in showCard) waiting.add(name);
+                onPress('single', genSingleWord);
+                onPress('slogan', genSlogan);
                 // Let the page paint before the word list is coined.
-                setTimeout(loadCards, 0, keepCards);
+                setTimeout(loadCards);
+                onTab(tab => {
+                    if (tab === 'content-lexicon') initLexicon();
+                    if (tab === 'content-stats') initStats();
+                    if (tab === 'content-debug') initDebug();
+                });
             });
         }
     </script>
@@ -1376,10 +1355,12 @@
             </div>
         </div>
 
+        <p id="content-loading" class="tab-content">Loading...</p>
+
         <!-- Cards made by the build (scripts/inject-ready-cards.js). Without them, the page's code makes the first ones. -->
         <script type="application/json" id="ready-cards"></script>
         <script>
-            // Runs before the first paint, long before the page's own code has arrived.
+            // Runs before the first paint, and answers every press until the page's own code takes over.
             const fill = (id, text) => { document.getElementById(id).textContent = text; };
             const showCard = {
                 single({ written, ipa }) {
@@ -1402,20 +1383,62 @@
                 },
             };
 
-            // The ready-made words use affixes. A browser may remember that the visitor switched those off.
-            // When a visitor comes back, Chrome restores the switch only after it has parsed the page.
+            // Ready-made cards for each button. All decks start at one random place: the haiku, sentence and paragraph there share
+            // their words, and the seed there makes those words again. A visitor who comes back gets none of them,
+            // because Chrome restores the affix switch only after it has parsed the page.
             const comingBack = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
-            const readyCards = document.getElementById('ready-cards').textContent;
-            const cardsReady = readyCards !== '' && !comingBack && document.getElementById('morph-toggle').checked;
-            let readySeed;
-            if (cardsReady) {
-                const anyOf = list => list[Math.floor(Math.random() * list.length)];
-                const { singles, slogans, sets } = JSON.parse(readyCards);
-                const { seed, ...texts } = anyOf(sets);
-                const first = { single: anyOf(singles), slogan: anyOf(slogans), ...texts };
-                for (const name in first) showCard[name](first[name]);
-                readySeed = seed;
+            const decks = JSON.parse(!comingBack && document.getElementById('ready-cards').textContent || '{}');
+            const place = Math.random();
+            for (const deck of Object.values(decks)) deck.push(...deck.splice(0, place * deck.length));
+
+            /** Shows the next ready-made card, if there is one. They use affixes, so they do not count while the visitor has those off. */
+            function showReady(name) {
+                const card = document.getElementById('morph-toggle').checked && decks[name]?.shift();
+                if (!card) return false;
+                decks[name].push(card);
+                showCard[name](card);
+                return true;
             }
+
+            // What a press on each ↻ does for now. The first card comes the same way. If no ready-made card can answer, it waits for the page's code.
+            const answers = {};
+            const waiting = new Set();
+            for (const name in showCard) {
+                answers[name] = () => waiting[showReady(name) ? 'delete' : 'add'](name);
+                answers[name]();
+                document.getElementById('refresh-' + name).addEventListener('click', () => answers[name]());
+            }
+            function onPress(name, answer) {
+                answers[name] = answer;
+                if (waiting.delete(name)) answer();
+            }
+
+            // A tab opens at once, and says that it is loading until the page's code can fill it.
+            let openTab = 'content-text';
+            let fillTab;
+            function showTab(tab) {
+                openTab = tab;
+                const pane = fillTab || tab === 'content-text' ? tab : 'content-loading';
+                for (const b of document.querySelectorAll('.tab-bar button')) b.disabled = b.dataset.tab === tab;
+                for (const c of document.querySelectorAll('.tab-content')) c.classList.toggle('active', c.id === pane);
+                fillTab?.(tab);
+            }
+            for (const b of document.querySelectorAll('.tab-bar button')) b.addEventListener('click', () => showTab(b.dataset.tab));
+            function onTab(answer) {
+                fillTab = answer;
+                showTab(openTab);
+            }
+
+            const message = 'This page did not load completely. Check your connection, then reload it.';
+            // Every card can show this, whatever its parts are called.
+            const notLoaded = { written: message, ipa: '', texts: [message], stats: '', toString: () => message };
+            // By this event the page's code has run, unless it did not load.
+            addEventListener('DOMContentLoaded', () => {
+                if (document.getElementById('build-info').textContent !== 'Loading...') return;
+                fill('build-info', message);
+                fill('content-loading', message);
+                for (const name in showCard) onPress(name, () => showReady(name) || showCard[name](notLoaded));
+            });
 
             document.getElementById('speak-single').addEventListener('click', () => {
                 const word = document.getElementById('single-written').textContent;
@@ -1425,14 +1448,6 @@
                 utt.rate = 0.85;
                 speechSynthesis.speak(utt);
             });
-
-            // A press that comes before the page's code is done once, when the code asks for that button.
-            const pressed = new Set();
-            document.getElementById('content-text').addEventListener('click', event => pressed.add(event.target.id));
-            function onPress(id, act) {
-                document.getElementById(id).addEventListener('click', act);
-                if (pressed.has(id)) act();
-            }
         </script>
 
         <div id="content-lexicon" class="tab-content">
