@@ -25,18 +25,20 @@ type Listener = (t: TelemetryMessage) => void;
  */
 const FULL_RATE = 48000;
 const LIGHT_RATE = 36000;
-/** The test run, in seconds of silence. The first readings only warm the engine up. */
-const TEST_S = 0.5;
-const WARM_UP_S = 0.2;
-/** Share of the audio thread's time that silence may take at 48 kHz. From about 0.8, words break up. */
-const MAX_LOAD = 0.6;
+/** Seconds of sound that may go missing around a word before the voice changes to the light rate. */
+const MAX_LOST_S = 0.1;
+/**
+ * Share of the audio thread's time the voice takes at the full rate from which on the light one comes late
+ * too. Chromium drops what comes late, and then more of a word gets lost at the light rate than at the full one.
+ */
+const MAX_LOAD = 1.35;
 
-/** Open the sound at a rate the voice can run at here. A browser that refuses it uses its own. */
-function openContext(slow: boolean): AudioContext {
+/** Open the sound at the full or the light rate. A browser that refuses it uses its own. */
+function openContext(light: boolean): AudioContext {
   const open = (o?: AudioContextOptions) => new (audioContextCtor())({ latencyHint: "interactive", ...o });
   try {
     // Computing 50 ms ahead (Chromium does, others ignore it) keeps a short delay from being heard.
-    if (slow) return open({ latencyHint: 0.05, sampleRate: LIGHT_RATE });
+    if (light) return open({ latencyHint: 0.05, sampleRate: LIGHT_RATE });
     const ctx = open();
     const sampleRate = Math.min(FULL_RATE, Math.max(LIGHT_RATE, ctx.sampleRate));
     if (sampleRate === ctx.sampleRate) return ctx;
@@ -45,12 +47,6 @@ function openContext(slow: boolean): AudioContext {
   } catch {
     return open();
   }
-}
-
-/** The voice in this context. The worklet instantiates the engine from the module compiled at startup. */
-async function voiceNode(ctx: BaseAudioContext): Promise<AudioWorkletNode> {
-  await ctx.audioWorklet.addModule(workletUrl);
-  return new AudioWorkletNode(ctx, "chimera", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { module: chimeraModule() } });
 }
 
 export class AudioEngine {
@@ -66,10 +62,10 @@ export class AudioEngine {
   private speakId = 0;
   /** In-flight graph build so concurrent start() calls share one worklet load. */
   private startPromise: Promise<void> | null = null;
-  /** This device cannot run the voice at the full rate, or the test run is not over yet. */
-  private slow = false;
-  /** The sound was opened at the light rate. */
+  /** This output runs at the light rate. */
   private light = false;
+  /** An output at the light rate, opened beside this one after a word broke up. */
+  private next: AudioEngine | null = null;
 
   get running(): boolean {
     return !!this.ctx && this.ctx.state === "running";
@@ -80,33 +76,28 @@ export class AudioEngine {
     return !!this.node;
   }
 
+  /** Seconds of sound that did not come in time so far. Only Chromium counts the blocks it left out. */
+  private lost(): number {
+    const { currentTime, playbackStats } = this.ctx as AudioContext & { playbackStats?: { underrunDuration: number } };
+    return performance.now() / 1000 - currentTime + (playbackStats?.underrunDuration ?? 0);
+  }
+
   /**
-   * Find out whether this device can run the voice at the full rate, with a short silent run on a
-   * thread of its own that needs no tap. Call it before a tap can reach prime(), which opens the sound
-   * at once and cannot wait for the answer. Until the answer is known, a tap gets the light rate: it
-   * sounds nearly the same, while too high a rate would break the voice for the whole visit. If no
-   * word has asked for the voice by then, the next tap on a fast device opens the sound again.
+   * After a word that broke up at the full rate, open an output at the light rate. It may start late, or
+   * never (seen in WebKit on Linux), so this one speaks on until a word finds the other one running.
    */
-  async testSpeed(): Promise<void> {
-    this.slow = true;
-    let lowest = Infinity;
-    try {
-      // A browser gives a tab in the background so little time that every device looks slow.
-      if (document.hidden) await new Promise((shown) => document.addEventListener("visibilitychange", shown, { once: true }));
-      const ctx = new OfflineAudioContext(1, TEST_S * FULL_RATE, FULL_RATE);
-      const node = await voiceNode(ctx);
-      node.port.onmessage = ({ data }: MessageEvent<FromWorklet>) => {
-        if (data.type !== "telemetry" || data.t.clock < WARM_UP_S) return;
-        // The lowest reading counts: a busy moment can only make the device look slower than it is.
-        lowest = Math.min(lowest, data.load);
-        this.slow = lowest > MAX_LOAD;
-      };
-      node.connect(ctx.destination);
-      await ctx.startRendering();
-    } catch {
-      // This browser cannot do the run.
-    }
-    if (lowest === Infinity) this.slow = false;
+  private checkWord(lostBefore: number, load: number): void {
+    if (this.light || this.next || this.lost() - lostBefore < MAX_LOST_S) return;
+    if (load > MAX_LOAD && /Chrome\//.test(navigator.userAgent)) return;
+    this.next = new AudioEngine();
+    this.next.light = true;
+    void this.next.start().catch(() => {});
+  }
+
+  private takeOver({ ctx, node, analyser, master, keepAlive, sampleRate, light }: AudioEngine): void {
+    node!.port.onmessage = this.node!.port.onmessage;
+    void this.ctx!.close();
+    Object.assign(this, { ctx, node, analyser, master, keepAlive, sampleRate, light, next: null });
   }
 
   /**
@@ -120,14 +111,9 @@ export class AudioEngine {
   prime(): void {
     // Must run inside the gesture turn, before any await.
     unlockIosPlaybackSession();
-    if (this.ctx && this.light && !this.slow && !this.startPromise) {
-      // An early tap opened it before the test run was over, and this device is fast. Nothing has played yet.
-      void this.ctx.close();
-      this.ctx = this.keepAlive = null;
-    }
+    this.next?.prime(); // Safari may let it run only from the next tap on.
     if (!this.ctx) {
-      this.light = this.slow;
-      this.ctx = openContext(this.slow);
+      this.ctx = openContext(this.light);
       this.sampleRate = this.ctx.sampleRate;
     }
     this.unlockOutput(this.ctx, this.master ?? this.ctx.destination);
@@ -149,7 +135,7 @@ export class AudioEngine {
     } catch {
       // unlock is best-effort; resume below still matters
     }
-    void ctx.resume();
+    ctx.resume().catch(() => {}); // Firefox rejects it if the output closes meanwhile
   }
 
   /** Keep a near-silent oscillator running so iOS does not tear down the media session. */
@@ -174,6 +160,7 @@ export class AudioEngine {
   async start(): Promise<void> {
     // Always prime first so a Speak click unlocks before any await yields the gesture.
     this.prime();
+    if (this.next?.running && this.next.graphReady) this.takeOver(this.next);
     const ctx = this.ctx!;
     if (this.node) {
       this.unlockOutput(ctx, this.master ?? ctx.destination);
@@ -191,7 +178,9 @@ export class AudioEngine {
   }
 
   private async buildGraph(ctx: AudioContext): Promise<void> {
-    const node = await voiceNode(ctx);
+    await ctx.audioWorklet.addModule(workletUrl);
+    // the worklet instantiates the engine from the module compiled at startup (main.tsx)
+    const node = new AudioWorkletNode(ctx, "chimera", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { module: chimeraModule() } });
     this.node = node;
     const master = ctx.createGain();
     // Demo default: a bit hotter than Chimera's 0.8 so short nonce words are obvious on laptop speakers.
@@ -227,9 +216,21 @@ export class AudioEngine {
   /** Send a gestural plan (times relative to now). Returns the request id. */
   schedule(plan: { gestures: import("../wasm/types.ts").Gesture[]; segments: import("../wasm/types.ts").PlannedSegment[]; end: number }, replace = true): number {
     const id = ++this.speakId;
-    // With the longer buffer, one block is lost just after the sound opens. The first word starts after that.
-    const lead = id === 1 && (this.ctx?.baseLatency ?? 0) > 0.03 ? 0.15 : undefined;
-    this.send({ type: "schedule", gestures: plan.gestures, segments: plan.segments, end: plan.end, id, replace, lead });
+    // Counted from 0.1 s into the word on: a sound device that is slow to start has not lost anything.
+    const from = this.ctx!.currentTime + 0.1;
+    let lost = Infinity;
+    let load = 0;
+    let reports = 0;
+    const off = this.onTelemetry((m) => {
+      if (this.ctx!.currentTime < from) return;
+      if (!reports++) lost = this.lost();
+      load += m.load;
+    });
+    setTimeout(() => {
+      off();
+      if (id === this.speakId) this.checkWord(lost, load / reports);
+    }, 1000 * (plan.end + 0.3));
+    this.send({ type: "schedule", gestures: plan.gestures, segments: plan.segments, end: plan.end, id, replace });
     return id;
   }
 
