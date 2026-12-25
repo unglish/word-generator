@@ -134,7 +134,7 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
 
   it("repairs open final /ə/ when a Latinate suffix redraws to -ing (#462)", () => {
     const { seed, word } = searchSeeds(
-      { property: "an open /ə/ root redrawn to -ing and repaired before spelling", limit: 1_000, firstSeed: 32_000 },
+      { property: "an open /ə/ root redrawn to -ing and repaired before spelling", limit: 1_000, firstSeed: 60_000 },
       (seed) => {
         const candidate = repairing.generateWord({ seed, trace: true });
         const redrawnToIng = candidate.trace?.morphology?.hostRedraws?.[0]?.selected === "ing"

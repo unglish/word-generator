@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig } from "../index.js";
 import { createSeededRng } from "../utils/random.js";
 import normalization from "../../data/cmu/phoneme-normalization.json";
+import ordinaryLengths from "../../data/cmu/ordinary/lengths.json";
 import ordinaryPhonemes from "../../data/cmu/ordinary/phonemes.json";
 import references from "../../evaluation/corpus/stage-references.json";
 import thresholds from "../config/phoneme-thresholds.json";
@@ -70,9 +71,9 @@ describe("Lexicon stage quality", () => {
     expect(gap.absGapPct, gap.phoneme).toBeLessThanOrEqual(limits.maxAbsoluteGapPct);
 
     if (stage === "finished") {
-      expect(lengthTotalVariationPct(syllableCounts, references.fullCmu.syllables))
+      expect(lengthTotalVariationPct(syllableCounts, ordinaryLengths.syllables))
         .toBeLessThanOrEqual(stageLimits.finished.maxFinishedSyllableTV);
-      expect(meanSyllableGap(syllableCounts, references.fullCmu.syllables))
+      expect(meanSyllableGap(syllableCounts, ordinaryLengths.syllables))
         .toBeLessThanOrEqual(stageLimits.finished.maxFinishedMeanSyllableGap);
     } else {
       expect(lengthTotalVariationPct(codaCounts, references.roots.finalCodaLengths))
