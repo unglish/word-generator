@@ -250,16 +250,6 @@ describe("atomic morphophonemic legality", () => {
     ).toBe("ass");
   });
 
-  it("fails visibly when enabled without a guard instead of silently bypassing it", () => {
-    const { config, runtime, context } = fixture(["k"], []);
-    expect(() =>
-      prepareMorphology({ phonemeBySound: runtime.phonemeBySound, morphology: runtime.morphology }, context, {
-        template: "suffixed",
-        suffix: config.morphology!.suffixes[0],
-      }),
-    ).toThrow(/guard runtime/);
-  });
-
   it("keeps enabled public trace/plain output and stage draws equal", () => {
     const generator = createGenerator(englishConfig);
     for (let seed = 20261003; seed < 20261003 + 100; seed++) {

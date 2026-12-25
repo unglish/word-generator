@@ -55,18 +55,7 @@ interface ResolvedAffixChoice {
 // ---------------------------------------------------------------------------
 
 function pickAffix(affixes: readonly Affix[], rand: RNG): Affix {
-  if (affixes.length === 0) {
-    throw new Error("getWeightedOption requires at least one option");
-  }
-  let totalWeight = 0;
-  for (let i = 0; i < affixes.length; i++) totalWeight += affixes[i].frequency;
-  const randomValue = rand() * totalWeight;
-  let cumulativeWeight = 0;
-  for (let i = 0; i < affixes.length; i++) {
-    cumulativeWeight += affixes[i].frequency;
-    if (randomValue < cumulativeWeight) return affixes[i];
-  }
-  return affixes[affixes.length - 1];
+  return getWeightedOption(affixes.map((affix) => [affix, affix.frequency]), rand);
 }
 
 function planSuffix(config: MorphologyConfig, rand: RNG) {
@@ -87,15 +76,7 @@ function pickTemplate(
   const w = rootSyllables === undefined
     ? weights
     : weights.byRootSyllables?.[rootSyllables] ?? weights;
-  const total = w.bare + w.suffixed + w.prefixed + w.both;
-  const randomValue = rand() * total;
-  let cumulative = w.bare;
-  if (randomValue < cumulative) return "bare";
-  cumulative += w.suffixed;
-  if (randomValue < cumulative) return "suffixed";
-  cumulative += w.prefixed;
-  if (randomValue < cumulative) return "prefixed";
-  return "both";
+  return getWeightedOption([["bare", w.bare], ["suffixed", w.suffixed], ["prefixed", w.prefixed], ["both", w.both]], rand);
 }
 
 function hasPositiveWeight(affix: Affix): boolean {
@@ -135,7 +116,7 @@ function resolveCompatibleAffix(
   }
   const selected = compatible.length === 1
     ? compatible[0]
-    : getWeightedOption(compatible.map((candidate) => [candidate, candidate.frequency]), rand);
+    : pickAffix(compatible, rand);
   return {
     affix: selected,
     redraw: {

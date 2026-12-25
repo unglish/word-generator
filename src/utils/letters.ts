@@ -1,4 +1,4 @@
-export const VOWEL_LETTERS = new Set(["a", "e", "i", "o", "u", "y"]);
+const VOWEL_LETTERS = new Set(["a", "e", "i", "o", "u", "y"]);
 
 /**
  * Check if a character is a vowel letter.
@@ -14,13 +14,6 @@ export function isVowelChar(ch: string, idx: number, str: string): boolean {
   return VOWEL_LETTERS.has(lower);
 }
 
-export function isConsonantLetter(
-  ch: string,
-  idx?: number,
-  str?: string,
-): boolean {
-  if (idx !== undefined && str !== undefined) {
-    return !isVowelChar(ch, idx, str);
-  }
-  return !VOWEL_LETTERS.has(ch.toLowerCase());
+export function isConsonantLetter(ch: string, idx: number, str: string): boolean {
+  return !isVowelChar(ch, idx, str);
 }
