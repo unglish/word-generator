@@ -8,7 +8,7 @@ import type { Phoneme, Syllable } from "../../types.js";
 import { createSeededRng } from "../../utils/random.js";
 import { createReferencePairChainWriter } from "../../test-support/reference-pair-chain.js";
 import { TraceCollector } from "../trace.js";
-import { FITTED_PAIR_BIGRAM_TABLE_VERSION, loadFittedPairBigramTable } from "./fitted-pair-bigram-data.js";
+import { FITTED_PAIR_BIGRAM_TABLE_VERSION } from "./fitted-pair-bigram-data.js";
 import { createFittedPairChainWriter, type MisreadPair } from "./fitted-pair-chain.js";
 import type { JoinOdds } from "./fitted-pair-joins.js";
 import { FITTED_PAIR_TRIGRAM_TABLE_VERSION } from "./fitted-pair-trigram-data.js";
@@ -41,7 +41,7 @@ function toyWriters(
   joins?: JoinOdds,
   misread: readonly MisreadPair[] = [],
 ) {
-  const source = loadFittedPairBigramTable().source;
+  const { source } = englishWriterConfig.table;
   const pairs = ["", ...new Set(roots.flat())];
   const number = (key: string) => pairs.indexOf(key);
   const bigram = pairs.map(() => new Map<number, number>());

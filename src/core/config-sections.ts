@@ -29,6 +29,7 @@ import type { RootPhonotactics } from "./phonotactic-tables.js";
 import type { RootRulesConfig } from "./root-engine.js";
 import type { BoundaryDropPolicy } from "./segment-boundaries.js";
 import type { RootShapeWeights } from "./shape-planner.js";
+import type { FittedSpellings } from "./writers/fitted-tables.js";
 
 /** Sounds, which sequences of them are legal, and stress. Built into one set of shared tables. */
 export interface PhonologySection extends RootPhonotactics {
@@ -67,6 +68,7 @@ export interface PronunciationSection {
 
 export interface SpellingSection {
   writer: string;
+  tables: FittedSpellings;
   /** Every sound the writer has to spell. */
   sounds: readonly string[];
   fallbackSpellings: ReadonlyMap<string, string>;
@@ -135,6 +137,7 @@ function spellingSection(config: LanguageConfig): SpellingSection {
   const sounds = config.phonemes.map(({ sound }) => sound);
   return {
     writer: optionalSetting(config, "writer") ?? DEFAULT_WRITER_ID,
+    tables: config.fittedSpellings,
     sounds,
     fallbackSpellings: new Map(sounds.flatMap((sound) => {
       const form = readFallbackSpelling(forms, sound);

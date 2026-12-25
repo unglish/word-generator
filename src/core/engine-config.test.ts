@@ -162,6 +162,16 @@ describe("engine-owned configuration", () => {
     })).not.toContain("s");
   });
 
+  it("spells roots from the config's own spelling tables", () => {
+    const { bigrams } = englishConfig.fittedSpellings;
+    const pairs = bigrams.pairs.map((pair) => pair.replace(/^sh /, "sz "));
+    const spellings = (config: LanguageConfig) => createGenerator(config)
+      .generateWords(500, { seed: 1, morphology: false }).map(({ written }) => written.clean).join(" ");
+    expect(spellings(englishConfig)).not.toContain("sz");
+    expect(spellings({ ...englishConfig, fittedSpellings: { ...englishConfig.fittedSpellings, bigrams: { ...bigrams, pairs } } }))
+      .toContain("sz");
+  });
+
   it("takes the fitted engine's onset classes from the config's inventory", () => {
     const original = rootPhonologyFor(englishConfig).tables.sonorityBySound;
     const relabelled = rootPhonologyFor(hRelabelledAsGlide()).tables.sonorityBySound;

@@ -5,10 +5,8 @@
  * above the chain's own chance.
  */
 import { describe, expect, it } from "vitest";
-import { loadFittedPairBigramTable } from "./fitted-pair-bigram-data.js";
-import {
-  FITTED_PAIR_JOIN_TABLE_VERSION, joinBefore, joinContext, loadFittedPairJoinTable, type FittedPairJoinTable,
-} from "./fitted-pair-join-data.js";
+import { englishConfig } from "../../index.js";
+import { FITTED_PAIR_JOIN_TABLE_VERSION, joinBefore, joinContext, type FittedPairJoinTable } from "./fitted-pair-join-data.js";
 import { createJoinOdds } from "./fitted-pair-joins.js";
 
 /** Witten-Bell on two outcomes over `lower`, from the joined and split counts by hand. */
@@ -20,7 +18,7 @@ const consonant = (sound: string) => ({ sound, vowel: false });
 const vowel = (sound: string) => ({ sound, vowel: true });
 
 describe("pair join odds (#604 W5)", () => {
-  const source = loadFittedPairBigramTable().source;
+  const { source } = englishConfig.fittedSpellings.joins;
   const table: FittedPairJoinTable = {
     version: FITTED_PAIR_JOIN_TABLE_VERSION, source,
     windows: {
@@ -93,14 +91,13 @@ describe("pair join odds (#604 W5)", () => {
     expect(joinContext("^", undefined)).toBe("^ $");
   });
 
-  it("loads the bundled table fitted with the pair tables", () => {
-    const bundled = loadFittedPairJoinTable(loadFittedPairBigramTable());
-    expect(bundled.version).toBe(FITTED_PAIR_JOIN_TABLE_VERSION);
-    expect(Object.keys(bundled.windows)).toContain("k s");
-    expect(Object.keys(bundled.windows)).toContain("ə l");
+  it("counts English windows that two or more roots hold", () => {
+    const { windows } = englishConfig.fittedSpellings.joins;
+    expect(Object.keys(windows)).toContain("k s");
+    expect(Object.keys(windows)).toContain("ə l");
     // A pair only one root holds gives no window: the aligner's `t` for /t w/ in `repertoire`.
-    expect(Object.keys(bundled.windows)).not.toContain("t w");
-    for (const contexts of Object.values(bundled.windows)) {
+    expect(Object.keys(windows)).not.toContain("t w");
+    for (const contexts of Object.values(windows)) {
       for (const [context, counts] of Object.entries(contexts)) {
         expect(counts).toHaveLength(2);
         expect(context).toMatch(/^\S+ (\$|[VC] \S+)$/);

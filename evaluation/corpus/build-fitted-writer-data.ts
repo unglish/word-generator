@@ -4,7 +4,7 @@
  *   npm run fit:writer-tables -- --source PINNED_CMU --phase-one PINNED_PHASE_ONE.json [--out-dir DIR]
  *
  * Writes `fitted-pair-bigram-v2.json`, `fitted-pair-trigram-v2.json`, and
- * `fitted-pair-join-v1.json` into `src/core/writers/data/` by default.
+ * `fitted-pair-join-v1.json` into `src/config/data/american/` by default.
  */
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -41,7 +41,7 @@ const { values } = parseArgs({
   options: {
     source: { type: "string" },
     "phase-one": { type: "string" },
-    "out-dir": { type: "string", default: "src/core/writers/data" },
+    "out-dir": { type: "string", default: "src/config/data/american" },
   },
 });
 if (!values.source || !values["phase-one"]) {

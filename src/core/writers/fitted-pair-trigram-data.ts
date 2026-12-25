@@ -2,11 +2,8 @@
  * The pair trigram table (#604 W4), built from the aligned audited roots by
  * `npm run fit:writer-tables` (`evaluation/corpus/build-fitted-writer-data.ts`)
  * in the same run as the pair bigram table, whose pair numbers it uses.
- * Loaded with a static JSON import so the browser bundle never pulls in
- * `node:fs`.
  */
-import table from "./data/fitted-pair-trigram-v2.json" with { type: "json" };
-import type { FittedPairBigramTable, FittedTableSource } from "./fitted-pair-bigram-data.js";
+import type { FittedTableSource } from "./fitted-pair-bigram-data.js";
 
 export const FITTED_PAIR_TRIGRAM_TABLE_VERSION = "fitted-pair-trigram-v2" as const;
 
@@ -28,18 +25,4 @@ export interface FittedPairTrigramTable {
    * history ends the root.
    */
   readonly follows: readonly (readonly number[])[];
-}
-
-const bundledTable = table as FittedPairTrigramTable;
-
-/** The bundled trigram table, checked against the bigram table whose pair numbers it uses. */
-export function loadFittedPairTrigramTable(bigram: FittedPairBigramTable): FittedPairTrigramTable {
-  if (bundledTable.version !== FITTED_PAIR_TRIGRAM_TABLE_VERSION) {
-    throw new Error(`Unexpected pair trigram table version: ${bundledTable.version}`);
-  }
-  if (bundledTable.pairCount !== bigram.pairs.length
-    || bundledTable.source.alignedDigest !== bigram.source.alignedDigest) {
-    throw new Error("The pair trigram table was not fitted with the pair bigram table.");
-  }
-  return bundledTable;
 }
