@@ -5,6 +5,7 @@
  * Builds, packs, installs the tarball into a clean consumer, and imports the
  * package by name under plain Node (no tsx). Replays the first word of every golden case
  * and compiles and runs a TypeScript consumer that configures repairs and root length weights.
+ * Also compares the package's dependencies with what its files import.
  *
  * Usage:
  *   node scripts/package-engine-smoke.mjs
@@ -14,9 +15,11 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { isBuiltin } from "node:module";
 import { constants, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const nodeBin = process.env.NODE_BIN || process.execPath;
@@ -129,6 +132,19 @@ try {
   for (const source of ["cmu/ordinary/CMUDICT", "cmu/ordinary/SCOWL", "british/BRITFONE", "british/VARCON"]) {
     const licence = `data/${source}-LICENSE.txt`;
     if (!packed.files.some(({ path }) => path === licence)) throw new Error(`Tarball lacks ${licence}`);
+  }
+  // Everyone who installs the package downloads its dependencies, so they must be exactly what dist imports.
+  const imported = new Set(packed.files
+    .filter(({ path }) => /^dist\/.+\.(js|d\.ts)$/.test(path))
+    .flatMap(({ path }) => ts.preProcessFile(readFileSync(join(root, path), "utf8"), true, true).importedFiles)
+    .map(({ fileName }) => fileName)
+    .filter((name) => !name.startsWith(".") && !isBuiltin(name))
+    .map((name) => name.split("/").slice(0, name.startsWith("@") ? 2 : 1).join("/")));
+  const { dependencies = {} } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  const missing = [...imported].filter((name) => !(name in dependencies));
+  const unused = Object.keys(dependencies).filter((name) => !imported.has(name));
+  if (missing.length || unused.length) {
+    throw new Error(`"dependencies" must list exactly the packages dist imports. Missing: ${missing.join(", ") || "none"}. Not imported: ${unused.join(", ") || "none"}.`);
   }
   writeFileSync(
     join(consumer, "package.json"),
