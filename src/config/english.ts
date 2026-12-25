@@ -1,5 +1,5 @@
 import { expandAffixes, type AffixFamily, type FamilyAffix, type FamilySpellingRule } from "./affix-families.js";
-import englishSuffixCounts from "./english-suffixes-v1.json" with { type: "json" };
+import englishSuffixCounts from "./data/american/fitted-suffixes-v1.json" with { type: "json" };
 import { lexiconReference } from "./lexicon-reference.js";
 import {
   ENGLISH_MAX_CODA_LENGTH,
@@ -8,6 +8,7 @@ import {
   englishClusterConstraint,
   englishClusterLimits,
   englishCodaConstraints,
+  englishFittedRoots,
   englishGenerationWeights,
   englishHiatusPolicy,
   englishInvalidClusters,
@@ -334,6 +335,7 @@ export const englishConfig: LanguageConfig = {
   id: "en",
   name: "English",
   rootEngine: "joint-rime-onset",
+  fittedRoots: englishFittedRoots,
   writer: "fitted-pair-trigram",
   rootRepairs: DEFAULT_ROOT_REPAIRS,
 

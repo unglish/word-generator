@@ -2,11 +2,8 @@
  * The fitted root stress table, built from the aligned audited
  * roots by `npm run fit:stress-table`
  * (`evaluation/corpus/build-fitted-stress-data.ts`). It holds raw counts only;
- * `fitted-stress.ts` derives shares and the estimate from them. Loaded with a
- * static JSON import so the browser bundle never pulls in `node:fs`.
+ * `fitted-stress.ts` derives shares and the estimate from them.
  */
-import table from "./data/fitted-stress-v1.json" with { type: "json" };
-
 export const FITTED_STRESS_TABLE_VERSION = "fitted-stress-v1" as const;
 
 /** Stress levels in table order. A pattern writes one letter per syllable: `P`, `S` or `U`. */
@@ -81,13 +78,4 @@ export interface FittedStressSource {
 export interface FittedStressTableFile extends FittedStressTable {
   readonly version: typeof FITTED_STRESS_TABLE_VERSION;
   readonly source: FittedStressSource;
-}
-
-const bundledTable = table as unknown as FittedStressTableFile;
-
-export function loadFittedStressTable(): FittedStressTableFile {
-  if (bundledTable.version !== FITTED_STRESS_TABLE_VERSION) {
-    throw new Error(`Unexpected fitted stress table version: ${bundledTable.version}`);
-  }
-  return bundledTable;
 }

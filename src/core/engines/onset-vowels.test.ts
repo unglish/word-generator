@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { createSeededRng, englishConfig } from "../../index.js";
 import { rootRules } from "../root-engine.js";
 import { createNucleusSampler } from "./fitted-common.js";
-import { loadFittedEngineTables } from "./fitted-data.js";
 import { jointRimeOnsetConfigFor, rootPhonologyFor } from "../../test-support/root-engine-inputs.js";
 import { buildOnsetVowelFactors, PRIOR_ONSET_SYLLABLES } from "./onset-vowels.js";
 
@@ -19,7 +18,7 @@ describe("vowels after a whole onset", () => {
     expect(buildOnsetVowelFactors(table, "g w", 10, () => [])).toBeUndefined();
   });
 
-  const tables = loadFittedEngineTables();
+  const tables = englishConfig.fittedRoots;
   const lastSoundOnly = { ...tables, onsetVowels: undefined };
   const rules = rootRules(jointRimeOnsetConfigFor(englishConfig), rootPhonologyFor(englishConfig));
   const phones = (sounds: string[]) => sounds.map(sound => rules.tables.phonemeBySound.get(sound)!);

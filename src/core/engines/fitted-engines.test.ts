@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, createSeededRng, englishConfig } from "../../index.js";
-import { loadFittedStressTable } from "../fitted-stress-data.js";
 import { rootRules } from "../root-engine.js";
 import { JOINT_RIME_ONSET_ENGINE_ID } from "../../config/builtin-ids.js";
 import { jointRimeOnsetConfigFor, rootPhonologyFor } from "../../test-support/root-engine-inputs.js";
@@ -23,7 +22,6 @@ import { createClusterSampler } from "./fitted-sampling.js";
 import { phonemes } from "../../elements/phonemes.js";
 import {
   FITTED_ENGINE_TABLES_VERSION,
-  loadFittedEngineTables,
   type FittedEngineTables,
   type FittedPos,
   type FittedStressLetter,
@@ -66,7 +64,7 @@ function maxAbsError(left: Map<string, number>, right: Map<string, number>): num
 
 /** Build a Histogram from shipped nucleusByOnset weights for fit-estimate.ts. */
 function nucleusOnsetHistogram() {
-  const tables = loadFittedEngineTables();
+  const tables = englishConfig.fittedRoots;
   const table = histogram();
   for (const [context, rows] of Object.entries(tables.nucleusByOnset)) {
     for (const row of rows) {
@@ -230,7 +228,7 @@ describe("fitted cluster sampling respects accept on every returned cluster", ()
   });
 
   it("never returns a cluster rejected by accept, including fallbacks", () => {
-    const tables = loadFittedEngineTables();
+    const tables = englishConfig.fittedRoots;
     const rows = tables.onsetByPos.mono;
     const pool = Array.from(englishConfig.phonemeMaps.onset.values()).flat();
     const sample = createClusterSampler(pool);
@@ -275,7 +273,7 @@ describe("fitted cluster sampling respects accept on every returned cluster", ()
 
 describe("X4 sparse nucleus|onset backoff", () => {
   it("matches fit-estimate.ts for sparse init|/ʒ/ (full distribution)", () => {
-    const tables = loadFittedEngineTables();
+    const tables = englishConfig.fittedRoots;
     const exact = tables.nucleusByOnset["init|ʒ"];
     expect(exact?.length).toBeGreaterThan(0);
     const exactTotal = exact!.reduce((sum, row) => sum + row.weight, 0);
@@ -290,7 +288,7 @@ describe("X4 sparse nucleus|onset backoff", () => {
   });
 
   it("matches fit-estimate.ts for unseen init|zzz (~11.23% schwa, not medial marginal)", () => {
-    const tables = loadFittedEngineTables();
+    const tables = englishConfig.fittedRoots;
     expect(tables.nucleusByOnset["init|zzz"]).toBeUndefined();
     const offline = offlineFitEstimateDistribution("init|zzz");
     const runtime = normalize(pickNucleusRows(tables, "init", "zzz", englishClasses));
@@ -303,7 +301,7 @@ describe("X4 sparse nucleus|onset backoff", () => {
   });
 
   it("matches fit-estimate.ts for well-observed init|/s/", () => {
-    const tables = loadFittedEngineTables();
+    const tables = englishConfig.fittedRoots;
     const exact = tables.nucleusByOnset["init|s"];
     expect(exact?.length).toBeGreaterThan(0);
     const exactTotal = exact!.reduce((sum, row) => sum + row.weight, 0);
@@ -362,7 +360,7 @@ describe("unstressed final schwa coda weights", () => {
   const rules = rootRules(jointRimeOnsetConfigFor(englishConfig), rootPhonologyFor({
     ...englishConfig, pronunciation: { ...pronunciation, stress: { ...pronunciation.stress, fitted } },
   }));
-  const tables = loadFittedEngineTables();
+  const tables = englishConfig.fittedRoots;
   const rows = ["ə m", "ə n", "ə l", "ɪ m", "ɪ n"].map(outcome => ({ outcome, weight: 1 }));
   const model = {
     ...tables,
@@ -410,8 +408,8 @@ describe("unstressed final schwa coda weights", () => {
 
 describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
   it("ships e2-engine-tables-v2 with distinct monosyllable weights, zero mono schwa, and stress coverage", () => {
-    const tables = loadFittedEngineTables();
-    const stressTable = loadFittedStressTable();
+    const tables = englishConfig.fittedRoots;
+    const stressTable = englishConfig.pronunciation.stress.fitted;
     expect(tables.version).toBe(FITTED_ENGINE_TABLES_VERSION);
     expect(tables.source.weighting).toBe("distinct");
     expect(tables.source.monoExcludedUnstressed).toBeGreaterThan(0);
@@ -453,7 +451,7 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
     ["final", "U", "k"],
     ["mono", "P", "ʃ"],
   ] as const)("matches fit-estimate.ts on stress-keyed %s:%s|%s within 1e-12", (pos, stress, onset) => {
-    const tables = loadFittedEngineTables();
+    const tables = englishConfig.fittedRoots;
     const offline = offlineStressFitDistribution(tables, pos, stress, onset);
     const runtime = normalize(pickNucleusRowsStress(tables, pos, stress, onset, englishClasses));
     expect(offline.size).toBeGreaterThan(0);
@@ -462,7 +460,7 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
   });
 
   it("prefers non-empty fitted codas for the same vowel before vowel-blind audit codas (#621)", () => {
-    const tables = loadFittedEngineTables();
+    const tables = englishConfig.fittedRoots;
     const rules = rootRules(
       jointRimeOnsetConfigFor(englishConfig),
       rootPhonologyFor(englishConfig),
@@ -484,7 +482,7 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
   });
 
   it("emits zero unattested audit codas onto fitted final/mono vowels and zero repairStressedNuclei", () => {
-    const tables = loadFittedEngineTables();
+    const tables = englishConfig.fittedRoots;
     const allowedByKey = new Map<string, Set<string>>();
     for (const [key, rows] of Object.entries(tables.rimeByPosStress)) {
       allowedByKey.set(key, new Set(rows.map(row => row.outcome)));
@@ -519,7 +517,7 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
   });
 
   it("matches the onset backoff-depth marginal in closure correction for both common and rare vowels", () => {
-    const tables = loadFittedEngineTables();
+    const tables = englishConfig.fittedRoots;
     const medialUMarginal = new Map<string, number>();
     let medialUTotal = 0;
     for (const [key, rows] of Object.entries(tables.nucleusByOnsetStress)) {
@@ -636,7 +634,7 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
 
   it.each([["mono", undefined], ["final", "S"]] as const)(
     "draws %s nuclei at the fitted rates for each planned coda length", (pos, level) => {
-      const tables = loadFittedEngineTables();
+      const tables = englishConfig.fittedRoots;
       const sampler = createNucleusSampler(tables, rootRules(
         jointRimeOnsetConfigFor(englishConfig), rootPhonologyFor(englishConfig),
       ));
@@ -656,7 +654,7 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
     });
 
   it("introduces supported positive-probability override vowels absent from a stress bucket", () => {
-    const tables = loadFittedEngineTables();
+    const tables = englishConfig.fittedRoots;
     const initUHasOi = Object.entries(tables.nucleusByOnsetStress)
       .filter(([key]) => key.startsWith("init:U|"))
       .some(([, rows]) => rows.some(r => r.outcome === "ɔɪ"));
@@ -686,7 +684,7 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
   });
 
   it("preserves onset conditioning when stress-keyed tables are empty or partially populated", () => {
-    const tables = loadFittedEngineTables();
+    const tables = englishConfig.fittedRoots;
     const rules = rootRules(
       jointRimeOnsetConfigFor(englishConfig),
       rootPhonologyFor(englishConfig),

@@ -9,6 +9,7 @@ import { createGenerator, englishConfig } from "../index.js";
 import { DEFAULT_ROOT_REPAIRS, type LanguageConfig } from "../config/language.js";
 import { copySettings } from "../config/copy-settings.js";
 import type { Phoneme, Word } from "../types.js";
+import type { FittedWeightedOutcome } from "./engines/fitted-data.js";
 import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
 
 const tableBuilds = vi.hoisted(() => ({ count: 0 }));
@@ -146,6 +147,19 @@ describe("engine-owned configuration", () => {
       hiatusPolicy: undefined,
     };
     expect(() => createGenerator(config).generateWord({ seed: 3, morphology: false })).not.toThrow();
+  });
+
+  it("draws roots from the config's own sound tables", () => {
+    const { fittedRoots } = englishConfig;
+    const withoutS = (onsets: FittedWeightedOutcome[]) => onsets.filter(({ outcome }) => !outcome.startsWith("s"));
+    const { mono, init } = fittedRoots.onsetByPos;
+    const firstSounds = (config: LanguageConfig) => createGenerator(config)
+      .generateWords(500, { seed: 1, morphology: false }).map(({ syllables }) => syllables[0].onset[0]?.sound);
+    expect(firstSounds(englishConfig)).toContain("s");
+    expect(firstSounds({
+      ...englishConfig,
+      fittedRoots: { ...fittedRoots, onsetByPos: { ...fittedRoots.onsetByPos, mono: withoutS(mono), init: withoutS(init) } },
+    })).not.toContain("s");
   });
 
   it("takes the fitted engine's onset classes from the config's inventory", () => {

@@ -2,7 +2,6 @@ import { runInNewContext } from "node:vm";
 import { describe, it, expect } from "vitest";
 import { createGenerator } from "../index.js";
 import { englishConfig } from "./english.js";
-import { loadFittedStressTable } from "../core/fitted-stress-data.js";
 import {
   Affix,
   type BoundarySyllableCondition,
@@ -31,6 +30,15 @@ function viaGet<T extends object>(settings: T, ...keys: string[]): T {
   return new Proxy(target, {
     get: (t, key) => Reflect.get(keys.includes(String(key)) ? settings : t, key),
   });
+}
+
+/** Copies of a table's entry, each with a value missing, a count that is not one or a list where a record belongs. Tries the first two values at each level. */
+function damage(entry: object): unknown[] {
+  const copies = Object.entries(entry).slice(0, 2).flatMap(([key, value]) => {
+    const inside = typeof value === "number" ? [-1, NaN, Infinity, "7"] : typeof value === "object" ? damage(value) : [];
+    return [undefined, ...inside].map(item => Array.isArray(entry) ? entry.with(Number(key), item) : { ...entry, [key]: item });
+  });
+  return Array.isArray(entry) ? copies : [...copies, Object.values(entry)];
 }
 
 describe("LanguageConfig", () => {
@@ -318,10 +326,8 @@ describe("LanguageConfig", () => {
   });
 
   describe("stress", () => {
-    it("should draw stress from the fitted table and name no stress rules", () => {
-      const stress = englishConfig.pronunciation.stress;
-      expect(Object.keys(stress).sort()).toEqual(["fitted", "nucleus"]);
-      expect(stress.fitted).toBe(loadFittedStressTable());
+    it("should name no stress rules beside the fitted table", () => {
+      expect(Object.keys(englishConfig.pronunciation.stress).sort()).toEqual(["fitted", "nucleus"]);
     });
   });
 
@@ -409,6 +415,34 @@ describe("morphology config", () => {
 });
 
 describe("validateConfig", () => {
+  it("rejects missing root sound tables, tables of another version, and tables that lack a part", () => {
+    const { fittedRoots, ...config } = englishConfig;
+    const cases: [unknown, string][] = [
+      [undefined, "fittedRoots must be"],
+      [{ ...fittedRoots, version: "e2-engine-tables-v1" }, "fittedRoots must be"],
+      [{ ...fittedRoots, nucleusByOnset: undefined, onsetByPrev: undefined }, "fittedRoots has no onsetByPrev, nucleusByOnset"],
+      [{ ...fittedRoots, onsetByPos: {} }, "fittedRoots has no onsetByPos.mono, onsetByPos.init, onsetByPos.medial, onsetByPos.final"],
+      [{ ...fittedRoots, rimeByPos: { ...fittedRoots.rimeByPos, mono: [] } }, "fittedRoots has no rimeByPos.mono"],
+      [{ ...fittedRoots, rimeByPosStress: {} }, "fittedRoots has no rimeByPosStress"],
+      [{ ...fittedRoots, onsetByPos: { ...fittedRoots.onsetByPos, mono: [{ outcome: "k", weight: 0 }] } }, "Invalid fittedRoots.onsetByPos[\"mono\"]"],
+      [{ ...fittedRoots, rootEndings: 7 }, "fittedRoots.rootEndings must be a table"],
+    ];
+    for (const [tables, message] of cases) {
+      expect(() => validateConfig({ ...config, fittedRoots: tables } as LanguageConfig)).toThrow(message);
+    }
+  });
+
+  it("rejects damage inside any of the root sound tables", () => {
+    const { version, source, ...parts } = englishConfig.fittedRoots;
+    for (const [part, entries] of Object.entries(parts)) {
+      const [key, entry] = Object.entries<object>(entries)[0];
+      for (const damaged of damage(entry)) {
+        const fittedRoots = { version, source, ...parts, [part]: { ...entries, [key]: damaged } };
+        expect(() => validateConfig({ ...englishConfig, fittedRoots } as LanguageConfig)).toThrow(`Invalid fittedRoots.${part}["${key}"]`);
+      }
+    }
+  });
+
   it("should pass for the English config", () => {
     expect(() => validateConfig(englishConfig)).not.toThrow();
   });

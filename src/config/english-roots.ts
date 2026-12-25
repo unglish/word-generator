@@ -4,8 +4,11 @@
  * Each export is one piece of English: an inventory's legality, its length
  * weights, its stress rules. The English language config assembles them.
  */
+import soundTables from "./data/american/e2-engine-tables-v2.json" with { type: "json" };
+import stressTable from "./data/american/fitted-stress-v1.json" with { type: "json" };
 import { lexiconReference } from "./lexicon-reference.js";
-import { loadFittedStressTable } from "../core/fitted-stress-data.js";
+import type { FittedEngineTables } from "../core/engines/fitted-data.js";
+import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import {
   defaultFallbackBridgeOnsets,
   type BoundaryClusterConstraintRule,
@@ -95,6 +98,8 @@ const ENGLISH_BOUNDARY_CLUSTER_RULES: BoundaryClusterConstraintRule[] = [
   },
   { mode: "ban", coda: { sounds: ["m"] }, onset: { sounds: ["v", "dʒ"] } },
 ];
+
+export const englishFittedRoots = soundTables as FittedEngineTables;
 
 export const englishInvalidClusters: LanguageConfig["invalidClusters"] = {
   onset: [],
@@ -319,7 +324,7 @@ export const englishBannedWordFinalCodas: readonly (readonly string[])[] = [
 ];
 
 export const englishStress: FittedStressRules = {
-  fitted: loadFittedStressTable(),
+  fitted: stressTable as unknown as FittedStressTable,
   nucleus: {
     stressedNucleusBan: ["ə"],
     secondaryStressBan: ["ə", "ɚ"],

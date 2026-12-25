@@ -9,6 +9,7 @@ import {
 import { assertOptionalObjectSetting, optionalSetting } from "./optional-setting.js";
 import { MAX_FORCED_SYLLABLE_COUNT } from "../core/length-semantics.js";
 import type { MorphologyTemplate, Phoneme } from "../types.js";
+import { validateFittedRoots, type FittedEngineTables } from "../core/engines/fitted-data.js";
 import { validateFittedStressTable } from "../core/fitted-stress.js";
 import { validateInflections, type FittedInflections } from "../core/morphology/inflections.js";
 import { validateFittedSuffixes, type FittedSuffixes } from "../core/morphology/suffix-choice.js";
@@ -432,6 +433,8 @@ export interface LanguageConfig {
   id: string;
   name: string;
   rootEngine?: string;
+  /** Counts of dictionary roots' sounds, which the root engine draws from. */
+  fittedRoots: FittedEngineTables;
   writer?: string;
   rootRepairs?: readonly RootRepairId[];
   phonemes: Phoneme[];
@@ -885,6 +888,7 @@ function validateVowelPairs(table: RootVowelPairs | undefined, label: string): v
 export function validateConfig(config: LanguageConfig): void {
   rejectRemovedModeKeys(config);
   rejectRemovedConfigKeys(config);
+  validateFittedRoots(config.fittedRoots);
   const { onsetLength, codaLength } = config.generationWeights;
   assertOptionalObjectSetting(onsetLength, "rootInitial", "generationWeights.onsetLength.rootInitial");
   assertOptionalObjectSetting(codaLength, "rootFinal", "generationWeights.codaLength.rootFinal");
