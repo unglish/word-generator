@@ -3,10 +3,11 @@
  * Chimera sources under ./chimera are vendored from jamesondh/chimera-vocal-synth (MIT).
  *
  * Boot order matches Chimera: await initChimera() before importing any module that
- * calls into the engine at load time (speech → engine catalog). The 3D head comes last:
- * it is the largest script and only decoration, so Speak neither waits for it nor needs it.
+ * calls into the engine at load time (speech → engine catalog). Then comes the word generator,
+ * because the page already has ready-made words to speak (scripts/inject-ready-words.js), and then
+ * the 3D head, which is only decoration. Speak neither waits for these two nor needs them.
  */
-import { generateWord, toNarrowPronunciation } from "../../dist/index.js";
+import { makeWord } from "./words.js";
 import { initChimera } from "./chimera/wasm/chimera.ts";
 import workletUrl from "./chimera/worklet/processor.ts?worker&url";
 import type { AudioEngine } from "./chimera/audio/AudioEngine.ts";
@@ -14,7 +15,12 @@ import type { BodyMix } from "./chimera/wasm/types.ts";
 import { isLikelyIosSafari, unlockIosPlaybackSession } from "./iosAudio.ts";
 import type { HeadHandle } from "./chimera/ui/headView.ts";
 
-type GeneratedWord = ReturnType<typeof generateWord>;
+type Word = ReturnType<typeof makeWord>;
+
+// From the script in vocal.html, which shows the first word before this code arrives.
+declare const firstWord: Word | undefined;
+declare function nextReadyWord(affixes: boolean): Word | undefined;
+declare function fillWord(word: Word): void;
 
 /**
  * Voice presets: BodyMix weights (male = both axes 0) plus default f0 (Hz).
@@ -30,7 +36,6 @@ const BODIES: Record<string, { body: BodyMix; f0: number }> = {
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const wordEl = $<HTMLDivElement>("word");
-const ipaEl = $<HTMLDivElement>("ipa");
 const statusEl = $<HTMLDivElement>("status");
 const levelEl = $<HTMLElement>("level");
 const generateBtn = $<HTMLButtonElement>("generate");
@@ -41,7 +46,8 @@ const bodySel = $<HTMLSelectElement>("body");
 const rateSel = $<HTMLSelectElement>("rate");
 const morphChk = $<HTMLInputElement>("morph");
 
-let current: { written: string; ipa: string; word: GeneratedWord } | null = null;
+let current = firstWord;
+let generator: typeof import("../../dist/index.js") | null = null;
 let ready = false;
 let speaking = false;
 let head: HeadHandle | null = null;
@@ -57,6 +63,15 @@ function setStatus(msg: string, error = false): void {
   statusEl.classList.toggle("error", error);
 }
 
+/** What did not load. Only a reload can fix that, so the status line keeps coming back to it. */
+const failures: string[] = [];
+
+/** What the status line says while no word is being spoken. */
+function setIdleStatus(readyMsg = "Ready."): void {
+  if (failures.length) setStatus(failures.join(" "), true);
+  else setStatus(ready ? readyMsg : "Voice still loading…");
+}
+
 function flashWord(): void {
   wordEl.classList.remove("flash");
   void wordEl.offsetWidth;
@@ -64,19 +79,19 @@ function flashWord(): void {
   window.setTimeout(() => wordEl.classList.remove("flash"), 260);
 }
 
-function showWord(word: GeneratedWord): void {
-  // UI keeps broad legacy IPA; Speak projects separately (docs/narrow-ipa.md).
-  current = { written: word.written.clean, ipa: word.pronunciation, word };
-  wordEl.textContent = current.written;
-  ipaEl.textContent = current.ipa ? `/${current.ipa}/` : "/ /";
+function showWord(word: Word): void {
+  current = word;
+  fillWord(word);
   speakBtn.disabled = !ready || !current.ipa;
   flashWord();
 }
 
 function generate(): void {
-  const word = generateWord({ morphology: morphChk.checked });
+  const morphology = morphChk.checked;
+  const word = generator ? makeWord(generator, { morphology }) : nextReadyWord(morphology);
+  if (!word) return; // no ready-made words in this page, and the generator is not here yet
   showWord(word);
-  setStatus(ready ? "Ready." : "Voice still loading…");
+  setIdleStatus();
 }
 
 async function ensureAudio(): Promise<void> {
@@ -111,14 +126,12 @@ async function speak(): Promise<void> {
     await ensureAudio();
     const pick = BODIES[bodySel.value] ?? BODIES.female;
     const rate = Number(rateSel.value) || 1;
-    // Prefer syllable-backed phones → chimera-english-v1 glyphs; display stays broad.
-    const speakIpa = toNarrowPronunciation(current.word);
-    const plan = api.speakText(speakIpa, { body: pick.body, rate, f0: pick.f0 });
+    const plan = api.speakText(current.narrow, { body: pick.body, rate, f0: pick.f0 });
     // speakText returns when the gesture plan is queued, not when audio ends.
     const endSec = plan?.plan.end ?? 0;
     window.setTimeout(() => {
       if (!speaking && statusEl.textContent?.startsWith(`Speaking “${spoken}”`)) {
-        setStatus("Ready.");
+        setIdleStatus();
       }
     }, Math.max(400, endSec * 1000 + 150));
   } catch (err) {
@@ -171,6 +184,19 @@ document.addEventListener("pointerdown", primeAudioFromGesture, { capture: true 
 document.addEventListener("touchstart", primeAudioFromGesture, { capture: true, passive: true });
 document.addEventListener("keydown", primeAudioFromGesture, { capture: true });
 
+/** Load the word generator. Until it is here, and if it fails, Generate shows ready-made words. */
+async function loadGenerator(): Promise<void> {
+  try {
+    generator = await import("../../dist/index.js");
+    if (!current) generate();
+  } catch (err) {
+    console.warn("Word generator:", err);
+    // First, because the voice's message has no full stop.
+    failures.unshift("New words did not load. Check your connection, then reload the page.");
+    setIdleStatus();
+  }
+}
+
 /** Load and mount the 3D head. A failure is shown in the head's own box and leaves the voice alone. */
 async function showHead(engine: AudioEngine): Promise<void> {
   const headEl = $<HTMLDivElement>("head");
@@ -185,9 +211,8 @@ async function showHead(engine: AudioEngine): Promise<void> {
   }
 }
 
-generate();
-
-void (async () => {
+/** Load the voice and enable Speak. Gives its engine, or nothing if it did not load. */
+async function loadVoice(): Promise<AudioEngine | undefined> {
   try {
     await initChimera();
     // The first click needs this small file. Cache it now, or it queues behind the head's download.
@@ -214,13 +239,22 @@ void (async () => {
     requestAnimationFrame(tickMeter);
     ready = true;
     speakBtn.disabled = !current?.ipa;
-    setStatus(
+    setIdleStatus(
       isLikelyIosSafari()
         ? "Voice ready — tap Generate or Speak (unlocks audio; ignores Ring/Silent on iOS 17+)."
         : "Voice ready — generate a word, then Speak.",
     );
-    void showHead(engine);
+    return engine;
   } catch (err) {
-    setStatus(`Voice engine failed: ${err instanceof Error ? err.message : String(err)}`, true);
+    failures.push(`Voice engine failed: ${err instanceof Error ? err.message : String(err)}`);
+    setIdleStatus();
   }
+}
+
+void (async () => {
+  const voice = loadVoice();
+  if (current) await voice; // without a ready-made word, the voice has nothing to say yet
+  await loadGenerator();
+  const engine = await voice;
+  if (engine) void showHead(engine);
 })();
