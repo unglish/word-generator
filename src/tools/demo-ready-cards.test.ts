@@ -88,6 +88,15 @@ describe("ready-made cards", () => {
     expect(live.texts()).toEqual(shown);
   });
 
+  it("leave out words that look rude", () => {
+    const words = ["wug", "agroshities", "Poof", "blick", "sod", "tulver"];
+    const generateWord = () => ({ written: { clean: words[drawn++ % words.length] }, pronunciation: "" });
+    let drawn = 0;
+    const { singles, slogans } = makeReadyCards({ ...generator, generateWord }, { singles: 3, slogans: 3, sets: 0 });
+    expect(singles.map(({ written }) => written)).toEqual(["wug", "blick", "tulver"]);
+    expect(slogans.map(slogan => words.filter(word => slogan.includes(word)))).toEqual([["wug"], ["blick"], ["tulver"]]);
+  });
+
   it("stay when the page's code starts, and an early press is done once", async () => {
     const page = openPage({ readyCards: ready });
     const before = page.texts();
