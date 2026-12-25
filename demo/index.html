@@ -309,8 +309,9 @@
     <script type="module">
         import unglish, * as generator from '../dist/index.js';
         // Copied from the build of @unglish/grammar. Import the package by name once it is published.
-        import { createLexicon, english, write } from './grammar/index.js';
+        import { english, write } from './grammar/index.js';
         import { realWords } from './realwords.js';
+        import { createWordList } from './wordList.js';
 
         const { generateWords } = generator;
 
@@ -344,24 +345,23 @@
             }
 
             // One list of words for the whole page, so the cards share a vocabulary.
-            let lexicon;
-            const words = () => lexicon ??= createLexicon({
+            const wordList = createWordList(() => ({
                 seed: Math.floor(Math.random() * 2 ** 32),
                 generator,
                 suffixes: useMorph() ? 'some' : 'few',
-            });
-            morphToggle.addEventListener('change', () => { lexicon = undefined; });
+            }));
+            morphToggle.addEventListener('change', wordList.renew);
 
-            const ipa = token => token.entry ? words().get(token.entry).forms[token.form].ipa : token.text;
+            const ipa = lexicon => token => token.entry ? lexicon.get(token.entry).forms[token.form].ipa : token.text;
             const render = (tokens, show) => tokens.map((t, i) => {
                 const before = i === 0 ? '' : t.before.includes('\n') ? '\n' : t.before;
                 return before + show(t);
             }).join('');
 
-            function genHaiku() {
-                const { text, tokens } = write(words(), english, { start: 'haiku' });
+            function genHaiku(lexicon) {
+                const { text, tokens } = write(lexicon, english, { start: 'haiku' });
                 $('haiku-written').textContent = text;
-                $('haiku-ipa').textContent = render(tokens, ipa);
+                $('haiku-ipa').textContent = render(tokens, ipa(lexicon));
             }
 
             const firstWords = [
@@ -383,12 +383,12 @@
                 $('slogan-text').textContent = `${pick(firstWords)} ${w.written.clean} ${pick(lastWords)}`;
             }
 
-            function genSentence() {
-                $('sentence-text').textContent = write(words(), english).text;
+            function genSentence(lexicon) {
+                $('sentence-text').textContent = write(lexicon, english).text;
             }
 
-            function genParagraph() {
-                const texts = [0, 1].map(() => write(words(), english, { start: 'paragraph' }));
+            function genParagraph(lexicon) {
+                const texts = [0, 1].map(() => write(lexicon, english, { start: 'paragraph' }));
                 $('paragraph-text').replaceChildren(...texts.map(({ text }) => {
                     const p = document.createElement('p');
                     p.textContent = text;
@@ -414,10 +414,10 @@
 
             $('refresh-single').addEventListener('click', genSingleWord);
             $('speak-single').addEventListener('click', speakWord);
-            $('refresh-haiku').addEventListener('click', genHaiku);
+            $('refresh-haiku').addEventListener('click', () => wordList.use(genHaiku));
             $('refresh-slogan').addEventListener('click', genSlogan);
-            $('refresh-sentence').addEventListener('click', genSentence);
-            $('refresh-paragraph').addEventListener('click', genParagraph);
+            $('refresh-sentence').addEventListener('click', () => wordList.use(genSentence));
+            $('refresh-paragraph').addEventListener('click', () => wordList.use(genParagraph));
 
             // ===== LEXICON TAB =====
 
@@ -1314,9 +1314,9 @@
                 genSlogan();
                 // Let the page paint before the word list is coined.
                 setTimeout(() => {
-                    genHaiku();
-                    genSentence();
-                    genParagraph();
+                    wordList.use(genHaiku);
+                    wordList.use(genSentence);
+                    wordList.use(genParagraph);
                 });
             });
         }
