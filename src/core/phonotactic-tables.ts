@@ -30,7 +30,7 @@ export interface RootPhonotactics {
   sonorityConstraints?: SonorityConstraints;
   codaConstraints?: CodaConstraints;
   clusterConstraint?: ClusterConstraint;
-  forbidOpenCheckedFinal?: boolean;
+  checkedVowels?: readonly string[];
   bannedWordFinalCodas?: readonly (readonly string[])[];
   attestedRimes?: ReadonlySet<string>;
 }
@@ -53,7 +53,7 @@ export interface PhonotacticTables {
   allowedFinalSet?: Set<string>;
   bannedCodaSet?: Set<string>;
   bannedWordFinalCodas?: ReadonlySet<ClusterKey>;
-  rimePolicy: Pick<NucleusRepairPolicy, "rimes" | "forbidOpenCheckedFinal" | "attestedRimes">;
+  rimePolicy: Pick<NucleusRepairPolicy, "rimes" | "checkedVowels" | "attestedRimes">;
   clusterLimits?: ClusterLimits;
   codaAppendantSet?: Set<string>;
   attestedOnsetSet?: Set<string>;
@@ -154,7 +154,7 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
     },
     rimePolicy: {
       rimes: buildRootRimePolicy(codaConstraints),
-      forbidOpenCheckedFinal: phonotactics.forbidOpenCheckedFinal === true,
+      checkedVowels: phonotactics.checkedVowels,
       attestedRimes: phonotactics.attestedRimes,
     },
     allowedFinalSet: codaConstraints?.allowedFinal ? new Set(codaConstraints.allowedFinal) : undefined,

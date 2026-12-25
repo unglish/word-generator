@@ -27,7 +27,7 @@ function repairContext(syllables: Syllable[], rand = vi.fn(() => 0)): WordGenera
 }
 const rimes = { nucleusCoda: excluded };
 const stress = englishConfig.pronunciation.stress;
-const repairPolicy = (phonemes: Phoneme[]) => ({ phonemes, stress, rimes, forbidOpenCheckedFinal: false });
+const repairPolicy = (phonemes: Phoneme[]) => ({ phonemes, stress, rimes });
 
 describe("lexical-root nucleus/coda compatibility", () => {
   it("rechecks the root rime after a configured boundary repair drops its coda", () => {

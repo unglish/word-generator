@@ -529,6 +529,17 @@ describe("validateConfig", () => {
     }
   });
 
+  it("directs a forbidOpenCheckedFinal override to checkedVowels", () => {
+    for (const forbidOpenCheckedFinal of [true, false]) {
+      expect(() => validateConfig({ ...englishConfig, forbidOpenCheckedFinal } as LanguageConfig))
+        .toThrow(/forbidOpenCheckedFinal was removed.*checkedVowels/);
+    }
+  });
+
+  it("rejects a checked vowel the inventory lacks", () => {
+    expect(() => validateConfig({ ...englishConfig, checkedVowels: ["ɒ"] })).toThrow("checkedVowels contains unknown phoneme \"ɒ\"");
+  });
+
   it.each([
     ["graphemes", [{ phoneme: "ɜ", form: "ir", frequency: 200 }]],
     ["graphemeMaps", {}],
