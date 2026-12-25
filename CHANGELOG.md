@@ -103,6 +103,7 @@
 - `createWordPool().generateWords` and `generateWordsParallel` stop the calling
   thread far more briefly while they return full `Word` objects, and finish
   sooner. The words are the same. Batches with `trace: true` still return more slowly.
+- Word pool workers use much less memory on large batches.
 - Vowel reduction takes its reduced vowels from the config's own phonemes. It
   used the built-in English ones before. English output is unchanged.
 - Two root rules go by a sound's features instead of a list of English sounds.

@@ -31,6 +31,13 @@ async function unhandledDuring(action: () => Promise<void>): Promise<unknown[]> 
 }
 
 describe("worker replies", () => {
+  it("come from workers with a small heap for short-lived objects", { timeout: 30_000 }, async () => {
+    const { pool, workers } = await startPool();
+    const limits = workers.map(({ resourceLimits }) => resourceLimits?.maxYoungGenerationSizeMb);
+    await pool.close();
+    expect(limits).toEqual([48, 48]);
+  });
+
   it("sends full words back in small packed replies", { timeout: 30_000 }, async () => {
     const { pool: smallPool, workers } = await startPool();
     const replies: WorkerBatchReply[] = [];

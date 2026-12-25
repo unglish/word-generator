@@ -51,6 +51,8 @@ export interface WordPool {
 const INLINE_THRESHOLD = 500;
 /** Unpacking a reply of full words stops the calling thread, so keep each one small. */
 const MAX_WORDS_PER_REPLY = 1_000;
+/** Generation leaves only short-lived garbage. Node's default lets each worker hold 192 MB of it. */
+const WORKER_LIMITS = { maxYoungGenerationSizeMb: 48 };
 
 interface WorkerErrorReply {
   id: number;
@@ -122,12 +124,13 @@ function spawnParallelWorker(data: ParallelWorkerData): Worker {
   const jsUrl = new URL("./parallel-worker.js", import.meta.url);
   if (existsSync(jsUrl)) {
     const env = workerEnvWithoutInputType();
-    return new Worker(jsUrl, { execArgv: [], workerData: data, ...(env ? { env } : {}) });
+    return new Worker(jsUrl, { resourceLimits: WORKER_LIMITS, execArgv: [], workerData: data, ...(env ? { env } : {}) });
   }
   const tsUrl = new URL("./parallel-worker.ts", import.meta.url);
   const req = createRequire(import.meta.url);
   return new Worker(TS_WORKER_BOOTSTRAP, {
     eval: true,
+    resourceLimits: WORKER_LIMITS,
     execArgv: [],
     workerData: {
       ...data,
