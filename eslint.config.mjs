@@ -96,6 +96,13 @@ export default tseslint.config(
   {
     files: ["**/*.test.ts", "**/*.spec.ts"],
     plugins: { local: { rules: { "no-branch-assertion": noBranchAssertion } } },
-    rules: { "local/no-branch-assertion": "error" },
+    rules: {
+      "local/no-branch-assertion": "error",
+      "no-restricted-properties": ["error", {
+        object: "vi",
+        property: "mock",
+        message: "Test files share loaded modules, so vi.mock may not replace one. In the test, call vi.resetModules() and vi.doMock(), then import the module; undo both when the test finishes.",
+      }],
+    },
   },
 );

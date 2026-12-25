@@ -9,6 +9,8 @@ export default defineConfig({
     pool: "threads",
     // High-core local hosts otherwise saturate CPUs and time out statistical samples.
     maxWorkers: 4,
+    // Each worker loads the engine and its data once, not once per test file.
+    isolate: false,
     include: [
       "src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
       "scripts/lib/phoneme-calibration.test.ts",

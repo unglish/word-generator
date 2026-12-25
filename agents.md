@@ -70,6 +70,7 @@ Operational guidance for human contributors and coding agents working in
 | The English suffix rules write English words. | `src/core/morphology/suffix-words.test.ts` joins each root and suffix in its table with the generator's own code and compares the whole word. |
 | The English sound rules allow English roots and refuse impossible ones, and the generator obeys them. | `src/core/sound-sequences.test.ts` checks real and impossible words with the generator's own code, then checks 10,000 generated roots. |
 | Dependencies and local task notes stay out of the Git index. | `npm run lint` checks the tracked paths, including symlinks. |
+| Test files share loaded modules. | Both suites set `isolate: false`, so each worker loads the engine and its data once. ESLint rejects `vi.mock`, which cannot replace a module that an earlier file loaded. |
 
 ## Pull Request Checklist
 
