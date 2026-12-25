@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { generateWords } from "./index.js";
+import { britishEnglishConfig } from "./config/british-english.js";
+import { createGenerator, generateWords } from "./index.js";
 import { packWords, unpackWords, type WordBatch } from "./parallel-words.js";
 import type { Phoneme, Syllable, Word } from "./types.js";
 
@@ -25,6 +26,7 @@ describe("packed words", () => {
       ...generateWords(2_000, { seed: 11 }),
       ...generateWords(200, { seed: 12, syllableCount: 7 }),
       ...generateWords(200, { seed: 13, morphology: false }),
+      ...createGenerator(britishEnglishConfig).generateWords(500, { seed: 14 }),
     ];
     const trip = roundTrip(words);
     expect(trip.packed).toBe(true);
@@ -49,6 +51,15 @@ describe("packed words", () => {
     const trip = roundTrip([word]);
     expect(trip.packed).toBe(true);
     expect(trip.words).toStrictEqual([word]);
+  });
+
+  it("send a sound once when every word has its own copy", () => {
+    const word = sampleWord();
+    phonemesOf(word)[0].nucleusWordPosition = { initial: 0, medial: 1, final: 0 };
+    const copies = Array.from({ length: 300 }, () => structuredClone(word));
+    const trip = roundTrip(copies);
+    expect(trip.packed).toBe(true);
+    expect(trip.words).toStrictEqual(copies);
   });
 
   it("keep empty text and letters outside a to z", () => {

@@ -1,3 +1,4 @@
+import { clonePhoneme } from "./core/lexical.js";
 import type { PackedCompactBatch } from "./parallel-worker.js";
 import type { LexicalForm, Phoneme, Syllable, Word, WrittenForm } from "./types.js";
 
@@ -21,15 +22,18 @@ type EveryField<T> = { [K in keyof Required<T>]: T[K] };
 const STRESSES = [undefined, "ˈ", "ˌ"] as const satisfies readonly Syllable["stress"][];
 
 /** Same fields and values in the same order, so a copy of one can stand in for the other. */
-function samePhoneme(a: Phoneme, b: Phoneme): boolean {
-  const keys = Object.keys(a) as (keyof Phoneme)[];
+function sameFields(a: object, b: object): boolean {
+  const keys = Object.keys(a) as (keyof typeof a)[];
   const otherKeys = Object.keys(b);
   if (keys.length !== otherKeys.length) return false;
   for (let i = 0; i < keys.length; i++) {
-    if (keys[i] !== otherKeys[i] || a[keys[i]] !== b[keys[i]]) return false;
+    if (keys[i] !== otherKeys[i] || !sameValue(a[keys[i]], b[keys[i]])) return false;
   }
   return true;
 }
+
+const sameValue = (a: unknown, b: unknown): boolean => a === b
+  || (typeof a === "object" && typeof b === "object" && a !== null && b !== null && sameFields(a, b));
 
 /** Packs a batch. Words with a trace, a NUL or a number too big for a byte are sent as they are. */
 export function packWords(words: Word[]): WordBatch {
@@ -42,7 +46,7 @@ export function packWords(words: Word[]): WordBatch {
     let indexes = indexesBySound.get(phoneme.sound);
     if (!indexes) indexesBySound.set(phoneme.sound, indexes = []);
     for (const index of indexes) {
-      if (samePhoneme(phonemes[index], phoneme)) return index;
+      if (sameFields(phonemes[index], phoneme)) return index;
     }
     const index = phonemes.push(phoneme) - 1;
     indexes.push(index);
@@ -99,7 +103,7 @@ export function unpackWords(batch: WordBatch, out: Word[], start: number): void 
   let at = 0;
   const unpackPhonemes = (): Phoneme[] => {
     const list = new Array<Phoneme>(shapes[at++]);
-    for (let i = 0; i < list.length; i++) list[i] = { ...phonemes[shapes[at++]] };
+    for (let i = 0; i < list.length; i++) list[i] = clonePhoneme(phonemes[shapes[at++]]);
     return list;
   };
   const unpackSyllables = (): Syllable[] => {
