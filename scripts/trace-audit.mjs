@@ -12,7 +12,7 @@
 
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { englishConfig, generateWords } from "../dist/index.js";
+import { createSeededRng, englishConfig, generateWord } from "../dist/index.js";
 import { parseMetrics, parseFailOn, evaluateFailOn } from "./lib/trace-audit-core.mjs";
 
 const DEFAULT_TARGET_TRIGRAMS = ["iin", "iow", "aow", "eae", "eai", "eao", "eoe", "oou"];
@@ -283,7 +283,8 @@ function main() {
   if (!Number.isFinite(count) || count <= 0) {
     throw new Error(`Invalid --count: ${String(count)}`);
   }
-  const words = generateWords(count, { seed, morphology, trace: true });
+  // One word at a time, because 200,000 words with their traces do not fit in memory.
+  const rand = createSeededRng(seed);
 
   const processors = createMetricProcessors(targets);
   const active = selectedMetrics.map(name => ({
@@ -292,7 +293,8 @@ function main() {
     state: processors[name].init(),
   }));
 
-  for (const word of words) {
+  for (let i = 0; i < count; i++) {
+    const word = generateWord({ rand, morphology, trace: true });
     const trace = word.trace;
     const stageAfter = trace?.stages.find(s => s.name === "generateSyllables")?.after;
     for (const metric of active) {
