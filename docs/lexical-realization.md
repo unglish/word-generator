@@ -7,7 +7,7 @@ Generated words retain their lexical structure in `word.lexical`. The existing
 const word = generateWord({ seed: 855, morphology: true, trace: true });
 word.lexical?.root;       // Base-root vowels and lexical root stress.
 word.lexical?.syllables;  // Affixed word and final stress, before reduction.
-word.syllables;           // Surface vowels and aspiration.
+word.syllables;           // Surface vowels and aspiration, without unspoken sounds.
 ```
 
 The root, assembled lexical word, and surface word have independent syllable,
@@ -30,7 +30,8 @@ The generation order is:
    morphophonemic rules and boundary transforms. A sound alternation such as
    `-ity` shortening does not erase the base vowel used for spelling.
 5. Clone the assembled lexical form and apply aspiration and vowel reduction
-   once in the final word context. Exact bare-word spelling overrides retain
+   once in the final word context, then drop any `pronunciation.prevocalicOnly`
+   sound that no vowel follows. Exact bare-word spelling overrides retain
    their existing surface-phone matching behavior.
 
 Steps 1-3 and the root spelling in step 4 run inside every root-selection

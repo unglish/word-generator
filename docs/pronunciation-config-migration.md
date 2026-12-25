@@ -2,8 +2,7 @@
 
 ## Current shape
 
-The generator requires a fitted stress table. Aspiration, vowel reduction and
-the spelling-dependent reading of a stressed root opening are optional.
+The generator requires a fitted stress table. The other settings are optional.
 
 ```ts
 interface PronunciationConfig {
@@ -16,8 +15,13 @@ interface PronunciationConfig {
     source: string;
     target: string;
   };
+  prevocalicOnly?: readonly string[];
 }
 ```
+
+The word is realized in a fixed order: aspiration, then vowel reduction, then
+`prevocalicOnly`, which drops each listed sound from the end of a syllable
+unless a vowel follows it. Vowel reduction still sees the dropped sound.
 
 ## Stress schema
 

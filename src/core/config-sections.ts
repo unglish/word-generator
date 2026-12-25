@@ -61,6 +61,7 @@ export type TargetsSection = Pick<LanguageConfig, "phonemeLengthWeights" | "phon
 export interface PronunciationSection {
   aspiration: ResolvedAspirationRules;
   vowelReduction?: VowelReductionConfig;
+  prevocalicOnly: readonly string[];
   /** The part of `rootRepetition` that vowel reduction reads. */
   rootRepetition?: Pick<RootRepetitionPolicy, "minimumNucleusSyllables" | "tripleReductionMultiplier">;
   stressedRootOpening?: StressedRootOpening;
@@ -128,6 +129,7 @@ function pronunciationSection(config: LanguageConfig): PronunciationSection {
   return {
     aspiration: resolveAspirationRules(config.pronunciation.aspiration),
     vowelReduction: config.pronunciation.vowelReduction,
+    prevocalicOnly: optionalSetting(config.pronunciation, "prevocalicOnly") ?? [],
     rootRepetition: optionalSetting(config, "rootRepetition"),
     ...resolveRootReadings(config),
   };

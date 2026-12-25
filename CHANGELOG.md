@@ -350,6 +350,9 @@
   rejects a config with a `RegExp` subclass, because worker threads get only a
   pattern's source and flags. Import `generateWord` and `generateWords` from
   the package; the internal file `dist/core/generate.js` no longer has them.
+- `pronunciation.prevocalicOnly` lists sounds that are spoken at the end of a
+  syllable only when a vowel follows, as British speakers do with "r". The
+  spelling and `Word.lexical` keep them. English does not set it.
 - `Affix.hostCondition` lists conditions on the root syllable at the join,
   the final syllable for a suffix and the first for a prefix (#462). When the
   root meets none of them, the generator redraws the affix by weight from the
