@@ -8,8 +8,10 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createGenerator, englishConfig } from "../index.js";
 import { DEFAULT_ROOT_REPAIRS, type LanguageConfig } from "../config/language.js";
+import { britishEnglishConfig } from "../config/british-english.js";
 import { copySettings } from "../config/copy-settings.js";
 import type { Phoneme, Word } from "../types.js";
+import { configSections } from "./config-sections.js";
 import type { FittedWeightedOutcome } from "./engines/fitted-data.js";
 import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
 import { wreck } from "../test-support/wreck.js";
@@ -72,6 +74,14 @@ describe("engine-owned configuration", () => {
     for (let seed = 0; seed < 300; seed++) {
       expect(generator.generateWord({ seed, trace: true }), `seed ${seed}`).toEqual(expected.generateWord({ seed, trace: true }));
     }
+  });
+
+  it.each([["American", englishConfig], ["British", britishEnglishConfig]])("uses the frozen %s tables without a copy", (_, config) => {
+    const { root, spelling, phonology, morphology } = configSections(config);
+    expect(root.model).toBe(config.fittedRoots);
+    expect(spelling.tables).toBe(config.fittedSpellings);
+    expect(phonology.stress.fitted).toBe(config.pronunciation.stress.fitted);
+    expect(morphology!.fittedSuffixes).toBe(config.morphology!.fittedSuffixes);
   });
 
   it("ignores edits to a word after returning it", () => {

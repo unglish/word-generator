@@ -3,7 +3,7 @@ import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import type { FittedSuffixes } from "../core/morphology/suffix-choice.js";
 import type { FittedSpellings } from "../core/writers/fitted-tables.js";
 import type { FamilySpellingRule } from "./affix-families.js";
-import { copySettings } from "./copy-settings.js";
+import { copySettings, freezeSettings } from "./copy-settings.js";
 import {
   ENGLISH_MAX_CODA_LENGTH,
   ENGLISH_MAX_ONSET_LENGTH,
@@ -155,11 +155,10 @@ function rootLengthWeights({ rootLengths }: EnglishLexicon): Pick<LanguageConfig
  * an edit to one variety's config never reaches another's.
  */
 export function englishVariety(variety: EnglishVariety): LanguageConfig {
-  // No other variety has these, and the tables are too large to copy.
-  const own = [
-    variety.phonemes, variety.phonemeMaps,
-    variety.fittedRoots, variety.fittedSpellings, variety.fittedStress, variety.fittedSuffixes,
-  ];
+  // The tables are too large to copy for every config and generator.
+  [variety.fittedRoots, variety.fittedSpellings, variety.fittedStress, variety.fittedSuffixes].forEach(freezeSettings);
+  // No other variety has these.
+  const own = [variety.phonemes, variety.phonemeMaps];
   return copySettings<LanguageConfig>({
     id: variety.id,
     name: variety.name,

@@ -4,15 +4,29 @@ import { isRegExp } from "./language.js";
 export const isPattern = (value: object): value is RegExp =>
   Object.getPrototypeOf(value) !== Object.prototype && isRegExp(value);
 
+const frozen = new WeakSet<object>();
+
+/** Freeze a table all the way down. Nothing can edit it then, so {@link copySettings} does not copy it. */
+export function freezeSettings(table: object): void {
+  const freeze = (value: unknown): void => {
+    if (typeof value !== "object" || value === null) return;
+    Object.values(value).forEach(freeze);
+    Object.freeze(value);
+  };
+  freeze(table);
+  frozen.add(table);
+}
+
 /**
  * Deep-copy config data, so later edits to the config cannot reach a built
  * generator. An object used in several places is still one object in the copy,
  * and inherited settings are kept. Patterns are shared, because only the
  * original instance of a `RegExp` subclass has its private state. An object
- * that `copies` already maps is not copied again.
+ * that `copies` already maps, or that {@link freezeSettings} froze, is not
+ * copied again.
  */
 export function copySettings<T>(value: T, copies = new Map<unknown, unknown>()): T {
-  if (typeof value !== "object" || value === null) return value;
+  if (typeof value !== "object" || value === null || frozen.has(value)) return value;
   if (copies.has(value)) return copies.get(value) as T;
   if (Array.isArray(value)) {
     const copy: unknown[] = [];
