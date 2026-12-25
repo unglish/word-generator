@@ -15,6 +15,10 @@
       "types": "./dist/parallel.d.ts",
       "default": "./dist/parallel.js"
     },
+    "./british-english": {
+      "types": "./dist/config/british-english.d.ts",
+      "default": "./dist/config/british-english.js"
+    },
     "./dist/*.js": "./dist/*.js",
     "./dist/*.json": "./dist/*.json",
     "./dist/*.d.ts": "./dist/*.d.ts",
@@ -24,6 +28,10 @@
     },
     "./package.json": "./package.json"
   },
+  "files": [
+    "dist",
+    "data/**/*-LICENSE.txt"
+  ],
   "scripts": {
     "check": "npm run lint && npm run typecheck && npm run test:root-attempts:model && npm run test:review:model && npm test && npm run test:review",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json && npm run review:typecheck && npm run quality:typecheck && npm run corpus:typecheck",
@@ -83,7 +91,9 @@
     "fit:writer-tables": "node --import tsx evaluation/corpus/build-fitted-writer-data.ts",
     "fit:inflections": "node --import tsx evaluation/corpus/build-fitted-inflections.ts",
     "fit:suffixes": "node --import tsx evaluation/corpus/build-fitted-suffixes.ts",
+    "fit:stacked-suffixes": "node --import tsx evaluation/corpus/build-stacked-suffixes.ts",
     "fit:stress-table": "node --import tsx evaluation/corpus/build-fitted-stress-data.ts",
+    "fit:british": "node --import tsx evaluation/corpus/build-british-data.ts",
     "smoke:package-engines": "node scripts/package-engine-smoke.mjs"
   },
   "repository": {
@@ -112,13 +122,11 @@
     "globals": "^17.3.0",
     "prettier": "^2.0.0",
     "supabase": "^2.116.0",
+    "three": "^0.186.1",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.56.0",
     "vite": "^7.0.0",
     "vitest": "^3.2.4"
-  },
-  "dependencies": {
-    "three": "^0.186.1"
   }
 }

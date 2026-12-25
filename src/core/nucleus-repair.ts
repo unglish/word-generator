@@ -8,13 +8,12 @@ import type { Phoneme, Syllable, WordGenerationContext } from "../types.js";
 import getWeightedOption from "../utils/getWeightedOption.js";
 import { traceStage } from "./trace.js";
 import {
-  isCheckedOpenFinalAllowed,
   isNucleusWordPositionAllowed,
   nucleusWordEdges,
   nucleusWordPositionWeight,
 } from "./nucleus-position.js";
 import type { WordEdges } from "./nucleus-position.js";
-import { permitsRootNucleus } from "./rime-compatibility.js";
+import { excludedCodaAfterOnset, permitsRootNucleus } from "./rime-compatibility.js";
 import type { RootRimePolicy } from "./rime-compatibility.js";
 import type { MorphologyPlan } from "./morphology/plan.js";
 
@@ -22,7 +21,8 @@ export interface NucleusRepairPolicy {
   readonly phonemes: readonly Phoneme[];
   readonly stress: Pick<FittedStressRules, "nucleus">;
   readonly rimes: RootRimePolicy;
-  readonly forbidOpenCheckedFinal: boolean;
+  /** Vowels that cannot end the base word. */
+  readonly checkedVowels?: readonly string[];
   /** Rimes the engine can draw, by `rimeKey`. A repair picks from these when it can. */
   readonly attestedRimes?: ReadonlySet<string>;
 }
@@ -41,7 +41,7 @@ type RepairRule = "repairStressedNuclei" | "repairFinalStressedNuclei" | "repair
 
 function permitsWordPosition(phoneme: Phoneme, edges: WordEdges, policy: NucleusRepairPolicy): boolean {
   return isNucleusWordPositionAllowed(phoneme, edges)
-    && (!policy.forbidOpenCheckedFinal || isCheckedOpenFinalAllowed(phoneme, edges));
+    && !(edges.final && policy.checkedVowels?.includes(phoneme.sound));
 }
 
 function positionWeight(phoneme: Phoneme, edges: WordEdges, initialSyllable: boolean, finalSyllable: boolean): number {
@@ -217,20 +217,22 @@ function isStressBanned(sound: string, syllable: Syllable, stress: NucleusRepair
 
 /**
  * Replace an incompatible open root-final vowel before an attaching suffix,
- * respecting root-edge legality, stress bans, and rime compatibility.
+ * respecting root-edge legality, stress bans, and rime compatibility. Returns
+ * how many consonants the new vowel brought.
  */
 export function repairAffixBoundaryNucleus(
   context: WordGenerationContext,
   policy: NucleusRepairPolicy,
+  codas: readonly Phoneme[],
   replacements: readonly OpenFinalNucleusReplacement[] | undefined,
   affixLabel: string,
-): boolean {
-  if (!replacements?.length) return false;
+): number {
+  if (!replacements?.length) return 0;
   const syllables = context.word.syllables;
   const index = syllables.length - 1;
-  if (index < 0) return false;
+  if (index < 0) return 0;
   const syllable = syllables[index];
-  if (syllable.coda.length > 0 || syllable.nucleus.length !== 1) return false;
+  if (syllable.coda.length > 0 || syllable.nucleus.length !== 1) return 0;
 
   const original = syllable.nucleus[0];
   const level = stressLevel(syllable);
@@ -239,45 +241,50 @@ export function repairAffixBoundaryNucleus(
       entry.sources.includes(original.sound) &&
       (!entry.stress || entry.stress.includes(level)),
   );
-  if (!rule) return false;
+  if (!rule) return 0;
 
-  const edges = nucleusWordEdges(syllable, index, syllables.length, 0);
-  const options: [Phoneme, number][] = [];
+  const excludedCoda = excludedCodaAfterOnset(syllable.onset, policy.rimes.onsetRime);
+  const options: [{ vowel: Phoneme; coda: Phoneme[]; edges: WordEdges }, number][] = [];
   let positivePairExclusions = 0;
   let totalWeight = 0;
-  for (const [sound, weight] of rule.replacements) {
-    if (!Number.isFinite(weight) || weight <= 0 || sound === original.sound) continue;
+  for (const [sound, weight, codaSounds = []] of rule.replacements) {
+    if (!Number.isFinite(weight) || weight <= 0 || (sound === original.sound && !codaSounds.length)) continue;
     if (isStressBanned(sound, syllable, policy.stress)) continue;
-    const candidate = policy.phonemes.find(
+    const coda = codaSounds.map((consonant) => codas.find((phoneme) => phoneme.sound === consonant)!);
+    const replaced = { ...syllable, coda };
+    const edges = nucleusWordEdges(replaced, index, syllables.length, 0);
+    const vowel = policy.phonemes.find(
       (phoneme) => phoneme.sound === sound && permitsWordPosition(phoneme, edges, policy),
     );
-    if (!candidate) continue;
-    if (!permitsRootNucleus(sound, syllable, undefined, policy.rimes)) {
+    if (!vowel) continue;
+    if (!permitsRootNucleus(sound, replaced, undefined, policy.rimes)
+      || codaSounds.some((consonant) => excludedCoda?.has(consonant))) {
       positivePairExclusions++;
       continue;
     }
-    options.push([candidate, weight]);
+    options.push([{ vowel, coda, edges }, weight]);
     totalWeight += weight;
   }
-  if (!options.length || !Number.isFinite(totalWeight) || totalWeight <= 0) return false;
+  if (!options.length || !Number.isFinite(totalWeight) || totalWeight <= 0) return 0;
 
   const probability = rule.probability ?? 100;
-  if (probability <= 0) return false;
-  if (probability < 100 && context.rand() * 100 >= probability) return false;
+  if (probability <= 0) return 0;
+  if (probability < 100 && context.rand() * 100 >= probability) return 0;
 
-  const replacement = options.length === 1 ? options[0][0] : getWeightedOption(options, context.rand);
+  const { vowel, coda, edges } = options.length === 1 ? options[0][0] : getWeightedOption(options, context.rand);
   traceStage(context.trace, "repairAffixBoundaryNucleus", context.word, () => {
-    syllable.nucleus[0] = replacement;
+    syllable.nucleus[0] = vowel;
+    syllable.coda = coda;
     context.trace?.recordRepair(
       "repairAffixBoundaryNucleus",
       original.sound,
-      replacement.sound,
+      rimeKey(vowel.sound, coda),
       `replaced open final /${original.sound}/ before -${affixLabel}`,
       {
         domain: "lexical-root",
         syllableIndex: index,
         nucleusIndex: 0,
-        coda: [],
+        coda: coda.map(({ sound }) => sound),
         edges,
         weighting: "configured-boundary",
         eligibleCandidateEntries: options.length,
@@ -286,7 +293,7 @@ export function repairAffixBoundaryNucleus(
       },
     );
   });
-  return true;
+  return coda.length;
 }
 
 export function alternateUnstressedRootNuclei(

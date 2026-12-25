@@ -20,8 +20,9 @@ exchange -ed or -ing with -s. A config can use one of the two.
    rime by length, then last syllable by length. Each row borrows
    `priorPerSuffix` forms from the one before for every different suffix it
    holds, so an ending that takes few suffixes relies on its own counts.
-3. Multiply each suffix's `frequency` by that factor, among the suffixes the
-   root can host.
+3. Multiply each suffix's `frequency` by that factor and by its `balance`, among
+   the suffixes the root can host. Generated roots are not quite the dictionary's,
+   so without `balance` -s came out too common and -ed and -ing too rare.
    `never` lists suffixes an ending rules out.
 4. Keep the drawn suffix unless the root takes it less often than it was drawn.
    Move only that excess to the suffixes that fall short.
@@ -34,10 +35,10 @@ suffix, the rows used, and the planned suffix's share before and after.
 ## The English table
 
 With the tag `archive/pr-568` available locally, `npm run fit:suffixes` rebuilds
-[the table](../src/config/english-suffixes-v1.json) from the 20,778
+[the table](../src/config/data/american/fitted-suffixes-v1.json) from the 20,778
 suffixed forms behind the [inflection reference](inflection-reference.md). Every
 suffix count must match the
-[lexicon reference](../src/config/lexicon-reference.ts).
+[lexicon reference](../src/config/data/american/lexicon-reference.ts).
 
 - Rows with fewer than 3 forms are left out, or 20 for a whole syllable.
 - A rime or syllable with at least 20 forms and no -ed or -ing rules both out.
@@ -53,9 +54,12 @@ The command prints held-out scores in bits per suffixed form, over five folds
 that keep each pronunciation together. Lower is better: 2.54 with no context and
 2.21 with the table.
 
+`balance` is built along with [second suffixes](second-suffixes.md), which
+follow the suffix chosen here.
+
 ## Root lengths depend on it
 
 [Root lengths](cmu-root-reference.md#fit-and-gates) are solved so that finished
-words match the dictionary's lengths under this suffix choice. Each suffix adds
-its own number of syllables, so solve them again after changing the table or the
-suffix frequencies.
+words match the lengths of ordinary English words under this suffix choice. Each
+suffix adds its own number of syllables, so solve them again after changing the
+table or the suffix frequencies.

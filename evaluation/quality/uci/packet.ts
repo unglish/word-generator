@@ -6,7 +6,7 @@ import { digest } from "../serialization.js";
 import { STAGE_STREAM_SCHEME } from "../../../src/core/stage-streams.js";
 import { ROOT, loadSurfaceScorer, projectSurface, sha256 } from "./reference.js";
 import { SCORER_VERSION, type Score, type UciScorer } from "./scorer.js";
-import { median } from "./statistics.js";
+import { ARMS, TAIL_THRESHOLD, difference, median, range, tail, type Arm } from "./statistics.js";
 import { renderPacket } from "./report.js";
 import { changedFields, countOutputChanges, generatedPairCounts } from "./output-changes.js";
 import { traceChanges } from "./trace-difference.js";
@@ -14,11 +14,8 @@ import { GUIDE_VERSION, RARE_PAIR_MAX_ROWS, TRIGRAM_SMOOTHING, type RarePair, ty
 import { summarizeGuide } from "./guide-summary.js";
 
 const PROFILE = "lexicon-default";
-const TAIL_THRESHOLD = 10;
 const EXAMPLES_PER_SEED = 4;
 const MOVERS_PER_DIRECTION = 5;
-const ARMS = ["before", "after"] as const;
-type Arm = typeof ARMS[number];
 type ByArm<T> = Record<Arm, T>;
 type Word = Draw["word"];
 type Trace = NonNullable<Word["trace"]>;
@@ -148,17 +145,8 @@ export function insertMover<T extends Rankable>(list: T[], candidate: Rankable, 
   if (list.length > MOVERS_PER_DIRECTION) list.pop();
 }
 
-function subtract(before: number | null, after: number | null): number | null {
-  return before === null || after === null ? null : after - before;
-}
-
 function percentile(surface: PhoneEvidence, kind: "unigram" | "bigram"): number | null {
   return surface.kind === "scored" ? surface.score[kind].percentile : null;
-}
-
-function tail(values: number[]) {
-  const numerator = values.filter(value => value < TAIL_THRESHOLD).length;
-  return { numerator, denominator: values.length, rate: values.length ? numerator / values.length : null };
 }
 
 function armSummary(rows: readonly DrawEvidence[], arm: Arm) {
@@ -188,17 +176,17 @@ function comparison(rows: readonly DrawEvidence[], includes: (root: number) => b
   const before = arm("before");
   const after = arm("after");
   const delta = {
-    unigramMedian: subtract(before.unigram.median, after.unigram.median),
-    bigramMedian: subtract(before.bigram.median, after.bigram.median),
-    unigramBelow10Rate: subtract(before.unigram.below10.rate, after.unigram.below10.rate),
-    bigramBelow10Rate: subtract(before.bigram.below10.rate, after.bigram.below10.rate),
+    unigramMedian: difference(before.unigram.median, after.unigram.median),
+    bigramMedian: difference(before.bigram.median, after.bigram.median),
+    unigramBelow10Rate: difference(before.unigram.below10.rate, after.unigram.below10.rate),
+    bigramBelow10Rate: difference(before.bigram.below10.rate, after.bigram.below10.rate),
   };
   return { before, after, delta };
 }
 
 function paired(rows: readonly DrawEvidence[]) {
   const changes = (kind: "unigram" | "bigram") => rows.flatMap(row => {
-    const value = subtract(percentile(row.before.surface, kind), percentile(row.after.surface, kind));
+    const value = difference(percentile(row.before.surface, kind), percentile(row.after.surface, kind));
     return value === null ? [] : [value];
   });
   const unigram = changes("unigram");
@@ -223,13 +211,10 @@ export function summarizeDraws(rows: readonly DrawEvidence[], seeds: readonly nu
   const pooled = summarize(rows);
   const bySeed = seeds.map(seed => ({ seed, ...summarize(rows.filter(row => row.seed === seed)) }));
   function ranges(deltas: readonly (typeof pooled.overall.delta)[]) {
-    const range = (metric: keyof typeof pooled.overall.delta) => {
-      const values = deltas.flatMap(delta => delta[metric] ?? []);
-      return values.length ? { min: Math.min(...values), max: Math.max(...values), seeds: values.length } : null;
-    };
+    const spread = (metric: keyof typeof pooled.overall.delta) => range(deltas.map(delta => delta[metric]));
     return {
-      unigramMedian: range("unigramMedian"), bigramMedian: range("bigramMedian"),
-      unigramBelow10Rate: range("unigramBelow10Rate"), bigramBelow10Rate: range("bigramBelow10Rate"),
+      unigramMedian: spread("unigramMedian"), bigramMedian: spread("bigramMedian"),
+      unigramBelow10Rate: spread("unigramBelow10Rate"), bigramBelow10Rate: spread("bigramBelow10Rate"),
     };
   }
   return {
@@ -337,7 +322,7 @@ export async function buildPacket(input: PacketInput) {
         const fields = changedFields(row);
         const changes = fields.length ? traceChanges(traces.before, traces.after) : null;
         if (changes) changedDraws.push({ ...key, rowIndex: rows.length - 1, fields, trace: changes });
-        const bigramDelta = subtract(percentile(row.before.surface, "bigram"), percentile(row.after.surface, "bigram"));
+        const bigramDelta = difference(percentile(row.before.surface, "bigram"), percentile(row.after.surface, "bigram"));
         const example = { ...row, bigramDelta };
         if (index < EXAMPLES_PER_SEED) examples.push(example);
         if (changes && bigramDelta !== null && bigramDelta !== 0 && a.surface.kind === "scored" && b.surface.kind === "scored") {

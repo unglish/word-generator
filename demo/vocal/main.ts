@@ -7,6 +7,7 @@
  */
 import { generateWord, toNarrowPronunciation } from "../../dist/index.js";
 import { initChimera } from "./chimera/wasm/chimera.ts";
+import type { AudioEngine } from "./chimera/audio/AudioEngine.ts";
 import type { BodyMix } from "./chimera/wasm/types.ts";
 import { isLikelyIosSafari, unlockIosPlaybackSession } from "./iosAudio.ts";
 import type { HeadHandle } from "./chimera/ui/headView.ts";
@@ -43,23 +44,8 @@ let ready = false;
 let speaking = false;
 let head: HeadHandle | null = null;
 
-type EngineApi = {
-  engine: {
-    prime(): void;
-    start(): Promise<void>;
-    setBody(b: BodyMix): void;
-    setSource(v: { f0: number }): void;
-    setVolume(v: number): void;
-    readonly analyser: AnalyserNode | null;
-    readonly running: boolean;
-    readonly graphReady: boolean;
-    readonly ctx: AudioContext | null;
-  };
-  speakText: (
-    text: string,
-    o: { ipa: boolean; body: BodyMix; rate: number; f0: number },
-  ) => Promise<{ plan: { end: number } } | null>;
-  stopSpeaking: () => void;
+type EngineApi = Pick<typeof import("./chimera/ui/speech.ts"), "speakText" | "stopSpeaking"> & {
+  engine: AudioEngine;
 };
 
 let api: EngineApi | null = null;
@@ -125,8 +111,8 @@ async function speak(): Promise<void> {
     const rate = Number(rateSel.value) || 1;
     // Prefer syllable-backed phones → chimera-english-v1 glyphs; display stays broad.
     const speakIpa = toNarrowPronunciation(current.word);
-    const plan = await api.speakText(speakIpa, { ipa: true, body: pick.body, rate, f0: pick.f0 });
-    // speakText resolves when the gesture plan is queued, not when audio ends.
+    const plan = api.speakText(speakIpa, { body: pick.body, rate, f0: pick.f0 });
+    // speakText returns when the gesture plan is queued, not when audio ends.
     const endSec = plan?.plan.end ?? 0;
     window.setTimeout(() => {
       if (!speaking && statusEl.textContent?.startsWith(`Speaking “${spoken}”`)) {
@@ -138,9 +124,6 @@ async function speak(): Promise<void> {
   } finally {
     speaking = false;
     speakBtn.disabled = !current?.ipa;
-    window.setTimeout(() => {
-      if (!speaking) stopBtn.disabled = false;
-    }, 0);
   }
 }
 

@@ -1,6 +1,10 @@
 import { digest } from "../snapshot-data.js";
 import { parseAssignment, RUBRIC } from "../protocol.js";
-import { CONDITIONS, validateComparison } from "./comparison-freeze.js";
+import {
+  compareStrings,
+  CONDITIONS,
+  validateComparison,
+} from "./comparison-freeze.js";
 import type {
   ComparisonItem,
   ComparisonPlan,
@@ -14,9 +18,6 @@ interface Slot {
   condition: Condition;
   stratum: string;
   candidates: ComparisonItem[];
-}
-function compareKeys(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 function slotsFor(
@@ -45,7 +46,7 @@ function slotsFor(
         candidates.sort(
           (a, b) =>
             (uses.get(a.id) ?? 0) - (uses.get(b.id) ?? 0) ||
-            compareKeys(
+            compareStrings(
               digest([
                 registration.assignment_seed,
                 participant,

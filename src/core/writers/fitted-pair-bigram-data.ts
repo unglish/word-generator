@@ -1,11 +1,7 @@
 /**
  * The pair bigram table (#604 W4), built from the aligned audited roots by
  * `npm run fit:writer-tables` (`evaluation/corpus/build-fitted-writer-data.ts`).
- * Loaded with a static JSON import so the browser bundle never pulls in
- * `node:fs`.
  */
-import table from "./data/fitted-pair-bigram-v2.json" with { type: "json" };
-
 export const FITTED_PAIR_BIGRAM_TABLE_VERSION = "fitted-pair-bigram-v2" as const;
 
 /** What a fitted table was fitted from, so a regeneration can be checked against it. */
@@ -59,13 +55,4 @@ export interface FittedPairBigramTable {
    * follows.
    */
   readonly follows: readonly (readonly number[])[];
-}
-
-const bundledTable = table as FittedPairBigramTable;
-
-export function loadFittedPairBigramTable(): FittedPairBigramTable {
-  if (bundledTable.version !== FITTED_PAIR_BIGRAM_TABLE_VERSION) {
-    throw new Error(`Unexpected pair bigram table version: ${bundledTable.version}`);
-  }
-  return bundledTable;
 }

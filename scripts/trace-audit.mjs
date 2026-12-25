@@ -12,8 +12,7 @@
 
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { generateWords } from "../dist/core/generate.js";
-import { ENGLISH_VOWEL_SOUND_SET } from "../dist/core/vowel-sounds.js";
+import { englishConfig, generateWords } from "../dist/index.js";
 import { parseMetrics, parseFailOn, evaluateFailOn } from "./lib/trace-audit-core.mjs";
 
 const DEFAULT_TARGET_TRIGRAMS = ["iin", "iow", "aow", "eae", "eai", "eao", "eoe", "oou"];
@@ -51,7 +50,7 @@ function countVowelToGlideTransitions(syllables) {
   let prev;
 
   const visit = current => {
-    if (prev !== undefined && ENGLISH_VOWEL_SOUND_SET.has(prev)) {
+    if (prev !== undefined && englishConfig.phonemeMaps.nucleus.has(prev)) {
       totalFromVowel++;
       if (current === "w" || current === "j") transitions++;
     }

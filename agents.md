@@ -48,7 +48,9 @@ Operational guidance for human contributors and coding agents working in
 
 1. Generate words through public APIs (`generateWord`, `generateWords`,
    `createGenerator`) only.
-2. Add phoneme inventory changes in `src/elements/phonemes.ts` and maintain the
+2. Add American vowel changes in `src/elements/phonemes.ts`, British ones in
+   `src/elements/british-vowels.ts`, and consonant changes, which every variety
+   of English shares, in `src/elements/english-inventory.ts`. Maintain the
    existing typed object structure.
 3. Update fitted spelling behavior in `src/core/writers/*` and `evaluation/corpus/*`.
 4. Add syllable/repair rules in `src/core/*` with tests that validate both
@@ -63,11 +65,14 @@ Operational guidance for human contributors and coding agents working in
 | Nucleus replacement preserves root phonotactics after repairs. | One root rime policy covers both replacement paths. The public tests in `src/core/rime-compatibility.test.ts` replay a coda drop and a stressed nucleus repair. |
 | An early fallback still reports every executed retry. | One selection result drives the output and trace. `npm run test:root-attempts:model` checks the retry count and selected attempt. |
 | Root proposals use phonological weights. | The root length sampler unconditionally uses phoneme and syllable weights and cluster limits (the letter-length band was retired). |
+| Installing the package downloads only what it uses. | `npm run smoke:package-engines` compares the packages that files in `dist/` import with `dependencies` in `package.json`, both ways. A package that only the demo uses goes in `devDependencies`. |
 | A branch cannot serve as its own test witness. | ESLint rejects conditional boolean assertions whose branch already proves the result. `findExample` fails when a required witness is absent. |
-| A generator has one config, and a root engine reads only its root section and the legality tables built once from its phonology section. | Engine factories take their own config type and the shared `RootPhonology`. In the engine modules listed in `eslint.config.mjs`, ESLint rejects `LanguageConfig` imports from `config/language.js`, imports from `config/english.js`, `config/english-roots.js`, `elements/phonemes.js` and the package `index`; inline `import()` types are not checked. Only `src/core/config-sections.ts` splits a language config into those sections. `src/core/engine-config.test.ts` checks that the tables are built once per generator and that engines take repairs, hiatus bridges and onset classes from that one config. |
+| A generator has one config, and a root engine reads only its root section and the legality tables built once from its phonology section. | Engine factories take their own config type and the shared `RootPhonology`. In the engine modules listed in `eslint.config.mjs`, ESLint rejects `LanguageConfig` imports from `config/language.js`; inline `import()` types are not checked. Only `src/core/config-sections.ts` splits a language config into those sections. `src/core/engine-config.test.ts` checks that the tables are built once per generator and that engines take repairs, hiatus bridges and onset classes from that one config. |
 | Writers and morphology read only their own config sections. | The same ESLint rule covers `src/core/writers/` and `src/core/morphology/`. |
+| The generator core does not depend on any English config, and names no sounds. | ESLint lets `src/core/` and the files it is built on, listed in `eslint.config.mjs`, import only each other. It also rejects any string in `src/core/` with an IPA letter in it, and one-letter strings such as `"s"` outside `src/core/writers/` and `src/core/morphology/`, which compare written letters. Tests are exempt. |
+| Varieties of English share their rules and keep their own data. | `englishVariety` in `src/config/english-variety.ts` builds each variety's config from an `EnglishVariety`, with its own copy of the shared settings. `src/config/british-english.test.ts` empties one variety's config and compares the other's words. ESLint lets the shared files import only each other and the core, and each variety's files only those and its own. `eslint.config.mjs` lists them all. |
 | Editing a config does not change a generator already built from it. | `src/core/config-sections.ts` copies every setting. `src/core/engine-config.test.ts` empties a config after building from it and compares the words. |
-| The English suffix rules write English words. | `src/core/morphology/suffix-words.test.ts` joins each root and suffix in its table with the generator's own code and compares the whole word. |
+| The English suffix rules write English words. | `src/core/morphology/suffix-words.test.ts` joins each root and suffix in its table with the generator's own code and compares the whole word. `src/config/british-english.test.ts` does the same for what only British English does. |
 | The English sound rules allow English roots and refuse impossible ones, and the generator obeys them. | `src/core/sound-sequences.test.ts` checks real and impossible words with the generator's own code, then checks 10,000 generated roots. |
 | Dependencies and local task notes stay out of the Git index. | `npm run lint` checks the tracked paths, including symlinks. |
 | Test files share loaded modules. | Both suites set `isolate: false`, so each worker loads the engine and its data once. ESLint rejects `vi.mock`, which cannot replace a module that an earlier file loaded. |

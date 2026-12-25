@@ -9,10 +9,13 @@ import {
 import { assertOptionalObjectSetting, optionalSetting } from "./optional-setting.js";
 import { MAX_FORCED_SYLLABLE_COUNT } from "../core/length-semantics.js";
 import type { MorphologyTemplate, Phoneme } from "../types.js";
+import { validateFittedRoots, type FittedEngineTables } from "../core/engines/fitted-data.js";
 import { validateFittedStressTable } from "../core/fitted-stress.js";
 import { validateInflections, type FittedInflections } from "../core/morphology/inflections.js";
 import { validateFittedSuffixes, type FittedSuffixes } from "../core/morphology/suffix-choice.js";
 import type { FittedStressTable } from "../core/fitted-stress-data.js";
+import { validateFittedSpellings, type FittedSpellings } from "../core/writers/fitted-tables.js";
+import type { InitialSpelling } from "../core/writers/initial-spelling.js";
 
 export type { SonorityHierarchy } from "../utils/sonority.js";
 
@@ -64,6 +67,10 @@ export interface CodaConstraints {
   bannedCodas?: string[];
   voicingAgreement?: boolean;
   homorganicNasalStop?: boolean;
+  /**
+   * Sounds that a nucleus never has in its coda. With `followingOnset`, it only never has them right
+   * after it: first in its coda or, if it has none, first in the next root syllable.
+   */
   bannedNucleusCodaCombinations?: Array<{ nucleus: string[]; coda: string[]; followingOnset?: boolean }>;
   bannedOnsetRimeCombinations?: Array<{ onsetFinal: string[]; nucleus?: string[]; coda?: string[] }>;
   /**
@@ -88,6 +95,10 @@ export interface ClusterLimits {
 }
 
 export interface SonorityConstraints {
+  /**
+   * Sounds that may break the sonority order: at a syllable join, as in *mon.ster*,
+   * and before a voiceless stop when `clusterLimits` lists no onsets.
+   */
   exempt?: string[];
 }
 
@@ -158,6 +169,12 @@ export interface MedialCodaDrop {
   readonly onsetInitial: string;
   readonly keepBefore: readonly (readonly string[])[];
   readonly probability: number;
+}
+
+/** A single onset sound that a root loses after an open syllable with one of these vowels. */
+export interface MedialOnsetDrop {
+  readonly onset: string;
+  readonly afterOpen: readonly string[];
 }
 
 export interface MedialOnsetAlternation {
@@ -268,6 +285,12 @@ export interface PronunciationConfig {
   stress: FittedStressRules;
   aspiration?: AspirationRules;
   vowelReduction?: VowelReductionConfig;
+  /**
+   * Sounds at the end of a syllable that are spoken only before a vowel. A
+   * British config lists "r": *car* is KAH, but *starry* keeps it.
+   * `Word.lexical`, which the spelling reads, keeps them everywhere.
+   */
+  prevocalicOnly?: readonly string[];
 }
 
 export interface HardLetterRespelling {
@@ -299,6 +322,10 @@ export interface LetterContextRespelling {
 
 export interface WrittenFormConstraints {
   oneLetterWords?: { phoneme: string; letter: string; share: number }[];
+  /** Spellings a root may start with only where the word starts too: an x for "z", as in *xylophone*. */
+  wordStartOnly?: readonly { readonly letters: string; readonly sound: string }[];
+  /** Rare ways to spell a root's first sound, such as the gn of *gnome*, and how far to hold them back. */
+  initialSpellings?: readonly InitialSpelling[];
   /** Skip the consonant-letter cap after affix attachment. */
   policy?: "preserve-phones";
   /** Max consecutive raw consonant letters allowed on affixed words. */
@@ -366,7 +393,8 @@ export interface MorphophonemicRule {
 export interface OpenFinalNucleusReplacement {
   readonly sources: readonly string[];
   readonly stress?: readonly SyllableStressLevel[];
-  readonly replacements: readonly (readonly [sound: string, weight: number])[];
+  /** Vowels to choose from, each with its weight and any consonants that follow it, as an "r" does in a British "er". */
+  readonly replacements: readonly (readonly [sound: string, weight: number, coda?: readonly string[]])[];
   readonly probability?: number;
 }
 
@@ -407,9 +435,11 @@ export interface Affix {
   openFinalNucleusReplacements?: readonly OpenFinalNucleusReplacement[];
   hostCondition?: readonly BoundarySyllableCondition[];
   hostGroup?: string;
+  /** The vowel this suffix has once a second suffix stresses it: *nation-al*, *nation-AL-ity*. */
+  stressedNucleus?: string;
 }
 
-type TemplateWeights = Record<MorphologyTemplate, number>;
+export type TemplateWeights = Record<MorphologyTemplate, number>;
 
 export interface MorphologyConfig {
   enabled: boolean;
@@ -419,6 +449,12 @@ export interface MorphologyConfig {
   fittedInflections?: FittedInflections;
   /** Choose among all suffixes by the root's length and ending. Replaces `fittedInflections`. */
   fittedSuffixes?: FittedSuffixes;
+  /**
+   * How often each suffix takes a second one, as in *paint-er-s*: the first
+   * suffix's spelling, then the second's, then the chance from 0 to 1. A suffix
+   * that `suffixes` does not have is never added.
+   */
+  secondSuffixes?: Readonly<Record<string, Readonly<Record<string, number>>>>;
   boundaryPolicy?: {
     enablePrefixRootFallback?: boolean;
     enableRootSuffixFallback?: boolean;
@@ -432,7 +468,11 @@ export interface LanguageConfig {
   id: string;
   name: string;
   rootEngine?: string;
+  /** Counts of dictionary roots' sounds, which the root engine draws from. */
+  fittedRoots: FittedEngineTables;
   writer?: string;
+  /** Counts of how dictionary roots spell their sounds, which the writer draws from. */
+  fittedSpellings: FittedSpellings;
   rootRepairs?: readonly RootRepairId[];
   phonemes: Phoneme[];
   phonemeMaps: BySyllablePosition<Map<string, Phoneme[]>>;
@@ -443,6 +483,8 @@ export interface LanguageConfig {
   hiatusPolicy?: HiatusPolicy;
   rootRepetition?: RootRepetitionPolicy;
   medialCodaDrops?: readonly MedialCodaDrop[];
+  /** What the repair `repairHAfterBackVowel` drops. */
+  medialOnsetDrops?: readonly MedialOnsetDrop[];
   medialOnsetAlternations?: readonly MedialOnsetAlternation[];
   unstressedRootNuclei?: UnstressedRootNuclei;
   phonemeLengthWeights: PhonemeLengthWeights;
@@ -452,7 +494,8 @@ export interface LanguageConfig {
   fallbackSpellings?: Readonly<Record<string, string>>;
   clusterConstraint?: ClusterConstraint;
   codaConstraints?: CodaConstraints;
-  forbidOpenCheckedFinal?: boolean;
+  /** Short vowels that need a consonant after them at the end of a word, as in *book*. */
+  checkedVowels?: readonly string[];
   clusterLimits?: ClusterLimits;
   sonorityConstraints?: SonorityConstraints;
   morphology?: MorphologyConfig;
@@ -609,7 +652,7 @@ function assertSingleLetters(letters: string[], label: string, allowEmpty = true
     throw new Error(`${label} must list single letters`);
   }
 }
-function assertSpellingForms(forms: string[], label: string): void {
+function assertSpellingForms(forms: readonly string[], label: string): void {
   const inOrder = (form: unknown, i: number) =>
     typeof form === "string" && form.length > 0 && (i === 0 || form.length <= forms[i - 1].length);
   if (!Array.isArray(forms) || !forms.length || ![...forms].every(inOrder)) {
@@ -853,6 +896,9 @@ function rejectRemovedConfigKeys(config: LanguageConfig): void {
       "Single-sound onset bans, non-final coda bans and frequency multipliers have no direct replacement.",
     );
   }
+  if (hasRetiredValue(config, "forbidOpenCheckedFinal")) {
+    throw new Error("forbidOpenCheckedFinal was removed. List the vowels that cannot end a word in checkedVowels, or omit both.");
+  }
   for (const key of ["letterLengthTargets", "letterLengthRelaxedAfter"] as const) {
     if (hasRetiredValue(config.syllableStructure, key)) {
       throw new Error(
@@ -885,6 +931,8 @@ function validateVowelPairs(table: RootVowelPairs | undefined, label: string): v
 export function validateConfig(config: LanguageConfig): void {
   rejectRemovedModeKeys(config);
   rejectRemovedConfigKeys(config);
+  validateFittedRoots(config.fittedRoots);
+  validateFittedSpellings(config.fittedSpellings);
   const { onsetLength, codaLength } = config.generationWeights;
   assertOptionalObjectSetting(onsetLength, "rootInitial", "generationWeights.onsetLength.rootInitial");
   assertOptionalObjectSetting(codaLength, "rootFinal", "generationWeights.codaLength.rootFinal");
@@ -967,6 +1015,7 @@ export function validateConfig(config: LanguageConfig): void {
     coda: new Set(config.phonemeMaps.coda.keys()),
   };
   const { aspiration } = config.pronunciation;
+  assertKnownSounds(optionalSetting(config.pronunciation, "prevocalicOnly") ?? [], positionSounds.coda, "pronunciation.prevocalicOnly");
   if (aspiration) {
     assertAllowedKeys(aspiration, ["enabled", "targets", "rules", "fallbackProbability"], "pronunciation.aspiration");
     assertProbability(aspiration.fallbackProbability, "pronunciation.aspiration.fallbackProbability");
@@ -1043,6 +1092,23 @@ export function validateConfig(config: LanguageConfig): void {
     }
     singleVowels.add(phoneme);
   });
+  validateList(spelling?.wordStartOnly ?? [], "writtenFormConstraints.wordStartOnly", ({ letters, sound }, label) => {
+    assertSpellingForms([letters], `${label}.letters`);
+    assertKnownSounds([sound], phonemeSounds, `${label}.sound`);
+  });
+  validateList(spelling?.initialSpellings ?? [], "writtenFormConstraints.initialSpellings", ({ letters, sound, avoid, mostShare }, label) => {
+    assertSpellingForms([letters], `${label}.letters`);
+    assertKnownSounds([sound], phonemeSounds, `${label}.sound`);
+    if (avoid !== undefined) assertNonEmptyStrings(avoid, `${label}.avoid`);
+    if (mostShare === undefined) return;
+    assertRecord(mostShare, `${label}.mostShare`);
+    assertAllowedKeys(mostShare, ["oneSyllable", "longer"], `${label}.mostShare`);
+    for (const [length, share] of Object.entries(mostShare)) {
+      if (share !== undefined && !(typeof share === "number" && share >= 0 && share <= 1)) {
+        throw new Error(`${label}.mostShare.${length} must be a share between 0 and 1`);
+      }
+    }
+  });
   validateList(spelling?.hardLetters ?? [], "writtenFormConstraints.hardLetters", (rule, path) => {
     const label = `${path} (${rule.name})`;
     if (!phonemeSounds.has(rule.phoneme)) throw new Error(`${label}.phoneme contains unknown phoneme "${rule.phoneme}"`);
@@ -1096,7 +1162,13 @@ export function validateConfig(config: LanguageConfig): void {
   if (config.morphology?.boundaryPolicy?.fallbackBridgeOnsets) {
     validateBridgeOnsets(config.morphology.boundaryPolicy.fallbackBridgeOnsets, "morphology.boundaryPolicy.fallbackBridgeOnsets");
   }
-  if (config.morphology) validateMorphology(config.morphology, phonemeSounds);
+  if (config.morphology) validateMorphology(config.morphology, phonemeSounds, positionSounds.coda);
+  assertKnownSounds(config.sonorityConstraints?.exempt ?? [], phonemeSounds, "sonorityConstraints.exempt");
+  assertKnownSounds(optionalSetting(config, "checkedVowels") ?? [], positionSounds.nucleus, "checkedVowels");
+  validateList(optionalSetting(config, "medialOnsetDrops") ?? [], "medialOnsetDrops", ({ onset, afterOpen }, label) => {
+    assertKnownSounds([onset], positionSounds.onset, `${label}.onset`);
+    assertKnownSounds(afterOpen, positionSounds.nucleus, `${label}.afterOpen`);
+  });
   for (const [coda, onset] of config.clusterConstraint?.banned ?? []) {
     assertKnownSounds([coda], positionSounds.coda, "clusterConstraint.banned");
     assertKnownSounds([onset], positionSounds.onset, "clusterConstraint.banned");
@@ -1148,7 +1220,11 @@ export function isRegExp(value: unknown): value is RegExp {
   }
 }
 
-function validateMorphology(morphology: MorphologyConfig, phonemeSounds: ReadonlySet<string>): void {
+function validateMorphology(
+  morphology: MorphologyConfig,
+  phonemeSounds: ReadonlySet<string>,
+  codaSounds: ReadonlySet<string>,
+): void {
   const validStress = new Set<SyllableStressLevel>(["primary", "secondary", "unstressed"]);
   const validateChoices = (values: readonly string[], label: string, allowEmpty: boolean): void => {
     if (!Array.isArray(values) || (!allowEmpty && !values.length)) {
@@ -1263,6 +1339,14 @@ function validateMorphology(morphology: MorphologyConfig, phonemeSounds: Readonl
       if (inflections !== undefined) throw new Error("Set only one of morphology.fittedSuffixes and morphology.fittedInflections");
       validateFittedSuffixes(suffixModel);
     }
+    for (const [first, seconds] of Object.entries(optionalSetting(morphology, "secondSuffixes") ?? {})) {
+      let total = 0;
+      for (const [second, chance] of Object.entries(seconds)) {
+        assertNonNegativeFinite(chance, `morphology.secondSuffixes.${first}.${second}`);
+        total += chance;
+      }
+      if (total > 1 + 1e-9) throw new Error(`morphology.secondSuffixes.${first} adds up to more than 1`);
+    }
     validateTemplateWeights(templateWeights, "morphology.templateWeights", hasPrefix, hasSuffix);
     for (const [count, conditional] of Object.entries(templateWeights.byRootSyllables ?? {})) {
       if (!/^[1-9]\d*$/.test(count)) throw new Error("morphology.templateWeights.byRootSyllables requires positive integer keys");
@@ -1286,9 +1370,10 @@ function validateMorphology(morphology: MorphologyConfig, phonemeSounds: Readonl
       if (rule.stress !== undefined) validateStress(rule.stress, `${rl}.stress`);
       if (!Array.isArray(rule.replacements) || !rule.replacements.length) throw new Error(`${rl}.replacements must be a non-empty array`);
       let total = 0;
-      for (const [sound, weight] of rule.replacements) {
+      for (const [sound, weight, coda = []] of rule.replacements) {
         if (!sound || typeof sound !== "string") throw new Error(`${rl}.replacements contains an empty sound`);
         assertNonNegativeFinite(weight, `${rl}.replacements weight for "${sound}"`);
+        assertKnownSounds(coda, codaSounds, `${rl}.replacements coda for "${sound}"`);
         total += weight;
       }
       assertPositiveFinite(total, `${rl}.replacements total weight`);

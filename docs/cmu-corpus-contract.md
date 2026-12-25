@@ -61,7 +61,7 @@ consumers individually. Existing reference percentages, runtime weights, tests
 and thresholds remain outside this extraction.
 
 [Stage references Phase 2](cmu-root-reference.md#lexicon-stage-references-phase-2)
-uses all 117,485 selected types for the finished-word syllable gate. The
-finished-word phoneme gate uses the [ordinary words](../data/cmu/ordinary/README.md)
-among them. A separate audited root population supplies the bare-root phoneme
-gate and the generator's length and morphology tables.
+uses the [ordinary words](../data/cmu/ordinary/README.md) among the 117,485
+selected types for the finished-word syllable and phoneme gates. A separate
+audited root population supplies the bare-root phoneme gate and the generator's
+length and morphology tables.

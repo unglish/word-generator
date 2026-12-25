@@ -53,6 +53,25 @@ Defaults: `stripFleeceLength: true`, `darkL: false`. Unknown symbols are left
 unchanged (never deleted). Already-narrow input (`ɹ`, `oʊ`, `ɝ`, `ɫ`) is
 idempotent.
 
+## Profile `chimera-british-v1`
+
+Use it for words from [`britishEnglishConfig`](./british-english.md):
+
+```ts
+toNarrowPronunciation(word, { profile: "chimera-british-v1" });
+```
+
+It treats two sounds differently from the American profile, which would add an
+"r" to *nurse* and say *go* the American way.
+
+| Broad (Unglish) | Narrow | Notes |
+| --- | --- | --- |
+| `ɜ` | `ə` | Chimera has no `ɜ`. `ə` is shorter, but has no "r" in it |
+| `əʊ` | `əʊ` | Chimera says `ə`, then `ʊ` |
+
+The British vowels `ɒ`, `ɪə`, `ɛə` and `ʊə` need no change. Chimera knows `ɒ` and
+says each of the others as its two vowels.
+
 ## Contract with phoneme identity
 
 [`phoneme-identity.md`](./phoneme-identity.md) forbids silent `r→ɹ` / `əʊ→oʊ`

@@ -8,6 +8,7 @@ import {
   type ClusterConstraint,
   type ClusterLimits,
   type CodaConstraints,
+  type MedialOnsetDrop,
   type SonorityConstraints,
   type SonorityHierarchy,
   type SyllableStructureRules,
@@ -30,7 +31,8 @@ export interface RootPhonotactics {
   sonorityConstraints?: SonorityConstraints;
   codaConstraints?: CodaConstraints;
   clusterConstraint?: ClusterConstraint;
-  forbidOpenCheckedFinal?: boolean;
+  checkedVowels?: readonly string[];
+  medialOnsetDrops?: readonly MedialOnsetDrop[];
   bannedWordFinalCodas?: readonly (readonly string[])[];
   attestedRimes?: ReadonlySet<string>;
 }
@@ -53,7 +55,7 @@ export interface PhonotacticTables {
   allowedFinalSet?: Set<string>;
   bannedCodaSet?: Set<string>;
   bannedWordFinalCodas?: ReadonlySet<ClusterKey>;
-  rimePolicy: Pick<NucleusRepairPolicy, "rimes" | "forbidOpenCheckedFinal" | "attestedRimes">;
+  rimePolicy: Pick<NucleusRepairPolicy, "rimes" | "checkedVowels" | "attestedRimes">;
   clusterLimits?: ClusterLimits;
   codaAppendantSet?: Set<string>;
   attestedOnsetSet?: Set<string>;
@@ -63,7 +65,7 @@ export interface PhonotacticTables {
   bannedSet?: Set<string>;
   clusterRepair?: "drop-coda" | "drop-onset";
   sonorityConstraints?: SonorityConstraints;
-  sonorityExemptSet?: Set<string>;
+  medialOnsetDrops?: readonly MedialOnsetDrop[];
   sonorityBySound: Map<string, number>;
 }
 
@@ -125,7 +127,7 @@ function makeClusterRegex(patterns: string[]): RegExp | null {
 }
 
 export function buildPhonotacticTables(phonotactics: RootPhonotactics): PhonotacticTables {
-  const { clusterLimits: cl, sonorityConstraints: sc, codaConstraints, phonemeMaps } = phonotactics;
+  const { clusterLimits: cl, codaConstraints, phonemeMaps } = phonotactics;
   const sonorityLevels = inventorySonorityLevels(phonotactics.phonemes, phonotactics.sonorityHierarchy);
   const sonorityBySound = new Map<string, number>();
   const phonemeBySound = new Map<string, Phoneme>();
@@ -155,7 +157,7 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
     },
     rimePolicy: {
       rimes: buildRootRimePolicy(codaConstraints),
-      forbidOpenCheckedFinal: phonotactics.forbidOpenCheckedFinal === true,
+      checkedVowels: phonotactics.checkedVowels,
       attestedRimes: phonotactics.attestedRimes,
     },
     allowedFinalSet: codaConstraints?.allowedFinal ? new Set(codaConstraints.allowedFinal) : undefined,
@@ -169,8 +171,8 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
     attestedCodaPrefixSet: cl?.attestedCodas ? buildPrefixSet(cl.attestedCodas) : undefined,
     bannedSet: bannedPairs.length > 0 ? new Set(bannedPairs.map(([a, b]) => `${a}|${b}`)) : undefined,
     clusterRepair: phonotactics.clusterConstraint?.repair,
-    sonorityConstraints: sc,
-    sonorityExemptSet: sc?.exempt ? new Set(sc.exempt) : undefined,
+    sonorityConstraints: phonotactics.sonorityConstraints,
+    medialOnsetDrops: phonotactics.medialOnsetDrops,
     sonorityBySound,
   };
 }

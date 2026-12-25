@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
-import { lexiconReference } from "../../src/config/lexicon-reference.js";
+import { lexiconReference } from "../../src/config/data/american/lexicon-reference.js";
 import { inflectionContexts, smoothedTargetProbability } from "../../src/core/morphology/inflection-model.js";
 import { targetProbability } from "../../src/core/morphology/inflections.js";
 import { fitIdentity, parseMappedRootsJsonl, stressedPronunciationKey, type MappedRootRow } from "./fit-tables.js";

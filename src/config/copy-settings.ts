@@ -1,13 +1,15 @@
 import { isRegExp } from "./language.js";
 
 /** Most settings are plain objects, and `isRegExp` is slow to rule them out. */
-const isPattern = (value: object) => Object.getPrototypeOf(value) !== Object.prototype && isRegExp(value);
+export const isPattern = (value: object): value is RegExp =>
+  Object.getPrototypeOf(value) !== Object.prototype && isRegExp(value);
 
 /**
  * Deep-copy config data, so later edits to the config cannot reach a built
  * generator. An object used in several places is still one object in the copy,
  * and inherited settings are kept. Patterns are shared, because only the
- * original instance of a `RegExp` subclass has its private state.
+ * original instance of a `RegExp` subclass has its private state. An object
+ * that `copies` already maps is not copied again.
  */
 export function copySettings<T>(value: T, copies = new Map<unknown, unknown>()): T {
   if (typeof value !== "object" || value === null) return value;

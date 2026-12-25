@@ -4,11 +4,9 @@
 import type { WrittenFormConstraints } from "../../config/language.js";
 import type { SpellingSection } from "../config-sections.js";
 import type { MisreadPair } from "./fitted-pair-chain.js";
-import { loadFittedPairBigramTable, ROOT_EDGE, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
-import { loadFittedPairJoinTable } from "./fitted-pair-join-data.js";
+import { ROOT_EDGE, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import { createJoinOdds } from "./fitted-pair-joins.js";
 import type { FittedPairTrigramConfig } from "./fitted-pair-trigram.js";
-import { loadFittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
 
 const oneSoundPairs = (table: FittedPairBigramTable): (readonly [string, string])[] =>
   table.pairs.filter((_, index) => index !== ROOT_EDGE).map((pair) => pair.split(" "))
@@ -82,24 +80,17 @@ function fallbackForUnseenSounds({ sounds, fallbackSpellings }: SpellingSection,
 }
 
 export function fittedPairTrigramConfig(spelling: SpellingSection): FittedPairTrigramConfig {
-  const { constraints } = spelling;
-  const table = loadFittedPairBigramTable();
+  const { constraints, tables: { bigrams: table, trigrams, joins } } = spelling;
   return {
     table,
-    wordStartOnly: [{ letters: "x", sound: "z" }],
+    wordStartOnly: constraints.wordStartOnly,
     fallback: fallbackForUnseenSounds(spelling, table),
-    trigrams: loadFittedPairTrigramTable(table),
+    trigrams,
     misread: [...misreadPairs(constraints, table), ...unseenRuns(table)],
-    joins: createJoinOdds(loadFittedPairJoinTable(table)),
+    joins: createJoinOdds(joins),
     oneLetterWords: constraints.oneLetterWords
       ? new Map(constraints.oneLetterWords.map((rule) => [rule.phoneme, rule]))
       : undefined,
-    // Shares are counts among the 20,848 fitted roots that spell the first sound on its own (#619).
-    initialSpellings: [
-      { letters: "gn", sound: "n", mostShare: { longer: 3 / 444 } },
-      { letters: "kh", sound: "k", avoid: ["ch"], mostShare: { oneSyllable: 1 / 290, longer: 2 / 1719 } },
-      { letters: "pf", sound: "f" },
-      { letters: "ph", sound: "f", mostShare: { oneSyllable: 7 / 222 } },
-    ],
+    initialSpellings: constraints.initialSpellings,
   };
 }

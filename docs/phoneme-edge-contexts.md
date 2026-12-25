@@ -23,12 +23,12 @@ allows /ʊ/ after an onset in the first syllable. /ŋ/ already has zero onset
 weight and /h/ zero coda weight. /ʒ/ can end a word, as in *beige* and
 *garage*; the fitted tables set how often and after which vowels.
 
-English sets `forbidOpenCheckedFinal: true`. That bans /ɪ ɛ æ ʌ ʊ/ at an open
+English lists /ɪ ɛ æ ʌ ʊ/ in `checkedVowels`. That bans them at an open
 final base-word edge during nucleus selection and post-coda / stress repair,
 independent of `nucleusWordPosition`, so /ɪ ɛ æ ʌ/ keep their legacy closed-final
 weights (`endWord` ≠ `midWord`). Forms like `tra` / `sny` / `swa` are excluded.
-Custom configs may set `forbidOpenCheckedFinal: false` (morphology fixtures with
-checked-only pools do this).
+Custom configs may list other vowels, or omit `checkedVowels` to allow every
+vowel there.
 
 An optional structured `nucleusWordPosition: { initial, medial, final }` overrides
 the legacy position tuple during nucleus selection when present. Its scope is each

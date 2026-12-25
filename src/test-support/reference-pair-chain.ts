@@ -140,7 +140,8 @@ function joinSites(
  */
 export function createReferencePairChainWriter(id: string, config: FittedPairChainConfig): Writer {
   const { table, trigrams, fallback, misread = [], wordStartOnly = [], joins, initialSpellings } = config;
-  const startsWordOnly = new Set(wordStartOnly.map(({ letters: group, sound }) => table.pairs.indexOf(`${group} ${sound}`)));
+  const startsWordOnly = new Set(wordStartOnly.flatMap(({ letters: group, sound }) =>
+    rootEndLookups(sound, true).map((key) => table.pairs.indexOf(`${group} ${key}`))));
   const initial = initialSpellings && initialSpellingPolicy(table, trigrams, initialSpellings);
   const letters: string[] = [];
   const widths: number[] = [];

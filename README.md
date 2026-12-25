@@ -31,7 +31,23 @@ console.log(batch.map(w => w.written.clean));
 ```
 
 `generateWords(count, { seed })` is deterministic and yields different words in
-the same seeded stream.
+the same seeded stream. For a config of your own, `createGenerator(config)`
+returns the same two functions.
+
+### British English
+
+The package generates American English unless you give it another config. The
+British one has an entry point of its own, so its tables load only when you
+import them.
+
+```ts
+import { createGenerator } from "@unglish/word-generator";
+import { britishEnglishConfig } from "@unglish/word-generator/british-english";
+
+const { generateWord, generateWords } = createGenerator(britishEnglishConfig);
+```
+
+[British English](./docs/british-english.md) shows what differs.
 
 ### Parallel batch generation (Node.js)
 
@@ -66,6 +82,11 @@ await generateWordsParallel(10_000, { seed: 42 });
 await closeWordPool();
 ```
 
+A pool makes the same words as `generateWords` unless you give it a config, as
+in `createWordPool({ config })`. It copies that config when you create the
+pool. Patterns in it must be plain `RegExp`s, because worker threads get only a
+pattern's source and flags.
+
 `generateStrings` and `generateCompact` transfer packed NUL-delimited strings
 for maximum batch throughput (~110k–120k words/sec on a 10-core machine), while
 `generateWords` returns full nested `Word` objects over structured clone
@@ -74,15 +95,20 @@ for maximum batch throughput (~110k–120k words/sec on a 10-core machine), whil
 English uses `joint-rime-onset` to draw root sounds. It uses dictionary
 pronunciations to choose vowels in the context of the preceding consonant
 and consonant endings in the context of the vowel. Custom language configs
-that omit `rootEngine` also use `joint-rime-onset`.
+that omit `rootEngine` also use `joint-rime-onset`. The engine draws from the
+config's `fittedRoots`, counts of the sounds in dictionary roots.
 
 A config names its writer, the stage that spells the root's sounds, with
 `writer`. English uses `fitted-pair-trigram`, a writer fitted to dictionary
 spellings. It [limits initial `kh`, `pf` and `ph`](docs/fitted-writer.md#initial-spellings)
 when the dictionary lacks evidence for the following sound. Configs that omit
-the field also use `fitted-pair-trigram`. The trace records the writer in
-`trace.writer`.
+the field also use `fitted-pair-trigram`. The writer draws from the config's
+`fittedSpellings`, counts of how dictionary roots spell their sounds. The trace
+records the writer in `trace.writer`.
 See the [writer seam](docs/writer-seam.md).
+
+A config spread from `englishConfig` has the English counts in `fittedRoots`
+and `fittedSpellings`. Any other config must set its own.
 
 If you request `independent`, `vowel-neighbor` or `joint-rime`, the error links
 to the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff)
@@ -95,6 +121,7 @@ Default English chooses each suffix by the length, stress and ending of the
 root, from dictionary counts. A root like *activate* often takes `-ed` or `-ing`,
 and one like *ceiling*, *native* or *artist* never does. You can replace or
 disable the [suffix table](./docs/fitted-suffixes.md) in the morphology config.
+About 4% of words take a [second suffix](./docs/second-suffixes.md), like *painters*.
 The older [-ed, -ing and -s choice](./docs/fitted-inflections.md) is opt-in.
 
 `syllableCount` requests an exact **root** count from 1–7. Affixes add to that count: a one-syllable root plus `-ing` has two syllables;
@@ -165,6 +192,7 @@ values supplied by an object spread or a proxy's `get` trap.
 | `gapSpellings` | Remove the field, even an empty list. A nonempty list previously disabled one-letter words, initial spelling limits and `pronunciation.stressedRootOpening`. These features now run independently. |
 | `writtenFormConstraints.letterContexts[].onsetBefore` | Remove the entire scoped rule to keep the fitted writer's previous behavior. Removing just the condition applies the rule to every matching spelling. |
 | `clusterWeights` | Filter `clusterLimits.attestedOnsets` for onsets with two or more sounds. Use `bannedWordFinalCodas` for final coda bans and `clusterConstraint` for syllable joins. Single-sound onset bans, non-final coda bans and frequency multipliers have no direct replacement. See [migrating cluster bans](#migrating-cluster-bans). |
+| `forbidOpenCheckedFinal` | List the vowels that cannot end a word in `checkedVowels`. In place of `true`, use `["ɪ", "ɛ", "æ", "ʌ", "ʊ"]`. In place of `false`, omit both fields. |
 | `syllableStructure.letterLengthTargets` and `letterLengthRelaxedAfter` | Remove both keys. Root selection uses phoneme counts. |
 | Rule-based stress and `pronunciation.stress.nucleus.unstressedNucleusBoost` | Use [fitted stress](./docs/pronunciation-config-migration.md#stress-schema). Keep only `stressedNucleusBan` and `secondaryStressBan` in `nucleus`. |
 
@@ -173,6 +201,11 @@ Use the defaults for `rootEngine` and `writer` or name `joint-rime-onset` and
 every sound. Each fallback must be a non-empty string. English uses `e` for
 /ɜ/. To keep a custom spelling such as `ir`, set
 `fallbackSpellings: { ...englishConfig.fallbackSpellings, "ɜ": "ir" }`.
+
+If your config sets its own `sonorityConstraints`, give it `exempt: ["s"]` to
+keep the same words. The list names the sounds that may break the sonority
+order, as /s/ does in *monster*. It had no effect before, and /s/ was always
+allowed. Any other sound you had listed is now allowed too.
 
 If you remove a phoneme, also remove it from the selectors in inherited
 affix rules. Validation now checks the sounds named by each boundary transform.
@@ -295,8 +328,8 @@ Generation plans roots top-down, then attaches the selected affixes:
 English uses [audited CMU roots](./docs/cmu-root-reference.md#lexicon-stage-references-phase-2)
 for its root shapes and affix rates. For roots with two or more syllables,
 initial onset lengths are sampled with the root's phone budget and final coda
-length. Root length weights are fitted to the full-CMU finished syllable
-distribution.
+length. Root length weights are fitted so that finished words have the syllable
+counts of [ordinary English words](./data/cmu/ordinary/README.md).
 
 The built-in English config ships with this wired through:
 
@@ -379,7 +412,9 @@ can choose another vowel before spelling the root. This makes endings such
 as `-ied` and `-ier` more common and reduces `ae` across the suffix boundary.
 The rule changes pronunciation and can change which attempt wins. It leaves
 bare roots and plurals in `-s` alone. Omit this setting on a custom suffix
-to keep the original vowel.
+to keep the original vowel. A replacement is a vowel, its weight and any
+consonants that follow it, so a variety with an "r" in its "er" can list
+`["ə", 15, ["r"]]`.
 
 After retuning those tables, run:
 
@@ -433,10 +468,10 @@ in `word.trace.stages` show when each configured repair ran.
 | `repairClusters` | Drops sounds from a coda or onset to resolve a banned syllable boundary. |
 | `repairFinalCoda` | Trims a root-final coda until its last sound is allowed. |
 | `repairClusterShape` | Enforces cluster lengths, coda voicing agreement and nasal place constraints. |
-| `repairHAfterBackVowel` | Drops a lone /h/ onset after an open syllable ending in /ʌ/ or /ʊ/. |
+| `repairHAfterBackVowel` | Drops a lone onset after an open syllable, where `medialOnsetDrops` names both. English drops /h/ after /ʌ/ or /ʊ/. |
 
 For example, this config keeps the /h/ after open /ʌ/ on seed `16_509`,
-producing `accohippet` instead of `ecessiban`.
+producing `cicahering` instead of `lowlavial`.
 
 ```ts
 import { createGenerator, DEFAULT_ROOT_REPAIRS, englishConfig } from "@unglish/word-generator";
@@ -445,7 +480,7 @@ const keepH = createGenerator({
   ...englishConfig,
   rootRepairs: DEFAULT_ROOT_REPAIRS.filter(id => id !== "repairHAfterBackVowel"),
 });
-keepH.generateWord({ seed: 16_509, morphology: false }).written.clean; // "accohippet"
+keepH.generateWord({ seed: 16_509, morphology: false }).written.clean; // "cicahering"
 ```
 
 ## Boundary Policy Config (0.6.0)
@@ -483,6 +518,11 @@ Unstressed vowels can reduce in the IPA, including at the end of a root before
 a syllabic suffix. The spelling uses the lexical vowel and stress. Rule-based
 stress keys (`strategy`, `primary`, `secondary`, `rhythmic`, `syllableWeight`)
 were retired and are rejected by `validateConfig`.
+
+`prevocalicOnly` lists sounds that end a syllable in speech only when a vowel
+follows, as British speakers say *car* without its "r" but keep it in *starry*.
+The rule runs last. `word.syllables` and `word.pronunciation` lose the
+sound; `word.lexical` and the spelling keep it.
 
 Custom phonemes that do not appear in the fitted writer table must define a
 spelling in `fallbackSpellings` (for example, `fallbackSpellings: { ...englishConfig.fallbackSpellings, x: "kh" }`).

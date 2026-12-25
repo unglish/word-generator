@@ -9,8 +9,10 @@ import {
 } from "./rime-compatibility.js";
 import { allowedRootVowel, repairRootNuclei, repairStressedNuclei, rimeKey } from "./nucleus-repair.js";
 import { createNucleusSampler } from "./engines/fitted-common.js";
-import { attestedRimes, loadFittedEngineTables } from "./engines/fitted-data.js";
+import { attestedRimes } from "./engines/fitted-data.js";
 import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
+import { soundChecker } from "../test-support/sound-checker.js";
+import { readSounds } from "../test-support/suffix-joiner.js";
 
 const phone = (sound: string): Phoneme => englishConfig.phonemes.find(p => p.sound === sound)!;
 const schwa = { ...phone("ə"), nucleus: 1, startWord: 1, midWord: 1, endWord: 1 };
@@ -27,9 +29,24 @@ function repairContext(syllables: Syllable[], rand = vi.fn(() => 0)): WordGenera
 }
 const rimes = { nucleusCoda: excluded };
 const stress = englishConfig.pronunciation.stress;
-const repairPolicy = (phonemes: Phoneme[]) => ({ phonemes, stress, rimes, forbidOpenCheckedFinal: false });
+const repairPolicy = (phonemes: Phoneme[]) => ({ phonemes, stress, rimes });
 
 describe("lexical-root nucleus/coda compatibility", () => {
+  it.each([
+    ["with followingOnset, only as the next sound", true, { tent: undefined, penny: undefined, petty: "vowel", pest: "vowel" }],
+    ["without it, anywhere in the coda", false, { tent: "vowel", penny: undefined, petty: undefined, pest: "vowel" }],
+  ])("bans every sound but n after the vowel of pen: %s", (_, followingOnset, expected) => {
+    const check = soundChecker({ ...englishConfig, codaConstraints: {
+      ...englishConfig.codaConstraints,
+      bannedNucleusCodaCombinations: [
+        { nucleus: ["ɛ"], coda: englishConfig.codaConstraints!.allowedFinal!.filter(sound => sound !== "n"), followingOnset },
+      ],
+    } });
+    const words = { tent: "ˈtɛnt", penny: "ˈpɛ.ni:", petty: "ˈpɛ.ti:", pest: "ˈpɛst" };
+    expect(Object.fromEntries(Object.entries(words).map(([word, sounds]) => [word, check(readSounds(englishConfig, sounds))])))
+      .toEqual(expected);
+  });
+
   it("rechecks the root rime after a configured boundary repair drops its coda", () => {
     const base = createGenerator(englishConfig);
     const findDrop = (candidate: ReturnType<typeof base.generateWord>) => {
@@ -104,7 +121,7 @@ describe("lexical-root nucleus/coda compatibility", () => {
         stressedNucleusBan: [...(pronunciationStress.nucleus.stressedNucleusBan ?? []), "ɪ"],
       } } },
     });
-    const known = attestedRimes(loadFittedEngineTables());
+    const known = attestedRimes(englishConfig.fittedRoots);
     const repaired = Array.from({ length: 2_000 }, (_, seed) => generator.generateWord({ seed, morphology: false, trace: true }))
       .flatMap(word => word.trace!.repairs.filter(r => r.rule === "repairStressedNuclei"))
       .map(r => [r.after, ...r.nucleusReplacement!.coda].join(" "));
@@ -185,8 +202,8 @@ describe("lexical-root nucleus/coda compatibility", () => {
   });
 
   it("checks any nucleus and any coda segment, including nonfirst segments", () => {
-    expect(isNucleusCodaPairAllowed("ɚ", "ŋ", excluded)).toBe(false);
-    expect(isNucleusCompatibleWithCoda("ɚ", [phone("k"), phone("ŋ")], excluded)).toBe(false);
+    expect(isNucleusCodaPairAllowed("ɚ", "ŋ", 0, rimes)).toBe(false);
+    expect(isNucleusCompatibleWithCoda("ɚ", [phone("k"), phone("ŋ")], rimes)).toBe(false);
     const syllables = [shape([goose, rhotic], [phone("k"), phone("ŋ")])];
     expect(() => assertRootRimeCompatibility(syllables, rimes)).toThrow(/nucleus 1, coda 1/);
     expect(() => assertRootRimeCompatibility(syllables, {})).not.toThrow();
@@ -333,7 +350,7 @@ describe("rimes allowed after a whole onset", () => {
 
   it("keeps onsets with the same last sound apart in the nucleus sampler", () => {
     const rows = [{ outcome: "ɛ", weight: 10 }, { outcome: "u", weight: 1 }];
-    const model = { ...loadFittedEngineTables(), nucleusByOnset: { "mono|p": rows }, nucleusByOnsetClass: {}, onsetVowels: undefined };
+    const model = { ...englishConfig.fittedRoots, nucleusByOnset: { "mono|p": rows }, nucleusByOnsetClass: {}, onsetVowels: undefined };
     const sampler = createNucleusSampler(model, { ...rootPhonologyFor(config), repairs: [] });
     const draw = (onset: Phoneme[]) => sampler("mono", onset, () => 0)[0].sound;
     expect([draw(onsets[2]), draw(onsets[0]), draw(onsets[2])]).toEqual(["ɛ", "u", "ɛ"]);
@@ -382,7 +399,7 @@ describe("English rime ban rules", () => {
         bannedOnsetRimeCombinations: [{ onsetFinal: ["#"], nucleus: ["æ"] }],
       },
     });
-    const baseModel = loadFittedEngineTables();
+    const baseModel = englishConfig.fittedRoots;
     const model = {
       ...baseModel,
       nucleusByOnset: {

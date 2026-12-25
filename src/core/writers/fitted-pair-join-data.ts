@@ -5,11 +5,9 @@
  * spells as one, as `x` spells /k s/ and `le` spells /ə l/, it counts how
  * often a root spelled them with one pair (joined) and how often with a
  * one-sound pair followed by the second sound (split), by the last letter
- * written before them and the sound after. Loaded with a static JSON import
- * so the browser bundle never pulls in `node:fs`.
+ * written before them and the sound after.
  */
-import table from "./data/fitted-pair-join-v1.json" with { type: "json" };
-import type { FittedPairBigramTable, FittedTableSource } from "./fitted-pair-bigram-data.js";
+import type { FittedTableSource } from "./fitted-pair-bigram-data.js";
 import { ROOT_START } from "./fitted-pair-letter-levels.js";
 
 export const FITTED_PAIR_JOIN_TABLE_VERSION = "fitted-pair-join-v1" as const;
@@ -60,16 +58,3 @@ export const joinFollows = (after: JoinAfter | undefined): JoinFollows => !after
  */
 export const joinContext = (letter: string, after: JoinAfter | undefined): string =>
   after ? `${letter} ${joinFollows(after)} ${after.sound}` : `${letter} ${joinFollows(after)}`;
-
-const bundledTable = table as FittedPairJoinTable;
-
-/** The bundled join table, checked against the bigram table fitted in the same run. */
-export function loadFittedPairJoinTable(bigram: FittedPairBigramTable): FittedPairJoinTable {
-  if (bundledTable.version !== FITTED_PAIR_JOIN_TABLE_VERSION) {
-    throw new Error(`Unexpected pair join table version: ${bundledTable.version}`);
-  }
-  if (bundledTable.source.alignedDigest !== bigram.source.alignedDigest) {
-    throw new Error("The pair join table was not fitted with the pair bigram table.");
-  }
-  return bundledTable;
-}

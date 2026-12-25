@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { createSeededRng, englishConfig, generateWord, type LanguageConfig } from "../../index.js";
-import { loadFittedEngineTables, type FittedEngineTables } from "./fitted-data.js";
+import type { FittedEngineTables } from "./fitted-data.js";
 import { createJointRimeOnsetEngine } from "./joint-rime-onset.js";
 import { jointRimeOnsetConfigFor, rootPhonologyFor } from "../../test-support/root-engine-inputs.js";
 
-const tables = loadFittedEngineTables();
+const tables = englishConfig.fittedRoots;
 const without: FittedEngineTables = { ...tables, rootEndings: undefined };
 const SEEDS = 200;
 

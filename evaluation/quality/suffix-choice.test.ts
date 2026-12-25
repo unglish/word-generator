@@ -7,10 +7,11 @@ import { resolvePlanForRoot } from "../../src/core/morphology/plan.js";
 import { suffixLift, type FittedSuffixes } from "../../src/core/morphology/suffix-choice.js";
 import { findExample } from "../../src/test-support/find-example.js";
 import { expectSameWordsAndDraws } from "../../src/test-support/expect-same-draws.js";
-import table from "../../src/config/english-suffixes-v1.json" with { type: "json" };
+import table from "../../src/config/data/american/fitted-suffixes-v1.json" with { type: "json" };
+import stacked from "../../src/config/data/american/stacked-suffixes-v1.json" with { type: "json" };
 import { rareEndings } from "./rare-endings.js";
 
-const model: FittedSuffixes = table;
+const model: FittedSuffixes = { ...table, balance: stacked.balance };
 const morphology = englishConfig.morphology!;
 const fitted = createGenerator(englishConfig);
 const plain = createGenerator({ ...englishConfig, morphology: { ...morphology, fittedSuffixes: undefined } });
@@ -45,11 +46,12 @@ describe("fitted suffixes (#658)", () => {
       { property: "a bare root of this shape", limit: 200, generator: createGenerator({ ...englishConfig, morphology: { ...morphology, enabled: false } }) });
     const root = word.lexical!.root;
     const lift = suffixLift(model, rootInflectionContexts(root, true));
+    const weight = ({ written, frequency }: Affix) => frequency * lift(written) * (model.balance![written] ?? 1);
     const shares = resolvedShares(root);
     const hosted = morphology.suffixes.filter(suffix => shares.has(suffix.written));
-    const total = hosted.reduce((sum, suffix) => sum + suffix.frequency * lift(suffix.written), 0);
+    const total = hosted.reduce((sum, suffix) => sum + weight(suffix), 0);
     for (const suffix of hosted) {
-      expect(shares.get(suffix.written), suffix.written).toBeCloseTo(suffix.frequency * lift(suffix.written) / total, 2);
+      expect(shares.get(suffix.written), suffix.written).toBeCloseTo(weight(suffix) / total, 2);
     }
   });
 
@@ -102,6 +104,7 @@ describe("fitted suffixes (#658)", () => {
     [{ ...model, priorPerSuffix: 0 }, "model"],
     [{ ...model, never: { "rime U i:": ["s"] } }, "never"],
     [{ ...model, totals: {} }, "totals"],
+    [{ ...model, balance: { s: 0 } }, "balance"],
     [{ ...model, contexts: { "length 2": { s: -1 } } }, "length 2"],
     [{ ...model, contexts: { "length 2": { zzz: 1 } } }, "no total"],
   ])("rejects an invalid table (%#)", (fittedSuffixes, message) => {

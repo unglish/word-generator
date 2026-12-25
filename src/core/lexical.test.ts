@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { englishConfig } from "../config/english.js";
-import { createGenerator, generateWord, generateWords } from "./generate.js";
+import { createGenerator, englishConfig, generateWord, generateWords } from "../index.js";
 import { findExample } from "../test-support/find-example.js";
 
 describe("lexical composition before surface realization", () => {

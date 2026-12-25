@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createSeededRng, englishConfig } from "../../index.js";
 import { createFinalRimes, PRIOR_FINAL_RIME_SYLLABLES, smoothFinalRimes } from "./final-rimes.js";
-import {
-  loadFittedEngineTables, type FittedEngineTables, type FittedStressLetter, type FittedWeightedOutcome,
-} from "./fitted-data.js";
+import type { FittedEngineTables, FittedStressLetter, FittedWeightedOutcome } from "./fitted-data.js";
 import { createJointRimeOnsetEngine } from "./joint-rime-onset.js";
 import { jointRimeOnsetConfigFor, rootPhonologyFor } from "../../test-support/root-engine-inputs.js";
 
 // Without whole endings, which replace the final rime draw in most longer roots.
-const tables: FittedEngineTables = { ...loadFittedEngineTables(), rootEndings: undefined };
+const tables: FittedEngineTables = { ...englishConfig.fittedRoots, rootEndings: undefined };
 const STRESSES = ["P", "S", "U"] as const satisfies readonly FittedStressLetter[];
 const pooledTables: FittedEngineTables = { ...tables, finalRimesByLength: undefined };
 const phones = (rime: string) => rime.split(" ");

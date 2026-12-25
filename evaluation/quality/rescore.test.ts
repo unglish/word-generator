@@ -1,37 +1,18 @@
-import { createHash } from "node:crypto";
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { gunzipSync, gzipSync } from "node:zlib";
+import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as generator from "../../src/index.js";
 import { captureRun, readRun, rescoreRun } from "./capture.js";
 import { compareSummaries } from "./compare.js";
-import type { ArchivedProvenance, Draw, Manifest, Protocol, SourceArchive } from "./model.js";
+import type { ArchivedProvenance, SourceArchive } from "./model.js";
 import { digest } from "./serialization.js";
+import { readJson, readShard, replaceArtifact, saveManifest, shortProtocol } from "./test-support/run-archive.js";
 
 const root = resolve(import.meta.dirname, "../..");
-const protocol: Protocol = {
-  schemaVersion: 1, id: "rescore-test", wordsPerReplicate: 8, reviewDrawsPerReplicate: 2,
-  profiles: [{ id: "lexicon", options: { morphology: true }, seeds: { development: [42, 123], validation: [456, 789] } }],
-};
+const protocol = shortProtocol("rescore-test");
 const rawFile = "words/lexicon-42.jsonl.gz";
-
-async function json<T>(directory: string, file: string): Promise<T> {
-  const bytes = await readFile(join(directory, file));
-  return JSON.parse((file.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString()) as T;
-}
-
-async function replaceArtifact(directory: string, manifest: Manifest, file: string, bytes: Buffer): Promise<void> {
-  await writeFile(join(directory, file), bytes);
-  Object.assign(manifest.artifacts.find(item => item.file === file)!, {
-    sha256: createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length,
-  });
-}
-
-async function saveManifest(directory: string, manifest: Manifest): Promise<void> {
-  await writeFile(join(directory, "manifest.json"), JSON.stringify({ manifest, digest: digest(manifest) }));
-}
 
 describe("offline quality rescoring", () => {
   let directory: string;
@@ -73,7 +54,7 @@ describe("offline quality rescoring", () => {
     const historical = join(directory, "historical");
     await cp(input, historical, { recursive: true });
     const original = await readRun(historical);
-    const sources = await json<SourceArchive>(historical, "sources.json.gz");
+    const sources = await readJson<SourceArchive>(historical, "sources.json.gz");
     sources.evaluator = [{ path: "evaluation/quality/legacy.ts", content: "// Historical evaluator fixture\n" }];
     sources.generator[0].content += "\n// Historical generator source fixture\n";
     sources.references.find(file => file.path === "data/cmu/cmu-lexicon-phonemes.json")!.content = JSON.stringify({ "ə": 123 });
@@ -94,13 +75,13 @@ describe("offline quality rescoring", () => {
     expect(upgraded.manifest.environment).toEqual(original.manifest.environment);
     expect(upgraded.manifest.evaluationEnvironment?.node).toBe(process.version);
     expect(upgraded.manifest.evaluatorDigest).not.toBe(original.manifest.evaluatorDigest);
-    const updatedSources = await json<SourceArchive>(out, "sources.json.gz");
+    const updatedSources = await readJson<SourceArchive>(out, "sources.json.gz");
     expect(updatedSources.generator).toEqual(sources.generator);
     expect(updatedSources.references).toEqual(sources.references);
     expect(updatedSources.packageFiles).toEqual(sources.packageFiles);
     expect(updatedSources.evaluator).not.toEqual(sources.evaluator);
     expect(updatedSources.evaluatorPackageFiles).toBeDefined();
-    const provenance = await json<ArchivedProvenance[]>(out, "provenance.json.gz");
+    const provenance = await readJson<ArchivedProvenance[]>(out, "provenance.json.gz");
     expect(provenance).toEqual([{ manifest: original.manifest, digest: digest(original.manifest), sources }]);
     await writeFile(join(historical, rawFile), "altered after rescoring");
     await expect(readRun(out, true)).resolves.toBeDefined();
@@ -111,7 +92,7 @@ describe("offline quality rescoring", () => {
     const second = join(directory, "chain-two");
     await rescoreRun({ root, input, out: first, id: "chain-one" });
     await rescoreRun({ root, input: first, out: second, id: "chain-two" });
-    const provenance = await json<ArchivedProvenance[]>(second, "provenance.json.gz");
+    const provenance = await readJson<ArchivedProvenance[]>(second, "provenance.json.gz");
     expect(provenance.map(item => item.manifest.id)).toEqual(["original", "chain-one"]);
     const result = await readRun(second, true);
     expect(result.manifest.generator).toEqual((await readRun(input)).manifest.generator);
@@ -133,7 +114,7 @@ describe("offline quality rescoring", () => {
     const malformed = join(directory, `malformed-${kind}`);
     await cp(input, malformed, { recursive: true });
     const { manifest } = await readRun(malformed);
-    const draws = gunzipSync(await readFile(join(malformed, rawFile))).toString().trim().split("\n").map(line => JSON.parse(line) as Draw);
+    const draws = await readShard(malformed, rawFile);
     if (kind === "identity") draws[0].seed = 999;
     if (kind === "order") [draws[0], draws[1]] = [draws[1], draws[0]];
     if (kind === "short") draws.pop();

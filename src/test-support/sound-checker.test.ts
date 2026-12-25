@@ -23,7 +23,7 @@ const spanishConfig: LanguageConfig = {
     repair: "drop-coda",
   },
   bannedWordFinalCodas: undefined,
-  forbidOpenCheckedFinal: false,
+  checkedVowels: undefined,
   generationWeights: {
     ...englishConfig.generationWeights,
     codaLength: { ...englishConfig.generationWeights.codaLength, rootFinal: undefined },

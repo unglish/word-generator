@@ -6,16 +6,29 @@ date: 2026-11-09 (anatomy3d vendor)
 
 files:
 - wasm/, worklet/, audio/
-- ui/{speech,words,creatureVisuals,analysis,body,colors,headView}.ts
+- ui/{speech,creatureVisuals,analysis,body,colors,headView}.ts
 - ui/render/{anatomy3d,expression,geom,beams3d,profile,anatomy,vector}.ts
 
 Local patches (do not drop when re-vendoring):
 - ui/speech.ts `ipaToPhrases`: do not split IPA on `.` (syllable boundary). Unglish
   pronunciations use `.` between syllables; treating those as phrase breaks inserted
   ~300ms pauses and made multi-syllable words sound stop-start.
+- ui/speech.ts: IPA only and synchronous. No English text path (its dictionary is not
+  shipped here), word timing or plan tracking, so ui/words.ts is not vendored.
+- audio/AudioEngine.ts, sound on iPhone and Pages (main.ts calls these): prime(),
+  unlockOutput(), the keep-alive oscillator, the unlockIosPlaybackSession import from
+  ../../iosAudio.ts, startPromise (concurrent start() calls share one graph build),
+  graphReady, the port handler attached before the node is connected, master gain 1
+  instead of 0.8.
+- audio/AudioEngine.ts: speech only. No creature, beatbox, sung-note, articulator or
+  close-mic controls, no planned/ready listeners, one analyser instead of three.
 - ui/colors.ts: Unglish grayscale light/dark palette (not Chimera phosphor); syncTheme().
-- ui/render/beams3d.ts: NormalBlending (MaxEquation only works on black clear).
-- ui/render/anatomy.ts: thin faceHandles + ViewFlags only (no 2D AnatomyRenderer).
+  No SLOTS, TEXT or C.
+- ui/render/beams3d.ts: alpha fades a line into the page colour, not to black. Lines blend by
+  maximum on the dark page and by minimum on the light one.
+- ui/render/anatomy.ts: ViewFlags + DEFAULT_VIEW only (no handles, no 2D AnatomyRenderer).
 - ui/render/vector.ts: chaikin helper only (no Glow/phosphor beams).
 - ui/render/anatomy3d.ts: theme clearHex fog; particle/spark colors from colors.ts.
-- ui/headView.ts: vanilla (non-React) mount driven by AudioEngine.latest.
+  No resetMotion, crown, faceView or screen-position helpers.
+- ui/headView.ts: vanilla (non-React) mount driven by AudioEngine.latest. setBody also rebuilds
+  the model when the sample rate changes.

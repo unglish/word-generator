@@ -1,9 +1,12 @@
 /** Count the aligned corpus into the fitted stress table. */
 import {
-  codaLengthIndex, closureOf, STRESS_LEVEL_LETTERS, STRESS_LEVELS,
-  type FittedStressLeftOut, type FittedStressTable, type NucleusStressCounts, type StressPosition, type SyllableClosure,
+  codaLengthIndex, closureOf, FITTED_STRESS_TABLE_VERSION, STRESS_LEVEL_LETTERS, STRESS_LEVELS,
+  type FittedStressLeftOut, type FittedStressSource, type FittedStressTable, type FittedStressTableFile, type NucleusStressCounts,
+  type StressPosition, type SyllableClosure,
 } from "../../src/core/fitted-stress-data.js";
-import type { AlignedRoot } from "./writer-alignment-corpus.js";
+import { sha256 } from "../review/wordlikeness/model.js";
+import { ALIGNMENT_VERSION } from "./writer-alignment.js";
+import { formatAlignedCorpus, type AlignedRoot } from "./writer-alignment-corpus.js";
 import { isLeftOutOfFit, LEFT_OUT_RULE } from "./writer-fit.js";
 
 export const ONE_SYLLABLE_RULE = "one-syllable-roots-v1";
@@ -112,5 +115,22 @@ export function fitStressTable(roots: Iterable<AlignedRoot>): StressTableCounts 
     finalSchwaCodas: sortedRows(finalSchwaCodas),
     roots: fitted,
     leftOut: Object.entries(leftOut).map(([rule, count]) => ({ rule, roots: count })),
+  };
+}
+
+/** The stress table with its version and source. `pins` says what the aligned roots were built from. */
+export function fitStressFile(aligned: readonly AlignedRoot[], pins: Pick<FittedStressSource, "cmu" | "phaseOne" | "codaAudit">): FittedStressTableFile {
+  const { roots, leftOut, ...table } = fitStressTable(aligned);
+  return {
+    version: FITTED_STRESS_TABLE_VERSION,
+    source: {
+      alignment: ALIGNMENT_VERSION,
+      alignedDigest: sha256(formatAlignedCorpus(aligned)),
+      ...pins,
+      roots,
+      leftOut,
+      weighting: "one vote per aligned audited root",
+    },
+    ...table,
   };
 }

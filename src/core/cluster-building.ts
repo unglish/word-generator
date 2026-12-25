@@ -4,9 +4,10 @@
  */
 import { getPhonemePositionWeight, type ClusterContext, type Phoneme } from "../types.js";
 import { codaShapeRejection } from "./coda-shape.js";
-import { isCheckedOpenFinalAllowed, nucleusWordPositionWeight } from "./nucleus-position.js";
+import { isSonorityExempt } from "./junction.js";
 import { isNucleusCodaPairAllowed } from "./rime-compatibility.js";
 import type { CodaExtensionRejectionReason } from "./trace.js";
+import { isStop } from "../utils/phonemes.js";
 import {
   clusterBansAt,
   matchesClusterBan,
@@ -62,9 +63,9 @@ export function clusterCandidateRejection(
 
   if (context.position === "coda" && rt.bannedCodaSet?.has(sound)) return "banned-coda";
 
-  if (context.position === "coda" && context.nucleus && rt.rimePolicy.rimes.nucleusCoda) {
+  if (context.position === "coda" && context.nucleus) {
     for (const nuc of context.nucleus) {
-      if (!isNucleusCodaPairAllowed(nuc.sound, sound, rt.rimePolicy.rimes.nucleusCoda)) {
+      if (!isNucleusCodaPairAllowed(nuc.sound, sound, clusterSounds.length, rt.rimePolicy.rimes)) {
         return "nucleus-coda";
       }
     }
@@ -105,15 +106,8 @@ export function clusterCandidateRejection(
 }
 
 function isValidPosition(p: Phoneme, context: ClusterContext): boolean {
-  const { position, isStartOfWord, isEndOfWord, nucleusWordEdges } = context;
+  const { position, isStartOfWord, isEndOfWord } = context;
   const positionWeight = getPhonemePositionWeight(p, position);
-  if (position === "nucleus" && nucleusWordEdges) {
-    if (context.forbidOpenCheckedFinal && !isCheckedOpenFinalAllowed(p, nucleusWordEdges)) return false;
-    if (p.nucleusWordPosition) {
-      return (positionWeight === undefined || positionWeight > 0)
-        && nucleusWordPositionWeight(p, nucleusWordEdges)! > 0;
-    }
-  }
   return (
     (positionWeight === undefined || positionWeight > 0)
     && (!isStartOfWord || p.startWord === undefined || p.startWord > 0)
@@ -135,13 +129,7 @@ function checkOnsetSonority(
   prevPhoneme: Phoneme | undefined,
 ): boolean {
   if (cluster.length === 0) return true;
-  if (
-    cluster.length === 1
-    && cluster[0].sound === "s"
-    && (currPhoneme.sound === "t" || currPhoneme.sound === "p" || currPhoneme.sound === "k")
-  ) {
-    return true;
-  }
+  if (cluster.length === 1 && isSonorityExempt(cluster[0], rt) && isStop(currPhoneme) && !currPhoneme.voiced) return true;
   if (currPhoneme.placeOfArticulation === prevPhoneme?.placeOfArticulation) return false;
   if (prevPhoneme?.mannerOfArticulation === "stop") {
     return currPhoneme.mannerOfArticulation === "glide" || currPhoneme.mannerOfArticulation === "liquid";

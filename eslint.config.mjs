@@ -1,7 +1,55 @@
 import eslint from "@eslint/js";
 import tseslint from "typescript-eslint";
 import globals from "globals";
+import { importsOnly } from "./scripts/lib/imports-only.mjs";
 import { noBranchAssertion } from "./scripts/lib/no-branch-assertion.mjs";
+
+const local = { rules: { "imports-only": importsOnly, "no-branch-assertion": noBranchAssertion } };
+
+/** The generator core and what it is built on. A name that ends in a slash is a folder. */
+const ANY_LANGUAGE = [
+  "src/core/",
+  "src/utils/",
+  "src/types.ts",
+  "src/config/builtin-ids.ts",
+  "src/config/copy-settings.ts",
+  "src/config/language.ts",
+  "src/config/optional-setting.ts",
+];
+
+/** What the varieties of English share. Each variety's own data comes in through EnglishVariety. */
+const SHARED_ENGLISH = [
+  "src/config/affix-families.ts",
+  "src/config/english-roots.ts",
+  "src/config/english-suffixes.ts",
+  "src/config/english-variety.ts",
+  "src/config/weights.ts",
+  "src/elements/english-inventory.ts",
+];
+
+/** Each list belongs to one variety: its config, its vowels and its dictionary counts. */
+const VARIETIES = [
+  ["src/config/english.ts", "src/elements/phonemes.ts", "src/config/data/american/"],
+  ["src/config/british-english.ts", "src/elements/british-vowels.ts", "src/config/data/british/"],
+];
+
+/** Let `modules` import nothing but `allowed`. */
+function importBoundary(modules, allowed, message) {
+  return {
+    files: modules.map((name) => name.endsWith("/") ? `${name}**/*.ts` : name),
+    ignores: ["**/*.test.ts", "**/*.bench.ts"],
+    plugins: { local },
+    rules: { "local/imports-only": ["error", { allowed, message }] },
+  };
+}
+
+const SOUND_MESSAGE = "src/core works for any language. Name sounds in the generator's config, or test a sound's features.";
+const IPA_STRING = { selector: "Literal[value=/[æðŋθɐ-ʯ]/]", message: SOUND_MESSAGE };
+/** One letter can name a sound, as "s" and "i:" do. A flag passed to RegExp is not a sound. */
+const ONE_LETTER_STRING = {
+  selector: "Literal[value=/^[a-z]:?$/]:not(NewExpression[callee.name='RegExp'] > Literal)",
+  message: SOUND_MESSAGE,
+};
 
 /** Keep a module family's own config apart from the language config that `adapters` translates. */
 function languageConfigBoundary(subject, adapters) {
@@ -12,14 +60,6 @@ function languageConfigBoundary(subject, adapters) {
           regex: "(^|/)config/language(\\.js)?$",
           importNames: ["LanguageConfig"],
           message: `${subject} take their own config. Translate a LanguageConfig in ${adapters}.`,
-        },
-        {
-          regex: "(^|/)(config/english(-roots)?|elements/phonemes)(\\.js)?$",
-          message: `${subject} take English data only through their own config. Read it in ${adapters}.`,
-        },
-        {
-          regex: "^(\\.\\.?/)*\\.\\.(/(index(\\.js)?)?)?$",
-          message: `${subject} import from the defining module, not the package entry point, so the LanguageConfig boundary stays visible.`,
         },
       ],
     }],
@@ -44,6 +84,26 @@ export default tseslint.config(
       quotes: ["error", "double"],
       semi: ["error", "always"],
     },
+  },
+  importBoundary(ANY_LANGUAGE, ANY_LANGUAGE, "The generator core works for any language. Take the data from the generator's config."),
+  importBoundary(
+    SHARED_ENGLISH, [...ANY_LANGUAGE, ...SHARED_ENGLISH],
+    "Varieties of English share this file. Take their data from the EnglishVariety it is given.",
+  ),
+  ...VARIETIES.map((own) => importBoundary(
+    own, [...ANY_LANGUAGE, ...SHARED_ENGLISH, ...own],
+    "Each variety of English keeps its own data. Put what they share in english-variety.ts or english-inventory.ts.",
+  )),
+  {
+    files: ["src/core/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: { "no-restricted-syntax": ["error", IPA_STRING] },
+  },
+  {
+    // Writers and morphology also compare written letters.
+    files: ["src/core/**/*.ts"],
+    ignores: ["**/*.test.ts", "src/core/writers/**", "src/core/morphology/**"],
+    rules: { "no-restricted-syntax": ["error", IPA_STRING, ONE_LETTER_STRING] },
   },
   {
     // Root engines are built from the config's root section and the shared
@@ -95,7 +155,7 @@ export default tseslint.config(
   },
   {
     files: ["**/*.test.ts", "**/*.spec.ts"],
-    plugins: { local: { rules: { "no-branch-assertion": noBranchAssertion } } },
+    plugins: { local },
     rules: {
       "local/no-branch-assertion": "error",
       "no-restricted-properties": ["error", {

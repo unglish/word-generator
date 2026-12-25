@@ -46,10 +46,16 @@ This directory contains design notes, diagnostics workflows, and tuning docs.
   and the earlier comparison with the control and bigram writers.
 - [`fitted-stress.md`](./fitted-stress.md): the fitted stress table English
   draws root stress from, the draw and how to regenerate the table.
+- [British English](british-english.md) shows how British words differ from
+  American ones.
+- [British roots](british-roots.md) explains where the British tables come from,
+  how to rebuild them, and what they get wrong.
 - [English inflections](english-inflections.md) explains how to try and rebuild
   the experimental English table.
 - [Fitted suffixes](fitted-suffixes.md) explains how English chooses a suffix by
   the root it attaches to.
+- [Second suffixes](second-suffixes.md) explains how words like *painters* get two
+  suffixes.
 - [Fitted inflections](fitted-inflections.md) shows how to choose among a few
   suffixes with a custom table and read its trace.
 - [Inflection reference](inflection-reference.md) explains how to measure suffix

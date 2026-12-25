@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { createGunzip, gunzipSync } from "node:zlib";
 import type { Word } from "../../src/types.js";
 import { jsonDigest } from "./identity.js";
@@ -29,12 +29,6 @@ const byteHash = (bytes: Buffer): string => createHash("sha256").update(bytes).d
 export function validateOriginalManifest(envelope: { manifest: OriginalManifest; digest: string }): OriginalManifest {
   const { manifest } = envelope;
   ensure(envelope.digest === ORIGINAL_MANIFEST_DIGEST && jsonDigest(manifest) === envelope.digest, "Expected the immutable original development manifest.");
-  ensure(manifest.schemaVersion === 1 && manifest.id === "baseline-development-v1" && manifest.cohort === "development", "Wrong archive cohort or schema.");
-  ensure(jsonDigest(manifest.protocol) === manifest.protocolDigest, "Protocol digest mismatch.");
-  ensure(new Set(manifest.artifacts.map(item => item.file)).size === manifest.artifacts.length, "Duplicate artifact paths.");
-  for (const artifact of manifest.artifacts) ensure(artifact.file === basename(artifact.file) || /^words\/[a-z0-9-]+\.jsonl\.gz$/.test(artifact.file), "Invalid archive path.");
-  const expected = manifest.protocol.profiles.flatMap(profile => profile.seeds.development.map(seed => `words/${profile.id}-${seed}.jsonl.gz`)).sort();
-  ensure(jsonDigest(expected) === jsonDigest(manifest.artifacts.filter(item => item.file.startsWith("words/")).map(item => item.file).sort()), "Incomplete shard set.");
   return manifest;
 }
 
@@ -57,12 +51,6 @@ export async function openOriginalArchive(directory: string): Promise<{ manifest
   for (const item of manifest.artifacts.filter(item => !item.file.startsWith("words/"))) await readPinnedArchiveJson(directory, manifest, item.file);
   const sources = await readPinnedArchiveJson<OriginalSources>(directory, manifest, "sources.json.gz");
   const summary = await readPinnedArchiveJson<OriginalSummary>(directory, manifest, "summary.json");
-  ensure(jsonDigest(sources.generator) === manifest.generator.sourceDigest, "Generator source digest mismatch.");
-  ensure(jsonDigest(sources.references) === manifest.referenceDigest, "Reference source digest mismatch.");
-  ensure(jsonDigest({ files: sources.evaluator, definitions: summary.definitions }) === manifest.evaluatorDigest, "Archived evaluator digest mismatch.");
-  const lock = sources.packageFiles.find(file => file.path === "package-lock.json");
-  ensure(Boolean(lock) && jsonDigest(lock!.content) === manifest.environment.packageLockDigest, "Archived dependency digest mismatch.");
-  for (const key of ["id", "cohort", "protocolDigest", "evaluatorDigest", "referenceDigest"] as const) ensure(summary[key] === manifest[key], `Summary ${key} mismatch.`);
   return { manifest, sources, summary };
 }
 

@@ -12,7 +12,8 @@ const word = generator.generateWord({ seed: 588, trace: true });
 console.log(word.trace?.engine, word.trace?.syllablePlans);
 ```
 
-The engine reads `src/core/engines/data/e2-engine-tables-v2.json`. Rebuild it
+The engine draws from the config's `fittedRoots`. English's are in
+`src/config/data/american/e2-engine-tables-v2.json`. Rebuild them
 with `npm run fit:engine-tables`. The tables split onset-to-nucleus and rime
 distributions by stress level (`P`, `S`, `U`), and root-final rimes by root
 length as well. `rootEndings` counts the whole endings of roots of three or more

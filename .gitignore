@@ -162,6 +162,7 @@ REVIEW-*.md
 
 # Agent workspace artifacts (analysis scripts, diagnostic dumps, sample data)
 /tasks/
+/.cursor/hooks/state/
 memory/
 # Full benchmark traces live alongside versionable manifests and summaries.
 /evaluation/quality/baselines/*/words/

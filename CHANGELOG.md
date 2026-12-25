@@ -23,6 +23,27 @@
   has been retired. `validateConfig` rejects `syllableStructure.letterLengthTargets`
   and `syllableStructure.letterLengthRelaxedAfter`. Bare root lengths are closer
   to the dictionary's at one to three syllables, and generation is faster.
+- A config names the sound tables its root engine draws from in `fittedRoots`,
+  and the spelling tables its writer draws from in `fittedSpellings`. Configs
+  spread from `englishConfig` have them already. A config built from scratch
+  must set both fields: `joint-rime-onset` and `fitted-pair-trigram` used the
+  English tables without saying so.
+- The limits on starting a root with `gn`, `kh`, `pf` or `ph`, or with an `x`
+  for "z", are now config settings: `writtenFormConstraints.initialSpellings`
+  and `writtenFormConstraints.wordStartOnly`. A config that sets its own
+  `writtenFormConstraints` must copy them to keep them.
+- `sonorityConstraints.exempt` names the sounds that may break the sonority
+  order where two syllables join, as "s" does in *monster*. The setting had no
+  effect before, and the package always allowed /s/. English lists `["s"]`. A
+  config that sets its own `sonorityConstraints` must list it too, to keep the
+  same words. `validateJunction` reads the setting from the config you pass it.
+- `checkedVowels` replaces `forbidOpenCheckedFinal`. It lists the vowels that
+  cannot end a word, so a variety with other short vowels can name its own.
+  See [migrating custom language settings](./README.md#migrating-custom-language-settings).
+- `medialOnsetDrops` names the sounds that the root repair
+  `repairHAfterBackVowel` drops, and the vowels it drops them after. English
+  lists /h/ after /ʌ/ and /ʊ/, which was fixed in code. Without the setting the
+  repair drops nothing.
 - Omitting `rootEngine` selects `joint-rime-onset`. Omitting `writer` selects
   `fitted-pair-trigram`. These are the only built-in choices. The package
   no longer includes `legacy-weighted`, `sound-first` or its tables, `legacy`,
@@ -60,6 +81,12 @@
 
 ### Changed
 
+- American English words can take a second suffix, as in *painters* and
+  *organized*. About 4% do, as in English. Words also end in `-ed`, `-ing` and
+  `-s` about as often as English words now. Root lengths are fitted again to
+  match. About a quarter of American seeds give a different word. A custom config
+  can set `morphology.secondSuffixes`, or set it to `undefined` to keep every word
+  to one suffix. See [second suffixes](./docs/second-suffixes.md).
 - English roots can start a syllable with a consonant and "y", as in *cute*,
   *few* and *music*. About 2% of English seeds give a different word.
 - English roots can end in the soft "th" of *bathe* and *smooth*. About 1% of
@@ -71,11 +98,20 @@
 - English roots no longer put "h" straight after another consonant, except "n",
   as in *inherit* (before, *redhouse*, *allhep*). About 0.3% of English seeds
   give a different word.
+- English words now have as many syllables as ordinary English words do. Root
+  lengths used to follow the whole CMU dictionary, names included, which made
+  two-syllable words too common. About 38% of English seeds give a different
+  word. A word takes 6 to 8% longer to generate on average, because more words
+  are long.
 - `createGenerator` copies its config. Editing a config, including
   `englishConfig`, no longer changes generators already built from it, or the
   default `generateWord`. Build a new generator to use the edited settings.
 - Vowel reduction takes its reduced vowels from the config's own phonemes. It
   used the built-in English ones before. English output is unchanged.
+- Two root rules go by a sound's features instead of a list of English sounds.
+  `postVowelGlideMultiplier: 0` stops every glide in the inventory from
+  following a vowel, and the `homorganicNasalStop` repair covers every nasal
+  and stop. English output is unchanged.
 - English `-al` and `-ous` stress the last root syllable only when it has a long
   vowel, ends in two consonants or already carries the root's main stress.
   Otherwise stress falls one syllable earlier (*speateral* SPEE-ter-uhl). Roots
@@ -145,6 +181,10 @@
 
 ### Fixed
 
+- A `bannedNucleusCodaCombinations` rule with `followingOnset` bans a sound only
+  right after the vowel. It also banned the sound later in the coda, so a vowel
+  that stands only before "r" could not have the ending of *beard*. English words
+  do not change. See [the next sound](./docs/root-rime-compatibility.md#the-next-sound).
 - English picks each closed syllable's vowel knowing how many consonants will
   follow it. Roots with a long vowel before two consonants fall to about the
   dictionary's rate, so far fewer end like plurals (`ostrutz`) or in "ayks"
@@ -314,6 +354,24 @@
 
 ### Added
 
+- `britishEnglishConfig` generates British English: British spelling and a
+  Southern British accent. Import it from
+  `@unglish/word-generator/british-english` and pass it to `createGenerator` or
+  `createWordPool`. See [British English](./docs/british-english.md).
+- `toNarrowPronunciation`, `toNarrowIpa` and `toNarrowPhones` take a
+  `chimera-british-v1` profile, which gives British words to the Chimera voice
+  without an American "r" in *nurse*. See [narrow IPA](./docs/narrow-ipa.md).
+- `createGenerator(config)` returns `generateWords` as well as `generateWord`,
+  and `createWordPool({ config })` generates any config's words on worker
+  threads. Batches and pools only had the built-in English before. A pool
+  rejects a config with a `RegExp` subclass, because worker threads get only a
+  pattern's source and flags. Import `generateWord` and `generateWords` from
+  the package; the internal file `dist/core/generate.js` no longer has them.
+- `pronunciation.prevocalicOnly` lists sounds that are spoken at the end of a
+  syllable only when a vowel follows, as British speakers do with "r". The
+  spelling and `Word.lexical` keep them. American English does not set it.
+- A replacement in a suffix's `openFinalNucleusReplacements` can bring
+  consonants with its vowel, as in `["ə", 15, ["r"]]`.
 - `Affix.hostCondition` lists conditions on the root syllable at the join,
   the final syllable for a suffix and the first for a prefix (#462). When the
   root meets none of them, the generator redraws the affix by weight from the

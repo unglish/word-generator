@@ -29,6 +29,7 @@ import type { RNG } from "../utils/random.js";
 import {
   closureOf, STRESS_LEVEL_LETTERS, type FittedStressTable, type StressPosition, type SyllableClosure,
 } from "./fitted-stress-data.js";
+import { isRecord } from "./table-checks.js";
 
 /** `m` in the formula: how many syllables at the position's shares are added to each nucleus's counts. */
 const PRIOR_SYLLABLES = 1;
@@ -117,9 +118,6 @@ const isCount = (value: unknown): value is number =>
 /** Three counts with no hole: `every` alone would skip a missing element. */
 const isCountTriple = (value: unknown): boolean =>
   Array.isArray(value) && value.length === 3 && [...value].every(isCount);
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 function validateOnsetContexts(value: unknown, path: string) {
   if (!isRecord(value)) throw new Error(`${path} must list onset counts by preceding sound`);

@@ -34,7 +34,7 @@ function unstressedIhRimes(word: Word): IhRime[] {
   });
 }
 
-const isIngWord = (word: Word): boolean => word.trace!.morphology?.suffix === "ing";
+const isIngWord = ({ trace }: Word): boolean => trace!.morphology?.suffix === "ing" && !trace!.morphology.secondSuffix;
 
 /** The -ing suffix rime: the final syllable of a word with the -ing suffix. */
 function ingRime(word: Word): IhRime | undefined {

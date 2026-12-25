@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * Exercise the shipped English engine through a packed consumer.
+ * Exercise the shipped engine and each variety of English through a packed consumer.
  *
  * Builds, packs, installs the tarball into a clean consumer, and imports the
  * package by name under plain Node (no tsx). Replays the first word of every golden case
  * and compiles and runs a TypeScript consumer that configures repairs and root length weights.
+ * Also compares the package's dependencies with what its files import.
  *
  * Usage:
  *   node scripts/package-engine-smoke.mjs
@@ -14,9 +15,11 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { isBuiltin } from "node:module";
 import { constants, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const nodeBin = process.env.NODE_BIN || process.execPath;
@@ -33,13 +36,12 @@ const requestedEngines = (process.env.ENGINES ?? "joint-rime-onset")
 const fixtures = {
   "joint-rime-onset": "golden-output.joint-rime-onset.json",
 };
-const samples = Object.fromEntries(Object.entries(fixtures).map(([id, file]) => {
+function readSamples(file) {
   const fixture = JSON.parse(readFileSync(join(root, "src/core", file), "utf8"));
-  return [id, fixture.cases.map(({ seed, morphology, words }) => ({
-    options: { seed, morphology, trace: true },
-    expected: words[0],
-  }))];
-}));
+  return fixture.cases.map(({ seed, morphology, words }) => ({ options: { seed, morphology, trace: true }, expected: words[0] }));
+}
+const samples = Object.fromEntries(Object.entries(fixtures).map(([id, file]) => [id, readSamples(file)]));
+const britishSamples = readSamples("golden-output.british-english.json");
 
 const shutdown = new AbortController();
 for (const signal of ["SIGINT", "SIGTERM"]) {
@@ -126,6 +128,24 @@ try {
   if (archivedModules.length) {
     throw new Error(`Tarball contains archived engines: ${archivedModules.map(({ path }) => path).join(", ")}`);
   }
+  // The dictionary tables in dist are built from these sources, whose licences must travel with them.
+  for (const source of ["cmu/ordinary/CMUDICT", "cmu/ordinary/SCOWL", "british/BRITFONE", "british/VARCON"]) {
+    const licence = `data/${source}-LICENSE.txt`;
+    if (!packed.files.some(({ path }) => path === licence)) throw new Error(`Tarball lacks ${licence}`);
+  }
+  // Everyone who installs the package downloads its dependencies, so they must be exactly what dist imports.
+  const imported = new Set(packed.files
+    .filter(({ path }) => /^dist\/.+\.(js|d\.ts)$/.test(path))
+    .flatMap(({ path }) => ts.preProcessFile(readFileSync(join(root, path), "utf8"), true, true).importedFiles)
+    .map(({ fileName }) => fileName)
+    .filter((name) => !name.startsWith(".") && !isBuiltin(name))
+    .map((name) => name.split("/").slice(0, name.startsWith("@") ? 2 : 1).join("/")));
+  const { dependencies = {} } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  const missing = [...imported].filter((name) => !(name in dependencies));
+  const unused = Object.keys(dependencies).filter((name) => !imported.has(name));
+  if (missing.length || unused.length) {
+    throw new Error(`"dependencies" must list exactly the packages dist imports. Missing: ${missing.join(", ") || "none"}. Not imported: ${unused.join(", ") || "none"}.`);
+  }
   writeFileSync(
     join(consumer, "package.json"),
     JSON.stringify({ name: "unglish-engine-smoke-consumer", type: "module", private: true }, null, 2),
@@ -146,6 +166,7 @@ try {
     `import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { createGenerator, englishConfig, generateWord, generateWords } from "@unglish/word-generator";
+import { britishEnglishConfig } from "@unglish/word-generator/british-english";
 import { createWordPool } from "@unglish/word-generator/parallel";
 import { createSeededRng } from "@unglish/word-generator/dist/utils/random.js";
 
@@ -154,8 +175,8 @@ const require = createRequire(import.meta.url);
 assert.equal(typeof require("@unglish/word-generator/dist/utils/random").createSeededRng(1), "function");
 
 const samples = ${JSON.stringify(samples)};
-function replay(generate, engine) {
-  for (const { options, expected } of samples[engine]) {
+function replay(generate, engine, words = samples[engine]) {
+  for (const { options, expected } of words) {
     const word = generate(options);
     assert.equal(word.trace.engine, engine);
     assert.deepEqual({ ...word.written, pronunciation: word.pronunciation }, expected);
@@ -186,6 +207,14 @@ try {
   );
 } finally {
   await pool.close();
+}
+const british = createGenerator(britishEnglishConfig);
+replay(british.generateWord, "joint-rime-onset", ${JSON.stringify(britishSamples)});
+const britishPool = createWordPool({ workers: 2, config: britishEnglishConfig });
+try {
+  assert.deepEqual(await britishPool.generateWords(600, { seed: 42 }), british.generateWords(600, { seed: 42 }));
+} finally {
+  await britishPool.close();
 }
 `,
   );

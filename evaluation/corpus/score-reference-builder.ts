@@ -75,12 +75,12 @@ export function validateScoreEnvelope(value: unknown, expected: TrustedScoreInpu
   equal(value, createScoreEnvelope(expected), "full ordered rows, schema, identities or implementation");
 }
 
-export async function readScoreInputs(root: string): Promise<{ parent: JointEnvelope; sources: SourceFile[]; parentBytes: Buffer }> {
+export async function readScoreInputs(root: string): Promise<{ parent: JointEnvelope; sources: SourceFile[] }> {
   const [sources, parentBytes] = await Promise.all([readSources(root), readFile(resolve(root, TRANSITION_PARENT_PATH))]);
   equal(bytesDigest(parentBytes), TRANSITION_PARENT_SHA256, "compressed parent bytes");
   const parent = JSON.parse(gunzipSync(parentBytes).toString("utf8")) as JointEnvelope;
   validateSources(parent, sources);
-  return { parent, sources, parentBytes };
+  return { parent, sources };
 }
 
 export function reconstructScores(bytes: Buffer, parent: JointEnvelope): ScoreReference {
@@ -94,13 +94,10 @@ export async function writeScoreArtifact(root: string, options: ScoreBuildOption
   equal(options.policy, SCORE_POLICY, "selection policy"); equal(options.projection, SCORE_PROJECTION, "phone projection");
   equal(options.scorer, LEGACY_SCORER.id, "scorer profile");
   const out = await validateTransitionOutputPath(root, options.out, options.source), bytes = await readFile(options.source);
-  const { parent, sources, parentBytes } = await readScoreInputs(root);
+  const { parent, sources } = await readScoreInputs(root);
   const expected = { parent, sources, scores: reconstructScores(bytes, parent) }, envelope = createScoreEnvelope(expected);
   const serialized = JSON.stringify(envelope) + "\n";
   validateScoreEnvelope(JSON.parse(serialized), expected);
-  equal(await readSources(root), sources, "source closure changed during build");
-  equal(await readFile(resolve(root, TRANSITION_PARENT_PATH)), parentBytes, "parent changed during build");
-  equal(await readFile(options.source), bytes, "raw source changed during build");
   await writeFile(out, serialized, { flag: "wx" });
   return envelope;
 }

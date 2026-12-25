@@ -68,6 +68,7 @@ seeds are) keep word keys distinct, not stage streams apart.
 | --- | --- | --- |
 | `set_constraints` | 0 | root phoneme and syllable counts, root edge lengths, root vowel pairs |
 | `plan_morphology` | 0 | template, affixes and one shared roll for a planned [fitted inflection](fitted-inflections.md) when enabled |
+| `plan_second_suffix` | 0 | one roll for a [second suffix](second-suffixes.md) after the first |
 | `engine_word` | 0 | reserved for per-word engine draws, unused by `joint-rime-onset` |
 | `plan_shape` | attempt | per-syllable onset and coda lengths |
 | `select_segments` | attempt | root sounds and onset redraws |
@@ -192,7 +193,7 @@ through an internal hook in `stage-streams.ts`. Other tests use
 tracing or an inert config draws nothing: identical words alone cannot show
 that, because a draw at the end of a stage's stream changes no word.
 
-The golden fixture (`src/core/golden-output.joint-rime-onset.json`) records, for each case, the
+The golden fixtures (`src/core/golden-output.*.json`) record, for each case, the
 draws of each word stage and of each attempt stage on every word's first root
 attempt. That attempt always runs, in the order `stage-run-order.ts` records
 for its kind of word, so a change leaves the counts of every stage that runs

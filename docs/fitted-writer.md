@@ -6,6 +6,9 @@ and reads two pairs back. [Issue #604](https://github.com/unglish/word-generator
 also tested a context-free control and a standalone pair bigram. The
 trigram still uses the bigram table for shorter contexts.
 
+A config names its tables in `fittedSpellings`. `validateConfig` checks that one
+run fitted all three. English's come from `src/config/data/american/`.
+
 ## Regenerate the tables
 
 ```sh
@@ -13,7 +16,7 @@ npm run fit:writer-tables -- --source "$CMU_SOURCE" --phase-one "$ROOT_JSON"
 ```
 
 The inputs are the ones the aligner takes. The command runs the aligner once
-and overwrites three tables in `src/core/writers/data/`. These are
+and overwrites three tables in `src/config/data/american/`. These are
 `fitted-pair-bigram-v2.json`, `fitted-pair-trigram-v2.json` and
 `fitted-pair-join-v1.json`. Use `--out-dir` to write them elsewhere.
 Two runs on the same commit give byte-identical tables. Rerun the command
@@ -119,7 +122,7 @@ those draws on position, stress or previous letters.
 pairs, each a letter group with the one or two sounds it spells, as `ck k` or
 `x k s`, between two root edges. The root's last sound is keyed apart, as
 [the root's end](#the-roots-end) describes. Its table,
-`src/core/writers/data/fitted-pair-bigram-v2.json` (47 KB, 17 KB gzipped),
+`src/config/data/american/fitted-pair-bigram-v2.json` (47 KB, 17 KB gzipped),
 lists the pairs, the root edge first and then most frequent first, and for each
 pair how often each pair follows it. What follows the edge opens a root, and
 the edge following a pair closes one. That is how it learns that `ck` does not
@@ -178,10 +181,10 @@ history; its draw backs off from the root edge to `^`, which counts the same
 first pairs. Before the second pair the last two letters are `^` and the
 first pair's letter when that pair has one letter, as `^b` in `box`.
 
-Its table, `src/core/writers/data/fitted-pair-trigram-v2.json` (203 KB, 64 KB
+Its table, `src/config/data/american/fitted-pair-trigram-v2.json` (203 KB, 64 KB
 gzipped), holds only the two-pair level. It numbers pairs as the bigram table
-does, records how many pairs that table has and is checked against it when
-loaded. It lists each two-pair history seen in a fitted root, 7,042 of them,
+does and records how many pairs that table has, which `validateConfig` checks.
+It lists each two-pair history seen in a fitted root, 7,042 of them,
 and how often each pair follows it, 29,353 counts in all. No count is pruned
 beyond those of the [spellings too few roots hold](#spellings-too-few-roots-hold).
 
@@ -235,7 +238,8 @@ If a sound has no longer spelling, the fitted draw stands.
 ## Initial spellings
 
 English keeps root-initial `gn` for /n/, `kh` for /k/, and `pf` or `ph` for /f/ when the
-fitted roots show that spelling before the next sound. This applies to the
+fitted roots show that spelling before the next sound. The spellings are listed in
+`writtenFormConstraints.initialSpellings`. This applies to the
 root even after a prefix. Either stress on a root-final sound counts as evidence.
 
 When the selected spelling lacks that support, the writer tries a second
@@ -264,8 +268,9 @@ To see each restriction in action, call `generateWord` with
 `trace.graphemeSelections` for the letter chosen for /f/ or /k/.
 
 An `x` for /z/ also reads as "ks" once a prefix stands before it
-(`overxeral`). The adapter lists it in `wordStartOnly`, and the writer gives
-such a spelling no chance at the start of a root when `prefixed` is set.
+(`overxeral`). English lists it in `writtenFormConstraints.wordStartOnly`, and
+the writer gives such a spelling no chance at the start of a root when
+`prefixed` is set.
 
 ## The root's end
 

@@ -2,11 +2,7 @@ importScripts('./unglish-worker.js');
 
 onmessage = function(e) {
   if (e.data.action === 'generateStats') {
-    const count = e.data.count || 200000;
-    const seedStart = Number.isFinite(e.data.seedStart) ? e.data.seedStart : null;
-    const diagnosticsConfig = e.data.diagnostics || { enabled: false, traceSamplePercent: 0 };
-    const diagnosticsEnabled = !!diagnosticsConfig.enabled;
-    const traceSamplePercent = Number.isFinite(diagnosticsConfig.traceSamplePercent) ? diagnosticsConfig.traceSamplePercent : 0;
+    const { count, seedStart, morphology, diagnostics: { enabled: diagnosticsEnabled, traceSamplePercent } } = e.data;
     const traceStride = traceSamplePercent > 0 ? Math.max(1, Math.round(100 / traceSamplePercent)) : Infinity;
     const PROGRESS_EVERY = 10000;
     const words = [];
@@ -17,7 +13,7 @@ onmessage = function(e) {
     let tracedWords = 0;
     for (let i = 0; i < count; i++) {
       const shouldTrace = diagnosticsEnabled && (i % traceStride === 0);
-      const options = { morphology: true };
+      const options = { morphology };
       if (seedStart !== null) options.seed = seedStart + i;
       if (shouldTrace) options.trace = true;
       const w = self.unglish.generateWord(options);
@@ -55,22 +51,13 @@ onmessage = function(e) {
       words: words,
       phonemes: phonemes,
       diagnostics: diagnosticsEnabled ? {
-        enabled: true,
         traceSamplePercent,
         tracedWords,
         totalWords: count,
         structuralEventCounts,
         repairRuleCounts,
         morphologyTemplateCounts,
-      } : {
-        enabled: false,
-        traceSamplePercent: 0,
-        tracedWords: 0,
-        totalWords: count,
-        structuralEventCounts: {},
-        repairRuleCounts: {},
-        morphologyTemplateCounts: {},
-      },
+      } : null,
     });
   }
 };

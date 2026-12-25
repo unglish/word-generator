@@ -1,15 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { planMorphology, applyMorphology, resolvePlanForRoot } from "./index.js";
 import {
-  applyBoundaryTransforms,
   applyBoundaryTransformsDetailed,
   matchesAffixHost,
   matchesBoundarySyllable,
-  matchesPhonologicalCondition,
   prepareMorphology,
-  resolveAllomorph,
 } from "./attach.js";
 import { snapshotAffixForm } from "./realization.js";
+import { matchesPhoneme } from "../../utils/phonemes.js";
 import { createSeededRng } from "../../utils/random.js";
 import {
   MorphologyConfig,
@@ -22,6 +20,7 @@ import {
 import { englishConfig } from "../../config/english.js";
 import { Phoneme, Syllable, WordGenerationContext } from "../../types.js";
 import { phonemes as allPhonemes } from "../../elements/phonemes.js";
+import { buildRuntime } from "../generate.js";
 import { TraceCollector } from "../trace.js";
 
 // ---------------------------------------------------------------------------
@@ -65,11 +64,14 @@ function makeContext(
   };
 }
 
+const englishRuntime = buildRuntime(englishConfig);
+
 function makeRuntime(
   phonemeInventory: Phoneme[] = allPhonemes,
   morphology?: MorphologyConfig,
 ) {
   return {
+    ...englishRuntime,
     phonemeBySound: new Map(
       phonemeInventory.map((phoneme) => [phoneme.sound, phoneme]),
     ),
@@ -510,6 +512,21 @@ describe("morphology", () => {
     });
   });
 
+  it("runs morphophonemic rules by priority, not list order", () => {
+    const suffix: Affix = {
+      ...simpleSuffix,
+      morphophonemicRules: [
+        { name: "second", priority: 20, replaceSound: "t" },
+        { name: "first", priority: 10, replaceSound: "k" },
+      ],
+    };
+    const runtime = makeRuntime(allPhonemes, makeConfig({ suffixes: [suffix] }));
+    const ctx = makeContext([makeSyllable(["b"], ["æ"], ["p"], "ˈ")], "bap");
+    const { rules } = prepareMorphology(runtime, ctx, { template: "suffixed", suffix });
+    expect(rules.map(({ event }) => `${event.rule}:${event.soundBefore}->${event.soundAfter}`))
+      .toEqual(["first:p->k", "second:k->t"]);
+  });
+
   describe("maximal onset resyllabification", () => {
     it("-able syllables use maximal onset (/ə.bəl/ not /əb.əl/)", () => {
       const rt = makeRuntime();
@@ -696,6 +713,7 @@ describe("boundary-syllable allomorphs", () => {
           boundarySyllable: stressed,
         }),
         variant("nasal", { phonologicalCondition: { position: "preceding", manner: ["nasal"] } }),
+        variant("velar", { phonologicalCondition: { position: "preceding", place: ["velar"] } }),
       ],
     };
     const select = (root: Syllable[]) => {
@@ -705,6 +723,7 @@ describe("boundary-syllable allomorphs", () => {
 
     it.each([
       ["a manner condition over voicing plus a syllable", [makeSyllable(["b"], ["ɔ"], ["n"], "ˈ")], 3, "nasal"],
+      ["a place condition over voicing plus a syllable", [makeSyllable(["b"], ["ɔ"], ["g"], "ˈ")], 4, "velar"],
       ["voicing plus a syllable over voicing alone", [makeSyllable(["b"], ["ɔ"], ["b"], "ˈ")], 2, "voiced-syllable"],
       ["voicing alone when the syllable condition fails",
         [makeSyllable(["b"], ["ɔ"], [], "ˈ"), makeSyllable(["b"], ["ə"], ["b"])], 1, "voiced"],
@@ -742,7 +761,7 @@ describe("boundary-syllable allomorphs", () => {
   });
 });
 
-describe("applyBoundaryTransforms", () => {
+describe("applyBoundaryTransformsDetailed", () => {
   it("replays sticky matches and lets an unchanged match block a later transform", () => {
     const transforms: BoundaryTransform[] = [
       { name: "rewrite", match: /^./y, replace: "z" },
@@ -757,13 +776,14 @@ describe("applyBoundaryTransforms", () => {
   });
 
   it("applies y-to-i, drop-silent-e, double-consonant, and blockedBy in order", () => {
-    expect(applyBoundaryTransforms("happy", BT_ALL)).toBe("happi");
-    expect(applyBoundaryTransforms("play", [Y_TO_I])).toBe("play");
-    expect(applyBoundaryTransforms("bake", BT_ALL)).toBe("bak");
-    expect(applyBoundaryTransforms("dine", [DROP_SILENT_E, DOUBLE_CONSONANT])).toBe("din");
-    expect(applyBoundaryTransforms("stop", BT_ALL)).toBe("stopp");
-    expect(applyBoundaryTransforms("boat", [DOUBLE_CONSONANT])).toBe("boat");
-    expect(applyBoundaryTransforms("lov", [DOUBLE_CONSONANT])).toBe("lov");
+    const written = (root: string, transforms: BoundaryTransform[]) => applyBoundaryTransformsDetailed(root, transforms).written;
+    expect(written("happy", BT_ALL)).toBe("happi");
+    expect(written("play", [Y_TO_I])).toBe("play");
+    expect(written("bake", BT_ALL)).toBe("bak");
+    expect(written("dine", [DROP_SILENT_E, DOUBLE_CONSONANT])).toBe("din");
+    expect(written("stop", BT_ALL)).toBe("stopp");
+    expect(written("boat", [DOUBLE_CONSONANT])).toBe("boat");
+    expect(written("lov", [DOUBLE_CONSONANT])).toBe("lov");
   });
 
   it("overrides affix spelling and matches subsequent affixMatch conditions", () => {
@@ -781,23 +801,21 @@ describe("applyBoundaryTransforms", () => {
   });
 });
 
-describe("matchesPhonologicalCondition", () => {
+describe("matchesPhoneme", () => {
   it.each([
-    [{ position: "preceding", voiced: false }, "p", false, true],
-    [{ position: "preceding", voiced: false }, "b", false, false],
-    [{ position: "preceding", voiced: false }, "p", true, false],
-    [{ position: "preceding", voiced: true }, "b", false, true],
-    [{ position: "preceding", manner: ["sibilant", "affricate"] }, "s", false, true],
-    [{ position: "preceding", manner: ["sibilant", "affricate"] }, "tʃ", false, true],
-    [{ position: "preceding", manner: ["stop"], place: ["alveolar"] }, "t", false, true],
-    [{ position: "following", place: ["bilabial"] }, "b", true, true],
-    [{ position: "following", place: ["bilabial"] }, "b", false, false],
-    [{ position: "preceding", sounds: ["aɪ"] }, "aɪ", false, true],
-    [{ position: "preceding", sounds: ["aɪ"] }, "ɪ", false, false],
-  ] as [PhonologicalCondition, string, boolean, boolean][])(
-    "matches %j against /%s/ (isPrefix=%s) -> %s",
-    (cond, sound, isPrefix, expected) => {
-      expect(matchesPhonologicalCondition(cond, findPhoneme(sound), isPrefix)).toBe(expected);
+    [{ position: "preceding", voiced: false }, "p", true],
+    [{ position: "preceding", voiced: false }, "b", false],
+    [{ position: "preceding", voiced: true }, "b", true],
+    [{ position: "preceding", manner: ["sibilant", "affricate"] }, "s", true],
+    [{ position: "preceding", manner: ["sibilant", "affricate"] }, "tʃ", true],
+    [{ position: "preceding", manner: ["stop"], place: ["alveolar"] }, "t", true],
+    [{ position: "following", place: ["bilabial"] }, "b", true],
+    [{ position: "preceding", sounds: ["aɪ"] }, "aɪ", true],
+    [{ position: "preceding", sounds: ["aɪ"] }, "ɪ", false],
+  ] as [PhonologicalCondition, string, boolean][])(
+    "matches %j against /%s/ -> %s",
+    (cond, sound, expected) => {
+      expect(matchesPhoneme(findPhoneme(sound), cond)).toBe(expected);
     },
   );
 });
@@ -966,64 +984,6 @@ describe("affix host conditions", () => {
         { boundary: "root-suffix", planned: "al", selected: "ing", compatibleCount: 1, outcome: "redrawn" },
       ]);
       expect(both.plan).toEqual({ template: "both", prefix: stressedOnly, suffix: ing });
-    });
-  });
-
-  describe("live rule array updates", () => {
-    it("reflects in-place mutations to blockedBy, allomorphs, and morphophonemicRules", () => {
-      const transforms: BoundaryTransform[] = [
-        { name: "first", match: /e$/, replace: "e" },
-        { name: "second", match: /e$/, replace: "x" },
-      ];
-      expect(applyBoundaryTransformsDetailed("make", transforms).written).toBe("makx");
-      transforms[1].blockedBy = ["first"];
-      expect(applyBoundaryTransformsDetailed("make", transforms)).toEqual({
-        written: "make",
-        affixWritten: undefined,
-        fired: ["first"],
-      });
-
-      const prefix: Affix = {
-        ...simplePrefix,
-        written: "in",
-        allomorphs: [
-          {
-            phonologicalCondition: { position: "following", voiced: false },
-            phonemes: ["ɪ", "n"],
-            syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["n"] }],
-            syllableCount: 1,
-            written: "in",
-          },
-        ],
-      };
-      const bilabialStop = findPhoneme("p");
-      expect(resolveAllomorph(prefix, bilabialStop, undefined, true).resolved.written).toBe("in");
-      prefix.allomorphs!.push({
-        phonologicalCondition: { position: "following", place: ["bilabial"] },
-        phonemes: ["ɪ", "m"],
-        syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["m"] }],
-        syllableCount: 1,
-        written: "im",
-      });
-      expect(resolveAllomorph(prefix, bilabialStop, undefined, true).resolved.written).toBe("im");
-
-      const suffix: Affix = {
-        ...simpleSuffix,
-        written: "ing",
-        morphophonemicRules: [
-          { name: "low-prio", priority: 20, replaceSound: "t" },
-        ],
-      };
-      const runtime = makeRuntime(allPhonemes, makeConfig({ suffixes: [suffix] }));
-      const plan = { template: "suffixed" as const, suffix };
-      const first = prepareMorphology(runtime, makeContext([makeSyllable(["b"], ["æ"], ["p"], "ˈ")], "bap"), plan);
-      expect(first.rules.map((r) => `${r.rule.name}:${r.event.soundBefore}->${r.event.soundAfter}`)).toEqual(["low-prio:p->t"]);
-      suffix.morphophonemicRules!.push({ name: "high-prio", priority: 10, replaceSound: "k" });
-      const second = prepareMorphology(runtime, makeContext([makeSyllable(["b"], ["æ"], ["p"], "ˈ")], "bap"), plan);
-      expect(second.rules.map((r) => `${r.rule.name}:${r.event.soundBefore}->${r.event.soundAfter}`)).toEqual([
-        "high-prio:p->k",
-        "low-prio:k->t",
-      ]);
     });
   });
 });

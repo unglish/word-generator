@@ -57,8 +57,8 @@ trusted reviewed source snapshots. It checks exact schema, all bins, and the
 published parent identity. A re-digested embedded source tree alone is not proof
 of authenticity; do not pass untrusted embedded sources back as the expected
 implementation. `readPhonemeInputs(checkout)` obtains expected snapshots from a
-trusted checkout and verifies the pinned parent bytes. Source, raw input, and
-parent bytes are checked again before the writer exclusively creates its output.
+trusted checkout and verifies the pinned parent bytes. The writer reads source,
+raw input, and parent bytes once, then exclusively creates its output.
 
 This schema is intentionally incompatible with the historical bare percentage
 map. Existing analyzers, quality gates, demo synchronization, and their input

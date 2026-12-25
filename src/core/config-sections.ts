@@ -24,11 +24,12 @@ import {
   type WrittenFormConstraints,
 } from "../config/language.js";
 import { optionalSetting } from "../config/optional-setting.js";
-import { attestedRimes, loadFittedEngineTables } from "./engines/fitted-data.js";
+import { attestedRimes, type FittedEngineTables } from "./engines/fitted-data.js";
 import type { RootPhonotactics } from "./phonotactic-tables.js";
 import type { RootRulesConfig } from "./root-engine.js";
 import type { BoundaryDropPolicy } from "./segment-boundaries.js";
 import type { RootShapeWeights } from "./shape-planner.js";
+import type { FittedSpellings } from "./writers/fitted-tables.js";
 
 /** Sounds, which sequences of them are legal, and stress. Built into one set of shared tables. */
 export interface PhonologySection extends RootPhonotactics {
@@ -38,6 +39,7 @@ export interface PhonologySection extends RootPhonotactics {
 /** How roots are built. */
 export interface RootSection extends RootRulesConfig {
   engine: string;
+  model: FittedEngineTables;
   shape: RootShapeWeights;
   /** Lengths of the root's first onset and last coda, which the pipeline draws. */
   edges: {
@@ -45,7 +47,7 @@ export interface RootSection extends RootRulesConfig {
     final?: GenerationWeights["codaLength"]["rootFinal"];
   };
   vowelPairs?: RootVowelPairs;
-  /** Whether /j/ and /w/ may start a syllable straight after a vowel. */
+  /** Whether a glide may start a syllable straight after a vowel. */
   glideAfterOpenSyllable: boolean;
   hiatusBridges: readonly (readonly [string, number])[];
   boundaryDrops: BoundaryDropPolicy;
@@ -59,6 +61,7 @@ export type TargetsSection = Pick<LanguageConfig, "phonemeLengthWeights" | "phon
 export interface PronunciationSection {
   aspiration: ResolvedAspirationRules;
   vowelReduction?: VowelReductionConfig;
+  prevocalicOnly: readonly string[];
   /** The part of `rootRepetition` that vowel reduction reads. */
   rootRepetition?: Pick<RootRepetitionPolicy, "minimumNucleusSyllables" | "tripleReductionMultiplier">;
   stressedRootOpening?: StressedRootOpening;
@@ -66,6 +69,7 @@ export interface PronunciationSection {
 
 export interface SpellingSection {
   writer: string;
+  tables: FittedSpellings;
   /** Every sound the writer has to spell. */
   sounds: readonly string[];
   fallbackSpellings: ReadonlyMap<string, string>;
@@ -92,7 +96,8 @@ function phonologySection(config: LanguageConfig): Omit<PhonologySection, "attes
     sonorityConstraints: config.sonorityConstraints,
     codaConstraints: config.codaConstraints,
     clusterConstraint: config.clusterConstraint,
-    forbidOpenCheckedFinal: config.forbidOpenCheckedFinal,
+    checkedVowels: optionalSetting(config, "checkedVowels"),
+    medialOnsetDrops: optionalSetting(config, "medialOnsetDrops"),
     bannedWordFinalCodas: config.bannedWordFinalCodas,
     stress: config.pronunciation.stress,
   };
@@ -102,6 +107,7 @@ function rootSection(config: LanguageConfig): RootSection {
   const { generationWeights: { onsetLength, codaLength, boundaryPolicy }, hiatusPolicy } = config;
   return {
     engine: optionalSetting(config, "rootEngine") ?? DEFAULT_ROOT_ENGINE_ID,
+    model: config.fittedRoots,
     repairs: config.rootRepairs ?? DEFAULT_ROOT_REPAIRS,
     unstressedRootNuclei: optionalSetting(config, "unstressedRootNuclei"),
     rootRepetition: optionalSetting(config, "rootRepetition"),
@@ -123,6 +129,7 @@ function pronunciationSection(config: LanguageConfig): PronunciationSection {
   return {
     aspiration: resolveAspirationRules(config.pronunciation.aspiration),
     vowelReduction: config.pronunciation.vowelReduction,
+    prevocalicOnly: optionalSetting(config.pronunciation, "prevocalicOnly") ?? [],
     rootRepetition: optionalSetting(config, "rootRepetition"),
     ...resolveRootReadings(config),
   };
@@ -133,6 +140,7 @@ function spellingSection(config: LanguageConfig): SpellingSection {
   const sounds = config.phonemes.map(({ sound }) => sound);
   return {
     writer: optionalSetting(config, "writer") ?? DEFAULT_WRITER_ID,
+    tables: config.fittedSpellings,
     sounds,
     fallbackSpellings: new Map(sounds.flatMap((sound) => {
       const form = readFallbackSpelling(forms, sound);
@@ -154,5 +162,5 @@ export function configSections(config: LanguageConfig): ConfigSections {
     spelling: spellingSection(config),
     morphology: config.morphology,
   });
-  return { ...sections, phonology: { ...phonology, attestedRimes: attestedRimes(loadFittedEngineTables()) } };
+  return { ...sections, phonology: { ...phonology, attestedRimes: attestedRimes(config.fittedRoots) } };
 }

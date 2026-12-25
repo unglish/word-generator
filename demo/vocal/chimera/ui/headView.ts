@@ -100,7 +100,8 @@ export function mountHead(wrap: HTMLElement, engine: AudioEngine, initialBody: B
     tween.on = false;
   });
 
-  let model: VoiceModel | null = new VoiceModel(initialBody, engine.sampleRate || 48000);
+  let modelRate = engine.sampleRate || 48000;
+  let model: VoiceModel | null = new VoiceModel(initialBody, modelRate);
   let posed: VoiceModel | null = null;
   const posedTarget = new THREE.Vector3();
   const home = () => {
@@ -195,9 +196,12 @@ export function mountHead(wrap: HTMLElement, engine: AudioEngine, initialBody: B
 
   return {
     setBody(body: BodyMix, sampleRate: number) {
-      if (model && sameBody(model.body, body) && model) return;
+      // The real rate is known only once sound starts, and the tract's node count depends on it.
+      const rate = sampleRate || engine.sampleRate || 48000;
+      if (model && rate === modelRate && sameBody(model.body, body)) return;
       model?.dispose();
-      model = new VoiceModel(body, sampleRate || engine.sampleRate || 48000);
+      model = new VoiceModel(body, rate);
+      modelRate = rate;
       // posed stays so the camera recentres smoothly onto the new body
     },
     dispose() {

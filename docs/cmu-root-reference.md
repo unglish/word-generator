@@ -555,7 +555,9 @@ bridges any gap the plan did not ask for. A config without
 ### Fit and gates
 
 The fitted model minimizes KL divergence from the audited syllable mix while
-matching the full-CMU finished distribution over 1, 2, 3, 4, 5 and 6+ syllables.
+giving finished words the syllable counts of
+[ordinary words](../data/cmu/ordinary/README.md) over 1, 2, 3, 4, 5 and 6+
+syllables.
 An affix only adds syllables, so the first five bins form a triangular
 system with a positive diagonal. Forward substitution fixes the probabilities
 for roots of length one through five. The remaining mass is distributed
@@ -564,22 +566,24 @@ that group. The builder rejects infeasible masses and residuals above
 `1e-10`. The fit keeps the measured conditional phone distribution within
 each root-syllable bucket.
 
-The fit moves the root mean from 2.287 to 2.165 syllables. The
-full shift is 12.66 percentage points of total variation.
+The fit moves the root mean from 2.287 to 2.255 syllables. The
+full shift is 2.07 percentage points of total variation. The audited rows leave
+out words with two suffixes. Those words have short roots, so the fit adds
+one-syllable roots.
 
 | Root syllables | Audited | Fitted | Δ pp |
 |---:|---:|---:|---:|
-| 1 | 27.237% | 22.940% | -4.297 |
-| 2 | 36.663% | 49.324% | +12.661 |
-| 3 | 21.448% | 18.747% | -2.701 |
-| 4 | 10.429% | 6.757% | -3.672 |
-| 5 | 3.398% | 1.783% | -1.615 |
-| 6 | 0.710% | 0.387% | -0.323 |
-| 7 | 0.105% | 0.057% | -0.048 |
-| 8 | 0.009% | 0.005% | -0.004 |
+| 1 | 27.237% | 29.155% | +1.918 |
+| 2 | 36.663% | 35.416% | -1.246 |
+| 3 | 21.448% | 20.887% | -0.562 |
+| 4 | 10.429% | 10.527% | +0.098 |
+| 5 | 3.398% | 3.450% | +0.052 |
+| 6 | 0.710% | 0.486% | -0.224 |
+| 7 | 0.105% | 0.072% | -0.033 |
+| 8 | 0.009% | 0.006% | -0.003 |
 
-Solve this again when suffix choice or frequencies change. It was last solved
-when [the choice among all suffixes](fitted-suffixes.md) became the default.
+Solve this again when suffix choice or frequencies change. The transitions were
+last sampled when [second suffixes](second-suffixes.md) were added.
 
 The empirical transitions use 30,000 public-API words per length 1–8 with
 the same configured forcing method and separate seeds. The committed
@@ -587,18 +591,16 @@ the same configured forcing method and separate seeds. The committed
 generator revision, source tree and count digest. The gate's bare-root phone
 counts reweight each syllable stratum by the fitted-to-measured mass ratio.
 This makes root phones comparable at the intended length mix. The finished
-length gate still compares against all 117,485 CMU types. The finished phoneme
-gate compares against the [ordinary words](../data/cmu/ordinary/README.md), as
-the spelling gates do. `fullCmu.phonemes` in the stage references is no longer
-read. A traced invariant checks that the finished length equals planned root
-length plus the resolved prefix and suffix syllable counts.
+length and phoneme gates compare against the same ordinary words, as the
+spelling gates do. A traced invariant checks that the finished length equals
+planned root length plus the resolved prefix and suffix syllable counts.
 
 Rebuild and verify the original Phase 1 artifact at `0de88f5c`, then build
 and compare the three checked-in outputs.
 
 ```sh
 python3 evaluation/corpus/stage-reference.py \
-  --root-reference "$ROOT_JSON" --source "$CMU_SOURCE" \
+  --root-reference "$ROOT_JSON" \
   --transitions evaluation/corpus/stage-transitions.json \
   --runtime-out /tmp/lexicon-reference.ts --reference-out /tmp/stage-references.json \
   --pins-out /tmp/stage-reference-pins.json
@@ -618,9 +620,6 @@ node --import tsx evaluation/corpus/sample-stage-transitions.ts /tmp/transition-
   > /tmp/stage-transitions.json
 cmp evaluation/corpus/stage-transitions.json /tmp/stage-transitions.json
 ```
-
-The sampler uses the checkout's lexicon length weights and requests lexicon
-mode when the checkout's config still has separate mode tables.
 
 ### Nuclei by stress
 

@@ -74,7 +74,7 @@ function prepareMedialOnsets(
   acceptMedialOnset: (phones: readonly Phoneme[]) => boolean,
 ) {
   if (!medialOnsetAlternations?.length) return;
-  const junction = { sonorityHierarchy: rules.tables.sonorityHierarchy, medialOnsetAlternations };
+  const junction = { ...rules.tables, medialOnsetAlternations };
   const alternations = medialOnsetAlternations.flatMap(rule => {
     const target = rules.tables.positionPhonemes.onset.find(p => p.sound === rule.target);
     if (!target || !acceptMedialOnset([target])) return [];
@@ -156,9 +156,9 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
     if (!isOnsetAllowedAfter(phones, previous?.nucleus.at(-1)?.sound, previous?.coda ?? [], rules.nucleusRepair.rimes.onsetRime)) return false;
     if (!previous) return acceptInitialOnset(phones);
     if (!acceptMedialOnset(phones)) return false;
-    const first = phones[0]?.sound;
+    const first = phones[0];
     if (!first || previous.coda.length) return true;
-    return config.glideAfterOpenSyllable || (first !== "j" && first !== "w");
+    return config.glideAfterOpenSyllable || first.mannerOfArticulation !== "glide";
   }
   const drawEnding = createEndingSampler(config, rules, acceptsAfter);
   /** Whether the repetition policy would make any sound of this ending less likely. */
@@ -292,7 +292,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
         if (syllables.length > 1) {
           repairVowelHiatus(
             bridges,
-            rules.repairs,
+            rules,
             syllables,
             input.targets.edges.vowelPairs ?? [],
             input.streams("repair_vowel_hiatus"),

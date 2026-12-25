@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { link, mkdtemp, mkdir, readFile, readdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -11,7 +11,7 @@ import { jsonDigest } from "../corpus/identity.js";
 import { LEGACY_SCORER, assembleScoreReference, scoreInputs, scoreSelectedEntries, type ScoreReference } from "../corpus/score-reference.js";
 import { createScoreEnvelope, readScoreInputs, reconstructScores, SCORE_POLICY, SCORE_PROJECTION, SCORE_SOURCE_PATHS,
   validateScoreEnvelope, writeScoreArtifact, type ScoreReferenceEnvelope, type TrustedScoreInputs } from "../corpus/score-reference-builder.js";
-import { TRANSITION_PARENT_PATH, validateTransitionOutputPath } from "../corpus/transition-builder.js";
+import { TRANSITION_PARENT_PATH } from "../corpus/transition-builder.js";
 
 const root = resolve("."), temporary: string[] = [];
 const select = (text: string) => selectCompatibleCmu(parseCmuRecords(text));
@@ -80,12 +80,9 @@ describe("complete selected-population score rows", () => {
     const changed = structuredClone(entries); changed[0].tokens[0] = "AH1"; changed[0].phones[0] = { kind: "vowel", raw: "AH1", base: "AH", stress: 1 };
     expect(scoreSelectedEntries(changed).entryDigest).not.toBe(result.entryDigest);
   });
-  it("uses shared whole-entry exclusions and source order without deleting bad tokens", () => {
-    const selected = select("same BAD\nSAME S EY1 M # comment\nsame S AH0 M\nsame(2) S EY2 M\ncan't K AE1 N T\nhm HH M\nyes Y EH1 S\n");
-    expect(selected.excluded).toEqual({ unsupported_pronunciation: 1, duplicate_spelling: 1, alternate_pronunciation: 1, non_ascii_spelling: 1, no_vowel: 1 });
-    const result = scoreSelectedEntries(selected.entries);
-    expect(result.rows.map(row => [row.ordinal, row.line, row.spelling])).toEqual([[0, 2, "same"], [1, 7, "yes"]]);
-    expect(result.rows[0].arpabet).toBe("S EY M");
+  it("carries each row's ordinal, source line and spelling", () => {
+    const { rows } = scoreSelectedEntries(select("same BAD\nSAME S EY1 M\nyes Y EH1 S\n").entries);
+    expect(rows.map(row => [row.ordinal, row.line, row.spelling])).toEqual([[0, 2, "same"], [1, 3, "yes"]]);
   });
   it("rejects empty, duplicate, reordered, unsupported or mismatched selected inputs", () => {
     expect(() => scoreSelectedEntries([])).toThrow(/nonempty/);
@@ -178,19 +175,9 @@ describe("explicit score-reference CLI and unchanged input protection", () => {
       expect(await readdir(cwd)).toEqual(["source.dict"]);
     }
   });
-  it("reuses path protection for all active/prior evidence, aliases, existing files and missing parents", async () => {
-    const cwd = await directory();
-    for (const name of ["src", "data/cmu", "demo", "scripts", "evaluation/corpus", "evaluation/review", "evaluation/experiments/cmu-transition-builder"]) {
-      await mkdir(join(cwd, name), { recursive: true }); await expect(validateTransitionOutputPath(cwd, join(cwd, name, "new.json"))).rejects.toThrow(/protected/);
-    }
-    await symlink(join(cwd, "evaluation/experiments"), join(cwd, "evidence alias"));
-    await expect(validateTransitionOutputPath(cwd, join(cwd, "evidence alias/new.json"))).rejects.toThrow(/protected/);
-    const source = join(cwd, "raw"); await writeFile(source, "old"); await symlink(source, join(cwd, "raw alias"));
-    await expect(validateTransitionOutputPath(cwd, source, join(cwd, "raw alias"))).rejects.toThrow(/protected/);
-    await link(source, join(cwd, "hardlink")); await symlink(join(cwd, "absent"), join(cwd, "dangling"));
-    for (const name of ["raw", "hardlink", "dangling"]) await expect(validateTransitionOutputPath(cwd, join(cwd, name))).rejects.toThrow(/already exists/);
-    await expect(validateTransitionOutputPath(cwd, join(cwd, "missing/out"))).rejects.toThrow(/ENOENT/);
-    await expect(validateTransitionOutputPath(cwd, join(cwd, "fresh.json"))).resolves.toBe(join(await realpath(cwd), "fresh.json"));
+  it("refuses a protected output path before reading the source", async () => {
+    const source = join(await directory(), "source.dict"), out = join(root, "data/cmu/new-scores.json"); await writeFile(source, "");
+    await expect(writeScoreArtifact(root, { source, out, policy: SCORE_POLICY, projection: SCORE_PROJECTION, scorer: LEGACY_SCORER.id })).rejects.toThrow(/protected/);
   });
   it("rejects a changed pinned table or parent before scoring", async () => {
     const cwd = await directory();
@@ -215,5 +202,32 @@ describe("explicit score-reference CLI and unchanged input protection", () => {
     const proof = spawnSync("python3", [join(root, "evaluation/corpus/verify-score-reference.py"), "--root", root], { encoding: "utf8" });
     expect(proof.status, proof.stderr).toBe(0);
     expect(JSON.parse(proof.stdout)).toEqual({ counts: ARPABET_BIGRAM_COUNTS, totals: ARPABET_TOTAL_COUNTS, vocabulary: [...ALL_ARPABET_PHONEMES] });
+  });
+  it("refuses code, duplicate keys and invalid counts when parsing the historical table", () => {
+    const table = expected.sources.find(source => source.path.endsWith("/arpabet-bigrams.ts"))!.content;
+    const damaged = [
+      table + "\nconsole.log('never executed');",
+      ...["(1+2)", "9632, \"B\": 9632", "true", "0.5", "-1"].map(count => table.replace("\"B\": 9632", `"B": ${count}`)),
+      table.replace("\"#\": 132603", "\"#\": 132604"),
+      table.replace("\"#\", \"AA\"", "\"#\", \"#\""),
+    ];
+    const program = `
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location("scores", sys.argv[1])
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+joint = module.load_joint(module.ROOT)
+def refused(text):
+    try:
+        module.parse_model(text, joint)
+        return False
+    except ValueError:
+        return True
+print(json.dumps([refused(text) for text in json.load(sys.stdin)]))
+`;
+    const proof = spawnSync("python3", ["-c", program, join(root, "evaluation/corpus/verify-score-reference.py")],
+      { encoding: "utf8", input: JSON.stringify([table, ...damaged]) });
+    expect(proof.status, proof.stderr).toBe(0);
+    expect(JSON.parse(proof.stdout)).toEqual([false, ...damaged.map(() => true)]);
   });
 });

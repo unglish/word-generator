@@ -249,8 +249,8 @@ describe("single onsets in unstressed final syllables", () => {
     expect(engineDraws(before.trace!)[1].onset).toEqual(["w"]);
     expect(engineDraws(after.trace!)[1].onset).toEqual(["ʃ"]);
     expect(after.trace!.repairs).toEqual([]);
-    expect(after.written.clean).toBe("forshic");
-    expect(after.pronunciation).toBe("ˈfɚ.ʃɪk");
+    expect(after.written.clean).toBe("forsher");
+    expect(after.pronunciation).toBe("ˈfɚ.ʃɚ");
   });
 
   it("uses the planned stress again when a coda drop changes the previous phone", () => {
@@ -323,8 +323,8 @@ describe("single codas after unstressed final schwa", () => {
   const finalDraw = (trace: WordTrace) => trace.stages.find(stage => stage.name === "engineDraws")!.after.at(-1);
 
   it.each([
-    { seed: 1683, onset: "n", from: "n", to: "t", spelling: "guenate" },
-    { seed: 2348, onset: "b", from: "n", to: "l", spelling: "avable" },
+    { seed: 10047, onset: "n", from: "n", to: "t", spelling: "encorrinet" },
+    { seed: 3157, onset: "b", from: "n", to: "l", spelling: "fomerble" },
     { seed: 2_606_748, onset: "z", from: "l", to: "m", spelling: "casm" },
   ])("draws the ending of $spelling before spelling or repairs", ({ seed, onset, from, to, spelling }) => {
     const before = control.generateWord({ seed, trace: true }).trace!;

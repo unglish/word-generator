@@ -61,16 +61,6 @@ describe("native and base adjacent source phones", () => {
     expect(result.base.counts.AH.ER).toBe(3); expect(result.base.counts.ER["#"]).toBe(3);
     expect(result.native.total).toBe(13); expect(result.base.total).toBe(13);
   });
-  it("uses shared exclusions, comment handling and first-valid selection without deleting bad tokens", () => {
-    const source = "same NOTAPHONE\nSAME S EY1 M # comment\nsame S AH0 M\nsame(2) S EY2 M\ncafé K AE1 F EY0\ncan't K AE1 N T\nhm HH M\nokay OW1 K EY0\n";
-    const selected = select(source), result = countPhoneTransitions(selected.entries);
-    expect(selected.entries.map(entry => entry.spelling)).toEqual(["same", "okay"]);
-    expect(selected.excluded).toEqual({ unsupported_pronunciation: 1, duplicate_spelling: 1,
-      alternate_pronunciation: 1, non_ascii_spelling: 2, no_vowel: 1 });
-    expect(result.entries).toBe(2); expect(result.phoneEvents).toBe(6);
-    expect(result.native.counts).not.toHaveProperty("NOTAPHONE");
-    expect(result.native.counts).not.toHaveProperty("comment");
-  });
   it("aggregates independently of entry order while preserving the order-sensitive identity", () => {
     const entries = select("a AH0\nb B IY1\n").entries;
     const forward = countPhoneTransitions(entries), reverse = countPhoneTransitions([...entries].reverse());

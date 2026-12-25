@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { _applyAspiration, _reduceUnstressedVowels, compileVowelReduction } from "./pronounce.js";
 import { phonemes } from "../elements/phonemes.js";
-import { generateWord } from "./generate.js";
-import { Phoneme, Syllable, WordGenerationContext } from "../types.js";
-import { resolveAspirationRules, VowelReductionConfig } from "../config/language.js";
+import { createGenerator, englishConfig, generateWord } from "../index.js";
+import { Phoneme, Syllable, Word, WordGenerationContext } from "../types.js";
+import { resolveAspirationRules, validateConfig, VowelReductionConfig } from "../config/language.js";
 import { createSeededRng } from "../utils/random.js";
 import { TraceCollector } from "./trace.js";
 
@@ -605,5 +605,40 @@ describe("applyAspiration", () => {
       break;
     }
     expect(foundAspiratedWord).toBe(true);
+  });
+});
+
+describe("sounds spoken only before a vowel", () => {
+  const withPrevocalicOnly = (...prevocalicOnly: string[]) =>
+    ({ ...englishConfig, pronunciation: { ...englishConfig.pronunciation, prevocalicOnly } });
+  const segments = ({ syllables }: Pick<Word, "syllables">) => syllables.flatMap(({ onset, nucleus, coda }) => [
+    ...onset.map(phone => ({ phone, isVowel: false })),
+    ...nucleus.map(phone => ({ phone, isVowel: true })),
+    ...coda.map(phone => ({ phone, isVowel: false })),
+  ]);
+
+  it("drops them from speech everywhere else, and from nothing but speech", () => {
+    const generator = createGenerator(withPrevocalicOnly("r"));
+    let dropped = 0;
+    let kept = 0;
+    for (let seed = 0; seed < 2_000; seed++) {
+      const everywhere = generateWord({ seed });
+      const word = generator.generateWord({ seed });
+      const sounds = segments(everywhere);
+      const spoken = sounds.filter(({ phone }, i) => phone.sound !== "r" || sounds[i + 1]?.isVowel);
+      expect(segments(word), everywhere.pronunciation).toEqual(spoken);
+      expect(word.syllables).toHaveLength(everywhere.syllables.length);
+      expect({ lexical: word.lexical, written: word.written }).toEqual({ lexical: everywhere.lexical, written: everywhere.written });
+      dropped += sounds.length - spoken.length;
+      kept += everywhere.syllables.filter(({ coda }, i) =>
+        coda.at(-1)?.sound === "r" && everywhere.syllables[i + 1]?.onset.length === 0).length;
+    }
+    expect(dropped).toBeGreaterThan(0);
+    expect(kept).toBeGreaterThan(0);
+  });
+
+  it("must name sounds that can end a syllable", () => {
+    expect(() => validateConfig(withPrevocalicOnly("r"))).not.toThrow();
+    expect(() => validateConfig(withPrevocalicOnly("h"))).toThrow("pronunciation.prevocalicOnly contains unknown phoneme \"h\"");
   });
 });

@@ -18,6 +18,8 @@ export interface MorphologyPlan {
   suffix?: Affix;
   /** Fixed across attempts, consumed only by a fitted suffix choice. */
   suffixRoll?: number;
+  /** Decides whether the suffix takes a second one, and which. */
+  secondRoll?: number;
 }
 
 export type NonBareMorphologyPlan = MorphologyPlan & {
@@ -55,18 +57,7 @@ interface ResolvedAffixChoice {
 // ---------------------------------------------------------------------------
 
 function pickAffix(affixes: readonly Affix[], rand: RNG): Affix {
-  if (affixes.length === 0) {
-    throw new Error("getWeightedOption requires at least one option");
-  }
-  let totalWeight = 0;
-  for (let i = 0; i < affixes.length; i++) totalWeight += affixes[i].frequency;
-  const randomValue = rand() * totalWeight;
-  let cumulativeWeight = 0;
-  for (let i = 0; i < affixes.length; i++) {
-    cumulativeWeight += affixes[i].frequency;
-    if (randomValue < cumulativeWeight) return affixes[i];
-  }
-  return affixes[affixes.length - 1];
+  return getWeightedOption(affixes.map((affix) => [affix, affix.frequency]), rand);
 }
 
 function planSuffix(config: MorphologyConfig, rand: RNG) {
@@ -87,15 +78,7 @@ function pickTemplate(
   const w = rootSyllables === undefined
     ? weights
     : weights.byRootSyllables?.[rootSyllables] ?? weights;
-  const total = w.bare + w.suffixed + w.prefixed + w.both;
-  const randomValue = rand() * total;
-  let cumulative = w.bare;
-  if (randomValue < cumulative) return "bare";
-  cumulative += w.suffixed;
-  if (randomValue < cumulative) return "suffixed";
-  cumulative += w.prefixed;
-  if (randomValue < cumulative) return "prefixed";
-  return "both";
+  return getWeightedOption([["bare", w.bare], ["suffixed", w.suffixed], ["prefixed", w.prefixed], ["both", w.both]], rand);
 }
 
 function hasPositiveWeight(affix: Affix): boolean {
@@ -135,7 +118,7 @@ function resolveCompatibleAffix(
   }
   const selected = compatible.length === 1
     ? compatible[0]
-    : getWeightedOption(compatible.map((candidate) => [candidate, candidate.frequency]), rand);
+    : pickAffix(compatible, rand);
   return {
     affix: selected,
     redraw: {
@@ -196,6 +179,25 @@ function refitSuffix(config: MorphologyConfig, suffix: Affix, syllables: readonl
 // ---------------------------------------------------------------------------
 // Main API
 // ---------------------------------------------------------------------------
+
+/** The suffix that follows `first`, if the roll gives it one that its last syllable can host. */
+export function chooseSecondSuffix(
+  config: MorphologyConfig,
+  first: Affix,
+  last: Syllable | undefined,
+  roll: number,
+): Affix | undefined {
+  const chances = optionalSetting(config, "secondSuffixes")?.[first.written];
+  if (!chances) return undefined;
+  let cumulative = 0;
+  for (const [written, chance] of Object.entries(chances)) {
+    cumulative += chance;
+    if (roll >= cumulative) continue;
+    const second = config.suffixes.find((affix) => affix.written === written);
+    return second && matchesAffixHost(second, last) ? second : undefined;
+  }
+  return undefined;
+}
 
 /**
  * Plan morphology BEFORE root generation — picks template and affixes,

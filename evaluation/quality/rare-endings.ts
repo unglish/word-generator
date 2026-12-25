@@ -1,3 +1,5 @@
+import { englishVariety } from "../../src/config/english-variety.js";
+import { americanEnglish } from "../../src/config/english.js";
 import { createGenerator, englishConfig, type FittedInflections } from "../../src/index.js";
 
 /** Moves -ed and -ing to -s after endings that rarely take them. English used this before `fittedSuffixes`. */
@@ -35,6 +37,8 @@ export const rareEndings: FittedInflections = {
   oddsBySyllable: { "syllable U ʃ ə n": 0.801 },
 };
 
-export const inflectionMorphology = { ...englishConfig.morphology!, fittedSuffixes: undefined, fittedInflections: rareEndings };
+/** These endings were fitted to the counts of words with one suffix. */
+const oneSuffix = englishVariety({ ...americanEnglish, stackedSuffixes: undefined }).morphology!;
+export const inflectionMorphology = { ...oneSuffix, fittedSuffixes: undefined, fittedInflections: rareEndings };
 export const inflectionGenerator = createGenerator({ ...englishConfig, morphology: inflectionMorphology });
 export const { generateWord } = inflectionGenerator;

@@ -4,7 +4,7 @@ Status: **built, except -ive in step 5.** Written 2026-12-22.
 
 ## The problem
 
-Each suffix in `src/config/english.ts` used to carry its own copy of every rule.
+Each suffix in the English config used to carry its own copy of every rule.
 
 - **Copies drift.** English had 22 spelling rules for the join, listed 157 times
   across 28 suffixes. #672 is a bug this caused: -ist, -ism, -ian and -ial have a
@@ -17,13 +17,14 @@ Each suffix in `src/config/english.ts` used to carry its own copy of every rule.
 ## What is built
 
 Rules have names and are written once. A suffix joins a **family** and inherits
-its settings. It can replace any of them.
+its settings. It can replace any of them. The rules are in
+`src/config/english-suffixes.ts`.
 
 ```ts
-const SUFFIX_FAMILIES = {
+const suffixFamilies = (variety) => ({
   native: { stressEffect: "none", spelling: [/* rule names */] },
-  latin:  { stressEffect: "attract-preceding", hostCondition: LATINATE_VOWEL_HOST, spelling: [/* rule names */] },
-};
+  latin:  { stressEffect: "attract-preceding", hostCondition: [/* a final consonant or "er" */], spelling: [/* rule names */] },
+});
 
 { family: "native", written: "ing", /* sounds, syllables */ }
 { family: "latin",  written: "ize", stressEffect: "none", /* ... */ }
@@ -106,14 +107,16 @@ Each is its own pull request.
 
 ## Other varieties
 
-**British English** is the next planned variety (#555) and the check for this
-design. Doubling "l" in *travelling*, *traveller* and *marvellous*, but not
-*finalist*, is one new spelling rule named by the native family and -ous. It used
-to mean editing six suffixes. The tables aren't exported yet; that can wait until
-a variety needs them.
+**British English** was the check for this design (#555). It adds four spelling
+rules and no second copy of the shared ones. Two double an "l" (*travelling* and
+*marvellous*, but *finalist*), one drops the "u" of "-our" (*humorous*), and one
+writes a single "l" (*skilful*). Each names the suffixes it goes before, in
+`suffixSpelling` in `src/config/british-english.ts`. `englishVariety` in
+`src/config/english-variety.ts` builds the config of any variety from its own
+vowels, rules and dictionary counts.
 
-**Other languages are out of scope.** The sound-pattern and spelling tables are
-bundled English files that a config can't replace, so morphology is not what
+**Other languages are out of scope.** Each needs its own sound-pattern and
+spelling tables (`fittedRoots` and `fittedSpellings`), so morphology is not what
 stands in the way. A short trial of Turkish endings on the current joining code
 got vowel matching and stacking right. It lacked a shared "p" to "b" rule
 (*kitabım*) and left old stresses behind.
@@ -127,4 +130,4 @@ too many one-syllable roots (34%, English 3%).
 - English counts come from 45,904 ordinary CMU spellings. Bases were found by
   spelling, so a few pairs are false. Some samples are small.
 - "ee" and "oo" count as heavy unless a vowel follows directly.
-- The British pattern has not been checked against a British dictionary.
+- The British rules were checked against the British spellings in VarCon.

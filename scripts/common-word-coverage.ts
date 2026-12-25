@@ -2,8 +2,7 @@
 
 import fs from "fs";
 import path from "path";
-import { generateWord } from "../src/core/generate.js";
-import { createSeededRng } from "../src/utils/random.js";
+import { createSeededRng, generateWord } from "../src/index.js";
 import {
   buildGapSpellingCatalog,
   buildCoverageReport,

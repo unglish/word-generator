@@ -15,7 +15,7 @@ import {
   type WrittenFormConstraints,
   validateConfig,
 } from "../config/language.js";
-import { englishConfig } from "../config/english.js";
+import { optionalSetting } from "../config/optional-setting.js";
 import { compileVowelReduction, realizePronunciation, type PronunciationRuntimeConfig } from "./pronounce.js";
 import { repairConsonantLetters } from "./consonant-letter-cap.js";
 import { clearBannedSecondaryStress } from "./stress-repair.js";
@@ -29,9 +29,11 @@ import { matchesOpening, preservesOtherSoundsAndLetters, tryOpening } from "./se
 import { chooseRootAttempt } from "./root-attempt-search.js";
 import { assertRootRimeCompatibility } from "./rime-compatibility.js";
 import {
+  chooseSecondSuffix,
   planMorphology,
   changeRepairedVowel,
   prepareMorphology,
+  prepareSecondSuffix,
   resolvePlanForRoot,
   writeMorphology,
   type PreparedMorphology,
@@ -81,7 +83,7 @@ import {
 import "./writers/builtin.js";
 import type { BaseSpelling } from "./base-spelling.js";
 
-interface GeneratorRuntime extends PhonotacticTables {
+export interface GeneratorRuntime extends PhonotacticTables {
   rootEngine: RootEngine;
   resolvedStress: RootPhonology["stress"];
   resolvedPronunciation: PronunciationRuntimeConfig;
@@ -104,6 +106,7 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
     aspiration: pronunciation.aspiration,
     vowelReduction: compileVowelReduction(pronunciation.vowelReduction, tables.phonemeBySound),
     secondaryStressBan: resolvedStress.nucleus.secondaryStressBan,
+    prevocalicOnly: new Set(pronunciation.prevocalicOnly),
   };
   const { maxOnsetLength, maxCodaLength } = tables;
   return {
@@ -135,11 +138,15 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
 
 type AttemptContext = WordGenerationContext & StreamContext & {
   targetPhonemeCount: number;
+  /** Consonants that a suffix has added to the root. The target does not count them. */
+  addedConsonants: number;
   attemptIndex: number;
 };
 
 export interface WordGenerator {
   generateWord: (options?: WordGenerationOptions) => Word;
+  /** Every word draws from one stream, so a seed gives the same batch each time. */
+  generateWords: (count: number, options?: WordGenerationOptions) => Word[];
 }
 
 function resolveRng(options: WordGenerationOptions): RNG {
@@ -182,7 +189,7 @@ function spellLexicalRoot(
     following: morphology?.suffixWritten,
     affixed: morphology !== undefined,
     prefixed: !!morphology?.prefixWritten,
-    acceptsLength: () => countPhonemes(root) === context.targetPhonemeCount,
+    acceptsLength: () => countPhonemes(root) - context.addedConsonants === context.targetPhonemeCount,
   };
   const { written, spelling } = traceStage(context.trace, "generateWrittenForm", input, () => writeRoot(rt.writer, input));
   context.word.written = written;
@@ -263,9 +270,10 @@ function resolveAffixedRoot(
       if (resolved.suffixChoice) traceCollector.morphologyTrace.suffixChoice = resolved.suffixChoice;
     }
     if (activePlan.suffix?.openFinalNucleusReplacements?.length) {
-      repairAffixBoundaryNucleus(
+      context.addedConsonants = repairAffixBoundaryNucleus(
         context,
         rt.nucleusRepair,
+        rt.positionPhonemes.coda,
         activePlan.suffix.openFinalNucleusReplacements,
         activePlan.suffix.written,
       );
@@ -286,6 +294,13 @@ function resolveAffixedRoot(
         changeRepairedVowel(rt, context, prepared, lexicalRoot.length);
       }
     });
+    const second = rt.morphology && activePlan.suffix && morphPlan.secondRoll !== undefined
+      ? chooseSecondSuffix(rt.morphology, activePlan.suffix, context.word.syllables.at(-1), morphPlan.secondRoll)
+      : undefined;
+    if (second) {
+      prepareSecondSuffix(rt, context, prepared, second);
+      if (traceCollector?.morphologyTrace) traceCollector.morphologyTrace.secondSuffix = second.written;
+    }
     return { root: lexicalRoot, morphology: prepared };
   });
 }
@@ -386,7 +401,10 @@ function generateOneWordFromKey(
   const morphPlan = morphConfig
     ? planMorphology(morphConfig, wordStreams.word("plan_morphology"), sampledSyllableCount)
     : undefined;
-  const affixPlan = morphPlan && morphPlan.plan.template !== "bare" ? morphPlan.plan : undefined;
+  const affixPlan: NonBareMorphologyPlan | undefined = morphPlan && morphPlan.plan.template !== "bare" ? { ...morphPlan.plan } : undefined;
+  if (affixPlan?.suffix && morphConfig && optionalSetting(morphConfig, "secondSuffixes")) {
+    affixPlan.secondRoll = wordStreams.word("plan_second_suffix")();
+  }
   const finalCodaLength = sampleRootFinalCodaLength(
     rt.rootEdgePolicy,
     targetPhonemeCountRoot,
@@ -429,6 +447,7 @@ function generateOneWordFromKey(
       currSyllableIndex: 0,
       rootRepetition: rt.rootRepetition,
       targetPhonemeCount: targetPhonemeCountRoot,
+      addedConsonants: 0,
       trace: traceCollector,
     };
     runPipeline(rt, context, affixPlan, () => wordStreams.freshWord("engine_word"), rootTargets);
@@ -440,7 +459,7 @@ function generateOneWordFromKey(
   const spell = (context: AttemptContext) => {
     const affixed = affixPlan ? resolveAffixedRoot(rt, context, affixPlan) : undefined;
     const spelled = spellAttempt(rt, context, affixed);
-    const phonemes = countPhonemes(spelled.root);
+    const phonemes = countPhonemes(spelled.root) - context.addedConsonants;
     return {
       value: { context, spelled },
       score: scoreGenerationAttempt(phonemes, context.targetPhonemeCount),
@@ -529,18 +548,23 @@ function resolveBatchCount(count: number): number {
   return count;
 }
 
-export function createGenerator(config: LanguageConfig): WordGenerator {
-  const rt = buildRuntime(config);
+/** Generate words from tables that are already built. */
+export function generatorFrom(rt: GeneratorRuntime): WordGenerator {
   return {
-    generateWord: (options: WordGenerationOptions = {}): Word =>
-      generateOneWord(rt, resolveGenerationOptions(options)),
+    generateWord: (options = {}) => generateOneWord(rt, resolveGenerationOptions(options)),
+    generateWords: (count, options = {}) => {
+      const total = resolveBatchCount(count);
+      const resolved = resolveGenerationOptions(options);
+      const results = new Array<Word>(total);
+      for (let i = 0; i < total; i++) results[i] = generateOneWord(rt, resolved);
+      return results;
+    },
   };
 }
 
-const defaultRuntime = buildRuntime(englishConfig);
-
-export const generateWord = (options: WordGenerationOptions = {}): Word =>
-  generateOneWord(defaultRuntime, resolveGenerationOptions(options));
+export function createGenerator(config: LanguageConfig): WordGenerator {
+  return generatorFrom(buildRuntime(config));
+}
 
 export interface CompactWord {
   clean: string;
@@ -571,6 +595,7 @@ export function drawBatchKeys(count: number, options: WordGenerationOptions = {}
 }
 
 function mapWordsFromKeys<T>(
+  rt: GeneratorRuntime,
   keys: Uint32Array,
   options: KeyedWordGenerationOptions,
   project: (word: Word) => T,
@@ -580,7 +605,7 @@ function mapWordsFromKeys<T>(
   const results = new Array<T>(total);
   for (let i = 0; i < total; i++) {
     results[i] = project(generateOneWordFromKey(
-      defaultRuntime,
+      rt,
       { hi: keys[i * 2], lo: keys[i * 2 + 1] },
       syllableCount,
       options,
@@ -590,17 +615,19 @@ function mapWordsFromKeys<T>(
 }
 
 export function generateWordsFromKeys(
+  rt: GeneratorRuntime,
   keys: Uint32Array,
   options: KeyedWordGenerationOptions = {},
 ): Word[] {
-  return mapWordsFromKeys(keys, options, (word) => word);
+  return mapWordsFromKeys(rt, keys, options, (word) => word);
 }
 
 export function generateCompactWordsFromKeys(
+  rt: GeneratorRuntime,
   keys: Uint32Array,
   options: KeyedWordGenerationOptions = {},
 ): CompactWord[] {
-  return mapWordsFromKeys(keys, options, (word) => ({
+  return mapWordsFromKeys(rt, keys, options, (word) => ({
     clean: word.written.clean,
     hyphenated: word.written.hyphenated,
     pronunciation: word.pronunciation,
@@ -608,18 +635,9 @@ export function generateCompactWordsFromKeys(
 }
 
 export function generateWordStringsFromKeys(
+  rt: GeneratorRuntime,
   keys: Uint32Array,
   options: KeyedWordGenerationOptions = {},
 ): string[] {
-  return mapWordsFromKeys(keys, options, (word) => word.written.clean);
+  return mapWordsFromKeys(rt, keys, options, (word) => word.written.clean);
 }
-
-export const generateWords = (count: number, options: WordGenerationOptions = {}): Word[] => {
-  const total = resolveBatchCount(count);
-  const resolved = resolveGenerationOptions(options);
-  const results = new Array<Word>(total);
-  for (let i = 0; i < total; i++) results[i] = generateOneWord(defaultRuntime, resolved);
-  return results;
-};
-
-export default generateWord;

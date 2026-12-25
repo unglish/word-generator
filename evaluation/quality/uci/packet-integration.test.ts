@@ -122,10 +122,12 @@ it("distinguishes different winning attempts and explains scored movers through 
       rootRepetition: undefined,
       unstressedRootNuclei: undefined,
       medialCodaDrops: undefined,
+      medialOnsetDrops: undefined,
       medialOnsetAlternations: undefined,
       bannedWordFinalCodas: undefined,
       codaConstraints: { allowedFinal: ["t", "s", "k", "n"] },
-      writtenFormConstraints: { ...original.writtenFormConstraints, hardLetters: undefined, letterContexts: undefined, oneLetterWords: undefined },
+      checkedVowels: ["ɪ", "æ"],
+      writtenFormConstraints: { ...original.writtenFormConstraints, hardLetters: undefined, letterContexts: undefined, oneLetterWords: undefined, wordStartOnly: undefined, initialSpellings: undefined },
       pronunciation: { ...original.pronunciation, stressedRootOpening: undefined, aspiration: { enabled: false, targets: [{ segment: "onset" as const }], rules: [{ id: "off", when: {}, probability: 0 }], fallbackProbability: 0 } },
     };
   })()`;

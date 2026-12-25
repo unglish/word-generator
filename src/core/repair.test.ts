@@ -215,6 +215,18 @@ describe("repairClusterShape", () => {
       expect(syllables[0].coda.map(p => p.sound)).toEqual(["t"]);
     });
 
+    it("reads the place from the sound, not from a list of English nasals", () => {
+      const syllables = [sylFull(
+        [],
+        [ph("æ")],
+        [phFull("ɲ", "nasal", true, "palatal"), phFull("t", "stop", false, "alveolar")],
+      )];
+      repairClusterShape(syllables, {
+        codaConstraints: { homorganicNasalStop: true },
+      });
+      expect(syllables[0].coda.map(p => p.sound)).toEqual(["t"]);
+    });
+
     it("keeps homorganic nasal+stop", () => {
       // /n/ (alveolar) + /t/ (alveolar) → keep both
       const syllables = [sylFull(

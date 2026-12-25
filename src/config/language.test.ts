@@ -1,8 +1,7 @@
 import { runInNewContext } from "node:vm";
 import { describe, it, expect } from "vitest";
-import { createGenerator } from "../index.js";
+import wordGenerator, { createGenerator } from "../index.js";
 import { englishConfig } from "./english.js";
-import { loadFittedStressTable } from "../core/fitted-stress-data.js";
 import {
   Affix,
   type BoundarySyllableCondition,
@@ -33,6 +32,15 @@ function viaGet<T extends object>(settings: T, ...keys: string[]): T {
   });
 }
 
+/** Copies of a table's entry, each with a value missing, a count that is not one or a list where a record belongs. Tries the first two values at each level. */
+function damage(entry: object): unknown[] {
+  const copies = Object.entries(entry).slice(0, 2).flatMap(([key, value]) => {
+    const inside = typeof value === "number" ? [-1, NaN, Infinity, "7"] : typeof value === "object" ? damage(value) : [];
+    return [undefined, ...inside].map(item => Array.isArray(entry) ? entry.with(Number(key), item) : { ...entry, [key]: item });
+  });
+  return Array.isArray(entry) ? copies : [...copies, Object.values(entry)];
+}
+
 describe("LanguageConfig", () => {
   it("should construct a valid English config", () => {
     const config: LanguageConfig = englishConfig;
@@ -49,6 +57,11 @@ describe("LanguageConfig", () => {
       expect(englishConfig.phonemeMaps.onset.size).toBeGreaterThan(0);
       expect(englishConfig.phonemeMaps.nucleus.size).toBeGreaterThan(0);
       expect(englishConfig.phonemeMaps.coda.size).toBeGreaterThan(0);
+    });
+
+    it("should take the default export's phonemes beside its own maps", () => {
+      const { phonemes } = wordGenerator.phonemes;
+      expect(() => validateConfig({ ...englishConfig, phonemes })).not.toThrow();
     });
   });
 
@@ -318,10 +331,8 @@ describe("LanguageConfig", () => {
   });
 
   describe("stress", () => {
-    it("should draw stress from the fitted table and name no stress rules", () => {
-      const stress = englishConfig.pronunciation.stress;
-      expect(Object.keys(stress).sort()).toEqual(["fitted", "nucleus"]);
-      expect(stress.fitted).toBe(loadFittedStressTable());
+    it("should name no stress rules beside the fitted table", () => {
+      expect(Object.keys(englishConfig.pronunciation.stress).sort()).toEqual(["fitted", "nucleus"]);
     });
   });
 
@@ -409,6 +420,76 @@ describe("morphology config", () => {
 });
 
 describe("validateConfig", () => {
+  it("rejects missing root sound tables, tables of another version, and tables that lack a part", () => {
+    const { fittedRoots, ...config } = englishConfig;
+    const cases: [unknown, string][] = [
+      [undefined, "fittedRoots must be"],
+      [{ ...fittedRoots, version: "e2-engine-tables-v1" }, "fittedRoots must be"],
+      [{ ...fittedRoots, nucleusByOnset: undefined, onsetByPrev: undefined }, "fittedRoots has no onsetByPrev, nucleusByOnset"],
+      [{ ...fittedRoots, onsetByPos: {} }, "fittedRoots has no onsetByPos.mono, onsetByPos.init, onsetByPos.medial, onsetByPos.final"],
+      [{ ...fittedRoots, rimeByPos: { ...fittedRoots.rimeByPos, mono: [] } }, "fittedRoots has no rimeByPos.mono"],
+      [{ ...fittedRoots, rimeByPosStress: {} }, "fittedRoots has no rimeByPosStress"],
+      [{ ...fittedRoots, onsetByPos: { ...fittedRoots.onsetByPos, mono: [{ outcome: "k", weight: 0 }] } }, "Invalid fittedRoots.onsetByPos[\"mono\"]"],
+      [{ ...fittedRoots, rootEndings: 7 }, "fittedRoots.rootEndings must be a table"],
+    ];
+    for (const [tables, message] of cases) {
+      expect(() => validateConfig({ ...config, fittedRoots: tables } as LanguageConfig)).toThrow(message);
+    }
+  });
+
+  it("rejects damage inside any of the root sound tables", () => {
+    const { version, source, ...parts } = englishConfig.fittedRoots;
+    for (const [part, entries] of Object.entries(parts)) {
+      const [key, entry] = Object.entries<object>(entries)[0];
+      for (const damaged of damage(entry)) {
+        const fittedRoots = { version, source, ...parts, [part]: { ...entries, [key]: damaged } };
+        expect(() => validateConfig({ ...englishConfig, fittedRoots } as LanguageConfig)).toThrow(`Invalid fittedRoots.${part}["${key}"]`);
+      }
+    }
+  });
+
+  it("rejects missing spelling tables, tables of another version or from different fits, and tables that lack a part", () => {
+    const { fittedSpellings, ...config } = englishConfig;
+    const { bigrams, trigrams, joins } = fittedSpellings;
+    const source = { ...bigrams.source, alignedDigest: "another fit" };
+    const cases: [unknown, string][] = [
+      [undefined, "fittedSpellings.bigrams"],
+      [{ bigrams, joins }, "fittedSpellings.trigrams"],
+      [{ ...fittedSpellings, joins: { ...joins, version: "fitted-pair-join-v0" } }, "fittedSpellings.joins"],
+      [{ ...fittedSpellings, joins: { ...joins, source } }, "different fits"],
+      [{ ...fittedSpellings, trigrams: { ...trigrams, source } }, "different fits"],
+      [{ ...fittedSpellings, trigrams: { ...trigrams, pairCount: 1 } }, "different fits"],
+      [{ ...fittedSpellings, bigrams: { ...bigrams, follows: undefined } }, "fittedSpellings.bigrams has no follows"],
+      [{ ...fittedSpellings, trigrams: { ...trigrams, histories: undefined } }, "fittedSpellings.trigrams has no histories"],
+      [{ ...fittedSpellings, joins: { ...joins, source: undefined } }, "fittedSpellings.joins has no source"],
+      [{ ...fittedSpellings, bigrams: { ...bigrams, follows: bigrams.follows.slice(1) } }, "bigrams.follows must have a row for each pair"],
+      [{ ...fittedSpellings, trigrams: { ...trigrams, histories: [] } }, "trigrams.follows must have a row for each history"],
+    ];
+    for (const [tables, message] of cases) {
+      expect(() => validateConfig({ ...config, fittedSpellings: tables } as LanguageConfig)).toThrow(message);
+    }
+  });
+
+  it("rejects damage inside any of the spelling tables", () => {
+    const { fittedSpellings } = englishConfig;
+    const { bigrams, trigrams, joins } = fittedSpellings;
+    const [[window, contexts]] = Object.entries(joins.windows);
+    const oneCountEach = Object.fromEntries(Object.keys(contexts).map((context) => [context, [1]]));
+    const cases: [object, string][] = [
+      [{ bigrams: { ...bigrams, pairs: bigrams.pairs.with(1, null!) } }, "bigrams.pairs[\"1\"]"],
+      ...damage(bigrams.follows[1]).map((row): [object, string] =>
+        [{ bigrams: { ...bigrams, follows: bigrams.follows.with(1, row as number[]) } }, "bigrams.follows[\"1\"]"]),
+      [{ trigrams: { ...trigrams, histories: trigrams.histories.with(1, bigrams.pairs.length) } }, "trigrams.histories[\"1\"]"],
+      [{ trigrams: { ...trigrams, follows: trigrams.follows.with(1, trigrams.follows[1].slice(1)) } }, "trigrams.follows[\"1\"]"],
+      ...[...damage(contexts), oneCountEach].map((damaged): [object, string] =>
+        [{ joins: { ...joins, windows: { ...joins.windows, [window]: damaged } } }, `joins.windows["${window}"]`]),
+    ];
+    for (const [change, place] of cases) {
+      expect(() => validateConfig({ ...englishConfig, fittedSpellings: { ...fittedSpellings, ...change } } as LanguageConfig))
+        .toThrow(`Invalid fittedSpellings.${place}`);
+    }
+  });
+
   it("should pass for the English config", () => {
     expect(() => validateConfig(englishConfig)).not.toThrow();
   });
@@ -451,6 +532,17 @@ describe("validateConfig", () => {
       expect(() => validateConfig(config)).toThrow("gapSpellings was removed");
       expect(() => createGenerator(config)).toThrow("gapSpellings was removed");
     }
+  });
+
+  it("directs a forbidOpenCheckedFinal override to checkedVowels", () => {
+    for (const forbidOpenCheckedFinal of [true, false]) {
+      expect(() => validateConfig({ ...englishConfig, forbidOpenCheckedFinal } as LanguageConfig))
+        .toThrow(/forbidOpenCheckedFinal was removed.*checkedVowels/);
+    }
+  });
+
+  it("rejects a checked vowel the inventory lacks", () => {
+    expect(() => validateConfig({ ...englishConfig, checkedVowels: ["ɒ"] })).toThrow("checkedVowels contains unknown phoneme \"ɒ\"");
   });
 
   it.each([
@@ -701,6 +793,26 @@ describe("validateConfig", () => {
         "writtenFormConstraints.hardLetters[0] (hard-c).letter must list single letters",
       );
     });
+  });
+
+  it.each([
+    [{ wordStartOnly: [{ letters: "", sound: "z" }] }, "wordStartOnly[0].letters"],
+    [{ wordStartOnly: [{ letters: "x", sound: "?" }] }, "wordStartOnly[0].sound contains unknown phoneme"],
+    [{ initialSpellings: [{ letters: "", sound: "f" }] }, "initialSpellings[0].letters"],
+    [{ initialSpellings: [{ letters: "ph", sound: "?" }] }, "initialSpellings[0].sound contains unknown phoneme"],
+    [{ initialSpellings: [{ letters: "kh", sound: "k", avoid: [""] }] }, "initialSpellings[0].avoid"],
+    [{ initialSpellings: [{ letters: "ph", sound: "f", mostShare: { oneSyllable: 7 } }] }, "mostShare.oneSyllable must be a share between 0 and 1"],
+    [{ initialSpellings: [{ letters: "ph", sound: "f", mostShare: { longer: "" } }] }, "mostShare.longer must be a share between 0 and 1"],
+    [{ initialSpellings: [{ letters: "ph", sound: "f", mostShare: 0.1 }] }, "mostShare must be an object"],
+    [{ initialSpellings: [{ letters: "ph", sound: "f", mostShare: { short: 0.1 } }] }, "mostShare has unsupported field \"short\""],
+  ])("rejects a start-of-word rule that cannot apply: %j", (rules, message) => {
+    const writtenFormConstraints = { ...englishConfig.writtenFormConstraints, ...rules };
+    expect(() => validateConfig({ ...englishConfig, writtenFormConstraints } as LanguageConfig)).toThrow(message);
+  });
+
+  it("takes the spellings that a start-of-word rule avoids in any order", () => {
+    const initialSpellings = [{ letters: "kh", sound: "k", avoid: ["c", "ch"] }];
+    expect(() => validateConfig({ ...englishConfig, writtenFormConstraints: { initialSpellings } })).not.toThrow();
   });
 
   describe("letterContexts validation", () => {
@@ -1327,6 +1439,7 @@ describe("affix open-final nucleus replacements", () => {
     [{ replacements: [["", 1]] }, /\.replacements contains an empty sound/],
     [{ replacements: [["i:", -1]] }, /\.replacements weight for "i:" must be a finite number >= 0/],
     [{ replacements: [["i:", 0]] }, /\.replacements total weight must be a finite number > 0/],
+    [{ replacements: [["ə", 1, ["?"]]] }, /\.replacements coda for "ə" contains unknown phoneme "\?"/],
     [{ probability: -1 }, /\.probability is -1, must be in \[0, 100\]/],
     [{ probability: 101 }, /\.probability is 101, must be in \[0, 100\]/],
   ])("rejects malformed suffix rule %o", (patch, message) => {
@@ -1635,14 +1748,14 @@ describe("affix syllable stress and allomorph conditions", () => {
     });
     expect(earlierRule).toContainEqual(["s", "b"]);
 
-    const bareWord = createGenerator(englishConfig).generateWord({ seed: 390, morphology: false });
+    const bareWord = createGenerator(englishConfig).generateWord({ seed: 596, morphology: false });
     const hasSB = (w: typeof bareWord) =>
       w.syllables.some((s, i) => i + 1 < w.syllables.length && s.coda.at(-1)?.sound === "s" && w.syllables[i + 1].onset[0]?.sound === "b");
     expect(hasSB(bareWord)).toBe(true);
     const blocked = createGenerator({
       ...englishConfig,
       clusterConstraint: { ...englishConfig.clusterConstraint!, banned: [["s", "b"]] },
-    }).generateWord({ seed: 390, morphology: false });
+    }).generateWord({ seed: 596, morphology: false });
     expect(hasSB(blocked)).toBe(false);
   });
 });

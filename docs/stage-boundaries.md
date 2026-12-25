@@ -171,7 +171,7 @@ data.** The split must stay byte-identical, and has five parts:
   and morphology read: the sonority tables, position inventories, invalid-cluster
   patterns, attested onset and coda sets and their prefix sets, allowed and
   banned finals, coda appendants, cluster limits, `bannedSet`, `clusterRepair`,
-  `sonorityConstraints`, `sonorityExemptSet` and `sonorityBySound`, the rime
+  `sonorityConstraints` and `sonorityBySound`, the rime
   policy, and the hiatus bridge options.
 - **Shared code.** Move `buildCluster`, `isValidCluster` and `buildPrefixSet` into
   a shared legality module, and delete morphology's copy.
@@ -189,7 +189,8 @@ data.** The split must stay byte-identical, and has five parts:
   the ban list. E4 then can't drop a ban by retiring a weight.
 
 Legality is per variety, because the tables are built from each config. A
-non-rhotic variety simply has no coda /r/. Legality is not per engine, because
+non-rhotic variety still has a coda /r/ in its lexical form, and drops it when
+the word is rendered (Principle 2). Legality is not per engine, because
 morphology and the repairs need the same answer under every engine.
 
 ### Fitted English selection rules
@@ -262,9 +263,8 @@ pitch-accent engines need anyway.
   they read.
 - **An engine's repair duty.** An engine calls each repair in
   the engine config's `repairs` (formerly `VarietyRules.repairs`), or shows with a test that it never produces what that
-  repair fixes. Some helpers hard-code English sounds (`junction.ts:28,118-120`,
-  `repair.ts:244,264`). Those repairs belong to English's list, not to every
-  engine's. G1 moves those sounds into config.
+  repair fixes. The sounds a repair acts on come from config, because the
+  repairs belong to English's list, not to every engine's.
 - **X2's comparison runs as engine variants.** The three arms (template applied
   late, early primary only, early primary plus secondary) become engine variants
   in E3, not pipeline switches. Engine-specific stress code lives in engine
@@ -308,9 +308,9 @@ yet.
 | --- | --- | --- |
 | Plan type parameter | G6 | `RootEngine<Plan>`, so a mora engine can use mora plans with a mora-aware default planner. |
 | Targets in other units | G3 | `RootTargets` and `score` become a variety-defined pair, for example moras for Japanese. |
-| Surface mapping rules | G4, G5 | `render_pronunciation` becomes an ordered rule list per variety: mergers, non-rhoticity, flapping, linking /r/, sandhi. |
-| Vowel table overrides | G4, G5 | A mapping can merge sounds but not split them. Today's inventory is already merged the General American way, with no /ɒ/ and no centring diphthongs. A British variety therefore needs its own vowel tables as well as mappings. |
-| Checks after mapping | G4 | Applying mappings after the repairs can create forms no repair checked, such as an open checked-final vowel once /r/ is dropped. Rerun the root checks on mapped forms, or order mappings with that in mind. |
+| Surface mapping rules | G4, G5 | Non-rhoticity and linking /r/ are built as `pronunciation.prevocalicOnly`. Mergers, flapping and sandhi would make `render_pronunciation` an ordered rule list per variety. |
+| Vowel table overrides | G4, G5 | A mapping can merge sounds but not split them. Today's inventory is already merged the General American way, with no /ɒ/ and no centring diphthongs. British English therefore has its own vowels and tables as well as its mapping. `englishVariety` builds both configs. |
+| Checks after mapping | G4 | Applying mappings after the repairs can create forms no repair checked, such as an open checked-final vowel once /r/ is dropped. British English has no short vowel before a closing /r/, and its test checks the spoken forms of generated words. A mapping that data can't guard would need the root checks rerun. |
 | Word-level constraints | G6, G7 | Harmony is legality, but it is word-level and non-adjacent, so string-set tables can't hold it. It becomes variety data checked by shared code, and morphology needs it too. |
 | Prominence type | G6, G7 | `Syllable.stress` is `"ˈ" \| "ˌ"` (`types.ts:332`). Tone and pitch accent need a wider type. |
 

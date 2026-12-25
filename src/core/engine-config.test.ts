@@ -9,7 +9,9 @@ import { createGenerator, englishConfig } from "../index.js";
 import { DEFAULT_ROOT_REPAIRS, type LanguageConfig } from "../config/language.js";
 import { copySettings } from "../config/copy-settings.js";
 import type { Phoneme, Word } from "../types.js";
+import type { FittedWeightedOutcome } from "./engines/fitted-data.js";
 import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
+import { wreck } from "../test-support/wreck.js";
 
 function stageNames(word: Word): string[] {
   return (word.trace?.stages ?? []).map(stage => stage.name);
@@ -57,22 +59,6 @@ function hRelabelledAsGlide(): LanguageConfig {
       placeOfArticulation: { ...placeOfArticulation, glottal: (placeOfArticulation.glottal ?? 0) + shift },
     },
   };
-}
-
-/** Empty or zero everything reachable from a config, in place. */
-function wreck(value: unknown, seen = new Set<unknown>()): void {
-  if (typeof value !== "object" || value === null || value instanceof RegExp || seen.has(value)) return;
-  seen.add(value);
-  if (value instanceof Map) {
-    for (const item of value.values()) wreck(item, seen);
-    value.clear();
-    return;
-  }
-  for (const [key, item] of Object.entries(value)) {
-    wreck(item, seen);
-    Reflect.set(value, key, typeof item === "number" ? 0 : undefined);
-  }
-  if (Array.isArray(value)) value.length = 0;
 }
 
 describe("engine-owned configuration", () => {
@@ -143,8 +129,32 @@ describe("engine-owned configuration", () => {
         boundaryPolicy: { ...englishConfig.morphology!.boundaryPolicy, fallbackBridgeOnsets: [["n", 1]] },
       },
       hiatusPolicy: undefined,
+      medialOnsetDrops: undefined,
     };
     expect(() => createGenerator(config).generateWord({ seed: 3, morphology: false })).not.toThrow();
+  });
+
+  it("draws roots from the config's own sound tables", () => {
+    const { fittedRoots } = englishConfig;
+    const withoutS = (onsets: FittedWeightedOutcome[]) => onsets.filter(({ outcome }) => !outcome.startsWith("s"));
+    const { mono, init } = fittedRoots.onsetByPos;
+    const firstSounds = (config: LanguageConfig) => createGenerator(config)
+      .generateWords(500, { seed: 1, morphology: false }).map(({ syllables }) => syllables[0].onset[0]?.sound);
+    expect(firstSounds(englishConfig)).toContain("s");
+    expect(firstSounds({
+      ...englishConfig,
+      fittedRoots: { ...fittedRoots, onsetByPos: { ...fittedRoots.onsetByPos, mono: withoutS(mono), init: withoutS(init) } },
+    })).not.toContain("s");
+  });
+
+  it("spells roots from the config's own spelling tables", () => {
+    const { bigrams } = englishConfig.fittedSpellings;
+    const pairs = bigrams.pairs.map((pair) => pair.replace(/^sh /, "sz "));
+    const spellings = (config: LanguageConfig) => createGenerator(config)
+      .generateWords(500, { seed: 1, morphology: false }).map(({ written }) => written.clean).join(" ");
+    expect(spellings(englishConfig)).not.toContain("sz");
+    expect(spellings({ ...englishConfig, fittedSpellings: { ...englishConfig.fittedSpellings, bigrams: { ...bigrams, pairs } } }))
+      .toContain("sz");
   });
 
   it("takes the fitted engine's onset classes from the config's inventory", () => {
@@ -152,6 +162,20 @@ describe("engine-owned configuration", () => {
     const relabelled = rootPhonologyFor(hRelabelledAsGlide()).tables.sonorityBySound;
     expect(relabelled).toEqual(original);
     expect(pronunciations(hRelabelledAsGlide())).not.toEqual(pronunciations(englishConfig));
+  });
+
+  it("draws no syllable that starts with one of the config's glides straight after a vowel", () => {
+    const hAfterVowel = (config: LanguageConfig) => {
+      const generator = createGenerator({
+        ...config,
+        hiatusPolicy: { ...englishConfig.hiatusPolicy!, postVowelGlideMultiplier: 0, fallbackBridgeOnsets: [["n", 1]] },
+      });
+      return Array.from({ length: 1_000 }, (_, seed) => generator.generateWord({ seed, morphology: false, trace: true }))
+        .map(({ trace }) => trace!.stages.find(({ name }) => name === "generateSyllables")!.after)
+        .filter(drawn => drawn.some((syllable, i) => syllable.onset[0] === "h" && drawn[i - 1]?.coda.length === 0));
+    };
+    expect(hAfterVowel(englishConfig)).not.toEqual([]);
+    expect(hAfterVowel(hRelabelledAsGlide())).toEqual([]);
   });
 
   it("reduces vowels to the config's own phonemes", () => {
