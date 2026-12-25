@@ -32,7 +32,7 @@ function getArg(name, fallback) {
 }
 
 function loadCmuPhonemeCounts() {
-  return JSON.parse(readFileSync(join(process.cwd(), 'data', 'cmu', 'cmu-lexicon-phonemes.json'), 'utf8'));
+  return JSON.parse(readFileSync(join(process.cwd(), 'data', 'cmu', 'ordinary/phonemes.json'), 'utf8'));
 }
 
 export function deriveMetrics({ phonemeCounts, cmuFreqPct, minCommonBaselinePct }) {
@@ -195,7 +195,7 @@ async function main() {
         .map(row => [row.phoneme, firstOccurrences[row.phoneme]])
     ), { morphology }),
     artifacts: {
-      cmuBaseline: 'data/cmu/cmu-lexicon-phonemes.json',
+      cmuBaseline: 'data/cmu/ordinary/phonemes.json',
       normalization: 'data/cmu/phoneme-normalization.json',
     },
   };

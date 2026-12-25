@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig } from "../index.js";
 import { createSeededRng } from "../utils/random.js";
 import normalization from "../../data/cmu/phoneme-normalization.json";
+import ordinaryPhonemes from "../../data/cmu/ordinary/phonemes.json";
 import references from "../../evaluation/corpus/stage-references.json";
 import thresholds from "../config/phoneme-thresholds.json";
 import { lengthTotalVariationPct, meanSyllableGap } from "./stage-quality.js";
@@ -28,8 +29,8 @@ for (const position of ["initial", "medial", "final"] as const) {
 }
 
 describe("Lexicon stage quality", () => {
-  it.each(["roots", "fullCmu"] as const)("matches the %s phoneme reference", (stage) => {
-    const morphology = stage === "fullCmu";
+  it.each(["roots", "finished"] as const)("matches the %s phoneme reference", (stage) => {
+    const morphology = stage === "finished";
     const rand = createSeededRng(seed);
     const syllableCounts: Record<string, number> = {};
     const codaCounts: Record<string, number> = {};
@@ -53,9 +54,9 @@ describe("Lexicon stage quality", () => {
       }
     }
     const { counts, losses } = countNormalizedPhonemes(sample(), normalization);
-    const reference = references[stage];
+    const reference = { roots: references.roots.phonemes, finished: ordinaryPhonemes }[stage];
     const limits = stageLimits[stage];
-    const metrics = computePhonemeQualityMetrics(counts, reference.phonemes, minCommonBaselinePct);
+    const metrics = computePhonemeQualityMetrics(counts, reference, minCommonBaselinePct);
     const [over] = metrics.topOverRepresented;
     const [under] = metrics.topUnderRepresented;
     const [gap] = metrics.topAbsoluteGap;
@@ -68,11 +69,11 @@ describe("Lexicon stage quality", () => {
     expect(under.ratio, under.phoneme).toBeGreaterThanOrEqual(limits.minRepresentation);
     expect(gap.absGapPct, gap.phoneme).toBeLessThanOrEqual(limits.maxAbsoluteGapPct);
 
-    if (stage === "fullCmu") {
+    if (stage === "finished") {
       expect(lengthTotalVariationPct(syllableCounts, references.fullCmu.syllables))
-        .toBeLessThanOrEqual(stageLimits.fullCmu.maxFinishedSyllableTV);
+        .toBeLessThanOrEqual(stageLimits.finished.maxFinishedSyllableTV);
       expect(meanSyllableGap(syllableCounts, references.fullCmu.syllables))
-        .toBeLessThanOrEqual(stageLimits.fullCmu.maxFinishedMeanSyllableGap);
+        .toBeLessThanOrEqual(stageLimits.finished.maxFinishedMeanSyllableGap);
     } else {
       expect(lengthTotalVariationPct(codaCounts, references.roots.finalCodaLengths))
         .toBeLessThanOrEqual(stageLimits.roots.maxRootFinalCodaTV);

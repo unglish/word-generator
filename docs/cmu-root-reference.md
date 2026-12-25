@@ -587,9 +587,11 @@ the same configured forcing method and separate seeds. The committed
 generator revision, source tree and count digest. The gate's bare-root phone
 counts reweight each syllable stratum by the fitted-to-measured mass ratio.
 This makes root phones comparable at the intended length mix. The finished
-phoneme and length gates still compare against all 117,485 CMU types. A traced
-invariant checks that the finished length equals planned root length plus the
-resolved prefix and suffix syllable counts.
+length gate still compares against all 117,485 CMU types. The finished phoneme
+gate compares against the [ordinary words](../data/cmu/ordinary/README.md), as
+the spelling gates do. `fullCmu.phonemes` in the stage references is no longer
+read. A traced invariant checks that the finished length equals planned root
+length plus the resolved prefix and suffix syllable counts.
 
 Rebuild and verify the original Phase 1 artifact at `0de88f5c`, then build
 and compare the three checked-in outputs.
