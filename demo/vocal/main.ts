@@ -3,10 +3,12 @@
  * Chimera sources under ./chimera are vendored from jamesondh/chimera-vocal-synth (MIT).
  *
  * Boot order matches Chimera: await initChimera() before importing any module that
- * calls into the engine at load time (speech → engine catalog).
+ * calls into the engine at load time (speech → engine catalog). The 3D head comes last:
+ * it is the largest script and only decoration, so Speak neither waits for it nor needs it.
  */
 import { generateWord, toNarrowPronunciation } from "../../dist/index.js";
 import { initChimera } from "./chimera/wasm/chimera.ts";
+import workletUrl from "./chimera/worklet/processor.ts?worker&url";
 import type { AudioEngine } from "./chimera/audio/AudioEngine.ts";
 import type { BodyMix } from "./chimera/wasm/types.ts";
 import { isLikelyIosSafari, unlockIosPlaybackSession } from "./iosAudio.ts";
@@ -172,18 +174,32 @@ document.addEventListener("pointerdown", primeAudioFromGesture, { capture: true 
 document.addEventListener("touchstart", primeAudioFromGesture, { capture: true, passive: true });
 document.addEventListener("keydown", primeAudioFromGesture, { capture: true });
 
+/** Load and mount the 3D head. A failure is shown in the head's own box and leaves the voice alone. */
+async function showHead(engine: AudioEngine): Promise<void> {
+  const headEl = $<HTMLDivElement>("head");
+  try {
+    const { mountHead } = await import("./chimera/ui/headView.ts");
+    const pick = BODIES[bodySel.value] ?? BODIES.female;
+    head = mountHead(headEl, engine, pick.body);
+  } catch (err) {
+    console.warn("3D head:", err);
+    headEl.textContent = "The 3D head did not load. The voice still works.";
+    headEl.classList.add("head-failed");
+  }
+}
+
 generate();
 
 void (async () => {
   try {
     await untilConnected(() => initChimera());
-    const speech = await import("./chimera/ui/speech.ts");
-    const { engine } = await import("./chimera/audio/AudioEngine.ts");
-    const { mountHead } = await import("./chimera/ui/headView.ts");
+    // The first click needs this small file. Cache it now, or it queues behind the head's download.
+    void fetch(workletUrl).then((res) => res.arrayBuffer()).catch(() => {});
+    const [speech, { engine }] = await Promise.all([
+      import("./chimera/ui/speech.ts"),
+      import("./chimera/audio/AudioEngine.ts"),
+    ]);
     api = { engine, speakText: speech.speakText, stopSpeaking: speech.stopSpeaking };
-    const pick = BODIES[bodySel.value] ?? BODIES.female;
-    const headEl = document.getElementById("head");
-    if (headEl) head = mountHead(headEl, engine, pick.body);
     // Meter from the destination-bound analyser (speaker path), not lung telemetry alone —
     // telemetry can move while WebKit has the destination muted.
     let timeBuf = new Uint8Array(0);
@@ -206,6 +222,7 @@ void (async () => {
         ? "Voice ready — tap Generate or Speak (unlocks audio; ignores Ring/Silent on iOS 17+)."
         : "Voice ready — generate a word, then Speak.",
     );
+    void showHead(engine);
   } catch (err) {
     failure = `Voice engine failed: ${err instanceof Error ? err.message : String(err)}`;
     setStatus(failure, true);

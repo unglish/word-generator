@@ -16,6 +16,7 @@ async function openPage({ initChimera = async () => {}, mountHead = () => ({}) }
   vi.stubGlobal("window", { setTimeout });
   vi.stubGlobal("addEventListener", () => {});
   vi.stubGlobal("requestAnimationFrame", () => {});
+  vi.stubGlobal("fetch", async () => new Response());
   let words = 0;
   vi.resetModules();
   vi.doMock("../../dist/index.js", () => ({ generateWord: () => ({ written: { clean: `word ${++words}` }, pronunciation: "" }) }));
@@ -27,6 +28,7 @@ async function openPage({ initChimera = async () => {}, mountHead = () => ({}) }
   await import(`${VOICE}/main.ts`);
   return {
     askForRepair,
+    head: () => element("head").textContent,
     shows: () => ({ word: element("word").textContent, status: element("status").textContent }),
     press: (id: string) => element(id).click(),
   };
@@ -64,6 +66,6 @@ it("keeps saying why there is no voice, and asks for a repair", async () => {
 
 it("does without a repair when only the 3D head fails", async () => {
   const page = await openPage({ mountHead: () => { throw new Error("no WebGL"); } });
-  await until(() => expect(page.shows().status).toBe("Voice engine failed: no WebGL"));
+  await until(() => expect(page.head()).toBe("The 3D head did not load. The voice still works."));
   expect(page.askForRepair).not.toHaveBeenCalled();
 });
