@@ -40,7 +40,7 @@ description ([where evidence lives](experiments.md#where-evidence-lives)).
   without it is unstressed. `i: k #` is a root that ends in unstressed /i:k/.
   `ˈi: k #` is the stressed ending of *antique*. Primary and secondary share one
   mark. The dictionary has 0.37 secondary-stressed syllables per root and the
-  sample at the default seeds has 0.22, so a separate mark would put that gap
+  sample at the default seeds has 0.30, so a separate mark would put that gap
   into the ratio of every sequence with a stressed vowel.
 - **Counts.** Each side counts the roots that hold a sequence, once per root.
 
@@ -48,13 +48,13 @@ description ([where evidence lives](experiments.md#where-evidence-lives)).
 
 The dictionary's roots are weighted so that each syllable count has the same
 share as in the sample. A root of `n` syllables carries the sample's share of
-`n`-syllable roots over the dictionary's share. English makes shorter roots than
-the dictionary on purpose, so that finished words come out at the right length:
-about 75% of its roots have one or two syllables, against 53% of the
-dictionary's. Without the match, sequences typical of short roots rank high for
-that reason alone. The report prints the counts and weights. A syllable count
-that only one side has gets weight 0. The match covers syllable count only, not
-stress or coda length, so a ratio can still reflect either.
+`n`-syllable roots over the dictionary's share. The dictionary side counts each
+root once, but a short root is part of more words, so the generator draws short
+roots more often: about 63% of its roots have one or two syllables, against 53%
+of the dictionary's. Without the match, sequences typical of short roots rank
+high for that reason alone. The report prints the counts and weights. A syllable
+count that only one side has gets weight 0. The match covers syllable count
+only, not stress or coda length, so a ratio can still reflect either.
 
 ## Ranking
 

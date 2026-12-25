@@ -97,8 +97,10 @@ describe("affix hostCondition (#462)", () => {
     expect(redraw).toMatchObject({ boundary: "root-suffix", outcome: "redrawn", compatibleCount: 11 });
     expect(LATINATE.has(redraw.planned)).toBe(true);
     expect(LATINATE.has(redraw.selected)).toBe(false);
-    expect(redraw.selected).toBe(morphologyTrace.suffix);
-    expect(morphologyTrace.realization!.suffix!.planned.written).toBe(redraw.selected);
+    // Fitting the suffix to the root comes after the redraw, and can change it again.
+    expect(morphologyTrace.suffixChoice).toMatchObject({ planned: redraw.selected, selected: morphologyTrace.suffix });
+    expect(LATINATE.has(morphologyTrace.suffix!)).toBe(false);
+    expect(morphologyTrace.realization!.suffix!.planned.written).toBe(morphologyTrace.suffix);
     expect(isOpenNonRhotic(hostFinal.coda.length, hostFinal.nucleus)).toBe(true);
     expectSameWordsAndDraws(
       () => generateWord(options),

@@ -41,5 +41,5 @@
       "maxFinishedMeanSyllableGap": 0.0092
     }
   },
-  "_comment": "Each engine has its own calibration against the audited bare-root and whole-word CMU references. Finished sounds are measured against ordinary words, except in legacyWeighted, which used full CMU. The fitted limits use 30 disjoint caller streams of 200,000 words per stage and the outward three-SD margin described in TUNING.md. Both engines require complete inventory coverage."
+  "_comment": "Each engine has its own calibration against the audited bare-root and whole-word CMU references. Finished sounds and syllable counts are measured against ordinary words, except in legacyWeighted, which used full CMU. The fitted limits use 30 disjoint caller streams of 200,000 words per stage and the outward three-SD margin described in TUNING.md. Both engines require complete inventory coverage."
 }

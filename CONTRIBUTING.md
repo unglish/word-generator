@@ -54,8 +54,8 @@ committed to `main`: keep full evidence packets in an `archive/pr-<number>` tag
 ([`docs/experiments.md`](./docs/experiments.md#where-evidence-lives)).
 
 Lexicon changes are checked in two stages. Bare roots use the audited root
-phoneme counts. Finished words use the phoneme counts of
-[ordinary words](./data/cmu/ordinary/README.md) and full CMU syllable counts.
+phoneme counts. Finished words use the phoneme and syllable counts of
+[ordinary words](./data/cmu/ordinary/README.md).
 Run `npm run calibrate:phonemes -- --stage roots` or pass `--stage finished`
 when a change justifies recalibrating a stage. See
 [the stage reference](./docs/cmu-root-reference.md#lexicon-stage-references-phase-2)
