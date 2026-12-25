@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { loadCommonWordsFromDemoWorker } from "../../scripts/lib/common-word-coverage-core.mjs";
 import { englishConfig, generateWord } from "../index.js";
 import { readSounds } from "../test-support/suffix-joiner.js";
 import type { Word, WordGenerationOptions } from "../types.js";
@@ -43,6 +45,26 @@ describe("word search", () => {
     }
     expect(lost).toEqual([]);
     expect([...seen]).toEqual(expect.arrayContaining(expected));
+  });
+
+  it("could find every word of the common words race", () => {
+    // How the generator says each word, without stress. It can only make "of" from the sounds of "wuff".
+    const sounds = new Map(`
+      the ðə | be bi: | to tu | of wʌf | and ænd | a ə | in ɪn | that ðæt | have hæv | i aɪ
+      it ɪt | for fɔr | not nɑt | on ɑn | with wɪð | he hi: | as æz | you ju | do du | at æt
+      this ðɪs | but bʌt | his hɪz | by baɪ | from frʌm | they ðeɪ | we wi: | say seɪ | her hɜr | she ʃi:
+      or ɔr | an æn | will wɪl | my maɪ | one wʌn | all ɔl | would wʊd | there ðɛr | their ðɛr | what wʌt
+      so səʊ | up ʌp | out aʊt | if ɪf | about ə.baʊt | who hu | get gɛt | which wɪtʃ | go gəʊ | me mi:
+      when wɛn | make meɪk | can kæn | like laɪk | time taɪm | no nəʊ | just dʒʌst | him hɪm | know nəʊ | take teɪk
+      people pi:.pəl | into ɪn.tu | year jɪr | your jʊr | good gʊd | some sʌm | could kʊd | them ðɛm | see si: | other ʌ.ðɚ
+      than ðæn | then ðɛn | now naʊ | look lʊk | only əʊn.li: | come kʌm | its ɪts | over əʊ.vɚ | think θɪŋk | also ɔl.səʊ
+      back bæk | after æf.tɚ | use juz | two tu | how haʊ | our aʊr | work wɚk | first fɚst | well wɛl | way weɪ
+      even i:.vən | new nu | want wɑnt | because bɪ.kɔz | any ɛ.ni: | these ði:z | give gɪv | day deɪ | most məʊst | us ʌs
+    `.trim().split(/ \| |\n\s*/).map((entry) => entry.split(" ") as [string, string]));
+    const race = loadCommonWordsFromDemoWorker(readFileSync(new URL("../../demo/commonWordsWorker.js", import.meta.url), "utf8"));
+    const lost = race.filter((word) => !writer.couldWrite!(readSounds(englishConfig, sounds.get(word)!), [word]));
+    expect(lost).toEqual([]);
+    expect(race).toHaveLength(100);
   });
 
   it("finds the same words at the same draws as spelling every word, while the list shrinks", () => {
@@ -92,6 +114,7 @@ describe("word search", () => {
     write("ˈtu", { affixed: true, prefixed: true });
     expect(spelled).toHaveLength(2);
   });
+
   it("allows for a suffix that its own spelling rules change", () => {
     const suffix = affixes.suffixes.find(({ written }) => written === "ness")!;
     const respelled = { ...suffix, boundaryTransforms: [{ name: "ness-to-nis", match: /$/, replace: "", affixWritten: "nis" }] };

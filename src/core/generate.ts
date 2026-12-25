@@ -389,9 +389,10 @@ function planWord(
   rt: GeneratorRuntime,
   wordStreams: WordStreams,
   syllableCount: number,
-  { morphology = true }: Pick<WordGenerationOptions, "morphology">,
+  options: Pick<WordGenerationOptions, "morphology">,
 ) {
-  const morphConfig = morphology && rt.morphology?.enabled ? rt.morphology : undefined;
+  const applyMorph = options.morphology ?? true;
+  const morphConfig = applyMorph && rt.morphology?.enabled ? rt.morphology : undefined;
   const constraintsRand = wordStreams.word("set_constraints");
   const rootLengths = sampleRootLengths(
     rt.rootLengthPolicy,
