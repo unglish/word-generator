@@ -78,8 +78,8 @@
         .pronunciation { font-family: monospace; color: var(--muted); }
 
         /* Haiku */
-        .haiku-written { font-size: 1.2em; }
-        .haiku-ipa { font-family: monospace; color: var(--muted); font-size: 0.85em; }
+        .haiku-written { font-size: 1.2em; white-space: pre-line; }
+        .haiku-ipa { white-space: pre-line; font-family: monospace; color: var(--muted); font-size: 0.85em; }
 
         /* Slogan */
         .slogan-text { font-size: 1.3em; font-weight: 600; text-transform: capitalize; }
@@ -332,8 +332,12 @@
     </style>
     <script src="cmuBaselines.js"></script>
     <script type="module">
-        import unglish, { generateWords } from '../dist/index.js';
+        import unglish, * as generator from '../dist/index.js';
+        // Copied from the build of @unglish/grammar. Import the package by name once it is published.
+        import { createLexicon, english, write } from './grammar/index.js';
         import { realWords } from './realwords.js';
+
+        const { generateWords } = generator;
 
         const BUILD_INFO = '__BUILD_INFO__'; // Replaced during build
 
@@ -368,11 +372,26 @@
                 speechSynthesis.speak(utt);
             }
 
+            // One list of words for the whole page, so the cards share a vocabulary.
+            // The first one also builds the generator's tables, which takes a second or two.
+            let lexicon;
+            const words = () => lexicon ??= createLexicon({
+                seed: Math.floor(Math.random() * 2 ** 32),
+                generator,
+                suffixes: useMorph() ? 'some' : 'few',
+            });
+            morphToggle.addEventListener('change', () => { lexicon = undefined; });
+
+            const ipa = token => token.entry ? words().get(token.entry).forms[token.form].ipa : token.text;
+            const render = (tokens, show) => tokens.map((t, i) => {
+                const before = i === 0 ? '' : t.before.includes('\n') ? '\n' : t.before;
+                return before + show(t);
+            }).join('');
+
             function genHaiku() {
-                const patterns = [[2,2,1],[3,2,2],[2,1,2]];
-                const lines = patterns.map(p => p.map(n => unglish.generateWord({ syllableCount: n, morphology: useMorph() })));
-                $('haiku-written').innerHTML = lines.map(l => l.map(w => w.written.clean).join(' ')).join('<br>');
-                $('haiku-ipa').innerHTML = lines.map(l => l.map(w => w.pronunciation).join(' ')).join('<br>');
+                const { text, tokens } = write(words(), english, { start: 'haiku' });
+                $('haiku-written').textContent = text;
+                $('haiku-ipa').textContent = render(tokens, ipa);
             }
 
             const firstWords = [
@@ -394,70 +413,20 @@
                 $('slogan-text').textContent = `${pick(firstWords)} ${w.written.clean} ${pick(lastWords)}`;
             }
 
-            // Sentence templates — slots: W=any word, N=noun-like(2-3syl), V=verb-like(1syl), A=adj-like(2syl)
-            const templates = [
-                'The W of W',
-                'W and W W the W',
-                'A W W the W',
-                'The W W, but the W W',
-                'W W the W of W',
-                'It W the W',
-                'W W, W W',
-                'The W W W',
-                'W the W and W',
-                'No W W without W',
-                'Every W W a W',
-                'W W; the W W',
-                'Some W W the W of W',
-                'W W the W, then W',
-                'A W of W and W',
-                'Was it W or W?',
-                'The W W W the W',
-            ];
-
-            function genFromTemplate() {
-                const tmpl = pick(templates);
-                const allWords = [];
-                const text = tmpl.replace(/W/g, () => {
-                    const w = unglish.generateWord({ morphology: useMorph() });
-                    allWords.push(w);
-                    return w.written.clean;
-                });
-                // Capitalize first letter
-                const capped = text.charAt(0).toUpperCase() + text.slice(1);
-                // Add terminal punctuation (already has ? if template includes it)
-                const final = capped.endsWith('?') ? capped : capped + '.';
-                return { text: final, words: allWords };
-            }
-
-            function makeSentence() {
-                return genFromTemplate();
-            }
-
             function genSentence() {
-                const s = makeSentence();
-                $('sentence-text').textContent = s.text;
+                $('sentence-text').textContent = write(words(), english).text;
             }
 
             function genParagraph() {
-                const allWords = [];
-                const paragraphs = [];
-                for (let p = 0; p < 2; p++) {
-                    const sentences = [];
-                    const count = randInt(3, 5);
-                    for (let i = 0; i < count; i++) {
-                        const s = makeSentence();
-                        sentences.push(s.text);
-                        allWords.push(...s.words);
-                    }
-                    paragraphs.push(sentences.join(' '));
-                }
-                $('paragraph-text').innerHTML = paragraphs.map(p => `<p>${p}</p>`).join('');
-
-                const mono = allWords.filter(w => w.syllables.length === 1).length;
-                const monoPct = ((mono / allWords.length) * 100).toFixed(1);
-                const avgLen = (allWords.reduce((s, w) => s + w.written.clean.length, 0) / allWords.length).toFixed(1);
-                $('paragraph-stats').textContent = `${allWords.length} words \u00b7 ${monoPct}% monosyllabic \u00b7 avg ${avgLen} letters`;
+                const texts = [0, 1].map(() => write(words(), english, { start: 'paragraph' }));
+                $('paragraph-text').replaceChildren(...texts.map(({ text }) => {
+                    const p = document.createElement('p');
+                    p.textContent = text;
+                    return p;
+                }));
+                const invented = texts.flatMap(t => t.tokens).filter(t => t.kind === 'invented');
+                const different = new Set(invented.map(t => t.entry)).size;
+                $('paragraph-stats').textContent = `${invented.length} invented words \u00b7 ${different} different ones`;
             }
 
             // --- Tab switching ---
@@ -1410,10 +1379,13 @@
 
             requestAnimationFrame(() => {
                 genSingleWord();
-                genHaiku();
                 genSlogan();
-                genSentence();
-                genParagraph();
+                // Let the page paint before the word list is coined.
+                setTimeout(() => {
+                    genHaiku();
+                    genSentence();
+                    genParagraph();
+                });
             });
         }
     </script>
