@@ -344,7 +344,6 @@
             }
 
             // One list of words for the whole page, so the cards share a vocabulary.
-            // The first one also builds the generator's tables, which takes a second or two.
             let lexicon;
             const words = () => lexicon ??= createLexicon({
                 seed: Math.floor(Math.random() * 2 ** 32),

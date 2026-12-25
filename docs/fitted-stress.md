@@ -246,7 +246,7 @@ smoothed marginal floor. When stress-keyed rows are absent for a `(position,
 level)` bucket (after checking `position:P` for `S`), `createNucleusSampler` falls
 back per bucket to the position-only onset table multiplied by `P(vowel | level,
 position, closure) / P(vowel | position, closure)`. The multipliers are cached
-once per generator.
+once per engine.
 
 For one-syllable roots (`pos === "mono"`), `joint-rime-onset`
 conditions on primary stress (`"P"`) and planned closure, drawing
