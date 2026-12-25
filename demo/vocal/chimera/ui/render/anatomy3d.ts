@@ -25,7 +25,7 @@ import { catmullRom, rotateAbout, type Vec } from "./geom.ts";
 import { chaikin, type Pt } from "./vector.ts";
 import { Beams, Poly } from "./beams3d.ts";
 import { bodyPoint, buildProfile, Gaze, jawAngle, wallX } from "./profile.ts";
-import { faceHandles, type FaceView, type ViewFlags } from "./anatomy.ts";
+import type { ViewFlags } from "./anatomy.ts";
 import { Expression } from "./expression.ts";
 
 type Table = readonly (readonly [number, number])[];
@@ -635,8 +635,6 @@ export class Anatomy3D {
   readonly camera = new THREE.PerspectiveCamera(24, 1, 5, 2000);
   private readonly beams = new Beams();
   private rest: Rest | null = null;
-  private w = 1;
-  private h = 1;
   /** a narrow screen: readouts above and below the head (as the 2D view) */
   compact = false;
   /** no readouts beside the head: keep it in the middle of a wide screen too */
@@ -676,19 +674,7 @@ export class Anatomy3D {
     this.beams.dispose();
   }
 
-  /** forget the motion so far (a replay jumped): the face's springs and held-note time, the
-   *  outline echoes, the airflow's particle trails and the vocal folds' strobe phase */
-  resetMotion(): void {
-    this.face = new Expression();
-    this.echoes = [];
-    this.lastEcho = -1;
-    this.strobe = 0;
-    for (const p of this.particles) p.px = NaN;
-  }
-
   resize(w: number, h: number): void {
-    this.w = w;
-    this.h = h;
     this.compact = w < 560;
     this.camera.aspect = w / h;
     // on a wide screen the head sits left of centre, leaving the right for the readouts
@@ -718,41 +704,6 @@ export class Anatomy3D {
   private restFor(model: VoiceModel): Rest {
     if (!this.rest || this.rest.model !== model) this.rest = buildRest(model);
     return this.rest;
-  }
-
-  /** body point → CSS px on the canvas */
-  project(x: number, y: number, z: number): [number, number] {
-    const v = this.v3.set(x, y, z).applyMatrix4(this.beams.group.matrixWorld).project(this.camera);
-    return [((v.x + 1) / 2) * this.w, ((1 - v.y) / 2) * this.h];
-  }
-
-  /** CSS px per cm at a body point, across the screen */
-  pxPerCmAt(x: number, y: number, z: number): number {
-    const e = this.camera.matrixWorld.elements;
-    const [x0, y0] = this.project(x, y, z);
-    const [x1, y1] = this.project(x + e[0], y + e[1], z + e[2]);
-    return Math.hypot(x1 - x0, y1 - y0);
-  }
-
-  /** the top of the head on screen (CSS px) and the head's scale there (px per body cm) */
-  crown(model: VoiceModel): { x: number; y: number; cmPx: number } {
-    const rest = this.restFor(model);
-    const k = model.tract.scale;
-    const s = rest.head.at(rest.head.y1 - 1.2 * k);
-    const cx = s ? (s.F + s.Bk) / 2 : rest.center.x;
-    const [x, y] = this.project(cx, rest.head.y1, 0);
-    return { x, y, cmPx: this.pxPerCmAt(cx, rest.head.y1, 0) };
-  }
-
-  /** what the words at the mouth (and other overlays) need of this view */
-  faceView(model: VoiceModel, f: HumanFrame, a: HumanArtic): FaceView {
-    const lips = faceHandles(model, f, a).find((h) => h.id === "lips")!.pos;
-    return {
-      handles: faceHandles,
-      X: (p) => this.project(p.x, p.y, 0)[0],
-      Y: (p) => this.project(p.x, p.y, 0)[1],
-      pxPerCm: this.pxPerCmAt(lips.x, lips.y, 0),
-    };
   }
 
   // ------------------------------------------------------------------ one frame

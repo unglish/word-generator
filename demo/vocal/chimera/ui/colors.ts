@@ -16,13 +16,6 @@ export const V = {
   amber: "#4a4a4a",
 };
 
-export const SLOTS = [V.green, V.red, V.pink, V.white] as const;
-
-export const TEXT = {
-  primary: "#191919",
-  secondary: "#626262",
-} as const;
-
 /** WebGL clear / fog (CSS hex without # for THREE parsing via setStyle, or 0xRRGGBB). */
 export let clearHex = 0xf3f3f3;
 export let clearCss = "#f3f3f3";
@@ -39,8 +32,6 @@ const LIGHT = {
   amber: "#3a3a3a",
   clear: 0xf3f3f3,
   clearCss: "#f3f3f3",
-  textPrimary: "#191919",
-  textSecondary: "#626262",
   heat: [
     [0, "#e8e8e8"],
     [0.35, "#b0b0b0"],
@@ -64,8 +55,6 @@ const DARK = {
   amber: "#bcbcbc",
   clear: 0x1a1a1a,
   clearCss: "#1a1a1a",
-  textPrimary: "#eeeeee",
-  textSecondary: "#b3b3b3",
   heat: [
     [0, "#2a2a2a"],
     [0.35, "#5a5a5a"],
@@ -104,27 +93,6 @@ export function heat(level: number): string {
   return HEAT[HEAT.length - 1][1];
 }
 
-export const C = {
-  black: "#000000",
-  console: "#000000",
-  inset: "#000000",
-  line: V.frame,
-  text: V.blue,
-  textDim: V.blueMid,
-  caliper: V.amber,
-  caliperDim: "rgba(100, 100, 100, 0.45)",
-  fat: "#bdbdbd",
-  skin: "#a8a8a8",
-  muscle: "#5d5d5d",
-  tongue: "#6b6b6b",
-  brain: "#7c7c7c",
-  marrow: "#b2b2b2",
-  cortex: "#1c1c1c",
-  cartilage: "#3e3e3e",
-  mucosa: "#8f8f8f",
-  tooth: "#101010",
-};
-
 /** Map acoustic pressure RMS (dyn/cm²) to 0..1 on a log scale. */
 export const pressureLevel = (rms: number): number => {
   if (!(rms > 0)) return 0;
@@ -145,15 +113,9 @@ function applyPalette(p: typeof LIGHT): void {
   V.amber = p.amber;
   clearHex = p.clear;
   clearCss = p.clearCss;
-  (TEXT as { primary: string }).primary = p.textPrimary;
-  (TEXT as { secondary: string }).secondary = p.textSecondary;
   HEAT = p.heat;
   particleColor = p.particle;
   sparkColor = p.spark;
-  C.line = V.frame;
-  C.text = V.blue;
-  C.textDim = V.blueMid;
-  C.caliper = V.amber;
 }
 
 /** Match `prefers-color-scheme` (Unglish demo light/dark). */

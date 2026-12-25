@@ -36,15 +36,11 @@ function markError(msg: string): void {
 }
 
 async function loopSpeak(
-  speakText: (
-    text: string,
-    o: { ipa: boolean; body: BodyMix; rate: number; f0: number },
-  ) => Promise<{ plan: { end: number } } | null>,
+  speakText: typeof import("./chimera/ui/speech.ts").speakText,
 ): Promise<void> {
   for (;;) {
     document.documentElement.dataset.ogSpeaking = "1";
-    const plan = await speakText(NONSENSE_IPA, {
-      ipa: true,
+    const plan = speakText(NONSENSE_IPA, {
       body: BODY,
       rate: RATE,
       f0: F0,
