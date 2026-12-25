@@ -1,6 +1,6 @@
-# Ordinary English spelling reference
+# Ordinary English spelling and sound reference
 
-Use this corpus for written n-grams, including distribution targets, smoothed spelling scores and KenLM character models. Each of the 45,904 lowercase surface spellings has equal weight. The list is the intersection of the pinned CMUdict population with the ordinary English and American SCOWL lists through size 60. Inflected forms and established loanwords qualify on the same terms as other spellings. [Selection policy and source pins](../../../docs/cmu-root-reference.md#population-and-exclusions)
+Use this corpus for written n-grams, including distribution targets, smoothed spelling scores and KenLM character models, and for the sounds of finished words. Each of the 45,904 lowercase surface spellings has equal weight. The list is the intersection of the pinned CMUdict population with the ordinary English and American SCOWL lists through size 60. Inflected forms and established loanwords qualify on the same terms as other spellings. [Selection policy and source pins](../../../docs/cmu-root-reference.md#population-and-exclusions)
 
 Rebuild from the two pinned source files with Python 3:
 
@@ -8,7 +8,7 @@ Rebuild from the two pinned source files with Python 3:
 python3 -B evaluation/corpus/build-ordinary-spellings.py --source "$CMU_SOURCE" --scowl "$SCOWL_TAR"
 ```
 
-The spelling list has SHA-256 `9b61f2af444a2177d3cac89464d81e39970ef65a0fab54b3a18465a5dc6c5f3b`. The three JSON tables count every overlapping within-word occurrence without boundary markers. The review scorer uses the same spellings and adds its own start and end markers.
+The spelling list has SHA-256 `9b61f2af444a2177d3cac89464d81e39970ef65a0fab54b3a18465a5dc6c5f3b`. `letters.json`, `bigrams.json` and `trigrams.json` count every overlapping within-word occurrence without boundary markers. `phonemes.json` counts every sound in the first CMUdict pronunciation of the same words, ignoring stress and naming sounds by `arpabetToIpa` in [`phoneme-normalization.json`](../phoneme-normalization.json). The review scorer uses the same spellings and adds its own start and end markers.
 
 For KenLM, train the five-gram model on one word per line with spaces between letters. This lets the estimator learn contexts of one through five letters and handle word boundaries. From the repository root, with KenLM's executables on PATH:
 

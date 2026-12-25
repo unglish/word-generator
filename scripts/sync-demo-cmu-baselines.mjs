@@ -4,13 +4,14 @@
  * Keep demo CMU baselines in sync with committed `data/cmu` baselines.
  *
  * Source:
+ *   - data/cmu/ordinary/letters.json
  *   - data/cmu/ordinary/bigrams.json
  *   - data/cmu/ordinary/trigrams.json
- *   - data/cmu/cmu-lexicon-phonemes.json
+ *   - data/cmu/ordinary/phonemes.json
  *   - data/cmu/phoneme-normalization.json
  *
  * Target:
- *   - demo/cmuBaselines.js (cmuBigrams + cmuTrigrams + cmuPhonemes + phonemeNormalization)
+ *   - demo/cmuBaselines.js (cmuLetters + cmuBigrams + cmuTrigrams + cmuPhonemes + phonemeNormalization)
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -56,7 +57,7 @@ function main() {
 
   const bigramsRaw = JSON.parse(readFileSync(join(process.cwd(), "data", "cmu", "ordinary/bigrams.json"), "utf8"));
   const trigramsRaw = JSON.parse(readFileSync(join(process.cwd(), "data", "cmu", "ordinary/trigrams.json"), "utf8"));
-  const phonemesRaw = JSON.parse(readFileSync(join(process.cwd(), "data", "cmu", "cmu-lexicon-phonemes.json"), "utf8"));
+  const phonemesRaw = JSON.parse(readFileSync(join(process.cwd(), "data", "cmu", "ordinary/phonemes.json"), "utf8"));
   const phonemeNormalization = JSON.parse(readFileSync(join(process.cwd(), "data", "cmu", "phoneme-normalization.json"), "utf8"));
   const baselinesPath = join(process.cwd(), "demo", "cmuBaselines.js");
 

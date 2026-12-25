@@ -6,7 +6,7 @@
  * at the worst observed value widened by k sample standard deviations. Inventory
  * coverage remains fixed at zero; violating runs cannot produce proposals.
  *
- *   npm run calibrate:phonemes -- [--stage roots|fullCmu] [--seeds 42,7,...] [--root-engine joint-rime-onset] [--count 30] [--k 3] [--jobs 8] [--output file.json]
+ *   npm run calibrate:phonemes -- [--stage roots|finished] [--seeds 42,7,...] [--root-engine joint-rime-onset] [--count 30] [--k 3] [--jobs 8] [--output file.json]
  *
  * Default seeds are 42 plus seeds whose Mulberry32 streams start evenly spaced
  * around the 2^32 cycle, so no two runs share a stretch of the caller's stream
@@ -30,7 +30,7 @@ import { proposeLimits, type SeedResult } from "./lib/phoneme-calibration.js";
 
 const REPO_ROOT = join(fileURLToPath(import.meta.url), "..", "..");
 const THRESHOLDS_PATH = join(REPO_ROOT, "src", "config", "phoneme-thresholds.json");
-type Stage = "roots" | "fullCmu";
+type Stage = "roots" | "finished";
 
 const CYCLE = 2n ** 32n;
 const MULBERRY_INCREMENT = 0x6d2b79f5n;
@@ -63,18 +63,20 @@ async function measureSeed(seed: number, thresholds: Thresholds, stage: Stage, g
   const normalization = loadJson<PhonemeNormalization>(join(REPO_ROOT, "data", "cmu", "phoneme-normalization.json"));
   const reference = loadJson<{
     roots: { phonemes: Record<string, number>; finalCodaLengths: Record<string, number> };
-    fullCmu: { phonemes: Record<string, number>; syllables: Record<string, number> };
+    fullCmu: { syllables: Record<string, number> };
   }>(
     referencePath,
   );
-  const baselineCounts = reference[stage].phonemes;
+  const baselineCounts = stage === "roots"
+    ? reference.roots.phonemes
+    : loadJson<Record<string, number>>(join(REPO_ROOT, "data", "cmu", "ordinary", "phonemes.json"));
   const stream = createSeededRng(seed);
   let draws = 0;
   const rand = () => {
     draws++;
     return stream();
   };
-  const options = checkoutOptions(api, { rand, morphology: stage === "fullCmu" });
+  const options = checkoutOptions(api, { rand, morphology: stage === "finished" });
   // Same words as the gate's `generateWords(n, { seed })`, which loops over one shared stream;
   // streaming avoids holding every word in memory.
   const syllables: Record<string, number> = {};
@@ -250,7 +252,7 @@ async function main() {
   if (rootEngine !== undefined && !rootEngine.trim()) throw new Error("--root-engine must name an engine.");
   const generatorRoot = resolve(values["generator-root"] ?? REPO_ROOT);
   const referencePath = resolve(values.reference ?? join(REPO_ROOT, "evaluation", "corpus", "stage-references.json"));
-  if (stage !== "roots" && stage !== "fullCmu") throw new Error("--stage must be roots or fullCmu.");
+  if (stage !== "roots" && stage !== "finished") throw new Error("--stage must be roots or finished.");
   type StageLimits = Record<Stage, Record<string, number>>;
   const limits = loadJson<{ sampleSize: number; seed: number; minCommonBaselinePct: number } &
     StageLimits>(THRESHOLDS_PATH);
