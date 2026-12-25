@@ -161,6 +161,9 @@
   behind them are equal. Making several that differ only in `morphology` takes
   far less time and memory. At most four different sets of settings are shared
   at a time. English output is unchanged.
+- The dictionary tables in `englishConfig` and `britishEnglishConfig` are
+  frozen, so generators no longer copy them. To change a table, spread it into
+  a new object.
 
 ### Removed
 

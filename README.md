@@ -108,7 +108,8 @@ records the writer in `trace.writer`.
 See the [writer seam](docs/writer-seam.md).
 
 A config spread from `englishConfig` has the English counts in `fittedRoots`
-and `fittedSpellings`. Any other config must set its own.
+and `fittedSpellings`. Any other config must set its own. The package's own
+counts are frozen: to change some, spread them into a new object.
 
 If you request `independent`, `vowel-neighbor` or `joint-rime`, the error links
 to the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff)

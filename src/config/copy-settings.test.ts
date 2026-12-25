@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { copySettings, sameSettings } from "./copy-settings.js";
+import { copySettings, freezeSettings, sameSettings } from "./copy-settings.js";
 
 describe("copySettings", () => {
   it("copies nested objects, arrays and maps", () => {
@@ -21,6 +21,14 @@ describe("copySettings", () => {
   it("shares patterns", () => {
     const match = /a$/g;
     expect(copySettings({ match }).match).toBe(match);
+  });
+
+  it("shares frozen tables, which nothing can edit", () => {
+    const table = { rows: [{ weight: 1 }] };
+    freezeSettings(table);
+    expect(copySettings({ table }).table).toBe(table);
+    expect(() => { table.rows[0].weight = 2; }).toThrow(TypeError);
+    expect(() => table.rows.pop()).toThrow(TypeError);
   });
 
   it("reads inherited settings and getters", () => {
