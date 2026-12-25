@@ -2,7 +2,7 @@ import { isRealWord, isRude } from '../../demo/grammar/index.js';
 import { toForm } from '../../demo/grammar/source.js';
 
 // The word list of the sentences lets these through.
-const RUDE_STEMS = /bitch|[bm]oob|clit|foo?k|fu[cgx]|murd|orga[sz]m|porn|prick|prost|scrot|sex|snog|spa?e?rm|suicid|turd|vag|whor/i;
+const RUDE_STEMS = /bitch|[bm]oob|clit|foo?k|fu[cgx]|murd|orga[sz]m|pimp|porn|prick|prost|scrot|sex|snog|spa?e?rm|suicid|turd|vag|whor/i;
 
 export const looksRude = text => RUDE_STEMS.test(text);
 
