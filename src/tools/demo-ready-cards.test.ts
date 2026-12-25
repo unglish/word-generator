@@ -11,7 +11,7 @@ const CARDS = ["single-written", "single-ipa", "haiku-written", "haiku-ipa", "sl
 const ready = makeReadyCards(generator, { singles: 2, slogans: 2, sets: 2 });
 
 /** The scripts of the home page, running on a stand-in document. */
-function openPage({ readyCards = undefined as object | undefined, affixes = true, loadSentences = () => Promise.resolve(sentences) } = {}) {
+function openPage({ readyCards = undefined as object | undefined, affixes = true, visit = "navigate", loadSentences = () => Promise.resolve(sentences) } = {}) {
   const source = readyCards ? injectReadyCards(html, readyCards) : html;
   const between = (start: string) => source.split(start)[1].split("</script>")[0];
 
@@ -39,6 +39,7 @@ function openPage({ readyCards = undefined as object | undefined, affixes = true
     realWords: [],
     document: { getElementById: element, createElement: () => makeElement(), querySelectorAll: () => [] },
     window: {},
+    performance: { getEntriesByType: () => [{ type: visit }] },
     requestAnimationFrame: (run: () => void) => frames.push(run),
     setTimeout: (run: (...args: unknown[]) => void, _: number, ...args: unknown[]) => timers.push(() => run(...args)),
   };
@@ -56,6 +57,7 @@ function openPage({ readyCards = undefined as object | undefined, affixes = true
     },
     texts: () => Object.fromEntries(CARDS.map(id => [id, element(id).textContent])),
     switchAffixes: (on: boolean) => { element("morph-toggle").checked = on; },
+    listSeeds: () => makers.wordListOptions.mock.results.map(({ value }) => (value as { seed: number }).seed),
     made: () => Object.fromEntries(Object.entries(makers).map(([name, make]) => [name, make.mock.calls.length])),
   };
 }
@@ -70,28 +72,41 @@ const makesAll = (page: Page) => vi.waitFor(() => expect(page.made()).toEqual({
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe("ready-made cards", () => {
-  it.each([0, 1])("say what the page's own code makes from the same random numbers (seed %i)", async seed => {
-    const { singles, slogans, sets } = ready;
-    const shown = openPage({ readyCards: { singles: [singles[seed]], slogans: [slogans[seed]], sets: [sets[seed]] } }).texts();
+  it.each([0, 1])("say what the page's own code makes from the same random numbers (%i)", async i => {
+    const { singles: [single], slogans: [slogan], sets: { [i]: set } } = ready;
+    const shown = openPage({ readyCards: { singles: [single], slogans: [slogan], sets: [set] } }).texts();
     expect(Object.values(shown)).not.toContain("");
 
     const live = openPage();
     expect(new Set(Object.values(live.texts()))).toEqual(new Set([""]));
     live.start();
-    seedRandom(seed);
     live.paint();
-    seedRandom(seed);
-    live.press("refresh-slogan");
-    seedRandom(seed);
+    // The page picks the seed of its word list first, and here it picks the ready-made one.
+    seedRandom(set.seed).mockReturnValueOnce(set.seed / 2 ** 32);
     live.loadCards();
     await vi.waitFor(() => expect(live.texts()["paragraph-stats"]).not.toBe(""), { timeout: 30_000 });
+    // The build skips some seeds.
+    const pressUntil = (button: string, card: string) => {
+      for (let seed = 0; seed < 20 && live.texts()[card] !== shown[card]; seed++) {
+        seedRandom(seed);
+        live.press(button);
+      }
+    };
+    pressUntil("refresh-single", "single-written");
+    pressUntil("refresh-slogan", "slogan-text");
     expect(live.texts()).toEqual(shown);
   });
 
-  it("leave out words that look rude", () => {
-    const words = ["wug", "agroshities", "Poof", "blick", "sod", "tulver"];
-    const generateWord = () => ({ written: { clean: words[drawn++ % words.length] }, pronunciation: "" });
+  it("leave out real words, and words that look or sound rude", () => {
+    const sound = (...sounds: string[]) => sounds.map(sound => ({ sound }));
+    const bich = [{ onset: sound("b"), nucleus: sound("ɪ"), coda: sound("tʃ") }];
+    // "yellow" is a real word, "Prickies" looks rude, and "bich" only sounds rude.
+    const words = ["wug", "yellow", "Prickies", "blick", "bich", "tulver"];
     let drawn = 0;
+    const generateWord = () => {
+      const clean = words[drawn++ % words.length];
+      return { written: { clean }, pronunciation: "", syllables: clean === "bich" ? bich : [] };
+    };
     const { singles, slogans } = makeReadyCards({ ...generator, generateWord }, { singles: 3, slogans: 3, sets: 0 });
     expect(singles.map(({ written }) => written)).toEqual(["wug", "blick", "tulver"]);
     expect(slogans.map(slogan => words.filter(word => slogan.includes(word)))).toEqual([["wug"], ["blick"], ["tulver"]]);
@@ -117,6 +132,19 @@ describe("ready-made cards", () => {
     expect(page.made()).toMatchObject({ haikuCard: 2, sentenceCard: 1 });
   });
 
+  it("share their word list with the first new sentences, but not with those after the affix switch", async () => {
+    const page = openPage({ readyCards: { ...ready, sets: [{ ...ready.sets[1], seed: 12345 }] } });
+    run(page);
+    await vi.waitFor(() => expect(page.listSeeds()).toEqual([12345]));
+    page.press("morph-toggle");
+    await vi.waitFor(() => expect(page.listSeeds()).toHaveLength(2));
+    expect(page.listSeeds()[1]).not.toBe(12345);
+  });
+
+  it("are not shown to a visitor who comes back, because Chrome may still turn the switch off", () => {
+    expect(new Set(Object.values(openPage({ readyCards: ready, visit: "back_forward" }).texts()))).toEqual(new Set([""]));
+  });
+
   it("are not shown when the browser remembers that affixes are off", async () => {
     const page = openPage({ readyCards: ready, affixes: false });
     expect(new Set(Object.values(page.texts()))).toEqual(new Set([""]));
@@ -129,6 +157,15 @@ describe("ready-made cards", () => {
     page.switchAffixes(false);
     run(page);
     await makesAll(page);
+  });
+
+  it("do not stay without a message when affixes are off and the code for the sentences does not load", async () => {
+    const page = openPage({ readyCards: ready, loadSentences: () => Promise.reject(new Error("offline")) });
+    page.switchAffixes(false);
+    run(page);
+    await vi.waitFor(() => {
+      for (const id of ["haiku-written", "sentence-text", "paragraph-text"]) expect(page.texts()[id]).toMatch(/^This did not load/);
+    });
   });
 
   it("stay when the code for the sentences does not load, and a press says so", async () => {

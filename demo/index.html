@@ -352,12 +352,18 @@
                     for (const [name, content] of Object.entries(notLoaded)) {
                         const explain = () => showCard[name](content);
                         onPress(`refresh-${name}`, explain);
-                        if (!cardsReady) explain();
+                        if (!keepCards) explain();
                     }
                     return;
                 }
                 // One list of words for the whole page, so the cards share a vocabulary.
-                const wordList = sentences.createWordList(() => wordListOptions(generator, useMorph()));
+                // The first one is the list that the ready-made cards on the page come from.
+                let seed = keepCards ? readySeed : undefined;
+                const wordList = sentences.createWordList(() => {
+                    const options = wordListOptions(generator, useMorph(), seed);
+                    seed = undefined;
+                    return options;
+                });
                 morphToggle.addEventListener('change', wordList.renew);
                 wordList.renew();
                 for (const [name, makeCard] of [['haiku', haikuCard], ['sentence', sentenceCard], ['paragraph', paragraphCard]]) {
@@ -1382,13 +1388,18 @@
             };
 
             // The ready-made words use affixes. A browser may remember that the visitor switched those off.
+            // When a visitor comes back, Chrome restores the switch only after it has parsed the page.
+            const comingBack = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
             const readyCards = document.getElementById('ready-cards').textContent;
-            const cardsReady = readyCards !== '' && document.getElementById('morph-toggle').checked;
+            const cardsReady = readyCards !== '' && !comingBack && document.getElementById('morph-toggle').checked;
+            let readySeed;
             if (cardsReady) {
                 const anyOf = list => list[Math.floor(Math.random() * list.length)];
                 const { singles, slogans, sets } = JSON.parse(readyCards);
-                const first = { single: anyOf(singles), slogan: anyOf(slogans), ...anyOf(sets) };
+                const { seed, ...texts } = anyOf(sets);
+                const first = { single: anyOf(singles), slogan: anyOf(slogans), ...texts };
                 for (const name in first) showCard[name](first[name]);
+                readySeed = seed;
             }
 
             document.getElementById('speak-single').addEventListener('click', () => {
