@@ -4,6 +4,8 @@
  * for everything that is not real time (planning, G2P, geometry, catalogues).
  * `initChimera()` must resolve before anything calls into the engine (main.tsx awaits it).
  */
+import wasmUrl from "./chimera.wasm?url";
+
 type Fn = (...a: number[]) => number;
 export interface ChimeraExports {
   memory: WebAssembly.Memory;
@@ -26,7 +28,7 @@ export function initChimera(source?: BufferSource | string): Promise<void> {
     let mod: WebAssembly.Module;
     if (source && typeof source !== "string") mod = await WebAssembly.compile(source);
     else {
-      const url = source ?? (await import("./chimera.wasm?url")).default;
+      const url = source ?? wasmUrl;
       const res = await fetch(url);
       if (!res.ok) throw new Error(`engine: ${url}: HTTP ${res.status}`);
       mod = await WebAssembly.compile(await res.arrayBuffer());

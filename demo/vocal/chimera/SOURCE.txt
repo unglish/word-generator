@@ -15,6 +15,8 @@ Local patches (do not drop when re-vendoring):
   ~300ms pauses and made multi-syllable words sound stop-start.
 - ui/speech.ts: IPA only and synchronous. No English text path (its dictionary is not
   shipped here), word timing or plan tracking, so ui/words.ts is not vendored.
+- wasm/chimera.ts: the wasm address is a static import, which saves one request before the
+  engine download starts.
 - audio/AudioEngine.ts, sound on iPhone and Pages (main.ts calls these): prime(),
   unlockOutput(), the keep-alive oscillator, the unlockIosPlaybackSession import from
   ../../iosAudio.ts, startPromise (concurrent start() calls share one graph build),
