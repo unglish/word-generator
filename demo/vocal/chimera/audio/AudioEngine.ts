@@ -18,6 +18,41 @@ function audioContextCtor(): AudioContextCtor {
 
 type Listener = (t: TelemetryMessage) => void;
 
+/**
+ * A higher sample rate costs more and adds nothing one could hear, so the voice never runs above 48 kHz
+ * (the browser resamples for a faster sound device). A device that cannot keep up at 48 gets 36 kHz: a
+ * third less work and nearly the same sound. Below 35.5 kHz the child's voice can become unstable and roar.
+ */
+const FULL_RATE = 48000;
+const LIGHT_RATE = 36000;
+/** The test run, in seconds of silence. The first readings only warm the engine up. */
+const TEST_S = 0.5;
+const WARM_UP_S = 0.2;
+/** Share of the audio thread's time that silence may take at 48 kHz. From about 0.8, words break up. */
+const MAX_LOAD = 0.6;
+
+/** Open the sound at a rate the voice can run at here. A browser that refuses it uses its own. */
+function openContext(slow: boolean): AudioContext {
+  const open = (o?: AudioContextOptions) => new (audioContextCtor())({ latencyHint: "interactive", ...o });
+  try {
+    // Computing 50 ms ahead (Chromium does, others ignore it) keeps a short delay from being heard.
+    if (slow) return open({ latencyHint: 0.05, sampleRate: LIGHT_RATE });
+    const ctx = open();
+    const sampleRate = Math.min(FULL_RATE, Math.max(LIGHT_RATE, ctx.sampleRate));
+    if (sampleRate === ctx.sampleRate) return ctx;
+    void ctx.close();
+    return open({ sampleRate });
+  } catch {
+    return open();
+  }
+}
+
+/** The voice in this context. The worklet instantiates the engine from the module compiled at startup. */
+async function voiceNode(ctx: BaseAudioContext): Promise<AudioWorkletNode> {
+  await ctx.audioWorklet.addModule(workletUrl);
+  return new AudioWorkletNode(ctx, "chimera", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { module: chimeraModule() } });
+}
+
 export class AudioEngine {
   ctx: AudioContext | null = null;
   private node: AudioWorkletNode | null = null;
@@ -31,6 +66,10 @@ export class AudioEngine {
   private speakId = 0;
   /** In-flight graph build so concurrent start() calls share one worklet load. */
   private startPromise: Promise<void> | null = null;
+  /** This device cannot run the voice at the full rate, or the test run is not over yet. */
+  private slow = false;
+  /** The sound was opened at the light rate. */
+  private light = false;
 
   get running(): boolean {
     return !!this.ctx && this.ctx.state === "running";
@@ -39,6 +78,35 @@ export class AudioEngine {
   /** True once the AudioWorklet graph is connected (prime alone is not enough). */
   get graphReady(): boolean {
     return !!this.node;
+  }
+
+  /**
+   * Find out whether this device can run the voice at the full rate, with a short silent run on a
+   * thread of its own that needs no tap. Call it before a tap can reach prime(), which opens the sound
+   * at once and cannot wait for the answer. Until the answer is known, a tap gets the light rate: it
+   * sounds nearly the same, while too high a rate would break the voice for the whole visit. If no
+   * word has asked for the voice by then, the next tap on a fast device opens the sound again.
+   */
+  async testSpeed(): Promise<void> {
+    this.slow = true;
+    let lowest = Infinity;
+    try {
+      // A browser gives a tab in the background so little time that every device looks slow.
+      if (document.hidden) await new Promise((shown) => document.addEventListener("visibilitychange", shown, { once: true }));
+      const ctx = new OfflineAudioContext(1, TEST_S * FULL_RATE, FULL_RATE);
+      const node = await voiceNode(ctx);
+      node.port.onmessage = ({ data }: MessageEvent<FromWorklet>) => {
+        if (data.type !== "telemetry" || data.t.clock < WARM_UP_S) return;
+        // The lowest reading counts: a busy moment can only make the device look slower than it is.
+        lowest = Math.min(lowest, data.load);
+        this.slow = lowest > MAX_LOAD;
+      };
+      node.connect(ctx.destination);
+      await ctx.startRendering();
+    } catch {
+      // This browser cannot do the run.
+    }
+    if (lowest === Infinity) this.slow = false;
   }
 
   /**
@@ -52,10 +120,15 @@ export class AudioEngine {
   prime(): void {
     // Must run inside the gesture turn, before any await.
     unlockIosPlaybackSession();
+    if (this.ctx && this.light && !this.slow && !this.startPromise) {
+      // An early tap opened it before the test run was over, and this device is fast. Nothing has played yet.
+      void this.ctx.close();
+      this.ctx = this.keepAlive = null;
+    }
     if (!this.ctx) {
-      const ctx = new (audioContextCtor())({ latencyHint: "interactive" });
-      this.ctx = ctx;
-      this.sampleRate = ctx.sampleRate;
+      this.light = this.slow;
+      this.ctx = openContext(this.slow);
+      this.sampleRate = this.ctx.sampleRate;
     }
     this.unlockOutput(this.ctx, this.master ?? this.ctx.destination);
     this.ensureKeepAlive(this.ctx);
@@ -118,9 +191,7 @@ export class AudioEngine {
   }
 
   private async buildGraph(ctx: AudioContext): Promise<void> {
-    await ctx.audioWorklet.addModule(workletUrl);
-    // the worklet instantiates the engine from the module compiled at startup (main.tsx)
-    const node = new AudioWorkletNode(ctx, "chimera", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { module: chimeraModule() } });
+    const node = await voiceNode(ctx);
     this.node = node;
     const master = ctx.createGain();
     // Demo default: a bit hotter than Chimera's 0.8 so short nonce words are obvious on laptop speakers.
@@ -156,7 +227,9 @@ export class AudioEngine {
   /** Send a gestural plan (times relative to now). Returns the request id. */
   schedule(plan: { gestures: import("../wasm/types.ts").Gesture[]; segments: import("../wasm/types.ts").PlannedSegment[]; end: number }, replace = true): number {
     const id = ++this.speakId;
-    this.send({ type: "schedule", gestures: plan.gestures, segments: plan.segments, end: plan.end, id, replace });
+    // With the longer buffer, one block is lost just after the sound opens. The first word starts after that.
+    const lead = id === 1 && (this.ctx?.baseLatency ?? 0) > 0.03 ? 0.15 : undefined;
+    this.send({ type: "schedule", gestures: plan.gestures, segments: plan.segments, end: plan.end, id, replace, lead });
     return id;
   }
 

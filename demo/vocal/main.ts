@@ -196,6 +196,7 @@ void (async () => {
       requestAnimationFrame(tickMeter);
     };
     requestAnimationFrame(tickMeter);
+    void engine.testSpeed(); // in the background
     ready = true;
     speakBtn.disabled = !current?.ipa;
     setStatus(

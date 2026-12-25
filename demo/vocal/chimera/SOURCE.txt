@@ -28,6 +28,10 @@ Local patches (do not drop when re-vendoring):
   ../../iosAudio.ts, startPromise (concurrent start() calls share one graph build),
   graphReady, the port handler attached before the node is connected, master gain 1
   instead of 0.8.
+- audio/AudioEngine.ts, sample rate: testSpeed() reads the voice's load from a silent run
+  before the first press. The sound opens at 48 kHz at most, and at 36 kHz on a device too slow
+  for that, with a 50 ms buffer and a slightly later first word. Upstream falls back to 32 kHz,
+  where our older engine file makes the child's voice roar (fixed upstream in d05eaae).
 - audio/AudioEngine.ts: speech only. No creature, beatbox, sung-note, articulator or
   close-mic controls, no planned/ready listeners, one analyser instead of three.
 - ui/colors.ts: Unglish grayscale light/dark palette (not Chimera phosphor); syncTheme().
