@@ -28,6 +28,8 @@
   <meta name="twitter:image" content="https://unglish.github.io/word-generator/vocal-og-poster.png" />
   <meta name="twitter:player:stream" content="https://unglish.github.io/word-generator/vocal-og-loop.mp4" />
   <meta name="twitter:player:stream:content_type" content="video/mp4" />
+  <!-- Paint only when the script that shows the first word has run: this is the element after it. -->
+  <link rel="expect" href="#status" blocking="render" />
   <style>
     :root {
       color-scheme: light dark;
@@ -296,6 +298,29 @@
         Include affixes
       </label>
     </div>
+
+    <!-- Words made by the build (scripts/inject-ready-words.js). Without them, the first word waits for the generator. -->
+    <script type="application/json" id="ready-words"></script>
+    <script>
+      // Runs before the first paint, long before the page's own code has arrived.
+      const readyWords = JSON.parse(document.getElementById('ready-words').textContent || '{}');
+      let turn = Math.floor(Math.random() * 2 ** 32);
+      // Walks through a list from a random place, so that no word comes back before all the others.
+      function nextReadyWord(affixes) {
+        const list = affixes ? readyWords.withAffixes : readyWords.withoutAffixes;
+        return list?.[turn++ % list.length];
+      }
+      function fillWord({ written, ipa }) {
+        document.getElementById('word').textContent = written;
+        document.getElementById('ipa').textContent = ipa ? `/${ipa}/` : '/ /';
+      }
+
+      // When a visitor comes back, Chrome restores the affix switch only after it has parsed the page.
+      // A word without affixes suits both positions.
+      const comingBack = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+      const firstWord = nextReadyWord(!comingBack && document.getElementById('morph').checked);
+      if (firstWord) fillWord(firstWord);
+    </script>
 
     <div class="status" id="status">Loading voice engine…</div>
     <div class="meter" aria-hidden="true"><i id="level"></i></div>
