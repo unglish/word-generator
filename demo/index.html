@@ -308,6 +308,7 @@
     <script type="module">
         import unglish, * as generator from '../dist/index.js';
         import { realWords } from './realwords.js';
+        import { countInWorkers, loadReadyFile, readyTotals } from './statsRun.js';
 
         const { generateWords } = generator;
 
@@ -600,25 +601,19 @@
 
             // Only the charts use the dictionary counts, so they load with the first run.
             let engLetterFreq;
-            let countsLoading = false;
-            function startStats() {
-                if (engLetterFreq) return runStats();
-                if (countsLoading) return;
-                countsLoading = true;
-                $('stats-status').textContent = 'Loading the dictionary counts...';
-                const script = document.createElement('script');
-                script.src = 'cmuBaselines.js';
-                script.onload = script.onerror = () => {
-                    script.remove();
-                    countsLoading = false;
-                    if (typeof cmuLetters === 'undefined') {
-                        $('stats-status').textContent = 'The dictionary counts did not load. Check your connection, then press \u21bb.';
-                        return;
-                    }
-                    engLetterFreq = cmuLetters;
-                    runStats();
-                };
-                document.head.append(script);
+            let dictionaryLoad;
+            function loadDictionary() {
+                return dictionaryLoad ??= new Promise(resolve => {
+                    const script = document.createElement('script');
+                    script.src = 'cmuBaselines.js';
+                    script.onload = script.onerror = () => {
+                        script.remove();
+                        if (typeof cmuLetters === 'undefined') dictionaryLoad = undefined; // The next run tries again.
+                        else engLetterFreq = cmuLetters;
+                        resolve();
+                    };
+                    document.head.append(script);
+                });
             }
 
             function pearsonR(xs, ys) {
@@ -633,7 +628,8 @@
                 return num / Math.sqrt(dx2 * dy2);
             }
 
-            let statsWorker = null;
+            let stopStats = () => {};
+            let statsRuns = 0;
             let statsInited = false;
             let chartData = null;
 
@@ -673,7 +669,18 @@
                 return normalized;
             }
 
-            function runStats() {
+            // The first run may show counts made with this build. A press on ↻ always generates the words.
+            async function runStats({ live }) {
+                const run = ++statsRuns;
+                stopStats();
+                if (!engLetterFreq) $('stats-status').textContent = 'Loading the dictionary counts...';
+                const [readyFile] = await Promise.all([live ? undefined : loadReadyFile(BUILD_INFO), loadDictionary()]);
+                if (run !== statsRuns) return;
+                if (!engLetterFreq) {
+                    $('stats-status').textContent = 'The dictionary counts did not load. Check your connection, then press \u21bb.';
+                    return;
+                }
+
                 const countInput = parseInt(($('stats-sample-size')?.value || '200000'), 10);
                 const seedInput = parseInt(($('stats-seed-start')?.value || ''), 10);
                 const diagnosticsEnabled = !!$('stats-enable-diagnostics')?.checked;
@@ -682,26 +689,25 @@
                 const seedStart = Number.isFinite(seedInput) ? seedInput : null;
                 const safeTraceSample = Number.isFinite(traceSamplePercent) && traceSamplePercent >= 0 ? traceSamplePercent : 0;
 
-                $('stats-status').textContent = 'Generating ' + count.toLocaleString() + ' words...';
-                if (statsWorker) statsWorker.terminate();
-                statsWorker = new Worker('statsWorker.js?v=' + Date.now());
-                statsWorker.onmessage = function(ev) {
-                    if (ev.data.type === 'progress') {
-                        $('stats-status').textContent = 'Generating ' + ev.data.total.toLocaleString() + ' words... ' + ev.data.done.toLocaleString() + '/' + ev.data.total.toLocaleString();
-                    } else if (ev.data.type === 'stats') {
-                        renderStats(ev.data.words, ev.data.phonemes, ev.data.diagnostics);
-                        statsWorker.terminate();
-                        statsWorker = null;
-                    }
-                };
-                statsWorker.postMessage({
-                    action: 'generateStats',
+                const settings = {
                     count,
+                    morphology: true,
                     seedStart,
-                    diagnostics: {
-                        enabled: diagnosticsEnabled,
-                        traceSamplePercent: safeTraceSample,
+                    diagnostics: { enabled: diagnosticsEnabled, traceSamplePercent: safeTraceSample },
+                };
+
+                const ready = readyTotals(readyFile, BUILD_INFO, settings);
+                if (ready) return renderStats(ready, settings, ' words generated when this page was built.');
+
+                $('stats-status').textContent = 'Generating ' + count.toLocaleString() + ' words...';
+                stopStats = countInWorkers({
+                    settings,
+                    workerCount: 1,
+                    onProgress: done => {
+                        $('stats-status').textContent = 'Generating ' + count.toLocaleString() + ' words... ' + done.toLocaleString() + '/' + count.toLocaleString();
                     },
+                    onDone: totals => renderStats(totals, settings, ' words generated.'),
+                    onFail: () => { $('stats-status').textContent = 'The words could not be generated. Press \u21bb to try again.'; },
                 });
             }
 
@@ -717,12 +723,12 @@
             }
 
             // Share of the words at each length, with `longest` standing for that length and above
-            function renderLengthChart(lengths, baseline, longest, idPrefix) {
+            function renderLengthChart(lengths, wordCount, baseline, longest, idPrefix) {
                 const counts = {};
-                for (const n of lengths) { const len = Math.min(n, longest); counts[len] = (counts[len] || 0) + 1; }
+                for (const n in lengths) { const len = Math.min(n, longest); counts[len] = (counts[len] || 0) + lengths[n]; }
                 let html = '';
                 for (let i = 1; i <= longest; i++) {
-                    const gen = (counts[i] || 0) / lengths.length * 100;
+                    const gen = (counts[i] || 0) / wordCount * 100;
                     const eng = baseline[i] || 0;
                     const label = i === longest ? i + '+' : String(i);
                     html += barRow({ label, gen, eng }, 30, '2.5em', gen.toFixed(1) + ' / ' + eng.toFixed(1));
@@ -737,17 +743,11 @@
                 if (shared.length > 1) $(id).textContent = 'Pearson r = ' + pearsonR(shared.map(x => x.gen), shared.map(x => x.eng)).toFixed(4) + ' (on ' + shared.length + ' shared)';
             }
 
-            // Every generated run of n letters, most frequent first
-            function ngramItems(words, n, baseline, idPrefix) {
-                const counts = {};
-                let total = 0;
-                for (const w of words) {
-                    const lw = w.toLowerCase();
-                    for (let i = 0; i <= lw.length - n; i++) {
-                        const gram = lw.slice(i, i + n);
-                        if (/^[a-z]+$/.test(gram)) { counts[gram] = (counts[gram] || 0) + 1; total++; }
-                    }
-                }
+            const sumCounts = counts => Object.values(counts).reduce((sum, c) => sum + c, 0);
+
+            // Every generated run of letters, most frequent first
+            function ngramItems(counts, baseline, idPrefix) {
+                const total = sumCounts(counts);
                 const items = Object.entries(counts)
                     .map(([gram, c]) => ({ key: gram, label: gram.toUpperCase(), gen: c / total * 100, eng: baseline[gram] ?? null }))
                     .sort((a, b) => b.gen - a.gen);
@@ -795,15 +795,15 @@
                 renderPage();
             }
 
-            function renderStats(words, phonemeData, diagnostics) {
-                $('stats-status').textContent = words.length.toLocaleString() + ' words generated.';
-                if (diagnostics) {
-                    const structural = Object.entries(diagnostics.structuralEventCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
-                    const repairs = Object.entries(diagnostics.repairRuleCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
-                    const morphology = Object.entries(diagnostics.morphologyTemplateCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            function renderStats(totals, { count: wordCount, diagnostics }, message) {
+                $('stats-status').textContent = wordCount.toLocaleString() + message;
+                if (diagnostics.enabled) {
+                    const structural = Object.entries(totals.structuralEvents).sort((a, b) => b[1] - a[1]).slice(0, 5);
+                    const repairs = Object.entries(totals.repairRules).sort((a, b) => b[1] - a[1]).slice(0, 5);
+                    const morphology = Object.entries(totals.morphologyTemplates).sort((a, b) => b[1] - a[1]).slice(0, 5);
                     $('stats-diagnostics').innerHTML =
                         '<div style="font-size:0.85em;color:var(--muted);margin-bottom:0.4em">Trace diagnostics sampled ' +
-                        diagnostics.tracedWords.toLocaleString() + '/' + diagnostics.totalWords.toLocaleString() +
+                        totals.traced.words.toLocaleString() + '/' + wordCount.toLocaleString() +
                         ' words (' + diagnostics.traceSamplePercent + '%).</div>' +
                         '<div style="font-size:0.85em"><strong>Structural events:</strong> ' + (structural.map(([k, v]) => k + ' (' + v + ')').join(', ') || 'none') + '</div>' +
                         '<div style="font-size:0.85em"><strong>Repair rules:</strong> ' + (repairs.map(([k, v]) => k + ' (' + v + ')').join(', ') || 'none') + '</div>' +
@@ -813,13 +813,8 @@
                 }
 
                 // Letter frequency (always 26)
-                const letterCounts = {};
-                let totalLetters = 0;
-                for (const w of words) {
-                    for (const ch of w.toLowerCase()) {
-                        if (ch >= 'a' && ch <= 'z') { letterCounts[ch] = (letterCounts[ch] || 0) + 1; totalLetters++; }
-                    }
-                }
+                const letterCounts = totals.letters;
+                const totalLetters = sumCounts(letterCounts);
                 const letterItems = Object.keys(engLetterFreq)
                     .map(ch => ({ key: ch, label: ch.toUpperCase(), gen: totalLetters ? (letterCounts[ch] || 0) / totalLetters * 100 : 0, eng: engLetterFreq[ch] }))
                     .sort((a, b) => b.gen - a.gen);
@@ -828,19 +823,17 @@
                 $('stats-letter-r').textContent = 'Pearson r = ' + pearsonR(letterGenPcts, letterEngPcts).toFixed(4);
                 $('stats-letter-legend').innerHTML = legendHtml;
 
-                const bigramItems = ngramItems(words, 2, cmuBigrams, 'stats-bigram');
-                const trigramItems = ngramItems(words, 3, cmuTrigrams, 'stats-trigram');
+                const bigramItems = ngramItems(totals.bigrams, cmuBigrams, 'stats-bigram');
+                const trigramItems = ngramItems(totals.trigrams, cmuTrigrams, 'stats-trigram');
 
                 // Phoneme frequency — all generated phonemes
                 const phCounts = {};
                 let totalPh = 0;
-                for (const sounds of phonemeData) {
-                    for (const raw of sounds) {
-                        const s = normalizePhonemeForStats(raw);
-                        if (!s) continue;
-                        phCounts[s] = (phCounts[s] || 0) + 1;
-                        totalPh++;
-                    }
+                for (const [raw, c] of Object.entries(totals.sounds)) {
+                    const s = normalizePhonemeForStats(raw);
+                    if (!s) continue;
+                    phCounts[s] = (phCounts[s] || 0) + c;
+                    totalPh += c;
                 }
                 const phonemeItems = Object.entries(phCounts)
                     .map(([ph, c]) => ({ key: ph, label: ph, gen: c / totalPh * 100, eng: cmuPhonemes[ph] ?? null }))
@@ -855,17 +848,17 @@
                 chartData = { letterItems, bigramItems, trigramItems, phonemeItems };
                 rerenderCharts(currentSort);
 
-                renderLengthChart(words.map(w => w.length), cmuLetterLength, 13, 'stats-length');
-                renderLengthChart(phonemeData.map(sounds => sounds.length), cmuPhonemeLength, 15, 'stats-phoneme-length');
+                renderLengthChart(totals.letterLengths, wordCount, cmuLetterLength, 13, 'stats-length');
+                renderLengthChart(totals.soundLengths, wordCount, cmuPhonemeLength, 15, 'stats-phoneme-length');
             }
 
             function initStats() {
                 if (statsInited) return;
                 statsInited = true;
-                startStats();
+                runStats({ live: false });
             }
 
-            $('refresh-stats').addEventListener('click', startStats);
+            $('refresh-stats').addEventListener('click', () => runStats({ live: true }));
 
             let currentSort = 'divergence';
             document.querySelectorAll('.sort-btn').forEach(btn => {
