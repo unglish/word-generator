@@ -49,8 +49,8 @@ export interface WordPool {
 }
 
 const INLINE_THRESHOLD = 500;
-/** Unpacking a reply of full words stops the calling thread, so keep each one small. */
-const MAX_WORDS_PER_REPLY = 1_000;
+/** Small, because a worker finishes a shard before it turns to another batch, and unpacking one stops the calling thread. */
+const MAX_WORDS_PER_SHARD = 250;
 /** Generation leaves only short-lived garbage. Node's default lets each worker hold 192 MB of it. */
 const WORKER_LIMITS = { maxYoungGenerationSizeMb: 48 };
 
@@ -218,6 +218,7 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
 
   function dispatch(
     entry: PoolWorker,
+    batchSize: number,
     startIndex: number,
     keys: Uint32Array,
     format: WorkerBatchFormat,
@@ -227,7 +228,7 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
       return Promise.reject(new Error("WordPool worker is not running."));
     }
     const id = nextRequestId++;
-    const message: WorkerBatchRequest = { id, startIndex, keys, format, options };
+    const message: WorkerBatchRequest = { id, batchSize, startIndex, keys, format, options };
     return new Promise<WorkerBatchReply>((resolve, reject) => {
       entry.pending.set(id, { resolve, reject });
       if (unrefWorkers && entry.pending.size === 1) entry.worker.ref();
@@ -251,8 +252,7 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
     const keyedOptions = stripRngOptions(options);
     const activeWorkers = ensureWorkers();
     const workers = Math.min(activeWorkers.length, count);
-    const maxShard = format === "word" ? MAX_WORDS_PER_REPLY : count;
-    const shards = workers * Math.ceil(count / (workers * maxShard));
+    const shards = workers * Math.ceil(count / (workers * MAX_WORDS_PER_SHARD));
     const base = Math.floor(count / shards);
     const remainder = count % shards;
     const out = new Array<T>(count);
@@ -262,7 +262,7 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
     for (let i = 0; i < shards; i++) {
       const size = base + (i < remainder ? 1 : 0);
       const chunk = keys.slice(offset * 2, (offset + size) * 2);
-      promises.push(dispatch(activeWorkers[i % workers], offset, chunk, format, keyedOptions).then(accept));
+      promises.push(dispatch(activeWorkers[i % workers], count, offset, chunk, format, keyedOptions).then(accept));
       offset += size;
     }
     await Promise.all(promises);
