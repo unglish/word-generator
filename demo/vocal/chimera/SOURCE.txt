@@ -24,9 +24,11 @@ Local patches (do not drop when re-vendoring):
   close-mic controls, no planned/ready listeners, one analyser instead of three.
 - ui/colors.ts: Unglish grayscale light/dark palette (not Chimera phosphor); syncTheme().
   No SLOTS, TEXT or C.
-- ui/render/beams3d.ts: NormalBlending (MaxEquation only works on black clear).
+- ui/render/beams3d.ts: alpha fades a line into the page colour, not to black. Lines blend by
+  maximum on the dark page and by minimum on the light one.
 - ui/render/anatomy.ts: ViewFlags + DEFAULT_VIEW only (no handles, no 2D AnatomyRenderer).
 - ui/render/vector.ts: chaikin helper only (no Glow/phosphor beams).
 - ui/render/anatomy3d.ts: theme clearHex fog; particle/spark colors from colors.ts.
   No resetMotion, crown, faceView or screen-position helpers.
-- ui/headView.ts: vanilla (non-React) mount driven by AudioEngine.latest.
+- ui/headView.ts: vanilla (non-React) mount driven by AudioEngine.latest. setBody also rebuilds
+  the model when the sample rate changes.
