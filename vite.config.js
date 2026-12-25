@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import { resolve } from 'path';
+import { repairAfterRelease } from './demo/repairAfterRelease.js';
 
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, __dirname, 'VITE_REVIEW_'), ...process.env };
@@ -19,6 +20,11 @@ export default defineConfig(({ mode }) => {
   envDir: resolve(__dirname),
   // Chimera's AudioWorklet is an ES module (see demo/vocal/chimera).
   worker: { format: 'es' },
+  plugins: [{
+    name: 'repair-after-release',
+    apply: 'build',
+    transformIndexHtml: html => html.replace('<script', first => `<script>(${repairAfterRelease})()</script>\n${first}`),
+  }],
   server: {
     allowedHosts: ['unglish.exe.xyz'],
   },
