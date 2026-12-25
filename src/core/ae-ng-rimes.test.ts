@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig } from "../index.js";
+import { createGenerator, englishConfig, type LanguageConfig } from "../index.js";
+
+function countAengRoots(config: LanguageConfig): number {
+  const generator = createGenerator(config);
+  return Array.from({ length: 2_000 }, (_, seed) => generator.generateWord({ seed, morphology: false }).lexical!.root)
+    .filter(root => root.some(({ nucleus, coda }) =>
+      nucleus.some(p => p.sound === "æ") && coda.some(p => p.sound === "ŋ"))).length;
+}
 
 describe("a config that bans TRAP before the velar nasal", () => {
   it("bans /æŋ/ when configured in bannedNucleusCodaCombinations", () => {
-    const generator = createGenerator({
+    expect(countAengRoots(englishConfig)).toBeGreaterThan(0);
+    expect(countAengRoots({
       ...englishConfig,
       codaConstraints: {
         ...englishConfig.codaConstraints,
@@ -12,12 +20,6 @@ describe("a config that bans TRAP before the velar nasal", () => {
           { nucleus: ["æ"], coda: ["ŋ"] },
         ],
       },
-    });
-    for (let seed = 0; seed < 300; seed++) {
-      const syllables = generator.generateWord({ seed, morphology: false }).lexical!.root;
-      for (const s of syllables) {
-        expect(s.nucleus.some(p => p.sound === "æ") && s.coda.some(p => p.sound === "ŋ")).toBe(false);
-      }
-    }
+    })).toBe(0);
   });
 });

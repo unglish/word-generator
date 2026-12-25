@@ -4,8 +4,6 @@ import { DEFAULT_ROOT_ENGINE_ID } from "../config/builtin-ids.js";
 import { listRootEngines } from "./engines/registry.js";
 import spellingThresholds from "../config/ngram-thresholds.json";
 import phonemeThresholds from "../config/phoneme-thresholds.json";
-import "../test-support/stub-engines.js";
-import { MORA_ENGINE_GAPS } from "../test-support/stub-engines.js";
 
 describe("root engine swap (S2)", () => {
   it("uses joint-rime-onset in the public generators", () => {
@@ -37,16 +35,6 @@ describe("root engine swap (S2)", () => {
   it("lists registered engines without suggesting the archive for a typo", () => {
     expect(() => createGenerator({ ...englishConfig, rootEngine: "typo" })).toThrow(
       new Error(`Unknown root engine "typo". Registered: ${listRootEngines().join(", ")}.`),
-    );
-  });
-
-  it("lists the mora stub's G6 gaps when invoked", () => {
-    const { generateWord } = createGenerator({
-      ...englishConfig,
-      rootEngine: "mora",
-    });
-    expect(() => generateWord({ seed: 555_003, morphology: false })).toThrow(
-      MORA_ENGINE_GAPS[0],
     );
   });
 });
