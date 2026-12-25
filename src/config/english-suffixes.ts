@@ -246,7 +246,7 @@ export function englishMorphology(variety: EnglishVariety): MorphologyConfig {
     });
   }
 
-  const weight: SyllableWeight = { longVowels, rhoticVowels };
+  const weight: SyllableWeight = { longVowels, ...(rhoticVowels.length ? { rhoticVowels } : {}) };
   const beforeErEst = replaceOpenFinal(variety, [["i:", 85], erChoice(weakEr, 15)]);
   /** The weak "er" of letter, after the consonants that start its syllable. */
   const weakErAfter = (...onset: string[]): AffixSyllable => ({ onset, nucleus: [weakEr[0]], coda: weakEr.slice(1) });
@@ -271,8 +271,15 @@ export function englishMorphology(variety: EnglishVariety): MorphologyConfig {
     { type: "prefix", written: "in", phonemes: ["ɪ", "n"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["n"] }], syllableCount: 1, stressEffect: "secondary", allomorphs: [{ phonologicalCondition: { position: "following", place: ["bilabial"] }, phonemes: ["ɪ", "m"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["m"] }], syllableCount: 1, written: "im" }] },
   ]);
   const families = suffixFamilies(variety);
-  const suffixes = expandAffixes(
-    { spelling: suffixSpelling(shortVowelSpelling(variety)), sounds: suffixSounds(variety), families },
+  const ownSpelling = variety.suffixSpelling ?? {};
+  const withOwnSpelling = (family: AffixFamily<SuffixSpelling>): AffixFamily<string> =>
+    ({ ...family, spelling: [...family.spelling, ...Object.keys(ownSpelling)] });
+  const suffixes = expandAffixes<keyof typeof families, string, keyof ReturnType<typeof suffixSounds>>(
+    {
+      spelling: { ...suffixSpelling(shortVowelSpelling(variety)), ...ownSpelling },
+      sounds: suffixSounds(variety),
+      families: { native: withOwnSpelling(families.native), latin: withOwnSpelling(families.latin) },
+    },
     withLexiconFrequencies<Omit<EnglishSuffix, "frequency">>([
       { type: "suffix", family: "native", written: "ing", phonemes: ["ɪ", "ŋ"], syllables: [{ onset: [], nucleus: ["ɪ"], coda: ["ŋ"] }], syllableCount: 1, openFinalNucleusReplacements: replaceOpenFinal(variety, [erChoice(weakEr, 70), ["i:", 30]]) },
       {

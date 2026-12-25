@@ -1,4 +1,5 @@
-import { createGenerator, DEFAULT_ROOT_REPAIRS, englishConfig, type RootRepairId } from "@unglish/word-generator";
+import { createGenerator, DEFAULT_ROOT_REPAIRS, englishConfig, type LanguageConfig, type RootRepairId } from "@unglish/word-generator";
+import { britishEnglishConfig } from "@unglish/word-generator/british-english";
 
 const rootRepairs: readonly RootRepairId[] = DEFAULT_ROOT_REPAIRS.filter(id => id !== "repairHAfterBackVowel");
 const generator = createGenerator({ ...englishConfig, rootEngine: "joint-rime-onset", rootRepairs });
@@ -23,3 +24,6 @@ const { trace } = lengthGenerator.generateWord({ seed: 42, morphology: false, tr
 if (trace?.targetPhonemeCount !== 4 || trace.syllableCount !== 1) {
   throw new Error("The packed generator ignored the configured root length weights");
 }
+
+const british: LanguageConfig = britishEnglishConfig;
+if (british.id !== "en-GB") throw new Error(`Expected the British config, got ${british.id}`);
