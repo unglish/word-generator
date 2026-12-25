@@ -18,6 +18,8 @@ export interface MorphologyPlan {
   suffix?: Affix;
   /** Fixed across attempts, consumed only by a fitted suffix choice. */
   suffixRoll?: number;
+  /** Decides whether the suffix takes a second one, and which. */
+  secondRoll?: number;
 }
 
 export type NonBareMorphologyPlan = MorphologyPlan & {
@@ -196,6 +198,25 @@ function refitSuffix(config: MorphologyConfig, suffix: Affix, syllables: readonl
 // ---------------------------------------------------------------------------
 // Main API
 // ---------------------------------------------------------------------------
+
+/** The suffix that follows `first`, if the roll gives it one that its last syllable can host. */
+export function chooseSecondSuffix(
+  config: MorphologyConfig,
+  first: Affix,
+  last: Syllable | undefined,
+  roll: number,
+): Affix | undefined {
+  const chances = optionalSetting(config, "secondSuffixes")?.[first.written];
+  if (!chances) return undefined;
+  let cumulative = 0;
+  for (const [written, chance] of Object.entries(chances)) {
+    cumulative += chance;
+    if (roll >= cumulative) continue;
+    const second = config.suffixes.find((affix) => affix.written === written);
+    return second && matchesAffixHost(second, last) ? second : undefined;
+  }
+  return undefined;
+}
 
 /**
  * Plan morphology BEFORE root generation — picks template and affixes,

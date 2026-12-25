@@ -362,6 +362,8 @@ export interface PreparedMorphology {
   rootSyllableStart: number;
   rules: PreparedMorphophonemicRule[];
   evaluations?: MorphophonemicEvaluation[];
+  /** A suffix joined to the whole word so far, whose syllables `host` keeps. */
+  second?: { prepared: PreparedMorphology; host: Syllable[] };
 }
 
 interface MorphophonemicPolicyContext {
@@ -571,6 +573,21 @@ export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationC
   };
 }
 
+/** Join a second suffix to the finished word, as if the word were its root. */
+export function prepareSecondSuffix(rt: GeneratorRuntime, context: WordGenerationContext, prepared: PreparedMorphology, second: Affix): void {
+  const first = prepared.plan.suffix!;
+  const host = cloneSyllables(context.word.syllables);
+  const last = context.word.syllables.at(-1)!;
+  // One "l" is heard in *finally*, though two are written.
+  const onset = second.syllables?.[0]?.onset[0];
+  if (onset !== undefined && last.coda.at(-1)?.sound === onset) last.coda.pop();
+  const index = context.word.syllables.length - 1;
+  prepared.second = { prepared: prepareMorphology(rt, context, { template: "suffixed", suffix: second }), host };
+  const stressed = optionalSetting(first, "stressedNucleus");
+  const syllable = context.word.syllables[index];
+  if (stressed && syllable.stress === "ˈ") syllable.nucleus = [phonemeResolver(rt)(stressed)];
+}
+
 function withAffixWritten(resolved: ResolvedAffix | undefined, affixWritten: string | undefined): ResolvedAffix | undefined {
   return !resolved || affixWritten === undefined ? resolved : { ...resolved, resolved: { ...resolved.resolved, written: affixWritten } };
 }
@@ -675,7 +692,20 @@ export function writeMorphology(context: WordGenerationContext, prepared: Prepar
       emittedParts: snapshotWrittenParts(parts),
     };
   }
+  if (prepared.second) addSecondSuffix(context, prepared.second, parts);
   return { prefix: resolvedPrefix, suffix: resolvedSuffix, parts };
+}
+
+function addSecondSuffix(context: WordGenerationContext, { prepared, host }: NonNullable<PreparedMorphology["second"]>, parts: MorphologyWrittenPart[]): void {
+  const { written, suffixOverride } = attachRootWritten(prepared, context.word.written.clean, host);
+  // The join can change the end of the first suffix, as in *real-iti-es*.
+  const before = parts.slice(0, -1).reduce((length, part) => length + part.text.length, 0);
+  parts.at(-1)!.text = written.slice(before);
+  parts.push({ role: "suffix", text: suffixOverride ?? prepared.suffixWritten });
+  context.word.written.clean = parts.map((part) => part.text).join("");
+  context.word.written.hyphenated = parts.filter((part) => part.role === "root" || part.text).map((part) => part.text).join("-");
+  const realization = context.trace?.morphologyTrace?.realization;
+  if (realization) realization.assembledParts.push({ role: "suffix", text: prepared.suffixWritten });
 }
 
 export function applyMorphology(rt: GeneratorRuntime, context: WordGenerationContext, plan: MorphologyPlan): MorphologyResult {

@@ -4,12 +4,13 @@ import pairJoins from "./data/american/fitted-pair-join-v1.json" with { type: "j
 import pairTrigrams from "./data/american/fitted-pair-trigram-v2.json" with { type: "json" };
 import stressTable from "./data/american/fitted-stress-v1.json" with { type: "json" };
 import suffixCounts from "./data/american/fitted-suffixes-v1.json" with { type: "json" };
+import stackedSuffixes from "./data/american/stacked-suffixes-v1.json" with { type: "json" };
 import { lexiconReference } from "./data/american/lexicon-reference.js";
 import type { FittedEngineTables } from "../core/engines/fitted-data.js";
 import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import type { FittedSpellings } from "../core/writers/fitted-tables.js";
 import { FULL_SHORT_NUCLEI, americanVowels } from "../elements/phonemes.js";
-import { englishVariety } from "./english-variety.js";
+import { englishVariety, type StackedSuffixes } from "./english-variety.js";
 import type { LanguageConfig } from "./language.js";
 
 /**
@@ -71,4 +72,5 @@ export const englishConfig: LanguageConfig = englishVariety({
   fittedSpellings: { bigrams: pairBigrams, trigrams: pairTrigrams, joins: pairJoins } as FittedSpellings,
   fittedStress: stressTable as unknown as FittedStressTable,
   fittedSuffixes: suffixCounts,
+  stackedSuffixes: stackedSuffixes as StackedSuffixes,
 });
