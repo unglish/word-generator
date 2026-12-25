@@ -116,7 +116,7 @@ describe("medial root onsets after /ŋk/", () => {
 
 describe("medial coda drops (#618)", () => {
   it("records the shortened coda and redraws from its surviving neighbour", () => {
-    const seed = 120_539;
+    const seed = 50_531;
     const { trace, ...plain } = generateWord({ seed, trace: true });
     expect(plain).toEqual(generateWord({ seed }));
     expect(trace!.structural).toContainEqual(expect.objectContaining({
@@ -127,14 +127,14 @@ describe("medial coda drops (#618)", () => {
       event: "onsetNeighborRedraw", previousPhoneBefore: "k", previousPhoneAfter: "ŋ",
       onsetBefore: ["s"], onsetAfter: [],
     }));
-    expect(joined(plain.lexical!.root[1].coda)).toBe("ŋ");
+    expect(joined(plain.lexical!.root[0].coda)).toBe("ŋ");
   });
 
   it("preserves the complete /stɚ/ continuation and its trace", () => {
-    const options = { seed: 3_232_736, trace: true };
+    const options = { seed: 3_358_460, trace: true };
     const word = generateWord(options);
     expect(word.lexical!.root.map(syl => joined([...syl.onset, ...syl.nucleus, ...syl.coda])))
-      .toEqual(["b,ʌ,ŋ,k", "s,t,ɚ"]);
+      .toEqual(["s,ʌ,ŋ,k", "s,t,ɚ"]);
     expect(word).toEqual(noDrops.generateWord(options));
   });
 

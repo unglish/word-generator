@@ -1,4 +1,4 @@
-"""Rebuild the ordinary spelling and sound references from the project's two pinned inputs."""
+"""Rebuild the ordinary spelling, sound and length references from the project's two pinned inputs."""
 import argparse
 from collections import Counter
 import json
@@ -28,6 +28,11 @@ tables = {
 }
 ipa = json.loads((root / source["PROJECTION"]).read_text(encoding="utf-8"))["arpabetToIpa"]
 tables["phonemes"] = Counter(ipa[token.rstrip("012")] for entry in entries for token in entry["tokens"])
+tables["lengths"] = {
+    "letters": Counter(len(word) for word in words),
+    "sounds": Counter(len(entry["tokens"]) for entry in entries),
+    "syllables": Counter(sum(token[-1].isdigit() for token in entry["tokens"]) for entry in entries),
+}
 for name, counts in tables.items():
     text = json.dumps(counts, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     (options.out / f"{name}.json").write_text(text, encoding="utf-8")
