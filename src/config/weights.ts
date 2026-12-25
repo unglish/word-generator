@@ -103,7 +103,7 @@ export const RISING_CODA_BOUNDARY_DROP_CHANCE = 25;
 // Top-down phoneme-length targets
 // ---------------------------------------------------------------------------
 
-/** Joint root weights calibrated to the full-CMU finished syllable distribution. */
+/** Joint root weights that give finished words the syllable counts of ordinary English words. */
 export const PHONEME_TO_SYLLABLE_WEIGHTS_LEXICON: Record<number, [number, number][]> =
   Object.fromEntries(Object.entries(lexiconReference.rootLengths).map(([phones, syllables]) => [
     Number(phones),

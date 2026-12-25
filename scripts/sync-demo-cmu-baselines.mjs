@@ -8,21 +8,32 @@
  *   - data/cmu/ordinary/bigrams.json
  *   - data/cmu/ordinary/trigrams.json
  *   - data/cmu/ordinary/phonemes.json
+ *   - data/cmu/ordinary/lengths.json
  *   - data/cmu/phoneme-normalization.json
  *
  * Target:
- *   - demo/cmuBaselines.js (cmuLetters + cmuBigrams + cmuTrigrams + cmuPhonemes + phonemeNormalization)
+ *   - demo/cmuBaselines.js, one const per entry of `tables` below
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { sortByValueDesc, toPercentMap } from "./lib/phoneme-normalization.mjs";
 
-const readJson = (path) => JSON.parse(readFileSync(join(process.cwd(), "data/cmu", path), "utf8"));
+const readTable = (path) => JSON.parse(readFileSync(join(process.cwd(), "data/cmu", path), "utf8"));
 
 /** Round before sorting, so that values equal at five places fall back to name order. */
-function percentages(path) {
-  return Object.fromEntries(Object.entries(toPercentMap(readJson(path))).map(([key, pct]) => [key, Number(pct.toFixed(5))]));
+function percentages(counts) {
+  return Object.fromEntries(Object.entries(toPercentMap(counts)).map(([key, pct]) => [key, Number(pct.toFixed(5))]));
+}
+
+/** Shares by length. The charts end in one row for `last` and longer, so those lengths count together. */
+function lengthShares(counts, last) {
+  const rows = {};
+  for (const [length, count] of Object.entries(counts)) {
+    const row = Math.min(Number(length), last);
+    rows[row] = (rows[row] ?? 0) + count;
+  }
+  return percentages(rows);
 }
 
 function replaceConstSource(fileText, constName, value) {
@@ -36,15 +47,23 @@ function replaceConstSource(fileText, constName, value) {
 function main() {
   const checkOnly = process.argv.includes("--check");
 
+  const lengths = readTable("ordinary/lengths.json");
+  const tables = {
+    cmuLetters: percentages(readTable("ordinary/letters.json")),
+    cmuBigrams: sortByValueDesc(percentages(readTable("ordinary/bigrams.json"))),
+    cmuTrigrams: sortByValueDesc(percentages(readTable("ordinary/trigrams.json"))),
+    cmuPhonemes: sortByValueDesc(percentages(readTable("ordinary/phonemes.json"))),
+    cmuLetterLength: lengthShares(lengths.letters, 13),
+    cmuPhonemeLength: lengthShares(lengths.sounds, 15),
+    phonemeNormalization: readTable("phoneme-normalization.json"),
+  };
+
   const baselinesPath = join(process.cwd(), "demo", "cmuBaselines.js");
   const file = readFileSync(baselinesPath, "utf8");
-  const next = Object.entries({
-    cmuLetters: percentages("ordinary/letters.json"),
-    cmuBigrams: sortByValueDesc(percentages("ordinary/bigrams.json")),
-    cmuTrigrams: sortByValueDesc(percentages("ordinary/trigrams.json")),
-    cmuPhonemes: sortByValueDesc(percentages("ordinary/phonemes.json")),
-    phonemeNormalization: readJson("phoneme-normalization.json"),
-  }).reduce((text, [name, value]) => replaceConstSource(text, name, value), file);
+  const next = Object.entries(tables).reduce(
+    (text, [name, table]) => replaceConstSource(text, name, table),
+    file
+  );
 
   if (checkOnly) {
     const changed = file !== next;

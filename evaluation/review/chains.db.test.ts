@@ -1,5 +1,12 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
+import {
+  credentials,
+  removeStudy,
+  request,
+  rpc,
+  type Credentials,
+} from "./db-helpers.js";
 import { OwnerApi } from "./owner-api.js";
 import { fixtureSnapshot } from "./fixtures.js";
 import { parseAssignment, parseContinuation } from "./protocol.js";
@@ -7,29 +14,10 @@ import type { Assignment, Continuation, Submission } from "./protocol.js";
 import type { SessionRow, Snapshot } from "./model.js";
 import { responseCsv, validateExport } from "./report.js";
 
-const url = process.env.REVIEW_TEST_URL!;
-const key = process.env.REVIEW_TEST_KEY!;
-const owner = new OwnerApi(url, process.env.REVIEW_TEST_SECRET!);
+const owner = new OwnerApi(process.env.REVIEW_TEST_URL!, process.env.REVIEW_TEST_SECRET!);
 const studies: Snapshot[] = [];
-interface Credentials {
-  study_id: string;
-  session_id: string;
-  submission_token: string;
-}
-const credentials = (study: Snapshot): Credentials => ({
-  study_id: study.manifest.study_id,
-  session_id: randomUUID(),
-  submission_token: randomBytes(32).toString("hex"),
-});
 type NextBatch = Extract<Continuation, { exhausted: false }>;
 
-async function rpc(name: string, body: unknown): Promise<Response> {
-  return fetch(`${url}/rest/v1/rpc/${name}`, {
-    method: "POST",
-    headers: { apikey: key, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-}
 async function start(c: Credentials): Promise<Assignment> {
   const response = await rpc("start_review", c);
   expect(response.status, await response.clone().text()).toBe(200);
@@ -84,20 +72,8 @@ const words = (count: number) =>
   Array.from({ length: count }, (_, i) => `word${i}`);
 
 afterAll(async () => {
-  for (const study of studies) {
-    const sessions = await owner.rows<SessionRow>("review_sessions", {
-      study_id: `eq.${study.manifest.study_id}`,
-    });
-    for (const session of sessions)
-      await owner.request(
-        `review_responses?session_id=eq.${session.id}`,
-        "DELETE",
-      );
-    await owner.request(
-      `review_studies?id=eq.${study.manifest.study_id}`,
-      "DELETE",
-    );
-  }
+  for (const study of studies)
+    await removeStudy(owner, study.manifest.study_id);
 });
 
 describe("anonymous review chains", () => {
@@ -258,9 +234,8 @@ describe("anonymous review chains", () => {
     for (const name of ["review_assignment", "choose_review_samples"]) {
       expect((await rpc(name, { session_id: c.session_id })).ok).toBe(false);
     }
-    const raw = await fetch(
-      `${url}/rest/v1/review_sessions?select=chain_id,previous_session_id`,
-      { headers: { apikey: key } },
+    const raw = await request(
+      "review_sessions?select=chain_id,previous_session_id",
     );
     expect([401, 403]).toContain(raw.status);
   });

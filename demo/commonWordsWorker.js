@@ -26,14 +26,6 @@ onmessage = function(e) {
 // so each reports its own count and every target it finds, and runs until the
 // page stops it.
 function findCommonWords() {
-  if (typeof self.unglish === 'undefined' || typeof self.unglish.generateWord !== 'function') {
-    postMessage({
-      type: 'error',
-      message: 'Unglish object or generateWord function is not available'
-    });
-    return;
-  }
-
   const foundWords = new Set();
   let iterations = 0;
   let nextProgress = performance.now() + PROGRESS_INTERVAL_MS;
