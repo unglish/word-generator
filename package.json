@@ -57,7 +57,7 @@
     "format": "prettier --write \"src/**/*.ts\"",
     "dev": "concurrently \"vite\" \"tsc --watch\"",
     "prebuild": "node scripts/clean-package-output.mjs",
-    "build": "npm run review:typecheck && tsc && vite build && node scripts/inject-build-info.js && npm run copy-worker && npm run copy-demo-assets && node scripts/build-demo-stats.mjs",
+    "build": "npm run review:typecheck && tsc && vite build && node scripts/inject-build-info.js && node scripts/inject-ready-cards.js && npm run copy-worker && npm run copy-demo-assets && node scripts/build-demo-stats.mjs",
     "preview": "vite preview",
     "copy-worker": "cp dist-demo/unglish-worker.js demo/",
     "copy-demo-assets": "cp demo/commonWordsWorker.js demo/statsWorker.js demo/cmuBaselines.js demo/vocal-og-loop.mp4 demo/vocal-og-poster.png dist-demo/",
