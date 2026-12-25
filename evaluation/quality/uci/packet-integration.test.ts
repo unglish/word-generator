@@ -122,6 +122,7 @@ it("distinguishes different winning attempts and explains scored movers through 
       rootRepetition: undefined,
       unstressedRootNuclei: undefined,
       medialCodaDrops: undefined,
+      medialOnsetDrops: undefined,
       medialOnsetAlternations: undefined,
       bannedWordFinalCodas: undefined,
       codaConstraints: { allowedFinal: ["t", "s", "k", "n"] },

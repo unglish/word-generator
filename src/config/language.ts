@@ -167,6 +167,12 @@ export interface MedialCodaDrop {
   readonly probability: number;
 }
 
+/** A single onset sound that a root loses after an open syllable with one of these vowels. */
+export interface MedialOnsetDrop {
+  readonly onset: string;
+  readonly afterOpen: readonly string[];
+}
+
 export interface MedialOnsetAlternation {
   readonly coda: readonly string[];
   readonly source: string;
@@ -458,6 +464,8 @@ export interface LanguageConfig {
   hiatusPolicy?: HiatusPolicy;
   rootRepetition?: RootRepetitionPolicy;
   medialCodaDrops?: readonly MedialCodaDrop[];
+  /** What the repair `repairHAfterBackVowel` drops. */
+  medialOnsetDrops?: readonly MedialOnsetDrop[];
   medialOnsetAlternations?: readonly MedialOnsetAlternation[];
   unstressedRootNuclei?: UnstressedRootNuclei;
   phonemeLengthWeights: PhonemeLengthWeights;
@@ -1137,6 +1145,10 @@ export function validateConfig(config: LanguageConfig): void {
   if (config.morphology) validateMorphology(config.morphology, phonemeSounds);
   assertKnownSounds(config.sonorityConstraints?.exempt ?? [], phonemeSounds, "sonorityConstraints.exempt");
   assertKnownSounds(optionalSetting(config, "checkedVowels") ?? [], positionSounds.nucleus, "checkedVowels");
+  validateList(optionalSetting(config, "medialOnsetDrops") ?? [], "medialOnsetDrops", ({ onset, afterOpen }, label) => {
+    assertKnownSounds([onset], positionSounds.onset, `${label}.onset`);
+    assertKnownSounds(afterOpen, positionSounds.nucleus, `${label}.afterOpen`);
+  });
   for (const [coda, onset] of config.clusterConstraint?.banned ?? []) {
     assertKnownSounds([coda], positionSounds.coda, "clusterConstraint.banned");
     assertKnownSounds([onset], positionSounds.onset, "clusterConstraint.banned");

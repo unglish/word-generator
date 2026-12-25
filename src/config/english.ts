@@ -17,6 +17,7 @@ import {
   englishInvalidClusters,
   englishMedialCodaDrops,
   englishMedialOnsetAlternations,
+  englishMedialOnsetDrops,
   englishRootRepetition,
   englishSonorityConstraints,
   englishSonorityHierarchy,
@@ -360,6 +361,7 @@ export const englishConfig: LanguageConfig = {
   hiatusPolicy: englishHiatusPolicy,
   rootRepetition: englishRootRepetition,
   medialCodaDrops: englishMedialCodaDrops,
+  medialOnsetDrops: englishMedialOnsetDrops,
   medialOnsetAlternations: englishMedialOnsetAlternations,
   unstressedRootNuclei: englishUnstressedRootNuclei,
 

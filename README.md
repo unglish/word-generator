@@ -450,10 +450,10 @@ in `word.trace.stages` show when each configured repair ran.
 | `repairClusters` | Drops sounds from a coda or onset to resolve a banned syllable boundary. |
 | `repairFinalCoda` | Trims a root-final coda until its last sound is allowed. |
 | `repairClusterShape` | Enforces cluster lengths, coda voicing agreement and nasal place constraints. |
-| `repairHAfterBackVowel` | Drops a lone /h/ onset after an open syllable ending in /ʌ/ or /ʊ/. |
+| `repairHAfterBackVowel` | Drops a lone onset after an open syllable, where `medialOnsetDrops` names both. English drops /h/ after /ʌ/ or /ʊ/. |
 
 For example, this config keeps the /h/ after open /ʌ/ on seed `16_509`,
-producing `accohippet` instead of `ecessiban`.
+producing `cicahering` instead of `lowlavial`.
 
 ```ts
 import { createGenerator, DEFAULT_ROOT_REPAIRS, englishConfig } from "@unglish/word-generator";
@@ -462,7 +462,7 @@ const keepH = createGenerator({
   ...englishConfig,
   rootRepairs: DEFAULT_ROOT_REPAIRS.filter(id => id !== "repairHAfterBackVowel"),
 });
-keepH.generateWord({ seed: 16_509, morphology: false }).written.clean; // "accohippet"
+keepH.generateWord({ seed: 16_509, morphology: false }).written.clean; // "cicahering"
 ```
 
 ## Boundary Policy Config (0.6.0)
