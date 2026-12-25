@@ -5,25 +5,12 @@
  * takes its other settings from its own config, translated once from that
  * language config.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createGenerator, englishConfig } from "../index.js";
 import { DEFAULT_ROOT_REPAIRS, type LanguageConfig } from "../config/language.js";
 import { copySettings } from "../config/copy-settings.js";
 import type { Phoneme, Word } from "../types.js";
 import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
-
-const tableBuilds = vi.hoisted(() => ({ count: 0 }));
-
-vi.mock("./phonotactic-tables.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./phonotactic-tables.js")>();
-  return {
-    ...actual,
-    buildPhonotacticTables: (...args: Parameters<typeof actual.buildPhonotacticTables>) => {
-      tableBuilds.count++;
-      return actual.buildPhonotacticTables(...args);
-    },
-  };
-});
 
 function stageNames(word: Word): string[] {
   return (word.trace?.stages ?? []).map(stage => stage.name);
@@ -115,11 +102,22 @@ describe("engine-owned configuration", () => {
     }
   });
 
-  it("builds one set of legality tables for equal settings and another for changed ones", () => {
+  it("builds one set of legality tables for equal settings and another for changed ones", async () => {
+    vi.resetModules();
+    vi.doMock("./phonotactic-tables.js", async (importOriginal) => {
+      const actual = await importOriginal<typeof import("./phonotactic-tables.js")>();
+      return { ...actual, buildPhonotacticTables: vi.fn(actual.buildPhonotacticTables) };
+    });
+    onTestFinished(() => {
+      vi.doUnmock("./phonotactic-tables.js");
+      vi.resetModules();
+    });
+    const { createGenerator, englishConfig } = await import("../index.js");
+    const { buildPhonotacticTables } = await import("./phonotactic-tables.js");
     const builds = (config: LanguageConfig) => {
-      const before = tableBuilds.count;
+      vi.mocked(buildPhonotacticTables).mockClear();
       createGenerator(config);
-      return tableBuilds.count - before;
+      return vi.mocked(buildPhonotacticTables).mock.calls.length;
     };
     expect(builds(copySettings(englishConfig))).toBe(0);
     expect(builds({ ...englishConfig, bannedWordFinalCodas: [["n", "s"]] })).toBe(1);
