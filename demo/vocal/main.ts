@@ -253,7 +253,8 @@ async function loadVoice(): Promise<AudioEngine | undefined> {
 
 void (async () => {
   const voice = loadVoice();
-  if (current) await voice; // without a ready-made word, the voice has nothing to say yet
+  // Without a ready-made word, the voice has nothing to say yet. If its download is stuck, new words need not wait.
+  if (current) await Promise.race([voice, new Promise((done) => setTimeout(done, 20_000))]);
   await loadGenerator();
   const engine = await voice;
   if (engine) void showHead(engine);

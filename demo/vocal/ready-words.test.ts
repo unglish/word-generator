@@ -31,13 +31,19 @@ function makeElement() {
 /** Runs the scripts of the voice page on a stand-in document. Its voice and its generator arrive when told to. */
 async function openPage({ readyWords = ready as object | null, affixes = true, visit = "navigate" } = {}) {
   const elements = new Map<string, ReturnType<typeof makeElement>>();
-  const element = (id: string) => elements.get(id) ?? elements.set(id, makeElement()).get(id)!;
+  // The page's first script sees only what stands above it.
+  const above = html.slice(0, html.indexOf("<script>", html.indexOf('id="ready-words"')));
+  const element = (id: string, page = html) => {
+    if (!page.includes(`id="${id}"`)) return null as never;
+    return elements.get(id) ?? elements.set(id, makeElement()).get(id)!;
+  };
   const [json, script] = (readyWords ? injectReadyWords(html, readyWords) : html)
     .split('id="ready-words">')[1].split("<script>").map((part) => part.split("</script>")[0]);
   element("ready-words").textContent = json;
   element("speak").disabled = true;
   element("morph").checked = affixes;
-  vi.stubGlobal("document", { getElementById: element, addEventListener() {} });
+  let arrived = above;
+  vi.stubGlobal("document", { getElementById: (id: string) => element(id, arrived), addEventListener() {} });
   vi.stubGlobal("window", { setTimeout: (run: () => void) => setTimeout(run) });
   vi.stubGlobal("requestAnimationFrame", () => {});
   vi.stubGlobal("fetch", async () => new Response());
@@ -46,6 +52,7 @@ async function openPage({ readyWords = ready as object | null, affixes = true, v
   // In a browser, main.ts sees what the script in the page declares.
   const declared = new Function(`${script}\nreturn { firstWord, nextReadyWord, fillWord };`)() as object;
   for (const [name, value] of Object.entries(declared)) vi.stubGlobal(name, value);
+  arrived = html;
 
   const voice = download(undefined);
   const words = download(generator);
@@ -53,7 +60,8 @@ async function openPage({ readyWords = ready as object | null, affixes = true, v
   const speakText = vi.fn();
   const engine = { ctx: { state: "running" }, prime() {}, start: async () => {}, setBody() {}, setSource() {}, setVolume() {}, testSpeed() {} };
   vi.resetModules();
-  vi.doMock("./iosAudio.ts", () => ({ isLikelyIosSafari: () => false, unlockIosPlaybackSession() {} }));
+  const unlockSound = vi.fn();
+  vi.doMock("./iosAudio.ts", () => ({ isLikelyIosSafari: () => false, unlockIosPlaybackSession: unlockSound }));
   vi.doMock("./chimera/wasm/chimera.ts", () => ({ initChimera: () => { asked.push("voice"); return voice.promise; } }));
   vi.doMock("./chimera/worklet/processor.ts?worker&url", () => ({ default: "worklet.js" }));
   vi.doMock("./chimera/ui/speech.ts", () => ({ speakText, stopSpeaking() {} }));
@@ -65,7 +73,7 @@ async function openPage({ readyWords = ready as object | null, affixes = true, v
   await import("./main.ts");
 
   return {
-    voice, words, asked, speakText, firstPaint, shown,
+    voice, words, asked, speakText, unlockSound, firstPaint, shown,
     status: () => element("status").textContent,
     canSpeak: () => !element("speak").disabled,
     switchAffixes: (on: boolean) => { element("morph").checked = on; },
@@ -81,7 +89,7 @@ async function openPage({ readyWords = ready as object | null, affixes = true, v
 }
 
 beforeEach(() => { vi.spyOn(console, "warn").mockImplementation(() => {}); });
-afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("ready-made words", () => {
   it.each([["with", true], ["without", false]])("look and sound like the words that the page makes itself, %s affixes", async (_, affixes) => {
@@ -96,7 +104,7 @@ describe("ready-made words", () => {
     const live = [];
     const expected = [];
     // The build uses these seeds too. A few more, because it skips some words.
-    for (let seed = 0; seed < 2 * COUNT + 5; seed++) {
+    for (let seed = 0; seed < 4 * COUNT; seed++) {
       vi.spyOn(Math, "random").mockImplementation(generator.createSeededRng(seed));
       page.press("generate");
       live.push(await page.speak());
@@ -107,9 +115,24 @@ describe("ready-made words", () => {
     expect(live).toEqual(expect.arrayContaining(readyMade));
   });
 
-  it("leave out repeated spellings and words that look rude", () => {
-    const words = ["wug", "agroshities", "blick", "Poof", "wug", "tulver", "mave"];
-    const generateWord = ({ seed }: { seed: number }) => ({ written: { clean: words[seed] }, pronunciation: "" });
+  it("are put into the page by the build", () => {
+    const { scripts } = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { scripts: { build: string } };
+    expect(scripts.build).toContain("vite build");
+    expect(scripts.build.split("vite build")[1]).toContain("node scripts/inject-ready-words.js");
+  });
+
+  it("are there for the first paint", () => {
+    // Chrome waits for this element before it paints, so it has to come after the script.
+    const [, waitsFor] = /<link rel="expect" href="#(.+?)" blocking="render"/.exec(html)!;
+    expect(html.indexOf(`id="${waitsFor}"`)).toBeGreaterThan(html.indexOf("if (firstWord) fillWord(firstWord);"));
+  });
+
+  it("leave out repeated spellings, real words, and words that look or sound rude", () => {
+    const sound = (...sounds: string[]) => sounds.map((sound) => ({ sound }));
+    const bich = [{ onset: sound("b"), nucleus: sound("ɪ"), coda: sound("tʃ") }];
+    const words = ["wug", "yellow", "bich", "blick", "Prickies", "wug", "tulver", "mave"];
+    const generateWord = ({ seed }: { seed: number }) =>
+      ({ written: { clean: words[seed] }, pronunciation: "", syllables: words[seed] === "bich" ? bich : [] });
     const { withAffixes, withoutAffixes } = makeReadyWords({ generateWord, toNarrowPronunciation: () => "" }, 2);
     expect([withAffixes, withoutAffixes].map((list) => list.map(({ written }) => written))).toEqual([["wug", "blick"], ["tulver", "mave"]]);
   });
@@ -119,6 +142,7 @@ describe("ready-made words", () => {
     const seen = [page.firstPaint];
     for (let i = 1; i < COUNT; i++) { page.press(i % 2 ? "generate" : "both"); seen.push(page.shown()); }
     expect(spellings(seen)).toEqual(spellings(ready.withAffixes));
+    expect(page.unlockSound).toHaveBeenCalledTimes(COUNT - 1); // an iPhone plays sound only after a press unlocks it
     expect(page.status()).toBe("Voice still loading…");
     await new Promise((resolve) => setTimeout(resolve, 30)); // enough to ask for another file too early
     expect(page.asked).toEqual(["voice"]);
@@ -151,6 +175,16 @@ describe("ready-made words", () => {
   it("start without affixes when the browser may still turn the switch off", async () => {
     const page = await openPage({ visit: "back_forward" });
     expect(spellings(ready.withoutAffixes)).toContain(page.firstPaint.written);
+  });
+
+  it("give way to new ones even if the voice's download is stuck", async () => {
+    vi.useFakeTimers();
+    const page = await openPage();
+    await vi.advanceTimersByTimeAsync(19_000);
+    expect(page.asked).toEqual(["voice"]);
+    await vi.advanceTimersByTimeAsync(1_000);
+    vi.useRealTimers();
+    await until(() => expect(page.asked).toEqual(["voice", "generator"]));
   });
 
   it("keep the voice working when the generator does not load, and the page says so", async () => {

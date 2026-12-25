@@ -3,8 +3,8 @@
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 
-import { isRude } from '../demo/grammar/index.js';
 import { makeWord } from '../demo/vocal/words.js';
+import { canGreet } from './lib/first-words.js';
 
 // For each position of the Include affixes switch. A word costs about 20 bytes once the page is compressed.
 const COUNT = 100;
@@ -12,7 +12,7 @@ const EMPTY = '<script type="application/json" id="ready-words"></script>';
 
 /**
  * The first words of the voice page, all spelled differently. They use the seeds 0, 1, 2 and so on.
- * Every visitor gets one of these, so words that look rude are left out.
+ * Every visitor gets one of these, so real words and rude ones are left out.
  */
 export function makeReadyWords(generator, count = COUNT) {
   const spellings = new Set();
@@ -20,10 +20,11 @@ export function makeReadyWords(generator, count = COUNT) {
   const makeList = morphology => {
     const list = [];
     while (list.length < count) {
-      const word = makeWord(generator, { seed: seed++, morphology });
-      if (spellings.has(word.written) || isRude({ text: word.written })) continue;
-      spellings.add(word.written);
-      list.push(word);
+      const word = generator.generateWord({ seed: seed++, morphology });
+      const spelling = word.written.clean;
+      if (spellings.has(spelling) || !canGreet(word)) continue;
+      spellings.add(spelling);
+      list.push(makeWord({ ...generator, generateWord: () => word }));
     }
     return list;
   };
@@ -40,5 +41,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const page = new URL('../dist-demo/vocal.html', import.meta.url);
   const readyWords = makeReadyWords(await import('../dist/index.js'));
   fs.writeFileSync(page, injectReadyWords(fs.readFileSync(page, 'utf-8'), readyWords));
-  console.log(`✓ Injected ready-made words: ${COUNT} with affixes, ${COUNT} without`);
+  console.log(`✓ Injected ready-made words, ${COUNT} with affixes and ${COUNT} without:`);
+  for (const list of Object.values(readyWords)) console.log(list.map(({ written }) => written).join(', '));
 }
