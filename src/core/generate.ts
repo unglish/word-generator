@@ -135,6 +135,8 @@ export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
 
 type AttemptContext = WordGenerationContext & StreamContext & {
   targetPhonemeCount: number;
+  /** Consonants that a suffix has added to the root. The target does not count them. */
+  addedConsonants: number;
   attemptIndex: number;
 };
 
@@ -184,7 +186,7 @@ function spellLexicalRoot(
     following: morphology?.suffixWritten,
     affixed: morphology !== undefined,
     prefixed: !!morphology?.prefixWritten,
-    acceptsLength: () => countPhonemes(root) === context.targetPhonemeCount,
+    acceptsLength: () => countPhonemes(root) - context.addedConsonants === context.targetPhonemeCount,
   };
   const { written, spelling } = traceStage(context.trace, "generateWrittenForm", input, () => writeRoot(rt.writer, input));
   context.word.written = written;
@@ -265,9 +267,10 @@ function resolveAffixedRoot(
       if (resolved.suffixChoice) traceCollector.morphologyTrace.suffixChoice = resolved.suffixChoice;
     }
     if (activePlan.suffix?.openFinalNucleusReplacements?.length) {
-      repairAffixBoundaryNucleus(
+      context.addedConsonants = repairAffixBoundaryNucleus(
         context,
         rt.nucleusRepair,
+        rt.positionPhonemes.coda,
         activePlan.suffix.openFinalNucleusReplacements,
         activePlan.suffix.written,
       );
@@ -431,6 +434,7 @@ function generateOneWordFromKey(
       currSyllableIndex: 0,
       rootRepetition: rt.rootRepetition,
       targetPhonemeCount: targetPhonemeCountRoot,
+      addedConsonants: 0,
       trace: traceCollector,
     };
     runPipeline(rt, context, affixPlan, () => wordStreams.freshWord("engine_word"), rootTargets);
@@ -442,7 +446,7 @@ function generateOneWordFromKey(
   const spell = (context: AttemptContext) => {
     const affixed = affixPlan ? resolveAffixedRoot(rt, context, affixPlan) : undefined;
     const spelled = spellAttempt(rt, context, affixed);
-    const phonemes = countPhonemes(spelled.root);
+    const phonemes = countPhonemes(spelled.root) - context.addedConsonants;
     return {
       value: { context, spelled },
       score: scoreGenerationAttempt(phonemes, context.targetPhonemeCount),

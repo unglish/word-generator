@@ -37,7 +37,7 @@ With the tag `archive/pr-568` available locally, `npm run fit:suffixes` rebuilds
 [the table](../src/config/data/american/fitted-suffixes-v1.json) from the 20,778
 suffixed forms behind the [inflection reference](inflection-reference.md). Every
 suffix count must match the
-[lexicon reference](../src/config/lexicon-reference.ts).
+[lexicon reference](../src/config/data/american/lexicon-reference.ts).
 
 - Rows with fewer than 3 forms are left out, or 20 for a whole syllable.
 - A rime or syllable with at least 20 forms and no -ed or -ing rules both out.

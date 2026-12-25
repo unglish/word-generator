@@ -17,6 +17,16 @@ const ANY_LANGUAGE = [
   "src/config/optional-setting.ts",
 ];
 
+/** What the varieties of English share. Each variety's own data comes in through EnglishVariety. */
+const SHARED_ENGLISH = [
+  "src/config/affix-families.ts",
+  "src/config/english-roots.ts",
+  "src/config/english-suffixes.ts",
+  "src/config/english-variety.ts",
+  "src/config/weights.ts",
+  "src/elements/english-inventory.ts",
+];
+
 /** Let `modules` import nothing but `allowed`. */
 function importBoundary(modules, allowed, message) {
   return {
@@ -70,6 +80,10 @@ export default tseslint.config(
     },
   },
   importBoundary(ANY_LANGUAGE, ANY_LANGUAGE, "The generator core works for any language. Take the data from the generator's config."),
+  importBoundary(
+    SHARED_ENGLISH, [...ANY_LANGUAGE, ...SHARED_ENGLISH],
+    "Varieties of English share this file. Take their data from the EnglishVariety it is given.",
+  ),
   {
     files: ["src/core/**/*.ts"],
     ignores: ["**/*.test.ts"],
