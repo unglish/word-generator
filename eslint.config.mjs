@@ -27,6 +27,14 @@ function importBoundary(modules, allowed, message) {
   };
 }
 
+const SOUND_MESSAGE = "src/core works for any language. Name sounds in the generator's config, or test a sound's features.";
+const IPA_STRING = { selector: "Literal[value=/[æðŋθɐ-ʯ]/]", message: SOUND_MESSAGE };
+/** One letter can name a sound, as "s" and "i:" do. A flag passed to RegExp is not a sound. */
+const ONE_LETTER_STRING = {
+  selector: "Literal[value=/^[a-z]:?$/]:not(NewExpression[callee.name='RegExp'] > Literal)",
+  message: SOUND_MESSAGE,
+};
+
 /** Keep a module family's own config apart from the language config that `adapters` translates. */
 function languageConfigBoundary(subject, adapters) {
   return {
@@ -62,6 +70,17 @@ export default tseslint.config(
     },
   },
   importBoundary(ANY_LANGUAGE, ANY_LANGUAGE, "The generator core works for any language. Take the data from the generator's config."),
+  {
+    files: ["src/core/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: { "no-restricted-syntax": ["error", IPA_STRING] },
+  },
+  {
+    // Writers and morphology also compare written letters.
+    files: ["src/core/**/*.ts"],
+    ignores: ["**/*.test.ts", "src/core/writers/**", "src/core/morphology/**"],
+    rules: { "no-restricted-syntax": ["error", IPA_STRING, ONE_LETTER_STRING] },
+  },
   {
     // Root engines are built from the config's root section and the shared
     // phonology. Only config-sections.ts splits a LanguageConfig into those.

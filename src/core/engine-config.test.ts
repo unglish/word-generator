@@ -180,6 +180,20 @@ describe("engine-owned configuration", () => {
     expect(pronunciations(hRelabelledAsGlide())).not.toEqual(pronunciations(englishConfig));
   });
 
+  it("draws no syllable that starts with one of the config's glides straight after a vowel", () => {
+    const hAfterVowel = (config: LanguageConfig) => {
+      const generator = createGenerator({
+        ...config,
+        hiatusPolicy: { ...englishConfig.hiatusPolicy!, postVowelGlideMultiplier: 0, fallbackBridgeOnsets: [["n", 1]] },
+      });
+      return Array.from({ length: 1_000 }, (_, seed) => generator.generateWord({ seed, morphology: false, trace: true }))
+        .map(({ trace }) => trace!.stages.find(({ name }) => name === "generateSyllables")!.after)
+        .filter(drawn => drawn.some((syllable, i) => syllable.onset[0] === "h" && drawn[i - 1]?.coda.length === 0));
+    };
+    expect(hAfterVowel(englishConfig)).not.toEqual([]);
+    expect(hAfterVowel(hRelabelledAsGlide())).toEqual([]);
+  });
+
   it("reduces vowels to the config's own phonemes", () => {
     const generator = createGenerator({
       ...englishConfig,

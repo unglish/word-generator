@@ -3,7 +3,7 @@ import type { Phoneme, Syllable } from "../../types.js";
 
 const VOWEL_LETTERS = "aeiouy";
 /** Consonant letters that a vowel's own spelling can run through before a final e (`cure`, `awe`). */
-const VOWEL_PART_LETTERS: Readonly<Record<string, string>> = { r: "r", w: "w" };
+const VOWEL_PART_LETTERS = "rw";
 
 function isVowelLetter(letter: string | undefined): boolean {
   return letter !== undefined && VOWEL_LETTERS.includes(letter);
@@ -20,8 +20,7 @@ function softensLetter(letters: string, coda: Phoneme): boolean {
  * vowel's letters (`cure`, `awe`, `centre`) rather than spelling the onset (`lare`).
  */
 function partOfVowelLetters(letter: string | undefined, syllable: Syllable): boolean {
-  const sound = letter === undefined ? undefined : VOWEL_PART_LETTERS[letter];
-  return sound !== undefined && syllable.onset.at(-1)?.sound !== sound;
+  return letter !== undefined && VOWEL_PART_LETTERS.includes(letter) && syllable.onset.at(-1)?.sound !== letter;
 }
 
 /** A hard c or g before `re` (`acre`, `ogre`), which `er` would soften. */

@@ -161,6 +161,7 @@ export function prepareRimes(
     const vowel = nucleus[0]?.sound ?? "";
     const onsetTail = onset.at(-1)?.sound ?? "";
     // A cluster ending in the same phone must never share a singleton's CəC weights.
+    // eslint-disable-next-line no-restricted-syntax -- finalSchwaCodas counts codas after this vowel by definition.
     const single = onset.length === 1 && nucleus.length === 1 && vowel === "ə" && length === 1;
     const key = `${vowel}/${length}/${onsetKey(onset)}/${single}`;
     let entry = distributions.get(key);
@@ -235,24 +236,11 @@ export interface FittedRules extends RootRules {
 /** Phonemes by sound whose features define a fitted model's natural classes. */
 export type PhonemeClassMap = ReadonlyMap<string, Phoneme>;
 
-/** Natural class used for onset→nucleus backoff (mirrors E2 X4). */
+/** The class of an onset's last sound, used for onset→nucleus backoff (mirrors E2 X4). */
 export function naturalClass(sound: string, classes: PhonemeClassMap): string {
   if (sound === "#") return "edge";
   const phone = classes.get(sound);
-  if (!phone) return `unknown:${sound}`;
-  if (
-    phone.mannerOfArticulation === "highVowel" ||
-    phone.mannerOfArticulation === "midVowel" ||
-    phone.mannerOfArticulation === "lowVowel"
-  ) {
-    if (sound === "ɚ") return "vowel:rhotic";
-    if (sound === "ə") return "vowel:schwa";
-    if (phone.tense === false && ["ɪ", "ɛ", "æ", "ʌ", "ʊ", "ɜ"].includes(sound)) {
-      return "vowel:checked";
-    }
-    return "vowel:free";
-  }
-  return `consonant:${phone.mannerOfArticulation}`;
+  return phone ? `consonant:${phone.mannerOfArticulation}` : `unknown:${sound}`;
 }
 
 /** Shared variety hard-ban filter for a fully drawn onset or coda cluster. */
