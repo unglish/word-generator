@@ -1,6 +1,7 @@
 /**
- * Engine-owned configuration: a generator has one config. Legality tables and
- * stress rules are built from it once and shared; the shipped root engine
+ * Engine-owned configuration: a generator has one config. Its engine and the
+ * rest of its pipeline read one set of legality tables and stress rules built
+ * from it, which generators with equal settings share. The shipped root engine
  * takes its other settings from its own config, translated once from that
  * language config.
  */
@@ -86,10 +87,28 @@ describe("engine-owned configuration", () => {
     }
   });
 
-  it("builds the legality tables once per generator", () => {
-    const before = tableBuilds.count;
-    createGenerator(englishConfig);
-    expect(tableBuilds.count - before).toBe(1);
+  it("ignores edits to a word after returning it", () => {
+    // A ban on a coda English never has: the same words from parts no other generator has used yet.
+    const generator = createGenerator({
+      ...englishConfig,
+      bannedWordFinalCodas: [...englishConfig.bannedWordFinalCodas!, ["h", "h"]],
+    });
+    const untouched = createGenerator(englishConfig);
+    for (let seed = 0; seed < 600; seed++) {
+      const word = generator.generateWord({ seed, trace: true });
+      expect(word, `seed ${seed}`).toEqual(untouched.generateWord({ seed, trace: true }));
+      wreck(word);
+    }
+  });
+
+  it("builds one set of legality tables for equal settings and another for changed ones", () => {
+    const builds = (config: LanguageConfig) => {
+      const before = tableBuilds.count;
+      createGenerator(config);
+      return tableBuilds.count - before;
+    };
+    expect(builds(copySettings(englishConfig))).toBe(0);
+    expect(builds({ ...englishConfig, bannedWordFinalCodas: [["n", "s"]] })).toBe(1);
   });
 
   it("records the joint-rime-onset engine id in traces", () => {
