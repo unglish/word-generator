@@ -1,6 +1,7 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { loadJson } from "../../cli-helpers.js";
 import { createCollector } from "./collection-core.js";
 import { CollectorJournal, initializeCollector } from "./collection-journal.js";
 import { createCollectorServer } from "./collection-server.js";
@@ -12,12 +13,11 @@ const { values } = parseArgs({ args, options: {
   input: { type: "string" }, plan: { type: "string" }, roster: { type: "string" }, out: { type: "string" }, port: { type: "string" },
 } });
 function required(key: keyof typeof values): string { const value = values[key]; if (!value) throw new Error(`--${key} is required.`); return value; }
-async function load<T>(path: string): Promise<T> { return JSON.parse(await readFile(resolve(path), "utf8")); }
 async function save(path: string, value: unknown): Promise<void> { await writeFile(path, JSON.stringify(value) + "\n", { flag: "wx", mode: 0o600 }); }
 try {
   if (command === "initialize") {
-    const comparison = await load<WrittenComparison>(required("input")), plan = await load<ComparisonPlan>(required("plan"));
-    const roster = values.roster ? await load<EnrollmentRoster>(values.roster) : null;
+    const comparison = await loadJson<WrittenComparison>(required("input")), plan = await loadJson<ComparisonPlan>(required("plan"));
+    const roster = values.roster ? await loadJson<EnrollmentRoster>(values.roster) : null;
     const { manifest, credentials } = createCollector(comparison, plan, roster);
     await initializeCollector(resolve(required("out")), manifest, credentials);
     console.log(`Created private collection ${manifest.digest}; participant/owner credentials are in credentials.json. No responses collected.`);

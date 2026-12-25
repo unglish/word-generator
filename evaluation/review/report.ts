@@ -184,7 +184,7 @@ function aggregate(
   };
 }
 
-function morphology(sample: Sample): string {
+export function morphology(sample: Sample) {
   const trace = sample.word.trace;
   if (!trace?.summary.morphologyApplied) return "bare";
   const { prefix, suffix } = trace.morphology ?? {};
