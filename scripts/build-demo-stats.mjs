@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { runInThisContext } from "node:vm";
 import { parentPort, Worker as Thread, workerData } from "node:worker_threads";
 
-import { countInWorkers, defaultSettings } from "../demo/statsRun.js";
+import { countInWorkers, readyFiles } from "../demo/statsRun.js";
 
 /** Runs `statsWorker.js` from `folder` in this thread, as a browser worker would. */
 function actAsWorker(folder, port) {
@@ -46,8 +46,10 @@ if (workerData?.statsFolder) {
   const folder = new URL("../dist-demo/", import.meta.url);
   const [build] = /build \S+ • [^'"`]+? UTC/.exec(readFileSync(new URL("main.js", folder), "utf8")) ?? [];
   if (!build) throw new Error("dist-demo/main.js has no build line. Run scripts/inject-build-info.js first.");
-  const started = performance.now();
-  const totals = await countWords(folder, defaultSettings, Number(process.argv[2] ?? 4));
-  writeFileSync(new URL("statsReady.json", folder), JSON.stringify({ build, settings: defaultSettings, totals }));
-  console.log(`✓ Counted ${defaultSettings.count.toLocaleString("en-US")} words for the Stats tab in ${((performance.now() - started) / 1000).toFixed(1)} s`);
+  for (const [name, settings] of Object.entries(readyFiles)) {
+    const started = performance.now();
+    const totals = await countWords(folder, settings, Number(process.argv[2] ?? 4));
+    writeFileSync(new URL(name, folder), JSON.stringify({ build, settings, totals }));
+    console.log(`✓ Counted ${settings.count.toLocaleString("en-US")} words for ${name} in ${((performance.now() - started) / 1000).toFixed(1)} s`);
+  }
 }
