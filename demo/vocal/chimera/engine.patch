@@ -1,0 +1,344 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index f14137a..6427bda 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -14,6 +14,18 @@ lto = "fat"
+ panic = "abort"
+ debug = false
+ 
++# the speaking page's build: small, except for the sound and its maths
++[profile.speech]
++inherits = "release"
++opt-level = "s"
++strip = true
++
++[profile.speech.package.chimera]
++opt-level = 3
++
++[profile.speech.package.libm]
++opt-level = 3
++
+ [profile.dev]
+ opt-level = 1
+ 
+diff --git a/crates/chimera-wasm/Cargo.toml b/crates/chimera-wasm/Cargo.toml
+index 3c0ff1e..f95e3da 100644
+--- a/crates/chimera-wasm/Cargo.toml
++++ b/crates/chimera-wasm/Cargo.toml
+@@ -9,7 +9,12 @@ publish = false
+ [lib]
+ crate-type = ["cdylib", "rlib"]
+ 
++[features]
++default = ["extras"]
++# the calls for creatures, beatbox, singing and English text
++extras = ["chimera/extras"]
++
+ [dependencies]
+-chimera = { path = "../chimera" }
++chimera = { path = "../chimera", default-features = false }
+ serde = "1"
+ serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+diff --git a/crates/chimera-wasm/src/api.rs b/crates/chimera-wasm/src/api.rs
+index 6174d63..fd879f8 100644
+--- a/crates/chimera-wasm/src/api.rs
++++ b/crates/chimera-wasm/src/api.rs
+@@ -39,6 +39,9 @@ thread_local! {
+     static STATE: RefCell<State> = RefCell::new(State::default());
+ }
+ 
++/// This build answers for creatures, beatbox, singing and English text too.
++const EXTRAS: bool = cfg!(feature = "extras");
++
+ type Res = Result<Value, String>;
+ 
+ fn arg<T: serde::de::DeserializeOwned>(req: &Value, key: &str) -> Result<T, String> {
+@@ -118,15 +121,15 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
+         }
+         // ---------------------------------------------------------------- text → phonemes
+         "tokenizeIpa" => to_json(&ipa::tokenize_ipa(&arg::<String>(req, "text")?)),
+-        "g2pLoad" => {
++        "g2pLoad" if EXTRAS => {
+             st.g2p.load_dict(&arg::<String>(req, "text")?);
+             Ok(json!(true))
+         }
+-        "g2pPhrases" => to_json(&st.g2p.to_phrases(&arg::<String>(req, "text")?)),
+-        "g2pWord" => to_json(&st.g2p.word(&arg::<String>(req, "word")?, arg::<Option<bool>>(req, "reduce")?.unwrap_or(true))),
+-        "lyricsToSyllables" => to_json(&syllables::lyrics_to_syllables(&arg::<String>(req, "text")?, &st.g2p)),
++        "g2pPhrases" if EXTRAS => to_json(&st.g2p.to_phrases(&arg::<String>(req, "text")?)),
++        "g2pWord" if EXTRAS => to_json(&st.g2p.word(&arg::<String>(req, "word")?, arg::<Option<bool>>(req, "reduce")?.unwrap_or(true))),
++        "lyricsToSyllables" if EXTRAS => to_json(&syllables::lyrics_to_syllables(&arg::<String>(req, "text")?, &st.g2p)),
+         // ---------------------------------------------------------------- creatures
+-        "creaturePreview" => {
++        "creaturePreview" if EXTRAS => {
+             let id: String = arg(req, "id")?;
+             let def = chimera::creatures::creature_by_id(&id).ok_or_else(|| format!("no creature {id}"))?;
+             let params: std::collections::BTreeMap<String, f64> = arg::<Option<_>>(req, "params")?.unwrap_or_default();
+@@ -142,15 +145,15 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
+         // so the UI can find a word's span in a plan's timeline
+         "plannedCounts" => to_json(&arg::<Vec<String>>(req, "ipa")?.iter().map(|s| planner::expand(s).map_or(1, |p| p.len())).collect::<Vec<_>>()),
+         "planPhrases" => to_json(&planner::plan_phrases(&arg::<Vec<PhraseInput>>(req, "phrases")?, &arg::<PlanOptions>(req, "options")?)),
+-        "planSong" => to_json(&sing::plan_song(&arg::<Vec<SungNote>>(req, "notes")?, &arg::<SongOptions>(req, "options")?)),
+-        "planNoteOn" => to_json(&sing::plan_note_on(&arg::<Syllable>(req, "syl")?, arg(req, "midi")?, &arg::<NoteOnOptions>(req, "options")?)),
+-        "planNoteOff" => to_json(&sing::plan_note_off(&arg::<Syllable>(req, "syl")?, arg(req, "midi")?, arg::<BodyMix>(req, "body")?)),
+-        "planMelisma" => to_json(&sing::plan_melisma(arg(req, "midi")?, &arg::<MelismaOptions>(req, "options")?)),
++        "planSong" if EXTRAS => to_json(&sing::plan_song(&arg::<Vec<SungNote>>(req, "notes")?, &arg::<SongOptions>(req, "options")?)),
++        "planNoteOn" if EXTRAS => to_json(&sing::plan_note_on(&arg::<Syllable>(req, "syl")?, arg(req, "midi")?, &arg::<NoteOnOptions>(req, "options")?)),
++        "planNoteOff" if EXTRAS => to_json(&sing::plan_note_off(&arg::<Syllable>(req, "syl")?, arg(req, "midi")?, arg::<BodyMix>(req, "body")?)),
++        "planMelisma" if EXTRAS => to_json(&sing::plan_melisma(arg(req, "midi")?, &arg::<MelismaOptions>(req, "options")?)),
+         // ---------------------------------------------------------------- beatbox
+-        "parseBeat" => to_json(&beatbox::parse_beat(&arg::<String>(req, "text")?)),
+-        "formatBeat" => Ok(Value::String(beatbox::format_beat(&arg::<Vec<Option<BeatStep>>>(req, "steps")?))),
+-        "beatReady" => to_json(&beatbox::beat_ready(arg::<BodyMix>(req, "body")?)),
+-        "leadIn" => Ok(json!(BeatPlayer::lead_in(&arg::<String>(req, "id")?, arg::<BodyMix>(req, "body")?))),
++        "parseBeat" if EXTRAS => to_json(&beatbox::parse_beat(&arg::<String>(req, "text")?)),
++        "formatBeat" if EXTRAS => Ok(Value::String(beatbox::format_beat(&arg::<Vec<Option<BeatStep>>>(req, "steps")?))),
++        "beatReady" if EXTRAS => to_json(&beatbox::beat_ready(arg::<BodyMix>(req, "body")?)),
++        "leadIn" if EXTRAS => Ok(json!(BeatPlayer::lead_in(&arg::<String>(req, "id")?, arg::<BodyMix>(req, "body")?))),
+         _ => Err(format!("unknown fn {name}")),
+     }
+ }
+@@ -173,13 +176,13 @@ fn catalog() -> Res {
+         "defaultSource": DEFAULT_SOURCE,
+         "exhaleLabel": planner::EXHALE_LABEL,
+         "bassNote": beatbox::BASS_NOTE,
+-        "beatSounds": &beatbox::BEAT_SOUNDS[..],
++        "beatSounds": if EXTRAS { &beatbox::BEAT_SOUNDS[..] } else { &[] },
+         "beatPresets": &beatbox::BEAT_PRESETS[..],
+         "vowelTargets": vowels,
+         "consonantSymbols": chimera::phonetics::inventory::consonant_symbols(),
+         "demoSongs": songs::DEMO_SONGS,
+         "vowels": vowel_data::VOWELS,
+-        "creatures": &chimera::creatures::CREATURES[..],
++        "creatures": if EXTRAS { &chimera::creatures::CREATURES[..] } else { &[] },
+     }))
+ }
+ 
+diff --git a/crates/chimera-wasm/src/lib.rs b/crates/chimera-wasm/src/lib.rs
+index b087e7b..d5b3728 100644
+--- a/crates/chimera-wasm/src/lib.rs
++++ b/crates/chimera-wasm/src/lib.rs
+@@ -330,7 +330,7 @@ pub unsafe extern "C" fn engine_body_child(h: *mut Handle) -> f64 {
+ 
+ /// Evaluate one of the engine's math functions (diagnostics: native and wasm must agree bit for
+ /// bit). 0 sin 1 cos 2 tan 3 exp 4 ln 5 log10 6 log2 7 pow 8 tanh 9 atan2 10 acos 11 cbrt 12 hypot 13 sqrt.
+-#[unsafe(no_mangle)]
++#[cfg_attr(feature = "extras", unsafe(no_mangle))]
+ pub extern "C" fn chimera_probe(f: u32, x: f64, y: f64) -> f64 {
+     use chimera::math as m;
+     match f {
+@@ -410,7 +410,7 @@ pub fn read_step(b: &[u8]) -> Option<BeatStep> {
+ ///
+ /// # Safety
+ /// `h` must be a live handle.
+-#[unsafe(no_mangle)]
++#[cfg_attr(feature = "extras", unsafe(no_mangle))]
+ pub unsafe extern "C" fn engine_set_beat(h: *mut Handle, has_steps: u32, count: usize, bpm: f64, swing: f64, playing: u32) {
+     let h = handle!(h);
+     if has_steps != 0 {
+@@ -435,7 +435,7 @@ pub unsafe extern "C" fn engine_set_beat(h: *mut Handle, has_steps: u32, count:
+ ///
+ /// # Safety
+ /// `h` must be a live handle.
+-#[unsafe(no_mangle)]
++#[cfg_attr(feature = "extras", unsafe(no_mangle))]
+ pub unsafe extern "C" fn engine_beat_hit(h: *mut Handle) {
+     let h = handle!(h);
+     if let Some(step) = read_step(&h.records[..STEP_RECORD]) {
+@@ -461,7 +461,7 @@ pub unsafe extern "C" fn engine_beat_step(h: *mut Handle) -> f64 {
+ ///
+ /// # Safety
+ /// `h` must be a live handle; `ptr..ptr+len` readable.
+-#[unsafe(no_mangle)]
++#[cfg_attr(feature = "extras", unsafe(no_mangle))]
+ pub unsafe extern "C" fn engine_set_creature(h: *mut Handle, ptr: *const u8, len: usize) -> u32 {
+     let h = handle!(h);
+     let bytes = unsafe { core::slice::from_raw_parts(ptr, len) };
+@@ -503,7 +503,7 @@ pub unsafe extern "C" fn engine_set_creature(h: *mut Handle, ptr: *const u8, len
+ ///
+ /// # Safety
+ /// `h` must be a live handle.
+-#[unsafe(no_mangle)]
++#[cfg_attr(feature = "extras", unsafe(no_mangle))]
+ pub unsafe extern "C" fn engine_set_human(h: *mut Handle) {
+     let h = handle!(h);
+     h.engine.set_creature(None, &[]);
+@@ -514,7 +514,7 @@ pub unsafe extern "C" fn engine_set_human(h: *mut Handle) {
+ ///
+ /// # Safety
+ /// `h` must be a live handle.
+-#[unsafe(no_mangle)]
++#[cfg_attr(feature = "extras", unsafe(no_mangle))]
+ pub unsafe extern "C" fn engine_creature_param(h: *mut Handle, index: usize, value: f64) {
+     handle!(h).engine.set_creature_params(&[(index, value)]);
+ }
+@@ -523,14 +523,14 @@ pub unsafe extern "C" fn engine_creature_param(h: *mut Handle, index: usize, val
+ ///
+ /// # Safety
+ /// `h` must be a live handle.
+-#[unsafe(no_mangle)]
++#[cfg_attr(feature = "extras", unsafe(no_mangle))]
+ pub unsafe extern "C" fn engine_play_call(h: *mut Handle, index: usize, pitch: f64, amp: f64) {
+     handle!(h).engine.play_call(index, opt(pitch), opt(amp));
+ }
+ 
+ /// # Safety
+ /// `h` must be a live handle.
+-#[unsafe(no_mangle)]
++#[cfg_attr(feature = "extras", unsafe(no_mangle))]
+ pub unsafe extern "C" fn engine_stop_call(h: *mut Handle) {
+     handle!(h).engine.stop_call();
+ }
+@@ -542,7 +542,7 @@ pub unsafe extern "C" fn engine_stop_call(h: *mut Handle) {
+ ///
+ /// # Safety
+ /// `h` must be a live handle.
+-#[unsafe(no_mangle)]
++#[cfg_attr(feature = "extras", unsafe(no_mangle))]
+ pub unsafe extern "C" fn engine_creature_telemetry(h: *mut Handle) -> *const f64 {
+     let h = handle!(h);
+     let Some(t) = h.ctele.as_mut() else { return core::ptr::null() };
+@@ -569,7 +569,7 @@ pub unsafe extern "C" fn engine_creature_telemetry(h: *mut Handle) -> *const f64
+ ///
+ /// # Safety
+ /// `h` must be a live handle.
+-#[unsafe(no_mangle)]
++#[cfg_attr(feature = "extras", unsafe(no_mangle))]
+ pub unsafe extern "C" fn engine_score_json(h: *mut Handle) -> u32 {
+     let h = handle!(h);
+     api::set_result(serde_json::to_value(h.engine.score().gestures()).map_err(|e| e.to_string()))
+diff --git a/crates/chimera/Cargo.toml b/crates/chimera/Cargo.toml
+index 4a52dc1..6b08ec2 100644
+--- a/crates/chimera/Cargo.toml
++++ b/crates/chimera/Cargo.toml
+@@ -5,6 +5,11 @@ version.workspace = true
+ edition.workspace = true
+ license.workspace = true
+ 
++[features]
++default = ["extras"]
++# the creatures and the beatbox; without it the engine only speaks
++extras = []
++
+ [dependencies]
+ libm = "=0.2.16"
+ serde = { version = "1", features = ["derive"] }
+diff --git a/crates/chimera/src/anatomy/human.rs b/crates/chimera/src/anatomy/human.rs
+index 62b7d26..d075987 100644
+--- a/crates/chimera/src/anatomy/human.rs
++++ b/crates/chimera/src/anatomy/human.rs
+@@ -1397,6 +1397,8 @@ struct Projection {
+ /// Project a point onto a polyline: arc position, distance, and the side (cross<0 = airway side).
+ fn project_on(pl: &Polyline, cum: &[f64], px: f64, py: f64) -> Projection {
+     let mut best = f64::INFINITY;
++    // squared, a hair above the best: a point beyond it cannot win and needs no exact distance
++    let mut far2 = f64::INFINITY;
+     let (mut bs, mut bx, mut by, mut sign, mut bseg) = (0.0, 0.0, 0.0, 1.0, 0usize);
+     for i in 0..pl.xs.len().saturating_sub(1) {
+         let (ax, ay) = (pl.xs[i], pl.ys[i]);
+@@ -1414,9 +1416,14 @@ fn project_on(pl: &Polyline, cum: &[f64], px: f64, py: f64) -> Projection {
+             t
+         };
+         let (qx, qy) = (ax + ex * t, ay + ey * t);
+-        let d = hypot(px - qx, py - qy);
++        let (dx, dy) = (px - qx, py - qy);
++        if dx * dx + dy * dy > far2 {
++            continue;
++        }
++        let d = hypot(dx, dy);
+         if d < best {
+             best = d;
++            far2 = d * d * (1.0 + 1e-9);
+             bs = cum[i] + t * sqrt(l2);
+             bx = qx;
+             by = qy;
+diff --git a/crates/chimera/src/engine.rs b/crates/chimera/src/engine.rs
+index 735abf3..62d1643 100644
+--- a/crates/chimera/src/engine.rs
++++ b/crates/chimera/src/engine.rs
+@@ -224,8 +224,8 @@ impl Engine {
+             }
+             let n = (SUB_BLOCK - phase).min(out.len() - i);
+             match self.creature.as_mut() {
+-                Some(c) => c.render(&mut out[i..i + n]),
+-                None => self.voice.render(&mut out[i..i + n]),
++                Some(c) if cfg!(feature = "extras") => c.render(&mut out[i..i + n]),
++                _ => self.voice.render(&mut out[i..i + n]),
+             }
+             i += n;
+             self.pos += n as u64;
+@@ -234,7 +234,7 @@ impl Engine {
+ 
+     /// Per-sub-block bookkeeping: the sequencer schedules the hits within its horizon.
+     fn sub_block_start(&mut self) {
+-        if self.creature.is_some() {
++        if self.creature.is_some() || !cfg!(feature = "extras") {
+             return; // the human voice (and its sequencer) waits while a creature plays
+         }
+         let voice = &mut self.voice;
+diff --git a/crates/chimera/src/lib.rs b/crates/chimera/src/lib.rs
+index 102accc..ee8f36e 100644
+--- a/crates/chimera/src/lib.rs
++++ b/crates/chimera/src/lib.rs
+@@ -56,5 +56,6 @@ pub fn init() {
+     phonetics::inventory::init();
+     phonetics::beatbox::init();
+     phonetics::ipa::init();
++    #[cfg(feature = "extras")]
+     creatures::init();
+ }
+diff --git a/crates/chimera/src/math.rs b/crates/chimera/src/math.rs
+index c03a439..7162845 100644
+--- a/crates/chimera/src/math.rs
++++ b/crates/chimera/src/math.rs
+@@ -67,9 +67,27 @@ pub fn atan(x: f64) -> f64 {
+ pub fn cbrt(x: f64) -> f64 {
+     libm::cbrt(x)
+ }
++/// `libm::hypot`, bit for bit, with the processor's square root: on wasm libm computes its own in
++/// integers. Both round correctly. Values that libm scales first, and NaN, go to libm.
+ #[inline(always)]
+ pub fn hypot(x: f64, y: f64) -> f64 {
+-    libm::hypot(x, y)
++    let (a, b) = (x.abs(), y.abs());
++    let (hi, lo) = if a < b { (b, a) } else { (a, b) };
++    if !(lo > 1e-130 && hi < 1e150 && hi < lo * 1e18) {
++        return libm::hypot(x, y);
++    }
++    let (hx, lx) = square(hi);
++    let (hy, ly) = square(lo);
++    (ly + lx + hy + hx).sqrt()
++}
++/// x * x and its rounding error (Dekker), as in libm's hypot.
++#[inline(always)]
++fn square(x: f64) -> (f64, f64) {
++    let xc = x * 134217729.0;
++    let xh = x - xc + xc;
++    let xl = x - xh;
++    let hi = x * x;
++    (hi, xh * xh - hi + 2.0 * xh * xl + xl * xl)
+ }
+ #[inline(always)]
+ pub fn sinh(x: f64) -> f64 {
+@@ -287,4 +305,21 @@ mod tests {
+         assert_eq!(js_round(0.49999999999999994), 0.0);
+         assert_eq!(js_round(-0.6), -1.0);
+     }
++    #[test]
++    fn hypot_matches_libm_bit_for_bit() {
++        let mut s = 0x9e3779b97f4a7c15u64;
++        let mut next = || {
++            s ^= s << 13;
++            s ^= s >> 7;
++            s ^= s << 17;
++            s
++        };
++        for i in 0..20_000_000 {
++            // any bit pattern, then distances of the size a vocal tract has (cm)
++            let mut side = || if i % 2 == 0 { f64::from_bits(next()) } else { (next() >> 11) as f64 / 1e14 - 40.0 };
++            let (x, y) = (side(), side());
++            let (ours, libm) = (hypot(x, y), libm::hypot(x, y));
++            assert!(ours.to_bits() == libm.to_bits() || (ours.is_nan() && libm.is_nan()), "{x:e} {y:e}: {ours:e} {libm:e}");
++        }
++    }
+ }

@@ -4,6 +4,14 @@ date: 2026-11-08T19:52:33Z
 3D head commit: 092b16ce12b927d473c884ca2dfae53ce1b995df
 date: 2026-11-09 (anatomy3d vendor)
 
+wasm/chimera.wasm is a CHANGED BUILD, not the author's own file. It is made from the
+speak-path commit, a later speed fix from the same project (e780f7d, by oso) and engine.patch. It sounds the same, but it can only speak: creatures, beatbox, singing and
+reading English text are left out. ../README.md has the steps to make it again.
+worklet/processor.ts and wasm/engine.ts still have the code that asks for those parts.
+Nothing here uses it. With this file the messages beat, beatHit, creature and stopCall
+stop the voice ("engine stopped: TypeError: ... is not a function"), and the calls fail
+with "unknown fn ...".
+
 files:
 - wasm/, worklet/, audio/
 - ui/{speech,creatureVisuals,analysis,body,colors,headView}.ts
