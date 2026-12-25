@@ -19,6 +19,7 @@ function openPage({ readyCards = undefined as object | undefined, affixes = true
     const listeners: ((event: object) => void)[] = [];
     return {
       id, listeners, textContent: "", checked: affixes,
+      classList: { contains: () => false },
       addEventListener: (_: string, listener: () => void) => { listeners.push(listener); },
       replaceChildren(...children: { textContent: string }[]) { this.textContent = children.map(c => c.textContent).join("\n"); },
     };
