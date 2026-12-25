@@ -209,17 +209,22 @@ it("is tested once by the page, before Speak can be pressed", async () => {
   const element = (id: string) => elements.get(id) ?? elements.set(id, {
     value: "", checked: false, disabled: false, style: {}, classList: { add() {}, remove() {}, toggle() {} }, addEventListener() {},
   }).get(id)!;
+  element("speak").disabled = true;
   vi.stubGlobal("document", { getElementById: element, addEventListener() {} });
   vi.stubGlobal("requestAnimationFrame", () => {});
+  vi.stubGlobal("fetch", async () => new Response());
+  vi.stubGlobal("firstWord", { written: "wug", ipa: "wʌɡ" }); // For a page that has its first word ready-made.
   Object.assign(window, { setTimeout: () => 0 });
   const couldSpeak: unknown[] = [];
   const testSpeed = async () => { couldSpeak.push(!element("speak").disabled); };
+  const mountHead = vi.fn(() => ({}));
   vi.doMock("../../dist/index.js", () => ({ generateWord: () => ({ written: { clean: "wug" }, pronunciation: "wʌɡ" }) }));
   vi.doMock("./chimera/wasm/chimera.ts", () => ({ initChimera: async () => {} }));
   vi.doMock("./chimera/ui/speech.ts", () => ({ speakText() {}, stopSpeaking() {} }));
   vi.doMock("./chimera/audio/AudioEngine.ts", () => ({ engine: { testSpeed } }));
-  vi.doMock("./chimera/ui/headView.ts", () => ({ mountHead: () => ({}) }));
+  vi.doMock("./chimera/ui/headView.ts", () => ({ mountHead }));
   await import("./main.ts");
   await vi.waitFor(() => expect(element("speak").disabled).toBe(false));
+  await vi.waitFor(() => expect(mountHead).toHaveBeenCalled());
   expect(couldSpeak).toEqual([false]);
 });
