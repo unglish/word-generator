@@ -1,4 +1,4 @@
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -7,7 +7,7 @@ import { build as bundle } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { countInWorkers, defaultSettings, loadReadyFile, readyFiles, readyTotals, workersFor } from "../../demo/statsRun.js";
-import { countWords } from "../../scripts/build-demo-stats.mjs";
+import { writeReadyFiles } from "../../scripts/build-demo-stats.mjs";
 import { generateWord } from "../index.js";
 
 const file = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
@@ -96,7 +96,7 @@ function countInOnePass({ count, seedStart, morphology, diagnostics }: typeof de
 /** Key order decides how ties sort in the charts, so compare it too. */
 const inOrder = (totals: Totals) => Object.entries(totals).map(([name, counts]) => [name, Object.entries(counts)]);
 
-afterEach(() => { vi.unstubAllGlobals(); });
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("the Stats tab's word counts", () => {
   it.each([
@@ -151,7 +151,7 @@ describe("the ready-made counts", () => {
   const totals = { letters: { a: 1 } };
   const ready = { build, settings: defaultSettings, totals };
 
-  it("match one pass over the words", async () => {
+  it("that the build writes match one pass over the words", async () => {
     const folder = mkdtempSync(join(tmpdir(), "unglish-stats-"));
     try {
       copyFileSync(file("demo/statsWorker.js"), join(folder, "statsWorker.js"));
@@ -164,10 +164,15 @@ describe("the ready-made counts", () => {
           rollupOptions: { input: file("src/worker-entry.js"), output: { entryFileNames: "unglish-worker.js" } },
         },
       });
-      for (const readySettings of Object.values(readyFiles)) {
-        const settings = { ...readySettings, count: 6000 };
-        const counted = await countWords(pathToFileURL(join(folder, "/")), settings, 2);
-        expect(inOrder(JSON.parse(JSON.stringify(counted)))).toEqual(inOrder(countInOnePass(settings)));
+      writeFileSync(join(folder, "main.js"), `const BUILD_INFO = "${build}";`);
+      vi.spyOn(console, "log").mockImplementation(() => {});
+      await writeReadyFiles(pathToFileURL(join(folder, "/")), 2, 6000);
+      vi.stubGlobal("fetch", async (url: string) => new Response(readFileSync(join(folder, url.split("?")[0]))));
+      for (const morphology of [true, false]) {
+        const opened = { ...defaultSettings, morphology };
+        const settings = { ...opened, count: 6000 };
+        const counted = readyTotals(await loadReadyFile(build, opened), build, settings);
+        expect(inOrder(counted as Totals)).toEqual(inOrder(countInOnePass(settings)));
       }
     } finally {
       rmSync(folder, { recursive: true });
@@ -216,7 +221,9 @@ function loadStatsTab() {
     const tag = html.match(new RegExp(`<[^>]* id="${id}"[^>]*>`))?.[0] ?? "";
     return {
       value: tag.match(/ value="([^"]*)"/)?.[1] ?? "", checked: tag.includes(" checked"),
-      textContent: "", innerHTML: "", addEventListener: () => {}, querySelectorAll: () => [],
+      textContent: "", innerHTML: "", querySelectorAll: () => [],
+      act: () => {}, addEventListener(_: string, listener: () => void) { this.act = listener; },
+      shown: false, classList: { contains: () => elements.get(id)!.shown },
     };
   };
   const elements = new Map<string, ReturnType<typeof makeElement>>();
@@ -232,11 +239,13 @@ function loadStatsTab() {
     const totals = { letters: { a: 1 }, bigrams: {}, trigrams: {}, sounds: {}, letterLengths: {}, soundLengths: {} };
     return Promise.resolve(new Response(JSON.stringify({ build, settings: readyFiles[name as keyof typeof readyFiles], totals })));
   });
-  const madeLive = vi.fn(() => () => {});
+  const stopped = vi.fn();
+  const madeLive = vi.fn(() => stopped);
   const scope = {
     $, loadReadyFile, readyTotals, workersFor,
     BUILD_INFO: build,
     countInWorkers: madeLive,
+    morphToggle: $("morph-toggle"),
     useMorph: () => $("morph-toggle").checked,
     document: {
       createElement: () => ({ remove: () => {} }),
@@ -245,10 +254,22 @@ function loadStatsTab() {
     },
   };
   const code = html.split("// ===== STATS TAB =====")[1].split("// ===== DEBUG TAB =====")[0];
-  const runStats = new Function(...Object.keys(scope), `${readFileSync(file("demo/cmuBaselines.js"), "utf8")}
+  const page = new Function(...Object.keys(scope), `${readFileSync(file("demo/cmuBaselines.js"), "utf8")}
     ${code}
-    return runStats;`)(...Object.values(scope)) as (options: { live: boolean }) => Promise<void>;
-  return { $, asked, madeLive, open: () => runStats({ live: false }) };
+    return { runStats, initStats };`)(...Object.values(scope)) as { runStats: (options: { live: boolean }) => Promise<void>; initStats: () => void };
+  return {
+    $, asked, madeLive, stopped,
+    open: () => page.runStats({ live: false }),
+    refresh: () => page.runStats({ live: true }),
+    show(shown: boolean) {
+      $("content-stats").shown = shown;
+      if (shown) page.initStats();
+    },
+    switchAffixes() {
+      $("morph-toggle").checked = !$("morph-toggle").checked;
+      $("morph-toggle").act();
+    },
+  };
 }
 
 describe("the Stats tab", () => {
@@ -276,6 +297,39 @@ describe("the Stats tab", () => {
     await opened;
     expect(tab.asked).toEqual(["statsReady.json"]);
     expect(tab.madeLive).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ settings: withoutAffixes }));
+  });
+
+  it("follows the affix switch while it is open, and when it opens again", async () => {
+    const tab = loadStatsTab();
+    const rightCounts = async (...files: string[]) => {
+      await vi.waitFor(() => expect(tab.$("stats-status").textContent).toBe(BUILT));
+      expect(tab.asked.splice(0)).toEqual(files);
+      tab.$("stats-status").textContent = "";
+    };
+    tab.show(true);
+    await rightCounts("statsReady.json");
+    tab.switchAffixes();
+    await rightCounts("statsReadyNoAffixes.json");
+    // A quick second and third press: only the last one counts.
+    tab.switchAffixes();
+    tab.switchAffixes();
+    await rightCounts("statsReady.json", "statsReadyNoAffixes.json");
+    tab.show(false);
+    tab.switchAffixes();
+    expect(tab.asked).toEqual([]);
+    tab.show(true);
+    await rightCounts("statsReady.json");
+    expect(tab.madeLive).not.toHaveBeenCalled();
+  });
+
+  it("stops a live run when the affix switch changes", async () => {
+    const tab = loadStatsTab();
+    tab.$("content-stats").shown = true;
+    await tab.refresh();
+    expect(tab.stopped).not.toHaveBeenCalled();
+    tab.switchAffixes();
+    expect(tab.stopped).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(tab.$("stats-status").textContent).toBe(BUILT));
   });
 
   it.each([true, false])("downloads no counts when another setting differs, affixes %s", async morphology => {
