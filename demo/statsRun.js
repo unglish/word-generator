@@ -2,12 +2,18 @@ const WORDS_PER_BATCH = 5000; // a smaller sample is not worth loading a second 
 const MOST_WORKERS = 4;
 const READY_FILE_TIMEOUT_MS = 15_000;
 
-/** What the Stats tab runs when it first opens. The build counts these words ahead of time. */
+/** What the Stats tab runs when it first opens. */
 export const defaultSettings = {
     count: 200000,
     seedStart: 42,
     morphology: true,
     diagnostics: { enabled: false, traceSamplePercent: 10 },
+};
+
+/** The build counts these words ahead of time: one file for each position of the affix switch. */
+export const readyFiles = {
+    'statsReady.json': defaultSettings,
+    'statsReadyNoAffixes.json': { ...defaultSettings, morphology: false },
 };
 
 const isObject = value => value !== null && typeof value === 'object';
@@ -26,10 +32,12 @@ export const workersFor = ({ hardwareConcurrency: cores = 1, deviceMemory: gigab
 export const readyTotals = (file, build, settings) =>
     isObject(file) && file.build === build && same(file.settings, settings) ? file.totals : undefined;
 
-/** Loads the file `scripts/build-demo-stats.mjs` made. Resolves to undefined after any fault. */
-export async function loadReadyFile(build) {
+/** Loads the file `scripts/build-demo-stats.mjs` made for `settings`. Resolves to undefined after any fault, or if it made none. */
+export async function loadReadyFile(build, settings) {
+    const name = Object.keys(readyFiles).find(key => same(readyFiles[key], settings));
+    if (!name) return undefined;
     try {
-        const response = await fetch('statsReady.json?v=' + encodeURIComponent(build), { signal: AbortSignal.timeout(READY_FILE_TIMEOUT_MS) });
+        const response = await fetch(name + '?v=' + encodeURIComponent(build), { signal: AbortSignal.timeout(READY_FILE_TIMEOUT_MS) });
         return await response.json();
     } catch {
         return undefined;
