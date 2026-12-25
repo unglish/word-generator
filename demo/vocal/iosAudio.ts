@@ -3,7 +3,8 @@
  * hardware Ring/Silent switch mutes Chimera while HTMLMediaElement audio still plays.
  * Safari 17+: set navigator.audioSession.type = "playback" inside a user gesture.
  * Older iOS: play a tiny silent <audio> on the same gesture (legacy media-channel unlock).
- * Safe no-op on non-WebKit browsers.
+ * No other device has that switch, and the clip must not play there: it holds no samples, so
+ * Chrome restarts it thousands of times a second and gets too busy to pass on clicks.
  */
 
 type AudioSessionNavigator = Navigator & {
@@ -24,6 +25,7 @@ export function unlockIosPlaybackSession(): void {
     // audioSession is Safari-only and may throw if unavailable mid-gesture
   }
 
+  if (!isIosDevice()) return;
   try {
     if (!legacyUnlockEl) {
       const el = document.createElement("audio");
@@ -46,11 +48,16 @@ export function unlockIosPlaybackSession(): void {
   }
 }
 
-export function isLikelyIosSafari(): boolean {
+/** Any browser on an iPhone or iPad. An iPad can report itself as a Mac, but only an iPad has a touch screen. */
+function isIosDevice(): boolean {
   if (typeof navigator === "undefined") return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+export function isLikelyIosSafari(): boolean {
+  if (!isIosDevice()) return false;
   const ua = navigator.userAgent || "";
-  const iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const webkit = /WebKit/.test(ua);
   const notChrome = !/CriOS|FxiOS|EdgiOS/.test(ua);
-  return iOS && webkit && notChrome;
+  return webkit && notChrome;
 }
