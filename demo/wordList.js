@@ -1,4 +1,7 @@
+// Copied from the build of @unglish/grammar. Import the package by name once it is published.
 import { createLexicon, DEFAULT_SIZES, Lexicon, WORD_CLASSES, wordGeneratorSource } from './grammar/index.js';
+
+export { english, write } from './grammar/index.js';
 
 /** How long one step may coin new words, in milliseconds. */
 const STEP_MS = 16;
