@@ -448,12 +448,29 @@
 
             // Common words race: one worker per spare core, each generating on its own; the page merges their finds.
             let cwWorkers = [];
-            function stopCommonWordsRace() {
+            let runCommonWordsRace; // starts workers for the race under way, if there is one
+            function endCommonWordsWorkers() {
                 cwWorkers.forEach(w => w.terminate());
                 cwWorkers = [];
+            }
+            function stopCommonWordsRace() {
+                endCommonWordsWorkers();
+                runCommonWordsRace = undefined;
                 $('cw-start').disabled = false;
                 $('cw-stop').disabled = true;
             }
+            // The race rests while another tab of the page is shown: its workers end, and fresh ones carry on when the
+            // visitor is back. They do as well as the old ones, because every draw is independent. A quick look at
+            // another tab leaves the race alone, so that quick clicks do not pile up workers.
+            let cwRestTimer;
+            function showCommonWordsRace(shown) {
+                clearTimeout(cwRestTimer);
+                if (!shown) cwRestTimer = setTimeout(endCommonWordsWorkers, 500);
+                else if (!cwWorkers.length) runCommonWordsRace?.();
+            }
+            document.querySelectorAll('.tab-bar button').forEach(button => {
+                button.addEventListener('click', () => showCommonWordsRace(button.dataset.tab === 'content-lexicon'));
+            });
             $('cw-stop').addEventListener('click', () => {
                 stopCommonWordsRace();
                 $('cw-status').textContent += ' · stopped';
@@ -465,21 +482,23 @@
                 $('cw-pills').innerHTML = '';
                 $('cw-status').textContent = 'Starting...';
                 const workerCount = Math.max(1, Math.min(16, (navigator.hardwareConcurrency || 2) - 1));
-                const counts = new Array(workerCount).fill(0);
+                const counts = []; // the draws of every worker this race has had
                 const morphology = useMorph();
                 const found = new Set();
                 let total = 0;
-                const startTime = performance.now();
+                let startTime, ranMs = 0; // running time up to the workers' last message
                 const draws = () => counts.reduce((sum, n) => sum + n, 0);
-                const seconds = () => ((performance.now() - startTime) / 1000).toFixed(1);
+                const seconds = () => (ranMs / 1000).toFixed(1);
                 const workersLabel = workerCount === 1 ? '1 worker' : workerCount + ' workers';
                 const showStatus = () => {
                     $('cw-status').textContent = found.size + '/' + (total || 100) + ' found · ' + draws().toLocaleString() + ' draws · ' + seconds() + 's · ' + workersLabel;
                 };
-                for (let index = 0; index < workerCount; index++) {
+                const startWorker = () => {
+                    const index = counts.push(0) - 1;
                     const worker = new Worker('commonWordsWorker.js');
                     worker.onmessage = function(e) {
                         if (!cwWorkers.includes(worker)) return;
+                        ranMs = performance.now() - startTime;
                         if (e.data.type === 'wordList') {
                             if (!total) {
                                 total = e.data.words.length;
@@ -510,7 +529,13 @@
                     };
                     cwWorkers.push(worker);
                     worker.postMessage({ action: 'findCommonWords', morphology });
-                }
+                    found.forEach(word => worker.postMessage({ action: 'found', word }));
+                };
+                runCommonWordsRace = () => {
+                    startTime = performance.now() - ranMs;
+                    for (let i = 0; i < workerCount; i++) startWorker();
+                };
+                runCommonWordsRace();
             });
 
             // "Pick the Real Word" game — 2 choices, one real, one generated
