@@ -155,9 +155,16 @@ try {
     throw new Error(`Tarball contains archived engines: ${archivedModules.map(({ path }) => path).join(", ")}`);
   }
   // The dictionary tables in dist are built from these sources, whose licences must travel with them.
-  for (const source of ["cmu/ordinary/CMUDICT", "cmu/ordinary/SCOWL", "british/BRITFONE", "british/VARCON"]) {
-    const licence = `data/${source}-LICENSE.txt`;
+  const licences = ["cmu/ordinary/CMUDICT", "cmu/ordinary/SCOWL", "british/BRITFONE", "british/VARCON"]
+    .map((source) => `data/${source}-LICENSE.txt`);
+  for (const licence of licences) {
     if (!packed.files.some(({ path }) => path === licence)) throw new Error(`Tarball lacks ${licence}`);
+  }
+  // npm adds package.json, README.md and LICENSE to every tarball, whatever "files" lists.
+  const allowedOutsideDist = new Set(["package.json", "README.md", "LICENSE", ...licences]);
+  const unexpectedFiles = packed.files.filter(({ path }) => !path.startsWith("dist/") && !allowedOutsideDist.has(path));
+  if (unexpectedFiles.length) {
+    throw new Error(`Tarball contains files outside dist: ${unexpectedFiles.map(({ path }) => path).join(", ")}`);
   }
   // Everyone who installs the package downloads its dependencies, so they must be exactly what dist imports.
   const imported = new Set(packed.files
