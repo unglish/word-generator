@@ -305,15 +305,17 @@
             margin: 0.35em 0 0.6em 0;
         }
     </style>
-    <script src="cmuBaselines.js"></script>
     <script type="module">
         import unglish, * as generator from '../dist/index.js';
-        // Copied from the build of @unglish/grammar. Import the package by name once it is published.
-        import { english, isRealWord, write } from './grammar/index.js';
         import { realWords } from './realwords.js';
-        import { createWordList } from './wordList.js';
 
         const { generateWords } = generator;
+
+        // Only the haiku, sentence, paragraph and game need this code, so the first word does not wait for it.
+        const sentenceCode = import('./wordList.js');
+        sentenceCode.catch(() => {}); // Each part that needs it reports a failed download.
+        const notLoaded = 'This did not load. Check your connection, then reload the page.';
+        let english, write, isRealWord;
 
         const BUILD_INFO = '__BUILD_INFO__'; // Replaced during build
 
@@ -343,14 +345,6 @@
                 utt.rate = 0.85;
                 speechSynthesis.speak(utt);
             }
-
-            // One list of words for the whole page, so the cards share a vocabulary.
-            const wordList = createWordList(() => ({
-                seed: Math.floor(Math.random() * 2 ** 32),
-                generator,
-                suffixes: useMorph() ? 'some' : 'few',
-            }));
-            morphToggle.addEventListener('change', wordList.renew);
 
             const ipa = lexicon => token => token.entry ? lexicon.get(token.entry).forms[token.form].ipa : token.text;
             const render = (tokens, show) => tokens.map((t, i) => {
@@ -399,6 +393,30 @@
                 $('paragraph-stats').textContent = `${invented.length} invented words \u00b7 ${different} different ones`;
             }
 
+            async function loadCards() {
+                let createWordList;
+                try {
+                    ({ createWordList, english, write } = await sentenceCode);
+                } catch {
+                    // Chrome keeps a failed import for the life of the page, so only a reload can fetch it again.
+                    for (const id of ['haiku-written', 'sentence-text', 'paragraph-text']) {
+                        $(id).textContent = notLoaded;
+                    }
+                    return;
+                }
+                // One list of words for the whole page, so the cards share a vocabulary.
+                const wordList = createWordList(() => ({
+                    seed: Math.floor(Math.random() * 2 ** 32),
+                    generator,
+                    suffixes: useMorph() ? 'some' : 'few',
+                }));
+                morphToggle.addEventListener('change', wordList.renew);
+                for (const [name, card] of [['haiku', genHaiku], ['sentence', genSentence], ['paragraph', genParagraph]]) {
+                    $(`refresh-${name}`).addEventListener('click', () => wordList.use(card));
+                    wordList.use(card);
+                }
+            }
+
             // --- Tab switching ---
             document.querySelectorAll('.tab-bar button').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -414,10 +432,7 @@
 
             $('refresh-single').addEventListener('click', genSingleWord);
             $('speak-single').addEventListener('click', speakWord);
-            $('refresh-haiku').addEventListener('click', () => wordList.use(genHaiku));
             $('refresh-slogan').addEventListener('click', genSlogan);
-            $('refresh-sentence').addEventListener('click', () => wordList.use(genSentence));
-            $('refresh-paragraph').addEventListener('click', () => wordList.use(genParagraph));
 
             // ===== LEXICON TAB =====
 
@@ -582,12 +597,36 @@
                 if (lexiconInited) return;
                 lexiconInited = true;
                 genWordWall();
-                newGameRound();
+                sentenceCode.then(
+                    code => { ({ isRealWord } = code); newGameRound(); },
+                    () => { $('game-words').textContent = notLoaded; },
+                );
             }
 
             // ===== STATS TAB =====
 
-            const engLetterFreq = cmuLetters;
+            // Only the charts use the dictionary counts, so they load with the first run.
+            let engLetterFreq;
+            let countsLoading = false;
+            function startStats() {
+                if (engLetterFreq) return runStats();
+                if (countsLoading) return;
+                countsLoading = true;
+                $('stats-status').textContent = 'Loading the dictionary counts...';
+                const script = document.createElement('script');
+                script.src = 'cmuBaselines.js';
+                script.onload = script.onerror = () => {
+                    script.remove();
+                    countsLoading = false;
+                    if (typeof cmuLetters === 'undefined') {
+                        $('stats-status').textContent = 'The dictionary counts did not load. Check your connection, then press \u21bb.';
+                        return;
+                    }
+                    engLetterFreq = cmuLetters;
+                    runStats();
+                };
+                document.head.append(script);
+            }
 
             function pearsonR(xs, ys) {
                 const n = xs.length;
@@ -831,10 +870,10 @@
             function initStats() {
                 if (statsInited) return;
                 statsInited = true;
-                runStats();
+                startStats();
             }
 
-            $('refresh-stats').addEventListener('click', runStats);
+            $('refresh-stats').addEventListener('click', startStats);
 
             let currentSort = 'divergence';
             document.querySelectorAll('.sort-btn').forEach(btn => {
@@ -1317,11 +1356,7 @@
                 genSingleWord();
                 genSlogan();
                 // Let the page paint before the word list is coined.
-                setTimeout(() => {
-                    wordList.use(genHaiku);
-                    wordList.use(genSentence);
-                    wordList.use(genParagraph);
-                });
+                setTimeout(loadCards);
             });
         }
     </script>
