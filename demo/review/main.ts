@@ -181,7 +181,9 @@ async function save(answer: Answer): Promise<void> {
   void flush();
 }
 
-async function flush(): Promise<void> {
+// Waiting answers are retried until they arrive. Only a failed timed retry lengthens the wait, so quick
+// answering during a short fault does not delay recovery.
+async function flush(timedRetry = false): Promise<void> {
   if (flushing || storageFailed || permanentFailure || !session?.assignment) return;
   flushing = true;
   clearTimeout(timer);
@@ -194,7 +196,10 @@ async function flush(): Promise<void> {
         const transient = failure instanceof ApiError && failure.retryable;
         permanentFailure = !transient;
         showError(failure instanceof Error ? failure.message : "Unable to send saved responses.");
-        if (transient && retryCount < 6) timer = setTimeout(() => void flush(), Math.min(30000, 1000 * 2 ** retryCount++));
+        if (transient) {
+          if (timedRetry) retryCount++;
+          timer = setTimeout(() => void flush(true), Math.min(30000, 1000 * 2 ** retryCount));
+        }
         return;
       }
       acceptSession(await store.acknowledge(key, response.response_id));
