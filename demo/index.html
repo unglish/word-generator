@@ -825,6 +825,10 @@
             }
 
             $('refresh-stats').addEventListener('click', () => runStats({ live: true }));
+            morphToggle.addEventListener('change', () => {
+                statsInited = false;
+                if ($('content-stats').classList.contains('active')) initStats();
+            });
 
             let currentSort = 'divergence';
             document.querySelectorAll('.sort-btn').forEach(btn => {
