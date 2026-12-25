@@ -3,6 +3,7 @@ import { resolve } from 'path';
 import { repairAfterRelease } from './demo/repairAfterRelease.js';
 
 export default defineConfig(({ mode }) => {
+  const release = `release ${new Date().toISOString()}`;
   const env = { ...loadEnv(mode, __dirname, 'VITE_REVIEW_'), ...process.env };
   const key = env.VITE_REVIEW_SUPABASE_PUBLISHABLE_KEY || '';
   let privileged = key.startsWith('sb_secret_');
@@ -23,7 +24,7 @@ export default defineConfig(({ mode }) => {
   plugins: [{
     name: 'repair-after-release',
     apply: 'build',
-    transformIndexHtml: html => html.replace('<script', first => `<script>(${repairAfterRelease})()</script>\n${first}`),
+    transformIndexHtml: html => html.replace('<script', first => `<script>(${repairAfterRelease})('${release}')</script>\n${first}`),
   }],
   server: {
     allowedHosts: ['unglish.exe.xyz'],
