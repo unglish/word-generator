@@ -276,12 +276,14 @@ await pool.close();
     process.stderr.write(envErr);
     throw new Error(`parallel NODE_OPTIONS check failed with ${envStatus}`);
   }
-  process.stdout.write("checking root configuration from a strict TypeScript consumer…\n");
-  const fixture = "packed-root-repairs.mts";
-  copyFileSync(join(root, "scripts/fixtures", fixture), join(consumer, fixture));
   const tsc = join(root, "node_modules/typescript/bin/tsc");
-  await run(nodeBin, [tsc, "--strict", "--module", "NodeNext", "--target", "ESNext", fixture], { cwd: consumer });
-  await run(nodeBin, ["packed-root-repairs.mjs"], { cwd: consumer });
+  for (const name of ["packed-root-repairs", "packed-word-types"]) {
+    process.stdout.write(`checking ${name} from a strict TypeScript consumer…\n`);
+    const fixture = `${name}.mts`;
+    copyFileSync(join(root, "scripts/fixtures", fixture), join(consumer, fixture));
+    await run(nodeBin, [tsc, "--strict", "--module", "NodeNext", "--target", "ESNext", fixture], { cwd: consumer });
+    await run(nodeBin, [`${name}.mjs`], { cwd: consumer });
+  }
 
   // The pool starts its workers from a file next to its own, so it stays outside the bundle.
   const pool = "@unglish/word-generator/parallel";
