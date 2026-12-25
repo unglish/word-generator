@@ -96,6 +96,35 @@ function longerDraw({ roll, weights }: FittedDraw) {
   return { letters: choices[i][0], draw: { weights: choices, roll } };
 }
 
+/** Every spelling is a run of the writer's letter groups, so a word that no run of this root's groups makes is ruled out. */
+function spellingCheck(
+  pairsByKey: ReadonlyMap<string, readonly number[]>,
+  letters: readonly string[],
+  oneLetterWords: ReadonlyMap<string, StandaloneSpelling> = new Map(),
+): NonNullable<Writer["couldWrite"]> {
+  const groups = new Map<string, { group: string; second?: string }[]>();
+  const add = (group: string, first: string, second?: string) => {
+    const known = groups.get(first);
+    if (known) known.push({ group, second });
+    else groups.set(first, [{ group, second }]);
+  };
+  for (const [key, pairs] of pairsByKey) {
+    const [first, second] = key.split(" ").map((sound) => sound.replace(/[+-]\$$/, ""));
+    for (const pair of pairs) add(letters[pair], first, second);
+  }
+  for (const [sound, { letter }] of oneLetterWords) add(letter, sound);
+  const fits = (sounds: readonly string[], at: number, word: string, from: number): boolean => {
+    if (at === sounds.length) return from === word.length;
+    return !!groups.get(sounds[at])?.some(({ group, second }) => word.startsWith(group, from)
+      && (second === undefined || second === sounds[at + 1])
+      && fits(sounds, at + (second === undefined ? 1 : 2), word, from + group.length));
+  };
+  return (root, words) => {
+    const sounds = root.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda].map(({ sound }) => sound));
+    return words.some((word) => fits(sounds, 0, word, 0));
+  };
+}
+
 interface SparseCsr {
   readonly start: Int32Array;
   readonly pair: Int32Array;
@@ -1042,6 +1071,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
 
   return {
     id,
+    couldWrite: spellingCheck(rawByKey, rawLetters, config.oneLetterWords),
     write: ({ syllables, rand, trace, acceptsLength, affixed, prefixed, following }) => {
       const ownScratch = !scratchInUse;
       const sc = ownScratch ? sharedScratch : createScratch(ctxStride);

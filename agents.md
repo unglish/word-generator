@@ -74,6 +74,7 @@ Operational guidance for human contributors and coding agents working in
 | Editing a config does not change a generator already built from it. | `src/core/config-sections.ts` copies every setting. `src/core/engine-config.test.ts` empties a config after building from it and compares the words. |
 | The English suffix rules write English words. | `src/core/morphology/suffix-words.test.ts` joins each root and suffix in its table with the generator's own code and compares the whole word. `src/config/british-english.test.ts` does the same for what only British English does. |
 | The English sound rules allow English roots and refuse impossible ones, and the generator obeys them. | `src/core/sound-sequences.test.ts` checks real and impossible words with the generator's own code, then checks 10,000 generated roots. |
+| A search for a few words never misses one. | `src/core/word-search.test.ts` searches for each of 10,000 generated words on its own and must find it, so a new affix or spelling rule cannot slip past the search. |
 | Dependencies and local task notes stay out of the Git index. | `npm run lint` checks the tracked paths, including symlinks. |
 
 ## Pull Request Checklist
