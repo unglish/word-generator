@@ -619,9 +619,6 @@ node --import tsx evaluation/corpus/sample-stage-transitions.ts /tmp/transition-
 cmp evaluation/corpus/stage-transitions.json /tmp/stage-transitions.json
 ```
 
-The sampler uses the checkout's lexicon length weights and requests lexicon
-mode when the checkout's config still has separate mode tables.
-
 ### Nuclei by stress
 
 `roots.nucleiByStress` uses the same audited rows and fitted root-length weights

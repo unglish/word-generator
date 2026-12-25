@@ -12,8 +12,7 @@ export type RootSpeller = (syllables: Syllable[], rand: RNG) => string;
  * The real-word scorer's only call into the writer. It builds the writer the
  * config names through the writer seam (`docs/writer-seam.md`) and spells a
  * root the way the generator spells a bare lexical root, without root
- * selection, medial onset doubling, gap spellings, affixes or the root rime
- * check.
+ * selection, affixes or the root rime check.
  */
 export function createRootSpeller(config: LanguageConfig): RootSpeller {
   const writer = createWriter(configSections(config).spelling);

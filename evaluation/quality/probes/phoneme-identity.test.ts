@@ -8,6 +8,7 @@ import * as generatorApi from "../../../src/index.js";
 import { captureRun } from "../capture.js";
 import { digest } from "../serialization.js";
 import type { Draw, Manifest, Protocol } from "../model.js";
+import { readJson, readShard, replaceArtifact as pinArtifact, saveManifest } from "../test-support/run-archive.js";
 import { analyzeIdentityRun } from "./phoneme-identity.js";
 
 let temporary: string;
@@ -33,30 +34,26 @@ async function fixture(): Promise<string> {
   return directory;
 }
 async function editManifest(directory: string, change: (manifest: Manifest) => void): Promise<void> {
-  const envelope = JSON.parse(await readFile(join(directory, "manifest.json"), "utf8")) as { manifest: Manifest; digest: string };
-  change(envelope.manifest);
-  envelope.digest = digest(envelope.manifest);
-  await writeFile(join(directory, "manifest.json"), JSON.stringify(envelope));
+  const { manifest } = await readJson<{ manifest: Manifest }>(directory, "manifest.json");
+  change(manifest);
+  await saveManifest(directory, manifest);
 }
 async function replaceArtifact(directory: string, file: string, bytes: Buffer): Promise<void> {
-  await writeFile(join(directory, file), bytes);
-  await editManifest(directory, manifest => {
-    const artifact = manifest.artifacts.find(item => item.file === file)!;
-    artifact.bytes = bytes.length; artifact.sha256 = sha(bytes);
-  });
+  const { manifest } = await readJson<{ manifest: Manifest }>(directory, "manifest.json");
+  await pinArtifact(directory, manifest, file, bytes);
+  await saveManifest(directory, manifest);
 }
 /** Observe `directory`, pinning the words of `original` (by default the run's own current contents). */
 async function analyze(directory: string, original = directory) {
   const path = join(original, "manifest.json");
-  const { manifest } = JSON.parse(await readFile(path, "utf8")) as { manifest: Manifest };
+  const { manifest } = await readJson<{ manifest: Manifest }>(original, "manifest.json");
   const words = manifest.artifacts.filter(artifact => artifact.file.startsWith("words/"));
   const wordContent = Object.fromEntries(await Promise.all(words.map(async ({ file }) =>
     [file, sha(gunzipSync(await readFile(join(original, file))))] as const)));
   return analyzeIdentityRun(directory, { manifest: path, manifestDigest: digest(manifest), wordContent });
 }
 async function editDraws(directory: string, change: (draws: Draw[]) => Draw[]): Promise<void> {
-  const draws = gunzipSync(await readFile(join(directory, shard))).toString("utf8").trim().split("\n").map(line => JSON.parse(line) as Draw);
-  await replaceArtifact(directory, shard, gzipSync(change(draws).map(draw => JSON.stringify(draw)).join("\n") + "\n"));
+  await replaceArtifact(directory, shard, gzipSync(change(await readShard(directory, shard)).map(draw => JSON.stringify(draw)).join("\n") + "\n"));
 }
 
 describe("identity archive observer integrity", () => {

@@ -1,15 +1,8 @@
 import type { DrawEvidence } from "./packet.js";
 import { duplicateRate } from "./guide.js";
-import { median } from "./statistics.js";
+import { ARMS, difference, median, range, share, tail, type Arm } from "./statistics.js";
 
-const ARMS = ["before", "after"] as const;
-type Arm = typeof ARMS[number];
-const TAIL_THRESHOLD = 10;
 const RARE_PAIRS_LISTED = 10;
-
-function share(numerator: number, denominator: number) {
-  return { numerator, denominator, rate: denominator ? numerator / denominator : null };
-}
 
 function armMetrics(rows: readonly DrawEvidence[], arm: Arm) {
   const trigram: number[] = [];
@@ -24,7 +17,7 @@ function armMetrics(rows: readonly DrawEvidence[], arm: Arm) {
   }
   return {
     draws: rows.length, projected,
-    trigram: { median: median(trigram), below10: share(trigram.filter(value => value < TAIL_THRESHOLD).length, trigram.length) },
+    trigram: { median: median(trigram), below10: tail(trigram) },
     rarePair: share(rare, projected),
     realPronunciation: share(realPronunciation, projected),
     realSpelling: share(rows.filter(row => row[arm].realSpelling).length, rows.length),
@@ -51,17 +44,14 @@ type Scalar = keyof Scalars;
 
 function changes(before: Scalars, after: Scalars): Record<Scalar, number | null> {
   const keys = Object.keys(before) as Scalar[];
-  return Object.fromEntries(keys.map(key => {
-    const a = before[key], b = after[key];
-    return [key, a === null || b === null ? null : b - a];
-  })) as Record<Scalar, number | null>;
+  return Object.fromEntries(keys.map(key => [key, difference(before[key], after[key])])) as Record<Scalar, number | null>;
 }
 
-function range(list: ReadonlyArray<number | null>) {
-  const present = list.filter((value): value is number => value !== null);
-  if (!present.length) return null;
-  return { min: Math.min(...present), max: Math.max(...present),
-    mean: present.reduce((sum, value) => sum + value, 0) / present.length, seeds: present.length };
+function rangeWithMean(values: ReadonlyArray<number | null>) {
+  const bounds = range(values);
+  if (!bounds) return null;
+  const { min, max, seeds } = bounds;
+  return { min, max, mean: values.reduce<number>((sum, value) => sum + (value ?? 0), 0) / seeds, seeds };
 }
 
 /** Rare pairs by the number of draws containing them in each arm. */
@@ -104,7 +94,7 @@ export function summarizeGuide(rows: readonly DrawEvidence[], seeds: readonly nu
   });
   const keys = Object.keys(bySeed[0]?.delta ?? {}) as Scalar[];
   const spread = (read: (seed: typeof bySeed[number]) => Record<Scalar, number | null>) =>
-    Object.fromEntries(keys.map(key => [key, range(bySeed.map(seed => read(seed)[key]))])) as Record<Scalar, ReturnType<typeof range>>;
+    Object.fromEntries(keys.map(key => [key, rangeWithMean(bySeed.map(seed => read(seed)[key]))])) as Record<Scalar, ReturnType<typeof rangeWithMean>>;
   const before = armMetrics(rows, "before"), after = armMetrics(rows, "after");
   return {
     pooled: { before, after, delta: changes(scalars(before, null), scalars(after, null)) },

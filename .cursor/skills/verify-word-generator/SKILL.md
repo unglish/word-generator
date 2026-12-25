@@ -1,6 +1,6 @@
 ---
 name: verify-word-generator
-description: Verify the installed @unglish/word-generator Node API after changes to seeded generation, morphology, traces, engine selection, or npm packaging. Capture a reproducible consumer run.
+description: Verify the installed @unglish/word-generator Node API after changes to seeded generation, morphology, traces, root engines, or npm packaging. Capture a reproducible consumer run.
 ---
 
 # Verify the word generator
@@ -28,7 +28,7 @@ Run `.cursor/skills/verify-word-generator/verify doctor` to diagnose packaging. 
 
 ```sh
 .cursor/skills/verify-word-generator/verify
-.cursor/skills/verify-word-generator/verify trace engines
+.cursor/skills/verify-word-generator/verify trace morphology
 ```
 
 With no arguments, the helper exercises every mapped feature. Arguments select specific features in one build. The [post-merge test workflow](../../../.github/workflows/tests.yml) runs the full helper. In the same consumer, the [package smoke test](../../../scripts/package-engine-smoke.mjs) replays shipped-engine goldens and compiles and runs a strict TypeScript consumer.
@@ -47,4 +47,4 @@ The smoke test removes its consumer and tarball on success, on an assertion fail
 
 ## Helpers
 
-Run [verify](verify) from the checkout. It captures stdout, stderr, and the exit status. It passes [drive.mjs](drive.mjs) to the package smoke test, which copies the probe into the installed consumer. Use `.cursor/skills/verify-word-generator/verify engines` to run just the doctor and the engine checks before the standard package smoke checks.
+Run [verify](verify) from the checkout. It captures stdout, stderr, and the exit status. It passes [drive.mjs](drive.mjs) to the package smoke test, which copies the probe into the installed consumer. Use `.cursor/skills/verify-word-generator/verify doctor` to run just the identity check before the standard package smoke checks, which cover engine selection.

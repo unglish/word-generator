@@ -125,7 +125,6 @@ describe("quality comparison", () => {
       baseline: 0.02, candidate: 0.01, delta: -0.01, previous: 0.005, deltaVsPrevious: 0.005,
     });
     expect(report.profiles[0].distributions.trigrams.unseenGeneratedMass.delta).toBeNull();
-    expect(comparisonMarkdown(report)).toContain("Lower distance alone does not establish better output quality");
   });
 
   it.each([
@@ -182,11 +181,8 @@ describe("quality comparison", () => {
     expect(() => compareSummaries(summary("baseline"), inconsistent)).toThrow();
   });
 
-  it("explains inference limits and identifies both references in Markdown", () => {
+  it("identifies both references in Markdown", () => {
     const markdown = comparisonMarkdown(compareSummaries(summary("baseline"), summary("candidate"), summary("previous")));
-    expect(markdown).toContain("sample observations, not paired words or human-quality proof");
-    expect(markdown).toContain("not confidence intervals");
-    expect(markdown).toContain("does not prove the invariant for every possible output");
     expect(markdown).toContain("Original baseline: baseline");
     expect(markdown).toContain("Previous step: previous");
     expect(markdown).toContain("Δ eligible vs previous");

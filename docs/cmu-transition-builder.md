@@ -67,7 +67,7 @@ into the runtime TypeScript table. The output parent directory must exist. The
 writer protects runtime, script, corpus, review, demo and experiment directories
 (including all prior Q15 packages), implementation files and the source input,
 including resolved directory aliases. Existing files, hardlinks and symlinks are
-refused. Inputs and implementation are checked again before exclusive creation.
+refused. Inputs and implementation are read once, before the build.
 
 The historical active table remains separate: it contains 976,831 transitions and
 132,603 start events plus 132,603 end events. Those counts do not establish its

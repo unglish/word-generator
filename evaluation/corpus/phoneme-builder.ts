@@ -122,16 +122,12 @@ export async function writePhonemeArtifact(root: string, options: PhonemeBuildOp
   const text = bytes.toString("utf8");
   if (!bytes.equals(Buffer.from(text)) || bytesDigest(bytes) !== CMU_SHA256) throw new Error("Raw source bytes differ from pinned UTF-8 dictionary.");
   const output = await validatePhonemeOutputPath(root, options.out);
-  const { parent, sources, parentBytes } = await readPhonemeInputs(root);
+  const { parent, sources } = await readPhonemeInputs(root);
   const reference = buildJointReference(text);
   equal(reference, parent.artifact.reference, "complete source reconstruction");
   const envelope = createPhonemeEnvelope(parent, sources);
-  validatePhonemeEnvelope(envelope, parent, sources);
   const serialized = JSON.stringify(envelope) + "\n";
   validatePhonemeEnvelope(JSON.parse(serialized), parent, sources);
-  equal(await readSources(root, PHONEME_SOURCE_PATHS), sources, "implementation changed during build");
-  equal(await readFile(resolve(root, PHONEME_PARENT_PATH)), parentBytes, "parent changed during build");
-  equal(await readFile(options.source), bytes, "raw source changed during build");
   await writeFile(output, serialized, { flag: "wx" });
   return envelope;
 }

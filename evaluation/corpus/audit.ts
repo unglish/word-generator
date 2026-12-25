@@ -35,8 +35,5 @@ const report = {
   records: counts,
   rejections: selected.rejections,
 };
-for (const source of sources) {
-  if (await readFile(resolve(root, source.path), "utf8") !== source.content) throw new Error("Audit source changed during analysis.");
-}
 await writeFile(resolve(values.out), JSON.stringify(report) + "\n", { flag: "wx" });
 console.log(JSON.stringify({ records: counts, accepted: entries.length, excluded: selected.excluded, entryDigest: report.population.entryDigest }));

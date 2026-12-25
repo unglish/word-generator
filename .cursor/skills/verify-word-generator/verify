@@ -4,14 +4,14 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 skill=.cursor/skills/verify-word-generator
 if [[ $# -eq 0 ]]; then
-  set -- replay morphology trace engines
+  set -- replay morphology trace
 fi
 scenarios=(doctor)
 for feature in "$@"; do
   case "$feature" in
     doctor) ;;
-    replay|morphology|trace|engines) scenarios+=("$feature") ;;
-    *) echo "Unknown feature '$feature'. Choose doctor, replay, morphology, trace, or engines." >&2; exit 2 ;;
+    replay|morphology|trace) scenarios+=("$feature") ;;
+    *) echo "Unknown feature '$feature'. Choose doctor, replay, morphology, or trace." >&2; exit 2 ;;
   esac
 done
 
