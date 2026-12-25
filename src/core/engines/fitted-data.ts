@@ -35,9 +35,13 @@ export interface FittedEngineTables {
     roots: number;
     monoExcludedUnstressed: number;
   };
+  /** Onset clusters by syllable position. */
   onsetByPos: Record<FittedPos, FittedWeightedOutcome[]>;
+  /** Coda clusters by position. */
   codaByPos: Record<FittedPos, FittedWeightedOutcome[]>;
+  /** Nucleus and coda together by position, at any stress. */
   rimeByPos: Record<FittedPos, FittedWeightedOutcome[]>;
+  /** Nucleus and coda together by `${pos}:${stress}`. */
   rimeByPosStress: Record<string, FittedWeightedOutcome[]>;
   /**
    * The `final:${stress}` counts of `rimeByPosStress` split by root length, then
@@ -64,9 +68,13 @@ export interface FittedEngineTables {
     readonly vowels: Readonly<Record<string, number>>;
     readonly places: Readonly<Record<string, number>>;
   }>>;
+  /** Onsets by `${pos}|${sound}`, the sound that ends the syllable before. */
   onsetByPrev: Record<string, FittedWeightedOutcome[]>;
+  /** Nuclei by `${pos}|${sound}`, the onset's last sound or `#`. */
   nucleusByOnset: Record<string, FittedWeightedOutcome[]>;
+  /** The same by that sound's natural class, for sounds with few roots. */
   nucleusByOnsetClass: Record<string, FittedWeightedOutcome[]>;
+  /** Nuclei by `${pos}:${stress}|${sound}`. */
   nucleusByOnsetStress: Record<string, FittedWeightedOutcome[]>;
   nucleusByOnsetClassStress: Record<string, FittedWeightedOutcome[]>;
 }

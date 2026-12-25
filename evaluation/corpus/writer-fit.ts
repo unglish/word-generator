@@ -9,11 +9,16 @@
  * pair tables also drop a one-sound pair whose letters too few of those
  * roots hold for its sound (`MIN_ONE_SOUND_PAIR_ROOTS`).
  */
-import { ROOT_EDGE, rootEndSound, type FittedPairBigramTable } from "../../src/core/writers/fitted-pair-bigram-data.js";
-import { joinContext, type FittedPairJoinTable, type JoinCounts } from "../../src/core/writers/fitted-pair-join-data.js";
+import {
+  FITTED_PAIR_BIGRAM_TABLE_VERSION, ROOT_EDGE, rootEndSound, type FittedPairBigramTable, type FittedTableSource,
+} from "../../src/core/writers/fitted-pair-bigram-data.js";
+import { FITTED_PAIR_JOIN_TABLE_VERSION, joinContext, type FittedPairJoinTable, type JoinCounts } from "../../src/core/writers/fitted-pair-join-data.js";
 import { ROOT_START } from "../../src/core/writers/fitted-pair-letter-levels.js";
-import type { FittedPairTrigramTable } from "../../src/core/writers/fitted-pair-trigram-data.js";
-import type { AlignedPair, AlignedRoot, AlignedSound } from "./writer-alignment-corpus.js";
+import { FITTED_PAIR_TRIGRAM_TABLE_VERSION, type FittedPairTrigramTable } from "../../src/core/writers/fitted-pair-trigram-data.js";
+import type { FittedSpellings } from "../../src/core/writers/fitted-tables.js";
+import { sha256 } from "../review/wordlikeness/model.js";
+import { ALIGNMENT_VERSION } from "./writer-alignment.js";
+import { formatAlignedCorpus, type AlignedPair, type AlignedRoot, type AlignedSound } from "./writer-alignment-corpus.js";
 
 const bump = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) ?? 0) + 1);
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
@@ -272,5 +277,25 @@ export function fitPairJoinTable(roots: Iterable<AlignedRoot>): PairJoinCounts {
   return {
     windows: Object.fromEntries(sorted(windows).map(([window, contexts]) =>
       [window, Object.fromEntries(sorted(contexts)) as Record<string, JoinCounts>])),
+  };
+}
+
+/** Fit the three tables that one writer draws from. `pins` says what the aligned roots were built from. */
+export function fitSpellings(aligned: readonly AlignedRoot[], pins: Pick<FittedTableSource, "cmu" | "phaseOne" | "codaAudit">): FittedSpellings {
+  const leftOut = aligned.filter(isLeftOutOfFit).length;
+  const source: FittedTableSource = {
+    alignment: ALIGNMENT_VERSION,
+    alignedDigest: sha256(formatAlignedCorpus(aligned)),
+    ...pins,
+    roots: aligned.length - leftOut,
+    leftOut: { rule: LEFT_OUT_RULE, roots: leftOut },
+    corrected: { rule: CORRECTED_RULE, roots: aligned.filter(root => withDoubledC(root) !== root).length },
+    weighting: "one vote per aligned audited root",
+  };
+  const bigrams: FittedPairBigramTable = { version: FITTED_PAIR_BIGRAM_TABLE_VERSION, source, ...fitPairBigramTable(aligned) };
+  return {
+    bigrams,
+    trigrams: { version: FITTED_PAIR_TRIGRAM_TABLE_VERSION, source, ...fitPairTrigramTable(aligned, bigrams.pairs) },
+    joins: { version: FITTED_PAIR_JOIN_TABLE_VERSION, source, ...fitPairJoinTable(aligned) },
   };
 }

@@ -9,32 +9,10 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import {
-  FITTED_PAIR_BIGRAM_TABLE_VERSION,
-  type FittedPairBigramTable,
-  type FittedTableSource,
-} from "../../src/core/writers/fitted-pair-bigram-data.js";
-import {
-  FITTED_PAIR_JOIN_TABLE_VERSION,
-  type FittedPairJoinTable,
-} from "../../src/core/writers/fitted-pair-join-data.js";
-import {
-  FITTED_PAIR_TRIGRAM_TABLE_VERSION,
-  type FittedPairTrigramTable,
-} from "../../src/core/writers/fitted-pair-trigram-data.js";
-import { sha256 } from "../review/wordlikeness/model.js";
-import { X5_POPULATION } from "./syllabified-population.js";
-import { ALIGNMENT_VERSION, fitAligner } from "./writer-alignment.js";
-import { alignRoots, formatAlignedCorpus, rootSounds } from "./writer-alignment-corpus.js";
-import {
-  CORRECTED_RULE,
-  fitPairBigramTable,
-  fitPairJoinTable,
-  fitPairTrigramTable,
-  isLeftOutOfFit,
-  LEFT_OUT_RULE,
-  withDoubledC,
-} from "./writer-fit.js";
+import { AUDITED_ROOT_PINS } from "./syllabified-population.js";
+import { fitAligner } from "./writer-alignment.js";
+import { alignRoots, rootSounds } from "./writer-alignment-corpus.js";
+import { fitSpellings, isLeftOutOfFit, withDoubledC } from "./writer-fit.js";
 import { loadWriterRoots } from "./writer-roots.js";
 
 const { values } = parseArgs({
@@ -51,41 +29,20 @@ if (!values.source || !values["phase-one"]) {
 const roots = await loadWriterRoots(values.source, values["phase-one"]);
 const inputs = roots.usable.map(rootSounds);
 const { aligned } = alignRoots(inputs, fitAligner(inputs));
-const leftOut = aligned.filter(isLeftOutOfFit);
-const corrected = aligned.filter(root => withDoubledC(root) !== root);
-const source: FittedTableSource = {
-  alignment: ALIGNMENT_VERSION,
-  alignedDigest: sha256(formatAlignedCorpus(aligned)),
-  cmu: X5_POPULATION.cmu,
-  phaseOne: X5_POPULATION.phaseOne,
-  codaAudit: X5_POPULATION.codaAudit,
-  roots: aligned.length - leftOut.length,
-  leftOut: { rule: LEFT_OUT_RULE, roots: leftOut.length },
-  corrected: { rule: CORRECTED_RULE, roots: corrected.length },
-  weighting: "one vote per aligned audited root",
-};
-const bigram: FittedPairBigramTable = { version: FITTED_PAIR_BIGRAM_TABLE_VERSION, source, ...fitPairBigramTable(aligned) };
-const trigram: FittedPairTrigramTable = {
-  version: FITTED_PAIR_TRIGRAM_TABLE_VERSION, source, ...fitPairTrigramTable(aligned, bigram.pairs),
-};
-const joins: FittedPairJoinTable = { version: FITTED_PAIR_JOIN_TABLE_VERSION, source, ...fitPairJoinTable(aligned) };
-const outputs = {
-  [`${bigram.version}.json`]: bigram,
-  [`${trigram.version}.json`]: trigram,
-  [`${joins.version}.json`]: joins,
-};
-for (const [name, content] of Object.entries(outputs)) {
-  await writeFile(join(values["out-dir"], name), `${JSON.stringify(content)}\n`);
+const tables = fitSpellings(aligned, AUDITED_ROOT_PINS);
+const { bigrams, trigrams, joins } = tables;
+for (const table of Object.values(tables)) {
+  await writeFile(join(values["out-dir"], `${table.version}.json`), `${JSON.stringify(table)}\n`);
 }
 console.log(JSON.stringify({
   outDir: values["out-dir"],
-  roots: aligned.length - leftOut.length,
-  leftOut: leftOut.map(({ spelling }) => spelling),
-  corrected: corrected.map(({ spelling }) => spelling),
-  pairs: bigram.pairs.length - 1,
-  bigrams: bigram.follows.reduce((sum, next) => sum + next.length / 2, 0),
-  trigramHistories: trigram.follows.length,
-  trigrams: trigram.follows.reduce((sum, next) => sum + next.length / 2, 0),
+  roots: bigrams.source.roots,
+  leftOut: aligned.filter(isLeftOutOfFit).map(({ spelling }) => spelling),
+  corrected: aligned.filter(root => withDoubledC(root) !== root).map(({ spelling }) => spelling),
+  pairs: bigrams.pairs.length - 1,
+  bigrams: bigrams.follows.reduce((sum, next) => sum + next.length / 2, 0),
+  trigramHistories: trigrams.follows.length,
+  trigrams: trigrams.follows.reduce((sum, next) => sum + next.length / 2, 0),
   joinWindows: Object.keys(joins.windows).length,
   joinContexts: Object.values(joins.windows).reduce((sum, contexts) => sum + Object.keys(contexts).length, 0),
 }));
