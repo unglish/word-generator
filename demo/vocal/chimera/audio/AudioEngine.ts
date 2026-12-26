@@ -221,6 +221,8 @@ export class AudioEngine {
     let lost = Infinity;
     let load = 0;
     let reports = 0;
+    // A pause by the browser (a call, another app) says nothing about this device.
+    this.ctx!.onstatechange = () => { lost = Infinity; };
     const off = this.onTelemetry((m) => {
       if (this.ctx!.currentTime < from) return;
       if (!reports++) lost = this.lost();

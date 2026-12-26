@@ -14,6 +14,7 @@ interface Output {
   /** Seconds it is behind. */
   late: number;
   playbackStats?: { underrunDuration: number };
+  onstatechange?: () => void;
 }
 
 let deviceRate: number;
@@ -137,6 +138,13 @@ describe("the voice's sample rate", () => {
   // The clock stands still after a few ms until the sound device runs, in Chromium for up to a second.
   it.each([0.3, 1.1, 5])("stays after a word that a slow sound device starts %s s late", async (seconds) => {
     expect([await word(late(seconds), 20), await word(), await word()]).toEqual([48000, 48000, 48000]);
+  });
+
+  it("stays after a word that the browser paused, as it does for a call", async () => {
+    const paused = () => { late(5)(); output().onstatechange?.(); };
+    expect(await threeWords(paused)).toEqual([48000, 48000, 48000]);
+    // a later word that breaks up on its own still counts
+    expect([await word(late(0.3)), await word()]).toEqual([48000, 36000]);
   });
 
   it.each([
