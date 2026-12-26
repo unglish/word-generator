@@ -57,6 +57,9 @@ let head: HeadHandle | null = null;
 let waiting: ReturnType<typeof setTimeout> | undefined;
 /** After this long, nobody expects the word any more. */
 const MAX_WAIT_MS = 60_000;
+/** Grows with every word to speak and with Stop, which can come before the sound of a word has started. */
+let turn = 0;
+let voiceFailed = false;
 
 type EngineApi = Pick<typeof import("./chimera/ui/speech.ts"), "speakText" | "stopSpeaking"> & {
   engine: AudioEngine;
@@ -124,6 +127,7 @@ async function ensureAudio(): Promise<void> {
 
 async function speak(): Promise<void> {
   if (!current?.ipa || !ready || !api) return;
+  const mine = ++turn;
   speaking = true;
   speakBtn.disabled = true;
   stopBtn.disabled = false;
@@ -131,6 +135,7 @@ async function speak(): Promise<void> {
   setStatus(`Speaking “${spoken}”…`);
   try {
     await ensureAudio();
+    if (mine !== turn) return;
     const pick = BODIES[bodySel.value] ?? BODIES.female;
     const rate = Number(rateSel.value) || 1;
     const plan = api.speakText(current.narrow, { body: pick.body, rate, f0: pick.f0 });
@@ -167,9 +172,10 @@ function speakWhenReady(): void {
 }
 
 function stop(): void {
+  turn++;
   stopWaiting();
   api?.stopSpeaking();
-  setStatus("Stopped.");
+  setIdleStatus("Stopped.");
 }
 
 /** Keep destination unlocked on any early gesture (Generate, Voice change, etc.). */
@@ -193,7 +199,7 @@ bothBtn.addEventListener("click", () => {
   primeAudioFromGesture();
   generate();
   if (ready) void speak();
-  else if (!failures.length) speakWhenReady();
+  else if (!voiceFailed) speakWhenReady();
 });
 bodySel.addEventListener("change", () => {
   primeAudioFromGesture();
@@ -279,6 +285,7 @@ async function loadVoice(): Promise<AudioEngine | undefined> {
     }
     return engine;
   } catch (err) {
+    voiceFailed = true;
     stopWaiting();
     failures.push(`Voice engine failed: ${err instanceof Error ? err.message : String(err)}`);
     setIdleStatus();

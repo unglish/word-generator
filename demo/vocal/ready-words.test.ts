@@ -29,7 +29,7 @@ function makeElement() {
 }
 
 /** Runs the scripts of the voice page on a stand-in document. Its voice and its generator arrive when told to. */
-async function openPage({ readyWords = ready as object | null, affixes = true, visit = "navigate" } = {}) {
+async function openPage({ readyWords = ready as object | null, affixes = true, visit = "navigate", sound = Promise.resolve() } = {}) {
   const elements = new Map<string, ReturnType<typeof makeElement>>();
   // The page's first script sees only what stands above it.
   const above = html.slice(0, html.indexOf("<script>", html.indexOf('id="ready-words"')));
@@ -41,6 +41,7 @@ async function openPage({ readyWords = ready as object | null, affixes = true, v
     .split('id="ready-words">')[1].split("<script>").map((part) => part.split("</script>")[0]);
   element("ready-words").textContent = json;
   element("speak").disabled = true;
+  element("stop").disabled = true;
   element("morph").checked = affixes;
   let arrived = above;
   const tab = { hidden: false, getElementById: (id: string) => element(id, arrived), addEventListener() {}, querySelector: () => null };
@@ -60,7 +61,7 @@ async function openPage({ readyWords = ready as object | null, affixes = true, v
   const asked: string[] = [];
   const speakText = vi.fn();
   const openSound = vi.fn();
-  const engine = { ctx: { state: "running" }, prime: openSound, start: async () => {}, setBody() {}, setSource() {}, setVolume() {}, testSpeed() {} };
+  const engine = { ctx: { state: "running" }, prime: openSound, start: () => sound, setBody() {}, setSource() {}, setVolume() {}, testSpeed() {} };
   vi.resetModules();
   const unlockSound = vi.fn();
   vi.doMock("./iosAudio.ts", () => ({ isLikelyIosSafari: () => false, unlockIosPlaybackSession: unlockSound }));
@@ -263,6 +264,33 @@ describe("Generate + speak, pressed before the voice is there,", () => {
     expect(page.status()).toBe("Voice ready — generate a word, then Speak.");
   });
 
+  it("stays silent if Stop comes before the sound has started", async () => {
+    const sound = download(undefined);
+    const page = await openPage({ sound: sound.promise });
+    page.press("both");
+    page.voice.arrive();
+    await until(() => expect(page.status()).toMatch(/^Speaking/));
+    page.press("stop");
+    sound.arrive();
+    await until(() => expect(page.canSpeak()).toBe(true));
+    await settle();
+    expect(page.speakText).not.toHaveBeenCalled();
+    expect(page.status()).toBe("Stopped.");
+    await page.speak();
+  });
+
+  it("speaks even if the new words did not load", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const page = await openPage();
+    await vi.advanceTimersByTimeAsync(20_000); // now the page stops waiting for the voice before it asks for new words
+    vi.useRealTimers();
+    page.words.fail();
+    await until(() => expect(page.status()).toMatch(/^New words did not load/));
+    page.press("both");
+    page.voice.arrive();
+    await until(() => expect(page.speakText).toHaveBeenCalledOnce());
+  });
+
   it("is given up a minute after the last press", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const page = await openPage();
@@ -286,6 +314,7 @@ describe("Generate + speak, pressed before the voice is there,", () => {
     page.voice.fail();
     await until(() => expect(page.status()).toBe("Voice engine failed: offline"));
     page.press("both");
+    page.press("stop");
     expect(page.status()).toBe("Voice engine failed: offline");
     expect(page.openSound).toHaveBeenCalledOnce();
   });
