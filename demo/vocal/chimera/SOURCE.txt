@@ -30,6 +30,10 @@ Local patches (do not drop when re-vendoring):
   maximum on the dark page and by minimum on the light one.
 - ui/render/anatomy.ts: ViewFlags + DEFAULT_VIEW only (no handles, no 2D AnatomyRenderer).
 - ui/render/vector.ts: chaikin helper only (no Glow/phosphor beams).
+- ui/headView.ts + ui/render/anatomy3d.ts: the head is drawn only when its picture changes and
+  it is on screen. While the voice is silent, that means when a value in silentPose() moves, so
+  anything new that changes the silent picture must be added there. tick() moves the clock and
+  the eyes in every frame, drawn or not.
 - ui/render/anatomy3d.ts: theme clearHex fog; particle/spark colors from colors.ts.
   No resetMotion, crown, faceView or screen-position helpers.
 - ui/headView.ts: vanilla (non-React) mount driven by AudioEngine.latest. setBody also rebuilds
