@@ -3,3 +3,5 @@
 /data/cmu/phoneme-normalization.json text eol=lf
 /evaluation/corpus/root-coda-exclusions.json text eol=lf
 /evaluation/quality/uci/data/reference.json text eol=lf
+# A patch with Windows line endings does not apply.
+/demo/vocal/chimera/engine.patch text eol=lf
