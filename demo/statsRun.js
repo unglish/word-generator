@@ -1,4 +1,5 @@
-const WORDS_PER_BATCH = 5000;
+const WORDS_PER_BATCH = 5000; // a smaller sample is not worth loading a second worker for
+const MOST_WORKERS = 4;
 const READY_FILE_TIMEOUT_MS = 15_000;
 
 /** What the Stats tab runs when it first opens. The build counts these words ahead of time. */
@@ -13,6 +14,13 @@ const isObject = value => value !== null && typeof value === 'object';
 const same = (a, b) => isObject(a) && isObject(b)
     ? Object.keys({ ...a, ...b }).every(key => same(a[key], b[key]))
     : a === b;
+
+/**
+ * How many workers a device gets: half its cores, and one for every 2 GB of memory, because each
+ * worker holds its own copy of the generator. Only Chromium says how much memory there is.
+ */
+export const workersFor = ({ hardwareConcurrency: cores = 1, deviceMemory: gigabytes = 8 }) =>
+    Math.max(1, Math.floor(Math.min(MOST_WORKERS, cores / 2, gigabytes / 2)));
 
 /** The totals in a ready-made file, if `build` made it and it used exactly these settings. */
 export const readyTotals = (file, build, settings) =>
