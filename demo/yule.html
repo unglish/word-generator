@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta
+    name="description"
+    content="Seeded full-length Yuletide carols in English-like nonsense, sung in 3-part harmony with bouncing-ball karaoke by Chimera’s wireframe choir."
+  />
+  <meta name="theme-color" content="#e5e5e5" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23191919'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='40' text-anchor='middle' fill='%23e2be64'%3E%E2%9C%B6%3C/text%3E%3C/svg%3E"
+  />
+  <title>Unglish Yuletide Hymnal · Seeded Nonsense Carols</title>
+  <link rel="canonical" href="https://unglish.github.io/word-generator/yule.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Unglish" />
+  <meta property="og:url" content="https://unglish.github.io/word-generator/yule.html" />
+  <meta property="og:title" content="Unglish Yuletide Hymnal · Seeded Nonsense Carols" />
+  <meta
+    property="og:description"
+    content="Full traditional Yuletide carols sung in 3-part harmony and deterministic English-like nonsense by a wireframe 3D choir."
+  />
+  <meta property="og:image" content="https://unglish.github.io/word-generator/yule-og-poster.png" />
+  <meta
+    property="og:image:secure_url"
+    content="https://unglish.github.io/word-generator/yule-og-poster.png"
+  />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta
+    property="og:image:alt"
+    content="Unglish Yuletide Hymnal — 3-part wireframe 3D vocal choir beside engraved nonsense carol lyrics."
+  />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Unglish Yuletide Hymnal · Seeded Nonsense Carols" />
+  <meta
+    name="twitter:description"
+    content="Full traditional Yuletide carols sung in 3-part harmony and deterministic English-like nonsense by Chimera’s wireframe choir."
+  />
+  <meta name="twitter:image" content="https://unglish.github.io/word-generator/yule-og-poster.png" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #e5e5e5;
+      --stage: #e5e5e5;
+      --fg: #181818;
+      --muted: #52504b;
+      --line: rgba(24, 24, 24, 0.14);
+      --line-strong: rgba(24, 24, 24, 0.54);
+      --soft-fill: rgba(24, 24, 24, 0.07);
+      --soft-fill-hover: rgba(24, 24, 24, 0.13);
+      --panel-bg: rgba(246, 244, 239, 0.97);
+      --panel-input-bg: #ffffff;
+      --surface-ring:
+        0 0 0 1px rgba(0, 0, 0, 0.06),
+        0 1px 2px -1px rgba(0, 0, 0, 0.06),
+        0 2px 4px 0 rgba(0, 0, 0, 0.04);
+      --surface-ring-hover:
+        0 0 0 1px rgba(0, 0, 0, 0.1),
+        0 1px 2px -1px rgba(0, 0, 0, 0.08),
+        0 2px 4px 0 rgba(0, 0, 0, 0.06);
+      --input-shadow:
+        0 1px 2px -1px rgba(0, 0, 0, 0.06),
+        0 2px 4px 0 rgba(0, 0, 0, 0.03);
+      --input-border-hover: rgba(24, 24, 24, 0.76);
+      --dock-scrim-strong: rgba(229, 229, 229, 0.96);
+      --dock-scrim-mid: rgba(229, 229, 229, 0.86);
+      --dock-scrim-clear: rgba(229, 229, 229, 0);
+      --focus: #222;
+      --warn: #8a3b12;
+      --yule-red: #9b2226;
+      --yule-green: #1f5c3a;
+      --yule-gold: #73530c;
+      --font-serif: ui-serif, Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --text-meta: 0.75rem;
+      --text-label: 0.8125rem;
+      --text-caption: 0.875rem;
+      --text-body: 1rem;
+      --text-lead: 1.0625rem;
+      --text-banner: clamp(1rem, 2vw, 1.125rem);
+      --text-next: clamp(1rem, 2.3vw, 1.3125rem);
+      --text-title: clamp(1.375rem, 3vw, 1.75rem);
+      --text-stage: clamp(1.3125rem, 3.2vw, 1.9375rem);
+      --z-stage: 10;
+      --z-snow: 20;
+      --z-chrome: 30;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #1a1a1a;
+        --stage: #1a1a1a;
+        --fg: #efede8;
+        --muted: #a6a39c;
+        --line: rgba(239, 237, 232, 0.14);
+        --line-strong: rgba(239, 237, 232, 0.46);
+        --soft-fill: rgba(239, 237, 232, 0.09);
+        --soft-fill-hover: rgba(239, 237, 232, 0.16);
+        --panel-bg: rgba(26, 26, 26, 0.97);
+        --panel-input-bg: #141414;
+        --surface-ring: 0 0 0 1px rgba(255, 255, 255, 0.08);
+        --surface-ring-hover: 0 0 0 1px rgba(255, 255, 255, 0.14);
+        --input-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04);
+        --input-border-hover: rgba(239, 237, 232, 0.72);
+        --dock-scrim-strong: rgba(26, 26, 26, 0.96);
+        --dock-scrim-mid: rgba(26, 26, 26, 0.86);
+        --dock-scrim-clear: rgba(26, 26, 26, 0);
+        --focus: #eceae4;
+        --warn: #e08a5a;
+        --yule-red: #e06d6d;
+        --yule-green: #6bbf8a;
+        --yule-gold: #e2be64;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      margin: 0;
+      scroll-behavior: smooth;
+      scroll-padding-block-start: 1.5rem;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background: var(--paper);
+    }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      font-family: var(--font-serif);
+      font-size: var(--text-body);
+      line-height: 1.5;
+      color: var(--fg);
+      background: var(--paper);
+      accent-color: var(--fg);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+      font-size: 2rem;
+      line-height: 1.15;
+    }
+
+    ::selection {
+      background: var(--fg);
+      color: var(--paper);
+    }
+
+    a {
+      color: inherit;
+      text-underline-position: from-font;
+      text-decoration-thickness: from-font;
+      text-underline-offset: 0.18em;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .spot-gold { color: var(--yule-gold); }
+    .spot-green { color: var(--yule-green); }
+    .spot-red { color: var(--yule-red); }
+
+    /* Full-viewport above-the-fold cinema stage */
+    .hero-stage {
+      position: relative;
+      display: grid;
+      width: 100%;
+      min-height: max(100dvh, 36rem);
+      overflow: hidden;
+      background: var(--stage);
+    }
+
+    /* Full-bleed 3D choir + snowfall canvas extending behind the entire hero stage */
+    .cinema-world {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--stage);
+      z-index: var(--z-stage);
+    }
+
+    /* Overlay shell floating cleanly over the full-bleed stage */
+    .cinema-shell {
+      position: relative;
+      z-index: var(--z-chrome);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      min-height: 100%;
+      width: 100%;
+      pointer-events: none;
+      padding-top: env(safe-area-inset-top);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+    }
+
+    .stage-spacer {
+      min-height: 0;
+      pointer-events: none;
+    }
+
+    /* Whisper-quiet borderless masthead */
+    .masthead {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.2rem 1rem;
+      padding: 0.55rem 1.35rem 0.2rem;
+      background: transparent;
+      pointer-events: auto;
+    }
+
+    .masthead-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .crest {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.22rem;
+      font-size: var(--text-meta);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: var(--text-label);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+      opacity: 0.82;
+    }
+
+    .dedication-banner {
+      grid-column: 1 / -1;
+      justify-self: center;
+      margin: 0;
+      text-align: center;
+      font-style: italic;
+      font-size: var(--text-banner);
+      line-height: 1.3;
+      color: var(--fg);
+      max-width: 42ch;
+      text-wrap: balance;
+      overflow-wrap: break-word;
+    }
+    .dedication-banner[data-empty="1"] {
+      display: none;
+    }
+    .dedication-banner .ded-ornament {
+      color: var(--yule-gold);
+      font-style: normal;
+      margin-inline: 0.35em;
+    }
+
+    .panel-triggers {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    button, select, input {
+      font: inherit;
+    }
+    button {
+      font-size: var(--text-body);
+      line-height: 1.2;
+      text-box: trim-both cap alphabetic;
+      min-height: 2.5rem;
+      padding: 0.5rem 1.15rem;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      background: var(--fg);
+      color: var(--paper);
+      cursor: pointer;
+      max-width: 100%;
+      -webkit-tap-highlight-color: transparent;
+      transition-property: scale, opacity, background-color, color, box-shadow;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+    button:not(:disabled):active {
+      scale: 0.96;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    button.secondary {
+      background: var(--soft-fill);
+      color: var(--fg);
+      border-color: transparent;
+      box-shadow: var(--surface-ring);
+    }
+    button.ghost {
+      min-height: 2.15rem;
+      padding: 0.35rem 0.65rem;
+      font-size: var(--text-caption);
+      line-height: 1.3;
+      white-space: nowrap;
+      background: transparent;
+      color: var(--muted);
+      border-color: transparent;
+    }
+    @media (hover: hover) {
+      button:hover:not(:disabled) { opacity: 0.84; }
+      button.secondary:hover:not(:disabled) {
+        background: var(--soft-fill-hover);
+        box-shadow: var(--surface-ring-hover);
+        opacity: 1;
+      }
+      button.ghost:hover:not(:disabled) {
+        color: var(--fg);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+        opacity: 1;
+      }
+      a:hover {
+        color: var(--fg);
+      }
+    }
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    #head canvas:focus-visible {
+      outline-offset: -3px;
+    }
+
+    .head {
+      position: relative;
+      z-index: var(--z-stage);
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--stage);
+    }
+    .head.head-failed {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: var(--text-caption);
+      line-height: 1.5;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    /* Snow drifts across the entire full-bleed stage including behind lyrics */
+    #snow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: var(--z-snow);
+    }
+
+    /* Minimal borderless floating lower-third karaoke + transport */
+    .cinema-dock {
+      position: relative;
+      background: linear-gradient(
+        to top,
+        var(--dock-scrim-strong) 0%,
+        var(--dock-scrim-mid) 78%,
+        var(--dock-scrim-clear) 100%
+      );
+      padding: 2rem 1.35rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      pointer-events: auto;
+    }
+
+    /* Karaoke teleprompter with bouncing ball */
+    .karaoke-root {
+      width: 100%;
+      max-width: 56rem;
+      text-align: center;
+    }
+
+    .karaoke-prelude {
+      display: none;
+      padding: 0.45rem 0.75rem 0.15rem;
+      max-width: 52rem;
+      margin: 0 auto;
+      transition-property: opacity;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+    .karaoke-root[data-mode="prelude"] .karaoke-prelude {
+      display: block;
+    }
+    @starting-style {
+      .karaoke-root[data-mode="prelude"] .karaoke-prelude {
+        opacity: 0;
+      }
+    }
+    .karaoke-root[data-mode="prelude"] .karaoke-stage-line,
+    .karaoke-root[data-mode="prelude"] .karaoke-next,
+    .karaoke-root[data-mode="prelude"] .karaoke-countin {
+      display: none;
+    }
+
+    .karaoke-dedication-body {
+      margin: 0 auto;
+      max-width: 62ch;
+      font-size: var(--text-banner);
+      font-style: italic;
+      line-height: 1.5;
+      color: var(--fg);
+      text-wrap: pretty;
+      overflow-wrap: break-word;
+    }
+    .karaoke-dedication-sig {
+      margin: 0.48rem 0 0;
+      font-style: normal;
+      font-size: var(--text-caption);
+      line-height: 1.4;
+      color: var(--muted);
+      overflow-wrap: break-word;
+    }
+    .karaoke-dedication-sig:empty {
+      display: none;
+    }
+    #skip-prelude {
+      margin-block-start: 0.45rem;
+    }
+
+    .karaoke-countin {
+      display: none;
+      margin: 0 0 0.25rem;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--text-caption);
+      line-height: 1.3;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      transition-property: opacity;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+    .karaoke-root[data-mode="countin"] .karaoke-countin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+    }
+    @starting-style {
+      .karaoke-root[data-mode="countin"] .karaoke-countin {
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .karaoke-prelude,
+      .karaoke-countin {
+        transition-property: opacity, translate;
+        transition-duration: 150ms;
+        transition-timing-function: ease-out;
+      }
+      @starting-style {
+        .karaoke-root[data-mode="prelude"] .karaoke-prelude,
+        .karaoke-root[data-mode="countin"] .karaoke-countin {
+          opacity: 0;
+          translate: 0 4px;
+        }
+      }
+    }
+    .k-beat {
+      display: inline-block;
+      min-width: 1.25em;
+      color: var(--muted);
+      transition-property: transform, color;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+    .k-beat.passed {
+      color: var(--yule-gold);
+    }
+    .k-beat.active {
+      color: var(--yule-red);
+      font-weight: 700;
+      transform: scale(1.28);
+    }
+
+    .karaoke-stage-line {
+      position: relative;
+      padding-block-start: 2.2rem;
+      padding-inline: 0.5rem;
+      min-height: 4.35rem;
+    }
+
+    .karaoke-ball {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 13px;
+      height: 13px;
+      margin-left: -6.5px;
+      margin-top: -15px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: var(--yule-red);
+      box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--yule-gold);
+      pointer-events: none;
+      opacity: 0;
+      transition-property: opacity;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+    .karaoke-root[data-mode="countin"] .karaoke-ball,
+    .karaoke-root[data-mode="singing"] .karaoke-ball {
+      will-change: transform;
+    }
+
+    .karaoke-words {
+      margin: 0;
+      font-size: var(--text-stage);
+      font-weight: 400;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+      overflow-wrap: break-word;
+    }
+    .karaoke-stage-line.is-refrain .karaoke-words {
+      font-style: italic;
+    }
+    .k-word {
+      display: inline;
+    }
+    .k-syl {
+      border-block-end: 2px solid transparent;
+      padding-block-end: 0.04em;
+      color: var(--muted);
+      transition-property: color, border-color;
+      transition-duration: 120ms;
+      transition-timing-function: ease-out;
+    }
+    .karaoke-root[data-mode="idle"] .k-syl,
+    .karaoke-root[data-mode="countin"] .k-syl {
+      color: var(--fg);
+    }
+    .k-syl.sung {
+      color: var(--fg);
+    }
+    .k-syl.active {
+      color: var(--fg);
+      font-weight: 700;
+      border-block-end-color: var(--yule-red);
+    }
+
+    .karaoke-next {
+      margin: 0.42rem 0 0;
+      font-size: var(--text-next);
+      font-weight: 400;
+      line-height: 1.35;
+      color: var(--fg);
+      opacity: 0.76;
+      min-height: 1.35em;
+      text-wrap: balance;
+      overflow-wrap: break-word;
+    }
+
+    /* Hairline progress / audio level meter (invisible when idle) */
+    .meter {
+      width: 100%;
+      max-width: 24rem;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--line);
+      overflow: hidden;
+      opacity: 0;
+      transition-property: opacity;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+    .meter[data-active="1"] {
+      opacity: 1;
+    }
+    .meter > i {
+      display: block;
+      height: 100%;
+      width: 100%;
+      background: var(--yule-red);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition-property: transform;
+      transition-duration: 80ms;
+      transition-timing-function: linear;
+    }
+    [dir="rtl"] .meter > i {
+      transform-origin: right center;
+    }
+
+    /* Transport controls */
+    .transport-bar {
+      width: 100%;
+      max-width: 48rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+    .transport-buttons {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .transport-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.35rem 0.75rem;
+    }
+    .transport-status {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--text-meta);
+      line-height: 1.4;
+      color: var(--muted);
+      text-align: center;
+      min-height: 1.25em;
+    }
+    .transport-status:empty {
+      display: none;
+    }
+    .transport-status.error { color: var(--warn); }
+    .transport-time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--text-meta);
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .transport-time:empty {
+      display: none;
+    }
+
+    /* Below-the-fold inline sections (Spread the joy + Program) */
+    .below-fold {
+      container: below / inline-size;
+      width: 100%;
+      max-width: 46rem;
+      margin: 0 auto;
+      padding-top: clamp(2.5rem, 6vw, 4rem);
+      padding-bottom: 3.5rem;
+      padding-left: max(1.35rem, env(safe-area-inset-left));
+      padding-right: max(1.35rem, env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      gap: 3.5rem;
+    }
+
+    .editorial-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      scroll-margin-block-start: 1.5rem;
+    }
+    .editorial-section + .editorial-section {
+      padding-block-start: 2.75rem;
+      border-block-start: 1px solid var(--line);
+    }
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .section-title {
+      margin: 0;
+      font-size: var(--text-title);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+    }
+    .section-lead {
+      margin: 0;
+      font-size: var(--text-body);
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 62ch;
+      text-wrap: pretty;
+    }
+
+    /* Collapsible customization inside the Spread the joy form */
+    details.customize-disclosure {
+      border-block: 1px solid var(--line);
+      padding-block: 0.25rem;
+    }
+    details.customize-disclosure > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-height: 2.75rem;
+      padding-block: 0.7rem;
+      cursor: pointer;
+      font-size: var(--text-body);
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--fg);
+      -webkit-tap-highlight-color: transparent;
+      transition-property: color, opacity;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+    details.customize-disclosure > summary::-webkit-details-marker {
+      display: none;
+    }
+    details.customize-disclosure > summary::after {
+      content: "+";
+      display: inline-grid;
+      align-items: center;
+      justify-items: end;
+      width: 1.25rem;
+      height: 1.25rem;
+      flex-shrink: 0;
+      font-size: 1.05rem;
+      font-weight: 400;
+      line-height: 1;
+      color: var(--muted);
+      transition-property: color;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+    details.customize-disclosure[open] > summary::after {
+      content: "−";
+      color: var(--fg);
+    }
+    @media (hover: hover) {
+      details.customize-disclosure > summary:hover::after {
+        color: var(--fg);
+      }
+    }
+    .customize-body {
+      padding-block: 0.35rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition-property: opacity;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+    @starting-style {
+      details.customize-disclosure[open] .customize-body {
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .customize-body {
+        transition-property: opacity, translate;
+        transition-duration: 200ms;
+        transition-timing-function: ease-out;
+      }
+      @starting-style {
+        details.customize-disclosure[open] .customize-body {
+          opacity: 0;
+          translate: 0 -8px;
+        }
+      }
+    }
+
+    /* Form controls (16px floor prevents iOS zoom) */
+    select,
+    input[type="text"],
+    input[type="number"] {
+      font-size: var(--text-body);
+      line-height: 1.3;
+      min-height: 2.65rem;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      background: var(--panel-input-bg);
+      box-shadow: var(--input-shadow);
+      color: var(--fg);
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      transition-property: border-color;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+    input::placeholder {
+      color: var(--muted);
+      opacity: 1;
+    }
+    @media (hover: hover) {
+      select:hover,
+      input[type="text"]:hover,
+      input[type="number"]:hover {
+        border-color: var(--input-border-hover);
+      }
+    }
+    input[type="checkbox"] {
+      width: 1.1rem;
+      height: 1.1rem;
+      flex-shrink: 0;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      color: var(--muted);
+      font-size: var(--text-label);
+      line-height: 1.3;
+      min-width: 0;
+    }
+    label.toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      color: var(--fg);
+      font-size: var(--text-body);
+      line-height: 1.35;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    .panel-grid .wide {
+      grid-column: 1 / -1;
+    }
+    .panel-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+    }
+    .dedication-preview {
+      margin: 0;
+      padding: 1rem 1.15rem;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      background: var(--soft-fill);
+      box-shadow: var(--surface-ring);
+      font-size: var(--text-body);
+      font-style: italic;
+      line-height: 1.55;
+      color: var(--fg);
+      text-wrap: pretty;
+      overflow-wrap: break-word;
+    }
+    #dedication-preview-body {
+      display: block;
+      max-width: 65ch;
+    }
+    .dedication-preview-sig {
+      display: block;
+      margin-block-start: 0.5rem;
+      font-style: normal;
+      font-size: var(--text-caption);
+      line-height: 1.4;
+      color: var(--muted);
+      overflow-wrap: break-word;
+    }
+    .dedication-preview-sig:empty {
+      display: none;
+    }
+
+    .share-fields {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.75rem;
+      align-items: end;
+    }
+    .share-fields button {
+      min-height: 2.65rem;
+    }
+    .panel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    #seed-input {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .panel-status {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--text-meta);
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 65ch;
+      text-wrap: pretty;
+    }
+    .panel-status.error { color: var(--warn); }
+
+    .panel-colophon {
+      width: 100%;
+      max-width: 46rem;
+      margin: 0 auto;
+      padding-block: 0 calc(4rem + env(safe-area-inset-bottom));
+      padding-inline-start: max(1.35rem, env(safe-area-inset-left));
+      padding-inline-end: max(1.35rem, env(safe-area-inset-right));
+      font-size: var(--text-caption);
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .panel-colophon-inner {
+      padding-block-start: 1rem;
+      border-block-start: 1px solid var(--line);
+    }
+    .panel-colophon p {
+      margin: 0 0 0.6rem;
+      max-width: 65ch;
+      text-wrap: pretty;
+    }
+    .panel-colophon p:last-child { margin-block-end: 0; }
+    .panel-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.25rem;
+      margin-block-end: 0.5rem;
+      font-size: var(--text-caption);
+      line-height: 1.4;
+    }
+    .panel-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.5rem;
+    }
+
+    /* Program & Folklore section */
+    .hymn-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.35rem 0.75rem;
+      padding-block-end: 0.75rem;
+      border-block-end: 1px solid var(--line);
+    }
+    .hymn-numeral {
+      font-variant-numeric: tabular-nums;
+      font-size: var(--text-caption);
+      line-height: 1.2;
+      color: var(--muted);
+      white-space: nowrap;
+      margin-inline-end: 0.5em;
+    }
+    .hymn-title {
+      display: inline;
+      font-size: var(--text-title);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+      margin: 0;
+    }
+    .hymn-seed {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--text-meta);
+      line-height: 1.2;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+    .hymn-meta {
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+      font-size: var(--text-caption);
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .hymn-dedication {
+      margin: 0;
+      font-style: italic;
+      line-height: 1.45;
+      color: var(--muted);
+      max-width: 65ch;
+      text-wrap: pretty;
+      overflow-wrap: break-word;
+    }
+    .hymn-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      padding-block-end: 0.9rem;
+      border-block-end: 1px solid var(--line);
+    }
+    .hymn-line.refrain {
+      padding-inline-start: 1.25rem;
+    }
+    .hymn-line.refrain .hymn-words { font-style: italic; }
+    .hymn-words {
+      margin: 0;
+      font-size: var(--text-lead);
+      line-height: 1.45;
+      overflow-wrap: break-word;
+    }
+    .syl {
+      border-block-end: 2px solid transparent;
+    }
+    .syl.active {
+      border-block-end-color: var(--yule-red);
+      font-weight: 700;
+    }
+    .hymn-footnote {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--text-meta);
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 65ch;
+      text-wrap: pretty;
+    }
+
+    .folklore-section {
+      padding-block-start: 1rem;
+      border-block-start: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .specimen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+      gap: 1rem 1.25rem;
+      padding-block-end: 0.95rem;
+      border-block-end: 1px solid var(--line);
+    }
+    .specimen-dish { grid-column: 1 / -1; }
+    .specimen-label {
+      font-size: var(--text-label);
+      line-height: 1.3;
+      color: var(--muted);
+      margin-block-end: 0.2rem;
+    }
+    .specimen-value {
+      font-size: var(--text-lead);
+      font-weight: 700;
+      line-height: 1.3;
+      overflow-wrap: break-word;
+    }
+    .specimen-note {
+      margin: 0.35rem 0 0;
+      font-size: var(--text-caption);
+      font-style: italic;
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 62ch;
+      text-wrap: pretty;
+    }
+    .decree-box {
+      margin: 0;
+      font-size: var(--text-body);
+      line-height: 1.55;
+      max-width: 65ch;
+      text-wrap: pretty;
+      overflow-wrap: break-word;
+    }
+
+    @container below (width < 480px) {
+      .panel-grid { grid-template-columns: minmax(0, 1fr); }
+      .share-fields { grid-template-columns: minmax(0, 1fr) auto; }
+      .panel-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .panel-actions button { width: 100%; }
+      .panel-actions #preview-card,
+      .panel-actions #download-card,
+      .panel-actions button:only-child { grid-column: 1 / -1; }
+      button,
+      button.ghost,
+      select,
+      input[type="text"],
+      input[type="number"] {
+        min-height: 2.75rem;
+      }
+    }
+
+    @container below (width < 290px) {
+      .share-fields { grid-template-columns: minmax(0, 1fr); }
+      .panel-actions { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 720px) {
+      button,
+      button.ghost,
+      select,
+      input[type="text"],
+      input[type="number"] {
+        min-height: 2.75rem;
+      }
+      .panel-nav a {
+        min-height: 2.75rem;
+      }
+      .masthead {
+        padding: 0.55rem 0.9rem 0.2rem;
+        gap: 0.25rem 0.5rem;
+      }
+      .dedication-banner {
+        padding-block-start: 0.1rem;
+      }
+      .panel-triggers { gap: 0.1rem; }
+      button.ghost {
+        padding: 0.3rem 0.5rem;
+      }
+      .cinema-dock {
+        padding: 1.25rem 0.9rem 0.85rem;
+        gap: 0.42rem;
+      }
+      .karaoke-stage-line {
+        padding-block-start: 1.9rem;
+        min-height: 3.8rem;
+      }
+      .transport-buttons {
+        width: 100%;
+        max-width: 22rem;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .transport-buttons button { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+      button:not(:disabled):active {
+        scale: none;
+      }
+      .k-beat.active {
+        transform: none;
+      }
+      .meter > i {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero-stage" id="hero-stage" aria-label="Yuletide wireframe choir stage">
+      <h1 class="sr-only">Unglish Yuletide Hymnal</h1>
+      <div class="cinema-shell">
+        <header class="masthead">
+          <div class="masthead-brand">
+            <span class="crest" aria-hidden="true">
+              <span class="spot-gold">✶</span>
+              <span class="spot-green">❖</span>
+              <span class="spot-red">✶</span>
+            </span>
+            <span class="brand-title">Unglish</span>
+          </div>
+
+          <nav class="panel-triggers" aria-label="Share and dedicate">
+            <button class="ghost" id="spread-joy-btn" type="button">Spread the joy</button>
+          </nav>
+
+          <p class="dedication-banner" id="dedication-banner" data-empty="1"></p>
+        </header>
+
+        <div class="stage-spacer" aria-hidden="true"></div>
+
+        <section class="cinema-dock" aria-label="Karaoke lyrics and playback">
+          <div class="karaoke-root" id="karaoke-root" data-mode="idle" aria-live="off">
+            <div class="karaoke-prelude">
+              <p class="karaoke-dedication-body"></p>
+              <p class="karaoke-dedication-sig"></p>
+              <button class="ghost" id="skip-prelude" type="button" hidden>Skip prelude</button>
+            </div>
+            <p class="karaoke-countin" aria-hidden="true"></p>
+            <div class="karaoke-stage-line">
+              <span class="karaoke-ball" aria-hidden="true"></span>
+              <p class="karaoke-words">Composing Yuletide carol…</p>
+            </div>
+            <p class="karaoke-next"></p>
+          </div>
+
+          <div class="meter" id="meter" data-active="0" aria-hidden="true"><i id="level"></i></div>
+
+          <div class="transport-bar">
+            <div class="transport-buttons">
+              <button id="play-toggle" type="button">Play carol</button>
+              <button class="secondary" id="shuffle-all" type="button">Shuffle</button>
+            </div>
+            <div class="transport-meta">
+              <div class="transport-status" id="status" role="status" aria-live="polite"></div>
+              <span class="transport-status" id="status-progress" aria-live="off"></span>
+              <span class="transport-time" id="transport-time" aria-live="off"></span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="cinema-world" id="cinema-world">
+        <div class="head" id="head"></div>
+        <canvas id="snow-canvas" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <div class="below-fold">
+      <!-- Inline section: Spread the joy (dedication + hidden-by-default customize + preview + share) -->
+      <section class="editorial-section" id="spread-joy" aria-labelledby="spread-joy-heading">
+        <div class="section-head">
+          <h2 class="section-title" id="spread-joy-heading">Dedicate and send a carol</h2>
+          <p class="section-lead">
+            Personalize the spoken holiday dedication that plays during the prelude, then preview
+            it on stage or copy a link to share.
+          </p>
+        </div>
+
+        <div class="panel-grid">
+          <label class="field">Dedicated to
+            <select id="audience" name="audience">
+              <option value="unglish">Followers of Unglish</option>
+              <option value="friends">Friends</option>
+              <option value="family">Family</option>
+              <option value="followers">Followers</option>
+              <option value="custom">A specific person</option>
+            </select>
+          </label>
+          <label class="field">Recipient name (optional)
+            <input
+              id="recipient"
+              name="recipient"
+              type="text"
+              maxlength="40"
+              placeholder="Aunt Mabel"
+              autocomplete="off"
+            />
+          </label>
+          <label class="field">How this year felt
+            <select id="year-tone" name="year">
+              <option value="great">A great year</option>
+              <option value="hard">A hard year</option>
+              <option value="strange">A strange year</option>
+            </select>
+          </label>
+          <label class="field">Wish for the year ahead
+            <select id="wish-tone" name="wish">
+              <option value="peace">Peace and rest</option>
+              <option value="courage">Bold new beginnings</option>
+              <option value="together">More time together</option>
+            </select>
+          </label>
+          <label class="field wide">Signed (optional)
+            <input
+              id="sender"
+              name="sender"
+              type="text"
+              maxlength="32"
+              placeholder="Ryan"
+              autocomplete="name"
+            />
+          </label>
+        </div>
+
+        <blockquote class="dedication-preview" id="dedication-preview">
+          <span id="dedication-preview-body"></span>
+          <span class="dedication-preview-sig" id="dedication-preview-sig"></span>
+        </blockquote>
+
+        <details class="customize-disclosure" id="customize-details">
+          <summary>Customize carol, voice, and stage</summary>
+          <div class="customize-body">
+            <div class="panel-grid">
+              <label class="field wide">Carol
+                <select id="carol" name="carol">
+                  <option value="deck">No. 1 · Deck the Halls</option>
+                  <option value="jingle">No. 2 · Jingle Bells</option>
+                  <option value="bells">No. 3 · Carol of the Bells</option>
+                  <option value="faithful">No. 4 · O Come, All Ye Faithful</option>
+                  <option value="silent">No. 5 · Silent Night</option>
+                  <option value="twelve">No. 6 · The Twelve Days of Christmas</option>
+                  <option value="frosty">No. 7 · Frosty the Snowman</option>
+                  <option value="rudolph">No. 8 · Rudolph the Red-Nosed Reindeer</option>
+                </select>
+              </label>
+              <label class="field">Lead voice
+                <select id="voice" name="voice">
+                  <option value="baritone">Cathedral baritone</option>
+                  <option value="alto">Vesper alto</option>
+                  <option value="chorister">Treble chorister</option>
+                  <option value="ghost">Victorian specter</option>
+                  <option value="feral">Feral wassailer</option>
+                </select>
+              </label>
+              <label class="field">Headpiece
+                <select id="hat" name="hat">
+                  <option value="choir">Trio mix</option>
+                  <option value="cap">Yule cap</option>
+                  <option value="antlers">Stag antlers</option>
+                  <option value="crown">Cracker crown</option>
+                  <option value="none">Bare skull</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="share-fields">
+              <label class="field">Seed
+                <input
+                  id="seed-input"
+                  name="seed"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="999999999"
+                  value="2512"
+                />
+              </label>
+              <button class="secondary" id="apply-seed" type="button">Load seed</button>
+            </div>
+
+            <div class="panel-toggles">
+              <label class="toggle">
+                <input id="backing" name="backing" type="checkbox" checked />
+                MIDI backing track
+              </label>
+              <label class="toggle">
+                <input id="morph" name="morph" type="checkbox" checked />
+                Include affixes
+              </label>
+              <label class="toggle">
+                <input id="snow" name="snow" type="checkbox" checked />
+                Snowfall
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <div class="panel-actions">
+          <button id="preview-card" type="button">Preview on stage</button>
+          <button class="secondary" id="copy-link" type="button">Copy link</button>
+          <button class="secondary" id="copy-text" type="button">Copy lyrics</button>
+          <button class="secondary" id="download-card" type="button">Download PNG</button>
+        </div>
+
+        <p class="panel-status" id="share-status" role="status" aria-live="polite">
+          Share links preserve your dedication, carol, seed, voice, and headpieces.
+        </p>
+      </section>
+
+      <!-- Inline section: Program & folklore (below the fold) -->
+      <section class="editorial-section" id="program-section" aria-labelledby="hymn-title">
+        <div class="hymn-header">
+          <div>
+            <span class="hymn-numeral" id="hymn-no">No. 1</span>
+            <h2 class="hymn-title" id="hymn-title">Deck the Halls</h2>
+          </div>
+          <span class="hymn-seed" id="hymn-seed">seed #2512</span>
+          <div class="hymn-meta" id="hymn-meta">Nos Galan · 8.9.8.9.8.9.8.9 · 3-part · 127 BPM</div>
+        </div>
+        <p class="hymn-dedication" id="hymn-dedication" hidden></p>
+        <div class="hymn-lines" id="hymn-lines"></div>
+        <p class="hymn-footnote" id="hymn-footnote"></p>
+
+        <div class="folklore-section">
+          <div class="specimen-grid">
+            <div>
+              <div class="specimen-label">Observed feast</div>
+              <div class="specimen-value" id="feast-name">—</div>
+            </div>
+            <div>
+              <div class="specimen-label">Honorary title</div>
+              <div class="specimen-value" id="honorific">—</div>
+            </div>
+            <div class="specimen-dish">
+              <div class="specimen-label">Ritual dish</div>
+              <div class="specimen-value" id="dish-name">—</div>
+              <p class="specimen-note" id="dish-note"></p>
+            </div>
+          </div>
+          <p class="decree-box" id="decree-text"></p>
+          <div class="panel-actions">
+            <button class="secondary" id="speak-decree" type="button">Speak decree</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="panel-colophon">
+    <div class="panel-colophon-inner">
+      <nav class="panel-nav" aria-label="Unglish pages">
+        <a href="./index.html">Unglish home</a>
+        <a href="./vocal.html">Vocal demo</a>
+        <a href="./review.html">Human review</a>
+      </nav>
+      <p>
+        Credits:
+        <a href="https://github.com/jamesondh/chimera-vocal-synth">Chimera</a>
+        (physical-model voice and 3D anatomy head, MIT) ·
+        <a href="https://unglish.github.io/word-generator/">Unglish</a>
+        (<a href="https://github.com/unglish/word-generator">word-generator on GitHub</a>).
+      </p>
+      <p>
+        On iPhone and iPad, Safari uses the media playback channel so the Ring/Silent switch does
+        not mute the choir.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="./yule/main.ts"></script>
+</body>
+</html>
