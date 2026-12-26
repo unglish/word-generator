@@ -67,6 +67,7 @@ describe("deterministic parallel batch generation", () => {
     expect(await pool.generateWords(1, { seed: 42 })).toEqual(generateWords(1, { seed: 42 }));
     await expect(pool.generateWords(-1, { seed: 42 })).rejects.toThrow("count must be a non-negative integer.");
     await expect(pool.generateWords(1.5, { seed: 42 })).rejects.toThrow("count must be a non-negative integer.");
+    await expect(pool.generateWords(1000.5, { seed: 42 })).rejects.toThrow("count must be a non-negative integer.");
     expect(() => createWordPool({ workers: 0 })).toThrow("workers must be a positive integer.");
 
     expect(await generateWordsParallel(600, { seed: 9 })).toEqual(generateWords(600, { seed: 9 }));

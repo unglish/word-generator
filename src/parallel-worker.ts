@@ -7,7 +7,7 @@ import {
   generateWordStringsFromKeys,
   type KeyedWordGenerationOptions,
 } from "./core/generate.js";
-import type { Word } from "./types.js";
+import { packWords, type WordBatch } from "./parallel-words.js";
 
 /** What the pool starts each worker with. Without a config, the worker makes the built-in English. */
 export interface ParallelWorkerData {
@@ -37,7 +37,7 @@ export interface PackedStringBatch {
 }
 
 export type WorkerBatchReply =
-  | { id: number; startIndex: number; format: "word"; results: Word[] }
+  | { id: number; startIndex: number; format: "word"; results: WordBatch }
   | { id: number; startIndex: number; format: "compact"; results: PackedCompactBatch | { packed: false; items: { clean: string; hyphenated: string; pronunciation: string }[] } }
   | { id: number; startIndex: number; format: "string"; results: PackedStringBatch | { packed: false; items: string[] } };
 
@@ -88,7 +88,7 @@ port.on("message", (message: WorkerBatchRequest) => {
   try {
     let reply: WorkerBatchReply;
     if (format === "word") {
-      reply = { id, startIndex, format, results: generateWordsFromKeys(runtime, keys, options) };
+      reply = { id, startIndex, format, results: packWords(generateWordsFromKeys(runtime, keys, options)) };
     } else if (format === "compact") {
       reply = { id, startIndex, format, results: packCompact(generateCompactWordsFromKeys(runtime, keys, options)) };
     } else {
