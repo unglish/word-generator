@@ -155,9 +155,16 @@ try {
     throw new Error(`Tarball contains archived engines: ${archivedModules.map(({ path }) => path).join(", ")}`);
   }
   // The dictionary tables in dist are built from these sources, whose licences must travel with them.
-  for (const source of ["cmu/ordinary/CMUDICT", "cmu/ordinary/SCOWL", "british/BRITFONE", "british/VARCON"]) {
-    const licence = `data/${source}-LICENSE.txt`;
+  const licences = ["cmu/ordinary/CMUDICT", "cmu/ordinary/SCOWL", "british/BRITFONE", "british/VARCON"]
+    .map((source) => `data/${source}-LICENSE.txt`);
+  for (const licence of licences) {
     if (!packed.files.some(({ path }) => path === licence)) throw new Error(`Tarball lacks ${licence}`);
+  }
+  // npm adds package.json, README.md and LICENSE to every tarball, whatever "files" lists.
+  const allowedOutsideDist = new Set(["package.json", "README.md", "LICENSE", ...licences]);
+  const unexpectedFiles = packed.files.filter(({ path }) => !path.startsWith("dist/") && !allowedOutsideDist.has(path));
+  if (unexpectedFiles.length) {
+    throw new Error(`Tarball contains files outside dist: ${unexpectedFiles.map(({ path }) => path).join(", ")}`);
   }
   // Everyone who installs the package downloads its dependencies, so they must be exactly what dist imports.
   const imported = new Set(packed.files
@@ -269,12 +276,14 @@ await pool.close();
     process.stderr.write(envErr);
     throw new Error(`parallel NODE_OPTIONS check failed with ${envStatus}`);
   }
-  process.stdout.write("checking root configuration from a strict TypeScript consumer…\n");
-  const fixture = "packed-root-repairs.mts";
-  copyFileSync(join(root, "scripts/fixtures", fixture), join(consumer, fixture));
   const tsc = join(root, "node_modules/typescript/bin/tsc");
-  await run(nodeBin, [tsc, "--strict", "--module", "NodeNext", "--target", "ESNext", fixture], { cwd: consumer });
-  await run(nodeBin, ["packed-root-repairs.mjs"], { cwd: consumer });
+  for (const name of ["packed-root-repairs", "packed-word-types"]) {
+    process.stdout.write(`checking ${name} from a strict TypeScript consumer…\n`);
+    const fixture = `${name}.mts`;
+    copyFileSync(join(root, "scripts/fixtures", fixture), join(consumer, fixture));
+    await run(nodeBin, [tsc, "--strict", "--module", "NodeNext", "--target", "ESNext", fixture], { cwd: consumer });
+    await run(nodeBin, [`${name}.mjs`], { cwd: consumer });
+  }
 
   // The pool starts its workers from a file next to its own, so it stays outside the bundle.
   const pool = "@unglish/word-generator/parallel";

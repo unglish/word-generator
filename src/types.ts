@@ -198,8 +198,6 @@ export interface Syllable {
  * Options accepted by {@link generateWord}.
  */
 export interface WordGenerationOptions {
-  /** An existing partial word to continue building on. */
-  word?: Word;
   /** Integer seed for deterministic generation. Same seed → same word. */
   seed?: number;
   /** Force the root to have exactly this many syllables (1–7). Affixes may add more. */
