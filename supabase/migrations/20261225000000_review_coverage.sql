@@ -50,7 +50,8 @@ declare
   settled timestamptz := now() - interval '1 minute';
 begin
   select c.counted_until into counted from private.review_coverage c where c.study_id = choose_review_samples.study_id;
-  if counted is null or counted < now() - interval '1 hour' or 200 <= (
+  -- A saved moment in the future means that the server clock was set back.
+  if counted is null or counted > now() or counted < now() - interval '1 hour' or 200 <= (
     select count(*) from public.review_sessions se
     where se.study_id = choose_review_samples.study_id and se.created_at >= counted and se.created_at < settled
   ) then
@@ -63,9 +64,11 @@ begin
     counted := settled;
   end if;
   return (
+    -- The subquery hides the study from the planner, so that it expects a study of average size.
+    -- Right after an import it knows no words of the new study, and would plan for one word.
     with representatives as (
       select distinct on (s.spelling) s.id, s.spelling
-      from public.review_samples s where s.study_id = choose_review_samples.study_id
+      from public.review_samples s where s.study_id = (select choose_review_samples.study_id)
       order by s.spelling, s.draw_index
     ), coverage as (
       select n.sample_id, sum(n.ratings) as ratings, sum(n.exposures) as exposures from (

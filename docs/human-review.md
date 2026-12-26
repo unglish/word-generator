@@ -142,11 +142,15 @@ The chain survives reloads and browser restarts through site storage. Clearing t
 
 ## Saved coverage count migration
 
-Apply `20261225000000_review_coverage.sql` after the earlier migrations, in one transaction, as the SQL editor and the Supabase CLI do. It adds two indexes and one table, and replaces the function that chooses words. It changes no study, sample, session or response, and the published browser keeps working unchanged. Submissions and new batches wait while the indexes are built. If other work holds the tables for more than half a second, the migration stops with a lock timeout and nothing is applied: run it again.
+Apply `20261225000000_review_coverage.sql` after the earlier migrations, in one transaction, as the SQL editor and the Supabase CLI do. It adds two indexes and one table, and replaces the function that chooses words. It changes no study, sample, session or response, and the published browser keeps working unchanged. Submissions and new batches wait while the indexes are built. If other work holds the tables for more than half a second, the migration stops with a lock timeout and nothing is applied: run it again. Apply it in the same way as the earlier migrations: the CLI does not know about files that were run in the SQL editor, and its next `db push` stops at the first of them. `npx supabase migration repair --status applied <version>` tells it about such a file.
 
-To undo it, restore `private.choose_review_samples` from `20260906000000_review_chains.sql` with `create or replace function`, then run:
+To undo it, restore `private.choose_review_samples` from `20260906000000_review_chains.sql` with `create or replace function`. Then send all of the following as one message, as the SQL editor does. It takes the locks first, so that it cannot collide with a batch that is being opened. If it reports a lock timeout, nothing was undone: run it again.
 
 ```sql
+do $$ begin
+  perform set_config('lock_timeout', '500ms', true);
+  lock table public.review_sessions, public.review_studies, public.review_responses in access exclusive mode;
+end; $$;
 drop function private.count_review_coverage(text, timestamptz, timestamptz);
 drop table private.review_coverage;
 drop index public.review_sessions_created, public.review_responses_received;
