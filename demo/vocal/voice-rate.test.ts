@@ -19,6 +19,7 @@ interface Output {
 
 let deviceRate: number;
 let refusesRates: boolean;
+let failAddModule: boolean;
 let opened: Output[];
 let engine: AudioEngine;
 
@@ -64,6 +65,7 @@ beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "performance"] });
   deviceRate = 48000;
   refusesRates = false;
+  failAddModule = false;
   opened = [];
   vi.stubGlobal("window", {
     AudioContext: class implements Output {
@@ -84,7 +86,11 @@ beforeEach(async () => {
       close = async () => {
         this.state = "closed";
       };
-      audioWorklet = { addModule: async () => {} };
+      audioWorklet = {
+        addModule: async () => {
+          if (failAddModule) throw new TypeError("Failed to fetch worklet");
+        },
+      };
       createGain = () => ({ gain: {}, connect() {} });
       createAnalyser = () => ({ connect() {} });
     },
@@ -205,6 +211,20 @@ describe("the voice's sample rate", () => {
       vi.stubGlobal("AudioWorkletNode", class { constructor() { throw new Error("offline"); } });
     });
     expect(await threeWords(() => {})).toEqual([48000, 48000, 48000]);
+  });
+
+  it("closes a failed light output and retries stepping down once loading succeeds again", async () => {
+    await word(() => {
+      late(0.5)();
+      failAddModule = true;
+    });
+    failAddModule = false;
+    expect([await word(late(0.5)), await word()]).toEqual([48000, 36000]);
+    expect(opened.map((o) => ({ sampleRate: o.sampleRate, state: o.state }))).toEqual([
+      { sampleRate: 48000, state: "closed" },
+      { sampleRate: 36000, state: "closed" },
+      { sampleRate: 36000, state: "running" },
+    ]);
   });
 
   it("stays with the output that works when the lighter one does not start", async () => {

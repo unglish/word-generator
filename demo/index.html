@@ -345,7 +345,7 @@
                     sentences = await sentenceCode;
                 } catch {
                     // Chrome keeps a failed import for the life of the page, so only a reload can fetch it again.
-                    for (const name of ['haiku', 'sentence', 'paragraph']) onPress(name, () => showCard[name](notLoaded));
+                    for (const name of ['haiku', 'sentence', 'paragraph']) onPress(name, () => showReady(name) || showCard[name](notLoaded));
                     return;
                 }
                 // One list of words for the whole page, so the cards share a vocabulary.
@@ -657,10 +657,16 @@
                 };
             }
 
+            function cancelStats() {
+                statsRuns++;
+                stopStats();
+                stopStats = () => {};
+            }
+
             // The first run may show counts made with this build. A press on ↻ always generates the words.
             async function runStats({ live }) {
-                const run = ++statsRuns;
-                stopStats();
+                cancelStats();
+                const run = statsRuns;
                 if (!engLetterFreq) $('stats-status').textContent = 'Loading the dictionary counts...';
                 const [readyFile] = await Promise.all([live ? undefined : loadReadyFile(BUILD_INFO, statsSettings()), loadDictionary()]);
                 if (run !== statsRuns) return;
@@ -835,6 +841,7 @@
 
             $('refresh-stats').addEventListener('click', () => runStats({ live: true }));
             morphToggle.addEventListener('change', () => {
+                cancelStats();
                 statsInited = false;
                 if ($('content-stats').classList.contains('active')) initStats();
             });

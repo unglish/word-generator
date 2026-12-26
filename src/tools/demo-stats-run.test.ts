@@ -334,6 +334,16 @@ describe("the Stats tab", () => {
     await vi.waitFor(() => expect(tab.$("stats-status").textContent).toBe(BUILT));
   });
 
+  it("stops a live run when the affix switch changes while another tab is shown", async () => {
+    const tab = loadStatsTab();
+    tab.$("content-stats").shown = true;
+    await tab.refresh();
+    tab.show(false);
+    tab.switchAffixes();
+    expect(tab.stopped).toHaveBeenCalledOnce();
+    expect(tab.asked).toEqual([]);
+  });
+
   it.each([true, false])("downloads no counts when another setting differs, affixes %s", async morphology => {
     const tab = loadStatsTab();
     tab.$("morph-toggle").checked = morphology;
