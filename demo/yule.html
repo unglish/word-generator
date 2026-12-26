@@ -180,8 +180,9 @@
     .hero-stage {
       position: relative;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       width: 100%;
-      min-height: max(100dvh, 36rem);
+      min-height: 100dvh;
       overflow: hidden;
       background: var(--stage);
     }
@@ -202,6 +203,7 @@
       position: relative;
       z-index: var(--z-chrome);
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto minmax(0, 1fr) auto;
       min-height: 100%;
       width: 100%;
@@ -265,9 +267,10 @@
       font-size: var(--text-banner);
       line-height: 1.3;
       color: var(--fg);
-      max-width: 42ch;
+      min-inline-size: 0;
+      max-inline-size: min(42ch, 100%);
       text-wrap: balance;
-      overflow-wrap: break-word;
+      overflow-wrap: anywhere;
     }
     .dedication-banner[data-empty="1"] {
       display: none;
@@ -1169,6 +1172,68 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .transport-buttons button { width: 100%; }
+    }
+
+    @media (orientation: landscape) and (max-height: 36rem) {
+      /* Share the spacer between the two layers so wrapped text makes room
+         for itself without cropping the snow or painting over the singers. */
+      .hero-stage {
+        grid-template-rows: auto minmax(0, 1fr) auto;
+      }
+      .cinema-world,
+      .cinema-shell {
+        position: relative;
+        grid-area: 1 / 1 / -1 / -1;
+        display: grid;
+        grid-template-rows: subgrid;
+      }
+      .head {
+        position: absolute;
+        grid-row: 2 / 3;
+        /* The camera leaves the lower quarter of its frame below the choir. */
+        height: 130%;
+      }
+      .masthead { padding-block: 0; }
+      @media (min-width: 30rem) {
+        .masthead { grid-template-columns: 8rem minmax(0, 1fr) 8rem; }
+        .dedication-banner { grid-area: 1 / 2; }
+        .panel-triggers { grid-column: 3; }
+      }
+      .hero-stage button { min-height: 2.75rem; }
+      .cinema-dock {
+        padding-block: 0.5rem;
+        gap: 0.25rem;
+      }
+      .karaoke-root { position: relative; }
+      .karaoke-countin {
+        position: absolute;
+        inset: 0 0 auto;
+      }
+      .karaoke-stage-line {
+        /* Reserve the count-in and the ball's arc even while idle. */
+        padding-block-start: 3.75rem;
+        min-height: 0;
+      }
+      .karaoke-next { margin-block-start: 0.25rem; }
+      .karaoke-dedication-body {
+        max-inline-size: 100%;
+        max-block-size: 3lh;
+        overflow-y: auto;
+      }
+      .transport-bar {
+        flex-flow: row wrap;
+        gap: 0.25rem 1rem;
+      }
+      .transport-buttons {
+        display: flex;
+        width: auto;
+      }
+      .transport-buttons button { width: auto; }
+      #play-toggle { min-inline-size: 7rem; }
+      .transport-meta {
+        min-inline-size: 0;
+        flex-basis: min(18rem, 55%);
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
