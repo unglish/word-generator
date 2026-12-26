@@ -13,8 +13,6 @@ export type PlaybackState =
 
 export type PlaybackKind = PlaybackState["kind"];
 
-export const AUTOPLAY_UNLOCK_PROMPT = "Select anywhere on stage to start with sound.";
-
 export function buildDecreeCacheKey(params: {
   readonly seed: number;
   readonly carol: string;
@@ -66,11 +64,10 @@ export function canShowSkipPrelude(opts: {
   readonly state: PlaybackState;
   readonly preludeActive: boolean;
   readonly preludeSkipped: boolean;
-  readonly autoplayPending: boolean;
   readonly nowSec: number;
   readonly countInStartAt: number | null;
 }): boolean {
-  if (opts.preludeSkipped || opts.autoplayPending) {
+  if (opts.preludeSkipped) {
     return false;
   }
   if (opts.state.kind === "synthesizing" && opts.state.mode === "carol") {

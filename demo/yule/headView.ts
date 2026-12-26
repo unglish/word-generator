@@ -1101,6 +1101,7 @@ export function mountYuleChoir(
   };
 
   const onKeyDown = (e: KeyboardEvent): void => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const next = stepCameraFromKey(
       { azimuth: targetAzimuth, elevation: targetElevation, zoom: targetZoom },
       e.key,

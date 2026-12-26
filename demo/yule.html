@@ -55,7 +55,7 @@
       --fg: #181818;
       --muted: #52504b;
       --line: rgba(24, 24, 24, 0.14);
-      --line-strong: rgba(24, 24, 24, 0.54);
+      --control-edge: #76736d;
       --soft-fill: rgba(24, 24, 24, 0.07);
       --soft-fill-hover: rgba(24, 24, 24, 0.13);
       --panel-bg: rgba(246, 244, 239, 0.97);
@@ -75,18 +75,20 @@
       --dock-scrim-strong: rgba(229, 229, 229, 0.96);
       --dock-scrim-mid: rgba(229, 229, 229, 0.86);
       --dock-scrim-clear: rgba(229, 229, 229, 0);
-      --focus: #222;
+      --focus: var(--yule-green);
+      --refrain: var(--yule-green);
       --warn: #8a3b12;
       --yule-red: #9b2226;
       --yule-green: #1f5c3a;
       --yule-gold: #73530c;
       --font-serif: ui-serif, Georgia, "Times New Roman", serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --text-meta: 0.75rem;
-      --text-label: 0.8125rem;
+      --text-meta: 0.8125rem;
+      --text-label: 0.9375rem;
       --text-caption: 0.875rem;
       --text-body: 1rem;
       --text-lead: 1.0625rem;
+      --text-verse: 1.1875rem;
       --text-banner: clamp(1rem, 2vw, 1.125rem);
       --text-next: clamp(1rem, 2.3vw, 1.3125rem);
       --text-title: clamp(1.375rem, 3vw, 1.75rem);
@@ -103,7 +105,7 @@
         --fg: #efede8;
         --muted: #a6a39c;
         --line: rgba(239, 237, 232, 0.14);
-        --line-strong: rgba(239, 237, 232, 0.46);
+        --control-edge: #89867f;
         --soft-fill: rgba(239, 237, 232, 0.09);
         --soft-fill-hover: rgba(239, 237, 232, 0.16);
         --panel-bg: rgba(26, 26, 26, 0.97);
@@ -115,7 +117,6 @@
         --dock-scrim-strong: rgba(26, 26, 26, 0.96);
         --dock-scrim-mid: rgba(26, 26, 26, 0.86);
         --dock-scrim-clear: rgba(26, 26, 26, 0);
-        --focus: #eceae4;
         --warn: #e08a5a;
         --yule-red: #e06d6d;
         --yule-green: #6bbf8a;
@@ -248,7 +249,7 @@
     }
     .brand-title {
       margin: 0;
-      font-size: var(--text-label);
+      font-size: var(--text-meta);
       font-weight: 700;
       line-height: 1.2;
       letter-spacing: 0.1em;
@@ -319,8 +320,7 @@
     button.secondary {
       background: var(--soft-fill);
       color: var(--fg);
-      border-color: transparent;
-      box-shadow: var(--surface-ring);
+      border-color: var(--control-edge);
     }
     button.ghost {
       min-height: 2.15rem;
@@ -350,9 +350,23 @@
       }
     }
     :focus-visible {
-      outline: 2px solid var(--focus);
+      outline: 3px solid var(--focus);
       outline-offset: 2px;
     }
+    .skip-lyrics {
+      position: absolute;
+      z-index: calc(var(--z-chrome) + 1);
+      inset-inline-start: max(1rem, env(safe-area-inset-left));
+      inset-block-start: max(1rem, env(safe-area-inset-top));
+      padding: 0.625rem 1rem;
+      background: var(--fg);
+      color: var(--paper);
+    }
+    .skip-lyrics:not(:focus) {
+      clip-path: inset(50%);
+      pointer-events: none;
+    }
+    .skip-lyrics:hover { color: var(--paper); }
     #head canvas:focus-visible {
       outline-offset: -3px;
     }
@@ -764,7 +778,7 @@
       display: none;
     }
     details.customize-disclosure > summary::after {
-      content: "+";
+      content: "+" / "";
       display: inline-grid;
       align-items: center;
       justify-items: end;
@@ -780,7 +794,7 @@
       transition-timing-function: ease-out;
     }
     details.customize-disclosure[open] > summary::after {
-      content: "−";
+      content: "−" / "";
       color: var(--fg);
     }
     @media (hover: hover) {
@@ -824,7 +838,7 @@
       line-height: 1.3;
       min-height: 2.65rem;
       padding: 0.45rem 0.65rem;
-      border: 1px solid var(--line-strong);
+      border: 1px solid var(--control-edge);
       border-radius: 3px;
       background: var(--panel-input-bg);
       box-shadow: var(--input-shadow);
@@ -856,9 +870,9 @@
       display: flex;
       flex-direction: column;
       gap: 0.3rem;
-      color: var(--muted);
+      color: var(--fg);
       font-size: var(--text-label);
-      line-height: 1.3;
+      line-height: 1.4;
       min-width: 0;
     }
     label.toggle {
@@ -1055,11 +1069,21 @@
     .hymn-line.refrain {
       padding-inline-start: 1.25rem;
     }
-    .hymn-line.refrain .hymn-words { font-style: italic; }
+    .hymn-line.refrain .hymn-words {
+      font-style: italic;
+      color: var(--refrain);
+    }
+    /* Keep a refrain phrase together when it fits on a line. */
+    .refrain .word-unit {
+      display: inline-block;
+      max-inline-size: 100%;
+      vertical-align: top;
+    }
     .hymn-words {
       margin: 0;
-      font-size: var(--text-lead);
-      line-height: 1.45;
+      font-size: var(--text-verse);
+      line-height: 1.5;
+      text-wrap: balance;
       overflow-wrap: break-word;
     }
     .syl {
@@ -1097,7 +1121,7 @@
     .specimen-dish { grid-column: 1 / -1; }
     .specimen-label {
       font-size: var(--text-label);
-      line-height: 1.3;
+      line-height: 1.4;
       color: var(--muted);
       margin-block-end: 0.2rem;
     }
@@ -1244,23 +1268,28 @@
       #play-toggle { min-inline-size: 7rem; }
       .transport-meta {
         min-inline-size: 0;
-        flex-basis: min(18rem, 55%);
+        flex-basis: min(19.5rem, 55%);
       }
+    }
+
+    @media (forced-colors: active) {
+      :focus-visible { outline-color: Highlight; }
+      .k-syl.active, .syl.active { border-block-end-color: CanvasText; }
+      .karaoke-ball { background: CanvasText; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto !important; }
       *, *::before, *::after {
+        transition-duration: 0s !important;
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-      }
-      .meter > i {
-        transition: none;
       }
     }
   </style>
 </head>
 <body>
+  <a class="skip-lyrics" href="#hymn-title">Skip to lyrics</a>
   <main>
     <section class="hero-stage" id="hero-stage" aria-label="Yuletide wireframe choir stage">
       <h1 class="sr-only">Unglish Yuletide Hymnal</h1>
@@ -1345,6 +1374,7 @@
           <label class="field">Recipient name (optional)
             <input
               id="recipient"
+              dir="auto"
               name="recipient"
               type="text"
               maxlength="40"
@@ -1369,6 +1399,7 @@
           <label class="field wide">Signed (optional)
             <input
               id="sender"
+              dir="auto"
               name="sender"
               type="text"
               maxlength="32"
@@ -1472,7 +1503,7 @@
         <div class="hymn-header">
           <div>
             <span class="hymn-numeral" id="hymn-no">No. 1</span>
-            <h2 class="hymn-title" id="hymn-title">Deck the Halls</h2>
+            <h2 class="hymn-title" id="hymn-title" tabindex="-1">Deck the Halls</h2>
           </div>
           <span class="hymn-seed" id="hymn-seed">seed #2512</span>
           <div class="hymn-meta" id="hymn-meta">Nos Galan · 8.9.8.9.8.9.8.9 · 3-part · 127 BPM</div>

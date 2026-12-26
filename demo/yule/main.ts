@@ -49,7 +49,6 @@ import {
   type CountInSchedule,
 } from "./midiBacking.ts";
 import {
-  AUTOPLAY_UNLOCK_PROMPT,
   buildDecreeCacheKey,
   buildSkipCountInSchedule,
   canShowSkipPrelude,
@@ -157,8 +156,6 @@ let timeBuf = new Uint8Array(0);
 let lastMeterPct = 0;
 let actionId = 0;
 let activeCountIn: CountInSchedule | null = null;
-let autoplayUnlockCleanup: (() => void) | null = null;
-let autoplayPending = false;
 let preludeActive = false;
 let preludeSkipped = false;
 let currentChoirKey: string | null = null;
@@ -365,7 +362,6 @@ function shouldShowSkipPrelude(): boolean {
     state,
     preludeActive,
     preludeSkipped,
-    autoplayPending,
     nowSec: choirAudio.ctx?.currentTime ?? 0,
     countInStartAt: activeCountIn?.countInStartAt ?? null,
   });
@@ -702,10 +698,9 @@ function updateParams(patch: Partial<YuleParams>, opts?: { stopIfSinging?: boole
   syncUrl();
 
   if (opts?.stopIfSinging) {
-    clearAutoplayUnlockListeners();
     if (state.kind === "singing" || state.kind === "synthesizing") {
       stopPlayback();
-    } else if (state.kind === "ready" && !autoplayPending) {
+    } else if (state.kind === "ready") {
       setStatus(idleCarolStatus());
     }
   }
@@ -812,28 +807,6 @@ function scheduleBackingTransition(
   );
 }
 
-function clearAutoplayUnlockListeners(): void {
-  const wasPending = autoplayPending;
-  autoplayPending = false;
-  if (autoplayUnlockCleanup) {
-    autoplayUnlockCleanup();
-    autoplayUnlockCleanup = null;
-  }
-  if (wasPending) {
-    syncControlsFromState();
-    if (statusEl.textContent === AUTOPLAY_UNLOCK_PROMPT) {
-      setStatus(idleCarolStatus(), false);
-    }
-  }
-}
-
-function isInteractiveChromeTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof Element)) return false;
-  return Boolean(
-    target.closest("nav, button, input, select, textarea, a, label, summary, details"),
-  );
-}
-
 function prefersReducedMotion(): boolean {
   return (
     typeof window !== "undefined" &&
@@ -846,139 +819,21 @@ function scrollToSection(el: HTMLElement): void {
   el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
 }
 
-function armAutoplayUnlockOnGesture(): void {
-  clearAutoplayUnlockListeners();
-  autoplayPending = true;
-  setSkipPreludeVisible(false);
-  const dedication = currentDedication();
-  karaoke.updatePrelude(dedication.body, dedication.signature, currentDedicationBidi());
-  playToggleBtn.textContent = "Start with sound";
-  setStatus(AUTOPLAY_UNLOCK_PROMPT);
-
-  const activePointers = new Map<number, { readonly x: number; readonly y: number }>();
-  let maxPointers = 0;
-  let movedOrPinched = false;
-  const dragThresholdPx = 8;
-
-  const triggerFromGesture = (): void => {
-    clearAutoplayUnlockListeners();
-    choirAudio.prime();
-    void singCarol();
-  };
-
-  const onPointerDown = (event: PointerEvent): void => {
-    if (activePointers.size === 0) {
-      maxPointers = 0;
-      movedOrPinched = false;
-    }
-    activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    maxPointers = Math.max(maxPointers, activePointers.size);
-    if (maxPointers > 1) {
-      movedOrPinched = true;
-    }
-  };
-
-  const onPointerMove = (event: PointerEvent): void => {
-    const start = activePointers.get(event.pointerId);
-    if (!start) return;
-    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > dragThresholdPx) {
-      movedOrPinched = true;
-    }
-  };
-
-  const onPointerUp = (event: PointerEvent): void => {
-    const start = activePointers.get(event.pointerId);
-    if (start) {
-      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > dragThresholdPx) {
-        movedOrPinched = true;
-      }
-      activePointers.delete(event.pointerId);
-    }
-  };
-
-  const onPointerCancel = (event: PointerEvent): void => {
-    movedOrPinched = true;
-    activePointers.delete(event.pointerId);
-  };
-
-  const onTouchStart = (event: TouchEvent): void => {
-    if (event.touches.length > 1) {
-      maxPointers = Math.max(maxPointers, event.touches.length);
-      movedOrPinched = true;
-    }
-  };
-
-  const onTouchEnd = (event: TouchEvent): void => {
-    if (event.touches.length > 0 || movedOrPinched || maxPointers > 1) return;
-    if (!(event.target instanceof Node) || !heroStageEl.contains(event.target)) return;
-    if (isInteractiveChromeTarget(event.target)) return;
-    if (event.cancelable) event.preventDefault();
-    triggerFromGesture();
-  };
-
-  const onClick = (event: MouseEvent): void => {
-    if (movedOrPinched || maxPointers > 1) return;
-    if (!(event.target instanceof Node) || !heroStageEl.contains(event.target)) return;
-    if (isInteractiveChromeTarget(event.target)) return;
-    triggerFromGesture();
-  };
-
-  const onKeyDown = (event: KeyboardEvent): void => {
-    if (event.repeat) return;
-    if (event.code !== "Space" && event.code !== "Enter") return;
-    if (isInteractiveChromeTarget(event.target)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    triggerFromGesture();
-  };
-
-  heroStageEl.addEventListener("pointerdown", onPointerDown, true);
-  document.addEventListener("pointermove", onPointerMove, true);
-  document.addEventListener("pointerup", onPointerUp, true);
-  document.addEventListener("pointercancel", onPointerCancel, true);
-  heroStageEl.addEventListener("touchstart", onTouchStart, true);
-  document.addEventListener("touchend", onTouchEnd, { capture: true, passive: false });
-  document.addEventListener("click", onClick, true);
-  document.addEventListener("keydown", onKeyDown, true);
-  autoplayUnlockCleanup = () => {
-    heroStageEl.removeEventListener("pointerdown", onPointerDown, true);
-    document.removeEventListener("pointermove", onPointerMove, true);
-    document.removeEventListener("pointerup", onPointerUp, true);
-    document.removeEventListener("pointercancel", onPointerCancel, true);
-    heroStageEl.removeEventListener("touchstart", onTouchStart, true);
-    document.removeEventListener("touchend", onTouchEnd, true);
-    document.removeEventListener("click", onClick, true);
-    document.removeEventListener("keydown", onKeyDown, true);
-  };
-}
-
-async function singCarol(opts?: { readonly autoplay?: boolean }): Promise<void> {
+async function singCarol(): Promise<void> {
   const token = ++actionId;
   const current = ensureSheet();
   activeCountIn = null;
   currentChoirKey = null;
   preludeActive = false;
   preludeSkipped = false;
-  clearAutoplayUnlockListeners();
   setSkipPreludeVisible(false);
   setTransportTime("");
 
   try {
-    if (opts?.autoplay) {
-      const unlocked = await choirAudio.tryAutoplayUnlock();
-      if (!isCurrentAction(token, actionId)) return;
-      if (!unlocked) {
-        armAutoplayUnlockOnGesture();
-        return;
-      }
-      choirAudio.setVolume(1);
-      syncChoirStage();
-    } else {
-      transition({ kind: "synthesizing", mode: "carol" }, "Preparing choir…");
-      setMeterFraction(0.02);
-      await ensureAudio();
-      if (!isCurrentAction(token, actionId)) return;
-    }
+    transition({ kind: "synthesizing", mode: "carol" }, "Preparing choir…");
+    setMeterFraction(0.02);
+    await ensureAudio();
+    if (!isCurrentAction(token, actionId)) return;
 
     const ctx = choirAudio.ctx!;
     const backingDest = choirAudio.outputNode ?? ctx.destination;
@@ -997,12 +852,7 @@ async function singCarol(opts?: { readonly autoplay?: boolean }): Promise<void> 
     preludeActive = true;
     const dedication = currentDedication();
     karaoke.updatePrelude(dedication.body, dedication.signature, currentDedicationBidi());
-    if (opts?.autoplay) {
-      transition({ kind: "synthesizing", mode: "carol" }, "Preparing choir…");
-      setMeterFraction(0.02);
-    } else {
-      setSkipPreludeVisible(shouldShowSkipPrelude());
-    }
+    setSkipPreludeVisible(shouldShowSkipPrelude());
 
     const planner = await ensurePlanner();
     if (!isCurrentAction(token, actionId)) return;
@@ -1156,7 +1006,6 @@ async function speakDecree(): Promise<void> {
   currentChoirKey = null;
   preludeActive = false;
   preludeSkipped = false;
-  clearAutoplayUnlockListeners();
   setSkipPreludeVisible(false);
   setTransportTime("");
   choirAudio.stopAll();
@@ -1231,7 +1080,6 @@ async function speakDecree(): Promise<void> {
 
 function stopPlayback(statusMessage = idleCarolStatus()): void {
   actionId += 1;
-  clearAutoplayUnlockListeners();
   choirAudio.stopAll();
   resetStagePlaybackState();
   if (state.kind === "singing" || state.kind === "synthesizing") {
@@ -1327,8 +1175,6 @@ skipPreludeBtn?.addEventListener("click", () => {
 
 shuffleBtn.addEventListener("click", () => {
   const wasPlaying = state.kind === "singing" || state.kind === "synthesizing";
-  const wasAutoplayPending = autoplayPending;
-  clearAutoplayUnlockListeners();
   const next = shuffleAllYuleParams(params);
   clearSeedStatus();
   params = next;
@@ -1339,7 +1185,7 @@ shuffleBtn.addEventListener("click", () => {
   syncChoirStage();
   setShareStatus(`Shuffled to ${sheet.carol.title}, seed #${params.seed}.`);
 
-  if (wasPlaying || wasAutoplayPending) {
+  if (wasPlaying) {
     choirAudio.prime();
     void singCarol();
   } else {
@@ -1523,24 +1369,6 @@ downloadCardBtn.addEventListener("click", async () => {
   }
 });
 
-// Space bar toggles Play/Stop when no form control or summary has focus.
-document.addEventListener("keydown", (event) => {
-  if (event.code !== "Space" || event.repeat) return;
-  const tag = (event.target as HTMLElement | null)?.tagName;
-  if (
-    tag === "INPUT" ||
-    tag === "SELECT" ||
-    tag === "TEXTAREA" ||
-    tag === "BUTTON" ||
-    tag === "A" ||
-    tag === "SUMMARY"
-  ) {
-    return;
-  }
-  event.preventDefault();
-  playToggleBtn.click();
-});
-
 // Suppress CSS color transitions during OS light/dark theme switches so colors snap cleanly.
 function installThemeTransitionSuppressor(): void {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
@@ -1568,24 +1396,15 @@ setTransportTime("");
 setSkipPreludeVisible(false);
 syncControlsFromState();
 
-// Non-blocking boot: compose broadsheet on next macrotask (never stalls in background tabs),
-// preload Chimera + 3D trio head, and autoplay on load (skipping autoplay under
-// prefers-reduced-motion: reduce, and falling back to tap-anywhere unlock when browsers
-// block unmuted audio before a user gesture).
+// Warm the visual stage without requesting audio or capturing page gestures.
 window.setTimeout(() => {
   ensureSheet();
-  if (state.kind === "ready" && !autoplayPending) {
+  if (state.kind === "ready") {
     setStatus(idleCarolStatus());
   }
-  void ensurePlanner()
-    .then(() => {
-      if (state.kind === "ready" && actionId === 0 && !prefersReducedMotion()) {
-        void singCarol({ autoplay: true });
-      }
-    })
-    .catch(() => {
-      if (state.kind === "ready") {
-        setStatus("Unable to load the 3D choir engine. Reload the page to try again.", true);
-      }
-    });
+  void ensurePlanner().catch(() => {
+    if (state.kind === "ready") {
+      setStatus("Unable to load the 3D choir engine. Reload the page to try again.", true);
+    }
+  });
 }, 0);

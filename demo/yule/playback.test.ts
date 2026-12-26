@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  AUTOPLAY_UNLOCK_PROMPT,
   buildDecreeCacheKey,
   buildSkipCountInSchedule,
   canShowSkipPrelude,
@@ -9,10 +8,6 @@ import {
 } from "./playback.ts";
 
 describe("Yuletide playback pure helpers", () => {
-  it("exports the autoplay unlock prompt constant", () => {
-    expect(AUTOPLAY_UNLOCK_PROMPT).toBe("Select anywhere on stage to start with sound.");
-  });
-
   describe("buildDecreeCacheKey", () => {
     it("differs when only carol changes (deck vs jingle) and across seed, voice, and morph", () => {
       const base = {
@@ -92,7 +87,6 @@ describe("Yuletide playback pure helpers", () => {
           state: { kind: "synthesizing", mode: "carol" },
           preludeActive: false,
           preludeSkipped: false,
-          autoplayPending: false,
           nowSec: 5,
           countInStartAt: null,
         }),
@@ -103,31 +97,18 @@ describe("Yuletide playback pure helpers", () => {
           state: { kind: "synthesizing", mode: "carol" },
           preludeActive: true,
           preludeSkipped: false,
-          autoplayPending: false,
           nowSec: 5,
           countInStartAt: null,
         }),
       ).toBe(true);
     });
 
-    it("hides skip-prelude when preludeSkipped or autoplayPending is true", () => {
+    it("hides skip-prelude when the prelude has been skipped", () => {
       expect(
         canShowSkipPrelude({
           state: { kind: "synthesizing", mode: "carol" },
           preludeActive: true,
           preludeSkipped: true,
-          autoplayPending: false,
-          nowSec: 5,
-          countInStartAt: null,
-        }),
-      ).toBe(false);
-
-      expect(
-        canShowSkipPrelude({
-          state: { kind: "synthesizing", mode: "carol" },
-          preludeActive: true,
-          preludeSkipped: false,
-          autoplayPending: true,
           nowSec: 5,
           countInStartAt: null,
         }),
@@ -140,7 +121,6 @@ describe("Yuletide playback pure helpers", () => {
           state: { kind: "singing", durationSec: 30, mode: "carol" },
           preludeActive: true,
           preludeSkipped: false,
-          autoplayPending: false,
           nowSec: 9.9,
           countInStartAt: 10,
         }),
@@ -151,7 +131,6 @@ describe("Yuletide playback pure helpers", () => {
           state: { kind: "singing", durationSec: 30, mode: "carol" },
           preludeActive: true,
           preludeSkipped: false,
-          autoplayPending: false,
           nowSec: 10,
           countInStartAt: 10,
         }),
@@ -162,7 +141,6 @@ describe("Yuletide playback pure helpers", () => {
           state: { kind: "singing", durationSec: 30, mode: "carol" },
           preludeActive: true,
           preludeSkipped: false,
-          autoplayPending: false,
           nowSec: 5,
           countInStartAt: null,
         }),
@@ -173,7 +151,6 @@ describe("Yuletide playback pure helpers", () => {
           state: { kind: "synthesizing", mode: "decree" },
           preludeActive: true,
           preludeSkipped: false,
-          autoplayPending: false,
           nowSec: 5,
           countInStartAt: 10,
         }),
@@ -184,7 +161,6 @@ describe("Yuletide playback pure helpers", () => {
           state: { kind: "ready" },
           preludeActive: true,
           preludeSkipped: false,
-          autoplayPending: false,
           nowSec: 5,
           countInStartAt: 10,
         }),
