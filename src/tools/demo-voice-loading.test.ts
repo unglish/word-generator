@@ -16,10 +16,14 @@ async function openPage({ initChimera = async () => {}, mountHead = () => ({}) }
   vi.stubGlobal("window", { setTimeout });
   vi.stubGlobal("addEventListener", () => {});
   vi.stubGlobal("requestAnimationFrame", () => {});
+  // The script in vocal.html declares these. This page has no ready-made words.
+  vi.stubGlobal("firstWord", undefined);
+  vi.stubGlobal("nextReadyWord", () => undefined);
+  vi.stubGlobal("fillWord", (word: { written: string }) => { element("word").textContent = word.written; });
   vi.stubGlobal("fetch", async () => new Response());
   let words = 0;
   vi.resetModules();
-  vi.doMock("../../dist/index.js", () => ({ generateWord: () => ({ written: { clean: `word ${++words}` }, pronunciation: "" }) }));
+  vi.doMock("../../dist/index.js", () => ({ generateWord: () => ({ written: { clean: `word ${++words}` }, pronunciation: "" }), toNarrowPronunciation: () => "" }));
   vi.doMock(`${VOICE}/iosAudio.ts`, () => ({ isLikelyIosSafari: () => false, unlockIosPlaybackSession() {} }));
   vi.doMock(`${VOICE}/chimera/wasm/chimera.ts`, () => ({ initChimera }));
   vi.doMock(`${VOICE}/chimera/ui/speech.ts`, () => ({ speakText() {}, stopSpeaking() {} }));
