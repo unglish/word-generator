@@ -11,6 +11,7 @@
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { availableParallelism } from "node:os";
+import { setImmediate } from "node:timers";
 import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
 import { copySettings, isPattern } from "./config/copy-settings.js";
@@ -48,7 +49,12 @@ export interface WordPool {
   close(): Promise<void>;
 }
 
-const INLINE_THRESHOLD = 500;
+/** Smaller batches do not start the workers. They use the ones that already run. */
+const START_WORKERS_AT = 500;
+/** So few words are made at once. Sending them to a worker takes longer. */
+const TINY_BATCH = 16;
+/** How long the calling thread makes words before the program can do something else. */
+const TURN_MS = 8;
 /** Small, because a worker finishes a shard before it turns to another batch, and unpacking one stops the calling thread. */
 const MAX_WORDS_PER_SHARD = 250;
 /** Generation leaves only short-lived garbage. Node's default lets each worker hold 192 MB of it. */
@@ -155,6 +161,55 @@ interface PoolWorker {
   readonly worker: Worker;
   readonly pending: Map<number, PendingTask>;
   alive: boolean;
+  /** It has answered before. Until then it may still be starting. */
+  ready: boolean;
+}
+
+/** A batch that the calling thread makes. */
+interface OpenBatch {
+  wordsLeft: number;
+  makeUntil(end: number): void;
+}
+
+/** The oldest is first. */
+const openBatches: OpenBatch[] = [];
+let oldestHadLastTurn = false;
+
+/**
+ * Works on one batch for a few milliseconds, then lets the program do its other work. The shortest and the oldest batch
+ * take turns, so that short batches need not wait for long ones, and long ones finish too.
+ */
+function takeTurn(): void {
+  const shortest = openBatches.reduce((a, b) => (b.wordsLeft < a.wordsLeft ? b : a));
+  const batch = oldestHadLastTurn ? shortest : openBatches[0];
+  oldestHadLastTurn = batch === openBatches[0];
+  batch.makeUntil(performance.now() + TURN_MS);
+  if (batch.wordsLeft === 0) openBatches.splice(openBatches.indexOf(batch), 1);
+  if (openBatches.length > 0) setImmediate(takeTurn);
+}
+
+/** Makes words on the calling thread, a few milliseconds at a time. */
+function makeInTurns<T>(keys: Uint32Array, make: (keys: Uint32Array) => T[]): Promise<T[]> {
+  return new Promise((resolve, reject) => {
+    const out: T[] = [];
+    const batch: OpenBatch = {
+      wordsLeft: keys.length / 2,
+      makeUntil(end) {
+        try {
+          do {
+            out.push(...make(keys.subarray(out.length * 2, out.length * 2 + 2)));
+            batch.wordsLeft--;
+          } while (batch.wordsLeft > 0 && performance.now() < end);
+          if (batch.wordsLeft === 0) resolve(out);
+        } catch (error) {
+          batch.wordsLeft = 0;
+          reject(error);
+        }
+      },
+    };
+    openBatches.push(batch);
+    if (openBatches.length === 1) setImmediate(takeTurn);
+  });
 }
 
 export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
@@ -172,8 +227,9 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
     const worker = spawnParallelWorker({ config });
     if (unrefWorkers) worker.unref();
     const pending = new Map<number, PendingTask>();
-    const entry: PoolWorker = { worker, pending, alive: true };
+    const entry: PoolWorker = { worker, pending, alive: true, ready: false };
     worker.on("message", (message: RawWorkerMessage) => {
+      entry.ready = true;
       const task = pending.get(message.id);
       if (!task) return;
       pending.delete(message.id);
@@ -243,14 +299,13 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
   }
 
   async function runBatch<T>(
-    count: number,
+    activeWorkers: readonly PoolWorker[],
+    keys: Uint32Array,
     format: WorkerBatchFormat,
-    options: WordGenerationOptions,
+    options: KeyedWordGenerationOptions,
     appendReply: (out: T[], reply: WorkerBatchReply) => void,
   ): Promise<T[]> {
-    const keys = drawBatchKeys(count, options);
-    const keyedOptions = stripRngOptions(options);
-    const activeWorkers = ensureWorkers();
+    const count = keys.length / 2;
     const workers = Math.min(activeWorkers.length, count);
     const shards = workers * Math.ceil(count / (workers * MAX_WORDS_PER_SHARD));
     const base = Math.floor(count / shards);
@@ -262,7 +317,7 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
     for (let i = 0; i < shards; i++) {
       const size = base + (i < remainder ? 1 : 0);
       const chunk = keys.slice(offset * 2, (offset + size) * 2);
-      promises.push(dispatch(activeWorkers[i % workers], count, offset, chunk, format, keyedOptions).then(accept));
+      promises.push(dispatch(activeWorkers[i % workers], count, offset, chunk, format, options).then(accept));
       offset += size;
     }
     await Promise.all(promises);
@@ -277,14 +332,19 @@ export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
     appendReply: (out: T[], reply: WorkerBatchReply) => void,
   ): Promise<T[]> {
     if (closed) throw new Error("WordPool is closed.");
-    if (count === 0) {
-      drawBatchKeys(0, options);
-      return [];
-    }
-    if (workerCount === 1 || count < INLINE_THRESHOLD) {
-      return runInline(inlineRuntime, drawBatchKeys(count, options), stripRngOptions(options));
-    }
-    return runBatch(count, format, options, appendReply);
+    const keys = drawBatchKeys(count, options);
+    const keyed = stripRngOptions(options);
+    const make = (part: Uint32Array): T[] => runInline(inlineRuntime, part, keyed);
+    if (count <= TINY_BATCH) return make(keys);
+    if (workerCount > 1 && count >= START_WORKERS_AT) return runBatch(ensureWorkers(), keys, format, keyed, appendReply);
+    const leastBusy = (pool ?? [])
+      .filter((entry) => entry.alive && entry.ready)
+      .sort((a, b) => a.pending.size - b.pending.size)
+      .slice(0, Math.ceil(count / MAX_WORDS_PER_SHARD));
+    // Receiving a trace from a worker takes longer than making it.
+    if (leastBusy.length === 0 || keyed.trace) return makeInTurns(keys, make);
+    // A small batch must not fail because its worker died or the pool was closed.
+    return runBatch(leastBusy, keys, format, keyed, appendReply).catch(() => makeInTurns(keys, make));
   }
 
   return {

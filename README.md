@@ -94,6 +94,10 @@ receives them in packed replies of up to 250 words, so it stops the calling
 thread only briefly at a time. Words with `trace: true` are not packed. They use
 a slower structured clone, so keep large traced corpora worker-side.
 
+The first batch of 500 words or more starts the workers. Smaller batches use
+workers that already run. Otherwise the calling thread makes them a few
+milliseconds at a time, so your program can do other work in between.
+
 English uses `joint-rime-onset` to draw root sounds. It uses dictionary
 pronunciations to choose vowels in the context of the preceding consonant
 and consonant endings in the context of the vowel. Custom language configs
