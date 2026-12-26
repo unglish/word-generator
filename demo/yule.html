@@ -923,8 +923,20 @@
       gap: 0.75rem;
       align-items: end;
     }
+    .share-fields input,
     .share-fields button {
-      min-height: 2.65rem;
+      min-height: 2.75rem;
+    }
+    #seed-group {
+      scroll-margin-block: 0.5rem;
+    }
+    #seed-status:not(:empty) {
+      margin-block-start: 0.5rem;
+    }
+    #download-card[aria-disabled="true"] {
+      opacity: 0.4;
+      cursor: default;
+      scale: none;
     }
     .panel-actions {
       display: flex;
@@ -1407,19 +1419,23 @@
               </label>
             </div>
 
-            <div class="share-fields">
-              <label class="field">Seed
-                <input
-                  id="seed-input"
-                  name="seed"
-                  type="number"
-                  inputmode="numeric"
-                  min="1"
-                  max="999999999"
-                  value="2512"
-                />
-              </label>
-              <button class="secondary" id="apply-seed" type="button">Load seed</button>
+            <div id="seed-group">
+              <div class="share-fields">
+                <label class="field">Seed
+                  <input
+                    id="seed-input"
+                    aria-describedby="seed-status"
+                    name="seed"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="999999999"
+                    value="2512"
+                  />
+                </label>
+                <button class="secondary" id="apply-seed" type="button">Load seed</button>
+              </div>
+              <p class="panel-status" id="seed-status" role="status"></p>
             </div>
 
             <div class="panel-toggles">

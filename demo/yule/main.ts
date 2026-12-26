@@ -131,6 +131,8 @@ const wishToneSel = $<HTMLSelectElement>("wish-tone");
 const senderInput = $<HTMLInputElement>("sender");
 const dedicationPreviewBodyEl = $<HTMLSpanElement>("dedication-preview-body");
 const dedicationPreviewSigEl = $<HTMLSpanElement>("dedication-preview-sig");
+const seedGroup = $<HTMLDivElement>("seed-group");
+const seedStatusEl = $<HTMLParagraphElement>("seed-status");
 const seedInput = $<HTMLInputElement>("seed-input");
 const applySeedBtn = $<HTMLButtonElement>("apply-seed");
 const copyLinkBtn = $<HTMLButtonElement>("copy-link");
@@ -160,7 +162,6 @@ let autoplayPending = false;
 let preludeActive = false;
 let preludeSkipped = false;
 let currentChoirKey: string | null = null;
-let lastInvalidSeedAt = -Infinity;
 
 const idleCarolStatus = (): string => formatIdleCarolStatus(sheet?.carol);
 
@@ -1238,24 +1239,23 @@ function stopPlayback(statusMessage = idleCarolStatus()): void {
   }
 }
 
-function commitPendingSeed(opts: { readonly stopIfSinging: boolean }): boolean {
+function clearSeedStatus(): void {
+  seedStatusEl.textContent = "";
+  seedStatusEl.classList.remove("error");
+}
+
+function commitPendingSeed(opts: { readonly stopIfSinging: boolean }): void {
   const parsed = parseSeedInput(seedInput.value, MIN_YULE_SEED, MAX_YULE_SEED);
   if (parsed === null) {
-    lastInvalidSeedAt = performance.now();
     seedInput.value = String(params.seed);
-    setShareStatus(
-      `Enter a whole number from 1 to 999,999,999. Kept seed #${params.seed}.`,
-      true,
-    );
-    return false;
+    seedStatusEl.textContent = `Enter a whole number from 1 to 999,999,999. Kept seed #${params.seed}.`;
+    seedStatusEl.classList.add("error");
+    return;
   }
   seedInput.value = String(parsed);
-  if (parsed === params.seed) {
-    return false;
+  if (parsed !== params.seed) {
+    updateParams({ seed: parsed }, opts);
   }
-  lastInvalidSeedAt = -Infinity;
-  updateParams({ seed: parsed }, opts);
-  return true;
 }
 
 spreadJoyBtn.addEventListener("click", () => {
@@ -1330,6 +1330,7 @@ shuffleBtn.addEventListener("click", () => {
   const wasAutoplayPending = autoplayPending;
   clearAutoplayUnlockListeners();
   const next = shuffleAllYuleParams(params);
+  clearSeedStatus();
   params = next;
   sheet = buildYuleBroadsheet(params);
   renderBroadsheet(sheet);
@@ -1425,23 +1426,39 @@ senderInput.addEventListener("input", () => {
   syncUrl();
 });
 
-const applySeed = (): void => {
-  const parsed = parseSeedInput(seedInput.value, MIN_YULE_SEED, MAX_YULE_SEED);
-  if (parsed === null) {
-    commitPendingSeed({ stopIfSinging: true });
-    return;
-  }
-  if (parsed === params.seed && performance.now() - lastInvalidSeedAt < 400) {
-    lastInvalidSeedAt = -Infinity;
-    return;
-  }
+function applySeed(): void {
   commitPendingSeed({ stopIfSinging: true });
-  setShareStatus(`Loaded seed #${parsed}.`);
-};
+  // A blur may already have restored the active value. Keep that warning until the next edit.
+  if (!seedStatusEl.classList.contains("error")) {
+    seedStatusEl.textContent = `Loaded seed #${params.seed}.`;
+  }
+  seedGroup.scrollIntoView({ block: "nearest", behavior: "instant" });
+}
+
+// A press blurs the input before click. Wait for the target to be chosen before
+// inserting feedback that could move it, even if the visitor holds the button.
+let seedPress: "held" | "changed" | undefined;
+function finishSeedPress(): void {
+  if (seedPress === "changed") commitPendingSeed({ stopIfSinging: true });
+  seedPress = undefined;
+}
+document.addEventListener("mousedown", (event) => {
+  if (event.button === 0 && document.activeElement === seedInput && event.target !== seedInput) {
+    seedPress = "held";
+  }
+});
+document.addEventListener("click", finishSeedPress, true);
+document.addEventListener("mouseup", () => {
+  // Releasing away from the target may not produce a click.
+  if (seedPress) requestAnimationFrame(finishSeedPress);
+});
+window.addEventListener("blur", finishSeedPress);
 
 applySeedBtn.addEventListener("click", applySeed);
+seedInput.addEventListener("input", clearSeedStatus);
 seedInput.addEventListener("change", () => {
-  commitPendingSeed({ stopIfSinging: true });
+  if (seedPress) seedPress = "changed";
+  else commitPendingSeed({ stopIfSinging: true });
 });
 seedInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
@@ -1469,13 +1486,16 @@ copyTextBtn.addEventListener("click", async () => {
     await navigator.clipboard.writeText(text);
     setShareStatus("Lyrics and decree copied.");
   } catch {
-    setShareStatus("Unable to copy automatically. Select the lyrics in Program to copy them.", true);
+    setShareStatus(
+      `Unable to copy automatically. Select the lyrics under “${hymnTitleEl.textContent}” below.`,
+      true,
+    );
   }
 });
 
 downloadCardBtn.addEventListener("click", async () => {
-  if (downloadCardBtn.disabled) return;
-  downloadCardBtn.disabled = true;
+  if (downloadCardBtn.ariaDisabled === "true") return;
+  downloadCardBtn.ariaDisabled = "true";
   try {
     commitPendingSeed({ stopIfSinging: false });
     if (!choirView) {
@@ -1499,7 +1519,7 @@ downloadCardBtn.addEventListener("click", async () => {
   } catch (err) {
     setShareStatus(err instanceof Error ? err.message : String(err), true);
   } finally {
-    downloadCardBtn.disabled = false;
+    downloadCardBtn.ariaDisabled = null;
   }
 });
 
