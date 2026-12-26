@@ -623,14 +623,17 @@ interface Particle {
   pz: number;
 }
 
-/** what the tongue, jaw and lips looked like a moment ago */
+/** the tongue, jaw and lips */
+type Outlines = { a: Float32Array; color: "green" | "red" | "pink" }[];
+/** what they looked like a moment ago; null when nobody saw them */
 interface Echo {
   t: number;
-  lines: { a: Float32Array; color: string }[];
+  lines: Outlines | null;
 }
 const ECHO_AGES = [0.09, 0.06, 0.03];
+const sameLines = (p: Outlines, q: Outlines): boolean => p.length === q.length && p.every(({ a }, i) => a.every((v, j) => v === q[i].a[j]));
 
-/** Silent poses this close give the same pixels: single-precision points round the difference away. */
+/** Poses this close give the same picture: single-precision points round the difference away, but for a stray pixel at a line's edge. */
 export const samePose = (a: number[], b: number[]): boolean => a.every((v, i) => Math.abs(v - b[i]) < 1e-7);
 
 export class Anatomy3D {
@@ -658,6 +661,8 @@ export class Anatomy3D {
   private readonly particles: Particle[] = [];
   private echoes: Echo[] = [];
   private lastEcho = -1;
+  /** the mouth's outlines in the last picture */
+  private outlines: Outlines = [];
   private sparkSeed = 7;
   /** the body's scale this frame */
   private k = 1;
@@ -709,15 +714,31 @@ export class Anatomy3D {
     return this.rest;
   }
 
-  /** Move the clock and the eyes on. Call it for every frame, drawn or not. */
-  tick(dt: number): void {
+  /** Move the clock, the eyes, the folds' strobe and the dots' lives on. Call it for every frame, drawn or not. */
+  tick(dt: number, tele: TelemetryMessage | null): void {
     this.clock += dt;
     this.gaze.update(this.clock, dt);
+    if (!tele) return;
+    this.strobe = (this.strobe + dt / 1.8) % 1;
+    for (const p of this.particles) p.life -= dt * 0.25;
   }
 
   /**
-   * Everything that moves update()'s picture while there is no telemetry (camera in cm, angles in
-   * radians). The view skips a frame when none of these moved, so a new thing that changes the
+   * Keep the mouth's outlines for the afterglow. With telemetry, every frame needs it: update()
+   * calls it, and the view does for a frame it does not draw. Out of view (not seen) the mouth may
+   * have moved since the last picture: that part of the glow stays under the lines.
+   */
+  remember(seen: boolean): void {
+    if (this.clock - this.lastEcho < 0.028) return;
+    this.lastEcho = this.clock;
+    this.echoes.push({ t: this.clock, lines: seen ? this.outlines : null });
+    // after the longest gap between two of them (0.078 s) one is still old enough for the last glow
+    while (this.echoes.length && this.clock - this.echoes[0].t > 0.16) this.echoes.shift();
+  }
+
+  /**
+   * Everything that moves a settled picture while the voice sends nothing new (camera in cm, angles
+   * in radians). The view skips a frame when none of these moved, so a new thing that changes the
    * silent picture must be added here, or the head will not redraw for it.
    */
   silentPose(): number[] {
@@ -725,8 +746,23 @@ export class Anatomy3D {
     return [p.x, p.y, p.z, q.x, q.y, q.z, q.w, g.pitch, g.yaw, e.puff, e.brow, e.lid, e.lookUp, e.nod, e.tilt];
   }
 
+  /**
+   * Whether the picture drawn from this message stays as it is: no dots left (so no air, and no
+   * sparks either), the vocal folds still and the afterglow whole and under the lines. Anything
+   * else that moves while the message stays the same belongs here.
+   */
+  private settled({ t }: TelemetryMessage): boolean {
+    return (
+      this.particles.every((p) => p.life <= 0) &&
+      t.glottalArea.every((v) => v === t.glottalArea[0]) &&
+      this.nearestEcho(this.clock - ECHO_AGES[0]) !== null &&
+      this.echoes.every(({ lines }) => !lines || sameLines(lines, this.outlines))
+    );
+  }
+
   // ------------------------------------------------------------------ one frame
-  update(model: VoiceModel, f: HumanFrame, a: HumanArtic, tele: TelemetryMessage | null, view: ViewFlags, dt: number): void {
+  /** Draws the lines. True when they stay as they are until tele or silentPose() changes. */
+  update(model: VoiceModel, f: HumanFrame, a: HumanArtic, tele: TelemetryMessage | null, view: ViewFlags, dt: number): boolean {
     const rest = this.restFor(model);
     const k = model.tract.scale;
     const face = this.face;
@@ -802,7 +838,7 @@ export class Anatomy3D {
     this.airway(model, f, tele, view, k);
     this.velum(f, k);
     this.epiglottis(f, k, artCut);
-    this.larynx(model, f, a, tele, k, dt, rest.head.y0, cut);
+    this.larynx(model, f, a, tele, k, rest.head.y0, cut);
 
     const tongueOutline = flat(f.tongue);
     const soft = (v: Vec[], it: number) => flat(chaikin(v.map((p) => [p.x, p.y] as Pt), it).map(([x, y]) => ({ x, y })));
@@ -817,18 +853,14 @@ export class Anatomy3D {
     }
 
     // afterglow: where the tongue, jaw and lips were a moment ago
-    if (tele && this.clock - this.lastEcho >= 0.028) {
-      this.lastEcho = this.clock;
-      const lines = [{ a: tongueOutline, color: V.green }, { a: chinNow, color: V.red }, { a: upperLip, color: V.pink }, { a: lowerLip, color: V.pink }];
-      if (mouth) lines.push({ a: mouth, color: V.pink });
-      this.echoes.push({ t: this.clock, lines });
-      while (this.echoes.length && this.clock - this.echoes[0].t > 0.12) this.echoes.shift();
-    }
+    this.outlines = [{ a: tongueOutline, color: "green" }, { a: chinNow, color: "red" }, { a: upperLip, color: "pink" }, { a: lowerLip, color: "pink" }];
+    if (mouth) this.outlines.push({ a: mouth, color: "pink" });
     if (tele) {
+      this.remember(true);
       ECHO_AGES.forEach((age, i) => {
         const e = this.nearestEcho(this.clock - age);
         if (!e) return;
-        for (const l of e.lines) B.line(l.a, l.a.length / 3, l.color, 1, { alpha: (0.1 + 0.07 * i) * artCut });
+        for (const l of e.lines ?? this.outlines) B.line(l.a, l.a.length / 3, V[l.color], 1, { alpha: (0.1 + 0.07 * i) * artCut });
       });
     }
 
@@ -844,10 +876,13 @@ export class Anatomy3D {
     this.caliper = null;
     if (view.calipers) this.drawCaliper(f);
     B.end();
+    return !tele || this.settled(tele);
   }
 
+  /** The outlines at time t: null only when the echoes do not reach back that far, so a resting glow is always whole. */
   private nearestEcho(t: number): Echo | null {
-    let best: Echo | null = null, bd = 0.016;
+    if (!this.echoes.length || this.echoes[0].t - t >= 0.016) return null;
+    let best: Echo | null = null, bd = Infinity;
     for (const e of this.echoes) {
       const d = Math.abs(e.t - t);
       if (d < bd) {
@@ -1143,19 +1178,22 @@ export class Anatomy3D {
     areas.set(t.phAreas, 0);
     areas.set(t.orAreas, t.phAreas.length);
     const L = f.lipS;
+    // a dot that has run out comes back with the breath, not in still air
+    const air = t.flow.some((U, i) => Math.abs(U / Math.max(0.05, areas[i])) >= 3);
     for (const p of this.particles) {
+      if (p.life <= 0 && !air) continue;
       const U = nodeValueAtS(t.flow, nodeS, p.s);
       const A = Math.max(0.05, nodeValueAtS(areas, nodeS, p.s));
       const u = U / A; // particle velocity cm/s
       const vis = Math.sign(u) * 2.2 * Math.log1p(Math.abs(u) / 30); // perceptual speed (cm/s on screen)
       p.s += vis * dt;
-      p.life -= dt * 0.25;
       if (p.s > L || p.s < 0 || p.life <= 0 || Math.abs(u) < 3) {
         if (!(Math.abs(u) < 3 && p.life > 0)) {
           p.s = Math.random() * 0.8;
           p.u = Math.random() * 2 - 1;
           p.v = Math.random() * 2 - 1;
-          p.life = 0.6 + Math.random() * 0.8;
+          // After a rest all the dots start at once. Some start old, so that new ones follow during the word.
+          p.life = p.life < -0.1 ? Math.random() : 0.6 + Math.random() * 0.8;
           p.px = NaN;
           continue;
         }
@@ -1265,7 +1303,7 @@ export class Anatomy3D {
   }
 
   /** the larynx's cartilages and folds round the glottis, the trachea down to the neck's end (bottom) */
-  private larynx(model: VoiceModel, f: HumanFrame, a: HumanArtic, tele: TelemetryMessage | null, k: number, dt: number, bottom: number, cut: number): void {
+  private larynx(model: VoiceModel, f: HumanFrame, a: HumanArtic, tele: TelemetryMessage | null, k: number, bottom: number, cut: number): void {
     const g = f.glottis, B = this.beams;
     const L = new Lines();
     const at = (x: number, y: number, z: number): V3 => [g.x + x * k, g.y + y * k, z * k];
@@ -1313,7 +1351,6 @@ export class Anatomy3D {
     const area = tele?.t.glottalArea;
     let open = 0;
     if (area && area.length) {
-      this.strobe = (this.strobe + dt / 1.8) % 1;
       let maxA = 0.02;
       for (let i = 0; i < area.length; i++) maxA = Math.max(maxA, area[i]);
       open = Math.min(0.45 * k, (area[Math.floor(this.strobe * area.length) % area.length] / (1.3 * k)) * 2.2);

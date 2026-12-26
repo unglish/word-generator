@@ -11,6 +11,7 @@ import { sameBody, type BodyMix } from "./body.ts";
 import { clearCss, clearHex, syncTheme } from "./colors.ts";
 import { NEUTRAL } from "../wasm/engine.ts";
 import type { AudioEngine } from "../audio/AudioEngine.ts";
+import type { TelemetryMessage } from "../worklet/protocol.ts";
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
@@ -116,14 +117,14 @@ export function mountHead(wrap: HTMLElement, engine: AudioEngine, initialBody: B
     dpr = 1;
   const maxDpr = () => Math.min(2, window.devicePixelRatio || 1);
   let refit = false;
-  /** the silent pose now on the canvas; null forces a draw */
-  let drawn: number[] | null = null;
+  /** what the picture on the canvas shows, if it stays as it is; null forces a draw */
+  let drawn: { tele: TelemetryMessage | null; pose: number[] } | null = null;
   const redraw = () => {
     drawn = null;
   };
   // the browser took the picture away and has given the canvas back empty
   canvas.addEventListener("contextrestored", redraw);
-  glCanvas.addEventListener("webglcontextrestored", redraw);
+  glCanvas.addEventListener("webglcontextrestored", () => applyTheme()); // three.js comes back with a black background
   const fit = () => {
     const b = wrap.getBoundingClientRect();
     dpr = maxDpr();
@@ -198,21 +199,19 @@ export function mountHead(wrap: HTMLElement, engine: AudioEngine, initialBody: B
       refit = false;
       stepTween(dt);
       controls.update(dt);
-      r.tick(dt);
+      r.tick(dt, tele);
       const pose = r.silentPose();
-      const same = !tele && drawn !== null && samePose(pose, drawn);
+      const same = drawn !== null && drawn.tele === tele && samePose(pose, drawn.pose);
       if (onScreen && !same) {
-        // with telemetry the airflow moves in every frame
-        drawn = tele ? null : pose;
         const f = m.frame(a);
-        r.update(m, f, a, tele, view, dt);
+        drawn = r.update(m, f, a, tele, view, dt) ? { tele, pose } : null;
         gl.render(r.scene, camera);
         ctx2d.setTransform(1, 0, 0, 1, 0, 0);
         ctx2d.globalCompositeOperation = "source-over";
         ctx2d.fillStyle = clearCss;
         ctx2d.fillRect(0, 0, canvas.width, canvas.height);
         ctx2d.drawImage(glCanvas, 0, 0, canvas.width, canvas.height);
-      }
+      } else if (tele) r.remember(onScreen);
     }
     raf = requestAnimationFrame(loop);
   };

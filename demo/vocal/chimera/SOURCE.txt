@@ -33,10 +33,15 @@ Local patches (do not drop when re-vendoring):
   maximum on the dark page and by minimum on the light one.
 - ui/render/anatomy.ts: ViewFlags + DEFAULT_VIEW only (no handles, no 2D AnatomyRenderer).
 - ui/render/vector.ts: chaikin helper only (no Glow/phosphor beams).
-- ui/headView.ts + ui/render/anatomy3d.ts: the head is drawn only when its picture changes and
-  it is on screen. While the voice is silent, that means when a value in silentPose() moves, so
-  anything new that changes the silent picture must be added there. tick() moves the clock and
-  the eyes in every frame, drawn or not.
+- ui/headView.ts + ui/render/anatomy3d.ts: the head is drawn only when it is on screen and its
+  picture changes: when the voice sends a new message, until settled() says that the last
+  picture stays as it is (no airflow dots, folds still, afterglow at rest), and when a value in
+  silentPose() moves. Anything new that moves the picture must be added to one of these two.
+  tick() moves the clock, the eyes, the folds' strobe and the dots' lives in every frame, drawn
+  or not, and remember() keeps the outlines for the afterglow in frames that are not drawn.
+- ui/render/anatomy3d.ts: an airflow dot that has run out comes back only while air flows, so the
+  dots go a few seconds after a word. The resting afterglow never misses a line (nearestEcho()
+  and a memory of 0.16 s instead of 0.12), and takes the theme's colours when it is drawn.
 - ui/render/anatomy3d.ts: theme clearHex fog; particle/spark colors from colors.ts.
   No resetMotion, crown, faceView or screen-position helpers.
 - ui/headView.ts: vanilla (non-React) mount driven by AudioEngine.latest. setBody also rebuilds
