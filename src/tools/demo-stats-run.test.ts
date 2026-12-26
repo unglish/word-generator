@@ -1,4 +1,4 @@
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -164,7 +164,9 @@ describe("the ready-made counts", () => {
           rollupOptions: { input: file("src/worker-entry.js"), output: { entryFileNames: "unglish-worker.js" } },
         },
       });
-      writeFileSync(join(folder, "main.js"), `const BUILD_INFO = "${build}";`);
+      writeFileSync(join(folder, "index.html"), "<script type=\"module\" crossorigin src=\"./assets/main-1a2b3c4d.js\"></script>");
+      mkdirSync(join(folder, "assets"), { recursive: true });
+      writeFileSync(join(folder, "assets/main-1a2b3c4d.js"), `const BUILD_INFO = "${build}";`);
       vi.spyOn(console, "log").mockImplementation(() => {});
       await writeReadyFiles(pathToFileURL(join(folder, "/")), 2, 6000);
       vi.stubGlobal("fetch", async (url: string) => new Response(readFileSync(join(folder, url.split("?")[0]))));
