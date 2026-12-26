@@ -11,6 +11,7 @@ import type { AudioEngine } from "./chimera/audio/AudioEngine.ts";
 import type { BodyMix } from "./chimera/wasm/types.ts";
 import { isLikelyIosSafari, unlockIosPlaybackSession } from "./iosAudio.ts";
 import type { HeadHandle } from "./chimera/ui/headView.ts";
+import { untilConnected } from "../untilConnected.js";
 
 type GeneratedWord = ReturnType<typeof generateWord>;
 
@@ -41,6 +42,7 @@ const morphChk = $<HTMLInputElement>("morph");
 
 let current: { written: string; ipa: string; word: GeneratedWord } | null = null;
 let ready = false;
+let failure = ""; // Why there is no voice.
 let speaking = false;
 let head: HeadHandle | null = null;
 
@@ -74,7 +76,8 @@ function showWord(word: GeneratedWord): void {
 function generate(): void {
   const word = generateWord({ morphology: morphChk.checked });
   showWord(word);
-  setStatus(ready ? "Ready." : "Voice still loading…");
+  if (failure) setStatus(failure, true);
+  else setStatus(ready ? "Ready." : "Voice still loading…");
 }
 
 async function ensureAudio(): Promise<void> {
@@ -173,7 +176,7 @@ generate();
 
 void (async () => {
   try {
-    await initChimera();
+    await untilConnected(() => initChimera());
     const speech = await import("./chimera/ui/speech.ts");
     const { engine } = await import("./chimera/audio/AudioEngine.ts");
     const { mountHead } = await import("./chimera/ui/headView.ts");
@@ -204,6 +207,9 @@ void (async () => {
         : "Voice ready — generate a word, then Speak.",
     );
   } catch (err) {
-    setStatus(`Voice engine failed: ${err instanceof Error ? err.message : String(err)}`, true);
+    failure = `Voice engine failed: ${err instanceof Error ? err.message : String(err)}`;
+    setStatus(failure, true);
+    // Without a voice the page is no use. This tells repairPage.js.
+    if (!api) document.querySelector("script[type=module]")?.dispatchEvent(new Event("error"));
   }
 })();
