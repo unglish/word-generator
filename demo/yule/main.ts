@@ -49,7 +49,13 @@ import {
   type CountInSchedule,
 } from "./midiBacking.ts";
 import {
+  AUTOPLAY_UNLOCK_PROMPT,
+  buildDecreeCacheKey,
+  buildSkipCountInSchedule,
+  canShowSkipPrelude,
+  formatIdleCarolStatus,
   isCurrentAction,
+  parseSeedInput,
   resolveRenderOutcome,
   type PlaybackState,
 } from "./playback.ts";
@@ -57,7 +63,6 @@ import { mountSnowfall, type SnowfallHandle } from "./snow.ts";
 import {
   MAX_YULE_SEED,
   MIN_YULE_SEED,
-  coerceYuleSeed,
   parseYuleParams,
   sanitizeRecipient,
   sanitizeSender,
@@ -85,6 +90,7 @@ const karaokeRootEl = $<HTMLDivElement>("karaoke-root");
 
 const spreadJoyBtn = $<HTMLButtonElement>("spread-joy-btn");
 const spreadJoySection = $<HTMLElement>("spread-joy");
+const spreadJoyHeadingEl = $<HTMLHeadingElement>("spread-joy-heading");
 const previewCardBtn = $<HTMLButtonElement>("preview-card");
 
 const playToggleBtn = $<HTMLButtonElement>("play-toggle");
@@ -151,8 +157,12 @@ let actionId = 0;
 let activeCountIn: CountInSchedule | null = null;
 let autoplayUnlockCleanup: (() => void) | null = null;
 let autoplayPending = false;
+let preludeActive = false;
 let preludeSkipped = false;
 let currentChoirKey: string | null = null;
+let lastInvalidSeedAt = -Infinity;
+
+const idleCarolStatus = (): string => formatIdleCarolStatus(sheet?.carol);
 
 const pluralRules = new Intl.PluralRules("en");
 const numberFormat = new Intl.NumberFormat("en");
@@ -343,21 +353,21 @@ function setTransportTime(text: string): void {
 
 function setSkipPreludeVisible(visible: boolean): void {
   if (!skipPreludeBtn || skipPreludeBtn.hidden === !visible) return;
+  if (!visible && document.activeElement === skipPreludeBtn) {
+    playToggleBtn.focus({ preventScroll: true });
+  }
   skipPreludeBtn.hidden = !visible;
 }
 
 function shouldShowSkipPrelude(): boolean {
-  if (preludeSkipped || autoplayPending) return false;
-  if (state.kind === "synthesizing" && state.mode === "carol") return true;
-  if (
-    state.kind === "singing" &&
-    state.mode === "carol" &&
-    activeCountIn !== null &&
-    (choirAudio.ctx?.currentTime ?? 0) < activeCountIn.countInStartAt
-  ) {
-    return true;
-  }
-  return false;
+  return canShowSkipPrelude({
+    state,
+    preludeActive,
+    preludeSkipped,
+    autoplayPending,
+    nowSec: choirAudio.ctx?.currentTime ?? 0,
+    countInStartAt: activeCountIn?.countInStartAt ?? null,
+  });
 }
 
 function setMeterFraction(fraction: number): void {
@@ -467,9 +477,11 @@ function getChoreographySnapshot(): ChoreographySnapshot {
 function resetStagePlaybackState(): void {
   activeCountIn = null;
   currentChoirKey = null;
+  preludeActive = false;
   preludeSkipped = false;
   setSkipPreludeVisible(false);
   setTransportTime("");
+  choirAudio.stopNarration();
   midiBacking.stop();
   karaoke.reset();
 }
@@ -492,7 +504,7 @@ function tickAnim(): void {
     setSkipPreludeVisible(shouldShowSkipPrelude());
     setTransportTime("");
     if (state.mode === "carol") {
-      if (!preludeSkipped) {
+      if (preludeActive && !preludeSkipped) {
         const dedication = currentDedication();
         karaoke.updatePrelude(dedication.body, dedication.signature, currentDedicationBidi());
       }
@@ -530,7 +542,7 @@ function tickAnim(): void {
   const signedElapsed = choirAudio.signedElapsedSec();
   if (!choirAudio.isPlaying() || signedElapsed >= state.durationSec + 0.16) {
     resetStagePlaybackState();
-    transition({ kind: "ready" }, "");
+    transition({ kind: "ready" }, idleCarolStatus());
     return;
   }
 
@@ -692,6 +704,8 @@ function updateParams(patch: Partial<YuleParams>, opts?: { stopIfSinging?: boole
     clearAutoplayUnlockListeners();
     if (state.kind === "singing" || state.kind === "synthesizing") {
       stopPlayback();
+    } else if (state.kind === "ready" && !autoplayPending) {
+      setStatus(idleCarolStatus());
     }
   }
 }
@@ -752,8 +766,7 @@ function carolCacheKey(current: YuleBroadsheet): string {
 }
 
 function decreeCacheKey(current: YuleBroadsheet): string {
-  const p = current.params;
-  return `decree:${p.seed}:${p.voice}:${p.morph ? 1 : 0}`;
+  return buildDecreeCacheKey(current.params);
 }
 
 function buildBackingSteps(current: YuleBroadsheet): BackingCarolStep[] {
@@ -767,6 +780,37 @@ function buildBackingSteps(current: YuleBroadsheet): BackingCarolStep[] {
   }));
 }
 
+function scheduleBackingTransition(
+  audioCtx: AudioContext,
+  backingDest: AudioNode,
+  currentSheet: YuleBroadsheet,
+  startAt: number,
+  countInStartAt: number | undefined,
+  swellLeadSec: number,
+  swellRampSec: number,
+): void {
+  const swellOrigin = countInStartAt ?? startAt;
+  midiBacking.setDuckLevel(
+    1,
+    Math.max(audioCtx.currentTime, swellOrigin - swellLeadSec),
+    swellRampSec,
+  );
+  midiBacking.transitionToCarol(
+    audioCtx,
+    backingDest,
+    buildBackingSteps(currentSheet),
+    startAt,
+    {
+      bpm: currentSheet.bpm,
+      beatsPerBar: currentSheet.carol.backing.beatsPerBar,
+      feel: currentSheet.carol.backing.feel,
+      totalDurationSec: currentSheet.durationSec,
+      countInStartAt,
+      countInChord: currentSheet.carol.backing.vampChords[0],
+    },
+  );
+}
+
 function clearAutoplayUnlockListeners(): void {
   const wasPending = autoplayPending;
   autoplayPending = false;
@@ -776,6 +820,9 @@ function clearAutoplayUnlockListeners(): void {
   }
   if (wasPending) {
     syncControlsFromState();
+    if (statusEl.textContent === AUTOPLAY_UNLOCK_PROMPT) {
+      setStatus(idleCarolStatus(), false);
+    }
   }
 }
 
@@ -805,7 +852,7 @@ function armAutoplayUnlockOnGesture(): void {
   const dedication = currentDedication();
   karaoke.updatePrelude(dedication.body, dedication.signature, currentDedicationBidi());
   playToggleBtn.textContent = "Start with sound";
-  setStatus("Select anywhere on stage to start with sound.");
+  setStatus(AUTOPLAY_UNLOCK_PROMPT);
 
   const activePointers = new Map<number, { readonly x: number; readonly y: number }>();
   let maxPointers = 0;
@@ -880,6 +927,7 @@ function armAutoplayUnlockOnGesture(): void {
     if (event.code !== "Space" && event.code !== "Enter") return;
     if (isInteractiveChromeTarget(event.target)) return;
     event.preventDefault();
+    event.stopPropagation();
     triggerFromGesture();
   };
 
@@ -908,6 +956,7 @@ async function singCarol(opts?: { readonly autoplay?: boolean }): Promise<void> 
   const current = ensureSheet();
   activeCountIn = null;
   currentChoirKey = null;
+  preludeActive = false;
   preludeSkipped = false;
   clearAutoplayUnlockListeners();
   setSkipPreludeVisible(false);
@@ -924,6 +973,8 @@ async function singCarol(opts?: { readonly autoplay?: boolean }): Promise<void> 
       choirAudio.setVolume(1);
       syncChoirStage();
     } else {
+      transition({ kind: "synthesizing", mode: "carol" }, "Preparing choir…");
+      setMeterFraction(0.02);
       await ensureAudio();
       if (!isCurrentAction(token, actionId)) return;
     }
@@ -942,10 +993,15 @@ async function singCarol(opts?: { readonly autoplay?: boolean }): Promise<void> 
     });
     midiBacking.setDuckLevel(0.36, ctx.currentTime, 0.2);
 
+    preludeActive = true;
     const dedication = currentDedication();
     karaoke.updatePrelude(dedication.body, dedication.signature, currentDedicationBidi());
-    transition({ kind: "synthesizing", mode: "carol" }, "Preparing choir…");
-    setMeterFraction(0.02);
+    if (opts?.autoplay) {
+      transition({ kind: "synthesizing", mode: "carol" }, "Preparing choir…");
+      setMeterFraction(0.02);
+    } else {
+      setSkipPreludeVisible(shouldShowSkipPrelude());
+    }
 
     const planner = await ensurePlanner();
     if (!isCurrentAction(token, actionId)) return;
@@ -1039,21 +1095,16 @@ async function singCarol(opts?: { readonly autoplay?: boolean }): Promise<void> 
 
     // Wait until BOTH narration finishes (+ 0.25s breath) AND the current prelude bar completes,
     // then swell the MIDI backing back up and count the choir in with jingle bells.
-    const backingSteps = buildBackingSteps(current);
     const narrationTailEnd = narrationResult.endAt > 0 ? narrationResult.endAt + 0.25 : 0;
 
     const playResult = choirAudio.playPreparedChoir(choirKey, {
       resolveStartAt: (audioCtx) => {
         if (preludeSkipped) {
-          const beatSec = 60 / current.bpm;
-          const countInBeats = backingSpec.beatsPerBar;
-          const countInStartAt = audioCtx.currentTime + 0.08;
-          const entry: CountInSchedule = {
-            countInStartAt,
-            carolStartAt: countInStartAt + beatSec * countInBeats,
-            countInBeats,
-            beatSec,
-          };
+          const entry = buildSkipCountInSchedule(
+            audioCtx.currentTime,
+            current.bpm,
+            backingSpec.beatsPerBar,
+          );
           activeCountIn = entry;
           return entry.carolStartAt;
         }
@@ -1067,16 +1118,15 @@ async function singCarol(opts?: { readonly autoplay?: boolean }): Promise<void> 
       },
       onScheduled: (startAt) => {
         if (!isCurrentAction(token, actionId)) return;
-        const countInAt = activeCountIn?.countInStartAt ?? startAt;
-        midiBacking.setDuckLevel(1, Math.max(ctx.currentTime, countInAt - 0.18), 0.22);
-        midiBacking.transitionToCarol(ctx, backingDest, backingSteps, startAt, {
-          bpm: current.bpm,
-          beatsPerBar: backingSpec.beatsPerBar,
-          feel: backingSpec.feel,
-          totalDurationSec: current.durationSec,
-          countInStartAt: activeCountIn?.countInStartAt,
-          countInChord: current.carol.backing.vampChords[0],
-        });
+        scheduleBackingTransition(
+          ctx,
+          backingDest,
+          current,
+          startAt,
+          activeCountIn?.countInStartAt,
+          0.18,
+          0.22,
+        );
       },
     });
 
@@ -1103,14 +1153,18 @@ async function speakDecree(): Promise<void> {
 
   activeCountIn = null;
   currentChoirKey = null;
+  preludeActive = false;
   preludeSkipped = false;
   clearAutoplayUnlockListeners();
   setSkipPreludeVisible(false);
   setTransportTime("");
   choirAudio.stopAll();
+  resetStagePlaybackState();
+
+  transition({ kind: "synthesizing", mode: "decree" }, "Preparing folklore decree…");
+  setMeterFraction(0);
 
   try {
-    midiBacking.stop();
     await ensureAudio();
     if (!isCurrentAction(token, actionId)) return;
 
@@ -1119,7 +1173,7 @@ async function speakDecree(): Promise<void> {
 
     const phrases = planner.ipaToPhrases(current.folklore.decreeSpeakIpa);
     if (phrases.length === 0) {
-      karaoke.reset();
+      resetStagePlaybackState();
       transition({ kind: "ready" }, "Unable to pronounce this decree. Shuffle and try again.");
       return;
     }
@@ -1132,8 +1186,6 @@ async function speakDecree(): Promise<void> {
     });
 
     karaoke.updatePrelude(current.folklore.decree, current.folklore.honorific);
-    transition({ kind: "synthesizing", mode: "decree" }, "Preparing folklore decree…");
-    setMeterFraction(0);
 
     const result = await choirAudio.renderAndPlayChoir(
       decreeCacheKey(current),
@@ -1176,7 +1228,7 @@ async function speakDecree(): Promise<void> {
   }
 }
 
-function stopPlayback(statusMessage = ""): void {
+function stopPlayback(statusMessage = idleCarolStatus()): void {
   actionId += 1;
   clearAutoplayUnlockListeners();
   choirAudio.stopAll();
@@ -1187,28 +1239,34 @@ function stopPlayback(statusMessage = ""): void {
 }
 
 function commitPendingSeed(opts: { readonly stopIfSinging: boolean }): boolean {
-  const raw = seedInput.value.trim();
-  if (!/^\d+$/.test(raw)) {
+  const parsed = parseSeedInput(seedInput.value, MIN_YULE_SEED, MAX_YULE_SEED);
+  if (parsed === null) {
+    lastInvalidSeedAt = performance.now();
+    seedInput.value = String(params.seed);
+    setShareStatus(
+      `Enter a whole number from 1 to 999,999,999. Kept seed #${params.seed}.`,
+      true,
+    );
     return false;
   }
-  const parsed = Number.parseInt(raw, 10);
-  if (!Number.isSafeInteger(parsed) || parsed < MIN_YULE_SEED || parsed > MAX_YULE_SEED) {
-    return false;
-  }
+  seedInput.value = String(parsed);
   if (parsed === params.seed) {
     return false;
   }
+  lastInvalidSeedAt = -Infinity;
   updateParams({ seed: parsed }, opts);
   return true;
 }
 
 spreadJoyBtn.addEventListener("click", () => {
   scrollToSection(spreadJoySection);
+  spreadJoyHeadingEl.focus({ preventScroll: true });
 });
 
 previewCardBtn.addEventListener("click", () => {
   commitPendingSeed({ stopIfSinging: false });
   scrollToSection(heroStageEl);
+  playToggleBtn.focus({ preventScroll: true });
   choirAudio.prime();
   void singCarol();
 });
@@ -1243,34 +1301,24 @@ skipPreludeBtn?.addEventListener("click", () => {
     ctx.currentTime < activeCountIn.countInStartAt
   ) {
     karaoke.reset();
-    const countInStartAt = ctx.currentTime + 0.08;
-    const beatSec = 60 / currentSheet.bpm;
-    const countInBeats = currentSheet.carol.backing.beatsPerBar;
-    const carolStartAt = countInStartAt + beatSec * countInBeats;
+    const entry = buildSkipCountInSchedule(
+      ctx.currentTime,
+      currentSheet.bpm,
+      currentSheet.carol.backing.beatsPerBar,
+    );
     const backingDest = choirAudio.outputNode ?? ctx.destination;
-    activeCountIn = {
-      countInStartAt,
-      carolStartAt,
-      countInBeats,
-      beatSec,
-    };
+    activeCountIn = entry;
     choirAudio.playPreparedChoir(currentChoirKey, {
-      resolveStartAt: () => carolStartAt,
+      resolveStartAt: () => entry.carolStartAt,
       onScheduled: (startAt) => {
-        midiBacking.setDuckLevel(1, Math.max(ctx.currentTime, countInStartAt - 0.05), 0.05);
-        midiBacking.transitionToCarol(
+        scheduleBackingTransition(
           ctx,
           backingDest,
-          buildBackingSteps(currentSheet),
+          currentSheet,
           startAt,
-          {
-            bpm: currentSheet.bpm,
-            beatsPerBar: currentSheet.carol.backing.beatsPerBar,
-            feel: currentSheet.carol.backing.feel,
-            totalDurationSec: currentSheet.durationSec,
-            countInStartAt,
-            countInChord: currentSheet.carol.backing.vampChords[0],
-          },
+          entry.countInStartAt,
+          0.05,
+          0.05,
         );
       },
     });
@@ -1279,6 +1327,7 @@ skipPreludeBtn?.addEventListener("click", () => {
 
 shuffleBtn.addEventListener("click", () => {
   const wasPlaying = state.kind === "singing" || state.kind === "synthesizing";
+  const wasAutoplayPending = autoplayPending;
   clearAutoplayUnlockListeners();
   const next = shuffleAllYuleParams(params);
   params = next;
@@ -1289,16 +1338,17 @@ shuffleBtn.addEventListener("click", () => {
   syncChoirStage();
   setShareStatus(`Shuffled to ${sheet.carol.title}, seed #${params.seed}.`);
 
-  if (wasPlaying) {
+  if (wasPlaying || wasAutoplayPending) {
     choirAudio.prime();
     void singCarol();
   } else {
-    setStatus(`${sheet.carol.hymnNo} · ${sheet.carol.title}`);
+    setStatus(idleCarolStatus());
   }
 });
 
 decreeBtn.addEventListener("click", () => {
   scrollToSection(heroStageEl);
+  playToggleBtn.focus({ preventScroll: true });
   choirAudio.prime();
   void speakDecree();
 });
@@ -1376,9 +1426,17 @@ senderInput.addEventListener("input", () => {
 });
 
 const applySeed = (): void => {
-  const nextSeed = coerceYuleSeed(seedInput.value);
-  updateParams({ seed: nextSeed }, { stopIfSinging: true });
-  setShareStatus(`Loaded seed #${nextSeed}.`);
+  const parsed = parseSeedInput(seedInput.value, MIN_YULE_SEED, MAX_YULE_SEED);
+  if (parsed === null) {
+    commitPendingSeed({ stopIfSinging: true });
+    return;
+  }
+  if (parsed === params.seed && performance.now() - lastInvalidSeedAt < 400) {
+    lastInvalidSeedAt = -Infinity;
+    return;
+  }
+  commitPendingSeed({ stopIfSinging: true });
+  setShareStatus(`Loaded seed #${parsed}.`);
 };
 
 applySeedBtn.addEventListener("click", applySeed);
@@ -1496,6 +1554,9 @@ syncControlsFromState();
 // block unmuted audio before a user gesture).
 window.setTimeout(() => {
   ensureSheet();
+  if (state.kind === "ready" && !autoplayPending) {
+    setStatus(idleCarolStatus());
+  }
   void ensurePlanner()
     .then(() => {
       if (state.kind === "ready" && actionId === 0 && !prefersReducedMotion()) {

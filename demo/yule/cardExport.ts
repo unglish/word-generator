@@ -244,7 +244,11 @@ export function renderYuleCardCanvas(
     if (dedication.signature) {
       ctx.fillStyle = palette.gold;
       ctx.font = `400 12px ${MONO}`;
-      ctx.fillText(dedication.signature, rightX, y, rightW);
+      const sigText =
+        ctx.measureText(dedication.signature).width > rightW
+          ? clampWithEllipsis(ctx, dedication.signature, rightW)
+          : dedication.signature;
+      ctx.fillText(sigText, rightX, y, rightW);
       y += 18;
     }
     y += 2;

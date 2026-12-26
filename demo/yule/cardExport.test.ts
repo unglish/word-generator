@@ -324,6 +324,40 @@ describe("renderYuleCardCanvas", () => {
     expect(dom.fillTexts.some((call) => call.text === "With warmth, Ryan")).toBe(true);
   });
 
+  it("clamps overflowing sender signatures with an ellipsis while keeping short signatures verbatim", () => {
+    const overflowDom = setupCardDom({ charWidth: 14 });
+    const overflowSheet = makeSheet({
+      audience: "unglish",
+      from: "W".repeat(32),
+    });
+
+    renderYuleCardCanvas(overflowSheet, null, { dark: false });
+
+    const leftW = Math.round(1200 * 0.53) - 48;
+    const rightX = 36 + leftW + 38;
+    const rightW = 1200 - rightX - 42;
+    expect(rightW).toBe(496);
+
+    const sigCall = overflowDom.fillTexts.find((call) => call.text.startsWith("With warmth, W"));
+    expect(sigCall).toBeDefined();
+    expect(sigCall!.text.startsWith("With warmth, W")).toBe(true);
+    expect(sigCall!.text.endsWith("…")).toBe(true);
+    expect(sigCall!.text.length * 14).toBeLessThanOrEqual(rightW);
+    expect(sigCall!.maxWidth).toBe(rightW);
+
+    const shortDom = setupCardDom({ charWidth: 8 });
+    const shortSheet = makeSheet({
+      audience: "unglish",
+      from: "Ryan",
+    });
+
+    renderYuleCardCanvas(shortSheet, null, { dark: false });
+
+    const shortCall = shortDom.fillTexts.find((call) => call.text.startsWith("With warmth, "));
+    expect(shortCall?.text).toBe("With warmth, Ryan");
+    expect(shortCall?.text.includes("…")).toBe(false);
+  });
+
   it("never draws stale custom recipient when switching from custom to preset audience", () => {
     const customSheet = makeSheet({
       audience: "custom",

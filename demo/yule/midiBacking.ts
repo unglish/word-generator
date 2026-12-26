@@ -705,7 +705,13 @@ export class MidiBackingEngine {
   private duckGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private enabled = true;
-  private duckLevel = 1;
+  private duckBaseLevel = 1;
+  private duckSegments: Array<{
+    startAt: number;
+    endAt: number;
+    fromLevel: number;
+    toLevel: number;
+  }> = [];
 
   private mode: "idle" | "vamp" | "carol" = "idle";
   private timerId: ReturnType<typeof setInterval> | null = null;
@@ -737,23 +743,83 @@ export class MidiBackingEngine {
     }
   }
 
+  private sampleDuckLevel(atTime: number): number {
+    let level = this.duckBaseLevel;
+    for (const seg of this.duckSegments) {
+      if (seg.endAt <= atTime) {
+        level = seg.toLevel;
+        continue;
+      }
+      if (seg.startAt >= atTime) {
+        break;
+      }
+      const span = seg.endAt - seg.startAt;
+      if (span > 0) {
+        const t = (atTime - seg.startAt) / span;
+        return seg.fromLevel + (seg.toLevel - seg.fromLevel) * t;
+      }
+      return seg.toLevel;
+    }
+    return level;
+  }
+
+  private truncateDuckSegmentsFrom(startAt: number, levelAtStart: number): void {
+    const kept: typeof this.duckSegments = [];
+    for (const seg of this.duckSegments) {
+      if (seg.startAt >= startAt) {
+        continue;
+      }
+      if (seg.endAt > startAt) {
+        kept.push({
+          startAt: seg.startAt,
+          endAt: startAt,
+          fromLevel: seg.fromLevel,
+          toLevel: levelAtStart,
+        });
+      } else {
+        kept.push(seg);
+      }
+    }
+    this.duckSegments = kept;
+  }
+
   setDuckLevel(level: number, atTime?: number, rampSec = 0.25): void {
-    const prevLevel = this.duckLevel;
     const clamped = Number.isFinite(level) ? Math.max(0.1, Math.min(1, level)) : 1;
-    this.duckLevel = clamped;
-    if (!this.duckGain || !this.ctx) return;
+    if (!this.duckGain || !this.ctx) {
+      this.duckBaseLevel = clamped;
+      this.duckSegments = [];
+      return;
+    }
 
     const now = this.ctx.currentTime;
+    while (this.duckSegments.length > 0 && this.duckSegments[0].endAt <= now) {
+      this.duckBaseLevel = this.duckSegments[0].toLevel;
+      this.duckSegments.shift();
+    }
+
     const startAt =
       atTime !== undefined && Number.isFinite(atTime) ? Math.max(now, atTime) : now;
     const safeRamp = Number.isFinite(rampSec) ? Math.max(0, rampSec) : 0.25;
     const gain = this.duckGain.gain;
+    const anchor = this.sampleDuckLevel(startAt);
 
+    this.truncateDuckSegmentsFrom(startAt, anchor);
     cancelParamScheduled(gain, startAt);
     if (safeRamp <= 0) {
+      this.duckSegments.push({
+        startAt,
+        endAt: startAt,
+        fromLevel: clamped,
+        toLevel: clamped,
+      });
       setParamValueAt(gain, clamped, startAt);
     } else {
-      const anchor = startAt > now + 0.001 ? prevLevel : gain.value;
+      this.duckSegments.push({
+        startAt,
+        endAt: startAt + safeRamp,
+        fromLevel: anchor,
+        toLevel: clamped,
+      });
       setParamValueAt(gain, anchor, startAt);
       rampParamLinear(gain, clamped, startAt + safeRamp);
     }
@@ -777,11 +843,12 @@ export class MidiBackingEngine {
         // ignore
       }
     }
+    this.duckSegments = [];
     const bus = ctx.createGain();
     bus.gain.value = this.enabled ? 1 : 0;
     bus.connect(dest);
     const duck = ctx.createGain();
-    duck.gain.value = this.duckLevel;
+    duck.gain.value = this.duckBaseLevel;
     duck.connect(bus);
     this.ctx = ctx;
     this.dest = dest;
@@ -972,7 +1039,8 @@ export class MidiBackingEngine {
     } else {
       this.activeVoices.clear();
     }
-    this.duckLevel = 1;
+    this.duckBaseLevel = 1;
+    this.duckSegments = [];
     this.mode = "idle";
     this.vampSpec = null;
     this.carolEvents = [];

@@ -13,6 +13,75 @@ export type PlaybackState =
 
 export type PlaybackKind = PlaybackState["kind"];
 
+export const AUTOPLAY_UNLOCK_PROMPT = "Select anywhere on stage to start with sound.";
+
+export function buildDecreeCacheKey(params: {
+  readonly seed: number;
+  readonly carol: string;
+  readonly voice: string;
+  readonly morph: boolean;
+}): string {
+  return `decree:${params.seed}:${params.carol}:${params.voice}:${params.morph ? 1 : 0}`;
+}
+
+export function formatIdleCarolStatus(
+  carol: { readonly hymnNo: string; readonly title: string } | null | undefined,
+): string {
+  return carol ? `${carol.hymnNo} · ${carol.title}` : "";
+}
+
+export function parseSeedInput(raw: string, min: number, max: number): number | null {
+  const trimmed = raw.trim();
+  if (!/^\d+$/.test(trimmed)) {
+    return null;
+  }
+  const parsed = Number.parseInt(trimmed, 10);
+  if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max) {
+    return null;
+  }
+  return parsed;
+}
+
+export function buildSkipCountInSchedule(
+  nowSec: number,
+  bpm: number,
+  beatsPerBar: 3 | 4,
+): {
+  readonly countInStartAt: number;
+  readonly carolStartAt: number;
+  readonly countInBeats: 3 | 4;
+  readonly beatSec: number;
+} {
+  const countInStartAt = nowSec + 0.08;
+  const beatSec = 60 / bpm;
+  return {
+    countInStartAt,
+    carolStartAt: countInStartAt + beatSec * beatsPerBar,
+    countInBeats: beatsPerBar,
+    beatSec,
+  };
+}
+
+export function canShowSkipPrelude(opts: {
+  readonly state: PlaybackState;
+  readonly preludeActive: boolean;
+  readonly preludeSkipped: boolean;
+  readonly autoplayPending: boolean;
+  readonly nowSec: number;
+  readonly countInStartAt: number | null;
+}): boolean {
+  if (opts.preludeSkipped || opts.autoplayPending) {
+    return false;
+  }
+  if (opts.state.kind === "synthesizing" && opts.state.mode === "carol") {
+    return opts.preludeActive;
+  }
+  if (opts.state.kind === "singing" && opts.state.mode === "carol") {
+    return opts.countInStartAt !== null && opts.nowSec < opts.countInStartAt;
+  }
+  return false;
+}
+
 export function canStartPlayback(hasApi: boolean, kind: PlaybackKind): boolean {
   return hasApi && (kind === "ready" || kind === "singing" || kind === "error");
 }

@@ -659,6 +659,71 @@ describe("MidiBackingEngine", () => {
     expect(duckGain.setValueCalls.at(-1)?.value).toBe(1);
   });
 
+  it("anchors smoothly at scheduled duck level when a future swell is cancelled mid-narration", () => {
+    vi.useFakeTimers();
+
+    const mockCtx = new MockBackingAudioContext();
+    const ctx = mockCtx as unknown as AudioContext;
+    const engine = new MidiBackingEngine();
+    engine.startVamp(ctx, ctx.destination, {
+      bpm: 120,
+      beatsPerBar: 4,
+      vampChords: [[60, 64, 67]],
+      feel: "hymn",
+    });
+
+    const duckGain = mockCtx.gains[1].gain;
+
+    // Duck for narration at t = 0
+    engine.setDuckLevel(0.36, 0, 0.2);
+
+    // Schedule future swell ahead of count-in at t = 12.07
+    mockCtx.currentTime = 1.0;
+    engine.setDuckLevel(1, 12.07, 0.22);
+
+    // Skip prelude mid-narration at t = 2.0 -> swell at 2.03
+    mockCtx.currentTime = 2.0;
+    engine.setDuckLevel(1, 2.03, 0.05);
+
+    expect(duckGain.cancelCalls.at(-1)).toBeCloseTo(2.03, 6);
+    expect(duckGain.setValueCalls.at(-1)).toEqual({ value: 0.36, time: 2.03 });
+    expect(duckGain.linearRampCalls.at(-1)?.value).toBe(1);
+    expect(duckGain.linearRampCalls.at(-1)?.time).toBeCloseTo(2.08, 6);
+
+    engine.stop();
+  });
+
+  it("anchors at interpolated mid-ramp duck level when overridden during an active ramp", () => {
+    vi.useFakeTimers();
+
+    const mockCtx = new MockBackingAudioContext();
+    const ctx = mockCtx as unknown as AudioContext;
+    const engine = new MidiBackingEngine();
+    engine.startVamp(ctx, ctx.destination, {
+      bpm: 120,
+      beatsPerBar: 4,
+      vampChords: [[60, 64, 67]],
+      feel: "hymn",
+    });
+
+    const duckGain = mockCtx.gains[1].gain;
+
+    // Ramp 1 -> 0.36 over [0, 0.2]
+    engine.setDuckLevel(0.36, 0, 0.2);
+
+    // Override at t = 0.05 starting at t = 0.1 (midpoint of [0, 0.2])
+    mockCtx.currentTime = 0.05;
+    engine.setDuckLevel(1, 0.1, 0.05);
+
+    const lastSet = duckGain.setValueCalls.at(-1);
+    expect(lastSet?.time).toBeCloseTo(0.1, 6);
+    expect(lastSet?.value).toBeCloseTo(0.68, 6);
+    expect(duckGain.linearRampCalls.at(-1)?.value).toBe(1);
+    expect(duckGain.linearRampCalls.at(-1)?.time).toBeCloseTo(0.15, 6);
+
+    engine.stop();
+  });
+
   it("schedules 4 unfiltered triangle metronome clicks during count-in, routes through backing bus, and stops cleanly", () => {
     vi.useFakeTimers();
 
