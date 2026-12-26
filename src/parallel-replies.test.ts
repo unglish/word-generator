@@ -181,6 +181,28 @@ describe("small batches", () => {
     expect(turns).toBeGreaterThanOrEqual(4);
   });
 
+  it("finish one after another when no worker runs, a short one first", { timeout: 30_000 }, async () => {
+    const pool = createWordPool({ workers: 2 });
+    let turns = 0;
+    let running = true;
+    const countTurns = (): void => {
+      turns++;
+      if (running) setImmediate(countTurns);
+    };
+    setImmediate(countTurns);
+    const finished = await Promise.all([499, 499, 499, 499, 20].map(async (size) => {
+      await pool.generateStrings(size, { seed: 45 });
+      return turns;
+    }));
+    running = false;
+    await pool.close();
+    const [short, ...long] = [finished[4], ...finished.slice(0, 4)];
+    expect(new Set(finished).size).toBe(5); // the program goes on after each of them
+    expect(long).toEqual([...long].sort((a, b) => a - b));
+    expect(long[0]).toBeLessThan(long[3] / 2);
+    expect(short).toBeLessThan(long[1]);
+  });
+
   it("draw from one random stream in the order of the calls", { timeout: 30_000 }, async () => {
     const sizes = [300, 20, 0, 5, 600, 100, 1, 499];
     const { pool: running } = await startPool();

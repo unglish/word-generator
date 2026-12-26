@@ -165,25 +165,51 @@ interface PoolWorker {
   ready: boolean;
 }
 
-let lastTurn = Promise.resolve();
+/** A batch that the calling thread makes. */
+interface OpenBatch {
+  wordsLeft: number;
+  makeUntil(end: number): void;
+}
 
-/** Resolves when the program has had time for its other work. Two turns never come in a row. */
-function nextTurn(): Promise<void> {
-  lastTurn = lastTurn.then(() => new Promise((resolve) => { setImmediate(resolve); }));
-  return lastTurn;
+/** The oldest is first. */
+const openBatches: OpenBatch[] = [];
+let oldestHadLastTurn = false;
+
+/**
+ * Works on one batch for a few milliseconds, then lets the program do its other work. The shortest and the oldest batch
+ * take turns, so that short batches need not wait for long ones, and long ones finish too.
+ */
+function takeTurn(): void {
+  const shortest = openBatches.reduce((a, b) => (b.wordsLeft < a.wordsLeft ? b : a));
+  const batch = oldestHadLastTurn ? shortest : openBatches[0];
+  oldestHadLastTurn = batch === openBatches[0];
+  batch.makeUntil(performance.now() + TURN_MS);
+  if (batch.wordsLeft === 0) openBatches.splice(openBatches.indexOf(batch), 1);
+  if (openBatches.length > 0) setImmediate(takeTurn);
 }
 
 /** Makes words on the calling thread, a few milliseconds at a time. */
-async function makeInTurns<T>(keys: Uint32Array, make: (keys: Uint32Array) => T[]): Promise<T[]> {
-  const out: T[] = [];
-  while (out.length * 2 < keys.length) {
-    await nextTurn();
-    const end = performance.now() + TURN_MS;
-    do {
-      out.push(...make(keys.subarray(out.length * 2, out.length * 2 + 2)));
-    } while (out.length * 2 < keys.length && performance.now() < end);
-  }
-  return out;
+function makeInTurns<T>(keys: Uint32Array, make: (keys: Uint32Array) => T[]): Promise<T[]> {
+  return new Promise((resolve, reject) => {
+    const out: T[] = [];
+    const batch: OpenBatch = {
+      wordsLeft: keys.length / 2,
+      makeUntil(end) {
+        try {
+          do {
+            out.push(...make(keys.subarray(out.length * 2, out.length * 2 + 2)));
+            batch.wordsLeft--;
+          } while (batch.wordsLeft > 0 && performance.now() < end);
+          if (batch.wordsLeft === 0) resolve(out);
+        } catch (error) {
+          batch.wordsLeft = 0;
+          reject(error);
+        }
+      },
+    };
+    openBatches.push(batch);
+    if (openBatches.length === 1) setImmediate(takeTurn);
+  });
 }
 
 export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
