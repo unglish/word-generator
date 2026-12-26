@@ -17,4 +17,4 @@ awk '{ gsub(/./, "& "); sub(/ $/, ""); print }' data/cmu/ordinary/spellings.txt 
   lmplz -o 5 -S 128M --discount_fallback > ordinary-5.arpa
 ```
 
-To score a spelling, pass its space-separated letters to `query -v sentence ordinary-5.arpa` with default boundaries and divide its total log10 score by the number of letters plus one. The reference is type-weighted. Use explicitly labeled Norvig token analyses for questions about frequency in running text. The full-CMU tables remain available to reproduce historical evaluations.
+To score a spelling, pass its space-separated letters to `query -v sentence ordinary-5.arpa` with default boundaries and divide its total log10 score by the number of letters plus one. The reference is type-weighted. It counts each word once, so it does not answer questions about frequency in running text. The full-CMU tables remain available to reproduce historical evaluations.
