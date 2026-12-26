@@ -21,8 +21,10 @@ const buildTime = new Date().toISOString().replace('T', ' ').substring(0, 19) + 
 // Build info string
 const buildInfo = `build ${commitHash} • ${buildTime}`;
 
-// Replace in main.js (where the actual constant is)
-const mainJsPath = path.join(__dirname, '../dist-demo/main.js');
+// Replace in the home page's script, where the actual constant is. The page has its name.
+const site = path.join(__dirname, '../dist-demo');
+const [mainJsName] = fs.readFileSync(path.join(site, 'index.html'), 'utf-8').match(/assets\/main-[\w-]+\.js/);
+const mainJsPath = path.join(site, mainJsName);
 let mainJs = fs.readFileSync(mainJsPath, 'utf-8');
 mainJs = mainJs.replace('__BUILD_INFO__', buildInfo);
 fs.writeFileSync(mainJsPath, mainJs, 'utf-8');
