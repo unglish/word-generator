@@ -58,6 +58,7 @@ import {
   resolveRenderOutcome,
   type PlaybackState,
 } from "./playback.ts";
+import { mountPlayDisc } from "./playDisc.ts";
 import { mountSnowfall, type SnowfallHandle } from "./snow.ts";
 import {
   MAX_YULE_SEED,
@@ -93,6 +94,10 @@ const spreadJoyHeadingEl = $<HTMLHeadingElement>("spread-joy-heading");
 const previewCardBtn = $<HTMLButtonElement>("preview-card");
 
 const playToggleBtn = $<HTMLButtonElement>("play-toggle");
+const playLabel = $<HTMLSpanElement>("play-label");
+const preludeCue = $<HTMLSpanElement>("prelude-cue");
+const karaokeBall = $<HTMLSpanElement>("karaoke-ball");
+const moveDisc = mountPlayDisc($<HTMLSpanElement>("play-disc"));
 const shuffleBtn = $<HTMLButtonElement>("shuffle-all");
 const decreeBtn = $<HTMLButtonElement>("speak-decree");
 const skipPreludeBtn = document.getElementById("skip-prelude") as HTMLButtonElement | null;
@@ -476,11 +481,8 @@ function resetStagePlaybackState(): void {
   currentChoirKey = null;
   preludeActive = false;
   preludeSkipped = false;
-  setSkipPreludeVisible(false);
-  setTransportTime("");
   choirAudio.stopNarration();
   midiBacking.stop();
-  karaoke.reset();
 }
 
 function stopAnimLoop(): void {
@@ -546,7 +548,6 @@ function tickAnim(): void {
   if (state.mode === "carol" && sheet) {
     if (signedElapsed < 0) {
       setTransportTime("");
-      setSkipPreludeVisible(shouldShowSkipPrelude());
       const now = choirAudio.ctx?.currentTime ?? 0;
       if (activeCountIn && now < activeCountIn.countInStartAt) {
         if (!preludeSkipped) {
@@ -555,14 +556,20 @@ function tickAnim(): void {
         }
       } else if (activeCountIn) {
         const rawBeat = Math.floor((now - activeCountIn.countInStartAt) / activeCountIn.beatSec);
-        const beatIndex = Math.max(0, Math.min(activeCountIn.countInBeats - 1, rawBeat));
+        const { countInBeats } = activeCountIn;
+        const beatIndex = Math.max(0, Math.min(countInBeats - 1, rawBeat));
         const countBeatPhase = (signedElapsed * sheet.bpm) / 60;
-        karaoke.updateCountIn(beatIndex, activeCountIn.countInBeats, countBeatPhase);
-        setStatus("");
+        moveDisc(karaokeBall, () => {
+          setSkipPreludeVisible(false);
+          karaoke.updateCountIn(beatIndex, countInBeats, countBeatPhase);
+          setStatus("");
+        });
       }
     } else {
-      setSkipPreludeVisible(false);
-      karaoke.updateSinging(signedElapsed);
+      moveDisc(karaokeBall, () => {
+        setSkipPreludeVisible(false);
+        karaoke.updateSinging(signedElapsed);
+      });
       setActiveSyllable(findActiveNoteIndex(sheet, signedElapsed));
       setStatus(`${sheet.carol.hymnNo} · ${sheet.carol.title}`);
       setTransportTime(
@@ -584,7 +591,8 @@ function startAnimLoop(): void {
 
 function syncControlsFromState(): void {
   const isActive = state.kind === "singing" || state.kind === "synthesizing";
-  playToggleBtn.textContent = isActive ? "Stop" : "Play carol";
+  playToggleBtn.toggleAttribute("data-playing", isActive);
+  playLabel.textContent = isActive ? "Stop" : "Play carol";
   playToggleBtn.disabled = false;
   decreeBtn.disabled = state.kind === "synthesizing";
   meterEl.dataset.active = isActive ? "1" : "0";
@@ -592,6 +600,24 @@ function syncControlsFromState(): void {
 }
 
 function transition(next: PlaybackState, statusMessage?: string): void {
+  if (next.kind === "singing") {
+    // The spoken dedication can still be playing until the count-in starts.
+    updatePlaybackControls(next, statusMessage);
+    return;
+  }
+  const preparing = next.kind === "synthesizing";
+  moveDisc(preparing ? preludeCue : playToggleBtn, () => {
+    if (preparing && next.mode === "carol") {
+      const dedication = currentDedication();
+      karaoke.updatePrelude(dedication.body, dedication.signature, currentDedicationBidi());
+    } else {
+      karaoke.reset();
+    }
+    updatePlaybackControls(next, statusMessage);
+  });
+}
+
+function updatePlaybackControls(next: PlaybackState, statusMessage?: string): void {
   state = next;
   if (next.kind === "singing" || next.kind === "synthesizing") {
     startAnimLoop();
@@ -824,9 +850,8 @@ async function singCarol(): Promise<void> {
   const current = ensureSheet();
   activeCountIn = null;
   currentChoirKey = null;
-  preludeActive = false;
+  preludeActive = true;
   preludeSkipped = false;
-  setSkipPreludeVisible(false);
   setTransportTime("");
 
   try {
@@ -848,11 +873,6 @@ async function singCarol(): Promise<void> {
       feel: backingSpec.feel,
     });
     midiBacking.setDuckLevel(0.36, ctx.currentTime, 0.2);
-
-    preludeActive = true;
-    const dedication = currentDedication();
-    karaoke.updatePrelude(dedication.body, dedication.signature, currentDedicationBidi());
-    setSkipPreludeVisible(shouldShowSkipPrelude());
 
     const planner = await ensurePlanner();
     if (!isCurrentAction(token, actionId)) return;
@@ -913,7 +933,7 @@ async function singCarol(): Promise<void> {
     const choirKey = carolCacheKey(current);
     currentChoirKey = choirKey;
 
-    const narrationPromise = narrationPlan
+    const narrationPromise = narrationPlan && !preludeSkipped
       ? choirAudio
         .renderAndPlayNarration(narrationKey, {
           plan: narrationPlan,
@@ -1059,7 +1079,6 @@ async function speakDecree(): Promise<void> {
     const outcome = resolveRenderOutcome(token, actionId, state.kind, result.durationSec, 0.8);
     if (outcome.action === "ignore") return;
     if (outcome.action === "recover-ready") {
-      karaoke.reset();
       transition({ kind: "ready" }, outcome.status);
       return;
     }
@@ -1070,7 +1089,6 @@ async function speakDecree(): Promise<void> {
     );
   } catch (err) {
     if (!isCurrentAction(token, actionId)) return;
-    karaoke.reset();
     transition({
       kind: "error",
       message: err instanceof Error ? err.message : String(err),
@@ -1130,12 +1148,14 @@ playToggleBtn.addEventListener("click", () => {
 
 skipPreludeBtn?.addEventListener("click", () => {
   preludeSkipped = true;
-  setSkipPreludeVisible(false);
+  moveDisc(karaokeBall, () => {
+    setSkipPreludeVisible(false);
+    karaoke.reset();
+  });
   choirAudio.stopNarration();
   const ctx = choirAudio.ctx;
   const currentSheet = sheet;
   if (state.kind === "synthesizing" && state.mode === "carol") {
-    karaoke.reset();
     if (ctx) {
       midiBacking.setDuckLevel(1, ctx.currentTime, 0.12);
     }
@@ -1148,7 +1168,6 @@ skipPreludeBtn?.addEventListener("click", () => {
     activeCountIn &&
     ctx.currentTime < activeCountIn.countInStartAt
   ) {
-    karaoke.reset();
     const entry = buildSkipCountInSchedule(
       ctx.currentTime,
       currentSheet.bpm,

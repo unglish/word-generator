@@ -34,13 +34,17 @@ for (const [width, height] of [
         banner: rect(".dedication-banner"),
         share: rect("#spread-joy-btn"),
         status: rect("#status"),
+        words: rect(".karaoke-words"),
       };
       const root = document.querySelector("#karaoke-root")!;
       root.setAttribute("data-mode", "countin");
       document.querySelector(".karaoke-countin")!.textContent = "1 2 3 4";
       document.querySelector("#status")!.textContent = "";
-      document.querySelector("#play-toggle")!.textContent = "Stop";
+      document.querySelector("#play-toggle")!.setAttribute("data-playing", "");
+      document.querySelector("#play-label")!.textContent = "Stop";
+      document.querySelector("#karaoke-ball")!.append(document.querySelector("#play-disc")!);
       const countIn = {
+        stop: rect("#play-toggle"),
         choir: rect("#head"),
         beats: rect(".karaoke-countin"),
         ball: rect(".karaoke-ball"),
@@ -55,15 +59,17 @@ for (const [width, height] of [
     });
 
     expect(idle.stage.height).toBe(height);
-    expect(idle.banner.bottom).toBeLessThanOrEqual(idle.share.bottom);
-    for (const button of [idle.play, idle.shuffle]) {
+    expect(idle.banner.bottom).toBeLessThanOrEqual(idle.shuffle.bottom);
+    for (const button of [idle.play, idle.shuffle, idle.share, countIn.stop]) {
       expect(button.height).toBeGreaterThanOrEqual(44);
       expect(button.left).toBeGreaterThanOrEqual(0);
       expect(button.right).toBeLessThanOrEqual(width);
       expect(button.bottom).toBeLessThanOrEqual(height);
     }
-    expect(idle.status.top).toBeGreaterThanOrEqual(idle.play.top);
-    expect(idle.status.bottom).toBeLessThanOrEqual(idle.play.bottom);
+    expect((idle.play.left + idle.play.right) / 2).toBeCloseTo(width / 2);
+    expect(idle.play.bottom).toBeLessThan(idle.words.top);
+    expect(idle.status.top).toBeGreaterThanOrEqual(idle.share.bottom);
+    expect(idle.status.bottom).toBeLessThanOrEqual(height);
     const { choir, beats, ball, words, next } = countIn;
     // The singers occupy roughly the upper three quarters of the camera frame.
     expect(choir.height).toBeGreaterThan(0);
@@ -71,8 +77,8 @@ for (const [width, height] of [
     expect(beats.bottom).toBeLessThan(ball.top);
     expect(ball.bottom).toBeLessThan(words.bottom);
     expect(words.bottom).toBeLessThanOrEqual(next.top);
-    expect(next.bottom).toBeLessThan(idle.play.top);
-    expect(singing.play).toEqual(idle.play);
+    expect(next.bottom).toBeLessThan(countIn.stop.top);
+    expect(singing.play).toEqual(countIn.stop);
     expect(singing.time.bottom).toBeLessThanOrEqual(height);
   });
 }
@@ -108,6 +114,9 @@ test("long spoken dedication scrolls independently of Skip and Play", async ({ p
   await expect(page.locator("#status")).toContainText("Deck the Halls");
   await page.evaluate(() => {
     document.querySelector("#karaoke-root")!.setAttribute("data-mode", "prelude");
+    document.querySelector("#play-toggle")!.setAttribute("data-playing", "");
+    document.querySelector("#play-label")!.textContent = "Stop";
+    document.querySelector("#prelude-cue")!.append(document.querySelector("#play-disc")!);
     for (const part of ["body", "sig"]) {
       const preview = document.querySelector(`#dedication-preview-${part}`)!;
       const target = document.querySelector(`.karaoke-dedication-${part}`)!;
@@ -136,10 +145,10 @@ test("desktop keeps the dedication and status on their own rows", async ({ page 
   await expect(page.locator("#status")).toContainText("Deck the Halls");
   await expect(page.locator("#dedication-banner bdi")).toHaveText("Morgan");
   expect((await bounds(page, ".dedication-banner")).top).toBeGreaterThan(
-    (await bounds(page, "#spread-joy-btn")).bottom,
+    (await bounds(page, "#shuffle-all")).bottom,
   );
   expect((await bounds(page, "#status")).top).toBeGreaterThan(
-    (await bounds(page, "#play-toggle")).bottom,
+    (await bounds(page, "#spread-joy-btn")).bottom,
   );
   await expect(page.locator("#status")).toBeInViewport({ ratio: 1 });
 });
