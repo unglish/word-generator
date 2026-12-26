@@ -188,8 +188,9 @@ It lists each two-pair history seen in a fitted root, 7,042 of them,
 and how often each pair follows it, 29,353 counts in all. No count is pruned
 beyond those of the [spellings too few roots hold](#spellings-too-few-roots-hold).
 
-The letter levels are not stored. `fitted-pair-letter-levels.ts` sums them
-from the two tables when the writer is built, in a few milliseconds. Each pair
+The letter levels are not stored. `fitted-pair-chain.ts` sums them from the
+two tables when the writer is built, and `fitted-pair-letter-levels.ts` holds a
+plain version of the same sums for the tests. Each pair
 after a root's first, and each root's end, is counted in the two-pair level
 after the two pairs before it, unless one of the three is left out, and its
 letter keys depend only on those two pairs. So each letter level is the

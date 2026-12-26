@@ -11,6 +11,9 @@
  * histories that share a key. The one step with no pair before its last is a
  * root's first, after the edge, whose keys are all `^`; the bigram table
  * counts those after `ROOT_EDGE`.
+ *
+ * `fitted-pair-chain.ts` sums the same levels in numbered rows, which is
+ * faster. `deriveLetterLevels` is the plain form the tests check it against.
  */
 import { ROOT_EDGE, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import type { FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
