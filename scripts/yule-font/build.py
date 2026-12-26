@@ -89,11 +89,11 @@ def build():
         "styleName": "Regular",
         "fullName": "Loose End Text Regular",
         "psName": "LooseEndText-Regular",
-        "uniqueFontIdentifier": "Unglish:LooseEndText-Regular:1.0",
-        "version": "Version 1.0",
+        "uniqueFontIdentifier": "Unglish:LooseEndText-Regular:1.1",
+        "version": "Version 1.1",
     })
     font.setupOS2(version=4, sTypoAscender=840, sTypoDescender=-260, usWinAscent=1020,
-                  usWinDescent=280, sxHeight=495, sCapHeight=695, fsSelection=0xC0)
+                  usWinDescent=280, sxHeight=415, sCapHeight=695, fsSelection=0xC0)
     font.setupPost()
     font.font["head"].created = font.font["head"].modified = 3800000000
     font.font.recalcTimestamp = False
