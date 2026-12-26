@@ -92,6 +92,7 @@
       --yule-gold: #73530c;
       --font-serif: ui-serif, Georgia, "Times New Roman", serif;
       --font-pen: "Loose End Text", var(--font-serif);
+      --drawing-cycle: 705ms;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --text-meta: 0.8125rem;
       --text-label: 0.9375rem;
@@ -345,7 +346,7 @@
       33.3333%, 100% { opacity: 0; }
     }
     @media (prefers-reduced-motion: no-preference) {
-      .dedication-art > g { animation: dedication-frame 705ms step-end infinite; }
+      .dedication-art > g { animation: dedication-frame var(--drawing-cycle) step-end infinite; }
       .dedication-art > g:nth-child(2) { animation-delay: -470ms; }
       .dedication-art > g:nth-child(3) { animation-delay: -235ms; }
     }
@@ -532,12 +533,22 @@
       display: none;
     }
 
+    @keyframes pen-drawing {
+      0%, 100% { font-variation-settings: "DRAW" 0; }
+      33.3333% { font-variation-settings: "DRAW" -100; }
+      66.6667% { font-variation-settings: "DRAW" 100; }
+    }
+
     .karaoke-words,
     .karaoke-next,
     .karaoke-dedication-body,
     #dedication-preview-body,
     .hymn-dedication {
       font-family: var(--font-pen);
+      font-variant-ligatures: contextual;
+      @media (prefers-reduced-motion: no-preference) {
+        animation: pen-drawing var(--drawing-cycle) step-end infinite;
+      }
     }
 
     .karaoke-dedication-body {

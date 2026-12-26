@@ -42,3 +42,36 @@ test("the karaoke ball follows the active syllable when the lettering arrives la
     .poll(async () => Math.abs((await center("#karaoke-ball")) - after))
     .toBeLessThan(1);
 });
+
+test("three pen drawings keep karaoke syllables in place", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/yule.html?to=Morgan&carol=deck&seed=2512&snow=0");
+  const words = page.locator(".karaoke-words");
+  await expect(words.locator(".k-syl").first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const drawings = await words.evaluate((el) => {
+    const animation = el.getAnimations().find(
+      (a) => a instanceof CSSAnimation && a.animationName === "pen-drawing",
+    );
+    if (!animation) throw new Error("Missing pen animation");
+    animation.pause();
+    // Sample on either side of each step, allowing for fractional CSS percentages.
+    return [1, 234, 236, 469, 471, 704, 706].map((time) => {
+      animation.currentTime = time;
+      const positions = Array.from(el.querySelectorAll(".k-syl"), (syl) => {
+        const { x, y, width, height } = syl.getBoundingClientRect();
+        return [x, y, width, height];
+      });
+      return { axis: getComputedStyle(el).fontVariationSettings, positions };
+    });
+  });
+  expect(drawings.map(({ axis }) => axis)).toEqual(
+    [0, 0, -100, -100, 100, 100, 0].map((value) => `"DRAW" ${value}`),
+  );
+  expect(drawings[0].positions.length).toBeGreaterThan(0);
+  for (const drawing of drawings) expect(drawing.positions).toEqual(drawings[0].positions);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(words).toHaveCSS("animation-name", "none");
+  await expect(words).toHaveCSS("font-variation-settings", "normal");
+});
