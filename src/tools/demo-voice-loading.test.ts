@@ -49,7 +49,17 @@ function makeElement() {
 }
 
 const until = (check: () => void) => vi.waitFor(check, { timeout: 5000 });
-afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  vi.doUnmock("../../dist/index.js");
+  vi.doUnmock(`${VOICE}/iosAudio.ts`);
+  vi.doUnmock(`${VOICE}/chimera/wasm/chimera.ts`);
+  vi.doUnmock(`${VOICE}/chimera/ui/speech.ts`);
+  vi.doUnmock(`${VOICE}/chimera/audio/AudioEngine.ts`);
+  vi.doUnmock(`${VOICE}/chimera/ui/headView.ts`);
+  vi.resetModules();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 it("downloads the voice engine again after a lost connection, and keeps the word on screen", async () => {
   const initChimera = vi.fn(async () => {}).mockRejectedValueOnce(new TypeError("Failed to fetch"));

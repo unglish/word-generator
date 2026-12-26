@@ -113,7 +113,19 @@ async function openPage({
 }
 
 beforeEach(() => { vi.spyOn(console, "warn").mockImplementation(() => {}); });
-afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  vi.doUnmock("./iosAudio.ts");
+  vi.doUnmock("./chimera/wasm/chimera.ts");
+  vi.doUnmock("./chimera/worklet/processor.ts?worker&url");
+  vi.doUnmock("./chimera/ui/speech.ts");
+  vi.doUnmock("./chimera/audio/AudioEngine.ts");
+  vi.doUnmock("./chimera/ui/headView.ts");
+  vi.doUnmock("../../dist/index.js");
+  vi.resetModules();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe("ready-made words", () => {
   it.each([["with", true], ["without", false]])("look and sound like the words that the page makes itself, %s affixes", async (_, affixes) => {

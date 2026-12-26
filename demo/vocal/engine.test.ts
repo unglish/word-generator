@@ -49,7 +49,10 @@ beforeAll(async () => {
   await import("./chimera/worklet/processor.ts");
 });
 
-afterAll(() => vi.unstubAllGlobals());
+afterAll(() => {
+  vi.unstubAllGlobals();
+  vi.resetModules();
+});
 
 it.each(Object.entries(VOICES))("sounds and moves as before: %s", async (_name, { body, f0, sound, head }) => {
   const { NEUTRAL, planPhrases, tokenizeIpa } = await import("./chimera/wasm/engine.ts");

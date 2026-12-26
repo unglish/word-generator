@@ -79,6 +79,7 @@ Operational guidance for human contributors and coding agents working in
 | The English sound rules allow English roots and refuse impossible ones, and the generator obeys them. | `src/core/sound-sequences.test.ts` checks real and impossible words with the generator's own code, then checks 10,000 generated roots. |
 | The Stats tab shows ready-made counts only for the same build and the same settings, and a live run would give the same counts. | `npm run build` writes them with the page's own counting code. `src/tools/demo-stats-run.test.ts` checks which file the page accepts and compares the counts with one pass over the words. |
 | Dependencies and local task notes stay out of the Git index. | `npm run lint` checks the tracked paths, including symlinks. |
+| Test files share loaded modules. | Both suites set `isolate: false`, so each worker loads the engine and its data once. A test that reloads modules with `vi.resetModules()` calls it again when it finishes. ESLint rejects `vi.mock`, which cannot replace a module that an earlier file loaded. |
 
 ## Pull Request Checklist
 
