@@ -32,6 +32,13 @@
     "dist",
     "data/**/*-LICENSE.txt"
   ],
+  "sideEffects": [
+    "./dist/core/engines/builtin.js",
+    "./dist/core/writers/builtin.js",
+    "./dist/parallel-worker.js",
+    "./src/core/engines/builtin.ts",
+    "./src/core/writers/builtin.ts"
+  ],
   "scripts": {
     "check": "npm run lint && npm run typecheck && npm run test:root-attempts:model && npm run test:review:model && npm test && npm run test:review",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json && npm run review:typecheck && npm run quality:typecheck && npm run corpus:typecheck",

@@ -70,7 +70,7 @@ import {
   sampleVowelPairs,
   type RootEdgePolicy,
 } from "./shape-planner.js";
-import { configSections, type PronunciationSection } from "./config-sections.js";
+import { configSections, type ConfigSections, type PronunciationSection } from "./config-sections.js";
 import { createRootParts, type RootParts } from "./engines/registry.js";
 import "./engines/builtin.js";
 import {
@@ -100,7 +100,11 @@ export interface GeneratorRuntime extends PhonotacticTables {
 
 export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
   validateConfig(config);
-  const { root, phonology, targets, pronunciation, spelling, morphology } = configSections(config);
+  return runtimeFrom(configSections(config));
+}
+
+/** Build a generator from the sections of a valid config. */
+export function runtimeFrom({ root, phonology, targets, pronunciation, spelling, morphology }: ConfigSections): GeneratorRuntime {
   const rootParts = createRootParts({ root, phonology });
   const { tables, stress: resolvedStress, nucleusRepair } = rootParts.phonology;
   const resolvedPronunciation: PronunciationRuntimeConfig = {

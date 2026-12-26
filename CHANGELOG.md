@@ -164,6 +164,10 @@
 - The dictionary tables in `englishConfig` and `britishEnglishConfig` are
   frozen, so generators no longer copy them. To change a table, spread it into
   a new object.
+- Web bundles leave out the parts of the package that an app does not use. An
+  app that imports only a helper, such as `toNarrowIpa`, no longer carries the
+  word generator, and one that makes only British words no longer carries the
+  American tables. No seeded output changes.
 
 ### Removed
 

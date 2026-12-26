@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Exercise the shipped engine and each variety of English through a packed consumer.
+ * Exercise the shipped engine and each variety of English through a packed consumer, plain and bundled.
  *
  * Builds, packs, installs the tarball into a clean consumer, and imports the
  * package by name under plain Node (no tsx). Replays the first word of every golden case
@@ -12,6 +12,8 @@
  *   NODE_BIN=/path/to/node24 scripts/package-engine-smoke.mjs
  *   npm run smoke:package-engines -- --probe ./consumer-probe.mjs scenario [scenario ...]
  */
+import { build as esbuild } from "esbuild"; // Vite brings it.
+import { build as vite } from "vite";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -114,6 +116,30 @@ try {
 
   process.stdout.write("building package (tsc + vite)…\n");
   await run("npm", ["run", "build"]);
+
+  // A bundler leaves out a file that is imported only for what it does when it loads, unless "sideEffects" in
+  // package.json lists it. esbuild names each one. The list also applies when Vite bundles src and the demo.
+  const { sideEffects = [] } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  const { warnings } = await esbuild({
+    stdin: {
+      contents: `export * as index from "./dist/index.js";
+        export * as british from "./dist/config/british-english.js";
+        export * as parallel from "./dist/parallel.js";
+        export * as source from "./src/index.ts";
+        export * as voicePage from "./demo/vocal/main.ts";
+        export * as reviewPage from "./demo/review/main.ts";
+        import "./dist/parallel-worker.js";`,
+      resolveDir: root,
+    },
+    bundle: true, format: "esm", platform: "node", external: ["*url"], write: false, logLevel: "silent",
+  });
+  const dropped = warnings.filter(({ id }) => id === "ignored-bare-import");
+  if (dropped.length) {
+    throw new Error(`Add to "sideEffects" in package.json:\n${dropped.map(({ text }) => text).join("\n")}`);
+  }
+  if (sideEffects.some((file) => file.includes("*"))) {
+    throw new Error("Name every file in \"sideEffects\" in package.json. Bun ignores a list with a wildcard.");
+  }
 
   consumer = mkdtempSync(join(tmpdir(), "unglish-engine-smoke-"));
   process.stdout.write(`consumer: ${consumer}\n`);
@@ -249,6 +275,29 @@ await pool.close();
   const tsc = join(root, "node_modules/typescript/bin/tsc");
   await run(nodeBin, [tsc, "--strict", "--module", "NodeNext", "--target", "ESNext", fixture], { cwd: consumer });
   await run(nodeBin, ["packed-root-repairs.mjs"], { cwd: consumer });
+
+  // The pool starts its workers from a file next to its own, so it stays outside the bundle.
+  const pool = "@unglish/word-generator/parallel";
+  const bundlers = {
+    esbuild: (entry, outdir) => esbuild({
+      entryPoints: [entry], outdir, bundle: true, minify: true, format: "esm", platform: "node", external: [pool],
+    }),
+    Vite: (entry, outDir) => vite({
+      root: consumer, configFile: false, logLevel: "error",
+      build: { outDir, emptyOutDir: false, lib: { entry: [entry], formats: ["es"] }, rollupOptions: { external: [/^node:/, pool] } },
+    }),
+  };
+  const helper = join(consumer, "helper.mjs");
+  writeFileSync(helper, "export { createSeededRng } from \"@unglish/word-generator\";\n");
+  for (const [name, bundle] of Object.entries(bundlers)) {
+    process.stdout.write(`running the consumer from a bundle made by ${name}…\n`);
+    const out = join(consumer, name);
+    await bundle(consumerScript, out);
+    await run(nodeBin, [join(out, "run.js")], { cwd: consumer });
+    await bundle(helper, out);
+    const { length } = readFileSync(join(out, "helper.js"));
+    if (length > 1000) throw new Error(`${name} makes ${length} bytes of createSeededRng alone. It should leave the engine out.`);
+  }
   process.stdout.write("package smoke OK\n");
 } catch (error) {
   if (!shutdown.signal.aborted || error !== shutdown.signal.reason) throw error;

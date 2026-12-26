@@ -76,6 +76,18 @@ describe("engine-owned configuration", () => {
     }
   });
 
+  it("makes the usual words when englishConfig is edited before generateWord loads", async () => {
+    vi.resetModules();
+    onTestFinished(() => { vi.resetModules(); });
+    const loaded = await import("../config/english.js");
+    wreck(loaded.englishConfig);
+    const { generateWord } = await import("../index.js");
+    const expected = createGenerator(englishConfig);
+    for (let seed = 0; seed < 300; seed++) {
+      expect(generateWord({ seed, trace: true }), `seed ${seed}`).toEqual(expected.generateWord({ seed, trace: true }));
+    }
+  });
+
   it.each([["American", englishConfig], ["British", britishEnglishConfig]])("uses the frozen %s tables without a copy", (_, config) => {
     const { root, spelling, phonology, morphology } = configSections(config);
     expect(root.model).toBe(config.fittedRoots);
