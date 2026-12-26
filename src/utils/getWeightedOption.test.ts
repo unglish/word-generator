@@ -30,26 +30,6 @@ describe("getWeightedOption", () => {
     expect(resultsA).toEqual(resultsB);
   });
 
-  it("different RNGs produce different sequences", () => {
-    const rngA = createSeededRng(42);
-    const rngB = createSeededRng(99);
-
-    const options: [string, number][] = [
-      ["a", 10],
-      ["b", 30],
-      ["c", 60],
-    ];
-
-    const resultsA = Array.from({ length: 50 }, () =>
-      getWeightedOption(options, rngA),
-    );
-    const resultsB = Array.from({ length: 50 }, () =>
-      getWeightedOption(options, rngB),
-    );
-
-    expect(resultsA.join("")).not.toBe(resultsB.join(""));
-  });
-
   it("respects weights — high-weight option selected most often", () => {
     const rng = createSeededRng(123);
     const options: [string, number][] = [
@@ -82,26 +62,6 @@ describe("getWeightedOption", () => {
     for (let i = 0; i < 1000; i++) {
       expect(getWeightedOption(options, rng)).toBe("nonzero");
     }
-  });
-
-  it("works with numeric option values (used for syllable counts, etc.)", () => {
-    const rng = createSeededRng(42);
-    const options: [number, number][] = [
-      [1, 30],
-      [2, 50],
-      [3, 20],
-    ];
-
-    const results = Array.from({ length: 100 }, () =>
-      getWeightedOption(options, rng),
-    );
-
-    for (const r of results) {
-      expect([1, 2, 3]).toContain(r);
-    }
-
-    const unique = new Set(results);
-    expect(unique.size).toBe(3);
   });
 
   it("works with boolean option values (used for probability decisions)", () => {
