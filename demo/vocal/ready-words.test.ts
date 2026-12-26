@@ -43,7 +43,7 @@ async function openPage({ readyWords = ready as object | null, affixes = true, v
   element("speak").disabled = true;
   element("morph").checked = affixes;
   let arrived = above;
-  vi.stubGlobal("document", { getElementById: (id: string) => element(id, arrived), addEventListener() {} });
+  vi.stubGlobal("document", { getElementById: (id: string) => element(id, arrived), addEventListener() {}, querySelector: () => null });
   vi.stubGlobal("window", { setTimeout: (run: () => void) => setTimeout(run) });
   vi.stubGlobal("requestAnimationFrame", () => {});
   vi.stubGlobal("fetch", async () => new Response());
@@ -116,9 +116,9 @@ describe("ready-made words", () => {
   });
 
   it("are put into the page by the build", () => {
-    const { scripts } = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { scripts: { build: string } };
+    const { scripts } = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { scripts: Record<string, string> };
     expect(scripts.build).toContain("vite build");
-    expect(scripts.build.split("vite build")[1]).toContain("node scripts/inject-ready-words.js");
+    expect(scripts.postbuild).toBe("node scripts/inject-ready-words.js"); // npm runs it after "build".
   });
 
   it("are there for the first paint", () => {
