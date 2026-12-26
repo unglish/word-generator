@@ -75,6 +75,7 @@ Operational guidance for human contributors and coding agents working in
 | Editing a config does not change a generator already built from it. | `src/core/config-sections.ts` copies every setting, except the dictionary tables of each English variety, which `englishVariety` freezes. `src/core/engine-config.test.ts` empties a config after building from it and compares the words. |
 | The English suffix rules write English words. | `src/core/morphology/suffix-words.test.ts` joins each root and suffix in its table with the generator's own code and compares the whole word. `src/config/british-english.test.ts` does the same for what only British English does. |
 | The English sound rules allow English roots and refuse impossible ones, and the generator obeys them. | `src/core/sound-sequences.test.ts` checks real and impossible words with the generator's own code, then checks 10,000 generated roots. |
+| The Stats tab shows ready-made counts only for the same build and the same settings, and a live run would give the same counts. | `npm run build` writes them with the page's own counting code. `src/tools/demo-stats-run.test.ts` checks which file the page accepts and compares the counts with one pass over the words. |
 | Dependencies and local task notes stay out of the Git index. | `npm run lint` checks the tracked paths, including symlinks. |
 
 ## Pull Request Checklist
