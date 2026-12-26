@@ -255,10 +255,7 @@ class MockElement implements MockNode {
   readonly children: MockNode[] = [];
   readonly dataset: Record<string, string> = {};
   readonly attributes = new Map<string, string>();
-  readonly style: Record<string, string> & {
-    setProperty(name: string, value: string): void;
-    removeProperty(name: string): void;
-  };
+  readonly style;
   readonly classList = new MockClassList();
   hidden = false;
   private ownText = "";
@@ -282,9 +279,6 @@ class MockElement implements MockNode {
       removeProperty(name: string) {
         cssProps.delete(name);
       },
-    } as Record<string, string> & {
-      setProperty(name: string, value: string): void;
-      removeProperty(name: string): void;
     };
   }
 
@@ -455,6 +449,23 @@ afterEach(() => {
 });
 
 describe("mountKaraokeStage", () => {
+  it("keeps refrain groups together in both lines without changing the source lyrics", () => {
+    const root = setupKaraokeDom();
+    const handle = mountKaraokeStage(root as unknown as HTMLElement);
+    const word = {
+      written: "Snel-grim",
+      ipa: "snɛl-gɹɪm",
+      syllables: [{ text: "Snel-", noteIndex: 3 }, { text: "grim", noteIndex: 4 }],
+    };
+    handle.setLines([SAMPLE_LINES[0], { ...SAMPLE_LINES[1], words: [word] }], SAMPLE_NOTES);
+    expect(root.querySelector(".karaoke-next")?.textContent).toBe("Snel\u2011grim");
+    handle.updateSinging(1.8);
+    expect(root.querySelector(".karaoke-words")?.textContent).toBe("Snel\u2011grim");
+    expect(word.written).toBe("Snel-grim");
+    expect(word.syllables[0].text).toBe("Snel-");
+    handle.dispose();
+  });
+
   it("never creates or populates .karaoke-ipa elements", () => {
     const root = setupKaraokeDom();
     const preExistingIpa = new MockElement("p");

@@ -108,36 +108,56 @@ for (const width of [320, 375]) {
   });
 }
 
-test("long spoken dedication scrolls independently of Skip and Play", async ({ page }) => {
-  await page.setViewportSize({ width: 640, height: 400 });
-  await page.goto(`/yule.html?to=${recipient}&from=${"W".repeat(32)}&year=hard&wish=together`);
-  await expect(page.locator("#status")).toContainText("Deck the Halls");
-  await page.evaluate(() => {
-    document.querySelector("#karaoke-root")!.setAttribute("data-mode", "prelude");
-    document.querySelector("#play-toggle")!.setAttribute("data-playing", "");
-    document.querySelector("#play-label")!.textContent = "Stop";
-    document.querySelector("#prelude-cue")!.append(document.querySelector("#play-disc")!);
-    for (const part of ["body", "sig"]) {
-      const preview = document.querySelector(`#dedication-preview-${part}`)!;
-      const target = document.querySelector(`.karaoke-dedication-${part}`)!;
-      target.replaceChildren(...Array.from(preview.childNodes, (node) => node.cloneNode(true)));
-      target.removeAttribute("hidden");
-    }
-    document.querySelector("#skip-prelude")!.removeAttribute("hidden");
+for (const [width, height] of [
+  [640, 400],
+  [320, 568],
+]) {
+  test(`long dedication scrolls independently of the controls at ${width}×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const sender = "W".repeat(32);
+    await page.goto(`/yule.html?to=${recipient}&from=${sender}&year=hard&wish=together`);
+    await expect(page.locator("#status")).toContainText("Deck the Halls");
+    await page.evaluate(() => {
+      document
+        .querySelector("#karaoke-root")!
+        .setAttribute("data-mode", "prelude");
+      document.querySelector("#play-toggle")!.setAttribute("data-playing", "");
+      document.querySelector("#play-label")!.textContent = "Stop";
+      document
+        .querySelector("#prelude-cue")!
+        .append(document.querySelector("#play-disc")!);
+      for (const part of ["body", "sig"]) {
+        const preview = document.querySelector(`#dedication-preview-${part}`)!;
+        const target = document.querySelector(`.karaoke-dedication-${part}`)!;
+        target.replaceChildren(
+          ...Array.from(preview.childNodes, (node) => node.cloneNode(true)),
+        );
+        target.removeAttribute("hidden");
+      }
+      document.querySelector("#skip-prelude")!.removeAttribute("hidden");
+    });
+    const body = page.locator(".karaoke-dedication-body");
+    await expect(body).toHaveCSS("font-family", /Loose End Text/);
+    await expect(body).toBeInViewport({ ratio: 1 });
+    const choir = await bounds(page, "#head");
+    expect(choir.height).toBeGreaterThan(0);
+    expect(choir.top + 0.75 * choir.height).toBeLessThan(
+      (await bounds(page, ".karaoke-dedication-body")).top,
+    );
+    const skip = await bounds(page, "#skip-prelude");
+    expect(
+      await body.evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+        return el.scrollTop;
+      }),
+    ).toBeGreaterThan(0);
+    expect((await bounds(page, "#skip-prelude")).top).toBe(skip.top);
+    await expect(page.locator("#skip-prelude")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#play-toggle")).toBeInViewport({ ratio: 1 });
   });
-  const body = page.locator(".karaoke-dedication-body");
-  await expect(body).toBeInViewport({ ratio: 1 });
-  const skip = await bounds(page, "#skip-prelude");
-  expect(
-    await body.evaluate((el) => {
-      el.scrollTop = el.scrollHeight;
-      return el.scrollTop;
-    }),
-  ).toBeGreaterThan(0);
-  expect((await bounds(page, "#skip-prelude")).top).toBe(skip.top);
-  await expect(page.locator("#skip-prelude")).toBeInViewport({ ratio: 1 });
-  await expect(page.locator("#play-toggle")).toBeInViewport({ ratio: 1 });
-});
+}
 
 test("desktop keeps the dedication and status on their own rows", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

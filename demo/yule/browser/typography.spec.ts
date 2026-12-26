@@ -1,0 +1,44 @@
+import { expect, test } from "@playwright/test";
+import { installPlaybackClock } from "./playbackClock.ts";
+
+test("the karaoke ball follows the active syllable when the lettering arrives late", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/loose-end-text.woff2*", async (route) => {
+    await pending;
+    await route.continue();
+  });
+  await page.goto("/yule.html?to=Morgan&carol=deck&seed=2512", {
+    waitUntil: "domcontentloaded",
+  });
+  await expect(page.locator("#status")).toContainText("Deck the Halls");
+  const clock = await installPlaybackClock(page);
+  await page.locator("#play-toggle").press("Enter");
+  await clock.scheduled();
+  await clock.seek(4.7);
+  const active = page.locator(".k-syl.active");
+  await expect(active).toHaveCount(1);
+  const center = (selector: string) =>
+    page.locator(selector).evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.left + rect.width / 2;
+    });
+  const before = await center(".k-syl.active");
+  release();
+  const loaded = await page.evaluate(async () => {
+    const faces = await document.fonts.load("23px \"Loose End Text\"");
+    await document.fonts.ready;
+    return faces.length;
+  });
+  expect(loaded).toBe(1);
+  await expect(active).toHaveCSS("font-family", /Loose End Text/);
+  const after = await center(".k-syl.active");
+  expect(Math.abs(after - before)).toBeGreaterThan(1);
+  await expect
+    .poll(async () => Math.abs((await center("#karaoke-ball")) - after))
+    .toBeLessThan(1);
+});

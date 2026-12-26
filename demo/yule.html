@@ -47,7 +47,16 @@
     name="twitter:image:alt"
     content="Three wireframe singers in a crown, a Santa hat and antlers beside the words “Yuletide carols, sung in Unglish”."
   />
+  <link rel="preload" href="./yule/loose-end-text.woff2" as="font" type="font/woff2" crossorigin />
   <style>
+    @font-face {
+      font-family: "Loose End Text";
+      src: url("./yule/loose-end-text.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       color-scheme: light dark;
       --paper: #e5e5e5;
@@ -82,6 +91,7 @@
       --yule-green: #1f5c3a;
       --yule-gold: #73530c;
       --font-serif: ui-serif, Georgia, "Times New Roman", serif;
+      --font-pen: "Loose End Text", var(--font-serif);
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --text-meta: 0.8125rem;
       --text-label: 0.9375rem;
@@ -90,9 +100,10 @@
       --text-lead: 1.0625rem;
       --text-verse: 1.1875rem;
       --text-banner: clamp(1rem, 2vw, 1.125rem);
-      --text-next: clamp(1rem, 2.3vw, 1.3125rem);
+      --text-dedication: clamp(1.0625rem, 1.6vw, 1.25rem);
+      --text-next: clamp(1.0625rem, 2.3vw, 1.375rem);
       --text-title: clamp(1.375rem, 3vw, 1.75rem);
-      --text-stage: clamp(1.3125rem, 3.2vw, 1.9375rem);
+      --text-stage: clamp(1.4375rem, 3.2vw, 2rem);
       --z-stage: 10;
       --z-snow: 20;
       --z-chrome: 30;
@@ -521,11 +532,20 @@
       display: none;
     }
 
+    .karaoke-words,
+    .karaoke-next,
+    .karaoke-dedication-body,
+    #dedication-preview-body,
+    .hymn-dedication {
+      font-family: var(--font-pen);
+    }
+
     .karaoke-dedication-body {
       margin: 0 auto;
-      max-width: 62ch;
-      font-size: var(--text-banner);
-      font-style: italic;
+      max-width: 60ch;
+      max-block-size: min(10lh, 32dvh);
+      overflow-y: auto;
+      font-size: var(--text-dedication);
       line-height: 1.5;
       color: var(--fg);
       text-wrap: pretty;
@@ -686,12 +706,11 @@
       font-size: var(--text-stage);
       font-weight: 400;
       line-height: 1.3;
-      letter-spacing: -0.015em;
       text-wrap: balance;
       overflow-wrap: break-word;
     }
-    .karaoke-stage-line.is-refrain .karaoke-words {
-      font-style: italic;
+    .karaoke-stage-line.is-refrain .k-syl.sung {
+      color: var(--refrain);
     }
     .k-word {
       display: inline;
@@ -711,9 +730,9 @@
     .k-syl.sung {
       color: var(--fg);
     }
+    /* Keep advances fixed as the highlighted syllable changes. */
     .k-syl.active {
-      color: var(--fg);
-      font-weight: 700;
+      color: var(--yule-red);
       border-block-end-color: var(--yule-red);
     }
 
@@ -1043,8 +1062,7 @@
       border-radius: 3px;
       background: var(--soft-fill);
       box-shadow: var(--surface-ring);
-      font-size: var(--text-body);
-      font-style: italic;
+      font-size: var(--text-dedication);
       line-height: 1.55;
       color: var(--fg);
       text-wrap: pretty;
@@ -1188,7 +1206,7 @@
     }
     .hymn-dedication {
       margin: 0;
-      font-style: italic;
+      font-size: var(--text-dedication);
       line-height: 1.45;
       color: var(--muted);
       max-width: 65ch;
@@ -1346,7 +1364,7 @@
       #play-toggle:not([data-playing]) { top: -4rem; }
     }
 
-    @media (orientation: landscape) and (max-height: 36rem), (min-aspect-ratio: 3/5) and (min-height: 28rem) {
+    @supports (grid-template-rows: subgrid) {
       /* Share the spacer between the two layers so wrapped text makes room
          for itself without cropping the snow or painting over the singers. */
       .hero-stage {
@@ -1367,6 +1385,21 @@
       }
       @media (orientation: portrait) and (min-width: 721px) {
         .head { height: 114%; }
+      }
+      /* On tall phones only the longer spoken message needs the extra room. */
+      @media (aspect-ratio < 3/5) {
+        .hero-stage:not(:has(.karaoke-root[data-mode="prelude"])) .head {
+          grid-row: 1 / -1;
+          height: 100%;
+        }
+      }
+    }
+
+    @media (orientation: portrait) and (max-height: 40rem) {
+      .karaoke-prelude { padding-inline: 0; }
+      .karaoke-dedication-body {
+        font-size: 1rem;
+        max-block-size: 6lh;
       }
     }
 

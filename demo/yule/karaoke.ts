@@ -1,5 +1,8 @@
 import { formatLineText, type CarolLine, type TimedCarolNote } from "./lyrics.ts";
 
+// Prefer a break between refrain groups. The stage can still wrap an oversized word.
+const stageText = (text: string): string => text.replaceAll("-", "\u2011");
+
 export interface SyllableBox {
   readonly noteIndex: number;
   readonly centerX: number;
@@ -341,7 +344,7 @@ export function mountKaraokeStage(root: HTMLElement): KaraokeHandle {
 
   const nextLinePreviewText = (lineIdx: number): string => {
     const nextLine = lines[lineIdx + 1];
-    return nextLine ? formatLineText(nextLine) : "";
+    return nextLine ? stageText(formatLineText(nextLine)) : "";
   };
 
   const clearSyllableStates = (): void => {
@@ -474,7 +477,7 @@ export function mountKaraokeStage(root: HTMLElement): KaraokeHandle {
         const sylSpan = document.createElement("span");
         sylSpan.className = "k-syl";
         sylSpan.dataset.noteIndex = String(syl.noteIndex);
-        sylSpan.textContent = syl.text;
+        sylSpan.textContent = stageText(syl.text);
         wordSpan.appendChild(sylSpan);
         lineSylEls.set(syl.noteIndex, sylSpan);
       }
@@ -485,17 +488,15 @@ export function mountKaraokeStage(root: HTMLElement): KaraokeHandle {
     measureBoxes();
   };
 
-  let ro: ResizeObserver | null = null;
-  if (typeof ResizeObserver !== "undefined") {
-    ro = new ResizeObserver(() => {
-      if (disposed || currentLineIndex < 0) return;
-      measureBoxes();
-      if (root.dataset.mode === "idle") {
-        placeBallAtRest();
-      }
-    });
-    ro.observe(stageLineEl);
-  }
+  // A late font swap can move syllables without resizing the stage line.
+  const refreshLayout = (): void => {
+    if (disposed || currentLineIndex < 0) return;
+    measureBoxes();
+    if (root.dataset.mode === "idle") placeBallAtRest();
+  };
+  document.fonts?.addEventListener("loadingdone", refreshLayout);
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(refreshLayout) : null;
+  ro?.observe(stageLineEl);
 
   return {
     setLines(nextLines: readonly CarolLine[], nextNotes: readonly TimedCarolNote[]) {
@@ -590,8 +591,8 @@ export function mountKaraokeStage(root: HTMLElement): KaraokeHandle {
 
     dispose() {
       disposed = true;
+      document.fonts?.removeEventListener("loadingdone", refreshLayout);
       ro?.disconnect();
-      ro = null;
       lineSylEls.clear();
       cachedBoxes = [];
       countInBeatEls = [];
