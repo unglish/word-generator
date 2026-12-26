@@ -22,7 +22,11 @@ interface WrittenRoot {
   readonly spelling: BaseSpelling;         // its surface equals written.clean
 }
 
-interface Writer { readonly id: string; write(input: WriterInput): WrittenRoot }
+interface Writer {
+  readonly id: string;
+  write(input: WriterInput): WrittenRoot;
+  couldWrite?(root: readonly Syllable[], words: readonly string[]): boolean;
+}
 
 interface WriterDefinition<Config> {
   readonly id: string;
@@ -58,7 +62,10 @@ the affix spellings and boundary transforms on the selected attempt.
 ## What a writer must supply
 
 A writer returns its letters and its `BaseSpelling` in one `WrittenRoot` and
-changes nothing it was handed. `written.hyphenated` joins the syllable parts
+changes nothing it was handed. It may also supply `couldWrite`: whether it could
+spell a root as one of a few words. A search for words asks this before it
+spells. Without it, searches are only slower. A wrong yes costs time, but a
+wrong no loses the word. `written.hyphenated` joins the syllable parts
 with `&shy;`. For an affixed word the pipeline overwrites `hyphenated` when it
 writes the morphology.
 

@@ -64,6 +64,7 @@ Operational guidance for human contributors and coding agents working in
 | A late review reply belongs to its original batch. | The request and receipt carry the batch identity. `npm run test:review:model`, `test:review:db`, and `test:review:smoke` check recovery. |
 | Nucleus replacement preserves root phonotactics after repairs. | One root rime policy covers both replacement paths. The public tests in `src/core/rime-compatibility.test.ts` replay a coda drop and a stressed nucleus repair. |
 | An early fallback still reports every executed retry. | One selection result drives the output and trace. `npm run test:root-attempts:model` checks the retry count and selected attempt. |
+| A search for a few words never misses one. | `src/core/word-search.test.ts` searches for each of 10,000 generated words on its own and must find it. It also checks the spelling of each word in the common words race. |
 | Root proposals use phonological weights. | The root length sampler unconditionally uses phoneme and syllable weights and cluster limits (the letter-length band was retired). |
 | Installing the package downloads only what it uses. | `npm run smoke:package-engines` compares the packages that files in `dist/` import with `dependencies` in `package.json`, both ways. A package that only the demo uses goes in `devDependencies`. |
 | A branch cannot serve as its own test witness. | ESLint rejects conditional boolean assertions whose branch already proves the result. `findExample` fails when a required witness is absent. |
