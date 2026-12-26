@@ -18,6 +18,37 @@ function audioContextCtor(): AudioContextCtor {
 
 type Listener = (t: TelemetryMessage) => void;
 
+/**
+ * A higher sample rate costs more and adds nothing one could hear, so the voice never runs above 48 kHz
+ * (the browser resamples for a faster sound device). A device that cannot keep up at 48 gets 36 kHz: a
+ * third less work and nearly the same sound. Below 35.5 kHz the child's voice can become unstable and roar.
+ */
+const FULL_RATE = 48000;
+const LIGHT_RATE = 36000;
+/** Seconds of sound that may go missing around a word before the voice changes to the light rate. */
+const MAX_LOST_S = 0.1;
+/**
+ * Share of the audio thread's time the voice takes at the full rate from which on the light one comes late
+ * too. Chromium drops what comes late, and then more of a word gets lost at the light rate than at the full one.
+ */
+const MAX_LOAD = 1.35;
+
+/** Open the sound at the full or the light rate. A browser that refuses it uses its own. */
+function openContext(light: boolean): AudioContext {
+  const open = (o?: AudioContextOptions) => new (audioContextCtor())({ latencyHint: "interactive", ...o });
+  try {
+    // Computing 50 ms ahead (Chromium does, others ignore it) keeps a short delay from being heard.
+    if (light) return open({ latencyHint: 0.05, sampleRate: LIGHT_RATE });
+    const ctx = open();
+    const sampleRate = Math.min(FULL_RATE, Math.max(LIGHT_RATE, ctx.sampleRate));
+    if (sampleRate === ctx.sampleRate) return ctx;
+    void ctx.close();
+    return open({ sampleRate });
+  } catch {
+    return open();
+  }
+}
+
 export class AudioEngine {
   ctx: AudioContext | null = null;
   private node: AudioWorkletNode | null = null;
@@ -31,6 +62,10 @@ export class AudioEngine {
   private speakId = 0;
   /** In-flight graph build so concurrent start() calls share one worklet load. */
   private startPromise: Promise<void> | null = null;
+  /** This output runs at the light rate. */
+  private light = false;
+  /** An output at the light rate, opened beside this one after a word broke up. */
+  private next: AudioEngine | null = null;
 
   get running(): boolean {
     return !!this.ctx && this.ctx.state === "running";
@@ -39,6 +74,30 @@ export class AudioEngine {
   /** True once the AudioWorklet graph is connected (prime alone is not enough). */
   get graphReady(): boolean {
     return !!this.node;
+  }
+
+  /** Seconds of sound that did not come in time so far. Only Chromium counts the blocks it left out. */
+  private lost(): number {
+    const { currentTime, playbackStats } = this.ctx as AudioContext & { playbackStats?: { underrunDuration: number } };
+    return performance.now() / 1000 - currentTime + (playbackStats?.underrunDuration ?? 0);
+  }
+
+  /**
+   * After a word that broke up at the full rate, open an output at the light rate. It may start late, or
+   * never (seen in WebKit on Linux), so this one speaks on until a word finds the other one running.
+   */
+  private checkWord(lostBefore: number, load: number): void {
+    if (this.light || this.next || this.lost() - lostBefore < MAX_LOST_S) return;
+    if (load > MAX_LOAD && /Chrome\//.test(navigator.userAgent)) return;
+    this.next = new AudioEngine();
+    this.next.light = true;
+    void this.next.start().catch(() => {});
+  }
+
+  private takeOver({ ctx, node, analyser, master, keepAlive, sampleRate, light }: AudioEngine): void {
+    node!.port.onmessage = this.node!.port.onmessage;
+    void this.ctx!.close();
+    Object.assign(this, { ctx, node, analyser, master, keepAlive, sampleRate, light, next: null });
   }
 
   /**
@@ -52,10 +111,10 @@ export class AudioEngine {
   prime(): void {
     // Must run inside the gesture turn, before any await.
     unlockIosPlaybackSession();
+    this.next?.prime(); // Safari may let it run only from the next tap on.
     if (!this.ctx) {
-      const ctx = new (audioContextCtor())({ latencyHint: "interactive" });
-      this.ctx = ctx;
-      this.sampleRate = ctx.sampleRate;
+      this.ctx = openContext(this.light);
+      this.sampleRate = this.ctx.sampleRate;
     }
     this.unlockOutput(this.ctx, this.master ?? this.ctx.destination);
     this.ensureKeepAlive(this.ctx);
@@ -76,7 +135,7 @@ export class AudioEngine {
     } catch {
       // unlock is best-effort; resume below still matters
     }
-    void ctx.resume();
+    ctx.resume().catch(() => {}); // Firefox rejects it if the output closes meanwhile
   }
 
   /** Keep a near-silent oscillator running so iOS does not tear down the media session. */
@@ -101,6 +160,8 @@ export class AudioEngine {
   async start(): Promise<void> {
     // Always prime first so a Speak click unlocks before any await yields the gesture.
     this.prime();
+    // It says "running" before its sound device is.
+    if (this.next?.running && this.next.graphReady && this.next.ctx!.currentTime > 0.1) this.takeOver(this.next);
     const ctx = this.ctx!;
     if (this.node) {
       this.unlockOutput(ctx, this.master ?? ctx.destination);
@@ -156,6 +217,26 @@ export class AudioEngine {
   /** Send a gestural plan (times relative to now). Returns the request id. */
   schedule(plan: { gestures: import("../wasm/types.ts").Gesture[]; segments: import("../wasm/types.ts").PlannedSegment[]; end: number }, replace = true): number {
     const id = ++this.speakId;
+    // Counted from 0.1 s into the word on: a sound device that is slow to start has not lost anything.
+    const from = this.ctx!.currentTime + 0.1;
+    let lost = Infinity;
+    let load = 0;
+    let reports = 0;
+    // A pause by the browser (a call, another app) says nothing about this device.
+    this.ctx!.onstatechange = () => { lost = Infinity; };
+    const off = this.onTelemetry((m) => {
+      if (this.ctx!.currentTime < from) return;
+      if (!reports++) lost = this.lost();
+      load += m.load;
+    });
+    const check = () => {
+      if (id === this.speakId) this.checkWord(lost, load / reports);
+    };
+    setTimeout(() => {
+      off();
+      check();
+    }, 1000 * (plan.end + 0.3));
+    setTimeout(check, 1000 * (plan.end + 1.3)); // Chromium renews its count once a second
     this.send({ type: "schedule", gestures: plan.gestures, segments: plan.segments, end: plan.end, id, replace });
     return id;
   }
