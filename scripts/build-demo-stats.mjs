@@ -15,6 +15,15 @@ function actAsWorker(folder, port) {
   port.on("message", data => globalThis.onmessage({ data }));
 }
 
+/** The build line in the home page's script. The page has the name of that script. */
+function readBuild(folder) {
+  const read = name => readFileSync(new URL(name, folder), "utf8");
+  const [, script] = /<script type="module"[^>]* src="([^"]+)"/.exec(read("index.html"));
+  const [build] = /build \S+ • [^'"`]+? UTC/.exec(read(script)) ?? [];
+  if (!build) throw new Error(`${script} has no build line. Run scripts/inject-build-info.js first.`);
+  return build;
+}
+
 /** Counts the words for `settings` with the worker files in `folder`, a file URL that ends in a slash. */
 export function countWords(folder, settings, threads) {
   globalThis.Worker = class {
@@ -44,8 +53,7 @@ if (workerData?.statsFolder) {
   actAsWorker(new URL(workerData.statsFolder), parentPort);
 } else if (process.argv[1] && import.meta.filename === process.argv[1]) {
   const folder = new URL("../dist-demo/", import.meta.url);
-  const [build] = /build \S+ • [^'"`]+? UTC/.exec(readFileSync(new URL("main.js", folder), "utf8")) ?? [];
-  if (!build) throw new Error("dist-demo/main.js has no build line. Run scripts/inject-build-info.js first.");
+  const build = readBuild(folder);
   const started = performance.now();
   const totals = await countWords(folder, defaultSettings, Number(process.argv[2] ?? 4));
   writeFileSync(new URL("statsReady.json", folder), JSON.stringify({ build, settings: defaultSettings, totals }));
