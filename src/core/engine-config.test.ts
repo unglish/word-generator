@@ -1,30 +1,20 @@
 /**
- * Engine-owned configuration: a generator has one config. Legality tables and
- * stress rules are built from it once and shared; the shipped root engine
+ * Engine-owned configuration: a generator has one config. Its engine and the
+ * rest of its pipeline read one set of legality tables and stress rules built
+ * from it, which generators with equal settings share. The shipped root engine
  * takes its other settings from its own config, translated once from that
  * language config.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createGenerator, englishConfig } from "../index.js";
 import { DEFAULT_ROOT_REPAIRS, type LanguageConfig } from "../config/language.js";
+import { britishEnglishConfig } from "../config/british-english.js";
 import { copySettings } from "../config/copy-settings.js";
 import type { Phoneme, Word } from "../types.js";
+import { configSections } from "./config-sections.js";
 import type { FittedWeightedOutcome } from "./engines/fitted-data.js";
 import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
 import { wreck } from "../test-support/wreck.js";
-
-const tableBuilds = vi.hoisted(() => ({ count: 0 }));
-
-vi.mock("./phonotactic-tables.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./phonotactic-tables.js")>();
-  return {
-    ...actual,
-    buildPhonotacticTables: (...args: Parameters<typeof actual.buildPhonotacticTables>) => {
-      tableBuilds.count++;
-      return actual.buildPhonotacticTables(...args);
-    },
-  };
-});
 
 function stageNames(word: Word): string[] {
   return (word.trace?.stages ?? []).map(stage => stage.name);
@@ -86,10 +76,47 @@ describe("engine-owned configuration", () => {
     }
   });
 
-  it("builds the legality tables once per generator", () => {
-    const before = tableBuilds.count;
-    createGenerator(englishConfig);
-    expect(tableBuilds.count - before).toBe(1);
+  it.each([["American", englishConfig], ["British", britishEnglishConfig]])("uses the frozen %s tables without a copy", (_, config) => {
+    const { root, spelling, phonology, morphology } = configSections(config);
+    expect(root.model).toBe(config.fittedRoots);
+    expect(spelling.tables).toBe(config.fittedSpellings);
+    expect(phonology.stress.fitted).toBe(config.pronunciation.stress.fitted);
+    expect(morphology!.fittedSuffixes).toBe(config.morphology!.fittedSuffixes);
+  });
+
+  it("ignores edits to a word after returning it", () => {
+    // A ban on a coda English never has: the same words from parts no other generator has used yet.
+    const generator = createGenerator({
+      ...englishConfig,
+      bannedWordFinalCodas: [...englishConfig.bannedWordFinalCodas!, ["h", "h"]],
+    });
+    const untouched = createGenerator(englishConfig);
+    for (let seed = 0; seed < 600; seed++) {
+      const word = generator.generateWord({ seed, trace: true });
+      expect(word, `seed ${seed}`).toEqual(untouched.generateWord({ seed, trace: true }));
+      wreck(word);
+    }
+  });
+
+  it("builds one set of legality tables for equal settings and another for changed ones", async () => {
+    vi.resetModules();
+    vi.doMock("./phonotactic-tables.js", async (importOriginal) => {
+      const actual = await importOriginal<typeof import("./phonotactic-tables.js")>();
+      return { ...actual, buildPhonotacticTables: vi.fn(actual.buildPhonotacticTables) };
+    });
+    onTestFinished(() => {
+      vi.doUnmock("./phonotactic-tables.js");
+      vi.resetModules();
+    });
+    const { createGenerator, englishConfig } = await import("../index.js");
+    const { buildPhonotacticTables } = await import("./phonotactic-tables.js");
+    const builds = (config: LanguageConfig) => {
+      vi.mocked(buildPhonotacticTables).mockClear();
+      createGenerator(config);
+      return vi.mocked(buildPhonotacticTables).mock.calls.length;
+    };
+    expect(builds(copySettings(englishConfig))).toBe(0);
+    expect(builds({ ...englishConfig, bannedWordFinalCodas: [["n", "s"]] })).toBe(1);
   });
 
   it("records the joint-rime-onset engine id in traces", () => {

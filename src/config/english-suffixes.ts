@@ -1,5 +1,6 @@
 /** The affixes varieties of English share, and the sound and spelling rules where one joins a root. */
 import { expandAffixes, type AffixFamily, type FamilyAffix, type FamilySpellingRule } from "./affix-families.js";
+import { freezeSettings } from "./copy-settings.js";
 import type { EnglishVariety } from "./english-variety.js";
 import {
   defaultFallbackBridgeOnsets,
@@ -358,8 +359,9 @@ export function englishMorphology(variety: EnglishVariety): MorphologyConfig {
     enabled: true,
     // Choose each suffix by the root's length and ending, from dictionary
     // counts (docs/fitted-suffixes.md). A lexicon's root lengths are solved
-    // with this choice on, so solve them again when it changes.
-    fittedSuffixes: { ...variety.fittedSuffixes, ...(variety.stackedSuffixes && { balance: variety.stackedSuffixes.balance }) },
+    // with this choice on, so solve them again when it changes. Frozen, because
+    // the table is too large to copy for every config and generator.
+    fittedSuffixes: freezeSettings({ ...variety.fittedSuffixes, ...(variety.stackedSuffixes && { balance: variety.stackedSuffixes.balance }) }),
     ...(variety.stackedSuffixes && { secondSuffixes }),
     boundaryPolicy: {
       enablePrefixRootFallback: false,

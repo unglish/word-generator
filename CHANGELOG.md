@@ -157,6 +157,13 @@
   onsets usable, where it falls back to an onset outside the bundled list.
   Adding a sound to the English inventory gives the same words as it did
   before this change.
+- A new generator uses the tables of a generator still in use when the settings
+  behind them are equal. Making several that differ only in `morphology` takes
+  far less time and memory. At most four different sets of settings are shared
+  at a time. English output is unchanged.
+- The dictionary tables in `englishConfig` and `britishEnglishConfig` are
+  frozen, so generators no longer copy them. To change a table, spread it into
+  a new object.
 
 ### Removed
 
@@ -339,6 +346,10 @@
 - English words no longer open with /ʊ/ (*oomercited* /ˈʊ.mɚˌsɪ.tʰəd/) or put
   /ʊ/ before a coda /n/ or /m/ (*mooncets* /ˈmʊn.səts/), which English almost
   never does (#500). This changes about 0.8% of seeded words.
+- Editing a word that the generator returned no longer changes later words.
+  Returned sounds shared their `nucleusWordPosition` weights with the
+  generator, so a caller who changed those weights changed which vowels later
+  words drew. No seeded output changes.
 
 ### Breaking Changes
 

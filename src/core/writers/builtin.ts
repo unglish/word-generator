@@ -6,6 +6,7 @@ import { fittedPairTrigramConfig } from "./spelling-adapter.js";
 
 registerWriter({
   id: FITTED_PAIR_TRIGRAM_WRITER_ID,
+  shared: true,
   configFromSpelling: fittedPairTrigramConfig,
   create: createFittedPairTrigramWriter,
 });
