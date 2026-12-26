@@ -14,7 +14,15 @@ export type {
   MorphologyWrittenPart,
   ResolvedAffix,
 } from "./core/morphology/realization.js";
-export type { LexicalForm, NucleusWordPositionWeights } from "./types.js";
+export type {
+  LexicalForm,
+  NucleusWordPositionWeights,
+  Phoneme,
+  Syllable,
+  Word,
+  WordGenerationOptions,
+  WrittenForm,
+} from "./types.js";
 export {
   DEFAULT_ROOT_REPAIRS,
   resolveAspirationRules,
