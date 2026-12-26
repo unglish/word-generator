@@ -1,9 +1,10 @@
 name: Review E2E
 
-# Browser, database, and smoke checks for the human-review app. These need
-# Playwright and a local Supabase stack. They run after merge, as part of the
-# Main workflow, and gate the Pages deploy there. Dispatch this workflow
-# manually to run them on a branch before merging.
+# Browser, database, and smoke checks for the human-review app, and a browser
+# check of the demo page's tabs. They need Playwright, and the review checks
+# also need a local Supabase stack. They run after merge, as part of the Main
+# workflow, and gate the Pages deploy there. Dispatch this workflow manually to
+# run them on a branch before merging.
 
 on:
   workflow_call:
@@ -34,3 +35,11 @@ jobs:
       - run: npm run test:review:smoke
       - if: always()
         run: npx supabase stop
+
+  demo-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-deps
+      - run: npx playwright install chromium
+      - run: npm run test:demo:e2e

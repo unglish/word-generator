@@ -20,7 +20,9 @@
   "include": [
     "evaluation/review/**/*.ts",
     "demo/review/**/*.ts",
+    "demo/browser/**/*.ts",
     "playwright.review.config.ts",
+    "playwright.demo.config.ts",
     "vitest.review*.config.ts"
   ]
 }
