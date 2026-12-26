@@ -96,7 +96,9 @@ a slower structured clone, so keep large traced corpora worker-side.
 
 The first batch of 500 words or more starts the workers. Smaller batches use
 workers that already run. Otherwise the calling thread makes them a few
-milliseconds at a time, so your program can do other work in between.
+milliseconds at a time, so your program can do other work in between. When the
+shared pool has closed, its workers are gone too. A program that needs them
+after quiet minutes should keep its own pool.
 
 English uses `joint-rime-onset` to draw root sounds. It uses dictionary
 pronunciations to choose vowels in the context of the preceding consonant

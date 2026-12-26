@@ -401,7 +401,7 @@ const CLOSE_SHARED_POOL_AFTER_MS = 60_000;
 
 let sharedPool: WordPool | undefined;
 let sharedBatches = 0;
-let idleTimer: NodeJS.Timeout | undefined;
+let idleTimer: ReturnType<typeof setTimeout> | undefined;
 
 async function useSharedPool<T>(run: (pool: WordPool) => Promise<T>): Promise<T> {
   clearTimeout(idleTimer);
@@ -410,7 +410,10 @@ async function useSharedPool<T>(run: (pool: WordPool) => Promise<T>): Promise<T>
     return await run(sharedPool ??= createWordPool({ unref: true }));
   } finally {
     sharedBatches--;
-    if (sharedBatches === 0) idleTimer = setTimeout(() => void closeWordPool(), CLOSE_SHARED_POOL_AFTER_MS).unref();
+    if (sharedBatches === 0) {
+      idleTimer = setTimeout(() => void closeWordPool(), CLOSE_SHARED_POOL_AFTER_MS);
+      idleTimer.unref?.(); // a browser-like host gives a plain number
+    }
   }
 }
 

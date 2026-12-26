@@ -232,6 +232,17 @@ describe("small batches", () => {
 });
 
 describe("the shared pool", () => {
+  it("works where timers are plain numbers", async () => {
+    const setTimer = vi.spyOn(globalThis, "setTimeout").mockReturnValue(1 as never);
+    try {
+      expect(await generateWordStringsParallel(20, { seed: 74 })).toEqual(spellings(20, 74));
+      expect(setTimer).toHaveBeenCalledOnce();
+    } finally {
+      setTimer.mockRestore();
+      await closeWordPool();
+    }
+  });
+
   it("lets go of its workers after a minute without use", { timeout: 30_000 }, async () => {
     let started = 0;
     let stopped = 0;
