@@ -471,30 +471,19 @@
       gap: 0.55rem;
     }
     @starting-style {
-      .karaoke-root[data-mode="countin"] .karaoke-countin {
+      .karaoke-root[data-mode="countin"] .karaoke-countin,
+      .karaoke-root[data-mode="countin"] .karaoke-stage-line,
+      .karaoke-root[data-mode="countin"] .karaoke-next,
+      .karaoke-root[data-mode="singing"] .karaoke-stage-line,
+      .karaoke-root[data-mode="singing"] .karaoke-next {
         opacity: 0;
-      }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .karaoke-prelude,
-      .karaoke-countin {
-        transition-property: opacity, translate;
-        transition-duration: 150ms;
-        transition-timing-function: ease-out;
-      }
-      @starting-style {
-        .karaoke-root[data-mode="prelude"] .karaoke-prelude,
-        .karaoke-root[data-mode="countin"] .karaoke-countin {
-          opacity: 0;
-          translate: 0 4px;
-        }
       }
     }
     .k-beat {
       display: inline-block;
       min-width: 1.25em;
       color: var(--muted);
-      transition-property: transform, color;
+      transition-property: color;
       transition-duration: 150ms;
       transition-timing-function: ease-out;
     }
@@ -504,7 +493,6 @@
     .k-beat.active {
       color: var(--yule-red);
       font-weight: 700;
-      transform: scale(1.28);
     }
 
     .karaoke-stage-line {
@@ -512,6 +500,9 @@
       padding-block-start: 2.2rem;
       padding-inline: 0.5rem;
       min-height: 4.35rem;
+      transition-property: opacity;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
     }
 
     .karaoke-ball {
@@ -583,6 +574,36 @@
       min-height: 1.35em;
       text-wrap: balance;
       overflow-wrap: break-word;
+      transition-property: opacity;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .karaoke-prelude,
+      .karaoke-countin,
+      .karaoke-stage-line,
+      .karaoke-next {
+        transition-property: opacity, translate;
+        transition-duration: 150ms;
+        transition-timing-function: ease-out;
+      }
+      @starting-style {
+        .karaoke-root[data-mode="prelude"] .karaoke-prelude,
+        .karaoke-root[data-mode="countin"] .karaoke-countin,
+        .karaoke-root[data-mode="countin"] .karaoke-stage-line,
+        .karaoke-root[data-mode="countin"] .karaoke-next,
+        .karaoke-root[data-mode="singing"] .karaoke-stage-line,
+        .karaoke-root[data-mode="singing"] .karaoke-next {
+          opacity: 0;
+          translate: 0 4px;
+        }
+      }
+      .k-beat {
+        transition-property: transform, color;
+      }
+      .k-beat.active {
+        transform: scale(1.28);
+      }
     }
 
     /* Hairline progress / audio level meter (invisible when idle) */
@@ -728,7 +749,7 @@
       line-height: 1.35;
       color: var(--fg);
       -webkit-tap-highlight-color: transparent;
-      transition-property: color, opacity;
+      transition-property: color;
       transition-duration: 150ms;
       transition-timing-function: ease-out;
     }
@@ -1151,12 +1172,6 @@
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-      }
-      button:not(:disabled):active {
-        scale: none;
-      }
-      .k-beat.active {
-        transform: none;
       }
       .meter > i {
         transition: none;
