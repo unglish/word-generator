@@ -4,32 +4,19 @@ import { describe, expect, it, vi } from "vitest";
 
 import { repairAfterRelease } from "../../demo/repairAfterRelease.js";
 
-const OLD = "import './assets/engine-old.js'";
-const NEW = "import './assets/engine-new.js'";
-const response = (text: string, status = 200) => ({ ok: status === 200, status, text: async () => text });
-type Server = () => Promise<ReturnType<typeof response>>;
+type Server = () => Promise<{ ok: boolean; text: () => Promise<string> }>;
+const page = (release: string) => `<html><script>("${release}")</script>`;
+const sends = (text: string, ok = true): Server => async () => ({ ok, text: async () => text });
 
 type Failure = [event: string, element?: object];
-const ENTRY_FAILED: Failure = ["error", { type: "module" }];
+const SCRIPT_FAILED: Failure = ["error", { type: "module" }];
 const LATE_FILE_FAILED: Failure = ["vite:preloadError"];
-const window = {};
-const SCRIPT_THREW: Failure = ["error", window];
 
-/** Runs the script in a page whose browser holds the OLD entry script. `released` is the page the server has. */
-function openPage(server: Server, { release = "release 1", released = "release 1", state = null as unknown } = {}) {
-  const page = { held: OLD, requests: [] as string[], reloadedWith: [] as string[], fire };
+/** Runs the script in a page of "release 1". The server answers a request for the page. */
+function openPage(server: Server, { state = null as unknown } = {}) {
+  const opened = { requests: [] as string[], reloads: 0, fire };
   const bubbling = new EventTarget();
   const capturing = new EventTarget();
-
-  async function fetch(url: string, { cache }: { cache: string }) {
-    page.requests.push(`${cache} ${url}`);
-    if (url === "/index.html") return response(`<html><script>("${released}")</script>`);
-    if (cache === "force-cache") return response(page.held);
-    if (cache === "reload") page.held = ""; // Chromium drops its copy before it asks the server.
-    const answer = await server();
-    if (cache === "reload") page.held = await answer.text();
-    return answer;
-  }
 
   /** An element's error reaches only listeners that capture. Resolves when the script has nothing left to do. */
   function fire(type: string, element?: object) {
@@ -40,102 +27,97 @@ function openPage(server: Server, { release = "release 1", released = "release 1
   }
 
   const history = { state, replaceState: (state: unknown) => { history.state = state; } };
-  runInNewContext(`(${repairAfterRelease})("${release}")`, {
-    window,
+  runInNewContext(`(${repairAfterRelease})("release 1")`, {
     addEventListener: (type: string, listener: () => void, options?: boolean | object) =>
       (options === true ? capturing : bubbling).addEventListener(type, listener, options),
-    document: { querySelector: (selector: string) => selector === "script[type=module]" && { src: "main.js" } },
-    fetch,
+    fetch: (url: string, { cache }: { cache: string }) => {
+      opened.requests.push(`${cache} ${url}`);
+      return server();
+    },
     history,
-    location: { pathname: "/index.html", reload: () => page.reloadedWith.push(page.held) },
+    location: { pathname: "/index.html", reload: () => { opened.reloads++; } },
   });
-  return page;
+  return opened;
 }
 
 describe("a page with a script that did not load", () => {
   it.each([
-    ["a file the entry script needs", ENTRY_FAILED],
+    ["a script of the page", SCRIPT_FAILED],
     ["a file it imports later", LATE_FILE_FAILED],
-    ["something that an old script uses", SCRIPT_THREW],
   ])("loads the new version when a release deleted %s", async (_, failure) => {
-    const page = openPage(async () => response(NEW));
-    await page.fire(...failure);
-    expect(page.reloadedWith).toEqual([NEW]);
-  });
-
-  it("loads the new version when an old page meets a new script", async () => {
-    const page = openPage(async () => response(OLD), { released: "release 2" });
-    await page.fire(...SCRIPT_THREW);
-    expect(page.reloadedWith).toEqual([OLD]);
+    const opened = openPage(sends(page("release 2")));
+    await opened.fire(...failure);
+    expect(opened).toMatchObject({ requests: ["no-store /index.html"], reloads: 1 });
   });
 
   it("can do so again after the next release", async () => {
-    const old = { release: "release 2", released: "release 3" };
-    for (const [state, reloads] of [["release 1", 1], ["release 2", 0]] as const) {
-      const page = openPage(async () => response(NEW), { ...old, state });
-      await page.fire(...ENTRY_FAILED);
-      expect(page.reloadedWith).toHaveLength(reloads);
+    for (const [state, reloads] of [["release 0", 1], ["release 1", 0]] as const) {
+      const opened = openPage(sends(page("release 2")), { state });
+      await opened.fire(...SCRIPT_FAILED);
+      expect(opened.reloads).toBe(reloads);
     }
   });
 
   it.each<[string, Server]>([
-    ["nothing was released", async () => response(OLD)],
+    ["nothing was released", sends(page("release 1"))],
     ["the server cannot be reached", () => Promise.reject(new TypeError("Failed to fetch"))],
-    ["the server has a fault", async () => response("Not found", 404)],
-  ])("stays as it is, with the browser's copy intact, when %s", async (_, server) => {
+    ["the server has a fault", sends("Not found", false)],
+  ])("stays as it is when %s", async (_, server) => {
     const unhandled = vi.fn();
     process.on("unhandledRejection", unhandled);
-    for (const failure of [ENTRY_FAILED, LATE_FILE_FAILED, SCRIPT_THREW]) {
-      const page = openPage(server);
-      await page.fire(...failure);
-      expect(page).toMatchObject({ held: OLD, reloadedWith: [] });
-      expect(page.requests.slice(0, 2)).toEqual(["force-cache main.js", "no-store main.js"]);
-      expect(page.requests.slice(2).join()).toMatch(/^(no-store \/index\.html)?$/);
+    for (const failure of [SCRIPT_FAILED, LATE_FILE_FAILED]) {
+      const opened = openPage(server);
+      await opened.fire(...failure);
+      expect(opened).toMatchObject({ requests: ["no-store /index.html"], reloads: 0 });
     }
     process.off("unhandledRejection", unhandled);
     expect(unhandled).not.toHaveBeenCalled();
   });
 
-  it("reloads once per visit, even if the server sends a different copy every time", async () => {
-    let copies = 0;
-    const page = openPage(async () => response(`copy ${copies++}`));
-    await page.fire(...ENTRY_FAILED);
-    await page.fire(...ENTRY_FAILED);
-    expect(page.reloadedWith).toHaveLength(1);
+  it("reloads once per visit", async () => {
+    const opened = openPage(sends(page("release 2")));
+    await opened.fire(...SCRIPT_FAILED);
+    await opened.fire(...SCRIPT_FAILED);
+    expect(opened.reloads).toBe(1);
   });
 
-  it.each([["late files fail together", LATE_FILE_FAILED], ["scripts throw", SCRIPT_THREW]])("checks once when several %s", async (_, failure) => {
-    const page = openPage(async () => response(OLD));
-    await Promise.all([page.fire(...failure), page.fire(...failure)]);
-    await page.fire(...failure);
-    expect(page.requests).toHaveLength(3);
+  it("asks once when several late files fail together", async () => {
+    const opened = openPage(sends(page("release 1")));
+    await Promise.all([opened.fire(...LATE_FILE_FAILED), opened.fire(...LATE_FILE_FAILED)]);
+    expect(opened.requests).toHaveLength(1);
   });
 
   // While the next page is on its way, some browsers have not sent beforeunload yet.
   it.each<[string, Failure]>([["is leaving", ["beforeunload"]], ["has just pressed a link", ["click", { closest: () => ({}) }]]])(
-    "lets a visitor go who %s, with the new version ready for the next visit", async (_, leave) => {
-      const page = openPage(async () => response(NEW));
-      await page.fire(...leave);
-      await page.fire(...ENTRY_FAILED);
-      expect(page).toMatchObject({ held: NEW, reloadedWith: [] });
+    "lets a visitor go who %s", async (_, leave) => {
+      const opened = openPage(sends(page("release 2")));
+      await opened.fire(...leave);
+      await opened.fire(...SCRIPT_FAILED);
+      expect(opened.reloads).toBe(0);
     });
 
   it("repairs itself after a press on something that is not a link", async () => {
-    const page = openPage(async () => response(NEW));
-    await page.fire("click", { closest: () => null });
-    await page.fire(...ENTRY_FAILED);
-    expect(page.reloadedWith).toHaveLength(1);
+    const opened = openPage(sends(page("release 2")));
+    await opened.fire("click", { closest: () => null });
+    await opened.fire(...SCRIPT_FAILED);
+    expect(opened.reloads).toBe(1);
   });
 });
 
-it("ignores an image or an ordinary script that did not load", async () => {
-  const page = openPage(async () => response(NEW));
-  await page.fire("error", { tagName: "IMG" });
-  await page.fire("error", { tagName: "SCRIPT", type: "" });
-  expect(page.requests).toEqual([]);
+it("keeps what the visitor has typed when a script throws", async () => {
+  const opened = openPage(sends(page("release 2")));
+  await opened.fire("error", {});
+  expect(opened.requests).toEqual([]);
 });
 
-it("is in every built page, ahead of the page's own scripts", async () => {
+it("ignores an image or an ordinary script that did not load", async () => {
+  const opened = openPage(sends(page("release 2")));
+  await opened.fire("error", { tagName: "IMG" });
+  await opened.fire("error", { tagName: "SCRIPT", type: "" });
+  expect(opened.requests).toEqual([]);
+});
+
+it("is in every built page, ahead of the scripts that the page names by their content", async () => {
   const { output } = await build({
     configFile: "vite.config.js",
     logLevel: "error",
@@ -144,11 +126,16 @@ it("is in every built page, ahead of the page's own scripts", async () => {
     plugins: [{ name: "empty-scripts", enforce: "pre", load: id => /\.[jt]s\b/.test(id) ? "console.log()" : null }],
   }) as Rollup.RollupOutput;
   const pages = output.flatMap(file => file.type === "asset" && file.fileName.endsWith(".html") ? [file] : []);
+  const scripts = output.flatMap(file => file.type === "chunk" && file.isEntry && file.name !== "worker" ? [file.fileName] : []);
   expect(pages.map(page => page.fileName).sort()).toEqual(["index.html", "review.html", "vocal.html"]);
   for (const { fileName, source } of pages) {
     const [first, ...others] = String(source).match(/<script.*/g) ?? [];
     expect(first, fileName).toBe("<script>(function repairAfterRelease(release) {");
+    const script = scripts.find(name => String(source).includes(`src="./${name}"`));
+    expect(script, fileName).toMatch(/^assets\/\w+-[\w-]{8}\.js$/);
     expect(others.join(), fileName).toContain("type=\"module\"");
+    const oldName = fileName === "index.html" ? "main.js" : fileName.replace("html", "js");
+    expect(output.find(file => file.fileName === oldName), oldName).toMatchObject({ source: `import './${script}';` });
     expect(source, fileName).toMatch(/\}\)\('release 20\d\d-[\d-]+T[\d:.]+Z'\)<\/script>/);
   }
 });

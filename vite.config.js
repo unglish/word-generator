@@ -24,6 +24,12 @@ export default defineConfig(({ mode }) => {
   plugins: [{
     name: 'repair-after-release',
     apply: 'build',
+    // For a page from before the scripts' names had a hash. Not needed ten minutes after their first release.
+    generateBundle(_, bundle) {
+      for (const { isEntry, name, fileName } of Object.values(bundle)) {
+        if (isEntry && name !== 'worker') this.emitFile({ type: 'asset', fileName: `${name}.js`, source: `import './${fileName}';` });
+      }
+    },
     transformIndexHtml: html => html.replace('<script', first => `<script>(${repairAfterRelease})('${release}')</script>\n${first}`),
   }],
   server: {
@@ -43,7 +49,7 @@ export default defineConfig(({ mode }) => {
           if (chunkInfo.name === 'worker') {
             return 'unglish-worker.js';
           }
-          return '[name].js';
+          return 'assets/[name]-[hash].js';
         }
       }
     }
