@@ -75,7 +75,7 @@ try {
   await pool.close();
 }
 
-// Or use the shared lazy pool (workers are unref'd when idle):
+// Or use the shared lazy pool. It never keeps your program alive, and it closes after a minute without use:
 const more = await generateWordStringsParallel(100_000, { seed: 42 });
 await generateCompactWordsParallel(10_000, { seed: 42 });
 await generateWordsParallel(10_000, { seed: 42 });
@@ -96,7 +96,9 @@ a slower structured clone, so keep large traced corpora worker-side.
 
 The first batch of 500 words or more starts the workers. Smaller batches use
 workers that already run. Otherwise the calling thread makes them a few
-milliseconds at a time, so your program can do other work in between.
+milliseconds at a time, so your program can do other work in between. When the
+shared pool has closed, its workers are gone too. A program that needs them
+after quiet minutes should keep its own pool.
 
 English uses `joint-rime-onset` to draw root sounds. It uses dictionary
 pronunciations to choose vowels in the context of the preceding consonant
