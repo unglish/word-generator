@@ -89,9 +89,24 @@ export class AudioEngine {
   private checkWord(lostBefore: number, load: number): void {
     if (this.light || this.next || this.lost() - lostBefore < MAX_LOST_S) return;
     if (load > MAX_LOAD && /Chrome\//.test(navigator.userAgent)) return;
-    this.next = new AudioEngine();
-    this.next.light = true;
-    void this.next.start().catch(() => {});
+    const next = new AudioEngine();
+    next.light = true;
+    this.next = next;
+    void next.start().catch(() => {
+      if (this.next === next) this.next = null;
+      next.close();
+    });
+  }
+
+  private close(): void {
+    try {
+      this.keepAlive?.stop();
+    } catch {
+      // already stopped or never started
+    }
+    this.keepAlive = null;
+    void this.ctx?.close();
+    this.ctx = null;
   }
 
   private takeOver({ ctx, node, analyser, master, keepAlive, sampleRate, light }: AudioEngine): void {

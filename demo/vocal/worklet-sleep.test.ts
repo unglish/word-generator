@@ -26,7 +26,10 @@ class FakeEngine {
     engine_set_body: () => (this.clock = 0),
     engine_set_source: () => 0,
     engine_set_gate: () => 0,
-    engine_stop_speech: () => 0,
+    engine_stop_speech: () => {
+      this.soundUntil = this.clock;
+      return 0;
+    },
     engine_schedule: (_h: number, _n: number, lead: number) => this.clock + lead,
     engine_telemetry: () => {
       const header = new Float64Array(this.memory.buffer, TELEMETRY, 16).fill(0);
@@ -127,6 +130,25 @@ describe("the voice engine sleeps between words", () => {
     play(0.5);
     send({ type: "body", body: { female: 0, child: 1 } });
     play(1.2);
+    expect(play(1)).toBe(0);
+  });
+
+  it("sleeps after stopSpeech cancels a long planned utterance", () => {
+    fake.soundUntil = 5;
+    send(word(5));
+    play(0.2);
+    send({ type: "stopSpeech" });
+    play(1.2);
+    expect(play(1)).toBe(0);
+  });
+
+  it("sleeps after a shorter replacement utterance supersedes a long one", () => {
+    fake.soundUntil = 5;
+    send(word(5));
+    play(0.1);
+    fake.soundUntil = 0.4;
+    send(word(0.3));
+    play(1.5);
     expect(play(1)).toBe(0);
   });
 

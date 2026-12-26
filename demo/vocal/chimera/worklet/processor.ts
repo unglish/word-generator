@@ -155,12 +155,13 @@ class ChimeraProcessor extends AudioWorkletProcessor {
         // planning happened on the main thread; the engine shifts the gestures onto its clock
         const n = writeGestures(this.mem, x.engine_records(h), m.gestures, MAX_GESTURES);
         const off = x.engine_schedule(h, n, m.lead ?? 0.03, m.replace ? 1 : 0);
-        this.planEnd = Math.max(this.planEnd, off + m.end);
+        this.planEnd = m.replace ? off + m.end : Math.max(this.planEnd, off + m.end);
         if (m.segments.length) this.post({ type: "planned", id: m.id, t0: off, end: m.end + off, segments: m.segments.map((s) => ({ ...s, t0: s.t0 + off, t1: s.t1 + off })) });
         break;
       }
       case "stopSpeech":
         x.engine_stop_speech(h);
+        this.planEnd = 0;
         break;
       case "release":
         x.engine_release(h, m.tag);

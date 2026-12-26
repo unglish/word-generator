@@ -22,7 +22,7 @@ afterEach(() => { vi.useRealTimers(); });
 const SCRIPT = `(${repairPage})(${untilConnected}, "release 1")`;
 
 /** Runs the script in a page of "release 1". `released` is the release of the page on the server. */
-function openPage(server: Server, { tab = { name: "" }, script = SCRIPT, released = "release 1", state = null as unknown } = {}) {
+function openPage(server: Server, { tab = { name: "" }, script = SCRIPT, released = "release 1", state = null as unknown, pathname = "/index.html", search = "?from=mail" } = {}) {
   vi.useFakeTimers({ toFake: ["setTimeout", "Date"] });
   const page = { requests: [] as string[], reloads: 0, openedAgain: [] as string[], fire };
   const bubbling = new EventTarget();
@@ -31,7 +31,7 @@ function openPage(server: Server, { tab = { name: "" }, script = SCRIPT, release
   async function fetch(url: string, { cache = "default" }) {
     page.requests.push(`${cache} ${url}`);
     const answer = await server(url);
-    return answer.ok && url === "/index.html" ? response(`<html><script>("${released}")</script>`) : answer;
+    return answer.ok && url === pathname ? response(`<html><script>("${released}")</script>`) : answer;
   }
 
   /** An element's error reaches only listeners that capture. Resolves when the script has nothing left to do. */
@@ -53,7 +53,7 @@ function openPage(server: Server, { tab = { name: "" }, script = SCRIPT, release
     fetch,
     history,
     location: {
-      pathname: "/index.html", search: "?from=mail",
+      pathname, search,
       reload: () => { page.reloads++; },
       replace: (address: string) => page.openedAgain.push(address),
     },
@@ -176,6 +176,38 @@ describe("a page that lost the connection while it was loading", () => {
       expect(page.openedAgain).toHaveLength(times);
     }
     expect((await openAndLoseConnection(works, { tab })).openedAgain).toHaveLength(1);
+  });
+
+  it("can repair a later visit in the same tab after a clean load, without looping on a post-load fault", async () => {
+    const tab = { name: "" };
+    const first = openPage(works, { tab });
+    await first.fire(...SCRIPT_FAILED);
+    expect(first.openedAgain).toEqual([ADDRESS]);
+
+    // A post-load fault on the reopened page must not loop.
+    const postLoadFault = openPage(works, { tab });
+    await postLoadFault.fire("load");
+    await postLoadFault.fire(...SCRIPT_FAILED);
+    await postLoadFault.fire("pagehide");
+    expect(postLoadFault.openedAgain).toEqual([]);
+
+    // Once the page finishes loading cleanly and the visitor moves on or reloads, the guard clears.
+    const healthy = openPage(works, { tab });
+    await healthy.fire("load");
+    await healthy.fire("pagehide");
+    expect(tab.name).toBe("");
+
+    const later = openPage(works, { tab });
+    await later.fire(...SCRIPT_FAILED);
+    expect(later.openedAgain).toEqual([ADDRESS]);
+
+    // Visiting another page also clears an older repair mark without touching unrelated window names.
+    const other = openPage(works, { tab, pathname: "/vocal.html", search: "" });
+    await other.fire("load");
+    expect(tab.name).toBe("");
+    tab.name = "custom-tab";
+    await other.fire("load");
+    expect(tab.name).toBe("custom-tab");
   });
 
   it("lets a visitor leave who has followed a link", async () => {

@@ -257,11 +257,19 @@ describe("a failed download", () => {
     for (const name of NAMES) expect(page.text(TEXTS[name])).toMatch(NOT_LOADED);
   });
 
-  it("of the code for the sentences is reported by the next press only", async () => {
+  it("of the code for the sentences keeps serving ready-made cards and reports the error once none apply", async () => {
     const page = openPage({ readyCards: ready, loadSentences: () => Promise.reject(new Error("offline")) });
-    page.press("sentence");
     const before = page.texts();
     run(page);
+    await vi.waitFor(() => {
+      page.press("sentence");
+      expect(page.text("sentence-text")).not.toBe(before["sentence-text"]);
+    });
+    expect(page.text("sentence-text")).not.toMatch(NOT_LOADED);
+    expect(page.text("build-info")).not.toMatch(NOT_LOADED);
+
+    // Without affixes the ready-made deck does not apply, so the next press reports the failed download.
+    page.switchAffixes(false);
     await vi.waitFor(() => {
       page.press("sentence");
       expect(page.text("sentence-text")).toMatch(NOT_LOADED);

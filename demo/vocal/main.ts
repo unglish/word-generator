@@ -147,10 +147,12 @@ async function speak(): Promise<void> {
       }
     }, Math.max(400, endSec * 1000 + 150));
   } catch (err) {
-    setStatus(err instanceof Error ? err.message : String(err), true);
+    if (mine === turn) setStatus(err instanceof Error ? err.message : String(err), true);
   } finally {
-    speaking = false;
-    speakBtn.disabled = !current?.ipa;
+    if (mine === turn) {
+      speaking = false;
+      speakBtn.disabled = !current?.ipa;
+    }
   }
 }
 
@@ -173,6 +175,8 @@ function speakWhenReady(): void {
 
 function stop(): void {
   turn++;
+  speaking = false;
+  speakBtn.disabled = !current?.ipa || !ready;
   stopWaiting();
   api?.stopSpeaking();
   setIdleStatus("Stopped.");

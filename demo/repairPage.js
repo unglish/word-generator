@@ -25,9 +25,20 @@ export function repairPage(untilConnected, release) {
 
   // Reloading while the visitor is leaving the page would cancel their click. But without a connection
   // they stay here. So this error, which makes untilConnected try again, stops after ten seconds.
+  const address = location.pathname + location.search;
+  const mark = `repair:${address}`;
   let left = 0;
+  let loaded = false;
+  let failed = false;
   addEventListener('beforeunload', () => { left = Date.now(); });
   addEventListener('click', ({ target }) => { if (target.closest?.('a[href]')) left = Date.now(); }, true);
+  addEventListener('load', () => {
+    loaded = true;
+    if (window.name?.startsWith('repair:') && window.name !== mark) window.name = '';
+  });
+  addEventListener('pagehide', () => {
+    if (loaded && !failed && window.name === mark) window.name = '';
+  });
   const letGo = () => { if (Date.now() - left < 10_000) throw new TypeError('The visitor is leaving'); };
 
   // broken: the page is no use without the file. lost: an earlier try found no connection.
@@ -37,11 +48,10 @@ export function repairPage(untilConnected, release) {
       if (!broken) return;
       const files = document.querySelectorAll('script[src], link[rel=modulepreload]');
       await Promise.all(Array.from(files, file => read(file.src ?? file.href)));
-      const address = location.pathname + location.search;
       // The tab keeps this name. It stops a page with a lasting fault from opening itself forever.
       letGo();
-      if (window.name === address && !lost) return;
-      window.name = address;
+      if (window.name === mark && !lost) return;
+      window.name = mark;
       location.replace(address); // In Safari, reload() would download it all again.
       return;
     }
@@ -53,6 +63,11 @@ export function repairPage(untilConnected, release) {
   const tryRepair = () => repair().catch(() => {}); // Without the server's copy, leave the page as it is.
   const waitAndRepair = () => untilConnected(lost => repair(true, lost)).catch(() => {});
 
-  addEventListener('error', ({ target }) => { if (target.type === 'module') waitAndRepair(); }, true);
+  addEventListener('error', ({ target }) => {
+    if (target.type === 'module') {
+      failed = true;
+      waitAndRepair();
+    }
+  }, true);
   addEventListener('vite:preloadError', tryRepair, { once: true }); // A file imported after the page started.
 }

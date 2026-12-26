@@ -4,6 +4,7 @@ import { runInNewContext } from "node:vm";
 
 setFlagsFromString("--expose-gc");
 const collect = runInNewContext("gc") as () => void;
+setFlagsFromString("--no-expose-gc");
 
 /** Megabytes of tables still in use. The second collection counts what the first one freed. */
 export function tableMegabytes(): number {

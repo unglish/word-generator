@@ -20,16 +20,34 @@ function download<T>(value: T) {
 
 function makeElement() {
   const listeners: Record<string, () => void> = {};
+  const classes = new Set<string>();
   return {
     textContent: "", value: "", checked: false, disabled: false,
-    classList: { add() {}, remove() {}, toggle() {} },
+    classList: {
+      add(c: string) { classes.add(c); },
+      remove(c: string) { classes.delete(c); },
+      toggle(c: string, on?: boolean) { if (on ?? !classes.has(c)) classes.add(c); else classes.delete(c); },
+      contains(c: string) { return classes.has(c); },
+    },
     addEventListener(type: string, listener: () => void) { listeners[type] = listener; },
     click() { if (!this.disabled) listeners.click(); },
   };
 }
 
 /** Runs the scripts of the voice page on a stand-in document. Its voice and its generator arrive when told to. */
-async function openPage({ readyWords = ready as object | null, affixes = true, visit = "navigate", sound = Promise.resolve() } = {}) {
+async function openPage({
+  readyWords = ready as object | null,
+  affixes = true,
+  visit = "navigate",
+  sound = Promise.resolve(),
+  startSound = () => sound,
+}: {
+  readyWords?: object | null;
+  affixes?: boolean;
+  visit?: string;
+  sound?: Promise<void>;
+  startSound?: () => Promise<void>;
+} = {}) {
   const elements = new Map<string, ReturnType<typeof makeElement>>();
   // The page's first script sees only what stands above it.
   const above = html.slice(0, html.indexOf("<script>", html.indexOf('id="ready-words"')));
@@ -61,7 +79,7 @@ async function openPage({ readyWords = ready as object | null, affixes = true, v
   const asked: string[] = [];
   const speakText = vi.fn();
   const openSound = vi.fn();
-  const engine = { ctx: { state: "running" }, prime: openSound, start: () => sound, setBody() {}, setSource() {}, setVolume() {}, testSpeed() {} };
+  const engine = { ctx: { state: "running" }, prime: openSound, start: startSound, setBody() {}, setSource() {}, setVolume() {}, testSpeed() {} };
   vi.resetModules();
   const unlockSound = vi.fn();
   vi.doMock("./iosAudio.ts", () => ({ isLikelyIosSafari: () => false, unlockIosPlaybackSession: unlockSound }));
@@ -78,6 +96,7 @@ async function openPage({ readyWords = ready as object | null, affixes = true, v
   return {
     voice, words, asked, speakText, unlockSound, openSound, firstPaint, shown,
     status: () => element("status").textContent,
+    statusIsError: () => element("status").classList.contains("error"),
     canSpeak: () => !element("speak").disabled,
     switchAffixes: (on: boolean) => { element("morph").checked = on; },
     choose: (id: "body" | "rate", value: string) => { element(id).value = value; },
@@ -277,6 +296,39 @@ describe("Generate + speak, pressed before the voice is there,", () => {
     expect(page.speakText).not.toHaveBeenCalled();
     expect(page.status()).toBe("Stopped.");
     await page.speak();
+  });
+
+  it("keeps Stopped status when a cancelled audio start later rejects", async () => {
+    const sound = download<void>(undefined);
+    const page = await openPage({ sound: sound.promise });
+    page.voice.arrive();
+    await until(() => expect(page.canSpeak()).toBe(true));
+    page.press("both");
+    await until(() => expect(page.status()).toMatch(/^Speaking/));
+    page.press("stop");
+    expect(page.status()).toBe("Stopped.");
+    expect(page.canSpeak()).toBe(true);
+    sound.fail();
+    await settle();
+    expect(page.status()).toBe("Stopped.");
+    expect(page.statusIsError()).toBe(false);
+  });
+
+  it("keeps Speak disabled while a newer turn is still starting audio", async () => {
+    const calls = [download<void>(undefined), download<void>(undefined)];
+    let n = 0;
+    const page = await openPage({ startSound: () => calls[n++].promise });
+    page.voice.arrive();
+    await until(() => expect(page.canSpeak()).toBe(true));
+    page.press("both");
+    page.press("both");
+    expect(page.canSpeak()).toBe(false);
+    calls[0].arrive();
+    await settle();
+    expect(page.canSpeak()).toBe(false);
+    calls[1].arrive();
+    await until(() => expect(page.canSpeak()).toBe(true));
+    expect(page.speakText).toHaveBeenCalledOnce();
   });
 
   it("speaks even if the new words did not load", async () => {
