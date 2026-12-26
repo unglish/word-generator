@@ -184,6 +184,21 @@ describe("the voice's sample rate", () => {
     expect(await word()).toBe(36000);
   });
 
+  it("changes after a loss that Chromium counts only a second later", async () => {
+    await word();
+    skipped(0.3)(); // 0.7 s after a word of 1 s
+    await pass(500);
+    expect(await word()).toBe(36000);
+  });
+
+  it("stays with the output that works until the sound device of the lighter one runs", async () => {
+    await word(late(0.5));
+    late(1.9)(); // it says "running", but its clock has only just begun
+    opened[1].late = performance.now() / 1000 - 0.05;
+    expect(await word()).toBe(48000);
+    expect(await word()).toBe(36000);
+  });
+
   it("stays with the output that works while the lighter one has no voice", async () => {
     await word(() => {
       late(0.5)();

@@ -160,7 +160,8 @@ export class AudioEngine {
   async start(): Promise<void> {
     // Always prime first so a Speak click unlocks before any await yields the gesture.
     this.prime();
-    if (this.next?.running && this.next.graphReady) this.takeOver(this.next);
+    // It says "running" before its sound device is.
+    if (this.next?.running && this.next.graphReady && this.next.ctx!.currentTime > 0.1) this.takeOver(this.next);
     const ctx = this.ctx!;
     if (this.node) {
       this.unlockOutput(ctx, this.master ?? ctx.destination);
@@ -228,10 +229,14 @@ export class AudioEngine {
       if (!reports++) lost = this.lost();
       load += m.load;
     });
+    const check = () => {
+      if (id === this.speakId) this.checkWord(lost, load / reports);
+    };
     setTimeout(() => {
       off();
-      if (id === this.speakId) this.checkWord(lost, load / reports);
+      check();
     }, 1000 * (plan.end + 0.3));
+    setTimeout(check, 1000 * (plan.end + 1.3)); // Chromium renews its count once a second
     this.send({ type: "schedule", gestures: plan.gestures, segments: plan.segments, end: plan.end, id, replace });
     return id;
   }
