@@ -76,7 +76,10 @@ for the corpus inputs and reproduction steps.
   Supabase, database, and smoke tests for the review app. Runs on every push
   to `main`, and on a branch by manual dispatch. To run it locally (Docker
   required), follow the Verification section of
-  [`docs/human-review.md`](./docs/human-review.md).
+  [`docs/human-review.md`](./docs/human-review.md). A second job in this
+  workflow builds the demo page and checks in a browser that each tab shows
+  its content. Run it locally with `npm run test:demo:e2e`, which needs no
+  Docker.
 - **Main** (`.github/workflows/main.yml`): the pre-release gate. Runs the
   Tests and review end-to-end workflows, then deploys the demo to GitHub Pages
   once both pass. If `main` goes red, fix or revert before merging more. It
