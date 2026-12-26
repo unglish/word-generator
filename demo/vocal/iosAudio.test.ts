@@ -19,7 +19,10 @@ beforeEach(() => {
     documentElement: { appendChild: () => {} },
   });
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.resetModules();
+});
 
 // In Chrome the clip, which holds no samples, restarts thousands of times a second.
 test.each([

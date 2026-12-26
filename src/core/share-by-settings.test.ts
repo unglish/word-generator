@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { collectGarbage, tableMegabytes } from "../test-support/garbage.js";
 import { shareBySettings } from "./share-by-settings.js";
 
@@ -32,6 +32,10 @@ describe("shareBySettings", () => {
   it("builds every time where there is no WeakRef", async () => {
     vi.stubGlobal("WeakRef", undefined);
     vi.resetModules();
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+      vi.resetModules();
+    });
     const { shareBySettings: withoutWeakRef } = await import("./share-by-settings.js");
     vi.unstubAllGlobals();
     const share = withoutWeakRef((settings: { id: number }) => ({ ...settings }));

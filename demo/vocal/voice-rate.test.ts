@@ -4,8 +4,6 @@ import type { AudioEngine } from "./chimera/audio/AudioEngine.ts";
 import type { Plan } from "./chimera/wasm/types.ts";
 import { writeGestures } from "./chimera/wasm/wire.ts";
 
-vi.mock("./chimera/wasm/chimera.ts", () => ({ chimeraModule: () => null }));
-
 /** One sound output that the page opened. */
 interface Output {
   sampleRate: number;
@@ -102,10 +100,13 @@ beforeEach(async () => {
   vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 Chrome/150.0.0.0 Safari/537.36" });
   message.load = 1;
   vi.resetModules();
+  vi.doMock("./chimera/wasm/chimera.ts", () => ({ chimeraModule: () => null }));
   ({ engine } = await import("./chimera/audio/AudioEngine.ts"));
 });
 
 afterEach(() => {
+  vi.doUnmock("./chimera/wasm/chimera.ts");
+  vi.resetModules();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.useRealTimers();

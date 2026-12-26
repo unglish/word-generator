@@ -1,27 +1,29 @@
 import { readFileSync } from "node:fs";
-import * as THREE from "three";
+import type * as ThreeTypes from "three";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AudioEngine } from "./chimera/audio/AudioEngine.ts";
 import type { VoiceModel as Model } from "./chimera/ui/analysis.ts";
 import type { HeadHandle } from "./chimera/ui/headView.ts";
 import { DEFAULT_VIEW } from "./chimera/ui/render/anatomy.ts";
 import type { Anatomy3D as Head } from "./chimera/ui/render/anatomy3d.ts";
-import { chimeraModule, initChimera } from "./chimera/wasm/chimera.ts";
 import type { FromWorklet, TelemetryMessage, ToWorklet } from "./chimera/worklet/protocol.ts";
 
 // Node has no graphics card: this renderer hands its picture to the page under test.
-vi.mock("three", async (load) => ({
-  ...(await load<typeof THREE>()),
+vi.resetModules();
+vi.doMock("three", async (load) => ({
+  ...(await load<typeof ThreeTypes>()),
   WebGLRenderer: class {
     setClearColor() {}
     setPixelRatio() {}
     setSize() {}
-    render(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
+    render(scene: ThreeTypes.Scene, camera: ThreeTypes.PerspectiveCamera) {
       page.shown = picture({ scene, camera });
       page.draws++;
     }
   },
 }));
+const THREE = await import("three");
+const { chimeraModule, initChimera } = await import("./chimera/wasm/chimera.ts");
 
 // These modules ask the engine for its tables while they load, so the engine comes first.
 await initChimera(readFileSync(new URL("./chimera/wasm/chimera.wasm", import.meta.url)));
@@ -41,6 +43,11 @@ vi.stubGlobal("registerProcessor", (_name: string, processor: typeof Voice) => (
 await import("./chimera/worklet/processor.ts");
 vi.unstubAllGlobals();
 
+afterAll(() => {
+  vi.doUnmock("three");
+  vi.resetModules();
+});
+
 const DT = 1 / 30;
 const BODY = { female: 1, child: 0 };
 const FPS = 60;
@@ -48,15 +55,15 @@ const RATE = 48000;
 
 /** Everything the graphics card would get for this frame: the lines, their colours, the fog and the camera. */
 function picture(head: Pick<Head, "scene" | "camera">): Float32Array {
-  const fog = head.scene.fog as THREE.Fog;
+  const fog = head.scene.fog as ThreeTypes.Fog;
   head.camera.updateMatrixWorld();
   const parts: ArrayLike<number>[] = [head.camera.matrixWorld.elements, head.camera.projectionMatrix.elements, [fog.near, fog.far]];
   head.scene.traverse((part) => {
     if (part instanceof THREE.Group) parts.push(part.matrixWorld.elements);
     if (!(part instanceof THREE.Mesh)) return;
-    const { instanceCount, attributes } = part.geometry as THREE.InstancedBufferGeometry;
+    const { instanceCount, attributes } = part.geometry as ThreeTypes.InstancedBufferGeometry;
     for (const name of ["instanceStart", "instanceColorStart"]) {
-      const { data } = attributes[name] as THREE.InterleavedBufferAttribute;
+      const { data } = attributes[name] as ThreeTypes.InterleavedBufferAttribute;
       parts.push(data.array.slice(0, instanceCount * data.stride));
     }
   });
