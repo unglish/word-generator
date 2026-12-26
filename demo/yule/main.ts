@@ -19,6 +19,7 @@ import {
   CARD_STAGE_WIDTH,
   downloadYuleCard,
 } from "./cardExport.ts";
+import { drawDedication } from "./dedicationArt.ts";
 import { choirAudio, type ChoirPartSchedule } from "./choirAudio.ts";
 import type { ChoirHandle, ChoirSlotConfig, ChoreographySnapshot } from "./headView.ts";
 import {
@@ -186,6 +187,7 @@ function currentDedicationBidi(): PreludeBidiTokens {
 }
 
 function renderDedicationBanner(target: string): void {
+  if (dedicationBannerEl.querySelector("bdi")?.textContent === target) return;
   if (target) {
     dedicationBannerEl.dataset.empty = "0";
     const leftOrn = document.createElement("span");
@@ -198,12 +200,16 @@ function renderDedicationBanner(target: string): void {
     rightOrn.textContent = "✶";
     const bdi = document.createElement("bdi");
     bdi.textContent = target;
-    dedicationBannerEl.replaceChildren(
+    const label = document.createElement("span");
+    label.append(
       leftOrn,
       document.createTextNode("For "),
       bdi,
       rightOrn,
     );
+    const art = drawDedication(target);
+    dedicationBannerEl.replaceChildren(label);
+    if (art) dedicationBannerEl.append(art);
   } else {
     dedicationBannerEl.dataset.empty = "1";
     dedicationBannerEl.textContent = "";

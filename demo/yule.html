@@ -282,6 +282,63 @@
       margin-inline: 0.35em;
     }
 
+    .dedication-art {
+      --script: #123f34;
+      --ice: #3c6c69;
+      --scarf: #b22a28;
+      --scarf-edge: #d24133;
+      display: none;
+    }
+    @media (prefers-color-scheme: dark) {
+      .dedication-art {
+        --script: #9bd8ba;
+        --ice: #81bfbc;
+        --scarf: #ef8277;
+        --scarf-edge: #ffafa8;
+      }
+    }
+
+    /* Short landscape screens keep the single-line text banner. */
+    @media (min-height: 28rem) and (forced-colors: none) {
+      .dedication-banner:has(.dedication-art) {
+        width: 100%;
+        max-width: 25rem;
+      }
+      .dedication-banner:has(.dedication-art) > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .dedication-art {
+        display: block;
+        width: 100%;
+        height: min(21dvh, 11rem);
+      }
+      @media (max-height: 45rem) {
+        .dedication-art { height: 17dvh; }
+      }
+      @media (min-aspect-ratio: 3/5) and (height > 36rem) {
+        .dedication-art { height: min(15dvh, 10rem); }
+      }
+      @media (orientation: landscape) and (max-height: 36rem) {
+        .dedication-art { height: 16dvh; margin-top: 0.45rem; }
+      }
+    }
+
+    .dedication-art > g:not(:first-child) { opacity: 0; }
+    @keyframes dedication-frame {
+      0% { opacity: 1; }
+      33.3333%, 100% { opacity: 0; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .dedication-art > g { animation: dedication-frame 705ms step-end infinite; }
+      .dedication-art > g:nth-child(2) { animation-delay: -470ms; }
+      .dedication-art > g:nth-child(3) { animation-delay: -235ms; }
+    }
+
     #shuffle-all, #spread-joy-btn {
       display: inline-flex;
       align-items: center;
@@ -1289,7 +1346,7 @@
       #play-toggle:not([data-playing]) { top: -4rem; }
     }
 
-    @media (orientation: landscape) and (max-height: 36rem) {
+    @media (orientation: landscape) and (max-height: 36rem), (min-aspect-ratio: 3/5) and (min-height: 28rem) {
       /* Share the spacer between the two layers so wrapped text makes room
          for itself without cropping the snow or painting over the singers. */
       .hero-stage {
@@ -1308,6 +1365,12 @@
         /* The camera leaves the lower quarter of its frame below the choir. */
         height: 130%;
       }
+      @media (orientation: portrait) and (min-width: 721px) {
+        .head { height: 114%; }
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 36rem) {
       .masthead { padding-block: 0; }
       @media (min-width: 30rem) {
         .masthead { grid-template-columns: 8rem minmax(0, 1fr) 8rem; }
