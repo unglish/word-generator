@@ -10,7 +10,7 @@
 import { makeWord } from "./words.js";
 import { initChimera } from "./chimera/wasm/chimera.ts";
 import workletUrl from "./chimera/worklet/processor.ts?worker&url";
-import type { AudioEngine } from "./chimera/audio/AudioEngine.ts";
+import { engine, type AudioEngine } from "./chimera/audio/AudioEngine.ts";
 import type { BodyMix } from "./chimera/wasm/types.ts";
 import { isLikelyIosSafari, unlockIosPlaybackSession } from "./iosAudio.ts";
 import type { HeadHandle } from "./chimera/ui/headView.ts";
@@ -53,6 +53,14 @@ let ready = false;
 let speaking = false;
 let head: HeadHandle | null = null;
 
+/** Set while a press on "Generate + speak" waits for the voice. */
+let waiting: ReturnType<typeof setTimeout> | undefined;
+/** After this long, nobody expects the word any more. */
+const MAX_WAIT_MS = 60_000;
+/** Grows with every word to speak and with Stop, which can come before the sound of a word has started. */
+let turn = 0;
+let voiceFailed = false;
+
 type EngineApi = Pick<typeof import("./chimera/ui/speech.ts"), "speakText" | "stopSpeaking"> & {
   engine: AudioEngine;
 };
@@ -70,7 +78,8 @@ const failures: string[] = [];
 /** What the status line says while no word is being spoken. */
 function setIdleStatus(readyMsg = "Ready."): void {
   if (failures.length) setStatus(failures.join(" "), true);
-  else setStatus(ready ? readyMsg : "Voice still loading…");
+  else if (ready) setStatus(readyMsg);
+  else setStatus(waiting ? "Voice still loading… It will speak your word as soon as it is ready." : "Voice still loading…");
 }
 
 function flashWord(): void {
@@ -118,6 +127,7 @@ async function ensureAudio(): Promise<void> {
 
 async function speak(): Promise<void> {
   if (!current?.ipa || !ready || !api) return;
+  const mine = ++turn;
   speaking = true;
   speakBtn.disabled = true;
   stopBtn.disabled = false;
@@ -125,6 +135,7 @@ async function speak(): Promise<void> {
   setStatus(`Speaking “${spoken}”…`);
   try {
     await ensureAudio();
+    if (mine !== turn) return;
     const pick = BODIES[bodySel.value] ?? BODIES.female;
     const rate = Number(rateSel.value) || 1;
     const plan = api.speakText(current.narrow, { body: pick.body, rate, f0: pick.f0 });
@@ -143,9 +154,28 @@ async function speak(): Promise<void> {
   }
 }
 
+function stopWaiting(): void {
+  clearTimeout(waiting);
+  waiting = undefined;
+}
+
+/** Speak the word on the page as soon as the voice is there. */
+function speakWhenReady(): void {
+  engine.prime(); // Safari only lets a press open the sound
+  stopWaiting();
+  waiting = setTimeout(() => {
+    stopWaiting();
+    setIdleStatus();
+  }, MAX_WAIT_MS);
+  stopBtn.disabled = false;
+  setIdleStatus();
+}
+
 function stop(): void {
+  turn++;
+  stopWaiting();
   api?.stopSpeaking();
-  setStatus("Stopped.");
+  setIdleStatus("Stopped.");
 }
 
 /** Keep destination unlocked on any early gesture (Generate, Voice change, etc.). */
@@ -168,7 +198,8 @@ stopBtn.addEventListener("click", () => stop());
 bothBtn.addEventListener("click", () => {
   primeAudioFromGesture();
   generate();
-  void speak();
+  if (ready) void speak();
+  else if (!voiceFailed) speakWhenReady();
 });
 bodySel.addEventListener("change", () => {
   primeAudioFromGesture();
@@ -224,10 +255,7 @@ async function loadVoice(): Promise<AudioEngine | undefined> {
     await untilConnected(() => initChimera());
     // The first click needs this small file. Cache it now, or it queues behind the head's download.
     void fetch(workletUrl).then((res) => res.arrayBuffer()).catch(() => {});
-    const [speech, { engine }] = await Promise.all([
-      import("./chimera/ui/speech.ts"),
-      import("./chimera/audio/AudioEngine.ts"),
-    ]);
+    const speech = await import("./chimera/ui/speech.ts");
     api = { engine, speakText: speech.speakText, stopSpeaking: speech.stopSpeaking };
     // Meter from the destination-bound analyser (speaker path), not lung telemetry alone —
     // telemetry can move while WebKit has the destination muted.
@@ -251,8 +279,14 @@ async function loadVoice(): Promise<AudioEngine | undefined> {
         ? "Voice ready — tap Generate or Speak (unlocks audio; ignores Ring/Silent on iOS 17+)."
         : "Voice ready — generate a word, then Speak.",
     );
+    if (waiting) {
+      stopWaiting();
+      if (!document.hidden) void speak(); // a hidden tab must not start to talk
+    }
     return engine;
   } catch (err) {
+    voiceFailed = true;
+    stopWaiting();
     failures.push(`Voice engine failed: ${err instanceof Error ? err.message : String(err)}`);
     setIdleStatus();
     if (!api) askForRepair();
