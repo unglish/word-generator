@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { runInThisContext } from "node:vm";
 import { parentPort, Worker as Thread, workerData } from "node:worker_threads";
 
-import { countInWorkers, defaultSettings } from "../demo/statsRun.js";
+import { countInWorkers, readyFiles } from "../demo/statsRun.js";
 
 /** Runs `statsWorker.js` from `folder` in this thread, as a browser worker would. */
 function actAsWorker(folder, port) {
@@ -25,7 +25,7 @@ function readBuild(folder) {
 }
 
 /** Counts the words for `settings` with the worker files in `folder`, a file URL that ends in a slash. */
-export function countWords(folder, settings, threads) {
+function countWords(folder, settings, threads) {
   globalThis.Worker = class {
     constructor() {
       this.thread = new Thread(new URL(import.meta.url), { workerData: { statsFolder: folder.href } });
@@ -49,13 +49,20 @@ export function countWords(folder, settings, threads) {
   });
 }
 
+/** Writes the ready-made files into the built site's folder. `count` is for tests. */
+export async function writeReadyFiles(folder, threads, count) {
+  const build = readBuild(folder);
+  for (const [name, readySettings] of Object.entries(readyFiles)) {
+    const settings = { ...readySettings, count: count ?? readySettings.count };
+    const started = performance.now();
+    const totals = await countWords(folder, settings, threads);
+    writeFileSync(new URL(name, folder), JSON.stringify({ build, settings, totals }));
+    console.log(`✓ Counted ${settings.count.toLocaleString("en-US")} words for ${name} in ${((performance.now() - started) / 1000).toFixed(1)} s`);
+  }
+}
+
 if (workerData?.statsFolder) {
   actAsWorker(new URL(workerData.statsFolder), parentPort);
 } else if (process.argv[1] && import.meta.filename === process.argv[1]) {
-  const folder = new URL("../dist-demo/", import.meta.url);
-  const build = readBuild(folder);
-  const started = performance.now();
-  const totals = await countWords(folder, defaultSettings, Number(process.argv[2] ?? 4));
-  writeFileSync(new URL("statsReady.json", folder), JSON.stringify({ build, settings: defaultSettings, totals }));
-  console.log(`✓ Counted ${defaultSettings.count.toLocaleString("en-US")} words for the Stats tab in ${((performance.now() - started) / 1000).toFixed(1)} s`);
+  await writeReadyFiles(new URL("../dist-demo/", import.meta.url), Number(process.argv[2] ?? 4));
 }
