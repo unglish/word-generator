@@ -41,7 +41,7 @@
   ],
   "scripts": {
     "check": "npm run lint && npm run typecheck && npm run test:root-attempts:model && npm run test:review:model && npm test && npm run test:review",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json && npm run review:typecheck && npm run quality:typecheck && npm run corpus:typecheck",
+    "typecheck": "concurrently --group \"tsc --noEmit\" \"tsc -p tsconfig.test.json\" \"npm:review:typecheck\" \"npm:quality:typecheck\" \"npm:corpus:typecheck\"",
     "test": "vitest run",
     "test:root-attempts:model": "node --import tsx evaluation/quality/verification/check-root-attempts.ts",
     "test:perf": "vitest run --config vitest.perf.config.ts --reporter=verbose",
