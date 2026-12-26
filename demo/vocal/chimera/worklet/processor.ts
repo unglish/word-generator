@@ -5,6 +5,9 @@
  * order is the order they take effect. process() renders, measures load and posts fixed-size
  * telemetry (~60 Hz). If the engine traps (a bug), the processor outputs silence from then on and
  * reports once; the main thread may build a new node, which restarts playback state.
+ *
+ * Rendering silence costs as much as speech, so the engine sleeps between words: process() outputs
+ * zeros, the voice clock stands still and no telemetry is sent until the next message.
  */
 import { writeGestures, writeSteps, fromUtf8, utf8, CONTROL_KEYS } from "../wasm/wire.ts";
 import type { ToWorklet, FromWorklet, TelemetryMessage } from "./protocol.ts";
@@ -25,6 +28,12 @@ const ARTIC_KEYS = CONTROL_KEYS.slice(0, 17);
 const SOURCE_KEYS = ["f0", "glide", "pressure", "breathiness", "tension", "fry", "roughness", "vibratoDepth", "vibratoRate", "drift", "voiced", "brightness"];
 /** scalars at the head of the human telemetry block (crates/chimera-wasm/src/lib.rs) */
 const TELE_HEADER = 16;
+/** a sample below this (-180 dBFS) counts as silence */
+const SILENCE = 1e-9;
+/** how long the output must be silent before the engine sleeps (s); the mouth is at rest well before */
+const SLEEP_AFTER = 1;
+/** messages that leave the engine at rest once the plan is over; any other keeps it awake for good */
+const RESTFUL = new Set<ToWorklet["type"]>(["body", "source", "schedule", "stopSpeech"]);
 /** gestures taken from one schedule message */
 const MAX_GESTURES = 4000;
 
@@ -45,6 +54,11 @@ class ChimeraProcessor extends AudioWorkletProcessor {
   private blocks = 0;
   private load = 0;
   private creature: CreatureInfo | null = null;
+  private asleep = false;
+  private maySleep = true;
+  /** when the last plan ends, on the voice clock (s) */
+  private planEnd = 0;
+  private silentSamples = 0;
 
   constructor(options: { processorOptions: { module: WebAssembly.Module } }) {
     super();
@@ -52,6 +66,9 @@ class ChimeraProcessor extends AudioWorkletProcessor {
     this.h = this.x.engine_new(sampleRate);
     this.port.onmessage = (e: MessageEvent<ToWorklet>) => {
       if (this.failed) return;
+      this.asleep = false;
+      this.silentSamples = 0;
+      if (!RESTFUL.has(e.data.type)) this.maySleep = false;
       try {
         this.handle(e.data);
       } catch (err) {
@@ -107,6 +124,7 @@ class ChimeraProcessor extends AudioWorkletProcessor {
     switch (m.type) {
       case "body":
         x.engine_set_body(h, m.body.female, m.body.child);
+        this.planEnd = 0; // the engine drops its plan and restarts the clock
         this.postReady();
         break;
       case "artic": {
@@ -137,6 +155,7 @@ class ChimeraProcessor extends AudioWorkletProcessor {
         // planning happened on the main thread; the engine shifts the gestures onto its clock
         const n = writeGestures(this.mem, x.engine_records(h), m.gestures, MAX_GESTURES);
         const off = x.engine_schedule(h, n, m.lead ?? 0.03, m.replace ? 1 : 0);
+        this.planEnd = Math.max(this.planEnd, off + m.end);
         if (m.segments.length) this.post({ type: "planned", id: m.id, t0: off, end: m.end + off, segments: m.segments.map((s) => ({ ...s, t0: s.t0 + off, t1: s.t1 + off })) });
         break;
       }
@@ -183,7 +202,7 @@ class ChimeraProcessor extends AudioWorkletProcessor {
     const out = outputs[0];
     if (!out || out.length === 0) return true;
     const ch0 = out[0];
-    if (this.failed) {
+    if (this.failed || this.asleep) {
       for (const ch of out) ch.fill(0);
       return true;
     }
@@ -196,13 +215,19 @@ class ChimeraProcessor extends AudioWorkletProcessor {
       this.fail(err);
     }
     for (let c = 1; c < out.length; c++) out[c].set(ch0);
+    this.silentSamples = ch0.every((v) => Math.abs(v) < SILENCE) ? this.silentSamples + ch0.length : 0;
     const dt = Date.now() - t0;
     const budget = (ch0.length / sampleRate) * 1000;
     this.load += 0.05 * (dt / budget - this.load);
     if (this.telemetryOn && !this.failed && ++this.blocks % 6 === 0) {
       try {
         if (this.creature) this.post({ type: "ctelemetry", t: this.creatureTelemetry(this.creature), load: this.load });
-        else this.post(this.humanTelemetry());
+        else {
+          const m = this.humanTelemetry();
+          this.post(m);
+          // only here, so the last message the page keeps shows the voice at rest
+          this.asleep = this.maySleep && this.silentSamples >= SLEEP_AFTER * sampleRate && m.t.clock > this.planEnd && m.t.active.length === 0;
+        }
       } catch (err) {
         this.fail(err);
       }
