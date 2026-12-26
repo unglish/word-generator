@@ -90,7 +90,7 @@ pattern's source and flags.
 `generateStrings` and `generateCompact` transfer packed NUL-delimited strings
 for maximum batch throughput (~110k–120k words/sec on a 10-core machine), while
 `generateWords` returns full nested `Word` objects, more slowly than strings. It
-receives them in packed replies of up to 1,000 words, so it stops the calling
+receives them in packed replies of up to 250 words, so it stops the calling
 thread only briefly at a time. Words with `trace: true` are not packed. They use
 a slower structured clone, so keep large traced corpora worker-side.
 

@@ -110,6 +110,10 @@
   thread far more briefly while they return full `Word` objects, and finish
   sooner. The words are the same. Batches with `trace: true` still return more slowly.
 - Word pool workers use much less memory on large batches.
+- When several batches run on one word pool, a small one no longer waits until a
+  large one is finished. The smallest and the oldest take turns, so the large one
+  always finishes too. This includes the pool that `generateWordsParallel`,
+  `generateCompactWordsParallel` and `generateWordStringsParallel` share.
 - Vowel reduction takes its reduced vowels from the config's own phonemes. It
   used the built-in English ones before. English output is unchanged.
 - Two root rules go by a sound's features instead of a list of English sounds.
