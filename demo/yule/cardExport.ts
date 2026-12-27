@@ -177,6 +177,45 @@ function drawHeadFrame(
   ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 }
 
+// Never ellipsize someone's note. Wrap even single long words, and only
+// collapse the author's line breaks when they would run into the footer.
+function drawPersonalNote(
+  ctx: CanvasRenderingContext2D,
+  note: string,
+  x: number,
+  y: number,
+  width: number,
+): void {
+  const available = CARD_H - 72 - y;
+  for (let size = 24; size >= 14; size -= 2) {
+    ctx.font = `400 ${size}px "Loose End Text", ${SERIF}`;
+    const lines: string[] = [];
+    const paragraphs = size > 14 ? note.split("\n") : [note];
+    for (const paragraph of paragraphs) {
+      let line = "";
+      for (const word of paragraph.split(/\s+/).filter(Boolean)) {
+        if (line && ctx.measureText(line + " " + word).width > width) {
+          lines.push(line);
+          line = "";
+        }
+        if (line) line += " ";
+        for (const char of word) {
+          if (ctx.measureText(line + char).width > width) {
+            lines.push(line);
+            line = "";
+          }
+          line += char;
+        }
+      }
+      lines.push(line);
+    }
+    if (size > 14 && lines.length * size * 1.32 > available) continue;
+    const leading = Math.min(size * 1.32, available / lines.length);
+    lines.forEach((line, i) => ctx.fillText(line, x, y + i * leading, width));
+    return;
+  }
+}
+
 export function renderYuleCardCanvas(
   sheet: YuleBroadsheet,
   headCanvas: HTMLCanvasElement | null,
@@ -283,50 +322,32 @@ export function renderYuleCardCanvas(
   }
   y += 8;
 
-  const sampleLines = sheet.lines.slice(0, 2);
-  for (const carolLine of sampleLines) {
-    const textX = carolLine.refrain ? rightX + 12 : rightX;
-    const textW = carolLine.refrain ? rightW - 12 : rightW;
-    ctx.fillStyle = palette.ink;
-    ctx.font = carolLine.refrain ? `italic 22px ${SERIF}` : `400 23px ${SERIF}`;
-    const wrapped = wrapLines(ctx, formatLineText(carolLine), textW, 2);
-    const lineHeight = 32;
-    if (carolLine.refrain && wrapped.length > 0) {
-      ctx.strokeStyle = palette.green;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(rightX, y - 18);
-      ctx.lineTo(rightX, y + (wrapped.length - 1) * lineHeight + 6);
-      ctx.stroke();
-      ctx.lineWidth = 1;
+  if (sheet.params.message || sheet.params.preset) {
+    drawPersonalNote(ctx, dedication.body, rightX, y, rightW);
+  } else {
+    const sampleLines = sheet.lines.slice(0, 2);
+    for (const carolLine of sampleLines) {
+      const textX = carolLine.refrain ? rightX + 12 : rightX;
+      const textW = carolLine.refrain ? rightW - 12 : rightW;
+      ctx.fillStyle = palette.ink;
+      ctx.font = carolLine.refrain ? `italic 22px ${SERIF}` : `400 23px ${SERIF}`;
+      const wrapped = wrapLines(ctx, formatLineText(carolLine), textW, 2);
+      const lineHeight = 32;
+      if (carolLine.refrain && wrapped.length > 0) {
+        ctx.strokeStyle = palette.green;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(rightX, y - 18);
+        ctx.lineTo(rightX, y + (wrapped.length - 1) * lineHeight + 6);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      }
+      for (const part of wrapped) {
+        ctx.fillText(part, textX, y);
+        y += lineHeight;
+      }
+      y += 14;
     }
-    for (const part of wrapped) {
-      ctx.fillText(part, textX, y);
-      y += lineHeight;
-    }
-    y += 14;
-  }
-
-  const footerTop = CARD_H - 126;
-  const dividerY = Math.max(y + 6, footerTop - 20);
-  ctx.strokeStyle = palette.rule;
-  ctx.beginPath();
-  ctx.moveTo(rightX, dividerY);
-  ctx.lineTo(rightX + rightW, dividerY);
-  ctx.stroke();
-
-  let metaY = dividerY + 26;
-  ctx.fillStyle = palette.green;
-  ctx.font = `400 12px ${MONO}`;
-  ctx.fillText("RITUAL DISH", rightX, metaY);
-  metaY += 22;
-
-  ctx.fillStyle = palette.ink;
-  ctx.font = `italic 16px ${SERIF}`;
-  const dishLines = wrapLines(ctx, sheet.folklore.dishName, rightW, 2);
-  for (const line of dishLines) {
-    ctx.fillText(line, rightX, metaY);
-    metaY += 21;
   }
 
   const siteFooter =

@@ -4,7 +4,7 @@ const warning = "Enter a whole number from 1 to 999,999,999. Kept seed #2512.";
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/yule.html");
+  await page.goto("/yule.html?write=1");
   await page.locator("#customize-details summary").click();
 });
 
@@ -24,7 +24,7 @@ for (const action of ["Enter", "click", "held click"]) {
     await seed.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
     const field = await bounds(seed);
     const button = await bounds(load);
-    expect(field.bottom).toBeCloseTo(812, 0);
+    expect(field.bottom).toBeCloseTo(812 - await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom)), 0);
     expect(Math.min(field.height, button.height)).toBeGreaterThanOrEqual(44);
     expect(Math.abs(field.height - button.height)).toBeLessThanOrEqual(1);
     expect(Math.abs(field.top - button.top)).toBeLessThanOrEqual(1);
@@ -44,7 +44,7 @@ for (const action of ["Enter", "click", "held click"]) {
     else await load.click({ delay: action === "held click" ? 550 : 0 });
 
     await expect(seed).toHaveValue("2512");
-    await expect(page.locator("#hymn-seed")).toHaveText("seed #2512");
+    await expect(page.locator("#locks")).toContainText("Words #2512");
     await expect(seed).toHaveAccessibleDescription(warning);
     await expect(status).toHaveText(warning);
     expect(await messages.jsonValue()).toEqual([warning]);
@@ -79,7 +79,7 @@ test("blur preserves the active seed and editing lets the visitor retry", async 
   await seed.fill("0099");
   await seed.press("Tab");
   await expect(seed).toHaveValue("99");
-  await expect(page.locator("#hymn-seed")).toHaveText("seed #99");
+  await expect(page.locator("#locks")).toContainText("Words #99");
   await expect(status).toBeEmpty();
   await seed.fill("123");
   await seed.press("Enter");
@@ -88,7 +88,7 @@ test("blur preserves the active seed and editing lets the visitor retry", async 
   await expect(status).toBeEmpty();
 });
 
-test("seed blur keeps the pressed share action in place and denial names the lyrics", async ({ page }) => {
+test("seed blur keeps the pressed share action in place and denial selects the lyrics for manual copying", async ({ page }) => {
   await page.evaluate(() => {
     Object.defineProperty(navigator, "clipboard", { value: {
       writeText: async () => { throw new DOMException("Denied", "NotAllowedError"); },
@@ -104,15 +104,22 @@ test("seed blur keeps the pressed share action in place and denial names the lyr
   const held = await bounds(copy);
   expect(held.top + held.height / 2).toBeCloseTo(before.top + before.height / 2, 0);
   await page.mouse.up();
-  await expect(share).toHaveText("Unable to copy automatically. Select the lyrics under “Deck the Halls” below.");
+  const lyrics = share.getByRole("textbox", { name: "Carol lyrics" });
+  await expect(lyrics).toBeFocused();
+  await expect(lyrics).toHaveValue(/Deck the Halls/);
+  expect(await lyrics.evaluate((el: HTMLTextAreaElement) =>
+    el.selectionStart === 0 && el.selectionEnd === el.value.length,
+  )).toBe(true);
   await expect(page.locator("#seed-status")).toHaveText(warning);
   await page.locator("#carol").selectOption("silent");
   await copy.click();
-  await expect(share).toHaveText("Unable to copy automatically. Select the lyrics under “Silent Night” below.");
+  await expect(lyrics).toHaveValue(/Silent Night/);
 });
 
 for (const outcome of ["success", "failure", "Tab away"]) {
   test(`PNG export guards repeat activation and respects focus on ${outcome}`, async ({ page }) => {
+    // Exercise export and focus after the optional WebGL snapshot source is ready.
+    await page.locator("#head canvas, #head.head-failed").first().waitFor({ state: "attached" });
     const button = page.locator("#download-card");
     const renders = await page.evaluateHandle(() => {
       const callbacks: BlobCallback[] = [];

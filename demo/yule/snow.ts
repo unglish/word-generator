@@ -321,6 +321,7 @@ export function mountSnowfall(
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
+    const drawing = motionQuery.matches ? 0 : Math.floor(clock / 0.235) % 3;
     for (const f of flakes) {
       if (dt > 0) {
         f.y += f.speedY * dt;
@@ -337,11 +338,10 @@ export function mountSnowfall(
       ctx.globalAlpha = f.alpha;
       ctx.translate(x, f.y);
       if (f.kind !== "mote") {
-        ctx.rotate(f.angle);
+        ctx.rotate(f.angle + [0, -0.09, 0.07][drawing]);
       }
-      if (f.scale !== 1) {
-        ctx.scale(f.scale, f.scale);
-      }
+      const wobble = [0, -0.075, 0.08][drawing];
+      ctx.scale(f.scale * (1 + wobble), f.scale * (1 - wobble));
       ctx.drawImage(sprite.canvas, -sprite.half, -sprite.half);
       ctx.restore();
     }

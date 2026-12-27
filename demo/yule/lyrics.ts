@@ -1,5 +1,5 @@
 import { createSeededRng, toNarrowIpa } from "../../dist/index.js";
-import type { Lexicon } from "../grammar/index.js";
+import { GrammarError, type Lexicon } from "../grammar/index.js";
 import type {
   BodyMix,
   Gesture,
@@ -340,11 +340,23 @@ function pickEmblemId(
 }
 
 export function buildYuleBroadsheet(params: YuleParams): YuleBroadsheet {
+  try {
+    return buildFromLexicon(params, getYuleLexicon(params.seed, params.morph));
+  } catch (error) {
+    // A verse can need more distinct forms of a given length than this seed
+    // supplied. Retry only that case, preserving every already playable link.
+    if (!(error instanceof GrammarError) || !error.message.startsWith("The lexicon has no unused ")) {
+      throw error;
+    }
+    return buildFromLexicon(params, getYuleLexicon(params.seed, params.morph, "expanded"));
+  }
+}
+
+function buildFromLexicon(params: YuleParams, lexicon: Lexicon): YuleBroadsheet {
   const carol = CAROL_BY_ID[params.carol];
   const voice = VOICE_BY_ID[params.voice];
   const carolIndex = CAROL_INDEX_BY_ID[params.carol];
 
-  const lexicon = getYuleLexicon(params.seed, params.morph);
   const carolResult = writeYuleGrammar(lexicon, YULE_GRAMMAR, {
     seed: deriveSeed(params.seed, carolIndex, params.morph, 11),
     start: params.carol,
@@ -723,6 +735,7 @@ export function formatShareText(sheet: YuleBroadsheet, shareUrl: string): string
   if (dedication.bannerTarget) {
     parts.push(`Dedicated to ${dedication.bannerTarget}.`);
   }
+  if (sheet.params.message || sheet.params.preset) parts.push(dedication.body);
   if (dedication.signature) {
     parts.push(`${dedication.signature}.`);
   }
@@ -730,10 +743,6 @@ export function formatShareText(sheet: YuleBroadsheet, shareUrl: string): string
   for (const line of sheet.lines) {
     parts.push(formatLineText(line));
   }
-  parts.push("");
-  parts.push(`Feast: ${sheet.folklore.feastName}`);
-  parts.push(`Ritual dish: ${sheet.folklore.dishName}`);
-  parts.push(sheet.folklore.decree);
   parts.push("");
   parts.push(shareUrl);
   return parts.join("\n");

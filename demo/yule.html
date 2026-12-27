@@ -189,89 +189,8 @@
     .spot-green { color: var(--yule-green); }
     .spot-red { color: var(--yule-red); }
 
-    /* Full-viewport above-the-fold cinema stage */
+    /* Broadcast and dedication */
     main { container: page / inline-size; }
-
-    .hero-stage {
-      position: relative;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      width: 100%;
-      min-height: 100dvh;
-      overflow: hidden;
-      background: var(--stage);
-    }
-
-    /* Full-bleed 3D choir + snowfall canvas extending behind the entire hero stage */
-    .cinema-world {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--stage);
-      z-index: var(--z-stage);
-    }
-
-    /* Overlay shell floating cleanly over the full-bleed stage */
-    .cinema-shell {
-      position: relative;
-      z-index: var(--z-chrome);
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      min-height: 100%;
-      width: 100%;
-      pointer-events: none;
-      padding-top: env(safe-area-inset-top);
-      padding-right: env(safe-area-inset-right);
-      padding-bottom: env(safe-area-inset-bottom);
-      padding-left: env(safe-area-inset-left);
-    }
-
-    .stage-spacer {
-      min-height: 0;
-      pointer-events: none;
-    }
-
-    /* Whisper-quiet borderless masthead */
-    .masthead {
-      position: relative;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 0.2rem 1rem;
-      padding: 0.55rem 1.35rem 0.2rem;
-      background: transparent;
-      pointer-events: auto;
-    }
-
-    .masthead-brand {
-      display: flex;
-      align-items: baseline;
-      gap: 0.5rem;
-      min-width: 0;
-      overflow: hidden;
-    }
-    .crest {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.22rem;
-      font-size: var(--text-meta);
-      line-height: 1;
-      flex-shrink: 0;
-    }
-    .brand-title {
-      margin: 0;
-      font-size: var(--text-meta);
-      font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      flex-shrink: 0;
-      opacity: 0.82;
-    }
 
     .dedication-banner {
       grid-column: 1 / -1;
@@ -310,71 +229,6 @@
         --scarf: #ef8277;
         --scarf-edge: #ffafa8;
       }
-    }
-
-    /* Short landscape screens keep the single-line text banner. */
-    @media (min-height: 28rem) and (forced-colors: none) {
-      .dedication-banner:has(.dedication-art) {
-        width: 100%;
-        max-width: 25rem;
-      }
-      .dedication-banner:has(.dedication-art) > span {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-      }
-      .dedication-art {
-        display: block;
-        width: 100%;
-        height: min(21dvh, 11rem);
-      }
-      @media (max-height: 45rem) {
-        .dedication-art { height: 17dvh; }
-      }
-      @media (min-aspect-ratio: 3/5) and (height > 36rem) {
-        .dedication-art { height: min(15dvh, 10rem); }
-      }
-      @media (orientation: landscape) and (max-height: 36rem) {
-        .dedication-art { height: 16dvh; margin-top: 0.45rem; }
-      }
-    }
-
-    .dedication-art > g:not(:first-child) { opacity: 0; }
-    @keyframes dedication-frame {
-      0% { opacity: 1; }
-      33.3333%, 100% { opacity: 0; }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .dedication-art > g { animation: dedication-frame var(--drawing-cycle) step-end infinite; }
-      .dedication-art > g:nth-child(2) { animation-delay: -470ms; }
-      .dedication-art > g:nth-child(3) { animation-delay: -235ms; }
-    }
-
-    #shuffle-all, #spread-joy-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5em;
-      min-height: 2.75rem;
-    }
-    #shuffle-all { justify-self: end; }
-    #spread-joy-btn {
-      font-size: var(--text-lead);
-      background: var(--paper);
-      border-color: currentColor;
-      color: var(--fg);
-    }
-    #shuffle-all svg, #spread-joy-btn svg {
-      width: 1.1em;
-      height: 1.1em;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.6;
-      stroke-linecap: round;
-      stroke-linejoin: round;
     }
 
     button, select, input {
@@ -440,68 +294,8 @@
       outline: 3px solid var(--focus);
       outline-offset: 2px;
     }
-    .skip-lyrics {
-      position: absolute;
-      z-index: calc(var(--z-chrome) + 1);
-      inset-inline-start: max(1rem, env(safe-area-inset-left));
-      inset-block-start: max(1rem, env(safe-area-inset-top));
-      padding: 0.625rem 1rem;
-      background: var(--fg);
-      color: var(--paper);
-    }
-    .skip-lyrics:not(:focus) {
-      clip-path: inset(50%);
-      pointer-events: none;
-    }
-    .skip-lyrics:hover { color: var(--paper); }
     #head canvas:focus-visible {
       outline-offset: -3px;
-    }
-
-    .head {
-      position: relative;
-      z-index: var(--z-stage);
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--stage);
-    }
-    .head.head-failed {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-      font-size: var(--text-caption);
-      line-height: 1.5;
-      padding: 1rem;
-      text-align: center;
-    }
-
-    /* Snow drifts across the entire full-bleed stage including behind lyrics */
-    #snow-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: var(--z-snow);
-    }
-
-    /* Minimal borderless floating lower-third karaoke + transport */
-    .cinema-dock {
-      position: relative;
-      background: linear-gradient(
-        to top,
-        var(--dock-scrim-strong) 0%,
-        var(--dock-scrim-mid) 78%,
-        var(--dock-scrim-clear) 100%
-      );
-      padding: 2rem 1.35rem 1rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.5rem;
-      pointer-events: auto;
     }
 
     /* Karaoke teleprompter with bouncing ball */
@@ -521,16 +315,15 @@
       transition-duration: 150ms;
       transition-timing-function: ease-out;
     }
-    .karaoke-root[data-mode="prelude"] .karaoke-prelude {
+    .hero-stage:has([data-mode="prelude"]) .karaoke-prelude {
       display: block;
     }
     @starting-style {
-      .karaoke-root[data-mode="prelude"] .karaoke-prelude {
+      .hero-stage:has([data-mode="prelude"]) .karaoke-prelude {
         opacity: 0;
       }
     }
     .karaoke-root[data-mode="prelude"] .karaoke-stage-line,
-    .karaoke-root[data-mode="prelude"] .karaoke-next,
     .karaoke-root[data-mode="prelude"] .karaoke-countin {
       display: none;
     }
@@ -541,11 +334,11 @@
       66.6667% { font-variation-settings: "DRAW" 100; }
     }
 
-    .karaoke-words,
-    .karaoke-next,
+    .karaoke-words {
+      font-family: var(--font-pen);
+    }
     .karaoke-dedication-body,
-    #dedication-preview-body,
-    .hymn-dedication {
+    #dedication-preview-body {
       font-family: var(--font-pen);
       font-variant-ligatures: contextual;
       @media (prefers-reduced-motion: no-preference) {
@@ -581,48 +374,16 @@
 
     .karaoke-countin {
       display: none;
-      margin: 0 0 0.25rem;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: var(--text-caption);
-      line-height: 1.3;
-      letter-spacing: 0.14em;
-      color: var(--muted);
-      transition-property: opacity;
-      transition-duration: 150ms;
-      transition-timing-function: ease-out;
     }
     .karaoke-root[data-mode="countin"] .karaoke-countin {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.55rem;
+      display: block;
     }
     @starting-style {
-      .karaoke-root[data-mode="countin"] .karaoke-countin,
       .karaoke-root[data-mode="countin"] .karaoke-words,
-      .karaoke-root[data-mode="countin"] .karaoke-next,
-      .karaoke-root[data-mode="singing"] .karaoke-words,
-      .karaoke-root[data-mode="singing"] .karaoke-next {
+      .karaoke-root[data-mode="singing"] .karaoke-words {
         opacity: 0;
       }
     }
-    .k-beat {
-      display: inline-block;
-      min-width: 1.25em;
-      color: var(--muted);
-      transition-property: color;
-      transition-duration: 150ms;
-      transition-timing-function: ease-out;
-    }
-    .k-beat.passed {
-      color: var(--yule-gold);
-    }
-    .k-beat.active {
-      color: var(--yule-red);
-      font-weight: 700;
-    }
-
     .karaoke-stage-line {
       position: relative;
       padding-block-start: 2.2rem;
@@ -676,27 +437,6 @@
       background: currentColor;
       margin-inline-end: 0.55em;
     }
-    #play-toggle:not([data-playing]) {
-      position: absolute;
-      z-index: 1;
-      top: 0;
-      left: 50%;
-      translate: -50% -50%;
-      width: clamp(3.5rem, 9dvh, 5.5rem);
-      aspect-ratio: 1;
-      background: transparent;
-      border: 0;
-      border-radius: 50%;
-      padding: 0;
-      outline-offset: 8px;
-    }
-    #play-toggle:not([data-playing]) #play-label {
-      position: absolute;
-      clip-path: inset(50%);
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-    }
     #prelude-cue, .karaoke-ball {
       position: absolute;
       pointer-events: none;
@@ -732,9 +472,6 @@
       border-block-end: 2px solid transparent;
       padding-block-end: 0.04em;
       color: var(--muted);
-      transition-property: color, border-color;
-      transition-duration: 120ms;
-      transition-timing-function: ease-out;
     }
     .karaoke-root[data-mode="idle"] .k-syl,
     .karaoke-root[data-mode="countin"] .k-syl {
@@ -749,20 +486,6 @@
       border-block-end-color: var(--yule-red);
     }
 
-    .karaoke-next {
-      margin: 0.42rem 0 0;
-      font-size: var(--text-next);
-      font-weight: 400;
-      line-height: 1.35;
-      color: var(--fg);
-      opacity: 0.76;
-      min-height: 1.35em;
-      text-wrap: balance;
-      overflow-wrap: break-word;
-      transition-property: opacity;
-      transition-duration: 150ms;
-      transition-timing-function: ease-out;
-    }
     @media (prefers-reduced-motion: no-preference) {
       /* Let the full-size arrow fade before the small ball's rim appears. */
       #prelude-cue #play-disc::after { transition: opacity 150ms ease-out 90ms; }
@@ -770,59 +493,17 @@
         #prelude-cue #play-disc::before { opacity: 1; }
         #prelude-cue #play-disc::after { opacity: 0; }
       }
-      .karaoke-prelude,
-      .karaoke-countin,
-      .karaoke-next {
+      .karaoke-prelude {
         transition-property: opacity, translate;
         transition-duration: 150ms;
         transition-timing-function: ease-out;
       }
       @starting-style {
-        .karaoke-root[data-mode="prelude"] .karaoke-prelude,
-        .karaoke-root[data-mode="countin"] .karaoke-countin,
-        .karaoke-root[data-mode="countin"] .karaoke-next,
-        .karaoke-root[data-mode="singing"] .karaoke-next {
+        .hero-stage:has([data-mode="prelude"]) .karaoke-prelude {
           opacity: 0;
           translate: 0 4px;
         }
       }
-      .k-beat {
-        transition-property: transform, color;
-      }
-      .k-beat.active {
-        transform: scale(1.28);
-      }
-    }
-
-    /* Hairline progress / audio level meter (invisible when idle) */
-    .meter {
-      width: 100%;
-      max-width: 24rem;
-      height: 2px;
-      border-radius: 2px;
-      background: var(--line);
-      overflow: hidden;
-      opacity: 0;
-      transition-property: opacity;
-      transition-duration: 150ms;
-      transition-timing-function: ease-out;
-    }
-    .meter[data-active="1"] {
-      opacity: 1;
-    }
-    .meter > i {
-      display: block;
-      height: 100%;
-      width: 100%;
-      background: var(--yule-red);
-      transform-origin: left center;
-      transform: scaleX(0);
-      transition-property: transform;
-      transition-duration: 80ms;
-      transition-timing-function: linear;
-    }
-    [dir="rtl"] .meter > i {
-      transform-origin: right center;
     }
 
     /* Transport controls */
@@ -872,7 +553,7 @@
       display: none;
     }
 
-    /* Below-the-fold inline sections (Spread the joy + Program) */
+    /* Card editor */
     .below-fold {
       container: below / inline-size;
       width: 100%;
@@ -892,15 +573,6 @@
       flex-direction: column;
       gap: 1.5rem;
       scroll-margin-block-start: 1.5rem;
-    }
-    .editorial-section + .editorial-section {
-      padding-block-start: 2.75rem;
-      border-block-start: 1px solid var(--line);
-    }
-    .section-head {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
     }
     .section-title {
       margin: 0;
@@ -1214,146 +886,6 @@
       min-height: 2.5rem;
     }
 
-    /* Program & Folklore section */
-    .hymn-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.35rem 0.75rem;
-      padding-block-end: 0.75rem;
-      border-block-end: 1px solid var(--line);
-    }
-    .hymn-numeral {
-      font-variant-numeric: tabular-nums;
-      font-size: var(--text-caption);
-      line-height: 1.2;
-      color: var(--muted);
-      white-space: nowrap;
-      margin-inline-end: 0.5em;
-    }
-    .hymn-title {
-      display: inline;
-      font-size: var(--text-title);
-      font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.015em;
-      text-wrap: balance;
-      margin: 0;
-    }
-    .hymn-seed {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: var(--text-meta);
-      line-height: 1.4;
-      color: var(--muted);
-    }
-    .hymn-meta {
-      width: 100%;
-      font-variant-numeric: tabular-nums;
-      font-size: var(--text-caption);
-      line-height: 1.45;
-      color: var(--muted);
-    }
-    .hymn-dedication {
-      margin: 0;
-      font-size: var(--text-dedication);
-      line-height: 1.45;
-      color: var(--muted);
-      max-width: 65ch;
-      text-wrap: pretty;
-      overflow-wrap: break-word;
-    }
-    .hymn-lines {
-      display: flex;
-      flex-direction: column;
-      gap: 0.8rem;
-      padding-block-end: 0.9rem;
-      border-block-end: 1px solid var(--line);
-    }
-    .hymn-line.refrain {
-      padding-inline-start: 1.25rem;
-    }
-    .hymn-line.refrain .hymn-words {
-      font-style: italic;
-      color: var(--refrain);
-    }
-    /* Keep a refrain phrase together when it fits on a line. */
-    .refrain .word-unit {
-      display: inline-block;
-      max-inline-size: 100%;
-      vertical-align: top;
-    }
-    .hymn-words {
-      margin: 0;
-      font-size: var(--text-verse);
-      line-height: 1.5;
-      text-wrap: balance;
-      overflow-wrap: break-word;
-    }
-    .syl {
-      border-block-end: 2px solid transparent;
-    }
-    .syl.active {
-      border-block-end-color: var(--yule-red);
-      color: var(--yule-red);
-    }
-    .hymn-footnote {
-      margin: 0;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: var(--text-meta);
-      line-height: 1.5;
-      color: var(--muted);
-      max-width: 65ch;
-      text-wrap: pretty;
-    }
-
-    .folklore-section {
-      padding-block-start: 1rem;
-      border-block-start: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-    .specimen-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
-      gap: 1rem 1.25rem;
-      padding-block-end: 0.95rem;
-      border-block-end: 1px solid var(--line);
-    }
-    .specimen-dish { grid-column: 1 / -1; }
-    .specimen-label {
-      font-size: var(--text-label);
-      line-height: 1.4;
-      color: var(--muted);
-      margin-block-end: 0.2rem;
-    }
-    .specimen-value {
-      font-size: var(--text-lead);
-      font-weight: 700;
-      line-height: 1.3;
-      overflow-wrap: break-word;
-    }
-    .specimen-note {
-      margin: 0.35rem 0 0;
-      font-size: var(--text-caption);
-      font-style: italic;
-      line-height: 1.5;
-      color: var(--muted);
-      max-width: 53ch;
-      text-wrap: pretty;
-    }
-    .decree-box {
-      margin: 0;
-      font-size: var(--text-body);
-      line-height: 1.55;
-      max-width: 53ch;
-      text-wrap: pretty;
-      overflow-wrap: break-word;
-    }
-
     @container below (width < 30rem) {
       .panel-grid { grid-template-columns: minmax(0, 1fr); }
       .share-fields { grid-template-columns: minmax(0, 1fr) auto; }
@@ -1376,7 +908,7 @@
       .panel-actions { grid-template-columns: minmax(0, 1fr); }
       details.customize-disclosure > summary { gap: 0.25rem; }
       button, .toggle { overflow-wrap: anywhere; }
-      .section-title, .hymn-title, .specimen-value { line-height: 1.4; }
+      .section-title { line-height: 1.4; }
     }
 
     @media (max-width: 720px) {
@@ -1390,146 +922,10 @@
       .panel-nav a {
         min-height: 2.75rem;
       }
-      .masthead {
-        padding: 0.55rem 0.9rem 0.2rem;
-        gap: 0.25rem 0.5rem;
-      }
-      .dedication-banner {
-        padding-block-start: 0.1rem;
-      }
-      button.ghost {
-        padding: 0.3rem 0.5rem;
-      }
-      .cinema-dock {
-        padding: 1.25rem 0.9rem 0.85rem;
-        gap: 0.42rem;
-      }
-      .karaoke-stage-line {
-        padding-block-start: 1.9rem;
-        min-height: 3.8rem;
-      }
-      .transport-buttons button { padding-inline: 0.85rem; }
-      #play-toggle:not([data-playing]) {
-        top: clamp(-4.5rem, 12rem - 30dvh, 0.375rem);
-      }
     }
-
-    @media (orientation: portrait) and (min-width: 721px) {
-      #play-toggle:not([data-playing]) { top: -4rem; }
-    }
-
-    @supports (grid-template-rows: subgrid) {
-      /* Share the spacer between the two layers so wrapped text makes room
-         for itself without cropping the snow or painting over the singers. */
-      .hero-stage {
-        grid-template-rows: auto minmax(0, 1fr) auto;
-      }
-      .cinema-world,
-      .cinema-shell {
-        position: relative;
-        grid-area: 1 / 1 / -1 / -1;
-        display: grid;
-        grid-template-rows: subgrid;
-      }
-      .head {
-        position: absolute;
-        grid-row: 2 / 3;
-        /* The camera leaves the lower quarter of its frame below the choir. */
-        height: 130%;
-      }
-      @media (orientation: portrait) and (min-width: 721px) {
-        .head { height: 114%; }
-      }
-      /* On tall phones only the longer spoken message needs the extra room. */
-      @media (aspect-ratio < 3/5) {
-        .hero-stage:not(:has(.karaoke-root[data-mode="prelude"])) .head {
-          grid-row: 1 / -1;
-          height: 100%;
-        }
-      }
-    }
-
-    @media (orientation: portrait) and (max-height: 40rem) {
-      .karaoke-prelude { padding-inline: 0; }
-      .karaoke-dedication-body {
-        font-size: 1rem;
-        max-block-size: 6lh;
-      }
-    }
-
-    @media (orientation: landscape) and (max-height: 36rem) {
-      .masthead { padding-block: 0; }
-      @container page (width >= 30rem) {
-        .masthead { grid-template-columns: 8rem minmax(0, 1fr) 8rem; }
-        .dedication-banner { grid-area: 1 / 2; }
-        #shuffle-all { grid-column: 3; }
-      }
-      .hero-stage button { min-height: 2.75rem; }
-      .cinema-dock {
-        padding-block: 0.5rem;
-        gap: 0.25rem;
-      }
-      #play-toggle:not([data-playing]) {
-        top: 0.5rem;
-        width: clamp(3.25rem, 14dvh, 4.5rem);
-      }
-      #prelude-cue { margin-top: -0.55rem; }
-      .karaoke-countin {
-        position: absolute;
-        inset: 0 0 auto;
-      }
-      .karaoke-stage-line {
-        padding-block-start: 3.75rem;
-        min-height: 0;
-      }
-      .cinema-dock:has(#play-toggle:not([data-playing])) .karaoke-stage-line {
-        padding-block-start: 3rem;
-      }
-      .karaoke-next { margin-block-start: 0.25rem; }
-      .karaoke-dedication-body {
-        max-inline-size: 100%;
-        max-block-size: 3lh;
-        overflow-y: auto;
-      }
-      .transport-bar { gap: 0.25rem 1rem; }
-      .transport-bar:has([data-playing]) { flex-flow: row wrap; }
-      .transport-buttons button { padding-inline: 0.85rem; }
-      .transport-bar:has([data-playing]) .transport-meta {
-        min-inline-size: 0;
-        flex-basis: min(19.5rem, 55%);
-      }
-      @container page (width < 30rem) {
-        .hero-stage { grid-template-rows: auto minmax(5rem, 1fr) auto; }
-      }
-    }
-
-    @container page (width < 32rem) {
-      .karaoke-words, .karaoke-next { line-height: 1.42; }
-    }
-
-    /* Let the stage grow vertically when enlarged type leaves too little
-       room for both the brand and Shuffle, or for Play below the banner. */
-    @container page (width < 18rem) {
-      .masthead {
-        grid-template-columns: minmax(0, 1fr);
-        justify-items: center;
-        gap: 0.25rem;
-        padding-inline: 0.3rem;
-      }
-      #shuffle-all { justify-self: center; }
-      .hero-stage { grid-template-rows: auto minmax(7rem, 1fr) auto; }
-      .hero-stage:not(:has(.karaoke-root[data-mode="prelude"])) .head {
-        grid-row: 2 / 3;
-        height: 115%;
-      }
-      .transport-buttons { flex-direction: column; }
-      .cinema-dock { padding-top: 0; }
-      #play-toggle:not([data-playing]) { top: -2rem; width: 2.75rem; }
-    }
-
     @media (forced-colors: active) {
       :focus-visible { outline-color: Highlight; }
-      .k-syl.active, .syl.active { border-block-end-color: CanvasText; }
+      .k-syl.active { border-block-end-color: CanvasText; }
       #play-disc { background: ButtonText; }
       #play-disc::before { background: ButtonFace; }
       #play-disc, #play-disc::before { forced-color-adjust: none; }
@@ -1544,59 +940,53 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="./yule/broadcast.css" />
 </head>
 <body>
-  <a class="skip-lyrics" href="#hymn-title">Skip to lyrics</a>
   <main>
+    <div class="card-workspace">
     <section class="hero-stage" id="hero-stage" aria-label="Yuletide wireframe choir stage">
       <h1 class="sr-only">Unglish Yuletide Hymnal</h1>
-      <div class="cinema-shell">
-        <header class="masthead">
-          <div class="masthead-brand">
-            <span class="crest" aria-hidden="true">
-              <span class="spot-gold">✶</span>
-              <span class="spot-green">❖</span>
-              <span class="spot-red">✶</span>
-            </span>
-            <span class="brand-title">Unglish</span>
+      <button id="spread-joy-btn" aria-controls="spread-joy" aria-expanded="false" type="button">Spread the joy</button>
+      <div id="cinema-world">
+        <div id="broadcast-set">
+          <div id="scenery" aria-hidden="true"></div>
+          <div id="tube">
+            <div id="tv-title" aria-hidden="true"><small>The Royal</small>Unglish<br>Christmas<small>Broadcast</small></div>
+            <div id="head-frame"><div id="head"></div></div>
+            <button type="button" id="tune" aria-label="Play carol on television"></button>
+            <div class="karaoke-root" id="karaoke-root" data-mode="idle" aria-live="off">
+              <p class="karaoke-countin" aria-hidden="true"></p>
+              <div class="karaoke-stage-line">
+                <span id="karaoke-ball" class="karaoke-ball" aria-hidden="true"></span>
+                <p class="karaoke-words">Composing Yuletide carol…</p>
+              </div>
+            </div>
           </div>
-
-          <button class="ghost" id="shuffle-all" type="button">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c5 0 8-12 13-12h3m-3-3 3 3-3 3"/></svg>
-            Shuffle
+          <span id="prelude-cue" aria-hidden="true"></span>
+          <button class="knob" id="play-toggle" type="button">
+            <span id="play-ring" aria-hidden="true"></span>
+            <span id="play-disc" aria-hidden="true"></span>
+            <span class="sr-only" id="play-label">Play carol</span>
           </button>
-
+          <button class="knob" id="channel" type="button" aria-label="Next scene"></button>
+        </div>
+        <canvas id="snow-canvas" aria-hidden="true"></canvas>
+        <canvas id="aurora" aria-hidden="true"></canvas>
+      </div>
+      <div class="card-paper">
+        <div class="masthead">
           <p class="dedication-banner" id="dedication-banner" data-empty="1"></p>
-        </header>
-
-        <div class="stage-spacer" aria-hidden="true"></div>
-
+        </div>
+        <p class="sr-only" id="personal-note" dir="auto"></p>
         <section class="cinema-dock" aria-label="Karaoke lyrics and playback">
-          <div class="karaoke-root" id="karaoke-root" data-mode="idle" aria-live="off">
-            <span id="prelude-cue" aria-hidden="true"></span>
-            <div class="karaoke-prelude">
-              <p class="karaoke-dedication-body"></p>
-              <p class="karaoke-dedication-sig"></p>
-              <button class="ghost" id="skip-prelude" type="button" hidden>Skip prelude</button>
-            </div>
-            <p class="karaoke-countin" aria-hidden="true"></p>
-            <div class="karaoke-stage-line">
-              <span id="karaoke-ball" class="karaoke-ball" aria-hidden="true"></span>
-              <p class="karaoke-words">Composing Yuletide carol…</p>
-            </div>
-            <p class="karaoke-next"></p>
+          <button class="ghost" id="skip-prelude" type="button" hidden>Skip prelude</button>
+          <div class="karaoke-prelude">
+            <p class="karaoke-dedication-body" dir="auto"></p>
+            <p class="karaoke-dedication-sig"></p>
           </div>
-
-          <div class="meter" id="meter" data-active="0" aria-hidden="true"><i id="level"></i></div>
-
           <div class="transport-bar">
-            <div class="transport-buttons">
-              <button id="play-toggle" type="button"><span id="play-disc" aria-hidden="true"></span><span id="play-label">Play carol</span></button>
-              <button id="spread-joy-btn" type="button">
-                <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="m3 6 9 7 9-7"/></svg>
-                Spread the joy
-              </button>
-            </div>
+            <div id="signed" dir="auto"></div>
             <div class="transport-meta">
               <div class="transport-status" id="status" role="status" aria-live="polite"></div>
               <span class="transport-status" id="status-progress" aria-live="off"></span>
@@ -1606,25 +996,23 @@
         </section>
       </div>
 
-      <div class="cinema-world" id="cinema-world">
-        <div class="head" id="head"></div>
-        <canvas id="snow-canvas" aria-hidden="true"></canvas>
-      </div>
     </section>
 
-    <div class="below-fold">
-      <!-- Inline section: Spread the joy (dedication + hidden-by-default customize + preview + share) -->
-      <section class="editorial-section" id="spread-joy" aria-labelledby="spread-joy-heading">
+    <div class="below-fold editor-sheet">
+      <section class="editorial-section" id="spread-joy" aria-labelledby="spread-joy-heading" hidden>
         <div class="section-head">
-          <h2 class="section-title" id="spread-joy-heading" tabindex="-1">Dedicate and send a carol</h2>
-          <p class="section-lead">
-            Personalize the spoken holiday dedication that plays during the prelude, then preview
-            it on stage or copy a link to share.
-          </p>
+          <h2 class="section-title" id="spread-joy-heading" tabindex="-1">Make it yours</h2>
+          <button type="button" class="ghost" id="close-editor" aria-label="Close editor">
+            <span>Close</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M5 4Q12 13 19 19M19 5Q11 12 5 20"/>
+            </svg>
+          </button>
         </div>
+        <p class="section-lead">The choir will read your greeting before the carol.</p>
 
         <div class="panel-grid">
-          <label class="field">Dedicated to
+          <label class="field wide audience-field">Dedicated to
             <select id="audience" name="audience">
               <option value="unglish">Followers of Unglish</option>
               <option value="friends">Friends</option>
@@ -1633,7 +1021,7 @@
               <option value="custom">A specific person</option>
             </select>
           </label>
-          <label class="field">Recipient name (optional)
+          <label class="field">Their name
             <input
               id="recipient"
               dir="auto"
@@ -1644,21 +1032,7 @@
               autocomplete="off"
             />
           </label>
-          <label class="field">How this year felt
-            <select id="year-tone" name="year">
-              <option value="great">A great year</option>
-              <option value="hard">A hard year</option>
-              <option value="strange">A strange year</option>
-            </select>
-          </label>
-          <label class="field">Wish for the year ahead
-            <select id="wish-tone" name="wish">
-              <option value="peace">Peace and rest</option>
-              <option value="courage">Bold new beginnings</option>
-              <option value="together">More time together</option>
-            </select>
-          </label>
-          <label class="field wide">Signed (optional)
+          <label class="field">From (optional)
             <input
               id="sender"
               dir="auto"
@@ -1669,16 +1043,67 @@
               autocomplete="name"
             />
           </label>
+          <div id="greeting-mode" class="wide" role="group" aria-label="Greeting">
+            <button type="button" id="write-note" aria-pressed="true">Write my own</button>
+            <button type="button" id="ready-made" aria-pressed="false">Ready-made</button>
+          </div>
+          <label id="own-note" class="field wide"><span class="sr-only">Your message</span>
+            <textarea id="message" rows="3" maxlength="280" dir="auto"
+              placeholder="I still laugh about the time we…" aria-describedby="message-help"></textarea>
+          </label>
+          <div class="wide" id="message-help">
+            <span id="message-hint">Leave blank for a ready-made greeting.</span>
+            <span id="remaining"></span>
+          </div>
+          <button class="ghost wide" id="undo-message" type="button" hidden>Undo</button>
         </div>
+        <details id="prompt-details" class="customize-disclosure">
+          <summary>Help me write it</summary>
+          <div class="panel-grid">
+            <label class="field">How this year felt
+              <select id="year-tone" name="year">
+                <option value="great">A great year</option>
+                <option value="hard">A hard year</option>
+                <option value="strange">A strange year</option>
+              </select>
+            </label>
+            <label class="field">Wish for the year ahead
+              <select id="wish-tone" name="wish">
+                <option value="peace">Peace and rest</option>
+                <option value="courage">Bold new beginnings</option>
+                <option value="together">More time together</option>
+              </select>
+            </label>
+          </div>
+          <p id="suggestion" dir="auto"></p>
+          <button class="secondary" type="button" id="use-suggestion">Use this wording</button>
+        </details>
 
         <blockquote class="dedication-preview" id="dedication-preview">
-          <span id="dedication-preview-body"></span>
+          <span id="dedication-preview-body" dir="auto"></span>
           <span class="dedication-preview-sig" id="dedication-preview-sig"></span>
         </blockquote>
+        <button class="ghost" id="edit-greeting" type="button" hidden>Edit this greeting</button>
 
+        <div class="mix">
+          <div class="mix-head">
+            <h3 id="theme-heading">Theme</h3>
+            <button class="ghost" id="undo-shuffle" aria-label="Undo shuffle" type="button" hidden>Undo</button>
+            <button class="ghost" id="shuffle-all" type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c5 0 8-12 13-12h3m-3-3 3 3-3 3"/></svg>
+              Shuffle
+            </button>
+          </div>
+          <div id="scene-picker" role="group" aria-labelledby="theme-heading"></div>
+          <p id="mix-status" role="status" class="sr-only"></p>
+        </div>
         <details class="customize-disclosure" id="customize-details">
-          <summary>Customize carol, voice, and stage</summary>
+          <summary>Fine-tune the show</summary>
           <div class="customize-body">
+            <div class="shuffle-options">
+              <p>Lock your favourites. Shuffle changes the rest.</p>
+              <div id="locks" role="group" aria-label="Keep these choices when shuffling"></div>
+            </div>
             <div class="panel-grid">
               <label class="field wide">Carol
                 <select id="carol" name="carol">
@@ -1748,55 +1173,22 @@
           </div>
         </details>
 
-        <div class="panel-actions">
-          <button id="preview-card" type="button">Preview on stage</button>
-          <button class="secondary" id="copy-link" type="button">Copy link</button>
+        <div class="panel-actions export-actions">
           <button class="secondary" id="copy-text" type="button">Copy lyrics</button>
           <button class="secondary" id="download-card" type="button">Download PNG</button>
         </div>
-
-        <p class="panel-status" id="share-status" role="status" aria-live="polite">
-          Share links preserve your dedication, carol, seed, voice, and headpieces.
-        </p>
-      </section>
-
-      <!-- Inline section: Program & folklore (below the fold) -->
-      <section class="editorial-section" id="program-section" aria-labelledby="hymn-title">
-        <div class="hymn-header">
-          <div>
-            <span class="hymn-numeral" id="hymn-no">No. 1</span>
-            <h2 class="hymn-title" id="hymn-title" tabindex="-1">Deck the Halls</h2>
+        <div class="editor-footer">
+          <div class="panel-actions send-actions">
+            <button class="secondary" id="preview-card" type="button">Preview card</button>
+            <button id="copy-link" type="button">Copy card link</button>
           </div>
-          <span class="hymn-seed" id="hymn-seed">seed #2512</span>
-          <div class="hymn-meta" id="hymn-meta">Nos Galan · 8.9.8.9.8.9.8.9 · 3-part · 127 BPM</div>
-        </div>
-        <p class="hymn-dedication" id="hymn-dedication" hidden></p>
-        <div class="hymn-lines" id="hymn-lines"></div>
-        <p class="hymn-footnote" id="hymn-footnote"></p>
-
-        <div class="folklore-section">
-          <div class="specimen-grid">
-            <div>
-              <div class="specimen-label">Observed feast</div>
-              <div class="specimen-value" id="feast-name">—</div>
-            </div>
-            <div>
-              <div class="specimen-label">Honorary title</div>
-              <div class="specimen-value" id="honorific">—</div>
-            </div>
-            <div class="specimen-dish">
-              <div class="specimen-label">Ritual dish</div>
-              <div class="specimen-value" id="dish-name">—</div>
-              <p class="specimen-note" id="dish-note"></p>
-            </div>
-          </div>
-          <p class="decree-box" id="decree-text"></p>
-          <div class="panel-actions">
-            <button class="secondary" id="speak-decree" type="button">Speak decree</button>
-          </div>
+          <p class="panel-status" id="share-status" role="status" aria-live="polite"></p>
         </div>
       </section>
     </div>
+
+    </div>
+
   </main>
 
   <footer class="panel-colophon">

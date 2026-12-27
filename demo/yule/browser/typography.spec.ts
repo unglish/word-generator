@@ -43,34 +43,20 @@ test("the karaoke ball follows the active syllable when the lettering arrives la
     .toBeLessThan(1);
 });
 
-test("three pen drawings keep karaoke syllables in place", async ({ page }) => {
+test("karaoke keeps a still handwriting frame even when the rest of the card moves", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/yule.html?to=Morgan&carol=deck&seed=2512&snow=0");
   const words = page.locator(".karaoke-words");
+  await expect(words.locator(".k-syl").first()).toBeAttached();
+  await page.locator("#karaoke-root").evaluate(el => el.setAttribute("data-mode","singing"));
   await expect(words.locator(".k-syl").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const drawings = await words.evaluate((el) => {
-    const animation = el.getAnimations().find(
-      (a) => a instanceof CSSAnimation && a.animationName === "pen-drawing",
-    );
-    if (!animation) throw new Error("Missing pen animation");
-    animation.pause();
-    // Sample on either side of each step, allowing for fractional CSS percentages.
-    return [1, 234, 236, 469, 471, 704, 706].map((time) => {
-      animation.currentTime = time;
-      const positions = Array.from(el.querySelectorAll(".k-syl"), (syl) => {
-        const { x, y, width, height } = syl.getBoundingClientRect();
-        return [x, y, width, height];
-      });
-      return { axis: getComputedStyle(el).fontVariationSettings, positions };
-    });
-  });
-  expect(drawings.map(({ axis }) => axis)).toEqual(
-    [0, 0, -100, -100, 100, 100, 0].map((value) => `"DRAW" ${value}`),
-  );
-  expect(drawings[0].positions.length).toBeGreaterThan(0);
-  for (const drawing of drawings) expect(drawing.positions).toEqual(drawings[0].positions);
+  await expect(words).toHaveCSS("animation-name", "none");
+  await expect(words).toHaveCSS("font-variation-settings", "normal");
+  await expect(page.locator("#tube .k-page:visible")).toHaveCount(1);
+  await expect(page.locator("#tube .k-row:visible")).toHaveCount(2);
+  await expect(words).toHaveCSS("transform", "none");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(words).toHaveCSS("animation-name", "none");
   await expect(words).toHaveCSS("font-variation-settings", "normal");
@@ -78,7 +64,7 @@ test("three pen drawings keep karaoke syllables in place", async ({ page }) => {
 
 test("long titles wrap over a single native carol picker at 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/yule.html?carol=rudolph");
+  await page.goto("/yule.html?write=1&carol=rudolph");
   await page.locator("#customize-details summary").press("Enter");
   const picker = page.getByRole("combobox", { name: "Carol", exact: true });
   const value = page.locator("#carol + .select-value");
@@ -106,22 +92,27 @@ test("long titles wrap over a single native carol picker at 320px", async ({ pag
 
 test("double text size leaves room for the brand, dedication and Play", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/yule.html?to=Morgan&carol=rudolph&seed=999999999");
+  await page.goto("/yule.html?write=1&to=Morgan&carol=rudolph&seed=999999999");
+  const standardLeading = await page.locator(".karaoke-words").evaluate((el) => {
+    const style = getComputedStyle(el);
+    return parseFloat(style.lineHeight) / parseFloat(style.fontSize);
+  });
+  expect(standardLeading).toBeCloseTo(1.14, 2);
   await page.locator("#customize-details summary").press("Enter");
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
   await expect(page.locator("#dedication-banner bdi")).toHaveText("Morgan");
   const layout = await page.evaluate(() => {
     const element = (selector: string) => document.querySelector(selector)!;
     const rect = (selector: string) => element(selector).getBoundingClientRect();
-    const brand = element(".masthead-brand");
-    const header = element(".hymn-header");
+    const brand = element("#tv-title");
+    const header = element(".section-head");
     return {
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       headerOverflow: header.scrollWidth - header.clientWidth,
       brandOverflow: brand.scrollWidth - brand.clientWidth,
-      bannerBottom: rect("#dedication-banner").bottom,
+      bannerTop: rect("#dedication-banner").top,
       play: rect("#play-toggle").toJSON(),
-      lyricsTop: rect(".karaoke-words").top,
+      editorTop: rect("#spread-joy").top,
       leading: parseFloat(getComputedStyle(element(".karaoke-words")).lineHeight) /
         parseFloat(getComputedStyle(element(".karaoke-words")).fontSize),
     };
@@ -129,36 +120,27 @@ test("double text size leaves room for the brand, dedication and Play", async ({
   expect(layout.overflow).toBe(0);
   expect(layout.headerOverflow).toBe(0);
   expect(layout.brandOverflow).toBe(0);
-  expect(layout.bannerBottom).toBeLessThan(layout.play.top);
-  expect(layout.play.bottom).toBeLessThan(layout.lyricsTop);
+  expect(layout.play.bottom).toBeLessThan(layout.bannerTop);
+  expect(layout.play.bottom).toBeLessThan(layout.editorTop);
   expect(layout.leading).toBeGreaterThanOrEqual(1.4);
 });
 
-test("highlighting a syllable never moves another word on the hymn sheet", async ({ page }) => {
+test("switching themes keeps the buttons in place at narrow widths", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/yule.html?seed=2512&snow=0");
-  await expect(page.locator(".syl").first()).toBeAttached();
-  const moved = await page.evaluate(async () => {
-    await document.fonts.ready;
-    const picker = document.querySelector<HTMLSelectElement>("#carol")!;
-    for (const option of Array.from(picker.options)) {
-      picker.value = option.value;
-      picker.dispatchEvent(new Event("change", { bubbles: true }));
-      for (const line of Array.from(document.querySelectorAll(".hymn-words"))) {
-        const syllables = Array.from(line.querySelectorAll(".syl"));
-        const before = syllables.map((syl) => syl.getBoundingClientRect());
-        for (const active of syllables) {
-          active.classList.add("active");
-          const shifted = syllables.some((syl, index) => {
-            const { x, y } = syl.getBoundingClientRect();
-            return x !== before[index].x || y !== before[index].y;
-          });
-          active.classList.remove("active");
-          if (shifted) return { carol: option.value, line: line.textContent };
-        }
-      }
-    }
-    return null;
-  });
-  expect(moved).toBeNull();
+  await page.goto("/yule.html?write=1");
+  await page.evaluate(() => document.fonts.ready);
+  const choices = page.locator("#scene-picker button");
+  const positions = () => choices.evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const { x, width, height, y } = button.getBoundingClientRect();
+      return [x, y + scrollY, width, height];
+    }),
+  );
+  const before = await positions();
+  expect(before).toHaveLength(5);
+  for (const choice of await choices.all()) {
+    await choice.click();
+    await expect(choice).toHaveAttribute("aria-pressed", "true");
+    expect(await positions()).toEqual(before);
+  }
 });

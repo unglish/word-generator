@@ -92,7 +92,6 @@ export interface ChoirAudioEngineDeps {
 
 export class ChoirAudioEngine {
   ctx: AudioContext | null = null;
-  analyser: AnalyserNode | null = null;
   readonly sampleRate = SYNTH_SAMPLE_RATE;
 
   private readonly createWorker: () => Worker;
@@ -130,7 +129,7 @@ export class ChoirAudioEngine {
   }
 
   get graphReady(): boolean {
-    return !!this.master && !!this.analyser;
+    return !!this.master;
   }
 
   get outputNode(): AudioNode | null {
@@ -157,8 +156,7 @@ export class ChoirAudioEngine {
       this.ctx &&
       this.ctx.state === "running" &&
       !this.needsUnlock &&
-      this.master &&
-      this.analyser
+      this.master
     ) {
       return;
     }
@@ -180,16 +178,11 @@ export class ChoirAudioEngine {
   }
 
   private ensureMasterGraph(ctx: AudioContext): void {
-    if (this.master && this.analyser) return;
+    if (this.master) return;
     const master = ctx.createGain();
     master.gain.value = 1;
-    const analyser = ctx.createAnalyser();
-    analyser.fftSize = 256;
-    analyser.smoothingTimeConstant = 0.6;
     master.connect(ctx.destination);
-    master.connect(analyser);
     this.master = master;
-    this.analyser = analyser;
   }
 
   private unlockOutput(ctx: AudioContext, dest: AudioNode): void {

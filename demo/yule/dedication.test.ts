@@ -1,3 +1,4 @@
+import { greetingTrack } from "./greeting.ts";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,6 +10,7 @@ import {
   WISHES,
   YEAR_TONES,
   buildDedicationPhrases,
+  dedicationWordSizes,
   composeSolemnDedication,
   dedicationSpeechCacheKey,
   resolveDedicationTarget,
@@ -172,6 +174,11 @@ describe("dedication state persistence in state.ts", () => {
     expect(serializeYuleParams(parsed)).toBe("?seed=2512&carol=deck&to=Aunt+Mabel");
   });
 
+  it("keeps a specific person selected when reloading an unfinished draft", () => {
+    const draft = serializeYuleParams({ ...DEFAULT_YULE_PARAMS, audience: "custom", to: "" });
+    expect(parseYuleParams(draft).audience).toBe("custom");
+  });
+
   it("round-trips non-default audience, year, wish, and sender cleanly", () => {
     const cases: readonly YuleParams[] = [
       {
@@ -265,6 +272,30 @@ async function loadChimeraPlanners() {
 }
 
 describe("dedication speech cache key and fallbacks", () => {
+  it("follows spoken words through diphthongs, punctuation, line breaks and the sign-off", async () => {
+    const {planners, engine} = await loadChimeraPlanners();
+    const config = {...DEFAULT_YULE_PARAMS, message: "Save me a seat at the piano. 🎹\nI’ll bring the terrible harmonies.", from: "Ryan"};
+    const phrases = buildDedicationPhrases(config, planners);
+    const plan = engine.planPhrases(phrases, {body: {female:0, child:0}, t0:0, rate:1, f0:118});
+    const {lines, notes} = greetingTrack(config, phrases, plan, engine.plannedCounts);
+    expect(lines[0].words.map(w => w.written).join(" ")).toBe("Save me a seat at the piano. 🎹");
+    expect(lines.at(-1)?.words.map(w => w.written).join(" ")).toBe("With warmth, Ryan");
+    expect(notes[0].startSec).toBe(plan.segments[0].t0);
+    expect(notes[1].startSec).toBe(plan.segments[4].t0);
+    expect(notes.at(-1)?.endSec).toBe(plan.segments.at(-1)?.t1);
+  });
+
+  it("speaks only the written note, followed by the optional signature", async () => {
+    const { planners } = await loadChimeraPlanners();
+    const message = "See you by the tree.";
+    const config = { ...DEFAULT_YULE_PARAMS, message };
+    const phrases = buildDedicationPhrases(config, planners);
+    expect(phrases.map(p => p.segments)).toEqual(planners.textToPhrases(message).map(p => p.segments));
+    const signed = buildDedicationPhrases({ ...config, from: "Morgan" }, planners);
+    expect(signed.length).toBe(phrases.length + 1);
+    expect(signed[phrases.length - 1].pause).toBeGreaterThan(0);
+  });
+
   it("builds distinct, whitespace-normalized cache keys across dedication fields and voiceId", () => {
     const base: DedicationConfig = {
       audience: "custom",
@@ -371,6 +402,13 @@ describe("Chimera spoken dedication planning and synthesis", () => {
               rate: 0.92,
               f0: 118,
             });
+            const {body: text, signature} = composeSolemnDedication(config);
+            const track = greetingTrack(config, phrases, plan, engine.plannedCounts);
+            const words = (text + " " + signature).trim().split(/\s+/);
+            expect(dedicationWordSizes(config, phrases)).toHaveLength(words.length);
+            expect(track.lines.flatMap(line => line.words.map(word => word.written))).toEqual(words);
+            expect(track.notes.at(-1)?.endSec).toBe(plan.segments.at(-1)?.t1);
+            expect(track.notes.every((note,i) => note.startSec >= (track.notes[i-1]?.endSec ?? 0))).toBe(true);
             expect(plan.gestures.length).toBeGreaterThan(0);
             expect(plan.gestures.length).toBeLessThanOrEqual(4000);
             expect(plan.end).toBeGreaterThanOrEqual(5);

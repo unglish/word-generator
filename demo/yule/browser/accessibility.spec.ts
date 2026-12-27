@@ -1,21 +1,19 @@
 import { expect, test } from "@playwright/test";
+import { installPlaybackClock } from "./playbackClock.ts";
 
-test("the first Tab offers a direct route to the current lyrics", async ({ page }) => {
+test("the first Tab opens the editor and Close returns to the card", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/yule.html?carol=silent");
-  const title = page.getByRole("heading", { name: "Silent Night" });
-  await expect(title).toBeAttached();
   await page.keyboard.press("Tab");
-  const link = page.getByRole("link", { name: "Skip to lyrics" });
-  await expect(link).toBeFocused();
-  await expect(link).toBeInViewport({ ratio: 1 });
+  const open = page.getByRole("button", { name: "Spread the joy" });
+  await expect(open).toBeFocused();
+  await expect(open).toBeInViewport({ ratio: 1 });
   await page.keyboard.press("Enter");
-  await expect(title).toBeFocused();
-  await expect(title).toBeInViewport({ ratio: 1 });
-  await page.keyboard.press("Space");
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(
-    await title.evaluate((el) => el.getBoundingClientRect().top + window.scrollY),
-  );
+  await expect(page.locator("#spread-joy-heading")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#close-editor")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(open).toBeFocused();
   await expect(page.locator("#play-toggle")).toHaveText("Play carol");
 });
 
@@ -39,6 +37,7 @@ test("opening and exploring the stage leaves playback to the listener", async ({
     el.dispatchEvent(new KeyboardEvent("keydown", { key: "+", ctrlKey: true, cancelable: true })),
   );
   expect(zoomAllowed).toBe(true);
+  await page.locator("#spread-joy-btn").click();
   await page.locator("#shuffle-all").click();
   await expect(page.locator("body")).not.toHaveAttribute("data-audio-requested", "yes");
   const play = page.locator("#play-toggle");
@@ -46,21 +45,12 @@ test("opening and exploring the stage leaves playback to the listener", async ({
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`controls and lyrics stay legible in ${colorScheme} mode`, async ({ page }) => {
+  test(`controls and theme labels stay legible in ${colorScheme} mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/yule.html");
-    await expect(page.locator(".refrain").first()).toBeAttached();
-    const phrases = page.locator(".refrain").first().locator(".word-unit");
-    await expect(phrases).toHaveCount(2);
-    for (const phrase of await phrases.all()) {
-      expect(await phrase.evaluate((el) => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        return range.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight);
-      })).toBe(true);
-    }
     await page.locator("#spread-joy-btn").press("Enter");
+    await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await expect(page.locator("#audience")).toBeFocused();
     const ratios = await page.evaluate(() => {
@@ -83,12 +73,12 @@ for (const colorScheme of ["light", "dark"] as const) {
         button: contrast(style("#copy-link").borderColor),
         input: contrast(style("#recipient").borderColor),
         focus: contrast(style("#audience").outlineColor),
-        refrain: contrast(style(".refrain .hymn-words").color),
+        theme: contrast(style("#scene-picker button").color),
         label: contrast(style("label.field").color),
       };
     });
     expect(Math.min(ratios.button, ratios.input, ratios.focus)).toBeGreaterThanOrEqual(3);
-    expect(Math.min(ratios.refrain, ratios.label)).toBeGreaterThanOrEqual(4.5);
+    expect(Math.min(ratios.theme, ratios.label)).toBeGreaterThanOrEqual(4.5);
     await expect(page.locator("#audience")).toHaveCSS("transition-duration", "0s");
     await expect(page.locator("#audience")).toHaveCSS("font-size", "16px");
     await page.locator("#recipient").fill("ليلى");
@@ -100,12 +90,14 @@ test("forced colors keep the focus outline and the active syllable marker", asyn
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto("/yule.html");
   await page.keyboard.press("Tab");
-  const skip = page.getByRole("link", { name: "Skip to lyrics" });
-  await expect(skip).toBeFocused();
-  await expect(skip).toHaveCSS("outline-style", "solid");
-  await page.keyboard.press("Enter");
-  const syllable = page.locator(".syl").first();
-  await syllable.evaluate((el) => el.classList.add("active"));
+  const open = page.locator("#spread-joy-btn");
+  await expect(open).toBeFocused();
+  await expect(open).toHaveCSS("outline-style", "solid");
+  const clock = await installPlaybackClock(page);
+  await page.locator("#play-toggle").press("Enter");
+  await clock.scheduled();
+  await clock.seek(4.7);
+  const syllable = page.locator(".k-syl.active");
   await expect(syllable).toHaveCSS("border-bottom-width", "2px");
   const visible = await syllable.evaluate((el) => {
     const border = getComputedStyle(el).borderBottomColor;

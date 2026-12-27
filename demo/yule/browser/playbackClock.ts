@@ -2,6 +2,8 @@ import { expect, type Page } from "@playwright/test";
 
 // Drive the real controls and karaoke renderer without audio devices, workers or timers.
 export async function installPlaybackClock(page: Page) {
+  // Wait for the speech planner to mount before driving the audio clock.
+  await page.locator("#head canvas, #head.head-failed").first().waitFor({ state: "attached" });
   const clock = await page.evaluateHandle(
     async ([audioPath, backingPath]) => {
       const { choirAudio } = await import(audioPath);
@@ -15,7 +17,7 @@ export async function installPlaybackClock(page: Page) {
         start: () => {
           if (timing.fail) throw new Error("Test playback failure");
         },
-        renderAndPlayNarration: () => Promise.resolve({ endAt: 1 }),
+        renderAndPlayNarration: () => Promise.resolve({ startAt: 0.05, durationSec: 0.95, endAt: 1 }),
         prepareChoir: () => Promise.resolve({ durationSec: 10 }),
         playPreparedChoir: (
           _key: string,

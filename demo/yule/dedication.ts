@@ -89,6 +89,7 @@ export const WISH_BY_ID: Readonly<Record<WishId, WishOption>> = {
 };
 
 export interface DedicationConfig {
+  readonly message?: string;
   readonly audience: AudienceId;
   readonly to: string;
   readonly year: YearToneId;
@@ -140,6 +141,11 @@ function resolveBannerTarget(
   return option.bannerLabel;
 }
 
+/** Editable starting point, leaving room for a personal addition. */
+export function suggestMessage(config: DedicationConfig): string {
+  return `Dear ${resolveDedicationTarget(config)}, ${YEAR_REFLECTION[config.year]} ${WISH_BLESSING[config.wish]}`;
+}
+
 export function composeSolemnDedication(
   config: DedicationConfig,
 ): ComposedDedication {
@@ -147,7 +153,7 @@ export function composeSolemnDedication(
   const bannerTarget = resolveBannerTarget(config);
   const reflection = YEAR_REFLECTION[config.year] ?? YEAR_REFLECTION.great;
   const blessing = WISH_BLESSING[config.wish] ?? WISH_BLESSING.peace;
-  const body = `Dear ${addressee}, ${reflection} ${HEART_STATEMENT} ${blessing}`;
+  const body = config.message?.trim() || `Dear ${addressee}, ${reflection} ${HEART_STATEMENT} ${blessing}`;
   const trimmedFrom = config.from.trim();
   const signature = trimmedFrom.length > 0 ? `With warmth, ${trimmedFrom}` : "";
 
@@ -254,12 +260,8 @@ function resolveTargetSegments(
   return planners.tokenizeIpa(audienceIpa);
 }
 
-export function buildDedicationPhrases(
-  config: DedicationConfig,
-  planners: DedicationSpeechPlanners,
-): Phrase[] {
-  const trimmedFrom = config.from.trim();
-  const hasFrom = trimmedFrom.length > 0;
+function defaultPhrases(config: DedicationConfig, planners: DedicationSpeechPlanners): Phrase[] {
+  const hasFrom = config.from.trim().length > 0;
 
   const openingSegments = joinSegmentGroups(
     planners.tokenizeIpa(OPENING_IPA),
@@ -268,7 +270,7 @@ export function buildDedicationPhrases(
   const reflectionIpa = YEAR_REFLECTION_IPA[config.year] ?? YEAR_REFLECTION_IPA.great;
   const blessingIpa = WISH_BLESSING_IPA[config.wish] ?? WISH_BLESSING_IPA.peace;
 
-  const rawPhrases: Phrase[] = [
+  return [
     makeStatementPhrase(openingSegments, OPENING_PAUSE_SEC),
     makeStatementPhrase(planners.tokenizeIpa(reflectionIpa), REFLECTION_PAUSE_SEC),
     makeStatementPhrase(
@@ -284,8 +286,20 @@ export function buildDedicationPhrases(
       hasFrom ? WISH_BEFORE_SIG_PAUSE_SEC : 0,
     ),
   ];
+}
 
-  if (hasFrom) {
+export function buildDedicationPhrases(
+  config: DedicationConfig,
+  planners: DedicationSpeechPlanners,
+): Phrase[] {
+  const trimmedFrom = config.from.trim();
+  const note = config.message?.trim();
+  const rawPhrases = note ? [...planners.textToPhrases(note)] : defaultPhrases(config, planners);
+  if (trimmedFrom) {
+    if (note && rawPhrases.length) {
+      const last = rawPhrases.length - 1;
+      rawPhrases[last] = { ...rawPhrases[last], pause: WISH_BEFORE_SIG_PAUSE_SEC };
+    }
     const fromSegments = flattenPhraseSegments(planners.textToPhrases(trimmedFrom));
     const signatureSegments = joinSegmentGroups(
       planners.tokenizeIpa(SIGNATURE_PREFIX_IPA),
@@ -312,9 +326,40 @@ export function dedicationSpeechCacheKey(
   return JSON.stringify([
     config.audience,
     normalizedTo,
+    config.message?.trim() || "",
     config.year,
     config.wish,
     config.from.trim(),
     voiceId.trim(),
   ]);
+}
+
+// The hand-written IPA uses dots between syllables. The tokenizer marks both
+// dots and spaces as word ends, so reunite syllables for the printed greeting.
+export function dedicationWordSizes(config: DedicationConfig, phrases: readonly Phrase[]): number[] {
+  const audience = config.audience === "custom" ? "unglish" : config.audience;
+  const target = config.audience === "custom" && config.to.trim() ? "" : AUDIENCE_IPA[audience];
+  const script = config.message?.trim() ? [] : [
+    OPENING_IPA + " " + target,
+    YEAR_REFLECTION_IPA[config.year],
+    ...HEART_STATEMENT_CLAUSES_IPA,
+    WISH_BLESSING_IPA[config.wish],
+  ];
+  return phrases.flatMap(({segments}, index) => {
+    const groups = script[index]?.trim().split(" ") ?? [];
+    const sizes: number[] = [];
+    let start = 0;
+    let syllables = 0;
+    segments.forEach((segment, i) => {
+      const last = i === segments.length - 1;
+      if (!segment.wordEnd && !last) return;
+      const count = groups[sizes.length]?.split(".").length ?? 1;
+      syllables++;
+      if (!last && syllables < count) return;
+      sizes.push(i + 1 - start);
+      start = i + 1;
+      syllables = 0;
+    });
+    return sizes;
+  });
 }

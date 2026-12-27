@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CarolLine, TimedCarolNote } from "./lyrics.ts";
-import { computeKaraokeBall, mountKaraokeStage, type SyllableBox } from "./karaoke.ts";
+import { computeKaraokeBall, phraseRows, mountKaraokeStage, type SyllableBox } from "./karaoke.ts";
 
 function makeNote(
   startSec: number,
@@ -50,6 +50,34 @@ const LINE_1_BOXES: readonly SyllableBox[] = [
   { noteIndex: 3, centerX: 55, topY: 50, width: 40 },
   { noteIndex: 4, centerX: 145, topY: 50, width: 42 },
 ];
+
+describe("stationary karaoke phrases", () => {
+  it("balances two rows, keeps short phrases intact and paginates only at word boundaries", () => {
+    expect(phraseRows([40, 50, 50, 70], 10, 170)).toEqual([[2, 4]]);
+    expect(phraseRows([35, 30], 10, 150)).toEqual([[2]]);
+    expect(phraseRows([210, 190, 110, 110], 10, 200)).toEqual([
+      [1, 2],
+      [3, 4],
+    ]);
+    expect(phraseRows([60, 15, 30, 40], 8, 130, ["From", "the", "two", "cats"])).toEqual([[1, 4]]);
+    expect(phraseRows([], 10, 150)).toEqual([]);
+  });
+
+  it("holds the last syllable of a row instead of crossing the lettering diagonally", () => {
+    const boxes = [LINE_0_BOXES[0], { ...LINE_0_BOXES[1], centerX: 12, topY: 96 }];
+    expect(computeKaraokeBall(boxes, SAMPLE_NOTES, 0, 0.15).x).toBe(40);
+    expect(computeKaraokeBall(boxes, SAMPLE_NOTES, 0, 0.2)).toMatchObject({ x: 12, y: 96 });
+  });
+
+  it("lands on the next sung word after a breath and changes the underline at its start", () => {
+    const spoken = [makeNote(0, 0.3, 0, 0, 0), makeNote(0.6, 1, 0, 1, 0)];
+    const at = (time: number) => computeKaraokeBall(LINE_0_BOXES, spoken, 0, time);
+    expect(at(0.3).x).toBeCloseTo(80);
+    expect(at(0.59999).activeNoteIndex).toBe(0);
+    expect(at(0.59999).x).toBeCloseTo(120);
+    expect(at(0.6)).toMatchObject({ activeNoteIndex: 1, x: 120, y: 50 });
+  });
+});
 
 describe("computeKaraokeBall", () => {
   it("starts at syllable 0 centerX at u=0, peaks above topY at u=0.5, and lands at syllable 1 as u->1", () => {
@@ -331,6 +359,9 @@ class MockElement implements MockNode {
   }
 
   getBoundingClientRect(): DOMRect {
+    if (this.classList.contains("k-word") || this.textContent === "\u00a0") {
+      return { width: this.textContent.length * 10 } as DOMRect;
+    }
     if (this.classList.contains("k-syl")) {
       const idx = Number(this.dataset.noteIndex ?? "0");
       return {
@@ -449,18 +480,42 @@ afterEach(() => {
 });
 
 describe("mountKaraokeStage", () => {
-  it("keeps refrain groups together in both lines without changing the source lyrics", () => {
+  it("shows the next phrase in the breath, with no preview or moving text", () => {
+    const root = setupKaraokeDom();
+    const handle = mountKaraokeStage(root as unknown as HTMLElement);
+    const notes = SAMPLE_NOTES.map((n, i) => (i === 2 ? { ...n, endSec: 1.5 } : n));
+    handle.setLines(SAMPLE_LINES, notes);
+    const visible = () =>
+      root
+        .querySelectorAll(".k-page")
+        .filter((p) => !p.hidden)
+        .map((p) => p.textContent);
+    handle.updateSinging(1.35);
+    expect(visible()).toEqual(["Blin tral fawn"]);
+    handle.updateSinging(1.55);
+    expect(visible()).toEqual(["Snel grim"]);
+    handle.updateSinging(1.72);
+    expect(visible()).toEqual(["Snel grim"]);
+    handle.updateSinging(0.1);
+    expect(visible()).toEqual(["Blin tral fawn"]);
+    handle.dispose();
+  });
+
+  it("preserves the hyphens and timing of a refrain on its own page", () => {
     const root = setupKaraokeDom();
     const handle = mountKaraokeStage(root as unknown as HTMLElement);
     const word = {
       written: "Snel-grim",
       ipa: "snɛl-gɹɪm",
-      syllables: [{ text: "Snel-", noteIndex: 3 }, { text: "grim", noteIndex: 4 }],
+      syllables: [
+        { text: "Snel-", noteIndex: 3 },
+        { text: "grim", noteIndex: 4 },
+      ],
     };
     handle.setLines([SAMPLE_LINES[0], { ...SAMPLE_LINES[1], words: [word] }], SAMPLE_NOTES);
-    expect(root.querySelector(".karaoke-next")?.textContent).toBe("Snel\u2011grim");
+    expect(root.querySelector(".karaoke-next")).toBeNull();
     handle.updateSinging(1.8);
-    expect(root.querySelector(".karaoke-words")?.textContent).toBe("Snel\u2011grim");
+    expect(root.querySelectorAll(".k-page").find((page) => !page.hidden)?.textContent).toBe("Snel\u2011grim");
     expect(word.written).toBe("Snel-grim");
     expect(word.syllables[0].text).toBe("Snel-");
     handle.dispose();
@@ -534,53 +589,48 @@ describe("mountKaraokeStage", () => {
     handle.dispose();
   });
 
-  it("renders count-in beats with active/passed classes, Line 0 + Line 1 preview, and bounces the ball", () => {
+  it("counts down one digit per beat while keeping the first phrase and ball in place", () => {
     const root = setupKaraokeDom();
     const handle = mountKaraokeStage(root as unknown as HTMLElement);
     handle.setLines(SAMPLE_LINES, SAMPLE_NOTES);
 
     // Move to Line 1 first to verify updateCountIn snaps back to Line 0
     handle.updateSinging(1.8);
-    expect(root.querySelector(".karaoke-words")?.textContent).toBe("Snel grim");
+    expect(root.querySelectorAll(".k-page").find((page) => !page.hidden)?.textContent).toBe("Snel grim");
 
     handle.updateCountIn(2, 4, 0.5);
 
     expect(root.dataset.mode).toBe("countin");
-    expect(root.querySelector(".karaoke-words")?.textContent).toBe("Blin tral fawn");
-    expect(root.querySelector(".karaoke-next")?.textContent).toBe("Snel grim");
+    expect(root.querySelectorAll(".k-page").find((page) => !page.hidden)?.textContent).toBe("Blin tral fawn");
+    expect(root.querySelector(".karaoke-next")).toBeNull();
     expect(root.querySelector(".karaoke-countin")?.getAttribute("aria-live")).toBe("off");
 
-    const beats = root.querySelectorAll(".k-beat");
-    expect(beats.map((b) => b.textContent)).toEqual(["1", "2", "3", "4"]);
-    expect(beats[0].classList.contains("passed")).toBe(true);
-    expect(beats[0].classList.contains("active")).toBe(false);
-    expect(beats[1].classList.contains("passed")).toBe(true);
-    expect(beats[1].classList.contains("active")).toBe(false);
-    expect(beats[2].classList.contains("active")).toBe(true);
-    expect(beats[2].classList.contains("passed")).toBe(false);
-    expect(beats[3].classList.contains("active")).toBe(false);
-    expect(beats[3].classList.contains("passed")).toBe(false);
+    const counter = root.querySelector(".karaoke-countin")!;
+    expect(counter.textContent).toBe("2");
 
     const ball = root.querySelector(".karaoke-ball");
     expect(ball?.style.opacity).toBe("1");
-    // At beatPhase = 0.5, hop = 1 -> y = 40 - 22 = 18.00px, x = 30 + 22 = 52.00px
-    expect(ball?.style.transform).toContain("translate3d(52.00px, 18.00px, 0)");
+    // At beatPhase = 0.5, hop = 1 -> y = 40 - 16 = 24.00px, x = first syllable centre
+    expect(ball?.style.transform).toContain("translate3d(52.00px, 24.00px, 0)");
 
     // Calling again with same (beatIndex, totalBeats) keeps exact same DOM nodes and moves ball to landing
     handle.updateCountIn(2, 4, 0.0);
-    expect(root.querySelectorAll(".k-beat")[2]).toBe(beats[2]);
+    expect(counter.textContent).toBe("2");
     expect(ball?.style.transform).toContain("translate3d(52.00px, 40.00px, 0)");
 
-    // 3/4 waltz count-in updates to 3 beats and clamps out-of-range beatIndex
+    const countdown = (total: number) => Array.from({ length: total }, (_, beat) => {
+      handle.updateCountIn(beat, total, 0);
+      return counter.textContent;
+    });
+    expect(countdown(4)).toEqual(["4", "3", "2", "1"]);
+    expect(countdown(3)).toEqual(["3", "2", "1"]);
     handle.updateCountIn(5, 3, 0.25);
-    const waltzBeats = root.querySelectorAll(".k-beat");
-    expect(waltzBeats.map((b) => b.textContent)).toEqual(["1", "2", "3"]);
-    expect(waltzBeats[2].classList.contains("active")).toBe(true);
+    expect(counter.textContent).toBe("1");
 
     handle.dispose();
   });
 
-  it("restores idle mode, Line 0, Line 1 preview, and resting ball on reset", () => {
+  it("restores idle mode, the first word, and resting ball on reset", () => {
     const root = setupKaraokeDom();
     const handle = mountKaraokeStage(root as unknown as HTMLElement);
     handle.setLines(SAMPLE_LINES, SAMPLE_NOTES);
@@ -593,9 +643,9 @@ describe("mountKaraokeStage", () => {
     handle.reset();
 
     expect(root.dataset.mode).toBe("idle");
-    expect(root.querySelector(".karaoke-words")?.textContent).toBe("Blin tral fawn");
-    expect(root.querySelector(".karaoke-next")?.textContent).toBe("Snel grim");
-    expect(root.querySelectorAll(".k-beat")).toHaveLength(0);
+    expect(root.querySelectorAll(".k-page").find((page) => !page.hidden)?.textContent).toBe("Blin tral fawn");
+    expect(root.querySelector(".karaoke-next")).toBeNull();
+    expect(root.querySelector(".karaoke-countin")?.textContent).toBe("");
     const ball = root.querySelector(".karaoke-ball");
     expect(ball?.style.opacity).toBe("1");
     expect(ball?.style.transform).toBe("translate3d(52.00px, 40.00px, 0) scale(1.000, 1.000)");

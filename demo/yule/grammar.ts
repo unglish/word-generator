@@ -255,8 +255,8 @@ export const YULE_FOLKLORE_GRAMMAR: GrammarRules = {
 const MAX_LEXICON_CACHE = 12;
 const lexiconCache = new Map<string, Lexicon>();
 
-export function getYuleLexicon(seed: number, morph: boolean): Lexicon {
-  const key = `${seed}:${morph ? "some" : "few"}`;
+export function getYuleLexicon(seed: number, morph: boolean, size: "standard" | "expanded" = "standard"): Lexicon {
+  const key = `${seed}:${morph ? "some" : "few"}:${size}`;
   const existing = lexiconCache.get(key);
   if (existing) {
     lexiconCache.delete(key);
@@ -267,7 +267,9 @@ export function getYuleLexicon(seed: number, morph: boolean): Lexicon {
   const lexicon = createLexicon({
     seed,
     generator,
-    sizes: { noun: 30, verb: 24, adjective: 22, adverb: 8 },
+    sizes: size === "standard"
+      ? { noun: 30, verb: 24, adjective: 22, adverb: 8 }
+      : { noun: 90, verb: 72, adjective: 66, adverb: 24 },
     suffixes: morph ? "some" : "few",
   });
 

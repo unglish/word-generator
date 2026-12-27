@@ -279,6 +279,23 @@ describe("renderYuleCardCanvas", () => {
     expect(footerCall?.maxWidth).toBe(rightW);
   });
 
+  it("prints the selected ready-made greeting on exported cards", () => {
+    const dom = setupCardDom({ charWidth: 8 });
+    renderYuleCardCanvas(makeSheet({ preset: true, year: "hard", wish: "together" }), null, { dark: false });
+    const text = dom.fillTexts.map(call => call.text).join(" ");
+    expect(text).toContain("heavy days");
+    expect(text).toContain("more time together.");
+  });
+
+  it("exports even a long personal note in full above the footer", () => {
+    const dom = setupCardDom({ charWidth: 16 });
+    const message = "W".repeat(280);
+    renderYuleCardCanvas(makeSheet({ message }), null, { dark: false });
+    const lines = dom.fillTexts.filter(call => /^W+$/.test(call.text));
+    expect(lines.map(call => call.text).join("")).toBe(message);
+    expect(Math.max(...lines.map(call => call.y))).toBeLessThan(560);
+  });
+
   it("draws the first two sample carol lines without IPA pronunciation guides", () => {
     const dom = setupCardDom({ charWidth: 8 });
     const sheet = makeSheet({ carol: "deck", seed: 2512 });

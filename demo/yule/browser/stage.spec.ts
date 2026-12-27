@@ -30,15 +30,16 @@ for (const [width, height] of [
       const idle = {
         stage: rect(".hero-stage"),
         play: rect("#play-toggle"),
-        shuffle: rect("#shuffle-all"),
+        tube: rect("#tube"),
         banner: rect(".dedication-banner"),
         share: rect("#spread-joy-btn"),
         status: rect("#status"),
         words: rect(".karaoke-words"),
       };
       const root = document.querySelector("#karaoke-root")!;
+      document.querySelector("#hero-stage")!.classList.add("playing");
       root.setAttribute("data-mode", "countin");
-      document.querySelector(".karaoke-countin")!.textContent = "1 2 3 4";
+      document.querySelector(".karaoke-countin")!.textContent = "4";
       document.querySelector("#status")!.textContent = "";
       document.querySelector("#play-toggle")!.setAttribute("data-playing", "");
       document.querySelector("#play-label")!.textContent = "Stop";
@@ -49,7 +50,7 @@ for (const [width, height] of [
         beats: rect(".karaoke-countin"),
         ball: rect(".karaoke-ball"),
         words: rect(".karaoke-words"),
-        next: rect(".karaoke-next"),
+        strip: rect(".karaoke-stage-line"),
       };
       root.setAttribute("data-mode", "singing");
       document.querySelector("#status")!.textContent = "No. 8 · Rudolph the Red-Nosed Reindeer";
@@ -58,28 +59,32 @@ for (const [width, height] of [
       return { idle, countIn, singing };
     });
 
-    expect(idle.stage.height).toBe(height);
-    expect(idle.banner.bottom).toBeLessThanOrEqual(idle.shuffle.bottom);
-    for (const button of [idle.play, idle.shuffle, idle.share, countIn.stop]) {
+    expect(idle.stage.height).toBeGreaterThan(0);
+    expect(idle.play.left).toBeGreaterThan(idle.tube.right);
+    expect(idle.share.bottom).toBeLessThan(idle.play.top);
+    for (const button of [idle.play, idle.share, countIn.stop]) {
       expect(button.height).toBeGreaterThanOrEqual(44);
       expect(button.left).toBeGreaterThanOrEqual(0);
       expect(button.right).toBeLessThanOrEqual(width);
       expect(button.bottom).toBeLessThanOrEqual(height);
     }
-    expect((idle.play.left + idle.play.right) / 2).toBeCloseTo(width / 2);
-    expect(idle.play.bottom).toBeLessThan(idle.words.top);
+    expect(idle.words.height).toBe(0);
     expect(idle.status.top).toBeGreaterThanOrEqual(idle.share.bottom);
-    expect(idle.status.bottom).toBeLessThanOrEqual(height);
-    const { choir, beats, ball, words, next } = countIn;
-    // The singers occupy roughly the upper three quarters of the camera frame.
+    expect(idle.banner.top).toBeGreaterThan(idle.play.bottom);
+    const { choir, beats, strip, words } = countIn;
     expect(choir.height).toBeGreaterThan(0);
-    expect(choir.top + 0.75 * choir.height).toBeLessThan(beats.top);
-    expect(beats.bottom).toBeLessThan(ball.top);
-    expect(ball.bottom).toBeLessThan(words.bottom);
-    expect(words.bottom).toBeLessThanOrEqual(next.top);
-    expect(next.bottom).toBeLessThan(countIn.stop.top);
+    expect(choir.bottom).toBeGreaterThan(words.top);
+    expect(choir.top).toBeLessThan(words.top);
+    expect(beats.top).toBeGreaterThanOrEqual(words.bottom);
+    expect(beats.bottom).toBeLessThan(idle.tube.bottom);
+    expect(beats.left).toBeCloseTo(strip.left, 0);
+    expect(beats.right).toBeLessThan(strip.left + (strip.right - strip.left) * 0.1);
+    expect(strip.left).toBeGreaterThan(idle.tube.left);
+    expect(strip.right).toBeLessThan(idle.tube.right);
+    expect(words.bottom).toBeLessThan(idle.tube.bottom);
+    await expect(page.locator(".karaoke-next")).toHaveCount(0);
     expect(singing.play).toEqual(countIn.stop);
-    expect(singing.time.bottom).toBeLessThanOrEqual(height);
+    expect(singing.time.top).toBeGreaterThan(words.bottom);
   });
 }
 
@@ -120,6 +125,7 @@ for (const [width, height] of [
     await page.goto(`/yule.html?to=${recipient}&from=${sender}&year=hard&wish=together`);
     await expect(page.locator("#status")).toContainText("Deck the Halls");
     await page.evaluate(() => {
+      document.querySelector("#hero-stage")!.classList.add("playing");
       document
         .querySelector("#karaoke-root")!
         .setAttribute("data-mode", "prelude");
@@ -143,9 +149,8 @@ for (const [width, height] of [
     await expect(body).toBeInViewport({ ratio: 1 });
     const choir = await bounds(page, "#head");
     expect(choir.height).toBeGreaterThan(0);
-    expect(choir.top + 0.75 * choir.height).toBeLessThan(
-      (await bounds(page, ".karaoke-dedication-body")).top,
-    );
+    const text = await bounds(page, ".karaoke-dedication-body");
+    expect(choir.bottom <= text.top || choir.right <= text.left).toBe(true);
     const skip = await bounds(page, "#skip-prelude");
     expect(
       await body.evaluate((el) => {
@@ -159,14 +164,40 @@ for (const [width, height] of [
   });
 }
 
-test("desktop keeps the dedication and status on their own rows", async ({ page }) => {
+test("portrait tablets keep the illustrated name close to the snow and the signature in view", async ({ page }) => {
+  await page.goto("/yule.html?to=Morgan&from=Ryan");
+  await expect(page.locator("#status")).toContainText("Deck the Halls");
+  for (const [width, height] of [[640, 800], [768, 1024], [820, 1180], [1024, 1366]]) {
+    await page.setViewportSize({ width, height });
+    const set = await bounds(page, "#broadcast-set");
+    const art = await bounds(page, ".dedication-art");
+    expect(art.top - set.bottom).toBeGreaterThanOrEqual(0);
+    expect(art.top - set.bottom).toBeLessThanOrEqual(48);
+    await expect(page.locator("#signed")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#status")).toBeInViewport({ ratio: 1 });
+    await expect.poll(async () => {
+      const glass = await bounds(page, "#tube");
+      return (glass.right - glass.left) / glass.height;
+    }).toBeCloseTo(4 / 3, 2);
+  }
+});
+
+test("desktop places the taller TV on the left and the dedication midway down the right third", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/yule.html?to=Morgan");
   await expect(page.locator("#status")).toContainText("Deck the Halls");
   await expect(page.locator("#dedication-banner bdi")).toHaveText("Morgan");
-  expect((await bounds(page, ".dedication-banner")).top).toBeGreaterThan(
-    (await bounds(page, "#shuffle-all")).bottom,
-  );
+  const banner = await bounds(page, ".dedication-banner");
+  const tube = await bounds(page, "#tube");
+  const cabinet = await bounds(page, "#scenery .cel:first-child .cabinet rect:first-of-type");
+  const dedication = await bounds(page, ".card-paper");
+  expect(banner.left).toBeGreaterThan(cabinet.right);
+  expect((dedication.top + dedication.bottom) / 2).toBeCloseTo(900 / 2, 0);
+  expect(banner.bottom).toBeGreaterThan(tube.top);
+  expect((cabinet.left + cabinet.right) / 2).toBeCloseTo(1440 * 0.35, -1);
+  expect((tube.right - tube.left) / tube.height).toBeCloseTo(4 / 3, 2);
+  expect(tube.height).toBeGreaterThan(900 * 0.44);
+  expect(tube.bottom).toBeLessThan(cabinet.bottom);
   expect((await bounds(page, "#status")).top).toBeGreaterThan(
     (await bounds(page, "#spread-joy-btn")).bottom,
   );

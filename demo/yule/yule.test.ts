@@ -306,8 +306,19 @@ describe("Yuletide deterministic broadsheet and 3-part harmony generation", () =
     }
   });
 
-  it("generates all 5 carols cleanly across distinct seeds with morph on and off", () => {
-    for (const seed of [2500, 2507, 2512, 2517, 2519]) {
+  it("recovers a sparse lyric vocabulary without changing the seed or another carol", () => {
+    const draft = { ...DEFAULT_YULE_PARAMS, seed: 1001, message: "Save me a seat." };
+    const original = buildYuleBroadsheet(draft);
+    const twelve = { ...draft, carol: "twelve" as const };
+    const card = buildYuleBroadsheet(twelve);
+    expect(card.params).toEqual(twelve);
+    expect(card.lines).toHaveLength(CAROL_BY_ID.twelve.phrases.length);
+    expect(buildYuleBroadsheet(draft).lines).toEqual(original.lines);
+    expect(buildYuleBroadsheet(twelve).lines).toEqual(card.lines);
+  });
+
+  it("generates all carols cleanly across distinct seeds with morph on and off", () => {
+    for (const seed of [1013, 2500, 2507, 2512, 2517, 2519]) {
       for (const morph of [true, false]) {
         for (const carol of CAROLS) {
           const sheet = buildYuleBroadsheet({
@@ -454,7 +465,16 @@ describe("Yuletide deterministic broadsheet and 3-part harmony generation", () =
     const summary = formatShareText(sheet, url);
     expect(summary).toContain("Deck the Halls");
     expect(summary).toContain("Inspector Puddle");
+    expect(summary).not.toContain(sheet.folklore.decree);
+    expect(summary).not.toContain("Ritual dish:");
     expect(summary).toContain(url);
+  });
+
+  it("includes the selected ready-made greeting when copying lyrics", () => {
+    const sheet = buildYuleBroadsheet({ ...DEFAULT_YULE_PARAMS, preset: true, year: "hard", wish: "together" });
+    const text = formatShareText(sheet, "https://example.org/yule/");
+    expect(text).toContain("heavy days");
+    expect(text).toContain("more time together.");
   });
 
   it("includes preset audience and signature in formatShareText while ignoring stale custom to", () => {

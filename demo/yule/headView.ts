@@ -3,7 +3,7 @@ import { Anatomy3D } from "../vocal/chimera/ui/render/anatomy3d.ts";
 import { DEFAULT_VIEW } from "../vocal/chimera/ui/render/anatomy.ts";
 import { VoiceModel } from "../vocal/chimera/ui/analysis.ts";
 import { sameBody, type BodyMix } from "../vocal/chimera/ui/body.ts";
-import { V, clearCss, clearHex, isDarkTheme, syncTheme } from "../vocal/chimera/ui/colors.ts";
+import { V, clearHex, isDarkTheme, syncTheme } from "../vocal/chimera/ui/colors.ts";
 import { NEUTRAL } from "../vocal/chimera/wasm/engine.ts";
 import type { TelemetryMessage } from "../vocal/chimera/worklet/protocol.ts";
 import type { ColorSpot, ConcreteHeadpieceId, VoicePartId } from "./carols.ts";
@@ -64,6 +64,7 @@ export interface HeadChoreographyPose {
 }
 
 export interface MountYuleChoirOptions {
+  readonly soloPreview?: () => boolean;
   readonly introTween?: boolean;
   readonly getChoreography?: () => ChoreographySnapshot;
 }
@@ -846,7 +847,7 @@ export function mountYuleChoir(
   try {
     gl = new THREE.WebGLRenderer({
       antialias: true,
-      alpha: false,
+      alpha: true,
       powerPreference: "high-performance",
     });
   } catch {
@@ -865,7 +866,7 @@ export function mountYuleChoir(
     };
   }
   gl.outputColorSpace = THREE.LinearSRGBColorSpace;
-  gl.setClearColor(clearHex, 1);
+  gl.setClearColor(0, 0);
 
   const sharedScene = new THREE.Scene();
   sharedScene.fog = new THREE.Fog(clearHex, 40, 180);
@@ -1021,11 +1022,11 @@ export function mountYuleChoir(
   };
 
   const fit = (): void => {
-    const b = wrap.getBoundingClientRect();
+    // A canvas resize erases its pixels. Defer both resize and redraw to the
+    // same animation frame, and measure the screen before the TV rotation.
     dpr = maxDpr();
-    w = Math.max(1, Math.round(b.width));
-    h = Math.max(1, Math.round(b.height));
-    resizeSlotGeometry();
+    w = Math.max(1, wrap.clientWidth);
+    h = Math.max(1, wrap.clientHeight);
     dirty = true;
   };
 
@@ -1136,11 +1137,9 @@ export function mountYuleChoir(
 
   const applyTheme = (): void => {
     syncTheme();
-    gl.setClearColor(clearHex, 1);
     if (sharedScene.fog instanceof THREE.Fog) {
       sharedScene.fog.color.set(clearHex);
     }
-    wrap.style.background = clearCss;
     rebuildAllHeadpieces();
     dirty = true;
   };
@@ -1160,6 +1159,7 @@ export function mountYuleChoir(
   const renderScene = (dt: number, elapsed: number): void => {
     bobClock += dt;
     if (!snapshotting && maxDpr() !== dpr) fit();
+    if (w !== lastGlW || h !== lastGlH || dpr !== lastGlDpr) resizeSlotGeometry();
 
     if (introActive) {
       introClock = Math.min(1, introClock + dt / 1.15);
@@ -1192,8 +1192,11 @@ export function mountYuleChoir(
     groupTarget.set(0, isPortrait ? 9.2 : 10.5, 0);
 
     const halfFov = Math.tan((sharedCamera.fov * Math.PI) / 360);
-    const halfW = count === 3 ? 35 : count === 2 ? 24 : count === 1 ? 13 : 13 + (count - 1) * 10.5;
-    const halfH = isPortrait ? 24.0 : 25.5;
+    const solo = !snapshotting && count === 3 && opts?.soloPreview?.();
+    const halfW = solo ? 12 : count === 3 ? 35 : count === 2 ? 24 : count === 1 ? 13 : 13 + (count - 1) * 10.5;
+    // Bring the live singers shoulder to shoulder. The saved card uses the original framing.
+    const spacing = !snapshotting && !solo && count === 3 ? 0.83 : 1;
+    const halfH = solo ? 19.5 : !snapshotting && count === 3 ? 23.5 : isPortrait ? 24.0 : 25.5;
     const baseDist =
       Math.max(halfH / halfFov, halfW / (halfFov * Math.max(0.35, sharedCamera.aspect))) * 1.08;
     const dist = baseDist * zoom;
@@ -1222,9 +1225,11 @@ export function mountYuleChoir(
 
     for (let i = 0; i < count; i += 1) {
       const rt = runtimes[i];
-      const placement = computeTrioPlacement(i, count);
-      rt.slotRoot.position.set(placement.x, placement.y, placement.z);
-      rt.slotRoot.rotation.set(0, placement.baseYaw, 0);
+      rt.slotRoot.visible = !solo || rt.config.part === "lead";
+      if (!rt.slotRoot.visible) continue;
+      const placement = computeTrioPlacement(i, solo ? 1 : count);
+      rt.slotRoot.position.set(placement.x * spacing, placement.y, placement.z);
+      rt.slotRoot.rotation.set(0, solo ? -Math.PI / 2 - 0.42 : placement.baseYaw, 0);
 
       const rawTele = audio.telemetryFor(rt.config.part);
       const tele = rawTele && sameBody(rawTele.body, rt.model.body) ? rawTele : null;
@@ -1358,8 +1363,8 @@ export function mountYuleChoir(
         h = prevH;
         dpr = prevDpr;
         resizeSlotGeometry();
-        renderScene(0, 0);
         snapshotting = false;
+        renderScene(0, 0);
       }
     },
     dispose() {

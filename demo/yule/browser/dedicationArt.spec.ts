@@ -15,7 +15,7 @@ test("the scarf cycles through three drawings without moving the dedication", as
     .poll(() =>
       art.evaluate((el) => el.getAnimations({ subtree: true }).length),
     )
-    .toBe(3);
+    .toBe(1);
   const initial = await art.boundingBox();
   const frames = await art.evaluate((el) => {
     const drawings = Array.from(el.children);
@@ -45,7 +45,7 @@ test("changing the dedication restores text for unsupported characters and force
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/yule.html");
+  await page.goto("/yule.html?write=1");
   const banner = page.locator("#dedication-banner");
   const art = banner.locator("svg");
   const recipient = page.locator("#recipient");

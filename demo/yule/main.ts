@@ -1,3 +1,6 @@
+import { greetingTrack, greetingLines } from "./greeting.ts";
+import { mountAurora } from "./aurora.ts";
+import { mountBroadcast } from "./broadcast.ts";
 import { initChimera } from "../vocal/chimera/wasm/chimera.ts";
 import {
   CHOIR_PART_DEFS,
@@ -25,6 +28,7 @@ import type { ChoirHandle, ChoirSlotConfig, ChoreographySnapshot } from "./headV
 import {
   buildDedicationPhrases,
   composeSolemnDedication,
+  suggestMessage,
   dedicationSpeechCacheKey,
   type AudienceId,
   type WishId,
@@ -50,7 +54,6 @@ import {
   type CountInSchedule,
 } from "./midiBacking.ts";
 import {
-  buildDecreeCacheKey,
   buildSkipCountInSchedule,
   canShowSkipPrelude,
   formatIdleCarolStatus,
@@ -62,6 +65,9 @@ import {
 import { mountPlayDisc } from "./playDisc.ts";
 import { mountSnowfall, type SnowfallHandle } from "./snow.ts";
 import {
+  SCENES,
+  sanitizeMessage,
+  type Lock,
   MAX_YULE_SEED,
   MIN_YULE_SEED,
   parseYuleParams,
@@ -74,6 +80,7 @@ import {
 
 interface YulePlannerApi {
   readonly planSong: typeof import("../vocal/chimera/wasm/engine.ts").planSong;
+  readonly plannedCounts: typeof import("../vocal/chimera/wasm/engine.ts").plannedCounts;
   readonly planPhrases: typeof import("../vocal/chimera/wasm/engine.ts").planPhrases;
   readonly tokenizeIpa: typeof import("../vocal/chimera/wasm/engine.ts").tokenizeIpa;
   readonly textToPhrases: (text: string) => import("../vocal/chimera/wasm/types.ts").Phrase[];
@@ -100,13 +107,10 @@ const preludeCue = $<HTMLSpanElement>("prelude-cue");
 const karaokeBall = $<HTMLSpanElement>("karaoke-ball");
 const moveDisc = mountPlayDisc($<HTMLSpanElement>("play-disc"));
 const shuffleBtn = $<HTMLButtonElement>("shuffle-all");
-const decreeBtn = $<HTMLButtonElement>("speak-decree");
 const skipPreludeBtn = document.getElementById("skip-prelude") as HTMLButtonElement | null;
 const statusEl = $<HTMLDivElement>("status");
 const statusProgressEl = document.getElementById("status-progress") as HTMLSpanElement | null;
 const transportTimeEl = document.getElementById("transport-time") as HTMLSpanElement | null;
-const meterEl = $<HTMLDivElement>("meter");
-const levelEl = $<HTMLElement>("level");
 
 const carolSel = $<HTMLSelectElement>("carol");
 const voiceSel = $<HTMLSelectElement>("voice");
@@ -114,20 +118,6 @@ const hatSel = $<HTMLSelectElement>("hat");
 const backingChk = $<HTMLInputElement>("backing");
 const morphChk = $<HTMLInputElement>("morph");
 const snowChk = $<HTMLInputElement>("snow");
-
-const hymnNoEl = $<HTMLSpanElement>("hymn-no");
-const hymnTitleEl = $<HTMLHeadingElement>("hymn-title");
-const hymnMetaEl = $<HTMLDivElement>("hymn-meta");
-const hymnSeedEl = $<HTMLSpanElement>("hymn-seed");
-const hymnDedicationEl = $<HTMLParagraphElement>("hymn-dedication");
-const hymnLinesEl = $<HTMLDivElement>("hymn-lines");
-const hymnFootnoteEl = $<HTMLParagraphElement>("hymn-footnote");
-
-const feastNameEl = $<HTMLDivElement>("feast-name");
-const dishNameEl = $<HTMLDivElement>("dish-name");
-const dishNoteEl = $<HTMLParagraphElement>("dish-note");
-const honorificEl = $<HTMLDivElement>("honorific");
-const decreeEl = $<HTMLParagraphElement>("decree-text");
 
 const audienceSel = $<HTMLSelectElement>("audience");
 const recipientInput = $<HTMLInputElement>("recipient");
@@ -162,20 +152,111 @@ const syncAudience = bindSelectLabel(audienceSel);
 const syncPickers = [carolSel, voiceSel, hatSel, yearToneSel, wishToneSel].map(bindSelectLabel);
 
 const midiBacking = new MidiBackingEngine();
-const karaoke: KaraokeHandle = mountKaraokeStage(karaokeRootEl);
+const karaoke: KaraokeHandle = mountKaraokeStage(karaokeRootEl, heroStageEl.querySelector<HTMLElement>(".karaoke-prelude")!);
 
-let params: YuleParams = parseYuleParams(window.location.search);
+// Keep personal notes out of HTTP requests. Shared links open a clean
+// recipient view, while editing keeps the same data in the current tab.
+function isCard(fragment: URLSearchParams): boolean {
+  return fragment.has("card") || fragment.has("c");
+}
+let incoming = isCard(new URLSearchParams(location.hash.slice(1)));
+const writing = new URLSearchParams(location.search).has("write");
+let params: YuleParams = parseYuleParams(location.search + location.hash);
+const messageInput = $<HTMLTextAreaElement>("message");
+const editGreeting = $<HTMLButtonElement>("edit-greeting");
+const undoMessage = $<HTMLButtonElement>("undo-message");
+let previousMessage: string | undefined;
+const locks = new Set<Lock>();
+const undoShuffle = $<HTMLButtonElement>("undo-shuffle");
+let previousShow: Pick<YuleParams, Lock> | undefined;
+
+function rememberShow(show?: Pick<YuleParams, Lock>): void {
+  previousShow = show;
+  undoShuffle.hidden = !show;
+}
+
+const paint = mountBroadcast((scene) => {
+  if (scene !== params.scene) rememberShow();
+  params = { ...params, scene };
+  sheet = withSheetParams(ensureSheet(), params);
+  paint(scene);
+  updateMix();
+  syncUrl();
+});
+const mixFields = {
+  scene: "Scene",
+  carol: "Carol",
+  voice: "Voice",
+  hat: "Headpiece",
+  seed: "Words",
+} as const;
+const mixKeys = Object.keys(mixFields) as Lock[];
+const lockButtons = mixKeys.map((key) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.onclick = () => {
+    if (locks.has(key)) locks.delete(key);
+    else locks.add(key);
+    updateMix();
+  };
+  $("locks").appendChild(button);
+  return button;
+});
+function updateMix() {
+  const labels = {
+    scene: params.scene ?? SCENES[0],
+    carol: carolSel.selectedOptions[0].text.replace(/^No\. \d+ · /, ""),
+    voice: voiceSel.selectedOptions[0].text,
+    hat: hatSel.selectedOptions[0].text,
+    seed: "Words #" + params.seed,
+  };
+  lockButtons.forEach((button, i) => {
+    const key = mixKeys[i];
+    button.setAttribute("aria-pressed", String(locks.has(key)));
+    button.setAttribute("aria-label", "Lock " + mixFields[key].toLowerCase() + ", " + labels[key]);
+    button.textContent = labels[key];
+  });
+  shuffleBtn.disabled = locks.size === mixKeys.length;
+}
+let previewOffset: number | undefined;
+function setEditorOpen(open: boolean): void {
+  document.body.classList.toggle("composing", open);
+  spreadJoySection.hidden = !open;
+  spreadJoyBtn.setAttribute("aria-expanded", String(open));
+}
+if (incoming) spreadJoyBtn.textContent = "Make your own";
+
+// A pasted card can have exactly the same path and query as the open
+// draft. In that case the browser only navigates between fragments.
+window.addEventListener("hashchange", () => {
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  if (location.hash && !isCard(fragment) && !fragment.has("message")) return;
+  if (state.kind === "singing" || state.kind === "synthesizing") stopPlayback();
+  incoming = isCard(fragment);
+  previewOffset = undefined;
+  rememberShow();
+  locks.clear();
+  spreadJoyBtn.textContent = incoming ? "Make your own" : "Spread the joy";
+  setEditorOpen(false);
+  params = parseYuleParams(location.search + location.hash);
+  previousMessage = undefined;
+  messageInput.value = params.message ?? "";
+  sheet = buildYuleBroadsheet(params);
+  hydrateControls();
+  renderBroadsheet(sheet);
+  syncChoirStage();
+  snowfall?.setEnabled(params.snow);
+  setShareStatus("");
+  heroStageEl.scrollIntoView({ block: "start", behavior: "instant" });
+});
+
 let sheet: YuleBroadsheet | null = null;
 let state: PlaybackState = { kind: "ready" };
 let plannerApi: YulePlannerApi | null = null;
 let plannerPromise: Promise<YulePlannerApi> | null = null;
 let choirView: ChoirHandle | null = null;
 let snowfall: SnowfallHandle | null = null;
-let sylEls = new Map<number, HTMLElement>();
-let activeNoteIndex = -1;
 let animRaf = 0;
-let timeBuf = new Uint8Array(0);
-let lastMeterPct = 0;
 let actionId = 0;
 let activeCountIn: CountInSchedule | null = null;
 let preludeActive = false;
@@ -183,13 +264,6 @@ let preludeSkipped = false;
 let currentChoirKey: string | null = null;
 
 const idleCarolStatus = (): string => formatIdleCarolStatus(sheet?.carol);
-
-const pluralRules = new Intl.PluralRules("en");
-const numberFormat = new Intl.NumberFormat("en");
-
-function formatCount(count: number, singular: string, plural: string): string {
-  return `${numberFormat.format(count)} ${pluralRules.select(count) === "one" ? singular : plural}`;
-}
 
 function currentDedication() {
   return composeSolemnDedication(params);
@@ -232,84 +306,49 @@ function renderDedicationBanner(target: string): void {
   }
 }
 
+// Keep the original greeting intact. A long addressee can push it past the
+// writing limit, in which case offer the existing shorter, complete wording.
+function editableGreeting(body: string): string {
+  return body.length > messageInput.maxLength ? suggestMessage(params) : body;
+}
+
 function renderDedicationPreview(): void {
   const dedication = currentDedication();
   const bidi = currentDedicationBidi();
   renderDedicationBanner(dedication.bannerTarget);
+  // The TV reveals the greeting in time with the voice. Keep a static
+  // transcript for readers who can't follow the timed words.
+  renderTextWithBdi($("personal-note"), dedication.body, bidi.addressee);
+  const preset = !!params.preset;
+  $("write-note").setAttribute("aria-pressed", String(!preset));
+  $("ready-made").setAttribute("aria-pressed", String(preset));
+  $("own-note").hidden = $("message-help").hidden = preset;
+  const prompts = $<HTMLDetailsElement>("prompt-details");
+  if (preset !== prompts.classList.contains("preset")) {
+    prompts.classList.toggle("preset", preset);
+    prompts.open = preset;
+  }
+  $("dedication-preview").hidden = editGreeting.hidden = !preset;
+  undoMessage.hidden = preset || previousMessage === undefined;
+  $("message-hint").textContent = params.message
+    ? "Anyone with the link can read this."
+    : "Leave blank for a ready-made greeting.";
+  if (preset) {
+    const shorter = editableGreeting(dedication.body) !== dedication.body;
+    const replace = !!sanitizeMessage(messageInput.value);
+    editGreeting.textContent = shorter
+      ? (replace ? "Replace my note with a shorter version" : "Edit a shorter version")
+      : (replace ? "Replace my note with this greeting" : "Edit this greeting");
+  }
+  renderTextWithBdi($("signed"), dedication.signature, bidi.sender);
+  $("remaining").textContent = (messageInput.maxLength - messageInput.value.length) + " left";
+  $("suggestion").textContent = suggestMessage(params);
+  $("use-suggestion").textContent = params.message
+    ? "Replace my note with this wording"
+    : "Use this wording";
+
   renderTextWithBdi(dedicationPreviewBodyEl, dedication.body, bidi.addressee);
   renderTextWithBdi(dedicationPreviewSigEl, dedication.signature, bidi.sender);
-  if (
-    karaokeRootEl.dataset.mode === "prelude" &&
-    (state.kind !== "singing" || state.mode !== "decree") &&
-    (state.kind !== "synthesizing" || state.mode !== "decree")
-  ) {
-    karaoke.updatePrelude(dedication.body, dedication.signature, bidi);
-  }
-}
-
-function renderDedicationWithBdi(
-  el: HTMLElement,
-  bannerTarget: string,
-  signature: string,
-  sender?: string,
-): void {
-  const nodes: Node[] = [];
-  if (bannerTarget) {
-    const bdi = document.createElement("bdi");
-    bdi.textContent = bannerTarget;
-    nodes.push(document.createTextNode("Dedicated to "), bdi);
-  }
-  if (signature) {
-    const prefix = bannerTarget ? " · " : "";
-    const trimmedSender = sender?.trim() ?? "";
-    const senderIdx = trimmedSender ? signature.indexOf(trimmedSender) : -1;
-    if (senderIdx >= 0) {
-      nodes.push(document.createTextNode(prefix + signature.slice(0, senderIdx)));
-      const senderBdi = document.createElement("bdi");
-      senderBdi.textContent = trimmedSender;
-      nodes.push(senderBdi);
-      const tail = signature.slice(senderIdx + trimmedSender.length);
-      if (tail) nodes.push(document.createTextNode(tail));
-    } else {
-      nodes.push(document.createTextNode(prefix + signature));
-    }
-  }
-  el.replaceChildren(...nodes);
-}
-
-function renderDecreeWithBdi(el: HTMLElement, current: YuleBroadsheet): void {
-  const to = effectiveCustomRecipient(current.params);
-  if (!to) {
-    el.textContent = current.folklore.decree;
-    return;
-  }
-  const prefix = `${current.folklore.decreeOpener}, `;
-  const suffix = ` is hereby proclaimed ${current.folklore.honorific} for ${current.folklore.feastName}, and ${current.folklore.decreeCloser}`;
-  const bdi = document.createElement("bdi");
-  bdi.textContent = to;
-  el.replaceChildren(
-    document.createTextNode(prefix),
-    bdi,
-    document.createTextNode(suffix),
-  );
-}
-
-function renderRecipientText(current: YuleBroadsheet): void {
-  renderDedicationPreview();
-  const dedication = composeSolemnDedication(current.params);
-  if (dedication.bannerTarget || dedication.signature) {
-    renderDedicationWithBdi(
-      hymnDedicationEl,
-      dedication.bannerTarget,
-      dedication.signature,
-      current.params.from,
-    );
-    hymnDedicationEl.hidden = false;
-  } else {
-    hymnDedicationEl.textContent = "";
-    hymnDedicationEl.hidden = true;
-  }
-  renderDecreeWithBdi(decreeEl, current);
 }
 
 function ensureSheet(): YuleBroadsheet {
@@ -394,34 +433,6 @@ function shouldShowSkipPrelude(): boolean {
   });
 }
 
-function setMeterFraction(fraction: number): void {
-  const clamped = Math.max(0, Math.min(1, fraction));
-  const pct = Math.round(clamped * 100);
-  if (pct !== lastMeterPct) {
-    lastMeterPct = pct;
-    levelEl.style.transform = `scaleX(${clamped})`;
-  }
-}
-
-function clearActiveSyllable(): void {
-  if (activeNoteIndex >= 0) {
-    sylEls.get(activeNoteIndex)?.classList.remove("active");
-    activeNoteIndex = -1;
-  }
-}
-
-function setActiveSyllable(index: number): void {
-  if (index === activeNoteIndex) return;
-  clearActiveSyllable();
-  if (index >= 0) {
-    const el = sylEls.get(index);
-    if (el) {
-      el.classList.add("active");
-      activeNoteIndex = index;
-    }
-  }
-}
-
 function findActiveNoteIndex(current: YuleBroadsheet, elapsedSec: number): number {
   for (let i = 0; i < current.notes.length; i += 1) {
     const entry = current.notes[i];
@@ -457,14 +468,6 @@ function getChoreographySnapshot(): ChoreographySnapshot {
   }
 
   if (state.kind === "singing") {
-    if (state.mode === "decree") {
-      return {
-        mode: "decree",
-        bpm: 96,
-        beatPhase,
-        isRefrain: false,
-      };
-    }
     const signed = choirAudio.signedElapsedSec();
     if (signed < 0) {
       return {
@@ -498,7 +501,19 @@ function getChoreographySnapshot(): ChoreographySnapshot {
   };
 }
 
+const aurora = mountAurora($<HTMLCanvasElement>("aurora"));
+let greeting: {startAt: number; track: ReturnType<typeof greetingTrack>} | undefined;
+
+function tickGreeting(): void {
+  const now = choirAudio.ctx?.currentTime ?? 0;
+  if (!greeting || now < greeting.startAt) return;
+  const {startAt, track} = greeting;
+  karaoke.updateSinging(now - startAt, track);
+}
+
 function resetStagePlaybackState(): void {
+  greeting = undefined;
+  aurora.clear();
   activeCountIn = null;
   currentChoirKey = null;
   preludeActive = false;
@@ -512,7 +527,6 @@ function stopAnimLoop(): void {
     cancelAnimationFrame(animRaf);
     animRaf = 0;
   }
-  setMeterFraction(0);
 }
 
 function tickAnim(): void {
@@ -524,40 +538,9 @@ function tickAnim(): void {
   if (state.kind === "synthesizing") {
     setSkipPreludeVisible(shouldShowSkipPrelude());
     setTransportTime("");
-    if (state.mode === "carol") {
-      if (preludeActive && !preludeSkipped) {
-        const dedication = currentDedication();
-        karaoke.updatePrelude(dedication.body, dedication.signature, currentDedicationBidi());
-      }
-      const analyser = choirAudio.analyser;
-      if (analyser && choirAudio.isNarrating()) {
-        if (timeBuf.length !== analyser.fftSize) {
-          timeBuf = new Uint8Array(analyser.fftSize);
-        }
-        analyser.getByteTimeDomainData(timeBuf);
-        let peak = 0;
-        for (let i = 0; i < timeBuf.length; i += 1) {
-          peak = Math.max(peak, Math.abs(timeBuf[i] - 128));
-        }
-        setMeterFraction(Math.min(1, (peak / 128) * 1.6));
-      }
-    }
+    if (state.mode === "carol" && preludeActive && !preludeSkipped) tickGreeting();
     animRaf = requestAnimationFrame(tickAnim);
     return;
-  }
-
-  // state.kind === "singing"
-  const analyser = choirAudio.analyser;
-  if (analyser) {
-    if (timeBuf.length !== analyser.fftSize) {
-      timeBuf = new Uint8Array(analyser.fftSize);
-    }
-    analyser.getByteTimeDomainData(timeBuf);
-    let peak = 0;
-    for (let i = 0; i < timeBuf.length; i += 1) {
-      peak = Math.max(peak, Math.abs(timeBuf[i] - 128));
-    }
-    setMeterFraction(Math.min(1, (peak / 128) * 1.6));
   }
 
   const signedElapsed = choirAudio.signedElapsedSec();
@@ -572,10 +555,7 @@ function tickAnim(): void {
       setTransportTime("");
       const now = choirAudio.ctx?.currentTime ?? 0;
       if (activeCountIn && now < activeCountIn.countInStartAt) {
-        if (!preludeSkipped) {
-          const dedication = currentDedication();
-          karaoke.updatePrelude(dedication.body, dedication.signature, currentDedicationBidi());
-        }
+        if (!preludeSkipped) tickGreeting();
       } else if (activeCountIn) {
         const rawBeat = Math.floor((now - activeCountIn.countInStartAt) / activeCountIn.beatSec);
         const { countInBeats } = activeCountIn;
@@ -592,7 +572,7 @@ function tickAnim(): void {
         setSkipPreludeVisible(false);
         karaoke.updateSinging(signedElapsed);
       });
-      setActiveSyllable(findActiveNoteIndex(sheet, signedElapsed));
+      aurora.draw(signedElapsed, sheet.bpm);
       setStatus(`${sheet.carol.hymnNo} · ${sheet.carol.title}`);
       setTransportTime(
         `${formatClockTime(Math.min(signedElapsed, state.durationSec))} / ${formatClockTime(state.durationSec)}`,
@@ -613,11 +593,11 @@ function startAnimLoop(): void {
 
 function syncControlsFromState(): void {
   const isActive = state.kind === "singing" || state.kind === "synthesizing";
+  heroStageEl.classList.toggle("playing", isActive);
   playToggleBtn.toggleAttribute("data-playing", isActive);
   playLabel.textContent = isActive ? "Stop" : "Play carol";
+  playToggleBtn.title = playLabel.textContent;
   playToggleBtn.disabled = false;
-  decreeBtn.disabled = state.kind === "synthesizing";
-  meterEl.dataset.active = isActive ? "1" : "0";
   setSkipPreludeVisible(shouldShowSkipPrelude());
 }
 
@@ -630,8 +610,7 @@ function transition(next: PlaybackState, statusMessage?: string): void {
   const preparing = next.kind === "synthesizing";
   moveDisc(preparing ? preludeCue : playToggleBtn, () => {
     if (preparing && next.mode === "carol") {
-      const dedication = currentDedication();
-      karaoke.updatePrelude(dedication.body, dedication.signature, currentDedicationBidi());
+      karaoke.cueGreeting(greetingLines(currentDedication()));
     } else {
       karaoke.reset();
     }
@@ -645,7 +624,6 @@ function updatePlaybackControls(next: PlaybackState, statusMessage?: string): vo
     startAnimLoop();
   } else {
     stopAnimLoop();
-    clearActiveSyllable();
     setTransportTime("");
   }
   syncControlsFromState();
@@ -657,67 +635,30 @@ function updatePlaybackControls(next: PlaybackState, statusMessage?: string): vo
 }
 
 function syncUrl(): void {
-  const query = serializeYuleParams(params);
-  if (window.location.search !== query) {
-    window.history.replaceState(null, "", query);
+  // Closing a draft must not turn it into an incoming card on refresh.
+  const serialized = serializeYuleParams(params, incoming || previewOffset !== undefined);
+  const path = document.body.classList.contains("composing")
+    ? serialized.replace(/^\?/, "?write=1&")
+    : serialized;
+  if (window.location.search + window.location.hash !== path) {
+    history.replaceState(null, "", location.pathname + path);
+    setShareStatus("");
   }
 }
-
 function shareUrl(): string {
-  return new URL(serializeYuleParams(params), window.location.href).href;
+  return new URL(location.pathname + serializeYuleParams(params, true), window.location.href).href;
 }
 
 function renderBroadsheet(current: YuleBroadsheet): void {
-  hymnNoEl.textContent = current.carol.hymnNo;
-  hymnTitleEl.textContent = current.carol.title;
-  hymnMetaEl.textContent = `${current.carol.tuneName} · ${current.carol.meter} · 3-part · ${current.bpm} BPM`;
-  hymnSeedEl.textContent = `seed #${current.params.seed}`;
-
-  sylEls = new Map<number, HTMLElement>();
-  activeNoteIndex = -1;
-  const fragment = document.createDocumentFragment();
-
-  for (const line of current.lines) {
-    const lineDiv = document.createElement("div");
-    lineDiv.className = line.refrain ? "hymn-line refrain" : "hymn-line";
-
-    const wordsP = document.createElement("p");
-    wordsP.className = "hymn-words";
-
-    line.words.forEach((word, wordIdx) => {
-      if (wordIdx > 0) {
-        wordsP.appendChild(document.createTextNode(" "));
-      }
-      const wordSpan = document.createElement("span");
-      wordSpan.className = "word-unit";
-      for (const syl of word.syllables) {
-        const sylSpan = document.createElement("span");
-        sylSpan.className = "syl";
-        sylSpan.dataset.noteIndex = String(syl.noteIndex);
-        sylSpan.textContent = syl.text;
-        wordSpan.appendChild(sylSpan);
-        sylEls.set(syl.noteIndex, sylSpan);
-      }
-      wordsP.appendChild(wordSpan);
-    });
-
-    lineDiv.appendChild(wordsP);
-    fragment.appendChild(lineDiv);
-  }
-  hymnLinesEl.replaceChildren(fragment);
-
-  hymnFootnoteEl.textContent = `Shared vocabulary: ${formatCount(current.lexiconStats.uniqueInvented, "coined word", "coined words")} used ${formatCount(current.lexiconStats.inventedCount, "time", "times")} in this carol and folklore.`;
-
-  feastNameEl.textContent = current.folklore.feastName;
-  dishNameEl.textContent = current.folklore.dishName;
-  dishNoteEl.textContent = current.folklore.dishNote;
-  honorificEl.textContent = current.folklore.honorific;
-
-  renderRecipientText(current);
+  renderDedicationPreview();
   karaoke.setLines(current.lines, current.notes);
 }
 
 function hydrateControls(): void {
+  paint(params.scene ?? SCENES[0]);
+  if (!params.preset && sanitizeMessage(messageInput.value) !== (params.message ?? ""))
+    messageInput.value = params.message ?? "";
+
   carolSel.value = params.carol;
   voiceSel.value = params.voice;
   hatSel.value = params.hat;
@@ -733,6 +674,7 @@ function hydrateControls(): void {
   senderInput.value = params.from;
   seedInput.value = String(params.seed);
   midiBacking.setEnabled(params.backing);
+  updateMix();
 }
 
 function syncChoirStage(): void {
@@ -741,6 +683,7 @@ function syncChoirStage(): void {
 }
 
 function updateParams(patch: Partial<YuleParams>, opts?: { stopIfSinging?: boolean }): void {
+  if (mixKeys.some((key) => key in patch && patch[key] !== params[key])) rememberShow();
   params = { ...params, ...patch, choir: "trio" };
   sheet = buildYuleBroadsheet(params);
   renderBroadsheet(sheet);
@@ -762,7 +705,7 @@ function ensurePlanner(): Promise<YulePlannerApi> {
     plannerPromise = (async () => {
       await initChimera();
       const [
-        { planSong, planPhrases, tokenizeIpa, EnglishG2P },
+        { planSong, planPhrases, plannedCounts, tokenizeIpa, EnglishG2P },
         { ipaToPhrases },
         { mountYuleChoir },
       ] = await Promise.all([
@@ -775,6 +718,7 @@ function ensurePlanner(): Promise<YulePlannerApi> {
       plannerApi = {
         planSong,
         planPhrases,
+        plannedCounts,
         tokenizeIpa,
         textToPhrases: (text: string) => g2p.toPhrases(text),
         ipaToPhrases,
@@ -782,6 +726,7 @@ function ensurePlanner(): Promise<YulePlannerApi> {
       if (!choirView) {
         choirView = mountYuleChoir(headEl, choirAudio, buildChoirSlots(params), {
           getChoreography: getChoreographySnapshot,
+          soloPreview: () => !heroStageEl.classList.contains("playing"),
         });
       }
       return plannerApi;
@@ -809,10 +754,6 @@ async function ensureAudio(): Promise<void> {
 function carolCacheKey(current: YuleBroadsheet): string {
   const p = current.params;
   return `carol:${p.seed}:${p.carol}:trio:${p.voice}:${p.morph ? 1 : 0}`;
-}
-
-function decreeCacheKey(current: YuleBroadsheet): string {
-  return buildDecreeCacheKey(current.params);
 }
 
 function buildBackingSteps(current: YuleBroadsheet): BackingCarolStep[] {
@@ -874,13 +815,14 @@ async function singCarol(): Promise<void> {
   const current = ensureSheet();
   activeCountIn = null;
   currentChoirKey = null;
+  greeting = undefined;
+  aurora.clear();
   preludeActive = true;
   preludeSkipped = false;
   setTransportTime("");
 
   try {
     transition({ kind: "synthesizing", mode: "carol" }, "Preparing choir…");
-    setMeterFraction(0.02);
     await ensureAudio();
     if (!isCurrentAction(token, actionId)) return;
 
@@ -953,6 +895,9 @@ async function singCarol(): Promise<void> {
       };
     }
 
+    const track = narrationPlan
+      ? greetingTrack(current.params, narrationPhrases, narrationPlan, planner.plannedCounts)
+      : null;
     const narrationKey = dedicationSpeechCacheKey(params, current.voice.id);
     const choirKey = carolCacheKey(current);
     currentChoirKey = choirKey;
@@ -966,14 +911,17 @@ async function singCarol(): Promise<void> {
           gain: 1.0,
           pan: 0,
         })
+        .then(result => {
+          if (track?.notes.length && result.durationSec > 0 && !preludeSkipped && isCurrentAction(token, actionId)) {
+            greeting = {startAt: result.startAt, track};
+          }
+          return result;
+        })
         .catch(() => ({ durationSec: 0, startAt: 0, endAt: 0 }))
       : Promise.resolve({ durationSec: 0, startAt: 0, endAt: 0 });
 
     const choirPrepPromise = choirAudio.prepareChoir(choirKey, schedules, (fraction) => {
       if (isCurrentAction(token, actionId) && state.kind === "synthesizing") {
-        if (!choirAudio.isNarrating()) {
-          setMeterFraction(fraction);
-        }
         setProgressStatus(fraction >= 1 ? "" : `Preparing choir… ${Math.round(fraction * 100)}%`);
       }
     });
@@ -1042,84 +990,6 @@ async function singCarol(): Promise<void> {
   }
 }
 
-async function speakDecree(): Promise<void> {
-  const token = ++actionId;
-  const current = ensureSheet();
-
-  activeCountIn = null;
-  currentChoirKey = null;
-  preludeActive = false;
-  preludeSkipped = false;
-  setSkipPreludeVisible(false);
-  setTransportTime("");
-  choirAudio.stopAll();
-  resetStagePlaybackState();
-
-  transition({ kind: "synthesizing", mode: "decree" }, "Preparing folklore decree…");
-  setMeterFraction(0);
-
-  try {
-    await ensureAudio();
-    if (!isCurrentAction(token, actionId)) return;
-
-    const planner = await ensurePlanner();
-    if (!isCurrentAction(token, actionId)) return;
-
-    const phrases = planner.ipaToPhrases(current.folklore.decreeSpeakIpa);
-    if (phrases.length === 0) {
-      resetStagePlaybackState();
-      transition({ kind: "ready" }, "Unable to pronounce this decree. Shuffle and try again.");
-      return;
-    }
-
-    const plan = planner.planPhrases(phrases, {
-      body: current.voice.body,
-      t0: 0,
-      rate: Number((0.96 * current.voice.tempoScale).toFixed(2)),
-      f0: current.voice.f0,
-    });
-
-    karaoke.updatePrelude(current.folklore.decree, current.folklore.honorific);
-
-    const result = await choirAudio.renderAndPlayChoir(
-      decreeCacheKey(current),
-      {
-        lead: {
-          plan,
-          body: current.voice.body,
-          source: { f0: current.voice.f0, ...current.voice.source },
-          gain: 0.96,
-          pan: 0,
-        },
-      },
-      (fraction) => {
-        if (isCurrentAction(token, actionId) && state.kind === "synthesizing") {
-          setMeterFraction(fraction);
-          setProgressStatus(`Preparing folklore decree… ${Math.round(fraction * 100)}%`);
-        }
-      },
-    );
-
-    const outcome = resolveRenderOutcome(token, actionId, state.kind, result.durationSec, 0.8);
-    if (outcome.action === "ignore") return;
-    if (outcome.action === "recover-ready") {
-      transition({ kind: "ready" }, outcome.status);
-      return;
-    }
-
-    transition(
-      { kind: "singing", durationSec: outcome.durationSec, mode: "decree" },
-      "Speaking folklore decree…",
-    );
-  } catch (err) {
-    if (!isCurrentAction(token, actionId)) return;
-    transition({
-      kind: "error",
-      message: err instanceof Error ? err.message : String(err),
-    });
-  }
-}
-
 function stopPlayback(statusMessage = idleCarolStatus()): void {
   actionId += 1;
   choirAudio.stopAll();
@@ -1149,16 +1019,60 @@ function commitPendingSeed(opts: { readonly stopIfSinging: boolean }): void {
 }
 
 spreadJoyBtn.addEventListener("click", () => {
-  scrollToSection(spreadJoySection);
-  spreadJoyHeadingEl.focus({ preventScroll: true });
+  if (incoming) {
+    // A new draft must never inherit another person's private message.
+    location.assign(
+      location.pathname +
+        serializeYuleParams({ ...params, audience: "custom", from: "", to: "", message: undefined, preset: undefined }) +
+        "&write=1"
+    );
+    return;
+  }
+  if (state.kind === "singing" || state.kind === "synthesizing") stopPlayback();
+  spreadJoyBtn.textContent = "Spread the joy";
+  const offset = previewOffset;
+  previewOffset = undefined;
+  setEditorOpen(true);
+  syncUrl();
+  if (offset !== undefined) {
+    // The hero can change height while previewing. Restore relative to the editor.
+    window.scrollBy({
+      top: spreadJoySection.getBoundingClientRect().top - offset,
+      behavior: "instant",
+    });
+    previewCardBtn.focus({ preventScroll: true });
+    const button = previewCardBtn.getBoundingClientRect();
+    if (button.top < 0 || button.bottom > window.innerHeight) {
+      previewCardBtn.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
+  } else {
+    scrollToSection(spreadJoySection);
+    spreadJoyHeadingEl.focus({ preventScroll: true });
+  }
+});
+
+function closeEditor(): void {
+  setEditorOpen(false);
+  syncUrl();
+  heroStageEl.scrollIntoView({ block: "start", behavior: "instant" });
+  spreadJoyBtn.focus({ preventScroll: true });
+}
+$("close-editor").addEventListener("click", closeEditor);
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || event.defaultPrevented || spreadJoySection.hidden) return;
+  event.preventDefault();
+  closeEditor();
 });
 
 previewCardBtn.addEventListener("click", () => {
   commitPendingSeed({ stopIfSinging: false });
+  if (state.kind === "singing" || state.kind === "synthesizing") stopPlayback();
+  previewOffset = spreadJoySection.getBoundingClientRect().top;
+  setEditorOpen(false);
+  syncUrl();
+  spreadJoyBtn.textContent = "Back to editing";
   scrollToSection(heroStageEl);
   playToggleBtn.focus({ preventScroll: true });
-  choirAudio.prime();
-  void singCarol();
 });
 
 playToggleBtn.addEventListener("click", () => {
@@ -1168,6 +1082,7 @@ playToggleBtn.addEventListener("click", () => {
   }
   choirAudio.prime();
   void singCarol();
+  scrollToSection(heroStageEl);
 });
 
 skipPreludeBtn?.addEventListener("click", () => {
@@ -1216,9 +1131,8 @@ skipPreludeBtn?.addEventListener("click", () => {
   }
 });
 
-shuffleBtn.addEventListener("click", () => {
+function applyShow(next: YuleParams): void {
   const wasPlaying = state.kind === "singing" || state.kind === "synthesizing";
-  const next = shuffleAllYuleParams(params);
   clearSeedStatus();
   params = next;
   sheet = buildYuleBroadsheet(params);
@@ -1226,7 +1140,9 @@ shuffleBtn.addEventListener("click", () => {
   hydrateControls();
   syncUrl();
   syncChoirStage();
-  setShareStatus(`Shuffled to ${sheet.carol.title}, seed #${params.seed}.`);
+  $("mix-status").textContent = `${params.scene ?? SCENES[0]} · ${sheet.carol.title} · ${
+    voiceSel.selectedOptions[0].text
+  }`;
 
   if (wasPlaying) {
     choirAudio.prime();
@@ -1234,13 +1150,20 @@ shuffleBtn.addEventListener("click", () => {
   } else {
     setStatus(idleCarolStatus());
   }
+}
+
+shuffleBtn.addEventListener("click", () => {
+  const { scene, carol, voice, hat, seed } = params;
+  rememberShow({ scene, carol, voice, hat, seed });
+  applyShow(shuffleAllYuleParams(params, undefined, locks));
 });
 
-decreeBtn.addEventListener("click", () => {
-  scrollToSection(heroStageEl);
-  playToggleBtn.focus({ preventScroll: true });
-  choirAudio.prime();
-  void speakDecree();
+undoShuffle.addEventListener("click", () => {
+  if (!previousShow) return;
+  const restored = { ...params, ...previousShow };
+  rememberShow();
+  applyShow(restored);
+  (shuffleBtn.disabled ? lockButtons[0] : shuffleBtn).focus({ preventScroll: true });
 });
 
 carolSel.addEventListener("change", () => {
@@ -1277,7 +1200,7 @@ audienceSel.addEventListener("change", () => {
   params = { ...params, audience: audienceSel.value as AudienceId };
   recipientInput.value = params.audience === "custom" ? params.to : "";
   sheet = withSheetParams(ensureSheet(), params);
-  renderRecipientText(sheet);
+  renderDedicationPreview();
   syncUrl();
 });
 
@@ -1289,30 +1212,63 @@ recipientInput.addEventListener("input", () => {
   audienceSel.value = nextAudience;
   syncAudience();
   sheet = withSheetParams(ensureSheet(), params);
-  renderRecipientText(sheet);
+  renderDedicationPreview();
   syncUrl();
 });
 
 yearToneSel.addEventListener("change", () => {
   params = { ...params, year: yearToneSel.value as YearToneId };
   sheet = withSheetParams(ensureSheet(), params);
-  renderRecipientText(sheet);
+  renderDedicationPreview();
   syncUrl();
 });
 
 wishToneSel.addEventListener("change", () => {
   params = { ...params, wish: wishToneSel.value as WishId };
   sheet = withSheetParams(ensureSheet(), params);
-  renderRecipientText(sheet);
+  renderDedicationPreview();
   syncUrl();
 });
+
+function updateGreeting(preset: boolean): void {
+  // The inactive draft and one-step undo stay in this tab, out of shared links.
+  params = { ...params, preset, message: preset ? undefined : sanitizeMessage(messageInput.value) };
+  sheet = withSheetParams(ensureSheet(), params);
+  renderDedicationPreview();
+  syncUrl();
+}
+$("write-note").onclick = () => updateGreeting(false);
+$("ready-made").onclick = () => updateGreeting(true);
+
+messageInput.addEventListener("input", () => {
+  previousMessage = undefined;
+  updateGreeting(false);
+});
+
+function replaceMessage(text: string, remember = true): void {
+  previousMessage = remember && text !== messageInput.value ? messageInput.value : undefined;
+  undoMessage.textContent = previousMessage ? "Restore my note" : "Undo";
+  messageInput.value = text;
+  updateGreeting(false);
+  messageInput.focus({ preventScroll: true });
+  messageInput.setSelectionRange(0, 0);
+  messageInput.scrollTop = 0;
+  if (!undoMessage.hidden) undoMessage.scrollIntoView({ block: "nearest", behavior: "instant" });
+  messageInput.scrollIntoView({ block: "nearest", behavior: "instant" });
+}
+
+editGreeting.onclick = () => replaceMessage(editableGreeting(currentDedication().body));
+$("use-suggestion").onclick = () => replaceMessage(suggestMessage(params));
+undoMessage.onclick = () => {
+  if (previousMessage !== undefined) replaceMessage(previousMessage, false);
+};
 
 senderInput.addEventListener("input", () => {
   const nextFrom = sanitizeSender(senderInput.value);
   if (nextFrom === params.from) return;
   params = { ...params, from: nextFrom };
   sheet = withSheetParams(ensureSheet(), params);
-  renderRecipientText(sheet);
+  renderDedicationPreview();
   syncUrl();
 });
 
@@ -1362,9 +1318,16 @@ copyLinkBtn.addEventListener("click", async () => {
   const url = shareUrl();
   try {
     await navigator.clipboard.writeText(url);
-    setShareStatus(`Link copied for seed #${params.seed}.`);
+    setShareStatus("Card link copied. Anyone with the link can read your message.");
   } catch {
-    setShareStatus("Unable to copy automatically. Copy the link from your browser address bar.", true);
+    setShareStatus("Select and copy your card link below.", true);
+    const fallback = document.createElement("input");
+    fallback.readOnly = true;
+    fallback.value = url;
+    fallback.setAttribute("aria-label", "Card link");
+    shareStatusEl.append(fallback);
+    fallback.focus();
+    fallback.select();
   }
 });
 
@@ -1374,12 +1337,16 @@ copyTextBtn.addEventListener("click", async () => {
   const text = formatShareText(current, shareUrl());
   try {
     await navigator.clipboard.writeText(text);
-    setShareStatus("Lyrics and decree copied.");
+    setShareStatus("Lyrics copied.");
   } catch {
-    setShareStatus(
-      `Unable to copy automatically. Select the lyrics under “${hymnTitleEl.textContent}” below.`,
-      true,
-    );
+    setShareStatus("Select and copy your lyrics below.", true);
+    const fallback = document.createElement("textarea");
+    fallback.readOnly = true;
+    fallback.value = text;
+    fallback.setAttribute("aria-label", "Carol lyrics");
+    shareStatusEl.append(fallback);
+    fallback.focus();
+    fallback.select();
   }
 });
 
@@ -1439,6 +1406,7 @@ setStatus("");
 setTransportTime("");
 setSkipPreludeVisible(false);
 syncControlsFromState();
+if (writing && !incoming) spreadJoyBtn.click();
 
 // Warm the visual stage without requesting audio or capturing page gestures.
 window.setTimeout(() => {
