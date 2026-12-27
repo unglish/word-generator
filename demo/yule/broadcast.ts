@@ -20,6 +20,7 @@ export function mountBroadcast(onChange: (scene: Scene) => void) {
   const art = document.querySelector<HTMLElement>("#scenery")!;
   const channel = document.querySelector<HTMLButtonElement>("#channel")!;
   const playRing = document.querySelector<HTMLElement>("#play-ring")!;
+  let dialStep = 0;
   let selected = -1,
     mobile = false,
     extension = 0,
@@ -84,6 +85,15 @@ export function mountBroadcast(onChange: (scene: Scene) => void) {
     const extra = set.clientWidth ? uncovered / set.clientWidth : 0;
     const margin = Math.ceil(Math.max(0, extra) * 4) / 4;
     if (selected === next && mobile === small && bleed === margin && extension === extraHeight) return;
+    if (selected !== next) {
+      // Pick the nearest turn of the dial. The step after the last scene
+      // is one click forward, even when the next scene has index zero.
+      const turns = selected < 0 ? 0 : Math.round((dialStep - next) / SCENES.length);
+      dialStep = next + turns * SCENES.length;
+      if (selected >= 0) channel.classList.add("tuning");
+      channel.style.rotate = 44 + (360 * dialStep) / SCENES.length + "deg";
+      picker.style.setProperty("--scene-index", String(next));
+    }
     selected = next;
     mobile = small;
     extension = extraHeight;
@@ -91,7 +101,6 @@ export function mountBroadcast(onChange: (scene: Scene) => void) {
     // Only trusted, generated vector paths enter this layer. No message text.
     art.innerHTML = drawings((frame) => illustratedFrame(mobile, selected, frame, bleed, extension));
     buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === selected)));
-    channel.style.rotate = 44 + 72 * selected + "deg";
     channel.title = "Next scene · " + SCENES[(selected + 1) % SCENES.length];
     channel.setAttribute("aria-label", channel.title);
   }

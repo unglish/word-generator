@@ -247,7 +247,7 @@
       transition-duration: 150ms;
       transition-timing-function: ease-out;
     }
-    button:not(:disabled):active {
+    button:not(:disabled, [aria-disabled="true"]):active {
       scale: 0.96;
     }
     button:disabled {
@@ -914,6 +914,10 @@
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
       }
+      button {
+        transition-property: scale, opacity !important;
+        transition-duration: 150ms !important;
+      }
     }
   </style>
   <link rel="stylesheet" href="./yule/broadcast.css" />
@@ -1070,7 +1074,9 @@
               <span id="shuffle-label">Shuffle</span>
             </button>
           </div>
-          <div id="scene-picker" role="group" aria-labelledby="theme-heading"></div>
+          <div id="scene-picker" role="group" aria-labelledby="theme-heading">
+            <span class="scene-marker" aria-hidden="true"></span>
+          </div>
           <p id="mix-status" role="status"></p>
         </div>
         <details class="customize-disclosure" id="customize-details">

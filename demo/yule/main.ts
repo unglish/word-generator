@@ -225,7 +225,8 @@ function updateMix() {
     const key = mixKeys[i];
     button.setAttribute("aria-pressed", String(locks.has(key)));
     button.setAttribute("aria-label", "Lock " + mixFields[key].toLowerCase() + ", " + labels[key]);
-    button.textContent = labels[key];
+    // Replacing every label can briefly collapse a wrapped row in WebKit.
+    if (button.textContent !== labels[key]) button.textContent = labels[key];
   });
   $("lock-count").textContent = locks.size ? `${locks.size} locked` : "";
   const allLocked = locks.size === mixKeys.length;
