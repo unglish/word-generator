@@ -852,38 +852,21 @@
     .panel-status.error { color: var(--warn); }
 
     .panel-colophon {
-      width: 100%;
-      max-width: 46rem;
-      margin: 0 auto;
-      padding-block: 0 calc(4rem + env(safe-area-inset-bottom));
-      padding-inline-start: max(1.35rem, env(safe-area-inset-left));
-      padding-inline-end: max(1.35rem, env(safe-area-inset-right));
-      font-size: var(--text-caption);
-      line-height: 1.55;
-      color: var(--muted);
-    }
-    .panel-colophon-inner {
-      padding-block-start: 1rem;
-      border-block-start: 1px solid var(--line);
-    }
-    .panel-colophon p {
-      margin: 0 0 0.6rem;
-      max-width: 53ch;
-      text-wrap: pretty;
-    }
-    .panel-colophon p:last-child { margin-block-end: 0; }
-    .panel-nav {
+      --fg: #111;
+      --focus: #b8231c;
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.25rem 1.25rem;
-      margin-block-end: 0.5rem;
-      font-size: var(--text-caption);
-      line-height: 1.4;
-    }
-    .panel-nav a {
-      display: inline-flex;
       align-items: center;
-      min-height: 2.5rem;
+      justify-content: center;
+      gap: 0.5rem;
+      padding-block: 0.5rem calc(1rem + env(safe-area-inset-bottom));
+      background: white;
+      color: #494949;
+      font: var(--text-body)/1.4 var(--font-pen);
+    }
+    .panel-colophon a {
+      display: flex;
+      align-items: center;
+      min-height: 2.75rem;
     }
 
     @container below (width < 30rem) {
@@ -917,9 +900,6 @@
       select,
       input[type="text"],
       input[type="number"] {
-        min-height: 2.75rem;
-      }
-      .panel-nav a {
         min-height: 2.75rem;
       }
     }
@@ -1191,25 +1171,10 @@
 
   </main>
 
-  <footer class="panel-colophon">
-    <div class="panel-colophon-inner">
-      <nav class="panel-nav" aria-label="Unglish pages">
-        <a href="./index.html">Unglish home</a>
-        <a href="./vocal.html">Vocal demo</a>
-        <a href="./review.html">Human review</a>
-      </nav>
-      <p>
-        Credits:
-        <a href="https://github.com/jamesondh/chimera-vocal-synth">Chimera</a>
-        (physical-model voice and 3D anatomy head, MIT) ·
-        <a href="https://unglish.github.io/word-generator/">Unglish</a>
-        (<a href="https://github.com/unglish/word-generator">word-generator on GitHub</a>).
-      </p>
-      <p>
-        On iPhone and iPad, Safari uses the media playback channel so the Ring/Silent switch does
-        not mute the choir.
-      </p>
-    </div>
+  <footer class="panel-colophon" aria-label="Credits">
+    <a href="https://github.com/jamesondh/chimera-vocal-synth">Chimera</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://unglish.github.io/word-generator/">Unglish</a>
   </footer>
 
   <script type="module" src="./yule/main.ts"></script>
