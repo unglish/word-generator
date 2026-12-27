@@ -28,6 +28,7 @@ import type { ChoirHandle, ChoirSlotConfig, ChoreographySnapshot } from "./headV
 import {
   buildDedicationPhrases,
   composeSolemnDedication,
+  salutation,
   suggestMessage,
   dedicationSpeechCacheKey,
   type AudienceId,
@@ -166,7 +167,9 @@ let params: YuleParams = parseYuleParams(location.search + location.hash);
 const messageInput = $<HTMLTextAreaElement>("message");
 const editGreeting = $<HTMLButtonElement>("edit-greeting");
 const undoMessage = $<HTMLButtonElement>("undo-message");
-let previousMessage: string | undefined;
+type NoteDraft = { text: string; opening?: string };
+let previousMessage: NoteDraft | undefined;
+let linkedOpening = restoredOpening();
 const locks = new Set<Lock>();
 const undoShuffle = $<HTMLButtonElement>("undo-shuffle");
 const mixStatus = $("mix-status");
@@ -270,6 +273,7 @@ window.addEventListener("hashchange", () => {
   setEditorOpen(false);
   params = parseYuleParams(location.search + location.hash);
   previousMessage = undefined;
+  linkedOpening = restoredOpening();
   messageInput.value = params.message ?? "";
   sheet = buildYuleBroadsheet(params);
   hydrateControls();
@@ -342,6 +346,12 @@ function editableGreeting(body: string): string {
   return body.length > messageInput.maxLength ? suggestMessage(params) : body;
 }
 
+function openingOverflow(): number {
+  if (!linkedOpening) return 0;
+  const bodyLength = messageInput.value.length - linkedOpening.length;
+  return Math.max(0, bodyLength + salutation(params).length - messageInput.maxLength);
+}
+
 function renderDedicationPreview(): void {
   const dedication = currentDedication();
   const bidi = currentDedicationBidi();
@@ -360,9 +370,14 @@ function renderDedicationPreview(): void {
   }
   $("dedication-preview").hidden = editGreeting.hidden = !preset;
   undoMessage.hidden = preset || previousMessage === undefined;
-  $("message-hint").textContent = params.message
+  const excess = preset ? 0 : openingOverflow();
+  const warning = excess > 0
+    ? `Shorten your note by ${excess} character${excess === 1 ? "" : "s"} to update the name.`
+    : "";
+  messageInput.setCustomValidity(warning);
+  $("message-hint").textContent = warning || (params.message
     ? "Anyone with the link can read this."
-    : "Leave blank for a ready-made greeting.";
+    : "Leave blank for a ready-made greeting.");
   if (preset) {
     const shorter = editableGreeting(dedication.body) !== dedication.body;
     const replace = !!sanitizeMessage(messageInput.value);
@@ -666,14 +681,24 @@ function updatePlaybackControls(next: PlaybackState, statusMessage?: string): vo
   }
 }
 
+// Only the writer's history entry knows that the opening came from a template.
+// Its length lets us recover even a name containing commas without storing text.
+function restoredOpening(): string | undefined {
+  const length = history.state?.yuleOpeningLength;
+  if (!Number.isInteger(length) || length <= 0 || !params.message || length > params.message.length) return;
+  return params.message.slice(0, length);
+}
+
 function syncUrl(): void {
   // Closing a draft must not turn it into an incoming card on refresh.
   const serialized = serializeYuleParams(params, incoming || !!preview);
   const path = document.body.classList.contains("composing")
     ? serialized.replace(/^\?/, "?write=1&")
     : serialized;
-  if (window.location.search + window.location.hash !== path) {
-    history.replaceState(preview ? { yulePreview: preview } : null, "", location.pathname + path);
+  const length = params.preset ? undefined : linkedOpening?.length;
+  if (window.location.search + window.location.hash !== path || history.state?.yuleOpeningLength !== length) {
+    const entry = preview || length ? { yulePreview: preview, yuleOpeningLength: length } : null;
+    history.replaceState(entry, "", location.pathname + path);
     clearShareStatus();
   }
 }
@@ -1099,6 +1124,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 previewCardBtn.addEventListener("click", () => {
+  if (!messageInput.reportValidity()) return;
   commitPendingSeed({ stopIfSinging: false });
   if (state.kind === "singing" || state.kind === "synthesizing") stopPlayback();
   preview = {
@@ -1265,9 +1291,7 @@ snowChk.addEventListener("change", () => {
 audienceSel.addEventListener("change", () => {
   params = { ...params, audience: audienceSel.value as AudienceId };
   recipientInput.value = params.audience === "custom" ? params.to : "";
-  sheet = withSheetParams(ensureSheet(), params);
-  renderDedicationPreview();
-  syncUrl();
+  updateGreeting(!!params.preset);
 });
 
 recipientInput.addEventListener("input", () => {
@@ -1277,9 +1301,7 @@ recipientInput.addEventListener("input", () => {
   params = { ...params, to: nextTo, audience: nextAudience };
   audienceSel.value = nextAudience;
   syncAudience();
-  sheet = withSheetParams(ensureSheet(), params);
-  renderDedicationPreview();
-  syncUrl();
+  updateGreeting(!!params.preset);
 });
 
 yearToneSel.addEventListener("change", () => {
@@ -1296,7 +1318,22 @@ wishToneSel.addEventListener("change", () => {
   syncUrl();
 });
 
+function syncOpening(): void {
+  if (!linkedOpening) return;
+  if (!messageInput.value.startsWith(linkedOpening)) {
+    linkedOpening = undefined;
+    return;
+  }
+  const next = salutation(params);
+  if (next === linkedOpening) return;
+  // Leave the whole note editable while the writer makes room for a longer name.
+  if (openingOverflow() > 0) return;
+  messageInput.setRangeText(next, 0, linkedOpening.length, "preserve");
+  linkedOpening = next;
+}
+
 function updateGreeting(preset: boolean): void {
+  if (!preset) syncOpening();
   // The inactive draft and one-step undo stay in this tab, out of shared links.
   params = { ...params, preset, message: preset ? undefined : sanitizeMessage(messageInput.value) };
   sheet = withSheetParams(ensureSheet(), params);
@@ -1311,10 +1348,13 @@ messageInput.addEventListener("input", () => {
   updateGreeting(false);
 });
 
-function replaceMessage(text: string, remember = true): void {
-  previousMessage = remember && text !== messageInput.value ? messageInput.value : undefined;
-  undoMessage.textContent = previousMessage ? "Restore my note" : "Undo";
-  messageInput.value = text;
+function replaceMessage(note: NoteDraft, remember = true): void {
+  previousMessage = remember && note.text !== messageInput.value
+    ? { text: messageInput.value, opening: linkedOpening }
+    : undefined;
+  undoMessage.textContent = previousMessage?.text ? "Restore my note" : "Undo";
+  messageInput.value = note.text;
+  linkedOpening = note.opening;
   updateGreeting(false);
   messageInput.focus({ preventScroll: true });
   messageInput.setSelectionRange(0, 0);
@@ -1323,8 +1363,8 @@ function replaceMessage(text: string, remember = true): void {
   messageInput.scrollIntoView({ block: "nearest", behavior: "instant" });
 }
 
-editGreeting.onclick = () => replaceMessage(editableGreeting(currentDedication().body));
-$("use-suggestion").onclick = () => replaceMessage(suggestMessage(params));
+editGreeting.onclick = () => replaceMessage({ text: editableGreeting(currentDedication().body), opening: salutation(params) });
+$("use-suggestion").onclick = () => replaceMessage({ text: suggestMessage(params), opening: salutation(params) });
 undoMessage.onclick = () => {
   if (previousMessage !== undefined) replaceMessage(previousMessage, false);
 };
@@ -1380,6 +1420,7 @@ seedInput.addEventListener("keydown", (event) => {
 });
 
 async function copyCard(kind: "link" | "lyrics"): Promise<void> {
+  if (!messageInput.reportValidity()) return;
   commitPendingSeed({ stopIfSinging: false });
   const revision = ++shareRevision;
   const focus = document.activeElement;
@@ -1428,7 +1469,7 @@ copyLinkBtn.addEventListener("click", () => copyCard("link"));
 copyTextBtn.addEventListener("click", () => copyCard("lyrics"));
 
 downloadCardBtn.addEventListener("click", async () => {
-  if (downloadCardBtn.ariaDisabled === "true") return;
+  if (downloadCardBtn.ariaDisabled === "true" || !messageInput.reportValidity()) return;
   commitPendingSeed({ stopIfSinging: false });
   const revision = ++shareRevision;
   downloadCardBtn.ariaDisabled = "true";

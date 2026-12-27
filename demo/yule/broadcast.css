@@ -1428,6 +1428,9 @@ body:not(.composing) .dedication-art {
   justify-content: space-between;
   margin-block-start: -0.35rem;
 }
+#own-note:has(:invalid) + #message-help #message-hint {
+  color: var(--warn);
+}
 #edit-greeting,
 #undo-message {
   min-block-size: 44px;

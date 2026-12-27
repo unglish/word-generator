@@ -141,9 +141,13 @@ function resolveBannerTarget(
   return option.bannerLabel;
 }
 
+export function salutation(config: Pick<DedicationConfig, "audience" | "to">): string {
+  return `Dear ${resolveDedicationTarget(config)},`;
+}
+
 /** Editable starting point, leaving room for a personal addition. */
 export function suggestMessage(config: DedicationConfig): string {
-  return `Dear ${resolveDedicationTarget(config)}, ${YEAR_REFLECTION[config.year]} ${WISH_BLESSING[config.wish]}`;
+  return `${salutation(config)} ${YEAR_REFLECTION[config.year]} ${WISH_BLESSING[config.wish]}`;
 }
 
 export function composeSolemnDedication(
@@ -153,7 +157,7 @@ export function composeSolemnDedication(
   const bannerTarget = resolveBannerTarget(config);
   const reflection = YEAR_REFLECTION[config.year] ?? YEAR_REFLECTION.great;
   const blessing = WISH_BLESSING[config.wish] ?? WISH_BLESSING.peace;
-  const body = config.message?.trim() || `Dear ${addressee}, ${reflection} ${HEART_STATEMENT} ${blessing}`;
+  const body = config.message?.trim() || `${salutation(config)} ${reflection} ${HEART_STATEMENT} ${blessing}`;
   const trimmedFrom = config.from.trim();
   const signature = trimmedFrom.length > 0 ? `With warmth, ${trimmedFrom}` : "";
 
