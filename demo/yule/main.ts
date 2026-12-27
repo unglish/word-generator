@@ -145,6 +145,22 @@ const copyTextBtn = $<HTMLButtonElement>("copy-text");
 const downloadCardBtn = $<HTMLButtonElement>("download-card");
 const shareStatusEl = $<HTMLDivElement>("share-status");
 
+// Keep the wrapping label in sync for both native and programmatic changes.
+function bindSelectLabel(select: HTMLSelectElement): () => void {
+  const label = document.createElement("span");
+  label.className = "select-value";
+  label.setAttribute("aria-hidden", "true");
+  select.after(label);
+  const sync = () => {
+    const text = select.selectedOptions[0]?.label ?? "";
+    if (label.textContent !== text) label.textContent = text;
+  };
+  select.addEventListener("change", sync);
+  return sync;
+}
+const syncAudience = bindSelectLabel(audienceSel);
+const syncPickers = [carolSel, voiceSel, hatSel, yearToneSel, wishToneSel].map(bindSelectLabel);
+
 const midiBacking = new MidiBackingEngine();
 const karaoke: KaraokeHandle = mountKaraokeStage(karaokeRootEl);
 
@@ -712,6 +728,8 @@ function hydrateControls(): void {
   recipientInput.value = params.audience === "custom" ? params.to : "";
   yearToneSel.value = params.year;
   wishToneSel.value = params.wish;
+  syncAudience();
+  for (const sync of syncPickers) sync();
   senderInput.value = params.from;
   seedInput.value = String(params.seed);
   midiBacking.setEnabled(params.backing);
@@ -1269,6 +1287,7 @@ recipientInput.addEventListener("input", () => {
   if (nextTo === params.to && nextAudience === params.audience) return;
   params = { ...params, to: nextTo, audience: nextAudience };
   audienceSel.value = nextAudience;
+  syncAudience();
   sheet = withSheetParams(ensureSheet(), params);
   renderRecipientText(sheet);
   syncUrl();

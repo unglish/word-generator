@@ -190,6 +190,8 @@
     .spot-red { color: var(--yule-red); }
 
     /* Full-viewport above-the-fold cinema stage */
+    main { container: page / inline-size; }
+
     .hero-stage {
       position: relative;
       display: grid;
@@ -278,7 +280,7 @@
       text-align: center;
       font-style: italic;
       font-size: var(--text-banner);
-      line-height: 1.3;
+      line-height: 1.42;
       color: var(--fg);
       min-inline-size: 0;
       max-inline-size: min(42ch, 100%);
@@ -553,7 +555,7 @@
 
     .karaoke-dedication-body {
       margin: 0 auto;
-      max-width: 60ch;
+      max-width: 57ch;
       max-block-size: min(10lh, 32dvh);
       overflow-y: auto;
       font-size: var(--text-dedication);
@@ -913,7 +915,7 @@
       font-size: var(--text-body);
       line-height: 1.5;
       color: var(--muted);
-      max-width: 62ch;
+      max-width: 53ch;
       text-wrap: pretty;
     }
 
@@ -933,7 +935,8 @@
       cursor: pointer;
       font-size: var(--text-body);
       font-weight: 600;
-      line-height: 1.35;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
       color: var(--fg);
       -webkit-tap-highlight-color: transparent;
       transition-property: color;
@@ -997,6 +1000,7 @@
     }
 
     /* Form controls (16px floor prevents iOS zoom) */
+    .select-value,
     select,
     input[type="text"],
     input[type="number"] {
@@ -1016,12 +1020,49 @@
       transition-duration: 150ms;
       transition-timing-function: ease-out;
     }
+    /* Only the closed value needs to wrap. The select keeps its own menu,
+       keyboard handling, accessible name and focus outline. */
+    .select-value { display: none; }
+    @container below (width < 22rem) {
+      label.field:has(.select-value) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .field select, .select-value { grid-area: 2 / 1; }
+      .field select {
+        appearance: none;
+        height: 100%;
+        overflow: hidden;
+      }
+      .select-value {
+        position: relative;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5em;
+        min-height: 2.75rem;
+        line-height: 1.4;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+      }
+      .select-value::after {
+        content: "";
+        flex: none;
+        width: 0.4em;
+        height: 0.4em;
+        border: solid currentColor;
+        border-width: 0 0.1em 0.1em 0;
+        transform: translateY(-0.1em) rotate(45deg);
+      }
+    }
     input::placeholder {
       color: var(--muted);
       opacity: 1;
     }
     @media (hover: hover) {
       select:hover,
+      select:hover + .select-value,
       input[type="text"]:hover,
       input[type="number"]:hover {
         border-color: var(--input-border-hover);
@@ -1081,7 +1122,7 @@
     }
     #dedication-preview-body {
       display: block;
-      max-width: 65ch;
+      max-width: 57ch;
     }
     .dedication-preview-sig {
       display: block;
@@ -1155,7 +1196,7 @@
     }
     .panel-colophon p {
       margin: 0 0 0.6rem;
-      max-width: 65ch;
+      max-width: 53ch;
       text-wrap: pretty;
     }
     .panel-colophon p:last-child { margin-block-end: 0; }
@@ -1204,8 +1245,7 @@
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       font-size: var(--text-meta);
-      line-height: 1.2;
-      white-space: nowrap;
+      line-height: 1.4;
       color: var(--muted);
     }
     .hymn-meta {
@@ -1256,7 +1296,7 @@
     }
     .syl.active {
       border-block-end-color: var(--yule-red);
-      font-weight: 700;
+      color: var(--yule-red);
     }
     .hymn-footnote {
       margin: 0;
@@ -1302,19 +1342,19 @@
       font-style: italic;
       line-height: 1.5;
       color: var(--muted);
-      max-width: 62ch;
+      max-width: 53ch;
       text-wrap: pretty;
     }
     .decree-box {
       margin: 0;
       font-size: var(--text-body);
       line-height: 1.55;
-      max-width: 65ch;
+      max-width: 53ch;
       text-wrap: pretty;
       overflow-wrap: break-word;
     }
 
-    @container below (width < 480px) {
+    @container below (width < 30rem) {
       .panel-grid { grid-template-columns: minmax(0, 1fr); }
       .share-fields { grid-template-columns: minmax(0, 1fr) auto; }
       .panel-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1331,9 +1371,12 @@
       }
     }
 
-    @container below (width < 290px) {
+    @container below (width < 18.125rem) {
       .share-fields { grid-template-columns: minmax(0, 1fr); }
       .panel-actions { grid-template-columns: minmax(0, 1fr); }
+      details.customize-disclosure > summary { gap: 0.25rem; }
+      button, .toggle { overflow-wrap: anywhere; }
+      .section-title, .hymn-title, .specimen-value { line-height: 1.4; }
     }
 
     @media (max-width: 720px) {
@@ -1416,7 +1459,7 @@
 
     @media (orientation: landscape) and (max-height: 36rem) {
       .masthead { padding-block: 0; }
-      @media (min-width: 30rem) {
+      @container page (width >= 30rem) {
         .masthead { grid-template-columns: 8rem minmax(0, 1fr) 8rem; }
         .dedication-banner { grid-area: 1 / 2; }
         #shuffle-all { grid-column: 3; }
@@ -1455,6 +1498,33 @@
         min-inline-size: 0;
         flex-basis: min(19.5rem, 55%);
       }
+      @container page (width < 30rem) {
+        .hero-stage { grid-template-rows: auto minmax(5rem, 1fr) auto; }
+      }
+    }
+
+    @container page (width < 32rem) {
+      .karaoke-words, .karaoke-next { line-height: 1.42; }
+    }
+
+    /* Let the stage grow vertically when enlarged type leaves too little
+       room for both the brand and Shuffle, or for Play below the banner. */
+    @container page (width < 18rem) {
+      .masthead {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: 0.25rem;
+        padding-inline: 0.3rem;
+      }
+      #shuffle-all { justify-self: center; }
+      .hero-stage { grid-template-rows: auto minmax(7rem, 1fr) auto; }
+      .hero-stage:not(:has(.karaoke-root[data-mode="prelude"])) .head {
+        grid-row: 2 / 3;
+        height: 115%;
+      }
+      .transport-buttons { flex-direction: column; }
+      .cinema-dock { padding-top: 0; }
+      #play-toggle:not([data-playing]) { top: -2rem; width: 2.75rem; }
     }
 
     @media (forced-colors: active) {
