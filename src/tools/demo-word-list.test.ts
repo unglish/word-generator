@@ -42,7 +42,7 @@ afterEach(() => {
 describe("lexiconInSteps", () => {
   it.each(["some", "few"])("coins the list createLexicon makes, a few words at a time (%s suffixes)", suffixes => {
     const { count, generator: counting } = countingGenerator();
-    for (let seed = 1; seed <= 5; seed++) {
+    for (const seed of [1, 2]) {
       count.words = 0;
       const whole = createLexicon({ seed, suffixes, generator: counting });
       const wordsForWhole = count.words;

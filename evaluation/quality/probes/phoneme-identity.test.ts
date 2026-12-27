@@ -25,6 +25,8 @@ beforeAll(async () => {
   temporary = await mkdtemp(join(tmpdir(), "phoneme-identity-fixtures-"));
   template = join(temporary, "template");
   await captureRun({ root: process.cwd(), out: template, id: "identity-fixture", cohort: "development", protocol });
+  // Every analysis hashes the manifest several times, and most of it is the config, which no analysis reads.
+  await editManifest(template, manifest => { manifest.generator.effectiveConfig = {}; });
 });
 afterAll(async () => { await rm(temporary, { recursive: true, force: true }); });
 

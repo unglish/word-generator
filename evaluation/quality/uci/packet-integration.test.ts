@@ -1,4 +1,4 @@
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
@@ -16,14 +16,16 @@ async function captureFixture(protocol: Protocol, configOverrides: string, baseS
   const baseline = join(directory, "baseline"), generator = join(directory, "generator");
   const before = join(directory, "before"), after = join(directory, "after"), out = join(directory, "packet");
   const protocolPath = join(directory, "protocol.json");
+  // One file over this tree's own source, so that no test has to load a second copy of the generator.
+  const source = (path: string) => JSON.stringify(join(ROOT, "src", path));
   async function writeGenerator(checkout: string, overrides: string): Promise<void> {
-    await cp(join(ROOT, "src"), join(checkout, "src"), { recursive: true });
+    await mkdir(join(checkout, "src"), { recursive: true });
     await writeFile(join(checkout, "package.json"), JSON.stringify({ type: "module" }));
     await writeFile(join(checkout, "src/index.ts"), `
-import { englishConfig as original } from "./config/english.js";
-import { createGenerator } from "./core/generate.js";
+import { englishConfig as original } from ${source("config/english.ts")};
+import { createGenerator } from ${source("core/generate.ts")};
 export { createGenerator };
-export { createSeededRng } from "./utils/random.js";
+export { createSeededRng } from ${source("utils/random.ts")};
 const baseConfig = ${baseSetup || "original"};
 export const englishConfig = { ...baseConfig, rootEngine: "joint-rime-onset", ${overrides} };
 export const { generateWord } = createGenerator(englishConfig);

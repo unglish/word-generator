@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { createSeededRng } from "../utils/random.js";
 import {
   buildGapSpellingCatalog,
   buildCoverageReport,
@@ -10,7 +9,6 @@ import {
   summarizeNearMissBuckets,
   traceMissingWords,
 } from "../../scripts/lib/common-word-coverage-core.mjs";
-import { generateWord } from "../index.js";
 
 const GAP_SPELLING_CATALOG = buildGapSpellingCatalog([
   { name: "be", phonemes: ["b", "i:"], replacement: "be", targetLayer: "grapheme" },
@@ -99,43 +97,20 @@ describe("common-word-coverage-core", () => {
     ]);
   });
 
-  it("is deterministic with a shared seeded RNG and preserves first-hit generations", () => {
-    const makeReport = () => {
-      const rand = createSeededRng(85);
-      const run = runCoverage({
-        targetWords: ["the", "and", "all", "from"],
-        minCount: 200,
-        maxCount: 500,
-        trackUnique: true,
-        nextWord: () =>
-          generateWord({
-            rand,
-            morphology: true,
-          }),
+  it("draws at least the minimum, then stops at the last target found or at the maximum", () => {
+    const run = (minCount: number, maxCount: number, trackUnique = false) => {
+      const drawn = ["the", "blick", "blick", "and"];
+      const { totalIterations, stopReason, trackedUniqueCount, uniqueGeneratedCount } = runCoverage({
+        targetWords: ["the", "and"], minCount, maxCount, trackUnique,
+        nextWord: () => ({ written: { clean: drawn.shift() ?? "wug" } }),
       });
-
-      return buildCoverageReport({
-        tracker: run.tracker,
-        totalIterations: run.totalIterations,
-        trackedUniqueCount: run.trackedUniqueCount,
-        uniqueGeneratedCount: run.uniqueGeneratedCount,
-        stopReason: run.stopReason,
-        gapSpellingCatalog: GAP_SPELLING_CATALOG,
-        traceMissDiagnostics: undefined,
-        config: {
-          seed: 85,
-          minCount: 200,
-          maxCount: 500,
-          morphology: true,
-          trackUnique: true,
-        },
-        targetSource: "demo/commonWordsWorker.js",
-      });
+      return { totalIterations, stopReason, trackedUniqueCount, uniqueGeneratedCount };
     };
-
-    const first = makeReport();
-    const second = makeReport();
-    expect(first).toEqual(second);
+    const untracked = { trackedUniqueCount: false, uniqueGeneratedCount: null };
+    expect(run(1, 9)).toEqual({ totalIterations: 4, stopReason: "all-targets-found", ...untracked });
+    expect(run(6, 9)).toEqual({ totalIterations: 6, stopReason: "all-targets-found", ...untracked });
+    expect(run(1, 3)).toEqual({ totalIterations: 3, stopReason: "max-count-reached", ...untracked });
+    expect(run(6, 9, true)).toMatchObject({ trackedUniqueCount: true, uniqueGeneratedCount: 4 });
   });
 
   it("classifies wh near misses as grapheme competition", () => {

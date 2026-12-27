@@ -11,7 +11,10 @@ import { digest } from "./serialization.js";
 import { readJson, readShard, shortProtocol } from "./test-support/run-archive.js";
 
 const root = resolve(import.meta.dirname, "../..");
-const protocol = shortProtocol("capture-test");
+const short = shortProtocol("capture-test");
+const protocol: Protocol = {
+  ...short, profiles: [...short.profiles, { id: "bare", options: { morphology: false }, seeds: { development: [101, 202], validation: [303, 404] } }],
+};
 
 describe("frozen quality capture", () => {
   let directory: string;
@@ -22,8 +25,8 @@ describe("frozen quality capture", () => {
   });
   afterAll(async () => { await rm(directory, { recursive: true, force: true }); });
 
-  it("replays deterministically with complete traces and predefined review selection", async () => {
-    const second = await captureRun({ root, out: join(directory, "second"), id: "fixture", cohort: "development", protocol });
+  it("replays byte for byte in parallel, with complete traces and predefined review selection", { timeout: 30_000 }, async () => {
+    const second = await captureRun({ root, out: join(directory, "second"), id: "fixture", cohort: "development", protocol, workers: 2 });
     expect(second).toEqual(first);
     const one = await readRun(join(directory, "first"), true);
     const two = await readRun(join(directory, "second"), true);
@@ -32,7 +35,7 @@ describe("frozen quality capture", () => {
     expect(archive.map(draw => draw.drawIndex)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(archive.every(draw => draw.word.trace !== undefined)).toBe(true);
     const reviews = await readJson<Draw[]>(directory, "first/review-samples.json.gz");
-    expect(reviews.map(draw => [draw.seed, draw.drawIndex])).toEqual([[42, 0], [42, 1], [123, 0], [123, 1]]);
+    expect(reviews.map(draw => [draw.seed, draw.drawIndex])).toEqual([42, 123, 101, 202].flatMap(seed => [[seed, 0], [seed, 1]]));
     expect(first.profiles[0].strata.reduce((total, stratum) => total + stratum.words, 0)).toBe(16);
   });
 
@@ -148,26 +151,5 @@ describe("frozen quality capture", () => {
     ].join("\n"));
     const checkout = await loadGenerator(root);
     expect(checkout.generateWord(checkoutOptions(checkout, { morphology: true }))).toEqual({ mode: "lexicon" });
-  });
-
-  it("matches sequential capture byte-for-byte when running shards in parallel", { timeout: 30_000 }, async () => {
-    const parallelProtocol: Protocol = {
-      schemaVersion: 1,
-      id: "parallel-capture-test",
-      wordsPerReplicate: 40,
-      reviewDrawsPerReplicate: 5,
-      profiles: [
-        { id: "lexicon", options: { morphology: true }, seeds: { development: [42, 123], validation: [456, 789] } },
-        { id: "bare", options: { morphology: false }, seeds: { development: [101, 202], validation: [303, 404] } },
-      ],
-    };
-    const seqOut = join(directory, "parallel-seq");
-    const parOut = join(directory, "parallel-par");
-    const seqSummary = await captureRun({ root, out: seqOut, id: "par-check", cohort: "development", protocol: parallelProtocol, workers: 1 });
-    const parSummary = await captureRun({ root, out: parOut, id: "par-check", cohort: "development", protocol: parallelProtocol, workers: 2 });
-    expect(parSummary).toEqual(seqSummary);
-    const seqRun = await readRun(seqOut, true);
-    const parRun = await readRun(parOut, true);
-    expect(parRun.manifest.artifacts).toEqual(seqRun.manifest.artifacts);
   });
 });

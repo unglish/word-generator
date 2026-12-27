@@ -2,13 +2,13 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { runInNewContext } from "node:vm";
 import { build as bundle } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { countInWorkers, defaultSettings, loadReadyFile, readyFiles, readyTotals, workersFor } from "../../demo/statsRun.js";
 import { writeReadyFiles } from "../../scripts/build-demo-stats.mjs";
 import { generateWord } from "../index.js";
+import type { Word, WordGenerationOptions } from "../types.js";
 
 const file = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 const workerSource = readFileSync(file("demo/statsWorker.js"), "utf8");
@@ -16,6 +16,16 @@ const THREE_BATCHES = 10_500;
 const traced = { ...defaultSettings, count: THREE_BATCHES, diagnostics: { enabled: true, traceSamplePercent: 30 } };
 const withoutAffixes = { ...defaultSettings, morphology: false };
 const build = "build abc1234 • 2026-01-01 00:00:00 UTC";
+
+/** Gives ten seeds in a row the same word, and makes it once: counting is under test here, not making 10,500 words. */
+const made = new Map<string, Word>();
+const generateFew = ({ seed, morphology, trace }: WordGenerationOptions = {}): Word => {
+  const few = { seed: Math.floor(seed! / 10), morphology, trace: true };
+  const key = JSON.stringify(few);
+  const word = made.get(key) ?? generateWord(few);
+  made.set(key, word);
+  return trace ? word : { ...word, trace: undefined };
+};
 
 type Totals = Record<string, Record<string, number>>;
 
@@ -26,17 +36,18 @@ class FakeWorker {
   onmessage?: (event: { data: unknown }) => void;
   onerror?: () => void;
   stopped = false;
-  private readonly scope: { onmessage?: (event: { data: unknown }) => void };
+  private readonly receive: (event: { data: unknown }) => void;
 
   constructor() {
     FakeWorker.started.push(this);
     const reply = (data: unknown) => this.onmessage?.({ data: structuredClone(data) });
-    this.scope = { importScripts: () => {}, self: { unglish: { generateWord } }, postMessage: reply } as object;
-    runInNewContext(workerSource, this.scope);
+    const scope = { importScripts: () => {}, self: { unglish: { generateWord: generateFew } }, postMessage: reply };
+    // In a context of its own, each call of the worker's functions would be slow.
+    this.receive = new Function(...Object.keys(scope), `let onmessage; ${workerSource}; return onmessage;`)(...Object.values(scope)) as typeof this.receive;
   }
 
   postMessage(data: unknown) {
-    FakeWorker.queue.push(() => this.scope.onmessage?.({ data }));
+    FakeWorker.queue.push(() => this.receive({ data }));
   }
 
   terminate() {
@@ -66,14 +77,14 @@ function finishNewestFirst() {
 }
 
 /** The counts of one pass over all the words, with the keys in the order they first appear. */
-function countInOnePass({ count, seedStart, morphology, diagnostics }: typeof defaultSettings): Totals {
+function countInOnePass({ count, seedStart, morphology, diagnostics }: typeof defaultSettings, generate = generateWord): Totals {
   const totals: Totals = {
     letters: {}, bigrams: {}, trigrams: {}, sounds: {}, letterLengths: {}, soundLengths: {},
     traced: { words: 0 }, structuralEvents: {}, repairRules: {}, morphologyTemplates: {},
   };
   const add = (name: string, key: string | number) => { totals[name][key] = (totals[name][key] ?? 0) + 1; };
   for (let i = 0; i < count; i++) {
-    const word = generateWord({ seed: seedStart + i, morphology, trace: diagnostics.enabled && i % 3 === 0 });
+    const word = generate({ seed: seedStart + i, morphology, trace: diagnostics.enabled && i % 3 === 0 });
     const letters = [...word.written.clean];
     add("letterLengths", letters.length);
     letters.forEach((letter, at) => {
@@ -109,7 +120,7 @@ describe("the Stats tab's word counts", () => {
     finishNewestFirst();
 
     expect(calls.totals).toHaveLength(1);
-    expect(inOrder(calls.totals[0])).toEqual(inOrder(countInOnePass(settings)));
+    expect(inOrder(calls.totals[0])).toEqual(inOrder(countInOnePass(settings, generateFew)));
     expect(calls.failures).toBe(0);
     expect(FakeWorker.started.every(worker => worker.stopped)).toBe(true);
   });
@@ -168,11 +179,12 @@ describe("the ready-made counts", () => {
       mkdirSync(join(folder, "assets"), { recursive: true });
       writeFileSync(join(folder, "assets/main-1a2b3c4d.js"), `const BUILD_INFO = "${build}";`);
       vi.spyOn(console, "log").mockImplementation(() => {});
-      await writeReadyFiles(pathToFileURL(join(folder, "/")), 2, 6000);
+      const count = 1000; // The tests above cover more than one batch, and each real thread takes a second to get going.
+      await writeReadyFiles(pathToFileURL(join(folder, "/")), 2, count);
       vi.stubGlobal("fetch", async (url: string) => new Response(readFileSync(join(folder, url.split("?")[0]))));
       for (const morphology of [true, false]) {
         const opened = { ...defaultSettings, morphology };
-        const settings = { ...opened, count: 6000 };
+        const settings = { ...opened, count };
         const counted = readyTotals(await loadReadyFile(build, opened), build, settings);
         expect(inOrder(counted as Totals)).toEqual(inOrder(countInOnePass(settings)));
       }

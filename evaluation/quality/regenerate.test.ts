@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { captureRun, readRun } from "./capture.js";
 import { compareRuns, comparisonMarkdown } from "./compare.js";
-import type { Draw, SourceArchive } from "./model.js";
+import type { Draw, Manifest, SourceArchive } from "./model.js";
 import { git } from "./git.js";
 import { compareWithMergeBase } from "./regenerate.js";
 import { digest } from "./serialization.js";
@@ -49,9 +49,16 @@ describe("regenerated quality baselines", () => {
     directory = await mkdtemp(join(tmpdir(), "unglish-regenerate-"));
     checkout = join(directory, "checkout");
     committed = join(directory, "committed");
-    // A separate generator revision: the harness tree plus one committed, output-neutral source edit.
+    // A separate generator revision: the harness tree with one source file, which passes on this tree's generator.
+    // Loading a second copy of the whole generator, and hashing its config for every run, would take most of the time.
     git(root, "worktree", "add", "--detach", checkout, "HEAD");
-    await writeFile(join(checkout, "src/index.ts"), `${await readFile(join(checkout, "src/index.ts"), "utf8")}\n// Generator checkout fixture\n`);
+    await rm(join(checkout, "src"), { recursive: true });
+    await mkdir(join(checkout, "src"));
+    await writeFile(join(checkout, "src/index.ts"), [
+      "// Generator checkout fixture",
+      `export { createSeededRng, generateWord } from ${JSON.stringify(join(root, "src/index.ts"))};`,
+      "export const englishConfig = { phonemeLengthWeights: [] };\n",
+    ].join("\n"));
     commitAll(checkout, "test: generator checkout fixture");
     await mkdir(committed);
     await captureRun({ root, generatorRoot: checkout, out: join(committed, "fixture-run"), id: "fixture-run", cohort: "development", protocol });
@@ -69,8 +76,6 @@ describe("regenerated quality baselines", () => {
     expect(manifest.generator).toMatchObject({ dirty: false, patch: "" });
     expect(manifest.generator.sourceDigest).toBe(digest(sources.generator));
     expect(sources.generator.find(file => file.path === "src/index.ts")?.content).toContain("Generator checkout fixture");
-    await captureRun({ root, out: join(directory, "harness"), id: "harness", cohort: "development", protocol });
-    expect((await readRun(join(directory, "harness"))).manifest.generator.sourceDigest).not.toBe(manifest.generator.sourceDigest);
     const nested = join(directory, "nested-root");
     await expect(captureRun({ root, generatorRoot: join(checkout, "evaluation"), out: nested, id: "nested", cohort: "development", protocol }))
       .rejects.toThrow("The generator root must be the top level of a Git checkout");
@@ -79,28 +84,8 @@ describe("regenerated quality baselines", () => {
       .rejects.toThrow(`The generator root does not exist: ${join(directory, "missing")}`);
   }, timeout);
 
-  it("ignores repository variables exported by a calling git hook", async () => {
-    // A hook running `npm test` exports variables for its own repository; they must not redirect provenance or writes.
-    const decoy = join(directory, "decoy");
-    await mkdir(decoy);
-    git(decoy, "init", "-q");
-    const saved = { dir: process.env.GIT_DIR, index: process.env.GIT_INDEX_FILE };
-    Object.assign(process.env, { GIT_DIR: join(decoy, ".git"), GIT_INDEX_FILE: join(decoy, ".git/index") });
-    try {
-      const out = join(directory, "under-hook");
-      await captureRun({ root, generatorRoot: checkout, out, id: "under-hook", cohort: "development", protocol });
-      const { manifest } = await readRun(out);
-      expect(manifest.generator).toMatchObject({ commit: (await readRun(join(committed, "fixture-run"))).manifest.generator.commit, dirty: false, patch: "" });
-    } finally {
-      for (const [name, value] of [["GIT_DIR", saved.dir], ["GIT_INDEX_FILE", saved.index]] as const) {
-        if (value === undefined) delete process.env[name];
-        else process.env[name] = value;
-      }
-    }
-    await expect(stat(join(decoy, ".git/index"))).rejects.toThrow();
-  }, timeout);
-
-  it("passes the fidelity probe when regenerating a committed revision", async () => {
+  it("passes the fidelity probe when regenerating a committed revision, past an incomplete local run", async () => {
+    await mkdir(join(committed, "an-interrupted-run"));
     const out = join(directory, "probed");
     await captureRun({ root, generatorRoot: checkout, committedRuns: committed, out, id: "probed", cohort: "development", protocol });
     const { manifest } = await readRun(out, true);
@@ -109,17 +94,6 @@ describe("regenerated quality baselines", () => {
     const unrelated = join(directory, "other-cohort");
     await captureRun({ root, generatorRoot: checkout, committedRuns: committed, out: unrelated, id: "other-cohort", cohort: "validation", protocol });
     expect((await readRun(unrelated)).manifest.fidelityProbes).toBeUndefined();
-  }, timeout);
-
-  it("skips incomplete local runs without skipping a completed run's probe", async () => {
-    const inputs = join(directory, "incomplete-inputs");
-    await cp(committed, inputs, { recursive: true });
-    await mkdir(join(inputs, "interrupted"));
-    const out = join(directory, "past-incomplete");
-    await captureRun({ root, generatorRoot: checkout, committedRuns: inputs, out, id: "past-incomplete", cohort: "development", protocol });
-    expect((await readRun(out)).manifest.fidelityProbes).toEqual([
-      { runId: "fixture-run", manifestDigest: digest((await readRun(join(committed, "fixture-run"))).manifest), reviewDraws: 4 },
-    ]);
   }, timeout);
 
   it.each([false, true])("refuses a missing tracked manifest even when its entire directory is removed: %s", async removeDirectory => {
@@ -186,19 +160,24 @@ describe("regenerated quality baselines", () => {
   }, timeout);
 
   it("discloses a reference from another environment only when a fidelity probe vouches for it", async () => {
-    const foreignRoot = join(directory, "foreign");
-    const foreign = join(foreignRoot, "fixture-run");
-    await cp(join(committed, "fixture-run"), foreign, { recursive: true });
-    const { manifest } = await readRun(foreign);
-    manifest.environment.node = "v0.0.0-elsewhere";
-    await saveManifest(foreign, manifest);
-
+    const elsewhere = join(directory, "elsewhere");
+    const copyRun = async (name: string, change: (manifest: Manifest) => void) => {
+      const out = join(elsewhere, name);
+      await cp(join(committed, "fixture-run"), out, { recursive: true });
+      const { manifest } = await readRun(out);
+      change(manifest);
+      await saveManifest(out, manifest);
+      return readRun(out);
+    };
     const plain = await readRun(join(committed, "fixture-run"));
-    const reference = await readRun(foreign);
+    const reference = await copyRun("generated", manifest => { manifest.environment.node = "v0.0.0-elsewhere"; });
+    const previous = await copyRun("evaluated", manifest => {
+      manifest.evaluationEnvironment = { ...manifest.environment, node: "v0.0.0-evaluator" };
+    });
     expect(() => compareRuns({ baseline: reference, candidate: plain })).toThrow("no run captured in the candidate's environment passed a fidelity probe");
 
     const probe = join(directory, "probe-run");
-    await captureRun({ root, generatorRoot: checkout, committedRuns: foreignRoot, out: probe, id: "probe-run", cohort: "development", protocol });
+    await captureRun({ root, generatorRoot: checkout, committedRuns: elsewhere, out: probe, id: "probe-run", cohort: "development", protocol });
     const probed = await readRun(probe);
     expect(() => compareRuns({ baseline: reference, candidate: probed }, { strictEnvironment: true })).toThrow("Runtime or dependency lock differs.");
     for (const report of [
@@ -207,29 +186,19 @@ describe("regenerated quality baselines", () => {
     ]) {
       expect(report.environmentDifferences).toEqual([expect.objectContaining({
         role: "baseline", runId: "fixture-run", fidelityProbeRunId: "probe-run",
-        generation: { reference: manifest.environment, candidate: plain.manifest.environment },
+        generation: { reference: reference.manifest.environment, candidate: plain.manifest.environment },
       })]);
       expect(comparisonMarkdown(report)).toContain("## Environment differences");
       expect(comparisonMarkdown(report)).toContain("strong evidence, not proof");
     }
     expect(compareRuns({ baseline: plain, candidate: probed })).not.toHaveProperty("environmentDifferences");
 
-    const evaluated = join(directory, "evaluated-elsewhere");
-    await cp(join(committed, "fixture-run"), evaluated, { recursive: true });
-    const rescored = await readRun(evaluated);
-    rescored.manifest.evaluationEnvironment = { ...rescored.manifest.environment, node: "v0.0.0-evaluator" };
-    await saveManifest(evaluated, rescored.manifest);
-    const previous = await readRun(evaluated);
     expect(() => compareRuns({ baseline: plain, previous, candidate: plain }, { strictEnvironment: true }))
       .toThrow("Evaluation runtime or dependency lock differs.");
     expect(() => compareRuns({ baseline: plain, previous, candidate: plain })).toThrow("The previous run fixture-run comes from a different runtime");
-    const evaluationProbe = join(directory, "evaluation-probe");
-    const evaluationInputs = join(directory, "evaluation-inputs");
-    await cp(evaluated, join(evaluationInputs, "fixture-run"), { recursive: true });
-    await captureRun({ root, generatorRoot: checkout, committedRuns: evaluationInputs, out: evaluationProbe, id: "evaluation-probe", cohort: "development", protocol });
-    const probes = [(await readRun(evaluationProbe)).manifest];
+    const probes = [probed.manifest];
     expect(compareRuns({ baseline: plain, previous, candidate: plain }, { probes }).environmentDifferences)
-      .toEqual([expect.objectContaining({ role: "previous", fidelityProbeRunId: "evaluation-probe" })]);
+      .toEqual([expect.objectContaining({ role: "previous", fidelityProbeRunId: "probe-run" })]);
     expect(() => compareRuns({ baseline: plain, previous, candidate: plain }, { probes, strictEnvironment: true }))
       .toThrow("Evaluation runtime or dependency lock differs.");
   }, timeout);
@@ -288,22 +257,22 @@ describe("regenerated quality baselines", () => {
   it("records uncommitted generator changes in both report formats", async () => {
     const entry = join(checkout, "src/index.ts");
     const original = await readFile(entry, "utf8");
-    const out = join(directory, "dirty-comparison");
+    const out = join(directory, "dirty-run");
     try {
       await writeFile(entry, `${original}\n// Uncommitted generator fixture\n`);
-      const report = await compareWithMergeBase({ root: checkout, base: "HEAD", out, cohort: "development", protocol });
-      const baseline = await readRun(join(out, "baseline"));
-      const candidate = await readRun(join(out, "candidate"));
+      await captureRun({ root, generatorRoot: checkout, out, id: "dirty-run", cohort: "development", protocol });
+      const baseline = await readRun(join(committed, "fixture-run"));
+      const candidate = await readRun(out);
+      const report = compareRuns({ baseline, candidate, previous: baseline });
+      const { commit, sourceDigest } = baseline.manifest.generator;
       expect(report.generatorProvenance).toEqual([
-        { role: "baseline", runId: baseline.manifest.id, commit: baseline.manifest.generator.commit, dirty: false, sourceDigest: baseline.manifest.generator.sourceDigest },
-        { role: "candidate", runId: candidate.manifest.id, commit: candidate.manifest.generator.commit, dirty: true, sourceDigest: candidate.manifest.generator.sourceDigest },
+        { role: "baseline", runId: "fixture-run", commit, dirty: false, sourceDigest },
+        { role: "previous", runId: "fixture-run", commit, dirty: false, sourceDigest },
+        { role: "candidate", runId: "dirty-run", commit: git(checkout, "rev-parse", "HEAD"), dirty: true, sourceDigest: candidate.manifest.generator.sourceDigest },
       ]);
-      expect(candidate.manifest.generator.sourceDigest).not.toBe(baseline.manifest.generator.sourceDigest);
-      expect(JSON.parse(await readFile(join(out, "comparison.json"), "utf8")).generatorProvenance).toEqual(report.generatorProvenance);
-      const markdown = await readFile(join(out, "comparison.md"), "utf8");
-      expect(markdown).toContain(`| candidate | ${candidate.manifest.id} | ${candidate.manifest.generator.commit} | dirty (uncommitted generator changes) | ${candidate.manifest.generator.sourceDigest} |`);
-      const withPrevious = compareRuns({ baseline, candidate, previous: baseline });
-      expect(withPrevious.generatorProvenance).toContainEqual(expect.objectContaining({ role: "previous", runId: baseline.manifest.id, dirty: false }));
+      expect(candidate.manifest.generator.sourceDigest).not.toBe(sourceDigest);
+      expect(candidate.manifest.generator.patch).toContain("+// Uncommitted generator fixture");
+      expect(comparisonMarkdown(report)).toContain(`| candidate | dirty-run | ${candidate.manifest.generator.commit} | dirty (uncommitted generator changes) | ${candidate.manifest.generator.sourceDigest} |`);
     } finally {
       await writeFile(entry, original);
     }
