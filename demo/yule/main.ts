@@ -169,11 +169,14 @@ const undoMessage = $<HTMLButtonElement>("undo-message");
 let previousMessage: string | undefined;
 const locks = new Set<Lock>();
 const undoShuffle = $<HTMLButtonElement>("undo-shuffle");
+const mixStatus = $("mix-status");
+const customizeDetails = $<HTMLDetailsElement>("customize-details");
 let previousShow: Pick<YuleParams, Lock> | undefined;
 
 function rememberShow(show?: Pick<YuleParams, Lock>): void {
   previousShow = show;
   undoShuffle.hidden = !show;
+  mixStatus.replaceChildren();
 }
 
 const paint = mountBroadcast((scene) => {
@@ -203,21 +206,28 @@ const lockButtons = mixKeys.map((key) => {
   $("locks").appendChild(button);
   return button;
 });
-function updateMix() {
-  const labels = {
+function mixLabels() {
+  return {
     scene: params.scene ?? SCENES[0],
     carol: carolSel.selectedOptions[0].text.replace(/^No\. \d+ · /, ""),
     voice: voiceSel.selectedOptions[0].text,
     hat: hatSel.selectedOptions[0].text,
     seed: "Words #" + params.seed,
   };
+}
+
+function updateMix() {
+  const labels = mixLabels();
   lockButtons.forEach((button, i) => {
     const key = mixKeys[i];
     button.setAttribute("aria-pressed", String(locks.has(key)));
     button.setAttribute("aria-label", "Lock " + mixFields[key].toLowerCase() + ", " + labels[key]);
     button.textContent = labels[key];
   });
-  shuffleBtn.disabled = locks.size === mixKeys.length;
+  $("lock-count").textContent = locks.size ? `${locks.size} locked` : "";
+  const allLocked = locks.size === mixKeys.length;
+  $("shuffle-label").textContent = allLocked ? "Edit locks" : "Shuffle";
+  shuffleBtn.classList.toggle("edit-locks", allLocked);
 }
 let previewOffset: number | undefined;
 function setEditorOpen(open: boolean): void {
@@ -1134,8 +1144,31 @@ skipPreludeBtn?.addEventListener("click", () => {
   }
 });
 
+function showShuffleResult(before: YuleParams): void {
+  const labels = mixLabels();
+  const result: string[] = [];
+  if (before.carol !== params.carol || before.voice !== params.voice) {
+    result.push(labels.carol, labels.voice);
+  } else {
+    if (before.hat !== params.hat) result.push(labels.hat);
+    if (before.seed !== params.seed) result.push(labels.seed);
+  }
+  // The selected illustration already identifies the scene to sighted visitors.
+  const scene = document.createElement("span");
+  scene.className = "sr-only";
+  scene.textContent = labels.scene + (result.length ? " · " : "");
+  mixStatus.replaceChildren(scene, result.join(" · "));
+
+  const summary = customizeDetails.querySelector("summary")!;
+  const footer = spreadJoySection.querySelector(".editor-footer")!;
+  if (summary.getBoundingClientRect().bottom > Math.min(innerHeight, footer.getBoundingClientRect().top)) {
+    summary.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }
+}
+
 function applyShow(next: YuleParams): void {
   const wasPlaying = state.kind === "singing" || state.kind === "synthesizing";
+  const before = params;
   clearSeedStatus();
   params = next;
   sheet = buildYuleBroadsheet(params);
@@ -1143,9 +1176,7 @@ function applyShow(next: YuleParams): void {
   hydrateControls();
   syncUrl();
   syncChoirStage();
-  $("mix-status").textContent = `${params.scene ?? SCENES[0]} · ${sheet.carol.title} · ${
-    voiceSel.selectedOptions[0].text
-  }`;
+  showShuffleResult(before);
 
   if (wasPlaying) {
     choirAudio.prime();
@@ -1156,6 +1187,12 @@ function applyShow(next: YuleParams): void {
 }
 
 shuffleBtn.addEventListener("click", () => {
+  if (locks.size === mixKeys.length) {
+    customizeDetails.open = true;
+    lockButtons[0].focus({ preventScroll: true });
+    lockButtons[0].scrollIntoView({ block: "center", behavior: "instant" });
+    return;
+  }
   const { scene, carol, voice, hat, seed } = params;
   rememberShow({ scene, carol, voice, hat, seed });
   applyShow(shuffleAllYuleParams(params, undefined, locks));
@@ -1166,7 +1203,7 @@ undoShuffle.addEventListener("click", () => {
   const restored = { ...params, ...previousShow };
   rememberShow();
   applyShow(restored);
-  (shuffleBtn.disabled ? lockButtons[0] : shuffleBtn).focus({ preventScroll: true });
+  shuffleBtn.focus({ preventScroll: true });
 });
 
 carolSel.addEventListener("change", () => {

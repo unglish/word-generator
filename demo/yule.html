@@ -1067,14 +1067,14 @@
             <button class="ghost" id="undo-shuffle" aria-label="Undo shuffle" type="button" hidden>Undo</button>
             <button class="ghost" id="shuffle-all" type="button">
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c5 0 8-12 13-12h3m-3-3 3 3-3 3"/></svg>
-              Shuffle
+              <span id="shuffle-label">Shuffle</span>
             </button>
           </div>
           <div id="scene-picker" role="group" aria-labelledby="theme-heading"></div>
-          <p id="mix-status" role="status" class="sr-only"></p>
+          <p id="mix-status" role="status"></p>
         </div>
         <details class="customize-disclosure" id="customize-details">
-          <summary>Fine-tune the show</summary>
+          <summary>Fine-tune the show<span id="lock-count"></span></summary>
           <div class="customize-body">
             <div class="shuffle-options">
               <p>Lock your favourites. Shuffle changes the rest.</p>
