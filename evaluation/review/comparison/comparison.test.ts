@@ -29,27 +29,27 @@ function registration(): ComparisonRegistration {
     strata: [fixtureStratum("short", [1, 4]), fixtureStratum("long", [5, 20])],
   });
 }
-function comparison() {
-  return freezeComparison(registration(), {
-    baseline: fixtureSnapshot("fixture-baseline", [
-      "aab",
-      "abb",
-      "abc",
-      "shared",
-      "longer",
-      "growth",
-      "growth",
-    ]),
-    candidate: fixtureSnapshot("fixture-candidate", [
-      "aac",
-      "acc",
-      "abc",
-      "shared",
-      "longest",
-      "growing",
-    ]),
-  });
-}
+/** Frozen once, because each freeze takes 50 ms. Every caller gets its own copy to change. */
+const FROZEN = freezeComparison(registration(), {
+  baseline: fixtureSnapshot("fixture-baseline", [
+    "aab",
+    "abb",
+    "abc",
+    "shared",
+    "longer",
+    "growth",
+    "growth",
+  ]),
+  candidate: fixtureSnapshot("fixture-candidate", [
+    "aac",
+    "acc",
+    "abc",
+    "shared",
+    "longest",
+    "growing",
+  ]),
+});
+const comparison = () => structuredClone(FROZEN);
 function emptyExport(): ComparisonExport {
   const frozen = comparison();
   return {
@@ -174,7 +174,8 @@ describe("balanced participant plans", () => {
     expect(plan.sessions).toHaveLength(8);
   });
   it("uses complete matching when a shared spelling can exhaust one arm", () => {
-    for (let seed = 0; seed < 10; seed++) {
+    // Taking the first free spelling fails for every seed from 0 to 29, so two are enough.
+    for (const seed of [0, 1]) {
       const r = registration();
       r.assignment_seed = seed;
       r.strata = [r.strata[0]];

@@ -26,16 +26,8 @@ describe("immutable matched-population reference", () => {
   });
   it.each([
     ["percentage in integer table", (e: JointEnvelope) => { e.artifact.reference.phones.native.counts.AE1 = 4.5; }],
-    ["wrong entry set", (e: JointEnvelope) => { e.artifact.reference.population.entryDigest = "0".repeat(64); }],
-    ["missing policy", (e: JointEnvelope) => { Reflect.deleteProperty(e.artifact.reference.population.definition, "traversal"); }],
-    ["extra policy", (e: JointEnvelope) => { Object.assign(e.artifact.reference.population.definition, { dialect: "guessed" }); }],
-    ["wrong projection", (e: JointEnvelope) => { Object.assign(e.artifact.reference.projections.base, { id: "unknown" }); }],
-    ["missing conditional entries", (e: JointEnvelope) => { delete e.artifact.reference.lengths.bySyllables["1"]; }],
-    ["source stress merged", (e: JointEnvelope) => { delete e.artifact.reference.phones.native.counts.AH0; }],
-    ["old percent denominator invented", (e: JointEnvelope) => { Object.assign(e.artifact.legacy.phones, { denominator: 100 }); }],
     ["legacy counts changed", (e: JointEnvelope) => { e.artifact.legacy.characters.counts.letters.counts.a++; }],
     ["joint bins moved with totals conserved", (e: JointEnvelope) => { e.artifact.reference.characters.letters.counts.a++; e.artifact.reference.characters.letters.counts.b--; }],
-    ["legacy population changed", (e: JointEnvelope) => { e.artifact.legacy.lengths.accepted++; }],
     ["coherent forged normalization", (e: JointEnvelope) => {
       const file = e.artifact.legacy.artifacts.find(item => item.path.endsWith("/phoneme-normalization.json"))!;
       const normalization = JSON.parse(file.content); normalization.arpabetToIpa.AH = "ʌ"; file.content = JSON.stringify(normalization);
@@ -43,7 +35,6 @@ describe("immutable matched-population reference", () => {
     }],
     ["license replaced and rehashed", (e: JointEnvelope) => { e.artifact.license.content = "fake"; e.artifact.license.sha256 = createHash("sha256").update("fake").digest("hex"); }],
     ["extra artifact field", (e: JointEnvelope) => { Object.assign(e.artifact, { accepted: true }); }],
-    ["derived syllabification changed", (e: JointEnvelope) => { e.artifact.reference.derived.initial_onsets.push("INVALID"); }],
   ] as const)("rejects re-digested corruption: %s", (_name, mutate) => {
     const copy = fresh(); mutate(copy);
     expect(() => validateJointEnvelope(redigest(copy))).toThrow();

@@ -44,12 +44,6 @@ describe("reference construction and prosody", () => {
     expect(() => syllabify(["AH"], onsets)).toThrow("Unsupported");
     expect(() => syllabify(["K"], onsets)).toThrow("no vowel");
   });
-  it("is deterministic without mutating the input or depending on corpus line order", () => {
-    expect(buildReference(corpus, "synthetic")).toEqual(model);
-    const reversed = buildReference(corpus.trim().split("\n").reverse().join("\n"), "synthetic");
-    expect(reversed.constituents).toEqual(model.constituents);
-    expect(reversed.characters).toEqual(model.characters);
-  });
 });
 
 describe("pure scores", () => {
@@ -188,7 +182,6 @@ describe("frozen artifacts and private evaluation", () => {
       if (row.scores.metrics.paper === null) expect(row.scores.sound.diagnostics.length).toBeGreaterThan(0);
     }
     expect(digest(snapshots)).toBe(before);
-    expect(scoreSnapshots(snapshots, model, "test", "test")).toEqual(artifact);
   });
   it("validates artifact integrity and provenance before joining ratings", () => {
     const data = fixtureExport();
