@@ -160,7 +160,7 @@ const karaoke: KaraokeHandle = mountKaraokeStage(karaokeRootEl, heroStageEl.quer
 function isCard(fragment: URLSearchParams): boolean {
   return fragment.has("card") || fragment.has("c");
 }
-let incoming = isCard(new URLSearchParams(location.hash.slice(1)));
+let incoming = false;
 const writing = new URLSearchParams(location.search).has("write");
 let params: YuleParams = parseYuleParams(location.search + location.hash);
 const messageInput = $<HTMLTextAreaElement>("message");
@@ -229,13 +229,35 @@ function updateMix() {
   $("shuffle-label").textContent = allLocked ? "Edit locks" : "Shuffle";
   shuffleBtn.classList.toggle("edit-locks", allLocked);
 }
-let previewOffset: number | undefined;
+// A preview and a received card have the same URL. Only the writer's history
+// entry remembers the editor layout. Keep names and notes out of this state.
+type PreviewContext = {
+  offset: number;
+  locks: Lock[];
+  tuning: boolean;
+  prompts: boolean;
+};
+let preview: PreviewContext | undefined;
+function restoreCardMode(fragment: URLSearchParams): void {
+  const card = isCard(fragment);
+  const saved = history.state?.yulePreview;
+  preview = card && Number.isFinite(saved?.offset) && Array.isArray(saved.locks) ? saved : undefined;
+  incoming = card && !preview;
+  locks.clear();
+  if (preview) {
+    for (const key of mixKeys) if (preview.locks.includes(key)) locks.add(key);
+    customizeDetails.open = preview.tuning;
+    $<HTMLDetailsElement>("prompt-details").open = preview.prompts;
+  }
+  spreadJoyBtn.textContent = preview ? "Back to editing" : incoming ? "Make your own" : "Spread the joy";
+}
+
 function setEditorOpen(open: boolean): void {
   document.body.classList.toggle("composing", open);
   spreadJoySection.hidden = !open;
   spreadJoyBtn.setAttribute("aria-expanded", String(open));
 }
-if (incoming) spreadJoyBtn.textContent = "Make your own";
+restoreCardMode(new URLSearchParams(location.hash.slice(1)));
 
 // A pasted card can have exactly the same path and query as the open
 // draft. In that case the browser only navigates between fragments.
@@ -243,11 +265,8 @@ window.addEventListener("hashchange", () => {
   const fragment = new URLSearchParams(location.hash.slice(1));
   if (location.hash && !isCard(fragment) && !fragment.has("message")) return;
   if (state.kind === "singing" || state.kind === "synthesizing") stopPlayback();
-  incoming = isCard(fragment);
-  previewOffset = undefined;
+  restoreCardMode(fragment);
   rememberShow();
-  locks.clear();
-  spreadJoyBtn.textContent = incoming ? "Make your own" : "Spread the joy";
   setEditorOpen(false);
   params = parseYuleParams(location.search + location.hash);
   previousMessage = undefined;
@@ -649,12 +668,12 @@ function updatePlaybackControls(next: PlaybackState, statusMessage?: string): vo
 
 function syncUrl(): void {
   // Closing a draft must not turn it into an incoming card on refresh.
-  const serialized = serializeYuleParams(params, incoming || previewOffset !== undefined);
+  const serialized = serializeYuleParams(params, incoming || !!preview);
   const path = document.body.classList.contains("composing")
     ? serialized.replace(/^\?/, "?write=1&")
     : serialized;
   if (window.location.search + window.location.hash !== path) {
-    history.replaceState(null, "", location.pathname + path);
+    history.replaceState(preview ? { yulePreview: preview } : null, "", location.pathname + path);
     clearShareStatus();
   }
 }
@@ -1043,8 +1062,8 @@ spreadJoyBtn.addEventListener("click", () => {
   }
   if (state.kind === "singing" || state.kind === "synthesizing") stopPlayback();
   spreadJoyBtn.textContent = "Spread the joy";
-  const offset = previewOffset;
-  previewOffset = undefined;
+  const offset = preview?.offset;
+  preview = undefined;
   setEditorOpen(true);
   syncUrl();
   if (offset !== undefined) {
@@ -1072,15 +1091,22 @@ function closeEditor(): void {
 }
 $("close-editor").addEventListener("click", closeEditor);
 document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape" || event.defaultPrevented || spreadJoySection.hidden) return;
+  if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.repeat) return;
+  if (!preview && spreadJoySection.hidden) return;
   event.preventDefault();
-  closeEditor();
+  if (preview) spreadJoyBtn.click();
+  else closeEditor();
 });
 
 previewCardBtn.addEventListener("click", () => {
   commitPendingSeed({ stopIfSinging: false });
   if (state.kind === "singing" || state.kind === "synthesizing") stopPlayback();
-  previewOffset = spreadJoySection.getBoundingClientRect().top;
+  preview = {
+    offset: spreadJoySection.getBoundingClientRect().top,
+    locks: [...locks],
+    tuning: customizeDetails.open,
+    prompts: $<HTMLDetailsElement>("prompt-details").open,
+  };
   setEditorOpen(false);
   syncUrl();
   spreadJoyBtn.textContent = "Back to editing";
