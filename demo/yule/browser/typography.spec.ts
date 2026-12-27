@@ -1,6 +1,64 @@
 import { expect, test } from "@playwright/test";
 import { installPlaybackClock } from "./playbackClock.ts";
 
+test("a suggested greeting keeps its handwriting and spacing when the writer edits it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/yule.html?write=1&seed=2512");
+  await page.locator("#recipient").fill("ليلى");
+  await page.locator("#prompt-details summary").click();
+  await expect(page.locator("#suggestion bdi")).toHaveText("ليلى");
+  const lettering = (id: string) => page.locator(id).evaluate(el => {
+    const s = getComputedStyle(el);
+    return { font: s.fontFamily, size: parseFloat(s.fontSize), line: parseFloat(s.lineHeight), animation: s.animationName };
+  });
+  const suggestion = await lettering("#suggestion");
+  expect(suggestion.size).toBeGreaterThanOrEqual(19);
+  expect(suggestion.line / suggestion.size).toBeGreaterThanOrEqual(1.4);
+  expect(suggestion.animation).toBe("none");
+  await page.locator("#ready-made").click();
+  await expect(page.locator("#dedication-preview-body bdi")).toHaveText("ليلى");
+  expect(await lettering("#dedication-preview-body")).toEqual(suggestion);
+  await page.locator("#edit-greeting").click();
+  expect(await lettering("#message")).toEqual(suggestion);
+});
+
+test("the greeting underline reverses between labels and stays in place with reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/yule.html?write=1&seed=2512");
+  await page.evaluate(() => document.fonts.ready);
+  const mode = page.locator("#greeting-mode");
+  const result = await mode.evaluate(group => {
+    const [own, ready] = group.querySelectorAll("button");
+    const ink = () => getComputedStyle(group, "::after");
+    const x = () => ink().transform === "none" ? 0 : new DOMMatrix(ink().transform).m41;
+    const slide = () => group.getAnimations({ subtree: true })
+      .find(a => a instanceof CSSTransition && a.transitionProperty === "transform")!;
+    const width = parseFloat(ink().width);
+    ready.click();
+    const forward = slide();
+    forward.pause();
+    forward.currentTime = 80;
+    const mid = x();
+    own.click();
+    const back = slide();
+    back.pause();
+    const reversed = x();
+    back.finish();
+    return { width, target: own.getBoundingClientRect().width, mid, reversed, end: x() };
+  });
+  expect(Math.abs(result.width - result.target)).toBeLessThan(1);
+  expect(result.mid).toBeGreaterThan(0);
+  expect(result.mid).toBeLessThan(result.width);
+  expect(result.reversed).toBeCloseTo(result.mid, 1);
+  expect(result.end).toBe(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator("#ready-made").click();
+  expect(await mode.evaluate(el => getComputedStyle(el, "::after").content)).toBe("none");
+  await expect(page.locator("#ready-made")).toHaveCSS("text-decoration-line", "underline");
+});
+
 test("the karaoke ball follows the active syllable when the lettering arrives late", async ({
   page,
 }) => {

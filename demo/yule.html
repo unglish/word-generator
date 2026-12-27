@@ -333,16 +333,9 @@
     .karaoke-words {
       font-family: var(--font-pen);
     }
-    .karaoke-dedication-body,
-    #dedication-preview-body {
+    .karaoke-dedication-body {
       font-family: var(--font-pen);
       font-variant-ligatures: contextual;
-      @media (prefers-reduced-motion: no-preference) {
-        animation: pen-drawing var(--drawing-cycle) step-end infinite;
-      }
-    }
-
-    .karaoke-dedication-body {
       margin: 0 auto;
       max-width: 57ch;
       max-block-size: min(10lh, 32dvh);
@@ -352,6 +345,9 @@
       color: var(--fg);
       text-wrap: pretty;
       overflow-wrap: break-word;
+      @media (prefers-reduced-motion: no-preference) {
+        animation: pen-drawing var(--drawing-cycle) step-end infinite;
+      }
     }
     .karaoke-dedication-sig {
       margin: 0.48rem 0 0;
@@ -690,39 +686,36 @@
     }
     /* Only the closed value needs to wrap. The select keeps its own menu,
        keyboard handling, accessible name and focus outline. */
-    .select-value { display: none; }
-    @container below (width < 22rem) {
-      label.field:has(.select-value) {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .field select, .select-value { grid-area: 2 / 1; }
-      .field select {
-        appearance: none;
-        height: 100%;
-        overflow: hidden;
-      }
-      .select-value {
-        position: relative;
-        pointer-events: none;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5em;
-        min-height: 2.75rem;
-        line-height: 1.4;
-        text-wrap: balance;
-        overflow-wrap: anywhere;
-      }
-      .select-value::after {
-        content: "";
-        flex: none;
-        width: 0.4em;
-        height: 0.4em;
-        border: solid currentColor;
-        border-width: 0 0.1em 0.1em 0;
-        transform: translateY(-0.1em) rotate(45deg);
-      }
+    label.field:has(.select-value) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .field select, .select-value { grid-area: 2 / 1; }
+    .field select {
+      appearance: none;
+      height: 100%;
+      overflow: hidden;
+    }
+    .select-value {
+      position: relative;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5em;
+      min-height: 2.75rem;
+      line-height: 1.4;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    .select-value::after {
+      content: "";
+      flex: none;
+      width: 0.4em;
+      height: 0.4em;
+      border: solid currentColor;
+      border-width: 0 0.1em 0.1em 0;
+      transform: translateY(-0.1em) rotate(45deg);
     }
     input::placeholder {
       color: var(--muted);
@@ -782,8 +775,6 @@
       border-radius: 3px;
       background: var(--soft-fill);
       box-shadow: var(--surface-ring);
-      font-size: var(--text-dedication);
-      line-height: 1.55;
       color: var(--fg);
       text-wrap: pretty;
       overflow-wrap: break-word;

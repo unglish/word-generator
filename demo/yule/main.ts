@@ -388,7 +388,7 @@ function renderDedicationPreview(): void {
   }
   renderTextWithBdi($("signed"), dedication.signature, bidi.sender);
   $("remaining").textContent = (messageInput.maxLength - messageInput.value.length) + " left";
-  $("suggestion").textContent = suggestMessage(params);
+  renderTextWithBdi($("suggestion"), suggestMessage(params), bidi.addressee);
   $("use-suggestion").textContent = params.message
     ? "Replace my note with this wording"
     : "Use this wording";
