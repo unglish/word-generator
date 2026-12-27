@@ -1,4 +1,4 @@
-import { createSeededRng } from "../../dist/index.js";
+import { createSeededRng } from "../../src/index.js";
 
 export interface SnowfallHandle {
   setEnabled(on: boolean): void;

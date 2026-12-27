@@ -75,7 +75,7 @@ try {
   await pool.close();
 }
 
-// Or use the shared lazy pool (workers are unref'd when idle):
+// Or use the shared lazy pool. It never keeps your program alive, and it closes after a minute without use:
 const more = await generateWordStringsParallel(100_000, { seed: 42 });
 await generateCompactWordsParallel(10_000, { seed: 42 });
 await generateWordsParallel(10_000, { seed: 42 });
@@ -89,8 +89,16 @@ pattern's source and flags.
 
 `generateStrings` and `generateCompact` transfer packed NUL-delimited strings
 for maximum batch throughput (~110k–120k words/sec on a 10-core machine), while
-`generateWords` returns full nested `Word` objects over structured clone
-(~35k words/sec untraced; keep large traced corpora worker-side).
+`generateWords` returns full nested `Word` objects, more slowly than strings. It
+receives them in packed replies of up to 250 words, so it stops the calling
+thread only briefly at a time. Words with `trace: true` are not packed. They use
+a slower structured clone, so keep large traced corpora worker-side.
+
+The first batch of 500 words or more starts the workers. Smaller batches use
+workers that already run. Otherwise the calling thread makes them a few
+milliseconds at a time, so your program can do other work in between. When the
+shared pool has closed, its workers are gone too. A program that needs them
+after quiet minutes should keep its own pool.
 
 English uses `joint-rime-onset` to draw root sounds. It uses dictionary
 pronunciations to choose vowels in the context of the preceding consonant
@@ -108,7 +116,8 @@ records the writer in `trace.writer`.
 See the [writer seam](docs/writer-seam.md).
 
 A config spread from `englishConfig` has the English counts in `fittedRoots`
-and `fittedSpellings`. Any other config must set its own.
+and `fittedSpellings`. Any other config must set its own. The package's own
+counts are frozen: to change some, spread them into a new object.
 
 If you request `independent`, `vowel-neighbor` or `joint-rime`, the error links
 to the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff)
@@ -121,6 +130,7 @@ Default English chooses each suffix by the length, stress and ending of the
 root, from dictionary counts. A root like *activate* often takes `-ed` or `-ing`,
 and one like *ceiling*, *native* or *artist* never does. You can replace or
 disable the [suffix table](./docs/fitted-suffixes.md) in the morphology config.
+About 4% of words take a [second suffix](./docs/second-suffixes.md), like *painters*.
 The older [-ed, -ing and -s choice](./docs/fitted-inflections.md) is opt-in.
 
 `syllableCount` requests an exact **root** count from 1–7. Affixes add to that count: a one-syllable root plus `-ing` has two syllables;

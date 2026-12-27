@@ -4,6 +4,14 @@ date: 2026-11-08T19:52:33Z
 3D head commit: 092b16ce12b927d473c884ca2dfae53ce1b995df
 date: 2026-11-09 (anatomy3d vendor)
 
+wasm/chimera.wasm is a CHANGED BUILD, not the author's own file. It is made from the
+speak-path commit, a later speed fix from the same project (e780f7d, by oso) and engine.patch. It sounds the same, but it can only speak: creatures, beatbox, singing and
+reading English text are left out. ../README.md has the steps to make it again.
+worklet/processor.ts and wasm/engine.ts still have the code that asks for those parts.
+Nothing here uses it. With this file the messages beat, beatHit, creature and stopCall
+stop the voice ("engine stopped: TypeError: ... is not a function"), and the calls fail
+with "unknown fn ...".
+
 files:
 - wasm/, worklet/, audio/
 - ui/{speech,creatureVisuals,analysis,body,colors,headView}.ts
@@ -15,18 +23,39 @@ Local patches (do not drop when re-vendoring):
   ~300ms pauses and made multi-syllable words sound stop-start.
 - ui/speech.ts: IPA only and synchronous. No English text path (its dictionary is not
   shipped here), word timing or plan tracking, so ui/words.ts is not vendored.
+- wasm/chimera.ts: the wasm address is a static import, which saves one request before the
+  engine download starts.
 - audio/AudioEngine.ts, sound on iPhone and Pages (main.ts calls these): prime(),
   unlockOutput(), the keep-alive oscillator, the unlockIosPlaybackSession import from
   ../../iosAudio.ts, startPromise (concurrent start() calls share one graph build),
   graphReady, the port handler attached before the node is connected, master gain 1
   instead of 0.8.
+- audio/AudioEngine.ts, sample rate: the sound opens at 48 kHz at most (openContext). When a word
+  breaks up, a second output opens at 36 kHz with a 50 ms buffer and speaks from a later word on (lost,
+  checkWord, takeOver), but not in Chromium on a device too slow for either rate (MAX_LOAD). The rate
+  never goes up again. Upstream falls back to 32 kHz, where our older engine file makes the child's
+  voice roar (fixed upstream in d05eaae).
 - audio/AudioEngine.ts: speech only. No creature, beatbox, sung-note, articulator or
   close-mic controls, no planned/ready listeners, one analyser instead of three.
+- worklet/processor.ts: the engine sleeps between words (`asleep`): one second after the
+  last sound, once the plan is over, process() outputs zeros without rendering and
+  telemetry stops; any message wakes it. Only messages this page sends allow it (RESTFUL).
 - ui/colors.ts: Unglish grayscale light/dark palette (not Chimera phosphor); syncTheme().
   No SLOTS, TEXT or C.
-- ui/render/beams3d.ts: NormalBlending (MaxEquation only works on black clear).
+- ui/render/beams3d.ts: alpha fades a line into the page colour, not to black. Lines blend by
+  maximum on the dark page and by minimum on the light one.
 - ui/render/anatomy.ts: ViewFlags + DEFAULT_VIEW only (no handles, no 2D AnatomyRenderer).
 - ui/render/vector.ts: chaikin helper only (no Glow/phosphor beams).
+- ui/headView.ts + ui/render/anatomy3d.ts: the head is drawn only when it is on screen and its
+  picture changes: when the voice sends a new message, until settled() says that the last
+  picture stays as it is (no airflow dots, folds still, afterglow at rest), and when a value in
+  silentPose() moves. Anything new that moves the picture must be added to one of these two.
+  tick() moves the clock, the eyes, the folds' strobe and the dots' lives in every frame, drawn
+  or not, and remember() keeps the outlines for the afterglow in frames that are not drawn.
+- ui/render/anatomy3d.ts: an airflow dot that has run out comes back only while air flows, so the
+  dots go a few seconds after a word. The resting afterglow never misses a line (nearestEcho()
+  and a memory of 0.16 s instead of 0.12), and takes the theme's colours when it is drawn.
 - ui/render/anatomy3d.ts: theme clearHex fog; particle/spark colors from colors.ts.
   No resetMotion, crown, faceView or screen-position helpers.
-- ui/headView.ts: vanilla (non-React) mount driven by AudioEngine.latest.
+- ui/headView.ts: vanilla (non-React) mount driven by AudioEngine.latest. setBody also rebuilds
+  the model when the sample rate changes.

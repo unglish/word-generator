@@ -566,24 +566,24 @@ that group. The builder rejects infeasible masses and residuals above
 `1e-10`. The fit keeps the measured conditional phone distribution within
 each root-syllable bucket.
 
-The fit moves the root mean from 2.287 to 2.315 syllables. The
-full shift is 1.17 percentage points of total variation. It is small because the
-audited roots come from the same ordinary words.
+The fit moves the root mean from 2.287 to 2.255 syllables. The
+full shift is 2.07 percentage points of total variation. The audited rows leave
+out words with two suffixes. Those words have short roots, so the fit adds
+one-syllable roots.
 
 | Root syllables | Audited | Fitted | Δ pp |
 |---:|---:|---:|---:|
-| 1 | 27.237% | 26.608% | -0.629 |
-| 2 | 36.663% | 36.197% | -0.466 |
-| 3 | 21.448% | 21.620% | +0.171 |
-| 4 | 10.429% | 11.071% | +0.642 |
-| 5 | 3.398% | 3.754% | +0.355 |
-| 6 | 0.710% | 0.647% | -0.064 |
-| 7 | 0.105% | 0.096% | -0.009 |
-| 8 | 0.009% | 0.009% | -0.001 |
+| 1 | 27.237% | 29.155% | +1.918 |
+| 2 | 36.663% | 35.416% | -1.246 |
+| 3 | 21.448% | 20.887% | -0.562 |
+| 4 | 10.429% | 10.527% | +0.098 |
+| 5 | 3.398% | 3.450% | +0.052 |
+| 6 | 0.710% | 0.486% | -0.224 |
+| 7 | 0.105% | 0.072% | -0.033 |
+| 8 | 0.009% | 0.006% | -0.003 |
 
 Solve this again when suffix choice or frequencies change. The transitions were
-last sampled when [the choice among all suffixes](fitted-suffixes.md) became the
-default.
+last sampled when [second suffixes](second-suffixes.md) were added.
 
 The empirical transitions use 30,000 public-API words per length 1–8 with
 the same configured forcing method and separate seeds. The committed

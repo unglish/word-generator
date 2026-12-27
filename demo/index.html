@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Unglish Word Generator Demo</title>
+    <!-- Paint only when the script that fills the cards has run: this is the element after it. -->
+    <link rel="expect" href="#content-lexicon" blocking="render">
     <style>
         :root {
             --bg: white;
@@ -160,7 +162,8 @@
             border: none;
             border-radius: 3px;
         }
-        .start-btn:hover { background: gray; }
+        .start-btn:hover:not(:disabled) { background: gray; }
+        .start-btn:disabled { opacity: 0.4; cursor: default; }
 
         .sort-btn { padding: 0.2em 0.7em; border: 1px solid var(--muted); background: var(--bg); color: var(--fg); cursor: pointer; font-size: 0.9em; border-radius: 3px; }
         .sort-btn:hover:not(.active) { background: var(--muted); color: var(--bg); }
@@ -305,14 +308,18 @@
             margin: 0.35em 0 0.6em 0;
         }
     </style>
-    <script src="cmuBaselines.js"></script>
     <script type="module">
         import unglish, * as generator from '../dist/index.js';
-        // Copied from the build of @unglish/grammar. Import the package by name once it is published.
-        import { createLexicon, english, write } from './grammar/index.js';
         import { realWords } from './realwords.js';
+        import { countInWorkers, loadReadyFile, readyTotals, workersFor } from './statsRun.js';
+        import { haikuCard, paragraphCard, sentenceCard, singleCard, sloganCard, wordListOptions } from './cards.js';
 
         const { generateWords } = generator;
+
+        // Only the haiku, sentence, paragraph and game need this code, so the first word does not wait for it.
+        const sentenceCode = import('./wordList.js');
+        sentenceCode.catch(() => {}); // Each part that needs it reports a failed download.
+        let isRealWord;
 
         const BUILD_INFO = '__BUILD_INFO__'; // Replaced during build
 
@@ -327,98 +334,38 @@
             const morphToggle = $('morph-toggle');
             const useMorph = () => morphToggle.checked;
 
-            let currentWord = '';
-            function genSingleWord() {
-                const w = unglish.generateWord({ morphology: useMorph() });
-                currentWord = w.written.clean;
-                $('single-written').textContent = currentWord;
-                $('single-ipa').textContent = w.pronunciation;
-            }
+            const genSingleWord = () => showCard.single(singleCard(generator, useMorph()));
+            const genSlogan = () => showCard.slogan(sloganCard(generator, useMorph()));
 
-            function speakWord() {
-                if (!currentWord || !window.speechSynthesis) return;
-                const utt = new SpeechSynthesisUtterance(currentWord);
-                utt.lang = 'en-GB';
-                utt.rate = 0.85;
-                speechSynthesis.speak(utt);
-            }
-
-            // One list of words for the whole page, so the cards share a vocabulary.
-            // The first one also builds the generator's tables, which takes a second or two.
-            let lexicon;
-            const words = () => lexicon ??= createLexicon({
-                seed: Math.floor(Math.random() * 2 ** 32),
-                generator,
-                suffixes: useMorph() ? 'some' : 'few',
-            });
-            morphToggle.addEventListener('change', () => { lexicon = undefined; });
-
-            const ipa = token => token.entry ? words().get(token.entry).forms[token.form].ipa : token.text;
-            const render = (tokens, show) => tokens.map((t, i) => {
-                const before = i === 0 ? '' : t.before.includes('\n') ? '\n' : t.before;
-                return before + show(t);
-            }).join('');
-
-            function genHaiku() {
-                const { text, tokens } = write(words(), english, { start: 'haiku' });
-                $('haiku-written').textContent = text;
-                $('haiku-ipa').textContent = render(tokens, ipa);
-            }
-
-            const firstWords = [
-                "Ignore Haters \u2014", "Always", "Just", "Never", "Forever", "Never Quit \u2014",
-                "Passionately", "Fearlessly", "Endlessly", "Forget Fear \u2014",
-                "You Can", "Relentlessly",
-            ];
-            const lastWords = [
-                "It", "Your Dreams", "Success", "Your Enemies", "Fear", "Love", "Tomorrow",
-                "Yourself", "The Future", "Greatness", "Excellence", "Possibilities",
-                "Potential", "Destiny", "The World", "Your Goals", "Perfection",
-                "Innovation", "Happiness", "Victory", "Hard Things"
-            ];
-            const pick = arr => arr[Math.floor(Math.random() * arr.length)];
             const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
-            function genSlogan() {
-                const w = unglish.generateWord({ syllableCount: 1, morphology: useMorph() });
-                $('slogan-text').textContent = `${pick(firstWords)} ${w.written.clean} ${pick(lastWords)}`;
-            }
-
-            function genSentence() {
-                $('sentence-text').textContent = write(words(), english).text;
-            }
-
-            function genParagraph() {
-                const texts = [0, 1].map(() => write(words(), english, { start: 'paragraph' }));
-                $('paragraph-text').replaceChildren(...texts.map(({ text }) => {
-                    const p = document.createElement('p');
-                    p.textContent = text;
-                    return p;
-                }));
-                const invented = texts.flatMap(t => t.tokens).filter(t => t.kind === 'invented');
-                const different = new Set(invented.map(t => t.entry)).size;
-                $('paragraph-stats').textContent = `${invented.length} invented words \u00b7 ${different} different ones`;
-            }
-
-            // --- Tab switching ---
-            document.querySelectorAll('.tab-bar button').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    document.querySelectorAll('.tab-bar button').forEach(b => b.disabled = false);
-                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                    btn.disabled = true;
-                    $(btn.dataset.tab).classList.add('active');
-                    if (btn.dataset.tab === 'content-lexicon') initLexicon();
-                    if (btn.dataset.tab === 'content-stats') initStats();
-                    if (btn.dataset.tab === 'content-debug') initDebug();
+            async function loadCards() {
+                let sentences;
+                try {
+                    sentences = await sentenceCode;
+                } catch {
+                    // Chrome keeps a failed import for the life of the page, so only a reload can fetch it again.
+                    for (const name of ['haiku', 'sentence', 'paragraph']) onPress(name, () => showReady(name) || showCard[name](notLoaded));
+                    return;
+                }
+                // One list of words for the whole page, so the cards share a vocabulary.
+                // The first one is the list that the ready-made cards on the page come from.
+                let seed = useMorph() ? decks.seed?.[0] : undefined;
+                const wordList = sentences.createWordList(() => {
+                    const options = wordListOptions(generator, useMorph(), seed);
+                    seed = undefined;
+                    return options;
                 });
-            });
-
-            $('refresh-single').addEventListener('click', genSingleWord);
-            $('speak-single').addEventListener('click', speakWord);
-            $('refresh-haiku').addEventListener('click', genHaiku);
-            $('refresh-slogan').addEventListener('click', genSlogan);
-            $('refresh-sentence').addEventListener('click', genSentence);
-            $('refresh-paragraph').addEventListener('click', genParagraph);
+                morphToggle.addEventListener('change', wordList.renew);
+                wordList.renew();
+                for (const [name, makeCard] of [['haiku', haikuCard], ['sentence', sentenceCard], ['paragraph', paragraphCard]]) {
+                    const card = lexicon => showCard[name](makeCard(sentences, lexicon));
+                    const answer = () => wordList.use(card);
+                    // Until the list is ready, a ready-made card is the quicker answer.
+                    onPress(name, () => showReady(name) || answer());
+                    wordList.use(() => onPress(name, answer));
+                }
+            }
 
             // ===== LEXICON TAB =====
 
@@ -447,30 +394,57 @@
 
             // Common words race: one worker per spare core, each generating on its own; the page merges their finds.
             let cwWorkers = [];
-            function stopCommonWordsRace() {
+            let runCommonWordsRace; // starts workers for the race under way, if there is one
+            function endCommonWordsWorkers() {
                 cwWorkers.forEach(w => w.terminate());
                 cwWorkers = [];
             }
+            function stopCommonWordsRace() {
+                endCommonWordsWorkers();
+                runCommonWordsRace = undefined;
+                $('cw-start').disabled = false;
+                $('cw-stop').disabled = true;
+            }
+            // The race rests while another tab of the page is shown: its workers end, and fresh ones carry on when the
+            // visitor is back. They do as well as the old ones, because every draw is independent. A quick look at
+            // another tab leaves the race alone, so that quick clicks do not pile up workers.
+            let cwRestTimer;
+            function showCommonWordsRace(shown) {
+                clearTimeout(cwRestTimer);
+                if (!shown) cwRestTimer = setTimeout(endCommonWordsWorkers, 500);
+                else if (!cwWorkers.length) runCommonWordsRace?.();
+            }
+            document.querySelectorAll('.tab-bar button').forEach(button => {
+                button.addEventListener('click', () => showCommonWordsRace(button.dataset.tab === 'content-lexicon'));
+            });
+            $('cw-stop').addEventListener('click', () => {
+                stopCommonWordsRace();
+                $('cw-status').textContent += ' · stopped';
+            });
             $('cw-start').addEventListener('click', function() {
+                stopCommonWordsRace();
                 this.disabled = true;
+                $('cw-stop').disabled = false;
                 $('cw-pills').innerHTML = '';
                 $('cw-status').textContent = 'Starting...';
-                stopCommonWordsRace();
                 const workerCount = Math.max(1, Math.min(16, (navigator.hardwareConcurrency || 2) - 1));
-                const counts = new Array(workerCount).fill(0);
+                const counts = []; // the draws of every worker this race has had
+                const morphology = useMorph();
                 const found = new Set();
                 let total = 0;
-                const startTime = performance.now();
-                const generated = () => counts.reduce((sum, n) => sum + n, 0);
-                const seconds = () => ((performance.now() - startTime) / 1000).toFixed(1);
+                let startTime, ranMs = 0; // running time up to the workers' last message
+                const draws = () => counts.reduce((sum, n) => sum + n, 0);
+                const seconds = () => (ranMs / 1000).toFixed(1);
                 const workersLabel = workerCount === 1 ? '1 worker' : workerCount + ' workers';
                 const showStatus = () => {
-                    $('cw-status').textContent = found.size + '/' + (total || 100) + ' found · ' + generated().toLocaleString() + ' generated · ' + seconds() + 's · ' + workersLabel;
+                    $('cw-status').textContent = found.size + '/' + (total || 100) + ' found · ' + draws().toLocaleString() + ' draws · ' + seconds() + 's · ' + workersLabel;
                 };
-                for (let index = 0; index < workerCount; index++) {
+                const startWorker = () => {
+                    const index = counts.push(0) - 1;
                     const worker = new Worker('commonWordsWorker.js');
                     worker.onmessage = function(e) {
                         if (!cwWorkers.includes(worker)) return;
+                        ranMs = performance.now() - startTime;
                         if (e.data.type === 'wordList') {
                             if (!total) {
                                 total = e.data.words.length;
@@ -480,12 +454,12 @@
                             counts[index] = Math.max(counts[index], e.data.iterations);
                             if (found.has(e.data.word)) return;
                             found.add(e.data.word);
+                            cwWorkers.forEach(w => w.postMessage({ action: 'found', word: e.data.word }));
                             const pill = document.getElementById('cw-' + e.data.word);
                             if (pill) pill.classList.add('found');
                             if (found.size === total) {
                                 stopCommonWordsRace();
-                                $('cw-status').textContent = 'All ' + total + ' found in ' + generated().toLocaleString() + ' generations (' + seconds() + 's, ' + workersLabel + ')';
-                                $('cw-start').disabled = false;
+                                $('cw-status').textContent = 'All ' + total + ' found in ' + draws().toLocaleString() + ' draws (' + seconds() + 's, ' + workersLabel + ')';
                                 return;
                             }
                             showStatus();
@@ -498,11 +472,16 @@
                         if (!cwWorkers.includes(worker)) return;
                         stopCommonWordsRace();
                         $('cw-status').textContent = 'The race stopped: ' + (e.message || 'a worker failed to load');
-                        $('cw-start').disabled = false;
                     };
                     cwWorkers.push(worker);
-                    worker.postMessage({ action: 'findCommonWords' });
-                }
+                    worker.postMessage({ action: 'findCommonWords', morphology });
+                    found.forEach(word => worker.postMessage({ action: 'found', word }));
+                };
+                runCommonWordsRace = () => {
+                    startTime = performance.now() - ranMs;
+                    for (let i = 0; i < workerCount; i++) startWorker();
+                };
+                runCommonWordsRace();
             });
 
             // "Pick the Real Word" game — 2 choices, one real, one generated
@@ -513,6 +492,7 @@
 
             function pickUnusedReal() {
                 let word;
+                if (usedRealWords.size === realWords.length) usedRealWords.clear();
                 do { word = realWords[Math.floor(Math.random() * realWords.length)]; } while (usedRealWords.has(word));
                 usedRealWords.add(word);
                 return word;
@@ -527,7 +507,9 @@
 
             function showNextPair() {
                 const real = pickUnusedReal();
-                const fake = unglish.generateWord({ morphology: useMorph() }).written.clean;
+                // Some generated words are real ones, such as "cart". Those can't stand as the fake.
+                let fake;
+                do { fake = unglish.generateWord({ morphology: useMorph() }).written.clean; } while (isRealWord(fake));
                 const pair = shuffle([{word: real, real: true}, {word: fake, real: false}]);
                 gameRound++;
 
@@ -580,12 +562,30 @@
                 if (lexiconInited) return;
                 lexiconInited = true;
                 genWordWall();
-                newGameRound();
+                sentenceCode.then(
+                    code => { ({ isRealWord } = code); newGameRound(); },
+                    () => { $('game-words').textContent = notLoaded; },
+                );
             }
 
             // ===== STATS TAB =====
 
-            const engLetterFreq = cmuLetters;
+            // Only the charts use the dictionary counts, so they load with the first run.
+            let engLetterFreq;
+            let dictionaryLoad;
+            function loadDictionary() {
+                return dictionaryLoad ??= new Promise(resolve => {
+                    const script = document.createElement('script');
+                    script.src = 'cmuBaselines.js';
+                    script.onload = script.onerror = () => {
+                        script.remove();
+                        if (typeof cmuLetters === 'undefined') dictionaryLoad = undefined; // The next run tries again.
+                        else engLetterFreq = cmuLetters;
+                        resolve();
+                    };
+                    document.head.append(script);
+                });
+            }
 
             function pearsonR(xs, ys) {
                 const n = xs.length;
@@ -599,7 +599,8 @@
                 return num / Math.sqrt(dx2 * dy2);
             }
 
-            let statsWorker = null;
+            let stopStats = () => {};
+            let statsRuns = 0;
             let statsInited = false;
             let chartData = null;
 
@@ -639,7 +640,7 @@
                 return normalized;
             }
 
-            function runStats() {
+            function statsSettings() {
                 const countInput = parseInt(($('stats-sample-size')?.value || '200000'), 10);
                 const seedInput = parseInt(($('stats-seed-start')?.value || ''), 10);
                 const diagnosticsEnabled = !!$('stats-enable-diagnostics')?.checked;
@@ -648,26 +649,46 @@
                 const seedStart = Number.isFinite(seedInput) ? seedInput : null;
                 const safeTraceSample = Number.isFinite(traceSamplePercent) && traceSamplePercent >= 0 ? traceSamplePercent : 0;
 
-                $('stats-status').textContent = 'Generating ' + count.toLocaleString() + ' words...';
-                if (statsWorker) statsWorker.terminate();
-                statsWorker = new Worker('statsWorker.js?v=' + Date.now());
-                statsWorker.onmessage = function(ev) {
-                    if (ev.data.type === 'progress') {
-                        $('stats-status').textContent = 'Generating ' + ev.data.total.toLocaleString() + ' words... ' + ev.data.done.toLocaleString() + '/' + ev.data.total.toLocaleString();
-                    } else if (ev.data.type === 'stats') {
-                        renderStats(ev.data.words, ev.data.phonemes, ev.data.diagnostics);
-                        statsWorker.terminate();
-                        statsWorker = null;
-                    }
-                };
-                statsWorker.postMessage({
-                    action: 'generateStats',
+                return {
                     count,
+                    morphology: useMorph(),
                     seedStart,
-                    diagnostics: {
-                        enabled: diagnosticsEnabled,
-                        traceSamplePercent: safeTraceSample,
+                    diagnostics: { enabled: diagnosticsEnabled, traceSamplePercent: safeTraceSample },
+                };
+            }
+
+            function cancelStats() {
+                statsRuns++;
+                stopStats();
+                stopStats = () => {};
+            }
+
+            // The first run may show counts made with this build. A press on ↻ always generates the words.
+            async function runStats({ live }) {
+                cancelStats();
+                const run = statsRuns;
+                if (!engLetterFreq) $('stats-status').textContent = 'Loading the dictionary counts...';
+                const [readyFile] = await Promise.all([live ? undefined : loadReadyFile(BUILD_INFO, statsSettings()), loadDictionary()]);
+                if (run !== statsRuns) return;
+                if (!engLetterFreq) {
+                    $('stats-status').textContent = 'The dictionary counts did not load. Check your connection, then press \u21bb.';
+                    return;
+                }
+
+                const settings = statsSettings(); // A setting can change while the files load.
+                const { count } = settings;
+                const ready = readyTotals(readyFile, BUILD_INFO, settings);
+                if (ready) return renderStats(ready, settings, ' words generated when this page was built.');
+
+                $('stats-status').textContent = 'Generating ' + count.toLocaleString() + ' words...';
+                stopStats = countInWorkers({
+                    settings,
+                    workerCount: workersFor(navigator),
+                    onProgress: done => {
+                        $('stats-status').textContent = 'Generating ' + count.toLocaleString() + ' words... ' + done.toLocaleString() + '/' + count.toLocaleString();
                     },
+                    onDone: totals => renderStats(totals, settings, ' words generated.'),
+                    onFail: () => { $('stats-status').textContent = 'The words could not be generated. Press \u21bb to try again.'; },
                 });
             }
 
@@ -683,12 +704,12 @@
             }
 
             // Share of the words at each length, with `longest` standing for that length and above
-            function renderLengthChart(lengths, baseline, longest, idPrefix) {
+            function renderLengthChart(lengths, wordCount, baseline, longest, idPrefix) {
                 const counts = {};
-                for (const n of lengths) { const len = Math.min(n, longest); counts[len] = (counts[len] || 0) + 1; }
+                for (const n in lengths) { const len = Math.min(n, longest); counts[len] = (counts[len] || 0) + lengths[n]; }
                 let html = '';
                 for (let i = 1; i <= longest; i++) {
-                    const gen = (counts[i] || 0) / lengths.length * 100;
+                    const gen = (counts[i] || 0) / wordCount * 100;
                     const eng = baseline[i] || 0;
                     const label = i === longest ? i + '+' : String(i);
                     html += barRow({ label, gen, eng }, 30, '2.5em', gen.toFixed(1) + ' / ' + eng.toFixed(1));
@@ -703,17 +724,11 @@
                 if (shared.length > 1) $(id).textContent = 'Pearson r = ' + pearsonR(shared.map(x => x.gen), shared.map(x => x.eng)).toFixed(4) + ' (on ' + shared.length + ' shared)';
             }
 
-            // Every generated run of n letters, most frequent first
-            function ngramItems(words, n, baseline, idPrefix) {
-                const counts = {};
-                let total = 0;
-                for (const w of words) {
-                    const lw = w.toLowerCase();
-                    for (let i = 0; i <= lw.length - n; i++) {
-                        const gram = lw.slice(i, i + n);
-                        if (/^[a-z]+$/.test(gram)) { counts[gram] = (counts[gram] || 0) + 1; total++; }
-                    }
-                }
+            const sumCounts = counts => Object.values(counts).reduce((sum, c) => sum + c, 0);
+
+            // Every generated run of letters, most frequent first
+            function ngramItems(counts, baseline, idPrefix) {
+                const total = sumCounts(counts);
                 const items = Object.entries(counts)
                     .map(([gram, c]) => ({ key: gram, label: gram.toUpperCase(), gen: c / total * 100, eng: baseline[gram] ?? null }))
                     .sort((a, b) => b.gen - a.gen);
@@ -761,15 +776,15 @@
                 renderPage();
             }
 
-            function renderStats(words, phonemeData, diagnostics) {
-                $('stats-status').textContent = words.length.toLocaleString() + ' words generated.';
-                if (diagnostics) {
-                    const structural = Object.entries(diagnostics.structuralEventCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
-                    const repairs = Object.entries(diagnostics.repairRuleCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
-                    const morphology = Object.entries(diagnostics.morphologyTemplateCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            function renderStats(totals, { count: wordCount, diagnostics }, message) {
+                $('stats-status').textContent = wordCount.toLocaleString() + message;
+                if (diagnostics.enabled) {
+                    const structural = Object.entries(totals.structuralEvents).sort((a, b) => b[1] - a[1]).slice(0, 5);
+                    const repairs = Object.entries(totals.repairRules).sort((a, b) => b[1] - a[1]).slice(0, 5);
+                    const morphology = Object.entries(totals.morphologyTemplates).sort((a, b) => b[1] - a[1]).slice(0, 5);
                     $('stats-diagnostics').innerHTML =
                         '<div style="font-size:0.85em;color:var(--muted);margin-bottom:0.4em">Trace diagnostics sampled ' +
-                        diagnostics.tracedWords.toLocaleString() + '/' + diagnostics.totalWords.toLocaleString() +
+                        totals.traced.words.toLocaleString() + '/' + wordCount.toLocaleString() +
                         ' words (' + diagnostics.traceSamplePercent + '%).</div>' +
                         '<div style="font-size:0.85em"><strong>Structural events:</strong> ' + (structural.map(([k, v]) => k + ' (' + v + ')').join(', ') || 'none') + '</div>' +
                         '<div style="font-size:0.85em"><strong>Repair rules:</strong> ' + (repairs.map(([k, v]) => k + ' (' + v + ')').join(', ') || 'none') + '</div>' +
@@ -779,13 +794,8 @@
                 }
 
                 // Letter frequency (always 26)
-                const letterCounts = {};
-                let totalLetters = 0;
-                for (const w of words) {
-                    for (const ch of w.toLowerCase()) {
-                        if (ch >= 'a' && ch <= 'z') { letterCounts[ch] = (letterCounts[ch] || 0) + 1; totalLetters++; }
-                    }
-                }
+                const letterCounts = totals.letters;
+                const totalLetters = sumCounts(letterCounts);
                 const letterItems = Object.keys(engLetterFreq)
                     .map(ch => ({ key: ch, label: ch.toUpperCase(), gen: totalLetters ? (letterCounts[ch] || 0) / totalLetters * 100 : 0, eng: engLetterFreq[ch] }))
                     .sort((a, b) => b.gen - a.gen);
@@ -794,19 +804,17 @@
                 $('stats-letter-r').textContent = 'Pearson r = ' + pearsonR(letterGenPcts, letterEngPcts).toFixed(4);
                 $('stats-letter-legend').innerHTML = legendHtml;
 
-                const bigramItems = ngramItems(words, 2, cmuBigrams, 'stats-bigram');
-                const trigramItems = ngramItems(words, 3, cmuTrigrams, 'stats-trigram');
+                const bigramItems = ngramItems(totals.bigrams, cmuBigrams, 'stats-bigram');
+                const trigramItems = ngramItems(totals.trigrams, cmuTrigrams, 'stats-trigram');
 
                 // Phoneme frequency — all generated phonemes
                 const phCounts = {};
                 let totalPh = 0;
-                for (const sounds of phonemeData) {
-                    for (const raw of sounds) {
-                        const s = normalizePhonemeForStats(raw);
-                        if (!s) continue;
-                        phCounts[s] = (phCounts[s] || 0) + 1;
-                        totalPh++;
-                    }
+                for (const [raw, c] of Object.entries(totals.sounds)) {
+                    const s = normalizePhonemeForStats(raw);
+                    if (!s) continue;
+                    phCounts[s] = (phCounts[s] || 0) + c;
+                    totalPh += c;
                 }
                 const phonemeItems = Object.entries(phCounts)
                     .map(([ph, c]) => ({ key: ph, label: ph, gen: c / totalPh * 100, eng: cmuPhonemes[ph] ?? null }))
@@ -821,17 +829,22 @@
                 chartData = { letterItems, bigramItems, trigramItems, phonemeItems };
                 rerenderCharts(currentSort);
 
-                renderLengthChart(words.map(w => w.length), cmuLetterLength, 13, 'stats-length');
-                renderLengthChart(phonemeData.map(sounds => sounds.length), cmuPhonemeLength, 15, 'stats-phoneme-length');
+                renderLengthChart(totals.letterLengths, wordCount, cmuLetterLength, 13, 'stats-length');
+                renderLengthChart(totals.soundLengths, wordCount, cmuPhonemeLength, 15, 'stats-phoneme-length');
             }
 
             function initStats() {
                 if (statsInited) return;
                 statsInited = true;
-                runStats();
+                runStats({ live: false });
             }
 
-            $('refresh-stats').addEventListener('click', runStats);
+            $('refresh-stats').addEventListener('click', () => runStats({ live: true }));
+            morphToggle.addEventListener('change', () => {
+                cancelStats();
+                statsInited = false;
+                if ($('content-stats').classList.contains('active')) initStats();
+            });
 
             let currentSort = 'divergence';
             document.querySelectorAll('.sort-btn').forEach(btn => {
@@ -1310,14 +1323,18 @@
                 generateDebugWord();
             }
 
+            // From here on this code answers the presses, not the page's first script.
             requestAnimationFrame(() => {
-                genSingleWord();
-                genSlogan();
+                // The ready-made words use affixes, so they go if the switch is off by now.
+                if (!useMorph()) for (const name in showCard) waiting.add(name);
+                onPress('single', genSingleWord);
+                onPress('slogan', genSlogan);
                 // Let the page paint before the word list is coined.
-                setTimeout(() => {
-                    genHaiku();
-                    genSentence();
-                    genParagraph();
+                setTimeout(loadCards);
+                onTab(tab => {
+                    if (tab === 'content-lexicon') initLexicon();
+                    if (tab === 'content-stats') initStats();
+                    if (tab === 'content-debug') initDebug();
                 });
             });
         }
@@ -1378,6 +1395,101 @@
             </div>
         </div>
 
+        <p id="content-loading" class="tab-content">Loading...</p>
+
+        <!-- Cards made by the build (scripts/inject-ready-cards.js). Without them, the page's code makes the first ones. -->
+        <script type="application/json" id="ready-cards"></script>
+        <script>
+            // Runs before the first paint, and answers every press until the page's own code takes over.
+            const fill = (id, text) => { document.getElementById(id).textContent = text; };
+            const showCard = {
+                single({ written, ipa }) {
+                    fill('single-written', written);
+                    fill('single-ipa', ipa);
+                },
+                haiku({ written, ipa }) {
+                    fill('haiku-written', written);
+                    fill('haiku-ipa', ipa);
+                },
+                slogan(text) { fill('slogan-text', text); },
+                sentence(text) { fill('sentence-text', text); },
+                paragraph({ texts, stats }) {
+                    document.getElementById('paragraph-text').replaceChildren(...texts.map(text => {
+                        const p = document.createElement('p');
+                        p.textContent = text;
+                        return p;
+                    }));
+                    fill('paragraph-stats', stats);
+                },
+            };
+
+            // Ready-made cards for each button. All decks start at one random place: the haiku, sentence and paragraph there share
+            // their words, and the seed there makes those words again. A visitor who comes back gets none of them,
+            // because Chrome restores the affix switch only after it has parsed the page.
+            const comingBack = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+            const decks = JSON.parse(!comingBack && document.getElementById('ready-cards').textContent || '{}');
+            const place = Math.random();
+            for (const deck of Object.values(decks)) deck.push(...deck.splice(0, place * deck.length));
+
+            /** Shows the next ready-made card, if there is one. They use affixes, so they do not count while the visitor has those off. */
+            function showReady(name) {
+                const card = document.getElementById('morph-toggle').checked && decks[name]?.shift();
+                if (!card) return false;
+                decks[name].push(card);
+                showCard[name](card);
+                return true;
+            }
+
+            // What a press on each ↻ does for now. The first card comes the same way. If no ready-made card can answer, it waits for the page's code.
+            const answers = {};
+            const waiting = new Set();
+            for (const name in showCard) {
+                answers[name] = () => waiting[showReady(name) ? 'delete' : 'add'](name);
+                answers[name]();
+                document.getElementById('refresh-' + name).addEventListener('click', () => answers[name]());
+            }
+            function onPress(name, answer) {
+                answers[name] = answer;
+                if (waiting.delete(name)) answer();
+            }
+
+            // A tab opens at once, and says that it is loading until the page's code can fill it.
+            let openTab = 'content-text';
+            let fillTab;
+            function showTab(tab) {
+                openTab = tab;
+                const pane = fillTab || tab === 'content-text' ? tab : 'content-loading';
+                for (const b of document.querySelectorAll('.tab-bar button')) b.disabled = b.dataset.tab === tab;
+                for (const c of document.querySelectorAll('.tab-content')) c.classList.toggle('active', c.id === pane);
+                fillTab?.(tab);
+            }
+            for (const b of document.querySelectorAll('.tab-bar button')) b.addEventListener('click', () => showTab(b.dataset.tab));
+            function onTab(answer) {
+                fillTab = answer;
+                showTab(openTab);
+            }
+
+            const message = 'This page did not load completely. Check your connection, then reload it.';
+            // Every card can show this, whatever its parts are called.
+            const notLoaded = { written: message, ipa: '', texts: [message], stats: '', toString: () => message };
+            // By this event the page's code has run, unless it did not load.
+            addEventListener('DOMContentLoaded', () => {
+                if (document.getElementById('build-info').textContent !== 'Loading...') return;
+                fill('build-info', message);
+                fill('content-loading', message);
+                for (const name in showCard) onPress(name, () => showReady(name) || showCard[name](notLoaded));
+            });
+
+            document.getElementById('speak-single').addEventListener('click', () => {
+                const word = document.getElementById('single-written').textContent;
+                if (!word || !window.speechSynthesis) return;
+                const utt = new SpeechSynthesisUtterance(word);
+                utt.lang = 'en-GB';
+                utt.rate = 0.85;
+                speechSynthesis.speak(utt);
+            });
+        </script>
+
         <div id="content-lexicon" class="tab-content">
             <!-- Word Wall -->
             <div class="card">
@@ -1392,6 +1504,7 @@
                 <h2>Common Words Race</h2>
                 <p style="font-size:0.85em;color:var(--muted)">How many random words until all 100 most common English words appear?</p>
                 <button class="start-btn" id="cw-start">Start Race</button>
+                <button class="start-btn" id="cw-stop" disabled>Stop</button>
                 <div id="cw-pills" style="margin-top:0.5em"></div>
                 <div class="cw-status" id="cw-status"></div>
             </div>

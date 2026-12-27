@@ -44,6 +44,8 @@ The existing Pages deployment builds the review page alongside the demo. Share t
 
 Four tables store studies, complete sampled draws, sessions, and responses. All have RLS enabled and no reviewer table grants or policies. Only three public RPC wrappers are callable by the anonymous role. Their privileged implementations live in an unexposed schema with an empty search path and qualified relations.
 
+One more table, `private.review_coverage`, in the unexposed schema, saves one count of ratings and assignments per study, so that opening a batch does not recount every session. A new batch adds the rows stored since that count, and the count is renewed after 200 batches or an hour. The four tables remain the only source of truth. If you edit or delete older rows by hand, or restore only some tables, new batches may order words by the old count for up to an hour. That can only change which unseen words come first: words already seen in a chain are always read from the sessions. To renew the count at once, run `delete from private.review_coverage;` in the SQL editor.
+
 `start_review` accepts a study ID, random session UUID, and random 32-byte submission token. The server hashes the token and persists an ordered assignment. A matching retry returns the same words and rubric, never responses or progress. Each new session starts a random opaque chain whose identifier is private to owner exports. Selection prioritizes fewer completed ratings, then fewer assignments, with random ties and presentation order. It uses counts rather than score values. Equal spellings use the earliest draw as their representative ID. `session_length` is the maximum batch size: a smaller pool produces a partial first batch.
 
 `continue_review` accepts the completed batch’s study ID, session ID, and submission token as continuation authorization. It links exactly one successor to that batch and retains the same private chain identifier. It excludes spellings assigned anywhere in the chain, including skipped words and other draws of the same spelling, before applying the same coverage priorities among eligible words. Study allocation and predecessor locks serialize competing requests. A repeated request returns the same next assignment and credentials, even after that batch has progressed or enrollment has closed. Successor tokens are derived with HMAC from the parent credential and successor UUID; the database stores only their hashes. No anonymous endpoint returns chain IDs, predecessor links, judgments, response history, or progress.
@@ -137,6 +139,22 @@ After every response in a batch is acknowledged, reviewers may choose “Review 
 Deduplication uses exact stored spelling equality within one chain and study ID. Frozen studies and rubric versions have separate chains, so a new study (including written-v1 → written-v2) can present previously reviewed spellings. Finishing an old v1 session preserves its original rubric; the updated-question link starts a separate v2 chain.
 
 The chain survives reloads and browser restarts through site storage. Clearing that storage, using a different browser/profile/device, or starting again without the saved credentials creates a new chain and may repeat spellings. Clearing storage also loses unsent responses. There is no fingerprinting, cross-device matching, or endpoint for recovering prior judgments. A chain records a sequence of batches, not proof of one distinct or independent person.
+
+## Saved coverage count migration
+
+Apply `20261225000000_review_coverage.sql` after the earlier migrations, in one transaction, as the SQL editor and the Supabase CLI do. It adds two indexes and one table, and replaces the function that chooses words. It changes no study, sample, session or response, and the published browser keeps working unchanged. Submissions and new batches wait while the indexes are built. If other work holds the tables for more than half a second, the migration stops with a lock timeout and nothing is applied: run it again. Apply it in the same way as the earlier migrations: the CLI does not know about files that were run in the SQL editor, and its next `db push` stops at the first of them. `npx supabase migration repair --status applied <version>` tells it about such a file.
+
+To undo it, restore `private.choose_review_samples` from `20260906000000_review_chains.sql` with `create or replace function`. Then send all of the following as one message, as the SQL editor does. It takes the locks first, so that it cannot collide with a batch that is being opened. If it reports a lock timeout, nothing was undone: run it again.
+
+```sql
+do $$ begin
+  perform set_config('lock_timeout', '500ms', true);
+  lock table public.review_sessions, public.review_studies, public.review_responses in access exclusive mode;
+end; $$;
+drop function private.count_review_coverage(text, timestamptz, timestamptz);
+drop table private.review_coverage;
+drop index public.review_sessions_created, public.review_responses_received;
+```
 
 ## Baseline/candidate comparisons
 

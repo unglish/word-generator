@@ -18,6 +18,11 @@ export interface FittedSuffixes {
   readonly priorPerSuffix: number;
   /** Suffixes a context rules out, such as -ed and -ing after "rime U ɪ v" (native). */
   readonly never?: Readonly<Record<string, readonly string[]>>;
+  /**
+   * Multiplies each suffix's weight, 1 if missing. Generated roots differ from
+   * the reference's, so without it a suffix that suits them comes out too common.
+   */
+  readonly balance?: Readonly<Record<string, number>>;
 }
 
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
@@ -44,6 +49,9 @@ export function validateFittedSuffixes(model: FittedSuffixes): void {
     if (!Object.hasOwn(model.contexts, key) || !Array.isArray(suffixes) || suffixes.some(suffix => model.contexts[key][suffix])) {
       throw new Error(`Invalid morphology.fittedSuffixes.never for "${key}"`);
     }
+  }
+  for (const [suffix, factor] of Object.entries(model.balance ?? {})) {
+    if (!(Number.isFinite(factor) && factor > 0)) throw new Error(`Invalid morphology.fittedSuffixes.balance for "-${suffix}"`);
   }
 }
 
@@ -84,7 +92,7 @@ export interface SuffixShares {
 export function suffixShares(model: FittedSuffixes, hosted: readonly Affix[], drawn: readonly number[],
   contexts: string[]): SuffixShares {
   const lift = suffixLift(model, contexts);
-  const fitted = hosted.map(affix => affix.frequency * lift(affix.written));
+  const fitted = hosted.map(affix => affix.frequency * lift(affix.written) * (model.balance?.[affix.written] ?? 1));
   return { contexts, before: normalize(drawn), after: normalize(sum(fitted) > 0 ? fitted : drawn) };
 }
 

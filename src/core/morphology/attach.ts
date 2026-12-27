@@ -10,7 +10,6 @@ import {
   type BoundaryTransform,
   type MorphologyConfig,
   type MorphophonemicRule,
-  type PhonologicalCondition,
   type SyllableStressLevel,
   type SyllableWeight,
 } from "../../config/language.js";
@@ -21,15 +20,12 @@ import { readFinalE } from "./final-e.js";
 import type { MorphologyPlan, NonBareMorphologyPlan } from "./plan.js";
 import { snapshotAffixForm, snapshotWrittenParts, type AffixForm, type MorphologyResult, type MorphologyWrittenPart, type ResolvedAffix } from "./realization.js";
 import {
-  bindMorphophonemicGuard,
-  isMorphophonemicGuardRuntime,
+  evaluateMorphophonemicReplacement,
   type MorphophonemicEvaluation,
-  type MorphophonemicGuard,
   type MorphophonemicGuardRuntime,
 } from "./morphophonemic-guard.js";
 
-interface GeneratorRuntime extends Partial<MorphophonemicGuardRuntime> {
-  phonemeBySound: ReadonlyMap<string, Phoneme>;
+interface GeneratorRuntime extends MorphophonemicGuardRuntime {
   morphology?: MorphologyConfig;
 }
 
@@ -176,13 +172,6 @@ function fromStart<T>(pattern: RegExp, run: (pattern: RegExp) => T): T {
   }
 }
 
-function hasBlockedBy(transforms: readonly BoundaryTransform[]): boolean {
-  for (let i = 0; i < transforms.length; i++) {
-    if (optionalSetting(transforms[i], "blockedBy")?.length) return true;
-  }
-  return false;
-}
-
 export function applyBoundaryTransformsDetailed(
   rootWritten: string,
   transforms: BoundaryTransform[],
@@ -190,15 +179,11 @@ export function applyBoundaryTransformsDetailed(
   resolvedAffixWritten?: string,
 ): BoundaryTransformApplication {
   const firedNames: string[] = [];
-  const fired = hasBlockedBy(transforms) ? new Set<string>() : undefined;
   let result = rootWritten;
   let affixWritten: string | undefined;
   for (let i = 0; i < transforms.length; i++) {
     const t = transforms[i];
-    if (fired) {
-      const blockedBy = optionalSetting(t, "blockedBy");
-      if (blockedBy && blockedBy.some((name) => fired.has(name))) continue;
-    }
+    if (optionalSetting(t, "blockedBy")?.some((name) => firedNames.includes(name))) continue;
     const affixMatch = optionalSetting(t, "affixMatch");
     const currentAffixWritten = affixWritten ?? resolvedAffixWritten;
     if (affixMatch && (currentAffixWritten === undefined || !fromStart(affixMatch, re => re.test(currentAffixWritten)))) continue;
@@ -208,26 +193,11 @@ export function applyBoundaryTransformsDetailed(
     // Even an unchanged match can block another transform or set the affix.
     if (fromStart(t.match, re => re.test(result))) {
       result = fromStart(t.match, re => result.replace(re, t.replace));
-      fired?.add(t.name);
       firedNames.push(t.name);
       affixWritten = optionalSetting(t, "affixWritten") ?? affixWritten;
     }
   }
   return { written: result, affixWritten, fired: firedNames };
-}
-
-export function applyBoundaryTransforms(
-  rootWritten: string,
-  transforms: BoundaryTransform[],
-  boundarySyllable?: Syllable,
-  resolvedAffixWritten?: string,
-): string {
-  return applyBoundaryTransformsDetailed(rootWritten, transforms, boundarySyllable, resolvedAffixWritten).written;
-}
-
-export function matchesPhonologicalCondition(condition: PhonologicalCondition, phoneme: Phoneme, isPrefix: boolean): boolean {
-  if ((condition.position === "preceding" && isPrefix) || (condition.position === "following" && !isPrefix)) return false;
-  return matchesPhoneme(phoneme, condition);
 }
 
 function allomorphSpecificity(variant: AllomorphVariant): number {
@@ -239,11 +209,10 @@ function matchesAllomorph(
   variant: AllomorphVariant,
   phoneme: Phoneme | undefined,
   boundarySyllable: Syllable | undefined,
-  isPrefix: boolean,
 ): boolean {
   const { phonologicalCondition: pCond, boundarySyllable: sCond } = variant;
   if (!pCond && !sCond) return false;
-  if (pCond && (phoneme === undefined || !matchesPhonologicalCondition(pCond, phoneme, isPrefix))) return false;
+  if (pCond && (phoneme === undefined || !matchesPhoneme(phoneme, pCond))) return false;
   return !sCond || matchesBoundarySyllable(sCond, boundarySyllable);
 }
 
@@ -251,7 +220,6 @@ export function resolveAllomorph(
   affix: Affix,
   phoneme: Phoneme | undefined,
   boundarySyllable: Syllable | undefined,
-  isPrefix: boolean,
 ): ResolvedAffix {
   let selected: { variant: AllomorphVariant; index: number } | undefined;
   let bestSpec = Infinity;
@@ -260,7 +228,7 @@ export function resolveAllomorph(
       const variant = affix.allomorphs[index];
       const spec = allomorphSpecificity(variant);
       if (spec >= bestSpec) continue;
-      if (matchesAllomorph(variant, phoneme, boundarySyllable, isPrefix)) {
+      if (matchesAllomorph(variant, phoneme, boundarySyllable)) {
         bestSpec = spec;
         selected = { variant, index };
       }
@@ -362,28 +330,20 @@ export interface PreparedMorphology {
   rootSyllableStart: number;
   rules: PreparedMorphophonemicRule[];
   evaluations?: MorphophonemicEvaluation[];
+  /** A suffix joined to the whole word so far, whose syllables `host` keeps. */
+  second?: { prepared: PreparedMorphology; host: Syllable[] };
 }
 
 interface MorphophonemicPolicyContext {
-  evaluate: MorphophonemicGuard;
+  rt: MorphophonemicGuardRuntime;
   prefix?: AffixForm;
   suffix?: AffixForm;
   affixIndex: number;
   evaluations: MorphophonemicEvaluation[];
 }
 
-function isSortedByPriority(rules: readonly MorphophonemicRule[]): boolean {
-  let prev = rules[0].priority ?? 100;
-  for (let i = 1; i < rules.length; i++) {
-    const curr = rules[i].priority ?? 100;
-    if (curr < prev) return false;
-    prev = curr;
-  }
-  return true;
-}
-
-function matchesRuleContext(rule: MorphophonemicRule, phoneme: Phoneme, boundarySyllable: Syllable | undefined, isPrefix: boolean): boolean {
-  if (rule.phonologicalCondition && !matchesPhonologicalCondition(rule.phonologicalCondition, phoneme, isPrefix)) return false;
+function matchesRuleContext(rule: MorphophonemicRule, phoneme: Phoneme, boundarySyllable: Syllable | undefined): boolean {
+  if (rule.phonologicalCondition && !matchesPhoneme(phoneme, rule.phonologicalCondition)) return false;
   const conditions = optionalSetting(rule, "boundarySyllable");
   return !conditions?.length || conditions.some((c) => matchesBoundarySyllable(c, boundarySyllable));
 }
@@ -398,11 +358,9 @@ function prepareMorphophonemicRules(
 ): PreparedMorphophonemicRule[] {
   const rules = affix.morphophonemicRules;
   if (!rules?.length) return [];
-  const sortedRules = isSortedByPriority(rules)
-    ? rules.map((rule, ruleIndex) => ({ rule, ruleIndex }))
-    : rules
-      .map((rule, ruleIndex) => ({ rule, ruleIndex }))
-      .sort((a, b) => (a.rule.priority ?? 100) - (b.rule.priority ?? 100));
+  const sortedRules = rules
+    .map((rule, ruleIndex) => ({ rule, ruleIndex }))
+    .sort((a, b) => (a.rule.priority ?? 100) - (b.rule.priority ?? 100));
   const prepared: PreparedMorphophonemicRule[] = [];
   const boundary = isPrefix ? "prefix-root" : "root-suffix";
 
@@ -428,7 +386,7 @@ function prepareMorphophonemicRules(
       : undefined;
     if (evaluation) policy!.evaluations.push(evaluation);
     if (!ref) continue;
-    if (!matchesRuleContext(rule, ref.phoneme, rootSyllables.at(isPrefix ? 0 : -1), isPrefix)) {
+    if (!matchesRuleContext(rule, ref.phoneme, rootSyllables.at(isPrefix ? 0 : -1))) {
       if (evaluation) evaluation.outcome = "condition-not-matched";
       continue;
     }
@@ -437,7 +395,8 @@ function prepareMorphophonemicRules(
     if (rule.replaceSound && rule.replaceSound !== ref.phoneme.sound) {
       const next = resolvePhoneme(rule.replaceSound);
       if (policy && evaluation) {
-        evaluation.guard = policy.evaluate(rootSyllables, evaluation.target!, next, policy.prefix, policy.suffix, resolvePhoneme);
+        evaluation.guard = evaluateMorphophonemicReplacement(
+          policy.rt, rootSyllables, evaluation.target!, next, policy.prefix, policy.suffix, resolvePhoneme);
         evaluation.outcome = evaluation.guard.accepted ? "accepted" : "rejected";
         if (!evaluation.guard.accepted) continue;
       }
@@ -450,12 +409,6 @@ function prepareMorphophonemicRules(
     prepared.push({ rule, event });
   }
   return prepared;
-}
-
-function resolveMorphophonemicGuard(rt: GeneratorRuntime): MorphophonemicGuard | undefined {
-  if (!rt.morphology?.morphophonemicPolicy?.preserveClusterLegality) return undefined;
-  if (isMorphophonemicGuardRuntime(rt)) return bindMorphophonemicGuard(rt);
-  throw new Error("Configured morphophonemic legality requires the production guard runtime.");
 }
 
 function attachZeroSyllableAffix(
@@ -491,7 +444,7 @@ function refitSuffix(
   current: ResolvedAffix,
   resolvePhoneme: (sound: string) => Phoneme,
 ): ResolvedAffix {
-  const refit = resolveAllomorph(affix, phoneme, word[start - 1], false);
+  const refit = resolveAllomorph(affix, phoneme, word[start - 1]);
   if (refit.allomorphIndex === current.allomorphIndex || !refit.resolved.syllables?.length) return current;
   const form = affixSyllablesToSyllables(refit.resolved.syllables, resolvePhoneme);
   // Joining the vowels may already have given the suffix an onset.
@@ -511,15 +464,15 @@ export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationC
 export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationContext, plan: MorphologyPlan): PreparedMorphology | undefined {
   if (plan.template === "bare") return undefined;
   const syllables = context.word.syllables;
-  const prefix = plan.prefix ? resolveAllomorph(plan.prefix, getBoundarySegmentRef(syllables, true)?.phoneme, syllables[0], true) : undefined;
+  const prefix = plan.prefix ? resolveAllomorph(plan.prefix, getBoundarySegmentRef(syllables, true)?.phoneme, syllables[0]) : undefined;
   const suffixNeighbor = getBoundarySegmentRef(syllables, false)?.phoneme;
-  let suffix = plan.suffix ? resolveAllomorph(plan.suffix, suffixNeighbor, syllables.at(-1), false) : undefined;
+  let suffix = plan.suffix ? resolveAllomorph(plan.suffix, suffixNeighbor, syllables.at(-1)) : undefined;
   const prefixVariant = prefix?.resolved;
   const suffixVariant = suffix?.resolved;
   const resolvePhoneme = phonemeResolver(rt);
 
-  const guard = resolveMorphophonemicGuard(rt);
-  const evaluations: MorphophonemicEvaluation[] | undefined = guard ? [] : undefined;
+  const evaluations: MorphophonemicEvaluation[] | undefined =
+    rt.morphology?.morphophonemicPolicy?.preserveClusterLegality ? [] : undefined;
   const rules: PreparedMorphophonemicRule[] = [];
   for (const [affix, isPrefix, list] of [
     [plan.prefix, true, rt.morphology?.prefixes],
@@ -527,8 +480,8 @@ export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationC
   ] as const) {
     const active = isPrefix ? prefixVariant : suffixVariant;
     if (!affix || !active) continue;
-    const policy = guard && evaluations
-      ? { evaluate: guard, prefix: prefixVariant, suffix: suffixVariant, affixIndex: list?.indexOf(affix) ?? -1, evaluations }
+    const policy = evaluations
+      ? { rt, prefix: prefixVariant, suffix: suffixVariant, affixIndex: list?.indexOf(affix) ?? -1, evaluations }
       : undefined;
     rules.push(...prepareMorphophonemicRules(syllables, affix, isPrefix, resolvePhoneme, policy));
   }
@@ -571,6 +524,21 @@ export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationC
   };
 }
 
+/** Join a second suffix to the finished word, as if the word were its root. */
+export function prepareSecondSuffix(rt: GeneratorRuntime, context: WordGenerationContext, prepared: PreparedMorphology, second: Affix): void {
+  const first = prepared.plan.suffix!;
+  const host = cloneSyllables(context.word.syllables);
+  const last = context.word.syllables.at(-1)!;
+  // One "l" is heard in *finally*, though two are written.
+  const onset = second.syllables?.[0]?.onset[0];
+  if (onset !== undefined && last.coda.at(-1)?.sound === onset) last.coda.pop();
+  const index = context.word.syllables.length - 1;
+  prepared.second = { prepared: prepareMorphology(rt, context, { template: "suffixed", suffix: second }), host };
+  const stressed = optionalSetting(first, "stressedNucleus");
+  const syllable = context.word.syllables[index];
+  if (stressed && syllable.stress === "ˈ") syllable.nucleus = [phonemeResolver(rt)(stressed)];
+}
+
 function withAffixWritten(resolved: ResolvedAffix | undefined, affixWritten: string | undefined): ResolvedAffix | undefined {
   return !resolved || affixWritten === undefined ? resolved : { ...resolved, resolved: { ...resolved.resolved, written: affixWritten } };
 }
@@ -590,10 +558,9 @@ export function changeRepairedVowel(rt: GeneratorRuntime, context: WordGeneratio
   const { plan, prefix, suffix, rootSyllableStart, evaluations } = prepared;
   if (!plan.suffix) return;
   const root = context.word.syllables.slice(rootSyllableStart, rootSyllableStart + rootLength);
-  const guard = resolveMorphophonemicGuard(rt);
-  const policy = guard && evaluations
+  const policy = evaluations
     ? {
-      evaluate: guard, prefix: prefix?.resolved, suffix: suffix?.resolved, evaluations,
+      rt, prefix: prefix?.resolved, suffix: suffix?.resolved, evaluations,
       affixIndex: rt.morphology?.suffixes.indexOf(plan.suffix) ?? -1,
     }
     : undefined;
@@ -675,7 +642,20 @@ export function writeMorphology(context: WordGenerationContext, prepared: Prepar
       emittedParts: snapshotWrittenParts(parts),
     };
   }
+  if (prepared.second) addSecondSuffix(context, prepared.second, parts);
   return { prefix: resolvedPrefix, suffix: resolvedSuffix, parts };
+}
+
+function addSecondSuffix(context: WordGenerationContext, { prepared, host }: NonNullable<PreparedMorphology["second"]>, parts: MorphologyWrittenPart[]): void {
+  const { written, suffixOverride } = attachRootWritten(prepared, context.word.written.clean, host);
+  // The join can change the end of the first suffix, as in *real-iti-es*.
+  const before = parts.slice(0, -1).reduce((length, part) => length + part.text.length, 0);
+  parts.at(-1)!.text = written.slice(before);
+  parts.push({ role: "suffix", text: suffixOverride ?? prepared.suffixWritten });
+  context.word.written.clean = parts.map((part) => part.text).join("");
+  context.word.written.hyphenated = parts.filter((part) => part.role === "root" || part.text).map((part) => part.text).join("-");
+  const realization = context.trace?.morphologyTrace?.realization;
+  if (realization) realization.assembledParts.push({ role: "suffix", text: prepared.suffixWritten });
 }
 
 export function applyMorphology(rt: GeneratorRuntime, context: WordGenerationContext, plan: MorphologyPlan): MorphologyResult {

@@ -3,7 +3,7 @@ import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import type { FittedSuffixes } from "../core/morphology/suffix-choice.js";
 import type { FittedSpellings } from "../core/writers/fitted-tables.js";
 import type { FamilySpellingRule } from "./affix-families.js";
-import { copySettings } from "./copy-settings.js";
+import { copySettings, freezeSettings } from "./copy-settings.js";
 import {
   ENGLISH_MAX_CODA_LENGTH,
   ENGLISH_MAX_ONSET_LENGTH,
@@ -99,6 +99,17 @@ export interface EnglishVariety {
   fittedSpellings: FittedSpellings;
   fittedStress: FittedStressTable;
   fittedSuffixes: FittedSuffixes;
+  /** Dictionary words with one suffix on another, which the lexicon's own counts leave out. */
+  stackedSuffixes?: StackedSuffixes;
+}
+
+export interface StackedSuffixes {
+  /** By the first suffix, then the second. */
+  pairs: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  /** By the root's syllable count. */
+  rootSyllables: Readonly<Record<string, number>>;
+  /** `fittedSuffixes.balance`, fitted with second suffixes on. */
+  balance: Readonly<Record<string, number>>;
 }
 
 const gReadsHardBefore = [..."abcdfghjklmnopqrstuvwxz"];
@@ -155,11 +166,10 @@ function rootLengthWeights({ rootLengths }: EnglishLexicon): Pick<LanguageConfig
  * an edit to one variety's config never reaches another's.
  */
 export function englishVariety(variety: EnglishVariety): LanguageConfig {
-  // No other variety has these, and the tables are too large to copy.
-  const own = [
-    variety.phonemes, variety.phonemeMaps,
-    variety.fittedRoots, variety.fittedSpellings, variety.fittedStress, variety.fittedSuffixes,
-  ];
+  // The tables are too large to copy for every config and generator.
+  [variety.fittedRoots, variety.fittedSpellings, variety.fittedStress].forEach(freezeSettings);
+  // No other variety has these.
+  const own = [variety.phonemes, variety.phonemeMaps];
   return copySettings<LanguageConfig>({
     id: variety.id,
     name: variety.name,

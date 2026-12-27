@@ -1,4 +1,3 @@
-import type { AttemptAssessment } from "./length-semantics.js";
 import type { AttemptCriteria, RootSelection } from "./root-attempt-search.js";
 import type { AttemptLengths, PrunedAttemptLengths, SelectionTrace } from "./trace.js";
 
@@ -9,13 +8,12 @@ export class RejectionTraceCollector {
 
   constructor(private readonly criteria: AttemptCriteria) {}
 
-  record(lengths: AttemptLengths, assessment: AttemptAssessment): void {
-    if (assessment.acceptedBy) return;
+  recordRejected(lengths: AttemptLengths): void {
     const key = `${lengths.syllables}/${lengths.phonemes}/${lengths.letters}`;
     const bin = this.proposals.get(key) ?? { ...lengths, count: 0 };
     bin.count++;
     this.proposals.set(key, bin);
-    if (assessment.failed.phonemeTarget) this.reasons.phonemeTarget++;
+    this.reasons.phonemeTarget++;
   }
 
   recordPruned(lengths: PrunedAttemptLengths): void {

@@ -76,5 +76,8 @@ list. It gets 98.2% of sounds and 91.2% of whole roots as Britfone has them.
 - The share of roots with each number of syllables, the word templates, and how
   often English uses each affix are the American figures. They were solved from
   spellings and forms that the two varieties share.
+  The shares date from before American words took
+  [second suffixes](second-suffixes.md). British words don't take them yet, so
+  add both at once, or British words will be too short.
 - The word list is the American one. It has *lorry* and *fortnight*, but not
   *courgette*, *pram* or *nappy*.

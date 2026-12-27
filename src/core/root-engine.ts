@@ -1,6 +1,6 @@
 /**
- * Root engine contract. Built once per generator from its own config plus the
- * shared {@link RootPhonology}; engines never see the LanguageConfig.
+ * Root engine contract. Built from its own config plus the shared
+ * {@link RootPhonology}; engines never see the LanguageConfig.
  */
 import {
   resolveStressNucleusRules,

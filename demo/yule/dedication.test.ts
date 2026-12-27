@@ -257,7 +257,7 @@ describe("dedication state persistence in state.ts", () => {
 });
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const WASM_PATH = path.resolve(__dirname, "../vocal/chimera/wasm/chimera.wasm");
+const WASM_PATH = path.resolve(__dirname, "chimera.wasm");
 
 async function loadChimeraPlanners() {
   const wasmBytes = await readFile(WASM_PATH);

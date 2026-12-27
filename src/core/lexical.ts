@@ -1,14 +1,15 @@
 import type { Phoneme, Syllable } from "../types.js";
 
-/** Copy all scalar fields and explicitly detach structured phoneme metadata. */
 export function clonePhoneme(phoneme: Phoneme): Phoneme {
-  return { ...phoneme };
+  const copy = { ...phoneme };
+  if (copy.nucleusWordPosition) copy.nucleusWordPosition = { ...copy.nucleusWordPosition };
+  return copy;
 }
 
 function clonePhonemeList(list: Phoneme[]): Phoneme[] {
   const len = list.length;
   const out = new Array<Phoneme>(len);
-  for (let i = 0; i < len; i++) out[i] = { ...list[i] };
+  for (let i = 0; i < len; i++) out[i] = clonePhoneme(list[i]);
   return out;
 }
 

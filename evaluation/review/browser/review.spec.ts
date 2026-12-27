@@ -1,3 +1,6 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { setTimeout as delay } from "node:timers/promises";
 import { test, expect } from "@playwright/test";
 import type { BrowserContext, Page } from "@playwright/test";
 import { RUBRIC, LEGACY_RUBRIC } from "../protocol.js";
@@ -206,6 +209,97 @@ test("retries the identical payload after a lost acknowledgement", async ({
   await expect(page.getByRole("status")).toHaveText(
     "All submitted responses have been received.",
   );
+});
+
+test("keeps retrying waiting answers after quick answering during a fault", async ({
+  page,
+  context,
+}) => {
+  const server = await backend(context);
+  let refused = 0;
+  let down = true;
+  await context.route("**/rpc/submit_review_response", (route) => {
+    if (!down) return route.fallback();
+    refused++;
+    return route.fulfill({ status: 503, json: {} });
+  });
+  const failedSend = async (count: number) => {
+    await expect.poll(() => refused).toBe(count);
+    await expect(page.getByRole("alert")).toContainText(
+      "temporarily unavailable",
+    );
+  };
+  await page.clock.install();
+  await begin(page);
+  await page.clock.pauseAt(Date.now() + 60_000);
+
+  for (let answers = 1; answers <= 8; answers++) {
+    await rate(page);
+    await failedSend(answers);
+  }
+  // Failed sends caused by answers left the wait at one second. Each failed retry doubles it, up to 30.
+  for (const [index, seconds] of [1, 2, 4, 8, 16, 30, 30].entries()) {
+    await page
+      .locator("#error")
+      .evaluate((error: HTMLElement) => (error.hidden = true));
+    await page.clock.runFor(seconds * 1000 - 1);
+    expect(refused).toBe(8 + index);
+    await page.clock.runFor(1);
+    await failedSend(9 + index);
+  }
+
+  down = false;
+  await page.clock.runFor(30_000);
+  await expect(page.getByRole("status")).toHaveText(
+    "All submitted responses have been received.",
+  );
+  expect(server.attempts.map(({ position }) => position)).toEqual([
+    0, 1, 2, 3, 4, 5, 6, 7,
+  ]);
+});
+
+test("sends the last answer when the page closes straight after it", async ({
+  page,
+  context,
+}) => {
+  await backend(context);
+  await begin(page);
+  // Playwright answers preflights itself while a route exists, so use a real server that is slow to approve them.
+  await context.unrouteAll();
+  const received: Submission[] = [];
+  const server = createServer((request, response) => {
+    response.setHeader("Access-Control-Allow-Origin", "*");
+    response.setHeader("Access-Control-Allow-Headers", "apikey,content-type");
+    if (request.method === "OPTIONS") {
+      void delay(300).then(() => response.end());
+      return;
+    }
+    let body = "";
+    request.on("data", (chunk) => (body += chunk));
+    request.on("end", () => {
+      received.push(JSON.parse(body));
+      response.end("{}");
+    });
+  });
+  await new Promise<void>((resolve) =>
+    server.listen(0, "127.0.0.1", resolve),
+  );
+  try {
+    const { port } = server.address() as AddressInfo;
+    await page.evaluate((origin) => {
+      const send = window.fetch;
+      window.fetch = (url, options) =>
+        send(String(url).replace("https://review.test", origin), options);
+    }, `http://127.0.0.1:${port}`);
+    const preflight = new Promise((resolve) => server.once("request", resolve));
+    await rate(page);
+    await preflight;
+    await page.close();
+    await expect.poll(() => received.map(({ position }) => position)).toEqual([0]);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
 });
 
 test("two tabs cannot overwrite the same position", async ({

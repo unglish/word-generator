@@ -9,12 +9,12 @@ export class ApiError extends Error {
 export class ReviewApi {
   constructor(private readonly url: string, private readonly key: string, private readonly study: string) {}
 
-  private async rpc(name: string, body: unknown): Promise<unknown> {
+  private async rpc(name: string, body: unknown, keepalive = false): Promise<unknown> {
     let response: Response;
     try {
       response = await fetch(`${this.url.replace(/\/$/, "")}/rest/v1/rpc/${name}`, {
         method: "POST", headers: { apikey: this.key, "Content-Type": "application/json" }, body: JSON.stringify(body),
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(15000), keepalive,
       });
     } catch { throw new ApiError("The connection was interrupted. Your saved responses are still on this device.", true); }
     if (!response.ok) {
@@ -34,7 +34,8 @@ export class ReviewApi {
   }
 
   async submit(response: Submission): Promise<void> {
-    const ack = await this.rpc("submit_review_response", response) as { accepted?: boolean; response_id?: string } | null;
+    // Keepalive lets the last answer finish sending when the reviewer closes the page.
+    const ack = await this.rpc("submit_review_response", response, true) as { accepted?: boolean; response_id?: string } | null;
     if (ack?.accepted !== true || ack.response_id !== response.response_id) throw new ApiError("The response was not acknowledged. Please retry.", true);
   }
 }

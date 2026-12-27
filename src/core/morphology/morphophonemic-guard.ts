@@ -202,15 +202,6 @@ export function evaluateMorphophonemicReplacement(
   };
 }
 
-export type MorphophonemicGuard = (
-  root: readonly Syllable[],
-  target: MorphophonemicTarget,
-  replacement: Phoneme,
-  prefix: AffixForm | undefined,
-  suffix: AffixForm | undefined,
-  resolve: (sound: string) => Phoneme,
-) => MorphophonemicGuardResult;
-
 export type MorphophonemicEvaluationOutcome =
   | "accepted" | "rejected" | "condition-not-matched" | "identity" | "written-only" | "target-unavailable";
 
@@ -224,16 +215,4 @@ export interface MorphophonemicEvaluation {
   soundBefore?: string;
   soundProposed?: string;
   guard?: MorphophonemicGuardResult;
-}
-
-export function bindMorphophonemicGuard(rt: MorphophonemicGuardRuntime): MorphophonemicGuard {
-  return (root, target, replacement, prefix, suffix, resolve) =>
-    evaluateMorphophonemicReplacement(rt, root, target, replacement, prefix, suffix, resolve);
-}
-
-export function isMorphophonemicGuardRuntime(rt: unknown): rt is MorphophonemicGuardRuntime {
-  if (!rt || typeof rt !== "object") return false;
-  const candidate = rt as Partial<MorphophonemicGuardRuntime>;
-  return candidate.sonorityLevels instanceof Map && candidate.phonemeBySound instanceof Map
-    && !!candidate.positionPhonemes && !!candidate.invalidClusterRegexes && candidate.maxNucleusLength !== undefined;
 }

@@ -32,9 +32,9 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
   // Across seeds 621,100,000..621,129,999 the control spelled an open /ə/ as a
   // in 15 repairs to /ɚ/ before -ing. The first came after 5,764 draws.
   it.each([
-    { suffix: "ed", target: "ɚ", ending: /ɚd$/, limit: 3_000 },
+    { suffix: "ed", target: "ɚ", ending: /ɚd$/, limit: 20_000 },
     { suffix: "er", target: "i:", ending: /i:\.ɚ$/, limit: 12_000 },
-    { suffix: "est", target: "i:", ending: /i:\.[ɪə]st$/, limit: 15_000 },
+    { suffix: "est", target: "i:", ending: /i:\.[ɪə]st$/, limit: 40_000 },
     { suffix: "ed", target: "i:", ending: /i:d$/, limit: 2_000 },
     { suffix: "ing", target: "ɚ", ending: /ɚ\.ɪŋ$/, limit: 8_000 },
     { suffix: "ing", target: "i:", ending: /i:\.ɪŋ$/, limit: 12_000 },

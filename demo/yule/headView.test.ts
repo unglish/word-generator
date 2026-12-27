@@ -14,7 +14,7 @@ import type {
 import type { VoicePartId } from "./carols.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const WASM_PATH = path.resolve(__dirname, "../vocal/chimera/wasm/chimera.wasm");
+const WASM_PATH = path.resolve(__dirname, "chimera.wasm");
 
 let createRenderLoopController: typeof CreateRenderLoopControllerFn;
 let computeHeadChoreography: typeof ComputeHeadChoreographyFn;

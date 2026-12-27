@@ -249,8 +249,8 @@ describe("single onsets in unstressed final syllables", () => {
     expect(engineDraws(before.trace!)[1].onset).toEqual(["w"]);
     expect(engineDraws(after.trace!)[1].onset).toEqual(["ʃ"]);
     expect(after.trace!.repairs).toEqual([]);
-    expect(after.written.clean).toBe("forshic");
-    expect(after.pronunciation).toBe("ˈfɚ.ʃɪk");
+    expect(after.written.clean).toBe("forsher");
+    expect(after.pronunciation).toBe("ˈfɚ.ʃɚ");
   });
 
   it("uses the planned stress again when a coda drop changes the previous phone", () => {

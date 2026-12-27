@@ -37,7 +37,7 @@ const targets = suffixes.filter(suffix => model.targets.includes(suffix.written)
 const alternative = suffixes.find(suffix => suffix.written === model.alternative)!;
 const targetWeight = targets.reduce((sum, suffix) => sum + suffix.frequency, 0);
 for (const phone of englishConfig.phonemes) {
-  const size = (suffix: typeof alternative) => resolveAllomorph(suffix, phone, undefined, false).resolved.syllableCount;
+  const size = (suffix: typeof alternative) => resolveAllomorph(suffix, phone, undefined).resolved.syllableCount;
   const cost = targets.reduce((sum, suffix) => sum + suffix.frequency * size(suffix), 0) / targetWeight - size(alternative);
   for (const level of ["M", "P", "S", "U"]) {
     groups.set(`final ${level} ${phone.sound}`, { mono: level === "M", cost, unstressed: level === "U" });

@@ -19,4 +19,4 @@ In a scratch checkout, replace `this.selection.attemptsExecuted - 1` in `TraceCo
 
 Run `npm test -- src/core/rejection-trace.test.ts src/core/golden-output.test.ts`. The Tests workflow runs the model on every merge into main.
 
-The modeled functions are `chooseRootAttempt` in `src/core/root-attempt-search.ts`, `assessAttempt` and `isDecidedRejection` in `src/core/length-semantics.ts`, `RejectionTraceCollector.finish`, and `TraceCollector.toTrace`. `generateOneWord` connects the selector to the public API. Last confirmed against commit 084f91ae. When a covered function changes, rerun the historical failure and the restored model, confirm the bounds, and update that commit.
+The modeled functions are `chooseRootAttempt` in `src/core/root-attempt-search.ts`, `isDecidedRejection` in `src/core/length-semantics.ts`, `RejectionTraceCollector.finish`, and `TraceCollector.toTrace`. `generateOneWord` connects the selector to the public API. Last confirmed against commit 084f91ae. When a covered function changes, rerun the historical failure and the restored model, confirm the bounds, and update that commit.

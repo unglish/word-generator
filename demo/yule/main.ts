@@ -1,7 +1,7 @@
 import { greetingTrack, greetingLines } from "./greeting.ts";
 import { mountAurora } from "./aurora.ts";
 import { mountBroadcast } from "./broadcast.ts";
-import { initChimera } from "../vocal/chimera/wasm/chimera.ts";
+import { initChoirEngine } from "./choirEngine.ts";
 import {
   CHOIR_PART_DEFS,
   CHOIR_SIZE_PARTS,
@@ -761,7 +761,7 @@ function ensurePlanner(): Promise<YulePlannerApi> {
   if (plannerApi) return Promise.resolve(plannerApi);
   if (!plannerPromise) {
     plannerPromise = (async () => {
-      await initChimera();
+      await initChoirEngine();
       const [
         { planSong, planPhrases, plannedCounts, tokenizeIpa, EnglishG2P },
         { ipaToPhrases },

@@ -47,7 +47,7 @@ function probeStage(stage: Stage, seed: number, morphology: boolean, shifted = f
 const selected = (word: Word) => word.trace!.selection!.selectedAttempt;
 
 describe("stage stream wiring (#556)", () => {
-  const affixStages: ReadonlySet<Stage> = new Set(["plan_morphology", "preview_morphology"]);
+  const affixStages: ReadonlySet<Stage> = new Set(["plan_morphology", "plan_second_suffix", "preview_morphology"]);
   const unusedStages: ReadonlySet<Stage> = new Set(["engine_word"]);
   const stages: ReadonlyArray<[Stage, boolean]> = [
     ...[...WORD_STAGES, ...ATTEMPT_STAGES]

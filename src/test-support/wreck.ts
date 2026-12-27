@@ -11,5 +11,5 @@ export function wreck(value: unknown, seen = new Set<unknown>()): void {
     wreck(item, seen);
     Reflect.set(value, key, typeof item === "number" ? 0 : undefined);
   }
-  if (Array.isArray(value)) value.length = 0;
+  if (Array.isArray(value)) Reflect.set(value, "length", 0);
 }

@@ -1,5 +1,5 @@
-import * as generator from "../../dist/index.js";
-import { toNarrowPhones } from "../../dist/index.js";
+import * as generator from "../../src/index.js";
+import { toNarrowPhones } from "../../src/index.js";
 import { checkGrammar, createLexicon, write, type Lexicon } from "../grammar/index.js";
 import type { Segment, Syllable as ChimeraSyllable } from "../vocal/chimera/wasm/types.ts";
 

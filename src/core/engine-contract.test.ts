@@ -50,4 +50,18 @@ describe("engine contract", () => {
     expect(draws.length).toBe(attempts);
     expect(new Set(draws).size).toBe(1);
   });
+
+  it("passes an engine's own error to the caller", () => {
+    registerRootEngine({
+      id: "probe-error",
+      configFromRoot: () => undefined,
+      create: (): RootEngine => ({
+        id: "probe-error",
+        planShape: () => { throw new Error("probe-error cannot plan"); },
+        buildRoot: () => [],
+      }),
+    });
+    const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "probe-error" });
+    expect(() => generateWord({ seed: 1, morphology: false })).toThrow("probe-error cannot plan");
+  });
 });

@@ -87,10 +87,10 @@ describe("English fitted inflections (#658)", () => {
     [813, "jafforts", "final P t", "s", "s"],
     [2278, "strogeeds", "final P d", "s", "s"],
     [324, "reharbeats", "final S t", "s", "s"],
-    [1522, "cirrends", "final S d", "ing", "s"],
+    [765, "stacards", "final S d", "ing", "s"],
     [1782, "flaroids", "final U d", "ed", "s"],
     [2269, "pensiding", "final S d", "ing", "ing"],
-    [240, "cerading", "final P d", "s", "ing"],
+    [5732, "belsteeding", "final P d", "s", "ing"],
     [36334, "triated", "final U t", "ing", "ed"],
     [4286, "fosting", "final M t", "ed", "ing"],
     [1457, "omanding", "final U d", "ing", "ing"],
@@ -124,7 +124,7 @@ describe("English fitted inflections (#658)", () => {
   });
 
   it.each([
-    { seed: 1186, stress: "ˌ", context: "rime S əʊ n", spelling: "patones", selected: "s" },
+    { seed: 4495, stress: "ˌ", context: "rime S əʊ n", spelling: "lawnshowns", selected: "s" },
     { seed: 4758, stress: "ˈ", context: "rime P əʊ n", spelling: "lorgoening", selected: "ing" },
     { seed: 14128, stress: "ˌ", context: "final S ŋ", spelling: "reshings", selected: "s" },
     { seed: 1965, stress: "ˌ", context: "rime S eɪ t", spelling: "altigating", selected: "ing" },

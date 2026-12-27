@@ -82,6 +82,8 @@ export interface MorphologyTrace {
   template: string;
   prefix?: string;
   suffix?: string;
+  /** The suffix after `suffix`, as in *paint-er-s*. */
+  secondSuffix?: string;
   syllableReduction: number;
   alternations?: MorphophonemicAlternationTrace[];
   realization?: MorphologyRealizationTrace;
@@ -333,23 +335,10 @@ function snapshotSyllables(syllables: Syllable[]): SyllableSnapshot[] {
         reducedNuclei.push(i);
       }
     }
-    let aspirated: { segment: "onset" | "nucleus" | "coda"; index: number }[] | undefined;
-    for (let i = 0; i < s.onset.length; i++) {
-      if (s.onset[i].aspirated) {
-        if (!aspirated) aspirated = [];
-        aspirated.push({ segment: "onset", index: i });
-      }
-    }
-    for (let i = 0; i < s.nucleus.length; i++) {
-      if (s.nucleus[i].aspirated) {
-        if (!aspirated) aspirated = [];
-        aspirated.push({ segment: "nucleus", index: i });
-      }
-    }
-    for (let i = 0; i < s.coda.length; i++) {
-      if (s.coda[i].aspirated) {
-        if (!aspirated) aspirated = [];
-        aspirated.push({ segment: "coda", index: i });
+    let aspirated: SyllableSnapshot["aspirated"];
+    for (const segment of ["onset", "nucleus", "coda"] as const) {
+      for (let i = 0; i < s[segment].length; i++) {
+        if (s[segment][i].aspirated) (aspirated ??= []).push({ segment, index: i });
       }
     }
     const snap: SyllableSnapshot = {

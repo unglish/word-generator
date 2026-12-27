@@ -1,4 +1,4 @@
-import { initChimera } from "../vocal/chimera/wasm/chimera.ts";
+import { initChoirEngine } from "./choirEngine.ts";
 import {
   CHOIR_PART_DEFS,
   CHOIR_SIZE_PARTS,
@@ -121,7 +121,7 @@ void (async () => {
       }
     }
 
-    await initChimera();
+    await initChoirEngine();
     const [{ planSong }, { choirAudio }, { mountYuleChoir }] = await Promise.all([
       import("../vocal/chimera/wasm/engine.ts"),
       import("./choirAudio.ts"),

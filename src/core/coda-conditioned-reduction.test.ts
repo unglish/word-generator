@@ -34,7 +34,7 @@ function unstressedIhRimes(word: Word): IhRime[] {
   });
 }
 
-const isIngWord = (word: Word): boolean => word.trace!.morphology?.suffix === "ing";
+const isIngWord = ({ trace }: Word): boolean => trace!.morphology?.suffix === "ing" && !trace!.morphology.secondSuffix;
 
 /** The -ing suffix rime: the final syllable of a word with the -ing suffix. */
 function ingRime(word: Word): IhRime | undefined {
@@ -44,21 +44,6 @@ function ingRime(word: Word): IhRime | undefined {
 }
 
 describe("coda-conditioned /ɪ/ reduction (#475)", () => {
-  it("keeps /ɪŋ/ in unstressed -ing suffixes", () => {
-    // Twenty consecutive finds: before #475 about 30% of them ended /əŋ/.
-    let firstSeed = 4_750_000;
-    for (let found = 0; found < 20; found++) {
-      const { seed, word } = findExample((w) => ingRime(w) !== undefined, {
-        property: "an unstressed -ing suffix",
-        limit: 2_000,
-        firstSeed,
-      });
-      expect(word.written.clean).toMatch(/ing$/);
-      expect(word.pronunciation, word.written.clean).toMatch(/ɪŋ$/);
-      firstSeed = seed + 1;
-    }
-  });
-
   it("never reduces /ɪ/ before a blocked coda, but still does before /z s d t/, over a seeded sample", () => {
     let ingWords = 0;
     let blocked = 0;

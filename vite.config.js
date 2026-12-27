@@ -1,7 +1,10 @@
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, transformWithEsbuild } from 'vite';
 import { resolve } from 'path';
+import { repairPage } from './demo/repairPage.js';
+import { untilConnected } from './demo/untilConnected.js';
 
 export default defineConfig(({ mode }) => {
+  const release = `release ${new Date().toISOString()}`;
   const env = { ...loadEnv(mode, __dirname, 'VITE_REVIEW_'), ...process.env };
   const key = env.VITE_REVIEW_SUPABASE_PUBLISHABLE_KEY || '';
   let privileged = key.startsWith('sb_secret_');
@@ -19,6 +22,21 @@ export default defineConfig(({ mode }) => {
   envDir: resolve(__dirname),
   // Chimera's AudioWorklet is an ES module (see demo/vocal/chimera).
   worker: { format: 'es' },
+  plugins: [{
+    name: 'repair-page',
+    apply: 'build',
+    // For a page from before the scripts' names had a hash. Not needed ten minutes after their first release.
+    generateBundle(_, bundle) {
+      for (const { isEntry, name, fileName } of Object.values(bundle)) {
+        if (isEntry && name !== 'worker') this.emitFile({ type: 'asset', fileName: `${name}.js`, source: `import './${fileName}';` });
+      }
+    },
+    async transformIndexHtml(html) {
+      // Minified, because every visitor downloads it and hardly anybody needs it.
+      const { code } = await transformWithEsbuild(`(${repairPage})(${untilConnected}, '${release}')`, 'repairPage.js', { minify: true });
+      return html.replace('<script', first => `<script>${code}</script>\n${first}`);
+    },
+  }],
   server: {
     allowedHosts: ['unglish.exe.xyz'],
   },
@@ -37,7 +55,7 @@ export default defineConfig(({ mode }) => {
           if (chunkInfo.name === 'worker') {
             return 'unglish-worker.js';
           }
-          return '[name].js';
+          return 'assets/[name]-[hash].js';
         }
       }
     }

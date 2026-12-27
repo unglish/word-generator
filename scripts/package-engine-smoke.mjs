@@ -1,22 +1,27 @@
 #!/usr/bin/env node
 /**
- * Exercise the shipped engine and each variety of English through a packed consumer.
+ * Exercise the shipped engine and each variety of English through a packed consumer, plain and bundled.
  *
  * Builds, packs, installs the tarball into a clean consumer, and imports the
  * package by name under plain Node (no tsx). Replays the first word of every golden case
  * and compiles and runs a TypeScript consumer that configures repairs and root length weights.
+ * Also compares the package's dependencies with what its files import.
  *
  * Usage:
  *   node scripts/package-engine-smoke.mjs
  *   NODE_BIN=/path/to/node24 scripts/package-engine-smoke.mjs
  *   npm run smoke:package-engines -- --probe ./consumer-probe.mjs scenario [scenario ...]
  */
+import { build as esbuild } from "esbuild"; // Vite brings it.
+import { build as vite } from "vite";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { isBuiltin } from "node:module";
 import { constants, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const nodeBin = process.env.NODE_BIN || process.execPath;
@@ -112,6 +117,30 @@ try {
   process.stdout.write("building package (tsc + vite)…\n");
   await run("npm", ["run", "build"]);
 
+  // A bundler leaves out a file that is imported only for what it does when it loads, unless "sideEffects" in
+  // package.json lists it. esbuild names each one. The list also applies when Vite bundles src and the demo.
+  const { sideEffects = [] } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  const { warnings } = await esbuild({
+    stdin: {
+      contents: `export * as index from "./dist/index.js";
+        export * as british from "./dist/config/british-english.js";
+        export * as parallel from "./dist/parallel.js";
+        export * as source from "./src/index.ts";
+        export * as voicePage from "./demo/vocal/main.ts";
+        export * as reviewPage from "./demo/review/main.ts";
+        import "./dist/parallel-worker.js";`,
+      resolveDir: root,
+    },
+    bundle: true, format: "esm", platform: "node", external: ["*url"], write: false, logLevel: "silent",
+  });
+  const dropped = warnings.filter(({ id }) => id === "ignored-bare-import");
+  if (dropped.length) {
+    throw new Error(`Add to "sideEffects" in package.json:\n${dropped.map(({ text }) => text).join("\n")}`);
+  }
+  if (sideEffects.some((file) => file.includes("*"))) {
+    throw new Error("Name every file in \"sideEffects\" in package.json. Bun ignores a list with a wildcard.");
+  }
+
   consumer = mkdtempSync(join(tmpdir(), "unglish-engine-smoke-"));
   process.stdout.write(`consumer: ${consumer}\n`);
   const pack = await run("npm", ["pack", "--json", "--pack-destination", consumer]);
@@ -126,9 +155,29 @@ try {
     throw new Error(`Tarball contains archived engines: ${archivedModules.map(({ path }) => path).join(", ")}`);
   }
   // The dictionary tables in dist are built from these sources, whose licences must travel with them.
-  for (const source of ["cmu/ordinary/CMUDICT", "cmu/ordinary/SCOWL", "british/BRITFONE", "british/VARCON"]) {
-    const licence = `data/${source}-LICENSE.txt`;
+  const licences = ["cmu/ordinary/CMUDICT", "cmu/ordinary/SCOWL", "british/BRITFONE", "british/VARCON"]
+    .map((source) => `data/${source}-LICENSE.txt`);
+  for (const licence of licences) {
     if (!packed.files.some(({ path }) => path === licence)) throw new Error(`Tarball lacks ${licence}`);
+  }
+  // npm adds package.json, README.md and LICENSE to every tarball, whatever "files" lists.
+  const allowedOutsideDist = new Set(["package.json", "README.md", "LICENSE", ...licences]);
+  const unexpectedFiles = packed.files.filter(({ path }) => !path.startsWith("dist/") && !allowedOutsideDist.has(path));
+  if (unexpectedFiles.length) {
+    throw new Error(`Tarball contains files outside dist: ${unexpectedFiles.map(({ path }) => path).join(", ")}`);
+  }
+  // Everyone who installs the package downloads its dependencies, so they must be exactly what dist imports.
+  const imported = new Set(packed.files
+    .filter(({ path }) => /^dist\/.+\.(js|d\.ts)$/.test(path))
+    .flatMap(({ path }) => ts.preProcessFile(readFileSync(join(root, path), "utf8"), true, true).importedFiles)
+    .map(({ fileName }) => fileName)
+    .filter((name) => !name.startsWith(".") && !isBuiltin(name))
+    .map((name) => name.split("/").slice(0, name.startsWith("@") ? 2 : 1).join("/")));
+  const { dependencies = {} } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  const missing = [...imported].filter((name) => !(name in dependencies));
+  const unused = Object.keys(dependencies).filter((name) => !imported.has(name));
+  if (missing.length || unused.length) {
+    throw new Error(`"dependencies" must list exactly the packages dist imports. Missing: ${missing.join(", ") || "none"}. Not imported: ${unused.join(", ") || "none"}.`);
   }
   writeFileSync(
     join(consumer, "package.json"),
@@ -227,12 +276,37 @@ await pool.close();
     process.stderr.write(envErr);
     throw new Error(`parallel NODE_OPTIONS check failed with ${envStatus}`);
   }
-  process.stdout.write("checking root configuration from a strict TypeScript consumer…\n");
-  const fixture = "packed-root-repairs.mts";
-  copyFileSync(join(root, "scripts/fixtures", fixture), join(consumer, fixture));
   const tsc = join(root, "node_modules/typescript/bin/tsc");
-  await run(nodeBin, [tsc, "--strict", "--module", "NodeNext", "--target", "ESNext", fixture], { cwd: consumer });
-  await run(nodeBin, ["packed-root-repairs.mjs"], { cwd: consumer });
+  for (const name of ["packed-root-repairs", "packed-word-types"]) {
+    process.stdout.write(`checking ${name} from a strict TypeScript consumer…\n`);
+    const fixture = `${name}.mts`;
+    copyFileSync(join(root, "scripts/fixtures", fixture), join(consumer, fixture));
+    await run(nodeBin, [tsc, "--strict", "--module", "NodeNext", "--target", "ESNext", fixture], { cwd: consumer });
+    await run(nodeBin, [`${name}.mjs`], { cwd: consumer });
+  }
+
+  // The pool starts its workers from a file next to its own, so it stays outside the bundle.
+  const pool = "@unglish/word-generator/parallel";
+  const bundlers = {
+    esbuild: (entry, outdir) => esbuild({
+      entryPoints: [entry], outdir, bundle: true, minify: true, format: "esm", platform: "node", external: [pool],
+    }),
+    Vite: (entry, outDir) => vite({
+      root: consumer, configFile: false, logLevel: "error",
+      build: { outDir, emptyOutDir: false, lib: { entry: [entry], formats: ["es"] }, rollupOptions: { external: [/^node:/, pool] } },
+    }),
+  };
+  const helper = join(consumer, "helper.mjs");
+  writeFileSync(helper, "export { createSeededRng } from \"@unglish/word-generator\";\n");
+  for (const [name, bundle] of Object.entries(bundlers)) {
+    process.stdout.write(`running the consumer from a bundle made by ${name}…\n`);
+    const out = join(consumer, name);
+    await bundle(consumerScript, out);
+    await run(nodeBin, [join(out, "run.js")], { cwd: consumer });
+    await bundle(helper, out);
+    const { length } = readFileSync(join(out, "helper.js"));
+    if (length > 1000) throw new Error(`${name} makes ${length} bytes of createSeededRng alone. It should leave the engine out.`);
+  }
   process.stdout.write("package smoke OK\n");
 } catch (error) {
   if (!shutdown.signal.aborted || error !== shutdown.signal.reason) throw error;

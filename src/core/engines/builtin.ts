@@ -10,6 +10,7 @@ export function jointRimeOnsetConfig(root: RootSection): JointRimeOnsetConfig {
 
 registerRootEngine({
   id: JOINT_RIME_ONSET_ENGINE_ID,
+  shared: true,
   configFromRoot: jointRimeOnsetConfig,
   create: createJointRimeOnsetEngine,
 });

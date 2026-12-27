@@ -15,11 +15,6 @@ export const ROOT_ATTEMPT_CRITERIA = {
   maxAttempts: 20,
 } as const;
 
-export interface AttemptAssessment {
-  acceptedBy: "exact" | null;
-  failed: { phonemeTarget: boolean };
-}
-
 export function computePhonemeTargetBounds(
   forcedRootSyllableCount: number | undefined,
   maxOnsetLength: number,
@@ -52,12 +47,4 @@ export function scoreGenerationAttempt(generatedPhonemes: number, targetPhonemes
  */
 export function isDecidedRejection(phonemeDistance: number, bestScore: number): boolean {
   return phonemeDistance > 0 && phonemeScore(phonemeDistance) >= bestScore;
-}
-
-export function assessAttempt(score: AttemptScore): AttemptAssessment {
-  const exact = score.phonemeDistance === 0;
-  return {
-    acceptedBy: exact ? "exact" : null,
-    failed: { phonemeTarget: !exact },
-  };
 }

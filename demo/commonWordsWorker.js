@@ -13,45 +13,45 @@ const commonWords = [
   'even', 'new', 'want', 'because', 'any', 'these', 'give', 'day', 'most', 'us'
 ];
 
-const targets = new Set(commonWords);
-const PROGRESS_INTERVAL_MS = 200;
-
-onmessage = function(e) {
-  if (e.data.action === 'findCommonWords') {
-    findCommonWords();
-  }
-};
+// Needs the "-s" ending. A bare word with these sounds is always spelled "itz".
+const AFFIXED_ONLY = 'its';
+// How long to draw words before reporting progress and reading the page's messages.
+const SLICE_MS = 200;
 
 // One of the race's workers: the page runs several and merges what they find,
 // so each reports its own count and every target it finds, and runs until the
-// page stops it.
-function findCommonWords() {
-  const foundWords = new Set();
-  let iterations = 0;
-  let nextProgress = performance.now() + PROGRESS_INTERVAL_MS;
+// page stops it. The page passes on each find, so every worker can give up
+// early on words that cannot be one of those still missing.
+let options;
+let missing;
+let drawWord;
+let iterations = 0;
 
-  while (foundWords.size < commonWords.length) {
-    iterations++;
-    const generatedWord = self.unglish.generateWord({
-      morphology: true,
-    }).written.clean.toLowerCase();
-
-    if (targets.has(generatedWord) && !foundWords.has(generatedWord)) {
-      foundWords.add(generatedWord);
-      postMessage({ type: 'wordFound', word: generatedWord, iterations: iterations });
-    }
-
-    if ((iterations & 63) === 0 && performance.now() >= nextProgress) {
-      nextProgress = performance.now() + PROGRESS_INTERVAL_MS;
-      postMessage({ type: 'progress', iterations: iterations });
-    }
+onmessage = function(e) {
+  if (e.data.action === 'findCommonWords') {
+    options = { morphology: e.data.morphology };
+    missing = new Set(commonWords.filter(word => options.morphology || word !== AFFIXED_ONLY));
+    postMessage({ type: 'wordList', words: [...missing] });
+    drawWord = self.createWordSearch(missing, options);
+    findCommonWords();
+  } else if (e.data.action === 'found') {
+    strikeOff(e.data.word);
   }
+};
 
-  postMessage({ type: 'progress', iterations: iterations });
+function strikeOff(word) {
+  if (missing.delete(word)) drawWord = self.createWordSearch(missing, options);
 }
 
-// Send the list of common words to the main thread
-postMessage({
-  type: 'wordList',
-  words: commonWords
-});
+function findCommonWords() {
+  const sliceEnd = performance.now() + SLICE_MS;
+  while (missing.size && ((iterations & 63) || performance.now() < sliceEnd)) {
+    iterations++;
+    const word = drawWord();
+    if (!word) continue;
+    strikeOff(word);
+    postMessage({ type: 'wordFound', word: word, iterations: iterations });
+  }
+  postMessage({ type: 'progress', iterations: iterations });
+  if (missing.size) setTimeout(findCommonWords);
+}

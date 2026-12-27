@@ -32,9 +32,16 @@
     "dist",
     "data/**/*-LICENSE.txt"
   ],
+  "sideEffects": [
+    "./dist/core/engines/builtin.js",
+    "./dist/core/writers/builtin.js",
+    "./dist/parallel-worker.js",
+    "./src/core/engines/builtin.ts",
+    "./src/core/writers/builtin.ts"
+  ],
   "scripts": {
     "check": "npm run lint && npm run typecheck && npm run test:root-attempts:model && npm run test:review:model && npm test && npm run test:review",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json && npm run review:typecheck && npm run quality:typecheck && npm run corpus:typecheck",
+    "typecheck": "concurrently --group \"tsc --noEmit\" \"tsc -p tsconfig.test.json\" \"npm:review:typecheck\" \"npm:quality:typecheck\" \"npm:corpus:typecheck\"",
     "test": "vitest run",
     "test:root-attempts:model": "node --import tsx evaluation/quality/verification/check-root-attempts.ts",
     "test:perf": "vitest run --config vitest.perf.config.ts --reporter=verbose",
@@ -53,14 +60,15 @@
     "demo:check-cmu-baselines": "node scripts/sync-demo-cmu-baselines.mjs --check",
     "demo:check-worker-sync": "node scripts/check-demo-worker-sync.mjs",
     "prepublishOnly": "npm run build && npm run demo:check-worker-sync",
-    "lint": "node scripts/check-tracked-files.mjs && eslint \"src/**/*.ts\" \"evaluation/review/**/*.ts\" \"evaluation/quality/**/*.ts\" \"demo/review/**/*.ts\"",
+    "lint": "node scripts/check-tracked-files.mjs && eslint \"src/**/*.ts\" \"evaluation/review/**/*.ts\" \"evaluation/quality/**/*.ts\" \"demo/review/**/*.ts\" \"demo/browser/**/*.ts\"",
     "format": "prettier --write \"src/**/*.ts\"",
     "dev": "concurrently \"vite\" \"tsc --watch\"",
+    "postbuild": "node scripts/inject-ready-words.js",
     "prebuild": "node scripts/clean-package-output.mjs",
-    "build": "npm run review:typecheck && tsc && vite build && node scripts/inject-build-info.js && npm run copy-worker && npm run copy-demo-assets",
+    "build": "npm run review:typecheck && tsc && vite build && node scripts/inject-build-info.js && node scripts/inject-ready-cards.js && npm run copy-worker && npm run copy-demo-assets && node scripts/build-demo-stats.mjs",
     "preview": "vite preview",
     "copy-worker": "cp dist-demo/unglish-worker.js demo/",
-    "copy-demo-assets": "cp demo/commonWordsWorker.js demo/statsWorker.js demo/matchWorker.js demo/duplicateWorker.js demo/realwords.js demo/cmuBaselines.js demo/vocal-og-loop.mp4 demo/vocal-og-poster.png demo/yule-og-poster.png dist-demo/ 2>/dev/null || true",
+    "copy-demo-assets": "cp demo/commonWordsWorker.js demo/statsWorker.js demo/cmuBaselines.js demo/vocal-og-loop.mp4 demo/vocal-og-poster.png demo/yule-og-poster.png dist-demo/",
     "review:freeze": "node --env-file-if-exists=.env.local --import tsx evaluation/review/cli.ts freeze",
     "review:import": "node --env-file-if-exists=.env.local --import tsx evaluation/review/cli.ts import",
     "review:export": "node --env-file-if-exists=.env.local --import tsx evaluation/review/cli.ts export",
@@ -70,6 +78,7 @@
     "test:review:model": "node --import tsx evaluation/review/verification/check-continuation.ts",
     "test:review:db": "node --import tsx evaluation/review/run-db-tests.ts",
     "test:review:e2e": "playwright test --config playwright.review.config.ts",
+    "test:demo:e2e": "playwright test --config playwright.demo.config.ts",
     "test:review:smoke": "node --import tsx evaluation/review/smoke.ts",
     "review:wordlikeness": "node --import tsx evaluation/review/wordlikeness/cli.ts",
     "quality:capture": "node --import tsx evaluation/quality/cli.ts capture",
@@ -91,6 +100,7 @@
     "fit:writer-tables": "node --import tsx evaluation/corpus/build-fitted-writer-data.ts",
     "fit:inflections": "node --import tsx evaluation/corpus/build-fitted-inflections.ts",
     "fit:suffixes": "node --import tsx evaluation/corpus/build-fitted-suffixes.ts",
+    "fit:stacked-suffixes": "node --import tsx evaluation/corpus/build-stacked-suffixes.ts",
     "fit:stress-table": "node --import tsx evaluation/corpus/build-fitted-stress-data.ts",
     "fit:british": "node --import tsx evaluation/corpus/build-british-data.ts",
     "smoke:package-engines": "node scripts/package-engine-smoke.mjs"
@@ -121,13 +131,11 @@
     "globals": "^17.3.0",
     "prettier": "^2.0.0",
     "supabase": "^2.116.0",
+    "three": "^0.186.1",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.56.0",
     "vite": "^7.0.0",
     "vitest": "^3.2.4"
-  },
-  "dependencies": {
-    "three": "^0.186.1"
   }
 }

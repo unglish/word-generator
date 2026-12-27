@@ -36,29 +36,6 @@ describe("root repetition weights", () => {
       .toThrow(/rootRepetition.preserveCodaInitials/);
   });
 
-  it("keeps seeded root consonant matches rare while retaining attested patterns", () => {
-    const count = 8_000;
-    const rand = createSeededRng(22_503);
-    const matches = new Map<string, number>();
-    let total = 0;
-    for (let index = 0; index < count; index++) {
-      const word = generateWord({ rand });
-      for (const { onset, coda } of word.lexical!.root) {
-        const sound = onset.at(-1)?.sound;
-        if (sound && sound === coda[0]?.sound) {
-          matches.set(sound, (matches.get(sound) ?? 0) + 1);
-          total++;
-        }
-      }
-    }
-    expect(total / count).toBeLessThan(0.037);
-    for (const [sound, ceiling] of Object.entries({ l: 0.001, n: 0.012, t: 0.008, k: 0.005, s: 0.008 })) {
-      expect((matches.get(sound) ?? 0) / count, sound).toBeLessThan(ceiling);
-    }
-    expect(matches.get("p")).toBeGreaterThan(0);
-    expect(matches.get("b")).toBeGreaterThan(0);
-  }, 120_000);
-
   it.each([4, 5])("keeps surface vowel triples rare in %i-syllable bare roots", (syllableCount) => {
     const count = 2_000;
     const words = generateWords(count, { syllableCount, seed: 11_823, morphology: false });

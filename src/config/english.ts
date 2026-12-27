@@ -4,18 +4,17 @@ import pairJoins from "./data/american/fitted-pair-join-v1.json" with { type: "j
 import pairTrigrams from "./data/american/fitted-pair-trigram-v2.json" with { type: "json" };
 import stressTable from "./data/american/fitted-stress-v1.json" with { type: "json" };
 import suffixCounts from "./data/american/fitted-suffixes-v1.json" with { type: "json" };
+import stackedSuffixes from "./data/american/stacked-suffixes-v1.json" with { type: "json" };
 import { lexiconReference } from "./data/american/lexicon-reference.js";
+import { configSections } from "../core/config-sections.js";
 import type { FittedEngineTables } from "../core/engines/fitted-data.js";
 import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import type { FittedSpellings } from "../core/writers/fitted-tables.js";
 import { FULL_SHORT_NUCLEI, phonemeMaps, phonemes } from "../elements/phonemes.js";
-import { englishVariety } from "./english-variety.js";
+import { englishVariety, type EnglishVariety, type StackedSuffixes } from "./english-variety.js";
 import type { LanguageConfig } from "./language.js";
 
-/**
- * American English, the language of the package's `generateWord`. Consumed by {@link createGenerator}.
- */
-export const englishConfig: LanguageConfig = englishVariety({
+export const americanEnglish: EnglishVariety = {
   id: "en",
   name: "English",
 
@@ -72,4 +71,16 @@ export const englishConfig: LanguageConfig = englishVariety({
   fittedSpellings: { bigrams: pairBigrams, trigrams: pairTrigrams, joins: pairJoins } as FittedSpellings,
   fittedStress: stressTable as unknown as FittedStressTable,
   fittedSuffixes: suffixCounts,
-});
+  stackedSuffixes: stackedSuffixes as StackedSuffixes,
+};
+
+/**
+ * American English, the language of the package's `generateWord`. Consumed by {@link createGenerator}.
+ */
+export const englishConfig: LanguageConfig = englishVariety(americanEnglish);
+
+/**
+ * The built-in generator's own copy of these settings. It is made here because
+ * a bundled app can edit `englishConfig` before it loads that generator.
+ */
+export const builtInEnglish = configSections(englishConfig);

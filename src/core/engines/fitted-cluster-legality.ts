@@ -18,15 +18,7 @@ export function fittedClusterAccept(
     const len = phones.length;
     // Fitted multi-phone outcomes are resolved by sound. Singleton fallbacks
     // can also come directly from the inventory, including same-sound variants.
-    const cacheKey = len === 1
-      ? phones[0]
-      : len === 0
-        ? ""
-        : len === 2
-          ? `${phones[0].sound}|${phones[1].sound}`
-          : len === 3
-            ? `${phones[0].sound}|${phones[1].sound}|${phones[2].sound}`
-            : phones.map(phone => phone.sound).join("|");
+    const cacheKey = len === 1 ? phones[0] : phones.map(phone => phone.sound).join("|");
     const previous = known.get(cacheKey);
     if (previous !== undefined) return previous;
     const context: ClusterContext = {

@@ -1,11 +1,8 @@
 import { englishConfig } from "./config/english.js";
-import { createGenerator, generatorFrom } from "./core/generate.js";
-import { defaultRuntime } from "./default-runtime.js";
+import { createGenerator } from "./core/generate.js";
+import { generateWord, generateWords } from "./default-runtime.js";
 import * as phonemes from "./elements/phonemes.js";
 import * as random from "./utils/random.js";
-
-/** Words in American English. Other varieties: `createGenerator(config)`. */
-const { generateWord, generateWords } = generatorFrom(defaultRuntime);
 
 export { createGenerator, englishConfig, generateWord, generateWords };
 export type { WordGenerator } from "./core/generate.js";
@@ -17,7 +14,15 @@ export type {
   MorphologyWrittenPart,
   ResolvedAffix,
 } from "./core/morphology/realization.js";
-export type { LexicalForm, NucleusWordPositionWeights } from "./types.js";
+export type {
+  LexicalForm,
+  NucleusWordPositionWeights,
+  Phoneme,
+  Syllable,
+  Word,
+  WordGenerationOptions,
+  WrittenForm,
+} from "./types.js";
 export {
   DEFAULT_ROOT_REPAIRS,
   resolveAspirationRules,

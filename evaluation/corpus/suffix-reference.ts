@@ -23,7 +23,7 @@ const VERB_SUFFIXES = ["ed", "ing"];
 const PRIOR_PER_SUFFIX = 12;
 
 /** Too few forms to say which roots a suffix prefers, so it keeps its usual weight. */
-const MIN_SUFFIX_FORMS = 20;
+export const MIN_SUFFIX_FORMS = 20;
 
 // The reference counts -ation, -ition and -ution as -tion.
 const frequencies: Readonly<Record<string, number>> = lexiconReference.affixFrequencies;

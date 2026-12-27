@@ -1,19 +1,10 @@
 import { describe, expect, it } from "vitest";
-import {
-  assessAttempt,
-  isDecidedRejection,
-  scoreGenerationAttempt,
-} from "./length-semantics.js";
+import { isDecidedRejection, scoreGenerationAttempt } from "./length-semantics.js";
 
-describe("phoneme-only attempt scoring and acceptance", () => {
-  it("accepts only exact phoneme matches", () => {
-    const exact = scoreGenerationAttempt(4, 4);
-    expect(exact).toEqual({ phonemeDistance: 0, total: 0 });
-    expect(assessAttempt(exact)).toEqual({ acceptedBy: "exact", failed: { phonemeTarget: false } });
-
-    const miss = scoreGenerationAttempt(2, 4);
-    expect(miss).toEqual({ phonemeDistance: 2, total: 4 });
-    expect(assessAttempt(miss)).toEqual({ acceptedBy: null, failed: { phonemeTarget: true } });
+describe("phoneme-only attempt scoring", () => {
+  it("scores the distance from the phoneme target", () => {
+    expect(scoreGenerationAttempt(4, 4)).toEqual({ phonemeDistance: 0, total: 0 });
+    expect(scoreGenerationAttempt(2, 4)).toEqual({ phonemeDistance: 2, total: 4 });
   });
 
   it("decides a miss only when it cannot beat the best score", () => {

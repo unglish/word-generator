@@ -78,9 +78,16 @@
 - The structural events `finalS`, `nasalStopExtension` and `codaExtensionRejected`
   retired with the weighted engine. [Trace root codas](./docs/coda-extensions.md)
   through `engineDraws` and the subsequent boundary and repair steps.
+- `WordGenerationOptions.word` has been removed. The generator never read it.
 
 ### Changed
 
+- American English words can take a second suffix, as in *painters* and
+  *organized*. About 4% do, as in English. Words also end in `-ed`, `-ing` and
+  `-s` about as often as English words now. Root lengths are fitted again to
+  match. About a quarter of American seeds give a different word. A custom config
+  can set `morphology.secondSuffixes`, or set it to `undefined` to keep every word
+  to one suffix. See [second suffixes](./docs/second-suffixes.md).
 - English roots can start a syllable with a consonant and "y", as in *cute*,
   *few* and *music*. About 2% of English seeds give a different word.
 - English roots can end in the soft "th" of *bathe* and *smooth*. About 1% of
@@ -100,6 +107,23 @@
 - `createGenerator` copies its config. Editing a config, including
   `englishConfig`, no longer changes generators already built from it, or the
   default `generateWord`. Build a new generator to use the edited settings.
+- `createWordPool().generateWords` and `generateWordsParallel` stop the calling
+  thread far more briefly while they return full `Word` objects, and finish
+  sooner. The words are the same. Batches with `trace: true` still return more slowly.
+- Word pool workers use much less memory on large batches.
+- When several batches run on one word pool, a small one no longer waits until a
+  large one is finished. The smallest and the oldest take turns, so the large one
+  always finishes too. This includes the pool that `generateWordsParallel`,
+  `generateCompactWordsParallel` and `generateWordStringsParallel` share.
+- A word pool no longer stops the calling thread while it makes a batch of 17 to
+  499 words. Workers that already run make the batch. If none run, the calling
+  thread makes it a few milliseconds at a time. A pool with one worker makes
+  larger batches that way too. The words are the same, but such batches can now
+  finish in another order than the calls.
+- The pool that `generateWordsParallel`, `generateCompactWordsParallel` and
+  `generateWordStringsParallel` share closes after a minute without use, which
+  frees the memory of its workers. The next large batch starts them again. Pools
+  from `createWordPool` stay open until you close them.
 - Vowel reduction takes its reduced vowels from the config's own phonemes. It
   used the built-in English ones before. English output is unchanged.
 - Two root rules go by a sound's features instead of a list of English sounds.
@@ -151,6 +175,17 @@
   onsets usable, where it falls back to an onset outside the bundled list.
   Adding a sound to the English inventory gives the same words as it did
   before this change.
+- A new generator uses the tables of a generator still in use when the settings
+  behind them are equal. Making several that differ only in `morphology` takes
+  far less time and memory. At most four different sets of settings are shared
+  at a time. English output is unchanged.
+- The dictionary tables in `englishConfig` and `britishEnglishConfig` are
+  frozen, so generators no longer copy them. To change a table, spread it into
+  a new object.
+- Web bundles leave out the parts of the package that an app does not use. An
+  app that imports only a helper, such as `toNarrowIpa`, no longer carries the
+  word generator, and one that makes only British words no longer carries the
+  American tables. No seeded output changes.
 
 ### Removed
 
@@ -333,6 +368,10 @@
 - English words no longer open with /ʊ/ (*oomercited* /ˈʊ.mɚˌsɪ.tʰəd/) or put
   /ʊ/ before a coda /n/ or /m/ (*mooncets* /ˈmʊn.səts/), which English almost
   never does (#500). This changes about 0.8% of seeded words.
+- Editing a word that the generator returned no longer changes later words.
+  Returned sounds shared their `nucleusWordPosition` weights with the
+  generator, so a caller who changed those weights changed which vowels later
+  words drew. No seeded output changes.
 
 ### Breaking Changes
 
@@ -397,6 +436,9 @@
   draws do not.
 - The fitted writer uses `writtenFormConstraints.hardLetters` and
   `letterContexts` to avoid spellings that would suggest a different sound.
+- The package exports the `Word`, `Syllable`, `Phoneme`, `WrittenForm` and
+  `WordGenerationOptions` types, so a TypeScript caller can name what
+  `generateWord` takes and returns.
 
 ## 0.6.0 - 2026-03-03
 

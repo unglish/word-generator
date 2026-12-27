@@ -3,9 +3,10 @@
  * canvas kit in vector.ts. Each frame the renderer begins, adds polylines (body cm) in a colour,
  * width and alpha, and ends; the segments go into one instanced buffer per line width.
  *
- * Lines blend by maximum, not by adding: a polyline's segments overlap at every joint, and adding
- * would bead each joint. Max blending also keeps a dense wireframe from bleaching to white where
- * many lines converge (the silhouette of a shell). Scene fog dims lines with depth.
+ * Lines blend by the strongest, not by adding: a polyline's segments overlap at every joint, and
+ * adding would bead each joint. It also keeps a dense wireframe from bleaching where many lines
+ * converge (the silhouette of a shell). The strongest is the lightest line on a dark page and the
+ * darkest on a light one. Alpha fades a line into the page colour. Scene fog dims lines with depth.
  * Colours are the palette's sRGB values passed straight through (the renderer outputs them
  * untransformed), so a beam here matches the same beam on a 2D screen.
  */
@@ -13,7 +14,7 @@ import * as THREE from "three";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { core } from "../colors.ts";
+import { clearCss, core, isDarkTheme } from "../colors.ts";
 
 /** line widths (CSS px) the batches draw at; a beam takes the nearest */
 const WIDTHS = [0.6, 0.85, 1.05, 1.3, 1.6, 2.1];
@@ -116,6 +117,12 @@ function rgb(hex: string): [number, number, number] {
   return c;
 }
 
+/** A colour faded into the page: 1 is the colour itself, 0 the page. */
+function faded(color: string, alpha: number): [number, number, number] {
+  const c = rgb(color), page = rgb(clearCss);
+  return [0, 1, 2].map((i) => page[i] + (c[i] - page[i]) * alpha) as [number, number, number];
+}
+
 export interface Beam3Opts {
   alpha?: number;
   /** whitish core, for the brightest lines */
@@ -129,10 +136,8 @@ export class Beams {
 
   constructor() {
     this.batches = WIDTHS.map((w) => {
-      // Unglish light/dark grayscale: NormalBlending so dark lines read on a light clear
-      // (Chimera's MaxEquation only works against a black phosphor clear).
       const m = new LineMaterial({ linewidth: w, vertexColors: true, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
-      m.blending = THREE.NormalBlending;
+      m.blending = THREE.CustomBlending;
       m.fog = true;
       const b = new Batch(m);
       this.group.add(b.mesh);
@@ -146,7 +151,12 @@ export class Beams {
   }
 
   begin(): void {
-    for (const b of this.batches) b.n = 0;
+    // The page can switch between light and dark at any frame.
+    const strongest = isDarkTheme ? THREE.MaxEquation : THREE.MinEquation;
+    for (const b of this.batches) {
+      b.n = 0;
+      b.material.blendEquation = strongest;
+    }
   }
 
   end(): void {
@@ -163,8 +173,8 @@ export class Beams {
   line(a: ArrayLike<number>, n: number, color: string, width: number, o: Beam3Opts = {}): void {
     if (n < 2) return;
     const al = o.alpha ?? 1;
-    this.strokes(a, n, rgb(color), al, this.batch(width), o.close ?? false);
-    if (o.hot) this.strokes(a, n, rgb(core(color)), al, this.batch(width * 0.42), o.close ?? false);
+    this.strokes(a, n, faded(color, al), this.batch(width), o.close ?? false);
+    if (o.hot) this.strokes(a, n, faded(core(color), al), this.batch(width * 0.42), o.close ?? false);
   }
 
   poly(p: Poly, color: string, width: number, o: Beam3Opts = {}): void {
@@ -173,14 +183,11 @@ export class Beams {
 
   /** one segment */
   seg(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, color: string, width: number, alpha = 1): void {
-    const [r, g, b] = rgb(color);
-    this.batch(width).seg(x0, y0, z0, x1, y1, z1, r * alpha, g * alpha, b * alpha);
+    const [r, g, b] = faded(color, alpha);
+    this.batch(width).seg(x0, y0, z0, x1, y1, z1, r, g, b);
   }
 
-  private strokes(a: ArrayLike<number>, n: number, [r, g, b]: [number, number, number], al: number, bt: Batch, close: boolean): void {
-    r *= al;
-    g *= al;
-    b *= al;
+  private strokes(a: ArrayLike<number>, n: number, [r, g, b]: [number, number, number], bt: Batch, close: boolean): void {
     for (let i = 0; i < n - 1; i++) {
       const j = 3 * i;
       bt.seg(a[j], a[j + 1], a[j + 2], a[j + 3], a[j + 4], a[j + 5], r, g, b);

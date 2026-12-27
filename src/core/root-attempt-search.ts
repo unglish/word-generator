@@ -1,6 +1,6 @@
-import { assessAttempt, isDecidedRejection } from "./length-semantics.js";
-import type { AttemptAssessment, AttemptScore } from "./length-semantics.js";
-import type { AttemptLengths, PrunedAttemptLengths } from "./trace.js";
+import { isDecidedRejection } from "./length-semantics.js";
+import type { AttemptScore } from "./length-semantics.js";
+import type { AttemptLengths, PrunedAttemptLengths, SelectionTrace } from "./trace.js";
 
 export interface AttemptCriteria {
   maxAttempts: number;
@@ -16,14 +16,14 @@ interface ScoredAttempt<T> {
   value: T;
 }
 
-export interface RootSelection<T> extends Pick<AttemptAssessment, "acceptedBy"> {
+export interface RootSelection<T> extends Pick<SelectionTrace, "acceptedBy"> {
   selected: ScoredAttempt<T>;
   selectedAttempt: number;
   attemptsExecuted: number;
 }
 
 interface AttemptObserver {
-  record(lengths: AttemptLengths, assessment: AttemptAssessment): void;
+  recordRejected(lengths: AttemptLengths): void;
   recordPruned(lengths: PrunedAttemptLengths): void;
 }
 
@@ -43,16 +43,15 @@ export function chooseRootAttempt<P extends RootProposal, T>(
       continue;
     }
     const candidate = score(proposal, attempt);
-    const assessment = assessAttempt(candidate.score);
-    observer?.record(candidate.lengths, assessment);
-    if (assessment.acceptedBy) {
+    if (candidate.score.phonemeDistance === 0) {
       return {
         selected: candidate,
         selectedAttempt: attempt,
         attemptsExecuted: attempt + 1,
-        acceptedBy: assessment.acceptedBy,
+        acceptedBy: "exact",
       };
     }
+    observer?.recordRejected(candidate.lengths);
     if (candidate.score.total < bestScore) {
       best = { selected: candidate, selectedAttempt: attempt };
     }
