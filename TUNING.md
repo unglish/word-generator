@@ -26,7 +26,7 @@ Baseline → Analyze (phonemes first) → Diagnose → Fix → Verify → Guardr
 - Primary optimization target: **phoneme distribution alignment**
 - Primary merge gates: **phoneme guardrails** (`src/config/phoneme-thresholds.json`)
 - Trigram analysis remains important, but is **observational/non-blocking** during this phase unless catastrophic regressions appear.
-- `src/core/ngram-quality.test.ts` follows `STRICT_NGRAM_QUALITY` by default (strict unless explicitly set to `0`). `NGRAM_GATES_BLOCKING` can still override for backwards compatibility. The trigram under-representation gate is the exception: it logs its worst trigram but blocks only with `NGRAM_TRIGRAM_UNDERREP_BLOCKING=1`, because the rarest common trigram (e.g. `ugh`, ~6 per 200k words) varies across seeds by more than the ratchet margin.
+- The n-gram gates in `src/core/phoneme-quality.test.ts` follow `STRICT_NGRAM_QUALITY` by default (strict unless explicitly set to `0`). `NGRAM_GATES_BLOCKING` can still override for backwards compatibility. The trigram under-representation gate is the exception: it runs only with `NGRAM_TRIGRAM_UNDERREP_BLOCKING=1`, because the rarest common trigram (e.g. `ugh`, ~6 per 200k words) varies across seeds by more than the ratchet margin.
 - Allowed levers for this cycle:
   - phoneme inventory weights (`src/elements/phonemes.ts` for vowels, `src/elements/english-inventory.ts` for consonants)
   - generation probabilities (`src/config/weights.ts`, `src/config/english.ts`)
@@ -329,6 +329,7 @@ Gates cover both representation shape and coverage:
 - over-/under-representation ratio bounds for common phonemes
 - absolute-gap ceiling for common phonemes
 - root-final coda length total variation against the fitted root mix
+- root phone and syllable count total variation against the fitted root lengths
 - finished syllable-count total variation and absolute mean error
 
 Thresholds are in `src/config/phoneme-thresholds.json` and follow a **ratchet** pattern.

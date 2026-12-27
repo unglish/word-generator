@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { englishConfig, generateWord } from "../index.js";
+import { englishConfig, generateWords } from "../index.js";
 import { ipaToArpabet } from "../phonotactic/ipa-to-arpabet.js";
-import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
 import {
   LEGACY_ENGLISH_IDENTITIES, observeCmuToken, observeWordIdentity,
   projectIdentityStress, projectLegacyArpabet,
@@ -89,10 +88,8 @@ describe("phoneme identity contract", () => {
     expect(projectIdentityStress(observeWordIdentity(word(["p"]), options)).structureSupported).toBe(false);
   });
 
-  it("preserves source objects and stage draws over 2,000 public API draws", () => {
-    for (let seed = 161616; seed < 161616 + 2000; seed++) {
-      const [observedWord] = expectSameWordsAndDraws(
-        () => generateWord({ seed, trace: true, morphology: true }), () => generateWord({ seed, morphology: true }), `seed ${seed}`);
+  it("gives the same observation twice and leaves the word alone", () => {
+    for (const observedWord of generateWords(100, { seed: 161616 })) {
       const before = JSON.stringify(observedWord);
       const observation = observeWordIdentity(observedWord, options);
       expect(observeWordIdentity(observedWord, options)).toEqual(observation);

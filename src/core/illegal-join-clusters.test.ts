@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { createSeededRng, englishConfig, generateWord } from "../index.js";
 import { expandClusterConstraintBans } from "../config/language.js";
 import type { Syllable } from "../types.js";
@@ -62,64 +62,6 @@ const rootSibilantJunctionRates = [
   { S: 6 / 1802, Z: 1 / 1802 },
 ] as const;
 
-describe("root boundary voicing restrictions (#485, #496)", () => {
-  const licensedJunctions = new Set(["n|z", "l|v", "g|z", "s|t", "s|k"]);
-  const banned = new Set([
-    "p|z", "t|z", "k|v", "t|v", "p|dʒ", "θ|d", "m|dʒ",
-    "z|p", "z|t", "z|k",
-    ...expandClusterConstraintBans(englishConfig).map(([coda, onset]) => `${coda}|${onset}`),
-  ]);
-
-  it("clears banned root junctions and retains English exceptions", () => {
-    const count = 20_000;
-    const rand = createSeededRng(20261121);
-    const reached = new Set<string>();
-    let medialSp = false;
-    const sibilants = ["S", "Z"] as const;
-    const actual = { S: 0, Z: 0 };
-    const expected = { S: 0, Z: 0 };
-    let attempts = 0;
-
-    for (let i = 0; i < count; i++) {
-      const word = generateWord({ rand, trace: true });
-      const root = word.lexical!.root;
-      expect(matchingJoins(root, banned), word.written.clean).toEqual([]);
-      for (const { coda } of root) {
-        for (let j = 1; j < coda.length; j++) {
-          expect(coda[j].sound, word.written.clean).not.toBe(coda[j - 1].sound);
-        }
-      }
-      for (const pair of matchingJoins(root, licensedJunctions)) reached.add(pair);
-      // The reference parses medial /sp/ as a single onset.
-      if (!medialSp) {
-        const first = word.lexical!.rootSyllableStart;
-        const surfaceRoot = word.syllables.slice(first, first + root.length);
-        medialSp = surfaceRoot.some((syllable, i) => i > 0 && (
-          (syllable.onset[0]?.sound === "s" && syllable.onset[1]?.sound === "p") ||
-          (surfaceRoot[i - 1].coda.at(-1)?.sound === "s" && syllable.onset[0]?.sound === "p")
-        ));
-      }
-      const parsed = parseReferenceSyllables(root);
-      const rates = rootSibilantJunctionRates[Math.min(parsed.length, rootSibilantJunctionRates.length) - 1];
-      for (const sound of sibilants) {
-        actual[sound] += Number(hasCodaBeforeOnset(parsed, sound));
-        expected[sound] += rates[sound];
-      }
-      attempts += word.trace!.selection!.attemptsExecuted;
-    }
-
-    expect(banned.has("s|p")).toBe(false);
-    expect(medialSp).toBe(true);
-    expect(reached).toEqual(licensedJunctions);
-    expect(attempts / count).toBeLessThan(3);
-    for (const sound of sibilants) {
-      const ratio = actual[sound] / expected[sound];
-      expect(ratio, `/${sound.toLowerCase()}/ to root reference ratio`).toBeGreaterThanOrEqual(0.5);
-      expect(ratio, `/${sound.toLowerCase()}/ to root reference ratio`).toBeLessThanOrEqual(2);
-    }
-  });
-});
-
 // Audited CMU root ledger, counting one hit per entry for each single-phone
 // coda → single-phone onset join. Root lengths of five and up are pooled.
 const rootStopJunctionReference: readonly {
@@ -148,38 +90,78 @@ function englishRateCountRange(expected: number): { min: number; max: number } {
   return { min: low - 3 * Math.sqrt(low), max: high + 3 * Math.sqrt(high) };
 }
 
-it("samples root stop junctions near the audited English rates (#499, #540)", () => {
-  const pairs = new Set(Object.keys(rootStopJunctionReference[1].hits));
-  const observed = new Map<string, number>();
-  const lengths = rootStopJunctionReference.map(() => 0);
-  const rand = createSeededRng(20261123);
-
-  for (let i = 0; i < 40_000; i++) {
-    const { lexical } = generateWord({ rand, trace: true });
-    const parsed = parseReferenceSyllables(lexical!.root);
-    lengths[Math.min(parsed.length, lengths.length) - 1]++;
-
-    const joins = new Set<string>();
-    for (let j = 1; j < parsed.length; j++) {
-      const { coda } = parsed[j - 1];
-      const { onset } = parsed[j];
-      if (coda.length === 1 && onset.length === 1) joins.add(`${coda[0]}|${onset[0]}`);
+describe("consonants that meet between a root's syllables", () => {
+  const roots: { written: string; root: readonly Syllable[]; parsed: SoundSyllable[] }[] = [];
+  beforeAll(() => {
+    const rand = createSeededRng(20261123);
+    for (let i = 0; i < 40_000; i++) {
+      const { lexical, written } = generateWord({ rand });
+      roots.push({ written: written.clean, root: lexical!.root, parsed: parseReferenceSyllables(lexical!.root) });
     }
-    for (const pair of joins) {
-      if (pairs.has(pair)) observed.set(pair, (observed.get(pair) ?? 0) + 1);
-    }
-  }
+  }, 60_000);
 
-  for (const pair of pairs) {
-    const expected = rootStopJunctionReference.reduce((sum, { words, hits }, index) =>
-      sum + lengths[index] * (hits[pair] ?? 0) / words, 0);
-    // N|K runs at about 67% of the reference and N|G at about 53% (#670). Most
-    // reference hits are prefixed words (encamp, engulf), and a generated
-    // prefix is not part of the root this counts.
-    const count = observed.get(pair) ?? 0;
-    const { min, max } = englishRateCountRange(expected);
-    const label = `${pair}, expected about ${expected.toFixed(1)}`;
-    expect.soft(count, label).toBeGreaterThanOrEqual(min);
-    expect.soft(count, label).toBeLessThanOrEqual(max);
-  }
+  it("follow the voicing rules, with the exceptions English has (#485, #496)", () => {
+    const licensed = new Set(["n|z", "l|v", "g|z", "s|t", "s|k"]);
+    const banned = new Set([
+      "p|z", "t|z", "k|v", "t|v", "p|dʒ", "θ|d", "m|dʒ",
+      "z|p", "z|t", "z|k",
+      ...expandClusterConstraintBans(englishConfig).map(([coda, onset]) => `${coda}|${onset}`),
+    ]);
+    const reached = new Set<string>();
+    let medialSp = false;
+    for (const { written, root } of roots) {
+      expect(matchingJoins(root, banned), written).toEqual([]);
+      for (const { coda } of root) {
+        for (let j = 1; j < coda.length; j++) expect(coda[j].sound, written).not.toBe(coda[j - 1].sound);
+      }
+      for (const pair of matchingJoins(root, licensed)) reached.add(pair);
+      medialSp ||= root.some(({ onset }, i) => i > 0 && (onset[0]?.sound === "s" && onset[1]?.sound === "p"
+        || root[i - 1].coda.at(-1)?.sound === "s" && onset[0]?.sound === "p"));
+    }
+    expect(banned.has("s|p")).toBe(false);
+    expect(medialSp).toBe(true);
+    expect(reached).toEqual(licensed);
+  });
+
+  it.each(["S", "Z"] as const)("put %s before another consonant about as often as English roots", (sound) => {
+    let actual = 0;
+    let expected = 0;
+    for (const { parsed } of roots) {
+      actual += Number(hasCodaBeforeOnset(parsed, sound));
+      expected += rootSibilantJunctionRates[Math.min(parsed.length, rootSibilantJunctionRates.length) - 1][sound];
+    }
+    expect(actual / expected).toBeGreaterThanOrEqual(0.5);
+    expect(actual / expected).toBeLessThanOrEqual(2);
+  });
+
+  it("join stops near the audited English rates (#499, #540)", () => {
+    const pairs = new Set(Object.keys(rootStopJunctionReference[1].hits));
+    const observed = new Map<string, number>();
+    const lengths = rootStopJunctionReference.map(() => 0);
+    for (const { parsed } of roots) {
+      lengths[Math.min(parsed.length, lengths.length) - 1]++;
+      const joins = new Set<string>();
+      for (let j = 1; j < parsed.length; j++) {
+        const { coda } = parsed[j - 1];
+        const { onset } = parsed[j];
+        if (coda.length === 1 && onset.length === 1) joins.add(`${coda[0]}|${onset[0]}`);
+      }
+      for (const pair of joins) {
+        if (pairs.has(pair)) observed.set(pair, (observed.get(pair) ?? 0) + 1);
+      }
+    }
+
+    for (const pair of pairs) {
+      const expected = rootStopJunctionReference.reduce((sum, { words, hits }, index) =>
+        sum + lengths[index] * (hits[pair] ?? 0) / words, 0);
+      // N|K runs at about 67% of the reference and N|G at about 53% (#670). Most
+      // reference hits are prefixed words (encamp, engulf), and a generated
+      // prefix is not part of the root this counts.
+      const count = observed.get(pair) ?? 0;
+      const { min, max } = englishRateCountRange(expected);
+      const label = `${pair}, expected about ${expected.toFixed(1)}`;
+      expect.soft(count, label).toBeGreaterThanOrEqual(min);
+      expect.soft(count, label).toBeLessThanOrEqual(max);
+    }
+  });
 });

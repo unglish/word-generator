@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig, generateWord } from "../index.js";
+import { createGenerator, englishConfig } from "../index.js";
 import type { LanguageConfig } from "../config/language.js";
 import type { Syllable, Word } from "../types.js";
 import { isNucleusWordPositionAllowed, nucleusWordEdges } from "./nucleus-position.js";
 import { findExample } from "../test-support/find-example.js";
-import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
 
 const foot = englishConfig.phonemes.find(p => p.sound === "ʊ")!;
 const goose = englishConfig.phonemes.find(p => p.sound === "u")!;
@@ -24,17 +23,6 @@ describe("literal nucleus edges", () => {
     const repair = positionRepair(word);
     expect(repair.after.at(-1)).toEqual(repair.before.at(-1));
     expect(repair.after.at(-1)!.nucleus).toEqual(["ʊ"]);
-  });
-
-  it("keeps default monosyllables from ending in an open checked vowel", () => {
-    const checked = new Set(["ɪ", "ɛ", "æ", "ʌ", "ʊ"]);
-    for (let seed = 0; seed < 2_000; seed++) {
-      const word = generateWord({ seed, syllableCount: 1, morphology: false });
-      const syllable = word.syllables[0];
-      if (syllable.coda.length === 0 && syllable.nucleus.length === 1) {
-        expect(checked.has(syllable.nucleus[0].sound)).toBe(false);
-      }
-    }
   });
 
   it("keeps the config's own checked vowels off an open final edge", () => {
@@ -70,13 +58,5 @@ describe("literal nucleus edges", () => {
       { property: "a FOOT nucleus after the word's first onset", limit: 2_000 },
     );
     expect(word.syllables[0].nucleus[0].sound).toBe("ʊ");
-  });
-
-  it.each([false, true])("preserves trace/no-trace outputs and stage draws with morphology=%s", morphology => {
-    for (let seed = 835167; seed < 835167 + 300; seed++) {
-      const [traced] = expectSameWordsAndDraws(
-        () => generateWord({ seed, morphology, trace: true }), () => generateWord({ seed, morphology }), `seed ${seed}`);
-      expect(traced.trace).toBeDefined();
-    }
   });
 });

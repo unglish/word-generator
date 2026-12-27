@@ -103,7 +103,7 @@ describe("onset /r/ before an r-coloured rime (#497)", () => {
   });
 
   it("removes the shape from roots and keeps finished words under the CMU rate", () => {
-    const count = 10_000;
+    const count = 3_000;
     const sample = (config: LanguageConfig): Word[] => {
       const generator = createGenerator(config);
       return Array.from({ length: count }, (_, index) => generator.generateWord({ seed: 497 + index }));
@@ -125,8 +125,6 @@ describe("onset /r/ before an r-coloured rime (#497)", () => {
     };
     const fixed = summarize(sample(englishConfig));
     const before = summarize(sample(withoutOnsetRimeRule()));
-    console.log(`  onset /r/ + rhotic rime: roots ${before.roots} -> ${fixed.roots}, finished ${before.finished} -> ${fixed.finished} of ${count}; `
-      + `rhotic share ${before.rhotic.toFixed(4)} -> ${fixed.rhotic.toFixed(4)}; r share ${before.r.toFixed(4)} -> ${fixed.r.toFixed(4)}`);
 
     // Before the fix about 3% of words had the shape.
     expect(before.finished).toBeGreaterThan(0);

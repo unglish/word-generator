@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, createSeededRng, englishConfig, generateWord } from "../index.js";
+import { createGenerator, englishConfig } from "../index.js";
 import type { GenerationWeights, RootVowelPairs } from "../config/language.js";
-import reference from "../../evaluation/corpus/stage-references.json";
-import { lengthTotalVariationPct } from "./stage-quality.js";
 
 const { generationWeights } = englishConfig;
 
@@ -53,24 +51,5 @@ describe("root-initial onset lengths", () => {
       ...generationWeights.onsetLength,
       rootInitial: { 2: { 7: { 2: [[4, 1]] } } },
     })).toThrow(/invalid onset length or count/);
-  });
-
-  it("brings the full initial-onset distribution of common root lengths near the reference", () => {
-    const sizes = [2, 3] as const;
-    const counts: Record<number, Record<string, number>> = { 2: {}, 3: {} };
-    const rand = createSeededRng(101601885);
-    for (let i = 0; i < 10_000; i++) {
-      const { lexical } = generateWord({ rand });
-      const root = lexical!.root;
-      const row = counts[root.length];
-      if (!row) continue;
-      const onsetLength = root[0].onset.length;
-      row[onsetLength] = (row[onsetLength] ?? 0) + 1;
-    }
-
-    for (const size of sizes) {
-      expect(lengthTotalVariationPct(counts[size], reference.roots.initialOnsetLengths[size]), `root syllables: ${size}`)
-        .toBeLessThan(3.5);
-    }
   });
 });

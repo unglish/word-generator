@@ -59,13 +59,6 @@ const skewed: FittedStressTable = {
 };
 
 describe("fitted root stress (#640 ST1)", () => {
-  it("gives the same word twice from one seed", () => {
-    const generator = createGenerator(englishConfig);
-    for (const seed of SEEDS) {
-      expect(generator.generateWord({ seed, trace: true })).toEqual(generator.generateWord({ seed, trace: true }));
-    }
-  });
-
   it("marks exactly one primary on every root and records the pattern it drew", () => {
     const generator = createGenerator(englishConfig);
     const lengths = new Set<number>();

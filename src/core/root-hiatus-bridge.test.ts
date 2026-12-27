@@ -33,6 +33,7 @@ describe("root hiatus bridge", () => {
       const word = generator.generateWord({ ...options, seed, trace: true });
       for (const event of structural(word, "vowelHiatusFallback")) {
         bridges++;
+        expect(event.leftSyllableIndex).toBe(event.rightSyllableIndex - 1);
         if (isOpenBoundary(word, event.rightSyllableIndex)) lost.push(`${seed} /${word.pronunciation}/`);
       }
     }

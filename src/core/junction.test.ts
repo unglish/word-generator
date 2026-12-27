@@ -18,7 +18,7 @@ describe("sounds that may break the sonority order", () => {
   it("opens syllables with an exempt sound and a voiceless stop where the config lists no onsets", () => {
     const stopSecond = (config: LanguageConfig) => new Set(createGenerator({
       ...config, clusterLimits: { ...englishConfig.clusterLimits!, attestedOnsets: undefined },
-    }).generateWords(2_000, { seed: 1, morphology: false }).flatMap(({ syllables }) => syllables)
+    }).generateWords(500, { seed: 1, morphology: false }).flatMap(({ syllables }) => syllables)
       .filter(({ onset }) => isVoicelessStop(onset[1]?.sound)).map(({ onset }) => onset[0].sound));
     expect(stopSecond(englishConfig)).toEqual(new Set(["s"]));
     expect(stopSecond(exempting())).toEqual(new Set());

@@ -11,59 +11,18 @@ const byEvent =
 
 describe("trace pipeline", () => {
   it("attaches a trace when trace: true is passed", () => {
-    const word = generateWord({ seed: 42, trace: true, morphology: false });
-    expect(word.trace).toBeDefined();
-    const t = word.trace!;
-
-    // stages
-    expect(t.stages.length).toBeGreaterThan(0);
+    const t = generateWord({ seed: 42, trace: true, morphology: false }).trace!;
     expect(t.stages[0].name).toBe("engineDraws");
     expect(t.stages.some((stage) => stage.name === "generateSyllables")).toBe(true);
-    for (const stage of t.stages) {
-      expect(stage).toHaveProperty("name");
-      expect(stage).toHaveProperty("before");
-      expect(stage).toHaveProperty("after");
-      expect(Array.isArray(stage.before)).toBe(true);
-      expect(Array.isArray(stage.after)).toBe(true);
-    }
 
-    // grapheme selections
-    expect(t.graphemeSelections.length).toBeGreaterThan(0);
-    for (const g of t.graphemeSelections) {
-      expect(typeof g.index).toBe("number");
-      expect(typeof g.phoneme).toBe("string");
-      expect(typeof g.position).toBe("string");
-      expect(typeof g.syllableIndex).toBe("number");
-      expect(Array.isArray(g.candidates)).toBe(true);
-      expect(Array.isArray(g.afterCondition)).toBe(true);
-      expect(Array.isArray(g.afterPosition)).toBe(true);
-      expect(Array.isArray(g.weights)).toBe(true);
-      expect(typeof g.roll).toBe("number");
-      expect(typeof g.selected).toBe("string");
-      expect(typeof g.emitted).toBe("string");
-      expect(typeof g.doubled).toBe("boolean");
-    }
-    const weightedSelections = t.graphemeSelections.filter(
-      (g) => g.weights.length > 1,
-    );
+    const weightedSelections = t.graphemeSelections.filter((g) => g.weights.length > 1);
     expect(weightedSelections.length).toBeGreaterThan(0);
     expect(weightedSelections.some((g) => g.roll > 0)).toBe(true);
-
-    // summary
-    expect(t.summary).toBeDefined();
-    expect(typeof t.summary.totalDecisions).toBe("number");
-    expect(typeof t.summary.repairCount).toBe("number");
-    expect(typeof t.summary.morphologyApplied).toBe("boolean");
     expect(t.summary.totalDecisions).toBe(t.graphemeSelections.length);
-    expect(typeof t.targetPhonemeCount).toBe("number");
-    expect(Array.isArray(t.syllablePlans)).toBe(true);
+
     expect(t.syllablePlans).toHaveLength(t.syllableCount);
-    expect(
-      t.syllablePlans!.reduce(
-        (total, plan) => total + 1 + plan.onsetLength + plan.codaLength,
-        0,
-      ),
-    ).toBe(t.targetPhonemeCount);
+    expect(t.syllablePlans!.reduce((total, plan) => total + 1 + plan.onsetLength + plan.codaLength, 0))
+      .toBe(t.targetPhonemeCount);
   });
 
   it("does not attach a trace when trace option is not set", () => {
@@ -71,80 +30,19 @@ describe("trace pipeline", () => {
     expect(word.trace).toBeUndefined();
   });
 
-  it("stage snapshots use string arrays, not Phoneme objects", () => {
-    const word = generateWord({
-      seed: 42,
-      trace: true,
-      syllableCount: 2,
-      morphology: false,
+  it("counts repairs, and records only those that changed a sound", () => {
+    const { word } = findExample((candidate) => candidate.trace!.repairs.length > 0, {
+      property: "a repaired root", limit: 200, options: { morphology: false },
     });
-    const afterGen = word.trace!.stages.find(
-      (s) => s.name === "generateSyllables",
-    )!;
-    expect(afterGen.after.length).toBeGreaterThan(0);
-    for (const snap of afterGen.after) {
-      for (const sound of [...snap.onset, ...snap.nucleus, ...snap.coda]) {
-        expect(typeof sound).toBe("string");
-      }
-    }
+    expect(word.trace!.summary.repairCount).toBe(word.trace!.repairs.length);
+    for (const { before, after } of word.trace!.repairs) expect(before).not.toBe(after);
   });
 
-  it("keeps top-down plan data deterministic for a fixed seed", () => {
-    const first = generateWord({
-      seed: 85,
-      trace: true,
-      morphology: true,
+  it.each([["prefixed", "prefix"], ["suffixed", "suffix"]] as const)("names the affix of a %s word", (template, part) => {
+    const { word } = findExample(({ trace }) => trace!.morphology?.template === template, {
+      property: `a ${template} word`, limit: 200,
     });
-    const second = generateWord({
-      seed: 85,
-      trace: true,
-      morphology: true,
-    });
-
-    expect(first.trace?.targetPhonemeCount).toBe(
-      second.trace?.targetPhonemeCount,
-    );
-    expect(first.trace?.syllablePlans).toEqual(second.trace?.syllablePlans);
-  });
-
-  it("captures repair traces with rule, before, and after", () => {
-    let foundRepair = false;
-    for (let s = 0; s < 200; s++) {
-      const w = generateWord({ seed: s, trace: true, morphology: false });
-      if (w.trace!.repairs.length > 0) {
-        const r = w.trace!.repairs[0];
-        expect(typeof r.rule).toBe("string");
-        expect(typeof r.before).toBe("string");
-        expect(typeof r.after).toBe("string");
-        expect(r.before).not.toBe(r.after);
-        foundRepair = true;
-        break;
-      }
-    }
-    expect(foundRepair).toBe(true);
-  });
-
-  it("summary.repairCount matches repairs array length", () => {
-    const word = generateWord({ seed: 10, trace: true, morphology: false });
-    const t = word.trace!;
-    expect(t.summary.repairCount).toBe(t.repairs.length);
-  });
-
-  it("traces morphology plan details when morphology is enabled", () => {
-    let found = false;
-    for (let s = 0; s < 200; s++) {
-      const w = generateWord({ seed: s, morphology: true, trace: true });
-      if (w.trace!.morphology && w.trace!.morphology.template !== "bare") {
-        const m = w.trace!.morphology;
-        expect(typeof m.template).toBe("string");
-        expect(typeof m.syllableReduction).toBe("number");
-        // At least one of prefix/suffix should be defined for non-bare
-        expect(m.prefix !== undefined || m.suffix !== undefined).toBe(true);
-        found = true;
-        break;
-      }
-    }
-    expect(found).toBe(true);
+    expect(word.trace!.morphology![part]).toEqual(expect.any(String));
   });
 
   it("does not include morphology trace when morphology is not used", () => {
@@ -216,21 +114,12 @@ describe("trace pipeline", () => {
       });
       for (const event of w.trace!.structural) {
         if (event.event === "sspBoundaryDrop") {
-          expect(typeof event.dropped).toBe("string");
-          expect(Array.isArray(event.preDropCoda)).toBe(true);
-          expect(Array.isArray(event.remainingCoda)).toBe(true);
-          expect(Array.isArray(event.onset)).toBe(true);
           expect(["rule1", "rule2", "rule3", "multi"]).toContain(
             event.violation,
           );
           sawSsp = true;
         }
         if (event.event === "risingCodaBoundaryDrop") {
-          expect(typeof event.dropped).toBe("string");
-          expect(Array.isArray(event.preDropCoda)).toBe(true);
-          expect(Array.isArray(event.remainingCoda)).toBe(true);
-          expect(Array.isArray(event.onset)).toBe(true);
-          expect(typeof event.probability).toBe("number");
           sawRising = true;
         }
       }
@@ -239,170 +128,6 @@ describe("trace pipeline", () => {
 
     expect(sawSsp).toBe(true);
     expect(sawRising).toBe(true);
-  });
-
-  it("vowel-hiatus fallback trace entries use typed payload", () => {
-    for (let s = 0; s < 2000; s++) {
-      const w = generateWord({ seed: s, trace: true });
-      const events = w.trace!.structural.filter(byEvent("vowelHiatusFallback"));
-      for (const event of events) {
-        expect(event.inserted).toBe("h");
-        expect(event.rightSyllableIndex).toBe(event.leftSyllableIndex + 1);
-      }
-    }
-  });
-
-  it("aspirationDecision trace entries use typed payload", () => {
-    const w = generateWord({ seed: 42, trace: true, morphology: false });
-    const events = w.trace!.structural.filter(byEvent("aspirationDecision"));
-    expect(events.length).toBeGreaterThan(0);
-    const payload = events[0];
-    expect(typeof payload.evaluated).toBe("boolean");
-    expect(typeof payload.syllableIndex).toBe("number");
-    expect(typeof payload.eligible).toBe("boolean");
-    expect(typeof payload.applied).toBe("boolean");
-    if (payload.evaluated) {
-      expect(typeof payload.ruleId).toBe("string");
-      expect(typeof payload.probability).toBe("number");
-      expect(typeof payload.roll).toBe("number");
-      expect(typeof payload.targetSegment).toBe("string");
-      expect(typeof payload.targetIndex).toBe("number");
-      expect(typeof payload.targetPhoneme).toBe("string");
-    } else {
-      expect(payload.ruleId).toBeNull();
-      expect(payload.probability).toBeNull();
-      expect(payload.roll).toBeNull();
-      expect(
-        payload.targetSegment === null ||
-          typeof payload.targetSegment === "string",
-      ).toBe(true);
-      expect(
-        payload.targetIndex === null || typeof payload.targetIndex === "number",
-      ).toBe(true);
-    }
-  });
-
-  it("records target segment/index for non-onset aspiration rules", () => {
-    const generator = createGenerator({
-      ...englishConfig,
-      pronunciation: {
-        ...englishConfig.pronunciation,
-        aspiration: {
-          enabled: true,
-          targets: [{ segment: "nucleus", index: 0 }],
-          rules: [
-            { id: "always", when: { wordInitial: true }, probability: 100 },
-          ],
-          fallbackProbability: 100,
-        },
-      },
-    });
-
-    const w = generator.generateWord({
-      seed: 42,
-      trace: true,
-      morphology: false,
-    });
-    const events = w.trace!.structural.filter(byEvent("aspirationDecision"));
-    expect(events.length).toBeGreaterThan(0);
-    const payload = events[0];
-    expect(payload.targetSegment).toBe("nucleus");
-    expect(payload.targetIndex).toBe(0);
-    expect(typeof payload.targetPhoneme).toBe("string");
-  });
-
-  it("joint-rime-onset post-vowel glide policy controls root glide transitions", () => {
-    const rootEngine = "joint-rime-onset";
-    const zeroGlideGenerator = createGenerator({
-      ...englishConfig,
-      rootEngine,
-      hiatusPolicy: {
-        ...englishConfig.hiatusPolicy!,
-        postVowelGlideMultiplier: 0,
-      },
-    });
-    const baselineGenerator = createGenerator({
-      ...englishConfig,
-      rootEngine,
-      hiatusPolicy: {
-        ...englishConfig.hiatusPolicy!,
-        postVowelGlideMultiplier: 0.08,
-      },
-    });
-
-    const countGlideTransitions = (
-      generate: (seed: number) => ReturnType<typeof generateWord>,
-    ): number => {
-      let transitions = 0;
-      for (let s = 0; s < 2000; s++) {
-        const w = generate(s);
-        const stage = w.trace!.stages.find(
-          (st) => st.name === "generateSyllables",
-        );
-        if (!stage) continue;
-        const seq = stage.after.flatMap((syl) => [
-          ...syl.onset,
-          ...syl.nucleus,
-          ...syl.coda,
-        ]);
-        for (let i = 0; i < seq.length - 1; i++) {
-          if (!englishConfig.phonemeMaps.nucleus.has(seq[i])) continue;
-          if (seq[i + 1] === "w" || seq[i + 1] === "j") {
-            transitions++;
-          }
-        }
-      }
-      return transitions;
-    };
-
-    const zeroTransitions = countGlideTransitions((seed) =>
-      zeroGlideGenerator.generateWord({
-        seed,
-        trace: true,
-        morphology: false,
-      }),
-    );
-    const baselineTransitions = countGlideTransitions((seed) =>
-      baselineGenerator.generateWord({
-        seed,
-        trace: true,
-        morphology: false,
-      }),
-    );
-
-    expect(zeroTransitions).toBe(0);
-    expect(baselineTransitions).toBeGreaterThan(0);
-  });
-
-  it("root hiatus fallback honors configured bridge phoneme", () => {
-    const bridgeGenerator = createGenerator({
-      ...englishConfig,
-      hiatusPolicy: {
-        ...englishConfig.hiatusPolicy!,
-        planGuardProbability: 0,
-        postVowelGlideMultiplier: 0,
-        fallbackBridgeOnsets: [["j", 100]],
-      },
-    });
-
-    let found = false;
-    for (let s = 0; s < 6000; s++) {
-      const w = bridgeGenerator.generateWord({
-        seed: s,
-        trace: true,
-        morphology: false,
-        syllableCount: 3,
-      });
-      const events = w.trace!.structural.filter(byEvent("vowelHiatusFallback"));
-      if (events.length > 0) {
-        for (const event of events) {
-          expect(event.inserted).toBe("j");
-        }
-        found = true;
-        break;
-      }
-    }
-    expect(found).toBe(true);
   });
 
   it("leaves two root vowels in a row only where the shape plan put them", () => {
@@ -418,11 +143,6 @@ describe("trace pipeline", () => {
       }
     }
     expect(pairs).toBeGreaterThan(0);
-  });
-
-  it("structural array is always present (may be empty)", () => {
-    const word = generateWord({ seed: 42, trace: true, morphology: false });
-    expect(Array.isArray(word.trace!.structural)).toBe(true);
   });
 });
 

@@ -53,7 +53,7 @@ const REAL_WORDS: Record<string, Row[]> = {
   "sounds that start only a later syllable": [["father", "ˈfɑ.ðɚ"], ["vision", "ˈvɪ.ʒən"]],
   "consonants that meet between syllables": [
     ["finger", "ˈfɪŋ.gɚ"], ["anchor", "ˈæŋ.kɚ"], ["doctor", "ˈdɑk.tɚ"], ["chapter", "ˈtʃæp.tɚ"], ["napkin", "ˈnæp.kɪn"],
-    ["after", "ˈæf.tɚ"], ["number", "ˈnʌm.bɚ"], ["temper", "ˈtɛm.pɚ"], ["comfort", "ˈkʌm.fɚt"], ["anvil", "ˈæn.vəl"],
+    ["after", "ˈæf.tɚ"], ["number", "ˈnʌm.bɚ"], ["rainbow", "ˈreɪn.bəʊ"], ["temper", "ˈtɛm.pɚ"], ["comfort", "ˈkʌm.fɚt"], ["anvil", "ˈæn.vəl"],
     ["pencil", "ˈpɛn.səl"], ["silver", "ˈsɪl.vɚ"], ["publish", "ˈpʌb.lɪʃ"], ["magnet", "ˈmæg.nət"], ["kidney", "ˈkɪd.ni:"],
     ["object", "ˈɑb.dʒɛkt"], ["advice", "əd.ˈvaɪs"], ["husband", "ˈhʌz.bənd"], ["wisdom", "ˈwɪz.dəm"], ["athlete", "ˈæθ.li:t"],
     ["master", "ˈmæs.tɚ"], ["basket", "ˈbæs.kɪt"], ["enhance", "ɛn.ˈhæns"], ["inherit", "ɪn.ˈhɛ.rɪt"],

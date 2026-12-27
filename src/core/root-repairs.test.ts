@@ -3,6 +3,8 @@ import {
   createGenerator, englishConfig, type LanguageConfig, type RootRepairId, type WordTrace,
 } from "../index.js";
 import { findExample } from "../test-support/find-example.js";
+import { soundChecker } from "../test-support/sound-checker.js";
+import { readSounds } from "../test-support/suffix-joiner.js";
 
 const options = { morphology: false, trace: true } as const;
 
@@ -67,21 +69,13 @@ describe("configured repairs in the selected root", () => {
   });
 });
 
-describe("onsets dropped after an open syllable", () => {
-  /** Vowels of open syllables that a lone /h/ follows inside a root. */
-  const vowelsBeforeH = (config: LanguageConfig) => new Set(createGenerator(config)
-    .generateWords(6_000, { seed: 1, morphology: false, syllableCount: 2 }).map(({ lexical }) => lexical!.root)
-    .filter(([first, second]) => !first.coda.length && second.onset.map(({ sound }) => sound).join() === "h")
-    .map(([first]) => first.nucleus[0].sound));
-
-  it("drops the onsets the config names after the vowels it names", () => {
-    const english = vowelsBeforeH(englishConfig);
-    expect(english).toContain("i:");
-    expect(english).not.toContain("ʌ");
-    const other = vowelsBeforeH({ ...englishConfig, medialOnsetDrops: [{ onset: "h", afterOpen: ["i:"] }] });
-    expect(other).not.toContain("i:");
-    expect(other).toContain("ʌ");
-  });
+it("drops the onsets the config names after the vowels it names", () => {
+  const refusedPart = (config: LanguageConfig) => {
+    const check = soundChecker(config);
+    return ["bi:.ˈheɪv", "ˈbʌ.hʌt"].map((sounds) => check(readSounds(config, sounds)));
+  };
+  expect(refusedPart(englishConfig)).toEqual([undefined, "join"]);
+  expect(refusedPart({ ...englishConfig, medialOnsetDrops: [{ onset: "h", afterOpen: ["i:"] }] })).toEqual(["join", undefined]);
 });
 
 describe("root repair configuration errors", () => {

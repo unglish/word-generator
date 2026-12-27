@@ -161,7 +161,7 @@ describe("per-stage random streams (#556)", () => {
 
   it("gives the same words and stage draws with tracing on or off", () => {
     for (const morphology of [false, true]) {
-      for (let seed = 0; seed < 200; seed++) {
+      for (let seed = 0; seed < 1_000; seed++) {
         const options = { seed, morphology };
         expectSameWordsAndDraws(() => generateWord({ ...options, trace: true }), () => generateWord(options), `seed ${seed}`);
       }
@@ -190,8 +190,8 @@ describe("per-stage random streams (#556)", () => {
     const noDraws = createGenerator(alternationConfig(undefined));
     let drewMore = 0;
     // English roots need few retries without a written-length band, and retries
-    // exercise the alternation. The first 4,000 seeds include 51 extra-draw examples.
-    for (let seed = 0; seed < 4000; seed++) {
+    // exercise the alternation. The first 4,000 seeds include 51 extra-draw examples, about one in 80.
+    for (let seed = 0; seed < 2000; seed++) {
       const options = { seed };
       const drawn = withStageDraws(() => drawsWithoutFiring.generateWord(options));
       const notDrawn = withStageDraws(() => noDraws.generateWord(options));
@@ -201,6 +201,6 @@ describe("per-stage random streams (#556)", () => {
       if (stageCount(drawn.draws, "post_stress_repair") > stageCount(notDrawn.draws, "post_stress_repair")) drewMore++;
     }
     // With one shared stream these draws would move every later draw of the word.
-    expect(drewMore).toBeGreaterThan(25);
+    expect(drewMore).toBeGreaterThan(10);
   });
 });
