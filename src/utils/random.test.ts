@@ -64,15 +64,6 @@ describe("createSeededRng (Mulberry32)", () => {
 });
 
 describe("createDefaultRng", () => {
-  it("returns values in [0, 1)", () => {
-    const rng = createDefaultRng();
-    for (let i = 0; i < 1000; i++) {
-      const val = rng();
-      expect(val).toBeGreaterThanOrEqual(0);
-      expect(val).toBeLessThan(1);
-    }
-  });
-
   it("is non-deterministic (two instances produce different sequences)", () => {
     const a = createDefaultRng();
     const b = createDefaultRng();

@@ -43,6 +43,13 @@ describe("complete distribution diagnostics", () => {
     expect(result.missingReferenceMassPct).toBeCloseTo(1);
   });
 
+  it("lists generated-only phonemes and their mass", () => {
+    const result = computePhonemeQualityMetrics({ a: 70, b: 20, x: 10 }, { a: 50, b: 50, c: 10 }, 0);
+    expect(result.sharedKeyCount).toBe(2);
+    expect(result.generatedOnlyPhonemes.map(({ phoneme }) => phoneme)).toEqual(["x"]);
+    expect(result.nonCmuMassPct).toBeCloseTo(10, 8);
+  });
+
   it("scores identity and disjoint inventories without dropping generated-only mass", () => {
     expect(compareDistributions({ a: 2, b: 1 }, { a: 4, b: 2 }).jensenShannonBits).toBe(0);
     expect(compareDistributions({ x: 1 }, { y: 1 })).toMatchObject({ jensenShannonBits: 1, missingReferenceMassPct: 100, nonReferenceMassPct: 100 });

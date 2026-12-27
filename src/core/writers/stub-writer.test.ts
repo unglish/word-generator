@@ -3,6 +3,7 @@ import { createGenerator, englishConfig, generateWord } from "../../index.js";
 import type { Syllable } from "../../types.js";
 import { BaseSpelling, type SpellingPhone } from "../base-spelling.js";
 import { findExample } from "../../test-support/find-example.js";
+import { spellingPhones } from "./fitted-spelling.js";
 import { listWriters, registerWriter } from "./registry.js";
 
 const STUB_WRITER_ID = "stub-one-letter";
@@ -16,20 +17,6 @@ function stubLetter(segment: SpellingPhone["segment"]): string {
 function stubParts(syllables: readonly Syllable[]): string[] {
   return syllables.map((syllable) =>
     SEGMENTS.map((segment) => stubLetter(segment).repeat(syllable[segment].length)).join(""));
-}
-
-function spellingPhones(syllables: readonly Syllable[]): SpellingPhone[] {
-  const phones: SpellingPhone[] = [];
-  syllables.forEach((syllable, syllableIndex) => {
-    for (const segment of SEGMENTS) {
-      syllable[segment].forEach((phoneme, segmentIndex) => {
-        phones.push({
-          id: phones.length, part: "root", syllableIndex, segment, segmentIndex, soundAtSpelling: phoneme.sound,
-        });
-      });
-    }
-  });
-  return phones;
 }
 
 /** What the generator last told a stub writer about the root's prefix. */
