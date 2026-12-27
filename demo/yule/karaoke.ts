@@ -543,7 +543,15 @@ export function mountKaraokeStage(root: HTMLElement, prelude?: HTMLElement): Kar
     else showPage(Math.max(0, lastActiveNoteIndex));
   };
   document.fonts?.addEventListener("loadingdone", refreshLayout);
-  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(refreshLayout) : null;
+  // Pagination changes the line's height. Only a new width needs a reflow,
+  // and writing the rows during observer delivery triggers a loop in WebKit.
+  let lineWidth = 0;
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(([entry]) => {
+    const width = entry.contentRect.width;
+    if (width === lineWidth) return;
+    lineWidth = width;
+    if (width > 0) requestAnimationFrame(refreshLayout);
+  }) : null;
   ro?.observe(stageLineEl);
 
   return {

@@ -98,7 +98,9 @@ export function mountBroadcast(onChange: (scene: Scene) => void) {
   const refresh = () => {
     if (selected >= 0) paint(SCENES[selected]);
   };
-  const resize = new ResizeObserver(refresh);
+  // Switching cabinets changes the observed set's aspect ratio. Apply it
+  // outside observer delivery so WebKit can finish the current layout.
+  const resize = new ResizeObserver(() => requestAnimationFrame(refresh));
   resize.observe(stage.parentElement!);
   resize.observe(set);
   window.addEventListener("resize", refresh);

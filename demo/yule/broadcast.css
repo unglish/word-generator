@@ -16,17 +16,47 @@
   container: card / inline-size;
   scroll-margin-top: 0;
 }
-/* Center the dedication in the remaining snow, above the site footer. */
+/* Let the credits and the dedication take their natural height. The TV
+   scales into the space left when Safari shows or hides its toolbars. */
+body {
+  --inset-top: env(safe-area-inset-top, 0px);
+  --inset-bottom: env(safe-area-inset-bottom, 0px);
+  --inset-right: env(safe-area-inset-right, 0px);
+  --inset-left: env(safe-area-inset-left, 0px);
+}
+html:has(body:not(.composing)) {
+  overscroll-behavior-y: none;
+  scroll-behavior: auto;
+}
+body:not(.composing) {
+  display: flex;
+  flex-direction: column;
+}
+body:not(.composing) main {
+  flex: auto;
+  display: grid;
+}
+body:not(.composing) .card-workspace {
+  display: grid;
+}
+/* Safari takes the status bar color from the body and the toolbar color
+   from the sticky footer. Keep the footer in flow so it reserves its space. */
+body:not(.composing) .panel-colophon {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
 body:not(.composing) .hero-stage {
   display: grid;
-  grid-template-rows: auto 1fr;
-  min-block-size: 100dvh;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  --sky-min: calc(max(12px, var(--inset-top)) + 44px);
 }
 #cinema-world {
   position: relative;
   width: 100%;
   isolation: isolate;
-  background: #020202;
+  background: black;
   overflow: hidden;
 }
 /* The set keeps its proportions while the painted landscape fills the stage. */
@@ -38,6 +68,8 @@ body:not(.composing) .hero-stage {
 }
 #cinema-world.mobile #broadcast-set {
   aspect-ratio: 390/540;
+}
+.composing #cinema-world.mobile #broadcast-set {
   max-width: min(460px, 53dvh);
 }
 #cinema-world svg,
@@ -283,8 +315,8 @@ body:not(.composing) .hero-stage {
 #spread-joy-btn {
   position: absolute;
   z-index: 5;
-  inset-block-start: max(12px, env(safe-area-inset-top));
-  right: max(clamp(16px, 2vw, 32px), env(safe-area-inset-right));
+  inset-block-start: max(12px, var(--inset-top));
+  right: max(clamp(16px, 2vw, 32px), var(--inset-right));
   min-height: 44px;
   max-width: calc(100% - 32px);
   font: 1.34rem/1.15 var(--font-pen);
@@ -328,11 +360,6 @@ body:not(.composing) .hero-stage {
 }
 .playing:has([data-mode="prelude"]) :is(.masthead, #signed) {
   display: none;
-}
-@container card (width < 720px) {
-  .playing:has([data-mode="greeting"]) :is(.masthead, #signed) {
-    display: none;
-  }
 }
 .cinema-dock {
   display: flex;
@@ -917,7 +944,7 @@ body:not(.composing) .hero-stage {
   }
 }
 @media (max-height: 680px) and (orientation: portrait) {
-  #cinema-world.mobile #broadcast-set {
+  .composing #cinema-world.mobile #broadcast-set {
     max-width: 47dvh;
   }
   .karaoke-dedication-body {
@@ -941,7 +968,7 @@ body:not(.composing) .hero-stage {
   .dedication-art {
     height: 90px;
   }
-  .hero-stage:has([data-mode="prelude"]) #broadcast-set {
+  .composing .hero-stage:has([data-mode="prelude"]) #broadcast-set {
     max-width: 100dvh;
   }
   .karaoke-dedication-body {
@@ -991,6 +1018,50 @@ body:not(.composing) .hero-stage {
   mask-image: linear-gradient(transparent, black 15%);
 }
 
+body:not(.composing) #cinema-world {
+  --sky: var(--sky-min);
+  --scene-width: 1000;
+  --scene-height: 540;
+  --set-width: min(100cqw, 100cqh * var(--scene-width) / var(--scene-height));
+  container-type: size;
+  display: flex;
+  align-items: end;
+  min-height: calc(var(--sky) + 13rem);
+}
+body:not(.composing) #cinema-world.mobile {
+  --scene-width: 390;
+  --set-width: min(460px, 100cqw, 100cqh * 390 / 540);
+}
+body:not(.composing) #broadcast-set {
+  flex: none;
+  margin-block: 0;
+  width: var(--set-width);
+  max-width: none;
+}
+body:not(.composing) #aurora {
+  height: calc(var(--set-width) * var(--scene-height) / var(--scene-width));
+}
+body:not(.composing) .card-paper {
+  padding-bottom: 0;
+  position: relative;
+}
+/* The greeting replaces the dedication without resizing the TV mid-song. */
+@media (orientation: portrait), (max-width: 959px), (max-height: 500px) {
+  body:not(.composing) .playing:has([data-mode="greeting"]) :is(.masthead, #signed) {
+    visibility: hidden;
+  }
+  body:not(.composing) .playing:has([data-mode="greeting"]) .card-paper:has([data-empty="0"]) #skip-prelude {
+    position: absolute;
+    inset-block-start: max(0px, 50% - 2.25rem);
+  }
+}
+body:not(.composing) .transport-meta {
+  min-height: calc(1.08rem * 1.3);
+}
+body:not(.composing) .dedication-art {
+  height: clamp(64px, min(32cqw, 25dvh - 4rem), 144px);
+}
+
 /* Portrait tablets and wide cards share the taller, 4:3 tube. */
 @media (min-width: 640px) and (orientation: portrait),
        (min-width: 960px) and (min-height: 501px) and (min-aspect-ratio: 6/5) {
@@ -1010,7 +1081,7 @@ body:not(.composing) .hero-stage {
    and the lettering instead of centering a small label in the snow. */
 @media (min-width: 640px) and (orientation: portrait) {
   body:not(.composing) #cinema-world {
-    --sky: clamp(54px, 38dvh - 35cqw, 18dvh);
+    --sky: clamp(var(--sky-min), 38dvh - 35cqw, 18dvh);
   }
   body:not(.composing) .card-paper {
     margin-block-start: 0;
@@ -1020,38 +1091,38 @@ body:not(.composing) .hero-stage {
     width: 100%;
   }
   body:not(.composing) .dedication-art {
-    height: clamp(80px, min(30cqw, 100dvh - 70.4cqw - 8.75rem), 300px);
+    height: clamp(80px, min(30cqw, 100dvh - 70.4cqw - 11rem - var(--inset-bottom)), 300px);
   }
 }
 
 /* A single night sky spans the TV and dedication on wide cards. */
-@media (min-width: 960px) and (min-height: 501px) and (min-aspect-ratio: 6/5) {
+@media (min-width: 640px) and (min-aspect-ratio: 6/5),
+       (orientation: landscape) and (max-height: 500px) {
   body:not(.composing) .hero-stage {
     grid-template-rows: 1fr;
-    grid-template-columns: minmax(0, 1fr);
   }
   body:not(.composing) #cinema-world {
     grid-area: 1 / 1;
-    --set-width: min(70cqw, (100dvh - 56px) * 1000 / var(--scene-height));
-    --set-height: calc(var(--set-width) * var(--scene-height) / 1000);
-    --sky: calc((100dvh - var(--set-height) + 56px) / 2);
+    --sky: 0px;
+    --set-width: min(70cqw - var(--inset-left), 100cqh * 1000 / var(--scene-height));
+    align-items: center;
   }
   body:not(.composing) #broadcast-set {
-    width: var(--set-width);
-    margin-left: calc(35% - var(--set-width) / 2);
+    margin-left: calc(35% + (var(--inset-left) - var(--set-width)) / 2);
   }
   body:not(.composing) #aurora {
-    top: var(--sky);
-    height: var(--set-height);
+    top: 50%;
+    translate: 0 -50%;
   }
   body:not(.composing) .card-paper {
     grid-area: 1 / 1;
     z-index: 1;
-    width: min(32%, 65dvh);
-    margin: auto max(3%, 19% - 32.5dvh) auto auto;
+    width: min(32% - var(--inset-right), 65dvh);
+    margin: auto max(3%, 19% - 32.5dvh, var(--inset-right)) auto auto;
+    padding-block: 0;
     color: white;
     --fg: white;
-    --paper: #020202;
+    --paper: black;
     --muted: #cdcdcd;
     --focus: white;
     text-shadow: 0 0 4px #020202, 0 0 9px #020202;
@@ -1084,6 +1155,36 @@ body:not(.composing) .hero-stage {
   }
   body:not(.composing) #status.error {
     color: #ff9285;
+  }
+}
+@media (min-width: 960px) and (min-height: 501px) and (min-aspect-ratio: 6/5) {
+  body:not(.composing) .card-paper {
+    /* Center the dedication on the viewport, including the 44px credits. */
+    translate: 0 22px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  body:not(.composing) .card-paper {
+    align-self: center;
+    margin-block: 52px 16dvh;
+  }
+  body:not(.composing) .dedication-banner:not(:has(svg)) {
+    font-size: 1rem;
+    line-height: 1.1;
+  }
+  body:not(.composing) .dedication-art {
+    max-height: 23dvh;
+  }
+  body:not(.composing) #signed {
+    font-size: 1rem;
+    line-height: 1.1;
+  }
+  body:not(.composing) .transport-meta {
+    min-height: 1.25rem;
+    gap: 0.125rem 0.5rem;
+  }
+  body:not(.composing) :is(#status, #transport-time, #status-progress) {
+    font-size: 0.9375rem;
   }
 }
 /* The couplet stays in one place while the voices move through it. */
@@ -1169,12 +1270,7 @@ body:not(.composing) .hero-stage {
   display: none;
 }
 .composing {
-  --paper: #faf9f5;
-}
-@media (prefers-color-scheme: dark) {
-  .composing {
-    --paper: #1a1a1a;
-  }
+  background: var(--paper);
 }
 .editor-sheet {
   padding-block: 0.5rem 0;
@@ -1187,7 +1283,7 @@ body:not(.composing) .hero-stage {
   .composing .card-workspace {
     display: grid;
     grid-template-columns: minmax(640px, 1fr) min(100% - 640px, clamp(24rem, 39cqw, 40rem));
-    min-block-size: 100svh;
+    min-block-size: calc(100svh - 2.75rem - var(--inset-bottom));
     background: white;
   }
   .composing #hero-stage {
@@ -1210,7 +1306,7 @@ body:not(.composing) .hero-stage {
     background: var(--paper);
   }
   #spread-joy {
-    min-block-size: calc(100svh - 0.5rem);
+    min-block-size: calc(100svh - 3.25rem - var(--inset-bottom));
   }
   .editor-footer {
     margin-block-start: auto;

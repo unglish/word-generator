@@ -70,7 +70,9 @@ for (const [width, height] of [
     }
     expect(idle.words.height).toBe(0);
     expect(idle.status.top).toBeGreaterThanOrEqual(idle.share.bottom);
-    expect(idle.banner.top).toBeGreaterThan(idle.play.bottom);
+    expect(idle.banner.left).toBeGreaterThan(idle.play.right);
+    expect(idle.banner.top).toBeGreaterThan(idle.share.bottom);
+    expect(idle.status.bottom).toBeLessThanOrEqual(height);
     const { choir, beats, strip, words } = countIn;
     expect(choir.height).toBeGreaterThan(0);
     expect(choir.bottom).toBeGreaterThan(words.top);
@@ -84,9 +86,61 @@ for (const [width, height] of [
     expect(words.bottom).toBeLessThan(idle.tube.bottom);
     await expect(page.locator(".karaoke-next")).toHaveCount(0);
     expect(singing.play).toEqual(countIn.stop);
-    expect(singing.time.top).toBeGreaterThan(words.bottom);
+    expect(singing.time.left).toBeGreaterThan(words.right);
+    expect(singing.time.bottom).toBeLessThanOrEqual(height);
   });
 }
+
+test("the card and credits fit the visible phone screen through rotation and toolbar changes", async ({ page }) => {
+  await page.goto("/yule.html?to=Morgan&from=Ryan");
+  await expect(page.locator("#status")).toContainText("Deck the Halls");
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator("meta[name=\"theme-color\"]")).toHaveAttribute("content", "#000000");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expect(page.locator("#cinema-world")).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expect(page.locator("footer")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  for (const [width, height, top, bottom, side] of [
+    [390, 664, 0, 0, 0],
+    [390, 844, 47, 34, 0],
+    [844, 390, 0, 21, 47],
+    [320, 568, 0, 0, 0],
+    [393, 710, 0, 0, 0],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(({ top, bottom, side }) => {
+      const style = document.body.style;
+      style.setProperty("--inset-top", top + "px");
+      style.setProperty("--inset-bottom", bottom + "px");
+      style.setProperty("--inset-left", side + "px");
+      style.setProperty("--inset-right", side + "px");
+    }, { top, bottom, side });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
+    const share = await bounds(page, "#spread-joy-btn");
+    expect(share.top).toBeGreaterThanOrEqual(top);
+    expect(share.right).toBeLessThanOrEqual(width - side);
+    const credits = await bounds(page, "footer a:first-child");
+    expect(credits.bottom).toBeLessThanOrEqual(height - bottom);
+    expect((await bounds(page, "#status")).bottom).toBeLessThanOrEqual(credits.top);
+    await expect(page.locator("#play-toggle")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#signed")).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test("only the open editor needs page scrolling on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 548 });
+  await page.goto("/yule.html?to=Morgan&from=Ryan");
+  const scrollRange = () => page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  await expect.poll(scrollRange).toBe(0);
+  await page.locator("#spread-joy-btn").click();
+  await expect.poll(scrollRange).toBeGreaterThan(0);
+  await page.locator("#customize-details summary").click();
+  await page.locator("#preview-card").click();
+  await expect.poll(scrollRange).toBe(0);
+  await page.locator("#spread-joy-btn").click();
+  await page.locator("#close-editor").click();
+  await expect.poll(scrollRange).toBe(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
 
 for (const width of [320, 375]) {
   test(`all 40 letters and both stars fit inside the masthead at ${width}px`, async ({ page }) => {

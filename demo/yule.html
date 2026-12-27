@@ -7,8 +7,7 @@
     name="description"
     content="Dedicate a carol to someone you love and sing along as three wireframe heads turn a familiar tune into glorious nonsense."
   />
-  <meta name="theme-color" content="#e5e5e5" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#000000" />
   <link
     rel="icon"
     type="image/svg+xml"
@@ -59,8 +58,7 @@
 
     :root {
       color-scheme: light dark;
-      --paper: #e5e5e5;
-      --stage: #e5e5e5;
+      --paper: white;
       --fg: #181818;
       --muted: #52504b;
       --line: rgba(24, 24, 24, 0.14);
@@ -112,8 +110,7 @@
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --paper: #1a1a1a;
-        --stage: #1a1a1a;
+        --paper: black;
         --fg: #efede8;
         --muted: #a6a39c;
         --line: rgba(239, 237, 232, 0.14);
@@ -143,18 +140,17 @@
       scroll-padding-block-start: 1.5rem;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      background: var(--paper);
+      background: black;
     }
     body {
       margin: 0;
       min-height: 100dvh;
-      overflow-x: hidden;
-      overflow-y: auto;
+      overflow-x: clip;
       font-family: var(--font-serif);
       font-size: var(--text-body);
       line-height: 1.5;
       color: var(--fg);
-      background: var(--paper);
+      background: black;
       accent-color: var(--fg);
     }
 
@@ -858,7 +854,7 @@
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      padding-block: 0.5rem calc(1rem + env(safe-area-inset-bottom));
+      padding-block-end: var(--inset-bottom);
       background: white;
       color: #494949;
       font: var(--text-body)/1.4 var(--font-pen);
