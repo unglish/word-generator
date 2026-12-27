@@ -1,4 +1,4 @@
-import { createSeededRng, toNarrowIpa } from "../../src/index.js";
+import { createSeededRng, toNarrowIpa } from "../../dist/index.js";
 import { GrammarError, type Lexicon } from "../grammar/index.js";
 import type {
   BodyMix,

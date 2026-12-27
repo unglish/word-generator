@@ -1,9 +1,13 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 const isCI = process.env.CI === "true";
 
 export default defineConfig({
   test: {
+    // CI runs tests before dist exists. The browser build uses dist so the
+    // classic word worker stays self-contained instead of importing a chunk.
+    alias: { "../../dist/index.js": fileURLToPath(new URL("./src/index.ts", import.meta.url)) },
     // Avoid intermittent birpc timeout flake ("onTaskUpdate") seen in forks pool.
     pool: "threads",
     // High-core local hosts otherwise saturate CPUs and time out statistical samples.
