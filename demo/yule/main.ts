@@ -133,7 +133,8 @@ const applySeedBtn = $<HTMLButtonElement>("apply-seed");
 const copyLinkBtn = $<HTMLButtonElement>("copy-link");
 const copyTextBtn = $<HTMLButtonElement>("copy-text");
 const downloadCardBtn = $<HTMLButtonElement>("download-card");
-const shareStatusEl = $<HTMLDivElement>("share-status");
+const shareFeedback = $("share-feedback");
+const manualCopy = $("manual-copy");
 
 // Keep the wrapping label in sync for both native and programmatic changes.
 function bindSelectLabel(select: HTMLSelectElement): () => void {
@@ -246,7 +247,7 @@ window.addEventListener("hashchange", () => {
   renderBroadsheet(sheet);
   syncChoirStage();
   snowfall?.setEnabled(params.snow);
-  setShareStatus("");
+  clearShareStatus();
   heroStageEl.scrollIntoView({ block: "start", behavior: "instant" });
 });
 
@@ -392,15 +393,17 @@ function setProgressStatus(message: string): void {
   }
 }
 
+// A clipboard prompt or PNG render can outlive the draft that started it.
+let shareRevision = 0;
 function setShareStatus(message: string, isError = false): void {
-  if (
-    shareStatusEl.textContent === message &&
-    shareStatusEl.classList.contains("error") === isError
-  ) {
-    return;
-  }
-  shareStatusEl.textContent = message;
-  shareStatusEl.classList.toggle("error", isError);
+  manualCopy.replaceChildren();
+  shareFeedback.textContent = message;
+  $("share-status").classList.toggle("error", isError);
+}
+
+function clearShareStatus(): void {
+  shareRevision++;
+  setShareStatus("");
 }
 
 function formatClockTime(sec: number): string {
@@ -642,7 +645,7 @@ function syncUrl(): void {
     : serialized;
   if (window.location.search + window.location.hash !== path) {
     history.replaceState(null, "", location.pathname + path);
-    setShareStatus("");
+    clearShareStatus();
   }
 }
 function shareUrl(): string {
@@ -1313,51 +1316,64 @@ seedInput.addEventListener("keydown", (event) => {
   }
 });
 
-copyLinkBtn.addEventListener("click", async () => {
+async function copyCard(kind: "link" | "lyrics"): Promise<void> {
   commitPendingSeed({ stopIfSinging: false });
+  const revision = ++shareRevision;
+  const focus = document.activeElement;
+  const link = kind === "link";
   const url = shareUrl();
-  try {
-    await navigator.clipboard.writeText(url);
-    setShareStatus("Card link copied. Anyone with the link can read your message.");
-  } catch {
-    setShareStatus("Select and copy your card link below.", true);
-    const fallback = document.createElement("input");
-    fallback.readOnly = true;
-    fallback.value = url;
-    fallback.setAttribute("aria-label", "Card link");
-    shareStatusEl.append(fallback);
-    fallback.focus();
-    fallback.select();
-  }
-});
-
-copyTextBtn.addEventListener("click", async () => {
-  commitPendingSeed({ stopIfSinging: false });
-  const current = ensureSheet();
-  const text = formatShareText(current, shareUrl());
+  const text = link ? url : formatShareText(ensureSheet(), url);
   try {
     await navigator.clipboard.writeText(text);
-    setShareStatus("Lyrics copied.");
+    if (revision !== shareRevision) return;
+    setShareStatus(link ? "Card link copied. Anyone with the link can read your message." : "Lyrics copied.");
   } catch {
-    setShareStatus("Select and copy your lyrics below.", true);
-    const fallback = document.createElement("textarea");
-    fallback.readOnly = true;
-    fallback.value = text;
-    fallback.setAttribute("aria-label", "Carol lyrics");
-    shareStatusEl.append(fallback);
-    fallback.focus();
-    fallback.select();
+    if (revision !== shareRevision) return;
+    const stillHere = document.activeElement === focus;
+    setShareStatus(link ? "Copy the link below." : "Copy the lyrics below.");
+    const field = link ? document.createElement("input") : document.createElement("textarea");
+    field.readOnly = true;
+    field.value = text;
+    field.setAttribute("aria-label", link ? "Card link" : "Carol lyrics");
+    field.setAttribute("aria-describedby", shareFeedback.id);
+    const done = document.createElement("button");
+    done.type = "button";
+    done.className = "ghost";
+    done.textContent = "Done";
+    done.onclick = () => {
+      clearShareStatus();
+      (link ? copyLinkBtn : copyTextBtn).focus();
+    };
+    manualCopy.append(field, done);
+    if (stillHere) {
+      field.focus({ preventScroll: true });
+      field.select();
+      const rect = field.getBoundingClientRect();
+      if (rect.bottom > window.innerHeight || rect.top < 0) {
+        field.scrollIntoView({ block: "nearest", behavior: "instant" });
+      }
+    }
   }
+}
+
+manualCopy.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || event.defaultPrevented) return;
+  event.preventDefault();
+  manualCopy.querySelector("button")?.click();
 });
+copyLinkBtn.addEventListener("click", () => copyCard("link"));
+copyTextBtn.addEventListener("click", () => copyCard("lyrics"));
 
 downloadCardBtn.addEventListener("click", async () => {
   if (downloadCardBtn.ariaDisabled === "true") return;
+  commitPendingSeed({ stopIfSinging: false });
+  const revision = ++shareRevision;
   downloadCardBtn.ariaDisabled = "true";
   try {
-    commitPendingSeed({ stopIfSinging: false });
     if (!choirView) {
       setShareStatus("Loading 3D choir for PNG card…");
       await ensurePlanner().catch(() => null);
+      if (revision !== shareRevision) return;
     }
     const current = ensureSheet();
     setShareStatus("Rendering 1200×630 PNG card…");
@@ -1366,6 +1382,7 @@ downloadCardBtn.addEventListener("click", async () => {
       choirView?.getCanvas() ??
       null;
     const outcome = await downloadYuleCard(current, snapshot);
+    if (revision !== shareRevision) return;
     if (outcome === "shared") {
       setShareStatus("Opened share sheet for PNG card.");
     } else if (outcome === "canceled") {
@@ -1374,6 +1391,7 @@ downloadCardBtn.addEventListener("click", async () => {
       setShareStatus(`Saved unglish-yule-${current.carol.id}-${current.params.seed}.png.`);
     }
   } catch (err) {
+    if (revision !== shareRevision) return;
     setShareStatus(err instanceof Error ? err.message : String(err), true);
   } finally {
     downloadCardBtn.ariaDisabled = null;

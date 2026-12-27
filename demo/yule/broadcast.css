@@ -543,9 +543,6 @@ body:not(.composing) .hero-stage {
 #mix-status:empty {
   display: none;
 }
-#share-status input {
-  width: 100%;
-}
 .panel-actions button {
   min-height: 44px;
 }
@@ -977,9 +974,6 @@ body:not(.composing) .hero-stage {
 }
 #copy-link {
   border-color: var(--fg);
-}
-#share-status:empty {
-  display: none;
 }
 #spread-joy .send-actions {
   display: grid;
@@ -1509,12 +1503,37 @@ body:not(.composing) .dedication-art {
 #spread-joy #preview-card {
   background: none;
 }
-#share-status:not(:empty) {
+#share-feedback:not(:empty) {
   margin-block-start: 0.65rem;
   font: 1rem/1.4 var(--font-serif);
 }
-#share-status:empty {
-  display: none;
+#manual-copy:not(:empty) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-start: 0.4rem;
+}
+#manual-copy input,
+#manual-copy textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 0.3rem;
+  color: var(--fg);
+  background: var(--panel-input-bg);
+  font: 1rem/1.35 var(--font-serif);
+  resize: none;
+}
+#manual-copy button {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 0.25rem;
+  color: var(--fg);
+  font: 1.25rem/1.2 var(--font-pen);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 @media (min-height: 34rem) {
   .section-head {
@@ -1531,6 +1550,11 @@ body:not(.composing) .dedication-art {
   }
   html:has(.composing) {
     scroll-padding-block: 4.25rem 6rem;
+  }
+  /* The selection is inside the sticky footer. Reserving its height again
+     makes WebKit scroll the note on every copy attempt. */
+  html:has(.composing #manual-copy:focus-within) {
+    scroll-padding-block-end: 0;
   }
   .composing #spread-joy {
     scroll-margin-block-start: -3.75rem;
