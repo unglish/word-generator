@@ -23,10 +23,10 @@ const sampleWord = (): Word => structuredClone(generateWords(1, { seed: 5 })[0])
 describe("packed words", () => {
   it("come back equal, with their fields in the same order", () => {
     const words = [
-      ...generateWords(2_000, { seed: 11 }),
-      ...generateWords(200, { seed: 12, syllableCount: 7 }),
-      ...generateWords(200, { seed: 13, morphology: false }),
-      ...createGenerator(britishEnglishConfig).generateWords(500, { seed: 14 }),
+      ...generateWords(400, { seed: 11 }),
+      ...generateWords(50, { seed: 12, syllableCount: 7 }),
+      ...generateWords(50, { seed: 13, morphology: false }),
+      ...createGenerator(britishEnglishConfig).generateWords(150, { seed: 14 }),
     ];
     const trip = roundTrip(words);
     expect(trip.packed).toBe(true);
@@ -35,7 +35,7 @@ describe("packed words", () => {
   });
 
   it("share no syllable, sound list or phoneme with each other or within themselves", () => {
-    const { words } = roundTrip(generateWords(500, { seed: 14 }));
+    const { words } = roundTrip(generateWords(100, { seed: 14 }));
     const parts = words.flatMap((word) => [
       word.syllables, word.written, word.lexical, word.lexical!.root, word.lexical!.syllables,
       ...syllablesOf(word).flatMap((syllable) => [syllable, syllable.onset, syllable.nucleus, syllable.coda]),

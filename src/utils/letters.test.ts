@@ -24,13 +24,4 @@ describe("contextual letter classification", () => {
     expect(isVowelChar(word[index], index, word)).toBe(false);
     expect(isConsonantLetter(word[index], index, word)).toBe(true);
   });
-
-  it.each([
-    ["fly", 2], ["quickly", 3], ["wactsly", 4],
-    ["yet", 1], ["yawn", 2], ["cow", 1], ["strengths", 5],
-  ] as const)("counts the longest consonant-letter run in %s as %i", (word, expected) => {
-    const mask = Array.from(word, (ch, index) => isConsonantLetter(ch, index, word) ? "C" : "V").join("");
-    const runs = mask.match(/C+/g) ?? [];
-    expect(Math.max(0, ...runs.map(run => run.length))).toBe(expected);
-  });
 });

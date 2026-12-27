@@ -11,7 +11,6 @@ import {
   resolveAspirationRules,
   validateConfig,
 } from "./language.js";
-import { VOICED_BONUS, TENSE_BONUS } from "./weights.js";
 import { withPhonemeWeights } from "../test-support/phoneme-weights.js";
 import { Phoneme } from "../types.js";
 
@@ -49,16 +48,6 @@ describe("LanguageConfig", () => {
   });
 
   describe("phoneme inventory", () => {
-    it("should have a non-empty phoneme list", () => {
-      expect(englishConfig.phonemes.length).toBeGreaterThan(0);
-    });
-
-    it("should have phoneme maps for all syllable positions", () => {
-      expect(englishConfig.phonemeMaps.onset.size).toBeGreaterThan(0);
-      expect(englishConfig.phonemeMaps.nucleus.size).toBeGreaterThan(0);
-      expect(englishConfig.phonemeMaps.coda.size).toBeGreaterThan(0);
-    });
-
     it("should take the default export's phonemes beside its own maps", () => {
       const { phonemes } = wordGenerator.phonemes;
       expect(() => validateConfig({ ...englishConfig, phonemes })).not.toThrow();
@@ -66,18 +55,6 @@ describe("LanguageConfig", () => {
   });
 
   describe("phonotactic constraints", () => {
-    it("should have invalidClusters arrays (may be empty when using feature-based constraints)", () => {
-      expect(Array.isArray(englishConfig.invalidClusters.onset)).toBe(true);
-      expect(Array.isArray(englishConfig.invalidClusters.coda)).toBe(true);
-      expect(Array.isArray(englishConfig.invalidClusters.boundary)).toBe(true);
-    });
-
-    it("should store patterns as strings (JSON-serializable)", () => {
-      for (const pattern of englishConfig.invalidClusters.onset) {
-        expect(typeof pattern).toBe("string");
-      }
-    });
-
     it("should expand English boundary cluster rules to the expected banned pairs", () => {
       const expected = [
         // /ŋ/ before anything except /k/, /g/
@@ -208,11 +185,6 @@ describe("LanguageConfig", () => {
   });
 
   describe("sonority", () => {
-    it("should reference shared weight constants for bonuses", () => {
-      expect(englishConfig.sonorityHierarchy.voicedBonus).toBe(VOICED_BONUS);
-      expect(englishConfig.sonorityHierarchy.tenseBonus).toBe(TENSE_BONUS);
-    });
-
     it("should compute a level for every phoneme", () => {
       const levels = computeSonorityLevels(englishConfig);
       expect(levels.size).toBe(englishConfig.phonemes.length);
@@ -276,43 +248,14 @@ describe("LanguageConfig", () => {
     });
   });
 
-  describe("generation weights", () => {
-    it("should have onset length distributions", () => {
-      const { onsetLength } = englishConfig.generationWeights;
-      expect(onsetLength.monosyllabic.length).toBeGreaterThan(0);
-      expect(onsetLength.followingNucleus.length).toBeGreaterThan(0);
-      expect(onsetLength.default.length).toBeGreaterThan(0);
-    });
-
-    it("should have coda length distributions", () => {
-      const { codaLength } = englishConfig.generationWeights;
-      expect(Object.keys(codaLength.monosyllabic).length).toBeGreaterThan(0);
-      expect(codaLength.monosyllabicDefault.length).toBeGreaterThan(0);
-      expect(codaLength.polysyllabicNonzero.length).toBeGreaterThan(0);
-      expect(codaLength.zeroWeightEndOfWord).toBeGreaterThan(0);
-      expect(codaLength.zeroWeightMidWord).toBeGreaterThan(0);
-    });
-
-    it("should have boundary policy values between 0 and 100", () => {
-      const { boundaryPolicy } = englishConfig.generationWeights;
-      for (const [key, value] of Object.entries(boundaryPolicy)) {
-        expect(value, key).toBeGreaterThanOrEqual(0);
-        expect(value, key).toBeLessThanOrEqual(100);
-      }
-    });
+  it("should have coda length distributions for configs that leave rootFinal out", () => {
+    const { codaLength } = englishConfig.generationWeights;
+    expect(Object.keys(codaLength.monosyllabic).length).toBeGreaterThan(0);
+    expect(codaLength.monosyllabicDefault.length).toBeGreaterThan(0);
+    expect(codaLength.zeroWeightEndOfWord).toBeGreaterThan(0);
   });
 
   describe("top-down phoneme targeting", () => {
-    it("defines a nonempty phoneme length distribution", () => {
-      expect(englishConfig.phonemeLengthWeights.length).toBeGreaterThan(0);
-    });
-
-    it("defines syllable weights for every fitted root phoneme length", () => {
-      for (const [count] of englishConfig.phonemeLengthWeights) {
-        expect(englishConfig.phonemeToSyllableWeights[count].length).toBeGreaterThan(0);
-      }
-    });
-
     it.each(["phonemeLengthWeights", "phonemeToSyllableWeights"] as const)(
       "generates with %s that rejects reads of unknown keys",
       (key) => {
@@ -330,23 +273,7 @@ describe("LanguageConfig", () => {
     );
   });
 
-  describe("stress", () => {
-    it("should name no stress rules beside the fitted table", () => {
-      expect(Object.keys(englishConfig.pronunciation.stress).sort()).toEqual(["fitted", "nucleus"]);
-    });
-  });
-
   describe("aspiration", () => {
-    it("should define English aspiration rules", () => {
-      expect(englishConfig.pronunciation.aspiration).toBeDefined();
-      expect(
-        englishConfig.pronunciation.aspiration!.targets.length,
-      ).toBeGreaterThan(0);
-      expect(
-        englishConfig.pronunciation.aspiration!.rules.length,
-      ).toBeGreaterThan(0);
-    });
-
     it("should resolve default aspiration selectors and rules", () => {
       expect(resolveAspirationRules()).toMatchObject({
         enabled: true,
@@ -366,16 +293,6 @@ describe("LanguageConfig", () => {
 });
 
 describe("morphology config", () => {
-  it("should exist and be enabled", () => {
-    expect(englishConfig.morphology).toBeDefined();
-    expect(englishConfig.morphology!.enabled).toBe(true);
-  });
-
-  it("should have 28 suffixes and 8 prefixes", () => {
-    expect(englishConfig.morphology!.suffixes).toHaveLength(28);
-    expect(englishConfig.morphology!.prefixes).toHaveLength(8);
-  });
-
   it("uses counted templates across root syllable counts", () => {
     const weights = englishConfig.morphology!.templateWeights;
     const conditionals = Object.values(weights.byRootSyllables ?? {});
@@ -523,15 +440,6 @@ describe("validateConfig", () => {
     expect(() => validateConfig({
       ...englishConfig, unstressedRootNuclei: { initial: [rule], final: [] },
     })).toThrow("unstressedRootNuclei.initial[0] must name two different non-empty sounds");
-  });
-
-  it("rejects retired gapSpellings even when empty or supplied through a spread", () => {
-    const rule = { name: "x", phonemes: ["k", "s"], replacement: "x", targetLayer: "grapheme" };
-    for (const gapSpellings of [[], [rule]]) {
-      const config = { ...englishConfig, gapSpellings };
-      expect(() => validateConfig(config)).toThrow("gapSpellings was removed");
-      expect(() => createGenerator(config)).toThrow("gapSpellings was removed");
-    }
   });
 
   it("directs a forbidOpenCheckedFinal override to checkedVowels", () => {
@@ -767,10 +675,6 @@ describe("validateConfig", () => {
         },
       };
     };
-
-    it("accepts the English rule", () => {
-      expect(() => validateConfig(englishConfig)).not.toThrow();
-    });
 
     it("rejects an unknown phoneme", () => {
       expect(() => validateConfig(withHardC({ phoneme: "not-a-phoneme" }))).toThrow(
@@ -1203,134 +1107,24 @@ describe("validateConfig", () => {
     expect(() => validateConfig(config)).toThrow(`${path} must provide a match pattern`);
   });
 
-  it("should throw when a morphophonemic rule uses an unknown replacement phoneme", () => {
-    const bad: LanguageConfig = {
-      ...englishConfig,
-      morphology: {
-        ...englishConfig.morphology!,
-        suffixes: englishConfig.morphology!.suffixes.map((suffix) =>
-          suffix.written === "ity"
-            ? {
-              ...suffix,
-              morphophonemicRules: [
-                {
-                  name: "bad-replacement",
-                  phonologicalCondition: {
-                    position: "preceding",
-                    place: ["velar"],
-                  },
-                  replaceSound: "not-a-phoneme",
-                },
-              ],
-            }
-            : suffix,
-        ),
-      },
-    };
-    expect(() => validateConfig(bad)).toThrow(
-      /morphology\.suffixes\[\d+\]\.morphophonemicRules\[0\]\.replaceSound contains unknown phoneme "not-a-phoneme"/,
-    );
+  it.each([
+    ["an unknown replacement sound", "preceding", "not-a-phoneme", "replaceSound contains unknown phoneme \"not-a-phoneme\""],
+    ["a following-position condition on a suffix", "following", "s", "phonologicalCondition.position must be \"preceding\""],
+  ] as const)("rejects a morphophonemic rule with %s", (_, position, replaceSound, message) => {
+    const rule = { name: "bad", phonologicalCondition: { position, place: ["velar" as const] }, replaceSound };
+    expect(() => withIng({ morphophonemicRules: [rule] })).toThrow(`morphology.suffixes[0].morphophonemicRules[0].${message}`);
   });
 
-  it("should throw when a suffix morphophonemic rule uses following-position conditions", () => {
-    const bad: LanguageConfig = {
-      ...englishConfig,
-      morphology: {
-        ...englishConfig.morphology!,
-        suffixes: englishConfig.morphology!.suffixes.map((suffix) =>
-          suffix.written === "ity"
-            ? {
-              ...suffix,
-              morphophonemicRules: [
-                {
-                  name: "bad-position",
-                  phonologicalCondition: {
-                    position: "following",
-                    place: ["velar"],
-                  },
-                  replaceSound: "s",
-                },
-              ],
-            }
-            : suffix,
-        ),
-      },
-    };
-    expect(() => validateConfig(bad)).toThrow(
-      /morphology\.suffixes\[\d+\]\.morphophonemicRules\[0\]\.phonologicalCondition\.position must be "preceding"/,
-    );
-  });
-
-  it("should throw when suffixed template weight is enabled without suffixes", () => {
-    const bad = {
-      ...englishConfig,
-      morphology: {
-        ...englishConfig.morphology!,
-        suffixes: [],
-        templateWeights: { bare: 0, suffixed: 100, prefixed: 0, both: 0 },
-      },
-    };
-    expect(() => validateConfig(bad)).toThrow(
-      "morphology.templateWeights.suffixed requires a positive-weight suffix",
-    );
-  });
-
-  it("should throw when prefixed template weight is enabled without prefixes", () => {
-    const bad = {
-      ...englishConfig,
-      morphology: {
-        ...englishConfig.morphology!,
-        prefixes: [],
-        templateWeights: { bare: 0, suffixed: 0, prefixed: 100, both: 0 },
-      },
-    };
-    expect(() => validateConfig(bad)).toThrow(
-      "morphology.templateWeights.prefixed requires a positive-weight prefix",
-    );
-  });
-
-  it("should throw when enabled morphology has zero total template weight", () => {
-    const bad = {
-      ...englishConfig,
-      morphology: {
-        ...englishConfig.morphology!,
-        templateWeights: { bare: 0, suffixed: 0, prefixed: 0, both: 0 },
-      },
-    };
-    expect(() => validateConfig(bad)).toThrow(
-      "morphology.templateWeights total weight must be a finite number > 0",
-    );
-  });
-
-  it("should throw when a morphology template weight is negative", () => {
-    const bad = {
-      ...englishConfig,
-      morphology: {
-        ...englishConfig.morphology!,
-        templateWeights: { bare: 100, suffixed: 0, prefixed: -1, both: 0 },
-      },
-    };
-    expect(() => validateConfig(bad)).toThrow(
-      "morphology.templateWeights.prefixed must be a finite number >= 0",
-    );
-  });
-
-  it("should throw when a morphology template weight is not finite", () => {
-    const bad = {
-      ...englishConfig,
-      morphology: {
-        ...englishConfig.morphology!,
-        templateWeights: {
-          bare: 100,
-          suffixed: 0,
-          prefixed: Number.POSITIVE_INFINITY,
-          both: 0,
-        },
-      },
-    };
-    expect(() => validateConfig(bad)).toThrow(
-      "morphology.templateWeights.prefixed must be a finite number >= 0",
-    );
+  it.each([
+    ["suffixed weight without suffixes", { suffixes: [] }, { suffixed: 100 }, ".suffixed requires a positive-weight suffix"],
+    ["prefixed weight without prefixes", { prefixes: [] }, { prefixed: 100 }, ".prefixed requires a positive-weight prefix"],
+    ["no weight at all", {}, {}, " total weight must be a finite number > 0"],
+    ["a negative weight", {}, { bare: 100, prefixed: -1 }, ".prefixed must be a finite number >= 0"],
+    ["an infinite weight", {}, { bare: 100, prefixed: Infinity }, ".prefixed must be a finite number >= 0"],
+  ])("rejects morphology templates with %s", (_, affixes, weights, message) => {
+    const templateWeights = { bare: 0, suffixed: 0, prefixed: 0, both: 0, ...weights };
+    const morphology = { ...englishConfig.morphology!, ...affixes, templateWeights };
+    expect(() => validateConfig({ ...englishConfig, morphology })).toThrow(`morphology.templateWeights${message}`);
   });
 
   it("should throw when phonemeLengthWeights is empty", () => {

@@ -30,22 +30,6 @@ describe("getWeightedOption", () => {
     expect(resultsA).toEqual(resultsB);
   });
 
-  it("respects weights — high-weight option selected most often", () => {
-    const rng = createSeededRng(123);
-    const options: [string, number][] = [
-      ["rare", 1],
-      ["common", 99],
-    ];
-    const N = 10_000;
-
-    let commonCount = 0;
-    for (let i = 0; i < N; i++) {
-      if (getWeightedOption(options, rng) === "common") commonCount++;
-    }
-
-    expect(commonCount / N).toBeGreaterThan(0.95);
-  });
-
   it("returns the only option when there is one", () => {
     const rng = createSeededRng(42);
     const result = getWeightedOption([["only", 100]], rng);

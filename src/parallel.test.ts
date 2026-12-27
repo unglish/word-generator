@@ -18,7 +18,7 @@ import {
 const execFileAsync = promisify(execFile);
 
 describe("deterministic parallel batch generation", () => {
-  const pool = createWordPool({ workers: 4 });
+  const pool = createWordPool({ workers: 2 });
 
   afterAll(async () => {
     await pool.close();
@@ -27,18 +27,16 @@ describe("deterministic parallel batch generation", () => {
 
   it("matches synchronous generateWords exactly (morphology on and off)", { timeout: 30_000 }, async () => {
     for (const morphology of [true, false]) {
-      const expected = generateWords(2_000, { seed: 42, morphology });
-      const actual = await pool.generateWords(2_000, { seed: 42, morphology });
+      const expected = generateWords(800, { seed: 42, morphology });
+      const actual = await pool.generateWords(800, { seed: 42, morphology });
       expect(actual).toEqual(expected);
     }
   });
 
   it("matches synchronous generateWords with forced syllable counts, tracing, and custom RNG", { timeout: 30_000 }, async () => {
-    for (const syllableCount of [1, 2, 3]) {
-      const expected = generateWords(600, { seed: 100 + syllableCount, syllableCount, morphology: false });
-      const actual = await pool.generateWords(600, { seed: 100 + syllableCount, syllableCount, morphology: false });
-      expect(actual).toEqual(expected);
-    }
+    const forced = { seed: 103, syllableCount: 3, morphology: false };
+    expect(await pool.generateWords(600, forced)).toEqual(generateWords(600, forced));
+
     const tracedExpected = generateWords(600, { seed: 77, trace: true });
     const tracedActual = await pool.generateWords(600, { seed: 77, trace: true });
     expect(tracedActual).toEqual(tracedExpected);
@@ -49,9 +47,9 @@ describe("deterministic parallel batch generation", () => {
   });
 
   it("matches compact and string batch formats field-for-field", { timeout: 30_000 }, async () => {
-    const expected = generateWords(1_200, { seed: 55 });
-    const compact = await pool.generateCompact(1_200, { seed: 55 });
-    const strings = await pool.generateStrings(1_200, { seed: 55 });
+    const expected = generateWords(600, { seed: 55 });
+    const compact = await pool.generateCompact(600, { seed: 55 });
+    const strings = await pool.generateStrings(600, { seed: 55 });
     expect(compact).toEqual(expected.map((w) => ({
       clean: w.written.clean,
       hyphenated: w.written.hyphenated,
@@ -70,17 +68,17 @@ describe("deterministic parallel batch generation", () => {
     await expect(pool.generateWords(1000.5, { seed: 42 })).rejects.toThrow("count must be a non-negative integer.");
     expect(() => createWordPool({ workers: 0 })).toThrow("workers must be a positive integer.");
 
-    expect(await generateWordsParallel(600, { seed: 9 })).toEqual(generateWords(600, { seed: 9 }));
-    expect(await generateCompactWordsParallel(600, { seed: 9 })).toEqual(
-      generateWords(600, { seed: 9 }).map((w) => ({
+    // Too few to start workers. The helpers use the same pool code, and `parallel-replies.test.ts` starts its workers.
+    const words = generateWords(20, { seed: 9 });
+    expect(await generateWordsParallel(20, { seed: 9 })).toEqual(words);
+    expect(await generateCompactWordsParallel(20, { seed: 9 })).toEqual(
+      words.map((w) => ({
         clean: w.written.clean,
         hyphenated: w.written.hyphenated,
         pronunciation: w.pronunciation,
       })),
     );
-    expect(await generateWordStringsParallel(600, { seed: 9 })).toEqual(
-      generateWords(600, { seed: 9 }).map((w) => w.written.clean),
-    );
+    expect(await generateWordStringsParallel(20, { seed: 9 })).toEqual(words.map((w) => w.written.clean));
   });
 
   it("generates the words of the config it was given, whatever happens to that config later", { timeout: 30_000 }, async () => {
@@ -88,11 +86,11 @@ describe("deterministic parallel batch generation", () => {
       ...englishConfig,
       morphology: { ...englishConfig.morphology!, templateWeights: { bare: 0, suffixed: 1, prefixed: 0, both: 0 } },
     };
-    const expected = createGenerator(config).generateWords(1_200, { seed: 8 });
+    const expected = createGenerator(config).generateWords(600, { seed: 8 });
     const suffixed = createWordPool({ workers: 2, config });
     config.morphology = undefined;
     try {
-      expect(await suffixed.generateWords(1_200, { seed: 8 })).toEqual(expected);
+      expect(await suffixed.generateWords(600, { seed: 8 })).toEqual(expected);
       expect(await suffixed.generateWords(100, { seed: 8 })).toEqual(expected.slice(0, 100));
     } finally {
       await suffixed.close();

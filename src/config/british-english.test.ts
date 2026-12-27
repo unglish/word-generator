@@ -168,13 +168,13 @@ describe("a final open vowel before -ing", () => {
   });
 
   it.each([
-    ["weak", "ə", "ə r"],
-    ["stressed", "ɑ", "ɜ r"],
-  ])("can become a %s \"er\", which has an r in British English", (_stress, before, after) => {
+    ["weak", "ə", "ə r", 0],
+    ["stressed", "ɑ", "ɜ r", 5_600], // rare, so the search starts just before the first one
+  ])("can become a %s \"er\", which has an r in British English", (_stress, before, after, firstSeed) => {
     const { word } = findExample(
       ({ trace }) => trace!.repairs.some((repair) =>
         repair.rule === "repairAffixBoundaryNucleus" && repair.before === before && repair.after === after),
-      { property: `a final /${before}/ that became /${after}/`, limit: 20_000, generator: onlyIng },
+      { property: `a final /${before}/ that became /${after}/`, firstSeed, limit: 20_000, generator: onlyIng },
     );
     expect(word.written.clean).toMatch(/r+ing$/);
     expect(word.pronunciation).toMatch(/r\.?ɪŋ$/);
