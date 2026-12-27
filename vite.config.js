@@ -47,6 +47,7 @@ export default defineConfig(({ mode }) => {
         main: resolve(__dirname, 'demo/index.html'),
         review: resolve(__dirname, 'demo/review.html'),
         vocal: resolve(__dirname, 'demo/vocal.html'),
+        yule: resolve(__dirname, 'demo/yule.html'),
         worker: resolve(__dirname, 'src/worker-entry.js')
       },
       output: {
