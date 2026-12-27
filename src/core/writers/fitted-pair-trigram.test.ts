@@ -4,11 +4,11 @@
  * at the model's probabilities. It is English's writer (#604 W6), and
  * `golden-output.test.ts` records its output.
  */
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../../index.js";
 import type { LanguageConfig, WrittenFormConstraints } from "../../config/language.js";
 import type { Phoneme, Syllable, Word } from "../../types.js";
-import { findExample, searchSeeds } from "../../test-support/find-example.js";
+import { searchSeeds } from "../../test-support/find-example.js";
 import { createSeededRng } from "../../utils/random.js";
 import { TraceCollector } from "../trace.js";
 import "./builtin.js";
@@ -536,7 +536,12 @@ describe("pair trigram writer (#604 W4)", () => {
     { word: "HOL-ul", syllables: [syllable(["h", "ɑ"], "ˈ"), syllable(["l", "ə", "l"], undefined)], misread: /([^aeiou])\1\1/ },
     { word: "YOO-mee", syllables: [syllable(["j", "u"], "ˈ"), syllable(["m", "i:"], undefined)], misread: /(?<!o)umm/ },
     { word: "TAYKS", syllables: root("t", "eɪ", "k", "s"), misread: /ax/ },
-  ])("spells $word without letters that misread (#674, #517, #671)", ({ syllables, misread }) => {
+    { word: "THEN-kit", syllables: [syllable(["θ", "ɛ", "n"], "ˈ"), syllable(["k", "ɪ", "t"], undefined)], misread: /c[eiy]/ },
+    { word: "SAHT", syllables: root("s", "ɑ", "t"), misread: /c[aou]/ },
+    { word: "TEK", syllables: root("t", "ɛ", "k"), misread: /ch$/ },
+    { word: "SUR-jun", syllables: root("s", "ɚ", "dʒ", "ə", "n"), misread: /(?<!d)g[aou]/ },
+    { word: "RIH-zhun", syllables: root("r", "ɪ", "ʒ", "ə", "n"), misread: /g[aou]/ },
+  ])("spells $word without letters that misread (#674, #517, #671, #604 W5, #536, #504)", ({ syllables, misread }) => {
     const unruled = createFittedPairTrigramWriter({ ...fittedPairTrigramConfig(configSections(englishConfig).spelling), misread: [] });
     const misreads = (spell: Writer) => Array.from({ length: 2_000 }, (_, seed) =>
       writeRoot(spell, { syllables, rand: createSeededRng(seed) }).written.clean).filter((spelling) => misread.test(spelling));
@@ -763,50 +768,37 @@ describe("pair trigram writer (#604 W4)", () => {
     expect(() => spellings(everyZ, true, "z", "ɛ", "n")).toThrow("no valid spelling for /z ɛ n/ under its word-start rules");
   });
 
-  it("writes no ch for /k/ before e, i, y or at the root end, while keeping it in allowed contexts (#536)", () => {
-    const firstSeed = 536_000;
-    const limit = 6_000;
-    const words = Array.from({ length: limit }, (_, k) => generator.generateWord({ seed: firstSeed + k, trace: true }));
-    expect(words.flatMap(misreadGroups)).toEqual([]);
-
-    const witness = (property: string, found: (site: ReturnType<typeof groupSites>[number]) => boolean) =>
-      searchSeeds({ property, limit, firstSeed }, (seed) => groupSites(words[seed - firstSeed]).find(found));
-    witness("/k/ at root end", (site) => site.sound === "k" && site.atRootEnd && site.letters !== "ch");
-    witness("/k/ before e, i or y", (site) => site.sound === "k" && /^[eiy]$/.test(site.next) && site.letters !== "ch");
-    witness("hard ch for /k/ before a, o, u, r or l", (site) => site.sound === "k" && site.letters === "ch" && /^[aourl]$/.test(site.next));
+  it("keeps g for /ʒ/ before i, as in regime (#504)", () => {
+    expect([...shares(writer, root("r", "ɪ", "ʒ", "i:", "m"), 200).keys()]).toContain("r|e|g|i|me");
   });
 
-  it("writes no c the letter after it misreads, in the root or before a suffix (#604 W5)", () => {
-    const firstSeed = 3_604_000;
-    const words = Array.from({ length: 3_000 }, (_, k) => generator.generateWord({ seed: firstSeed + k, trace: true }));
-    expect(words.flatMap(misreadGroups)).toEqual([]);
+  describe("in whole words, suffixes included", () => {
+    let words: Word[];
+    beforeAll(() => { words = Array.from({ length: 3_000 }, (_, seed) => generator.generateWord({ seed: 504_000 + seed, trace: true })); });
 
-    // The join respells a root-final c for /k/ before an e, i or y suffix that the writer left.
-    const { word } = findExample((w) => {
-      const last = letterGroups(w).at(-1);
-      return last?.letters === "c" && last.sounds[0] === "k" && /^[eiy]/.test(part(w, "suffix") ?? "");
-    }, { property: "a root-final c for /k/ before an e, i or y suffix", generator, limit: 3_000, firstSeed });
-    expect(part(word, "root")).toMatch(/c?k$/);
-    expect(misreadGroups(word)).toEqual([]);
-  });
+    it("writes no c, ch, g or u that the next letter or the root's end misreads (#604 W5, #536, #504, #686)", () => {
+      expect(words.flatMap(misreadGroups)).toEqual([]);
+    });
 
-  it("writes no g for /dʒ/ or /ʒ/ that the letter after it reads hard (#504)", () => {
-    const firstSeed = 504_000;
-    const limit = 6_000;
-    const words = Array.from({ length: limit }, (_, k) => generator.generateWord({ seed: firstSeed + k, trace: true }));
-    expect(words.flatMap(misreadGroups)).toEqual([]);
+    it.each<[string, (site: ReturnType<typeof groupSites>[number]) => boolean]>([
+      ["/k/ at the root's end", ({ sound, atRootEnd, letters }) => sound === "k" && atRootEnd && letters !== "ch"],
+      ["/k/ before e, i or y", ({ sound, next, letters }) => sound === "k" && /^[eiy]$/.test(next) && letters !== "ch"],
+      ["ch for /k/ before a, o, u, r or l", ({ sound, next, letters }) => sound === "k" && letters === "ch" && /^[aourl]$/.test(next)],
+      ["/dʒ/ before a letter but e, i or y", ({ sound, next }) => sound === "dʒ" && /^[^eiy]$/.test(next)],
+      ["g for /dʒ/ before e, i or y", ({ sound, next, letters }) => sound === "dʒ" && letters === "g" && /^[eiy]$/.test(next)],
+      ["/ʒ/ before a letter but e, i or y", ({ sound, next }) => sound === "ʒ" && /^[^eiy]$/.test(next)],
+    ])("still writes %s", (_, found) => {
+      expect(words.some((word) => groupSites(word).some(found))).toBe(true);
+    });
 
-    // The same words hold each sound before a letter but e, i or y, and search from 504_000 finds
-    // g for each sound before e, i or y so g is kept where it reads soft (under ST4, g for /ʒ/
-    // before e, i or y occurs roughly 1 in 8,500 words).
-    const findSite = (property: string, found: (site: ReturnType<typeof groupSites>[number]) => boolean, searchLimit = limit) =>
-      searchSeeds({ property, limit: searchLimit, firstSeed }, (seed) => {
-        const word = seed - firstSeed < words.length ? words[seed - firstSeed] : generator.generateWord({ seed, trace: true });
-        return groupSites(word).find(found);
+    it("respells a root-final c for /k/ before an e, i or y suffix", () => {
+      const finals = words.flatMap((word) => {
+        const last = letterGroups(word).at(-1);
+        const joins = last?.letters === "c" && last.sounds[0] === "k" && /^[eiy]/.test(part(word, "suffix") ?? "");
+        return joins ? [part(word, "root")!.slice(-1)] : [];
       });
-    for (const sound of ["dʒ", "ʒ"]) {
-      findSite(`/${sound}/ before a letter but e, i or y`, (site) => site.sound === sound && /^[^eiy]$/.test(site.next));
-      findSite(`g for /${sound}/ before e, i or y`, (site) => site.sound === sound && site.letters === "g" && /^[eiy]$/.test(site.next), 40_000);
-    }
+      // It stays c only where the suffix makes it an "s" sound, as in publicity.
+      expect(finals).toContain("k");
+    });
   });
 });

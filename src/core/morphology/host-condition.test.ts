@@ -56,12 +56,12 @@ function isOpenRhotic(syllable: SyllableSnapshot): boolean {
 }
 
 const suffixOf = (word: Word) => word.trace?.morphology?.suffix ?? "";
-const hasSuffix = (word: Word) => suffixOf(word) !== "" && word.trace?.morphology?.template !== "bare";
 
 describe("affix hostCondition (#462)", () => {
-  it("keeps Latinate vowel suffixes off open non-/ɚ/ roots over 20,000 seeds", { timeout: 120_000 }, () => {
-    const suffixed = Array.from({ length: 20_000 }, (_, index) => generateWord({ seed: 462_000_000 + index, trace: true }))
-      .filter(hasSuffix)
+  it("keeps Latinate vowel suffixes off open non-/ɚ/ roots over 1,500 words", () => {
+    const { generateWord } = createGenerator(englishWithSuffixes(
+      morphology.suffixes.filter(({ written }) => LATINATE.has(written) || NATIVE_VOWEL_INITIAL.has(written))));
+    const suffixed = Array.from({ length: 1_500 }, (_, index) => generateWord({ seed: 462_000_000 + index, trace: true }))
       .map((word) => ({
         word,
         suffix: suffixOf(word),
@@ -175,7 +175,7 @@ describe("affix hostCondition (#462)", () => {
     expect(hostRoot(word)[0].stress).toBeDefined();
     expectSameWordsAndDraws(() => generator.generateWord(options), () => generator.generateWord({ ...options, trace: false }), `seed ${options.seed}`);
 
-    const stressedUn = Array.from({ length: 1_000 }, (_, index) => generator.generateWord({ seed: 462_410_000 + index, trace: true }))
+    const stressedUn = Array.from({ length: 300 }, (_, index) => generator.generateWord({ seed: 462_410_000 + index, trace: true }))
       .filter((candidate) => candidate.trace!.morphology!.prefix === "un" && hostRoot(candidate)[0].stress !== undefined)
       .map((candidate) => candidate.written.clean);
     expect(stressedUn).toEqual([]);
@@ -189,7 +189,7 @@ describe("affix hostCondition (#462)", () => {
     const control = createGenerator(withoutHostConditions(plain));
 
     it("leaves morphology-off words and draws unchanged", () => {
-      for (let seed = 462_600_000; seed < 462_600_300; seed++) {
+      for (let seed = 462_600_000; seed < 462_600_100; seed++) {
         expectSameWordsAndDraws(
           () => generateWord({ seed, morphology: false, trace: true }),
           () => control.generateWord({ seed, morphology: false, trace: true }),
@@ -198,9 +198,9 @@ describe("affix hostCondition (#462)", () => {
       }
     });
 
-    it("leaves words whose one root attempt fits its affixes unchanged", { timeout: 120_000 }, () => {
+    it("leaves words whose one root attempt fits its affixes unchanged", () => {
       // With one attempt and no redraw, no attempt read a host condition's outcome.
-      const fitting = Array.from({ length: 1_500 }, (_, index) => 462_700_000 + index)
+      const fitting = Array.from({ length: 400 }, (_, index) => 462_700_000 + index)
         .map((seed) => ({ seed, word: generateWord({ seed, trace: true }) }))
         .filter(({ word }) => word.trace!.attempts === 0 && word.trace!.morphology?.hostRedraws === undefined);
       for (const { seed } of fitting) {

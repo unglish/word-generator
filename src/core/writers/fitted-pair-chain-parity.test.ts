@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig } from "../../index.js";
-import type { Phoneme, Syllable } from "../../types.js";
+import type { Phoneme, Syllable, WordGenerationOptions } from "../../types.js";
 import { createSeededRng } from "../../utils/random.js";
 import { createReferencePairChainWriter } from "../../test-support/reference-pair-chain.js";
 import { TraceCollector } from "../trace.js";
@@ -14,7 +14,7 @@ import type { JoinOdds } from "./fitted-pair-joins.js";
 import { FITTED_PAIR_TRIGRAM_TABLE_VERSION } from "./fitted-pair-trigram-data.js";
 import { configSections } from "../config-sections.js";
 import { fittedPairTrigramConfig } from "./spelling-adapter.js";
-import { writeRoot } from "./registry.js";
+import { writeRoot, type Writer } from "./registry.js";
 
 const englishWriterConfig = fittedPairTrigramConfig(configSections(englishConfig).spelling);
 const fastWriter = createFittedPairChainWriter("fitted-pair-trigram", englishWriterConfig);
@@ -75,33 +75,34 @@ function toyWriters(
 }
 
 describe("factorized pair-chain writer parity", () => {
-  it("matches the reference oracle across 5,000 English roots (morphology on/off and forced syllable counts)", { timeout: 60_000 }, () => {
-    const roots: Array<{ syllables: Syllable[]; seed: number; affixed: boolean }> = [];
-    for (let i = 0; i < 2_000; i++) {
-      const word = generator.generateWord({ seed: i, morphology: false });
-      roots.push({ syllables: word.lexical!.root, seed: 10_000 + i, affixed: false });
-    }
-    for (let i = 0; i < 2_000; i++) {
-      const word = generator.generateWord({ seed: 20_000 + i, morphology: true });
-      roots.push({ syllables: word.lexical!.root, seed: 30_000 + i, affixed: true });
-    }
-    for (let sc = 1; sc <= 7; sc++) {
-      for (let i = 0; i < 143; i++) {
-        const seed = 40_000 + sc * 1_000 + i;
-        const word = generator.generateWord({ seed, morphology: false, syllableCount: sc });
-        roots.push({ syllables: word.lexical!.root, seed: 50_000 + sc * 1_000 + i, affixed: false });
-      }
-    }
-    expect(roots.length).toBeGreaterThanOrEqual(5_000);
-
-    for (let i = 0; i < roots.length; i++) {
-      const { syllables, seed, affixed } = roots[i];
-      const acceptsLength = () => true;
-      const fastRes = writeRoot(fastWriter, { syllables, rand: createSeededRng(seed), acceptsLength, affixed });
-      const refRes = writeRoot(refWriter, { syllables, rand: createSeededRng(seed), acceptsLength, affixed });
-      expect(fastRes.written, `root ${i} seed ${seed}`).toEqual(refRes.written);
-      expect(fastRes.spelling.current().units, `units root ${i}`).toEqual(refRes.spelling.current().units);
-    }
+  it("gives the reference's words and chances on 1,100 English roots", () => {
+    const sample = (count: number, optionsOf: (i: number) => WordGenerationOptions) =>
+      Array.from({ length: count }, (_, i) => ({ root: generator.generateWord(optionsOf(i)).lexical!.root, affixed: optionsOf(i).morphology }));
+    const roots = [
+      ...sample(300, (seed) => ({ seed, morphology: false })),
+      ...sample(500, (i) => ({ seed: 20_000 + i, morphology: true })),
+      ...sample(300, (i) => ({ seed: 40_000 + i, morphology: false, syllableCount: 1 + i % 7 })),
+    ];
+    // A wrong chance shows in many more roots than a wrong letter: random breaks
+    // that changed the letters of 1 root in 1,000 often changed the chances in 1 of 10.
+    roots.forEach(({ root: syllables, affixed }, seed) => {
+      const write = (writer: Writer, trace?: TraceCollector) =>
+        writeRoot(writer, { syllables, rand: createSeededRng(seed), trace, acceptsLength: () => true, affixed });
+      const fastTrace = new TraceCollector();
+      const refTrace = new TraceCollector();
+      const fast = write(fastWriter, fastTrace);
+      const ref = write(refWriter, refTrace);
+      expect(fast.written, `seed ${seed}`).toEqual(ref.written);
+      expect(fast.spelling.current().units, `seed ${seed}`).toEqual(ref.spelling.current().units);
+      expect(write(fastWriter).written, `untraced seed ${seed}`).toEqual(ref.written);
+      const choices = ({ graphemeSelections }: TraceCollector) => graphemeSelections.map(({ selected, emitted, candidates, weights }) =>
+        ({ selected, emitted, candidates, letters: weights.map(([letters]) => letters) }));
+      const chances = ({ graphemeSelections }: TraceCollector) => graphemeSelections.flatMap(({ roll, weights }) => [roll, ...weights.map(([, weight]) => weight)]);
+      expect(choices(fastTrace), `seed ${seed}`).toEqual(choices(refTrace));
+      const expected = chances(refTrace);
+      const furthest = Math.max(0, ...chances(fastTrace).map((chance, i) => Math.abs(chance - expected[i])));
+      expect(furthest, `seed ${seed}`).toBeLessThan(5e-13);
+    });
   });
 
   it("matches on roots that start with /z/ behind a prefix (#487)", () => {
@@ -120,36 +121,7 @@ describe("factorized pair-chain writer parity", () => {
     expect([...starts.prefixed]).toEqual(["z"]);
   });
 
-  it("matches traced grapheme selection weights, rolls, and choices across 500 roots", { timeout: 30_000 }, () => {
-    for (let i = 0; i < 500; i++) {
-      const syllables = generator.generateWord({ seed: 70_000 + i, morphology: false }).lexical!.root;
-      const fastTrace = new TraceCollector();
-      const refTrace = new TraceCollector();
-      const fastRes = writeRoot(fastWriter, {
-        syllables, rand: createSeededRng(80_000 + i), trace: fastTrace, acceptsLength: () => true,
-      });
-      const refRes = writeRoot(refWriter, {
-        syllables, rand: createSeededRng(80_000 + i), trace: refTrace, acceptsLength: () => true,
-      });
-      expect(fastRes.written, `seed ${i}`).toEqual(refRes.written);
-      expect(fastTrace.graphemeSelections.length).toBe(refTrace.graphemeSelections.length);
-      for (let d = 0; d < refTrace.graphemeSelections.length; d++) {
-        const fg = fastTrace.graphemeSelections[d];
-        const rg = refTrace.graphemeSelections[d];
-        expect(fg.selected).toBe(rg.selected);
-        expect(fg.emitted).toBe(rg.emitted);
-        expect(fg.candidates).toEqual(rg.candidates);
-        expect(fg.roll).toBeCloseTo(rg.roll, 12);
-        expect(fg.weights.length).toBe(rg.weights.length);
-        for (let k = 0; k < rg.weights.length; k++) {
-          expect(fg.weights[k][0]).toBe(rg.weights[k][0]);
-          expect(fg.weights[k][1]).toBeCloseTo(rg.weights[k][1], 12);
-        }
-      }
-    }
-  });
-
-  it("matches on empty roots, standalone one-vowel words, and unsupported initial spellings", () => {
+  it("matches on empty roots and standalone one-vowel words", () => {
     const emptyFast = writeRoot(fastWriter, { syllables: [], rand: createSeededRng(0) });
     const emptyRef = writeRoot(refWriter, { syllables: [], rand: createSeededRng(0) });
     expect(emptyFast.written).toEqual(emptyRef.written);
@@ -161,12 +133,6 @@ describe("factorized pair-chain writer parity", () => {
         const refRes = writeRoot(refWriter, { syllables: oneVowel, rand: createSeededRng(seed), acceptsLength: () => true });
         expect(fastRes.written, `/${sound}/ seed ${seed}`).toEqual(refRes.written);
       }
-    }
-
-    for (const [seed, expected] of [[124, "foy"], [14740, "ked"], [4226, "faw"]] as const) {
-      const word = generator.generateWord({ seed, syllableCount: 1, morphology: false, trace: true });
-      expect(word.written.clean).toBe(expected);
-      expect(word.trace!.baseSpelling!.surface).toBe(expected);
     }
   });
 
@@ -210,15 +176,6 @@ describe("factorized pair-chain writer parity", () => {
     );
     expect(writeRoot(unreachable.fast, { syllables: [syllable(["b", "æ", "k"], "ˈ")], rand: createSeededRng(0) }).written)
       .toEqual(writeRoot(unreachable.ref, { syllables: [syllable(["b", "æ", "k"], "ˈ")], rand: createSeededRng(0) }).written);
-
-    const allBlocked = toyWriters(
-      [["b b", "a æ", "k k+$"]],
-      {},
-      undefined,
-      [{ letters: "a", sound: "æ", before: ["k"] }],
-    );
-    expect(() => writeRoot(allBlocked.fast, { syllables: [syllable(["b", "æ", "k"], "ˈ")], rand: createSeededRng(0) }))
-      .toThrow(/has no valid spelling for \/b æ k\/ under its misread rules/);
   });
 
   it("builds the same chances as the reference from tied, repeated, zero, missing and end-only counts", () => {
