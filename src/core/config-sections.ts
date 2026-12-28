@@ -41,7 +41,6 @@ export interface RootSection extends RootRulesConfig {
   engine: string;
   model: FittedEngineTables;
   shape: RootShapeWeights;
-  /** Lengths of the root's first onset and last coda, which the pipeline draws. */
   edges: {
     initial?: GenerationWeights["onsetLength"]["rootInitial"];
     final?: GenerationWeights["codaLength"]["rootFinal"];
