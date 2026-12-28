@@ -217,26 +217,25 @@ describe("vowel harmony", () => {
     const attract = { stressEffect: "attract-preceding" } as const;
 
     it.each<[string, () => LanguageConfig]>([
-      ["a suffix rule", () => withSuffixes(open(), suffix("æ", toBack(["i"], "preceding")))],
-      ["a suffix rule and a second suffix", () => withSecond(open(), suffix("æ", toBack(["i"], "preceding")), suffix("u"))],
+      ["a suffix rule", () => withSuffixes(open(), suffix("a", toBack(["i"], "preceding")))],
+      ["a suffix rule and a second suffix", () => withSecond(open(), suffix("a", toBack(["i"], "preceding")), suffix("y"))],
       ["a neutral suffix's rule and a second suffix", () => withSecond(open(), suffix("i", toBack(["i"], "preceding")), suffix("æ"))],
       ["a neutral suffix's boundary vowel and a second suffix", () => withSecond(open(),
         suffix("i", { openFinalNucleusReplacements: [{ sources: ["i"], replacements: [["u", 1]] }] }), suffix("æ"))],
       ["a boundary vowel", () => withSuffixes(open(),
-        suffix("æ", { openFinalNucleusReplacements: [{ sources: ["i"], replacements: [["u", 1]] }] }))],
+        suffix("a", { openFinalNucleusReplacements: [{ sources: ["i"], replacements: [["u", 1]] }] }))],
       ["a stress repair and then a suffix rule", () => banned(withSuffixes(open(),
-        suffix("æ", { ...attract, ...toBack(front, "preceding") })), "i")],
+        suffix("a", { ...attract, ...toBack(front, "preceding") })), "i")],
       ["a stress repair, a suffix rule and a second suffix", () => banned(withSecond(open(),
         suffix("i", { ...attract, ...toBack(front, "preceding") }), suffix("æ")), "i")],
       ["a stress repair of the first suffix", () => banned(withSecond(open(),
         suffix("y", { stressEffect: "primary", stressedNucleus: "y" }), suffix("u", attract)), "y")],
       ["the first suffix's stressed vowel", () => withSecond(open(), suffix("i", { stressedNucleus: "u" }), suffix("æ", attract))],
       ["a prefix rule and a second suffix", () => withPrefix(withSecond(open(), suffix("æ"), suffix("u")), toBack(["i"], "following"))],
+      ["a prefix rule, a neutral suffix and a second suffix", () => withPrefix(withSecond(open(), suffix("i"), suffix("æ")), toBack(["i"], "following"))],
+      ["a stress repair before a neutral suffix and a second suffix", () => banned(withSecond(open(), suffix("i", attract), suffix("æ")), "i")],
+      ["a stress repair of a neutral suffix before a second suffix", () => banned(withSecond(open(), suffix("i"), suffix("æ", attract)), "i")],
       ["a prefix rule and a stress repair", () => withPrefix(banned(withSuffixes(open(), suffix("æ", attract)), "i"), toBack(["i"], "following"))],
-      ["a suffix listed with both groups", () => withSuffixes(open(), suffix("æ", {
-        phonemes: ["k", "æ", "k", "u"], syllableCount: 2,
-        syllables: [{ onset: ["k"], nucleus: ["æ"], coda: [] }, { onset: ["k"], nucleus: ["u"], coda: [] }],
-      }))],
     ])("keeps one group with %s", (_, build) => {
       const config = build();
       const bare = createGenerator(config).generateWords(2000, { seed: 5, morphology: false });
@@ -247,50 +246,12 @@ describe("vowel harmony", () => {
       expect(mixed.map(({ syllables }) => vowels(syllables).join(" "))).toEqual([]);
     });
 
-    const endingsAfterNeutral = (config: LanguageConfig, count: number) => {
-      const bare = createGenerator(config).generateWords(2000, { seed: 5, morphology: false });
-      const neutral = words(config, 2000).filter((_, i) => groupsIn(vowels(bare[i].lexical!.root)) === 0);
-      return new Set(neutral.map(word => vowels(word.lexical!.syllables).slice(-count).join(" ")));
-    };
-    const form = (vowel: string, boundarySyllable: object) =>
-      ({ phonemes: ["k", vowel], syllableCount: 1, syllables: [{ onset: ["k"], nucleus: [vowel], coda: [] }], boundarySyllable });
-    const unstressed = { stress: ["unstressed" as const] };
-
-    it("keeps the vowel of the suffix form it attaches, not of a form it passes over", () => {
-      expect(endingsAfterNeutral(withSuffixes(open(), suffix("æ", { allomorphs: [form("u", unstressed)] })), 1)).toEqual(new Set(["u"]));
-      // This form fits only once the suffix has moved the stress beside it.
-      const moved = suffix("æ", { ...attract, allomorphs: [form("u", { stress: ["primary"] })] });
-      expect(endingsAfterNeutral(withSuffixes(open(), moved), 1)).toEqual(new Set(["u"]));
-    });
-
-    it("lets the second suffix keep its vowel when the first one's attached form is neutral", () => {
-      const config = withSecond(open(), suffix("æ", { allomorphs: [form("i", unstressed)] }), suffix("u"));
-      expect(endingsAfterNeutral(config, 2)).toEqual(new Set(["i u"]));
-    });
-
-    it("matches a boundary vowel to the form that the boundary vowel calls for", () => {
-      const config = withSuffixes(open(), suffix("i", {
-        openFinalNucleusReplacements: [{ sources: ["i", "e"], replacements: [["æ", 1]] }],
-        allomorphs: [form("u", { nucleus: { sounds: ["a", "æ"] } })],
-      }));
-      expect(endingsAfterNeutral(config, 2)).toEqual(new Set(["a u"]));
-    });
-
-    it("draws the same boundary vowel that decided the suffix form", () => {
-      // A drawn /a/ keeps the listed back form, and /e/ calls for the front one.
-      const config = withSuffixes(open(), suffix("u", {
-        openFinalNucleusReplacements: [{ sources: ["i"], replacements: [["a", 1], ["e", 1]] }],
-        allomorphs: [form("æ", { nucleus: { sounds: ["e"] } })],
-      }));
-      expect(endingsAfterNeutral(config, 2)).toEqual(new Set(["a u", "e æ"]));
-    });
-
-    it("matches a boundary vowel to the suffix's listed vowel", () => {
-      const config = withSuffixes(open(), suffix("æ", { openFinalNucleusReplacements: [{ sources: ["i"], replacements: [["u", 1]] }] }));
-      const batch = createGenerator(config).generateWords(2000, { seed: 5, morphology: false });
-      const neutral = new Set(batch.flatMap((word, i) => groupsIn(vowels(word.lexical!.root)) === 0 ? [i] : []));
-      const endings = words(config, 2000).filter((_, i) => neutral.has(i)).map(word => vowels(word.lexical!.syllables).slice(-2).join(" "));
-      expect(new Set(endings)).toEqual(new Set(["y æ", "e æ"]));
+    it("gives the word the suffix's group even if the suffix form it attaches is neutral", () => {
+      const neutralForm = { phonemes: ["k", "i"], syllableCount: 1, syllables: [{ onset: ["k"], nucleus: ["i"], coda: [] }] };
+      const first = suffix("æ", { allomorphs: [{ ...neutralForm, boundarySyllable: { stress: ["unstressed"] } }] });
+      const config = withSecond(open(), first, suffix("u"));
+      const neutral = words(config, 2000).filter(word => groupsIn(vowels(word.lexical!.root)) === 0);
+      expect(new Set(neutral.map(word => vowels(word.lexical!.syllables).slice(-2).join(" ")))).toEqual(new Set(["i y"]));
     });
 
     it("makes the second suffix follow the first one's listed vowel, even after a repair makes it neutral", () => {
@@ -322,7 +283,7 @@ describe("vowel harmony", () => {
   });
 
   it("draws from the other group when a boundary vowel defeats a stress redraw", () => {
-    const config = withSuffixes(harmonic(), suffix("æ", {
+    const config = withSuffixes(harmonic(), suffix("a", {
       stressEffect: "attract-preceding", openFinalNucleusReplacements: [{ sources: ["a"], replacements: [["u", 1]] }],
     }));
     config.phonology.stress = { rule: "first", nucleus: { stressedNucleusBan: ["u", "i"] } };
@@ -421,6 +382,59 @@ describe("vowel harmony", () => {
     const generator = createGenerator(config);
     delete config.phonology.vowelHarmony;
     expect(generator.generateWords(100, { seed: 5 })).toEqual(expected);
+  });
+
+  it("rejects a suffix that lists vowels from two groups", () => {
+    const form = { phonemes: ["k", "u"], syllableCount: 1, syllables: [{ onset: ["k"], nucleus: ["u"], coda: [] }] };
+    const mixed: Partial<Affix>[] = [
+      { syllables: [{ onset: ["k"], nucleus: ["æ"], coda: [] }, { onset: ["k"], nucleus: ["u"], coda: [] }], syllableCount: 2 },
+      { allomorphs: [{ ...form, boundarySyllable: { stress: ["primary"] } }] },
+      { morphophonemicRules: [{ name: "back", target: "nucleus", replaceSound: "u", phonologicalCondition: { position: "preceding", sounds: ["i"] } }] },
+      { openFinalNucleusReplacements: [{ sources: ["i"], replacements: [["u", 1]] }] },
+      { stressedNucleus: "u" },
+    ];
+    for (const extra of mixed) {
+      const config = withSuffixes(harmonic(), suffix("æ", extra));
+      expect(() => createGenerator(config)).toThrow(/Suffix "-kæ" lists vowels from two .* groups/);
+      config.morphology!.templateWeights = { bare: 1, suffixed: 0, prefixed: 0, both: 0 };
+      expect(() => createGenerator(config)).not.toThrow();
+    }
+  });
+
+  it("tries other edge lengths when harmony leaves no root with the first ones", () => {
+    // Only front vowels can start a word and only back ones can end a root, so every root needs an onset.
+    const config = withSuffixes(open(), suffix("a"));
+    delete config.spelling;
+    config.phonology.syllableStructure.maxOnsetLength = 2;
+    config.root.generationWeights.codaLength.rootFinal = { counts: {}, lengths: { 2: { 4: [[0, 1]] } } };
+    config.root.generationWeights.onsetLength.rootInitial = { 2: { 4: { 0: [[0, 1], [1, 1]] } } };
+    config.root.generationWeights.onsetLength.followingNucleus = [[1, 1], [2, 1]];
+    config.targets = { phonemeLengthWeights: [[4, 1]], phonemeToSyllableWeights: { 4: [[2, 1]] } };
+    for (const phone of config.phonology.phonemes) {
+      const edge = { initial: Number(front.includes(phone.sound)), medial: 1, final: Number(back.includes(phone.sound)) };
+      if (config.phonology.phonemeMaps.nucleus.has(phone.sound)) phone.nucleusWordPosition = edge;
+    }
+    for (const morphology of [true, false]) {
+      const roots = createGenerator(config).generateWords(100, { seed: 5, morphology }).map(word => word.lexical!.root);
+      expect(roots.every(root => root[0].onset.length === 1 && back.includes(vowels(root)[1]))).toBe(true);
+    }
+  });
+
+  it("names the suffix whose stress has no legal vowel", () => {
+    const failing = (...suffixes: Affix[]) => {
+      const config = withSuffixes(harmonic(), ...suffixes);
+      config.phonology.stress = { rule: "first", nucleus: { stressedNucleusBan: ["i"] } };
+      config.phonology.checkedVowels = [...back, ...front];
+      return config;
+    };
+    const named = (written: string) => new RegExp(`stress of "-${written}"`);
+    const primary = suffix("i", { written: "two", stressEffect: "primary" });
+    // Every root ends in /i/, so the first suffix never attaches and the second replaces it.
+    const unhosted = suffix("i", { written: "one", hostCondition: [{ nucleus: { sounds: ["a"] } }] });
+    expect(() => words(failing(unhosted, { ...primary, frequency: 0.001 }), 20)).toThrow(named("two"));
+    const config = failing(suffix("i", { written: "one" }), { ...primary, frequency: 0 });
+    config.morphology!.secondSuffixes = { one: { two: 1 } };
+    expect(() => words(config, 20)).toThrow(named("two"));
   });
 
   it("rejects groups it cannot apply", () => {

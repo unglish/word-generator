@@ -12,7 +12,7 @@ import { rootRepairsDropOnset } from "../repair.js";
 import {
   excludedCodaAfterOnset, isNucleusCompatibleWithFollowingOnset, isNucleusCompatibleWithOnset, isOnsetAllowedAfter,
 } from "../rime-compatibility.js";
-import { finishLexicalRoot, rootRules, type RootPhonology, type RootRules, type RootTargets, type SyllableRootEngine } from "../root-engine.js";
+import { finishLexicalRoot, NoLegalRoot, rootRules, type RootPhonology, type RootRules, type RootTargets, type SyllableRootEngine } from "../root-engine.js";
 import { matchingCodaPenalty, tripleNucleusPenalty, weightMatchingCoda } from "../root-repetition.js";
 import { primaryPositionsFor } from "../root-stress.js";
 import { adjustBoundary, repairVowelHiatus } from "../segment-boundaries.js";
@@ -181,7 +181,7 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
       failed.add(key());
       return false;
     };
-    if (!extend(positions.size > 0)) throw new Error(`phonotactics: no legal ${count}-syllable root with the configured sounds and weights.`);
+    if (!extend(positions.size > 0)) throw new NoLegalRoot(`phonotactics: no legal ${count}-syllable root with the configured sounds and weights.`);
     return syllables;
   }
 

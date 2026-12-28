@@ -49,6 +49,8 @@ type RepairRule = "repairStressedNuclei" | "repairFinalStressedNuclei" | "repair
 
 /** No vowel can carry the affix's stress here. Another root might avoid it. */
 export class UnrepairableStress extends Error {
+  /** The affixes that moved the stress. */
+  affixes?: Pick<MorphologyPlan, "prefix" | "suffix">;
   /** `rootIndex` is undefined for a suffix, whose vowel depends on the root's vowel group. */
   constructor(readonly rootIndex?: number) {
     super(`No eligible stressed nucleus for ${rootIndex === undefined ? "a suffix" : `root syllable ${rootIndex}`} after affixation.`);
@@ -314,7 +316,6 @@ export function repairAffixBoundaryNucleus(
   const { vowel, coda, edges } = options.length === 1 ? options[0][0] : getWeightedOption(options, context.rand);
   traceStage(context.trace, "repairAffixBoundaryNucleus", context.word, () => {
     syllable.nucleus[0] = vowel;
-    harmony.settle([vowel.sound]);
     syllable.coda = coda;
     context.trace?.recordRepair(
       "repairAffixBoundaryNucleus",

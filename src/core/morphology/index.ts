@@ -11,7 +11,7 @@ export {
   matchesAffixHost,
   prepareMorphology,
   prepareSecondSuffix,
-  settleOnSuffix,
+  suffixVowels,
   writeMorphology,
 } from "./attach.js";
 export type { PreparedMorphology } from "./attach.js";

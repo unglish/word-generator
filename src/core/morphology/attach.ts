@@ -248,31 +248,16 @@ export function resolveAllomorph(
   };
 }
 
-/**
- * After a neutral root, the suffix's listed vowels decide the word's group. Its
- * form can depend on the vowels and stress beside it, so attach it to a copy
- * first to see which form the word gets.
- */
-export function settleOnSuffix<Context extends WordGenerationContext>(
-  context: Context, harmony: WordHarmony, attach: (copy: Context, asListed: WordHarmony) => PreparedMorphology,
-): void {
-  if (harmony.settled) return;
-  const { rand } = context;
-  const draws: number[] = [];
-  const copy: Context = {
-    ...context,
-    word: { ...context.word, syllables: cloneSyllables(context.word.syllables) },
-    trace: undefined,
-    rand: () => {
-      const draw = rand();
-      draws.push(draw);
-      return draw;
-    },
-  };
-  const { suffix } = attach(copy, new WordHarmony(undefined, []));
-  for (const { nucleus } of suffix?.resolved.syllables ?? []) harmony.settle(nucleus);
-  // The word itself makes the same draws.
-  context.rand = () => draws.shift() ?? rand();
+/** Every vowel that a suffix can bring to a word: in its forms, in the rules it applies, and in the root vowel it replaces. */
+export function suffixVowels(suffix: Affix): string[] {
+  const forms: Pick<AffixForm, "syllables">[] = [suffix, ...suffix.allomorphs ?? []];
+  const stressed = optionalSetting(suffix, "stressedNucleus");
+  return [
+    ...forms.flatMap(({ syllables }) => syllables ?? []).flatMap(({ nucleus }) => nucleus),
+    ...(suffix.morphophonemicRules ?? []).flatMap(({ target, replaceSound }) => target === "nucleus" && replaceSound ? [replaceSound] : []),
+    ...(suffix.openFinalNucleusReplacements ?? []).flatMap(({ replacements }) => replacements.map(([sound]) => sound)),
+    ...(stressed ? [stressed] : []),
+  ];
 }
 
 /** Change the suffix's vowels to the word's group. A consonant can share a vowel's symbol, so leave those alone. */
@@ -593,7 +578,7 @@ export function prepareSecondSuffix(rt: GeneratorRuntime, context: WordGeneratio
   if (onset !== undefined && last.coda.at(-1)?.sound === onset) last.coda.pop();
   const index = context.word.syllables.length - 1;
   const plan = { template: "suffixed", suffix: second } as const;
-  settleOnSuffix(context, prepared.harmony, (copy, asListed) => prepareMorphology(rt, copy, plan, asListed));
+  prepared.harmony.settle(suffixVowels(second));
   prepared.second = { prepared: prepareMorphology(rt, context, plan, prepared.harmony), host };
   const stressed = optionalSetting(first, "stressedNucleus");
   const syllable = context.word.syllables[index];

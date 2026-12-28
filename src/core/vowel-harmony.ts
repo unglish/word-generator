@@ -32,6 +32,11 @@ export function harmonyGroup(harmony: VowelHarmony | undefined, syllables: Itera
   return undefined;
 }
 
+/** Whether these vowels all come from one group, apart from neutral ones. */
+export function shareGroup({ places }: VowelHarmony, sounds: readonly string[]): boolean {
+  return new Set(sounds.flatMap((sound) => places.get(sound)?.group ?? [])).size <= 1;
+}
+
 export function fitsHarmony(harmony: VowelHarmony | undefined, group: HarmonyGroup, sound: string): boolean {
   const place = harmony?.places.get(sound);
   return !place || group === undefined || place.group === group;
@@ -50,14 +55,9 @@ export class WordHarmony {
     return this.group !== undefined;
   }
 
-  /** Whether nothing can change the group any more. */
-  get settled(): boolean {
-    return !this.harmony || this.group !== undefined;
-  }
-
   settle(sounds: Iterable<string>): void {
-    if (this.settled) return;
-    for (const sound of sounds) this.group ??= this.harmony!.places.get(sound)?.group;
+    if (!this.harmony || this.group !== undefined) return;
+    for (const sound of sounds) this.group ??= this.harmony.places.get(sound)?.group;
   }
 
   fits(sound: string): boolean {

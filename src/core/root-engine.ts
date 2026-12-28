@@ -30,6 +30,9 @@ export interface RootTargets extends RootLengths {
   stressable?: ReadonlySet<number>;
 }
 
+/** The configured sounds and weights allow no root with these targets. */
+export class NoLegalRoot extends Error {}
+
 export type EngineStage =
   | "select_segments"
   | "adjust_boundary"
