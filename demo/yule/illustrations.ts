@@ -1,5 +1,6 @@
 // Original pen artwork from the five Moonstruck studies. Artwork uses its
 // own repeatable random stream and never advances the generator.
+import { lunarSurface } from "./moon.ts";
 type Pen = (d: string, w?: number, fill?: string, color?: string) => string;
 const W = "#fff",
   K = "#080808",
@@ -22,84 +23,6 @@ const star = (x: number, y: number, r: number, color = "#ffe5a0") =>
 const wire = (d: string, w = 2, c = K, fill = "none") => path(d, fill, c, w);
 const oval = (x: number, y: number, rx: number, ry: number, stroke = K, l = 2, fill = "none") =>
   `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" stroke="${stroke}" stroke-width="${l}" fill="${fill}"/>`;
-// Pale seas and ringed craters on the moon, placed as fractions of its radius
-// so both compositions share them. They keep to the sides of the disc, clear
-// of the faces drawn over its middle.
-const LUNAR_SEAS: readonly (readonly [x: number, y: number, size: number])[] = [
-  [-0.62, -0.62, 0.2],
-  [0.58, -0.7, 0.16],
-  [-0.48, -0.3, 0.17],
-  [0.6, -0.34, 0.19],
-];
-const LUNAR_CRATERS: readonly (readonly [x: number, y: number, size: number])[] = [
-  [-0.5, -0.8, 0.07],
-  [-0.74, -0.46, 0.05],
-  [-0.43, -0.58, 0.035],
-  [0.47, -0.84, 0.055],
-  [0.74, -0.52, 0.06],
-  [0.44, -0.55, 0.03],
-  [-0.86, -0.3, 0.035],
-  [0.88, -0.36, 0.03],
-  [-0.36, -0.88, 0.03],
-  [0.36, -0.9, 0.025],
-  [-0.66, -0.14, 0.045],
-  [0.78, -0.18, 0.04],
-];
-let lunarClips = 0;
-function lunarSurface(rad: number) {
-  const rand = dice(1969);
-  const seas = LUNAR_SEAS.map(([fx, fy, fs]) => {
-    const steps = 12;
-    const points = Array.from({ length: steps }, (_, i) => {
-      const a = (2 * pi * i) / steps;
-      const reach = fs * rad * (0.78 + rand() * 0.42);
-      return [fx * rad + Math.cos(a) * reach * 1.25, fy * rad + Math.sin(a) * reach] as const;
-    });
-    // A closed curve through the midpoints, bent at each jittered point.
-    const mid = (i: number) => {
-      const [ax, ay] = points[i % steps];
-      const [bx, by] = points[(i + 1) % steps];
-      return `${((ax + bx) / 2).toFixed(1)} ${((ay + by) / 2).toFixed(1)}`;
-    };
-    const d =
-      "M" + mid(0) + loop(steps, (i) => {
-        const [x, y] = points[(i + 1) % steps];
-        return `Q${x.toFixed(1)} ${y.toFixed(1)} ${mid(i + 1)}`;
-      }) + "Z";
-    const stipple = loop(16, () =>
-      dot(fx * rad + (rand() - 0.5) * fs * rad * 1.6, fy * rad + (rand() - 0.5) * fs * rad, 0.5 + rand() * 0.5, "#fff5"),
-    );
-    return path(d, "#ffffff21", "#ffffff4d", 0.9) + stipple;
-  }).join("");
-  const craters = LUNAR_CRATERS.map(([fx, fy, fs]) => {
-    const s = fs * rad;
-    // Craters near the limb are foreshortened along the radius.
-    const tilt = (Math.atan2(fy, fx) * 180) / pi;
-    const squash = 1 - 0.35 * Math.hypot(fx, fy);
-    return group(
-      fx * rad,
-      fy * rad,
-      `<ellipse rx="${(s * squash).toFixed(1)}" ry="${s.toFixed(1)}" fill="#ffffff0d" stroke="#ffffffa6" stroke-width="1.1"/>` +
-        path(
-          `M${(-s * squash * 0.7).toFixed(1)} ${(-s * 0.45).toFixed(1)}A${(s * squash * 0.8).toFixed(1)} ${(s * 0.8).toFixed(1)} 0 0 0 ${(-s * squash * 0.55).toFixed(1)} ${(s * 0.6).toFixed(1)}`,
-          "none",
-          "#ffffff55",
-          0.9,
-        ),
-      1,
-      tilt,
-    );
-  }).join("");
-  // Seas near the limb reach past the disc, so clip everything to its inside
-  // edge. The page can hold several copies of the moon at once, and each
-  // needs its own clip id.
-  const clip = `lunar-clip-${++lunarClips}`;
-  return (
-    `<clipPath id="${clip}"><circle r="${rad - 1}"/></clipPath>` +
-    `<g class="lunar" clip-path="url(#${clip})">${seas}${craters}</g>`
-  );
-}
-
 // Shared drawing coordinates for the cabinet, glass, dials and aurora.
 export function television(mobile: boolean, extension = 0) {
   return mobile
