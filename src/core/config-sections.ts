@@ -11,6 +11,7 @@ import {
   readFallbackSpelling,
   resolveAspirationRules,
   resolveRootReadings,
+  validateConfig,
   type GenerationWeights,
   type LanguageConfig,
   type MedialCodaDrop,
@@ -21,6 +22,7 @@ import {
   type TargetsConfig,
   type RootVowelPairs,
   type StressedRootOpening,
+  type StressNucleusRules,
   type StressRules,
   type VowelReductionConfig,
   type WrittenFormConstraints,
@@ -35,7 +37,7 @@ import type { FittedSpellings } from "./writers/fitted-tables.js";
 
 /** Sounds, which sequences of them are legal, and stress. Built into one set of shared tables. */
 export interface PhonologySection extends RootPhonotactics {
-  stress: StressRules;
+  stress: StressRules & { nucleus: StressNucleusRules };
   requireNucleusWeights?: boolean;
 }
 
@@ -86,8 +88,18 @@ export interface ConfigSections {
   morphology?: MorphologyConfig;
 }
 
+/** Read each setting before copying. A getter need not enumerate its key. */
+function stressSection(stress: StressRules): PhonologySection["stress"] {
+  const rule = optionalSetting(stress, "rule");
+  const bans = optionalSetting(stress, "nucleus");
+  const nucleus = {
+    stressedNucleusBan: bans && optionalSetting(bans, "stressedNucleusBan"),
+    secondaryStressBan: bans && optionalSetting(bans, "secondaryStressBan"),
+  };
+  return rule === undefined ? { fitted: stress.fitted!, nucleus } : { rule, nucleus };
+}
+
 function phonologySection(config: LanguageConfig["phonology"]): Omit<PhonologySection, "attestedRimes"> {
-  const rule = optionalSetting(config.stress, "rule");
   return {
     phonemes: config.phonemes,
     phonemeMaps: config.phonemeMaps,
@@ -101,9 +113,7 @@ function phonologySection(config: LanguageConfig["phonology"]): Omit<PhonologySe
     checkedVowels: optionalSetting(config, "checkedVowels"),
     medialOnsetDrops: optionalSetting(config, "medialOnsetDrops"),
     bannedWordFinalCodas: config.bannedWordFinalCodas,
-    stress: rule === undefined
-      ? { fitted: config.stress.fitted!, nucleus: config.stress.nucleus! }
-      : { rule, nucleus: optionalSetting(config.stress, "nucleus") },
+    stress: stressSection(config.stress),
   };
 }
 
@@ -158,6 +168,11 @@ function spellingSection(config: LanguageConfig): SpellingSection {
     })),
     constraints: config.spelling.writtenFormConstraints ?? {},
   };
+}
+
+export function validatedSections(config: LanguageConfig): ConfigSections {
+  validateConfig(config);
+  return configSections(config);
 }
 
 export function configSections(config: LanguageConfig): ConfigSections {

@@ -1,7 +1,7 @@
 import { parentPort, workerData } from "node:worker_threads";
-import type { LanguageConfig } from "./config/language.js";
+import type { ConfigSections } from "./core/config-sections.js";
 import {
-  buildRuntime,
+  runtimeFrom,
   generateCompactWordsFromKeys,
   generateWordsFromKeys,
   generateWordStringsFromKeys,
@@ -11,7 +11,7 @@ import { packWords, type WordBatch } from "./parallel-words.js";
 
 /** What the pool starts each worker with. Without a config, the worker makes the built-in English. */
 export interface ParallelWorkerData {
-  config?: LanguageConfig;
+  sections?: ConfigSections;
 }
 
 export type WorkerBatchFormat = "word" | "compact" | "string";
@@ -47,8 +47,8 @@ const port = parentPort;
 if (!port) {
   throw new Error("parallel-worker must be run inside a Node worker_threads Worker.");
 }
-const { config } = workerData as ParallelWorkerData;
-const runtime = config ? buildRuntime(config) : (await import("./default-runtime.js")).defaultRuntime;
+const { sections } = workerData as ParallelWorkerData;
+const runtime = sections ? runtimeFrom(sections) : (await import("./default-runtime.js")).defaultRuntime;
 
 function packStrings(items: string[]): PackedStringBatch | { packed: false; items: string[] } {
   for (let i = 0; i < items.length; i++) {

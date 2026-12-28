@@ -26,6 +26,8 @@ export interface RootLengths {
 
 export interface RootTargets extends RootLengths {
   edges: RootEdgeLengths;
+  /** Root syllables that must also be able to bear stress after affixation. */
+  stressable?: ReadonlySet<number>;
 }
 
 export type EngineStage =

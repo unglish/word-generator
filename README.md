@@ -83,8 +83,9 @@ await closeWordPool();
 ```
 
 A pool makes the same words as `generateWords` unless you give it a config, as
-in `createWordPool({ config })`. It copies that config when you create the
-pool. Patterns in it must be plain `RegExp`s, because worker threads get only a
+in `createWordPool({ config })`. The pool and its workers use the same copy of
+the settings resolved at pool creation, including stress rules and vowel bans
+supplied by getters. Patterns in it must be plain `RegExp`s, because worker threads get only a
 pattern's source and flags.
 
 `generateStrings` and `generateCompact` transfer packed NUL-delimited strings

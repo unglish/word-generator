@@ -1,7 +1,6 @@
-import {
-  resolveStressNucleusRules, type StressNucleusRules, type StressRule, type StressRules,
-} from "../config/language.js";
+import type { StressNucleusRules, StressRule } from "../config/language.js";
 import type { WordGenerationContext } from "../types.js";
+import type { PhonologySection } from "./config-sections.js";
 import {
   drawFittedStress, markStress, prepareFittedStress, type PlannedStress, type ResolvedFittedStress,
 } from "./fitted-stress.js";
@@ -10,8 +9,8 @@ export type RootStress =
   | (ResolvedFittedStress & { readonly rule?: never })
   | { readonly rule: StressRule; readonly fitted?: never; readonly nucleus: StressNucleusRules };
 
-export function prepareRootStress(stress: StressRules): RootStress {
-  const nucleus = resolveStressNucleusRules(stress.nucleus);
+export function prepareRootStress(stress: PhonologySection["stress"]): RootStress {
+  const { nucleus } = stress;
   return stress.rule === undefined
     ? { fitted: prepareFittedStress(stress.fitted), nucleus }
     : { rule: stress.rule, nucleus };

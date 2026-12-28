@@ -12,11 +12,11 @@ import { rootRepairsDropOnset } from "../repair.js";
 import {
   excludedCodaAfterOnset, isNucleusCompatibleWithFollowingOnset, isNucleusCompatibleWithOnset, isOnsetAllowedAfter,
 } from "../rime-compatibility.js";
-import { finishLexicalRoot, rootRules, type RootPhonology, type RootRules, type SyllableRootEngine } from "../root-engine.js";
+import { finishLexicalRoot, rootRules, type RootPhonology, type RootRules, type RootTargets, type SyllableRootEngine } from "../root-engine.js";
 import { matchingCodaPenalty, tripleNucleusPenalty, weightMatchingCoda } from "../root-repetition.js";
 import { primaryPositionsFor } from "../root-stress.js";
 import { adjustBoundary, repairVowelHiatus } from "../segment-boundaries.js";
-import { createShapePlanner, supportedShapes, type RootEdgeLengths } from "../shape-planner.js";
+import { createShapePlanner, supportedShapes } from "../shape-planner.js";
 import { traceStage } from "../trace.js";
 
 export type PhonotacticsConfig = Pick<RootSection,
@@ -151,7 +151,7 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
     }
   }
 
-  function draw(plans: readonly SyllableShapePlan[], edges: RootEdgeLengths, rand: RNG): Syllable[] {
+  function draw(plans: readonly SyllableShapePlan[], { edges, stressable }: RootTargets, rand: RNG): Syllable[] {
     const syllables: Syllable[] = [];
     const count = plans.length;
     const failed = new Set<string>();
@@ -166,7 +166,7 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
       const prev = syllables[i - 1];
       const key = () => JSON.stringify([i, needsPrimary, prev?.nucleus[0].sound, prev?.coda.map(p => codaIds.get(p))]);
       if (failed.size && failed.has(key())) return false;
-      const mustBearStress = needsPrimary && i === lastPrimary;
+      const mustBearStress = (needsPrimary && i === lastPrimary) || stressable?.has(i) === true;
       for (const shape of supportedShapes(planner, plans, edges, i, prev?.coda.length)) {
         for (const syllable of syllableChoices(syllables, count, shape, mustBearStress, rand)) {
           syllables.push(syllable);
@@ -210,7 +210,7 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
     buildRoot(plans, input) {
       const word = { syllables: [] as Syllable[], pronunciation: "", written: { clean: "", hyphenated: "" } };
       traceStage(input.trace, "engineDraws", word, () => {
-        word.syllables = draw(plans, input.targets.edges, input.streams("select_segments"));
+        word.syllables = draw(plans, input.targets, input.streams("select_segments"));
       });
       traceStage(input.trace, "generateSyllables", word, () => {
         for (let i = 1; i < word.syllables.length; i++) {

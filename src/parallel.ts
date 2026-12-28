@@ -14,10 +14,11 @@ import { availableParallelism } from "node:os";
 import { setImmediate } from "node:timers";
 import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
-import { copySettings, isPattern } from "./config/copy-settings.js";
+import { isPattern } from "./config/copy-settings.js";
 import type { LanguageConfig } from "./config/language.js";
+import { validatedSections } from "./core/config-sections.js";
 import {
-  buildRuntime,
+  runtimeFrom,
   drawBatchKeys,
   generateCompactWordsFromKeys,
   generateWordsFromKeys,
@@ -215,16 +216,16 @@ function makeInTurns<T>(keys: Uint32Array, make: (keys: Uint32Array) => T[]): Pr
 export function createWordPool(poolOptions: WordPoolOptions = {}): WordPool {
   const workerCount = resolveWorkerCount(poolOptions.workers);
   const unrefWorkers = poolOptions.unref ?? false;
-  // Building a generator now rejects a config that cannot make words before any worker starts.
-  const inlineRuntime = poolOptions.config ? buildRuntime(poolOptions.config) : defaultRuntime;
-  const config = copySettings(poolOptions.config);
-  requirePlainPatterns(config);
+  // Resolve getters once, so starting the workers cannot change the language.
+  const sections = poolOptions.config && validatedSections(poolOptions.config);
+  requirePlainPatterns(sections);
+  const inlineRuntime = sections ? runtimeFrom(sections) : defaultRuntime;
   let closed = false;
   let nextRequestId = 1;
   let pool: PoolWorker[] | undefined;
 
   function createPoolWorker(): PoolWorker {
-    const worker = spawnParallelWorker({ config });
+    const worker = spawnParallelWorker({ sections });
     if (unrefWorkers) worker.unref();
     const pending = new Map<number, PendingTask>();
     const entry: PoolWorker = { worker, pending, alive: true, ready: false };

@@ -75,7 +75,12 @@ Here the root has four sounds, /b ɛ r i:/, even though the writer uses five let
   With `"none"`, every vowel can be unstressed. With a fitted stress table,
   it keeps at least one vowel that can carry primary stress in an allowed
   position, then draws from the patterns that fit. If a suffix moves stress,
-  a replacement vowel must also fit its position in the root.
+  a replacement vowel must also fit its position in the root. If no vowel
+  fits the surrounding consonants, the engine searches again with the same
+  syllable plan and affixes. It now requires a stressable vowel at the
+  affected position as well. Each position can trigger this search once.
+  `trace.morphology.stressRedraws` lists those positions, starting at zero,
+  for the selected attempt.
 - The writer still requires `spelling.fittedSpellings`. A custom sound
   missing from the spelling table needs a `spelling.fallbackSpellings` entry.
 

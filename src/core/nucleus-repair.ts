@@ -42,6 +42,13 @@ interface RootSpan {
 
 type RepairRule = "repairStressedNuclei" | "repairFinalStressedNuclei" | "repairNucleusWordPositions" | "repairNucleusRime";
 
+/** No vowel can carry the affix's stress with this root onset and coda. */
+export class UnrepairableRootStress extends Error {
+  constructor(readonly rootIndex: number) {
+    super(`No eligible stressed nucleus for root syllable ${rootIndex} after affixation.`);
+  }
+}
+
 function permitsWordPosition(phoneme: Phoneme, edges: WordEdges, policy: NucleusRepairPolicy): boolean {
   return isNucleusWordPositionAllowed(phoneme, edges)
     && !(edges.final && policy.checkedVowels?.includes(phoneme.sound));
@@ -112,6 +119,9 @@ function replaceNucleus(
     legal.push([phoneme, weight]);
   }
   const options = preferAttestedRimes(legal, rootSyllable, policy.attestedRimes);
+  if (!options.length && rootSyllable && policy.requireNucleusWeights && rule === "repairFinalStressedNuclei") {
+    throw new UnrepairableRootStress(rootIndex);
+  }
   const totalWeight = options.reduce((total, [, weight]) => total + weight, 0);
   if (!options.length || !Number.isFinite(totalWeight)) {
     const segment = stressRepair ? "stressed nucleus" : "nucleus";

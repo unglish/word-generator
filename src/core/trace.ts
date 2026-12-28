@@ -85,6 +85,8 @@ export interface MorphologyTrace {
   suffix?: string;
   /** The suffix after `suffix`, as in *paint-er-s*. */
   secondSuffix?: string;
+  /** Zero-based root positions that required a new sound search after stress moved. */
+  stressRedraws?: number[];
   syllableReduction: number;
   alternations?: MorphophonemicAlternationTrace[];
   realization?: MorphologyRealizationTrace;

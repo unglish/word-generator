@@ -546,13 +546,6 @@ const DEFAULT_ASPIRATION_RULES: ResolvedAspirationRules = {
   fallbackProbability: 30,
 };
 
-export function resolveStressNucleusRules(nucleus: StressNucleusRules = {}): StressNucleusRules {
-  return {
-    stressedNucleusBan: nucleus.stressedNucleusBan ? [...nucleus.stressedNucleusBan] : undefined,
-    secondaryStressBan: nucleus.secondaryStressBan ? [...nucleus.secondaryStressBan] : undefined,
-  };
-}
-
 function copyAspirationList<T>(values: T[] | undefined, path: string): T[] | undefined {
   if (values === undefined) return;
   assertNonEmptyStrings(values, `pronunciation.aspiration.${path}`);
