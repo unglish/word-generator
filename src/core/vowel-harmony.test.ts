@@ -177,6 +177,17 @@ describe("vowel harmony", () => {
     expect(batch.every(word => groupsIn(word) <= 1)).toBe(true);
   });
 
+  it.each([false, true])("does not stress a banned counterpart of a suffix rule's vowel (checking clusters %s)", (preserveClusterLegality) => {
+    const config = withSuffixes(open(), suffix("i", { stressEffect: "attract-preceding", morphophonemicRules: [{
+      name: "round", target: "nucleus", replaceSound: "u", phonologicalCondition: { position: "preceding", sounds: ["a", "æ", "e"] },
+    }] }));
+    config.morphology!.morphophonemicPolicy = { preserveClusterLegality };
+    config.phonology.stress = { rule: "first", nucleus: { stressedNucleusBan: ["y"] } };
+    const stressed = words(config, 2000).map(word => vowels(word.lexical!.syllables.filter(({ stress }) => stress === "ˈ"))[0]);
+    // /u/ still replaces /a/, but after a front root the repaired vowel stays.
+    expect(new Set(stressed)).toEqual(new Set(["u", "æ", "i", "e"]));
+  });
+
   it("skips an unstressed vowel change that would mix the groups", () => {
     const config = harmonic();
     config.root.unstressedRootNuclei = { initial: [], final: [{ source: "i", target: "u", probability: 100 }] };
@@ -220,6 +231,8 @@ describe("vowel harmony", () => {
       ["a suffix rule", () => withSuffixes(open(), suffix("a", toBack(["i"], "preceding")))],
       ["a suffix rule and a second suffix", () => withSecond(open(), suffix("a", toBack(["i"], "preceding")), suffix("y"))],
       ["a neutral suffix's rule and a second suffix", () => withSecond(open(), suffix("i", toBack(["i"], "preceding")), suffix("æ"))],
+      ["a neutral suffix's rule for the last sound and a second suffix", () => withSecond(open(),
+        suffix("i", { morphophonemicRules: [{ name: "back", replaceSound: "u", phonologicalCondition: { position: "preceding", sounds: ["i"] } }] }), suffix("æ"))],
       ["a neutral suffix's boundary vowel and a second suffix", () => withSecond(open(),
         suffix("i", { openFinalNucleusReplacements: [{ sources: ["i"], replacements: [["u", 1]] }] }), suffix("æ"))],
       ["a boundary vowel", () => withSuffixes(open(),
@@ -254,6 +267,13 @@ describe("vowel harmony", () => {
       expect(new Set(neutral.map(word => vowels(word.lexical!.syllables).slice(-2).join(" ")))).toEqual(new Set(["i y"]));
     });
 
+    it.each(["nucleus", "edge", undefined] as const)("counts a suffix rule's vowel even where the rule does not apply (target %s)", (target) => {
+      const rule = { name: "back", target, replaceSound: "u", phonologicalCondition: { position: "preceding" as const, sounds: ["a"] } };
+      const config = withSecond(open(), suffix("i", { morphophonemicRules: [rule] }), suffix("æ"));
+      const neutral = words(config, 2000).filter(word => groupsIn(vowels(word.lexical!.root)) === 0);
+      expect(new Set(neutral.map(word => vowels(word.lexical!.syllables).slice(-2).join(" ")))).toEqual(new Set(["i a"]));
+    });
+
     it("makes the second suffix follow the first one's listed vowel, even after a repair makes it neutral", () => {
       const config = banned(withSecond(open(), suffix("y", { stressEffect: "primary" }), suffix("u")), "y");
       const neutral = words(config, 3000).filter(word => groupsIn(vowels(word.lexical!.root)) === 0);
@@ -270,6 +290,11 @@ describe("vowel harmony", () => {
     expect(batch.every(word => back.includes(vowels(word.lexical!.syllables).at(-1)!))).toBe(true);
     expect(batch.every(word => groupsIn(vowels(word.lexical!.syllables)) === 1)).toBe(true);
     expect(batch.some(word => word.trace!.morphology!.harmonyRedraws! > 0)).toBe(true);
+
+    // It keeps looking when only about one root in 200 works.
+    for (const phone of config.phonology.phonemes) if (phone.sound === "y") phone.nucleus = 400;
+    const seed = 108;
+    expect(back).toContain(vowels(createGenerator(config).generateWord({ seed }).lexical!.syllables).at(-1));
   });
 
   it("rejects a neutral root too when the suffix's own listed vowel is the problem", () => {
@@ -330,7 +355,7 @@ describe("vowel harmony", () => {
     const config = withSuffixes(harmonic(), suffix("i", { stressEffect: "primary" }));
     config.phonology.stress = { rule: "first", nucleus: { stressedNucleusBan: ["i"] } };
     config.phonology.checkedVowels = [...back, ...front];
-    expect(() => words(config, 20)).toThrow(/None of 1001 roots had a legal vowel for the stress of "-ki"/);
+    expect(() => words(config, 20)).toThrow(/None of 10001 roots had a legal vowel for the stress of "-ki"/);
   });
 
   it("does not change a consonant that shares its symbol with a grouped vowel", () => {
@@ -354,6 +379,12 @@ describe("vowel harmony", () => {
     });
     const changed = words(config).map(word => word.lexical!).filter(({ root }) => root[0].onset[0]?.sound === "m");
     expect(new Set(changed.map(({ syllables }) => syllables[1].onset[0].sound))).toEqual(new Set(["l"]));
+
+    // A suffix rule for the root's last consonant does not count among the suffix's vowels.
+    const lateral = { name: "liquid", replaceSound: "l", phonologicalCondition: { position: "preceding" as const, sounds: ["m"] } };
+    expect(() => createGenerator(withSuffixes(config, suffix("æ", { morphophonemicRules: [lateral] })))).not.toThrow();
+    expect(() => createGenerator(withSuffixes(config, suffix("æ", { morphophonemicRules: [{ ...lateral, target: "nucleus" }] }))))
+      .toThrow(/lists vowels from two/);
   });
 
   it("records no suffix change without the rule, even if a suffix lists its sounds inconsistently", () => {
@@ -390,6 +421,8 @@ describe("vowel harmony", () => {
       { syllables: [{ onset: ["k"], nucleus: ["æ"], coda: [] }, { onset: ["k"], nucleus: ["u"], coda: [] }], syllableCount: 2 },
       { allomorphs: [{ ...form, boundarySyllable: { stress: ["primary"] } }] },
       { morphophonemicRules: [{ name: "back", target: "nucleus", replaceSound: "u", phonologicalCondition: { position: "preceding", sounds: ["i"] } }] },
+      { morphophonemicRules: [{ name: "back", target: "edge", replaceSound: "u" }] },
+      { morphophonemicRules: [{ name: "back", replaceSound: "u" }] },
       { openFinalNucleusReplacements: [{ sources: ["i"], replacements: [["u", 1]] }] },
       { stressedNucleus: "u" },
     ];
@@ -414,6 +447,10 @@ describe("vowel harmony", () => {
       const edge = { initial: Number(front.includes(phone.sound)), medial: 1, final: Number(back.includes(phone.sound)) };
       if (config.phonology.phonemeMaps.nucleus.has(phone.sound)) phone.nucleusWordPosition = edge;
     }
+    // It keeps looking when the one length that works is rare.
+    const rare = structuredClone(config);
+    rare.root.generationWeights.onsetLength.rootInitial = { 2: { 4: { 0: [[0, 499], [1, 1]] } } };
+    expect(() => createGenerator(rare).generateWords(1000, { seed: 5, morphology: false })).not.toThrow();
     for (const morphology of [true, false]) {
       const roots = createGenerator(config).generateWords(100, { seed: 5, morphology }).map(word => word.lexical!.root);
       expect(roots.every(root => root[0].onset.length === 1 && back.includes(vowels(root)[1]))).toBe(true);
@@ -427,6 +464,7 @@ describe("vowel harmony", () => {
       config.phonology.checkedVowels = [...back, ...front];
       return config;
     };
+    const vowelSounds = [...back, ...front, "i"];
     const named = (written: string) => new RegExp(`stress of "-${written}"`);
     const primary = suffix("i", { written: "two", stressEffect: "primary" });
     // Every root ends in /i/, so the first suffix never attaches and the second replaces it.
@@ -435,6 +473,30 @@ describe("vowel harmony", () => {
     const config = failing(suffix("i", { written: "one" }), { ...primary, frequency: 0 });
     config.morphology!.secondSuffixes = { one: { two: 1 } };
     expect(() => words(config, 20)).toThrow(named("two"));
+
+    // A prefix that leaves the stress alone is not to blame.
+    for (const stressEffect of ["none", "secondary"] as const) {
+      const both = failing(primary);
+      Object.assign(both.morphology!, {
+        prefixes: [{ ...suffix("i"), type: "prefix", stressEffect }], templateWeights: { bare: 0, suffixed: 0, prefixed: 0, both: 1 },
+      });
+      expect(() => words(both, 20)).toThrow(named("two"));
+    }
+
+    // A prefix can still be the cause: its rule puts the banned /i/ where no other vowel can go.
+    const ruled = withSuffixes(harmonic(), suffix("i", { stressEffect: "secondary" }));
+    ruled.phonology.stress = { rule: "first", nucleus: { stressedNucleusBan: ["i"] } };
+    for (const phone of ruled.phonology.phonemes) {
+      if (vowelSounds.includes(phone.sound)) phone.nucleusWordPosition = { initial: 1, medial: 0, final: 1 };
+    }
+    Object.assign(ruled.root.generationWeights.onsetLength, { default: [[0, 1]] });
+    ruled.targets = { phonemeLengthWeights: [[3, 1]], phonemeToSyllableWeights: { 3: [[2, 1]] } };
+    const rule = { name: "raise", replaceSound: "i", phonologicalCondition: { position: "following", sounds: vowelSounds } };
+    Object.assign(ruled.morphology!, {
+      prefixes: [{ ...suffix("i"), type: "prefix", written: "pre", morphophonemicRules: [rule] }],
+      templateWeights: { bare: 0, suffixed: 0, prefixed: 0, both: 1 },
+    });
+    expect(() => words(ruled, 20)).toThrow(/stress of "pre-" and "-ki"/);
   });
 
   it("rejects groups it cannot apply", () => {

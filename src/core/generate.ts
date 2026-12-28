@@ -120,7 +120,7 @@ export function runtimeFrom({ root, phonology, targets, pronunciation, spelling,
       throw new Error("phonology.vowelHarmony changes suffix vowels, so suffixes need the direct writer or no writer.");
     }
     for (const suffix of morphology.suffixes) {
-      if (!shareGroup(tables.vowelHarmony, suffixVowels(suffix))) {
+      if (!shareGroup(tables.vowelHarmony, suffixVowels(suffix, tables.positionPhonemes))) {
         throw new Error(`Suffix "-${suffix.written}" lists vowels from two phonology.vowelHarmony groups. List them all from one group: they change to match the root.`);
       }
     }
@@ -281,7 +281,7 @@ function resolveAffixedRoot(
       if (resolved.suffixChoice) traceCollector.morphologyTrace.suffixChoice = resolved.suffixChoice;
     }
     const harmony = new WordHarmony(rt.vowelHarmony, context.word.syllables);
-    if (activePlan.suffix) harmony.settle(suffixVowels(activePlan.suffix));
+    if (rt.vowelHarmony && activePlan.suffix) harmony.settle(suffixVowels(activePlan.suffix, rt.positionPhonemes));
     if (activePlan.suffix?.openFinalNucleusReplacements?.length) {
       context.addedConsonants = repairAffixBoundaryNucleus(
         context,
@@ -440,11 +440,14 @@ function planWord(
   return { rootLengths, morphPlan, affixPlan, constraintsRand };
 }
 
-/** Enough to find a root even if only one in a hundred works. */
-const MAX_HARMONY_REDRAWS = 1000;
+/** Enough to find a root even if only one in a thousand works. */
+const MAX_HARMONY_REDRAWS = 10_000;
 
-const affixNames = ({ prefix, suffix }: NonNullable<UnrepairableStress["affixes"]>): string =>
-  [prefix && `"${prefix.written}-"`, suffix && `"-${suffix.written}"`].filter(Boolean).join(" and ");
+/** A prefix can only stress itself, so a suffix that moves the stress is the one to name. */
+function affixNames({ prefix, suffix }: NonNullable<UnrepairableStress["affixes"]>): string {
+  const suffixMoves = suffix && (!["none", "secondary"].includes(suffix.stressEffect) || optionalSetting(suffix, "pullDistantStress"));
+  return [!suffixMoves && prefix && `"${prefix.written}-"`, suffix && `"-${suffix.written}"`].filter(Boolean).join(" and ");
+}
 
 function generateOneWordFromKey(
   rt: GeneratorRuntime,
