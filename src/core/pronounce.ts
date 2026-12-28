@@ -12,7 +12,7 @@ import type {
 import { optionalSetting } from "../config/optional-setting.js";
 import { coinFlip } from "../utils/getWeightedOption.js";
 import {
-  drawFittedStress, markStress, type FittedStressModel, type PlannedStress, type ResolvedFittedStress,
+  drawFittedStress, markStress, type PlannedStress, type ResolvedFittedStress,
 } from "./fitted-stress.js";
 import type { AspirationDecisionTrace, AspirationTargetSegment } from "./trace.js";
 import { clonePhoneme, cloneSyllables } from "./lexical.js";
@@ -190,14 +190,6 @@ export const applyStress = (
   stress: ResolvedFittedStress,
   planned?: PlannedStress,
 ): void => {
-  applyFittedStress(context, stress.fitted, planned);
-};
-
-const applyFittedStress = (
-  context: WordGenerationContext,
-  model: FittedStressModel,
-  planned: PlannedStress | undefined,
-): void => {
   const syllables = context.word.syllables;
   if (planned && planned.levels.length !== syllables.length) {
     throw new Error(`A ${planned.levels.length}-syllable stress plan cannot stress a ${syllables.length}-syllable root`);
@@ -206,7 +198,7 @@ const applyFittedStress = (
     if (syllables.length === 1) syllables[0].stress = "ˈ";
     return;
   }
-  const { pattern, levels, probability } = planned ?? drawFittedStress(model, syllables, context.rand);
+  const { pattern, levels, probability } = planned ?? drawFittedStress(stress, syllables, context.rand);
   markStress(syllables, levels);
   if (context.trace) {
     context.trace.fittedStress = planned ? { pattern, probability, planned: true } : { pattern, probability };

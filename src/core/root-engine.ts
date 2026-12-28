@@ -57,6 +57,7 @@ export function buildRootPhonology(phonology: PhonologySection): RootPhonology {
     stress,
     nucleusRepair: {
       phonemes: tables.positionPhonemes.nucleus,
+      requireNucleusWeights: phonology.requireNucleusWeights,
       stress,
       ...tables.rimePolicy,
     },

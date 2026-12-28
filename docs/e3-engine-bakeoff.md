@@ -69,7 +69,10 @@ Here the root has four sounds, /b ɛ r i:/, even though the writer uses five let
   config. It can use explicit edge length profiles, but it never samples
   coda sounds from dictionary counts. Set `root.hiatusPolicy.fallbackBridgeOnsets`
   explicitly if you want consonants inserted between unplanned adjacent vowels.
-- Stress runs after the draw. The full generator still requires
+- The engine keeps at least one vowel that can carry primary stress in a
+  position allowed by the stress table. Once it has the sounds, it draws
+  from the patterns that fit them. If a suffix moves stress, a replacement
+  vowel must also fit its position in the root. The full generator still requires
   `phonology.stress.fitted` and `spelling.fittedSpellings`. A custom sound
   missing from the spelling table needs a `spelling.fallbackSpellings` entry.
 

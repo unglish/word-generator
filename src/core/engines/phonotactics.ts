@@ -6,7 +6,7 @@ import type { RNG } from "../../utils/random.js";
 import { clusterCandidateRejection } from "../cluster-building.js";
 import type { RootSection } from "../config-sections.js";
 import { validateJunction } from "../junction.js";
-import { nucleusWordPositionWeight } from "../nucleus-position.js";
+import { inventoryNucleusWeight } from "../nucleus-position.js";
 import { isHardBannedCluster, type PhonotacticTables } from "../phonotactic-tables.js";
 import { rootRepairsDropOnset } from "../repair.js";
 import {
@@ -98,6 +98,7 @@ function allowsOnset(rules: RootRules, prev: Syllable | undefined, onset: Phonem
 
 function nuclei(
   rules: RootRules, syllables: Syllable[], syllableCount: number, onset: Phoneme[], codaLength: number,
+  mustBearStress: boolean,
 ): [Phoneme, number][] {
   const first = syllables.length === 0;
   const last = syllables.length === syllableCount - 1;
@@ -106,13 +107,10 @@ function nuclei(
   const penalty = tripleNucleusPenalty({ syllables, syllableCount, currSyllableIndex: syllables.length, rootRepetition });
   const options: [Phoneme, number][] = [];
   for (const phone of nucleusRepair.phonemes) {
-    if (syllableCount === 1 && nucleusRepair.stress.nucleus.stressedNucleusBan?.includes(phone.sound)) continue;
+    if (mustBearStress && nucleusRepair.stress.nucleus.stressedNucleusBan?.includes(phone.sound)) continue;
     if (edges.final && nucleusRepair.checkedVowels?.includes(phone.sound)) continue;
     if (!isNucleusCompatibleWithOnset(phone.sound, onset, nucleusRepair.rimes.onsetRime)) continue;
-    const explicit = nucleusWordPositionWeight(phone, edges);
-    if (explicit === undefined && ((first && !phone.startWord) || (last && !phone.endWord))) continue;
-    const position = explicit ?? (first ? phone.startWord : last ? phone.endWord : phone.midWord);
-    const weight = (phone.nucleus ?? 0) * position;
+    const weight = inventoryNucleusWeight(phone, edges, syllables.length, syllableCount);
     if (weight > 0) options.push([phone, penalty?.sound === phone.sound ? weight * penalty.multiplier : weight]);
   }
   return options;
@@ -123,11 +121,16 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
   const { tables } = rules;
   const planner = { shape: config.shape, limits: tables };
   const preserved = new Set(config.rootRepetition?.preserveCodaInitials);
+  // Every pattern has exactly one primary stress. Keep all possible positions open until the sounds are known.
+  const primaryPositions = new Map<number, Set<number>>([[1, new Set([0])]]);
+  for (const [length, patterns] of rules.stress.fitted.patterns) {
+    primaryPositions.set(length, new Set(patterns.map(p => p.primaryIndex)));
+  }
   // Same-sound inventory entries can still have different features at a join.
   const codaIds = new Map(tables.positionPhonemes.coda.map((phone, i) => [phone, i]));
 
   function* syllableChoices(
-    syllables: Syllable[], count: number, { onsetLength, codaLength }: SyllableShapePlan, rand: RNG,
+    syllables: Syllable[], count: number, { onsetLength, codaLength }: SyllableShapePlan, mustBearStress: boolean, rand: RNG,
   ): Generator<Syllable> {
     const index = syllables.length;
     const prev = syllables[index - 1];
@@ -140,7 +143,7 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
       if (!allowsOnset(rules, prev, onset)) continue;
       const ignoreSet = excludedCodaAfterOnset(onset, rules.nucleusRepair.rimes.onsetRime) ?? none;
       const repetitionPenalty = matchingCodaPenalty(rules.rootRepetition, onset);
-      for (const vowel of choices(nuclei(rules, syllables, count, onset, codaLength), rand)) {
+      for (const vowel of choices(nuclei(rules, syllables, count, onset, codaLength, mustBearStress), rand)) {
         const nucleus = [vowel];
         const codas = clusters(tables, {
           position: "coda", maxLength: codaLength, isStartOfWord: false, isEndOfWord: index === count - 1,
@@ -155,26 +158,31 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
     const syllables: Syllable[] = [];
     const count = plans.length;
     const failed = new Set<string>();
+    const positions = primaryPositions.get(count);
+    if (!positions) throw new Error(`The fitted stress table has no pattern for a ${count}-syllable root`);
+    const lastPrimary = Math.max(...positions);
+    const ban = rules.stress.nucleus.stressedNucleusBan;
 
-    // Only the preceding rime affects which continuations are legal. Repetition changes
-    // weights, never legality. Remember dead ends so an earlier choice can be reconsidered.
-    function extend(): boolean {
+    // Two prefixes with the same last rime can differ in whether an earlier vowel can carry stress.
+    const extend = (hasStressableVowel: boolean): boolean => {
       const i = syllables.length;
-      if (i === count) return true;
+      if (i === count) return hasStressableVowel;
       const prev = syllables[i - 1];
-      const key = () => JSON.stringify([i, prev?.nucleus[0].sound, prev?.coda.map(p => codaIds.get(p))]);
+      const key = () => JSON.stringify([i, hasStressableVowel, prev?.nucleus[0].sound, prev?.coda.map(p => codaIds.get(p))]);
       if (failed.size && failed.has(key())) return false;
+      const mustBearStress = !hasStressableVowel && i === lastPrimary;
       for (const shape of supportedShapes(planner, plans, edges, i, prev?.coda.length)) {
-        for (const syllable of syllableChoices(syllables, count, shape, rand)) {
+        for (const syllable of syllableChoices(syllables, count, shape, mustBearStress, rand)) {
           syllables.push(syllable);
-          if (extend()) return true;
+          const canBearStress = positions.has(i) && !ban?.includes(syllable.nucleus[0].sound);
+          if (extend(hasStressableVowel || canBearStress)) return true;
           syllables.pop();
         }
       }
       failed.add(key());
       return false;
-    }
-    if (!extend()) throw new Error(`phonotactics: no legal ${count}-syllable root with the configured sounds and weights.`);
+    };
+    if (!extend(false)) throw new Error(`phonotactics: no legal ${count}-syllable root with the configured sounds and weights.`);
     return syllables;
   }
 

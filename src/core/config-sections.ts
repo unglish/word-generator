@@ -36,6 +36,7 @@ import type { FittedSpellings } from "./writers/fitted-tables.js";
 /** Sounds, which sequences of them are legal, and stress. Built into one set of shared tables. */
 export interface PhonologySection extends RootPhonotactics {
   stress: FittedStressRules;
+  requireNucleusWeights?: boolean;
 }
 
 /** How roots are built. */
@@ -169,7 +170,14 @@ export function configSections(config: LanguageConfig): ConfigSections {
     morphology: config.morphology,
   });
   const { model } = sections.root;
-  return { ...sections, phonology: { ...phonology, attestedRimes: model && attestedRimes(model) } };
+  return {
+    ...sections,
+    phonology: {
+      ...phonology,
+      attestedRimes: model && attestedRimes(model),
+      requireNucleusWeights: sections.root.engine === PHONOTACTICS_ENGINE_ID,
+    },
+  };
 }
 
 export function junctionSonority({ phonology, root }: LanguageConfig): JunctionSonority {
