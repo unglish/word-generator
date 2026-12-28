@@ -244,6 +244,7 @@ try {
 }
 const fromSounds = {
   ...englishConfig,
+  phonology: { ...englishConfig.phonology, stress: { rule: "penultimate" } },
   root: { engine: "phonotactics", generationWeights: englishConfig.root.generationWeights },
 };
 const soundPool = createWordPool({ workers: 2, config: fromSounds });
@@ -251,6 +252,7 @@ try {
   const options = { seed: 42, morphology: false, trace: true };
   const expected = createGenerator(fromSounds).generateWords(500, options);
   assert.equal(expected[0].trace.engine, "phonotactics");
+  assert.equal(expected[0].trace.stressRule, "penultimate");
   assert.deepEqual(await soundPool.generateWords(500, options), expected);
 } finally {
   await soundPool.close();

@@ -10,6 +10,7 @@ import {
   type BoundaryTransform,
   type MorphologyConfig,
   type MorphophonemicRule,
+  type StressRule,
   type SyllableStressLevel,
   type SyllableWeight,
 } from "../../config/language.js";
@@ -27,6 +28,7 @@ import {
 
 interface GeneratorRuntime extends MorphophonemicGuardRuntime {
   morphology?: MorphologyConfig;
+  resolvedStress?: { readonly rule?: StressRule };
 }
 
 function realizeBoundaryHiatus(
@@ -245,12 +247,12 @@ export function resolveAllomorph(
   };
 }
 
-function affixSyllablesToSyllables(templates: AffixSyllable[], resolve: (sound: string) => Phoneme): Syllable[] {
+function affixSyllablesToSyllables(templates: AffixSyllable[], resolve: (sound: string) => Phoneme, allowStress = true): Syllable[] {
   return templates.map((t) => ({
     onset: t.onset.map(resolve),
     nucleus: t.nucleus.map(resolve),
     coda: t.coda.map(resolve),
-    stress: t.stress === "secondary" ? "ˌ" : undefined,
+    stress: allowStress && t.stress === "secondary" ? "ˌ" : undefined,
   }));
 }
 
@@ -486,8 +488,9 @@ export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationC
     rules.push(...prepareMorphophonemicRules(syllables, affix, isPrefix, resolvePhoneme, policy));
   }
 
-  const prefixSyllables = prefixVariant?.syllables?.length ? affixSyllablesToSyllables(prefixVariant.syllables, resolvePhoneme) : [];
-  const suffixSyllables = suffixVariant?.syllables?.length ? affixSyllablesToSyllables(suffixVariant.syllables, resolvePhoneme) : [];
+  const allowStress = rt.resolvedStress?.rule !== "none";
+  const prefixSyllables = prefixVariant?.syllables?.length ? affixSyllablesToSyllables(prefixVariant.syllables, resolvePhoneme, allowStress) : [];
+  const suffixSyllables = suffixVariant?.syllables?.length ? affixSyllablesToSyllables(suffixVariant.syllables, resolvePhoneme, allowStress) : [];
   attachZeroSyllableAffix(suffixVariant, suffixSyllables, syllables, false, resolvePhoneme);
   attachZeroSyllableAffix(prefixVariant, prefixSyllables, syllables, true, resolvePhoneme);
 
@@ -503,8 +506,8 @@ export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationC
   const prefixIndices = prefixSyllables.map((_, i) => i);
   const suffixIndices = suffixSyllables.map((_, i) => prefixSyllables.length + syllables.length + i);
   context.word.syllables = [...prefixSyllables, ...syllables, ...suffixSyllables];
-  if (plan.prefix && prefixIndices.length) adjustStress(context.word.syllables, plan.prefix, prefixIndices, true);
-  if (plan.suffix && suffix && suffixIndices.length) {
+  if (allowStress && plan.prefix && prefixIndices.length) adjustStress(context.word.syllables, plan.prefix, prefixIndices, true);
+  if (allowStress && plan.suffix && suffix && suffixIndices.length) {
     const lastStress = syllables.at(-1)?.stress;
     adjustStress(context.word.syllables, plan.suffix, suffixIndices, false, prefixSyllables.length);
     if (syllables.at(-1)?.stress !== lastStress) {

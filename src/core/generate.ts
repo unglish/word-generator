@@ -13,7 +13,6 @@ import {
   type MorphologyConfig,
   type StressedRootOpening,
   type WrittenFormConstraints,
-  validateConfig,
 } from "../config/language.js";
 import { optionalSetting } from "../config/optional-setting.js";
 import { compileVowelReduction, realizePronunciation, type PronunciationRuntimeConfig } from "./pronounce.js";
@@ -22,6 +21,7 @@ import { clearBannedSecondaryStress } from "./stress-repair.js";
 import {
   repairAffixBoundaryNucleus,
   repairStressedNuclei,
+  UnrepairableRootStress,
   type NucleusRepairPolicy,
 } from "./nucleus-repair.js";
 import { RejectionTraceCollector } from "./rejection-trace.js";
@@ -65,7 +65,7 @@ import type {
   RootPhonology,
   RootTargets,
 } from "./root-engine.js";
-import { configSections, type ConfigSections, type PronunciationSection } from "./config-sections.js";
+import { validatedSections, type ConfigSections, type PronunciationSection } from "./config-sections.js";
 import { createRootParts, type RootParts } from "./engines/registry.js";
 import "./engines/builtin.js";
 import {
@@ -94,8 +94,7 @@ export interface GeneratorRuntime extends PhonotacticTables {
 }
 
 export function buildRuntime(config: LanguageConfig): GeneratorRuntime {
-  validateConfig(config);
-  return runtimeFrom(configSections(config));
+  return runtimeFrom(validatedSections(config));
 }
 
 /** Build a generator from the sections of a valid config. */
@@ -279,19 +278,23 @@ function resolveAffixedRoot(
       () => prepareMorphology(rt, context, activePlan),
     );
     const rootSyllableStart = prepared.rootSyllableStart;
-    const nucleiBeforeRepair = context.word.syllables.map((s) => [...s.nucleus]);
-    traceStage(traceCollector, "repairFinalStressedNuclei", context.word, () => {
+    const repairStress = () => {
+      const nucleiBeforeRepair = context.word.syllables.map((s) => [...s.nucleus]);
       repairStressedNuclei(context, rt.nucleusRepair, { syllables: lexicalRoot, start: rootSyllableStart });
       clearBannedSecondaryStress(context, rt.resolvedStress.nucleus);
-      if (carryRootStressRepairs(lexicalRoot, context.word.syllables, nucleiBeforeRepair, rootSyllableStart)) {
+      const finalVowelChanged = carryRootStressRepairs(lexicalRoot, context.word.syllables, nucleiBeforeRepair, rootSyllableStart);
+      if (finalVowelChanged && !prepared.second) {
         changeRepairedVowel(rt, context, prepared, lexicalRoot.length);
       }
-    });
+    };
+    traceStage(traceCollector, "repairFinalStressedNuclei", context.word, repairStress);
     const second = rt.morphology && activePlan.suffix && morphPlan.secondRoll !== undefined
       ? chooseSecondSuffix(rt.morphology, activePlan.suffix, context.word.syllables.at(-1), morphPlan.secondRoll)
       : undefined;
     if (second) {
       prepareSecondSuffix(rt, context, prepared, second);
+      // The second suffix can promote a root vowel or demote a primary to a forbidden secondary.
+      repairStress();
       if (traceCollector?.morphologyTrace) traceCollector.morphologyTrace.secondSuffix = second.written;
     }
     return { root: lexicalRoot, morphology: prepared };
@@ -413,7 +416,7 @@ function generateOneWordFromKey(
   const rootTargets: RootTargets = { ...rootLengths, edges: rt.rootEngine.sampleEdges(rootLengths, constraintsRand) };
   const rejectionTrace = enableTrace ? new RejectionTraceCollector(ROOT_ATTEMPT_CRITERIA) : undefined;
 
-  const propose = (attempt: number, streams = wordStreams.attempt(attempt)) => {
+  const propose = (attempt: number, streams = wordStreams.attempt(attempt), targets = rootTargets) => {
     const traceCollector = enableTrace ? new TraceCollector() : undefined;
     if (traceCollector && morphPlan) {
       traceCollector.morphologyTrace = {
@@ -435,14 +438,29 @@ function generateOneWordFromKey(
       addedConsonants: 0,
       trace: traceCollector,
     };
-    runPipeline(rt, context, affixPlan, () => wordStreams.freshWord("engine_word"), rootTargets);
+    runPipeline(rt, context, affixPlan, () => wordStreams.freshWord("engine_word"), targets);
     return {
       context,
       lengths: { syllables: context.word.syllables.length, phonemes: countPhonemes(context.word.syllables) },
     };
   };
   const spell = (context: AttemptContext) => {
-    const affixed = affixPlan ? resolveAffixedRoot(rt, context, affixPlan) : undefined;
+    let affixed: AffixedRoot | undefined;
+    let stressable: Set<number> | undefined;
+    // Replay this same shape and affix plan only if replacing the vowel was impossible.
+    // Each replay constrains one more position, so at most one per root syllable.
+    while (affixPlan) {
+      try {
+        affixed = resolveAffixedRoot(rt, context, affixPlan);
+        break;
+      } catch (error) {
+        if (!(error instanceof UnrepairableRootStress) || stressable?.has(error.rootIndex)) throw error;
+        (stressable ??= new Set()).add(error.rootIndex);
+        const attempt = context.attemptIndex;
+        context = propose(attempt, wordStreams.freshAttempt(attempt), { ...rootTargets, stressable }).context;
+        if (context.trace?.morphologyTrace) context.trace.morphologyTrace.stressRedraws = [...stressable];
+      }
+    }
     const spelled = spellAttempt(rt, context, affixed);
     const phonemes = countPhonemes(spelled.root) - context.addedConsonants;
     return {

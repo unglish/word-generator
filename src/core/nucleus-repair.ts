@@ -1,6 +1,6 @@
 import type {
-  FittedStressRules,
   OpenFinalNucleusReplacement,
+  StressNucleusRules,
   SyllableStressLevel,
   UnstressedRootNuclei,
 } from "../config/language.js";
@@ -22,7 +22,7 @@ export interface NucleusRepairPolicy {
   readonly phonemes: readonly Phoneme[];
   /** The root engine draws from inventory weights, including syllable-position exclusions. */
   readonly requireNucleusWeights?: boolean;
-  readonly stress: Pick<FittedStressRules, "nucleus">;
+  readonly stress: { readonly nucleus: StressNucleusRules };
   readonly rimes: RootRimePolicy;
   /** Vowels that cannot end the base word. */
   readonly checkedVowels?: readonly string[];
@@ -41,6 +41,13 @@ interface RootSpan {
 }
 
 type RepairRule = "repairStressedNuclei" | "repairFinalStressedNuclei" | "repairNucleusWordPositions" | "repairNucleusRime";
+
+/** No vowel can carry the affix's stress with this root onset and coda. */
+export class UnrepairableRootStress extends Error {
+  constructor(readonly rootIndex: number) {
+    super(`No eligible stressed nucleus for root syllable ${rootIndex} after affixation.`);
+  }
+}
 
 function permitsWordPosition(phoneme: Phoneme, edges: WordEdges, policy: NucleusRepairPolicy): boolean {
   return isNucleusWordPositionAllowed(phoneme, edges)
@@ -112,6 +119,9 @@ function replaceNucleus(
     legal.push([phoneme, weight]);
   }
   const options = preferAttestedRimes(legal, rootSyllable, policy.attestedRimes);
+  if (!options.length && rootSyllable && policy.requireNucleusWeights && rule === "repairFinalStressedNuclei") {
+    throw new UnrepairableRootStress(rootIndex);
+  }
   const totalWeight = options.reduce((total, [, weight]) => total + weight, 0);
   if (!options.length || !Number.isFinite(totalWeight)) {
     const segment = stressRepair ? "stressed nucleus" : "nucleus";

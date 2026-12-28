@@ -83,8 +83,9 @@ await closeWordPool();
 ```
 
 A pool makes the same words as `generateWords` unless you give it a config, as
-in `createWordPool({ config })`. It copies that config when you create the
-pool. Patterns in it must be plain `RegExp`s, because worker threads get only a
+in `createWordPool({ config })`. The pool and its workers use the same copy of
+the settings resolved at pool creation, including stress rules and vowel bans
+supplied by getters. Patterns in it must be plain `RegExp`s, because worker threads get only a
 pattern's source and flags.
 
 `generateStrings` and `generateCompact` transfer packed NUL-delimited strings
@@ -117,7 +118,9 @@ Set `root.engine` to `"phonotactics"` to choose sounds from the phoneme
 inventory, position weights and sound rules. This engine ignores
 `root.fittedRoots` and you can omit it. See [building roots without a root
 dictionary](./docs/e3-engine-bakeoff.md#building-roots-without-a-root-dictionary)
-for a two-syllable example. Stress and spelling still require their own tables.
+for a two-syllable example. You can also choose a
+[stress rule](./docs/pronunciation-config-migration.md#stress-schema) without a dictionary.
+Spelling still requires a table.
 
 A config names its writer, the stage that spells the root's sounds, with
 `spelling.writer`. English uses `fitted-pair-trigram`, a writer fitted to dictionary
@@ -252,7 +255,7 @@ values supplied by an object spread or a proxy's `get` trap.
 | `clusterWeights` | Filter `phonology.clusterLimits.attestedOnsets` for onsets with two or more sounds. Use `phonology.bannedWordFinalCodas` for final coda bans and `phonology.clusterConstraint` for syllable joins. Single-sound onset bans, non-final coda bans and frequency multipliers have no direct replacement. See [migrating cluster bans](#migrating-cluster-bans). |
 | `forbidOpenCheckedFinal` | List the vowels that cannot end a word in `phonology.checkedVowels`. In place of `true`, use `["ɪ", "ɛ", "æ", "ʌ", "ʊ"]`. In place of `false`, omit both fields. |
 | `syllableStructure.letterLengthTargets` and `letterLengthRelaxedAfter` | Remove both keys. Root selection uses phoneme counts. |
-| Rule-based stress and `pronunciation.stress.nucleus.unstressedNucleusBoost` | Use [fitted stress](./docs/pronunciation-config-migration.md#stress-schema). Keep only `stressedNucleusBan` and `secondaryStressBan` in `nucleus`. |
+| Legacy stress settings and `pronunciation.stress.nucleus.unstressedNucleusBoost` | Choose a [fixed rule or fitted stress](./docs/pronunciation-config-migration.md#stress-schema). Keep only `stressedNucleusBan` and `secondaryStressBan` in `nucleus`. |
 
 Use the defaults for `root.engine` and `spelling.writer` or name `joint-rime-onset` and
 `fitted-pair-trigram` explicitly. Omit `spelling.fallbackSpellings` if the table covers
@@ -579,11 +582,16 @@ Breaking change:
 ## Pronunciation Config
 
 Stress belongs to `phonology`. Aspiration and vowel reduction belong to `pronunciation`.
+To stress the second-to-last syllable of every root, set
+`phonology.stress` to `{ rule: "penultimate" }`. Both engines also accept
+`"first"`, `"last"` and `"none"`. See [stress rules](./docs/pronunciation-config-migration.md#stress-schema)
+for how affixes and one-syllable words behave.
+
 English draws each root's stress pattern in one step from a table fitted to
 the dictionary. See [fitted stress](./docs/fitted-stress.md). In English,
 `phonology.stress.nucleus.secondaryStressBan` keeps secondary stress off schwa and /ɚ/.
 Unstressed vowels can reduce in the IPA, including at the end of a root before
-a syllabic suffix. The spelling uses the lexical vowel and stress. Rule-based
+a syllabic suffix. The spelling uses the lexical vowel and stress. Legacy
 stress keys (`strategy`, `primary`, `secondary`, `rhythmic`, `syllableWeight`)
 were retired and are rejected by `validateConfig`.
 

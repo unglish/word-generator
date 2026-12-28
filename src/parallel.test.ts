@@ -83,6 +83,28 @@ describe("deterministic parallel batch generation", () => {
     );
   });
 
+  it("preserves stress getters and bans when a batch starts the workers", { timeout: 30_000 }, async () => {
+    const banned = ["æ"];
+    class Stress {
+      get rule() { return "last" as const; }
+      get nucleus() { return { stressedNucleusBan: banned }; }
+    }
+    const config: LanguageConfig = {
+      ...englishConfig, root: { ...englishConfig.root, engine: "phonotactics" },
+      phonology: { ...englishConfig.phonology, stress: new Stress() },
+    };
+    const options = { seed: 14, syllableCount: 2, morphology: false };
+    const expected = createGenerator(config).generateWords(500, options);
+    const custom = createWordPool({ workers: 2, config });
+    banned.length = 0;
+    try {
+      expect(await custom.generateWords(1, options)).toEqual(expected.slice(0, 1));
+      expect(await custom.generateWords(500, options)).toEqual(expected);
+    } finally {
+      await custom.close();
+    }
+  });
+
   it("generates the words of the config it was given, whatever happens to that config later", { timeout: 30_000 }, async () => {
     const config: LanguageConfig = {
       ...englishConfig,

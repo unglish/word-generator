@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig, validateConfig, type LanguageConfig, type Phoneme, type Word } from "../../index.js";
+import { createGenerator, englishConfig, validateConfig, type LanguageConfig, type Phoneme, type StressRules, type Word } from "../../index.js";
+import { stageCount, withStageDraws } from "../../test-support/stage-stream-probe.js";
 
-// Only the later stress and spelling stages borrow English data.
-function cvLanguage(): LanguageConfig {
+// Only the writer needs English data unless a test explicitly supplies a fitted stress table.
+function cvLanguage(stress: StressRules = { rule: "first" }): LanguageConfig {
   const weights = { startWord: 1, midWord: 1, endWord: 1 };
   const sounds: Phoneme[] = [
     { ...weights, sound: "m", mannerOfArticulation: "nasal", placeOfArticulation: "bilabial", voiced: true, onset: 3, coda: 1 },
@@ -22,7 +23,7 @@ function cvLanguage(): LanguageConfig {
         mannerOfArticulation: { nasal: 2, stop: 1 }, placeOfArticulation: {}, voicedBonus: 0, tenseBonus: 0,
       },
       syllableStructure: { maxOnsetLength: 1, maxNucleusLength: 1, maxCodaLength: 0 },
-      stress: { fitted: englishConfig.phonology.stress.fitted, nucleus: {} },
+      stress,
     },
     root: {
       engine: "phonotactics",
@@ -48,7 +49,7 @@ function rootSounds(word: Word): string {
 
 // Only /i/ can carry stress at either end. /u/ is available inside longer roots.
 function restrictedVowels(): LanguageConfig {
-  const config = cvLanguage();
+  const config = cvLanguage({ fitted: englishConfig.phonology.stress.fitted, nucleus: { stressedNucleusBan: ["a"] } });
   const u = config.phonology.phonemes[3];
   const i = { ...u, sound: "i" };
   config.phonology.phonemes.push(i);
@@ -56,9 +57,114 @@ function restrictedVowels(): LanguageConfig {
   config.spelling.fallbackSpellings = { a: "a", i: "i" };
   u.startWord = 0;
   u.endWord = 0;
-  config.phonology.stress.nucleus.stressedNucleusBan = ["a"];
   return config;
 }
+
+describe("root stress without a stress table", () => {
+  it.each(["first", "penultimate", "fitted"] as const)("can rebuild a root when a suffix moves %s stress onto an impossible rime", mode => {
+    const nucleus = { stressedNucleusBan: ["a"] };
+    const config = cvLanguage(mode === "fitted" ? { fitted: englishConfig.phonology.stress.fitted, nucleus } : { rule: mode, nucleus });
+    config.phonology.codaConstraints = { wholeOnsetRimes: [{ onsets: [["m"]], nuclei: ["a"] }] };
+    config.morphology = {
+      enabled: true, prefixes: [], templateWeights: { bare: 0, suffixed: 1, prefixed: 0, both: 0 },
+      suffixes: [{
+        type: "suffix", written: "ku", phonemes: ["k", "u"], syllableCount: 1, frequency: 1,
+        syllables: [{ onset: ["k"], nucleus: ["u"], coda: [] }], stressEffect: "attract-preceding",
+      }],
+    };
+    const generator = createGenerator(config);
+    const seed = mode === "fitted" ? 9 : 0;
+    expect(rootSounds(generator.generateWord({ seed, morphology: false }))).toBe("ku.ma");
+    const word = generator.generateWord({ seed, trace: true });
+    expect(word.trace?.morphology?.stressRedraws).toEqual([1]);
+    expect(word.lexical!.syllables.map(s => s.stress)).toEqual([mode === "fitted" ? undefined : "ˌ", "ˈ", undefined]);
+    expect(rootSounds(word)).toBe("ku.ku");
+    expect(generator.generateWord({ seed }).lexical).toEqual(word.lexical);
+    const words = generator.generateWords(200, { seed: 0 });
+    expect(words.every(w => rootSounds(w).endsWith(".ku") && w.lexical!.syllables[1].stress === "ˈ")).toBe(true);
+    config.phonology.phonemes[1].midWord = 0;
+    expect(() => createGenerator(config).generateWord({ seed })).toThrow(/no legal 2-syllable root/);
+  });
+
+  it("reads both stress bans from nested getters and proxies before copying the settings", () => {
+    class Bans {
+      get stressedNucleusBan() { return ["a"]; }
+      get secondaryStressBan() { return ["a"]; }
+    }
+    const plain = { stressedNucleusBan: ["a"], secondaryStressBan: ["a"] };
+    const make = (nucleus: typeof plain) => {
+      const config = cvLanguage({ rule: "last", nucleus });
+      config.phonology.phonemes[2].nucleus = 100;
+      config.morphology = {
+        enabled: true, suffixes: [], templateWeights: { bare: 0, suffixed: 0, prefixed: 1, both: 0 },
+        prefixes: [{
+          type: "prefix", written: "ma", phonemes: ["m", "a"], syllableCount: 1, frequency: 1,
+          syllables: [{ onset: ["m"], nucleus: ["a"], coda: [], stress: "secondary" }], stressEffect: "none",
+        }],
+      };
+      return createGenerator(config).generateWord({ seed: 0, trace: true });
+    };
+    const expected = make(plain);
+    expect(expected.lexical!.syllables[0].stress).toBeUndefined();
+    expect(expected.lexical!.root[1].nucleus[0].sound).toBe("u");
+    expect(make(new Bans())).toEqual(expected);
+    expect(make(new Proxy({} as typeof plain, { get: (_, key) => Reflect.get(plain, key) }))).toEqual(expected);
+  });
+
+  it.each([
+    ["first", ["P", "PU", "PUU", "PUUU"]],
+    ["last", ["P", "UP", "UUP", "UUUP"]],
+    ["penultimate", ["P", "PU", "UPU", "UUPU"]],
+    ["none", ["U", "UU", "UUU", "UUUU"]],
+  ] as const)("uses %s stress with either root engine and makes no stress draw", (rule, patterns) => {
+    const custom = cvLanguage({ rule });
+    const fittedRoots = { ...englishConfig, phonology: { ...englishConfig.phonology, stress: { rule } } };
+    for (const config of [custom, fittedRoots]) {
+      const generator = createGenerator(config);
+      for (const [index, expected] of patterns.entries()) {
+        const options = { seed: 42, syllableCount: index + 1, morphology: false, trace: true };
+        const { value: word, draws } = withStageDraws(() => generator.generateWord(options));
+        expect(word.lexical!.root.map(s => s.stress === "ˈ" ? "P" : s.stress === "ˌ" ? "S" : "U").join("")).toBe(expected);
+        expect(word.trace?.stressRule).toBe(rule);
+        expect(word.trace?.fittedStress).toBeUndefined();
+        expect(stageCount(draws, "assign_stress")).toBe(0);
+        expect(generator.generateWord(options)).toEqual(word);
+      }
+    }
+  });
+
+  it("chooses a legal onset for the required position and never shifts stress to escape a ban", () => {
+    const config = cvLanguage({ rule: "last", nucleus: { stressedNucleusBan: ["a"] } });
+    config.phonology.codaConstraints = { wholeOnsetRimes: [{ onsets: [["m"]], nuclei: ["a"] }] };
+    const generator = createGenerator(config);
+    config.phonology.phonemes[1].midWord = 0;
+    config.phonology.stress = { rule: "first" };
+    const words = generator.generateWords(50, { seed: 0, trace: true });
+    expect(words.map(rootSounds)).toContain("ma.ku");
+    expect(words.every(w => rootSounds(w).endsWith(".ku") && w.trace!.repairs.length === 0)).toBe(true);
+    config.phonology.stress = { rule: "last", nucleus: { stressedNucleusBan: ["a"] } };
+    expect(() => createGenerator(config).generateWord({ seed: 0 })).toThrow(/no legal 2-syllable root/);
+  });
+
+  it("requires no stressable vowel for none, even with stress-bearing affixes", () => {
+    const config = cvLanguage({ rule: "none", nucleus: { stressedNucleusBan: ["a", "u"] } });
+    config.morphology = {
+      enabled: true, templateWeights: { bare: 0, suffixed: 0, prefixed: 0, both: 1 },
+      prefixes: [{
+        type: "prefix", written: "ma", phonemes: ["m", "a"], syllableCount: 1, frequency: 1,
+        syllables: [{ onset: ["m"], nucleus: ["a"], coda: [], stress: "secondary" }], stressEffect: "none",
+      }],
+      suffixes: [{
+        type: "suffix", written: "ku", phonemes: ["k", "u"], syllableCount: 1, frequency: 1,
+        syllables: [{ onset: ["k"], nucleus: ["u"], coda: [] }], stressEffect: "attract-preceding",
+      }],
+    };
+    const word = createGenerator(config).generateWord({ seed: 0, syllableCount: 1, morphology: true, trace: true });
+    expect(word.lexical!.syllables.map(s => s.stress)).toEqual([undefined, undefined, undefined]);
+    expect(word.pronunciation).not.toMatch(/[ˈˌ]/);
+    expect(word.trace?.repairs).toEqual([]);
+  });
+});
 
 describe("phonotactics root engine", () => {
   it("builds only CV roots from a custom inventory without fitted roots, with reproducible position weights", () => {
@@ -149,16 +255,14 @@ describe("phonotactics root engine", () => {
   });
 
   it("avoids an onset that only permits an unstressable vowel in a monosyllable", () => {
-    const config = cvLanguage();
-    config.phonology.stress.nucleus.stressedNucleusBan = ["a"];
+    const config = cvLanguage({ rule: "first", nucleus: { stressedNucleusBan: ["a"] } });
     config.phonology.codaConstraints = { wholeOnsetRimes: [{ onsets: [["m"]], nuclei: ["a"] }] };
     const batch = createGenerator(config).generateWords(20, { seed: 1, syllableCount: 1 });
     expect(batch.map(rootSounds)).toEqual(Array(20).fill("ku"));
   });
 
   it("finds a stressable syllable even when one onset only permits an unstressable vowel", () => {
-    const config = cvLanguage();
-    config.phonology.stress.nucleus.stressedNucleusBan = ["a"];
+    const config = cvLanguage({ fitted: englishConfig.phonology.stress.fitted, nucleus: { stressedNucleusBan: ["a"] } });
     config.phonology.codaConstraints = { wholeOnsetRimes: [{ onsets: [["m"]], nuclei: ["a"] }] };
     const generator = createGenerator(config);
     const words = Array.from({ length: 100 }, (_, seed) => generator.generateWord({ seed, trace: true }));
@@ -171,10 +275,10 @@ describe("phonotactics root engine", () => {
   });
 
   it("backtracks to a position the stress table permits and rejects a genuinely impossible root", () => {
-    const config = cvLanguage();
-    const stress = config.phonology.stress;
-    stress.fitted = { ...stress.fitted, patterns: { ...stress.fitted.patterns, 2: { PU: 1 } } };
-    stress.nucleus.stressedNucleusBan = ["a"];
+    const { fitted } = englishConfig.phonology.stress;
+    const config = cvLanguage({
+      fitted: { ...fitted, patterns: { ...fitted.patterns, 2: { PU: 1 } } }, nucleus: { stressedNucleusBan: ["a"] },
+    });
     config.phonology.codaConstraints = { wholeOnsetRimes: [{ onsets: [["m"]], nuclei: ["a"] }] };
     const word = createGenerator(config).generateWord({ seed: 0, trace: true });
     expect(rootSounds(word)).toMatch(/^ku\./);
@@ -193,10 +297,10 @@ describe("phonotactics root engine", () => {
   });
 
   it("revisits an identical middle syllable after finding a stressable first vowel", () => {
-    const config = cvLanguage();
-    const stress = config.phonology.stress;
-    stress.fitted = { ...stress.fitted, patterns: { ...stress.fitted.patterns, 3: { PUU: 1, UUP: 1 } } };
-    stress.nucleus.stressedNucleusBan = ["a"];
+    const { fitted } = englishConfig.phonology.stress;
+    const config = cvLanguage({
+      fitted: { ...fitted, patterns: { ...fitted.patterns, 3: { PUU: 1, UUP: 1 } } }, nucleus: { stressedNucleusBan: ["a"] },
+    });
     const [, , a, u] = config.phonology.phonemes;
     a.nucleus = 1_000_000;
     u.midWord = 0;
@@ -206,10 +310,9 @@ describe("phonotactics root engine", () => {
     expect(word.trace?.fittedStress).toEqual({ pattern: "PUU", probability: 1 });
   });
 
-  it("keeps root position restrictions when a suffix moves primary stress", () => {
+  it.each(["fitted", "first"] as const)("keeps root position restrictions when a suffix moves %s stress", (mode) => {
     const config = restrictedVowels();
-    const stress = config.phonology.stress;
-    stress.fitted = { ...stress.fitted, patterns: { ...stress.fitted.patterns, 2: { PU: 1 } } };
+    if (mode === "first") config.phonology.stress = { rule: "first", nucleus: { stressedNucleusBan: ["a"] } };
     config.morphology = {
       enabled: true, prefixes: [], templateWeights: { bare: 0, suffixed: 1, prefixed: 0, both: 0 },
       suffixes: [{

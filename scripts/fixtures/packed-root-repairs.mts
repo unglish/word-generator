@@ -31,9 +31,16 @@ if (british.id !== "en-GB") throw new Error(`Expected the British config, got ${
 
 const fromSounds: LanguageConfig = {
   ...englishConfig,
+  phonology: { ...englishConfig.phonology, stress: { rule: "penultimate" } },
   root: { engine: "phonotactics", generationWeights: englishConfig.root.generationWeights },
 };
-const fromInventory = createGenerator(fromSounds).generateWord({ seed: 42, morphology: false, trace: true });
+const fromInventory = createGenerator(fromSounds).generateWord({ seed: 42, syllableCount: 3, morphology: false, trace: true });
 if (fromInventory.trace?.engine !== "phonotactics") throw new Error("The installed generator ignored the phonotactics engine");
+if (fromInventory.trace.stressRule !== "penultimate" || fromInventory.trace.fittedStress ||
+    fromInventory.lexical?.root.map(s => s.stress ?? "-").join("") !== "-ˈ-") {
+  throw new Error("The installed generator ignored penultimate stress");
+}
+// @ts-expect-error A fixed rule and fitted stress counts are mutually exclusive.
+const mixedStress: LanguageConfig["phonology"]["stress"] = { ...englishConfig.phonology.stress, rule: "first" };
 // @ts-expect-error The default engine still requires its fitted root counts.
 const missingCounts: LanguageConfig["root"] = { generationWeights: englishConfig.root.generationWeights };

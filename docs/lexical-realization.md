@@ -64,7 +64,8 @@ different root, because the scored letter count changed. A further 20 words
 with no repair in the selected attempt also differ, since an earlier rejected
 attempt was repaired.
 
-Every standalone lexical monosyllable has internal primary stress. Its IPA
+Every standalone lexical monosyllable has internal primary stress unless
+the language uses `phonology.stress.rule: "none"`. Its IPA
 omits the redundant stress mark; affixation preserves the lexical prominence
 unless an affix explicitly moves primary stress. The default English inventory
 therefore excludes standalone primary-stressed schwa while preserving schwa in

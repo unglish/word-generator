@@ -2,14 +2,9 @@
  * Root engine contract. Built from its own config plus the shared
  * {@link RootPhonology}; engines never see the LanguageConfig.
  */
-import {
-  resolveStressNucleusRules,
-  type RootRepairId,
-  type RootRepetitionPolicy,
-  type UnstressedRootNuclei,
-} from "../config/language.js";
+import type { RootRepairId, RootRepetitionPolicy, UnstressedRootNuclei } from "../config/language.js";
 import type { PhonologySection } from "./config-sections.js";
-import { prepareFittedStress, type PlannedStress, type ResolvedFittedStress } from "./fitted-stress.js";
+import type { PlannedStress } from "./fitted-stress.js";
 import type { Syllable, SyllableShapePlan, Word, WordGenerationContext } from "../types.js";
 import type { RNG } from "../utils/random.js";
 import type { NonBareMorphologyPlan } from "./morphology/plan.js";
@@ -19,7 +14,7 @@ import {
   type PhonotacticTables,
 } from "./phonotactic-tables.js";
 import type { RootEdgeLengths } from "./shape-planner.js";
-import { applyStress } from "./pronounce.js";
+import { applyStress, prepareRootStress, type RootStress } from "./root-stress.js";
 import { runRootRepairs } from "./repair.js";
 import { clearBannedSecondaryStress } from "./stress-repair.js";
 import { traceStage, type TraceCollector } from "./trace.js";
@@ -31,6 +26,8 @@ export interface RootLengths {
 
 export interface RootTargets extends RootLengths {
   edges: RootEdgeLengths;
+  /** Root syllables that must also be able to bear stress after affixation. */
+  stressable?: ReadonlySet<number>;
 }
 
 export type EngineStage =
@@ -42,16 +39,13 @@ export type EngineStage =
 
 export interface RootPhonology {
   tables: PhonotacticTables;
-  stress: ResolvedFittedStress;
+  stress: RootStress;
   nucleusRepair: NucleusRepairPolicy;
 }
 
 export function buildRootPhonology(phonology: PhonologySection): RootPhonology {
   const tables = buildPhonotacticTables(phonology);
-  const stress: ResolvedFittedStress = {
-    fitted: prepareFittedStress(phonology.stress.fitted),
-    nucleus: resolveStressNucleusRules(phonology.stress.nucleus),
-  };
+  const stress = prepareRootStress(phonology.stress);
   return {
     tables,
     stress,

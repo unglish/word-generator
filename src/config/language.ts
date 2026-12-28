@@ -213,9 +213,20 @@ export interface StressNucleusRules {
 }
 
 export interface FittedStressRules {
+  rule?: never;
   fitted: FittedStressTable;
   nucleus: StressNucleusRules;
 }
+
+const STRESS_RULES = ["first", "last", "penultimate", "none"] as const;
+export type StressRule = typeof STRESS_RULES[number];
+
+/** Choose one root stress rule or supply the counts for a fitted draw. */
+export type StressRules = FittedStressRules | {
+  rule: StressRule;
+  fitted?: never;
+  nucleus?: StressNucleusRules;
+};
 
 export interface AspirationTargetSelector {
   segment: "onset" | "nucleus" | "coda";
@@ -491,7 +502,7 @@ export interface PhonologyConfig {
   bannedWordFinalCodas?: readonly (readonly string[])[];
   /** What the repair `repairHAfterBackVowel` drops. */
   medialOnsetDrops?: readonly MedialOnsetDrop[];
-  stress: FittedStressRules;
+  stress: StressRules;
 }
 
 /** Only the phonotactics engine can draw sounds without a fitted root model. */
@@ -534,13 +545,6 @@ const DEFAULT_ASPIRATION_RULES: ResolvedAspirationRules = {
   ],
   fallbackProbability: 30,
 };
-
-export function resolveStressNucleusRules(nucleus: StressNucleusRules): StressNucleusRules {
-  return {
-    stressedNucleusBan: nucleus.stressedNucleusBan ? [...nucleus.stressedNucleusBan] : undefined,
-    secondaryStressBan: nucleus.secondaryStressBan ? [...nucleus.secondaryStressBan] : undefined,
-  };
-}
 
 function copyAspirationList<T>(values: T[] | undefined, path: string): T[] | undefined {
   if (values === undefined) return;
@@ -988,6 +992,38 @@ function validatePhonotactics(phonology: PhonologyConfig, { onsetLength, codaLen
   assertNonNegativeFinite(codaLength.zeroWeightMidWord, "codaLength.zeroWeightMidWord");
 }
 
+function validateStressRules(stress: StressRules): void {
+  assertRecord(stress, "phonology.stress");
+  const rule = optionalSetting(stress, "rule");
+  const fitted = optionalSetting(stress, "fitted");
+  if (rule !== undefined && !STRESS_RULES.includes(rule)) {
+    throw new Error(`phonology.stress.rule must be one of ${STRESS_RULES.join(", ")}.`);
+  }
+  if ((rule === undefined) === (fitted === undefined)) {
+    throw new Error("Set exactly one of phonology.stress.rule and phonology.stress.fitted.");
+  }
+  const stressKeys = new Set([...Object.keys(stress), "strategy", "primary", "secondary", "rhythmic", "syllableWeight"]);
+  for (const key of stressKeys) {
+    if (key !== "rule" && key !== "fitted" && key !== "nucleus" && hasRetiredValue(stress, key)) {
+      if (rule !== undefined) throw new Error(`phonology.stress has unsupported field "${key}"`);
+      throw new Error(
+        `phonology.stress.fitted replaces the stress rules, so phonology.stress.${key} cannot be set with it`,
+      );
+    }
+  }
+  const nucleus = optionalSetting(stress, "nucleus");
+  if (rule !== undefined && nucleus === undefined) return;
+  assertRecord(nucleus, "phonology.stress.nucleus");
+  if (hasRetiredValue(nucleus, "unstressedNucleusBoost")) {
+    throw new Error("phonology.stress.nucleus.unstressedNucleusBoost was removed. Keep only stressedNucleusBan and secondaryStressBan.");
+  }
+  assertAllowedKeys(nucleus, ["stressedNucleusBan", "secondaryStressBan"], "phonology.stress.nucleus");
+  for (const key of ["stressedNucleusBan", "secondaryStressBan"] as const) {
+    const values = optionalSetting(nucleus, key);
+    if (values !== undefined) assertNonEmptyStrings(values, `phonology.stress.nucleus.${key}`);
+  }
+}
+
 export function validateConfig(config: LanguageConfig): void {
   assertRecord(config, "LanguageConfig");
   for (const key of ["phonology", "root", "targets", "pronunciation", "spelling"] as const) {
@@ -1072,24 +1108,7 @@ export function validateConfig(config: LanguageConfig): void {
     }
   }
 
-  const { stress } = config.phonology;
-  assertRecord(stress, "phonology.stress");
-  const stressKeys = new Set([...Object.keys(stress), "strategy", "primary", "secondary", "rhythmic", "syllableWeight"]);
-  for (const key of stressKeys) {
-    if (key !== "fitted" && key !== "nucleus" && hasRetiredValue(stress, key)) {
-      throw new Error(
-        `phonology.stress.fitted replaces the stress rules, so phonology.stress.${key} cannot be set with it`,
-      );
-    }
-  }
-  assertRecord(stress.nucleus, "phonology.stress.nucleus");
-  if (hasRetiredValue(stress.nucleus, "unstressedNucleusBoost")) {
-    throw new Error("phonology.stress.nucleus.unstressedNucleusBoost was removed. Keep only stressedNucleusBan and secondaryStressBan.");
-  }
-  assertAllowedKeys(stress.nucleus, ["stressedNucleusBan", "secondaryStressBan"], "phonology.stress.nucleus");
-  for (const key of ["stressedNucleusBan", "secondaryStressBan"] as const) {
-    if (stress.nucleus[key] !== undefined) assertNonEmptyStrings(stress.nucleus[key], `phonology.stress.nucleus.${key}`);
-  }
+  validateStressRules(config.phonology.stress);
   validateList(config.pronunciation.vowelReduction?.rules ?? [], "pronunciation.vowelReduction.rules", (rule, label) => {
     const finalProbability = optionalSetting(rule, "finalProbability");
     if (finalProbability !== undefined) assertProbability(finalProbability, `${label}.finalProbability`);
@@ -1289,12 +1308,15 @@ export function validateConfig(config: LanguageConfig): void {
     if (!Array.isArray(weights) || !weights.length) throw new Error(`phonemeToSyllableWeights.${count} must be a non-empty array`);
     validateWeightedPairs(weights, `phonemeToSyllableWeights.${count}`, "syllable");
   }
-  const stressCounts = new Set<number>();
-  for (let c = 2; c <= MAX_FORCED_SYLLABLE_COUNT; c++) stressCounts.add(c);
-  for (const pairs of Object.values(config.targets.phonemeToSyllableWeights)) {
-    for (const [c, w] of pairs) if (c >= 2 && w > 0) stressCounts.add(c);
+  const fittedStress = optionalSetting(config.phonology.stress, "fitted");
+  if (fittedStress !== undefined) {
+    const stressCounts = new Set<number>();
+    for (let c = 2; c <= MAX_FORCED_SYLLABLE_COUNT; c++) stressCounts.add(c);
+    for (const pairs of Object.values(config.targets.phonemeToSyllableWeights)) {
+      for (const [c, w] of pairs) if (c >= 2 && w > 0) stressCounts.add(c);
+    }
+    validateFittedStressTable(fittedStress, [...stressCounts].sort((a, b) => a - b), "phonology.stress.fitted");
   }
-  validateFittedStressTable(stress.fitted, [...stressCounts].sort((a, b) => a - b), "phonology.stress.fitted");
   for (const [phonemeCount] of config.targets.phonemeLengthWeights) {
     if (!config.targets.phonemeToSyllableWeights[phonemeCount]) {
       throw new Error(`phonemeToSyllableWeights.${phonemeCount} is required because phonemeLengthWeights includes ${phonemeCount}`);

@@ -12,10 +12,11 @@ import { rootRepairsDropOnset } from "../repair.js";
 import {
   excludedCodaAfterOnset, isNucleusCompatibleWithFollowingOnset, isNucleusCompatibleWithOnset, isOnsetAllowedAfter,
 } from "../rime-compatibility.js";
-import { finishLexicalRoot, rootRules, type RootPhonology, type RootRules, type SyllableRootEngine } from "../root-engine.js";
+import { finishLexicalRoot, rootRules, type RootPhonology, type RootRules, type RootTargets, type SyllableRootEngine } from "../root-engine.js";
 import { matchingCodaPenalty, tripleNucleusPenalty, weightMatchingCoda } from "../root-repetition.js";
+import { primaryPositionsFor } from "../root-stress.js";
 import { adjustBoundary, repairVowelHiatus } from "../segment-boundaries.js";
-import { createShapePlanner, supportedShapes, type RootEdgeLengths } from "../shape-planner.js";
+import { createShapePlanner, supportedShapes } from "../shape-planner.js";
 import { traceStage } from "../trace.js";
 
 export type PhonotacticsConfig = Pick<RootSection,
@@ -121,11 +122,7 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
   const { tables } = rules;
   const planner = { shape: config.shape, limits: tables };
   const preserved = new Set(config.rootRepetition?.preserveCodaInitials);
-  // Every pattern has exactly one primary stress. Keep all possible positions open until the sounds are known.
-  const primaryPositions = new Map<number, Set<number>>([[1, new Set([0])]]);
-  for (const [length, patterns] of rules.stress.fitted.patterns) {
-    primaryPositions.set(length, new Set(patterns.map(p => p.primaryIndex)));
-  }
+  const primaryPositions = primaryPositionsFor(rules.stress);
   // Same-sound inventory entries can still have different features at a join.
   const codaIds = new Map(tables.positionPhonemes.coda.map((phone, i) => [phone, i]));
 
@@ -154,35 +151,34 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
     }
   }
 
-  function draw(plans: readonly SyllableShapePlan[], edges: RootEdgeLengths, rand: RNG): Syllable[] {
+  function draw(plans: readonly SyllableShapePlan[], { edges, stressable }: RootTargets, rand: RNG): Syllable[] {
     const syllables: Syllable[] = [];
     const count = plans.length;
     const failed = new Set<string>();
-    const positions = primaryPositions.get(count);
-    if (!positions) throw new Error(`The fitted stress table has no pattern for a ${count}-syllable root`);
-    const lastPrimary = Math.max(...positions);
+    const positions = primaryPositions(count);
+    const lastPrimary = positions.size ? Math.max(...positions) : undefined;
     const ban = rules.stress.nucleus.stressedNucleusBan;
 
     // Two prefixes with the same last rime can differ in whether an earlier vowel can carry stress.
-    const extend = (hasStressableVowel: boolean): boolean => {
+    const extend = (needsPrimary: boolean): boolean => {
       const i = syllables.length;
-      if (i === count) return hasStressableVowel;
+      if (i === count) return !needsPrimary;
       const prev = syllables[i - 1];
-      const key = () => JSON.stringify([i, hasStressableVowel, prev?.nucleus[0].sound, prev?.coda.map(p => codaIds.get(p))]);
+      const key = () => JSON.stringify([i, needsPrimary, prev?.nucleus[0].sound, prev?.coda.map(p => codaIds.get(p))]);
       if (failed.size && failed.has(key())) return false;
-      const mustBearStress = !hasStressableVowel && i === lastPrimary;
+      const mustBearStress = (needsPrimary && i === lastPrimary) || stressable?.has(i) === true;
       for (const shape of supportedShapes(planner, plans, edges, i, prev?.coda.length)) {
         for (const syllable of syllableChoices(syllables, count, shape, mustBearStress, rand)) {
           syllables.push(syllable);
           const canBearStress = positions.has(i) && !ban?.includes(syllable.nucleus[0].sound);
-          if (extend(hasStressableVowel || canBearStress)) return true;
+          if (extend(needsPrimary && !canBearStress)) return true;
           syllables.pop();
         }
       }
       failed.add(key());
       return false;
     };
-    if (!extend(false)) throw new Error(`phonotactics: no legal ${count}-syllable root with the configured sounds and weights.`);
+    if (!extend(positions.size > 0)) throw new Error(`phonotactics: no legal ${count}-syllable root with the configured sounds and weights.`);
     return syllables;
   }
 
@@ -214,7 +210,7 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
     buildRoot(plans, input) {
       const word = { syllables: [] as Syllable[], pronunciation: "", written: { clean: "", hyphenated: "" } };
       traceStage(input.trace, "engineDraws", word, () => {
-        word.syllables = draw(plans, input.targets.edges, input.streams("select_segments"));
+        word.syllables = draw(plans, input.targets, input.streams("select_segments"));
       });
       traceStage(input.trace, "generateSyllables", word, () => {
         for (let i = 1; i < word.syllables.length; i++) {

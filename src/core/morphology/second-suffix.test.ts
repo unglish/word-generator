@@ -26,6 +26,44 @@ const words = (first: string, second: string) => {
 };
 
 describe("a second suffix", () => {
+  it.each(["first", "fitted"] as const)("clears forbidden secondary stress after -ity moves %s stress", mode => {
+    const { phonology } = englishConfig;
+    const stress = mode === "fitted" ? phonology.stress : { rule: mode, nucleus: phonology.stress.nucleus };
+    const generator = createGenerator({ ...englishConfig, phonology: { ...phonology, stress } });
+    const word = generator.generateWord({ seed: mode === "fitted" ? 34411 : 2519, trace: true });
+    expect(word.trace?.morphology?.secondSuffix).toBe("ity");
+    expect(word.trace?.repairs).toContainEqual(expect.objectContaining({ rule: "clearBannedSecondaryStress" }));
+    for (const syllables of [word.lexical!.syllables, word.syllables]) {
+      expect(syllables.filter(s => s.stress === "ˈ")).toHaveLength(1);
+      expect(syllables.filter(s => s.stress === "ˌ").map(s => s.nucleus[0].sound)).not.toContain("ɚ");
+    }
+  });
+
+  it("repairs a root vowel promoted by the second suffix and carries it into spelling", () => {
+    const generator = createGenerator({
+      ...englishConfig,
+      root: { ...englishConfig.root, engine: "phonotactics", unstressedRootNuclei: undefined },
+      phonology: { ...englishConfig.phonology, stress: { rule: "first", nucleus: { stressedNucleusBan: ["ə"] } } },
+      morphology: {
+        enabled: true, prefixes: [], templateWeights: { bare: 0, suffixed: 1, prefixed: 0, both: 0 },
+        suffixes: [
+          { type: "suffix", written: "s", phonemes: ["s"], syllableCount: 0, frequency: 1, stressEffect: "none" },
+          { type: "suffix", written: "ma", phonemes: ["m", "ɑ"], syllableCount: 1, frequency: 0,
+            syllables: [{ onset: ["m"], nucleus: ["ɑ"], coda: [] }], stressEffect: "attract-preceding" },
+        ],
+        secondSuffixes: { s: { ma: 1 } },
+      },
+    });
+    const word = generator.generateWord({ seed: 4, syllableCount: 2, trace: true });
+    expect(word.trace?.morphology?.secondSuffix).toBe("ma");
+    expect(word.trace?.repairs).toContainEqual(expect.objectContaining({ rule: "repairFinalStressedNuclei", before: "ə" }));
+    const second = word.lexical!.syllables[1];
+    expect(second.stress).toBe("ˈ");
+    expect(second.nucleus[0].sound).not.toBe("ə");
+    expect(word.lexical!.root[1].nucleus).toEqual(second.nucleus);
+    expect(word.syllables[1].nucleus[0].sound).toBe(second.nucleus[0].sound);
+  });
+
   it.each([
     ["er", "s", /ers$/, /[zɚ]z$/],
     ["ize", "ed", /ized$/, /aɪzd$/],

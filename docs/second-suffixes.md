@@ -23,6 +23,11 @@ at most one suffix. A second suffix that `suffixes` does not have is never added
    as the first, as if the word were its root: *realize* + *-ed* is *realized*, and
    *reality* + *-s* is *realities*. When the two share a consonant, one is heard,
    as in *finally*.
+4. The generator checks stress again after the second suffix. It replaces a
+   vowel that cannot take its new primary stress and clears secondary stress
+   from vowels that cannot carry it. For example, adding *-ity* to *-al* can
+   move primary stress onto *-al*. A previously stressed /ɚ/ in the English
+   root then loses its stress.
 
 `stressedNucleus` on a suffix is its vowel once a second suffix stresses it, as
 in *nation-al* and *nation-AL-ity*. `trace.morphology.secondSuffix` names the
