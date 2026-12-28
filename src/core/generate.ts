@@ -21,7 +21,7 @@ import { clearBannedSecondaryStress } from "./stress-repair.js";
 import {
   repairAffixBoundaryNucleus,
   repairStressedNuclei,
-  UnrepairableRootStress,
+  UnrepairableStress,
   type NucleusRepairPolicy,
 } from "./nucleus-repair.js";
 import { RejectionTraceCollector } from "./rejection-trace.js";
@@ -35,6 +35,7 @@ import {
   prepareMorphology,
   prepareSecondSuffix,
   resolvePlanForRoot,
+  settleSuffixVowels,
   writeMorphology,
   type PreparedMorphology,
 } from "./morphology/index.js";
@@ -78,6 +79,7 @@ import {
 import "./writers/builtin.js";
 import type { BaseSpelling } from "./base-spelling.js";
 import { screenWords } from "./word-search.js";
+import { harmonyGroup, WordHarmony, type HarmonyGroup } from "./vowel-harmony.js";
 
 export interface GeneratorRuntime extends PhonotacticTables {
   rootEngine: RootEngine;
@@ -110,7 +112,7 @@ export function runtimeFrom({ root, phonology, targets, pronunciation, spelling,
   };
   const { maxOnsetLength, maxCodaLength } = tables;
   const writer = createWriter(spelling);
-  if (tables.vowelHarmony && morphology?.suffixes.length && (writer.scope ?? "root") === "root") {
+  if (tables.vowelHarmony && morphology?.enabled && morphology.suffixes.length && (writer.scope ?? "root") === "root") {
     throw new Error("phonology.vowelHarmony changes suffix vowels, so suffixes need the direct writer or no writer.");
   }
   return {
@@ -267,6 +269,8 @@ function resolveAffixedRoot(
       if (resolved.inflection) traceCollector.morphologyTrace.inflection = resolved.inflection;
       if (resolved.suffixChoice) traceCollector.morphologyTrace.suffixChoice = resolved.suffixChoice;
     }
+    const harmony = new WordHarmony(rt.vowelHarmony, context.word.syllables);
+    if (activePlan.suffix) settleSuffixVowels(harmony, activePlan.suffix);
     if (activePlan.suffix?.openFinalNucleusReplacements?.length) {
       context.addedConsonants = repairAffixBoundaryNucleus(
         context,
@@ -274,6 +278,7 @@ function resolveAffixedRoot(
         rt.positionPhonemes.coda,
         activePlan.suffix.openFinalNucleusReplacements,
         activePlan.suffix.written,
+        harmony,
       );
     }
     const lexicalRoot = cloneSyllables(context.word.syllables);
@@ -281,12 +286,12 @@ function resolveAffixedRoot(
       traceCollector,
       "assembleMorphology",
       context.word,
-      () => prepareMorphology(rt, context, activePlan),
+      () => prepareMorphology(rt, context, activePlan, harmony),
     );
     const rootSyllableStart = prepared.rootSyllableStart;
     const repairStress = () => {
       const nucleiBeforeRepair = context.word.syllables.map((s) => [...s.nucleus]);
-      repairStressedNuclei(context, rt.nucleusRepair, { syllables: lexicalRoot, start: rootSyllableStart });
+      repairStressedNuclei(context, rt.nucleusRepair, { syllables: lexicalRoot, start: rootSyllableStart, harmony });
       clearBannedSecondaryStress(context, rt.resolvedStress.nucleus);
       const finalVowelChanged = carryRootStressRepairs(lexicalRoot, context.word.syllables, nucleiBeforeRepair, rootSyllableStart);
       if (finalVowelChanged && !prepared.second) {
@@ -462,19 +467,25 @@ function generateOneWordFromKey(
   };
   const spell = (context: AttemptContext) => {
     let affixed: AffixedRoot | undefined;
-    let stressable: Set<number> | undefined;
+    const stressable = new Set<number>();
+    const excludedGroups = new Set<HarmonyGroup>();
     // Replay this same shape and affix plan only if replacing the vowel was impossible.
-    // Each replay constrains one more position, so at most one per root syllable.
+    // Each replay constrains one more root position or rules out one more vowel group, so they run out.
     while (affixPlan) {
+      const group = harmonyGroup(rt.vowelHarmony, context.word.syllables);
       try {
         affixed = resolveAffixedRoot(rt, context, affixPlan);
         break;
       } catch (error) {
-        if (!(error instanceof UnrepairableRootStress) || stressable?.has(error.rootIndex)) throw error;
-        (stressable ??= new Set()).add(error.rootIndex);
+        if (!(error instanceof UnrepairableStress)) throw error;
+        if (error.rootIndex !== undefined && !stressable.has(error.rootIndex)) stressable.add(error.rootIndex);
+        else if (rt.vowelHarmony && !excludedGroups.has(group)) excludedGroups.add(group);
+        else throw error;
         const attempt = context.attemptIndex;
-        context = propose(attempt, wordStreams.freshAttempt(attempt), { ...rootTargets, stressable }).context;
-        if (context.trace?.morphologyTrace) context.trace.morphologyTrace.stressRedraws = [...stressable];
+        context = propose(attempt, wordStreams.freshAttempt(attempt), { ...rootTargets, stressable, excludedGroups }).context;
+        const trace = context.trace?.morphologyTrace;
+        if (trace && stressable.size) trace.stressRedraws = [...stressable];
+        if (trace && excludedGroups.size) trace.harmonyRedraws = excludedGroups.size;
       }
     }
     const spelled = spellAttempt(rt, context, affixed);

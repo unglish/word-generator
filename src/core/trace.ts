@@ -87,6 +87,8 @@ export interface MorphologyTrace {
   secondSuffix?: string;
   /** Zero-based root positions that required a new sound search after stress moved. */
   stressRedraws?: number[];
+  /** Searches that ruled out a root vowel group because an affix's stress had no legal vowel with it. */
+  harmonyRedraws?: number;
   syllableReduction: number;
   alternations?: MorphophonemicAlternationTrace[];
   /** Suffixes whose vowels changed to match the root. */

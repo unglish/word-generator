@@ -18,6 +18,7 @@ import { applyStress, prepareRootStress, type RootStress } from "./root-stress.j
 import { runRootRepairs } from "./repair.js";
 import { clearBannedSecondaryStress } from "./stress-repair.js";
 import { traceStage, type TraceCollector } from "./trace.js";
+import type { HarmonyGroup } from "./vowel-harmony.js";
 
 export interface RootLengths {
   syllables: number;
@@ -28,6 +29,8 @@ export interface RootTargets extends RootLengths {
   edges: RootEdgeLengths;
   /** Root syllables that must also be able to bear stress after affixation. */
   stressable?: ReadonlySet<number>;
+  /** Vowel groups the root cannot take. Undefined stands for a root with only neutral vowels. */
+  excludedGroups?: ReadonlySet<HarmonyGroup>;
 }
 
 export type EngineStage =

@@ -148,8 +148,8 @@ const vowelHarmony = { groups: [["a", "o", "u"], ["æ", "ø", "y"]] };
 A root takes its vowels from one group. Vowels outside every group are neutral
 and go with any of them. Counterparts share a position in their lists, so a
 suffix listed as /næ/ becomes /na/ after a root with /a/, /o/ or /u/. After a
-root with only neutral vowels, it keeps the vowels you listed. A second suffix
-follows the same rule. Prefixes never change.
+root with only neutral vowels, it keeps the vowels you listed, and a second
+suffix follows the first. Prefixes never change.
 
 [Tyvelä](./examples/tyvela.mts) is an invented language with this rule. Run it
 with `node examples/tyvela.mts`. With `trace: true`,

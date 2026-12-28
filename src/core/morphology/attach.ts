@@ -16,7 +16,7 @@ import {
 import { optionalSetting } from "../../config/optional-setting.js";
 import getWeightedOption from "../../utils/getWeightedOption.js";
 import { resolveWeightedPhonemes } from "../phonotactic-tables.js";
-import { harmonize, harmonyGroup, type HarmonyGroup, type VowelHarmony } from "../vowel-harmony.js";
+import { WordHarmony, type VowelHarmony } from "../vowel-harmony.js";
 import { readFinalE } from "./final-e.js";
 import type { MorphologyPlan, NonBareMorphologyPlan } from "./plan.js";
 import { snapshotAffixForm, snapshotWrittenParts, type AffixForm, type MorphologyResult, type MorphologyWrittenPart, type ResolvedAffix } from "./realization.js";
@@ -248,11 +248,19 @@ export function resolveAllomorph(
   };
 }
 
-/** Change the suffix's vowels to the root's group. */
-function matchSuffixVowels(suffix: ResolvedAffix, match: (sound: string) => string): ResolvedAffix {
+/** After a neutral root, the suffix's own listed vowels decide the word's group. */
+export function settleSuffixVowels(harmony: WordHarmony, { syllables }: Pick<AffixForm, "syllables">): void {
+  for (const { nucleus } of syllables ?? []) harmony.settle(nucleus);
+}
+
+/** Change the suffix's vowels to the word's group. A consonant can share a vowel's symbol, so leave those alone. */
+function matchSuffixVowels(suffix: ResolvedAffix, harmony: WordHarmony): ResolvedAffix {
   const { resolved } = suffix;
-  const syllables = resolved.syllables?.map((syllable) => ({ ...syllable, nucleus: syllable.nucleus.map(match) }));
-  return { ...suffix, resolved: { ...resolved, phonemes: resolved.phonemes.map(match), syllables } };
+  if (!resolved.syllables?.length) return suffix;
+  settleSuffixVowels(harmony, resolved);
+  const syllables = resolved.syllables.map((syllable) => ({ ...syllable, nucleus: syllable.nucleus.map((sound) => harmony.match(sound)) }));
+  const phonemes = syllables.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda]);
+  return { ...suffix, resolved: { ...resolved, phonemes, syllables } };
 }
 
 function traceSuffixVowels(context: WordGenerationContext, affix: Affix, { allomorphIndex, resolved }: ResolvedAffix): void {
@@ -262,8 +270,6 @@ function traceSuffixVowels(context: WordGenerationContext, affix: Affix, { allom
   if (phonemes.every((sound, i) => sound === resolved.phonemes[i])) return;
   (trace.vowelHarmony ??= []).push({ suffix: affix.written, before: [...phonemes], after: resolved.phonemes });
 }
-
-const vowelMatcher = (rt: GeneratorRuntime, group: HarmonyGroup) => (sound: string) => harmonize(rt.vowelHarmony, group, sound);
 
 function affixSyllablesToSyllables(templates: AffixSyllable[], resolve: (sound: string) => Phoneme, allowStress = true): Syllable[] {
   return templates.map((t) => ({
@@ -345,8 +351,7 @@ export interface PreparedMorphology {
   plan: MorphologyPlan;
   prefix?: ResolvedAffix;
   suffix?: ResolvedAffix;
-  /** The vowel group that the suffix follows. */
-  harmony?: HarmonyGroup;
+  harmony: WordHarmony;
   prefixWritten: string;
   suffixWritten: string;
   rootSyllableStart: number;
@@ -375,7 +380,7 @@ function prepareMorphophonemicRules(
   affix: Affix,
   isPrefix: boolean,
   resolvePhoneme: (sound: string) => Phoneme,
-  match: (sound: string) => string,
+  harmony: WordHarmony,
   policy?: MorphophonemicPolicyContext,
   only?: MorphophonemicRule["target"],
 ): PreparedMorphophonemicRule[] {
@@ -391,7 +396,7 @@ function prepareMorphophonemicRules(
     const { rule, ruleIndex } = sortedRules[i];
     if (only && (rule.target ?? "edge") !== only) continue;
     const ref = getBoundarySegmentRef(rootSyllables, isPrefix, rule.target ?? "edge");
-    const replaceSound = rule.replaceSound && match(rule.replaceSound);
+    const replaceSound = rule.replaceSound && ref?.segment === "nucleus" ? harmony.match(rule.replaceSound) : rule.replaceSound;
     const evaluation: MorphophonemicEvaluation | undefined = policy
       ? {
         ruleIndex,
@@ -425,6 +430,7 @@ function prepareMorphophonemicRules(
         if (!evaluation.guard.accepted) continue;
       }
       rootSyllables[ref.syllableIndex][ref.segment][ref.index] = next;
+      if (ref.segment === "nucleus") harmony.settle([next.sound]);
       event.soundBefore = ref.phoneme.sound;
       event.soundAfter = next.sound;
       prepared.push({ rule, event, resounded: { ...ref, phoneme: next } });
@@ -467,11 +473,12 @@ function refitSuffix(
   phoneme: Phoneme | undefined,
   current: ResolvedAffix,
   resolvePhoneme: (sound: string) => Phoneme,
-  match: (sound: string) => string,
+  harmony: WordHarmony,
 ): ResolvedAffix {
-  const refit = matchSuffixVowels(resolveAllomorph(affix, phoneme, word[start - 1]), match);
-  if (refit.allomorphIndex === current.allomorphIndex || !refit.resolved.syllables?.length) return current;
-  const form = affixSyllablesToSyllables(refit.resolved.syllables, resolvePhoneme);
+  const listed = resolveAllomorph(affix, phoneme, word[start - 1]);
+  if (listed.allomorphIndex === current.allomorphIndex || !listed.resolved.syllables?.length) return current;
+  const refit = matchSuffixVowels(listed, harmony);
+  const form = affixSyllablesToSyllables(refit.resolved.syllables!, resolvePhoneme);
   // Joining the vowels may already have given the suffix an onset.
   form[0].onset = word[start].onset;
   word.splice(start, word.length - start, ...form);
@@ -484,18 +491,17 @@ function phonemeResolver(rt: GeneratorRuntime): (sound: string) => Phoneme {
   };
 }
 
-export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationContext, plan: NonBareMorphologyPlan, follows?: { group: HarmonyGroup }): PreparedMorphology;
-export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationContext, plan: MorphologyPlan, follows?: { group: HarmonyGroup }): PreparedMorphology | undefined;
+export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationContext, plan: NonBareMorphologyPlan, harmony?: WordHarmony): PreparedMorphology;
+export function prepareMorphology(rt: GeneratorRuntime, context: WordGenerationContext, plan: MorphologyPlan, harmony?: WordHarmony): PreparedMorphology | undefined;
 export function prepareMorphology(
   rt: GeneratorRuntime, context: WordGenerationContext, plan: MorphologyPlan,
-  { group: harmony } = { group: harmonyGroup(rt.vowelHarmony, context.word.syllables) },
+  harmony = new WordHarmony(rt.vowelHarmony, context.word.syllables),
 ): PreparedMorphology | undefined {
   if (plan.template === "bare") return undefined;
   const syllables = context.word.syllables;
-  const match = vowelMatcher(rt, harmony);
   const prefix = plan.prefix ? resolveAllomorph(plan.prefix, getBoundarySegmentRef(syllables, true)?.phoneme, syllables[0]) : undefined;
   const suffixNeighbor = getBoundarySegmentRef(syllables, false)?.phoneme;
-  let suffix = plan.suffix ? matchSuffixVowels(resolveAllomorph(plan.suffix, suffixNeighbor, syllables.at(-1)), match) : undefined;
+  let suffix = plan.suffix ? matchSuffixVowels(resolveAllomorph(plan.suffix, suffixNeighbor, syllables.at(-1)), harmony) : undefined;
   const prefixVariant = prefix?.resolved;
   const suffixVariant = suffix?.resolved;
   const resolvePhoneme = phonemeResolver(rt);
@@ -512,7 +518,7 @@ export function prepareMorphology(
     const policy = evaluations
       ? { rt, prefix: prefixVariant, suffix: suffixVariant, affixIndex: list?.indexOf(affix) ?? -1, evaluations }
       : undefined;
-    rules.push(...prepareMorphophonemicRules(syllables, affix, isPrefix, resolvePhoneme, match, policy));
+    rules.push(...prepareMorphophonemicRules(syllables, affix, isPrefix, resolvePhoneme, harmony, policy));
   }
 
   const allowStress = rt.resolvedStress?.rule !== "none";
@@ -538,7 +544,7 @@ export function prepareMorphology(
     const lastStress = syllables.at(-1)?.stress;
     adjustStress(context.word.syllables, plan.suffix, suffixIndices, false, prefixSyllables.length);
     if (syllables.at(-1)?.stress !== lastStress) {
-      suffix = refitSuffix(context.word.syllables, suffixIndices[0], plan.suffix, suffixNeighbor, suffix, resolvePhoneme, match);
+      suffix = refitSuffix(context.word.syllables, suffixIndices[0], plan.suffix, suffixNeighbor, suffix, resolvePhoneme, harmony);
     }
   }
   if (plan.suffix && suffix) traceSuffixVowels(context, plan.suffix, suffix);
@@ -565,12 +571,10 @@ export function prepareSecondSuffix(rt: GeneratorRuntime, context: WordGeneratio
   const onset = second.syllables?.[0]?.onset[0];
   if (onset !== undefined && last.coda.at(-1)?.sound === onset) last.coda.pop();
   const index = context.word.syllables.length - 1;
-  // After a neutral root, the second suffix follows the first. A prefix has no say.
-  const harmony = prepared.harmony ?? harmonyGroup(rt.vowelHarmony, host.slice(prepared.rootSyllableStart));
-  prepared.second = { prepared: prepareMorphology(rt, context, { template: "suffixed", suffix: second }, { group: harmony }), host };
+  prepared.second = { prepared: prepareMorphology(rt, context, { template: "suffixed", suffix: second }, prepared.harmony), host };
   const stressed = optionalSetting(first, "stressedNucleus");
   const syllable = context.word.syllables[index];
-  if (stressed && syllable.stress === "ˈ") syllable.nucleus = [phonemeResolver(rt)(vowelMatcher(rt, harmony)(stressed))];
+  if (stressed && syllable.stress === "ˈ") syllable.nucleus = [phonemeResolver(rt)(prepared.harmony.match(stressed))];
 }
 
 function withAffixWritten(resolved: ResolvedAffix | undefined, affixWritten: string | undefined): ResolvedAffix | undefined {
@@ -598,7 +602,7 @@ export function changeRepairedVowel(rt: GeneratorRuntime, context: WordGeneratio
       affixIndex: rt.morphology?.suffixes.indexOf(plan.suffix) ?? -1,
     }
     : undefined;
-  prepared.rules.push(...prepareMorphophonemicRules(root, plan.suffix, false, phonemeResolver(rt), vowelMatcher(rt, prepared.harmony), policy, "nucleus"));
+  prepared.rules.push(...prepareMorphophonemicRules(root, plan.suffix, false, phonemeResolver(rt), prepared.harmony, policy, "nucleus"));
 }
 
 /** The root as it sounds beside its affixes, so a softened c is not spelled as a hard one. */

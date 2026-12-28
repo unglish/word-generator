@@ -154,7 +154,7 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
     }
   }
 
-  function draw(plans: readonly SyllableShapePlan[], { edges, stressable }: RootTargets, rand: RNG): Syllable[] {
+  function draw(plans: readonly SyllableShapePlan[], { edges, stressable, excludedGroups }: RootTargets, rand: RNG): Syllable[] {
     const syllables: Syllable[] = [];
     const count = plans.length;
     const failed = new Set<string>();
@@ -165,7 +165,7 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
     // Two prefixes with the same last rime can differ in whether an earlier vowel can carry stress, or in its harmony group.
     const extend = (needsPrimary: boolean, group?: HarmonyGroup): boolean => {
       const i = syllables.length;
-      if (i === count) return !needsPrimary;
+      if (i === count) return !needsPrimary && !excludedGroups?.has(group);
       const prev = syllables[i - 1];
       const key = () => JSON.stringify([i, needsPrimary, group, prev?.nucleus[0].sound, prev?.coda.map(p => codaIds.get(p))]);
       if (failed.size && failed.has(key())) return false;

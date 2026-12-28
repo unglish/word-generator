@@ -37,8 +37,26 @@ export function fitsHarmony(harmony: VowelHarmony | undefined, group: HarmonyGro
   return !place || group === undefined || place.group === group;
 }
 
-/** The sound's counterpart in this group. Neutral vowels and consonants stay as they are. */
-export function harmonize(harmony: VowelHarmony | undefined, group: HarmonyGroup, sound: string): string {
-  const place = harmony?.places.get(sound);
-  return !harmony || !place || group === undefined ? sound : harmony.groups[group][place.index];
+/** One word's group. The first grouped vowel it is shown decides, and nothing changes it after that. */
+export class WordHarmony {
+  private group: HarmonyGroup;
+
+  constructor(private readonly harmony: VowelHarmony | undefined, root: Iterable<Syllable>) {
+    this.group = harmonyGroup(harmony, root);
+  }
+
+  settle(sounds: Iterable<string>): void {
+    if (!this.harmony || this.group !== undefined) return;
+    for (const sound of sounds) this.group ??= this.harmony.places.get(sound)?.group;
+  }
+
+  fits(sound: string): boolean {
+    return fitsHarmony(this.harmony, this.group, sound);
+  }
+
+  /** The vowel's counterpart in the word's group. A neutral vowel stays as it is. */
+  match(sound: string): string {
+    const place = this.harmony?.places.get(sound);
+    return !place || this.group === undefined ? sound : this.harmony!.groups[this.group][place.index];
+  }
 }
