@@ -55,7 +55,7 @@ function builtFor(config: LanguageConfig): string[] {
 }
 
 /** A separate copy of the English config with an edit. */
-function english(edit: (config: LanguageConfig) => void = () => {}): LanguageConfig {
+function english(edit: (config: typeof englishConfig) => void = () => {}) {
   const config = copySettings(englishConfig);
   edit(config);
   return config;
@@ -81,7 +81,7 @@ describe("parts shared between generators", () => {
     expect(builtFor(english())).toEqual([]);
   });
 
-  it.each<[string, string[], (config: LanguageConfig) => void]>([
+  it.each<[string, string[], (config: typeof englishConfig) => void]>([
     ["one phoneme's weight", ["engine"], ({ phonology: { phonemes } }) => { phonemes.at(-1)!.midWord += 0.001; }],
     ["one cluster", ["engine"], ({ phonology: { clusterLimits } }) => { clusterLimits!.attestedCodas!.at(-1)!.push("t"); }],
     ["one boundary drop", ["engine"], ({ root: { generationWeights } }) => { generationWeights.boundaryPolicy.risingCodaDrop += 0.001; }],

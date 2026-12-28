@@ -125,7 +125,7 @@ export function getPhonemePositionWeight(p: Phoneme, position: "onset" | "nucleu
 }
 
 /**
- * The spelled (orthographic) representation of a generated word.
+ * Both strings are empty for a language without a written form.
  */
 export interface WrittenForm {
   /** The plain written form (e.g. `"brintle"`). */

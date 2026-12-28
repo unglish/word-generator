@@ -25,6 +25,7 @@ import { englishMorphology } from "./english-suffixes.js";
 import {
   DEFAULT_ROOT_REPAIRS,
   type CodaConstraints,
+  type FittedSpellingConfig,
   type FittedStressRules,
   type LanguageConfig,
   type MedialOnsetDrop,
@@ -36,10 +37,11 @@ import {
   type WrittenFormConstraints,
 } from "./language.js";
 
-/** The built-in varieties always supply their own root and stress counts. */
-export type EnglishConfig = LanguageConfig & {
+/** The built-in varieties supply their own root, stress and spelling counts. */
+export type EnglishConfig = Omit<LanguageConfig, "spelling"> & {
   root: { fittedRoots: FittedEngineTables };
   phonology: { stress: FittedStressRules };
+  spelling: FittedSpellingConfig;
 };
 
 /** Counts from one variety's dictionary: how long its roots are and which affixes they take. */
@@ -99,7 +101,7 @@ export interface EnglishVariety {
   /** Spelling rules at a suffix join that only this variety has. They apply after the shared ones. */
   suffixSpelling?: Readonly<Record<string, FamilySpellingRule>>;
   initialSpellings: WrittenFormConstraints["initialSpellings"];
-  fallbackSpellings?: LanguageConfig["spelling"]["fallbackSpellings"];
+  fallbackSpellings?: FittedSpellingConfig["fallbackSpellings"];
 
   lexicon: EnglishLexicon;
   fittedRoots: FittedEngineTables;

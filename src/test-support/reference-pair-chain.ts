@@ -20,7 +20,7 @@
  * comes from them, and the chain still chooses the letters on each side.
  */
 import type { SpellingPhone } from "../core/base-spelling.js";
-import { startFittedSpelling, type FittedDraw } from "../core/writers/fitted-spelling.js";
+import { startSpelling, type FittedDraw } from "../core/writers/spelling.js";
 import type { JoinOdds, JoinSite } from "../core/writers/fitted-pair-joins.js";
 import { ROOT_EDGE, rootEndLookups, rootEndSound } from "../core/writers/fitted-pair-bigram-data.js";
 import {
@@ -347,7 +347,7 @@ export function createReferencePairChainWriter(id: string, config: FittedPairCha
     id,
     write: ({ syllables, rand, trace, acceptsLength, affixed, prefixed, following }) => {
       limitChancePool();
-      const spelling = startFittedSpelling(syllables, trace);
+      const spelling = startSpelling(syllables, trace);
       const { phones } = spelling;
       const n = phones.length;
       const wholeVowel = n === 1 && phones[0].segment === "nucleus" && !affixed && !following;

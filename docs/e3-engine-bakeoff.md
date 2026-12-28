@@ -81,8 +81,9 @@ Here the root has four sounds, /b ɛ r i:/, even though the writer uses five let
   affected position as well. Each position can trigger this search once.
   `trace.morphology.stressRedraws` lists those positions, starting at zero,
   for the selected attempt.
-- The writer still requires `spelling.fittedSpellings`. A custom sound
-  missing from the spelling table needs a `spelling.fallbackSpellings` entry.
+- The example keeps English spelling. To get the same pronunciation without
+  a written form, set `spelling: { writer: "none" }`. To supply one spelling
+  per sound, use the [direct writer](../README.md#choosing-a-spelling).
 
 ## Fitted English roots
 
