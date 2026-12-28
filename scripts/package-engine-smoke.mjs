@@ -293,8 +293,8 @@ await pool.close();
     throw new Error(`parallel NODE_OPTIONS check failed with ${envStatus}`);
   }
   const tsc = join(root, "node_modules/typescript/bin/tsc");
-  copyFileSync(join(root, "examples", "tamiku.mts"), join(consumer, "tamiku.mts"));
-  for (const name of ["packed-root-repairs", "packed-word-types", "packed-portability"]) {
+  for (const example of ["tamiku", "tyvela"]) copyFileSync(join(root, "examples", `${example}.mts`), join(consumer, `${example}.mts`));
+  for (const name of ["packed-root-repairs", "packed-word-types", "packed-portability", "packed-harmony"]) {
     process.stdout.write(`checking ${name} from a strict TypeScript consumer…\n`);
     const fixture = `${name}.mts`;
     copyFileSync(join(root, "scripts/fixtures", fixture), join(consumer, fixture));

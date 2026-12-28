@@ -53,6 +53,7 @@ export function buildRootPhonology(phonology: PhonologySection): RootPhonology {
       phonemes: tables.positionPhonemes.nucleus,
       requireNucleusWeights: phonology.requireNucleusWeights,
       stress,
+      vowelHarmony: tables.vowelHarmony,
       ...tables.rimePolicy,
     },
   };

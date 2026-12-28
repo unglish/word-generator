@@ -31,6 +31,7 @@ export type {
   AspirationRules,
   BySyllablePosition,
   ConsonantRules,
+  VowelHarmonyRules,
   FinalNucleusAlternation,
   FittedSpellingConfig,
   FittedStressRules,

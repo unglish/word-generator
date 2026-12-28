@@ -18,6 +18,7 @@ import { primaryPositionsFor } from "../root-stress.js";
 import { adjustBoundary, repairVowelHiatus } from "../segment-boundaries.js";
 import { createShapePlanner, supportedShapes } from "../shape-planner.js";
 import { traceStage } from "../trace.js";
+import { fitsHarmony, harmonyGroup, type HarmonyGroup } from "../vowel-harmony.js";
 
 export type PhonotacticsConfig = Pick<RootSection,
   "shape" | "edges" | "vowelPairs" | "postVowelGlideMultiplier" | "hiatusBridges" | "boundaryDrops"
@@ -99,7 +100,7 @@ function allowsOnset(rules: RootRules, prev: Syllable | undefined, onset: Phonem
 
 function nuclei(
   rules: RootRules, syllables: Syllable[], syllableCount: number, onset: Phoneme[], codaLength: number,
-  mustBearStress: boolean,
+  mustBearStress: boolean, group: HarmonyGroup,
 ): [Phoneme, number][] {
   const first = syllables.length === 0;
   const last = syllables.length === syllableCount - 1;
@@ -109,6 +110,7 @@ function nuclei(
   const options: [Phoneme, number][] = [];
   for (const phone of nucleusRepair.phonemes) {
     if (mustBearStress && nucleusRepair.stress.nucleus.stressedNucleusBan?.includes(phone.sound)) continue;
+    if (!fitsHarmony(nucleusRepair.vowelHarmony, group, phone.sound)) continue;
     if (edges.final && nucleusRepair.checkedVowels?.includes(phone.sound)) continue;
     if (!isNucleusCompatibleWithOnset(phone.sound, onset, nucleusRepair.rimes.onsetRime)) continue;
     const weight = inventoryNucleusWeight(phone, edges, syllables.length, syllableCount);
@@ -127,7 +129,8 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
   const codaIds = new Map(tables.positionPhonemes.coda.map((phone, i) => [phone, i]));
 
   function* syllableChoices(
-    syllables: Syllable[], count: number, { onsetLength, codaLength }: SyllableShapePlan, mustBearStress: boolean, rand: RNG,
+    syllables: Syllable[], count: number, { onsetLength, codaLength }: SyllableShapePlan, mustBearStress: boolean,
+    group: HarmonyGroup, rand: RNG,
   ): Generator<Syllable> {
     const index = syllables.length;
     const prev = syllables[index - 1];
@@ -140,7 +143,7 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
       if (!allowsOnset(rules, prev, onset)) continue;
       const ignoreSet = excludedCodaAfterOnset(onset, rules.nucleusRepair.rimes.onsetRime) ?? none;
       const repetitionPenalty = matchingCodaPenalty(rules.rootRepetition, onset);
-      for (const vowel of choices(nuclei(rules, syllables, count, onset, codaLength, mustBearStress), rand)) {
+      for (const vowel of choices(nuclei(rules, syllables, count, onset, codaLength, mustBearStress, group), rand)) {
         const nucleus = [vowel];
         const codas = clusters(tables, {
           position: "coda", maxLength: codaLength, isStartOfWord: false, isEndOfWord: index === count - 1,
@@ -159,19 +162,19 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
     const lastPrimary = positions.size ? Math.max(...positions) : undefined;
     const ban = rules.stress.nucleus.stressedNucleusBan;
 
-    // Two prefixes with the same last rime can differ in whether an earlier vowel can carry stress.
-    const extend = (needsPrimary: boolean): boolean => {
+    // Two prefixes with the same last rime can differ in whether an earlier vowel can carry stress, or in its harmony group.
+    const extend = (needsPrimary: boolean, group?: HarmonyGroup): boolean => {
       const i = syllables.length;
       if (i === count) return !needsPrimary;
       const prev = syllables[i - 1];
-      const key = () => JSON.stringify([i, needsPrimary, prev?.nucleus[0].sound, prev?.coda.map(p => codaIds.get(p))]);
+      const key = () => JSON.stringify([i, needsPrimary, group, prev?.nucleus[0].sound, prev?.coda.map(p => codaIds.get(p))]);
       if (failed.size && failed.has(key())) return false;
       const mustBearStress = (needsPrimary && i === lastPrimary) || stressable?.has(i) === true;
       for (const shape of supportedShapes(planner, plans, edges, i, prev?.coda.length)) {
-        for (const syllable of syllableChoices(syllables, count, shape, mustBearStress, rand)) {
+        for (const syllable of syllableChoices(syllables, count, shape, mustBearStress, group, rand)) {
           syllables.push(syllable);
           const canBearStress = positions.has(i) && !ban?.includes(syllable.nucleus[0].sound);
-          if (extend(needsPrimary && !canBearStress)) return true;
+          if (extend(needsPrimary && !canBearStress, group ?? harmonyGroup(tables.vowelHarmony, [syllable]))) return true;
           syllables.pop();
         }
       }

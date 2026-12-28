@@ -89,6 +89,8 @@ export interface MorphologyTrace {
   stressRedraws?: number[];
   syllableReduction: number;
   alternations?: MorphophonemicAlternationTrace[];
+  /** Suffixes whose vowels changed to match the root. */
+  vowelHarmony?: { suffix: string; before: string[]; after: string[] }[];
   realization?: MorphologyRealizationTrace;
   hostRedraws?: HostRedrawTrace[];
   inflection?: InflectionTrace;

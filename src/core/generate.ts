@@ -109,6 +109,10 @@ export function runtimeFrom({ root, phonology, targets, pronunciation, spelling,
     prevocalicOnly: new Set(pronunciation.prevocalicOnly),
   };
   const { maxOnsetLength, maxCodaLength } = tables;
+  const writer = createWriter(spelling);
+  if (tables.vowelHarmony && morphology?.suffixes.length && (writer.scope ?? "root") === "root") {
+    throw new Error("phonology.vowelHarmony changes suffix vowels, so suffixes need the direct writer or no writer.");
+  }
   return {
     ...tables,
     rootParts,
@@ -120,7 +124,7 @@ export function runtimeFrom({ root, phonology, targets, pronunciation, spelling,
     nucleusRepair,
     resolvedStress,
     resolvedPronunciation,
-    writer: createWriter(spelling),
+    writer,
     rootLengthPolicy: {
       ...targets,
       maxOnsetLength,

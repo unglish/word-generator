@@ -17,6 +17,7 @@ import type { WordEdges } from "./nucleus-position.js";
 import { excludedCodaAfterOnset, permitsRootNucleus } from "./rime-compatibility.js";
 import type { RootRimePolicy } from "./rime-compatibility.js";
 import type { MorphologyPlan } from "./morphology/plan.js";
+import { fitsHarmony, harmonize, harmonyGroup, type VowelHarmony } from "./vowel-harmony.js";
 
 export interface NucleusRepairPolicy {
   readonly phonemes: readonly Phoneme[];
@@ -24,6 +25,8 @@ export interface NucleusRepairPolicy {
   readonly requireNucleusWeights?: boolean;
   readonly stress: { readonly nucleus: StressNucleusRules };
   readonly rimes: RootRimePolicy;
+  /** A replacement stays in the root's vowel group. */
+  readonly vowelHarmony?: VowelHarmony;
   /** Vowels that cannot end the base word. */
   readonly checkedVowels?: readonly string[];
   /** Rimes the engine can draw, by `rimeKey`. A repair picks from these when it can. */
@@ -102,11 +105,17 @@ function replaceNucleus(
     : undefined;
   const stressRepair = rule === "repairStressedNuclei" || rule === "repairFinalStressedNuclei";
   const stressBan = syllable.stress === "ˈ" ? policy.stress.nucleus.stressedNucleusBan : undefined;
+  const { vowelHarmony } = policy;
+  // A suffix keeps the root's group even if it made the root's own vowel neutral.
+  const group = vowelHarmony && syllableIndex >= root.start
+    ? harmonyGroup(vowelHarmony, [...root.syllables, ...word.slice(root.start)])
+    : undefined;
   const legal: [Phoneme, number][] = [];
   let positivePairExclusions = 0;
 
   for (const phoneme of policy.phonemes) {
     if (stressBan?.includes(phoneme.sound) || !permitsWordPosition(phoneme, edges, policy)) continue;
+    if (!fitsHarmony(vowelHarmony, group, phoneme.sound)) continue;
     if (rootEdges && !permitsRootPosition(policy, phoneme, rootEdges, rootIndex, root.syllables.length)) continue;
     const weight = stressRepair
       ? phoneme.nucleus ?? 1
@@ -188,7 +197,8 @@ export function allowedRootVowel(
   const target = policy.phonemes.find(phoneme =>
     phoneme.sound === sound && permitsRootPosition(policy, phoneme, edges, index, syllables.length),
   );
-  return target && permitsRootNucleus(sound, syllable, syllables[index + 1]?.onset, policy.rimes)
+  return target && fitsHarmony(policy.vowelHarmony, harmonyGroup(policy.vowelHarmony, syllables), sound)
+    && permitsRootNucleus(sound, syllable, syllables[index + 1]?.onset, policy.rimes)
     ? target : undefined;
 }
 
@@ -270,10 +280,12 @@ export function repairAffixBoundaryNucleus(
   if (!rule) return 0;
 
   const excludedCoda = excludedCodaAfterOnset(syllable.onset, policy.rimes.onsetRime);
+  const group = harmonyGroup(policy.vowelHarmony, syllables);
   const options: [{ vowel: Phoneme; coda: Phoneme[]; edges: WordEdges }, number][] = [];
   let positivePairExclusions = 0;
   let totalWeight = 0;
-  for (const [sound, weight, codaSounds = []] of rule.replacements) {
+  for (const [listed, weight, codaSounds = []] of rule.replacements) {
+    const sound = harmonize(policy.vowelHarmony, group, listed);
     if (!Number.isFinite(weight) || weight <= 0 || (sound === original.sound && !codaSounds.length)) continue;
     if (isStressBanned(sound, syllable, policy.stress)) continue;
     const coda = codaSounds.map((consonant) => codas.find((phoneme) => phoneme.sound === consonant)!);
