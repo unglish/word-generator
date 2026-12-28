@@ -3,7 +3,7 @@
  * `fittedSpellings`, built together by `npm run fit:writer-tables`.
  */
 import { checkEntries, isRecord, isWeight } from "../table-checks.js";
-import { FITTED_PAIR_BIGRAM_TABLE_VERSION, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
+import { ROOT_EDGE, FITTED_PAIR_BIGRAM_TABLE_VERSION, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import { FITTED_PAIR_JOIN_TABLE_VERSION, type FittedPairJoinTable } from "./fitted-pair-join-data.js";
 import { FITTED_PAIR_TRIGRAM_TABLE_VERSION, type FittedPairTrigramTable } from "./fitted-pair-trigram-data.js";
 
@@ -13,11 +13,31 @@ export interface FittedSpellings {
   readonly joins: FittedPairJoinTable;
 }
 
+export const oneSoundPairs = (table: FittedPairBigramTable): (readonly [string, string])[] =>
+  table.pairs.filter((_, index) => index !== ROOT_EDGE).map((pair) => pair.split(" "))
+    .filter((parts) => parts.length === 2).map(([letters, sound]) => [letters, sound] as const);
+
+export function fallbackForUnseenSounds(
+  table: FittedPairBigramTable,
+  sounds: Iterable<string>,
+  spellingFor: (sound: string) => string | undefined,
+): Record<string, string> {
+  const spelled = new Set(oneSoundPairs(table).map(([, sound]) => sound));
+  const fallback: Record<string, string> = {};
+  for (const sound of sounds) {
+    if (spelled.has(sound)) continue;
+    const form = spellingFor(sound);
+    if (!form) throw new Error(`Neither the fitted writer table nor fallbackSpellings spells /${sound}/.`);
+    fallback[sound] = form;
+  }
+  return fallback;
+}
+
 function checked<T extends { readonly version: string }>(
   name: keyof FittedSpellings, table: T | undefined, version: T["version"], parts: readonly (keyof T & string)[],
 ): T {
   if (table?.version !== version) {
-    throw new Error(`fittedSpellings.${name} must be a "${version}" table. English ones are in englishConfig.fittedSpellings.`);
+    throw new Error(`fittedSpellings.${name} must be a "${version}" table. English ones are in englishConfig.spelling.fittedSpellings.`);
   }
   const missing = parts.filter((part) => !table[part]);
   if (missing.length) throw new Error(`fittedSpellings.${name} has no ${missing.join(", ")}`);

@@ -18,7 +18,7 @@ const consonant = (sound: string) => ({ sound, vowel: false });
 const vowel = (sound: string) => ({ sound, vowel: true });
 
 describe("pair join odds (#604 W5)", () => {
-  const { source } = englishConfig.fittedSpellings.joins;
+  const { source } = englishConfig.spelling.fittedSpellings.joins;
   const table: FittedPairJoinTable = {
     version: FITTED_PAIR_JOIN_TABLE_VERSION, source,
     windows: {
@@ -92,7 +92,7 @@ describe("pair join odds (#604 W5)", () => {
   });
 
   it("counts English windows that two or more roots hold", () => {
-    const { windows } = englishConfig.fittedSpellings.joins;
+    const { windows } = englishConfig.spelling.fittedSpellings.joins;
     expect(Object.keys(windows)).toContain("k s");
     expect(Object.keys(windows)).toContain("ə l");
     // A pair only one root holds gives no window: the aligner's `t` for /t w/ in `repertoire`.

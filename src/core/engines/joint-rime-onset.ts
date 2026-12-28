@@ -17,7 +17,14 @@ import type { RNG } from "../../utils/random.js";
 import { isOnsetAllowedAfter } from "../rime-compatibility.js";
 import { matchingCodaPenalty, tripleNucleusPenalty } from "../root-repetition.js";
 import { repairVowelHiatus } from "../segment-boundaries.js";
-import { distributePhonemes } from "../shape-planner.js";
+import {
+  distributePhonemes,
+  sampleRootFinalCodaLength,
+  sampleRootInitialOnsetLength,
+  sampleVowelPairs,
+  type RootEdgePolicy,
+} from "../shape-planner.js";
+import type { RootSection } from "../config-sections.js";
 import {
   rootRules,
   type SyllableRootEngine,
@@ -51,7 +58,7 @@ import { planFittedStress, type PlannedStress } from "../fitted-stress.js";
  * inventory that defines the model's onset classes come from the shared
  * {@link RootPhonology}.
  */
-export interface JointRimeOnsetConfig extends FittedEdgeConfig {
+export interface JointRimeOnsetConfig extends FittedEdgeConfig, Pick<RootSection, "edges" | "vowelPairs"> {
   /** Chances of dropping a coda consonant at a syllable boundary. */
   boundaryDrops: BoundaryDropPolicy;
   medialCodaDrops?: FittedRules["medialCodaDrops"];
@@ -117,6 +124,14 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
     ? createClusterSampler(rules.tables.positionPhonemes.onset, fittedStress.unstressedFinalOnsets)
     : sampleOnset;
   const planner = { shape: config.shape, limits: rules.tables };
+  const edgePolicy: RootEdgePolicy = {
+    maxOnsetLength: rules.tables.maxOnsetLength,
+    maxCodaLength: rules.tables.maxCodaLength,
+    rootInitial: config.edges.initial,
+    rootFinal: config.edges.final,
+    planGuardProbability: config.shape.planGuardProbability,
+    vowelPairs: config.vowelPairs,
+  };
   const finalRimesFor = createFinalRimes(fitted);
   const rimeTables = new Array<ReturnType<typeof prepareRimes> | undefined>(16 * 4);
   const posIds = { mono: 0, init: 1, medial: 2, final: 3 } as const;
@@ -175,6 +190,14 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
     .filter(([phone]) => acceptMedialOnset([phone]));
   return {
     id: JOINT_RIME_ONSET_ENGINE_ID,
+    sampleEdges({ phonemes, syllables }, rand) {
+      const finalCodaLength = sampleRootFinalCodaLength(edgePolicy, phonemes, syllables, rand);
+      const lengths = {
+        finalCodaLength,
+        initialOnsetLength: sampleRootInitialOnsetLength(edgePolicy, phonemes, syllables, finalCodaLength, rand),
+      };
+      return { ...lengths, vowelPairs: sampleVowelPairs(edgePolicy, phonemes, syllables, lengths, rand) };
+    },
     planShape(targets, rand) {
       return distributePhonemes(
         planner,

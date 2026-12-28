@@ -30,16 +30,16 @@ function onsetRhoticRimes(syllables: readonly Shape[]): Kind[] {
 
 /** English without the #497 rule: the generator's behavior before the fix. */
 function withoutOnsetRimeRule(): LanguageConfig {
-  return { ...englishConfig, codaConstraints: { ...englishConfig.codaConstraints, bannedOnsetRimeCombinations: undefined } };
+  return { ...englishConfig, phonology: { ...englishConfig.phonology, codaConstraints: { ...englishConfig.phonology.codaConstraints, bannedOnsetRimeCombinations: undefined } } };
 }
 
-const phone = (sound: string): Phoneme => englishConfig.phonemes.find(p => p.sound === sound)!;
+const phone = (sound: string): Phoneme => englishConfig.phonology.phonemes.find(p => p.sound === sound)!;
 const schwa = { ...phone("ə"), nucleus: 1, startWord: 1, midWord: 1, endWord: 1 };
 const rhotic = { ...phone("ɚ"), nucleus: 10, startWord: 1, midWord: 1, endWord: 1 };
 const goose = { ...phone("u"), nucleus: 2, startWord: 1, midWord: 1, endWord: 1 };
-const bans = buildOnsetRimeBans(englishConfig.codaConstraints!.bannedOnsetRimeCombinations);
+const bans = buildOnsetRimeBans(englishConfig.phonology.codaConstraints!.bannedOnsetRimeCombinations);
 const rimes = { onsetRime: bans };
-const stress = englishConfig.pronunciation.stress;
+const stress = englishConfig.phonology.stress;
 const repairPolicy = (phonemes: Phoneme[]) => ({ phonemes, stress, rimes });
 function syllable(onset: string[], nucleus: Phoneme, coda: string[] = []): Syllable {
   return { onset: onset.map(phone), nucleus: [nucleus], coda: coda.map(phone), stress: "ˈ" };

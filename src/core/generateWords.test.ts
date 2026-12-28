@@ -122,7 +122,7 @@ describe("generateWord RNG priority", () => {
 });
 
 it("requires phonemeLengthWeights", () => {
-  const badConfig = { ...englishConfig };
-  Reflect.deleteProperty(badConfig, "phonemeLengthWeights");
+  const badConfig = { ...englishConfig, targets: { ...englishConfig.targets } };
+  Reflect.deleteProperty(badConfig.targets, "phonemeLengthWeights");
   expect(() => createGenerator(badConfig)).toThrow("phonemeLengthWeights is required");
 });

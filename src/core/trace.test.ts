@@ -53,17 +53,23 @@ describe("trace pipeline", () => {
   it("captures boundary adjustment drops with their affected syllables", () => {
     const generator = createGenerator({
       ...englishConfig,
-      sonorityHierarchy: {
-        ...englishConfig.sonorityHierarchy,
-        placeOfArticulation: {},
-        voicedBonus: 0,
-        tenseBonus: 0,
+      phonology: {
+        ...englishConfig.phonology,
+        sonorityHierarchy: {
+          ...englishConfig.phonology.sonorityHierarchy,
+          placeOfArticulation: {},
+          voicedBonus: 0,
+          tenseBonus: 0,
+        },
       },
-      generationWeights: {
-        ...englishConfig.generationWeights,
-        boundaryPolicy: {
-          ...englishConfig.generationWeights.boundaryPolicy,
-          equalSonorityDrop: 100,
+      root: {
+        ...englishConfig.root,
+        generationWeights: {
+          ...englishConfig.root.generationWeights,
+          boundaryPolicy: {
+            ...englishConfig.root.generationWeights.boundaryPolicy,
+            equalSonorityDrop: 100,
+          },
         },
       },
     });
@@ -93,12 +99,15 @@ describe("trace pipeline", () => {
   it("captures structured SSP and rising-coda boundary payloads", () => {
     const generator = createGenerator({
       ...englishConfig,
-      generationWeights: {
-        ...englishConfig.generationWeights,
-        boundaryPolicy: {
-          ...englishConfig.generationWeights.boundaryPolicy,
-          equalSonorityDrop: 100,
-          risingCodaDrop: 100,
+      root: {
+        ...englishConfig.root,
+        generationWeights: {
+          ...englishConfig.root.generationWeights,
+          boundaryPolicy: {
+            ...englishConfig.root.generationWeights.boundaryPolicy,
+            equalSonorityDrop: 100,
+            risingCodaDrop: 100,
+          },
         },
       },
     });

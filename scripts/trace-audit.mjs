@@ -50,7 +50,7 @@ function countVowelToGlideTransitions(syllables) {
   let prev;
 
   const visit = current => {
-    if (prev !== undefined && englishConfig.phonemeMaps.nucleus.has(prev)) {
+    if (prev !== undefined && englishConfig.phonology.phonemeMaps.nucleus.has(prev)) {
       totalFromVowel++;
       if (current === "w" || current === "j") transitions++;
     }

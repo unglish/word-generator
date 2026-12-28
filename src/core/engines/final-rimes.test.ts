@@ -6,7 +6,7 @@ import { createJointRimeOnsetEngine } from "./joint-rime-onset.js";
 import { jointRimeOnsetConfigFor, rootPhonologyFor } from "../../test-support/root-engine-inputs.js";
 
 // Without whole endings, which replace the final rime draw in most longer roots.
-const tables: FittedEngineTables = { ...englishConfig.fittedRoots, rootEndings: undefined };
+const tables: FittedEngineTables = { ...englishConfig.root.fittedRoots, rootEndings: undefined };
 const STRESSES = ["P", "S", "U"] as const satisfies readonly FittedStressLetter[];
 const pooledTables: FittedEngineTables = { ...tables, finalRimesByLength: undefined };
 const phones = (rime: string) => rime.split(" ");

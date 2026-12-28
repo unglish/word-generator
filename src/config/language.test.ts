@@ -6,6 +6,7 @@ import {
   Affix,
   type BoundarySyllableCondition,
   LanguageConfig,
+  type PhonologyConfig,
   computeSonorityLevels,
   expandClusterConstraintBans,
   resolveAspirationRules,
@@ -31,6 +32,17 @@ function viaGet<T extends object>(settings: T, ...keys: string[]): T {
   });
 }
 
+type Section = "phonology" | "root" | "targets" | "pronunciation" | "spelling";
+
+/** A copy of `config` with some settings of one section replaced. */
+function withSettings<K extends Section>(
+  section: K,
+  settings: Partial<LanguageConfig[K]>,
+  config: LanguageConfig = englishConfig,
+): LanguageConfig {
+  return { ...config, [section]: { ...config[section], ...settings } };
+}
+
 /** Copies of a table's entry, each with a value missing, a count that is not one or a list where a record belongs. Tries the first two values at each level. */
 function damage(entry: object): unknown[] {
   const copies = Object.entries(entry).slice(0, 2).flatMap(([key, value]) => {
@@ -50,7 +62,7 @@ describe("LanguageConfig", () => {
   describe("phoneme inventory", () => {
     it("should take the default export's phonemes beside its own maps", () => {
       const { phonemes } = wordGenerator.phonemes;
-      expect(() => validateConfig({ ...englishConfig, phonemes })).not.toThrow();
+      expect(() => validateConfig(withSettings("phonology", { phonemes }))).not.toThrow();
     });
   });
 
@@ -125,7 +137,7 @@ describe("LanguageConfig", () => {
         "z|t",
         "z|k",
       ];
-      const actual = expandClusterConstraintBans(englishConfig).map(
+      const actual = expandClusterConstraintBans(englishConfig.phonology).map(
         ([coda, onset]) => `${coda}|${onset}`,
       );
       expect(actual).toEqual(expect.arrayContaining(expected));
@@ -161,21 +173,22 @@ describe("LanguageConfig", () => {
         midWord: 1,
         endWord: 1,
       };
-      const onsetMap = new Map(englishConfig.phonemeMaps.onset);
+      const { phonology } = englishConfig;
+      const onsetMap = new Map(phonology.phonemeMaps.onset);
       onsetMap.set(newPalatalStop.sound, [newPalatalStop]);
       onsetMap.set(newVelarStop.sound, [newVelarStop]);
 
-      const configWithExtraOnsets: LanguageConfig = {
-        ...englishConfig,
-        phonemes: [...englishConfig.phonemes, newPalatalStop, newVelarStop],
+      const phonologyWithExtraOnsets: PhonologyConfig = {
+        ...phonology,
+        phonemes: [...phonology.phonemes, newPalatalStop, newVelarStop],
         phonemeMaps: {
-          ...englishConfig.phonemeMaps,
+          ...phonology.phonemeMaps,
           onset: onsetMap,
         },
       };
 
       const expanded = new Set(
-        expandClusterConstraintBans(configWithExtraOnsets).map(
+        expandClusterConstraintBans(phonologyWithExtraOnsets).map(
           ([coda, onset]) => `${coda}|${onset}`,
         ),
       );
@@ -187,7 +200,7 @@ describe("LanguageConfig", () => {
   describe("sonority", () => {
     it("should compute a level for every phoneme", () => {
       const levels = computeSonorityLevels(englishConfig);
-      expect(levels.size).toBe(englishConfig.phonemes.length);
+      expect(levels.size).toBe(englishConfig.phonology.phonemes.length);
     });
 
     it("retains independently specified English sonority values", () => {
@@ -196,7 +209,7 @@ describe("LanguageConfig", () => {
         ["b", 1],
         ["i:", 10],
       ] as const) {
-        const phoneme = englishConfig.phonemes.find((p) => p.sound === sound)!;
+        const phoneme = englishConfig.phonology.phonemes.find((p) => p.sound === sound)!;
         expect(computeSonorityLevels(englishConfig).get(phoneme)).toBe(
           expected,
         );
@@ -220,36 +233,34 @@ describe("LanguageConfig", () => {
         tenseBonus: 5,
       };
       expect(
-        computeSonorityLevels({
-          ...englishConfig,
+        computeSonorityLevels(withSettings("phonology", {
           phonemes: [phoneme],
           sonorityHierarchy: hierarchy,
-        }).get(phoneme),
+        })).get(phoneme),
       ).toBe(17);
       expect(
-        computeSonorityLevels({
-          ...englishConfig,
+        computeSonorityLevels(withSettings("phonology", {
           phonemes: [phoneme],
           sonorityHierarchy: {
             ...hierarchy,
             mannerOfArticulation: {},
             placeOfArticulation: {},
           },
-        }).get(phoneme),
+        })).get(phoneme),
       ).toBe(7);
     });
   });
 
   describe("syllable structure", () => {
     it("should have English-appropriate structural limits", () => {
-      expect(englishConfig.syllableStructure.maxOnsetLength).toBe(3);
-      expect(englishConfig.syllableStructure.maxCodaLength).toBe(4);
-      expect(englishConfig.syllableStructure.maxNucleusLength).toBe(1);
+      expect(englishConfig.phonology.syllableStructure.maxOnsetLength).toBe(3);
+      expect(englishConfig.phonology.syllableStructure.maxCodaLength).toBe(4);
+      expect(englishConfig.phonology.syllableStructure.maxNucleusLength).toBe(1);
     });
   });
 
   it("should have coda length distributions for configs that leave rootFinal out", () => {
-    const { codaLength } = englishConfig.generationWeights;
+    const { codaLength } = englishConfig.root.generationWeights;
     expect(Object.keys(codaLength.monosyllabic).length).toBeGreaterThan(0);
     expect(codaLength.monosyllabicDefault.length).toBeGreaterThan(0);
     expect(codaLength.zeroWeightEndOfWord).toBeGreaterThan(0);
@@ -259,12 +270,12 @@ describe("LanguageConfig", () => {
     it.each(["phonemeLengthWeights", "phonemeToSyllableWeights"] as const)(
       "generates with %s that rejects reads of unknown keys",
       (key) => {
-        const config: LanguageConfig = {
-          ...englishConfig,
+        const config = withSettings("targets", {
           phonemeLengthWeights: [[7, 1]],
           phonemeToSyllableWeights: { 7: [[2, 1]] },
-        };
-        const generator = createGenerator({ ...config, [key]: rejectUnknownReads(config[key]) });
+        });
+        const targets = rejectUnknownReads({ ...config.targets, [key]: rejectUnknownReads(config.targets[key]) });
+        const generator = createGenerator({ ...config, targets });
         const word = generator.generateWord({ seed: 42, morphology: false, trace: true });
 
         expect(word.trace?.targetPhonemeCount).toBe(7);
@@ -338,7 +349,7 @@ describe("morphology config", () => {
 
 describe("validateConfig", () => {
   it("rejects missing root sound tables, tables of another version, and tables that lack a part", () => {
-    const { fittedRoots, ...config } = englishConfig;
+    const { fittedRoots, ...root } = englishConfig.root;
     const cases: [unknown, string][] = [
       [undefined, "fittedRoots must be"],
       [{ ...fittedRoots, version: "e2-engine-tables-v1" }, "fittedRoots must be"],
@@ -346,27 +357,27 @@ describe("validateConfig", () => {
       [{ ...fittedRoots, onsetByPos: {} }, "fittedRoots has no onsetByPos.mono, onsetByPos.init, onsetByPos.medial, onsetByPos.final"],
       [{ ...fittedRoots, rimeByPos: { ...fittedRoots.rimeByPos, mono: [] } }, "fittedRoots has no rimeByPos.mono"],
       [{ ...fittedRoots, rimeByPosStress: {} }, "fittedRoots has no rimeByPosStress"],
-      [{ ...fittedRoots, onsetByPos: { ...fittedRoots.onsetByPos, mono: [{ outcome: "k", weight: 0 }] } }, "Invalid fittedRoots.onsetByPos[\"mono\"]"],
+      [{ ...fittedRoots, onsetByPos: { ...fittedRoots.onsetByPos, mono: [{ outcome: "k", weight: 0 }] } }, "fittedRoots.onsetByPos[\"mono\"]"],
       [{ ...fittedRoots, rootEndings: 7 }, "fittedRoots.rootEndings must be a table"],
     ];
     for (const [tables, message] of cases) {
-      expect(() => validateConfig({ ...config, fittedRoots: tables } as LanguageConfig)).toThrow(message);
+      expect(() => validateConfig({ ...englishConfig, root: { ...root, fittedRoots: tables } } as LanguageConfig)).toThrow(message);
     }
   });
 
   it("rejects damage inside any of the root sound tables", () => {
-    const { version, source, ...parts } = englishConfig.fittedRoots;
+    const { version, source, ...parts } = englishConfig.root.fittedRoots;
     for (const [part, entries] of Object.entries(parts)) {
       const [key, entry] = Object.entries<object>(entries)[0];
       for (const damaged of damage(entry)) {
         const fittedRoots = { version, source, ...parts, [part]: { ...entries, [key]: damaged } };
-        expect(() => validateConfig({ ...englishConfig, fittedRoots } as LanguageConfig)).toThrow(`Invalid fittedRoots.${part}["${key}"]`);
+        expect(() => validateConfig(withSettings("root", { fittedRoots } as never))).toThrow(`fittedRoots.${part}["${key}"]`);
       }
     }
   });
 
   it("rejects missing spelling tables, tables of another version or from different fits, and tables that lack a part", () => {
-    const { fittedSpellings, ...config } = englishConfig;
+    const { fittedSpellings, ...spelling } = englishConfig.spelling;
     const { bigrams, trigrams, joins } = fittedSpellings;
     const source = { ...bigrams.source, alignedDigest: "another fit" };
     const cases: [unknown, string][] = [
@@ -383,12 +394,12 @@ describe("validateConfig", () => {
       [{ ...fittedSpellings, trigrams: { ...trigrams, histories: [] } }, "trigrams.follows must have a row for each history"],
     ];
     for (const [tables, message] of cases) {
-      expect(() => validateConfig({ ...config, fittedSpellings: tables } as LanguageConfig)).toThrow(message);
+      expect(() => validateConfig({ ...englishConfig, spelling: { ...spelling, fittedSpellings: tables } } as LanguageConfig)).toThrow(message);
     }
   });
 
   it("rejects damage inside any of the spelling tables", () => {
-    const { fittedSpellings } = englishConfig;
+    const { fittedSpellings } = englishConfig.spelling;
     const { bigrams, trigrams, joins } = fittedSpellings;
     const [[window, contexts]] = Object.entries(joins.windows);
     const oneCountEach = Object.fromEntries(Object.keys(contexts).map((context) => [context, [1]]));
@@ -402,8 +413,8 @@ describe("validateConfig", () => {
         [{ joins: { ...joins, windows: { ...joins.windows, [window]: damaged } } }, `joins.windows["${window}"]`]),
     ];
     for (const [change, place] of cases) {
-      expect(() => validateConfig({ ...englishConfig, fittedSpellings: { ...fittedSpellings, ...change } } as LanguageConfig))
-        .toThrow(`Invalid fittedSpellings.${place}`);
+      expect(() => validateConfig(withSettings("spelling", { fittedSpellings: { ...fittedSpellings, ...change } } as never)))
+        .toThrow(`fittedSpellings.${place}`);
     }
   });
 
@@ -418,18 +429,17 @@ describe("validateConfig", () => {
     boundary.suffixes[0].boundaryTransforms = new Array(1);
     const pronunciation = structuredClone(englishConfig.pronunciation);
     pronunciation.vowelReduction!.rules[0].codaModifiers = new Array(1);
-    const cases: [string, Partial<LanguageConfig>][] = [
-      ["rootRepairs[0]", { rootRepairs: new Array(1) }],
-      ["medialCodaDrops[0]", { medialCodaDrops: new Array(1) }],
-      ["medialOnsetAlternations[0]", { medialOnsetAlternations: new Array(1) }],
-      ["unstressedRootNuclei.initial[0]", { unstressedRootNuclei: { initial: new Array(1), final: [] } }],
-      ["unstressedRootNuclei.finalByCoda[0]", { unstressedRootNuclei: { initial: [], final: [], finalByCoda: new Array(1) } }],
-      ["morphology.suffixes[0].morphophonemicRules[0]", { morphology }],
-      ["morphology.suffixes[0].boundaryTransforms[0]", { morphology: boundary }],
-      ["pronunciation.vowelReduction.rules[0].codaModifiers[0]", { pronunciation }],
+    const cases: [string, LanguageConfig][] = [
+      ["rootRepairs[0]", withSettings("root", { rootRepairs: new Array(1) })],
+      ["medialCodaDrops[0]", withSettings("root", { medialCodaDrops: new Array(1) })],
+      ["medialOnsetAlternations[0]", withSettings("root", { medialOnsetAlternations: new Array(1) })],
+      ["unstressedRootNuclei.initial[0]", withSettings("root", { unstressedRootNuclei: { initial: new Array(1), final: [] } })],
+      ["unstressedRootNuclei.finalByCoda[0]", withSettings("root", { unstressedRootNuclei: { initial: [], final: [], finalByCoda: new Array(1) } })],
+      ["morphology.suffixes[0].morphophonemicRules[0]", { ...englishConfig, morphology }],
+      ["morphology.suffixes[0].boundaryTransforms[0]", { ...englishConfig, morphology: boundary }],
+      ["pronunciation.vowelReduction.rules[0].codaModifiers[0]", { ...englishConfig, pronunciation }],
     ];
-    for (const [path, patch] of cases) {
-      const config = { ...englishConfig, ...patch };
+    for (const [path, config] of cases) {
       expect(() => validateConfig(config), path).toThrow(path);
       expect(() => createGenerator(config), path).toThrow(path);
     }
@@ -437,9 +447,9 @@ describe("validateConfig", () => {
 
   it.each(["source", "target"])("rejects a non-string unstressed nucleus %s", (key) => {
     const rule = { source: "æ", target: "ə", probability: 100, [key]: 1 };
-    expect(() => validateConfig({
-      ...englishConfig, unstressedRootNuclei: { initial: [rule], final: [] },
-    })).toThrow("unstressedRootNuclei.initial[0] must name two different non-empty sounds");
+    expect(() => validateConfig(withSettings("root", {
+      unstressedRootNuclei: { initial: [rule], final: [] },
+    } as never))).toThrow("unstressedRootNuclei.initial[0] must name two different non-empty sounds");
   });
 
   it("directs a forbidOpenCheckedFinal override to checkedVowels", () => {
@@ -450,7 +460,7 @@ describe("validateConfig", () => {
   });
 
   it("rejects a checked vowel the inventory lacks", () => {
-    expect(() => validateConfig({ ...englishConfig, checkedVowels: ["ɒ"] })).toThrow("checkedVowels contains unknown phoneme \"ɒ\"");
+    expect(() => validateConfig(withSettings("phonology", { checkedVowels: ["ɒ"] }))).toThrow("checkedVowels contains unknown phoneme \"ɒ\"");
   });
 
   it.each([
@@ -464,9 +474,11 @@ describe("validateConfig", () => {
   });
 
   it("uses the default engine and writer when a strict config omits both", () => {
-    const config = { ...englishConfig };
-    delete config.rootEngine;
-    delete config.writer;
+    const root = { ...englishConfig.root };
+    const spelling = { ...englishConfig.spelling };
+    delete root.engine;
+    delete spelling.writer;
+    const config = { ...englishConfig, root: rejectUnknownReads(root), spelling: rejectUnknownReads(spelling) };
     const options = { seed: 42, trace: true };
     const word = createGenerator(rejectUnknownReads(config)).generateWord(options);
     expect(word).toEqual(createGenerator(englishConfig).generateWord(options));
@@ -487,11 +499,12 @@ describe("validateConfig", () => {
   it("allows a strict config to omit fallbackSpellings when the writer covers every sound", () => {
     const config = structuredClone(englishConfig);
     config.morphology = undefined;
-    config.phonemes = config.phonemes.filter(p => p.sound !== "ɜ");
-    config.phonemeMaps.nucleus.delete("ɜ");
-    delete config.fallbackSpellings;
+    config.phonology.phonemes = config.phonology.phonemes.filter(p => p.sound !== "ɜ");
+    config.phonology.phonemeMaps.nucleus.delete("ɜ");
+    delete config.spelling.fallbackSpellings;
+    const strict = rejectUnknownReads({ ...config, spelling: rejectUnknownReads(config.spelling) });
     const options = { seed: 42, trace: true };
-    expect(createGenerator(rejectUnknownReads(config)).generateWord(options)).toEqual(createGenerator(config).generateWord(options));
+    expect(createGenerator(strict).generateWord(options)).toEqual(createGenerator(config).generateWord(options));
   });
 
   it("checks fallback spellings before a rare sound can reach the writer", () => {
@@ -504,7 +517,7 @@ describe("validateConfig", () => {
     ];
     for (const fallbackSpellings of cases) {
       for (const check of [validateConfig, createGenerator]) {
-        expect(() => check({ ...englishConfig, fallbackSpellings })).toThrow(/fallbackSpellings\["ɜ"\].*non-empty spelling/);
+        expect(() => check(withSettings("spelling", { fallbackSpellings }))).toThrow(/fallbackSpellings\["ɜ"\].*non-empty spelling/);
       }
     }
   });
@@ -512,11 +525,11 @@ describe("validateConfig", () => {
   it("uses the migrated custom spelling for a sound outside the fitted table", () => {
     const forms = { "ɜ": "ir" };
     // English never draws this sound, so leave stress repair no other vowel to pick.
-    const { stress } = englishConfig.pronunciation;
-    const stressedNucleusBan = [...englishConfig.phonemeMaps.nucleus.keys()].filter(sound => sound !== "ɜ");
-    const pronunciation = { ...englishConfig.pronunciation, stress: { ...stress, nucleus: { ...stress.nucleus, stressedNucleusBan } } };
+    const { stress } = englishConfig.phonology;
+    const stressedNucleusBan = [...englishConfig.phonology.phonemeMaps.nucleus.keys()].filter(sound => sound !== "ɜ");
+    const config = withSettings("phonology", { stress: { ...stress, nucleus: { ...stress.nucleus, stressedNucleusBan } } });
     for (const fallbackSpellings of [forms, Object.create(forms), viaGet(forms, "ɜ"), rejectUnknownReads(forms)]) {
-      const generator = createGenerator({ ...englishConfig, pronunciation, fallbackSpellings });
+      const generator = createGenerator(withSettings("spelling", { fallbackSpellings }, config));
       const word = generator.generateWord({ seed: 3, syllableCount: 1, morphology: false, trace: true });
       expect(word.written.clean).toContain("ir");
       expect(word.trace!.graphemeSelections).toContainEqual(expect.objectContaining({ phoneme: "ɜ", emitted: "ir" }));
@@ -526,7 +539,7 @@ describe("validateConfig", () => {
   it.each(["coda", "onset"] as const)("rejects falsy non-array %s sounds before they can match every sound", (side) => {
     for (const sounds of [false, 0, "", null]) {
       const rule = { mode: "ban" as const, coda: {}, onset: {}, [side]: { sounds } };
-      const config = { ...englishConfig, clusterConstraint: { ...englishConfig.clusterConstraint!, rules: [rule] } };
+      const config = { ...englishConfig, phonology: { ...englishConfig.phonology, clusterConstraint: { ...englishConfig.phonology.clusterConstraint!, rules: [rule] } } };
       for (const check of [validateConfig, createGenerator]) {
         expect(() => check(config)).toThrow(`clusterConstraint.rules[0].${side}.sounds must be an array`);
       }
@@ -535,7 +548,7 @@ describe("validateConfig", () => {
 
   it("requires a syllable-join relation to be an object with recognized fields", () => {
     const config = structuredClone(englishConfig);
-    const rule = config.clusterConstraint!.rules![0];
+    const rule = config.phonology.clusterConstraint!.rules![0];
     Object.assign(rule, { relation: "any" });
     expect(() => validateConfig(config)).toThrow("clusterConstraint.rules[0].relation must be an object");
     Object.assign(rule, { relation: { voice: "same" } });
@@ -547,18 +560,18 @@ describe("validateConfig", () => {
     [{ voiced: "same" }, [["m", "b"], ["n", "b"]]],
   ] as const)("applies a strict syllable-join relation with just %j", (relation, expected) => {
     const config = structuredClone(englishConfig);
-    config.clusterConstraint = {
+    config.phonology.clusterConstraint = {
       repair: "drop-coda",
       rules: [{ mode: "ban", coda: { sounds: ["m", "n"] }, onset: { sounds: ["b", "p"] }, relation: rejectUnknownReads(relation) }],
     };
     validateConfig(config);
-    expect(expandClusterConstraintBans(config)).toEqual(expected);
+    expect(expandClusterConstraintBans(config.phonology)).toEqual(expected);
   });
 
   it.each(["place", "voiced"] as const)("rejects invalid syllable-join relations for %s", (key) => {
     for (const value of ["any", "", false, 0, null]) {
       const rule = { mode: "ban" as const, coda: {}, onset: {}, relation: { [key]: value } };
-      const config = { ...englishConfig, clusterConstraint: { ...englishConfig.clusterConstraint!, rules: [rule] } };
+      const config = { ...englishConfig, phonology: { ...englishConfig.phonology, clusterConstraint: { ...englishConfig.phonology.clusterConstraint!, rules: [rule] } } };
       for (const check of [validateConfig, createGenerator]) {
         expect(() => check(config)).toThrow(`clusterConstraint.rules[0].relation.${key} must be "same", "different" or omitted`);
       }
@@ -568,28 +581,27 @@ describe("validateConfig", () => {
   it("distinguishes an empty cluster sound list from an omitted list", () => {
     const bans = (sounds?: string[]) => {
       const rule = { mode: "ban" as const, coda: { sounds }, onset: { sounds: ["t"] } };
-      const config = { ...englishConfig, clusterConstraint: { ...englishConfig.clusterConstraint!, rules: [rule] } };
+      const config = { ...englishConfig, phonology: { ...englishConfig.phonology, clusterConstraint: { ...englishConfig.phonology.clusterConstraint!, rules: [rule] } } };
       validateConfig(config);
-      return expandClusterConstraintBans(config);
+      return expandClusterConstraintBans(config.phonology);
     };
     expect(bans([])).toEqual([]);
     expect(bans()).toContainEqual(["k", "t"]);
   });
 
   it("rejects a retired nucleus boost on plain objects and through a proxy", () => {
-    const { pronunciation } = englishConfig;
-    const { stress } = pronunciation;
+    const { stress } = englishConfig.phonology;
     const old = { ...stress.nucleus, unstressedNucleusBoost: { "ə": 2 } };
     for (const nucleus of [old, viaGet(old, "unstressedNucleusBoost")]) {
-      const config = { ...englishConfig, pronunciation: { ...pronunciation, stress: { ...stress, nucleus } } };
+      const config = withSettings("phonology", { stress: { ...stress, nucleus } });
       for (const check of [validateConfig, createGenerator]) {
-        expect(() => check(config)).toThrow(/pronunciation\.stress\.nucleus.*unstressedNucleusBoost/);
+        expect(() => check(config)).toThrow(/phonology\.stress\.nucleus.*unstressedNucleusBoost/);
       }
     }
   });
 
   it("rejects retired settings supplied only by a proxy get trap", () => {
-    const { writtenFormConstraints: constraints, syllableStructure, morphology } = englishConfig;
+    const { spelling: { writtenFormConstraints: constraints }, phonology: { syllableStructure }, morphology } = englishConfig;
     const rule = { ...constraints!.letterContexts![0], onsetBefore: ["eɪ"] };
     const structure = viaGet({ ...syllableStructure, letterLengthTargets: {} }, "letterLengthTargets");
     const templateWeights = viaGet({ ...morphology!.templateWeights, lexicon: {} }, "lexicon");
@@ -598,9 +610,9 @@ describe("validateConfig", () => {
       ["clusterWeights", viaGet({ ...englishConfig, clusterWeights: { onset: { "s,t": 0 } } }, "clusterWeights")],
       ["graphemes", viaGet({ ...englishConfig, graphemes: [] }, "graphemes")],
       ["onsetBefore", {
-        ...englishConfig, writtenFormConstraints: { ...constraints, letterContexts: [viaGet(rule, "onsetBefore")] },
+        ...englishConfig, spelling: { ...englishConfig.spelling, writtenFormConstraints: { ...constraints, letterContexts: [viaGet(rule, "onsetBefore")] } },
       }],
-      ["letterLengthTargets", { ...englishConfig, syllableStructure: structure }],
+      ["letterLengthTargets", { ...englishConfig, phonology: { ...englishConfig.phonology, syllableStructure: structure } }],
       ["templateWeights.lexicon", { ...englishConfig, morphology: { ...morphology!, templateWeights } }],
     ];
     for (const [key, config] of cases) {
@@ -611,17 +623,17 @@ describe("validateConfig", () => {
 
   it("generates with omitted root settings on joint-rime-onset when the config rejects unknown reads", () => {
     const rootEngine = "joint-rime-onset";
-    const onsetLength = { ...englishConfig.generationWeights.onsetLength };
-    const codaLength = { ...englishConfig.generationWeights.codaLength };
+    const onsetLength = { ...englishConfig.root.generationWeights.onsetLength };
+    const codaLength = { ...englishConfig.root.generationWeights.codaLength };
     delete onsetLength.rootInitial;
     delete codaLength.rootFinal;
-    const generationWeights = { ...englishConfig.generationWeights, onsetLength, codaLength };
-    const config = { ...englishConfig, rootEngine, generationWeights };
-    delete config.rootRepetition;
-    delete config.unstressedRootNuclei;
+    const generationWeights = { ...englishConfig.root.generationWeights, onsetLength, codaLength };
+    const config = withSettings("root", { engine: rootEngine, generationWeights });
+    delete config.root.rootRepetition;
+    delete config.root.unstressedRootNuclei;
 
-    const strictConfig = rejectUnknownReads({
-      ...config,
+    const strictRoot = rejectUnknownReads({
+      ...config.root,
       generationWeights: {
         ...generationWeights,
         onsetLength: rejectUnknownReads(onsetLength),
@@ -629,16 +641,16 @@ describe("validateConfig", () => {
       },
     });
     const options = { seed: 42, morphology: true, trace: true };
-    expect(createGenerator(strictConfig).generateWord(options)).toEqual(createGenerator(config).generateWord(options));
+    expect(createGenerator({ ...config, root: strictRoot }).generateWord(options)).toEqual(createGenerator(config).generateWord(options));
   });
 
   it.each([[null], [false], [0], ["x"], [[]]])("rejects %j for an optional root setting before generating", (value) => {
-    const { onsetLength, codaLength } = englishConfig.generationWeights;
+    const { onsetLength, codaLength } = englishConfig.root.generationWeights;
     const malformed = [
-      { ...englishConfig, generationWeights: { ...englishConfig.generationWeights, onsetLength: { ...onsetLength, rootInitial: value } } },
-      { ...englishConfig, generationWeights: { ...englishConfig.generationWeights, codaLength: { ...codaLength, rootFinal: value } } },
-      { ...englishConfig, rootRepetition: value },
-      { ...englishConfig, unstressedRootNuclei: value },
+      { ...englishConfig, root: { ...englishConfig.root, generationWeights: { ...englishConfig.root.generationWeights, onsetLength: { ...onsetLength, rootInitial: value } } } },
+      { ...englishConfig, root: { ...englishConfig.root, generationWeights: { ...englishConfig.root.generationWeights, codaLength: { ...codaLength, rootFinal: value } } } },
+      { ...englishConfig, root: { ...englishConfig.root, rootRepetition: value } },
+      { ...englishConfig, root: { ...englishConfig.root, unstressedRootNuclei: value } },
     ] as unknown as LanguageConfig[];
     for (const config of malformed) {
       expect(() => createGenerator(config)).toThrow(/must be an object or omitted/);
@@ -647,12 +659,12 @@ describe("validateConfig", () => {
 
   it("uses root settings a config supplies through a get trap on joint-rime-onset", () => {
     const rootEngine = "joint-rime-onset";
-    const config = { ...englishConfig, rootEngine };
-    const { onsetLength, codaLength } = config.generationWeights;
+    const config = withSettings("root", { engine: rootEngine });
+    const { onsetLength, codaLength } = config.root.generationWeights;
     const proxied = viaGet({
-      ...config,
+      ...config.root,
       generationWeights: {
-        ...config.generationWeights,
+        ...config.root.generationWeights,
         onsetLength: viaGet(onsetLength, "rootInitial"),
         codaLength: viaGet(codaLength, "rootFinal"),
       },
@@ -660,18 +672,21 @@ describe("validateConfig", () => {
     expect("rootRepetition" in proxied).toBe(false);
     for (const seed of [4, 42]) {
       const options = { seed, morphology: true, trace: true };
-      expect(createGenerator(proxied).generateWord(options)).toEqual(createGenerator(config).generateWord(options));
+      expect(createGenerator({ ...config, root: proxied }).generateWord(options)).toEqual(createGenerator(config).generateWord(options));
     }
   });
 
   describe("hardLetters validation", () => {
     const withHardC = (patch: Record<string, unknown>): LanguageConfig => {
-      const rules = englishConfig.writtenFormConstraints!.hardLetters!;
+      const rules = englishConfig.spelling.writtenFormConstraints!.hardLetters!;
       return {
         ...englishConfig,
-        writtenFormConstraints: {
-          ...englishConfig.writtenFormConstraints,
-          hardLetters: [{ ...rules[0], ...patch }],
+        spelling: {
+          ...englishConfig.spelling,
+          writtenFormConstraints: {
+            ...englishConfig.spelling.writtenFormConstraints,
+            hardLetters: [{ ...rules[0], ...patch }],
+          },
         },
       };
     };
@@ -710,23 +725,26 @@ describe("validateConfig", () => {
     [{ initialSpellings: [{ letters: "ph", sound: "f", mostShare: 0.1 }] }, "mostShare must be an object"],
     [{ initialSpellings: [{ letters: "ph", sound: "f", mostShare: { short: 0.1 } }] }, "mostShare has unsupported field \"short\""],
   ])("rejects a start-of-word rule that cannot apply: %j", (rules, message) => {
-    const writtenFormConstraints = { ...englishConfig.writtenFormConstraints, ...rules };
-    expect(() => validateConfig({ ...englishConfig, writtenFormConstraints } as LanguageConfig)).toThrow(message);
+    const writtenFormConstraints = { ...englishConfig.spelling.writtenFormConstraints, ...rules };
+    expect(() => validateConfig({ ...englishConfig, spelling: { ...englishConfig.spelling, writtenFormConstraints } } as LanguageConfig)).toThrow(message);
   });
 
   it("takes the spellings that a start-of-word rule avoids in any order", () => {
     const initialSpellings = [{ letters: "kh", sound: "k", avoid: ["c", "ch"] }];
-    expect(() => validateConfig({ ...englishConfig, writtenFormConstraints: { initialSpellings } })).not.toThrow();
+    expect(() => validateConfig({ ...englishConfig, spelling: { ...englishConfig.spelling, writtenFormConstraints: { initialSpellings } } })).not.toThrow();
   });
 
   describe("letterContexts validation", () => {
     const withLetterContext = (patch: Record<string, unknown>): LanguageConfig => ({
       ...englishConfig,
-      writtenFormConstraints: {
-        ...englishConfig.writtenFormConstraints,
-        letterContexts: [
-          { name: "hard-ch", phoneme: "k", forms: ["ch"], hardBefore: [], atRootEnd: true, ...patch },
-        ],
+      spelling: {
+        ...englishConfig.spelling,
+        writtenFormConstraints: {
+          ...englishConfig.spelling.writtenFormConstraints,
+          letterContexts: [
+            { name: "hard-ch", phoneme: "k", forms: ["ch"], hardBefore: [], atRootEnd: true, ...patch },
+          ],
+        },
       },
     });
 
@@ -805,7 +823,7 @@ describe("validateConfig", () => {
   it("should throw when a phonemeMap references a phoneme not in phonemes[]", () => {
     const bad = {
       ...englishConfig,
-      phonemes: [], // empty — nothing will match
+      phonology: { ...englishConfig.phonology, phonemes: [] },
     };
     expect(() => validateConfig(bad)).toThrow("not found in phonemes[]");
   });
@@ -880,11 +898,14 @@ describe("validateConfig", () => {
   it("should throw when a boundary policy value is out of range", () => {
     const bad = {
       ...englishConfig,
-      generationWeights: {
-        ...englishConfig.generationWeights,
-        boundaryPolicy: {
-          ...englishConfig.generationWeights.boundaryPolicy,
-          risingCodaDrop: 101,
+      root: {
+        ...englishConfig.root,
+        generationWeights: {
+          ...englishConfig.root.generationWeights,
+          boundaryPolicy: {
+            ...englishConfig.root.generationWeights.boundaryPolicy,
+            risingCodaDrop: 101,
+          },
         },
       },
     };
@@ -902,16 +923,19 @@ describe("validateConfig", () => {
     ["a count that is not positive", { 2: { 1: { "": 0 } } }, /vowelPairs\.2\.1 count for ""/],
   ])("rejects a vowel pair table with %s", (_, vowelPairs, message) => {
     expect(() => validateConfig({
-      ...englishConfig, hiatusPolicy: { ...englishConfig.hiatusPolicy!, vowelPairs },
+      ...englishConfig, root: { ...englishConfig.root, hiatusPolicy: { ...englishConfig.root.hiatusPolicy!, vowelPairs } },
     })).toThrow(message);
   });
 
   it("should throw when hiatusPolicy bridge uses unknown phoneme", () => {
     const bad = {
       ...englishConfig,
-      hiatusPolicy: {
-        ...englishConfig.hiatusPolicy!,
-        fallbackBridgeOnsets: [["not-a-phoneme", 100] as [string, number]],
+      root: {
+        ...englishConfig.root,
+        hiatusPolicy: {
+          ...englishConfig.root.hiatusPolicy!,
+          fallbackBridgeOnsets: [["not-a-phoneme", 100] as [string, number]],
+        },
       },
     };
     expect(() => validateConfig(bad)).toThrow(
@@ -1130,7 +1154,7 @@ describe("validateConfig", () => {
   it("should throw when phonemeLengthWeights is empty", () => {
     const bad = {
       ...englishConfig,
-      phonemeLengthWeights: [],
+      targets: { ...englishConfig.targets, phonemeLengthWeights: [] },
     };
     expect(() => validateConfig(bad)).toThrow(
       "phonemeLengthWeights is required",
@@ -1140,9 +1164,9 @@ describe("validateConfig", () => {
   it("should throw when phonemeToSyllableWeights entry is missing for a configured phoneme length", () => {
     const bad = {
       ...englishConfig,
-      phonemeToSyllableWeights: { ...englishConfig.phonemeToSyllableWeights },
+      targets: { ...englishConfig.targets, phonemeToSyllableWeights: { ...englishConfig.targets.phonemeToSyllableWeights } },
     };
-    delete bad.phonemeToSyllableWeights[6];
+    delete bad.targets.phonemeToSyllableWeights[6];
     expect(() => validateConfig(bad)).toThrow(
       "phonemeToSyllableWeights.6 is required because phonemeLengthWeights includes 6",
     );
@@ -1409,9 +1433,12 @@ describe("affix syllable stress and allomorph conditions", () => {
         "rootInitialByMode",
         {
           ...englishConfig,
-          generationWeights: {
-            ...englishConfig.generationWeights,
-            onsetLength: { ...englishConfig.generationWeights.onsetLength, rootInitialByMode: { lexicon: {} } },
+          root: {
+            ...englishConfig.root,
+            generationWeights: {
+              ...englishConfig.root.generationWeights,
+              onsetLength: { ...englishConfig.root.generationWeights.onsetLength, rootInitialByMode: { lexicon: {} } },
+            },
           },
         } as unknown as LanguageConfig,
         "generationWeights.onsetLength.rootInitialByMode was removed",
@@ -1420,9 +1447,12 @@ describe("affix syllable stress and allomorph conditions", () => {
         "rootFinalByMode",
         {
           ...englishConfig,
-          generationWeights: {
-            ...englishConfig.generationWeights,
-            codaLength: { ...englishConfig.generationWeights.codaLength, rootFinalByMode: { lexicon: {} } },
+          root: {
+            ...englishConfig.root,
+            generationWeights: {
+              ...englishConfig.root.generationWeights,
+              codaLength: { ...englishConfig.root.generationWeights.codaLength, rootFinalByMode: { lexicon: {} } },
+            },
           },
         } as unknown as LanguageConfig,
         "generationWeights.codaLength.rootFinalByMode was removed",
@@ -1431,7 +1461,7 @@ describe("affix syllable stress and allomorph conditions", () => {
         "rootRepetition.mode",
         {
           ...englishConfig,
-          rootRepetition: { ...englishConfig.rootRepetition, mode: "text" },
+          root: { ...englishConfig.root, rootRepetition: { ...englishConfig.root.rootRepetition, mode: "text" } },
         } as unknown as LanguageConfig,
         "rootRepetition.mode was removed",
       ],
@@ -1439,7 +1469,7 @@ describe("affix syllable stress and allomorph conditions", () => {
         "unstressedRootNuclei.mode",
         {
           ...englishConfig,
-          unstressedRootNuclei: { ...englishConfig.unstressedRootNuclei, mode: "lexicon" },
+          root: { ...englishConfig.root, unstressedRootNuclei: { ...englishConfig.root.unstressedRootNuclei, mode: "lexicon" } },
         } as unknown as LanguageConfig,
         "unstressedRootNuclei.mode was removed",
       ],
@@ -1493,12 +1523,11 @@ describe("affix syllable stress and allomorph conditions", () => {
       ["rhythmic", { enabled: true }],
       ["syllableWeight", {}],
     ] as const) {
-      const pronunciation = englishConfig.pronunciation;
-      const rules = { ...pronunciation.stress, [key]: value };
+      const rules = { ...englishConfig.phonology.stress, [key]: value };
       for (const stress of [rules, viaGet(rules, key)]) {
-        const cfg = { ...englishConfig, pronunciation: { ...pronunciation, stress } };
+        const cfg = withSettings("phonology", { stress });
         expect(() => validateConfig(cfg), `stress.${key}`).toThrow(
-          `pronunciation.stress.fitted replaces the stress rules, so pronunciation.stress.${key} cannot be set with it`,
+          `phonology.stress.fitted replaces the stress rules, so phonology.stress.${key} cannot be set with it`,
         );
       }
     }
@@ -1511,27 +1540,30 @@ describe("affix syllable stress and allomorph conditions", () => {
     for (const key of ["letterLengthTargets", "letterLengthRelaxedAfter"] as const) {
       expect(() => validateConfig({
         ...englishConfig,
-        syllableStructure: { ...englishConfig.syllableStructure, [key]: {} },
+        phonology: { ...englishConfig.phonology, syllableStructure: { ...englishConfig.phonology.syllableStructure, [key]: {} } },
       } as unknown as LanguageConfig), key).toThrow(`syllableStructure.${key} was removed`);
     }
   });
 
   it("keeps clusterConstraint.banned and earlier rules' bans when a rule's except names them", () => {
-    const baseBans = expandClusterConstraintBans(englishConfig);
+    const baseBans = expandClusterConstraintBans(englishConfig.phonology);
     const custom = {
       ...englishConfig,
-      clusterConstraint: {
-        ...englishConfig.clusterConstraint!,
-        banned: [["s", "b"], ["d", "s"]] as [string, string][],
+      phonology: {
+        ...englishConfig.phonology,
+        clusterConstraint: {
+          ...englishConfig.phonology.clusterConstraint!,
+          banned: [["s", "b"], ["d", "s"]] as [string, string][],
+        },
       },
     };
-    const customBans = expandClusterConstraintBans(custom);
+    const customBans = expandClusterConstraintBans(custom.phonology);
     expect(customBans.length).toBe(baseBans.length + 2);
     expect(customBans).toContainEqual(["s", "b"]);
     expect(customBans).toContainEqual(["d", "s"]);
 
     const earlierRule = expandClusterConstraintBans({
-      phonemeMaps: englishConfig.phonemeMaps,
+      phonemeMaps: englishConfig.phonology.phonemeMaps,
       clusterConstraint: {
         repair: "drop-coda",
         rules: [
@@ -1548,7 +1580,7 @@ describe("affix syllable stress and allomorph conditions", () => {
     expect(hasSB(bareWord)).toBe(true);
     const blocked = createGenerator({
       ...englishConfig,
-      clusterConstraint: { ...englishConfig.clusterConstraint!, banned: [["s", "b"]] },
+      phonology: { ...englishConfig.phonology, clusterConstraint: { ...englishConfig.phonology.clusterConstraint!, banned: [["s", "b"]] } },
     }).generateWord({ seed: 596, morphology: false });
     expect(hasSB(blocked)).toBe(false);
   });

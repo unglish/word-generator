@@ -218,9 +218,9 @@ function replay(generate, engine, words = samples[engine]) {
 replay(generateWord, "joint-rime-onset");
 const requested = ${JSON.stringify(requestedEngines)};
 assert.ok(requested.length, "no requested engines");
-for (const rootEngine of requested) {
-  const generator = createGenerator({ ...englishConfig, rootEngine });
-  replay(generator.generateWord, rootEngine);
+for (const engine of requested) {
+  const generator = createGenerator({ ...englishConfig, root: { ...englishConfig.root, engine } });
+  replay(generator.generateWord, engine);
 }
 const pool = createWordPool({ workers: 2 });
 try {

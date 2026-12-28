@@ -26,8 +26,9 @@ import { englishConfig as original } from ${source("config/english.ts")};
 import { createGenerator } from ${source("core/generate.ts")};
 export { createGenerator };
 export { createSeededRng } from ${source("utils/random.ts")};
-const baseConfig = ${baseSetup || "original"};
-export const englishConfig = { ...baseConfig, rootEngine: "joint-rime-onset", ${overrides} };
+const settings = ${baseSetup || "original"};
+const baseConfig = { ...settings, root: { ...settings.root, engine: "joint-rime-onset" } };
+export const englishConfig = { ...baseConfig, ${overrides} };
 export const { generateWord } = createGenerator(englishConfig);
 `);
     git(checkout, "init", "-q");
@@ -104,36 +105,48 @@ it("distinguishes different winning attempts and explains scored movers through 
     const keep = new Set(["b", "t", "s", "k", "n", "æ", "ɪ", "ə", "ɑ", "u"]);
     const consonants = ["b", "t", "s", "k", "n"];
     const filterMap = (map: Map<string, any[]>) => new Map([...map].filter(([k]) => keep.has(k)).map(([k, v]) => [k, v.filter(p => keep.has(p.sound))]));
-    const { rootInitial: _ri, ...onsetLength } = original.generationWeights.onsetLength;
-    const { rootFinal: _rf, ...codaLength } = original.generationWeights.codaLength;
+    const { rootInitial: _ri, ...onsetLength } = original.root.generationWeights.onsetLength;
+    const { rootFinal: _rf, ...codaLength } = original.root.generationWeights.codaLength;
     const banned = consonants.flatMap(a => consonants.filter(b => b !== a).map(b => [a, b] as [string, string]));
     return {
       ...original,
-      phonemes: original.phonemes.filter(p => keep.has(p.sound)),
-      phonemeMaps: {
-        onset: filterMap(original.phonemeMaps.onset),
-        nucleus: filterMap(original.phonemeMaps.nucleus),
-        coda: filterMap(original.phonemeMaps.coda),
-      },
-      phonemeLengthWeights: [[3, 1]] as [number, number][],
-      phonemeToSyllableWeights: { 3: [[2, 1]] as [number, number][] },
-      generationWeights: { ...original.generationWeights, onsetLength, codaLength },
       morphology: undefined,
-      clusterConstraint: { banned, repair: "drop-coda" as const },
-      hiatusPolicy: undefined,
-      rootRepetition: undefined,
-      unstressedRootNuclei: undefined,
-      medialCodaDrops: undefined,
-      medialOnsetDrops: undefined,
-      medialOnsetAlternations: undefined,
-      bannedWordFinalCodas: undefined,
-      codaConstraints: { allowedFinal: ["t", "s", "k", "n"] },
-      checkedVowels: ["ɪ", "æ"],
-      writtenFormConstraints: { ...original.writtenFormConstraints, hardLetters: undefined, letterContexts: undefined, oneLetterWords: undefined, wordStartOnly: undefined, initialSpellings: undefined },
-      pronunciation: { ...original.pronunciation, stressedRootOpening: undefined, aspiration: { enabled: false, targets: [{ segment: "onset" as const }], rules: [{ id: "off", when: {}, probability: 0 }], fallbackProbability: 0 } },
+      phonology: {
+        ...original.phonology,
+        phonemes: original.phonology.phonemes.filter(p => keep.has(p.sound)),
+        phonemeMaps: {
+          onset: filterMap(original.phonology.phonemeMaps.onset),
+          nucleus: filterMap(original.phonology.phonemeMaps.nucleus),
+          coda: filterMap(original.phonology.phonemeMaps.coda),
+        },
+        clusterConstraint: { banned, repair: "drop-coda" as const },
+        medialOnsetDrops: undefined,
+        bannedWordFinalCodas: undefined,
+        codaConstraints: { allowedFinal: ["t", "s", "k", "n"] },
+        checkedVowels: ["ɪ", "æ"],
+      },
+      root: {
+        ...original.root,
+        generationWeights: { ...original.root.generationWeights, onsetLength, codaLength },
+        hiatusPolicy: undefined,
+        rootRepetition: undefined,
+        unstressedRootNuclei: undefined,
+        medialCodaDrops: undefined,
+        medialOnsetAlternations: undefined,
+      },
+      targets: {
+        ...original.targets,
+        phonemeLengthWeights: [[3, 1]] as [number, number][],
+        phonemeToSyllableWeights: { 3: [[2, 1]] as [number, number][] },
+      },
+      spelling: {
+        ...original.spelling,
+        writtenFormConstraints: { ...original.spelling.writtenFormConstraints, hardLetters: undefined, letterContexts: undefined, oneLetterWords: undefined, wordStartOnly: undefined, initialSpellings: undefined },
+      },
+      pronunciation: { ...original.pronunciation, rootRepetition: undefined, stressedRootOpening: undefined, aspiration: { enabled: false, targets: [{ segment: "onset" as const }], rules: [{ id: "off", when: {}, probability: 0 }], fallbackProbability: 0 } },
     };
   })()`;
-  const { packet, markdown } = await captureFixture(protocol, "rootRepairs: []", compactBase);
+  const { packet, markdown } = await captureFixture(protocol, "root: { ...baseConfig.root, rootRepairs: [] }", compactBase);
   const keys = ["c8eaf05eb61d786e", "7c091611249d6704", "0efcc10353aef26a"].map((key, i) => ({
     profile: "lexicon-default", seed: seeds[i], drawIndex: 0, random: { scheme: "stage-streams/1", key },
   }));

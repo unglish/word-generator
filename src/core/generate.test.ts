@@ -90,16 +90,22 @@ describe("Word Generator", () => {
   it("risingCodaDrop policy gates rising-coda drop events", () => {
     const alwaysDrop = createGenerator({
       ...englishConfig,
-      generationWeights: {
-        ...englishConfig.generationWeights,
-        boundaryPolicy: { ...englishConfig.generationWeights.boundaryPolicy, risingCodaDrop: 100 },
+      root: {
+        ...englishConfig.root,
+        generationWeights: {
+          ...englishConfig.root.generationWeights,
+          boundaryPolicy: { ...englishConfig.root.generationWeights.boundaryPolicy, risingCodaDrop: 100 },
+        },
       },
     });
     const neverDrop = createGenerator({
       ...englishConfig,
-      generationWeights: {
-        ...englishConfig.generationWeights,
-        boundaryPolicy: { ...englishConfig.generationWeights.boundaryPolicy, risingCodaDrop: 0 },
+      root: {
+        ...englishConfig.root,
+        generationWeights: {
+          ...englishConfig.root.generationWeights,
+          boundaryPolicy: { ...englishConfig.root.generationWeights.boundaryPolicy, risingCodaDrop: 0 },
+        },
       },
     });
     const dropped = (generator: typeof alwaysDrop, seed: number) =>
@@ -116,15 +122,21 @@ describe("Word Generator", () => {
   it("terminates with fractional cluster limits and onset length keys", () => {
     const fractionalLimit = createGenerator({
       ...englishConfig,
-      clusterLimits: { ...englishConfig.clusterLimits!, maxOnset: 1.5 },
+      phonology: {
+        ...englishConfig.phonology,
+        clusterLimits: { ...englishConfig.phonology.clusterLimits!, maxOnset: 1.5 },
+      },
     });
     const fractionalWeightKey = createGenerator({
       ...englishConfig,
-      generationWeights: {
-        ...englishConfig.generationWeights,
-        onsetLength: {
-          ...englishConfig.generationWeights.onsetLength,
-          followingNucleus: [[0, 0], [0.5, 675], [2, 125], [3, 80]],
+      root: {
+        ...englishConfig.root,
+        generationWeights: {
+          ...englishConfig.root.generationWeights,
+          onsetLength: {
+            ...englishConfig.root.generationWeights.onsetLength,
+            followingNucleus: [[0, 0], [0.5, 675], [2, 125], [3, 80]],
+          },
         },
       },
     });
@@ -135,8 +147,8 @@ describe("Word Generator", () => {
   });
 
   it("preserves affixed hyphenation without writtenFormConstraints and caps consonants when maxConsonantLetters is set", () => {
-    const unconstrained = createGenerator({ ...englishConfig, writtenFormConstraints: undefined });
-    const capped = createGenerator({ ...englishConfig, writtenFormConstraints: { maxConsonantLetters: 2 } });
+    const unconstrained = createGenerator({ ...englishConfig, spelling: { ...englishConfig.spelling, writtenFormConstraints: undefined } });
+    const capped = createGenerator({ ...englishConfig, spelling: { ...englishConfig.spelling, writtenFormConstraints: { maxConsonantLetters: 2 } } });
 
     expect(unconstrained.generateWord({ seed: 4, morphology: true }).written).toEqual({
       clean: "coded",

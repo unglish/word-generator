@@ -28,20 +28,21 @@ describe("root repetition weights", () => {
   });
 
   it("validates custom weights and coda sounds", () => {
-    expect(() => createGenerator({ ...englishConfig, rootRepetition: { tripleNucleusMultiplier: 0 } }))
+    expect(() => createGenerator({ ...englishConfig, root: { ...englishConfig.root, rootRepetition: { tripleNucleusMultiplier: 0 } } }))
       .toThrow(/rootRepetition.tripleNucleusMultiplier/);
-    expect(() => createGenerator({ ...englishConfig, rootRepetition: { matchingCodaOverrides: { l: NaN } } }))
+    expect(() => createGenerator({ ...englishConfig, root: { ...englishConfig.root, rootRepetition: { matchingCodaOverrides: { l: NaN } } } }))
       .toThrow(/rootRepetition.matchingCodaOverrides.l/);
-    expect(() => createGenerator({ ...englishConfig, rootRepetition: { preserveCodaInitials: ["æ"] } }))
+    expect(() => createGenerator({ ...englishConfig, root: { ...englishConfig.root, rootRepetition: { preserveCodaInitials: ["æ"] } } }))
       .toThrow(/rootRepetition.preserveCodaInitials/);
   });
 
   it("draws the same vowel three times running less often than without the penalty", () => {
     const triples = (tripleNucleusMultiplier: number) => createGenerator({
-      ...englishConfig, rootRepetition: { ...englishConfig.rootRepetition, tripleNucleusMultiplier },
+      ...englishConfig,
+      root: { ...englishConfig.root, rootRepetition: { ...englishConfig.root.rootRepetition, tripleNucleusMultiplier } },
     }).generateWords(1_000, { seed: 1, syllableCount: 5, morphology: false })
       .filter(({ lexical }) => hasNucleusTriple(lexical!.root)).length;
-    const [weighted, plain] = [englishConfig.rootRepetition!.tripleNucleusMultiplier!, 1].map(triples);
+    const [weighted, plain] = [englishConfig.root.rootRepetition!.tripleNucleusMultiplier!, 1].map(triples);
     expect(plain).toBeGreaterThan(0);
     expect(weighted).toBeLessThan(0.7 * plain);
   });
@@ -49,7 +50,10 @@ describe("root repetition weights", () => {
   it("leaves lexical words and stage draws identical when only reduction changes", () => {
     const withoutReductionPenalty = createGenerator({
       ...englishConfig,
-      rootRepetition: { ...englishConfig.rootRepetition, tripleReductionMultiplier: 1 },
+      pronunciation: {
+        ...englishConfig.pronunciation,
+        rootRepetition: { ...englishConfig.pronunciation.rootRepetition, tripleReductionMultiplier: 1 },
+      },
     });
     const options = { syllableCount: 5, morphology: false };
     const ordinaryRand = createSeededRng(497);

@@ -100,23 +100,30 @@ milliseconds at a time, so your program can do other work in between. When the
 shared pool has closed, its workers are gone too. A program that needs them
 after quiet minutes should keep its own pool.
 
+## Custom language configs
+
+`createGenerator` and `createWordPool` now require a sectioned config when you
+supply one. See [Migrating a flat config](#migrating-a-flat-config) for the
+field mapping and a complete example. Calls that use the built-in settings
+need no changes.
+
 English uses `joint-rime-onset` to draw root sounds. It uses dictionary
 pronunciations to choose vowels in the context of the preceding consonant
 and consonant endings in the context of the vowel. Custom language configs
-that omit `rootEngine` also use `joint-rime-onset`. The engine draws from the
-config's `fittedRoots`, counts of the sounds in dictionary roots.
+that omit `root.engine` also use `joint-rime-onset`. The engine draws from the
+config's `root.fittedRoots`, counts of the sounds in dictionary roots.
 
 A config names its writer, the stage that spells the root's sounds, with
-`writer`. English uses `fitted-pair-trigram`, a writer fitted to dictionary
+`spelling.writer`. English uses `fitted-pair-trigram`, a writer fitted to dictionary
 spellings. It [limits initial `kh`, `pf` and `ph`](docs/fitted-writer.md#initial-spellings)
 when the dictionary lacks evidence for the following sound. Configs that omit
 the field also use `fitted-pair-trigram`. The writer draws from the config's
-`fittedSpellings`, counts of how dictionary roots spell their sounds. The trace
+`spelling.fittedSpellings`, counts of how dictionary roots spell their sounds. The trace
 records the writer in `trace.writer`.
 See the [writer seam](docs/writer-seam.md).
 
-A config spread from `englishConfig` has the English counts in `fittedRoots`
-and `fittedSpellings`. Any other config must set its own. The package's own
+A config spread from `englishConfig` has the English counts in `root.fittedRoots`
+and `spelling.fittedSpellings`. Any other config must set its own. The package's own
 counts are frozen: to change some, spread them into a new object.
 
 If you request `independent`, `vowel-neighbor` or `joint-rime`, the error links
@@ -138,7 +145,7 @@ The older [-ed, -ing and -s choice](./docs/fitted-inflections.md) is opt-in.
 syllable ceiling. With automatic length, the configured phoneme and syllable
 targets also describe the root. A requested count draws the root's target
 phoneme count from the configured lengths conditioned on that count
-(`phonemeLengthWeights` × `phonemeToSyllableWeights`), so a requested
+(`targets.phonemeLengthWeights` × `targets.phonemeToSyllableWeights`), so a requested
 monosyllable is as long as an automatic one.
 
 Affixes no longer consume the requested count or shorten the planned root.
@@ -174,10 +181,10 @@ overrides carried forward into a spread of the current `englishConfig`.
 
 | Previous setting | Setting for a single profile |
 | --- | --- |
-| `phonemeLengthWeights.lexicon` | `phonemeLengthWeights` |
-| `phonemeToSyllableWeights.lexicon` | `phonemeToSyllableWeights` |
-| `generationWeights.onsetLength.rootInitialByMode.lexicon` | `generationWeights.onsetLength.rootInitial` |
-| `generationWeights.codaLength.rootFinalByMode.lexicon` | `generationWeights.codaLength.rootFinal` |
+| `phonemeLengthWeights.lexicon` | `targets.phonemeLengthWeights` |
+| `phonemeToSyllableWeights.lexicon` | `targets.phonemeToSyllableWeights` |
+| `generationWeights.onsetLength.rootInitialByMode.lexicon` | `root.generationWeights.onsetLength.rootInitial` |
+| `generationWeights.codaLength.rootFinalByMode.lexicon` | `root.generationWeights.codaLength.rootFinal` |
 | `morphology.templateWeights.lexicon` | `morphology.templateWeights`, including `byRootSyllables` |
 | Each affix's `frequencyByMode?.lexicon ?? frequency` | `frequency` |
 
@@ -186,9 +193,45 @@ When an affix has no lexicon override, keep its existing frequency if it meets
 that requirement. If an onset or coda profile applied only to text, omit the
 corresponding `rootInitial` or `rootFinal` setting from the migrated config.
 
-For `rootRepetition` and `unstressedRootNuclei`, omit any policy that applied
+For `root.rootRepetition` and `root.unstressedRootNuclei`, omit any policy that applied
 only to text. Keep policies that applied to lexicon generation and remove
 their `mode` field. The public `GenerationMode` type has been removed.
+
+## Migrating a flat config
+
+Keep `id` and `name` at the top level. Move the other fields into the sections
+below. Only `morphology` is optional. There is no flat input format or automatic
+conversion. The validator also rejects old top-level overrides on a new config.
+
+| Section | Fields |
+| --- | --- |
+| `phonology` | `phonemes`, `phonemeMaps`, `sonorityHierarchy`, `syllableStructure`, `invalidClusters`, `clusterLimits`, `clusterConstraint`, `sonorityConstraints`, `codaConstraints`, `checkedVowels`, `medialOnsetDrops`, `bannedWordFinalCodas` and `stress` from `pronunciation.stress` |
+| `root` | Rename `rootEngine` to `engine`. Move `fittedRoots`, `generationWeights`, `hiatusPolicy`, `rootRepairs`, `medialCodaDrops`, `medialOnsetAlternations`, `unstressedRootNuclei` and the sound selection fields of `rootRepetition`. |
+| `targets` | `phonemeLengthWeights` and `phonemeToSyllableWeights` |
+| `morphology` | Keep the existing section, including its affix and boundary settings. |
+| `pronunciation` | Keep `aspiration`, `vowelReduction`, `prevocalicOnly` and `stressedRootOpening`. Move `tripleReductionMultiplier` here under `rootRepetition`. |
+| `spelling` | `writer`, `fittedSpellings`, `writtenFormConstraints` and `fallbackSpellings` |
+
+If you set `rootRepetition.minimumNucleusSyllables`, copy it to both
+`root.rootRepetition` and `pronunciation.rootRepetition` to keep the same
+threshold for choosing sounds and reducing vowels. Both default to three.
+
+When overriding English settings, copy the section you change. For example,
+to ban a final /ns/ while keeping the existing bans, move the old top-level
+`bannedWordFinalCodas` override into `phonology`:
+
+```ts
+import { createGenerator, englishConfig } from "@unglish/word-generator";
+
+const { phonology } = englishConfig;
+const generator = createGenerator({
+  ...englishConfig,
+  phonology: {
+    ...phonology,
+    bannedWordFinalCodas: [...(phonology.bannedWordFinalCodas ?? []), ["n", "s"]],
+  },
+});
+```
 
 ## Migrating custom language settings
 
@@ -197,21 +240,21 @@ values supplied by an object spread or a proxy's `get` trap.
 
 | Retired setting | Migration |
 | --- | --- |
-| `graphemes` and `graphemeMaps` | Remove both fields. For each sound missing from the fitted writer table, put its most frequent spelling from the old inventory in `fallbackSpellings`. |
+| `graphemes` and `graphemeMaps` | Remove both fields. For each sound missing from the fitted writer table, put its most frequent spelling from the old inventory in `spelling.fallbackSpellings`. |
 | `gapSpellings` | Remove the field, even an empty list. A nonempty list previously disabled one-letter words, initial spelling limits and `pronunciation.stressedRootOpening`. These features now run independently. |
 | `writtenFormConstraints.letterContexts[].onsetBefore` | Remove the entire scoped rule to keep the fitted writer's previous behavior. Removing just the condition applies the rule to every matching spelling. |
-| `clusterWeights` | Filter `clusterLimits.attestedOnsets` for onsets with two or more sounds. Use `bannedWordFinalCodas` for final coda bans and `clusterConstraint` for syllable joins. Single-sound onset bans, non-final coda bans and frequency multipliers have no direct replacement. See [migrating cluster bans](#migrating-cluster-bans). |
-| `forbidOpenCheckedFinal` | List the vowels that cannot end a word in `checkedVowels`. In place of `true`, use `["ɪ", "ɛ", "æ", "ʌ", "ʊ"]`. In place of `false`, omit both fields. |
+| `clusterWeights` | Filter `phonology.clusterLimits.attestedOnsets` for onsets with two or more sounds. Use `phonology.bannedWordFinalCodas` for final coda bans and `phonology.clusterConstraint` for syllable joins. Single-sound onset bans, non-final coda bans and frequency multipliers have no direct replacement. See [migrating cluster bans](#migrating-cluster-bans). |
+| `forbidOpenCheckedFinal` | List the vowels that cannot end a word in `phonology.checkedVowels`. In place of `true`, use `["ɪ", "ɛ", "æ", "ʌ", "ʊ"]`. In place of `false`, omit both fields. |
 | `syllableStructure.letterLengthTargets` and `letterLengthRelaxedAfter` | Remove both keys. Root selection uses phoneme counts. |
 | Rule-based stress and `pronunciation.stress.nucleus.unstressedNucleusBoost` | Use [fitted stress](./docs/pronunciation-config-migration.md#stress-schema). Keep only `stressedNucleusBan` and `secondaryStressBan` in `nucleus`. |
 
-Use the defaults for `rootEngine` and `writer` or name `joint-rime-onset` and
-`fitted-pair-trigram` explicitly. Omit `fallbackSpellings` if the table covers
+Use the defaults for `root.engine` and `spelling.writer` or name `joint-rime-onset` and
+`fitted-pair-trigram` explicitly. Omit `spelling.fallbackSpellings` if the table covers
 every sound. Each fallback must be a non-empty string. English uses `e` for
 /ɜ/. To keep a custom spelling such as `ir`, set
-`fallbackSpellings: { ...englishConfig.fallbackSpellings, "ɜ": "ir" }`.
+`fallbackSpellings: { ...englishConfig.spelling.fallbackSpellings, "ɜ": "ir" }`.
 
-If your config sets its own `sonorityConstraints`, give it `exempt: ["s"]` to
+If your config sets its own `phonology.sonorityConstraints`, give it `exempt: ["s"]` to
 keep the same words. The list names the sounds that may break the sonority
 order, as /s/ does in *monster*. It had no effect before, and /s/ was always
 allowed. Any other sound you had listed is now allowed too.
@@ -239,17 +282,20 @@ Even an empty list still allows /s/ by itself.
 ```ts
 import { createGenerator, englishConfig } from "@unglish/word-generator";
 
-const limits = englishConfig.clusterLimits!;
+const limits = englishConfig.phonology.clusterLimits!;
 const generator = createGenerator({
   ...englishConfig,
-  clusterLimits: {
-    ...limits,
-    attestedOnsets: limits.attestedOnsets!.filter(([a, b]) => a !== "s" || b !== "t"),
+  phonology: {
+    ...englishConfig.phonology,
+    clusterLimits: {
+      ...limits,
+      attestedOnsets: limits.attestedOnsets!.filter(([a, b]) => a !== "s" || b !== "t"),
+    },
   },
 });
 ```
 
-Review **final coda bans** in `bannedWordFinalCodas` even if you inherited
+Review **final coda bans** in `phonology.bannedWordFinalCodas` even if you inherited
 all the old weights from `englishConfig`. For example, adding `["s"]` now
 blocks both /s/ and /ts/ in a root's final coda. The old English weight for
 /ts/ used to exempt it from that ban. A suffix can still add /s/ after the
@@ -268,8 +314,8 @@ Five lookups on its `phonemes` object have been removed.
 
 | Removed lookup | Migration |
 | --- | --- |
-| `sonorityLevels` | Use `englishConfig.sonorityHierarchy`. Add the phoneme's manner and place values (zero if missing), plus `voicedBonus` if voiced and `tenseBonus` if tense. |
-| `invalidOnsetClusters`, `invalidCodaClusters`, `invalidBoundaryClusters` | `englishConfig.invalidClusters` holds the current pattern strings. All three English lists are empty. Keep a copy of the old regular expressions if you need their exact matches. |
+| `sonorityLevels` | Use `englishConfig.phonology.sonorityHierarchy`. Add the phoneme's manner and place values (zero if missing), plus `voicedBonus` if voiced and `tenseBonus` if tense. |
+| `invalidOnsetClusters`, `invalidCodaClusters`, `invalidBoundaryClusters` | `englishConfig.phonology.invalidClusters` holds the current pattern strings. All three English lists are empty. Keep a copy of the old regular expressions if you need their exact matches. |
 | `forwardnessToPlaceOfArticulation` | Supply your own place rankings if your application uses forwardness. The package no longer assigns those scores. |
 
 ## RNG Control
@@ -342,8 +388,8 @@ counts of [ordinary English words](./data/cmu/ordinary/README.md).
 
 The built-in English config ships with this wired through:
 
-- `phonemeLengthWeights`
-- `phonemeToSyllableWeights`
+- `targets.phonemeLengthWeights`
+- `targets.phonemeToSyllableWeights`
 
 Custom language configs should provide both tables. They are required parts of
 `LanguageConfig`, not optional tuning extras.
@@ -457,7 +503,8 @@ the same consonant immediately before and after a syllable's vowel. Both
 patterns remain possible. During pronunciation, a separate multiplier lowers the chance of a
 vowel reduction that would complete a run of three in the root.
 
-Custom languages can omit `rootRepetition` or set its multipliers in `(0, 1]`,
+Custom languages can omit `root.rootRepetition` or `pronunciation.rootRepetition`
+independently, or set the multipliers in `(0, 1]`,
 where `1` keeps the original weight. `matchingCodaOverrides` sets per-phoneme
 weights and `preserveCodaInitials` reserves coda starts from redistribution.
 English reserves /r/ to avoid increasing the probability of rhotic rimes.
@@ -466,7 +513,7 @@ redistributing weight from other consonants.
 
 ### Structural root repairs
 
-The English root engines apply `rootRepairs` in the order listed, after drawing the
+The English root engines apply `root.rootRepairs` in the order listed, after drawing the
 root syllables and before assigning stress. Omitting the field uses
 `DEFAULT_ROOT_REPAIRS`, the historical English sequence. Use `[]` to go
 directly from root generation to stress. With `trace: true`, the snapshots
@@ -487,7 +534,10 @@ import { createGenerator, DEFAULT_ROOT_REPAIRS, englishConfig } from "@unglish/w
 
 const keepH = createGenerator({
   ...englishConfig,
-  rootRepairs: DEFAULT_ROOT_REPAIRS.filter(id => id !== "repairHAfterBackVowel"),
+  root: {
+    ...englishConfig.root,
+    rootRepairs: DEFAULT_ROOT_REPAIRS.filter(id => id !== "repairHAfterBackVowel"),
+  },
 });
 keepH.generateWord({ seed: 16_509, morphology: false }).written.clean; // "cicahering"
 ```
@@ -495,18 +545,21 @@ keepH.generateWord({ seed: 16_509, morphology: false }).written.clean; // "cicah
 ## Boundary Policy Config (0.6.0)
 
 Boundary adjustment probabilities moved to a dedicated
-`generationWeights.boundaryPolicy` object.
+`root.generationWeights.boundaryPolicy` object.
 
 ```ts
 import { createGenerator, englishConfig } from "@unglish/word-generator";
 
 const generator = createGenerator({
   ...englishConfig,
-  generationWeights: {
-    ...englishConfig.generationWeights,
-    boundaryPolicy: {
-      equalSonorityDrop: 90,
-      risingCodaDrop: 25,
+  root: {
+    ...englishConfig.root,
+    generationWeights: {
+      ...englishConfig.root.generationWeights,
+      boundaryPolicy: {
+        equalSonorityDrop: 90,
+        risingCodaDrop: 25,
+      },
     },
   },
 });
@@ -515,14 +568,14 @@ const generator = createGenerator({
 Breaking change:
 
 - `generationWeights.probability.boundaryDrop` was removed.
-- Use `generationWeights.boundaryPolicy.equalSonorityDrop` instead.
+- Use `root.generationWeights.boundaryPolicy.equalSonorityDrop` instead.
 
 ## Pronunciation Config
 
-Stress, aspiration, and vowel reduction are declarative under `pronunciation`.
+Stress belongs to `phonology`. Aspiration and vowel reduction belong to `pronunciation`.
 English draws each root's stress pattern in one step from a table fitted to
 the dictionary. See [fitted stress](./docs/fitted-stress.md). In English,
-`stress.nucleus.secondaryStressBan` keeps secondary stress off schwa and /ɚ/.
+`phonology.stress.nucleus.secondaryStressBan` keeps secondary stress off schwa and /ɚ/.
 Unstressed vowels can reduce in the IPA, including at the end of a root before
 a syllabic suffix. The spelling uses the lexical vowel and stress. Rule-based
 stress keys (`strategy`, `primary`, `secondary`, `rhythmic`, `syllableWeight`)
@@ -534,22 +587,25 @@ The rule runs last. `word.syllables` and `word.pronunciation` lose the
 sound; `word.lexical` and the spelling keep it.
 
 Custom phonemes that do not appear in the fitted writer table must define a
-spelling in `fallbackSpellings` (for example, `fallbackSpellings: { ...englishConfig.fallbackSpellings, x: "kh" }`).
+spelling in `spelling.fallbackSpellings` (for example, `fallbackSpellings: { ...englishConfig.spelling.fallbackSpellings, x: "kh" }`).
 
 ```ts
 import { createGenerator, englishConfig } from "@unglish/word-generator";
 
 const generator = createGenerator({
   ...englishConfig,
-  pronunciation: {
-    ...englishConfig.pronunciation,
+  phonology: {
+    ...englishConfig.phonology,
     stress: {
-      ...englishConfig.pronunciation.stress,
+      ...englishConfig.phonology.stress,
       nucleus: {
-        ...englishConfig.pronunciation.stress.nucleus,
+        ...englishConfig.phonology.stress.nucleus,
         secondaryStressBan: ["ə", "ɚ"],
       },
     },
+  },
+  pronunciation: {
+    ...englishConfig.pronunciation,
     aspiration: {
       enabled: true,
       targets: [{ segment: "onset", index: 0, manner: ["stop"], voiced: false }],

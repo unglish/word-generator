@@ -158,15 +158,12 @@ body:not(.composing) .hero-stage {
   inset: 2% 2% 1% 54%;
   overflow: hidden;
 }
+/* The choir always draws light lines for the dark glass (see headView.ts), so
+   the same filter serves light and dark appearance. */
 #head {
   position: absolute;
   inset: 0;
-  filter: invert(1) grayscale(1) contrast(1.6);
-}
-@media (prefers-color-scheme: dark) {
-  #head {
-    filter: grayscale(1) contrast(1.55) brightness(1.2);
-  }
+  filter: grayscale(1) contrast(1.55) brightness(1.2);
 }
 .playing #head-frame {
   inset: 0 0 14%;

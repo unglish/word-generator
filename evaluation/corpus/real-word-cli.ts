@@ -56,8 +56,8 @@ for (const { spelling, syllables } of roots.usable) {
 }
 
 // The config names the writer; `--writer` scores another registered one on the same English data.
-const config = values.writer ? { ...englishConfig, writer: values.writer } : englishConfig;
-const writerId = config.writer ?? DEFAULT_WRITER_ID;
+const config = values.writer ? { ...englishConfig, spelling: { ...englishConfig.spelling, writer: values.writer } } : englishConfig;
+const writerId = config.spelling.writer ?? DEFAULT_WRITER_ID;
 const spell = createRootSpeller(config);
 const result = scoreRealWords(targets, reference, (target, seed) => spell(target.syllables, createSeededRng(seed)), replicates);
 const sharedPronunciation = [...pronunciations.values()].filter(count => count > 1).reduce((sum, count) => sum + count, 0);

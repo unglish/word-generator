@@ -3,15 +3,18 @@ import { createGenerator, englishConfig } from "../../index.js";
 import { JOINT_RIME_ONSET_ENGINE_ID } from "../../config/builtin-ids.js";
 import { searchSeeds } from "../../test-support/find-example.js";
 
-const candidate = { ...englishConfig, rootEngine: JOINT_RIME_ONSET_ENGINE_ID };
+const candidate = { ...englishConfig, root: { ...englishConfig.root, engine: JOINT_RIME_ONSET_ENGINE_ID } };
 const bare = { morphology: false, trace: true } as const;
 
 describe("joint-rime-onset variety rules", () => {
   it("honors a coda phoneme ban and restricts initial and medial onset draws", () => {
     const { generateWord } = createGenerator({
       ...candidate,
-      codaConstraints: { ...candidate.codaConstraints, bannedCodas: ["n"] },
-      clusterLimits: { ...candidate.clusterLimits!, attestedOnsets: [["s", "t"]] },
+      phonology: {
+        ...candidate.phonology,
+        codaConstraints: { ...candidate.phonology.codaConstraints, bannedCodas: ["n"] },
+        clusterLimits: { ...candidate.phonology.clusterLimits!, attestedOnsets: [["s", "t"]] },
+      },
     });
     // Without them, about 28 words in 100 have an /n/ coda and as many have another onset cluster.
     const words = Array.from({ length: 30 }, (_, seed) => generateWord({ ...bare, seed }));
@@ -31,15 +34,24 @@ describe("joint-rime-onset variety rules", () => {
     const two = { 1: { 3: [[2, 1]] as const } };
     const { generateWord } = createGenerator({
       ...candidate,
-      phonemeLengthWeights: [[3, 1]],
-      phonemeToSyllableWeights: { 3: [[1, 1]] },
-      invalidClusters: { ...candidate.invalidClusters, coda: ["nt"] },
-      clusterLimits: { ...candidate.clusterLimits!, attestedCodas: [["s", "k"]] },
-      generationWeights: {
-        ...candidate.generationWeights,
-        codaLength: {
-          ...candidate.generationWeights.codaLength,
-          rootFinal: { counts: { "n,t": 100, "g,z": 100, "k,t": 1 }, lengths: two },
+      targets: {
+        ...candidate.targets,
+        phonemeLengthWeights: [[3, 1]],
+        phonemeToSyllableWeights: { 3: [[1, 1]] },
+      },
+      phonology: {
+        ...candidate.phonology,
+        invalidClusters: { ...candidate.phonology.invalidClusters, coda: ["nt"] },
+        clusterLimits: { ...candidate.phonology.clusterLimits!, attestedCodas: [["s", "k"]] },
+      },
+      root: {
+        ...candidate.root,
+        generationWeights: {
+          ...candidate.root.generationWeights,
+          codaLength: {
+            ...candidate.root.generationWeights.codaLength,
+            rootFinal: { counts: { "n,t": 100, "g,z": 100, "k,t": 1 }, lengths: two },
+          },
         },
       },
     });
@@ -52,14 +64,23 @@ describe("joint-rime-onset variety rules", () => {
   it("uses a legal shorter final coda when every planned-length coda is prohibited", () => {
     const { generateWord } = createGenerator({
       ...candidate,
-      phonemeLengthWeights: [[3, 1]],
-      phonemeToSyllableWeights: { 3: [[1, 1]] },
-      codaConstraints: { ...candidate.codaConstraints, bannedCodas: ["n"] },
-      generationWeights: {
-        ...candidate.generationWeights,
-        codaLength: {
-          ...candidate.generationWeights.codaLength,
-          rootFinal: { counts: { "n,t": 100, m: 1 }, lengths: { 1: { 3: [[2, 1]] } } },
+      targets: {
+        ...candidate.targets,
+        phonemeLengthWeights: [[3, 1]],
+        phonemeToSyllableWeights: { 3: [[1, 1]] },
+      },
+      phonology: {
+        ...candidate.phonology,
+        codaConstraints: { ...candidate.phonology.codaConstraints, bannedCodas: ["n"] },
+      },
+      root: {
+        ...candidate.root,
+        generationWeights: {
+          ...candidate.root.generationWeights,
+          codaLength: {
+            ...candidate.root.generationWeights.codaLength,
+            rootFinal: { counts: { "n,t": 100, m: 1 }, lengths: { 1: { 3: [[2, 1]] } } },
+          },
         },
       },
     });
@@ -73,7 +94,10 @@ describe("joint-rime-onset variety rules", () => {
     const weighted = createGenerator(candidate);
     const unrestricted = createGenerator({
       ...candidate,
-      rootRepetition: { ...candidate.rootRepetition, matchingCodaOverrides: { l: 1 } },
+      root: {
+        ...candidate.root,
+        rootRepetition: { ...candidate.root.rootRepetition, matchingCodaOverrides: { l: 1 } },
+      },
     });
     const firstDraw = (generator: typeof weighted, seed: number) =>
       generator.generateWord({ ...bare, seed }).trace!.stages.find(stage => stage.name === "engineDraws")!.after[0];
@@ -94,10 +118,16 @@ describe("joint-rime-onset variety rules", () => {
   it("respects a generic coda inventory when no audited final profile is configured", () => {
     const { generateWord } = createGenerator({
       ...candidate,
-      clusterLimits: { ...candidate.clusterLimits!, attestedCodas: [["k", "s"]] },
-      generationWeights: {
-        ...candidate.generationWeights,
-        codaLength: { ...candidate.generationWeights.codaLength, rootFinal: undefined },
+      phonology: {
+        ...candidate.phonology,
+        clusterLimits: { ...candidate.phonology.clusterLimits!, attestedCodas: [["k", "s"]] },
+      },
+      root: {
+        ...candidate.root,
+        generationWeights: {
+          ...candidate.root.generationWeights,
+          codaLength: { ...candidate.root.generationWeights.codaLength, rootFinal: undefined },
+        },
       },
     });
     const words = Array.from({ length: 100 }, (_, seed) => generateWord({ ...bare, seed }));

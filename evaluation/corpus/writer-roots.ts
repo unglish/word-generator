@@ -48,7 +48,7 @@ export async function loadWriterRoots(source: string, phaseOne: string): Promise
   const inventories = onsetInventories([], roots.map(row => row.phones), () => false);
 
   const phonemes = new Map<string, Phoneme>();
-  for (const phoneme of englishConfig.phonemes) if (!phonemes.has(phoneme.sound)) phonemes.set(phoneme.sound, phoneme);
+  for (const phoneme of englishConfig.phonology.phonemes) if (!phonemes.has(phoneme.sound)) phonemes.set(phoneme.sound, phoneme);
 
   const usable: WriterRoot[] = [];
   const unusable: WriterRoots["unusable"] = [];

@@ -105,7 +105,7 @@ describe("consonants that meet between a root's syllables", () => {
     const banned = new Set([
       "p|z", "t|z", "k|v", "t|v", "p|dʒ", "θ|d", "m|dʒ",
       "z|p", "z|t", "z|k",
-      ...expandClusterConstraintBans(englishConfig).map(([coda, onset]) => `${coda}|${onset}`),
+      ...expandClusterConstraintBans(englishConfig.phonology).map(([coda, onset]) => `${coda}|${onset}`),
     ]);
     const reached = new Set<string>();
     let medialSp = false;

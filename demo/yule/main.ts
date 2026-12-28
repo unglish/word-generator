@@ -850,6 +850,7 @@ function scheduleBackingTransition(
       beatsPerBar: currentSheet.carol.backing.beatsPerBar,
       feel: currentSheet.carol.backing.feel,
       totalDurationSec: currentSheet.durationSec,
+      bars: currentSheet.bars,
       countInStartAt,
       countInChord: currentSheet.carol.backing.vampChords[0],
     },
@@ -1537,7 +1538,7 @@ window.setTimeout(() => {
   if (state.kind === "ready") {
     setStatus(idleCarolStatus());
   }
-  void ensurePlanner().catch(() => {
+  void ensurePlanner().then(() => choirAudio.warmWorkers()).catch(() => {
     if (state.kind === "ready") {
       setStatus("Unable to load the 3D choir engine. Reload the page to try again.", true);
     }

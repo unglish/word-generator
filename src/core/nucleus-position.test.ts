@@ -5,8 +5,8 @@ import type { Syllable, Word } from "../types.js";
 import { isNucleusWordPositionAllowed, nucleusWordEdges } from "./nucleus-position.js";
 import { findExample } from "../test-support/find-example.js";
 
-const foot = englishConfig.phonemes.find(p => p.sound === "ʊ")!;
-const goose = englishConfig.phonemes.find(p => p.sound === "u")!;
+const foot = englishConfig.phonology.phonemes.find(p => p.sound === "ʊ")!;
+const goose = englishConfig.phonology.phonemes.find(p => p.sound === "u")!;
 
 describe("literal nucleus edges", () => {
   it.each([
@@ -30,7 +30,7 @@ describe("literal nucleus edges", () => {
       .generateWords(3_000, { seed: 1, morphology: false }).map(({ lexical }) => lexical!.root.at(-1)!)
       .filter(({ coda }) => !coda.length).map(({ nucleus }) => nucleus.at(-1)!.sound));
     expect(openFinals(englishConfig)).toContain("ɑ");
-    expect(openFinals({ ...englishConfig, checkedVowels: [...englishConfig.checkedVowels!, "ɑ"] })).not.toContain("ɑ");
+    expect(openFinals({ ...englishConfig, phonology: { ...englishConfig.phonology, checkedVowels: [...englishConfig.phonology.checkedVowels!, "ɑ"] } })).not.toContain("ɑ");
   });
 
   it("checks individual edges in a multi-segment nucleus", () => {
@@ -48,7 +48,10 @@ describe("literal nucleus edges", () => {
     const invalid = { ...foot, nucleusWordPosition: { initial: 2, medial: 2, final } };
     expect(() => createGenerator({
       ...englishConfig,
-      phonemes: englishConfig.phonemes.map(p => (p.sound === "ʊ" ? invalid : p)),
+      phonology: {
+        ...englishConfig.phonology,
+        phonemes: englishConfig.phonology.phonemes.map(p => (p.sound === "ʊ" ? invalid : p)),
+      },
     })).toThrow(/nucleusWordPosition.final/);
   });
 

@@ -112,7 +112,7 @@ const ENTRY_CHECKS: Record<Exclude<keyof FittedEngineTables, "version" | "source
 /** Check tables supplied by a config. */
 export function validateFittedRoots(tables: FittedEngineTables | undefined): void {
   if (tables?.version !== FITTED_ENGINE_TABLES_VERSION) {
-    throw new Error(`fittedRoots must be a "${FITTED_ENGINE_TABLES_VERSION}" table of root sounds. English ones are in englishConfig.fittedRoots.`);
+    throw new Error(`fittedRoots must be a "${FITTED_ENGINE_TABLES_VERSION}" table of root sounds. English ones are in englishConfig.root.fittedRoots.`);
   }
   const missing = [
     ...PARTS_BY_POSITION.flatMap((part) =>

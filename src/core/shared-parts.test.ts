@@ -82,15 +82,15 @@ describe("parts shared between generators", () => {
   });
 
   it.each<[string, string[], (config: LanguageConfig) => void]>([
-    ["one phoneme's weight", ["engine"], ({ phonemes }) => { phonemes.at(-1)!.midWord += 0.001; }],
-    ["one cluster", ["engine"], ({ clusterLimits }) => { clusterLimits!.attestedCodas!.at(-1)!.push("t"); }],
-    ["one boundary drop", ["engine"], ({ generationWeights }) => { generationWeights.boundaryPolicy.risingCodaDrop += 0.001; }],
-    ["one one-letter word", ["writer"], ({ writtenFormConstraints }) => { writtenFormConstraints!.oneLetterWords!.pop(); }],
+    ["one phoneme's weight", ["engine"], ({ phonology: { phonemes } }) => { phonemes.at(-1)!.midWord += 0.001; }],
+    ["one cluster", ["engine"], ({ phonology: { clusterLimits } }) => { clusterLimits!.attestedCodas!.at(-1)!.push("t"); }],
+    ["one boundary drop", ["engine"], ({ root: { generationWeights } }) => { generationWeights.boundaryPolicy.risingCodaDrop += 0.001; }],
+    ["one one-letter word", ["writer"], ({ spelling: { writtenFormConstraints } }) => { writtenFormConstraints!.oneLetterWords!.pop(); }],
     ["one sound", ["engine", "writer"], (config) => {
-      const extra = { ...config.phonemes.at(-1)!, sound: "test" };
-      config.phonemes.push(extra);
-      config.phonemeMaps.nucleus.set(extra.sound, [extra]);
-      config.fallbackSpellings = { ...config.fallbackSpellings, test: "e" };
+      const extra = { ...config.phonology.phonemes.at(-1)!, sound: "test" };
+      config.phonology.phonemes.push(extra);
+      config.phonology.phonemeMaps.nucleus.set(extra.sound, [extra]);
+      config.spelling.fallbackSpellings = { ...config.spelling.fallbackSpellings, test: "e" };
     }],
   ])("builds only what depends on %s", (_, parts, edit) => {
     expect(builtFor(english(edit))).toEqual(parts);
@@ -99,8 +99,8 @@ describe("parts shared between generators", () => {
   it("gives an edited config its own parts and leaves the earlier generator alone", () => {
     const config = english();
     const earlier = createGenerator(config);
-    config.writtenFormConstraints!.oneLetterWords!.length = 0;
-    config.phonemes.forEach((phoneme) => { phoneme.startWord = phoneme.sound === "s" ? 1 : phoneme.startWord; });
+    config.spelling.writtenFormConstraints!.oneLetterWords!.length = 0;
+    config.phonology.phonemes.forEach((phoneme) => { phoneme.startWord = phoneme.sound === "s" ? 1 : phoneme.startWord; });
     expect(builtFor(config)).toEqual(["engine", "writer"]);
     const fresh = createGenerator(englishConfig);
     for (const seed of SEEDS) expect(earlier.generateWord({ seed })).toEqual(fresh.generateWord({ seed }));
@@ -109,13 +109,13 @@ describe("parts shared between generators", () => {
   it("builds an engine or writer that did not ask to be shared for every generator", () => {
     registerRootEngine({ id: "private", configFromRoot: jointRimeOnsetConfig, create: createJointRimeOnsetEngine });
     registerWriter({ id: "private", configFromSpelling: fittedPairTrigramConfig, create: createFittedPairTrigramWriter });
-    const config: LanguageConfig = { ...englishConfig, rootEngine: "private", writer: "private" };
+    const config: LanguageConfig = { ...englishConfig, root: { ...englishConfig.root, engine: "private" }, spelling: { ...englishConfig.spelling, writer: "private" } };
     expect(builtFor(config)).toEqual(["engine", "writer"]);
     expect(builtFor(config)).toEqual(["engine", "writer"]);
   });
 
   it("finds the parts while a generator uses them, and lets them go afterwards", async () => {
-    const config = english(({ phonemes, writtenFormConstraints }) => {
+    const config = english(({ phonology: { phonemes }, spelling: { writtenFormConstraints } }) => {
       phonemes.at(-1)!.midWord += 0.002;
       writtenFormConstraints!.oneLetterWords!.shift();
     });

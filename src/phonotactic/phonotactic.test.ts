@@ -37,7 +37,7 @@ const REGRESSION_TOLERANCE = 0.25;
 
 // The table of sounds is compared with a second one in `phonology/identity.test.ts`.
 it("converts every sound of a word to ARPABET, aspirated or not", () => {
-  const phones = (...sounds: string[]) => sounds.map((name) => englishConfig.phonemes.find(({ sound }) => sound === name)!);
+  const phones = (...sounds: string[]) => sounds.map((name) => englishConfig.phonology.phonemes.find(({ sound }) => sound === name)!);
   const word = generateWord({ seed: 1 });
   word.syllables = [
     { onset: [{ ...phones("p")[0], aspirated: true }, ...phones("r")], nucleus: phones("aɪ"), coda: [] },

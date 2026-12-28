@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, validateConfig, validateJunction } from "../index.js";
 import type { LanguageConfig } from "../config/language.js";
 
-const phones = (...sounds: string[]) => sounds.map((sound) => englishConfig.phonemes.find((p) => p.sound === sound)!);
-const exempting = (...exempt: string[]): LanguageConfig => ({ ...englishConfig, sonorityConstraints: { exempt } });
+const phones = (...sounds: string[]) => sounds.map((sound) => englishConfig.phonology.phonemes.find((p) => p.sound === sound)!);
+const exempting = (...exempt: string[]): LanguageConfig => ({ ...englishConfig, phonology: { ...englishConfig.phonology, sonorityConstraints: { exempt } } });
 const isVoicelessStop = (sound: string | undefined) => ["p", "t", "k"].includes(sound ?? "");
 
 describe("sounds that may break the sonority order", () => {
@@ -17,7 +17,7 @@ describe("sounds that may break the sonority order", () => {
 
   it("opens syllables with an exempt sound and a voiceless stop where the config lists no onsets", () => {
     const stopSecond = (config: LanguageConfig) => new Set(createGenerator({
-      ...config, clusterLimits: { ...englishConfig.clusterLimits!, attestedOnsets: undefined },
+      ...config, phonology: { ...config.phonology, clusterLimits: { ...englishConfig.phonology.clusterLimits!, attestedOnsets: undefined } },
     }).generateWords(500, { seed: 1, morphology: false }).flatMap(({ syllables }) => syllables)
       .filter(({ onset }) => isVoicelessStop(onset[1]?.sound)).map(({ onset }) => onset[0].sound));
     expect(stopSecond(englishConfig)).toEqual(new Set(["s"]));

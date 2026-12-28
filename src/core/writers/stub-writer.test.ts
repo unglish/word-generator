@@ -50,13 +50,13 @@ function registerStub(
 registerStub(STUB_WRITER_ID, (phone) => stubLetter(phone.segment));
 registerStub(MISMATCH_WRITER_ID, (phone) => stubLetter(phone.segment), (clean) => clean.toUpperCase());
 
-const stub = createGenerator({ ...englishConfig, writer: STUB_WRITER_ID });
-const mismatch = createGenerator({ ...englishConfig, writer: MISMATCH_WRITER_ID });
+const stub = createGenerator({ ...englishConfig, spelling: { ...englishConfig.spelling, writer: STUB_WRITER_ID } });
+const mismatch = createGenerator({ ...englishConfig, spelling: { ...englishConfig.spelling, writer: MISMATCH_WRITER_ID } });
 
 describe("writer seam", () => {
   it("rejects an unknown writer and lists the registered ones", () => {
     expect(listWriters()).toEqual(expect.arrayContaining(["fitted-pair-trigram", STUB_WRITER_ID]));
-    expect(() => createGenerator({ ...englishConfig, writer: "missing" })).toThrow(
+    expect(() => createGenerator({ ...englishConfig, spelling: { ...englishConfig.spelling, writer: "missing" } })).toThrow(
       /Unknown writer "missing"\. Registered: .*fitted-pair-trigram.*stub-one-letter/,
     );
   });

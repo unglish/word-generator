@@ -54,6 +54,35 @@ describe("Yuletide @unglish/grammar validation", () => {
     expect(report.unused).toEqual([]);
   });
 
+  it("gives every lyric line as many syllables as its phrase has notes, whichever rules the seed picks", () => {
+    const syllables = (line: string) =>
+      line
+        .replace(/\{([^{}]*)\}/g, (_, slot: string) => ` ${"~".repeat(Number(slot.trim().split(/\s+/).at(-1)))} `)
+        .split(/[^A-Za-z~]+/)
+        .filter(Boolean)
+        .reduce(
+          (sum, word) =>
+            sum + (/^~+$/.test(word) ? word.length : (FUNCTION_WORD_PHONETICS[word.toLowerCase()]?.syllables.length ?? NaN)),
+          0,
+        );
+    const expand = (text: string): string[] =>
+      text.split(/(#[\w.-]+#)/).reduce<string[]>((texts, part) => {
+        const ref = /^#([\w.-]+)#$/.exec(part);
+        if (!ref) return texts.map((t) => t + part);
+        const rule = YULE_GRAMMAR[ref[1]];
+        const choices = typeof rule === "string" ? [rule] : rule;
+        return texts.flatMap((t) => choices.flatMap((choice) => expand(choice).map((c) => t + c)));
+      }, [""]);
+
+    for (const carol of CAROLS) {
+      const fresh = carol.phrases.filter((phrase) => !phrase.refrain && phrase.repeatsLine === undefined);
+      const rule = YULE_GRAMMAR[carol.id];
+      for (const text of (typeof rule === "string" ? [rule] : rule).flatMap(expand)) {
+        expect(text.split("\n").map(syllables), carol.id).toEqual(fresh.map((phrase) => phrase.notes.length));
+      }
+    }
+  });
+
   it("validates folklore grammar rules with zero structural problems", () => {
     const report = checkGrammar(YULE_FOLKLORE_GRAMMAR, {
       start: ["feast", "honorific", "dish", "dishNote", "decreeOpener", "decreeCloser"],
@@ -67,7 +96,7 @@ describe("Yuletide @unglish/grammar validation", () => {
     for (const rule of Object.values(YULE_GRAMMAR)) {
       const variants = typeof rule === "string" ? [rule] : rule;
       for (const text of variants) {
-        const stripped = text.replace(/\{[^{}]*\}/g, " ");
+        const stripped = text.replace(/\{[^{}]*\}|#[\w.-]+#/g, " ");
         for (const match of stripped.matchAll(/[A-Za-z]+/g)) {
           foundWords.add(match[0].toLowerCase());
         }
@@ -230,12 +259,12 @@ describe("Yuletide deterministic broadsheet and 3-part harmony generation", () =
 
   it("expands all 8 carols to full multi-section lengths with valid backing metadata", () => {
     const expectedLineCounts: Readonly<Record<CarolId, number>> = {
-      deck: 8,
-      jingle: 12,
-      bells: 12,
-      faithful: 8,
-      silent: 8,
-      twelve: 10,
+      deck: 24,
+      jingle: 32,
+      bells: 34,
+      faithful: 18,
+      silent: 24,
+      twelve: 39,
       frosty: 8,
       rudolph: 8,
     };
@@ -256,53 +285,112 @@ describe("Yuletide deterministic broadsheet and 3-part harmony generation", () =
       }
     }
 
-    // Silent Night follows the classic 24-bar (72-beat) Stille Nacht structure:
+    // Silent Night sings three verses of the 24-bar (72-beat) Stille Nacht tune:
     // 8 phrases (4.4.3.3.9.9.7.7), climbing to the E5 [76] climax in Phrase 6 and resolving on C4 [60].
     const silent = CAROL_BY_ID.silent;
     expect(silent.meter).toBe("4.4.3.3.9.9.7.7");
     expect(silent.backing.beatsPerBar).toBe(3);
-    expect(silent.phrases.map((p) => p.notes.length)).toEqual([4, 4, 3, 3, 9, 9, 7, 7]);
-    const silentTotalBeats = silent.phrases.reduce(
-      (sum, phrase) =>
-        sum +
-        phrase.notes.reduce((pSum, [, beats]) => pSum + beats, 0) +
-        (phrase.restAfterBeats ?? 0),
-      0,
-    );
-    expect(silentTotalBeats).toBeCloseTo(72, 9);
-    expect(silent.phrases[6].notes.at(-1)?.[0]).toBe(76);
-    expect(silent.phrases[7].notes.at(-1)?.[0]).toBe(60);
+    for (let verse = 0; verse < 3; verse += 1) {
+      const phrases = silent.phrases.slice(verse * 8, verse * 8 + 8);
+      expect(phrases.map((p) => p.notes.length)).toEqual([4, 4, 3, 3, 9, 9, 7, 7]);
+      const verseBeats = phrases.reduce(
+        (sum, phrase) =>
+          sum + phrase.notes.reduce((pSum, [, beats]) => pSum + beats, 0) + (phrase.restAfterBeats ?? 0),
+        0,
+      );
+      expect(verseBeats).toBeCloseTo(72, 9);
+      expect(phrases[6].notes.at(-1)?.[0]).toBe(76);
+      expect(phrases[7].notes.at(-1)?.[0]).toBe(60);
+    }
+  });
+
+  it("sings every chorus at least twice, with the same words each time", () => {
+    for (const id of ["jingle", "faithful"] as const) {
+      const carol = CAROL_BY_ID[id];
+      const sheet = buildYuleBroadsheet({ ...DEFAULT_YULE_PARAMS, seed: 2512, carol: id });
+      const chorusStarts = carol.phrases.flatMap((phrase, i) =>
+        phrase.section === "chorus" && carol.phrases[i - 1]?.section !== "chorus" ? [i] : [],
+      );
+      expect(chorusStarts.length, id).toBeGreaterThanOrEqual(2);
+      const [first, second] = chorusStarts;
+      const length = carol.phrases.slice(first).findIndex((phrase) => phrase.section !== "chorus");
+      expect(length).toBeGreaterThan(0);
+      const words = (start: number) => sheet.lines.slice(start, start + length).map(formatLineText);
+      expect(words(second), id).toEqual(words(first));
+    }
+  });
+
+  it("starts lines on their own pickup notes, before the bar line, as the tunes are written", () => {
+    // "O come, all ye faithful": the "O" is the last beat of the bar before.
+    const faithful = buildYuleBroadsheet({ ...DEFAULT_YULE_PARAMS, carol: "faithful" });
+    const beatSec = 60 / faithful.bpm;
+    expect(faithful.carol.phrases[0].pickupBeats).toBe(1);
+    expect(faithful.lines[0].startSec).toBeCloseTo(3 * beatSec, 9);
+    expect(faithful.notes[1].startSec).toBeCloseTo(faithful.bars[1].startSec, 9);
+
+    // "in a one-horse open sleigh": "in a" are eighth notes ending the first bar of the line before.
+    const jingle = buildYuleBroadsheet({ ...DEFAULT_YULE_PARAMS, carol: "jingle" });
+    const secondLine = jingle.lines[1];
+    const jingleBeat = 60 / jingle.bpm;
+    expect(secondLine.startSec).toBeCloseTo(7 * jingleBeat, 9);
+    expect(jingle.lines[0].startSec).toBe(0);
+  });
+
+  it("lays out bars end to end, including the three-beat gift bars of the Twelve Days", () => {
+    for (const carol of CAROLS) {
+      const sheet = buildYuleBroadsheet({ ...DEFAULT_YULE_PARAMS, carol: carol.id });
+      const beatSec = 60 / sheet.bpm;
+      sheet.bars.forEach((bar, i) => {
+        const next = sheet.bars[i + 1]?.startSec ?? sheet.durationSec;
+        expect(next - bar.startSec, `${carol.id} bar ${i}`).toBeCloseTo(bar.beats * beatSec, 6);
+      });
+    }
+    const twelve = buildYuleBroadsheet({ ...DEFAULT_YULE_PARAMS, carol: "twelve" });
+    expect(new Set(twelve.bars.map((bar) => bar.beats))).toEqual(new Set([3, 4]));
   });
 
   it("enforces strict bar alignment and real breath rests across every phrase of all 5 carols", () => {
     for (const carol of CAROLS) {
       const beatsPerBar = carol.backing.beatsPerBar;
-      for (const phrase of carol.phrases) {
+      carol.phrases.forEach((phrase, i) => {
         const sungBeats = phrase.notes.reduce((sum, [, beats]) => sum + beats, 0);
-        const totalPhraseBeats = sungBeats + (phrase.restAfterBeats ?? 0);
+        const totalPhraseBeats =
+          sungBeats -
+          (phrase.pickupBeats ?? 0) +
+          (phrase.restAfterBeats ?? 0) +
+          (carol.phrases[i + 1]?.pickupBeats ?? 0);
+        const barBeats = phrase.bars?.reduce((sum, beats) => sum + beats, 0);
+        if (barBeats !== undefined) {
+          expect(totalPhraseBeats, `${carol.id} phrase ${i}`).toBeCloseTo(barBeats, 9);
+          return;
+        }
         const bars = totalPhraseBeats / beatsPerBar;
         expect(
           Math.abs(bars - Math.round(bars)),
           `${carol.id} phrase beats=${totalPhraseBeats} not aligned to ${beatsPerBar}-beat bar`,
         ).toBeLessThan(1e-9);
-      }
+      });
 
       const sheet = buildYuleBroadsheet({ ...DEFAULT_YULE_PARAMS, carol: carol.id });
       const barSec = (60 / sheet.bpm) * beatsPerBar;
       const breathingLines = sheet.lines.filter((line) => line.restAfterSec > 0);
       expect(breathingLines.length).toBeGreaterThan(0);
 
+      const barStarts = sheet.bars.map((bar) => bar.startSec);
       for (let i = 0; i < sheet.lines.length; i += 1) {
         const line = sheet.lines[i];
-        const barPos = line.startSec / barSec;
-        expect(Math.abs(barPos - Math.round(barPos))).toBeLessThan(1e-6);
+        const downbeat = line.startSec + (carol.phrases[i].pickupBeats ?? 0) * (60 / sheet.bpm);
+        expect(
+          barStarts.some((start) => Math.abs(start - downbeat) < 1e-6),
+          `${carol.id} line ${i} does not reach a bar line after its pickup`,
+        ).toBe(true);
         const nextStart =
           i + 1 < sheet.lines.length ? sheet.lines[i + 1].startSec : sheet.durationSec;
         expect(nextStart - line.endSec).toBeCloseTo(line.restAfterSec, 9);
       }
 
-      const totalBars = sheet.durationSec / barSec;
-      expect(Math.abs(totalBars - Math.round(totalBars))).toBeLessThan(1e-6);
+      const lastBar = sheet.bars[sheet.bars.length - 1];
+      expect(lastBar.startSec + lastBar.beats * (barSec / beatsPerBar)).toBeCloseTo(sheet.durationSec, 6);
     }
   });
 
@@ -434,17 +522,17 @@ describe("Yuletide deterministic broadsheet and 3-part harmony generation", () =
     }
   });
 
-  it("repeats a single Unglish refrain word cleanly across all 4 refrains in Deck the Halls", () => {
+  it("repeats a single Unglish refrain word cleanly across all 12 refrains of the three Deck the Halls verses", () => {
     const sheet = buildYuleBroadsheet({ ...DEFAULT_YULE_PARAMS, seed: 2512, carol: "deck" });
     const refrainLines = sheet.lines.filter((line) => line.refrain);
-    expect(refrainLines.length).toBe(4);
+    expect(refrainLines.length).toBe(12);
 
     const bases = refrainLines.flatMap((line) =>
       line.words.flatMap((word) =>
         word.syllables.map((syl) => syl.text.replace(/[-,]/g, "").toLowerCase()),
       ),
     );
-    expect(bases.length).toBe(36);
+    expect(bases.length).toBe(108);
     expect(new Set(bases).size).toBe(1);
 
     const firstRefrainText = formatLineText(refrainLines[0]);

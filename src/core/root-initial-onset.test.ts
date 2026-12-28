@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig } from "../index.js";
 import type { GenerationWeights, RootVowelPairs } from "../config/language.js";
 
-const { generationWeights } = englishConfig;
+const { generationWeights } = englishConfig.root;
 
 function generator(
   onsetLength: GenerationWeights["onsetLength"],
@@ -10,16 +10,22 @@ function generator(
 ) {
   return createGenerator({
     ...englishConfig,
-    hiatusPolicy: { ...englishConfig.hiatusPolicy!, vowelPairs },
-    phonemeLengthWeights: [[7, 1]],
-    phonemeToSyllableWeights: { 7: [[2, 1]] },
-    generationWeights: {
-      ...generationWeights,
-      onsetLength,
-      codaLength: {
-        ...generationWeights.codaLength,
-        rootFinal: { counts: { "n,t": 1 }, lengths: { 2: { 7: [[0, 1], [2, 1]] } } },
+    root: {
+      ...englishConfig.root,
+      hiatusPolicy: { ...englishConfig.root.hiatusPolicy!, vowelPairs },
+      generationWeights: {
+        ...generationWeights,
+        onsetLength,
+        codaLength: {
+          ...generationWeights.codaLength,
+          rootFinal: { counts: { "n,t": 1 }, lengths: { 2: { 7: [[0, 1], [2, 1]] } } },
+        },
       },
+    },
+    targets: {
+      ...englishConfig.targets,
+      phonemeLengthWeights: [[7, 1]],
+      phonemeToSyllableWeights: { 7: [[2, 1]] },
     },
   });
 }

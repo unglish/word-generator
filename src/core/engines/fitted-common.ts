@@ -874,7 +874,6 @@ export function finishLexicalRoot(
     input,
     plans,
     noDraws(`${engineLabel} drew outside stress stages.`),
-    rules.rootRepetition,
   );
   context.word = word;
   context.rand = input.streams("assign_stress");

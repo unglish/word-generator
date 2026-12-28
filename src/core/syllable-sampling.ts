@@ -1,4 +1,5 @@
 import type { TargetsSection } from "./config-sections.js";
+import type { RootLengths } from "./root-engine.js";
 import type { RNG } from "../utils/random.js";
 import getWeightedOption from "../utils/getWeightedOption.js";
 import { computePhonemeTargetBounds, resolveRootPhonemeTarget } from "./length-semantics.js";
@@ -33,7 +34,7 @@ export function sampleRootLengths(
   policy: RootLengthPolicy,
   rand: RNG,
   requestedSyllables?: number,
-): { phonemes: number; syllables: number } {
+): RootLengths {
   const { maxOnsetLength, maxCodaLength } = policy;
   const bounds = computePhonemeTargetBounds(requestedSyllables, maxOnsetLength, maxCodaLength);
   const phonemeWeights = policy.phonemeLengthWeights;

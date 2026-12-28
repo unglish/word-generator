@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord, validateConfig, validateJunction } from "../../index.js";
 import { classifySspViolation } from "../junction.js";
+import { junctionSonority } from "../config-sections.js";
 import { searchSeeds } from "../../test-support/find-example.js";
 import type { Phoneme, Syllable } from "../../types.js";
 
-const disabled = { ...englishConfig, medialOnsetAlternations: undefined };
+const disabled = { ...englishConfig, root: { ...englishConfig.root, medialOnsetAlternations: undefined } };
 const control = createGenerator(disabled);
-const noDrops = createGenerator({ ...englishConfig, medialCodaDrops: undefined });
-const neither = createGenerator({ ...disabled, medialCodaDrops: undefined });
+const noDrops = createGenerator({ ...englishConfig, root: { ...englishConfig.root, medialCodaDrops: undefined } });
+const neither = createGenerator({ ...disabled, root: { ...disabled.root, medialCodaDrops: undefined } });
 const joined = (phones: readonly Phoneme[]) => phones.map(p => p.sound).join();
-const rules = englishConfig.medialOnsetAlternations!;
+const rules = englishConfig.root.medialOnsetAlternations!;
 const rule = (target: string) => rules.find(r => r.target === target)!;
 const rime = (syllable: Syllable) => joined([...syllable.nucleus, ...syllable.coda]);
 
@@ -64,12 +65,12 @@ describe("medial root onsets after /ŋk/", () => {
     expect(left.map(p => p.sound)).toEqual(["ŋ", "k"]);
     expect(right.map(p => p.sound)).toEqual([target]);
     expect(validateJunction(left, right, englishConfig)).toBe(true);
-    expect(classifySspViolation(left, right, englishConfig)).toBeNull();
+    expect(classifySspViolation(left, right, junctionSonority(englishConfig))).toBeNull();
     expect(validateJunction(left, right, disabled)).toBe(false);
   });
 
   it("keeps the exact coda, single onset and complete rime requirements", () => {
-    const sounds = (...names: string[]) => names.map(name => englishConfig.phonemes.find(p => p.sound === name)!);
+    const sounds = (...names: string[]) => names.map(name => englishConfig.phonology.phonemes.find(p => p.sound === name)!);
     expect(validateJunction(sounds("n", "k"), sounds("t"), englishConfig)).toBe(false);
     expect(validateJunction(sounds("ŋ", "k"), sounds("t", "r"), englishConfig)).toBe(false);
     expect(validateJunction(sounds("ŋ", "k"), sounds("tʃ"), englishConfig)).toBe(false);
@@ -85,18 +86,27 @@ describe("medial root onsets after /ŋk/", () => {
     const { seed } = findLicensedJoin("ʃ");
     const boundary = createGenerator({
       ...englishConfig,
-      clusterConstraint: { ...englishConfig.clusterConstraint!, banned: [["k", "ʃ"]] },
+      phonology: {
+        ...englishConfig.phonology,
+        clusterConstraint: { ...englishConfig.phonology.clusterConstraint!, banned: [["k", "ʃ"]] },
+      },
     });
     const rimeBan = createGenerator({
       ...englishConfig,
-      codaConstraints: { ...englishConfig.codaConstraints, bannedOnsetRimeCombinations: [
-        ...englishConfig.codaConstraints!.bannedOnsetRimeCombinations!,
-        { onsetFinal: ["ʃ"], nucleus: ["ə"] },
-      ] },
+      phonology: {
+        ...englishConfig.phonology,
+        codaConstraints: { ...englishConfig.phonology.codaConstraints, bannedOnsetRimeCombinations: [
+          ...englishConfig.phonology.codaConstraints!.bannedOnsetRimeCombinations!,
+          { onsetFinal: ["ʃ"], nucleus: ["ə"] },
+        ] },
+      },
     });
     const affricate = createGenerator({
       ...englishConfig,
-      medialOnsetAlternations: [{ ...rule("ʃ"), target: "tʃ" }],
+      root: {
+        ...englishConfig.root,
+        medialOnsetAlternations: [{ ...rule("ʃ"), target: "tʃ" }],
+      },
     });
     const original = control.generateWord({ seed }).written.clean;
     expect(generateWord({ seed }).written.clean).not.toBe(original);
@@ -106,9 +116,9 @@ describe("medial root onsets after /ŋk/", () => {
   });
 
   it("rejects incomplete alternations", () => {
-    const rule = englishConfig.medialOnsetAlternations![0];
+    const rule = englishConfig.root.medialOnsetAlternations![0];
     for (const invalid of [{ coda: [] }, { target: rule.source }, { rimes: [] }]) {
-      expect(() => validateConfig({ ...englishConfig, medialOnsetAlternations: [{ ...rule, ...invalid }] }))
+      expect(() => validateConfig({ ...englishConfig, root: { ...englishConfig.root, medialOnsetAlternations: [{ ...rule, ...invalid }] } }))
         .toThrow(/medialOnsetAlternations/);
     }
   });
@@ -149,9 +159,9 @@ describe("medial coda drops (#618)", () => {
   });
 
   it("rejects malformed drop rules", () => {
-    const rule = englishConfig.medialCodaDrops![0];
+    const rule = englishConfig.root.medialCodaDrops![0];
     for (const invalid of [{ coda: ["k"] }, { onsetInitial: "" }, { keepBefore: [[]] }, { probability: 101 }]) {
-      expect(() => validateConfig({ ...englishConfig, medialCodaDrops: [{ ...rule, ...invalid }] }))
+      expect(() => validateConfig({ ...englishConfig, root: { ...englishConfig.root, medialCodaDrops: [{ ...rule, ...invalid }] } }))
         .toThrow(/medialCodaDrops/);
     }
   });

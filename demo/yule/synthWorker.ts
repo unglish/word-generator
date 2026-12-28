@@ -18,9 +18,22 @@ export type ToSynthWorker =
       readonly telemetryHz: number;
     };
 
+/**
+ * A job's audio arrives in order: any number of chunks while it renders, then
+ * "done" with the rest. Each carries the samples and telemetry frames made
+ * since the one before.
+ */
 export type FromSynthWorker =
   | { readonly type: "ready" }
-  | { readonly type: "progress"; readonly jobId: number; readonly fraction: number }
+  | {
+      readonly type: "chunk";
+      readonly jobId: number;
+      readonly pcm: Float32Array;
+      readonly frames: TelemetryMessage[];
+      readonly telemetryHz: number;
+      /** the length of the whole job's audio, in samples */
+      readonly totalSamples: number;
+    }
   | {
       readonly type: "done";
       readonly jobId: number;
@@ -56,6 +69,8 @@ const SOURCE_KEYS: readonly string[] = [
 ];
 
 const QUANTUM = 128;
+/** how much audio each chunk carries, so playback can start while the rest renders */
+const CHUNK_SEC = 0.5;
 const TELE_HEADER = 16;
 const MAX_GESTURES = 4000;
 
@@ -183,8 +198,9 @@ function renderJob(
   const targetTeleHz = Math.max(1, msg.telemetryHz);
   const teleStep = Math.max(1, Math.round(sr / (QUANTUM * targetTeleHz)));
   const actualTeleHz = sr / (QUANTUM * teleStep);
-  const progressStep = Math.max(1, Math.floor(totalQuanta * 0.08));
-  const frames: TelemetryMessage[] = [];
+  const chunkSamples = Math.round(CHUNK_SEC * sr);
+  let frames: TelemetryMessage[] = [];
+  let sent = 0;
 
   for (let q = 0; q < totalQuanta; q += 1) {
     const outOffset = q * QUANTUM;
@@ -200,26 +216,30 @@ function renderJob(
       frames.push(humanTelemetry(x, h));
     }
 
-    if ((q + 1) % progressStep === 0 && q + 1 < totalQuanta) {
-      scope.postMessage({
-        type: "progress",
-        jobId: msg.jobId,
-        fraction: (q + 1) / totalQuanta,
-      });
+    const made = outOffset + count;
+    if (made - sent >= chunkSamples && made < totalSamples) {
+      const chunk = pcm.slice(sent, made);
+      scope.postMessage(
+        { type: "chunk", jobId: msg.jobId, pcm: chunk, frames, telemetryHz: actualTeleHz, totalSamples },
+        [chunk.buffer],
+      );
+      sent = made;
+      frames = [];
     }
   }
 
+  const rest = pcm.slice(sent);
   scope.postMessage(
     {
       type: "done",
       jobId: msg.jobId,
-      pcm,
+      pcm: rest,
       sampleRate: sr,
       durationSec: msg.durationSec,
       telemetryHz: actualTeleHz,
       frames,
     },
-    [pcm.buffer],
+    [rest.buffer],
   );
 }
 

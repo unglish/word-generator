@@ -21,9 +21,12 @@ import {
 import type { RootEdgeLengths } from "./shape-planner.js";
 import type { TraceCollector } from "./trace.js";
 
-export interface RootTargets {
+export interface RootLengths {
   syllables: number;
   phonemes: number;
+}
+
+export interface RootTargets extends RootLengths {
   edges: RootEdgeLengths;
 }
 
@@ -84,6 +87,7 @@ export interface RootBuildInput {
 
 export interface SyllableRootEngine {
   readonly id: string;
+  sampleEdges(lengths: RootLengths, rand: RNG): RootEdgeLengths;
   planShape(targets: RootTargets, rand: RNG): readonly SyllableShapePlan[];
   buildRoot(plans: readonly SyllableShapePlan[], input: RootBuildInput): Syllable[];
 }
@@ -95,7 +99,6 @@ export function engineWordContext(
   input: RootBuildInput,
   plans: readonly SyllableShapePlan[] | undefined,
   rand: RNG,
-  rootRepetition: RootRepetitionPolicy | undefined,
 ): WordGenerationContext {
   return {
     rand,
@@ -106,7 +109,6 @@ export function engineWordContext(
     },
     syllableCount: syllables.length,
     currSyllableIndex: syllables.length,
-    rootRepetition,
     targetPhonemeCount: input.targets.phonemes,
     syllablePlans: plans && [...plans],
     trace: input.trace,

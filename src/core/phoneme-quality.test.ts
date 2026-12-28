@@ -22,7 +22,7 @@ import { countNormalizedPhonemes } from "./phoneme-normalization.js";
  */
 const { seed, sampleSize, minCommonBaselinePct, rootEngine } = thresholds;
 // Run against the engine named by the calibration, including before a default switch.
-const { generateWord } = createGenerator({ ...englishConfig, rootEngine });
+const { generateWord } = createGenerator({ ...englishConfig, root: { ...englishConfig.root, engine: rootEngine } });
 
 type Counts = Record<string, number>;
 

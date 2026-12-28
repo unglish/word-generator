@@ -140,8 +140,8 @@ describe("deterministic parallel batch generation", () => {
 
   it("rejects a config that cannot make words before any batch", () => {
     const poolWith = (change: Partial<LanguageConfig>) => () => createWordPool({ config: { ...englishConfig, ...change } });
-    expect(poolWith({ phonemeLengthWeights: [] })).toThrow("phonemeLengthWeights");
-    expect(poolWith({ writer: "missing" })).toThrow("Unknown writer \"missing\"");
+    expect(poolWith({ targets: { ...englishConfig.targets, phonemeLengthWeights: [] } })).toThrow("phonemeLengthWeights");
+    expect(poolWith({ spelling: { ...englishConfig.spelling, writer: "missing" } })).toThrow("Unknown writer \"missing\"");
   });
 
   it("rejects calls after close", async () => {
