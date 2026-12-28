@@ -14,6 +14,7 @@ import {
 } from "../rime-compatibility.js";
 import { finishLexicalRoot, rootRules, type RootPhonology, type RootRules, type SyllableRootEngine } from "../root-engine.js";
 import { matchingCodaPenalty, tripleNucleusPenalty, weightMatchingCoda } from "../root-repetition.js";
+import { primaryPositionsFor } from "../root-stress.js";
 import { adjustBoundary, repairVowelHiatus } from "../segment-boundaries.js";
 import { createShapePlanner, supportedShapes, type RootEdgeLengths } from "../shape-planner.js";
 import { traceStage } from "../trace.js";
@@ -121,11 +122,7 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
   const { tables } = rules;
   const planner = { shape: config.shape, limits: tables };
   const preserved = new Set(config.rootRepetition?.preserveCodaInitials);
-  // Every pattern has exactly one primary stress. Keep all possible positions open until the sounds are known.
-  const primaryPositions = new Map<number, Set<number>>([[1, new Set([0])]]);
-  for (const [length, patterns] of rules.stress.fitted.patterns) {
-    primaryPositions.set(length, new Set(patterns.map(p => p.primaryIndex)));
-  }
+  const primaryPositions = primaryPositionsFor(rules.stress);
   // Same-sound inventory entries can still have different features at a join.
   const codaIds = new Map(tables.positionPhonemes.coda.map((phone, i) => [phone, i]));
 
@@ -158,31 +155,30 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
     const syllables: Syllable[] = [];
     const count = plans.length;
     const failed = new Set<string>();
-    const positions = primaryPositions.get(count);
-    if (!positions) throw new Error(`The fitted stress table has no pattern for a ${count}-syllable root`);
-    const lastPrimary = Math.max(...positions);
+    const positions = primaryPositions(count);
+    const lastPrimary = positions.size ? Math.max(...positions) : undefined;
     const ban = rules.stress.nucleus.stressedNucleusBan;
 
     // Two prefixes with the same last rime can differ in whether an earlier vowel can carry stress.
-    const extend = (hasStressableVowel: boolean): boolean => {
+    const extend = (needsPrimary: boolean): boolean => {
       const i = syllables.length;
-      if (i === count) return hasStressableVowel;
+      if (i === count) return !needsPrimary;
       const prev = syllables[i - 1];
-      const key = () => JSON.stringify([i, hasStressableVowel, prev?.nucleus[0].sound, prev?.coda.map(p => codaIds.get(p))]);
+      const key = () => JSON.stringify([i, needsPrimary, prev?.nucleus[0].sound, prev?.coda.map(p => codaIds.get(p))]);
       if (failed.size && failed.has(key())) return false;
-      const mustBearStress = !hasStressableVowel && i === lastPrimary;
+      const mustBearStress = needsPrimary && i === lastPrimary;
       for (const shape of supportedShapes(planner, plans, edges, i, prev?.coda.length)) {
         for (const syllable of syllableChoices(syllables, count, shape, mustBearStress, rand)) {
           syllables.push(syllable);
           const canBearStress = positions.has(i) && !ban?.includes(syllable.nucleus[0].sound);
-          if (extend(hasStressableVowel || canBearStress)) return true;
+          if (extend(needsPrimary && !canBearStress)) return true;
           syllables.pop();
         }
       }
       failed.add(key());
       return false;
     };
-    if (!extend(false)) throw new Error(`phonotactics: no legal ${count}-syllable root with the configured sounds and weights.`);
+    if (!extend(positions.size > 0)) throw new Error(`phonotactics: no legal ${count}-syllable root with the configured sounds and weights.`);
     return syllables;
   }
 

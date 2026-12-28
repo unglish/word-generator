@@ -2,7 +2,7 @@
 
 ## Current shape
 
-The generator requires a fitted stress table under `phonology.stress`. The other settings are optional.
+Choose a rule or a fitted table under `phonology.stress`. All settings in `pronunciation` are optional.
 
 ```ts
 interface PronunciationConfig {
@@ -25,18 +25,45 @@ unless a vowel follows it. Vowel reduction still sees the dropped sound.
 
 ## Stress schema
 
+Both root engines accept a single stress rule. For example, set
+`phonology.stress` to `{ rule: "penultimate" }` to stress the second-to-last
+syllable. Replace the whole stress setting if you start from an English config.
+The generator rejects a setting that supplies both a rule and a fitted table.
+
+| Rule | Three-syllable root | One-syllable root |
+| --- | --- | --- |
+| `first` | **ka**.mu.ma | stressed |
+| `last` | ka.mu.**ma** | stressed |
+| `penultimate` | ka.**mu**.ma | stressed |
+| `none` | ka.mu.ma | unstressed |
+
+The first three rules give the root one primary stress and no secondary stress.
+Affixes can then change stress. With `none`, the whole word stays unstressed,
+even when an affix would normally add or move stress. The pronunciation omits
+the stress mark on a one-syllable word. Check the syllable's `stress` field
+to see the distinction.
+
+A rule takes no random draw. With `trace: true`, `trace.stressRule` names the
+rule. The `applyStress` stage shows the root before affixes. Only a fitted
+draw produces `trace.fittedStress`.
+
 ```ts
-interface FittedStressRules {
-  fitted: FittedStressTable;
-  nucleus: {
-    stressedNucleusBan?: string[];
-    secondaryStressBan?: string[];
-  };
+interface StressNucleusRules {
+  stressedNucleusBan?: string[];
+  secondaryStressBan?: string[];
 }
+
+type StressRules =
+  | { rule: "first" | "last" | "penultimate" | "none"; nucleus?: StressNucleusRules; fitted?: never }
+  | { fitted: FittedStressTable; nucleus: StressNucleusRules; rule?: never };
 ```
 
-Replace the old `stress` object. Carry over only the two nucleus bans you
-need. The validator rejects `primary`, `secondary`, `rhythmic`, `strategy`,
+Use `nucleus` to list vowels that cannot bear primary or secondary stress.
+For example, with `{ rule: "last", nucleus: { stressedNucleusBan: ["a"] } }`,
+the phonotactics engine can draw /ma.ku/ but must avoid /ku.ma/. If no
+legal root fits the constraints, generation fails.
+
+The validator rejects the old `primary`, `secondary`, `rhythmic`, `strategy`,
 `syllableWeight` and the old `nucleus.unstressedNucleusBoost` setting.
 To use the English table and allow secondary stress on /ɚ/, keep just schwa
 in the secondary ban.

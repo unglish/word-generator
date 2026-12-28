@@ -19,8 +19,8 @@ Each retry keeps those choices and draws a new syllable plan from `plan_shape`.
 
 ## Building roots without a root dictionary
 
-This example borrows the English sounds, stress and spelling. It gives the
-engine its own length weights and no root counts. Each root has two syllables,
+This example borrows the English sounds and spelling. It sets its own length
+weights and stresses the first syllable. Each root has two syllables,
 each with one starting consonant, one vowel and no ending consonant.
 
 ```ts
@@ -28,6 +28,7 @@ import { createGenerator, englishConfig } from "@unglish/word-generator";
 
 const generator = createGenerator({
   ...englishConfig,
+  phonology: { ...englishConfig.phonology, stress: { rule: "first" } },
   root: {
     engine: "phonotactics",
     generationWeights: {
@@ -69,11 +70,13 @@ Here the root has four sounds, /b ɛ r i:/, even though the writer uses five let
   config. It can use explicit edge length profiles, but it never samples
   coda sounds from dictionary counts. Set `root.hiatusPolicy.fallbackBridgeOnsets`
   explicitly if you want consonants inserted between unplanned adjacent vowels.
-- The engine keeps at least one vowel that can carry primary stress in a
-  position allowed by the stress table. Once it has the sounds, it draws
-  from the patterns that fit them. If a suffix moves stress, a replacement
-  vowel must also fit its position in the root. The full generator still requires
-  `phonology.stress.fitted` and `spelling.fittedSpellings`. A custom sound
+- With a [fixed stress rule](./pronunciation-config-migration.md#stress-schema),
+  the engine chooses a vowel that can carry stress at the required position.
+  With `"none"`, every vowel can be unstressed. With a fitted stress table,
+  it keeps at least one vowel that can carry primary stress in an allowed
+  position, then draws from the patterns that fit. If a suffix moves stress,
+  a replacement vowel must also fit its position in the root.
+- The writer still requires `spelling.fittedSpellings`. A custom sound
   missing from the spelling table needs a `spelling.fallbackSpellings` entry.
 
 ## Fitted English roots

@@ -248,7 +248,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
           if (nucleus.length === 0) {
             throw new Error("joint-rime-onset: empty nucleus");
           }
-          const stressLetter: FittedStressLetter | undefined = plans.length === 1
+          const stressLetter: FittedStressLetter | undefined = plans.length === 1 && rules.stress.rule !== "none"
             ? "P"
             : planned
               ? levelLetter(planned, i)

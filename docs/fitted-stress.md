@@ -19,7 +19,9 @@ among the patterns that fit.
 
 ## Use it in a config
 
-`phonology.stress` holds a fitted table and the nucleus bans. `validateConfig` rejects
+For fitted stress, `phonology.stress` holds a table and the nucleus bans.
+For a language without a stress table, choose a [fixed rule](./pronunciation-config-migration.md#stress-schema).
+`validateConfig` rejects
 [retired rule-based settings](./pronunciation-config-migration.md#stress-schema)
 and tables that lack a pattern for a root length the config can generate.
 

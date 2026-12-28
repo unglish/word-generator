@@ -126,7 +126,7 @@ export function prepareRimes(
     ? buildRimesByNucleus(primaryStressRows, audit, legalCluster, resolveCoda)
     : undefined;
   const schwaCodas = pos === "final" && stress === "U"
-    ? rules.stress.fitted.finalSchwaCodas
+    ? rules.stress.fitted?.finalSchwaCodas
     : undefined;
 
   const hardOk = clusterHardBanAccept(rules, "coda", final);
@@ -771,7 +771,7 @@ export function createNucleusSampler(model: FittedEngineTables, rules: RootRules
     finalRimes?: FinalRimes, previousVowel?: string): Phoneme[] => {
     const onsetLast = onset.at(-1)?.sound ?? "#";
     const closed = codaLength === undefined ? undefined : codaLength > 0;
-    const monoSource = pos === "mono" && closed !== undefined
+    const monoSource = pos === "mono" && closed !== undefined && rules.stress.rule !== "none"
       ? getStressSource("mono", "P")
       : undefined;
     const stressSource = monoSource === undefined && stress

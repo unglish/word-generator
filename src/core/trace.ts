@@ -1,3 +1,4 @@
+import type { StressRule } from "../config/language.js";
 import type { BaseSpellingTrace } from "./base-spelling.js";
 import type { AttemptScore } from "./length-semantics.js";
 import type { MorphologyRealizationTrace } from "./morphology/realization.js";
@@ -303,6 +304,8 @@ export interface WordTrace {
   writer?: string;
   baseSpelling?: BaseSpellingTrace;
   fittedStress?: FittedStressTrace;
+  /** Fixed root rule before any stress changes from affixes. */
+  stressRule?: StressRule;
   syllableCount: number;
   targetPhonemeCount?: number;
   syllablePlans?: SyllableShapePlan[];
@@ -363,6 +366,7 @@ export function traceStage<T>(trace: TraceCollector | undefined, name: string, w
 }
 
 export class TraceCollector {
+  stressRule?: StressRule;
   baseSpelling?: BaseSpellingTrace;
   fittedStress?: FittedStressTrace;
   stages: StageSnapshot[] = [];
@@ -425,6 +429,7 @@ export class TraceCollector {
       repairs: this.repairs,
       baseSpelling: this.baseSpelling,
       ...(this.fittedStress ? { fittedStress: this.fittedStress } : {}),
+      ...(this.stressRule ? { stressRule: this.stressRule } : {}),
       summary: {
         totalDecisions: this.graphemeSelections.length,
         repairCount: this.repairs.length,

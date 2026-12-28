@@ -25,6 +25,7 @@ import { englishMorphology } from "./english-suffixes.js";
 import {
   DEFAULT_ROOT_REPAIRS,
   type CodaConstraints,
+  type FittedStressRules,
   type LanguageConfig,
   type MedialOnsetDrop,
   type RootFinalCodaProfile,
@@ -35,8 +36,11 @@ import {
   type WrittenFormConstraints,
 } from "./language.js";
 
-/** The built-in varieties always supply their own root counts. */
-export type EnglishConfig = LanguageConfig & { root: { fittedRoots: FittedEngineTables } };
+/** The built-in varieties always supply their own root and stress counts. */
+export type EnglishConfig = LanguageConfig & {
+  root: { fittedRoots: FittedEngineTables };
+  phonology: { stress: FittedStressRules };
+};
 
 /** Counts from one variety's dictionary: how long its roots are and which affixes they take. */
 export interface EnglishLexicon {

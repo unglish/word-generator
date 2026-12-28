@@ -432,6 +432,30 @@ describe("morphology config", () => {
 });
 
 describe("validateConfig", () => {
+  it.each([
+    [{}, /exactly one/],
+    [{ rule: "first", ...englishConfig.phonology.stress }, /exactly one/],
+    [{ rule: "middle" }, /stress\.rule must be one of/],
+    [{ rule: "none", primary: "first" }, /unsupported field "primary"/],
+    [{ rule: "last", nucleus: null }, /stress\.nucleus must be/],
+    [{ rule: "last", nucleus: { stressedNucleusBan: [0] } }, /stressedNucleusBan/],
+    [{ fitted: null, nucleus: {} }, /must be a fitted stress table/],
+  ] as const)("rejects an invalid stress setting %#", (stress, message) => {
+    const config = withSettings("phonology", { stress: stress as never });
+    expect(() => validateConfig(config)).toThrow(message);
+    expect(() => createGenerator(config)).toThrow(message);
+  });
+
+  it("reads a stress rule from a getter and treats absent optional settings as omitted", () => {
+    const last = { rule: "last" } as const;
+    for (const stress of [viaGet(last, "rule"), rejectUnknownReads(last)]) {
+      const generator = createGenerator(withSettings("phonology", { stress }));
+      const word = generator.generateWord({ seed: 42, syllableCount: 2, morphology: false, trace: true });
+      expect(word.trace?.stressRule).toBe("last");
+      expect(word.lexical!.root.map(s => s.stress)).toEqual([undefined, "ˈ"]);
+    }
+  });
+
   it("rejects missing root sound tables, tables of another version, and tables that lack a part", () => {
     const { fittedRoots, ...root } = englishConfig.root;
     const cases: [unknown, string][] = [

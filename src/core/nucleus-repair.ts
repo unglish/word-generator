@@ -1,6 +1,6 @@
 import type {
-  FittedStressRules,
   OpenFinalNucleusReplacement,
+  StressNucleusRules,
   SyllableStressLevel,
   UnstressedRootNuclei,
 } from "../config/language.js";
@@ -22,7 +22,7 @@ export interface NucleusRepairPolicy {
   readonly phonemes: readonly Phoneme[];
   /** The root engine draws from inventory weights, including syllable-position exclusions. */
   readonly requireNucleusWeights?: boolean;
-  readonly stress: Pick<FittedStressRules, "nucleus">;
+  readonly stress: { readonly nucleus: StressNucleusRules };
   readonly rimes: RootRimePolicy;
   /** Vowels that cannot end the base word. */
   readonly checkedVowels?: readonly string[];

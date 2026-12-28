@@ -11,7 +11,6 @@ import {
   readFallbackSpelling,
   resolveAspirationRules,
   resolveRootReadings,
-  type FittedStressRules,
   type GenerationWeights,
   type LanguageConfig,
   type MedialCodaDrop,
@@ -22,6 +21,7 @@ import {
   type TargetsConfig,
   type RootVowelPairs,
   type StressedRootOpening,
+  type StressRules,
   type VowelReductionConfig,
   type WrittenFormConstraints,
 } from "../config/language.js";
@@ -35,7 +35,7 @@ import type { FittedSpellings } from "./writers/fitted-tables.js";
 
 /** Sounds, which sequences of them are legal, and stress. Built into one set of shared tables. */
 export interface PhonologySection extends RootPhonotactics {
-  stress: FittedStressRules;
+  stress: StressRules;
   requireNucleusWeights?: boolean;
 }
 
@@ -87,6 +87,7 @@ export interface ConfigSections {
 }
 
 function phonologySection(config: LanguageConfig["phonology"]): Omit<PhonologySection, "attestedRimes"> {
+  const rule = optionalSetting(config.stress, "rule");
   return {
     phonemes: config.phonemes,
     phonemeMaps: config.phonemeMaps,
@@ -100,7 +101,9 @@ function phonologySection(config: LanguageConfig["phonology"]): Omit<PhonologySe
     checkedVowels: optionalSetting(config, "checkedVowels"),
     medialOnsetDrops: optionalSetting(config, "medialOnsetDrops"),
     bannedWordFinalCodas: config.bannedWordFinalCodas,
-    stress: config.stress,
+    stress: rule === undefined
+      ? { fitted: config.stress.fitted!, nucleus: config.stress.nucleus! }
+      : { rule, nucleus: optionalSetting(config.stress, "nucleus") },
   };
 }
 
