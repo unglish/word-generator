@@ -841,7 +841,10 @@ export function mountYuleChoir(
 ): ChoirHandle {
   const introTween = opts?.introTween ?? true;
   const getChoreography = opts?.getChoreography;
-  syncTheme();
+  // The heads' lines add light, so they only show on a dark ground. The choir
+  // always stands on dark glass, on the TV and on the saved card, and always
+  // draws in the dark palette.
+  syncTheme(true);
 
   let gl: THREE.WebGLRenderer;
   try {
@@ -885,7 +888,6 @@ export function mountYuleChoir(
   canvas.style.touchAction = "pan-y";
   wrap.appendChild(canvas);
 
-  const schemeQuery = matchMedia("(prefers-color-scheme: dark)");
   const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 
   let runtimes: SlotRuntime[] = [];
@@ -938,15 +940,6 @@ export function mountYuleChoir(
     disposeGroup(rt.headpieceAnchor);
     rt.anatomy.dispose();
     rt.model.dispose();
-  };
-
-  const rebuildAllHeadpieces = (): void => {
-    const colors = headpieceColors();
-    for (const rt of runtimes) {
-      disposeGroup(rt.headpieceAnchor);
-      rt.activeBuild = HEADPIECE_BUILDERS[rt.config.hat](rt.model.tract.scale, colors);
-      rt.headpieceAnchor.add(rt.activeBuild.group);
-    }
   };
 
   const syncSlots = (nextSlots: readonly ChoirSlotConfig[], sampleRate?: number): void => {
@@ -1134,19 +1127,6 @@ export function mountYuleChoir(
 
   syncSlots(initialSlots, audio.sampleRate);
   fit();
-
-  const applyTheme = (): void => {
-    syncTheme();
-    if (sharedScene.fog instanceof THREE.Fog) {
-      sharedScene.fog.color.set(clearHex);
-    }
-    rebuildAllHeadpieces();
-    dirty = true;
-  };
-  applyTheme();
-
-  const onScheme = () => applyTheme();
-  schemeQuery.addEventListener("change", onScheme);
 
   let lastRenderAt = performance.now();
   let bobClock = 0;
@@ -1370,7 +1350,6 @@ export function mountYuleChoir(
     dispose() {
       loopController.dispose();
       ro.disconnect();
-      schemeQuery.removeEventListener("change", onScheme);
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerup", onPointerUp);
