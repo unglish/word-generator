@@ -3,6 +3,8 @@ import { matchesPhoneme, type PhonemeSelector } from "../utils/phonemes.js";
 import {
   DEFAULT_ROOT_ENGINE_ID,
   DEFAULT_WRITER_ID,
+  DIRECT_WRITER_ID,
+  NO_WRITER_ID,
   FITTED_PAIR_TRIGRAM_WRITER_ID,
   JOINT_RIME_ONSET_ENGINE_ID,
   PHONOTACTICS_ENGINE_ID,
@@ -483,7 +485,8 @@ export interface LanguageConfig {
   targets: TargetsConfig;
   morphology?: MorphologyConfig;
   pronunciation: PronunciationConfig;
-  spelling: SpellingConfig;
+  /** Omit to generate pronunciations without a written form. */
+  spelling?: SpellingConfig;
 }
 
 export interface PhonologyConfig {
@@ -526,7 +529,14 @@ export interface TargetsConfig {
   phonemeToSyllableWeights: PhonemeToSyllableWeights;
 }
 
-export interface SpellingConfig {
+export type SpellingConfig =
+  | (FittedSpellingConfig & { mapping?: never })
+  | (Partial<FittedSpellingConfig> & (
+    | { writer: "direct"; mapping: Readonly<Record<string, string>> }
+    | { writer: "none"; mapping?: never }
+  ));
+
+export interface FittedSpellingConfig {
   writer?: string;
   /** Counts of how dictionary roots spell their sounds, which the writer draws from. */
   fittedSpellings: FittedSpellings;
@@ -574,9 +584,28 @@ export function resolveAspirationRules(rules?: AspirationRules): ResolvedAspirat
   };
 }
 
+export function writerId(spelling: SpellingConfig | undefined): string {
+  return spelling === undefined ? NO_WRITER_ID : optionalSetting(spelling, "writer") ?? DEFAULT_WRITER_ID;
+}
+
+/** Resolve every inventory sound, including entries supplied by inherited getters. */
+export function directMapping(spelling: SpellingConfig, sounds: Iterable<string>): Map<string, string> {
+  const forms = optionalSetting(spelling, "mapping");
+  assertRecord(forms, "spelling.mapping");
+  const mapping = new Map<string, string>();
+  for (const sound of sounds) {
+    const letters = optionalSetting(forms, sound);
+    if (typeof letters !== "string" || !letters.trim()) {
+      throw new Error(`spelling.mapping["${sound}"] must be a non-empty spelling`);
+    }
+    mapping.set(sound, letters);
+  }
+  return mapping;
+}
+
 export function resolveRootReadings(config: LanguageConfig): Pick<PronunciationConfig, "stressedRootOpening"> {
   const engine = optionalSetting(config.root, "engine") ?? DEFAULT_ROOT_ENGINE_ID;
-  const writer = optionalSetting(config.spelling, "writer") ?? DEFAULT_WRITER_ID;
+  const writer = writerId(optionalSetting(config, "spelling"));
   if (engine !== JOINT_RIME_ONSET_ENGINE_ID || writer !== FITTED_PAIR_TRIGRAM_WRITER_ID) return {};
   return { stressedRootOpening: optionalSetting(config.pronunciation, "stressedRootOpening") };
 }
@@ -1024,9 +1053,89 @@ function validateStressRules(stress: StressRules): void {
   }
 }
 
+function validateSpelling(settings: SpellingConfig | undefined, phonemes: Phoneme[], phonemeSounds: ReadonlySet<string>): void {
+  if (settings === undefined) return;
+  assertRecord(settings, "spelling");
+  assertAllowedKeys(settings, ["writer", "mapping", "fittedSpellings", "writtenFormConstraints", "fallbackSpellings"], "spelling");
+  const writer = writerId(settings);
+  if (writer === DIRECT_WRITER_ID) {
+    directMapping(settings, phonemeSounds);
+    return;
+  }
+  if (optionalSetting(settings, "mapping") !== undefined) throw new Error("spelling.mapping requires the direct writer");
+  if (writer === NO_WRITER_ID) return;
+
+  validateFittedSpellings(settings.fittedSpellings);
+  const singleVowels = new Set<string>();
+  const spelling = optionalSetting(settings, "writtenFormConstraints");
+  validateList(spelling?.oneLetterWords ?? [], "writtenFormConstraints.oneLetterWords", ({ phoneme, letter, share }, label) => {
+    if (!phonemes.some((p) => p.sound === phoneme && p.nucleus !== undefined) || singleVowels.has(phoneme)) {
+      throw new Error(`${label} needs a unique inventory vowel`);
+    }
+    if (typeof letter !== "string" || !/^[a-z]$/.test(letter) || !Number.isFinite(share) || share <= 0 || share >= 1) {
+      throw new Error(`${label} needs one lowercase letter and a share between 0 and 1`);
+    }
+    singleVowels.add(phoneme);
+  });
+  validateList(spelling?.wordStartOnly ?? [], "writtenFormConstraints.wordStartOnly", ({ letters, sound }, label) => {
+    assertSpellingForms([letters], `${label}.letters`);
+    assertKnownSounds([sound], phonemeSounds, `${label}.sound`);
+  });
+  validateList(spelling?.initialSpellings ?? [], "writtenFormConstraints.initialSpellings", ({ letters, sound, avoid, mostShare }, label) => {
+    assertSpellingForms([letters], `${label}.letters`);
+    assertKnownSounds([sound], phonemeSounds, `${label}.sound`);
+    if (avoid !== undefined) assertNonEmptyStrings(avoid, `${label}.avoid`);
+    if (mostShare === undefined) return;
+    assertRecord(mostShare, `${label}.mostShare`);
+    assertAllowedKeys(mostShare, ["oneSyllable", "longer"], `${label}.mostShare`);
+    for (const [length, share] of Object.entries(mostShare)) {
+      if (share !== undefined && !(typeof share === "number" && share >= 0 && share <= 1)) {
+        throw new Error(`${label}.mostShare.${length} must be a share between 0 and 1`);
+      }
+    }
+  });
+  validateList(spelling?.hardLetters ?? [], "writtenFormConstraints.hardLetters", (rule, path) => {
+    const label = `${path} (${rule.name})`;
+    if (!phonemeSounds.has(rule.phoneme)) throw new Error(`${label}.phoneme contains unknown phoneme "${rule.phoneme}"`);
+    assertSingleLetters([rule.letter], `${label}.letter`);
+    assertSingleLetters(rule.softBefore, `${label}.softBefore`);
+  });
+  validateList(spelling?.letterContexts ?? [], "writtenFormConstraints.letterContexts", (rule, path) => {
+    const label = `${path} (${rule.name})`;
+    if (hasRetiredValue(rule, "onsetBefore")) {
+      throw new Error(`${label}.onsetBefore was removed. Remove this entire rule to preserve the fitted writer's previous behavior.`);
+    }
+    if (!rule.phoneme) throw new Error(`${label} phoneme must be nonempty`);
+    assertSpellingForms(rule.forms, `${label}.forms`);
+    if (rule.atRootEnd !== undefined && typeof rule.atRootEnd !== "boolean") throw new Error(`${label}.atRootEnd must be a boolean`);
+    if (rule.hardBeforeSounds !== undefined) assertKnownSounds(rule.hardBeforeSounds, phonemeSounds, `${label}.hardBeforeSounds`);
+    if (rule.hardBeforeLast !== undefined) assertSingleLetters(rule.hardBeforeLast, `${label}.hardBeforeLast`);
+    if (rule.hardAfterConsonantBefore !== undefined) {
+      assertKnownSounds(rule.hardAfterConsonantBefore, phonemeSounds, `${label}.hardAfterConsonantBefore`);
+    }
+    if (rule.hardExceptBeforeSounds !== undefined) {
+      assertKnownSounds(rule.hardExceptBeforeSounds, phonemeSounds, `${label}.hardExceptBeforeSounds`);
+      if (!rule.hardExceptBeforeSounds.length) throw new Error(`${label}.hardExceptBeforeSounds must be nonempty`);
+    }
+    const hasOtherCondition = rule.atRootEnd === true
+      || [rule.hardBeforeSounds, rule.hardBeforeLast, rule.hardAfterConsonantBefore, rule.hardExceptBeforeSounds].some((list) => !!list?.length);
+    assertSingleLetters(rule.hardBefore, `${label}.hardBefore`, hasOtherCondition);
+  });
+  const fallbacks = optionalSetting(settings, "fallbackSpellings");
+  if (fallbacks !== undefined) {
+    assertRecord(fallbacks, "fallbackSpellings");
+    // The writer can read inherited and proxy-provided entries absent from Object.keys.
+    for (const sound of new Set([...Object.keys(fallbacks), ...phonemeSounds])) readFallbackSpelling(fallbacks, sound);
+  }
+
+  if (writer === FITTED_PAIR_TRIGRAM_WRITER_ID) {
+    fallbackForUnseenSounds(settings.fittedSpellings!.bigrams, phonemeSounds, sound => readFallbackSpelling(fallbacks, sound));
+  }
+}
+
 export function validateConfig(config: LanguageConfig): void {
   assertRecord(config, "LanguageConfig");
-  for (const key of ["phonology", "root", "targets", "pronunciation", "spelling"] as const) {
+  for (const key of ["phonology", "root", "targets", "pronunciation"] as const) {
     if (!config[key]) throw new Error(`${key} config is required. Use a sectioned LanguageConfig.`);
     assertRecord(config[key], key);
   }
@@ -1042,7 +1151,6 @@ export function validateConfig(config: LanguageConfig): void {
     "medialOnsetAlternations", "unstressedRootNuclei", "rootRepairs",
   ], "root");
   assertAllowedKeys(config.targets, ["phonemeLengthWeights", "phonemeToSyllableWeights"], "targets");
-  assertAllowedKeys(config.spelling, ["writer", "fittedSpellings", "writtenFormConstraints", "fallbackSpellings"], "spelling");
   assertAllowedKeys(config.pronunciation, [
     "stressedRootOpening", "aspiration", "vowelReduction", "prevocalicOnly", "rootRepetition",
   ], "pronunciation");
@@ -1059,7 +1167,6 @@ export function validateConfig(config: LanguageConfig): void {
   } else {
     validateFittedRoots(config.root.fittedRoots);
   }
-  validateFittedSpellings(config.spelling.fittedSpellings);
   const { onsetLength, codaLength } = config.root.generationWeights;
   assertOptionalObjectSetting(onsetLength, "rootInitial", "generationWeights.onsetLength.rootInitial");
   assertOptionalObjectSetting(codaLength, "rootFinal", "generationWeights.codaLength.rootFinal");
@@ -1094,6 +1201,9 @@ export function validateConfig(config: LanguageConfig): void {
   }
   if (!config.phonology.stress) throw new Error("phonology.stress is required");
 
+  const phonemeSounds = new Set(config.phonology.phonemes.map((p) => p.sound));
+  validateSpelling(optionalSetting(config, "spelling"), config.phonology.phonemes, phonemeSounds);
+
   const openingPath = "pronunciation.stressedRootOpening";
   assertOptionalObjectSetting(config.pronunciation, "stressedRootOpening", openingPath);
   const { stressedRootOpening: opening } = resolveRootReadings(config);
@@ -1117,7 +1227,6 @@ export function validateConfig(config: LanguageConfig): void {
     });
   });
 
-  const phonemeSounds = new Set(config.phonology.phonemes.map((p) => p.sound));
   const positionSounds = {
     onset: new Set(config.phonology.phonemeMaps.onset.keys()),
     nucleus: new Set(config.phonology.phonemeMaps.nucleus.keys()),
@@ -1188,72 +1297,6 @@ export function validateConfig(config: LanguageConfig): void {
         }
       }
     }
-  }
-
-  const singleVowels = new Set<string>();
-  const spelling = config.spelling.writtenFormConstraints;
-  validateList(spelling?.oneLetterWords ?? [], "writtenFormConstraints.oneLetterWords", ({ phoneme, letter, share }, label) => {
-    if (!config.phonology.phonemes.some((p) => p.sound === phoneme && p.nucleus !== undefined) || singleVowels.has(phoneme)) {
-      throw new Error(`${label} needs a unique inventory vowel`);
-    }
-    if (typeof letter !== "string" || !/^[a-z]$/.test(letter) || !Number.isFinite(share) || share <= 0 || share >= 1) {
-      throw new Error(`${label} needs one lowercase letter and a share between 0 and 1`);
-    }
-    singleVowels.add(phoneme);
-  });
-  validateList(spelling?.wordStartOnly ?? [], "writtenFormConstraints.wordStartOnly", ({ letters, sound }, label) => {
-    assertSpellingForms([letters], `${label}.letters`);
-    assertKnownSounds([sound], phonemeSounds, `${label}.sound`);
-  });
-  validateList(spelling?.initialSpellings ?? [], "writtenFormConstraints.initialSpellings", ({ letters, sound, avoid, mostShare }, label) => {
-    assertSpellingForms([letters], `${label}.letters`);
-    assertKnownSounds([sound], phonemeSounds, `${label}.sound`);
-    if (avoid !== undefined) assertNonEmptyStrings(avoid, `${label}.avoid`);
-    if (mostShare === undefined) return;
-    assertRecord(mostShare, `${label}.mostShare`);
-    assertAllowedKeys(mostShare, ["oneSyllable", "longer"], `${label}.mostShare`);
-    for (const [length, share] of Object.entries(mostShare)) {
-      if (share !== undefined && !(typeof share === "number" && share >= 0 && share <= 1)) {
-        throw new Error(`${label}.mostShare.${length} must be a share between 0 and 1`);
-      }
-    }
-  });
-  validateList(spelling?.hardLetters ?? [], "writtenFormConstraints.hardLetters", (rule, path) => {
-    const label = `${path} (${rule.name})`;
-    if (!phonemeSounds.has(rule.phoneme)) throw new Error(`${label}.phoneme contains unknown phoneme "${rule.phoneme}"`);
-    assertSingleLetters([rule.letter], `${label}.letter`);
-    assertSingleLetters(rule.softBefore, `${label}.softBefore`);
-  });
-  validateList(spelling?.letterContexts ?? [], "writtenFormConstraints.letterContexts", (rule, path) => {
-    const label = `${path} (${rule.name})`;
-    if (hasRetiredValue(rule, "onsetBefore")) {
-      throw new Error(`${label}.onsetBefore was removed. Remove this entire rule to preserve the fitted writer's previous behavior.`);
-    }
-    if (!rule.phoneme) throw new Error(`${label} phoneme must be nonempty`);
-    assertSpellingForms(rule.forms, `${label}.forms`);
-    if (rule.atRootEnd !== undefined && typeof rule.atRootEnd !== "boolean") throw new Error(`${label}.atRootEnd must be a boolean`);
-    if (rule.hardBeforeSounds !== undefined) assertKnownSounds(rule.hardBeforeSounds, phonemeSounds, `${label}.hardBeforeSounds`);
-    if (rule.hardBeforeLast !== undefined) assertSingleLetters(rule.hardBeforeLast, `${label}.hardBeforeLast`);
-    if (rule.hardAfterConsonantBefore !== undefined) {
-      assertKnownSounds(rule.hardAfterConsonantBefore, phonemeSounds, `${label}.hardAfterConsonantBefore`);
-    }
-    if (rule.hardExceptBeforeSounds !== undefined) {
-      assertKnownSounds(rule.hardExceptBeforeSounds, phonemeSounds, `${label}.hardExceptBeforeSounds`);
-      if (!rule.hardExceptBeforeSounds.length) throw new Error(`${label}.hardExceptBeforeSounds must be nonempty`);
-    }
-    const hasOtherCondition = rule.atRootEnd === true
-      || [rule.hardBeforeSounds, rule.hardBeforeLast, rule.hardAfterConsonantBefore, rule.hardExceptBeforeSounds].some((list) => !!list?.length);
-    assertSingleLetters(rule.hardBefore, `${label}.hardBefore`, hasOtherCondition);
-  });
-  const fallbacks = optionalSetting(config.spelling, "fallbackSpellings");
-  if (fallbacks !== undefined) {
-    assertRecord(fallbacks, "fallbackSpellings");
-    // The writer can read inherited and proxy-provided entries absent from Object.keys.
-    for (const sound of new Set([...Object.keys(fallbacks), ...phonemeSounds])) readFallbackSpelling(fallbacks, sound);
-  }
-
-  if ((optionalSetting(config.spelling, "writer") ?? DEFAULT_WRITER_ID) === FITTED_PAIR_TRIGRAM_WRITER_ID) {
-    fallbackForUnseenSounds(config.spelling.fittedSpellings.bigrams, phonemeSounds, sound => readFallbackSpelling(fallbacks, sound));
   }
 
   const validateBridgeOnsets = (pairs: [string, number][], label: string): void => {

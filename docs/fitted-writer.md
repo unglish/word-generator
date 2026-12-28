@@ -1,7 +1,7 @@
 # Fitted writers
 
 The [pair trigram](#the-pair-trigram-writer) (`fitted-pair-trigram`) is the
-only shipped writer. It learns from the [writer alignment](cmu-writer-alignment.md)
+writer for both English varieties. It learns from the [writer alignment](cmu-writer-alignment.md)
 and reads two pairs back. [Issue #604](https://github.com/unglish/word-generator/issues/604)
 also tested a context-free control and a standalone pair bigram. The
 trigram still uses the bigram table for shorter contexts.
@@ -148,7 +148,7 @@ in the control. A sound missing from the one-sound pairs needs an explicit
 nothing is recorded around it, and every transition into or out of it backs
 off to P(w). The trace records each draw's letter groups with the
 chance of drawing each, given the pair before and the sounds still to spell. The shared phone order, base spelling and
-trace records live in `src/core/writers/fitted-spelling.ts`.
+trace records live in `src/core/writers/spelling.ts`.
 
 ## The pair trigram writer
 

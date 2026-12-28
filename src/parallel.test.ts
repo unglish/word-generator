@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { runInNewContext } from "node:vm";
 import { afterAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createGenerator, englishConfig, generateWords, type LanguageConfig } from "./index.js";
+import { cvLanguage } from "./test-support/cv-language.js";
 import { createSeededRng } from "./utils/random.js";
 import {
   closeWordPool,
@@ -46,6 +47,25 @@ describe("deterministic parallel batch generation", () => {
     const customExpected = generateWords(600, { rand: createSeededRng(1234) });
     const customActual = await pool.generateWords(600, { rand: createSeededRng(1234) });
     expect(customActual).toEqual(customExpected);
+  });
+
+  it.each(["direct", "none"] as const)("preserves %s spelling in workers and compact batches", { timeout: 30_000 }, async writer => {
+    const config = cvLanguage();
+    const forms = { k: "kh", a: "a", m: "μ", u: "oo" };
+    if (writer === "direct") {
+      config.spelling = { writer, mapping: new Proxy({}, { get: (_, key) => Reflect.get(forms, key) }) };
+    } else {
+      delete config.spelling;
+    }
+    const workers = createWordPool({ workers: 2, config });
+    onTestFinished(() => workers.close());
+    const options = { seed: 42, trace: true };
+    const expected = createGenerator(config).generateWords(500, options);
+    forms.m = "x";
+    expect(expected[0].trace?.writer).toBe(writer);
+    expect(await workers.generateWords(500, options)).toEqual(expected);
+    expect(await workers.generateStrings(500, options)).toEqual(expected.map(w => w.written.clean));
+    expect(await workers.generateCompact(500, options)).toEqual(expected.map(w => ({ ...w.written, pronunciation: w.pronunciation })));
   });
 
   it("matches compact and string batch formats field-for-field", { timeout: 30_000 }, async () => {

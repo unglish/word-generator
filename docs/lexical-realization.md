@@ -17,7 +17,11 @@ syllable alignment; it does not claim complete grapheme or morpheme ownership.
 `lexical` is optional in the `Word` type for compatibility with callers that
 construct their own words, and is populated by the generation APIs.
 
-The generation order is:
+The direct writer spells `word.lexical.syllables` including affixes. It uses
+the sounds after stress repairs and before surface changes. Omitting
+`spelling` keeps the same sounds and leaves both written strings empty.
+
+English uses the fitted writer in the following order.
 
 1. Generate and repair the lexical root, then assign root stress.
 2. Apply any configured suffix `openFinalNucleusReplacements` to an incompatible

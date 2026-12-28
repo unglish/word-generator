@@ -70,6 +70,7 @@ import { createRootParts, type RootParts } from "./engines/registry.js";
 import "./engines/builtin.js";
 import {
   createWriter,
+  writeChecked,
   writeRoot,
   type Writer,
   type WriterInput,
@@ -183,6 +184,7 @@ function spellLexicalRoot(
     prefixed: !!morphology?.prefixWritten,
     acceptsLength: () => countPhonemes(root) - context.addedConsonants === context.targetPhonemeCount,
   };
+  if (rt.writer.scope === "none") return writeRoot(rt.writer, input).spelling;
   const { written, spelling } = traceStage(context.trace, "generateWrittenForm", input, () => writeRoot(rt.writer, input));
   context.word.written = written;
   return spelling;
@@ -332,7 +334,15 @@ function selectAttempt(context: AttemptContext, spelled: SpelledRoot): SelectedA
   return { context, morphology, root, baseSpelling };
 }
 
-function finishAffixedWord(rt: GeneratorRuntime, context: AttemptContext, prepared: PreparedMorphology): void {
+function spellAffixes(rt: GeneratorRuntime, context: AttemptContext, prepared: PreparedMorphology): void {
+  if (rt.writer.scope === "none") return;
+  if (rt.writer.scope === "word") {
+    // The root spelling belongs to the attempt. Only the winner needs the full word.
+    const { word, trace } = context;
+    word.written = inStage(context, "spell", () => traceStage(trace, "spellAffixedWord", word, () =>
+      writeChecked(rt.writer, { syllables: word.syllables, trace, rand: context.rand }).written));
+    return;
+  }
   const root = context.word.lexical?.root;
   if (!root) throw new Error("An affixed word's lexical form is built before its morphology is written");
   const morphology = writeMorphology(context, prepared, root);
@@ -352,7 +362,6 @@ function finishAffixedWord(rt: GeneratorRuntime, context: AttemptContext, prepar
   }
   const realization = context.trace?.morphologyTrace?.realization;
   if (realization) realization.emittedParts = morphology.parts.map((part) => ({ ...part }));
-  inStage(context, "render_pronunciation", () => realizeSurface(rt, context));
 }
 
 function finishWord(
@@ -363,7 +372,10 @@ function finishWord(
 ): Word {
   const traceCollector = context.trace;
   const morphApplied = !!morphology;
-  if (morphology) finishAffixedWord(rt, context, morphology);
+  if (morphology) {
+    spellAffixes(rt, context, morphology);
+    inStage(context, "render_pronunciation", () => realizeSurface(rt, context));
+  }
   context.word.pronunciation = renderPronunciation(context.word.syllables);
   if (traceCollector && selection) {
     traceCollector.random = { scheme: STAGE_STREAM_SCHEME, key: formatStreamKey(key) };

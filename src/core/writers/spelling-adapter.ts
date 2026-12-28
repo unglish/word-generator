@@ -65,6 +65,7 @@ function unseenRuns(table: FittedPairBigramTable): MisreadPair[] {
 }
 
 export function fittedPairTrigramConfig(spelling: SpellingSection): FittedPairTrigramConfig {
+  if (!spelling.tables) throw new Error("The fitted writer requires spelling.fittedSpellings");
   const { constraints, tables: { bigrams: table, trigrams, joins } } = spelling;
   return {
     table,

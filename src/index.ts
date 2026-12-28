@@ -36,6 +36,7 @@ export type {
   AspirationRules,
   BySyllablePosition,
   FinalNucleusAlternation,
+  FittedSpellingConfig,
   FittedStressRules,
   GenerationWeights,
   HardLetterRespelling,

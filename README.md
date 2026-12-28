@@ -120,16 +120,35 @@ inventory, position weights and sound rules. This engine ignores
 dictionary](./docs/e3-engine-bakeoff.md#building-roots-without-a-root-dictionary)
 for a two-syllable example. You can also choose a
 [stress rule](./docs/pronunciation-config-migration.md#stress-schema) without a dictionary.
-Spelling still requires a table.
 
-A config names its writer, the stage that spells the root's sounds, with
-`spelling.writer`. English uses `fitted-pair-trigram`, a writer fitted to dictionary
-spellings. It [limits initial `kh`, `pf` and `ph`](docs/fitted-writer.md#initial-spellings)
-when the dictionary lacks evidence for the following sound. Configs that omit
-the field also use `fitted-pair-trigram`. The writer draws from the config's
-`spelling.fittedSpellings`, counts of how dictionary roots spell their sounds. The trace
-records the writer in `trace.writer`.
-See the [writer seam](docs/writer-seam.md).
+### Choosing a spelling
+
+Omit `spelling` or set `spelling: { writer: "none" }` for pronunciation alone.
+Read `word.pronunciation` for IPA and `word.lexical` for the underlying sounds.
+Both `word.written.clean` and `word.written.hyphenated` are empty strings.
+Use full or compact batches for this mode. A spelling-only batch returns empty strings.
+
+This four-sound language writes /ka.mu.ma/ as `kamuma`.
+
+```ts
+const spelling = {
+  writer: "direct",
+  mapping: { k: "k", a: "a", m: "m", u: "u" },
+} as const;
+```
+
+Give every inventory sound a nonempty spelling. For example, changing
+`k` to `"kh"` writes the same word as `khamuma`. The direct writer maps the
+whole lexical word, including affixes, before aspiration and vowel reduction.
+It ignores dictionary tables and written affix rules.
+
+English uses `fitted-pair-trigram`. This is also the default when you supply a
+`spelling` section and omit `writer`. It draws from `spelling.fittedSpellings`,
+counts of how dictionary roots spell their sounds. It
+[limits initial `kh`, `pf` and `ph`](docs/fitted-writer.md#initial-spellings)
+when the dictionary lacks evidence for the following sound.
+The [writer guide](docs/writer-seam.md) explains how to read `trace.writer`
+and follow each sound through to its spelling.
 
 A config spread from `englishConfig` has the English counts in `root.fittedRoots`,
 `phonology.stress.fitted` and `spelling.fittedSpellings`. The package's own counts
@@ -138,6 +157,8 @@ are frozen. To change some, spread them into a new object.
 If you request `independent`, `vowel-neighbor` or `joint-rime`, the error links
 to the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff)
 where you can replay those experiments.
+
+### Affixes and root length
 
 By default generation includes morphology when the active config enables it.
 Pass `{ morphology: false }` for bare root forms.
@@ -209,7 +230,7 @@ their `mode` field. The public `GenerationMode` type has been removed.
 ## Migrating a flat config
 
 Keep `id` and `name` at the top level. Move the other fields into the sections
-below. Only `morphology` is optional. There is no flat input format or automatic
+below. `morphology` and `spelling` are optional. There is no flat input format or automatic
 conversion. The validator also rejects old top-level overrides on a new config.
 
 | Section | Fields |
@@ -219,7 +240,7 @@ conversion. The validator also rejects old top-level overrides on a new config.
 | `targets` | `phonemeLengthWeights` and `phonemeToSyllableWeights` |
 | `morphology` | Keep the existing section, including its affix and boundary settings. |
 | `pronunciation` | Keep `aspiration`, `vowelReduction`, `prevocalicOnly` and `stressedRootOpening`. Move `tripleReductionMultiplier` here under `rootRepetition`. |
-| `spelling` | `writer`, `fittedSpellings`, `writtenFormConstraints` and `fallbackSpellings` |
+| `spelling` | Keep `writer`, `fittedSpellings`, `writtenFormConstraints` and `fallbackSpellings` for fitted spelling. For direct spelling, set `writer` to `"direct"` and supply `mapping`. |
 
 If you set `rootRepetition.minimumNucleusSyllables`, copy it to both
 `root.rootRepetition` and `pronunciation.rootRepetition` to keep the same
@@ -600,7 +621,7 @@ follows, as British speakers say *car* without its "r" but keep it in *starry*.
 The rule runs last. `word.syllables` and `word.pronunciation` lose the
 sound; `word.lexical` and the spelling keep it.
 
-Custom phonemes that do not appear in the fitted writer table must define a
+When using the fitted writer, custom phonemes missing from its table need a
 spelling in `spelling.fallbackSpellings` (for example, `fallbackSpellings: { ...englishConfig.spelling.fallbackSpellings, x: "kh" }`).
 
 ```ts

@@ -4,11 +4,13 @@
  */
 import type { JunctionSonority } from "./junction.js";
 import { copySettings } from "../config/copy-settings.js";
-import { DEFAULT_ROOT_ENGINE_ID, DEFAULT_WRITER_ID, PHONOTACTICS_ENGINE_ID } from "../config/builtin-ids.js";
+import { DEFAULT_ROOT_ENGINE_ID, DIRECT_WRITER_ID, NO_WRITER_ID, PHONOTACTICS_ENGINE_ID } from "../config/builtin-ids.js";
 import {
   DEFAULT_ROOT_REPAIRS,
   defaultFallbackBridgeOnsets,
+  directMapping,
   readFallbackSpelling,
+  writerId,
   resolveAspirationRules,
   resolveRootReadings,
   validateConfig,
@@ -72,7 +74,8 @@ export interface PronunciationSection {
 
 export interface SpellingSection {
   writer: string;
-  tables: FittedSpellings;
+  tables?: FittedSpellings;
+  mapping?: ReadonlyMap<string, string>;
   /** Every sound the writer has to spell. */
   sounds: readonly string[];
   fallbackSpellings: ReadonlyMap<string, string>;
@@ -156,17 +159,25 @@ function pronunciationSection(config: LanguageConfig): PronunciationSection {
 }
 
 function spellingSection(config: LanguageConfig): SpellingSection {
-  const forms = optionalSetting(config.spelling, "fallbackSpellings");
+  const spelling = optionalSetting(config, "spelling");
+  const writer = writerId(spelling);
+  if (!spelling || writer === NO_WRITER_ID) {
+    return { writer, sounds: [], fallbackSpellings: new Map(), constraints: {} };
+  }
   const sounds = config.phonology.phonemes.map(({ sound }) => sound);
+  if (writer === DIRECT_WRITER_ID) {
+    return { writer, sounds, mapping: directMapping(spelling, sounds), fallbackSpellings: new Map(), constraints: {} };
+  }
+  const forms = optionalSetting(spelling, "fallbackSpellings");
   return {
-    writer: optionalSetting(config.spelling, "writer") ?? DEFAULT_WRITER_ID,
-    tables: config.spelling.fittedSpellings,
+    writer,
+    tables: spelling.fittedSpellings,
     sounds,
     fallbackSpellings: new Map(sounds.flatMap((sound) => {
       const form = readFallbackSpelling(forms, sound);
       return form === undefined ? [] : [[sound, form] as const];
     })),
-    constraints: config.spelling.writtenFormConstraints ?? {},
+    constraints: optionalSetting(spelling, "writtenFormConstraints") ?? {},
   };
 }
 
