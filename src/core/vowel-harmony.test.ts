@@ -247,6 +247,44 @@ describe("vowel harmony", () => {
       expect(mixed.map(({ syllables }) => vowels(syllables).join(" "))).toEqual([]);
     });
 
+    const endingsAfterNeutral = (config: LanguageConfig, count: number) => {
+      const bare = createGenerator(config).generateWords(2000, { seed: 5, morphology: false });
+      const neutral = words(config, 2000).filter((_, i) => groupsIn(vowels(bare[i].lexical!.root)) === 0);
+      return new Set(neutral.map(word => vowels(word.lexical!.syllables).slice(-count).join(" ")));
+    };
+    const form = (vowel: string, boundarySyllable: object) =>
+      ({ phonemes: ["k", vowel], syllableCount: 1, syllables: [{ onset: ["k"], nucleus: [vowel], coda: [] }], boundarySyllable });
+    const unstressed = { stress: ["unstressed" as const] };
+
+    it("keeps the vowel of the suffix form it attaches, not of a form it passes over", () => {
+      expect(endingsAfterNeutral(withSuffixes(open(), suffix("æ", { allomorphs: [form("u", unstressed)] })), 1)).toEqual(new Set(["u"]));
+      // This form fits only once the suffix has moved the stress beside it.
+      const moved = suffix("æ", { ...attract, allomorphs: [form("u", { stress: ["primary"] })] });
+      expect(endingsAfterNeutral(withSuffixes(open(), moved), 1)).toEqual(new Set(["u"]));
+    });
+
+    it("lets the second suffix keep its vowel when the first one's attached form is neutral", () => {
+      const config = withSecond(open(), suffix("æ", { allomorphs: [form("i", unstressed)] }), suffix("u"));
+      expect(endingsAfterNeutral(config, 2)).toEqual(new Set(["i u"]));
+    });
+
+    it("matches a boundary vowel to the form that the boundary vowel calls for", () => {
+      const config = withSuffixes(open(), suffix("i", {
+        openFinalNucleusReplacements: [{ sources: ["i", "e"], replacements: [["æ", 1]] }],
+        allomorphs: [form("u", { nucleus: { sounds: ["a", "æ"] } })],
+      }));
+      expect(endingsAfterNeutral(config, 2)).toEqual(new Set(["a u"]));
+    });
+
+    it("draws the same boundary vowel that decided the suffix form", () => {
+      // A drawn /a/ keeps the listed back form, and /e/ calls for the front one.
+      const config = withSuffixes(open(), suffix("u", {
+        openFinalNucleusReplacements: [{ sources: ["i"], replacements: [["a", 1], ["e", 1]] }],
+        allomorphs: [form("æ", { nucleus: { sounds: ["e"] } })],
+      }));
+      expect(endingsAfterNeutral(config, 2)).toEqual(new Set(["a u", "e æ"]));
+    });
+
     it("matches a boundary vowel to the suffix's listed vowel", () => {
       const config = withSuffixes(open(), suffix("æ", { openFinalNucleusReplacements: [{ sources: ["i"], replacements: [["u", 1]] }] }));
       const batch = createGenerator(config).generateWords(2000, { seed: 5, morphology: false });
@@ -270,7 +308,7 @@ describe("vowel harmony", () => {
     const batch = createGenerator(config).generateWords(300, { seed: 5, trace: true });
     expect(batch.every(word => back.includes(vowels(word.lexical!.syllables).at(-1)!))).toBe(true);
     expect(batch.every(word => groupsIn(vowels(word.lexical!.syllables)) === 1)).toBe(true);
-    expect(batch.some(word => word.trace!.morphology!.harmonyRedraws === 1)).toBe(true);
+    expect(batch.some(word => word.trace!.morphology!.harmonyRedraws! > 0)).toBe(true);
   });
 
   it("rejects a neutral root too when the suffix's own listed vowel is the problem", () => {
@@ -281,8 +319,6 @@ describe("vowel harmony", () => {
     for (const phone of config.phonology.phonemes) if (phone.sound === "e") phone.nucleusWordPosition = { initial: 1, medial: 1, final: 0 };
     const batch = createGenerator(config).generateWords(300, { seed: 5, trace: true });
     expect(new Set(batch.map(word => vowels(word.lexical!.syllables).at(-1)))).toEqual(new Set(["a"]));
-    // Two searches: one ruled out the neutral root, the other the front one.
-    expect(batch.some(word => word.trace!.morphology!.harmonyRedraws === 2)).toBe(true);
   });
 
   it("draws from the other group when a boundary vowel defeats a stress redraw", () => {
@@ -299,11 +335,41 @@ describe("vowel harmony", () => {
     expect(batch.every(word => word.every(vowel => !back.includes(vowel)))).toBe(true);
   });
 
+  it("draws another root of the same group when only some of them fit the suffix", () => {
+    // The suffix can end a stressed word only as /ku/ or /ky/, the form it takes after /a/ or /æ/.
+    const config = withSuffixes(harmonic(), suffix("i", {
+      stressEffect: "primary",
+      allomorphs: [{ phonemes: ["k", "u"], syllableCount: 1, syllables: [{ onset: ["k"], nucleus: ["u"], coda: [] }],
+        boundarySyllable: { nucleus: { sounds: ["a", "æ"] } } }],
+    }));
+    config.phonology.stress = { rule: "first", nucleus: { stressedNucleusBan: ["i", "a", "æ"] } };
+    for (const phone of config.phonology.phonemes) {
+      if (["u", "y"].includes(phone.sound)) phone.nucleusWordPosition = { initial: 1, medial: 1, final: 0 };
+    }
+    config.targets = { phonemeLengthWeights: [[4, 1]], phonemeToSyllableWeights: { 4: [[2, 1]] } };
+    const endings = words(config).map(word => vowels(word.lexical!.syllables).slice(-2).join(" "));
+    expect(new Set(endings)).toEqual(new Set(["a u", "æ y"]));
+  });
+
+  it("draws another root when an unstressed vowel changes the root's group", () => {
+    // Back roots cannot carry the suffix's stress, and a neutral root starting with /i/ becomes a back one.
+    const config = withSuffixes(open(), suffix("i", {
+      written: "kiki", stressEffect: "primary", phonemes: ["k", "i", "k", "i"], syllableCount: 2,
+      syllables: [{ onset: ["k"], nucleus: ["i"], coda: [] }, { onset: ["k"], nucleus: ["i"], coda: [] }],
+    }));
+    config.phonology.stress = { rule: "last", nucleus: { stressedNucleusBan: [...back, "i"] } };
+    for (const phone of config.phonology.phonemes) if (phone.sound === "e") phone.nucleusWordPosition = { initial: 1, medial: 0, final: 1 };
+    config.root.unstressedRootNuclei = { initial: [{ source: "i", target: "u", probability: 100 }], final: [] };
+    config.targets = { phonemeLengthWeights: [[4, 1]], phonemeToSyllableWeights: { 4: [[2, 1]] } };
+    const batch = words(config).map(word => vowels(word.lexical!.syllables));
+    expect(batch.every(word => front.includes(word[2]) && groupsIn(word) === 1)).toBe(true);
+  });
+
   it("still reports a suffix that no root can carry", () => {
     const config = withSuffixes(harmonic(), suffix("i", { stressEffect: "primary" }));
     config.phonology.stress = { rule: "first", nucleus: { stressedNucleusBan: ["i"] } };
     config.phonology.checkedVowels = [...back, ...front];
-    expect(() => words(config, 20)).toThrow(/no legal/);
+    expect(() => words(config, 20)).toThrow(/None of 1001 roots had a legal vowel for the stress of "-ki"/);
   });
 
   it("does not change a consonant that shares its symbol with a grouped vowel", () => {
@@ -329,11 +395,22 @@ describe("vowel harmony", () => {
     expect(new Set(changed.map(({ syllables }) => syllables[1].onset[0].sound))).toEqual(new Set(["l"]));
   });
 
-  it("accepts fitted spelling when affixes are switched off", () => {
+  it("records no suffix change without the rule, even if a suffix lists its sounds inconsistently", () => {
+    const config = withSuffixes(harmonic(), suffix("a", { phonemes: ["a"] }));
+    delete config.phonology.vowelHarmony;
+    expect(createGenerator(config).generateWord({ seed: 1, trace: true }).trace!.morphology).not.toHaveProperty("vowelHarmony");
+  });
+
+  it("accepts fitted spelling when no word can take a suffix", () => {
     const root = { ...englishConfig.root, engine: "phonotactics" as const };
     const phonology = { ...englishConfig.phonology, vowelHarmony: { groups: [["æ"], ["ɛ"]] } };
-    const morphology = { ...englishConfig.morphology!, enabled: false };
-    expect(createGenerator({ ...englishConfig, root, phonology, morphology }).generateWord({ seed: 1 }).written.clean).not.toBe("");
+    const { morphology } = englishConfig;
+    const { templateWeights } = morphology!;
+    const none = { bare: 1, prefixed: 1, suffixed: 0, both: 0 };
+    const build = (changes: object) => createGenerator({ ...englishConfig, root, phonology, morphology: { ...morphology!, ...changes } });
+    expect(build({ enabled: false }).generateWord({ seed: 1 }).written.clean).not.toBe("");
+    expect(build({ templateWeights: none }).generateWord({ seed: 1 }).written.clean).not.toBe("");
+    expect(() => build({ templateWeights: { ...none, byRootSyllables: { 2: templateWeights } } })).toThrow(/direct writer/);
   });
 
   it("reads groups from getters and copies them", () => {

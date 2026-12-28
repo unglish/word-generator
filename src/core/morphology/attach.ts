@@ -248,16 +248,37 @@ export function resolveAllomorph(
   };
 }
 
-/** After a neutral root, the suffix's own listed vowels decide the word's group. */
-export function settleSuffixVowels(harmony: WordHarmony, { syllables }: Pick<AffixForm, "syllables">): void {
-  for (const { nucleus } of syllables ?? []) harmony.settle(nucleus);
+/**
+ * After a neutral root, the suffix's listed vowels decide the word's group. Its
+ * form can depend on the vowels and stress beside it, so attach it to a copy
+ * first to see which form the word gets.
+ */
+export function settleOnSuffix<Context extends WordGenerationContext>(
+  context: Context, harmony: WordHarmony, attach: (copy: Context, asListed: WordHarmony) => PreparedMorphology,
+): void {
+  if (harmony.settled) return;
+  const { rand } = context;
+  const draws: number[] = [];
+  const copy: Context = {
+    ...context,
+    word: { ...context.word, syllables: cloneSyllables(context.word.syllables) },
+    trace: undefined,
+    rand: () => {
+      const draw = rand();
+      draws.push(draw);
+      return draw;
+    },
+  };
+  const { suffix } = attach(copy, new WordHarmony(undefined, []));
+  for (const { nucleus } of suffix?.resolved.syllables ?? []) harmony.settle(nucleus);
+  // The word itself makes the same draws.
+  context.rand = () => draws.shift() ?? rand();
 }
 
 /** Change the suffix's vowels to the word's group. A consonant can share a vowel's symbol, so leave those alone. */
 function matchSuffixVowels(suffix: ResolvedAffix, harmony: WordHarmony): ResolvedAffix {
   const { resolved } = suffix;
-  if (!resolved.syllables?.length) return suffix;
-  settleSuffixVowels(harmony, resolved);
+  if (!harmony.follows || !resolved.syllables?.length) return suffix;
   const syllables = resolved.syllables.map((syllable) => ({ ...syllable, nucleus: syllable.nucleus.map((sound) => harmony.match(sound)) }));
   const phonemes = syllables.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda]);
   return { ...suffix, resolved: { ...resolved, phonemes, syllables } };
@@ -571,7 +592,9 @@ export function prepareSecondSuffix(rt: GeneratorRuntime, context: WordGeneratio
   const onset = second.syllables?.[0]?.onset[0];
   if (onset !== undefined && last.coda.at(-1)?.sound === onset) last.coda.pop();
   const index = context.word.syllables.length - 1;
-  prepared.second = { prepared: prepareMorphology(rt, context, { template: "suffixed", suffix: second }, prepared.harmony), host };
+  const plan = { template: "suffixed", suffix: second } as const;
+  settleOnSuffix(context, prepared.harmony, (copy, asListed) => prepareMorphology(rt, copy, plan, asListed));
+  prepared.second = { prepared: prepareMorphology(rt, context, plan, prepared.harmony), host };
   const stressed = optionalSetting(first, "stressedNucleus");
   const syllable = context.word.syllables[index];
   if (stressed && syllable.stress === "ˈ") syllable.nucleus = [phonemeResolver(rt)(prepared.harmony.match(stressed))];

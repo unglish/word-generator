@@ -81,6 +81,12 @@ function pickTemplate(
   return getWeightedOption([["bare", w.bare], ["suffixed", w.suffixed], ["prefixed", w.prefixed], ["both", w.both]], rand);
 }
 
+/** Whether any root length can take a suffix. */
+export function drawsSuffixes({ enabled, suffixes, templateWeights }: MorphologyConfig): boolean {
+  return enabled && suffixes.length > 0
+    && [templateWeights, ...Object.values(templateWeights.byRootSyllables ?? {})].some(({ suffixed, both }) => suffixed > 0 || both > 0);
+}
+
 function hasPositiveWeight(affix: Affix): boolean {
   return Number.isFinite(affix.frequency) && affix.frequency > 0;
 }

@@ -45,9 +45,19 @@ export class WordHarmony {
     this.group = harmonyGroup(harmony, root);
   }
 
+  /** Whether vowels now have a group to match. */
+  get follows(): boolean {
+    return this.group !== undefined;
+  }
+
+  /** Whether nothing can change the group any more. */
+  get settled(): boolean {
+    return !this.harmony || this.group !== undefined;
+  }
+
   settle(sounds: Iterable<string>): void {
-    if (!this.harmony || this.group !== undefined) return;
-    for (const sound of sounds) this.group ??= this.harmony.places.get(sound)?.group;
+    if (this.settled) return;
+    for (const sound of sounds) this.group ??= this.harmony!.places.get(sound)?.group;
   }
 
   fits(sound: string): boolean {
