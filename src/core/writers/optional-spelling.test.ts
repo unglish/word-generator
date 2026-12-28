@@ -9,7 +9,12 @@ const mapping = { k: "k", a: "a", u: "u", m: "m" };
 
 describe("spelling without a dictionary", () => {
   it("maps lexical sounds before aspiration, with no random spelling draws", () => {
-    const generator = createGenerator(cvLanguage());
+    const config = cvLanguage();
+    config.pronunciation.aspiration = {
+      enabled: true, targets: [{ segment: "onset", sounds: ["k"] }],
+      rules: [{ id: "initial", when: { wordInitial: true }, probability: 100 }], fallbackProbability: 0,
+    };
+    const generator = createGenerator(config);
     const { value: word, draws } = withStageDraws(() => generator.generateWord(options));
     expect(word.pronunciation).toBe("ˈkʰa.mu.ma");
     expect(word.written).toEqual({ clean: "kamuma", hyphenated: "ka&shy;mu&shy;ma" });

@@ -9,8 +9,6 @@ import type { SyllableShapePlan } from "../types.js";
 import type { RNG } from "../utils/random.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
 
-const DEFAULT_PLAN_GUARD_PROBABILITY = 98;
-
 export interface ShapeLengthLimits {
   maxOnsetLength: number;
   maxCodaLength: number;
@@ -46,7 +44,7 @@ export interface RootEdgeLengths {
 }
 
 const guardProbOf = (rt: { planGuardProbability?: number }): number =>
-  rt.planGuardProbability ?? DEFAULT_PLAN_GUARD_PROBABILITY;
+  rt.planGuardProbability ?? 0;
 
 function getOnsetLengthWeights(rt: ShapePlannerRuntime, syllableCount: number, prevCodaLength: number | undefined): [number, number][] {
   const { onsetLength } = rt.shape;

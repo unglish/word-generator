@@ -2,7 +2,6 @@ import { matchesPhoneme } from "../../utils/phonemes.js";
 import { cloneSyllables } from "../lexical.js";
 import type { Phoneme, Syllable, WordGenerationContext } from "../../types.js";
 import {
-  defaultFallbackBridgeOnsets,
   type Affix,
   type AffixSyllable,
   type AllomorphVariant,
@@ -41,7 +40,7 @@ function realizeBoundaryHiatus(
   fallbackEnabled: boolean,
 ): void {
   if (left.coda.length > 0 || right.onset.length > 0) return;
-  const bridges = rt.morphology?.boundaryPolicy?.fallbackBridgeOnsets ?? defaultFallbackBridgeOnsets();
+  const bridges = rt.morphology?.boundaryPolicy?.fallbackBridgeOnsets ?? [];
   const options: [Phoneme, number][] = fallbackEnabled
     ? resolveWeightedPhonemes(bridges, rt.phonemeBySound)
     : [];

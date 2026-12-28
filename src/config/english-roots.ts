@@ -6,7 +6,6 @@
  */
 import type { EnglishVariety } from "./english-variety.js";
 import {
-  defaultFallbackBridgeOnsets,
   type BoundaryClusterConstraintRule,
   type ClusterConstraint,
   type ClusterLimits,
@@ -138,7 +137,7 @@ export const englishHiatusPolicy = ({ lexicon }: EnglishVariety): HiatusPolicy =
   planGuardProbability: 98,
   // Rare-but-nonzero post-vowel glide onsets (CMU-aligned direction).
   postVowelGlideMultiplier: 0.08,
-  fallbackBridgeOnsets: defaultFallbackBridgeOnsets(),
+  fallbackBridgeOnsets: [["h", 100]],
 });
 
 export const englishRootRepetition: RootRepetitionPolicy = {

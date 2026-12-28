@@ -293,13 +293,30 @@ await pool.close();
     throw new Error(`parallel NODE_OPTIONS check failed with ${envStatus}`);
   }
   const tsc = join(root, "node_modules/typescript/bin/tsc");
-  for (const name of ["packed-root-repairs", "packed-word-types"]) {
+  copyFileSync(join(root, "examples", "tamiku.mts"), join(consumer, "tamiku.mts"));
+  for (const name of ["packed-root-repairs", "packed-word-types", "packed-portability"]) {
     process.stdout.write(`checking ${name} from a strict TypeScript consumer…\n`);
     const fixture = `${name}.mts`;
     copyFileSync(join(root, "scripts/fixtures", fixture), join(consumer, fixture));
     await run(nodeBin, [tsc, "--strict", "--module", "NodeNext", "--target", "ESNext", fixture], { cwd: consumer });
-    await run(nodeBin, [`${name}.mjs`], { cwd: consumer });
+    process.stdout.write(await run(nodeBin, [`${name}.mjs`], { cwd: consumer }));
   }
+
+  // Check the entire import graph, including modules a bundler could discard.
+  const { metafile } = await esbuild({
+    absWorkingDir: consumer, entryPoints: ["tamiku.mjs"], bundle: true, metafile: true,
+    format: "esm", platform: "node", treeShaking: false, write: false,
+  });
+  const inputs = Object.keys(metafile.inputs);
+  const dist = "node_modules/@unglish/word-generator/dist/";
+  if (!inputs.includes(dist + "core/index.js")) throw new Error("Tamiku did not load the installed core");
+  const allowed = /^(core\/|utils\/|types\.js$|config\/(builtin-ids|copy-settings|language|optional-setting)\.js$)/;
+  for (const path of inputs) {
+    if (path !== "tamiku.mjs" && !(path.startsWith(dist) && allowed.test(path.slice(dist.length)))) {
+      throw new Error(`Unexpected dependency in the standalone language: ${path}`);
+    }
+  }
+  process.stdout.write("Tamiku loaded the installed core without English modules\n");
 
   // The pool starts its workers from a file next to its own, so it stays outside the bundle.
   const pool = "@unglish/word-generator/parallel";

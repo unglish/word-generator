@@ -19,6 +19,10 @@ Each retry keeps those choices and draws a new syllable plan from `plan_shape`.
 
 ## Building roots without a root dictionary
 
+For a complete language with its own sounds, stress, spelling and no English
+imports, see [Tamiku](../examples/tamiku.mts). It uses the
+`@unglish/word-generator/core` entry point.
+
 This example borrows the English sounds and spelling. It sets its own length
 weights and stresses the first syllable. Each root has two syllables,
 each with one starting consonant, one vowel and no ending consonant.

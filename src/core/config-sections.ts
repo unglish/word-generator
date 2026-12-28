@@ -7,11 +7,11 @@ import { copySettings } from "../config/copy-settings.js";
 import { DEFAULT_ROOT_ENGINE_ID, DIRECT_WRITER_ID, NO_WRITER_ID, PHONOTACTICS_ENGINE_ID } from "../config/builtin-ids.js";
 import {
   DEFAULT_ROOT_REPAIRS,
-  defaultFallbackBridgeOnsets,
   directMapping,
   readFallbackSpelling,
   writerId,
   resolveAspirationRules,
+  resolveConsonantRules,
   resolveRootReadings,
   validateConfig,
   type GenerationWeights,
@@ -110,6 +110,7 @@ function phonologySection(config: LanguageConfig["phonology"]): Omit<PhonologySe
     invalidClusters: config.invalidClusters,
     syllableStructure: config.syllableStructure,
     clusterLimits: config.clusterLimits,
+    consonantRules: resolveConsonantRules(config),
     sonorityConstraints: config.sonorityConstraints,
     codaConstraints: config.codaConstraints,
     clusterConstraint: config.clusterConstraint,
@@ -141,7 +142,7 @@ function rootSection(config: LanguageConfig["root"]): RootSection {
     },
     vowelPairs: hiatusPolicy?.vowelPairs,
     postVowelGlideMultiplier: hiatusPolicy?.postVowelGlideMultiplier ?? 1,
-    hiatusBridges: hiatusPolicy?.fallbackBridgeOnsets ?? (phonotactics ? [] : defaultFallbackBridgeOnsets()),
+    hiatusBridges: hiatusPolicy?.fallbackBridgeOnsets ?? [],
     boundaryDrops: boundaryPolicy,
     medialCodaDrops: optionalSetting(config, "medialCodaDrops"),
     medialOnsetAlternations: optionalSetting(config, "medialOnsetAlternations"),
@@ -150,8 +151,8 @@ function rootSection(config: LanguageConfig["root"]): RootSection {
 
 function pronunciationSection(config: LanguageConfig): PronunciationSection {
   return {
-    aspiration: resolveAspirationRules(config.pronunciation.aspiration),
-    vowelReduction: config.pronunciation.vowelReduction,
+    aspiration: resolveAspirationRules(optionalSetting(config.pronunciation, "aspiration")),
+    vowelReduction: optionalSetting(config.pronunciation, "vowelReduction"),
     prevocalicOnly: optionalSetting(config.pronunciation, "prevocalicOnly") ?? [],
     rootRepetition: optionalSetting(config.pronunciation, "rootRepetition"),
     ...resolveRootReadings(config),
@@ -212,6 +213,7 @@ export function configSections(config: LanguageConfig): ConfigSections {
 export function junctionSonority({ phonology, root }: LanguageConfig): JunctionSonority {
   return {
     sonorityHierarchy: phonology.sonorityHierarchy,
+    consonantRules: resolveConsonantRules(phonology),
     sonorityConstraints: phonology.sonorityConstraints,
     medialOnsetAlternations: root.medialOnsetAlternations,
   };

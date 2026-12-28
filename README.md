@@ -121,6 +121,21 @@ dictionary](./docs/e3-engine-bakeoff.md#building-roots-without-a-root-dictionary
 for a two-syllable example. You can also choose a
 [stress rule](./docs/pronunciation-config-migration.md#stress-schema) without a dictionary.
 
+### Starting without English data
+
+Import `createGenerator` and `LanguageConfig` from `@unglish/word-generator/core`
+to build a language without loading English sounds, rules or dictionary tables.
+The main entry point and the worker pool still include English.
+
+[Tamiku](./examples/tamiku.mts) is a complete invented language. Each syllable
+has one consonant and one vowel. Tamiku allows /ta/ and /ki/ and forbids /ti/.
+It stresses the second-to-last syllable and writes one letter per sound.
+After building the package, run `node examples/tamiku.mts` with Node 24.
+Seed 42 prints `lamupaki la.muˈpa.ki`.
+
+The example uses the engine's single-phoneme nucleus and stress rules. It
+doesn't model tone or cover every human sound inventory.
+
 ### Choosing a spelling
 
 Omit `spelling` or set `spelling: { writer: "none" }` for pronunciation alone.
@@ -264,6 +279,28 @@ const generator = createGenerator({
 ```
 
 ## Migrating custom language settings
+
+Custom languages now opt in to the following English sound rules. Both
+built-in English varieties already set them.
+
+- `pronunciation: {}` leaves stops unaspirated. To keep the old probabilities,
+  supply `pronunciation.aspiration` from the English config.
+- Without `root.hiatusPolicy`, the shape planner allows adjacent vowels and
+  the generator inserts no consonant between them. To keep the old guard,
+  set `planGuardProbability` to 98, `postVowelGlideMultiplier` to 1 and
+  `fallbackBridgeOnsets` to `[["h", 100]]` in that policy if /h/ is an onset.
+  Set `morphology.boundaryPolicy.fallbackBridgeOnsets` separately for affixes.
+- Each setting under `phonology.consonantRules` defaults to `false`. Set all
+  five to `true` to keep the old checks. Explicit bans and allowed cluster
+  lists still apply independently.
+
+| Setting | What it checks |
+| --- | --- |
+| `avoidClusterRepetition` | Repeated sounds inside a cluster, allowing nonadjacent repeats in attested coda extensions |
+| `onsetSonority` | Rising sonority, place and stop restrictions in unlisted starting clusters |
+| `codaSonority` | Falling sonority and permitted exceptions in ending clusters |
+| `junctionSonority` | Sonority across a syllable boundary with at least three consonants |
+| `junctionArticulation` | Repeated consonants and combinations of place, manner and voicing across syllables |
 
 `validateConfig` and `createGenerator` reject these retired settings, including
 values supplied by an object spread or a proxy's `get` trap.
