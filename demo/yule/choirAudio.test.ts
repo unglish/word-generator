@@ -38,6 +38,8 @@ class FakeAudioContext {
   bufferSourceStarts = 0;
   bufferSourceStops = 0;
   readonly bufferSourceStartTimes: number[] = [];
+  /** every source started, with the samples it plays */
+  readonly started: Array<{ when: number; offset: number; data: Float32Array }> = [];
   private readonly listeners = new Map<string, Set<() => void>>();
 
   constructor(initialState: AudioContextState = "running") {
@@ -112,19 +114,21 @@ class FakeAudioContext {
 
   createBufferSource(): AudioBufferSourceNode {
     this.bufferSourceCreations += 1;
-    return {
-      buffer: null,
+    const source = {
+      buffer: null as AudioBuffer | null,
       onended: null,
       connect: () => undefined,
       disconnect: () => undefined,
-      start: (when = 0) => {
+      start: (when = 0, offset = 0) => {
         this.bufferSourceStarts += 1;
         this.bufferSourceStartTimes.push(when);
+        this.started.push({ when, offset, data: source.buffer?.getChannelData(0) ?? new Float32Array(0) });
       },
       stop: () => {
         this.bufferSourceStops += 1;
       },
-    } as unknown as AudioBufferSourceNode;
+    };
+    return source as unknown as AudioBufferSourceNode;
   }
 }
 
@@ -1304,5 +1308,177 @@ describe("ChoirAudioEngine error cleanup", () => {
 
     await expect(prepPromise).rejects.toThrow("wasm init failed");
     expect(workers[0].terminated).toBe(true);
+  });
+});
+
+describe("ChoirAudioEngine streaming playback", () => {
+  const SR = SYNTH_SAMPLE_RATE;
+  /** what the worker makes for a plan this long */
+  const samplesFor = (durationSec: number) => Math.ceil((durationSec + 0.25) * SR);
+  const tone = (length: number) => Float32Array.from({ length }, (_, i) => Math.sin(i * 0.013));
+
+  async function streamingEngine() {
+    const workers: FakeWorker[] = [];
+    const ctx = new FakeAudioContext("running");
+    const clock = { ms: 0 };
+    const engine = new ChoirAudioEngine({
+      createWorker: () => {
+        const w = new FakeWorker();
+        workers.push(w);
+        return w as unknown as Worker;
+      },
+      getWasmModule: () => FAKE_MODULE,
+      unlockIos: () => undefined,
+      createAudioContext: () => ctx as unknown as AudioContext,
+      now: () => clock.ms,
+    });
+    return { workers, ctx, clock, engine };
+  }
+
+  /** Answers the worker's ready, and returns a way to send its job's audio. */
+  async function job(worker: FakeWorker, pcm: Float32Array) {
+    worker.emitMessage({ type: "ready" });
+    await flushMicrotasks();
+    const msg = worker.posted.find((m) => m.type === "render");
+    if (msg?.type !== "render") throw new Error("no render posted");
+    let sent = 0;
+    return {
+      chunk(toSec: number) {
+        const to = Math.min(pcm.length, Math.round(toSec * SR));
+        worker.emitMessage({
+          type: "chunk",
+          jobId: msg.jobId,
+          pcm: pcm.slice(sent, to),
+          frames: makeTelemetryFrames(Math.round(((to - sent) / SR) * 30), sent / SR),
+          telemetryHz: 30,
+          totalSamples: pcm.length,
+        });
+        sent = to;
+      },
+      done() {
+        worker.emitMessage({
+          type: "done",
+          jobId: msg.jobId,
+          pcm: pcm.slice(sent),
+          sampleRate: SR,
+          durationSec: msg.durationSec,
+          telemetryHz: 30,
+          frames: [],
+        });
+        sent = pcm.length;
+      },
+    };
+  }
+
+  /** Mixes what the context was asked to play, from `startAt`, back into one track. */
+  function mixdown(ctx: FakeAudioContext, startAt: number, length: number): Float32Array {
+    const out = new Float32Array(length);
+    for (const { when, offset, data } of ctx.started.filter((s) => s.when >= startAt)) {
+      const at = Math.round((when - startAt + offset) * SR);
+      const skip = Math.round(offset * SR);
+      for (let i = skip; i < data.length && at - skip + i < length; i += 1) out[at - skip + i] += data[i];
+    }
+    return out;
+  }
+
+  it("starts the choir once rendering is safely ahead, and plays every sample once as the rest arrives", async () => {
+    const { workers, ctx, clock, engine } = await streamingEngine();
+    const pcm = tone(samplesFor(10));
+    let prepared = false;
+    const prep = engine.prepareChoir("carol:stream", { lead: makeSpec(10, 222) }).then((r) => {
+      prepared = true;
+      return r;
+    });
+    await flushMicrotasks();
+    const lead = await job(workers[0], pcm);
+
+    clock.ms = 200;
+    lead.chunk(1);
+    await flushMicrotasks();
+    expect(prepared).toBe(false);
+
+    clock.ms = 400;
+    lead.chunk(2);
+    expect(await prep).toEqual({ durationSec: 10 });
+
+    const startAt = 1;
+    const play = engine.playPreparedChoir("carol:stream", { resolveStartAt: () => startAt });
+    expect(play).toEqual({ durationSec: 10, startAt });
+    const scheduledAtStart = ctx.started.length;
+
+    for (let sec = 2.5; sec < 10.25; sec += 0.5) lead.chunk(sec);
+    lead.done();
+    expect(ctx.started.length).toBeGreaterThan(scheduledAtStart + 5);
+
+    const heard = mixdown(ctx, startAt, pcm.length);
+    let worst = 0;
+    for (let i = 0; i < pcm.length; i += 1) worst = Math.max(worst, Math.abs(heard[i] - pcm[i]));
+    expect(worst).toBeLessThan(1e-6);
+
+    ctx.currentTime = startAt + 4;
+    expect(engine.isPlaying()).toBe(true);
+    expect(engine.telemetryFor("lead")?.beatStep).toBe(0);
+  });
+
+  it("waits longer when rendering is slower than playback", async () => {
+    const { workers, clock, engine } = await streamingEngine();
+    let prepared = false;
+    const prep = engine.prepareChoir("carol:slow", { lead: makeSpec(10, 222) }).then((r) => {
+      prepared = true;
+      return r;
+    });
+    await flushMicrotasks();
+    const lead = await job(workers[0], tone(samplesFor(10)));
+
+    // Half real time: the last 4 seconds of the song would arrive too late.
+    for (let sec = 1; sec <= 6; sec += 1) {
+      clock.ms = sec * 2000;
+      lead.chunk(sec);
+    }
+    await flushMicrotasks();
+    expect(prepared).toBe(false);
+
+    clock.ms = 14000;
+    lead.chunk(7);
+    expect(await prep).toEqual({ durationSec: 10 });
+  });
+
+  it("starts the dedication before its render finishes", async () => {
+    const { workers, ctx, clock, engine } = await streamingEngine();
+    const pcm = tone(samplesFor(6));
+    const narration = engine.renderAndPlayNarration("dedication:stream", makeSpec(6, 111));
+    await flushMicrotasks();
+    const narrator = await job(workers[0], pcm);
+
+    clock.ms = 300;
+    narrator.chunk(2);
+    expect(await narration).toEqual({
+      durationSec: pcm.length / SR,
+      startAt: 0.04,
+      endAt: 0.04 + pcm.length / SR,
+    });
+    expect(engine.isNarrating()).toBe(true);
+
+    narrator.chunk(4);
+    narrator.done();
+    const heard = mixdown(ctx, 0.04, pcm.length);
+    expect(Math.max(...pcm.map((v, i) => Math.abs(heard[i] - v)))).toBeLessThan(1e-6);
+  });
+
+  it("starts a stretch that arrives late at once, part way in", async () => {
+    const { workers, ctx, clock, engine } = await streamingEngine();
+    const prep = engine.prepareChoir("carol:late", { lead: makeSpec(10, 222) });
+    await flushMicrotasks();
+    const lead = await job(workers[0], tone(samplesFor(10)));
+    clock.ms = 400;
+    lead.chunk(2);
+    await prep;
+    engine.playPreparedChoir("carol:late", { resolveStartAt: () => 1 });
+
+    ctx.currentTime = 3.2;
+    lead.chunk(3);
+    const late = ctx.started.at(-1)!;
+    expect(late.when).toBe(3.2);
+    expect(late.offset).toBeGreaterThan(0.2);
   });
 });

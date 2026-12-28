@@ -3,6 +3,15 @@ import type { BodyMix, Plan, VoiceSource } from "../vocal/chimera/wasm/types.ts"
 import type { TelemetryMessage } from "../vocal/chimera/worklet/protocol.ts";
 import { unlockIosPlaybackSession } from "../vocal/iosAudio.ts";
 import type { VoicePartId } from "./carols.ts";
+import {
+  nextSegment,
+  PartStream,
+  segmentEnd,
+  segmentSamples,
+  whenAll,
+  type Segment,
+  type TelemetrySource,
+} from "./choirStream.ts";
 import type { FromSynthWorker, ToSynthWorker } from "./synthWorker.ts";
 import SynthWorker from "./synthWorker.ts?worker";
 
@@ -36,37 +45,30 @@ export interface ChoirPlayOptions {
   readonly onScheduled?: (startAt: number, durationSec: number) => void;
 }
 
-interface RenderJobResult {
-  readonly pcm: Float32Array;
-  readonly sampleRate: number;
-  readonly durationSec: number;
-  readonly telemetryHz: number;
-  readonly frames: TelemetryMessage[];
-}
-
-interface PendingJob {
-  readonly resolve: (result: RenderJobResult | null) => void;
-  readonly reject: (err: Error) => void;
-  readonly onProgress?: (fraction: number) => void;
-}
-
 interface WorkerSlot {
   readonly worker: Worker;
   readonly ready: Promise<void>;
-  readonly jobs: Map<number, PendingJob>;
+  readonly jobs: Map<number, PartStream>;
 }
 
-interface CachedPart {
-  readonly buffer: AudioBuffer;
-  readonly frames: readonly TelemetryMessage[];
-  readonly telemetryHz: number;
+interface ChoirVoice {
+  readonly part: VoicePartId;
+  readonly stream: PartStream;
   readonly gain: number;
   readonly pan: number;
 }
 
-interface CachedChoirRender {
+/** a song's voices, rendered or still rendering */
+interface ChoirRender {
+  readonly key: string;
+  readonly generation: number;
   readonly durationSec: number;
-  readonly parts: Readonly<Partial<Record<VoicePartId, CachedPart>>>;
+  readonly voices: readonly ChoirVoice[];
+}
+
+interface PlayingChoir {
+  readonly durationSec: number;
+  readonly parts: Readonly<Partial<Record<VoicePartId, TelemetrySource>>>;
 }
 
 interface ActiveSourceNode {
@@ -76,8 +78,8 @@ interface ActiveSourceNode {
 }
 
 interface ActiveNarration {
-  readonly node: ActiveSourceNode;
-  readonly part: CachedPart;
+  readonly nodes: ActiveSourceNode[];
+  readonly voice: TelemetrySource;
   readonly startTime: number;
   readonly endTime: number;
   active: boolean;
@@ -88,6 +90,8 @@ export interface ChoirAudioEngineDeps {
   readonly getWasmModule?: () => WebAssembly.Module;
   readonly unlockIos?: () => void;
   readonly createAudioContext?: () => AudioContext;
+  /** milliseconds, to measure how fast the workers render */
+  readonly now?: () => number;
 }
 
 export class ChoirAudioEngine {
@@ -98,14 +102,21 @@ export class ChoirAudioEngine {
   private readonly getWasmModule: () => WebAssembly.Module;
   private readonly unlockIos: () => void;
   private readonly createAudioContext: () => AudioContext;
+  private readonly now: () => number;
 
   private master: GainNode | null = null;
   private keepAlive: OscillatorNode | null = null;
   private workers = new Map<WorkerChannel, WorkerSlot>();
-  private cache = new Map<string, CachedChoirRender>();
-  private narrationCache = new Map<string, CachedPart>();
+  /** whole renders, most recently used last */
+  private cache = new Map<string, ChoirRender>();
+  private narrationCache = new Map<string, PartStream>();
+  /** the render prepareChoir started, playable while it finishes */
+  private loadingChoir: ChoirRender | null = null;
   private activeNodes: ActiveSourceNode[] = [];
-  private activeRender: CachedChoirRender | null = null;
+  /** finished streams' audio as one buffer, so a replay copies nothing */
+  private wholeBuffers = new WeakMap<PartStream, AudioBuffer>();
+  private activeRender: PlayingChoir | null = null;
+  private playbackToken = 0;
   private activeNarration: ActiveNarration | null = null;
   private playbackActive = false;
   private playbackStartTime = 0;
@@ -122,6 +133,7 @@ export class ChoirAudioEngine {
     this.unlockIos = deps.unlockIos ?? unlockIosPlaybackSession;
     this.createAudioContext =
       deps.createAudioContext ?? (() => new (audioContextCtor())({ latencyHint: "interactive" }));
+    this.now = deps.now ?? (() => performance.now());
   }
 
   get running(): boolean {
@@ -267,6 +279,16 @@ export class ChoirAudioEngine {
     }
   }
 
+  /**
+   * Starts every synth worker, which takes over a second, so the first Play
+   * does not wait for it. Needs the engine loaded.
+   */
+  warmWorkers(): void {
+    for (const channel of ALL_WORKER_CHANNELS) {
+      this.getWorker(channel).ready.catch(() => undefined);
+    }
+  }
+
   private abortWorkers(channels: readonly WorkerChannel[]): void {
     for (const channel of channels) {
       const slot = this.workers.get(channel);
@@ -275,8 +297,8 @@ export class ChoirAudioEngine {
       slot.worker.onerror = null;
       this.workers.delete(channel);
       slot.worker.terminate();
-      for (const pending of slot.jobs.values()) {
-        pending.resolve(null);
+      for (const stream of slot.jobs.values()) {
+        stream.abort();
       }
       slot.jobs.clear();
     }
@@ -295,7 +317,7 @@ export class ChoirAudioEngine {
     if (existing) return existing;
 
     const worker = this.createWorker();
-    const jobs = new Map<number, PendingJob>();
+    const jobs = new Map<number, PartStream>();
 
     let resolveReady!: () => void;
     let rejectReady!: (err: Error) => void;
@@ -315,31 +337,23 @@ export class ChoirAudioEngine {
         resolveReady();
         return;
       }
-      if (msg.type === "progress") {
-        jobs.get(msg.jobId)?.onProgress?.(msg.fraction);
+      if (msg.type === "chunk") {
+        jobs.get(msg.jobId)?.append(msg.pcm, msg.frames, msg.telemetryHz, msg.totalSamples);
         return;
       }
       if (msg.type === "done") {
-        const pending = jobs.get(msg.jobId);
-        if (pending) {
-          jobs.delete(msg.jobId);
-          pending.resolve({
-            pcm: msg.pcm,
-            sampleRate: msg.sampleRate,
-            durationSec: msg.durationSec,
-            telemetryHz: msg.telemetryHz,
-            frames: msg.frames,
-          });
-        }
+        const stream = jobs.get(msg.jobId);
+        jobs.delete(msg.jobId);
+        stream?.finish(msg.pcm, msg.frames, msg.telemetryHz);
         return;
       }
       if (msg.type === "error") {
         const err = new Error(msg.message);
         if (msg.jobId !== undefined) {
-          const pending = jobs.get(msg.jobId);
-          if (pending) {
+          const stream = jobs.get(msg.jobId);
+          if (stream) {
             jobs.delete(msg.jobId);
-            pending.reject(err);
+            stream.fail(err);
             return;
           }
         }
@@ -360,8 +374,8 @@ export class ChoirAudioEngine {
       if (!isReady) {
         rejectReady(err);
       }
-      for (const pending of jobs.values()) {
-        pending.reject(err);
+      for (const stream of jobs.values()) {
+        stream.fail(err);
       }
       jobs.clear();
     };
@@ -377,55 +391,40 @@ export class ChoirAudioEngine {
     return slot;
   }
 
+  /** Starts a render on the channel's worker and returns its stream. */
   private async renderOnChannel(
     channel: WorkerChannel,
     spec: ChoirPartSchedule,
     isCurrent: () => boolean,
-    onProgress?: (fraction: number) => void,
-  ): Promise<RenderJobResult | null> {
+  ): Promise<PartStream | null> {
     const slot = this.getWorker(channel);
     await slot.ready;
     if (!isCurrent() || this.workers.get(channel) !== slot) {
       return null;
     }
     const jobId = ++this.nextJobId;
-    const durationSec = Math.max(0.2, spec.plan.end);
-
-    return new Promise<RenderJobResult | null>((resolve, reject) => {
-      slot.jobs.set(jobId, { resolve, reject, onProgress });
-      const msg: ToSynthWorker = {
-        type: "render",
-        jobId,
-        body: spec.body,
-        source: spec.source,
-        plan: {
-          gestures: spec.plan.gestures.map((g) => ({ ...g, targets: { ...g.targets } })),
-          segments: spec.plan.segments,
-          end: spec.plan.end,
-        },
-        durationSec,
-        telemetryHz: TELEMETRY_HZ,
-      };
-      slot.worker.postMessage(msg);
-    });
+    const stream = new PartStream(SYNTH_SAMPLE_RATE, TELEMETRY_HZ, this.now);
+    slot.jobs.set(jobId, stream);
+    const msg: ToSynthWorker = {
+      type: "render",
+      jobId,
+      body: spec.body,
+      source: spec.source,
+      plan: {
+        gestures: spec.plan.gestures.map((g) => ({ ...g, targets: { ...g.targets } })),
+        segments: spec.plan.segments,
+        end: spec.plan.end,
+      },
+      durationSec: renderDurationSec(spec),
+      telemetryHz: TELEMETRY_HZ,
+    };
+    slot.worker.postMessage(msg);
+    return stream;
   }
 
   private stopActiveSources(): void {
-    for (const node of this.activeNodes) {
-      try {
-        node.source.onended = null;
-        node.source.stop();
-      } catch {
-        // already stopped
-      }
-      try {
-        node.source.disconnect();
-        node.gain.disconnect();
-        node.panner?.disconnect();
-      } catch {
-        // ignore disconnect errors
-      }
-    }
+    this.playbackToken += 1;
+    stopNodes(this.activeNodes);
     this.activeNodes = [];
     this.playbackActive = false;
     this.activeRender = null;
@@ -435,95 +434,159 @@ export class ChoirAudioEngine {
     const current = this.activeNarration;
     if (!current) return;
     current.active = false;
-    try {
-      current.node.source.onended = null;
-      current.node.source.stop();
-    } catch {
-      // already stopped
-    }
-    try {
-      current.node.source.disconnect();
-      current.node.gain.disconnect();
-      current.node.panner?.disconnect();
-    } catch {
-      // ignore disconnect errors
-    }
+    stopNodes(current.nodes);
     this.activeNarration = null;
   }
 
-  private playCached(
-    cached: CachedChoirRender,
-    generation: number,
-    options?: ChoirPlayOptions,
-  ): number {
+  /**
+   * Plays a stream from `startAt`, scheduling each stretch as it arrives, and
+   * calls `onEnded` when the last one ends. Stops scheduling once `isCurrent`
+   * turns false.
+   */
+  private playStream(
+    stream: PartStream,
+    startAt: number,
+    voice: { readonly gain: number; readonly pan: number | null },
+    isCurrent: () => boolean,
+    nodes: () => ActiveSourceNode[],
+    onEnded: () => void,
+  ): void {
+    let next = 0;
+    // An ended segment lets go of its samples.
+    const release = (node: ActiveSourceNode) => {
+      const playing = nodes();
+      const at = playing.indexOf(node);
+      if (at >= 0) playing.splice(at, 1);
+      stopNodes([node]);
+    };
+    let unsubscribe = () => {};
+    const pump = () => {
+      if (!isCurrent()) return unsubscribe();
+      for (let segment = nextSegment(next, stream.filled, stream.state === "done"); segment;
+        segment = nextSegment(next, stream.filled, stream.state === "done")) {
+        const node = this.playSegment(stream, segment, startAt, voice);
+        if (node) {
+          nodes().push(node);
+          node.source.onended = () => {
+            release(node);
+            if (segment.last) onEnded();
+          };
+        }
+        next = segmentEnd(segment);
+        if (segment.last) {
+          unsubscribe();
+          if (!node) onEnded();
+          return;
+        }
+      }
+      if (stream.state === "aborted" || stream.state === "failed") {
+        unsubscribe();
+        if (stream.error) console.error(stream.error);
+        onEnded();
+      }
+    };
+    unsubscribe = stream.subscribe(pump);
+    pump();
+  }
+
+  /** Schedules one segment, or as much of it as is still to come; null if it has all passed. */
+  private playSegment(
+    stream: PartStream,
+    segment: Segment,
+    startAt: number,
+    voice: { readonly gain: number; readonly pan: number | null },
+  ): ActiveSourceNode | null {
     const ctx = this.ctx;
     const master = this.master;
-    if (!ctx || !master) return 0;
+    if (!ctx || !master) return null;
+    const buffer = this.segmentBuffer(ctx, stream, segment);
+    const when = startAt + segment.from / stream.sampleRate;
+    const lateBy = ctx.currentTime - when;
+    if (lateBy >= buffer.duration) return null;
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const gain = ctx.createGain();
+    gain.gain.value = voice.gain;
+    source.connect(gain);
+    const panner =
+      voice.pan !== null && typeof ctx.createStereoPanner === "function"
+        ? ctx.createStereoPanner()
+        : null;
+    if (panner) {
+      panner.pan.value = voice.pan!;
+      gain.connect(panner);
+      panner.connect(master);
+    } else {
+      gain.connect(master);
+    }
+    if (lateBy > 0) source.start(ctx.currentTime, lateBy);
+    else source.start(when);
+    return { source, gain, panner };
+  }
+
+  private segmentBuffer(ctx: AudioContext, stream: PartStream, segment: Segment): AudioBuffer {
+    const whole = segment.from === 0 && segment.last;
+    const kept = whole ? this.wholeBuffers.get(stream) : undefined;
+    if (kept) return kept;
+    const samples = whole ? stream.pcm.subarray(0, stream.filled) : segmentSamples(stream.pcm, segment);
+    const buffer = ctx.createBuffer(1, samples.length, stream.sampleRate);
+    buffer.getChannelData(0).set(samples);
+    if (whole) this.wholeBuffers.set(stream, buffer);
+    return buffer;
+  }
+
+  private playChoir(choir: ChoirRender, options?: ChoirPlayOptions): number {
+    const ctx = this.ctx;
+    if (!ctx || !this.master) return 0;
 
     this.stopActiveSources();
-
+    const token = this.playbackToken;
+    const isCurrent = () => this.playbackToken === token;
     const startAt = Math.max(
       ctx.currentTime + PLAYBACK_START_LEAD_SEC,
       options?.resolveStartAt?.(ctx) ?? 0,
     );
-    const created: ActiveSourceNode[] = [];
-    let longestSource: AudioBufferSourceNode | null = null;
-    let longestDuration = -1;
 
-    for (const part of VOICE_PARTS) {
-      const partData = cached.parts[part];
-      if (!partData) continue;
-
-      const source = ctx.createBufferSource();
-      source.buffer = partData.buffer;
-
-      const gain = ctx.createGain();
-      gain.gain.value = partData.gain;
-
-      const panner =
-        typeof ctx.createStereoPanner === "function" ? ctx.createStereoPanner() : null;
-      if (panner) {
-        panner.pan.value = partData.pan;
-        source.connect(gain);
-        gain.connect(panner);
-        panner.connect(master);
-      } else {
-        source.connect(gain);
-        gain.connect(master);
-      }
-
-      source.start(startAt);
-      created.push({ source, gain, panner });
-
-      if (partData.buffer.duration > longestDuration) {
-        longestDuration = partData.buffer.duration;
-        longestSource = source;
-      }
-    }
-
-    this.activeNodes = created;
-    this.activeRender = cached;
+    const parts: Partial<Record<VoicePartId, TelemetrySource>> = {};
+    for (const voice of choir.voices) parts[voice.part] = voice.stream;
+    this.activeRender = { durationSec: choir.durationSec, parts };
     this.playbackStartTime = startAt;
-    this.playbackDuration = cached.durationSec;
-    this.playbackActive = created.length > 0;
+    this.playbackDuration = choir.durationSec;
+    this.playbackActive = choir.voices.length > 0;
 
-    if (longestSource) {
-      longestSource.onended = () => {
-        if (this.renderGeneration !== generation) return;
-        this.playbackActive = false;
-      };
+    let playing = choir.voices.length;
+    for (const voice of choir.voices) {
+      this.playStream(voice.stream, startAt, voice, isCurrent, () => this.activeNodes, () => {
+        playing -= 1;
+        if (isCurrent() && playing === 0) this.playbackActive = false;
+      });
     }
 
-    options?.onScheduled?.(startAt, cached.durationSec);
+    options?.onScheduled?.(startAt, choir.durationSec);
     return startAt;
   }
 
-  private async synthesizeChoir(
+  private remember<T>(cache: Map<string, T>, key: string, value: T): void {
+    cache.delete(key);
+    cache.set(key, value);
+    if (cache.size > MAX_RENDER_CACHE) {
+      const oldest = cache.keys().next().value;
+      if (oldest !== undefined) cache.delete(oldest);
+    }
+  }
+
+  /**
+   * Starts rendering every part, unless the song is cached, and waits until
+   * the streams pass `until`. The finished render is cached.
+   */
+  private async loadChoir(
     cacheKey: string,
     specs: Readonly<Partial<Record<VoicePartId, ChoirPartSchedule>>>,
     gen: number,
+    until: "ready" | "done",
     onProgress?: (pct: number) => void,
-  ): Promise<CachedChoirRender | null> {
+  ): Promise<ChoirRender | null> {
     if (!this.ctx || !this.master || this.ctx.state !== "running") {
       await this.start();
     }
@@ -533,8 +596,7 @@ export class ChoirAudioEngine {
 
     const cached = this.cache.get(cacheKey);
     if (cached) {
-      this.cache.delete(cacheKey);
-      this.cache.set(cacheKey, cached);
+      this.remember(this.cache, cacheKey, cached);
       onProgress?.(1);
       return cached;
     }
@@ -543,89 +605,58 @@ export class ChoirAudioEngine {
       const spec = specs[part];
       return spec ? ([[part, spec]] as const) : [];
     });
-
     if (entries.length === 0) {
       return null;
     }
 
-    const progressByPart = new Map<VoicePartId, number>();
-    for (const [part] of entries) {
-      progressByPart.set(part, 0);
-    }
-
-    const emitProgress = () => {
-      if (gen !== this.renderGeneration || !onProgress) return;
-      let sum = 0;
-      for (const value of progressByPart.values()) {
-        sum += value;
-      }
-      onProgress(sum / entries.length);
-    };
-
-    let rendered: ReadonlyArray<
-      readonly [VoicePartId, ChoirPartSchedule, RenderJobResult | null]
-    >;
+    const isCurrent = () => gen === this.renderGeneration;
     try {
-      rendered = await Promise.all(
-        entries.map(async ([part, spec]) => {
-          const result = await this.renderOnChannel(
-            part,
-            spec,
-            () => gen === this.renderGeneration,
-            (fraction) => {
-              progressByPart.set(part, fraction);
-              emitProgress();
-            },
-          );
-          if (result !== null) {
-            progressByPart.set(part, 1);
-            emitProgress();
-          }
-          return [part, spec, result] as const;
-        }),
+      const streams = await Promise.all(
+        entries.map(([part, spec]) => this.renderOnChannel(part, spec, isCurrent)),
       );
+      if (!isCurrent() || streams.some((stream) => stream === null)) {
+        return null;
+      }
+      const voices = entries.map(([part, spec], i) => ({
+        part,
+        stream: streams[i]!,
+        gain: spec.gain,
+        pan: spec.pan,
+      }));
+      const choir: ChoirRender = {
+        key: cacheKey,
+        generation: gen,
+        durationSec: Math.max(...entries.map(([, spec]) => renderDurationSec(spec))),
+        voices,
+      };
+      const all = voices.map((voice) => voice.stream);
+      whenAll(all, (stream) => stream.state === "done").then(
+        (done) => done && this.remember(this.cache, cacheKey, choir),
+        () => undefined,
+      );
+      this.loadingChoir = choir;
+
+      let shown = 0;
+      const passed = await whenAll(
+        all,
+        until === "ready" ? (stream) => stream.ready() : (stream) => stream.state === "done",
+        () => {
+          const share = Math.min(
+            ...all.map((stream) => (until === "ready" ? stream.readiness() : stream.received())),
+          );
+          if (share > shown && isCurrent()) {
+            shown = share;
+            onProgress?.(share);
+          }
+        },
+      );
+      return passed && isCurrent() ? choir : null;
     } catch (err) {
-      if (gen === this.renderGeneration) {
+      if (isCurrent()) {
         this.abortChoirWorkers();
       }
       throw err;
     }
-
-    if (gen !== this.renderGeneration || !this.ctx) {
-      return null;
-    }
-
-    const parts: Partial<Record<VoicePartId, CachedPart>> = {};
-    let maxDuration = 0;
-
-    for (const [part, spec, result] of rendered) {
-      if (result === null) {
-        return null;
-      }
-      const buffer = this.ctx.createBuffer(1, result.pcm.length, result.sampleRate);
-      buffer.getChannelData(0).set(result.pcm);
-      parts[part] = {
-        buffer,
-        frames: result.frames,
-        telemetryHz: result.telemetryHz,
-        gain: spec.gain,
-        pan: spec.pan,
-      };
-      maxDuration = Math.max(maxDuration, result.durationSec);
-    }
-
-    const entry: CachedChoirRender = {
-      durationSec: maxDuration,
-      parts,
-    };
-
-    this.cache.set(cacheKey, entry);
-    if (this.cache.size > MAX_RENDER_CACHE) {
-      const oldest = this.cache.keys().next().value;
-      if (oldest !== undefined) this.cache.delete(oldest);
-    }
-
-    return entry;
   }
 
   async renderAndPlayNarration(
@@ -634,78 +665,64 @@ export class ChoirAudioEngine {
     options?: { readonly startAt?: number },
   ): Promise<{ durationSec: number; startAt: number; endAt: number }> {
     const gen = ++this.narrationGeneration;
+    const isCurrent = () => gen === this.narrationGeneration;
+    const silent = { durationSec: 0, startAt: 0, endAt: 0 };
     this.stopActiveNarration();
     this.abortNarrationWorker();
 
     if (!this.ctx || !this.master || this.ctx.state !== "running") {
       await this.start();
     }
-    if (gen !== this.narrationGeneration || !this.ctx || !this.master) {
-      return { durationSec: 0, startAt: 0, endAt: 0 };
+    if (!isCurrent() || !this.ctx || !this.master) {
+      return silent;
     }
 
-    let part = this.narrationCache.get(cacheKey);
-    if (part) {
-      this.narrationCache.delete(cacheKey);
-      this.narrationCache.set(cacheKey, part);
+    let stream = this.narrationCache.get(cacheKey);
+    if (stream) {
+      this.remember(this.narrationCache, cacheKey, stream);
     } else {
-      const result = await this.renderOnChannel(
-        "narrator",
-        spec,
-        () => gen === this.narrationGeneration,
+      const rendering = await this.renderOnChannel("narrator", spec, isCurrent);
+      if (!rendering || !(await whenAll([rendering], (s) => s.ready()))) {
+        return silent;
+      }
+      whenAll([rendering], (s) => s.state === "done").then(
+        (done) => done && this.remember(this.narrationCache, cacheKey, rendering),
+        () => undefined,
       );
-      if (gen !== this.narrationGeneration || !this.ctx || !this.master || result === null) {
-        return { durationSec: 0, startAt: 0, endAt: 0 };
-      }
-
-      const buffer = this.ctx.createBuffer(1, result.pcm.length, result.sampleRate);
-      buffer.getChannelData(0).set(result.pcm);
-      part = {
-        buffer,
-        frames: result.frames,
-        telemetryHz: result.telemetryHz,
-        gain: spec.gain,
-        pan: 0,
-      };
-      this.narrationCache.set(cacheKey, part);
-      if (this.narrationCache.size > MAX_RENDER_CACHE) {
-        const oldest = this.narrationCache.keys().next().value;
-        if (oldest !== undefined) this.narrationCache.delete(oldest);
-      }
+      stream = rendering;
+    }
+    if (!isCurrent() || !this.ctx || !this.master) {
+      return silent;
     }
 
-    const ctx = this.ctx;
-    const master = this.master;
-    const startAt = Math.max(ctx.currentTime + PLAYBACK_START_LEAD_SEC, options?.startAt ?? 0);
-    const source = ctx.createBufferSource();
-    source.buffer = part.buffer;
-
-    const gain = ctx.createGain();
-    gain.gain.value = part.gain;
-
-    source.connect(gain);
-    gain.connect(master);
-    source.start(startAt);
-
-    const durationSec = part.buffer.duration;
+    const startAt = Math.max(this.ctx.currentTime + PLAYBACK_START_LEAD_SEC, options?.startAt ?? 0);
+    const durationSec = stream.totalSec;
     const endAt = startAt + durationSec;
-    const activeEntry: ActiveNarration = {
-      node: { source, gain, panner: null },
-      part,
+    const entry: ActiveNarration = {
+      nodes: [],
+      voice: stream,
       startTime: startAt,
       endTime: endAt,
       active: true,
     };
-    this.activeNarration = activeEntry;
-
-    source.onended = () => {
-      if (this.narrationGeneration !== gen) return;
-      activeEntry.active = false;
-    };
-
+    this.activeNarration = entry;
+    this.playStream(
+      stream,
+      startAt,
+      { gain: spec.gain, pan: null },
+      () => this.activeNarration === entry,
+      () => entry.nodes,
+      () => {
+        entry.active = false;
+      },
+    );
     return { durationSec, startAt, endAt };
   }
 
+  /**
+   * Renders the song until playback can start without catching up with the
+   * render, which carries on while it plays.
+   */
   async prepareChoir(
     cacheKey: string,
     specs: Readonly<Partial<Record<VoicePartId, ChoirPartSchedule>>>,
@@ -715,11 +732,11 @@ export class ChoirAudioEngine {
     this.abortChoirWorkers();
     this.stopActiveSources();
 
-    const entry = await this.synthesizeChoir(cacheKey, specs, gen, onProgress);
-    if (!entry || gen !== this.renderGeneration) {
+    const choir = await this.loadChoir(cacheKey, specs, gen, "ready", onProgress);
+    if (!choir || gen !== this.renderGeneration) {
       return { durationSec: 0 };
     }
-    return { durationSec: entry.durationSec };
+    return { durationSec: choir.durationSec };
   }
 
   playPreparedChoir(
@@ -730,15 +747,19 @@ export class ChoirAudioEngine {
       return { durationSec: 0, startAt: 0 };
     }
     const cached = this.cache.get(cacheKey);
-    if (!cached) {
+    const loading = this.loadingChoir;
+    const choir =
+      cached ??
+      (loading?.key === cacheKey && loading.generation === this.renderGeneration ? loading : null);
+    if (!choir) {
       return { durationSec: 0, startAt: 0 };
     }
-    this.cache.delete(cacheKey);
-    this.cache.set(cacheKey, cached);
-    const startAt = this.playCached(cached, this.renderGeneration, options);
-    return { durationSec: cached.durationSec, startAt };
+    if (cached) this.remember(this.cache, cacheKey, cached);
+    const startAt = this.playChoir(choir, options);
+    return { durationSec: choir.durationSec, startAt };
   }
 
+  /** Renders the whole song, then plays it. */
   async renderAndPlayChoir(
     cacheKey: string,
     specs: Readonly<Partial<Record<VoicePartId, ChoirPartSchedule>>>,
@@ -750,13 +771,13 @@ export class ChoirAudioEngine {
     this.abortChoirWorkers();
     this.stopActiveSources();
 
-    const entry = await this.synthesizeChoir(cacheKey, specs, gen, onProgress);
-    if (!entry || gen !== this.renderGeneration) {
+    const choir = await this.loadChoir(cacheKey, specs, gen, "done", onProgress);
+    if (!choir || gen !== this.renderGeneration) {
       return { durationSec: 0, startAt: 0 };
     }
 
-    const startAt = this.playCached(entry, gen, options);
-    return { durationSec: entry.durationSec, startAt };
+    const startAt = this.playChoir(choir, options);
+    return { durationSec: choir.durationSec, startAt };
   }
 
   isNarrating(): boolean {
@@ -778,10 +799,10 @@ export class ChoirAudioEngine {
       this.ctx.currentTime < narration.endTime
     ) {
       if (part !== "lead") return null;
-      const frames = narration.part.frames;
+      const frames = narration.voice.frames;
       if (frames.length === 0) return null;
       const index = Math.floor(
-        (this.ctx.currentTime - narration.startTime) * narration.part.telemetryHz,
+        (this.ctx.currentTime - narration.startTime) * narration.voice.telemetryHz,
       );
       if (index < 0 || index >= frames.length) return null;
       return frames[index];
@@ -829,6 +850,29 @@ export class ChoirAudioEngine {
     this.stopActiveSources();
     this.stopActiveNarration();
     this.abortWorkers(ALL_WORKER_CHANNELS);
+  }
+}
+
+/** how long a part's render runs, which is how long the song plays */
+function renderDurationSec(spec: ChoirPartSchedule): number {
+  return Math.max(0.2, spec.plan.end);
+}
+
+function stopNodes(nodes: readonly ActiveSourceNode[]): void {
+  for (const node of nodes) {
+    try {
+      node.source.onended = null;
+      node.source.stop();
+    } catch {
+      // already stopped
+    }
+    try {
+      node.source.disconnect();
+      node.gain.disconnect();
+      node.panner?.disconnect();
+    } catch {
+      // ignore disconnect errors
+    }
   }
 }
 
