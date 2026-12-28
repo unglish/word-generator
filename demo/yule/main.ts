@@ -850,6 +850,7 @@ function scheduleBackingTransition(
       beatsPerBar: currentSheet.carol.backing.beatsPerBar,
       feel: currentSheet.carol.backing.feel,
       totalDurationSec: currentSheet.durationSec,
+      bars: currentSheet.bars,
       countInStartAt,
       countInChord: currentSheet.carol.backing.vampChords[0],
     },

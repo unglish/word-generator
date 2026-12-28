@@ -409,6 +409,30 @@ describe("buildCarolBackingEvents", () => {
     expect(organBeforeTail.length).toBeGreaterThan(0);
     expect(organBeforeTail[0].timeSec + organBeforeTail[0].durationSec).toBeGreaterThan(3.75);
   });
+
+  it("puts the downbeat accents on the carol's own bar lines when a bar has three beats", () => {
+    // 120 BPM (0.5 s a beat): a 4-beat bar, a 3-beat bar, then a 4-beat bar.
+    const steps: readonly BackingCarolStep[] = Array.from({ length: 11 }, (_, i) => ({
+      startSec: i * 0.5,
+      durationSec: 0.5,
+      leadMidi: 72,
+      upperMidi: 76,
+      bassMidi: 60,
+    }));
+    const bars = [
+      { startSec: 0, beats: 4 },
+      { startSec: 2, beats: 3 },
+      { startSec: 3.5, beats: 4 },
+    ];
+    const events = buildCarolBackingEvents(steps, 120, 4, "oompah", 5.5, bars);
+    const accents = events
+      .filter((ev) => ev.instrument === "celesta" && ev.velocity === 0.5)
+      .map((ev) => ev.timeSec);
+    expect(accents).toEqual([0, 2, 3.5]);
+    // The oompah bass answers on beat 3 of a 4-beat bar and on the last beat of a 3-beat bar.
+    const bassTimes = events.filter((ev) => ev.instrument === "bass").map((ev) => ev.timeSec);
+    expect(bassTimes).toEqual([0, 1, 2, 3, 3.5, 4.5]);
+  });
 });
 
 describe("MidiBackingEngine", () => {

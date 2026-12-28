@@ -33,8 +33,15 @@ export interface CountInSchedule {
   readonly beatSec: number;
 }
 
+/** A bar of the carol, for a carol whose bars are not all the same length. */
+export interface BackingBar {
+  readonly startSec: number;
+  readonly beats: number;
+}
+
 export interface CarolTransitionSpec extends Pick<BackingVampSpec, "bpm" | "beatsPerBar" | "feel"> {
   readonly totalDurationSec?: number;
+  readonly bars?: readonly BackingBar[];
   readonly countInStartAt?: number;
   readonly countInChord?: readonly number[];
 }
@@ -328,6 +335,37 @@ export function buildVampBarEvents(barIndex: number, spec: BackingVampSpec): rea
   return events;
 }
 
+interface GridBeat {
+  readonly timeSec: number;
+  readonly beatInBar: number;
+  readonly beatsInBar: number;
+}
+
+// Every beat of the carol with its place in the bar. Without bars, every bar
+// has the carol's usual length.
+function beatGrid(
+  bars: readonly BackingBar[] | undefined,
+  beatsPerBar: number,
+  beatSec: number,
+  totalSec: number,
+): GridBeat[] {
+  const grid: GridBeat[] = [];
+  if (bars && bars.length > 0) {
+    for (const bar of bars) {
+      const count = Math.max(1, Math.round(bar.beats));
+      for (let beat = 0; beat < count; beat += 1) {
+        grid.push({ timeSec: bar.startSec + beat * beatSec, beatInBar: beat, beatsInBar: count });
+      }
+    }
+    return grid;
+  }
+  const totalBeats = Math.ceil(totalSec / beatSec);
+  for (let beat = 0; beat < totalBeats; beat += 1) {
+    grid.push({ timeSec: beat * beatSec, beatInBar: beat % beatsPerBar, beatsInBar: beatsPerBar });
+  }
+  return grid;
+}
+
 function findActiveStep(steps: readonly BackingCarolStep[], timeSec: number): BackingCarolStep {
   let fallback = steps[0];
   for (let i = 0; i < steps.length; i += 1) {
@@ -435,6 +473,7 @@ export function buildCarolBackingEvents(
   beatsPerBar: 3 | 4,
   feel: BackingFeel,
   totalDurationSec?: number,
+  bars?: readonly BackingBar[],
 ): readonly MidiEvent[] {
   const validSteps = steps
     .filter(
@@ -467,6 +506,9 @@ export function buildCarolBackingEvents(
   if (totalSec <= 0) return [];
 
   const events: MidiEvent[] = [];
+  const beats = beatGrid(bars, safeBeats, beatSec, totalSec);
+  const downbeats = beats.filter((beat) => beat.beatInBar === 0).map((beat) => beat.timeSec);
+  let downbeatCursor = 0;
 
   // 1. Warm cheesy organ pad/chords following the 3-part harmony, ducked behind voices.
   interface OrganSpan {
@@ -481,8 +523,12 @@ export function buildCarolBackingEvents(
     const velocity = step.refrain ? 0.48 : feel === "hymn" ? 0.44 : 0.38;
     const stepEnd = step.startSec + step.durationSec;
     const prev = organSpans[organSpans.length - 1];
-    const barPos = (step.startSec % barSec) / beatSec;
-    const nearDownbeat = barPos < 0.08 || Math.abs(barPos - safeBeats) < 0.08;
+    while (downbeatCursor + 1 < downbeats.length && downbeats[downbeatCursor + 1] <= step.startSec + 1e-6) {
+      downbeatCursor += 1;
+    }
+    const nearDownbeat = [downbeats[downbeatCursor], downbeats[downbeatCursor + 1]].some(
+      (time) => time !== undefined && Math.abs(step.startSec - time) < beatSec * 0.08,
+    );
 
     if (
       prev &&
@@ -515,13 +561,10 @@ export function buildCarolBackingEvents(
 
   // 2. Beat-grid bass reinforcement, celesta accents, and sleigh bell pulse across the carol.
   const jaunty = feel === "sleigh" || feel === "oompah" || feel === "carillon";
-  const totalBeats = Math.ceil(totalSec / beatSec);
 
-  for (let beatIdx = 0; beatIdx < totalBeats; beatIdx += 1) {
-    const beatTime = beatIdx * beatSec;
+  for (const { timeSec: beatTime, beatInBar, beatsInBar } of beats) {
     if (beatTime >= totalSec - 0.02) break;
 
-    const beatInBar = beatIdx % safeBeats;
     const isDownbeat = beatInBar === 0;
     const step = findActiveStep(validSteps, beatTime);
     const bassRoot = toBassMidi(step.bassMidi);
@@ -532,11 +575,11 @@ export function buildCarolBackingEvents(
     if (feel === "waltz") {
       if (isDownbeat) {
         pushEvent(events, beatTime, Math.min(beatSec * 1.15, remainSec), "bass", bassRoot, 0.72);
-      } else if (beatInBar === safeBeats - 1) {
+      } else if (beatInBar === beatsInBar - 1) {
         pushEvent(events, beatTime, Math.min(beatSec * 0.65, remainSec), "bass", bassFifth, 0.38);
       }
     } else if (feel === "hymn") {
-      if (isDownbeat || (safeBeats === 4 && beatInBar === 2)) {
+      if (isDownbeat || (beatsInBar === 4 && beatInBar === 2)) {
         pushEvent(
           events,
           beatTime,
@@ -556,7 +599,7 @@ export function buildCarolBackingEvents(
         isDownbeat ? 0.78 : 0.58,
       );
     } else if (feel === "carillon") {
-      if (isDownbeat || (safeBeats === 4 && beatInBar === 2)) {
+      if (isDownbeat || (beatsInBar === 4 && beatInBar === 2)) {
         pushEvent(
           events,
           beatTime,
@@ -570,9 +613,9 @@ export function buildCarolBackingEvents(
       // oompah
       if (isDownbeat) {
         pushEvent(events, beatTime, Math.min(beatSec * 0.72, remainSec), "bass", bassRoot, 0.78);
-      } else if (safeBeats === 4 && beatInBar === 2) {
+      } else if (beatsInBar === 4 && beatInBar === 2) {
         pushEvent(events, beatTime, Math.min(beatSec * 0.68, remainSec), "bass", bassFifth, 0.64);
-      } else if (safeBeats === 3 && beatInBar === 2) {
+      } else if (beatsInBar === 3 && beatInBar === 2) {
         pushEvent(events, beatTime, Math.min(beatSec * 0.58, remainSec), "bass", bassFifth, 0.52);
       }
     }
@@ -984,6 +1027,7 @@ export class MidiBackingEngine {
       spec.beatsPerBar,
       spec.feel,
       effectiveTotalDurationSec,
+      spec.bars,
     );
     const events =
       countInEvents.length > 0 ? [...countInEvents, ...carolOnlyEvents] : carolOnlyEvents;
