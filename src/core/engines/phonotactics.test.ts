@@ -203,6 +203,7 @@ describe("phonotactics root engine", () => {
     Object.assign(config.root.generationWeights.codaLength, {
       polysyllabicNonzero: [[1, 1]], zeroWeightMidWord: 0, zeroWeightEndOfWord: 0,
     });
+    config.phonology.consonantRules = { junctionArticulation: true };
     config.phonology.clusterConstraint = { banned: [["m", "k"]], repair: "drop-coda" };
     config.phonology.bannedWordFinalCodas = [["k"]];
     config.phonology.codaConstraints = {

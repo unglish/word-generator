@@ -97,6 +97,26 @@ export interface ClusterLimits {
   attestedCodas?: string[][];
 }
 
+/** Additional filters for consonants. A language opts into each check independently. */
+export interface ConsonantRules {
+  avoidClusterRepetition?: boolean;
+  onsetSonority?: boolean;
+  codaSonority?: boolean;
+  junctionSonority?: boolean;
+  junctionArticulation?: boolean;
+}
+
+const CONSONANT_RULE_KEYS = [
+  "avoidClusterRepetition", "onsetSonority", "codaSonority", "junctionSonority", "junctionArticulation",
+] as const;
+
+/** Materialize even non-enumerable settings before copying or sending them to a worker. */
+export function resolveConsonantRules(phonology: PhonologyConfig): ConsonantRules | undefined {
+  const rules = optionalSetting(phonology, "consonantRules");
+  if (!rules) return;
+  return Object.fromEntries(CONSONANT_RULE_KEYS.map(key => [key, optionalSetting(rules, key)]));
+}
+
 export interface SonorityConstraints {
   /**
    * Sounds that may break the sonority order: at a syllable join, as in *mon.ster*,
@@ -205,10 +225,6 @@ export interface UnstressedRootNuclei {
   readonly preserveCodaInitials?: readonly string[];
 }
 
-export function defaultFallbackBridgeOnsets(): [string, number][] {
-  return [["h", 100]];
-}
-
 export interface StressNucleusRules {
   stressedNucleusBan?: string[];
   secondaryStressBan?: string[];
@@ -296,7 +312,8 @@ export interface StressedRootOpening {
 export interface PronunciationConfig {
   stressedRootOpening?: StressedRootOpening;
   rootRepetition?: { minimumNucleusSyllables?: number; tripleReductionMultiplier?: number };
-  aspiration?: AspirationRules;
+  /** Omit or disable to leave consonants as the language specified them. */
+  aspiration?: AspirationRules | { enabled: false; targets?: never; rules?: never; fallbackProbability?: never };
   vowelReduction?: VowelReductionConfig;
   /**
    * Sounds at the end of a syllable that are spoken only before a vowel. A
@@ -500,6 +517,7 @@ export interface PhonologyConfig {
   /** Short vowels that need a consonant after them at the end of a word, as in *book*. */
   checkedVowels?: readonly string[];
   clusterLimits?: ClusterLimits;
+  consonantRules?: ConsonantRules;
   sonorityConstraints?: SonorityConstraints;
   /** Hard bans on root-final codas. A longer cluster cannot override a matching ban. */
   bannedWordFinalCodas?: readonly (readonly string[])[];
@@ -544,35 +562,29 @@ export interface FittedSpellingConfig {
   fallbackSpellings?: Readonly<Record<string, string>>;
 }
 
-const DEFAULT_ASPIRATION_RULES: ResolvedAspirationRules = {
-  enabled: true,
-  targets: [{ segment: "onset", index: 0, manner: ["stop"], voiced: false }],
-  rules: [
-    { id: "post-s", when: { previousCodaSounds: ["s"] }, probability: 5 },
-    { id: "word-initial", when: { wordInitial: true }, probability: 95 },
-    { id: "stressed-onset", when: { stressed: true }, probability: 90 },
-    { id: "post-stressed", when: { postStressed: true }, probability: 50 },
-  ],
-  fallbackProbability: 30,
-};
-
 function copyAspirationList<T>(values: T[] | undefined, path: string): T[] | undefined {
   if (values === undefined) return;
   assertNonEmptyStrings(values, `pronunciation.aspiration.${path}`);
   return [...values];
 }
 
-export function resolveAspirationRules(rules?: AspirationRules): ResolvedAspirationRules {
-  rules ??= DEFAULT_ASPIRATION_RULES;
+/** Only the short disabled form can omit all three rule settings. */
+function hasAspirationSettings(value: NonNullable<PronunciationConfig["aspiration"]>): value is AspirationRules {
+  return value.enabled || optionalSetting(value, "targets") !== undefined
+    || optionalSetting(value, "rules") !== undefined || optionalSetting(value, "fallbackProbability") !== undefined;
+}
+
+export function resolveAspirationRules(rules?: PronunciationConfig["aspiration"]): ResolvedAspirationRules {
+  if (!rules || !hasAspirationSettings(rules)) return { enabled: false, targets: [], rules: [], fallbackProbability: 0 };
   return {
-    enabled: rules.enabled ?? DEFAULT_ASPIRATION_RULES.enabled,
-    targets: (rules.targets?.length ? rules.targets : DEFAULT_ASPIRATION_RULES.targets).map((t, i) => ({
+    enabled: rules.enabled,
+    targets: rules.targets.map((t, i) => ({
       ...t,
       sounds: copyAspirationList(t.sounds, `targets[${i}].sounds`),
       manner: copyAspirationList(t.manner, `targets[${i}].manner`),
       place: copyAspirationList(t.place, `targets[${i}].place`),
     })),
-    rules: (rules.rules?.length ? rules.rules : DEFAULT_ASPIRATION_RULES.rules).map((r, i) => ({
+    rules: rules.rules.map((r, i) => ({
       id: r.id,
       probability: r.probability,
       when: {
@@ -580,7 +592,7 @@ export function resolveAspirationRules(rules?: AspirationRules): ResolvedAspirat
         previousCodaSounds: copyAspirationList(r.when.previousCodaSounds, `rules[${i}].when.previousCodaSounds`),
       },
     })),
-    fallbackProbability: rules.fallbackProbability ?? DEFAULT_ASPIRATION_RULES.fallbackProbability,
+    fallbackProbability: rules.fallbackProbability,
   };
 }
 
@@ -1144,7 +1156,7 @@ export function validateConfig(config: LanguageConfig): void {
   assertAllowedKeys(config, ["id", "name", "phonology", "root", "targets", "morphology", "pronunciation", "spelling"], "LanguageConfig");
   assertAllowedKeys(config.phonology, [
     "phonemes", "phonemeMaps", "invalidClusters", "sonorityHierarchy", "syllableStructure", "clusterConstraint",
-    "codaConstraints", "checkedVowels", "clusterLimits", "sonorityConstraints", "bannedWordFinalCodas", "medialOnsetDrops", "stress",
+    "codaConstraints", "checkedVowels", "clusterLimits", "consonantRules", "sonorityConstraints", "bannedWordFinalCodas", "medialOnsetDrops", "stress",
   ], "phonology");
   assertAllowedKeys(config.root, [
     "engine", "fittedRoots", "generationWeights", "hiatusPolicy", "rootRepetition", "medialCodaDrops",
@@ -1219,7 +1231,7 @@ export function validateConfig(config: LanguageConfig): void {
   }
 
   validateStressRules(config.phonology.stress);
-  validateList(config.pronunciation.vowelReduction?.rules ?? [], "pronunciation.vowelReduction.rules", (rule, label) => {
+  validateList(optionalSetting(config.pronunciation, "vowelReduction")?.rules ?? [], "pronunciation.vowelReduction.rules", (rule, label) => {
     const finalProbability = optionalSetting(rule, "finalProbability");
     if (finalProbability !== undefined) assertProbability(finalProbability, `${label}.finalProbability`);
     validateList(optionalSetting(rule, "codaModifiers") ?? [], `${label}.codaModifiers`, (modifier, path) => {
@@ -1232,10 +1244,15 @@ export function validateConfig(config: LanguageConfig): void {
     nucleus: new Set(config.phonology.phonemeMaps.nucleus.keys()),
     coda: new Set(config.phonology.phonemeMaps.coda.keys()),
   };
-  const { aspiration } = config.pronunciation;
+  assertOptionalObjectSetting(config.pronunciation, "aspiration", "pronunciation.aspiration");
+  const aspiration = optionalSetting(config.pronunciation, "aspiration");
   assertKnownSounds(optionalSetting(config.pronunciation, "prevocalicOnly") ?? [], positionSounds.coda, "pronunciation.prevocalicOnly");
   if (aspiration) {
     assertAllowedKeys(aspiration, ["enabled", "targets", "rules", "fallbackProbability"], "pronunciation.aspiration");
+    if (typeof aspiration.enabled !== "boolean") throw new Error("pronunciation.aspiration.enabled must be boolean");
+  }
+  if (aspiration && hasAspirationSettings(aspiration)) {
+    if (aspiration.fallbackProbability === undefined) throw new Error("pronunciation.aspiration.fallbackProbability is required");
     assertProbability(aspiration.fallbackProbability, "pronunciation.aspiration.fallbackProbability");
     if (!Array.isArray(aspiration.targets) || !aspiration.targets.length) throw new Error("pronunciation.aspiration.targets must contain at least one selector");
     validateList(aspiration.targets, "pronunciation.aspiration.targets", (t, label) => {
@@ -1319,6 +1336,15 @@ export function validateConfig(config: LanguageConfig): void {
     validateBridgeOnsets(config.morphology.boundaryPolicy.fallbackBridgeOnsets, "morphology.boundaryPolicy.fallbackBridgeOnsets");
   }
   if (config.morphology) validateMorphology(config.morphology, phonemeSounds, positionSounds.coda);
+  assertOptionalObjectSetting(config.phonology, "consonantRules", "phonology.consonantRules");
+  const consonants = optionalSetting(config.phonology, "consonantRules");
+  if (consonants) {
+    assertAllowedKeys(consonants, CONSONANT_RULE_KEYS, "phonology.consonantRules");
+    for (const key of CONSONANT_RULE_KEYS) {
+      const value = optionalSetting(consonants, key);
+      if (value !== undefined && typeof value !== "boolean") throw new Error(`phonology.consonantRules.${key} must be boolean`);
+    }
+  }
   assertKnownSounds(config.phonology.sonorityConstraints?.exempt ?? [], phonemeSounds, "sonorityConstraints.exempt");
   assertKnownSounds(optionalSetting(config.phonology, "checkedVowels") ?? [], positionSounds.nucleus, "checkedVowels");
   validateList(optionalSetting(config.phonology, "medialOnsetDrops") ?? [], "medialOnsetDrops", ({ onset, afterOpen }, label) => {

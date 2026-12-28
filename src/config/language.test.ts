@@ -359,20 +359,10 @@ describe("LanguageConfig", () => {
       ).toBeGreaterThan(0);
     });
 
-    it("should resolve default aspiration selectors and rules", () => {
-      expect(resolveAspirationRules()).toMatchObject({
-        enabled: true,
-        targets: [
-          {
-            segment: "onset",
-            index: 0,
-            manner: ["stop"],
-            voiced: false,
-          },
-        ],
-        fallbackProbability: 30,
+    it("leaves aspiration off when a language supplies no rules", () => {
+      expect(resolveAspirationRules()).toEqual({
+        enabled: false, targets: [], rules: [], fallbackProbability: 0,
       });
-      expect(resolveAspirationRules().rules.length).toBeGreaterThan(0);
     });
   });
 });
@@ -1405,7 +1395,7 @@ describe("validateConfig", () => {
 });
 
 describe("aspiration resolution ownership", () => {
-  it("treats empty rule lists as defaults while preserving false and zero", () => {
+  it("preserves empty rule lists, false and zero", () => {
     const defaults = resolveAspirationRules();
     expect(
       resolveAspirationRules({
@@ -1431,8 +1421,8 @@ describe("aspiration resolution ownership", () => {
     expect(input.targets[0].sounds).toEqual(["p"]);
     expect(input.rules[0].when.previousCodaSounds).toEqual(["s"]);
     const defaults = resolveAspirationRules();
-    defaults.targets.length = 0;
-    expect(resolveAspirationRules().targets.length).toBeGreaterThan(0);
+    defaults.targets.push({ segment: "onset" });
+    expect(resolveAspirationRules().targets).toEqual([]);
   });
 });
 

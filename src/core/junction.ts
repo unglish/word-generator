@@ -1,9 +1,10 @@
-import { sonorityClass, type MedialOnsetAlternation, type SonorityConstraints, type SonorityHierarchy } from "../config/language.js";
+import { sonorityClass, type ConsonantRules, type MedialOnsetAlternation, type SonorityConstraints, type SonorityHierarchy } from "../config/language.js";
 import type { Phoneme } from "../types.js";
 
 /** Raw draws use the hierarchy alone. Completed roots can also contain licensed alternations. */
 export interface JunctionSonority {
   sonorityHierarchy: SonorityHierarchy;
+  consonantRules?: ConsonantRules;
   sonorityConstraints?: SonorityConstraints;
   medialOnsetAlternations?: readonly MedialOnsetAlternation[];
 }
@@ -85,6 +86,7 @@ export function classifySspViolation(
   onset: Phoneme[],
   config: JunctionSonority,
 ): SspViolation | null {
+  if (!config.consonantRules?.junctionSonority) return null;
   const { rule1, rule2, rule3 } = getSspViolations(coda, onset, config);
   const count = (rule1 ? 1 : 0) + (rule2 ? 1 : 0) + (rule3 ? 1 : 0);
   if (count === 0) return null;
@@ -154,7 +156,7 @@ export function validateJunction(
 
   const C1 = coda[coda.length - 1];
   const C2 = onset[0];
-  if (!isJunctionValid(C1, C2)) return false;
-  if (!isJunctionSonorityValid(coda, onset, config)) return false;
+  if (config.consonantRules?.junctionArticulation && !isJunctionValid(C1, C2)) return false;
+  if (config.consonantRules?.junctionSonority && !isJunctionSonorityValid(coda, onset, config)) return false;
   return true;
 }

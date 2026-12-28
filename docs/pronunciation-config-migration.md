@@ -7,7 +7,7 @@ Choose a rule or a fitted table under `phonology.stress`. All settings in `pronu
 ```ts
 interface PronunciationConfig {
   rootRepetition?: { minimumNucleusSyllables?: number; tripleReductionMultiplier?: number };
-  aspiration?: AspirationRules;
+  aspiration?: AspirationRules | { enabled: false };
   vowelReduction?: VowelReductionConfig;
   stressedRootOpening?: {
     letter: string;
@@ -19,7 +19,11 @@ interface PronunciationConfig {
 }
 ```
 
-The word is realized in a fixed order: aspiration, then vowel reduction, then
+Omit `aspiration` or set it to `{ enabled: false }` to skip aspiration without
+drawing random numbers. English supplies its own selectors and probabilities.
+To enable aspiration, provide targets, rules and a fallback probability.
+
+The generator applies aspiration, then vowel reduction, then
 `prevocalicOnly`, which drops each listed sound from the end of a syllable
 unless a vowel follows it. Vowel reduction still sees the dropped sound.
 

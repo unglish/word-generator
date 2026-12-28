@@ -20,7 +20,21 @@ function lastItem<T>(items: readonly T[]): T | undefined {
   return items.length > 0 ? items[items.length - 1] : undefined;
 }
 
-function getSonority(rt: ClusterBuildingRuntime, phoneme: Phoneme): number {
+type ClusterSonority = Pick<PhonotacticTables, "sonorityLevels" | "sonorityConstraints" | "consonantRules">;
+
+export function rejectClusterRepetition(
+  rt: Pick<PhonotacticTables, "consonantRules" | "attestedCodaSet">,
+  { position, clusterSounds }: ClusterContext,
+  sound: string,
+  extension: boolean,
+): boolean {
+  if (!rt.consonantRules?.avoidClusterRepetition) return false;
+  if (lastItem(clusterSounds) === sound) return true;
+  // Attested coda continuations may repeat a non-adjacent segment.
+  return clusterSounds.includes(sound) && !(extension && position === "coda" && rt.attestedCodaSet);
+}
+
+function getSonority(rt: ClusterSonority, phoneme: Phoneme): number {
   return rt.sonorityLevels.get(phoneme) ?? 0;
 }
 
@@ -42,13 +56,7 @@ export function clusterCandidateRejection(
   const { clusterSounds } = context;
 
   if (context.ignoreSet.has(sound)) return "excluded";
-  if (lastItem(clusterSounds) === sound) return "repetition";
-  if (
-    clusterSounds.includes(sound)
-    && !(check === "extension" && context.position === "coda" && rt.attestedCodaSet)
-  ) {
-    return "repetition";
-  }
+  if (rejectClusterRepetition(rt, context, sound, check === "extension")) return "repetition";
   if (!isValidPosition(p, context)) return "position";
   if (check !== "ordinary") {
     const shapeReason = codaShapeRejection(
@@ -115,16 +123,16 @@ function isValidPosition(p: Phoneme, context: ClusterContext): boolean {
   );
 }
 
-function checkSonority(p: Phoneme, rt: ClusterBuildingRuntime, { cluster, position }: ClusterContext): boolean {
+export function checkSonority(p: Phoneme, rt: ClusterSonority, { cluster, position }: ClusterContext): boolean {
   const prevPhoneme = lastItem(cluster);
-  if (position === "onset") return checkOnsetSonority(p, rt, cluster, prevPhoneme);
-  if (position === "coda") return checkCodaSonority(p, rt, prevPhoneme);
+  if (position === "onset") return !rt.consonantRules?.onsetSonority || checkOnsetSonority(p, rt, cluster, prevPhoneme);
+  if (position === "coda") return !rt.consonantRules?.codaSonority || checkCodaSonority(p, rt, prevPhoneme);
   return position === "nucleus";
 }
 
 function checkOnsetSonority(
   currPhoneme: Phoneme,
-  rt: ClusterBuildingRuntime,
+  rt: ClusterSonority,
   cluster: Phoneme[],
   prevPhoneme: Phoneme | undefined,
 ): boolean {
@@ -139,7 +147,7 @@ function checkOnsetSonority(
 
 function checkCodaSonority(
   currPhoneme: Phoneme,
-  rt: ClusterBuildingRuntime,
+  rt: ClusterSonority,
   prevPhoneme: Phoneme | undefined,
 ): boolean {
   if (!prevPhoneme) return true;

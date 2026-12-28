@@ -24,6 +24,7 @@ import {
 import { englishMorphology } from "./english-suffixes.js";
 import {
   DEFAULT_ROOT_REPAIRS,
+  type AspirationRules,
   type CodaConstraints,
   type FittedSpellingConfig,
   type FittedStressRules,
@@ -42,6 +43,7 @@ export type EnglishConfig = Omit<LanguageConfig, "spelling"> & {
   root: { fittedRoots: FittedEngineTables };
   phonology: { stress: FittedStressRules };
   spelling: FittedSpellingConfig;
+  pronunciation: { aspiration: AspirationRules };
 };
 
 /** Counts from one variety's dictionary: how long its roots are and which affixes they take. */
@@ -196,6 +198,10 @@ export function englishVariety(variety: EnglishVariety): EnglishConfig {
       codaConstraints: englishCodaConstraints(variety),
       checkedVowels: variety.checkedVowels,
       clusterLimits: englishClusterLimits(variety),
+      consonantRules: {
+        avoidClusterRepetition: true, onsetSonority: true, codaSonority: true,
+        junctionSonority: true, junctionArticulation: true,
+      },
       sonorityConstraints: englishSonorityConstraints,
       bannedWordFinalCodas: englishBannedWordFinalCodas,
       medialOnsetDrops: variety.medialOnsetDrops,

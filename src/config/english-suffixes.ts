@@ -3,7 +3,6 @@ import { expandAffixes, type AffixFamily, type FamilyAffix, type FamilySpellingR
 import { freezeSettings } from "./copy-settings.js";
 import type { EnglishVariety } from "./english-variety.js";
 import {
-  defaultFallbackBridgeOnsets,
   type Affix,
   type AffixSyllable,
   type BoundarySyllableCondition,
@@ -366,7 +365,7 @@ export function englishMorphology(variety: EnglishVariety): MorphologyConfig {
     boundaryPolicy: {
       enablePrefixRootFallback: false,
       enableRootSuffixFallback: false,
-      fallbackBridgeOnsets: defaultFallbackBridgeOnsets(),
+      fallbackBridgeOnsets: [["h", 100]],
     },
     morphophonemicPolicy: { preserveClusterLegality: true },
     prefixes,
