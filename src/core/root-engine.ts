@@ -99,7 +99,6 @@ export function engineWordContext(
   input: RootBuildInput,
   plans: readonly SyllableShapePlan[] | undefined,
   rand: RNG,
-  rootRepetition: RootRepetitionPolicy | undefined,
 ): WordGenerationContext {
   return {
     rand,
@@ -110,7 +109,6 @@ export function engineWordContext(
     },
     syllableCount: syllables.length,
     currSyllableIndex: syllables.length,
-    rootRepetition,
     targetPhonemeCount: input.targets.phonemes,
     syllablePlans: plans && [...plans],
     trace: input.trace,

@@ -13,12 +13,15 @@ describe("a config that bans TRAP before the velar nasal", () => {
     expect(countAengRoots(englishConfig)).toBeGreaterThan(0);
     expect(countAengRoots({
       ...englishConfig,
-      codaConstraints: {
-        ...englishConfig.codaConstraints,
-        bannedNucleusCodaCombinations: [
-          ...(englishConfig.codaConstraints?.bannedNucleusCodaCombinations ?? []),
-          { nucleus: ["æ"], coda: ["ŋ"] },
-        ],
+      phonology: {
+        ...englishConfig.phonology,
+        codaConstraints: {
+          ...englishConfig.phonology.codaConstraints,
+          bannedNucleusCodaCombinations: [
+            ...(englishConfig.phonology.codaConstraints?.bannedNucleusCodaCombinations ?? []),
+            { nucleus: ["æ"], coda: ["ŋ"] },
+          ],
+        },
       },
     })).toBe(0);
   });

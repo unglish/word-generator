@@ -40,7 +40,7 @@ function countPhonemes(word: ReturnType<typeof generateWords>[number]): number {
 
 const sampleSize = getArg("sample", DEFAULT_SAMPLE);
 const seed = getArg("seed", DEFAULT_SEED);
-const targetWeights = englishConfig.phonemeLengthWeights;
+const targetWeights = englishConfig.targets.phonemeLengthWeights;
 
 const words = generateWords(sampleSize, {
   seed,

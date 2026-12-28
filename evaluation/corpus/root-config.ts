@@ -1,6 +1,6 @@
 import { englishConfig } from "../../src/config/english.js";
 
-const { morphology, clusterLimits, phonemeLengthWeights, phonemeToSyllableWeights, phonemes } = englishConfig;
+const { morphology, phonology: { clusterLimits, phonemes }, targets: { phonemeLengthWeights, phonemeToSyllableWeights } } = englishConfig;
 if (!morphology) throw new Error("The root reference requires English morphology.");
 
 export const rootAffixes = [...morphology.prefixes, ...morphology.suffixes];

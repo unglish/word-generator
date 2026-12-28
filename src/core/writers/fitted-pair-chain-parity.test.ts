@@ -21,7 +21,7 @@ const fastWriter = createFittedPairChainWriter("fitted-pair-trigram", englishWri
 const refWriter = createReferencePairChainWriter("fitted-pair-trigram", englishWriterConfig);
 const generator = createGenerator(englishConfig);
 
-const phoneBySound = new Map(englishConfig.phonemes.map((p) => [p.sound, p]));
+const phoneBySound = new Map(englishConfig.phonology.phonemes.map((p) => [p.sound, p]));
 const phone = (sound: string): Phoneme => {
   const found = phoneBySound.get(sound);
   if (!found) throw new Error(`Missing phoneme /${sound}/`);

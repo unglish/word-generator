@@ -28,7 +28,7 @@ const trigramConfig: LanguageConfig = englishConfig;
 const generator = createGenerator(trigramConfig);
 const writer = createWriter(configSections(trigramConfig).spelling);
 
-const phonemes = new Map(englishConfig.phonemes.map((phoneme) => [phoneme.sound, phoneme]));
+const phonemes = new Map(englishConfig.phonology.phonemes.map((phoneme) => [phoneme.sound, phoneme]));
 const phoneme = (sound: string): Phoneme => {
   const found = phonemes.get(sound);
   if (!found) throw new Error(`No English phoneme /${sound}/`);
@@ -67,7 +67,7 @@ const syllable = (sounds: string[], stress: Syllable["stress"]): Syllable =>
 /** Single-sound spellings for `target` present in the fitted bigram table, longest first. */
 function fittedFormsForSound(target: string, exclude?: string): string[] {
   const forms = new Set<string>();
-  for (const entry of englishConfig.fittedSpellings.bigrams.pairs.slice(1)) {
+  for (const entry of englishConfig.spelling.fittedSpellings.bigrams.pairs.slice(1)) {
     const parts = entry.split(" ");
     if (parts.length !== 2) continue;
     const [letters, sound] = parts;
@@ -86,7 +86,7 @@ function toyWriter(
   joins?: JoinOdds,
   misread: readonly MisreadPair[] = [],
 ): Writer {
-  const { source } = englishConfig.fittedSpellings.bigrams;
+  const { source } = englishConfig.spelling.fittedSpellings.bigrams;
   const pairs = ["", ...new Set(roots.flat())];
   const number = (key: string) => pairs.indexOf(key);
   const bigram = pairs.map(() => new Map<number, number>());
@@ -190,7 +190,7 @@ const isUnseenRun = (pair: MisreadPair): boolean => isVowelRun(pair)
 
 describe("pair trigram writer (#604 W4)", () => {
   it("is English's writer and the default for a config that names none", () => {
-    expect(englishConfig.writer).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
+    expect(englishConfig.spelling.writer).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
     expect(generateWord({ seed: 604_401, trace: true }).trace?.writer).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
     expect(DEFAULT_WRITER_ID).toBe(FITTED_PAIR_TRIGRAM_WRITER_ID);
   });
@@ -223,7 +223,7 @@ describe("pair trigram writer (#604 W4)", () => {
     ["kh", "k", 2, 2 / 1719],
     ["gn", "n", 2, 3 / 444],
   ] as const)("holds %s for a starting %s to its share of roots at %i syllables", (letters, sound, syllableCount, most) => {
-    const alone = new Set(englishConfig.fittedSpellings.bigrams.pairs.filter(pair => pair.endsWith(` ${sound}`)).map(pair => pair.split(" ")[0]));
+    const alone = new Set(englishConfig.spelling.fittedSpellings.bigrams.pairs.filter(pair => pair.endsWith(` ${sound}`)).map(pair => pair.split(" ")[0]));
     let checked = 0;
     for (let seed = 0; seed < 1_500; seed++) {
       const first = generator.generateWord({ seed, syllableCount, morphology: false, trace: true }).trace!.graphemeSelections[0];
@@ -238,7 +238,7 @@ describe("pair trigram writer (#604 W4)", () => {
   });
 
   it("gives none of a capped kh's share to ch (#619)", () => {
-    const { bigrams: table, trigrams } = englishConfig.fittedSpellings;
+    const { bigrams: table, trigrams } = englishConfig.spelling.fittedSpellings;
     const singles = ["kh k", "ch k", "c k", "k k"].map(pair => table.pairs.indexOf(pair));
     const policy = initialSpellingPolicy(table, trigrams, [
       { letters: "kh", sound: "k", avoid: ["ch"], mostShare: { oneSyllable: 0.1 } },
@@ -277,7 +277,7 @@ describe("pair trigram writer (#604 W4)", () => {
 
   it("draws whole spellings at the model's probabilities, two pairs back", () => {
     // Five roots: c s t, c s, k s, x t, x t for /k s t/, /k s/, /k s/, /k s t/, /k s t/.
-    const { source } = englishConfig.fittedSpellings.bigrams;
+    const { source } = englishConfig.spelling.fittedSpellings.bigrams;
     const table = {
       version: FITTED_PAIR_BIGRAM_TABLE_VERSION, source,
       pairs: ["", "s s", "t t", "c k", "x k s", "k k"],
@@ -328,7 +328,7 @@ describe("pair trigram writer (#604 W4)", () => {
   it("uses the configured fallback when the table lacks a one-sound pair", () => {
     const { fallback } = fittedPairTrigramConfig(configSections(englishConfig).spelling);
     expect(fallback).toEqual({ "ɜ": "e" });
-    for (const { sound } of englishConfig.phonemes) {
+    for (const { sound } of englishConfig.phonology.phonemes) {
       const { written } = writeRoot(writer, { syllables: root(sound), rand: createSeededRng(1) });
       expect(written.clean, `/${sound}/`).not.toBe("");
     }
@@ -339,7 +339,7 @@ describe("pair trigram writer (#604 W4)", () => {
   });
   it("gives no chance to a pair the next letter would misread, and leaves every other draw as it was (#604 W5)", () => {
     // Four roots: c a, c a, c e, k e for /k æ/, /k æ/, /k ɛ/, /k ɛ/.
-    const { source } = englishConfig.fittedSpellings.bigrams;
+    const { source } = englishConfig.spelling.fittedSpellings.bigrams;
     const table = {
       version: FITTED_PAIR_BIGRAM_TABLE_VERSION, source,
       pairs: ["", "c k", "k k", "a æ", "e ɛ"],
@@ -509,7 +509,7 @@ describe("pair trigram writer (#604 W4)", () => {
   });
 
   it("bars only letter runs that no fitted root writes (#685, #674, #517)", () => {
-    const table = englishConfig.fittedSpellings.bigrams;
+    const table = englishConfig.spelling.fittedSpellings.bigrams;
     const runs = fittedPairTrigramConfig(configSections(englishConfig).spelling).misread.filter(isUnseenRun);
     for (const { letters, sound, before } of runs) {
       const followers = table.follows[table.pairs.indexOf(`${letters} ${sound}`)]
@@ -624,12 +624,15 @@ describe("pair trigram writer (#604 W4)", () => {
     const eiForms = fittedFormsForSound("eɪ");
     const constrained = createGenerator({
       ...englishConfig,
-      writtenFormConstraints: {
-        ...englishConfig.writtenFormConstraints,
-        letterContexts: [
-          { name: "ban-ei-before-k", phoneme: "eɪ", forms: eiForms, hardBefore: ["k"] },
-          { name: "only-k-at-end", phoneme: "k", forms: kFormsNonK, hardBefore: [], atRootEnd: true },
-        ],
+      spelling: {
+        ...englishConfig.spelling,
+        writtenFormConstraints: {
+          ...englishConfig.spelling.writtenFormConstraints,
+          letterContexts: [
+            { name: "ban-ei-before-k", phoneme: "eɪ", forms: eiForms, hardBefore: ["k"] },
+            { name: "only-k-at-end", phoneme: "k", forms: kFormsNonK, hardBefore: [], atRootEnd: true },
+          ],
+        },
       },
     });
     const word = constrained.generateWord({ seed: 53, trace: true });
@@ -647,11 +650,14 @@ describe("pair trigram writer (#604 W4)", () => {
     const eiForms = fittedFormsForSound("eɪ");
     const allBlocked = createGenerator({
       ...englishConfig,
-      writtenFormConstraints: {
-        ...englishConfig.writtenFormConstraints,
-        letterContexts: [
-          { name: "ban-ei-before-all", phoneme: "eɪ", forms: eiForms, hardBefore: [..."abcdefghijklmnopqrstuvwxyz"] },
-        ],
+      spelling: {
+        ...englishConfig.spelling,
+        writtenFormConstraints: {
+          ...englishConfig.spelling.writtenFormConstraints,
+          letterContexts: [
+            { name: "ban-ei-before-all", phoneme: "eɪ", forms: eiForms, hardBefore: [..."abcdefghijklmnopqrstuvwxyz"] },
+          ],
+        },
       },
     });
     expect(() => allBlocked.generateWord({ seed: 53, trace: true }))
@@ -659,10 +665,10 @@ describe("pair trigram writer (#604 W4)", () => {
   });
 
   it("spells /w/ before an oo vowel without doubling the u, and keeps u elsewhere (#686)", () => {
-    const config = { ...englishConfig, writtenFormConstraints: {
-      ...englishConfig.writtenFormConstraints,
-      letterContexts: englishConfig.writtenFormConstraints!.letterContexts!.filter(({ phoneme }) => phoneme !== "w"),
-    } };
+    const config = { ...englishConfig, spelling: { ...englishConfig.spelling, writtenFormConstraints: {
+      ...englishConfig.spelling.writtenFormConstraints,
+      letterContexts: englishConfig.spelling.writtenFormConstraints!.letterContexts!.filter(({ phoneme }) => phoneme !== "w"),
+    } } };
     const unruled = createGenerator(config);
     const doubled = searchSeeds({ property: "a doubled u for /w/ without the rule", limit: 8_000 }, (seed) => {
       const word = unruled.generateWord({ seed, trace: true });
@@ -751,8 +757,8 @@ describe("pair trigram writer (#604 W4)", () => {
 
   it("keeps a word-start spelling from a root of one sound after a prefix, and throws when no other is left", () => {
     const spellings = (wordStartOnly: WrittenFormConstraints["wordStartOnly"], prefixed: boolean, ...sounds: string[]) => {
-      const constraints = { ...englishConfig.writtenFormConstraints, wordStartOnly };
-      const spell = createWriter(configSections({ ...englishConfig, writtenFormConstraints: constraints }).spelling);
+      const constraints = { ...englishConfig.spelling.writtenFormConstraints, wordStartOnly };
+      const spell = createWriter(configSections({ ...englishConfig, spelling: { ...englishConfig.spelling, writtenFormConstraints: constraints } }).spelling);
       return Array.from({ length: 200 }, (_, seed) =>
         writeRoot(spell, { syllables: root(...sounds), rand: createSeededRng(seed), affixed: prefixed, prefixed }).written.clean);
     };

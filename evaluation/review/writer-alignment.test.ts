@@ -28,7 +28,7 @@ const FIXTURE: Record<string, string> = {
 };
 const tokens = Object.fromEntries(Object.entries(FIXTURE).map(([spelling, text]) => [spelling, text.split(" ")]));
 const inventories = onsetInventories([], Object.values(tokens).map(mapCmuTokens), () => false);
-const phonemes = new Map(englishConfig.phonemes.map(phoneme => [phoneme.sound, phoneme]));
+const phonemes = new Map(englishConfig.phonology.phonemes.map(phoneme => [phoneme.sound, phoneme]));
 
 function writerRoot(spelling: string): WriterRoot {
   const phones = mapCmuTokens(tokens[spelling]);

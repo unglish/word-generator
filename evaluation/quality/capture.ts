@@ -9,7 +9,7 @@ import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
 import { createGunzip, createGzip, gunzipSync, gzipSync } from "node:zlib";
-import { checkoutOptions, loadGenerator } from "./generator-checkout.js";
+import { checkoutOptions, loadGenerator, withRootEngine } from "./generator-checkout.js";
 import { git as runGit } from "./git.js";
 import { canonical, digest } from "./serialization.js";
 import type { SourceFile } from "./serialization.js";
@@ -115,8 +115,8 @@ export interface CaptureOptions {
   protocol: ArchivedProtocol;
   progress?: (message: string) => void;
   /**
-   * Opt-in root engine id (#555 E3). When set, words are generated with
-   * `createGenerator({ ...englishConfig, rootEngine })` instead of the module
+   * Opt-in root engine id (#555 E3). When set, words are generated from the
+   * checkout's English config with this root engine instead of the module
    * default. Fidelity probes against committed legacy runs are skipped.
    */
   rootEngine?: string;
@@ -458,7 +458,7 @@ export async function captureRun(options: CaptureOptions): Promise<RunSummary> {
   const generatorApi = await loadGenerator(generatorRoot);
   for (const profile of protocol.profiles) checkoutOptions(generatorApi, profile.options);
   const effectiveConfig = rootEngine
-    ? { ...generatorApi.englishConfig, rootEngine }
+    ? withRootEngine(generatorApi.englishConfig, rootEngine)
     : generatorApi.englishConfig;
   const generator: Manifest["generator"] = {
     commit: git("rev-parse", "HEAD"),

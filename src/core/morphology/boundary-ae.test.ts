@@ -155,10 +155,16 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
     const eSuffixes = englishConfig.morphology!.suffixes.filter((suffix) => E_SUFFIXES.has(suffix.written));
     const closureFixture: LanguageConfig = {
       ...englishConfig,
-      clusterLimits: { ...englishConfig.clusterLimits!, attestedCodas: [["ŋ", "k"]] },
-      generationWeights: {
-        ...englishConfig.generationWeights,
-        codaLength: { ...englishConfig.generationWeights.codaLength, zeroWeightMidWord: 6000 },
+      phonology: {
+        ...englishConfig.phonology,
+        clusterLimits: { ...englishConfig.phonology.clusterLimits!, attestedCodas: [["ŋ", "k"]] },
+      },
+      root: {
+        ...englishConfig.root,
+        generationWeights: {
+          ...englishConfig.root.generationWeights,
+          codaLength: { ...englishConfig.root.generationWeights.codaLength, zeroWeightMidWord: 6000 },
+        },
       },
       morphology: {
         ...englishConfig.morphology!,
@@ -187,8 +193,8 @@ describe("open root-final vowels before e-initial suffixes (boundary ae)", () =>
         firstSeed: 11_800,
       },
     );
-    const neither = createGenerator({ ...controlFixture, medialOnsetAlternations: undefined }).generateWord({ seed });
-    const vowels = createGenerator({ ...closureFixture, medialOnsetAlternations: undefined }).generateWord({ seed });
+    const neither = createGenerator({ ...controlFixture, root: { ...controlFixture.root, medialOnsetAlternations: undefined } }).generateWord({ seed });
+    const vowels = createGenerator({ ...closureFixture, root: { ...closureFixture.root, medialOnsetAlternations: undefined } }).generateWord({ seed });
     expect(neither.lexical!.root.at(-1)).toMatchObject({ onset: [{ sound: "s" }], nucleus: [{ sound: "ə" }] });
     expect(neither.pronunciation).toContain("ŋk.s");
 

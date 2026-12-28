@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import type { Word, WordGenerationOptions } from "../src/types.js";
 import type { SelectionTrace } from "../src/core/trace.js";
+import { lengthTargets } from "../evaluation/quality/generator-checkout.js";
 
 type GeneratorApi = Pick<typeof import("../src/index.js"), "generateWord" | "createSeededRng" | "englishConfig">;
 const profiles: Array<{ id: string; options: Pick<WordGenerationOptions, "morphology" | "syllableCount">; seeds: number[] }> = [
@@ -72,7 +73,7 @@ function collectStream(api: GeneratorApi, profile: typeof profiles[number], seed
   const rand = () => { rngCalls++; return rng(); };
   const options: WordGenerationOptions & { mode?: "lexicon" } = { ...profile.options, rand, trace: true };
   // A historical checkout may still default to text generation.
-  if (!Array.isArray(api.englishConfig.phonemeLengthWeights)) {
+  if (!lengthTargets(api.englishConfig)) {
     options.mode = "lexicon";
   }
   const outputHash = createHash("sha256");

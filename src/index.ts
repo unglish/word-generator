@@ -1,3 +1,7 @@
+import { junctionSonority } from "./core/config-sections.js";
+import { validateJunction as checkJunction } from "./core/junction.js";
+import type { LanguageConfig } from "./config/language.js";
+import type { Phoneme } from "./types.js";
 import { englishConfig } from "./config/english.js";
 import { createGenerator } from "./core/generate.js";
 import { generateWord, generateWords } from "./default-runtime.js";
@@ -36,6 +40,11 @@ export type {
   GenerationWeights,
   HardLetterRespelling,
   LanguageConfig,
+  MorphologyConfig,
+  PhonologyConfig,
+  RootConfig,
+  TargetsConfig,
+  SpellingConfig,
   LetterContextRespelling,
   MedialCodaDrop,
   MedialOnsetAlternation,
@@ -51,7 +60,9 @@ export type {
   UnstressedNucleusAlternation,
   UnstressedRootNuclei,
 } from "./config/language.js";
-export { validateJunction } from "./core/junction.js";
+export function validateJunction(coda: Phoneme[], onset: Phoneme[], config: LanguageConfig): boolean {
+  return checkJunction(coda, onset, junctionSonority(config));
+}
 export type { SspViolation } from "./core/junction.js";
 export { createDefaultRng, createSeededRng } from "./utils/random.js";
 export type { RNG } from "./utils/random.js";

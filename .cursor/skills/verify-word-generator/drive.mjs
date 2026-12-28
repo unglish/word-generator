@@ -143,7 +143,7 @@ async function trace() {
   const writer = "fitted-pair-trigram";
   reportInputs({ options: settings, trace: traceSettings, writer, seedRange });
   const { createGenerator, englishConfig } = await import(packageName);
-  const { generateWord } = createGenerator({ ...englishConfig, writer });
+  const { generateWord } = createGenerator({ ...englishConfig, spelling: { ...englishConfig.spelling, writer } });
   const { seed, word: traced, witness } = findWitness(
     generateWord, { ...settings, trace: true }, "repair with an evaluated aspiration decision", inspectRepairAndAspiration,
   );

@@ -21,19 +21,19 @@ describe("root engine swap (S2)", () => {
   it("uses joint-rime-onset for a language config that omits an engine", () => {
     expect(listRootEngines()).toContain(DEFAULT_ROOT_ENGINE_ID);
     const config = { ...englishConfig };
-    delete config.rootEngine;
+    delete config.root.engine;
     const word = createGenerator(config).generateWord({ seed: 555_001, trace: true });
     expect(word.trace?.engine).toBe("joint-rime-onset");
   });
 
   it.each(["independent", "vowel-neighbor", "joint-rime"])("points callers of %s to the replay archive", id => {
-    expect(() => createGenerator({ ...englishConfig, rootEngine: id })).toThrow(
+    expect(() => createGenerator({ ...englishConfig, root: { ...englishConfig.root, engine: id } })).toThrow(
       new RegExp(`Unknown root engine "${id}"\\. Registered: .*joint-rime-onset.*archive/issue-555-engine-bakeoff`),
     );
   });
 
   it("lists registered engines without suggesting the archive for a typo", () => {
-    expect(() => createGenerator({ ...englishConfig, rootEngine: "typo" })).toThrow(
+    expect(() => createGenerator({ ...englishConfig, root: { ...englishConfig.root, engine: "typo" } })).toThrow(
       new Error(`Unknown root engine "typo". Registered: ${listRootEngines().join(", ")}.`),
     );
   });

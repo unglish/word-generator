@@ -15,7 +15,7 @@ const flatTotal = (follows: readonly (readonly number[])[]) => follows.flat().fi
 describe("pair trigram letter levels (#604 W4)", () => {
   it("sums what follows the letters written from the two tables, with `^` for the root's start", () => {
     // Three roots: b o x, s o ck s, o x, as `fitPairBigramTable` and `fitPairTrigramTable` count them.
-    const { source } = englishConfig.fittedSpellings.bigrams;
+    const { source } = englishConfig.spelling.fittedSpellings.bigrams;
     const pairs = ["", "o ɑ", "s s", "x k s", "b b", "ck k"];
     const table = {
       version: FITTED_PAIR_BIGRAM_TABLE_VERSION, source, pairs,
@@ -60,7 +60,7 @@ describe("pair trigram letter levels (#604 W4)", () => {
   });
 
   it("counts every step of the bundled tables once at each level", () => {
-    const { bigrams: table, trigrams } = englishConfig.fittedSpellings;
+    const { bigrams: table, trigrams } = englishConfig.spelling.fittedSpellings;
     const { letterAndPair, lastTwoLetters, lastLetter } = deriveLetterLevels(table, trigrams, (pair) => table.pairs[pair].split(" ")[0]);
     // Every step after a root's second pair is a two-pair count; a root's first pair is the bigram's count after the edge.
     const twoPairSteps = flatTotal(trigrams.follows);
@@ -85,7 +85,7 @@ describe("pair trigram letter levels (#604 W4)", () => {
   });
 
   it("counts a step to every bundled pair, so none is kept that the writer cannot draw (#486)", () => {
-    const { pairs, follows } = englishConfig.fittedSpellings.bigrams;
+    const { pairs, follows } = englishConfig.spelling.fittedSpellings.bigrams;
     const reached = new Set(follows.flatMap((flat) => flat.filter((_, k) => k % 2 === 0)));
     expect(pairs.filter((key, pair) => pair !== ROOT_EDGE && !reached.has(pair))).toEqual([]);
   });

@@ -7,10 +7,7 @@ import type { MisreadPair } from "./fitted-pair-chain.js";
 import { ROOT_EDGE, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import { createJoinOdds } from "./fitted-pair-joins.js";
 import type { FittedPairTrigramConfig } from "./fitted-pair-trigram.js";
-
-const oneSoundPairs = (table: FittedPairBigramTable): (readonly [string, string])[] =>
-  table.pairs.filter((_, index) => index !== ROOT_EDGE).map((pair) => pair.split(" "))
-    .filter((parts) => parts.length === 2).map(([letters, sound]) => [letters, sound] as const);
+import { fallbackForUnseenSounds, oneSoundPairs } from "./fitted-tables.js";
 
 function misreadPairs(constraints: WrittenFormConstraints, table: FittedPairBigramTable): MisreadPair[] {
   const pairs = oneSoundPairs(table);
@@ -67,24 +64,12 @@ function unseenRuns(table: FittedPairBigramTable): MisreadPair[] {
   });
 }
 
-function fallbackForUnseenSounds({ sounds, fallbackSpellings }: SpellingSection, table: FittedPairBigramTable): Record<string, string> {
-  const spelled = new Set(oneSoundPairs(table).map(([, sound]) => sound));
-  const fallback: Record<string, string> = {};
-  for (const sound of sounds) {
-    if (spelled.has(sound) || fallback[sound]) continue;
-    const form = fallbackSpellings.get(sound);
-    if (!form) throw new Error(`Neither the fitted writer table nor fallbackSpellings spells /${sound}/.`);
-    fallback[sound] = form;
-  }
-  return fallback;
-}
-
 export function fittedPairTrigramConfig(spelling: SpellingSection): FittedPairTrigramConfig {
   const { constraints, tables: { bigrams: table, trigrams, joins } } = spelling;
   return {
     table,
     wordStartOnly: constraints.wordStartOnly,
-    fallback: fallbackForUnseenSounds(spelling, table),
+    fallback: fallbackForUnseenSounds(table, spelling.sounds, sound => spelling.fallbackSpellings.get(sound)),
     trigrams,
     misread: [...misreadPairs(constraints, table), ...unseenRuns(table)],
     joins: createJoinOdds(joins),

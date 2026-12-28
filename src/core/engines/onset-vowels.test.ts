@@ -18,7 +18,7 @@ describe("vowels after a whole onset", () => {
     expect(buildOnsetVowelFactors(table, "g w", 10, () => [])).toBeUndefined();
   });
 
-  const tables = englishConfig.fittedRoots;
+  const tables = englishConfig.root.fittedRoots;
   const lastSoundOnly = { ...tables, onsetVowels: undefined };
   const rules = rootRules(jointRimeOnsetConfigFor(englishConfig), rootPhonologyFor(englishConfig));
   const phones = (sounds: string[]) => sounds.map(sound => rules.tables.phonemeBySound.get(sound)!);

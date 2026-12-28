@@ -28,11 +28,11 @@ describe("root repetition weights", () => {
   });
 
   it("validates custom weights and coda sounds", () => {
-    expect(() => createGenerator({ ...englishConfig, rootRepetition: { tripleNucleusMultiplier: 0 } }))
+    expect(() => createGenerator({ ...englishConfig, root: { ...englishConfig.root, rootRepetition: { tripleNucleusMultiplier: 0 } } }))
       .toThrow(/rootRepetition.tripleNucleusMultiplier/);
-    expect(() => createGenerator({ ...englishConfig, rootRepetition: { matchingCodaOverrides: { l: NaN } } }))
+    expect(() => createGenerator({ ...englishConfig, root: { ...englishConfig.root, rootRepetition: { matchingCodaOverrides: { l: NaN } } } }))
       .toThrow(/rootRepetition.matchingCodaOverrides.l/);
-    expect(() => createGenerator({ ...englishConfig, rootRepetition: { preserveCodaInitials: ["æ"] } }))
+    expect(() => createGenerator({ ...englishConfig, root: { ...englishConfig.root, rootRepetition: { preserveCodaInitials: ["æ"] } } }))
       .toThrow(/rootRepetition.preserveCodaInitials/);
   });
 
@@ -47,7 +47,10 @@ describe("root repetition weights", () => {
   it("leaves lexical words and stage draws identical when only reduction changes", () => {
     const withoutReductionPenalty = createGenerator({
       ...englishConfig,
-      rootRepetition: { ...englishConfig.rootRepetition, tripleReductionMultiplier: 1 },
+      pronunciation: {
+        ...englishConfig.pronunciation,
+        rootRepetition: { ...englishConfig.pronunciation.rootRepetition, tripleReductionMultiplier: 1 },
+      },
     });
     const options = { syllableCount: 5, morphology: false };
     const ordinaryRand = createSeededRng(497);

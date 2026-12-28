@@ -4,8 +4,8 @@ import type { LanguageConfig } from "../config/language.js";
 import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
 import { clusterBansAt, isHardBannedCluster, matchesClusterBan } from "./phonotactic-tables.js";
 
-const tables = (bannedWordFinalCodas: LanguageConfig["bannedWordFinalCodas"]) =>
-  rootPhonologyFor({ ...englishConfig, bannedWordFinalCodas }).tables;
+const tables = (bannedWordFinalCodas: LanguageConfig["phonology"]["bannedWordFinalCodas"]) =>
+  rootPhonologyFor({ ...englishConfig, phonology: { ...englishConfig.phonology, bannedWordFinalCodas } }).tables;
 
 describe("bannedWordFinalCodas guard", () => {
   it("matches a ban at the end of a cluster", () => {

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
-import { checkoutOptions, type loadGenerator } from "./generator-checkout.js";
+import { checkoutOptions, withRootEngine, type loadGenerator } from "./generator-checkout.js";
 import { classifyWord, METRIC_DEFINITIONS, wordStrata, type MetricId, type WordObservations, type WordStrata } from "./metrics.js";
 import type { ArchivedProtocol, Draw, MetricCounts, ProfileSummary, ReplicateSummary, StratumSummary } from "./model.js";
 import { distributionDistance } from "./distribution.js";
@@ -74,7 +74,7 @@ function wordGenerator(
   if (!module.createGenerator) {
     throw new Error("Generator checkout must export createGenerator to capture a non-default root engine.");
   }
-  return module.createGenerator({ ...module.englishConfig, rootEngine });
+  return module.createGenerator(withRootEngine(module.englishConfig, rootEngine));
 }
 
 export function* generatedDraws(

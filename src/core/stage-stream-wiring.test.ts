@@ -24,14 +24,20 @@ function generate(options: WordGenerationOptions, stage?: Stage, attempts?: (att
 
 const bridgeGenerator = createGenerator({
   ...englishConfig,
-  hiatusPolicy: {
-    ...englishConfig.hiatusPolicy!, planGuardProbability: 0, fallbackBridgeOnsets: [["h", 1], ["j", 1]],
+  root: {
+    ...englishConfig.root,
+    hiatusPolicy: {
+      ...englishConfig.root.hiatusPolicy!, planGuardProbability: 0, fallbackBridgeOnsets: [["h", 1], ["j", 1]],
+    },
   },
 });
 
 const boundaryGenerator = createGenerator({
   ...englishConfig,
-  medialCodaDrops: englishConfig.medialCodaDrops!.map((rule) => ({ ...rule, probability: 50 })),
+  root: {
+    ...englishConfig.root,
+    medialCodaDrops: englishConfig.root.medialCodaDrops!.map((rule) => ({ ...rule, probability: 50 })),
+  },
 });
 
 function probeStage(stage: Stage, seed: number, morphology: boolean, shifted = false): Word {

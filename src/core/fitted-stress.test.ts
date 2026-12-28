@@ -10,14 +10,14 @@ import {
 
 const SEEDS = Array.from({ length: 150 }, (_, seed) => seed);
 
-const withStress = (stress: LanguageConfig["pronunciation"]["stress"], rootEngine?: string): LanguageConfig => ({
+const withStress = (stress: LanguageConfig["phonology"]["stress"], rootEngine?: string): LanguageConfig => ({
   ...englishConfig,
-  ...(rootEngine && { rootEngine }),
-  pronunciation: { ...englishConfig.pronunciation, stress },
+  ...(rootEngine && { root: { ...englishConfig.root, engine: rootEngine } }),
+  phonology: { ...englishConfig.phonology, stress },
 });
 
 const withTable = (fitted: FittedStressTable, rootEngine?: string): LanguageConfig =>
-  withStress({ fitted, nucleus: englishConfig.pronunciation.stress.nucleus }, rootEngine);
+  withStress({ fitted, nucleus: englishConfig.phonology.stress.nucleus }, rootEngine);
 
 const stressed = (trace: WordTrace | undefined) => trace!.stages.find(stage => stage.name === "applyStress")!;
 const marks = (trace: WordTrace | undefined) =>
@@ -127,9 +127,9 @@ describe("fitted root stress (#640 ST1)", () => {
   });
 
   it("keeps the root lengths it was created with after the config's length weights change", () => {
-    const phonemeToSyllableWeights = structuredClone(englishConfig.phonemeToSyllableWeights);
-    const phonemeLengthWeights = structuredClone(englishConfig.phonemeLengthWeights);
-    const generator = createGenerator({ ...englishConfig, phonemeToSyllableWeights, phonemeLengthWeights });
+    const phonemeToSyllableWeights = structuredClone(englishConfig.targets.phonemeToSyllableWeights);
+    const phonemeLengthWeights = structuredClone(englishConfig.targets.phonemeLengthWeights);
+    const generator = createGenerator({ ...englishConfig, targets: { ...englishConfig.targets, phonemeToSyllableWeights, phonemeLengthWeights } });
     const draw = () => SEEDS.map(seed => generator.generateWord({ seed }));
     const before = draw();
     // The table has no nine-syllable patterns, so a draw that read these weights would throw.
@@ -176,13 +176,13 @@ describe("fitted stress config validation (#640 ST1)", () => {
   it.each([7, 8])("rejects a table with no pattern for %i-syllable roots", count => {
     // A forced syllable count reaches 7; English's own length weights reach 8.
     const patterns = Object.fromEntries(Object.entries(handMade.patterns).filter(([key]) => key !== String(count)));
-    rejects({ ...handMade, patterns }, `pronunciation.stress.fitted.patterns has no pattern for ${count}-syllable roots`);
+    rejects({ ...handMade, patterns }, `phonology.stress.fitted.patterns has no pattern for ${count}-syllable roots`);
   });
 
   it("rejects a pattern that puts a level where the nucleus counts never show it", () => {
     rejects(
       { ...handMade, patterns: { ...handMade.patterns, 3: { PSU: 1 } } },
-      "puts S on a medial syllable, but pronunciation.stress.fitted.nuclei.medial counts no syllable at that level",
+      "puts S on a medial syllable, but phonology.stress.fitted.nuclei.medial counts no syllable at that level",
     );
   });
 
@@ -213,7 +213,7 @@ describe("fitted stress config validation (#640 ST1)", () => {
 });
 
 describe("single onsets in unstressed final syllables", () => {
-  const table = { ...englishConfig.pronunciation.stress.fitted!, finalOnsetsByContext: undefined };
+  const table = { ...englishConfig.phonology.stress.fitted!, finalOnsetsByContext: undefined };
   const original = createGenerator(withTable({ ...table, finalSingleOnsets: undefined }));
   const fitted = createGenerator(withTable(table));
   const engineDraws = (trace: WordTrace) => trace.stages.find(stage => stage.name === "engineDraws")!.after;
@@ -230,7 +230,7 @@ describe("single onsets in unstressed final syllables", () => {
   it.each(["UP", "PS"])("preserves the draw for stressed endings under %s", pattern => {
     const patterns = { ...table.patterns, 2: { [pattern]: 1 } };
     const before = createGenerator(withTable({ ...table, patterns, finalSingleOnsets: undefined }));
-    const after = createGenerator(withTable({ ...englishConfig.pronunciation.stress.fitted!, patterns }));
+    const after = createGenerator(withTable({ ...englishConfig.phonology.stress.fitted!, patterns }));
     for (const seed of SEEDS) {
       const options = { seed, syllableCount: 2, morphology: false, trace: true } as const;
       const word = after.generateWord(options);
@@ -268,7 +268,7 @@ describe("single onsets in unstressed final syllables", () => {
 });
 
 describe("single final onsets by preceding sound and planned coda length", () => {
-  const table = englishConfig.pronunciation.stress.fitted!;
+  const table = englishConfig.phonology.stress.fitted!;
   const control = createGenerator(withTable({ ...table, finalOnsetsByContext: undefined }));
   const engineDraws = (trace: WordTrace) => trace.stages.find(stage => stage.name === "engineDraws")!.after;
 
@@ -317,7 +317,7 @@ describe("single final onsets by preceding sound and planned coda length", () =>
 });
 
 describe("single codas after unstressed final schwa", () => {
-  const table = englishConfig.pronunciation.stress.fitted!;
+  const table = englishConfig.phonology.stress.fitted!;
   const control = createGenerator(withTable({ ...table, finalSchwaCodas: undefined }));
   const fitted = createGenerator(englishConfig);
   const finalDraw = (trace: WordTrace) => trace.stages.find(stage => stage.name === "engineDraws")!.after.at(-1);
@@ -340,7 +340,7 @@ describe("single codas after unstressed final schwa", () => {
 
 describe("planned root stress (#640 ST3)", () => {
   const generator = createGenerator(englishConfig);
-  const table = englishConfig.pronunciation.stress.fitted!;
+  const table = englishConfig.phonology.stress.fitted!;
   const closures = (trace: WordTrace | undefined) => trace!.syllablePlans!.map((plan, index, plans): SyllableClosure =>
     plan.codaLength > 0 ? "closed" : plans[index + 1]?.onsetLength === 0 ? "beforeVowel" : "open");
 

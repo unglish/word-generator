@@ -212,14 +212,14 @@ describe("top-down phoneme targeting", () => {
   }, 15_000);
 
   it("throws when top-down phoneme length config is missing", () => {
-    const badConfig = { ...englishConfig };
-    Reflect.deleteProperty(badConfig, "phonemeLengthWeights");
+    const badConfig = { ...englishConfig, targets: { ...englishConfig.targets } };
+    Reflect.deleteProperty(badConfig.targets, "phonemeLengthWeights");
     expect(() => createGenerator(badConfig)).toThrow("phonemeLengthWeights is required");
   });
 
   it("keeps the lexicon 6-phoneme bucket near the fitted root target", () => {
     const sixPct = ((phonemeLengthCounts.get(6) ?? 0) / SAMPLE_SIZE) * 100;
-    const weights = englishConfig.phonemeLengthWeights;
+    const weights = englishConfig.targets.phonemeLengthWeights;
     const target = weights.find(([length]) => length === 6)![1] / weights.reduce((sum, [, weight]) => sum + weight, 0);
     expect(Math.abs(sixPct - target * 100)).toBeLessThan(1.75);
   }, 15_000);

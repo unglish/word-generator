@@ -189,7 +189,7 @@ describe("generated words", () => {
   });
 
   it("are spoken as the dictionary form is written, but for an r that no vowel follows", () => {
-    const vowels = new Set(britishEnglishConfig.phonemes.filter(({ nucleus }) => nucleus).map(({ sound }) => sound));
+    const vowels = new Set(britishEnglishConfig.phonology.phonemes.filter(({ nucleus }) => nucleus).map(({ sound }) => sound));
     const sounds = (syllables: readonly Syllable[]) =>
       syllables.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda].map(({ sound }) => sound));
     let dropped = 0;

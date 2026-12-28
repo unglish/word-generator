@@ -26,7 +26,7 @@ export async function loadGenerator(generatorRoot: string): Promise<GeneratorChe
   }
   const { englishConfig } = api;
   // Older releases included mode even before they exposed phoneme length weights.
-  const supportsGenerationModes = !("phonemeLengthWeights" in englishConfig && Array.isArray(englishConfig.phonemeLengthWeights));
+  const supportsGenerationModes = lengthTargets(englishConfig) === undefined;
   return {
     createSeededRng: api.createSeededRng as GeneratorCheckout["createSeededRng"],
     generateWord: api.generateWord as GeneratorCheckout["generateWord"],
@@ -36,6 +36,31 @@ export async function loadGenerator(generatorRoot: string): Promise<GeneratorChe
       ? api.createGenerator as GeneratorCheckout["createGenerator"]
       : undefined,
   };
+}
+
+type LengthTargets = { phonemeLengthWeights: [number, number][]; phonemeToSyllableWeights: Record<number, [number, number][]> };
+type SectionedConfig = { root: object; targets: object };
+
+// Configs group their settings into sections since #594. Earlier releases kept them flat.
+function isSectioned(config: object): config is SectionedConfig {
+  const isSection = (key: string) => key in config && typeof Reflect.get(config, key) === "object";
+  return isSection("root") && isSection("targets");
+}
+
+/** A checkout's config with another root engine, in that checkout's own config shape. */
+export function withRootEngine(config: object, engine: string): object {
+  return isSectioned(config) ? { ...config, root: { ...config.root, engine } } : { ...config, rootEngine: engine };
+}
+
+/** A checkout's root length targets, or undefined for a release that had none. */
+export function lengthTargets(config: object): LengthTargets | undefined {
+  const holder = isSectioned(config) ? config.targets : config;
+  return "phonemeLengthWeights" in holder && Array.isArray(holder.phonemeLengthWeights) ? holder as LengthTargets : undefined;
+}
+
+/** A checkout's config with other root length targets, in that checkout's own config shape. */
+export function withLengthTargets(config: object, targets: LengthTargets): object {
+  return isSectioned(config) ? { ...config, targets: { ...config.targets, ...targets } } : { ...config, ...targets };
 }
 
 export function checkoutOptions(generator: Pick<GeneratorCheckout, "supportsGenerationModes">, options: CheckoutOptions): CheckoutOptions {

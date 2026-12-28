@@ -13,7 +13,7 @@ import { countNormalizedPhonemes } from "./phoneme-normalization.js";
 const { seed, sampleSize, minCommonBaselinePct, rootEngine } = thresholds;
 const stageLimits = thresholds;
 // Run against the engine named by the calibration, including before a default switch.
-const { generateWord } = createGenerator({ ...englishConfig, rootEngine });
+const { generateWord } = createGenerator({ ...englishConfig, root: { ...englishConfig.root, engine: rootEngine } });
 
 function unstressedVowelShares(counts: Readonly<Record<string, number>>) {
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);

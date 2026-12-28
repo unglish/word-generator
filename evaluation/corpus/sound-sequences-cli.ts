@@ -59,7 +59,7 @@ const vowelsOnlyGenerated = ranking.vowelsOnlyGenerated.size
   : "None: every vowel the sample has, with its stress, is in some dictionary root.";
 const unchanged = (before: typeof dictionary, after: typeof dictionary) => after.filter((root, i) => sameSyllables(root, before[i])).length;
 const digest = createHash("sha256").update(corpus).digest("hex");
-const tableDigest = englishConfig.fittedSpellings.bigrams.source.alignedDigest;
+const tableDigest = englishConfig.spelling.fittedSpellings.bigrams.source.alignedDigest;
 const lines = [
   "# Sound sequence report", "",
   `- **Generator.** \`generateWord({ seed })\` at revision \`${git(repository, "rev-parse", "HEAD")}\`, English's default config.`,

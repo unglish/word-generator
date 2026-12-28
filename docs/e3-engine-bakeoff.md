@@ -1,6 +1,6 @@
 # English root engines
 
-`joint-rime-onset` is the only built-in root engine. Omitting `rootEngine`
+`joint-rime-onset` is the only built-in root engine. Omitting `root.engine`
 selects it. To inspect the chosen engine and the returned root's shape plan,
 use the public generator with tracing enabled.
 
@@ -17,7 +17,7 @@ uses the same `set_constraints` stream to choose the final coda length, the
 initial onset length and where adjacent vowels can occur, in that order.
 Each retry keeps those choices and draws a new syllable plan from `plan_shape`.
 
-The engine draws from the config's `fittedRoots`. English's are in
+The engine draws from the config's `root.fittedRoots`. English's are in
 `src/config/data/american/e2-engine-tables-v2.json`. Rebuild them
 with `npm run fit:engine-tables`. The tables split onset-to-nucleus and rime
 distributions by stress level (`P`, `S`, `U`), and root-final rimes by root
