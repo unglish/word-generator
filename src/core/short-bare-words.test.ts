@@ -43,7 +43,7 @@ describe("short English words", () => {
 
   it("admits only licensed single letters and retains longer spellings for both vowels", () => {
     const generator = createGenerator({
-      ...englishConfig, phonemeLengthWeights: [[1, 1]], phonemeToSyllableWeights: { 1: [[1, 1]] },
+      ...englishConfig, targets: { ...englishConfig.targets, phonemeLengthWeights: [[1, 1]], phonemeToSyllableWeights: { 1: [[1, 1]] } },
     });
     const words = Array.from({ length: 500 }, (_, seed) => generator.generateWord({ seed, morphology: false }));
     const readings = words.map(w => w.written.clean + "/" + w.pronunciation);
@@ -55,7 +55,10 @@ describe("short English words", () => {
   it("keeps the longer vowel spelling on the first try when single letters are disabled", () => {
     const generator = createGenerator({
       ...englishConfig,
-      writtenFormConstraints: { ...englishConfig.writtenFormConstraints, oneLetterWords: undefined },
+      spelling: {
+        ...englishConfig.spelling,
+        writtenFormConstraints: { ...englishConfig.spelling.writtenFormConstraints, oneLetterWords: undefined },
+      },
     });
     for (const [seed, clean, pronunciation] of [[45899, "ay", "eɪ"], [52896, "eye", "aɪ"]] as const) {
       const word = generator.generateWord({ seed, morphology: true, trace: true });
@@ -69,7 +72,10 @@ describe("short English words", () => {
   ] as const)("rejects an unusable word rule for /%s/, %s at share %s", (phoneme, letter, share) => {
     expect(() => createGenerator({
       ...englishConfig,
-      writtenFormConstraints: { ...englishConfig.writtenFormConstraints, oneLetterWords: [{ phoneme, letter, share }] },
+      spelling: {
+        ...englishConfig.spelling,
+        writtenFormConstraints: { ...englishConfig.spelling.writtenFormConstraints, oneLetterWords: [{ phoneme, letter, share }] },
+      },
     })).toThrow(/oneLetterWords/);
   });
 });

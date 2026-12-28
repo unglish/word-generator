@@ -10,9 +10,12 @@ describe("unstressed lexical root edges", () => {
   it("uses the new nucleus for the base spelling and preserves its consonants", () => {
     const generator = createGenerator({
       ...englishConfig,
-      unstressedRootNuclei: {
-        initial: [{ source: "æ", target: "ɪ", probability: 100 }],
-        final: [{ source: "ɔ", target: "ə", probability: 100 }],
+      root: {
+        ...englishConfig.root,
+        unstressedRootNuclei: {
+          initial: [{ source: "æ", target: "ɪ", probability: 100 }],
+          final: [{ source: "ɔ", target: "ə", probability: 100 }],
+        },
       },
     });
     const { word } = findExample(
@@ -37,9 +40,12 @@ describe("unstressed lexical root edges", () => {
   it("leaves an eligible final vowel alone when a suffix attaches", () => {
     const generator = createGenerator({
       ...englishConfig,
-      unstressedRootNuclei: {
-        initial: [],
-        final: [{ source: "ɚ", target: "ə", probability: 100 }],
+      root: {
+        ...englishConfig.root,
+        unstressedRootNuclei: {
+          initial: [],
+          final: [{ source: "ɚ", target: "ə", probability: 100 }],
+        },
       },
     });
     const { word } = findExample(word => {
@@ -55,10 +61,13 @@ describe("unstressed lexical root edges", () => {
   it("preserves /ɔ/ before coda r in an unstressed joint-rime-onset rime", () => {
     const generator = createGenerator({
       ...englishConfig,
-      unstressedRootNuclei: {
-        initial: [],
-        final: [{ source: "ɔ", target: "ə", probability: 100 }],
-        preserveCodaInitials: ["r"],
+      root: {
+        ...englishConfig.root,
+        unstressedRootNuclei: {
+          initial: [],
+          final: [{ source: "ɔ", target: "ə", probability: 100 }],
+          preserveCodaInitials: ["r"],
+        },
       },
     });
     const { word } = findExample(word => {
@@ -72,7 +81,7 @@ describe("unstressed lexical root edges", () => {
 });
 
 describe("final vowel choice by complete coda", () => {
-  const policy = englishConfig.unstressedRootNuclei!;
+  const policy = englishConfig.root.unstressedRootNuclei!;
 
   it("chooses the lexical vowel before spelling for open final /ə/ -> /i:/", () => {
     const { seed, word } = findExample(word => {
@@ -98,7 +107,7 @@ describe("final vowel choice by complete coda", () => {
   ])("rejects malformed final vowel choices %o", change => {
     const rule = { source: "i:", target: "ɪ", probability: 50, coda: ["v"], ...change };
     expect(() => createGenerator({
-      ...englishConfig, unstressedRootNuclei: { ...policy, finalByCoda: [rule] },
+      ...englishConfig, root: { ...englishConfig.root, unstressedRootNuclei: { ...policy, finalByCoda: [rule] } },
     } as LanguageConfig)).toThrow(/finalByCoda/);
   });
 });

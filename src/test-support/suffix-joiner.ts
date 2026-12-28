@@ -4,7 +4,7 @@ import { applyMorphology } from "../core/morphology/attach.js";
 import type { Syllable, WordGenerationContext } from "../types.js";
 
 /** Read "kə.ˈmɪt" as syllables, using the config's own phonemes. */
-export function readSounds({ phonemes }: Pick<LanguageConfig, "phonemes">, sounds: string): Syllable[] {
+export function readSounds({ phonology: { phonemes } }: Pick<LanguageConfig, "phonology">, sounds: string): Syllable[] {
   const longestFirst = [...phonemes].sort((a, b) => b.sound.length - a.sound.length);
   return sounds.split(".").map((text) => {
     const stress = (["ˈ", "ˌ"] as const).find((mark) => text.startsWith(mark));

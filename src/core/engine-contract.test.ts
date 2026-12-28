@@ -11,7 +11,10 @@ describe("engine contract", () => {
   it("honours an explicit word-final coda ban through the public API", () => {
     const config: LanguageConfig = {
       ...englishConfig,
-      bannedWordFinalCodas: [...(englishConfig.bannedWordFinalCodas ?? []), ["n", "s"]],
+      phonology: {
+        ...englishConfig.phonology,
+        bannedWordFinalCodas: [...(englishConfig.phonology.bannedWordFinalCodas ?? []), ["n", "s"]],
+      },
     };
     const { options } = findExample(word => word.syllables[0].coda.map(phone => phone.sound).join(",") === "n,s", {
       property: "a root ending in /ns/ before applying an explicit ban",
@@ -50,7 +53,7 @@ describe("engine contract", () => {
       },
     });
 
-    const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "probe-word-stream" });
+    const { generateWord } = createGenerator({ ...englishConfig, root: { ...englishConfig.root, engine: "probe-word-stream" } });
     const { options } = findExample(
       (candidate) => (candidate.trace?.selection?.attemptsExecuted ?? 0) > 1,
       { property: "a root taking more than one attempt", limit: 200, generator: { generateWord }, options: { morphology: false } },
@@ -79,7 +82,7 @@ describe("engine contract", () => {
         buildRoot: () => [],
       }),
     });
-    const { generateWord } = createGenerator({ ...englishConfig, rootEngine: "probe-error" });
+    const { generateWord } = createGenerator({ ...englishConfig, root: { ...englishConfig.root, engine: "probe-error" } });
     expect(() => generateWord({ seed: 1, morphology: false })).toThrow("probe-error cannot plan");
   });
 });

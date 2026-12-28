@@ -4,7 +4,7 @@ import type { FittedEngineTables } from "./fitted-data.js";
 import { createJointRimeOnsetEngine } from "./joint-rime-onset.js";
 import { jointRimeOnsetConfigFor, rootPhonologyFor } from "../../test-support/root-engine-inputs.js";
 
-const tables = englishConfig.fittedRoots;
+const tables = englishConfig.root.fittedRoots;
 const without: FittedEngineTables = { ...tables, rootEndings: undefined };
 const SEEDS = 200;
 
@@ -66,7 +66,10 @@ describe("whole endings of long roots", () => {
     // /n/ opens and closes the last syllable, which the matching-coda rule makes less likely.
     const language = {
       ...englishConfig,
-      rootRepetition: { ...englishConfig.rootRepetition, matchingCodaMultiplier: 0, matchingCodaOverrides: undefined },
+      root: {
+        ...englishConfig.root,
+        rootRepetition: { ...englishConfig.root.rootRepetition, matchingCodaMultiplier: 0, matchingCodaOverrides: undefined },
+      },
     } as LanguageConfig;
     expect(endingShare(build(planted("eɪ//n/ɪ/n"), 3, language), "n/ɪ/n")).toBe(0);
   });

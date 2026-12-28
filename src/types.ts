@@ -1,6 +1,6 @@
 import type { RNG } from "./utils/random.js";
 import type { TraceCollector, WordTrace } from "./core/trace.js";
-import type { RootRepetitionPolicy } from "./config/language.js";
+import type { PronunciationConfig } from "./config/language.js";
 
 export type MorphologyTemplate = "bare" | "suffixed" | "prefixed" | "both";
 
@@ -244,7 +244,7 @@ export interface WordGenerationContext {
   syllableCount: number;
   /** Index of the syllable currently being generated. */
   currSyllableIndex: number;
-  rootRepetition?: RootRepetitionPolicy;
+  rootRepetition?: PronunciationConfig["rootRepetition"];
   /** Target total phoneme count for top-down generation. */
   targetPhonemeCount?: number;
   /** Per-syllable onset/coda length targets for top-down generation. */

@@ -17,7 +17,7 @@ describe("root repairs on joint-rime-onset", () => {
 
   it("replays the historical sequence when the config omits rootRepairs", () => {
     const oldConfig = { ...config };
-    delete oldConfig.rootRepairs;
+    delete oldConfig.root.rootRepairs;
     const word = createGenerator(oldConfig).generateWord(sample);
     expect(stagesThroughStress(word.trace!)).toEqual([
       "generateSyllables", "repairClusters", "repairFinalCoda", "repairClusterShape",
@@ -28,7 +28,7 @@ describe("root repairs on joint-rime-onset", () => {
 
   it("runs only the repairs selected at generator creation, in the requested order", () => {
     const rootRepairs: RootRepairId[] = ["repairClusterShape", "repairClusters"];
-    const generator = createGenerator({ ...config, rootRepairs });
+    const generator = createGenerator({ ...config, root: { ...config.root, rootRepairs } });
     rootRepairs.reverse();
     const word = generator.generateWord(sample);
     expect(stagesThroughStress(word.trace!)).toEqual([
@@ -37,7 +37,7 @@ describe("root repairs on joint-rime-onset", () => {
   });
 
   it("runs stress immediately after generation for an empty list", () => {
-    const word = createGenerator({ ...config, rootRepairs: [] }).generateWord(sample);
+    const word = createGenerator({ ...config, root: { ...config.root, rootRepairs: [] } }).generateWord(sample);
     expect(stagesThroughStress(word.trace!)).toEqual(["generateSyllables", "applyStress"]);
   });
 });
@@ -54,7 +54,7 @@ describe("configured repairs in the selected root", () => {
     const normal = word.trace!;
     const index = thetaDrop(normal);
     const reordered = createGenerator({
-      ...englishConfig, rootRepairs: ["repairClusterShape", "repairClusters"],
+      ...englishConfig, root: { ...englishConfig.root, rootRepairs: ["repairClusterShape", "repairClusters"] },
     }).generateWord(sample).trace!;
     expect(normal.selection!.selectedAttempt).toBe(reordered.selection!.selectedAttempt);
     const early = normal.stages.find(stage => stage.name === "repairClusters")!;
@@ -78,7 +78,7 @@ describe("onsets dropped after an open syllable", () => {
     const english = vowelsBeforeH(englishConfig);
     expect(english).toContain("i:");
     expect(english).not.toContain("ʌ");
-    const other = vowelsBeforeH({ ...englishConfig, medialOnsetDrops: [{ onset: "h", afterOpen: ["i:"] }] });
+    const other = vowelsBeforeH({ ...englishConfig, phonology: { ...englishConfig.phonology, medialOnsetDrops: [{ onset: "h", afterOpen: ["i:"] }] } });
     expect(other).not.toContain("i:");
     expect(other).toContain("ʌ");
   });
@@ -87,20 +87,20 @@ describe("onsets dropped after an open syllable", () => {
 describe("root repair configuration errors", () => {
   it("rejects a dropped onset or a vowel the inventory lacks", () => {
     const withDrop = (onset: string, afterOpen: string[]) => () =>
-      createGenerator({ ...englishConfig, medialOnsetDrops: [{ onset, afterOpen }] });
+      createGenerator({ ...englishConfig, phonology: { ...englishConfig.phonology, medialOnsetDrops: [{ onset, afterOpen }] } });
     expect(withDrop("?", ["ʌ"])).toThrow("medialOnsetDrops[0].onset contains unknown phoneme");
     expect(withDrop("h", ["?"])).toThrow("medialOnsetDrops[0].afterOpen contains unknown phoneme");
   });
 
   it("names the invalid entry before generating any words", () => {
     const rootRepairs = ["repairFinalCoda", "repairDoesNotExist"] as unknown as RootRepairId[];
-    expect(() => createGenerator({ ...englishConfig, rootRepairs })).toThrow(
+    expect(() => createGenerator({ ...englishConfig, root: { ...englishConfig.root, rootRepairs } })).toThrow(
       "rootRepairs[1] has unknown repair \"repairDoesNotExist\"",
     );
   });
 
   it("rejects a scalar repair ID from a JavaScript caller", () => {
     const rootRepairs = "repairClusters" as unknown as RootRepairId[];
-    expect(() => createGenerator({ ...englishConfig, rootRepairs })).toThrow("rootRepairs must be an array");
+    expect(() => createGenerator({ ...englishConfig, root: { ...englishConfig.root, rootRepairs } })).toThrow("rootRepairs must be an array");
   });
 });

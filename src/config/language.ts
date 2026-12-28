@@ -14,7 +14,7 @@ import { validateFittedStressTable } from "../core/fitted-stress.js";
 import { validateInflections, type FittedInflections } from "../core/morphology/inflections.js";
 import { validateFittedSuffixes, type FittedSuffixes } from "../core/morphology/suffix-choice.js";
 import type { FittedStressTable } from "../core/fitted-stress-data.js";
-import { validateFittedSpellings, type FittedSpellings } from "../core/writers/fitted-tables.js";
+import { fallbackForUnseenSounds, validateFittedSpellings, type FittedSpellings } from "../core/writers/fitted-tables.js";
 import type { InitialSpelling } from "../core/writers/initial-spelling.js";
 
 export type { SonorityHierarchy } from "../utils/sonority.js";
@@ -158,7 +158,6 @@ export interface HiatusPolicy {
 export interface RootRepetitionPolicy {
   minimumNucleusSyllables?: number;
   tripleNucleusMultiplier?: number;
-  tripleReductionMultiplier?: number;
   matchingCodaMultiplier?: number;
   matchingCodaOverrides?: Readonly<Record<string, number>>;
   preserveCodaInitials?: readonly string[];
@@ -282,7 +281,7 @@ export interface StressedRootOpening {
 
 export interface PronunciationConfig {
   stressedRootOpening?: StressedRootOpening;
-  stress: FittedStressRules;
+  rootRepetition?: { minimumNucleusSyllables?: number; tripleReductionMultiplier?: number };
   aspiration?: AspirationRules;
   vowelReduction?: VowelReductionConfig;
   /**
@@ -467,40 +466,57 @@ export interface MorphologyConfig {
 export interface LanguageConfig {
   id: string;
   name: string;
-  rootEngine?: string;
-  /** Counts of dictionary roots' sounds, which the root engine draws from. */
-  fittedRoots: FittedEngineTables;
-  writer?: string;
-  /** Counts of how dictionary roots spell their sounds, which the writer draws from. */
-  fittedSpellings: FittedSpellings;
-  rootRepairs?: readonly RootRepairId[];
+  phonology: PhonologyConfig;
+  root: RootConfig;
+  targets: TargetsConfig;
+  morphology?: MorphologyConfig;
+  pronunciation: PronunciationConfig;
+  spelling: SpellingConfig;
+}
+
+export interface PhonologyConfig {
   phonemes: Phoneme[];
   phonemeMaps: BySyllablePosition<Map<string, Phoneme[]>>;
   invalidClusters: { onset: string[]; coda: string[]; boundary: string[] };
   sonorityHierarchy: SonorityHierarchy;
   syllableStructure: SyllableStructureRules;
-  generationWeights: GenerationWeights;
-  hiatusPolicy?: HiatusPolicy;
-  rootRepetition?: RootRepetitionPolicy;
-  medialCodaDrops?: readonly MedialCodaDrop[];
-  /** What the repair `repairHAfterBackVowel` drops. */
-  medialOnsetDrops?: readonly MedialOnsetDrop[];
-  medialOnsetAlternations?: readonly MedialOnsetAlternation[];
-  unstressedRootNuclei?: UnstressedRootNuclei;
-  phonemeLengthWeights: PhonemeLengthWeights;
-  phonemeToSyllableWeights: PhonemeToSyllableWeights;
-  pronunciation: PronunciationConfig;
-  writtenFormConstraints?: WrittenFormConstraints;
-  fallbackSpellings?: Readonly<Record<string, string>>;
   clusterConstraint?: ClusterConstraint;
   codaConstraints?: CodaConstraints;
   /** Short vowels that need a consonant after them at the end of a word, as in *book*. */
   checkedVowels?: readonly string[];
   clusterLimits?: ClusterLimits;
   sonorityConstraints?: SonorityConstraints;
-  morphology?: MorphologyConfig;
   /** Hard bans on root-final codas. A longer cluster cannot override a matching ban. */
   bannedWordFinalCodas?: readonly (readonly string[])[];
+  /** What the repair `repairHAfterBackVowel` drops. */
+  medialOnsetDrops?: readonly MedialOnsetDrop[];
+  stress: FittedStressRules;
+}
+
+export interface RootConfig {
+  engine?: string;
+  /** Counts of dictionary roots' sounds, which the root engine draws from. */
+  fittedRoots: FittedEngineTables;
+  generationWeights: GenerationWeights;
+  hiatusPolicy?: HiatusPolicy;
+  rootRepetition?: RootRepetitionPolicy;
+  medialCodaDrops?: readonly MedialCodaDrop[];
+  medialOnsetAlternations?: readonly MedialOnsetAlternation[];
+  unstressedRootNuclei?: UnstressedRootNuclei;
+  rootRepairs?: readonly RootRepairId[];
+}
+
+export interface TargetsConfig {
+  phonemeLengthWeights: PhonemeLengthWeights;
+  phonemeToSyllableWeights: PhonemeToSyllableWeights;
+}
+
+export interface SpellingConfig {
+  writer?: string;
+  /** Counts of how dictionary roots spell their sounds, which the writer draws from. */
+  fittedSpellings: FittedSpellings;
+  writtenFormConstraints?: WrittenFormConstraints;
+  fallbackSpellings?: Readonly<Record<string, string>>;
 }
 
 const DEFAULT_ASPIRATION_RULES: ResolvedAspirationRules = {
@@ -551,8 +567,8 @@ export function resolveAspirationRules(rules?: AspirationRules): ResolvedAspirat
 }
 
 export function resolveRootReadings(config: LanguageConfig): Pick<PronunciationConfig, "stressedRootOpening"> {
-  const engine = optionalSetting(config, "rootEngine") ?? DEFAULT_ROOT_ENGINE_ID;
-  const writer = optionalSetting(config, "writer") ?? DEFAULT_WRITER_ID;
+  const engine = optionalSetting(config.root, "engine") ?? DEFAULT_ROOT_ENGINE_ID;
+  const writer = optionalSetting(config.spelling, "writer") ?? DEFAULT_WRITER_ID;
   if (engine !== JOINT_RIME_ONSET_ENGINE_ID || writer !== FITTED_PAIR_TRIGRAM_WRITER_ID) return {};
   return { stressedRootOpening: optionalSetting(config.pronunciation, "stressedRootOpening") };
 }
@@ -575,7 +591,7 @@ function uniquePositionPhonemes(positionMap: Map<string, Phoneme[]>): Phoneme[] 
 }
 
 export function expandClusterConstraintBans(
-  config: Pick<LanguageConfig, "clusterConstraint" | "phonemeMaps">,
+  config: Pick<PhonologyConfig, "clusterConstraint" | "phonemeMaps">,
 ): [string, string][] {
   const constraint = config.clusterConstraint;
   if (!constraint) return [];
@@ -660,7 +676,7 @@ function assertSpellingForms(forms: readonly string[], label: string): void {
   }
 }
 
-export function readFallbackSpelling(forms: LanguageConfig["fallbackSpellings"], sound: string): string | undefined {
+export function readFallbackSpelling(forms: SpellingConfig["fallbackSpellings"], sound: string): string | undefined {
   if (forms === undefined) return;
   const form = optionalSetting(forms, sound);
   if (form === undefined && !(sound in forms)) return;
@@ -740,22 +756,24 @@ function validateTemplateWeights(weights: TemplateWeights, label: string, hasPre
 }
 
 function validateRootRepetition(config: LanguageConfig): void {
-  const policy = optionalSetting(config, "rootRepetition");
+  const policy = optionalSetting(config.root, "rootRepetition");
   if (!policy) return;
   const minimum = policy.minimumNucleusSyllables ?? 3;
   if (!Number.isInteger(minimum) || minimum < 3) throw new Error("rootRepetition.minimumNucleusSyllables must be an integer >= 3");
   validateMultiplier("rootRepetition.tripleNucleusMultiplier", policy.tripleNucleusMultiplier);
-  validateMultiplier("rootRepetition.tripleReductionMultiplier", policy.tripleReductionMultiplier);
+  assertAllowedKeys(policy, [
+    "minimumNucleusSyllables", "tripleNucleusMultiplier", "matchingCodaMultiplier", "matchingCodaOverrides", "preserveCodaInitials",
+  ], "root.rootRepetition");
   validateMultiplier("rootRepetition.matchingCodaMultiplier", policy.matchingCodaMultiplier);
-  const codaSounds = new Set(config.phonemes.filter((p) => (p.coda ?? 0) > 0).map((p) => p.sound));
-  const onsetSounds = new Set(config.phonemes.filter((p) => (p.onset ?? 0) > 0).map((p) => p.sound));
+  const codaSounds = new Set(config.phonology.phonemes.filter((p) => (p.coda ?? 0) > 0).map((p) => p.sound));
+  const onsetSounds = new Set(config.phonology.phonemes.filter((p) => (p.onset ?? 0) > 0).map((p) => p.sound));
   for (const [sound, weight] of Object.entries(policy.matchingCodaOverrides ?? {})) {
     if (!onsetSounds.has(sound) || !codaSounds.has(sound)) {
       throw new Error(`rootRepetition.matchingCodaOverrides has no onset/coda phoneme "${sound}"`);
     }
     validateMultiplier(`rootRepetition.matchingCodaOverrides.${sound}`, weight);
   }
-  const consonants = new Set(config.phonemes.filter((p) => !((p.nucleus ?? 0) > 0)).map((p) => p.sound));
+  const consonants = new Set(config.phonology.phonemes.filter((p) => !((p.nucleus ?? 0) > 0)).map((p) => p.sound));
   for (const sound of policy.preserveCodaInitials ?? []) {
     if (!consonants.has(sound)) throw new Error(`rootRepetition.preserveCodaInitials has no consonant phoneme "${sound}"`);
   }
@@ -766,7 +784,7 @@ const isSounds = (v: unknown) => Array.isArray(v) && [...v].every(isSound);
 
 function validateMedialJoins(config: LanguageConfig): void {
   const isSeq = (s: readonly string[]) => isSounds(s) && s.length > 0;
-  const drops = optionalSetting(config, "medialCodaDrops");
+  const drops = optionalSetting(config.root, "medialCodaDrops");
   if (drops !== undefined) {
     validateList(drops, "medialCodaDrops", (drop, path) => {
       if (!isSeq(drop.coda) || drop.coda.length < 2 || !isSound(drop.onsetInitial)) {
@@ -778,7 +796,7 @@ function validateMedialJoins(config: LanguageConfig): void {
       assertProbability(drop.probability, `${path}.probability`);
     });
   }
-  const rules = optionalSetting(config, "medialOnsetAlternations");
+  const rules = optionalSetting(config.root, "medialOnsetAlternations");
   if (rules === undefined) return;
   validateList(rules, "medialOnsetAlternations", (rule, path) => {
     if (!isSeq(rule.coda)) throw new Error(`${path}.coda must be a nonempty sound sequence`);
@@ -792,7 +810,7 @@ function validateMedialJoins(config: LanguageConfig): void {
 }
 
 function validateUnstressedRootNuclei(config: LanguageConfig): void {
-  const policy = optionalSetting(config, "unstressedRootNuclei");
+  const policy = optionalSetting(config.root, "unstressedRootNuclei");
   if (!policy) return;
   if (policy.finalByCoda !== undefined) {
     const seen = new Set<string>();
@@ -845,20 +863,20 @@ function rejectModeProfiles(weights: unknown, path: string): void {
 }
 
 function rejectRemovedModeKeys(config: LanguageConfig): void {
-  const onsetLength = config.generationWeights.onsetLength;
+  const onsetLength = config.root.generationWeights.onsetLength;
   if (hasModeKey(onsetLength, "rootInitialByMode")) {
     throw new Error(
       "generationWeights.onsetLength.rootInitialByMode was removed. Move rootInitialByMode.lexicon to rootInitial, or omit rootInitial if there was no lexicon entry.",
     );
   }
-  const codaLength = config.generationWeights.codaLength;
+  const codaLength = config.root.generationWeights.codaLength;
   if (hasModeKey(codaLength, "rootFinalByMode")) {
     throw new Error(
       "generationWeights.codaLength.rootFinalByMode was removed. Move rootFinalByMode.lexicon to rootFinal, or omit rootFinal if there was no lexicon entry.",
     );
   }
   for (const key of ["rootRepetition", "unstressedRootNuclei"] as const) {
-    const policy = optionalSetting(config, key);
+    const policy = optionalSetting(config.root, key);
     if (!policy || typeof policy !== "object" || !hasModeKey(policy, "mode")) continue;
     const migration = policy.mode === "text"
       ? `Remove the text-only ${key} policy.`
@@ -900,7 +918,7 @@ function rejectRemovedConfigKeys(config: LanguageConfig): void {
     throw new Error("forbidOpenCheckedFinal was removed. List the vowels that cannot end a word in checkedVowels, or omit both.");
   }
   for (const key of ["letterLengthTargets", "letterLengthRelaxedAfter"] as const) {
-    if (hasRetiredValue(config.syllableStructure, key)) {
+    if (hasRetiredValue(config.phonology.syllableStructure, key)) {
       throw new Error(
         `syllableStructure.${key} was removed. Roots are now selected by phoneme and syllable counts alone.`,
       );
@@ -929,24 +947,51 @@ function validateVowelPairs(table: RootVowelPairs | undefined, label: string): v
 }
 
 export function validateConfig(config: LanguageConfig): void {
+  assertRecord(config, "LanguageConfig");
+  for (const key of ["phonology", "root", "targets", "pronunciation", "spelling"] as const) {
+    if (!config[key]) throw new Error(`${key} config is required. Use a sectioned LanguageConfig.`);
+    assertRecord(config[key], key);
+  }
   rejectRemovedModeKeys(config);
   rejectRemovedConfigKeys(config);
-  validateFittedRoots(config.fittedRoots);
-  validateFittedSpellings(config.fittedSpellings);
-  const { onsetLength, codaLength } = config.generationWeights;
+  assertAllowedKeys(config, ["id", "name", "phonology", "root", "targets", "morphology", "pronunciation", "spelling"], "LanguageConfig");
+  assertAllowedKeys(config.phonology, [
+    "phonemes", "phonemeMaps", "invalidClusters", "sonorityHierarchy", "syllableStructure", "clusterConstraint",
+    "codaConstraints", "checkedVowels", "clusterLimits", "sonorityConstraints", "bannedWordFinalCodas", "medialOnsetDrops", "stress",
+  ], "phonology");
+  assertAllowedKeys(config.root, [
+    "engine", "fittedRoots", "generationWeights", "hiatusPolicy", "rootRepetition", "medialCodaDrops",
+    "medialOnsetAlternations", "unstressedRootNuclei", "rootRepairs",
+  ], "root");
+  assertAllowedKeys(config.targets, ["phonemeLengthWeights", "phonemeToSyllableWeights"], "targets");
+  assertAllowedKeys(config.spelling, ["writer", "fittedSpellings", "writtenFormConstraints", "fallbackSpellings"], "spelling");
+  assertAllowedKeys(config.pronunciation, [
+    "stressedRootOpening", "aspiration", "vowelReduction", "prevocalicOnly", "rootRepetition",
+  ], "pronunciation");
+  assertOptionalObjectSetting(config.pronunciation, "rootRepetition", "pronunciation.rootRepetition");
+  const reduction = optionalSetting(config.pronunciation, "rootRepetition");
+  if (reduction) {
+    assertAllowedKeys(reduction, ["minimumNucleusSyllables", "tripleReductionMultiplier"], "pronunciation.rootRepetition");
+    const minimum = reduction.minimumNucleusSyllables ?? 3;
+    if (!Number.isInteger(minimum) || minimum < 3) throw new Error("pronunciation.rootRepetition.minimumNucleusSyllables must be an integer >= 3");
+    validateMultiplier("pronunciation.rootRepetition.tripleReductionMultiplier", reduction.tripleReductionMultiplier);
+  }
+  validateFittedRoots(config.root.fittedRoots);
+  validateFittedSpellings(config.spelling.fittedSpellings);
+  const { onsetLength, codaLength } = config.root.generationWeights;
   assertOptionalObjectSetting(onsetLength, "rootInitial", "generationWeights.onsetLength.rootInitial");
   assertOptionalObjectSetting(codaLength, "rootFinal", "generationWeights.codaLength.rootFinal");
-  assertOptionalObjectSetting(config, "rootRepetition", "rootRepetition");
-  assertOptionalObjectSetting(config, "unstressedRootNuclei", "unstressedRootNuclei");
+  assertOptionalObjectSetting(config.root, "rootRepetition", "rootRepetition");
+  assertOptionalObjectSetting(config.root, "unstressedRootNuclei", "unstressedRootNuclei");
 
-  if (config.rootRepairs !== undefined) {
-    validateList(config.rootRepairs, "rootRepairs", (id, path) => {
+  if (config.root.rootRepairs !== undefined) {
+    validateList(config.root.rootRepairs, "rootRepairs", (id, path) => {
       if (!DEFAULT_ROOT_REPAIRS.includes(id)) {
         throw new Error(`${path} has unknown repair "${String(id)}". Expected one of ${DEFAULT_ROOT_REPAIRS.join(", ")}.`);
       }
     });
   }
-  for (const phoneme of config.phonemes) {
+  for (const phoneme of config.phonology.phonemes) {
     if (phoneme.medialCodaMultiplier !== undefined) assertPositiveFinite(phoneme.medialCodaMultiplier, `phoneme "${phoneme.sound}" medialCodaMultiplier`);
     if (phoneme.nucleusWordPosition) {
       for (const edge of ["initial", "medial", "final"] as const) {
@@ -954,19 +999,18 @@ export function validateConfig(config: LanguageConfig): void {
       }
     }
   }
-  const phonemeSet = new Set(config.phonemes);
+  const phonemeSet = new Set(config.phonology.phonemes);
   for (const position of ["onset", "nucleus", "coda"] as const) {
-    for (const [sound, list] of config.phonemeMaps[position]) {
+    for (const [sound, list] of config.phonology.phonemeMaps[position]) {
       for (const p of list) {
         if (!phonemeSet.has(p)) throw new Error(`phonemeMaps.${position} contains phoneme "${p.sound}" (key "${sound}") not found in phonemes[]`);
       }
     }
   }
-  for (const [key, value] of Object.entries(config.generationWeights.boundaryPolicy)) {
+  for (const [key, value] of Object.entries(config.root.generationWeights.boundaryPolicy)) {
     assertProbability(value, `generationWeights.boundaryPolicy.${key}`);
   }
-  if (!config.pronunciation) throw new Error("pronunciation config is required");
-  if (!config.pronunciation.stress) throw new Error("pronunciation.stress is required");
+  if (!config.phonology.stress) throw new Error("phonology.stress is required");
 
   const openingPath = "pronunciation.stressedRootOpening";
   assertOptionalObjectSetting(config.pronunciation, "stressedRootOpening", openingPath);
@@ -975,30 +1019,30 @@ export function validateConfig(config: LanguageConfig): void {
     assertAllowedKeys(opening, ["letter", "following", "source", "target"], openingPath);
     if (typeof opening.letter !== "string" || !/^[a-z]$/.test(opening.letter)) throw new Error(`${openingPath}.letter must be one lowercase letter`);
     for (const key of ["source", "target"] as const) {
-      if (!config.phonemes.some((p) => p.sound === opening[key] && p.nucleus !== undefined)) throw new Error(`${openingPath}.${key} must name a nucleus phoneme`);
+      if (!config.phonology.phonemes.some((p) => p.sound === opening[key] && p.nucleus !== undefined)) throw new Error(`${openingPath}.${key} must name a nucleus phoneme`);
     }
-    if (opening.source === opening.target || !config.phonemes.some((p) => p.sound === opening.following && (p.onset !== undefined || p.coda !== undefined))) {
+    if (opening.source === opening.target || !config.phonology.phonemes.some((p) => p.sound === opening.following && (p.onset !== undefined || p.coda !== undefined))) {
       throw new Error(`${openingPath} requires distinct vowels and a following consonant`);
     }
   }
 
-  const { stress } = config.pronunciation;
-  assertRecord(stress, "pronunciation.stress");
+  const { stress } = config.phonology;
+  assertRecord(stress, "phonology.stress");
   const stressKeys = new Set([...Object.keys(stress), "strategy", "primary", "secondary", "rhythmic", "syllableWeight"]);
   for (const key of stressKeys) {
     if (key !== "fitted" && key !== "nucleus" && hasRetiredValue(stress, key)) {
       throw new Error(
-        `pronunciation.stress.fitted replaces the stress rules, so pronunciation.stress.${key} cannot be set with it`,
+        `phonology.stress.fitted replaces the stress rules, so phonology.stress.${key} cannot be set with it`,
       );
     }
   }
-  assertRecord(stress.nucleus, "pronunciation.stress.nucleus");
+  assertRecord(stress.nucleus, "phonology.stress.nucleus");
   if (hasRetiredValue(stress.nucleus, "unstressedNucleusBoost")) {
-    throw new Error("pronunciation.stress.nucleus.unstressedNucleusBoost was removed. Keep only stressedNucleusBan and secondaryStressBan.");
+    throw new Error("phonology.stress.nucleus.unstressedNucleusBoost was removed. Keep only stressedNucleusBan and secondaryStressBan.");
   }
-  assertAllowedKeys(stress.nucleus, ["stressedNucleusBan", "secondaryStressBan"], "pronunciation.stress.nucleus");
+  assertAllowedKeys(stress.nucleus, ["stressedNucleusBan", "secondaryStressBan"], "phonology.stress.nucleus");
   for (const key of ["stressedNucleusBan", "secondaryStressBan"] as const) {
-    if (stress.nucleus[key] !== undefined) assertNonEmptyStrings(stress.nucleus[key], `pronunciation.stress.nucleus.${key}`);
+    if (stress.nucleus[key] !== undefined) assertNonEmptyStrings(stress.nucleus[key], `phonology.stress.nucleus.${key}`);
   }
   validateList(config.pronunciation.vowelReduction?.rules ?? [], "pronunciation.vowelReduction.rules", (rule, label) => {
     const finalProbability = optionalSetting(rule, "finalProbability");
@@ -1008,11 +1052,11 @@ export function validateConfig(config: LanguageConfig): void {
     });
   });
 
-  const phonemeSounds = new Set(config.phonemes.map((p) => p.sound));
+  const phonemeSounds = new Set(config.phonology.phonemes.map((p) => p.sound));
   const positionSounds = {
-    onset: new Set(config.phonemeMaps.onset.keys()),
-    nucleus: new Set(config.phonemeMaps.nucleus.keys()),
-    coda: new Set(config.phonemeMaps.coda.keys()),
+    onset: new Set(config.phonology.phonemeMaps.onset.keys()),
+    nucleus: new Set(config.phonology.phonemeMaps.nucleus.keys()),
+    coda: new Set(config.phonology.phonemeMaps.coda.keys()),
   };
   const { aspiration } = config.pronunciation;
   assertKnownSounds(optionalSetting(config.pronunciation, "prevocalicOnly") ?? [], positionSounds.coda, "pronunciation.prevocalicOnly");
@@ -1082,9 +1126,9 @@ export function validateConfig(config: LanguageConfig): void {
   }
 
   const singleVowels = new Set<string>();
-  const spelling = config.writtenFormConstraints;
+  const spelling = config.spelling.writtenFormConstraints;
   validateList(spelling?.oneLetterWords ?? [], "writtenFormConstraints.oneLetterWords", ({ phoneme, letter, share }, label) => {
-    if (!config.phonemes.some((p) => p.sound === phoneme && p.nucleus !== undefined) || singleVowels.has(phoneme)) {
+    if (!config.phonology.phonemes.some((p) => p.sound === phoneme && p.nucleus !== undefined) || singleVowels.has(phoneme)) {
       throw new Error(`${label} needs a unique inventory vowel`);
     }
     if (typeof letter !== "string" || !/^[a-z]$/.test(letter) || !Number.isFinite(share) || share <= 0 || share >= 1) {
@@ -1136,11 +1180,15 @@ export function validateConfig(config: LanguageConfig): void {
       || [rule.hardBeforeSounds, rule.hardBeforeLast, rule.hardAfterConsonantBefore, rule.hardExceptBeforeSounds].some((list) => !!list?.length);
     assertSingleLetters(rule.hardBefore, `${label}.hardBefore`, hasOtherCondition);
   });
-  const fallbacks = optionalSetting(config, "fallbackSpellings");
+  const fallbacks = optionalSetting(config.spelling, "fallbackSpellings");
   if (fallbacks !== undefined) {
     assertRecord(fallbacks, "fallbackSpellings");
     // The writer can read inherited and proxy-provided entries absent from Object.keys.
     for (const sound of new Set([...Object.keys(fallbacks), ...phonemeSounds])) readFallbackSpelling(fallbacks, sound);
+  }
+
+  if ((optionalSetting(config.spelling, "writer") ?? DEFAULT_WRITER_ID) === FITTED_PAIR_TRIGRAM_WRITER_ID) {
+    fallbackForUnseenSounds(config.spelling.fittedSpellings.bigrams, phonemeSounds, sound => readFallbackSpelling(fallbacks, sound));
   }
 
   const validateBridgeOnsets = (pairs: [string, number][], label: string): void => {
@@ -1150,11 +1198,11 @@ export function validateConfig(config: LanguageConfig): void {
       assertPositiveFinite(weight, `${label} weight for "${sound}"`);
     }
   };
-  if (config.hiatusPolicy) {
-    assertProbability(config.hiatusPolicy.planGuardProbability, "hiatusPolicy.planGuardProbability");
-    assertNonNegativeFinite(config.hiatusPolicy.postVowelGlideMultiplier, "hiatusPolicy.postVowelGlideMultiplier");
-    validateBridgeOnsets(config.hiatusPolicy.fallbackBridgeOnsets, "hiatusPolicy.fallbackBridgeOnsets");
-    validateVowelPairs(config.hiatusPolicy.vowelPairs, "hiatusPolicy.vowelPairs");
+  if (config.root.hiatusPolicy) {
+    assertProbability(config.root.hiatusPolicy.planGuardProbability, "hiatusPolicy.planGuardProbability");
+    assertNonNegativeFinite(config.root.hiatusPolicy.postVowelGlideMultiplier, "hiatusPolicy.postVowelGlideMultiplier");
+    validateBridgeOnsets(config.root.hiatusPolicy.fallbackBridgeOnsets, "hiatusPolicy.fallbackBridgeOnsets");
+    validateVowelPairs(config.root.hiatusPolicy.vowelPairs, "hiatusPolicy.vowelPairs");
   }
   validateRootRepetition(config);
   validateMedialJoins(config);
@@ -1163,17 +1211,17 @@ export function validateConfig(config: LanguageConfig): void {
     validateBridgeOnsets(config.morphology.boundaryPolicy.fallbackBridgeOnsets, "morphology.boundaryPolicy.fallbackBridgeOnsets");
   }
   if (config.morphology) validateMorphology(config.morphology, phonemeSounds, positionSounds.coda);
-  assertKnownSounds(config.sonorityConstraints?.exempt ?? [], phonemeSounds, "sonorityConstraints.exempt");
-  assertKnownSounds(optionalSetting(config, "checkedVowels") ?? [], positionSounds.nucleus, "checkedVowels");
-  validateList(optionalSetting(config, "medialOnsetDrops") ?? [], "medialOnsetDrops", ({ onset, afterOpen }, label) => {
+  assertKnownSounds(config.phonology.sonorityConstraints?.exempt ?? [], phonemeSounds, "sonorityConstraints.exempt");
+  assertKnownSounds(optionalSetting(config.phonology, "checkedVowels") ?? [], positionSounds.nucleus, "checkedVowels");
+  validateList(optionalSetting(config.phonology, "medialOnsetDrops") ?? [], "medialOnsetDrops", ({ onset, afterOpen }, label) => {
     assertKnownSounds([onset], positionSounds.onset, `${label}.onset`);
     assertKnownSounds(afterOpen, positionSounds.nucleus, `${label}.afterOpen`);
   });
-  for (const [coda, onset] of config.clusterConstraint?.banned ?? []) {
+  for (const [coda, onset] of config.phonology.clusterConstraint?.banned ?? []) {
     assertKnownSounds([coda], positionSounds.coda, "clusterConstraint.banned");
     assertKnownSounds([onset], positionSounds.onset, "clusterConstraint.banned");
   }
-  validateList(config.clusterConstraint?.rules ?? [], "clusterConstraint.rules", (rule, label) => {
+  validateList(config.phonology.clusterConstraint?.rules ?? [], "clusterConstraint.rules", (rule, label) => {
     validateBoundaryRelation(optionalSetting(rule, "relation"), `${label}.relation`);
     for (const side of ["coda", "onset"] as const) {
       const { sounds } = rule[side];
@@ -1184,12 +1232,12 @@ export function validateConfig(config: LanguageConfig): void {
       assertKnownSounds([onset], positionSounds.onset, `${label}.except`);
     }
   });
-  if (!config.phonemeLengthWeights?.length) throw new Error("phonemeLengthWeights is required and must be non-empty");
-  if (!config.phonemeToSyllableWeights || !Object.keys(config.phonemeToSyllableWeights).length) {
+  if (!config.targets.phonemeLengthWeights?.length) throw new Error("phonemeLengthWeights is required and must be non-empty");
+  if (!config.targets.phonemeToSyllableWeights || !Object.keys(config.targets.phonemeToSyllableWeights).length) {
     throw new Error("phonemeToSyllableWeights is required and must be non-empty");
   }
-  validateWeightedPairs(config.phonemeLengthWeights, "phonemeLengthWeights");
-  for (const [countStr, weights] of Object.entries(config.phonemeToSyllableWeights)) {
+  validateWeightedPairs(config.targets.phonemeLengthWeights, "phonemeLengthWeights");
+  for (const [countStr, weights] of Object.entries(config.targets.phonemeToSyllableWeights)) {
     const count = Number(countStr);
     if (!Number.isInteger(count) || count < 1) throw new Error(`phonemeToSyllableWeights has invalid phoneme length key "${countStr}"`);
     if (!Array.isArray(weights) || !weights.length) throw new Error(`phonemeToSyllableWeights.${count} must be a non-empty array`);
@@ -1197,12 +1245,12 @@ export function validateConfig(config: LanguageConfig): void {
   }
   const stressCounts = new Set<number>();
   for (let c = 2; c <= MAX_FORCED_SYLLABLE_COUNT; c++) stressCounts.add(c);
-  for (const pairs of Object.values(config.phonemeToSyllableWeights)) {
+  for (const pairs of Object.values(config.targets.phonemeToSyllableWeights)) {
     for (const [c, w] of pairs) if (c >= 2 && w > 0) stressCounts.add(c);
   }
-  validateFittedStressTable(stress.fitted, [...stressCounts].sort((a, b) => a - b), "pronunciation.stress.fitted");
-  for (const [phonemeCount] of config.phonemeLengthWeights) {
-    if (!config.phonemeToSyllableWeights[phonemeCount]) {
+  validateFittedStressTable(stress.fitted, [...stressCounts].sort((a, b) => a - b), "phonology.stress.fitted");
+  for (const [phonemeCount] of config.targets.phonemeLengthWeights) {
+    if (!config.targets.phonemeToSyllableWeights[phonemeCount]) {
       throw new Error(`phonemeToSyllableWeights.${phonemeCount} is required because phonemeLengthWeights includes ${phonemeCount}`);
     }
   }
@@ -1383,9 +1431,9 @@ function validateMorphology(
 }
 
 export function computeSonorityLevels(config: LanguageConfig): Map<Phoneme, number> {
-  return inventorySonorityLevels(config.phonemes, config.sonorityHierarchy);
+  return inventorySonorityLevels(config.phonology.phonemes, config.phonology.sonorityHierarchy);
 }
 
-export function sonorityClass(p: Phoneme, config: Pick<LanguageConfig, "sonorityHierarchy">): number {
+export function sonorityClass(p: Phoneme, config: Pick<PhonologyConfig, "sonorityHierarchy">): number {
   return config.sonorityHierarchy.mannerOfArticulation[p.mannerOfArticulation] ?? 0;
 }

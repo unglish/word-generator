@@ -81,7 +81,7 @@ describe("N-gram quality gates", () => {
 
   it("generate sample", async () => {
     const rootEngine = loadThresholds().rootEngine;
-    const { generateWord } = createGenerator({ ...englishConfig, rootEngine });
+    const { generateWord } = createGenerator({ ...englishConfig, root: { ...englishConfig.root, engine: rootEngine } });
     const rand = createSeededRng(SEED);
 
     bigramCounts = {};

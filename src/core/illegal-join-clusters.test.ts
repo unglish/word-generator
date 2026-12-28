@@ -67,7 +67,7 @@ describe("root boundary voicing restrictions (#485, #496)", () => {
   const banned = new Set([
     "p|z", "t|z", "k|v", "t|v", "p|dʒ", "θ|d", "m|dʒ",
     "z|p", "z|t", "z|k",
-    ...expandClusterConstraintBans(englishConfig).map(([coda, onset]) => `${coda}|${onset}`),
+    ...expandClusterConstraintBans(englishConfig.phonology).map(([coda, onset]) => `${coda}|${onset}`),
   ]);
 
   it("clears banned root junctions and retains English exceptions", () => {

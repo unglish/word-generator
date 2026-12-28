@@ -20,7 +20,7 @@ function stageNames(word: Word): string[] {
   return (word.trace?.stages ?? []).map(stage => stage.name);
 }
 
-function inventory(phonemes: Phoneme[]): Pick<LanguageConfig, "phonemes" | "phonemeMaps"> {
+function inventory(phonemes: Phoneme[]): Pick<LanguageConfig["phonology"], "phonemes" | "phonemeMaps"> {
   const phonemeMaps = { onset: new Map<string, Phoneme[]>(), nucleus: new Map<string, Phoneme[]>(), coda: new Map<string, Phoneme[]>() };
   for (const position of ["onset", "nucleus", "coda"] as const) {
     for (const phoneme of phonemes) {
@@ -51,15 +51,18 @@ function pronunciations(config: LanguageConfig): string[] {
 }
 
 function hRelabelledAsGlide(): LanguageConfig {
-  const { mannerOfArticulation, placeOfArticulation } = englishConfig.sonorityHierarchy;
+  const { mannerOfArticulation, placeOfArticulation } = englishConfig.phonology.sonorityHierarchy;
   const shift = (mannerOfArticulation.fricative ?? 0) - (mannerOfArticulation.glide ?? 0);
   return {
     ...englishConfig,
-    ...inventory(englishConfig.phonemes.map(phone =>
-      phone.sound === "h" ? { ...phone, mannerOfArticulation: "glide" as const } : phone)),
-    sonorityHierarchy: {
-      ...englishConfig.sonorityHierarchy,
-      placeOfArticulation: { ...placeOfArticulation, glottal: (placeOfArticulation.glottal ?? 0) + shift },
+    phonology: {
+      ...englishConfig.phonology,
+      ...inventory(englishConfig.phonology.phonemes.map(phone =>
+        phone.sound === "h" ? { ...phone, mannerOfArticulation: "glide" as const } : phone)),
+      sonorityHierarchy: {
+        ...englishConfig.phonology.sonorityHierarchy,
+        placeOfArticulation: { ...placeOfArticulation, glottal: (placeOfArticulation.glottal ?? 0) + shift },
+      },
     },
   };
 }
@@ -69,7 +72,7 @@ describe("engine-owned configuration", () => {
     const config = copySettings(englishConfig);
     const generator = createGenerator(config);
     wreck(config);
-    expect(config.phonemes).toBeUndefined();
+    expect(config.phonology).toBeUndefined();
     const expected = createGenerator(englishConfig);
     for (let seed = 0; seed < 300; seed++) {
       expect(generator.generateWord({ seed, trace: true }), `seed ${seed}`).toEqual(expected.generateWord({ seed, trace: true }));
@@ -90,9 +93,9 @@ describe("engine-owned configuration", () => {
 
   it.each([["American", englishConfig], ["British", britishEnglishConfig]])("uses the frozen %s tables without a copy", (_, config) => {
     const { root, spelling, phonology, morphology } = configSections(config);
-    expect(root.model).toBe(config.fittedRoots);
-    expect(spelling.tables).toBe(config.fittedSpellings);
-    expect(phonology.stress.fitted).toBe(config.pronunciation.stress.fitted);
+    expect(root.model).toBe(config.root.fittedRoots);
+    expect(spelling.tables).toBe(config.spelling.fittedSpellings);
+    expect(phonology.stress.fitted).toBe(config.phonology.stress.fitted);
     expect(morphology!.fittedSuffixes).toBe(config.morphology!.fittedSuffixes);
   });
 
@@ -100,7 +103,10 @@ describe("engine-owned configuration", () => {
     // A ban on a coda English never has: the same words from parts no other generator has used yet.
     const generator = createGenerator({
       ...englishConfig,
-      bannedWordFinalCodas: [...englishConfig.bannedWordFinalCodas!, ["h", "h"]],
+      phonology: {
+        ...englishConfig.phonology,
+        bannedWordFinalCodas: [...englishConfig.phonology.bannedWordFinalCodas!, ["h", "h"]],
+      },
     });
     const untouched = createGenerator(englishConfig);
     for (let seed = 0; seed < 600; seed++) {
@@ -128,7 +134,7 @@ describe("engine-owned configuration", () => {
       return vi.mocked(buildPhonotacticTables).mock.calls.length;
     };
     expect(builds(copySettings(englishConfig))).toBe(0);
-    expect(builds({ ...englishConfig, bannedWordFinalCodas: [["n", "s"]] })).toBe(1);
+    expect(builds({ ...englishConfig, phonology: { ...englishConfig.phonology, bannedWordFinalCodas: [["n", "s"]] } })).toBe(1);
   });
 
   it("records the joint-rime-onset engine id in traces", () => {
@@ -137,7 +143,7 @@ describe("engine-owned configuration", () => {
 
   it("runs repairs in the order the config lists them", () => {
     const reordered = [...DEFAULT_ROOT_REPAIRS].reverse();
-    const stages = stageNames(createGenerator({ ...englishConfig, rootRepairs: reordered })
+    const stages = stageNames(createGenerator({ ...englishConfig, root: { ...englishConfig.root, rootRepairs: reordered } })
       .generateWord({ seed: 11, trace: true }));
     const repairStages = stages.filter(stage => (reordered as readonly string[]).includes(stage));
     expect(repairStages).toEqual(reordered);
@@ -146,7 +152,10 @@ describe("engine-owned configuration", () => {
   it("bridges vowel hiatus with the config's onsets, not the default /h/", () => {
     const inserted = insertedBridges({
       ...englishConfig,
-      hiatusPolicy: { ...englishConfig.hiatusPolicy!, fallbackBridgeOnsets: [["n", 1]] },
+      root: {
+        ...englishConfig.root,
+        hiatusPolicy: { ...englishConfig.root.hiatusPolicy!, fallbackBridgeOnsets: [["n", 1]] },
+      },
     });
     expect(inserted.length).toBeGreaterThan(0);
     expect(new Set(inserted)).toEqual(new Set(["n"]));
@@ -155,27 +164,33 @@ describe("engine-owned configuration", () => {
   it("builds the engine for an inventory without the default /h/ bridge", () => {
     const config: LanguageConfig = {
       ...englishConfig,
-      ...inventory(englishConfig.phonemes.filter(phone => phone.sound !== "h")),
-      clusterConstraint: {
-        ...englishConfig.clusterConstraint!,
-        rules: (englishConfig.clusterConstraint!.rules ?? []).filter(rule => !rule.onset?.sounds?.includes("h")),
-      },
-      codaConstraints: {
-        ...englishConfig.codaConstraints,
-        bannedCodas: englishConfig.codaConstraints?.bannedCodas?.filter(sound => sound !== "h"),
+      phonology: {
+        ...englishConfig.phonology,
+        ...inventory(englishConfig.phonology.phonemes.filter(phone => phone.sound !== "h")),
+        clusterConstraint: {
+          ...englishConfig.phonology.clusterConstraint!,
+          rules: (englishConfig.phonology.clusterConstraint!.rules ?? []).filter(rule => !rule.onset?.sounds?.includes("h")),
+        },
+        codaConstraints: {
+          ...englishConfig.phonology.codaConstraints,
+          bannedCodas: englishConfig.phonology.codaConstraints?.bannedCodas?.filter(sound => sound !== "h"),
+        },
+        medialOnsetDrops: undefined,
       },
       morphology: {
         ...englishConfig.morphology!,
         boundaryPolicy: { ...englishConfig.morphology!.boundaryPolicy, fallbackBridgeOnsets: [["n", 1]] },
       },
-      hiatusPolicy: undefined,
-      medialOnsetDrops: undefined,
+      root: {
+        ...englishConfig.root,
+        hiatusPolicy: undefined,
+      },
     };
     expect(() => createGenerator(config).generateWord({ seed: 3, morphology: false })).not.toThrow();
   });
 
   it("draws roots from the config's own sound tables", () => {
-    const { fittedRoots } = englishConfig;
+    const { fittedRoots } = englishConfig.root;
     const withoutS = (onsets: FittedWeightedOutcome[]) => onsets.filter(({ outcome }) => !outcome.startsWith("s"));
     const { mono, init } = fittedRoots.onsetByPos;
     const firstSounds = (config: LanguageConfig) => createGenerator(config)
@@ -183,17 +198,20 @@ describe("engine-owned configuration", () => {
     expect(firstSounds(englishConfig)).toContain("s");
     expect(firstSounds({
       ...englishConfig,
-      fittedRoots: { ...fittedRoots, onsetByPos: { ...fittedRoots.onsetByPos, mono: withoutS(mono), init: withoutS(init) } },
+      root: {
+        ...englishConfig.root,
+        fittedRoots: { ...fittedRoots, onsetByPos: { ...fittedRoots.onsetByPos, mono: withoutS(mono), init: withoutS(init) } },
+      },
     })).not.toContain("s");
   });
 
   it("spells roots from the config's own spelling tables", () => {
-    const { bigrams } = englishConfig.fittedSpellings;
+    const { bigrams } = englishConfig.spelling.fittedSpellings;
     const pairs = bigrams.pairs.map((pair) => pair.replace(/^sh /, "sz "));
     const spellings = (config: LanguageConfig) => createGenerator(config)
       .generateWords(500, { seed: 1, morphology: false }).map(({ written }) => written.clean).join(" ");
     expect(spellings(englishConfig)).not.toContain("sz");
-    expect(spellings({ ...englishConfig, fittedSpellings: { ...englishConfig.fittedSpellings, bigrams: { ...bigrams, pairs } } }))
+    expect(spellings({ ...englishConfig, spelling: { ...englishConfig.spelling, fittedSpellings: { ...englishConfig.spelling.fittedSpellings, bigrams: { ...bigrams, pairs } } } }))
       .toContain("sz");
   });
 
@@ -208,7 +226,10 @@ describe("engine-owned configuration", () => {
     const hAfterVowel = (config: LanguageConfig) => {
       const generator = createGenerator({
         ...config,
-        hiatusPolicy: { ...englishConfig.hiatusPolicy!, postVowelGlideMultiplier: 0, fallbackBridgeOnsets: [["n", 1]] },
+        root: {
+          ...config.root,
+          hiatusPolicy: { ...englishConfig.root.hiatusPolicy!, postVowelGlideMultiplier: 0, fallbackBridgeOnsets: [["n", 1]] },
+        },
       });
       return Array.from({ length: 1_000 }, (_, seed) => generator.generateWord({ seed, morphology: false, trace: true }))
         .map(({ trace }) => trace!.stages.find(({ name }) => name === "generateSyllables")!.after)
@@ -221,8 +242,11 @@ describe("engine-owned configuration", () => {
   it("reduces vowels to the config's own phonemes", () => {
     const generator = createGenerator({
       ...englishConfig,
-      ...inventory(englishConfig.phonemes.map(phone =>
-        phone.sound === "ə" ? { ...phone, placeOfArticulation: "back" as const } : phone)),
+      phonology: {
+        ...englishConfig.phonology,
+        ...inventory(englishConfig.phonology.phonemes.map(phone =>
+          phone.sound === "ə" ? { ...phone, placeOfArticulation: "back" as const } : phone)),
+      },
     });
     const reduced = Array.from({ length: 200 }, (_, seed) => generator.generateWord({ seed, morphology: false }))
       .flatMap(word => word.syllables.flatMap(syllable => syllable.nucleus))

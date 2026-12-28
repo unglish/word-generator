@@ -15,9 +15,9 @@ function word(nucleus: string[], stress?: string): ObservedWordInput {
 
 describe("phoneme identity contract", () => {
   it("accounts for all 41 inventory entries without merging their source IDs", () => {
-    expect(LEGACY_ENGLISH_IDENTITIES.map(item => item.sound)).toEqual(englishConfig.phonemes.map(phone => phone.sound));
+    expect(LEGACY_ENGLISH_IDENTITIES.map(item => item.sound)).toEqual(englishConfig.phonology.phonemes.map(phone => phone.sound));
     expect(new Set(LEGACY_ENGLISH_IDENTITIES.map(item => item.id)).size).toBe(41);
-    for (const phone of englishConfig.phonemes) {
+    for (const phone of englishConfig.phonology.phonemes) {
       const observation = observeWordIdentity(word([phone.sound], "ˈ"), options).segments[1];
       expect(observation.identity.status).toBe(phone.sound === "ɜ" ? "ambiguous" : "resolved");
     }
@@ -63,7 +63,7 @@ describe("phoneme identity contract", () => {
   });
 
   it("matches the existing coarse helper wherever that helper defines a mapping", () => {
-    const sounds = [...englishConfig.phonemes.map(phone => phone.sound), "e", "o", "pʰ", "ʰp", "pʰʰ", "aɪə", "ɝ", ""];
+    const sounds = [...englishConfig.phonology.phonemes.map(phone => phone.sound), "e", "o", "pʰ", "ʰp", "pʰʰ", "aɪə", "ɝ", ""];
     for (const sound of sounds) {
       const observed = observeWordIdentity(word([sound]), options);
       expect(projectLegacyArpabet(observed).items[1].token).toBe(ipaToArpabet(sound));

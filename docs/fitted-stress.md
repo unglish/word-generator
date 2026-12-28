@@ -13,7 +13,7 @@ there, the first helps predict the second.
 
 ## Use it in a config
 
-`stress` holds a fitted table and the nucleus bans. `validateConfig` rejects
+`phonology.stress` holds a fitted table and the nucleus bans. `validateConfig` rejects
 [retired rule-based settings](./pronunciation-config-migration.md#stress-schema)
 and tables that lack a pattern for a root length the config can generate.
 
@@ -22,12 +22,12 @@ This config keeps English's table and lets /ɚ/ carry secondary stress:
 ```ts
 import { createGenerator, englishConfig } from "@unglish/word-generator";
 
-const { stress } = englishConfig.pronunciation;
+const { stress } = englishConfig.phonology;
 
 const generator = createGenerator({
   ...englishConfig,
-  pronunciation: {
-    ...englishConfig.pronunciation,
+  phonology: {
+    ...englishConfig.phonology,
     stress: {
       fitted: stress.fitted,
       nucleus: { ...stress.nucleus, secondaryStressBan: ["ə"] },

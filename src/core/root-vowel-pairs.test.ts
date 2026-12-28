@@ -14,17 +14,23 @@ const edges = { initialOnsetLength: 1, finalCodaLength: 1 };
 function withPairs(vowelPairs: RootVowelPairs): LanguageConfig {
   return {
     ...englishConfig,
-    phonemeLengthWeights: [[7, 1]],
-    phonemeToSyllableWeights: { 7: [[3, 1]] },
-    generationWeights: {
-      ...englishConfig.generationWeights,
-      onsetLength: { ...englishConfig.generationWeights.onsetLength, rootInitial: { 3: { 7: { 1: [[1, 1]] } } } },
-      codaLength: {
-        ...englishConfig.generationWeights.codaLength,
-        rootFinal: { counts: { n: 1 }, lengths: { 3: { 7: [[1, 1]] } } },
-      },
+    targets: {
+      ...englishConfig.targets,
+      phonemeLengthWeights: [[7, 1]],
+      phonemeToSyllableWeights: { 7: [[3, 1]] },
     },
-    hiatusPolicy: { ...englishConfig.hiatusPolicy!, planGuardProbability: 0, vowelPairs },
+    root: {
+      ...englishConfig.root,
+      generationWeights: {
+        ...englishConfig.root.generationWeights,
+        onsetLength: { ...englishConfig.root.generationWeights.onsetLength, rootInitial: { 3: { 7: { 1: [[1, 1]] } } } },
+        codaLength: {
+          ...englishConfig.root.generationWeights.codaLength,
+          rootFinal: { counts: { n: 1 }, lengths: { 3: { 7: [[1, 1]] } } },
+        },
+      },
+      hiatusPolicy: { ...englishConfig.root.hiatusPolicy!, planGuardProbability: 0, vowelPairs },
+    },
   };
 }
 
@@ -87,7 +93,7 @@ describe("planned vowel pairs in roots (#685)", () => {
   describe("stress before a vowel", () => {
     const nuclei = { "ə": { open: [1, 0, 3], closed: [2, 0, 2] }, "aɪ": { open: [3, 0, 1], closed: [1, 0, 1] } } as const;
     const table: FittedStressTable = {
-      ...englishConfig.pronunciation.stress.fitted!,
+      ...englishConfig.phonology.stress.fitted!,
       patterns: { 2: { PU: 3, UP: 1 } },
       nuclei: { initial: nuclei, medial: nuclei, final: nuclei },
       finalSingleOnsets: undefined, finalSchwaCodas: undefined,

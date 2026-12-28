@@ -107,7 +107,7 @@ describe("scoreRealWords", () => {
 
 describe("writer input", () => {
   const inventories = onsetInventories([], [["M", "AA1"], ["M", "IH1"], ["M", "IY1"]].map(mapCmuTokens), () => false);
-  const phonemes = new Map(englishConfig.phonemes.map(phoneme => [phoneme.sound, phoneme]));
+  const phonemes = new Map(englishConfig.phonology.phonemes.map(phoneme => [phoneme.sound, phoneme]));
   const input = (tokens: string[], phonemeOf = (sound: string) => phonemes.get(sound)) => {
     const phones = mapCmuTokens(tokens);
     return rootSyllables(phones, inferSyllables(phones, "audited-min3", inventories), phonemeOf);

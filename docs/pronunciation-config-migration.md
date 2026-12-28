@@ -2,11 +2,11 @@
 
 ## Current shape
 
-The generator requires a fitted stress table. The other settings are optional.
+The generator requires a fitted stress table under `phonology.stress`. The other settings are optional.
 
 ```ts
 interface PronunciationConfig {
-  stress: FittedStressRules;
+  rootRepetition?: { minimumNucleusSyllables?: number; tripleReductionMultiplier?: number };
   aspiration?: AspirationRules;
   vowelReduction?: VowelReductionConfig;
   stressedRootOpening?: {
@@ -44,11 +44,11 @@ in the secondary ban.
 ```ts
 import { createGenerator, englishConfig } from "@unglish/word-generator";
 
-const { stress } = englishConfig.pronunciation;
+const { stress } = englishConfig.phonology;
 const generator = createGenerator({
   ...englishConfig,
-  pronunciation: {
-    ...englishConfig.pronunciation,
+  phonology: {
+    ...englishConfig.phonology,
     stress: {
       fitted: stress.fitted,
       nucleus: { ...stress.nucleus, secondaryStressBan: ["ə"] },

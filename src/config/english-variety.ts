@@ -54,8 +54,8 @@ export interface EnglishVariety {
   name: string;
 
   /** The variety's sounds, as `englishInventory` makes them from its vowels. */
-  phonemes: LanguageConfig["phonemes"];
-  phonemeMaps: LanguageConfig["phonemeMaps"];
+  phonemes: LanguageConfig["phonology"]["phonemes"];
+  phonemeMaps: LanguageConfig["phonology"]["phonemeMaps"];
   /** Vowels that one letter can write before a final consonant, which then doubles before a suffix: hop, hopping, but also star, starring. */
   doublingVowels: string[];
   /** Vowels that cannot end a word. */
@@ -92,7 +92,7 @@ export interface EnglishVariety {
   /** Spelling rules at a suffix join that only this variety has. They apply after the shared ones. */
   suffixSpelling?: Readonly<Record<string, FamilySpellingRule>>;
   initialSpellings: WrittenFormConstraints["initialSpellings"];
-  fallbackSpellings?: LanguageConfig["fallbackSpellings"];
+  fallbackSpellings?: LanguageConfig["spelling"]["fallbackSpellings"];
 
   lexicon: EnglishLexicon;
   fittedRoots: FittedEngineTables;
@@ -152,7 +152,7 @@ const englishWrittenForm = ({ initialSpellings, cureVowel }: EnglishVariety): Wr
 });
 
 /** How many roots have each phoneme count, and how many syllables those have. */
-function rootLengthWeights({ rootLengths }: EnglishLexicon): Pick<LanguageConfig, "phonemeLengthWeights" | "phonemeToSyllableWeights"> {
+function rootLengthWeights({ rootLengths }: EnglishLexicon): LanguageConfig["targets"] {
   const rows = Object.entries(rootLengths).map(([phones, syllables]) =>
     [Number(phones), Object.entries(syllables).map(([count, weight]): [number, number] => [Number(count), weight])] as const);
   return {
@@ -173,37 +173,23 @@ export function englishVariety(variety: EnglishVariety): LanguageConfig {
   return copySettings<LanguageConfig>({
     id: variety.id,
     name: variety.name,
-    rootEngine: "joint-rime-onset",
-    fittedRoots: variety.fittedRoots,
-    writer: "fitted-pair-trigram",
-    fittedSpellings: variety.fittedSpellings,
-    rootRepairs: DEFAULT_ROOT_REPAIRS,
-
-    phonemes: variety.phonemes,
-    phonemeMaps: variety.phonemeMaps,
-
-    invalidClusters: englishInvalidClusters,
-    sonorityHierarchy: englishSonorityHierarchy,
-
-    syllableStructure: {
-      maxOnsetLength: ENGLISH_MAX_ONSET_LENGTH,
-      maxCodaLength: ENGLISH_MAX_CODA_LENGTH,
-      maxNucleusLength: 1,
-    },
-
-    generationWeights: englishGenerationWeights(variety),
-    hiatusPolicy: englishHiatusPolicy(variety),
-    rootRepetition: englishRootRepetition,
-    medialCodaDrops: englishMedialCodaDrops(variety),
-    medialOnsetDrops: variety.medialOnsetDrops,
-    medialOnsetAlternations: englishMedialOnsetAlternations(variety),
-    unstressedRootNuclei: englishUnstressedRootNuclei,
-
-    ...rootLengthWeights(variety.lexicon),
-
-    pronunciation: {
-      prevocalicOnly: variety.prevocalicOnly,
-      stressedRootOpening: { letter: "e", following: "k", source: "ɪ", target: "ɛ" },
+    phonology: {
+      phonemes: variety.phonemes,
+      phonemeMaps: variety.phonemeMaps,
+      invalidClusters: englishInvalidClusters,
+      sonorityHierarchy: englishSonorityHierarchy,
+      syllableStructure: {
+        maxOnsetLength: ENGLISH_MAX_ONSET_LENGTH,
+        maxCodaLength: ENGLISH_MAX_CODA_LENGTH,
+        maxNucleusLength: 1,
+      },
+      clusterConstraint: englishClusterConstraint(variety),
+      codaConstraints: englishCodaConstraints(variety),
+      checkedVowels: variety.checkedVowels,
+      clusterLimits: englishClusterLimits(variety),
+      sonorityConstraints: englishSonorityConstraints,
+      bannedWordFinalCodas: englishBannedWordFinalCodas,
+      medialOnsetDrops: variety.medialOnsetDrops,
       stress: {
         fitted: variety.fittedStress,
         nucleus: {
@@ -211,6 +197,23 @@ export function englishVariety(variety: EnglishVariety): LanguageConfig {
           secondaryStressBan: ["ə", ...variety.rhoticVowels],
         },
       },
+    },
+    root: {
+      engine: "joint-rime-onset",
+      fittedRoots: variety.fittedRoots,
+      generationWeights: englishGenerationWeights(variety),
+      hiatusPolicy: englishHiatusPolicy(variety),
+      rootRepetition: englishRootRepetition,
+      medialCodaDrops: englishMedialCodaDrops(variety),
+      medialOnsetAlternations: englishMedialOnsetAlternations(variety),
+      unstressedRootNuclei: englishUnstressedRootNuclei,
+      rootRepairs: DEFAULT_ROOT_REPAIRS,
+    },
+    targets: rootLengthWeights(variety.lexicon),
+    pronunciation: {
+      rootRepetition: { minimumNucleusSyllables: 3, tripleReductionMultiplier: 0.2 },
+      prevocalicOnly: variety.prevocalicOnly,
+      stressedRootOpening: { letter: "e", following: "k", source: "ɪ", target: "ɛ" },
       aspiration: {
         enabled: true,
         targets: [{ segment: "onset", index: 0, manner: ["stop"], voiced: false }],
@@ -229,15 +232,12 @@ export function englishVariety(variety: EnglishVariety): LanguageConfig {
         positionalModifiers: { wordInitial: 0.70, wordMedial: 1.0, wordFinal: 0.65 },
       },
     },
-
-    clusterConstraint: englishClusterConstraint(variety),
-    checkedVowels: variety.checkedVowels,
-    codaConstraints: englishCodaConstraints(variety),
-    clusterLimits: englishClusterLimits(variety),
-    writtenFormConstraints: englishWrittenForm(variety),
-    fallbackSpellings: variety.fallbackSpellings,
-    sonorityConstraints: englishSonorityConstraints,
+    spelling: {
+      writer: "fitted-pair-trigram",
+      fittedSpellings: variety.fittedSpellings,
+      writtenFormConstraints: englishWrittenForm(variety),
+      fallbackSpellings: variety.fallbackSpellings,
+    },
     morphology: englishMorphology(variety),
-    bannedWordFinalCodas: englishBannedWordFinalCodas,
   }, new Map(own.map((setting) => [setting, setting])));
 }

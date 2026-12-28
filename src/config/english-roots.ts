@@ -13,7 +13,7 @@ import {
   type CodaConstraints,
   type GenerationWeights,
   type HiatusPolicy,
-  type LanguageConfig,
+  type PhonologyConfig,
   type MedialCodaDrop,
   type MedialOnsetAlternation,
   type RootRepetitionPolicy,
@@ -96,7 +96,7 @@ const englishBoundaryClusterRules = ({ allowedJoins = [] }: EnglishVariety): Bou
   { mode: "ban", coda: { sounds: ["m"] }, onset: { sounds: ["v", "dʒ"] } },
 ];
 
-export const englishInvalidClusters: LanguageConfig["invalidClusters"] = {
+export const englishInvalidClusters: PhonologyConfig["invalidClusters"] = {
   onset: [],
   coda: [],
   boundary: [],
@@ -144,7 +144,6 @@ export const englishHiatusPolicy = ({ lexicon }: EnglishVariety): HiatusPolicy =
 export const englishRootRepetition: RootRepetitionPolicy = {
   minimumNucleusSyllables: 3,
   tripleNucleusMultiplier: 0.2,
-  tripleReductionMultiplier: 0.2,
   matchingCodaMultiplier: 0.3,
   matchingCodaOverrides: {
     l: 0.02,

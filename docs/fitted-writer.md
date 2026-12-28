@@ -576,7 +576,7 @@ Three things to know when reading it:
 
 ## Config
 
-`englishConfig` names `fitted-pair-trigram`. Omitting `writer` selects
+`englishConfig` names `fitted-pair-trigram`. Omitting `spelling.writer` selects
 the same writer. Its tables already cover doubling and common spellings.
 `validateConfig` rejects `gapSpellings`. See the
 [config migration guide](../README.md#migrating-custom-language-settings)

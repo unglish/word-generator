@@ -7,26 +7,32 @@ import { readSounds } from "./suffix-joiner.js";
 /** A few Spanish rules, to show that the checker takes its language from the config. */
 const spanishConfig: LanguageConfig = {
   ...englishConfig,
-  clusterLimits: {
-    maxOnset: 2,
-    maxCoda: 2,
-    attestedOnsets: [
-      ["p", "l"], ["b", "l"], ["k", "l"], ["g", "l"], ["f", "l"],
-      ["p", "r"], ["b", "r"], ["t", "r"], ["d", "r"], ["k", "r"], ["g", "r"], ["f", "r"],
-      ["θ", "j"], ["b", "w"],
-    ],
-    attestedCodas: [["n", "s"]],
+  phonology: {
+    ...englishConfig.phonology,
+    clusterLimits: {
+      maxOnset: 2,
+      maxCoda: 2,
+      attestedOnsets: [
+        ["p", "l"], ["b", "l"], ["k", "l"], ["g", "l"], ["f", "l"],
+        ["p", "r"], ["b", "r"], ["t", "r"], ["d", "r"], ["k", "r"], ["g", "r"], ["f", "r"],
+        ["θ", "j"], ["b", "w"],
+      ],
+      attestedCodas: [["n", "s"]],
+    },
+    codaConstraints: { allowedFinal: ["d", "l", "n", "r", "s", "θ"] },
+    clusterConstraint: {
+      rules: [{ mode: "ban", coda: { sounds: ["n"] }, onset: { place: ["bilabial"] } }],
+      repair: "drop-coda",
+    },
+    bannedWordFinalCodas: undefined,
+    checkedVowels: undefined,
   },
-  codaConstraints: { allowedFinal: ["d", "l", "n", "r", "s", "θ"] },
-  clusterConstraint: {
-    rules: [{ mode: "ban", coda: { sounds: ["n"] }, onset: { place: ["bilabial"] } }],
-    repair: "drop-coda",
-  },
-  bannedWordFinalCodas: undefined,
-  checkedVowels: undefined,
-  generationWeights: {
-    ...englishConfig.generationWeights,
-    codaLength: { ...englishConfig.generationWeights.codaLength, rootFinal: undefined },
+  root: {
+    ...englishConfig.root,
+    generationWeights: {
+      ...englishConfig.root.generationWeights,
+      codaLength: { ...englishConfig.root.generationWeights.codaLength, rootFinal: undefined },
+    },
   },
 };
 

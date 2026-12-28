@@ -1,6 +1,7 @@
 import type { LanguageConfig } from "../../src/config/language.js";
 import { buildRuntime } from "../../src/core/generate.js";
 import { validateJunction } from "../../src/core/junction.js";
+import { junctionSonority } from "../../src/core/config-sections.js";
 import { isOrdinaryClusterCandidate } from "../../src/core/cluster-building.js";
 import { isNucleusCompatibleWithCoda, isNucleusCompatibleWithFollowingOnset, isNucleusCompatibleWithOnset, isOnsetAllowedAfter } from "../../src/core/rime-compatibility.js";
 import { noDraws } from "../../src/core/stage-streams.js";
@@ -122,6 +123,7 @@ export function configClusterLicense(config: LanguageConfig): ClusterLicense {
     return context.cluster;
   }
 
+  const junction = junctionSonority(config);
   return ({ leftNucleus, coda: codaTokens, onset: onsetTokens, rightNucleus, syllableCount }) => {
     const coda = licensedCluster(codaTokens, "coda", syllableCount, noExclusions);
     if (!coda) return false;
@@ -130,7 +132,7 @@ export function configClusterLicense(config: LanguageConfig): ClusterLicense {
     const last = coda.at(-1);
     const first = onset[0];
     if (last && first && runtime.bannedSet?.has(`${last.sound}|${first.sound}`)) return false;
-    return validateJunction(coda, onset, config)
+    return validateJunction(coda, onset, junction)
       && everyNucleusReading(leftNucleus, sound => inventory.nucleus.has(sound)
         && isNucleusCompatibleWithCoda(sound, coda, rimes)
         && isNucleusCompatibleWithFollowingOnset(sound, coda, onset, rimes)

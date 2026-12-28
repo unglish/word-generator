@@ -21,7 +21,7 @@ import { cpus } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { checkoutOptions, loadGenerator } from "../evaluation/quality/generator-checkout.js";
+import { checkoutOptions, loadGenerator, withRootEngine } from "../evaluation/quality/generator-checkout.js";
 import { lengthTotalVariationPct, meanSyllableGap } from "../src/core/stage-quality.js";
 import { countNormalizedPhonemes, type PhonemeNormalization } from "../src/core/phoneme-normalization.js";
 import { computePhonemeQualityMetrics } from "../src/core/phoneme-quality.js";
@@ -57,7 +57,7 @@ function loadJson<T>(path: string): T {
 async function measureSeed(seed: number, thresholds: Thresholds, stage: Stage, generatorRoot: string, referencePath: string, rootEngine?: string): Promise<SeedResult> {
   const api = await loadGenerator(generatorRoot);
   const generator = rootEngine
-    ? api.createGenerator?.({ ...api.englishConfig, rootEngine })
+    ? api.createGenerator?.(withRootEngine(api.englishConfig, rootEngine))
     : api;
   if (!generator) throw new Error(`Generator checkout ${generatorRoot} cannot select a root engine.`);
   const normalization = loadJson<PhonemeNormalization>(join(REPO_ROOT, "data", "cmu", "phoneme-normalization.json"));

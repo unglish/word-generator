@@ -34,21 +34,24 @@ function rhoticR(syllables: readonly Shape[]): Array<"coda" | "onset"> {
 function withoutRhoticRRule(): LanguageConfig {
   return {
     ...englishConfig,
-    codaConstraints: {
-      ...englishConfig.codaConstraints,
-      bannedNucleusCodaCombinations: englishConfig.codaConstraints!.bannedNucleusCodaCombinations!
-        .filter(rule => !rule.coda.includes("r")),
+    phonology: {
+      ...englishConfig.phonology,
+      codaConstraints: {
+        ...englishConfig.phonology.codaConstraints,
+        bannedNucleusCodaCombinations: englishConfig.phonology.codaConstraints!.bannedNucleusCodaCombinations!
+          .filter(rule => !rule.coda.includes("r")),
+      },
     },
   };
 }
 
-const phone = (sound: string): Phoneme => englishConfig.phonemes.find(p => p.sound === sound)!;
+const phone = (sound: string): Phoneme => englishConfig.phonology.phonemes.find(p => p.sound === sound)!;
 const schwa = { ...phone("ə"), nucleus: 1, startWord: 1, midWord: 1, endWord: 1 };
 const rhotic = { ...phone("ɚ"), nucleus: 10, startWord: 1, midWord: 1, endWord: 1 };
 const goose = { ...phone("u"), nucleus: 2, startWord: 1, midWord: 1, endWord: 1 };
-const { nucleusCoda, nextSound } = buildRootRimePolicy(englishConfig.codaConstraints);
+const { nucleusCoda, nextSound } = buildRootRimePolicy(englishConfig.phonology.codaConstraints);
 const rimes = { nucleusCoda, nextSound };
-const stress = englishConfig.pronunciation.stress;
+const stress = englishConfig.phonology.stress;
 const repairPolicy = (phonemes: Phoneme[]) => ({ phonemes, stress, rimes });
 function open(nucleus: Phoneme, onset: Phoneme[] = [phone("k")]): Syllable {
   return { onset, nucleus: [nucleus], coda: [], stress: "ˈ" };

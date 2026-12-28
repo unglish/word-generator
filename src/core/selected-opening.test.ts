@@ -81,15 +81,18 @@ it("rejects an inventory mismatch", () => {
 });
 
 it("keeps the original vowel when the target is banned before the coda", () => {
-  const constraints = englishConfig.codaConstraints;
+  const constraints = englishConfig.phonology.codaConstraints;
   const generator = createGenerator({
     ...englishConfig,
-    codaConstraints: {
-      ...constraints,
-      bannedNucleusCodaCombinations: [
-        ...constraints?.bannedNucleusCodaCombinations ?? [],
-        { nucleus: ["ɛ"], coda: ["k"] },
-      ],
+    phonology: {
+      ...englishConfig.phonology,
+      codaConstraints: {
+        ...constraints,
+        bannedNucleusCodaCombinations: [
+          ...constraints?.bannedNucleusCodaCombinations ?? [],
+          { nucleus: ["ɛ"], coda: ["k"] },
+        ],
+      },
     },
   });
   const { seed } = findOpening("an opening before a coda k", closedFirst);
