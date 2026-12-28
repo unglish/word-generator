@@ -1,5 +1,6 @@
 // Original pen artwork from the five Moonstruck studies. Artwork uses its
 // own repeatable random stream and never advances the generator.
+import { lunarSurface } from "./moon.ts";
 type Pen = (d: string, w?: number, fill?: string, color?: string) => string;
 const W = "#fff",
   K = "#080808",
@@ -93,6 +94,7 @@ export function illustratedFrame(m: boolean, index: number, frame: number, bleed
         "<circle class=\"umbra\" r=\"" +
         rad +
         "\" fill=\"#030303\" stroke=\"#fff\" stroke-width=\"2\"/>" +
+        lunarSurface(rad) +
         group(0, 0, star(0, 0, 32, "white") + oval(0, 0, 7, 7, "white", 2), 1, 18).replace(
           "translate(0 0)",
           "translate(" + -rad * 0.8 + " " + -rad * 0.6 + ")",

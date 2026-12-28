@@ -174,31 +174,72 @@ export const FUNCTION_WORD_PHONETICS: Readonly<Record<string, FunctionWordPhonet
 };
 
 export const YULE_GRAMMAR: GrammarRules = {
+  // Each carol starts from its own rule. A rule written #name# is one verse
+  // or chorus; the carols in carols.ts repeat a chorus with the same words,
+  // so a chorus appears here once. Every line has as many syllables as its
+  // phrase has notes, which the tests check for every choice of rule.
   deck: [
-    "{verb:deck transitive 1} the {noun:hall 1} with {noun:bough plural 1} of {noun:holly 2}\nnow we {deck 1} our {hall 1} with {holly 2}\nin our {adjective:jolly 2} {noun:garb 1} we {verb:gather intransitive 1} near\nby the {hall 1} we {gather 1} with {holly 2}",
-    "in our {adjective:jolly 2} {noun:hall 1} of {noun:holly 2}\nwe shall {verb:deck transitive 1} the {jolly 2} {holly 2}\nall our {noun:bough plural 1} and {noun:garb plural 1} are {jolly 2}\nwe still {deck 1} the {hall 1} with {holly 2}",
-    "by the {noun:hall 1} the {adjective:jolly 2} {noun:holly 1} {verb:deck present intransitive 1}\nnow the {jolly 2} {hall 1} shall {deck 1} here\nwith our {noun:bough plural 1} we {verb:gather intransitive 1} in the {hall 1}\nstill the {jolly 2} {holly 1} {deck present 1} for all",
+    "#deckHall#\n#deckBough#\n#deckBerry#",
+    "#deckBough#\n#deckBerry#\n#deckHall#",
+    "#deckBerry#\n#deckHall#\n#deckBough#",
   ],
-  jingle: [
-    "{verb:dash intransitive 2} through the {noun:snow 1}\nin our {adjective:bright 1} {adjective:jolly 2} {noun:sleigh 1}\nby the {noun:field plural 1} we {verb:go intransitive 1}\n{verb:laugh intransitive 2} all the {noun:way 1}\n{noun:bell plural 1} on {noun:harness 2} {verb:ring intransitive 1}\nthis {bright 1} {noun:night 1} is {adjective 1}\nso {bright 1} to {go 1} through {snow 1}\nin our {jolly 2} {sleigh 1}\n{jolly 2} {bell plural 1}, {jolly 2} {bell plural 1}\n{jolly 2} all the {way 1}\nhow {bright 1} to {go 1} in our {bright 1} {sleigh 1}\nwith the {jolly 2} {bell plural 1}",
-    "through {adjective:cold 1} {noun:snow 1} we {verb:ride intransitive 1}\nin this {adjective:jolly 2} {noun:sleigh 1} now\nnear the {noun:field plural 1} we {ride 1}\nso {cold 1} all the {noun:way 1}\nall the {noun:bell plural 1} now {verb:ring intransitive 1}\non this {cold 1} {noun:night 1} here\nwe {ride 1} in our {cold 1} {sleigh 1}\nwith {bell plural 1} on the {sleigh 1}\n{verb:chime intransitive 2} {bell plural 1}, {chime 2} {bell plural 1}\n{chime 2} through the {sleigh 1}\nwe {ride 1} in the {jolly 2} {sleigh 1} here\non this {jolly 2} {night 1}",
+  deckHall:
+    "{verb:deck transitive 1} the {noun:hall 1} with {noun:bough plural 1} of {noun:holly 2}\nnow we {deck 1} our {hall 1} with {holly 2}\nin our {adjective:jolly 2} {noun:garb 1} we {verb:gather intransitive 1} near\nby the {hall 1} we {gather 1} with {holly 2}",
+  deckBough:
+    "in our {adjective:jolly 2} {noun:hall 1} of {noun:holly 2}\nwe shall {verb:deck transitive 1} the {jolly 2} {holly 2}\nall our {noun:bough plural 1} and {noun:cloak plural 1} are {jolly 2}\nwe still {deck 1} the {hall 1} with {holly 2}",
+  deckBerry:
+    "by the {noun:hall 1} the {adjective:jolly 2} {noun:berry 1} {verb:shine present intransitive 1}\nnow the {jolly 2} {hall 1} shall {verb:ring intransitive 1} here\nwith our {noun:bough plural 1} we {verb:gather intransitive 1} in the {hall 1}\nstill the {jolly 2} {berry 1} {shine present 1} for all",
+  jingle: ["#jingleDash#\n#jingleChorus#\n#jingleFrost#", "#jingleFrost#\n#jingleChorus#\n#jingleDash#"],
+  jingleDash:
+    "{verb:dash intransitive 2} through the {noun:snow 1}\nin a {adjective:bright 1} and {adjective:jolly 2} {noun:sleigh 1}\nby the {noun:field plural 1} we {verb:go intransitive 1}\n{verb:laugh intransitive 2} all the {noun:way 1}\n{noun:bell plural 1} on {noun:harness 2} {verb:ring intransitive 1}\nand our {noun:heart plural 1} are {bright 1}\nhow {adjective:merry 2} it is to {verb:ride intransitive 1} and {verb:sing intransitive 1}\n{adjective:sleighing 2} {noun:song 1} {adverb:tonight 2}",
+  jingleFrost:
+    "through {adjective:cold 1} {noun:frost 1} we {verb:ride intransitive 1}\nin this {adjective:jolly 2} {noun:sleigh 1} so {adjective:fine 1}\nnear the {noun:field plural 1} we {ride 1}\nso {cold 1} all the {noun:way 1}\nall the {noun:bell plural 1} now {verb:ring intransitive 1}\non this {cold 1} {noun:night 1} here\nwe will {ride 1} and {verb:sing intransitive 1} so {adjective:merry 2} now\non our {jolly 2} {sleigh 1}",
+  jingleChorus: [
+    "{verb:chime intransitive 2} {noun:bell plural 1}, {chime 2} {bell plural 1}\n{chime 2} all the {noun:way 1}\nhow {adjective:merry 2} it is to {verb:ride intransitive 1} in a\n{merry 2} {adjective:jolly 2} {noun:sleigh 1} now\nin our {jolly 2} {sleigh 1}",
+    "{verb:jingle intransitive 2} {noun:bell plural 1}, {jingle 2} {bell plural 1}\n{jingle 2} through the {noun:snow 1}\nso {adjective:merry 2} it is to {verb:ride intransitive 1} in a\n{adjective:bright 1} {adjective:jolly 2} {noun:sleigh 1} {adverb 2}\nin the {jolly 2} {sleigh 1}",
   ],
   bells: [
-    "the {adjective:bright 1} {noun:bell plural 1} {verb:ring intransitive 1}\n{adjective:sweet 2} {bell plural 1} {ring 1}\nall {noun:hall plural 1} are {bright 1}\nwhile {bell plural 1} still {ring 1}\n{sweet 2} and {bright 1}\nnear the {bright 1} {noun:spire 1}\nfrom {hall plural 1} they {ring 1}\nin {noun:frost 1} they {ring 1}\nhow {sweet 2} now\nby {spire 1} and {hall 1}\nstill {bright 1}, still {adjective 1}\nall {bell plural 1} now {ring 1}",
-    "in the {adjective:bright 1} {noun:hall 1}\n{noun:bell plural 1} {verb:ring intransitive 1} for all\nso {bright 1}, so {adjective:clear 1}\nas {bell plural 1} still {ring 1}\nthrough the {bright 1} {hall 1}\nthey {ring 1} {adverb 2}\nwith {noun:frost 2} near\nby {hall 1} and {noun:spire 1}\nso {clear 1} they {ring 1}\nthrough {frost 2} still\nfor all the {hall 1}\nthe {bell plural 1} all {ring 1}",
+    "#bellsRing#\n#bellsHark#\n#bellsGay#\n#bellsMerry#\n#bellsSend#\n#bellsDing#",
+    "#bellsClear#\n#bellsHark#\n#bellsGay#\n#bellsMerry#\n#bellsSend#\n#bellsDing#",
   ],
+  bellsRing:
+    "the {adjective:bright 1} {noun:bell plural 1} {verb:ring intransitive 1}, {adjective:sweet 2} {bell plural 1} {ring 1}\nall {noun:hall plural 1} are {bright 1} while {bell plural 1} still {ring 1}\n{sweet 2} and {bright 1}, near the {bright 1} {noun:spire 1}\nfrom {hall plural 1} they {ring 1}, in {noun:frost 1} they {ring 1}\nhow {sweet 2} now, by {spire 1} and {hall 1}\nstill {bright 1}, still {adjective 1}, all {bell plural 1} now {ring 1}\n{verb:chime intransitive 2} {adverb 2}, the {bell plural 1} {chime 2}\n{sweet 2} and {adjective:clear 1}, they {ring 1} for all",
+  bellsClear:
+    "{adjective:sweet 2} {noun:bell plural 1} {verb:ring intransitive 1}, so {adjective:clear 1} they {ring 1}\nthey {ring 1} for all, through {noun:hall plural 1} so {clear 1}\nthe {noun:frost 1} is {adjective:bright 1}, the {noun:spire 1} is {bright 1}\nwith {bell plural 1} so {sweet 2}, they {ring 1} here\nby {spire 1} and {hall 1} the {bell plural 1} still {ring 1}\nso {bright 1}, so {clear 1}, as {bell plural 1} still {ring 1}\nthrough {frost 1} and {noun:snow 1}, the {bell plural 1} {verb:chime intransitive 2}\n{sweet 2} {bell plural 1} {chime 2} for the {hall 1}",
+  bellsHark:
+    "now {verb:hark intransitive 1} the {noun:bell plural 1}, they {verb:ring intransitive 1} for all\nthrough {noun:hill plural 1} and {noun:dale plural 1} the {bell plural 1} now {ring 1}",
+  bellsGay:
+    "so {adjective:gay 2} they {verb:ring intransitive 1} while the {noun:folk plural 2} {verb:sing intransitive 1}\nall {noun:song plural 1} of {adjective:good 1} {noun:cheer 1}, {noun:yule 2} is here",
+  bellsMerry: "{adjective:merry 2} {merry 2} {merry 2}, {merry 2} {noun:yule 2}",
+  bellsSend:
+    "on, on they {verb:send intransitive 1}, on without {noun:end 1}\ntheir {adjective:joyful 2} {noun:tone 1} to every {noun:home 1}",
+  bellsDing: "{noun:ding 1}\n{ding 1} {noun:dong 1} {ding 1} {dong 1}",
   faithful: [
-    "{verb:come intransitive 1}, all you {adjective:true 2} {noun:host plural 1}\n{adjective:glad 1} and {true 2} we {come 1}\n{come 1} to the {glad 1} {noun:star 1}\nwith {true 2} {host plural 1} near\nnow {come 1} to {verb:praise transitive 2} the {star 1}\nall {come 1} to {praise 2} the {star 1}\nwe {come 1} to {praise 2} our {star 1}\nour {true 2} {noun:king 1}",
-    "{verb:come intransitive 1} to the {adjective:true 1} {noun:hall 2}\nwhere {noun:star plural 1} and {noun:host 2} {come 1}\nall {star plural 1} are {true 1} here\nwe {come 1} in {true 1} {noun:light 1}\n{come 1} now to {verb:hail transitive 1} our {hall 2}\n{come 1} all to {hail 1} this {hall 2}\nwith {light 1} we {hail 1} our {hall 2}\nin {true 1} {hall 2}",
+    "#faithfulCome#\n#faithfulRefrain#\n#faithfulSing#",
+    "#faithfulSing#\n#faithfulRefrain#\n#faithfulCome#",
+  ],
+  faithfulCome:
+    "{verb:come intransitive 1}, all you {adjective:true 2} {noun:host plural 1}\n{adjective:glad 1} and {true 2} we {come 1}\n{come 1} you, {come 1} you, now to the {glad 1} {noun:city 2} here\n{come 1} and {verb:behold transitive 2} it\nall the {noun:king 1} of all the {host plural 1}",
+  faithfulSing:
+    "{verb:sing intransitive 1}, all you {adjective:bright 2} {noun:choir plural 1}\n{sing 1} now in {adjective:glad 1} {noun:joy 2}\n{sing 1}, all you {noun:host plural 1}, now in the {noun:hall plural 1} of {noun:heaven 2}\n{verb:glory intransitive 2} in the {noun:height 1}\n{glory 2} to the {noun:king 1} {adverb:above 2}",
+  faithfulRefrain: [
+    "now {verb:come intransitive 1}, we will {verb:adore transitive 2} it\nour {adjective:true 2} {noun:lord 1}",
+    "we {verb:come intransitive 1} to {verb:adore transitive 2} the {noun:king 1}\nthe {adjective:holy 2} {noun:lord 1}",
   ],
   silent: [
+    "#silentCalm#\n#silentHush#\n#silentDawn#",
+    "#silentHush#\n#silentDawn#\n#silentCalm#",
+    "#silentDawn#\n#silentCalm#\n#silentHush#",
+  ],
+  silentCalm:
     "{adjective:calm 2} the {noun:night 1}\n{adjective:bright 2} the {night 1}\nall is {adjective:still 1}\nall is {adjective:warm 1}\nby the {calm 2} {noun:hearth 1}, in the {warm 1} {night 1}\nunder {bright 2} {noun:star plural 1}, {still 1} and so {warm 1}\n{verb:rest intransitive 1} in our {bright 2} {still 1} {noun:peace 1}\n{rest 1} in this {calm 2} {warm 1} {peace 1}",
-    "this {adjective:calm 1} {noun:night 2}\nso {calm 1}, so {adjective:bright 1}\nall is {calm 1}\nall is {bright 1}\nby our {adjective:warm 2} {noun:hearth 1}, through this {night 2}\nbeneath the {bright 1} {noun:star 1}, in this {night 2}\n{verb:rest intransitive 1} near our {warm 2} {calm 1} {noun:peace 1}\n{rest 1} in this {warm 2} {bright 1} {peace 1}",
-  ],
-  twelve: [
-    "on the {adjective:first 1} {noun:day 1} of {noun:yule 2}\nour {adjective:true 1} {noun:kin plural 1} {verb:bring transitive 1} for all\na {noun:bird 2} in a {noun:tree 2}\non the {adjective:fifth 1} {day 1} of {yule 2}\nour {true 1} {kin plural 1} {bring 1} for all\nall {adjective:gold 2} {noun:ring plural 1}\n{adjective:loud 2} {noun:fowl plural 1} here\n{adjective:fine 2} {noun:hen plural 1}\nboth {adjective:soft 2} {noun:dove plural 1}\nand a {bird 2} in a {tree 2}",
-    "by this {adjective:first 1} {noun:day 1} of {noun:yule 2}\nthey {verb:bring transitive 1} their {adjective:true 1} {noun:gift plural 1} here\na {noun:bird 2} near our {noun:tree 2}\nby this {adjective:fifth 1} {day 1} of {yule 2}\nthey {bring 1} their {true 1} {gift plural 1} here\nso {adjective:gold 2} {noun:ring plural 1}\nmore {adjective:loud 2} {noun:fowl plural 1}\nour {adjective:fine 1} {noun:hen plural 1}\nboth {adjective:soft 2} {noun:dove plural 1}\nand a {bird 2} near our {tree 2}",
-  ],
+  silentHush:
+    "this {adjective:hush 1} {noun:eve 2}\nso {hush 1}, so {adjective:clear 1}\nall is {hush 1}\nall is {clear 1}\nby our {adjective:mild 2} {noun:hearth 1}, through this {eve 2}\nbeneath the {clear 1} {noun:light 1}, in this {eve 2}\n{verb:rest intransitive 1} near our {mild 2} {hush 1} {noun:peace 1}\n{rest 1} in this {mild 2} {clear 1} {peace 1}",
+  silentDawn:
+    "{adjective:holy 2} the {noun:dawn 1}\n{adjective:gentle 2} the {dawn 1}\nall is {adjective:soft 1}\nall is {adjective:new 1}\nfrom the {gentle 2} {noun:sky 1}, with the {soft 1} {noun:snow 1}\n{holy 2} {noun:glow plural 1} {verb:shine present intransitive 1} so {new 1} and so {soft 1}\n{verb:sleep intransitive 1} in our {holy 2} {new 1} {noun:peace 1}\n{sleep 1} in this {gentle 2} {soft 1} {peace 1}",
+  // Days one to five, then the twelfth. A gift keeps its words each day.
+  twelve:
+    "on the {adjective:first 1} {noun:day 1} of {noun:yule 2}\nour {adjective:true 1} {noun:kin plural 1} {verb:bring intransitive 1} for all\na {noun:bird 2} in a {noun:tree 2} here\non the {adjective:second 2} {day 1} of {yule 2}\nboth {adjective:soft 2} {noun:dove plural 1}\nand a {bird 2} in a {tree 2} here\non the {adjective:third 1} {day 1} of {yule 2}\n{adjective:fine 2} {noun:hen plural 1} here\non the {adjective:fourth 1} {day 1} of {yule 2}\n{adjective:loud 2} {noun:fowl plural 1} near\non the {adjective:fifth 1} {day 1} of {yule 2}\nall {adjective:gold 2} {noun:ring plural 1}\nand {loud 2} {fowl plural 1} near\n{fine 2} {hen plural 1}\nboth {soft 2} {dove plural 1} here\non the {adjective:twelfth 1} {day 1} of {yule 2}\n{noun:drummer plural 2} {verb:drum present intransitive 2} now\n{noun:piper plural 2} {verb:pipe present intransitive 2} here\nall {noun:lord plural 1} {verb:leap present intransitive 2} here\n{noun:lady plural 2} {verb:dance present intransitive 2} near\n{noun:maid plural 2} {verb:milk present intransitive 2} still\n{noun:swan plural 2} {verb:swim present intransitive 2} there\n{noun:goose plural 2} {verb:lay present intransitive 2} now",
   frosty: [
     "{adjective:frosty 2} the {noun:snowman 2}\nwas a {adjective:jolly 2} {adjective:happy 2} {noun:soul 1}\nwith a {adjective:corncob 2} {noun:pipe 1} and a {noun:button 2}\nand both {noun:eye plural 1} in {adjective:dark 2} {noun:coal 1}\nthere may be more {noun:magic 2} in this\nthat {adjective:old 1} {noun:silk 1} {noun:hat 1} they {verb:find intransitive 1}\nwhen they {verb:set transitive 1} it on his {adjective:bright 1} {noun:brow 1}\nit shall {verb:dance intransitive 2} in the {noun:snow 1}",
     "{adjective:frosty 2} our {noun:snowman 2}\nis a {adjective:jolly 2} {noun:fellow 2} here\nwith his {noun:pipe 1} and {adjective:corncob 2} {noun:button 2} now\nand his {noun:eye plural 1} of {adjective:dark 2} {noun:coal 1}\nthere was still this {noun:magic 2} in it\nthe {adjective:old 1} {noun:hat 2} they {verb:find intransitive 1}\nwhile they {verb:set transitive 1} it on his {adjective:bright 1} {noun:brow 1}\nthey will {verb:dance intransitive 2} through our {noun:snow 1}",

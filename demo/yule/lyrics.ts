@@ -81,6 +81,12 @@ export interface LexiconUsageStats {
   readonly uniqueInvented: number;
 }
 
+/** A bar of the carol, from its first beat. */
+export interface CarolBar {
+  readonly startSec: number;
+  readonly beats: number;
+}
+
 export interface YuleBroadsheet {
   readonly params: YuleParams;
   readonly carol: CarolDef;
@@ -88,6 +94,7 @@ export interface YuleBroadsheet {
   readonly bpm: number;
   readonly vibrato: number;
   readonly durationSec: number;
+  readonly bars: readonly CarolBar[];
   readonly lines: readonly CarolLine[];
   readonly notes: readonly TimedCarolNote[];
   readonly partNotes: Readonly<Record<VoicePartId, readonly TimedCarolNote[]>>;
@@ -385,8 +392,12 @@ function buildFromLexicon(params: YuleParams, lexicon: Lexicon): YuleBroadsheet 
   const uniqueInventedIds = new Set<string>();
   let inventedCount = 0;
 
-  let cursorSec = 0;
+  // A carol that opens on a pickup starts with the rest of that first bar.
+  const firstPickup = carol.phrases[0]?.pickupBeats ?? 0;
+  const firstBar = carol.phrases[0]?.bars?.[0] ?? carol.backing.beatsPerBar;
+  let cursorSec = firstPickup > 0 ? (firstBar - firstPickup) * secPerBeat : 0;
   let grammarLineCursor = 0;
+  const tokensByLine: (readonly GrammarToken[])[] = [];
 
   const pushTripleNote = (
     phraseNotes: readonly CarolNote[],
@@ -490,8 +501,15 @@ function buildFromLexicon(params: YuleParams, lexicon: Lexicon): YuleBroadsheet 
         });
       });
     } else {
-      const lineTokens = grammarLines[grammarLineCursor] ?? [];
-      grammarLineCursor += 1;
+      // A repeated chorus sings the words its first time had.
+      let lineTokens: readonly GrammarToken[];
+      if (phrase.repeatsLine !== undefined) {
+        lineTokens = tokensByLine[phrase.repeatsLine] ?? [];
+      } else {
+        lineTokens = grammarLines[grammarLineCursor] ?? [];
+        grammarLineCursor += 1;
+      }
+      tokensByLine[lineIndex] = lineTokens;
 
       const wordTokens = lineTokens.filter((token) => token.kind !== "punctuation");
       const lastWordToken = wordTokens[wordTokens.length - 1];
@@ -637,6 +655,7 @@ function buildFromLexicon(params: YuleParams, lexicon: Lexicon): YuleBroadsheet 
     bpm,
     vibrato,
     durationSec: cursorSec,
+    bars: carolBars(carol, secPerBeat),
     lines,
     notes: leadNotes,
     partNotes: {
@@ -650,6 +669,35 @@ function buildFromLexicon(params: YuleParams, lexicon: Lexicon): YuleBroadsheet 
       uniqueInvented: uniqueInventedIds.size,
     },
   };
+}
+
+/**
+ * The bars of a carol in order. Each phrase fills whole bars, counting from
+ * its first bar line to the next phrase's, and names their lengths when they
+ * are not the carol's usual bar.
+ */
+export function carolBars(carol: CarolDef, secPerBeat: number): CarolBar[] {
+  const bars: CarolBar[] = [];
+  const meter = carol.backing.beatsPerBar;
+  const phrases = carol.phrases;
+  const firstPickup = phrases[0]?.pickupBeats ?? 0;
+  let beat = 0;
+  if (firstPickup > 0) {
+    const first = phrases[0].bars?.[0] ?? meter;
+    bars.push({ startSec: 0, beats: first });
+    beat = first;
+  }
+  phrases.forEach((phrase, i) => {
+    const sung = phrase.notes.reduce((sum, [, beats]) => sum + beats, 0);
+    const held =
+      sung - (phrase.pickupBeats ?? 0) + (phrase.restAfterBeats ?? 0) + (phrases[i + 1]?.pickupBeats ?? 0);
+    const lengths = phrase.bars ?? Array.from({ length: Math.round(held / meter) }, () => meter);
+    for (const beats of lengths) {
+      bars.push({ startSec: beat * secPerBeat, beats });
+      beat += beats;
+    }
+  });
+  return bars;
 }
 
 export function planChoirPart(
