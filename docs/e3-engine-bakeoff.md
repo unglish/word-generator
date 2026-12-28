@@ -12,6 +12,11 @@ const word = generator.generateWord({ seed: 588, trace: true });
 console.log(word.trace?.engine, word.trace?.syllablePlans);
 ```
 
+The pipeline chooses the root's phoneme and syllable counts. The engine then
+uses the same `set_constraints` stream to choose the final coda length, the
+initial onset length and where adjacent vowels can occur, in that order.
+Each retry keeps those choices and draws a new syllable plan from `plan_shape`.
+
 The engine draws from the config's `fittedRoots`. English's are in
 `src/config/data/american/e2-engine-tables-v2.json`. Rebuild them
 with `npm run fit:engine-tables`. The tables split onset-to-nucleus and rime

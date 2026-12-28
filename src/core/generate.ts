@@ -65,12 +65,6 @@ import type {
   RootPhonology,
   RootTargets,
 } from "./root-engine.js";
-import {
-  sampleRootFinalCodaLength,
-  sampleRootInitialOnsetLength,
-  sampleVowelPairs,
-  type RootEdgePolicy,
-} from "./shape-planner.js";
 import { configSections, type ConfigSections, type PronunciationSection } from "./config-sections.js";
 import { createRootParts, type RootParts } from "./engines/registry.js";
 import "./engines/builtin.js";
@@ -95,7 +89,6 @@ export interface GeneratorRuntime extends PhonotacticTables {
   morphology?: MorphologyConfig;
   writtenFormConstraints: WrittenFormConstraints;
   rootLengthPolicy: RootLengthPolicy;
-  rootEdgePolicy: RootEdgePolicy;
   /** Holding this object lets other generators find and share the engine and tables. */
   rootParts: RootParts;
 }
@@ -132,14 +125,6 @@ export function runtimeFrom({ root, phonology, targets, pronunciation, spelling,
       ...targets,
       maxOnsetLength,
       maxCodaLength,
-    },
-    rootEdgePolicy: {
-      maxOnsetLength,
-      maxCodaLength,
-      rootInitial: root.edges.initial,
-      rootFinal: root.edges.final,
-      planGuardProbability: root.shape.planGuardProbability,
-      vowelPairs: root.vowelPairs,
     },
   };
 }
@@ -425,28 +410,8 @@ function generateOneWordFromKey(
   const wordStreams = createWordStreamsFromKey(key);
   const { rootLengths, morphPlan, affixPlan, constraintsRand } = planWord(rt, wordStreams, syllableCount, options);
   const { phonemes: targetPhonemeCountRoot, syllables: sampledSyllableCount } = rootLengths;
-  const finalCodaLength = sampleRootFinalCodaLength(
-    rt.rootEdgePolicy,
-    targetPhonemeCountRoot,
-    sampledSyllableCount,
-    constraintsRand,
-  );
-  const edgeLengths = {
-    finalCodaLength,
-    initialOnsetLength: sampleRootInitialOnsetLength(
-      rt.rootEdgePolicy,
-      targetPhonemeCountRoot,
-      sampledSyllableCount,
-      finalCodaLength,
-      constraintsRand,
-    ),
-  };
-  const edges = {
-    ...edgeLengths,
-    vowelPairs: sampleVowelPairs(rt.rootEdgePolicy, targetPhonemeCountRoot, sampledSyllableCount, edgeLengths, constraintsRand),
-  };
+  const rootTargets: RootTargets = { ...rootLengths, edges: rt.rootEngine.sampleEdges(rootLengths, constraintsRand) };
   const rejectionTrace = enableTrace ? new RejectionTraceCollector(ROOT_ATTEMPT_CRITERIA) : undefined;
-  const rootTargets: RootTargets = { syllables: sampledSyllableCount, phonemes: targetPhonemeCountRoot, edges };
 
   const propose = (attempt: number, streams = wordStreams.attempt(attempt)) => {
     const traceCollector = enableTrace ? new TraceCollector() : undefined;
