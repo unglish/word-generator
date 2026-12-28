@@ -252,6 +252,17 @@ describe("renderYuleCardCanvas", () => {
     expect(dividerSegments).toHaveLength(0);
   });
 
+  it("stands the choir on dark glass on a light card, because its lines add light", () => {
+    const dom = setupCardDom({ dark: false });
+    const sheet = makeSheet({ choir: "trio" });
+    const headCanvas = { width: 900, height: 420 } as HTMLCanvasElement;
+
+    renderYuleCardCanvas(sheet, headCanvas, { dark: false });
+
+    expect(dom.fillRects[0].fillStyle).toBe(CARD_PALETTES.light.paper);
+    expect(dom.fillRects[1].fillStyle).toBe(CARD_PALETTES.dark.stage);
+  });
+
   it("wraps a 40-char dedication within rightW and constrains header meta and footer widths", () => {
     const dom = setupCardDom({ charWidth: 16 });
     const dedication = "A".repeat(18) + " " + "B".repeat(21);

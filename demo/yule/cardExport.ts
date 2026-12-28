@@ -139,8 +139,11 @@ function drawHeadFrame(
   h: number,
   palette: CardPalette,
 ): void {
+  // The choir's lines add light, so it always stands on dark glass, as on
+  // the TV, even on a light card.
+  const glass = CARD_PALETTES.dark;
   ctx.save();
-  ctx.fillStyle = palette.stage;
+  ctx.fillStyle = glass.stage;
   ctx.fillRect(x, y, w, h);
 
   ctx.beginPath();
@@ -165,7 +168,7 @@ function drawHeadFrame(
     }
     ctx.drawImage(headCanvas, drawX, drawY, drawW, drawH);
   } else {
-    ctx.fillStyle = palette.muted;
+    ctx.fillStyle = glass.muted;
     ctx.font = `italic 20px ${SERIF}`;
     ctx.textAlign = "center";
     ctx.fillText("Chimera 3D choir unavailable", x + w / 2, y + h / 2);
