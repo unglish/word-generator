@@ -156,9 +156,22 @@ describe("phonotactics root engine", () => {
     expect(() => createGenerator(config).generateWord({ seed: 23 })).toThrow(/no legal 1-syllable root/);
   });
 
+  it("uses default onset weights at the start and followingNucleus only after an open syllable", () => {
+    const config = cvLanguage();
+    config.targets = { phonemeLengthWeights: [[3, 1]], phonemeToSyllableWeights: { 3: [[2, 1]] } };
+    config.root.generationWeights.onsetLength.followingNucleus = [[0, 1]];
+    for (const vowel of config.phonology.phonemeMaps.nucleus.values()) {
+      vowel[0].nucleusWordPosition = { initial: 0, medial: 1, final: 1 };
+    }
+    const word = createGenerator(config).generateWord({ seed: 0, trace: true });
+    expect(rootSounds(word)).toMatch(/^[mk][au]\.[au]$/);
+    expect(word.trace?.syllablePlans?.map(s => s.onsetLength)).toEqual([1, 0]);
+  });
+
   it("inserts only configured bridges that leave both vowels legal", () => {
     const config = cvLanguage();
     config.targets = { phonemeLengthWeights: [[2, 1]], phonemeToSyllableWeights: { 2: [[2, 1]] } };
+    config.root.generationWeights.onsetLength.default = [[0, 1]];
     config.root.generationWeights.onsetLength.followingNucleus = [[0, 1]];
     const options = { seed: 23, trace: true };
     expect(rootSounds(createGenerator(config).generateWord(options))).toMatch(/^[au]\.[au]$/);

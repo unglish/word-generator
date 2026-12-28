@@ -113,7 +113,11 @@ function rootSection(config: LanguageConfig["root"]): RootSection {
     repairs: config.rootRepairs ?? DEFAULT_ROOT_REPAIRS,
     unstressedRootNuclei: optionalSetting(config, "unstressedRootNuclei"),
     rootRepetition: optionalSetting(config, "rootRepetition"),
-    shape: { onsetLength, codaLength, planGuardProbability: hiatusPolicy?.planGuardProbability },
+    shape: {
+      onsetLength, codaLength, planGuardProbability: hiatusPolicy?.planGuardProbability,
+      // The fitted engine has always used the post-vowel row at the start when no edge profile applies.
+      initialOnset: phonotactics ? "default" : "followingNucleus",
+    },
     edges: {
       initial: optionalSetting(onsetLength, "rootInitial"),
       final: optionalSetting(codaLength, "rootFinal"),

@@ -58,6 +58,9 @@ Here the root has four sounds, /b ɛ r i:/, even though the writer uses five let
 - Each sound's weight in the onset, nucleus or coda is multiplied by its
   position weight. A zero rules it out. Explicit `nucleusWordPosition` weights
   take precedence over the syllable position. Each syllable has one nucleus.
+- For a root with multiple syllables and no fixed initial length, the first
+  onset uses `onsetLength.default`. Only a syllable immediately after an open
+  syllable uses `onsetLength.followingNucleus`.
 - The engine tries the planned cluster lengths first. It checks cluster limits,
   vowel and consonant combinations, and syllable joins as it draws. If it gets
   stuck, it can revisit an earlier sound or try another supported length.

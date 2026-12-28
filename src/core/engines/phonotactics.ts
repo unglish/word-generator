@@ -164,7 +164,7 @@ export function createPhonotacticsEngine(config: PhonotacticsConfig, phonology: 
       const prev = syllables[i - 1];
       const key = () => JSON.stringify([i, prev?.nucleus[0].sound, prev?.coda.map(p => codaIds.get(p))]);
       if (failed.size && failed.has(key())) return false;
-      for (const shape of supportedShapes(planner, plans, edges, i, prev?.coda.length ?? 0)) {
+      for (const shape of supportedShapes(planner, plans, edges, i, prev?.coda.length)) {
         for (const syllable of syllableChoices(syllables, count, shape, rand)) {
           syllables.push(syllable);
           if (extend()) return true;

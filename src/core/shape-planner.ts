@@ -17,6 +17,7 @@ export interface ShapeLengthLimits {
 }
 
 export interface RootShapeWeights {
+  initialOnset: "default" | "followingNucleus";
   onsetLength: Pick<GenerationWeights["onsetLength"], "monosyllabic" | "followingNucleus" | "default" | "long">;
   codaLength: Pick<
     GenerationWeights["codaLength"],
@@ -47,9 +48,10 @@ export interface RootEdgeLengths {
 const guardProbOf = (rt: { planGuardProbability?: number }): number =>
   rt.planGuardProbability ?? DEFAULT_PLAN_GUARD_PROBABILITY;
 
-function getOnsetLengthWeights(rt: ShapePlannerRuntime, syllableCount: number, prevCodaLength: number): [number, number][] {
+function getOnsetLengthWeights(rt: ShapePlannerRuntime, syllableCount: number, prevCodaLength: number | undefined): [number, number][] {
   const { onsetLength } = rt.shape;
   if (syllableCount === 1) return onsetLength.monosyllabic;
+  if (prevCodaLength === undefined) return onsetLength[rt.shape.initialOnset];
   if (prevCodaLength === 0) return onsetLength.followingNucleus;
   return syllableCount >= 3 && onsetLength.long ? onsetLength.long : onsetLength.default;
 }
@@ -142,15 +144,13 @@ function sampleConsonantPlan(
   edges: RootEdgeLengths,
 ): SyllableShapePlan[] {
   const plan: SyllableShapePlan[] = [];
-  let prevCodaLength = 0;
   for (let i = 0; i < syllableCount; i++) {
     const isEnd = i === syllableCount - 1;
     const onsetLength = fixedOnsetLength(i, edges)
-      ?? getWeightedOption(getOnsetLengthWeights(rt, syllableCount, prevCodaLength), rand);
+      ?? getWeightedOption(getOnsetLengthWeights(rt, syllableCount, plan[i - 1]?.codaLength), rand);
     const codaLength = fixedCodaLength(i, syllableCount, edges)
       ?? getWeightedOption(getCodaLengthWeights(rt, syllableCount, onsetLength, isEnd), rand);
     plan.push({ onsetLength, codaLength });
-    prevCodaLength = codaLength;
   }
   return plan;
 }
@@ -179,7 +179,7 @@ function tweakConsonantPlanToBudget(
     while (delta > 0 ? total < targetConsonants : total > targetConsonants) {
       const candidates: Array<{ syllableIndex: number; position: "onset" | "coda"; weight: number }> = [];
       for (let i = 0; i < syllableCount; i++) {
-        const prevCoda = i === 0 ? 0 : adjusted[i - 1].codaLength;
+        const prevCoda = adjusted[i - 1]?.codaLength;
         const onsetWeights = getOnsetLengthWeights(rt, syllableCount, prevCoda);
         const codaWeights = getCodaLengthWeights(rt, syllableCount, adjusted[i].onsetLength, i === syllableCount - 1);
         const onset = adjusted[i].onsetLength;
@@ -238,7 +238,7 @@ function lengths(weights: [number, number][], planned: number, max: number, fixe
 
 /** Try the planned shape first, then the nearest shapes supported by the length weights. */
 export function* supportedShapes(
-  rt: ShapePlannerRuntime, plans: readonly SyllableShapePlan[], edges: RootEdgeLengths, i: number, previousCoda: number,
+  rt: ShapePlannerRuntime, plans: readonly SyllableShapePlan[], edges: RootEdgeLengths, i: number, previousCoda: number | undefined,
 ): Generator<SyllableShapePlan> {
   const count = plans.length;
   const onsetWeights = getOnsetLengthWeights(rt, count, previousCoda);
