@@ -28,6 +28,7 @@ export function adjustBoundary(
   rand: RNG,
   rightSyllableIndex: number,
   trace?: StructuralRecorder,
+  canDrop?: (shorter: Phoneme[]) => boolean,
 ): void {
   const leftSyllableIndex = rightSyllableIndex - 1;
   const lastCodaPhoneme = prevSyllable.coda.at(-1);
@@ -41,7 +42,7 @@ export function adjustBoundary(
   const { equalSonorityDrop, risingCodaDrop } = drops;
   if (
     firstOnsetSonority === lastCodaSonority &&
-    coinFlip(rand, equalSonorityDrop)
+    coinFlip(rand, equalSonorityDrop) && canDrop?.(prevSyllable.coda.slice(0, -1)) !== false
   ) {
     trace?.recordStructural({
       event: "boundaryDrop",
@@ -59,7 +60,7 @@ export function adjustBoundary(
     prevSyllable.coda.length > 0 &&
     currentSyllable.onset.length > 0 &&
     hasRisingCodaTowardBoundary(prevSyllable.coda, sonority) &&
-    coinFlip(rand, risingCodaDrop)
+    coinFlip(rand, risingCodaDrop) && canDrop?.(prevSyllable.coda.slice(0, -1)) !== false
   ) {
     const preDropCoda = prevSyllable.coda.map((p) => p.sound);
     const dropped = prevSyllable.coda.pop()!;
@@ -125,6 +126,7 @@ export function repairVowelHiatus(
   planned: readonly number[],
   rand: RNG,
   trace?: StructuralRecorder,
+  canBridge?: (left: Syllable, right: Syllable, bridge: Phoneme) => boolean,
 ): void {
   if (bridgeOptions.length === 0) return;
 
@@ -133,7 +135,8 @@ export function repairVowelHiatus(
     const curr = syllables[i];
 
     if (prev.coda.length === 0 && curr.onset.length === 0 && !planned.includes(i)) {
-      const kept = bridgeOptions.filter(([bridge]) => !rootRepairsDropOnset(rules, prev, [bridge]));
+      const kept = bridgeOptions.filter(([bridge]) =>
+        !rootRepairsDropOnset(rules, prev, [bridge]) && (!canBridge || canBridge(prev, curr, bridge)));
       if (kept.length === 0) {
         trace?.recordStructural({
           event: "vowelHiatusKept",

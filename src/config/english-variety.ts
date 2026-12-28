@@ -35,6 +35,9 @@ import {
   type WrittenFormConstraints,
 } from "./language.js";
 
+/** The built-in varieties always supply their own root counts. */
+export type EnglishConfig = LanguageConfig & { root: { fittedRoots: FittedEngineTables } };
+
 /** Counts from one variety's dictionary: how long its roots are and which affixes they take. */
 export interface EnglishLexicon {
   /** Weights by phoneme count, then by syllable count, that give finished words the syllable counts of ordinary English words. */
@@ -165,12 +168,12 @@ function rootLengthWeights({ rootLengths }: EnglishLexicon): LanguageConfig["tar
  * Build the config of one variety of English. The settings in it are copies, so
  * an edit to one variety's config never reaches another's.
  */
-export function englishVariety(variety: EnglishVariety): LanguageConfig {
+export function englishVariety(variety: EnglishVariety): EnglishConfig {
   // The tables are too large to copy for every config and generator.
   [variety.fittedRoots, variety.fittedSpellings, variety.fittedStress].forEach(freezeSettings);
   // No other variety has these.
   const own = [variety.phonemes, variety.phonemeMaps];
-  return copySettings<LanguageConfig>({
+  return copySettings<EnglishConfig>({
     id: variety.id,
     name: variety.name,
     phonology: {

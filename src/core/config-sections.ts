@@ -4,7 +4,7 @@
  */
 import type { JunctionSonority } from "./junction.js";
 import { copySettings } from "../config/copy-settings.js";
-import { DEFAULT_ROOT_ENGINE_ID, DEFAULT_WRITER_ID } from "../config/builtin-ids.js";
+import { DEFAULT_ROOT_ENGINE_ID, DEFAULT_WRITER_ID, PHONOTACTICS_ENGINE_ID } from "../config/builtin-ids.js";
 import {
   DEFAULT_ROOT_REPAIRS,
   defaultFallbackBridgeOnsets,
@@ -36,20 +36,20 @@ import type { FittedSpellings } from "./writers/fitted-tables.js";
 /** Sounds, which sequences of them are legal, and stress. Built into one set of shared tables. */
 export interface PhonologySection extends RootPhonotactics {
   stress: FittedStressRules;
+  requireNucleusWeights?: boolean;
 }
 
 /** How roots are built. */
 export interface RootSection extends RootRulesConfig {
   engine: string;
-  model: FittedEngineTables;
+  model?: FittedEngineTables;
   shape: RootShapeWeights;
   edges: {
     initial?: GenerationWeights["onsetLength"]["rootInitial"];
     final?: GenerationWeights["codaLength"]["rootFinal"];
   };
   vowelPairs?: RootVowelPairs;
-  /** Whether a glide may start a syllable straight after a vowel. */
-  glideAfterOpenSyllable: boolean;
+  postVowelGlideMultiplier: number;
   hiatusBridges: readonly (readonly [string, number])[];
   boundaryDrops: BoundaryDropPolicy;
   medialCodaDrops?: readonly MedialCodaDrop[];
@@ -106,20 +106,26 @@ function phonologySection(config: LanguageConfig["phonology"]): Omit<PhonologySe
 
 function rootSection(config: LanguageConfig["root"]): RootSection {
   const { generationWeights: { onsetLength, codaLength, boundaryPolicy }, hiatusPolicy } = config;
+  const engine = optionalSetting(config, "engine") ?? DEFAULT_ROOT_ENGINE_ID;
+  const phonotactics = engine === PHONOTACTICS_ENGINE_ID;
   return {
-    engine: optionalSetting(config, "engine") ?? DEFAULT_ROOT_ENGINE_ID,
-    model: config.fittedRoots,
+    engine,
+    model: phonotactics ? undefined : config.fittedRoots,
     repairs: config.rootRepairs ?? DEFAULT_ROOT_REPAIRS,
     unstressedRootNuclei: optionalSetting(config, "unstressedRootNuclei"),
     rootRepetition: optionalSetting(config, "rootRepetition"),
-    shape: { onsetLength, codaLength, planGuardProbability: hiatusPolicy?.planGuardProbability },
+    shape: {
+      onsetLength, codaLength, planGuardProbability: hiatusPolicy?.planGuardProbability,
+      // The fitted engine has always used the post-vowel row at the start when no edge profile applies.
+      initialOnset: phonotactics ? "default" : "followingNucleus",
+    },
     edges: {
       initial: optionalSetting(onsetLength, "rootInitial"),
       final: optionalSetting(codaLength, "rootFinal"),
     },
     vowelPairs: hiatusPolicy?.vowelPairs,
-    glideAfterOpenSyllable: hiatusPolicy?.postVowelGlideMultiplier !== 0,
-    hiatusBridges: hiatusPolicy?.fallbackBridgeOnsets ?? defaultFallbackBridgeOnsets(),
+    postVowelGlideMultiplier: hiatusPolicy?.postVowelGlideMultiplier ?? 1,
+    hiatusBridges: hiatusPolicy?.fallbackBridgeOnsets ?? (phonotactics ? [] : defaultFallbackBridgeOnsets()),
     boundaryDrops: boundaryPolicy,
     medialCodaDrops: optionalSetting(config, "medialCodaDrops"),
     medialOnsetAlternations: optionalSetting(config, "medialOnsetAlternations"),
@@ -163,7 +169,15 @@ export function configSections(config: LanguageConfig): ConfigSections {
     spelling: spellingSection(config),
     morphology: config.morphology,
   });
-  return { ...sections, phonology: { ...phonology, attestedRimes: attestedRimes(config.root.fittedRoots) } };
+  const { model } = sections.root;
+  return {
+    ...sections,
+    phonology: {
+      ...phonology,
+      attestedRimes: model && attestedRimes(model),
+      requireNucleusWeights: sections.root.engine === PHONOTACTICS_ENGINE_ID,
+    },
+  };
 }
 
 export function junctionSonority({ phonology, root }: LanguageConfig): JunctionSonority {

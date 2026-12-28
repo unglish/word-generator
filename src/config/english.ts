@@ -12,7 +12,6 @@ import type { FittedStressTable } from "../core/fitted-stress-data.js";
 import type { FittedSpellings } from "../core/writers/fitted-tables.js";
 import { FULL_SHORT_NUCLEI, phonemeMaps, phonemes } from "../elements/phonemes.js";
 import { englishVariety, type EnglishVariety, type StackedSuffixes } from "./english-variety.js";
-import type { LanguageConfig } from "./language.js";
 
 export const americanEnglish: EnglishVariety = {
   id: "en",
@@ -77,7 +76,7 @@ export const americanEnglish: EnglishVariety = {
 /**
  * American English, the language of the package's `generateWord`. Consumed by {@link createGenerator}.
  */
-export const englishConfig: LanguageConfig = englishVariety(americanEnglish);
+export const englishConfig = englishVariety(americanEnglish);
 
 /**
  * The built-in generator's own copy of these settings. It is made here because

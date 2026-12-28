@@ -1,7 +1,7 @@
 /**
  * Root stress drawn as one whole pattern from a fitted table.
  *
- * For a root of `n >= 2` syllables every pattern the table has for `n` is
+ * For a root of `n >= 2` syllables every eligible pattern the table has for `n` is
  * weighted by the roots that have it, times one factor per syllable.
  *
  * Drawn after the sounds, the factor says how much more or less often the
@@ -48,6 +48,7 @@ type LevelFactors = readonly [number, number, number];
 
 interface PreparedPattern {
   readonly pattern: string;
+  readonly primaryIndex: number;
   /** Index into the stress levels, one per syllable. */
   readonly levels: readonly number[];
   readonly roots: number;
@@ -94,7 +95,7 @@ export interface DrawnStress {
   readonly pattern: string;
   /** Index into the stress levels, one per syllable. */
   readonly levels: readonly number[];
-  /** The probability the draw gave this pattern among every pattern of the root's length. */
+  /** The probability the draw gave this pattern among the eligible patterns of the root's length. */
   readonly probability: number;
 }
 
@@ -305,6 +306,7 @@ export function prepareFittedStress(table: FittedStressTable): FittedStressModel
     patterns.set(Number(key), Object.entries(counted)
       .map(([pattern, roots]) => ({
         pattern,
+        primaryIndex: pattern.indexOf(STRESS_LEVEL_LETTERS[0]),
         levels: [...pattern].map(letter => STRESS_LEVEL_LETTERS.indexOf(letter)),
         roots,
       }))
@@ -394,12 +396,15 @@ function drawPattern(
   model: FittedStressModel,
   factors: readonly (LevelFactors | undefined)[],
   rand: RNG,
+  allowsPrimary?: (index: number) => boolean,
 ): DrawnStress {
   const syllableCount = factors.length;
-  const patterns = model.patterns.get(syllableCount);
-  if (!patterns) {
+  const all = model.patterns.get(syllableCount);
+  if (!all) {
     throw new Error(`The fitted stress table has no pattern for a ${syllableCount}-syllable root`);
   }
+  const patterns = allowsPrimary ? all.filter(p => allowsPrimary(p.primaryIndex)) : all;
+  if (!patterns.length) throw new Error("No stress pattern permits primary stress on this root.");
   let total = 0;
   const options = patterns.map((pattern): [PreparedPattern, number] => {
     let weight = pattern.roots;
@@ -438,16 +443,18 @@ export function planFittedStress(
   };
 }
 
-/** Draw a pattern for a root of two or more syllables from its sounds. Calls `rand` exactly once. */
+/** Draw among patterns that can stress the realized vowels. Calls `rand` exactly once. */
 export function drawFittedStress(
-  model: FittedStressModel,
+  { fitted: model, nucleus }: ResolvedFittedStress,
   syllables: readonly Syllable[],
   rand: RNG,
 ): DrawnStress {
   const syllableCount = syllables.length;
-  return drawPattern(model, syllables.map((syllable, index) =>
+  const ban = nucleus.stressedNucleusBan;
+  const factors = syllables.map((syllable, index) =>
     model.factors[positionOf(index, syllableCount)][closureOf(syllable.coda.length, syllables[index + 1]?.onset.length)]
-      .get(nucleusKey(syllable))), rand);
+      .get(nucleusKey(syllable)));
+  return drawPattern(model, factors, rand, ban?.length ? i => !ban.includes(syllables[i].nucleus[0].sound) : undefined);
 }
 
 /** Mark each syllable with its level's stress. */

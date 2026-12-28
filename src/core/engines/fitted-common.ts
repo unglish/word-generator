@@ -8,26 +8,11 @@ import { prepareRootFinalCodas } from "../root-final-codas.js";
 import { matchingCodaPenalty, weightMatchingCoda } from "../root-repetition.js";
 import type { RootShapeWeights } from "../shape-planner.js";
 import { fittedClusterAccept } from "./fitted-cluster-legality.js";
-import type { ClusterContext, Phoneme, Syllable, SyllableShapePlan } from "../../types.js";
+import type { ClusterContext, Phoneme, Syllable } from "../../types.js";
 import { adjustBoundary, type BoundaryDropPolicy } from "../segment-boundaries.js";
-import { runRootRepairs } from "../repair.js";
-import { applyStress } from "../pronounce.js";
-import type { NucleusWeights, PlannedStress } from "../fitted-stress.js";
+import type { NucleusWeights } from "../fitted-stress.js";
 import { codaLengthIndex } from "../fitted-stress-data.js";
-import { clearBannedSecondaryStress } from "../stress-repair.js";
-import {
-  alternateUnstressedRootNuclei,
-  repairRootNuclei,
-  repairStressedNuclei,
-} from "../nucleus-repair.js";
-import {
-  engineWordContext,
-  type RootBuildInput,
-  type RootRules,
-  type RootRulesConfig,
-} from "../root-engine.js";
-import { noDraws } from "../stage-streams.js";
-import { traceStage } from "../trace.js";
+import type { RootBuildInput, RootRules, RootRulesConfig } from "../root-engine.js";
 import type { RNG } from "../../utils/random.js";
 import {
   excludedCodaAfterOnset,
@@ -857,42 +842,6 @@ export function lastPhoneSound(syllable: Syllable): string {
   const coda = syllable.coda.at(-1);
   if (coda) return coda.sound;
   return syllable.nucleus.at(-1)?.sound ?? "#";
-}
-
-export function finishLexicalRoot(
-  word: { syllables: Syllable[]; pronunciation: string; written: { clean: string; hyphenated: string } },
-  plans: readonly SyllableShapePlan[] | undefined,
-  input: RootBuildInput,
-  rules: RootRules,
-  engineLabel: string,
-  planned?: PlannedStress,
-): Syllable[] {
-  const t = input.trace;
-  runRootRepairs(word, rules.repairs, rules.tables, t);
-  const context = engineWordContext(
-    word.syllables,
-    input,
-    plans,
-    noDraws(`${engineLabel} drew outside stress stages.`),
-  );
-  context.word = word;
-  context.rand = input.streams("assign_stress");
-  traceStage(t, "applyStress", word, () => applyStress(context, rules.stress, planned));
-  context.rand = input.streams("post_stress_repair");
-  traceStage(t, "repairStressedNuclei", word, () =>
-    repairStressedNuclei(context, rules.nucleusRepair),
-  );
-  traceStage(t, "repairNucleusWordPositions", word, () => {
-    repairRootNuclei(context, rules.nucleusRepair);
-    clearBannedSecondaryStress(context, rules.stress.nucleus);
-  });
-  const alternations = rules.unstressedRootNuclei;
-  if (alternations && word.syllables.length > 1) {
-    traceStage(t, "alternateUnstressedRootNuclei", word, () =>
-      alternateUnstressedRootNuclei(context, rules.nucleusRepair, alternations, input.affixes),
-    );
-  }
-  return word.syllables;
 }
 
 function trimMedialCoda(

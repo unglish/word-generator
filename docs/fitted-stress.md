@@ -11,6 +11,12 @@ guides vowel selection. In an unstressed final syllable it also guides the
 choice of a single onset consonant. If /ə/ separates two single consonants
 there, the first helps predict the second.
 
+The `phonotactics` engine draws stress after the sounds. It can reconsider an
+earlier sound if no pattern can put primary stress on a permitted vowel.
+For example, if /a/ cannot carry primary stress, /ma.ku/ can only take a
+pattern with primary stress on /u/. The trace gives the pattern's probability
+among the patterns that fit.
+
 ## Use it in a config
 
 `phonology.stress` holds a fitted table and the nucleus bans. `validateConfig` rejects

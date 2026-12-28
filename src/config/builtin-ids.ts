@@ -1,4 +1,5 @@
-/** Ids of the shipped root engine and writer, which are also the defaults. */
+/** Ids of the shipped root engines and writer. */
+export const PHONOTACTICS_ENGINE_ID = "phonotactics";
 export const JOINT_RIME_ONSET_ENGINE_ID = "joint-rime-onset";
 export const FITTED_PAIR_TRIGRAM_WRITER_ID = "fitted-pair-trigram";
 
