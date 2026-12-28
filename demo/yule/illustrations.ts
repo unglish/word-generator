@@ -45,6 +45,7 @@ const LUNAR_CRATERS: readonly (readonly [x: number, y: number, size: number])[] 
   [-0.66, -0.14, 0.045],
   [0.78, -0.18, 0.04],
 ];
+let lunarClips = 0;
 function lunarSurface(rad: number) {
   const rand = dice(1969);
   const seas = LUNAR_SEAS.map(([fx, fy, fs]) => {
@@ -89,7 +90,14 @@ function lunarSurface(rad: number) {
       tilt,
     );
   }).join("");
-  return `<g class="lunar">${seas}${craters}</g>`;
+  // Seas near the limb reach past the disc, so clip everything to its inside
+  // edge. The page can hold several copies of the moon at once, and each
+  // needs its own clip id.
+  const clip = `lunar-clip-${++lunarClips}`;
+  return (
+    `<clipPath id="${clip}"><circle r="${rad - 1}"/></clipPath>` +
+    `<g class="lunar" clip-path="url(#${clip})">${seas}${craters}</g>`
+  );
 }
 
 // Shared drawing coordinates for the cabinet, glass, dials and aurora.
