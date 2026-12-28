@@ -28,3 +28,12 @@ if (trace?.targetPhonemeCount !== 4 || trace.syllableCount !== 1) {
 
 const british: LanguageConfig = britishEnglishConfig;
 if (british.id !== "en-GB") throw new Error(`Expected the British config, got ${british.id}`);
+
+const fromSounds: LanguageConfig = {
+  ...englishConfig,
+  root: { engine: "phonotactics", generationWeights: englishConfig.root.generationWeights },
+};
+const fromInventory = createGenerator(fromSounds).generateWord({ seed: 42, morphology: false, trace: true });
+if (fromInventory.trace?.engine !== "phonotactics") throw new Error("The installed generator ignored the phonotactics engine");
+// @ts-expect-error The default engine still requires its fitted root counts.
+const missingCounts: LanguageConfig["root"] = { generationWeights: englishConfig.root.generationWeights };

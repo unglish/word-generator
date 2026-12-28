@@ -3,6 +3,8 @@
  * plan_shape, honouring fixed root-edge lengths from set_constraints.
  */
 import type { GenerationWeights, RootVowelPairs } from "../config/language.js";
+import type { RootSection } from "./config-sections.js";
+import type { SyllableRootEngine } from "./root-engine.js";
 import type { SyllableShapePlan } from "../types.js";
 import type { RNG } from "../utils/random.js";
 import getWeightedOption, { coinFlip } from "../utils/getWeightedOption.js";
@@ -224,4 +226,63 @@ export function distributePhonemes(
   return consonants === targetConsonants
     ? plan
     : tweakConsonantPlanToBudget(rt, plan, targetConsonants, rand, edges);
+}
+
+/** Length targets are soft. An impossible target cannot license a zero-weight cluster length. */
+function lengths(weights: [number, number][], planned: number, max: number, fixed?: number): number[] {
+  if (fixed !== undefined && fixed <= max) return [fixed];
+  return weights.filter(([length, weight]) => weight > 0 && length <= max)
+    .map(([length]) => length)
+    .sort((a, b) => Math.abs(a - planned) - Math.abs(b - planned));
+}
+
+/** Try the planned shape first, then the nearest shapes supported by the length weights. */
+export function* supportedShapes(
+  rt: ShapePlannerRuntime, plans: readonly SyllableShapePlan[], edges: RootEdgeLengths, i: number, previousCoda: number,
+): Generator<SyllableShapePlan> {
+  const count = plans.length;
+  const onsetWeights = getOnsetLengthWeights(rt, count, previousCoda);
+  const onset = fixedOnsetLength(i, edges);
+  const coda = fixedCodaLength(i, count, edges);
+  for (const onsetLength of lengths(onsetWeights, plans[i].onsetLength, rt.limits.maxOnsetLength, onset)) {
+    const codaWeights = getCodaLengthWeights(rt, count, onsetLength, i === count - 1);
+    for (const codaLength of lengths(codaWeights, plans[i].codaLength, rt.limits.maxCodaLength, coda)) {
+      yield { onsetLength, codaLength };
+    }
+  }
+}
+
+/** Both engines sample the edges once per word and plan the interior on each attempt. */
+export function createShapePlanner(
+  config: Pick<RootSection, "shape" | "edges" | "vowelPairs">,
+  limits: ShapeLengthLimits,
+): Pick<SyllableRootEngine, "sampleEdges" | "planShape"> {
+  const planner = { shape: config.shape, limits };
+  const edgePolicy: RootEdgePolicy = {
+    maxOnsetLength: limits.maxOnsetLength,
+    maxCodaLength: limits.maxCodaLength,
+    rootInitial: config.edges.initial,
+    rootFinal: config.edges.final,
+    planGuardProbability: config.shape.planGuardProbability,
+    vowelPairs: config.vowelPairs,
+  };
+  return {
+    sampleEdges({ phonemes, syllables }, rand) {
+      const finalCodaLength = sampleRootFinalCodaLength(edgePolicy, phonemes, syllables, rand);
+      const lengths = {
+        finalCodaLength,
+        initialOnsetLength: sampleRootInitialOnsetLength(edgePolicy, phonemes, syllables, finalCodaLength, rand),
+      };
+      return { ...lengths, vowelPairs: sampleVowelPairs(edgePolicy, phonemes, syllables, lengths, rand) };
+    },
+    planShape(targets, rand) {
+      return distributePhonemes(
+        planner,
+        targets.phonemes,
+        targets.syllables,
+        rand,
+        targets.edges,
+      );
+    },
+  };
 }

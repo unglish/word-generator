@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Exercise the shipped engine and each variety of English through a packed consumer, plain and bundled.
+ * Exercise the shipped engines and each variety of English through a packed consumer, plain and bundled.
  *
  * Builds, packs, installs the tarball into a clean consumer, and imports the
  * package by name under plain Node (no tsx). Replays the first word of every golden case
@@ -29,7 +29,7 @@ const [flag, probe, ...scenarios] = process.argv.slice(2);
 if (flag !== undefined && (flag !== "--probe" || !probe || !scenarios.length)) {
   throw new Error("Usage: package-engine-smoke.mjs [--probe script.mjs scenario [scenario ...]]");
 }
-/** Verify the shipped engine by default. */
+/** Engines with a golden fixture. The phonotactics engine is checked separately without a root model. */
 const requestedEngines = (process.env.ENGINES ?? "joint-rime-onset")
   .split(",")
   .map((s) => s.trim())
@@ -219,6 +219,7 @@ replay(generateWord, "joint-rime-onset");
 const requested = ${JSON.stringify(requestedEngines)};
 assert.ok(requested.length, "no requested engines");
 for (const engine of requested) {
+  if (engine === "phonotactics") continue; // Exercised below with the worker pool.
   const generator = createGenerator({ ...englishConfig, root: { ...englishConfig.root, engine } });
   replay(generator.generateWord, engine);
 }
@@ -240,6 +241,19 @@ try {
   );
 } finally {
   await pool.close();
+}
+const fromSounds = {
+  ...englishConfig,
+  root: { engine: "phonotactics", generationWeights: englishConfig.root.generationWeights },
+};
+const soundPool = createWordPool({ workers: 2, config: fromSounds });
+try {
+  const options = { seed: 42, morphology: false, trace: true };
+  const expected = createGenerator(fromSounds).generateWords(500, options);
+  assert.equal(expected[0].trace.engine, "phonotactics");
+  assert.deepEqual(await soundPool.generateWords(500, options), expected);
+} finally {
+  await soundPool.close();
 }
 const british = createGenerator(britishEnglishConfig);
 replay(british.generateWord, "joint-rime-onset", ${JSON.stringify(britishSamples)});

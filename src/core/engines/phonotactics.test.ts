@@ -1,0 +1,171 @@
+import { describe, expect, it } from "vitest";
+import { createGenerator, englishConfig, validateConfig, type LanguageConfig, type Phoneme, type Word } from "../../index.js";
+
+// Only the later stress and spelling stages borrow English data.
+function cvLanguage(): LanguageConfig {
+  const weights = { startWord: 1, midWord: 1, endWord: 1 };
+  const sounds: Phoneme[] = [
+    { ...weights, sound: "m", mannerOfArticulation: "nasal", placeOfArticulation: "bilabial", voiced: true, onset: 3, coda: 1 },
+    { ...weights, sound: "k", mannerOfArticulation: "stop", placeOfArticulation: "velar", voiced: false, onset: 1, coda: 1 },
+    { ...weights, sound: "a", mannerOfArticulation: "lowVowel", placeOfArticulation: "front", voiced: true, nucleus: 1 },
+    { ...weights, sound: "u", mannerOfArticulation: "highVowel", placeOfArticulation: "back", voiced: true, nucleus: 1 },
+  ];
+  const bySound = (position: "onset" | "nucleus" | "coda") =>
+    new Map(sounds.filter(p => p[position]).map(p => [p.sound, [p]]));
+  return {
+    id: "cv", name: "Open syllables",
+    phonology: {
+      phonemes: sounds,
+      phonemeMaps: { onset: bySound("onset"), nucleus: bySound("nucleus"), coda: bySound("coda") },
+      invalidClusters: { onset: [], coda: [], boundary: [] },
+      sonorityHierarchy: {
+        mannerOfArticulation: { nasal: 2, stop: 1 }, placeOfArticulation: {}, voicedBonus: 0, tenseBonus: 0,
+      },
+      syllableStructure: { maxOnsetLength: 1, maxNucleusLength: 1, maxCodaLength: 0 },
+      stress: { fitted: englishConfig.phonology.stress.fitted, nucleus: {} },
+    },
+    root: {
+      engine: "phonotactics",
+      generationWeights: {
+        onsetLength: { monosyllabic: [[1, 1]], followingNucleus: [[1, 1]], default: [[1, 1]] },
+        codaLength: {
+          monosyllabic: {}, monosyllabicDefault: [[0, 1]], polysyllabicNonzero: [],
+          zeroWeightEndOfWord: 1, zeroWeightMidWord: 1,
+        },
+        boundaryPolicy: { equalSonorityDrop: 0, risingCodaDrop: 0 },
+      },
+    },
+    targets: { phonemeLengthWeights: [[4, 1]], phonemeToSyllableWeights: { 4: [[2, 1]] } },
+    pronunciation: {},
+    spelling: { fittedSpellings: englishConfig.spelling.fittedSpellings, fallbackSpellings: { a: "a" } },
+  };
+}
+
+function rootSounds(word: Word): string {
+  return word.lexical!.root.map(({ onset, nucleus, coda }) =>
+    [...onset, ...nucleus, ...coda].map(p => p.sound).join("")).join(".");
+}
+
+describe("phonotactics root engine", () => {
+  it("builds only CV roots from a custom inventory without fitted roots, with reproducible position weights", () => {
+    const config = cvLanguage();
+    validateConfig(config);
+    const generator = createGenerator(config);
+    const options = { seed: 594, morphology: false, trace: true };
+    const word = generator.generateWord(options);
+    expect(word.trace?.engine).toBe("phonotactics");
+    expect(word.trace?.stages.map(s => s.name)).toContain("engineDraws");
+    expect(word).toEqual(createGenerator(config).generateWord(options));
+    const words = generator.generateWords(2000, { seed: 594 }).map(rootSounds);
+    expect(words.every(root => /^[mk][au]\.[mk][au]$/.test(root))).toBe(true);
+    const share = words.filter(root => root.startsWith("m")).length / words.length;
+    expect(share).toBeGreaterThan(0.71);
+    expect(share).toBeLessThan(0.79);
+  });
+
+  it("does not consult a root dictionary even when switching a fitted config by spread", () => {
+    const root = {
+      ...englishConfig.root,
+      engine: "phonotactics",
+      get fittedRoots(): never { throw new Error("unexpected root dictionary read"); },
+    };
+    const generator = createGenerator({ ...englishConfig, root });
+    const options = { seed: 42, trace: true, morphology: false };
+    const settings = { ...englishConfig.root, engine: "phonotactics" as const, fittedRoots: undefined };
+    const other = createGenerator({ ...englishConfig, root: settings });
+    expect(generator.generateWords(20, options)).toEqual(other.generateWords(20, options));
+  });
+
+  it("rejects invalid weights and an inventory with no usable vowel", () => {
+    const config = cvLanguage();
+    config.phonology.phonemes[0].onset = Number.NaN;
+    expect(() => validateConfig(config)).toThrow(/onset must be a finite number/);
+    config.phonology.phonemes[0].onset = 1;
+    config.phonology.phonemeMaps.nucleus.clear();
+    expect(() => createGenerator(config)).toThrow(/positive nucleus weight/);
+  });
+
+  it("keeps zero-weight sounds and lengths out even when the requested length cannot fit CV syllables", () => {
+    const config = cvLanguage();
+    const [m, k, a] = config.phonology.phonemes;
+    m.startWord = 0;
+    k.midWord = 0;
+    a.nucleusWordPosition = { initial: 0, medial: 1, final: 0 };
+    config.phonology.checkedVowels = ["a"];
+    config.root.generationWeights.onsetLength.followingNucleus = [[0, 0], [1, 1]];
+    const generator = createGenerator(config);
+    m.startWord = 1;
+    k.midWord = 1;
+    const words = generator.generateWords(24, { seed: 91, syllableCount: 3 });
+    expect(words.every(w => /^k[au]\.m[au]\.mu$/.test(rootSounds(w)))).toBe(true);
+  });
+
+  it("reconsiders an earlier vowel if it blocks every possible next onset", () => {
+    const config = cvLanguage();
+    config.phonology.phonemes[2].nucleus = 1_000_000;
+    const options = { seed: 86, trace: true };
+    expect(rootSounds(createGenerator(config).generateWord(options))).toMatch(/a\./);
+    config.phonology.codaConstraints = {
+      bannedNucleusCodaCombinations: [{ nucleus: ["a"], coda: ["m", "k"], followingOnset: true }],
+    };
+    config.root.rootRepairs = [];
+    const word = createGenerator(config).generateWord(options);
+    expect(rootSounds(word)).toMatch(/u\./);
+    expect(word.trace?.repairs).toEqual([]);
+  });
+
+  it("selects legal codas and joins before repairs, including onset and nucleus restrictions", () => {
+    const config = cvLanguage();
+    config.root.rootRepairs = [];
+    config.targets = { phonemeLengthWeights: [[6, 1]], phonemeToSyllableWeights: { 6: [[2, 1]] } };
+    config.phonology.syllableStructure.maxCodaLength = 1;
+    Object.assign(config.root.generationWeights.codaLength, {
+      polysyllabicNonzero: [[1, 1]], zeroWeightMidWord: 0, zeroWeightEndOfWord: 0,
+    });
+    config.phonology.clusterConstraint = { banned: [["m", "k"]], repair: "drop-coda" };
+    config.phonology.bannedWordFinalCodas = [["k"]];
+    config.phonology.codaConstraints = {
+      bannedNucleusCodaCombinations: [{ nucleus: ["a"], coda: ["m"] }],
+      bannedOnsetRimeCombinations: [{ onsetFinal: ["k"], nucleus: ["u"] }],
+    };
+    const words = createGenerator(config).generateWords(50, { seed: 7 });
+    expect(words.every(word => /^[mk][au]k\.mum$/.test(rootSounds(word)))).toBe(true);
+    config.phonology.invalidClusters.boundary = ["km"];
+    expect(() => createGenerator(config).generateWord({ seed: 7 })).toThrow(/no legal 2-syllable root/);
+  });
+
+  it("avoids an onset that only permits an unstressable vowel in a monosyllable", () => {
+    const config = cvLanguage();
+    config.phonology.stress.nucleus.stressedNucleusBan = ["a"];
+    config.phonology.codaConstraints = { wholeOnsetRimes: [{ onsets: [["m"]], nuclei: ["a"] }] };
+    const batch = createGenerator(config).generateWords(20, { seed: 1, syllableCount: 1 });
+    expect(batch.map(rootSounds)).toEqual(Array(20).fill("ku"));
+  });
+
+  it("uses listed clusters and backtracks when only one whole onset and rime can finish", () => {
+    const config = cvLanguage();
+    config.targets = { phonemeLengthWeights: [[4, 1]], phonemeToSyllableWeights: { 4: [[1, 1]] } };
+    config.phonology.clusterLimits = { maxOnset: 2, maxCoda: 1, attestedOnsets: [["k", "m"]] };
+    config.root.generationWeights.onsetLength.monosyllabic = [[2, 1]];
+    config.root.generationWeights.codaLength.monosyllabicDefault = [[1, 1]];
+    config.phonology.codaConstraints = {
+      wholeOnsetRimes: [{ onsets: [["k", "m"]], nuclei: ["u"], bannedCoda: ["m"] }],
+    };
+    expect(rootSounds(createGenerator(config).generateWord({ seed: 23 }))).toBe("kmuk");
+    config.phonology.codaConstraints.allowedFinal = ["m"];
+    expect(() => createGenerator(config).generateWord({ seed: 23 })).toThrow(/no legal 1-syllable root/);
+  });
+
+  it("inserts only configured bridges that leave both vowels legal", () => {
+    const config = cvLanguage();
+    config.targets = { phonemeLengthWeights: [[2, 1]], phonemeToSyllableWeights: { 2: [[2, 1]] } };
+    config.root.generationWeights.onsetLength.followingNucleus = [[0, 1]];
+    const options = { seed: 23, trace: true };
+    expect(rootSounds(createGenerator(config).generateWord(options))).toMatch(/^[au]\.[au]$/);
+    config.root.hiatusPolicy = { planGuardProbability: 0, postVowelGlideMultiplier: 1, fallbackBridgeOnsets: [["k", 1], ["m", 1]] };
+    config.phonology.codaConstraints = { bannedOnsetRimeCombinations: [{ onsetFinal: ["k"], nucleus: ["a", "u"] }] };
+    const bridged = createGenerator(config).generateWord(options);
+    expect(rootSounds(bridged)).toMatch(/^[au]\.m[au]$/);
+    expect(bridged.trace?.structural).toContainEqual(expect.objectContaining({ event: "vowelHiatusFallback", inserted: "m" }));
+  });
+});

@@ -113,6 +113,12 @@ and consonant endings in the context of the vowel. Custom language configs
 that omit `root.engine` also use `joint-rime-onset`. The engine draws from the
 config's `root.fittedRoots`, counts of the sounds in dictionary roots.
 
+Set `root.engine` to `"phonotactics"` to choose sounds from the phoneme
+inventory, position weights and sound rules. This engine ignores
+`root.fittedRoots` and you can omit it. See [building roots without a root
+dictionary](./docs/e3-engine-bakeoff.md#building-roots-without-a-root-dictionary)
+for a two-syllable example. Stress and spelling still require their own tables.
+
 A config names its writer, the stage that spells the root's sounds, with
 `spelling.writer`. English uses `fitted-pair-trigram`, a writer fitted to dictionary
 spellings. It [limits initial `kh`, `pf` and `ph`](docs/fitted-writer.md#initial-spellings)
@@ -122,9 +128,9 @@ the field also use `fitted-pair-trigram`. The writer draws from the config's
 records the writer in `trace.writer`.
 See the [writer seam](docs/writer-seam.md).
 
-A config spread from `englishConfig` has the English counts in `root.fittedRoots`
-and `spelling.fittedSpellings`. Any other config must set its own. The package's own
-counts are frozen: to change some, spread them into a new object.
+A config spread from `englishConfig` has the English counts in `root.fittedRoots`,
+`phonology.stress.fitted` and `spelling.fittedSpellings`. The package's own counts
+are frozen. To change some, spread them into a new object.
 
 If you request `independent`, `vowel-neighbor` or `joint-rime`, the error links
 to the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff)

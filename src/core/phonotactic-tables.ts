@@ -48,6 +48,7 @@ export interface PhonotacticTables {
   sonorityLevels: Map<Phoneme, number>;
   phonemeBySound: ReadonlyMap<string, Phoneme>;
   positionPhonemes: { onset: Phoneme[]; coda: Phoneme[]; nucleus: Phoneme[] };
+  invalidBoundary?: RegExp | null;
   invalidClusterRegexes: {
     onset: RegExp | null;
     coda: RegExp | null;
@@ -136,6 +137,7 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
     sonorityBySound.set(phoneme.sound, level);
     phonemeBySound.set(phoneme.sound, phoneme);
   }
+  const invalidBoundary = makeClusterRegex(phonotactics.invalidClusters.boundary);
   const bannedPairs = expandClusterConstraintBans(phonotactics);
   const { syllableStructure, bannedWordFinalCodas } = phonotactics;
   return {
@@ -151,10 +153,11 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
       coda: Array.from(phonemeMaps.coda.values()).flat(),
       nucleus: Array.from(phonemeMaps.nucleus.values()).flat(),
     },
+    invalidBoundary,
     invalidClusterRegexes: {
       onset: makeClusterRegex(phonotactics.invalidClusters.onset),
       coda: makeClusterRegex(phonotactics.invalidClusters.coda),
-      nucleus: makeClusterRegex(phonotactics.invalidClusters.boundary),
+      nucleus: invalidBoundary,
     },
     rimePolicy: {
       rimes: buildRootRimePolicy(codaConstraints),

@@ -5,6 +5,7 @@ import {
   DEFAULT_WRITER_ID,
   FITTED_PAIR_TRIGRAM_WRITER_ID,
   JOINT_RIME_ONSET_ENGINE_ID,
+  PHONOTACTICS_ENGINE_ID,
 } from "./builtin-ids.js";
 import { assertOptionalObjectSetting, optionalSetting } from "./optional-setting.js";
 import { MAX_FORCED_SYLLABLE_COUNT } from "../core/length-semantics.js";
@@ -493,10 +494,13 @@ export interface PhonologyConfig {
   stress: FittedStressRules;
 }
 
-export interface RootConfig {
-  engine?: string;
-  /** Counts of dictionary roots' sounds, which the root engine draws from. */
-  fittedRoots: FittedEngineTables;
+/** Only the phonotactics engine can draw sounds without a fitted root model. */
+export type RootConfig = RootSettings & (
+  | { engine: typeof PHONOTACTICS_ENGINE_ID; fittedRoots?: FittedEngineTables }
+  | { engine?: string; fittedRoots: FittedEngineTables }
+);
+
+interface RootSettings {
   generationWeights: GenerationWeights;
   hiatusPolicy?: HiatusPolicy;
   rootRepetition?: RootRepetitionPolicy;
@@ -946,6 +950,44 @@ function validateVowelPairs(table: RootVowelPairs | undefined, label: string): v
   }
 }
 
+/** The phonotactics engine samples these weights directly, including in custom inventories. */
+function validatePhonotactics(phonology: PhonologyConfig, { onsetLength, codaLength }: GenerationWeights): void {
+  const { syllableStructure, clusterLimits, phonemes, phonemeMaps } = phonology;
+  for (const limit of [clusterLimits?.maxOnset ?? syllableStructure.maxOnsetLength,
+    clusterLimits?.maxCoda ?? syllableStructure.maxCodaLength]) {
+    if (!Number.isSafeInteger(limit) || limit < 0) throw new Error("phonotactics requires non-negative integer cluster limits.");
+  }
+  if (!Number.isSafeInteger(syllableStructure.maxNucleusLength) || syllableStructure.maxNucleusLength < 1) {
+    throw new Error("phonotactics requires space for one nucleus per syllable.");
+  }
+  for (const p of phonemes) {
+    for (const key of ["onset", "nucleus", "coda"] as const) {
+      if (p[key] !== undefined) assertNonNegativeFinite(p[key], `phoneme "${p.sound}" ${key}`);
+    }
+    for (const key of ["startWord", "midWord", "endWord"] as const) {
+      assertNonNegativeFinite(p[key], `phoneme "${p.sound}" ${key}`);
+    }
+  }
+  if (![...phonemeMaps.nucleus.values()].some(group => group.some(p => (p.nucleus ?? 0) > 0))) {
+    throw new Error("phonotactics needs at least one sound with a positive nucleus weight.");
+  }
+  const checkLengths = (pairs: [number, number][], label: string) => {
+    for (const [length, weight] of pairs) {
+      if (!Number.isSafeInteger(length) || length < 0) throw new Error(`${label} has invalid length ${length}`);
+      assertNonNegativeFinite(weight, `${label} weight for ${length}`);
+    }
+  };
+  for (const key of ["monosyllabic", "followingNucleus", "default", "long"] as const) {
+    const row = onsetLength[key];
+    if (row) checkLengths(row, `onsetLength.${key}`);
+  }
+  for (const [key, row] of Object.entries(codaLength.monosyllabic)) checkLengths(row, `codaLength.monosyllabic.${key}`);
+  checkLengths(codaLength.monosyllabicDefault, "codaLength.monosyllabicDefault");
+  checkLengths(codaLength.polysyllabicNonzero, "codaLength.polysyllabicNonzero");
+  assertNonNegativeFinite(codaLength.zeroWeightEndOfWord, "codaLength.zeroWeightEndOfWord");
+  assertNonNegativeFinite(codaLength.zeroWeightMidWord, "codaLength.zeroWeightMidWord");
+}
+
 export function validateConfig(config: LanguageConfig): void {
   assertRecord(config, "LanguageConfig");
   for (const key of ["phonology", "root", "targets", "pronunciation", "spelling"] as const) {
@@ -976,7 +1018,11 @@ export function validateConfig(config: LanguageConfig): void {
     if (!Number.isInteger(minimum) || minimum < 3) throw new Error("pronunciation.rootRepetition.minimumNucleusSyllables must be an integer >= 3");
     validateMultiplier("pronunciation.rootRepetition.tripleReductionMultiplier", reduction.tripleReductionMultiplier);
   }
-  validateFittedRoots(config.root.fittedRoots);
+  if (optionalSetting(config.root, "engine") === PHONOTACTICS_ENGINE_ID) {
+    validatePhonotactics(config.phonology, config.root.generationWeights);
+  } else {
+    validateFittedRoots(config.root.fittedRoots);
+  }
   validateFittedSpellings(config.spelling.fittedSpellings);
   const { onsetLength, codaLength } = config.root.generationWeights;
   assertOptionalObjectSetting(onsetLength, "rootInitial", "generationWeights.onsetLength.rootInitial");

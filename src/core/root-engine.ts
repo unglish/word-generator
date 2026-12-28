@@ -9,17 +9,20 @@ import {
   type UnstressedRootNuclei,
 } from "../config/language.js";
 import type { PhonologySection } from "./config-sections.js";
-import { prepareFittedStress, type ResolvedFittedStress } from "./fitted-stress.js";
-import type { Syllable, SyllableShapePlan, WordGenerationContext } from "../types.js";
+import { prepareFittedStress, type PlannedStress, type ResolvedFittedStress } from "./fitted-stress.js";
+import type { Syllable, SyllableShapePlan, Word, WordGenerationContext } from "../types.js";
 import type { RNG } from "../utils/random.js";
 import type { NonBareMorphologyPlan } from "./morphology/plan.js";
-import type { NucleusRepairPolicy } from "./nucleus-repair.js";
+import { alternateUnstressedRootNuclei, repairRootNuclei, repairStressedNuclei, type NucleusRepairPolicy } from "./nucleus-repair.js";
 import {
   buildPhonotacticTables,
   type PhonotacticTables,
 } from "./phonotactic-tables.js";
 import type { RootEdgeLengths } from "./shape-planner.js";
-import type { TraceCollector } from "./trace.js";
+import { applyStress } from "./pronounce.js";
+import { runRootRepairs } from "./repair.js";
+import { clearBannedSecondaryStress } from "./stress-repair.js";
+import { traceStage, type TraceCollector } from "./trace.js";
 
 export interface RootLengths {
   syllables: number;
@@ -94,23 +97,39 @@ export interface SyllableRootEngine {
 
 export type RootEngine = SyllableRootEngine;
 
-export function engineWordContext(
-  syllables: Syllable[],
+/** Apply the shared repairs and stress rules after either engine draws the sounds. */
+export function finishLexicalRoot(
+  word: Word,
+  plans: readonly SyllableShapePlan[],
   input: RootBuildInput,
-  plans: readonly SyllableShapePlan[] | undefined,
-  rand: RNG,
-): WordGenerationContext {
-  return {
-    rand,
-    word: {
-      syllables,
-      pronunciation: "",
-      written: { clean: "", hyphenated: "" },
-    },
-    syllableCount: syllables.length,
-    currSyllableIndex: syllables.length,
+  rules: RootRules,
+  planned?: PlannedStress,
+): Syllable[] {
+  const t = input.trace;
+  runRootRepairs(word, rules.repairs, rules.tables, t);
+  const context: WordGenerationContext = {
+    rand: input.streams("assign_stress"),
+    word,
+    syllableCount: word.syllables.length,
+    currSyllableIndex: word.syllables.length,
     targetPhonemeCount: input.targets.phonemes,
-    syllablePlans: plans && [...plans],
-    trace: input.trace,
+    syllablePlans: [...plans],
+    trace: t,
   };
+  traceStage(t, "applyStress", word, () => applyStress(context, rules.stress, planned));
+  context.rand = input.streams("post_stress_repair");
+  traceStage(t, "repairStressedNuclei", word, () =>
+    repairStressedNuclei(context, rules.nucleusRepair),
+  );
+  traceStage(t, "repairNucleusWordPositions", word, () => {
+    repairRootNuclei(context, rules.nucleusRepair);
+    clearBannedSecondaryStress(context, rules.stress.nucleus);
+  });
+  const alternations = rules.unstressedRootNuclei;
+  if (alternations && word.syllables.length > 1) {
+    traceStage(t, "alternateUnstressedRootNuclei", word, () =>
+      alternateUnstressedRootNuclei(context, rules.nucleusRepair, alternations, input.affixes),
+    );
+  }
+  return word.syllables;
 }
