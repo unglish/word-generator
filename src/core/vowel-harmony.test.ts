@@ -167,6 +167,32 @@ describe("vowel harmony", () => {
     expect(batch.every(word => groupsIn(word) <= 1)).toBe(true);
   });
 
+  it("matches a vowel that replaces the root's last or first consonant", () => {
+    const config = withSuffixes(harmonic(), suffix("i"));
+    delete config.spelling;
+    config.phonology.phonemes[0].coda = 1;
+    config.phonology.syllableStructure.maxCodaLength = 1;
+    Object.assign(config.root.generationWeights.codaLength, { zeroWeightEndOfWord: 0, polysyllabicNonzero: [[1, 1]] });
+    config.targets = { phonemeLengthWeights: [[5, 1]], phonemeToSyllableWeights: { 5: [[2, 1]] } };
+    const rule = (position: "preceding" | "following") => ({
+      morphophonemicRules: [{ name: "vocalize", replaceSound: "u", phonologicalCondition: { position, sounds: ["m"] } }],
+    });
+    const sounds = (word: Word) => word.lexical!.syllables.map(s => [...s.onset, ...s.nucleus, ...s.coda].map(({ sound }) => sound));
+
+    config.morphology!.suffixes = [suffix("i", rule("preceding"))];
+    const last = words(config).map(sounds);
+    expect(new Set(last.map(word => word.at(-2)!.at(-1)))).toEqual(new Set(["u", "y", "k"]));
+    expect(last.every(word => groupsIn(word.flat()) <= 1)).toBe(true);
+
+    Object.assign(config.morphology!, {
+      prefixes: [{ ...suffix("i", rule("following")), type: "prefix" }], suffixes: [suffix("æ")],
+      templateWeights: { bare: 0, suffixed: 0, prefixed: 0, both: 1 },
+    });
+    const first = words(config).map(sounds);
+    expect(new Set(first.map(word => word[1][0]))).toEqual(new Set(["u", "y", "k"]));
+    expect(first.every(word => groupsIn(word.flat()) <= 1)).toBe(true);
+  });
+
   it("matches a vowel that changes again after a stress repair", () => {
     const config = withSuffixes(harmonic(), suffix("i", { stressEffect: "attract-preceding", morphophonemicRules: [{
       name: "round", target: "nucleus", replaceSound: "u", phonologicalCondition: { position: "preceding", sounds: ["i"] },
@@ -496,7 +522,12 @@ describe("vowel harmony", () => {
       prefixes: [{ ...suffix("i"), type: "prefix", written: "pre", morphophonemicRules: [rule] }],
       templateWeights: { bare: 0, suffixed: 0, prefixed: 0, both: 1 },
     });
-    expect(() => words(ruled, 20)).toThrow(/stress of "pre-" and "-ki"/);
+    const weight = { longVowels: ["a"] };
+    // The last two could move the stress, but not in these words.
+    for (const extra of [{ stressEffect: "secondary" }, { pullDistantStress: { beyond: 5, weight } }, { syllableCount: 0, phonemes: ["k"], syllables: [], stressEffect: "primary" }] satisfies Partial<Affix>[]) {
+      ruled.morphology!.suffixes = [suffix("i", extra)];
+      expect(() => words(ruled, 20)).toThrow(/stress of "pre-" and "-ki"/);
+    }
   });
 
   it("rejects groups it cannot apply", () => {

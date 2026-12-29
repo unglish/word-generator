@@ -314,7 +314,8 @@ function resolveAffixedRoot(
         changeRepairedVowel(rt, context, prepared, lexicalRoot.length);
       }
     };
-    traceStage(traceCollector, "repairFinalStressedNuclei", context.word, () => repairStress(activePlan));
+    traceStage(traceCollector, "repairFinalStressedNuclei", context.word, () =>
+      repairStress(prepared.suffixMovedStress ? { suffix: activePlan.suffix } : activePlan));
     const second = rt.morphology && activePlan.suffix && morphPlan.secondRoll !== undefined
       ? chooseSecondSuffix(rt.morphology, activePlan.suffix, context.word.syllables.at(-1), morphPlan.secondRoll)
       : undefined;
@@ -443,11 +444,8 @@ function planWord(
 /** Enough to find a root even if only one in a thousand works. */
 const MAX_HARMONY_REDRAWS = 10_000;
 
-/** A prefix can only stress itself, so a suffix that moves the stress is the one to name. */
-function affixNames({ prefix, suffix }: NonNullable<UnrepairableStress["affixes"]>): string {
-  const suffixMoves = suffix && (!["none", "secondary"].includes(suffix.stressEffect) || optionalSetting(suffix, "pullDistantStress"));
-  return [!suffixMoves && prefix && `"${prefix.written}-"`, suffix && `"-${suffix.written}"`].filter(Boolean).join(" and ");
-}
+const affixNames = ({ prefix, suffix }: NonNullable<UnrepairableStress["affixes"]>): string =>
+  [prefix && `"${prefix.written}-"`, suffix && `"-${suffix.written}"`].filter(Boolean).join(" and ");
 
 function generateOneWordFromKey(
   rt: GeneratorRuntime,

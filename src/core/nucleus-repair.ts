@@ -49,7 +49,7 @@ type RepairRule = "repairStressedNuclei" | "repairFinalStressedNuclei" | "repair
 
 /** No vowel can carry the affix's stress here. Another root might avoid it. */
 export class UnrepairableStress extends Error {
-  /** The affixes that moved the stress. */
+  /** The suffix that moved the stress, or every affix if none did: a sound rule may be the cause. */
   affixes?: Pick<MorphologyPlan, "prefix" | "suffix">;
   /** `rootIndex` is undefined for a suffix, whose vowel depends on the root's vowel group. */
   constructor(readonly rootIndex?: number) {
