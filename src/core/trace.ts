@@ -87,8 +87,12 @@ export interface MorphologyTrace {
   secondSuffix?: string;
   /** Zero-based root positions that required a new sound search after stress moved. */
   stressRedraws?: number[];
+  /** Roots drawn again, in a language with vowel harmony, because an affix's stress had no legal vowel. */
+  harmonyRedraws?: number;
   syllableReduction: number;
   alternations?: MorphophonemicAlternationTrace[];
+  /** Suffixes whose vowels changed to match the root. */
+  vowelHarmony?: { suffix: string; before: string[]; after: string[] }[];
   realization?: MorphologyRealizationTrace;
   hostRedraws?: HostRedrawTrace[];
   inflection?: InflectionTrace;

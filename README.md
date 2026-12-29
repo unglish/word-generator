@@ -136,6 +136,32 @@ Seed 42 prints `lamupaki la.muˈpa.ki`.
 The example uses the engine's single-phoneme nucleus and stress rules. It
 doesn't model tone or cover every human sound inventory.
 
+### Vowel harmony
+
+In some languages, such as Finnish, certain vowels never share a root. List
+them as groups in `phonology.vowelHarmony`:
+
+```ts
+const vowelHarmony = { groups: [["a", "o", "u"], ["æ", "ø", "y"]] };
+```
+
+A root takes its vowels from one group. Vowels outside every group are neutral
+and go with any of them. Counterparts share a position in their lists, so a
+suffix listed as /næ/ becomes /na/ after a root with /a/, /o/ or /u/. After a
+root with only neutral vowels, the word takes the suffix's group: the suffix
+keeps the vowels you listed, and a second suffix follows it. Prefixes never
+change. List all of a suffix's vowels from one group, including those in its
+other forms and its sound rules.
+
+[Tyvelä](./examples/tyvela.mts) is an invented language with this rule. Run it
+with `node examples/tyvela.mts`. With `trace: true`,
+`word.trace.morphology.vowelHarmony` lists each suffix that changed.
+
+Harmony needs the `phonotactics` engine. Suffixes also need the direct writer or
+no writer, because fitted spelling uses each suffix's fixed letters. The rule
+covers one contrast, so it can't also match lip rounding as Turkish does. It
+applies to `word.lexical`, before any vowel reduction you configure.
+
 ### Choosing a spelling
 
 Omit `spelling` or set `spelling: { writer: "none" }` for pronunciation alone.

@@ -30,6 +30,9 @@ export interface RootTargets extends RootLengths {
   stressable?: ReadonlySet<number>;
 }
 
+/** The configured sounds and weights allow no root with these targets. */
+export class NoLegalRoot extends Error {}
+
 export type EngineStage =
   | "select_segments"
   | "adjust_boundary"
@@ -53,6 +56,7 @@ export function buildRootPhonology(phonology: PhonologySection): RootPhonology {
       phonemes: tables.positionPhonemes.nucleus,
       requireNucleusWeights: phonology.requireNucleusWeights,
       stress,
+      vowelHarmony: tables.vowelHarmony,
       ...tables.rimePolicy,
     },
   };

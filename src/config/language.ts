@@ -117,6 +117,21 @@ export function resolveConsonantRules(phonology: PhonologyConfig): ConsonantRule
   return Object.fromEntries(CONSONANT_RULE_KEYS.map(key => [key, optionalSetting(rules, key)]));
 }
 
+/**
+ * Vowel groups that a root never mixes. A suffix changes its vowels to the root's group.
+ * Prefixes and vowels outside every group stay as they are.
+ */
+export interface VowelHarmonyRules {
+  /** Counterparts share a position: `[["a", "o"], ["æ", "ø"]]` pairs /a/ with /æ/ and /o/ with /ø/. */
+  groups: readonly (readonly string[])[];
+}
+
+/** Read the groups through a getter before copying them. */
+export function resolveVowelHarmony(phonology: PhonologyConfig): VowelHarmonyRules | undefined {
+  const rules = optionalSetting(phonology, "vowelHarmony");
+  return rules && { groups: rules.groups };
+}
+
 export interface SonorityConstraints {
   /**
    * Sounds that may break the sonority order: at a syllable join, as in *mon.ster*,
@@ -518,6 +533,8 @@ export interface PhonologyConfig {
   checkedVowels?: readonly string[];
   clusterLimits?: ClusterLimits;
   consonantRules?: ConsonantRules;
+  /** Requires the phonotactics engine. */
+  vowelHarmony?: VowelHarmonyRules;
   sonorityConstraints?: SonorityConstraints;
   /** Hard bans on root-final codas. A longer cluster cannot override a matching ban. */
   bannedWordFinalCodas?: readonly (readonly string[])[];
@@ -1033,6 +1050,26 @@ function validatePhonotactics(phonology: PhonologyConfig, { onsetLength, codaLen
   assertNonNegativeFinite(codaLength.zeroWeightMidWord, "codaLength.zeroWeightMidWord");
 }
 
+function validateVowelHarmony({ phonology, root }: LanguageConfig, vowels: ReadonlySet<string>): void {
+  const label = "phonology.vowelHarmony";
+  const rules = optionalSetting(phonology, "vowelHarmony");
+  if (rules === undefined) return;
+  assertRecord(rules, label);
+  assertAllowedKeys(rules, ["groups"], label);
+  if (optionalSetting(root, "engine") !== PHONOTACTICS_ENGINE_ID) throw new Error(`${label} requires the phonotactics engine`);
+  const groups = optionalSetting(rules, "groups")!;
+  const seen = new Set<string>();
+  validateList(groups, `${label}.groups`, (sounds, path) => {
+    assertKnownSounds(sounds, vowels, path);
+    if (!sounds.length || sounds.length !== groups[0].length) throw new Error(`${label}.groups must each list the same number of vowels`);
+    for (const sound of sounds) {
+      if (seen.has(sound)) throw new Error(`${label}.groups repeats "${sound}"`);
+      seen.add(sound);
+    }
+  });
+  if (groups.length < 2) throw new Error(`${label} needs at least two groups`);
+}
+
 function validateStressRules(stress: StressRules): void {
   assertRecord(stress, "phonology.stress");
   const rule = optionalSetting(stress, "rule");
@@ -1156,7 +1193,7 @@ export function validateConfig(config: LanguageConfig): void {
   assertAllowedKeys(config, ["id", "name", "phonology", "root", "targets", "morphology", "pronunciation", "spelling"], "LanguageConfig");
   assertAllowedKeys(config.phonology, [
     "phonemes", "phonemeMaps", "invalidClusters", "sonorityHierarchy", "syllableStructure", "clusterConstraint",
-    "codaConstraints", "checkedVowels", "clusterLimits", "consonantRules", "sonorityConstraints", "bannedWordFinalCodas", "medialOnsetDrops", "stress",
+    "codaConstraints", "checkedVowels", "clusterLimits", "consonantRules", "vowelHarmony", "sonorityConstraints", "bannedWordFinalCodas", "medialOnsetDrops", "stress",
   ], "phonology");
   assertAllowedKeys(config.root, [
     "engine", "fittedRoots", "generationWeights", "hiatusPolicy", "rootRepetition", "medialCodaDrops",
@@ -1345,6 +1382,7 @@ export function validateConfig(config: LanguageConfig): void {
       if (value !== undefined && typeof value !== "boolean") throw new Error(`phonology.consonantRules.${key} must be boolean`);
     }
   }
+  validateVowelHarmony(config, positionSounds.nucleus);
   assertKnownSounds(config.phonology.sonorityConstraints?.exempt ?? [], phonemeSounds, "sonorityConstraints.exempt");
   assertKnownSounds(optionalSetting(config.phonology, "checkedVowels") ?? [], positionSounds.nucleus, "checkedVowels");
   validateList(optionalSetting(config.phonology, "medialOnsetDrops") ?? [], "medialOnsetDrops", ({ onset, afterOpen }, label) => {

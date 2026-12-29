@@ -14,11 +14,13 @@ import {
   type SonorityConstraints,
   type SonorityHierarchy,
   type SyllableStructureRules,
+  type VowelHarmonyRules,
 } from "../config/language.js";
 import type { Phoneme } from "../types.js";
 import { inventorySonorityLevels } from "../utils/sonority.js";
 import type { NucleusRepairPolicy } from "./nucleus-repair.js";
 import { buildRootRimePolicy } from "./rime-compatibility.js";
+import { buildVowelHarmony, type VowelHarmony } from "./vowel-harmony.js";
 
 /** Comma-joined cluster key (e.g. `"b,s"`). */
 export type ClusterKey = string;
@@ -31,6 +33,7 @@ export interface RootPhonotactics {
   syllableStructure: SyllableStructureRules;
   clusterLimits?: ClusterLimits;
   consonantRules?: ConsonantRules;
+  vowelHarmony?: VowelHarmonyRules;
   sonorityConstraints?: SonorityConstraints;
   codaConstraints?: CodaConstraints;
   clusterConstraint?: ClusterConstraint;
@@ -69,6 +72,7 @@ export interface PhonotacticTables {
   bannedSet?: Set<string>;
   clusterRepair?: "drop-coda" | "drop-onset";
   consonantRules?: ConsonantRules;
+  vowelHarmony?: VowelHarmony;
   sonorityConstraints?: SonorityConstraints;
   medialOnsetDrops?: readonly MedialOnsetDrop[];
   sonorityBySound: Map<string, number>;
@@ -179,6 +183,7 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
     bannedSet: bannedPairs.length > 0 ? new Set(bannedPairs.map(([a, b]) => `${a}|${b}`)) : undefined,
     clusterRepair: phonotactics.clusterConstraint?.repair,
     consonantRules: phonotactics.consonantRules,
+    vowelHarmony: buildVowelHarmony(phonotactics.vowelHarmony),
     sonorityConstraints: phonotactics.sonorityConstraints,
     medialOnsetDrops: phonotactics.medialOnsetDrops,
     sonorityBySound,
