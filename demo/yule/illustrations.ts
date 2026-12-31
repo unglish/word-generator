@@ -1,27 +1,27 @@
 // Original pen artwork from the five Moonstruck studies. Artwork uses its
 // own repeatable random stream and never advances the generator.
 import { lunarSurface } from "./moon.ts";
-type Pen = (d: string, w?: number, fill?: string, color?: string) => string;
+export type Pen = (d: string, w?: number, fill?: string, color?: string) => string;
 const W = "#fff",
   K = "#080808",
   pi = Math.PI;
-function dice(seed: number) {
+export function dice(seed: number) {
   return () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
 }
-const loop = (n: number, f: (index: number) => string) =>
+export const loop = (n: number, f: (index: number) => string) =>
   Array.from({ length: n }, (_, i) => f(i)).join("");
 const svg = (w: number, h: number, content: string, cls = "") =>
   `<svg aria-hidden="true" class="${cls}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${content}</svg>`;
-const path = (d: string, fill = "none", stroke = "none", sw = 1) =>
+export const path = (d: string, fill = "none", stroke = "none", sw = 1) =>
   `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
-const group = (x: number, y: number, art: string, scale = 1, r = 0) =>
+export const group = (x: number, y: number, art: string, scale = 1, r = 0) =>
   `<g transform="translate(${x} ${y}) rotate(${r}) scale(${scale})">${art}</g>`;
-const dot = (x: number, y: number, r: number, c: string) =>
+export const dot = (x: number, y: number, r: number, c: string) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-const star = (x: number, y: number, r: number, color = "#ffe5a0") =>
+export const star = (x: number, y: number, r: number, color = "#ffe5a0") =>
   group(x, y, path("M0-11Q1-1 7 0Q1 1 0 11Q-1 1-7 0Q-1-1 0-11", color), r / 10);
-const wire = (d: string, w = 2, c = K, fill = "none") => path(d, fill, c, w);
-const oval = (x: number, y: number, rx: number, ry: number, stroke = K, l = 2, fill = "none") =>
+export const wire = (d: string, w = 2, c = K, fill = "none") => path(d, fill, c, w);
+export const oval = (x: number, y: number, rx: number, ry: number, stroke = K, l = 2, fill = "none") =>
   `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" stroke="${stroke}" stroke-width="${l}" fill="${fill}"/>`;
 // Shared drawing coordinates for the cabinet, glass, dials and aurora.
 export function television(mobile: boolean, extension = 0) {
@@ -32,7 +32,51 @@ export function television(mobile: boolean, extension = 0) {
       play: [789, 230 + extension * 0.17], channel: [789, 331 + extension * 0.4], dial: 98 };
 }
 
-export function illustratedFrame(m: boolean, index: number, frame: number, bleed = 0, extension = 0) {
+/**
+ * The same places on a stage without a cabinet: the singers fill the "glass" from the
+ * sky to the ground, and the lyrics and Play button are at their feet.
+ */
+export function openAir(mobile: boolean, extension = 0): ReturnType<typeof television> {
+  return mobile
+    ? { x: 0, y: 58, width: 390, inset: 0, glassWidth: 390, glassHeight: 482,
+      play: [36, 503], channel: [0, 0], dial: 58 }
+    : { x: 140, y: 56, width: 700, inset: 0, glassWidth: 700, glassHeight: 484 + extension,
+      play: [98, 500 + extension], channel: [0, 0], dial: 84 };
+}
+/** How far a city's ground rises, to leave room for the lyrics below the singers. */
+const RISE = 24;
+
+/** What a painted city can draw with, and the space it has. */
+export interface Easel {
+  readonly mobile: boolean;
+  readonly width: number;
+  readonly height: number;
+  /** Height added between the aerial and the ground, below which everything moves down. */
+  readonly extension: number;
+  /** Widths of extra landscape on each side. */
+  readonly bleed: number;
+  /** The disc behind the set: its centre and radius. */
+  readonly disc: { readonly x: number; readonly y: number; readonly r: number };
+  /** Moves a drawing a little in each of the three exposures. */
+  readonly shift: number;
+  readonly moon: string;
+  readonly cartoon: (draw: (p: Pen, k: number, r: () => number) => string) => string;
+  readonly face: (style: number) => string;
+  /** Contour mountains, with peaks given as [position, width, height]. */
+  readonly mountains: (peaks: readonly (readonly [number, number, number])[]) => string;
+}
+
+/** A place that replaces the television and the moonlit snow around it. */
+export interface City {
+  /** Behind the singers. */
+  readonly sky: (easel: Easel) => string;
+  /** In front of the sky, behind the singers. */
+  readonly players: (easel: Easel) => string;
+  /** On the white ground in front. */
+  readonly ground: (easel: Easel) => string;
+}
+
+export function illustratedFrame(m: boolean, index: number, frame: number, bleed = 0, extension = 0, city?: City) {
   // Extend the cabinet between the aerial and the snow. The characters, dials
   // and wires keep their original scale in both desktop compositions.
   const height = 540 + extension;
@@ -47,7 +91,7 @@ export function illustratedFrame(m: boolean, index: number, frame: number, bleed
     );
   const cartoon = (draw: (p: Pen, k: number, r: () => number) => string) => draw(stroke, frame, dice(57));
   const layer = (small: boolean, art: string, c: string) => svg(small ? 390 : 1000, height, art, c);
-  function corona(m: boolean) {
+  function corona(m: boolean, peaks?: readonly (readonly [number, number, number])[]) {
     const w = m ? 390 : 1000,
       h = height,
       r = dice(270),
@@ -107,7 +151,7 @@ export function illustratedFrame(m: boolean, index: number, frame: number, bleed
         const t = (j - margin) / 100,
           x = w * t;
         const peak = (q: number, width: number) => Math.exp(-(((t - q) / width) ** 2));
-        const signal =
+        const signal = peaks ? peaks.reduce((sum, [q, width, height]) => sum + peak(q, width) * height, 0) :
           peak(0.062 + 0.03 * z, 0.048) * 110 +
           peak(0.96 - 0.04 * z, 0.05) * 130 +
           peak(0.84 + 0.02 * z, 0.04) * 52 +
@@ -132,7 +176,7 @@ export function illustratedFrame(m: boolean, index: number, frame: number, bleed
       );
     });
     const mountains = `<g class="waves" transform="translate(0 ${extension})">${horizon}</g>`;
-    return svg(w, h, dust + extraStars + highStars + sun + mountains, "field");
+    return { stars: dust + extraStars + highStars, sun, mountains };
   }
   function frost(m: boolean) {
     const w = television(m).width;
@@ -214,7 +258,7 @@ export function illustratedFrame(m: boolean, index: number, frame: number, bleed
       [-5, 9, -8][style],
     );
   }
-  function powder(m: boolean, which: number, art: string) {
+  function powder(m: boolean, which: number, art: string, drop = extension) {
     const w = m ? 390 : 1000;
     const hills = cartoon((p, i, r) => {
       const skyline = [
@@ -245,11 +289,11 @@ export function illustratedFrame(m: boolean, index: number, frame: number, bleed
         `M-${extent} ${y} ${d} Q${w + 80} ${controlY} ${w + extent} ${y}`;
       return (
         p(extend(bank, m ? 436 : 409, m ? 451 : [449, 342, 402][which]) + `V820H-${extent}Z`, 2, W) +
-        p(extend(drift, m ? 480 : 474, m ? 455 : [513, 474, 498][which]), 1.7, "none", K) +
-        marks
+        // The lyrics are written on a city's ground, so it stays blank.
+        (city ? "" : p(extend(drift, m ? 480 : 474, m ? 455 : [513, 474, 498][which]), 1.7, "none", K) + marks)
       );
     });
-    return layer(m, group(0, extension, hills) + group(shift, extension, art), "bankfront");
+    return layer(m, group(0, drop, hills) + group(shift, drop, art), "bankfront");
   }
   function maestro(m: boolean) {
     const arms = cartoon((p) => {
@@ -674,9 +718,21 @@ export function illustratedFrame(m: boolean, index: number, frame: number, bleed
       "cabinet",
     );
   }
-  const sky = corona(m);
-  const tv = cabinet();
-  return sky + tv + scenery(index, m);
+  const { stars, sun, mountains } = corona(m);
+  const width = m ? 390 : 1000;
+  if (city) {
+    const r = m ? 150 : 275;
+    const easel: Easel = {
+      mobile: m, width, height, extension, bleed, shift, cartoon, moon: sun,
+      disc: { x: width * 0.49, y: r + (m ? 53 : 42) + shift, r },
+      face: (style) => moonFace(m, style),
+      mountains: (peaks) => corona(m, peaks).mountains,
+    };
+    return svg(width, height, stars + city.sky(easel), "field") +
+      layer(m, city.players(easel), "players") + powder(m, 0, city.ground(easel), extension - RISE);
+  }
+  const sky = svg(width, height, stars + sun + mountains, "field");
+  return sky + cabinet() + scenery(index, m);
 }
 
 export function dialArt(frame: number) {

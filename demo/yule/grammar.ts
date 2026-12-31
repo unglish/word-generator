@@ -107,7 +107,38 @@ export const FUNCTION_WORD_PHONETICS: Readonly<Record<string, FunctionWordPhonet
   if: mono("if", "ɪf", [], "ɪ", ["f"]),
   both: mono("both", "boʊθ", ["b"], "oʊ", ["θ"]),
   each: mono("each", "itʃ", [], "i", ["tʃ"]),
+  should: mono("should", "ʃʊd", ["ʃ"], "ʊ", ["d"]),
+  have: mono("have", "hæv", ["h"], "æ", ["v"]),
+  two: mono("two", "tu", ["t"], "u", []),
+  since: mono("since", "sɪns", ["s"], "ɪ", ["n", "s"]),
+  than: mono("than", "ðæn", ["ð"], "æ", ["n"]),
+  us: mono("us", "ʌs", [], "ʌ", ["s"]),
+  my: mono("my", "maɪ", ["m"], "aɪ", []),
+  ours: mono("ours", "aʊɹz", [], "aʊ", ["ɹ", "z"]),
+  yours: mono("yours", "jɔɹz", ["j"], "ɔ", ["ɹ", "z"]),
+  yet: mono("yet", "jɛt", ["j"], "ɛ", ["t"]),
   once: mono("once", "wʌns", ["w"], "ʌ", ["n", "s"]),
+  never: {
+    ipa: "ˈnɛ.vɚ",
+    syllables: [
+      { text: "ne", onset: ["n"], nucleus: "ɛ", coda: [] },
+      { text: "ver", onset: ["v"], nucleus: "ɝ", coda: [] },
+    ],
+  },
+  about: {
+    ipa: "ə.ˈbaʊt",
+    syllables: [
+      { text: "a", onset: [], nucleus: "ə", coda: [] },
+      { text: "bout", onset: ["b"], nucleus: "aʊ", coda: ["t"] },
+    ],
+  },
+  between: {
+    ipa: "bɪ.ˈtwin",
+    syllables: [
+      { text: "be", onset: ["b"], nucleus: "ɪ", coda: [] },
+      { text: "tween", onset: ["t", "w"], nucleus: "i", coda: ["n"] },
+    ],
+  },
   under: {
     ipa: "ˈʌn.dɚ",
     syllables: [

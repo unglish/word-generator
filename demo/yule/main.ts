@@ -1,5 +1,5 @@
 import { greetingTrack, greetingLines } from "./greeting.ts";
-import { mountAurora } from "./aurora.ts";
+import { mountSky, paintAurora } from "./aurora.ts";
 import { mountBroadcast } from "./broadcast.ts";
 import { initChoirEngine } from "./choirEngine.ts";
 import {
@@ -20,6 +20,7 @@ import {
 import {
   CARD_STAGE_HEIGHT,
   CARD_STAGE_WIDTH,
+  cardFilename,
   downloadYuleCard,
 } from "./cardExport.ts";
 import { drawDedication } from "./dedicationArt.ts";
@@ -65,8 +66,8 @@ import {
 } from "./playback.ts";
 import { mountPlayDisc } from "./playDisc.ts";
 import { mountSnowfall, type SnowfallHandle } from "./snow.ts";
+import { currentStage } from "./stage.ts";
 import {
-  SCENES,
   sanitizeMessage,
   type Lock,
   MAX_YULE_SEED,
@@ -87,6 +88,10 @@ interface YulePlannerApi {
   readonly textToPhrases: (text: string) => import("../vocal/chimera/wasm/types.ts").Phrase[];
   readonly ipaToPhrases: typeof import("../vocal/chimera/ui/speech.ts").ipaToPhrases;
 }
+
+const stage = currentStage();
+const { edition } = stage;
+const PLAY = `Play ${edition.song}`;
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
@@ -113,11 +118,13 @@ const statusEl = $<HTMLDivElement>("status");
 const statusProgressEl = document.getElementById("status-progress") as HTMLSpanElement | null;
 const transportTimeEl = document.getElementById("transport-time") as HTMLSpanElement | null;
 
-const carolSel = $<HTMLSelectElement>("carol");
+// A card with one song has no menu of songs.
+const carolSel = document.getElementById("carol") as HTMLSelectElement | null;
 const voiceSel = $<HTMLSelectElement>("voice");
 const hatSel = $<HTMLSelectElement>("hat");
 const backingChk = $<HTMLInputElement>("backing");
-const morphChk = $<HTMLInputElement>("morph");
+// A card that always sings suffixed words has no switch for them.
+const morphChk = document.getElementById("morph") as HTMLInputElement | null;
 const snowChk = $<HTMLInputElement>("snow");
 
 const audienceSel = $<HTMLSelectElement>("audience");
@@ -151,9 +158,11 @@ function bindSelectLabel(select: HTMLSelectElement): () => void {
   return sync;
 }
 const syncAudience = bindSelectLabel(audienceSel);
-const syncPickers = [carolSel, voiceSel, hatSel, yearToneSel, wishToneSel].map(bindSelectLabel);
+const syncPickers = [carolSel, voiceSel, hatSel, yearToneSel, wishToneSel]
+  .filter((select) => select !== null)
+  .map(bindSelectLabel);
 
-const midiBacking = new MidiBackingEngine();
+const midiBacking = new MidiBackingEngine({ sleighBells: edition.id === "yule" });
 const karaoke: KaraokeHandle = mountKaraokeStage(karaokeRootEl, heroStageEl.querySelector<HTMLElement>(".karaoke-prelude")!);
 
 // Keep personal notes out of HTTP requests. Shared links open a clean
@@ -163,7 +172,7 @@ function isCard(fragment: URLSearchParams): boolean {
 }
 let incoming = false;
 const writing = new URLSearchParams(location.search).has("write");
-let params: YuleParams = parseYuleParams(location.search + location.hash);
+let params: YuleParams = parseYuleParams(location.search + location.hash, edition);
 const messageInput = $<HTMLTextAreaElement>("message");
 const editGreeting = $<HTMLButtonElement>("edit-greeting");
 const undoMessage = $<HTMLButtonElement>("undo-message");
@@ -189,7 +198,7 @@ const paint = mountBroadcast((scene) => {
   paint(scene);
   updateMix();
   syncUrl();
-});
+}, stage);
 const mixFields = {
   scene: "Scene",
   carol: "Carol",
@@ -197,7 +206,7 @@ const mixFields = {
   hat: "Headpiece",
   seed: "Words",
 } as const;
-const mixKeys = Object.keys(mixFields) as Lock[];
+const mixKeys = (Object.keys(mixFields) as Lock[]).filter((key) => key !== "carol" || carolSel);
 const lockButtons = mixKeys.map((key) => {
   const button = document.createElement("button");
   button.type = "button";
@@ -211,8 +220,8 @@ const lockButtons = mixKeys.map((key) => {
 });
 function mixLabels() {
   return {
-    scene: params.scene ?? SCENES[0],
-    carol: carolSel.selectedOptions[0].text.replace(/^No\. \d+ · /, ""),
+    scene: params.scene ?? edition.scenes[0],
+    carol: carolSel?.selectedOptions[0].text.replace(/^No\. \d+ · /, "") ?? "",
     voice: voiceSel.selectedOptions[0].text,
     hat: hatSel.selectedOptions[0].text,
     seed: "Words #" + params.seed,
@@ -272,7 +281,7 @@ window.addEventListener("hashchange", () => {
   restoreCardMode(fragment);
   rememberShow();
   setEditorOpen(false);
-  params = parseYuleParams(location.search + location.hash);
+  params = parseYuleParams(location.search + location.hash, edition);
   previousMessage = undefined;
   linkedOpening = restoredOpening();
   messageInput.value = params.message ?? "";
@@ -413,7 +422,7 @@ function buildChoirSlots(current: YuleParams): ChoirSlotConfig[] {
       part,
       label: part === "lead" ? `${def.label} (${voice.label})` : def.label,
       body: resolvePartBody(part, voice),
-      hat: resolvePartHeadpiece(current.hat, part),
+      hat: resolvePartHeadpiece(current.hat, part, edition.trioHats),
       colorSpot: def.colorSpot,
     };
   });
@@ -549,7 +558,7 @@ function getChoreographySnapshot(): ChoreographySnapshot {
   };
 }
 
-const aurora = mountAurora($<HTMLCanvasElement>("aurora"));
+const aurora = mountSky($<HTMLCanvasElement>("aurora"), stage.sky ?? paintAurora);
 let greeting: {startAt: number; track: ReturnType<typeof greetingTrack>} | undefined;
 
 function tickGreeting(): void {
@@ -643,7 +652,7 @@ function syncControlsFromState(): void {
   const isActive = state.kind === "singing" || state.kind === "synthesizing";
   heroStageEl.classList.toggle("playing", isActive);
   playToggleBtn.toggleAttribute("data-playing", isActive);
-  playLabel.textContent = isActive ? "Stop" : "Play carol";
+  playLabel.textContent = isActive ? "Stop" : PLAY;
   playToggleBtn.title = playLabel.textContent;
   playToggleBtn.disabled = false;
   setSkipPreludeVisible(shouldShowSkipPrelude());
@@ -692,7 +701,7 @@ function restoredOpening(): string | undefined {
 
 function syncUrl(): void {
   // Closing a draft must not turn it into an incoming card on refresh.
-  const serialized = serializeYuleParams(params, incoming || !!preview);
+  const serialized = serializeYuleParams(params, incoming || !!preview, edition);
   const path = document.body.classList.contains("composing")
     ? serialized.replace(/^\?/, "?write=1&")
     : serialized;
@@ -704,7 +713,7 @@ function syncUrl(): void {
   }
 }
 function shareUrl(): string {
-  return new URL(location.pathname + serializeYuleParams(params, true), window.location.href).href;
+  return new URL(location.pathname + serializeYuleParams(params, true, edition), window.location.href).href;
 }
 
 function renderBroadsheet(current: YuleBroadsheet): void {
@@ -713,15 +722,15 @@ function renderBroadsheet(current: YuleBroadsheet): void {
 }
 
 function hydrateControls(): void {
-  paint(params.scene ?? SCENES[0]);
+  paint(params.scene ?? edition.scenes[0]);
   if (!params.preset && sanitizeMessage(messageInput.value) !== (params.message ?? ""))
     messageInput.value = params.message ?? "";
 
-  carolSel.value = params.carol;
+  if (carolSel) carolSel.value = params.carol;
   voiceSel.value = params.voice;
   hatSel.value = params.hat;
   backingChk.checked = params.backing;
-  morphChk.checked = params.morph;
+  if (morphChk) morphChk.checked = params.morph;
   snowChk.checked = params.snow;
   audienceSel.value = params.audience;
   recipientInput.value = params.audience === "custom" ? params.to : "";
@@ -766,10 +775,12 @@ function ensurePlanner(): Promise<YulePlannerApi> {
         { planSong, planPhrases, plannedCounts, tokenizeIpa, EnglishG2P },
         { ipaToPhrases },
         { mountYuleChoir },
+        figures,
       ] = await Promise.all([
         import("../vocal/chimera/wasm/engine.ts"),
         import("../vocal/chimera/ui/speech.ts"),
         import("./headView.ts"),
+        stage.figures?.(),
       ]);
 
       const g2p = new EnglishG2P();
@@ -784,7 +795,8 @@ function ensurePlanner(): Promise<YulePlannerApi> {
       if (!choirView) {
         choirView = mountYuleChoir(headEl, choirAudio, buildChoirSlots(params), {
           getChoreography: getChoreographySnapshot,
-          soloPreview: () => !heroStageEl.classList.contains("playing"),
+          soloPreview: () => !figures && !heroStageEl.classList.contains("playing"),
+          figures,
         });
       }
       return plannerApi;
@@ -803,7 +815,7 @@ async function ensureAudio(): Promise<void> {
     await choirAudio.ctx?.resume();
   }
   if (choirAudio.ctx?.state !== "running") {
-    throw new Error("Browser audio is locked. Select Play carol again to enable sound.");
+    throw new Error(`Browser audio is locked. Select ${PLAY} again to enable sound.`);
   }
   choirAudio.setVolume(1);
   syncChoirStage();
@@ -991,7 +1003,7 @@ async function singCarol(): Promise<void> {
     if (outcome.action === "ignore") return;
     if (outcome.action === "recover-ready") {
       resetStagePlaybackState();
-      transition({ kind: "ready" }, outcome.status);
+      transition({ kind: "ready" }, outcome.status.replace("Play carol", PLAY));
       return;
     }
 
@@ -1034,7 +1046,7 @@ async function singCarol(): Promise<void> {
 
     if (playResult.durationSec <= 0) {
       resetStagePlaybackState();
-      transition({ kind: "ready" }, "Ready to sing. Select Play carol to try again.");
+      transition({ kind: "ready" }, `Ready to sing. Select ${PLAY} to try again.`);
       return;
     }
 
@@ -1082,7 +1094,7 @@ spreadJoyBtn.addEventListener("click", () => {
     // A new draft must never inherit another person's private message.
     location.assign(
       location.pathname +
-        serializeYuleParams({ ...params, audience: "custom", from: "", to: "", message: undefined, preset: undefined }) +
+        serializeYuleParams({ ...params, audience: "custom", from: "", to: "", message: undefined, preset: undefined }, false, edition) +
         "&write=1"
     );
     return;
@@ -1202,7 +1214,8 @@ function showShuffleResult(before: YuleParams): void {
   const labels = mixLabels();
   const result: string[] = [];
   if (before.carol !== params.carol || before.voice !== params.voice) {
-    result.push(labels.carol, labels.voice);
+    if (labels.carol) result.push(labels.carol);
+    result.push(labels.voice);
   } else {
     if (before.hat !== params.hat) result.push(labels.hat);
     if (before.seed !== params.seed) result.push(labels.seed);
@@ -1249,7 +1262,7 @@ shuffleBtn.addEventListener("click", () => {
   }
   const { scene, carol, voice, hat, seed } = params;
   rememberShow({ scene, carol, voice, hat, seed });
-  applyShow(shuffleAllYuleParams(params, undefined, locks));
+  applyShow(shuffleAllYuleParams(params, undefined, locks, edition));
 });
 
 undoShuffle.addEventListener("click", () => {
@@ -1260,7 +1273,7 @@ undoShuffle.addEventListener("click", () => {
   shuffleBtn.focus({ preventScroll: true });
 });
 
-carolSel.addEventListener("change", () => {
+carolSel?.addEventListener("change", () => {
   updateParams({ carol: carolSel.value as CarolId }, { stopIfSinging: true });
 });
 
@@ -1280,7 +1293,7 @@ backingChk.addEventListener("change", () => {
   syncUrl();
 });
 
-morphChk.addEventListener("change", () => {
+morphChk?.addEventListener("change", () => {
   updateParams({ morph: morphChk.checked }, { stopIfSinging: true });
 });
 
@@ -1440,7 +1453,7 @@ async function copyCard(kind: "link" | "lyrics"): Promise<void> {
     const field = link ? document.createElement("input") : document.createElement("textarea");
     field.readOnly = true;
     field.value = text;
-    field.setAttribute("aria-label", link ? "Card link" : "Carol lyrics");
+    field.setAttribute("aria-label", link ? "Card link" : edition.song === "carol" ? "Carol lyrics" : "Song lyrics");
     field.setAttribute("aria-describedby", shareFeedback.id);
     const done = document.createElement("button");
     done.type = "button";
@@ -1494,7 +1507,7 @@ downloadCardBtn.addEventListener("click", async () => {
     } else if (outcome === "canceled") {
       setShareStatus("Share canceled.");
     } else {
-      setShareStatus(`Saved unglish-yule-${current.carol.id}-${current.params.seed}.png.`);
+      setShareStatus(`Saved ${cardFilename(current)}.`);
     }
   } catch (err) {
     if (revision !== shareRevision) return;
@@ -1521,7 +1534,7 @@ function installThemeTransitionSuppressor(): void {
 
 // Immediate frame-0 paint: stage snow, dedication plate, interactive Play button, and URL sync.
 installThemeTransitionSuppressor();
-snowfall = mountSnowfall(snowCanvas, cinemaWorldEl);
+snowfall = mountSnowfall(snowCanvas, cinemaWorldEl, stage.falling);
 snowfall.setEnabled(params.snow);
 hydrateControls();
 renderDedicationPreview();

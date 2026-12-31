@@ -6,6 +6,7 @@ import { sameBody, type BodyMix } from "../vocal/chimera/ui/body.ts";
 import { V, clearHex, isDarkTheme, syncTheme } from "../vocal/chimera/ui/colors.ts";
 import { NEUTRAL } from "../vocal/chimera/wasm/engine.ts";
 import type { TelemetryMessage } from "../vocal/chimera/worklet/protocol.ts";
+import { yearRungIn } from "./edition.ts";
 import type { ColorSpot, ConcreteHeadpieceId, VoicePartId } from "./carols.ts";
 
 const easeOutCubic = (t: number): number => 1 - (1 - t) ** 3;
@@ -63,8 +64,20 @@ export interface HeadChoreographyPose {
   readonly bobY: number;
 }
 
+/** A body for one head, drawn in the head's own space. */
+export interface Figure {
+  readonly group: THREE.Group;
+  /** Moves with the head and hides what is behind it. */
+  readonly backing: THREE.Group;
+  /** Height of the soles, below zero. */
+  readonly feet: number;
+  update(time: number, beat: number, energy: number): void;
+}
+
 export interface MountYuleChoirOptions {
   readonly soloPreview?: () => boolean;
+  /** Gives each head a body to stand on. The view steps back to show all of it. */
+  readonly figures?: (part: VoicePartId) => Figure;
   readonly introTween?: boolean;
   readonly getChoreography?: () => ChoreographySnapshot;
 }
@@ -368,6 +381,7 @@ interface SlotRuntime {
   readonly beamsGroup: THREE.Object3D | null;
   readonly headpieceAnchor: THREE.Group;
   activeBuild: HeadpieceBuildResult;
+  readonly figure?: Figure;
 }
 
 export interface TrioSlotPlacement {
@@ -419,7 +433,7 @@ function headpieceColors(): HeadpieceColors {
   };
 }
 
-function addPolyline(
+export function addPolyline(
   parent: THREE.Group,
   points: THREE.Vector3[],
   color: string,
@@ -437,7 +451,7 @@ function addPolyline(
   return line;
 }
 
-function addSegments(
+export function addSegments(
   parent: THREE.Group,
   points: THREE.Vector3[],
   color: string,
@@ -457,7 +471,7 @@ function addSegments(
 
 function disposeGroup(group: THREE.Group): void {
   group.traverse((obj: THREE.Object3D) => {
-    if (obj instanceof THREE.Line || obj instanceof THREE.LineSegments) {
+    if (obj instanceof THREE.Line || obj instanceof THREE.Mesh) {
       obj.geometry.dispose();
       if (Array.isArray(obj.material)) {
         for (const m of obj.material) m.dispose();
@@ -769,6 +783,118 @@ function buildCrown(k: number, colors: HeadpieceColors): HeadpieceBuildResult {
   return { group };
 }
 
+const ring = (radius: number, y: number, steps = 40, zig = 0): THREE.Vector3[] =>
+  Array.from({ length: steps + 1 }, (_, i) => {
+    const a = (i / steps) * Math.PI * 2;
+    return new THREE.Vector3(Math.cos(a) * radius, y + (i % 2 ? zig : 0), Math.sin(a) * radius);
+  });
+
+/** A paper cone with a pompom, worn slightly askew. */
+function buildPartyHat(k: number, colors: HeadpieceColors): HeadpieceBuildResult {
+  const group = new THREE.Group();
+  const pivot = new THREE.Group();
+  pivot.position.set(0.3 * k, 20.4 * k);
+  pivot.rotation.set(0.16, 0, 0.12);
+  group.add(pivot);
+  const radius = 6 * k;
+  const height = 12.5 * k;
+  const at = (t: number) => radius * (1 - t);
+  addPolyline(pivot, ring(radius, 0), colors.primary, 0.95);
+  addPolyline(pivot, ring(at(0.08), height * 0.08), colors.gold, 0.9);
+  for (const t of [0.3, 0.55, 0.78]) addPolyline(pivot, ring(at(t), height * t - 0.6 * k, 24, 1.2 * k), colors.gold, 0.92);
+  const seams: THREE.Vector3[] = [];
+  for (let i = 0; i < 14; i += 1) {
+    const a = (i / 14) * Math.PI * 2;
+    seams.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius), new THREE.Vector3(0, height, 0));
+  }
+  addSegments(pivot, seams, colors.secondary, 0.6);
+  const pom = new THREE.Group();
+  pom.position.set(0, height + 0.8 * k, 0);
+  const tufts: THREE.Vector3[] = [];
+  for (let i = 0; i < 26; i += 1) {
+    const up = 1 - (2 * (i + 0.5)) / 26;
+    const around = i * 2.39996;
+    const flat = Math.sqrt(1 - up * up);
+    tufts.push(new THREE.Vector3(), new THREE.Vector3(Math.cos(around) * flat, up, Math.sin(around) * flat).multiplyScalar(1.9 * k));
+  }
+  addSegments(pom, tufts, colors.primary, 0.95);
+  pivot.add(pom);
+  return { group, pom, pomRestY: pom.position.y };
+}
+
+function buildTopHat(k: number, colors: HeadpieceColors): HeadpieceBuildResult {
+  const group = new THREE.Group();
+  const pivot = new THREE.Group();
+  pivot.position.set(0.3 * k, 19.8 * k, 0);
+  pivot.rotation.set(-0.1, 0, 0.1);
+  group.add(pivot);
+  const height = 10.5 * k;
+  const side = (t: number) => (7.3 - 0.9 * Math.sin(t * Math.PI) + 0.5 * t) * k;
+  for (const [radius, y, opacity] of [[11, 0.5, 0.95], [10.7, 0.1, 0.6], [9.2, -0.1, 0.45], [7.4, 0, 0.9]] as const) {
+    addPolyline(pivot, ring(radius * k, y * k), colors.primary, opacity);
+  }
+  for (const t of [0.07, 0.26]) addPolyline(pivot, ring(side(t) * 1.02, height * t), colors.red, 0.95);
+  for (const t of [0.45, 0.62, 0.8]) addPolyline(pivot, ring(side(t), height * t), colors.secondary, 0.45);
+  addPolyline(pivot, ring(side(1), height), colors.primary, 0.95);
+  for (const r of [0.66, 0.33]) addPolyline(pivot, ring(side(1) * r, height), colors.secondary, 0.4);
+  for (let i = 0; i < 20; i += 1) {
+    const a = (i / 20) * Math.PI * 2;
+    const line = Array.from({ length: 11 }, (_, j) => {
+      const t = j / 10;
+      return new THREE.Vector3(Math.cos(a) * side(t), height * t, Math.sin(a) * side(t));
+    });
+    addPolyline(pivot, line, colors.secondary, 0.55);
+  }
+  return { group };
+}
+
+// Seven-segment strokes of each digit: top, upper right, lower right, bottom, lower left, upper left, middle.
+const DIGIT_SEGMENTS = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f];
+
+/** Party glasses in the shape of the year, with the eyes behind its middle digits. */
+function buildGlasses(k: number, colors: HeadpieceColors): HeadpieceBuildResult {
+  const group = new THREE.Group();
+  const pivot = new THREE.Group();
+  pivot.position.set(GLASSES.x * k, GLASSES.y * k, 0);
+  group.add(pivot);
+  const digits = [...String(yearRungIn(new Date()))].map(Number);
+  const w = 1.65 * k;
+  const h = 3 * k;
+  const pitch = 4.3 * k;
+  // The frame curves back around the face.
+  const at = (z: number, y: number) => new THREE.Vector3(-(z * z) / (55 * k), y, z);
+  const corners = [[-w, h], [w, h], [w, 0], [w, -h], [-w, -h], [-w, 0]] as const;
+  const strokes = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [5, 2]] as const;
+  digits.forEach((digit, i) => {
+    const z = (1.5 - i) * pitch;
+    const strips: THREE.Vector3[] = [];
+    strokes.forEach(([from, to], bit) => {
+      if (!(DIGIT_SEGMENTS[digit] & (1 << bit))) return;
+      // Lines are one pixel wide, so a bold stroke is several side by side.
+      for (const inset of [0, 0.12, 0.24, 0.36, 0.48]) {
+        const corner = (n: number) => {
+          const [x, y] = corners[n];
+          // Text reads from the wearer's right to their left.
+          return at(z - (x - Math.sign(x) * inset * k), y - Math.sign(y) * inset * k);
+        };
+        strips.push(corner(from), corner(to));
+      }
+    });
+    addSegments(pivot, strips, colors.primary, 1);
+  });
+  const bridge: THREE.Vector3[] = [];
+  for (const z of [-1, 0, 1]) bridge.push(at(z * pitch - (pitch / 2 - w), 0.4 * k), at(z * pitch + (pitch / 2 - w), 0.4 * k));
+  for (const side of [-1, 1]) {
+    const edge = at(side * (1.5 * pitch + w), 0.6 * k);
+    bridge.push(edge, new THREE.Vector3(-9 * k, 0.4 * k, side * 8.4 * k));
+  }
+  addSegments(pivot, bridge, colors.primary, 0.95);
+  return { group };
+}
+
+/** Where the glasses rest: just in front of the eyes. */
+const GLASSES = { x: 8.6, y: 14.6 } as const;
+
 function buildNone(): HeadpieceBuildResult {
   return { group: new THREE.Group() };
 }
@@ -779,10 +905,15 @@ const HEADPIECE_BUILDERS: Readonly<
   cap: buildCap,
   antlers: buildAntlers,
   crown: buildCrown,
+  party: buildPartyHat,
+  tophat: buildTopHat,
+  glasses: buildGlasses,
   none: buildNone,
 };
 
 const DEFAULT_ELEVATION = 0.06;
+/** What the camera shows of a choir with bodies, in head units. */
+const FIGURE_FRAME = { middle: -17, halfHeight: 54 } as const;
 
 export function stepCameraFromKey(
   state: { readonly azimuth: number; readonly elevation: number; readonly zoom: number },
@@ -952,6 +1083,12 @@ export function mountYuleChoir(
     slotRoot.add(choreoPivot);
     sharedScene.add(slotRoot);
 
+    const figure = opts?.figures?.(cfg.part);
+    if (figure) {
+      slotRoot.add(figure.group);
+      localOffset.add(figure.backing);
+    }
+
     const activeBuild = HEADPIECE_BUILDERS[cfg.hat](model.tract.scale, headpieceColors());
     headpieceAnchor.add(activeBuild.group);
 
@@ -965,12 +1102,17 @@ export function mountYuleChoir(
       beamsGroup,
       headpieceAnchor,
       activeBuild,
+      figure,
     };
   };
 
   const disposeRuntime = (rt: SlotRuntime): void => {
     sharedScene.remove(rt.slotRoot);
     disposeGroup(rt.headpieceAnchor);
+    if (rt.figure) {
+      disposeGroup(rt.figure.group);
+      disposeGroup(rt.figure.backing);
+    }
     rt.anatomy.dispose();
     rt.model.dispose();
   };
@@ -1266,7 +1408,13 @@ export function mountYuleChoir(
     const halfH = solo ? 19.5 : !snapshotting && count === 3 ? 23.5 : isPortrait ? 24.0 : 25.5;
     const baseDist =
       Math.max(halfH / halfFov, halfW / (halfFov * Math.max(0.35, sharedCamera.aspect))) * 1.08;
-    const dist = baseDist * zoom;
+    // Shoes to hats, with room for a raised glass.
+    const standing = !!opts?.figures;
+    if (standing) groupTarget.y = FIGURE_FRAME.middle;
+    const narrow = standing && sharedCamera.aspect < 1.1;
+    const dist = (standing
+      ? Math.max(FIGURE_FRAME.halfHeight, (narrow ? 47 : 56) / sharedCamera.aspect) / halfFov
+      : baseDist) * zoom;
     const el = clamp(elevation, -0.52, 0.68);
 
     offsetVec
@@ -1295,7 +1443,7 @@ export function mountYuleChoir(
       rt.slotRoot.visible = !solo || rt.config.part === "lead";
       if (!rt.slotRoot.visible) continue;
       const placement = computeTrioPlacement(i, solo ? 1 : count);
-      rt.slotRoot.position.set(placement.x * spacing, placement.y, placement.z);
+      rt.slotRoot.position.set(placement.x * (standing ? (narrow ? 1.2 : 1.55) : spacing), placement.y, placement.z);
       rt.slotRoot.rotation.set(0, solo ? -Math.PI / 2 - 0.42 : placement.baseYaw, 0);
 
       const rawTele = audio.telemetryFor(rt.config.part);
@@ -1316,6 +1464,16 @@ export function mountYuleChoir(
         reducedMotion,
       );
 
+      if (rt.figure) {
+        // Taller voices have taller bodies, and everyone keeps their shoes on the ground.
+        const beat = reducedMotion ? 0 : choreoSnap.beatPhase;
+        const party = reducedMotion || choreoSnap.mode === "idle" || choreoSnap.mode === "decree" ? 0 : 1;
+        const hop = party * 0.9 * Math.abs(Math.sin(beat * Math.PI));
+        rt.figure.group.scale.setScalar(scale);
+        rt.figure.backing.scale.setScalar(scale);
+        rt.slotRoot.position.y = rt.figure.feet * (1 - scale) + hop;
+        rt.figure.update(reducedMotion ? 1 : bobClock, beat, party * (0.6 + 0.4 * voicing));
+      }
       rt.localOffset.position.set(0, -centerY, 0);
       rt.choreoPivot.position.set(0, centerY + choreoPose.bobY * scale, 0);
       rt.choreoPivot.rotation.set(

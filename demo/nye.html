@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta
+    name="description"
+    content="Ring in the new year with someone you love. Pick a famous countdown and sing along as three wireframe heads turn Auld Lang Syne into glorious nonsense."
+  />
+  <meta name="theme-color" content="#000000" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23191919'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='40' text-anchor='middle' fill='%23e2be64'%3E%E2%9C%B6%3C/text%3E%3C/svg%3E"
+  />
+  <title>Unglish New Year Countdown</title>
+  <link rel="canonical" href="https://unglish.co.uk/nye/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Unglish" />
+  <meta property="og:url" content="https://unglish.co.uk/nye/" />
+  <meta property="og:title" content="Unglish New Year Countdown" />
+  <meta
+    property="og:description"
+    content="Ring in the new year with someone you love. Pick a famous countdown and sing along as three wireframe heads turn Auld Lang Syne into glorious nonsense."
+  />
+  <meta property="og:image" content="https://unglish.co.uk/nye/nye-og-card.png" />
+  <meta
+    property="og:image:secure_url"
+    content="https://unglish.co.uk/nye/nye-og-card.png"
+  />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta
+    property="og:image:alt"
+    content="Three wireframe singers in evening dress with champagne and a sparkler, one in glasses shaped like 2027, in front of the Times Square ball and penguins in party hats, beside the words “For Followers of Unglish”."
+  />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Unglish New Year Countdown" />
+  <meta
+    name="twitter:description"
+    content="Ring in the new year with someone you love. Pick a famous countdown and sing along as three wireframe heads turn Auld Lang Syne into glorious nonsense."
+  />
+  <meta name="twitter:image" content="https://unglish.co.uk/nye/nye-og-card.png" />
+  <meta
+    name="twitter:image:alt"
+    content="Three wireframe singers in evening dress with champagne and a sparkler, one in glasses shaped like 2027, in front of the Times Square ball and penguins in party hats, beside the words “For Followers of Unglish”."
+  />
+  <link rel="preload" href="./yule/loose-end-text.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./yule/card.css" />
+  <link rel="stylesheet" href="./yule/broadcast.css" />
+  <link rel="stylesheet" href="./nye/nye.css" />
+</head>
+<body>
+  <main>
+    <div class="card-workspace">
+    <section class="hero-stage" id="hero-stage" aria-label="New Year wireframe choir stage">
+      <h1 class="sr-only">Unglish New Year Countdown</h1>
+      <button id="spread-joy-btn" aria-controls="spread-joy" aria-expanded="false" type="button">Spread the joy</button>
+      <button id="channel" type="button" aria-label="Next scene"></button>
+      <div id="cinema-world">
+        <div id="broadcast-set">
+          <div id="scenery" aria-hidden="true"></div>
+          <div id="tube">
+            <div id="tv-title" aria-hidden="true">The Unglish New Year<br>Countdown to <span data-new-year>2027</span></div>
+            <div id="head-frame"><div id="head"></div></div>
+            <button type="button" id="tune" aria-label="Play song with the choir"></button>
+            <div class="karaoke-root" id="karaoke-root" data-mode="idle" aria-live="off">
+              <p class="karaoke-countin" aria-hidden="true"></p>
+              <div class="karaoke-stage-line">
+                <span id="karaoke-ball" class="karaoke-ball" aria-hidden="true"></span>
+                <p class="karaoke-words">Composing the song…</p>
+              </div>
+            </div>
+          </div>
+          <span id="prelude-cue" aria-hidden="true"></span>
+          <button class="knob" id="play-toggle" type="button">
+            <span id="play-ring" aria-hidden="true"></span>
+            <span id="play-disc" aria-hidden="true"></span>
+            <span class="sr-only" id="play-label">Play song</span>
+          </button>
+        </div>
+        <canvas id="snow-canvas" aria-hidden="true"></canvas>
+        <canvas id="aurora" aria-hidden="true"></canvas>
+      </div>
+      <div class="card-paper">
+        <div class="masthead">
+          <p class="dedication-banner" id="dedication-banner" data-empty="1"></p>
+        </div>
+        <p class="sr-only" id="personal-note" dir="auto"></p>
+        <section class="cinema-dock" aria-label="Karaoke lyrics and playback">
+          <button class="ghost" id="skip-prelude" type="button" hidden>Skip prelude</button>
+          <div class="karaoke-prelude">
+            <p class="karaoke-dedication-body" dir="auto"></p>
+            <p class="karaoke-dedication-sig"></p>
+          </div>
+          <div class="transport-bar">
+            <div id="signed" dir="auto"></div>
+            <div class="transport-meta">
+              <div class="transport-status" id="status" role="status" aria-live="polite"></div>
+              <span class="transport-status" id="status-progress" aria-live="off"></span>
+              <span class="transport-time" id="transport-time" aria-live="off"></span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </section>
+
+    <div class="below-fold editor-sheet">
+      <section class="editorial-section" id="spread-joy" aria-labelledby="spread-joy-heading" hidden>
+        <div class="section-head">
+          <h2 class="section-title" id="spread-joy-heading" tabindex="-1">Make it yours</h2>
+          <button type="button" class="ghost" id="close-editor" aria-label="Close editor">
+            <span>Close</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M5 4Q12 13 19 19M19 5Q11 12 5 20"/>
+            </svg>
+          </button>
+        </div>
+        <p class="section-lead">The choir will read your greeting before the song.</p>
+
+        <div class="panel-grid">
+          <label class="field wide audience-field">Dedicated to
+            <select id="audience" name="audience">
+              <option value="unglish">Followers of Unglish</option>
+              <option value="friends">Friends</option>
+              <option value="family">Family</option>
+              <option value="followers">Followers</option>
+              <option value="custom">A specific person</option>
+            </select>
+          </label>
+          <label class="field">Their name
+            <input
+              id="recipient"
+              dir="auto"
+              name="recipient"
+              type="text"
+              maxlength="40"
+              placeholder="Aunt Mabel"
+              autocomplete="off"
+            />
+          </label>
+          <label class="field">From (optional)
+            <input
+              id="sender"
+              dir="auto"
+              name="sender"
+              type="text"
+              maxlength="32"
+              placeholder="Ryan"
+              autocomplete="name"
+            />
+          </label>
+          <div id="greeting-mode" class="wide" role="group" aria-label="Greeting">
+            <button type="button" id="write-note" aria-pressed="true">Write my own</button>
+            <button type="button" id="ready-made" aria-pressed="false">Ready-made</button>
+          </div>
+          <label id="own-note" class="field wide"><span class="sr-only">Your message</span>
+            <textarea id="message" rows="3" maxlength="280" dir="auto"
+              placeholder="I still laugh about the time we…" aria-describedby="message-help"></textarea>
+          </label>
+          <div class="wide" id="message-help">
+            <span id="message-hint">Leave blank for a ready-made greeting.</span>
+            <span id="remaining"></span>
+          </div>
+          <button class="ghost wide" id="undo-message" type="button" hidden>Undo</button>
+        </div>
+        <details id="prompt-details" class="customize-disclosure">
+          <summary>Help me write it</summary>
+          <div class="panel-grid">
+            <label class="field">How this year felt
+              <select id="year-tone" name="year">
+                <option value="great">A great year</option>
+                <option value="hard">A hard year</option>
+                <option value="strange">A strange year</option>
+              </select>
+            </label>
+            <label class="field">Wish for the year ahead
+              <select id="wish-tone" name="wish">
+                <option value="peace">Peace and rest</option>
+                <option value="courage">Bold new beginnings</option>
+                <option value="together">More time together</option>
+              </select>
+            </label>
+          </div>
+          <p id="suggestion" dir="auto"></p>
+          <button class="secondary" type="button" id="use-suggestion">Use this wording</button>
+        </details>
+
+        <blockquote class="dedication-preview" id="dedication-preview">
+          <span id="dedication-preview-body" dir="auto"></span>
+          <span class="dedication-preview-sig" id="dedication-preview-sig"></span>
+        </blockquote>
+        <button class="ghost" id="edit-greeting" type="button" hidden>Edit this greeting</button>
+
+        <div class="mix">
+          <div class="mix-head">
+            <h3 id="theme-heading">Theme</h3>
+            <button class="ghost" id="undo-shuffle" aria-label="Undo shuffle" type="button" hidden>Undo</button>
+            <button class="ghost" id="shuffle-all" type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c5 0 8-12 13-12h3m-3-3 3 3-3 3"/></svg>
+              <span id="shuffle-label">Shuffle</span>
+            </button>
+          </div>
+          <div id="scene-picker" role="group" aria-labelledby="theme-heading">
+            <span class="scene-marker" aria-hidden="true"></span>
+          </div>
+          <p id="mix-status" role="status"></p>
+        </div>
+        <details class="customize-disclosure" id="customize-details">
+          <summary>Fine-tune the show<span id="lock-count"></span></summary>
+          <div class="customize-body">
+            <div class="shuffle-options">
+              <p>Lock your favourites. Shuffle changes the rest.</p>
+              <div id="locks" role="group" aria-label="Keep these choices when shuffling"></div>
+            </div>
+            <div class="panel-grid">
+              <label class="field">Lead voice
+                <select id="voice" name="voice">
+                  <option value="baritone">Cathedral baritone</option>
+                  <option value="alto">Vesper alto</option>
+                  <option value="chorister">Treble chorister</option>
+                  <option value="ghost">Victorian specter</option>
+                  <option value="feral">Feral wassailer</option>
+                </select>
+              </label>
+              <label class="field">Headpiece
+                <select id="hat" name="hat">
+                  <option value="choir">Trio mix</option>
+                  <option value="glasses">Year glasses</option>
+                  <option value="party">Party hat</option>
+                  <option value="tophat">Top hat</option>
+                  <option value="crown">Cracker crown</option>
+                  <option value="none">Bare skull</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="seed-group">
+              <div class="share-fields">
+                <label class="field">Seed
+                  <input
+                    id="seed-input"
+                    aria-describedby="seed-status"
+                    name="seed"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="999999999"
+                    value="3112"
+                  />
+                </label>
+                <button class="secondary" id="apply-seed" type="button">Load seed</button>
+              </div>
+              <p class="panel-status" id="seed-status" role="status"></p>
+            </div>
+
+            <div class="panel-toggles">
+              <label class="toggle">
+                <input id="backing" name="backing" type="checkbox" checked />
+                MIDI backing track
+              </label>
+              <label class="toggle">
+                <input id="snow" name="snow" type="checkbox" checked />
+                Confetti
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <div class="panel-actions export-actions">
+          <button class="secondary" id="copy-text" type="button">Copy lyrics</button>
+          <button class="secondary" id="download-card" type="button">Download PNG</button>
+        </div>
+        <div class="editor-footer">
+          <div class="panel-actions send-actions">
+            <button class="secondary" id="preview-card" type="button">Preview card</button>
+            <button id="copy-link" type="button">Copy card link</button>
+          </div>
+          <div class="panel-status" id="share-status">
+            <div id="share-feedback" role="status" aria-live="polite"></div>
+            <div id="manual-copy"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    </div>
+
+  </main>
+
+  <footer class="panel-colophon" aria-label="Credits">
+    <a href="https://github.com/jamesondh/chimera-vocal-synth">Chimera</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://unglish.github.io/word-generator/">Unglish</a>
+  </footer>
+
+  <script type="module" src="./nye/main.ts"></script>
+</body>
+</html>

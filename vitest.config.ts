@@ -20,6 +20,7 @@ export default defineConfig({
       "evaluation/quality/**/*.test.ts",
       "demo/vocal/*.test.ts",
       "demo/yule/**/*.test.ts",
+      "demo/nye/**/*.test.ts",
     ],
     exclude: ["src/**/*.perf.test.ts", "**/node_modules/**"],
     environment: "node",

@@ -8,6 +8,8 @@ import type {
   SungNote,
   Syllable as ChimeraSyllable,
 } from "../vocal/chimera/wasm/types.ts";
+import { AULD_LANG_SYNE_GRAMMAR } from "../nye/auldLangSyne.ts";
+import { castFamilies, type Roots } from "../nye/families.ts";
 import {
   CAROL_BY_ID,
   CAROL_INDEX_BY_ID,
@@ -20,6 +22,7 @@ import {
   type VoicePreset,
 } from "./carols.ts";
 import { composeSolemnDedication } from "./dedication.ts";
+import { editionOfSong } from "./edition.ts";
 import {
   FUNCTION_WORD_PHONETICS,
   YULE_FOLKLORE_GRAMMAR,
@@ -112,6 +115,7 @@ interface LexiconFormShape {
 interface LexiconEntryShape {
   readonly id: string;
   readonly class: string;
+  readonly suffix?: string | null;
   readonly forms: Readonly<Record<string, LexiconFormShape | undefined>>;
 }
 
@@ -176,6 +180,15 @@ function splitWordForDisplay(word: string, count: number): string[] {
     fallback.push(word.slice(start, Math.max(start + 1, end)));
   }
   return fallback;
+}
+
+const CONSONANT_SUFFIX = /^[^aeiouy]/;
+
+/** Splits "kindness" where the word was joined, not in the middle of its consonants. */
+function splitDerivedWord(word: string, entry: LexiconEntryShape | undefined, roots: Roots | undefined): string[] | undefined {
+  const suffix = entry && roots?.has(entry.id) ? entry.suffix : undefined;
+  if (!suffix || !CONSONANT_SUFFIX.test(suffix) || !word.endsWith(suffix)) return undefined;
+  return [word.slice(0, -suffix.length), suffix];
 }
 
 function splitTokensIntoLines(tokens: readonly GrammarToken[]): GrammarToken[][] {
@@ -359,14 +372,20 @@ export function buildYuleBroadsheet(params: YuleParams): YuleBroadsheet {
   }
 }
 
-function buildFromLexicon(params: YuleParams, lexicon: Lexicon): YuleBroadsheet {
+function buildFromLexicon(params: YuleParams, coined: Lexicon): YuleBroadsheet {
   const carol = CAROL_BY_ID[params.carol];
   const voice = VOICE_BY_ID[params.voice];
   const carolIndex = CAROL_INDEX_BY_ID[params.carol];
 
-  const carolResult = writeYuleGrammar(lexicon, YULE_GRAMMAR, {
+  // Auld Lang Syne also sings words made from its other words, as "kindness" is from "kind".
+  const families = params.carol === "auld"
+    ? castFamilies(coined, deriveSeed(params.seed, carolIndex, params.morph, 7))
+    : undefined;
+  const lexicon = families?.lexicon ?? coined;
+  const carolResult = writeYuleGrammar(lexicon, families ? AULD_LANG_SYNE_GRAMMAR : YULE_GRAMMAR, {
     seed: deriveSeed(params.seed, carolIndex, params.morph, 11),
     start: params.carol,
+    ...(families ? { names: families.names } : {}),
   });
 
   const grammarLines = splitTokensIntoLines(carolResult.tokens);
@@ -576,10 +595,11 @@ function buildFromLexicon(params: YuleParams, lexicon: Lexicon): YuleBroadsheet 
           ipaParts.push(phon.ipa);
         } else if (token.kind === "invented") {
           const sounds = token.sounds ?? [];
-          const slices = splitWordForDisplay(displayText, Math.max(1, sounds.length));
           const entry = token.entry
             ? (lexicon.get(token.entry) as LexiconEntryShape | undefined)
             : undefined;
+          const slices = splitDerivedWord(displayText, entry, families?.roots)
+            ?? splitWordForDisplay(displayText, Math.max(1, sounds.length));
           const form = entry?.forms[token.form ?? "base"] ?? entry?.forms.base;
           const ipa = form?.ipa ?? "";
 
@@ -778,7 +798,7 @@ export function formatLineText(line: CarolLine): string {
 export function formatShareText(sheet: YuleBroadsheet, shareUrl: string): string {
   const dedication = composeSolemnDedication(sheet.params);
   const parts: string[] = [
-    `Unglish Yuletide Hymnal · ${sheet.carol.hymnNo}, ${sheet.carol.title} (seed #${sheet.params.seed})`,
+    `${editionOfSong(sheet.carol.id).title} · ${sheet.carol.hymnNo}, ${sheet.carol.title} (seed #${sheet.params.seed})`,
   ];
   if (dedication.bannerTarget) {
     parts.push(`Dedicated to ${dedication.bannerTarget}.`);

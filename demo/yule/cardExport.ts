@@ -1,6 +1,7 @@
 import { isLikelyIosSafari } from "../vocal/iosAudio.ts";
 import { CHOIR_SIZE_BY_ID } from "./carols.ts";
 import { composeSolemnDedication } from "./dedication.ts";
+import { editionOfSong } from "./edition.ts";
 import { formatLineText, type YuleBroadsheet } from "./lyrics.ts";
 import { drawStaticSnowflakes } from "./snow.ts";
 
@@ -225,6 +226,7 @@ export function renderYuleCardCanvas(
   options?: RenderYuleCardOptions,
 ): HTMLCanvasElement {
   const dark = options?.dark ?? detectDarkScheme();
+  const edition = editionOfSong(sheet.carol.id);
   const palette = dark ? CARD_PALETTES.dark : CARD_PALETTES.light;
 
   const canvas = document.createElement("canvas");
@@ -240,6 +242,7 @@ export function renderYuleCardCanvas(
     dark,
     opacity: 0.28,
     marginOnly: true,
+    ...(edition.id === "nye" ? { pieces: "confetti" as const } : {}),
   });
 
   ctx.strokeStyle = palette.rule;
@@ -269,7 +272,7 @@ export function renderYuleCardCanvas(
 
   ctx.fillStyle = palette.muted;
   ctx.font = `400 13px ${MONO}`;
-  ctx.fillText("UNGLISH · YULETIDE HYMNAL", rightX + 58, y - 1);
+  ctx.fillText(edition.imprint, rightX + 58, y - 1);
   y += 28;
 
   const dedication = composeSolemnDedication(sheet.params);
@@ -355,8 +358,8 @@ export function renderYuleCardCanvas(
 
   const siteFooter =
     typeof window !== "undefined" && window.location?.hostname === "unglish.co.uk"
-      ? "unglish.co.uk/yule"
-      : "unglish.github.io/word-generator/yule.html";
+      ? `unglish.co.uk/${edition.id}`
+      : `unglish.github.io/word-generator/${edition.id}.html`;
   ctx.fillStyle = palette.muted;
   ctx.font = `400 13px ${MONO}`;
   ctx.fillText(
@@ -378,6 +381,10 @@ function isAbortError(err: unknown): boolean {
   );
 }
 
+export function cardFilename(sheet: YuleBroadsheet): string {
+  return `unglish-${editionOfSong(sheet.carol.id).id}-${sheet.carol.id}-${sheet.params.seed}.png`;
+}
+
 export async function downloadYuleCard(
   sheet: YuleBroadsheet,
   headCanvas: HTMLCanvasElement | null,
@@ -390,7 +397,7 @@ export async function downloadYuleCard(
     throw new Error("Unable to create the PNG card. Try again or take a screenshot.");
   }
 
-  const filename = `unglish-yule-${sheet.carol.id}-${sheet.params.seed}.png`;
+  const filename = cardFilename(sheet);
 
   if (
     isLikelyIosSafari() &&
@@ -404,7 +411,7 @@ export async function downloadYuleCard(
       try {
         await navigator.share({
           files: [file],
-          title: `${sheet.carol.title} · Unglish Yuletide Hymnal`,
+          title: `${sheet.carol.title} · ${editionOfSong(sheet.carol.id).title}`,
         });
         return "shared";
       } catch (err) {

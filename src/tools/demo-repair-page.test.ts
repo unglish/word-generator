@@ -252,7 +252,7 @@ it("is in every built page, ahead of the scripts that the page names by their co
   }) as Rollup.RollupOutput;
   const pages = output.flatMap(file => file.type === "asset" && file.fileName.endsWith(".html") ? [file] : []);
   const scripts = output.flatMap(file => file.type === "chunk" && file.isEntry && file.name !== "worker" ? [file.fileName] : []);
-  expect(pages.map(page => page.fileName).sort()).toEqual(["index.html", "review.html", "vocal.html", "yule.html"]);
+  expect(pages.map(page => page.fileName).sort()).toEqual(["index.html", "nye.html", "review.html", "vocal.html", "yule.html"]);
   for (const { fileName, source } of pages) {
     const [first = "", ...others] = String(source).match(/<script.*/g) ?? [];
     const own = scripts.find(name => String(source).includes(`src="./${name}"`));
