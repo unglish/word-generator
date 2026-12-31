@@ -243,6 +243,12 @@ export function computeHeadChoreography(
   );
 }
 
+/** A requested animation frame that has not arrived after this long is lost. */
+const STALLED_FRAME_MS = 2000;
+/** How long the browser gets to give back a lost GPU context before the TV builds a new one. */
+const CONTEXT_RESTORE_WAIT_MS = 2000;
+const WATCHDOG_INTERVAL_MS = 1000;
+
 export interface RenderLoopControllerOptions {
   readonly target: Element;
   readonly onFrame: (now: number) => void;
@@ -253,6 +259,12 @@ export interface RenderLoopController {
   isInView(): boolean;
   isRunning(): boolean;
   start(): void;
+  /**
+   * Restart drawing if the target is on screen but the loop has stopped, or
+   * if it asked for a frame and none came. Missed observer or visibility
+   * events would otherwise leave the last frame on screen.
+   */
+  revive(onScreen: boolean, now: number): void;
   dispose(): void;
 }
 
@@ -262,6 +274,8 @@ export function createRenderLoopController(
   let raf = 0;
   let disposed = false;
   let inView = true;
+  let requestedAt = 0;
+  let lastFrameAt = 0;
 
   const stopRaf = (): void => {
     if (raf) {
@@ -270,7 +284,13 @@ export function createRenderLoopController(
     }
   };
 
+  const request = (): void => {
+    requestedAt = performance.now();
+    raf = requestAnimationFrame(loop);
+  };
+
   const loop = (now: number): void => {
+    lastFrameAt = performance.now();
     if (disposed || document.hidden || !inView) {
       raf = 0;
       return;
@@ -280,13 +300,13 @@ export function createRenderLoopController(
       raf = 0;
       return;
     }
-    raf = requestAnimationFrame(loop);
+    request();
   };
 
   const startLoop = (): void => {
     if (disposed || document.hidden || !inView || raf) return;
     options.onResume?.();
-    raf = requestAnimationFrame(loop);
+    request();
   };
 
   const onVisibility = (): void => {
@@ -322,6 +342,12 @@ export function createRenderLoopController(
     isInView: () => inView,
     isRunning: () => raf !== 0,
     start: startLoop,
+    revive(onScreen: boolean, now: number) {
+      if (disposed || document.hidden || !onScreen) return;
+      inView = true;
+      if (raf && now - Math.max(requestedAt, lastFrameAt) > STALLED_FRAME_MS) stopRaf();
+      startLoop();
+    },
     dispose() {
       disposed = true;
       stopRaf();
@@ -846,13 +872,20 @@ export function mountYuleChoir(
   // draws in the dark palette.
   syncTheme(true);
 
-  let gl: THREE.WebGLRenderer;
-  try {
-    gl = new THREE.WebGLRenderer({
+  const createRenderer = (): THREE.WebGLRenderer => {
+    const renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: true,
       powerPreference: "high-performance",
     });
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    renderer.setClearColor(0, 0);
+    return renderer;
+  };
+
+  let gl: THREE.WebGLRenderer;
+  try {
+    gl = createRenderer();
   } catch {
     wrap.textContent =
       "3D choir requires WebGL. Enable hardware acceleration or try another browser; audio and lyrics still work.";
@@ -868,24 +901,24 @@ export function mountYuleChoir(
       dispose() {},
     };
   }
-  gl.outputColorSpace = THREE.LinearSRGBColorSpace;
-  gl.setClearColor(0, 0);
-
   const sharedScene = new THREE.Scene();
   sharedScene.fog = new THREE.Fog(clearHex, 40, 180);
   const sharedCamera = new THREE.PerspectiveCamera(26, 1, 5, 2000);
 
-  const canvas = gl.domElement;
-  canvas.tabIndex = 0;
-  canvas.setAttribute(
-    "aria-label",
-    "Chimera 3D Yuletide wireframe choir. Drag or use arrow keys to turn all heads together, hold Control or Command while scrolling, pinch, or press plus and minus to zoom, and double-click or press R to reset view.",
-  );
-  canvas.setAttribute("role", "img");
-  canvas.style.display = "block";
-  canvas.style.width = "100%";
-  canvas.style.height = "100%";
-  canvas.style.touchAction = "pan-y";
+  let canvas = gl.domElement;
+  const dressCanvas = (el: HTMLCanvasElement): void => {
+    el.tabIndex = 0;
+    el.setAttribute(
+      "aria-label",
+      "Chimera 3D Yuletide wireframe choir. Drag or use arrow keys to turn all heads together, hold Control or Command while scrolling, pinch, or press plus and minus to zoom, and double-click or press R to reset view.",
+    );
+    el.setAttribute("role", "img");
+    el.style.display = "block";
+    el.style.width = "100%";
+    el.style.height = "100%";
+    el.style.touchAction = "pan-y";
+  };
+  dressCanvas(canvas);
   wrap.appendChild(canvas);
 
   const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
@@ -1114,13 +1147,67 @@ export function mountYuleChoir(
     dirty = true;
   };
 
-  canvas.addEventListener("pointerdown", onPointerDown);
-  canvas.addEventListener("pointermove", onPointerMove);
-  canvas.addEventListener("pointerup", onPointerUp);
-  canvas.addEventListener("pointercancel", onPointerUp);
-  canvas.addEventListener("wheel", onWheel, { passive: false });
-  canvas.addEventListener("dblclick", onDblClick);
-  canvas.addEventListener("keydown", onKeyDown);
+  // A phone can take the GPU away from the page. Three.js redraws if the
+  // browser gives it back; if not, the canvas keeps showing its last frame.
+  let contextLostAt = 0;
+  const onContextLost = (): void => {
+    contextLostAt = performance.now();
+  };
+  const onContextRestored = (): void => {
+    contextLostAt = 0;
+    lastGlW = lastGlH = lastGlDpr = 0;
+    dirty = true;
+  };
+
+  const bindCanvas = (el: HTMLCanvasElement): void => {
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerUp);
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("dblclick", onDblClick);
+    el.addEventListener("keydown", onKeyDown);
+    el.addEventListener("webglcontextlost", onContextLost);
+    el.addEventListener("webglcontextrestored", onContextRestored);
+  };
+  const unbindCanvas = (el: HTMLCanvasElement): void => {
+    el.removeEventListener("pointerdown", onPointerDown);
+    el.removeEventListener("pointermove", onPointerMove);
+    el.removeEventListener("pointerup", onPointerUp);
+    el.removeEventListener("pointercancel", onPointerUp);
+    el.removeEventListener("wheel", onWheel);
+    el.removeEventListener("dblclick", onDblClick);
+    el.removeEventListener("keydown", onKeyDown);
+    el.removeEventListener("webglcontextlost", onContextLost);
+    el.removeEventListener("webglcontextrestored", onContextRestored);
+  };
+  bindCanvas(canvas);
+
+  // Swap in a fresh canvas and renderer. The scene stays; the new renderer
+  // uploads it again on its first frame.
+  const replaceRenderer = (): void => {
+    let next: THREE.WebGLRenderer;
+    try {
+      next = createRenderer();
+    } catch {
+      return; // Try again on the next check.
+    }
+    const old = gl;
+    const hadFocus = document.activeElement === canvas;
+    unbindCanvas(canvas);
+    dressCanvas(next.domElement);
+    canvas.replaceWith(next.domElement);
+    old.dispose();
+    gl = next;
+    canvas = next.domElement;
+    bindCanvas(canvas);
+    if (hadFocus) canvas.focus({ preventScroll: true });
+    contextLostAt = 0;
+    activePointers.clear();
+    lastPinchDist = 0;
+    lastGlW = lastGlH = lastGlDpr = 0;
+    fit();
+  };
 
   const ro = new ResizeObserver(fit);
   ro.observe(wrap);
@@ -1305,6 +1392,31 @@ export function mountYuleChoir(
     },
   });
 
+  const onScreen = (): boolean => {
+    const box = wrap.getBoundingClientRect();
+    return (
+      box.width > 0 &&
+      box.height > 0 &&
+      box.bottom > 0 &&
+      box.right > 0 &&
+      box.top < window.innerHeight &&
+      box.left < window.innerWidth
+    );
+  };
+
+  // Once a second, check that the TV is still drawing. Each check is cheap and
+  // only acts when something has gone wrong.
+  const watchdog = window.setInterval(() => {
+    if (document.hidden) return;
+    const now = performance.now();
+    if (contextLostAt && now - contextLostAt > CONTEXT_RESTORE_WAIT_MS) {
+      replaceRenderer();
+      return;
+    }
+    if (wrap.clientWidth !== w || wrap.clientHeight !== h) fit();
+    loopController.revive(onScreen(), now);
+  }, WATCHDOG_INTERVAL_MS);
+
   renderScene(0.016, 0.016);
   loopController.start();
 
@@ -1348,15 +1460,10 @@ export function mountYuleChoir(
       }
     },
     dispose() {
+      window.clearInterval(watchdog);
       loopController.dispose();
       ro.disconnect();
-      canvas.removeEventListener("pointerdown", onPointerDown);
-      canvas.removeEventListener("pointermove", onPointerMove);
-      canvas.removeEventListener("pointerup", onPointerUp);
-      canvas.removeEventListener("pointercancel", onPointerUp);
-      canvas.removeEventListener("wheel", onWheel);
-      canvas.removeEventListener("dblclick", onDblClick);
-      canvas.removeEventListener("keydown", onKeyDown);
+      unbindCanvas(canvas);
       for (const rt of runtimes) disposeRuntime(rt);
       runtimes = [];
       gl.dispose();
