@@ -72,8 +72,10 @@ export interface City {
   readonly sky: (easel: Easel) => string;
   /** In front of the sky, behind the singers. */
   readonly players: (easel: Easel) => string;
-  /** On the white ground in front. */
+  /** From the ground line down, with whoever is standing on it. The singers stand near y = 480. */
   readonly ground: (easel: Easel) => string;
+  /** The ground is dark, so the lyrics on it are light. */
+  readonly night?: boolean;
 }
 
 export function illustratedFrame(m: boolean, index: number, frame: number, bleed = 0, extension = 0, city?: City) {
@@ -258,7 +260,7 @@ export function illustratedFrame(m: boolean, index: number, frame: number, bleed
       [-5, 9, -8][style],
     );
   }
-  function powder(m: boolean, which: number, art: string, drop = extension) {
+  function powder(m: boolean, which: number, art: string) {
     const w = m ? 390 : 1000;
     const hills = cartoon((p, i, r) => {
       const skyline = [
@@ -289,11 +291,11 @@ export function illustratedFrame(m: boolean, index: number, frame: number, bleed
         `M-${extent} ${y} ${d} Q${w + 80} ${controlY} ${w + extent} ${y}`;
       return (
         p(extend(bank, m ? 436 : 409, m ? 451 : [449, 342, 402][which]) + `V820H-${extent}Z`, 2, W) +
-        // The lyrics are written on a city's ground, so it stays blank.
-        (city ? "" : p(extend(drift, m ? 480 : 474, m ? 455 : [513, 474, 498][which]), 1.7, "none", K) + marks)
+        p(extend(drift, m ? 480 : 474, m ? 455 : [513, 474, 498][which]), 1.7, "none", K) +
+        marks
       );
     });
-    return layer(m, group(0, drop, hills) + group(shift, drop, art), "bankfront");
+    return layer(m, group(0, extension, hills) + group(shift, extension, art), "bankfront");
   }
   function maestro(m: boolean) {
     const arms = cartoon((p) => {
@@ -729,7 +731,7 @@ export function illustratedFrame(m: boolean, index: number, frame: number, bleed
       mountains: (peaks) => corona(m, peaks).mountains,
     };
     return svg(width, height, stars + city.sky(easel), "field") +
-      layer(m, city.players(easel), "players") + powder(m, 0, city.ground(easel), extension - RISE);
+      layer(m, city.players(easel), "players") + layer(m, group(shift, extension - RISE, city.ground(easel)), "bankfront");
   }
   const sky = svg(width, height, stars + sun + mountains, "field");
   return sky + cabinet() + scenery(index, m);

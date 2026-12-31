@@ -21,12 +21,49 @@ test("the New Year card opens every city from the menu and shares the one on sho
   await page.locator("#customize-details > summary").click();
   await expect(page.locator("#carol, #morph")).toHaveCount(0);
   await page.locator("#hat").selectOption("glasses");
-  await page.locator("#shuffle-all").click();
+  await page.locator("#new-seed").click();
   await expect(page.locator("#status")).toContainText("Auld Lang Syne");
   const download = page.waitForEvent("download");
   await page.locator("#download-card").click();
   expect((await download).suggestedFilename()).not.toMatch(/yule|carol/i);
   expect(problems).toEqual([]);
+});
+
+test("each visit has its own words, a button changes them and a typed number applies on blur", async ({ page }) => {
+  await page.goto("/nye.html?write=1");
+  const seed = page.locator("#seed-input");
+  const verse = page.locator("#seed-verse");
+  await expect(verse).not.toBeEmpty();
+  const first = await seed.inputValue();
+  await page.goto("/nye.html?write=1&fresh=1");
+  await expect(verse).not.toBeEmpty();
+  expect(await seed.inputValue()).not.toBe(first);
+
+  const words = await verse.textContent();
+  await page.locator("#new-seed").click();
+  await expect(verse).not.toHaveText(words!);
+  await seed.fill("3112");
+  await seed.blur();
+  await expect(verse).toContainText("Should hyseres het be all mancimed");
+  await expect(page).toHaveURL(/seed=3112/);
+  await seed.fill("0");
+  await seed.blur();
+  await expect(page.locator("#seed-status")).toHaveClass(/error/);
+  await expect(verse).toContainText("Should hyseres het be all mancimed");
+});
+
+test("a suggested note greets the friend by name and can be undone", async ({ page }) => {
+  await page.goto("/nye.html?write=1");
+  await page.locator("#recipient").fill("Aunt Mabel");
+  await page.locator("#message").fill("Mind the ice.");
+  await page.locator("#suggest-note").click();
+  const note = page.locator("#message");
+  await expect(note).toHaveValue(/Aunt Mabel/);
+  const suggested = await note.inputValue();
+  await page.locator("#suggest-note").click();
+  await expect(note).not.toHaveValue(suggested);
+  await page.locator("#undo-message").click();
+  await expect(note).toHaveValue(suggested);
 });
 
 test("a New Year link reopens the same city and words", async ({ page }) => {
@@ -42,6 +79,7 @@ test("a New Year link reopens the same city and words", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => (window as any).copied)).toContain("/nye.html");
   await page.goto(await page.evaluate(() => (window as any).copied));
   await expect(page.locator(".dedication-banner")).toContainText("Aunt Mabel");
+  await expect(page.locator(".dedication-art.neon")).toBeVisible();
   await expect(page.locator(".dubai").first()).toBeAttached();
 });
 

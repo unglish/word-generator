@@ -16,7 +16,7 @@ function drawings(draw: (i: number) => string) {
 }
 export function mountBroadcast(onChange: (scene: Scene) => void, { edition, cities, icons: ownIcons, figures }: Stage) {
   const SCENES = edition.scenes;
-  const ids = SCENES.map((name, i) => cities?.[name] ? "city " + name.toLowerCase().replace(" ", "-") : christmasIds[i]);
+  const ids = SCENES.map((name, i) => cities?.[name] ? "city " + name.toLowerCase().replace(" ", "-") + (cities[name].night ? " night" : "") : christmasIds[i]);
   const stage = document.querySelector<HTMLElement>("#cinema-world")!;
   const set = document.querySelector<HTMLElement>("#broadcast-set")!;
   const picker = document.querySelector<HTMLElement>("#scene-picker")!;

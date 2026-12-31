@@ -1,6 +1,10 @@
-// Six famous New Year's Eves, drawn with the pen from the Christmas scenes. The
-// carolling penguins have gone travelling, one party in each city.
-import { dice, dot, group, loop, oval, path, star, wire, type City, type Easel, type Pen } from "../yule/illustrations.ts";
+// Six famous New Year's Eves, drawn with the pen from the Christmas scenes. Each
+// has its own ground to stand on, and its own animals at the party.
+import { dice, dot, group, loop, oval, path, star, wire, type City, type Easel } from "../yule/illustrations.ts";
+import {
+  barricade, bus, camel, capybara, coconut, corgi, corkHat, crown, gull, highlandCow, kangaroo, operaHouse,
+  palm, partyHat, phoneBox, pigeon, piper, sailboat, scottie, straw, tam, taxi, torch, toucan,
+} from "./locals.ts";
 import { yearRungIn, type NEW_YEAR_SCENES } from "../yule/edition.ts";
 
 const W = "#fff";
@@ -58,38 +62,38 @@ function skyline(e: Easel, seed: number, tall = 1): string {
   return art;
 }
 
-const PARTY_HAT = (p: Pen) =>
-  p("M-13-25L-6-58L11-28Q-2-22-13-25Z", 2.4, W, K) + p("M-11-35L4-38M-8-46L-1-47", 2, "none", K) + oval(-6, -60, 4, 4, K, 1.6, W);
-
-/** The penguin from the snowbank, dressed for the city. Hats sit at its crown, near (0, -28). */
-function penguin(e: Easel, hat: (p: Pen) => string, prop: (p: Pen) => string): string {
-  return e.cartoon((p) =>
-    p("M-18 11Q-22-16-4-25Q14-31 20-7Q28 23 3 26Q-9 27-18 11Z", 2.5, K, K) +
-    p("M-10 8Q-3-5 9 5Q22 23 2 23Q-7 24-10 8Z", 1, W, K) +
-    dot(8, -13, 3, W) +
-    p("M16-15L29-21L20-8Z M-10 25L-14 30H-4M7 25L6 30H15", 2, K, K) +
-    p("M-13 1L-28 15L-12 7", 3, K, K) +
-    hat(p) + prop(p));
+/** What a ground covers: from edge to edge, down past the bottom of the card. */
+function span(e: Easel) {
+  const left = -Math.ceil(e.width * e.bleed) - 20;
+  return { left, right: e.width - left, foot: 820 };
 }
 
-/** Places drawings along both sides of the ground, or fewer of them on a phone. */
-function gather(e: Easel, left: readonly string[], right: readonly string[]): string {
-  const m = e.mobile;
-  const place = (art: string, x: number, y: number, scale: number, flip = false) =>
+/** A repeatable row of marks along the whole ground. */
+function along(e: Easel, step: number, draw: (x: number, i: number) => string): string {
+  const { left, right } = span(e);
+  const first = Math.floor(left / step);
+  return loop(Math.ceil(right / step) - first, (i) => draw((first + i) * step, first + i));
+}
+
+/** Where the lyrics are, so that patterns can leave them a plain ground. */
+const underLyrics = (e: Easel, x: number) => e.mobile || (x > 40 && x < 800);
+
+interface Placed {
+  readonly art: string;
+  readonly x: number;
+  readonly y: number;
+  readonly scale?: number;
+  readonly flip?: boolean;
+}
+
+/** The crowd beside the singers. A phone has room for the first on each side. */
+function crowd(e: Easel, left: readonly Placed[], right: readonly Placed[]): string {
+  const place = ({ art, x, y, scale = 1, flip }: Placed) =>
     `<g transform="translate(${x} ${y}) scale(${flip ? -scale : scale} ${scale})">${art}</g>`;
-  if (m) {
-    return place(left[0], 24, 458, 0.56) + place(right[0], 364, 458, 0.56, true);
-  }
-  // The singers have the middle, so the rest of the crowd joins the right-hand side.
-  const crowd = [...right, ...left.slice(1)];
-  return place(left[0], 42, 442, 0.96) +
-    crowd.map((art, i) => place(art, 962 - i * 66, 450 + (i % 2) * 14, 0.94 - i * 0.09, true)).join("");
+  if (!e.mobile) return [...left, ...right].map(place).join("");
+  const near = (one: Placed | undefined, x: number) => (one ? place({ ...one, x, y: 456, scale: 0.52 * (one.scale ?? 1) }) : "");
+  return near(left[0], 26) + near(right[0], 362);
 }
-
-const HORN = (p: Pen) => p("M26-14L52-26L55-10Z", 2.2, W, K) + p("M60-28L68-34M63-19H73M60-10L69-5", 2, "none", K);
-const GLASS = (p: Pen) => p("M22 2L30-14M26-26L27-15Q32-9 37-15L39-26Z", 2.2, W, K) + p("M16 6L28-4", 3, K, K) + p("M30-33V-37M36-35L38-40", 1.6, "none", K);
-const SPARKLER = (p: Pen) => p("M14 4L36-22", 2.4, "none", K) + p("M36-34V-28M44-31L40-26M47-22H41M28-31L32-26M43-14L39-18", 2, "none", K);
-const NOTHING = () => "";
 
 /** The disc's face, small and high enough to look over the singers' heads. */
 const peek = (e: Easel, hat = "") =>
@@ -137,15 +141,30 @@ const timesSquare: City = {
     const street = m
       ? tower(-14, 48, 66, 3) + tower(356, 60, 44, 8) + down(4, 84, 24, "UNGLISH", 15) + down(362, 64, 24, YEAR, 24)
       : tower(-96, 74, 214, 5) + tower(-30, 96, 96, 3) + tower(58, 74, 178, 9) +
-        tower(838, 58, 148, 8) + tower(880, 82, 60, 4) +
+        tower(764, 58, 148, 8) + tower(806, 82, 60, 4) +
         down(-6, 122, 46, "UNGLISH", 30) + sign(66, 206, 58, 40, "WOW", 24) +
-        down(950, 86, 52, YEAR, 48);
+        down(874, 86, 52, YEAR, 48);
     return pole + ball + skyline(e, 41) + street;
   },
   players: (e) => `<g class="ballrig">${peek(e)}</g>`,
-  ground: (e) => gather(e,
-    [penguin(e, PARTY_HAT, HORN), penguin(e, PARTY_HAT, SPARKLER), penguin(e, PARTY_HAT, NOTHING)],
-    [penguin(e, PARTY_HAT, GLASS), penguin(e, PARTY_HAT, HORN)]),
+  night: true,
+  ground(e) {
+    // Broadway, closed to traffic: a curb, wet asphalt and a crossing.
+    const { left, right, foot } = span(e);
+    const curb = 458;
+    const asphalt = path(`M${left} ${curb}H${right}V${foot}H${left}Z`, "#0b0b0b") +
+      wire(`M${left} ${curb}H${right}M${left} ${curb + 7}H${right}`, 1.8, W) +
+      along(e, 46, (x) => wire(`M${x} ${curb}l-4 7`, 1.2, W));
+    const crossing = e.mobile ? "" : loop(9, (i) => {
+      const x = 800 + i * 44;
+      return path(`M${x} 494h24l22 54h-32z`, "#f4f4f4");
+    });
+    const glints = along(e, 37, (x, i) => (underLyrics(e, x) ? "" : wire(`M${x} ${480 + ((i * 29) % 90)}h${8 + (i % 3) * 7}`, 1.2, "#ffffff55")));
+    return asphalt + glints + crossing + crowd(e,
+      [{ art: pigeon(e, partyHat), x: 34, y: 446, scale: 0.86 }, { art: pigeon(e), x: 100, y: 456, scale: 0.6 }],
+      [{ art: taxi(e), x: 890, y: 452, scale: 1.12, flip: true }, { art: barricade(e), x: 756, y: 446, scale: 0.86 },
+        { art: pigeon(e, partyHat), x: 760, y: 420, scale: 0.62, flip: true }, { art: pigeon(e, partyHat), x: 990, y: 474, scale: 0.8, flip: true }]);
+  },
 };
 
 const dubai: City = {
@@ -194,16 +213,20 @@ const dubai: City = {
   },
   players: (e) => peek(e),
   ground(e) {
-    const camel = e.cartoon((p) =>
-      p("M-34 28L-30-2Q-26-20-14-6Q-8-34 6-10Q20-20 24 0Q34-4 34-26Q32-40 44-40Q58-38 58-30L46-27Q48-2 28 14L30 28M-22 28L-20 12M18 28L16 12", 3, W, K) +
-      p("M-34 0L-42 12", 2.6, "none", K) + dot(46, -34, 2, K) +
-      p("M36-40L40-60L50-42Z", 2.2, K, K) + oval(40, -62, 3, 3, K, 1.6, W));
-    const palm = e.cartoon((p) =>
-      p("M-4 30Q2-10-2-50L4-50Q8-10 6 30Z", 2.4, W, K) +
-      p("M0-50Q-20-72-40-52M0-50Q-30-56-38-34M0-50Q22-72 42-52M0-50Q30-54 38-32M0-50Q2-74 14-84", 3.4, "none", K) +
-      oval(-3, -46, 4, 4, K, 2, W) + oval(7, -45, 4, 4, K, 2, W));
-    const shades = (p: Pen) => PARTY_HAT(p) + p("M0-17H18L15-9H5Z", 2, K, K);
-    return gather(e, [group(e.mobile ? 34 : 24, 0, camel), penguin(e, shades, GLASS), palm], [palm, penguin(e, shades, SPARKLER)]);
+    // Dunes, combed by the wind.
+    const { left, right, foot } = span(e);
+    const m = e.mobile;
+    const far = m ? "Q60 430 130 456T270 460T410 440" : "Q70 408 190 452T470 470T720 448T890 410T1010 440";
+    const start = m ? 446 : 424;
+    const end = m ? 440 : 440;
+    const sand = path(`M${left} ${start}L0 ${start}${far}L${right} ${end}V${foot}H${left}Z`, W, K, 1.5);
+    const ripples = along(e, 58, (x, i) => (underLyrics(e, x) ? "" : loop(4, (k) =>
+      wire(`M${x + (k % 2) * 26} ${486 + k * 20 + (i % 3) * 4}q14-8 28 0t28 0`, 1.6, K))));
+    const crest = m ? "" : wire("M890 410Q850 446 770 474M1010 440Q940 452 900 486", 1.6, K);
+    return sand + crest + ripples + crowd(e,
+      [{ art: camel(e, partyHat), x: 48, y: 424, scale: 0.96 }],
+      [{ art: palm(e), x: 1016, y: 424, scale: 1.12 }, { art: camel(e, partyHat), x: 858, y: 402, scale: 0.9, flip: true },
+        { art: camel(e), x: 770, y: 436, scale: 0.58, flip: true }]);
   },
 };
 
@@ -247,17 +270,28 @@ const sydney: City = {
     return e.moon + skyline(e, 63, 0.7) + spray + bridge + (m ? "" : pylon(66) + pylon(912));
   },
   players: (e) => group(0, e.mobile ? 14 : 12, peek(e)),
+  night: true,
   ground(e) {
-    const opera = e.cartoon((p) =>
-      p("M-78 24L-70 8H72L80 24Z", 2.6, W, K) +
-      p("M-66 8Q-62-24-34-36Q-36-10-24 8ZM-40 8Q-32-42 4-56Q-4-18 10 8ZM-4 8Q8-34 38-44Q30-14 44 8ZM36 8Q46-14 64-20Q60-4 68 8Z", 2.8, W, K) +
-      p("M-46-6Q-38-20-34-36M-16-10Q-8-34 4-56M18-8Q26-28 38-44", 1.5, "none", K));
-    const corks = (p: Pen) =>
-      p("M-26-24Q-2-36 26-24Q0-18-26-24ZM-14-27Q-10-44 0-43Q12-44 14-28", 2.4, W, K) +
-      p("M-24-23V-14M24-23V-14M-14-21V-13", 1.4, "none", K) + dot(-24, -12, 2.4, K) + dot(24, -12, 2.4, K) + dot(-14, -11, 2.4, K);
-    // The harbour, clear of the lyrics.
-    const waves = e.mobile ? "" : loop(7, (i) => wire(`M${900 + i * 74} ${500 + (i % 3) * 9}q9-7 18 0t18 0`, 1.8, K));
-    return gather(e, [penguin(e, corks, SPARKLER), penguin(e, corks, GLASS)], [e.mobile ? group(0, -6, opera, 0.8) : opera, "", penguin(e, corks, HORN)]) + waves;
+    // A jetty on the harbour, with the lights of the bridge on the water.
+    const { left, right, foot } = span(e);
+    const m = e.mobile;
+    const water = path(`M${left} 436H${right}V${foot}H${left}Z`, "#050505") + wire(`M${left} 436H${right}`, 1.4, W) +
+      along(e, 52, (x, i) => loop(m ? 3 : 7, (k) => {
+        const wx = x + ((i * 17 + k * 31) % 40);
+        const wy = 446 + k * 17;
+        return !m && underLyrics(e, wx) && wy > 484 || m && wy > 484 ? "" : wire(`M${wx} ${wy}q7-6 14 0t14 0`, 1.5, "#ffffffb0");
+      }));
+    const [from, to] = m ? [12, 378] : [128, 806];
+    const deck = path(`M${from} 456H${to}L${to + 14} 484H${from - 14}Z`, W, K, 1.6) +
+      loop(Math.round((to - from) / 24), (i) => {
+        const x = from + 12 + i * 24;
+        const lean = ((x - (from + to) / 2) / (to - from)) * 28;
+        return wire(`M${x} 456L${x + lean} 484`, 1.3, K);
+      }) + wire(`M${from - 14} 484H${to + 14}V491H${from - 14}Z`, 1.4, W, K) +
+      [from + 4, to - 4].map((x) => wire(`M${x - 5} 440h10v52h-10z`, 1.6, K, W)).join("");
+    return water + (m ? "" : group(1010, 436, operaHouse(e), 1.15) + group(876, 424, sailboat(e), 0.62) + group(58, 432, sailboat(e), 0.8)) + deck + crowd(e,
+      [{ art: gull(e), x: 144, y: 420, scale: 0.6 }],
+      [{ art: kangaroo(e, corkHat), x: 772, y: 428, scale: 1.02, flip: true }]);
   },
 };
 
@@ -307,15 +341,23 @@ const london: City = {
   },
   players: () => "",
   ground(e) {
-    const bearskin = (p: Pen) => p("M-15-16Q-24-62 0-64Q22-62 16-18Q2-28-15-16Z", 2.6, K, K) + p("M-11-20Q0-6 14-19", 1.8, "none", W);
-    const brolly = (p: Pen) => p("M30 24V-44M30 24Q30 32 23 28", 2.6, "none", K) + p("M0-42Q30-78 60-42Q52-48 45-42Q38-48 30-42Q22-48 15-42Q8-48 0-42Z", 2.6, W, K);
-    const bus = e.cartoon((p) =>
-      p("M-52 24V-46Q-52-54-44-54H44Q52-54 52-46V24Z", 3, W, K) +
-      p("M-44-44H44V-28H-44ZM-44-12H26V4H-44Z", 2.2, K, K) + p("M34 22V-14H46V22", 2.2, "none", K) +
-      p("M-22-44V-28M0-44V-28M22-44V-28M-22-12V4M2-12V4", 2.6, "none", W) +
-      p("M-46-20H46", 1.8, "none", K) + oval(-28, 25, 9, 9, K, 3, W) + oval(26, 25, 9, 9, K, 3, W));
-    return gather(e, [penguin(e, bearskin, NOTHING), penguin(e, bearskin, NOTHING), penguin(e, bearskin, NOTHING)],
-      [e.mobile ? group(6, -4, bus, 0.8) : group(0, -10, bus, 1.1), "", penguin(e, PARTY_HAT, brolly)]);
+    // Flagstones on the Embankment.
+    const { left, right, foot } = span(e);
+    const m = e.mobile;
+    const paving = path(`M${left} 452H${right}V${foot}H${left}Z`, W, K, 1.5) + wire(`M${left} 462H${right}`, 2.6, K) +
+      along(e, 62, (x) => {
+        const cx = e.width / 2;
+        const at = (y: number, px = x) => cx + (px - cx) * (1 + (y - 462) * 0.006);
+        const joint = (y0: number, y1: number, px: number, ink = K) => wire(`M${at(y0, px)} ${y0}L${at(y1, px)} ${y1}`, 1.4, ink);
+        const row = (y: number, ink = K) => wire(`M${at(y)} ${y}H${at(y, x + 62)}`, 1.4, ink);
+        // Faint enough to read the lyrics over.
+        const faint = "#00000026";
+        return joint(462, 482, x) + row(482) + (m ? "" : joint(482, 508, x + 31, faint) + row(508, faint) + joint(508, 542, x, faint) + row(542, faint));
+      });
+    return paving + crowd(e,
+      [{ art: corgi(e, crown), x: 126, y: 440, scale: 0.82 }],
+      [{ art: phoneBox(e), x: 756, y: 428, scale: 1.1 }, { art: bus(e), x: 912, y: 432, scale: 1.24, flip: true },
+        { art: corgi(e, partyHat), x: 818, y: 458, scale: 0.74, flip: true }, { art: corgi(e, crown), x: 1006, y: 474, scale: 0.8, flip: true }]);
   },
 };
 
@@ -344,25 +386,23 @@ const rio: City = {
     return e.mobile ? group(e.disc.x, 12, statue, 0.42) : peek(e) + group(900, 192 + e.extension, statue, 0.52);
   },
   ground(e) {
-    // Copacabana's pavement of black and white waves.
+    // Copacabana: the wave mosaic of the promenade, then the beach.
+    const { left, right, foot } = span(e);
     const m = e.mobile;
-    const step = m ? 62 : 84;
-    const from = -Math.ceil((e.width * e.bleed) / step) - 1;
-    const count = Math.ceil((e.width * (1 + 2 * e.bleed)) / step) + 4;
-    const y = m ? 466 : 474;
-    const waves = loop(1, (row) => {
-      const top = y + row * 19;
-      const wave = (yy: number, back = false) => loop(count, () =>
-        back ? `q${-step / 4} 15 ${-step / 2} 0t${-step / 2} 0` : `q${step / 4}-15 ${step / 2} 0t${step / 2} 0`) + (back ? "Z" : `v${yy}`);
-      return path(`M${from * step} ${top}${wave(9)}${wave(0, true)}`, K);
-    });
-    const straw = (p: Pen) => p("M-28-22Q0-34 30-22Q0-15-28-22ZM-13-26Q-10-42 1-41Q12-42 14-27", 2.4, W, K) + p("M-12-29H13", 3, "none", K);
-    const coconut = (p: Pen) => oval(32, 0, 12, 12, K, 2.6, W) + p("M22-6Q32-12 42-6M32-9L38-28L46-30", 2.2, "none", K) + p("M14 4L22 2", 3, K, K);
-    const drum = (p: Pen) => p("M18-4H44V20H18Z", 2.6, W, K) + p("M18-4L31 20L44-4M12-2L26-14M40-12L52-22", 2.2, "none", K) + dot(26, -14, 3, K);
-    const palm = e.cartoon((p) =>
-      p("M-4 30Q-14-20 4-62L10-60Q-2-16 6 30Z", 2.4, W, K) +
-      p("M6-62Q-16-84-36-62M6-62Q-24-66-32-42M6-62Q28-84 48-62M6-62Q36-64 44-40M6-62Q8-86 20-96", 3.4, "none", K));
-    return waves + gather(e, [penguin(e, straw, drum), penguin(e, straw, coconut), palm], [palm, penguin(e, straw, drum), penguin(e, straw, GLASS)]);
+    const step = m ? 64 : 88;
+    const sand = path(`M${left} 446H${right}V${foot}H${left}Z`, W, K, 1.5);
+    const wave = (y: number, thick: number) => {
+      const count = Math.ceil((right - left) / step) + 1;
+      const forth = loop(count, () => `q${step / 4}-13 ${step / 2} 0t${step / 2} 0`);
+      const back = loop(count, () => `q${-step / 4} 13 ${-step / 2} 0t${-step / 2} 0`);
+      return path(`M${left} ${y}${forth}v${thick}${back}Z`, K);
+    };
+    const mosaic = wave(456, 8) + wave(474, 8);
+    const grains = along(e, 23, (x, i) => (underLyrics(e, x) ? "" : dot(x, 500 + ((i * 37) % 62), 1.3, K)));
+    return sand + mosaic + grains + crowd(e,
+      [{ art: toucan(e, partyHat), x: 44, y: 430, scale: 0.98 }],
+      [{ art: capybara(e, straw), x: 890, y: 442, scale: 1.05, flip: true }, { art: palm(e), x: 1010, y: 440, scale: 1.1 },
+        { art: capybara(e), x: 782, y: 446, scale: 0.66, flip: true }, { art: coconut(e), x: 940, y: 462, scale: 0.9 }]);
   },
 };
 
@@ -395,13 +435,25 @@ const edinburgh: City = {
     const m = e.mobile;
     return peek(e, group(m ? 190 : 487, m ? 62 : 50, tammy, m ? 0.62 : 0.78, -4));
   },
+  night: true,
   ground(e) {
-    const tam = (p: Pen) => p("M-20-24Q-24-36 2-38Q24-36 19-24Q0-30-20-24Z", 2.4, W, K) + p("M-14-31L-10-26M0-36V-28M12-34L10-27", 1.6, "none", K) + oval(1, -40, 4, 4, K, 2, W);
-    const torch = (p: Pen) => p("M20 14L34-22", 4, "none", K) + `<g class="flame">${p("M34-22Q22-36 33-52Q35-42 42-46Q50-32 34-22Z", 2.4, W, K)}</g>`;
-    const pipes = (p: Pen) => p("M12-2Q20-16 38-8Q48 6 34 16Q18 20 12-2Z", 2.6, W, K) +
-      p("M18-6L26-7M34-10L30-46M28-8L18-42M40-6L42-44", 2.8, "none", K) + p("M18 2L36 10M22 12L36-2", 1.6, "none", K) + p("M58-40Q64-46 66-38M54-24Q62-30 64-20", 1.8, "none", K);
-    return gather(e, [penguin(e, tam, torch), penguin(e, tam, torch), penguin(e, tam, torch)],
-      [penguin(e, tam, pipes), penguin(e, tam, torch), penguin(e, tam, torch)]);
+    // The cobbles of the Royal Mile, lit by torches.
+    const { left, right, foot } = span(e);
+    const m = e.mobile;
+    const street = path(`M${left} 450H${right}V${foot}H${left}Z`, "#080808") + wire(`M${left} 450H${right}`, 1.8, W) +
+      loop(6, (row) => {
+        const y = 456 + row * 17 + row * row;
+        const width = 26 + row * 4;
+        return along(e, width, (x, i) => {
+          const cx = x + (row % 2) * (width / 2);
+          const clear = m ? row > 1 : row > 1 && cx > 40 && cx < 700;
+          return clear ? "" : `<rect x="${cx + 1.5}" y="${y + ((i * 7) % 3) - 1}" width="${width - 3.5}" height="${12 + row}" rx="6" fill="#101010" stroke="#ffffffa8" stroke-width="1.2"/>`;
+        });
+      });
+    return street + crowd(e,
+      [{ art: scottie(e, tam), x: 48, y: 438, scale: 0.9 }, { art: torch(e), x: 116, y: 436, scale: 0.9 }],
+      [{ art: highlandCow(e, partyHat), x: 896, y: 440, scale: 1.12, flip: true }, { art: piper(e), x: 768, y: 440, scale: 0.98 },
+        { art: scottie(e, tam), x: 990, y: 478, scale: 0.84, flip: true }, { art: torch(e), x: 826, y: 432, scale: 0.84 }, { art: torch(e), x: 966, y: 430, scale: 0.84 }]);
   },
 };
 

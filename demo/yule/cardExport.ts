@@ -279,12 +279,22 @@ export function renderYuleCardCanvas(
   if (dedication.bannerTarget || dedication.signature) {
     if (dedication.bannerTarget) {
       ctx.fillStyle = palette.ink;
+      const face = edition.nameFace;
       ctx.font = `italic 18px ${SERIF}`;
-      const dedicationLines = wrapLines(ctx, `For ${dedication.bannerTarget}`, rightW, 2);
+      if (face) {
+        ctx.fillText("For", rightX, y);
+        y += 34;
+        ctx.font = `30px ${face}, ${SERIF}`;
+        ctx.wordSpacing = "8px";
+        ctx.fillStyle = palette.gold;
+      }
+      const target = face ? dedication.bannerTarget : `For ${dedication.bannerTarget}`;
+      const dedicationLines = wrapLines(ctx, target, rightW, 2);
       for (const line of dedicationLines) {
         ctx.fillText(line, rightX, y, rightW);
-        y += 22;
+        y += face ? 35 : 22;
       }
+      if (face) ctx.wordSpacing = "0px";
     }
     if (dedication.signature) {
       ctx.fillStyle = palette.gold;

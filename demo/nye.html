@@ -33,7 +33,7 @@
   <meta property="og:image:height" content="630" />
   <meta
     property="og:image:alt"
-    content="Three wireframe singers in evening dress with champagne and a sparkler, one in glasses shaped like 2027, in front of the Times Square ball and penguins in party hats, beside the words “For Followers of Unglish”."
+    content="Three wireframe singers in evening dress with champagne and a sparkler, one in glasses shaped like 2027, in front of the Times Square ball, with a yellow taxi and pigeons in party hats, beside the words “For Followers of Unglish”."
   />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Unglish New Year Countdown" />
@@ -44,9 +44,10 @@
   <meta name="twitter:image" content="https://unglish.co.uk/nye/nye-og-card.png" />
   <meta
     name="twitter:image:alt"
-    content="Three wireframe singers in evening dress with champagne and a sparkler, one in glasses shaped like 2027, in front of the Times Square ball and penguins in party hats, beside the words “For Followers of Unglish”."
+    content="Three wireframe singers in evening dress with champagne and a sparkler, one in glasses shaped like 2027, in front of the Times Square ball, with a yellow taxi and pigeons in party hats, beside the words “For Followers of Unglish”."
   />
   <link rel="preload" href="./yule/loose-end-text.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./nye/monoton.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./yule/card.css" />
   <link rel="stylesheet" href="./yule/broadcast.css" />
   <link rel="stylesheet" href="./nye/nye.css" />
@@ -118,103 +119,59 @@
             </svg>
           </button>
         </div>
-        <p class="section-lead">The choir will read your greeting before the song.</p>
+        <p class="section-lead">The choir will read your note, then sing.</p>
 
         <div class="panel-grid">
-          <label class="field wide audience-field">Dedicated to
-            <select id="audience" name="audience">
-              <option value="unglish">Followers of Unglish</option>
-              <option value="friends">Friends</option>
-              <option value="family">Family</option>
-              <option value="followers">Followers</option>
-              <option value="custom">A specific person</option>
-            </select>
+          <label class="field">To
+            <input id="recipient" dir="auto" name="recipient" type="text" maxlength="40" placeholder="Everyone" autocomplete="off" />
           </label>
-          <label class="field">Their name
-            <input
-              id="recipient"
-              dir="auto"
-              name="recipient"
-              type="text"
-              maxlength="40"
-              placeholder="Aunt Mabel"
-              autocomplete="off"
-            />
+          <label class="field">From
+            <input id="sender" dir="auto" name="sender" type="text" maxlength="32" placeholder="Your name" autocomplete="name" />
           </label>
-          <label class="field">From (optional)
-            <input
-              id="sender"
-              dir="auto"
-              name="sender"
-              type="text"
-              maxlength="32"
-              placeholder="Ryan"
-              autocomplete="name"
-            />
-          </label>
-          <div id="greeting-mode" class="wide" role="group" aria-label="Greeting">
-            <button type="button" id="write-note" aria-pressed="true">Write my own</button>
-            <button type="button" id="ready-made" aria-pressed="false">Ready-made</button>
+          <div class="note-head wide">
+            <label for="message">Your note</label>
+            <span>
+              <button class="ghost" id="undo-message" type="button" hidden>Undo</button>
+              <button class="ghost" id="suggest-note" type="button">Suggest one</button>
+            </span>
           </div>
-          <label id="own-note" class="field wide"><span class="sr-only">Your message</span>
+          <div id="own-note" class="wide">
             <textarea id="message" rows="3" maxlength="280" dir="auto"
               placeholder="I still laugh about the time we…" aria-describedby="message-help"></textarea>
-          </label>
+          </div>
           <div class="wide" id="message-help">
-            <span id="message-hint">Leave blank for a ready-made greeting.</span>
+            <span id="message-hint"></span>
             <span id="remaining"></span>
           </div>
-          <button class="ghost wide" id="undo-message" type="button" hidden>Undo</button>
         </div>
-        <details id="prompt-details" class="customize-disclosure">
-          <summary>Help me write it</summary>
-          <div class="panel-grid">
-            <label class="field">How this year felt
-              <select id="year-tone" name="year">
-                <option value="great">A great year</option>
-                <option value="hard">A hard year</option>
-                <option value="strange">A strange year</option>
-              </select>
-            </label>
-            <label class="field">Wish for the year ahead
-              <select id="wish-tone" name="wish">
-                <option value="peace">Peace and rest</option>
-                <option value="courage">Bold new beginnings</option>
-                <option value="together">More time together</option>
-              </select>
-            </label>
-          </div>
-          <p id="suggestion" dir="auto"></p>
-          <button class="secondary" type="button" id="use-suggestion">Use this wording</button>
-        </details>
-
-        <blockquote class="dedication-preview" id="dedication-preview">
-          <span id="dedication-preview-body" dir="auto"></span>
-          <span class="dedication-preview-sig" id="dedication-preview-sig"></span>
-        </blockquote>
-        <button class="ghost" id="edit-greeting" type="button" hidden>Edit this greeting</button>
 
         <div class="mix">
-          <div class="mix-head">
-            <h3 id="theme-heading">Theme</h3>
-            <button class="ghost" id="undo-shuffle" aria-label="Undo shuffle" type="button" hidden>Undo</button>
-            <button class="ghost" id="shuffle-all" type="button">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c5 0 8-12 13-12h3m-3-3 3 3-3 3"/></svg>
-              <span id="shuffle-label">Shuffle</span>
-            </button>
-          </div>
+          <h3 id="theme-heading">Where’s the party?</h3>
           <div id="scene-picker" role="group" aria-labelledby="theme-heading">
             <span class="scene-marker" aria-hidden="true"></span>
           </div>
           <p id="mix-status" role="status"></p>
         </div>
+
+        <div class="mix" id="seed-group">
+          <div class="seed-row">
+            <h3><label for="seed-input">The words</label></h3>
+            <input id="seed-input" aria-describedby="seed-status" name="seed" type="number" inputmode="numeric" min="1" max="999999999" />
+            <button id="new-seed" type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7Q3 4 7 4L17 3Q21 3 21 7L20 17Q20 21 16 20L7 21Q3 21 3 17Z"/><g fill="currentColor" stroke="none"><circle cx="8" cy="8.5" r="1.7"/><circle cx="16" cy="8" r="1.7"/><circle cx="12" cy="12.2" r="1.7"/><circle cx="8" cy="16.2" r="1.7"/><circle cx="16" cy="16" r="1.7"/></g></svg>
+              New words
+            </button>
+          </div>
+          <div class="verse-row">
+            <p id="seed-verse" aria-live="polite"></p>
+            <button class="ghost" id="copy-text" type="button">Copy lyrics</button>
+          </div>
+          <p class="panel-status" id="seed-status" role="status"></p>
+        </div>
+
         <details class="customize-disclosure" id="customize-details">
-          <summary>Fine-tune the show<span id="lock-count"></span></summary>
+          <summary>Voice, hats and sound</summary>
           <div class="customize-body">
-            <div class="shuffle-options">
-              <p>Lock your favourites. Shuffle changes the rest.</p>
-              <div id="locks" role="group" aria-label="Keep these choices when shuffling"></div>
-            </div>
             <div class="panel-grid">
               <label class="field">Lead voice
                 <select id="voice" name="voice">
@@ -222,44 +179,24 @@
                   <option value="alto">Vesper alto</option>
                   <option value="chorister">Treble chorister</option>
                   <option value="ghost">Victorian specter</option>
-                  <option value="feral">Feral wassailer</option>
+                  <option value="feral">Feral reveler</option>
                 </select>
               </label>
-              <label class="field">Headpiece
+              <label class="field">Hats
                 <select id="hat" name="hat">
-                  <option value="choir">Trio mix</option>
+                  <option value="choir">One of each</option>
                   <option value="glasses">Year glasses</option>
-                  <option value="party">Party hat</option>
-                  <option value="tophat">Top hat</option>
-                  <option value="crown">Cracker crown</option>
-                  <option value="none">Bare skull</option>
+                  <option value="party">Party hats</option>
+                  <option value="tophat">Top hats</option>
+                  <option value="crown">Paper crowns</option>
+                  <option value="none">Bare skulls</option>
                 </select>
               </label>
             </div>
-
-            <div id="seed-group">
-              <div class="share-fields">
-                <label class="field">Seed
-                  <input
-                    id="seed-input"
-                    aria-describedby="seed-status"
-                    name="seed"
-                    type="number"
-                    inputmode="numeric"
-                    min="1"
-                    max="999999999"
-                    value="3112"
-                  />
-                </label>
-                <button class="secondary" id="apply-seed" type="button">Load seed</button>
-              </div>
-              <p class="panel-status" id="seed-status" role="status"></p>
-            </div>
-
             <div class="panel-toggles">
               <label class="toggle">
                 <input id="backing" name="backing" type="checkbox" checked />
-                MIDI backing track
+                Band
               </label>
               <label class="toggle">
                 <input id="snow" name="snow" type="checkbox" checked />
@@ -269,14 +206,10 @@
           </div>
         </details>
 
-        <div class="panel-actions export-actions">
-          <button class="secondary" id="copy-text" type="button">Copy lyrics</button>
-          <button class="secondary" id="download-card" type="button">Download PNG</button>
-        </div>
         <div class="editor-footer">
           <div class="panel-actions send-actions">
-            <button class="secondary" id="preview-card" type="button">Preview card</button>
             <button id="copy-link" type="button">Copy card link</button>
+            <button id="download-card" type="button">Save picture</button>
           </div>
           <div class="panel-status" id="share-status">
             <div id="share-feedback" role="status" aria-live="polite"></div>

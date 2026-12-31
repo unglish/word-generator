@@ -14,6 +14,10 @@ export interface Stage {
   /** Lights up the sky while the choir sings. The aurora, unless given. */
   readonly sky?: SkyPainter;
   readonly falling?: FallingPieces;
+  /** Draws the name on the card. The handwriting with the skater, unless given. */
+  readonly dedication?: { readonly draw: (name: string) => SVGSVGElement | null; readonly ready: () => Promise<unknown> };
+  /** Greetings to suggest, for an editor with one button for them. */
+  readonly notes?: readonly string[];
   /** Loads bodies for the singers, who then stand in the scene instead of on the television. */
   readonly figures?: () => Promise<(part: VoicePartId) => Figure>;
 }

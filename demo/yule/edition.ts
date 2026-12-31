@@ -10,6 +10,8 @@ export interface Edition {
   readonly title: string;
   /** Printed at the top of the saved picture. */
   readonly imprint: string;
+  /** A typeface for the name on the saved picture, already loaded by the page. */
+  readonly nameFace?: string;
   /** What the card calls its song. */
   readonly song: "carol" | "song";
   readonly scenes: readonly Scene[];
@@ -18,6 +20,8 @@ export interface Edition {
   /** Who wears what in the "Trio mix". Without it, each singer keeps their Christmas hat. */
   readonly trioHats?: Readonly<Record<VoicePartId, ConcreteHeadpieceId>>;
   readonly seed: number;
+  /** A visit without a seed in its address gets one of its own. */
+  readonly freshWords?: boolean;
   /**
    * The order of choices in shared links, which may only ever grow at the end.
    * Menus can use any order.
@@ -49,12 +53,14 @@ export const NEW_YEAR: Edition = {
   id: "nye",
   title: "Unglish New Year Countdown",
   imprint: "UNGLISH · NEW YEAR COUNTDOWN",
+  nameFace: "Monoton",
   song: "song",
   scenes: NEW_YEAR_SCENES,
   songs: ["auld"],
   hats: ["choir", "glasses", "party", "tophat", "crown", "none"],
   trioHats: { treble: "party", lead: "glasses", bass: "tophat" },
   seed: 3112,
+  freshWords: true,
   wire: {
     songs: ["auld"],
     hats: ["choir", "glasses", "party", "tophat", "crown", "none"],

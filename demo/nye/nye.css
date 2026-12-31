@@ -1,3 +1,8 @@
+@font-face {
+  font-family: Monoton;
+  src: url("./monoton.woff2") format("woff2");
+  font-display: swap;
+}
 /* Confetti keeps its colours; the snow on the Christmas card is drawn white. */
 #snow-canvas {
   filter: none;
@@ -209,4 +214,194 @@
     top: 4px;
     font-size: 1.05rem;
   }
+}
+
+/* Asphalt, water and wet cobbles are dark, so the card under them is too. */
+.hero-stage:has(.night) {
+  --paper: #0b0b0b;
+  --fg: #fff;
+  --muted: #cdcdcd;
+  background: #0b0b0b;
+  color: white;
+}
+.hero-stage:has(.night) #karaoke-root {
+  --fg: #fff;
+  --muted: #fff;
+  --yule-red: #ff7262;
+}
+.night #tube .karaoke-words {
+  text-shadow: 0 0 0.12em black, 0 0 0.3em black;
+}
+.night #tube .k-syl.sung {
+  color: #a5a5a5;
+}
+.night #tube .k-syl.active,
+.night #tv-title {
+  color: white;
+}
+.night #play-ring {
+  filter: none;
+}
+.night #tune:focus-visible,
+.night #play-toggle:focus-visible {
+  outline-color: white;
+}
+.composing .card-workspace:has(.night) {
+  background: #0b0b0b;
+}
+body:has(.night) .panel-colophon {
+  background: #0b0b0b;
+  color: #cdcdcd;
+}
+body:has(.night) .panel-colophon a {
+  color: inherit;
+}
+
+/* The name in neon. On pale ground the tubes are switched off, and read as ink. */
+.dedication-art.neon {
+  --neon-red: #d92b20;
+  --neon-gold: #d99a1c;
+  --script: #111;
+}
+.neon .name {
+  font: 64px Monoton, sans-serif;
+  word-spacing: 14px;
+  text-anchor: middle;
+  fill: #7d4200;
+}
+.neon .for {
+  font: 34px var(--font-pen);
+  text-anchor: middle;
+  fill: var(--neon-red);
+}
+.hero-stage:has(.night) .dedication-art.neon {
+  --neon-red: #ff5a48;
+  --neon-gold: #ffc94d;
+  --script: #fff;
+}
+.hero-stage:has(.night) .neon .name {
+  fill: #ffd57a;
+  filter: drop-shadow(0 0 5px #ffab2ecc);
+}
+@media (min-width: 640px) and (min-aspect-ratio: 6/5),
+  (orientation: landscape) and (max-height: 500px) {
+  /* Beside the singers, the name hangs in the night sky whatever the ground. */
+  body:not(.composing) .dedication-art.neon {
+    --neon-red: #ff5a48;
+    --neon-gold: #ffc94d;
+    --script: #fff;
+    max-height: 34dvh;
+  }
+  body:not(.composing) .neon .name {
+    fill: #ffd57a;
+    filter: drop-shadow(0 0 5px #ffab2ecc);
+  }
+}
+
+/* A shorter editor: a note, a city, some words. */
+.note-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-serif);
+  margin-block-end: -0.5rem;
+}
+#suggest-note,
+#copy-text,
+#spread-joy #undo-message {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0 0 1rem;
+  font: 1.2rem/1.2 var(--font-pen);
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--yule-red);
+  text-underline-offset: 0.25em;
+}
+#own-note {
+  margin: 0;
+}
+#own-note textarea {
+  width: 100%;
+}
+#copy-text {
+  flex: none;
+}
+#spread-joy .mix h3 {
+  margin: 0;
+  font: 1.5rem/1.2 var(--font-pen);
+}
+.seed-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.seed-row h3 {
+  flex: 1;
+  white-space: nowrap;
+}
+#spread-joy #seed-input {
+  width: 7.5rem;
+  min-height: 44px;
+  padding: 0.2rem 0.6rem;
+  text-align: center;
+  appearance: textfield;
+  font: 1.25rem var(--font-pen);
+  color: var(--fg);
+  background: var(--panel-input-bg);
+  border: 1px solid var(--control-edge);
+  border-radius: 0.3rem;
+}
+#seed-input::-webkit-inner-spin-button {
+  display: none;
+}
+#new-seed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  font: 1.25rem/1.1 var(--font-pen);
+  text-box: normal;
+  color: var(--fg);
+  background: none;
+  border: 1px solid;
+  border-radius: 2rem;
+}
+#new-seed svg {
+  width: 1.3rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #new-seed svg {
+    transition: rotate 300ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  #new-seed:active svg {
+    rotate: 90deg;
+  }
+}
+@container (width < 27rem) {
+  .seed-row h3 { flex-basis: 100%; }
+  #spread-joy #seed-input { flex: 1; }
+}
+#seed-verse {
+  margin: 0.5rem 0 0;
+  min-height: 2lh;
+  white-space: pre-line;
+  font: 1.2rem/1.35 var(--font-pen);
+  color: var(--fg);
+}
+#seed-status:empty,
+#mix-status:empty {
+  display: none;
+}
+.verse-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 0.75rem;
+}
+#spread-joy #download-card {
+  color: var(--fg);
+  background: none;
 }
