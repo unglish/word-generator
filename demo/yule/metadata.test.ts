@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const page = "https://unglish.co.uk/yule/";
-const poster = new URL("yule-og-poster.png", page).href;
+const poster = new URL("yule-og-card.png", page).href;
 const html = readFileSync(new URL("../yule.html", import.meta.url), "utf8");
 const head = html.split("</head>")[0];
 
@@ -40,7 +40,7 @@ describe("Yuletide link previews", () => {
     for (const key of ["og:image", "og:image:secure_url", "twitter:image"]) {
       expect(metadata(key)).toBe(poster);
     }
-    const png = readFileSync(new URL("../yule-og-poster.png", import.meta.url));
+    const png = readFileSync(new URL("../yule-og-card.png", import.meta.url));
     expect(metadata("og:image:type")).toBe("image/png");
     expect(metadata("og:image:width")).toBe(String(png.readUInt32BE(16)));
     expect(metadata("og:image:height")).toBe(String(png.readUInt32BE(20)));
