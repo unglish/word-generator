@@ -254,6 +254,62 @@ describe("createRenderLoopController", () => {
     expect(controller.isRunning()).toBe(false);
   });
 
+  it("revive restarts a loop that missed the observer's return to view", () => {
+    const harness = setupLoopHarness();
+    const target = { id: "head" } as unknown as Element;
+    const onFrame = vi.fn();
+    const onResume = vi.fn();
+    const controller = createRenderLoopController({ target, onFrame, onResume });
+    controller.start();
+    harness.observers[0].trigger(false);
+    expect(controller.isRunning()).toBe(false);
+
+    // Off screen or hidden: revive leaves the loop paused.
+    controller.revive(false, performance.now());
+    expect(controller.isRunning()).toBe(false);
+    harness.setDocumentHidden(true);
+    controller.revive(true, performance.now());
+    expect(controller.isRunning()).toBe(false);
+    harness.setDocumentHidden(false);
+    expect(controller.isRunning()).toBe(false);
+
+    // On screen, with no intersection event: revive draws again.
+    controller.revive(true, performance.now());
+    expect(controller.isInView()).toBe(true);
+    expect(controller.isRunning()).toBe(true);
+    expect(onResume).toHaveBeenCalledTimes(2);
+    harness.flushFrame(16);
+    expect(onFrame).toHaveBeenCalledTimes(1);
+
+    controller.dispose();
+    controller.revive(true, performance.now());
+    expect(controller.isRunning()).toBe(false);
+  });
+
+  it("revive asks again for a frame that never arrived, and leaves a healthy loop alone", () => {
+    const harness = setupLoopHarness();
+    const target = { id: "head" } as unknown as Element;
+    const onFrame = vi.fn();
+    const controller = createRenderLoopController({ target, onFrame });
+    controller.start();
+    harness.flushFrame(16);
+    expect(harness.mockRaf).toHaveBeenCalledTimes(2);
+
+    controller.revive(true, performance.now());
+    expect(harness.mockRaf).toHaveBeenCalledTimes(2);
+    expect(harness.mockCancelRaf).not.toHaveBeenCalled();
+
+    // The pending frame is lost: three seconds pass with no callback.
+    controller.revive(true, performance.now() + 3000);
+    expect(harness.mockCancelRaf).toHaveBeenCalledTimes(1);
+    expect(harness.mockRaf).toHaveBeenCalledTimes(3);
+    expect(controller.isRunning()).toBe(true);
+    harness.flushFrame(32);
+    expect(onFrame).toHaveBeenCalledTimes(2);
+
+    controller.dispose();
+  });
+
   it("defaults to inView = true when IntersectionObserver is unavailable", () => {
     const harness = setupLoopHarness({ withIntersectionObserver: false });
     const target = { id: "head" } as unknown as Element;
