@@ -20,8 +20,10 @@ const POSTER_W = 1200;
 const POSTER_H = 630;
 const BASE = process.env.YULE_OG_URL || "http://127.0.0.1:5173/yule.html";
 const OUT_NAME = "yule-og-card.png";
-// Controls that would read as clickable in a still preview.
-const HIDE_CSS = "#spread-joy-btn, .panel-colophon > * { visibility: hidden !important; }";
+// Controls that would read as clickable in a still preview, and the carol name, since
+// the card can sing any carol.
+const HIDE_CSS =
+  "#spread-joy-btn, .panel-colophon > *, .transport-status { visibility: hidden !important; }";
 
 async function waitHttp(url, timeoutMs = 90_000) {
   const start = Date.now();
