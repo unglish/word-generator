@@ -570,6 +570,8 @@ function getChoreographySnapshot(): ChoreographySnapshot {
   };
 }
 
+/** How long the fireworks last when midnight strikes and nobody is singing. */
+const CELEBRATION_SEC = 45;
 const aurora = mountSky($<HTMLCanvasElement>("aurora"), stage.sky ?? paintAurora);
 let greeting: {startAt: number; track: ReturnType<typeof greetingTrack>} | undefined;
 
@@ -1577,6 +1579,18 @@ setTransportTime("");
 setSkipPreludeVisible(false);
 syncControlsFromState();
 if (writing && !incoming) spreadJoyBtn.click();
+stage.midnight?.(() => {
+  // A choir that is already singing has the sky.
+  const start = performance.now();
+  const celebrate = (now: number) => {
+    if (state.kind !== "ready") return;
+    const seconds = Math.max(0, now - start) / 1000;
+    if (seconds > CELEBRATION_SEC) return aurora.clear();
+    aurora.draw(seconds, 100);
+    requestAnimationFrame(celebrate);
+  };
+  requestAnimationFrame(celebrate);
+});
 // The name is measured in its own typeface, so draw it again once that arrives.
 void stage.dedication?.ready().then(() => renderDedicationBanner(currentDedication().bannerTarget, true)).catch(() => {});
 

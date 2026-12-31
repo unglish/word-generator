@@ -18,6 +18,8 @@ export interface Stage {
   readonly dedication?: { readonly draw: (name: string) => SVGSVGElement | null; readonly ready: () => Promise<unknown> };
   /** Greetings to suggest, for an editor with one button for them. */
   readonly notes?: readonly string[];
+  /** Watches the clock, and calls back when the sky should celebrate without the choir. */
+  readonly midnight?: (celebrate: () => void) => void;
   /** Loads bodies for the singers, who then stand in the scene instead of on the television. */
   readonly figures?: () => Promise<(part: VoicePartId) => Figure>;
 }

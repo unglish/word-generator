@@ -52,6 +52,34 @@ test("each visit has its own words, a button changes them and a typed number app
   await expect(verse).toContainText("Should hyseres het be all mancimed");
 });
 
+for (const [timezoneId, clock] of [["America/Denver", "02:00:"], ["America/Vancouver", "02:00:"], ["Asia/Dubai", "Happy New Year!"], ["Europe/London", "Happy New Year!"], ["Pacific/Honolulu", "05:00:"]]) {
+  test.describe(timezoneId, () => {
+    test.use({ timezoneId });
+    test("the countdown follows the visitor's timezone, not the city on show", async ({ page }) => {
+      await page.clock.install({ time: new Date("2027-01-01T04:59:30Z") });
+      await page.goto("/nye.html?scene=dubai");
+      await expect(page.locator("#tv-title .countdown")).toContainText(clock);
+      await expect(page.locator("#place")).toHaveText("Dubai");
+    });
+  });
+}
+
+test.describe("at midnight", () => {
+  test.use({ timezoneId: "America/New_York" });
+  test("the clock gives way to a greeting and fireworks", async ({ page }) => {
+    await page.clock.install({ time: new Date("2027-01-01T04:59:57Z") });
+    await page.goto("/nye.html?scene=times-square");
+    const countdown = page.locator("#tv-title .countdown");
+    await expect(countdown).toContainText("2027 reaches you in");
+    const lit = () => page.locator("#aurora").evaluate((canvas: HTMLCanvasElement) =>
+      canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data.some((v) => v > 0));
+    expect(await lit()).toBe(false);
+    await page.clock.runFor(5000);
+    await expect(countdown).toContainText("Happy New Year!");
+    await expect.poll(lit).toBe(true);
+  });
+});
+
 test("a suggested note greets the friend by name and can be undone", async ({ page }) => {
   await page.goto("/nye.html?write=1");
   await page.locator("#recipient").fill("Aunt Mabel");

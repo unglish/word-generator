@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkGrammar } from "../grammar/index.js";
 import { CAROL_BY_ID } from "../yule/carols.ts";
+import { timeLeft } from "./countdown.ts";
 import { NEW_YEAR, YULETIDE, yearRungIn } from "../yule/edition.ts";
 import { FUNCTION_WORD_PHONETICS, getYuleLexicon } from "../yule/grammar.ts";
 import { buildYuleBroadsheet, formatLineText, formatShareText } from "../yule/lyrics.ts";
@@ -130,5 +131,16 @@ describe("New Year card links", () => {
   it("rings in next January's year until the summer", () => {
     expect(yearRungIn(new Date(2026, 11, 31))).toBe(2027);
     expect(yearRungIn(new Date(2027, 0, 2))).toBe(2027);
+  });
+
+  it("counts down to midnight on the device's own clock", () => {
+    expect(timeLeft(new Date(2026, 11, 31, 15, 34, 4))).toEqual({ days: 0, hours: 8, minutes: 25, seconds: 56 });
+    expect(timeLeft(new Date(2026, 11, 30, 23, 59, 59))).toEqual({ days: 1, hours: 0, minutes: 0, seconds: 1 });
+    expect(timeLeft(new Date(2026, 11, 31, 23, 59, 59, 999))).toEqual({ days: 0, hours: 0, minutes: 0, seconds: 1 });
+    expect(timeLeft(new Date(2027, 0, 1))).toBeNull();
+    expect(timeLeft(new Date(2027, 0, 20))).toBeNull();
+    // An hour before midnight in British Columbia, where clocks no longer change.
+    const eleven = new Date("2027-01-01T06:00:00Z");
+    expect(timeLeft(eleven, "America/Vancouver")).toEqual({ days: 0, hours: 1, minutes: 0, seconds: 0 });
   });
 });

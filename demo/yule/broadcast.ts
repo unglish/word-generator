@@ -23,6 +23,8 @@ export function mountBroadcast(onChange: (scene: Scene) => void, { edition, citi
   const art = document.querySelector<HTMLElement>("#scenery")!;
   const channel = document.querySelector<HTMLButtonElement>("#channel")!;
   const playRing = document.querySelector<HTMLElement>("#play-ring")!;
+  // The New Year card names the city on show, since its button names the next one.
+  const place = document.getElementById("place");
   picker.style.setProperty("--scene-count", String(SCENES.length));
   let dialStep = 0;
   let selected = -1,
@@ -106,6 +108,7 @@ export function mountBroadcast(onChange: (scene: Scene) => void, { edition, citi
     // Only trusted, generated vector paths enter this layer. No message text.
     art.innerHTML = drawings((frame) => illustratedFrame(mobile, selected, frame, bleed, extension, cities?.[scene]));
     buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === selected)));
+    if (place) place.textContent = scene;
     channel.title = "Next scene · " + SCENES[(selected + 1) % SCENES.length];
     channel.setAttribute("aria-label", channel.title);
     if (figures) channel.textContent = `On to ${SCENES[(selected + 1) % SCENES.length]}`;

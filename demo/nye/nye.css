@@ -405,3 +405,42 @@ body:has(.night) .panel-colophon a {
   color: var(--fg);
   background: none;
 }
+
+/* The time left, written where the title was. */
+.counting .show-name {
+  display: none;
+}
+.countdown-lead,
+.countdown-clock {
+  display: block;
+}
+.countdown-lead {
+  font-size: 0.8em;
+}
+.night .countdown-clock {
+  color: #ffd57a;
+  filter: drop-shadow(0 0 5px #ffab2ecc);
+}
+.countdown-clock {
+  margin-block-start: 0.06em;
+  font: 1.12em/1 Monoton, var(--font-pen);
+  white-space: nowrap;
+}
+.countdown-clock i {
+  display: inline-block;
+  width: 0.86em;
+  font-style: normal;
+}
+.countdown-clock .colon {
+  width: 0.4em;
+}
+#place {
+  font: 1.08rem/1.3 var(--font-pen);
+}
+#place:not(:empty)::after {
+  content: " ·";
+}
+.transport-meta:has(#status:empty) #place,
+.transport-meta:has(#status.error) #place {
+  display: none;
+}

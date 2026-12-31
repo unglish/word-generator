@@ -63,7 +63,7 @@
         <div id="broadcast-set">
           <div id="scenery" aria-hidden="true"></div>
           <div id="tube">
-            <div id="tv-title" aria-hidden="true">The Unglish New Year<br>Countdown to <span data-new-year>2027</span></div>
+            <div id="tv-title"><div class="show-name" aria-hidden="true">The Unglish New Year<br>Countdown to <span data-new-year>2027</span></div></div>
             <div id="head-frame"><div id="head"></div></div>
             <button type="button" id="tune" aria-label="Play song with the choir"></button>
             <div class="karaoke-root" id="karaoke-root" data-mode="idle" aria-live="off">
@@ -98,6 +98,7 @@
           <div class="transport-bar">
             <div id="signed" dir="auto"></div>
             <div class="transport-meta">
+              <span class="transport-status" id="place"></span>
               <div class="transport-status" id="status" role="status" aria-live="polite"></div>
               <span class="transport-status" id="status-progress" aria-live="off"></span>
               <span class="transport-time" id="transport-time" aria-live="off"></span>

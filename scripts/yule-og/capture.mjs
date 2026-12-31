@@ -25,7 +25,9 @@ const OUT_NAME = `${CARD}-og-card.png`;
 // Controls that would read as clickable in a still preview, and the carol name, since
 // the card can sing any carol.
 const HIDE_CSS =
-  "#spread-joy-btn, #channel:not(.knob), .panel-colophon > *, .transport-status { visibility: hidden !important; }";
+  "#spread-joy-btn, #channel:not(.knob), .panel-colophon > *, .transport-status { visibility: hidden !important; }" +
+  // A still picture cannot count down.
+  ".counting .show-name { display: block !important; } .countdown { display: none !important; }";
 
 async function waitHttp(url, timeoutMs = 90_000) {
   const start = Date.now();
