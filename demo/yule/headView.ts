@@ -67,8 +67,8 @@ export interface HeadChoreographyPose {
 /** A body for one head, drawn in the head's own space. */
 export interface Figure {
   readonly group: THREE.Group;
-  /** Moves with the head and hides what is behind it. */
-  readonly backing: THREE.Group;
+  /** Fills the head, which is see-through without it. */
+  readonly skin?: { readonly fill: string; readonly edge: string };
   /** Height of the soles, below zero. */
   readonly feet: number;
   update(time: number, beat: number, energy: number): void;
@@ -1086,7 +1086,7 @@ export function mountYuleChoir(
     const figure = opts?.figures?.(cfg.part);
     if (figure) {
       slotRoot.add(figure.group);
-      localOffset.add(figure.backing);
+      if (figure.skin) anatomy.wearSkin(figure.skin);
     }
 
     const activeBuild = HEADPIECE_BUILDERS[cfg.hat](model.tract.scale, headpieceColors());
@@ -1111,7 +1111,6 @@ export function mountYuleChoir(
     disposeGroup(rt.headpieceAnchor);
     if (rt.figure) {
       disposeGroup(rt.figure.group);
-      disposeGroup(rt.figure.backing);
     }
     rt.anatomy.dispose();
     rt.model.dispose();
@@ -1470,7 +1469,6 @@ export function mountYuleChoir(
         const party = reducedMotion || choreoSnap.mode === "idle" || choreoSnap.mode === "decree" ? 0 : 1;
         const hop = party * 0.9 * Math.abs(Math.sin(beat * Math.PI));
         rt.figure.group.scale.setScalar(scale);
-        rt.figure.backing.scale.setScalar(scale);
         rt.slotRoot.position.y = rt.figure.feet * (1 - scale) + hop;
         rt.figure.update(reducedMotion ? 1 : bobClock, beat, party * (0.6 + 0.4 * voicing));
       }

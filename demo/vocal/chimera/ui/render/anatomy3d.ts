@@ -24,6 +24,7 @@ import { V, heat, pressureLevel, clearHex, particleColor, sparkColor } from "../
 import { catmullRom, rotateAbout, type Vec } from "./geom.ts";
 import { chaikin, type Pt } from "./vector.ts";
 import { Beams, Poly } from "./beams3d.ts";
+import { Skin, type SkinColors, type SkinShape } from "./skin3d.ts";
 import { bodyPoint, buildProfile, Gaze, jawAngle, wallX } from "./profile.ts";
 import type { ViewFlags } from "./anatomy.ts";
 import { Expression } from "./expression.ts";
@@ -201,6 +202,22 @@ interface Skinned {
   a: Float32Array;
   w: Float32Array;
   c: Float32Array;
+}
+
+/** The whole surface, lips included, as rings for a solid skin. */
+function skinShape(head: Shape, k: number): SkinShape {
+  const points: number[] = [], half: number[] = [];
+  let around = 0;
+  for (let y = head.y0 + 0.02 * k; y < head.y1; y += 0.5 * k) {
+    const s = head.at(y);
+    if (!s || s.W < 0.2 * k) continue;
+    halfRing(s, Math.min(0.6 * s.W, 3.6 * k), half);
+    const n = half.length / 2;
+    around = 2 * n - 2;
+    for (let i = 0; i < n; i++) points.push(half[2 * i], y, half[2 * i + 1]);
+    for (let i = n - 2; i > 0; i--) points.push(half[2 * i], y, -half[2 * i + 1]);
+  }
+  return { points: new Float32Array(points), around, margin: 0.32 * k };
 }
 
 /** everything that only depends on the body, in the rest pose (jaw closed) */
@@ -672,6 +689,50 @@ export class Anatomy3D {
   /** the narrowest constriction this frame (for the measurement label), body cm */
   caliper: { x: number; y: number; z: number; area: number } | null = null;
 
+  private skin: {
+    readonly mesh: Skin;
+    rest: Rest | null;
+    /** the points that the jaw or the cheeks carry, and by how much */
+    moving: number[];
+    w: Float32Array;
+    c: Float32Array;
+    phi: number;
+    puff: number;
+  } | null = null;
+
+  /** Fill the head with a flat colour behind its lines. */
+  wearSkin(colors: SkinColors): void {
+    this.skin?.mesh.dispose();
+    this.skin?.mesh.group.removeFromParent();
+    const mesh = new Skin(colors);
+    this.beams.group.add(mesh.group);
+    this.skin = { mesh, rest: null, moving: [], w: new Float32Array(), c: new Float32Array(), phi: 0, puff: 0 };
+  }
+
+  private poseSkin(rest: Rest, k: number, phi: number): void {
+    const skin = this.skin;
+    if (!skin) return;
+    if (skin.rest !== rest) {
+      const shape = skinShape(rest.head, k), p = shape.points, ph = rest.model.bodyParams.pharynx;
+      skin.rest = rest;
+      skin.w = new Float32Array(p.length / 3).map((_, i) => jawWeight(k, ph, p[3 * i], p[3 * i + 1]));
+      skin.c = new Float32Array(p.length / 3).map((_, i) => cheekWeight(k, ph, p[3 * i], p[3 * i + 1]));
+      skin.moving = [...skin.w.keys()].filter((i) => skin.w[i] !== 0 || skin.c[i] !== 0);
+      skin.phi = skin.puff = 0;
+      skin.mesh.shape(shape);
+    }
+    if (Math.abs(phi - skin.phi) < 1e-4 && Math.abs(this.face.puff - skin.puff) < 1e-3) return;
+    skin.phi = phi;
+    skin.puff = this.face.puff;
+    skin.mesh.pose(skin.moving, (i, x, y, z, out) => {
+      const [dx, dz] = puffAt(k, skin.c[i], z, this.face.puff);
+      const [px, py] = rotXY(x + dx, y, rest.condyle, phi * skin.w[i]);
+      out[3 * i] = px;
+      out[3 * i + 1] = py;
+      out[3 * i + 2] = z + dz;
+    });
+  }
+
   constructor() {
     this.scene.add(this.beams.group);
     this.scene.fog = new THREE.Fog(clearHex, 50, 100);
@@ -679,6 +740,7 @@ export class Anatomy3D {
   }
 
   dispose(): void {
+    this.skin?.mesh.dispose();
     this.beams.dispose();
   }
 
@@ -795,6 +857,7 @@ export class Anatomy3D {
     const line = (pts: Vec[], color: string, w: number, o: { alpha?: number; hot?: boolean; close?: boolean } = {}, fade = cut) => B.line(flat(pts), pts.length, color, w, { ...o, alpha: (o.alpha ?? 1) * fade });
     const rot = (x: number, y: number, ang: number): [number, number] => (ang === 0 ? [x, y] : rotXY(x, y, C, ang));
     this.k = k;
+    this.poseSkin(rest, k, phi);
 
     // ---- the fixed and jaw-carried structures
     for (const g of rest.fixed) for (const l of g.lines) B.line(l, l.length / 3, g.color, g.width, { alpha: g.alpha, hot: g.hot });

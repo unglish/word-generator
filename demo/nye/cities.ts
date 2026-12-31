@@ -5,10 +5,14 @@ import {
   barricade, bus, camel, capybara, coconut, corgi, corkHat, crown, gull, highlandCow, kangaroo, operaHouse,
   palm, partyHat, phoneBox, pigeon, piper, sailboat, scottie, straw, tam, taxi, torch, toucan,
 } from "./locals.ts";
+import { litShape, moonAge } from "./moonPhase.ts";
 import { yearRungIn, type NEW_YEAR_SCENES } from "../yule/edition.ts";
 
 const W = "#fff";
 const K = "#080808";
+/** The moon as it is lit now, seen from the northern or the southern half of the world. */
+const tonight = (southern = false) => (r: number) => litShape(moonAge(new Date()), r, southern);
+
 const YEAR = String(yearRungIn(new Date()));
 
 /** A firework drawn in ink. While the song plays, nye.css makes it flash. */
@@ -168,6 +172,7 @@ const timesSquare: City = {
 };
 
 const dubai: City = {
+  moonlight: tonight(),
   sky(e) {
     const m = e.mobile;
     const base = e.height + 40;
@@ -231,6 +236,7 @@ const dubai: City = {
 };
 
 const sydney: City = {
+  moonlight: tonight(true),
   sky(e) {
     const m = e.mobile;
     const { x } = e.disc;
@@ -362,6 +368,7 @@ const london: City = {
 };
 
 const rio: City = {
+  moonlight: tonight(true),
   sky(e) {
     const m = e.mobile;
     const peaks = m
@@ -407,6 +414,7 @@ const rio: City = {
 };
 
 const edinburgh: City = {
+  moonlight: tonight(),
   sky(e) {
     const m = e.mobile;
     const castle = e.cartoon((p) =>

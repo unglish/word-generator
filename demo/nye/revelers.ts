@@ -372,28 +372,24 @@ function grand(group: THREE.Group): Move[] {
 
 const DRESS: Readonly<Record<VoicePartId, (group: THREE.Group) => Move[]>> = { treble: evening, lead: party, bass: grand };
 
+/** Party colours, one each, so that nobody is lost against the moon or the fireworks. */
+const SKIN: Readonly<Record<VoicePartId, NonNullable<Figure["skin"]>>> = {
+  treble: { fill: "#b8286f", edge: WHITE },
+  lead: { fill: "#b5771a", edge: WHITE },
+  bass: { fill: "#14868f", edge: WHITE },
+};
+
 /** Dress a singer. The glasses go up on the beat, and higher when they sing. */
 export function reveler(part: VoicePartId): Figure {
   const group = new THREE.Group();
   const moves = DRESS[part](group);
   const offset = { treble: 0, lead: 1, bass: 2 }[part];
 
-  // A dark shape inside the see-through head, so the city stays behind it.
-  const backing = new THREE.Group();
-  for (const [at, r, stretch] of [
-    [v(-0.6, 13, 0), 9, [0.98, 1.24, 0.84]],
-    [v(2.4, 4, 0), 5.4, [0.95, 0.9, 0.8]],
-    [v(-1.6, -4, 0), 4, [0.95, 1.6, 0.95]],
-  ] as const) {
-    const mesh = ball(backing, at, r, INK, stretch);
-    mesh.renderOrder = -1;
-    (mesh.material as THREE.MeshBasicMaterial).depthWrite = false;
-  }
   const update = (time: number, beat: number, energy: number) => {
     const pulse = Math.abs(Math.sin(beat * Math.PI));
     const lift = energy * (0.25 + 0.75 * pulse) + 0.12 * Math.sin(time * 0.9 + offset * 2);
     for (const move of moves) move(time + offset * 3.7, lift);
   };
   update(1, 0, 0);
-  return { group, backing, feet: FEET, update };
+  return { group, skin: SKIN[part], feet: FEET, update };
 }

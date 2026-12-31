@@ -74,6 +74,8 @@ export interface City {
   readonly players: (easel: Easel) => string;
   /** From the ground line down, with whoever is standing on it. The singers stand near y = 480. */
   readonly ground: (easel: Easel) => string;
+  /** The lit part of a moon of radius r, as a path. Without it the moon is eclipsed. */
+  readonly moonlight?: (r: number) => string;
   /** The ground is dark, so the lyrics on it are light. */
   readonly night?: boolean;
 }
@@ -93,7 +95,7 @@ export function illustratedFrame(m: boolean, index: number, frame: number, bleed
     );
   const cartoon = (draw: (p: Pen, k: number, r: () => number) => string) => draw(stroke, frame, dice(57));
   const layer = (small: boolean, art: string, c: string) => svg(small ? 390 : 1000, height, art, c);
-  function corona(m: boolean, peaks?: readonly (readonly [number, number, number])[]) {
+  function corona(m: boolean, peaks?: readonly (readonly [number, number, number])[], lit?: (r: number) => string) {
     const w = m ? 390 : 1000,
       h = height,
       r = dice(270),
@@ -137,9 +139,10 @@ export function illustratedFrame(m: boolean, index: number, frame: number, bleed
       w * 0.49,
       rad + (m ? 53 : 42) + shift,
       rim +
-        "<circle class=\"umbra\" r=\"" +
-        rad +
-        "\" fill=\"#030303\" stroke=\"#fff\" stroke-width=\"2\"/>" +
+        (lit
+          ? `<circle r="${rad}" fill="#030303" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/>` +
+            `<g class="umbra">${path(lit(rad), "#5c5c5c", "#fff", 2)}</g>`
+          : `<circle class="umbra" r="${rad}" fill="#030303" stroke="#fff" stroke-width="2"/>`) +
         lunarSurface(rad) +
         group(0, 0, star(0, 0, 32, "white") + oval(0, 0, 7, 7, "white", 2), 1, 18).replace(
           "translate(0 0)",
@@ -720,7 +723,7 @@ export function illustratedFrame(m: boolean, index: number, frame: number, bleed
       "cabinet",
     );
   }
-  const { stars, sun, mountains } = corona(m);
+  const { stars, sun, mountains } = corona(m, undefined, city?.moonlight);
   const width = m ? 390 : 1000;
   if (city) {
     const r = m ? 150 : 275;
