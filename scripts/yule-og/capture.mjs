@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Capture the 1200×630 link-preview image for the Yuletide card from the card page itself,
+ * Capture the 1200×630 link-preview image of a greeting card from the card page itself,
  * with its button and footer links hidden, so the preview always shows the current artwork.
  *
  *   node scripts/yule-og/capture.mjs --serve
+ *   node scripts/yule-og/capture.mjs --serve --card=nye
  */
 import { spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
@@ -18,12 +19,15 @@ const outDir = path.join(root, "demo");
 const tmpDir = path.join(root, "tmp/yule-og");
 const POSTER_W = 1200;
 const POSTER_H = 630;
-const BASE = process.env.YULE_OG_URL || "http://127.0.0.1:5173/yule.html";
-const OUT_NAME = "yule-og-card.png";
+const CARD = process.argv.includes("--card=nye") ? "nye" : "yule";
+const BASE = process.env.YULE_OG_URL || `http://127.0.0.1:5173/${CARD}.html`;
+const OUT_NAME = `${CARD}-og-card.png`;
 // Controls that would read as clickable in a still preview, and the carol name, since
 // the card can sing any carol.
 const HIDE_CSS =
-  "#spread-joy-btn, .panel-colophon > *, .transport-status { visibility: hidden !important; }";
+  "#spread-joy-btn, #channel:not(.knob), .panel-colophon > *, .transport-status { visibility: hidden !important; }" +
+  // A still picture cannot count down.
+  ".counting .show-name { display: block !important; } .countdown { display: none !important; }";
 
 async function waitHttp(url, timeoutMs = 90_000) {
   const start = Date.now();

@@ -1,0 +1,446 @@
+@font-face {
+  font-family: Monoton;
+  src: url("./monoton.woff2") format("woff2");
+  font-display: swap;
+}
+/* Confetti keeps its colours; the snow on the Christmas card is drawn white. */
+#snow-canvas {
+  filter: none;
+  opacity: 0.9;
+}
+/* Six names share the row, and "Edinburgh" has to fit on one line. */
+#scene-picker button {
+  font-size: min(1rem, 3.7cqi);
+}
+.city .singing {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* The ball waits high on its pole, and comes down as the choir gets ready. */
+.times-square .ballrig {
+  transform: translateY(-34px);
+}
+.mobile.times-square .ballrig {
+  transform: translateY(-26px);
+}
+.playing .times-square .ballrig {
+  transform: none;
+}
+.city .burst {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .playing .times-square .ballrig {
+    transition: transform 9s linear;
+  }
+  .playing .city .beat {
+    animation: conduct 1.2s cubic-bezier(0.4, 0, 0.5, 1) infinite;
+  }
+  .playing .city .cue {
+    animation: cueing 2.4s ease infinite;
+  }
+  .playing /* Six names share the row, and "Edinburgh" has to fit on one line. */
+#scene-picker button {
+  font-size: min(1rem, 3.7cqi);
+}
+.city .singing {
+    animation: choirmouth 1.2s ease infinite;
+  }
+  .playing .city .burst {
+    animation: ink-burst 2.4s ease-out infinite;
+  }
+  .playing .city .b1 {
+    animation-delay: -0.8s;
+  }
+  .playing .city .b2 {
+    animation-delay: -1.6s;
+  }
+  .city .wheel {
+    animation: big-wheel 160s linear infinite;
+  }
+  .city .flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: flicker 0.5s steps(2) infinite alternate;
+  }
+  @keyframes ink-burst {
+    0% {
+      transform: scale(0.15);
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    45% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1.12) translateY(6px);
+      opacity: 0;
+    }
+  }
+  @keyframes big-wheel {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes flicker {
+    to {
+      transform: scale(0.86, 1.14) skewX(-5deg);
+    }
+  }
+}
+
+/* The singers stand in the open: no cabinet, glass or picture tube. */
+#cinema-world #tube {
+  z-index: 3;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  clip-path: none;
+}
+#tube::before,
+#tube::after {
+  content: none !important;
+}
+#scenery .bankfront {
+  z-index: 1;
+}
+#aurora {
+  z-index: 1;
+}
+#head-frame,
+.playing #head-frame {
+  inset: 0 0 13.2%;
+  overflow: visible;
+  mask-image: none;
+}
+#cinema-world.mobile #head-frame {
+  inset-block-end: 15.4%;
+}
+#head {
+  filter: brightness(1.7);
+}
+/* Lyrics, title and Play share the white ground, in ink. */
+#karaoke-root {
+  --fg: #111;
+  --muted: #111;
+  --yule-red: #c7261d;
+}
+#tube .karaoke-stage-line {
+  padding: 0;
+}
+#tube .karaoke-words {
+  font-size: clamp(14px, 4.6cqw, 2.4rem);
+  text-shadow: 0 0 0.12em white, 0 0 0.12em white, 0 0 0.3em white;
+}
+#tube .k-syl.sung {
+  color: #777;
+}
+#tube .k-syl.active {
+  color: #111;
+}
+#tube .karaoke-countin {
+  inset: auto -7% 0.1em auto;
+  font-size: 11cqw;
+}
+#cinema-world.mobile #karaoke-root {
+  inset-inline: 17% 1.5%;
+}
+#cinema-world.mobile #tube .karaoke-words {
+  font-size: 5.5cqw;
+}
+#cinema-world.mobile #tube .karaoke-countin {
+  inset: auto 0 0.1em auto;
+}
+#tv-title {
+  inset: auto 0 1.4%;
+  width: auto;
+  translate: none;
+  transform: rotate(-1.5deg);
+  font-size: 4.9cqw;
+  line-height: 1;
+  color: #111;
+}
+#cinema-world.mobile #tv-title {
+  inset-inline: 17% 2%;
+  font-size: 7.4cqw;
+}
+#tube #tune {
+  inset: auto 0 0;
+  height: 13%;
+}
+#tune:focus-visible,
+#play-toggle:focus-visible {
+  outline-color: #111;
+}
+#play-ring {
+  filter: invert(1);
+}
+/* A signpost to the next party. */
+#channel {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: max(12px, var(--inset-top));
+  left: max(clamp(16px, 2vw, 32px), var(--inset-left));
+  min-height: 44px;
+  padding: 0.4rem 0.2rem;
+  font: clamp(0.9rem, 5cqw, 1.34rem)/1.15 var(--font-pen);
+  text-box: normal;
+  color: white;
+  background: none;
+  border: 0;
+  text-shadow: 0 0 4px black, 0 0 8px black;
+}
+#channel::after {
+  content: " ⟶" / "";
+  font: 1rem serif;
+}
+#channel:hover {
+  color: #ff7262;
+}
+#channel:focus-visible {
+  outline: 3px solid white;
+}
+.composing #channel {
+  display: none;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #channel {
+    top: 4px;
+    font-size: 1.05rem;
+  }
+}
+
+/* Asphalt, water and wet cobbles are dark, so the card under them is too. */
+.hero-stage:has(.night) {
+  --paper: #0b0b0b;
+  --fg: #fff;
+  --muted: #cdcdcd;
+  background: #0b0b0b;
+  color: white;
+}
+.hero-stage:has(.night) #karaoke-root {
+  --fg: #fff;
+  --muted: #fff;
+  --yule-red: #ff7262;
+}
+.night #tube .karaoke-words {
+  text-shadow: 0 0 0.12em black, 0 0 0.3em black;
+}
+.night #tube .k-syl.sung {
+  color: #a5a5a5;
+}
+.night #tube .k-syl.active,
+.night #tv-title {
+  color: white;
+}
+.night #play-ring {
+  filter: none;
+}
+.night #tune:focus-visible,
+.night #play-toggle:focus-visible {
+  outline-color: white;
+}
+.composing .card-workspace:has(.night) {
+  background: #0b0b0b;
+}
+body:has(.night) .panel-colophon {
+  background: #0b0b0b;
+  color: #cdcdcd;
+}
+body:has(.night) .panel-colophon a {
+  color: inherit;
+}
+
+/* The name in neon. On pale ground the tubes are switched off, and read as ink. */
+.dedication-art.neon {
+  --neon-red: #d92b20;
+  --neon-gold: #d99a1c;
+  --script: #111;
+}
+.neon .name {
+  font: 64px Monoton, sans-serif;
+  word-spacing: 14px;
+  text-anchor: middle;
+  fill: #7d4200;
+}
+.neon .for {
+  font: 34px var(--font-pen);
+  text-anchor: middle;
+  fill: var(--neon-red);
+}
+.hero-stage:has(.night) .dedication-art.neon {
+  --neon-red: #ff5a48;
+  --neon-gold: #ffc94d;
+  --script: #fff;
+}
+.hero-stage:has(.night) .neon .name {
+  fill: #ffd57a;
+  filter: drop-shadow(0 0 5px #ffab2ecc);
+}
+@media (min-width: 640px) and (min-aspect-ratio: 6/5),
+  (orientation: landscape) and (max-height: 500px) {
+  /* Beside the singers, the name hangs in the night sky whatever the ground. */
+  body:not(.composing) .dedication-art.neon {
+    --neon-red: #ff5a48;
+    --neon-gold: #ffc94d;
+    --script: #fff;
+    max-height: 34dvh;
+  }
+  body:not(.composing) .neon .name {
+    fill: #ffd57a;
+    filter: drop-shadow(0 0 5px #ffab2ecc);
+  }
+}
+
+/* A shorter editor: a note, a city, some words. */
+.note-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-serif);
+  margin-block-end: -0.5rem;
+}
+#suggest-note,
+#copy-text,
+#spread-joy #undo-message {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0 0 1rem;
+  font: 1.2rem/1.2 var(--font-pen);
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--yule-red);
+  text-underline-offset: 0.25em;
+}
+#own-note {
+  margin: 0;
+}
+#own-note textarea {
+  width: 100%;
+}
+#copy-text {
+  flex: none;
+}
+#spread-joy .mix h3 {
+  margin: 0;
+  font: 1.5rem/1.2 var(--font-pen);
+}
+.seed-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.seed-row h3 {
+  flex: 1;
+  white-space: nowrap;
+}
+#spread-joy #seed-input {
+  width: 7.5rem;
+  min-height: 44px;
+  padding: 0.2rem 0.6rem;
+  text-align: center;
+  appearance: textfield;
+  font: 1.25rem var(--font-pen);
+  color: var(--fg);
+  background: var(--panel-input-bg);
+  border: 1px solid var(--control-edge);
+  border-radius: 0.3rem;
+}
+#seed-input::-webkit-inner-spin-button {
+  display: none;
+}
+#new-seed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  font: 1.25rem/1.1 var(--font-pen);
+  text-box: normal;
+  color: var(--fg);
+  background: none;
+  border: 1px solid;
+  border-radius: 2rem;
+}
+#new-seed svg {
+  width: 1.3rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #new-seed svg {
+    transition: rotate 300ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  #new-seed:active svg {
+    rotate: 90deg;
+  }
+}
+@container (width < 27rem) {
+  .seed-row h3 { flex-basis: 100%; }
+  #spread-joy #seed-input { flex: 1; }
+}
+#seed-verse {
+  margin: 0.5rem 0 0;
+  min-height: 2lh;
+  white-space: pre-line;
+  font: 1.2rem/1.35 var(--font-pen);
+  color: var(--fg);
+}
+#seed-status:empty,
+#mix-status:empty {
+  display: none;
+}
+.verse-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 0.75rem;
+}
+#spread-joy #download-card {
+  color: var(--fg);
+  background: none;
+}
+
+/* The time left, written where the title was. */
+.counting .show-name {
+  display: none;
+}
+.countdown-lead,
+.countdown-clock {
+  display: block;
+}
+.countdown-lead {
+  font-size: 0.8em;
+}
+.night .countdown-clock {
+  color: #ffd57a;
+  filter: drop-shadow(0 0 5px #ffab2ecc);
+}
+.countdown-clock {
+  margin-block-start: 0.06em;
+  font: 1.12em/1 Monoton, var(--font-pen);
+  white-space: nowrap;
+}
+.countdown-clock i {
+  display: inline-block;
+  width: 0.86em;
+  font-style: normal;
+}
+.countdown-clock .colon {
+  width: 0.4em;
+}
+#place {
+  font: 1.08rem/1.3 var(--font-pen);
+}
+#place:not(:empty)::after {
+  content: " ·";
+}
+.transport-meta:has(#status:empty) #place,
+.transport-meta:has(#status.error) #place {
+  display: none;
+}
