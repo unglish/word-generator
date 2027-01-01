@@ -65,9 +65,8 @@ it("downloads the voice engine again after a lost connection, and keeps the word
   const initChimera = vi.fn(async () => {}).mockRejectedValueOnce(new TypeError("Failed to fetch"));
   const page = await openPage({ initChimera });
   await vi.advanceTimersByTimeAsync(1000);
-  await until(() => expect(page.shows().status).toMatch(/ready/i));
+  await until(() => expect(page.shows()).toEqual({ word: "word 1", status: expect.stringMatching(/ready/i) as string }));
   expect(initChimera).toHaveBeenCalledTimes(2);
-  expect(page.shows().word).toBe("word 1");
 });
 
 it("keeps saying why there is no voice, and asks for a repair", async () => {

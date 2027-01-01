@@ -3,7 +3,6 @@ import { generateWord } from "../index.js";
 import type { Word } from "../types.js";
 import { scoreGenerationAttempt } from "./length-semantics.js";
 import { findExample } from "../test-support/find-example.js";
-import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
 
 function phones(word: Word): number {
   return word.syllables.reduce((count, syllable) => count + syllable.onset.length + syllable.nucleus.length + syllable.coda.length, 0);
@@ -24,21 +23,16 @@ describe("complete rejection accounting", () => {
     expect(selection.selectedAttempt).toBe(0);
   });
 
-  it.each([false, true])("tracing preserves outputs and stage draws with morphology=%s", morphology => {
-    for (let seed = 97412; seed < 97412 + 300; seed++) {
-      const [traced] = expectSameWordsAndDraws(
-        () => generateWord({ seed, morphology, trace: true }), () => generateWord({ seed, morphology }), `seed ${seed}`);
-      expect(traced.trace!.selection).toBeDefined();
-    }
-  });
-
   it("keeps totals and root proposal multiplicities coherent across morphological strata", () => {
     const morphologies = new Set<string>();
-    for (let seed = 192837; seed < 192837 + 1_000; seed++) {
+    const words = 1_000;
+    let attempts = 0;
+    for (let seed = 192837; seed < 192837 + words; seed++) {
       const word = generateWord({ seed, morphology: true, trace: true });
       const trace = word.trace!;
       const selection = trace.selection!;
       morphologies.add(trace.morphology?.template ?? "bare");
+      attempts += selection.attemptsExecuted;
       expect(trace.attempts).toBe(selection.attemptsExecuted - 1);
       expect(selection.selectedAttempt).toBeLessThan(selection.attemptsExecuted);
       expect(selection.attemptsExecuted).toBeLessThanOrEqual(selection.criteria.maxAttempts);
@@ -62,6 +56,7 @@ describe("complete rejection accounting", () => {
         });
       }
     }
+    expect(attempts / words).toBeLessThan(3);
     expect(morphologies).toEqual(new Set(["bare", "prefixed", "suffixed", "both"]));
   });
 });

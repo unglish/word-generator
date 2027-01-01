@@ -1,33 +1,26 @@
 import { expect, it } from "vitest";
 import { createGenerator, englishConfig, generateWord } from "../index.js";
-import { findExample, type WordSource } from "../test-support/find-example.js";
-import type { Word } from "../types.js";
+import { findExample } from "../test-support/find-example.js";
+import type { Syllable, Word } from "../types.js";
 
 const { stressedRootOpening, ...pronunciation } = englishConfig.pronunciation;
 const control = createGenerator({ ...englishConfig, pronunciation });
 const opened = (word: Word) => word.trace!.repairs.some(repair => repair.rule === "readStressedOpening");
+// Openings are rare, so each search starts a little before an example.
 const findOpening = (
   property: string,
   situation: (word: Word) => boolean,
-  generator: WordSource = { generateWord },
-  firstSeed = 918000000,
-) => findExample(word => opened(word) && situation(word), { property, firstSeed, limit: 20000, generator });
+  firstSeed: number,
+) => findExample(word => opened(word) && situation(word), { property, firstSeed, limit: 20000 });
 const closedFirst = (word: Word) => word.syllables[0].coda.length > 0;
 
-const openingCases: readonly [
-  string,
-  { baseline: WordSource; reading: WordSource; firstSeed?: number },
-  (word: Word) => boolean,
-][] = [
-  // #536 eliminated `echie`/`echist` in 918000000..918039999; open-first PU openings (~1 in 30k on ST4) hit `echance` at 918057863.
-  ["an open first syllable", { baseline: control, reading: { generateWord }, firstSeed: 918050000 }, (word: Word) => !closedFirst(word) && !word.syllables[1].stress],
-  ["a secondary second syllable", { baseline: control, reading: { generateWord } }, (word: Word) => word.syllables[1].stress === "ˌ"],
-  ["a closed first syllable", { baseline: control, reading: { generateWord } }, closedFirst],
-];
-
-it.each(openingCases)("replays only the winning opening after %s", (property, { baseline, reading, firstSeed }, situation) => {
-  const { seed, word: after } = findOpening(`an opening after ${property}`, situation, reading, firstSeed);
-  const before = baseline.generateWord({ seed, trace: true });
+it.each<[string, number, (word: Word) => boolean]>([
+  ["an open first syllable", 918013200, (word) => !closedFirst(word) && !word.syllables[1].stress],
+  ["a secondary second syllable", 918000000, (word) => word.syllables[1].stress === "ˌ"],
+  ["a closed first syllable", 918011200, closedFirst],
+])("replays only the winning opening after %s", (property, firstSeed, situation) => {
+  const { seed, word: after } = findOpening(`an opening after ${property}`, situation, firstSeed);
+  const before = control.generateWord({ seed, trace: true });
   expect(before.pronunciation).toMatch(/^ˈɪ/);
   expect(after.pronunciation).toBe(before.pronunciation.replace(/^ˈɪ/, "ˈɛ"));
   expect(after.written).toEqual(before.written);
@@ -38,40 +31,37 @@ it.each(openingCases)("replays only the winning opening after %s", (property, { 
   }));
   const plain = { ...after };
   delete plain.trace;
-  expect(plain).toEqual(reading.generateWord({ seed }));
+  expect(plain).toEqual(generateWord({ seed }));
 });
 
-it.each([
-  918009485, // the reading would respell ecache as echash
-  918001583, // prefixed
-  918002908, // suffixed
-])("keeps the complete trace at %i", seed => {
-  expect(generateWord({ seed, trace: true })).toEqual(control.generateWord({ seed, trace: true }));
-});
-
-const ikOpening = (word: Word) => {
-  const [first, second] = word.syllables;
+const ikOpening = ([first, second]: readonly Syllable[]) => {
   return !first.onset.length && first.nucleus.length === 1
     && first.nucleus[0].sound === "ɪ" && (first.coda[0] ?? second?.onset[0])?.sound === "k";
 };
-const bareIk = (word: Word) => word.trace!.morphology?.template === "bare" && ikOpening(word);
+const bareIk = (word: Word) => word.trace!.morphology?.template === "bare" && ikOpening(word.syllables);
 const bareIkE = (word: Word) => bareIk(word) && word.written.clean.startsWith("e");
 const primaryFirst = (word: Word) => word.syllables[0].stress === "ˈ";
 const twoSyllables = (word: Word) => word.syllables.length === 2;
 
-const english: readonly [WordSource, WordSource] = [control, { generateWord }];
+const affixed = (template: string) => (word: Word) => {
+  const root = word.lexical!.root;
+  return word.trace!.morphology?.template === template && root.length === 2 && root[0].stress === "ˈ" && ikOpening(root)
+    && word.trace!.baseSpelling!.surface.startsWith("e");
+};
 
-it.each([
-  ["an unstressed first syllable", english, (word: Word) => bareIkE(word) && twoSyllables(word)
-    && !word.syllables[0].stress],
-  ["a written i", english, (word: Word) => bareIk(word) && twoSyllables(word) && primaryFirst(word)
-    && word.written.clean.startsWith("i")],
-  ["a longer root", english, (word: Word) => bareIkE(word) && word.syllables.length > 2 && primaryFirst(word)],
-] as const)("keeps the complete trace after %s", (property, [baseline, generator], situation) => {
+it.each<[string, number, (word: Word) => boolean]>([
+  ["an unstressed first syllable", 918464300, (word) => bareIkE(word) && twoSyllables(word) && !word.syllables[0].stress],
+  ["a written i", 918477200, (word) => bareIk(word) && twoSyllables(word) && primaryFirst(word) && word.written.clean.startsWith("i")],
+  ["a longer root", 918460000, (word) => bareIkE(word) && word.syllables.length > 2 && primaryFirst(word)],
+  ["a prefix", 918064600, affixed("prefixed")],
+  ["a root with a suffix", 918001400, affixed("suffixed")],
+  ["ecc, which the new vowel would respell", 918003200, (word) =>
+    bareIk(word) && twoSyllables(word) && primaryFirst(word) && word.written.clean.startsWith("ecc")],
+])("keeps the complete trace after %s", (property, firstSeed, situation) => {
   const { seed, word } = findExample(situation, {
-    generator: baseline, property: `a declined opening after ${property}`, firstSeed: 918460000, limit: 20000,
+    generator: control, property: `a declined opening after ${property}`, firstSeed, limit: 20000,
   });
-  expect(generator.generateWord({ seed, trace: true })).toEqual(word);
+  expect(generateWord({ seed, trace: true })).toEqual(word);
 });
 
 it("rejects an inventory mismatch", () => {
@@ -95,7 +85,7 @@ it("keeps the original vowel when the target is banned before the coda", () => {
       },
     },
   });
-  const { seed } = findOpening("an opening before a coda k", closedFirst);
+  const { seed } = findOpening("an opening before a coda k", closedFirst, 918011200);
   const word = generator.generateWord({ seed, trace: true });
   const kept = control.generateWord({ seed, trace: true });
   expect(word.written.clean).toBe(kept.written.clean);

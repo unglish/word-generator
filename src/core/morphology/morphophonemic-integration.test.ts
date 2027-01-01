@@ -250,11 +250,28 @@ describe("atomic morphophonemic legality", () => {
     ).toBe("ass");
   });
 
-  it("keeps enabled public trace/plain output and stage draws equal", () => {
-    const generator = createGenerator(englishConfig);
-    for (let seed = 20261003; seed < 20261003 + 100; seed++) {
-      expectSameWordsAndDraws(() => generator.generateWord({ seed, trace: true }), () => generator.generateWord({ seed }), `seed ${seed}`);
+  it("gives the same words and stage draws with tracing on or off, whatever happens where an affix joins", () => {
+    // Default words seldom show these events, so give each a prefix and one of five suffixes that do.
+    const { suffixes, ...morphology } = englishConfig.morphology!;
+    const generator = createGenerator({
+      ...englishConfig,
+      morphology: {
+        ...morphology,
+        fittedSuffixes: undefined,
+        suffixes: suffixes.filter(({ written }) => ["ity", "al", "ize", "ing", "s"].includes(written)).map((suffix) => ({ ...suffix, frequency: 1 })),
+        templateWeights: { bare: 0, prefixed: 0, suffixed: 0, both: 1 },
+      },
+    });
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 150; seed++) {
+      const [{ trace }] = expectSameWordsAndDraws(() => generator.generateWord({ seed, trace: true }), () => generator.generateWord({ seed }), `seed ${seed}`);
+      if (trace!.morphology!.alternations) seen.add("sound change");
+      if (trace!.morphology!.hostRedraws) seen.add("suffix redrawn");
+      if (trace!.morphology!.secondSuffix) seen.add("second suffix");
+      if (trace!.repairs.some(({ rule }) => rule === "repairAffixBoundaryNucleus")) seen.add("vowel repaired");
+      if (trace!.structural.some(({ event }) => event === "morphHiatusDecision")) seen.add("two vowels meet");
     }
+    expect([...seen].sort()).toEqual(["second suffix", "sound change", "suffix redrawn", "two vowels meet", "vowel repaired"]);
   });
 
   it("blocks ity-velar-softening on /sk/ roots under English policy", () => {

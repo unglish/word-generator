@@ -26,8 +26,14 @@ function sJoin(test: (syllable: Syllable) => boolean, generator = control) {
   };
 }
 
-function licensedJoin(target: string) {
-  return sJoin(syllable => rule(target).rimes.some(licensed => rime(syllable) === licensed.join()));
+/** Where each search starts, just before its first example, because these joins are rare: one root in 15,000 for /ʃ/. A search that starts too late only takes longer. */
+const FIRST_SEEDS = { "ʃ": 19_900, t: 600 };
+
+function findLicensedJoin(target: keyof typeof FIRST_SEEDS) {
+  return searchSeeds(
+    { property: `a root /ŋk.s/ join before a rime licensed for /${target}/`, firstSeed: FIRST_SEEDS[target], limit: 30_000 },
+    sJoin(syllable => rule(target).rimes.some(licensed => rime(syllable) === licensed.join())),
+  );
 }
 
 /** A join whose nucleus begins a licensed rime but whose complete rime is licensed by no rule. */
@@ -39,10 +45,7 @@ const partialRimeJoin = sJoin(syllable => {
 
 describe("medial root onsets after /ŋk/", () => {
   it.each(["ʃ", "t"] as const)("changes only the licensed /%s/ onset", target => {
-    const { seed, index } = searchSeeds(
-      { property: `a root /ŋk.s/ join before a rime licensed for /${target}/`, limit: 30_000 },
-      licensedJoin(target),
-    );
+    const { seed, index } = findLicensedJoin(target);
     const before = control.generateWord({ seed, trace: true });
     const word = generateWord({ seed, trace: true });
     const { trace, ...plain } = word;
@@ -72,7 +75,7 @@ describe("medial root onsets after /ŋk/", () => {
     expect(validateJunction(sounds("ŋ", "k"), sounds("t", "r"), englishConfig)).toBe(false);
     expect(validateJunction(sounds("ŋ", "k"), sounds("tʃ"), englishConfig)).toBe(false);
     const { seed } = searchSeeds(
-      { property: "a root /ŋk.s/ join before a rime that only begins like a licensed one", limit: 10_000 },
+      { property: "a root /ŋk.s/ join before a rime that only begins like a licensed one", firstSeed: 2_500, limit: 10_000 },
       partialRimeJoin,
     );
     const word = noDrops.generateWord({ seed, trace: true });
@@ -80,10 +83,7 @@ describe("medial root onsets after /ŋk/", () => {
   });
 
   it("respects hard boundary and onset-rime bans even for configured replacements", () => {
-    const { seed } = searchSeeds(
-      { property: "a root /ŋk.s/ join before a rime licensed for /ʃ/", limit: 30_000 },
-      licensedJoin("ʃ"),
-    );
+    const { seed } = findLicensedJoin("ʃ");
     const boundary = createGenerator({
       ...englishConfig,
       phonology: {
@@ -148,18 +148,14 @@ describe("medial coda drops (#618)", () => {
     expect(word).toEqual(noDrops.generateWord(options));
   });
 
-  it("reduces internal /ŋk.s…/ on the same default seeds", { timeout: 30000 }, () => {
-    function count(generator: typeof noDrops) {
-      let hits = 0;
-      for (let seed = 2_604_000; seed < 2_609_000; seed++) {
-        const root = generator.generateWord({ seed }).lexical!.root;
-        if (root.some((syl, i) => joined(syl.coda) === "ŋ,k" && root[i + 1]?.onset[0]?.sound === "s")) hits++;
-      }
-      return hits;
-    }
-    const before = count(noDrops);
-    expect(before).toBeGreaterThan(5);
-    expect(count(createGenerator(englishConfig))).toBeLessThan(before / 4);
+  it("reduces internal /ŋk.s…/ on the same default seeds", () => {
+    const hasJoin = (generator: typeof noDrops) => (seed: number) => {
+      const { root } = generator.generateWord({ seed, morphology: false }).lexical!;
+      return root.some((syl, i) => joined(syl.coda) === "ŋ,k" && root[i + 1]?.onset[0]?.sound === "s");
+    };
+    const before = Array.from({ length: 5_000 }, (_, i) => 2_604_000 + i).filter(hasJoin(noDrops));
+    expect(before.length).toBeGreaterThan(5);
+    expect(before.filter(hasJoin(createGenerator(englishConfig))).length).toBeLessThan(before.length / 4);
   });
 
   it("rejects malformed drop rules", () => {

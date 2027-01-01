@@ -13,6 +13,7 @@ import { copySettings } from "../config/copy-settings.js";
 import type { Phoneme, Word } from "../types.js";
 import { configSections } from "./config-sections.js";
 import type { FittedWeightedOutcome } from "./engines/fitted-data.js";
+import { findExample } from "../test-support/find-example.js";
 import { rootPhonologyFor } from "../test-support/root-engine-inputs.js";
 import { wreck } from "../test-support/wreck.js";
 
@@ -137,10 +138,6 @@ describe("engine-owned configuration", () => {
     expect(builds({ ...englishConfig, phonology: { ...englishConfig.phonology, bannedWordFinalCodas: [["n", "s"]] } })).toBe(1);
   });
 
-  it("records the joint-rime-onset engine id in traces", () => {
-    expect(createGenerator(englishConfig).generateWord({ seed: 7, trace: true }).trace?.engine).toBe("joint-rime-onset");
-  });
-
   it("runs repairs in the order the config lists them", () => {
     const reordered = [...DEFAULT_ROOT_REPAIRS].reverse();
     const stages = stageNames(createGenerator({ ...englishConfig, root: { ...englishConfig.root, rootRepairs: reordered } })
@@ -240,6 +237,13 @@ describe("engine-owned configuration", () => {
     };
     expect(hAfterVowel(englishConfig)).not.toEqual([]);
     expect(hAfterVowel(hRelabelledAsGlide())).toEqual([]);
+  });
+
+  it("lets a glide start a syllable straight after a vowel by default", () => {
+    expect(() => findExample(({ trace }) => trace!.stages.find(({ name }) => name === "generateSyllables")!.after
+      .some(({ onset }, i, drawn) => ["w", "j"].includes(onset[0]) && drawn[i - 1]?.coda.length === 0), {
+      property: "a glide after an open syllable", limit: 2_000, options: { morphology: false },
+    })).not.toThrow();
   });
 
   it("reduces vowels to the config's own phonemes", () => {

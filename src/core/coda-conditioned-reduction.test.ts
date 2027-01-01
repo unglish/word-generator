@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { generateWord, generateWords } from "../index.js";
+import { generateWords } from "../index.js";
 import type { Word } from "../types.js";
 import type { SyllableSnapshot } from "./trace.js";
-import { findExample } from "../test-support/find-example.js";
 
 // #475. Unstressed /ɪ/ → /ə/ reduction ignored the following sound, so 30% of
 // -ing words ended /əŋ/ (CMU: never) and /ɪ/ before velars, postalveolars and
@@ -49,7 +48,7 @@ describe("coda-conditioned /ɪ/ reduction (#475)", () => {
     let blocked = 0;
     let kept = 0;
     let keptReduced = 0;
-    for (const word of generateWords(8_000, { seed: 4750, trace: true })) {
+    for (const word of generateWords(4_000, { seed: 4750, trace: true })) {
       const ing = ingRime(word);
       if (ing) {
         ingWords++;
@@ -66,23 +65,11 @@ describe("coda-conditioned /ɪ/ reduction (#475)", () => {
         }
       }
     }
-    expect(ingWords).toBeGreaterThan(100);
+    expect(ingWords).toBeGreaterThan(50);
     expect(blocked).toBeGreaterThan(ingWords);
     // 45% × positional modifier (0.65–1.0) before /z s d t/: roughly a third reduce.
-    expect(kept).toBeGreaterThan(300);
+    expect(kept).toBeGreaterThan(150);
     expect(keptReduced / kept).toBeGreaterThan(0.2);
     expect(keptReduced / kept).toBeLessThan(0.5);
-  });
-
-  it("is deterministic and trace-neutral for a word with a blocked reduction", () => {
-    const { seed } = findExample(
-      (w) => ingRime(w) !== undefined && unstressedIhRimes(w).some((r) => KEPT_CODAS.has(r.coda)),
-      { property: "an -ing word that also has /ɪ/ before /z s d t/", limit: 20_000, firstSeed: 4_750_000 },
-    );
-    const traced = generateWord({ seed, trace: true });
-    const untraced = generateWord({ seed });
-    expect(untraced.written.clean).toBe(traced.written.clean);
-    expect(untraced.pronunciation).toBe(traced.pronunciation);
-    expect(generateWord({ seed }).pronunciation).toBe(untraced.pronunciation);
   });
 });

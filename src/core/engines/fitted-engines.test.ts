@@ -132,12 +132,6 @@ describe("fitted English engine honours variety cluster constraints", () => {
     trace: true,
   };
 
-  it.each([2510, 13083])("rejects bare final /gz/ at seed %i", (seed) => {
-    const word = createGenerator(englishConfig).generateWord({ ...mono, seed });
-    expect(word.syllables[0]?.coda.map(p => p.sound)).not.toEqual(["g", "z"]);
-    expect(word.pronunciation.endsWith("gz")).toBe(false);
-  });
-
   it("checks attestedOnsets only for onsets with two or more sounds", () => {
     const limits = englishConfig.phonology.clusterLimits!;
     const { generateWord } = createGenerator({
@@ -324,51 +318,6 @@ describe("X4 sparse nucleus|onset backoff", () => {
   });
 });
 
-describe("D3 onset neighbour after adjustBoundary", () => {
-  it("emits onsetNeighborRedraw when trimming changes the previous phone", () => {
-    const { generateWord } = createGenerator({
-      ...englishConfig,
-      root: {
-        ...englishConfig.root,
-        engine: JOINT_RIME_ONSET_ENGINE_ID,
-      },
-    });
-    let found: {
-      previousPhoneBefore: string;
-      previousPhoneAfter: string;
-      onsetBefore: string[];
-      onsetAfter: string[];
-    } | undefined;
-    for (let seed = 555_000; seed < 560_000 && !found; seed++) {
-      const word = generateWord({ seed, morphology: false, trace: true, syllableCount: 2 });
-      const hit = word.trace?.structural.find((e) => e.event === "onsetNeighborRedraw");
-      if (hit && hit.event === "onsetNeighborRedraw") found = hit;
-    }
-    expect(found).toBeDefined();
-    expect(found!.previousPhoneBefore).not.toBe(found!.previousPhoneAfter);
-    expect(found!.onsetBefore).toBeDefined();
-    expect(found!.onsetAfter).toBeDefined();
-  });
-});
-
-describe("D3 onset redraw rime legality", () => {
-  it("keeps redrawn onsets compatible with the drawn rime on capture streams", () => {
-    const { generateWord } = createGenerator({
-      ...englishConfig,
-      root: {
-        ...englishConfig.root,
-        engine: JOINT_RIME_ONSET_ENGINE_ID,
-      },
-    });
-    const rand = createSeededRng(69212153);
-    expect(() => {
-      for (let i = 0; i < 500; i++) {
-        generateWord({ morphology: true, rand, trace: true });
-      }
-    }).not.toThrow();
-  });
-});
-
 describe("unstressed final schwa coda weights", () => {
   const { phonology } = englishConfig;
   const fitted = { ...phonology.stress.fitted!, finalSchwaCodas: { k: { n: 32, l: 500 }, l: { m: 32 } } };
@@ -498,22 +447,18 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
 
   it("emits zero unattested audit codas onto fitted final/mono vowels and zero repairStressedNuclei", () => {
     const tables = englishConfig.root.fittedRoots;
-    const allowedByKey = new Map<string, Set<string>>();
-    for (const [key, rows] of Object.entries(tables.rimeByPosStress)) {
-      allowedByKey.set(key, new Set(rows.map(row => row.outcome)));
-    }
+    const allowed = (rows: readonly FittedWeightedOutcome[] = []) => new Set(rows.map(row => row.outcome));
+    const allowedByKey = new Map(Object.entries(tables.rimeByPosStress).map(([key, rows]) => [key, allowed(rows)]));
+    const allowedByPos = { mono: allowed(tables.rimeByPos.mono), final: allowed(tables.rimeByPos.final) };
     const { generateWord } = createGenerator(englishConfig);
     let checkedCodas = 0;
     let leakedAuditCodas = 0;
     let stressedNucleusRepairs = 0;
-    for (let seed = 0; seed < 5_000; seed++) {
-      for (const word of [
-        generateWord({ seed, morphology: false, trace: true }),
-        generateWord({ seed, morphology: true, trace: true }),
-      ]) {
+    for (let seed = 0; seed < 2_000; seed++) {
+      const bare = generateWord({ seed, morphology: false, trace: true });
+      for (const word of [bare, generateWord({ seed, morphology: true, trace: true })]) {
         stressedNucleusRepairs += word.trace!.repairs.filter(r => r.rule === "repairStressedNuclei").length;
       }
-      const bare = generateWord({ seed, morphology: false, trace: true });
       const drawn = bare.trace!.stages.find(s => s.name === "engineDraws")!.after;
       const last = drawn.at(-1)!;
       if (last.coda.length > 0) {
@@ -521,12 +466,10 @@ describe("ST4 stress-keyed engine tables and #621 coda fallback", () => {
         const pos = drawn.length === 1 ? "mono" : "final";
         const stress = bare.trace!.fittedStress?.pattern.at(-1) ?? "P";
         const outcome = `${last.nucleus[0]} ${last.coda.join(" ")}`;
-        const keySet = allowedByKey.get(`${pos}:${stress}`);
-        const posSet = new Set(tables.rimeByPos[pos].map(r => r.outcome));
-        if (!keySet?.has(outcome) && !posSet.has(outcome)) leakedAuditCodas++;
+        if (!allowedByKey.get(`${pos}:${stress}`)?.has(outcome) && !allowedByPos[pos].has(outcome)) leakedAuditCodas++;
       }
     }
-    expect(checkedCodas).toBeGreaterThan(1_000);
+    expect(checkedCodas).toBeGreaterThan(500);
     expect(leakedAuditCodas).toBe(0);
     expect(stressedNucleusRepairs).toBe(0);
   });

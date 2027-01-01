@@ -10,11 +10,14 @@ import { buildReport, reportMarkdown, responseCsv } from "./report.js";
 import { OwnerApi } from "./owner-api.js";
 
 describe("frozen study provenance", () => {
-  it("captures reproducible full generator output and source", async () => {
-    const first = await freezeStudy("test-reproducibility", 42, 25);
-    const second = await freezeStudy("test-reproducibility", 42, 25);
+  it("captures reproducible full generator output and source, also for fewer words than a batch", async () => {
+    const first = await freezeStudy("test-reproducibility", 42, 3);
+    const second = await freezeStudy("test-reproducibility", 42, 3);
     expect(first).toEqual(second);
     expect(first.manifest.options).toEqual({ seed: 42, morphology: true, trace: true });
+    // Three words are fewer than a batch, and the batch limit stays the same.
+    expect(first.samples).toHaveLength(3);
+    expect(first.manifest.session_length).toBe(20);
     expect(
       first.manifest.generator.source_files.some(
         (file) => file.path === "src/core/generate.ts",
@@ -29,12 +32,6 @@ describe("frozen study provenance", () => {
       ),
     ).toBe(true);
     validateSnapshot(first);
-  });
-  it("supports a partial first batch without changing the configured batch limit", async () => {
-    const small = await freezeStudy("test-small-pool", 42, 3);
-    expect(small.manifest.session_length).toBe(20);
-    expect(small.samples).toHaveLength(3);
-    validateSnapshot(small);
   });
   it("preserves Maps, regexes, and deterministic object order", () => {
     expect(canonical({ map: new Map([["x", /ab/i]]) })).toEqual({

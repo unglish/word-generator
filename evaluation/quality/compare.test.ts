@@ -136,12 +136,18 @@ describe("quality comparison", () => {
     ["definition", (run: RunSummary) => { run.definitions = run.definitions.map(value => ({ ...value, description: "Changed meaning" })); }],
     ["profile", (run: RunSummary) => { run.profiles[0].id = "other"; }],
     ["seed", (run: RunSummary) => { run.profiles[0].replicates[0].seed = 99; }],
-    ["draw count", (run: RunSummary) => { run.profiles[0].replicates[0].words++; run.profiles[0].words++; }],
+    ["draw count", (run: RunSummary) => {
+      const [profile] = run.profiles;
+      // One more word everywhere, so that the summary still adds up.
+      for (const part of [profile, profile.replicates[0], profile.strata[0]]) part.words++;
+      for (const histogram of [profile.syllableCounts, profile.phonemeLengths, profile.morphologyCounts]) histogram[Object.keys(histogram)[0]]++;
+    }],
   ] as const)("rejects incompatible %s in candidate and previous summaries", (_, change) => {
     const incompatible = summary("incompatible");
     change(incompatible);
-    expect(() => compareSummaries(summary("baseline"), incompatible)).toThrow();
-    expect(() => compareSummaries(summary("baseline"), summary("candidate"), incompatible)).toThrow();
+    const refusal = /^(Incompatible|Unsupported) quality summar/;
+    expect(() => compareSummaries(summary("baseline"), incompatible)).toThrow(refusal);
+    expect(() => compareSummaries(summary("baseline"), summary("candidate"), incompatible)).toThrow(refusal);
   });
 
   it("matches replicate identities rather than their array position", () => {

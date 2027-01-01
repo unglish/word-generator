@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, createSeededRng, englishConfig, generateWord, generateWords } from "../index.js";
+import { createGenerator, createSeededRng, englishConfig, generateWord } from "../index.js";
 import type { Syllable } from "../types.js";
 import { weightMatchingCoda } from "./root-repetition.js";
 import { withStageDraws } from "../test-support/stage-stream-probe.js";
@@ -36,13 +36,16 @@ describe("root repetition weights", () => {
       .toThrow(/rootRepetition.preserveCodaInitials/);
   });
 
-  it.each([4, 5])("keeps surface vowel triples rare in %i-syllable bare roots", (syllableCount) => {
-    const count = 2_000;
-    const words = generateWords(count, { syllableCount, seed: 11_823, morphology: false });
-    const triples = words.filter((word) => hasNucleusTriple(word.syllables)).length;
-    expect(triples).toBeGreaterThan(0);
-    expect(triples / count).toBeLessThan(syllableCount === 4 ? 0.035 : 0.06);
-  }, 30_000);
+  it("draws the same vowel three times running less often than without the penalty", () => {
+    const triples = (tripleNucleusMultiplier: number) => createGenerator({
+      ...englishConfig,
+      root: { ...englishConfig.root, rootRepetition: { ...englishConfig.root.rootRepetition, tripleNucleusMultiplier } },
+    }).generateWords(1_000, { seed: 1, syllableCount: 5, morphology: false })
+      .filter(({ lexical }) => hasNucleusTriple(lexical!.root)).length;
+    const [weighted, plain] = [englishConfig.root.rootRepetition!.tripleNucleusMultiplier!, 1].map(triples);
+    expect(plain).toBeGreaterThan(0);
+    expect(weighted).toBeLessThan(0.7 * plain);
+  });
 
   it("leaves lexical words and stage draws identical when only reduction changes", () => {
     const withoutReductionPenalty = createGenerator({

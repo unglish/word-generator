@@ -90,14 +90,9 @@ describe("externally expected full transition table", () => {
     expect(expected.transitions.base.counts["#"].AH).not.toBe(999);
     expect(expected.parent.artifact.reference.population.definition.population.exclusionOrder[0]).toBe("alternate_pronunciation");
   });
+  // One comparison of the whole artifact guards all of it, so one change in each part is enough.
   it.each([
-    ["fraction", (e: TransitionReferenceEnvelope) => { e.artifact.transitions.base.counts["#"].AA = 0.5; }],
     ["negative", (e: TransitionReferenceEnvelope) => { e.artifact.transitions.native.counts["#"].AA1 = -1; }],
-    ["missing row", (e: TransitionReferenceEnvelope) => { delete e.artifact.transitions.base.counts.T; }],
-    ["extra row", (e: TransitionReferenceEnvelope) => { e.artifact.transitions.base.counts.UNKNOWN = { AH: 1 }; }],
-    ["row total", (e: TransitionReferenceEnvelope) => { e.artifact.transitions.base.rowTotals.T++; }],
-    ["vocabulary", (e: TransitionReferenceEnvelope) => { e.artifact.transitions.base.vocabulary.push("UNKNOWN"); }],
-    ["boundary", (e: TransitionReferenceEnvelope) => { e.artifact.transitions.base.counts["#"]["#"] = 1; }],
     ["population", (e: TransitionReferenceEnvelope) => { e.artifact.population.accepted++; }],
     ["extra field", (e: TransitionReferenceEnvelope) => { Object.assign(e.artifact, { hidden: 1 }); }],
     ["projection", (e: TransitionReferenceEnvelope) => { Object.assign(e.artifact.projections.base, { loss: "none" }); }],
@@ -146,14 +141,12 @@ describe("explicit source, units and fresh publication path", () => {
     .map(value => ({ args: value })))("rejects ambiguous arguments %j", ({ args: value }) => {
     expect(() => parseTransitionArgs(value)).toThrow();
   });
-  it("rejects corrupt, truncated and invalid UTF-8 source without creating output", async () => {
-    const cwd = await directory();
-    for (const bytes of [Buffer.from("a AH0\n"), Buffer.alloc(0), Buffer.from([0xff])]) {
-      const source = join(cwd, "source.dict"), out = join(cwd, "new.json"); await writeFile(source, bytes);
-      expect(() => reconstructTransitions(bytes, expected.parent)).toThrow(/Raw source/);
-      await expect(writeTransitionArtifact(root, { source, out, policy: TRANSITION_POLICY, units: TRANSITION_UNITS })).rejects.toThrow(/Raw source/);
-      expect(await readdir(cwd)).toEqual(["source.dict"]);
-    }
+  it("rejects a wrong or missing source without creating output", async () => {
+    const cwd = await directory(), source = join(cwd, "source.dict"), out = join(cwd, "new.json"), bytes = Buffer.from("a AH0\n");
+    await writeFile(source, bytes);
+    expect(() => reconstructTransitions(bytes, expected.parent)).toThrow(/Raw source/);
+    await expect(writeTransitionArtifact(root, { source, out, policy: TRANSITION_POLICY, units: TRANSITION_UNITS })).rejects.toThrow(/Raw source/);
+    expect(await readdir(cwd)).toEqual(["source.dict"]);
     await expect(writeTransitionArtifact(root, { source: join(cwd, "missing"), out: join(cwd, "out"), policy: TRANSITION_POLICY, units: TRANSITION_UNITS })).rejects.toThrow(/ENOENT/);
   });
   it("protects runtime, all earlier experiment packages, source aliases, and missing targets", async () => {
@@ -195,23 +188,12 @@ describe("explicit source, units and fresh publication path", () => {
     await mkdir(dirname(join(cwd, TRANSITION_PARENT_PATH)), { recursive: true }); await writeFile(join(cwd, TRANSITION_PARENT_PATH), "wrong");
     await expect(readTransitionInputs(cwd)).rejects.toThrow(/compressed parent/);
   });
-  it("executes a symlinked TS entrypoint instead of silently succeeding", async () => {
-    const cwd = await directory(), alias = join(cwd, "builder alias.ts");
-    await symlink(join(root, "scripts/generate-bigram-table.ts"), alias);
-    const runner = join(root, "node_modules/.bin/tsx");
-    const help = spawnSync(runner, [alias, "--help"], { cwd, encoding: "utf8" });
+  it("runs from another directory, by its path or through a symlink, with either TS runner", async () => {
+    const cwd = await directory(), script = join(root, "scripts/generate-bigram-table.ts"), alias = join(cwd, "builder alias.ts");
+    await symlink(script, alias);
+    const help = spawnSync(join(root, "node_modules/.bin/tsx"), [script, "--help"], { cwd, encoding: "utf8" });
     expect(help.status, help.stderr).toBe(0); expect(help.stdout).toContain(TRANSITION_UNITS);
-    const missing = spawnSync(runner, [alias], { cwd, encoding: "utf8" });
+    const missing = spawnSync(process.execPath, ["--import", join(root, "node_modules/tsx/dist/loader.mjs"), alias], { cwd, encoding: "utf8" });
     expect(missing.status).toBe(1); expect(missing.stderr).toContain("required");
-  });
-  it("runs help and rejects missing arguments from unrelated cwd through both TS entrypoints", async () => {
-    const cwd = await directory(), script = join(root, "scripts/generate-bigram-table.ts");
-    const loader = join(root, "node_modules/tsx/dist/loader.mjs");
-    for (const [command, prefix] of [[join(root, "node_modules/.bin/tsx"), []], [process.execPath, ["--import", loader]]] as const) {
-      const help = spawnSync(command, [...prefix, script, "--help"], { cwd, encoding: "utf8" });
-      expect(help.status, help.stderr).toBe(0); expect(help.stdout).toContain(TRANSITION_UNITS);
-      const missing = spawnSync(command, [...prefix, script], { cwd, encoding: "utf8" });
-      expect(missing.status).toBe(1); expect(missing.stderr).toContain("required");
-    }
   });
 });

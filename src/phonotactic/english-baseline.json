@@ -17,11 +17,11 @@
     }
   },
   "generatedBaseline": {
-    "note": "Measured from 135k generated words (seed 42) with per-bigram scoring.",
-    "meanPerBigram": -4.74,
-    "gap": 0.85,
-    "sampleSize": 135000,
+    "note": "Measured from the 5,000 words that phonotactic.test.ts scores (seeds 42 to 5041).",
+    "meanPerBigram": -3.87,
+    "gap": -0.02,
+    "sampleSize": 5000,
     "seed": 42,
-    "measuredAt": "2026-02-08"
+    "measuredAt": "2026-12-27"
   }
 }

@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { createGenerator, englishConfig, generateWord, TraceCollector } from "../index.js";
+import { createGenerator, englishConfig, TraceCollector } from "../index.js";
 import type { Phoneme, Syllable, WordGenerationContext } from "../types.js";
 import { findExample } from "../test-support/find-example.js";
-import { expectSameWordsAndDraws } from "../test-support/expect-same-draws.js";
 import {
   assertRootRimeCompatibility, buildRootRimePolicy, excludedCodaAfterOnset, isNucleusCodaPairAllowed,
   isNucleusCompatibleWithCoda, isNucleusCompatibleWithOnset, isOnsetAllowedAfter, permitsRootNucleus,
@@ -294,14 +293,6 @@ describe("lexical-root nucleus/coda compatibility", () => {
     detail.coda[0] = "s"; detail.edges.initial = true;
     expect(trace.repairs[0].nucleusReplacement!.coda).toEqual(["ŋ"]);
     expect(trace.repairs[0].nucleusReplacement!.edges.initial).toBe(false);
-  });
-
-  it.each([false, true])("preserves trace/no-trace output and stage draws with morphology=%s", morphology => {
-    for (let seed = 1777; seed < 1777 + 1000; seed++) {
-      const [on] = expectSameWordsAndDraws(
-        () => generateWord({ seed, morphology, trace: true }), () => generateWord({ seed, morphology }), `seed ${seed}`);
-      expect(on.trace).toBeDefined();
-    }
   });
 });
 

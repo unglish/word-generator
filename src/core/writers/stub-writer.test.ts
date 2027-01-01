@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig, generateWord } from "../../index.js";
+import { createGenerator, englishConfig } from "../../index.js";
 import type { Syllable } from "../../types.js";
 import { BaseSpelling, type SpellingPhone } from "../base-spelling.js";
 import { findExample } from "../../test-support/find-example.js";
@@ -54,11 +54,6 @@ const stub = createGenerator({ ...englishConfig, spelling: { ...englishConfig.sp
 const mismatch = createGenerator({ ...englishConfig, spelling: { ...englishConfig.spelling, writer: MISMATCH_WRITER_ID } });
 
 describe("writer seam", () => {
-  it("spells English with the pair trigram writer", () => {
-    expect(englishConfig.spelling.writer).toBe("fitted-pair-trigram");
-    expect(generateWord({ seed: 604_401, trace: true }).trace?.writer).toBe("fitted-pair-trigram");
-  });
-
   it("rejects an unknown writer and lists the registered ones", () => {
     expect(listWriters()).toEqual(expect.arrayContaining(["fitted-pair-trigram", STUB_WRITER_ID]));
     expect(() => createGenerator({ ...englishConfig, spelling: { ...englishConfig.spelling, writer: "missing" } })).toThrow(

@@ -35,15 +35,15 @@ import type {
 } from "./collection-model.js";
 import type { Server } from "node:http";
 
-function fixture() {
-  const comparison = fixtureComparison();
-  return createCollector(
-    comparison,
-    allocateComparison(comparison),
-    null,
-    "2026-10-03T00:00:00.000Z",
-  );
-}
+/** Created once, because it takes 180 ms. Every caller gets its own copy to change. */
+const comparison = fixtureComparison();
+const COLLECTOR = createCollector(
+  comparison,
+  allocateComparison(comparison),
+  null,
+  "2026-10-03T00:00:00.000Z",
+);
+const fixture = () => structuredClone(COLLECTOR);
 function current(
   state: CollectorState,
   participant = "p0",

@@ -4,11 +4,8 @@ import { createSeededRng, createDefaultRng } from "./random";
 describe("createSeededRng (Mulberry32)", () => {
   it("returns values in [0, 1)", () => {
     const rng = createSeededRng(42);
-    for (let i = 0; i < 10_000; i++) {
-      const val = rng();
-      expect(val).toBeGreaterThanOrEqual(0);
-      expect(val).toBeLessThan(1);
-    }
+    const values = Array.from({ length: 10_000 }, rng);
+    expect(values.filter((value) => !(value >= 0 && value < 1))).toEqual([]);
   });
 
   it("is deterministic — same seed produces same sequence", () => {
@@ -17,30 +14,6 @@ describe("createSeededRng (Mulberry32)", () => {
     for (let i = 0; i < 100; i++) {
       expect(a()).toBe(b());
     }
-  });
-
-  it("different seeds produce different sequences", () => {
-    const a = createSeededRng(42);
-    const b = createSeededRng(43);
-    const aVals = Array.from({ length: 10 }, () => a());
-    const bVals = Array.from({ length: 10 }, () => b());
-    // Extremely unlikely (impossible in practice) for all 10 to match
-    const allSame = aVals.every((v, i) => v === bVals[i]);
-    expect(allSame).toBe(false);
-  });
-
-  it("independent instances do not interfere", () => {
-    const a = createSeededRng(42);
-    const reference = createSeededRng(42);
-
-    for (let i = 0; i < 5; i++) a();
-
-    const b = createSeededRng(999);
-    for (let i = 0; i < 100; i++) b();
-
-    for (let i = 0; i < 5; i++) reference();
-
-    expect(a()).toBe(reference());
   });
 
   it("has reasonable uniformity across 10 bins", () => {

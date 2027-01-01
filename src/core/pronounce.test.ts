@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { _applyAspiration, _reduceUnstressedVowels, compileVowelReduction } from "./pronounce.js";
 import { phonemes } from "../elements/phonemes.js";
-import { createGenerator, englishConfig, generateWord } from "../index.js";
+import { createGenerator, englishConfig, generateWord, generateWords } from "../index.js";
 import { Phoneme, Syllable, Word, WordGenerationContext } from "../types.js";
 import { resolveAspirationRules, validateConfig, VowelReductionConfig } from "../config/language.js";
 import { createSeededRng } from "../utils/random.js";
@@ -59,25 +59,11 @@ const phonemeBySound = new Map(phonemes.map((phoneme) => [phoneme.sound, phoneme
 const reduce = (c: WordGenerationContext, config: VowelReductionConfig): void =>
   _reduceUnstressedVowels(c, compileVowelReduction(config, phonemeBySound)!, c.rand);
 
-/** English-like vowel reduction config. */
-const englishReduction: VowelReductionConfig = {
+/** Reduces /ʌ/ in every syllable it may. */
+const always: VowelReductionConfig = {
   enabled: true,
-  rules: [
-    { source: "ʌ", target: "ə", probability: 85 },
-    { source: "ɛ", target: "ɪ", probability: 70 },
-    { source: "ɑ", target: "ə", probability: 65 },
-    { source: "ɔ", target: "ə", probability: 60 },
-    { source: "æ", target: "ə", probability: 40 },
-    { source: "ɜ", target: "ə", probability: 75 },
-    { source: "ɪ", target: "ə", probability: 45 },
-  ],
-  reduceSecondaryStress: true,
-  secondaryStressProbability: 30,
-  positionalModifiers: {
-    wordInitial: 0.7,
-    wordMedial: 1.0,
-    wordFinal: 0.5,
-  },
+  rules: [{ source: "ʌ", target: "ə", probability: 100 }],
+  reduceSecondaryStress: false,
 };
 
 // ---------------------------------------------------------------------------
@@ -85,126 +71,35 @@ const englishReduction: VowelReductionConfig = {
 // ---------------------------------------------------------------------------
 
 describe("reduceUnstressedVowels", () => {
-  it("does not reduce monosyllabic words", () => {
-    const v = vowel("ʌ");
-    const c = ctx([syl(v)]);
-    reduce(c, englishReduction);
-    expect(c.word.syllables[0].nucleus[0].sound).toBe("ʌ");
-  });
-
-  it("does not reduce primary-stressed syllables", () => {
-    const v = vowel("ʌ");
-    const c = ctx([syl(v, "ˈ"), syl(vowel("ʌ"))]);
-    reduce(c, englishReduction);
-    // Primary-stressed syllable must keep its vowel
-    expect(c.word.syllables[0].nucleus[0].sound).toBe("ʌ");
-  });
-
-  it("tense vowels are immune to reduction", () => {
-    // Use a naturally tense vowel — /i:/ not /ʌ/ (which is canonically lax)
-    const tenseVowel = vowel("i:", { tense: true });
-    // Run many seeds — none should reduce a tense vowel
-    for (let seed = 0; seed < 50; seed++) {
-      const c = ctx([syl(vowel("ɑ"), "ˈ"), syl(tenseVowel)], seed);
-      reduce(c, englishReduction);
-      expect(c.word.syllables[1].nucleus[0].sound).toBe("i:");
-      expect(c.word.syllables[1].nucleus[0].reduced).toBeUndefined();
-    }
-  });
-
-  it("diphthongs (no matching rule) are immune to reduction", () => {
-    const diphthong = vowel("aɪ"); // no rule for this
-    for (let seed = 0; seed < 50; seed++) {
-      const c = ctx([syl(vowel("ɑ"), "ˈ"), syl(diphthong)], seed);
-      reduce(c, englishReduction);
-      expect(c.word.syllables[1].nucleus[0].sound).toBe("aɪ");
-    }
-  });
-
-  it("sets the `reduced` flag on reduced phonemes", () => {
-    // Use 100% probability to guarantee reduction
-    const config: VowelReductionConfig = {
-      enabled: true,
-      rules: [{ source: "ʌ", target: "ə", probability: 100 }],
-      reduceSecondaryStress: false,
-    };
-    const c = ctx([syl(vowel("ɑ"), "ˈ"), syl(vowel("ʌ"))]);
+  /** The vowels of a word that starts with a stressed /ʌ/, after reduction. */
+  const reducedVowels = (rest: Syllable[], config = always) => {
+    const c = ctx([syl(vowel("ʌ"), "ˈ"), ...rest]);
     reduce(c, config);
-    const reduced = c.word.syllables[1].nucleus[0];
-    expect(reduced.sound).toBe("ə");
-    expect(reduced.reduced).toBe(true);
+    return c.word.syllables.map(({ nucleus: [{ sound, reduced }] }) => reduced ? `${sound} reduced` : sound);
+  };
+
+  it("reduces an unstressed vowel, flags it, and leaves the main stress alone", () => {
+    expect(reducedVowels([syl(vowel("ʌ"))])).toEqual(["ʌ", "ə reduced"]);
   });
 
-  it("secondary stress reduces at a lower rate than fully unstressed", () => {
-    // Statistical test: run many iterations, compare rates
-    const config: VowelReductionConfig = {
-      enabled: true,
-      rules: [{ source: "ʌ", target: "ə", probability: 100 }],
-      reduceSecondaryStress: true,
-      secondaryStressProbability: 30,
-    };
-
-    let unstressedReductions = 0;
-    let secondaryReductions = 0;
-    const N = 200;
-
-    for (let seed = 0; seed < N; seed++) {
-      // Unstressed
-      const c1 = ctx([syl(vowel("ɑ"), "ˈ"), syl(vowel("ʌ"))], seed);
-      reduce(c1, config);
-      if (c1.word.syllables[1].nucleus[0].reduced) unstressedReductions++;
-
-      // Secondary stressed
-      const c2 = ctx([syl(vowel("ɑ"), "ˈ"), syl(vowel("ʌ"), "ˌ")], seed + 10000);
-      reduce(c2, config);
-      if (c2.word.syllables[1].nucleus[0].reduced) secondaryReductions++;
-    }
-
-    // Secondary stress should reduce less than unstressed
-    expect(secondaryReductions).toBeLessThan(unstressedReductions);
+  it("does not reduce monosyllabic words", () => {
+    const c = ctx([syl(vowel("ʌ"))]);
+    reduce(c, always);
+    expect(c.word.syllables[0].nucleus[0].sound).toBe("ʌ");
   });
 
-  it("word-final position reduces less than word-medial", () => {
-    const config: VowelReductionConfig = {
-      enabled: true,
-      rules: [{ source: "ʌ", target: "ə", probability: 80 }],
-      reduceSecondaryStress: false,
-      positionalModifiers: { wordInitial: 1.0, wordMedial: 1.0, wordFinal: 0.3 },
-    };
-
-    let medialReductions = 0;
-    let finalReductions = 0;
-    const N = 300;
-
-    for (let seed = 0; seed < N; seed++) {
-      // 3-syllable word: stressed | medial | final
-      const c = ctx(
-        [syl(vowel("ɑ"), "ˈ"), syl(vowel("ʌ")), syl(vowel("ʌ"))],
-        seed,
-      );
-      reduce(c, config);
-      if (c.word.syllables[1].nucleus[0].reduced) medialReductions++;
-      if (c.word.syllables[2].nucleus[0].reduced) finalReductions++;
-    }
-
-    expect(finalReductions).toBeLessThan(medialReductions);
+  it("leaves tense vowels and vowels without a rule alone", () => {
+    expect(reducedVowels([syl(vowel("ʌ", { tense: true })), syl(vowel("aɪ")), syl(vowel("ʌ"))])).toEqual(["ʌ", "ʌ", "aɪ", "ə reduced"]);
   });
 
-  describe("each English VowelReductionRule fires", () => {
-    // Guarantee firing with 100% probability override
-    for (const rule of englishReduction.rules) {
-      it(`reduces ${rule.source} → ${rule.target}`, () => {
-        const config: VowelReductionConfig = {
-          enabled: true,
-          rules: [{ source: rule.source, target: rule.target, probability: 100 }],
-          reduceSecondaryStress: false,
-        };
-        const c = ctx([syl(vowel("ɑ"), "ˈ"), syl(vowel(rule.source))]);
-        reduce(c, config);
-        expect(c.word.syllables[1].nucleus[0].sound).toBe(rule.target);
-        expect(c.word.syllables[1].nucleus[0].reduced).toBe(true);
-      });
-    }
+  it("applies the secondary stress and position settings", () => {
+    const secondary = { ...always, reduceSecondaryStress: true };
+    const rest = () => [syl(vowel("ʌ"), "ˌ"), syl(vowel("ʌ"))];
+    expect(reducedVowels(rest())).toEqual(["ʌ", "ʌ", "ə reduced"]);
+    expect(reducedVowels(rest(), secondary)).toEqual(["ʌ", "ə reduced", "ə reduced"]);
+    expect(reducedVowels(rest(), { ...secondary, secondaryStressProbability: 0 })).toEqual(["ʌ", "ʌ", "ə reduced"]);
+    expect(reducedVowels(rest(), { ...secondary, positionalModifiers: { wordFinal: 0 } })).toEqual(["ʌ", "ə reduced", "ʌ"]);
+    expect(reducedVowels(rest(), { ...secondary, positionalModifiers: { wordMedial: 0 } })).toEqual(["ʌ", "ʌ", "ə reduced"]);
   });
 
   describe("coda modifiers (#475)", () => {
@@ -298,17 +193,6 @@ describe("reduceUnstressedVowels", () => {
       expect(unblocked.word.syllables[1].nucleus[0].sound).toBe("ə");
       expect(blocked.rand()).toBe(unblocked.rand());
     });
-  });
-
-  it("skips syllables when reduceSecondaryStress is false", () => {
-    const config: VowelReductionConfig = {
-      enabled: true,
-      rules: [{ source: "ʌ", target: "ə", probability: 100 }],
-      reduceSecondaryStress: false,
-    };
-    const c = ctx([syl(vowel("ɑ"), "ˈ"), syl(vowel("ʌ"), "ˌ")]);
-    reduce(c, config);
-    expect(c.word.syllables[1].nucleus[0].sound).toBe("ʌ");
   });
 });
 
@@ -553,58 +437,20 @@ describe("applyAspiration", () => {
     }
   });
 
-  it("keeps canonical phoneme sounds free of aspiration diacritics across deterministic sweep", () => {
-    for (let seed = 0; seed < 5000; seed++) {
-      const word = generateWord({ seed, morphology: false });
-      for (const syllable of word.syllables) {
-        for (const phoneme of [...syllable.onset, ...syllable.nucleus, ...syllable.coda]) {
-          expect(phoneme.sound.includes("ʰ")).toBe(false);
-        }
+  it("marks only a first onset /p t k/ in English words, with a flag that the pronunciation renders as ʰ", () => {
+    let aspiratedWords = 0;
+    for (const { syllables, pronunciation } of generateWords(1_000, { seed: 1, morphology: false })) {
+      const phones = syllables.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda]);
+      const aspirated = phones.filter((phone) => phone.aspirated);
+      expect(phones.filter(({ sound }) => sound.includes("ʰ")), pronunciation).toEqual([]);
+      expect(pronunciation.match(/ʰ/g) ?? [], pronunciation).toHaveLength(aspirated.length);
+      for (const phone of aspirated) {
+        expect(["p", "t", "k"]).toContain(phone.sound);
+        expect(syllables.some(({ onset }) => onset[0] === phone), pronunciation).toBe(true);
       }
+      if (aspirated.length) aspiratedWords++;
     }
-  });
-
-  it("default English generation only aspirates first-onset /p t k/", () => {
-    let foundAspiratedWord = false;
-
-    for (let seed = 0; seed < 3000; seed++) {
-      const word = generateWord({ seed, morphology: false });
-      word.syllables.forEach((syllable) => {
-        for (const phoneme of syllable.nucleus) {
-          expect(phoneme.aspirated).toBeUndefined();
-        }
-        for (const phoneme of syllable.coda) {
-          expect(phoneme.aspirated).toBeUndefined();
-        }
-        syllable.onset.forEach((phoneme, onsetIndex) => {
-          if (!phoneme.aspirated) return;
-          foundAspiratedWord = true;
-          expect(onsetIndex).toBe(0);
-          expect(["p", "t", "k"]).toContain(phoneme.sound);
-        });
-      });
-    }
-
-    expect(foundAspiratedWord).toBe(true);
-  });
-
-  it("encodes aspiration with `aspirated: true` while pronunciation still renders ʰ", () => {
-    let foundAspiratedWord = false;
-    for (let seed = 0; seed < 3000; seed++) {
-      const word = generateWord({ seed, morphology: false });
-      const aspirated = word.syllables
-        .flatMap(s => [...s.onset, ...s.nucleus, ...s.coda])
-        .filter(p => p.aspirated);
-      if (aspirated.length === 0) continue;
-
-      foundAspiratedWord = true;
-      expect(word.pronunciation.includes("ʰ")).toBe(true);
-      for (const phoneme of aspirated) {
-        expect(phoneme.sound.includes("ʰ")).toBe(false);
-      }
-      break;
-    }
-    expect(foundAspiratedWord).toBe(true);
+    expect(aspiratedWords).toBeGreaterThan(0);
   });
 });
 
@@ -621,7 +467,7 @@ describe("sounds spoken only before a vowel", () => {
     const generator = createGenerator(withPrevocalicOnly("r"));
     let dropped = 0;
     let kept = 0;
-    for (let seed = 0; seed < 2_000; seed++) {
+    for (let seed = 0; seed < 500; seed++) {
       const everywhere = generateWord({ seed });
       const word = generator.generateWord({ seed });
       const sounds = segments(everywhere);

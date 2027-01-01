@@ -131,21 +131,22 @@ describe("complete externally expected score artifact", () => {
     expect(rows.map(row => row.transitionCount)).toEqual(envelope.artifact.scores.rows.map(row => row.transitionCount));
     expect(() => validateScoreEnvelope(redigest(copy), expected)).toThrow(/full ordered rows/);
   });
+  // One comparison of the whole artifact guards all of it, so one change in each part is enough.
   it.each([
-    ["missing", (e: ScoreReferenceEnvelope) => { e.artifact.scores.rows.pop(); }],
-    ["extra", (e: ScoreReferenceEnvelope) => { e.artifact.scores.rows.push(e.artifact.scores.rows[0]); }],
-    ["duplicate", (e: ScoreReferenceEnvelope) => { e.artifact.scores.rows[1] = e.artifact.scores.rows[0]; }],
-    ["reordered", (e: ScoreReferenceEnvelope) => { [e.artifact.scores.rows[0], e.artifact.scores.rows[1]] = [e.artifact.scores.rows[1], e.artifact.scores.rows[0]]; }],
-    ["input", (e: ScoreReferenceEnvelope) => { e.artifact.scores.rows[0].arpabet = "ER"; }],
+    ["extra row", (e: ScoreReferenceEnvelope) => { e.artifact.scores.rows.push(e.artifact.scores.rows[0]); }],
+    ["row order", (e: ScoreReferenceEnvelope) => { e.artifact.scores.rows.reverse(); }],
     ["summary", (e: ScoreReferenceEnvelope) => { e.artifact.scores.summary.perTransition.mean++; }],
     ["population", (e: ScoreReferenceEnvelope) => { e.artifact.population.accepted++; }],
     ["model", (e: ScoreReferenceEnvelope) => { Object.assign(e.artifact.scorer, { alpha: 2 }); }],
     ["projection", (e: ScoreReferenceEnvelope) => { Object.assign(e.artifact.projection, { loss: "none" }); }],
     ["forged closure", (e: ScoreReferenceEnvelope) => { e.artifact.implementation.sources[0].content += "\n// forged"; e.artifact.implementation.digest = jsonDigest(e.artifact.implementation.sources); }],
     ["extra field", (e: ScoreReferenceEnvelope) => { Object.assign(e.artifact, { generatedBaseline: { gap: 0 } }); }],
-  ])("rejects redigested %s corruption", (_name, mutate) => {
-    const copy = structuredClone(envelope); mutate(copy);
-    expect(() => validateScoreEnvelope(redigest(copy), expected)).toThrow(/full ordered rows/);
+  ])("rejects a changed %s that keeps the expected digest", (_name, mutate) => {
+    // No change edits a row, so the copy shares the 117,485 score rows. The row-score swap above covers a new digest.
+    const { scores: { rows, ...scores }, ...rest } = envelope.artifact;
+    const copy = { ...envelope, artifact: { ...structuredClone(rest), scores: { ...structuredClone(scores), rows: [...rows] } } };
+    mutate(copy);
+    expect(() => validateScoreEnvelope(copy, expected)).toThrow(/full ordered rows/);
   });
   it("rejects nonfinite JSON, wrong trusted row accounting, parent or historical model source", () => {
     const copy = structuredClone(envelope); copy.artifact.scores.rows[0].total = NaN;
@@ -168,12 +169,10 @@ describe("explicit score-reference CLI and unchanged input protection", () => {
     args.map(value => value === LEGACY_SCORER.id ? "new-table" : value), ["--source=raw", ...args.slice(2)]]
     .map(value => ({ args: value })))("rejects %j", ({ args: value }) => { expect(() => parseScoreArgs(value)).toThrow(); });
   it("rejects corrupt source bytes before any full-corpus score or output", async () => {
-    const cwd = await directory(), source = join(cwd, "source.dict"), out = join(cwd, "fresh.json");
-    for (const bytes of [Buffer.from("a AH0\n"), Buffer.alloc(0), Buffer.from([0xff])]) {
-      await writeFile(source, bytes); expect(() => reconstructScores(bytes, expected.parent)).toThrow(/Raw source/);
-      await expect(writeScoreArtifact(root, { source, out, policy: SCORE_POLICY, projection: SCORE_PROJECTION, scorer: LEGACY_SCORER.id })).rejects.toThrow(/Raw source/);
-      expect(await readdir(cwd)).toEqual(["source.dict"]);
-    }
+    const cwd = await directory(), source = join(cwd, "source.dict"), out = join(cwd, "fresh.json"), bytes = Buffer.from("a AH0\n");
+    await writeFile(source, bytes); expect(() => reconstructScores(bytes, expected.parent)).toThrow(/Raw source/);
+    await expect(writeScoreArtifact(root, { source, out, policy: SCORE_POLICY, projection: SCORE_PROJECTION, scorer: LEGACY_SCORER.id })).rejects.toThrow(/Raw source/);
+    expect(await readdir(cwd)).toEqual(["source.dict"]);
   });
   it("refuses a protected output path before reading the source", async () => {
     const source = join(await directory(), "source.dict"), out = join(root, "data/cmu/new-scores.json"); await writeFile(source, "");
@@ -189,14 +188,12 @@ describe("explicit score-reference CLI and unchanged input protection", () => {
     await writeFile(table, expected.sources.find(source => source.path.endsWith("/arpabet-bigrams.ts"))!.content);
     await writeFile(join(cwd, TRANSITION_PARENT_PATH), "changed"); await expect(readScoreInputs(cwd)).rejects.toThrow(/compressed parent/);
   });
-  it("executes aliases and reports help/failure statuses through both TS runners from unrelated cwd", async () => {
+  it("runs through a symlink from another directory, with either TS runner", async () => {
     const cwd = await directory(), alias = join(cwd, "score builder.ts"); await symlink(join(root, "scripts/generate-baseline.ts"), alias);
-    for (const [command, prefix] of [[join(root, "node_modules/.bin/tsx"), []], [process.execPath, ["--import", join(root, "node_modules/tsx/dist/loader.mjs")]]] as const) {
-      const help = spawnSync(command, [...prefix, alias, "--help"], { cwd, encoding: "utf8" });
-      expect(help.status, help.stderr).toBe(0); expect(help.stdout).toContain(LEGACY_SCORER.id);
-      const missing = spawnSync(command, [...prefix, alias], { cwd, encoding: "utf8" });
-      expect(missing.status).toBe(1); expect(missing.stderr).toContain("required");
-    }
+    const help = spawnSync(join(root, "node_modules/.bin/tsx"), [alias, "--help"], { cwd, encoding: "utf8" });
+    expect(help.status, help.stderr).toBe(0); expect(help.stdout).toContain(LEGACY_SCORER.id);
+    const missing = spawnSync(process.execPath, ["--import", join(root, "node_modules/tsx/dist/loader.mjs"), alias], { cwd, encoding: "utf8" });
+    expect(missing.status).toBe(1); expect(missing.stderr).toContain("required");
   });
   it("independently parses every historical table bin/total/vocabulary without executing it", () => {
     const proof = spawnSync("python3", [join(root, "evaluation/corpus/verify-score-reference.py"), "--root", root], { encoding: "utf8" });

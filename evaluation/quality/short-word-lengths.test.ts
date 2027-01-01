@@ -1,18 +1,18 @@
 import { expect, it } from "vitest";
 import { createSeededRng, generateWord } from "../../src/index.js";
 import { VOWELS } from "../corpus/cmu.js";
-import protocol from "./protocol.json";
 import { loadReference } from "./uci/reference.js";
 
-function monosyllableLengths(id: "lexicon-bare" | "lexicon-default") {
-  const profile = protocol.profiles.find(profile => profile.id === id)!;
+const DRAWS = 24_000;
+
+/** Words that must have a one-syllable root have the same lengths as the short words of an ordinary sample, and take a fraction of the time. */
+function monosyllableLengths(morphology: boolean) {
+  const rand = createSeededRng(450);
   const lengths: number[] = [];
-  for (const seed of profile.seeds.development) {
-    const rand = createSeededRng(seed);
-    for (let draw = 0; draw < protocol.wordsPerReplicate; draw++) {
-      const word = generateWord({ ...profile.options, rand });
-      if (word.syllables.length === 1) lengths.push(word.written.clean.length);
-    }
+  for (let draw = 0; draw < DRAWS; draw++) {
+    const word = generateWord({ morphology, syllableCount: 1, rand });
+    // An affix can add a syllable to the root's one.
+    if (word.syllables.length === 1) lengths.push(word.written.clean.length);
   }
   return lengths;
 }
@@ -46,25 +46,25 @@ async function ordinaryMonosyllableLengths() {
 }
 
 it("matches short bare monosyllables to audited stems", () => {
-  const mono = monosyllableLengths("lexicon-bare");
-  expect(mono.length).toBeGreaterThanOrEqual(10_000);
+  const mono = monosyllableLengths(false);
+  expect(mono.length).toBeGreaterThanOrEqual(24_000);
   // archive/pr-568 mapped-roots.jsonl, one vote per source.spelling with one
   // vowel token. The 3,544 stems exclude inflected forms such as cats and walked.
   // Fitted shares measured after coda-length nucleus conditioning (#484, #671).
-  checkShare(mono, 10_000, 2, 59 / 3_544, 664 / 43_256);
-  checkShare(mono, 10_000, 3, 547 / 3_544, 6_507 / 43_256);
-  checkShare(mono, 10_000, "up to 3", 631 / 3_544, 7_178 / 43_256);
-  checkShare(mono, 10_000, 4, 1_483 / 3_544, 18_672 / 43_256);
+  checkShare(mono, 24_000, 2, 59 / 3_544, 664 / 43_256);
+  checkShare(mono, 24_000, 3, 547 / 3_544, 6_507 / 43_256);
+  checkShare(mono, 24_000, "up to 3", 631 / 3_544, 7_178 / 43_256);
+  checkShare(mono, 24_000, 4, 1_483 / 3_544, 18_672 / 43_256);
 });
 
 it("matches finished monosyllables to ordinary CMU spellings including inflections", async () => {
-  const mono = monosyllableLengths("lexicon-default");
-  expect(mono.length).toBeGreaterThanOrEqual(6_000);
+  const mono = monosyllableLengths(true);
+  expect(mono.length).toBeGreaterThanOrEqual(12_000);
   const ordinary = await ordinaryMonosyllableLengths();
   expect(ordinary).toHaveLength(6_846);
   for (const [letters, expected, fitted] of [[2, 61, 185], [3, 577, 1_879], ["up to 3", 663, 2_067]] as const) {
     const count = binCount(ordinary, letters);
     expect(count).toBe(expected);
-    checkShare(mono, 6_000, letters, count / ordinary.length, fitted / 25_700);
+    checkShare(mono, 12_000, letters, count / ordinary.length, fitted / 25_700);
   }
 });

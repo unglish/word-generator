@@ -38,7 +38,7 @@ function protocol(): WrittenInferenceProtocol {
     missingness_assumption: "Fixture missingness, never real attrition.",
   };
 }
-function fixture(): ComparisonExport {
+function buildFixture(): ComparisonExport {
   const comparison = fixtureComparison({
     session_length: 4,
     participant_slots: Array.from({ length: 8 }, (_, index) => `p${index}`),
@@ -65,6 +65,9 @@ function fixture(): ComparisonExport {
     responses,
   };
 }
+/** Built once, because each build takes 80 ms. Every caller gets its own copy to change. */
+const FIXTURE = buildFixture();
+const fixture = () => structuredClone(FIXTURE);
 function roster(data: ComparisonExport): EnrollmentRoster {
   const content = {
     version: "written-enrollment-v1" as const,

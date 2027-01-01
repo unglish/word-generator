@@ -199,6 +199,7 @@ describe("ready-made words", () => {
   });
 
   it("have no affixes while the affix switch is off", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] }); // or the page asks for new words in 20 seconds, during a later test
     const page = await openPage({ affixes: false });
     const seen = [page.firstPaint];
     for (let i = 1; i < COUNT; i++) { page.press("generate"); seen.push(page.shown()); }
@@ -209,6 +210,7 @@ describe("ready-made words", () => {
   });
 
   it("start without affixes when the browser may still turn the switch off", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] }); // or the page asks for new words in 20 seconds, during a later test
     const page = await openPage({ visit: "back_forward" });
     expect(spellings(ready.withoutAffixes)).toContain(page.firstPaint.written);
   });

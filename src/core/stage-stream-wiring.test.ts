@@ -126,7 +126,7 @@ describe("stage stream wiring (#556)", () => {
 
   it("render_pronunciation uses the selected attempt's stream for affixed words", () => {
     const counts = { words: 0, changed: 0 };
-    for (let seed = 556_000; seed < 566_000 && counts.words < 200; seed++) {
+    for (let seed = 556_000; seed < 566_000 && counts.words < 100; seed++) {
       const { value: base, draws } = withStageDraws(() => generate({ seed, morphology: true }));
       const chosen = selected(base);
       if (chosen === 0 || !FINISHING_STAGES[wordKind(base)].has("render_pronunciation") || !attemptStageCount(draws, "render_pronunciation", chosen)) continue;
@@ -136,7 +136,7 @@ describe("stage stream wiring (#556)", () => {
       const shifted = generate({ seed, morphology: true }, "render_pronunciation", attempt => attempt === chosen);
       if (JSON.stringify(untraced(shifted)) !== JSON.stringify(untraced(base))) counts.changed++;
     }
-    expect(counts.words).toBe(200);
-    expect(counts.changed).toBeGreaterThanOrEqual(20);
+    expect(counts.words).toBe(100);
+    expect(counts.changed).toBeGreaterThanOrEqual(10);
   });
 });

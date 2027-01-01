@@ -16,8 +16,8 @@ describe("joint-rime-onset variety rules", () => {
         clusterLimits: { ...candidate.phonology.clusterLimits!, attestedOnsets: [["s", "t"]] },
       },
     });
-    // Seeds 0 and 11 formerly produced /tr/ and a medial /n/ coda.
-    const words = [0, 11, 14].map(seed => generateWord({ ...bare, seed }));
+    // Without them, about 28 words in 100 have an /n/ coda and as many have another onset cluster.
+    const words = Array.from({ length: 30 }, (_, seed) => generateWord({ ...bare, seed }));
     for (const word of words) {
       const stage = word.trace!.stages.find(stage => stage.name === "engineDraws")!;
       for (const { onset, coda } of stage.after) {

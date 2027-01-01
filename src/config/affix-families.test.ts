@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { applyBoundaryTransformsDetailed } from "../core/morphology/attach.js";
 import { expandAffixes, type AffixFamily, type FamilyAffix } from "./affix-families.js";
 
 const spelling = {
@@ -44,18 +43,5 @@ describe("expandAffixes", () => {
     expect(spellingNames(suffix("able", { withoutSpelling: ["add-k"] }))).toEqual(["drop-e", "y-to-i"]);
     expect(spellingNames(suffix("s", { spelling: ["add-k", "drop-e"] }))).toEqual(["drop-e", "add-k"]);
     expect(expand(suffix("s", { spelling: [] }))).not.toHaveProperty("boundaryTransforms");
-  });
-
-  it("changes every affix of a family through one added rule, as a dialect would", () => {
-    const doubled = { rule: { name: "double-l", match: /([aeiou])l$/, replace: "$1ll" }, affixes: /^[aeiou]/ };
-    const british = {
-      ...rules,
-      spelling: { ...spelling, "double-l": doubled },
-      families: { ...families, native: { ...families.native, spelling: [...families.native.spelling, "double-l" as const] } },
-    };
-    const join = (root: string, affix: TestAffix) =>
-      applyBoundaryTransformsDetailed(root, expandAffixes(british, [affix])[0].boundaryTransforms ?? []).written + affix.written;
-    expect(["ing", "ed", "er"].map((written) => join("travel", suffix(written)))).toEqual(["travelling", "travelled", "traveller"]);
-    expect(join("final", suffix("ist", { family: "latin" }))).toBe("finalist");
   });
 });

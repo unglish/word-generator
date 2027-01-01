@@ -21,6 +21,10 @@ describe("offline quality rescoring", () => {
     directory = await mkdtemp(join(tmpdir(), "unglish-rescore-"));
     input = join(directory, "original");
     await captureRun({ root, out: input, id: "original", cohort: "development", protocol });
+    // Every rescore hashes the manifest several times, and most of it is the config, which no rescore reads.
+    const { manifest } = await readRun(input);
+    manifest.generator.effectiveConfig = {};
+    await saveManifest(input, manifest);
   });
   afterAll(async () => { await rm(directory, { recursive: true, force: true }); });
 
@@ -50,7 +54,7 @@ describe("offline quality rescoring", () => {
     }
   });
 
-  it("upgrades a historical evaluator while retaining original sources, references, and generation environment", async () => {
+  it("upgrades a historical evaluator, and rescores the result, while retaining original sources, references, and generation environment", async () => {
     const historical = join(directory, "historical");
     await cp(input, historical, { recursive: true });
     const original = await readRun(historical);
@@ -85,18 +89,16 @@ describe("offline quality rescoring", () => {
     expect(provenance).toEqual([{ manifest: original.manifest, digest: digest(original.manifest), sources }]);
     await writeFile(join(historical, rawFile), "altered after rescoring");
     await expect(readRun(out, true)).resolves.toBeDefined();
-  });
 
-  it("retains the complete provenance chain when rescoring an already rescored corpus", async () => {
-    const first = join(directory, "chain-one");
-    const second = join(directory, "chain-two");
-    await rescoreRun({ root, input, out: first, id: "chain-one" });
-    await rescoreRun({ root, input: first, out: second, id: "chain-two" });
-    const provenance = await readJson<ArchivedProvenance[]>(second, "provenance.json.gz");
-    expect(provenance.map(item => item.manifest.id)).toEqual(["original", "chain-one"]);
-    const result = await readRun(second, true);
-    expect(result.manifest.generator).toEqual((await readRun(input)).manifest.generator);
-    expect(result.manifest.rescore?.parentId).toBe("chain-one");
+    // Rescoring that run once more keeps its parent's provenance beside its own.
+    const again = join(directory, "upgraded-again");
+    await rescoreRun({ root, input: out, out: again, id: "upgraded-again" });
+    const chain = await readJson<ArchivedProvenance[]>(again, "provenance.json.gz");
+    expect(chain.map(item => item.manifest.id)).toEqual(["original", "upgraded"]);
+    expect(chain[0]).toEqual(provenance[0]);
+    const { manifest } = await readRun(again, true);
+    expect(manifest.generator).toEqual(original.manifest.generator);
+    expect(manifest.rescore?.parentId).toBe("upgraded");
   });
 
   it("rejects corruption before creating an output and never overwrites a completed run", async () => {

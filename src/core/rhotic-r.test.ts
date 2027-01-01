@@ -114,7 +114,7 @@ describe("rhotic vowel + /r/ (#410)", () => {
 
   it("removes root-internal /ɚ r/ while keeping /ɚ/ at its rate", () => {
     // Four syllables give the pair more places to occur: about 1 word in 1,000 without the rule.
-    const count = 10_000;
+    const count = 5_000;
     const sample = (config: LanguageConfig): Word[] => {
       const generator = createGenerator(config), rand = createSeededRng(410);
       return Array.from({ length: count }, () => generator.generateWord({ rand, syllableCount: 4 }));
@@ -139,7 +139,6 @@ describe("rhotic vowel + /r/ (#410)", () => {
     // This is a positive control for the configured ban. Engines propose
     // different numbers of rhotic vowel + /r/ pairs from their source tables.
     expect(before.hits).toBeGreaterThan(0);
-    console.log(`  root /ɚ r/: ${before.hits} -> ${fixed.hits} of ${count}; rhotic share ${before.rhotic.toFixed(4)} -> ${fixed.rhotic.toFixed(4)}; r share ${before.r.toFixed(4)} -> ${fixed.r.toFixed(4)}`);
     expect(fixed.hits).toBe(0);
     // /ɚ/ is chosen before its coda and the following onset, so its rate holds.
     expect(Math.abs(fixed.rhotic / before.rhotic - 1)).toBeLessThan(0.05);

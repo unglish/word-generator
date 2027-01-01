@@ -42,6 +42,7 @@ const REAL_WORDS: Record<string, Row[]> = {
     ["cat", "ˈkæt", "s", "cats"],
     ["ship", "ˈʃɪp", "ment", "shipment"],
     ["vandal", "ˈvæn.dəl", "ism", "vandalism"],
+    ["guard", "ˈgɑrd", "ian", "guardian"],
   ],
   "it also doubles before -al": [
     ["rebut", "rɪ.ˈbʌt", "al", "rebuttal"],

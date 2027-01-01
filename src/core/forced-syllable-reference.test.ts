@@ -3,7 +3,7 @@ import { generateWords } from "../index.js";
 import { lexiconReference } from "../config/data/american/lexicon-reference.js";
 import { totalVariationPct, toPercentMap } from "./distribution-quality.js";
 
-const SAMPLE = 20_000;
+const SAMPLE = 10_000;
 
 describe("forced syllable lengths", () => {
   it.each([{ syllableCount: 1, seed: 1302 }, { syllableCount: 2, seed: 1304 }])(

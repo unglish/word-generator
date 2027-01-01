@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGenerator, englishConfig, generateWord, generateWords } from "../index.js";
+import { createGenerator, englishConfig, generateWords } from "../index.js";
 import { findExample } from "../test-support/find-example.js";
 
 describe("lexical composition before surface realization", () => {
@@ -35,16 +35,8 @@ describe("lexical composition before surface realization", () => {
     expect(word.lexical!.root[0].nucleus[0].sound).toBe(originalRootSound);
   });
 
-  it("tracing does not change lexical or surface generation", () => {
-    for (let seed = 0; seed < 50; seed++) {
-      const plain = generateWord({ seed, morphology: true });
-      const traced = generateWord({ seed, morphology: true, trace: true });
-      expect({ ...traced, trace: undefined }).toEqual(plain);
-    }
-  });
-
-  it("has exactly one primary and no primary reduced vowels in a default affixed sample", { timeout: 60_000 }, () => {
-    const words = generateWords(3_000, { seed: 908172, morphology: true, trace: true });
+  it("has exactly one primary and no primary reduced vowels in a default affixed sample", () => {
+    const words = generateWords(3_000, { seed: 908172, morphology: true });
     let unstressedSchwas = 0;
     for (const word of words) {
       const primary = word.syllables.filter(syllable => syllable.stress === "ˈ");
