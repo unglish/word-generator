@@ -1,7 +1,4 @@
-/**
- * What the fitted writers (#604 W4) share: the phone order the seam expects,
- * the base spelling they append to, and the grapheme selections they trace.
- */
+/** Build the written form and record the letters chosen for each lexical sound. */
 import type { Syllable } from "../../types.js";
 import { BaseSpelling, type SpellingPhone } from "../base-spelling.js";
 import type { TraceCollector } from "../trace.js";
@@ -9,7 +6,7 @@ import type { WrittenRoot } from "./registry.js";
 
 const SEGMENTS = ["onset", "nucleus", "coda"] as const;
 
-/** The letter groups a choice was drawn from, with their weights, and the roll that picked one. */
+/** Direct mappings have a single choice of weight one and use zero for the roll. */
 export interface FittedDraw {
   readonly weights: ReadonlyArray<readonly [string, number]>;
   readonly roll: number;
@@ -38,8 +35,8 @@ export function spellingPhones(syllables: readonly Syllable[]): SpellingPhone[] 
   return phones;
 }
 
-/** A root's base spelling, built one letter group at a time in phone order. */
-export interface FittedSpelling {
+/** A spelling, built one letter group at a time in phone order. */
+export interface Spelling {
   readonly phones: readonly SpellingPhone[];
   /**
    * Give `letters` to `phone`. A group that spells two sounds names the
@@ -49,7 +46,7 @@ export interface FittedSpelling {
   finish(): WrittenRoot;
 }
 
-export function startFittedSpelling(syllables: readonly Syllable[], trace?: TraceCollector): FittedSpelling {
+export function startSpelling(syllables: readonly Syllable[], trace?: TraceCollector): Spelling {
   const phones = spellingPhones(syllables);
   const spelling = new BaseSpelling(phones, !!trace);
   const parts = new Array<string>(syllables.length);

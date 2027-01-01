@@ -1,8 +1,4 @@
 import {
-  CAROLS,
-  CAROL_BY_ID,
-  HEADPIECES,
-  HEADPIECE_BY_ID,
   VOICES,
   VOICE_BY_ID,
   type CarolId,
@@ -18,9 +14,10 @@ import {
   type WishId,
   type YearToneId,
 } from "./dedication.ts";
+import { YULETIDE, type Edition, type Scene } from "./edition.ts";
 
-export const SCENES = ["Maestro", "Silent night", "Short circuit", "Snow fight", "Express post"] as const;
-export type Scene = (typeof SCENES)[number];
+export { CHRISTMAS_SCENES as SCENES, type Scene } from "./edition.ts";
+
 export type Lock = "scene" | "carol" | "voice" | "hat" | "seed";
 export const MAX_MESSAGE_LENGTH = 280;
 export function sanitizeMessage(raw: string): string {
@@ -73,6 +70,12 @@ export const DEFAULT_YULE_PARAMS: YuleParams = Object.freeze({
   backing: true,
 });
 
+export function defaultParams(edition: Edition): YuleParams {
+  return edition === YULETIDE
+    ? DEFAULT_YULE_PARAMS
+    : { ...DEFAULT_YULE_PARAMS, seed: edition.seed, carol: edition.songs[0], hat: edition.hats[0] };
+}
+
 function isControlCode(code: number): boolean {
   return (code >= 0x00 && code <= 0x1f) || (code >= 0x7f && code <= 0x9f);
 }
@@ -94,22 +97,19 @@ export function sanitizeSender(raw: string): string {
   return sanitizeText(raw, MAX_SENDER_LENGTH);
 }
 
-export function coerceYuleSeed(raw: string | number | null | undefined): number {
+export function coerceYuleSeed(raw: string | number | null | undefined, edition: Edition = YULETIDE): number {
   if (raw === null || raw === undefined || raw === "") {
-    return DEFAULT_YULE_PARAMS.seed;
+    return edition.seed;
   }
   const parsed = typeof raw === "number" ? Math.trunc(raw) : Number.parseInt(raw, 10);
   if (!Number.isFinite(parsed) || parsed < MIN_YULE_SEED) {
-    return DEFAULT_YULE_PARAMS.seed;
+    return edition.seed;
   }
   return Math.min(MAX_YULE_SEED, parsed);
 }
 
-function parseCarolId(raw: string | null): CarolId {
-  if (raw && Object.prototype.hasOwnProperty.call(CAROL_BY_ID, raw)) {
-    return raw as CarolId;
-  }
-  return DEFAULT_YULE_PARAMS.carol;
+function parseCarolId(raw: string | null, edition: Edition): CarolId {
+  return edition.songs.find((id) => id === raw) ?? edition.songs[0];
 }
 
 function parseVoiceId(raw: string | null): VoiceId {
@@ -119,11 +119,8 @@ function parseVoiceId(raw: string | null): VoiceId {
   return DEFAULT_YULE_PARAMS.voice;
 }
 
-function parseHeadpieceId(raw: string | null): HeadpieceId {
-  if (raw && Object.prototype.hasOwnProperty.call(HEADPIECE_BY_ID, raw)) {
-    return raw as HeadpieceId;
-  }
-  return DEFAULT_YULE_PARAMS.hat;
+function parseHeadpieceId(raw: string | null, edition: Edition): HeadpieceId {
+  return edition.hats.find((id) => id === raw) ?? edition.hats[0];
 }
 
 function parseAudienceId(raw: string | null | undefined, to: string): AudienceId {
@@ -151,36 +148,18 @@ function parseWishId(raw: string | null | undefined): WishId {
 }
 
 // Wire order is permanent, independent of menu order. New layouts can use a different fragment key.
-const CARD_CAROLS = [
-  "deck",
-  "jingle",
-  "bells",
-  "faithful",
-  "silent",
-  "twelve",
-  "frosty",
-  "rudolph",
-] as const;
+// Each edition keeps its own order of songs, headpieces and scenes (edition.ts).
 const CARD_VOICES = ["baritone", "alto", "chorister", "ghost", "feral"] as const;
-const CARD_HATS = ["choir", "cap", "antlers", "crown", "none"] as const;
-const CARD_SCENES = [
-  undefined,
-  "Maestro",
-  "Silent night",
-  "Short circuit",
-  "Snow fight",
-  "Express post",
-] as const;
 const CARD_AUDIENCES = ["unglish", "friends", "family", "followers", "custom"] as const;
 const CARD_YEARS = ["great", "hard", "strange"] as const;
 const CARD_WISHES = ["peace", "courage", "together"] as const;
 
-function cardFragment(p: YuleParams): string {
+function cardFragment(p: YuleParams, edition: Edition): string {
   const flags =
-    CARD_CAROLS.indexOf(p.carol) |
+    edition.wire.songs.indexOf(p.carol) |
     (CARD_VOICES.indexOf(p.voice) << 3) |
-    (CARD_HATS.indexOf(p.hat) << 6) |
-    (CARD_SCENES.indexOf(p.scene) << 9) |
+    (edition.wire.hats.indexOf(p.hat) << 6) |
+    (edition.wire.scenes.indexOf(p.scene) << 9) |
     (CARD_AUDIENCES.indexOf(p.audience) << 12) |
     (CARD_YEARS.indexOf(p.year) << 15) |
     (CARD_WISHES.indexOf(p.wish) << 17) |
@@ -188,9 +167,9 @@ function cardFragment(p: YuleParams): string {
     (Number(!p.snow) << 20) |
     (Number(!p.backing) << 21) |
     (Number(!!p.preset) << 22);
-  const seed = coerceYuleSeed(p.seed);
+  const seed = coerceYuleSeed(p.seed, edition);
   const hash = new URLSearchParams();
-  hash.set("c", flags.toString(36) + (seed === DEFAULT_YULE_PARAMS.seed ? "" : "." + seed.toString(36)));
+  hash.set("c", flags.toString(36) + (seed === edition.seed ? "" : "." + seed.toString(36)));
   if (p.audience === "custom" && p.to) hash.set("t", sanitizeRecipient(p.to));
   if (p.from) hash.set("f", sanitizeSender(p.from));
   const message = !p.preset && sanitizeMessage(p.message ?? "");
@@ -211,10 +190,10 @@ function cardFragment(p: YuleParams): string {
   return "#" + hash;
 }
 
-function readCard(hash: URLSearchParams): YuleParams {
+function readCard(hash: URLSearchParams, edition: Edition): YuleParams {
   const match = /^([0-9a-z]{1,5})(?:\.([0-9a-z]{1,6}))?$/.exec(hash.get("c") ?? "");
   const flags = match ? parseInt(match[1], 36) : 0;
-  const scene = CARD_SCENES[(flags >> 9) & 7];
+  const scene = edition.wire.scenes[(flags >> 9) & 7];
   const audience = CARD_AUDIENCES[(flags >> 12) & 7] ?? "unglish";
   const preset = Boolean(flags & (1 << 22));
   let message = hash.get("m") ?? "";
@@ -231,13 +210,13 @@ function readCard(hash: URLSearchParams): YuleParams {
   }
   message = sanitizeMessage(message);
   return {
-    ...DEFAULT_YULE_PARAMS,
+    ...defaultParams(edition),
     ...(scene ? { scene } : {}),
     ...(preset ? { preset } : message ? { message } : {}),
-    seed: match?.[2] ? coerceYuleSeed(parseInt(match[2], 36)) : DEFAULT_YULE_PARAMS.seed,
-    carol: CARD_CAROLS[flags & 7],
+    seed: match?.[2] ? coerceYuleSeed(parseInt(match[2], 36), edition) : edition.seed,
+    carol: edition.wire.songs[flags & 7] ?? edition.songs[0],
     voice: CARD_VOICES[(flags >> 3) & 7] ?? "baritone",
-    hat: CARD_HATS[(flags >> 6) & 7] ?? "choir",
+    hat: edition.wire.hats[(flags >> 6) & 7] ?? "choir",
     audience,
     to: audience === "custom" ? sanitizeRecipient(hash.get("t") ?? "") : "",
     from: sanitizeSender(hash.get("f") ?? ""),
@@ -249,10 +228,10 @@ function readCard(hash: URLSearchParams): YuleParams {
   };
 }
 
-export function parseYuleParams(search: string): YuleParams {
+export function parseYuleParams(search: string, edition: Edition = YULETIDE): YuleParams {
   const [query, fragment] = search.split("#", 2);
   const hash = new URLSearchParams(fragment);
-  if (hash.has("c")) return readCard(hash);
+  if (hash.has("c")) return readCard(hash, edition);
   const qs = new URLSearchParams(query);
   const morphRaw = qs.get("morph");
   const morph = morphRaw !== "0" && morphRaw !== "false";
@@ -261,16 +240,16 @@ export function parseYuleParams(search: string): YuleParams {
   const backingRaw = qs.get("backing");
   const backing = backingRaw !== "0" && backingRaw !== "false";
   const to = sanitizeRecipient(qs.get("to") ?? "");
-  const scene = SCENES.find((name) => name.toLowerCase().replace(" ", "-") === qs.get("scene"));
+  const scene = edition.scenes.find((name) => name.toLowerCase().replace(" ", "-") === qs.get("scene"));
   const message = sanitizeMessage(hash.get("message") ?? "");
   return {
     ...(scene ? { scene } : {}),
     ...(message ? { message } : qs.has("g") ? { preset: true } : {}),
-    seed: coerceYuleSeed(qs.get("seed")),
-    carol: parseCarolId(qs.get("carol")),
+    seed: coerceYuleSeed(qs.get("seed"), edition),
+    carol: parseCarolId(qs.get("carol"), edition),
     choir: "trio",
     voice: parseVoiceId(qs.get("voice")),
-    hat: parseHeadpieceId(qs.get("hat")),
+    hat: parseHeadpieceId(qs.get("hat"), edition),
     to,
     audience: parseAudienceId(qs.get("audience"), to),
     year: parseYearToneId(qs.get("year")),
@@ -282,11 +261,11 @@ export function parseYuleParams(search: string): YuleParams {
   };
 }
 
-export function serializeYuleParams(params: YuleParams, receiving = false): string {
-  if (receiving) return cardFragment(params);
+export function serializeYuleParams(params: YuleParams, receiving = false, edition: Edition = YULETIDE): string {
+  if (receiving) return cardFragment(params, edition);
   const qs = new URLSearchParams();
-  qs.set("seed", String(coerceYuleSeed(params.seed)));
-  qs.set("carol", parseCarolId(params.carol));
+  qs.set("seed", String(coerceYuleSeed(params.seed, edition)));
+  if (edition.songs.length > 1) qs.set("carol", parseCarolId(params.carol, edition));
   if (params.scene) qs.set("scene", params.scene.toLowerCase().replace(" ", "-"));
   const message = sanitizeMessage(params.message ?? "");
   // Fragments stay on the device when the browser requests the page.
@@ -295,7 +274,7 @@ export function serializeYuleParams(params: YuleParams, receiving = false): stri
   if (message && !params.preset) hash.set("message", message);
   const voice = parseVoiceId(params.voice);
   if (voice !== DEFAULT_YULE_PARAMS.voice) qs.set("voice", voice);
-  const hat = parseHeadpieceId(params.hat);
+  const hat = parseHeadpieceId(params.hat, edition);
   if (hat !== DEFAULT_YULE_PARAMS.hat) qs.set("hat", hat);
   const to = sanitizeRecipient(params.to ?? "");
   const audience = parseAudienceId(params.audience, to);
@@ -338,6 +317,7 @@ export function shuffleAllYuleParams(
   current: YuleParams,
   rng?: () => number,
   locks: ReadonlySet<Lock> = new Set(),
+  edition: Edition = YULETIDE,
 ): YuleParams {
   const minSeed = 1000;
   const seedSpan = 999_000;
@@ -346,11 +326,11 @@ export function shuffleAllYuleParams(
     nextSeed = nextSeed >= minSeed + seedSpan - 1 ? minSeed : nextSeed + 1;
   }
 
-  const otherCarols = CAROLS.filter((carol) => carol.id !== current.carol);
-  const nextCarol = otherCarols[Math.floor(unitRandom(rng) * otherCarols.length)].id;
-  const otherScenes = SCENES.filter((scene) => scene !== (current.scene ?? SCENES[0]));
+  const otherCarols = edition.songs.filter((id) => id !== current.carol);
+  const nextCarol = otherCarols[Math.floor(unitRandom(rng) * otherCarols.length)] ?? current.carol;
+  const otherScenes = edition.scenes.filter((scene) => scene !== (current.scene ?? edition.scenes[0]));
   const voices = VOICES.filter((v) => v.id !== current.voice);
-  const hats = HEADPIECES.filter((h) => h.id !== current.hat);
+  const hats = edition.hats.filter((id) => id !== current.hat);
   return {
     ...current,
     scene: locks.has("scene")
@@ -360,6 +340,6 @@ export function shuffleAllYuleParams(
     carol: locks.has("carol") ? current.carol : nextCarol,
     choir: "trio",
     voice: locks.has("voice") ? current.voice : voices[Math.floor(unitRandom(rng) * voices.length)].id,
-    hat: locks.has("hat") ? current.hat : hats[Math.floor(unitRandom(rng) * hats.length)].id,
+    hat: locks.has("hat") ? current.hat : hats[Math.floor(unitRandom(rng) * hats.length)],
   };
 }

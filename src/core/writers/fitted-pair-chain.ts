@@ -20,7 +20,7 @@
  * active `twoPair` overrides are tracked in the backward DP.
  */
 import type { SpellingPhone } from "../base-spelling.js";
-import { startFittedSpelling, type FittedDraw } from "./fitted-spelling.js";
+import { startSpelling, type FittedDraw } from "./spelling.js";
 import type { JoinOdds, JoinSite } from "./fitted-pair-joins.js";
 import { ROOT_EDGE, rootEndLookups, rootEndSound, type FittedPairBigramTable } from "./fitted-pair-bigram-data.js";
 import { lastLetters, ROOT_START } from "./fitted-pair-letter-levels.js";
@@ -1077,7 +1077,7 @@ export function createFittedPairChainWriter(id: string, config: FittedPairChainC
       const sc = ownScratch ? sharedScratch : createScratch(ctxStride);
       if (ownScratch) scratchInUse = true;
       try {
-        const spelling = startFittedSpelling(syllables, trace);
+        const spelling = startSpelling(syllables, trace);
         const { phones } = spelling;
         const n = phones.length;
         const wholeVowel = n === 1 && phones[0].segment === "nucleus" && !affixed && !following;

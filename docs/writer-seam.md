@@ -1,14 +1,30 @@
 # Writer seam (#604 W1 and WX1)
 
-The writer turns a lexical root's sounds into letters. `createGenerator`
-builds one writer, or uses the writer of a live generator whose spelling
-settings are equal. `fitted-pair-trigram` is the only built-in writer
-and the default when `writer` is omitted. With tracing enabled,
-`trace.writer` records the writer ID.
+`createGenerator` builds a writer or shares one with a live generator
+whose spelling settings are equal. The trace records its ID in `trace.writer`.
+
+- The fitted writer (`fitted-pair-trigram`) spells a root. Morphology then
+  adds the affix letters and applies the written boundary rules. This is
+  the default when a spelling section omits `writer`.
+- The direct writer (`direct`) looks up each lexical sound in `mapping`.
+  A mapping can use multiple letters or any script. A missing or blank
+  entry for an inventory sound fails validation. A direct choice has
+  weight one and a recorded roll of zero. It consumes no random draws.
+- Omit the spelling section or choose `none` to leave both written strings
+  empty. The generator still assembles affixes and applies stress. It
+  records no grapheme choices or base spelling.
+
+For an affixed word, `direct` first maps the root so the attempt trace
+counts only root letters. The selected attempt then maps the complete
+lexical word, including any changes at affix boundaries. The root remains
+in `trace.baseSpelling`. The full word's letters appear once in
+`trace.graphemeSelections`. Neither `direct` nor `none` uses written affix
+transforms or emits `trace.morphology.realization`. Affix definitions
+still use `written` as an identifier for planning and tracing.
 
 ```ts
 interface WriterInput {
-  readonly syllables: Syllable[];          // read-only root input
+  readonly syllables: Syllable[];          // root or assembled lexical word
   readonly rand: RNG;                      // the attempt's spell stream
   readonly trace?: TraceCollector;         // present when tracing
   readonly following?: string;             // the suffix spelling, if present
@@ -24,6 +40,7 @@ interface WrittenRoot {
 
 interface Writer {
   readonly id: string;
+  readonly scope?: "root" | "word" | "none";
   write(input: WriterInput): WrittenRoot;
   couldWrite?(root: readonly Syllable[], words: readonly string[]): boolean;
 }
@@ -56,7 +73,7 @@ length appears in the [selection trace](rejection-accounting.md) for
 diagnostics only.
 
 `affixed` distinguishes an affixed root from a standalone vowel, even with
-a prefix alone. `following` supplies the suffix spelling. Morphology owns
+a prefix alone. `following` supplies the suffix spelling. For root writers, morphology owns
 the affix spellings and boundary transforms on the selected attempt.
 
 ## What a writer must supply
@@ -66,7 +83,7 @@ changes nothing it was handed. It may also supply `couldWrite`: whether it could
 spell a root as one of a few words. A search for words asks this before it
 spells. Without it, searches are only slower. A wrong yes costs time, but a
 wrong no loses the word. `written.hyphenated` joins the syllable parts
-with `&shy;`. For an affixed word the pipeline overwrites `hyphenated` when it
+with `&shy;`. For root writers the pipeline overwrites `hyphenated` when it
 writes the morphology.
 
 The seam is `writeRoot`, which `spellLexicalRoot` in `src/core/generate.ts`
@@ -98,7 +115,7 @@ and common spellings from dictionary alignments, which the config supplies in
 such as `x` for /ks/ on the first phone and gives the second phone an empty
 unit. A custom sound missing from the table needs an entry in `fallbackSpellings`.
 
-After affix attachment, `finishAffixedWord` can enforce
+After affix attachment, `spellAffixes` can enforce
 `writtenFormConstraints.maxConsonantLetters`. English uses
 [`preserve-phones`](spelling-coverage-policy.md) and skips that repair. Compare
 `trace.morphology.realization.assembledParts` with `emittedParts` to see

@@ -11,9 +11,6 @@ import type {
 } from "../config/language.js";
 import { optionalSetting } from "../config/optional-setting.js";
 import { coinFlip } from "../utils/getWeightedOption.js";
-import {
-  drawFittedStress, markStress, type FittedStressModel, type PlannedStress, type ResolvedFittedStress,
-} from "./fitted-stress.js";
 import type { AspirationDecisionTrace, AspirationTargetSegment } from "./trace.js";
 import { clonePhoneme, cloneSyllables } from "./lexical.js";
 import { completesRootNucleusTriple } from "./root-repetition.js";
@@ -180,38 +177,6 @@ const applyAspiration = (context: WordGenerationContext, rules: ResolvedAspirati
 
 /** @internal exported for testing */
 export const _applyAspiration = applyAspiration;
-
-/**
- * Stress a root from its fitted stress model. `planned` is a pattern already
- * drawn from the root's shape plan; otherwise the pattern is drawn from sounds.
- */
-export const applyStress = (
-  context: WordGenerationContext,
-  stress: ResolvedFittedStress,
-  planned?: PlannedStress,
-): void => {
-  applyFittedStress(context, stress.fitted, planned);
-};
-
-const applyFittedStress = (
-  context: WordGenerationContext,
-  model: FittedStressModel,
-  planned: PlannedStress | undefined,
-): void => {
-  const syllables = context.word.syllables;
-  if (planned && planned.levels.length !== syllables.length) {
-    throw new Error(`A ${planned.levels.length}-syllable stress plan cannot stress a ${syllables.length}-syllable root`);
-  }
-  if (syllables.length <= 1) {
-    if (syllables.length === 1) syllables[0].stress = "ˈ";
-    return;
-  }
-  const { pattern, levels, probability } = planned ?? drawFittedStress(model, syllables, context.rand);
-  markStress(syllables, levels);
-  if (context.trace) {
-    context.trace.fittedStress = planned ? { pattern, probability, planned: true } : { pattern, probability };
-  }
-};
 
 const codaMultiplier = (rule: VowelReductionRule, syllable: Syllable): number => {
   const following = syllable.coda[0];

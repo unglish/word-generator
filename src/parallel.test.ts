@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { runInNewContext } from "node:vm";
 import { afterAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createGenerator, englishConfig, generateWords, type LanguageConfig } from "./index.js";
+import { cvLanguage } from "./test-support/cv-language.js";
 import { createSeededRng } from "./utils/random.js";
 import {
   closeWordPool,
@@ -46,6 +47,25 @@ describe("deterministic parallel batch generation", () => {
     expect(customActual).toEqual(customExpected);
   });
 
+  it.each(["direct", "none"] as const)("preserves %s spelling in workers and compact batches", { timeout: 30_000 }, async writer => {
+    const config = cvLanguage();
+    const forms = { k: "kh", a: "a", m: "μ", u: "oo" };
+    if (writer === "direct") {
+      config.spelling = { writer, mapping: new Proxy({}, { get: (_, key) => Reflect.get(forms, key) }) };
+    } else {
+      delete config.spelling;
+    }
+    const workers = createWordPool({ workers: 2, config });
+    onTestFinished(() => workers.close());
+    const options = { seed: 42, trace: true };
+    const expected = createGenerator(config).generateWords(500, options);
+    forms.m = "x";
+    expect(expected[0].trace?.writer).toBe(writer);
+    expect(await workers.generateWords(500, options)).toEqual(expected);
+    expect(await workers.generateStrings(500, options)).toEqual(expected.map(w => w.written.clean));
+    expect(await workers.generateCompact(500, options)).toEqual(expected.map(w => ({ ...w.written, pronunciation: w.pronunciation })));
+  });
+
   it("matches compact and string batch formats field-for-field", { timeout: 30_000 }, async () => {
     const expected = generateWords(600, { seed: 55 });
     const compact = await pool.generateCompact(600, { seed: 55 });
@@ -79,6 +99,28 @@ describe("deterministic parallel batch generation", () => {
       })),
     );
     expect(await generateWordStringsParallel(20, { seed: 9 })).toEqual(words.map((w) => w.written.clean));
+  });
+
+  it("preserves stress getters and bans when a batch starts the workers", { timeout: 30_000 }, async () => {
+    const banned = ["æ"];
+    class Stress {
+      get rule() { return "last" as const; }
+      get nucleus() { return { stressedNucleusBan: banned }; }
+    }
+    const config: LanguageConfig = {
+      ...englishConfig, root: { ...englishConfig.root, engine: "phonotactics" },
+      phonology: { ...englishConfig.phonology, stress: new Stress() },
+    };
+    const options = { seed: 14, syllableCount: 2, morphology: false };
+    const expected = createGenerator(config).generateWords(500, options);
+    const custom = createWordPool({ workers: 2, config });
+    banned.length = 0;
+    try {
+      expect(await custom.generateWords(1, options)).toEqual(expected.slice(0, 1));
+      expect(await custom.generateWords(500, options)).toEqual(expected);
+    } finally {
+      await custom.close();
+    }
   });
 
   it("generates the words of the config it was given, whatever happens to that config later", { timeout: 30_000 }, async () => {

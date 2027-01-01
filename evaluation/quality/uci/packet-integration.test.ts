@@ -128,7 +128,8 @@ it("distinguishes different winning attempts and explains scored movers through 
       root: {
         ...original.root,
         generationWeights: { ...original.root.generationWeights, onsetLength, codaLength },
-        hiatusPolicy: undefined,
+        // Keep the English planning probability for these draws. The reduced inventory has no /h/ bridge.
+        hiatusPolicy: { planGuardProbability: 98, postVowelGlideMultiplier: 1, fallbackBridgeOnsets: [] },
         rootRepetition: undefined,
         unstressedRootNuclei: undefined,
         medialCodaDrops: undefined,

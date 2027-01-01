@@ -134,12 +134,17 @@ export class Beams {
   readonly group = new THREE.Group();
   private readonly batches: Batch[];
 
-  constructor() {
+  /**
+   * "through" shows every line, "near" hides those behind something solid, and "over" paints its
+   * lines on top of the other beams instead of blending with them.
+   */
+  constructor(private readonly layer: "through" | "near" | "over" = "through", widen = 1) {
     this.batches = WIDTHS.map((w) => {
-      const m = new LineMaterial({ linewidth: w, vertexColors: true, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
+      const m = new LineMaterial({ linewidth: w * widen, vertexColors: true, transparent: true, depthTest: layer === "near", depthWrite: false, toneMapped: false });
       m.blending = THREE.CustomBlending;
       m.fog = true;
       const b = new Batch(m);
+      b.mesh.renderOrder = layer === "over" ? 1 : 0;
       this.group.add(b.mesh);
       return b;
     });
@@ -152,7 +157,7 @@ export class Beams {
 
   begin(): void {
     // The page can switch between light and dark at any frame.
-    const strongest = isDarkTheme ? THREE.MaxEquation : THREE.MinEquation;
+    const strongest = this.layer === "over" ? THREE.AddEquation : isDarkTheme ? THREE.MaxEquation : THREE.MinEquation;
     for (const b of this.batches) {
       b.n = 0;
       b.material.blendEquation = strongest;

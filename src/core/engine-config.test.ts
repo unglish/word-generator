@@ -146,7 +146,10 @@ describe("engine-owned configuration", () => {
     expect(repairStages).toEqual(reordered);
   });
 
-  it("bridges vowel hiatus with the config's onsets, not the default /h/", () => {
+  it("inserts a bridge in fitted roots only when the config supplies one", () => {
+    expect(insertedBridges({
+      ...englishConfig, root: { ...englishConfig.root, hiatusPolicy: undefined },
+    })).toEqual([]);
     const inserted = insertedBridges({
       ...englishConfig,
       root: {
@@ -158,7 +161,7 @@ describe("engine-owned configuration", () => {
     expect(new Set(inserted)).toEqual(new Set(["n"]));
   });
 
-  it("builds the engine for an inventory without the default /h/ bridge", () => {
+  it("builds the engine for an inventory without the English /h/ bridge", () => {
     const config: LanguageConfig = {
       ...englishConfig,
       phonology: {

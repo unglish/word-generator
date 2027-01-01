@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
- * Capture the deterministic 1200×630 Open Graph poster for the Yuletide hymnal demo.
+ * Capture the 1200×630 link-preview image of a greeting card from the card page itself,
+ * with its button and footer links hidden, so the preview always shows the current artwork.
  *
  *   node scripts/yule-og/capture.mjs --serve
+ *   node scripts/yule-og/capture.mjs --serve --card=nye
  */
 import { spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
-import { copyFile, mkdir, writeFile } from "node:fs/promises";
+import { copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -17,7 +19,15 @@ const outDir = path.join(root, "demo");
 const tmpDir = path.join(root, "tmp/yule-og");
 const POSTER_W = 1200;
 const POSTER_H = 630;
-const BASE = process.env.YULE_OG_URL || "http://127.0.0.1:5173/yule-og-capture.html";
+const CARD = process.argv.includes("--card=nye") ? "nye" : "yule";
+const BASE = process.env.YULE_OG_URL || `http://127.0.0.1:5173/${CARD}.html`;
+const OUT_NAME = `${CARD}-og-card.png`;
+// Controls that would read as clickable in a still preview, and the carol name, since
+// the card can sing any carol.
+const HIDE_CSS =
+  "#spread-joy-btn, #channel:not(.knob), .panel-colophon > *, .transport-status { visibility: hidden !important; }" +
+  // A still picture cannot count down.
+  ".counting .show-name { display: block !important; } .countdown { display: none !important; }";
 
 async function waitHttp(url, timeoutMs = 90_000) {
   const start = Date.now();
@@ -47,7 +57,6 @@ function startVite() {
 
 function chromeArgs() {
   const args = [
-    "--autoplay-policy=no-user-gesture-required",
     "--enable-webgl",
     "--ignore-gpu-blocklist",
     "--disable-extensions",
@@ -58,56 +67,32 @@ function chromeArgs() {
   return args;
 }
 
-async function waitCaptureReady(page) {
-  page.on("console", (msg) => console.log("[page]", msg.type(), msg.text()));
+function logPageProblems(page) {
   page.on("pageerror", (err) => console.error("[pageerror]", err));
   page.on("response", (res) => {
     if (res.status() >= 400) console.error("[http]", res.status(), res.url());
   });
-
-  await page.waitForFunction(
-    () =>
-      document.documentElement.dataset.ogReady === "1" ||
-      Boolean(document.documentElement.dataset.ogError),
-    null,
-    { timeout: 120_000 },
-  );
-  const err = await page.evaluate(() => document.documentElement.dataset.ogError || "");
-  if (err) throw new Error(`Capture page failed: ${err}`);
-
-  await page
-    .waitForFunction(() => Number(document.documentElement.dataset.ogMotion || "0") > 6, null, {
-      timeout: 12_000,
-    })
-    .catch(() => console.warn("motion soft-timeout; capturing anyway"));
 }
 
 async function capturePoster(browser) {
   const context = await browser.newContext({
     viewport: { width: POSTER_W, height: POSTER_H },
     deviceScaleFactor: 1,
-    colorScheme: "light",
+    colorScheme: "dark",
     reducedMotion: "no-preference",
   });
   const page = await context.newPage();
-  await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 120_000 });
-  await waitCaptureReady(page);
+  logPageProblems(page);
+  await page.goto(BASE, { waitUntil: "networkidle", timeout: 120_000 });
+  await page.addStyleTag({ content: HIDE_CSS });
   await page.evaluate(async () => {
     if (document.fonts?.ready) await document.fonts.ready;
   });
+  // Let the moon, the head on the TV and the snow finish drawing.
+  await page.waitForTimeout(4_000);
 
-  await page.waitForTimeout(1_800);
-
-  const stats = await page.evaluate(() => ({ ...document.documentElement.dataset }));
-  console.log("poster stats", stats);
-
-  const poster = path.join(tmpDir, "yule-og-poster.png");
-  const client = await context.newCDPSession(page);
-  const { data } = await client.send("Page.captureScreenshot", {
-    format: "png",
-    fromSurface: true,
-  });
-  await writeFile(poster, Buffer.from(data, "base64"));
+  const poster = path.join(tmpDir, OUT_NAME);
+  await page.screenshot({ path: poster });
 
   await page.close();
   await context.close();
@@ -124,7 +109,7 @@ async function main() {
     vite = startVite();
     await waitHttp("http://127.0.0.1:5173/");
   } else {
-    await waitHttp(BASE.replace(/yule-og-capture\.html.*/, ""));
+    await waitHttp(BASE);
   }
 
   const browser = await chromium.launch({
@@ -142,7 +127,7 @@ async function main() {
       vite = null;
     }
 
-    const outPath = path.join(outDir, "yule-og-poster.png");
+    const outPath = path.join(outDir, OUT_NAME);
     await copyFile(posterPath, outPath);
     console.log("Wrote", outPath);
   } finally {

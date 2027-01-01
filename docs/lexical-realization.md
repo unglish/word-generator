@@ -17,7 +17,11 @@ syllable alignment; it does not claim complete grapheme or morpheme ownership.
 `lexical` is optional in the `Word` type for compatibility with callers that
 construct their own words, and is populated by the generation APIs.
 
-The generation order is:
+The direct writer spells `word.lexical.syllables` including affixes. It uses
+the sounds after stress repairs and before surface changes. Omitting
+`spelling` keeps the same sounds and leaves both written strings empty.
+
+English uses the fitted writer in the following order.
 
 1. Generate and repair the lexical root, then assign root stress.
 2. Apply any configured suffix `openFinalNucleusReplacements` to an incompatible
@@ -64,7 +68,8 @@ different root, because the scored letter count changed. A further 20 words
 with no repair in the selected attempt also differ, since an earlier rejected
 attempt was repaired.
 
-Every standalone lexical monosyllable has internal primary stress. Its IPA
+Every standalone lexical monosyllable has internal primary stress unless
+the language uses `phonology.stress.rule: "none"`. Its IPA
 omits the redundant stress mark; affixation preserves the lexical prominence
 unless an affix explicitly moves primary stress. The default English inventory
 therefore excludes standalone primary-stressed schwa while preserving schwa in

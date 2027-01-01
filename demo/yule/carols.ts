@@ -1,4 +1,5 @@
 import type { BodyMix, VoiceSource } from "../vocal/chimera/wasm/types.ts";
+import { AULD_LANG_SYNE } from "../nye/auldLangSyne.ts";
 import { buildPhrases, hymnMeter, type ScoreLine } from "./carolScore.ts";
 
 export type CarolId =
@@ -9,12 +10,13 @@ export type CarolId =
   | "silent"
   | "twelve"
   | "frosty"
-  | "rudolph";
+  | "rudolph"
+  | "auld";
 export type VoiceId = "alto" | "baritone" | "chorister" | "ghost" | "feral";
 export type ChoirSize = "solo" | "duet" | "trio";
 export type VoicePartId = "treble" | "lead" | "bass";
 export type ColorSpot = "gold" | "red" | "green";
-export type HeadpieceId = "choir" | "cap" | "antlers" | "crown" | "none";
+export type HeadpieceId = "choir" | "cap" | "antlers" | "crown" | "party" | "tophat" | "glasses" | "none";
 export type ConcreteHeadpieceId = Exclude<HeadpieceId, "choir">;
 export type CarolSection = "verse" | "chorus" | "bridge" | "coda";
 export type BackingFeel = "oompah" | "waltz" | "sleigh" | "carillon" | "hymn";
@@ -443,6 +445,7 @@ const TWELVE: CarolDef = {
   }),
 };
 
+/** The Christmas carols. Each edition of the card lists its own songs (edition.ts). */
 export const CAROLS: readonly CarolDef[] = [
   DECK,
   JINGLE,
@@ -1087,6 +1090,9 @@ export const HEADPIECES: readonly HeadpieceDef[] = [
   { id: "cap", label: "Yule cap" },
   { id: "antlers", label: "Stag antlers" },
   { id: "crown", label: "Cracker crown" },
+  { id: "party", label: "Party hat" },
+  { id: "tophat", label: "Top hat" },
+  { id: "glasses", label: "Year glasses" },
   { id: "none", label: "Bare skull" },
 ];
 
@@ -1166,12 +1172,14 @@ export const CHOIR_SIZE_BY_ID: Readonly<Record<ChoirSize, ChoirSizeDef>> = Objec
   CHOIR_SIZES.map((size) => [size.id, size]),
 ) as Record<ChoirSize, ChoirSizeDef>;
 
+const SONGS: readonly CarolDef[] = [...CAROLS, AULD_LANG_SYNE];
+
 export const CAROL_BY_ID: Readonly<Record<CarolId, CarolDef>> = Object.fromEntries(
-  CAROLS.map((carol) => [carol.id, carol]),
+  SONGS.map((carol) => [carol.id, carol]),
 ) as Record<CarolId, CarolDef>;
 
 export const CAROL_INDEX_BY_ID: Readonly<Record<CarolId, number>> = Object.fromEntries(
-  CAROLS.map((carol, index) => [carol.id, index]),
+  SONGS.map((carol, index) => [carol.id, index]),
 ) as Record<CarolId, number>;
 
 export const VOICE_BY_ID: Readonly<Record<VoiceId, VoicePreset>> = Object.fromEntries(
@@ -1182,8 +1190,12 @@ export const HEADPIECE_BY_ID: Readonly<Record<HeadpieceId, HeadpieceDef>> = Obje
   HEADPIECES.map((piece) => [piece.id, piece]),
 ) as Record<HeadpieceId, HeadpieceDef>;
 
-export function resolvePartHeadpiece(hat: HeadpieceId, part: VoicePartId): ConcreteHeadpieceId {
-  return hat === "choir" ? CHOIR_PART_DEFS[part].defaultHat : hat;
+export function resolvePartHeadpiece(
+  hat: HeadpieceId,
+  part: VoicePartId,
+  mix?: Readonly<Record<VoicePartId, ConcreteHeadpieceId>>,
+): ConcreteHeadpieceId {
+  return hat === "choir" ? (mix?.[part] ?? CHOIR_PART_DEFS[part].defaultHat) : hat;
 }
 
 export function resolvePartOctaveShift(

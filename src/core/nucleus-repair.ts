@@ -1,6 +1,6 @@
 import type {
-  FittedStressRules,
   OpenFinalNucleusReplacement,
+  StressNucleusRules,
   SyllableStressLevel,
   UnstressedRootNuclei,
 } from "../config/language.js";
@@ -8,6 +8,7 @@ import type { Phoneme, Syllable, WordGenerationContext } from "../types.js";
 import getWeightedOption from "../utils/getWeightedOption.js";
 import { traceStage } from "./trace.js";
 import {
+  inventoryNucleusWeight,
   isNucleusWordPositionAllowed,
   nucleusWordEdges,
   nucleusWordPositionWeight,
@@ -16,11 +17,16 @@ import type { WordEdges } from "./nucleus-position.js";
 import { excludedCodaAfterOnset, permitsRootNucleus } from "./rime-compatibility.js";
 import type { RootRimePolicy } from "./rime-compatibility.js";
 import type { MorphologyPlan } from "./morphology/plan.js";
+import { fitsHarmony, harmonyGroup, WordHarmony, type VowelHarmony } from "./vowel-harmony.js";
 
 export interface NucleusRepairPolicy {
   readonly phonemes: readonly Phoneme[];
-  readonly stress: Pick<FittedStressRules, "nucleus">;
+  /** The root engine draws from inventory weights, including syllable-position exclusions. */
+  readonly requireNucleusWeights?: boolean;
+  readonly stress: { readonly nucleus: StressNucleusRules };
   readonly rimes: RootRimePolicy;
+  /** A replacement stays in the root's vowel group. */
+  readonly vowelHarmony?: VowelHarmony;
   /** Vowels that cannot end the base word. */
   readonly checkedVowels?: readonly string[];
   /** Rimes the engine can draw, by `rimeKey`. A repair picks from these when it can. */
@@ -35,13 +41,32 @@ export function rimeKey(vowel: string, coda: readonly Phoneme[]): string {
 interface RootSpan {
   readonly syllables: readonly Syllable[];
   readonly start: number;
+  /** The word's vowel group, once affixes are attached. */
+  readonly harmony?: WordHarmony;
 }
 
 type RepairRule = "repairStressedNuclei" | "repairFinalStressedNuclei" | "repairNucleusWordPositions" | "repairNucleusRime";
 
+/** No vowel can carry the affix's stress here. Another root might avoid it. */
+export class UnrepairableStress extends Error {
+  /** The suffix that moved the stress, or every affix if none did: a sound rule may be the cause. */
+  affixes?: Pick<MorphologyPlan, "prefix" | "suffix">;
+  /** `rootIndex` is undefined for a suffix, whose vowel depends on the root's vowel group. */
+  constructor(readonly rootIndex?: number) {
+    super(`No eligible stressed nucleus for ${rootIndex === undefined ? "a suffix" : `root syllable ${rootIndex}`} after affixation.`);
+  }
+}
+
 function permitsWordPosition(phoneme: Phoneme, edges: WordEdges, policy: NucleusRepairPolicy): boolean {
   return isNucleusWordPositionAllowed(phoneme, edges)
     && !(edges.final && policy.checkedVowels?.includes(phoneme.sound));
+}
+
+function permitsRootPosition(
+  policy: NucleusRepairPolicy, phoneme: Phoneme, edges: WordEdges, index: number, count: number,
+): boolean {
+  return permitsWordPosition(phoneme, edges, policy)
+    && (!policy.requireNucleusWeights || inventoryNucleusWeight(phoneme, edges, index, count) > 0);
 }
 
 function positionWeight(phoneme: Phoneme, edges: WordEdges, initialSyllable: boolean, finalSyllable: boolean): number {
@@ -78,13 +103,22 @@ function replaceNucleus(
     ? root.syllables[rootIndex + 1]?.onset
     : undefined;
   const edges = nucleusWordEdges(syllable, syllableIndex, word.length, nucleusIndex);
+  // A suffix can move stress and turn a root-final vowel into a word-medial one.
+  // A replacement copied back into the root must be legal in both positions.
+  const rootEdges = rootSyllable && policy.requireNucleusWeights
+    ? nucleusWordEdges(rootSyllable, rootIndex, root.syllables.length, nucleusIndex)
+    : undefined;
   const stressRepair = rule === "repairStressedNuclei" || rule === "repairFinalStressedNuclei";
   const stressBan = syllable.stress === "ˈ" ? policy.stress.nucleus.stressedNucleusBan : undefined;
+  // A prefix keeps its own vowels, so it has no group.
+  const harmony = syllableIndex < root.start ? undefined : root.harmony ?? new WordHarmony(policy.vowelHarmony, root.syllables);
   const legal: [Phoneme, number][] = [];
   let positivePairExclusions = 0;
 
   for (const phoneme of policy.phonemes) {
     if (stressBan?.includes(phoneme.sound) || !permitsWordPosition(phoneme, edges, policy)) continue;
+    if (harmony && !harmony.fits(phoneme.sound)) continue;
+    if (rootEdges && !permitsRootPosition(policy, phoneme, rootEdges, rootIndex, root.syllables.length)) continue;
     const weight = stressRepair
       ? phoneme.nucleus ?? 1
       : (phoneme.nucleus ?? 0) * positionWeight(phoneme, edges, syllableIndex === 0, syllableIndex === word.length - 1);
@@ -96,6 +130,10 @@ function replaceNucleus(
     legal.push([phoneme, weight]);
   }
   const options = preferAttestedRimes(legal, rootSyllable, policy.attestedRimes);
+  if (!options.length && policy.requireNucleusWeights && rule === "repairFinalStressedNuclei") {
+    if (rootSyllable) throw new UnrepairableStress(rootIndex);
+    if (harmony && policy.vowelHarmony) throw new UnrepairableStress();
+  }
   const totalWeight = options.reduce((total, [, weight]) => total + weight, 0);
   if (!options.length || !Number.isFinite(totalWeight)) {
     const segment = stressRepair ? "stressed nucleus" : "nucleus";
@@ -104,6 +142,7 @@ function replaceNucleus(
   const original = syllable.nucleus[nucleusIndex];
   const replacement = getWeightedOption(options, context.rand);
   syllable.nucleus[nucleusIndex] = replacement;
+  harmony?.settle([replacement.sound]);
   const detail = stressRepair
     ? `replaced banned stressed nucleus /${original.sound}/`
     : `base syllable ${syllableIndex}, nucleus ${nucleusIndex}; segment initial=${edges.initial}, final=${edges.final}`;
@@ -160,9 +199,10 @@ export function allowedRootVowel(
   const syllable = syllables[index];
   const edges = nucleusWordEdges(syllable, index, syllables.length, 0);
   const target = policy.phonemes.find(phoneme =>
-    phoneme.sound === sound && permitsWordPosition(phoneme, edges, policy),
+    phoneme.sound === sound && permitsRootPosition(policy, phoneme, edges, index, syllables.length),
   );
-  return target && permitsRootNucleus(sound, syllable, syllables[index + 1]?.onset, policy.rimes)
+  return target && fitsHarmony(policy.vowelHarmony, harmonyGroup(policy.vowelHarmony, syllables), sound)
+    && permitsRootNucleus(sound, syllable, syllables[index + 1]?.onset, policy.rimes)
     ? target : undefined;
 }
 
@@ -226,6 +266,7 @@ export function repairAffixBoundaryNucleus(
   codas: readonly Phoneme[],
   replacements: readonly OpenFinalNucleusReplacement[] | undefined,
   affixLabel: string,
+  harmony = new WordHarmony(policy.vowelHarmony, context.word.syllables),
 ): number {
   if (!replacements?.length) return 0;
   const syllables = context.word.syllables;
@@ -247,14 +288,15 @@ export function repairAffixBoundaryNucleus(
   const options: [{ vowel: Phoneme; coda: Phoneme[]; edges: WordEdges }, number][] = [];
   let positivePairExclusions = 0;
   let totalWeight = 0;
-  for (const [sound, weight, codaSounds = []] of rule.replacements) {
+  for (const [listed, weight, codaSounds = []] of rule.replacements) {
+    const sound = harmony.match(listed);
     if (!Number.isFinite(weight) || weight <= 0 || (sound === original.sound && !codaSounds.length)) continue;
     if (isStressBanned(sound, syllable, policy.stress)) continue;
     const coda = codaSounds.map((consonant) => codas.find((phoneme) => phoneme.sound === consonant)!);
     const replaced = { ...syllable, coda };
     const edges = nucleusWordEdges(replaced, index, syllables.length, 0);
     const vowel = policy.phonemes.find(
-      (phoneme) => phoneme.sound === sound && permitsWordPosition(phoneme, edges, policy),
+      (phoneme) => phoneme.sound === sound && permitsRootPosition(policy, phoneme, edges, index, syllables.length),
     );
     if (!vowel) continue;
     if (!permitsRootNucleus(sound, replaced, undefined, policy.rimes)

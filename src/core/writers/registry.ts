@@ -27,12 +27,14 @@ export interface WrittenRoot {
 
 export interface Writer {
   readonly id: string;
+  /** Root writers leave affix spellings to morphology. Word writers see all lexical sounds. */
+  readonly scope?: "root" | "word" | "none";
   write(input: WriterInput): WrittenRoot;
   /** Whether the writer could spell this root as one of `words`. It may say yes by mistake, but never no. */
   couldWrite?(root: readonly Syllable[], words: readonly string[]): boolean;
 }
 
-export function writeRoot(writer: Writer, input: WriterInput): WrittenRoot {
+export function writeChecked(writer: Writer, input: WriterInput): WrittenRoot {
   const result = writer.write(input);
   const surface = result.spelling.surface();
   if (surface !== result.written.clean) {
@@ -40,7 +42,14 @@ export function writeRoot(writer: Writer, input: WriterInput): WrittenRoot {
       `Writer "${writer.id}" returned "${result.written.clean}", but its base spelling spells "${surface}".`,
     );
   }
-  if (input.trace) input.trace.baseSpelling = result.spelling.snapshot();
+  return result;
+}
+
+export function writeRoot(writer: Writer, input: WriterInput): WrittenRoot {
+  // A word writer records its choices once, on the assembled word.
+  const deferChoices = input.affixed && writer.scope === "word";
+  const result = writeChecked(writer, deferChoices ? { ...input, trace: undefined } : input);
+  if (input.trace && writer.scope !== "none") input.trace.baseSpelling = result.spelling.snapshot();
   return result;
 }
 

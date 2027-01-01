@@ -11,7 +11,7 @@ import type { FittedSpellings } from "../core/writers/fitted-tables.js";
 import { britishVowels } from "../elements/british-vowels.js";
 import { englishConsonants, englishInventory } from "../elements/english-inventory.js";
 import { englishVariety } from "./english-variety.js";
-import type { BoundarySyllableCondition, BoundaryTransform, LanguageConfig } from "./language.js";
+import type { BoundarySyllableCondition, BoundaryTransform } from "./language.js";
 
 /** One letter spells each of these, unlike the long vowels of *bee* and *day*. */
 const SHORT = ["ɪ", "ɛ", "æ", "ʌ", "ʊ", "ɒ"];
@@ -41,7 +41,7 @@ const ALL_BUT_R = englishConsonants.map(({ sound }) => sound).filter((sound) => 
  * const { generateWord } = createGenerator(britishEnglishConfig);
  * ```
  */
-export const britishEnglishConfig: LanguageConfig = englishVariety({
+export const britishEnglishConfig = englishVariety({
   id: "en-GB",
   name: "British English",
 

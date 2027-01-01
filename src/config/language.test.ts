@@ -285,20 +285,10 @@ describe("LanguageConfig", () => {
   });
 
   describe("aspiration", () => {
-    it("should resolve default aspiration selectors and rules", () => {
-      expect(resolveAspirationRules()).toMatchObject({
-        enabled: true,
-        targets: [
-          {
-            segment: "onset",
-            index: 0,
-            manner: ["stop"],
-            voiced: false,
-          },
-        ],
-        fallbackProbability: 30,
+    it("leaves aspiration off when a language supplies no rules", () => {
+      expect(resolveAspirationRules()).toEqual({
+        enabled: false, targets: [], rules: [], fallbackProbability: 0,
       });
-      expect(resolveAspirationRules().rules.length).toBeGreaterThan(0);
     });
   });
 });
@@ -348,6 +338,30 @@ describe("morphology config", () => {
 });
 
 describe("validateConfig", () => {
+  it.each([
+    [{}, /exactly one/],
+    [{ rule: "first", ...englishConfig.phonology.stress }, /exactly one/],
+    [{ rule: "middle" }, /stress\.rule must be one of/],
+    [{ rule: "none", primary: "first" }, /unsupported field "primary"/],
+    [{ rule: "last", nucleus: null }, /stress\.nucleus must be/],
+    [{ rule: "last", nucleus: { stressedNucleusBan: [0] } }, /stressedNucleusBan/],
+    [{ fitted: null, nucleus: {} }, /must be a fitted stress table/],
+  ] as const)("rejects an invalid stress setting %#", (stress, message) => {
+    const config = withSettings("phonology", { stress: stress as never });
+    expect(() => validateConfig(config)).toThrow(message);
+    expect(() => createGenerator(config)).toThrow(message);
+  });
+
+  it("reads a stress rule from a getter and treats absent optional settings as omitted", () => {
+    const last = { rule: "last" } as const;
+    for (const stress of [viaGet(last, "rule"), rejectUnknownReads(last)]) {
+      const generator = createGenerator(withSettings("phonology", { stress }));
+      const word = generator.generateWord({ seed: 42, syllableCount: 2, morphology: false, trace: true });
+      expect(word.trace?.stressRule).toBe("last");
+      expect(word.lexical!.root.map(s => s.stress)).toEqual([undefined, "ˈ"]);
+    }
+  });
+
   it("rejects missing root sound tables, tables of another version, and tables that lack a part", () => {
     const { fittedRoots, ...root } = englishConfig.root;
     const cases: [unknown, string][] = [
@@ -1174,7 +1188,7 @@ describe("validateConfig", () => {
 });
 
 describe("aspiration resolution ownership", () => {
-  it("treats empty rule lists as defaults while preserving false and zero", () => {
+  it("preserves empty rule lists, false and zero", () => {
     const defaults = resolveAspirationRules();
     expect(
       resolveAspirationRules({
@@ -1200,8 +1214,8 @@ describe("aspiration resolution ownership", () => {
     expect(input.targets[0].sounds).toEqual(["p"]);
     expect(input.rules[0].when.previousCodaSounds).toEqual(["s"]);
     const defaults = resolveAspirationRules();
-    defaults.targets.length = 0;
-    expect(resolveAspirationRules().targets.length).toBeGreaterThan(0);
+    defaults.targets.push({ segment: "onset" });
+    expect(resolveAspirationRules().targets).toEqual([]);
   });
 });
 

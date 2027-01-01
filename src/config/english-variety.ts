@@ -24,7 +24,10 @@ import {
 import { englishMorphology } from "./english-suffixes.js";
 import {
   DEFAULT_ROOT_REPAIRS,
+  type AspirationRules,
   type CodaConstraints,
+  type FittedSpellingConfig,
+  type FittedStressRules,
   type LanguageConfig,
   type MedialOnsetDrop,
   type RootFinalCodaProfile,
@@ -34,6 +37,14 @@ import {
   type VowelReductionRule,
   type WrittenFormConstraints,
 } from "./language.js";
+
+/** The built-in varieties supply their own root, stress and spelling counts. */
+export type EnglishConfig = Omit<LanguageConfig, "spelling"> & {
+  root: { fittedRoots: FittedEngineTables };
+  phonology: { stress: FittedStressRules };
+  spelling: FittedSpellingConfig;
+  pronunciation: { aspiration: AspirationRules };
+};
 
 /** Counts from one variety's dictionary: how long its roots are and which affixes they take. */
 export interface EnglishLexicon {
@@ -92,7 +103,7 @@ export interface EnglishVariety {
   /** Spelling rules at a suffix join that only this variety has. They apply after the shared ones. */
   suffixSpelling?: Readonly<Record<string, FamilySpellingRule>>;
   initialSpellings: WrittenFormConstraints["initialSpellings"];
-  fallbackSpellings?: LanguageConfig["spelling"]["fallbackSpellings"];
+  fallbackSpellings?: FittedSpellingConfig["fallbackSpellings"];
 
   lexicon: EnglishLexicon;
   fittedRoots: FittedEngineTables;
@@ -165,12 +176,12 @@ function rootLengthWeights({ rootLengths }: EnglishLexicon): LanguageConfig["tar
  * Build the config of one variety of English. The settings in it are copies, so
  * an edit to one variety's config never reaches another's.
  */
-export function englishVariety(variety: EnglishVariety): LanguageConfig {
+export function englishVariety(variety: EnglishVariety): EnglishConfig {
   // The tables are too large to copy for every config and generator.
   [variety.fittedRoots, variety.fittedSpellings, variety.fittedStress].forEach(freezeSettings);
   // No other variety has these.
   const own = [variety.phonemes, variety.phonemeMaps];
-  return copySettings<LanguageConfig>({
+  return copySettings<EnglishConfig>({
     id: variety.id,
     name: variety.name,
     phonology: {
@@ -187,6 +198,10 @@ export function englishVariety(variety: EnglishVariety): LanguageConfig {
       codaConstraints: englishCodaConstraints(variety),
       checkedVowels: variety.checkedVowels,
       clusterLimits: englishClusterLimits(variety),
+      consonantRules: {
+        avoidClusterRepetition: true, onsetSonority: true, codaSonority: true,
+        junctionSonority: true, junctionArticulation: true,
+      },
       sonorityConstraints: englishSonorityConstraints,
       bannedWordFinalCodas: englishBannedWordFinalCodas,
       medialOnsetDrops: variety.medialOnsetDrops,

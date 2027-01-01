@@ -25,6 +25,17 @@ export function nucleusWordPositionWeight(phoneme: Phoneme, edges: WordEdges): n
   return weights.medial;
 }
 
+/** Draws and replacements in inventory-based roots must agree on which vowels have positive weight. */
+export function inventoryNucleusWeight(phoneme: Phoneme, edges: WordEdges, index: number, count: number): number {
+  const weight = phoneme.nucleus ?? 0;
+  const explicit = nucleusWordPositionWeight(phoneme, edges);
+  if (explicit !== undefined) return weight * explicit;
+  const first = index === 0;
+  const last = index === count - 1;
+  if ((first && !phoneme.startWord) || (last && !phoneme.endWord)) return 0;
+  return weight * (first ? phoneme.startWord : last ? phoneme.endWord : phoneme.midWord);
+}
+
 export function isNucleusWordPositionAllowed(phoneme: Phoneme, edges: WordEdges): boolean {
   const weight = nucleusWordPositionWeight(phoneme, edges);
   return weight === undefined || weight > 0;

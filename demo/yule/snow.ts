@@ -1,5 +1,7 @@
 import { createSeededRng } from "../../dist/index.js";
 
+export type FallingPieces = "snow" | "confetti";
+
 export interface SnowfallHandle {
   setEnabled(on: boolean): void;
   dispose(): void;
@@ -63,6 +65,43 @@ function pickTone(roll: number): SnowflakeTone {
   if (roll < 0.94) return "green";
   return "red";
 }
+
+/** Paper cut three ways: a curl, a strip and a dot. */
+function drawConfetti(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  angle: number,
+  kind: SnowflakeKind,
+  color: string,
+  alpha: number,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = "round";
+  if (kind === "crystal") {
+    ctx.lineWidth = r > 7 ? 2.4 : 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-r, 0);
+    ctx.bezierCurveTo(-r * 0.5, -r * 1.1, -r * 0.1, r * 1.1, r * 0.35, 0);
+    ctx.quadraticCurveTo(r * 0.7, -r * 0.7, r, 0);
+    ctx.stroke();
+  } else if (kind === "star") {
+    ctx.fillRect(-r * 0.8, -r * 0.42, r * 1.6, r * 0.84);
+  } else {
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+const DRAW_PIECE = { snow: drawCrystal, confetti: drawConfetti } as const;
 
 function spriteKey(kind: SnowflakeKind, tone: SnowflakeTone, variant: SizeVariant): string {
   return `${kind}:${tone}:${variant}`;
@@ -133,7 +172,7 @@ function drawCrystal(
   ctx.restore();
 }
 
-function buildSpriteAtlas(dark: boolean): Map<string, FlakeSprite> {
+function buildSpriteAtlas(dark: boolean, pieces: FallingPieces): Map<string, FlakeSprite> {
   const tones = dark ? DARK_TONES : LIGHT_TONES;
   const atlas = new Map<string, FlakeSprite>();
   for (const kind of KINDS) {
@@ -147,7 +186,7 @@ function buildSpriteAtlas(dark: boolean): Map<string, FlakeSprite> {
         off.height = size;
         const offCtx = off.getContext("2d");
         if (offCtx) {
-          drawCrystal(offCtx, half, half, r, 0, kind, tones[tone], 1);
+          DRAW_PIECE[pieces](offCtx, half, half, r, 0, kind, tones[tone], 1);
         }
         atlas.set(spriteKey(kind, tone, variant), { canvas: off, half });
       }
@@ -166,6 +205,7 @@ export function drawStaticSnowflakes(
     readonly dark?: boolean;
     readonly opacity?: number;
     readonly marginOnly?: boolean;
+    readonly pieces?: FallingPieces;
   },
 ): void {
   const rng = createSeededRng(seed ^ 0x51a0f1a3);
@@ -195,7 +235,7 @@ export function drawStaticSnowflakes(
     const radius = kind === "crystal" ? 5.5 + rng() * 6.5 : 3.5 + rng() * 3.8;
     const tone = pickTone(rng());
     const alpha = baseOpacity * (0.55 + rng() * 0.55);
-    drawCrystal(ctx, x, y, radius, rng() * Math.PI, kind, tones[tone], alpha);
+    DRAW_PIECE[opts?.pieces ?? "snow"](ctx, x, y, radius, rng() * Math.PI, kind, tones[tone], alpha);
   }
 }
 
@@ -258,6 +298,7 @@ function makeFlakes(width: number, height: number, count: number): Snowflake[] {
 export function mountSnowfall(
   canvas: HTMLCanvasElement,
   container?: HTMLElement | null,
+  pieces: FallingPieces = "snow",
 ): SnowfallHandle {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
@@ -294,7 +335,7 @@ export function mountSnowfall(
   let lastRenderAt = performance.now();
   let clock = 0;
   let flakes = makeFlakes(width, height, targetFlakeCount(width));
-  let sprites = buildSpriteAtlas(schemeQuery.matches);
+  let sprites = buildSpriteAtlas(schemeQuery.matches || pieces === "confetti", pieces);
 
   const resize = (): void => {
     const next = measureSize();
@@ -335,7 +376,7 @@ export function mountSnowfall(
       if (!sprite) continue;
       const x = f.x + Math.sin(clock * f.driftRate + f.phase) * f.driftAmp;
       ctx.save();
-      ctx.globalAlpha = f.alpha;
+      ctx.globalAlpha = pieces === "confetti" ? Math.min(1, f.alpha * 2.3) : f.alpha;
       ctx.translate(x, f.y);
       if (f.kind !== "mote") {
         ctx.rotate(f.angle + [0, -0.09, 0.07][drawing]);
@@ -391,7 +432,7 @@ export function mountSnowfall(
   };
   const onMotionChange = (): void => syncPlayback();
   const onSchemeChange = (): void => {
-    sprites = buildSpriteAtlas(schemeQuery.matches);
+    sprites = buildSpriteAtlas(schemeQuery.matches || pieces === "confetti", pieces);
     if (enabled && inView && !document.hidden) renderFrame(0);
   };
   const onVisibility = (): void => syncPlayback();

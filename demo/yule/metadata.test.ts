@@ -1,25 +1,25 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const page = "https://unglish.co.uk/yule/";
-const poster = new URL("yule-og-poster.png", page).href;
-const html = readFileSync(new URL("../yule.html", import.meta.url), "utf8");
-const head = html.split("</head>")[0];
+describe.each(["yule", "nye"])("%s link previews", (card) => {
+  const page = `https://unglish.co.uk/${card}/`;
+  const poster = new URL(`${card}-og-card.png`, page).href;
+  const html = readFileSync(new URL(`../${card}.html`, import.meta.url), "utf8");
+  const head = html.split("</head>")[0];
 
-// Check the static markup that link previews receive before any scripts run.
-const tags = Array.from(head.matchAll(/<(?:link|meta)\b[^>]*>/g), ([tag]) =>
-  Object.fromEntries(Array.from(tag.matchAll(/([\w-]+)="([^"]*)"/g), ([, key, value]) => [key, value])),
-);
+  // Check the static markup that link previews receive before any scripts run.
+  const tags = Array.from(head.matchAll(/<(?:link|meta)\b[^>]*>/g), ([tag]) =>
+    Object.fromEntries(Array.from(tag.matchAll(/([\w-]+)="([^"]*)"/g), ([, key, value]) => [key, value])),
+  );
 
-function metadata(key: string): string {
-  const matches = tags.filter((tag) => (tag.property ?? tag.name ?? tag.rel) === key);
-  expect(matches, key).toHaveLength(1);
-  const value = matches[0].content ?? matches[0].href;
-  expect(value, key).toMatch(/\S/);
-  return value;
-}
+  function metadata(key: string): string {
+    const matches = tags.filter((tag) => (tag.property ?? tag.name ?? tag.rel) === key);
+    expect(matches, key).toHaveLength(1);
+    const value = matches[0].content ?? matches[0].href;
+    expect(value, key).toMatch(/\S/);
+    return value;
+  }
 
-describe("Yuletide link previews", () => {
   it("points search and social cards to the public page without a personal query", () => {
     expect(metadata("canonical")).toBe(page);
     expect(metadata("og:url")).toBe(page);
@@ -40,7 +40,7 @@ describe("Yuletide link previews", () => {
     for (const key of ["og:image", "og:image:secure_url", "twitter:image"]) {
       expect(metadata(key)).toBe(poster);
     }
-    const png = readFileSync(new URL("../yule-og-poster.png", import.meta.url));
+    const png = readFileSync(new URL(`../${card}-og-card.png`, import.meta.url));
     expect(metadata("og:image:type")).toBe("image/png");
     expect(metadata("og:image:width")).toBe(String(png.readUInt32BE(16)));
     expect(metadata("og:image:height")).toBe(String(png.readUInt32BE(20)));

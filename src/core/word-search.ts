@@ -39,6 +39,10 @@ export function screenWords(
   writer: Writer,
   { prefixes, suffixes, secondSuffixes }: Pick<MorphologyConfig, "prefixes" | "suffixes" | "secondSuffixes">,
 ): WordScreen {
+  // A word writer can spell an affix differently from its configured label.
+  if (writer.scope === "word" || writer.scope === "none") {
+    return { writer, allows: { bare: true, prefixed: true, suffixed: true, both: true } };
+  }
   const starts = prefixes.flatMap(finishedSpellings);
   const endings = wordEndings(suffixes, secondSuffixes);
   const anyEnding = [...endings.values()].flat();

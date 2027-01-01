@@ -1,5 +1,6 @@
-import { dialArt, illustratedFrame, television } from "./illustrations.ts";
-import { SCENES, type Scene } from "./state.ts";
+import { dialArt, illustratedFrame, openAir, television } from "./illustrations.ts";
+import type { Scene } from "./edition.ts";
+import type { Stage } from "./stage.ts";
 
 const icons = [
   "<path d=\"M10 36L36 7M26 5L23 1M31 10L24 9M39 14L45 15M42 9L46 6M7 33L14 39L7 45L1 40Z\"/><path d=\"M23 35L29 18L44 22L40 36M28 24L43 28\"/><ellipse cx=\"19\" cy=\"36\" rx=\"5\" ry=\"3\" fill=\"currentColor\"/><ellipse cx=\"36\" cy=\"37\" rx=\"5\" ry=\"3\" fill=\"currentColor\"/>",
@@ -9,17 +10,22 @@ const icons = [
   "<path d=\"M9 19L42 8L48 31L15 41ZM10 20L31 27L41 10M15 40L23 25M47 31L33 24M8 26L2 28M10 32L4 34M1 40L10 37\"/>",
 ];
 
-const ids = ["maestro", "sleeper", "circuit", "fight", "postal"];
+const christmasIds = ["maestro", "sleeper", "circuit", "fight", "postal"];
 function drawings(draw: (i: number) => string) {
   return [0, 1, 2].map((i) => "<span aria-hidden=\"true\" class=\"cel\">" + draw(i) + "</span>").join("");
 }
-export function mountBroadcast(onChange: (scene: Scene) => void) {
+export function mountBroadcast(onChange: (scene: Scene) => void, { edition, cities, icons: ownIcons, figures }: Stage) {
+  const SCENES = edition.scenes;
+  const ids = SCENES.map((name, i) => cities?.[name] ? "city " + name.toLowerCase().replace(" ", "-") + (cities[name].night ? " night" : "") : christmasIds[i]);
   const stage = document.querySelector<HTMLElement>("#cinema-world")!;
   const set = document.querySelector<HTMLElement>("#broadcast-set")!;
   const picker = document.querySelector<HTMLElement>("#scene-picker")!;
   const art = document.querySelector<HTMLElement>("#scenery")!;
   const channel = document.querySelector<HTMLButtonElement>("#channel")!;
   const playRing = document.querySelector<HTMLElement>("#play-ring")!;
+  // The New Year card names the city on show, since its button names the next one.
+  const place = document.getElementById("place");
+  picker.style.setProperty("--scene-count", String(SCENES.length));
   let dialStep = 0;
   let selected = -1,
     mobile = false,
@@ -31,7 +37,8 @@ export function mountBroadcast(onChange: (scene: Scene) => void) {
     play.focus({ preventScroll: true });
     play.click();
   };
-  playRing.innerHTML = channel.innerHTML = drawings(dialArt);
+  playRing.innerHTML = drawings(dialArt);
+  if (!figures) channel.innerHTML = playRing.innerHTML;
   channel.onclick = () => onChange(SCENES[(selected + 1) % SCENES.length]);
   const buttons = SCENES.map((name, index) => {
     const btn = document.createElement("button");
@@ -44,7 +51,7 @@ export function mountBroadcast(onChange: (scene: Scene) => void) {
           "<svg viewBox=\"0 0 50 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"><g transform=\"rotate(" +
           jitter * 3 +
           " 25 24)\">" +
-          icons[index].replace(
+          (ownIcons?.[name] ?? icons[index]).replace(
             /d="([^"]+)"/g,
             (_, d: string) =>
               "d=\"" + d.replace(/\d+/g, (n) => String(+n + jitter * ((+n % 3) - 1) * 0.64)) + "\"",
@@ -65,7 +72,7 @@ export function mountBroadcast(onChange: (scene: Scene) => void) {
       !matchMedia("(orientation:landscape) and (max-height: 500px)").matches;
     const extraHeight = Number(getComputedStyle(stage).getPropertyValue("--glass-extension"));
     if (small !== mobile || extraHeight !== extension || selected < 0) {
-      const tv = television(small, extraHeight);
+      const tv = (figures ? openAir : television)(small, extraHeight);
       const horizontal = (x: number) => (100 * x) / (small ? 390 : 1000) + "%";
       const vertical = (y: number) => (100 * y) / (540 + extraHeight) + "%";
       set.style.setProperty("--glass-x", horizontal(tv.x + tv.inset));
@@ -91,7 +98,7 @@ export function mountBroadcast(onChange: (scene: Scene) => void) {
       const turns = selected < 0 ? 0 : Math.round((dialStep - next) / SCENES.length);
       dialStep = next + turns * SCENES.length;
       if (selected >= 0) channel.classList.add("tuning");
-      channel.style.rotate = 44 + (360 * dialStep) / SCENES.length + "deg";
+      if (!figures) channel.style.rotate = 44 + (360 * dialStep) / SCENES.length + "deg";
       picker.style.setProperty("--scene-index", String(next));
     }
     selected = next;
@@ -99,10 +106,12 @@ export function mountBroadcast(onChange: (scene: Scene) => void) {
     extension = extraHeight;
     bleed = margin;
     // Only trusted, generated vector paths enter this layer. No message text.
-    art.innerHTML = drawings((frame) => illustratedFrame(mobile, selected, frame, bleed, extension));
+    art.innerHTML = drawings((frame) => illustratedFrame(mobile, selected, frame, bleed, extension, cities?.[scene]));
     buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === selected)));
+    if (place) place.textContent = scene;
     channel.title = "Next scene · " + SCENES[(selected + 1) % SCENES.length];
     channel.setAttribute("aria-label", channel.title);
+    if (figures) channel.textContent = `On to ${SCENES[(selected + 1) % SCENES.length]}`;
   }
   const refresh = () => {
     if (selected >= 0) paint(SCENES[selected]);

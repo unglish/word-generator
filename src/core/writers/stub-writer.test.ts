@@ -3,7 +3,7 @@ import { createGenerator, englishConfig } from "../../index.js";
 import type { Syllable } from "../../types.js";
 import { BaseSpelling, type SpellingPhone } from "../base-spelling.js";
 import { findExample } from "../../test-support/find-example.js";
-import { spellingPhones } from "./fitted-spelling.js";
+import { spellingPhones } from "./spelling.js";
 import { listWriters, registerWriter } from "./registry.js";
 
 const STUB_WRITER_ID = "stub-one-letter";

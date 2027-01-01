@@ -9,15 +9,18 @@ import {
   type ClusterConstraint,
   type ClusterLimits,
   type CodaConstraints,
+  type ConsonantRules,
   type MedialOnsetDrop,
   type SonorityConstraints,
   type SonorityHierarchy,
   type SyllableStructureRules,
+  type VowelHarmonyRules,
 } from "../config/language.js";
 import type { Phoneme } from "../types.js";
 import { inventorySonorityLevels } from "../utils/sonority.js";
 import type { NucleusRepairPolicy } from "./nucleus-repair.js";
 import { buildRootRimePolicy } from "./rime-compatibility.js";
+import { buildVowelHarmony, type VowelHarmony } from "./vowel-harmony.js";
 
 /** Comma-joined cluster key (e.g. `"b,s"`). */
 export type ClusterKey = string;
@@ -29,6 +32,8 @@ export interface RootPhonotactics {
   invalidClusters: { onset: string[]; coda: string[]; boundary: string[] };
   syllableStructure: SyllableStructureRules;
   clusterLimits?: ClusterLimits;
+  consonantRules?: ConsonantRules;
+  vowelHarmony?: VowelHarmonyRules;
   sonorityConstraints?: SonorityConstraints;
   codaConstraints?: CodaConstraints;
   clusterConstraint?: ClusterConstraint;
@@ -48,6 +53,7 @@ export interface PhonotacticTables {
   sonorityLevels: Map<Phoneme, number>;
   phonemeBySound: ReadonlyMap<string, Phoneme>;
   positionPhonemes: { onset: Phoneme[]; coda: Phoneme[]; nucleus: Phoneme[] };
+  invalidBoundary?: RegExp | null;
   invalidClusterRegexes: {
     onset: RegExp | null;
     coda: RegExp | null;
@@ -65,6 +71,8 @@ export interface PhonotacticTables {
   attestedCodaPrefixSet?: Set<string>;
   bannedSet?: Set<string>;
   clusterRepair?: "drop-coda" | "drop-onset";
+  consonantRules?: ConsonantRules;
+  vowelHarmony?: VowelHarmony;
   sonorityConstraints?: SonorityConstraints;
   medialOnsetDrops?: readonly MedialOnsetDrop[];
   sonorityBySound: Map<string, number>;
@@ -136,6 +144,7 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
     sonorityBySound.set(phoneme.sound, level);
     phonemeBySound.set(phoneme.sound, phoneme);
   }
+  const invalidBoundary = makeClusterRegex(phonotactics.invalidClusters.boundary);
   const bannedPairs = expandClusterConstraintBans(phonotactics);
   const { syllableStructure, bannedWordFinalCodas } = phonotactics;
   return {
@@ -151,10 +160,11 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
       coda: Array.from(phonemeMaps.coda.values()).flat(),
       nucleus: Array.from(phonemeMaps.nucleus.values()).flat(),
     },
+    invalidBoundary,
     invalidClusterRegexes: {
       onset: makeClusterRegex(phonotactics.invalidClusters.onset),
       coda: makeClusterRegex(phonotactics.invalidClusters.coda),
-      nucleus: makeClusterRegex(phonotactics.invalidClusters.boundary),
+      nucleus: invalidBoundary,
     },
     rimePolicy: {
       rimes: buildRootRimePolicy(codaConstraints),
@@ -172,6 +182,8 @@ export function buildPhonotacticTables(phonotactics: RootPhonotactics): Phonotac
     attestedCodaPrefixSet: cl?.attestedCodas ? buildPrefixSet(cl.attestedCodas) : undefined,
     bannedSet: bannedPairs.length > 0 ? new Set(bannedPairs.map(([a, b]) => `${a}|${b}`)) : undefined,
     clusterRepair: phonotactics.clusterConstraint?.repair,
+    consonantRules: phonotactics.consonantRules,
+    vowelHarmony: buildVowelHarmony(phonotactics.vowelHarmony),
     sonorityConstraints: phonotactics.sonorityConstraints,
     medialOnsetDrops: phonotactics.medialOnsetDrops,
     sonorityBySound,

@@ -17,15 +17,10 @@ import type { RNG } from "../../utils/random.js";
 import { isOnsetAllowedAfter } from "../rime-compatibility.js";
 import { matchingCodaPenalty, tripleNucleusPenalty } from "../root-repetition.js";
 import { repairVowelHiatus } from "../segment-boundaries.js";
-import {
-  distributePhonemes,
-  sampleRootFinalCodaLength,
-  sampleRootInitialOnsetLength,
-  sampleVowelPairs,
-  type RootEdgePolicy,
-} from "../shape-planner.js";
+import { createShapePlanner } from "../shape-planner.js";
 import type { RootSection } from "../config-sections.js";
 import {
+  finishLexicalRoot,
   rootRules,
   type SyllableRootEngine,
   type RootPhonology,
@@ -41,7 +36,6 @@ import {
   rimeAccept,
   type FittedEdgeConfig,
   createNucleusSampler,
-  finishLexicalRoot,
   fittedPosition,
   lastPhoneSound,
   fittedClusterAllowed,
@@ -123,15 +117,6 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
   const sampleWeakFinal = fittedStress?.unstressedFinalOnsets.size
     ? createClusterSampler(rules.tables.positionPhonemes.onset, fittedStress.unstressedFinalOnsets)
     : sampleOnset;
-  const planner = { shape: config.shape, limits: rules.tables };
-  const edgePolicy: RootEdgePolicy = {
-    maxOnsetLength: rules.tables.maxOnsetLength,
-    maxCodaLength: rules.tables.maxCodaLength,
-    rootInitial: config.edges.initial,
-    rootFinal: config.edges.final,
-    planGuardProbability: config.shape.planGuardProbability,
-    vowelPairs: config.vowelPairs,
-  };
   const finalRimesFor = createFinalRimes(fitted);
   const rimeTables = new Array<ReturnType<typeof prepareRimes> | undefined>(16 * 4);
   const posIds = { mono: 0, init: 1, medial: 2, final: 3 } as const;
@@ -190,23 +175,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
     .filter(([phone]) => acceptMedialOnset([phone]));
   return {
     id: JOINT_RIME_ONSET_ENGINE_ID,
-    sampleEdges({ phonemes, syllables }, rand) {
-      const finalCodaLength = sampleRootFinalCodaLength(edgePolicy, phonemes, syllables, rand);
-      const lengths = {
-        finalCodaLength,
-        initialOnsetLength: sampleRootInitialOnsetLength(edgePolicy, phonemes, syllables, finalCodaLength, rand),
-      };
-      return { ...lengths, vowelPairs: sampleVowelPairs(edgePolicy, phonemes, syllables, lengths, rand) };
-    },
-    planShape(targets, rand) {
-      return distributePhonemes(
-        planner,
-        targets.phonemes,
-        targets.syllables,
-        rand,
-        targets.edges,
-      );
-    },
+    ...createShapePlanner(config, rules.tables),
     buildRoot(plans, input) {
       const t = input.trace;
       const word = {
@@ -279,7 +248,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
           if (nucleus.length === 0) {
             throw new Error("joint-rime-onset: empty nucleus");
           }
-          const stressLetter: FittedStressLetter | undefined = plans.length === 1
+          const stressLetter: FittedStressLetter | undefined = plans.length === 1 && rules.stress.rule !== "none"
             ? "P"
             : planned
               ? levelLetter(planned, i)
@@ -325,7 +294,7 @@ export function createJointRimeOnsetEngine(config: JointRimeOnsetConfig, phonolo
         word.syllables = syllables;
       });
 
-      finishLexicalRoot(word, plans, input, rules, JOINT_RIME_ONSET_ENGINE_ID, planned);
+      finishLexicalRoot(word, plans, input, rules, planned);
       alternateOnsets?.(word.syllables, t);
       return word.syllables;
     },

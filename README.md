@@ -83,8 +83,9 @@ await closeWordPool();
 ```
 
 A pool makes the same words as `generateWords` unless you give it a config, as
-in `createWordPool({ config })`. It copies that config when you create the
-pool. Patterns in it must be plain `RegExp`s, because worker threads get only a
+in `createWordPool({ config })`. The pool and its workers use the same copy of
+the settings resolved at pool creation, including stress rules and vowel bans
+supplied by getters. Patterns in it must be plain `RegExp`s, because worker threads get only a
 pattern's source and flags.
 
 `generateStrings` and `generateCompact` transfer packed NUL-delimited strings
@@ -113,22 +114,92 @@ and consonant endings in the context of the vowel. Custom language configs
 that omit `root.engine` also use `joint-rime-onset`. The engine draws from the
 config's `root.fittedRoots`, counts of the sounds in dictionary roots.
 
-A config names its writer, the stage that spells the root's sounds, with
-`spelling.writer`. English uses `fitted-pair-trigram`, a writer fitted to dictionary
-spellings. It [limits initial `kh`, `pf` and `ph`](docs/fitted-writer.md#initial-spellings)
-when the dictionary lacks evidence for the following sound. Configs that omit
-the field also use `fitted-pair-trigram`. The writer draws from the config's
-`spelling.fittedSpellings`, counts of how dictionary roots spell their sounds. The trace
-records the writer in `trace.writer`.
-See the [writer seam](docs/writer-seam.md).
+Set `root.engine` to `"phonotactics"` to choose sounds from the phoneme
+inventory, position weights and sound rules. This engine ignores
+`root.fittedRoots` and you can omit it. See [building roots without a root
+dictionary](./docs/e3-engine-bakeoff.md#building-roots-without-a-root-dictionary)
+for a two-syllable example. You can also choose a
+[stress rule](./docs/pronunciation-config-migration.md#stress-schema) without a dictionary.
 
-A config spread from `englishConfig` has the English counts in `root.fittedRoots`
-and `spelling.fittedSpellings`. Any other config must set its own. The package's own
-counts are frozen: to change some, spread them into a new object.
+### Starting without English data
+
+Import `createGenerator` and `LanguageConfig` from `@unglish/word-generator/core`
+to build a language without loading English sounds, rules or dictionary tables.
+The main entry point and the worker pool still include English.
+
+[Tamiku](./examples/tamiku.mts) is a complete invented language. Each syllable
+has one consonant and one vowel. Tamiku allows /ta/ and /ki/ and forbids /ti/.
+It stresses the second-to-last syllable and writes one letter per sound.
+After building the package, run `node examples/tamiku.mts` with Node 24.
+Seed 42 prints `lamupaki la.muˈpa.ki`.
+
+The example uses the engine's single-phoneme nucleus and stress rules. It
+doesn't model tone or cover every human sound inventory.
+
+### Vowel harmony
+
+In some languages, such as Finnish, certain vowels never share a root. List
+them as groups in `phonology.vowelHarmony`:
+
+```ts
+const vowelHarmony = { groups: [["a", "o", "u"], ["æ", "ø", "y"]] };
+```
+
+A root takes its vowels from one group. Vowels outside every group are neutral
+and go with any of them. Counterparts share a position in their lists, so a
+suffix listed as /næ/ becomes /na/ after a root with /a/, /o/ or /u/. After a
+root with only neutral vowels, the word takes the suffix's group: the suffix
+keeps the vowels you listed, and a second suffix follows it. Prefixes never
+change. List all of a suffix's vowels from one group, including those in its
+other forms and its sound rules.
+
+[Tyvelä](./examples/tyvela.mts) is an invented language with this rule. Run it
+with `node examples/tyvela.mts`. With `trace: true`,
+`word.trace.morphology.vowelHarmony` lists each suffix that changed.
+
+Harmony needs the `phonotactics` engine. Suffixes also need the direct writer or
+no writer, because fitted spelling uses each suffix's fixed letters. The rule
+covers one contrast, so it can't also match lip rounding as Turkish does. It
+applies to `word.lexical`, before any vowel reduction you configure.
+
+### Choosing a spelling
+
+Omit `spelling` or set `spelling: { writer: "none" }` for pronunciation alone.
+Read `word.pronunciation` for IPA and `word.lexical` for the underlying sounds.
+Both `word.written.clean` and `word.written.hyphenated` are empty strings.
+Use full or compact batches for this mode. A spelling-only batch returns empty strings.
+
+This four-sound language writes /ka.mu.ma/ as `kamuma`.
+
+```ts
+const spelling = {
+  writer: "direct",
+  mapping: { k: "k", a: "a", m: "m", u: "u" },
+} as const;
+```
+
+Give every inventory sound a nonempty spelling. For example, changing
+`k` to `"kh"` writes the same word as `khamuma`. The direct writer maps the
+whole lexical word, including affixes, before aspiration and vowel reduction.
+It ignores dictionary tables and written affix rules.
+
+English uses `fitted-pair-trigram`. This is also the default when you supply a
+`spelling` section and omit `writer`. It draws from `spelling.fittedSpellings`,
+counts of how dictionary roots spell their sounds. It
+[limits initial `kh`, `pf` and `ph`](docs/fitted-writer.md#initial-spellings)
+when the dictionary lacks evidence for the following sound.
+The [writer guide](docs/writer-seam.md) explains how to read `trace.writer`
+and follow each sound through to its spelling.
+
+A config spread from `englishConfig` has the English counts in `root.fittedRoots`,
+`phonology.stress.fitted` and `spelling.fittedSpellings`. The package's own counts
+are frozen. To change some, spread them into a new object.
 
 If you request `independent`, `vowel-neighbor` or `joint-rime`, the error links
 to the [five-engine archive](https://github.com/unglish/word-generator/tree/archive/issue-555-engine-bakeoff)
 where you can replay those experiments.
+
+### Affixes and root length
 
 By default generation includes morphology when the active config enables it.
 Pass `{ morphology: false }` for bare root forms.
@@ -200,7 +271,7 @@ their `mode` field. The public `GenerationMode` type has been removed.
 ## Migrating a flat config
 
 Keep `id` and `name` at the top level. Move the other fields into the sections
-below. Only `morphology` is optional. There is no flat input format or automatic
+below. `morphology` and `spelling` are optional. There is no flat input format or automatic
 conversion. The validator also rejects old top-level overrides on a new config.
 
 | Section | Fields |
@@ -210,7 +281,7 @@ conversion. The validator also rejects old top-level overrides on a new config.
 | `targets` | `phonemeLengthWeights` and `phonemeToSyllableWeights` |
 | `morphology` | Keep the existing section, including its affix and boundary settings. |
 | `pronunciation` | Keep `aspiration`, `vowelReduction`, `prevocalicOnly` and `stressedRootOpening`. Move `tripleReductionMultiplier` here under `rootRepetition`. |
-| `spelling` | `writer`, `fittedSpellings`, `writtenFormConstraints` and `fallbackSpellings` |
+| `spelling` | Keep `writer`, `fittedSpellings`, `writtenFormConstraints` and `fallbackSpellings` for fitted spelling. For direct spelling, set `writer` to `"direct"` and supply `mapping`. |
 
 If you set `rootRepetition.minimumNucleusSyllables`, copy it to both
 `root.rootRepetition` and `pronunciation.rootRepetition` to keep the same
@@ -235,6 +306,28 @@ const generator = createGenerator({
 
 ## Migrating custom language settings
 
+Custom languages now opt in to the following English sound rules. Both
+built-in English varieties already set them.
+
+- `pronunciation: {}` leaves stops unaspirated. To keep the old probabilities,
+  supply `pronunciation.aspiration` from the English config.
+- Without `root.hiatusPolicy`, the shape planner allows adjacent vowels and
+  the generator inserts no consonant between them. To keep the old guard,
+  set `planGuardProbability` to 98, `postVowelGlideMultiplier` to 1 and
+  `fallbackBridgeOnsets` to `[["h", 100]]` in that policy if /h/ is an onset.
+  Set `morphology.boundaryPolicy.fallbackBridgeOnsets` separately for affixes.
+- Each setting under `phonology.consonantRules` defaults to `false`. Set all
+  five to `true` to keep the old checks. Explicit bans and allowed cluster
+  lists still apply independently.
+
+| Setting | What it checks |
+| --- | --- |
+| `avoidClusterRepetition` | Repeated sounds inside a cluster, allowing nonadjacent repeats in attested coda extensions |
+| `onsetSonority` | Rising sonority, place and stop restrictions in unlisted starting clusters |
+| `codaSonority` | Falling sonority and permitted exceptions in ending clusters |
+| `junctionSonority` | Sonority across a syllable boundary with at least three consonants |
+| `junctionArticulation` | Repeated consonants and combinations of place, manner and voicing across syllables |
+
 `validateConfig` and `createGenerator` reject these retired settings, including
 values supplied by an object spread or a proxy's `get` trap.
 
@@ -246,7 +339,7 @@ values supplied by an object spread or a proxy's `get` trap.
 | `clusterWeights` | Filter `phonology.clusterLimits.attestedOnsets` for onsets with two or more sounds. Use `phonology.bannedWordFinalCodas` for final coda bans and `phonology.clusterConstraint` for syllable joins. Single-sound onset bans, non-final coda bans and frequency multipliers have no direct replacement. See [migrating cluster bans](#migrating-cluster-bans). |
 | `forbidOpenCheckedFinal` | List the vowels that cannot end a word in `phonology.checkedVowels`. In place of `true`, use `["ɪ", "ɛ", "æ", "ʌ", "ʊ"]`. In place of `false`, omit both fields. |
 | `syllableStructure.letterLengthTargets` and `letterLengthRelaxedAfter` | Remove both keys. Root selection uses phoneme counts. |
-| Rule-based stress and `pronunciation.stress.nucleus.unstressedNucleusBoost` | Use [fitted stress](./docs/pronunciation-config-migration.md#stress-schema). Keep only `stressedNucleusBan` and `secondaryStressBan` in `nucleus`. |
+| Legacy stress settings and `pronunciation.stress.nucleus.unstressedNucleusBoost` | Choose a [fixed rule or fitted stress](./docs/pronunciation-config-migration.md#stress-schema). Keep only `stressedNucleusBan` and `secondaryStressBan` in `nucleus`. |
 
 Use the defaults for `root.engine` and `spelling.writer` or name `joint-rime-onset` and
 `fitted-pair-trigram` explicitly. Omit `spelling.fallbackSpellings` if the table covers
@@ -573,11 +666,16 @@ Breaking change:
 ## Pronunciation Config
 
 Stress belongs to `phonology`. Aspiration and vowel reduction belong to `pronunciation`.
+To stress the second-to-last syllable of every root, set
+`phonology.stress` to `{ rule: "penultimate" }`. Both engines also accept
+`"first"`, `"last"` and `"none"`. See [stress rules](./docs/pronunciation-config-migration.md#stress-schema)
+for how affixes and one-syllable words behave.
+
 English draws each root's stress pattern in one step from a table fitted to
 the dictionary. See [fitted stress](./docs/fitted-stress.md). In English,
 `phonology.stress.nucleus.secondaryStressBan` keeps secondary stress off schwa and /ɚ/.
 Unstressed vowels can reduce in the IPA, including at the end of a root before
-a syllabic suffix. The spelling uses the lexical vowel and stress. Rule-based
+a syllabic suffix. The spelling uses the lexical vowel and stress. Legacy
 stress keys (`strategy`, `primary`, `secondary`, `rhythmic`, `syllableWeight`)
 were retired and are rejected by `validateConfig`.
 
@@ -586,7 +684,7 @@ follows, as British speakers say *car* without its "r" but keep it in *starry*.
 The rule runs last. `word.syllables` and `word.pronunciation` lose the
 sound; `word.lexical` and the spelling keep it.
 
-Custom phonemes that do not appear in the fitted writer table must define a
+When using the fitted writer, custom phonemes missing from its table need a
 spelling in `spelling.fallbackSpellings` (for example, `fallbackSpellings: { ...englishConfig.spelling.fallbackSpellings, x: "kh" }`).
 
 ```ts

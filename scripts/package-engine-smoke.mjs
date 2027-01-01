@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Exercise the shipped engine and each variety of English through a packed consumer, plain and bundled.
+ * Exercise the shipped engines and each variety of English through a packed consumer, plain and bundled.
  *
  * Builds, packs, installs the tarball into a clean consumer, and imports the
  * package by name under plain Node (no tsx). Replays the first word of every golden case
@@ -29,7 +29,7 @@ const [flag, probe, ...scenarios] = process.argv.slice(2);
 if (flag !== undefined && (flag !== "--probe" || !probe || !scenarios.length)) {
   throw new Error("Usage: package-engine-smoke.mjs [--probe script.mjs scenario [scenario ...]]");
 }
-/** Verify the shipped engine by default. */
+/** Engines with a golden fixture. The phonotactics engine is checked separately without a root model. */
 const requestedEngines = (process.env.ENGINES ?? "joint-rime-onset")
   .split(",")
   .map((s) => s.trim())
@@ -219,6 +219,7 @@ replay(generateWord, "joint-rime-onset");
 const requested = ${JSON.stringify(requestedEngines)};
 assert.ok(requested.length, "no requested engines");
 for (const engine of requested) {
+  if (engine === "phonotactics") continue; // Exercised below with the worker pool.
   const generator = createGenerator({ ...englishConfig, root: { ...englishConfig.root, engine } });
   replay(generator.generateWord, engine);
 }
@@ -240,6 +241,21 @@ try {
   );
 } finally {
   await pool.close();
+}
+const fromSounds = {
+  ...englishConfig,
+  phonology: { ...englishConfig.phonology, stress: { rule: "penultimate" } },
+  root: { engine: "phonotactics", generationWeights: englishConfig.root.generationWeights },
+};
+const soundPool = createWordPool({ workers: 2, config: fromSounds });
+try {
+  const options = { seed: 42, morphology: false, trace: true };
+  const expected = createGenerator(fromSounds).generateWords(500, options);
+  assert.equal(expected[0].trace.engine, "phonotactics");
+  assert.equal(expected[0].trace.stressRule, "penultimate");
+  assert.deepEqual(await soundPool.generateWords(500, options), expected);
+} finally {
+  await soundPool.close();
 }
 const british = createGenerator(britishEnglishConfig);
 replay(british.generateWord, "joint-rime-onset", ${JSON.stringify(britishSamples)});
@@ -277,13 +293,30 @@ await pool.close();
     throw new Error(`parallel NODE_OPTIONS check failed with ${envStatus}`);
   }
   const tsc = join(root, "node_modules/typescript/bin/tsc");
-  for (const name of ["packed-root-repairs", "packed-word-types"]) {
+  for (const example of ["tamiku", "tyvela"]) copyFileSync(join(root, "examples", `${example}.mts`), join(consumer, `${example}.mts`));
+  for (const name of ["packed-root-repairs", "packed-word-types", "packed-portability", "packed-harmony"]) {
     process.stdout.write(`checking ${name} from a strict TypeScript consumer…\n`);
     const fixture = `${name}.mts`;
     copyFileSync(join(root, "scripts/fixtures", fixture), join(consumer, fixture));
     await run(nodeBin, [tsc, "--strict", "--module", "NodeNext", "--target", "ESNext", fixture], { cwd: consumer });
-    await run(nodeBin, [`${name}.mjs`], { cwd: consumer });
+    process.stdout.write(await run(nodeBin, [`${name}.mjs`], { cwd: consumer }));
   }
+
+  // Check the entire import graph, including modules a bundler could discard.
+  const { metafile } = await esbuild({
+    absWorkingDir: consumer, entryPoints: ["tamiku.mjs"], bundle: true, metafile: true,
+    format: "esm", platform: "node", treeShaking: false, write: false,
+  });
+  const inputs = Object.keys(metafile.inputs);
+  const dist = "node_modules/@unglish/word-generator/dist/";
+  if (!inputs.includes(dist + "core/index.js")) throw new Error("Tamiku did not load the installed core");
+  const allowed = /^(core\/|utils\/|types\.js$|config\/(builtin-ids|copy-settings|language|optional-setting)\.js$)/;
+  for (const path of inputs) {
+    if (path !== "tamiku.mjs" && !(path.startsWith(dist) && allowed.test(path.slice(dist.length)))) {
+      throw new Error(`Unexpected dependency in the standalone language: ${path}`);
+    }
+  }
+  process.stdout.write("Tamiku loaded the installed core without English modules\n");
 
   // The pool starts its workers from a file next to its own, so it stays outside the bundle.
   const pool = "@unglish/word-generator/parallel";

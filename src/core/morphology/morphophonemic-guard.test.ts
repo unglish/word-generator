@@ -97,6 +97,7 @@ function runtime(): MorphophonemicGuardRuntime {
     maxOnsetLength: 3,
     maxCodaLength: 3,
     maxNucleusLength: 1,
+    consonantRules: { avoidClusterRepetition: true, onsetSonority: true, codaSonority: true },
     codaConstraints: { voicingAgreement: true, homorganicNasalStop: true },
     phonemeBySound: bySound,
     positionPhonemes: {
@@ -163,6 +164,15 @@ function has(
 }
 
 describe("morphophonemic cluster legality guard", () => {
+  it("allows a repeated coda when the language lists it and permits repetition", () => {
+    const root = [syl([], ["a"], ["s", "k"])];
+    const rt = runtime();
+    delete rt.consonantRules;
+    has(check(root, target("coda", 1), "s", rt), "attestation");
+    rt.attestedCodaSet!.add("s|s");
+    expect(check(root, target("coda", 1), "s", rt).accepted).toBe(true);
+  });
+
   it("blocks observed root /sk/ to /ss/ without mutating the derivation", () => {
     const root = [syl([], ["a"], ["s", "k"])];
     const before = structuredClone(root);

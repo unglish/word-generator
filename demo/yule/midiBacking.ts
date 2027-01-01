@@ -742,6 +742,13 @@ function createNoiseBuffer(ctx: AudioContext): AudioBuffer {
 }
 
 export class MidiBackingEngine {
+  /** Sleigh bells keep time on the Christmas card only. */
+  private readonly sleighBells: boolean;
+
+  constructor(options: { readonly sleighBells?: boolean } = {}) {
+    this.sleighBells = options.sleighBells ?? true;
+  }
+
   private ctx: AudioContext | null = null;
   private dest: AudioNode | null = null;
   private busGain: GainNode | null = null;
@@ -1230,6 +1237,7 @@ export class MidiBackingEngine {
     if (!ctx || !bus) return;
 
     if (ev.instrument === "sleigh") {
+      if (!this.sleighBells) return;
       this.scheduleSleigh(ctx, bus, startTime, ev.velocity, tag);
     } else if (ev.instrument === "celesta") {
       this.scheduleCelesta(ctx, bus, startTime, durationSec, ev.midi, ev.velocity, tag);
