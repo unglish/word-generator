@@ -24,7 +24,7 @@ import { V, heat, pressureLevel, clearHex, particleColor, sparkColor } from "../
 import { catmullRom, rotateAbout, type Vec } from "./geom.ts";
 import { chaikin, type Pt } from "./vector.ts";
 import { Beams, Poly } from "./beams3d.ts";
-import { Skin, type SkinColors, type SkinShape } from "./skin3d.ts";
+import { Skin, type Paint, type SkinColors, type SkinShape, type WireStyle } from "./skin3d.ts";
 import { bodyPoint, buildProfile, Gaze, jawAngle, wallX } from "./profile.ts";
 import type { ViewFlags } from "./anatomy.ts";
 import { Expression } from "./expression.ts";
@@ -691,6 +691,10 @@ export class Anatomy3D {
 
   private skin: {
     readonly mesh: Skin;
+    readonly wire: WireStyle;
+    readonly wires: Beams;
+    readonly over: Beams;
+    readonly paint?: Paint;
     rest: Rest | null;
     /** the points that the jaw or the cheeks carry, and by how much */
     moving: number[];
@@ -704,9 +708,23 @@ export class Anatomy3D {
   wearSkin(colors: SkinColors): void {
     this.skin?.mesh.dispose();
     this.skin?.mesh.group.removeFromParent();
-    const mesh = new Skin(colors);
-    this.beams.group.add(mesh.group);
-    this.skin = { mesh, rest: null, moving: [], w: new Float32Array(), c: new Float32Array(), phi: 0, puff: 0 };
+    for (const b of this.skinBeams()) {
+      b.dispose();
+      b.group.removeFromParent();
+    }
+    const mesh = new Skin(colors), wires = new Beams("near"), over = new Beams("over", 1.5);
+    this.beams.group.add(mesh.group, wires.group, over.group);
+    this.skin = { mesh, wire: colors.wire, wires, over, paint: colors.paint, rest: null, moving: [], w: new Float32Array(), c: new Float32Array(), phi: 0, puff: 0 };
+  }
+
+  private skinBeams(): readonly Beams[] {
+    return this.skin ? [this.skin.wires, this.skin.over] : [];
+  }
+
+  /** What to draw a part with: its own paint on top of the head, or else the palette's colour. */
+  private ink(part: keyof Paint, color: string): { beams: Beams; color: string; painted: boolean } {
+    const own = this.skin?.paint?.[part];
+    return this.skin && own ? { beams: this.skin.over, color: own, painted: true } : { beams: this.beams, color, painted: false };
   }
 
   private poseSkin(rest: Rest, k: number, phi: number): void {
@@ -741,6 +759,7 @@ export class Anatomy3D {
 
   dispose(): void {
     this.skin?.mesh.dispose();
+    for (const b of this.skinBeams()) b.dispose();
     this.beams.dispose();
   }
 
@@ -752,6 +771,7 @@ export class Anatomy3D {
     else this.camera.setViewOffset(w, h, 0.1 * w, 0, w, h);
     this.camera.updateProjectionMatrix();
     this.beams.setResolution(w, h);
+    for (const b of this.skinBeams()) b.setResolution(w, h);
     for (const p of this.particles) p.px = NaN;
   }
 
@@ -839,6 +859,7 @@ export class Anatomy3D {
     fog.far = dist + 30 * k;
 
     B.begin();
+    for (const b of this.skinBeams()) b.begin();
     const flat = (pts: Vec[], z = 0): Float32Array => {
       const o = new Float32Array(pts.length * 3);
       pts.forEach((p, i) => {
@@ -871,6 +892,8 @@ export class Anatomy3D {
         B.poly(P, g.color, g.width, { alpha: g.alpha, hot: g.hot });
       }
     }
+    const wire = this.skin?.wire ?? { color: V.blueDim, width: 0.85, alpha: 0.42 };
+    const wires = this.skin?.wires ?? B;
     for (const sk of rest.shell) {
       const P = this.tmp.reset();
       for (let i = 0; i < sk.w.length; i++) {
@@ -879,7 +902,7 @@ export class Anatomy3D {
         const [x, y] = rot(sk.a[3 * i] + dx, sk.a[3 * i + 1], phi * sk.w[i]);
         P.p(x, y, z + dz);
       }
-      B.poly(P, V.blueDim, 0.85, { alpha: 0.42 });
+      wires.poly(P, wire.color, wire.width, { alpha: wire.alpha });
     }
 
     // ---- the midsagittal section, as the 2D view draws it
@@ -939,6 +962,7 @@ export class Anatomy3D {
     this.caliper = null;
     if (view.calipers) this.drawCaliper(f);
     B.end();
+    for (const b of this.skinBeams()) b.end();
     return !tele || this.settled(tele);
   }
 
@@ -974,7 +998,7 @@ export class Anatomy3D {
 
   // ------------------------------------------------------------------ eyes
   private eyes(rest: Rest): void {
-    const g = this.gaze, e = this.face;
+    const g = this.gaze, e = this.face, iris = this.ink("eyes", V.blue);
     const r = rest.eyeR;
     // where they look: forward, turned by the gaze (yaw towards +z, pitch up)
     const pitch = g.pitch + 1.3 * e.lookUp;
@@ -1023,8 +1047,8 @@ export class Anatomy3D {
         L.p(c[0] + 1.32 * r * Math.cos(be) * Math.cos(al), c[1] + 1.32 * r * Math.sin(be), c[2] + 1.32 * r * Math.cos(be) * Math.sin(al));
       }
       L.end();
-      const style = [[V.blueMid, 1.0, 0.35], [V.blue, 1.0, 0.9 * seen], [V.blue, 1.0, 0.7 * seen], [V.blue, 1.25, 0.95], [V.blue, 1.05, 0.75], [V.blueMid, 1.3, 0.8]] as const;
-      L.lines.forEach((l, i) => this.beams.line(l, l.length / 3, style[i][0], style[i][1], { alpha: style[i][2] }));
+      const style = [[V.blueMid, 1.0, 0.35], [iris.color, 1.0, 0.9 * seen], [iris.color, 1.0, 0.7 * seen], [iris.color, 1.25, 0.95], [iris.color, 1.05, 0.75], [V.blueMid, 1.3, 0.8]] as const;
+      L.lines.forEach((l, i) => (style[i][0] === iris.color ? iris.beams : this.beams).line(l, l.length / 3, style[i][0], style[i][1], { alpha: style[i][2] }));
     }
   }
 
@@ -1038,6 +1062,7 @@ export class Anatomy3D {
    */
   private lips(rest: Rest, model: VoiceModel, f: HumanFrame, a: HumanArtic, phi: number): Float32Array | null {
     const k = model.tract.scale, C = rest.condyle, head = rest.head, B = this.beams;
+    const ink = this.ink("lips", V.pink);
     const ph = model.bodyParams.pharynx;
     const Wl = rest.lipHalf;
     const Wm = Math.max(0.3 * k, ((1.1 + (model.bodyParams.lipWidth - 1.1) * clamp01(a.lipWidth)) * k) / 2);
@@ -1094,8 +1119,9 @@ export class Anatomy3D {
         const bow = upper ? -0.07 * Math.exp(-((z / (0.32 * k)) ** 2)) + 0.05 * Math.exp(-(((Math.abs(z) - 0.55 * k) / (0.3 * k)) ** 2)) : 0;
         return Math.max(0, (upper ? 0.42 : 0.45) * s + bow * s);
       };
-      B.poly(row(upper, border, -Wv, Wv, 28), V.pink, 1.3, { alpha: 0.95 });
-      B.poly(row(upper, (z) => 0.45 * border(z), -Wv, Wv, 28), V.pink, 1.0, { alpha: 0.45 });
+      ink.beams.poly(row(upper, border, -Wv, Wv, 28), ink.color, ink.painted ? 0.85 : 1.3, { alpha: 0.95 });
+      if (ink.painted) for (const u of [0.2, 0.4, 0.6, 0.8]) ink.beams.poly(row(upper, (z) => u * border(z), -Wv, Wv, 28), ink.color, 1.05);
+      else B.poly(row(upper, (z) => 0.45 * border(z), -Wv, Wv, 28), V.pink, 1.0, { alpha: 0.45 });
     }
     // where the lips meet beyond the corners
     for (const s of [1, -1]) B.poly(row(true, () => 0, s * Wm, s * Wl, 6), V.pink, 1.0, { alpha: 0.6 });
@@ -1105,7 +1131,9 @@ export class Anatomy3D {
     P.reset();
     for (let i = 0; i <= n; i++) P.p(...pt(true, 0, -Wm + (2 * Wm * i) / n));
     if (open) for (let i = n - 1; i > 0; i--) P.p(...pt(false, 0, -Wm + (2 * Wm * i) / n));
-    B.poly(P, V.pink, 2.1, { hot: true, close: open });
+    // painted lips that touch need a dark line between them
+    if (ink.painted) ink.beams.poly(P, open ? ink.color : "#000000", 0.85, { close: open });
+    else B.poly(P, V.pink, 2.1, { hot: true, close: open });
     return open ? P.a.slice(0, P.n * 3) : null;
   }
 
@@ -1367,7 +1395,9 @@ export class Anatomy3D {
 
   /** the larynx's cartilages and folds round the glottis, the trachea down to the neck's end (bottom) */
   private larynx(model: VoiceModel, f: HumanFrame, a: HumanArtic, tele: TelemetryMessage | null, k: number, bottom: number, cut: number): void {
-    const g = f.glottis, B = this.beams;
+    const g = f.glottis;
+    const { beams: B, color: mid, painted } = this.ink("throat", V.blueMid);
+    const dim = painted ? mid : V.blueDim, folds = painted ? mid : V.white;
     const L = new Lines();
     const at = (x: number, y: number, z: number): V3 => [g.x + x * k, g.y + y * k, z * k];
     const pl = (pts: [number, number, number][], close = false) => {
@@ -1388,15 +1418,15 @@ export class Anatomy3D {
       }
       L.end();
     }
-    for (const l of L.lines) B.line(l, l.length / 3, V.blueMid, 1.0, { alpha: 0.85 });
+    for (const l of L.lines) B.line(l, l.length / 3, mid, 1.0, { alpha: 0.85 });
     // trachea: C-shaped rings, open at the back
     const T = new Lines();
     const top = g.y - 2.1 * k, cx = g.x + 0.08 * k;
     for (let y = top; y > bottom; y -= 0.5 * k) T.ellipse([cx, y, 0], [0.82 * k, 0, 0], [0, 0, 0.95 * k], 20, -0.8 * Math.PI, 0.8 * Math.PI);
     for (const s of [1, -1]) T.p(cx, top, s * 0.95 * k).p(cx, bottom, s * 0.95 * k).end();
-    for (const l of T.lines) B.line(l, l.length / 3, V.blueDim, 0.9, { alpha: 0.85 });
+    for (const l of T.lines) B.line(l, l.length / 3, dim, 0.9, { alpha: 0.85 });
     // its front and back walls on the midline, as the 2D view draws them
-    for (const s of [1, -1]) B.line(new Float32Array([cx + s * 0.82 * k, g.y, 0, cx + s * 0.82 * k, bottom, 0]), 2, V.blueMid, 1, { alpha: cut });
+    for (const s of [1, -1]) B.line(new Float32Array([cx + s * 0.82 * k, g.y, 0, cx + s * 0.82 * k, bottom, 0]), 2, mid, 1, { alpha: cut });
     // hyoid: a U open at the back, riding above the larynx
     const H = new Lines();
     const hy = { x: model.tract.P(1.6, 0).x, y: model.tract.P(0, 2.9).y + 0.6 * a.larynx * k };
@@ -1408,7 +1438,7 @@ export class Anatomy3D {
       H.end();
       for (const s of [1, -1]) H.p(hy.x - 0.3 * k, hy.y + dy * k, s * 1.15 * k).p(hy.x - 2.8 * k, hy.y + (0.7 + dy) * k, s * 2.05 * k).end();
     }
-    for (const l of H.lines) B.line(l, l.length / 3, V.blueMid, 1.0, { alpha: 0.85 });
+    for (const l of H.lines) B.line(l, l.length / 3, mid, 1.0, { alpha: 0.85 });
 
     // the vocal folds, opening as the glottal area does (replayed slowly, as the stroboscope shows it)
     const area = tele?.t.glottalArea;
@@ -1427,7 +1457,7 @@ export class Anatomy3D {
       F.p(...at(0.65, 0.45, 0)).p(...at(-0.5, 0.45, s * 0.45)).end();
       F.ellipse(at(-0.72, 0.15, s * (0.3 + open / k)), [0.18 * k, 0, 0], [0, 0.12 * k, 0.12 * k], 10);
     }
-    F.lines.forEach((l, i) => B.line(l, l.length / 3, i % 4 === 0 ? V.white : V.blueMid, i % 4 === 0 ? 1.3 : 1.0, { alpha: i % 4 === 2 ? 0.6 : 0.9, hot: i % 4 === 0 }));
+    F.lines.forEach((l, i) => B.line(l, l.length / 3, i % 4 === 0 ? folds : mid, i % 4 === 0 ? 1.3 : 1.0, { alpha: i % 4 === 2 ? 0.6 : 0.9, hot: !painted && i % 4 === 0 }));
   }
 }
 

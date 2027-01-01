@@ -4,9 +4,25 @@
  */
 import * as THREE from "three";
 
+export interface WireStyle {
+  readonly color: string;
+  readonly width: number;
+  readonly alpha: number;
+}
+
+export interface Paint {
+  readonly lips: string;
+  readonly eyes: string;
+  readonly throat: string;
+}
+
 export interface SkinColors {
   readonly fill: string;
   readonly edge: string;
+  /** The wires over the skin. It hides the ones on its far side. */
+  readonly wire: WireStyle;
+  /** Parts drawn in a colour of their own. The rest keep the palette's greys. */
+  readonly paint?: Paint;
 }
 
 /** Closed rings of equal length from the bottom of the neck up, in the rest pose. */

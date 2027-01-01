@@ -3,6 +3,7 @@ import { Anatomy3D } from "../vocal/chimera/ui/render/anatomy3d.ts";
 import { DEFAULT_VIEW } from "../vocal/chimera/ui/render/anatomy.ts";
 import { VoiceModel } from "../vocal/chimera/ui/analysis.ts";
 import { sameBody, type BodyMix } from "../vocal/chimera/ui/body.ts";
+import type { SkinColors } from "../vocal/chimera/ui/render/skin3d.ts";
 import { V, clearHex, isDarkTheme, syncTheme } from "../vocal/chimera/ui/colors.ts";
 import { NEUTRAL } from "../vocal/chimera/wasm/engine.ts";
 import type { TelemetryMessage } from "../vocal/chimera/worklet/protocol.ts";
@@ -68,7 +69,7 @@ export interface HeadChoreographyPose {
 export interface Figure {
   readonly group: THREE.Group;
   /** Fills the head, which is see-through without it. */
-  readonly skin?: { readonly fill: string; readonly edge: string };
+  readonly skin?: SkinColors;
   /** Height of the soles, below zero. */
   readonly feet: number;
   update(time: number, beat: number, energy: number): void;
@@ -874,8 +875,9 @@ function buildGlasses(k: number, colors: HeadpieceColors): HeadpieceBuildResult 
       for (const inset of [0, 0.12, 0.24, 0.36, 0.48]) {
         const corner = (n: number) => {
           const [x, y] = corners[n];
-          // Text reads from the wearer's right to their left.
-          return at(z - (x - Math.sign(x) * inset * k), y - Math.sign(y) * inset * k);
+          // Text reads from the wearer's right to their left. The middle stroke widens both ways.
+          const inner = bit === 6 ? y + (inset - 0.24) * k : y - Math.sign(y) * inset * k;
+          return at(z - (x - Math.sign(x) * inset * k), inner);
         };
         strips.push(corner(from), corner(to));
       }

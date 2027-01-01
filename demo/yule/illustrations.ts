@@ -61,7 +61,6 @@ export interface Easel {
   readonly shift: number;
   readonly moon: string;
   readonly cartoon: (draw: (p: Pen, k: number, r: () => number) => string) => string;
-  readonly face: (style: number) => string;
   /** Contour mountains, with peaks given as [position, width, height]. */
   readonly mountains: (peaks: readonly (readonly [number, number, number])[]) => string;
 }
@@ -730,7 +729,6 @@ export function illustratedFrame(m: boolean, index: number, frame: number, bleed
     const easel: Easel = {
       mobile: m, width, height, extension, bleed, shift, cartoon, moon: sun,
       disc: { x: width * 0.49, y: r + (m ? 53 : 42) + shift, r },
-      face: (style) => moonFace(m, style),
       mountains: (peaks) => corona(m, peaks).mountains,
     };
     return svg(width, height, stars + city.sky(easel), "field") +

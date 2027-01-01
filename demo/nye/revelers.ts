@@ -372,11 +372,12 @@ function grand(group: THREE.Group): Move[] {
 
 const DRESS: Readonly<Record<VoicePartId, (group: THREE.Group) => Move[]>> = { treble: evening, lead: party, bass: grand };
 
-/** Party colours, one each, so that nobody is lost against the moon or the fireworks. */
-const SKIN: Readonly<Record<VoicePartId, NonNullable<Figure["skin"]>>> = {
-  treble: { fill: "#b8286f", edge: WHITE },
-  lead: { fill: "#b5771a", edge: WHITE },
-  bass: { fill: "#14868f", edge: WHITE },
+/** Black faces drawn in bright white lines, so that nobody is lost against the moon or the fireworks. */
+const SKIN: Figure["skin"] = {
+  fill: "#000000",
+  edge: WHITE,
+  wire: { color: WHITE, width: 1.05, alpha: 0.5 },
+  paint: { lips: "#8c1712", eyes: "#96721c", throat: "#1f62a0" },
 };
 
 /** Dress a singer. The glasses go up on the beat, and higher when they sing. */
@@ -391,5 +392,5 @@ export function reveler(part: VoicePartId): Figure {
     for (const move of moves) move(time + offset * 3.7, lift);
   };
   update(1, 0, 0);
-  return { group, skin: SKIN[part], feet: FEET, update };
+  return { group, skin: SKIN, feet: FEET, update };
 }

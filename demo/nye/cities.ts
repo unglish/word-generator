@@ -99,10 +99,6 @@ function crowd(e: Easel, left: readonly Placed[], right: readonly Placed[]): str
   return near(left[0], 26) + near(right[0], 362);
 }
 
-/** The disc's face, small and high enough to look over the singers' heads. */
-const peek = (e: Easel, hat = "") =>
-  (e.mobile ? group(191 * 0.3, 22, e.face(0) + hat, 0.7) : group(487 * 0.22, 9, e.face(0) + hat, 0.78));
-
 // The crystal ball takes the moon's place behind the singers, on its pole.
 const timesSquare: City = {
   sky(e) {
@@ -150,7 +146,7 @@ const timesSquare: City = {
         down(874, 86, 52, YEAR, 48);
     return pole + ball + skyline(e, 41) + street;
   },
-  players: (e) => `<g class="ballrig">${peek(e)}</g>`,
+  players: () => "",
   night: true,
   ground(e) {
     // Broadway, closed to traffic: a curb, wet asphalt and a crossing.
@@ -216,7 +212,7 @@ const dubai: City = {
     const landmarks = m ? "" : burj(70, -18, base, 1.18) + sail(918, 352 + e.extension, 0.72);
     return e.moon + skyline(e, 97, 0.75) + sky + landmarks;
   },
-  players: (e) => peek(e),
+  players: () => "",
   ground(e) {
     // Dunes, combed by the wind.
     const { left, right, foot } = span(e);
@@ -275,7 +271,7 @@ const sydney: City = {
     }).join("");
     return e.moon + skyline(e, 63, 0.7) + spray + bridge + (m ? "" : pylon(66) + pylon(912));
   },
-  players: (e) => group(0, e.mobile ? 14 : 12, peek(e)),
+  players: () => "",
   night: true,
   ground(e) {
     // A jetty on the harbour, with the lights of the bridge on the water.
@@ -390,7 +386,7 @@ const rio: City = {
       p("M-5 34L-6 98M4 30L6 98M-9 0L0 24L9 0", 1.8) +
       p("M-11-10Q-15-42 0-43Q15-42 11-10Q0-2-11-10Z", 2.6, K, W) +
       `<g class="blink">${dot(-5, -26, 2.4, W)}${dot(5, -26, 2.4, W)}</g>` + p("M-5-17Q0-12 5-17", 1.8));
-    return e.mobile ? group(e.disc.x, 12, statue, 0.42) : peek(e) + group(900, 192 + e.extension, statue, 0.52);
+    return e.mobile ? group(e.disc.x, 12, statue, 0.42) : group(900, 192 + e.extension, statue, 0.52);
   },
   ground(e) {
     // Copacabana: the wave mosaic of the promenade, then the beach.
@@ -435,14 +431,7 @@ const edinburgh: City = {
       ? ""
       : group(58, 318 + e.extension, castle, 0.72) + spire(912, 300 + e.extension, 1) + spire(972, 336 + e.extension, 0.8) + spire(1040, 380 + e.extension, 0.6));
   },
-  players(e) {
-    const tammy = e.cartoon((p) =>
-      p("M-84-4Q-108-40-36-54Q44-66 84-30Q96-8 58-2Q-14-22-84-4Z", 3, K) +
-      p("M-62-1Q-6-18 54 0L52 12Q-6-6-58 11Z", 2.4, W) +
-      p("M-70-22Q-6-46 80-20M-44-50L-30-14M6-58L8-18M50-48L44-10", 1.6) + oval(-4, -62, 12, 10, W, 2.4, W));
-    const m = e.mobile;
-    return peek(e, group(m ? 190 : 487, m ? 62 : 50, tammy, m ? 0.62 : 0.78, -4));
-  },
+  players: () => "",
   night: true,
   ground(e) {
     // The cobbles of the Royal Mile, lit by torches.
