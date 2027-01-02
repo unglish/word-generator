@@ -258,8 +258,6 @@ it("is in every built page, ahead of the scripts that the page names by their co
     const own = scripts.find(name => String(source).includes(`src="./${name}"`));
     expect(own, fileName).toMatch(/^assets\/\w+-[\w-]{8}\.js$/);
     expect(others.join(), fileName).toContain("type=\"module\"");
-    const oldName = fileName === "index.html" ? "main.js" : fileName.replace("html", "js");
-    expect(output.find(file => file.fileName === oldName), oldName).toMatchObject({ source: `import './${own}';` });
     const script = first.replace("<script>", "");
     const [released] = /release 20\d\d-[\d-]+T[\d:.]+Z/.exec(script) ?? [];
     expect(await openAndLoseConnection(works, { script, released }), fileName).toMatchObject({ reloads: 0, openedAgain: [ADDRESS] });

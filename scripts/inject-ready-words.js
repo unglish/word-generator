@@ -4,11 +4,10 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 import { makeWord } from '../demo/vocal/words.js';
-import { canGreet } from './lib/first-words.js';
+import { canGreet, injectJson } from './lib/first-words.js';
 
 // For each position of the Include affixes switch. A word costs about 20 bytes once the page is compressed.
 const COUNT = 100;
-const EMPTY = '<script type="application/json" id="ready-words"></script>';
 
 /**
  * The first words of the voice page, all spelled differently. They use the seeds 0, 1, 2 and so on.
@@ -21,9 +20,8 @@ export function makeReadyWords(generator, count = COUNT) {
     const list = [];
     while (list.length < count) {
       const word = generator.generateWord({ seed: seed++, morphology });
-      const spelling = word.written.clean;
-      if (spellings.has(spelling) || !canGreet(word)) continue;
-      spellings.add(spelling);
+      if (spellings.has(word.written.clean) || !canGreet(word)) continue;
+      spellings.add(word.written.clean);
       list.push(makeWord({ ...generator, generateWord: () => word }));
     }
     return list;
@@ -31,11 +29,7 @@ export function makeReadyWords(generator, count = COUNT) {
   return { withAffixes: makeList(true), withoutAffixes: makeList(false) };
 }
 
-export function injectReadyWords(html, readyWords) {
-  if (html.split(EMPTY).length !== 2) throw new Error(`The voice page needs exactly one ${EMPTY}`);
-  const json = JSON.stringify(readyWords).replaceAll('<', '\\u003c');
-  return html.replace(EMPTY, () => EMPTY.replace('><', () => `>${json}<`));
-}
+export const injectReadyWords = (html, readyWords) => injectJson(html, 'ready-words', readyWords);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const page = new URL('../dist-demo/vocal.html', import.meta.url);
