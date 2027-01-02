@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  canonical,
-  digest,
-  freezeStudy,
-  validateSnapshot,
-} from "./snapshot.js";
+import { freezeStudy } from "./snapshot.js";
+import { canonical, digest, validateSnapshot } from "./snapshot-data.js";
 import { fixtureExport, fixtureSnapshot } from "./fixtures.js";
 import { buildReport, reportMarkdown, responseCsv } from "./report.js";
 import { OwnerApi } from "./owner-api.js";

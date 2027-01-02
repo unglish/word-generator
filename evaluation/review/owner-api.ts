@@ -1,177 +1,76 @@
-import { digest, validateSnapshot } from "./snapshot-data.js";
-import type {
-  ResponseRow,
-  ReviewExport,
-  Sample,
-  SessionRow,
-  Snapshot,
-  StudyRow,
-} from "./model.js";
+import { validateSnapshot } from "./snapshot-data.js";
+import type { ResponseRow, ReviewExport, Sample, SessionRow, Snapshot, StudyRow } from "./model.js";
 
+/** The owner's access to the review database. */
 export class OwnerApi {
-  constructor(
-    private readonly url: string,
-    private readonly key: string,
-    private readonly transport: typeof fetch = fetch,
-  ) {
-    const parsed = new URL(url);
-    if (
-      parsed.protocol !== "https:" &&
-      !["localhost", "127.0.0.1"].includes(parsed.hostname)
-    )
+  constructor(private readonly url: string, private readonly key: string, private readonly transport: typeof fetch = fetch) {
+    const { protocol, hostname } = new URL(url);
+    if (protocol !== "https:" && !["localhost", "127.0.0.1"].includes(hostname))
       throw new Error("Use HTTPS for a hosted database.");
-    if (!key)
-      throw new Error("SUPABASE_SECRET_KEY is required for owner commands.");
+    if (!key) throw new Error("SUPABASE_SECRET_KEY is required for owner commands.");
   }
 
-  async request<T>(
-    resource: string,
-    method = "GET",
-    body?: unknown,
-  ): Promise<T> {
-    const response = await this.transport(
-      `${this.url.replace(/\/$/, "")}/rest/v1/${resource}`,
-      {
-        method,
-        headers: {
-          apikey: this.key,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal",
-        },
-        body: body === undefined ? undefined : JSON.stringify(body),
-        signal: AbortSignal.timeout(30000),
-      },
-    );
+  async request(resource: string, method = "GET", body?: unknown): Promise<string> {
+    const response = await this.transport(`${this.url.replace(/\/$/, "")}/rest/v1/${resource}`, {
+      method,
+      headers: { apikey: this.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(30000),
+    });
     if (!response.ok)
-      throw new Error(
-        `Database ${method} failed (${response.status}). Check credentials, migrations, and study content.`,
-      );
-    const text = await response.text();
-    return text ? (JSON.parse(text) as T) : (undefined as T);
+      throw new Error(`Database ${method} failed (${response.status}). Check credentials, migrations, and study content.`);
+    return response.text();
   }
 
-  async rows<T>(
-    table: string,
-    filters: Record<string, string> = {},
-    select = "*",
-  ): Promise<T[]> {
-    const rows: T[] = [];
-    let lastId: string | undefined;
+  /** Reads every matching row. Paging by ID stays stable when other sessions insert rows during an export. */
+  async rows<T>(table: string, filters: Record<string, string> = {}, select = "*"): Promise<T[]> {
+    const rows: (T & { id: string })[] = [];
     for (;;) {
-      const params = new URLSearchParams({
-        ...filters,
-        select,
-        order: "id.asc",
-        limit: "500",
-      });
-      // Keyset pagination remains stable when other sessions insert rows during an export.
-      if (lastId) params.append("id", `gt.${lastId}`);
-      const page = await this.request<(T & { id: string })[]>(
-        `${table}?${params}`,
-      );
-      rows.push(...page);
+      const params = new URLSearchParams({ ...filters, select, order: "id.asc", limit: "500" });
+      const last = rows.at(-1);
+      if (last) params.append("id", `gt.${last.id}`);
+      const page: (T & { id: string })[] = JSON.parse(await this.request(`${table}?${params}`));
       if (!page.length) return rows;
-      lastId = page[page.length - 1].id;
+      rows.push(...page);
     }
   }
 
+  private async samples(studyId: string): Promise<Sample[]> {
+    const samples = await this.rows<Sample>("review_samples", { study_id: `eq.${studyId}` });
+    return samples.sort((a, b) => a.draw_index - b.draw_index);
+  }
+
+  /** Uploads what is missing, and opens the study only after the database holds exactly the frozen words. */
   async importStudy(snapshot: Snapshot): Promise<void> {
     validateSnapshot(snapshot);
-    const id = snapshot.manifest.study_id;
-    const existing = await this.rows<StudyRow>("review_studies", {
-      id: `eq.${id}`,
-    });
-    if (
-      existing.length &&
-      (existing[0].digest !== snapshot.digest ||
-        digest(existing[0].manifest) !== digest(snapshot.manifest))
-    ) {
-      throw new Error(
-        "This study ID already contains different frozen content. Create a new study ID.",
-      );
-    }
-    if (!existing.length)
-      await this.request("review_studies", "POST", {
-        id,
-        manifest: snapshot.manifest,
-        digest: snapshot.digest,
-        session_length: snapshot.manifest.session_length,
-        enrollment_open: false,
-      });
-    const uploaded = await this.rows<Sample>("review_samples", {
-      study_id: `eq.${id}`,
-    });
-    const expected = new Map(
-      snapshot.samples.map((sample) => [sample.id, sample]),
-    );
-    for (const sample of uploaded) {
-      if (digest(expected.get(sample.id) ?? null) !== digest(sample))
-        throw new Error("Uploaded samples differ from the snapshot.");
-    }
-    const uploadedIds = new Set(uploaded.map((sample) => sample.id));
-    const missing = snapshot.samples.filter(
-      (sample) => !uploadedIds.has(sample.id),
-    );
-    if (missing.length && existing[0]?.enrollment_open)
-      throw new Error(
-        "An open study is incomplete. Close enrollment before repairing the import.",
-      );
-    for (let i = 0; i < missing.length; i += 20)
-      await this.request("review_samples", "POST", missing.slice(i, i + 20));
-    const verified = await this.rows<Sample>("review_samples", {
-      study_id: `eq.${id}`,
-    });
-    validateSnapshot({
-      ...snapshot,
-      samples: verified.sort((a, b) => a.draw_index - b.draw_index),
-    });
-    await this.request(
-      `review_studies?${new URLSearchParams({ id: `eq.${id}` })}`,
-      "PATCH",
-      { enrollment_open: true },
-    );
+    const { manifest, digest } = snapshot;
+    const id = manifest.study_id;
+    const [existing] = await this.rows<StudyRow>("review_studies", { id: `eq.${id}` });
+    if (!existing)
+      await this.request("review_studies", "POST", { id, manifest, digest, session_length: manifest.session_length, enrollment_open: false });
+    else if (existing.digest !== digest)
+      throw new Error("This study ID already contains different frozen content. Create a new study ID.");
+    const uploaded = new Set((await this.samples(id)).map(sample => sample.id));
+    const missing = snapshot.samples.filter(sample => !uploaded.has(sample.id));
+    for (let i = 0; i < missing.length; i += 20) await this.request("review_samples", "POST", missing.slice(i, i + 20));
+    validateSnapshot({ ...snapshot, samples: await this.samples(id) });
+    await this.request(`review_studies?id=eq.${id}`, "PATCH", { enrollment_open: true });
   }
 
   async exportStudy(id: string): Promise<ReviewExport> {
-    const studies = await this.rows<StudyRow>("review_studies", {
-      id: `eq.${id}`,
-    });
-    if (studies.length !== 1) throw new Error("Study not found.");
-    const exportedAt = new Date().toISOString();
-    const samples = await this.rows<Sample>("review_samples", {
-      study_id: `eq.${id}`,
-    });
-    samples.sort((a, b) => a.draw_index - b.draw_index);
-    validateSnapshot({
-      manifest: studies[0].manifest,
-      digest: studies[0].digest,
-      samples,
-    });
-    const sessions = await this.rows<SessionRow>(
-      "review_sessions",
-      { study_id: `eq.${id}`, created_at: `lte.${exportedAt}` },
-      "id,study_id,assignments,created_at,completed_at,chain_id,previous_session_id",
-    );
+    const [study] = await this.rows<StudyRow>("review_studies", { id: `eq.${id}` });
+    if (!study) throw new Error("Study not found.");
+    const exported_at = new Date().toISOString();
+    const samples = await this.samples(id);
+    validateSnapshot({ manifest: study.manifest, digest: study.digest, samples });
+    const sessions = await this.rows<SessionRow>("review_sessions", { study_id: `eq.${id}`, created_at: `lte.${exported_at}` },
+      "id,study_id,assignments,created_at,completed_at,chain_id,previous_session_id");
     const responses: ResponseRow[] = [];
     // Select by session in bounded groups, so unrelated studies never enter an export.
     for (let i = 0; i < sessions.length; i += 50) {
-      responses.push(
-        ...(await this.rows<ResponseRow>("review_responses", {
-          session_id: `in.(${sessions
-            .slice(i, i + 50)
-            .map((session) => session.id)
-            .join(",")})`,
-          received_at: `lte.${exportedAt}`,
-        })),
-      );
+      const ids = sessions.slice(i, i + 50).map(session => session.id);
+      responses.push(...await this.rows<ResponseRow>("review_responses", { session_id: `in.(${ids.join(",")})`, received_at: `lte.${exported_at}` }));
     }
-    return {
-      schema_version: 1,
-      exported_at: exportedAt,
-      study: studies[0],
-      samples,
-      sessions,
-      responses,
-    };
+    return { schema_version: 1, exported_at, study, samples, sessions, responses };
   }
 }

@@ -140,7 +140,9 @@ sample IDs, word digests, metrics, and per-constituent/per-trigram contributions
 Natural-log arithmetic is deterministic for the same JavaScript runtime. There
 are no timestamps or local paths in machine artifacts. Change scoring versions
 for future methodological changes; do not silently reuse a prior version's
-artifact after changing its implementation.
+artifact after changing its implementation. `score` rejects a model that
+other code built. `evaluate` checks the scoring version, the artifact's digest
+and every word's digest, and does not ask which code made the scores.
 
 ### Current-main reproduction check (2026-10-14)
 

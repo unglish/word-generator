@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { fixtureExport, fixtureSnapshot } from "../fixtures.js";
 import type { ReviewExport, Snapshot } from "../model.js";
-import { digest } from "../snapshot.js";
+import { digest } from "../snapshot-data.js";
 import { LEGACY_RUBRIC } from "../protocol.js";
 import { buildReference, contextKey, contexts, syllabify, type SoundSyllable } from "./model.js";
 import { buildOrdinaryReference } from "./ordinary.js";
@@ -107,9 +107,8 @@ describe("frozen artifacts and private evaluation", () => {
       samples: snapshot.samples,
       sessions: [{ id: "synthetic-session", study_id: snapshot.manifest.study_id, assignments: snapshot.samples.map(sample => sample.id), created_at: timestamp, completed_at: timestamp }],
       responses: snapshot.samples.map((sample, position) => ({
-        id: `synthetic-response-${position}`, session_id: "synthetic-session", sample_id: sample.id, position,
-        status: position === 4 ? "skipped" : "rated", rating: [1, 3, 2, 5, null][position],
-        familiar: position === 4 ? null : false, received_at: timestamp,
+        id: `synthetic-response-${position}`, session_id: "synthetic-session", sample_id: sample.id, position, received_at: timestamp,
+        ...(position === 4 ? { status: "skipped", rating: null, familiar: null } : { status: "rated", rating: [1, 3, 2, 5][position], familiar: false }),
       })),
     };
     const artifact = scoreSnapshots([snapshot], model, "test", "test");

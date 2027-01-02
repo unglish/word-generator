@@ -1,52 +1,42 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { resolve, dirname } from "node:path";
-import { parseArgs } from "node:util";
+import { mkdir } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadJson } from "./cli-helpers.js";
-import { freezeStudy, validateSnapshot } from "./snapshot.js";
+import { loadJson, runCommand, saveNew } from "./cli-helpers.js";
+import { freezeStudy } from "./snapshot.js";
 import { OwnerApi } from "./owner-api.js";
 import { buildReport, reportMarkdown, responseCsv } from "./report.js";
 import type { ReviewExport, Snapshot } from "./model.js";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const [command, ...args] = process.argv.slice(2);
-const { values } = parseArgs({ args, options: {
-  study: { type: "string" }, seed: { type: "string", default: "20260904" }, count: { type: "string", default: "200" },
-  file: { type: "string" }, input: { type: "string" }, out: { type: "string" },
-} });
-const required = (key: keyof typeof values) => { const value = values[key]; if (!value) throw new Error(`--${key} is required.`); return value; };
+const studies = fileURLToPath(new URL("./studies/", import.meta.url));
 const owner = () => new OwnerApi(process.env.SUPABASE_URL ?? "", process.env.SUPABASE_SECRET_KEY ?? "");
 
-try {
-  if (command === "freeze") {
-    const id = required("study");
-    const snapshot = await freezeStudy(id, Number(values.seed), Number(values.count));
-    const path = resolve(root, "evaluation/review/studies", `${id}.json`);
-    await mkdir(dirname(path), { recursive: true });
-    await writeFile(path, `${JSON.stringify(snapshot)}\n`, { flag: "wx" });
-    console.log(`Frozen ${snapshot.samples.length} draws: ${path}\nDigest: ${snapshot.digest}`);
-  } else if (command === "import") {
-    const snapshot = await loadJson<Snapshot>(required("file"));
-    validateSnapshot(snapshot);
-    await owner().importStudy(snapshot);
-    console.log(`Verified and opened study ${snapshot.manifest.study_id}.`);
-  } else if (command === "export") {
-    const data = await owner().exportStudy(required("study"));
-    const out = resolve(required("out"));
-    await mkdir(out, { recursive: true });
-    await writeFile(resolve(out, "export.json"), `${JSON.stringify(data)}\n`, { flag: "wx" });
-    await writeFile(resolve(out, "responses.csv"), responseCsv(data), { flag: "wx" });
-    console.log(`Exported ${data.responses.length} responses to ${out}.`);
-  } else if (command === "report") {
-    const data = await loadJson<ReviewExport>(required("input"));
-    const report = buildReport(data);
-    const out = resolve(required("out"));
-    await mkdir(out, { recursive: true });
-    await writeFile(resolve(out, "report.json"), `${JSON.stringify(report, null, 2)}\n`, { flag: "wx" });
-    await writeFile(resolve(out, "report.md"), reportMarkdown(report), { flag: "wx" });
-    console.log(`Wrote report to ${out}.`);
-  } else throw new Error("Use freeze, import, export, or report.");
-} catch (error) {
-  console.error(error instanceof Error ? error.message : "Review command failed.");
-  process.exitCode = 1;
+async function saveFiles(directory: string, files: Record<string, string>): Promise<void> {
+  await mkdir(directory, { recursive: true });
+  for (const [name, text] of Object.entries(files)) await saveNew(join(directory, name), text, 0o666);
 }
+
+await runCommand({
+  async freeze({ one, maybe }) {
+    const id = one("study");
+    const snapshot = await freezeStudy(id, Number(maybe("seed") ?? 20260904), Number(maybe("count") ?? 200));
+    await saveFiles(studies, { [`${id}.json`]: `${JSON.stringify(snapshot)}\n` });
+    return `Frozen ${snapshot.samples.length} draws: ${join(studies, `${id}.json`)}\nDigest: ${snapshot.digest}`;
+  },
+  async import({ one }) {
+    const snapshot = await loadJson<Snapshot>(one("file"));
+    await owner().importStudy(snapshot);
+    return `Verified and opened study ${snapshot.manifest.study_id}.`;
+  },
+  async export({ one }) {
+    const data = await owner().exportStudy(one("study"));
+    const out = resolve(one("out"));
+    await saveFiles(out, { "export.json": `${JSON.stringify(data)}\n`, "responses.csv": responseCsv(data) });
+    return `Exported ${data.responses.length} responses to ${out}.`;
+  },
+  async report({ one }) {
+    const report = buildReport(await loadJson<ReviewExport>(one("input")));
+    const out = resolve(one("out"));
+    await saveFiles(out, { "report.json": `${JSON.stringify(report, null, 2)}\n`, "report.md": reportMarkdown(report) });
+    return `Wrote report to ${out}.`;
+  },
+}, ["study", "seed", "count", "file", "input", "out"]);

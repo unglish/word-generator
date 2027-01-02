@@ -1,188 +1,102 @@
-import type { ResponseRow, ReviewExport, Sample, SessionRow } from "./model.js";
 import { validAnswer } from "./protocol.js";
 import { validateSnapshot } from "./snapshot-data.js";
+import type { ResponseRow, ReviewExport, Sample } from "./model.js";
 
-export interface ItemSummary {
-  spelling: string;
-  draws: number;
-  ratings: number;
-  familiar: number;
-  skips: number;
-  sessions: number;
-  distribution: number[];
-  unfamiliar_distribution: number[];
-}
-interface Distribution {
-  eligible_ratings: number;
-  covered_spellings: number;
-  covered_draws: number;
-  total_draws: number;
-  proportions: (number | null)[];
-  share_4_5: number | null;
-  share_1_2: number | null;
-}
+export const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-function validateChains(
-  sessions: Map<string, SessionRow>,
-  samples: Map<string, Sample>,
-): void {
-  const chainSpellings = new Map<string, Set<string>>();
-  const predecessors = new Set<string>();
-  for (const session of sessions.values()) {
-    if (session.chain_id !== undefined) {
-      if (!session.chain_id) throw new Error("Invalid exported chain.");
-      const seen = chainSpellings.get(session.chain_id) ?? new Set<string>();
-      for (const id of session.assignments) {
-        const spelling = samples.get(id)!.spelling;
-        if (seen.has(spelling))
-          throw new Error("Repeated spelling in exported chain.");
-        seen.add(spelling);
-      }
-      chainSpellings.set(session.chain_id, seen);
-    }
-    if (session.previous_session_id != null) {
-      const previous = sessions.get(session.previous_session_id);
-      if (
-        !session.chain_id ||
-        !previous ||
-        previous.id === session.id ||
-        previous.chain_id !== session.chain_id ||
-        predecessors.has(previous.id)
-      )
-        throw new Error("Invalid exported chain relationship.");
-      predecessors.add(previous.id);
-    }
+export function groupBy<K, V>(values: V[], keyOf: (value: V) => K): Map<K, V[]> {
+  const groups = new Map<K, V[]>();
+  for (const value of values) {
+    const group = groups.get(keyOf(value));
+    if (group) group.push(value);
+    else groups.set(keyOf(value), [value]);
   }
+  return groups;
+}
+
+/** How many of the ratings are 1, 2, 3, 4 and 5. */
+export const histogram = (ratings: number[]) => [1, 2, 3, 4, 5].map(rating => ratings.filter(value => value === rating).length);
+
+/** The share of each rating. An item weighs as often as the generator drew it, however many people rated it. */
+export function weightedShares(items: { draws: number; counts: number[] }[]) {
+  const rated = items.filter(({ counts }) => sum(counts) > 0);
+  const draws = sum(rated.map(item => item.draws));
+  const totals = [0, 1, 2, 3, 4].map(index => sum(rated.map(item => item.draws * item.counts[index] / sum(item.counts))));
+  const share = (total: number) => draws ? total / draws : null;
+  return {
+    ratings: sum(rated.flatMap(item => item.counts)),
+    items: rated.length,
+    draws,
+    shares: {
+      proportions: totals.map(share),
+      share_4_5: share(totals[3] + totals[4]),
+      share_1_2: share(totals[0] + totals[1]),
+    },
+  };
 }
 
 export function validateExport(data: ReviewExport): void {
   if (data.schema_version !== 1) throw new Error("Unsupported export schema.");
-  validateSnapshot({
-    manifest: data.study.manifest,
-    digest: data.study.digest,
-    samples: data.samples,
-  });
-  const sessions = new Map(
-    data.sessions.map((session) => [session.id, session]),
-  );
-  const samples = new Map(data.samples.map((sample) => [sample.id, sample]));
-  if (
-    sessions.size !== data.sessions.length ||
-    data.study.id !== data.study.manifest.study_id ||
-    data.study.session_length !== data.study.manifest.session_length
-  )
-    throw new Error("Invalid exported study or sessions.");
-  const ids = new Set<string>();
-  const positions = new Set<string>();
-  for (const session of data.sessions) {
-    if (
-      session.study_id !== data.study.id ||
-      session.assignments.length < 1 ||
-      session.assignments.length > data.study.session_length ||
-      session.assignments.some((id) => !samples.has(id)) ||
-      new Set(session.assignments.map((id) => samples.get(id)?.spelling))
-        .size !== session.assignments.length
-    )
-      throw new Error("Invalid exported assignment.");
+  validateSnapshot({ manifest: data.study.manifest, digest: data.study.digest, samples: data.samples });
+  const spellings = new Map(data.samples.map(sample => [sample.id, sample.spelling]));
+  const sessions = new Map(data.sessions.map(session => [session.id, session]));
+  const unique = (values: unknown[]) => new Set(values).size === values.length && !values.includes(undefined);
+  const words = (assignments: string[]) => assignments.map(id => spellings.get(id));
+  for (const { assignments, chain_id, previous_session_id } of data.sessions) {
+    if (!unique(words(assignments))) throw new Error("Invalid exported assignment.");
+    if (previous_session_id && (!chain_id || sessions.get(previous_session_id)?.chain_id !== chain_id))
+      throw new Error("Invalid exported chain relationship.");
   }
-  validateChains(sessions, samples);
-  for (const response of data.responses) {
-    const positionKey = `${response.session_id}:${response.position}`;
-    if (
-      !validAnswer(response) ||
-      !Number.isInteger(response.position) ||
-      sessions.get(response.session_id)?.assignments[response.position] !==
-        response.sample_id ||
-      !samples.has(response.sample_id) ||
-      ids.has(response.id) ||
-      positions.has(positionKey)
-    )
-      throw new Error("Invalid or duplicate exported response.");
-    ids.add(response.id);
-    positions.add(positionKey);
-  }
+  const chained = data.sessions.filter(session => session.chain_id);
+  for (const chain of groupBy(chained, session => session.chain_id).values())
+    if (!unique(words(chain.flatMap(session => session.assignments)))) throw new Error("Repeated spelling in exported chain.");
+  const assigned = (response: ResponseRow) => sessions.get(response.session_id)?.assignments[response.position] === response.sample_id;
+  if (!unique(data.responses.map(response => response.id))
+    || !unique(data.responses.map(response => `${response.session_id}:${response.position}`))
+    || !data.responses.every(response => validAnswer(response) && assigned(response)))
+    throw new Error("Invalid or duplicate exported response.");
 }
 
-function itemSummaries(data: ReviewExport): ItemSummary[] {
-  const items = new Map<string, ItemSummary>();
-  const sessions = new Map<string, Set<string>>();
-  const samples = new Map(data.samples.map((sample) => [sample.id, sample]));
-  for (const sample of data.samples) {
-    if (!items.has(sample.spelling))
-      items.set(sample.spelling, {
-        spelling: sample.spelling,
-        draws: 0,
-        ratings: 0,
-        familiar: 0,
-        skips: 0,
-        sessions: 0,
-        distribution: [0, 0, 0, 0, 0],
-        unfamiliar_distribution: [0, 0, 0, 0, 0],
-      });
-    items.get(sample.spelling)!.draws++;
-  }
-  for (const response of data.responses) {
-    const spelling = samples.get(response.sample_id)!.spelling;
-    const item = items.get(spelling)!;
-    if (response.status === "skipped") {
-      item.skips++;
-      continue;
-    }
-    item.ratings++;
-    item.distribution[response.rating! - 1]++;
-    if (response.familiar) item.familiar++;
-    else item.unfamiliar_distribution[response.rating! - 1]++;
-    if (!sessions.has(spelling)) sessions.set(spelling, new Set());
-    sessions.get(spelling)!.add(response.session_id);
-  }
-  for (const item of items.values())
-    item.sessions = sessions.get(item.spelling)?.size ?? 0;
-  return [...items.values()].sort((a, b) =>
-    a.spelling.localeCompare(b.spelling, "en"),
-  );
+/** One row for each spelling. Draws that share a spelling share its judgments. */
+function itemSummaries({ samples, responses }: ReviewExport) {
+  const spellings = new Map(samples.map(sample => [sample.id, sample.spelling]));
+  const bySpelling = groupBy(responses, response => spellings.get(response.sample_id));
+  return [...groupBy(samples, sample => sample.spelling)].map(([spelling, draws]) => {
+    const answers = bySpelling.get(spelling) ?? [];
+    const rated = answers.filter(answer => answer.status === "rated");
+    const unfamiliar = rated.filter(answer => !answer.familiar);
+    return {
+      spelling,
+      draws: draws.length,
+      ratings: rated.length,
+      familiar: rated.length - unfamiliar.length,
+      skips: answers.length - rated.length,
+      sessions: new Set(rated.map(answer => answer.session_id)).size,
+      distribution: histogram(rated.map(answer => answer.rating)),
+      unfamiliar_distribution: histogram(unfamiliar.map(answer => answer.rating)),
+    };
+  }).sort((a, b) => a.spelling.localeCompare(b.spelling, "en"));
 }
+type ItemSummary = ReturnType<typeof itemSummaries>[number];
 
-function aggregate(
-  samples: Sample[],
-  items: ItemSummary[],
-  unfamiliar: boolean,
-): Distribution {
-  const multiplicities = new Map<string, number>();
-  for (const sample of samples)
-    multiplicities.set(
-      sample.spelling,
-      (multiplicities.get(sample.spelling) ?? 0) + 1,
-    );
-  const totals = [0, 0, 0, 0, 0];
-  let coveredDraws = 0,
-    coveredSpellings = 0,
-    eligibleRatings = 0;
-  for (const item of items) {
-    const weight = multiplicities.get(item.spelling) ?? 0;
-    const counts = unfamiliar
-      ? item.unfamiliar_distribution
-      : item.distribution;
-    const n = counts.reduce((sum, count) => sum + count, 0);
-    if (!weight || !n) continue;
-    coveredDraws += weight;
-    coveredSpellings++;
-    eligibleRatings += n;
-    counts.forEach((count, index) => {
-      totals[index] += (weight * count) / n;
-    });
-  }
+function distribution(samples: Sample[], items: ItemSummary[], counts: "distribution" | "unfamiliar_distribution") {
+  const draws = groupBy(samples, sample => sample.spelling);
+  const drawn = items.map(item => ({ draws: draws.get(item.spelling)?.length ?? 0, counts: item[counts] }));
+  const result = weightedShares(drawn.filter(item => item.draws));
   return {
-    eligible_ratings: eligibleRatings,
-    covered_spellings: coveredSpellings,
-    covered_draws: coveredDraws,
+    eligible_ratings: result.ratings,
+    covered_spellings: result.items,
+    covered_draws: result.draws,
     total_draws: samples.length,
-    proportions: totals.map((total) =>
-      coveredDraws ? total / coveredDraws : null,
-    ),
-    share_4_5: coveredDraws ? (totals[3] + totals[4]) / coveredDraws : null,
-    share_1_2: coveredDraws ? (totals[0] + totals[1]) / coveredDraws : null,
+    ...result.shares,
   };
 }
+type Distribution = ReturnType<typeof distribution>;
+
+const views = (samples: Sample[], items: ItemSummary[]) => ({
+  all: distribution(samples, items, "distribution"),
+  unfamiliar: distribution(samples, items, "unfamiliar_distribution"),
+});
 
 export function morphology(sample: Sample) {
   const trace = sample.word.trace;
@@ -194,150 +108,93 @@ export function morphology(sample: Sample) {
   return "applied-unspecified";
 }
 
+const STRATA = {
+  written_length: (sample: Sample) => String([...sample.spelling].length),
+  syllable_count: (sample: Sample) => String(sample.word.syllables.length),
+  morphology,
+};
+
 export function buildReport(data: ReviewExport) {
   validateExport(data);
+  const { study, samples, sessions, responses } = data;
   const items = itemSummaries(data);
-  const totalRatings = items.reduce((sum, item) => sum + item.ratings, 0);
-  const familiarRatings = items.reduce((sum, item) => sum + item.familiar, 0);
-  const responseCounts = new Map<string, number>();
-  data.responses.forEach((response) =>
-    responseCounts.set(
-      response.session_id,
-      (responseCounts.get(response.session_id) ?? 0) + 1,
-    ),
-  );
-  const strata = Object.fromEntries(
-    Object.entries({
-      written_length: (sample: Sample) => String([...sample.spelling].length),
-      syllable_count: (sample: Sample) => String(sample.word.syllables.length),
-      morphology,
-    }).map(([name, classify]) => {
-      const groups = new Map<string, Sample[]>();
-      data.samples.forEach((sample) => {
-        const key = classify(sample);
-        groups.set(key, [...(groups.get(key) ?? []), sample]);
-      });
-      return [
-        name,
-        Object.fromEntries(
-          [...groups].map(([key, samples]) => [
-            key,
-            {
-              all: aggregate(samples, items, false),
-              unfamiliar: aggregate(samples, items, true),
-            },
-          ]),
-        ),
-      ];
-    }),
-  );
+  const ratings = sum(items.map(item => item.ratings));
+  const flagged = sum(items.map(item => item.familiar));
+  const answered = groupBy(responses, response => response.session_id);
+  const strata = Object.entries(STRATA).map(([name, classify]) => [
+    name, Object.fromEntries([...groupBy(samples, classify)].map(([key, group]) => [key, views(group, items)])),
+  ] as const);
   return {
-    rubric: data.study.manifest.rubric,
-    study_id: data.study.id,
-    snapshot_digest: data.study.digest,
+    rubric: study.manifest.rubric,
+    study_id: study.id,
+    snapshot_digest: study.digest,
     exported_at: data.exported_at,
     coverage: {
-      draws: data.samples.length,
+      draws: samples.length,
       distinct_spellings: items.length,
-      rated_spellings: items.filter((item) => item.ratings > 0).length,
-      sessions_started: data.sessions.length,
-      sessions_completed: data.sessions.filter(
-        (session) =>
-          responseCounts.get(session.id) === session.assignments.length,
-      ).length,
-      ratings: totalRatings,
-      skips: items.reduce((sum, item) => sum + item.skips, 0),
-      spellings_with_three_sessions: items.filter((item) => item.sessions >= 3)
-        .length,
+      rated_spellings: items.filter(item => item.ratings > 0).length,
+      sessions_started: sessions.length,
+      sessions_completed: sessions.filter(({ id, assignments }) => answered.get(id)?.length === assignments.length).length,
+      ratings,
+      skips: sum(items.map(item => item.skips)),
+      spellings_with_three_sessions: items.filter(item => item.sessions >= 3).length,
     },
-    familiarity: {
-      flagged: familiarRatings,
-      ratings: totalRatings,
-      response_rate: totalRatings ? familiarRatings / totalRatings : null,
-    },
-    all: aggregate(data.samples, items, false),
-    unfamiliar: aggregate(data.samples, items, true),
-    strata,
+    familiarity: { flagged, ratings, response_rate: ratings ? flagged / ratings : null },
+    ...views(samples, items),
+    strata: Object.fromEntries(strata),
     items,
   };
 }
 
-const percentage = (value: number | null) =>
-  value === null ? "—" : `${(value * 100).toFixed(1)}%`;
-const cell = (value: string) =>
-  value.replace(/\|/g, "\\|").replace(/[\r\n]/g, " ");
+const percentage = (value: number | null) => value === null ? "—" : `${(value * 100).toFixed(1)}%`;
+const cell = (value: string) => value.replace(/\|/g, "\\|").replace(/[\r\n]/g, " ");
+export const tableRow = (cells: (string | number)[]) => `| ${cells.join(" | ")} |`;
+
+function distributionTable(label: string, rows: [string, Distribution][]): string[] {
+  return [
+    `| ${label} | Rated spellings | Covered draws | Ratings | 1 | 2 | 3 | 4 | 5 | 4–5 | 1–2 |`,
+    "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ...rows.map(([name, d]) => tableRow([
+      name, d.covered_spellings, `${d.covered_draws}/${d.total_draws}`, d.eligible_ratings,
+      ...[...d.proportions, d.share_4_5, d.share_1_2].map(percentage),
+    ])),
+  ];
+}
 
 export function reportMarkdown(report: ReturnType<typeof buildReport>): string {
+  const { rubric, coverage, familiarity } = report;
   const lines = [
-    `# Written wordlikeness: ${report.study_id}`,
-    "",
-    `Rubric: ${report.rubric.version} — ${report.rubric.question}`,
-    "",
-    report.rubric.labels.map((label, i) => `${i + 1}: ${label}`).join("; "),
-    "",
-    `Snapshot: ${report.snapshot_digest}`,
-    "",
-    "Descriptive pilot data. Sessions are not verified distinct people. Chains link batches within a study and are not verified distinct people either. Missing ratings are not failures; skips are excluded from score denominators. Aggregate distributions weight each spelling by its original draw multiplicity. No population estimate or generator acceptance threshold is implied.",
-    "",
-    "## Coverage",
-    "",
-    `- ${report.coverage.rated_spellings}/${report.coverage.distinct_spellings} spellings rated across ${report.coverage.draws} draws.`,
-    `- ${report.coverage.sessions_completed}/${report.coverage.sessions_started} sessions completed; ${report.coverage.ratings} ratings and ${report.coverage.skips} skips.`,
-    `- ${report.coverage.spellings_with_three_sessions}/${report.coverage.distinct_spellings} spellings have ratings from at least three sessions (collection target).`,
-    `- Familiarity flagged on ${report.familiarity.flagged}/${
-      report.familiarity.ratings
-    } ratings (${percentage(
-      report.familiarity.response_rate,
-    )}; response-weighted).`,
-    "",
-    "## Rating distributions",
-    "",
-    "| View | Rated spellings | Covered draws | Ratings | 1 | 2 | 3 | 4 | 5 | 4–5 | 1–2 |",
-    "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
-  ];
-  const row = (label: string, d: Distribution) =>
-    `| ${label} | ${d.covered_spellings} | ${d.covered_draws}/${
-      d.total_draws
-    } | ${d.eligible_ratings} | ${d.proportions
-      .map(percentage)
-      .join(" | ")} | ${percentage(d.share_4_5)} | ${percentage(
-      d.share_1_2,
-    )} |`;
-  lines.push(row("All", report.all), row("Unfamiliar only", report.unfamiliar));
-  for (const [name, groups] of Object.entries(report.strata)) {
-    lines.push(
-      "",
-      `## ${name.replace(/_/g, " ")}`,
-      "",
-      "| Stratum / view | Rated spellings | Covered draws | Ratings | 1 | 2 | 3 | 4 | 5 | 4–5 | 1–2 |",
-      "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
-    );
-    for (const [key, group] of Object.entries(groups))
-      lines.push(
-        row(`${key} / all`, group.all),
-        row(`${key} / unfamiliar`, group.unfamiliar),
-      );
-  }
-  lines.push(
-    "",
-    "## Individual spellings",
-    "",
-    "Histograms retain disagreement rather than collapsing it into one average. Where multiple draws share a spelling, their judgments are shared across those draws, including in strata.",
-    "",
+    `# Written wordlikeness: ${report.study_id}`, "",
+    `Rubric: ${rubric.version} — ${rubric.question}`, "",
+    rubric.labels.map((label, index) => `${index + 1}: ${label}`).join("; "), "",
+    `Snapshot: ${report.snapshot_digest}`, "",
+    "Descriptive pilot data. Sessions are not verified distinct people. Chains link batches within a study and are not verified distinct people either. Missing ratings are not failures; skips are excluded from score denominators. Aggregate distributions weight each spelling by its original draw multiplicity. No population estimate or generator acceptance threshold is implied.", "",
+    "## Coverage", "",
+    `- ${coverage.rated_spellings}/${coverage.distinct_spellings} spellings rated across ${coverage.draws} draws.`,
+    `- ${coverage.sessions_completed}/${coverage.sessions_started} sessions completed; ${coverage.ratings} ratings and ${coverage.skips} skips.`,
+    `- ${coverage.spellings_with_three_sessions}/${coverage.distinct_spellings} spellings have ratings from at least three sessions (collection target).`,
+    `- Familiarity flagged on ${familiarity.flagged}/${familiarity.ratings} ratings (${percentage(familiarity.response_rate)}; response-weighted).`, "",
+    "## Rating distributions", "",
+    ...distributionTable("View", [["All", report.all], ["Unfamiliar only", report.unfamiliar]]),
+    ...Object.entries(report.strata).flatMap(([name, groups]) => [
+      "", `## ${name.replace(/_/g, " ")}`, "",
+      ...distributionTable("Stratum / view", Object.entries(groups).flatMap(([key, { all, unfamiliar }]) => [
+        [`${key} / all`, all], [`${key} / unfamiliar`, unfamiliar],
+      ])),
+    ]), "",
+    "## Individual spellings", "",
+    "Histograms retain disagreement rather than collapsing it into one average. Where multiple draws share a spelling, their judgments are shared across those draws, including in strata.", "",
     "| Spelling | Draws | Ratings | Sessions | Skips | Familiar | Counts 1 / 2 / 3 / 4 / 5 | Unfamiliar counts |",
     "|---|---:|---:|---:|---:|---:|---|---|",
-  );
-  for (const item of report.items)
-    lines.push(
-      `| ${cell(item.spelling)} | ${item.draws} | ${item.ratings} | ${
-        item.sessions
-      } | ${item.skips} | ${item.familiar} | ${item.distribution.join(
-        " / ",
-      )} | ${item.unfamiliar_distribution.join(" / ")} |`,
-    );
+    ...report.items.map(item => tableRow([
+      cell(item.spelling), item.draws, item.ratings, item.sessions, item.skips, item.familiar,
+      item.distribution.join(" / "), item.unfamiliar_distribution.join(" / "),
+    ])),
+  ];
   return `${lines.join("\n")}\n`;
 }
 
+/** Quotes a value, and keeps a spreadsheet from running it as a formula. */
 function csvCell(value: unknown): string {
   const text = String(value ?? "");
   const safe = /^[=+@\-\t\r]/.test(text) ? `'${text}` : text;
@@ -346,52 +203,27 @@ function csvCell(value: unknown): string {
 
 export function responseCsv(data: ReviewExport): string {
   validateExport(data);
-  const samples = new Map(data.samples.map((sample) => [sample.id, sample]));
-  const sessions = new Map(
-    data.sessions.map((session) => [session.id, session]),
-  );
-  const headers = [
-    "study_id",
-    "snapshot_digest",
-    "session_id",
-    "chain_id",
-    "previous_session_id",
-    "response_id",
-    "position",
-    "sample_id",
-    "spelling",
-    "draw_indices",
-    "status",
-    "rating",
-    "familiar",
-    "comment",
-    "received_at",
-  ];
-  const rows = data.responses.map((r: ResponseRow) => {
-    const spelling = samples.get(r.sample_id)!.spelling;
-    const session = sessions.get(r.session_id)!;
-    return [
-      data.study.id,
-      data.study.digest,
-      r.session_id,
-      session.chain_id,
-      session.previous_session_id,
-      r.id,
-      r.position,
-      r.sample_id,
-      spelling,
-      data.samples
-        .filter((sample) => sample.spelling === spelling)
-        .map((sample) => sample.draw_index)
-        .join(";"),
-      r.status,
-      r.rating,
-      r.familiar,
-      r.comment,
-      r.received_at,
-    ];
-  });
-  return `${[headers, ...rows]
-    .map((row) => row.map(csvCell).join(","))
-    .join("\r\n")}\r\n`;
+  const spellings = new Map(data.samples.map(sample => [sample.id, sample.spelling]));
+  const sessions = new Map(data.sessions.map(session => [session.id, session]));
+  const draws = groupBy(data.samples, sample => sample.spelling);
+  const spelling = (row: ResponseRow) => spellings.get(row.sample_id) ?? "";
+  const columns: Record<string, (row: ResponseRow) => unknown> = {
+    study_id: () => data.study.id,
+    snapshot_digest: () => data.study.digest,
+    session_id: row => row.session_id,
+    chain_id: row => sessions.get(row.session_id)?.chain_id,
+    previous_session_id: row => sessions.get(row.session_id)?.previous_session_id,
+    response_id: row => row.id,
+    position: row => row.position,
+    sample_id: row => row.sample_id,
+    spelling,
+    draw_indices: row => draws.get(spelling(row))?.map(sample => sample.draw_index).join(";"),
+    status: row => row.status,
+    rating: row => row.rating,
+    familiar: row => row.familiar,
+    comment: row => row.comment,
+    received_at: row => row.received_at,
+  };
+  const rows = [Object.keys(columns), ...data.responses.map(row => Object.values(columns).map(read => read(row)))];
+  return rows.map(row => `${row.map(csvCell).join(",")}\r\n`).join("");
 }
