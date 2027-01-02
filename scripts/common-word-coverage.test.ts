@@ -24,7 +24,7 @@ describe("common word coverage", () => {
   });
 
   it("reads 100 different words from the demo's worker", () => {
-    const words = loadCommonWordsFromDemoWorker(readFileSync(new URL("../demo/commonWordsWorker.js", import.meta.url), "utf8"));
-    expect(new Set(words).size).toBe(100);
+    const worker = readFileSync(new URL("../demo/commonWordsWorker.js", import.meta.url), "utf8");
+    expect(new Set(loadCommonWordsFromDemoWorker(worker)).size).toBe(100);
   });
 });

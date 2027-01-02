@@ -78,7 +78,8 @@ export function compare(counts: Counts, { reference, cutoffPct }: Pick<Analysis,
   const units = [...new Set([...Object.keys(generated), ...Object.keys(baseline)])].map(unit => {
     const generatedPct = generated[unit] ?? 0;
     const baselinePct = baseline[unit] ?? 0;
-    return { unit, generatedPct, baselinePct, ratio: baselinePct ? generatedPct / baselinePct : null, gapPct: generatedPct - baselinePct };
+    const ratio = baselinePct ? generatedPct / baselinePct : null;
+    return { unit, generatedPct, baselinePct, ratio, gapPct: generatedPct - baselinePct };
   });
   type Unit = (typeof units)[number];
   const top = (cutoff: number, score: (unit: Unit) => number) =>
@@ -89,7 +90,7 @@ export function compare(counts: Counts, { reference, cutoffPct }: Pick<Analysis,
     topOverRepresented: top(cutoffPct.over, ({ ratio }) => ratio ?? Infinity),
     topUnderRepresented: top(cutoffPct.under, ({ ratio }) => -(ratio ?? Infinity)),
     topAbsoluteGap: top(cutoffPct.gap, ({ gapPct }) => Math.abs(gapPct)),
-    generatedOnly: generatedOnlyPhonemes.slice(0, 25).map(({ phoneme, generatedPct }) => ({ unit: phoneme, generatedPct })),
+    generatedOnly: generatedOnlyPhonemes.slice(0, 25).map(({ phoneme: unit, generatedPct }) => ({ unit, generatedPct })),
     units,
   };
 }
@@ -154,17 +155,19 @@ async function main() {
     sampling: "continuous-seeded-stream-v1", seeds, countPerSeed, totalWords: seeds.length * countPerSeed, morphology,
     cutoffPct: analysis.cutoffPct,
   };
-  const report = { generatedAt: new Date().toISOString(), config, aggregate, bySeed, units, normalizationLosses, traceWitnesses };
+  const generatedAt = new Date().toISOString();
+  const report = { generatedAt, config, aggregate, bySeed, units, normalizationLosses, traceWitnesses };
 
   const { title } = analysis;
   const pct = (value: number) => `${value.toFixed(4)}%`;
   const ratio = (value: number | null) => value === null ? "no baseline" : `${value.toFixed(3)}x`;
   saveReport(values.output ?? `${title.toLowerCase()}-2m-analysis`, report, [
     `# ${title} Analysis — ${config.totalWords.toLocaleString()} words`,
-    "", `Generated: ${report.generatedAt}`,
+    "", `Generated: ${generatedAt}`,
     "", "## Configuration", ...Object.entries(config).map(([name, value]) => `- ${name}: ${JSON.stringify(value)}`),
     "", "## Aggregate Metrics",
-    ...Object.entries(aggregate).flatMap(([name, value]) => typeof value === "number" ? [`- ${name}: ${value.toFixed(6)}`] : []),
+    ...Object.entries(aggregate)
+      .flatMap(([name, value]) => typeof value === "number" ? [`- ${name}: ${value.toFixed(6)}`] : []),
     `- Units rejected by normalization: ${Object.values(normalizationLosses).reduce((a, b) => a + b, 0)}`,
     "", `## Generated-Only ${title}s`,
     ...table([title, "Generated"], aggregate.generatedOnly.map(row => [row.unit, pct(row.generatedPct)])),
@@ -174,7 +177,7 @@ async function main() {
         [row.unit, pct(row.generatedPct), pct(row.baselinePct), ratio(row.ratio), pct(row.gapPct)])),
     ]),
     "", "## Per-Seed Worsts",
-    ...table(["Seed", "Over-Rep", "Ratio", "Under-Rep", "Ratio", "Generated-only mass"], bySeed.map(({ seed, metrics }) => {
+    ...table(["Seed", "Over-Rep", "Ratio", "Under-Rep", "Ratio", "Generated-only"], bySeed.map(({ seed, metrics }) => {
       const [[over], [under]] = [metrics.topOverRepresented, metrics.topUnderRepresented];
       return [seed, over.unit, ratio(over.ratio), under.unit, ratio(under.ratio), pct(metrics.nonCmuMassPct)];
     })),

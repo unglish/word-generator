@@ -44,7 +44,11 @@ describe("phoneme calibration coverage policy", () => {
 
   it("reports every failing seed even if other seeds meet coverage requirements", () => {
     const [first, second, third] = sample;
-    const results = [first, withMeasured(second, { maxCmuOnlyKeyCount: 1 }), withMeasured(third, { maxGeneratedOnlyMassPct: 0.000001 })];
+    const results = [
+      first,
+      withMeasured(second, { maxCmuOnlyKeyCount: 1 }),
+      withMeasured(third, { maxGeneratedOnlyMassPct: 0.000001 }),
+    ];
     expect(() => proposeLimits(results, 3)).toThrow(
       "seed 2: 1 missing CMU phonemes (required: 0)\nseed 3: non-CMU generated mass 0.000001% (required: 0%)",
     );

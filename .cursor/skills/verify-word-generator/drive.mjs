@@ -3,7 +3,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createGenerator, createSeededRng, default as wordGenerator, englishConfig, generateWord, generateWords } from "@unglish/word-generator";
+import wordGenerator, {
+  createGenerator, createSeededRng, englishConfig, generateWord, generateWords,
+} from "@unglish/word-generator";
 
 const LAST_SEED = 127;
 
@@ -40,7 +42,8 @@ const features = {
     assert.deepEqual(generateWord(options), batch[0], "the batch must start at the same word as the single call");
     assert.deepEqual(wordGenerator.generateWord(options), batch[0], "the default export must replay the same word");
     const rand = createSeededRng(42);
-    assert.deepEqual(batch.map(() => generateWord({ ...settings, rand })), batch, "single calls sharing a stream must match the batch");
+    const singles = batch.map(() => generateWord({ ...settings, rand }));
+    assert.deepEqual(singles, batch, "single calls sharing a stream must match the batch");
     assert.ok(new Set(batch.map(({ written }) => written.clean)).size > 1, "the batch must advance its stream");
     return { options, batch: batch.map(word => ({ ...observe(word), streamKey: word.trace.random.key })) };
   },
@@ -64,7 +67,8 @@ const features = {
 
   trace() {
     const writer = "fitted-pair-trigram";
-    const { generateWord: generate } = createGenerator({ ...englishConfig, spelling: { ...englishConfig.spelling, writer } });
+    const spelling = { ...englishConfig.spelling, writer };
+    const { generateWord: generate } = createGenerator({ ...englishConfig, spelling });
     const settings = { syllableCount: 2, morphology: false };
     const { seed, word: { trace, ...word }, witness: { repair, aspiration } } = findWitness(
       generate, settings,
@@ -79,7 +83,8 @@ const features = {
     const stageNames = stages.map(({ name }) => name);
     const writing = stageNames.indexOf("generateWrittenForm");
     assert.equal(stageNames[0], "engineDraws");
-    assert.ok(writing > 0 && stageNames.indexOf("generatePronunciation") > writing, "writing must come before pronunciation");
+    const speaking = stageNames.indexOf("generatePronunciation");
+    assert.ok(writing > 0 && speaking > writing, "writing must come before pronunciation");
     assert.ok(aspiration.eligible && aspiration.ruleId && aspiration.targetPhoneme);
     assert.ok(Number.isFinite(aspiration.probability) && Number.isFinite(aspiration.roll));
     assert.notEqual(repair.before, repair.after);

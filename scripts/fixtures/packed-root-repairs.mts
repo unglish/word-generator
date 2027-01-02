@@ -8,7 +8,8 @@ function check(condition: boolean | undefined, problem: string): void {
 }
 
 const rootRepairs: readonly RootRepairId[] = DEFAULT_ROOT_REPAIRS.filter(id => id !== "repairHAfterBackVowel");
-const generator = createGenerator({ ...englishConfig, root: { ...englishConfig.root, engine: "joint-rime-onset", rootRepairs } });
+const root: LanguageConfig["root"] = { ...englishConfig.root, engine: "joint-rime-onset", rootRepairs };
+const generator = createGenerator({ ...englishConfig, root });
 type GenerationOptions = NonNullable<Parameters<typeof generator.generateWord>[0]>;
 // @ts-expect-error Generation options no longer have a mode field.
 type RemovedGenerationMode = GenerationOptions["mode"];
@@ -48,9 +49,11 @@ const mapping = Object.fromEntries(unwritten.phonology.phonemes.map(({ sound }) 
 const mapped = createGenerator({ ...unwritten, spelling: { writer: "direct", mapping } }).generateWord(options);
 const spoken = createGenerator(unwritten).generateWord(options);
 const lexicalSounds = ({ lexical }: Word) =>
-  lexical?.syllables.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda]).map(({ sound }) => sound).join("");
-check(mapped.trace?.writer === "direct" && mapped.written.clean === lexicalSounds(mapped), "did not spell the sounds directly");
-check(spoken.trace?.writer === "none" && spoken.written.clean + spoken.written.hyphenated === "", "spelled a word without a writer");
+  lexical?.syllables.flatMap(s => [...s.onset, ...s.nucleus, ...s.coda]).map(({ sound }) => sound).join("");
+check(mapped.trace?.writer === "direct", "ignored the direct writer");
+check(mapped.written.clean === lexicalSounds(mapped), "did not spell the sounds directly");
+check(spoken.trace?.writer === "none", "found a writer where there is none");
+check(spoken.written.clean + spoken.written.hyphenated === "", "spelled a word without a writer");
 check(spoken.pronunciation === mapped.pronunciation, "changed the pronunciation with the spelling");
 // @ts-expect-error Direct spelling requires a mapping.
 const missingMapping: LanguageConfig["spelling"] = { writer: "direct" };

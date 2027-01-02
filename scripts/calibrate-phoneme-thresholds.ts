@@ -12,7 +12,6 @@ import { execFile } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { parseArgs, promisify } from "node:util";
 import ordinaryLengths from "../data/cmu/ordinary/lengths.json";
 import ordinaryPhonemes from "../data/cmu/ordinary/phonemes.json";
@@ -101,12 +100,17 @@ async function measureSeed(seed: number, stage: Stage, generatorRoot: string, ro
 }
 
 export function proposeLimits(results: SeedResult[], k: number) {
-  const violations = results.flatMap(({ seed, rejected, measured }) => [
-    rejected && `seed ${seed}: ${rejected} rejected phoneme tokens`,
-    measured.maxGeneratedOnlyMassPct && `seed ${seed}: non-CMU generated mass ${measured.maxGeneratedOnlyMassPct}% (required: 0%)`,
-    measured.maxCmuOnlyKeyCount && `seed ${seed}: ${measured.maxCmuOnlyKeyCount} missing CMU phonemes (required: 0)`,
-  ].filter(Boolean));
-  if (violations.length) throw new Error(`Cannot calibrate phoneme limits: coverage requirements failed.\n${violations.join("\n")}`);
+  const violations = results.flatMap(({ seed, rejected, measured }) => {
+    const { maxGeneratedOnlyMassPct: extraMass, maxCmuOnlyKeyCount: missing } = measured;
+    return [
+      rejected && `seed ${seed}: ${rejected} rejected phoneme tokens`,
+      extraMass && `seed ${seed}: non-CMU generated mass ${extraMass}% (required: 0%)`,
+      missing && `seed ${seed}: ${missing} missing CMU phonemes (required: 0)`,
+    ].filter(Boolean);
+  });
+  if (violations.length) {
+    throw new Error(`Cannot calibrate phoneme limits: coverage requirements failed.\n${violations.join("\n")}`);
+  }
 
   return LIMITS.flatMap(([limit, decimals]) => {
     const values = results.flatMap(({ measured }) => measured[limit] ?? []);
@@ -151,7 +155,7 @@ async function measureInProcesses(seeds: number[], jobs: number): Promise<SeedRe
   const work = async () => {
     for (let next = waiting.shift(); next; next = waiting.shift()) {
       const [i, seed] = next;
-      const args = [...process.execArgv, fileURLToPath(import.meta.url), ...process.argv.slice(2), "--worker-seed", String(seed)];
+      const args = [...process.execArgv, import.meta.filename, ...process.argv.slice(2), "--worker-seed", String(seed)];
       results[i] = JSON.parse((await run(process.execPath, args)).stdout);
       console.error(`  seed ${seed} done`);
     }
@@ -185,28 +189,38 @@ async function main() {
   const seeds = values.seeds ? parseSeeds(values.seeds) : evenlySpacedSeeds(wholeNumber(values.count, "--count"));
   if (seeds.length < 2) throw new Error("Need at least two seeds to measure spread.");
   const overlapping = overlappingSeeds(seeds);
-  if (overlapping.length) throw new Error(`These seeds run into the random numbers of another: ${overlapping.join(", ")}`);
+  if (overlapping.length) {
+    throw new Error(`These seeds run into the random numbers of another: ${overlapping.join(", ")}`);
+  }
   const k = Number(values.k);
   if (!(k >= 0)) throw new Error("--k must be a non-negative number.");
 
   console.error(`Measuring ${seeds.length} seeds × ${thresholds.sampleSize} words (${stage})`);
   const results = await measureInProcesses(seeds, wholeNumber(values.jobs, "--jobs"));
   const proposals = proposeLimits(results, k);
-  const columns = ["Seed", "Total variation %", "Pearson r (report-only)", "Worst over", "Worst under", "Worst abs gap %"];
+  const columns = ["Seed", "Total variation %", "Pearson r (report-only)", "Worst over", "Worst under", "Worst gap %"];
   console.log(table(columns, results.map(({ seed, measured, sharedPearsonR, phonemes }) => {
     // Sorted from the most to the least over-represented.
     const [over, under] = [phonemes[0], phonemes[phonemes.length - 1]];
     const gap = phonemes.reduce((a, b) => b.absGapPct > a.absGapPct ? b : a);
     return [
-      seed, String(measured.maxTotalVariationPct?.toFixed(4)), sharedPearsonR.toFixed(5), `/${over.phoneme}/ ${over.ratio.toFixed(4)}`,
-      `/${under.phoneme}/ ${under.ratio.toFixed(4)}`, `/${gap.phoneme}/ ${gap.absGapPct.toFixed(4)}`,
+      seed,
+      String(measured.maxTotalVariationPct?.toFixed(4)),
+      sharedPearsonR.toFixed(5),
+      `/${over.phoneme}/ ${over.ratio.toFixed(4)}`,
+      `/${under.phoneme}/ ${under.ratio.toFixed(4)}`,
+      `/${gap.phoneme}/ ${gap.absGapPct.toFixed(4)}`,
     ];
   })).join("\n"));
   const current: Partial<Record<Limit, number>> = { ...thresholds, ...thresholds[stage] };
   console.log(`\nProposed limits (k = ${k}: max + k·SD, or min − k·SD, rounded outward)\n`);
-  console.log(table(["Limit", "Min", "Max", "Mean", "SD", "Current", "Proposed"], proposals.map(({ limit, min, max, mean, sd, proposed }) =>
-    [limit, ...[min, max, mean, sd].map(value => value.toFixed(5)), current[limit] ?? "", proposed])).join("\n"));
-  if (output) writeFileSync(output, `${JSON.stringify({ stage, rootEngine, sampleSize: thresholds.sampleSize, k, results, proposals }, null, 2)}\n`);
+  console.log(table(
+    ["Limit", "Min", "Max", "Mean", "SD", "Current", "Proposed"],
+    proposals.map(({ limit, min, max, mean, sd, proposed }) =>
+      [limit, ...[min, max, mean, sd].map(value => value.toFixed(5)), current[limit] ?? "", proposed]),
+  ).join("\n"));
+  const report = { stage, rootEngine, sampleSize: thresholds.sampleSize, k, results, proposals };
+  if (output) writeFileSync(output, `${JSON.stringify(report, null, 2)}\n`);
 }
 
 if (isMain(import.meta.url)) await main();

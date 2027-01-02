@@ -1,4 +1,6 @@
-import { generateWord, type Phoneme, type Syllable, type Word, type WordGenerationOptions, type WrittenForm } from "@unglish/word-generator";
+import {
+  generateWord, type Phoneme, type Syllable, type Word, type WordGenerationOptions, type WrittenForm,
+} from "@unglish/word-generator";
 
 const options: WordGenerationOptions = { seed: 42, morphology: false };
 const word: Word = generateWord(options);

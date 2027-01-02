@@ -21,7 +21,10 @@ export async function withDemo(capture) {
   await server.listen();
   const browser = await chromium.launch({
     channel: "chrome",
-    args: ["--autoplay-policy=no-user-gesture-required", "--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"],
+    args: [
+      "--autoplay-policy=no-user-gesture-required",
+      "--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist",
+    ],
   });
   try {
     await capture(browser, server.resolvedUrls.local[0]);

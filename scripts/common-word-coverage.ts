@@ -56,10 +56,11 @@ async function main() {
     minCount: wholeNumber(values["min-count"], "--min-count"),
     maxCount: wholeNumber(values["max-count"], "--max-count"),
   };
-  const words = loadCommonWordsFromDemoWorker(readFileSync(new URL("../demo/commonWordsWorker.js", import.meta.url), "utf8"));
+  const worker = readFileSync(new URL("../demo/commonWordsWorker.js", import.meta.url), "utf8");
   const pool = createWordPool({ unref: true });
   const rand = createSeededRng(seed);
-  const { draws, targets } = await countCommonWords(words, limits, count => pool.generateStrings(count, { rand, morphology }));
+  const { draws, targets } = await countCommonWords(loadCommonWordsFromDemoWorker(worker), limits, count =>
+    pool.generateStrings(count, { rand, morphology }));
   const missing = targets.filter(({ hits }) => hits === 0).map(({ word }) => word);
   const summary = [
     `- Draws: ${draws.toLocaleString()} (seed ${seed}, morphology ${morphology})`,

@@ -10,7 +10,9 @@ import { wholeNumber } from "./lib/cli.js";
 /** How far each length's share may be from the plan, in percentage points. */
 const MAX_GAP = 1;
 
-const { values } = parseArgs({ options: { sample: { type: "string", default: "200000" }, seed: { type: "string", default: "42" } } });
+const { values } = parseArgs({
+  options: { sample: { type: "string", default: "200000" }, seed: { type: "string", default: "42" } },
+});
 const sample = wholeNumber(values.sample, "--sample");
 const rand = createSeededRng(Number(values.seed));
 
@@ -31,6 +33,6 @@ const failed = englishConfig.targets.phonemeLengthWeights.filter(([phonemes, tar
   return Math.abs(gap) > MAX_GAP;
 });
 
-console.log(`\n${sample.toLocaleString()} words, seed ${values.seed}. Each length may be ${MAX_GAP.toFixed(1)}pp from its target.`);
+console.log(`\n${sample.toLocaleString()} words, seed ${values.seed}. A length may be ${MAX_GAP}pp from its target.`);
 console.log(failed.length ? `FAILED at ${failed.map(([phonemes]) => phonemes).join(", ")} phonemes.` : "PASSED.");
 process.exitCode = failed.length ? 1 : 0;

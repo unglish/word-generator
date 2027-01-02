@@ -9,7 +9,9 @@ const syllables = new Set<string>();
 for (let seed = 0; seed < 100_000; seed++) {
   const { written, pronunciation, lexical } = tamiku.generateWord({ seed });
   const parts = pronunciation.replace(/^ˈ/, "").split(/[ˈ.]/);
-  const correct = WORD.test(pronunciation) && written.clean === parts.join("") && written.hyphenated === parts.join("&shy;")
+  const correct = WORD.test(pronunciation)
+    && written.clean === parts.join("")
+    && written.hyphenated === parts.join("&shy;")
     && lexical?.root.length === parts.length;
   if (!correct) throw new Error(`Illegal word at seed ${seed}: ${written.clean} ${pronunciation}`);
   lengths.add(parts.length);

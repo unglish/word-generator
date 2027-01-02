@@ -12,7 +12,8 @@ const SEEDS = [42, 1_001, 2_002, 3_003, 4_004];
 const WORDS_PER_SEED = 1_000;
 const PASSES = 3;
 
-const { generateWords }: typeof import("../src/index.js") = await import(pathToFileURL(resolve(process.argv[2], "src/index.ts")).href);
+const entry = pathToFileURL(resolve(process.argv[2], "src/index.ts")).href;
+const { generateWords }: typeof import("../src/index.js") = await import(entry);
 
 function timePass(): number {
   const start = performance.now();

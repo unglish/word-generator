@@ -21,14 +21,18 @@ import { build as vite } from "vite";
 const root = resolve(import.meta.dirname, "..");
 const node = process.env.NODE_BIN || process.execPath;
 const packageJson = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-const run = (command, args, options) => execFileSync(command, args, { cwd: root, encoding: "utf8", stdio: "inherit", ...options });
+const run = (command, args, options) =>
+  execFileSync(command, args, { cwd: root, encoding: "utf8", stdio: "inherit", ...options });
 
 /**
  * A bundler leaves out a file that is imported only for what it does when it loads, unless "sideEffects" in
  * package.json lists it. esbuild names each one. The list also applies when Vite bundles src and the demo.
  */
 async function checkSideEffects() {
-  const entries = ["dist/index.js", "dist/config/british-english.js", "dist/parallel.js", "src/index.ts", "demo/vocal/main.ts", "demo/review/main.ts"];
+  const entries = [
+    "dist/index.js", "dist/config/british-english.js", "dist/parallel.js",
+    "src/index.ts", "demo/vocal/main.ts", "demo/review/main.ts",
+  ];
   const exports = entries.map((file, i) => `export * as entry${i} from "./${file}";`);
   const { warnings } = await esbuild({
     stdin: { contents: `${exports.join("\n")}\nimport "./dist/parallel-worker.js";`, resolveDir: root },
@@ -36,12 +40,14 @@ async function checkSideEffects() {
   });
   const dropped = warnings.filter(({ id }) => id === "ignored-bare-import").map(({ text }) => text);
   assert.deepEqual(dropped, [], "Add these files to \"sideEffects\" in package.json");
-  assert.doesNotMatch(packageJson.sideEffects.join(), /\*/, "Name every file in \"sideEffects\". Bun ignores a list with a wildcard.");
+  // Bun ignores a list with a wildcard.
+  assert.doesNotMatch(packageJson.sideEffects.join(), /\*/, "Name every file in \"sideEffects\"");
 }
 
 /** Packs the package into `folder` and checks the files in it. Returns the path of the tarball. */
 function pack(folder) {
-  const [{ filename, integrity, files }] = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", folder], { stdio: ["ignore", "pipe", "inherit"] }));
+  const packed = run("npm", ["pack", "--json", "--pack-destination", folder], { stdio: ["ignore", "pipe", "inherit"] });
+  const [{ filename, integrity, files }] = JSON.parse(packed);
   console.log(`packed: ${filename} ${integrity}`);
   const paths = files.map(({ path }) => path);
   // The dictionary tables in dist are built from sources whose licences must travel with them.
@@ -58,28 +64,32 @@ function pack(folder) {
     .map(({ fileName }) => fileName)
     .filter((name) => !name.startsWith(".") && !isBuiltin(name))
     .map((name) => /^(@[^/]+\/)?[^/]+/.exec(name)[0]);
-  assert.deepEqual([...new Set(imported)].sort(), Object.keys(packageJson.dependencies ?? {}).sort(), "\"dependencies\" must list what dist imports");
+  const dependencies = Object.keys(packageJson.dependencies ?? {});
+  assert.deepEqual([...new Set(imported)].sort(), dependencies.sort(), "\"dependencies\" must list what dist imports");
   return join(folder, filename);
 }
 
 /** Compiles the examples and fixtures as a strict TypeScript project would, and runs them. */
 function checkTypeScript(consumer) {
   const fixtures = ["packed-root-repairs", "packed-word-types", "packed-portability", "packed-harmony"];
-  for (const name of fixtures) copyFileSync(join(root, `scripts/fixtures/${name}.mts`), join(consumer, `${name}.mts`));
-  for (const name of ["tamiku", "tyvela"]) copyFileSync(join(root, `examples/${name}.mts`), join(consumer, `${name}.mts`));
+  const sources = [...fixtures.map((name) => `scripts/fixtures/${name}.mts`), "examples/tamiku.mts", "examples/tyvela.mts"];
+  for (const file of sources) copyFileSync(join(root, file), join(consumer, basename(file)));
   const tsc = join(root, "node_modules/typescript/bin/tsc");
-  run(node, [tsc, "--strict", "--module", "NodeNext", "--target", "ESNext", ...fixtures.map((name) => `${name}.mts`)], { cwd: consumer });
+  const options = ["--strict", "--module", "NodeNext", "--target", "ESNext"];
+  run(node, [tsc, ...options, ...sources.map((file) => basename(file))], { cwd: consumer });
   for (const name of fixtures) run(node, [`${name}.mjs`], { cwd: consumer });
 }
 
-/** A standalone language loads the core without any English. Looks at the whole import graph, before a bundler trims it. */
+/** A standalone language loads the core without any English. Looks at all it imports, before a bundler trims that. */
 async function checkStandaloneLanguage(consumer) {
   const { metafile } = await esbuild({
     absWorkingDir: consumer, entryPoints: ["tamiku.mjs"], bundle: true, metafile: true,
     format: "esm", platform: "node", treeShaking: false, write: false,
   });
-  const loaded = Object.keys(metafile.inputs).map((path) => path.replace("node_modules/@unglish/word-generator/dist/", ""));
-  const allowed = /^(tamiku\.mjs|core\/.+|utils\/.+|types\.js|config\/(builtin-ids|copy-settings|language|optional-setting)\.js)$/;
+  const dist = "node_modules/@unglish/word-generator/dist/";
+  const loaded = Object.keys(metafile.inputs).map((path) => path.replace(dist, ""));
+  const allowed =
+    /^(tamiku\.mjs|core\/.+|utils\/.+|types\.js|config\/(builtin-ids|copy-settings|language|optional-setting)\.js)$/;
   assert.ok(loaded.includes("core/index.js"), "Tamiku did not load the installed core");
   assert.deepEqual(loaded.filter((path) => !allowed.test(path)), [], "Tamiku loads more than the core");
 }
@@ -94,7 +104,10 @@ async function checkBundles(consumer) {
     }),
     Vite: (entry, outDir) => vite({
       root: consumer, configFile: false, logLevel: "error",
-      build: { outDir, emptyOutDir: false, lib: { entry: [entry], formats: ["es"] }, rollupOptions: { external: [/^node:/, ...external] } },
+      build: {
+        outDir, emptyOutDir: false, lib: { entry: [entry], formats: ["es"] },
+        rollupOptions: { external: [/^node:/, ...external] },
+      },
     }),
   };
   const helper = join(consumer, "helper.mjs");
@@ -105,7 +118,8 @@ async function checkBundles(consumer) {
     await bundle(join(consumer, "packed-engines.mjs"), out);
     run(node, [join(out, "packed-engines.js")], { cwd: consumer });
     await bundle(helper, out);
-    assert.ok(statSync(join(out, "helper.js")).size < 1000, `${name} puts the engine into a bundle of createSeededRng alone`);
+    const { size } = statSync(join(out, "helper.js"));
+    assert.ok(size < 1000, `${name} makes ${size} bytes of createSeededRng alone. It should leave the engine out.`);
   }
 }
 

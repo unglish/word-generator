@@ -39,7 +39,8 @@ for (const [config, { generateWords }, options] of [
   const pool = createWordPool({ workers: 2, config });
   const words = generateWords(600, options);
   assert.deepEqual(await pool.generateWords(600, options), words);
-  assert.deepEqual(await pool.generateCompact(600, options), words.map(({ written, pronunciation }) => ({ ...written, pronunciation })));
+  const compact = words.map(({ written, pronunciation }) => ({ ...written, pronunciation }));
+  assert.deepEqual(await pool.generateCompact(600, options), compact);
   assert.deepEqual(await pool.generateStrings(600, options), words.map(({ written }) => written.clean));
   await pool.close();
 }

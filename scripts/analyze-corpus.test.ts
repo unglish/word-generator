@@ -50,7 +50,8 @@ describe("the comparison with the reference", () => {
       [result.topUnderRepresented, topUnderRepresented],
       [result.topAbsoluteGap, topAbsoluteGap],
     ] as const) {
-      expect(ranking.map(({ unit, ratio }) => [unit, ratio])).toEqual(expected.map(({ phoneme, ratio }) => [phoneme, ratio]));
+      expect(ranking.map(({ unit, ratio }) => [unit, ratio]))
+        .toEqual(expected.map(({ phoneme, ratio }) => [phoneme, ratio]));
     }
     expect(generatedOnlyPhonemes).toEqual([]);
     expect(result.topUnderRepresented[0].unit).toBe("c");
@@ -71,11 +72,11 @@ describe("the comparison with the reference", () => {
   });
 });
 
-it.each(["phonemes", "trigrams"] as const)("the %s command saves its sample size, and traced words that hold each outlier", kind => {
+it.each(["phonemes", "trigrams"] as const)("the %s command saves its sample size, and a traced word for each outlier", kind => {
   const output = `diagnostics-test-${process.pid}-${kind}`;
   try {
-    const args = ["--import", "tsx", "scripts/analyze-corpus.ts", kind, "--seeds", "42,123", "--count-per-seed", "3", "--output", output];
-    execFileSync(process.execPath, args, { stdio: "pipe" });
+    const options = ["--seeds", "42,123", "--count-per-seed", "3", "--output", output];
+    execFileSync(process.execPath, ["--import", "tsx", "scripts/analyze-corpus.ts", kind, ...options], { stdio: "pipe" });
     const report: { config: object; traceWitnesses: Record<string, { word: Word }> } =
       JSON.parse(readFileSync(`memory/${output}.json`, "utf8"));
     expect(report.config).toMatchObject({ totalWords: 6, sampling: "continuous-seeded-stream-v1" });

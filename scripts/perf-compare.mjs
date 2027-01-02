@@ -23,10 +23,11 @@ import { parseArgs } from "node:util";
 const ROUNDS = 10;
 const MAX_RATIO = 1.05;
 
-const { values: { base, "warn-only": warnOnly } } = parseArgs({
+const { values } = parseArgs({
   options: { base: { type: "string" }, "warn-only": { type: "boolean", default: false } },
 });
-if (!base) throw new Error("--base <other-checkout> is required.");
+const { base: other, "warn-only": warnOnly } = values;
+if (!other) throw new Error("--base <other-checkout> is required.");
 
 /** Milliseconds that the generator in `checkout` takes for the same words. */
 function sample(checkout) {
@@ -35,11 +36,12 @@ function sample(checkout) {
 }
 
 const ratios = Array.from({ length: ROUNDS }, (_, round) => {
-  const order = [["base", base], ["head", "."]];
+  const order = [["base", other], ["head", "."]];
   if (round % 2) order.reverse();
   const times = Object.fromEntries(order.map(([side, checkout]) => [side, sample(checkout)]));
   const ratio = times.head / times.base;
-  console.log(`round ${round + 1}: base ${times.base.toFixed(0)} ms, head ${times.head.toFixed(0)} ms, head/base ${ratio.toFixed(3)}`);
+  const [base, head] = [times.base.toFixed(0), times.head.toFixed(0)];
+  console.log(`round ${round + 1}: base ${base} ms, head ${head} ms, head/base ${ratio.toFixed(3)}`);
   return ratio;
 }).sort((a, b) => a - b);
 
@@ -47,9 +49,11 @@ const median = (ratios[ROUNDS / 2 - 1] + ratios[ROUNDS / 2]) / 2;
 // A failed measurement is not a number, and no comparison with it is true.
 const passed = median <= MAX_RATIO;
 const verdict = passed ? "pass" : warnOnly ? "WARNING" : "FAIL";
-const summary = `Median head/base time ${median.toFixed(3)} (limit ${MAX_RATIO}), range ${ratios[0].toFixed(3)}-${ratios[ROUNDS - 1].toFixed(3)}: ${verdict}`;
+const range = `${ratios[0].toFixed(3)}-${ratios[ROUNDS - 1].toFixed(3)}`;
+const summary = `Median head/base time ${median.toFixed(3)} (limit ${MAX_RATIO}), range ${range}: ${verdict}`;
 console.log(summary);
 // GitHub shows these beside the run.
 if (verdict === "WARNING") console.log(`::warning title=Generator performance regression::${summary}`);
-if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Paired perf gate\n\n${summary}\n`);
+const { GITHUB_STEP_SUMMARY } = process.env;
+if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `### Paired perf gate\n\n${summary}\n`);
 process.exitCode = verdict === "FAIL" ? 1 : 0;
