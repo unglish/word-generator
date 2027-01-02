@@ -5,7 +5,9 @@
  * Keep this module out of `src/index.ts`, so that the browser bundle has no `node:` imports.
  */
 import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
 import { availableParallelism } from "node:os";
+import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
 import { englishConfig } from "./config/english.js";
 import type { LanguageConfig } from "./config/language.js";
@@ -49,7 +51,9 @@ function startWorker(config: LanguageConfig | undefined): Worker {
   if (existsSync(built)) return new Worker(built, { workerData: config, execArgv: [] });
   // The repository's own tests and scripts run from the TypeScript source.
   const source = new URL("./parallel-worker.ts", import.meta.url).href;
-  return new Worker(`import("tsx/esm/api").then(({ register }) => { register(); return import("${source}"); });`, { eval: true, workerData: config, execArgv: [] });
+  // Found from here, because the worker would look for it from the current directory.
+  const tsx = pathToFileURL(createRequire(import.meta.url).resolve("tsx/esm/api")).href;
+  return new Worker(`import("${tsx}").then(({ register }) => { register(); return import("${source}"); });`, { eval: true, workerData: config, execArgv: [] });
 }
 
 export function createWordPool({ config, workers: size = Math.min(availableParallelism(), 8) }: WordPoolOptions = {}): WordPool {
