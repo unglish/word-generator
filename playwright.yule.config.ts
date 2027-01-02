@@ -7,7 +7,6 @@ export default defineConfig({
   use: {
     baseURL,
     browserName: "chromium",
-    headless: true,
     reducedMotion: "reduce",
     launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
   },

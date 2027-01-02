@@ -31,18 +31,18 @@ import { table } from "./lib/report.js";
 type Stage = "roots" | "finished";
 
 /** The gate's limits, and the decimals that each is rounded to. */
-const DECIMALS = {
-  maxTotalVariationPct: 2,
-  maxOverRepresentation: 3,
-  minRepresentation: 3,
-  maxAbsoluteGapPct: 3,
-  maxGeneratedOnlyMassPct: 0,
-  maxCmuOnlyKeyCount: 0,
-  maxRootFinalCodaTV: 2,
-  maxFinishedSyllableTV: 2,
-  maxFinishedMeanSyllableGap: 4,
-};
-type Limit = keyof typeof DECIMALS;
+const LIMITS = [
+  ["maxTotalVariationPct", 2],
+  ["maxOverRepresentation", 3],
+  ["minRepresentation", 3],
+  ["maxAbsoluteGapPct", 3],
+  ["maxGeneratedOnlyMassPct", 0],
+  ["maxCmuOnlyKeyCount", 0],
+  ["maxRootFinalCodaTV", 2],
+  ["maxFinishedSyllableTV", 2],
+  ["maxFinishedMeanSyllableGap", 4],
+] as const;
+type Limit = (typeof LIMITS)[number][0];
 
 export interface SeedResult {
   seed: number;
@@ -59,13 +59,14 @@ async function measureSeed(seed: number, stage: Stage, generatorRoot: string, ro
   const api = await loadGenerator(generatorRoot);
   const generator = rootEngine ? api.createGenerator?.(withRootEngine(api.englishConfig, rootEngine)) : api;
   if (!generator) throw new Error(`The generator in ${generatorRoot} cannot select a root engine.`);
+  const { generateWord } = generator;
   const options = checkoutOptions(api, { rand: createSeededRng(seed), morphology: stage === "finished" });
   const syllables: Record<string, number> = {};
   const finalCodas: Record<string, number> = {};
   // One word at a time, because all of them would not fit in memory. They are those of `generateWords(n, { seed })`.
   function* words(): Generator<Word> {
     for (let i = 0; i < thresholds.sampleSize; i++) {
-      const word = generator!.generateWord(options);
+      const word = generateWord(options);
       const { length } = word.syllables;
       const coda = word.syllables[length - 1].coda.length;
       syllables[length] = (syllables[length] ?? 0) + 1;
@@ -99,13 +100,6 @@ async function measureSeed(seed: number, stage: Stage, generatorRoot: string, ro
   };
 }
 
-/** Rounds away from the observed values. The tiny step absorbs binary fractions such as 0.30000000000000004. */
-function roundOutward(value: number, limit: Limit): number {
-  const scale = 10 ** DECIMALS[limit];
-  const steps = limit.startsWith("min") ? Math.floor(value * scale + 1e-9) : Math.ceil(value * scale - 1e-9);
-  return steps / scale + 0; // Never -0.
-}
-
 export function proposeLimits(results: SeedResult[], k: number) {
   const violations = results.flatMap(({ seed, rejected, measured }) => [
     rejected && `seed ${seed}: ${rejected} rejected phoneme tokens`,
@@ -114,14 +108,18 @@ export function proposeLimits(results: SeedResult[], k: number) {
   ].filter(Boolean));
   if (violations.length) throw new Error(`Cannot calibrate phoneme limits: coverage requirements failed.\n${violations.join("\n")}`);
 
-  const limits = Object.keys(DECIMALS) as Limit[];
-  return limits.flatMap(limit => {
+  return LIMITS.flatMap(([limit, decimals]) => {
     const values = results.flatMap(({ measured }) => measured[limit] ?? []);
     if (!values.length) return []; // A limit of the other stage.
     const [min, max] = [Math.min(...values), Math.max(...values)];
     const mean = values.reduce((a, b) => a + b, 0) / values.length;
     const sd = Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1));
-    return [{ limit, min, max, mean, sd, proposed: roundOutward(limit.startsWith("min") ? min - k * sd : max + k * sd, limit) }];
+    // Rounds away from the observed values. The tiny step absorbs binary fractions such as 0.30000000000000004.
+    const scale = 10 ** decimals;
+    const steps = limit === "minRepresentation"
+      ? Math.floor((min - k * sd) * scale + 1e-9)
+      : Math.ceil((max + k * sd) * scale - 1e-9);
+    return [{ limit, min, max, mean, sd, proposed: steps / scale + 0 }]; // Never -0.
   });
 }
 

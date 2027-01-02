@@ -23,7 +23,6 @@ export default defineConfig({
       "demo/nye/**/*.test.ts",
     ],
     exclude: ["src/**/*.perf.test.ts", "**/node_modules/**"],
-    environment: "node",
     // Files run in parallel on CI too. CI used to be forced to one worker to
     // dodge a worker-RPC timeout ("onTaskUpdate"). Re-checked 2026-11-10 (#377):
     // 10 parallel runs on ubuntu-latest (4 vCPU), 5 of them set to
