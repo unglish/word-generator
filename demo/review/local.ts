@@ -1,95 +1,84 @@
-import type {
-  Answer,
-  Assignment,
-  Continuation,
-  Submission,
-} from "../../evaluation/review/protocol.js";
+import type { Answer, Assignment, Continuation, Submission } from "../../evaluation/review/protocol.js";
 import { validAnswer } from "../../evaluation/review/protocol.js";
 
-interface Credentials {
+/**
+ * One batch of words as IndexedDB holds it. Reviewers' browsers already hold this shape, so never rename
+ * or reinterpret a field. Read where the batch stands with `phaseOf`.
+ */
+export interface LocalSession {
   id: string;
   token: string;
+  revision: number;
+  assignment: Assignment | null;
+  /** The position of the word to answer next. */
+  next: number;
+  /** Answers that the server has not acknowledged yet. */
+  outbox: readonly Submission[];
+  continuing?: boolean;
+  exhausted?: boolean;
 }
 
-type OpenBatch = {
-  assignment: null;
-  next: 0;
-  outbox: readonly [];
-  continuing?: false;
-  exhausted?: false;
-};
+export type Phase =
+  | { kind: "starting" }
+  | { kind: "reviewing" | "sending" | "finished" | "continuing" | "exhausted"; assignment: Assignment };
 
-type AssignedBatch = { assignment: Assignment; next: number };
-type Batch =
-  | OpenBatch
-  | (AssignedBatch &
-      (
-        | {
-            continuing?: false;
-            exhausted?: false;
-            outbox: readonly Submission[];
-          }
-        | { continuing: true; exhausted?: false; outbox: readonly [] }
-        | { continuing: false; exhausted: true; outbox: readonly [] }
-      ));
+export function phaseOf({ assignment, next, outbox, continuing, exhausted }: LocalSession): Phase {
+  if (!assignment) return { kind: "starting" };
+  if (next < assignment.items.length) return { kind: "reviewing", assignment };
+  if (outbox.length) return { kind: "sending", assignment };
+  if (exhausted) return { kind: "exhausted", assignment };
+  return { kind: continuing ? "continuing" : "finished", assignment };
+}
 
-export type LocalSession = Credentials & { revision: number } & Batch;
-
-export type ReviewRequest = Credentials & { kind: "start" | "continue" };
+export interface ReviewRequest { kind: "start" | "continue"; id: string; token: string }
 
 export type ReviewReceipt = { sessionId: string } & (
   | { kind: "start"; assignment: Assignment }
   | { kind: "continue"; result: Continuation }
 );
 
-export interface ReviewPosition {
-  sessionId: string;
-  position: number;
-}
+export interface ReviewPosition { sessionId: string; position: number }
 
-export function pendingReviewRequest({
-  id,
-  token,
-  assignment,
-  continuing,
-}: LocalSession): ReviewRequest | undefined {
-  if (continuing) return { kind: "continue", id, token };
-  if (!assignment) return { kind: "start", id, token };
-  return undefined;
-}
-
-export function latestSession(
-  current: LocalSession | undefined,
-  incoming: LocalSession | undefined,
-): LocalSession | undefined {
-  return incoming && (!current || incoming.revision >= current.revision)
-    ? incoming
-    : current;
-}
-
-export class StalePositionError extends Error {
-  constructor() {
-    super(
-      "This word was already submitted in another tab. Your current position has been restored.",
-    );
+/** What the batch has to ask the server for before the reviewer can go on. */
+export function pendingReviewRequest(session: LocalSession): ReviewRequest | undefined {
+  const { id, token } = session;
+  switch (phaseOf(session).kind) {
+  case "starting": return { kind: "start", id, token };
+  case "continuing": return { kind: "continue", id, token };
+  case "reviewing": case "sending": case "finished": case "exhausted": return undefined;
   }
 }
 
+export function latestSession(current: LocalSession | undefined, incoming: LocalSession): LocalSession {
+  return current && current.revision > incoming.revision ? current : incoming;
+}
+
+export class StalePositionError extends Error {
+  constructor(readonly saved: LocalSession) {
+    super("This word was already submitted in another tab. Your current position has been restored.");
+  }
+}
+
+function newSession(): LocalSession {
+  const bytes = [...crypto.getRandomValues(new Uint8Array(32))];
+  return {
+    id: crypto.randomUUID(),
+    token: bytes.map(byte => byte.toString(16).padStart(2, "0")).join(""),
+    revision: 0,
+    assignment: null,
+    next: 0,
+    outbox: [],
+  };
+}
+
 export class ReviewStore {
-  constructor(private readonly database: IDBDatabase) {}
+  private constructor(private readonly database: IDBDatabase) {}
 
   static open(): Promise<ReviewStore> {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open("unglish-review-v1", 1);
-      request.onupgradeneeded = () =>
-        request.result.createObjectStore("sessions");
+      request.onupgradeneeded = () => request.result.createObjectStore("sessions");
       request.onerror = () => reject(request.error);
-      request.onblocked = () =>
-        reject(
-          new Error(
-            "Close other review tabs and reload to update local storage.",
-          ),
-        );
       request.onsuccess = () => {
         request.result.onversionchange = () => request.result.close();
         resolve(new ReviewStore(request.result));
@@ -101,184 +90,91 @@ export class ReviewStore {
     this.database.close();
   }
 
-  private transaction(key: string): Promise<LocalSession | undefined>;
-  private transaction(
-    key: string,
-    update: (session: LocalSession | undefined) => LocalSession,
-  ): Promise<LocalSession>;
-  private transaction(
-    key: string,
-    update?: (session: LocalSession | undefined) => LocalSession,
-  ): Promise<LocalSession | undefined> {
+  get(key: string): Promise<LocalSession | undefined> {
     return new Promise((resolve, reject) => {
-      const tx = this.database.transaction(
-        "sessions",
-        update ? "readwrite" : "readonly",
-      );
-      const store = tx.objectStore("sessions");
-      const request = store.get(key);
-      let result: LocalSession | undefined;
-      let failure: unknown;
+      const request = this.database.transaction("sessions").objectStore("sessions").get(key);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  /** Reads, changes and saves a session in one transaction, so that tabs cannot overwrite each other. */
+  private transaction(key: string, change: (saved: LocalSession | undefined) => LocalSession): Promise<LocalSession> {
+    return new Promise((resolve, reject) => {
+      const tx = this.database.transaction("sessions", "readwrite");
+      const request: IDBRequest<LocalSession | undefined> = tx.objectStore("sessions").get(key);
+      tx.onabort = () => reject(tx.error ?? new Error("Local storage transaction failed."));
       request.onsuccess = () => {
+        const saved = request.result;
         try {
-          result = request.result;
-          if (update) {
-            const next = update(result);
-            if (next !== result) {
-              result = { ...next, revision: (result?.revision ?? 0) + 1 };
-              store.put(result, key);
-            }
+          let session = change(saved);
+          if (session !== saved) {
+            session = { ...session, revision: session.revision + 1 };
+            tx.objectStore("sessions").put(session, key);
           }
+          tx.oncomplete = () => resolve(session);
         } catch (error) {
-          failure = error;
+          reject(error);
           tx.abort();
         }
       };
-      tx.oncomplete = () => resolve(result);
-      tx.onabort = () =>
-        reject(
-          failure ?? tx.error ?? new Error("Local storage transaction failed."),
-        );
-      tx.onerror = () => {
-        failure ??= tx.error;
-      };
     });
   }
 
-  private updateExisting(
-    key: string,
-    update: (session: LocalSession) => LocalSession,
-    missingMessage = "Local session is missing.",
-  ): Promise<LocalSession> {
-    return this.transaction(key, (session) => {
-      if (!session) throw new Error(missingMessage);
-      return update(session);
+  private update(key: string, change: (saved: LocalSession) => LocalSession): Promise<LocalSession> {
+    return this.transaction(key, saved => {
+      if (!saved) throw new Error("Local session is missing.");
+      return change(saved);
     });
   }
 
-  get(key: string): Promise<LocalSession | undefined> {
-    return this.transaction(key);
+  /** Saves new credentials before anything is requested with them. */
+  ensure(key: string): Promise<LocalSession> {
+    return this.transaction(key, saved => saved ?? newSession());
   }
 
-  private newSession(): LocalSession {
-    return {
-      id: crypto.randomUUID(),
-      token: [...crypto.getRandomValues(new Uint8Array(32))]
-        .map((byte) => byte.toString(16).padStart(2, "0"))
-        .join(""),
-      revision: 0,
-      assignment: null,
-      next: 0,
-      outbox: [],
-    };
-  }
-
-  async ensure(key: string): Promise<LocalSession> {
-    return this.transaction(key, (existing) => existing ?? this.newSession());
-  }
-
-  async nextBatch(key: string, completedId: string): Promise<LocalSession> {
-    return this.updateExisting(key, (existing) => {
-      if (
-        existing.id !== completedId ||
-        existing.continuing ||
-        existing.exhausted
-      )
-        return existing;
-      if (
-        !existing.assignment ||
-        existing.next !== existing.assignment.items.length ||
-        existing.outbox.length
-      ) {
-        throw new Error(
-          "Wait until all responses are received before continuing.",
-        );
+  /** Records that the reviewer wants more words. The batch keeps its identity until the server's reply is saved. */
+  nextBatch(key: string, completedId: string): Promise<LocalSession> {
+    return this.update(key, saved => {
+      if (saved.id !== completedId) return saved;
+      switch (phaseOf(saved).kind) {
+      case "continuing": case "exhausted": return saved;
+      case "finished": return { ...saved, continuing: true };
+      case "starting": case "reviewing": case "sending":
+        throw new Error("Wait until all responses are received before continuing.");
       }
-      return { ...existing, continuing: true, outbox: [] };
     });
   }
 
-  async receive(key: string, receipt: ReviewReceipt): Promise<LocalSession> {
-    return this.updateExisting(key, (session) => {
-      if (session.id !== receipt.sessionId) return session;
-      if (receipt.kind === "start") {
-        if (!session.assignment)
-          return { ...session, assignment: receipt.assignment };
-        if (
-          JSON.stringify(session.assignment.items) !==
-          JSON.stringify(receipt.assignment.items)
-        ) {
-          throw new Error(
-            "The saved assignment has changed. Please contact the study owner.",
-          );
-        }
-        return session;
-      }
-      if (!session.continuing) return session;
+  /** Saves a reply. A late reply, or one for an earlier batch, changes nothing. */
+  receive(key: string, receipt: ReviewReceipt): Promise<LocalSession> {
+    return this.update(key, saved => {
+      if (pendingReviewRequest(saved)?.kind !== receipt.kind || saved.id !== receipt.sessionId) return saved;
+      if (receipt.kind === "start") return { ...saved, assignment: receipt.assignment };
       const { result } = receipt;
-      if (result.exhausted)
-        return { ...session, continuing: false, exhausted: true };
-      return {
-        revision: session.revision,
-        id: result.session_id,
-        token: result.submission_token,
-        assignment: result.assignment,
-        next: 0,
-        outbox: [],
-      };
+      if (result.exhausted) return { ...saved, continuing: false, exhausted: true };
+      const { session_id: id, submission_token: token, assignment } = result;
+      return { id, token, revision: saved.revision, assignment, next: 0, outbox: [] };
     });
   }
 
-  async enqueue(
-    key: string,
-    { sessionId, position }: ReviewPosition,
-    answer: Answer,
-  ): Promise<LocalSession> {
-    if (!validAnswer(answer))
-      throw new Error("Choose a rating or skip this word.");
-    return this.updateExisting(
-      key,
-      (session) => {
-        if (!session.assignment) throw new Error("The assignment is missing.");
-        if (session.id !== sessionId || session.next !== position)
-          throw new StalePositionError();
-        if (
-          session.continuing ||
-          session.exhausted ||
-          position >= session.assignment.items.length
-        )
-          throw new Error("This review is already complete.");
-        return {
-          ...session,
-          next: position + 1,
-          outbox: [
-            ...session.outbox,
-            {
-              session_id: session.id,
-              submission_token: session.token,
-              response_id: crypto.randomUUID(),
-              position,
-              ...answer,
-            },
-          ],
-        };
-      },
-      "The assignment is missing.",
-    );
+  async enqueue(key: string, { sessionId, position }: ReviewPosition, answer: Answer): Promise<LocalSession> {
+    if (!validAnswer(answer)) throw new Error("Choose a rating or skip this word.");
+    return this.transaction(key, saved => {
+      if (!saved?.assignment) throw new Error("The assignment is missing.");
+      if (saved.id !== sessionId || saved.next !== position) throw new StalePositionError(saved);
+      if (phaseOf(saved).kind !== "reviewing") throw new Error("This review is already complete.");
+      const response: Submission = {
+        session_id: saved.id, submission_token: saved.token, response_id: crypto.randomUUID(), position, ...answer,
+      };
+      return { ...saved, next: position + 1, outbox: [...saved.outbox, response] };
+    });
   }
 
-  async acknowledge(key: string, responseId: string): Promise<LocalSession> {
-    return this.updateExisting(key, (session) => {
-      if (!session.assignment || session.continuing || session.exhausted)
-        return session;
-      const outbox = session.outbox.filter(
-        (response) => response.response_id !== responseId,
-      );
-      if (outbox.length === session.outbox.length) return session;
-      return {
-        ...session,
-        outbox,
-      };
+  acknowledge(key: string, responseId: string): Promise<LocalSession> {
+    return this.update(key, saved => {
+      const outbox = saved.outbox.filter(response => response.response_id !== responseId);
+      return outbox.length === saved.outbox.length ? saved : { ...saved, outbox };
     });
   }
 }

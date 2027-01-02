@@ -1,308 +1,148 @@
 import "fake-indexeddb/auto";
 import assert from "node:assert/strict";
-import {
-  latestSession,
-  pendingReviewRequest,
-  ReviewStore,
-  StalePositionError,
-} from "../../../demo/review/local.js";
-import type {
-  LocalSession,
-  ReviewReceipt,
-} from "../../../demo/review/local.js";
+import { latestSession, pendingReviewRequest, phaseOf, ReviewStore, StalePositionError } from "../../../demo/review/local.js";
+import type { LocalSession, Phase } from "../../../demo/review/local.js";
 import { RUBRIC } from "../protocol.js";
-import type { Answer, Assignment, Submission } from "../protocol.js";
+import type { Answer, Assignment, Continuation, Submission } from "../protocol.js";
 
-type Batch = 0 | 1;
-type Phase =
-  | "unassigned"
-  | "answering"
-  | "queued"
-  | "complete"
-  | "continuing"
-  | "exhausted";
+/** Two one-word batches, from the first request to the end of the study. A review only ever moves one stage on. */
+const STAGES: readonly { batch: 0 | 1; phase: Phase["kind"] }[] = [
+  { batch: 0, phase: "starting" },
+  { batch: 0, phase: "reviewing" },
+  { batch: 0, phase: "sending" },
+  { batch: 0, phase: "finished" },
+  { batch: 0, phase: "continuing" },
+  { batch: 1, phase: "reviewing" },
+  { batch: 1, phase: "sending" },
+  { batch: 1, phase: "finished" },
+  { batch: 1, phase: "continuing" },
+  { batch: 1, phase: "exhausted" },
+];
+
+const REQUESTS: Partial<Record<Phase["kind"], "start" | "continue">> = { starting: "start", continuing: "continue" };
+
 interface State {
-  batch: Batch;
-  phase: Phase;
-  received: 0 | 1 | 2;
+  stage: number;
+  /** How many answers the server has stored. Its reply may arrive at any time from then on, and more than once. */
+  stored: number;
 }
+type Action = "reload" | "assignment reply" | "answer" | "server stores answer" | "answer reply" | "request next batch" | "continuation reply";
+interface Step { action: Action; batch: 0 | 1; after: State; rejected: boolean }
 
-type Action =
-  | "assignment reply"
-  | "answer"
-  | "server commits"
-  | "response reply"
-  | "request next batch"
-  | "continuation reply"
-  | "reload";
-interface Step {
-  action: Action;
-  batch: Batch;
-  after: State;
-  rejected?: "stale answer" | "unfinished batch";
-}
-
-const initial: State = { batch: 0, phase: "unassigned", received: 0 };
-
-function successors(state: State): Step[] {
-  const { batch, phase, received } = state;
-  const steps: Step[] = [
-    {
-      action: "assignment reply",
-      batch: 0,
-      after: phase === "unassigned" ? { ...state, phase: "answering" } : state,
-    },
-    { action: "reload", batch, after: state },
-  ];
-  if (phase === "queued") {
-    steps.push({
-      action: "server commits",
-      batch,
-      after: { ...state, received: batch === 0 ? 1 : 2 },
-    });
-  }
-  for (const known of [0, 1] as const) {
-    if (known > batch) continue;
-    const current = known === batch;
-    if (phase !== "unassigned") {
-      const canAnswer = current && phase === "answering";
-      steps.push({
-        action: "answer",
-        batch: known,
-        after: canAnswer ? { ...state, phase: "queued" } : state,
-        rejected: canAnswer ? undefined : "stale answer",
-      });
-    }
-    const finished = current && phase === "complete";
-    const unfinished =
-      current &&
-      (phase === "unassigned" || phase === "answering" || phase === "queued");
-    steps.push({
-      action: "request next batch",
-      batch: known,
-      after: finished ? { ...state, phase: "continuing" } : state,
-      rejected: unfinished ? "unfinished batch" : undefined,
-    });
-    if (received > known) {
-      steps.push({
-        action: "response reply",
-        batch: known,
-        after:
-          current && phase === "queued"
-            ? { ...state, phase: "complete" }
-            : state,
-      });
-    }
-    if (!current || phase === "continuing" || phase === "exhausted") {
-      let after = state;
-      if (current && phase === "continuing") {
-        after =
-          known === 0
-            ? { batch: 1, phase: "answering", received }
-            : { ...state, phase: "exhausted" };
-      }
-      steps.push({ action: "continuation reply", batch: known, after });
-    }
+/** Everything that can happen next. An action moves the review on only from its own stage, and is otherwise harmless. */
+function stepsFrom(state: State): Step[] {
+  const { stage, stored } = state;
+  const step = (action: Action, batch: 0 | 1, from?: number, rejected = false): Step =>
+    ({ action, batch, rejected, after: stage === from ? { stage: stage + 1, stored } : state });
+  const steps = [step("reload", 0), step("assignment reply", 0, 0)];
+  for (const batch of [0, 1] as const) {
+    const reviewing = batch === 0 ? 1 : 5;
+    const [sending, finished, continuing] = [reviewing + 1, reviewing + 2, reviewing + 3];
+    if (stage >= reviewing) steps.push(step("answer", batch, reviewing, stage > reviewing));
+    if (stage >= reviewing || batch === 0) steps.push(step("request next batch", batch, finished, stage < finished));
+    if (stage === sending) steps.push({ ...step("server stores answer", batch), after: { stage, stored: batch + 1 } });
+    if (stored > batch) steps.push(step("answer reply", batch, sending));
+    if (stage >= continuing) steps.push(step("continuation reply", batch, continuing));
   }
   return steps;
 }
 
-function assignment(spelling: string): Assignment {
-  return {
-    rubric: RUBRIC,
-    items: [{ position: 0, sample_id: `sample-${spelling}`, spelling }],
-  };
-}
+const assignment = (spelling: string): Assignment =>
+  ({ rubric: RUBRIC, items: [{ position: 0, sample_id: `sample-${spelling}`, spelling }] });
+const SECOND = { session_id: "00000000-0000-4000-8000-000000000002", submission_token: "b".repeat(64), assignment: assignment("sproke") };
+const CONTINUATIONS: Continuation[] = [{ exhausted: false, ...SECOND }, { exhausted: true }];
+const ANSWER: Answer = { status: "rated", rating: 4, familiar: false, comment: "Saved before advancing" };
 
-const assignments = [assignment("blim"), assignment("sproke")] as const;
-const nextId = "00000000-0000-4000-8000-000000000002";
-const nextToken = "b".repeat(64);
-const answer: Answer = {
-  status: "rated",
-  rating: 4,
-  familiar: false,
-  comment: "Saved before advancing",
-};
-
-function continuation(batch: Batch, sessionId: string): ReviewReceipt {
-  return {
-    kind: "continue",
-    sessionId,
-    result:
-      batch === 0
-        ? {
-          exhausted: false,
-          session_id: nextId,
-          submission_token: nextToken,
-          assignment: assignments[1],
-        }
-        : { exhausted: true },
-  };
-}
-
+/** Takes the steps against the real store in two tabs, and compares what it saved with the model after each one. */
 async function replay(path: readonly Step[]): Promise<void> {
   const key = crypto.randomUUID();
   let firstTab = await ReviewStore.open();
   const secondTab = await ReviewStore.open();
-  try {
-    const first = await firstTab.ensure(key);
-    const ids = [first.id, nextId];
-    const tokens = [first.token, nextToken];
-    const queued: Partial<Record<Batch, Submission>> = {};
-    const sent: Partial<Record<Batch, Submission>> = {};
-    let earlier = first;
-
-    function compare(local: LocalSession, expected: State): void {
-      const { batch, phase } = expected;
-      assert.equal(
-        local.id,
-        ids[batch],
-        "Continuing must retain the completed batch identity until its reply arrives",
-      );
-      assert.equal(local.token, tokens[batch]);
-      assert.deepEqual(
-        local.assignment,
-        phase === "unassigned" ? null : assignments[batch],
-      );
-      assert.equal(
-        local.next,
-        phase === "unassigned" || phase === "answering" ? 0 : 1,
-      );
-      const response = queued[batch];
-      if (phase === "queued") {
-        assert(response);
-        assert.deepEqual(local.outbox, [response]);
-      } else {
-        assert.deepEqual(local.outbox, []);
-      }
-      assert.equal(local.exhausted === true, phase === "exhausted");
-      const kind =
-        phase === "unassigned"
-          ? "start"
-          : phase === "continuing"
-            ? "continue"
-            : undefined;
-      assert.deepEqual(
-        pendingReviewRequest(local),
-        kind ? { kind, id: ids[batch], token: tokens[batch] } : undefined,
-      );
-    }
-
-    compare(first, initial);
-    for (const [index, step] of path.entries()) {
-      const { action, batch, after, rejected } = step;
-      const sessionId = ids[batch];
-      try {
-        switch (action) {
-        case "assignment reply":
-          await secondTab.receive(key, {
-            kind: "start",
-            sessionId,
-            assignment: assignments[0],
-          });
-          break;
-        case "answer": {
-          const attempt = firstTab.enqueue(
-            key,
-            { sessionId, position: 0 },
-            answer,
-          );
-          if (rejected) {
-            await assert.rejects(attempt, StalePositionError);
-          } else {
-            const submitted = await attempt;
-            const [response] = submitted.outbox;
-            assert(response);
-            assert.deepEqual(response, {
-              session_id: sessionId,
-              submission_token: tokens[batch],
-              response_id: response.response_id,
-              position: 0,
-              ...answer,
-            });
-            assert.match(response.response_id, /^[0-9a-f-]{36}$/);
-            if (batch === 1)
-              assert.notEqual(response.response_id, queued[0]?.response_id);
-            queued[batch] = response;
-          }
-          break;
-        }
-        case "server commits": {
-          const response = (await secondTab.get(key))?.outbox[0];
-          assert(response);
-          if (sent[batch]) assert.deepEqual(response, sent[batch]);
-          sent[batch] = response;
-          break;
-        }
-        case "response reply": {
-          const receipt = sent[batch];
-          assert(receipt);
-          await secondTab.acknowledge(key, receipt.response_id);
-          break;
-        }
-        case "request next batch": {
-          const attempt = firstTab.nextBatch(key, sessionId);
-          if (rejected)
-            await assert.rejects(
-              attempt,
-              /Wait until all responses are received/,
-            );
-          else await attempt;
-          break;
-        }
-        case "continuation reply":
-          await secondTab.receive(key, continuation(batch, sessionId));
-          break;
-        case "reload":
-          firstTab.close();
-          firstTab = await ReviewStore.open();
-          break;
-        }
-        const local = await firstTab.get(key);
-        assert(local);
-        compare(local, after);
-        assert.deepEqual(
-          latestSession(local, earlier),
-          local,
-          "An earlier snapshot must not rewind the rendered session",
-        );
-        earlier = local;
-      } catch (error) {
-        const history = path
-          .slice(0, index + 1)
-          .map((step) => `${step.action} [batch ${step.batch + 1}]`)
-          .join(" → ");
-        throw new Error(`Review continuation counterexample: ${history}`, {
-          cause: error,
-        });
-      }
-    }
-  } finally {
-    firstTab.close();
-    secondTab.close();
-  }
-}
-
-async function check(): Promise<void> {
-  const queue: { state: State; path: Step[] }[] = [
-    { state: initial, path: [] },
+  let previous = await firstTab.ensure(key);
+  const batches = [
+    { id: previous.id, token: previous.token, assignment: assignment("blim") },
+    { id: SECOND.session_id, token: SECOND.submission_token, assignment: SECOND.assignment },
   ];
-  const reachable = new Set([JSON.stringify(initial)]);
-  let edges = 0;
-  for (const { state, path } of queue) {
-    for (const step of successors(state)) {
-      const trace = [...path, step];
-      await replay(trace);
-      edges++;
-      const key = JSON.stringify(step.after);
-      if (reachable.has(key)) continue;
-      reachable.add(key);
-      queue.push({ state: step.after, path: trace });
+  const answers: Submission[] = [];
+
+  function compare(saved: LocalSession, { stage }: State): void {
+    const { batch, phase } = STAGES[stage];
+    const { id, token } = batches[batch];
+    assert.equal(saved.id, id, "Continuing must retain the completed batch identity until its reply arrives");
+    assert.equal(saved.token, token);
+    assert.equal(phaseOf(saved).kind, phase);
+    assert.deepEqual(saved.assignment, phase === "starting" ? null : batches[batch].assignment);
+    assert.equal(saved.next, phase === "starting" || phase === "reviewing" ? 0 : 1);
+    assert.deepEqual(saved.outbox, phase === "sending" ? [answers[batch]] : []);
+    const kind = REQUESTS[phase];
+    assert.deepEqual(pendingReviewRequest(saved), kind && { kind, id, token });
+  }
+
+  async function take({ action, batch, rejected }: Step): Promise<void> {
+    const { id: sessionId, token } = batches[batch];
+    switch (action) {
+    case "reload":
+      firstTab.close();
+      firstTab = await ReviewStore.open();
+      return;
+    case "assignment reply":
+      await secondTab.receive(key, { kind: "start", sessionId, assignment: batches[0].assignment });
+      return;
+    case "answer": {
+      const attempt = firstTab.enqueue(key, { sessionId, position: 0 }, ANSWER);
+      if (rejected) return assert.rejects(attempt, StalePositionError);
+      const [answer] = (await attempt).outbox;
+      const { response_id } = answer;
+      assert.match(response_id, /^[0-9a-f-]{36}$/);
+      assert.notEqual(response_id, answers[0]?.response_id);
+      assert.deepEqual(answer, { session_id: sessionId, submission_token: token, response_id, position: 0, ...ANSWER });
+      answers[batch] = answer;
+      return;
+    }
+    case "server stores answer":
+      return;
+    case "answer reply":
+      await secondTab.acknowledge(key, answers[batch].response_id);
+      return;
+    case "request next batch": {
+      const attempt = firstTab.nextBatch(key, sessionId);
+      if (rejected) return assert.rejects(attempt, /Wait until all responses are received/);
+      await attempt;
+      return;
+    }
+    case "continuation reply":
+      await secondTab.receive(key, { kind: "continue", sessionId, result: CONTINUATIONS[batch] });
     }
   }
-  console.log(
-    `Review continuation verified: ${reachable.size} states, ${edges} transitions.`,
-  );
+
+  for (const [index, step] of path.entries()) {
+    try {
+      await take(step);
+      const saved = await firstTab.get(key);
+      assert(saved);
+      compare(saved, step.after);
+      assert.deepEqual(latestSession(saved, previous), saved, "An earlier snapshot must not rewind the rendered session");
+      previous = saved;
+    } catch (cause) {
+      const history = path.slice(0, index + 1).map(({ action, batch }) => `${action} [batch ${batch + 1}]`).join(" → ");
+      throw new Error(`Review continuation counterexample: ${history}`, { cause });
+    }
+  }
+  firstTab.close();
+  secondTab.close();
 }
 
-await check();
+const initial: State = { stage: 0, stored: 0 };
+const queue: { state: State; path: Step[] }[] = [{ state: initial, path: [] }];
+const reached = new Set([JSON.stringify(initial)]);
+let transitions = 0;
+for (const { state, path } of queue) {
+  for (const step of stepsFrom(state)) {
+    await replay([...path, step]);
+    transitions++;
+    const key = JSON.stringify(step.after);
+    if (!reached.has(key)) queue.push({ state: step.after, path: [...path, step] });
+    reached.add(key);
+  }
+}
+console.log(`Review continuation verified: ${reached.size} states, ${transitions} transitions.`);
