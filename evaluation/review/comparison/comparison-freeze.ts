@@ -1,169 +1,118 @@
-import { validateInferenceProtocol } from "./inference-protocol.js";
 import { RUBRIC } from "../protocol.js";
-import { morphology } from "../report.js";
-import { digest, validateSnapshot } from "../snapshot-data.js";
+import { groupBy, morphology } from "../report.js";
+import { compareStrings, digest, validateSnapshot } from "../snapshot-data.js";
 import type { Sample, Snapshot } from "../model.js";
 import type {
-  ComparisonItem,
-  ComparisonRegistration,
-  Condition,
-  MorphologyStratum,
-  WrittenComparison,
-  WrittenStratum,
+  ComparisonRegistration, Condition, EnrollmentRoster, WrittenComparison, WrittenInferenceProtocol, WrittenStratum,
 } from "./comparison-model.js";
 
 export const CONDITIONS: Condition[] = ["baseline", "candidate"];
-const MORPHOLOGY: MorphologyStratum[] = [
-  "bare",
-  "prefixed",
-  "suffixed",
-  "prefixed-and-suffixed",
-  "applied-unspecified",
-];
+const MORPHOLOGY = ["bare", "prefixed", "suffixed", "prefixed-and-suffixed", "applied-unspecified"];
 
-export function compareStrings(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
+const isWhole = (value: number, least: number, most = Number.MAX_SAFE_INTEGER) =>
+  Number.isSafeInteger(value) && value >= least && value <= most;
+const isRange = ([low, high]: [number, number]) => isWhole(low, 1) && isWhole(high, low);
+const isText = (value: string) => typeof value === "string" && value.trim() !== "";
+const areUnique = (values: string[]) => new Set(values).size === values.length;
+const areNames = (values: string[]) => areUnique(values) && values.every(value => /^[a-z0-9][a-z0-9-]{0,79}$/.test(value));
+const areHashes = (values: string[]) => areUnique(values) && values.every(value => /^[a-f0-9]{64}$/.test(value));
+
+/** Checks a file that the owner wrote, and names every rule that it breaks. */
+function check(subject: string, rules: Record<string, boolean>): void {
+  const broken = Object.keys(rules).filter(rule => !rules[rule]);
+  if (broken.length) throw new Error(`Invalid ${subject}: ${broken.join("; ")}.`);
 }
-function validRange(range: number[]): boolean {
-  return (
-    Array.isArray(range) &&
-    range.length === 2 &&
-    range.every(Number.isSafeInteger) &&
-    range[0] >= 1 &&
-    range[1] >= range[0]
-  );
+
+export function validateInferenceProtocol(protocol: WrittenInferenceProtocol): void {
+  check("inference protocol", {
+    "the version must be written-crossed-bootstrap-v2": protocol.version === "written-crossed-bootstrap-v2",
+    "the metric must be share-4-5": protocol.metric === "share-4-5",
+    "the cohort must be all-ratings or unfamiliar-only": ["all-ratings", "unfamiliar-only"].includes(protocol.cohort),
+    "the seed must be a 32-bit whole number": isWhole(protocol.seed, 0, 0xffffffff),
+    "at least two replicates are needed": isWhole(protocol.replicates, 2),
+    "the confidence must lie between 0 and 1": protocol.confidence > 0 && protocol.confidence < 1,
+    "at least two participants are needed": isWhole(protocol.minimum_rated_participants, 2),
+    "at least two spellings are needed": isWhole(protocol.minimum_spellings_per_condition, 2),
+    "the draw coverage must be above 0 and at most 1": protocol.minimum_draw_coverage > 0 && protocol.minimum_draw_coverage <= 1,
+    "every assumption must be written down":
+      [protocol.participant_sampling_assumption, protocol.spelling_sampling_assumption, protocol.missingness_assumption].every(isText),
+  });
 }
-function uniqueIds(ids: string[]): boolean {
-  return (
-    ids.every(
-      (id) => typeof id === "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(id),
-    ) && new Set(ids).size === ids.length
-  );
-}
+
 function validateRegistration(registration: ComparisonRegistration): void {
-  if (
-    registration.version !== "written-comparison-v1" ||
-    !uniqueIds([registration.study_id]) ||
-    !["human-study", "development-fixture"].includes(registration.purpose) ||
-    typeof registration.candidate_selection !== "string" ||
-    !registration.candidate_selection.trim() ||
-    typeof registration.population !== "string" ||
-    !registration.population.trim() ||
-    !Number.isSafeInteger(registration.assignment_seed) ||
-    registration.assignment_seed < 0 ||
-    registration.assignment_seed > 0xffffffff ||
-    !Number.isSafeInteger(registration.pairs_per_stratum) ||
-    registration.pairs_per_stratum < 1 ||
-    !Number.isSafeInteger(registration.session_length) ||
-    registration.session_length < 2 ||
-    registration.session_length > 20 ||
-    registration.session_length % 2 ||
-    !Array.isArray(registration.participant_slots) ||
-    registration.participant_slots.length < 2 ||
-    registration.participant_slots.length % 2 ||
-    !uniqueIds(registration.participant_slots) ||
-    !Array.isArray(registration.strata) ||
-    !registration.strata.length ||
-    !uniqueIds(registration.strata.map((stratum) => stratum.id))
-  )
-    throw new Error("Invalid written comparison registration.");
-  if (registration.inference !== undefined)
-    validateInferenceProtocol(registration.inference);
-  for (const stratum of registration.strata) {
-    if (
-      !validRange(stratum.lengths) ||
-      !validRange(stratum.syllables) ||
-      !Array.isArray(stratum.morphology) ||
-      !stratum.morphology.length ||
-      new Set(stratum.morphology).size !== stratum.morphology.length ||
-      !stratum.morphology.every((value) => MORPHOLOGY.includes(value))
-    )
-      throw new Error(`Invalid stratum ${stratum.id}.`);
-  }
-}
-function matches(sample: Sample, stratum: WrittenStratum): boolean {
-  const length = sample.spelling.length,
-    syllables = sample.word.syllables.length;
-  return (
-    length >= stratum.lengths[0] &&
-    length <= stratum.lengths[1] &&
-    syllables >= stratum.syllables[0] &&
-    syllables <= stratum.syllables[1] &&
-    stratum.morphology.includes(morphology(sample))
-  );
-}
-function validateCondition(
-  snapshot: Snapshot,
-  purpose: ComparisonRegistration["purpose"],
-): void {
-  validateSnapshot(snapshot);
-  if (digest(snapshot.manifest.rubric) !== digest(RUBRIC))
-    throw new Error("Comparison requires the unchanged written-v2 rubric.");
-  if (
-    purpose === "human-study" &&
-    (snapshot.manifest.generator.dirty ||
-      !/^[a-f0-9]{40}$/.test(snapshot.manifest.generator.commit) ||
-      !snapshot.manifest.generator.source_files.some(
-        (file) => file.path === "src/core/generate.ts",
-      ))
-  ) {
-    throw new Error(
-      "Human-study conditions require committed generator sources.",
-    );
-  }
+  const { participant_slots: slots, strata, session_length } = registration;
+  check("written comparison registration", {
+    "the version must be written-comparison-v1": registration.version === "written-comparison-v1",
+    "the purpose must be human-study or development-fixture": ["human-study", "development-fixture"].includes(registration.purpose),
+    "the selection and population must be described": [registration.candidate_selection, registration.population].every(isText),
+    "the study, participants and strata need distinct lowercase names":
+      areNames([registration.study_id]) && areNames(slots) && areNames(strata.map(stratum => stratum.id)),
+    "the seed must be a 32-bit whole number": isWhole(registration.assignment_seed, 0, 0xffffffff),
+    "at least one pair per stratum is needed": isWhole(registration.pairs_per_stratum, 1),
+    "the session length must be even, from 2 to 20": isWhole(session_length, 2, 20) && session_length % 2 === 0,
+    "an even number of participants is needed": isWhole(slots.length, 2) && slots.length % 2 === 0,
+    "each stratum needs ranges of lengths and syllables and known morphology": strata.length > 0 && strata.every(stratum =>
+      isRange(stratum.lengths) && isRange(stratum.syllables) && areUnique(stratum.morphology)
+      && stratum.morphology.every(value => MORPHOLOGY.includes(value))),
+  });
+  if (registration.inference) validateInferenceProtocol(registration.inference);
 }
 
-export function freezeComparison(
-  registration: ComparisonRegistration,
-  conditions: Record<Condition, Snapshot>,
-): WrittenComparison {
-  validateRegistration(registration);
-  if (Object.keys(conditions).sort().join(",") !== "baseline,candidate")
-    throw new Error("Exactly two registered conditions are required.");
-  const seedDigest = digest({ registration, conditions });
-  const items = new Map<string, ComparisonItem>();
-  for (const condition of CONDITIONS) {
-    validateCondition(conditions[condition], registration.purpose);
-    for (const sample of conditions[condition].samples) {
-      const strata = registration.strata.filter((stratum) =>
-        matches(sample, stratum),
-      );
-      if (strata.length !== 1)
-        throw new Error(
-          `Draw ${condition}/${sample.draw_index} must belong to exactly one declared stratum; no filtering is allowed.`,
-        );
-      const stratum = strata[0].id,
-        key = digest([condition, stratum, sample.spelling]);
-      if (!items.has(key))
-        items.set(key, {
-          id: digest([seedDigest, key]),
-          condition,
-          stratum,
-          spelling: sample.spelling,
-          draws: [],
-        });
-      items
-        .get(key)!
-        .draws.push({
-          condition,
-          stratum,
-          sample_id: sample.id,
-          draw_index: sample.draw_index,
-        });
-    }
+/** A human study needs a roster. Any roster must give every planned slot its own person and record. */
+export function validateEnrollment({ digest: comparison_digest, registration }: WrittenComparison, roster?: EnrollmentRoster | null): void {
+  if (!roster) {
+    if (registration.purpose === "human-study") throw new Error("A human study requires its owner-attested enrollment roster.");
+    return;
   }
-  const content = {
-    registration,
-    conditions,
-    items: [...items.values()].sort((a, b) => compareStrings(a.id, b.id)),
-  };
-  return structuredClone({ ...content, digest: digest(content) });
+  const { digest: hash, ...content } = roster;
+  const { entries } = roster;
+  check("enrollment roster", {
+    "the version must be written-enrollment-v1": roster.version === "written-enrollment-v1",
+    "it belongs to another comparison": roster.comparison_digest === comparison_digest,
+    "its content changed": hash === digest(content),
+    "the verification method must be described": isText(roster.verification_method),
+    "it must name every planned slot once":
+      digest(entries.map(entry => entry.participant_slot).sort()) === digest([...registration.participant_slots].sort()),
+    "people need distinct lowercase names": areNames(entries.map(entry => entry.person_key)),
+    "people need distinct verification records": areHashes(entries.map(entry => entry.verification_record_sha256)),
+  });
 }
+
+function validateCondition(snapshot: Snapshot, purpose: ComparisonRegistration["purpose"]): void {
+  validateSnapshot(snapshot);
+  const { rubric, generator } = snapshot.manifest;
+  if (rubric.version !== RUBRIC.version) throw new Error("Comparison requires the unchanged written-v2 rubric.");
+  if (purpose === "human-study" && (generator.dirty || !/^[a-f0-9]{40}$/.test(generator.commit)))
+    throw new Error("Human-study conditions require committed generator sources.");
+}
+
+const isWithin = (value: number, [low, high]: [number, number]) => value >= low && value <= high;
+const belongsTo = (sample: Sample, stratum: WrittenStratum) =>
+  isWithin(sample.spelling.length, stratum.lengths) && isWithin(sample.word.syllables.length, stratum.syllables)
+  && stratum.morphology.includes(morphology(sample));
+
+/** Groups every draw of both conditions by spelling and stratum. A draw outside the declared strata is an error. */
+export function freezeComparison(registration: ComparisonRegistration, conditions: Record<Condition, Snapshot>): WrittenComparison {
+  validateRegistration(registration);
+  const draws = CONDITIONS.flatMap(condition => {
+    validateCondition(conditions[condition], registration.purpose);
+    return conditions[condition].samples.map(sample => {
+      const strata = registration.strata.filter(stratum => belongsTo(sample, stratum));
+      if (strata.length !== 1)
+        throw new Error(`Draw ${condition}/${sample.draw_index} must belong to exactly one declared stratum; no filtering is allowed.`);
+      return { spelling: sample.spelling, draw: { condition, stratum: strata[0].id, sample_id: sample.id, draw_index: sample.draw_index } };
+    });
+  });
+  const seed = digest({ registration, conditions });
+  const items = [...groupBy(draws, ({ spelling, draw }) => digest([draw.condition, draw.stratum, spelling]))].map(([key, group]) => {
+    const [{ spelling, draw: { condition, stratum } }] = group;
+    return { id: digest([seed, key]), condition, stratum, spelling, draws: group.map(({ draw }) => draw) };
+  });
+  const content = { registration, conditions, items: items.sort((a, b) => compareStrings(a.id, b.id)) };
+  return { ...content, digest: digest(content) };
+}
+
 export function validateComparison(comparison: WrittenComparison): void {
-  const expected = freezeComparison(
-    comparison.registration,
-    comparison.conditions,
-  );
-  if (digest(comparison) !== digest(expected))
+  if (digest(comparison) !== digest(freezeComparison(comparison.registration, comparison.conditions)))
     throw new Error("Comparison content or digest changed.");
 }

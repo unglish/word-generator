@@ -9,7 +9,6 @@ import { digest } from "../snapshot-data.js";
 import {
   allocateComparison,
   packetFor,
-  reviewerPacket,
   validatePlan,
 } from "./comparison-allocation.js";
 import { freezeComparison, validateComparison } from "./comparison-freeze.js";
@@ -217,8 +216,7 @@ describe("balanced participant plans", () => {
   it("exports only the unchanged rubric, opaque item IDs and spellings", () => {
     const frozen = comparison(),
       plan = allocateComparison(frozen);
-    const packet = reviewerPacket(frozen, plan, plan.sessions[0].id);
-    expect(packetFor(frozen, plan, plan.sessions[0].id)).toEqual(packet);
+    const packet = packetFor(frozen, plan, plan.sessions[0].id);
     expect(Object.keys(packet)).toEqual(["session_id", "assignment"]);
     expect(Object.keys(packet.assignment)).toEqual(["rubric", "items"]);
     expect(packet.assignment.rubric).toEqual(RUBRIC);
@@ -227,9 +225,7 @@ describe("balanced participant plans", () => {
       expect(item.sample_id).toMatch(/^[a-f0-9]{64}$/);
     }
     plan.sessions[0].item_ids.reverse();
-    expect(() => reviewerPacket(frozen, plan, plan.sessions[0].id)).toThrow(
-      "allocation changed",
-    );
+    expect(() => validatePlan(frozen, plan)).toThrow("allocation changed");
   });
 });
 

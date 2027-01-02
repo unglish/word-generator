@@ -2,23 +2,23 @@ import { describe, expect, it } from "vitest";
 import { fixtureComparison } from "../fixtures.js";
 import { digest } from "../snapshot-data.js";
 import { allocateComparison } from "./comparison-allocation.js";
-import { freezeComparison } from "./comparison-freeze.js";
+import {
+  freezeComparison,
+  validateEnrollment,
+  validateInferenceProtocol,
+} from "./comparison-freeze.js";
 import {
   inferWrittenComparison,
   percentile,
   prepareInference,
   weightedCondition,
 } from "./comparison-inference.js";
-import {
-  validateEnrollment,
-  validateInferenceProtocol,
-} from "./inference-protocol.js";
-import type { ComparisonExport } from "./comparison-model.js";
-import type { PreparedInference } from "./comparison-inference.js";
 import type {
+  ComparisonExport,
   EnrollmentRoster,
   WrittenInferenceProtocol,
-} from "./inference-model.js";
+} from "./comparison-model.js";
+import type { PreparedInference } from "./comparison-inference.js";
 
 function protocol(): WrittenInferenceProtocol {
   return {

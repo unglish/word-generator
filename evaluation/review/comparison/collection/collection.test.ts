@@ -16,6 +16,7 @@ import { buildComparisonReport } from "../comparison-report.js";
 import {
   authorizeOwner,
   authorizeParticipant,
+  collectedExport,
   createCollector,
   eventForSubmission,
   nextAssignment,
@@ -32,7 +33,7 @@ import { createCollectorServer } from "./collection-server.js";
 import type {
   CollectorState,
   CollectorSubmission,
-} from "./collection-model.js";
+} from "./collection-core.js";
 import type { Server } from "node:http";
 
 /** Created once, because it takes 180 ms. Every caller gets its own copy to change. */
@@ -128,7 +129,7 @@ describe("frozen comparison collection protocol", () => {
     }
     expect(nextAssignment(state, "p0")).toEqual({ exhausted: true });
     expect(nextAssignment(state, "p1").exhausted).toBe(false);
-    const report = buildComparisonReport(state.data);
+    const report = buildComparisonReport(collectedExport(state));
     expect(
       report.groups
         .filter((group) => group.stratum === null)
@@ -209,7 +210,7 @@ describe("frozen comparison collection protocol", () => {
 describe("durable single-writer response journal", () => {
   it("acknowledges one durable record for concurrent identical retries and reloads it after restart", async () => {
     const { directory, journal } = await storage();
-    const submission = current(journal.snapshot());
+    const submission = current(journal.state);
     const results = await Promise.all([
       journal.submit("p0", submission),
       journal.submit("p0", submission),
@@ -221,8 +222,8 @@ describe("durable single-writer response journal", () => {
     await journal.close();
     const reopened = await CollectorJournal.openWriter(directory);
     journals.push(reopened);
-    expect(reopened.snapshot().data.responses).toEqual(
-      journal.snapshot().data.responses,
+    expect(reopened.state.events).toEqual(
+      journal.state.events,
     );
     expect(await reopened.submit("p0", submission)).toEqual({
       saved: true,
@@ -245,16 +246,16 @@ describe("durable single-writer response journal", () => {
     await expect(
       initializeCollector(directory, manifest, credentials),
     ).rejects.toMatchObject({ code: "EEXIST" });
-    expect(journal.snapshot().data.responses).toHaveLength(0);
+    expect(journal.state.events).toHaveLength(0);
   });
   it("does not recreate a removed journal or acknowledge a failed write, and refuses further writes", async () => {
     const { directory, journal } = await storage();
-    const submission = current(journal.snapshot());
+    const submission = current(journal.state);
     await unlink(join(directory, "responses.jsonl"));
     await expect(journal.submit("p0", submission)).rejects.toMatchObject({
       code: "ENOENT",
     });
-    expect(journal.snapshot().data.responses).toHaveLength(0);
+    expect(journal.state.events).toHaveLength(0);
     await expect(journal.submit("p0", submission)).rejects.toThrow("recovery");
     await writeFile(join(directory, "responses.jsonl"), "partial", {
       mode: 0o600,
