@@ -39,18 +39,18 @@ export type ReviewReceipt = { sessionId: string } & (
 
 export interface ReviewPosition { sessionId: string; position: number }
 
+const REQUESTS: Record<Phase["kind"], ReviewRequest["kind"] | undefined> = {
+  starting: "start", reviewing: undefined, sending: undefined, finished: undefined, continuing: "continue", exhausted: undefined,
+};
+
 /** What the batch has to ask the server for before the reviewer can go on. */
 export function pendingReviewRequest(session: LocalSession): ReviewRequest | undefined {
-  const { id, token } = session;
-  switch (phaseOf(session).kind) {
-  case "starting": return { kind: "start", id, token };
-  case "continuing": return { kind: "continue", id, token };
-  case "reviewing": case "sending": case "finished": case "exhausted": return undefined;
-  }
+  const kind = REQUESTS[phaseOf(session).kind];
+  return kind && { kind, id: session.id, token: session.token };
 }
 
-export function latestSession(current: LocalSession | undefined, incoming: LocalSession): LocalSession {
-  return current && current.revision > incoming.revision ? current : incoming;
+export function latestSession(current: LocalSession, incoming: LocalSession): LocalSession {
+  return current.revision > incoming.revision ? current : incoming;
 }
 
 export class StalePositionError extends Error {
@@ -59,7 +59,8 @@ export class StalePositionError extends Error {
   }
 }
 
-function newSession(): LocalSession {
+/** A batch that has not been requested, or saved, yet. */
+export function newSession(): LocalSession {
   const bytes = [...crypto.getRandomValues(new Uint8Array(32))];
   return {
     id: crypto.randomUUID(),
@@ -136,13 +137,10 @@ export class ReviewStore {
   /** Records that the reviewer wants more words. The batch keeps its identity until the server's reply is saved. */
   nextBatch(key: string, completedId: string): Promise<LocalSession> {
     return this.update(key, saved => {
-      if (saved.id !== completedId) return saved;
-      switch (phaseOf(saved).kind) {
-      case "continuing": case "exhausted": return saved;
-      case "finished": return { ...saved, continuing: true };
-      case "starting": case "reviewing": case "sending":
-        throw new Error("Wait until all responses are received before continuing.");
-      }
+      const { kind } = phaseOf(saved);
+      if (saved.id !== completedId || kind === "continuing" || kind === "exhausted") return saved;
+      if (kind !== "finished") throw new Error("Wait until all responses are received before continuing.");
+      return { ...saved, continuing: true };
     });
   }
 

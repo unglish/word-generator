@@ -1,5 +1,5 @@
 import type { ResponseRow, ReviewExport } from "../model.js";
-import { groupBy, histogram, sum, tableRow, validateExport } from "../report.js";
+import { groupBy, histogram, minus, sum, tableRow, validateExport } from "../report.js";
 import { digest } from "../snapshot-data.js";
 import { sha256 } from "./model.js";
 import { METRICS, type Metric, type Metrics } from "./score.js";
@@ -64,8 +64,7 @@ function compareLengthBaseline(scored: Scored[], length: "written_length" | "syl
   const human = paired.map(pair => pair.human);
   const candidate = spearman(paired.map(pair => pair.machine), human);
   const shorter = spearman(paired.map(pair => -pair.size), human);
-  const delta_rho = candidate === null || shorter === null ? null : candidate - shorter;
-  return { n: paired.length, candidate_rho: candidate, shorter_is_better_rho: shorter, delta_rho };
+  return { n: paired.length, candidate_rho: candidate, shorter_is_better_rho: shorter, delta_rho: minus(candidate, shorter) };
 }
 
 function compareMetric(items: Summary[], metric: Metric) {
@@ -143,7 +142,7 @@ function joinExports(exports: ReviewExport[], artifact: MachineArtifact) {
     spelling,
     metrics: averageMetrics(group.map(draw => draw.row)),
     machine_rows: group.map(({ study_id, row }) => ({ study_id, row })),
-    ratings: ratings.get(spelling) ?? [],
+    ratings: ratings.of(spelling),
     trace_evidence: [...groupBy(group, draw => draw.row.word_digest).values()].map(([{ row, trace }]) =>
       ({ sample_id: row.sample_id, word_digest: row.word_digest, trace })),
     split: splitSpelling(spelling),
@@ -180,20 +179,20 @@ const rarest = <T extends { probability: number | null }>(components: T[]) =>
   [...components].sort((a, b) => (a.probability ?? 0) - (b.probability ?? 0)).slice(0, 3);
 
 function traceEvidence({ spelling, machine_rows, trace_evidence }: Item): string[] {
+  const scoresOf = groupBy(machine_rows.map(({ row }) => row), row => row.word_digest);
   const evidence = trace_evidence.flatMap(({ sample_id, word_digest, trace }) => {
-    const scores = machine_rows.find(({ row }) => row.word_digest === word_digest)?.row.scores;
+    if (!trace) return [];
+    const [{ scores }] = scoresOf.of(word_digest);
+    const { graphemeSelections, structural, repairs, morphology } = trace;
     return ["", `Sample ${sample_id}; word digest ${word_digest}.`, "",
       "Saved observations below describe the generated form, not a causal explanation of a human rating. Morphology explanations remain hypotheses.", "",
       "```json", JSON.stringify({
-        saved_syllables: scores?.saved_syllables,
-        rarest_constituents: rarest(scores?.sound.components ?? []),
-        lowest_probability_trigrams: rarest(scores?.orthographic.components ?? []),
-        diagnostics: scores?.sound.diagnostics,
-        stages: trace?.stages.filter(stage => digest(stage.before) !== digest(stage.after)),
-        graphemeSelections: trace?.graphemeSelections,
-        structural: trace?.structural,
-        repairs: trace?.repairs,
-        morphology: trace?.morphology,
+        saved_syllables: scores.saved_syllables,
+        rarest_constituents: rarest(scores.sound.components),
+        lowest_probability_trigrams: rarest(scores.orthographic.components),
+        diagnostics: scores.sound.diagnostics,
+        stages: trace.stages.filter(stage => digest(stage.before) !== digest(stage.after)),
+        graphemeSelections, structural, repairs, morphology,
       }, null, 2), "```"];
   });
   return ["", `### Trace evidence: ${spelling}`, ...evidence];

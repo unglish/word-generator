@@ -1,5 +1,5 @@
 import { createSeededRng } from "../../../src/index.js";
-import { groupBy, sum } from "../report.js";
+import { groupBy, minus, sum } from "../report.js";
 import { compareStrings, digest } from "../snapshot-data.js";
 import { validateComparisonExport } from "./comparison-report.js";
 import { CONDITIONS, validateEnrollment } from "./comparison-freeze.js";
@@ -39,9 +39,9 @@ export function prepareInference(data: ComparisonExport, roster?: EnrollmentRost
   const spellings = [...new Set(items.map(item => item.spelling))].sort(compareStrings);
   const sessions = groupBy(data.plan.sessions, session => session.id);
   const responses = groupBy(data.responses, response => response.item_id);
-  const ratingsOf = (item: string) => (responses.get(item) ?? []).flatMap(({ session_id, answer }) => {
+  const ratingsOf = (item: string) => responses.of(item).flatMap(({ session_id, answer }) => {
     if (answer.status !== "rated" || (cohort === "unfamiliar-only" && answer.familiar)) return [];
-    const [session] = sessions.get(session_id) ?? [];
+    const [session] = sessions.of(session_id);
     const favorable: 0 | 1 = answer.rating >= 4 ? 1 : 0;
     return [{ participant: participants.indexOf(personIn(session.participant_slot)), favorable }];
   });
@@ -91,8 +91,7 @@ export function weightedCondition({ items, factors }: PreparedInference, weights
 function estimate(items: AnalysisItem[], weights: CrossedWeights, stratum: string | null) {
   const baseline = conditionShare(select(items, "baseline", stratum), weights);
   const candidate = conditionShare(select(items, "candidate", stratum), weights);
-  const [from, to] = [baseline.share_4_5, candidate.share_4_5];
-  return { baseline, candidate, candidate_minus_baseline: from === null || to === null ? null : to - from };
+  return { baseline, candidate, candidate_minus_baseline: minus(candidate.share_4_5, baseline.share_4_5) };
 }
 
 /** Interpolates linearly between the two nearest sorted values. */
@@ -107,11 +106,12 @@ export function percentile(values: number[], probability: number): number {
 function withholdingReasons(point: ReturnType<typeof estimate>, protocol: WrittenInferenceProtocol): string[] {
   return CONDITIONS.flatMap(condition => {
     const { rated_participants, rated_spellings, draw_coverage } = point[condition];
-    return [
-      rated_participants < protocol.minimum_rated_participants ? `${condition}: insufficient rated participants` : [],
-      rated_spellings < protocol.minimum_spellings_per_condition ? `${condition}: insufficient rated spellings` : [],
-      draw_coverage < protocol.minimum_draw_coverage ? `${condition}: insufficient covered draws` : [],
-    ].flat();
+    const shortfalls = {
+      "rated participants": rated_participants < protocol.minimum_rated_participants,
+      "rated spellings": rated_spellings < protocol.minimum_spellings_per_condition,
+      "covered draws": draw_coverage < protocol.minimum_draw_coverage,
+    };
+    return Object.entries(shortfalls).filter(([, short]) => short).map(([what]) => `${condition}: insufficient ${what}`);
   });
 }
 

@@ -1,5 +1,5 @@
 import { validAnswer } from "../protocol.js";
-import { groupBy, histogram, sum, weightedShares } from "../report.js";
+import { groupBy, histogram, minus, sum, weightedShares } from "../report.js";
 import { validatePlan } from "./comparison-allocation.js";
 import { CONDITIONS } from "./comparison-freeze.js";
 import type { ComparisonExport, ComparisonItem, ComparisonResponse } from "./comparison-model.js";
@@ -38,7 +38,7 @@ function plannedWords({ comparison, plan, responses }: ComparisonExport): Planne
 function distribution(pool: ComparisonItem[], rows: Planned[], view: View) {
   const byItem = groupBy(rows, row => row.item);
   const { ratings, items, draws, shares } = weightedShares(pool.map(item =>
-    ({ draws: item.draws.length, counts: histogram(ratingsOf(byItem.get(item) ?? [], view)) })));
+    ({ draws: item.draws.length, counts: histogram(ratingsOf(byItem.of(item), view)) })));
   return {
     rated_responses: ratings, covered_items: items, covered_draws: draws,
     pool_draws: sum(pool.map(item => item.draws.length)), ...shares,
@@ -49,10 +49,7 @@ function distribution(pool: ComparisonItem[], rows: Planned[], view: View) {
 function contrast(rows: Planned[], view: View) {
   const byCondition = (condition: string) => rows.filter(row => row.item.condition === condition).map(row => ratingOf(row, view));
   const candidates = byCondition("candidate");
-  const differences = byCondition("baseline").flatMap((baseline, pair) => {
-    const candidate = candidates[pair];
-    return baseline === null || candidate === null ? [] : [candidate - baseline];
-  });
+  const differences = byCondition("baseline").flatMap((baseline, pair) => minus(candidates[pair], baseline) ?? []);
   return {
     complete_pairs: differences.length,
     incomplete_pairs: candidates.length - differences.length,
@@ -99,7 +96,7 @@ export function buildComparisonReport(data: ComparisonExport) {
     groups, participant_contrasts, position_coverage,
     item_coverage: items.map(item => ({
       item_id: item.id, condition: item.condition, stratum: item.stratum, spelling: item.spelling,
-      original_draws: item.draws.length, ratings: ratingsOf(byItem.get(item) ?? [], "all").length,
+      original_draws: item.draws.length, ratings: ratingsOf(byItem.of(item), "all").length,
     })),
     scope: "Descriptive frozen-cohort item/draw-weighted score distributions and within-slot paired contrasts only. Slots are not verified people; synthetic fixtures are not human observations. Missing/skipped/familiar responses remain explicit. No population confidence interval or speaker-preference proof.",
   };

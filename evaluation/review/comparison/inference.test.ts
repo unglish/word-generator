@@ -15,6 +15,7 @@ import {
 } from "./comparison-inference.js";
 import type {
   ComparisonExport,
+  Condition,
   EnrollmentRoster,
   WrittenInferenceProtocol,
 } from "./comparison-model.js";
@@ -84,169 +85,49 @@ function roster(data: ComparisonExport): EnrollmentRoster {
   return { ...content, digest: digest(content) };
 }
 
+/** An item with a rating, favorable or not, from each of the numbered participants. */
+function item(
+  condition: Condition, spelling: number, draws: number, ...ratings: [participant: number, favorable: 0 | 1][]
+): PreparedInference["items"][number] {
+  return {
+    id: `${condition}-${spelling}`, condition, stratum: "all", spelling, draws,
+    ratings: ratings.map(([participant, favorable]) => ({ participant, favorable })),
+  };
+}
+const prepare = (participants: string[], spellings: string[], items: PreparedInference["items"]): PreparedInference =>
+  ({ identity_basis: "development-fixture", factors: { participants, spellings }, items });
+const share = (prepared: PreparedInference, participants: number[], spellings: number[], condition: Condition = "baseline") =>
+  weightedCondition(prepared, { participants, spellings }, condition, null).share_4_5;
+
 describe("crossed participant/spelling weighting", () => {
   it("uses fixed eligible-rating counts and preserves original draw multiplicity", () => {
-    const prepared: PreparedInference = {
-      identity_basis: "development-fixture",
-      factors: { participants: ["a", "b", "c"], spellings: ["x", "y", "z"] },
-      items: [
-        {
-          id: "bx",
-          condition: "baseline",
-          stratum: "all",
-          spelling: 0,
-          draws: 2,
-          ratings: [
-            { participant: 0, favorable: 1 },
-            { participant: 1, favorable: 0 },
-          ],
-        },
-        {
-          id: "by",
-          condition: "baseline",
-          stratum: "all",
-          spelling: 1,
-          draws: 1,
-          ratings: [{ participant: 2, favorable: 0 }],
-        },
-        {
-          id: "cx",
-          condition: "candidate",
-          stratum: "all",
-          spelling: 0,
-          draws: 1,
-          ratings: [{ participant: 2, favorable: 1 }],
-        },
-        {
-          id: "cz",
-          condition: "candidate",
-          stratum: "all",
-          spelling: 2,
-          draws: 1,
-          ratings: [{ participant: 0, favorable: 1 }],
-        },
-      ],
-    };
-    expect(
-      weightedCondition(
-        prepared,
-        { participants: [1, 1, 1], spellings: [1, 1, 1] },
-        "baseline",
-        null,
-      ).share_4_5,
-    ).toBeCloseTo(1 / 3);
-    const weights = { participants: [3, 1, 2], spellings: [2, 1, 1] };
-    expect(
-      weightedCondition(prepared, weights, "baseline", null).share_4_5,
-    ).toBeCloseTo(0.6);
-    expect(
-      weightedCondition(prepared, weights, "candidate", null).share_4_5,
-    ).toBe(1);
-    for (const invalid of [
-      { participants: [3, 0, 2], spellings: [2, 1, 1] },
-      { participants: [3, 1, 2], spellings: [2, 1] },
-      { participants: [Infinity, 1, 2], spellings: [2, 1, 1] },
-    ])
-      expect(() =>
-        weightedCondition(prepared, invalid, "baseline", null),
-      ).toThrow();
+    const prepared = prepare(["a", "b", "c"], ["x", "y", "z"], [
+      item("baseline", 0, 2, [0, 1], [1, 0]),
+      item("baseline", 1, 1, [2, 0]),
+      item("candidate", 0, 1, [2, 1]),
+      item("candidate", 2, 1, [0, 1]),
+    ]);
+    expect(share(prepared, [1, 1, 1], [1, 1, 1])).toBeCloseTo(1 / 3);
+    expect(share(prepared, [3, 1, 2], [2, 1, 1])).toBeCloseTo(0.6);
+    expect(share(prepared, [3, 1, 2], [2, 1, 1], "candidate")).toBe(1);
+    expect(() => share(prepared, [3, 0, 2], [2, 1, 1])).toThrow();
+    expect(() => share(prepared, [3, 1, 2], [2, 1])).toThrow();
+    expect(() => share(prepared, [Infinity, 1, 2], [2, 1, 1])).toThrow();
   });
   it("rescales factor axes without changing finite extreme-weight favorable shares", () => {
-    const prepared: PreparedInference = {
-      identity_basis: "development-fixture",
-      factors: { participants: ["reader"], spellings: ["word"] },
-      items: [
-        {
-          id: "item",
-          condition: "baseline",
-          stratum: "all",
-          spelling: 0,
-          draws: 2,
-          ratings: [{ participant: 0, favorable: 1 }],
-        },
-      ],
-    };
-    expect(
-      weightedCondition(
-        prepared,
-        { participants: [Number.MAX_VALUE], spellings: [1] },
-        "baseline",
-        null,
-      ).share_4_5,
-    ).toBe(1);
-    expect(
-      weightedCondition(
-        prepared,
-        { participants: [Number.MIN_VALUE], spellings: [Number.MIN_VALUE] },
-        "baseline",
-        null,
-      ).share_4_5,
-    ).toBe(1);
+    const prepared = prepare(["reader"], ["word"], [item("baseline", 0, 2, [0, 1])]);
+    expect(share(prepared, [Number.MAX_VALUE], [1])).toBe(1);
+    expect(share(prepared, [Number.MIN_VALUE], [Number.MIN_VALUE])).toBe(1);
   });
   it("keeps reader uncertainty when each item has only one eligible rating", () => {
-    const prepared: PreparedInference = {
-      identity_basis: "development-fixture",
-      factors: {
-        participants: ["reader-a", "reader-b"],
-        spellings: ["word-a", "word-b"],
-      },
-      items: [
-        {
-          id: "a",
-          condition: "baseline",
-          stratum: "all",
-          spelling: 0,
-          draws: 1,
-          ratings: [{ participant: 0, favorable: 1 }],
-        },
-        {
-          id: "b",
-          condition: "baseline",
-          stratum: "all",
-          spelling: 1,
-          draws: 1,
-          ratings: [{ participant: 1, favorable: 0 }],
-        },
-      ],
-    };
-    expect(
-      weightedCondition(
-        prepared,
-        { participants: [1, 1], spellings: [1, 1] },
-        "baseline",
-        null,
-      ).share_4_5,
-    ).toBe(0.5);
-    expect(
-      weightedCondition(
-        prepared,
-        { participants: [3, 1], spellings: [1, 1] },
-        "baseline",
-        null,
-      ).share_4_5,
-    ).toBe(0.75);
-    expect(
-      weightedCondition(
-        prepared,
-        {
-          participants: [Number.MAX_VALUE, Number.MAX_VALUE],
-          spellings: [1, 1],
-        },
-        "baseline",
-        null,
-      ).share_4_5,
-    ).toBe(0.5);
-    expect(() =>
-      weightedCondition(
-        prepared,
-        {
-          participants: [Number.MAX_VALUE, Number.MIN_VALUE],
-          spellings: [1, 1],
-        },
-        "baseline",
-        null,
-      ),
-    ).toThrow("representable");
+    const prepared = prepare(["reader-a", "reader-b"], ["word-a", "word-b"], [
+      item("baseline", 0, 1, [0, 1]),
+      item("baseline", 1, 1, [1, 0]),
+    ]);
+    expect(share(prepared, [1, 1], [1, 1])).toBe(0.5);
+    expect(share(prepared, [3, 1], [1, 1])).toBe(0.75);
+    expect(share(prepared, [Number.MAX_VALUE, Number.MAX_VALUE], [1, 1])).toBe(0.5);
+    expect(() => share(prepared, [Number.MAX_VALUE, Number.MIN_VALUE], [1, 1])).toThrow("representable");
   });
   it("uses one global factor for a spelling shared across conditions", () => {
     const data = fixture(),

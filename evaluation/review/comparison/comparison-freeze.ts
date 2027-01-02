@@ -68,8 +68,8 @@ export function validateEnrollment({ digest: comparison_digest, registration }: 
   const { entries } = roster;
   check("enrollment roster", {
     "the version must be written-enrollment-v1": roster.version === "written-enrollment-v1",
-    "it belongs to another comparison": roster.comparison_digest === comparison_digest,
-    "its content changed": hash === digest(content),
+    "it must be for this comparison": roster.comparison_digest === comparison_digest,
+    "its content must match its digest": hash === digest(content),
     "the verification method must be described": isText(roster.verification_method),
     "it must name every planned slot once":
       digest(entries.map(entry => entry.participant_slot).sort()) === digest([...registration.participant_slots].sort()),

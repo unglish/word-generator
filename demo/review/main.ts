@@ -1,7 +1,7 @@
 import { RUBRIC } from "../../evaluation/review/protocol.js";
 import type { Answer, Assignment, Rubric } from "../../evaluation/review/protocol.js";
 import { ApiError, ReviewApi } from "./api.js";
-import { latestSession, pendingReviewRequest, phaseOf, ReviewStore, StalePositionError } from "./local.js";
+import { latestSession, newSession, pendingReviewRequest, phaseOf, ReviewStore, StalePositionError } from "./local.js";
 import type { LocalSession, Phase, ReviewPosition } from "./local.js";
 
 function element(id: string): HTMLElement;
@@ -29,7 +29,8 @@ const connect = (id: string) => ({ key: `${url}|${id}`, api: new ReviewApi(url, 
 
 let review = connect(study);
 let store: ReviewStore;
-let session: LocalSession | undefined;
+/** The newest saved batch, or an unsaved one before the reviewer starts. */
+let session = newSession();
 /** Set when the page cannot go on until it is reloaded. */
 let halted: "storage" | "refused" | undefined;
 let busy = false;
@@ -101,18 +102,17 @@ function showFinished(kind: keyof typeof FINISHED, { rubric }: Assignment): void
 function statusText(pending: number): string {
   if (halted === "storage") return "Review paused: local storage is unavailable.";
   if (pending) return `${pending} ${pending === 1 ? "response" : "responses"} saved on this device; waiting to send.`;
-  return session?.assignment ? "All submitted responses have been received." : "Your progress will be saved on this device.";
+  return session.assignment ? "All submitted responses have been received." : "Your progress will be saved on this device.";
 }
 
 function render(): void {
-  const phase: Phase = session ? phaseOf(session) : { kind: "starting" };
+  const phase = phaseOf(session);
+  const pending = session.outbox.length;
   element("intro").hidden = phase.kind !== "starting";
   element("review").hidden = phase.kind !== "reviewing";
-  element("finished").hidden = phase.kind === "starting" || phase.kind === "reviewing";
-  if (session && phase.kind === "reviewing") showWord(session, phase.assignment);
-  else if (phase.kind !== "starting" && phase.kind !== "reviewing") showFinished(phase.kind, phase.assignment);
-
-  const pending = session?.outbox.length ?? 0;
+  element("finished").hidden = !(phase.kind in FINISHED);
+  if (phase.kind === "reviewing") showWord(session, phase.assignment);
+  else if (phase.kind !== "starting") showFinished(phase.kind, phase.assignment);
   element("status").textContent = statusText(pending);
   retry.hidden = halted !== undefined || (!pending && !error.textContent);
   start.textContent = busy ? "Loading your words…" : "Start reviewing";
@@ -169,7 +169,7 @@ async function advance(step: () => Promise<LocalSession>): Promise<void> {
  * wait, so quick answering during a short fault does not delay recovery.
  */
 async function flush(timedRetry = false): Promise<void> {
-  if (sending || halted || !session?.assignment) return;
+  if (sending || halted) return;
   sending = true;
   clearTimeout(timer);
   try {
@@ -197,16 +197,18 @@ async function flush(timedRetry = false): Promise<void> {
 function answer(judgment: Answer): void {
   if (!shown) return;
   const position = shown;
-  const note = element("comment-field").hidden ? null : comment.value.trim() || null;
+  const note = comment.value.trim() || null;
   void advance(() => store.enqueue(review.key, position, { ...judgment, comment: note }));
 }
 
+/** Goes on with what was saved. Before the reviewer starts, nothing is. */
 async function resume(): Promise<void> {
-  if (!session || halted) return;
+  if (halted) return;
   retryCount = 0;
   try {
-    const saved = accept(await store.get(review.key) ?? session);
-    if (pendingReviewRequest(saved)) void advance(() => store.ensure(review.key));
+    const saved = await store.get(review.key);
+    if (!saved) return;
+    if (pendingReviewRequest(accept(saved))) void advance(() => store.ensure(review.key));
     else void flush();
   } catch (failure) {
     fail(failure);
@@ -214,10 +216,7 @@ async function resume(): Promise<void> {
 }
 
 start.addEventListener("click", () => void advance(() => store.ensure(review.key)));
-more.addEventListener("click", () => {
-  const completed = session;
-  if (completed) void advance(() => store.nextBatch(review.key, completed.id));
-});
+more.addEventListener("click", () => void advance(() => store.nextBatch(review.key, session.id)));
 form.addEventListener("change", render);
 form.addEventListener("submit", event => {
   event.preventDefault();
@@ -225,11 +224,6 @@ form.addEventListener("submit", event => {
   if (rating) answer({ status: "rated", rating: Number(rating.value), familiar: familiar.checked });
 });
 skip.addEventListener("click", () => answer({ status: "skipped", rating: null, familiar: null }));
-retry.addEventListener("click", () => void resume());
-window.addEventListener("online", () => void resume());
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") void resume();
-});
 
 async function initialize(): Promise<void> {
   if (!url || !publishableKey || !study) {
@@ -238,18 +232,19 @@ async function initialize(): Promise<void> {
   }
   try {
     store = await ReviewStore.open();
-    session = await store.get(review.key);
-    if (!session && study === "written-v2-baseline") {
+    if (study === "written-v2-baseline" && !await store.get(review.key)) {
       // A reviewer who left the first study unfinished finishes it before starting the second.
       const first = connect("written-v1-baseline");
       const saved = await store.get(first.key);
-      if (saved && ["reviewing", "sending"].includes(phaseOf(saved).kind)) {
-        review = first;
-        session = saved;
-      }
+      if (saved && ["reviewing", "sending"].includes(phaseOf(saved).kind)) review = first;
     }
+    retry.addEventListener("click", () => void resume());
+    window.addEventListener("online", () => void resume());
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") void resume();
+    });
+    await resume();
     render();
-    void resume();
   } catch (failure) {
     fail(failure);
   }

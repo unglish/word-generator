@@ -4,12 +4,19 @@ import type { ResponseRow, ReviewExport, Sample } from "./model.js";
 
 export const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-export function groupBy<K, V>(values: V[], keyOf: (value: V) => K): Map<K, V[]> {
-  const groups = new Map<K, V[]>();
+/** The difference, or null if either value is missing. */
+export const minus = (a: number | null, b: number | null) => a === null || b === null ? null : a - b;
+
+/** Values by key. A key without values has an empty group. */
+class Groups<K, V> extends Map<K, V[]> {
+  of(key: K): V[] { return this.get(key) ?? []; }
+}
+export function groupBy<K, V>(values: V[], keyOf: (value: V) => K): Groups<K, V> {
+  const groups = new Groups<K, V>();
   for (const value of values) {
-    const group = groups.get(keyOf(value));
-    if (group) group.push(value);
-    else groups.set(keyOf(value), [value]);
+    const key = keyOf(value), group = groups.of(key);
+    group.push(value);
+    groups.set(key, group);
   }
   return groups;
 }
@@ -62,7 +69,7 @@ function itemSummaries({ samples, responses }: ReviewExport) {
   const spellings = new Map(samples.map(sample => [sample.id, sample.spelling]));
   const bySpelling = groupBy(responses, response => spellings.get(response.sample_id));
   return [...groupBy(samples, sample => sample.spelling)].map(([spelling, draws]) => {
-    const answers = bySpelling.get(spelling) ?? [];
+    const answers = bySpelling.of(spelling);
     const rated = answers.filter(answer => answer.status === "rated");
     const unfamiliar = rated.filter(answer => !answer.familiar);
     return {
@@ -81,7 +88,7 @@ type ItemSummary = ReturnType<typeof itemSummaries>[number];
 
 function distribution(samples: Sample[], items: ItemSummary[], counts: "distribution" | "unfamiliar_distribution") {
   const draws = groupBy(samples, sample => sample.spelling);
-  const drawn = items.map(item => ({ draws: draws.get(item.spelling)?.length ?? 0, counts: item[counts] }));
+  const drawn = items.map(item => ({ draws: draws.of(item.spelling).length, counts: item[counts] }));
   const result = weightedShares(drawn.filter(item => item.draws));
   return {
     eligible_ratings: result.ratings,
@@ -134,7 +141,7 @@ export function buildReport(data: ReviewExport) {
       distinct_spellings: items.length,
       rated_spellings: items.filter(item => item.ratings > 0).length,
       sessions_started: sessions.length,
-      sessions_completed: sessions.filter(({ id, assignments }) => answered.get(id)?.length === assignments.length).length,
+      sessions_completed: sessions.filter(({ id, assignments }) => answered.of(id).length === assignments.length).length,
       ratings,
       skips: sum(items.map(item => item.skips)),
       spellings_with_three_sessions: items.filter(item => item.sessions >= 3).length,
@@ -217,7 +224,7 @@ export function responseCsv(data: ReviewExport): string {
     position: row => row.position,
     sample_id: row => row.sample_id,
     spelling,
-    draw_indices: row => draws.get(spelling(row))?.map(sample => sample.draw_index).join(";"),
+    draw_indices: row => draws.of(spelling(row)).map(sample => sample.draw_index).join(";"),
     status: row => row.status,
     rating: row => row.rating,
     familiar: row => row.familiar,
