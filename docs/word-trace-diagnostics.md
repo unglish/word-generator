@@ -119,7 +119,7 @@ Boundary diagnostics now emit dedicated structured events:
 
 ## Recommended Workflow
 
-1. Run canonical analysis (`node scripts/analyze-cmu-trigrams.mjs`).
+1. Run canonical analysis (`npm run analyze:trigrams`).
 2. Pick one extreme pattern (highest ratio or largest negative ratio).
 3. Generate a focused sample and trace a subset.
 4. Assign every traced example to a root-cause bucket.
@@ -152,8 +152,8 @@ on the current generator before drawing conclusions.
 
 ## Focused common-word probes
 
-Run `npm run analyze:common-words` to measure coverage and inspect missing
-words. For a specific root, compare the [fitted writer's initial choices](./fitted-writer.md#initial-spellings)
+Run `npm run analyze:common-words` to count each common word and list the
+missing ones. For a specific root, compare the [fitted writer's initial choices](./fitted-writer.md#initial-spellings)
 with `trace.graphemeSelections`.
 
 ## Exact base-word edit provenance

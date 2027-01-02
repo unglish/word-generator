@@ -1,295 +1,214 @@
 /**
- * Calibrate phoneme gate limits from multi-seed spread.
+ * Proposes limits for the phoneme gate from how much its measurements vary between seeds.
  *
- * Runs the exact measurement of `src/core/phoneme-quality.test.ts` (same sample
- * size, normalization and metric code) on many seeds, then proposes limits
- * at the worst observed value widened by k sample standard deviations. Inventory
- * coverage remains fixed at zero; violating runs cannot produce proposals.
+ *   npm run calibrate:phonemes -- [--stage roots|finished] [--count 30 | --seeds 42,7,...] [--k 3] [--jobs 8]
+ *     [--root-engine joint-rime-onset] [--generator-root /path/to/another/checkout] [--output file.json]
  *
- *   npm run calibrate:phonemes -- [--stage roots|finished] [--seeds 42,7,...] [--root-engine joint-rime-onset] [--count 30] [--k 3] [--jobs 8] [--output file.json]
- *
- * Default seeds are 42 plus seeds whose Mulberry32 streams start evenly spaced
- * around the 2^32 cycle, so no two runs share a stretch of the caller's stream
- * and no word key repeats between runs. Each word's stage streams are other
- * windows on the same cycle and can overlap between runs
- * (docs/stage-random-streams.md). Custom seeds are checked for overlap using the
- * draws each run actually consumed.
+ * Makes the same measurement as `src/core/phoneme-quality.test.ts` on each seed. A limit is the worst value seen,
+ * widened by k sample standard deviations. A seed with a sound that English lacks, or without one that it has,
+ * ends the run without proposals, because covering the inventory is a requirement and not a matter of spread.
  */
-import { spawn } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import { cpus } from "node:os";
-import { join, resolve } from "node:path";
+import { execFile } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseArgs } from "node:util";
+import { parseArgs, promisify } from "node:util";
+import ordinaryLengths from "../data/cmu/ordinary/lengths.json";
+import ordinaryPhonemes from "../data/cmu/ordinary/phonemes.json";
+import normalization from "../data/cmu/phoneme-normalization.json";
+import stageReferences from "../evaluation/corpus/stage-references.json";
 import { checkoutOptions, loadGenerator, withRootEngine } from "../evaluation/quality/generator-checkout.js";
+import thresholds from "../src/config/phoneme-thresholds.json";
+import { countNormalizedPhonemes } from "../src/core/phoneme-normalization.js";
+import { computePhonemeQualityMetrics, type PhonemeComparisonRow } from "../src/core/phoneme-quality.js";
 import { lengthTotalVariationPct, meanSyllableGap } from "../src/core/stage-quality.js";
-import { countNormalizedPhonemes, type PhonemeNormalization } from "../src/core/phoneme-normalization.js";
-import { computePhonemeQualityMetrics } from "../src/core/phoneme-quality.js";
+import type { Word } from "../src/types.js";
 import { createSeededRng } from "../src/utils/random.js";
-import { proposeLimits, type SeedResult } from "./lib/phoneme-calibration.js";
+import { isMain, parseSeeds, wholeNumber } from "./lib/cli.js";
+import { table } from "./lib/report.js";
 
-const REPO_ROOT = join(fileURLToPath(import.meta.url), "..", "..");
-const THRESHOLDS_PATH = join(REPO_ROOT, "src", "config", "phoneme-thresholds.json");
 type Stage = "roots" | "finished";
 
-const CYCLE = 2n ** 32n;
-const MULBERRY_INCREMENT = 0x6d2b79f5n;
-/**
- * Each word takes exactly two draws from the caller's stream since #556. A
- * `--generator-root` checkout may predate #556, when a lexicon word took about
- * 86, so the check before the run assumes the old conservative 100 for any
- * other checkout. The check after the run uses the draws each run actually took.
- */
-const DRAWS_PER_WORD = 2;
-const OTHER_CHECKOUT_DRAWS_PER_WORD = 100;
+/** The gate's limits, and the decimals that each is rounded to. */
+const DECIMALS = {
+  maxTotalVariationPct: 2,
+  maxOverRepresentation: 3,
+  minRepresentation: 3,
+  maxAbsoluteGapPct: 3,
+  maxGeneratedOnlyMassPct: 0,
+  maxCmuOnlyKeyCount: 0,
+  maxRootFinalCodaTV: 2,
+  maxFinishedSyllableTV: 2,
+  maxFinishedMeanSyllableGap: 4,
+};
+type Limit = keyof typeof DECIMALS;
 
-interface Thresholds {
-  sampleSize: number;
+export interface SeedResult {
   seed: number;
-  minCommonBaselinePct: number;
-  [limit: string]: number | string;
+  /** Generated sounds that normalization rejects. */
+  rejected: number;
+  /** What each limit of the stage is compared with. */
+  measured: Partial<Record<Limit, number>>;
+  /** Only reported. */
+  sharedPearsonR: number;
+  phonemes: PhonemeComparisonRow[];
 }
 
-function loadJson<T>(path: string): T {
-  return JSON.parse(readFileSync(path, "utf8")) as T;
-}
-
-async function measureSeed(seed: number, thresholds: Thresholds, stage: Stage, generatorRoot: string, referencePath: string, rootEngine?: string): Promise<SeedResult> {
+async function measureSeed(seed: number, stage: Stage, generatorRoot: string, rootEngine?: string): Promise<SeedResult> {
   const api = await loadGenerator(generatorRoot);
-  const generator = rootEngine
-    ? api.createGenerator?.(withRootEngine(api.englishConfig, rootEngine))
-    : api;
-  if (!generator) throw new Error(`Generator checkout ${generatorRoot} cannot select a root engine.`);
-  const normalization = loadJson<PhonemeNormalization>(join(REPO_ROOT, "data", "cmu", "phoneme-normalization.json"));
-  const reference = loadJson<{
-    roots: { phonemes: Record<string, number>; finalCodaLengths: Record<string, number> };
-  }>(
-    referencePath,
-  );
-  const ordinaryLengths = loadJson<{ syllables: Record<string, number> }>(join(REPO_ROOT, "data", "cmu", "ordinary", "lengths.json"));
-  const baselineCounts = stage === "roots"
-    ? reference.roots.phonemes
-    : loadJson<Record<string, number>>(join(REPO_ROOT, "data", "cmu", "ordinary", "phonemes.json"));
-  const stream = createSeededRng(seed);
-  let draws = 0;
-  const rand = () => {
-    draws++;
-    return stream();
-  };
-  const options = checkoutOptions(api, { rand, morphology: stage === "finished" });
-  // Same words as the gate's `generateWords(n, { seed })`, which loops over one shared stream;
-  // streaming avoids holding every word in memory.
+  const generator = rootEngine ? api.createGenerator?.(withRootEngine(api.englishConfig, rootEngine)) : api;
+  if (!generator) throw new Error(`The generator in ${generatorRoot} cannot select a root engine.`);
+  const options = checkoutOptions(api, { rand: createSeededRng(seed), morphology: stage === "finished" });
   const syllables: Record<string, number> = {};
-  const finalCodaLengths: Record<string, number> = {};
-  function* words() {
+  const finalCodas: Record<string, number> = {};
+  // One word at a time, because all of them would not fit in memory. They are those of `generateWords(n, { seed })`.
+  function* words(): Generator<Word> {
     for (let i = 0; i < thresholds.sampleSize; i++) {
-      const word = generator.generateWord(options);
-      const length = word.syllables.length;
+      const word = generator!.generateWord(options);
+      const { length } = word.syllables;
+      const coda = word.syllables[length - 1].coda.length;
       syllables[length] = (syllables[length] ?? 0) + 1;
-      if (stage === "roots") {
-        const coda = word.syllables.at(-1)!.coda.length;
-        finalCodaLengths[coda] = (finalCodaLengths[coda] ?? 0) + 1;
-      }
+      finalCodas[coda] = (finalCodas[coda] ?? 0) + 1;
       yield word;
     }
   }
   const { counts, losses } = countNormalizedPhonemes(words(), normalization);
-  const metrics = computePhonemeQualityMetrics(counts, baselineCounts, thresholds.minCommonBaselinePct);
-  const [over] = metrics.topOverRepresented;
-  const [under] = metrics.topUnderRepresented;
-  const [gap] = metrics.topAbsoluteGap;
+  const { roots } = stageReferences;
+  const reference = { roots: roots.phonemes, finished: ordinaryPhonemes }[stage];
+  const metrics = computePhonemeQualityMetrics(counts, reference, thresholds.minCommonBaselinePct);
   return {
     seed,
-    draws,
-    normalizationLosses: Object.values(losses).reduce((a, b) => a + b, 0),
+    rejected: Object.values(losses).reduce((a, b) => a + b, 0),
+    measured: {
+      maxTotalVariationPct: metrics.totalVariationPct,
+      maxOverRepresentation: metrics.topOverRepresented[0].ratio,
+      minRepresentation: metrics.topUnderRepresented[0].ratio,
+      maxAbsoluteGapPct: metrics.topAbsoluteGap[0].absGapPct,
+      maxGeneratedOnlyMassPct: metrics.nonCmuMassPct,
+      maxCmuOnlyKeyCount: metrics.cmuOnlyKeyCount,
+      ...stage === "roots"
+        ? { maxRootFinalCodaTV: lengthTotalVariationPct(finalCodas, roots.finalCodaLengths) }
+        : {
+          maxFinishedSyllableTV: lengthTotalVariationPct(syllables, ordinaryLengths.syllables),
+          maxFinishedMeanSyllableGap: meanSyllableGap(syllables, ordinaryLengths.syllables),
+        },
+    },
     sharedPearsonR: metrics.sharedPearsonR,
-    totalVariationPct: metrics.totalVariationPct,
-    nonCmuMassPct: metrics.nonCmuMassPct,
-    maxOverRepresentation: over.ratio,
-    maxOverPhoneme: over.phoneme,
-    minRepresentation: under.ratio,
-    minRepPhoneme: under.phoneme,
-    maxAbsoluteGapPct: gap.absGapPct,
-    maxGapPhoneme: gap.phoneme,
-    cmuOnlyKeyCount: metrics.cmuOnlyKeyCount,
     phonemes: metrics.topOverRepresented,
-    counts,
-    syllables,
-    ...stage === "roots"
-      ? { finalCodaLengths, rootFinalCodaTV: lengthTotalVariationPct(finalCodaLengths, reference.roots.finalCodaLengths) }
-      : { finishedSyllableTV: lengthTotalVariationPct(syllables, ordinaryLengths.syllables),
-          finishedMeanSyllableGap: meanSyllableGap(syllables, ordinaryLengths.syllables) },
   };
 }
 
-/** Index of a seed's starting state in the Mulberry32 cycle (state advances by a fixed odd increment). */
-function streamPosition(seed: number): bigint {
-  return (((BigInt(seed) * INCREMENT_INVERSE) % CYCLE) + CYCLE) % CYCLE;
+/** Rounds away from the observed values. The tiny step absorbs binary fractions such as 0.30000000000000004. */
+function roundOutward(value: number, limit: Limit): number {
+  const scale = 10 ** DECIMALS[limit];
+  const steps = limit.startsWith("min") ? Math.floor(value * scale + 1e-9) : Math.ceil(value * scale - 1e-9);
+  return steps / scale + 0; // Never -0.
 }
 
-function modInverse(a: bigint, m: bigint): bigint {
-  let [oldR, r, oldS, s] = [a, m, 1n, 0n];
-  while (r !== 0n) {
-    const q = oldR / r;
-    [oldR, r] = [r, oldR - q * r];
-    [oldS, s] = [s, oldS - q * s];
-  }
-  return ((oldS % m) + m) % m;
-}
+export function proposeLimits(results: SeedResult[], k: number) {
+  const violations = results.flatMap(({ seed, rejected, measured }) => [
+    rejected && `seed ${seed}: ${rejected} rejected phoneme tokens`,
+    measured.maxGeneratedOnlyMassPct && `seed ${seed}: non-CMU generated mass ${measured.maxGeneratedOnlyMassPct}% (required: 0%)`,
+    measured.maxCmuOnlyKeyCount && `seed ${seed}: ${measured.maxCmuOnlyKeyCount} missing CMU phonemes (required: 0)`,
+  ].filter(Boolean));
+  if (violations.length) throw new Error(`Cannot calibrate phoneme limits: coverage requirements failed.\n${violations.join("\n")}`);
 
-const INCREMENT_INVERSE = modInverse(MULBERRY_INCREMENT, CYCLE);
-
-/** 42 first, then seeds whose streams start at evenly spaced cycle positions after it. */
-function evenlySpacedSeeds(anchor: number, count: number): number[] {
-  const step = CYCLE / BigInt(count);
-  return Array.from({ length: count }, (_, i) => Number((BigInt(anchor) + BigInt(i) * step * MULBERRY_INCREMENT) % CYCLE));
-}
-
-function findOverlaps(runs: Array<Pick<SeedResult, "seed" | "draws">>): string[] {
-  const overlaps: string[] = [];
-  for (const a of runs) {
-    for (const b of runs) {
-      if (a === b) continue;
-      const ahead = (streamPosition(b.seed) - streamPosition(a.seed) + CYCLE) % CYCLE;
-      if (ahead < BigInt(a.draws)) overlaps.push(`seed ${b.seed} starts ${ahead} draws into seed ${a.seed}'s run`);
-    }
-  }
-  return overlaps;
-}
-
-function runWorker(seed: number, stage: Stage, generatorRoot: string, referencePath: string, rootEngine?: string): Promise<SeedResult> {
-  return new Promise((resolve, reject) => {
-    const script = fileURLToPath(import.meta.url);
-    const args = [...process.execArgv, script, "--worker-seed", String(seed), "--stage", stage, "--generator-root", generatorRoot, "--reference", referencePath];
-    if (rootEngine) args.push("--root-engine", rootEngine);
-    const child = spawn(process.execPath, args, {
-      stdio: ["ignore", "pipe", "inherit"],
-    });
-    let stdout = "";
-    child.stdout.on("data", chunk => (stdout += chunk));
-    child.on("error", reject);
-    child.on("close", code => {
-      if (code !== 0) reject(new Error(`seed ${seed} exited with ${code}`));
-      else resolve(JSON.parse(stdout) as SeedResult);
-    });
+  const limits = Object.keys(DECIMALS) as Limit[];
+  return limits.flatMap(limit => {
+    const values = results.flatMap(({ measured }) => measured[limit] ?? []);
+    if (!values.length) return []; // A limit of the other stage.
+    const [min, max] = [Math.min(...values), Math.max(...values)];
+    const mean = values.reduce((a, b) => a + b, 0) / values.length;
+    const sd = Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1));
+    return [{ limit, min, max, mean, sd, proposed: roundOutward(limit.startsWith("min") ? min - k * sd : max + k * sd, limit) }];
   });
 }
 
-async function mapConcurrent<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
-  const results: R[] = new Array(items.length);
-  let next = 0;
-  const lanes = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (next < items.length) {
-      const i = next++;
-      results[i] = await fn(items[i]);
-      process.stderr.write(`  seed ${items[i]} done (${results.filter(Boolean).length}/${items.length})\n`);
+/** Mulberry32 adds this to its state for each number, so all seeds are places on one cycle of 2^32 states. */
+const INCREMENT = 0x6d2b79f5;
+/** Multiplying by this undoes multiplying by INCREMENT. */
+const INVERSE = 0xdc58aa5d;
+const CYCLE = 2 ** 32;
+/** The generator takes two numbers from its caller for each word. */
+const DRAWS_PER_RUN = 2 * thresholds.sampleSize;
+
+/** The gate's own seed, and others whose streams start evenly spaced around the cycle from there. */
+export function evenlySpacedSeeds(count: number): number[] {
+  const step = Math.floor(CYCLE / count);
+  return Array.from({ length: count }, (_, i) => (thresholds.seed + Math.imul(i * step, INCREMENT)) >>> 0);
+}
+
+/** Seeds whose run goes on into the start of another seed's run. */
+export function overlappingSeeds(seeds: number[]): number[] {
+  const place = (seed: number) => Math.imul(seed, INVERSE) >>> 0;
+  return seeds.filter(a => seeds.some(b => a !== b && (place(b) - place(a) + CYCLE) % CYCLE < DRAWS_PER_RUN));
+}
+
+/** Measures each seed in a process of its own, `jobs` at a time. */
+async function measureInProcesses(seeds: number[], jobs: number): Promise<SeedResult[]> {
+  const run = promisify(execFile);
+  const results: SeedResult[] = [];
+  const waiting = [...seeds.entries()];
+  const work = async () => {
+    for (let next = waiting.shift(); next; next = waiting.shift()) {
+      const [i, seed] = next;
+      const args = [...process.execArgv, fileURLToPath(import.meta.url), ...process.argv.slice(2), "--worker-seed", String(seed)];
+      results[i] = JSON.parse((await run(process.execPath, args)).stdout);
+      console.error(`  seed ${seed} done`);
     }
-  });
-  await Promise.all(lanes);
+  };
+  await Promise.all(Array.from({ length: jobs }, work));
   return results;
-}
-
-function fmt(value: number, decimals = 4): string {
-  return value.toFixed(decimals);
-}
-
-function printReport(results: SeedResult[], thresholds: Thresholds, k: number, stage: Stage) {
-  const proposals = proposeLimits(results, k);
-  console.log(`\nPer-seed metrics (${thresholds.sampleSize} words, lexicon, ${stage})\n`);
-  console.log("| Seed | Draws | Total variation % | Pearson r (report-only) | Worst over | Worst under | Worst abs gap % | Non-CMU % | CMU-only |");
-  console.log("|---:|---:|---:|---:|---|---|---|---:|---:|");
-  for (const r of results) {
-    console.log(
-      `| ${r.seed} | ${r.draws} | ${fmt(r.totalVariationPct)} | ${fmt(r.sharedPearsonR, 5)} | /${r.maxOverPhoneme}/ ${fmt(r.maxOverRepresentation)} | ` +
-        `/${r.minRepPhoneme}/ ${fmt(r.minRepresentation)} | /${r.maxGapPhoneme}/ ${fmt(r.maxAbsoluteGapPct)} | ` +
-        `${fmt(r.nonCmuMassPct)} | ${r.cmuOnlyKeyCount} |`,
-    );
-  }
-  console.log(`\nSpread and proposed limits (k = ${k}; upper = max + k·SD, lower = min − k·SD, rounded outward; inventory coverage fixed at 0)\n`);
-  console.log("| Limit | Min | Max | Mean | SD | Current | Proposed |");
-  console.log("|---|---:|---:|---:|---:|---:|---:|");
-  for (const p of proposals) {
-    console.log(
-      `| ${p.limit} | ${fmt(p.min, 5)} | ${fmt(p.max, 5)} | ${fmt(p.mean, 5)} | ${fmt(p.sd, 5)} | ${thresholds[p.limit]} | ${p.proposed} |`,
-    );
-  }
-  return proposals;
-}
-
-function parseSeeds(input: string): number[] {
-  const tokens = input.split(",").map(token => token.trim());
-  const seeds = tokens.map(Number);
-  if (tokens.some(token => !token) || seeds.some(s => !Number.isSafeInteger(s) || s < 0 || s > 0xffffffff)) {
-    throw new Error("Seeds must be unsigned 32-bit integers.");
-  }
-  if (new Set(seeds).size !== seeds.length) throw new Error("Seeds must be distinct.");
-  return seeds;
-}
-
-function parseCount(flag: string, input: string | undefined): number {
-  const value = Number(input);
-  if (!Number.isSafeInteger(value) || value < 1) throw new Error(`${flag} must be a positive integer.`);
-  return value;
 }
 
 async function main() {
   const { values } = parseArgs({
     options: {
       stage: { type: "string", default: "roots" },
-      "generator-root": { type: "string", default: REPO_ROOT },
+      "generator-root": { type: "string", default: resolve(import.meta.dirname, "..") },
       "root-engine": { type: "string" },
-      reference: { type: "string", default: join(REPO_ROOT, "evaluation", "corpus", "stage-references.json") },
       seeds: { type: "string" },
       count: { type: "string", default: "30" },
       k: { type: "string", default: "3" },
-      jobs: { type: "string", default: String(Math.max(1, cpus().length - 2)) },
+      jobs: { type: "string", default: String(Math.max(1, availableParallelism() - 2)) },
       output: { type: "string" },
       "worker-seed": { type: "string" },
     },
   });
-  const stage = values.stage;
-  const rootEngine = values["root-engine"];
-  if (rootEngine !== undefined && !rootEngine.trim()) throw new Error("--root-engine must name an engine.");
-  const generatorRoot = resolve(values["generator-root"] ?? REPO_ROOT);
-  const referencePath = resolve(values.reference ?? join(REPO_ROOT, "evaluation", "corpus", "stage-references.json"));
+  const { stage, output, "root-engine": rootEngine, "worker-seed": workerSeed } = values;
   if (stage !== "roots" && stage !== "finished") throw new Error("--stage must be roots or finished.");
-  type StageLimits = Record<Stage, Record<string, number>>;
-  const limits = loadJson<{ sampleSize: number; seed: number; minCommonBaselinePct: number } &
-    StageLimits>(THRESHOLDS_PATH);
-  const thresholds = { ...limits[stage], sampleSize: limits.sampleSize, seed: limits.seed,
-    minCommonBaselinePct: limits.minCommonBaselinePct, maxGeneratedOnlyMassPct: 0, maxCmuOnlyKeyCount: 0 };
-
-  if (values["worker-seed"] !== undefined) {
-    process.stdout.write(JSON.stringify(await measureSeed(Number(values["worker-seed"]), thresholds, stage, generatorRoot, referencePath, rootEngine)));
+  if (workerSeed) {
+    const result = await measureSeed(Number(workerSeed), stage, resolve(values["generator-root"]), rootEngine);
+    process.stdout.write(JSON.stringify(result));
     return;
   }
 
-  const seeds = values.seeds ? parseSeeds(values.seeds) : evenlySpacedSeeds(thresholds.seed, parseCount("--count", values.count));
+  const seeds = values.seeds ? parseSeeds(values.seeds) : evenlySpacedSeeds(wholeNumber(values.count, "--count"));
   if (seeds.length < 2) throw new Error("Need at least two seeds to measure spread.");
-  const jobs = parseCount("--jobs", values.jobs);
+  const overlapping = overlappingSeeds(seeds);
+  if (overlapping.length) throw new Error(`These seeds run into the random numbers of another: ${overlapping.join(", ")}`);
   const k = Number(values.k);
-  if (!Number.isFinite(k) || k < 0) throw new Error("--k must be a non-negative number.");
+  if (!(k >= 0)) throw new Error("--k must be a non-negative number.");
 
-  const drawsPerWord = generatorRoot === resolve(REPO_ROOT) ? DRAWS_PER_WORD : OTHER_CHECKOUT_DRAWS_PER_WORD;
-  const estimatedDraws = thresholds.sampleSize * drawsPerWord;
-  const likelyOverlaps = findOverlaps(seeds.map(seed => ({ seed, draws: estimatedDraws })));
-  if (likelyOverlaps.length > 0) {
-    throw new Error(`RNG streams would likely overlap (assuming ${estimatedDraws} draws per run):\n${likelyOverlaps.join("\n")}`);
-  }
-
-  process.stderr.write(`Measuring ${seeds.length} seeds × ${thresholds.sampleSize} words with ${jobs} jobs\n`);
-  const results = await mapConcurrent(seeds, jobs, seed => runWorker(seed, stage, generatorRoot, referencePath, rootEngine));
-
-  const overlaps = findOverlaps(results);
-  if (overlaps.length > 0) throw new Error(`Overlapping RNG streams:\n${overlaps.join("\n")}`);
-
-  const proposals = printReport(results, thresholds, k, stage);
-  if (values.output) {
-    writeFileSync(values.output, `${JSON.stringify({ stage, rootEngine, sampleSize: thresholds.sampleSize, k, results, proposals }, null, 2)}\n`);
-  }
+  console.error(`Measuring ${seeds.length} seeds × ${thresholds.sampleSize} words (${stage})`);
+  const results = await measureInProcesses(seeds, wholeNumber(values.jobs, "--jobs"));
+  const proposals = proposeLimits(results, k);
+  const columns = ["Seed", "Total variation %", "Pearson r (report-only)", "Worst over", "Worst under", "Worst abs gap %"];
+  console.log(table(columns, results.map(({ seed, measured, sharedPearsonR, phonemes }) => {
+    // Sorted from the most to the least over-represented.
+    const [over, under] = [phonemes[0], phonemes[phonemes.length - 1]];
+    const gap = phonemes.reduce((a, b) => b.absGapPct > a.absGapPct ? b : a);
+    return [
+      seed, String(measured.maxTotalVariationPct?.toFixed(4)), sharedPearsonR.toFixed(5), `/${over.phoneme}/ ${over.ratio.toFixed(4)}`,
+      `/${under.phoneme}/ ${under.ratio.toFixed(4)}`, `/${gap.phoneme}/ ${gap.absGapPct.toFixed(4)}`,
+    ];
+  })).join("\n"));
+  const current: Partial<Record<Limit, number>> = { ...thresholds, ...thresholds[stage] };
+  console.log(`\nProposed limits (k = ${k}: max + k·SD, or min − k·SD, rounded outward)\n`);
+  console.log(table(["Limit", "Min", "Max", "Mean", "SD", "Current", "Proposed"], proposals.map(({ limit, min, max, mean, sd, proposed }) =>
+    [limit, ...[min, max, mean, sd].map(value => value.toFixed(5)), current[limit] ?? "", proposed])).join("\n"));
+  if (output) writeFileSync(output, `${JSON.stringify({ stage, rootEngine, sampleSize: thresholds.sampleSize, k, results, proposals }, null, 2)}\n`);
 }
 
-main().catch(error => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+if (isMain(import.meta.url)) await main();

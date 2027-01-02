@@ -16,7 +16,7 @@ export default defineConfig({
     isolate: false,
     include: [
       "src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
-      "scripts/lib/phoneme-calibration.test.ts",
+      "scripts/**/*.test.ts",
       "evaluation/quality/**/*.test.ts",
       "demo/vocal/*.test.ts",
       "demo/yule/**/*.test.ts",

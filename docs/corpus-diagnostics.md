@@ -63,8 +63,7 @@ npm run analyze:phonemes -- --count-per-seed 20000 --output linguistic-diagnosti
 npm run analyze:trigrams -- --count-per-seed 20000 --output linguistic-diagnostics-trigrams
 ```
 
-`test:diagnostics` compiles the library before running CLI tests. Compile again
-after changing source: the analyzers consume `dist/`. The default sample remains
+The analyzers run the source directly. The default sample remains
 five streams of 400,000 words; report titles use the actual requested count.
 Duplicate or invalid seeds and fractional draw counts are rejected. Distinct seeds
 can still select overlapping stretches of the generator's single RNG cycle. The
