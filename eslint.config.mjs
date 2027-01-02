@@ -46,6 +46,32 @@ const ONE_LETTER_STRING = {
   message: SOUND_MESSAGE,
 };
 
+/** Files whose types ESLint reads, with the projects that hold them. */
+const TYPED = ["src/**/*.ts", "scripts/**/*.ts", "evaluation/**/*.ts", "demo/review/**/*.ts"];
+const PROJECTS = ["tsconfig.test.json", "tsconfig.review.json", "tsconfig.quality.json", "tsconfig.corpus.json"];
+
+/** What code written in a hurry, or by an AI, gets wrong most: unhandled cases, `any`, needless or hidden casts, and lost promises. */
+const TYPE_SAFETY = {
+  "@typescript-eslint/switch-exhaustiveness-check": ["error", { allowDefaultCaseForExhaustiveSwitch: false, requireDefaultForNonUnion: true }],
+  "@typescript-eslint/no-explicit-any": "error",
+  "@typescript-eslint/no-non-null-assertion": "error",
+  "@typescript-eslint/no-unnecessary-type-assertion": "error",
+  "@typescript-eslint/no-floating-promises": "error",
+  "@typescript-eslint/no-misused-promises": "error",
+  "@typescript-eslint/consistent-type-imports": ["error", { disallowTypeAnnotations: false }],
+};
+
+/** The tools read much JSON, whose type is `any` until they name it. The engine has no such excuse. */
+const NO_UNSAFE = Object.fromEntries(["argument", "assignment", "call", "member-access", "return"].map((use) => [`@typescript-eslint/no-unsafe-${use}`, "error"]));
+
+/** Just above what the engine needs today. Split a function that outgrows them. */
+const SIZE_LIMITS = {
+  complexity: ["error", 20],
+  "max-depth": ["error", 4],
+  "max-params": ["error", 6],
+  "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
+};
+
 export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
@@ -64,6 +90,17 @@ export default tseslint.config(
       quotes: ["error", "double"],
       semi: ["error", "always"],
     },
+  },
+  {
+    files: TYPED,
+    languageOptions: { parserOptions: { project: PROJECTS, tsconfigRootDir: import.meta.dirname } },
+  },
+  { files: TYPED, ignores: ["**/*.test.ts", "**/*.spec.ts", "scripts/fixtures/**"], rules: TYPE_SAFETY },
+  { files: ["src/**/*.ts"], ignores: ["**/*.test.ts"], rules: NO_UNSAFE },
+  {
+    files: ["src/**/*.ts"],
+    ignores: ["**/*.test.ts", "src/config/data/**", "src/phonotactic/arpabet-bigrams.ts"],
+    rules: SIZE_LIMITS,
   },
   importBoundary(ANY_LANGUAGE, ANY_LANGUAGE, "The generator core works for any language. Take the data from the generator's config."),
   importBoundary(

@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
-import type { IncomingMessage, Server } from "node:http";
+import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import { authorizeOwner, authorizeParticipant, collectedExport, CollectorError, nextAssignment } from "./collection-core.js";
 import type { CollectorJournal } from "./collection-journal.js";
 import { collectorHtml } from "./collection-ui.js";
@@ -27,7 +27,7 @@ export function createCollectorServer(journal: CollectorJournal): Server {
     "GET /api/export": token => { authorizeOwner(state.manifest, token); return collectedExport(state); },
     "GET /api/audit": token => { authorizeOwner(state.manifest, token); return state; },
   };
-  return createServer(async (request, response) => {
+  const answer = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
     response.setHeader("cache-control", "no-store");
     response.setHeader("x-content-type-options", "nosniff");
     response.setHeader("referrer-policy", "no-referrer");
@@ -52,5 +52,6 @@ export function createCollectorServer(journal: CollectorJournal): Server {
       console.error("Collector request failed; inspect local storage before resuming.");
       send(503, { error: "The save could not be confirmed. Please retry or contact the study owner." });
     }
-  });
+  };
+  return createServer((request, response) => { void answer(request, response); });
 }

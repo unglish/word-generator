@@ -12,6 +12,11 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "allowUnreachableCode": false,
     "skipLibCheck": true /* Skip type checking all .d.ts files. */,
     "allowJs": true,
     "resolveJsonModule": true
