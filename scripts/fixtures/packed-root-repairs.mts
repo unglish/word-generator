@@ -1,5 +1,11 @@
-import { createGenerator, DEFAULT_ROOT_REPAIRS, englishConfig, type LanguageConfig, type RootRepairId } from "@unglish/word-generator";
+import {
+  createGenerator, DEFAULT_ROOT_REPAIRS, englishConfig, type LanguageConfig, type RootRepairId, type Word,
+} from "@unglish/word-generator";
 import { britishEnglishConfig } from "@unglish/word-generator/british-english";
+
+function check(condition: boolean | undefined, problem: string): void {
+  if (!condition) throw new Error(`The installed package ${problem}`);
+}
 
 const rootRepairs: readonly RootRepairId[] = DEFAULT_ROOT_REPAIRS.filter(id => id !== "repairHAfterBackVowel");
 const generator = createGenerator({ ...englishConfig, root: { ...englishConfig.root, engine: "joint-rime-onset", rootRepairs } });
@@ -9,37 +15,29 @@ type RemovedGenerationMode = GenerationOptions["mode"];
 // @ts-expect-error The engine belongs to the root section.
 type RemovedRootEngine = LanguageConfig["rootEngine"];
 
-const word = generator.generateWord({ seed: 97_236, morphology: false, trace: true });
-if (word.trace?.engine !== "joint-rime-onset") {
-  throw new Error(`Expected joint-rime-onset engine, got ${word.trace?.engine}`);
-}
-if (word.trace.stages.some(stage => stage.name === "repairHAfterBackVowel")) {
-  throw new Error("The packed generator ran the omitted repair");
-}
+const unrepaired = generator.generateWord({ seed: 97_236, morphology: false, trace: true }).trace;
+check(unrepaired?.engine === "joint-rime-onset", "used another root engine");
+check(unrepaired?.stages.every(stage => stage.name !== "repairHAfterBackVowel"), "ran the omitted repair");
 
-const lengthGenerator = createGenerator({
+const fourSounds = createGenerator({
   ...englishConfig,
   targets: { phonemeLengthWeights: [[4, 1]], phonemeToSyllableWeights: { 4: [[1, 1]] } },
-});
-const { trace } = lengthGenerator.generateWord({ seed: 42, morphology: false, trace: true });
-if (trace?.targetPhonemeCount !== 4 || trace.syllableCount !== 1) {
-  throw new Error("The packed generator ignored the configured root length weights");
-}
+}).generateWord({ seed: 42, morphology: false, trace: true }).trace;
+check(fourSounds?.targetPhonemeCount === 4 && fourSounds.syllableCount === 1, "ignored the configured root lengths");
 
 const british: LanguageConfig = britishEnglishConfig;
-if (british.id !== "en-GB") throw new Error(`Expected the British config, got ${british.id}`);
+check(british.id === "en-GB", "has another config for British English");
 
 const fromSounds: LanguageConfig = {
   ...englishConfig,
   phonology: { ...englishConfig.phonology, stress: { rule: "penultimate" } },
   root: { engine: "phonotactics", generationWeights: englishConfig.root.generationWeights },
 };
-const fromInventory = createGenerator(fromSounds).generateWord({ seed: 42, syllableCount: 3, morphology: false, trace: true });
-if (fromInventory.trace?.engine !== "phonotactics") throw new Error("The installed generator ignored the phonotactics engine");
-if (fromInventory.trace.stressRule !== "penultimate" || fromInventory.trace.fittedStress ||
-    fromInventory.lexical?.root.map(s => s.stress ?? "-").join("") !== "-ˈ-") {
-  throw new Error("The installed generator ignored penultimate stress");
-}
+const options = { seed: 42, syllableCount: 3, trace: true };
+const stressed = createGenerator(fromSounds).generateWord({ ...options, morphology: false });
+check(stressed.trace?.engine === "phonotactics", "ignored the phonotactics engine");
+check(stressed.trace?.stressRule === "penultimate" && !stressed.trace.fittedStress, "ignored the stress rule");
+check(stressed.lexical?.root.map(({ stress }) => stress ?? "-").join("") === "-ˈ-", "put the stress elsewhere");
 // @ts-expect-error A fixed rule and fitted stress counts are mutually exclusive.
 const mixedStress: LanguageConfig["phonology"]["stress"] = { ...englishConfig.phonology.stress, rule: "first" };
 // @ts-expect-error The default engine still requires its fitted root counts.
@@ -47,16 +45,12 @@ const missingCounts: LanguageConfig["root"] = { generationWeights: englishConfig
 
 const { spelling: _spelling, ...unwritten } = fromSounds;
 const mapping = Object.fromEntries(unwritten.phonology.phonemes.map(({ sound }) => [sound, sound]));
-const direct = createGenerator({ ...unwritten, spelling: { writer: "direct", mapping } });
-const options = { seed: 42, syllableCount: 3, trace: true };
-const mapped = direct.generateWord(options);
+const mapped = createGenerator({ ...unwritten, spelling: { writer: "direct", mapping } }).generateWord(options);
 const spoken = createGenerator(unwritten).generateWord(options);
-const sounds = mapped.lexical?.syllables.flatMap(s => [...s.onset, ...s.nucleus, ...s.coda]).map(p => p.sound).join("");
-if (!sounds || mapped.written.clean !== sounds || mapped.trace?.writer !== "direct") {
-  throw new Error("The packed generator did not spell the lexical sounds directly");
-}
-if (spoken.written.clean || spoken.written.hyphenated || spoken.pronunciation !== mapped.pronunciation || spoken.trace?.writer !== "none") {
-  throw new Error("The packed generator did not preserve pronunciation without spelling");
-}
+const lexicalSounds = ({ lexical }: Word) =>
+  lexical?.syllables.flatMap(({ onset, nucleus, coda }) => [...onset, ...nucleus, ...coda]).map(({ sound }) => sound).join("");
+check(mapped.trace?.writer === "direct" && mapped.written.clean === lexicalSounds(mapped), "did not spell the sounds directly");
+check(spoken.trace?.writer === "none" && spoken.written.clean + spoken.written.hyphenated === "", "spelled a word without a writer");
+check(spoken.pronunciation === mapped.pronunciation, "changed the pronunciation with the spelling");
 // @ts-expect-error Direct spelling requires a mapping.
 const missingMapping: LanguageConfig["spelling"] = { writer: "direct" };

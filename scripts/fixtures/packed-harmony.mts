@@ -1,19 +1,18 @@
 import { tyvela } from "./tyvela.mjs";
 
-const back = ["a", "o", "u"];
-const front = ["æ", "ø", "y"];
+/** What a word with no, one or two suffixes may end in. Neutral roots take the front forms. */
+const SUFFIXES = { back: ["", "na", "ko", "na ko"], front: ["", "næ", "kø", "næ kø"], neutral: ["", "næ", "kø", "næ kø"] };
+
 const seen = new Set<string>();
 for (let seed = 0; seed < 100_000; seed++) {
-  const { root, syllables } = tyvela.generateWord({ seed }).lexical!;
-  const vowels = syllables.map(({ nucleus }) => nucleus[0].sound);
-  const inRoot = vowels.slice(0, root.length);
-  const hasBack = inRoot.some(vowel => back.includes(vowel));
-  const hasFront = inRoot.some(vowel => front.includes(vowel));
-  if (hasBack && hasFront) throw new Error(`Mixed root at seed ${seed}: ${inRoot.join(" ")}`);
-  const suffixes = syllables.slice(root.length).map(({ onset, nucleus }) => onset[0].sound + nucleus[0].sound).join(" ");
-  const allowed = hasBack ? ["", "na", "ko", "na ko"] : ["", "næ", "kø", "næ kø"];
-  if (!allowed.includes(suffixes)) throw new Error(`Wrong suffix at seed ${seed}: ${vowels.join(" ")}`);
-  seen.add(`${hasBack ? "back" : hasFront ? "front" : "neutral"} ${suffixes}`);
+  const { pronunciation, lexical } = tyvela.generateWord({ seed });
+  const sounds = lexical!.syllables.map(({ onset, nucleus }) => [...onset, ...nucleus].map(({ sound }) => sound).join(""));
+  const root = sounds.slice(0, lexical!.root.length).join("");
+  const suffixes = sounds.slice(lexical!.root.length).join(" ");
+  const kind = /[aou]/.test(root) ? "back" : /[æøy]/.test(root) ? "front" : "neutral";
+  const mixed = kind === "back" && /[æøy]/.test(root);
+  if (mixed || !SUFFIXES[kind].includes(suffixes)) throw new Error(`Vowels do not match at seed ${seed}: ${pronunciation}`);
+  seen.add(`${kind} ${suffixes}`);
 }
 if (seen.size !== 12) throw new Error("Missing a kind of root or suffix");
 console.log("Tyvelä passed 100,000 seeds with back, front and neutral roots and every suffix");
