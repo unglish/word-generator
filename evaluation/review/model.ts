@@ -1,8 +1,7 @@
 import type { Word } from "../../src/types.js";
-import type { Rubric, Submission } from "./protocol.js";
+import type { Answer, Rubric } from "./protocol.js";
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
-export interface SourceFile { path: string; content: string }
 export interface Manifest {
   schema_version: 1;
   study_id: string;
@@ -11,11 +10,25 @@ export interface Manifest {
   sample_count: number;
   options: { seed: number; morphology: true; trace: true; mode?: "lexicon" };
   effective_config: Json;
-  generator: { package_version: string; commit: string; dirty: boolean; source_digest: string; source_files: SourceFile[]; patch: string };
+  generator: {
+    package_version: string;
+    commit: string;
+    dirty: boolean;
+    source_digest: string;
+    source_files: { path: string; content: string }[];
+    patch: string;
+  };
 }
 export interface Sample { id: string; study_id: string; draw_index: number; spelling: string; word: Word }
 export interface Snapshot { manifest: Manifest; digest: string; samples: Sample[] }
-export interface StudyRow { id: string; manifest: Manifest; digest: string; session_length: number; enrollment_open: boolean; created_at?: string }
+export interface StudyRow {
+  id: string;
+  manifest: Manifest;
+  digest: string;
+  session_length: number;
+  enrollment_open: boolean;
+  created_at?: string;
+}
 export interface SessionRow {
   id: string;
   study_id: string;
@@ -26,11 +39,7 @@ export interface SessionRow {
   chain_id?: string;
   previous_session_id?: string | null;
 }
-export interface ResponseRow extends Omit<Submission, "submission_token" | "response_id"> {
-  id: string;
-  sample_id: string;
-  received_at: string;
-}
+export type ResponseRow = Answer & { id: string; session_id: string; position: number; sample_id: string; received_at: string };
 export interface ReviewExport {
   schema_version: 1;
   exported_at: string;

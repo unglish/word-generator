@@ -1,3 +1,4 @@
+/** The first study's wording. Saved v1 reviews and exports still use it. */
 export const LEGACY_RUBRIC = {
   version: "written-v1",
   question: "How plausible is this spelling as an English word?",
@@ -16,72 +17,15 @@ export const RUBRIC = {
   question: "How much does this look like an English word?",
   labels: ["Not at all", "A little", "Moderately", "Very much", "Completely"],
   familiarity: "I recognize this as an existing English word.",
-  instruction:
-    "It can be made up. Go with your first impression of the spelling.",
+  instruction: "It can be made up. Go with your first impression of the spelling.",
 };
 
 export type Rubric = typeof LEGACY_RUBRIC & { instruction?: string };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object";
-}
-
-export function supportedRubric(value: unknown): value is Rubric {
-  if (!isRecord(value)) return false;
-  const rubrics: Rubric[] = [LEGACY_RUBRIC, RUBRIC];
-  return rubrics.some(
-    (rubric) =>
-      value.version === rubric.version &&
-      value.question === rubric.question &&
-      value.familiarity === rubric.familiarity &&
-      value.instruction === rubric.instruction &&
-      JSON.stringify(value.labels) === JSON.stringify(rubric.labels),
-  );
-}
 
 export type Answer = { comment?: string | null } & (
   | { status: "rated"; rating: number; familiar: boolean }
   | { status: "skipped"; rating: null; familiar: null }
 );
-
-export interface Assignment {
-  rubric: Rubric;
-  items: { position: number; sample_id: string; spelling: string }[];
-}
-
-export type Continuation =
-  | { exhausted: true }
-  | {
-      exhausted: false;
-      session_id: string;
-      submission_token: string;
-      assignment: Assignment;
-    };
-
-export function parseContinuation(value: unknown): Continuation {
-  const result = isRecord(value) ? value : null;
-  if (result?.exhausted === true) return { exhausted: true };
-  if (
-    result?.exhausted !== false ||
-    typeof result.session_id !== "string" ||
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(
-      result.session_id,
-    ) ||
-    typeof result.submission_token !== "string" ||
-    !/^[0-9a-f]{64}$/.test(result.submission_token)
-  ) {
-    throw new Error(
-      "The server returned an invalid continuation. Please retry.",
-    );
-  }
-  return {
-    ...result,
-    exhausted: false,
-    session_id: result.session_id,
-    submission_token: result.submission_token,
-    assignment: parseAssignment(result.assignment),
-  };
-}
 
 export type Submission = Answer & {
   session_id: string;
@@ -90,57 +34,65 @@ export type Submission = Answer & {
   position: number;
 };
 
-export function validAnswer(answer: unknown): answer is Answer {
-  if (!isRecord(answer)) return false;
-  if (
-    answer.comment != null &&
-    (typeof answer.comment !== "string" || answer.comment.length > 2000)
-  )
-    return false;
-  if (answer.status === "skipped")
-    return answer.rating === null && answer.familiar === null;
-  return (
-    answer.status === "rated" &&
-    Number.isInteger(answer.rating) &&
-    Number(answer.rating) >= 1 &&
-    Number(answer.rating) <= 5 &&
-    typeof answer.familiar === "boolean"
-  );
+interface Item { position: number; sample_id: string; spelling: string }
+export interface Assignment { rubric: Rubric; items: Item[] }
+
+export type Continuation =
+  | { exhausted: true }
+  | { exhausted: false; session_id: string; submission_token: string; assignment: Assignment };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const TOKEN = /^[0-9a-f]{64}$/;
+const RATINGS: unknown[] = [1, 2, 3, 4, 5];
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object";
 }
 
-function assertAssignment(
-  assignment: unknown,
-): asserts assignment is Assignment {
-  if (
-    !isRecord(assignment) ||
-    !supportedRubric(assignment.rubric) ||
-    !Array.isArray(assignment.items) ||
-    assignment.items.length < 1 ||
-    assignment.items.length > 20
-  ) {
-    throw new Error(
-      "This study uses an unsupported review format. Please contact the study owner.",
-    );
+function isText(value: unknown, pattern: RegExp): value is string {
+  return typeof value === "string" && pattern.test(value);
+}
+
+export function supportedRubric(value: unknown): value is Rubric {
+  const fields = ["version", "question", "labels", "familiarity", "instruction"] as const;
+  const rubrics: Rubric[] = [LEGACY_RUBRIC, RUBRIC];
+  return isRecord(value) && rubrics.some(rubric =>
+    fields.every(field => JSON.stringify(value[field]) === JSON.stringify(rubric[field])));
+}
+
+export function validAnswer(answer: unknown): answer is Answer {
+  if (!isRecord(answer)) return false;
+  const { status, rating, familiar, comment } = answer;
+  if (comment != null && (typeof comment !== "string" || comment.length > 2000)) return false;
+  switch (status) {
+  case "rated": return RATINGS.includes(rating) && typeof familiar === "boolean";
+  case "skipped": return rating === null && familiar === null;
+  default: return false;
   }
-  const spellings = new Set<string>();
-  assignment.items.forEach((item: unknown, index) => {
-    if (
-      !isRecord(item) ||
-      item.position !== index ||
-      typeof item.sample_id !== "string" ||
-      typeof item.spelling !== "string" ||
-      !item.spelling.length ||
-      spellings.has(item.spelling)
-    ) {
-      throw new Error(
-        "The study returned an invalid assignment. Please contact the study owner.",
-      );
-    }
-    spellings.add(item.spelling);
-  });
+}
+
+function isItem(value: unknown, index: number): value is Item {
+  return isRecord(value) && value.position === index && typeof value.sample_id === "string" && isText(value.spelling, /./);
+}
+
+function isAssignment(value: unknown): value is Assignment {
+  if (!isRecord(value) || !supportedRubric(value.rubric) || !Array.isArray(value.items)) return false;
+  const items: unknown[] = value.items;
+  return items.length >= 1 && items.length <= 20 && items.every(isItem)
+    && new Set(items.map(item => item.spelling)).size === items.length;
 }
 
 export function parseAssignment(value: unknown): Assignment {
-  assertAssignment(value);
-  return value;
+  if (isAssignment(value)) return value;
+  throw new Error("This study uses an unsupported review format. Please contact the study owner.");
+}
+
+export function parseContinuation(value: unknown): Continuation {
+  if (isRecord(value)) {
+    const { exhausted, session_id, submission_token, assignment } = value;
+    if (exhausted === true) return { exhausted };
+    if (exhausted === false && isText(session_id, UUID) && isText(submission_token, TOKEN))
+      return { exhausted, session_id, submission_token, assignment: parseAssignment(assignment) };
+  }
+  throw new Error("The server returned an invalid continuation. Please retry.");
 }

@@ -18,9 +18,9 @@ fixture must use `purpose: "development-fixture"`; it is never a human observati
 
 For `purpose: "human-study"`, conditions must have committed, clean generator
 sources and the unchanged rubric. Authenticate the generating module's checkout,
-effective configuration and complete output before release. The source snapshot
-freezer now rejects a root different from the module's physical checkout and
-checks source/head stability again after generation. Hashes bind frozen content;
+effective configuration and complete output before release. The snapshot freezer
+always reads the sources of its own checkout; do not edit them while it runs.
+Hashes bind frozen content;
 they do not independently establish that source was replayed or that ratings
 came from people.
 

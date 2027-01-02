@@ -1,48 +1,42 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { parseArgs } from "node:util";
-import { loadJson } from "../cli-helpers.js";
-import { allocateComparison, reviewerPacket } from "./comparison-allocation.js";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
+import { loadJson, runCommand, saveNew } from "../cli-helpers.js";
+import type { Snapshot } from "../model.js";
+import { allocateComparison, packetFor, validatePlan } from "./comparison-allocation.js";
 import { freezeComparison } from "./comparison-freeze.js";
 import { inferWrittenComparison } from "./comparison-inference.js";
-import type { EnrollmentRoster } from "./inference-model.js";
 import { buildComparisonReport } from "./comparison-report.js";
-import type { Snapshot } from "../model.js";
-import type { ComparisonExport, ComparisonPlan, ComparisonRegistration, WrittenComparison } from "./comparison-model.js";
+import type {
+  ComparisonExport, ComparisonPlan, ComparisonRegistration, EnrollmentRoster, WrittenComparison,
+} from "./comparison-model.js";
 
-const [command, ...args] = process.argv.slice(2);
-const { values } = parseArgs({ args, options: {
-  registration: { type: "string" }, baseline: { type: "string" }, candidate: { type: "string" },
-  roster: { type: "string" }, input: { type: "string" }, plan: { type: "string" }, session: { type: "string" }, out: { type: "string" },
-} });
-function required(key: keyof typeof values): string {
-  const value = values[key]; if (!value) throw new Error(`--${key} is required.`); return value;
-}
-async function save(path: string, content: unknown, mode = 0o600): Promise<void> {
-  await writeFile(path, JSON.stringify(content, null, 2) + "\n", { flag: "wx", mode });
-}
-try {
-  if (command === "prepare") {
-    const registration = await loadJson<ComparisonRegistration>(required("registration"));
-    const comparison = freezeComparison(registration, { baseline: await loadJson<Snapshot>(required("baseline")), candidate: await loadJson<Snapshot>(required("candidate")) });
+const save = (path: string, content: unknown) => saveNew(path, `${JSON.stringify(content, null, 2)}\n`);
+
+await runCommand({
+  async prepare({ one }) {
+    const comparison = freezeComparison(await loadJson<ComparisonRegistration>(one("registration")), {
+      baseline: await loadJson<Snapshot>(one("baseline")), candidate: await loadJson<Snapshot>(one("candidate")),
+    });
     const plan = allocateComparison(comparison);
-    const out = resolve(required("out")); await mkdir(out, { mode: 0o700 });
-    await save(resolve(out, "comparison.json"), comparison); await save(resolve(out, "plan.json"), plan);
-    console.log(`Prepared owner-only comparison ${comparison.digest}; ${plan.sessions.length} planned sessions. No observations collected.`);
-  } else if (command === "packet") {
-    const comparison = await loadJson<WrittenComparison>(required("input")), plan = await loadJson<ComparisonPlan>(required("plan"));
-    const packet = reviewerPacket(comparison, plan, required("session"));
-    await save(resolve(required("out")), packet, 0o644);
-    console.log("Exported one blinded packet containing only the rubric, opaque IDs and spellings.");
-  } else if (command === "report") {
-    const report = buildComparisonReport(await loadJson<ComparisonExport>(required("input")));
-    await save(resolve(required("out")), report);
-    console.log("Wrote descriptive condition/stratum/slot report; no population inference or identity verification.");
-  } else if (command === "infer") {
-    const data = await loadJson<ComparisonExport>(required("input"));
-    const roster = values.roster ? await loadJson<EnrollmentRoster>(values.roster) : undefined;
-    const report = inferWrittenComparison(data, roster);
-    await save(resolve(required("out")), report);
-    console.log("Wrote approximate preregistered crossed-factor inference; no automatic quality or population-generalization verdict.");
-  } else throw new Error("Use prepare, packet, report, or infer.");
-} catch (error) { console.error(error instanceof Error ? error.message : "Comparison command failed."); process.exitCode = 1; }
+    await mkdir(one("out"), { mode: 0o700 });
+    await save(join(one("out"), "comparison.json"), comparison);
+    await save(join(one("out"), "plan.json"), plan);
+    return `Prepared owner-only comparison ${comparison.digest}; ${plan.sessions.length} planned sessions. No observations collected.`;
+  },
+  async packet({ one }) {
+    const comparison = await loadJson<WrittenComparison>(one("input")), plan = await loadJson<ComparisonPlan>(one("plan"));
+    validatePlan(comparison, plan);
+    await save(one("out"), packetFor(comparison, plan, one("session")));
+    return "Exported one blinded packet containing only the rubric, opaque IDs and spellings.";
+  },
+  async report({ one }) {
+    await save(one("out"), buildComparisonReport(await loadJson<ComparisonExport>(one("input"))));
+    return "Wrote descriptive condition/stratum/slot report; no population inference or identity verification.";
+  },
+  async infer({ one, maybe }) {
+    const roster = maybe("roster");
+    const data = await loadJson<ComparisonExport>(one("input"));
+    await save(one("out"), inferWrittenComparison(data, roster ? await loadJson<EnrollmentRoster>(roster) : undefined));
+    return "Wrote approximate preregistered crossed-factor inference; no automatic quality or population-generalization verdict.";
+  },
+}, ["registration", "baseline", "candidate", "roster", "input", "plan", "session", "out"]);

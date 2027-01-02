@@ -1,67 +1,50 @@
 import { createHash } from "node:crypto";
+import type { Word } from "../../src/types.js";
 import { supportedRubric } from "./protocol.js";
-import type { Json, Snapshot } from "./model.js";
+import type { Json, Manifest, Snapshot } from "./model.js";
 
+/** Plain JSON with sorted keys, so that equal values give equal text. Keeps Maps and regular expressions readable. */
 export function canonical(value: unknown): Json {
-  if (value === null || typeof value === "string" || typeof value === "boolean")
-    return value;
+  if (value === null || typeof value === "string" || typeof value === "boolean") return value;
   if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (value instanceof RegExp)
-    return { $type: "RegExp", source: value.source, flags: value.flags };
-  if (value instanceof Map) {
-    const entries = [...value].map(([key, item]) => [
-      canonical(key),
-      canonical(item),
-    ]);
-    entries.sort((a, b) =>
-      JSON.stringify(a[0]).localeCompare(JSON.stringify(b[0]), "en"),
-    );
-    return { $type: "Map", entries };
-  }
+  if (value instanceof RegExp) return { $type: "RegExp", source: value.source, flags: value.flags };
   if (Array.isArray(value)) return value.map(canonical);
-  if (typeof value === "object" && value) {
-    return Object.fromEntries(
-      Object.entries(value)
-        .filter(([, item]) => item !== undefined)
-        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-        .map(([key, item]) => [key, canonical(item)]),
-    );
+  if (value instanceof Map) {
+    const entries = [...value].map(canonical);
+    const key = (entry: Json) => JSON.stringify(Array.isArray(entry) ? entry[0] : entry);
+    return { $type: "Map", entries: entries.sort((a, b) => key(a).localeCompare(key(b), "en")) };
+  }
+  if (typeof value === "object") {
+    const entries = Object.entries(value).filter(([, item]) => item !== undefined);
+    return Object.fromEntries(entries.sort(([a], [b]) => compareStrings(a, b)).map(([key, item]) => [key, canonical(item)]));
   }
   throw new Error(`Cannot snapshot value of type ${typeof value}`);
 }
 
-export function digest(value: unknown): string {
-  return createHash("sha256")
-    .update(JSON.stringify(canonical(value)))
-    .digest("hex");
+export function compareStrings(a: string, b: string): number {
+  return a < b ? -1 : Number(a > b);
 }
 
-export function validateSnapshot(snapshot: Snapshot): void {
-  const { manifest, samples } = snapshot;
-  if (
-    manifest.schema_version !== 1 ||
-    !supportedRubric(manifest.rubric) ||
-    !samples.length ||
-    samples.length !== manifest.sample_count ||
-    !Number.isInteger(manifest.session_length) ||
-    manifest.session_length < 1 ||
-    manifest.session_length > 20 ||
-    digest(manifest.generator.source_files) !==
-      manifest.generator.source_digest ||
-    digest({ manifest, words: samples.map((sample) => sample.word) }) !==
-      snapshot.digest
-  ) {
-    throw new Error("Invalid snapshot manifest or digest.");
-  }
-  samples.forEach((sample, index) => {
-    if (
-      sample.id !== digest([snapshot.digest, index]) ||
-      sample.draw_index !== index ||
-      sample.study_id !== manifest.study_id ||
-      !sample.spelling ||
-      sample.spelling !== sample.word.written.clean ||
-      !sample.word.trace
-    )
-      throw new Error(`Invalid sample at draw ${index}.`);
-  });
+export function digest(value: unknown): string {
+  return createHash("sha256").update(JSON.stringify(canonical(value))).digest("hex");
+}
+
+/** Identifies each word by the study's whole content and the word's place in it. */
+export function sealSnapshot(manifest: Manifest, words: Word[]): Snapshot {
+  const hash = digest({ manifest, words });
+  return {
+    manifest,
+    digest: hash,
+    samples: words.map((word, draw_index) => ({
+      id: digest([hash, draw_index]), study_id: manifest.study_id, draw_index, spelling: word.written.clean, word,
+    })),
+  };
+}
+
+export function validateSnapshot({ manifest, digest: hash, samples }: Snapshot): void {
+  const expected = sealSnapshot(manifest, samples.map(sample => sample.word));
+  if (!supportedRubric(manifest.rubric) || samples.length !== manifest.sample_count || hash !== expected.digest
+    || digest(samples) !== digest(expected.samples)
+    || digest(manifest.generator.source_files) !== manifest.generator.source_digest)
+    throw new Error("Invalid snapshot manifest, words or digest.");
 }

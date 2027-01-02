@@ -1,60 +1,36 @@
-import { canonical, digest } from "./snapshot-data.js";
-export { canonical, digest, validateSnapshot } from "./snapshot-data.js";
 import { execFileSync } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { englishConfig, generateWords } from "../../src/index.js";
 import { RUBRIC } from "./protocol.js";
-import type { Manifest, Snapshot, SourceFile } from "./model.js";
+import { canonical, digest, sealSnapshot } from "./snapshot-data.js";
+import type { Snapshot } from "./model.js";
 
-async function sourceFiles(
-  root: string,
-  directory = "src",
-): Promise<SourceFile[]> {
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 20 * 1024 * 1024 });
+
+async function sourceFiles(directory = "src"): Promise<{ path: string; content: string }[]> {
   const entries = await readdir(join(root, directory), { withFileTypes: true });
-  const files: SourceFile[] = [];
-  for (const entry of entries.sort((a, b) =>
-    a.name.localeCompare(b.name, "en"),
-  )) {
+  const files = await Promise.all(entries.sort((a, b) => a.name.localeCompare(b.name, "en")).map(async entry => {
     const path = `${directory}/${entry.name}`;
-    if (entry.isDirectory()) files.push(...(await sourceFiles(root, path)));
-    else if (/\.(ts|js)$/.test(path) && !/\.(test|bench)\./.test(path)) {
-      files.push({ path, content: await readFile(join(root, path), "utf8") });
-    }
-  }
-  return files;
+    if (entry.isDirectory()) return sourceFiles(path);
+    if (!/\.(ts|js)$/.test(path) || /\.(test|bench)\./.test(path)) return [];
+    return [{ path, content: await readFile(join(root, path), "utf8") }];
+  }));
+  return files.flat();
 }
 
-export async function freezeStudy(
-  studyId: string,
-  seed = 20260904,
-  count = 200,
-): Promise<Snapshot> {
-  const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+/** Draws a study's words, and keeps the generator's source and settings with them. */
+export async function freezeStudy(studyId: string, seed: number, count: number): Promise<Snapshot> {
   if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(studyId))
-    throw new Error(
-      "Study ID must contain lowercase letters, digits, or hyphens (max 80).",
-    );
-  if (
-    !Number.isSafeInteger(seed) ||
-    !Number.isInteger(count) ||
-    count < 1 ||
-    count > 10000
-  )
+    throw new Error("Study ID must contain lowercase letters, digits, or hyphens (max 80).");
+  if (!Number.isSafeInteger(seed) || !Number.isInteger(count) || count < 1 || count > 10000)
     throw new Error("Invalid seed or sample count.");
-  const git = (...args: string[]) =>
-    execFileSync("git", args, {
-      cwd: root,
-      encoding: "utf8",
-      maxBuffer: 20 * 1024 * 1024,
-    });
-  const sources = await sourceFiles(root);
-  const packageJson = JSON.parse(
-    await readFile(join(root, "package.json"), "utf8"),
-  );
+  const { version } = JSON.parse(await readFile(resolve(root, "package.json"), "utf8"));
   const options = { seed, morphology: true, trace: true } as const;
-  const manifest: Manifest = {
+  const source_files = await sourceFiles();
+  return sealSnapshot({
     schema_version: 1,
     study_id: studyId,
     rubric: RUBRIC,
@@ -63,31 +39,12 @@ export async function freezeStudy(
     options,
     effective_config: canonical(englishConfig),
     generator: {
-      package_version: packageJson.version,
+      package_version: version,
       commit: git("rev-parse", "HEAD").trim(),
       dirty: git("status", "--porcelain", "--", "src").trim().length > 0,
-      source_digest: digest(sources),
-      source_files: sources,
+      source_digest: digest(source_files),
+      source_files,
       patch: git("diff", "HEAD", "--", "src"),
     },
-  };
-  const words = generateWords(count, options);
-  if (
-    digest(await sourceFiles(root)) !== manifest.generator.source_digest ||
-    git("rev-parse", "HEAD").trim() !== manifest.generator.commit
-  ) {
-    throw new Error("Generator source changed during study capture.");
-  }
-  const snapshotDigest = digest({ manifest, words });
-  return {
-    manifest,
-    digest: snapshotDigest,
-    samples: words.map((word, draw_index) => ({
-      id: digest([snapshotDigest, draw_index]),
-      study_id: studyId,
-      draw_index,
-      spelling: word.written.clean,
-      word,
-    })),
-  };
+  }, generateWords(count, options));
 }

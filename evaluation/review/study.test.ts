@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  canonical,
-  digest,
-  freezeStudy,
-  validateSnapshot,
-} from "./snapshot.js";
+import { freezeStudy } from "./snapshot.js";
+import { canonical, digest, validateSnapshot } from "./snapshot-data.js";
 import { fixtureExport, fixtureSnapshot } from "./fixtures.js";
 import { buildReport, reportMarkdown, responseCsv } from "./report.js";
 import { OwnerApi } from "./owner-api.js";
@@ -127,6 +123,36 @@ it("exports all pages with stable keyset pagination", async () => {
   ).toEqual(rows);
   expect(requests).toHaveLength(3);
   expect(requests[1].searchParams.get("id")).toBe("gt.b");
+});
+
+it("opens a study only once the database holds exactly its words", async () => {
+  const study = fixtureSnapshot();
+  const studies: { id: string; digest: string; enrollment_open: boolean }[] = [];
+  const samples: { id: string; spelling: string }[] = [];
+  const transport: typeof fetch = async (input, { method, body } = {}) => {
+    const url = new URL(String(input));
+    const sent = JSON.parse(String(body ?? null));
+    const inStudies = url.pathname.endsWith("review_studies");
+    if (method === "POST") void (inStudies ? studies.push(sent) : samples.push(...sent));
+    if (method === "PATCH") Object.assign(studies[0], sent);
+    return Response.json(url.searchParams.getAll("id").some((id) => id.startsWith("gt.")) ? [] : inStudies ? studies : samples);
+  };
+  const owner = new OwnerApi("http://localhost", "test-key", transport);
+  await owner.importStudy(study);
+  expect(samples).toEqual(study.samples);
+  expect(studies[0].enrollment_open).toBe(true);
+  await owner.importStudy(study);
+  expect(samples).toHaveLength(study.samples.length);
+
+  const [missing] = samples.splice(1, 1);
+  await owner.importStudy(study);
+  expect(samples).toContainEqual(missing);
+
+  studies[0].enrollment_open = false;
+  samples[0] = { ...samples[0], spelling: "changed" };
+  await expect(owner.importStudy(study)).rejects.toThrow("Invalid snapshot");
+  expect(studies[0].enrollment_open).toBe(false);
+  await expect(owner.importStudy(fixtureSnapshot("test-study", ["other"]))).rejects.toThrow("different frozen content");
 });
 
 it("keeps the original and revised studies independently verifiable with identical draws", async () => {

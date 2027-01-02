@@ -1,84 +1,69 @@
-import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { mkdir, readFile, realpath } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseArgs } from "node:util";
+import { loadJson, runCommand, saveJson, saveNew } from "../cli-helpers.js";
 import type { ReviewExport, Snapshot } from "../model.js";
-import { digest } from "../snapshot.js";
+import { digest } from "../snapshot-data.js";
 import { buildReference, CMU_REVISION, CMU_SHA256, SCORING_VERSION, sha256, type ReferenceModel } from "./model.js";
-import { buildOrdinaryReference, type OrdinaryReference } from "./ordinary.js";
+import { buildOrdinaryReference } from "./ordinary.js";
 import { scoreSnapshots, type MachineArtifact } from "./artifact.js";
 import { evaluate, evaluationMarkdown } from "./evaluate.js";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const [command, ...args] = process.argv.slice(2);
-const { values } = parseArgs({ args, options: {
-  "historical-full-cmu": { type: "boolean" },
-  corpus: { type: "string" }, model: { type: "string" }, scores: { type: "string" },
-  snapshot: { type: "string", multiple: true }, input: { type: "string", multiple: true },
-  out: { type: "string" }, run: { type: "string" },
-} });
-const required = (value: string | undefined, name: string) => { if (!value) throw new Error(`--${name} is required.`); return value; };
-async function load<T>(path: string): Promise<T> {
+const root = fileURLToPath(new URL("../../../", import.meta.url));
+const ORDINARY_SHA256 = "9b61f2af444a2177d3cac89464d81e39970ef65a0fab54b3a18465a5dc6c5f3b";
+/** The code that decides a score, as recorded in every model and score file. */
+const SCORING_SOURCES = [
+  ...["model.ts", "score.ts", "artifact.ts"].map(name => `evaluation/review/wordlikeness/${name}`), "evaluation/corpus/cmu.ts",
+];
+const COMPARATOR_SOURCES = ["score.ts", "arpabet-bigrams.ts", "ipa-to-arpabet.ts"].map(name => `src/phonotactic/${name}`);
+
+interface ModelArtifact { version: string; digest: string; implementation_digest: string; model: ReferenceModel }
+
+const sourceDigest = async (paths: string[]) =>
+  digest(await Promise.all(paths.map(async path => ({ path, sha256: sha256(await readFile(join(root, path), "utf8")) }))));
+
+async function readPinned(path: string, expected: string): Promise<string> {
   const text = await readFile(resolve(path), "utf8");
-  try {
-    return JSON.parse(text) as T;
-  } catch (error) {
-    if (error instanceof SyntaxError) throw new Error("Input file is not valid JSON. Check its syntax and try again.");
-    throw error;
-  }
+  if (sha256(text) !== expected) throw new Error(`${path} differs from the pinned reference.`);
+  return text;
 }
-async function save(path: string, value: unknown): Promise<void> {
-  await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, `${JSON.stringify(value)}\n`, { flag: "wx", mode: 0o600 });
+
+async function saveArtifact(path: string, artifact: unknown): Promise<void> {
+  await mkdir(dirname(resolve(path)), { recursive: true });
+  await saveJson(path, artifact);
 }
-async function sourceDigest(paths: string[]): Promise<string> {
-  return digest(await Promise.all(paths.map(async path => ({ path, sha256: sha256(await readFile(resolve(root, path), "utf8")) }))));
-}
-interface ModelArtifact { version: string; digest: string; implementation_digest: string; model: ReferenceModel & Partial<Pick<OrdinaryReference, "spellingCorpus">> }
-async function main(): Promise<void> {
-  const historicalSources = [
-    ...["model.ts", "score.ts", "artifact.ts"].map(path => `evaluation/review/wordlikeness/${path}`),
-    "evaluation/corpus/cmu.ts",
-  ];
-  const historicalDigest = await sourceDigest(historicalSources);
-  const ordinaryDigest = await sourceDigest([...historicalSources, "evaluation/review/wordlikeness/ordinary.ts"]);
-  const implementationOf = (model: ReferenceModel) => "spellingCorpus" in model ? ordinaryDigest : historicalDigest;
-  const comparatorDigest = await sourceDigest(["src/phonotactic/score.ts", "src/phonotactic/arpabet-bigrams.ts", "src/phonotactic/ipa-to-arpabet.ts"]);
-  if (command === "build") {
-    const text = await readFile(required(values.corpus, "corpus"), "utf8");
-    if (sha256(text) !== CMU_SHA256) throw new Error("Corpus checksum does not match the pinned CMU revision.");
-    const spellingList = values["historical-full-cmu"] ? undefined
-      : await readFile(resolve(root, "data/cmu/ordinary/spellings.txt"), "utf8");
-    if (spellingList !== undefined && sha256(spellingList) !== "9b61f2af444a2177d3cac89464d81e39970ef65a0fab54b3a18465a5dc6c5f3b") {
-      throw new Error("Ordinary spelling list differs from the pinned reference.");
-    }
-    const model: ModelArtifact["model"] = spellingList === undefined ? buildReference(text, CMU_REVISION) : buildOrdinaryReference(text, CMU_REVISION, spellingList);
-    await save(resolve(required(values.out, "out")), { version: SCORING_VERSION, digest: digest(model), implementation_digest: implementationOf(model), model });
-    console.log(`Built reference model from ${model.spellingCorpus?.accepted ?? model.corpus.accepted} spellings.`);
-  } else if (command === "score") {
-    const reference = await load<ModelArtifact>(required(values.model, "model"));
-    const implementationDigest = implementationOf(reference.model);
-    if (reference.version !== SCORING_VERSION || reference.model.corpus.sha256 !== CMU_SHA256 || reference.digest !== digest(reference.model) || reference.implementation_digest !== implementationDigest) throw new Error("Reference model provenance mismatch; rebuild with this scoring version.");
-    if (!values.snapshot?.length) throw new Error("At least one --snapshot is required.");
-    const snapshots = await Promise.all(values.snapshot.map(path => load<Snapshot>(path)));
-    await save(resolve(required(values.out, "out")), scoreSnapshots(snapshots, reference.model, implementationDigest, comparatorDigest));
-    console.log(`Scored ${snapshots.length} frozen studies; no words regenerated.`);
-  } else if (command === "evaluate") {
-    if (!values.input?.length) throw new Error("At least one private --input export is required.");
-    const run = required(values.run, "run");
+
+await runCommand({
+  async build({ one, flag }) {
+    const cmu = await readPinned(one("corpus"), CMU_SHA256);
+    const model = flag("historical-full-cmu")
+      ? buildReference(cmu, CMU_REVISION)
+      : buildOrdinaryReference(cmu, CMU_REVISION, await readPinned(join(root, "data/cmu/ordinary/spellings.txt"), ORDINARY_SHA256));
+    await saveArtifact(one("out"), {
+      version: SCORING_VERSION, digest: digest(model), implementation_digest: await sourceDigest(SCORING_SOURCES), model,
+    });
+    return `Built reference model from ${model.corpus.accepted} pronunciations.`;
+  },
+  async score({ one, all }) {
+    const { version, digest: hash, implementation_digest, model } = await loadJson<ModelArtifact>(one("model"));
+    if (version !== SCORING_VERSION || hash !== digest(model) || implementation_digest !== await sourceDigest(SCORING_SOURCES))
+      throw new Error("Reference model provenance mismatch; rebuild with this scoring version.");
+    const snapshots = await Promise.all(all("snapshot").map(path => loadJson<Snapshot>(path)));
+    await saveArtifact(one("out"), scoreSnapshots(snapshots, model, implementation_digest, await sourceDigest(COMPARATOR_SOURCES)));
+    return `Scored ${snapshots.length} frozen studies; no words regenerated.`;
+  },
+  async evaluate({ one, all }) {
+    const run = one("run");
     if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(run)) throw new Error("Use a lowercase alphanumeric/hyphen run name.");
-    const exports = await Promise.all(values.input.map(path => load<ReviewExport>(path)));
-    const artifact = await load<MachineArtifact>(required(values.scores, "scores"));
-    if (![historicalDigest, ordinaryDigest].includes(artifact.implementation_digest) || artifact.comparator_digest !== comparatorDigest) throw new Error("Machine scores were produced by different scoring code; rebuild before evaluating.");
-    const report = evaluate(exports, artifact);
-    const parent = resolve(root, "review-exports/wordlikeness");
+    const exports = await Promise.all(all("input").map(path => loadJson<ReviewExport>(path)));
+    const report = evaluate(exports, await loadJson<MachineArtifact>(one("scores")));
+    const parent = join(root, "review-exports/wordlikeness");
     await mkdir(parent, { recursive: true, mode: 0o700 });
     if (await realpath(parent) !== parent) throw new Error("Private output directory must not traverse symlinks.");
-    const out = resolve(parent, run);
+    const out = join(parent, run);
     await mkdir(out, { mode: 0o700 });
-    await save(resolve(out, "report.json"), { ...report, evaluation_implementation_digest: await sourceDigest(["evaluation/review/wordlikeness/evaluate.ts", "evaluation/review/wordlikeness/cli.ts"]) });
-    await writeFile(resolve(out, "report.md"), evaluationMarkdown(report), { flag: "wx", mode: 0o600 });
-    console.log(`Private report written to ${out}.`);
-  } else throw new Error("Use build, score, or evaluate.");
-}
-main().catch(error => { console.error(error instanceof Error ? error.message : "Wordlikeness command failed."); process.exitCode = 1; });
+    await saveJson(join(out, "report.json"), report);
+    await saveNew(join(out, "report.md"), evaluationMarkdown(report));
+    return `Private report written to ${out}.`;
+  },
+}, ["corpus", "model", "scores", "snapshot", "input", "out", "run"], ["historical-full-cmu"]);
